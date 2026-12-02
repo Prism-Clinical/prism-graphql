@@ -78,3 +78,7 @@ Keep actual reviewer identity and observations blank until performed. If compari
 It does not encode progression from multiple readings, solids/liquids interpretation, clinical terminology mapping, recency, referral, endoscopy, treatment or timing. Same-encounter and same-episode rules belong to the synthetic exercise, not an approved GERD interpretation. Real applicability is still a hole.
 
 The runner exposes program reasoning and S6 summaries; complete-query per-record criterion traces are not returned. Needs and acquisition do not run here, and the S1 EA-083/EA-092 limitation remains. Use the trial to identify missing expressiveness and review friction before expanding the language.
+
+## Next development cycle
+
+The [provider-assessment loop work pack](../../../../docs/superpowers/records/pathway-language/provider-assessment-loop/README.md) contains the proposed acceptance-driven next steps, per-slice executor prompts and independent-review workflow. It moves beyond this synthetic trial without treating every GERD interpretation question as a prerequisite for general language development.

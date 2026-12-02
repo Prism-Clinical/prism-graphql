@@ -1,0 +1,40 @@
+# Slice tracker
+
+This is the sole operational status list for this workstream. It does not change I7, Stage A, clinical approval or F04/F05 story status. Baseline: `6950cfa`; inspect fresh branch state before execution.
+
+`ready` is initially assigned only to A0. A queued slice becomes ready when all prerequisites are accepted (or conditionally skipped with reviewed evidence) and its semantic decisions are settled. No elapsed-time approval. Reviewer C3 is a human gate.
+
+| ID | Slice / prompt | Requires | State | Evidence / review |
+|---|---|---|---|---|
+| A0 | [Baseline and requirement accounting](prompts/A0.md) | — | ready | — |
+| A1 | [Select two source-backed examples](prompts/A1.md) | A0 | queued | — |
+| A2 | [Interaction stories and expected outputs](prompts/A2.md) | A1 | queued | — |
+| A3 | [Acceptance matrix and decision register](prompts/A3.md) | A2 | queued | — |
+| A4 | [Gap map and delivery amendment](prompts/A4.md) | A3 | queued | — |
+| B1 | [Authored assessment boundary](prompts/B1.md) | A4 | queued | — |
+| B2a | [Response binding and trust contract](prompts/B2a.md) | B1 | queued | — |
+| B2b | [Evidence representation and next-input contract](prompts/B2b.md) | B2a | queued | — |
+| B3a | [Compiler support if required](prompts/B3a.md) | B2b | queued | — |
+| B3b | [Evaluator support if required](prompts/B3b.md) | B3a | queued | — |
+| B4 | [Response validation implementation](prompts/B4.md) | B3b | queued | — |
+| B5 | [Validated response to evidence](prompts/B5.md) | B4 | queued | — |
+| B6 | [Immutable next evaluation input](prompts/B6.md) | B5 | queued | — |
+| B7 | [Connect reevaluation](prompts/B7.md) | B6 | queued | — |
+| B8 | [Trial runner response workflow](prompts/B8.md) | B7 | queued | — |
+| C1 | [Execute both acceptance packets](prompts/C1.md) | B8 | queued | — |
+| C2 | [Controlled change isolation](prompts/C2.md) | C1 | queued | — |
+| C3 | [Independent human review](prompts/C3.md) | C2 | queued | — |
+| C4 | [Choose the next capability](prompts/C4.md) | C3 | queued | — |
+
+## Allowed transitions
+
+- queued → ready: dependencies and semantic gates verified.
+- ready → in-progress: executor claims one slice and records the branch base.
+- in-progress → in-review: artifact and required checks complete.
+- in-review → changes-requested or accepted: independent review records evidence.
+- changes-requested → in-progress: repair the same slice; do not append a new feature.
+- conditional B3a/B3b → skipped: reviewer verifies existing support; skipping is not an executor shortcut.
+- any active slice → awaiting-decision: name the exact unresolved semantic decision and owner.
+- C3 → awaiting-human-review until actual reviewer observations exist.
+
+An agent may accept engineering work only against already accepted criteria. New truth, identity, precedence, trust or lifecycle semantics need explicit owner decisions. A clean code review is not clinical approval. Record review target commits in reviews, not a guessed self-referential hash in an executor artifact.
