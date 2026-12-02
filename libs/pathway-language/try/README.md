@@ -144,3 +144,7 @@ Copy a file before editing it, or reset it afterwards with `git checkout -- try/
 - Only the first compiler subset exists. A program has one applicability predicate, `explicit-assertion-v0` evidence queries, `evidenceValue`, `all`, and Findings.
 - There is one fictional record model, `demo-model/DemoAssessment@0.1`, and one correction-authority rule.
 - There is no clock or recency, and no other policy.
+
+## First care-plan trial
+
+The [GERD progressive-dysphagia trial](gerd/README.md) pairs the source-faithful clinical preview (unresolved meaning stays as holes) with a separate synthetic assessment exercise, nine scenarios and two controlled rule changes.

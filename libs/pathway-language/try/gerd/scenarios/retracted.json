@@ -1,0 +1,82 @@
+{
+  "snapshot": "snap-1",
+  "context": {
+    "subject": "P1",
+    "episode": {
+      "known": "E1"
+    },
+    "encounter": {
+      "known": "N1"
+    }
+  },
+  "records": [
+    {
+      "key": {
+        "source": "s1",
+        "localId": "r1"
+      },
+      "revision": "1",
+      "recordType": "demo-model/DemoAssessment@0.1",
+      "subject": "P1",
+      "episode": "E1",
+      "encounter": "N1",
+      "concept": {
+        "system": "demo-cs",
+        "code": "item-x"
+      },
+      "assertion": "Affirmed",
+      "assertionKind": "ClinicianDocumented",
+      "author": {
+        "actor": "u1",
+        "permissions": []
+      },
+      "provenance": {
+        "acquisition": "a0",
+        "sourceRecordRef": "s1:r1:1"
+      }
+    }
+  ],
+  "retractions": [
+    {
+      "id": "x1",
+      "key": {
+        "source": "s1",
+        "localId": "r1"
+      },
+      "target": {
+        "source": "s1",
+        "localId": "r1",
+        "revision": "1"
+      },
+      "author": {
+        "actor": "u2",
+        "permissions": [
+          "demo.permission.amend-record"
+        ]
+      },
+      "provenance": {
+        "acquisition": "a0",
+        "sourceRecordRef": "s1:x1"
+      }
+    }
+  ],
+  "coverage": [
+    {
+      "id": "cov-all",
+      "appliesTo": {
+        "snapshot": "snap-1"
+      },
+      "recordType": "demo-model/DemoAssessment@0.1",
+      "subject": "P1",
+      "sources": [
+        "s1",
+        "s2"
+      ],
+      "status": "Complete",
+      "attestedBy": "demo-adapter@1"
+    }
+  ],
+  "failures": [],
+  "rejectedItems": [],
+  "description": "NONCLINICAL synthetic assessment. From EA-032: Retracted only. Does not establish clinical progressive dysphagia."
+}
