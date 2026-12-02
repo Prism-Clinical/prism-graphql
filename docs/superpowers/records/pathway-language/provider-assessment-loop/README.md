@@ -46,4 +46,4 @@ Do not maintain a second status table in a chat. New source semantics are not ac
 
 ## Start state
 
-All slices are queued pending independent re-review of the amended plan; A0 is first when that gate passes. The plan is proposed for review. It does not modify I7, Stage A, F04/F05, corpus content or clinical-review statuses.
+The amended plan was accepted on re-review at `8ece0af` ([review](reviews/PLAN.md)). A0 is ready; all other slices are queued. The plan is proposed for review. It does not modify I7, Stage A, F04/F05, corpus content or clinical-review statuses.

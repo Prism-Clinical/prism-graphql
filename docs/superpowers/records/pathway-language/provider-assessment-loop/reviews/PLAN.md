@@ -124,3 +124,46 @@ The executable program for G and H (P1-2) is an A1 selection decision. Any provi
 ## Handoff
 
 Repair the planning package: amend SPEC §2 and §5, A0, A1, A2, A3, B2a, B2b and TRACKER according to P1-1 to P3-8. Then re-review the plan in a dated section appended below. A0 remains `ready` in the tracker; P2-3 changes its reading list, so run A0 after the amendment, or with that list applied. I did not execute anything.
+
+---
+
+## Re-review — 2026-12-02
+
+**Target commit:** `8ece0af90e1602c37e77c3feda4126514a00536e` (`docs(pathway-language): address assessment loop plan review`). This is the diff from `1c1528c`, plus `artifacts/PLAN-repair.md`. Nothing newer is reviewed. **Verdict:** `accepted`. A0 is promoted to `ready`.
+
+### Checks run
+
+- I read the full word diff of the 13 changed pack files against each original finding.
+- **Links:** every relative link in the 29 pack files resolves. Anchors were checked against target headings or `<a id>`s, including the new `#14-capability-to-scenario-matrix`. The only hit was a false positive in this review's own prose.
+- **Dependencies:** each prompt's `Requires` equals its tracker row (18 compared; A0 has none). The chain is unchanged and acyclic.
+- **States:** all 19 slices are `queued`, so no slice is claimed or run, and EXECUTE, REVIEW, README and TRACKER agree on the gate for A0.
+- `git diff --check 1c1528c 8ece0af` is clean.
+- I ran no runtime suites or engine probes: no runtime code changed, and A0 owns reproducing the probes.
+
+### Original findings
+
+| Finding | Resolution at `8ece0af` | Status |
+|---|---|---|
+| P1-1 | SPEC §5 names both blockers and frames the alternatives as options, not approved policy. A0 work 3 reproduces the three probes. A2 work 1 makes True/False after-results depend on the decisions. A3 work 4 registers separate coverage and source decisions, and does not presume source-scoped coverage satisfies every query cell. | resolved |
+| P1-2 | The SPEC §2 text, A1 work 3 and an A1 acceptance line require a named runnable artifact, or an explicit preview-only boundary that is recorded as a milestone gap. The clinical source stays unchanged, and a provisional contract needs owner acceptance. | resolved |
+| P2-3 | SPEC §2 and A0 add §9.1, the §14 rows and §15.1. A3 work 5–6 and B2b work 1 account for the C-01 variants and the §9.1 action type. B-15 precedence is explicitly deferred. | resolved, with one destination correction below |
+| P2-4 | SPEC §5 and A3 work 2 make refusal and unable-to-assess explicit events, kept distinct and deferred to F05.2.b. They are never False, Missing or a malformed answer. | resolved |
+| P2-5 | The walkthrough is an independent engineering review recorded in `reviews/B2b.md` (SPEC §4, B1 work 4, B2b acceptance). B3a is gated on that acceptance plus recorded owner decisions, and C3 remains the only human gate. | resolved |
+| P3-6 | B2a owns the validation outcomes for replay; B2b owns their effect on evidence and does not redefine them. | resolved |
+| P3-7 | The tracker adds `ready → queued`, `awaiting-decision → in-progress` and `awaiting-human-review → in-review`, plus the gate on the plan review. | resolved |
+| P3-8 | Linked by heading, and the anchor resolves. | resolved |
+
+### New finding (non-blocking; correct during A3)
+
+**P3-9. Wrong deferred destination for review invalidation.**
+- **Where:** `prompts/A3.md` work 5 sends "persisted review invalidation" to F05.2.a.
+- **Problem:** F05.2.a ("Record response and evaluate revision n+1") persists revision n+1 and does not own review. Review invalidation is F06, in particular F06.2.b "Invalidate review on material change", with F06.2.a binding a review to one result revision.
+- **Expected:** A3 records this deferral as F06.2.b (and F06.2.a). This doesn't affect A0, which only inventories. I noted the correction in the A3 tracker row rather than editing the prompt, so the reviewer doesn't amend and accept the same text.
+
+### Decisions
+
+None is required for A0. The owner decisions already listed (coverage basis, response source, §9.1 action type, and any provisional program for G/H) remain open and are registered from A1 and A3 onward. No new semantics were accepted by this review.
+
+### Handoff
+
+A0 is `ready`. Next: execute A0 under `EXECUTE.md`, then independent review. I didn't execute it.
