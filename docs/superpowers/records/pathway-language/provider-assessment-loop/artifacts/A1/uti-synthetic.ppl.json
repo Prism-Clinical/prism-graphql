@@ -1,0 +1,148 @@
+{
+  "ppl": {
+    "languageVersion": "ppl-1",
+    "capabilityProfileVersion": "ppl-core-v0",
+    "sourceStatus": "PROPOSED, NONCLINICAL engineering companion to UTI corpus lines 58\u201361. Fictional item-x Denied establishes only a synthetic absence assessment; this is not a clinical symptom inventory, ASB diagnosis or treatment rule. Owner acceptance pending."
+  },
+  "package": {
+    "id": "trial.uti.synthetic-symptom-absence",
+    "state": "Draft",
+    "nonclinical": true
+  },
+  "valueSets": {
+    "demo-vs/item-x@1": {
+      "expansion": [
+        {
+          "system": "demo-cs",
+          "code": "item-x"
+        }
+      ],
+      "coveredSystems": [
+        "demo-cs"
+      ]
+    }
+  },
+  "applicability": {
+    "id": "applicability",
+    "kind": "Predicate",
+    "expr": {
+      "all": []
+    },
+    "rationale": "Schematic assumption, written explicitly: unconditional scope (the empty conjunction is True). Not a clinical applicability rule."
+  },
+  "nodes": [
+    {
+      "id": "q.demo",
+      "kind": "EvidenceQuery",
+      "subject": "patient",
+      "output": "Evidence<Boolean>",
+      "contract": {
+        "retrieve": {
+          "type": "demo-model/DemoAssessment@0.1",
+          "sources": [
+            "s1",
+            "s2"
+          ],
+          "valueSet": "demo-vs/item-x@1"
+        },
+        "corrections": {
+          "authority": "demo-policy/same-source-amend@1"
+        },
+        "admissible": {
+          "episode": {
+            "eq": [
+              {
+                "field": [
+                  "c",
+                  "episode"
+                ]
+              },
+              {
+                "ref": "ctx.episode"
+              }
+            ]
+          },
+          "encounter": {
+            "eq": [
+              {
+                "field": [
+                  "c",
+                  "encounter"
+                ]
+              },
+              {
+                "ref": "ctx.encounter"
+              }
+            ]
+          },
+          "assertionKind": {
+            "in": [
+              "ClinicianDocumented",
+              "PatientReport"
+            ]
+          }
+        },
+        "policy": "explicit-assertion-v0",
+        "establishes": {
+          "eq": [
+            {
+              "field": [
+                "c",
+                "assertion"
+              ]
+            },
+            {
+              "enum": "AssertionValue.Denied"
+            }
+          ]
+        },
+        "refutes": {
+          "eq": [
+            {
+              "field": [
+                "c",
+                "assertion"
+              ]
+            },
+            {
+              "enum": "AssertionValue.Affirmed"
+            }
+          ]
+        },
+        "obligations": [
+          {
+            "disjoint": [
+              "establishes",
+              "refutes"
+            ]
+          }
+        ]
+      },
+      "rationale": "Proposed engineering polarity contrast: Denied establishes the synthetic absence assessment; Affirmed refutes it. Missing evidence never establishes absence. Sources and demo model are existing harness settings, not an approved provider response source or clinical coding."
+    },
+    {
+      "id": "p.demo",
+      "kind": "Predicate",
+      "expr": {
+        "evidenceValue": {
+          "ref": "q.demo"
+        }
+      }
+    },
+    {
+      "id": "f.demo",
+      "kind": "Finding",
+      "status": {
+        "all": [
+          {
+            "ref": "applicability"
+          },
+          {
+            "ref": "p.demo"
+          }
+        ]
+      },
+      "label": "Synthetic symptom-absence assessment \u2014 NOT an ASB diagnosis"
+    }
+  ]
+}
