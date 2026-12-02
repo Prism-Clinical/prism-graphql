@@ -2,6 +2,8 @@
 
 This is the sole operational status list for this workstream. It does not change I7, Stage A, clinical approval or F04/F05 story status. Baseline: `6950cfa`; inspect fresh branch state before execution.
 
+Planning review: [`changes-requested`](reviews/PLAN.md) at `3631619`. Apply its amendments (P2-3 changes A0's reading list) before executing A0.
+
 `ready` is initially assigned only to A0. A queued slice becomes ready when all prerequisites are accepted (or conditionally skipped with reviewed evidence) and its semantic decisions are settled. No elapsed-time approval. Reviewer C3 is a human gate.
 
 | ID | Slice / prompt | Requires | State | Evidence / review |
