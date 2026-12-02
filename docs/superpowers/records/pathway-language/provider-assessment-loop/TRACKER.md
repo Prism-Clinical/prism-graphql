@@ -2,16 +2,16 @@
 
 This is the sole operational status list for this workstream. It does not change I7, Stage A, clinical approval or F04/F05 story status. Baseline: `6950cfa`; inspect fresh branch state before execution.
 
-Planning review: [`changes-requested`](reviews/PLAN.md) at `3631619`; amendments in [PLAN repair](artifacts/PLAN-repair.md); re-review `accepted` at `8ece0af`. A0 is `ready`; no slice has run.
+Planning review: [`changes-requested`](reviews/PLAN.md) at `3631619`; amendments in [PLAN repair](artifacts/PLAN-repair.md); re-review `accepted` at `8ece0af`. A0 has produced its inventory and probes and awaits independent review; no implementation slice has run.
 
 After planning review acceptance, A0 becomes `ready`. A queued slice becomes ready when all prerequisites are accepted (or conditionally skipped with reviewed evidence) and its semantic decisions are settled. No elapsed-time approval. Reviewer C3 is a human gate.
 
 | ID | Slice / prompt | Requires | State | Evidence / review |
 |---|---|---|---|---|
-| A0 | [Baseline and requirement accounting](prompts/A0.md) | — | ready | Plan accepted at `8ece0af` ([review](reviews/PLAN.md)) |
+| A0 | [Baseline and requirement accounting](prompts/A0.md) | — | in-review | [A0 artifact](artifacts/A0.md); base `76af2dc`; plan accepted at `8ece0af` |
 | A1 | [Select two source-backed examples](prompts/A1.md) | A0 | queued | — |
 | A2 | [Interaction stories and expected outputs](prompts/A2.md) | A1 | queued | — |
-| A3 | [Acceptance matrix and decision register](prompts/A3.md) | A2 | queued | Plan review P3-9: defer review invalidation to F06.2.b (and F06.2.a), not F05.2.a |
+| A3 | [Acceptance matrix and decision register](prompts/A3.md) | A2 | queued | P3-9 pointer corrected in prompt during A0; A3 not executed |
 | A4 | [Gap map and delivery amendment](prompts/A4.md) | A3 | queued | — |
 | B1 | [Authored assessment boundary](prompts/B1.md) | A4 | queued | — |
 | B2a | [Response binding and trust contract](prompts/B2a.md) | B1 | queued | — |
