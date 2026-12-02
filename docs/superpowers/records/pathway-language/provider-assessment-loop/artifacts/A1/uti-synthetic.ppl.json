@@ -2,7 +2,7 @@
   "ppl": {
     "languageVersion": "ppl-1",
     "capabilityProfileVersion": "ppl-core-v0",
-    "sourceStatus": "PROPOSED, NONCLINICAL engineering companion to UTI corpus lines 58\u201361. Fictional item-x Denied establishes only a synthetic absence assessment; this is not a clinical symptom inventory, ASB diagnosis or treatment rule. Owner acceptance pending."
+    "sourceStatus": "NONCLINICAL engineering companion to UTI corpus lines 58\u201361. Fictional item-x Denied establishes only a synthetic absence assessment; this is not a clinical symptom inventory, ASB diagnosis or treatment rule. Owner approved this synthetic companion under D-A1-1 on 2026-12-02; independent slice review remains pending."
   },
   "package": {
     "id": "trial.uti.synthetic-symptom-absence",
