@@ -13,12 +13,12 @@ The milestone is: **two different care-plan examples express an assessment reque
 Read these existing documents before proposing a new contract:
 
 - [Architecture RFC](../../../specs/2026-09-28-pathway-language-rfc.md).
-- [Stage A specification](../../../specs/2026-09-30-pathway-language-stage-a-spec.md), especially evidence/attestation semantics and §§7, 11–12.
+- [Stage A specification](../../../specs/2026-09-30-pathway-language-stage-a-spec.md), especially §§4, 7, 9.1 (distinct input actions), 11–12, §14 rows B-04/B-15/B-26/B-28, and §15.1 (C-01).
 - [Level 3 delivery stories](../../../specs/2026-10-01-pathway-language-level-3-story-spec.md), F04/F05 and their acceptance gates.
 - [First-program contract and I7](../first-program-implementation-contract.md).
 - [Evidence-query contract](../evidence-query-to-predicate-contract.md).
 - [Need identity decisions](../need-identity-proposal.md).
-- [Corpus manifest](../corpus/manifest.json) and the Stage A corpus capability matrix.
+- [Corpus manifest](../corpus/manifest.json) and the [Stage A §14 capability-to-scenario matrix](../../../specs/2026-09-30-pathway-language-stage-a-spec.md#14-capability-to-scenario-matrix).
 - [GERD trial](../../../../../libs/pathway-language/try/gerd/README.md).
 - [Package implementation and APIs](../../../../../libs/pathway-language/README.md).
 
@@ -40,6 +40,10 @@ If a newer branch contradicts this inventory, A0 records the discrepancy. Existi
 - Keep engine conformance, language acceptance and clinical validation separate.
 - No blanket provider precedence, last-writer-wins rule, implicit coverage completion or automatic correction.
 - Keep S1 EA-083/EA-092 limitations visible. Do not use incomplete causes for acquisition or conflict-resolution decisions.
+
+The clinical GERD preview has `H-EVIDENCE` and `H-SCOPE`; it cannot generate an executable query Need. A1 must identify a separate executable companion or labelled provisional program for each example, or explicitly select preview-only behavior. Preview-only evidence does not satisfy the executable-loop milestone. The clinical source program remains unchanged.
+
+Current-engine probes reported in [the plan review](reviews/PLAN.md) show that Affirmed and Denied records with no new-snapshot coverage both remain Unknown(InsufficientEvidence); a response source absent from the authored query is ignored and can leave Unknown(Missing). A0 reproduces these baseline facts. A2 must make definitive after-results conditional on A3 decisions about coverage and response source. No answer alone manufactures coverage.
 
 ### Decisions still to specify
 
@@ -77,7 +81,7 @@ Each linked prompt specifies Given → produce, work, acceptance and stop bounda
 | [C3](prompts/C3.md) | Independent human usability observations | C2 |
 | [C4](prompts/C4.md) | One evidence-backed next capability | C3 |
 
-No architecture-wide implementation starts while the two examples fail the contract walkthrough. B1/B2 show both examples before implementation; C3 supplies independent human evidence after implementation. Feedback or decisions not yet received stay pending. A reviewer can confirm existing engineering contracts without requiring redundant owner approval.
+The B1/B2b paper walkthrough is an independent engineering-review task, not an additional human gate. The reviewer records, for both examples, authored request → validated answer → evidence/source → new-snapshot coverage → expected result, including one rejection and one unresolved result, in `reviews/B2b.md`. B3a cannot start until that review is accepted and required owner semantic decisions are recorded. The reviewer cannot approve new semantics. C3 remains the separate human usability gate. Feedback or decisions not yet received stay pending. A reviewer can confirm existing engineering contracts without requiring redundant owner approval.
 
 The initial sequence is intentionally serial to minimize changing assumptions. Later independent work may be identified in A4, but this document does not launch agents or permit simultaneous edits to the same tracker. If a slice reveals two independent outcomes, propose a bounded split with preserved requirement coverage rather than absorbing adjacent work.
 
@@ -91,9 +95,9 @@ A3 assigns stable `PA-001` etc. IDs and records for each:
 - owning slice, implementation/test reference and verification status;
 - known limitations and deferred destination.
 
-Required families: affirmative, explicit negative, unanswered, malformed, wrong subject/scope, wrong assessment/contract, unauthorized actor, exact replay, changed-payload replay, stale request, unresolved bindings, existing conflicting evidence. Specify unable-to-assess/refusal or explicitly leave unsupported; neither becomes False. Distinguish accepted response from resolved query and from persisted Need satisfaction.
+Required families: affirmative, explicit negative, unanswered, malformed, wrong subject/scope, wrong assessment/contract, unauthorized actor, exact replay, changed-payload replay, stale request, unresolved bindings, existing conflicting evidence. Refusal is an explicit workflow event under Stage A §7, never a malformed response, False or Missing. Refusal and unable-to-assess event handling are deferred to F05.2.b for this workstream; inability to assess must not be conflated with refusal. Do not submit these events as Boolean answers. Register wrong-type and expired responses, unchanged-reevaluation Need identity, unavailability/exhaustion and review invalidation from C-01; classify each as exercised or explicitly deferred. Expired-response validation is unsupported without an explicit clock contract. Authorized provider precedence (B-15) remains deferred to the §4.4 selection-contract work; retaining conflict here does not fulfill B-15. Distinguish accepted response from resolved query and from persisted Need satisfaction.
 
-Coverage is an independent evidence requirement. A provider assertion does not prove completeness of all retrieved sources. Every definitive expected result must name the coverage assumptions supporting it. Old snapshot attestations must not be silently rewritten to match a new snapshot.
+Coverage is an independent evidence requirement. A provider assertion does not prove completeness of all retrieved sources. Every definitive expected result must name the coverage assumptions supporting it. A3 must register owner decisions for (1) a trusted synthetic adapter attesting the new snapshot, supported response-source-scoped coverage, or accepting Unknown; and (2) an explicitly authored response source or justified reuse of an existing source. Source-scoped coverage must still meet every coverage requirement of the query. These are alternatives to assess, not approved policies. Old snapshot attestations must not be silently rewritten to match a new snapshot.
 
 Expected outputs precede implementation. An engine-produced result is not an independent oracle. Fixture reuse is allowed with a cited basis, and comparison against an existing stage is a parity check, not independent clinical validation.
 

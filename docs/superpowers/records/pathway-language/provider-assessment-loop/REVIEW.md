@@ -27,4 +27,4 @@ Write `reviews/<ID>.md` containing target commit, inspected artifacts, checks ru
 
 Update the tracker consistently. Promote the next eligible slice to ready only if all gates are satisfied. Preserve review history by appending a dated re-review section with the new commit, not erasing earlier findings. Commit/push review records normally; no force-push. Report the next executable handoff, but do not execute it.
 
-An agent may accept engineering work against accepted criteria. It cannot grant clinical approval or approve a new semantic policy on the owner's behalf. If reviewing the planning package itself, review all prompt/spec/tracker references and dependency coverage; do not execute A0.
+An agent may accept engineering work against accepted criteria. It cannot grant clinical approval or approve a new semantic policy on the owner's behalf. If reviewing the planning package itself, review all prompt/spec/tracker references and dependency coverage; record the planning verdict in reviews/PLAN.md and promote A0 only on acceptance; do not execute A0.

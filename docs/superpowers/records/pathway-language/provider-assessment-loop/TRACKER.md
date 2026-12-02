@@ -2,13 +2,13 @@
 
 This is the sole operational status list for this workstream. It does not change I7, Stage A, clinical approval or F04/F05 story status. Baseline: `6950cfa`; inspect fresh branch state before execution.
 
-Planning review: [`changes-requested`](reviews/PLAN.md) at `3631619`. Apply its amendments (P2-3 changes A0's reading list) before executing A0.
+Planning review: [`changes-requested`](reviews/PLAN.md) at `3631619`. Amendments are recorded in [PLAN repair](artifacts/PLAN-repair.md), awaiting independent re-review. A0 is queued until that review accepts the amended plan; no slice has run.
 
-`ready` is initially assigned only to A0. A queued slice becomes ready when all prerequisites are accepted (or conditionally skipped with reviewed evidence) and its semantic decisions are settled. No elapsed-time approval. Reviewer C3 is a human gate.
+After planning review acceptance, A0 becomes `ready`. A queued slice becomes ready when all prerequisites are accepted (or conditionally skipped with reviewed evidence) and its semantic decisions are settled. No elapsed-time approval. Reviewer C3 is a human gate.
 
 | ID | Slice / prompt | Requires | State | Evidence / review |
 |---|---|---|---|---|
-| A0 | [Baseline and requirement accounting](prompts/A0.md) | — | ready | — |
+| A0 | [Baseline and requirement accounting](prompts/A0.md) | — | queued | Plan re-review |
 | A1 | [Select two source-backed examples](prompts/A1.md) | A0 | queued | — |
 | A2 | [Interaction stories and expected outputs](prompts/A2.md) | A1 | queued | — |
 | A3 | [Acceptance matrix and decision register](prompts/A3.md) | A2 | queued | — |
@@ -30,7 +30,10 @@ Planning review: [`changes-requested`](reviews/PLAN.md) at `3631619`. Apply its 
 
 ## Allowed transitions
 
-- queued → ready: dependencies and semantic gates verified.
+- ready → queued: a newly identified prerequisite or plan-review gate is recorded; preserve the reason.
+- queued → ready: dependencies and semantic gates verified (A0 additionally requires accepted plan review).
+- awaiting-decision → in-progress: the owner decision is linked and dependent work resumes.
+- awaiting-human-review → in-review: actual observations are recorded; acceptance still requires review.
 - ready → in-progress: executor claims one slice and records the branch base.
 - in-progress → in-review: artifact and required checks complete.
 - in-review → changes-requested or accepted: independent review records evidence.
