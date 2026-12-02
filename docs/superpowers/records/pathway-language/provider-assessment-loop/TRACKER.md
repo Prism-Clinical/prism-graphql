@@ -2,7 +2,7 @@
 
 This is the sole operational status list for this workstream. It does not change I7, Stage A, clinical approval or F04/F05 story status. Baseline: `6950cfa`; inspect fresh branch state before execution.
 
-Planning review: [`changes-requested`](reviews/PLAN.md) at `3631619`; amendments in [PLAN repair](artifacts/PLAN-repair.md); re-review `accepted` at `8ece0af`. A0 accepted at `38bc0ab`; D-A1-1 is owner-approved; A1 accepted at `c39662a`; A2 is `ready`. No implementation slice has run.
+Planning review: [`changes-requested`](reviews/PLAN.md) at `3631619`; amendments in [PLAN repair](artifacts/PLAN-repair.md); re-review `accepted` at `8ece0af`. A0 accepted at `38bc0ab`; D-A1-1 is owner-approved; A1 accepted at `c39662a`; A2 is `in-review`. No implementation slice has run.
 
 After planning review acceptance, A0 becomes `ready`. A queued slice becomes ready when all prerequisites are accepted (or conditionally skipped with reviewed evidence) and its semantic decisions are settled. No elapsed-time approval. Reviewer C3 is a human gate.
 
@@ -10,7 +10,7 @@ After planning review acceptance, A0 becomes `ready`. A queued slice becomes rea
 |---|---|---|---|---|
 | A0 | [Baseline and requirement accounting](prompts/A0.md) | — | accepted | [A0 artifact](artifacts/A0.md); base `76af2dc`; [review](reviews/A0.md) accepted at `38bc0ab` |
 | A1 | [Select two source-backed examples](prompts/A1.md) | A0 | accepted | [A1 artifact](artifacts/A1.md), D-A1-1 owner-approved 2026-12-02; [review](reviews/A1.md) accepted at `c39662a` |
-| A2 | [Interaction stories and expected outputs](prompts/A2.md) | A1 | ready | A1 accepted; see review O1 (UTI line range) and O2 (shared evidence model) |
+| A2 | [Interaction stories and expected outputs](prompts/A2.md) | A1 | in-review | [A2 artifact](artifacts/A2.md); base `f5efcda` |
 | A3 | [Acceptance matrix and decision register](prompts/A3.md) | A2 | queued | P3-9 pointer corrected in prompt during A0; A3 not executed |
 | A4 | [Gap map and delivery amendment](prompts/A4.md) | A3 | queued | — |
 | B1 | [Authored assessment boundary](prompts/B1.md) | A4 | queued | — |
