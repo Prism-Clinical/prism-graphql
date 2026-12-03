@@ -1,6 +1,6 @@
 # B2a — Response binding and trust contract (proposal)
 
-Status: awaiting decision (B2a-P1 to B2a-P6). Not self-accepted.
+Status: awaiting decision (B2a-P1 to B2a-P6). Revised after owner review on 2026-12-03 (§8). Not self-accepted.
 Base commit: `15be957` (B1 accepted). **Date:** 2026-12-03. No code, schema file, program, corpus or engine change.
 
 ## Given → produced
@@ -42,7 +42,7 @@ B4 would implement it. B2b decides what an accepted or duplicate outcome does to
 - **Bytes and hash:** UTF-8 of RFC 8785 (existing `canonicalJson`), SHA-256, lower-case hex.
 - **Value:** `{"scheme":"ppl-assessment-descriptor-digest/0","sha256":"<64 hex>"}`. Equality is byte equality of the RFC 8785 serialization, as for Need keys.
 
-Values computed for the B1 fragments (Verification §1): G `7dcc3fde…309d07`, H `407d1a0c…941f4a`. Adding one trailing space to the G prompt gives `93f437c9…22a0f0`, so any wording edit is a different descriptor, as B1-P2 requires.
+Values computed for the B1 fragments (Verification §1): G `7dcc3fde…309d07`, H `407d1a0c…1f3ee1`. Adding one trailing space to the G prompt gives `93f437c9…22a0f0`, so any wording edit is a different descriptor, as B1-P2 requires.
 
 **Alternative considered:** carry the full descriptor text in every request and response and compare content. Same meaning, but larger envelopes and a second canonicalization rule for comparison. Not recommended.
 
@@ -122,7 +122,7 @@ The actor is authorized for a request if and only if a grant has `action` `respo
 
 | Class | Meaning | Effect |
 |---|---|---|
-| Configuration error (thrown) | Harness defect: preview or invalid package, malformed current input, request set or context, duplicate request IDs, or a ledger naming an unknown request | Nothing evaluated; same class as `QueryNeedConfigurationError` |
+| Configuration error (thrown) | Harness defect: preview or invalid package; malformed current input, request set or context; duplicate request IDs; a snapshot ID whose current content differs from the content bound to that ID (§6); or an inconsistent ledger (ledger rules below) | Nothing evaluated; same class as `QueryNeedConfigurationError` |
 | `malformed` (returned) | Submission is not a structurally valid envelope | No evidence, Need unchanged. Never False, Unknown or a rejection reason |
 | `rejected{reason}` (returned) | Well-formed envelope, not acceptable | No evidence, Need not closed, input unchanged |
 | `duplicate{requestId, responseId}` (returned) | Exact replay of an accepted response | B2b decides; required to append nothing |
@@ -137,29 +137,39 @@ The actor is authorized for a request if and only if a grant has `action` `respo
 - Each digest is `{scheme, sha256}` with 64 lower-case hex characters.
 - `answer` is present. Any JSON value is structurally allowed: a wrong value is a rejection, not malformed input (PA-015 versus PA-016).
 
+**Ledger consistency rules (P).** The ledger is a set, so the result never depends on entry order.
+
+- Entries that are identical in `(requestId, responseId, payloadDigest)` are allowed and treated as one entry.
+- An entry naming a request not in the request set is a configuration error.
+- Two entries with the same `(requestId, responseId)` and different payload digests are a configuration error.
+- Two entries for one `requestId` with different `responseId` values are a configuration error, because P5 allows one accepted response per request.
+
+These are checked in step 1, before any submission is read.
+
 **Order (P).** The first failing step decides the outcome.
 
-1. Configuration (throw).
+1. Configuration (throw), including the snapshot-content binding and the ledger rules.
 2. Structure → `malformed{path, problem}`.
 3. `requestId` not in the request set → `rejected{UnknownRequest}`.
 4. Replay: `(requestId, responseId)` is in the ledger. Equal payload digest → `duplicate`; different → `rejected{ResponseIdCollision}` (P5).
 5. The request already has a different accepted `responseId` → `rejected{RequestAlreadyAnswered}` (P5).
 6. `binding` differs from the request record → `rejected{BindingMismatch, components}`. Components are listed in fixed order: `query`, `contractDigest`, `subject`, `episode`, `encounter`, `descriptorDigest`, `originSnapshot`.
 7. The request's `needKey.query.package` is not the current package ID → `rejected{WrongPackage}`.
-8. The current compiled contract digest for that query differs from the request's → `rejected{StaleContract}` (P4).
-9. The current descriptor is absent, or its digest differs from the request's → `rejected{StaleDescriptor}` (P4).
-10. The current input snapshot ID is not `originSnapshot` → `rejected{StaleSnapshot}` (P6).
-11. Recompute `experimentalQueryNeed` on the current input. If it is not an evidence Need with a key byte-equal to the request's → `rejected{NoCurrentNeed, current: none | deferred(bindings) | key components}`.
-12. No matching grant → `rejected{Unauthorized}`.
-13. `answer` is not exactly `"affirmed"` or `"denied"` → `rejected{AnswerNotInDescriptor}`. There is no case folding, no coercion of `true`, `1` or `"yes"`, and enum names such as `"Affirmed"` are not tokens.
-14. Otherwise `accepted{requestId, responseId, needKey, descriptorDigest, originSnapshot, actorId, answer, reportedAssertion, payloadDigest}`. `reportedAssertion` is the B1-P1 enum target. It is not a Finding or query truth.
+8. The current package has no declaration with the request's query ID, or that declaration is not an EvidenceQuery → `rejected{QueryNotInProgram}`. This covers a removed query, a renamed query (the old ID is gone) and a query replaced by another declaration kind. It is a legitimate program change, not a harness error, so it is a rejection. It is checked before any digest is computed.
+9. The current compiled contract digest for that query differs from the request's → `rejected{StaleContract}` (P4).
+10. The query has no assessment descriptor, or its digest differs from the request's → `rejected{StaleDescriptor}` (P4).
+11. The current input snapshot ID is not `originSnapshot` → `rejected{StaleSnapshot}` (P6).
+12. Recompute `experimentalQueryNeed` on the current input. If it is not an evidence Need with a key byte-equal to the request's → `rejected{NoCurrentNeed, current: none | deferred(bindings) | key components}`.
+13. No matching grant → `rejected{Unauthorized}`.
+14. `answer` is not exactly `"affirmed"` or `"denied"` → `rejected{AnswerNotInDescriptor}`. There is no case folding, no coercion of `true`, `1` or `"yes"`, and enum names such as `"Affirmed"` are not tokens.
+15. Otherwise `accepted{requestId, responseId, needKey, descriptorDigest, originSnapshot, actorId, answer, reportedAssertion, payloadDigest}`. `reportedAssertion` is the B1-P1 enum target. It is not a Finding or query truth.
 
 **Why this order:**
 
 - Replay (4–5) precedes the currency checks, so an exact resubmission after B6 forms snap-2 is still a `duplicate` with no effect, not a misleading `StaleSnapshot`.
-- Identity (6–11) precedes authority (12) and answer (13). Because the first failing step decides, the result is deterministic. Reporting only the first failure is intentional.
+- Identity (6–12) precedes authority (13) and answer (14). Because the first failing step decides, the result is deterministic. Reporting only the first failure is intentional.
 
-**Unknown bindings (B1-P3, D-A3-4d).** No request record can exist for a deferred Need, so the harness never issues one. A submission whose current Need is deferred is rejected at step 11 with the ordered binding names. No partial key is formed (PA-021).
+**Unknown bindings (B1-P3, D-A3-4d).** No request record can exist for a deferred Need, so the harness never issues one. A submission whose current Need is deferred is rejected at step 12 with the ordered binding names. No partial key is formed (PA-021).
 
 **Forged acceptance (PA-032).** `accepted` must be a value that B5 can verify came from the validator. B4 should reuse the existing internal WeakMap handoff pattern (`handoff.ts`, the S3→S4 evidence binding). That is a routine implementation choice under this contract, not a new semantic. A success-shaped plain object is a configuration error at B5.
 
@@ -169,10 +179,10 @@ Two cases are recognized separately and rejected. Neither relabels the old answe
 
 | Variant | What changed | How it is recognized | Outcome |
 |---|---|---|---|
-| PA-014c (A3's original) | Source, criteria or another digested contract member | Step 8: recomputed contract digest ≠ request `needKey.contractDigest`. The current Need key also differs, so key comparison alone would catch it too | `rejected{StaleContract}` |
-| PA-014q (B1 review O1) | Prompt or answer mapping only | Need key **identical**: the contract digest does not cover the descriptor (B1-P2). Step 9 catches it: recomputed descriptor digest ≠ request `descriptorDigest`. A key-only check would wrongly accept here | `rejected{StaleDescriptor}` |
+| PA-014c (A3's original) | Source, criteria or another digested contract member | Step 9: recomputed contract digest ≠ request `needKey.contractDigest`. The current Need key also differs, so key comparison alone would catch it too | `rejected{StaleContract}` |
+| PA-014q (B1 review O1) | Prompt or answer mapping only | Need key **identical**: the contract digest does not cover the descriptor (B1-P2). Step 10 catches it: recomputed descriptor digest ≠ request `descriptorDigest`. A key-only check would wrongly accept here | `rejected{StaleDescriptor}` |
 
-**PA-014q worked example:** a G request is issued with descriptor `7dcc3fde…`. The author then appends a space to the prompt. The program still compiles to Need key digest `c1c3715f…`, but the descriptor digest is now `93f437c9…`. The old response's `binding` still matches its request record (step 6 passes). Step 9 rejects it, because the question the provider answered is not the question the program now asks.
+**PA-014q worked example:** a G request is issued with descriptor `7dcc3fde…`. The author then appends a space to the prompt. The program still compiles to Need key digest `c1c3715f…`, but the descriptor digest is now `93f437c9…`. The old response's `binding` still matches its request record (step 6 passes). Step 10 rejects it, because the question the provider answered is not the question the program now asks.
 
 **Proposed handling (P):** reject; record nothing as evidence; leave the Need open. If still unresolved, the harness may issue a new request under the current descriptor and contract. The rejected submission remains in the harness's own record. Persisting it is not part of this contract.
 
@@ -203,7 +213,8 @@ Two cases are recognized separately and rejected. Neither relabels the old answe
 **P:**
 
 - A response is acceptable only against an input whose snapshot ID equals the request's `originSnapshot`.
-- Its recomputed current Need must also equal the request's key (step 11). This catches changed records or scope presented under the same snapshot ID.
+- **Snapshot identity requirement (P).** The harness binds each snapshot ID to one immutable content: the revisions, retractions, coverage, failure and rejected-item statements of that input. Presenting different content under an ID already bound is a configuration error, not a rejection. The Need key cannot detect this: it deliberately stays the same when evidence or causes change, so records moving from missing to conflicting evidence keep the same key. B2b defines how the binding is recorded (for example a digest of the captured content); B4 checks it once that representation is accepted.
+- Separately, the recomputed current Need must equal the request's key (step 12). This catches a changed subject, episode or encounter context, which is not snapshot content, and a deferred scope. It does not prove the records are unchanged; the binding above does that.
 - Otherwise `StaleSnapshot` or `NoCurrentNeed`. The harness issues a new request from the newer evaluation if the query is still unresolved.
 - Original inputs are never rebased (PA-020).
 - This is not time expiry: there is no clock input, and PA-025 remains unsupported (T01.1.b).
@@ -234,6 +245,31 @@ Base: the G and H request records above, both issued at snap-1. Current input is
 | 14 | snap-1, but current encounter unknown | `rejected{NoCurrentNeed, deferred[encounter]}` | same | 021 |
 | 15 | Preview package as the current package | Configuration error | Not applicable (no H preview) | 022 |
 | 16 | Valid submission; snap-2 later lacks coverage or holds conflict | Still `accepted` here; effect is B2b's | same | acceptance part of 005/008 |
+| 17 | q.demo removed, renamed, or replaced by another declaration kind after issue | `rejected{QueryNotInProgram}` | same | 014 boundary |
+| 18 | q.demo kept unchanged, its `assessment` member removed after issue | `rejected{StaleDescriptor}`; Need key unchanged | same | 014q boundary |
+| 19 | snap-1 presented again with records changed from none to Affirmed + Denied | Configuration error (snapshot content differs from the snap-1 binding). The Need key alone would still match: the causes change from Missing to Conflicting, the key does not | same | 020 boundary |
+| 20 | Ledger holds #1 twice, identically | Treated as one entry; #1 resubmitted → `duplicate` | same | 018 |
+| 21 | Ledger holds `resp-g-1` and `resp-g-2` for `req-g-1`, or `resp-g-1` with two payload digests | Configuration error | same | 018/019 boundary |
+
+### 8. Owner review, 2026-12-03 (recorded, not an approval)
+
+The owner reviewed this proposal and asked for three specification fixes before deciding. Their stated positions, quoted in substance:
+
+- P1: agree; keep question meaning separate from the evidence Need key.
+- P2: agree for this synthetic harness; it does not establish production authentication.
+- P3: agree after removed-query and inconsistent-ledger behavior are specified.
+- P4: agree; reject rather than reinterpret the answer.
+- P5: agree for this bounded increment, with the ledger rules.
+- P6: agree for this increment, after the snapshot-identity guarantee is corrected.
+
+Fixes made in this revision:
+
+1. **Snapshot identity.** The earlier text said the recomputed Need catches changed records under the same snapshot ID. That was wrong: the Need key is stable across changes in evidence and causes. §6 now requires the harness to bind each snapshot ID to one immutable content, with reuse as a configuration error. B2b records the binding. The Need comparison stays as a separate check (example 19).
+2. **Removed or changed query.** New step 8, `QueryNotInProgram`, rejects a request whose query ID is no longer an EvidenceQuery, before any digest is computed (example 17). A removed descriptor stays `StaleDescriptor` (example 18).
+3. **Ledger consistency.** Contradictory ledger state is a configuration error, and identical entries are deduplicated (§3 ledger rules; examples 20–21).
+4. **Typo.** §1 now gives H's abbreviated descriptor digest as `407d1a0c…1f3ee1`, matching the full value.
+
+B2a-P1 to P6 remain undecided until the owner records a decision.
 
 ## Acceptance accounting
 
@@ -241,7 +277,7 @@ Base: the G and H request records above, both issued at snap-1. Current input is
 |---|---|---|---|
 | Both examples fit one envelope | Same members, only values differ | §2, example 1; Need keys computed | Specified; not implemented |
 | Every field has owner and consumer | Table in §2 | §2 | Specified |
-| Wrong request/scope/authority/contract cannot be accepted | Rejected before `accepted` | Steps 3–12; examples 2–6, 9, 13–14 | Specified; B4 tests |
+| Wrong request/scope/authority/contract cannot be accepted | Rejected before `accepted` | Steps 3–13; examples 2–6, 9, 13–14, 17 | Specified; B4 tests |
 | No implicit wall clock | No time input or member | §3 inputs; §6 | PA-025 unsupported, T01.1.b |
 | PA-009, 010, 012 | Binding rejections | Examples 2–4 | P1/P3 pending |
 | PA-014c, PA-014q | Distinct stale reasons, no relabel | §4, examples 5–6 | P4 pending. PA-014q is the appended variant from B1 review O1 |
@@ -249,7 +285,7 @@ Base: the G and H request records above, both issued at snap-1. Current input is
 | PA-017 | Self-claimed role never authorizes | §2; examples 8–9 | P2 pending; action type is B2b |
 | PA-018, 019 | Duplicate / collision | §5; examples 10–12 | P5 pending; effects are B2b |
 | PA-020 | Stale snapshot rejected, no rebase | §6; example 13 | P6 pending; PA-027 persistence deferred |
-| PA-021, 022 | Deferred and preview never accepted | Steps 1, 11; examples 14–15 | Reuses approved B1-P3 |
+| PA-021, 022 | Deferred and preview never accepted | Steps 1, 12; examples 14–15 | Reuses approved B1-P3 |
 | PA-032 | Forged acceptance cannot reach B5 | §3, final paragraph | Implementation pattern named; B4/B5 |
 | Acceptance part of 002/003/005/008 | Acceptance independent of later resolution | Examples 1, 16 | Conversion and coverage are B2b |
 
@@ -263,7 +299,10 @@ Run on Node v20.20.0 at base `15be957`, with dist built via `try:ppl`. The scrat
 2. **Descriptor digests:** computed with the existing `canonicalJson` + SHA-256 over the P1 projection of the B1 fragments: G `7dcc3fdef33a628efdd4fa9960eb6c48d69e60ee79fb4075eb14a4e91c309d07`, H `407d1a0ce6fbddc8e2ad07275af36d4b7bc72d1d724c8d2972e1be753b1f3ee1`.
    - Recomputed independently with Python `json.dumps(sort_keys, compact)` + `hashlib`, which equals RFC 8785 for these ASCII-only values: identical.
    - A one-space prompt edit gives G `93f437c9…`, H `d24747b3…`, while the programs and their Need keys are unchanged. This is the PA-014q premise.
-3. **Mechanics:**
+3. **Owner-review checks (revision):**
+   - With the shipped `established` scenario's snapshot and coverage, no records gives an evidence Need `[Missing]`; Affirmed + Denied records under the same snapshot ID give `[Conflicting]`. The canonical key bytes are identical, for G and H. So the Need key cannot detect changed content under one snapshot ID (§6, example 19).
+   - `experimentalQueryNeed` with `q.nope` (absent) or `f.demo` (not an EvidenceQuery) throws `QueryNeedConfigurationError` today. So B4 must run step 8 (`QueryNotInProgram`) before recomputing the Need, or a legitimate program change would surface as a harness error.
+4. **Mechanics:**
    - Every JSON block in this artifact parses.
    - All links resolve, and `git diff --check` is clean.
    - `programs/check.py` passes.

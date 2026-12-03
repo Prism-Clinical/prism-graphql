@@ -14,7 +14,7 @@ After planning review acceptance, A0 becomes `ready`. A queued slice becomes rea
 | A3 | [Acceptance matrix and decision register](prompts/A3.md) | A2 | accepted | [A3 artifact](artifacts/A3.md); base `7a45730`; [review](reviews/A3.md) accepted at `23f0651`; D-A3-1..6 remain open owner decisions |
 | A4 | [Gap map and delivery amendment](prompts/A4.md) | A3 | accepted | [A4 artifact](artifacts/A4.md); base `4f2d7e1`; [review](reviews/A4.md) accepted at `72a1df9`; no semantic decisions or skips approved |
 | B1 | [Authored assessment boundary](prompts/B1.md) | A4 | accepted | [B1 proposal](artifacts/B1.md); base `3978939`; B1-P1/P2/P3 owner-approved 2026-12-03; [review](reviews/B1.md) accepted at `926c610` |
-| B2a | [Response binding and trust contract](prompts/B2a.md) | B1 | awaiting-decision | [B2a proposal](artifacts/B2a.md); base `15be957`; owner decisions B2a-P1..P6 (D-A3-3 trust, 4a encoding, 4c, 4e incl. PA-014q, 5 and 6 validation parts); D-A3-1/2, 3 action type and 5/6 effects stay with B2b |
+| B2a | [Response binding and trust contract](prompts/B2a.md) | B1 | awaiting-decision | [B2a proposal](artifacts/B2a.md); base `15be957`; owner decisions B2a-P1..P6 (D-A3-3 trust, 4a encoding, 4c, 4e incl. PA-014q, 5 and 6 validation parts); revised after owner review 2026-12-03 (snapshot-content binding, QueryNotInProgram, ledger rules); D-A3-1/2, 3 action type and 5/6 effects stay with B2b |
 | B2b | [Evidence representation and next-input contract](prompts/B2b.md) | B2a | queued | — |
 | B3a | [Compiler support if required](prompts/B3a.md) | B2b | queued | — |
 | B3b | [Evaluator support if required](prompts/B3b.md) | B3a | queued | — |
