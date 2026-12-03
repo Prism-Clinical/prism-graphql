@@ -1,0 +1,307 @@
+# B2b — Evidence representation and next-input contract (proposal)
+
+Status: awaiting decision (B2b-P1 to B2b-P7). Not self-accepted.
+Base commit: `39da4b2` (B2a accepted at `03275a3`). **Date:** 2026-12-03. No code, program, corpus or engine change. B3a not executed.
+
+## Given → produced
+
+Given the accepted B2a validator contract and the existing DemoAssessment evidence model, this slice specifies what happens to an `accepted` or `duplicate` outcome:
+
+- which source and §9.1 action the answer becomes, and the exact record it produces with its provenance;
+- which coverage the next snapshot may carry, and from whom;
+- how the next snapshot is identified, linked to its parent and bound to immutable content, including the representation and comparison B2a's step 1 needs.
+
+A reviewer can build every expected evidence record and next input below by hand. The engine was used only as a parity check, on scratch copies of the programs (Verification). Everything marked **P** awaits the owner.
+
+## Authority and decisions
+
+- **Approved, preserved unchanged:**
+  - D-A1-1;
+  - B1-P1/P2/P3 (descriptor; answers map to `AssertionValue` only);
+  - B2a-P1 to P6 as revised (request record, envelope, trusted actor context, 15-step order, stale and old-question rejection, `(requestId, responseId)` replay identity, exact origin snapshot plus snapshot-content binding).
+
+  Nothing here changes a B2a outcome or step.
+- **Contracts reused:**
+  - DemoAssessment record and coverage-statement formats ([evidence-query contract](../../evidence-query-to-predicate-contract.md) §1.5, line 292: `attestedBy` is non-semantic metadata);
+  - per-source coverage cells (`src/s6/gaps.ts`);
+  - `demo-policy/same-source-amend@1`, where `author.permissions` controls only amendment authority (`src/s1/resolve.ts`);
+  - RFC 8785 + SHA-256 structured digests ([need-identity](../../need-identity-proposal.md) §2.4);
+  - Stage A [§7](../../../../specs/2026-09-30-pathway-language-stage-a-spec.md#7-data-acquisition-needs-and-external-models) and [§9.1](../../../../specs/2026-09-30-pathway-language-stage-a-spec.md#91-distinct-input-actions);
+  - [F05.1.a](../../../../specs/2026-10-01-pathway-language-level-3-story-spec.md#f05-1-a): "authorized same-scope attestation → accepted observation with provenance and fulfillment link".
+- **New proposals:** B2b-P1 to P7. Owner: project owner. They close D-A3-1, D-A3-2, the D-A3-3 action type, the D-A3-5/6 effects and B2a's binding representation. No clinical meaning changes. The synthetic wording and the A1 programs' clinical status stay as they are.
+
+## Result
+
+### 1. Response evidence source — B2b-P1 (D-A3-2)
+
+**P.** Add one authored source, `s-assess`, to `q.demo`'s `retrieve.sources` in both programs, giving `["s1", "s2", "s-assess"]`. Provider answers are written only to `s-assess`; chart sources `s1` and `s2` never receive them.
+
+- **Consequence:**
+  - The contract digest and every Need key change once, when the programs are edited in B3a, before any request exists.
+  - Recomputed on scratch copies: G `5177d1e2e0d6e7802651ac29d7fb313e60732a497d9dac034d7ed4581e363929`, H `0168a0b2e038e460becfe1ad0ee81e74a94b7ee6ecbb08b66457750cbb9c639e`.
+  - The descriptor digests (B2a-P1) do not change.
+  - B2a's quoted example keys describe the current programs; B4 fixtures use the recomputed keys. This changes no B2a rule.
+- **Why:**
+  - Answers stay distinguishable from chart evidence in every trace.
+  - Coverage of the answer channel can be stated separately from chart completeness (P4).
+  - The response source becomes part of the authored contract, which is what A3 asked for. PA-007 remains the control: a record with any undeclared source is still ignored.
+- **Alternative:** reuse `s2` as the answer channel with a documented adapter meaning. This keeps the current digests, but mixes chart and answer records under one source and one coverage cell. Not recommended.
+
+### 2. Action type — B2b-P2 (D-A3-3, action part)
+
+**P.** An `accepted` response is an §9.1 **Attestation**: a scoped statement by the trusted actor, about one request's subject and scope. Its only evidence effect is **one Observation** record: a reported assertion with provenance and a fulfillment link. This is the F05.1.a reading.
+
+- It is not a **Correction**. It supersedes and retracts nothing, and it carries no amendment permission (`author.permissions: []`).
+- It is not a **Clinical exception** or a **Choice**.
+- A provider who wants to change an earlier answer needs a new request (B2a-P5) or a future correction action, which is out of scope.
+
+**Alternative:** treat the answer as a direct Observation with no attestation framing. This gives the same record, but loses the F05.1.a link between an authorized actor and a request. Not recommended.
+
+### 3. Evidence record mapping and provenance — B2b-P3
+
+**P.** The converter (B5) reads only a genuine B2a `accepted` value (the WeakMap brand from B2a §3) and the current compiled query. It reads nothing from the raw envelope.
+
+| Record field | Value | Taken from |
+|---|---|---|
+| `key.source` | `"s-assess"` | P1 |
+| `key.localId` | Hex SHA-256 of RFC 8785 `{"scheme":"ppl-assessment-response-record/0","requestId","responseId"}` | Response identity (B2a-P5); deterministic, no delimiter |
+| `revision` | `"1"` | Fixed; one accepted response per request (B2a-P5) |
+| `recordType` | `demo-model/DemoAssessment@0.1` | Query `retrieve.type` |
+| `subject`, `episode`, `encounter` | From the request's `needKey` | Trusted request record, never from the envelope |
+| `concept` | The single code of the query's value-set expansion (`demo-cs` / `item-x`) | Query contract; see the constraint below |
+| `assertion` | `reportedAssertion`: `Affirmed` or `Denied` | B1-P1 mapping, via `accepted` |
+| `assertionKind` | `"ClinicianDocumented"` | Fixed for provider responses. Admissibility only, never authority (B2a-P2) |
+| `author` | `{ "actor": <actorId>, "permissions": [] }` | Trusted actor context; no amendment authority |
+| `provenance` | `{ "acquisition": <requestId>, "sourceRecordRef": <responseId> }` | Fulfillment link; appears in Known provenance (Verification §2) |
+
+**Authoring constraint (P, input to B3a).** A query may carry an `assessment` member only if both of these hold:
+
+- its value-set expansion has exactly one code, so that no code is inferred from the prompt or the answer;
+- its admissibility admits `ClinicianDocumented`, so that an accepted answer is never structurally Inadmissible.
+
+Otherwise compilation fails. This adds two compile checks to B1-P1's validity rules, which is why it needs the owner. Both G and H meet them. **Alternative:** let the descriptor name the concept explicitly. More general, but it changes the approved descriptor shape. Not recommended now.
+
+- **Not represented:** recorded time, effective time and expiry. The model has no time fields, and there is no clock input (PA-025 stays unsupported, T01.1.b).
+- **Converter limits:** it never sets a query result or a Finding, never edits another record and never adds coverage.
+
+**G record**, for the A2 story: `req-g-1`/`resp-g-1`, answer `affirmed`, actor `synthetic-provider-1`.
+
+```json
+{ "key": { "source": "s-assess", "localId": "983e0a0dc628214a8d2e8505ec88a4ef515e7947dd49d925e92c34a951066328" }, "revision": "1",
+  "recordType": "demo-model/DemoAssessment@0.1", "subject": "P1", "episode": "E1", "encounter": "N1",
+  "concept": { "system": "demo-cs", "code": "item-x" }, "assertion": "Affirmed", "assertionKind": "ClinicianDocumented",
+  "author": { "actor": "synthetic-provider-1", "permissions": [] },
+  "provenance": { "acquisition": "req-g-1", "sourceRecordRef": "resp-g-1" } }
+```
+
+The **H record** is the same except: `localId` `253d4ccde0f92f2b9be8185bfe2dac7174e01e9128865e68ab876ea5242d3ba7`, `assertion` `Denied`, `acquisition` `req-h-1`, `sourceRecordRef` `resp-h-1`.
+
+### 4. Coverage basis — B2b-P4 (D-A3-1)
+
+**P.** Each snapshot's coverage statements are recorded input, bound to that snapshot's ID only. There are two kinds:
+
+| Cell | Who states it | When | Meaning |
+|---|---|---|---|
+| `s1`, `s2` (chart) | Trusted synthetic adapter, `attestedBy: "demo-adapter@1"` | Only if the adapter input for that snapshot supplies it | Chart retrieval for this snapshot is complete. Never derived from an answer |
+| `s-assess` (answer channel) | Harness, `attestedBy: "assessment-harness@1"` | Every snapshot, including snap-1 with no answers | The `s-assess` records in this snapshot are exactly the accepted responses recorded in the ledger so far |
+
+**Rules:**
+
+- An answer contributes a record, never a coverage statement.
+- The `s-assess` statement is about the harness's own channel. It is issued whether or not an answer arrived, and it says nothing about the chart.
+- Statements from an earlier snapshot are never copied, re-targeted or rewritten (PA-006). Without a new adapter statement, the chart cells are uncovered, and a valid answer leaves the result `Unknown(InsufficientEvidence)` (PA-005).
+
+`attestedBy` is non-semantic in the evaluator. Trust in the attestor is purely a harness assumption, as for B2a-P2. There is no real adapter and no authentication.
+
+**Alternatives:**
+
+- (a) The adapter also attests the answer channel. This mixes a chart component into the harness's own ledger.
+- (b) Accept `Unknown` as the designed after-result. This never demonstrates the definitive transition the milestone requires.
+
+Neither is recommended.
+
+The exact statements used for snap-2 in §8 and in the digests (snap-1 is the same with `snap-1` in `id` and `appliesTo`):
+
+```json
+[
+  { "id": "cov-chart-snap-2", "appliesTo": { "snapshot": "snap-2" }, "recordType": "demo-model/DemoAssessment@0.1", "subject": "P1",
+    "sources": ["s1", "s2"], "status": "Complete", "attestedBy": "demo-adapter@1" },
+  { "id": "cov-resp-snap-2", "appliesTo": { "snapshot": "snap-2" }, "recordType": "demo-model/DemoAssessment@0.1", "subject": "P1",
+    "sources": ["s-assess"], "status": "Complete", "attestedBy": "assessment-harness@1" }
+]
+```
+
+Content digests in §7 use these statements in this order, with empty `retractions`, `failures` and `rejectedItems`, and the W1 or W2 record as the only revision.
+
+**Consequence for A2's starting input N:** with three declared sources, N needs both kinds of statement for snap-1. Without the `s-assess` statement the baseline is `Unknown(Missing, InsufficientEvidence)`, not A2's `Unknown(Missing)` (Verification §2). The answer channel itself is empty at snap-1, so the harness's statement is true.
+
+### 5. Duplicate and rejected effects — B2b-P5 (D-A3-5, effects)
+
+**P.**
+
+- **`duplicate`:** no record, no new snapshot and no registry change. The harness reports the existing record key, which is recomputable from the identity, and the snapshot ID whose registry entry lists the acceptance (P7). Because the record identity is a function of the response identity, a buggy second conversion would produce an identical record, never a second one.
+- **`rejected` or `malformed`:** no record, no snapshot and no ledger entry. The Need stays open, and the current snapshot and its history are untouched.
+- **Configuration error:** nothing happens.
+
+The harness may keep rejected submissions in its own log, but that log is not evidence and not part of snapshot content.
+
+### 6. Next snapshot and parent linkage — B2b-P6 (D-A3-6, effects)
+
+**P.** The next-input operation (B6) takes:
+
+- the parent snapshot (its ID and bound content);
+- one or more `accepted` values whose `originSnapshot` is that parent (B2a-P6 guarantees this);
+- a harness-assigned new snapshot ID that is not already registered;
+- the new snapshot's statements: the adapter's chart coverage, failures and rejected items for the new ID, possibly none, plus the harness's `s-assess` coverage.
+
+It produces:
+
+- **Revisions:** the parent's revisions, unchanged and in the same order, followed by the converted response records in `(requestId, responseId)` order by UTF-16 code units. Nothing is removed, replaced or reordered. Conflicting chart records stay (PA-008).
+- **Retractions:** the parent's, unchanged. Answers add none.
+- **Coverage, failures and rejected items:** only the new snapshot's statements. The parent's statements are not carried; they remain in the parent's immutable content.
+- **Registry:** a new entry (P7) with the parent link and the accepted entries.
+- **Parent:** never modified.
+
+New chart records from a re-fetch are outside this increment. Context (subject, episode, encounter) is not snapshot content (B2a §6); reevaluation uses the same P1/E1/N1.
+
+- **Snapshot IDs:** harness-assigned strings. Content-addressed IDs are not possible, because coverage statements inside the content name their own snapshot (`appliesTo.snapshot`).
+- **History is linear:** each snapshot has at most one child. A fork is a configuration error. Concurrent sessions are F05.2.a (PA-027).
+
+**Alternative:** allow branches, with a ledger per ancestor chain. More general, but it needs fork-aware replay rules. Not recommended.
+
+### 7. Snapshot-content binding for B2a step 1 — B2b-P7
+
+**P.**
+
+**Content digest:**
+
+- `{"scheme":"ppl-snapshot-content/0","sha256":…}` over RFC 8785 of `{"scheme","revisions","retractions","coverage","failures","rejectedItems"}`, exactly as captured for evaluation.
+- Arrays are ordered, and strings are not normalized. A reordered or edited array is different content, which is conservative, as in need-identity §2.3.
+- The snapshot ID and the context are excluded.
+- Values: N (§4) `5e4913a5…c06c5e7d`; G snap-2 (§8 W1) `918849ab…474e8089`; H snap-2 (W2) `414424b8…115b9c4`.
+
+**Registry.** A harness file, trusted and append-only:
+
+```json
+[
+  { "snapshotId": "snap-1", "contentDigest": { "scheme": "ppl-snapshot-content/0", "sha256": "5e4913a508d209a2e159343682e0d8fa92461b2d99ff6bd30cc6d066c06c5e7d" },
+    "parent": null, "accepted": [] },
+  { "snapshotId": "snap-2", "contentDigest": { "scheme": "ppl-snapshot-content/0", "sha256": "918849ab3de2e5f0a6d9857883eee0002f468eac0b89020c62c36e40474e8089" },
+    "parent": "snap-1", "accepted": [ { "requestId": "req-g-1", "responseId": "resp-g-1", "payloadDigest": "<B2a-P5 digest>" } ] }
+]
+```
+
+**Consistency rules, checked in B2a step 1 (query-independent):**
+
+- **IDs:** an entry identical to another is deduplicated; two entries with one `snapshotId` and different content are a configuration error.
+- **Linear history:** there is exactly one root (`parent: null`); every parent is registered; no snapshot has two children; there are no cycles.
+- **Ledger:** the B2a ledger is the union of all `accepted` lists, so the B2a ledger rules apply across the whole registry.
+- **Request records:** every request's `originSnapshot` is registered. Otherwise the request set is inconsistent, which is a configuration error. This is a small addition within B2a's "request-set structure"; flagged for the owner.
+
+**Comparison:**
+
+1. Compute the content digest of the current input.
+2. Look up the registry entry for the current snapshot ID.
+3. A missing entry or a different digest is a configuration error.
+
+The Need key is not used for this (B2a §6).
+
+### 8. Walkthroughs (SPEC §4 inputs; hand-derived)
+
+**Common setup:**
+
+- Each program runs its own history: G with `req-g-1` and `resp-g-1`, H with `req-h-1` and `resp-h-1`. Programs include `s-assess`, P1/E1/N1, actor `synthetic-provider-1` with a P1 grant.
+- snap-1 = N: no records; adapter chart statement Complete for snap-1; harness `s-assess` statement for snap-1.
+- **Full coverage at snap-2** means both an adapter chart statement and a harness `s-assess` statement for snap-2.
+
+| # | Path | G expected | H expected | PA |
+|---|---|---|---|---|
+| W0 | N; select q.demo | `Unknown(Missing)`; evidence Need, key digest `5177d1e2…`; candidate issued as `req-g-1` | Same, `0168a0b2…`, `req-h-1` | 001 |
+| W1 | Answer `affirmed` → accepted → record (§3) → snap-2, full coverage → reevaluate | q.demo Known(true), supported by the `s-assess` record, provenance `req-g-1`/`resp-g-1`; Finding **True** | q.demo Known(false); Finding **False** (H with Affirmed) | 002 |
+| W2 | Answer `denied`, otherwise as W1 | Known(false); Finding **False** | Known(true); Finding **True**, synthetic absence only | 003 |
+| W3 | Valid answer (either), snap-2 has only the harness `s-assess` statement: no chart attestation | `Unknown(InsufficientEvidence)`, response record kept as a candidate; Need unchanged with cause InsufficientEvidence | Same | 005 |
+| W4 | As W3, but the snap-1 chart statement is still present in snap-2 | Same as W3; the old statement is not current and is not rewritten | Same | 006 |
+| W5 | Conflict. snap-1: chart record s1 Affirmed, chart statement Incomplete → `Unknown(InsufficientEvidence)` with a candidate, request issued. Answer `denied` → snap-2 with full coverage | `Unknown(Conflicting)`, both candidates kept; the answer overrides nothing | Same | 008 |
+| W6 | Rejection: H envelope with G binding, at snap-1 | `rejected{BindingMismatch,[query,contractDigest,descriptorDigest]}`; no record, no snap-2, N unchanged | Same | 012 |
+| W7 | Exact resubmission of W1 after snap-2 exists | `duplicate`; no record, no snap-3; the harness reports snap-2 and the existing record key | Same | 018 |
+| W8 | snap-2 re-presented with an extra record | Configuration error at B2a step 1 (digest ≠ `918849ab…`) | Same with `414424b8…` | 020 boundary |
+
+In W1–W5 the answer reaches the Finding only through record → admissibility → query → applicability. W3 and W5 are the required "valid answer, unresolved Finding" outcomes, and W6 is the rejection. If G and H ever read one shared snapshot, each legitimately reads the other's `s-assess` record as evidence (PA-013); request isolation governs acceptance, not later reading.
+
+**What stays unknown after an answer:**
+
+- chart completeness, unless the adapter attests it;
+- contradiction with other admissible records;
+- any context binding that is unknown;
+- time and expiry;
+- refusal and unable-to-assess events (F05.2.b).
+
+The answer resolves none of these.
+
+### 9. B3a/B3b triggers (evidence for B2b's reviewer)
+
+- **B3a is required:** the `assessment` member is still rejected (B1 review check 2), and P3 adds two compile checks. Adding `s-assess` is a program-data edit, not compiler work.
+- **B3b looks skippable:** answers become ordinary DemoAssessment records under existing semantics. The walkthrough reproduced every expected outcome with the current evaluator on scratch programs, and no new operator or evaluator behavior is needed. The reviewer decides; nothing is skipped here.
+
+## Acceptance accounting
+
+| Requirement / PA | Expected | Evidence | Status / limitation |
+|---|---|---|---|
+| Hand-constructible evidence and next inputs, G and H | Records, statements, registry and digests given | §§3–8 | Specified |
+| No history or conflict deleted; no manufactured coverage | Append only; old statements stay in the parent; chart cells only from the adapter | §§4, 6; W4, W5 | P4/P6 pending |
+| PA-002/003 | Definitive only under full coverage | W1/W2 | P1–P4 pending |
+| PA-005/006 | `Unknown(InsufficientEvidence)` | W3/W4 | P4 pending |
+| PA-007 | Undeclared source ignored | §1; A2 review control | Unchanged |
+| PA-008 | `Unknown(Conflicting)`, both kept | W5 | P2/P6 pending |
+| PA-011 | Scope taken from the request, so an N2 record is only possible as a converter defect | §3 | B5 fault control |
+| PA-018/019/020 | No effect from duplicate or rejected; stale content is a configuration error | §5, §7; W7, W8 | P5/P7 pending |
+| PA-031 | Parent unchanged; provenance and request link present; no forged coverage | §§3, 6 | P3/P6 pending |
+| SPEC §4 walkthrough | Recorded by B2b's reviewer in `reviews/B2b.md` | §8 supplies the inputs | Not done by the executor |
+
+## Verification
+
+Run on Node v20.20.0 at `39da4b2` with the built dist, through the real `try:ppl` `run()` and `experimentalQueryNeed`. The scratch programs are G and H with only `q.demo`'s `retrieve.sources` extended by `s-assess`. They are not repository files.
+
+**1. Parity check of §8.** This uses the existing evaluator, so it is not an independent oracle. The expectations were derived first from the accepted contracts. For **both** G and H:
+
+- **W0:** `Unresolved{Missing}` / Finding `Unknown(Missing)`, evidence Need.
+- **W1 and W2, full snap-2 coverage:**
+
+  | Answer | G | H |
+  |---|---|---|
+  | Affirmed | Known(true) / True | Known(false) / False |
+  | Denied | Known(false) / False | Known(true) / True |
+
+- **W3 and W4:** `Unresolved{InsufficientEvidence}`, 1 candidate, with the Need key unchanged.
+- **W5:** the base is `Unresolved{InsufficientEvidence}` with 1 candidate; after the answer it is `Unresolved{Conflicting}` with 2 candidates.
+
+**2. Details:**
+
+- Known provenance carries `{acquisition: req-g-1, sourceRecordRef: resp-g-1}` (H: `req-h-1`/`resp-h-1`), with supporting IDs naming the `s-assess` records.
+- N without the `s-assess` statement gives `Unknown(Missing, InsufficientEvidence)`.
+
+**3. Digests:**
+
+- The new contract digests, record `localId` values and content digests quoted above were computed with `canonicalJson` + SHA-256.
+- The descriptor digests are unaffected, because they depend on the descriptor only.
+
+**4. Mechanics:**
+
+- The JSON blocks parse.
+- Links resolve, and `git diff --check` is clean.
+- `programs/check.py` passes.
+
+**Not run:**
+
+- No validator, converter or next-input code exists, so W6–W8 are contract walkthroughs only.
+- The `assessment` member is not compilable.
+- No clinical or human review.
+
+## Remaining work and handoff
+
+**Owner decisions required:** B2b-P1 to P7. Recommended options are marked **P**, with alternatives in each section. Two of them amend earlier approved contracts in a small way and are flagged:
+
+- the authoring constraint in P3 (B1-P1 validity);
+- the `originSnapshot` registration rule in P7 (B2a request-set structure).
+
+**After the decisions:** B2b goes to `in-review`, and the independent reviewer records the SPEC §4 walkthrough and the B3a/B3b trigger in `reviews/B2b.md`. B3a stays queued until then. The optional B2a notes O2, O4 and O6 are unchanged.
