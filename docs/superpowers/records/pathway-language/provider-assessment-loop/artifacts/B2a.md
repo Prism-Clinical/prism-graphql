@@ -81,7 +81,7 @@ Values computed for the B1 fragments (Verification §1): G `7dcc3fde…309d07`, 
 }
 ```
 
-H is identical in shape: `needKey.query.package` `trial.uti.synthetic-symptom-absence`, contract digest `194fdf840372a4f2883d5a8ab2ece55f58be2bfce98a71de1d67fb3bf2b5e5cb`, descriptor digest `407d1a0ce6fbddc8e2ad07275af36d4b7bc72d1d724c8d2972e1be753b1f3ee1`, and, for the A2 story, `"answer": "denied"`.
+H uses `requestId: "req-h-1"` and `responseId: "resp-h-1"`, with a corresponding trusted H request record at `snap-1`. H is otherwise identical in shape: `needKey.query.package` `trial.uti.synthetic-symptom-absence`, contract digest `194fdf840372a4f2883d5a8ab2ece55f58be2bfce98a71de1d67fb3bf2b5e5cb`, descriptor digest `407d1a0ce6fbddc8e2ad07275af36d4b7bc72d1d724c8d2972e1be753b1f3ee1`, and, for the A2 story, `"answer": "denied"`.
 
 `binding` echoes what the responder was asked. It is compared with the request record, so a misrouted answer is caught even when its `requestId` is valid (PA-009/010/012).
 
@@ -112,17 +112,18 @@ The actor is authorized for a request if and only if a grant has `action` `respo
 | Context `actorId` | Trusted harness | Validator (semantic payload, P5); B2b (provenance) |
 | Context `grants` | Trusted harness | Validator (authority) |
 | Current compiled package and current evaluation input | Trusted harness | Validator (currency, recomputed Need) |
+| Snapshot-content bindings (representation defined by B2b) | Trusted harness, recorded before validation | Validator step 1: compare current content with its recorded snapshot-ID binding (§6) |
 | Prior-acceptance ledger: `(requestId, responseId, payloadDigest)` | Recorded by the next-input step (B2b/B6 define where) | Validator (replay, one answer per request) |
 
 ### 3. Outcomes and validation order — B2a-P3 (D-A3-4c)
 
-**Validator inputs:** a normal `CompiledPackage`, the current `QueryNeedInput` fields, the request set, the prior-acceptance ledger, the trusted actor context, and the submitted value, as untrusted JSON. There is no clock input.
+**Validator inputs:** a normal `CompiledPackage`, the current `QueryNeedInput` fields, the request set, the prior-acceptance ledger, the harness-owned snapshot-content bindings (§6; representation defined by B2b), the trusted actor context, and the submitted value, as untrusted JSON. There is no clock input.
 
 **Outcome classes (P):**
 
 | Class | Meaning | Effect |
 |---|---|---|
-| Configuration error (thrown) | Harness defect: preview or invalid package; malformed current input, request set or context; duplicate request IDs; a snapshot ID whose current content differs from the content bound to that ID (§6); or an inconsistent ledger (ledger rules below) | Nothing evaluated; same class as `QueryNeedConfigurationError` |
+| Configuration error (thrown) | Harness defect: preview or invalid package; malformed current input, request set or context; duplicate request IDs; a snapshot ID whose current content differs from the content bound to that ID (§6); or an inconsistent ledger (ledger rules below) | Abort at the step that detects the defect; no acceptance or evidence change. Step 12 may already have evaluated the query. Same class as `QueryNeedConfigurationError` |
 | `malformed` (returned) | Submission is not a structurally valid envelope | No evidence, Need unchanged. Never False, Unknown or a rejection reason |
 | `rejected{reason}` (returned) | Well-formed envelope, not acceptable | No evidence, Need not closed, input unchanged |
 | `duplicate{requestId, responseId}` (returned) | Exact replay of an accepted response | B2b decides; required to append nothing |
@@ -146,9 +147,9 @@ The actor is authorized for a request if and only if a grant has `action` `respo
 
 These are checked in step 1, before any submission is read.
 
-**Order (P).** The first failing step decides the outcome.
+**Order (P).** Checks run in the listed order; the first returning or throwing step decides the outcome. Step 1 is not a global preflight for every query-dependent defect. An earlier returned outcome prevents later checks from running; errors from a query-dependent operation throw when that operation is reached, including digest computation and the Need computation in step 12.
 
-1. Configuration (throw), including the snapshot-content binding and the ledger rules.
+1. Query-independent configuration (throw): package authenticity/kind, input capture, request-set structure, ledger consistency, trusted actor context and snapshot-content bindings. Compare the current snapshot content against the harness-owned binding input (§6); this check does not infer content identity from a Need key. B2b defines the binding representation and comparison before B4 implements it.
 2. Structure → `malformed{path, problem}`.
 3. `requestId` not in the request set → `rejected{UnknownRequest}`.
 4. Replay: `(requestId, responseId)` is in the ledger. Equal payload digest → `duplicate`; different → `rejected{ResponseIdCollision}` (P5).
@@ -159,10 +160,12 @@ These are checked in step 1, before any submission is read.
 9. The current compiled contract digest for that query differs from the request's → `rejected{StaleContract}` (P4).
 10. The query has no assessment descriptor, or its digest differs from the request's → `rejected{StaleDescriptor}` (P4).
 11. The current input snapshot ID is not `originSnapshot` → `rejected{StaleSnapshot}` (P6).
-12. Recompute `experimentalQueryNeed` on the current input. If it is not an evidence Need with a key byte-equal to the request's → `rejected{NoCurrentNeed, current: none | deferred(bindings) | key components}`.
+12. Recompute `experimentalQueryNeed` on the current input. Query-dependent configuration errors discovered here throw; they are never converted into malformed, rejected or patient-uncertainty outcomes. If it is not an evidence Need with a key byte-equal to the request's → `rejected{NoCurrentNeed, current: none | deferred(bindings) | key components}`.
 13. No matching grant → `rejected{Unauthorized}`.
 14. `answer` is not exactly `"affirmed"` or `"denied"` → `rejected{AnswerNotInDescriptor}`. There is no case folding, no coercion of `true`, `1` or `"yes"`, and enum names such as `"Affirmed"` are not tokens.
 15. Otherwise `accepted{requestId, responseId, needKey, descriptorDigest, originSnapshot, actorId, answer, reportedAssertion, payloadDigest}`. `reportedAssertion` is the B1-P1 enum target. It is not a Finding or query truth.
+
+**Query-dependent defect contrast (F2):** with a well-formed snapshot binding and `contextEncounter: {known: "N\ud800"}`, input capture can pass while query-bound identity rejects the lone surrogate. A malformed envelope returns at step 2; a wrong-subject binding returns at step 6; an otherwise valid submission that reaches step 12 throws `QueryNeedConfigurationError`. These are intentional consequences of ordered validation, not a promise that step 1 diagnoses every defect. None produces accepted evidence.
 
 **Why this order:**
 
@@ -221,7 +224,7 @@ Two cases are recognized separately and rejected. Neither relabels the old answe
 
 **Alternative:** revalidate against a newer snapshot when the recomputed Need key and descriptor digest are unchanged. This is friendlier when unrelated evidence arrives. However, it makes acceptance depend on an evaluation the provider never saw, and it needs a rule for what "unrelated" means. Defer it to a later contract if C3 observes the friction.
 
-**B2b decides** next-snapshot identity, parent linkage and how ledger entries enter the next input.
+**B2b decides** next-snapshot identity, parent linkage and how ledger entries enter the next input. The validator consumes the harness-owned snapshot-content bindings explicitly listed in §3 and the ownership table. Their representation is a B2b prerequisite for implementing step 1; an originSnapshot string alone cannot satisfy this check.
 
 ### 7. Contrasting examples (hand-derived, both programs)
 
@@ -244,8 +247,8 @@ Base: the G and H request records above, both issued at snap-1. Current input is
 | 13 | Current input snap-2, ledger empty | `rejected{StaleSnapshot}` | same | 020 |
 | 14 | snap-1, but current encounter unknown | `rejected{NoCurrentNeed, deferred[encounter]}` | same | 021 |
 | 15 | Preview package as the current package | Configuration error | Not applicable (no H preview) | 022 |
-| 16 | Valid submission; snap-2 later lacks coverage or holds conflict | Still `accepted` here; effect is B2b's | same | acceptance part of 005/008 |
-| 17 | q.demo removed, renamed, or replaced by another declaration kind after issue | `rejected{QueryNotInProgram}` | same | 014 boundary |
+| 16 | Validate the valid submission against snap-1; only afterward B2b forms snap-2, which lacks coverage or holds conflict | Still `accepted` here; effect is B2b's | same | acceptance part of 005/008 |
+| 17 | Current package successfully recompiled after q.demo is removed, renamed, or replaced by another declaration kind, with its dependents updated consistently | `rejected{QueryNotInProgram}` | same | 014 boundary |
 | 18 | q.demo kept unchanged, its `assessment` member removed after issue | `rejected{StaleDescriptor}`; Need key unchanged | same | 014q boundary |
 | 19 | snap-1 presented again with records changed from none to Affirmed + Denied | Configuration error (snapshot content differs from the snap-1 binding). The Need key alone would still match: the causes change from Missing to Conflicting, the key does not | same | 020 boundary |
 | 20 | Ledger holds #1 twice, identically | Treated as one entry; #1 resubmitted → `duplicate` | same | 018 |
@@ -320,3 +323,14 @@ Run on Node v20.20.0 at base `15be957`, with dist built via `try:ppl`. The scrat
 Still open and owned elsewhere: D-A3-1 and D-A3-2 in full, D-A3-3 action type, and the evidence and snapshot effects of D-A3-5 and D-A3-6, all for B2b. The A1 UTI line-range note is unchanged.
 
 Next: independently review B2a with the owner decisions recorded in §8. B2a is `in-review`; B2b stays queued until acceptance. No B2b work was executed.
+
+## Repair after independent review at `17aecd5`
+
+Repair base: `7b96f7e`, 2026-12-03. The original [review](../reviews/B2a.md) is preserved; this repair does not grant acceptance.
+
+- **F1:** reproduced by comparing §3's former input list and §2's ownership table with example 19: neither supplied the prior content binding. Added the harness-owned snapshot-content bindings to both, named step 1 as consumer and kept representation/comparison with B2b. Example 19 now has the required input for its specified check; it remains unexecuted until implementation.
+- **F2:** confirmed the separate capture and identity calls in `src/need.ts` and the known-binding JSON validity check in `src/identity.ts`. Restricted step 1 to query-independent checks, documented query-dependent throws when reached, corrected the configuration-error effect and added the three-outcome contrast. This was a source inspection and contract walkthrough, not a new runtime probe.
+- **O1/O3/O5:** clarified that example 16 validates at snap-1, example 17 requires a valid recompiled program with repaired dependents, and H uses explicit request/response IDs.
+- **O2/O4/O6:** left open. This repair does not change the approved replay-digest representation or expand structure rules, and does not edit the separate A1 program. These optional notes are not claimed resolved.
+
+Validation: all three JSON blocks parse; artifact/tracker local file links resolve; `programs/check.py` and `git diff --check` pass. No validator exists, so no validation case was executed; runtime suites and link-anchor checks were not run for this documentation-only repair. B2a returns to independent review; B2b remains queued and its owner decisions remain open.
