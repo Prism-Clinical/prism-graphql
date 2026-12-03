@@ -1,6 +1,6 @@
 # B2a — Response binding and trust contract (proposal)
 
-Status: awaiting decision (B2a-P1 to B2a-P6). Revised after owner review on 2026-12-03 (§8). Not self-accepted.
+Status: in-review. B2a-P1 to B2a-P6 owner-approved on 2026-12-03 as revised in `a1b697e` (§8); independent acceptance pending.
 Base commit: `15be957` (B1 accepted). **Date:** 2026-12-03. No code, schema file, program, corpus or engine change.
 
 ## Given → produced
@@ -11,13 +11,13 @@ Given the approved B1 descriptor (B1-P1), its binding rule (B1-P2) and request s
 - how a response is recognized as current, stale, replayed or wrongly bound;
 - the outcome classes, rejection reasons and validation order.
 
-B4 would implement it. B2b decides what an accepted or duplicate outcome does to evidence and the next input. Everything below marked **P** is a proposal awaiting the owner. Nothing is implemented, and no proposal is approved by this artifact.
+B4 would implement it. B2b decides what an accepted or duplicate outcome does to evidence and the next input. The recommended options below marked **P** are owner-approved as recorded in §8. Nothing is implemented; independent review remains required.
 
 ## Authority and decisions
 
 - **Approved, preserved unchanged:** D-A1-1; B1-P1 (descriptor, `ReportedAssertion`, tokens `affirmed`/`denied` → `AssertionValue.Affirmed`/`Denied`); B1-P2 (request binds Need key **and** exact descriptor; descriptor-only edits keep the Need digest); B1-P3 (explicit selection; Known → none; unknown scope → deferred; preview rejected; descriptor complete).
 - **Contracts reused:** Need key and RFC 8785 + SHA-256 structured digests ([need-identity-proposal](../../need-identity-proposal.md) §§2.3–3); `experimentalQueryNeed` outcomes and configuration errors ([first-program contract](../../first-program-implementation-contract.md) §8); Stage A [§7](../../../../specs/2026-09-30-pathway-language-stage-a-spec.md#7-data-acquisition-needs-and-external-models) ("`fulfilled_by` validates subject, scope, type, … provenance and authority"; "idempotent by request identity") and [§9.1](../../../../specs/2026-09-30-pathway-language-stage-a-spec.md#91-distinct-input-actions).
-- **New proposals:** B2a-P1 to B2a-P6 below, owner: project owner. Clinical adjudication is not needed: no proposal changes clinical meaning.
+- **Owner-approved decisions:** B2a-P1 to B2a-P6 below, owner: project owner; approval recorded in §8. Clinical adjudication is not needed: no proposal changes clinical meaning.
 
 ### What B2a decides versus what B2b decides
 
@@ -251,9 +251,9 @@ Base: the G and H request records above, both issued at snap-1. Current input is
 | 20 | Ledger holds #1 twice, identically | Treated as one entry; #1 resubmitted → `duplicate` | same | 018 |
 | 21 | Ledger holds `resp-g-1` and `resp-g-2` for `req-g-1`, or `resp-g-1` with two payload digests | Configuration error | same | 018/019 boundary |
 
-### 8. Owner review, 2026-12-03 (recorded, not an approval)
+### 8. Review feedback and owner approval, 2026-12-03
 
-The owner reviewed this proposal and asked for three specification fixes before deciding. Their stated positions, quoted in substance:
+The assistant reviewed this proposal and recommended three specification fixes before owner approval. The review positions, quoted in substance:
 
 - P1: agree; keep question meaning separate from the evidence Need key.
 - P2: agree for this synthetic harness; it does not establish production authentication.
@@ -269,7 +269,7 @@ Fixes made in this revision:
 3. **Ledger consistency.** Contradictory ledger state is a configuration error, and identical entries are deduplicated (§3 ledger rules; examples 20–21).
 4. **Typo.** §1 now gives H's abbreviated descriptor digest as `407d1a0c…1f3ee1`, matching the full value.
 
-B2a-P1 to P6 remain undecided until the owner records a decision.
+After these fixes, the owner was asked, “Do you approve P1–P6 as revised?” with explicit reference to `a1b697e`, and replied “yes”. All six recommended options are therefore owner-approved. This approves the revised validation contract, including immutable snapshot identity, QueryNotInProgram and ledger consistency; it does not independently accept B2a, approve B2b decisions or authorize skipping later gates.
 
 ## Acceptance accounting
 
@@ -279,12 +279,12 @@ B2a-P1 to P6 remain undecided until the owner records a decision.
 | Every field has owner and consumer | Table in §2 | §2 | Specified |
 | Wrong request/scope/authority/contract cannot be accepted | Rejected before `accepted` | Steps 3–13; examples 2–6, 9, 13–14, 17 | Specified; B4 tests |
 | No implicit wall clock | No time input or member | §3 inputs; §6 | PA-025 unsupported, T01.1.b |
-| PA-009, 010, 012 | Binding rejections | Examples 2–4 | P1/P3 pending |
-| PA-014c, PA-014q | Distinct stale reasons, no relabel | §4, examples 5–6 | P4 pending. PA-014q is the appended variant from B1 review O1 |
-| PA-015, 016 | Rejection versus malformed | §3 structure rules; examples 7–8 | P3 pending |
-| PA-017 | Self-claimed role never authorizes | §2; examples 8–9 | P2 pending; action type is B2b |
-| PA-018, 019 | Duplicate / collision | §5; examples 10–12 | P5 pending; effects are B2b |
-| PA-020 | Stale snapshot rejected, no rebase | §6; example 13 | P6 pending; PA-027 persistence deferred |
+| PA-009, 010, 012 | Binding rejections | Examples 2–4 | P1/P3 owner-approved |
+| PA-014c, PA-014q | Distinct stale reasons, no relabel | §4, examples 5–6 | P4 owner-approved. PA-014q is the appended variant from B1 review O1 |
+| PA-015, 016 | Rejection versus malformed | §3 structure rules; examples 7–8 | P3 owner-approved |
+| PA-017 | Self-claimed role never authorizes | §2; examples 8–9 | P2 owner-approved; action type is B2b |
+| PA-018, 019 | Duplicate / collision | §5; examples 10–12 | P5 owner-approved; effects are B2b |
+| PA-020 | Stale snapshot rejected, no rebase | §6; example 13 | P6 owner-approved; PA-027 persistence deferred |
 | PA-021, 022 | Deferred and preview never accepted | Steps 1, 12; examples 14–15 | Reuses approved B1-P3 |
 | PA-032 | Forged acceptance cannot reach B5 | §3, final paragraph | Implementation pattern named; B4/B5 |
 | Acceptance part of 002/003/005/008 | Acceptance independent of later resolution | Examples 1, 16 | Conversion and coverage are B2b |
@@ -315,8 +315,8 @@ Run on Node v20.20.0 at base `15be957`, with dist built via `try:ppl`. The scrat
 
 ## Remaining work and handoff
 
-**Owner decisions required before B2a can return to review:** B2a-P1 to B2a-P6. Recommended options are marked **P**; alternatives are listed in each section.
+**Owner decisions recorded:** B2a-P1 to B2a-P6 as revised in `a1b697e` are approved. The recommended options marked **P** are selected; alternatives remain unselected.
 
 Still open and owned elsewhere: D-A3-1 and D-A3-2 in full, D-A3-3 action type, and the evidence and snapshot effects of D-A3-5 and D-A3-6, all for B2b. The A1 UTI line-range note is unchanged.
 
-Next, after the owner records decisions: B2a returns to `in-review` with the decisions linked. B2b stays queued. I did not execute B2b.
+Next: independently review B2a with the owner decisions recorded in §8. B2a is `in-review`; B2b stays queued until acceptance. No B2b work was executed.
