@@ -129,3 +129,75 @@ All runtime checks ran on Node v20.20.0 against the built dist. The engine is un
 - B2b stays `queued`.
 
 Next handoff: repair B2a. I did not repair it and did not execute B2b.
+
+## Re-review — 2026-12-03
+
+**Target commit:** `03275a3` (`docs: repair B2a snapshot input and validation-order contract`), repair base `7b96f7e`. Nothing newer is reviewed. **Verdict:** `accepted`.
+
+The original review above is preserved unchanged. The repair was owner-authored and changes only `artifacts/B2a.md` and `TRACKER.md`. It changes no owner decision, and B2a-P1 to P6 remain approved as revised in `a1b697e`.
+
+### Findings verified
+
+- **F1 — resolved.**
+  - Harness-owned snapshot-content bindings are now in the §3 validator inputs and in the §2 ownership table. Owner: the trusted harness, recorded before validation. Consumer: step 1.
+  - §6 says that an `originSnapshot` string alone cannot satisfy the check, and that B2b must define the binding's representation before B4 implements step 1.
+  - Example 19's configuration-error outcome now follows from a named input and step 1.
+  - The representation itself is correctly left to B2b; it is not a B2a gap.
+- **F2 — resolved.**
+  - Step 1 is now limited to query-independent checks: package, input capture, request set, ledger, actor context and snapshot bindings.
+  - The order rule now reads "first returning or throwing step decides". Query-dependent configuration errors throw when they are reached, including at step 12, and are never converted to `malformed`, `rejected` or patient uncertainty.
+  - The configuration-error row says the call aborts at the detecting step with no acceptance and no evidence change.
+  - The added three-outcome contrast matches the engine. With `contextEncounter: {known: "N\ud800"}` on the `missing` scenario:
+    - `captureInput` passes;
+    - `experimentalQueryNeed` throws `QueryNeedConfigurationError: contextEncounter.known: lone surrogate`;
+    - `src/need.ts` captures the input first and then calls `needIdentity`.
+
+    The repair artifact says this was not run as a runtime probe; this re-review ran it.
+  - The remaining text ("first failing step decides" in *Why this order*; ledger checks "in step 1") is consistent with the new rule.
+
+### Example clarifications verified
+
+- **O1:** example 16 now validates against snap-1, and snap-2 is only B2b's next input. This no longer conflicts with step 11.
+- **O3:** example 17 now requires a successfully recompiled program with its dependents updated. That matches the earlier reproduction, in which removing only `q.demo` gives `UNDEFINED_REFERENCE`.
+- **O5:** H now uses `req-h-1` and `resp-h-1`, with its own trusted request record at snap-1, so example 4 is fully specified.
+
+### Checks run
+
+- Node v20.20.0: the F2 probe above.
+- All 3 JSON blocks in the artifact parse, and all local links in the artifact and tracker resolve.
+- `git diff --check 7b96f7e 03275a3` is clean.
+- `programs/check.py`: OK, 2 programs, 16 examples, 10 corpus files unchanged.
+- The values checked in the original review are unchanged by the repair. No validator exists, so no PA case was executed; B4 executes them.
+
+### Findings
+
+No blocking findings. Optional findings still open, as requested:
+
+- O2: `payloadDigest` structured form;
+- O4: explicit structure rules;
+- O6: the A1 UTI line range.
+
+B4 should settle O2 and O4 within the approved P3/P5 contract, or raise them if a semantic change is needed.
+
+### Decisions carried forward
+
+- **Approved:**
+  - D-A1-1;
+  - B1-P1, P2 and P3;
+  - B2a-P1 to P6 as revised.
+- **Open, owner, for B2b:**
+  - D-A3-1 (coverage);
+  - D-A3-2 (response source);
+  - D-A3-3 (action type);
+  - the evidence and snapshot effects of D-A3-5 and D-A3-6;
+  - the representation and comparison of the snapshot-content binding.
+
+  I did not approve any of them.
+
+### Tracker
+
+- B2a is `accepted`.
+- B2b is promoted to `ready`. Its only prerequisite is B2a. B2b's own work is to propose its owner decisions and use `awaiting-decision`; this follows the A1, A3 and B1 precedent, so no decision has to be settled before it starts.
+- B3a stays gated on B2b's review, including the SPEC §4 walkthrough, and on the recorded decisions.
+
+Next handoff: execute B2b under `EXECUTE.md`. I did not execute it.
