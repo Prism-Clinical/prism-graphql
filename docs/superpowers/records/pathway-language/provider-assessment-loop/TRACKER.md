@@ -2,7 +2,7 @@
 
 This is the sole operational status list for this workstream. It does not change I7, Stage A, clinical approval or F04/F05 story status. Baseline: `6950cfa`; inspect fresh branch state before execution.
 
-Planning review: [`changes-requested`](reviews/PLAN.md) at `3631619`; amendments in [PLAN repair](artifacts/PLAN-repair.md); re-review `accepted` at `8ece0af`. A0 accepted at `38bc0ab`; D-A1-1 is owner-approved; A1 accepted at `c39662a`; A2 accepted at `d891bd1`; A3 accepted at `23f0651`; A4 accepted at `72a1df9`; B1 is `awaiting-decision` on B1-P1/P2/P3. No implementation slice has run.
+Planning review: [`changes-requested`](reviews/PLAN.md) at `3631619`; amendments in [PLAN repair](artifacts/PLAN-repair.md); re-review `accepted` at `8ece0af`. A0 accepted at `38bc0ab`; D-A1-1 is owner-approved; A1 accepted at `c39662a`; A2 accepted at `d891bd1`; A3 accepted at `23f0651`; A4 accepted at `72a1df9`; B1-P1/P2/P3 are owner-approved on 2026-12-03; B1 is `in-review`. No implementation slice has run.
 
 After planning review acceptance, A0 becomes `ready`. A queued slice becomes ready when all prerequisites are accepted (or conditionally skipped with reviewed evidence) and its semantic decisions are settled. No elapsed-time approval. Reviewer C3 is a human gate.
 
@@ -13,7 +13,7 @@ After planning review acceptance, A0 becomes `ready`. A queued slice becomes rea
 | A2 | [Interaction stories and expected outputs](prompts/A2.md) | A1 | accepted | [A2 artifact](artifacts/A2.md); base `f5efcda`; [review](reviews/A2.md) accepted at `d891bd1` |
 | A3 | [Acceptance matrix and decision register](prompts/A3.md) | A2 | accepted | [A3 artifact](artifacts/A3.md); base `7a45730`; [review](reviews/A3.md) accepted at `23f0651`; D-A3-1..6 remain open owner decisions |
 | A4 | [Gap map and delivery amendment](prompts/A4.md) | A3 | accepted | [A4 artifact](artifacts/A4.md); base `4f2d7e1`; [review](reviews/A4.md) accepted at `72a1df9`; no semantic decisions or skips approved |
-| B1 | [Authored assessment boundary](prompts/B1.md) | A4 | awaiting-decision | [B1 proposal](artifacts/B1.md); base `3978939`; B1-P1/P2/P3 pending |
+| B1 | [Authored assessment boundary](prompts/B1.md) | A4 | in-review | [B1 proposal](artifacts/B1.md); base `3978939`; B1-P1/P2/P3 owner-approved 2026-12-03; independent review pending |
 | B2a | [Response binding and trust contract](prompts/B2a.md) | B1 | queued | — |
 | B2b | [Evidence representation and next-input contract](prompts/B2b.md) | B2a | queued | — |
 | B3a | [Compiler support if required](prompts/B3a.md) | B2b | queued | — |
