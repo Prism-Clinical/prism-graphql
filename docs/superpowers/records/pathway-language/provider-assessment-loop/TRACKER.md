@@ -1,0 +1,45 @@
+# Slice tracker
+
+This is the sole operational status list for this workstream. It does not change I7, Stage A, clinical approval or F04/F05 story status. Baseline: `6950cfa`; inspect fresh branch state before execution.
+
+Planning review: [`changes-requested`](reviews/PLAN.md) at `3631619`; amendments in [PLAN repair](artifacts/PLAN-repair.md); re-review `accepted` at `8ece0af`. A0 accepted at `38bc0ab`; D-A1-1 is owner-approved; A1 accepted at `c39662a`; A2 accepted at `d891bd1`; A3 accepted at `23f0651`; A4 accepted at `72a1df9`; B1-P1/P2/P3 are owner-approved on 2026-12-03; B1 accepted at `926c610`; B2a proposal recorded at base `15be957`; B2a-P1..P6 as revised in `a1b697e` are owner-approved on 2026-12-03; B2a review at `17aecd5` is `changes-requested` (F1 snapshot-binding input, F2 step-1 configuration scope); re-review `accepted` at `03275a3`; B2b proposal recorded at base `39da4b2` and is `awaiting-decision` on B2b-P1..P7. No implementation slice has run.
+
+After planning review acceptance, A0 becomes `ready`. A queued slice becomes ready when all prerequisites are accepted (or conditionally skipped with reviewed evidence) and its semantic decisions are settled. No elapsed-time approval. Reviewer C3 is a human gate.
+
+| ID | Slice / prompt | Requires | State | Evidence / review |
+|---|---|---|---|---|
+| A0 | [Baseline and requirement accounting](prompts/A0.md) | — | accepted | [A0 artifact](artifacts/A0.md); base `76af2dc`; [review](reviews/A0.md) accepted at `38bc0ab` |
+| A1 | [Select two source-backed examples](prompts/A1.md) | A0 | accepted | [A1 artifact](artifacts/A1.md), D-A1-1 owner-approved 2026-12-02; [review](reviews/A1.md) accepted at `c39662a` |
+| A2 | [Interaction stories and expected outputs](prompts/A2.md) | A1 | accepted | [A2 artifact](artifacts/A2.md); base `f5efcda`; [review](reviews/A2.md) accepted at `d891bd1` |
+| A3 | [Acceptance matrix and decision register](prompts/A3.md) | A2 | accepted | [A3 artifact](artifacts/A3.md); base `7a45730`; [review](reviews/A3.md) accepted at `23f0651`; D-A3-1..6 remain open owner decisions |
+| A4 | [Gap map and delivery amendment](prompts/A4.md) | A3 | accepted | [A4 artifact](artifacts/A4.md); base `4f2d7e1`; [review](reviews/A4.md) accepted at `72a1df9`; no semantic decisions or skips approved |
+| B1 | [Authored assessment boundary](prompts/B1.md) | A4 | accepted | [B1 proposal](artifacts/B1.md); base `3978939`; B1-P1/P2/P3 owner-approved 2026-12-03; [review](reviews/B1.md) accepted at `926c610` |
+| B2a | [Response binding and trust contract](prompts/B2a.md) | B1 | accepted | [B2a contract](artifacts/B2a.md); base `15be957`; B2a-P1..P6 owner-approved 2026-12-03 at `a1b697e`; [review](reviews/B2a.md) changes-requested at `17aecd5`, re-review accepted at `03275a3`; optional O2/O4/O6 open |
+| B2b | [Evidence representation and next-input contract](prompts/B2b.md) | B2a | awaiting-decision | [B2b proposal](artifacts/B2b.md); base `39da4b2`; owner decisions B2b-P1..P7 (D-A3-2 source, D-A3-3 action, mapping/provenance incl. B3a authoring constraint, D-A3-1 coverage, D-A3-5/6 effects, snapshot-content registry incl. originSnapshot rule); revised 2026-12-04 after review feedback (query binding, complete registry rules, append-once keys, representable fingerprint input), still awaiting decision; SPEC §4 walkthrough and B3a/B3b trigger remain for B2b review |
+| B3a | [Compiler support if required](prompts/B3a.md) | B2b | queued | — |
+| B3b | [Evaluator support if required](prompts/B3b.md) | B3a | queued | — |
+| B4 | [Response validation implementation](prompts/B4.md) | B3b | queued | — |
+| B5 | [Validated response to evidence](prompts/B5.md) | B4 | queued | — |
+| B6 | [Immutable next evaluation input](prompts/B6.md) | B5 | queued | — |
+| B7 | [Connect reevaluation](prompts/B7.md) | B6 | queued | — |
+| B8 | [Trial runner response workflow](prompts/B8.md) | B7 | queued | — |
+| C1 | [Execute both acceptance packets](prompts/C1.md) | B8 | queued | — |
+| C2 | [Controlled change isolation](prompts/C2.md) | C1 | queued | — |
+| C3 | [Independent human review](prompts/C3.md) | C2 | queued | — |
+| C4 | [Choose the next capability](prompts/C4.md) | C3 | queued | — |
+
+## Allowed transitions
+
+- ready → queued: a newly identified prerequisite or plan-review gate is recorded; preserve the reason.
+- queued → ready: dependencies and semantic gates verified (A0 additionally requires accepted plan review).
+- awaiting-decision → in-progress: the owner decision is linked and dependent work resumes.
+- awaiting-human-review → in-review: actual observations are recorded; acceptance still requires review.
+- ready → in-progress: executor claims one slice and records the branch base.
+- in-progress → in-review: artifact and required checks complete.
+- in-review → changes-requested or accepted: independent review records evidence.
+- changes-requested → in-progress: repair the same slice; do not append a new feature.
+- conditional B3a/B3b → skipped: reviewer verifies existing support; skipping is not an executor shortcut.
+- any active slice → awaiting-decision: name the exact unresolved semantic decision and owner.
+- C3 → awaiting-human-review until actual reviewer observations exist.
+
+An agent may accept engineering work only against already accepted criteria. New truth, identity, precedence, trust or lifecycle semantics need explicit owner decisions. A clean code review is not clinical approval. Record review target commits in reviews, not a guessed self-referential hash in an executor artifact.
