@@ -1,6 +1,6 @@
 # B2b — Evidence representation and next-input contract (proposal)
 
-Status: awaiting decision (B2b-P1 to B2b-P7). Not self-accepted.
+Status: awaiting decision (B2b-P1 to B2b-P7). Revised on 2026-12-04 after review feedback (§11); the feedback is not an approval. Not self-accepted.
 Base commit: `39da4b2` (B2a accepted at `03275a3`). **Date:** 2026-12-03. No code, program, corpus or engine change. B3a not executed.
 
 ## Given → produced
@@ -59,7 +59,22 @@ A reviewer can build every expected evidence record and next input below by hand
 
 ### 3. Evidence record mapping and provenance — B2b-P3
 
-**P.** The converter (B5) reads only a genuine B2a `accepted` value (the WeakMap brand from B2a §3) and the current compiled query. It reads nothing from the raw envelope.
+**P.** The converter (B5) reads only a genuine B2a `accepted` value (the WeakMap brand from B2a §3). It reads nothing from the raw envelope.
+
+**Ownership requirement (revision 1).** Each genuine `accepted` value stays bound to the exact compiled package **object** and query ID that the validator used. The converter may take `concept`, `recordType` and the answer mapping only from that bound query. If the caller supplies a package or query, it must be the bound one. Each of these is a configuration error, and no record is produced:
+
+- a foreign package;
+- an identical recompilation of the same source: a different object, even with an equal package ID and contract digest;
+- another query in the bound package;
+- an unbranded or copied `accepted` value.
+
+This reuses the existing owner-binding pattern:
+
+- `src/handoff.ts`: `boundEvidence` throws "this possibility belongs to another result";
+- the S5 tests that reject "another package with the same ID, another query, unbound and copied selections";
+- raw-preview test 15: the same source compiled again is another package object.
+
+B4/B5 implement it; nothing is implemented here.
 
 | Record field | Value | Taken from |
 |---|---|---|
@@ -74,12 +89,12 @@ A reviewer can build every expected evidence record and next input below by hand
 | `author` | `{ "actor": <actorId>, "permissions": [] }` | Trusted actor context; no amendment authority |
 | `provenance` | `{ "acquisition": <requestId>, "sourceRecordRef": <responseId> }` | Fulfillment link; appears in Known provenance (Verification §2) |
 
-**Authoring constraint (P, input to B3a).** A query may carry an `assessment` member only if both of these hold:
+**Authoring constraint (P, input to B3a; this experimental subset only).** In the single-assertion DemoAssessment subset of this increment, a query may carry an `assessment` member only if both of these hold:
 
 - its value-set expansion has exactly one code, so that no code is inferred from the prompt or the answer;
 - its admissibility admits `ClinicianDocumented`, so that an accepted answer is never structurally Inadmissible.
 
-Otherwise compilation fails. This adds two compile checks to B1-P1's validity rules, which is why it needs the owner. Both G and H meet them. **Alternative:** let the descriptor name the concept explicitly. More general, but it changes the approved descriptor shape. Not recommended now.
+Otherwise compilation fails. The one-code rule is a limit of this subset, not a language-wide rule: a later accepted contract may let the descriptor name a concept, or support multi-code value sets. This adds two compile checks to B1-P1's validity rules, which is why it needs the owner. Both G and H meet them. **Alternative:** let the descriptor name the concept explicitly. More general, but it changes the approved descriptor shape. Not recommended now.
 
 - **Not represented:** recorded time, effective time and expiry. The model has no time fields, and there is no clock input (PA-025 stays unsupported, T01.1.b).
 - **Converter limits:** it never sets a query result or a Finding, never edits another record and never adds coverage.
@@ -109,6 +124,7 @@ The **H record** is the same except: `localId` `253d4ccde0f92f2b9be8185bfe2dac71
 
 - An answer contributes a record, never a coverage statement.
 - The `s-assess` statement is about the harness's own channel. It is issued whether or not an answer arrived, and it says nothing about the chart.
+- **Verification before attesting (revision).** Before the harness issues the `s-assess` Complete statement for a snapshot, it verifies the snapshot's `s-assess` revisions against the acceptance ledger, at registration (§7, *answer-channel check*). If the check fails, the harness issues no statement and registers no snapshot; the failure is a configuration error.
 - Statements from an earlier snapshot are never copied, re-targeted or rewritten (PA-006). Without a new adapter statement, the chart cells are uncovered, and a valid answer leaves the result `Unknown(InsufficientEvidence)` (PA-005).
 
 `attestedBy` is non-semantic in the evaluator. Trust in the attestor is purely a harness assumption, as for B2a-P2. There is no real adapter and no authentication.
@@ -139,7 +155,13 @@ Content digests in §7 use these statements in this order, with empty `retractio
 
 **P.**
 
-- **`duplicate`:** no record, no new snapshot and no registry change. The harness reports the existing record key, which is recomputable from the identity, and the snapshot ID whose registry entry lists the acceptance (P7). Because the record identity is a function of the response identity, a buggy second conversion would produce an identical record, never a second one.
+- **`duplicate`:** no record, no new snapshot and no registry change. The harness reports the existing record key, which is recomputable from the identity, and the snapshot ID whose registry entry lists the acceptance (P7).
+- **Generated record identity (revision 3).**
+  - A deterministic record ID does **not** guarantee identical record content, so B2b claims no idempotence from it.
+  - The rule is instead: a generated `s-assess` key is appended at most once in a snapshot history, and it is never overwritten or re-appended.
+  - If B6 receives an `accepted` value whose generated key already exists in the parent, that is a configuration error, whatever the content. An identical record means the duplicate path was bypassed. A different record means the history is corrupt.
+  - The answer-channel check at registration (§7) independently catches a record whose content differs from its acceptance. After registration, the content digest makes any change a step-1 configuration error.
+  - Exact replay goes only through B2a's `duplicate` outcome, which never reaches B6.
 - **`rejected` or `malformed`:** no record, no snapshot and no ledger entry. The Need stays open, and the current snapshot and its history are untouched.
 - **Configuration error:** nothing happens.
 
@@ -152,6 +174,14 @@ The harness may keep rejected submissions in its own log, but that log is not ev
 - the parent snapshot (its ID and bound content);
 - one or more `accepted` values whose `originSnapshot` is that parent (B2a-P6 guarantees this);
 - a harness-assigned new snapshot ID that is not already registered;
+- **batch rules (revision 2/3):**
+  - Every value in the batch is genuine and bound to the same package object (§3).
+  - Its `originSnapshot` equals the parent.
+  - No `(requestId, responseId)` appears twice, and no `requestId` appears twice (one accepted response per request, B2a-P5): two values validated separately against the same ledger would both be `accepted`.
+  - No acceptance is already in the ledger.
+  - No generated key already exists in the parent.
+
+  Any violation is a configuration error. The batch is atomic: no record, snapshot or registry entry is produced;
 - the new snapshot's statements: the adapter's chart coverage, failures and rejected items for the new ID, possibly none, plus the harness's `s-assess` coverage.
 
 It produces:
@@ -178,6 +208,10 @@ New chart records from a re-fetch are outside this increment. Context (subject, 
 - `{"scheme":"ppl-snapshot-content/0","sha256":…}` over RFC 8785 of `{"scheme","revisions","retractions","coverage","failures","rejectedItems"}`, exactly as captured for evaluation.
 - Arrays are ordered, and strings are not normalized. A reordered or edited array is different content, which is conservative, as in need-identity §2.3.
 - The snapshot ID and the context are excluded.
+- **Fingerprint input validity (revision 4, harness restriction).**
+  - Registration accepts only content that RFC 8785 represents one-to-one. Content must pass the existing `jsonValueProblem` check: plain JSON values, no lone surrogates, no non-finite numbers, no `undefined`, functions, accessors, sparse arrays or cycles, at most 32 levels deep. Numeric `-0` is also rejected, because RFC 8785 writes it as `0`.
+  - Such input fails before hashing, as a configuration error. The digest is never computed over silently rewritten bytes: today `canonicalJson` writes a lone surrogate unchanged, `-0` as `0`, and drops `undefined` members.
+  - This restricts only what the file harness will register. It does not change S1: a representable record with malformed fields is still registered and still reaches the existing evaluator with its rejection behavior (assertion `"Maybe"` → `Unresolved{Invalid}`; Verification §4). S1's own handling of a non-representable record (today, `Unresolved{Missing,Invalid}` for a lone-surrogate code) is untouched; the harness simply never registers such a snapshot.
 - Values: N (§4) `5e4913a5…c06c5e7d`; G snap-2 (§8 W1) `918849ab…474e8089`; H snap-2 (W2) `414424b8…115b9c4`.
 
 **Registry.** A harness file, trusted and append-only:
@@ -191,12 +225,24 @@ New chart records from a re-fetch are outside this increment. Context (subject, 
 ]
 ```
 
-**Consistency rules, checked in B2a step 1 (query-independent):**
+**Consistency rules, checked in B2a step 1 (query-independent; revision 2):**
 
-- **IDs:** an entry identical to another is deduplicated; two entries with one `snapshotId` and different content are a configuration error.
-- **Linear history:** there is exactly one root (`parent: null`); every parent is registered; no snapshot has two children; there are no cycles.
-- **Ledger:** the B2a ledger is the union of all `accepted` lists, so the B2a ledger rules apply across the whole registry.
-- **Request records:** every request's `originSnapshot` is registered. Otherwise the request set is inconsistent, which is a configuration error. This is a small addition within B2a's "request-set structure"; flagged for the owner.
+- **One complete entry per snapshot ID.** An entry has exactly the members `snapshotId`, `contentDigest`, `parent` and `accepted`. Two entries with one ID are deduplicated only if they are equal: equal `contentDigest` bytes, equal `parent`, and equal acceptance lists. Any difference is a configuration error, including same ID and digest with a different parent or acceptance list.
+- **Acceptance-list equality.** A list is a set of `(requestId, responseId, payloadDigest)` triples. Its canonical form is the triples sorted by `requestId`, then `responseId`, by UTF-16 code units, serialized with RFC 8785. Two lists are equal if and only if their canonical forms are byte-equal, so list order never changes the result.
+- **No duplicates within a list.** One list may not contain the same `(requestId, responseId)` twice, even with an identical triple. A batch cannot introduce the same acceptance twice; this is the registry form of the batch rule in §6.
+- **Introduced exactly once.** Each `(requestId, responseId)` appears in exactly one entry's `accepted` list across the registry.
+- **Origin matches the parent.** For every acceptance in an entry's list, the request's `originSnapshot` equals that entry's `parent`. A root entry therefore has an empty list.
+- **Linear history (unchanged):** there is exactly one root (`parent: null`); every parent is registered; no snapshot has two children; there are no cycles.
+- **Ledger:** the B2a ledger is the union of all `accepted` lists. B2a's ledger rules (same identity with different digests, or two responses for one request, are configuration errors) still apply. The rules above are stricter about where an entry may appear; they do not change B2a's replay identity or outcomes.
+- **Request records:** every request's `originSnapshot` is registered (flagged addition within B2a's "request-set structure").
+**Answer-channel check (at registration, not step 1).**
+
+- Before registering a snapshot, B6 verifies that its `s-assess` revisions correspond one-to-one with the acceptances introduced in that snapshot and its ancestors.
+- Each record must equal the P3 mapping of its acceptance, using the bound package object (§3).
+- Its `payloadDigest` is recomputed from the record and its request record, and must match the ledger: `answer` comes from the fixed B1-P1 token mapping, `actorId` from `author.actor`, and `binding` from the request record.
+- A stray, missing or different record is a configuration error, and nothing is registered.
+- This check is what entitles the harness to state `s-assess` Complete (§4).
+- It is query-dependent, because the concept and record type come from the query, so it runs here and not in B2a's query-independent step 1. Step 1 then relies on the content digest, which makes any later change to registered content a configuration error.
 
 **Comparison:**
 
@@ -243,6 +289,44 @@ The answer resolves none of these.
 - **B3a is required:** the `assessment` member is still rejected (B1 review check 2), and P3 adds two compile checks. Adding `s-assess` is a program-data edit, not compiler work.
 - **B3b looks skippable:** answers become ordinary DemoAssessment records under existing semantics. The walkthrough reproduced every expected outcome with the current evaluator on scratch programs, and no new operator or evaluator behavior is needed. The reviewer decides; nothing is skipped here.
 
+### 10. Revision contrasts (paper examples; not executed)
+
+All of these use the §8 setup: G with `req-g-1`/`resp-g-1` accepted at snap-1, and snap-2 registered as in §7. "Config error" means a thrown configuration error with no record, snapshot or registry change.
+
+| # | Repair | Input | Outcome |
+|---|---|---|---|
+| R1 | 1 | The genuine `accepted` value for G `q.demo`, given to the converter with the H package | Config error: foreign package |
+| R2 | 1 | The same value, with G recompiled from identical source (equal ID and contract digest, new object) | Config error: not the bound package object |
+| R3 | 1 | The same value, with the bound G package but another EvidenceQuery ID | Config error: not the bound query; no concept or type is read from it |
+| R4 | 1 | The same value with the bound package and `q.demo` | The W1 record (§3) |
+| R5 | 2 | Two `snap-2` entries, same digest, parents `snap-1` and `snap-0` | Config error |
+| R6 | 2 | Two `snap-2` entries, same digest and parent, `accepted` lists `[]` and `[g]` | Config error |
+| R7 | 2 | Two `snap-2` entries whose lists hold the same triples in a different order | Equal canonical form; deduplicated |
+| R8 | 2 | The `g` acceptance listed in both `snap-2` and `snap-3` | Config error: introduced twice |
+| R9 | 2 | One `snap-2` list holding the identical `g` triple twice, or a B6 batch `[g, g]` | Config error |
+| R10 | 2 | A B6 batch with `resp-g-1` and `resp-g-2`, both for `req-g-1` | Config error: two responses for one request |
+| R11 | 2 | `g` (origin `snap-1`) listed in `snap-3`, whose parent is `snap-2` | Config error: origin is not the parent |
+| R12 | 3 | B6 receives an `accepted` value whose generated key `983e0a0d…` is already in the parent, with identical content | Config error: the duplicate path was bypassed |
+| R13 | 3 | The same, but the stored record says `Denied` | Config error; the answer-channel check also fails |
+| R14 | 3 | Exact resubmission of `resp-g-1` | B2a `duplicate`; B6 is never called |
+| R15 | 4 | Snapshot content whose record has code `"item-x\ud800"` (a lone surrogate) | Config error at registration; no digest is computed |
+| R16 | 4 | Snapshot content containing numeric `-0` | Config error at registration |
+| R17 | 4 | A representable record with `"assertion": "Maybe"` | Registered. The evaluator gives `Unresolved{Invalid}`, unchanged S1 behavior |
+| R18 | `s-assess` check | An `s-assess` record with no matching acceptance in the ledger | No Complete statement; config error at registration |
+
+### 11. Revision record, 2026-12-04
+
+Review feedback on `9b24ac0` asked for four repairs plus two clarifications. They are made above:
+
+1. Conversion is bound to the validator's package object and query (§3).
+2. Registry consistency is complete, with set-based acceptance-list equality (§7, §6).
+3. The record-idempotency claim is replaced by an append-once rule for generated keys (§5).
+4. Fingerprint input must be representable, as a harness-only restriction (§7).
+
+The clarifications: the answer channel is verified before the harness attests it (§4, §7), and the one-code constraint is scoped to this subset (§3). Contrasts R1–R18 are in §10.
+
+The new rules belong to the existing proposals: P3 (binding), P5 (append-once), P6 (batch) and P7 (registry, representability, answer-channel check). They are recommendations awaiting owner approval; the feedback is not an approval. All approved B1/B2a decisions and the §8 walkthroughs are unchanged.
+
 ## Acceptance accounting
 
 | Requirement / PA | Expected | Evidence | Status / limitation |
@@ -256,6 +340,8 @@ The answer resolves none of these.
 | PA-011 | Scope taken from the request, so an N2 record is only possible as a converter defect | §3 | B5 fault control |
 | PA-018/019/020 | No effect from duplicate or rejected; stale content is a configuration error | §5, §7; W7, W8 | P5/P7 pending |
 | PA-031 | Parent unchanged; provenance and request link present; no forged coverage | §§3, 6 | P3/P6 pending |
+| PA-032 | Forged, foreign or recompiled-package acceptance cannot convert | §3; R1–R3 | P3 pending; B4/B5 |
+| PA-018/019 (registry) | Each acceptance introduced once; order-independent equality; append-once keys | §§5–7; R5–R14 | P5–P7 pending |
 | SPEC §4 walkthrough | Recorded by B2b's reviewer in `reviews/B2b.md` | §8 supplies the inputs | Not done by the executor |
 
 ## Verification
@@ -285,13 +371,26 @@ Run on Node v20.20.0 at `39da4b2` with the built dist, through the real `try:ppl
 - The new contract digests, record `localId` values and content digests quoted above were computed with `canonicalJson` + SHA-256.
 - The descriptor digests are unaffected, because they depend on the descriptor only.
 
-**4. Mechanics:**
+**4. Revision probes (2026-12-04, Node v20.20.0):**
+
+- `canonicalJson` writes a lone surrogate unchanged, `-0` as `0` and `{a: undefined}` as `{}`. It throws on `NaN` and `Infinity`. So hashing is not validation, which is why §7 requires the existing `jsonValueProblem` check first.
+- The evaluator, on the `established` scenario with one record altered:
+  - assertion `"Maybe"` → `Unresolved{Invalid}`;
+  - concept code with a lone surrogate → `Unresolved{Missing,Invalid}`;
+  - in both cases exit 0, with no configuration error.
+
+  So S1 already treats these as invalid evidence, and the R15 refusal is a harness restriction only.
+- The owner-binding precedents cited in §3 exist (`handoff.ts` line 38; S5 classify test; raw-preview test 15).
+
+R1–R18 are paper examples; nothing in them was executed.
+
+**5. Mechanics:**
 
 - The JSON blocks parse.
 - Links resolve, and `git diff --check` is clean.
 - `programs/check.py` passes.
 
-**Not run:**
+**Not run (also for the revision):**
 
 - No validator, converter or next-input code exists, so W6–W8 are contract walkthroughs only.
 - The `assessment` member is not compilable.
@@ -299,7 +398,7 @@ Run on Node v20.20.0 at `39da4b2` with the built dist, through the real `try:ppl
 
 ## Remaining work and handoff
 
-**Owner decisions required:** B2b-P1 to P7. Recommended options are marked **P**, with alternatives in each section. Two of them amend earlier approved contracts in a small way and are flagged:
+**Owner decisions required:** B2b-P1 to P7. The 2026-12-04 revision adds rules within P3 (package and query binding), P5 (append-once generated keys), P6 (atomic batch rules) and P7 (complete registry consistency, set-based acceptance lists, representable fingerprint input, answer-channel check before attestation). These also need the owner's decision. Recommended options are marked **P**, with alternatives in each section. Two of them amend earlier approved contracts in a small way and are flagged:
 
 - the authoring constraint in P3 (B1-P1 validity);
 - the `originSnapshot` registration rule in P7 (B2a request-set structure).
