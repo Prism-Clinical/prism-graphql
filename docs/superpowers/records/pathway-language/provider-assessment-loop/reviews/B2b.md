@@ -133,3 +133,73 @@ The answer reaches the Finding only through record → admissibility → query �
 - B3a stays `queued` until B2b is accepted. B3b stays `queued`; no skip is approved.
 
 Next handoff: repair B2b (F1). I did not repair it and did not execute B3a.
+
+## Re-review — 2026-12-06
+
+**Target commit:** `3c5cccd` (`docs: account for GERD coverage compatibility in B2b`), repair base `56aa8fe`. Nothing newer is reviewed. **Verdict:** `accepted`.
+
+The original review above is preserved unchanged. `git diff --stat 56aa8fe 3c5cccd` touches only `artifacts/B2b.md` and `TRACKER.md`. No program, scenario, test, README or engine file changed. B2b-P1 to P7 and both amendments remain approved as recorded in `5563564`.
+
+### Findings verified
+
+- **F1, resolved.**
+  - §1 now names every affected consumer: the nine `try/gerd/scenarios/*.json` files, the matrix in `gerd-trial.test.ts` and the README outcome table. The before/after effect it states matches check 6 of the original review.
+  - It requires B3a to add a **separate** harness `s-assess` Complete statement to each of the nine files: bound to that file's own snapshot ID, subject and DemoAssessment record type, with `attestedBy: "assessment-harness@1"` and a non-colliding ID, and with chart statements and records unchanged.
+  - The nine scenarios all use snapshot `snap-1`, subject `P1`, record type `demo-model/DemoAssessment@0.1`, one chart statement `cov-all` over `["s1","s2"]`, and no `s-assess` record. The required statement is therefore fully determined, and P4's empty-channel assertion is true for each.
+  - The test matrix and README outcome table must stay unchanged. Changing expectations, or keeping an unextended G, is explicitly sent back to the owner. §4 and §9 point to the requirement.
+  - This is a data consequence of approved P1/P4, not a new semantic.
+- **O1, resolved.** W7/W8 now say G uses the W1 (Affirmed) history and H the W2 (Denied) history. The quoted digests match (independently recomputed in the original review): G `918849ab…474e8089`, H `414424b8…6115b9c4`.
+- **O2, resolved.** W0 now names the value "contract digest inside the Need key".
+- **O3, resolved, with a residual nit.** The fragile line-number citation is gone. The rule now cited as "the statement-format rules" is at evidence-query line 948, in §4.1 *Gaps and relevance*, rule 5 ("Unrecognized members are rejected"). Naming §4.1 rule 5 would make it locatable. This is optional wording only.
+- **O4, open and reported honestly.** The `payloadDigest` placeholder is kept and explicitly tied to B2a's open O2. It is not blocking: B4 fixes the representation.
+- **O5, resolved.** W4 is labelled a direct evaluator control, not a B6-produced or registered snapshot.
+
+### Checks run
+
+**Executed** on Node v20.20.0 against the built `dist/` (no `src/` file is newer), on scratch copies outside the repository (script `review-b2b/rereview.js`). For each of the nine GERD scenarios:
+
+1. **Inputs compared:** each scenario ran three ways:
+   - the original G with the scenario as-is;
+   - G with `s-assess` added and one separate statement `{id: "cov-assess-harness", appliesTo: {snapshot}, recordType, subject, sources: ["s-assess"], status: "Complete", attestedBy: "assessment-harness@1"}` added to the scenario;
+   - G with `s-assess` added and the scenario unchanged.
+2. **Compared on the whole result:** the entire `experimentalExecuteFromRawRecords` result (all outputs, Finding statuses, supporting/candidate IDs and attributes, not just `f.demo` status), the full `experimentalQueryNeed` `queryEvidence` (evidence and S6 trace), and the Need kind and causes. The Need key's contract digest changes by design (`5177d1e2…`), so it was not compared.
+3. **Results:**
+
+   | Case | With the required statement | Without it |
+   |---|---|---|
+   | baseline G | 9/9 full execution identical; 9/9 `queryEvidence` identical; 9/9 Need kind/causes identical | 9/9 differ |
+   | swap-criteria edit (test line 55–57) | the same 9/9/9 identical | 9/9 differ |
+   | restrict-`assertionKind` edit (test line 58–61) | the same 9/9/9 identical | 9/9 differ |
+   | clinical preview (`source-preview.ppl.json`) | 9/9 full output identical with the added statement | — |
+
+   So the required companion edit preserves the GERD regression matrix, the two authored-edit controls and the clinical-preview control.
+4. **Mechanics:** all 3 JSON blocks in the artifact parse; no broken local link in the artifact or tracker; `programs/check.py` → `OK: 2 programs, 16 examples, 10 corpus files unchanged`; `git diff --check 56aa8fe 3c5cccd` and `git diff --check` clean.
+
+**Not run:** `gerd-trial.test.ts` itself, because the repository files are unchanged and it would only re-test the current programs. B3a must run it after making the edits. No validator, converter, B6 or registry exists, so W6–W8 and R1–R25 remain paper, as before.
+
+### Observations (optional, non-blocking)
+
+- §1 reads B3a's acceptance "existing examples remain unchanged" as "preserve their expected behaviour", with the coverage-input edit as a required companion. That is consistent with approved P1/P4, and the check above shows behaviour is preserved. B3a's reviewer should confirm the edits are limited to the one added statement per scenario plus the README setup sentence.
+- The O3 nit above.
+
+### Findings
+
+No blocking findings. Still open, all optional: O4 (with B2a O2); B2a O4 and O6; the O3 citation nit.
+
+### Decisions carried forward
+
+- **Approved:** D-A1-1; B1-P1/P2/P3; B2a-P1 to P6 as revised; B2b-P1 to P7 as revised in `72f4013`, with both amendments (recorded `5563564`).
+- **Open (owner):** none required. Changing GERD expectations or keeping an unextended G would need one.
+
+### B3a / B3b
+
+- The original assessment stands. B3a is required: the `assessment` member is rejected with `UNKNOWN_EXECUTABLE_PROPERTY`, P3 needs two compile checks, and B3a also owns the program edits and the nine companion scenario edits.
+- B3b is not skipped. Its own review decides, after B3a is accepted, by re-running W0–W5 and the GERD matrix against the B3a-compiled programs.
+
+### Tracker
+
+- B2b is `accepted`.
+- B3a is promoted to `ready`. Its prerequisite B2b is accepted, and the semantic decisions it depends on are owner-recorded (B1-P1..P3; B2b-P1..P7 with both amendments).
+- B3b stays `queued`, and no skip is approved.
+
+Next handoff: execute B3a under `EXECUTE.md`. I did not execute it.
