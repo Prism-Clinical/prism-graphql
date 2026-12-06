@@ -22,7 +22,7 @@ A reviewer can build every expected evidence record and next input below by hand
 
   Nothing here changes a B2a outcome or step.
 - **Contracts reused:**
-  - DemoAssessment record and coverage-statement formats ([evidence-query contract](../../evidence-query-to-predicate-contract.md) §1.5, line 292: `attestedBy` is non-semantic metadata);
+  - DemoAssessment record and coverage-statement formats ([evidence-query contract](../../evidence-query-to-predicate-contract.md) §1.5 for statement fields and the statement-format rules for non-semantic `attestedBy` metadata);
   - per-source coverage cells (`src/s6/gaps.ts`);
   - `demo-policy/same-source-amend@1`, where `author.permissions` controls only amendment authority (`src/s1/resolve.ts`);
   - RFC 8785 + SHA-256 structured digests ([need-identity](../../need-identity-proposal.md) §2.4);
@@ -40,6 +40,9 @@ A reviewer can build every expected evidence record and next input below by hand
   - The contract digest and every Need key change once, when the programs are edited in B3a, before any request exists.
   - Recomputed on scratch copies: G `5177d1e2e0d6e7802651ac29d7fb313e60732a497d9dac034d7ed4581e363929`, H `0168a0b2e038e460becfe1ad0ee81e74a94b7ee6ecbb08b66457750cbb9c639e`.
   - The descriptor digests (B2a-P1) do not change.
+  - **Existing GERD consumers (F1):** adding `s-assess` without updating snapshot coverage changes all nine existing synthetic scenario outcomes. Affirmed, corrected and patient-report change from True, and denied from False, to Unknown(InsufficientEvidence). Missing/retracted, conflicting and other-encounter/other-episode each gain InsufficientEvidence. This affects the scenario files, the expected matrix in `libs/pathway-language/src/__tests__/gerd-trial.test.ts` and the expected-outcome table in `libs/pathway-language/try/gerd/README.md`.
+  - **Required B3a companion edit under P4:** when extending G's sources, add a separate harness `s-assess` Complete statement to each of its nine `try/gerd/scenarios/*.json` files, bound to that file's own snapshot ID, subject and DemoAssessment record type, with `attestedBy: "assessment-harness@1"` and a non-colliding statement ID. Leave chart statements and records unchanged. These snapshots have no answer-channel records or accepted answers, so the empty-channel completeness assertion is valid.
+  - Preserve the existing test expectation matrix and README outcome table. Update the README's setup explanation to describe the separate harness coverage. B3a must verify all nine full `f.demo` outputs remain equal to their pre-extension outputs, and run the GERD regression suite (including clinical preview and authored-edit controls). “Existing examples remain unchanged” means preserving their expected behavior; this explicitly required coverage-input edit accompanies the approved source addition. Do not change expected outcomes or retain a separate unextended G program as a workaround; either would require a new owner decision.
   - B2a's quoted example keys describe the current programs; B4 fixtures use the recomputed keys. This changes no B2a rule.
 - **Why:**
   - Answers stay distinguishable from chart evidence in every trace.
@@ -149,7 +152,7 @@ The exact statements used for snap-2 in §8 and in the digests (snap-1 is the sa
 
 Content digests in §7 use these statements in this order, with empty `retractions`, `failures` and `rejectedItems`, and the W1 or W2 record as the only revision.
 
-**Consequence for A2's starting input N:** with three declared sources, N needs both kinds of statement for snap-1. Without the `s-assess` statement the baseline is `Unknown(Missing, InsufficientEvidence)`, not A2's `Unknown(Missing)` (Verification §2). The answer channel itself is empty at snap-1, so the harness's statement is true.
+**Consequence for A2's starting input N:** with three declared sources, N needs both kinds of statement for snap-1. Without the `s-assess` statement the baseline is `Unknown(Missing, InsufficientEvidence)`, not A2's `Unknown(Missing)` (Verification §2). The answer channel itself is empty at snap-1, so the harness's statement is true. The same requirement applies to all nine existing GERD synthetic scenarios, not only N; §1 assigns the companion coverage edits and regression checks to B3a.
 
 ### 5. Duplicate and rejected effects — B2b-P5 (D-A3-5, effects)
 
@@ -295,15 +298,15 @@ The Need key is not used for this (B2a §6).
 
 | # | Path | G expected | H expected | PA |
 |---|---|---|---|---|
-| W0 | N; select q.demo | `Unknown(Missing)`; evidence Need, key digest `5177d1e2…`; candidate issued as `req-g-1` | Same, `0168a0b2…`, `req-h-1` | 001 |
+| W0 | N; select q.demo | `Unknown(Missing)`; evidence Need, contract digest inside the Need key `5177d1e2…`; candidate issued as `req-g-1` | Same, `0168a0b2…`, `req-h-1` | 001 |
 | W1 | Answer `affirmed` → accepted → record (§3) → snap-2, full coverage → reevaluate | q.demo Known(true), supported by the `s-assess` record, provenance `req-g-1`/`resp-g-1`; Finding **True** | q.demo Known(false); Finding **False** (H with Affirmed) | 002 |
 | W2 | Answer `denied`, otherwise as W1 | Known(false); Finding **False** | Known(true); Finding **True**, synthetic absence only | 003 |
 | W3 | Valid answer (either), snap-2 has only the harness `s-assess` statement: no chart attestation | `Unknown(InsufficientEvidence)`, response record kept as a candidate; Need unchanged with cause InsufficientEvidence | Same | 005 |
-| W4 | As W3, but the snap-1 chart statement is still present in snap-2 | Same as W3; the old statement is not current and is not rewritten | Same | 006 |
+| W4 | Direct evaluator control: as W3, but supply the old snap-1 chart statement in snap-2; this is not a B6-produced or registered snapshot | Same as W3; the old statement is not current and is not rewritten | Same | 006 |
 | W5 | Conflict. snap-1: chart record s1 Affirmed, chart statement Incomplete → `Unknown(InsufficientEvidence)` with a candidate, request issued. Answer `denied` → snap-2 with full coverage | `Unknown(Conflicting)`, both candidates kept; the answer overrides nothing | Same | 008 |
 | W6 | Rejection: H envelope with G binding, at snap-1 | `rejected{BindingMismatch,[query,contractDigest,descriptorDigest]}`; no record, no snap-2, N unchanged | Same | 012 |
-| W7 | Exact resubmission of W1 after snap-2 exists | `duplicate`; no record, no snap-3; the harness reports snap-2 and the existing record key | Same | 018 |
-| W8 | snap-2 re-presented with an extra record | Configuration error at B2a step 1 (digest ≠ `918849ab…`) | Same with `414424b8…` | 020 boundary |
+| W7 | Exact resubmission after snap-2 exists: G uses W1 (Affirmed); H uses W2 (Denied) | `duplicate`; no record, no snap-3; the harness reports snap-2 and the existing record key | Same | 018 |
+| W8 | snap-2 re-presented with an extra record: G uses W1; H uses W2 | Configuration error at B2a step 1 (digest ≠ `918849ab…`) | Same with `414424b8…` | 020 boundary |
 
 In W1–W5 the answer reaches the Finding only through record → admissibility → query → applicability. W3 and W5 are the required "valid answer, unresolved Finding" outcomes, and W6 is the rejection. If G and H ever read one shared snapshot, each legitimately reads the other's `s-assess` record as evidence (PA-013); request isolation governs acceptance, not later reading.
 
@@ -319,7 +322,7 @@ The answer resolves none of these.
 
 ### 9. B3a/B3b triggers (evidence for B2b's reviewer)
 
-- **B3a is required:** the `assessment` member is still rejected (B1 review check 2), and P3 adds two compile checks. Adding `s-assess` is a program-data edit, not compiler work.
+- **B3a is required:** the `assessment` member is still rejected (B1 review check 2), and P3 adds two compile checks. Adding `s-assess` and the companion coverage statements in all nine GERD scenarios are program/scenario-data edits owned by B3a, not compiler behavior. Preserve their existing expected outputs as required in §1.
 - **B3b looks skippable:** answers become ordinary DemoAssessment records under existing semantics. The walkthrough reproduced every expected outcome with the current evaluator on scratch programs, and no new operator or evaluator behavior is needed. The reviewer decides; nothing is skipped here.
 
 ### 10. Revision contrasts (paper examples; not executed)
@@ -470,3 +473,13 @@ After the recommendation to approve P1–P7 as revised in `72f4013`, the owner w
 The fingerprint wording in §7 is clarified to describe comparison of SHA-256 fingerprints of canonical JSON content, rather than a guarantee of identical bytes. No hashing algorithm, projection or input restriction changed.
 
 Approval-record checks: the JSON blocks parse, local file links resolve, `programs/check.py` and `git diff --check` pass. No runtime tests or link-anchor checks were run for this documentation-only update; no implementation changed.
+
+## Repair after independent review at `5563564`
+
+Repair base: `56aa8fe`, 2026-12-06. The original [review](../reviews/B2b.md) is preserved; this is not self-acceptance.
+
+- **F1:** reproduced on freshly built dist with Node v24.4.1 using scratch copies outside the repository. Compared each existing scenario under original G, G with only `s-assess` added, and extended G with a separate snapshot-specific harness Complete statement. All nine changed in the source-only control; all nine full `f.demo` outputs (including evidence references) matched the baseline after the coverage addition. §1 now names the affected consumers and assigns the companion edits and regression checks to B3a; §4 and §9 point to this requirement. No scenario, expectation or program was edited in this documentation repair.
+- **O1/O2/O3/O5:** clarified that W7/W8 use G's W1 and H's W2 history, called the W0 value a contract digest inside the Need key, replaced the fragile line-number citation with the statement-format rule, and labelled W4 as a directly supplied evaluator control rather than B6 output.
+- **O4:** the registry payloadDigest placeholder remains open with B2a's digest-format note. No digest representation decision is silently changed here.
+
+Checks: package build passed; the 27-run scratch comparison reproduced and resolved F1 as above; all three JSON blocks parse; artifact/tracker local file links resolve; `programs/check.py` and `git diff --check` pass. No full runtime suite, Node 18/20 run or link-anchor check was performed for this documentation repair. No validator, converter or registry exists, so their examples remain paper only. All owner approvals remain unchanged. B2b returns to independent review; B3a and B3b remain queued, and no skip is granted.
