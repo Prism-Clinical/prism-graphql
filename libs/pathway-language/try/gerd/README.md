@@ -17,6 +17,12 @@ Add `--json` to inspect the full returned result. Change the scenario filename t
 
 **The second command is a synthetic engineering companion.** It exercises the existing evidence policy using Affirmed/Denied demo records. It does not determine whether a patient has progressive dysphagia. It has explicit unconditional applicability solely for this exercise; its definition is not substituted into the clinical program.
 
+**Answer-channel setup.** `q.demo` also declares `s-assess`, the source reserved for provider answers in the [provider-assessment loop](../../../../docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/B2b.md), and carries a synthetic `assessment` question. Each scenario therefore has two coverage statements:
+- `cov-all`, from the chart adapter (`demo-adapter@1`), covering `s1` and `s2`;
+- `cov-assess`, from the harness (`assessment-harness@1`), covering only `s-assess`.
+
+No scenario contains an answer, so `cov-assess` only says the answer channel is complete and empty. It covers nothing in the chart. Removing it leaves `s-assess` uncovered, and every outcome below gains `InsufficientEvidence`. With it, the outcomes are those of the program before `s-assess` was added.
+
 ## Source-to-program map
 
 Pinned source: [GERD-Pregnancy-Care-Pathway.txt](../../../../docs/superpowers/records/pathway-language/corpus/GERD-Pregnancy-Care-Pathway.txt), SHA-256 `937859b9b22f672e4d212cdd99b188f1e1d12b6cd4217459155d2c34a8f67032`.

@@ -115,6 +115,24 @@ export interface ContractHole {
 
 export type QueryContract = ExplicitAssertionContract | IncompleteExplicitAssertionContract | ContractHole;
 
+/**
+ * The optional provider-assessment descriptor of an EvidenceQuery (provider-assessment-loop B1-P1/P2,
+ * B2b-P3). It says how to ask for a reported assertion, never how evidence makes the query true. Its
+ * owner is the declaration that holds it, inside the authentic package; it carries no query
+ * reference, contract copy or digest. `prompt` is the validated source text, unmodified.
+ */
+export interface AssessmentDescriptor {
+  readonly prompt: string;
+  readonly answerType: 'ReportedAssertion';
+  /** The one fixed mapping of this increment, in its authored form. */
+  readonly answers: {
+    readonly affirmed: { readonly enum: 'AssertionValue.Affirmed' };
+    readonly denied: { readonly enum: 'AssertionValue.Denied' };
+  };
+  /** Pointer to the `assessment` member: navigation only, not meaning (B1-P2). */
+  readonly location: string;
+}
+
 /** `C` narrows the query contracts a package kind can hold (complete only, for a CompiledPackage). */
 export type CompiledDeclaration<C extends QueryContract = QueryContract> =
   | {
@@ -132,6 +150,11 @@ export type CompiledDeclaration<C extends QueryContract = QueryContract> =
       readonly subject: 'patient';
       readonly output: 'Evidence<Boolean>';
       readonly contract: C;
+      /**
+       * Present only when authored. Omitted (not null) otherwise, so packages of programs without
+       * one are unchanged; such a query stays valid but cannot be assessed.
+       */
+      readonly assessment?: AssessmentDescriptor;
       readonly cites: readonly string[];
       readonly location: string;
     }

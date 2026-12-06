@@ -41,7 +41,8 @@
           "type": "demo-model/DemoAssessment@0.1",
           "sources": [
             "s1",
-            "s2"
+            "s2",
+            "s-assess"
           ],
           "valueSet": "demo-vs/item-x@1"
         },
@@ -118,7 +119,19 @@
           }
         ]
       },
-      "rationale": "The contract of conformance/explicit-assertion-v0/query/q.demo.json, verbatim: fictional DemoAssessment records, value set demo-vs/item-x@1, policy explicit-assertion-v0, establishes = assertion == Affirmed, refutes = assertion == Denied."
+      "assessment": {
+        "prompt": "Synthetic GERD exercise: is the demonstration item affirmed in this assessment? This is not a clinical dysphagia assessment.",
+        "answerType": "ReportedAssertion",
+        "answers": {
+          "affirmed": {
+            "enum": "AssertionValue.Affirmed"
+          },
+          "denied": {
+            "enum": "AssertionValue.Denied"
+          }
+        }
+      },
+      "rationale": "The contract of conformance/explicit-assertion-v0/query/q.demo.json, verbatim except that retrieve.sources adds s-assess, the provider-answer channel (provider-assessment-loop B2b-P1): fictional DemoAssessment records, value set demo-vs/item-x@1, policy explicit-assertion-v0, establishes = assertion == Affirmed, refutes = assertion == Denied."
     },
     {
       "id": "p.demo",

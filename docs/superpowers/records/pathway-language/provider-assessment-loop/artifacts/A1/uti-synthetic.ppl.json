@@ -41,7 +41,8 @@
           "type": "demo-model/DemoAssessment@0.1",
           "sources": [
             "s1",
-            "s2"
+            "s2",
+            "s-assess"
           ],
           "valueSet": "demo-vs/item-x@1"
         },
@@ -118,7 +119,19 @@
           }
         ]
       },
-      "rationale": "Proposed engineering polarity contrast: Denied establishes the synthetic absence assessment; Affirmed refutes it. Missing evidence never establishes absence. Sources and demo model are existing harness settings, not an approved provider response source or clinical coding."
+      "assessment": {
+        "prompt": "Synthetic UTI exercise: is the demonstration symptom item affirmed in this assessment? Denied represents an explicit denial, not an empty chart. This is not a clinical UTI assessment.",
+        "answerType": "ReportedAssertion",
+        "answers": {
+          "affirmed": {
+            "enum": "AssertionValue.Affirmed"
+          },
+          "denied": {
+            "enum": "AssertionValue.Denied"
+          }
+        }
+      },
+      "rationale": "Proposed engineering polarity contrast: Denied establishes the synthetic absence assessment; Affirmed refutes it. Missing evidence never establishes absence. Sources s1/s2 and the demo model are existing harness settings; s-assess is the provider-answer channel approved in provider-assessment-loop B2b-P1. None of this is clinical coding."
     },
     {
       "id": "p.demo",

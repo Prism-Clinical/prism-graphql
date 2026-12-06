@@ -5,13 +5,14 @@
  * static part of §7. Pure: no I/O, no clock, no input mutation. Takes an already-parsed JSON value.
  * It evaluates nothing, verifies no citation file and confers no clinical approval.
  */
-import { canonicalJson, isObject } from '../s1/payload';
+import { canonicalJson, isObject, jsonValueProblem } from '../s1/payload';
 import { compareCodePoints, type JsonObject } from '../s1/resolve';
 import { DEMO_AUTHORITY_RULE, type JsonValue } from '../s1/types';
 import { expansionProblem } from '../s2/identify';
 import type { ValueSetExpansion } from '../s2/types';
 import { SAME_ENCOUNTER_RULE } from '../s3/types';
 import type {
+  AssessmentDescriptor,
   CompiledDeclaration,
   CompiledProgram,
   CompiledReference,
@@ -489,6 +490,86 @@ function explicitContract(
   return { kind: 'explicit-assertion-v0-incomplete', ...settings, establishes, refutes, disjointness: { status: 'Pending', holes, locations: pending } };
 }
 
+// ---------- provider-assessment descriptor (provider-assessment-loop B1-P1/P2/P3, B2b-P3)
+
+/** The one fixed ReportedAssertion mapping of this increment: token -> AssertionValue target. */
+const ANSWER_TARGETS = [['affirmed', 'AssertionValue.Affirmed'], ['denied', 'AssertionValue.Denied']] as const;
+
+/**
+ * A structurally complete descriptor, in normal and preview compilation alike: this increment has no
+ * descriptor holes (B1-P3). Prompt text is kept exactly as authored: no trimming or normalization.
+ */
+function assessmentDescriptor(a: Analysis, v: JsonValue | undefined, ptr: string): AssessmentDescriptor | null {
+  if (!isObject(v)) {
+    a.add('SOURCE_INVALID', ptr, 'assessment must be an object with prompt, answerType and answers');
+    return null;
+  }
+  const before = a.diags.length;
+  a.members(v, ptr, ['prompt', 'answerType', 'answers'], []);
+  const { prompt, answerType, answers } = v;
+  if (has(v, 'prompt')) {
+    const p = at(ptr, 'prompt');
+    if (typeof prompt !== 'string') a.add('SOURCE_INVALID', p, 'prompt must be text');
+    else if (!identifier(prompt)) a.add('SOURCE_INVALID', p, 'prompt must not be blank');
+    else if (jsonValueProblem(prompt, 'prompt')) a.add('SOURCE_INVALID', p, 'prompt must be well-formed Unicode text (it contains a lone surrogate)');
+  }
+  if (has(v, 'answerType')) {
+    const p = at(ptr, 'answerType');
+    if (typeof answerType !== 'string') a.add('SOURCE_INVALID', p, 'answerType must be an answer type name');
+    else if (answerType !== 'ReportedAssertion') a.add('UNSUPPORTED_CONSTRUCT', p, `answer type '${answerType}' is outside this subset (ReportedAssertion only)`);
+  }
+  if (has(v, 'answers')) {
+    const ap = at(ptr, 'answers');
+    if (!isObject(answers)) a.add('SOURCE_INVALID', ap, 'answers must map the tokens affirmed and denied to AssertionValue targets');
+    else {
+      a.members(answers, ap, ANSWER_TARGETS.map(([t]) => t), []);
+      for (const [token, target] of ANSWER_TARGETS) {
+        if (!has(answers, token)) continue;
+        const tp = at(ap, token);
+        const t = answers[token];
+        if (!isObject(t)) {
+          a.add('SOURCE_INVALID', tp, `answer '${token}' must be {"enum": "${target}"}`);
+          continue;
+        }
+        if (!a.members(t, tp, ['enum'], [])) continue;
+        const e = t['enum'];
+        const ep = at(tp, 'enum');
+        const dot = typeof e === 'string' ? e.indexOf('.') : -1;
+        if (typeof e !== 'string') a.add('SOURCE_INVALID', ep, 'an answer target must be an enum value name');
+        else if (dot < 0 || !ENUMS.get(e.slice(0, dot))?.includes(e.slice(dot + 1))) a.add('UNDEFINED_REFERENCE', ep, `no enum value '${e}' in ${RECORD_TYPE}`);
+        else if (e.slice(0, dot) !== 'AssertionValue') a.add('TYPE_MISMATCH', ep, `a ReportedAssertion answer targets an AssertionValue, found ${e.slice(0, dot)}`);
+        else if (e !== target) a.add('UNSUPPORTED_CONSTRUCT', ep, `ReportedAssertion maps '${token}' only to ${target}; no other mapping is supported`);
+      }
+    }
+  }
+  if (a.diags.length > before) return null;
+  return {
+    prompt: prompt as string,
+    answerType: 'ReportedAssertion',
+    answers: { affirmed: { enum: 'AssertionValue.Affirmed' }, denied: { enum: 'AssertionValue.Denied' } },
+    location: ptr,
+  };
+}
+
+/**
+ * The two experimental authoring constraints of B2b-P3 (this subset only): the query's value set has
+ * exactly one distinct code, and its admissibility admits ClinicianDocumented. A whole-contract hole
+ * leaves both undecided, so it cannot satisfy them. Diagnosed at the `assessment` member.
+ */
+function assessmentConstraints(a: Analysis, contract: QueryContract, ptr: string, expansions: ReadonlyMap<string, ValueSetExpansion>): void {
+  if (contract.kind === 'hole') {
+    a.add('UNSUPPORTED_CONSTRUCT', ptr, 'an assessment needs an authored query contract; a whole-contract hole leaves its value set and admissibility undecided');
+    return;
+  }
+  const codes = new Set((expansions.get(contract.valueSet)?.expansion ?? []).map((c) => JSON.stringify([c.system, c.code])));
+  if (codes.size !== 1) {
+    a.add('UNSUPPORTED_CONSTRUCT', ptr, `an assessment requires a value set with exactly one code in this subset; '${contract.valueSet}' has ${codes.size}`);
+  }
+  if (!contract.admissible.assertionKinds.includes('ClinicianDocumented')) {
+    a.add('UNSUPPORTED_CONSTRUCT', ptr, 'an assessment requires admissible.assertionKind to include ClinicianDocumented in this subset');
+  }
+}
+
 /** The hole IDs a query contract contains: its whole-contract hole or its criterion holes, in that order. */
 export function contractHoles(c: QueryContract): string[] {
   if (c.kind === 'hole') return [c.hole];
@@ -592,6 +673,8 @@ function analyze(source: unknown): Result {
     }
   }
 
+  const expansionsById = new Map(expansions);
+
   // Collect declarations and references, then identifiers (forward references are fine).
   type Item = { o: JsonObject; ptr: string; kind: string; applicability: boolean };
   const items: Item[] = [];
@@ -693,7 +776,7 @@ function analyze(source: unknown): Result {
       const expr = has(o, 'expr') ? a.decisionField(o, 'expr', ptr, pos, id) : null;
       if (a.diags.length === before && expr) declarations.set(id, { kind: 'Predicate', id, applicability, expr, cites, location: ptr });
     } else if (kind === 'EvidenceQuery') {
-      a.members(o, ptr, [...common, 'subject', 'output', 'contract'], optional);
+      a.members(o, ptr, [...common, 'subject', 'output', 'contract'], [...optional, 'assessment']);
       const cites = a.cites(o, ptr);
       for (const [f, expected] of [['subject', 'patient'], ['output', 'Evidence<Boolean>']] as const) {
         if (!has(o, f)) continue;
@@ -712,8 +795,17 @@ function analyze(source: unknown): Result {
           if (h !== null) contract = { kind: 'hole', hole: h, location: at(cp, 'hole') };
         }
       } else contract = explicitContract(a, c, cp, valueSets);
+      let assessment: AssessmentDescriptor | null = null;
+      if (has(o, 'assessment')) {
+        const ap = at(ptr, 'assessment');
+        assessment = assessmentDescriptor(a, o['assessment'], ap);
+        if (contract) assessmentConstraints(a, contract, ap, expansionsById);
+      }
       if (a.diags.length === before && contract) {
-        declarations.set(id, { kind: 'EvidenceQuery', id, subject: 'patient', output: 'Evidence<Boolean>', contract, cites, location: ptr });
+        declarations.set(id, {
+          kind: 'EvidenceQuery', id, subject: 'patient', output: 'Evidence<Boolean>', contract,
+          ...(assessment ? { assessment } : {}), cites, location: ptr,
+        });
       }
     } else {
       a.members(o, ptr, [...common, 'status', 'label'], [...optional, 'heading', 'urgency']);
