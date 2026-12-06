@@ -1,6 +1,6 @@
 # B2b — Evidence representation and next-input contract (proposal)
 
-Status: awaiting decision (B2b-P1 to B2b-P7). Revised on 2026-12-04 (§11) and 2026-12-06 (§12) after review feedback; the feedback is not an approval. Not self-accepted.
+Status: in-review. B2b-P1 to P7, including both amendments, owner-approved on 2026-12-06 as revised in `72f4013` (§13). Independent acceptance and the formal walkthrough remain pending.
 Base commit: `39da4b2` (B2a accepted at `03275a3`). **Date:** 2026-12-03. No code, program, corpus or engine change. B3a not executed.
 
 ## Given → produced
@@ -11,7 +11,7 @@ Given the accepted B2a validator contract and the existing DemoAssessment eviden
 - which coverage the next snapshot may carry, and from whom;
 - how the next snapshot is identified, linked to its parent and bound to immutable content, including the representation and comparison B2a's step 1 needs.
 
-A reviewer can build every expected evidence record and next input below by hand. The engine was used only as a parity check, on scratch copies of the programs (Verification). Everything marked **P** awaits the owner.
+A reviewer can build every expected evidence record and next input below by hand. The engine was used only as a parity check, on scratch copies of the programs (Verification). The recommended options marked **P** are owner-approved as recorded in §13; alternatives remain unselected.
 
 ## Authority and decisions
 
@@ -28,7 +28,7 @@ A reviewer can build every expected evidence record and next input below by hand
   - RFC 8785 + SHA-256 structured digests ([need-identity](../../need-identity-proposal.md) §2.4);
   - Stage A [§7](../../../../specs/2026-09-30-pathway-language-stage-a-spec.md#7-data-acquisition-needs-and-external-models) and [§9.1](../../../../specs/2026-09-30-pathway-language-stage-a-spec.md#91-distinct-input-actions);
   - [F05.1.a](../../../../specs/2026-10-01-pathway-language-level-3-story-spec.md#f05-1-a): "authorized same-scope attestation → accepted observation with provenance and fulfillment link".
-- **New proposals:** B2b-P1 to P7. Owner: project owner. They close D-A3-1, D-A3-2, the D-A3-3 action type, the D-A3-5/6 effects and B2a's binding representation. No clinical meaning changes. The synthetic wording and the A1 programs' clinical status stay as they are.
+- **Owner-approved decisions (§13):** B2b-P1 to P7. Owner: project owner. They close D-A3-1, D-A3-2, the D-A3-3 action type, the D-A3-5/6 effects and B2a's binding representation. No clinical meaning changes. The synthetic wording and the A1 programs' clinical status stay as they are.
 
 ## Result
 
@@ -94,7 +94,7 @@ B4/B5 implement it; nothing is implemented here.
 - its value-set expansion has exactly one code, so that no code is inferred from the prompt or the answer;
 - its admissibility admits `ClinicianDocumented`, so that an accepted answer is never structurally Inadmissible.
 
-Otherwise compilation fails. The one-code rule is a limit of this subset, not a language-wide rule: a later accepted contract may let the descriptor name a concept, or support multi-code value sets. This adds two compile checks to B1-P1's validity rules, which is why it needs the owner. Both G and H meet them. **Alternative:** let the descriptor name the concept explicitly. More general, but it changes the approved descriptor shape. Not recommended now.
+Otherwise compilation fails. The one-code rule is a limit of this subset, not a language-wide rule: a later accepted contract may let the descriptor name a concept, or support multi-code value sets. This adds two compile checks to B1-P1's validity rules, which the owner approved explicitly in §13. Both G and H meet them. **Alternative:** let the descriptor name the concept explicitly. More general, but it changes the approved descriptor shape. Not recommended now.
 
 - **Not represented:** recorded time, effective time and expiry. The model has no time fields, and there is no clock input (PA-025 stays unsupported, T01.1.b).
 - **Converter limits:** it never sets a query result or a Finding, never edits another record and never adds coverage.
@@ -209,7 +209,7 @@ New chart records from a re-fetch are outside this increment. Context (subject, 
 - Arrays are ordered, and strings are not normalized. A reordered or edited array is different content, which is conservative, as in need-identity §2.3.
 - The snapshot ID and the context are excluded.
 - **Fingerprint input validity (revision 4, harness restriction).**
-  - **What the fingerprint covers.** The digest is SHA-256 over the UTF-8 bytes of the RFC 8785 serialization of the content object above. Two contents have the same fingerprint exactly when their canonical serializations are byte-equal, barring a SHA-256 collision. That gives the intended comparison only when serialization neither throws nor rewrites a value, so that each accepted value has exactly one canonical text and no two different accepted values share one.
+  - **What the fingerprint covers.** The digest is SHA-256 over the UTF-8 bytes of the RFC 8785 serialization of the content object above. The harness compares SHA-256 fingerprints of canonical JSON content. Equal fingerprints are treated as a content match under the collision-resistance assumption; they are not a mathematical guarantee of byte equality. Object member order is not content identity. The input restrictions below prevent unsupported values from being silently dropped or normalized into different JSON values.
   - **Accepted content.** Registration therefore accepts only canonical JSON content that passes the existing `jsonValueProblem` check: `null`, booleans, finite numbers, strings of well-formed UTF-16 (no lone surrogates), arrays without holes, and plain objects with own data properties only. There must be no `undefined`, functions, accessors or cycles, and nesting is at most 32 levels deep. Numeric `-0` is also rejected, because RFC 8785 writes it as `0`, so it would share a fingerprint with `0`.
   - Such input fails before hashing, as a configuration error. The digest is never computed over silently rewritten bytes: today `canonicalJson` writes a lone surrogate unchanged, `-0` as `0`, and drops `undefined` members.
   - This restricts only what the file harness will register. It does not change S1: a representable record with malformed fields is still registered and still reaches the existing evaluator with its rejection behavior (assertion `"Maybe"` → `Unresolved{Invalid}`; Verification §4). S1's own handling of a non-representable record (today, `Unresolved{Missing,Invalid}` for a lone-surrogate code) is untouched; the harness simply never registers such a snapshot.
@@ -370,7 +370,7 @@ Review feedback on `9b24ac0` asked for four repairs plus two clarifications. The
 
 The clarifications: the answer channel is verified before the harness attests it (§4, §7), and the one-code constraint is scoped to this subset (§3). Contrasts R1–R18 are in §10.
 
-The new rules belong to the existing proposals: P3 (binding), P5 (append-once), P6 (batch) and P7 (registry, representability, answer-channel check). They are recommendations awaiting owner approval; the feedback is not an approval. All approved B1/B2a decisions and the §8 walkthroughs are unchanged.
+The new rules belong to the existing proposals: P3 (binding), P5 (append-once), P6 (batch) and P7 (registry, representability, answer-channel check). They were recommendations awaiting owner approval at that revision; the subsequent owner decision is recorded in §13. All approved B1/B2a decisions and the §8 walkthroughs are unchanged.
 
 ### 12. Revision record, 2026-12-06
 
@@ -382,24 +382,24 @@ Review feedback on `bb66ab0`: registration required historical answer records to
 4. Trust after restart: the registry and registered parent content are trusted harness state. B2b checks their consistency and fingerprint, but does not claim to authenticate their origin or to recreate branded acceptances.
 5. The fingerprint wording now describes canonical JSON content precisely, instead of "represents one-to-one". The `-0` rejection and the other input restrictions are kept.
 
-Examples R19–R25 are in §10. All of this sits inside P5–P7 as a recommendation awaiting the owner; the feedback is not an approval. B1/B2a decisions and the §8 walkthroughs are unchanged.
+Examples R19–R25 are in §10. All of this was proposed within P5–P7; the feedback itself was not approval. Subsequent owner approval is recorded in §13. B1/B2a decisions and the §8 walkthroughs are unchanged.
 
 ## Acceptance accounting
 
 | Requirement / PA | Expected | Evidence | Status / limitation |
 |---|---|---|---|
 | Hand-constructible evidence and next inputs, G and H | Records, statements, registry and digests given | §§3–8 | Specified |
-| No history or conflict deleted; no manufactured coverage | Append only; old statements stay in the parent; chart cells only from the adapter | §§4, 6; W4, W5 | P4/P6 pending |
-| PA-002/003 | Definitive only under full coverage | W1/W2 | P1–P4 pending |
-| PA-005/006 | `Unknown(InsufficientEvidence)` | W3/W4 | P4 pending |
+| No history or conflict deleted; no manufactured coverage | Append only; old statements stay in the parent; chart cells only from the adapter | §§4, 6; W4, W5 | P4/P6 owner-approved |
+| PA-002/003 | Definitive only under full coverage | W1/W2 | P1–P4 owner-approved |
+| PA-005/006 | `Unknown(InsufficientEvidence)` | W3/W4 | P4 owner-approved |
 | PA-007 | Undeclared source ignored | §1; A2 review control | Unchanged |
-| PA-008 | `Unknown(Conflicting)`, both kept | W5 | P2/P6 pending |
+| PA-008 | `Unknown(Conflicting)`, both kept | W5 | P2/P6 owner-approved |
 | PA-011 | Scope taken from the request, so an N2 record is only possible as a converter defect | §3 | B5 fault control |
-| PA-018/019/020 | No effect from duplicate or rejected; stale content is a configuration error | §5, §7; W7, W8 | P5/P7 pending |
-| PA-031 | Parent unchanged; provenance and request link present; no forged coverage | §§3, 6 | P3/P6 pending |
-| PA-032 | Forged, foreign or recompiled-package acceptance cannot convert | §3; R1–R3 | P3 pending; B4/B5 |
-| PA-018/019 (registry) | Each acceptance introduced once; order-independent equality; append-once keys | §§5–7; R5–R14 | P5–P7 pending |
-| Restart / recompile | Prior answers preserved exactly without old acceptance objects; new answers still validated in the current process; altered parent content rejected | §7; R19–R25 | P6/P7 pending; paper only |
+| PA-018/019/020 | No effect from duplicate or rejected; stale content is a configuration error | §5, §7; W7, W8 | P5/P7 owner-approved |
+| PA-031 | Parent unchanged; provenance and request link present; no forged coverage | §§3, 6 | P3/P6 owner-approved |
+| PA-032 | Forged, foreign or recompiled-package acceptance cannot convert | §3; R1–R3 | P3 owner-approved; B4/B5 |
+| PA-018/019 (registry) | Each acceptance introduced once; order-independent equality; append-once keys | §§5–7; R5–R14 | P5–P7 owner-approved |
+| Restart / recompile | Prior answers preserved exactly without old acceptance objects; new answers still validated in the current process; altered parent content rejected | §7; R19–R25 | P6/P7 owner-approved; paper only |
 | SPEC §4 walkthrough | Recorded by B2b's reviewer in `reviews/B2b.md` | §8 supplies the inputs | Not done by the executor |
 
 ## Verification
@@ -456,9 +456,17 @@ R1–R25 are paper examples; nothing in them was executed. The 2026-12-06 revisi
 
 ## Remaining work and handoff
 
-**Owner decisions required:** B2b-P1 to P7. The 2026-12-04 revision adds rules within P3 (package and query binding), P5 (append-once generated keys), P6 (atomic batch rules) and P7 (complete registry consistency, set-based acceptance lists, representable fingerprint input, answer-channel check before attestation). The 2026-12-06 revision splits that check into inherited records (fingerprint, preserved exactly) and new records (genuine acceptances), and states the trust given to the registry and parent content after a restart; this is also within P6/P7. These also need the owner's decision. Recommended options are marked **P**, with alternatives in each section. Two of them amend earlier approved contracts in a small way and are flagged:
+**Owner decisions recorded:** B2b-P1 to P7 as revised in `72f4013`, including the 2026-12-04 repairs and 2026-12-06 historical-record clarification, are approved. Recommended options marked **P** are selected. The two amendments are explicitly included:
 
-- the authoring constraint in P3 (B1-P1 validity);
-- the `originSnapshot` registration rule in P7 (B2a request-set structure).
+- the experimental P3 authoring constraint: exactly one code and admissibility of clinician-documented records (B1-P1 validity);
+- every request's `originSnapshot` must be registered (B2a request-set structure).
 
-**After the decisions:** B2b goes to `in-review`, and the independent reviewer records the SPEC §4 walkthrough and the B3a/B3b trigger in `reviews/B2b.md`. B3a stays queued until then. The optional B2a notes O2, O4 and O6 are unchanged.
+**Next:** independent review records the SPEC §4 walkthrough for both programs and the B3a/B3b trigger in `reviews/B2b.md`. B2b is `in-review`; B3a stays queued until acceptance. No B3b skip is approved. The optional B2a notes O2, O4 and O6 are unchanged.
+
+### 13. Owner approval — 2026-12-06
+
+After the recommendation to approve P1–P7 as revised in `72f4013`, the owner was asked explicitly whether approval included the experimental authoring restrictions and origin-snapshot registration requirement, and replied “yes”. This records approval of all seven recommended options and both amendments, including the registry trust boundary after restart. It does not grant independent acceptance, complete the formal walkthrough, authorize a conditional-slice skip or confer clinical approval.
+
+The fingerprint wording in §7 is clarified to describe comparison of SHA-256 fingerprints of canonical JSON content, rather than a guarantee of identical bytes. No hashing algorithm, projection or input restriction changed.
+
+Approval-record checks: the JSON blocks parse, local file links resolve, `programs/check.py` and `git diff --check` pass. No runtime tests or link-anchor checks were run for this documentation-only update; no implementation changed.
