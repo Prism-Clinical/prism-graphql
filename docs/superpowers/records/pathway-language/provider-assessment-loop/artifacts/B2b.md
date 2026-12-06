@@ -1,6 +1,6 @@
 # B2b — Evidence representation and next-input contract (proposal)
 
-Status: awaiting decision (B2b-P1 to B2b-P7). Revised on 2026-12-04 after review feedback (§11); the feedback is not an approval. Not self-accepted.
+Status: awaiting decision (B2b-P1 to B2b-P7). Revised on 2026-12-04 (§11) and 2026-12-06 (§12) after review feedback; the feedback is not an approval. Not self-accepted.
 Base commit: `39da4b2` (B2a accepted at `03275a3`). **Date:** 2026-12-03. No code, program, corpus or engine change. B3a not executed.
 
 ## Given → produced
@@ -124,7 +124,7 @@ The **H record** is the same except: `localId` `253d4ccde0f92f2b9be8185bfe2dac71
 
 - An answer contributes a record, never a coverage statement.
 - The `s-assess` statement is about the harness's own channel. It is issued whether or not an answer arrived, and it says nothing about the chart.
-- **Verification before attesting (revision).** Before the harness issues the `s-assess` Complete statement for a snapshot, it verifies the snapshot's `s-assess` revisions against the acceptance ledger, at registration (§7, *answer-channel check*). If the check fails, the harness issues no statement and registers no snapshot; the failure is a configuration error.
+- **Verification before attesting (revision).** Before the harness issues the `s-assess` Complete statement for a snapshot, it verifies the snapshot's `s-assess` revisions against the acceptance ledger, at registration (§7, *answer-channel check*): inherited records through the parent's fingerprint and the ancestor ledger, new records through their genuine acceptances. If the check fails, the harness issues no statement and registers no snapshot; the failure is a configuration error.
 - Statements from an earlier snapshot are never copied, re-targeted or rewritten (PA-006). Without a new adapter statement, the chart cells are uncovered, and a valid answer leaves the result `Unknown(InsufficientEvidence)` (PA-005).
 
 `attestedBy` is non-semantic in the evaluator. Trust in the attestor is purely a harness assumption, as for B2a-P2. There is no real adapter and no authentication.
@@ -160,7 +160,7 @@ Content digests in §7 use these statements in this order, with empty `retractio
   - A deterministic record ID does **not** guarantee identical record content, so B2b claims no idempotence from it.
   - The rule is instead: a generated `s-assess` key is appended at most once in a snapshot history, and it is never overwritten or re-appended.
   - If B6 receives an `accepted` value whose generated key already exists in the parent, that is a configuration error, whatever the content. An identical record means the duplicate path was bypassed. A different record means the history is corrupt.
-  - The answer-channel check at registration (§7) independently catches a record whose content differs from its acceptance. After registration, the content digest makes any change a step-1 configuration error.
+  - The answer-channel check at registration (§7) independently catches a new record whose content differs from its acceptance. Inherited records are not re-derived; the parent's registered fingerprint protects them. After registration, the content digest makes any change a step-1 configuration error.
   - Exact replay goes only through B2a's `duplicate` outcome, which never reaches B6.
 - **`rejected` or `malformed`:** no record, no snapshot and no ledger entry. The Need stays open, and the current snapshot and its history are untouched.
 - **Configuration error:** nothing happens.
@@ -186,7 +186,7 @@ The harness may keep rejected submissions in its own log, but that log is not ev
 
 It produces:
 
-- **Revisions:** the parent's revisions, unchanged and in the same order, followed by the converted response records in `(requestId, responseId)` order by UTF-16 code units. Nothing is removed, replaced or reordered. Conflicting chart records stay (PA-008).
+- **Revisions:** the parent's revisions, unchanged and in the same order (after the parent's content has matched its registered fingerprint, §7), followed by the converted response records in `(requestId, responseId)` order by UTF-16 code units. Nothing is removed, replaced or reordered. Conflicting chart records stay (PA-008).
 - **Retractions:** the parent's, unchanged. Answers add none.
 - **Coverage, failures and rejected items:** only the new snapshot's statements. The parent's statements are not carried; they remain in the parent's immutable content.
 - **Registry:** a new entry (P7) with the parent link and the accepted entries.
@@ -209,7 +209,8 @@ New chart records from a re-fetch are outside this increment. Context (subject, 
 - Arrays are ordered, and strings are not normalized. A reordered or edited array is different content, which is conservative, as in need-identity §2.3.
 - The snapshot ID and the context are excluded.
 - **Fingerprint input validity (revision 4, harness restriction).**
-  - Registration accepts only content that RFC 8785 represents one-to-one. Content must pass the existing `jsonValueProblem` check: plain JSON values, no lone surrogates, no non-finite numbers, no `undefined`, functions, accessors, sparse arrays or cycles, at most 32 levels deep. Numeric `-0` is also rejected, because RFC 8785 writes it as `0`.
+  - **What the fingerprint covers.** The digest is SHA-256 over the UTF-8 bytes of the RFC 8785 serialization of the content object above. Two contents have the same fingerprint exactly when their canonical serializations are byte-equal, barring a SHA-256 collision. That gives the intended comparison only when serialization neither throws nor rewrites a value, so that each accepted value has exactly one canonical text and no two different accepted values share one.
+  - **Accepted content.** Registration therefore accepts only canonical JSON content that passes the existing `jsonValueProblem` check: `null`, booleans, finite numbers, strings of well-formed UTF-16 (no lone surrogates), arrays without holes, and plain objects with own data properties only. There must be no `undefined`, functions, accessors or cycles, and nesting is at most 32 levels deep. Numeric `-0` is also rejected, because RFC 8785 writes it as `0`, so it would share a fingerprint with `0`.
   - Such input fails before hashing, as a configuration error. The digest is never computed over silently rewritten bytes: today `canonicalJson` writes a lone surrogate unchanged, `-0` as `0`, and drops `undefined` members.
   - This restricts only what the file harness will register. It does not change S1: a representable record with malformed fields is still registered and still reaches the existing evaluator with its rejection behavior (assertion `"Maybe"` → `Unresolved{Invalid}`; Verification §4). S1's own handling of a non-representable record (today, `Unresolved{Missing,Invalid}` for a lone-surrogate code) is untouched; the harness simply never registers such a snapshot.
 - Values: N (§4) `5e4913a5…c06c5e7d`; G snap-2 (§8 W1) `918849ab…474e8089`; H snap-2 (W2) `414424b8…115b9c4`.
@@ -235,14 +236,46 @@ New chart records from a re-fetch are outside this increment. Context (subject, 
 - **Linear history (unchanged):** there is exactly one root (`parent: null`); every parent is registered; no snapshot has two children; there are no cycles.
 - **Ledger:** the B2a ledger is the union of all `accepted` lists. B2a's ledger rules (same identity with different digests, or two responses for one request, are configuration errors) still apply. The rules above are stricter about where an entry may appear; they do not change B2a's replay identity or outcomes.
 - **Request records:** every request's `originSnapshot` is registered (flagged addition within B2a's "request-set structure").
-**Answer-channel check (at registration, not step 1).**
+**Answer-channel check (at registration, not step 1; revised 2026-12-06).**
 
-- Before registering a snapshot, B6 verifies that its `s-assess` revisions correspond one-to-one with the acceptances introduced in that snapshot and its ancestors.
-- Each record must equal the P3 mapping of its acceptance, using the bound package object (§3).
-- Its `payloadDigest` is recomputed from the record and its request record, and must match the ledger: `answer` comes from the fixed B1-P1 token mapping, `actorId` from `author.actor`, and `binding` from the request record.
-- A stray, missing or different record is a configuration error, and nothing is registered.
-- This check is what entitles the harness to state `s-assess` Complete (§4).
-- It is query-dependent, because the concept and record type come from the query, so it runs here and not in B2a's query-independent step 1. Step 1 then relies on the content digest, which makes any later change to registered content a configuration error.
+A snapshot's `s-assess` records are of two kinds, and each is checked differently. Old branded acceptances and old compiled package objects exist only in the process that validated them. They are gone after a restart or a recompilation, and the registry does not recreate them. The check therefore never needs them for historical records.
+
+1. **Inherited records**, meaning the parent's revisions:
+   - B6 computes the content digest of the supplied parent content. It must equal the parent's registered `contentDigest`; otherwise it is a configuration error.
+   - The parent's revisions are then copied into the child exactly, in the same order (§6).
+   - An inherited record is never rebuilt, re-mapped or compared against the current package or query. A record whose query has since changed keeps its original concept and type, and the evaluator reads it as it would any other record.
+2. **New records**, meaning those converted from the batch:
+   - Each new record must equal the P3 mapping of a genuine `accepted` value (§3). That value must be bound to the exact package object and query that validated it in the current process.
+   - P3's ownership checks apply unchanged: a foreign package, a recompiled object, another query, or a copied or unbranded value is a configuration error.
+   - The batch rules in §6 apply unchanged: no duplicate pair or request in the batch, no acceptance already in the ledger, and no generated key already present in the parent. The batch is atomic.
+3. **Combined answer channel.**
+   - The ancestor ledger is the union of the `accepted` lists of the parent and its ancestors.
+   - The inherited `s-assess` records must match the ancestor ledger one-to-one. The match uses only query-independent fields: `key.localId` must equal the P3 identity digest of the acceptance's `(requestId, responseId)`, and `provenance` must equal `{acquisition: requestId, sourceRecordRef: responseId}`.
+   - The new records must match the batch acceptances one-to-one, in the same way, and additionally satisfy rule 2.
+   - A missing, extra or repeated record on either side, or a record matching two acceptances, is a configuration error, and nothing is registered.
+4. **Root case.** The root snapshot (N, snap-1) has no ancestors, no batch and an empty `accepted` list. There are no historical acceptances and no answer-channel records to check. The check reduces to "no `s-assess` records", and any `s-assess` record in a root is a configuration error.
+
+This check is what entitles the harness to state `s-assess` Complete (§4). Only rule 2 is query-dependent, which is why the whole check runs at registration rather than in B2a's query-independent step 1. Step 1 then relies on the content digest, which makes any later change to registered content a configuration error.
+
+**Inputs for registration, with owners and consumers:**
+
+| Input | Owner | Consumer | Used for |
+|---|---|---|---|
+| Registry (entries, including `accepted` lists) | Harness (trusted file) | B2a step 1; B6 | Parent digest, ancestor ledger, consistency rules |
+| Parent snapshot content | Harness (trusted file) | B6 | Digest against the registry; inherited records copied exactly |
+| Request records | Harness (trusted file, B2a-P1) | B2a; B6 | `originSnapshot` equals parent; `subject`/`episode`/`encounter` for new records |
+| Batch of genuine `accepted` values | B2a validator, current process | B5 converter; B6 | New records and batch acceptances |
+| Compiled package object and query bound to each value | Current compilation, captured by the validator | B5 converter | `concept`, `recordType` and answer mapping for new records only |
+| New snapshot ID and new statements | Harness (ID, `s-assess` statement); adapter (chart statements) | B6 | Child entry and content |
+
+**Trust after restart.** The registry and the registered parent content are trusted harness state, as the request records and actor context are (B2a-P2):
+
+- B6 and step 1 verify that this state is internally consistent and that the content matches its fingerprint.
+- This does not authenticate where that state came from. A registry and content rewritten together, consistently, would pass, and B2b does not claim otherwise.
+- It does not recreate branded acceptances. The `accepted` lists are ledger data, not `accepted` values, and they cannot be fed to the converter.
+- Every new response must still pass B2a validation in the current process, against the current compiled package.
+
+Storage, authentication of harness files and wider persistence are out of scope.
 
 **Comparison:**
 
@@ -314,6 +347,18 @@ All of these use the §8 setup: G with `req-g-1`/`resp-g-1` accepted at snap-1, 
 | R17 | 4 | A representable record with `"assertion": "Maybe"` | Registered. The evaluator gives `Unresolved{Invalid}`, unchanged S1 behavior |
 | R18 | `s-assess` check | An `s-assess` record with no matching acceptance in the ledger | No Complete statement; config error at registration |
 
+**Inherited and new records (revision 2026-12-06).** These start from the W3 history: G snap-2 holds the `resp-g-1` record, no chart statement, and q.demo is still `Unknown(InsufficientEvidence)`, so the Need is open.
+
+| # | Input | Outcome |
+|---|---|---|
+| R19 | The process restarts and G is recompiled from identical source (new object). The harness issues `req-g-2` for the open Need (origin `snap-2`). `resp-g-2` is validated in the current process → `accepted`, bound to the new object. B6 builds `snap-3` | Registered. The parent digest matches `918849ab…`. `snap-3` revisions are the `resp-g-1` record byte for byte, then the `resp-g-2` record. `snap-3`'s `accepted` list is `[req-g-2/resp-g-2]`. The old `accepted` value for `resp-g-1` is neither needed nor recreated |
+| R20 | As R19, but B6 rebuilds the inherited `resp-g-1` record from the current query, or replaces it with that mapping | Config error: the child's inherited revisions differ from the parent's. Comparing an inherited record with the current query's mapping is not part of the check, so a later query change neither rejects nor rewrites it |
+| R21 | As R19, but the supplied `snap-2` content has the `resp-g-1` assertion changed to `Denied`, and the registry still says `918849ab…` | Config error: parent digest mismatch. Nothing is registered (step 1 also rejects `snap-2` itself) |
+| R22 | As R19, but the batch holds a structural copy of the `resp-g-2` `accepted` value | Config error: not a genuine value (P3). The registry entry cannot stand in for it either |
+| R23 | As R19, but `snap-3` omits the `resp-g-2` record, or adds a second record with the `resp-g-1` key, or adds an `s-assess` record whose key matches no acceptance in the ancestor ledger or the batch | Config error in each case: the combined channel is not one-to-one. No Complete statement, no `snap-3` |
+| R24 | A registered parent whose `s-assess` records do not match the ancestor ledger, for example a registry and content rewritten consistently outside B6 | Config error at the next registration (combined check). Step 1 alone cannot see it, because the digest matches; B2b does not claim to authenticate harness files |
+| R25 | A root snapshot (`parent: null`, empty `accepted`) containing an `s-assess` record | Config error: a root has no acceptances, so it has no answer records |
+
 ### 11. Revision record, 2026-12-04
 
 Review feedback on `9b24ac0` asked for four repairs plus two clarifications. They are made above:
@@ -326,6 +371,18 @@ Review feedback on `9b24ac0` asked for four repairs plus two clarifications. The
 The clarifications: the answer channel is verified before the harness attests it (§4, §7), and the one-code constraint is scoped to this subset (§3). Contrasts R1–R18 are in §10.
 
 The new rules belong to the existing proposals: P3 (binding), P5 (append-once), P6 (batch) and P7 (registry, representability, answer-channel check). They are recommendations awaiting owner approval; the feedback is not an approval. All approved B1/B2a decisions and the §8 walkthroughs are unchanged.
+
+### 12. Revision record, 2026-12-06
+
+Review feedback on `bb66ab0`: registration required historical answer records to be checked against their original branded acceptance and compiled package object. Those objects do not survive a restart or a recompilation, and the registry does not recreate them. Changes:
+
+1. §7 separates **inherited** records (parent fingerprint verified, records preserved exactly, never re-derived from the current query) from **new** records (genuine acceptances bound to the validating package object and query; P3 ownership and §6 batch rules unchanged).
+2. The combined answer channel matches inherited records to the ancestor ledger and new records to the batch, one-to-one, on query-independent identity and provenance. The ledger `payloadDigest` is no longer recomputed from stored records; for new records it comes from the genuine `accepted` value.
+3. The inputs, their owners and consumers are tabulated, and the root case (no acceptances, no answer records) is stated.
+4. Trust after restart: the registry and registered parent content are trusted harness state. B2b checks their consistency and fingerprint, but does not claim to authenticate their origin or to recreate branded acceptances.
+5. The fingerprint wording now describes canonical JSON content precisely, instead of "represents one-to-one". The `-0` rejection and the other input restrictions are kept.
+
+Examples R19–R25 are in §10. All of this sits inside P5–P7 as a recommendation awaiting the owner; the feedback is not an approval. B1/B2a decisions and the §8 walkthroughs are unchanged.
 
 ## Acceptance accounting
 
@@ -342,6 +399,7 @@ The new rules belong to the existing proposals: P3 (binding), P5 (append-once), 
 | PA-031 | Parent unchanged; provenance and request link present; no forged coverage | §§3, 6 | P3/P6 pending |
 | PA-032 | Forged, foreign or recompiled-package acceptance cannot convert | §3; R1–R3 | P3 pending; B4/B5 |
 | PA-018/019 (registry) | Each acceptance introduced once; order-independent equality; append-once keys | §§5–7; R5–R14 | P5–P7 pending |
+| Restart / recompile | Prior answers preserved exactly without old acceptance objects; new answers still validated in the current process; altered parent content rejected | §7; R19–R25 | P6/P7 pending; paper only |
 | SPEC §4 walkthrough | Recorded by B2b's reviewer in `reviews/B2b.md` | §8 supplies the inputs | Not done by the executor |
 
 ## Verification
@@ -382,7 +440,7 @@ Run on Node v20.20.0 at `39da4b2` with the built dist, through the real `try:ppl
   So S1 already treats these as invalid evidence, and the R15 refusal is a harness restriction only.
 - The owner-binding precedents cited in §3 exist (`handoff.ts` line 38; S5 classify test; raw-preview test 15).
 
-R1–R18 are paper examples; nothing in them was executed.
+R1–R25 are paper examples; nothing in them was executed. The 2026-12-06 revision ran no new probe: it changes which records the answer-channel check re-derives, and no validator, converter or B6 code exists to run it against.
 
 **5. Mechanics:**
 
@@ -398,7 +456,7 @@ R1–R18 are paper examples; nothing in them was executed.
 
 ## Remaining work and handoff
 
-**Owner decisions required:** B2b-P1 to P7. The 2026-12-04 revision adds rules within P3 (package and query binding), P5 (append-once generated keys), P6 (atomic batch rules) and P7 (complete registry consistency, set-based acceptance lists, representable fingerprint input, answer-channel check before attestation). These also need the owner's decision. Recommended options are marked **P**, with alternatives in each section. Two of them amend earlier approved contracts in a small way and are flagged:
+**Owner decisions required:** B2b-P1 to P7. The 2026-12-04 revision adds rules within P3 (package and query binding), P5 (append-once generated keys), P6 (atomic batch rules) and P7 (complete registry consistency, set-based acceptance lists, representable fingerprint input, answer-channel check before attestation). The 2026-12-06 revision splits that check into inherited records (fingerprint, preserved exactly) and new records (genuine acceptances), and states the trust given to the registry and parent content after a restart; this is also within P6/P7. These also need the owner's decision. Recommended options are marked **P**, with alternatives in each section. Two of them amend earlier approved contracts in a small way and are flagged:
 
 - the authoring constraint in P3 (B1-P1 validity);
 - the `originSnapshot` registration rule in P7 (B2a request-set structure).
