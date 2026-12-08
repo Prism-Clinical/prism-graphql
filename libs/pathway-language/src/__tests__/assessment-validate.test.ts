@@ -478,7 +478,7 @@ describe('configuration errors (step 1 and query-dependent operations)', () => {
     ['current snapshot not registered', () => ({ snapshot: { ...snapshot('snap-1'), id: 'snap-9' } }), /snapshot "snap-9" is not registered/],
     ['changed content under a registered ID (example 19)', () => ({ revisions: [chartRecord('r1', 'Affirmed'), chartRecord('r2', 'Denied')] }), /content differs/],
     ['-0 in snapshot content', () => ({ revisions: [{ ...chartRecord('r1', 'Affirmed'), extra: -0 }] }), /-0/],
-    ['sparse revisions', () => ({ revisions: new Array(1) }), /sparse/],
+    ['sparse revisions', () => ({ revisions: new Array(1) }), /revisions: NotJson/],
     ['same ID, different parent', () => ({ registry: [...a().registry, { ...a().entry, parent: null }] }), /two different entries/],
     ['same ID, different acceptances', () => ({ registry: [...a().registry, { ...a().entry, accepted: [] }] }), /two different entries/],
     ['acceptance introduced twice', () => {
@@ -501,7 +501,7 @@ describe('configuration errors (step 1 and query-dependent operations)', () => {
       const r = request('G');
       Object.defineProperty(r, 'requestId', { get: () => 'req-g-1', enumerable: true });
       return { requests: [r] };
-    }, /accessor/],
+    }, /requests\/0\/requestId: NotJson/],
   ])('%s', (_n, over, message) => configError('G', over(), message));
 
   it('B2a F2 contrast: a query-dependent input defect throws only when step 12 is reached', () => {
@@ -592,5 +592,53 @@ describe('one stable capture', () => {
       },
     });
     expect(run('G', { revisions, requests, submission })).toMatchObject({ outcome: 'accepted', needKey: needKey('G') });
+  });
+});
+
+describe('strict capture of fingerprinted content and trusted state (B4 review F1)', () => {
+  const indeterminate = () => chartRecord('r1', 'Indeterminate');
+  /** A valid baseline whose registered fingerprint is that of the ordinary JSON record. */
+  const withRecord = (record: object, over: Over = {}) => input('G', { revisions: [record], registry: [rootEntry([indeterminate()])], ...over });
+  const hide = <T extends object>(o: T, key: PropertyKey, value: unknown) => (Object.defineProperty(o, key, { value, enumerable: true }), o);
+  const malformedSubmission = { submission: { ...envelope('G'), role: 'provider' } };
+
+  it('the ordinary JSON baselines are accepted', () => {
+    expect(validate(withRecord(indeterminate()))).toMatchObject({ outcome: 'accepted' });
+    expect(run('G')).toMatchObject({ outcome: 'accepted' });
+  });
+
+  const cases: [string, () => AssessmentValidationInput, RegExp][] = [
+    ['extra member on the revision list', () => hide(input('G'), 'revisions', hide([], 'extra', 'not JSON array content')) as AssessmentValidationInput, /revisions\/extra: NotJson/],
+    ['extra member on the retraction list', () => input('G', { retractions: hide([], 'extra', 1) }), /retractions\/extra: NotJson/],
+    ['symbol key on a record', () => withRecord(hide(indeterminate(), Symbol('hidden'), () => {})), /revisions\/0: NotJson/],
+    ['symbol key on a coverage statement', () => {
+      const snap = snapshot('snap-1');
+      hide(snap.coverage[0]!, Symbol('hidden'), 'x');
+      return input('G', { snapshot: snap });
+    }, /snapshot\/coverage\/0: NotJson/],
+    ['symbol key on the snapshot', () => input('G', { snapshot: hide(snapshot('snap-1'), Symbol('hidden'), 'x') }), /snapshot: NotJson/],
+    ['symbol key on a trusted request', () => input('G', { requests: [hide(request('G'), Symbol('hidden'), 'x'), request('H')] }), /requests\/0: NotJson/],
+    ['extra member on the request list', () => input('G', { requests: hide([request('G'), request('H')], 'extra', 'x') }), /requests\/extra: NotJson/],
+    ['symbol key on a registry entry', () => input('G', { registry: [hide(rootEntry(), Symbol('hidden'), 'x')] }), /registry\/0: NotJson/],
+    ['symbol key on the actor', () => input('G', { actor: hide(actor(), Symbol('role'), 'provider') }), /actor: NotJson/],
+  ];
+  it.each(cases)('%s → step-1 configuration error, also with a malformed submission', (_n, make, message) => {
+    for (const over of [{}, malformedSubmission]) {
+      const i = { ...make(), ...over } as AssessmentValidationInput;
+      expect(() => validate(i)).toThrow(AssessmentValidationConfigurationError);
+      expect(() => validate(i)).toThrow(message);
+    }
+  });
+  it('the hidden member is reported without invoking it, and the caller record keeps it', () => {
+    const fn = jest.fn(() => 'x');
+    const sym = Symbol('hidden');
+    const record = hide(indeterminate(), sym, fn);
+    expect(() => validate(withRecord(record))).toThrow(AssessmentValidationConfigurationError);
+    expect(fn).not.toHaveBeenCalled();
+    expect((record as Record<PropertyKey, unknown>)[sym]).toBe(fn);
+    expect(Object.isFrozen(record)).toBe(false);
+  });
+  it('contexts are not snapshot content: a context defect still surfaces at step 12 (B2a F2 unchanged)', () => {
+    expect(() => run('G', { contextEncounter: { known: 'N\ud800' } })).toThrow(QueryNeedConfigurationError);
   });
 });

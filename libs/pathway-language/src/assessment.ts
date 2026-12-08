@@ -15,7 +15,7 @@
 import { createHash } from 'node:crypto';
 import { compiledKind, detach } from './compile/compile';
 import type { AssessmentDescriptor, CompiledDeclaration, CompiledPackage, ExplicitAssertionContract } from './compile/types';
-import { capture, captureInput, type RawExecutionInput } from './execute/raw';
+import { captureInput, type RawExecutionInput } from './execute/raw';
 import { contractDigest, contractDigestProjection, readFields, type ContractDigest, type NeedKey, type UnresolvedBinding } from './identity';
 import { queryNeed } from './need';
 import { canonicalJson, jsonValueProblem, MAX_JSON_DEPTH } from './s1/payload';
@@ -193,50 +193,51 @@ const malformed: Bad = (path, problem) => {
  * Not JSON → `NotJson` at its pointer: functions, `undefined`, symbols and symbol keys, bigints,
  * non-finite numbers, lone surrogates (values or member names), accessors, non-enumerable members,
  * sparse or extended arrays, non-plain prototypes, cycles, nesting beyond MAX_JSON_DEPTH, and any
- * value whose inspection throws.
+ * value whose inspection throws. `bad` decides what a violation is: `malformed` for the submission,
+ * a configuration error for trusted state and snapshot content (B2b-P7: nothing is silently dropped).
  */
-function copyJson(v: unknown, path: string, ancestors: Set<object>): JsonValue {
+function copyJson(v: unknown, path: string, ancestors: Set<object>, bad: Bad = malformed): JsonValue {
   if (v === null || typeof v === 'boolean') return v;
-  if (typeof v === 'string') return jsonValueProblem(v, path) ? malformed(path, 'NotJson') : v;
-  if (typeof v === 'number') return Number.isFinite(v) ? v : malformed(path, 'NotJson');
-  if (typeof v !== 'object') return malformed(path, 'NotJson');
+  if (typeof v === 'string') return jsonValueProblem(v, path) ? bad(path, 'NotJson') : v;
+  if (typeof v === 'number') return Number.isFinite(v) ? v : bad(path, 'NotJson');
+  if (typeof v !== 'object') return bad(path, 'NotJson');
   // Same depth rule as jsonValueProblem: a container with more than MAX_JSON_DEPTH ancestors.
-  if (ancestors.has(v) || ancestors.size > MAX_JSON_DEPTH) return malformed(path, 'NotJson');
+  if (ancestors.has(v) || ancestors.size > MAX_JSON_DEPTH) return bad(path, 'NotJson');
   let isArray: boolean, keys: (string | symbol)[], proto: unknown;
   try {
     isArray = Array.isArray(v);
     proto = Object.getPrototypeOf(v);
     keys = Reflect.ownKeys(v);
   } catch {
-    return malformed(path, 'NotJson');
+    return bad(path, 'NotJson');
   }
-  if (isArray ? proto !== Array.prototype : proto !== Object.prototype && proto !== null) return malformed(path, 'NotJson');
+  if (isArray ? proto !== Array.prototype : proto !== Object.prototype && proto !== null) return bad(path, 'NotJson');
   ancestors.add(v);
   const out: { [k: string]: JsonValue } | JsonValue[] = isArray ? [] : {};
   let elements = 0;
   let length: unknown = 0;
   for (const k of keys) {
-    if (typeof k !== 'string') return malformed(path, 'NotJson');
+    if (typeof k !== 'string') return bad(path, 'NotJson');
     let d: PropertyDescriptor | undefined;
     try {
       d = Object.getOwnPropertyDescriptor(v, k);
     } catch {
-      return malformed(at(path, k), 'NotJson');
+      return bad(at(path, k), 'NotJson');
     }
     if (isArray && k === 'length') {
       length = d?.value;
       continue;
     }
-    if (!d || !('value' in d) || !d.enumerable) return malformed(at(path, k), 'NotJson');
+    if (!d || !('value' in d) || !d.enumerable) return bad(at(path, k), 'NotJson');
     if (isArray) {
-      if (!/^(0|[1-9]\d*)$/.test(k)) return malformed(at(path, k), 'NotJson');
+      if (!/^(0|[1-9]\d*)$/.test(k)) return bad(at(path, k), 'NotJson');
       elements += 1;
-    } else if (jsonValueProblem(k, path)) return malformed(path, 'NotJson');
+    } else if (jsonValueProblem(k, path)) return bad(path, 'NotJson');
     // defineProperty: a member named `__proto__` stays an ordinary member.
-    Object.defineProperty(out, k, { value: copyJson(d.value, at(path, k), ancestors), enumerable: true, writable: true, configurable: true });
+    Object.defineProperty(out, k, { value: copyJson(d.value, at(path, k), ancestors, bad), enumerable: true, writable: true, configurable: true });
   }
   // Sparse (including trailing holes): every index below `length` must be an own element.
-  if (isArray && (elements !== length || (out as JsonValue[]).length !== length)) return malformed(path, 'NotJson');
+  if (isArray && (elements !== length || (out as JsonValue[]).length !== length)) return bad(path, 'NotJson');
   ancestors.delete(v);
   return out;
 }
@@ -309,12 +310,13 @@ export function boundAcceptance(value: unknown, pkg: object, query: string): Acc
 
 // ---------- step 1: trusted harness state
 
-/** A trusted value: captured once (accessors, functions and non-plain objects rejected), then strict JSON. */
-function trusted(v: unknown, name: string, fail: (m: string) => never): JsonValue {
-  const c = capture(v, name, fail);
-  const problem = jsonValueProblem(c, name);
-  if (problem) fail(`${problem}; ${name} must be plain JSON`);
-  return c as JsonValue;
+/**
+ * A trusted value or snapshot content as a strict plain-JSON copy, read once. Unlike the evaluator's
+ * `capture`, nothing is dropped: a symbol key, an extra array member, an accessor or any other
+ * non-JSON part is a configuration error at its pointer (B2b-P7 fingerprint input validity).
+ */
+function strict(v: unknown, name: string, fail: (m: string) => never): JsonValue {
+  return copyJson(v, '', new Set(), (path, problem) => fail(`${name}${path}: ${problem}; ${name} must be plain JSON, with nothing dropped or rewritten`));
 }
 
 interface Registry {
@@ -431,14 +433,18 @@ export function validateAssessmentResponse(input: AssessmentValidationInput): As
   const kind = compiledKind(pkg);
   if (kind === 'PreviewPackage') fail('preview packages are rejected: an authoring hole is never an answerable request');
   if (kind !== 'CompiledPackage') fail('package must be a CompiledPackage produced by experimentalCompile in this process');
+  // Fingerprinted content (records, retractions, snapshot statements) is copied strictly first, so
+  // nothing can disappear before the content digest; captureInput then validates and freezes those
+  // copies. Contexts and subject are not snapshot content: they keep the evaluator's own capture and
+  // query-bound checks (B2a F2: a context defect is discovered at step 12).
   const run = captureInput(
-    { subject: f.get('subject'), revisions: f.get('revisions'), retractions: f.get('retractions'), contextEncounter: f.get('contextEncounter'), contextEpisode: f.get('contextEpisode'), snapshot: f.get('snapshot') } as RawExecutionInput,
+    { subject: f.get('subject'), revisions: strict(f.get('revisions'), 'revisions', fail), retractions: strict(f.get('retractions'), 'retractions', fail), contextEncounter: f.get('contextEncounter'), contextEpisode: f.get('contextEpisode'), snapshot: strict(f.get('snapshot'), 'snapshot', fail) } as unknown as RawExecutionInput,
     fail,
   );
 
   const requests = new Map<string, AssessmentRequest>();
   const reqBad: Bad = (path, problem) => fail(`requests${path}: ${problem}`);
-  list(trusted(f.get('requests'), 'requests', fail), '', reqBad).forEach((v, i) => {
+  list(strict(f.get('requests'), 'requests', fail), '', reqBad).forEach((v, i) => {
     const r = members(v, `/${i}`, ['requestId', ...BINDING_MEMBERS], reqBad);
     const id = nonEmpty(r.requestId!, `/${i}/requestId`, reqBad);
     checkBinding(r, `/${i}`, reqBad);
@@ -446,11 +452,11 @@ export function validateAssessmentResponse(input: AssessmentValidationInput): As
     requests.set(id, r as unknown as AssessmentRequest);
   });
 
-  const registry = checkRegistry(trusted(f.get('registry'), 'registry', fail), requests, fail);
+  const registry = checkRegistry(strict(f.get('registry'), 'registry', fail), requests, fail);
   for (const r of requests.values()) if (!registry.entries.has(r.originSnapshot)) fail(`requests: origin snapshot ${JSON.stringify(r.originSnapshot)} of ${r.requestId} is not registered`);
 
   const actBad: Bad = (path, problem) => fail(`actor${path}: ${problem}`);
-  const a = members(trusted(f.get('actor'), 'actor', fail), '', ['actorId', 'grants'], actBad);
+  const a = members(strict(f.get('actor'), 'actor', fail), '', ['actorId', 'grants'], actBad);
   const actorId = nonEmpty(a.actorId!, '/actorId', actBad);
   const grants = list(a.grants, '/grants', actBad).map((g, i) => {
     const m = members(g, `/grants/${i}`, ['action', 'subject'], actBad);
