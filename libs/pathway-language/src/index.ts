@@ -208,6 +208,12 @@ export {
   RESPONSE_SOURCE,
 } from './assessment-record';
 export type { AssessmentConversionInput, AssessmentEvidenceRecord } from './assessment-record';
+export {
+  nextAssessmentInput as experimentalNextAssessmentInput,
+  AssessmentSnapshotConfigurationError,
+  HARNESS_ATTESTOR,
+} from './assessment-snapshot';
+export type { NextAssessmentInput, NextAssessmentInputInput, SnapshotContent, SnapshotStatements } from './assessment-snapshot';
 export { compile as experimentalCompile, compilePreview as experimentalCompilePreview } from './compile/compile';
 export type {
   CompiledDeclaration,

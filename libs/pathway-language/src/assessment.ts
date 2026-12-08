@@ -134,19 +134,19 @@ const NEED_KEY_MEMBERS = ['query', 'contractDigest', 'subject', 'episode', 'enco
 const ASSERTIONS: Readonly<Record<string, 'Affirmed' | 'Denied'>> = { 'AssertionValue.Affirmed': 'Affirmed', 'AssertionValue.Denied': 'Denied' };
 const HEX64 = /^[0-9a-f]{64}$/;
 
-type Bad = (path: string, problem: MalformedProblem) => never;
-type Obj = { readonly [k: string]: JsonValue };
-const byCodeUnits = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+export type Bad = (path: string, problem: MalformedProblem) => never;
+export type Obj = { readonly [k: string]: JsonValue };
+export const byCodeUnits = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 const own = (o: object, k: string) => Object.prototype.hasOwnProperty.call(o, k);
 /** RFC 6901 member pointer. */
 const at = (path: string, k: string | number) => `${path}/${String(k).replace(/~/g, '~0').replace(/\//g, '~1')}`;
 const sha256 = (s: string) => createHash('sha256').update(s, 'utf8').digest('hex');
-const same = (a: unknown, b: unknown) => canonicalJson(a as JsonValue) === canonicalJson(b as JsonValue);
+export const same = (a: unknown, b: unknown) => canonicalJson(a as JsonValue) === canonicalJson(b as JsonValue);
 
 // ---------- structure (shared by the untrusted envelope and the trusted harness records)
 
 /** Exactly `names` as members, first missing (in listed order), then first unexpected (code-unit order). */
-function members(v: JsonValue | undefined, path: string, names: readonly string[], bad: Bad): Obj {
+export function members(v: JsonValue | undefined, path: string, names: readonly string[], bad: Bad): Obj {
   if (v === null || typeof v !== 'object' || Array.isArray(v)) return bad(path, 'NotObject');
   for (const n of names) if (!own(v, n)) bad(at(path, n), 'MissingMember');
   const extra = Object.keys(v).filter((k) => !names.includes(k)).sort(byCodeUnits);
@@ -154,13 +154,13 @@ function members(v: JsonValue | undefined, path: string, names: readonly string[
   return v as Obj;
 }
 const str = (v: JsonValue, path: string, bad: Bad): string => (typeof v === 'string' ? v : bad(path, 'NotString'));
-const nonEmpty = (v: JsonValue, path: string, bad: Bad): string => (typeof v === 'string' && v.length > 0 ? v : bad(path, 'NotNonEmptyString'));
+export const nonEmpty = (v: JsonValue, path: string, bad: Bad): string => (typeof v === 'string' && v.length > 0 ? v : bad(path, 'NotNonEmptyString'));
 function digest(v: JsonValue, path: string, bad: Bad): void {
   const d = members(v, path, ['scheme', 'sha256'], bad);
   str(d.scheme!, at(path, 'scheme'), bad);
   if (typeof d.sha256 !== 'string' || !HEX64.test(d.sha256)) bad(at(path, 'sha256'), 'NotDigest');
 }
-function list(v: JsonValue | undefined, path: string, bad: Bad): readonly JsonValue[] {
+export function list(v: JsonValue | undefined, path: string, bad: Bad): readonly JsonValue[] {
   return Array.isArray(v) ? v : bad(path, 'NotObject');
 }
 
@@ -262,8 +262,8 @@ function parseEnvelope(submission: unknown): Envelope {
 
 // ---------- digests
 
-/** A structured digest over RFC 8785 of `projection` (whose `scheme` member is its domain separator). */
-function structuredDigest(projection: { readonly scheme: string } & Obj, what: string, fail: (m: string) => never): StructuredDigest {
+/** A structured digest over RFC 8785 of `projection` (whose `scheme` member is its domain separator). Shared with B6. */
+export function structuredDigest(projection: { readonly scheme: string } & Obj, what: string, fail: (m: string) => never): StructuredDigest {
   const problem = jsonValueProblem(projection, what) ?? negativeZero(projection, what);
   if (problem) fail(`${problem}; the ${what} must be RFC 8785-representable without rewriting`);
   return { scheme: projection.scheme, sha256: sha256(canonicalJson(projection)) };
@@ -294,6 +294,9 @@ const payloadDigest = (e: Envelope, actorId: string) =>
 /** Accepted results this validator returned, each with the exact package object and query it validated. Private. */
 const acceptances = new WeakMap<object, { readonly package: object; readonly query: string }>();
 
+/** INTERNAL (for B6): the query a genuine accepted result is bound to, or undefined. Reads no property of `value`. */
+export const boundQuery = (value: unknown): string | undefined => (value !== null && typeof value === 'object' ? acceptances.get(value)?.query : undefined);
+
 /**
  * INTERNAL (for B5): `value` itself, if it is an `accepted` result returned by this validator in
  * this process for exactly `pkg` (the same object, not an equal recompilation) and `query`.
@@ -315,18 +318,19 @@ export function boundAcceptance(value: unknown, pkg: object, query: string): Acc
  * `capture`, nothing is dropped: a symbol key, an extra array member, an accessor or any other
  * non-JSON part is a configuration error at its pointer (B2b-P7 fingerprint input validity).
  */
-function strict(v: unknown, name: string, fail: (m: string) => never): JsonValue {
+export function strict(v: unknown, name: string, fail: (m: string) => never): JsonValue {
   return copyJson(v, '', new Set(), (path, problem) => fail(`${name}${path}: ${problem}; ${name} must be plain JSON, with nothing dropped or rewritten`));
 }
 
-interface Registry {
+/** INTERNAL, shared with B6. */
+export interface Registry {
   readonly entries: ReadonlyMap<string, SnapshotRegistryEntry>;
   /** The B2a ledger: union of all `accepted` lists, by `(requestId, responseId)`. */
   readonly ledger: ReadonlyMap<string, AcceptanceEntry>;
   /** requestId → its one accepted responseId. */
   readonly answered: ReadonlyMap<string, string>;
 }
-const pairKey = (requestId: string, responseId: string) => canonicalJson([requestId, responseId]);
+export const pairKey = (requestId: string, responseId: string) => canonicalJson([requestId, responseId]);
 const acceptanceForm = (e: SnapshotRegistryEntry) =>
   canonicalJson({
     contentDigest: e.contentDigest as unknown as JsonValue,
@@ -335,7 +339,7 @@ const acceptanceForm = (e: SnapshotRegistryEntry) =>
   });
 
 /** B2b-P7 consistency rules (and B2a's ledger rules, which they subsume). Order-independent. */
-function checkRegistry(raw: JsonValue, requests: ReadonlyMap<string, AssessmentRequest>, fail: (m: string) => never): Registry {
+export function checkRegistry(raw: JsonValue, requests: ReadonlyMap<string, AssessmentRequest>, fail: (m: string) => never): Registry {
   const bad: Bad = (path, problem) => fail(`registry${path}: ${problem}`);
   const entries = new Map<string, SnapshotRegistryEntry>();
   list(raw, '', bad).forEach((v, i) => {
@@ -398,6 +402,20 @@ function checkRegistry(raw: JsonValue, requests: ReadonlyMap<string, AssessmentR
   return { entries, ledger, answered };
 }
 
+/** INTERNAL, shared with B6: the trusted request set (B2a-P1 structure, unique IDs), from a strict copy. */
+export function parseRequests(raw: JsonValue, fail: (m: string) => never): Map<string, AssessmentRequest> {
+  const requests = new Map<string, AssessmentRequest>();
+  const reqBad: Bad = (path, problem) => fail(`requests${path}: ${problem}`);
+  list(raw, '', reqBad).forEach((v, i) => {
+    const r = members(v, `/${i}`, ['requestId', ...BINDING_MEMBERS], reqBad);
+    const id = nonEmpty(r.requestId!, `/${i}/requestId`, reqBad);
+    checkBinding(r, `/${i}`, reqBad);
+    if (requests.has(id)) fail(`requests: duplicate requestId ${JSON.stringify(id)}`);
+    requests.set(id, r as unknown as AssessmentRequest);
+  });
+  return requests;
+}
+
 // ---------- the validator
 
 type EvidenceQueryDeclaration = Extract<CompiledDeclaration<ExplicitAssertionContract>, { kind: 'EvidenceQuery' }>;
@@ -442,15 +460,7 @@ export function validateAssessmentResponse(input: AssessmentValidationInput): As
     fail,
   );
 
-  const requests = new Map<string, AssessmentRequest>();
-  const reqBad: Bad = (path, problem) => fail(`requests${path}: ${problem}`);
-  list(strict(f.get('requests'), 'requests', fail), '', reqBad).forEach((v, i) => {
-    const r = members(v, `/${i}`, ['requestId', ...BINDING_MEMBERS], reqBad);
-    const id = nonEmpty(r.requestId!, `/${i}/requestId`, reqBad);
-    checkBinding(r, `/${i}`, reqBad);
-    if (requests.has(id)) fail(`requests: duplicate requestId ${JSON.stringify(id)}`);
-    requests.set(id, r as unknown as AssessmentRequest);
-  });
+  const requests = parseRequests(strict(f.get('requests'), 'requests', fail), fail);
 
   const registry = checkRegistry(strict(f.get('registry'), 'registry', fail), requests, fail);
   for (const r of requests.values()) if (!registry.entries.has(r.originSnapshot)) fail(`requests: origin snapshot ${JSON.stringify(r.originSnapshot)} of ${r.requestId} is not registered`);
