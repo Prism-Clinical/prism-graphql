@@ -201,6 +201,13 @@ export type {
   SnapshotRegistryEntry,
   StructuredDigest,
 } from './assessment';
+export {
+  convertAcceptedAssessment as experimentalConvertAcceptedAssessment,
+  AssessmentConversionConfigurationError,
+  RESPONSE_RECORD_SCHEME,
+  RESPONSE_SOURCE,
+} from './assessment-record';
+export type { AssessmentConversionInput, AssessmentEvidenceRecord } from './assessment-record';
 export { compile as experimentalCompile, compilePreview as experimentalCompilePreview } from './compile/compile';
 export type {
   CompiledDeclaration,

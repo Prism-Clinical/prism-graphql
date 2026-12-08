@@ -21,7 +21,7 @@ After planning review acceptance, A0 becomes `ready`. A queued slice becomes rea
 | B3a | [Compiler support if required](prompts/B3a.md) | B2b | accepted | [B3a artifact](artifacts/B3a.md); [review](reviews/B3a.md) accepted at `84768e4`; no blocking findings |
 | B3b | [Evaluator support if required](prompts/B3b.md) | B3a | skipped | [Artifact](artifacts/B3b.md); [independent review](reviews/B3b.md) at `68d3a04` verifies existing evaluator capability; no code required |
 | B4 | [Response validation implementation](prompts/B4.md) | B3b | accepted | [B4 review](reviews/B4.md) changes-requested at `a00d389`, re-review accepted at `2def1ee` (F1 fixed); repaired at base `7778833` (strict one-pass copy of fingerprinted content and trusted state; 141 validator tests, package suite 1364/1364); [B4 artifact](artifacts/B4.md); bare `payloadDigest` kept |
-| B5 | [Validated response to evidence](prompts/B5.md) | B4 | ready | B4 accepted at `2def1ee`; not executed |
+| B5 | [Validated response to evidence](prompts/B5.md) | B4 | in-review | [B5 artifact](artifacts/B5.md); base `6607ef1`; converter `experimentalConvertAcceptedAssessment` (B2b §3 record, B4 ownership binding); 20 converter tests, package suite 1384/1384 |
 | B6 | [Immutable next evaluation input](prompts/B6.md) | B5 | queued | — |
 | B7 | [Connect reevaluation](prompts/B7.md) | B6 | queued | — |
 | B8 | [Trial runner response workflow](prompts/B8.md) | B7 | queued | — |
