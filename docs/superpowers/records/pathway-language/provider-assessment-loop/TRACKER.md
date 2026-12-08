@@ -20,8 +20,8 @@ After planning review acceptance, A0 becomes `ready`. A queued slice becomes rea
 | B2b | [Evidence representation and next-input contract](prompts/B2b.md) | B2a | accepted | [B2b artifact](artifacts/B2b.md); P1–P7 and both amendments owner-approved at `5563564`; [review](reviews/B2b.md) changes-requested at `5563564`, re-review accepted at `3c5cccd` (SPEC §4 walkthrough recorded; B3a required; no B3b skip); optional O3 nit/O4 open |
 | B3a | [Compiler support if required](prompts/B3a.md) | B2b | accepted | [B3a artifact](artifacts/B3a.md); [review](reviews/B3a.md) accepted at `84768e4`; no blocking findings |
 | B3b | [Evaluator support if required](prompts/B3b.md) | B3a | skipped | [Artifact](artifacts/B3b.md); [independent review](reviews/B3b.md) at `68d3a04` verifies existing evaluator capability; no code required |
-| B4 | [Response validation implementation](prompts/B4.md) | B3b | in-review | [B4 review](reviews/B4.md) changes-requested at `a00d389` (F1 lossy capture); repaired at base `7778833` (strict one-pass copy of fingerprinted content and trusted state; 141 validator tests, package suite 1364/1364); [B4 artifact](artifacts/B4.md); bare `payloadDigest` kept |
-| B5 | [Validated response to evidence](prompts/B5.md) | B4 | queued | — |
+| B4 | [Response validation implementation](prompts/B4.md) | B3b | accepted | [B4 review](reviews/B4.md) changes-requested at `a00d389`, re-review accepted at `2def1ee` (F1 fixed); repaired at base `7778833` (strict one-pass copy of fingerprinted content and trusted state; 141 validator tests, package suite 1364/1364); [B4 artifact](artifacts/B4.md); bare `payloadDigest` kept |
+| B5 | [Validated response to evidence](prompts/B5.md) | B4 | ready | B4 accepted at `2def1ee`; not executed |
 | B6 | [Immutable next evaluation input](prompts/B6.md) | B5 | queued | — |
 | B7 | [Connect reevaluation](prompts/B7.md) | B6 | queued | — |
 | B8 | [Trial runner response workflow](prompts/B8.md) | B7 | queued | — |
@@ -47,3 +47,5 @@ After planning review acceptance, A0 becomes `ready`. A queued slice becomes rea
 An agent may accept engineering work only against already accepted criteria. New truth, identity, precedence, trust or lifecycle semantics need explicit owner decisions. A clean code review is not clinical approval. Record review target commits in reviews, not a guessed self-referential hash in an executor artifact.
 
 B4 independently reviewed on 2026-12-08 at `a00d389`: changes-requested (F1). B5 remains queued; no new owner decision required.
+
+B4 re-review on 2026-12-08 at `2def1ee`: accepted, F1 fixed and no new blocking findings. B5 is ready and unexecuted.
