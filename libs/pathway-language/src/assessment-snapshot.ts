@@ -83,6 +83,26 @@ export interface NextAssessmentInput extends SnapshotContent {
 }
 
 const STATEMENT_LISTS = ['coverage', 'failures', 'rejectedItems'] as const;
+
+/** One accepted response appended by a transition, as B6 verified it. */
+export interface TransitionResponse {
+  readonly requestId: string;
+  readonly responseId: string;
+  readonly needKey: AcceptedAssessment['needKey'];
+  readonly record: AssessmentEvidenceRecord;
+}
+/** INTERNAL (for B7): what B6 verified for an output it returned. Deep-frozen; private. */
+export interface VerifiedTransition {
+  readonly package: CompiledPackage;
+  /** The fingerprint-verified parent content (B6's own strict copy). */
+  readonly parent: SnapshotContent;
+  /** In appended order. */
+  readonly responses: readonly TransitionResponse[];
+}
+/** Outputs this builder returned, each with what it verified. A copy or an edited child never acquires an entry. */
+const transitions = new WeakMap<object, VerifiedTransition>();
+/** INTERNAL (for B7): the verified transition of `value`, if it is an output of this builder in this process. Reads no property of `value`. */
+export const verifiedTransition = (value: unknown): VerifiedTransition | undefined => (value !== null && typeof value === 'object' ? transitions.get(value) : undefined);
 const isObj = (v: unknown): v is Obj => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 /** The batch: a plain array, read once by descriptor; elements are kept as identities (a copy is never genuine). */
@@ -267,7 +287,7 @@ export function nextAssessmentInput(input: NextAssessmentInputInput): NextAssess
   const entry: SnapshotRegistryEntry = { snapshotId: nextId, contentDigest, parent: parentId, accepted };
   // The extended registry must itself satisfy B2b-P7 (defect guard; the checks above imply it).
   checkRegistry([...registryCopy, entry] as unknown as JsonValue, requests, fail);
-  return detach({
+  const out = detach({
     revisions: childRevisions,
     retractions,
     snapshot: { id: nextId, coverage: next.coverage, failures: next.failures, rejectedItems: next.rejectedItems },
@@ -275,4 +295,11 @@ export function nextAssessmentInput(input: NextAssessmentInputInput): NextAssess
     entry,
     registry: [...registryCopy, entry],
   } as unknown as NextAssessmentInput);
+  // The package object is kept by identity; only the verified data is detached.
+  const verified = detach({
+    parent: { revisions, retractions, snapshot: { id: parentId, coverage: ps.coverage, failures: ps.failures, rejectedItems: ps.rejectedItems } } as unknown as SnapshotContent,
+    responses: added.map(({ a, record }) => ({ requestId: a.requestId, responseId: a.responseId, needKey: a.needKey, record })),
+  });
+  transitions.set(out, Object.freeze({ package: pkg, ...verified }));
+  return out;
 }

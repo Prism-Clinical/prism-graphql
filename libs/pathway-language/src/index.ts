@@ -214,6 +214,11 @@ export {
   HARNESS_ATTESTOR,
 } from './assessment-snapshot';
 export type { NextAssessmentInput, NextAssessmentInputInput, SnapshotContent, SnapshotStatements } from './assessment-snapshot';
+export {
+  reevaluateAssessmentTransition as experimentalReevaluateAssessmentTransition,
+  AssessmentReevaluationConfigurationError,
+} from './assessment-reevaluation';
+export type { AssessmentEvaluation, AssessmentReevaluation, AssessmentReevaluationInput, AssessmentReevaluationResponse } from './assessment-reevaluation';
 export { compile as experimentalCompile, compilePreview as experimentalCompilePreview } from './compile/compile';
 export type {
   CompiledDeclaration,
