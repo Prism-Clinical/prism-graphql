@@ -133,7 +133,7 @@ const cell = (recordType: JsonValue | undefined, subject: JsonValue | undefined)
 /**
  * The new snapshot's statements: its own only (B2b-P4). Every answer-channel statement (one naming
  * `s-assess` or attested by the harness) must be a valid, current harness Complete statement for a
- * stated (recordType, subject) cell, alone on `s-assess`; returns those cells.
+ * stated (recordType, subject) cell (any string subject, including "": need identity §7.4), alone on `s-assess`; returns those cells.
  */
 function checkStatements(next: Obj, id: string, fail: (m: string) => never): Set<string> {
   const cells = new Set<string>();
@@ -158,9 +158,9 @@ function checkStatements(next: Obj, id: string, fail: (m: string) => never): Set
         same(Object.keys(st).sort(byCodeUnits), HARNESS_MEMBERS) &&
         isObj(st.appliesTo) && same(st.appliesTo, { snapshot: id }) &&
         typeof st.recordType === 'string' && st.recordType.length > 0 &&
-        typeof st.subject === 'string' && st.subject.length > 0 &&
+        typeof st.subject === 'string' &&
         st.status === 'Complete';
-      if (!valid) fail(`${at}: answer-channel statement ${JSON.stringify(st.id)} must be a well-formed Complete statement for the new snapshot with a stated recordType and subject (B2b-P4)`);
+      if (!valid) fail(`${at}: answer-channel statement ${JSON.stringify(st.id)} must be a well-formed Complete statement for the new snapshot with a stated recordType and string subject (B2b-P4)`);
       cells.add(cell(st.recordType, st.subject));
     }
   }

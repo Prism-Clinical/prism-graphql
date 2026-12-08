@@ -111,7 +111,7 @@ function validation(pkg: CompiledPackage, s: State, requestId: string, responseI
     snapshot: json(s.content.snapshot),
     requests: json(s.requests),
     registry: json(s.registry),
-    actor: { actorId: ACTOR, grants: ['P1', 'P2', 'P3'].map((x) => ({ action: 'respond-assessment', subject: x })) },
+    actor: { actorId: ACTOR, grants: ['P1', 'P2', 'P3', ''].map((x) => ({ action: 'respond-assessment', subject: x })) },
     submission: { envelope: 'ppl-assessment-response/0', requestId, responseId, binding: { needKey: req.needKey, descriptorDigest: req.descriptorDigest, originSnapshot: req.originSnapshot }, answer },
   } as AssessmentValidationInput);
 }
@@ -418,6 +418,17 @@ describe('mandatory answer-channel coverage (B2b-P4; review F1)', () => {
     ['non-string record type', [chart('snap-2'), { ...h, recordType: 1 }], /must be a well-formed Complete statement/],
     ['a malformed second harness statement beside a valid one', [chart('snap-2'), h, { ...harness('snap-2', 'P9'), status: 'Unknown' }], /coverage\/2: answer-channel statement/],
   ])('%s', (_n, coverage, message) => rejects(() => run(PKG.G, SG, [a], statements('snap-2', coverage)), message));
+  it('the empty-string subject is a valid subject (need identity §7.4 decision 3): accepted by B4, appended with matching coverage (review F2)', () => {
+    const s = base([request('G', 'req-e', 'snap-1', '')]);
+    const e = accept(PKG.G, s, 'req-e', 'r-e', 'affirmed', '');
+    expect(e.needKey.subject).toBe('');
+    const out = run(PKG.G, s, [e], statements('snap-2', [chart('snap-2'), harness('snap-2', '')]));
+    expect(json(out.revisions)).toStrictEqual([record('req-e', 'r-e', 'Affirmed', '')]);
+    expect(json(out.snapshot.coverage)).toStrictEqual([chart('snap-2'), harness('snap-2', '')]);
+    // Still exact: P1 coverage does not cover the "" cell, and "" coverage does not cover P1.
+    rejects(() => run(PKG.G, s, [e], statements('snap-2', cover('snap-2', 'P1'))), /cell \("demo-model\/DemoAssessment@0.1", ""\)/);
+    rejects(() => run(PKG.G, SG, [a], statements('snap-2', [chart('snap-2'), harness('snap-2', '')])), /"P1"/);
+  });
   it('multi-acceptance: every new subject cell must be covered', () => {
     const s = base([request('G', 'req-a', 'snap-1', 'P2'), request('G', 'req-B', 'snap-1', 'P3')]);
     const batch = [accept(PKG.G, s, 'req-a', 'r1', 'affirmed', 'P2'), accept(PKG.G, s, 'req-B', 'r2', 'denied', 'P3')];
