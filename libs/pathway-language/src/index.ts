@@ -178,6 +178,29 @@ export { needIdentity as experimentalNeedIdentity, NeedIdentityConfigurationErro
 export type { ContractDigest, NeedIdentityInput, NeedIdentityResult, NeedKey, UnresolvedBinding } from './identity';
 export { queryNeed as experimentalQueryNeed, QueryNeedConfigurationError } from './need';
 export type { QueryNeed, QueryNeedInput, QueryNeedResult } from './need';
+export {
+  validateAssessmentResponse as experimentalValidateAssessmentResponse,
+  AssessmentValidationConfigurationError,
+  DESCRIPTOR_DIGEST_SCHEME,
+  SNAPSHOT_CONTENT_SCHEME,
+  RESPONSE_ENVELOPE,
+} from './assessment';
+export type {
+  AcceptanceEntry,
+  AcceptedAssessment,
+  AssessmentActorContext,
+  AssessmentBinding,
+  AssessmentRequest,
+  AssessmentValidationInput,
+  AssessmentValidationResult,
+  BindingComponent,
+  CurrentNeed,
+  MalformedProblem,
+  NeedKeyComponent,
+  SimpleRejection,
+  SnapshotRegistryEntry,
+  StructuredDigest,
+} from './assessment';
 export { compile as experimentalCompile, compilePreview as experimentalCompilePreview } from './compile/compile';
 export type {
   CompiledDeclaration,
