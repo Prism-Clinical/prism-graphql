@@ -22,7 +22,7 @@ After planning review acceptance, A0 becomes `ready`. A queued slice becomes rea
 | B3b | [Evaluator support if required](prompts/B3b.md) | B3a | skipped | [Artifact](artifacts/B3b.md); [independent review](reviews/B3b.md) at `68d3a04` verifies existing evaluator capability; no code required |
 | B4 | [Response validation implementation](prompts/B4.md) | B3b | accepted | [B4 review](reviews/B4.md) changes-requested at `a00d389`, re-review accepted at `2def1ee` (F1 fixed); repaired at base `7778833` (strict one-pass copy of fingerprinted content and trusted state; 141 validator tests, package suite 1364/1364); [B4 artifact](artifacts/B4.md); bare `payloadDigest` kept |
 | B5 | [Validated response to evidence](prompts/B5.md) | B4 | accepted | [B5 artifact](artifacts/B5.md); base `6607ef1`; converter `experimentalConvertAcceptedAssessment` (B2b §3 record, B4 ownership binding); 20 converter tests, package suite 1384/1384 |
-| B6 | [Immutable next evaluation input](prompts/B6.md) | B5 | in-review | [B6 artifact](artifacts/B6.md); base `c6c5802`; `experimentalNextAssessmentInput` (B2b-P4/P6/P7: fingerprint-verified parent, genuine batch via B5, answer-channel check, new statements only); 45 tests, package suite 1429/1429; open Q1 (retraction of an `s-assess` record) |
+| B6 | [Immutable next evaluation input](prompts/B6.md) | B5 | changes-requested | [B6 artifact](artifacts/B6.md); base `c6c5802`; `experimentalNextAssessmentInput` (B2b-P4/P6/P7: fingerprint-verified parent, genuine batch via B5, answer-channel check, new statements only); 45 tests, package suite 1429/1429; open Q1 (retraction of an `s-assess` record) |
 | B7 | [Connect reevaluation](prompts/B7.md) | B6 | queued | — |
 | B8 | [Trial runner response workflow](prompts/B8.md) | B7 | queued | — |
 | C1 | [Execute both acceptance packets](prompts/C1.md) | B8 | queued | — |
@@ -51,3 +51,5 @@ B4 independently reviewed on 2026-12-08 at `a00d389`: changes-requested (F1). B5
 B4 re-review on 2026-12-08 at `2def1ee`: accepted, F1 fixed and no new blocking findings. B5 is ready and unexecuted.
 
 B5 independently reviewed at `874454d` on 2026-12-08: [accepted](reviews/B5.md), no blocking findings. B6 is ready and unexecuted.
+
+B6 independently reviewed at `490722c` on 2026-12-08: [changes-requested](reviews/B6.md), F1 mandatory harness coverage not enforced. B7 remains queued.
