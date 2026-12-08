@@ -87,4 +87,6 @@ The runner exposes program reasoning and S6 summaries; complete-query per-record
 
 ## Next development cycle
 
+To run the request → answer → reevaluation loop on `synthetic.ppl.json` (and the UTI companion), see [../assess/README.md](../assess/README.md). The clinical `source-preview.ppl.json` cannot issue requests while it has holes.
+
 The [provider-assessment loop work pack](../../../../docs/superpowers/records/pathway-language/provider-assessment-loop/README.md) contains the proposed acceptance-driven next steps, per-slice executor prompts and independent-review workflow. It moves beyond this synthetic trial without treating every GERD interpretation question as a prerequisite for general language development.

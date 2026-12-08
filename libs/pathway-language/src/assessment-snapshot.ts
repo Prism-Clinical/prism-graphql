@@ -155,7 +155,8 @@ const cell = (recordType: JsonValue | undefined, subject: JsonValue | undefined)
  * `s-assess` or attested by the harness) must be a valid, current harness Complete statement for a
  * stated (recordType, subject) cell (any string subject, including "": need identity §7.4), alone on `s-assess`; returns those cells.
  */
-function checkStatements(next: Obj, id: string, fail: (m: string) => never): Set<string> {
+/** INTERNAL, shared with the trial runner (root statements). */
+export function checkStatements(next: Obj, id: string, fail: (m: string) => never): Set<string> {
   const cells = new Set<string>();
   for (const name of STATEMENT_LISTS) {
     for (const [i, s] of list(next[name], `/${name}`, (p, problem) => fail(`next${p}: ${problem}`)).entries()) {

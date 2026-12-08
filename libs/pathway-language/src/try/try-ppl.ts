@@ -29,6 +29,7 @@ import {
   RawPreviewConfigurationError,
 } from '../index';
 import type { RawPreviewQueryResult } from '../execute/raw';
+import { ASSESS_USAGE, runAssess } from './try-assess';
 
 export const EXIT = { evaluated: 0, compileRefused: 1, input: 2, configuration: 3, internal: 70 } as const;
 
@@ -38,12 +39,14 @@ export interface RunOutput {
   readonly stderr: string;
 }
 
-class InputError extends Error {}
+export class InputError extends Error {}
 
 const USAGE = `usage: npm run try:ppl -- --program <file.ppl.json> --scenario <file.json> [--preview] [--json]
   --preview  compile for preview: authoring holes become markers (publication stays blocked)
   --json     print the compile outcome and the engine result unchanged, as JSON
-Paths are relative to libs/pathway-language. Exit: 0 evaluated, 1 compile refused, 2 input error, 3 configuration error.`;
+Paths are relative to libs/pathway-language. Exit: 0 evaluated, 1 compile refused, 2 input error, 3 configuration error.
+Provider-assessment workflow (synthetic, nonclinical; see try/assess/README.md):
+${ASSESS_USAGE}`;
 
 /** The scenario format: the acceptance examples' `input`, minus fields the executor never reads. */
 const SCENARIO_FIELDS = ['description', 'snapshot', 'context', 'records', 'retractions', 'coverage', 'failures', 'rejectedItems'];
@@ -239,6 +242,7 @@ function diagnosticsText(programPath: string, mode: string, diagnostics: readonl
 /** The whole command, without touching process state. Unexpected errors propagate. */
 export function run(argv: readonly string[], cwd: string = process.cwd()): RunOutput {
   const done = (code: number, stdout: string, stderr = '') => ({ code, stdout, stderr });
+  if (argv[0] === 'request' || argv[0] === 'respond') return runAssess(argv[0], argv.slice(1), cwd);
   let a: ReturnType<typeof parseArgs>;
   try {
     a = parseArgs(argv);

@@ -4,6 +4,8 @@
 
 `try:ppl` is a small developer command. It compiles an editable PPL program, evaluates it against an editable scenario with the existing raw-record executor, and prints the result. It adds no language behaviour of its own.
 
+**Provider-assessment loop.** To issue a synthetic request, answer it and see the before/after evaluation, see [assess/README.md](assess/README.md) (`try:ppl request` and `try:ppl respond`).
+
 ## Setup
 
 You need Node 18 or later; this was tested on Node 20.20.0. Run every command from the package directory:
