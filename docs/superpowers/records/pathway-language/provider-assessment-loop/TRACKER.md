@@ -23,8 +23,8 @@ After planning review acceptance, A0 becomes `ready`. A queued slice becomes rea
 | B4 | [Response validation implementation](prompts/B4.md) | B3b | accepted | [B4 review](reviews/B4.md) changes-requested at `a00d389`, re-review accepted at `2def1ee` (F1 fixed); repaired at base `7778833` (strict one-pass copy of fingerprinted content and trusted state; 141 validator tests, package suite 1364/1364); [B4 artifact](artifacts/B4.md); bare `payloadDigest` kept |
 | B5 | [Validated response to evidence](prompts/B5.md) | B4 | accepted | [B5 artifact](artifacts/B5.md); base `6607ef1`; converter `experimentalConvertAcceptedAssessment` (B2b §3 record, B4 ownership binding); 20 converter tests, package suite 1384/1384 |
 | B6 | [Immutable next evaluation input](prompts/B6.md) | B5 | accepted | [B6 review](reviews/B6.md) changes-requested at `490722c` (F1: mandatory harness coverage), re-review changes-requested at `91b4402` (F1 fixed; F2: non-empty subject restriction); F2 repaired at base `0d643ba` (any string subject, including `""`); [B6 artifact](artifacts/B6.md); 62 tests, package suite 1446/1446 |
-| B7 | [Connect reevaluation](prompts/B7.md) | B6 | in-review | [B7 artifact](artifacts/B7.md); base `22246b3`; `experimentalReevaluateAssessmentTransition` (B6-verified transition + same package object, existing executor and queryNeed per side); 33 tests, package suite 1479/1479 |
-| B8 | [Trial runner response workflow](prompts/B8.md) | B7 | queued | — |
+| B7 | [Connect reevaluation](prompts/B7.md) | B6 | accepted | [B7 artifact](artifacts/B7.md); base `22246b3`; `experimentalReevaluateAssessmentTransition` (B6-verified transition + same package object, existing executor and queryNeed per side); 33 tests, package suite 1479/1479 |
+| B8 | [Trial runner response workflow](prompts/B8.md) | B7 | ready | B7 accepted at `b6ff04d`; not executed |
 | C1 | [Execute both acceptance packets](prompts/C1.md) | B8 | queued | — |
 | C2 | [Controlled change isolation](prompts/C2.md) | C1 | queued | — |
 | C3 | [Independent human review](prompts/C3.md) | C2 | queued | — |
@@ -57,3 +57,5 @@ B6 independently reviewed at `490722c` on 2026-12-08: [changes-requested](review
 B6 re-review at `91b4402` on 2026-12-08: [changes-requested](reviews/B6.md). F1 resolved; F2 coverage rejects the explicitly permitted empty-string subject. B7 remains queued.
 
 B6 re-review at `456e68d` on 2026-12-08: [accepted](reviews/B6.md); F1 and F2 resolved, no new blocking findings. B7 is ready and unexecuted.
+
+B7 independently reviewed at `b6ff04d` on 2026-12-08: [accepted](reviews/B7.md), no blocking findings. B8 is ready and unexecuted.
