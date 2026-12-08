@@ -49,7 +49,9 @@ const N_DIGEST = '5e4913a508d209a2e159343682e0d8fa92461b2d99ff6bd30cc6d066c06c5e
 const G_SNAP2 = '918849ab3de2e5f0a6d9857883eee0002f468eac0b89020c62c36e40474e8089'; // B2b §7, W1
 
 const chart = (snap: string, status = 'Complete', subject = 'P1') => ({ id: `cov-chart-${snap}`, appliesTo: { snapshot: snap }, recordType: T, subject, sources: ['s1', 's2'], status, attestedBy: 'demo-adapter@1' });
-const harness = (snap: string, subject = 'P1') => ({ id: `cov-resp-${snap}`, appliesTo: { snapshot: snap }, recordType: T, subject, sources: ['s-assess'], status: 'Complete', attestedBy: 'assessment-harness@1' });
+const harness = (snap: string, subject = 'P1') => ({ id: subject === 'P1' ? `cov-resp-${snap}` : `cov-resp-${snap}-${subject}`, appliesTo: { snapshot: snap }, recordType: T, subject, sources: ['s-assess'], status: 'Complete', attestedBy: 'assessment-harness@1' });
+/** Chart coverage plus one harness statement per subject. */
+const cover = (snap: string, ...subjects: string[]) => [chart(snap), ...subjects.map((x) => harness(snap, x))];
 const statements = (id: string, coverage: unknown[] = [chart(id), harness(id)]) => ({ id, coverage, failures: [] as unknown[], rejectedItems: [] as unknown[] });
 
 interface Content {
@@ -183,7 +185,7 @@ describe('B2b §6/§7 next input (PA-031 snapshot part)', () => {
     const a = accept(PKG.G, s, 'req-a', 'r1', 'affirmed', 'P2');
     const b = accept(PKG.G, s, 'req-B', 'r2', 'denied', 'P3');
     for (const batch of [[a, b], [b, a]]) {
-      const out = run(PKG.G, s, batch);
+      const out = run(PKG.G, s, batch, statements('snap-2', cover('snap-2', 'P2', 'P3')));
       expect(json(out.revisions)).toStrictEqual([record('req-B', 'r2', 'Denied', 'P3'), record('req-a', 'r1', 'Affirmed', 'P2')]);
       expect(out.entry.accepted.map((x) => x.requestId)).toStrictEqual(['req-B', 'req-a']);
     }
@@ -285,7 +287,7 @@ describe('answer channel (B2b-P7, P4 basis)', () => {
     return { content: c, requests: [G1, P2], registry: [entry(N, null), entry(c, 'snap-1', [triple])] };
   };
   const good = record('req-g-1', 'resp-g-1', 'Affirmed');
-  const step = (s: State) => run(PKG.G, s, [accept(PKG.G, s, 'req-p2', 'r', 'denied', 'P2')], statements('snap-3'));
+  const step = (s: State) => run(PKG.G, s, [accept(PKG.G, s, 'req-p2', 'r', 'denied', 'P2')], statements('snap-3', cover('snap-3', 'P1', 'P2')));
   it('consistent history passes; inherited record copied, new record appended', () => {
     const out = step(at2([good]));
     expect(json(out.revisions)).toStrictEqual([good, record('req-p2', 'r', 'Denied', 'P2')]);
@@ -307,10 +309,10 @@ describe('answer channel (B2b-P7, P4 basis)', () => {
   it('historical records survive recompilation and another program; new acceptances need current ownership', () => {
     const s = at2([good]);
     const recompiled = compiled('G');
-    const out = run(recompiled, s, [accept(recompiled, s, 'req-p2', 'r', 'denied', 'P2')], statements('snap-3'));
+    const out = run(recompiled, s, [accept(recompiled, s, 'req-p2', 'r', 'denied', 'P2')], statements('snap-3', cover('snap-3', 'P1', 'P2')));
     expect(json(out.revisions[0])).toStrictEqual(good);
     const h = { ...s, requests: [G1, request('H', 'req-hp2', 'snap-2', 'P2')] };
-    const hOut = run(PKG.H, h, [accept(PKG.H, h, 'req-hp2', 'r', 'affirmed', 'P2')], statements('snap-3'));
+    const hOut = run(PKG.H, h, [accept(PKG.H, h, 'req-hp2', 'r', 'affirmed', 'P2')], statements('snap-3', cover('snap-3', 'P1', 'P2')));
     expect(json(hOut.revisions)).toStrictEqual([good, record('req-hp2', 'r', 'Affirmed', 'P2')]);
     rejects(() => run(recompiled, s, [accept(PKG.G, s, 'req-p2', 'r', 'denied', 'P2')], statements('snap-3')), /another package object/);
   });
@@ -321,8 +323,8 @@ describe('new statements only (B2b-P4, PA-005/006)', () => {
   it('chart coverage is never copied or upgraded', () => {
     const out = run(PKG.G, SG, [a], statements('snap-2', [harness('snap-2')]));
     expect(json(out.snapshot)).toStrictEqual(statements('snap-2', [harness('snap-2')]));
-    const none = run(PKG.G, SG, [a], statements('snap-2', []));
-    expect(json(none.snapshot.coverage)).toStrictEqual([]);
+    // Missing harness coverage is not the approved path (B2b-P4; review F1).
+    rejects(() => run(PKG.G, SG, [a], statements('snap-2', [])), /no assessment-harness@1 Complete coverage/);
   });
   it.each<[string, unknown[], RegExp]>([
     ['parent chart statement carried', [chart('snap-1'), harness('snap-2')], /applies to "snap-1", not the new snapshot "snap-2"/],
@@ -390,5 +392,50 @@ describe('B4 replay boundary (PA-018)', () => {
     expect(json(replay)).toStrictEqual({ experimental: 'nonclinical-assessment-response-validation-v0', outcome: 'duplicate', requestId: 'req-g-1', responseId: 'resp-g-1' });
     rejects(() => run(PKG.G, s2, [replay], statements('snap-3')), /copied or fabricated/);
     expect(validation(PKG.G, s2, 'req-g-1', 'resp-g-1', 'denied')).toMatchObject({ outcome: 'rejected', reason: 'ResponseIdCollision' });
+  });
+});
+
+describe('mandatory answer-channel coverage (B2b-P4; review F1)', () => {
+  const a = accept(PKG.G, SG, 'req-g-1', 'resp-g-1', 'affirmed');
+  const h = harness('snap-2');
+  const without = (k: string) => Object.fromEntries(Object.entries(h).filter(([x]) => x !== k));
+  it('controls: valid coverage; chart omitted; an extra harness cell beside the required one', () => {
+    expect(json(run(PKG.G, SG, [a], statements('snap-2', [chart('snap-2'), h])).snapshot.coverage)).toStrictEqual([chart('snap-2'), h]);
+    expect(json(run(PKG.G, SG, [a], statements('snap-2', [h])).snapshot.coverage)).toStrictEqual([h]);
+    expect(run(PKG.G, SG, [a], statements('snap-2', [chart('snap-2'), h, harness('snap-2', 'P9')])).entry.snapshotId).toBe('snap-2');
+  });
+  it.each<[string, unknown[], RegExp]>([
+    ['omitted', [chart('snap-2')], /no assessment-harness@1 Complete coverage for answer-channel cell \("demo-model\/DemoAssessment@0.1", "P1"\)/],
+    ['wrong subject', [chart('snap-2'), harness('snap-2', 'P9')], /no assessment-harness@1 Complete coverage .* "P1"/],
+    ['wrong record type', [chart('snap-2'), { ...h, recordType: 'demo-model/Other@0.1' }], /no assessment-harness@1 Complete coverage/],
+    ['status Unknown', [chart('snap-2'), { ...h, status: 'Unknown' }], /must be a well-formed Complete statement/],
+    ['status Incomplete', [chart('snap-2'), { ...h, status: 'Incomplete' }], /must be a well-formed Complete statement/],
+    ['unrecognized member', [chart('snap-2'), { ...h, scope: 'all' }], /must be a well-formed Complete statement/],
+    ['unrecognized appliesTo member', [chart('snap-2'), { ...h, appliesTo: { snapshot: 'snap-2', only: 'x' } }], /must be a well-formed Complete statement/],
+    ['missing appliesTo', [chart('snap-2'), without('appliesTo')], /must be a well-formed Complete statement/],
+    ['unstated subject', [chart('snap-2'), without('subject')], /must be a well-formed Complete statement/],
+    ['null subject', [chart('snap-2'), { ...h, subject: null }], /must be a well-formed Complete statement/],
+    ['non-string record type', [chart('snap-2'), { ...h, recordType: 1 }], /must be a well-formed Complete statement/],
+    ['a malformed second harness statement beside a valid one', [chart('snap-2'), h, { ...harness('snap-2', 'P9'), status: 'Unknown' }], /coverage\/2: answer-channel statement/],
+  ])('%s', (_n, coverage, message) => rejects(() => run(PKG.G, SG, [a], statements('snap-2', coverage)), message));
+  it('multi-acceptance: every new subject cell must be covered', () => {
+    const s = base([request('G', 'req-a', 'snap-1', 'P2'), request('G', 'req-B', 'snap-1', 'P3')]);
+    const batch = [accept(PKG.G, s, 'req-a', 'r1', 'affirmed', 'P2'), accept(PKG.G, s, 'req-B', 'r2', 'denied', 'P3')];
+    rejects(() => run(PKG.G, s, batch, statements('snap-2', cover('snap-2', 'P2'))), /cell \("demo-model\/DemoAssessment@0.1", "P3"\)/);
+    expect(run(PKG.G, s, batch, statements('snap-2', cover('snap-2', 'P2', 'P3'))).revisions).toHaveLength(2);
+  });
+  it('inherited answer records keep needing coverage on the new snapshot', () => {
+    const c = content('snap-2', [record('req-g-1', 'resp-g-1', 'Affirmed')]);
+    const triple = { requestId: 'req-g-1', responseId: 'resp-g-1', payloadDigest: payload('G', 'req-g-1', 'resp-g-1', 'affirmed') };
+    const s: State = { content: c, requests: [G1, request('G', 'req-p2', 'snap-2', 'P2')], registry: [entry(N, null), entry(c, 'snap-1', [triple])] };
+    const p2 = accept(PKG.G, s, 'req-p2', 'r', 'denied', 'P2');
+    rejects(() => run(PKG.G, s, [p2], statements('snap-3', cover('snap-3', 'P2'))), /cell \("demo-model\/DemoAssessment@0.1", "P1"\)/);
+    const recompiled = compiled('G');
+    rejects(() => run(recompiled, s, [accept(recompiled, s, 'req-p2', 'r', 'denied', 'P2')], statements('snap-3', cover('snap-3', 'P2'))), /"P1"/);
+  });
+  it('the coverage requirement is checked after the answer channel: a bad channel reports the channel defect', () => {
+    const root = content('snap-1', [record('req-z', 'resp-z', 'Affirmed', 'P9')]);
+    const s: State = { content: root, requests: [G1], registry: [entry(root, null)] };
+    rejects(() => run(PKG.G, s, [accept(PKG.G, s, 'req-g-1', 'resp-g-1', 'affirmed')], statements('snap-2', [chart('snap-2')])), /matches no accepted response/);
   });
 });

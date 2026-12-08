@@ -127,8 +127,16 @@ function matchChannel(records: readonly JsonValue[], ledger: readonly Acceptance
   for (const [id, a] of expected) if (!seen.has(id)) fail(`${what}: no s-assess record for accepted response (${a.requestId}, ${a.responseId})`);
 }
 
-/** The new snapshot's statements: its own only (B2b-P4); the answer-channel cell only from the harness. */
-function checkStatements(next: Obj, id: string, fail: (m: string) => never): void {
+const HARNESS_MEMBERS = ['appliesTo', 'attestedBy', 'id', 'recordType', 'sources', 'status', 'subject'];
+const cell = (recordType: JsonValue | undefined, subject: JsonValue | undefined) => JSON.stringify([recordType, subject]);
+
+/**
+ * The new snapshot's statements: its own only (B2b-P4). Every answer-channel statement (one naming
+ * `s-assess` or attested by the harness) must be a valid, current harness Complete statement for a
+ * stated (recordType, subject) cell, alone on `s-assess`; returns those cells.
+ */
+function checkStatements(next: Obj, id: string, fail: (m: string) => never): Set<string> {
+  const cells = new Set<string>();
   for (const name of STATEMENT_LISTS) {
     for (const [i, s] of list(next[name], `/${name}`, (p, problem) => fail(`next${p}: ${problem}`)).entries()) {
       const at = `next/${name}/${i}`;
@@ -142,11 +150,21 @@ function checkStatements(next: Obj, id: string, fail: (m: string) => never): voi
       const names = Array.isArray(st.sources) && st.sources.includes(RESPONSE_SOURCE);
       const harness = st.attestedBy === HARNESS_ATTESTOR;
       // The harness attests its own channel only, and only the harness attests it; never the chart.
-      if ((names || harness) && !(names && harness && (st.sources as JsonValue[]).length === 1)) {
+      if (!names && !harness) continue;
+      if (!(names && harness && (st.sources as JsonValue[]).length === 1)) {
         fail(`${at}: the s-assess cell is stated only by ${HARNESS_ATTESTOR}, alone (sources ["s-assess"]); it never covers chart sources`);
       }
+      const valid =
+        same(Object.keys(st).sort(byCodeUnits), HARNESS_MEMBERS) &&
+        isObj(st.appliesTo) && same(st.appliesTo, { snapshot: id }) &&
+        typeof st.recordType === 'string' && st.recordType.length > 0 &&
+        typeof st.subject === 'string' && st.subject.length > 0 &&
+        st.status === 'Complete';
+      if (!valid) fail(`${at}: answer-channel statement ${JSON.stringify(st.id)} must be a well-formed Complete statement for the new snapshot with a stated recordType and subject (B2b-P4)`);
+      cells.add(cell(st.recordType, st.subject));
     }
   }
+  return cells;
 }
 
 /**
@@ -189,7 +207,7 @@ export function nextAssessmentInput(input: NextAssessmentInputInput): NextAssess
   const next = members(strict(f.get('next'), 'next', fail), '', ['id', ...STATEMENT_LISTS], nBad);
   const nextId = nonEmpty(next.id!, '/id', nBad);
   if (registry.entries.has(nextId)) fail(`next snapshot ID ${JSON.stringify(nextId)} is already registered`);
-  checkStatements(next, nextId, fail);
+  const harnessCells = checkStatements(next, nextId, fail);
 
   // Batch: every member genuine for this package object and its own query (B5), then the B2b-P6 rules.
   const batch = readBatch(f.get('accepted'), fail);
@@ -233,6 +251,15 @@ export function nextAssessmentInput(input: NextAssessmentInputInput): NextAssess
   const accepted: AcceptanceEntry[] = added.map(({ a }) => ({ requestId: a.requestId, responseId: a.responseId, payloadDigest: a.payloadDigest }));
   const newRecords = added.map(({ record }) => record as unknown as JsonValue);
   matchChannel(newRecords, accepted, `new snapshot ${nextId}`, fail);
+
+  // B2b-P4: the harness states the answer channel on every snapshot. Only now, after the answer-channel
+  // check, may its Complete statements stand: every (recordType, subject) cell of an s-assess record
+  // in the child must be covered. Chart coverage stays optional.
+  for (const r of [...revisions.filter(sAssess), ...newRecords] as Obj[]) {
+    if (!harnessCells.has(cell(r.recordType, r.subject))) {
+      fail(`next: no ${HARNESS_ATTESTOR} Complete coverage for answer-channel cell (${JSON.stringify(r.recordType)}, ${JSON.stringify(r.subject)})`);
+    }
+  }
 
   // Child content and entry. The digest also rejects -0 and anything else not representable.
   const childRevisions = [...revisions, ...newRecords];
