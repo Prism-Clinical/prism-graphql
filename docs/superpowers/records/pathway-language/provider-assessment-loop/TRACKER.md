@@ -24,7 +24,7 @@ After planning review acceptance, A0 becomes `ready`. A queued slice becomes rea
 | B5 | [Validated response to evidence](prompts/B5.md) | B4 | accepted | [B5 artifact](artifacts/B5.md); base `6607ef1`; converter `experimentalConvertAcceptedAssessment` (B2b §3 record, B4 ownership binding); 20 converter tests, package suite 1384/1384 |
 | B6 | [Immutable next evaluation input](prompts/B6.md) | B5 | accepted | [B6 review](reviews/B6.md) changes-requested at `490722c` (F1: mandatory harness coverage), re-review changes-requested at `91b4402` (F1 fixed; F2: non-empty subject restriction); F2 repaired at base `0d643ba` (any string subject, including `""`); [B6 artifact](artifacts/B6.md); 62 tests, package suite 1446/1446 |
 | B7 | [Connect reevaluation](prompts/B7.md) | B6 | accepted | [B7 artifact](artifacts/B7.md); base `22246b3`; `experimentalReevaluateAssessmentTransition` (B6-verified transition + same package object, existing executor and queryNeed per side); 33 tests, package suite 1479/1479 |
-| B8 | [Trial runner response workflow](prompts/B8.md) | B7 | in-review | reviewed `37ef3b6`; [review](reviews/B8.md): F1–F3 repaired, see [artifact](artifacts/B8.md) § Repair |
+| B8 | [Trial runner response workflow](prompts/B8.md) | B7 | changes-requested | re-reviewed `196356a`; F1–F3 fixed; F4 partial-write rollback remains; [review](reviews/B8.md), [artifact](artifacts/B8.md) |
 | C1 | [Execute both acceptance packets](prompts/C1.md) | B8 | queued | — |
 | C2 | [Controlled change isolation](prompts/C2.md) | C1 | queued | — |
 | C3 | [Independent human review](prompts/C3.md) | C2 | queued | — |
@@ -63,3 +63,5 @@ B7 independently reviewed at `b6ff04d` on 2026-12-08: [accepted](reviews/B7.md),
 B8 independently reviewed at `37ef3b6` on 2026-12-08: changes-requested ([review](reviews/B8.md)). Repair F1–F3 before re-review; C1 remains queued.
 
 B8 F1–F3 repaired on 2026-12-09 (artifact § Repair); returned to in-review for re-review. C1 remains queued.
+
+B8 re-reviewed at `196356a` on 2026-12-09: F1–F3 fixed; changes-requested for F4 (partial-write rollback). C1 stays queued.
