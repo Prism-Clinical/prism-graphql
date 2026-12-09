@@ -269,6 +269,43 @@ describe('configuration errors (exit 3) and input errors (exit 2) leave no parti
     expect(existsSync(join(state, 'snapshots', 'snap-2.json'))).toBe(false);
     expect(respond('G').code).toBe(0); // and the trial continues normally
   });
+  describe('a write that creates its file and then fails leaves nothing behind (re-review F4)', () => {
+    // The real fs module object, which the runner reads at call time: a spy here is what the runner calls.
+    const nodeFs = require('node:fs') as typeof import('node:fs');
+    const realWrite = nodeFs.writeFileSync;
+    /** The nth write to a newly opened file writes a few bytes, then fails as a full disk would. */
+    const diskFullOnWrite = (n: number, isTarget: (file: unknown) => boolean = (file) => typeof file === 'number') => {
+      let seen = 0;
+      return jest.spyOn(nodeFs, 'writeFileSync').mockImplementation(((file: unknown, data: unknown, options?: unknown) => {
+        if (isTarget(file) && ++seen === n) {
+          realWrite(file as number, String(data).slice(0, 10), options as never);
+          throw Object.assign(new Error('ENOSPC: no space left on device'), { code: 'ENOSPC' });
+        }
+        return realWrite(file as never, data as never, options as never);
+      }) as typeof realWrite);
+    };
+    afterEach(() => jest.restoreAllMocks());
+    it.each([
+      [1, 'the new snapshot file'],
+      [2, 'the temporary registry file'],
+    ])('respond: disk full on write %i (%s): exit 2, every state file byte-identical, no partial file', (n) => {
+      writeFileSync(join(state, 'registry.json.tmp'), 'KEEP ME'); // a foreign file still survives
+      const spy = diskFullOnWrite(n);
+      failsWith(2, () => respond('G'), /cannot write the new snapshot \(ENOSPC\); nothing was kept/);
+      expect(spy.mock.calls.filter(([file]) => typeof file === 'number')).toHaveLength(n); // the fault really fired
+      jest.restoreAllMocks();
+      expect(respond('G').code).toBe(0); // the trial continues normally
+    });
+    it('request: disk full on the last state file: exit 2 and no state directory', () => {
+      const fresh = join(dir, 'fresh');
+      const spy = diskFullOnWrite(1, (file) => typeof file === 'string' && file.endsWith('registry.json'));
+      const r = tryPpl('request', '--program', PROGRAM.G, '--scenario', 'try/assess/start.json', '--query', 'q.demo', '--request-id', 'req-g-1', '--state', fresh);
+      expect(spy).toHaveBeenCalled();
+      expect([r.code, r.stdout]).toStrictEqual([2, '']);
+      expect(r.stderr).toMatch(/cannot write trial state .*\(ENOSPC\); nothing was kept/);
+      expect(existsSync(fresh)).toBe(false);
+    });
+  });
   it('tampered trusted state', () => {
     const p = join(state, 'snapshots', 'snap-1.json');
     const original = readFileSync(p, 'utf8');

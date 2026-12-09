@@ -19,7 +19,7 @@
  * 3 configuration error (inconsistent trusted state or input the engine rejects); 70 defect.
  * On any exit other than 0, no file is written or changed.
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
+import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, renameSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import { join, resolve } from 'node:path';
 import {
@@ -323,12 +323,21 @@ function respond(argv: readonly string[], cwd: string): Out {
   // Write last: the new snapshot file (never an existing one), then the registry atomically.
   const childPath = f.snapshot(nextId);
   const tmp = `${f.registry}.${process.pid}.${randomBytes(6).toString('hex')}.tmp`;
-  const created: string[] = []; // only paths this invocation created exclusively ('wx') are ever removed
+  // Only paths this invocation created are ever removed. A path is recorded as soon as its exclusive
+  // open succeeds, before any byte is written, so a failed write (e.g. ENOSPC) never leaves a partial file.
+  const created: string[] = [];
+  const create = (path: string, text: string) => {
+    const fd = openSync(path, 'wx');
+    created.push(path);
+    try {
+      writeFileSync(fd, text);
+    } finally {
+      closeSync(fd);
+    }
+  };
   try {
-    writeFileSync(childPath, json(scenarioFile(`Snapshot ${nextId}: ${headId} plus accepted response ${result.responseId} to ${result.requestId}.`, (parentFile as Json).context as Json, transition)), { flag: 'wx' });
-    created.push(childPath);
-    writeFileSync(tmp, json(transition.registry), { flag: 'wx' });
-    created.push(tmp);
+    create(childPath, json(scenarioFile(`Snapshot ${nextId}: ${headId} plus accepted response ${result.responseId} to ${result.requestId}.`, (parentFile as Json).context as Json, transition)));
+    create(tmp, json(transition.registry));
     renameSync(tmp, f.registry);
   } catch (e) {
     for (const path of created.reverse()) if (existsSync(path)) unlinkSync(path);
