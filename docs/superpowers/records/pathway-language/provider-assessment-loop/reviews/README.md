@@ -5,3 +5,5 @@ Create `<ID>.md` with the exact reviewed commit and verdict using the parent rev
 [B8](B8.md): changes-requested at `37ef3b6` (rollback ownership, exact replay, mandatory root harness coverage).
 
 B8 re-review at `196356a`: F1–F3 fixed; changes-requested for F4 (partial-write rollback). See [B8](B8.md).
+
+[B8](B8.md) accepted on re-review at `4f9706c`; F1–F4 fixed. C1 ready, unexecuted.
