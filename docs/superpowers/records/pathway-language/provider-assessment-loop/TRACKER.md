@@ -25,8 +25,8 @@ After planning review acceptance, A0 becomes `ready`. A queued slice becomes rea
 | B6 | [Immutable next evaluation input](prompts/B6.md) | B5 | accepted | [B6 review](reviews/B6.md) changes-requested at `490722c` (F1: mandatory harness coverage), re-review changes-requested at `91b4402` (F1 fixed; F2: non-empty subject restriction); F2 repaired at base `0d643ba` (any string subject, including `""`); [B6 artifact](artifacts/B6.md); 62 tests, package suite 1446/1446 |
 | B7 | [Connect reevaluation](prompts/B7.md) | B6 | accepted | [B7 artifact](artifacts/B7.md); base `22246b3`; `experimentalReevaluateAssessmentTransition` (B6-verified transition + same package object, existing executor and queryNeed per side); 33 tests, package suite 1479/1479 |
 | B8 | [Trial runner response workflow](prompts/B8.md) | B7 | accepted | reviewed `4f9706c`; F1–F4 fixed; [review](reviews/B8.md), [artifact](artifacts/B8.md) |
-| C1 | [Execute both acceptance packets](prompts/C1.md) | B8 | in-review | reviewed `2f77996`; [review](reviews/C1.md) F1 repaired (`--dist` stops on build failure); [artifact](artifacts/C1.md): 120/120 checks, PA-023–030 deferred |
-| C2 | [Controlled change isolation](prompts/C2.md) | C1 | queued | — |
+| C1 | [Execute both acceptance packets](prompts/C1.md) | B8 | accepted | re-reviewed `ee56a00`; F1 fixed; [review](reviews/C1.md), [artifact](artifacts/C1.md) |
+| C2 | [Controlled change isolation](prompts/C2.md) | C1 | ready | C1 accepted at `ee56a00`; not executed |
 | C3 | [Independent human review](prompts/C3.md) | C2 | queued | — |
 | C4 | [Choose the next capability](prompts/C4.md) | C3 | queued | — |
 
@@ -75,3 +75,5 @@ C1 executed at base `1bd4212` on 2026-12-09 ([artifact](artifacts/C1.md)): every
 C1 reviewed at `2f77996` on 2026-12-09: changes-requested for F1 (ignored build failure in --dist). C2 remains queued.
 
 C1 F1 repaired on 2026-12-09 (artifact § Repair F1); returned to in-review for re-review. C2 remains queued.
+
+C1 accepted at `ee56a00` on 2026-12-09: F1 fixed, no blocking findings. C2 is ready and unexecuted.

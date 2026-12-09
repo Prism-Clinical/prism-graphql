@@ -9,3 +9,5 @@ B8 re-review at `196356a`: F1–F3 fixed; changes-requested for F4 (partial-writ
 [B8](B8.md) accepted on re-review at `4f9706c`; F1–F4 fixed. C1 ready, unexecuted.
 
 [C1](C1.md): changes-requested at `2f77996` for F1 (failed build can report passing stale output).
+
+[C1](C1.md) accepted on re-review at `ee56a00`; F1 fixed. C2 ready, unexecuted.
