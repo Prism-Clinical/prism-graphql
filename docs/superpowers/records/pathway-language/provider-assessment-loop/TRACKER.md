@@ -96,7 +96,7 @@ These local R IDs do not replace retained delivery stories. Only the first contr
 
 | Slice | Result | Prerequisite | Status |
 |---|---|---|---|
-| [R1](prompts/R1.md) | One fixed education recommendation contract and independent cases | C4 accepted | awaiting-decision ([artifact](artifacts/R1.md); base `d79c08a`; D-R1-1..7 need owner approval, then independent review) |
+| [R1](prompts/R1.md) | One fixed education recommendation contract and independent cases | C4 accepted | in-review ([artifact](artifacts/R1.md); owner approved D-R1-1..7 at `9d39692`; independent review pending) |
 
 Implementation does not start merely because the planning gate was relaxed. R1's semantic proposals require review/owner resolution where they extend accepted contracts. C3 feedback remains an input throughout.
 
@@ -105,3 +105,5 @@ C4 independently accepted at `081b253` on 2026-12-09; R1 ready, unexecuted. R1 h
 R1 executed at base `d79c08a` on 2026-12-09 ([artifact](artifacts/R1.md)): contract, two source-model sketches and cases R1-C01..C18, G01..G08, P01..P13, H01..H05, E01..E13, X01..X02 and O01..O03 (review note O1). No implementation. awaiting-decision on D-R1-1..7 (declaration and groups, action and identity, nonclinical safety statement, review requirement, output shape, preview marking, applicability edge). R2 (compiler only) is specified in R1 §8 but not ready. C3 remains awaiting-human-review.
 
 R1 revised on 2026-12-09 after recommendations received (artifact §9, explicitly not owner approvals): group-hole rule made consistent (only complete elements or one whole-group hole; E14–E16 reject partial groups in both modes); source-sketch prerequisites changed from `[]` to hole H-EDU-PREREQUISITES. D-R1-1..7 remain unapproved; R1 stays awaiting-decision; R2 unstarted.
+
+Owner approved D-R1-1..7 as revised at `9d39692` on 2026-12-09. Approval recorded; R1 in-review, R2 unstarted, C3 awaiting-human-review. Earlier pending-decision notes are historical.
