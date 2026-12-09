@@ -59,7 +59,13 @@
           "explains": "Who the mitigation strategy at line 153 is for: every patient in scope (as \"Universal screening\" at line 149 might suggest for that item only), or only patients with bacteriuria, cystitis or the risk factors at lines 125-146. Not decided."
         }
       },
-      "prerequisites": [],
+      "prerequisites": {
+        "hole": {
+          "id": "H-EDU-PREREQUISITES",
+          "type": "Decision",
+          "explains": "Whether anything must already hold or be completed before this action is proposed. The passage (lines 148-155) states no prerequisite; whether that means none is required is not yet reviewed. Not decided."
+        }
+      },
       "exclusions": {
         "hole": {
           "id": "H-EDU-EXCLUSIONS",
@@ -75,7 +81,7 @@
         }
       },
       "review": "clinician_required",
-      "rationale": "PROVISIONAL engineering reading: lines 148-155 state no prerequisite, so the prerequisite group is written explicitly empty. Clinical review may add one.",
+      "rationale": "The prerequisite group is a hole, not [], because the passage stating none has not been reviewed as \"none required\". Explicit empty groups are reserved for intentional authored statements, such as the schematic engineering programs.",
       "cites": [
         "src.uti.l148-155"
       ]

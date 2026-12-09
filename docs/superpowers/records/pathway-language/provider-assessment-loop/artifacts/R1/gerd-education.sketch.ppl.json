@@ -57,7 +57,13 @@
           "explains": "Who the first-line dietary modification at line 109 is for: which GERD diagnosis or symptom evidence (CLINICAL DIAGNOSIS, lines 68-100), in what episode/encounter scope, and whether \"FIRST-LINE\" in a stepped-care approach (lines 101-104) implies a treatment-history condition. The current query subset cannot express diagnosis or treatment history (gap R1-G1). Not decided."
         }
       },
-      "prerequisites": [],
+      "prerequisites": {
+        "hole": {
+          "id": "H-EDU-PREREQUISITES",
+          "type": "Decision",
+          "explains": "Whether anything must already hold or be completed before this action is proposed. The passage (lines 104-110) states no prerequisite; whether that means none is required is not yet reviewed. Not decided."
+        }
+      },
       "exclusions": {
         "hole": {
           "id": "H-EDU-EXCLUSIONS",
@@ -73,7 +79,7 @@
         }
       },
       "review": "clinician_required",
-      "rationale": "PROVISIONAL engineering reading: lines 104-110 state no prerequisite, so the prerequisite group is written explicitly empty. Clinical review may add one. Evidence grade (line 104, \"Grade B-C\") is retained only in the citation; it is not an executable field.",
+      "rationale": "The prerequisite group is a hole, not [], because the passage stating none has not been reviewed as \"none required\". Explicit empty groups are reserved for intentional authored statements, such as the schematic engineering programs. Evidence grade (line 104, \"Grade B-C\") is retained only in the citation; it is not an executable field.",
       "cites": [
         "src.gerd.l104-110"
       ]
