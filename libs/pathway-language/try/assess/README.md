@@ -13,7 +13,7 @@ The clinical GERD source program (`try/gerd/source-preview.ppl.json`) is unchang
 1. `request`: evaluate a starting scenario. If the selected query has a current evidence Need and an authored question, this shows the question and its exact answer tokens, issues a request and starts a new **trial state** directory.
 2. Edit the response file it wrote.
 3. `respond`: submit the response with a synthetic actor file and the chart adapter's statements for the new snapshot. An accepted answer becomes a new snapshot, and you see the before/after evaluation.
-4. Resubmit the same response: it is a `duplicate`, and nothing changes.
+4. Run the same `respond` command again, unchanged: it is a `duplicate`, and nothing changes.
 
 Run every command from `libs/pathway-language` after `npm install`. Each run rebuilds the package first (about 2 seconds).
 
@@ -24,7 +24,7 @@ STATE=$(mktemp -d)/gerd
 npm run -s try:ppl -- request --program try/gerd/synthetic.ppl.json --scenario try/assess/start.json --query q.demo --request-id req-g-1 --state "$STATE"
 node -e "const f=process.argv[1],fs=require('fs'),j=JSON.parse(fs.readFileSync(f,'utf8'));j.answer='affirmed';fs.writeFileSync(f,JSON.stringify(j,null,2))" "$STATE/response.json"
 npm run -s try:ppl -- respond --program try/gerd/synthetic.ppl.json --state "$STATE" --response "$STATE/response.json" --actor try/assess/actor.json --next-snapshot snap-2 --chart-statements try/assess/chart-snap-2.json
-npm run -s try:ppl -- respond --program try/gerd/synthetic.ppl.json --state "$STATE" --response "$STATE/response.json" --actor try/assess/actor.json --next-snapshot snap-3 --chart-statements try/assess/chart-snap-2.json
+npm run -s try:ppl -- respond --program try/gerd/synthetic.ppl.json --state "$STATE" --response "$STATE/response.json" --actor try/assess/actor.json --next-snapshot snap-2 --chart-statements try/assess/chart-snap-2.json
 ```
 
 The `node -e` line only sets `"answer"` in the response file; you can make the same edit in any editor.
@@ -39,7 +39,7 @@ The `node -e` line only sets `"answer"` in the response file; you can make the s
   - `snap-1 → snap-2`;
   - `f.demo Unknown(Missing) → True`, supported by the answer record;
   - Need `evidence Need [Missing] → none (current)`.
-- **Second `respond` (exit 4):** `duplicate`, already recorded in `snap-2`. No record or snapshot is added.
+- **Second `respond`, the identical command (exit 4):** `duplicate`, already recorded in `snap-2`. No record or snapshot is added; the existing `snap-2` file is reported, not treated as a collision.
 
 ## UTI synthetic companion
 
@@ -49,7 +49,7 @@ UTI=../../docs/superpowers/records/pathway-language/provider-assessment-loop/art
 npm run -s try:ppl -- request --program "$UTI" --scenario try/assess/start.json --query q.demo --request-id req-h-1 --state "$STATE"
 node -e "const f=process.argv[1],fs=require('fs'),j=JSON.parse(fs.readFileSync(f,'utf8'));j.answer='denied';fs.writeFileSync(f,JSON.stringify(j,null,2))" "$STATE/response.json"
 npm run -s try:ppl -- respond --program "$UTI" --state "$STATE" --response "$STATE/response.json" --actor try/assess/actor.json --next-snapshot snap-2 --chart-statements try/assess/chart-snap-2.json
-npm run -s try:ppl -- respond --program "$UTI" --state "$STATE" --response "$STATE/response.json" --actor try/assess/actor.json --next-snapshot snap-3 --chart-statements try/assess/chart-snap-2.json
+npm run -s try:ppl -- respond --program "$UTI" --state "$STATE" --response "$STATE/response.json" --actor try/assess/actor.json --next-snapshot snap-2 --chart-statements try/assess/chart-snap-2.json
 ```
 
 **Expected results:**
@@ -84,7 +84,7 @@ Add `--json` to any command for the full machine-readable result: the engine's b
 | File | Role | Read by | Written by |
 |---|---|---|---|
 | `--program` | Authored program (editable) | both commands (compiled once per command) | — |
-| `--scenario` | Starting evaluation input in `try:ppl` scenario format, with no `s-assess` records (root rule) | `request` | — |
+| `--scenario` | Starting evaluation input in `try:ppl` scenario format. Root rules (B2b §4, §7): no `s-assess` records, and a Complete `assessment-harness@1` statement on `s-assess` for the selected query's record type and the scenario's subject (true, since the channel is empty), as in `try/assess/start.json` | `request` | — |
 | `STATE/registry.json` | **Trusted** harness state: snapshot registry and ledger (B2b §7). Checked for consistency, not authenticated | `respond` | `request` (root); `respond` (atomic replace, appending one entry) |
 | `STATE/requests.json` | **Trusted** harness state: the request record (B2a-P1) | `respond` | `request` |
 | `STATE/snapshots/<id>.json` | **Trusted** snapshot content, each also a `try:ppl` scenario. Fingerprinted in the registry; never overwritten | `respond` (the current snapshot) | `request` (root); `respond` (new snapshot only) |
@@ -105,8 +105,8 @@ There is no refusal or unable-to-assess answer; such an answer would be rejected
 | 0 | Done: request issued and trial state created, or response accepted and new snapshot recorded | Yes |
 | 4 | Nothing recorded, by design. `request`: no current evidence Need (`NoCurrentNeed`), a deferred Need from an unknown episode or encounter (`NeedDeferred`), or no authored question (`NoAssessmentDescriptor`). `respond`: `duplicate`, `rejected` or `malformed` | No |
 | 1 | The program does not compile. This includes any program with authoring holes; `--preview` is refused | No |
-| 2 | Usage, file or JSON error. Also: a non-empty `--state` for `request`, an existing `--next-snapshot` file, or chart statements that name the answer channel | No |
-| 3 | Configuration error: inconsistent or tampered trusted state, or input the engine rejects | No |
+| 2 | Usage, file or JSON error. Also: a non-empty `--state` for `request`, an accepted response whose `--next-snapshot` file already exists (a duplicate or rejection is reported whatever it names), or chart statements that name the answer channel | No |
+| 3 | Configuration error: inconsistent or tampered trusted state, a starting scenario that breaks the root rules, or input the engine rejects | No |
 | 70 | Internal defect (a stack trace is printed) | No |
 
 With `--json`, the printed object has `exitCode` and `outcome` (`requested`, `no-request`, `accepted`, `duplicate`, `rejected` or `malformed`), and they match the process exit code.

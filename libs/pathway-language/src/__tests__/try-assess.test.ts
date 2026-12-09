@@ -5,7 +5,7 @@
  * from the runner; record IDs are recomputed independently (B2b-P3).
  */
 import { createHash } from 'node:crypto';
-import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { run } from '../try/try-ppl';
@@ -162,6 +162,11 @@ describe('responses that record nothing (exit 4, state unchanged)', () => {
     expect(files()).toStrictEqual(before);
     return human;
   };
+  it('exact replay of the same command, same --next-snapshot: duplicate, not a file collision (review F2)', () => {
+    afterAccepted();
+    unchanged(() => respond('G'), 'duplicate', /already recorded in snap-2/);
+    expect(JSON.parse(respond('G', { json: true }).stdout).outcome).toBe('duplicate');
+  });
   it('exact replay: duplicate, no record or snapshot (PA-018, W7)', () => {
     afterAccepted();
     unchanged(() => respond('G', { next: 'snap-3' }), 'duplicate', new RegExp(`already recorded in snap-2 as s-assess/${localId('req-g-1', 'resp-1')}@1`));
@@ -246,6 +251,24 @@ describe('configuration errors (exit 3) and input errors (exit 2) leave no parti
     request('G');
     answer('affirmed');
   });
+  it('a pre-existing temporary-looking file is never touched (review F1)', () => {
+    const sentinel = join(state, 'registry.json.tmp');
+    writeFileSync(sentinel, 'KEEP ME');
+    expect(respond('G').code).toBe(0);
+    expect(readFileSync(sentinel, 'utf8')).toBe('KEEP ME');
+    expect(readdirSync(state).sort()).toStrictEqual(['registry.json', 'registry.json.tmp', 'requests.json', 'response.json', 'snapshots']);
+  });
+  it('a failed registry write removes only what this run created: the new snapshot; everything else byte-identical (review F1)', () => {
+    writeFileSync(join(state, 'registry.json.tmp'), 'KEEP ME');
+    chmodSync(state, 0o555); // snapshots/ stays writable, so the child is created and must be rolled back
+    try {
+      failsWith(2, () => respond('G'), /cannot write the new snapshot \(EACCES\); nothing was kept/);
+    } finally {
+      chmodSync(state, 0o755);
+    }
+    expect(existsSync(join(state, 'snapshots', 'snap-2.json'))).toBe(false);
+    expect(respond('G').code).toBe(0); // and the trial continues normally
+  });
   it('tampered trusted state', () => {
     const p = join(state, 'snapshots', 'snap-1.json');
     const original = readFileSync(p, 'utf8');
@@ -304,6 +327,25 @@ describe('request boundaries', () => {
     expect(r.stdout).toContain('never issues or answers requests');
     expect(tryPpl(...base('try/assess/start.json'), '--preview').code).toBe(2);
     expect(existsSync(state)).toBe(false);
+  });
+  describe('root harness coverage is required (B2b §4; review F3)', () => {
+    const harnessOf = (c: Json) => c.attestedBy === 'assessment-harness@1';
+    const rootFails = (coverage: Json[], message: RegExp) => {
+      const r = tryPpl(...base(write('root-cov.json', { ...start, coverage })));
+      expect(r.code).toBe(3);
+      expect(r.stderr).toMatch(message);
+      expect(existsSync(state)).toBe(false);
+    };
+    const chartOnly = () => (start.coverage as Json[]).filter((c) => !harnessOf(c));
+    const harnessStmt = () => (start.coverage as Json[]).find(harnessOf)!;
+    it('omitted', () => rootFails(chartOnly(), /needs assessment-harness@1 Complete coverage of s-assess for \("demo-model\/DemoAssessment@0.1", "P1"\)/));
+    it('wrong subject', () => rootFails([...chartOnly(), { ...harnessStmt(), subject: 'P2' }], /needs assessment-harness@1 Complete coverage/));
+    it('wrong record type', () => rootFails([...chartOnly(), { ...harnessStmt(), recordType: 'demo-model/Other@0.1' }], /needs assessment-harness@1 Complete coverage/));
+    it('malformed (Incomplete)', () => rootFails([...chartOnly(), { ...harnessStmt(), status: 'Incomplete' }], /well-formed Complete statement/));
+    it('valid empty-channel root: registered with its chart statements intact', () => {
+      expect(request('G').code).toBe(0);
+      expect(read(join(state, 'snapshots', 'snap-1.json')).coverage).toStrictEqual(start.coverage);
+    });
   });
   it('root rule: a starting scenario with an answer-channel record is a configuration error', () => {
     const rec = { key: { source: 's-assess', localId: 'x' }, revision: '1' };

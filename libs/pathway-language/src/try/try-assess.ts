@@ -20,6 +20,7 @@
  * On any exit other than 0, no file is written or changed.
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
+import { randomBytes } from 'node:crypto';
 import { join, resolve } from 'node:path';
 import {
   AssessmentConversionConfigurationError,
@@ -187,7 +188,13 @@ function request(argv: readonly string[], cwd: string): Out {
   const snapshotId = input.snapshot.id;
   if (typeof snapshotId !== 'string' || snapshotId.length === 0) fail('scenario snapshot must be a non-empty string');
   if (revisions.some((r) => isObject(r) && isObject(r.key) && r.key.source === RESPONSE_SOURCE)) fail('the root snapshot must contain no s-assess (answer-channel) record: B2b-P7 root case');
-  checkStatements(statements, snapshotId as string, fail);
+  // B2b §4: harness coverage on every snapshot, snap-1 included. The root's answer channel is empty
+  // (checked above), so a Complete statement for the selected query's cell is true; it must be supplied.
+  const harnessCells = checkStatements(statements, snapshotId as string, fail);
+  const recordType = (pkg.declarations.find((d) => d.id === queryId) as { contract?: { recordType?: unknown } } | undefined)?.contract?.recordType;
+  if (typeof recordType === 'string' && !harnessCells.has(JSON.stringify([recordType, input.subject]))) {
+    fail(`the root snapshot ${JSON.stringify(snapshotId)} needs ${HARNESS_ATTESTOR} Complete coverage of s-assess for (${JSON.stringify(recordType)}, ${JSON.stringify(input.subject)}): B2b §4, every snapshot including the root`);
+  }
   const contentDigest = structuredDigest({ scheme: SNAPSHOT_CONTENT_SCHEME, revisions, retractions, ...statements } as unknown as { scheme: string } & Obj, 'snapshot content', fail);
 
   // The engine, on the selected query only.
@@ -277,7 +284,6 @@ function respond(argv: readonly string[], cwd: string): Out {
       throw new AssessInputError(`chart statement ${JSON.stringify(s.id)} names the answer channel; the runner (harness) states it after the integrity check`);
     }
   }
-  if (existsSync(f.snapshot(nextId))) throw new AssessInputError(`a snapshot file for ${JSON.stringify(nextId)} already exists; existing snapshots are never overwritten`);
   const compiled = compileOnce(a.get('--program'), cwd);
   if ('refused' in compiled) return compiled.refused;
   const pkg = compiled.pkg;
@@ -297,6 +303,10 @@ function respond(argv: readonly string[], cwd: string): Out {
     return { code: ASSESS_EXIT.notRecorded, stdout: a.json ? json({ runner: 'nonclinical-ppl-try-assess-v0', command: 'respond', exitCode: ASSESS_EXIT.notRecorded, outcome: result.outcome, response: result, duplicateOf }) : text, stderr: '' };
   }
 
+  // Only an accepted response writes, so only it can collide with an existing file (a duplicate or
+  // rejection writes nothing and is reported whatever --next-snapshot names).
+  if (existsSync(f.snapshot(nextId))) throw new AssessInputError(`a snapshot file for ${JSON.stringify(nextId)} already exists; existing snapshots are never overwritten`);
+
   // Accepted. The harness's answer-channel statements, one per (recordType, subject) cell of the
   // child's s-assess records; B6 relies on them only after its answer-channel check (B2b-P4).
   const query = result.needKey.query.id;
@@ -312,18 +322,16 @@ function respond(argv: readonly string[], cwd: string): Out {
 
   // Write last: the new snapshot file (never an existing one), then the registry atomically.
   const childPath = f.snapshot(nextId);
-  const tmp = `${f.registry}.tmp`;
+  const tmp = `${f.registry}.${process.pid}.${randomBytes(6).toString('hex')}.tmp`;
+  const created: string[] = []; // only paths this invocation created exclusively ('wx') are ever removed
   try {
     writeFileSync(childPath, json(scenarioFile(`Snapshot ${nextId}: ${headId} plus accepted response ${result.responseId} to ${result.requestId}.`, (parentFile as Json).context as Json, transition)), { flag: 'wx' });
-    try {
-      writeFileSync(tmp, json(transition.registry), { flag: 'wx' });
-      renameSync(tmp, f.registry);
-    } catch (e) {
-      unlinkSync(childPath);
-      if (existsSync(tmp)) unlinkSync(tmp);
-      throw e;
-    }
+    created.push(childPath);
+    writeFileSync(tmp, json(transition.registry), { flag: 'wx' });
+    created.push(tmp);
+    renameSync(tmp, f.registry);
   } catch (e) {
+    for (const path of created.reverse()) if (existsSync(path)) unlinkSync(path);
     throw new AssessInputError(`cannot write the new snapshot (${(e as NodeJS.ErrnoException).code ?? 'error'}); nothing was kept`);
   }
 
