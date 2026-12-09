@@ -1,0 +1,3715 @@
+{
+  "summary": {
+    "total": 120,
+    "pass": 120,
+    "fail": 0,
+    "cliCalls": 191,
+    "runner": "npm run -s try:ppl --"
+  },
+  "results": [
+    {
+      "pa": "PA-001",
+      "program": "G",
+      "variant": "request from N (W0)",
+      "requirement": "A3 PA-001; B2b §8 W0; B1-P1",
+      "level": "CLI",
+      "expected": {
+        "exit": 0,
+        "outcome": "requested",
+        "finding": {
+          "value": "Unknown",
+          "causes": [
+            "Missing"
+          ]
+        },
+        "query": {
+          "status": "Unresolved",
+          "causes": [
+            "Missing"
+          ]
+        },
+        "need": {
+          "kind": "evidence",
+          "causes": [
+            "Missing"
+          ]
+        },
+        "package": "trial.gerd.synthetic-assessment",
+        "contractPrefix": "5177d1e2",
+        "descriptorPrefix": "7dcc3fde",
+        "originSnapshot": "snap-1",
+        "answers": [
+          "affirmed",
+          "denied"
+        ],
+        "rootDigest": "5e4913a508d209a2e159343682e0d8fa92461b2d99ff6bd30cc6d066c06c5e7d",
+        "files": [
+          "registry.json",
+          "requests.json",
+          "response.json",
+          "snapshots/snap-1.json"
+        ],
+        "templateAnswer": null
+      },
+      "actual": {
+        "exit": 0,
+        "outcome": "requested",
+        "finding": {
+          "value": "Unknown",
+          "causes": [
+            "Missing"
+          ]
+        },
+        "query": {
+          "status": "Unresolved",
+          "causes": [
+            "Missing"
+          ]
+        },
+        "need": {
+          "kind": "evidence",
+          "causes": [
+            "Missing"
+          ]
+        },
+        "package": "trial.gerd.synthetic-assessment",
+        "contractPrefix": "5177d1e2",
+        "descriptorPrefix": "7dcc3fde",
+        "originSnapshot": "snap-1",
+        "answers": [
+          "affirmed",
+          "denied"
+        ],
+        "rootDigest": "5e4913a508d209a2e159343682e0d8fa92461b2d99ff6bd30cc6d066c06c5e7d",
+        "files": [
+          "registry.json",
+          "requests.json",
+          "response.json",
+          "snapshots/snap-1.json"
+        ],
+        "templateAnswer": null
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-001",
+      "program": "G",
+      "variant": "root snapshot file content = N (B2b §7 digest recomputed from file)",
+      "requirement": "B2b §7",
+      "level": "CLI",
+      "expected": "5e4913a508d209a2e159343682e0d8fa92461b2d99ff6bd30cc6d066c06c5e7d",
+      "actual": "5e4913a508d209a2e159343682e0d8fa92461b2d99ff6bd30cc6d066c06c5e7d",
+      "status": "pass"
+    },
+    {
+      "pa": "PA-001",
+      "program": "H",
+      "variant": "request from N (W0)",
+      "requirement": "A3 PA-001; B2b §8 W0; B1-P1",
+      "level": "CLI",
+      "expected": {
+        "exit": 0,
+        "outcome": "requested",
+        "finding": {
+          "value": "Unknown",
+          "causes": [
+            "Missing"
+          ]
+        },
+        "query": {
+          "status": "Unresolved",
+          "causes": [
+            "Missing"
+          ]
+        },
+        "need": {
+          "kind": "evidence",
+          "causes": [
+            "Missing"
+          ]
+        },
+        "package": "trial.uti.synthetic-symptom-absence",
+        "contractPrefix": "0168a0b2",
+        "descriptorPrefix": "407d1a0c",
+        "originSnapshot": "snap-1",
+        "answers": [
+          "affirmed",
+          "denied"
+        ],
+        "rootDigest": "5e4913a508d209a2e159343682e0d8fa92461b2d99ff6bd30cc6d066c06c5e7d",
+        "files": [
+          "registry.json",
+          "requests.json",
+          "response.json",
+          "snapshots/snap-1.json"
+        ],
+        "templateAnswer": null
+      },
+      "actual": {
+        "exit": 0,
+        "outcome": "requested",
+        "finding": {
+          "value": "Unknown",
+          "causes": [
+            "Missing"
+          ]
+        },
+        "query": {
+          "status": "Unresolved",
+          "causes": [
+            "Missing"
+          ]
+        },
+        "need": {
+          "kind": "evidence",
+          "causes": [
+            "Missing"
+          ]
+        },
+        "package": "trial.uti.synthetic-symptom-absence",
+        "contractPrefix": "0168a0b2",
+        "descriptorPrefix": "407d1a0c",
+        "originSnapshot": "snap-1",
+        "answers": [
+          "affirmed",
+          "denied"
+        ],
+        "rootDigest": "5e4913a508d209a2e159343682e0d8fa92461b2d99ff6bd30cc6d066c06c5e7d",
+        "files": [
+          "registry.json",
+          "requests.json",
+          "response.json",
+          "snapshots/snap-1.json"
+        ],
+        "templateAnswer": null
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-001",
+      "program": "H",
+      "variant": "root snapshot file content = N (B2b §7 digest recomputed from file)",
+      "requirement": "B2b §7",
+      "level": "CLI",
+      "expected": "5e4913a508d209a2e159343682e0d8fa92461b2d99ff6bd30cc6d066c06c5e7d",
+      "actual": "5e4913a508d209a2e159343682e0d8fa92461b2d99ff6bd30cc6d066c06c5e7d",
+      "status": "pass"
+    },
+    {
+      "pa": "PA-002",
+      "program": "G",
+      "variant": "answer affirmed, full snap-2 coverage (W1)",
+      "requirement": "A3 PA-002; B2b §8",
+      "level": "CLI",
+      "expected": {
+        "exit": 0,
+        "outcome": "accepted",
+        "reportedAssertion": "Affirmed",
+        "before": {
+          "finding": {
+            "value": "Unknown",
+            "causes": [
+              "Missing"
+            ]
+          },
+          "need": {
+            "kind": "evidence",
+            "causes": [
+              "Missing"
+            ]
+          }
+        },
+        "after": {
+          "finding": {
+            "value": "True"
+          },
+          "query": {
+            "status": "Known",
+            "value": true
+          },
+          "need": {
+            "kind": "none"
+          },
+          "supporting": [
+            "s-assess/983e0a0dc628214a8d2e8505ec88a4ef515e7947dd49d925e92c34a951066328@1"
+          ]
+        },
+        "provenance": [
+          {
+            "acquisition": "req-g-1",
+            "sourceRecordRef": "resp-g-1"
+          }
+        ]
+      },
+      "actual": {
+        "exit": 0,
+        "outcome": "accepted",
+        "reportedAssertion": "Affirmed",
+        "before": {
+          "finding": {
+            "value": "Unknown",
+            "causes": [
+              "Missing"
+            ]
+          },
+          "need": {
+            "kind": "evidence",
+            "causes": [
+              "Missing"
+            ]
+          }
+        },
+        "after": {
+          "finding": {
+            "value": "True"
+          },
+          "query": {
+            "status": "Known",
+            "value": true
+          },
+          "need": {
+            "kind": "none"
+          },
+          "supporting": [
+            "s-assess/983e0a0dc628214a8d2e8505ec88a4ef515e7947dd49d925e92c34a951066328@1"
+          ]
+        },
+        "provenance": [
+          {
+            "acquisition": "req-g-1",
+            "sourceRecordRef": "resp-g-1"
+          }
+        ]
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-002",
+      "program": "G",
+      "variant": "affirmed: the one new record equals the B2b §3 record",
+      "requirement": "B2b §3",
+      "level": "CLI",
+      "expected": [
+        {
+          "key": {
+            "source": "s-assess",
+            "localId": "983e0a0dc628214a8d2e8505ec88a4ef515e7947dd49d925e92c34a951066328"
+          },
+          "revision": "1",
+          "recordType": "demo-model/DemoAssessment@0.1",
+          "subject": "P1",
+          "episode": "E1",
+          "encounter": "N1",
+          "concept": {
+            "system": "demo-cs",
+            "code": "item-x"
+          },
+          "assertion": "Affirmed",
+          "assertionKind": "ClinicianDocumented",
+          "author": {
+            "actor": "synthetic-provider-1",
+            "permissions": []
+          },
+          "provenance": {
+            "acquisition": "req-g-1",
+            "sourceRecordRef": "resp-g-1"
+          }
+        }
+      ],
+      "actual": [
+        {
+          "key": {
+            "source": "s-assess",
+            "localId": "983e0a0dc628214a8d2e8505ec88a4ef515e7947dd49d925e92c34a951066328"
+          },
+          "revision": "1",
+          "recordType": "demo-model/DemoAssessment@0.1",
+          "subject": "P1",
+          "episode": "E1",
+          "encounter": "N1",
+          "concept": {
+            "system": "demo-cs",
+            "code": "item-x"
+          },
+          "assertion": "Affirmed",
+          "assertionKind": "ClinicianDocumented",
+          "author": {
+            "actor": "synthetic-provider-1",
+            "permissions": []
+          },
+          "provenance": {
+            "acquisition": "req-g-1",
+            "sourceRecordRef": "resp-g-1"
+          }
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "pa": "PA-031",
+      "program": "G",
+      "variant": "affirmed: snap-1 and root entry unchanged; snap-2 linked to snap-1 with one acceptance; no forged coverage",
+      "requirement": "A3 PA-031; B2b §6",
+      "level": "CLI",
+      "expected": {
+        "snap1Unchanged": true,
+        "requestsUnchanged": true,
+        "rootEntry": {
+          "snapshotId": "snap-1",
+          "parent": null,
+          "accepted": []
+        },
+        "child": {
+          "snapshotId": "snap-2",
+          "parent": "snap-1",
+          "accepted": [
+            [
+              "req-g-1",
+              "resp-g-1"
+            ]
+          ]
+        },
+        "coverage": [
+          [
+            "demo-adapter@1",
+            [
+              "s1",
+              "s2"
+            ],
+            "snap-2"
+          ],
+          [
+            "assessment-harness@1",
+            [
+              "s-assess"
+            ],
+            "snap-2"
+          ]
+        ],
+        "registryDigestMatchesFile": true
+      },
+      "actual": {
+        "snap1Unchanged": true,
+        "requestsUnchanged": true,
+        "rootEntry": {
+          "snapshotId": "snap-1",
+          "parent": null,
+          "accepted": []
+        },
+        "child": {
+          "snapshotId": "snap-2",
+          "parent": "snap-1",
+          "accepted": [
+            [
+              "req-g-1",
+              "resp-g-1"
+            ]
+          ]
+        },
+        "coverage": [
+          [
+            "demo-adapter@1",
+            [
+              "s1",
+              "s2"
+            ],
+            "snap-2"
+          ],
+          [
+            "assessment-harness@1",
+            [
+              "s-assess"
+            ],
+            "snap-2"
+          ]
+        ],
+        "registryDigestMatchesFile": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-002",
+      "program": "G",
+      "variant": "affirmed: snap-2 content digest = B2b §7 (harness statement ID mapped)",
+      "requirement": "B2b §7",
+      "level": "CLI",
+      "expected": "918849ab3de2e5f0a6d9857883eee0002f468eac0b89020c62c36e40474e8089",
+      "actual": "918849ab3de2e5f0a6d9857883eee0002f468eac0b89020c62c36e40474e8089",
+      "status": "pass"
+    },
+    {
+      "pa": "PA-002",
+      "program": "G",
+      "variant": "affirmed: harness statement ID as written by the runner",
+      "requirement": "B8 routine choice 5 (not a B2b requirement)",
+      "level": "CLI",
+      "expected": "cov-assess-snap-2",
+      "actual": "cov-assess-snap-2",
+      "status": "pass"
+    },
+    {
+      "pa": "PA-003",
+      "program": "G",
+      "variant": "answer denied, full snap-2 coverage (W2-G)",
+      "requirement": "A3 PA-003; B2b §8",
+      "level": "CLI",
+      "expected": {
+        "exit": 0,
+        "outcome": "accepted",
+        "reportedAssertion": "Denied",
+        "before": {
+          "finding": {
+            "value": "Unknown",
+            "causes": [
+              "Missing"
+            ]
+          },
+          "need": {
+            "kind": "evidence",
+            "causes": [
+              "Missing"
+            ]
+          }
+        },
+        "after": {
+          "finding": {
+            "value": "False"
+          },
+          "query": {
+            "status": "Known",
+            "value": false
+          },
+          "need": {
+            "kind": "none"
+          },
+          "supporting": [
+            "s-assess/983e0a0dc628214a8d2e8505ec88a4ef515e7947dd49d925e92c34a951066328@1"
+          ]
+        },
+        "provenance": [
+          {
+            "acquisition": "req-g-1",
+            "sourceRecordRef": "resp-g-1"
+          }
+        ]
+      },
+      "actual": {
+        "exit": 0,
+        "outcome": "accepted",
+        "reportedAssertion": "Denied",
+        "before": {
+          "finding": {
+            "value": "Unknown",
+            "causes": [
+              "Missing"
+            ]
+          },
+          "need": {
+            "kind": "evidence",
+            "causes": [
+              "Missing"
+            ]
+          }
+        },
+        "after": {
+          "finding": {
+            "value": "False"
+          },
+          "query": {
+            "status": "Known",
+            "value": false
+          },
+          "need": {
+            "kind": "none"
+          },
+          "supporting": [
+            "s-assess/983e0a0dc628214a8d2e8505ec88a4ef515e7947dd49d925e92c34a951066328@1"
+          ]
+        },
+        "provenance": [
+          {
+            "acquisition": "req-g-1",
+            "sourceRecordRef": "resp-g-1"
+          }
+        ]
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-003",
+      "program": "G",
+      "variant": "denied: the one new record equals the B2b §3 record",
+      "requirement": "B2b §3",
+      "level": "CLI",
+      "expected": [
+        {
+          "key": {
+            "source": "s-assess",
+            "localId": "983e0a0dc628214a8d2e8505ec88a4ef515e7947dd49d925e92c34a951066328"
+          },
+          "revision": "1",
+          "recordType": "demo-model/DemoAssessment@0.1",
+          "subject": "P1",
+          "episode": "E1",
+          "encounter": "N1",
+          "concept": {
+            "system": "demo-cs",
+            "code": "item-x"
+          },
+          "assertion": "Denied",
+          "assertionKind": "ClinicianDocumented",
+          "author": {
+            "actor": "synthetic-provider-1",
+            "permissions": []
+          },
+          "provenance": {
+            "acquisition": "req-g-1",
+            "sourceRecordRef": "resp-g-1"
+          }
+        }
+      ],
+      "actual": [
+        {
+          "key": {
+            "source": "s-assess",
+            "localId": "983e0a0dc628214a8d2e8505ec88a4ef515e7947dd49d925e92c34a951066328"
+          },
+          "revision": "1",
+          "recordType": "demo-model/DemoAssessment@0.1",
+          "subject": "P1",
+          "episode": "E1",
+          "encounter": "N1",
+          "concept": {
+            "system": "demo-cs",
+            "code": "item-x"
+          },
+          "assertion": "Denied",
+          "assertionKind": "ClinicianDocumented",
+          "author": {
+            "actor": "synthetic-provider-1",
+            "permissions": []
+          },
+          "provenance": {
+            "acquisition": "req-g-1",
+            "sourceRecordRef": "resp-g-1"
+          }
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "pa": "PA-031",
+      "program": "G",
+      "variant": "denied: snap-1 and root entry unchanged; snap-2 linked to snap-1 with one acceptance; no forged coverage",
+      "requirement": "A3 PA-031; B2b §6",
+      "level": "CLI",
+      "expected": {
+        "snap1Unchanged": true,
+        "requestsUnchanged": true,
+        "rootEntry": {
+          "snapshotId": "snap-1",
+          "parent": null,
+          "accepted": []
+        },
+        "child": {
+          "snapshotId": "snap-2",
+          "parent": "snap-1",
+          "accepted": [
+            [
+              "req-g-1",
+              "resp-g-1"
+            ]
+          ]
+        },
+        "coverage": [
+          [
+            "demo-adapter@1",
+            [
+              "s1",
+              "s2"
+            ],
+            "snap-2"
+          ],
+          [
+            "assessment-harness@1",
+            [
+              "s-assess"
+            ],
+            "snap-2"
+          ]
+        ],
+        "registryDigestMatchesFile": true
+      },
+      "actual": {
+        "snap1Unchanged": true,
+        "requestsUnchanged": true,
+        "rootEntry": {
+          "snapshotId": "snap-1",
+          "parent": null,
+          "accepted": []
+        },
+        "child": {
+          "snapshotId": "snap-2",
+          "parent": "snap-1",
+          "accepted": [
+            [
+              "req-g-1",
+              "resp-g-1"
+            ]
+          ]
+        },
+        "coverage": [
+          [
+            "demo-adapter@1",
+            [
+              "s1",
+              "s2"
+            ],
+            "snap-2"
+          ],
+          [
+            "assessment-harness@1",
+            [
+              "s-assess"
+            ],
+            "snap-2"
+          ]
+        ],
+        "registryDigestMatchesFile": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-002",
+      "program": "H",
+      "variant": "answer affirmed, full snap-2 coverage (W1-H)",
+      "requirement": "A3 PA-002; B2b §8",
+      "level": "CLI",
+      "expected": {
+        "exit": 0,
+        "outcome": "accepted",
+        "reportedAssertion": "Affirmed",
+        "before": {
+          "finding": {
+            "value": "Unknown",
+            "causes": [
+              "Missing"
+            ]
+          },
+          "need": {
+            "kind": "evidence",
+            "causes": [
+              "Missing"
+            ]
+          }
+        },
+        "after": {
+          "finding": {
+            "value": "False"
+          },
+          "query": {
+            "status": "Known",
+            "value": false
+          },
+          "need": {
+            "kind": "none"
+          },
+          "supporting": [
+            "s-assess/253d4ccde0f92f2b9be8185bfe2dac7174e01e9128865e68ab876ea5242d3ba7@1"
+          ]
+        },
+        "provenance": [
+          {
+            "acquisition": "req-h-1",
+            "sourceRecordRef": "resp-h-1"
+          }
+        ]
+      },
+      "actual": {
+        "exit": 0,
+        "outcome": "accepted",
+        "reportedAssertion": "Affirmed",
+        "before": {
+          "finding": {
+            "value": "Unknown",
+            "causes": [
+              "Missing"
+            ]
+          },
+          "need": {
+            "kind": "evidence",
+            "causes": [
+              "Missing"
+            ]
+          }
+        },
+        "after": {
+          "finding": {
+            "value": "False"
+          },
+          "query": {
+            "status": "Known",
+            "value": false
+          },
+          "need": {
+            "kind": "none"
+          },
+          "supporting": [
+            "s-assess/253d4ccde0f92f2b9be8185bfe2dac7174e01e9128865e68ab876ea5242d3ba7@1"
+          ]
+        },
+        "provenance": [
+          {
+            "acquisition": "req-h-1",
+            "sourceRecordRef": "resp-h-1"
+          }
+        ]
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-002",
+      "program": "H",
+      "variant": "affirmed: the one new record equals the B2b §3 record",
+      "requirement": "B2b §3",
+      "level": "CLI",
+      "expected": [
+        {
+          "key": {
+            "source": "s-assess",
+            "localId": "253d4ccde0f92f2b9be8185bfe2dac7174e01e9128865e68ab876ea5242d3ba7"
+          },
+          "revision": "1",
+          "recordType": "demo-model/DemoAssessment@0.1",
+          "subject": "P1",
+          "episode": "E1",
+          "encounter": "N1",
+          "concept": {
+            "system": "demo-cs",
+            "code": "item-x"
+          },
+          "assertion": "Affirmed",
+          "assertionKind": "ClinicianDocumented",
+          "author": {
+            "actor": "synthetic-provider-1",
+            "permissions": []
+          },
+          "provenance": {
+            "acquisition": "req-h-1",
+            "sourceRecordRef": "resp-h-1"
+          }
+        }
+      ],
+      "actual": [
+        {
+          "key": {
+            "source": "s-assess",
+            "localId": "253d4ccde0f92f2b9be8185bfe2dac7174e01e9128865e68ab876ea5242d3ba7"
+          },
+          "revision": "1",
+          "recordType": "demo-model/DemoAssessment@0.1",
+          "subject": "P1",
+          "episode": "E1",
+          "encounter": "N1",
+          "concept": {
+            "system": "demo-cs",
+            "code": "item-x"
+          },
+          "assertion": "Affirmed",
+          "assertionKind": "ClinicianDocumented",
+          "author": {
+            "actor": "synthetic-provider-1",
+            "permissions": []
+          },
+          "provenance": {
+            "acquisition": "req-h-1",
+            "sourceRecordRef": "resp-h-1"
+          }
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "pa": "PA-031",
+      "program": "H",
+      "variant": "affirmed: snap-1 and root entry unchanged; snap-2 linked to snap-1 with one acceptance; no forged coverage",
+      "requirement": "A3 PA-031; B2b §6",
+      "level": "CLI",
+      "expected": {
+        "snap1Unchanged": true,
+        "requestsUnchanged": true,
+        "rootEntry": {
+          "snapshotId": "snap-1",
+          "parent": null,
+          "accepted": []
+        },
+        "child": {
+          "snapshotId": "snap-2",
+          "parent": "snap-1",
+          "accepted": [
+            [
+              "req-h-1",
+              "resp-h-1"
+            ]
+          ]
+        },
+        "coverage": [
+          [
+            "demo-adapter@1",
+            [
+              "s1",
+              "s2"
+            ],
+            "snap-2"
+          ],
+          [
+            "assessment-harness@1",
+            [
+              "s-assess"
+            ],
+            "snap-2"
+          ]
+        ],
+        "registryDigestMatchesFile": true
+      },
+      "actual": {
+        "snap1Unchanged": true,
+        "requestsUnchanged": true,
+        "rootEntry": {
+          "snapshotId": "snap-1",
+          "parent": null,
+          "accepted": []
+        },
+        "child": {
+          "snapshotId": "snap-2",
+          "parent": "snap-1",
+          "accepted": [
+            [
+              "req-h-1",
+              "resp-h-1"
+            ]
+          ]
+        },
+        "coverage": [
+          [
+            "demo-adapter@1",
+            [
+              "s1",
+              "s2"
+            ],
+            "snap-2"
+          ],
+          [
+            "assessment-harness@1",
+            [
+              "s-assess"
+            ],
+            "snap-2"
+          ]
+        ],
+        "registryDigestMatchesFile": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-003",
+      "program": "H",
+      "variant": "answer denied, full snap-2 coverage (W2)",
+      "requirement": "A3 PA-003; B2b §8",
+      "level": "CLI",
+      "expected": {
+        "exit": 0,
+        "outcome": "accepted",
+        "reportedAssertion": "Denied",
+        "before": {
+          "finding": {
+            "value": "Unknown",
+            "causes": [
+              "Missing"
+            ]
+          },
+          "need": {
+            "kind": "evidence",
+            "causes": [
+              "Missing"
+            ]
+          }
+        },
+        "after": {
+          "finding": {
+            "value": "True"
+          },
+          "query": {
+            "status": "Known",
+            "value": true
+          },
+          "need": {
+            "kind": "none"
+          },
+          "supporting": [
+            "s-assess/253d4ccde0f92f2b9be8185bfe2dac7174e01e9128865e68ab876ea5242d3ba7@1"
+          ]
+        },
+        "provenance": [
+          {
+            "acquisition": "req-h-1",
+            "sourceRecordRef": "resp-h-1"
+          }
+        ]
+      },
+      "actual": {
+        "exit": 0,
+        "outcome": "accepted",
+        "reportedAssertion": "Denied",
+        "before": {
+          "finding": {
+            "value": "Unknown",
+            "causes": [
+              "Missing"
+            ]
+          },
+          "need": {
+            "kind": "evidence",
+            "causes": [
+              "Missing"
+            ]
+          }
+        },
+        "after": {
+          "finding": {
+            "value": "True"
+          },
+          "query": {
+            "status": "Known",
+            "value": true
+          },
+          "need": {
+            "kind": "none"
+          },
+          "supporting": [
+            "s-assess/253d4ccde0f92f2b9be8185bfe2dac7174e01e9128865e68ab876ea5242d3ba7@1"
+          ]
+        },
+        "provenance": [
+          {
+            "acquisition": "req-h-1",
+            "sourceRecordRef": "resp-h-1"
+          }
+        ]
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-003",
+      "program": "H",
+      "variant": "denied: the one new record equals the B2b §3 record",
+      "requirement": "B2b §3",
+      "level": "CLI",
+      "expected": [
+        {
+          "key": {
+            "source": "s-assess",
+            "localId": "253d4ccde0f92f2b9be8185bfe2dac7174e01e9128865e68ab876ea5242d3ba7"
+          },
+          "revision": "1",
+          "recordType": "demo-model/DemoAssessment@0.1",
+          "subject": "P1",
+          "episode": "E1",
+          "encounter": "N1",
+          "concept": {
+            "system": "demo-cs",
+            "code": "item-x"
+          },
+          "assertion": "Denied",
+          "assertionKind": "ClinicianDocumented",
+          "author": {
+            "actor": "synthetic-provider-1",
+            "permissions": []
+          },
+          "provenance": {
+            "acquisition": "req-h-1",
+            "sourceRecordRef": "resp-h-1"
+          }
+        }
+      ],
+      "actual": [
+        {
+          "key": {
+            "source": "s-assess",
+            "localId": "253d4ccde0f92f2b9be8185bfe2dac7174e01e9128865e68ab876ea5242d3ba7"
+          },
+          "revision": "1",
+          "recordType": "demo-model/DemoAssessment@0.1",
+          "subject": "P1",
+          "episode": "E1",
+          "encounter": "N1",
+          "concept": {
+            "system": "demo-cs",
+            "code": "item-x"
+          },
+          "assertion": "Denied",
+          "assertionKind": "ClinicianDocumented",
+          "author": {
+            "actor": "synthetic-provider-1",
+            "permissions": []
+          },
+          "provenance": {
+            "acquisition": "req-h-1",
+            "sourceRecordRef": "resp-h-1"
+          }
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "pa": "PA-031",
+      "program": "H",
+      "variant": "denied: snap-1 and root entry unchanged; snap-2 linked to snap-1 with one acceptance; no forged coverage",
+      "requirement": "A3 PA-031; B2b §6",
+      "level": "CLI",
+      "expected": {
+        "snap1Unchanged": true,
+        "requestsUnchanged": true,
+        "rootEntry": {
+          "snapshotId": "snap-1",
+          "parent": null,
+          "accepted": []
+        },
+        "child": {
+          "snapshotId": "snap-2",
+          "parent": "snap-1",
+          "accepted": [
+            [
+              "req-h-1",
+              "resp-h-1"
+            ]
+          ]
+        },
+        "coverage": [
+          [
+            "demo-adapter@1",
+            [
+              "s1",
+              "s2"
+            ],
+            "snap-2"
+          ],
+          [
+            "assessment-harness@1",
+            [
+              "s-assess"
+            ],
+            "snap-2"
+          ]
+        ],
+        "registryDigestMatchesFile": true
+      },
+      "actual": {
+        "snap1Unchanged": true,
+        "requestsUnchanged": true,
+        "rootEntry": {
+          "snapshotId": "snap-1",
+          "parent": null,
+          "accepted": []
+        },
+        "child": {
+          "snapshotId": "snap-2",
+          "parent": "snap-1",
+          "accepted": [
+            [
+              "req-h-1",
+              "resp-h-1"
+            ]
+          ]
+        },
+        "coverage": [
+          [
+            "demo-adapter@1",
+            [
+              "s1",
+              "s2"
+            ],
+            "snap-2"
+          ],
+          [
+            "assessment-harness@1",
+            [
+              "s-assess"
+            ],
+            "snap-2"
+          ]
+        ],
+        "registryDigestMatchesFile": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-003",
+      "program": "H",
+      "variant": "denied: snap-2 content digest = B2b §7 (harness statement ID mapped)",
+      "requirement": "B2b §7",
+      "level": "CLI",
+      "expected": {
+        "prefix": "414424b8",
+        "suffix": "6115b9c4"
+      },
+      "actual": {
+        "prefix": "414424b8",
+        "suffix": "6115b9c4"
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-003",
+      "program": "H",
+      "variant": "denied: harness statement ID as written by the runner",
+      "requirement": "B8 routine choice 5 (not a B2b requirement)",
+      "level": "CLI",
+      "expected": "cov-assess-snap-2",
+      "actual": "cov-assess-snap-2",
+      "status": "pass"
+    },
+    {
+      "pa": "PA-004",
+      "program": "G",
+      "variant": "two independent requests from N: same Need key bytes and same outputs",
+      "requirement": "A3 PA-004; need-identity",
+      "level": "CLI",
+      "expected": {
+        "sameKey": true,
+        "sameFinding": true,
+        "sameNeed": true
+      },
+      "actual": {
+        "sameKey": true,
+        "sameFinding": true,
+        "sameNeed": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-004",
+      "program": "G",
+      "variant": "after an accepted answer, snap-1 re-evaluated with the plain runner is still U(Missing)",
+      "requirement": "A3 PA-004; B2b §6 (history immutable)",
+      "level": "CLI (plain runner)",
+      "expected": {
+        "exit": 0,
+        "finding": {
+          "value": "Unknown",
+          "causes": [
+            "Missing"
+          ]
+        }
+      },
+      "actual": {
+        "exit": 0,
+        "finding": {
+          "value": "Unknown",
+          "causes": [
+            "Missing"
+          ]
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-004",
+      "program": "H",
+      "variant": "two independent requests from N: same Need key bytes and same outputs",
+      "requirement": "A3 PA-004; need-identity",
+      "level": "CLI",
+      "expected": {
+        "sameKey": true,
+        "sameFinding": true,
+        "sameNeed": true
+      },
+      "actual": {
+        "sameKey": true,
+        "sameFinding": true,
+        "sameNeed": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-004",
+      "program": "H",
+      "variant": "after an accepted answer, snap-1 re-evaluated with the plain runner is still U(Missing)",
+      "requirement": "A3 PA-004; B2b §6 (history immutable)",
+      "level": "CLI (plain runner)",
+      "expected": {
+        "exit": 0,
+        "finding": {
+          "value": "Unknown",
+          "causes": [
+            "Missing"
+          ]
+        }
+      },
+      "actual": {
+        "exit": 0,
+        "finding": {
+          "value": "Unknown",
+          "causes": [
+            "Missing"
+          ]
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-005",
+      "program": "G",
+      "variant": "affirmed, snap-2 with harness coverage only (W3)",
+      "requirement": "A3 PA-005; B2b §8 W3",
+      "level": "CLI",
+      "expected": {
+        "exit": 0,
+        "outcome": "accepted",
+        "after": {
+          "finding": {
+            "value": "Unknown",
+            "causes": [
+              "InsufficientEvidence"
+            ]
+          },
+          "query": {
+            "status": "Unresolved",
+            "causes": [
+              "InsufficientEvidence"
+            ]
+          },
+          "need": {
+            "kind": "evidence",
+            "causes": [
+              "InsufficientEvidence"
+            ]
+          },
+          "candidates": [
+            "s-assess/983e0a0dc628214a8d2e8505ec88a4ef515e7947dd49d925e92c34a951066328@1"
+          ]
+        },
+        "needKeyUnchanged": true,
+        "coverageAttestors": [
+          "assessment-harness@1"
+        ]
+      },
+      "actual": {
+        "exit": 0,
+        "outcome": "accepted",
+        "after": {
+          "finding": {
+            "value": "Unknown",
+            "causes": [
+              "InsufficientEvidence"
+            ]
+          },
+          "query": {
+            "status": "Unresolved",
+            "causes": [
+              "InsufficientEvidence"
+            ]
+          },
+          "need": {
+            "kind": "evidence",
+            "causes": [
+              "InsufficientEvidence"
+            ]
+          },
+          "candidates": [
+            "s-assess/983e0a0dc628214a8d2e8505ec88a4ef515e7947dd49d925e92c34a951066328@1"
+          ]
+        },
+        "needKeyUnchanged": true,
+        "coverageAttestors": [
+          "assessment-harness@1"
+        ]
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-005",
+      "program": "G",
+      "variant": "denied, snap-2 with harness coverage only (W3)",
+      "requirement": "A3 PA-005; B2b §8 W3",
+      "level": "CLI",
+      "expected": {
+        "exit": 0,
+        "outcome": "accepted",
+        "after": {
+          "finding": {
+            "value": "Unknown",
+            "causes": [
+              "InsufficientEvidence"
+            ]
+          },
+          "query": {
+            "status": "Unresolved",
+            "causes": [
+              "InsufficientEvidence"
+            ]
+          },
+          "need": {
+            "kind": "evidence",
+            "causes": [
+              "InsufficientEvidence"
+            ]
+          },
+          "candidates": [
+            "s-assess/983e0a0dc628214a8d2e8505ec88a4ef515e7947dd49d925e92c34a951066328@1"
+          ]
+        },
+        "needKeyUnchanged": true,
+        "coverageAttestors": [
+          "assessment-harness@1"
+        ]
+      },
+      "actual": {
+        "exit": 0,
+        "outcome": "accepted",
+        "after": {
+          "finding": {
+            "value": "Unknown",
+            "causes": [
+              "InsufficientEvidence"
+            ]
+          },
+          "query": {
+            "status": "Unresolved",
+            "causes": [
+              "InsufficientEvidence"
+            ]
+          },
+          "need": {
+            "kind": "evidence",
+            "causes": [
+              "InsufficientEvidence"
+            ]
+          },
+          "candidates": [
+            "s-assess/983e0a0dc628214a8d2e8505ec88a4ef515e7947dd49d925e92c34a951066328@1"
+          ]
+        },
+        "needKeyUnchanged": true,
+        "coverageAttestors": [
+          "assessment-harness@1"
+        ]
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-005",
+      "program": "H",
+      "variant": "affirmed, snap-2 with harness coverage only (W3)",
+      "requirement": "A3 PA-005; B2b §8 W3",
+      "level": "CLI",
+      "expected": {
+        "exit": 0,
+        "outcome": "accepted",
+        "after": {
+          "finding": {
+            "value": "Unknown",
+            "causes": [
+              "InsufficientEvidence"
+            ]
+          },
+          "query": {
+            "status": "Unresolved",
+            "causes": [
+              "InsufficientEvidence"
+            ]
+          },
+          "need": {
+            "kind": "evidence",
+            "causes": [
+              "InsufficientEvidence"
+            ]
+          },
+          "candidates": [
+            "s-assess/253d4ccde0f92f2b9be8185bfe2dac7174e01e9128865e68ab876ea5242d3ba7@1"
+          ]
+        },
+        "needKeyUnchanged": true,
+        "coverageAttestors": [
+          "assessment-harness@1"
+        ]
+      },
+      "actual": {
+        "exit": 0,
+        "outcome": "accepted",
+        "after": {
+          "finding": {
+            "value": "Unknown",
+            "causes": [
+              "InsufficientEvidence"
+            ]
+          },
+          "query": {
+            "status": "Unresolved",
+            "causes": [
+              "InsufficientEvidence"
+            ]
+          },
+          "need": {
+            "kind": "evidence",
+            "causes": [
+              "InsufficientEvidence"
+            ]
+          },
+          "candidates": [
+            "s-assess/253d4ccde0f92f2b9be8185bfe2dac7174e01e9128865e68ab876ea5242d3ba7@1"
+          ]
+        },
+        "needKeyUnchanged": true,
+        "coverageAttestors": [
+          "assessment-harness@1"
+        ]
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-005",
+      "program": "H",
+      "variant": "denied, snap-2 with harness coverage only (W3)",
+      "requirement": "A3 PA-005; B2b §8 W3",
+      "level": "CLI",
+      "expected": {
+        "exit": 0,
+        "outcome": "accepted",
+        "after": {
+          "finding": {
+            "value": "Unknown",
+            "causes": [
+              "InsufficientEvidence"
+            ]
+          },
+          "query": {
+            "status": "Unresolved",
+            "causes": [
+              "InsufficientEvidence"
+            ]
+          },
+          "need": {
+            "kind": "evidence",
+            "causes": [
+              "InsufficientEvidence"
+            ]
+          },
+          "candidates": [
+            "s-assess/253d4ccde0f92f2b9be8185bfe2dac7174e01e9128865e68ab876ea5242d3ba7@1"
+          ]
+        },
+        "needKeyUnchanged": true,
+        "coverageAttestors": [
+          "assessment-harness@1"
+        ]
+      },
+      "actual": {
+        "exit": 0,
+        "outcome": "accepted",
+        "after": {
+          "finding": {
+            "value": "Unknown",
+            "causes": [
+              "InsufficientEvidence"
+            ]
+          },
+          "query": {
+            "status": "Unresolved",
+            "causes": [
+              "InsufficientEvidence"
+            ]
+          },
+          "need": {
+            "kind": "evidence",
+            "causes": [
+              "InsufficientEvidence"
+            ]
+          },
+          "candidates": [
+            "s-assess/253d4ccde0f92f2b9be8185bfe2dac7174e01e9128865e68ab876ea5242d3ba7@1"
+          ]
+        },
+        "needKeyUnchanged": true,
+        "coverageAttestors": [
+          "assessment-harness@1"
+        ]
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-006",
+      "program": "G",
+      "variant": "affirmed: adapter supplies the old snap-1 chart statement",
+      "requirement": "A3 PA-006; B2b-P4 (never rewritten or carried); B6",
+      "level": "CLI",
+      "expected": {
+        "exit": 3,
+        "outcome": null,
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 3,
+        "outcome": null,
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-006",
+      "program": "G",
+      "variant": "affirmed: evaluator control W4 (old statement supplied in snap-2)",
+      "requirement": "B2b §8 W4",
+      "level": "evaluator control (plain runner)",
+      "expected": {
+        "exit": 0,
+        "finding": {
+          "value": "Unknown",
+          "causes": [
+            "InsufficientEvidence"
+          ]
+        },
+        "candidates": [
+          "s-assess/983e0a0dc628214a8d2e8505ec88a4ef515e7947dd49d925e92c34a951066328@1"
+        ]
+      },
+      "actual": {
+        "exit": 0,
+        "finding": {
+          "value": "Unknown",
+          "causes": [
+            "InsufficientEvidence"
+          ]
+        },
+        "candidates": [
+          "s-assess/983e0a0dc628214a8d2e8505ec88a4ef515e7947dd49d925e92c34a951066328@1"
+        ]
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-006",
+      "program": "G",
+      "variant": "denied: adapter supplies the old snap-1 chart statement",
+      "requirement": "A3 PA-006; B2b-P4 (never rewritten or carried); B6",
+      "level": "CLI",
+      "expected": {
+        "exit": 3,
+        "outcome": null,
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 3,
+        "outcome": null,
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-006",
+      "program": "G",
+      "variant": "denied: evaluator control W4 (old statement supplied in snap-2)",
+      "requirement": "B2b §8 W4",
+      "level": "evaluator control (plain runner)",
+      "expected": {
+        "exit": 0,
+        "finding": {
+          "value": "Unknown",
+          "causes": [
+            "InsufficientEvidence"
+          ]
+        },
+        "candidates": [
+          "s-assess/983e0a0dc628214a8d2e8505ec88a4ef515e7947dd49d925e92c34a951066328@1"
+        ]
+      },
+      "actual": {
+        "exit": 0,
+        "finding": {
+          "value": "Unknown",
+          "causes": [
+            "InsufficientEvidence"
+          ]
+        },
+        "candidates": [
+          "s-assess/983e0a0dc628214a8d2e8505ec88a4ef515e7947dd49d925e92c34a951066328@1"
+        ]
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-006",
+      "program": "H",
+      "variant": "affirmed: adapter supplies the old snap-1 chart statement",
+      "requirement": "A3 PA-006; B2b-P4 (never rewritten or carried); B6",
+      "level": "CLI",
+      "expected": {
+        "exit": 3,
+        "outcome": null,
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 3,
+        "outcome": null,
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-006",
+      "program": "H",
+      "variant": "affirmed: evaluator control W4 (old statement supplied in snap-2)",
+      "requirement": "B2b §8 W4",
+      "level": "evaluator control (plain runner)",
+      "expected": {
+        "exit": 0,
+        "finding": {
+          "value": "Unknown",
+          "causes": [
+            "InsufficientEvidence"
+          ]
+        },
+        "candidates": [
+          "s-assess/253d4ccde0f92f2b9be8185bfe2dac7174e01e9128865e68ab876ea5242d3ba7@1"
+        ]
+      },
+      "actual": {
+        "exit": 0,
+        "finding": {
+          "value": "Unknown",
+          "causes": [
+            "InsufficientEvidence"
+          ]
+        },
+        "candidates": [
+          "s-assess/253d4ccde0f92f2b9be8185bfe2dac7174e01e9128865e68ab876ea5242d3ba7@1"
+        ]
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-006",
+      "program": "H",
+      "variant": "denied: adapter supplies the old snap-1 chart statement",
+      "requirement": "A3 PA-006; B2b-P4 (never rewritten or carried); B6",
+      "level": "CLI",
+      "expected": {
+        "exit": 3,
+        "outcome": null,
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 3,
+        "outcome": null,
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-006",
+      "program": "H",
+      "variant": "denied: evaluator control W4 (old statement supplied in snap-2)",
+      "requirement": "B2b §8 W4",
+      "level": "evaluator control (plain runner)",
+      "expected": {
+        "exit": 0,
+        "finding": {
+          "value": "Unknown",
+          "causes": [
+            "InsufficientEvidence"
+          ]
+        },
+        "candidates": [
+          "s-assess/253d4ccde0f92f2b9be8185bfe2dac7174e01e9128865e68ab876ea5242d3ba7@1"
+        ]
+      },
+      "actual": {
+        "exit": 0,
+        "finding": {
+          "value": "Unknown",
+          "causes": [
+            "InsufficientEvidence"
+          ]
+        },
+        "candidates": [
+          "s-assess/253d4ccde0f92f2b9be8185bfe2dac7174e01e9128865e68ab876ea5242d3ba7@1"
+        ]
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-007",
+      "program": "G",
+      "variant": "affirmed: full snap-2 with the record's source replaced by undeclared provider-response",
+      "requirement": "A3 PA-007",
+      "level": "evaluator control (plain runner)",
+      "expected": {
+        "exit": 0,
+        "finding": {
+          "value": "Unknown",
+          "causes": [
+            "Missing"
+          ]
+        },
+        "candidates": []
+      },
+      "actual": {
+        "exit": 0,
+        "finding": {
+          "value": "Unknown",
+          "causes": [
+            "Missing"
+          ]
+        },
+        "candidates": []
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-007",
+      "program": "G",
+      "variant": "denied: full snap-2 with the record's source replaced by undeclared provider-response",
+      "requirement": "A3 PA-007",
+      "level": "evaluator control (plain runner)",
+      "expected": {
+        "exit": 0,
+        "finding": {
+          "value": "Unknown",
+          "causes": [
+            "Missing"
+          ]
+        },
+        "candidates": []
+      },
+      "actual": {
+        "exit": 0,
+        "finding": {
+          "value": "Unknown",
+          "causes": [
+            "Missing"
+          ]
+        },
+        "candidates": []
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-007",
+      "program": "H",
+      "variant": "affirmed: full snap-2 with the record's source replaced by undeclared provider-response",
+      "requirement": "A3 PA-007",
+      "level": "evaluator control (plain runner)",
+      "expected": {
+        "exit": 0,
+        "finding": {
+          "value": "Unknown",
+          "causes": [
+            "Missing"
+          ]
+        },
+        "candidates": []
+      },
+      "actual": {
+        "exit": 0,
+        "finding": {
+          "value": "Unknown",
+          "causes": [
+            "Missing"
+          ]
+        },
+        "candidates": []
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-007",
+      "program": "H",
+      "variant": "denied: full snap-2 with the record's source replaced by undeclared provider-response",
+      "requirement": "A3 PA-007",
+      "level": "evaluator control (plain runner)",
+      "expected": {
+        "exit": 0,
+        "finding": {
+          "value": "Unknown",
+          "causes": [
+            "Missing"
+          ]
+        },
+        "candidates": []
+      },
+      "actual": {
+        "exit": 0,
+        "finding": {
+          "value": "Unknown",
+          "causes": [
+            "Missing"
+          ]
+        },
+        "candidates": []
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-008",
+      "program": "G",
+      "variant": "W5: chart s1 Affirmed (chart Incomplete at snap-1), answer denied, full snap-2",
+      "requirement": "A3 PA-008; B2b §8 W5",
+      "level": "CLI",
+      "expected": {
+        "requestExit": 0,
+        "before": {
+          "finding": {
+            "value": "Unknown",
+            "causes": [
+              "InsufficientEvidence"
+            ]
+          },
+          "candidates": [
+            "s1/chart-r1@1"
+          ]
+        },
+        "exit": 0,
+        "outcome": "accepted",
+        "after": {
+          "finding": {
+            "value": "Unknown",
+            "causes": [
+              "Conflicting"
+            ]
+          },
+          "query": {
+            "status": "Unresolved",
+            "causes": [
+              "Conflicting"
+            ]
+          },
+          "candidates": [
+            "s-assess/983e0a0dc628214a8d2e8505ec88a4ef515e7947dd49d925e92c34a951066328@1",
+            "s1/chart-r1@1"
+          ]
+        },
+        "chartRecordKept": true
+      },
+      "actual": {
+        "requestExit": 0,
+        "before": {
+          "finding": {
+            "value": "Unknown",
+            "causes": [
+              "InsufficientEvidence"
+            ]
+          },
+          "candidates": [
+            "s1/chart-r1@1"
+          ]
+        },
+        "exit": 0,
+        "outcome": "accepted",
+        "after": {
+          "finding": {
+            "value": "Unknown",
+            "causes": [
+              "Conflicting"
+            ]
+          },
+          "query": {
+            "status": "Unresolved",
+            "causes": [
+              "Conflicting"
+            ]
+          },
+          "candidates": [
+            "s-assess/983e0a0dc628214a8d2e8505ec88a4ef515e7947dd49d925e92c34a951066328@1",
+            "s1/chart-r1@1"
+          ]
+        },
+        "chartRecordKept": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-008",
+      "program": "H",
+      "variant": "W5: chart s1 Affirmed (chart Incomplete at snap-1), answer denied, full snap-2",
+      "requirement": "A3 PA-008; B2b §8 W5",
+      "level": "CLI",
+      "expected": {
+        "requestExit": 0,
+        "before": {
+          "finding": {
+            "value": "Unknown",
+            "causes": [
+              "InsufficientEvidence"
+            ]
+          },
+          "candidates": [
+            "s1/chart-r1@1"
+          ]
+        },
+        "exit": 0,
+        "outcome": "accepted",
+        "after": {
+          "finding": {
+            "value": "Unknown",
+            "causes": [
+              "Conflicting"
+            ]
+          },
+          "query": {
+            "status": "Unresolved",
+            "causes": [
+              "Conflicting"
+            ]
+          },
+          "candidates": [
+            "s-assess/253d4ccde0f92f2b9be8185bfe2dac7174e01e9128865e68ab876ea5242d3ba7@1",
+            "s1/chart-r1@1"
+          ]
+        },
+        "chartRecordKept": true
+      },
+      "actual": {
+        "requestExit": 0,
+        "before": {
+          "finding": {
+            "value": "Unknown",
+            "causes": [
+              "InsufficientEvidence"
+            ]
+          },
+          "candidates": [
+            "s1/chart-r1@1"
+          ]
+        },
+        "exit": 0,
+        "outcome": "accepted",
+        "after": {
+          "finding": {
+            "value": "Unknown",
+            "causes": [
+              "Conflicting"
+            ]
+          },
+          "query": {
+            "status": "Unresolved",
+            "causes": [
+              "Conflicting"
+            ]
+          },
+          "candidates": [
+            "s-assess/253d4ccde0f92f2b9be8185bfe2dac7174e01e9128865e68ab876ea5242d3ba7@1",
+            "s1/chart-r1@1"
+          ]
+        },
+        "chartRecordKept": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-009",
+      "program": "G",
+      "variant": "binding subject P2",
+      "requirement": "A3 PA-009; B2a ex. 2",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "BindingMismatch",
+        "components": [
+          "subject"
+        ],
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "BindingMismatch",
+        "components": [
+          "subject"
+        ],
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-010",
+      "program": "G",
+      "variant": "binding episode E2",
+      "requirement": "A3 PA-010; B2a ex. 3",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "BindingMismatch",
+        "components": [
+          "episode"
+        ],
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "BindingMismatch",
+        "components": [
+          "episode"
+        ],
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-010",
+      "program": "G",
+      "variant": "binding encounter N2",
+      "requirement": "A3 PA-010; B2a ex. 3",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "BindingMismatch",
+        "components": [
+          "encounter"
+        ],
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "BindingMismatch",
+        "components": [
+          "encounter"
+        ],
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-009",
+      "program": "H",
+      "variant": "binding subject P2",
+      "requirement": "A3 PA-009; B2a ex. 2",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "BindingMismatch",
+        "components": [
+          "subject"
+        ],
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "BindingMismatch",
+        "components": [
+          "subject"
+        ],
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-010",
+      "program": "H",
+      "variant": "binding episode E2",
+      "requirement": "A3 PA-010; B2a ex. 3",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "BindingMismatch",
+        "components": [
+          "episode"
+        ],
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "BindingMismatch",
+        "components": [
+          "episode"
+        ],
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-010",
+      "program": "H",
+      "variant": "binding encounter N2",
+      "requirement": "A3 PA-010; B2a ex. 3",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "BindingMismatch",
+        "components": [
+          "encounter"
+        ],
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "BindingMismatch",
+        "components": [
+          "encounter"
+        ],
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-011",
+      "program": "G",
+      "variant": "full snap-2 with the response record mapped to encounter N2",
+      "requirement": "A3 PA-011",
+      "level": "evaluator control (plain runner)",
+      "expected": {
+        "exit": 0,
+        "finding": {
+          "value": "Unknown",
+          "causes": [
+            "Inadmissible"
+          ]
+        },
+        "candidates": [
+          "s-assess/983e0a0dc628214a8d2e8505ec88a4ef515e7947dd49d925e92c34a951066328@1"
+        ]
+      },
+      "actual": {
+        "exit": 0,
+        "finding": {
+          "value": "Unknown",
+          "causes": [
+            "Inadmissible"
+          ]
+        },
+        "candidates": [
+          "s-assess/983e0a0dc628214a8d2e8505ec88a4ef515e7947dd49d925e92c34a951066328@1"
+        ]
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-011",
+      "program": "H",
+      "variant": "full snap-2 with the response record mapped to encounter N2",
+      "requirement": "A3 PA-011",
+      "level": "evaluator control (plain runner)",
+      "expected": {
+        "exit": 0,
+        "finding": {
+          "value": "Unknown",
+          "causes": [
+            "Inadmissible"
+          ]
+        },
+        "candidates": [
+          "s-assess/253d4ccde0f92f2b9be8185bfe2dac7174e01e9128865e68ab876ea5242d3ba7@1"
+        ]
+      },
+      "actual": {
+        "exit": 0,
+        "finding": {
+          "value": "Unknown",
+          "causes": [
+            "Inadmissible"
+          ]
+        },
+        "candidates": [
+          "s-assess/253d4ccde0f92f2b9be8185bfe2dac7174e01e9128865e68ab876ea5242d3ba7@1"
+        ]
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-012",
+      "program": "G→H",
+      "variant": "H request ID with G's binding (W6)",
+      "requirement": "A3 PA-012; B2a ex. 4; B2b W6",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "BindingMismatch",
+        "components": [
+          "query",
+          "contractDigest",
+          "descriptorDigest"
+        ],
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "BindingMismatch",
+        "components": [
+          "query",
+          "contractDigest",
+          "descriptorDigest"
+        ],
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-012",
+      "program": "G→H",
+      "variant": "G's state and response submitted under the H program",
+      "requirement": "A3 PA-012 (no retargeting); B2a step 7",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "WrongPackage",
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "WrongPackage",
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-012",
+      "program": "H→G",
+      "variant": "G request ID with H's binding (W6)",
+      "requirement": "A3 PA-012; B2a ex. 4; B2b W6",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "BindingMismatch",
+        "components": [
+          "query",
+          "contractDigest",
+          "descriptorDigest"
+        ],
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "BindingMismatch",
+        "components": [
+          "query",
+          "contractDigest",
+          "descriptorDigest"
+        ],
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-012",
+      "program": "H→G",
+      "variant": "H's state and response submitted under the G program",
+      "requirement": "A3 PA-012 (no retargeting); B2a step 7",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "WrongPackage",
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "WrongPackage",
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-013",
+      "program": "G+H",
+      "variant": "shared snap-2 holding one Affirmed s-assess record",
+      "requirement": "A3 PA-013; B2b §8 note",
+      "level": "evaluator (plain runner)",
+      "expected": {
+        "G": "True",
+        "H": "False"
+      },
+      "actual": {
+        "G": "True",
+        "H": "False"
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-013",
+      "program": "G+H",
+      "variant": "shared snap-2 holding one Denied s-assess record",
+      "requirement": "A3 PA-013; B2b §8 note",
+      "level": "evaluator (plain runner)",
+      "expected": {
+        "G": "False",
+        "H": "True"
+      },
+      "actual": {
+        "G": "False",
+        "H": "True"
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-014c",
+      "program": "G",
+      "variant": "contract edited after issue (admissible assertionKind narrowed)",
+      "requirement": "A3 PA-014; B2a ex. 5",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "StaleContract",
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "StaleContract",
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-014q",
+      "program": "G",
+      "variant": "prompt-only edit after issue (one space appended)",
+      "requirement": "A3 PA-014; B2a ex. 6",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "StaleDescriptor",
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "StaleDescriptor",
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-014q",
+      "program": "G",
+      "variant": "assessment member removed after issue",
+      "requirement": "A3 PA-014; B2a ex. 18",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "StaleDescriptor",
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "StaleDescriptor",
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-014",
+      "program": "G",
+      "variant": "q.demo renamed q.demo2, dependents updated",
+      "requirement": "A3 PA-014; B2a ex. 17",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "QueryNotInProgram",
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "QueryNotInProgram",
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-014c",
+      "program": "H",
+      "variant": "contract edited after issue (admissible assertionKind narrowed)",
+      "requirement": "A3 PA-014; B2a ex. 5",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "StaleContract",
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "StaleContract",
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-014q",
+      "program": "H",
+      "variant": "prompt-only edit after issue (one space appended)",
+      "requirement": "A3 PA-014; B2a ex. 6",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "StaleDescriptor",
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "StaleDescriptor",
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-014q",
+      "program": "H",
+      "variant": "assessment member removed after issue",
+      "requirement": "A3 PA-014; B2a ex. 18",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "StaleDescriptor",
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "StaleDescriptor",
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-014",
+      "program": "H",
+      "variant": "q.demo renamed q.demo2, dependents updated",
+      "requirement": "A3 PA-014; B2a ex. 17",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "QueryNotInProgram",
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "QueryNotInProgram",
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-015",
+      "program": "G",
+      "variant": "answer true",
+      "requirement": "A3 PA-015; B2a ex. 7, step 14",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "AnswerNotInDescriptor",
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "AnswerNotInDescriptor",
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-015",
+      "program": "G",
+      "variant": "answer \"yes\"",
+      "requirement": "A3 PA-015; B2a ex. 7, step 14",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "AnswerNotInDescriptor",
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "AnswerNotInDescriptor",
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-015",
+      "program": "G",
+      "variant": "answer \"Affirmed\"",
+      "requirement": "A3 PA-015; B2a ex. 7, step 14",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "AnswerNotInDescriptor",
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "AnswerNotInDescriptor",
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-015",
+      "program": "G",
+      "variant": "answer 1",
+      "requirement": "A3 PA-015; B2a ex. 7, step 14",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "AnswerNotInDescriptor",
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "AnswerNotInDescriptor",
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-015",
+      "program": "G",
+      "variant": "answer null",
+      "requirement": "A3 PA-015; B2a ex. 7, step 14",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "AnswerNotInDescriptor",
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "AnswerNotInDescriptor",
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-015",
+      "program": "H",
+      "variant": "answer true",
+      "requirement": "A3 PA-015; B2a ex. 7, step 14",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "AnswerNotInDescriptor",
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "AnswerNotInDescriptor",
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-015",
+      "program": "H",
+      "variant": "answer \"yes\"",
+      "requirement": "A3 PA-015; B2a ex. 7, step 14",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "AnswerNotInDescriptor",
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "AnswerNotInDescriptor",
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-015",
+      "program": "H",
+      "variant": "answer \"Affirmed\"",
+      "requirement": "A3 PA-015; B2a ex. 7, step 14",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "AnswerNotInDescriptor",
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "AnswerNotInDescriptor",
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-015",
+      "program": "H",
+      "variant": "answer 1",
+      "requirement": "A3 PA-015; B2a ex. 7, step 14",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "AnswerNotInDescriptor",
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "AnswerNotInDescriptor",
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-015",
+      "program": "H",
+      "variant": "answer null",
+      "requirement": "A3 PA-015; B2a ex. 7, step 14",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "AnswerNotInDescriptor",
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "AnswerNotInDescriptor",
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-016",
+      "program": "G",
+      "variant": "answer member missing",
+      "requirement": "A3 PA-016; B2a §3 structure rules, ex. 8",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "malformed",
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "malformed",
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-016",
+      "program": "G",
+      "variant": "binding episode {\"unknown\":[\"Missing\"]}",
+      "requirement": "A3 PA-016; B2a §3 structure rules, ex. 8",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "malformed",
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "malformed",
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-016",
+      "program": "G",
+      "variant": "envelope tag wrong",
+      "requirement": "A3 PA-016; B2a §3 structure rules, ex. 8",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "malformed",
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "malformed",
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-016",
+      "program": "G",
+      "variant": "response file is not JSON",
+      "requirement": "B8 exit contract (input error, not an envelope outcome)",
+      "level": "CLI",
+      "expected": {
+        "exit": 2,
+        "outcome": null,
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 2,
+        "outcome": null,
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-016",
+      "program": "G",
+      "variant": "trusted snapshot file tampered (invalid harness input)",
+      "requirement": "B2a configuration-error class; B2b §7",
+      "level": "CLI",
+      "expected": {
+        "exit": 3,
+        "outcome": null,
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 3,
+        "outcome": null,
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-016",
+      "program": "H",
+      "variant": "answer member missing",
+      "requirement": "A3 PA-016; B2a §3 structure rules, ex. 8",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "malformed",
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "malformed",
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-016",
+      "program": "H",
+      "variant": "binding episode {\"unknown\":[\"Missing\"]}",
+      "requirement": "A3 PA-016; B2a §3 structure rules, ex. 8",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "malformed",
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "malformed",
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-016",
+      "program": "H",
+      "variant": "envelope tag wrong",
+      "requirement": "A3 PA-016; B2a §3 structure rules, ex. 8",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "malformed",
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "malformed",
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-016",
+      "program": "H",
+      "variant": "response file is not JSON",
+      "requirement": "B8 exit contract (input error, not an envelope outcome)",
+      "level": "CLI",
+      "expected": {
+        "exit": 2,
+        "outcome": null,
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 2,
+        "outcome": null,
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-016",
+      "program": "H",
+      "variant": "trusted snapshot file tampered (invalid harness input)",
+      "requirement": "B2a configuration-error class; B2b §7",
+      "level": "CLI",
+      "expected": {
+        "exit": 3,
+        "outcome": null,
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 3,
+        "outcome": null,
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-017",
+      "program": "G",
+      "variant": "trusted actor context grants P2 only",
+      "requirement": "A3 PA-017; B2a ex. 9",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "Unauthorized",
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "Unauthorized",
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-017",
+      "program": "G",
+      "variant": "response claims \"role\":\"provider\"",
+      "requirement": "A3 PA-017; B2a ex. 8",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "malformed",
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "malformed",
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-017",
+      "program": "H",
+      "variant": "trusted actor context grants P2 only",
+      "requirement": "A3 PA-017; B2a ex. 9",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "Unauthorized",
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "Unauthorized",
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-017",
+      "program": "H",
+      "variant": "response claims \"role\":\"provider\"",
+      "requirement": "A3 PA-017; B2a ex. 8",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "malformed",
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "malformed",
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-018",
+      "program": "G",
+      "variant": "identical command repeated (W7)",
+      "requirement": "A3 PA-018; B2a ex. 10; B2b W7",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "duplicate",
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "duplicate",
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-018",
+      "program": "G",
+      "variant": "duplicate reports the existing snapshot and record key",
+      "requirement": "B2b §5",
+      "level": "CLI",
+      "expected": {
+        "snapshot": "snap-2",
+        "record": {
+          "source": "s-assess",
+          "localId": "983e0a0dc628214a8d2e8505ec88a4ef515e7947dd49d925e92c34a951066328",
+          "revision": "1"
+        }
+      },
+      "actual": {
+        "snapshot": "snap-2",
+        "record": {
+          "source": "s-assess",
+          "localId": "983e0a0dc628214a8d2e8505ec88a4ef515e7947dd49d925e92c34a951066328",
+          "revision": "1"
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-018",
+      "program": "G",
+      "variant": "replay with a new --next-snapshot ID",
+      "requirement": "B2b W7 (no snap-3)",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "duplicate",
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "duplicate",
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-019",
+      "program": "G",
+      "variant": "same response ID, other answer",
+      "requirement": "A3 PA-019; B2a ex. 11",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "ResponseIdCollision",
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "ResponseIdCollision",
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-019",
+      "program": "G",
+      "variant": "new response ID for the answered request",
+      "requirement": "B2a ex. 12 (018/019 boundary)",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "RequestAlreadyAnswered",
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "RequestAlreadyAnswered",
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-018",
+      "program": "H",
+      "variant": "identical command repeated (W7)",
+      "requirement": "A3 PA-018; B2a ex. 10; B2b W7",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "duplicate",
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "duplicate",
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-018",
+      "program": "H",
+      "variant": "duplicate reports the existing snapshot and record key",
+      "requirement": "B2b §5",
+      "level": "CLI",
+      "expected": {
+        "snapshot": "snap-2",
+        "record": {
+          "source": "s-assess",
+          "localId": "253d4ccde0f92f2b9be8185bfe2dac7174e01e9128865e68ab876ea5242d3ba7",
+          "revision": "1"
+        }
+      },
+      "actual": {
+        "snapshot": "snap-2",
+        "record": {
+          "source": "s-assess",
+          "localId": "253d4ccde0f92f2b9be8185bfe2dac7174e01e9128865e68ab876ea5242d3ba7",
+          "revision": "1"
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-018",
+      "program": "H",
+      "variant": "replay with a new --next-snapshot ID",
+      "requirement": "B2b W7 (no snap-3)",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "duplicate",
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "duplicate",
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-019",
+      "program": "H",
+      "variant": "same response ID, other answer",
+      "requirement": "A3 PA-019; B2a ex. 11",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "ResponseIdCollision",
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "ResponseIdCollision",
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-019",
+      "program": "H",
+      "variant": "new response ID for the answered request",
+      "requirement": "B2a ex. 12 (018/019 boundary)",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "RequestAlreadyAnswered",
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "RequestAlreadyAnswered",
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-020",
+      "program": "G",
+      "variant": "request from snap-1 answered when snap-2 is current",
+      "requirement": "A3 PA-020; B2a ex. 13",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "StaleSnapshot",
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "StaleSnapshot",
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-020",
+      "program": "G",
+      "variant": "snap-2 re-presented with an extra record (W8)",
+      "requirement": "B2b §8 W8; B2a ex. 19",
+      "level": "CLI",
+      "expected": {
+        "exit": 3,
+        "outcome": null,
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 3,
+        "outcome": null,
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-020",
+      "program": "H",
+      "variant": "request from snap-1 answered when snap-2 is current",
+      "requirement": "A3 PA-020; B2a ex. 13",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "StaleSnapshot",
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "StaleSnapshot",
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-020",
+      "program": "H",
+      "variant": "snap-2 re-presented with an extra record (W8)",
+      "requirement": "B2b §8 W8; B2a ex. 19",
+      "level": "CLI",
+      "expected": {
+        "exit": 3,
+        "outcome": null,
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 3,
+        "outcome": null,
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-021",
+      "program": "G",
+      "variant": "request with unknown episode",
+      "requirement": "A3 PA-021; B1-P3",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "no-request",
+        "reason": "NeedDeferred",
+        "need": {
+          "kind": "deferred",
+          "unresolvedBindings": [
+            "episode"
+          ]
+        },
+        "stateCreated": false
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "no-request",
+        "reason": "NeedDeferred",
+        "need": {
+          "kind": "deferred",
+          "unresolvedBindings": [
+            "episode"
+          ]
+        },
+        "stateCreated": false
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-021",
+      "program": "G",
+      "variant": "request with unknown encounter",
+      "requirement": "A3 PA-021; B1-P3",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "no-request",
+        "reason": "NeedDeferred",
+        "need": {
+          "kind": "deferred",
+          "unresolvedBindings": [
+            "encounter"
+          ]
+        },
+        "stateCreated": false
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "no-request",
+        "reason": "NeedDeferred",
+        "need": {
+          "kind": "deferred",
+          "unresolvedBindings": [
+            "encounter"
+          ]
+        },
+        "stateCreated": false
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-021",
+      "program": "G",
+      "variant": "request with unknown both",
+      "requirement": "A3 PA-021; B1-P3",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "no-request",
+        "reason": "NeedDeferred",
+        "need": {
+          "kind": "deferred",
+          "unresolvedBindings": [
+            "episode",
+            "encounter"
+          ]
+        },
+        "stateCreated": false
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "no-request",
+        "reason": "NeedDeferred",
+        "need": {
+          "kind": "deferred",
+          "unresolvedBindings": [
+            "episode",
+            "encounter"
+          ]
+        },
+        "stateCreated": false
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-021",
+      "program": "G",
+      "variant": "submission while the current encounter is unknown",
+      "requirement": "B2a ex. 14, step 12",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "NoCurrentNeed",
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "NoCurrentNeed",
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-021",
+      "program": "G",
+      "variant": "NoCurrentNeed reports the deferred binding",
+      "requirement": "B2a ex. 14",
+      "level": "CLI",
+      "expected": {
+        "kind": "deferred",
+        "unresolvedBindings": [
+          "encounter"
+        ]
+      },
+      "actual": {
+        "kind": "deferred",
+        "unresolvedBindings": [
+          "encounter"
+        ]
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-021",
+      "program": "H",
+      "variant": "request with unknown episode",
+      "requirement": "A3 PA-021; B1-P3",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "no-request",
+        "reason": "NeedDeferred",
+        "need": {
+          "kind": "deferred",
+          "unresolvedBindings": [
+            "episode"
+          ]
+        },
+        "stateCreated": false
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "no-request",
+        "reason": "NeedDeferred",
+        "need": {
+          "kind": "deferred",
+          "unresolvedBindings": [
+            "episode"
+          ]
+        },
+        "stateCreated": false
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-021",
+      "program": "H",
+      "variant": "request with unknown encounter",
+      "requirement": "A3 PA-021; B1-P3",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "no-request",
+        "reason": "NeedDeferred",
+        "need": {
+          "kind": "deferred",
+          "unresolvedBindings": [
+            "encounter"
+          ]
+        },
+        "stateCreated": false
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "no-request",
+        "reason": "NeedDeferred",
+        "need": {
+          "kind": "deferred",
+          "unresolvedBindings": [
+            "encounter"
+          ]
+        },
+        "stateCreated": false
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-021",
+      "program": "H",
+      "variant": "request with unknown both",
+      "requirement": "A3 PA-021; B1-P3",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "no-request",
+        "reason": "NeedDeferred",
+        "need": {
+          "kind": "deferred",
+          "unresolvedBindings": [
+            "episode",
+            "encounter"
+          ]
+        },
+        "stateCreated": false
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "no-request",
+        "reason": "NeedDeferred",
+        "need": {
+          "kind": "deferred",
+          "unresolvedBindings": [
+            "episode",
+            "encounter"
+          ]
+        },
+        "stateCreated": false
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-021",
+      "program": "H",
+      "variant": "submission while the current encounter is unknown",
+      "requirement": "B2a ex. 14, step 12",
+      "level": "CLI",
+      "expected": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "NoCurrentNeed",
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 4,
+        "outcome": "rejected",
+        "reason": "NoCurrentNeed",
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-021",
+      "program": "H",
+      "variant": "NoCurrentNeed reports the deferred binding",
+      "requirement": "B2a ex. 14",
+      "level": "CLI",
+      "expected": {
+        "kind": "deferred",
+        "unresolvedBindings": [
+          "encounter"
+        ]
+      },
+      "actual": {
+        "kind": "deferred",
+        "unresolvedBindings": [
+          "encounter"
+        ]
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-022",
+      "program": "G",
+      "variant": "request from the clinical GERD source preview",
+      "requirement": "A3 PA-022; B1",
+      "level": "CLI",
+      "expected": {
+        "exit": 1,
+        "stateCreated": false
+      },
+      "actual": {
+        "exit": 1,
+        "stateCreated": false
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-022",
+      "program": "G",
+      "variant": "request with --preview",
+      "requirement": "B8 (preview never issues requests)",
+      "level": "CLI",
+      "expected": 2,
+      "actual": 2,
+      "status": "pass"
+    },
+    {
+      "pa": "PA-022",
+      "program": "G",
+      "variant": "respond with the source preview as the program",
+      "requirement": "A3 PA-022 (response cannot fill a hole)",
+      "level": "CLI",
+      "expected": {
+        "exit": 1,
+        "outcome": null,
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 1,
+        "outcome": null,
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-022",
+      "program": "H",
+      "variant": "request from an H copy with an applicability hole",
+      "requirement": "A3 PA-022 (\"other authored contract hole\")",
+      "level": "CLI",
+      "expected": {
+        "exit": 1,
+        "stateCreated": false
+      },
+      "actual": {
+        "exit": 1,
+        "stateCreated": false
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-031",
+      "program": "G",
+      "variant": "chart statements file states the answer channel",
+      "requirement": "B2b-P4 (harness states s-assess)",
+      "level": "CLI",
+      "expected": {
+        "exit": 2,
+        "outcome": null,
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 2,
+        "outcome": null,
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-031",
+      "program": "H",
+      "variant": "chart statements file states the answer channel",
+      "requirement": "B2b-P4 (harness states s-assess)",
+      "level": "CLI",
+      "expected": {
+        "exit": 2,
+        "outcome": null,
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 2,
+        "outcome": null,
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-032",
+      "program": "G",
+      "variant": "registry root entry given an acceptance-shaped entry by hand",
+      "requirement": "A3 PA-032; B2b root rule",
+      "level": "CLI",
+      "expected": {
+        "exit": 3,
+        "outcome": null,
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 3,
+        "outcome": null,
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    },
+    {
+      "pa": "PA-032",
+      "program": "H",
+      "variant": "registry root entry given an acceptance-shaped entry by hand",
+      "requirement": "A3 PA-032; B2b root rule",
+      "level": "CLI",
+      "expected": {
+        "exit": 3,
+        "outcome": null,
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "actual": {
+        "exit": 3,
+        "outcome": null,
+        "reason": null,
+        "stateUnchanged": true
+      },
+      "status": "pass"
+    }
+  ]
+}
