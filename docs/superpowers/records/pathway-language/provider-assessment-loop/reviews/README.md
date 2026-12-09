@@ -11,3 +11,5 @@ B8 re-review at `196356a`: F1–F3 fixed; changes-requested for F4 (partial-writ
 [C1](C1.md): changes-requested at `2f77996` for F1 (failed build can report passing stale output).
 
 [C1](C1.md) accepted on re-review at `ee56a00`; F1 fixed. C2 ready, unexecuted.
+
+[C2](C2.md) accepted at `ff828aa`; C3 ready for packet preparation, no human observations recorded.

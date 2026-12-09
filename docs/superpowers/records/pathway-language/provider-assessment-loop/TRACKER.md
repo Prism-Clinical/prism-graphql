@@ -26,8 +26,8 @@ After planning review acceptance, A0 becomes `ready`. A queued slice becomes rea
 | B7 | [Connect reevaluation](prompts/B7.md) | B6 | accepted | [B7 artifact](artifacts/B7.md); base `22246b3`; `experimentalReevaluateAssessmentTransition` (B6-verified transition + same package object, existing executor and queryNeed per side); 33 tests, package suite 1479/1479 |
 | B8 | [Trial runner response workflow](prompts/B8.md) | B7 | accepted | reviewed `4f9706c`; F1–F4 fixed; [review](reviews/B8.md), [artifact](artifacts/B8.md) |
 | C1 | [Execute both acceptance packets](prompts/C1.md) | B8 | accepted | re-reviewed `ee56a00`; F1 fixed; [review](reviews/C1.md), [artifact](artifacts/C1.md) |
-| C2 | [Controlled change isolation](prompts/C2.md) | C1 | in-review | base `cbe9cb4`; predictions `f5b694f`; [artifact](artifacts/C2.md): 171/186 match, 15 explained (K1), 0 unexplained |
-| C3 | [Independent human review](prompts/C3.md) | C2 | queued | — |
+| C2 | [Controlled change isolation](prompts/C2.md) | C1 | accepted | reviewed `ff828aa`; [review](reviews/C2.md), [artifact](artifacts/C2.md); 15 K1 mismatches explained |
+| C3 | [Independent human review](prompts/C3.md) | C2 | ready | Packet preparation ready; real reviewer required for observations; record prior C2 exposure |
 | C4 | [Choose the next capability](prompts/C4.md) | C3 | queued | — |
 
 ## Allowed transitions
@@ -81,3 +81,5 @@ C1 accepted at `ee56a00` on 2026-12-09: F1 fixed, no blocking findings. C2 is re
 C2 claimed at base `cbe9cb4` on 2026-12-09: in-progress. Predicted change matrices committed before either modified copy was run. C3 remains queued.
 
 C2 executed on 2026-12-09 ([artifact](artifacts/C2.md)): both predicted matrices run; no unexplained mismatch; in-review. C3 remains queued.
+
+C2 accepted at `ff828aa` on 2026-12-09: no blocking findings; K1 explained with predictions preserved. C3 ready for preparation, unexecuted; genuine human feedback remains required.
