@@ -27,7 +27,7 @@ After planning review acceptance, A0 becomes `ready`. A queued slice becomes rea
 | B8 | [Trial runner response workflow](prompts/B8.md) | B7 | accepted | reviewed `4f9706c`; F1–F4 fixed; [review](reviews/B8.md), [artifact](artifacts/B8.md) |
 | C1 | [Execute both acceptance packets](prompts/C1.md) | B8 | accepted | re-reviewed `ee56a00`; F1 fixed; [review](reviews/C1.md), [artifact](artifacts/C1.md) |
 | C2 | [Controlled change isolation](prompts/C2.md) | C1 | accepted | reviewed `ff828aa`; [review](reviews/C2.md), [artifact](artifacts/C2.md); 15 K1 mismatches explained |
-| C3 | [Independent human review](prompts/C3.md) | C2 | awaiting-human-review | base `a1c0eb8`; [artifact](artifacts/C3.md): packet prepared, dry run 14/14; no human participant yet |
+| C3 | [Independent human review](prompts/C3.md) | C2 | awaiting-human-review | [preparation review](reviews/C3.md) at `c7687f3`: ready for a human session, independent dry run 14/14; no human participant yet |
 | C4 | [Choose the next capability](prompts/C4.md) | C3 | queued | — |
 
 ## Allowed transitions
@@ -85,3 +85,5 @@ C2 executed on 2026-12-09 ([artifact](artifacts/C2.md)): both predicted matrices
 C2 accepted at `ff828aa` on 2026-12-09: no blocking findings; K1 explained with predictions preserved. C3 ready for preparation, unexecuted; genuine human feedback remains required.
 
 C3 packet prepared at base `a1c0eb8` on 2026-12-09 ([artifact](artifacts/C3.md)): participant and facilitator materials, answer key and agent dry run (14/14). No human participant; no observations recorded. awaiting-human-review. C4 remains queued.
+
+C3 preparation reviewed at `c7687f3` on 2026-12-09: no blocking preparation findings; independent macOS / Node 24.4.1 dry run 14/14 with byte-identical transcript. Awaiting genuine human observations; C4 remains queued. See [review](reviews/C3.md).

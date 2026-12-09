@@ -13,3 +13,5 @@ B8 re-review at `196356a`: F1–F3 fixed; changes-requested for F4 (partial-writ
 [C1](C1.md) accepted on re-review at `ee56a00`; F1 fixed. C2 ready, unexecuted.
 
 [C2](C2.md) accepted at `ff828aa`; C3 ready for packet preparation, no human observations recorded.
+
+[C3](C3.md) preparation reviewed at `c7687f3`: packet ready, verdict `awaiting-human-review`. No participant observations; C4 remains queued.
