@@ -26,7 +26,7 @@ After planning review acceptance, A0 becomes `ready`. A queued slice becomes rea
 | B7 | [Connect reevaluation](prompts/B7.md) | B6 | accepted | [B7 artifact](artifacts/B7.md); base `22246b3`; `experimentalReevaluateAssessmentTransition` (B6-verified transition + same package object, existing executor and queryNeed per side); 33 tests, package suite 1479/1479 |
 | B8 | [Trial runner response workflow](prompts/B8.md) | B7 | accepted | reviewed `4f9706c`; F1–F4 fixed; [review](reviews/B8.md), [artifact](artifacts/B8.md) |
 | C1 | [Execute both acceptance packets](prompts/C1.md) | B8 | accepted | re-reviewed `ee56a00`; F1 fixed; [review](reviews/C1.md), [artifact](artifacts/C1.md) |
-| C2 | [Controlled change isolation](prompts/C2.md) | C1 | ready | C1 accepted at `ee56a00`; not executed |
+| C2 | [Controlled change isolation](prompts/C2.md) | C1 | in-progress | base `cbe9cb4`; predictions committed before execution ([artifact](artifacts/C2.md)) |
 | C3 | [Independent human review](prompts/C3.md) | C2 | queued | — |
 | C4 | [Choose the next capability](prompts/C4.md) | C3 | queued | — |
 
@@ -77,3 +77,5 @@ C1 reviewed at `2f77996` on 2026-12-09: changes-requested for F1 (ignored build 
 C1 F1 repaired on 2026-12-09 (artifact § Repair F1); returned to in-review for re-review. C2 remains queued.
 
 C1 accepted at `ee56a00` on 2026-12-09: F1 fixed, no blocking findings. C2 is ready and unexecuted.
+
+C2 claimed at base `cbe9cb4` on 2026-12-09: in-progress. Predicted change matrices committed before either modified copy was run. C3 remains queued.
