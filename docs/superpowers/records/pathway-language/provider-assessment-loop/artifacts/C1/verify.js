@@ -12,7 +12,7 @@
  *   default  every CLI call is `npm run -s try:ppl -- …` (rebuilds each time, as documented)
  *   --dist   build once, then call `node dist/try/try-ppl.js` (same code; faster)
  * Writes results.json and results.md next to this file (deterministic: no paths, times or PIDs).
- * Exit 0 if every check matched its expectation, 1 otherwise.
+ * Exit 0 if every check matched its expectation, 1 otherwise, 2 if the --dist build failed (no cases run, no results written).
  */
 'use strict';
 const { spawnSync } = require('node:child_process');
@@ -64,7 +64,15 @@ const contentDigest = (scenario) => sha(canonical({ scheme: 'ppl-snapshot-conten
 
 // ---------- CLI driving
 
-if (FAST) spawnSync('npm', ['run', '-s', 'build'], { cwd: LIB, stdio: 'inherit' });
+if (FAST) {
+  // A failed build may leave an older dist in place; never let it stand in for the current source.
+  const b = spawnSync('npm', ['run', '-s', 'build'], { cwd: LIB, stdio: 'inherit' });
+  if (b.error || b.signal || b.status !== 0) {
+    const why = b.error ? `could not start (${b.error.code ?? b.error.message})` : b.signal ? `killed by ${b.signal}` : `exited ${b.status}`;
+    console.error(`C1: --dist build ${why}; no cases run, results not written. Fix the build or run without --dist.`);
+    process.exit(2);
+  }
+}
 let calls = 0;
 function cli(args) {
   calls++;
