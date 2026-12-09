@@ -28,7 +28,7 @@ After planning review acceptance, A0 becomes `ready`. A queued slice becomes rea
 | C1 | [Execute both acceptance packets](prompts/C1.md) | B8 | accepted | re-reviewed `ee56a00`; F1 fixed; [review](reviews/C1.md), [artifact](artifacts/C1.md) |
 | C2 | [Controlled change isolation](prompts/C2.md) | C1 | accepted | reviewed `ff828aa`; [review](reviews/C2.md), [artifact](artifacts/C2.md); 15 K1 mismatches explained |
 | C3 | [Independent human review](prompts/C3.md) | C2 | awaiting-human-review | [preparation review](reviews/C3.md) at `c7687f3`: ready for a human session, independent dry run 14/14; no human participant yet |
-| C4 | [Choose the next capability](prompts/C4.md) | C3 | queued | — |
+| C4 | [Choose the next capability](prompts/C4.md) | C2; C3 feedback when available | in-review | [Recommendation](artifacts/C4.md); owner authorized parallel planning on 2026-12-09; no new semantics accepted |
 
 ## Allowed transitions
 
@@ -87,3 +87,15 @@ C2 accepted at `ff828aa` on 2026-12-09: no blocking findings; K1 explained with 
 C3 packet prepared at base `a1c0eb8` on 2026-12-09 ([artifact](artifacts/C3.md)): participant and facilitator materials, answer key and agent dry run (14/14). No human participant; no observations recorded. awaiting-human-review. C4 remains queued.
 
 C3 preparation reviewed at `c7687f3` on 2026-12-09: no blocking preparation findings; independent macOS / Node 24.4.1 dry run 14/14 with byte-identical transcript. Awaiting genuine human observations; C4 remains queued. See [review](reviews/C3.md).
+
+Owner sequencing amendment, 2026-12-09: C4 may proceed from C2 while C3 awaits a real participant. C4's planning artifact is in-review, not self-accepted. C3 status is unchanged. See SPEC §9.
+
+## Recommendation workstream
+
+These local R IDs do not replace retained delivery stories. Only the first contract slice is specified for execution; later slices are outlined in C4 and must receive precise prompts after its contract is reviewed.
+
+| Slice | Result | Prerequisite | Status |
+|---|---|---|---|
+| [R1](prompts/R1.md) | One fixed education recommendation contract and independent cases | C4 accepted | queued |
+
+Implementation does not start merely because the planning gate was relaxed. R1's semantic proposals require review/owner resolution where they extend accepted contracts. C3 feedback remains an input throughout.

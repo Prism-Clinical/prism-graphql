@@ -79,7 +79,7 @@ Each linked prompt specifies Given → produce, work, acceptance and stop bounda
 | [C1](prompts/C1.md) | Both acceptance packets, exact coverage report | B8 |
 | [C2](prompts/C2.md) | Predicted versus actual rule-change effects | C1 |
 | [C3](prompts/C3.md) | Independent human usability observations | C2 |
-| [C4](prompts/C4.md) | One evidence-backed next capability | C3 |
+| [C4](prompts/C4.md) | One evidence-backed next capability | C2; incorporate C3 when available |
 
 The B1/B2b paper walkthrough is an independent engineering-review task, not an additional human gate. The reviewer records, for both examples, authored request → validated answer → evidence/source → new-snapshot coverage → expected result, including one rejection and one unresolved result, in `reviews/B2b.md`. B3a cannot start until that review is accepted and required owner semantic decisions are recorded. The reviewer cannot approve new semantics. C3 remains the separate human usability gate. Feedback or decisions not yet received stay pending. A reviewer can confirm existing engineering contracts without requiring redundant owner approval.
 
@@ -130,3 +130,9 @@ Review priorities: semantic contradiction and identity/evidence mismatch first; 
 The loop is ready for an experimental language trial when both examples have the specified before/after behavior, negative cases reject correctly, conflicts remain explicit, replay adds no duplicate effect, and controlled edits produce no unexplained changes in the acceptance packet.
 
 Human review is complete only after real observations are recorded. Clinical validation is complete only through its separate named adjudication process; this workstream does not confer it. C4 chooses the next capability from observed gaps, rather than automatically resuming all deferred infrastructure tasks.
+
+## 9. Parallel development amendment — 2026-12-09
+
+The owner authorized starting the source-grounded recommendation workstream while C3 is pending. C4 now depends on accepted C2 and available corpus/implementation evidence, not completion of C3. Missing human observations must be reported as missing; they are not a waiver or acceptance of C3. Later C3 findings are triaged into a bounded repair or planning change and may block work whose assumptions they invalidate.
+
+C4 may recommend and decompose the next capability. Independent review of C4 and explicit acceptance of any new semantics still precede dependent implementation. C3 remains awaiting-human-review. This amendment changes sequencing only, not clinical approval, language semantics or broader milestone status.
