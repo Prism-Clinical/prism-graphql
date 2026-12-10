@@ -96,7 +96,7 @@ These local R IDs do not replace retained delivery stories. Only the first contr
 
 | Slice | Result | Prerequisite | Status |
 |---|---|---|---|
-| [R1](prompts/R1.md) | One fixed education recommendation contract and independent cases | C4 accepted | in-review ([artifact](artifacts/R1.md); owner approved D-R1-1..7 at `9d39692`; independent review pending) |
+| [R1](prompts/R1.md) | One fixed education recommendation contract and independent cases | C4 accepted | changes-requested ([review](reviews/R1.md) at `f7b2a47`; F1 marker sets, F2 diagnostic precedence; D-R1-1..7 remain approved) |
 
 Implementation does not start merely because the planning gate was relaxed. R1's semantic proposals require review/owner resolution where they extend accepted contracts. C3 feedback remains an input throughout.
 
@@ -107,3 +107,5 @@ R1 executed at base `d79c08a` on 2026-12-09 ([artifact](artifacts/R1.md)): contr
 R1 revised on 2026-12-09 after recommendations received (artifact §9, explicitly not owner approvals): group-hole rule made consistent (only complete elements or one whole-group hole; E14–E16 reject partial groups in both modes); source-sketch prerequisites changed from `[]` to hole H-EDU-PREREQUISITES. D-R1-1..7 remain unapproved; R1 stays awaiting-decision; R2 unstarted.
 
 Owner approved D-R1-1..7 as revised at `9d39692` on 2026-12-09. Approval recorded; R1 in-review, R2 unstarted, C3 awaiting-human-review. Earlier pending-decision notes are historical.
+
+R1 reviewed at `f7b2a47`: changes-requested for two contract inconsistencies (F1 safety marker propagation, F2 hole diagnostic precedence). No new owner decision. Repair/re-review before R2; C3 remains awaiting-human-review.
