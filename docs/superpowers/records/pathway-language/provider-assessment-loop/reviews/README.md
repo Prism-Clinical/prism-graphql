@@ -19,3 +19,5 @@ B8 re-review at `196356a`: F1–F3 fixed; changes-requested for F4 (partial-writ
 [C4](C4.md) accepted for planning at `081b253` by an independent reviewer; R1 ready, unexecuted. C3 remains awaiting-human-review.
 
 [R1](R1.md): changes-requested at `f7b2a47` (contract `9d39692` plus owner approval record); two bounded wording/expectation corrections. D-R1-1..7 remain approved. R2 unstarted.
+
+[R1](R1.md) accepted on re-review at `e5c7596`: F1/F2 fixed. R2 compiler-only prompt preparation is next; implementation unstarted. C3 remains awaiting-human-review.
