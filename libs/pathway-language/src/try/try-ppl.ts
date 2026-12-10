@@ -220,6 +220,20 @@ function render(programPath: string, scenarioPath: string, description: string |
     if (o.urgency) out.push(`    urgency: ${show(o.urgency as Value)}`);
   }
 
+  const recs = decls.filter((x) => x.kind === 'Recommendation');
+  if (recs.length > 0) {
+    // R1 §3 output (normal mode only; preview packages with a Recommendation are refused). Not a Finding.
+    out.push('', 'Recommendations (an ActionProposal is not approval, an order or delivery; no safety assessment ran)');
+    for (const d of recs) {
+      const o = r.outputs[d.id] as Json;
+      const disp = o.disposition as { value: string; reason: string; qualifications: string[] };
+      out.push(`  ${d.id}  ${disp.value} / ${disp.reason}${disp.qualifications.length > 0 ? ` [${disp.qualifications.join(', ')}]` : ''}`);
+      out.push(`    action (Education, verbatim): ${JSON.stringify((o.action as { text: string }).text)}`);
+      out.push(`    I ${show((o.indication as Json).decision as Value)}, P ${show((o.prerequisites as Json).decision as Value)}, X ${show((o.exclusions as Json).decision as Value)}, base ${show(o.baseEligibility as Value)}`);
+      out.push(`    safety: ${(o.safety as { status: string }).status} under ${(o.safety as { policy: string }).policy}; review: ${o.reviewRequirement as string}; finalization: ${o.finalization as string}`);
+    }
+  }
+
   out.push('', 'Queries');
   for (const v of queryViews(r)) queryLines(v, out);
 

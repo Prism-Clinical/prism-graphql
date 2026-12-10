@@ -663,7 +663,7 @@ function recommendationSafety(a: Analysis, v: JsonValue | undefined, ptr: string
  */
 export function recommendationRefusal(p: CompiledProgram): string | null {
   const ids = p.declarations.filter((d) => d.kind === 'Recommendation').map((d) => d.id);
-  return ids.length === 0 ? null : `the package contains Recommendation declaration(s) ${ids.join(', ')}; Recommendation evaluation is not implemented, so the package is refused rather than executed without them`;
+  return ids.length === 0 ? null : `the package contains Recommendation declaration(s) ${ids.join(', ')}; Recommendation preview evaluation is not implemented, so the preview package is refused rather than executed without them`;
 }
 
 // ---------- graph

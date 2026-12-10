@@ -6,6 +6,8 @@
  * computed: this is not end-to-end pathway evaluation and evaluates no patient records.
  */
 
+import type { RecommendationReduction } from '../recommendation';
+
 /** Stage A §4.1 causes, in their canonical order. */
 export type Cause = 'Missing' | 'Conflicting' | 'Unavailable' | 'Invalid' | 'Inadmissible' | 'InsufficientEvidence';
 
@@ -46,7 +48,17 @@ export type FindingOutput = (
   | { readonly status: { readonly marker: Marker } }
 ) & { readonly urgency?: { readonly marker: Marker } };
 
-export type ProgramOutput = DecisionOutput | QueryOutput | FindingOutput;
+/**
+ * R1 §3 per-Recommendation output (normal mode, R4): declaration identity (never a patient action
+ * instance, proposal identity or approval; D-R1-2), the compiled action verbatim, and the R3
+ * reducer's result. `R` is the evaluation's reference type (fixture-ID strings or NodeRefs).
+ */
+export type RecommendationOutput<R = string> = {
+  readonly identity: { readonly package: string; readonly recommendation: string };
+  readonly action: { readonly kind: 'Education'; readonly text: string; readonly cites: readonly string[] };
+} & RecommendationReduction<R>;
+
+export type ProgramOutput = DecisionOutput | QueryOutput | FindingOutput | RecommendationOutput;
 
 /** One evaluated sub-expression, tied to its authored JSON Pointer. */
 export interface TraceStep {

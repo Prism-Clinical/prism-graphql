@@ -360,6 +360,16 @@ function acceptedText(pkg: CompiledPackage, result: { requestId: string; respons
   const after = findingLines(pkg, r.after.execution);
   lines.push('', 'Findings (before → after), from the authored criteria');
   before.forEach((b, i) => lines.push(`  ${b.trim()}\n    → ${after[i]!.trim()}`));
+  const recs = pkg.declarations.filter((d) => d.kind === 'Recommendation');
+  if (recs.length > 0) {
+    // R1 §3 dispositions, not Findings; an ActionProposal is not approval, an order or delivery.
+    const disp = (x: RawExecutionResult, id: string) => {
+      const o = (x.outputs[id] as Json).disposition as { value: string; reason: string };
+      return `${o.value} / ${o.reason}`;
+    };
+    lines.push('', 'Recommendations (before → after; not Findings, not approvals)');
+    for (const d of recs) lines.push(`  ${d.id}  ${disp(r.before.execution, d.id)} → ${disp(r.after.execution, d.id)}`);
+  }
   lines.push('', `Query ${q}: ${evidenceText(r.before.need.queryEvidence.evidence as never)} → ${evidenceText(r.after.need.queryEvidence.evidence as never)}`);
   for (const at of r.after.need.queryEvidence.trace.attribution) lines.push(`  after: ${at.cause} from ${at.stage}: ${at.reason}`);
   lines.push(`Need (current, ${q}): ${needText(r.before.need.need as never)} → ${needText(r.after.need.need as never)}  (a current Need, never a "satisfied" event)`);

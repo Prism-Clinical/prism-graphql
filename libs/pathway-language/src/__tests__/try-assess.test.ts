@@ -416,3 +416,23 @@ describe('plain try:ppl is unchanged', () => {
     expect(r.stdout).toContain('duplicate');
   });
 });
+
+describe('R4: respond shows a Recommendation before → after explicitly, never as a Finding', () => {
+  it('GERD test copy with r.demo: Unresolved → Proposed after an affirmed answer; Findings unchanged', () => {
+    // Labelled test copy of the GERD program with R1 §6.3 r.demo; the accepted file is unchanged.
+    const src = read(join(ROOT, PROGRAM.G));
+    src.nodes.push({
+      id: 'r.demo', kind: 'Recommendation', action: { kind: 'Education', text: 'Synthetic education action: NOT clinical advice' },
+      indication: { ref: 'p.demo' }, prerequisites: [], exclusions: [], safety: { policy: 'nonclinical-no-safety-checks@0' }, review: 'clinician_required',
+    });
+    const program = write('r4-test-copy.ppl.json', src);
+    expect(tryPpl('request', '--program', program, '--scenario', 'try/assess/start.json', '--query', 'q.demo', '--request-id', REQ.G, '--state', state).code).toBe(0);
+    answer('affirmed');
+    const res = respond('G', { program });
+    expect(res.code).toBe(0);
+    const findings = res.stdout.slice(res.stdout.indexOf('Findings (before → after)'), res.stdout.indexOf('Recommendations (before → after'));
+    expect(findings).toContain('f.demo');
+    expect(findings).not.toContain('r.demo');
+    expect(res.stdout).toContain('  r.demo  Unresolved / ELIGIBILITY_UNRESOLVED → Proposed / ELIGIBLE');
+  });
+});

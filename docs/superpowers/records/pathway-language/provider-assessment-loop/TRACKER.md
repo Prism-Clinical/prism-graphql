@@ -99,7 +99,7 @@ These local R IDs do not replace retained delivery stories. Only the first contr
 | [R1](prompts/R1.md) | One fixed education recommendation contract and independent cases | C4 accepted | accepted ([review](reviews/R1.md), re-review at `e5c7596`; F1/F2 fixed; D-R1-1..7 approved) |
 | [R2](prompts/R2.md) | Compiler support for the accepted Recommendation contract (no evaluation) | R1 accepted | accepted ([artifact](artifacts/R2.md); base `f03e128`; compiler only, explicit executor refusal; 1563/1563) | <!-- Reviewed at 10c44fc; see reviews/R2.md. -->
 | [R3](prompts/R3.md) | Bounded Recommendation disposition reducer over evaluated typed inputs (no program integration) | R2 accepted | accepted ([artifact](artifacts/R3.md); base `b69bcf7`; pure reducer, no executor integration; 1642/1642) | <!-- Reviewed at f84be12; see reviews/R3.md. -->
-| [R4](prompts/R4.md) | Normal-mode Recommendation integration (supplied, raw, reevaluation; preview still refused) | R3 accepted | in-progress (base `9dcd51a`) |
+| [R4](prompts/R4.md) | Normal-mode Recommendation integration (supplied, raw, reevaluation; preview still refused) | R3 accepted | in-review ([artifact](artifacts/R4.md); base `9dcd51a`; normal supplied/raw/reevaluation; preview still refused; 1741/1741) |
 
 Implementation does not start merely because the planning gate was relaxed. R1's semantic proposals require review/owner resolution where they extend accepted contracts. C3 feedback remains an input throughout.
 
@@ -130,3 +130,5 @@ R3 executed on 2026-12-10 ([artifact](artifacts/R3.md)): `experimentalReduceReco
 R3 accepted at `f84be12` on 2026-12-10 ([review](reviews/R3.md)): standalone reducer only, no blocking findings. Next is bounded integration-prompt preparation; no integration started. C3 remains awaiting-human-review.
 
 R4 claimed at base `9dcd51a` on 2026-12-10: in-progress. Prompt derived from accepted R1 §3 and the R3 review handoff. Baseline on Node v20.20.0: package suite 41 suites 1642/1642, `programs/check.py` OK, `R1/check.js` OK. Normal paths only; preview Recommendation execution stays refused; zero-query raw execution stays rejected. C3 remains awaiting-human-review.
+
+R4 executed on 2026-12-10 ([artifact](artifacts/R4.md)): normal-mode Recommendation evaluation in the shared program evaluator (components by existing expressions, applicability from the same evaluation, R3 reducer), R1 §3 output with declaration identity, action and five trace entries; supplied (fixture IDs), raw one/multi-query (NodeRefs) and assessment reevaluation. Preview Recommendation execution and zero-query raw execution still refused. R1-P01..P13, X01/X02, O01/O02 exact from R1 values; 6 fault checks detected; three R2 refusal tests and one R3 boundary test updated for the retired normal refusal. No new semantic decision. in-review; preview integration not started. C3 remains awaiting-human-review.

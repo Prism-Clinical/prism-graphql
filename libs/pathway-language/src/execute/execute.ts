@@ -9,6 +9,7 @@
 import { compiledKind, contractHoles, detach, recommendationRefusal } from '../compile/compile';
 import type { CompiledDeclaration, CompiledPackage, Expr, PreviewPackage } from '../compile/types';
 import { compareCodePoints } from '../s1/resolve';
+import { reduceRecommendation, type RecommendationReduction } from '../recommendation';
 import { projectEvidence } from './project';
 import type {
   Cause,
@@ -37,11 +38,14 @@ function idTuple(id: string): string[] {
  * (0 means the same reference); `label` is display text for trace strings only, never a key.
  */
 export interface RefOps<R> {
+  /** The R3 reducer's reference kind for this representation. */
+  readonly kind: 'fixture-ids' | 'node-refs';
   readonly compare: (a: R, b: R) => number;
   readonly label: (r: R) => string;
 }
 /** Supplied fixture-notation strings: §5.3 tuple order; the string is its own identity. */
 export const STRING_REFS: RefOps<string> = {
+  kind: 'fixture-ids',
   compare: (a, b) => {
     const x = idTuple(a);
     const y = idTuple(b);
@@ -152,7 +156,8 @@ function checkInputs(
     errors.push({ code: 'INVALID_PACKAGE', message: `expected an I1 ${kind}; got ${what}` });
     return { errors, evidence };
   }
-  const refusal = recommendationRefusal(pkg as CompiledPackage | PreviewPackage);
+  // Normal packages evaluate Recommendations (R4); preview Recommendation evaluation is not implemented.
+  const refusal = kind === 'PreviewPackage' ? recommendationRefusal(pkg as PreviewPackage) : null;
   if (refusal) {
     errors.push({ code: 'INVALID_PACKAGE', message: refusal });
     return { errors, evidence };
@@ -302,8 +307,7 @@ function evaluate<R>(pkg: CompiledPackage | PreviewPackage, evidence: ReadonlyMa
       outputs.push([d.id, decisionOutput(v, 'decision')]);
       trace.push({ output: d.id, source: `${d.location}/expr`, result: show(v), because: (steps[steps.length - 1] as TraceStep).because, steps });
     } else if (d.kind === 'Recommendation') {
-      // Every entry point refuses such a package before evaluation (recommendationRefusal).
-      throw new Error(`invariant: Recommendation ${d.id} reached the evaluator; Recommendation evaluation is not implemented`);
+      recommendation(d, pkg, values, refs, expr, show, outputs, trace);
     } else {
       const v = expr(d.status, steps);
       checkMarker(`${d.id}.status`, v);
@@ -321,6 +325,73 @@ function evaluate<R>(pkg: CompiledPackage | PreviewPackage, evidence: ReadonlyMa
     }
   }
   return { outputs, trace, attributes };
+}
+
+// ---------- Recommendation (normal mode; R1 §3, provider-assessment-loop R4)
+
+const showDecision = (v: DecisionValue) => (v.value === 'Unknown' ? `Unknown(${v.causes.join(', ')})` : v.value);
+/** R1 §3 / Stage A §8 rows, keyed by the reducer's reason (one reason per row). */
+const ROWS: { readonly [reason: string]: string } = {
+  NOT_INDICATED: 'Stage A §8 row 1: I = False → NotApplicable / NOT_INDICATED; an established exclusion stays reported on exclusions',
+  EXCLUSION_ESTABLISHED: 'Stage A §8 row 2: I ≠ False and X = True → Withheld / EXCLUSION_ESTABLISHED; Withheld is not evidence that the indication was established',
+  PREREQUISITE_UNSATISFIED: 'Stage A §8 row 3: P = False → NotApplicable / PREREQUISITE_UNSATISFIED; the indication value stays reported',
+  ELIGIBILITY_UNRESOLVED: 'Stage A §8 row 4: base eligibility Unknown → Unresolved / ELIGIBILITY_UNRESOLVED; its causes are base eligibility causes (no recommendation-level Need)',
+  ELIGIBLE: 'Stage A §8 row 9: base eligibility True, outside any choice (selected by definition) → Proposed / ELIGIBLE: an ActionProposal only, not approved, ordered, delivered or clinically cleared',
+};
+
+/**
+ * Evaluates one complete Recommendation in a normal package: its local indication and group elements
+ * with the program's own expression evaluator, the applicability from this same evaluation, then the
+ * accepted R3 reducer (all truth, aggregation and disposition logic lives there).
+ */
+function recommendation<R>(
+  d: Extract<CompiledDeclaration, { kind: 'Recommendation' }>,
+  pkg: CompiledPackage | PreviewPackage,
+  values: ReadonlyMap<string, Value<R>>,
+  refs: RefOps<R>,
+  expr: (e: Expr, steps: TraceStep[]) => Value<R>,
+  show: (v: Value<R>) => string,
+  outputs: [string, ProgramOutput][],
+  trace: TraceEntry[],
+): void {
+  // Preview packages are refused at every entry point before evaluation (recommendationRefusal).
+  if ('markers' in pkg || d.safety.kind !== 'policy' || d.prerequisites.kind !== 'elements' || d.exclusions.kind !== 'elements') {
+    throw new Error(`invariant: Recommendation ${d.id} reached the evaluator outside normal mode; preview Recommendation evaluation is not implemented`);
+  }
+  const component = (v: Value<R>) => {
+    if (v.kind !== 'decision') throw new Error(`invariant: Recommendation ${d.id} read a ${v.kind} in normal mode`);
+    const value: DecisionValue = v.value === 'Unknown' ? { value: 'Unknown', causes: v.causes } : { value: v.value };
+    return v.value === 'Unknown' ? { decision: value, candidateEvidenceIds: v.ids } : { decision: value, supportingEvidenceIds: v.ids };
+  };
+  const appId = pkg.applicabilityId;
+  const app = values.get(appId) as Value<R>;
+  const iSteps: TraceStep[] = [];
+  const local = expr(d.indication, iSteps);
+  iSteps.push({ source: d.indication.location, form: 'ref', result: show(app), uses: [appId], because: `reads ${appId}: the program applicability, bound by the compiler (D-R1-7, Stage A §6.2), not authored in this indication` });
+  const group = (g: { elements: readonly Expr[] }, steps: TraceStep[]) => g.elements.map((e) => component(expr(e, steps)));
+  const pSteps: TraceStep[] = [];
+  const ps = group(d.prerequisites, pSteps);
+  const xSteps: TraceStep[] = [];
+  const xs = group(d.exclusions, xSteps);
+  const input = { applicability: component(app), indicationLocal: component(local), prerequisites: ps, exclusions: xs, safetyPolicy: d.safety.policy };
+  const r = (reduceRecommendation as (i: unknown, k: RefOps<R>['kind']) => RecommendationReduction<R>)(input, refs.kind);
+
+  outputs.push([d.id, { identity: { package: pkg.packageId, recommendation: d.id }, action: { kind: d.action.kind, text: d.action.text, cites: d.action.cites }, ...r } as unknown as ProgramOutput]);
+  const v = (x: { decision: DecisionValue }) => showDecision(x.decision);
+  const count = (n: number) => `${n} element${n === 1 ? '' : 's'}`;
+  trace.push(
+    { output: `${d.id}.indication`, source: d.indication.location, result: v(r.indication), because: `I = all(${appId}, indication) = all(${v(r.applicability)}, ${v(r.indicationLocal)}) = ${v(r.indication)}; the applicability is bound by the compiler (D-R1-7)`, steps: iSteps },
+    { output: `${d.id}.prerequisites`, source: d.prerequisites.location, result: v(r.prerequisites), because: ps.length === 0 ? 'P = all() over the intentionally empty prerequisite group is True with empty support' : `P = all(${count(ps.length)}) = ${v(r.prerequisites)}`, steps: pSteps },
+    { output: `${d.id}.exclusions`, source: d.exclusions.location, result: v(r.exclusions), because: xs.length === 0 ? 'X = any() over the intentionally empty exclusion group is False with empty support' : `X = any(${count(xs.length)}) = ${v(r.exclusions)} (internal to the exclusion group, not an authored form)`, steps: xSteps },
+    { output: `${d.id}.baseEligibility`, source: d.location, result: showDecision(r.baseEligibility), because: `all(I, P, not X) = all(${v(r.indication)}, ${v(r.prerequisites)}, not ${v(r.exclusions)}) = ${showDecision(r.baseEligibility)}; value and causes only, evidence stays on I, P and X. Safety is not part of base eligibility`, steps: [] },
+    {
+      output: `${d.id}.disposition`,
+      source: d.location,
+      result: `${r.disposition.value} / ${r.disposition.reason}${r.disposition.qualifications.length > 0 ? ` [${r.disposition.qualifications.join(', ')}]` : ''}`,
+      because: `${ROWS[r.disposition.reason]}${r.disposition.qualifications.length > 0 ? '; INDICATION_UNRESOLVED because I is Unknown' : ''}. Safety: ${r.safety.policy} declares no checks (NoChecksDeclared); no safety assessment ran. Review: clinician required; finalization not supported`,
+      steps: [],
+    },
+  );
 }
 
 /**

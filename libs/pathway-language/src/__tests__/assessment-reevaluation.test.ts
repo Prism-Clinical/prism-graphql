@@ -300,3 +300,37 @@ describe('verified-transition, program and context binding', () => {
     expect(r.before.execution.snapshot).toBe('snap-1');
   });
 });
+
+// ---------- R4: normal reevaluation with a complete Recommendation (provider-assessment-loop R4)
+
+describe('R4: a complete Recommendation no longer blocks normal reevaluation', () => {
+  // Labelled test copy: the GERD program plus R1 §6.3 r.demo. The accepted program file is unchanged.
+  const R_DEMO = {
+    id: 'r.demo', kind: 'Recommendation', action: { kind: 'Education', text: 'Synthetic education action: NOT clinical advice' },
+    indication: { ref: 'p.demo' }, prerequisites: [], exclusions: [], safety: { policy: 'nonclinical-no-safety-checks@0' }, review: 'clinician_required',
+  };
+  const withRec = () => { const s = source('G'); s.nodes.push(R_DEMO); return compiled(s); };
+
+  it('before Missing → Unresolved; after affirmed → Proposed from the answer record; Finding and query results as without it', () => {
+    const pkg = withRec();
+    const r = run('G', transition('G', 'affirmed', loop('G', content('snap-1'), pkg)), {}, pkg);
+    const plain = run('G', transition('G', 'affirmed'));
+    const rec = (side: typeof r.before) => json(side.execution.outputs['r.demo']) as { [k: string]: any };
+    // Expected from R1 §3 / P01 and P03 with the B6 answer record as the supporting evidence.
+    expect(rec(r.before).disposition).toStrictEqual({ value: 'Unresolved', reason: 'ELIGIBILITY_UNRESOLVED', qualifications: [] });
+    expect(rec(r.before).indication).toStrictEqual({ decision: { value: 'Unknown', causes: ['Missing'] }, candidateEvidenceIds: [] });
+    expect(rec(r.after).disposition).toStrictEqual({ value: 'Proposed', reason: 'ELIGIBLE', qualifications: [] });
+    expect(rec(r.after).indication).toStrictEqual({ decision: { value: 'True' }, supportingEvidenceIds: [ref('G')] });
+    expect(rec(r.after).identity).toStrictEqual({ package: SPEC.G.package, recommendation: 'r.demo' });
+    // Each side stays bound to its own snapshot; existing outputs and the Need equal the plain program's.
+    expect([r.before.snapshot, r.after.snapshot]).toStrictEqual(['snap-1', 'snap-2']);
+    for (const side of ['before', 'after'] as const) {
+      for (const k of ['applicability', 'q.demo', 'p.demo', 'f.demo']) expect(out(r[side], k)).toStrictEqual(out(plain[side], k));
+      expect(json(r[side].need)).toStrictEqual(json(plain[side].need));
+    }
+  });
+
+  it('the package binding still holds: a transition built for the plain package is not reevaluated under the Recommendation package', () => {
+    rejects(() => run('G', transition('G', 'affirmed'), {}, withRec()), /another package object/);
+  });
+});

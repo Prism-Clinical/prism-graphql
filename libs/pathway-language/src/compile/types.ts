@@ -136,7 +136,7 @@ export interface AssessmentDescriptor {
 /**
  * A Recommendation prerequisite or exclusion group (provider-assessment-loop R1 §2, D-R1-1): complete
  * Decision elements, possibly none (`[]` is an authored statement, not a default), or one hole
- * replacing the whole group. Lowering (P = all, X = any) belongs to evaluation, not implemented here.
+ * replacing the whole group. Lowering (P = all, X = any) belongs to the R3 reducer.
  */
 export type RecommendationGroup =
   | { readonly kind: 'elements'; readonly elements: readonly Expr[]; readonly location: string }
@@ -189,8 +189,8 @@ export type CompiledDeclaration<C extends QueryContract = QueryContract> =
     }
   | {
       /**
-       * One fixed Education action (R1 §2, D-R1-1..4, D-R1-7). Compiled only: no existing entry point
-       * evaluates it, and each refuses a package that contains one. `id` (with the package ID) is the
+       * One fixed Education action (R1 §2, D-R1-1..4, D-R1-7). Evaluated in normal mode by the program
+       * evaluator through the R3 reducer (R4); preview entry points refuse a package that contains one. `id` (with the package ID) is the
        * declaration identity only, never a patient action instance, proposal or approval (D-R1-2).
        * Not referenceable: nothing reads it.
        */

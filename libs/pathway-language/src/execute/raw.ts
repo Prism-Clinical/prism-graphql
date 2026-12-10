@@ -36,7 +36,7 @@ import { queryEvidence, QueryEvidenceConfigurationError, type QueryEvidence, typ
 import { EncounterCheckConfigurationError } from '../s3/encounter';
 import { EpisodeCheckConfigurationError } from '../s3/episode';
 import { evaluateProgram, type RefOps } from './execute';
-import type { DecisionValue, FindingAttributes, Marker, TraceEntry } from './types';
+import type { DecisionValue, FindingAttributes, Marker, RecommendationOutput, TraceEntry } from './types';
 
 /** Invalid API input or unsupported program scope. Never patient uncertainty. */
 export class RawExecutionConfigurationError extends Error {}
@@ -66,7 +66,7 @@ export type RawFindingOutput = (
 ) & { readonly urgency?: { readonly marker: Marker } };
 /** The query's output is the computed evidence object itself (with `provenance` when Known). */
 export type RawQueryOutput = { readonly evidence: QueryEvidence; readonly origin: 'computed' };
-export type RawProgramOutput = RawDecisionOutput | RawFindingOutput | RawQueryOutput;
+export type RawProgramOutput = RawDecisionOutput | RawFindingOutput | RawQueryOutput | RecommendationOutput<NodeRef>;
 
 interface RawExecutionCommon {
   readonly outcome: 'Executed';
@@ -178,7 +178,7 @@ export function captureInput(input: RawExecutionInput, fail: (m: string) => neve
 
 const nodeLabel = (n: NodeRef) => `${n.revision.source}/${n.revision.localId}@${n.revision.revision}${n.digest ? `#${n.digest}` : ''}`;
 /** Structured identity (§5.3 tuple, digest included); the label is display only. */
-export const NODE_REFS: RefOps<NodeRef> = { compare: compareNodes, label: nodeLabel };
+export const NODE_REFS: RefOps<NodeRef> = { kind: 'node-refs', compare: compareNodes, label: nodeLabel };
 
 export function executeFromRawRecords(pkg: CompiledPackage, input: RawExecutionInput): RawExecutionResult {
   const fail = (m: string): never => {
@@ -187,8 +187,6 @@ export function executeFromRawRecords(pkg: CompiledPackage, input: RawExecutionI
   const kind = compiledKind(pkg);
   if (kind === 'PreviewPackage') fail('preview packages are not executed here');
   if (kind !== 'CompiledPackage') fail('expected a CompiledPackage produced by experimentalCompile in this process');
-  const refusal = recommendationRefusal(pkg);
-  if (refusal) fail(refusal);
   if (input === null || typeof input !== 'object') fail('input must be an object');
   const extra = Object.keys(input).filter((k) => !RUNTIME_FIELDS.includes(k));
   // In particular a query, supplied results, evidence, decisions, stage results, IDs or authored settings.

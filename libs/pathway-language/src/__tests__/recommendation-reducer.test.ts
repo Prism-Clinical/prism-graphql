@@ -295,7 +295,7 @@ describe('ownership and immutability', () => {
 });
 
 describe('boundary: the reducer is not program execution', () => {
-  test('existing whole-program execution still refuses a Recommendation package (R2)', () => {
+  test('whole-program execution evaluates a normal Recommendation package through the program (R4; preview stays refused)', () => {
     const src = JSON.parse(readFileSync(join(__dirname, '../../try/gerd/synthetic.ppl.json'), 'utf8'));
     src.nodes.push({
       id: 'r.demo', kind: 'Recommendation', action: { kind: 'Education', text: 'Synthetic education action: NOT clinical advice' },
@@ -303,8 +303,9 @@ describe('boundary: the reducer is not program execution', () => {
     });
     const c = compile(src) as { outcome: string; package: CompiledPackage };
     expect(c.outcome).toBe('Compiled');
+    // No supplied result for q.demo is still an input error, never a skipped Recommendation.
     const r = experimentalExecuteWithSuppliedQueryResults(c.package, new Map());
     expect(r.outcome).toBe('ExecutionInputError');
-    expect((r as unknown as { errors: { code: string; message: string }[] }).errors[0]?.message).toMatch(/Recommendation evaluation is not implemented/);
+    expect((r as unknown as { errors: { code: string }[] }).errors.map((e) => e.code)).toStrictEqual(['MISSING_QUERY_RESULT']);
   });
 });

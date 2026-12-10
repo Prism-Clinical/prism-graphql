@@ -225,3 +225,35 @@ describe('try:ppl reads the files on every run (the guide exercises)', () => {
     expect(r.stdout).toContain('  f.demo  Unknown(Inadmissible):');
   });
 });
+
+describe('R4: the runner shows a normal Recommendation explicitly, never as a Finding', () => {
+  const ROOT_DIR = join(__dirname, '../..');
+  const dir = mkdtempSync(join(tmpdir(), 'r4-try-'));
+  afterAll(() => rmSync(dir, { recursive: true, force: true }));
+  // Labelled test copy of the GERD program with R1 §6.3 r.demo; the accepted file is unchanged.
+  const src = JSON.parse(readFileSync(join(ROOT_DIR, 'try/gerd/synthetic.ppl.json'), 'utf8'));
+  src.nodes.push({
+    id: 'r.demo', kind: 'Recommendation', action: { kind: 'Education', text: 'Synthetic education action: NOT clinical advice' },
+    indication: { ref: 'p.demo' }, prerequisites: [], exclusions: [], safety: { policy: 'nonclinical-no-safety-checks@0' }, review: 'clinician_required',
+  });
+  const program = join(dir, 'r4-test-copy.ppl.json');
+  writeFileSync(program, JSON.stringify(src));
+  const scenarioPath = join(ROOT_DIR, 'try/gerd/scenarios/affirmed.json');
+
+  it('normal: exit 0, a Recommendations section with the disposition and NoChecksDeclared; Findings list only f.demo', () => {
+    const r = run(['--program', program, '--scenario', scenarioPath], ROOT_DIR);
+    expect(r.code).toBe(EXIT.evaluated);
+    const findings = r.stdout.slice(r.stdout.indexOf('\nFindings\n'), r.stdout.indexOf('\nRecommendations'));
+    expect(findings).toContain('f.demo');
+    expect(findings).not.toContain('r.demo');
+    expect(r.stdout).toContain('  r.demo  Proposed / ELIGIBLE');
+    expect(r.stdout).toContain('safety: NoChecksDeclared under nonclinical-no-safety-checks@0; review: Clinician; finalization: NotSupported');
+    expect(r.stdout).toContain('r.demo.disposition  /nodes/3  Proposed / ELIGIBLE');
+  });
+
+  it('preview: still refused (exit 3)', () => {
+    const r = run(['--program', program, '--scenario', scenarioPath, '--preview'], ROOT_DIR);
+    expect(r.code).toBe(EXIT.configuration);
+    expect(r.stderr).toMatch(/Recommendation preview evaluation is not implemented/);
+  });
+});
