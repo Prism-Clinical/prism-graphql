@@ -6,7 +6,7 @@
  * (S1–S6), reads no patient record and generates no Need. Pure: no I/O, no clock, no input
  * mutation; results are detached and deep-frozen like compiler results.
  */
-import { compiledKind, contractHoles, detach } from '../compile/compile';
+import { compiledKind, contractHoles, detach, recommendationRefusal } from '../compile/compile';
 import type { CompiledDeclaration, CompiledPackage, Expr, PreviewPackage } from '../compile/types';
 import { compareCodePoints } from '../s1/resolve';
 import { projectEvidence } from './project';
@@ -137,6 +137,11 @@ function checkInputs(
     const p = pkg as { outcome?: unknown } | null;
     const what = produced ? `an I1 ${produced}` : p && typeof p === 'object' && 'outcome' in p ? `a compile result (${String(p.outcome)}), not a package` : 'an object the I1 compiler did not produce';
     errors.push({ code: 'INVALID_PACKAGE', message: `expected an I1 ${kind}; got ${what}` });
+    return { errors, evidence };
+  }
+  const refusal = recommendationRefusal(pkg as CompiledPackage | PreviewPackage);
+  if (refusal) {
+    errors.push({ code: 'INVALID_PACKAGE', message: refusal });
     return { errors, evidence };
   }
   if (!(supplied instanceof Map)) {
@@ -285,6 +290,9 @@ function evaluate<R>(pkg: CompiledPackage | PreviewPackage, evidence: ReadonlyMa
       checkMarker(d.id, v);
       outputs.push([d.id, decisionOutput(v, 'decision')]);
       trace.push({ output: d.id, source: `${d.location}/expr`, result: show(v), because: (steps[steps.length - 1] as TraceStep).because, steps });
+    } else if (d.kind === 'Recommendation') {
+      // Every entry point refuses such a package before evaluation (recommendationRefusal).
+      throw new Error(`invariant: Recommendation ${d.id} reached the evaluator; Recommendation evaluation is not implemented`);
     } else {
       const v = expr(d.status, steps);
       checkMarker(`${d.id}.status`, v);

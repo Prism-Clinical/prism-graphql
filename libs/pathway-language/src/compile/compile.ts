@@ -29,6 +29,8 @@ import type {
   PreviewCompileResult,
   PreviewMarker,
   QueryContract,
+  RecommendationGroup,
+  RecommendationSafety,
   ValueType,
 } from './types';
 
@@ -52,7 +54,9 @@ const EPISODE_RULE = { eq: [{ field: ['c', 'episode'] }, { ref: 'ctx.episode' }]
 const KNOWN_FORMS = new Set(['ref', 'evidenceValue', 'all', 'any', 'not', 'eq', 'in', 'field', 'enum', 'hole', 'call']);
 /** Stage A §5 kinds outside this subset (UNSUPPORTED_CONSTRUCT, not unknown). */
 const KNOWN_KINDS = new Set(['EvidenceQuery', 'Predicate', 'Finding', 'EvidenceReference', 'DerivedValue', 'Recommendation', 'Choice', 'Need', 'Group']);
-const NODE_KINDS = new Set(['EvidenceQuery', 'Predicate', 'Finding']);
+const NODE_KINDS = new Set(['EvidenceQuery', 'Predicate', 'Finding', 'Recommendation']);
+/** R1 §2 / D-R1-3: the only declarable safety policy, a nonclinical statement that no checks are declared. */
+const NO_SAFETY_CHECKS = 'nonclinical-no-safety-checks@0';
 
 // ---------- helpers
 
@@ -96,7 +100,7 @@ function register<R extends { package?: object }>(r: R, kind: 'CompiledPackage' 
 }
 const SAME_EPISODE = canon(EPISODE_RULE);
 
-type Target = { kind: 'Decision' | 'Evidence<Boolean>' | 'Finding' | 'Reference' } | 'ambiguous';
+type Target = { kind: 'Decision' | 'Evidence<Boolean>' | 'Finding' | 'Recommendation' | 'Reference' } | 'ambiguous';
 type HoleType = HoleInfo['type'];
 interface Position {
   /** Hole type accepted at exactly this position (holes are top-level-only in this subset). */
@@ -211,6 +215,10 @@ class Analysis {
           this.add('UNSUPPORTED_CONSTRUCT', at(ptr, 'ref'), `a Finding ('${arg}') is not referenceable in this subset`);
           return null;
         }
+        if (target.kind === 'Recommendation') {
+          this.add('UNSUPPORTED_CONSTRUCT', at(ptr, 'ref'), `a Recommendation ('${arg}') is not referenceable`);
+          return null;
+        }
         const byRead = this.refs.get(reader) ?? new Map<string, string[]>();
         byRead.set(arg, [...(byRead.get(arg) ?? []), ptr]);
         this.refs.set(reader, byRead);
@@ -248,7 +256,8 @@ class Analysis {
       }
       case 'hole': {
         if (!pos.holeType) {
-          this.add('UNSUPPORTED_CONSTRUCT', ptr, 'holes are supported only as a whole applicability expression, query contract, criterion or urgency');
+          // Position before type (R1 §4): a hole here is unsupported whatever type it declares.
+          this.add('UNSUPPORTED_CONSTRUCT', ptr, 'holes are supported only as a whole applicability expression, query contract, criterion, urgency, or a whole Recommendation indication, group or safety');
           return null;
         }
         const id = this.hole(arg, at(ptr, 'hole'), pos.holeType);
@@ -577,6 +586,86 @@ export function contractHoles(c: QueryContract): string[] {
   return [];
 }
 
+// ---------- Recommendation members (provider-assessment-loop R1 §2; D-R1-1..4)
+
+/** The one fixed Education action: text kept verbatim (no trimming or normalization), optional cites. */
+function recommendationAction(a: Analysis, v: JsonValue | undefined, ptr: string): (CompiledDeclaration & { kind: 'Recommendation' })['action'] | null {
+  if (!isObject(v)) {
+    a.add('SOURCE_INVALID', ptr, 'action must be an object with kind and text');
+    return null;
+  }
+  const before = a.diags.length;
+  a.members(v, ptr, ['kind', 'text'], ['cites']);
+  if (has(v, 'kind')) {
+    if (typeof v['kind'] !== 'string') a.add('SOURCE_INVALID', at(ptr, 'kind'), 'action kind must be a name');
+    else if (v['kind'] !== 'Education') a.add('UNSUPPORTED_CONSTRUCT', at(ptr, 'kind'), `action kind '${v['kind']}' is outside this subset (Education only)`);
+  }
+  const text = v['text'];
+  if (has(v, 'text')) {
+    const p = at(ptr, 'text');
+    if (typeof text !== 'string') a.add('SOURCE_INVALID', p, 'text must be text');
+    else if (!identifier(text)) a.add('SOURCE_INVALID', p, 'text must not be blank');
+    else if (jsonValueProblem(text, 'text')) a.add('SOURCE_INVALID', p, 'text must be well-formed Unicode text (it contains a lone surrogate)');
+  }
+  const cites = a.cites(v, ptr);
+  return a.diags.length > before ? null : { kind: 'Education', text: text as string, cites };
+}
+
+/**
+ * A prerequisite or exclusion group: an array of complete Decision expressions (each element
+ * typed as at a Finding status: ref and all; no hole at any depth), or one whole-group hole.
+ */
+function recommendationGroup(a: Analysis, v: JsonValue | undefined, ptr: string, reader: string): RecommendationGroup | null {
+  if (Array.isArray(v)) {
+    const elements: Expr[] = [];
+    let ok = true;
+    v.forEach((e, i) => {
+      const r = a.expr(e, at(ptr, i), { holeType: null, allowEvidenceValue: false }, reader);
+      if (!r) ok = false;
+      else if (r.type !== 'Decision') {
+        a.add('TYPE_MISMATCH', at(ptr, i), `a group element must be a Decision, found ${r.type}`);
+        ok = false;
+      } else if (r.expr) elements.push(r.expr);
+    });
+    return ok ? { kind: 'elements', elements, location: ptr } : null;
+  }
+  if (isObject(v) && has(v, 'hole')) {
+    if (!a.members(v, ptr, ['hole'], [])) return null;
+    const h = a.hole(v['hole'], at(ptr, 'hole'), 'Decision');
+    return h === null ? null : { kind: 'hole', hole: h, location: at(ptr, 'hole') };
+  }
+  a.add('SOURCE_INVALID', ptr, 'a group must be an array of complete Decision expressions (possibly empty) or one whole-group hole');
+  return null;
+}
+
+function recommendationSafety(a: Analysis, v: JsonValue | undefined, ptr: string): RecommendationSafety | null {
+  if (!isObject(v)) {
+    a.add('SOURCE_INVALID', ptr, `safety must be {"policy": "${NO_SAFETY_CHECKS}"} or a whole SafetyRequirement hole`);
+    return null;
+  }
+  if (has(v, 'hole')) {
+    if (!a.members(v, ptr, ['hole'], [])) return null;
+    const h = a.hole(v['hole'], at(ptr, 'hole'), 'SafetyRequirement');
+    return h === null ? null : { kind: 'hole', hole: h, location: at(ptr, 'hole') };
+  }
+  if (!a.members(v, ptr, ['policy'], [])) return null;
+  const policy = v['policy'];
+  if (typeof policy !== 'string') a.add('SOURCE_INVALID', at(ptr, 'policy'), 'policy must be a policy ID');
+  else if (policy !== NO_SAFETY_CHECKS) a.add('UNSUPPORTED_CONSTRUCT', at(ptr, 'policy'), `only the nonclinical statement '${NO_SAFETY_CHECKS}' is supported (it declares no checks; it is not clinical clearance)`);
+  else return { kind: 'policy', policy: NO_SAFETY_CHECKS, location: ptr };
+  return null;
+}
+
+/**
+ * Why an entry point that evaluates program outputs refuses this package, or null. Recommendation
+ * evaluation is not implemented (R2 is compiler-only), so a package holding one is never executed
+ * without it: no silent skipping.
+ */
+export function recommendationRefusal(p: CompiledProgram): string | null {
+  const ids = p.declarations.filter((d) => d.kind === 'Recommendation').map((d) => d.id);
+  return ids.length === 0 ? null : `the package contains Recommendation declaration(s) ${ids.join(', ')}; Recommendation evaluation is not implemented, so the package is refused rather than executed without them`;
+}
+
 // ---------- graph
 
 function stronglyConnected(nodes: readonly string[], next: (n: string) => readonly string[]): string[][] {
@@ -729,7 +818,7 @@ function analyze(source: unknown): Result {
     } else {
       const id = o['id'];
       occurrences.set(id, [...(occurrences.get(id) ?? []), at(ptr, 'id')]);
-      kindOf.set(id, kind === '' ? 'ambiguous' : { kind: kind === 'EvidenceReference' ? 'Reference' : kind === 'EvidenceQuery' ? 'Evidence<Boolean>' : kind === 'Finding' ? 'Finding' : 'Decision' });
+      kindOf.set(id, kind === '' ? 'ambiguous' : { kind: kind === 'EvidenceReference' ? 'Reference' : kind === 'EvidenceQuery' ? 'Evidence<Boolean>' : kind === 'Finding' || kind === 'Recommendation' ? kind : 'Decision' });
     }
   }
   for (const [id, ptrs] of occurrences) {
@@ -763,6 +852,9 @@ function analyze(source: unknown): Result {
 
   // Declarations.
   const declarations = new Map<string, CompiledDeclaration>();
+  // The applicability a Recommendation is bound to; none when its ID is invalid or duplicated (already diagnosed).
+  const appTarget = isObject(app) && identifier(app['id']) ? a.names.get(app['id']) : undefined;
+  const appId = appTarget !== undefined && appTarget !== 'ambiguous' ? ((app as JsonObject)['id'] as string) : null;
   for (const { o, ptr, kind, applicability } of items) {
     const before = a.diags.length;
     const id = typeof o['id'] === 'string' ? o['id'] : '';
@@ -806,6 +898,29 @@ function analyze(source: unknown): Result {
           kind: 'EvidenceQuery', id, subject: 'patient', output: 'Evidence<Boolean>', contract,
           ...(assessment ? { assessment } : {}), cites, location: ptr,
         });
+      }
+    } else if (kind === 'Recommendation') {
+      a.members(o, ptr, [...common, 'action', 'indication', 'prerequisites', 'exclusions', 'safety', 'review'], optional);
+      const cites = a.cites(o, ptr);
+      const action = has(o, 'action') ? recommendationAction(a, o['action'], at(ptr, 'action')) : null;
+      // I_local: a complete Decision expression (ref, all) or a whole Decision hole; no evidenceValue (R1 §2).
+      const indication = has(o, 'indication') ? a.decisionField(o, 'indication', ptr, { holeType: 'Decision', allowEvidenceValue: false }, id) : null;
+      const prerequisites = has(o, 'prerequisites') ? recommendationGroup(a, o['prerequisites'], at(ptr, 'prerequisites'), id) : null;
+      const exclusions = has(o, 'exclusions') ? recommendationGroup(a, o['exclusions'], at(ptr, 'exclusions'), id) : null;
+      const safety = has(o, 'safety') ? recommendationSafety(a, o['safety'], at(ptr, 'safety')) : null;
+      if (has(o, 'review')) {
+        if (typeof o['review'] !== 'string') a.add('SOURCE_INVALID', at(ptr, 'review'), 'review must be a review requirement name');
+        else if (o['review'] !== 'clinician_required') a.add('UNSUPPORTED_CONSTRUCT', at(ptr, 'review'), "only review 'clinician_required' is supported");
+      }
+      // D-R1-7: the compiler binds the program's applicability (I = all(A, I_local), Stage A §6.2). The
+      // binding is one derived edge located at `indication`, in the same edge list as authored refs.
+      if (appId !== null && id !== '') {
+        const byRead = a.refs.get(id) ?? new Map<string, string[]>();
+        byRead.set(appId, [...(byRead.get(appId) ?? []), at(ptr, 'indication')]);
+        a.refs.set(id, byRead);
+      }
+      if (a.diags.length === before && action && indication && prerequisites && exclusions && safety) {
+        declarations.set(id, { kind: 'Recommendation', id, action, indication, prerequisites, exclusions, safety, review: 'clinician_required', cites, location: ptr });
       }
     } else {
       a.members(o, ptr, [...common, 'status', 'label'], [...optional, 'heading', 'urgency']);
@@ -903,6 +1018,28 @@ function markers(p: CompiledProgram): PreviewMarker[] {
     if (holes.size > 0) out.push({ output, holes: [...holes].sort(compareCodePoints) });
   };
   for (const d of p.declarations) {
+    if (d.kind === 'Recommendation') {
+      // R1 §4 (D-R1-6): FP §7 per component; the applicability marks the indication; a safety hole
+      // marks only the disposition. Nothing reads a Recommendation, so no mark is stored for it.
+      const indication = new Set(marks.get(p.applicabilityId) ?? []);
+      collect(d.indication, indication);
+      const group = (g: RecommendationGroup) => {
+        const s = new Set<string>();
+        if (g.kind === 'hole') s.add(g.hole);
+        else g.elements.forEach((e) => collect(e, s));
+        return s;
+      };
+      const prerequisites = group(d.prerequisites);
+      const exclusions = group(d.exclusions);
+      const base = new Set([...indication, ...prerequisites, ...exclusions]);
+      const disposition = new Set([...base, ...(d.safety.kind === 'hole' ? [d.safety.hole] : [])]);
+      emit(`${d.id}.indication`, indication);
+      emit(`${d.id}.prerequisites`, prerequisites);
+      emit(`${d.id}.exclusions`, exclusions);
+      emit(`${d.id}.baseEligibility`, base);
+      emit(`${d.id}.disposition`, disposition);
+      continue;
+    }
     const set = new Set<string>();
     if (d.kind === 'Predicate') collect(d.expr, set);
     else if (d.kind === 'EvidenceQuery') contractHoles(d.contract).forEach((h) => set.add(h));
@@ -919,6 +1056,10 @@ function markers(p: CompiledProgram): PreviewMarker[] {
 function inspectable(p: CompiledProgram): { [output: string]: JsonValue } {
   const out: { [output: string]: JsonValue } = {};
   for (const d of [...p.declarations].sort((x, y) => compareCodePoints(x.id, y.id))) {
+    if (d.kind === 'Recommendation') {
+      out[`${d.id}.action`] = { kind: d.action.kind, text: d.action.text, cites: [...d.action.cites] };
+      continue;
+    }
     if (d.kind !== 'Finding') continue;
     out[`${d.id}.label`] = d.label;
     if (d.heading !== null) out[`${d.id}.heading`] = d.heading;

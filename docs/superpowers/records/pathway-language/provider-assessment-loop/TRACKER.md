@@ -97,7 +97,7 @@ These local R IDs do not replace retained delivery stories. Only the first contr
 | Slice | Result | Prerequisite | Status |
 |---|---|---|---|
 | [R1](prompts/R1.md) | One fixed education recommendation contract and independent cases | C4 accepted | accepted ([review](reviews/R1.md), re-review at `e5c7596`; F1/F2 fixed; D-R1-1..7 approved) |
-| [R2](prompts/R2.md) | Compiler support for the accepted Recommendation contract (no evaluation) | R1 accepted | in-progress (base `f03e128`) |
+| [R2](prompts/R2.md) | Compiler support for the accepted Recommendation contract (no evaluation) | R1 accepted | in-review ([artifact](artifacts/R2.md); base `f03e128`; compiler only, explicit executor refusal; 1563/1563) |
 
 Implementation does not start merely because the planning gate was relaxed. R1's semantic proposals require review/owner resolution where they extend accepted contracts. C3 feedback remains an input throughout.
 
@@ -116,3 +116,5 @@ R1 repaired on 2026-12-10 for review F1/F2 only (artifact §10): §5 sketch mark
 R1 accepted on independent re-review at `e5c7596` on 2026-12-10: F1/F2 fixed, no new blockers. Next handoff is R2 compiler-only prompt preparation from R1 §8; no R2 implementation started. C3 remains awaiting-human-review.
 
 R2 claimed at base `f03e128` on 2026-12-10: in-progress. Prompt derived from accepted R1 §8. Baseline: package suite 1518/1518, `programs/check.py` OK, compiled output of all 11 tracked programs (normal and preview) recorded for byte comparison. C3 remains awaiting-human-review.
+
+R2 executed on 2026-12-10 ([artifact](artifacts/R2.md)): Recommendation declaration compiled and preview-marked per accepted R1 §2/§4; derived applicability edge; position-before-type hole diagnostics; program-evaluating entry points refuse Recommendation packages. R1-E01..E20, H01..H05 (compile), X01/X02 (compiled), O01..O03 and both sketches tested from R1 values; 9/9 existing programs byte-identical; 8 fault checks detected. No new semantic decision. in-review; reducer slice not started. C3 remains awaiting-human-review.

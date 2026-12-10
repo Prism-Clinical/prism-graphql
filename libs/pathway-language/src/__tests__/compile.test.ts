@@ -210,7 +210,10 @@ describe('I1 compiler: source structure', () => {
     invalid(with_((p) => (p.layout = {})), ['UNKNOWN_EXECUTABLE_PROPERTY', '/layout']);
   });
   it('a known Stage A kind outside the subset is UNSUPPORTED_CONSTRUCT', () => {
-    invalid(with_((p) => p.nodes.push({ id: 'r', kind: 'Recommendation' })), ['UNSUPPORTED_CONSTRUCT', '/nodes/3/kind']);
+    // Was Recommendation until provider-assessment-loop R2 added it (accepted R1 §2); Choice stays outside.
+    invalid(with_((p) => p.nodes.push({ id: 'r', kind: 'Choice' })), ['UNSUPPORTED_CONSTRUCT', '/nodes/3/kind']);
+    // A bare Recommendation now lacks its six required members (R1 §2: no defaults).
+    invalid(with_((p) => p.nodes.push({ id: 'r', kind: 'Recommendation' })), ...Array(6).fill(['SOURCE_INVALID', '/nodes/3']));
   });
   it('prose where an expression is required is SOURCE_INVALID', () => {
     invalid(with_((p) => (p.nodes[1].expr = 'the evidence is positive')), ['SOURCE_INVALID', '/nodes/1/expr']);

@@ -1040,12 +1040,13 @@ Each declaration keeps its source JSON Pointer:
   - **Incomplete contract.** It has the same settings. Each criterion is `{kind: 'complete', criterion}` or `{kind: 'hole', hole, location}`, and `disjointness: {status: 'Pending', holes, locations}` (see below).
   - **Typing.** `CompiledPackage` is typed to hold complete contracts only, and `compile` checks this before producing one.
 - **Finding**: `status`, `label`, `heading`, an `urgency` hole and `cites`.
+- **Recommendation** (provider-assessment-loop R2; contract [R1 §2](../../docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/R1.md)): see below. Compiled only, never evaluated.
 
-`PreviewPackage` adds `markers` and the inspectable Finding attributes `<id>.label`, `<id>.heading` and `<id>.cites`.
+`PreviewPackage` adds `markers` and the inspectable attributes: Finding `<id>.label`, `<id>.heading` and `<id>.cites`; Recommendation `<id>.action`.
 
 **Supported subset.**
 
-- Declarations: `EvidenceReference`, the required applicability `Predicate`, `EvidenceQuery`, `Predicate` and `Finding`.
+- Declarations: `EvidenceReference`, the required applicability `Predicate`, `EvidenceQuery`, `Predicate`, `Finding` and the fixed Education `Recommendation`.
 - Program expressions: `ref` (declarations only), `evidenceValue` (in Predicate expressions), n-ary `all` (`all()` is True and is never a default), and typed holes. Holes are allowed only as a whole applicability expression (`Decision`), a whole query contract (`EvidenceSelectionContract<Boolean>`), a whole criterion (`Decision`, below) or a Finding `urgency` (`UrgencyRequirement`).
 - Query contracts: exactly the explicit-assertion-v0 structure:
   - `demo-model@0.1` records, authority `demo-policy/same-source-amend@1`;
@@ -1064,11 +1065,22 @@ Each declaration keeps its source JSON Pointer:
     - **Preview evaluation.** `experimentalEvaluatePreviewQuery` (see [S5: preview evaluation](#s5-preview-evaluation-of-whole-criterion-holes-i4)).
 - Everything else is rejected with a named code (`UNSUPPORTED_CONSTRUCT`, `UNKNOWN_EXECUTABLE_PROPERTY`, …). There is no general expression evaluator or theorem prover.
 
+**Recommendation (R2, compiler only).** One fixed Education action, exactly as the accepted [R1 contract](../../docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/R1.md) §2/§4 (owner-approved D-R1-1..7).
+
+- **Members, all required** (no defaults): `action` `{kind: "Education", text, cites?}` (text verbatim); `indication` (a complete Decision expression, `ref`/`all`, or one whole Decision hole); `prerequisites` and `exclusions` (arrays of complete Decision expressions, `[]` valid as an authored statement, or `{"hole": …}` as the whole group); `safety` (`{"policy": "nonclinical-no-safety-checks@0"}`, which declares no checks and is not clinical clearance, or one whole `SafetyRequirement` hole); `review: "clinician_required"`. Optional `cites`, `rationale`.
+- **Compiled form.** `indication` is an `Expr`; each group is `{kind: 'elements', elements}` or `{kind: 'hole', hole}`; `safety` is `{kind: 'policy', policy}` or `{kind: 'hole', hole}`. The package ID plus `id` is declaration identity only, never a patient action instance or approval.
+- **Applicability binding (D-R1-7).** The compiler adds the edge `<id> → <applicability>` located at `<rec>/indication` to the ordinary `dependencyEdges`; an authored reference to the applicability merges into the same edge.
+- **Holes: position before type.** A hole is legal only as the whole `indication`, a whole group or the whole `safety`. Anywhere else (a group element, inside `all`) it is `UNSUPPORTED_CONSTRUCT` at the hole value whatever its type, in both modes. A wrong type in a whole position is `TYPE_MISMATCH` at its `hole` member.
+- **Not referenceable.** A `ref` to a Recommendation is `UNSUPPORTED_CONSTRUCT`.
+- **Preview markers.** `<id>.indication` (the applicability's holes and the indication's), `<id>.prerequisites`, `<id>.exclusions`, `<id>.baseEligibility` (their union) and `<id>.disposition` (base plus a safety hole). A safety hole never marks base eligibility.
+- **No evaluation.** No reducer or disposition exists yet. `experimentalExecuteWithSuppliedQueryResults` and its preview twin return `INVALID_PACKAGE`; `experimentalExecuteFromRawRecords`, `experimentalExecutePreviewFromRawRecords` and `experimentalReevaluateAssessmentTransition` throw their configuration errors, for any package that contains a Recommendation. Query-bound entry points (selection, preview-query evaluation, Need identity and existence, assessment validation and conversion) evaluate only the named query, which a Recommendation cannot affect.
+
 **Preview markers** (§7). An output is marked if and only if it contains a hole or references a marked output; its marker is the union of the contributing hole IDs. Output names:
 
 - `<id>` for applicability, Predicate and EvidenceQuery;
 - `<id>.status` for a Finding;
-- `<id>.urgency` for an urgency hole, which marks only that attribute and never the status.
+- `<id>.urgency` for an urgency hole, which marks only that attribute and never the status;
+- `<id>.indication`, `.prerequisites`, `.exclusions`, `.baseEligibility` and `.disposition` for a Recommendation (above).
 
 Markers are computed statically from references, so no Boolean simplification can remove one. They are never patient causes or data requests.
 

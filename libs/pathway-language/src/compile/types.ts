@@ -41,7 +41,7 @@ export type Expr =
 export interface HoleInfo {
   readonly id: string;
   /** The declared type, equal to its position's type. */
-  readonly type: 'Decision' | 'EvidenceSelectionContract<Boolean>' | 'UrgencyRequirement';
+  readonly type: 'Decision' | 'EvidenceSelectionContract<Boolean>' | 'UrgencyRequirement' | 'SafetyRequirement';
   /** Records what is undecided; never executable meaning. */
   readonly explains: string;
   readonly cites: readonly string[];
@@ -133,6 +133,25 @@ export interface AssessmentDescriptor {
   readonly location: string;
 }
 
+/**
+ * A Recommendation prerequisite or exclusion group (provider-assessment-loop R1 §2, D-R1-1): complete
+ * Decision elements, possibly none (`[]` is an authored statement, not a default), or one hole
+ * replacing the whole group. Lowering (P = all, X = any) belongs to evaluation, not implemented here.
+ */
+export type RecommendationGroup =
+  | { readonly kind: 'elements'; readonly elements: readonly Expr[]; readonly location: string }
+  /** `location` points to the `hole` member. */
+  | { readonly kind: 'hole'; readonly hole: string; readonly location: string };
+
+/**
+ * R1 §2 / D-R1-3: the explicit nonclinical statement that this experimental package declares no safety
+ * checks (not clinical clearance), or a whole `SafetyRequirement` hole (preview only).
+ */
+export type RecommendationSafety =
+  | { readonly kind: 'policy'; readonly policy: 'nonclinical-no-safety-checks@0'; readonly location: string }
+  /** `location` points to the `hole` member. */
+  | { readonly kind: 'hole'; readonly hole: string; readonly location: string };
+
 /** `C` narrows the query contracts a package kind can hold (complete only, for a CompiledPackage). */
 export type CompiledDeclaration<C extends QueryContract = QueryContract> =
   | {
@@ -167,6 +186,29 @@ export type CompiledDeclaration<C extends QueryContract = QueryContract> =
       readonly urgency: { readonly hole: string; readonly location: string } | null;
       readonly cites: readonly string[];
       readonly location: string;
+    }
+  | {
+      /**
+       * One fixed Education action (R1 §2, D-R1-1..4, D-R1-7). Compiled only: no existing entry point
+       * evaluates it, and each refuses a package that contains one. `id` (with the package ID) is the
+       * declaration identity only, never a patient action instance, proposal or approval (D-R1-2).
+       * Not referenceable: nothing reads it.
+       */
+      readonly kind: 'Recommendation';
+      readonly id: string;
+      /** Verbatim and never inspected by the engine. */
+      readonly action: { readonly kind: 'Education'; readonly text: string; readonly cites: readonly string[] };
+      /**
+       * I_local as authored, or a whole Decision hole. The effective indication all(applicability,
+       * indication) is bound by the compiler (derived edge to the applicability; Stage A §6.2).
+       */
+      readonly indication: Expr;
+      readonly prerequisites: RecommendationGroup;
+      readonly exclusions: RecommendationGroup;
+      readonly safety: RecommendationSafety;
+      readonly review: 'clinician_required';
+      readonly cites: readonly string[];
+      readonly location: string;
     };
 
 export interface CompiledReference {
@@ -178,7 +220,11 @@ export interface CompiledReference {
   readonly location: string;
 }
 
-/** reader → read, derived from authored references; `locations` are every authoring `ref` pointer. */
+/**
+ * reader → read, derived from authored references; `locations` are every authoring `ref` pointer. A
+ * Recommendation also reads the applicability through the compiler binding (D-R1-7): that location is
+ * its `indication` member, merged into the same single edge when an authored ref also reads it.
+ */
 export interface DependencyEdge {
   readonly reader: string;
   readonly read: string;
@@ -186,7 +232,10 @@ export interface DependencyEdge {
 }
 
 export interface PreviewMarker {
-  /** `<id>` for applicability, Predicate and EvidenceQuery; `<id>.status` / `<id>.<attribute>` for a Finding. */
+  /**
+   * `<id>` for applicability, Predicate and EvidenceQuery; `<id>.status` / `<id>.<attribute>` for a
+   * Finding; `<id>.indication|prerequisites|exclusions|baseEligibility|disposition` for a Recommendation.
+   */
   readonly output: string;
   readonly holes: readonly string[];
 }
@@ -216,7 +265,7 @@ export interface PreviewPackage extends CompiledProgram {
   readonly experimental: 'nonclinical-ppl-compile-v0';
   readonly publication: 'Blocked';
   readonly markers: readonly PreviewMarker[];
-  /** Static Finding attributes that stay inspectable: `<id>.label`, `<id>.heading`, `<id>.cites`. */
+  /** Static attributes that stay inspectable: Finding `<id>.label`, `<id>.heading`, `<id>.cites`; Recommendation `<id>.action`. */
   readonly inspectable: { readonly [output: string]: JsonValue };
 }
 
