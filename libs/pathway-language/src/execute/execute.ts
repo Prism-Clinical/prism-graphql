@@ -23,9 +23,9 @@ import type {
   TraceStep,
 } from './types';
 
-const CAUSES: readonly Cause[] = ['Missing', 'Conflicting', 'Unavailable', 'Invalid', 'Inadmissible', 'InsufficientEvidence'];
+export const CAUSES: readonly Cause[] = ['Missing', 'Conflicting', 'Unavailable', 'Invalid', 'Inadmissible', 'InsufficientEvidence'];
 /** Fixture ID notation: `source/localId@revision`, optionally `#<sha-256 digest>` for a payload variant. */
-const EVIDENCE_ID = /^([^/@#]+)\/([^/@#]+)@([^/@#]+)(?:#([0-9a-f]{64}))?$/;
+export const EVIDENCE_ID = /^([^/@#]+)\/([^/@#]+)@([^/@#]+)(?:#([0-9a-f]{64}))?$/;
 
 /** Canonical order of evidence IDs (contract §5.3): by (source, localId, revision, digest), code point. */
 function idTuple(id: string): string[] {
@@ -41,7 +41,7 @@ export interface RefOps<R> {
   readonly label: (r: R) => string;
 }
 /** Supplied fixture-notation strings: §5.3 tuple order; the string is its own identity. */
-const STRING_REFS: RefOps<string> = {
+export const STRING_REFS: RefOps<string> = {
   compare: (a, b) => {
     const x = idTuple(a);
     const y = idTuple(b);
@@ -54,11 +54,11 @@ const STRING_REFS: RefOps<string> = {
   label: (r) => r,
 };
 /** Sorted by identity, one entry per identity. */
-function sortRefs<R>(ids: Iterable<R>, refs: RefOps<R>): R[] {
+export function sortRefs<R>(ids: Iterable<R>, refs: RefOps<R>): R[] {
   return [...ids].sort(refs.compare).filter((r, i, a) => i === 0 || refs.compare(a[i - 1] as R, r) !== 0);
 }
 const sortIds = (ids: Iterable<string>): string[] => sortRefs(ids, STRING_REFS);
-const sortCauses = (cs: Iterable<Cause>): Cause[] => {
+export const sortCauses = (cs: Iterable<Cause>): Cause[] => {
   const set = new Set(cs);
   return CAUSES.filter((c) => set.has(c));
 };
@@ -70,7 +70,20 @@ export type EvidenceOf<R> =
   | { readonly status: 'Known'; readonly value: boolean; readonly supportingEvidenceIds: readonly R[] }
   | { readonly status: 'Unresolved'; readonly causes: readonly Cause[]; readonly candidateEvidenceIds: readonly R[] };
 
-type Decision<R> = { kind: 'decision'; value: 'True' | 'False' | 'Unknown'; causes: Cause[]; ids: R[] };
+export type Decision<R> = { kind: 'decision'; value: 'True' | 'False' | 'Unknown'; causes: Cause[]; ids: R[] };
+
+/**
+ * Kleene `all` over complete Decisions (contract §3, Stage A §4.3): False with the False operands'
+ * support; else Unknown with the Unknown operands' causes and candidates; else True with every
+ * operand's support. `all()` is True with empty support.
+ */
+export function kleeneAll<R>(ds: readonly Decision<R>[], refs: RefOps<R>): Decision<R> {
+  const f = ds.filter((d) => d.value === 'False');
+  const u = ds.filter((d) => d.value === 'Unknown');
+  if (f.length > 0) return { kind: 'decision', value: 'False', causes: [], ids: sortRefs(f.flatMap((d) => d.ids), refs) };
+  if (u.length > 0) return { kind: 'decision', value: 'Unknown', causes: sortCauses(u.flatMap((d) => d.causes)), ids: sortRefs(u.flatMap((d) => d.ids), refs) };
+  return { kind: 'decision', value: 'True', causes: [], ids: sortRefs(ds.flatMap((d) => d.ids), refs) };
+}
 type Value<R> = Decision<R> | { kind: 'evidence'; evidence: EvidenceOf<R> } | { kind: 'marker'; holes: string[] };
 
 function showValue<R>(v: Value<R>, refs: RefOps<R>): string {
@@ -88,7 +101,7 @@ function showValue<R>(v: Value<R>, refs: RefOps<R>): string {
  * The first invalid element of an array, or null when every element is valid. Explicit index loop:
  * an array hole (sparse array) and an `undefined` element are both invalid, never “not found”.
  */
-function elementProblem(x: unknown, name: string, valid: (v: unknown) => boolean, expected: string): string | null {
+export function elementProblem(x: unknown, name: string, valid: (v: unknown) => boolean, expected: string): string | null {
   if (!Array.isArray(x)) return `${name} must be an array`;
   for (let i = 0; i < x.length; i += 1) {
     if (!Object.prototype.hasOwnProperty.call(x, i)) return `${name}[${i}] is missing (sparse array)`;
@@ -231,9 +244,7 @@ function evaluate<R>(pkg: CompiledPackage | PreviewPackage, evidence: ReadonlyMa
       const ds = ops.map((o) => o.v as D);
       const f = ds.filter((d) => d.value === 'False');
       const u = ds.filter((d) => d.value === 'Unknown');
-      if (f.length > 0) v = { kind: 'decision', value: 'False', causes: [], ids: sortRefs(f.flatMap((d) => d.ids), refs) };
-      else if (u.length > 0) v = { kind: 'decision', value: 'Unknown', causes: sortCauses(u.flatMap((d) => d.causes)), ids: sortRefs(u.flatMap((d) => d.ids), refs) };
-      else v = { kind: 'decision', value: 'True', causes: [], ids: sortRefs(ds.flatMap((d) => d.ids), refs) };
+      v = kleeneAll(ds, refs);
       because = ds.length === 0
         ? 'all() over zero operands is True with empty support'
         : `all(${ds.map(show).join(', ')}) = ${show(v)} (Kleene; ${f.length > 0 ? 'support from the False operands' : u.length > 0 ? 'causes and candidates from the Unknown operands' : 'support from every operand'})`;

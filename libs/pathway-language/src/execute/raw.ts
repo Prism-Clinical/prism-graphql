@@ -178,7 +178,7 @@ export function captureInput(input: RawExecutionInput, fail: (m: string) => neve
 
 const nodeLabel = (n: NodeRef) => `${n.revision.source}/${n.revision.localId}@${n.revision.revision}${n.digest ? `#${n.digest}` : ''}`;
 /** Structured identity (§5.3 tuple, digest included); the label is display only. */
-const NODE_REFS: RefOps<NodeRef> = { compare: compareNodes, label: nodeLabel };
+export const NODE_REFS: RefOps<NodeRef> = { compare: compareNodes, label: nodeLabel };
 
 export function executeFromRawRecords(pkg: CompiledPackage, input: RawExecutionInput): RawExecutionResult {
   const fail = (m: string): never => {

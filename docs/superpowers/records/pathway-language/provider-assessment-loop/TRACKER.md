@@ -98,7 +98,7 @@ These local R IDs do not replace retained delivery stories. Only the first contr
 |---|---|---|---|
 | [R1](prompts/R1.md) | One fixed education recommendation contract and independent cases | C4 accepted | accepted ([review](reviews/R1.md), re-review at `e5c7596`; F1/F2 fixed; D-R1-1..7 approved) |
 | [R2](prompts/R2.md) | Compiler support for the accepted Recommendation contract (no evaluation) | R1 accepted | accepted ([artifact](artifacts/R2.md); base `f03e128`; compiler only, explicit executor refusal; 1563/1563) | <!-- Reviewed at 10c44fc; see reviews/R2.md. -->
-| [R3](prompts/R3.md) | Bounded Recommendation disposition reducer over evaluated typed inputs (no program integration) | R2 accepted | in-progress (base `b69bcf7`) |
+| [R3](prompts/R3.md) | Bounded Recommendation disposition reducer over evaluated typed inputs (no program integration) | R2 accepted | in-review ([artifact](artifacts/R3.md); base `b69bcf7`; pure reducer, no executor integration; 1642/1642) |
 
 Implementation does not start merely because the planning gate was relaxed. R1's semantic proposals require review/owner resolution where they extend accepted contracts. C3 feedback remains an input throughout.
 
@@ -123,3 +123,5 @@ R2 executed on 2026-12-10 ([artifact](artifacts/R2.md)): Recommendation declarat
 R2 accepted at `10c44fc` on 2026-12-10 ([review](reviews/R2.md)): compiler-only scope; no blocking findings for parsed-JSON inputs. Optional sparse direct-JavaScript group guard recorded. Next is reducer-slice prompt preparation, not implementation. C3 remains awaiting-human-review.
 
 R3 claimed at base `b69bcf7` on 2026-12-10: in-progress. Prompt derived from accepted R1 §2 (group semantics, effective indication) and §3 (rows, D-R1-3/4/5). Baseline on Node v20.20.0: package suite 1563/1563, `programs/check.py` OK, `R1/check.js` OK. Pure reducer only; no executor integration. C3 remains awaiting-human-review.
+
+R3 executed on 2026-12-10 ([artifact](artifacts/R3.md)): `experimentalReduceRecommendation`, a pure reducer over evaluated complete Decisions (fixture IDs or NodeRefs) implementing R1 §2 group semantics and §3 rows/output; existing evaluator `all` reused unchanged. R1-C01..C18 and G01..G08 exact from R1 values; 12 fault checks detected. No new semantic decision. R2 executor refusals unchanged. in-review; integration slice not started. C3 remains awaiting-human-review.

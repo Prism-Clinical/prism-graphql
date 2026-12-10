@@ -254,6 +254,8 @@ export {
   RawExecutionConfigurationError,
   RawPreviewConfigurationError,
 } from './execute/raw';
+export { reduceRecommendation as experimentalReduceRecommendation, RecommendationReducerConfigurationError } from './recommendation';
+export type { ComponentDecision, RecommendationDisposition, RecommendationReducerInput, RecommendationReduction, UnresolvedComponent } from './recommendation';
 export type { RawDecisionOutput, RawExecutionInput, RawExecutionResult, RawFindingOutput, RawPreviewCompleteResult, RawPreviewIncompleteResult, RawPreviewOutput, RawPreviewQueryOutput, RawPreviewQueryResult, RawPreviewResult, RawPreviewSingleQueryResult, RawPreviewMultiQueryResult, RawProgramOutput, RawQueryOutput, RawSingleQueryExecutionResult, RawMultiQueryExecutionResult } from './execute/raw';
 export type {
   Cause,
