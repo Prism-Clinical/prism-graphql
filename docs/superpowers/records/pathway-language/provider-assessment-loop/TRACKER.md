@@ -96,7 +96,7 @@ These local R IDs do not replace retained delivery stories. Only the first contr
 
 | Slice | Result | Prerequisite | Status |
 |---|---|---|---|
-| [R1](prompts/R1.md) | One fixed education recommendation contract and independent cases | C4 accepted | changes-requested ([review](reviews/R1.md) at `f7b2a47`; F1 marker sets, F2 diagnostic precedence; D-R1-1..7 remain approved) |
+| [R1](prompts/R1.md) | One fixed education recommendation contract and independent cases | C4 accepted | in-review (F1/F2 repaired, artifact §10; [review](reviews/R1.md) at `f7b2a47` preserved; D-R1-1..7 remain approved; re-review required before R2) |
 
 Implementation does not start merely because the planning gate was relaxed. R1's semantic proposals require review/owner resolution where they extend accepted contracts. C3 feedback remains an input throughout.
 
@@ -109,3 +109,5 @@ R1 revised on 2026-12-09 after recommendations received (artifact §9, explicitl
 Owner approved D-R1-1..7 as revised at `9d39692` on 2026-12-09. Approval recorded; R1 in-review, R2 unstarted, C3 awaiting-human-review. Earlier pending-decision notes are historical.
 
 R1 reviewed at `f7b2a47`: changes-requested for two contract inconsistencies (F1 safety marker propagation, F2 hole diagnostic precedence). No new owner decision. Repair/re-review before R2; C3 remains awaiting-human-review.
+
+R1 repaired on 2026-12-10 for review F1/F2 only (artifact §10): §5 sketch marker sets split (base = I/P/X holes; disposition adds H-EDU-SAFETY); §4 hole diagnostic precedence (position before type) with E17–E20; `check.js` gains checks for both. D-R1-1..7 unchanged and approved. R1 in-review; independent re-review next; R2 unstarted; C3 awaiting-human-review.

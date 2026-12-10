@@ -6,6 +6,8 @@
  * 3. Reducer table (R1.md §6.1) agrees with an encoding of Stage A §8 rows and §4.3 Kleene rules.
  *    Same author as the table: a transcription-consistency check, not independent evidence.
  * 4. Relative links in R1.md resolve.
+ * 5. (F1) §5 sketch baseEligibility/disposition marker sets equal those derived from the sketch JSON by the §4 rule.
+ * 6. (F2) Hole cases E10, E14–E20 carry the code/pointer given by position-before-type precedence.
  */
 'use strict';
 const fs = require('node:fs');
@@ -79,11 +81,43 @@ for (const row of rows) {
   check(JSON.stringify(got) === JSON.stringify(want), `${c[0]}: table ${want.join(' | ')} ≠ rules ${got.join(' | ')}`);
 }
 
+// 5. F1: §5 sketch marker sets follow the §4 component rule (base = I∪P∪X holes; disposition = base ∪ safety).
+const holeIds = (v) => [...JSON.stringify(v ?? null).matchAll(/"id":"(H-[A-Z-]+)"/g)].map((m) => m[1]);
+const set = (...xs) => [...new Set(xs.flat())].sort().join(', ');
+for (const s of sketches) {
+  const r = s.nodes.find((n) => n.kind === 'Recommendation');
+  const base = set(holeIds(s.applicability), holeIds(r.indication), holeIds(r.prerequisites), holeIds(r.exclusions));
+  const disp = set(base.split(', '), holeIds(r.safety));
+  check(md.includes(`\`baseEligibility\` Marker[${base}]`), `§5 baseEligibility marker set ≠ derived [${base}]`);
+  check(md.includes(`\`disposition\` Marker[${disp}]`), `§5 disposition marker set ≠ derived [${disp}]`);
+}
+
+// 6. F2: hole diagnostics follow position-before-type precedence (§4); table rows carry the derived code and pointer.
+const WHOLE = { indication: 'Decision', prerequisites: 'Decision', exclusions: 'Decision', safety: 'SafetyRequirement' };
+const holeDiag = (port, whole, type, at) => !whole ? ['UNSUPPORTED_CONSTRUCT', at]
+  : type !== WHOLE[port] ? ['TYPE_MISMATCH', `${at}/hole`] : ['UNRESOLVED_AUTHORING_HOLE', `${at}/hole`];
+const HOLE_CASES = [ // [case, port, whole position?, declared type, hole value pointer]
+  ['E10', 'indication', true, 'UrgencyRequirement', '/nodes/3/indication'],
+  ['E14', 'exclusions', false, 'Decision', '/nodes/3/exclusions/0'],
+  ['E15', 'prerequisites', false, 'Decision', '/nodes/3/prerequisites/0/all/1'],
+  ['E16', 'indication', false, 'Decision', '/nodes/3/indication/all/1'],
+  ['E17', 'exclusions', false, 'SafetyRequirement', '/nodes/3/exclusions/0'],
+  ['E18', 'indication', false, 'SafetyRequirement', '/nodes/3/indication/all/1'],
+  ['E19', 'exclusions', true, 'SafetyRequirement', '/nodes/3/exclusions'],
+  ['E20', 'safety', true, 'Decision', '/nodes/3/safety'],
+];
+for (const [id, port, whole, type, at] of HOLE_CASES) {
+  const row = md.split('\n').find((l) => l.startsWith(`| R1-${id} `));
+  const [code, ptr] = holeDiag(port, whole, type, at);
+  check(row && row.split('|').at(-2).includes(`\`${code}\` \`${ptr}\``), `R1-${id}: table ≠ precedence rule ${code} ${ptr}`);
+}
+check(!/anywhere else it is `TYPE_MISMATCH`/.test(md), 'blanket SafetyRequirement TYPE_MISMATCH sentence still present');
+
 // 4. Links
 for (const [, link] of md.matchAll(/\]\(([^)#\s]+)\)/g)) {
   if (/^https?:/.test(link)) continue;
   check(fs.existsSync(path.resolve(HERE, '..', link)), `broken link ${link}`);
 }
 
-console.log(fails.length ? fails.map((f) => `FAIL ${f}`).join('\n') : `OK: pins (${sketches.length} sketches), same structure, ${rows.length} reducer rows agree with Stage A rules, links resolve`);
+console.log(fails.length ? fails.map((f) => `FAIL ${f}`).join('\n') : `OK: pins (${sketches.length} sketches), same structure, ${rows.length} reducer rows agree with Stage A rules, sketch marker sets follow §4, ${HOLE_CASES.length} hole diagnostics follow precedence, links resolve`);
 process.exit(fails.length ? 1 : 0);
