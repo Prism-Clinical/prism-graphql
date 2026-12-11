@@ -1,0 +1,207 @@
+{
+  "ppl": {
+    "languageVersion": "ppl-1",
+    "capabilityProfileVersion": "ppl-core-v0",
+    "sourceStatus": "R6 EXPERIMENTAL COMPANION, NONCLINICAL. A labelled runnable copy of the GERD education example for an engineering trial only. It is NOT the source model: the accepted source sketch is artifacts/R1/gerd-education.sketch.ppl.json, unchanged, whose five holes stay open. The action text and its citation come from the source; every executable condition below is an experimental assumption listed in artifacts/R6/mapping.md (A-SCOPE, A-IND, A-ADM, A-SRC, A-PRE, A-EXC, A-SAFE). None is a clinical rule, an eligibility determination or an answer to a sketch hole."
+  },
+  "package": {
+    "id": "trial.r6.gerd.education-companion",
+    "state": "Draft",
+    "nonclinical": true
+  },
+  "references": [
+    {
+      "id": "src.gerd.l104-110",
+      "kind": "EvidenceReference",
+      "file": "../../../corpus/GERD-Pregnancy-Care-Pathway.txt",
+      "sha256": "937859b9b22f672e4d212cdd99b188f1e1d12b6cd4217459155d2c34a8f67032",
+      "lines": [
+        104,
+        110
+      ],
+      "quote": {
+        "104": "FIRST-LINE: LIFESTYLE AND DIETARY MODIFICATIONS (Grade B-C Evidence)",
+        "106": "Dietary Recommendations:",
+        "107": "• Avoid fatty/fried foods, spicy foods, citrus, tomatoes, chocolate, peppermint, caffeine",
+        "108": "• Eliminate alcohol consumption",
+        "109": "• Eat smaller, more frequent meals (4-6 small meals vs 3 large meals)",
+        "110": "• Avoid eating within 3 hours of bedtime (critical modification)"
+      }
+    },
+    {
+      "id": "src.gerd.l68-72",
+      "kind": "EvidenceReference",
+      "file": "../../../corpus/GERD-Pregnancy-Care-Pathway.txt",
+      "sha256": "937859b9b22f672e4d212cdd99b188f1e1d12b6cd4217459155d2c34a8f67032",
+      "lines": [
+        68,
+        72
+      ],
+      "quote": {
+        "68": "CLINICAL DIAGNOSIS",
+        "71": "Symptom-Based Diagnosis:",
+        "72": "GERD diagnosis in pregnancy is primarily clinical. When classic symptoms are present without alarm features, empiric therapy is appropriate without additional diagnostic testing (ACG 2022, Strong Recommendation)."
+      }
+    }
+  ],
+  "valueSets": {
+    "trial-vs/r6-gerd-clinician-reported@0": {
+      "expansion": [
+        {
+          "system": "trial-r6-cs",
+          "code": "gerd-clinician-reported"
+        }
+      ],
+      "coveredSystems": [
+        "trial-r6-cs"
+      ]
+    }
+  },
+  "applicability": {
+    "id": "applicability",
+    "kind": "Predicate",
+    "expr": {
+      "all": []
+    },
+    "rationale": "A-SCOPE (experimental assumption): unconditional trial scope, written explicitly as the empty conjunction. Not an answer to the sketch's H-SCOPE."
+  },
+  "nodes": [
+    {
+      "id": "q.gerd.clinician-reported",
+      "kind": "EvidenceQuery",
+      "subject": "patient",
+      "output": "Evidence<Boolean>",
+      "contract": {
+        "retrieve": {
+          "type": "demo-model/DemoAssessment@0.1",
+          "sources": [
+            "s1",
+            "s2",
+            "s-assess"
+          ],
+          "valueSet": "trial-vs/r6-gerd-clinician-reported@0"
+        },
+        "corrections": {
+          "authority": "demo-policy/same-source-amend@1"
+        },
+        "admissible": {
+          "episode": {
+            "eq": [
+              {
+                "field": [
+                  "c",
+                  "episode"
+                ]
+              },
+              {
+                "ref": "ctx.episode"
+              }
+            ]
+          },
+          "encounter": {
+            "eq": [
+              {
+                "field": [
+                  "c",
+                  "encounter"
+                ]
+              },
+              {
+                "ref": "ctx.encounter"
+              }
+            ]
+          },
+          "assertionKind": {
+            "in": [
+              "ClinicianDocumented"
+            ]
+          }
+        },
+        "policy": "explicit-assertion-v0",
+        "establishes": {
+          "eq": [
+            {
+              "field": [
+                "c",
+                "assertion"
+              ]
+            },
+            {
+              "enum": "AssertionValue.Affirmed"
+            }
+          ]
+        },
+        "refutes": {
+          "eq": [
+            {
+              "field": [
+                "c",
+                "assertion"
+              ]
+            },
+            {
+              "enum": "AssertionValue.Denied"
+            }
+          ]
+        },
+        "obligations": [
+          {
+            "disjoint": [
+              "establishes",
+              "refutes"
+            ]
+          }
+        ]
+      },
+      "assessment": {
+        "prompt": "R6 TRIAL, NONCLINICAL: In this pregnancy episode and encounter, does the clinician report a clinical diagnosis of GERD for this patient? Your answer is recorded as a clinician-documented assertion; the engine does not diagnose. Answering does not approve, order or deliver any education.",
+        "answerType": "ReportedAssertion",
+        "answers": {
+          "affirmed": {
+            "enum": "AssertionValue.Affirmed"
+          },
+          "denied": {
+            "enum": "AssertionValue.Denied"
+          }
+        }
+      },
+      "cites": [
+        "src.gerd.l68-72"
+      ],
+      "rationale": "A-IND (experimental assumption): the query concept is a clinician-documented assertion that the patient has clinically diagnosed GERD in this episode (cf. line 72: diagnosis is primarily clinical). The cited passage is context for wording only; the source does not state this as the indication for the education action. A-ADM: only a ClinicianDocumented assertion in the current episode and encounter is admissible (the subset requires both context rules). A-SRC: fictional chart sources s1, s2 and the provider-answer channel s-assess (B2b-P1); fictional record type and correction authority reused from the synthetic trial."
+    },
+    {
+      "id": "p.gerd.clinician-reported",
+      "kind": "Predicate",
+      "expr": {
+        "evidenceValue": {
+          "ref": "q.gerd.clinician-reported"
+        }
+      }
+    },
+    {
+      "id": "r.gerd.small-frequent-meals",
+      "kind": "Recommendation",
+      "action": {
+        "kind": "Education",
+        "text": "Eat smaller, more frequent meals (4-6 small meals vs 3 large meals)",
+        "cites": [
+          "src.gerd.l104-110"
+        ]
+      },
+      "indication": {
+        "ref": "p.gerd.clinician-reported"
+      },
+      "prerequisites": [],
+      "exclusions": [],
+      "safety": {
+        "policy": "nonclinical-no-safety-checks@0"
+      },
+      "review": "clinician_required",
+      "cites": [
+        "src.gerd.l104-110"
+      ],
+      "rationale": "Action text and citation are the source's (unchanged from the R1 sketch). Indication = A-IND. A-PRE / A-EXC: the empty groups are an intentional trial assumption of none; the source's silence does not prove none (the sketch keeps H-EDU-PREREQUISITES / H-EDU-EXCLUSIONS). A-SAFE: nonclinical-no-safety-checks@0 is a trial setting (D-R1-3), not a clinical exemption or a safety assessment (the sketch keeps H-EDU-SAFETY)."
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "description": "C3 exercise input (copy of a C1 fixture). Snapshot snap-1 for P1/E1/N1: one chart record on source s1 asserting Affirmed; the chart adapter states its coverage of s1/s2 is Incomplete; the empty answer channel s-assess is Complete. NONCLINICAL, synthetic.",
+  "snapshot": "snap-1",
+  "context": {
+    "subject": "P1",
+    "episode": {
+      "known": "E1"
+    },
+    "encounter": {
+      "known": "N1"
+    }
+  },
+  "records": [
+    {
+      "key": {
+        "source": "s1",
+        "localId": "chart-r1"
+      },
+      "revision": "1",
+      "recordType": "demo-model/DemoAssessment@0.1",
+      "subject": "P1",
+      "episode": "E1",
+      "encounter": "N1",
+      "concept": {
+        "system": "demo-cs",
+        "code": "item-x"
+      },
+      "assertion": "Affirmed",
+      "assertionKind": "ClinicianDocumented",
+      "author": {
+        "actor": "synthetic-chart-author",
+        "permissions": []
+      },
+      "provenance": {
+        "acquisition": "chart-import-1",
+        "sourceRecordRef": "s1:chart-r1:1"
+      }
+    }
+  ],
+  "retractions": [],
+  "coverage": [
+    {
+      "id": "cov-chart-snap-1",
+      "appliesTo": {
+        "snapshot": "snap-1"
+      },
+      "recordType": "demo-model/DemoAssessment@0.1",
+      "subject": "P1",
+      "sources": [
+        "s1",
+        "s2"
+      ],
+      "status": "Incomplete",
+      "attestedBy": "demo-adapter@1"
+    },
+    {
+      "id": "cov-resp-snap-1",
+      "appliesTo": {
+        "snapshot": "snap-1"
+      },
+      "recordType": "demo-model/DemoAssessment@0.1",
+      "subject": "P1",
+      "sources": [
+        "s-assess"
+      ],
+      "status": "Complete",
+      "attestedBy": "assessment-harness@1"
+    }
+  ],
+  "failures": [],
+  "rejectedItems": []
+}
