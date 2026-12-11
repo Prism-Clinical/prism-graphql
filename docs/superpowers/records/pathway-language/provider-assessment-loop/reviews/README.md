@@ -25,3 +25,5 @@ B8 re-review at `196356a`: F1–F3 fixed; changes-requested for F4 (partial-writ
 [R2](R2.md) accepted at `10c44fc`: Recommendation compiler support and whole-program refusal, no evaluation. Next: bounded reducer-slice prompt.
 
 [R3](R3.md) accepted at `f84be12`: standalone typed-input Recommendation reducer. Program integration remains unimplemented.
+
+[R4](R4.md) accepted at `ada97e0`: normal-mode Recommendation integration, with preview still refused. Next: bounded preview-integration prompt.
