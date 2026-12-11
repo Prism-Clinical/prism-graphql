@@ -6,10 +6,10 @@
  * (S1–S6), reads no patient record and generates no Need. Pure: no I/O, no clock, no input
  * mutation; results are detached and deep-frozen like compiler results.
  */
-import { compiledKind, contractHoles, detach, recommendationRefusal } from '../compile/compile';
+import { compiledKind, contractHoles, detach } from '../compile/compile';
 import type { CompiledDeclaration, CompiledPackage, Expr, PreviewPackage } from '../compile/types';
 import { compareCodePoints } from '../s1/resolve';
-import { reduceRecommendation, type RecommendationReduction } from '../recommendation';
+import { baseEligibilityOf, kleeneAny, reduceRecommendation, type RecommendationReduction } from '../recommendation';
 import { projectEvidence } from './project';
 import type {
   Cause,
@@ -154,12 +154,6 @@ function checkInputs(
     const p = pkg as { outcome?: unknown } | null;
     const what = produced ? `an I1 ${produced}` : p && typeof p === 'object' && 'outcome' in p ? `a compile result (${String(p.outcome)}), not a package` : 'an object the I1 compiler did not produce';
     errors.push({ code: 'INVALID_PACKAGE', message: `expected an I1 ${kind}; got ${what}` });
-    return { errors, evidence };
-  }
-  // Normal packages evaluate Recommendations (R4); preview Recommendation evaluation is not implemented.
-  const refusal = kind === 'PreviewPackage' ? recommendationRefusal(pkg as PreviewPackage) : null;
-  if (refusal) {
-    errors.push({ code: 'INVALID_PACKAGE', message: refusal });
     return { errors, evidence };
   }
   if (!(supplied instanceof Map)) {
@@ -307,7 +301,7 @@ function evaluate<R>(pkg: CompiledPackage | PreviewPackage, evidence: ReadonlyMa
       outputs.push([d.id, decisionOutput(v, 'decision')]);
       trace.push({ output: d.id, source: `${d.location}/expr`, result: show(v), because: (steps[steps.length - 1] as TraceStep).because, steps });
     } else if (d.kind === 'Recommendation') {
-      recommendation(d, pkg, values, refs, expr, show, outputs, trace);
+      recommendation(d, pkg, values, refs, expr, show, checkMarker, outputs, trace);
     } else {
       const v = expr(d.status, steps);
       checkMarker(`${d.id}.status`, v);
@@ -340,9 +334,12 @@ const ROWS: { readonly [reason: string]: string } = {
 };
 
 /**
- * Evaluates one complete Recommendation in a normal package: its local indication and group elements
- * with the program's own expression evaluator, the applicability from this same evaluation, then the
- * accepted R3 reducer (all truth, aggregation and disposition logic lives there).
+ * Evaluates one Recommendation: its local indication and group elements with the program's own
+ * expression evaluator, the applicability from this same evaluation. With no authoring marker on any
+ * input and an explicit safety policy (always so in a normal package), the accepted R3 reducer does all
+ * truth, aggregation and disposition work. Otherwise (preview, R5) each component is combined by the
+ * reducer's own functions only where its inputs are complete, and carries the R1 §4 marker where they
+ * are not: no Decision is manufactured, and a marker is never removed by a decisive value.
  */
 function recommendation<R>(
   d: Extract<CompiledDeclaration, { kind: 'Recommendation' }>,
@@ -351,46 +348,128 @@ function recommendation<R>(
   refs: RefOps<R>,
   expr: (e: Expr, steps: TraceStep[]) => Value<R>,
   show: (v: Value<R>) => string,
+  checkMarker: (output: string, v: Value<R>) => void,
   outputs: [string, ProgramOutput][],
   trace: TraceEntry[],
 ): void {
-  // Preview packages are refused at every entry point before evaluation (recommendationRefusal).
-  if ('markers' in pkg || d.safety.kind !== 'policy' || d.prerequisites.kind !== 'elements' || d.exclusions.kind !== 'elements') {
-    throw new Error(`invariant: Recommendation ${d.id} reached the evaluator outside normal mode; preview Recommendation evaluation is not implemented`);
-  }
-  const component = (v: Value<R>) => {
-    if (v.kind !== 'decision') throw new Error(`invariant: Recommendation ${d.id} read a ${v.kind} in normal mode`);
-    const value: DecisionValue = v.value === 'Unknown' ? { value: 'Unknown', causes: v.causes } : { value: v.value };
-    return v.value === 'Unknown' ? { decision: value, candidateEvidenceIds: v.ids } : { decision: value, supportingEvidenceIds: v.ids };
-  };
+  type D = Decision<R>;
+  type M = { kind: 'marker'; holes: string[] };
   const appId = pkg.applicabilityId;
   const app = values.get(appId) as Value<R>;
   const iSteps: TraceStep[] = [];
   const local = expr(d.indication, iSteps);
-  iSteps.push({ source: d.indication.location, form: 'ref', result: show(app), uses: [appId], because: `reads ${appId}: the program applicability, bound by the compiler (D-R1-7, Stage A §6.2), not authored in this indication` });
-  const group = (g: { elements: readonly Expr[] }, steps: TraceStep[]) => g.elements.map((e) => component(expr(e, steps)));
+  iSteps.push({ source: `${d.location}/indication`, form: 'ref', result: show(app), uses: [appId], because: `reads ${appId}: the program applicability, bound by the compiler (D-R1-7, Stage A §6.2), not authored in this indication` });
+  // A whole-group hole is one marker for the group, never an empty group.
+  const group = (g: Extract<CompiledDeclaration, { kind: 'Recommendation' }>['prerequisites'], steps: TraceStep[]): Value<R>[] => {
+    if (g.kind === 'elements') return g.elements.map((e) => expr(e, steps));
+    steps.push({ source: g.location, form: 'hole', result: `Marker[${g.hole}]`, uses: [g.hole], because: `whole-group authoring hole ${g.hole}: incomplete authoring, not patient uncertainty and not an empty group` });
+    return [{ kind: 'marker', holes: [g.hole] }];
+  };
   const pSteps: TraceStep[] = [];
   const ps = group(d.prerequisites, pSteps);
   const xSteps: TraceStep[] = [];
   const xs = group(d.exclusions, xSteps);
-  const input = { applicability: component(app), indicationLocal: component(local), prerequisites: ps, exclusions: xs, safetyPolicy: d.safety.policy };
-  const r = (reduceRecommendation as (i: unknown, k: RefOps<R>['kind']) => RecommendationReduction<R>)(input, refs.kind);
+  const isD = (v: Value<R>): v is D => {
+    if (v.kind === 'evidence') throw new Error(`invariant: Recommendation ${d.id} read query evidence directly`);
+    return v.kind === 'decision';
+  };
+  /** The union of the inputs' holes, or null when every input is a complete Decision. */
+  const marked = (vs: readonly (Value<R> | null)[]): M | null => {
+    const holes = new Set(vs.flatMap((v) => (v && v.kind === 'marker' ? v.holes : [])));
+    return holes.size > 0 ? { kind: 'marker', holes: [...holes].sort(compareCodePoints) } : null;
+  };
+  const component = (v: Value<R>) => {
+    if (!isD(v)) return { marker: { holes: (v as M).holes } };
+    const value: DecisionValue = v.value === 'Unknown' ? { value: 'Unknown', causes: v.causes } : { value: v.value };
+    const ids = sortRefs(v.ids, refs);
+    return v.value === 'Unknown' ? { decision: value, candidateEvidenceIds: ids } : { decision: value, supportingEvidenceIds: ids };
+  };
+  const safetyHole = d.safety.kind === 'hole' ? d.safety.hole : null;
+  const complete = isD(app) && isD(local) && ps.every(isD) && xs.every(isD) && d.safety.kind === 'policy';
+
+  // Component values: Decisions (complete inputs) or markers. I, P and X use the reducer's combinators.
+  let i: Value<R>, p: Value<R>, x: Value<R>, base: Value<R>, disposition: unknown, r: { [k: string]: unknown };
+  if (complete && d.safety.kind === 'policy') {
+    const red = (reduceRecommendation as (inp: unknown, k: RefOps<R>['kind']) => RecommendationReduction<R>)(
+      { applicability: component(app), indicationLocal: component(local), prerequisites: ps.map(component), exclusions: xs.map(component), safetyPolicy: d.safety.policy },
+      refs.kind,
+    );
+    const back = (c: { decision: DecisionValue }): D => ({ kind: 'decision', value: c.decision.value, causes: c.decision.value === 'Unknown' ? [...c.decision.causes] : [], ids: [] });
+    [i, p, x] = [back(red.indication), back(red.prerequisites), back(red.exclusions)];
+    base = { kind: 'decision', value: red.baseEligibility.value, causes: red.baseEligibility.value === 'Unknown' ? [...red.baseEligibility.causes] : [], ids: [] };
+    disposition = red.disposition;
+    r = { ...red };
+  } else {
+    i = marked([app, local]) ?? kleeneAll([app as D, local as D], refs);
+    p = marked(ps) ?? kleeneAll(ps as D[], refs);
+    x = marked(xs) ?? kleeneAny(xs as D[], refs);
+    base = marked([i, p, x]) ?? baseEligibilityOf(i as D, p as D, x as D, refs);
+    // Unreachable unmarked: a complete disposition means every input is complete (the branch above).
+    const dm = marked([base, safetyHole ? { kind: 'marker', holes: [safetyHole] } : null]) as M;
+    disposition = { marker: { holes: dm.holes } };
+    r = {
+      applicability: component(app),
+      indicationLocal: component(local),
+      indication: component(i),
+      prerequisites: component(p),
+      exclusions: component(x),
+      baseEligibility: isD(base) ? (base.value === 'Unknown' ? { value: 'Unknown', causes: base.causes } : { value: base.value }) : { marker: { holes: base.holes } },
+      unresolvedComponents: ([['indication', i], ['prerequisites', p], ['exclusions', x]] as const).filter(([, v]) => isD(v) && v.value === 'Unknown').map(([n]) => n),
+      selection: 'NotInChoice',
+      // A safety hole is incomplete authoring: never "no checks declared".
+      safety: safetyHole ? { marker: { holes: [safetyHole] } } : { policy: (d.safety as { policy: string }).policy, status: 'NoChecksDeclared' },
+      disposition,
+      reviewRequirement: 'Clinician',
+      finalization: 'NotSupported',
+    };
+  }
+  const dispositionValue: Value<R> = 'marker' in (disposition as object) ? { kind: 'marker', holes: (disposition as { marker: { holes: string[] } }).marker.holes } : { kind: 'decision', value: 'True', causes: [], ids: [] };
+  // Every evaluated marker equals the compiler's static marker for that output (R1 §4, D-R1-6).
+  checkMarker(`${d.id}.indication`, i);
+  checkMarker(`${d.id}.prerequisites`, p);
+  checkMarker(`${d.id}.exclusions`, x);
+  checkMarker(`${d.id}.baseEligibility`, base);
+  checkMarker(`${d.id}.disposition`, dispositionValue);
 
   outputs.push([d.id, { identity: { package: pkg.packageId, recommendation: d.id }, action: { kind: d.action.kind, text: d.action.text, cites: d.action.cites }, ...r } as unknown as ProgramOutput]);
-  const v = (x: { decision: DecisionValue }) => showDecision(x.decision);
+  const v = (c: Value<R>) => (isD(c) ? showDecision(c.value === 'Unknown' ? { value: 'Unknown', causes: c.causes } : { value: c.value }) : `Marker[${(c as M).holes.join(', ')}]`);
+  const hole = (c: Value<R>, what: string) => `${what} depends on authoring hole(s) ${(c as M).holes.join(', ')}: incomplete authoring, not patient uncertainty; Boolean simplification never removes a marker`;
   const count = (n: number) => `${n} element${n === 1 ? '' : 's'}`;
+  const groupBecause = (g: Value<R>, elems: Value<R>[], authored: { kind: string }, name: 'P' | 'X', op: 'all' | 'any', empty: string) =>
+    !isD(g)
+      ? authored.kind === 'hole' ? `${name} is a whole-group authoring hole (${(g as M).holes.join(', ')}); not an empty group and not patient uncertainty` : hole(g, name)
+      : elems.length === 0 ? empty : `${name} = ${op}(${count(elems.length)}) = ${v(g)}${op === 'any' ? ' (internal to the exclusion group, not an authored form)' : ''}`;
+  const disp = disposition as { value?: string; reason?: string; qualifications?: string[]; marker?: { holes: string[] } };
+  const xNote = isD(x) && x.value === 'True' ? ' X = True stays reported on exclusions; it does not remove the marker (R1 §4).' : '';
   trace.push(
-    { output: `${d.id}.indication`, source: d.indication.location, result: v(r.indication), because: `I = all(${appId}, indication) = all(${v(r.applicability)}, ${v(r.indicationLocal)}) = ${v(r.indication)}; the applicability is bound by the compiler (D-R1-7)`, steps: iSteps },
-    { output: `${d.id}.prerequisites`, source: d.prerequisites.location, result: v(r.prerequisites), because: ps.length === 0 ? 'P = all() over the intentionally empty prerequisite group is True with empty support' : `P = all(${count(ps.length)}) = ${v(r.prerequisites)}`, steps: pSteps },
-    { output: `${d.id}.exclusions`, source: d.exclusions.location, result: v(r.exclusions), because: xs.length === 0 ? 'X = any() over the intentionally empty exclusion group is False with empty support' : `X = any(${count(xs.length)}) = ${v(r.exclusions)} (internal to the exclusion group, not an authored form)`, steps: xSteps },
-    { output: `${d.id}.baseEligibility`, source: d.location, result: showDecision(r.baseEligibility), because: `all(I, P, not X) = all(${v(r.indication)}, ${v(r.prerequisites)}, not ${v(r.exclusions)}) = ${showDecision(r.baseEligibility)}; value and causes only, evidence stays on I, P and X. Safety is not part of base eligibility`, steps: [] },
     {
-      output: `${d.id}.disposition`,
-      source: d.location,
-      result: `${r.disposition.value} / ${r.disposition.reason}${r.disposition.qualifications.length > 0 ? ` [${r.disposition.qualifications.join(', ')}]` : ''}`,
-      because: `${ROWS[r.disposition.reason]}${r.disposition.qualifications.length > 0 ? '; INDICATION_UNRESOLVED because I is Unknown' : ''}. Safety: ${r.safety.policy} declares no checks (NoChecksDeclared); no safety assessment ran. Review: clinician required; finalization not supported`,
+      output: `${d.id}.indication`, source: `${d.location}/indication`, result: v(i),
+      because: isD(i)
+        ? `I = all(${appId}, indication) = all(${v(app)}, ${v(local)}) = ${v(i)}; the applicability is bound by the compiler (D-R1-7)`
+        : `I = all(${appId}, indication) = all(${v(app)}, ${v(local)}): ${hole(i, 'I')}. The applicability is bound by the compiler (D-R1-7)`,
+      steps: iSteps,
+    },
+    { output: `${d.id}.prerequisites`, source: `${d.location}/prerequisites`, result: v(p), because: groupBecause(p, ps, d.prerequisites, 'P', 'all', 'P = all() over the intentionally empty prerequisite group is True with empty support'), steps: pSteps },
+    { output: `${d.id}.exclusions`, source: `${d.location}/exclusions`, result: v(x), because: groupBecause(x, xs, d.exclusions, 'X', 'any', 'X = any() over the intentionally empty exclusion group is False with empty support'), steps: xSteps },
+    {
+      output: `${d.id}.baseEligibility`, source: d.location, result: v(base),
+      because: isD(base)
+        ? `all(I, P, not X) = all(${v(i)}, ${v(p)}, not ${v(x)}) = ${v(base)}; value and causes only, evidence stays on I, P and X. Safety is not part of base eligibility`
+        : `all(I, P, not X) = all(${v(i)}, ${v(p)}, not ${v(x)}): ${hole(base, 'base eligibility')}. Safety is not part of base eligibility`,
       steps: [],
     },
+    disp.marker
+      ? {
+          output: `${d.id}.disposition`, source: d.location, result: `Marker[${disp.marker.holes.join(', ')}]`,
+          because: `No disposition rule ran: the disposition depends on authoring hole(s) ${disp.marker.holes.join(', ')}${isD(base) ? '' : ' through base eligibility'}${safetyHole ? `; safety is authoring hole ${safetyHole}: no safety requirement is authored, which is not NoChecksDeclared, and no safety assessment ran` : ''}.${xNote} Review: clinician required; finalization not supported`,
+          steps: [],
+        }
+      : {
+          output: `${d.id}.disposition`, source: d.location,
+          result: `${disp.value} / ${disp.reason}${(disp.qualifications ?? []).length > 0 ? ` [${(disp.qualifications ?? []).join(', ')}]` : ''}`,
+          because: `${ROWS[disp.reason as string]}${(disp.qualifications ?? []).length > 0 ? '; INDICATION_UNRESOLVED because I is Unknown' : ''}. Safety: ${(r['safety'] as { policy: string }).policy} declares no checks (NoChecksDeclared); no safety assessment ran. Review: clinician required; finalization not supported`,
+          steps: [],
+        },
   );
 }
 

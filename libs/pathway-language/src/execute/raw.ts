@@ -23,7 +23,7 @@
  * (`selectForPreviewCompleteQuery`). Either way the same program evaluator keeps every authoring
  * marker through its dependent expressions, and publication stays blocked.
  */
-import { compiledKind, contractHoles, detach, recommendationRefusal } from '../compile/compile';
+import { compiledKind, contractHoles, detach } from '../compile/compile';
 import type { CompiledPackage } from '../compile/types';
 import { checkSnapshot, selectForPreviewCompleteQuery, selectForQuery, QuerySelectionConfigurationError, type EvaluationSnapshot, type QuerySelectionInput } from '../bound';
 import type { PreviewPackage } from '../compile/types';
@@ -36,7 +36,7 @@ import { queryEvidence, QueryEvidenceConfigurationError, type QueryEvidence, typ
 import { EncounterCheckConfigurationError } from '../s3/encounter';
 import { EpisodeCheckConfigurationError } from '../s3/episode';
 import { evaluateProgram, type RefOps } from './execute';
-import type { DecisionValue, FindingAttributes, Marker, RecommendationOutput, TraceEntry } from './types';
+import type { DecisionValue, FindingAttributes, Marker, RecommendationOutput, RecommendationPreviewOutput, TraceEntry } from './types';
 
 /** Invalid API input or unsupported program scope. Never patient uncertainty. */
 export class RawExecutionConfigurationError extends Error {}
@@ -248,7 +248,8 @@ export type RawPreviewOutput =
   | { readonly marker: Marker }
   | RawDecisionOutput
   | RawFindingOutput
-  | { readonly status: { readonly marker: Marker }; readonly urgency?: { readonly marker: Marker } };
+  | { readonly status: { readonly marker: Marker }; readonly urgency?: { readonly marker: Marker } }
+  | RecommendationPreviewOutput<NodeRef>;
 
 /** Never run for a holed query (after the evidence stages missing from its `stagesRun`). */
 const HOLED_QUERY_NOT_RUN = ['Classification', 'PossibleClasses', 'S6', 'QueryEvidence'] as const;
@@ -345,8 +346,6 @@ export function executePreviewFromRawRecords(pkg: PreviewPackage, input: RawExec
   const kind = compiledKind(pkg);
   if (kind === 'CompiledPackage') fail('a CompiledPackage is executed by experimentalExecuteFromRawRecords; this entry point takes a PreviewPackage');
   if (kind !== 'PreviewPackage') fail('expected a PreviewPackage produced by experimentalCompilePreview in this process');
-  const refusal = recommendationRefusal(pkg);
-  if (refusal) fail(refusal);
   if (input === null || typeof input !== 'object') fail('input must be an object');
   const extra = Object.keys(input).filter((k) => !RUNTIME_FIELDS.includes(k));
   // In particular a query, supplied results, markers, decisions, stage results, token maps or authored settings.

@@ -116,7 +116,7 @@ function decision<R>(v: unknown, at: string, copy: (r: unknown) => R | null, fai
 }
 
 /** R1 §2: X = any(…). True with the True operands' support; else Unknown with the Unknown operands' causes and candidates; else False with all support. */
-function kleeneAny<R>(ds: readonly Decision<R>[], refs: RefOps<R>): Decision<R> {
+export function kleeneAny<R>(ds: readonly Decision<R>[], refs: RefOps<R>): Decision<R> {
   const t = ds.filter((d) => d.value === 'True');
   const u = ds.filter((d) => d.value === 'Unknown');
   if (t.length > 0) return { kind: 'decision', value: 'True', causes: [], ids: sortRefs(t.flatMap((d) => d.ids), refs) };
@@ -127,6 +127,15 @@ function kleeneAny<R>(ds: readonly Decision<R>[], refs: RefOps<R>): Decision<R> 
 const valueOf = <R>(d: Decision<R>): DecisionValue => (d.value === 'Unknown' ? { value: 'Unknown', causes: d.causes } : { value: d.value });
 const output = <R>(d: Decision<R>): ComponentDecision<R> =>
   d.value === 'Unknown' ? { decision: valueOf(d), candidateEvidenceIds: d.ids } : { decision: valueOf(d), supportingEvidenceIds: d.ids };
+
+/**
+ * R1 §2: base eligibility = all(I, P, not(X)), value and causes only. not(X) flips the value and keeps
+ * causes. Internal; shared with preview evaluation (R5), which applies it only to complete I, P and X.
+ */
+export function baseEligibilityOf<R>(i: Decision<R>, p: Decision<R>, x: Decision<R>, refs: RefOps<R>): Decision<R> {
+  const notX: Decision<R> = { kind: 'decision', value: x.value === 'True' ? 'False' : x.value === 'False' ? 'True' : 'Unknown', causes: x.causes, ids: [] };
+  return kleeneAll([i, p, notX], refs);
+}
 
 /** R1 §3 rows in order (rows 5–8 unreachable in this subset). */
 function dispose<R>(i: Decision<R>, p: Decision<R>, x: Decision<R>, base: Decision<R>): RecommendationDisposition {
@@ -174,9 +183,8 @@ export function reduceRecommendation(input: unknown, references: 'fixture-ids' |
   const i = kleeneAll([a, l], refs);
   const p = kleeneAll(ps, refs);
   const x = kleeneAny(xs, refs);
-  // not(X) flips the value and keeps causes; base eligibility carries no evidence IDs (D-R1-5).
-  const notX: Decision<unknown> = { kind: 'decision', value: x.value === 'True' ? 'False' : x.value === 'False' ? 'True' : 'Unknown', causes: x.causes, ids: [] };
-  const base = kleeneAll([i, p, notX], refs);
+  // Base eligibility carries no evidence IDs (D-R1-5).
+  const base = baseEligibilityOf(i, p, x, refs);
   const components: [UnresolvedComponent, Decision<unknown>][] = [['indication', i], ['prerequisites', p], ['exclusions', x]];
 
   return detach({

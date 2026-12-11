@@ -309,17 +309,16 @@ describe('R1-O01..O03: declaration-order invariance', () => {
 });
 
 describe('explicit refusal by program-evaluating entry points (no silent skipping)', () => {
-  // R4 retired the refusal on the normal paths (they now evaluate a complete Recommendation, see
-  // recommendation-execution.test.ts); preview Recommendation evaluation is still refused.
-  const REFUSAL = /Recommendation declaration\(s\) r\.demo; Recommendation preview evaluation is not implemented/;
+  // R4 retired the refusal on the normal paths and R5 on the preview paths: every entry point now
+  // evaluates the Recommendation (recommendation-execution / recommendation-preview tests). No skipping.
   const supplied = new Map([['q.demo', { status: 'Known' as const, value: true, supportingEvidenceIds: [] }]]);
   const normalPkg = () => normal(S()).package;
   const previewPkg = () => preview(S((r) => { r['safety'] = hole('H-S', 'SafetyRequirement'); })).package;
 
-  test('supplied-results execution: preview INVALID_PACKAGE; normal executes (R4)', () => {
+  test('supplied-results execution: preview evaluates with the safety marker (R5); normal executes (R4)', () => {
     const r = experimentalExecutePreviewWithSuppliedQueryResults(previewPkg(), supplied);
-    expect(r.outcome).toBe('ExecutionInputError');
-    expect((r as unknown as { errors: unknown[] }).errors).toEqual([{ code: 'INVALID_PACKAGE', message: expect.stringMatching(REFUSAL) }]);
+    expect(r.outcome).toBe('Executed');
+    expect((r as unknown as { outputs: Record<string, { disposition: unknown }> }).outputs['r.demo']!.disposition).toEqual({ marker: { holes: ['H-S'] } });
     const n = experimentalExecuteWithSuppliedQueryResults(normalPkg(), supplied);
     expect(n.outcome).toBe('Executed');
     expect((n as unknown as { outputs: Record<string, unknown> }).outputs['r.demo']).toBeDefined();
@@ -327,11 +326,10 @@ describe('explicit refusal by program-evaluating entry points (no silent skippin
     expect(experimentalExecuteWithSuppliedQueryResults(normal(G()).package, supplied).outcome).toBe('Executed');
   });
 
-  test('raw-record execution: preview configuration error; normal executes (R4)', () => {
-    expect(() => experimentalExecutePreviewFromRawRecords(previewPkg(), scenario('affirmed'))).toThrow(RawPreviewConfigurationError);
-    expect(() => experimentalExecutePreviewFromRawRecords(previewPkg(), scenario('affirmed'))).toThrow(REFUSAL);
-    // A complete Recommendation in a preview package is refused too.
-    expect(() => experimentalExecutePreviewFromRawRecords(preview(S()).package, scenario('affirmed'))).toThrow(REFUSAL);
+  test('raw-record execution: preview evaluates (R5); normal executes (R4)', () => {
+    expect((experimentalExecutePreviewFromRawRecords(previewPkg(), scenario('affirmed')).outputs['r.demo'] as unknown as { disposition: unknown }).disposition).toEqual({ marker: { holes: ['H-S'] } });
+    // A complete Recommendation in a preview package is evaluated too.
+    expect((experimentalExecutePreviewFromRawRecords(preview(S()).package, scenario('affirmed')).outputs['r.demo'] as unknown as { disposition: unknown }).disposition).toEqual({ value: 'Proposed', reason: 'ELIGIBLE', qualifications: [] });
     expect(experimentalExecuteFromRawRecords(normalPkg(), scenario('affirmed')).outputs['r.demo']).toBeDefined();
     expect(experimentalExecuteFromRawRecords(normal(G()).package, scenario('affirmed')).outcome).toBe('Executed');
   });

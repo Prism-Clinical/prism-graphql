@@ -656,16 +656,6 @@ function recommendationSafety(a: Analysis, v: JsonValue | undefined, ptr: string
   return null;
 }
 
-/**
- * Why an entry point that evaluates program outputs refuses this package, or null. Recommendation
- * evaluation is not implemented (R2 is compiler-only), so a package holding one is never executed
- * without it: no silent skipping.
- */
-export function recommendationRefusal(p: CompiledProgram): string | null {
-  const ids = p.declarations.filter((d) => d.kind === 'Recommendation').map((d) => d.id);
-  return ids.length === 0 ? null : `the package contains Recommendation declaration(s) ${ids.join(', ')}; Recommendation preview evaluation is not implemented, so the preview package is refused rather than executed without them`;
-}
-
 // ---------- graph
 
 function stronglyConnected(nodes: readonly string[], next: (n: string) => readonly string[]): string[][] {

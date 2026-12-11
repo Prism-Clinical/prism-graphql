@@ -408,14 +408,13 @@ describe('normal multi-query raw execution', () => {
 });
 
 describe('boundaries kept', () => {
-  test('preview Recommendation execution stays refused (supplied and raw)', () => {
+  test('a complete Recommendation in a PreviewPackage now evaluates as in normal mode (R5; was refused in R4)', () => {
     const p = compilePreview(S() as JsonValue);
     if (p.outcome !== 'PreviewPackage') throw new Error('preview');
     const r = previewSupplied(p.package as PreviewPackage, new Map([['q.demo', SUPPLIED['affirmed']!]]));
-    expect(r.outcome).toBe('ExecutionInputError');
-    expect(json(r)).toMatchObject({ errors: [{ code: 'INVALID_PACKAGE', message: expect.stringMatching(/Recommendation preview evaluation is not implemented/) }] });
-    expect(() => previewRaw(p.package as PreviewPackage, scenario('affirmed'))).toThrow(RawPreviewConfigurationError);
-    expect(() => previewRaw(p.package as PreviewPackage, scenario('affirmed'))).toThrow(/Recommendation preview evaluation is not implemented/);
+    expect(r.outcome).toBe('Executed');
+    expect(json((r as { outputs: Src }).outputs['r.demo'])).toStrictEqual(json((supplied(S(), 'affirmed') as { outputs: Src }).outputs['r.demo']));
+    expect(json(previewRaw(p.package as PreviewPackage, scenario('affirmed')).outputs['r.demo'])).toStrictEqual(json(raw(S(), 'affirmed').outputs['r.demo']));
   });
 
   test('zero-query raw execution stays rejected, Recommendation or not', () => {

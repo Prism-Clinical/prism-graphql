@@ -222,15 +222,19 @@ function render(programPath: string, scenarioPath: string, description: string |
 
   const recs = decls.filter((x) => x.kind === 'Recommendation');
   if (recs.length > 0) {
-    // R1 §3 output (normal mode only; preview packages with a Recommendation are refused). Not a Finding.
+    // R1 §3 output; in preview, R1 §4 authoring markers (never patient Unknown). Not a Finding.
     out.push('', 'Recommendations (an ActionProposal is not approval, an order or delivery; no safety assessment ran)');
+    const c = (x: Json) => ('marker' in x ? show(x as Value) : show(x.decision as Value));
     for (const d of recs) {
       const o = r.outputs[d.id] as Json;
-      const disp = o.disposition as { value: string; reason: string; qualifications: string[] };
-      out.push(`  ${d.id}  ${disp.value} / ${disp.reason}${disp.qualifications.length > 0 ? ` [${disp.qualifications.join(', ')}]` : ''}`);
+      const disp = o.disposition as { value: string; reason: string; qualifications: string[] } | { marker: { holes: string[] } };
+      out.push('marker' in disp
+        ? `  ${d.id}  ${show(disp as Value)}: authoring incomplete, no disposition rule ran (not patient uncertainty)`
+        : `  ${d.id}  ${disp.value} / ${disp.reason}${disp.qualifications.length > 0 ? ` [${disp.qualifications.join(', ')}]` : ''}`);
       out.push(`    action (Education, verbatim): ${JSON.stringify((o.action as { text: string }).text)}`);
-      out.push(`    I ${show((o.indication as Json).decision as Value)}, P ${show((o.prerequisites as Json).decision as Value)}, X ${show((o.exclusions as Json).decision as Value)}, base ${show(o.baseEligibility as Value)}`);
-      out.push(`    safety: ${(o.safety as { status: string }).status} under ${(o.safety as { policy: string }).policy}; review: ${o.reviewRequirement as string}; finalization: ${o.finalization as string}`);
+      out.push(`    I ${c(o.indication as Json)}, P ${c(o.prerequisites as Json)}, X ${c(o.exclusions as Json)}, base ${show(o.baseEligibility as Value)}`);
+      const safety = o.safety as Json;
+      out.push(`    safety: ${'marker' in safety ? `${show(safety as Value)} (no safety requirement authored; not NoChecksDeclared)` : `${safety.status as string} under ${safety.policy as string}`}; review: ${o.reviewRequirement as string}; finalization: ${o.finalization as string}`);
     }
   }
 

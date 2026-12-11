@@ -189,8 +189,8 @@ export type CompiledDeclaration<C extends QueryContract = QueryContract> =
     }
   | {
       /**
-       * One fixed Education action (R1 §2, D-R1-1..4, D-R1-7). Evaluated in normal mode by the program
-       * evaluator through the R3 reducer (R4); preview entry points refuse a package that contains one. `id` (with the package ID) is the
+       * One fixed Education action (R1 §2, D-R1-1..4, D-R1-7). Evaluated by the program evaluator through
+       * the R3 reducer in normal mode (R4) and, with R1 §4 component markers, in preview (R5). `id` (with the package ID) is the
        * declaration identity only, never a patient action instance, proposal or approval (D-R1-2).
        * Not referenceable: nothing reads it.
        */

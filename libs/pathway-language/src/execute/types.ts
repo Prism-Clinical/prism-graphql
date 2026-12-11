@@ -6,7 +6,7 @@
  * computed: this is not end-to-end pathway evaluation and evaluates no patient records.
  */
 
-import type { RecommendationReduction } from '../recommendation';
+import type { ComponentDecision, RecommendationDisposition, RecommendationReduction } from '../recommendation';
 
 /** Stage A §4.1 causes, in their canonical order. */
 export type Cause = 'Missing' | 'Conflicting' | 'Unavailable' | 'Invalid' | 'Inadmissible' | 'InsufficientEvidence';
@@ -58,7 +58,23 @@ export type RecommendationOutput<R = string> = {
   readonly action: { readonly kind: 'Education'; readonly text: string; readonly cites: readonly string[] };
 } & RecommendationReduction<R>;
 
-export type ProgramOutput = DecisionOutput | QueryOutput | FindingOutput | RecommendationOutput;
+/**
+ * Preview (R5): a Recommendation whose inputs are complete has exactly the normal output. Otherwise
+ * each component, base eligibility and the disposition is a value or the R1 §4 authoring marker, and a
+ * safety hole is a marker, never `NoChecksDeclared`. A marker is never patient uncertainty.
+ */
+export type RecommendationPreviewOutput<R = string> = Omit<RecommendationOutput<R>, 'applicability' | 'indicationLocal' | 'indication' | 'prerequisites' | 'exclusions' | 'baseEligibility' | 'safety' | 'disposition'> & {
+  readonly applicability: ComponentDecision<R> | { readonly marker: Marker };
+  readonly indicationLocal: ComponentDecision<R> | { readonly marker: Marker };
+  readonly indication: ComponentDecision<R> | { readonly marker: Marker };
+  readonly prerequisites: ComponentDecision<R> | { readonly marker: Marker };
+  readonly exclusions: ComponentDecision<R> | { readonly marker: Marker };
+  readonly baseEligibility: DecisionValue | { readonly marker: Marker };
+  readonly safety: RecommendationReduction<R>['safety'] | { readonly marker: Marker };
+  readonly disposition: RecommendationDisposition | { readonly marker: Marker };
+};
+
+export type ProgramOutput = DecisionOutput | QueryOutput | FindingOutput | RecommendationOutput | RecommendationPreviewOutput;
 
 /** One evaluated sub-expression, tied to its authored JSON Pointer. */
 export interface TraceStep {

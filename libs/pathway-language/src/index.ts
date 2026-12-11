@@ -270,6 +270,8 @@ export type {
   PreviewExecutionResult,
   ProgramOutput,
   QueryOutput,
+  RecommendationOutput,
+  RecommendationPreviewOutput,
   SuppliedEvidence,
   SuppliedQueryResults,
   TraceEntry,

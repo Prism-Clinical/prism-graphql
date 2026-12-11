@@ -251,9 +251,11 @@ describe('R4: the runner shows a normal Recommendation explicitly, never as a Fi
     expect(r.stdout).toContain('r.demo.disposition  /nodes/3  Proposed / ELIGIBLE');
   });
 
-  it('preview: still refused (exit 3)', () => {
+  it('preview: evaluated since R5 (exit 0); the complete r.demo has its normal disposition, still outside Findings', () => {
     const r = run(['--program', program, '--scenario', scenarioPath, '--preview'], ROOT_DIR);
-    expect(r.code).toBe(EXIT.configuration);
-    expect(r.stderr).toMatch(/Recommendation preview evaluation is not implemented/);
+    expect(r.code).toBe(EXIT.evaluated);
+    expect(r.stdout).toContain('  r.demo  Proposed / ELIGIBLE');
+    const findings = r.stdout.slice(r.stdout.indexOf('\nFindings\n'), r.stdout.indexOf('\nRecommendations'));
+    expect(findings).not.toContain('r.demo');
   });
 });
