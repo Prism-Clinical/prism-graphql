@@ -27,3 +27,5 @@ B8 re-review at `196356a`: F1–F3 fixed; changes-requested for F4 (partial-writ
 [R3](R3.md) accepted at `f84be12`: standalone typed-input Recommendation reducer. Program integration remains unimplemented.
 
 [R4](R4.md) accepted at `ada97e0`: normal-mode Recommendation integration, with preview still refused. Next: bounded preview-integration prompt.
+
+[R5](R5.md) accepted at `829e1de`: bounded Recommendation preview integration; zero-query raw support still deferred. C3 remains awaiting-human-review.
