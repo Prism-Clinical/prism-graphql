@@ -29,3 +29,7 @@ B8 re-review at `196356a`: F1–F3 fixed; changes-requested for F4 (partial-writ
 [R4](R4.md) accepted at `ada97e0`: normal-mode Recommendation integration, with preview still refused. Next: bounded preview-integration prompt.
 
 [R5](R5.md) accepted at `829e1de`: bounded Recommendation preview integration; zero-query raw support still deferred. C3 remains awaiting-human-review.
+
+[R6](R6.md) accepted at `37acc0f` per the existing review.
+
+[R7](R7.md) changes-requested at `dd52d3e`: origin encounter binding, case 159 source scope and transition reevaluation. R8 unstarted.
