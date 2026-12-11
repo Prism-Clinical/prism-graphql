@@ -1,0 +1,209 @@
+{
+  "ppl": {
+    "languageVersion": "ppl-1",
+    "capabilityProfileVersion": "ppl-core-v0",
+    "sourceStatus": "R6 EXPERIMENTAL COMPANION, NONCLINICAL. A labelled runnable copy of the UTI education example for an engineering trial only. It is NOT the source model: the accepted source sketch is artifacts/R1/uti-education.sketch.ppl.json, unchanged, whose five holes stay open. The action text and its citation come from the source; every executable condition below is an experimental assumption listed in artifacts/R6/mapping.md (A-SCOPE, A-IND, A-ADM, A-SRC, A-PRE, A-EXC, A-SAFE). None is a clinical rule, an eligibility determination or an answer to a sketch hole."
+  },
+  "package": {
+    "id": "trial.r6.uti.education-companion",
+    "state": "Draft",
+    "nonclinical": true
+  },
+  "references": [
+    {
+      "id": "src.uti.l148-155",
+      "kind": "EvidenceReference",
+      "file": "../../../corpus/UTI_Pregnancy_Care_Pathway.txt",
+      "sha256": "f8b6ed55c0b5100bf2f69db9ce7264fa8b3ffc3375551d947fe9add7d4173188",
+      "lines": [
+        148,
+        155
+      ],
+      "quote": {
+        "148": "Mitigation Strategies",
+        "149": "- Universal screening at first prenatal visit",
+        "150": "- Prompt treatment of asymptomatic bacteriuria",
+        "151": "- Test of cure after treatment",
+        "152": "- Suppressive therapy for recurrent infections",
+        "153": "- Patient education on adequate hydration",
+        "154": "- Counseling on proper perineal hygiene",
+        "155": "- Prompt evaluation of any urinary symptoms"
+      }
+    },
+    {
+      "id": "src.uti.l140-146",
+      "kind": "EvidenceReference",
+      "file": "../../../corpus/UTI_Pregnancy_Care_Pathway.txt",
+      "sha256": "f8b6ed55c0b5100bf2f69db9ce7264fa8b3ffc3375551d947fe9add7d4173188",
+      "lines": [
+        140,
+        146
+      ],
+      "quote": {
+        "140": "Risk Stratification for Progression",
+        "141": "Without treatment of ASB:",
+        "145": "With acute cystitis:"
+      }
+    }
+  ],
+  "valueSets": {
+    "trial-vs/r6-uti-clinician-reported@0": {
+      "expansion": [
+        {
+          "system": "trial-r6-cs",
+          "code": "uti-clinician-reported"
+        }
+      ],
+      "coveredSystems": [
+        "trial-r6-cs"
+      ]
+    }
+  },
+  "applicability": {
+    "id": "applicability",
+    "kind": "Predicate",
+    "expr": {
+      "all": []
+    },
+    "rationale": "A-SCOPE (experimental assumption): unconditional trial scope, written explicitly as the empty conjunction. Not an answer to the sketch's H-SCOPE."
+  },
+  "nodes": [
+    {
+      "id": "q.uti.clinician-reported",
+      "kind": "EvidenceQuery",
+      "subject": "patient",
+      "output": "Evidence<Boolean>",
+      "contract": {
+        "retrieve": {
+          "type": "demo-model/DemoAssessment@0.1",
+          "sources": [
+            "s1",
+            "s2",
+            "s-assess"
+          ],
+          "valueSet": "trial-vs/r6-uti-clinician-reported@0"
+        },
+        "corrections": {
+          "authority": "demo-policy/same-source-amend@1"
+        },
+        "admissible": {
+          "episode": {
+            "eq": [
+              {
+                "field": [
+                  "c",
+                  "episode"
+                ]
+              },
+              {
+                "ref": "ctx.episode"
+              }
+            ]
+          },
+          "encounter": {
+            "eq": [
+              {
+                "field": [
+                  "c",
+                  "encounter"
+                ]
+              },
+              {
+                "ref": "ctx.encounter"
+              }
+            ]
+          },
+          "assertionKind": {
+            "in": [
+              "ClinicianDocumented"
+            ]
+          }
+        },
+        "policy": "explicit-assertion-v0",
+        "establishes": {
+          "eq": [
+            {
+              "field": [
+                "c",
+                "assertion"
+              ]
+            },
+            {
+              "enum": "AssertionValue.Affirmed"
+            }
+          ]
+        },
+        "refutes": {
+          "eq": [
+            {
+              "field": [
+                "c",
+                "assertion"
+              ]
+            },
+            {
+              "enum": "AssertionValue.Denied"
+            }
+          ]
+        },
+        "obligations": [
+          {
+            "disjoint": [
+              "establishes",
+              "refutes"
+            ]
+          }
+        ]
+      },
+      "assessment": {
+        "prompt": "R6 TRIAL, NONCLINICAL: In this pregnancy episode and encounter, does the clinician report a current urinary tract infection (asymptomatic bacteriuria or acute cystitis) for this patient? Your answer is recorded as a clinician-documented assertion; the engine does not diagnose. Answering does not approve, order or deliver any education.",
+        "answerType": "ReportedAssertion",
+        "answers": {
+          "affirmed": {
+            "enum": "AssertionValue.Affirmed"
+          },
+          "denied": {
+            "enum": "AssertionValue.Denied"
+          }
+        }
+      },
+      "cites": [
+        "src.uti.l140-146"
+      ],
+      "rationale": "A-IND (experimental assumption): the query concept is a clinician-documented assertion that the patient currently has a urinary tract infection, asymptomatic bacteriuria or acute cystitis, in this episode (cf. lines 140-146). The cited passage is context for wording only; the source does not state this as the indication for the education action. A-ADM: only a ClinicianDocumented assertion in the current episode and encounter is admissible (the subset requires both context rules). A-SRC: fictional chart sources s1, s2 and the provider-answer channel s-assess (B2b-P1); fictional record type and correction authority reused from the synthetic trial."
+    },
+    {
+      "id": "p.uti.clinician-reported",
+      "kind": "Predicate",
+      "expr": {
+        "evidenceValue": {
+          "ref": "q.uti.clinician-reported"
+        }
+      }
+    },
+    {
+      "id": "r.uti.hydration-education",
+      "kind": "Recommendation",
+      "action": {
+        "kind": "Education",
+        "text": "Patient education on adequate hydration",
+        "cites": [
+          "src.uti.l148-155"
+        ]
+      },
+      "indication": {
+        "ref": "p.uti.clinician-reported"
+      },
+      "prerequisites": [],
+      "exclusions": [],
+      "safety": {
+        "policy": "nonclinical-no-safety-checks@0"
+      },
+      "review": "clinician_required",
+      "cites": [
+        "src.uti.l148-155"
+      ],
+      "rationale": "Action text and citation are the source's (unchanged from the R1 sketch). Indication = A-IND. A-PRE / A-EXC: the empty groups are an intentional trial assumption of none; the source's silence does not prove none (the sketch keeps H-EDU-PREREQUISITES / H-EDU-EXCLUSIONS). A-SAFE: nonclinical-no-safety-checks@0 is a trial setting (D-R1-3), not a clinical exemption or a safety assessment (the sketch keeps H-EDU-SAFETY)."
+    }
+  ]
+}
