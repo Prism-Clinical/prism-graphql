@@ -7,7 +7,7 @@ Branch `docs/pathway-language-direction`, PR #64. Reviewed baseline `07c8dee`; m
 | Slice | Purpose | Prerequisites | Status |
 |---|---|---|---|
 | M1 | Repository boundaries, dependencies and artifact audit | — | accepted ([re-review](reviews/M1.md) at `e039b48`; [artifact](artifacts/M1.md) §Repair; base `07c8dee`) |
-| M2 | Dedicated PPL continuous integration | M1 independently accepted | in-progress (claimed 2026-12-13 at `b6a8e71`) |
+| M2 | Dedicated PPL continuous integration | M1 independently accepted | in-review ([artifact](artifacts/M2.md); base `b6a8e71`; hosted run not yet verified) |
 | M3 | Documentation and experimental baseline presentation | M1 accepted; may run after M2 | queued |
 | M4 | Independent baseline verification | M2, M3 accepted; D-M1-3 decided | queued |
 | M5 | Merge and staging verification | M4 accepted; D-M1-1, D-M1-2 and D-M1-4 decided; the D-M1-1 history gate satisfied | queued |
@@ -50,3 +50,15 @@ Proposed and not queued: **MA, artifact reorganization** (post-merge, optional; 
 - M1 is back in-review. M2–M5 remain queued. No owner decision taken.
 
 2026-12-13: Independent re-review accepted M1 at `e039b48`. M2 ready, M3–M5 queued. All four owner decisions remain open.
+
+**2026-12-13 M2 executed** ([artifact](artifacts/M2.md)). Base `b6a8e71`; claim `998f203`.
+- New workflow `PPL CI` (`.github/workflows/ppl-ci.yml`) with jobs:
+  - `PPL package (Node 22/24)`: npm ci, typecheck, build, complete test suite with an inventory guard, and the guarded canonicalize 5.1.0 cross-check including its negative control;
+  - `PPL conformance, programs and whitespace`;
+  - `PPL production dependency audit`;
+  - **`PPL gate`**: the recommended required check.
+- No path filters: every PR to `main`, push to `main`, merge group and manual run executes everything.
+- Baseline reproduced unchanged: 43 suites / 1,795 tests, 171 fixtures / 149 cases, 16 examples, 10 corpus files, 24/31/20, production audit 0.
+- Fault checks: 34 variants of F1–F12 executed locally, each detected by the intended command (F5c only through a validator traceback; F9a and F12d are controls that correctly pass). F16 and F18 were exercised locally; F13–F15 and F17 hold by static inspection, since no change detection exists. Whitespace exceptions are limited to three exact paths, and the `base.ts` EOF blank line was removed.
+- **Hosted run not verified** (GitHub 401). A successful hosted `PPL gate` is required before M5.
+- M2 is in-review; M3–M5 queued; language work paused; C3 awaiting-human-review. No owner decision taken.

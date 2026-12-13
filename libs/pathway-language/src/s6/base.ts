@@ -222,4 +222,3 @@ export function baseResult(input: BaseResultInput): BaseResult {
     notRun: ['StepB:Materiality', 'StepC:Causes', 'Evidence', 'Needs'],
   } as BaseResult);
 }
-

@@ -1,0 +1,135 @@
+# PPL CI — dedicated regression gate for the experimental Prism Pathway Language package
+# (libs/pathway-language) and its specifications, fixtures and executable examples.
+# Engineering regression gate only: not clinical validation, language acceptance or production authorization.
+#
+# Design (merge-readiness M2): no path filters and no in-workflow change detection. Every event below runs
+# every check (about 2-3 minutes), so a relevant change can never be missed by GitHub's changed-file limits,
+# renames/deletions or base-branch movement, and the required check always reports.
+# The single check to require in branch protection is the `PPL gate` job.
+# Actions are pinned to full commit SHAs (tag in the trailing comment).
+name: PPL CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  merge_group:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ppl-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  package:
+    name: PPL package (Node ${{ matrix.node }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['22', '24']
+    defaults:
+      run:
+        working-directory: libs/pathway-language
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: libs/pathway-language/package-lock.json
+      - name: Runtime versions
+        run: node --version && npm --version
+      - name: Install (npm ci, package lockfile)
+        run: npm ci --no-audit --no-fund
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Build
+        run: npm run build
+      - name: Test (complete suite)
+        run: npm test -- --ci --json --outputFile="$RUNNER_TEMP/jest-results.json"
+      - name: Test inventory (no empty, partial or skipped suite)
+        if: ${{ !cancelled() }}
+        run: node ../../.github/scripts/ppl-test-inventory.cjs "$RUNNER_TEMP/jest-results.json"
+      - name: Canonicalization cross-version check (canonicalize 5.1.0 vs runtime 2.1.0, with negative control)
+        working-directory: .
+        run: node docs/superpowers/records/pathway-language/merge-readiness/artifacts/M1/canonical-crosscheck.cjs
+
+  validators:
+    name: PPL conformance, programs and whitespace
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - name: Conformance fixtures (structural validator)
+        run: python3 docs/superpowers/records/pathway-language/conformance/explicit-assertion-v0/validate.py
+      - name: Conformance validator self-test
+        if: ${{ !cancelled() }}
+        run: python3 docs/superpowers/records/pathway-language/conformance/explicit-assertion-v0/validate.py --self-test
+      - name: Programs, examples and pinned corpus
+        if: ${{ !cancelled() }}
+        run: python3 docs/superpowers/records/pathway-language/programs/check.py
+      - name: Recommendation sketch contract (R1)
+        if: ${{ !cancelled() }}
+        run: node docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/R1/check.js
+      - name: Whitespace (all tracked PPL files)
+        if: ${{ !cancelled() }}
+        run: bash .github/scripts/ppl-whitespace.sh
+
+  audit:
+    name: PPL production dependency audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: libs/pathway-language
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - name: npm audit --omit=dev --audit-level=high
+        run: node ../../.github/scripts/ppl-audit.cjs
+
+  gate:
+    name: PPL gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    needs: [package, validators, audit]
+    if: ${{ always() }}
+    steps:
+      - name: Require every PPL job to have succeeded
+        env:
+          PACKAGE: ${{ needs.package.result }}
+          VALIDATORS: ${{ needs.validators.result }}
+          AUDIT: ${{ needs.audit.result }}
+        run: |
+          echo "package=$PACKAGE validators=$VALIDATORS audit=$AUDIT"
+          for r in "$PACKAGE" "$VALIDATORS" "$AUDIT"; do
+            if [ "$r" != "success" ]; then
+              echo "::error title=PPL gate::a required PPL job did not succeed (failure, cancelled or skipped all fail the gate)"
+              exit 1
+            fi
+          done
+          echo "PASS: all PPL jobs succeeded"

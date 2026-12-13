@@ -1,0 +1,10 @@
+# PPL CI (merge-readiness M2): narrow whitespace exceptions for three baseline files only.
+# Only `git diff --check` / `git apply` whitespace classes change. No text/eol/filter/diff attributes are set,
+# so checkout bytes, blob hashes and the corpus SHA-256 pins are unaffected.
+# Pinned source corpus, preserved byte-for-byte (sha256 in corpus/manifest.json).
+# GBS: all 264 lines end CRLF and six (158, 176, 194, 207, 228, 246) also end in a tab; both are source content.
+/docs/superpowers/records/pathway-language/corpus/GBS-Pregnancy-Care-Plan.docx.txt whitespace=-blank-at-eol
+# time-acuity: six lines (22, 40, 68, 90, 116, 136) end in spaces that are source content.
+/docs/superpowers/records/pathway-language/corpus/time-acuity-reading-of-data.txt whitespace=-blank-at-eol
+# Accepted generated evidence (written by C2/verify.js; must not be hand-edited): blank line at end of file.
+/docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/C2/results.md whitespace=-blank-at-eof
