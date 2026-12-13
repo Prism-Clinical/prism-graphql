@@ -102,7 +102,10 @@ These local R IDs do not replace retained delivery stories. Only the first contr
 | [R4](prompts/R4.md) | Normal-mode Recommendation integration (supplied, raw, reevaluation; preview still refused) | R3 accepted | accepted ([review](reviews/R4.md), target `ada97e0`; normal supplied/raw/reevaluation; preview still refused; 1741/1741) |
 | [R5](prompts/R5.md) | Bounded Recommendation preview integration (supplied and raw preview; R1 §4 component markers) | R4 accepted | accepted ([artifact](artifacts/R5.md); base `efb9ac7`; supplied and raw preview; R1 §4 markers; 1795/1795) | <!-- Reviewed at 829e1de; see reviews/R5.md. -->
 | [R6](prompts/R6.md) | Bounded source-grounded Recommendation trial (GERD/UTI sketches in supplied preview; labelled runnable companions; provider loop; two predicted edits) | R5 accepted | accepted ([review](reviews/R6.md), target `37acc0f`; [artifact](artifacts/R6.md); base `0473d49`; predictions pre-committed `a7c484a`; 194/202 predicted fields, 8 explained; same engine behavior GERD/UTI) |
-| [R7](prompts/R7.md) | Episode-scoped assertion admissibility: contract amendment, cases and decisions D-R7-1..4 (no implementation) | R6 accepted | in-review ([review](reviews/R7.md) changes-requested at `dd52d3e`; F1–F3 repaired at base `329215f`, [artifact §8](artifacts/R7.md); D-R7-5 owner-approved (a) with clarifications 2026-12-13; D-R7-1..4 provisional, unchanged; R8a/R8b unstarted) |
+| [R7](prompts/R7.md) | Episode-scoped assertion admissibility: contract only | R6 accepted | accepted ([re-review](reviews/R7.md) at `bfb0a61`; D-R7-1..4 provisional, D-R7-5(a) approved) |
+| R8a | [Language, S3, identity and Need](artifacts/R7.md) §7 | R7 accepted | ready (derive EA-104 analogue first; see review notes) |
+| R8b | Origin capture, B4–B7 and runner integration | R8a accepted | queued |
+| R9 | Episode-only companion trial | R8b accepted | queued |
 
 Implementation does not start merely because the planning gate was relaxed. R1's semantic proposals require review/owner resolution where they extend accepted contracts. C3 feedback remains an input throughout.
 
