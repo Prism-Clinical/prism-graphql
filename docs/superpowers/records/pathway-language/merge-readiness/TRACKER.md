@@ -6,8 +6,8 @@ Branch `docs/pathway-language-direction`, PR #64. Reviewed baseline `07c8dee`; m
 
 | Slice | Purpose | Prerequisites | Status |
 |---|---|---|---|
-| M1 | Repository boundaries, dependencies and artifact audit | — | in-review (repaired after the [review](reviews/M1.md) at `df283a4`; [artifact](artifacts/M1.md) §Repair; base `07c8dee`) |
-| M2 | Dedicated PPL continuous integration | M1 independently accepted | queued |
+| M1 | Repository boundaries, dependencies and artifact audit | — | accepted ([re-review](reviews/M1.md) at `e039b48`; [artifact](artifacts/M1.md) §Repair; base `07c8dee`) |
+| M2 | Dedicated PPL continuous integration | M1 independently accepted | ready (2026-12-13; not started) |
 | M3 | Documentation and experimental baseline presentation | M1 accepted; may run after M2 | queued |
 | M4 | Independent baseline verification | M2, M3 accepted; D-M1-3 decided | queued |
 | M5 | Merge and staging verification | M4 accepted; D-M1-1, D-M1-2 and D-M1-4 decided; the D-M1-1 history gate satisfied | queued |
@@ -48,3 +48,5 @@ Proposed and not queued: **MA, artifact reorganization** (post-merge, optional; 
 - **F2:** the M1-proposed command resolved runtime `canonicalize@2.1.0`. The corrected guarded procedure (`artifacts/M1/canonical-crosscheck.cjs`) uses an isolated 5.1.0 and passes on Node 22.24.0 (24 vectors, 31 occurrences, 20 assertions). Both negative controls are detected. 5.1.0 requires Node ≥ 22, which is new; F-11 is raised to HIGH.
 - **F3:** `C1/lower-level.txt` is historical evidence (336 tests at `2f77996`; 339 at the baseline, 3 added by `ada97e0`). Of the other 9 outputs, 5 are exactly reproducible (C1/C2 JSON and Markdown in documented mode; C3 transcript) and 4 are reproducible with one exact environment field (`process.version` in R6 ×2 and R7 ×2; byte-identical on the recorded v20.20.0). Under `--dist`, C1/C2 JSON differ only in the named `summary.runner` value. Reduction maximum: 18 files, 21,302 lines, 946,029 bytes.
 - M1 is back in-review. M2–M5 remain queued. No owner decision taken.
+
+2026-12-13: Independent re-review accepted M1 at `e039b48`. M2 ready, M3–M5 queued. All four owner decisions remain open.
