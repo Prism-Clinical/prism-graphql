@@ -7,7 +7,7 @@ Branch `docs/pathway-language-direction`, PR #64. Reviewed baseline `07c8dee`; m
 | Slice | Purpose | Prerequisites | Status |
 |---|---|---|---|
 | M1 | Repository boundaries, dependencies and artifact audit | — | accepted ([re-review](reviews/M1.md) at `e039b48`; [artifact](artifacts/M1.md) §Repair; base `07c8dee`) |
-| M2 | Dedicated PPL continuous integration | M1 independently accepted | in-review ([artifact](artifacts/M2.md); base `b6a8e71`; hosted run not yet verified) |
+| M2 | Dedicated PPL continuous integration | M1 independently accepted | in-review ([artifact](artifacts/M2.md); base `b6a8e71`; hosted `PPL gate` green at `a197518`) |
 | M3 | Documentation and experimental baseline presentation | M1 accepted; may run after M2 | queued |
 | M4 | Independent baseline verification | M2, M3 accepted; D-M1-3 decided | queued |
 | M5 | Merge and staging verification | M4 accepted; D-M1-1, D-M1-2 and D-M1-4 decided; the D-M1-1 history gate satisfied | queued |
@@ -60,5 +60,5 @@ Proposed and not queued: **MA, artifact reorganization** (post-merge, optional; 
 - No path filters: every PR to `main`, push to `main`, merge group and manual run executes everything.
 - Baseline reproduced unchanged: 43 suites / 1,795 tests, 171 fixtures / 149 cases, 16 examples, 10 corpus files, 24/31/20, production audit 0.
 - Fault checks: 34 variants of F1–F12 executed locally, each detected by the intended command (F5c only through a validator traceback; F9a and F12d are controls that correctly pass). F16 and F18 were exercised locally; F13–F15 and F17 hold by static inspection, since no change detection exists. Whitespace exceptions are limited to three exact paths, and the `base.ts` EOF blank line was removed.
-- **Hosted run not verified** (GitHub 401). A successful hosted `PPL gate` is required before M5.
+- Hosted: [PPL CI run 49123916290](https://github.com/Prism-Clinical/prism-graphql/actions/runs/49123916290) on PR #64 at `a197518` succeeded. All four jobs and `PPL gate` succeeded, read through the public REST API; logs were not read. M5 must still confirm a green gate at the final head.
 - M2 is in-review; M3–M5 queued; language work paused; C3 awaiting-human-review. No owner decision taken.
