@@ -75,4 +75,5 @@ Proposed and not queued: **MA, artifact reorganization** (post-merge, optional; 
 - Both review counterexamples reproduced as exit 0 on the originals; now exit 1 (inventory) and exit 2 (audit).
 - New dependency-free regression test `.github/scripts/ppl-ci-helpers.test.cjs`: 49/49 on Node 22 and 24. Against the original helpers, 21 cases are misclassified. It runs as one new step in the `validators` job.
 - Genuine local runs: 1,795/1,795 in 43 suites accepted; production audit PASS; mock high and critical → FINDING; registry failure → NOT COMPLETED.
+- Hosted: [PPL CI run 49149139155](https://github.com/Prism-Clinical/prism-graphql/actions/runs/49149139155) at `0057eb1` succeeded, including all four jobs, the new regression step and `PPL gate`. Read through the public API; logs were not read.
 - M2 is back in-review; M3–M5 queued; language work paused; C3 awaiting-human-review. No owner decision taken.
