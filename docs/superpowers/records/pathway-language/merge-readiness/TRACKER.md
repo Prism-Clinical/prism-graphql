@@ -1,26 +1,50 @@
 # Merge-readiness tracker
 
-Branch `docs/pathway-language-direction`, PR #64. Reviewed baseline `07c8dee`; merge base `16a2ffd` (= `origin/main` at M1).
+Branch `docs/pathway-language-direction`, PR #64. Reviewed baseline `07c8dee`; merge base `16a2ffd` (= `origin/main` at M1). Later merge-readiness documentation commits do not change the audited baseline.
 
-**Sequencing (2026-12-13).** Language development is paused: R8a, which is marked ready at `07c8dee`, R8b, R9 and later slices of the [provider-assessment-loop](../provider-assessment-loop/TRACKER.md) work pack do not start until M5 completes or the owner lifts the pause. M1–M5 run strictly in order, with independent review between slices.
+**Sequencing (2026-12-13).** Language development is paused. R8a (marked ready at `07c8dee`), R8b, R9 and later slices of the [provider-assessment-loop](../provider-assessment-loop/TRACKER.md) work pack do not start until M5 completes or the owner lifts the pause. C3 there remains **awaiting-human-review**. M1–M5 run strictly in order, with independent review between slices. **M2 cannot start until M1 is independently accepted.**
 
 | Slice | Purpose | Prerequisites | Status |
 |---|---|---|---|
-| M1 | Repository boundaries, dependencies and artifact audit | — | changes-requested ([review](reviews/M1.md) at `d78cb19`; [artifact](artifacts/M1.md); base `07c8dee`) |
-| M2 | Dedicated PPL continuous integration | M1 accepted | queued |
+| M1 | Repository boundaries, dependencies and artifact audit | — | in-review (repaired after the [review](reviews/M1.md) at `df283a4`; [artifact](artifacts/M1.md) §Repair; base `07c8dee`) |
+| M2 | Dedicated PPL continuous integration | M1 independently accepted | queued |
 | M3 | Documentation and experimental baseline presentation | M1 accepted; may run after M2 | queued |
-| M4 | Independent baseline verification | M2, M3 accepted | queued |
-| M5 | Merge and staging verification | M4 accepted; owner decisions D-M1-1, D-M1-2, D-M1-4 recorded | queued |
+| M4 | Independent baseline verification | M2, M3 accepted; D-M1-3 decided | queued |
+| M5 | Merge and staging verification | M4 accepted; D-M1-1, D-M1-2 and D-M1-4 decided; the D-M1-1 history gate satisfied | queued |
 
-Proposed and not queued: **MA, artifact reorganization**. It is post-merge and optional (M1 §8). It is required before merge only if the owner chooses D-M1-1(b); in that case a bounded pre-merge corpus slice executes that decision alone.
+Proposed and not queued: **MA, artifact reorganization** (post-merge, optional; M1 §8). A **pre-merge corpus slice** exists only if the owner chooses D-M1-1 scenario B (tip deletion), or as part of an owner-approved plan under scenario C.
+
+## Acceptance vs merge requirements
+
+- **M1 acceptance** needs only an independent review accepting the audit. It does **not** require any owner decision. D-M1-1..4 can remain open when M1 is accepted.
+- **M5 merge** needs:
+  - M2–M4 accepted;
+  - D-M1-1 decided, **including historical retention**. Under scenario C or D (M1 Repair §R1), no merge or tag happens until an owner-approved plan exists;
+  - D-M1-2 decided **consistently with D-M1-1**;
+  - D-M1-4 decided;
+  - GitHub settings checked (F-15).
+
+## Owner decisions (open; none taken)
+
+| ID | Decision | Owner | Deadline | Reviewer recommendation (not an approval) |
+|---|---|---|---|---|
+| D-M1-1 | Which of the 10 corpus documents may remain in `main`'s working tree **and in the Git history reachable from it** (scenarios A–D, M1 Repair §R1) | Project owner | Before M5 (merge or tag); before any pre-merge corpus slice | A: retain all ten if authorized, including history |
+| D-M1-2 | Merge method, **conditional on D-M1-1** | Project owner | Before M5 | History-preserving merge commit, under A or B only |
+| D-M1-3 | Retain the 9 regenerable observed results (the historical C1 transcript is kept in every case) | Project owner | **Before M4 starts** | Retain historical and regenerable execution evidence |
+| D-M1-4 | Accept the automatic staging deploy triggered by the merge (pre-merge operational decision) | Project owner / operations | Before M5 | Accept a planned staging deployment with post-merge checks |
 
 ## Notes
 
-M1 executed on 2026-12-13 at base `07c8dee` ([artifact](artifacts/M1.md)).
+**M1 executed on 2026-12-13** at base `07c8dee` ([artifact](artifacts/M1.md)).
 - Branch confirmed: 186 commits, 474 added files, +110,992 lines; no modified or deleted files; 42 implementation files with 9,464 lines; clean-clone suite 1,795/1,795 in 43 suites. `main` has not advanced.
 - Production isolation: no consumer outside `libs/pathway-language`, and no root test, typecheck, build or image includes it. Merging into `main` does trigger the staging CD workflow.
 - No BLOCKER. Three HIGH items must be handled before merge: PPL CI (M2), the corpus authorization decision (D-M1-1) and the merge method (D-M1-2; 105 branch-only commit hashes are cited as evidence).
-- Owner decisions: D-M1-1..4.
-- M1 is in-review; M2–M5 are queued. C3 remains awaiting-human-review.
+- Owner decisions: D-M1-1..4. M1 went to in-review; M2–M5 were queued. C3 remained awaiting-human-review.
 
-2026-12-13 independent review: M1 changes-requested (corpus history, canonicalization dependency, historical transcript). M2–M5 remain queued. No owner decision taken.
+**2026-12-13 independent review:** M1 changes-requested (corpus history, canonicalization dependency, historical transcript). M2–M5 remain queued. No owner decision taken.
+
+**2026-12-13 M1 repair** ([artifact §Repair](artifacts/M1.md#repair-2026-12-13)). Baseline unchanged (`07c8dee` / `16a2ffd`).
+- **F1:** all ten corpus documents are in ancestor `4694630`. Deleting at the tip reduces only the working tree. Merge commits, reverts and tags keep the history. A decision matrix A–D was added, and scenarios C and D are explicit pre-merge gates.
+- **F2:** the M1-proposed command resolved runtime `canonicalize@2.1.0`. The corrected guarded procedure (`artifacts/M1/canonical-crosscheck.cjs`) uses an isolated 5.1.0 and passes on Node 22.24.0 (24 vectors, 31 occurrences, 20 assertions). Both negative controls are detected. 5.1.0 requires Node ≥ 22, which is new; F-11 is raised to HIGH.
+- **F3:** `C1/lower-level.txt` is historical evidence (336 tests at `2f77996`; 339 at the baseline, 3 added by `ada97e0`). Of the other 9 outputs, 5 are exactly reproducible (C1/C2 JSON and Markdown in documented mode; C3 transcript) and 4 are reproducible with one exact environment field (`process.version` in R6 ×2 and R7 ×2; byte-identical on the recorded v20.20.0). Under `--dist`, C1/C2 JSON differ only in the named `summary.runner` value. Reduction maximum: 18 files, 21,302 lines, 946,029 bytes.
+- M1 is back in-review. M2–M5 remain queued. No owner decision taken.
