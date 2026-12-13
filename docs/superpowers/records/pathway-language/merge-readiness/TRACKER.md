@@ -7,7 +7,7 @@ Branch `docs/pathway-language-direction`, PR #64. Reviewed baseline `07c8dee`; m
 | Slice | Purpose | Prerequisites | Status |
 |---|---|---|---|
 | M1 | Repository boundaries, dependencies and artifact audit | — | accepted ([re-review](reviews/M1.md) at `e039b48`; [artifact](artifacts/M1.md) §Repair; base `07c8dee`) |
-| M2 | Dedicated PPL continuous integration | M1 independently accepted | in-review ([artifact](artifacts/M2.md); base `b6a8e71`; hosted `PPL gate` green at `a197518`) |
+| M2 | Dedicated PPL continuous integration | M1 independently accepted | changes-requested ([review](reviews/M2.md) at `70087b3`; incomplete Jest and audit reports; [artifact](artifacts/M2.md)) |
 | M3 | Documentation and experimental baseline presentation | M1 accepted; may run after M2 | queued |
 | M4 | Independent baseline verification | M2, M3 accepted; D-M1-3 decided | queued |
 | M5 | Merge and staging verification | M4 accepted; D-M1-1, D-M1-2 and D-M1-4 decided; the D-M1-1 history gate satisfied | queued |
