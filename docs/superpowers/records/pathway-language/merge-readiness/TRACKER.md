@@ -7,7 +7,7 @@ Branch `docs/pathway-language-direction`, PR #64. Reviewed baseline `07c8dee`; m
 | Slice | Purpose | Prerequisites | Status |
 |---|---|---|---|
 | M1 | Repository boundaries, dependencies and artifact audit | — | accepted ([re-review](reviews/M1.md) at `e039b48`; [artifact](artifacts/M1.md) §Repair; base `07c8dee`) |
-| M2 | Dedicated PPL continuous integration | M1 independently accepted | changes-requested ([review](reviews/M2.md) at `70087b3`; incomplete Jest and audit reports; [artifact](artifacts/M2.md)) |
+| M2 | Dedicated PPL continuous integration | M1 independently accepted | in-review (repaired after the [review](reviews/M2.md) at `ad97ce2`; [artifact](artifacts/M2.md) §Repair; base `b6a8e71`) |
 | M3 | Documentation and experimental baseline presentation | M1 accepted; may run after M2 | queued |
 | M4 | Independent baseline verification | M2, M3 accepted; D-M1-3 decided | queued |
 | M5 | Merge and staging verification | M4 accepted; D-M1-1, D-M1-2 and D-M1-4 decided; the D-M1-1 history gate satisfied | queued |
@@ -62,3 +62,17 @@ Proposed and not queued: **MA, artifact reorganization** (post-merge, optional; 
 - Fault checks: 34 variants of F1–F12 executed locally, each detected by the intended command (F5c only through a validator traceback; F9a and F12d are controls that correctly pass). F16 and F18 were exercised locally; F13–F15 and F17 hold by static inspection, since no change detection exists. Whitespace exceptions are limited to three exact paths, and the `base.ts` EOF blank line was removed.
 - Hosted: [PPL CI run 49123916290](https://github.com/Prism-Clinical/prism-graphql/actions/runs/49123916290) on PR #64 at `a197518` succeeded. All four jobs and `PPL gate` succeeded, read through the public REST API; logs were not read. M5 must still confirm a green gate at the final head.
 - M2 is in-review; M3–M5 queued; language work paused; C3 awaiting-human-review. No owner decision taken.
+
+**2026-12-13 M2 repair** ([artifact §Repair](artifacts/M2.md#repair-2026-12-13)). F1 and F2 only; workflow architecture and the `PPL gate` name unchanged.
+- **F1:** the test inventory now requires:
+  - a JSON-object report with `success === true`;
+  - ten non-negative integer counters, positive totals and passed = total;
+  - zero failed, pending, todo and runtime-error counts, and suite count = entries;
+  - per suite: a path, `passed` status, non-empty assertions all `passed`, no duplicates;
+  - assertion total = `numTotalTests`;
+  - plus the existing on-disk inventory.
+- **F2:** the audit classifier now requires a complete npm report v2 (map, five severities and total as integers, total = sum, per-severity count = map entries; verified on five genuine reports) and an npm exit status consistent with the outcome. Otherwise the result is NOT COMPLETED (exit 2).
+- Both review counterexamples reproduced as exit 0 on the originals; now exit 1 (inventory) and exit 2 (audit).
+- New dependency-free regression test `.github/scripts/ppl-ci-helpers.test.cjs`: 49/49 on Node 22 and 24. Against the original helpers, 21 cases are misclassified. It runs as one new step in the `validators` job.
+- Genuine local runs: 1,795/1,795 in 43 suites accepted; production audit PASS; mock high and critical → FINDING; registry failure → NOT COMPLETED.
+- M2 is back in-review; M3–M5 queued; language work paused; C3 awaiting-human-review. No owner decision taken.

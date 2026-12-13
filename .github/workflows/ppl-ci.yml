@@ -94,6 +94,9 @@ jobs:
       - name: Whitespace (all tracked PPL files)
         if: ${{ !cancelled() }}
         run: bash .github/scripts/ppl-whitespace.sh
+      - name: CI report-check regression tests (test inventory and audit classifier)
+        if: ${{ !cancelled() }}
+        run: node --test --test-reporter=tap .github/scripts/ppl-ci-helpers.test.cjs
 
   audit:
     name: PPL production dependency audit
