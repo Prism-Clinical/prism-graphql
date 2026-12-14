@@ -10,7 +10,7 @@ Branch `docs/pathway-language-direction`, PR #64. Reviewed baseline `07c8dee`; m
 | M2 | Dedicated PPL continuous integration | M1 independently accepted | accepted ([re-review](reviews/M2.md) at `5753ee0`; [artifact](artifacts/M2.md) §Repair 2) |
 | M3 | Documentation and experimental baseline presentation | M2 accepted | accepted ([re-review](reviews/M3.md) at `92e6c76`; [artifact](artifacts/M3.md) §Repair; [reviewer guide](artifacts/M3/reviewer-guide.md)) |
 | M4 | Independent baseline verification | M2, M3 accepted; D-M1-3 decided | accepted ([re-review](reviews/M4.md) at `b7931a5`; [artifact](artifacts/M4.md); candidate `6a09698`; READY WITH CONDITIONS) |
-| M4-F1 | Repair R6 protected-input guard and regenerate nine retained results | M4 accepted | in-review ([artifact](artifacts/M4-F1.md); implementation `590d67b`; 9/9 regenerate on Node 22 and 24) |
+| M4-F1 | Repair R6 protected-input guard and regenerate nine retained results | M4 accepted | changes-requested ([review](reviews/M4-F1.md); [artifact](artifacts/M4-F1.md); implementation `590d67b`; 9/9 regenerate on Node 22 and 24) |
 | M5 | Merge and staging verification | M4 and M4-F1 accepted; D-M1-1, D-M1-2 and D-M1-4 decided; the D-M1-1 history gate satisfied | queued |
 
 Proposed and not queued: **MA, artifact reorganization** (post-merge, optional; M1 §8). A **pre-merge corpus slice** exists only if the owner chooses D-M1-1 scenario B (tip deletion), or as part of an owner-approved plan under scenario C.
@@ -143,3 +143,5 @@ Independent M3 review at `2fa670a`: changes-requested for two README distinction
 - **Regeneration:** `regen.py` gives **9/9 MATCH**, `RESULT: PASS`, in documented mode on Node 22 and 24, and in fast mode on Node 24. The transcript is unchanged, and no README substitution was used.
 - **Checks:** package suites 1,795/1,795 and conformance checks pass on both runtimes. Hosted PPL CI and `PPL gate` succeeded at `590d67b`.
 - **Status:** M4-F1 in-review, not self-accepted. M5 queued; D-M1-3 approved; D-M1-1 (including history), D-M1-2 and D-M1-4 open. Language work paused; C3 awaiting-human-review.
+
+2026-12-14: Independent M4-F1 review confirmed 9/9 regeneration. F1 requires preserving detection of newly tracked files beneath a directory replacing either exempt README. M5 remains queued. No owner decisions changed.
