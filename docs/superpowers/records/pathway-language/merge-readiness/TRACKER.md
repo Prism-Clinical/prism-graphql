@@ -12,7 +12,7 @@ Branch `docs/pathway-language-direction`, PR #64. Reviewed baseline `07c8dee`; m
 | M4 | Independent baseline verification | M2, M3 accepted; D-M1-3 decided | accepted ([re-review](reviews/M4.md) at `b7931a5`; [artifact](artifacts/M4.md); candidate `6a09698`; READY WITH CONDITIONS) |
 | M4-F1 | Repair R6 protected-input guard and regenerate nine retained results | M4 accepted | accepted ([re-review](reviews/M4-F1.md) at `c62348f`; implementation `80a3d91`; 9/9 regenerated) |
 | M5a | Final merge preflight: candidate, compatibility, settings, CI, verification, PR description, merge checklist, rollback | M4 and M4-F1 accepted | accepted ([independent acceptance and script blobs](reviews/M5a.md) at `fb71ad6`; READY WITH EXPLICIT CONDITIONS) |
-| M5b | Authorized merge and staging verification ([checklist](artifacts/M5a/merge-checklist.md)) | M5a accepted; D-M1-1 (A, or B after its reviewed removal slice), D-M1-2 (merge commit) and D-M1-4 decided by the owner; SHA-specific merge authorization as a PR comment; authenticated settings and CI gates (checklist steps 6–8) | blocked (owner decisions and authorization, repository and CI gates) |
+| M5b | Authorized merge and staging verification ([checklist](artifacts/M5a/merge-checklist.md)) | M5a accepted; D-M1-1 (A, or B after its reviewed removal slice), D-M1-2 (merge commit) and D-M1-4 decided by the owner; SHA-specific merge authorization as a PR comment; authenticated settings and CI gates (checklist steps 6–8) | blocked (D-M1-1..4 approved 2026-12-14; awaiting the SHA-specific authorization, authenticated repository checks and the CI gate) |
 
 Proposed and not queued: **MA, artifact reorganization** (post-merge, optional; M1 §8). A **pre-merge corpus slice** exists only if the owner chooses D-M1-1 scenario B (tip deletion), or as part of an owner-approved plan under scenario C.
 
@@ -27,14 +27,16 @@ Proposed and not queued: **MA, artifact reorganization** (post-merge, optional; 
   - GitHub settings checked with authentication (F-15; M5a checklist step 6);
   - an owner comment on PR #64 authorizing the merge of the exact head SHA (recorded outside the commit it names).
 
-## Owner decisions (D-M1-3 approved; D-M1-1, D-M1-2 and D-M1-4 open)
+## Owner decisions (all four approved)
+
+Owner approval statement, 2026-12-14: **"Great, I approve all three recommendations."** It applies to the reviewer recommendations for D-M1-1 (scenario A), D-M1-2 (history-preserving merge commit) and D-M1-4 (revised, development-stage observation), as recorded below. D-M1-3 was approved earlier and is unchanged. These decisions do **not** replace the SHA-specific merge authorization (checklist step 1).
 
 | ID | Decision | Owner | Deadline | Reviewer recommendation (not an approval) |
 |---|---|---|---|---|
-| D-M1-1 | Which of the 10 corpus documents may remain in `main`'s working tree **and in the Git history reachable from it** (scenarios A–D, M1 Repair §R1) | Project owner | Before M5 (merge or tag); before any pre-merge corpus slice | A: retain all ten if authorized, including history |
-| D-M1-2 | Merge method, **conditional on D-M1-1** | Project owner | Before M5 | History-preserving merge commit, under A or B only |
+| D-M1-1 | **Approved 2026-12-14, scenario A:** retain all ten corpus documents in `main`'s working tree **and in the Git history reachable from it**, as experimental design and architecture inputs. Content, provenance, hashes and nonclinical status are preserved unchanged. This does not establish clinical validity or change recorded authorship or licensing (scenarios A–D, M1 Repair §R1) | Project owner | Before M5 (merge or tag); before any pre-merge corpus slice | A: retain all ten if authorized, including history |
+| D-M1-2 | **Approved 2026-12-14:** a normal, history-preserving merge commit. No squash, rebase or other method; no tag; no manual source-branch deletion (conditional on D-M1-1 = A, met) | Project owner | Before M5 | History-preserving merge commit, under A or B only |
 | D-M1-3 | **Approved 2026-12-14:** retain all nine regenerable results for the initial merge | Project owner | Before M4 (met) | Retain historical and regenerable execution evidence |
-| D-M1-4 | Accept the automatic staging deploy triggered by the merge (pre-merge operational decision). Owner context, 2026-12-14: staging "is not really being used … still in development" (context only, not a decision) | Project owner / operations | Before M5b | Revised (M5a repair): accept that the merge may trigger CD against the development staging environment; observe the run attributed to the merge SHA and record its actual outcome; a failed deployment is reported as failed; no staging repair, window or access required |
+| D-M1-4 | **Approved 2026-12-14:** allow the automatic development-stage deployment workflow to trigger on merge; observe and record the actual outcome. Staging is a development environment, not used for production. A pre-existing staging infrastructure failure alone does not prevent the merge, require rollback, repair, provisioning or a maintenance window; a merge-induced regression or unexpected production impact is still investigated. No manual deployment or infrastructure change (was: accept the automatic staging deploy triggered by the merge, a pre-merge operational decision). Owner context, 2026-12-14: staging "is not really being used … still in development" (context only, not a decision) | Project owner / operations | Before M5b | Revised (M5a repair): accept that the merge may trigger CD against the development staging environment; observe the run attributed to the merge SHA and record its actual outcome; a failed deployment is reported as failed; no staging repair, window or access required |
 
 ## Notes
 
@@ -207,3 +209,11 @@ Independent M3 review at `2fa670a`: changes-requested for two README distinction
 - **Status:** M5a in-review; M5b blocked. D-M1-1, D-M1-2 and D-M1-4 open; D-M1-3 approved. Language work paused.
 
 2026-12-14: M5a accepted. All 54 cases and four independent Git error probes passed. M5b remains blocked pending D-M1-1, D-M1-2, D-M1-4, exact-head authorization and repository/CI checks. D-M1-3 remains approved. No merge or deployment authorized. Language work stays paused.
+
+2026-12-14: **Owner decisions recorded (M5b Phase 1).** The owner approved the three open recommendations: "Great, I approve all three recommendations."
+- **D-M1-1:** scenario A, including historical retention.
+- **D-M1-2:** a normal merge commit.
+- **D-M1-4:** development-stage observation and recording.
+- **D-M1-3:** previously approved and unchanged.
+
+This commit is the final candidate H submitted for SHA-specific authorization. No other file changes. M5b stays blocked until that authorization exists and the authenticated repository checks and the CI gate have run. Language work stays paused.
