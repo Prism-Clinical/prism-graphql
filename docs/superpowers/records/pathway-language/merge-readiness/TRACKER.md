@@ -8,7 +8,7 @@ Branch `docs/pathway-language-direction`, PR #64. Reviewed baseline `07c8dee`; m
 |---|---|---|---|
 | M1 | Repository boundaries, dependencies and artifact audit | — | accepted ([re-review](reviews/M1.md) at `e039b48`; [artifact](artifacts/M1.md) §Repair; base `07c8dee`) |
 | M2 | Dedicated PPL continuous integration | M1 independently accepted | accepted ([re-review](reviews/M2.md) at `5753ee0`; [artifact](artifacts/M2.md) §Repair 2) |
-| M3 | Documentation and experimental baseline presentation | M2 accepted | in-review ([artifact](artifacts/M3.md); [reviewer guide](artifacts/M3/reviewer-guide.md); base `6d46757`) |
+| M3 | Documentation and experimental baseline presentation | M2 accepted | changes-requested ([review](reviews/M3.md) at `2fa670a`; [artifact](artifacts/M3.md); [reviewer guide](artifacts/M3/reviewer-guide.md)) |
 | M4 | Independent baseline verification | M2, M3 accepted; D-M1-3 decided | queued |
 | M5 | Merge and staging verification | M4 accepted; D-M1-1, D-M1-2 and D-M1-4 decided; the D-M1-1 history gate satisfied | queued |
 
@@ -100,3 +100,5 @@ Proposed and not queued: **MA, artifact reorganization** (post-merge, optional; 
 - **Checks:** validators, `check.py`, `R1/check.js`, the cross-check, whitespace at HEAD and the helper tests all pass, and the links have 0 problems. No implementation defect was found.
 - Hosted: [PPL CI run 49214110636](https://github.com/Prism-Clinical/prism-graphql/actions/runs/49214110636) at `c756af1` succeeded, all jobs and `PPL gate`.
 - M3 is in-review; M4–M5 queued; language work paused; C3 awaiting-human-review. All owner decisions remain open. A minor PR-title length choice is noted in the artifact.
+
+Independent M3 review at `2fa670a`: changes-requested for two README distinctions (Missing vs Inadmissible and the two NotApplicable reasons). M4–M5 remain queued.
