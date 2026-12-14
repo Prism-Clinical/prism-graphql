@@ -11,8 +11,8 @@ Branch `docs/pathway-language-direction`, PR #64. Reviewed baseline `07c8dee`; m
 | M3 | Documentation and experimental baseline presentation | M2 accepted | accepted ([re-review](reviews/M3.md) at `92e6c76`; [artifact](artifacts/M3.md) §Repair; [reviewer guide](artifacts/M3/reviewer-guide.md)) |
 | M4 | Independent baseline verification | M2, M3 accepted; D-M1-3 decided | accepted ([re-review](reviews/M4.md) at `b7931a5`; [artifact](artifacts/M4.md); candidate `6a09698`; READY WITH CONDITIONS) |
 | M4-F1 | Repair R6 protected-input guard and regenerate nine retained results | M4 accepted | accepted ([re-review](reviews/M4-F1.md) at `c62348f`; implementation `80a3d91`; 9/9 regenerated) |
-| M5a | Final merge preflight: candidate, compatibility, settings, CI, verification, PR description, merge checklist, rollback | M4 and M4-F1 accepted | in-review ([artifact](artifacts/M5a.md); candidate `9eb14ef`; READY WITH EXPLICIT CONDITIONS) |
-| M5b | Authorized merge and staging verification ([checklist](artifacts/M5a/merge-checklist.md)) | M5a accepted; D-M1-1 (with the history gate), D-M1-2 and D-M1-4 decided by the owner; staging state confirmed (M5a-F1); authenticated settings check | blocked (owner decisions) |
+| M5a | Final merge preflight: candidate, compatibility, settings, CI, verification, PR description, merge checklist, rollback | M4 and M4-F1 accepted | changes-requested ([review](reviews/M5a.md) at `5420f7d`; [artifact](artifacts/M5a.md); candidate `9eb14ef`; READY WITH EXPLICIT CONDITIONS) |
+| M5b | Authorized merge and staging verification ([checklist](artifacts/M5a/merge-checklist.md)) | M5a accepted; D-M1-1 (with the history gate), D-M1-2 and D-M1-4 decided by the owner; staging state confirmed (M5a-F1); authenticated settings check | blocked (M5a repairs and review, owner decisions, operational and repository gates) |
 
 Proposed and not queued: **MA, artifact reorganization** (post-merge, optional; M1 §8). A **pre-merge corpus slice** exists only if the owner chooses D-M1-1 scenario B (tip deletion), or as part of an owner-approved plan under scenario C.
 
@@ -167,3 +167,5 @@ Independent M3 review at `2fa670a`: changes-requested for two README distinction
 - **M5a-F1 (Medium, operational):** `CD - Deploy to VM` failed in all 34 runs, the latest at "Setup SSH". The expected staging redeploy probably will not happen. Operations must confirm the staging state for D-M1-4.
 - **Deliverables:** [PR description draft](artifacts/M5a/pr-description.md) (not published), [M5b checklist](artifacts/M5a/merge-checklist.md), [rollback plan](artifacts/M5a/rollback.md).
 - **Status:** M5a in-review, not self-accepted. M5b blocked until D-M1-1 (including history), D-M1-2 and D-M1-4 are recorded by the owner. D-M1-3 approved. Language work paused; C3 awaiting-human-review.
+
+2026-12-14: Independent M5a review requested documentation repairs for merge-tree verification, deployment and rollback attribution, corpus gates and CI evidence. M5b remains blocked. No owner decisions changed.
