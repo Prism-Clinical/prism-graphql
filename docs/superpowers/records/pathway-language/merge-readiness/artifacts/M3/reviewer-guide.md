@@ -24,7 +24,7 @@ The PR introduces the **Prism Pathway Language (PPL)** experimental baseline: an
 |---|---|---|
 | Audited baseline (M1) | `07c8dee` | 474 added files, +110,992 lines, under `docs/superpowers/` and `libs/pathway-language/` only |
 | After M1 and M2 (M3 start) | `6d46757` | 491 added files, +113,110 lines. That is 17 more files: the merge-readiness records, the PPL CI workflow, 4 CI scripts and `.gitattributes`. One baseline file changed (`src/s6/base.ts`: one trailing blank line removed in M2) |
-| Current head | see the [M3 artifact](../M3.md) §1 | M3 adds `artifacts/M3*` and edits documentation only |
+| Current head | `c756af1` (M3) | 494 added files, +114,059 lines. M3 adds 3 files (`artifacts/M3*`) and edits documentation only |
 
 Of the 474 baseline files, most are evidence rather than code (M1 §3 inventory):
 

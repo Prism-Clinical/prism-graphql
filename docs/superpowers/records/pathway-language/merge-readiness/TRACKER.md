@@ -98,4 +98,5 @@ Proposed and not queued: **MA, artifact reorganization** (post-merge, optional; 
 - Dated descriptive notes: the evidence-query contract (now implemented experimentally) and the corpus README (D-M1-1 open).
 - **Executed:** the quick start on Node 20.20.0, 22.24.0 and 24.24.0 from clean clones, with identical results (1,795/1,795; intended exit 1 for an unpreviewed hole). The provider walkthrough with disposable state (accepted, duplicate exit 4, rejected, malformed, stale, conflict, insufficient coverage). The R6 Recommendation scenarios and the C2 change example.
 - **Checks:** validators, `check.py`, `R1/check.js`, the cross-check, whitespace at HEAD and the helper tests all pass, and the links have 0 problems. No implementation defect was found.
+- Hosted: [PPL CI run 49214110636](https://github.com/Prism-Clinical/prism-graphql/actions/runs/49214110636) at `c756af1` succeeded, all jobs and `PPL gate`.
 - M3 is in-review; M4–M5 queued; language work paused; C3 awaiting-human-review. All owner decisions remain open. A minor PR-title length choice is noted in the artifact.
