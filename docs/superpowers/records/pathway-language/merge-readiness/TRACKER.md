@@ -7,8 +7,8 @@ Branch `docs/pathway-language-direction`, PR #64. Reviewed baseline `07c8dee`; m
 | Slice | Purpose | Prerequisites | Status |
 |---|---|---|---|
 | M1 | Repository boundaries, dependencies and artifact audit | — | accepted ([re-review](reviews/M1.md) at `e039b48`; [artifact](artifacts/M1.md) §Repair; base `07c8dee`) |
-| M2 | Dedicated PPL continuous integration | M1 independently accepted | in-review (F3 repaired after the [re-review](reviews/M2.md) at `49d14aa`; F1/F2 resolved; [artifact](artifacts/M2.md) §Repair 2) |
-| M3 | Documentation and experimental baseline presentation | M1 accepted; may run after M2 | queued |
+| M2 | Dedicated PPL continuous integration | M1 independently accepted | accepted ([re-review](reviews/M2.md) at `5753ee0`; [artifact](artifacts/M2.md) §Repair 2) |
+| M3 | Documentation and experimental baseline presentation | M2 accepted | ready |
 | M4 | Independent baseline verification | M2, M3 accepted; D-M1-3 decided | queued |
 | M5 | Merge and staging verification | M4 accepted; D-M1-1, D-M1-2 and D-M1-4 decided; the D-M1-1 history gate satisfied | queued |
 
@@ -87,3 +87,5 @@ Proposed and not queued: **MA, artifact reorganization** (post-merge, optional; 
 - Mutation checks confirm that T01, T11 and T15 still exercise acceptance and the exact missing file.
 - Hosted: [PPL CI run 49208065054](https://github.com/Prism-Clinical/prism-graphql/actions/runs/49208065054) at `91a0cdd` succeeded, all jobs and `PPL gate`.
 - M2 is back in-review; M3–M5 queued; language work paused; C3 awaiting-human-review.
+
+2026-12-13: M2 accepted at `5753ee0` after F3 re-review. M3 ready; M4–M5 queued. All owner decisions remain open. Language work stays paused.
