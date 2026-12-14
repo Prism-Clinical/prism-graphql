@@ -1,0 +1,336 @@
+/**
+ * EXPERIMENTAL, NONCLINICAL. Before/after reevaluation of a verified assessment transition
+ * (provider-assessment-loop B7).
+ *
+ * Successful paths use genuine B4 acceptances and B6-built transitions through the public API.
+ * Expected outcomes are written from A2/A3 and B2b §8 (W0–W5), not read from the implementation.
+ * Lower-level fault controls (records B5/B6 cannot produce, stale statements B6 rejects) call the
+ * existing executor directly and are labelled as such. No CLI or end-to-end harness coverage (B8).
+ */
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import {
+  AssessmentReevaluationConfigurationError,
+  AssessmentSnapshotConfigurationError,
+  experimentalCompile as compile,
+  experimentalCompilePreview as compilePreview,
+  experimentalExecuteFromRawRecords as execute,
+  experimentalNextAssessmentInput as nextInput,
+  experimentalQueryNeed as queryNeed,
+  experimentalReevaluateAssessmentTransition as reevaluate,
+  experimentalValidateAssessmentResponse as validate,
+  type AssessmentValidationInput,
+  type CompiledPackage,
+} from '../index';
+
+const ROOT = join(__dirname, '../..');
+const FILES = {
+  G: join(ROOT, 'try/gerd/synthetic.ppl.json'),
+  H: join(ROOT, '../../docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/A1/uti-synthetic.ppl.json'),
+};
+type P = 'G' | 'H';
+const source = (p: P) => JSON.parse(readFileSync(FILES[p], 'utf8'));
+function compiled(src: unknown): CompiledPackage {
+  const r = compile(src);
+  if (r.outcome !== 'Compiled') throw new Error(JSON.stringify(r.diagnostics));
+  return r.package;
+}
+const PKG = { G: compiled(source('G')), H: compiled(source('H')) };
+
+const sorted = (v: unknown): string =>
+  Array.isArray(v) ? `[${v.map(sorted).join(',')}]` : v !== null && typeof v === 'object' ? `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${sorted((v as Record<string, unknown>)[k])}`).join(',')}}` : JSON.stringify(v);
+const sha = (v: unknown) => createHash('sha256').update(sorted(v), 'utf8').digest('hex');
+const json = <T>(v: T): T => JSON.parse(JSON.stringify(v));
+
+// ---------- B2a/B2b values
+
+const SPEC = {
+  G: { package: 'trial.gerd.synthetic-assessment', contract: '5177d1e2e0d6e7802651ac29d7fb313e60732a497d9dac034d7ed4581e363929', descriptor: '7dcc3fdef33a628efdd4fa9960eb6c48d69e60ee79fb4075eb14a4e91c309d07', requestId: 'req-g-1', responseId: 'resp-g-1' },
+  H: { package: 'trial.uti.synthetic-symptom-absence', contract: '0168a0b2e038e460becfe1ad0ee81e74a94b7ee6ecbb08b66457750cbb9c639e', descriptor: '407d1a0ce6fbddc8e2ad07275af36d4b7bc72d1d724c8d2972e1be753b1f3ee1', requestId: 'req-h-1', responseId: 'resp-h-1' },
+};
+const T = 'demo-model/DemoAssessment@0.1';
+const ACTOR = 'synthetic-provider-1';
+const E1 = { known: 'E1' };
+const N1 = { known: 'N1' };
+
+const chart = (snap: string, status = 'Complete') => ({ id: `cov-chart-${snap}`, appliesTo: { snapshot: snap }, recordType: T, subject: 'P1', sources: ['s1', 's2'], status, attestedBy: 'demo-adapter@1' });
+const harness = (snap: string) => ({ id: `cov-resp-${snap}`, appliesTo: { snapshot: snap }, recordType: T, subject: 'P1', sources: ['s-assess'], status: 'Complete', attestedBy: 'assessment-harness@1' });
+const statements = (id: string, coverage: unknown[] = [chart(id), harness(id)]) => ({ id, coverage, failures: [] as unknown[], rejectedItems: [] as unknown[] });
+interface Content {
+  revisions: unknown[];
+  retractions: unknown[];
+  snapshot: ReturnType<typeof statements>;
+}
+const content = (id: string, revisions: unknown[] = [], coverage?: unknown[]): Content => ({ revisions, retractions: [], snapshot: statements(id, coverage) });
+const digestOf = (c: Content) => ({ scheme: 'ppl-snapshot-content/0', sha256: sha({ scheme: 'ppl-snapshot-content/0', revisions: c.revisions, retractions: c.retractions, coverage: c.snapshot.coverage, failures: c.snapshot.failures, rejectedItems: c.snapshot.rejectedItems }) });
+const localId = (requestId: string, responseId: string) => sha({ scheme: 'ppl-assessment-response-record/0', requestId, responseId });
+/** B2b §3 record identity in the engine's NodeRef form. */
+const ref = (p: P) => ({ revision: { source: 's-assess', localId: localId(SPEC[p].requestId, SPEC[p].responseId), revision: '1' } });
+const chartRecord = (id: string, assertion: string) => ({
+  key: { source: 's1', localId: id }, revision: '1', recordType: T, subject: 'P1', episode: 'E1', encounter: 'N1', concept: { system: 'demo-cs', code: 'item-x' },
+  assertion, assertionKind: 'ClinicianDocumented', author: { actor: 'u1', permissions: [] }, provenance: { acquisition: 'a0', sourceRecordRef: `s1:${id}:1` },
+});
+const chartRef = (id: string) => ({ revision: { source: 's1', localId: id, revision: '1' } });
+
+const needKey = (p: P, contract = SPEC[p].contract, pkgId = SPEC[p].package) => ({ query: { package: pkgId, id: 'q.demo' }, contractDigest: { scheme: 'ppl-query-contract-digest/0', sha256: contract }, subject: 'P1', episode: 'E1', encounter: 'N1' });
+const request = (p: P, key = needKey(p)) => ({ requestId: SPEC[p].requestId, needKey: key, descriptorDigest: { scheme: 'ppl-assessment-descriptor-digest/0', sha256: SPEC[p].descriptor }, originSnapshot: 'snap-1' });
+
+interface Loop {
+  pkg: CompiledPackage;
+  parent: Content;
+  requests: unknown[];
+  registry: unknown[];
+}
+const loop = (p: P, parent: Content = content('snap-1'), pkg = PKG[p], req: unknown = request(p)): Loop => ({ pkg, parent, requests: [req], registry: [{ snapshotId: 'snap-1', contentDigest: digestOf(parent), parent: null, accepted: [] }] });
+
+function validation(p: P, l: Loop, answer: string, over: object = {}) {
+  const r = l.requests[0] as ReturnType<typeof request>;
+  return validate({
+    package: l.pkg, subject: 'P1', contextEpisode: E1, contextEncounter: N1,
+    revisions: json(l.parent.revisions), retractions: [], snapshot: json(l.parent.snapshot), requests: json(l.requests), registry: json(l.registry),
+    actor: { actorId: ACTOR, grants: [{ action: 'respond-assessment', subject: 'P1' }] },
+    submission: { envelope: 'ppl-assessment-response/0', requestId: r.requestId, responseId: SPEC[p].responseId, binding: { needKey: r.needKey, descriptorDigest: r.descriptorDigest, originSnapshot: 'snap-1' }, answer },
+    ...over,
+  } as AssessmentValidationInput);
+}
+/** A genuine B4 acceptance turned into a B6 transition. */
+function transition(p: P, answer: string, l: Loop = loop(p), next = statements('snap-2')) {
+  const a = validation(p, l, answer);
+  if (a.outcome !== 'accepted') throw new Error(JSON.stringify(a));
+  return nextInput({ package: l.pkg, parent: json(l.parent), requests: json(l.requests), registry: json(l.registry), accepted: [a], next } as never);
+}
+const run = (p: P, t: unknown, over: object = {}, pkg = PKG[p]) => reevaluate({ package: pkg, query: 'q.demo', transition: t, subject: 'P1', contextEpisode: E1, contextEncounter: N1, ...over } as never);
+const rejects = (f: () => unknown, message: RegExp) => {
+  expect(f).toThrow(AssessmentReevaluationConfigurationError);
+  expect(f).toThrow(message);
+};
+const out = (r: { execution: { outputs: Record<string, unknown> } }, id: string) => json(r.execution.outputs[id]);
+const known = (value: boolean, support: unknown[]) => ({ status: 'Known', value, supportingEvidenceIds: support });
+const decided = (v: 'True' | 'False', support: unknown[]) => ({ status: { value: v }, supportingEvidenceIds: support });
+
+// ---------- W0–W2: the specified transitions (PA-001..004)
+
+describe('before/after for both programs (W0–W2)', () => {
+  it.each(['G', 'H'] as const)('%s before: Unknown(Missing) and the current evidence Need for the request key (PA-001)', (p) => {
+    const r = run(p, transition(p, 'affirmed'));
+    expect(json(r.before.execution.outputs['q.demo'])).toStrictEqual({ evidence: { status: 'Unresolved', causes: ['Missing'], candidateEvidenceIds: [] }, origin: 'computed' });
+    expect(out(r.before, 'f.demo')).toStrictEqual({ status: { value: 'Unknown', causes: ['Missing'] }, candidateEvidenceIds: [] });
+    expect(json(r.before.need.need)).toStrictEqual({ kind: 'evidence', key: needKey(p), causes: ['Missing'] });
+    expect([r.parent, r.child, r.before.snapshot, r.after.snapshot]).toStrictEqual(['snap-1', 'snap-2', 'snap-1', 'snap-2']);
+    expect(json(r.query)).toStrictEqual({ package: SPEC[p].package, id: 'q.demo' });
+    expect(json(r.contractDigest)).toStrictEqual({ scheme: 'ppl-query-contract-digest/0', sha256: SPEC[p].contract });
+  });
+  it.each([
+    ['G', 'affirmed', 'Affirmed', true, 'True'],
+    ['H', 'affirmed', 'Affirmed', false, 'False'],
+    ['G', 'denied', 'Denied', false, 'False'],
+    ['H', 'denied', 'Denied', true, 'True'],
+  ] as const)('%s %s: recorded %s → query Known(%s) → Finding %s from the authored criteria (PA-002/003)', (p, answer, assertion, value, finding) => {
+    const r = run(p, transition(p, answer));
+    expect(json(r.responses)).toStrictEqual([{ requestId: SPEC[p].requestId, responseId: SPEC[p].responseId, record: ref(p).revision, reportedAssertion: assertion, provenance: { acquisition: SPEC[p].requestId, sourceRecordRef: SPEC[p].responseId } }]);
+    const ev = r.after.execution.outputs['q.demo'] as { evidence: Record<string, unknown> };
+    expect(json({ ...ev.evidence, provenance: undefined })).toStrictEqual(known(value, [ref(p)]));
+    expect(out(r.after, 'f.demo')).toStrictEqual(decided(finding, [ref(p)]));
+    // A current `none`, not a historical "satisfied" event.
+    expect(json(r.after.need.need)).toStrictEqual({ kind: 'none' });
+    expect(r.notClaimed).toContain('NeedSatisfaction');
+  });
+  it('request/response provenance can be followed to the supporting evidence record', () => {
+    const t = transition('G', 'affirmed');
+    const r = run('G', t);
+    const [resp] = r.responses;
+    const ev = (r.after.execution.outputs['q.demo'] as unknown as { evidence: { supportingEvidenceIds: unknown[]; provenance: { ref: unknown; occurrences: unknown[] }[] } }).evidence;
+    expect(json(ev.supportingEvidenceIds)).toStrictEqual([{ revision: resp!.record }]);
+    expect(json(ev.provenance)).toStrictEqual([{ ref: { revision: resp!.record }, occurrences: [resp!.provenance] }]);
+    const rec = (t.revisions as { key: { source: string; localId: string }; provenance: unknown }[]).find((x) => x.key.localId === resp!.record.localId);
+    expect(json(rec!.provenance)).toStrictEqual({ acquisition: 'req-g-1', sourceRecordRef: 'resp-g-1' });
+    expect(json(r.after.need.queryEvidence.evidence)).toStrictEqual(json(ev));
+  });
+  it('repeated evaluation of unchanged inputs is deterministic; the Need key is unchanged and equals a fresh evaluation of N (PA-004)', () => {
+    const t = transition('H', 'denied');
+    const one = run('H', t);
+    const two = run('H', t);
+    expect(JSON.stringify(two)).toBe(JSON.stringify(one));
+    expect(two).not.toBe(one);
+    expect(two.before.execution).not.toBe(one.before.execution);
+    const fresh = queryNeed({ package: PKG.H, query: 'q.demo', subject: 'P1', contextEpisode: E1, contextEncounter: N1, ...json(content('snap-1')) } as never);
+    expect(json(fresh.need)).toStrictEqual(json(one.before.need.need));
+  });
+});
+
+// ---------- valid answers that leave uncertainty (PA-005/006/008)
+
+describe('a valid answer can leave the query unresolved', () => {
+  it.each(['G', 'H'] as const)('%s: no new chart coverage → InsufficientEvidence despite a valid answer and harness coverage (PA-005, W3)', (p) => {
+    const r = run(p, transition(p, 'affirmed', loop(p), statements('snap-2', [harness('snap-2')])));
+    expect(json(r.after.execution.outputs['q.demo'])).toStrictEqual({ evidence: { status: 'Unresolved', causes: ['InsufficientEvidence'], candidateEvidenceIds: [ref(p)] }, origin: 'computed' });
+    expect(out(r.after, 'f.demo')).toStrictEqual({ status: { value: 'Unknown', causes: ['InsufficientEvidence'] }, candidateEvidenceIds: [ref(p)] });
+    expect(json(r.after.need.need)).toStrictEqual({ kind: 'evidence', key: needKey(p), causes: ['InsufficientEvidence'] });
+    expect(r.responses).toHaveLength(1);
+  });
+  it('PA-006 boundary: B6 rejects a carried snap-1 statement; the evaluator control shows it is not current (evaluator-level)', () => {
+    expect(() => transition('G', 'affirmed', loop('G'), statements('snap-2', [chart('snap-1'), harness('snap-2')]))).toThrow(AssessmentSnapshotConfigurationError);
+    // Lower-level control, not a B6-produced snapshot (B2b W4).
+    const t = transition('G', 'affirmed', loop('G'), statements('snap-2', [harness('snap-2')]));
+    const r = execute(PKG.G, { subject: 'P1', contextEpisode: E1, contextEncounter: N1, revisions: json(t.revisions), retractions: [], snapshot: statements('snap-2', [chart('snap-1'), harness('snap-2')]) } as never);
+    expect(json((r.outputs['q.demo'] as { evidence: unknown }).evidence)).toStrictEqual({ status: 'Unresolved', causes: ['InsufficientEvidence'], candidateEvidenceIds: [ref('G')] });
+  });
+  it.each(['G', 'H'] as const)('%s: chart conflict stays; the answer overrides nothing (PA-008, W5)', (p) => {
+    const parent = content('snap-1', [chartRecord('r1', 'Affirmed')], [chart('snap-1', 'Incomplete'), harness('snap-1')]);
+    const r = run(p, transition(p, 'denied', loop(p, parent)));
+    expect(json(r.before.execution.outputs['q.demo'])).toStrictEqual({ evidence: { status: 'Unresolved', causes: ['InsufficientEvidence'], candidateEvidenceIds: [chartRef('r1')] }, origin: 'computed' });
+    const after = (r.after.execution.outputs['q.demo'] as unknown as { evidence: { status: string; causes: string[]; candidateEvidenceIds: unknown[] } }).evidence;
+    expect(after.status).toBe('Unresolved');
+    expect(json(after.causes)).toStrictEqual(['Conflicting']);
+    expect(json(after.candidateEvidenceIds)).toStrictEqual(json([ref(p), chartRef('r1')].sort((a, b) => (a.revision.source < b.revision.source ? -1 : 1))));
+    expect((out(r.after, 'f.demo') as { status: { value: string } }).status.value).toBe('Unknown');
+    expect(json(r.after.need.need)).toMatchObject({ kind: 'evidence', key: needKey(p), causes: ['Conflicting'] });
+  });
+});
+
+// ---------- dependency, shared evidence, bindings, preview
+
+describe('dependencies and program boundaries', () => {
+  it('an unrelated unresolved dependency is not cleared by answering the selected query', () => {
+    const src = source('G');
+    src.package.id = 'test.gerd.two-query';
+    src.valueSets['demo-vs/item-y@1'] = { expansion: [{ system: 'demo-cs', code: 'item-y' }], coveredSystems: ['demo-cs'] };
+    const q = src.nodes[0];
+    const other = { ...q, id: 'q.other', contract: { ...q.contract, retrieve: { ...q.contract.retrieve, sources: ['s1', 's2'], valueSet: 'demo-vs/item-y@1' } }, rationale: 'test-only second query' };
+    delete (other as { assessment?: unknown }).assessment;
+    src.nodes = [q, other, src.nodes[1], { id: 'p.other', kind: 'Predicate', expr: { evidenceValue: { ref: 'q.other' } } }, { ...src.nodes[2], status: { all: [{ ref: 'applicability' }, { ref: 'p.demo' }, { ref: 'p.other' }] } }];
+    const pkg = compiled(src);
+    const root = content('snap-1');
+    const base = { package: pkg, subject: 'P1', contextEpisode: E1, contextEncounter: N1, ...json(root) };
+    const key = queryNeed({ ...base, query: 'q.demo' } as never).need as { key: ReturnType<typeof needKey> };
+    const r = run('G', transition('G', 'affirmed', loop('G', root, pkg, request('G', key.key))), {}, pkg);
+    expect(json((r.after.execution.outputs['q.demo'] as unknown as { evidence: { status: string } }).evidence.status)).toBe('Known');
+    expect(json(r.after.execution.outputs['q.other'])).toStrictEqual({ evidence: { status: 'Unresolved', causes: ['Missing'], candidateEvidenceIds: [] }, origin: 'computed' });
+    expect(out(r.after, 'f.demo')).toStrictEqual({ status: { value: 'Unknown', causes: ['Missing'] }, candidateEvidenceIds: [] });
+    expect(json(r.after.need.need)).toStrictEqual({ kind: 'none' });
+    const t = transition('G', 'denied', loop('G', root, pkg, request('G', key.key)));
+    const otherNeed = queryNeed({ package: pkg, query: 'q.other', subject: 'P1', contextEpisode: E1, contextEncounter: N1, revisions: json(t.revisions), retractions: [], snapshot: json(t.snapshot) } as never);
+    expect(otherNeed.need.kind).toBe('evidence');
+    rejects(() => run('G', t, { query: 'q.other' }, pkg), /no accepted response for q.other/);
+  });
+  it('shared evidence affects both programs under their own criteria (PA-013, evaluator-level, no response)', () => {
+    for (const [assertion, g, h] of [['Affirmed', 'True', 'False'], ['Denied', 'False', 'True']] as const) {
+      const c = { subject: 'P1', contextEpisode: E1, contextEncounter: N1, ...json(content('snap-1', [chartRecord('r1', assertion)])) };
+      expect(out({ execution: execute(PKG.G, c as never) }, 'f.demo')).toStrictEqual(decided(g, [chartRef('r1')]));
+      expect(out({ execution: execute(PKG.H, c as never) }, 'f.demo')).toStrictEqual(decided(h, [chartRef('r1')]));
+    }
+  });
+  it('a G answer record read by H is evidence for H; the G request binding is not an H comparison', () => {
+    const t = transition('G', 'affirmed');
+    const h = execute(PKG.H, { subject: 'P1', contextEpisode: E1, contextEncounter: N1, revisions: json(t.revisions), retractions: [], snapshot: json(t.snapshot) } as never);
+    expect(out({ execution: h }, 'f.demo')).toStrictEqual(decided('False', [ref('G')]));
+    rejects(() => run('H', t), /another package object/);
+  });
+  it('unknown bindings: the Need stays deferred, B4 accepts nothing, and no comparison is made in an unknown context (PA-021)', () => {
+    const unknown = { unknown: ['Missing'] };
+    const deferred = queryNeed({ package: PKG.G, query: 'q.demo', subject: 'P1', contextEpisode: unknown, contextEncounter: N1, ...json(content('snap-1')) } as never);
+    expect(deferred.need.kind).toBe('deferred');
+    expect(validation('G', loop('G'), 'affirmed', { contextEpisode: unknown })).toMatchObject({ outcome: 'rejected', reason: 'NoCurrentNeed' });
+    rejects(() => run('G', transition('G', 'affirmed'), { contextEpisode: unknown }), /no accepted response/);
+  });
+  it('preview packages keep their restriction (PA-022)', () => {
+    const preview = compilePreview(JSON.parse(readFileSync(join(ROOT, 'try/gerd/source-preview.ppl.json'), 'utf8')));
+    expect(preview.outcome).not.toBe('Compiled');
+    const pkg = (preview as { package?: unknown }).package;
+    expect(pkg).toBeDefined();
+    expect(() => queryNeed({ package: pkg, query: 'q.demo', subject: 'P1', contextEpisode: E1, contextEncounter: N1, ...json(content('snap-1')) } as never)).toThrow(/preview/);
+    rejects(() => run('G', transition('G', 'affirmed'), {}, pkg as CompiledPackage), /preview packages are not evaluated here/);
+  });
+});
+
+// ---------- lower-level fault controls (records B5/B6 cannot produce)
+
+describe('fault controls the pipeline cannot produce (evaluator-level)', () => {
+  const t = transition('G', 'affirmed');
+  const withRecord = (edit: (r: Record<string, unknown>) => Record<string, unknown>) =>
+    execute(PKG.G, { subject: 'P1', contextEpisode: E1, contextEncounter: N1, revisions: (json(t.revisions) as unknown as Record<string, unknown>[]).map((r) => edit(r)), retractions: [], snapshot: json(t.snapshot) } as never);
+  it('undeclared source: U(Missing), no candidates (PA-007)', () => {
+    const r = withRecord((x) => ({ ...x, key: { ...(x.key as object), source: 's-undeclared' } }));
+    expect(json((r.outputs['q.demo'] as { evidence: unknown }).evidence)).toStrictEqual({ status: 'Unresolved', causes: ['Missing'], candidateEvidenceIds: [] });
+  });
+  it('wrong encounter: U(Inadmissible), candidate kept (PA-011)', () => {
+    const r = withRecord((x) => ({ ...x, encounter: 'N2' }));
+    expect(json((r.outputs['q.demo'] as { evidence: unknown }).evidence)).toStrictEqual({ status: 'Unresolved', causes: ['Inadmissible'], candidateEvidenceIds: [ref('G')] });
+  });
+});
+
+// ---------- binding and ownership
+
+describe('verified-transition, program and context binding', () => {
+  const t = transition('G', 'affirmed');
+  it.each<[string, () => unknown, RegExp]>([
+    ['copied transition', () => run('G', { ...t }), /copied or edited/],
+    ['JSON transition', () => run('G', json(t)), /copied or edited/],
+    ['hand-built child', () => run('G', { revisions: t.revisions, retractions: [], snapshot: t.snapshot }), /copied or edited/],
+    ['foreign package', () => run('G', t, {}, PKG.H), /another package object/],
+    ['identical recompilation', () => run('G', t, {}, compiled(source('G'))), /another package object/],
+    ['non-query node', () => run('G', t, { query: 'p.demo' }), /not an EvidenceQuery/],
+    ['unknown query', () => run('G', t, { query: 'q.none' }), /not an EvidenceQuery/],
+    ['other subject', () => run('G', t, { subject: 'P2' }), /no accepted response/],
+    ['other episode', () => run('G', t, { contextEpisode: { known: 'E2' } }), /no accepted response/],
+    ['other encounter', () => run('G', t, { contextEncounter: { known: 'N2' } }), /no accepted response/],
+    ['supplied results', () => run('G', t, { before: {} }), /unexpected input field before/],
+  ])('%s', (_n, f, message) => rejects(f, message));
+  it('rejected, duplicate and malformed responses never become a transition', () => {
+    expect(validation('G', loop('G'), 'yes')).toMatchObject({ outcome: 'rejected' });
+    const l = loop('G');
+    const a = validation('G', l, 'affirmed');
+    const t2 = nextInput({ package: PKG.G, parent: json(l.parent), requests: json(l.requests), registry: json(l.registry), accepted: [a], next: statements('snap-2') } as never);
+    const after: Loop = { pkg: PKG.G, parent: json({ revisions: t2.revisions, retractions: t2.retractions, snapshot: t2.snapshot }) as Content, requests: l.requests, registry: json(t2.registry) as unknown[] };
+    const dup = validation('G', after, 'affirmed');
+    expect(dup.outcome).toBe('duplicate');
+    expect(() => nextInput({ package: PKG.G, parent: json(after.parent), requests: json(after.requests), registry: json(after.registry), accepted: [dup], next: statements('snap-3') } as never)).toThrow(AssessmentSnapshotConfigurationError);
+  });
+  it('immutable output; caller context unchanged and unfrozen; no result reused between sides', () => {
+    const ctx = { known: 'E1' };
+    const r = run('G', t, { contextEpisode: ctx });
+    expect(Object.isFrozen(ctx)).toBe(false);
+    expect(ctx).toStrictEqual({ known: 'E1' });
+    const deepFrozen = (v: unknown): boolean => v === null || typeof v !== 'object' || (Object.isFrozen(v) && Object.values(v).every(deepFrozen));
+    expect(deepFrozen(r)).toBe(true);
+    expect(r.after.execution).not.toBe(r.before.execution);
+    expect(r.after.need.queryEvidence).not.toBe(r.before.need.queryEvidence);
+    expect(r.after.execution.snapshot).toBe('snap-2');
+    expect(r.before.execution.snapshot).toBe('snap-1');
+  });
+});
+
+// ---------- R4: normal reevaluation with a complete Recommendation (provider-assessment-loop R4)
+
+describe('R4: a complete Recommendation no longer blocks normal reevaluation', () => {
+  // Labelled test copy: the GERD program plus R1 §6.3 r.demo. The accepted program file is unchanged.
+  const R_DEMO = {
+    id: 'r.demo', kind: 'Recommendation', action: { kind: 'Education', text: 'Synthetic education action: NOT clinical advice' },
+    indication: { ref: 'p.demo' }, prerequisites: [], exclusions: [], safety: { policy: 'nonclinical-no-safety-checks@0' }, review: 'clinician_required',
+  };
+  const withRec = () => { const s = source('G'); s.nodes.push(R_DEMO); return compiled(s); };
+
+  it('before Missing → Unresolved; after affirmed → Proposed from the answer record; Finding and query results as without it', () => {
+    const pkg = withRec();
+    const r = run('G', transition('G', 'affirmed', loop('G', content('snap-1'), pkg)), {}, pkg);
+    const plain = run('G', transition('G', 'affirmed'));
+    const rec = (side: typeof r.before) => json(side.execution.outputs['r.demo']) as { [k: string]: any };
+    // Expected from R1 §3 / P01 and P03 with the B6 answer record as the supporting evidence.
+    expect(rec(r.before).disposition).toStrictEqual({ value: 'Unresolved', reason: 'ELIGIBILITY_UNRESOLVED', qualifications: [] });
+    expect(rec(r.before).indication).toStrictEqual({ decision: { value: 'Unknown', causes: ['Missing'] }, candidateEvidenceIds: [] });
+    expect(rec(r.after).disposition).toStrictEqual({ value: 'Proposed', reason: 'ELIGIBLE', qualifications: [] });
+    expect(rec(r.after).indication).toStrictEqual({ decision: { value: 'True' }, supportingEvidenceIds: [ref('G')] });
+    expect(rec(r.after).identity).toStrictEqual({ package: SPEC.G.package, recommendation: 'r.demo' });
+    // Each side stays bound to its own snapshot; existing outputs and the Need equal the plain program's.
+    expect([r.before.snapshot, r.after.snapshot]).toStrictEqual(['snap-1', 'snap-2']);
+    for (const side of ['before', 'after'] as const) {
+      for (const k of ['applicability', 'q.demo', 'p.demo', 'f.demo']) expect(out(r[side], k)).toStrictEqual(out(plain[side], k));
+      expect(json(r[side].need)).toStrictEqual(json(plain[side].need));
+    }
+  });
+
+  it('the package binding still holds: a transition built for the plain package is not reevaluated under the Recommendation package', () => {
+    rejects(() => run('G', transition('G', 'affirmed'), {}, withRec()), /another package object/);
+  });
+});

@@ -1,0 +1,731 @@
+{
+  "trial": "R6",
+  "node": "v20.20.0",
+  "cases": {
+    "gerd": {
+      "C1": {
+        "request": "requested (exit 0)",
+        "query": "Unresolved(Missing) candidates []",
+        "need": "evidence[Missing]",
+        "applicability": "True supporting []",
+        "indication": "Unknown(Missing) candidates []",
+        "prerequisites": "True supporting []",
+        "exclusions": "False supporting []",
+        "baseEligibility": "Unknown(Missing)",
+        "unresolvedComponents": [
+          "indication"
+        ],
+        "disposition": "Unresolved/ELIGIBILITY_UNRESOLVED"
+      },
+      "C2": {
+        "request": "no-request (exit 4)",
+        "query": "Known(true) supporting [s1/r1@1]",
+        "need": "none",
+        "applicability": "True supporting []",
+        "indication": "True supporting [s1/r1@1]",
+        "prerequisites": "True supporting []",
+        "exclusions": "False supporting []",
+        "baseEligibility": "True",
+        "unresolvedComponents": [],
+        "disposition": "Proposed/ELIGIBLE"
+      },
+      "C3": {
+        "request": "no-request (exit 4)",
+        "query": "Known(false) supporting [s1/r2@1]",
+        "need": "none",
+        "applicability": "True supporting []",
+        "indication": "False supporting [s1/r2@1]",
+        "prerequisites": "True supporting []",
+        "exclusions": "False supporting []",
+        "baseEligibility": "False",
+        "unresolvedComponents": [],
+        "disposition": "NotApplicable/NOT_INDICATED"
+      },
+      "C4": {
+        "request": "requested (exit 0)",
+        "query": "Unresolved(Conflicting) candidates [s1/r1@1, s2/r2@1]",
+        "need": "evidence[Conflicting]",
+        "applicability": "True supporting []",
+        "indication": "Unknown(Conflicting) candidates [s1/r1@1, s2/r2@1]",
+        "prerequisites": "True supporting []",
+        "exclusions": "False supporting []",
+        "baseEligibility": "Unknown(Conflicting)",
+        "unresolvedComponents": [
+          "indication"
+        ],
+        "disposition": "Unresolved/ELIGIBILITY_UNRESOLVED"
+      },
+      "C5a": {
+        "request": "requested (exit 0)",
+        "query": "Unresolved(Inadmissible) candidates [s1/r1@1]",
+        "need": "evidence[Inadmissible]",
+        "applicability": "True supporting []",
+        "indication": "Unknown(Inadmissible) candidates [s1/r1@1]",
+        "prerequisites": "True supporting []",
+        "exclusions": "False supporting []",
+        "baseEligibility": "Unknown(Inadmissible)",
+        "unresolvedComponents": [
+          "indication"
+        ],
+        "disposition": "Unresolved/ELIGIBILITY_UNRESOLVED"
+      },
+      "C5b": {
+        "request": "requested (exit 0)",
+        "query": "Unresolved(Inadmissible) candidates [s1/r1@1]",
+        "need": "evidence[Inadmissible]",
+        "applicability": "True supporting []",
+        "indication": "Unknown(Inadmissible) candidates [s1/r1@1]",
+        "prerequisites": "True supporting []",
+        "exclusions": "False supporting []",
+        "baseEligibility": "Unknown(Inadmissible)",
+        "unresolvedComponents": [
+          "indication"
+        ],
+        "disposition": "Unresolved/ELIGIBILITY_UNRESOLVED"
+      },
+      "C6": {
+        "request": "requested (exit 0)",
+        "needBefore": "evidence[Missing]",
+        "respond": "accepted (exit 0)",
+        "recordedAssertion": "Affirmed",
+        "record": "s-assess/ANSWER@1, ClinicianDocumented, concept trial-r6-cs/<code>, episode E1, encounter N1, author synthetic-provider-1, provenance.acquisition = request id, provenance.sourceRecordRef = response id",
+        "transition": "snap-1 -> snap-2",
+        "snap2Coverage": [
+          "s1,s2 Complete by demo-adapter@1",
+          "s-assess Complete by assessment-harness@1"
+        ],
+        "queryBefore": "Unresolved(Missing) candidates []",
+        "queryAfter": "Known(true) supporting [s-assess/ANSWER@1]",
+        "needAfter": "none",
+        "findings": "none declared (the companions have no Finding)",
+        "indicationBefore": "Unknown(Missing) candidates []",
+        "indicationAfter": "True supporting [s-assess/ANSWER@1]",
+        "dispositionBefore": "Unresolved/ELIGIBILITY_UNRESOLVED",
+        "dispositionAfter": "Proposed/ELIGIBLE"
+      },
+      "C7": {
+        "request": "requested (exit 0)",
+        "needBefore": "evidence[Missing]",
+        "respond": "accepted (exit 0)",
+        "recordedAssertion": "Affirmed",
+        "record": "s-assess/ANSWER@1, ClinicianDocumented, concept trial-r6-cs/<code>, episode E1, encounter N1, author synthetic-provider-1, provenance.acquisition = request id, provenance.sourceRecordRef = response id",
+        "transition": "snap-1 -> snap-2",
+        "snap2Coverage": [
+          "s-assess Complete by assessment-harness@1"
+        ],
+        "queryBefore": "Unresolved(Missing) candidates []",
+        "queryAfter": "Unresolved(InsufficientEvidence) candidates [s-assess/ANSWER@1]",
+        "needAfter": "evidence[InsufficientEvidence]",
+        "findings": "none declared (the companions have no Finding)",
+        "indicationBefore": "Unknown(Missing) candidates []",
+        "indicationAfter": "Unknown(InsufficientEvidence) candidates [s-assess/ANSWER@1]",
+        "dispositionBefore": "Unresolved/ELIGIBILITY_UNRESOLVED",
+        "dispositionAfter": "Unresolved/ELIGIBILITY_UNRESOLVED"
+      },
+      "C8": {
+        "normalCompile": "CompileFailure: 5 x UNRESOLVED_AUTHORING_HOLE",
+        "previewCompile": "PreviewPackage",
+        "suppliedPreview": "Executed with an empty supplied map (the sketch has no query)",
+        "applicability": "Marker[H-SCOPE]",
+        "indicationLocal": "Marker[H-EDU-INDICATION]",
+        "indication": "Marker[H-EDU-INDICATION, H-SCOPE]",
+        "prerequisites": "Marker[H-EDU-PREREQUISITES]",
+        "exclusions": "Marker[H-EDU-EXCLUSIONS]",
+        "baseEligibility": "Marker[H-EDU-EXCLUSIONS, H-EDU-INDICATION, H-EDU-PREREQUISITES, H-SCOPE]",
+        "unresolvedComponents": [],
+        "safety": "Marker[H-EDU-SAFETY]",
+        "disposition": "Marker[H-EDU-EXCLUSIONS, H-EDU-INDICATION, H-EDU-PREREQUISITES, H-EDU-SAFETY, H-SCOPE]",
+        "runnerRequest": "expected refusal: exit 1 (compile refused; nothing can be asked, so no answer can fill a hole)",
+        "runnerRawPreview": "expected refusal: exit 3 (raw preview needs at least one query; R1-G2)"
+      }
+    },
+    "uti": {
+      "C1": {
+        "request": "requested (exit 0)",
+        "query": "Unresolved(Missing) candidates []",
+        "need": "evidence[Missing]",
+        "applicability": "True supporting []",
+        "indication": "Unknown(Missing) candidates []",
+        "prerequisites": "True supporting []",
+        "exclusions": "False supporting []",
+        "baseEligibility": "Unknown(Missing)",
+        "unresolvedComponents": [
+          "indication"
+        ],
+        "disposition": "Unresolved/ELIGIBILITY_UNRESOLVED"
+      },
+      "C2": {
+        "request": "no-request (exit 4)",
+        "query": "Known(true) supporting [s1/r1@1]",
+        "need": "none",
+        "applicability": "True supporting []",
+        "indication": "True supporting [s1/r1@1]",
+        "prerequisites": "True supporting []",
+        "exclusions": "False supporting []",
+        "baseEligibility": "True",
+        "unresolvedComponents": [],
+        "disposition": "Proposed/ELIGIBLE"
+      },
+      "C3": {
+        "request": "no-request (exit 4)",
+        "query": "Known(false) supporting [s1/r2@1]",
+        "need": "none",
+        "applicability": "True supporting []",
+        "indication": "False supporting [s1/r2@1]",
+        "prerequisites": "True supporting []",
+        "exclusions": "False supporting []",
+        "baseEligibility": "False",
+        "unresolvedComponents": [],
+        "disposition": "NotApplicable/NOT_INDICATED"
+      },
+      "C4": {
+        "request": "requested (exit 0)",
+        "query": "Unresolved(Conflicting) candidates [s1/r1@1, s2/r2@1]",
+        "need": "evidence[Conflicting]",
+        "applicability": "True supporting []",
+        "indication": "Unknown(Conflicting) candidates [s1/r1@1, s2/r2@1]",
+        "prerequisites": "True supporting []",
+        "exclusions": "False supporting []",
+        "baseEligibility": "Unknown(Conflicting)",
+        "unresolvedComponents": [
+          "indication"
+        ],
+        "disposition": "Unresolved/ELIGIBILITY_UNRESOLVED"
+      },
+      "C5a": {
+        "request": "requested (exit 0)",
+        "query": "Unresolved(Inadmissible) candidates [s1/r1@1]",
+        "need": "evidence[Inadmissible]",
+        "applicability": "True supporting []",
+        "indication": "Unknown(Inadmissible) candidates [s1/r1@1]",
+        "prerequisites": "True supporting []",
+        "exclusions": "False supporting []",
+        "baseEligibility": "Unknown(Inadmissible)",
+        "unresolvedComponents": [
+          "indication"
+        ],
+        "disposition": "Unresolved/ELIGIBILITY_UNRESOLVED"
+      },
+      "C5b": {
+        "request": "requested (exit 0)",
+        "query": "Unresolved(Inadmissible) candidates [s1/r1@1]",
+        "need": "evidence[Inadmissible]",
+        "applicability": "True supporting []",
+        "indication": "Unknown(Inadmissible) candidates [s1/r1@1]",
+        "prerequisites": "True supporting []",
+        "exclusions": "False supporting []",
+        "baseEligibility": "Unknown(Inadmissible)",
+        "unresolvedComponents": [
+          "indication"
+        ],
+        "disposition": "Unresolved/ELIGIBILITY_UNRESOLVED"
+      },
+      "C6": {
+        "request": "requested (exit 0)",
+        "needBefore": "evidence[Missing]",
+        "respond": "accepted (exit 0)",
+        "recordedAssertion": "Affirmed",
+        "record": "s-assess/ANSWER@1, ClinicianDocumented, concept trial-r6-cs/<code>, episode E1, encounter N1, author synthetic-provider-1, provenance.acquisition = request id, provenance.sourceRecordRef = response id",
+        "transition": "snap-1 -> snap-2",
+        "snap2Coverage": [
+          "s1,s2 Complete by demo-adapter@1",
+          "s-assess Complete by assessment-harness@1"
+        ],
+        "queryBefore": "Unresolved(Missing) candidates []",
+        "queryAfter": "Known(true) supporting [s-assess/ANSWER@1]",
+        "needAfter": "none",
+        "findings": "none declared (the companions have no Finding)",
+        "indicationBefore": "Unknown(Missing) candidates []",
+        "indicationAfter": "True supporting [s-assess/ANSWER@1]",
+        "dispositionBefore": "Unresolved/ELIGIBILITY_UNRESOLVED",
+        "dispositionAfter": "Proposed/ELIGIBLE"
+      },
+      "C7": {
+        "request": "requested (exit 0)",
+        "needBefore": "evidence[Missing]",
+        "respond": "accepted (exit 0)",
+        "recordedAssertion": "Affirmed",
+        "record": "s-assess/ANSWER@1, ClinicianDocumented, concept trial-r6-cs/<code>, episode E1, encounter N1, author synthetic-provider-1, provenance.acquisition = request id, provenance.sourceRecordRef = response id",
+        "transition": "snap-1 -> snap-2",
+        "snap2Coverage": [
+          "s-assess Complete by assessment-harness@1"
+        ],
+        "queryBefore": "Unresolved(Missing) candidates []",
+        "queryAfter": "Unresolved(InsufficientEvidence) candidates [s-assess/ANSWER@1]",
+        "needAfter": "evidence[InsufficientEvidence]",
+        "findings": "none declared (the companions have no Finding)",
+        "indicationBefore": "Unknown(Missing) candidates []",
+        "indicationAfter": "Unknown(InsufficientEvidence) candidates [s-assess/ANSWER@1]",
+        "dispositionBefore": "Unresolved/ELIGIBILITY_UNRESOLVED",
+        "dispositionAfter": "Unresolved/ELIGIBILITY_UNRESOLVED"
+      },
+      "C8": {
+        "normalCompile": "CompileFailure: 5 x UNRESOLVED_AUTHORING_HOLE",
+        "previewCompile": "PreviewPackage",
+        "suppliedPreview": "Executed with an empty supplied map (the sketch has no query)",
+        "applicability": "Marker[H-SCOPE]",
+        "indicationLocal": "Marker[H-EDU-INDICATION]",
+        "indication": "Marker[H-EDU-INDICATION, H-SCOPE]",
+        "prerequisites": "Marker[H-EDU-PREREQUISITES]",
+        "exclusions": "Marker[H-EDU-EXCLUSIONS]",
+        "baseEligibility": "Marker[H-EDU-EXCLUSIONS, H-EDU-INDICATION, H-EDU-PREREQUISITES, H-SCOPE]",
+        "unresolvedComponents": [],
+        "safety": "Marker[H-EDU-SAFETY]",
+        "disposition": "Marker[H-EDU-EXCLUSIONS, H-EDU-INDICATION, H-EDU-PREREQUISITES, H-EDU-SAFETY, H-SCOPE]",
+        "runnerRequest": "expected refusal: exit 1 (compile refused; nothing can be asked, so no answer can fill a hole)",
+        "runnerRawPreview": "expected refusal: exit 3 (raw preview needs at least one query; R1-G2)"
+      }
+    }
+  },
+  "edits": {
+    "gerd": {
+      "X1": {
+        "changed": {},
+        "unchangedCases": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5a",
+          "C5b"
+        ]
+      },
+      "X2": {
+        "changed": {
+          "C5a": {
+            "request": "no-request (exit 4)",
+            "query": "Known(true) supporting [s1/r1@1]",
+            "need": "none",
+            "indication": "True supporting [s1/r1@1]",
+            "baseEligibility": "True",
+            "unresolvedComponents": [],
+            "disposition": "Proposed/ELIGIBLE"
+          }
+        },
+        "unchangedCases": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5b"
+        ]
+      }
+    },
+    "uti": {
+      "X1": {
+        "changed": {},
+        "unchangedCases": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5a",
+          "C5b"
+        ]
+      },
+      "X2": {
+        "changed": {
+          "C5a": {
+            "request": "no-request (exit 4)",
+            "query": "Known(true) supporting [s1/r1@1]",
+            "need": "none",
+            "indication": "True supporting [s1/r1@1]",
+            "baseEligibility": "True",
+            "unresolvedComponents": [],
+            "disposition": "Proposed/ELIGIBLE"
+          }
+        },
+        "unchangedCases": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5b"
+        ]
+      }
+    }
+  },
+  "sameEngineBehavior": {
+    "C1": true,
+    "C2": true,
+    "C3": true,
+    "C4": true,
+    "C5a": true,
+    "C5b": true,
+    "C6": true,
+    "C7": true,
+    "C8": true,
+    "X1": true,
+    "X2": true
+  },
+  "sameStructure": true,
+  "walkthrough": {
+    "gerd": {
+      "answerRecord": {
+        "key": {
+          "source": "s-assess",
+          "localId": "ANSWER"
+        },
+        "revision": "1",
+        "recordType": "demo-model/DemoAssessment@0.1",
+        "subject": "P1",
+        "episode": "E1",
+        "encounter": "N1",
+        "concept": {
+          "system": "trial-r6-cs",
+          "code": "gerd-clinician-reported"
+        },
+        "assertion": "Affirmed",
+        "assertionKind": "ClinicianDocumented",
+        "author": {
+          "actor": "synthetic-provider-1",
+          "permissions": []
+        },
+        "provenance": {
+          "acquisition": "req-r6-gerd-C6",
+          "sourceRecordRef": "resp-1"
+        }
+      },
+      "queryAfter": {
+        "evidence": "Known(true) supporting [s-assess/ANSWER@1]",
+        "attribution": []
+      },
+      "action": {
+        "kind": "Education",
+        "text": "Eat smaller, more frequent meals (4-6 small meals vs 3 large meals)",
+        "cites": [
+          "src.gerd.l104-110"
+        ]
+      },
+      "identity": {
+        "package": "trial.r6.gerd.education-companion",
+        "recommendation": "r.gerd.small-frequent-meals"
+      },
+      "traceAfter": [
+        {
+          "output": "p.gerd.clinician-reported",
+          "source": "/nodes/1/expr",
+          "result": "True",
+          "because": "Known(true, [s-assess/ed4f5585ef5c4240bfe92e715f1c3c5e6dfaa53d479ef4d72ec0b9b832d7f8ef@1]) projects to True with the same supporting IDs (contract §5.2)",
+          "steps": [
+            "ref /nodes/1/expr/evidenceValue uses q.gerd.clinician-reported",
+            "evidenceValue /nodes/1/expr uses q.gerd.clinician-reported"
+          ]
+        },
+        {
+          "output": "r.gerd.small-frequent-meals.indication",
+          "source": "/nodes/2/indication",
+          "result": "True",
+          "because": "I = all(applicability, indication) = all(True, True) = True; the applicability is bound by the compiler (D-R1-7)",
+          "steps": [
+            "ref /nodes/2/indication uses p.gerd.clinician-reported",
+            "ref /nodes/2/indication uses applicability"
+          ]
+        },
+        {
+          "output": "r.gerd.small-frequent-meals.prerequisites",
+          "source": "/nodes/2/prerequisites",
+          "result": "True",
+          "because": "P = all() over the intentionally empty prerequisite group is True with empty support",
+          "steps": []
+        },
+        {
+          "output": "r.gerd.small-frequent-meals.exclusions",
+          "source": "/nodes/2/exclusions",
+          "result": "False",
+          "because": "X = any() over the intentionally empty exclusion group is False with empty support",
+          "steps": []
+        },
+        {
+          "output": "r.gerd.small-frequent-meals.baseEligibility",
+          "source": "/nodes/2",
+          "result": "True",
+          "because": "all(I, P, not X) = all(True, True, not False) = True; value and causes only, evidence stays on I, P and X. Safety is not part of base eligibility",
+          "steps": []
+        },
+        {
+          "output": "r.gerd.small-frequent-meals.disposition",
+          "source": "/nodes/2",
+          "result": "Proposed / ELIGIBLE",
+          "because": "Stage A §8 row 9: base eligibility True, outside any choice (selected by definition) → Proposed / ELIGIBLE: an ActionProposal only, not approved, ordered, delivered or clinically cleared. Safety: nonclinical-no-safety-checks@0 declares no checks (NoChecksDeclared); no safety assessment ran. Review: clinician required; finalization not supported",
+          "steps": []
+        }
+      ],
+      "actionSource": [
+        {
+          "id": "src.gerd.l104-110",
+          "lines": [
+            104,
+            110
+          ],
+          "location": "/references/0",
+          "actionLine": [
+            "109",
+            "• Eat smaller, more frequent meals (4-6 small meals vs 3 large meals)"
+          ]
+        }
+      ],
+      "exclusionReasons": {
+        "C5a": [
+          {
+            "cause": "Inadmissible",
+            "stage": "S6",
+            "reason": "InadmissibleSeen"
+          }
+        ],
+        "C5b": [
+          {
+            "cause": "Inadmissible",
+            "stage": "S6",
+            "reason": "InadmissibleSeen"
+          }
+        ]
+      },
+      "respondText": [
+        "PPL trial runner: provider assessment (experimental, nonclinical; synthetic trusted context, no authentication; not for patient care)",
+        "Program:  <repo>/docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/R6/gerd-education.companion.ppl.json  (package trial.r6.gerd.education-companion)",
+        "State:    <tmp>/state/gerd-text  (current snapshot snap-1)",
+        "Response: <tmp>/state/gerd-text/response.json",
+        "",
+        "Outcome:  accepted: request req-r6-gerd-text, response resp-1, actor synthetic-provider-1 (synthetic; not authenticated)",
+        "          recorded assertion Affirmed: a provider answer, not a Finding",
+        "Snapshots: snap-1 → snap-2",
+        "  answer record s-assess/76dfcf9535abb9eb98a48a42be974a73408a273e086a66fed4e667e7f3314b32@1  provenance req-r6-gerd-text / resp-1",
+        "",
+        "Findings (before → after), from the authored criteria",
+        "",
+        "Recommendations (before → after; not Findings, not approvals)",
+        "  r.gerd.small-frequent-meals  Unresolved / ELIGIBILITY_UNRESOLVED → Proposed / ELIGIBLE",
+        "",
+        "Query q.gerd.clinician-reported: Unresolved(Missing) → Known(true)",
+        "Need (current, q.gerd.clinician-reported): evidence Need [Missing] → none (current)  (a current Need, never a \"satisfied\" event)",
+        "",
+        "Wrote: <tmp>/state/gerd-text/snapshots/snap-2.json (new snapshot, a try:ppl scenario)",
+        "       <tmp>/state/gerd-text/registry.json (entry snap-2, parent snap-1)",
+        "Details: add --json for the full before/after results, traces and provenance.",
+        ""
+      ],
+      "sketchDiagnostics": [
+        "UNRESOLVED_AUTHORING_HOLE at /applicability/expr/hole",
+        "UNRESOLVED_AUTHORING_HOLE at /nodes/0/exclusions/hole",
+        "UNRESOLVED_AUTHORING_HOLE at /nodes/0/indication/hole",
+        "UNRESOLVED_AUTHORING_HOLE at /nodes/0/prerequisites/hole",
+        "UNRESOLVED_AUTHORING_HOLE at /nodes/0/safety/hole"
+      ],
+      "refusals": {
+        "request": "Compile: REFUSED, 5 diagnostic(s); nothing was evaluated or written",
+        "rawPreview": "configuration error (RawPreviewConfigurationError: the engine rejected this input; no evaluation happened): this slice previews one or more EvidenceQueries; the package has 0"
+      }
+    },
+    "uti": {
+      "answerRecord": {
+        "key": {
+          "source": "s-assess",
+          "localId": "ANSWER"
+        },
+        "revision": "1",
+        "recordType": "demo-model/DemoAssessment@0.1",
+        "subject": "P1",
+        "episode": "E1",
+        "encounter": "N1",
+        "concept": {
+          "system": "trial-r6-cs",
+          "code": "uti-clinician-reported"
+        },
+        "assertion": "Affirmed",
+        "assertionKind": "ClinicianDocumented",
+        "author": {
+          "actor": "synthetic-provider-1",
+          "permissions": []
+        },
+        "provenance": {
+          "acquisition": "req-r6-uti-C6",
+          "sourceRecordRef": "resp-1"
+        }
+      },
+      "queryAfter": {
+        "evidence": "Known(true) supporting [s-assess/ANSWER@1]",
+        "attribution": []
+      },
+      "action": {
+        "kind": "Education",
+        "text": "Patient education on adequate hydration",
+        "cites": [
+          "src.uti.l148-155"
+        ]
+      },
+      "identity": {
+        "package": "trial.r6.uti.education-companion",
+        "recommendation": "r.uti.hydration-education"
+      },
+      "traceAfter": [
+        {
+          "output": "p.uti.clinician-reported",
+          "source": "/nodes/1/expr",
+          "result": "True",
+          "because": "Known(true, [s-assess/7399e2866a031bf1dfeb3305492a4d128988920a0219aa3841367c4a1fb41be9@1]) projects to True with the same supporting IDs (contract §5.2)",
+          "steps": [
+            "ref /nodes/1/expr/evidenceValue uses q.uti.clinician-reported",
+            "evidenceValue /nodes/1/expr uses q.uti.clinician-reported"
+          ]
+        },
+        {
+          "output": "r.uti.hydration-education.indication",
+          "source": "/nodes/2/indication",
+          "result": "True",
+          "because": "I = all(applicability, indication) = all(True, True) = True; the applicability is bound by the compiler (D-R1-7)",
+          "steps": [
+            "ref /nodes/2/indication uses p.uti.clinician-reported",
+            "ref /nodes/2/indication uses applicability"
+          ]
+        },
+        {
+          "output": "r.uti.hydration-education.prerequisites",
+          "source": "/nodes/2/prerequisites",
+          "result": "True",
+          "because": "P = all() over the intentionally empty prerequisite group is True with empty support",
+          "steps": []
+        },
+        {
+          "output": "r.uti.hydration-education.exclusions",
+          "source": "/nodes/2/exclusions",
+          "result": "False",
+          "because": "X = any() over the intentionally empty exclusion group is False with empty support",
+          "steps": []
+        },
+        {
+          "output": "r.uti.hydration-education.baseEligibility",
+          "source": "/nodes/2",
+          "result": "True",
+          "because": "all(I, P, not X) = all(True, True, not False) = True; value and causes only, evidence stays on I, P and X. Safety is not part of base eligibility",
+          "steps": []
+        },
+        {
+          "output": "r.uti.hydration-education.disposition",
+          "source": "/nodes/2",
+          "result": "Proposed / ELIGIBLE",
+          "because": "Stage A §8 row 9: base eligibility True, outside any choice (selected by definition) → Proposed / ELIGIBLE: an ActionProposal only, not approved, ordered, delivered or clinically cleared. Safety: nonclinical-no-safety-checks@0 declares no checks (NoChecksDeclared); no safety assessment ran. Review: clinician required; finalization not supported",
+          "steps": []
+        }
+      ],
+      "actionSource": [
+        {
+          "id": "src.uti.l148-155",
+          "lines": [
+            148,
+            155
+          ],
+          "location": "/references/0",
+          "actionLine": [
+            "153",
+            "- Patient education on adequate hydration"
+          ]
+        }
+      ],
+      "exclusionReasons": {
+        "C5a": [
+          {
+            "cause": "Inadmissible",
+            "stage": "S6",
+            "reason": "InadmissibleSeen"
+          }
+        ],
+        "C5b": [
+          {
+            "cause": "Inadmissible",
+            "stage": "S6",
+            "reason": "InadmissibleSeen"
+          }
+        ]
+      },
+      "respondText": [
+        "PPL trial runner: provider assessment (experimental, nonclinical; synthetic trusted context, no authentication; not for patient care)",
+        "Program:  <repo>/docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/R6/uti-education.companion.ppl.json  (package trial.r6.uti.education-companion)",
+        "State:    <tmp>/state/uti-text  (current snapshot snap-1)",
+        "Response: <tmp>/state/uti-text/response.json",
+        "",
+        "Outcome:  accepted: request req-r6-uti-text, response resp-1, actor synthetic-provider-1 (synthetic; not authenticated)",
+        "          recorded assertion Affirmed: a provider answer, not a Finding",
+        "Snapshots: snap-1 → snap-2",
+        "  answer record s-assess/70b52d798e710e101a56408ef446e9a70c182776e21cf1e7d228107a6c3fbf53@1  provenance req-r6-uti-text / resp-1",
+        "",
+        "Findings (before → after), from the authored criteria",
+        "",
+        "Recommendations (before → after; not Findings, not approvals)",
+        "  r.uti.hydration-education  Unresolved / ELIGIBILITY_UNRESOLVED → Proposed / ELIGIBLE",
+        "",
+        "Query q.uti.clinician-reported: Unresolved(Missing) → Known(true)",
+        "Need (current, q.uti.clinician-reported): evidence Need [Missing] → none (current)  (a current Need, never a \"satisfied\" event)",
+        "",
+        "Wrote: <tmp>/state/uti-text/snapshots/snap-2.json (new snapshot, a try:ppl scenario)",
+        "       <tmp>/state/uti-text/registry.json (entry snap-2, parent snap-1)",
+        "Details: add --json for the full before/after results, traces and provenance.",
+        ""
+      ],
+      "sketchDiagnostics": [
+        "UNRESOLVED_AUTHORING_HOLE at /applicability/expr/hole",
+        "UNRESOLVED_AUTHORING_HOLE at /nodes/0/exclusions/hole",
+        "UNRESOLVED_AUTHORING_HOLE at /nodes/0/indication/hole",
+        "UNRESOLVED_AUTHORING_HOLE at /nodes/0/prerequisites/hole",
+        "UNRESOLVED_AUTHORING_HOLE at /nodes/0/safety/hole"
+      ],
+      "refusals": {
+        "request": "Compile: REFUSED, 5 diagnostic(s); nothing was evaluated or written",
+        "rawPreview": "configuration error (RawPreviewConfigurationError: the engine rejected this input; no evaluation happened): this slice previews one or more EvidenceQueries; the package has 0"
+      }
+    }
+  },
+  "calls": 52,
+  "mismatches": [
+    {
+      "check": "gerd.C5a.query",
+      "expected": "Unresolved(Inadmissible) candidates []",
+      "actual": "Unresolved(Inadmissible) candidates [s1/r1@1]",
+      "explanation": "Prediction error (low confidence, as recorded). The evidence-query contract §5.1 defines candidateEvidenceIds as every current or possible-current revision of every key seen in S2-S4, \"selected, unresolved or inadmissible\", whose candidacy is in domain. The excluded record s1/r1@1 has an in-domain concept, so it is listed as a candidate while its admissibility failure (PatientReport not admitted / encounter N2 not N1) is the cause Inadmissible. The listing is correct: the candidate names the record that could not establish the component; it is not supporting evidence. Same for GERD and UTI."
+    },
+    {
+      "check": "gerd.C5a.indication",
+      "expected": "Unknown(Inadmissible) candidates []",
+      "actual": "Unknown(Inadmissible) candidates [s1/r1@1]",
+      "explanation": "Prediction error (low confidence, as recorded). The evidence-query contract §5.1 defines candidateEvidenceIds as every current or possible-current revision of every key seen in S2-S4, \"selected, unresolved or inadmissible\", whose candidacy is in domain. The excluded record s1/r1@1 has an in-domain concept, so it is listed as a candidate while its admissibility failure (PatientReport not admitted / encounter N2 not N1) is the cause Inadmissible. The listing is correct: the candidate names the record that could not establish the component; it is not supporting evidence. Same for GERD and UTI."
+    },
+    {
+      "check": "gerd.C5b.query",
+      "expected": "Unresolved(Inadmissible) candidates []",
+      "actual": "Unresolved(Inadmissible) candidates [s1/r1@1]",
+      "explanation": "Prediction error (low confidence, as recorded). The evidence-query contract §5.1 defines candidateEvidenceIds as every current or possible-current revision of every key seen in S2-S4, \"selected, unresolved or inadmissible\", whose candidacy is in domain. The excluded record s1/r1@1 has an in-domain concept, so it is listed as a candidate while its admissibility failure (PatientReport not admitted / encounter N2 not N1) is the cause Inadmissible. The listing is correct: the candidate names the record that could not establish the component; it is not supporting evidence. Same for GERD and UTI."
+    },
+    {
+      "check": "gerd.C5b.indication",
+      "expected": "Unknown(Inadmissible) candidates []",
+      "actual": "Unknown(Inadmissible) candidates [s1/r1@1]",
+      "explanation": "Prediction error (low confidence, as recorded). The evidence-query contract §5.1 defines candidateEvidenceIds as every current or possible-current revision of every key seen in S2-S4, \"selected, unresolved or inadmissible\", whose candidacy is in domain. The excluded record s1/r1@1 has an in-domain concept, so it is listed as a candidate while its admissibility failure (PatientReport not admitted / encounter N2 not N1) is the cause Inadmissible. The listing is correct: the candidate names the record that could not establish the component; it is not supporting evidence. Same for GERD and UTI."
+    },
+    {
+      "check": "uti.C5a.query",
+      "expected": "Unresolved(Inadmissible) candidates []",
+      "actual": "Unresolved(Inadmissible) candidates [s1/r1@1]",
+      "explanation": "Prediction error (low confidence, as recorded). The evidence-query contract §5.1 defines candidateEvidenceIds as every current or possible-current revision of every key seen in S2-S4, \"selected, unresolved or inadmissible\", whose candidacy is in domain. The excluded record s1/r1@1 has an in-domain concept, so it is listed as a candidate while its admissibility failure (PatientReport not admitted / encounter N2 not N1) is the cause Inadmissible. The listing is correct: the candidate names the record that could not establish the component; it is not supporting evidence. Same for GERD and UTI."
+    },
+    {
+      "check": "uti.C5a.indication",
+      "expected": "Unknown(Inadmissible) candidates []",
+      "actual": "Unknown(Inadmissible) candidates [s1/r1@1]",
+      "explanation": "Prediction error (low confidence, as recorded). The evidence-query contract §5.1 defines candidateEvidenceIds as every current or possible-current revision of every key seen in S2-S4, \"selected, unresolved or inadmissible\", whose candidacy is in domain. The excluded record s1/r1@1 has an in-domain concept, so it is listed as a candidate while its admissibility failure (PatientReport not admitted / encounter N2 not N1) is the cause Inadmissible. The listing is correct: the candidate names the record that could not establish the component; it is not supporting evidence. Same for GERD and UTI."
+    },
+    {
+      "check": "uti.C5b.query",
+      "expected": "Unresolved(Inadmissible) candidates []",
+      "actual": "Unresolved(Inadmissible) candidates [s1/r1@1]",
+      "explanation": "Prediction error (low confidence, as recorded). The evidence-query contract §5.1 defines candidateEvidenceIds as every current or possible-current revision of every key seen in S2-S4, \"selected, unresolved or inadmissible\", whose candidacy is in domain. The excluded record s1/r1@1 has an in-domain concept, so it is listed as a candidate while its admissibility failure (PatientReport not admitted / encounter N2 not N1) is the cause Inadmissible. The listing is correct: the candidate names the record that could not establish the component; it is not supporting evidence. Same for GERD and UTI."
+    },
+    {
+      "check": "uti.C5b.indication",
+      "expected": "Unknown(Inadmissible) candidates []",
+      "actual": "Unknown(Inadmissible) candidates [s1/r1@1]",
+      "explanation": "Prediction error (low confidence, as recorded). The evidence-query contract §5.1 defines candidateEvidenceIds as every current or possible-current revision of every key seen in S2-S4, \"selected, unresolved or inadmissible\", whose candidacy is in domain. The excluded record s1/r1@1 has an in-domain concept, so it is listed as a candidate while its admissibility failure (PatientReport not admitted / encounter N2 not N1) is the cause Inadmissible. The listing is correct: the candidate names the record that could not establish the component; it is not supporting evidence. Same for GERD and UTI."
+    }
+  ],
+  "staleExplanations": [],
+  "problems": []
+}

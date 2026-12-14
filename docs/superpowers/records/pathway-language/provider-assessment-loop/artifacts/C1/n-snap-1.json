@@ -1,0 +1,13 @@
+{
+  "description": "C1 fixture: A2/B2b starting input N (snap-1, P1/E1/N1, no records). Statements exactly as B2b §4 (cov-chart-snap-1, cov-resp-snap-1); content digest B2b §7 5e4913a5…c06c5e7d. NONCLINICAL, synthetic.",
+  "snapshot": "snap-1",
+  "context": { "subject": "P1", "episode": { "known": "E1" }, "encounter": { "known": "N1" } },
+  "records": [],
+  "retractions": [],
+  "coverage": [
+    { "id": "cov-chart-snap-1", "appliesTo": { "snapshot": "snap-1" }, "recordType": "demo-model/DemoAssessment@0.1", "subject": "P1", "sources": ["s1", "s2"], "status": "Complete", "attestedBy": "demo-adapter@1" },
+    { "id": "cov-resp-snap-1", "appliesTo": { "snapshot": "snap-1" }, "recordType": "demo-model/DemoAssessment@0.1", "subject": "P1", "sources": ["s-assess"], "status": "Complete", "attestedBy": "assessment-harness@1" }
+  ],
+  "failures": [],
+  "rejectedItems": []
+}

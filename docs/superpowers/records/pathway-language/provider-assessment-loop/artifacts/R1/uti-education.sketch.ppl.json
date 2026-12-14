@@ -1,0 +1,90 @@
+{
+  "ppl": {
+    "languageVersion": "ppl-1",
+    "capabilityProfileVersion": "ppl-core-v0",
+    "sourceStatus": "R1 PROPOSED syntax sketch (awaiting owner decisions D-R1-1..7). Not compilable by the current compiler: Recommendation is outside the implemented subset. Every hole is an undecided clinical question; no clinical question is answered and nothing here states that this education action is safe or indicated for any patient."
+  },
+  "package": {
+    "id": "uti-pregnancy.education.hydration",
+    "state": "Draft"
+  },
+  "references": [
+    {
+      "id": "src.uti.l148-155",
+      "kind": "EvidenceReference",
+      "file": "../../../corpus/UTI_Pregnancy_Care_Pathway.txt",
+      "sha256": "f8b6ed55c0b5100bf2f69db9ce7264fa8b3ffc3375551d947fe9add7d4173188",
+      "lines": [
+        148,
+        155
+      ],
+      "quote": {
+        "148": "Mitigation Strategies",
+        "149": "- Universal screening at first prenatal visit",
+        "150": "- Prompt treatment of asymptomatic bacteriuria",
+        "151": "- Test of cure after treatment",
+        "152": "- Suppressive therapy for recurrent infections",
+        "153": "- Patient education on adequate hydration",
+        "154": "- Counseling on proper perineal hygiene",
+        "155": "- Prompt evaluation of any urinary symptoms"
+      }
+    }
+  ],
+  "applicability": {
+    "id": "applicability",
+    "kind": "Predicate",
+    "expr": {
+      "hole": {
+        "id": "H-SCOPE",
+        "type": "Decision",
+        "explains": "Population and encounter scope in which this UTI-in-pregnancy pathway proposes new recommendations. Not decided."
+      }
+    }
+  },
+  "nodes": [
+    {
+      "id": "r.uti.hydration-education",
+      "kind": "Recommendation",
+      "action": {
+        "kind": "Education",
+        "text": "Patient education on adequate hydration",
+        "cites": [
+          "src.uti.l148-155"
+        ]
+      },
+      "indication": {
+        "hole": {
+          "id": "H-EDU-INDICATION",
+          "type": "Decision",
+          "explains": "Who the mitigation strategy at line 153 is for: every patient in scope (as \"Universal screening\" at line 149 might suggest for that item only), or only patients with bacteriuria, cystitis or the risk factors at lines 125-146. Not decided."
+        }
+      },
+      "prerequisites": {
+        "hole": {
+          "id": "H-EDU-PREREQUISITES",
+          "type": "Decision",
+          "explains": "Whether anything must already hold or be completed before this action is proposed. The passage (lines 148-155) states no prerequisite; whether that means none is required is not yet reviewed. Not decided."
+        }
+      },
+      "exclusions": {
+        "hole": {
+          "id": "H-EDU-EXCLUSIONS",
+          "type": "Decision",
+          "explains": "Whether any patient condition or concurrent plan excludes or modifies hydration advice (the passage states none). Not decided."
+        }
+      },
+      "safety": {
+        "hole": {
+          "id": "H-EDU-SAFETY",
+          "type": "SafetyRequirement",
+          "explains": "Which safety checks, from an approved, versioned safety-policy artifact (Stage A §8.1), this education action requires for the intended use. No such policy exists. Not decided; education is not presumed exempt."
+        }
+      },
+      "review": "clinician_required",
+      "rationale": "The prerequisite group is a hole, not [], because the passage stating none has not been reviewed as \"none required\". Explicit empty groups are reserved for intentional authored statements, such as the schematic engineering programs.",
+      "cites": [
+        "src.uti.l148-155"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+{
+  "actorId": "synthetic-provider-1",
+  "grants": [{ "action": "respond-assessment", "subject": "P1" }]
+}

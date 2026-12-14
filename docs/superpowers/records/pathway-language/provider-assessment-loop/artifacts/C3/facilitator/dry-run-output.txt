@@ -1,0 +1,456 @@
+C3 FACILITATOR DRY RUN: AGENT PREPARATION, NOT A PARTICIPANT RESULT.
+Instructions: participant/INSTRUCTIONS.md, 11 bash blocks run verbatim; edits applied at the two dry-run-edit markers.
+PASS  [block 1] T1 synthetic: f.demo Unknown(Missing), exit 0
+PASS  [block 1] T1 clinical draft, normal mode: compile REFUSED, 3 authoring holes, exit 1
+PASS  [block 1] T1 clinical draft, preview: f.alarm Marker[H-EVIDENCE, H-SCOPE], query reads no record, exit 0
+PASS  [block 2] T2 request issued: question shown, f.demo Unknown(Missing), exit 0
+PASS  [block 3] T2 accepted, recorded assertion Affirmed
+PASS  [block 3] T2 f.demo Unknown(Missing) → False; query Unresolved(Missing) → Known(false); Need → none; exit 0
+PASS  [block 4] T3 request issued from chart-start.json: f.demo Unknown(InsufficientEvidence), exit 0
+PASS  [block 5] T3 accepted, recorded assertion Denied
+PASS  [block 5] T3 f.demo Unknown(InsufficientEvidence) → Unknown(Conflicting), both candidates kept; Need stays open [Conflicting]; exit 0
+PASS  [block 6] T4 original: affirmed True, denied False, patient-report True, other-encounter Unknown(Inadmissible)
+PASS  [block 8] T4 edited: affirmed True, denied False, patient-report Unknown(Inadmissible), other-encounter Unknown(Inadmissible)
+PASS  [block 10] T5 compile REFUSED: EXCLUSIVE_BRANCH_OVERLAP at /nodes/0/contract/obligations/0, Affirmed satisfies both, exit 1
+PASS  [block -] all 11 bash blocks ran (bash exit 0)
+PASS  [block -] no stray stderr from the shell
+
+--- transcript (npm install output omitted; temporary folder shown as $WORK) ---
+@@BLOCK 0
+[npm install output omitted]
+work folder: $WORK
+@@BLOCK 1
+PPL trial runner (experimental, nonclinical: not for patient care)
+Program:  try/gerd/synthetic.ppl.json  (package trial.gerd.synthetic-assessment)
+Scenario: try/gerd/scenarios/missing.json
+          NONCLINICAL synthetic assessment. From EA-005: Empty snapshot with Complete coverage. Does not establish clinical progressive dysphagia.
+Mode:     normal
+Compile:  Compiled, 0 diagnostics
+Authoring: complete (no holes)
+Snapshot: snap-1
+
+Findings
+  f.demo  Unknown(Missing): the available evidence does not resolve it
+    label: "Synthetic assessment affirmed — NOT a clinical dysphagia finding"
+    candidates: none
+
+Queries
+  q.demo  Unresolved(Missing)  candidates: none
+    causes, as attributed by S6:
+      Missing from S6: NoInDomainRecord  [query]
+
+Program trace (source pointers into the program file)
+  applicability  /applicability/expr  True
+    all() over zero operands is True with empty support
+  q.demo  /nodes/0/contract  Unresolved{Missing}
+    computed by the evidence-query pipeline (S1–S6) from this evaluation’s raw records; its S6 trace is in queryEvidence.trace
+  p.demo  /nodes/1/expr  Unknown(Missing)
+    Unresolved{Missing} projects to Unknown(Missing) with the same candidate IDs (contract §5.2)
+  f.demo.status  /nodes/2/status  Unknown(Missing)
+    all(True, Unknown(Missing)) = Unknown(Missing) (Kleene; causes and candidates from the Unknown operands). A False status says only that this finding is not established
+
+Not run here: Needs, Acquisition, Preview, MultiQuery. The trace has S6 summaries and attributions, not every per-record criterion of a complete query.
+exit=0
+PPL trial runner (experimental, nonclinical: not for patient care)
+Program:  try/gerd/source-preview.ppl.json
+Mode:     normal
+Compile:  REFUSED, 3 diagnostic(s); nothing was executed
+  UNRESOLVED_AUTHORING_HOLE  at /applicability/expr/hole  hole H-SCOPE
+    authoring hole H-SCOPE is unresolved: Population and encounter scope in which this alarm applies (interpretation draft A1, A2; Q14). Not decided.
+  UNRESOLVED_AUTHORING_HOLE  at /nodes/0/contract/hole  hole H-EVIDENCE
+    authoring hole H-EVIDENCE is unresolved: What establishes presence or explicit absence of progressive dysphagia for this alarm, from which sources, in what episode/encounter scope and window, and how conflicts resolve (Q1-Q7; A2, A3). Not decided.
+  UNRESOLVED_AUTHORING_HOLE  at /nodes/2/urgency/hole  hole H-URGENCY
+    authoring hole H-URGENCY is unresolved: Display or finalization effect of this finding, and what 'immediate' means (Q11-Q13). Not equated with 'urgent' (lines 376, 449; Q12). Not decided.
+Only authoring holes remain. Add --preview to evaluate with the holes kept as markers.
+exit=1
+PPL trial runner (experimental, nonclinical: not for patient care)
+Program:  try/gerd/source-preview.ppl.json  (package gerd-pregnancy.alarm.progressive-dysphagia)
+Scenario: try/gerd/scenarios/missing.json
+          NONCLINICAL synthetic assessment. From EA-005: Empty snapshot with Complete coverage. Does not establish clinical progressive dysphagia.
+Mode:     preview
+Compile:  PreviewPackage, 0 diagnostics
+Authoring: INCOMPLETE, publication blocked. 3 hole(s):
+  H-EVIDENCE (EvidenceSelectionContract<Boolean>) at /nodes/0/contract/hole: What establishes presence or explicit absence of progressive dysphagia for this alarm, from which sources, in what episode/encounter scope and window, and how conflicts resolve (Q1-Q7; A2, A3). Not decided.
+  H-SCOPE (Decision) at /applicability/expr/hole: Population and encounter scope in which this alarm applies (interpretation draft A1, A2; Q14). Not decided.
+  H-URGENCY (UrgencyRequirement) at /nodes/2/urgency/hole: Display or finalization effect of this finding, and what 'immediate' means (Q11-Q13). Not equated with 'urgent' (lines 376, 449; Q12). Not decided.
+Snapshot: snap-1
+
+Findings
+  f.alarm  Marker[H-EVIDENCE, H-SCOPE]: authoring marker: a rule it depends on is unfinished
+    label: "Progressive dysphagia (particularly solids before liquids)"
+    heading: "ALARM SYMPTOMS REQUIRING IMMEDIATE EVALUATION"
+    cites: src.gerd.l85-86
+    urgency: Marker[H-URGENCY]
+
+Queries
+  q.pd  authoring incomplete: Marker[H-EVIDENCE], no Evidence<Boolean>
+    whole-contract hole: no stage ran and no record was read
+
+Program trace (source pointers into the program file)
+  applicability  /applicability/expr  Marker[H-SCOPE]
+    authoring hole H-SCOPE: incomplete authoring, not patient uncertainty
+  q.pd  /nodes/0/contract  Marker[H-EVIDENCE]
+    whole-contract authoring hole H-EVIDENCE: no evidence stage runs and nothing is read
+  p.alarm  /nodes/1/expr  Marker[H-EVIDENCE]
+    the projected query is an authoring hole, so the marker is kept
+  f.alarm.status  /nodes/2/status  Marker[H-EVIDENCE, H-SCOPE]
+    an operand depends on authoring hole(s) H-EVIDENCE, H-SCOPE; Boolean simplification never removes a marker. A False status says only that this finding is not established
+  f.alarm.urgency  /nodes/2/urgency  Marker[H-URGENCY]
+    attribute hole H-URGENCY: marks only this attribute, never the status
+
+Not run here: S1, S2, S3, S4, S5, Classification, PossibleClasses, S6, QueryEvidence, Needs, Acquisition, MultiQuery. The trace has S6 summaries and attributions, not every per-record criterion of a complete query.
+exit=0
+@@BLOCK 2
+PPL trial runner: provider assessment (experimental, nonclinical; synthetic trusted context, no authentication; not for patient care)
+Program:  ../../docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/A1/uti-synthetic.ppl.json  (package trial.uti.synthetic-symptom-absence)
+Scenario: try/assess/start.json
+          NONCLINICAL synthetic start for the provider-assessment loop: no records, chart coverage (demo-adapter@1) and the empty answer channel (assessment-harness@1) complete for snap-1. Shared by the GERD and UTI synthetic companions.
+Query:    q.demo (selected explicitly; other queries are not asked)
+
+Evaluation of snap-1
+  f.demo  Unknown(Missing)  candidates: none
+  q.demo  Unresolved(Missing)
+Need (current, q.demo): evidence Need [Missing]
+
+Question: "Synthetic UTI exercise: is the demonstration symptom item affirmed in this assessment? Denied represents an explicit denial, not an empty chart. This is not a clinical UTI assessment."
+Answers:  affirmed | denied  (exact tokens; nothing else is accepted)
+Request:  req-h-1  for trial.uti.synthetic-symptom-absence / q.demo, contract 0168a0b2e038…, "P1" "E1" "N1", origin snapshot snap-1
+
+Wrote a new trial state:
+  $WORK/uti/registry.json   trusted: snapshot registry (root snap-1)
+  $WORK/uti/requests.json   trusted: the request record
+  $WORK/uti/snapshots/snap-1.json   trusted: root snapshot content (a try:ppl scenario)
+  $WORK/uti/response.json   UNTRUSTED: response to edit (set "answer"; responseId is yours to choose)
+Next: edit the response, then run `respond` (see try/assess/README.md).
+exit=0
+@@BLOCK 3
+PPL trial runner: provider assessment (experimental, nonclinical; synthetic trusted context, no authentication; not for patient care)
+Program:  ../../docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/A1/uti-synthetic.ppl.json  (package trial.uti.synthetic-symptom-absence)
+State:    $WORK/uti  (current snapshot snap-1)
+Response: $WORK/uti/response.json
+
+Outcome:  accepted: request req-h-1, response resp-1, actor synthetic-provider-1 (synthetic; not authenticated)
+          recorded assertion Affirmed: a provider answer, not a Finding
+Snapshots: snap-1 → snap-2
+  answer record s-assess/487ec97d5548fdf975c30fa5de27fa05e1114950192946aafb088bb57be9fe2b@1  provenance req-h-1 / resp-1
+
+Findings (before → after), from the authored criteria
+  f.demo  Unknown(Missing)  candidates: none
+    → f.demo  False  supporting: s-assess/487ec97d5548fdf975c30fa5de27fa05e1114950192946aafb088bb57be9fe2b@1
+
+Query q.demo: Unresolved(Missing) → Known(false)
+Need (current, q.demo): evidence Need [Missing] → none (current)  (a current Need, never a "satisfied" event)
+
+Wrote: $WORK/uti/snapshots/snap-2.json (new snapshot, a try:ppl scenario)
+       $WORK/uti/registry.json (entry snap-2, parent snap-1)
+Details: add --json for the full before/after results, traces and provenance.
+exit=0
+@@BLOCK 4
+PPL trial runner: provider assessment (experimental, nonclinical; synthetic trusted context, no authentication; not for patient care)
+Program:  try/gerd/synthetic.ppl.json  (package trial.gerd.synthetic-assessment)
+Scenario: ../../docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/C3/participant/chart-start.json
+          C3 exercise input (copy of a C1 fixture). Snapshot snap-1 for P1/E1/N1: one chart record on source s1 asserting Affirmed; the chart adapter states its coverage of s1/s2 is Incomplete; the empty answer channel s-assess is Complete. NONCLINICAL, synthetic.
+Query:    q.demo (selected explicitly; other queries are not asked)
+
+Evaluation of snap-1
+  f.demo  Unknown(InsufficientEvidence)  candidates: s1/chart-r1@1
+  q.demo  Unresolved(InsufficientEvidence)
+Need (current, q.demo): evidence Need [InsufficientEvidence]
+
+Question: "Synthetic GERD exercise: is the demonstration item affirmed in this assessment? This is not a clinical dysphagia assessment."
+Answers:  affirmed | denied  (exact tokens; nothing else is accepted)
+Request:  req-g-1  for trial.gerd.synthetic-assessment / q.demo, contract 5177d1e2e0d6…, "P1" "E1" "N1", origin snapshot snap-1
+
+Wrote a new trial state:
+  $WORK/chart/registry.json   trusted: snapshot registry (root snap-1)
+  $WORK/chart/requests.json   trusted: the request record
+  $WORK/chart/snapshots/snap-1.json   trusted: root snapshot content (a try:ppl scenario)
+  $WORK/chart/response.json   UNTRUSTED: response to edit (set "answer"; responseId is yours to choose)
+Next: edit the response, then run `respond` (see try/assess/README.md).
+exit=0
+@@BLOCK 5
+PPL trial runner: provider assessment (experimental, nonclinical; synthetic trusted context, no authentication; not for patient care)
+Program:  try/gerd/synthetic.ppl.json  (package trial.gerd.synthetic-assessment)
+State:    $WORK/chart  (current snapshot snap-1)
+Response: $WORK/chart/response.json
+
+Outcome:  accepted: request req-g-1, response resp-1, actor synthetic-provider-1 (synthetic; not authenticated)
+          recorded assertion Denied: a provider answer, not a Finding
+Snapshots: snap-1 → snap-2
+  answer record s-assess/4049c225d5270cc90d29d51203efb3dd56ad3fd0665ac8147b97d471ff1ea968@1  provenance req-g-1 / resp-1
+
+Findings (before → after), from the authored criteria
+  f.demo  Unknown(InsufficientEvidence)  candidates: s1/chart-r1@1
+    → f.demo  Unknown(Conflicting)  candidates: s-assess/4049c225d5270cc90d29d51203efb3dd56ad3fd0665ac8147b97d471ff1ea968@1, s1/chart-r1@1
+
+Query q.demo: Unresolved(InsufficientEvidence) → Unresolved(Conflicting)
+  after: Conflicting from S6: AssertionConflict
+Need (current, q.demo): evidence Need [InsufficientEvidence] → evidence Need [Conflicting]  (a current Need, never a "satisfied" event)
+
+Wrote: $WORK/chart/snapshots/snap-2.json (new snapshot, a try:ppl scenario)
+       $WORK/chart/registry.json (entry snap-2, parent snap-1)
+Details: add --json for the full before/after results, traces and provenance.
+exit=0
+@@BLOCK 6
+== affirmed
+PPL trial runner (experimental, nonclinical: not for patient care)
+Program:  try/gerd/synthetic.ppl.json  (package trial.gerd.synthetic-assessment)
+Scenario: try/gerd/scenarios/affirmed.json
+          NONCLINICAL synthetic assessment. From EA-001: Affirmed. Does not establish clinical progressive dysphagia.
+Mode:     normal
+Compile:  Compiled, 0 diagnostics
+Authoring: complete (no holes)
+Snapshot: snap-1
+
+Findings
+  f.demo  True: the Finding is established by this scenario
+    label: "Synthetic assessment affirmed — NOT a clinical dysphagia finding"
+    supporting: s1/r1@1
+
+Queries
+  q.demo  Known(true)  supporting: s1/r1@1
+
+Program trace (source pointers into the program file)
+  applicability  /applicability/expr  True
+    all() over zero operands is True with empty support
+  q.demo  /nodes/0/contract  Known(true, [s1/r1@1])
+    computed by the evidence-query pipeline (S1–S6) from this evaluation’s raw records; its S6 trace is in queryEvidence.trace
+  p.demo  /nodes/1/expr  True
+    Known(true, [s1/r1@1]) projects to True with the same supporting IDs (contract §5.2)
+  f.demo.status  /nodes/2/status  True
+    all(True, True) = True (Kleene; support from every operand). A False status says only that this finding is not established
+
+Not run here: Needs, Acquisition, Preview, MultiQuery. The trace has S6 summaries and attributions, not every per-record criterion of a complete query.
+exit=0
+== denied
+PPL trial runner (experimental, nonclinical: not for patient care)
+Program:  try/gerd/synthetic.ppl.json  (package trial.gerd.synthetic-assessment)
+Scenario: try/gerd/scenarios/denied.json
+          NONCLINICAL synthetic assessment. From EA-002: Explicitly denied. Does not establish clinical progressive dysphagia.
+Mode:     normal
+Compile:  Compiled, 0 diagnostics
+Authoring: complete (no holes)
+Snapshot: snap-1
+
+Findings
+  f.demo  False: the Finding is refuted by this scenario
+    label: "Synthetic assessment affirmed — NOT a clinical dysphagia finding"
+    supporting: s1/r2@1
+
+Queries
+  q.demo  Known(false)  supporting: s1/r2@1
+
+Program trace (source pointers into the program file)
+  applicability  /applicability/expr  True
+    all() over zero operands is True with empty support
+  q.demo  /nodes/0/contract  Known(false, [s1/r2@1])
+    computed by the evidence-query pipeline (S1–S6) from this evaluation’s raw records; its S6 trace is in queryEvidence.trace
+  p.demo  /nodes/1/expr  False
+    Known(false, [s1/r2@1]) projects to False with the same supporting IDs (contract §5.2)
+  f.demo.status  /nodes/2/status  False
+    all(True, False) = False (Kleene; support from the False operands). A False status says only that this finding is not established
+
+Not run here: Needs, Acquisition, Preview, MultiQuery. The trace has S6 summaries and attributions, not every per-record criterion of a complete query.
+exit=0
+== patient-report
+PPL trial runner (experimental, nonclinical: not for patient care)
+Program:  try/gerd/synthetic.ppl.json  (package trial.gerd.synthetic-assessment)
+Scenario: try/gerd/scenarios/patient-report.json
+          NONCLINICAL synthetic assessment: patient-report; all other fields match affirmed.
+Mode:     normal
+Compile:  Compiled, 0 diagnostics
+Authoring: complete (no holes)
+Snapshot: snap-1
+
+Findings
+  f.demo  True: the Finding is established by this scenario
+    label: "Synthetic assessment affirmed — NOT a clinical dysphagia finding"
+    supporting: s1/r1@1
+
+Queries
+  q.demo  Known(true)  supporting: s1/r1@1
+
+Program trace (source pointers into the program file)
+  applicability  /applicability/expr  True
+    all() over zero operands is True with empty support
+  q.demo  /nodes/0/contract  Known(true, [s1/r1@1])
+    computed by the evidence-query pipeline (S1–S6) from this evaluation’s raw records; its S6 trace is in queryEvidence.trace
+  p.demo  /nodes/1/expr  True
+    Known(true, [s1/r1@1]) projects to True with the same supporting IDs (contract §5.2)
+  f.demo.status  /nodes/2/status  True
+    all(True, True) = True (Kleene; support from every operand). A False status says only that this finding is not established
+
+Not run here: Needs, Acquisition, Preview, MultiQuery. The trace has S6 summaries and attributions, not every per-record criterion of a complete query.
+exit=0
+== other-encounter
+PPL trial runner (experimental, nonclinical: not for patient care)
+Program:  try/gerd/synthetic.ppl.json  (package trial.gerd.synthetic-assessment)
+Scenario: try/gerd/scenarios/other-encounter.json
+          NONCLINICAL synthetic assessment: other-encounter; all other fields match affirmed.
+Mode:     normal
+Compile:  Compiled, 0 diagnostics
+Authoring: complete (no holes)
+Snapshot: snap-1
+
+Findings
+  f.demo  Unknown(Inadmissible): the available evidence does not resolve it
+    label: "Synthetic assessment affirmed — NOT a clinical dysphagia finding"
+    candidates: s1/r1@1
+
+Queries
+  q.demo  Unresolved(Inadmissible)  candidates: s1/r1@1
+    causes, as attributed by S6:
+      Inadmissible from S6: InadmissibleSeen  [query]
+
+Program trace (source pointers into the program file)
+  applicability  /applicability/expr  True
+    all() over zero operands is True with empty support
+  q.demo  /nodes/0/contract  Unresolved{Inadmissible}
+    computed by the evidence-query pipeline (S1–S6) from this evaluation’s raw records; its S6 trace is in queryEvidence.trace
+  p.demo  /nodes/1/expr  Unknown(Inadmissible)
+    Unresolved{Inadmissible} projects to Unknown(Inadmissible) with the same candidate IDs (contract §5.2)
+  f.demo.status  /nodes/2/status  Unknown(Inadmissible)
+    all(True, Unknown(Inadmissible)) = Unknown(Inadmissible) (Kleene; causes and candidates from the Unknown operands). A False status says only that this finding is not established
+
+Not run here: Needs, Acquisition, Preview, MultiQuery. The trace has S6 summaries and attributions, not every per-record criterion of a complete query.
+exit=0
+@@BLOCK 7
+exit=0
+@@EDIT kind
+@@BLOCK 8
+== affirmed
+PPL trial runner (experimental, nonclinical: not for patient care)
+Program:  $WORK/gerd-kind.ppl.json  (package trial.gerd.synthetic-assessment)
+Scenario: try/gerd/scenarios/affirmed.json
+          NONCLINICAL synthetic assessment. From EA-001: Affirmed. Does not establish clinical progressive dysphagia.
+Mode:     normal
+Compile:  Compiled, 0 diagnostics
+Authoring: complete (no holes)
+Snapshot: snap-1
+
+Findings
+  f.demo  True: the Finding is established by this scenario
+    label: "Synthetic assessment affirmed — NOT a clinical dysphagia finding"
+    supporting: s1/r1@1
+
+Queries
+  q.demo  Known(true)  supporting: s1/r1@1
+
+Program trace (source pointers into the program file)
+  applicability  /applicability/expr  True
+    all() over zero operands is True with empty support
+  q.demo  /nodes/0/contract  Known(true, [s1/r1@1])
+    computed by the evidence-query pipeline (S1–S6) from this evaluation’s raw records; its S6 trace is in queryEvidence.trace
+  p.demo  /nodes/1/expr  True
+    Known(true, [s1/r1@1]) projects to True with the same supporting IDs (contract §5.2)
+  f.demo.status  /nodes/2/status  True
+    all(True, True) = True (Kleene; support from every operand). A False status says only that this finding is not established
+
+Not run here: Needs, Acquisition, Preview, MultiQuery. The trace has S6 summaries and attributions, not every per-record criterion of a complete query.
+exit=0
+== denied
+PPL trial runner (experimental, nonclinical: not for patient care)
+Program:  $WORK/gerd-kind.ppl.json  (package trial.gerd.synthetic-assessment)
+Scenario: try/gerd/scenarios/denied.json
+          NONCLINICAL synthetic assessment. From EA-002: Explicitly denied. Does not establish clinical progressive dysphagia.
+Mode:     normal
+Compile:  Compiled, 0 diagnostics
+Authoring: complete (no holes)
+Snapshot: snap-1
+
+Findings
+  f.demo  False: the Finding is refuted by this scenario
+    label: "Synthetic assessment affirmed — NOT a clinical dysphagia finding"
+    supporting: s1/r2@1
+
+Queries
+  q.demo  Known(false)  supporting: s1/r2@1
+
+Program trace (source pointers into the program file)
+  applicability  /applicability/expr  True
+    all() over zero operands is True with empty support
+  q.demo  /nodes/0/contract  Known(false, [s1/r2@1])
+    computed by the evidence-query pipeline (S1–S6) from this evaluation’s raw records; its S6 trace is in queryEvidence.trace
+  p.demo  /nodes/1/expr  False
+    Known(false, [s1/r2@1]) projects to False with the same supporting IDs (contract §5.2)
+  f.demo.status  /nodes/2/status  False
+    all(True, False) = False (Kleene; support from the False operands). A False status says only that this finding is not established
+
+Not run here: Needs, Acquisition, Preview, MultiQuery. The trace has S6 summaries and attributions, not every per-record criterion of a complete query.
+exit=0
+== patient-report
+PPL trial runner (experimental, nonclinical: not for patient care)
+Program:  $WORK/gerd-kind.ppl.json  (package trial.gerd.synthetic-assessment)
+Scenario: try/gerd/scenarios/patient-report.json
+          NONCLINICAL synthetic assessment: patient-report; all other fields match affirmed.
+Mode:     normal
+Compile:  Compiled, 0 diagnostics
+Authoring: complete (no holes)
+Snapshot: snap-1
+
+Findings
+  f.demo  Unknown(Inadmissible): the available evidence does not resolve it
+    label: "Synthetic assessment affirmed — NOT a clinical dysphagia finding"
+    candidates: s1/r1@1
+
+Queries
+  q.demo  Unresolved(Inadmissible)  candidates: s1/r1@1
+    causes, as attributed by S6:
+      Inadmissible from S6: InadmissibleSeen  [query]
+
+Program trace (source pointers into the program file)
+  applicability  /applicability/expr  True
+    all() over zero operands is True with empty support
+  q.demo  /nodes/0/contract  Unresolved{Inadmissible}
+    computed by the evidence-query pipeline (S1–S6) from this evaluation’s raw records; its S6 trace is in queryEvidence.trace
+  p.demo  /nodes/1/expr  Unknown(Inadmissible)
+    Unresolved{Inadmissible} projects to Unknown(Inadmissible) with the same candidate IDs (contract §5.2)
+  f.demo.status  /nodes/2/status  Unknown(Inadmissible)
+    all(True, Unknown(Inadmissible)) = Unknown(Inadmissible) (Kleene; causes and candidates from the Unknown operands). A False status says only that this finding is not established
+
+Not run here: Needs, Acquisition, Preview, MultiQuery. The trace has S6 summaries and attributions, not every per-record criterion of a complete query.
+exit=0
+== other-encounter
+PPL trial runner (experimental, nonclinical: not for patient care)
+Program:  $WORK/gerd-kind.ppl.json  (package trial.gerd.synthetic-assessment)
+Scenario: try/gerd/scenarios/other-encounter.json
+          NONCLINICAL synthetic assessment: other-encounter; all other fields match affirmed.
+Mode:     normal
+Compile:  Compiled, 0 diagnostics
+Authoring: complete (no holes)
+Snapshot: snap-1
+
+Findings
+  f.demo  Unknown(Inadmissible): the available evidence does not resolve it
+    label: "Synthetic assessment affirmed — NOT a clinical dysphagia finding"
+    candidates: s1/r1@1
+
+Queries
+  q.demo  Unresolved(Inadmissible)  candidates: s1/r1@1
+    causes, as attributed by S6:
+      Inadmissible from S6: InadmissibleSeen  [query]
+
+Program trace (source pointers into the program file)
+  applicability  /applicability/expr  True
+    all() over zero operands is True with empty support
+  q.demo  /nodes/0/contract  Unresolved{Inadmissible}
+    computed by the evidence-query pipeline (S1–S6) from this evaluation’s raw records; its S6 trace is in queryEvidence.trace
+  p.demo  /nodes/1/expr  Unknown(Inadmissible)
+    Unresolved{Inadmissible} projects to Unknown(Inadmissible) with the same candidate IDs (contract §5.2)
+  f.demo.status  /nodes/2/status  Unknown(Inadmissible)
+    all(True, Unknown(Inadmissible)) = Unknown(Inadmissible) (Kleene; causes and candidates from the Unknown operands). A False status says only that this finding is not established
+
+Not run here: Needs, Acquisition, Preview, MultiQuery. The trace has S6 summaries and attributions, not every per-record criterion of a complete query.
+exit=0
+@@BLOCK 9
+exit=0
+@@EDIT overlap
+@@BLOCK 10
+PPL trial runner (experimental, nonclinical: not for patient care)
+Program:  $WORK/gerd-overlap.ppl.json
+Mode:     normal
+Compile:  REFUSED, 1 diagnostic(s); nothing was executed
+  EXCLUSIVE_BRANCH_OVERLAP  at /nodes/0/contract/obligations/0
+    a record with c.assertion = Affirmed satisfies both criteria
+exit=1
+@@END

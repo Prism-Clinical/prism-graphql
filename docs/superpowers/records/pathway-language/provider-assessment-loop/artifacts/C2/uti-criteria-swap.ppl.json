@@ -1,0 +1,161 @@
+{
+  "ppl": {
+    "languageVersion": "ppl-1",
+    "capabilityProfileVersion": "ppl-core-v0",
+    "sourceStatus": "C2 EXPERIMENTAL COPY, not an accepted program: the UTI synthetic companion with one authored edit, q.demo establishes and refutes exchanged (establishes = Affirmed, refutes = Denied). The Finding label is deliberately left unchanged and no longer describes the criteria. Original status: NONCLINICAL engineering companion to UTI corpus lines 58–61. Fictional item-x Denied establishes only a synthetic absence assessment; this is not a clinical symptom inventory, ASB diagnosis or treatment rule. Owner approved this synthetic companion under D-A1-1 on 2026-12-02; independent slice review remains pending."
+  },
+  "package": {
+    "id": "trial.uti.synthetic-symptom-absence",
+    "state": "Draft",
+    "nonclinical": true
+  },
+  "valueSets": {
+    "demo-vs/item-x@1": {
+      "expansion": [
+        {
+          "system": "demo-cs",
+          "code": "item-x"
+        }
+      ],
+      "coveredSystems": [
+        "demo-cs"
+      ]
+    }
+  },
+  "applicability": {
+    "id": "applicability",
+    "kind": "Predicate",
+    "expr": {
+      "all": []
+    },
+    "rationale": "Schematic assumption, written explicitly: unconditional scope (the empty conjunction is True). Not a clinical applicability rule."
+  },
+  "nodes": [
+    {
+      "id": "q.demo",
+      "kind": "EvidenceQuery",
+      "subject": "patient",
+      "output": "Evidence<Boolean>",
+      "contract": {
+        "retrieve": {
+          "type": "demo-model/DemoAssessment@0.1",
+          "sources": [
+            "s1",
+            "s2",
+            "s-assess"
+          ],
+          "valueSet": "demo-vs/item-x@1"
+        },
+        "corrections": {
+          "authority": "demo-policy/same-source-amend@1"
+        },
+        "admissible": {
+          "episode": {
+            "eq": [
+              {
+                "field": [
+                  "c",
+                  "episode"
+                ]
+              },
+              {
+                "ref": "ctx.episode"
+              }
+            ]
+          },
+          "encounter": {
+            "eq": [
+              {
+                "field": [
+                  "c",
+                  "encounter"
+                ]
+              },
+              {
+                "ref": "ctx.encounter"
+              }
+            ]
+          },
+          "assertionKind": {
+            "in": [
+              "ClinicianDocumented",
+              "PatientReport"
+            ]
+          }
+        },
+        "policy": "explicit-assertion-v0",
+        "establishes": {
+          "eq": [
+            {
+              "field": [
+                "c",
+                "assertion"
+              ]
+            },
+            {
+              "enum": "AssertionValue.Affirmed"
+            }
+          ]
+        },
+        "refutes": {
+          "eq": [
+            {
+              "field": [
+                "c",
+                "assertion"
+              ]
+            },
+            {
+              "enum": "AssertionValue.Denied"
+            }
+          ]
+        },
+        "obligations": [
+          {
+            "disjoint": [
+              "establishes",
+              "refutes"
+            ]
+          }
+        ]
+      },
+      "assessment": {
+        "prompt": "Synthetic UTI exercise: is the demonstration symptom item affirmed in this assessment? Denied represents an explicit denial, not an empty chart. This is not a clinical UTI assessment.",
+        "answerType": "ReportedAssertion",
+        "answers": {
+          "affirmed": {
+            "enum": "AssertionValue.Affirmed"
+          },
+          "denied": {
+            "enum": "AssertionValue.Denied"
+          }
+        }
+      },
+      "rationale": "Proposed engineering polarity contrast: Denied establishes the synthetic absence assessment; Affirmed refutes it. Missing evidence never establishes absence. Sources s1/s2 and the demo model are existing harness settings; s-assess is the provider-answer channel approved in provider-assessment-loop B2b-P1. None of this is clinical coding."
+    },
+    {
+      "id": "p.demo",
+      "kind": "Predicate",
+      "expr": {
+        "evidenceValue": {
+          "ref": "q.demo"
+        }
+      }
+    },
+    {
+      "id": "f.demo",
+      "kind": "Finding",
+      "status": {
+        "all": [
+          {
+            "ref": "applicability"
+          },
+          {
+            "ref": "p.demo"
+          }
+        ]
+      },
+      "label": "Synthetic symptom-absence assessment — NOT an ASB diagnosis"
+    }
+  ]
+}

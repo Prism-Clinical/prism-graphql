@@ -1,0 +1,97 @@
+{
+  "snapshot": "snap-1",
+  "context": {
+    "subject": "P1",
+    "episode": {
+      "known": "E1"
+    },
+    "encounter": {
+      "known": "N1"
+    }
+  },
+  "records": [
+    {
+      "key": {
+        "source": "s1",
+        "localId": "r1"
+      },
+      "revision": "1",
+      "recordType": "demo-model/DemoAssessment@0.1",
+      "subject": "P1",
+      "episode": "E1",
+      "encounter": "N1",
+      "concept": {
+        "system": "trial-r6-cs",
+        "code": "gerd-clinician-reported"
+      },
+      "assertion": "Affirmed",
+      "assertionKind": "ClinicianDocumented",
+      "author": {
+        "actor": "u1",
+        "permissions": []
+      },
+      "provenance": {
+        "acquisition": "a0",
+        "sourceRecordRef": "s1:r1:1"
+      }
+    },
+    {
+      "key": {
+        "source": "s2",
+        "localId": "r2"
+      },
+      "revision": "1",
+      "recordType": "demo-model/DemoAssessment@0.1",
+      "subject": "P1",
+      "episode": "E1",
+      "encounter": "N1",
+      "concept": {
+        "system": "trial-r6-cs",
+        "code": "gerd-clinician-reported"
+      },
+      "assertion": "Denied",
+      "assertionKind": "ClinicianDocumented",
+      "author": {
+        "actor": "u1",
+        "permissions": []
+      },
+      "provenance": {
+        "acquisition": "a0",
+        "sourceRecordRef": "s2:r2:1"
+      }
+    }
+  ],
+  "retractions": [],
+  "coverage": [
+    {
+      "id": "cov-all",
+      "appliesTo": {
+        "snapshot": "snap-1"
+      },
+      "recordType": "demo-model/DemoAssessment@0.1",
+      "subject": "P1",
+      "sources": [
+        "s1",
+        "s2"
+      ],
+      "status": "Complete",
+      "attestedBy": "demo-adapter@1"
+    },
+    {
+      "id": "cov-assess",
+      "appliesTo": {
+        "snapshot": "snap-1"
+      },
+      "recordType": "demo-model/DemoAssessment@0.1",
+      "subject": "P1",
+      "sources": [
+        "s-assess"
+      ],
+      "status": "Complete",
+      "attestedBy": "assessment-harness@1"
+    }
+  ],
+  "failures": [],
+  "rejectedItems": [],
+  "description": "R6 FICTIONAL scenario for the GERD companion: records and coverage of try/gerd/scenarios/conflicting.json with only the concept replaced by trial-r6-cs/gerd-clinician-reported. Not a patient; establishes no clinical fact."
+}
