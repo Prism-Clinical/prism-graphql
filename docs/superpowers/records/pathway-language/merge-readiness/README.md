@@ -2,7 +2,7 @@
 
 **Purpose.** Prepare the existing experimental Prism Pathway Language (PPL) work on `docs/pathway-language-direction` (PR #64) for merging into `main` as one experimental, nonclinical baseline. Nothing here grants clinical approval or production readiness.
 
-**Scope.** Five bounded slices, executed one at a time with independent review between them ([TRACKER.md](TRACKER.md)):
+**Scope.** Five bounded slices (M5 split into M5a and M5b on 2026-12-14), executed one at a time with independent review between them ([TRACKER.md](TRACKER.md)):
 
 | Slice | Purpose |
 |---|---|
@@ -10,7 +10,8 @@
 | M2 | Dedicated PPL continuous integration |
 | M3 | Documentation and experimental baseline presentation |
 | M4 | Independent baseline verification |
-| M5 | Merge and staging verification |
+| M5a | Final merge preflight (read-only verification, PR description, merge, staging and rollback plans) |
+| M5b | Authorized merge and post-merge staging verification |
 
 **Baseline.** Reviewed head `07c8dee` (R7 accepted, R8a marked ready). Merge base and current `origin/main`: `16a2ffd`. The branch adds 474 files (+110,992 lines) under `docs/superpowers/` and `libs/pathway-language/` only ([M1](artifacts/M1.md)).
 
