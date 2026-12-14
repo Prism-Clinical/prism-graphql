@@ -29,3 +29,27 @@ The [report §4](../artifacts/M5a.md) confirms an earlier failure on main but la
 Fetched PR #64 and its branch at 5420f7d, main 16a2ffd. Baseline 220 ahead, 0 behind, 506 files and 116,038 added lines. At 5420f7d the PR adds 510 files and 116,533 lines. Whitespace check clean. Public API showed open, mergeable, unstable. [PPL CI](https://github.com/Prism-Clinical/prism-graphql/actions/runs/49356898879) passed all five jobs. [General CI](https://github.com/Prism-Clinical/prism-graphql/actions/runs/49356899055) failed Build all services and Check results. [Latest CD](https://github.com/Prism-Clinical/prism-graphql/actions/runs/36431549136) failed Setup SSH. No authenticated settings, private logs, host access, deployment, merge or rollback tested. No engine changes or new package runs in this review.
 
 Repair only the preflight documents and tracker. Preserve the original review, prior accepted evidence and open decisions. Re-review before M5b.
+
+## Independent re-review — 2026-12-14, repair at `45fcc00`
+
+**Changes requested.** The revised tree calculation, development-staging treatment, corpus decision paths and CI classification address the original findings in substance. Two narrow procedural fixes remain. No change to the engine or staging infrastructure is requested.
+
+### R1 — Post-merge verification depends on a branch that can disappear
+
+[merge-gate.sh](../artifacts/M5a/merge-gate.sh) calls the same identity function before and after merging. It fetches both main and the source branch even in post mode. Steps 6 and 22 of the [checklist](../artifacts/M5a/merge-checklist.md) explicitly contemplate source auto-deletion.
+
+I created a disposable local remote with a valid two-parent merge of B=16a2ffd and H=45fcc00, tree 586677c8187d5434a87598cbeafbba5e54896eb3. After removing the source ref only in that simulation, post exited 128 with “couldn't find remote ref refs/heads/docs/pathway-language-direction” before checking M. A valid merge must still be verifiable through main. Step 15 also fails to classify exit 128.
+
+Keep the source fetch mandatory before merging. Afterward fetch main independently, then verify M's ancestry, parents and tree as before. Add tests for a missing source before and after merge and a failed main fetch. Normalize unexpected command failures to STOP and treat any unrecognized status as a stop in the checklist. Distinguish inability to verify from proof of an incorrect merge. No rollback on a fetch error alone. Use only disposable local refs for these tests.
+
+### R2 — The regression harness fails on the revision it ships with
+
+From the repository root run `python3 docs/superpowers/records/pathway-language/merge-readiness/artifacts/M5a/merge-gate-check.py "$PWD" HEAD --offline`. At 45fcc00 I got 20/21. G3 expects exit 0, but pre correctly returns 2 for the two newly added scripts. The report's 30/30 is explicitly for a48a20b, before those additions.
+
+Keep the original continue control. Give the actual repaired head a separate expectation checking the exact two script pause items, no unexpected drift and the independently computed tree. Do not weaken pre or accept an arbitrary pause. Run the regression suite against the committed implementation, report its SHA and results, and retain the historical run. The independent acceptance will pin the final reviewed script blobs.
+
+### Evidence and limits
+
+The PR and source ref matched 45fcc007f87689334a24a86e7c7a2e02ec020991. Main remained 16a2ffdc943d7c0566b4970ddba02b74435d77ba. The seven-file diff was confined to merge readiness and passed whitespace checks. The real merge tree matched the reported tree. The wrong-parent, wrong-tree, later-main and two revert simulations passed. I ran the CI gate against public data for 45fcc00. [PPL CI](https://github.com/Prism-Clinical/prism-graphql/actions/runs/49362634768) passed all five checks. [General CI](https://github.com/Prism-Clinical/prism-graphql/actions/runs/49362634777) was incomplete at observation. The gate correctly stopped for pending/missing jobs and flagged the build failure for comparison. No authenticated settings, private logs, host checks, package reruns or actual merges were performed.
+
+The development-stage clarification stands. No staging repair, provisioning or maintenance window is required by this review. M5b remains blocked. Owner decisions and explicit authorization are unchanged.

@@ -11,7 +11,7 @@ Branch `docs/pathway-language-direction`, PR #64. Reviewed baseline `07c8dee`; m
 | M3 | Documentation and experimental baseline presentation | M2 accepted | accepted ([re-review](reviews/M3.md) at `92e6c76`; [artifact](artifacts/M3.md) §Repair; [reviewer guide](artifacts/M3/reviewer-guide.md)) |
 | M4 | Independent baseline verification | M2, M3 accepted; D-M1-3 decided | accepted ([re-review](reviews/M4.md) at `b7931a5`; [artifact](artifacts/M4.md); candidate `6a09698`; READY WITH CONDITIONS) |
 | M4-F1 | Repair R6 protected-input guard and regenerate nine retained results | M4 accepted | accepted ([re-review](reviews/M4-F1.md) at `c62348f`; implementation `80a3d91`; 9/9 regenerated) |
-| M5a | Final merge preflight: candidate, compatibility, settings, CI, verification, PR description, merge checklist, rollback | M4 and M4-F1 accepted | in-review (repair of [review](reviews/M5a.md) F1–F4; [artifact](artifacts/M5a.md) §Repair; verified candidate `9eb14ef`; READY WITH EXPLICIT CONDITIONS) |
+| M5a | Final merge preflight: candidate, compatibility, settings, CI, verification, PR description, merge checklist, rollback | M4 and M4-F1 accepted | changes-requested ([re-review](reviews/M5a.md) at `45fcc00`; R1 and R2) |
 | M5b | Authorized merge and staging verification ([checklist](artifacts/M5a/merge-checklist.md)) | M5a accepted; D-M1-1 (A, or B after its reviewed removal slice), D-M1-2 (merge commit) and D-M1-4 decided by the owner; SHA-specific merge authorization as a PR comment; authenticated settings and CI gates (checklist steps 6–8) | blocked (M5a review, owner decisions and authorization, repository gates) |
 
 Proposed and not queued: **MA, artifact reorganization** (post-merge, optional; M1 §8). A **pre-merge corpus slice** exists only if the owner chooses D-M1-1 scenario B (tip deletion), or as part of an owner-approved plan under scenario C.
@@ -179,3 +179,5 @@ Independent M3 review at `2fa670a`: changes-requested for two README distinction
 - **Owner clarification** recorded as context: staging is a development environment, not used for production. The D-M1-4 recommendation was revised accordingly; it is not a merge authorization.
 - **Validation:** [`merge-gate-check.py`](artifacts/M5a/merge-gate-check.py) 30/30 on real Git objects and public CI data; 16 further cases checked on paper.
 - **Status:** M5a back to in-review. M5b blocked pending M5a acceptance, D-M1-1, D-M1-2, D-M1-4 and the SHA-specific authorization. D-M1-3 approved. Language work paused; C3 awaiting-human-review.
+
+2026-12-14: M5a re-review requested two bounded procedure repairs. Post-merge verification must survive source-branch deletion and the regression suite must test the actual repaired head. M5b remains blocked. No change to the development-staging clarification or owner decisions.
