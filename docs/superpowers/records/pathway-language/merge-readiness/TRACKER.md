@@ -7,7 +7,7 @@ Branch `docs/pathway-language-direction`, PR #64. Reviewed baseline `07c8dee`; m
 | Slice | Purpose | Prerequisites | Status |
 |---|---|---|---|
 | M1 | Repository boundaries, dependencies and artifact audit | — | accepted ([re-review](reviews/M1.md) at `e039b48`; [artifact](artifacts/M1.md) §Repair; base `07c8dee`) |
-| M2 | Dedicated PPL continuous integration | M1 independently accepted | changes-requested ([re-review](reviews/M2.md) at `49d14aa`; F1/F2 resolved; F3 test fixture path only; [artifact](artifacts/M2.md)) |
+| M2 | Dedicated PPL continuous integration | M1 independently accepted | in-review (F3 repaired after the [re-review](reviews/M2.md) at `49d14aa`; F1/F2 resolved; [artifact](artifacts/M2.md) §Repair 2) |
 | M3 | Documentation and experimental baseline presentation | M1 accepted; may run after M2 | queued |
 | M4 | Independent baseline verification | M2, M3 accepted; D-M1-3 decided | queued |
 | M5 | Merge and staging verification | M4 accepted; D-M1-1, D-M1-2 and D-M1-4 decided; the D-M1-1 history gate satisfied | queued |
@@ -79,3 +79,10 @@ Proposed and not queued: **MA, artifact reorganization** (post-merge, optional; 
 - M2 is back in-review; M3–M5 queued; language work paused; C3 awaiting-human-review. No owner decision taken.
 
 2026-12-13: M2 re-review resolved F1 and F2. F3 remains for local helper-test reproducibility. M3–M5 queued.
+
+**2026-12-14 M2 repair 2** ([artifact §Repair 2](artifacts/M2.md#repair-2-2026-12-14)). F3 only.
+- Fix: the helper regression test fixture directory now goes through `fs.realpathSync`. This is a one-line test-only change; validators, workflow and assertions are unchanged.
+- Reproduced first: 46/49 with a symlinked `TMPDIR`.
+- Now 49/49, both normal and with a symlinked `TMPDIR`, on Node 22 and 24.
+- Mutation checks confirm that T01, T11 and T15 still exercise acceptance and the exact missing file.
+- M2 is back in-review; M3–M5 queued; language work paused; C3 awaiting-human-review.

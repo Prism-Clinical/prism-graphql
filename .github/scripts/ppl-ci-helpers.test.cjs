@@ -15,7 +15,7 @@ const AUDIT = path.join(__dirname, 'ppl-audit.cjs');
 
 // ---------- test inventory: a package dir with src/__tests__/{a,b}.test.ts and a matching passing report
 function pkg() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ppl-inv-'));
+  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ppl-inv-'))); // canonical: the helper resolves its cwd (e.g. macOS /var -> /private/var)
   fs.mkdirSync(path.join(dir, 'src/__tests__'), { recursive: true });
   for (const f of ['a', 'b']) fs.writeFileSync(path.join(dir, `src/__tests__/${f}.test.ts`), '');
   return dir;
