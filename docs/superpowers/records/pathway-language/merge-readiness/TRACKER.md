@@ -9,7 +9,7 @@ Branch `docs/pathway-language-direction`, PR #64. Reviewed baseline `07c8dee`; m
 | M1 | Repository boundaries, dependencies and artifact audit | — | accepted ([re-review](reviews/M1.md) at `e039b48`; [artifact](artifacts/M1.md) §Repair; base `07c8dee`) |
 | M2 | Dedicated PPL continuous integration | M1 independently accepted | accepted ([re-review](reviews/M2.md) at `5753ee0`; [artifact](artifacts/M2.md) §Repair 2) |
 | M3 | Documentation and experimental baseline presentation | M2 accepted | accepted ([re-review](reviews/M3.md) at `92e6c76`; [artifact](artifacts/M3.md) §Repair; [reviewer guide](artifacts/M3/reviewer-guide.md)) |
-| M4 | Independent baseline verification | M2, M3 accepted; D-M1-3 decided | queued |
+| M4 | Independent baseline verification | M2, M3 accepted; D-M1-3 decided | ready |
 | M5 | Merge and staging verification | M4 accepted; D-M1-1, D-M1-2 and D-M1-4 decided; the D-M1-1 history gate satisfied | queued |
 
 Proposed and not queued: **MA, artifact reorganization** (post-merge, optional; M1 §8). A **pre-merge corpus slice** exists only if the owner chooses D-M1-1 scenario B (tip deletion), or as part of an owner-approved plan under scenario C.
@@ -24,13 +24,13 @@ Proposed and not queued: **MA, artifact reorganization** (post-merge, optional; 
   - D-M1-4 decided;
   - GitHub settings checked (F-15).
 
-## Owner decisions (open; none taken)
+## Owner decisions (D-M1-3 approved; D-M1-1, D-M1-2 and D-M1-4 open)
 
 | ID | Decision | Owner | Deadline | Reviewer recommendation (not an approval) |
 |---|---|---|---|---|
 | D-M1-1 | Which of the 10 corpus documents may remain in `main`'s working tree **and in the Git history reachable from it** (scenarios A–D, M1 Repair §R1) | Project owner | Before M5 (merge or tag); before any pre-merge corpus slice | A: retain all ten if authorized, including history |
 | D-M1-2 | Merge method, **conditional on D-M1-1** | Project owner | Before M5 | History-preserving merge commit, under A or B only |
-| D-M1-3 | Retain the 9 regenerable observed results (the historical C1 transcript is kept in every case) | Project owner | **Before M4 starts** | Retain historical and regenerable execution evidence |
+| D-M1-3 | **Approved 2026-12-14:** retain all nine regenerable results for the initial merge | Project owner | Before M4 (met) | Retain historical and regenerable execution evidence |
 | D-M1-4 | Accept the automatic staging deploy triggered by the merge (pre-merge operational decision) | Project owner / operations | Before M5 | Accept a planned staging deployment with post-merge checks |
 
 ## Notes
@@ -111,3 +111,5 @@ Independent M3 review at `2fa670a`: changes-requested for two README distinction
 - M3 is back in-review; M4–M5 queued; language work paused; C3 awaiting-human-review. The draft PR description is not published; its links and counts need refreshing before publication (review note).
 
 2026-12-14: Independent re-review accepted M3 at `92e6c76`. M4 remains queued pending the owner's D-M1-3 decision. M5 queued; all four decisions remain open.
+
+2026-12-14: The owner approved D-M1-3. M4 is ready to regenerate all nine results in a disposable checkout and compare them with the retained files under [M1](artifacts/M1.md) §R3. The historical C1 transcript remains separate. M5 stays queued; this decision does not authorize a merge.
