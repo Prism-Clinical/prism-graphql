@@ -103,7 +103,7 @@ These local R IDs do not replace retained delivery stories. Only the first contr
 | [R5](prompts/R5.md) | Bounded Recommendation preview integration (supplied and raw preview; R1 §4 component markers) | R4 accepted | accepted ([artifact](artifacts/R5.md); base `efb9ac7`; supplied and raw preview; R1 §4 markers; 1795/1795) | <!-- Reviewed at 829e1de; see reviews/R5.md. -->
 | [R6](prompts/R6.md) | Bounded source-grounded Recommendation trial (GERD/UTI sketches in supplied preview; labelled runnable companions; provider loop; two predicted edits) | R5 accepted | accepted ([review](reviews/R6.md), target `37acc0f`; [artifact](artifacts/R6.md); base `0473d49`; predictions pre-committed `a7c484a`; 194/202 predicted fields, 8 explained; same engine behavior GERD/UTI) |
 | [R7](prompts/R7.md) | Episode-scoped assertion admissibility: contract only | R6 accepted | accepted ([re-review](reviews/R7.md) at `bfb0a61`; D-R7-1..4 provisional, D-R7-5(a) approved) |
-| R8a | [Language, S3, identity and Need](prompts/R8a.md) ([R7](artifacts/R7.md) §7) | R7 accepted; M5b closeout accepted or the owner releases the pause | ready (prompt prepared 2026-12-14; not claimed; derive the EA-104 analogue first) |
+| R8a | [Language, S3, identity and Need](prompts/R8a.md) ([R7](artifacts/R7.md) §7) | R7 and [M5b](https://github.com/Prism-Clinical/prism-graphql/blob/06433ff49b657ab27cd07ab0cf12cbb3c0589116/docs/superpowers/records/pathway-language/merge-readiness/reviews/M5b.md) accepted | ready (prompt prepared 2026-12-14; not claimed; derive the EA-104 analogue first) |
 | R8b | Origin capture, B4–B7 and runner integration | R8a accepted | queued |
 | R9 | Episode-only companion trial | R8b accepted | queued |
 
@@ -171,3 +171,5 @@ D-R7-5 owner-approved on 2026-12-13 ([artifact §3.5](artifacts/R7.md)): option 
 - **R8a:** the execution prompt is [prompts/R8a.md](prompts/R8a.md). R8a is ready but **not claimed**; it starts after M5b closeout acceptance or an explicit owner release of the pause.
 - **Status:** R7 accepted (D-R7-1..4 provisional, D-R7-5(a) approved). R8b and R9 queued. C3 awaiting-human-review.
 - **Practice from here:** one bounded slice per branch and PR, each from the latest `main` (EXECUTE.md steps 1 and 8).
+
+2026-12-14. **R8a handoff reviewed** at `c2d03a9`. The branch starts directly at PR #64 merge `bc087c2`. [M5b closeout accepted](https://github.com/Prism-Clinical/prism-graphql/blob/06433ff49b657ab27cd07ab0cf12cbb3c0589116/docs/superpowers/records/pathway-language/merge-readiness/reviews/M5b.md). The pause is lifted. R8a is ready and unclaimed. Preserve the five-member boundary until R8b and demonstrate cross-case expectations with explicit comparisons. This review covers preparation only. R8b and R9 remain queued. C3 awaits human review.

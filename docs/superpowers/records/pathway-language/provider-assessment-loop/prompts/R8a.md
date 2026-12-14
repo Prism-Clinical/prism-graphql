@@ -2,9 +2,7 @@
 
 Use with [EXECUTE.md](../EXECUTE.md). Requires accepted [R7](../artifacts/R7.md) (re-review accepted at `bfb0a61`). This prompt only restates the scope R7 §7 assigns to R8a, so that an executor can work without the earlier conversation. **R7 is authoritative.** If this prompt and R7 disagree, follow R7 and report the discrepancy.
 
-**Release gate.** Do not claim R8a until one of these is recorded:
-- independent acceptance of [M5b](../../merge-readiness/TRACKER.md) (merge closeout); or
-- the owner explicitly releasing the development pause.
+**Release gate met on 2026-12-14.** [M5b independent acceptance](https://github.com/Prism-Clinical/prism-graphql/blob/06433ff49b657ab27cd07ab0cf12cbb3c0589116/docs/superpowers/records/pathway-language/merge-readiness/reviews/M5b.md) is on the historical branch. The local merge tracker predates closeout.
 
 C3 stays awaiting-human-review and is not a prerequisite.
 
@@ -109,7 +107,7 @@ Paths are under `libs/pathway-language/src/` unless stated. Line numbers are as 
 | `s3/admissibility.ts` (`combine`, `checkAdmissibility`) | Combines three rule outcomes | `NotConsulted` is neutral: Admissible requires episode and assertionKind to match (EQ §2.7 amendment) |
 | `identity.ts` (`needIdentity`, `NeedKey`; lines 42, 56, 140–200) | Key has five members; unknown encounter is pushed into `unresolvedBindings` | For an episode-only contract: omit `encounter`, never push it as unresolved, still validate a malformed `Known` context encounter as a configuration error. The digest projection is unchanged (NI §2.1) |
 | `need.ts` | `deferred` from `unresolvedBindings` | No logic change beyond the identity result. Verify cases 151, 153b and 155 |
-| `assessment.ts`, `assessment-record.ts`, `assessment-snapshot.ts`, `assessment-reevaluation.ts` | Assume a five-member key (`assessment-record.ts:98` writes `encounter: needKey.encounter`; `assessment-reevaluation.ts:106` compares `needKey.encounter`) | **No feature change.** Step 7: make each boundary that consumes a Need key **refuse** a four-member key explicitly and fail closed, using an existing error class. Never cast an absent encounter to a string. Never accept, convert or append an episode-only response. If `NeedKey` becomes a union, narrow it at these legacy boundaries (R7 re-review note). R8b replaces the refusals with the real behavior |
+| `assessment.ts`, `assessment-record.ts`, `assessment-snapshot.ts`, `assessment-reevaluation.ts` | Assume a five-member key (`assessment-record.ts:98` writes `encounter: needKey.encounter`; `assessment-reevaluation.ts:106` compares `needKey.encounter`) | **No feature change.** Step 7: preserve the five-member invariant at each consumer as described in §7 step 7, using an existing error class. Never cast an absent encounter to a string. Never accept, convert or append an episode-only response. If `NeedKey` becomes a union, narrow it at these legacy boundaries (R7 re-review note). R8b replaces the refusals with the real behavior |
 | `docs/superpowers/records/pathway-language/conformance/explicit-assertion-v0/` (repository root) | `query/q.demo.json` (`d1`); fixtures up to EA-149 | Add `query/q.demo-eo.json`, identical except the encounter rule. Add fixtures EA-150..EA-158 and the EA-104 analogue at the next free number after 158 (cases 159a–c are R7's GERD-pair cases, not EA fixtures; see §8). Map them in `index.json`. **Edit no existing fixture** |
 | `__tests__/` | `compile.test.ts`, `s3-encounter.test.ts`, `s3-admissibility.test.ts`, `identity.test.ts`, `query-need.test.ts`, `fixtures.test.ts` | Add focused tests (§8) next to the existing ones |
 
@@ -118,7 +116,7 @@ If the code differs from this map, follow the code and record the difference in 
 ## 7. Ordered steps
 
 1. **Claim and baseline.**
-   - Claim R8a per EXECUTE.md on a fresh branch from the latest `main`, and record the base.
+   - Claim R8a per EXECUTE.md on the prepared branch `feat/ppl-r8a-episode-scope`. Fetch and verify the latest `main` is an ancestor before claiming. Record the base and handoff head.
    - Reproduce §4, including `R7/baseline.js` (4/4) and `R7/repair-checks.js` (7/7).
    - Record the compiled output of every tracked program, normal and preview, for byte comparison (the R2 practice).
 2. **Derive the EA-104 analogue before any code** (R7 §5, "Deliberately not derived here").
@@ -130,7 +128,7 @@ If the code differs from this map, follow the code and record the difference in 
 4. **Contract text.** Apply R7 §4 rows 1–6 (EQ §2.2, §2.4, §2.7, §6.2; NI §1, §2.1, §3; FP subset and diagnostic). Add case rows 150–158 and the analogue to the EQ case table. Leave the B2a, B2b, B6 and B7 rows for R8b.
 5. **Fixtures.** Add the twin query and the fixtures with the expected values from steps 2–3. Run `validate.py` and its self-test. Any validator change must be additive, and the self-test must still detect its existing faults.
 6. **Implement** compiler, S3, admissibility, identity and Need as in §6.
-7. **Fail-closed legacy boundaries.** Add tests showing that an episode-only Need key at B4, B5, B6 and B7 is refused with no acceptance, record, snapshot or transition. Same-encounter behavior is unchanged.
+7. **Fail-closed legacy boundaries.** Prove that episode-only keys cannot produce an acceptance, record, snapshot or transition. R7 §7 reserves loop behavior for R8b. Preserve the existing five-member types and guards wherever sufficient. Only narrow the new union where needed for safety. Test reachable public refusals and document downstream paths excluded by ownership or types. Never bypass ownership or expose a test-only acceptance factory. Same-encounter behavior is unchanged.
 8. **Verify** (§9) and run the **fault checks** (§10).
 9. **Artifact** `artifacts/R8a.md` (per ARTIFACT-TEMPLATE.md) and tracker update (§12). Commit, push, stop.
 
@@ -154,7 +152,7 @@ Base: `q.demo` and its twin `q.demo-eo` (symbolic digest `d-eo`). Context P1/E1/
 | EA-104 analogue | Step 2 | As derived and committed in step 3 |
 | 159 (R8a part only) | R6 GERD companion twin `gerd-eo` (in memory or as a test input; no program file is added) | Compiles; contract digest **`8a9b5a124b86c21f78fa6ef49227b9803825ec278df65f04922a388ba7310817`**. The companion's own digest stays `b42fb95e42eae70794cc5a0550d0b899a3c9f4aa49c06996b860f4c512869fd0`. 159a stays as executed in R7. **159b as an ordinary evaluation** of the R7 snap-2 content at P1/E1/N2 under `gerd-eo`: S3 `NotConsulted`, `Known(true, [s-assess/ANSWER@1])`, no Need. 159c unchanged. The provider loop around 159 is R8b |
 
-Fixture IDs: use EA-150..EA-158 for cases 150–158, with a/b sub-cases as the existing a/b convention, and the next free ID for the analogue. Do not renumber anything.
+Fixture IDs: use EA-150..EA-158 for cases 150–158, with a/b sub-cases as the existing a/b convention, and the next free ID for the analogue. Do not renumber anything. Map each case to its executable evidence. For 155–158 include the paired comparisons, compiler rejection tests and complete regression run as appropriate. A single evaluation file cannot demonstrate these properties. Preserve case 159 for the GERD pair and use EA-160 for the analogue.
 
 ## 9. Required compatibility checks
 
@@ -205,7 +203,7 @@ The reviewer follows [REVIEW.md](../REVIEW.md). Specifically:
   - hosted CI run;
   - open decisions;
   - the exact next handoff (independent review of R8a).
-- **PR:** one PR for R8a, from `feat/ppl-r8a-episode-scope` (or the executor's fresh branch from `main`) to `main`, containing only R8a. Opening or merging it needs the owner's instruction. Do not start R8b.
+- **PR:** one PR for R8a, from `feat/ppl-r8a-episode-scope` to `main`, containing only R8a. Opening or merging it needs the owner's instruction. Do not start R8b.
 
 ## 13. Known open points (questions, not decisions)
 
@@ -213,4 +211,4 @@ Each is to be handled inside the accepted contracts, or escalated:
 - **Q1. EA-104 analogue outcome** (step 2). If S1 variant analysis plus `NotConsulted` leaves anything unspecified, escalate as awaiting-decision.
 - **Q2. Trace representation of `NotConsulted`** in fixture `traceAssertions` and in `admissibilityEvidence`. This is a routine representation choice within EQ §2.7 output contract. Keep same-encounter traces byte-identical.
 - **Q3. Exact error class of the step 7 fail-closed refusals.** Use an existing class (configuration error or an existing rejection reason). A new public reason code would be new semantics; avoid it.
-- **Q4. B7 with an unknown context and an episode-only response** (R7 §3.6: `undefined === undefined` wrongly passes). It is unreachable while B4 refuses episode-only keys. The step 7 B7 guard must refuse explicitly anyway, and R8b replaces it.
+- **Q4. B7 with an unknown context and an episode-only response** (R7 §3.6: `undefined === undefined` wrongly passes). It is unreachable while B4 refuses episode-only keys. Show where the five-member invariant is enforced before comparison. Keep the real episode-only transition rule in R8b.
