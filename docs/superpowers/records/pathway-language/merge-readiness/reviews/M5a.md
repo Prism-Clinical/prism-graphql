@@ -70,3 +70,20 @@ In a disposable remote I made a valid two-parent merge of 16a2ffd and ecc7245 wi
 Handle ancestry status 0 as true, 1 as false, and other statuses as unavailable. Compute the embedded Git counts and statistics in checked assignments before printing. In both probes require exit 1, `STOP [unavailable]`, and neither an incorrect-merge verdict nor CONTINUE. Add focused regression coverage and retain all 43 checks. Keep the fix within the two scripts and review evidence.
 
 No actual merge, deployment, owner decision or authenticated settings check occurred. M5b remains blocked. No change to the development-staging plan.
+
+## Independent acceptance — 2026-12-14
+
+**M5a accepted**, implementation `66e5349`, reviewed head `fb71ad69bd04cc01bcd2d341e335c567171a53fc`. The remaining R1 finding is resolved. No open review findings. The verdict is READY WITH EXPLICIT CONDITIONS.
+
+For checklist step 7, this acceptance covers only the two SCRIPT entries below. Compare both Git blob IDs again at the authorized head.
+
+| Reviewed file | Accepted Git blob |
+|---|---|
+| [merge-gate.sh](../artifacts/M5a/merge-gate.sh) | `38818e178a99b29f8c555c6596ec882f0ea72e7c` |
+| [merge-gate-check.py](../artifacts/M5a/merge-gate-check.py) | `487266bd442c5ec0e91668b062da540baa3dffd5` |
+
+- I verified the same blobs at both commits and ran the harness at fb71ad6 with the system CA bundle. All 54 cases passed, including the nine public CI cases, the exact two-script pause, the deleted source branch, and incorrect parents and trees.
+- In a separate disposable repository I forced exit 128 once per probe. Historical ancestry and post-merge inventory both stopped as unavailable on a valid simulated merge with the source branch deleted. I also advanced the simulated main and failed the revision count and changed-path listing separately. All four returned 1, named the failed operation and gave no continue or incorrect-merge verdict.
+- PR #64 and its branch matched fb71ad6 at review. Main was 16a2ffd. The expected trees were b65ad57bba9bcac9e04eb6192cf77b84e4a1f2df at implementation and 15a785806d88a6a129639e48603131a281925779 at report. Recompute from the actual authorized pair. Bash syntax and whitespace passed. Hosted PPL CI succeeded at [implementation](https://github.com/Prism-Clinical/prism-graphql/actions/runs/49368395576) and [report](https://github.com/Prism-Clinical/prism-graphql/actions/runs/49368680524).
+
+This accepts the procedure only. M5b still requires the owner decisions, exact-head authorization, authenticated repository checks and CI evidence in the [checklist](../artifacts/M5a/merge-checklist.md). No live merge, deployment, authenticated settings query or general CI log comparison was performed. No staging infrastructure repair is required.
