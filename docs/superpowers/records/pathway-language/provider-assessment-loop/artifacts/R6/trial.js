@@ -33,7 +33,7 @@ const PROTECTED = [
   path.join(PA, 'artifacts/R1'), path.join(PA, 'artifacts/A1'), path.join(PA, '../corpus'), path.join(PA, '../programs'),
   path.join(LIB, 'try'),
 ].map(rel);
-// M4-F1: exactly these two tracked documentation files are exempt from the tracked-file comparison with
+// M4-F1: exactly these two tracked documentation files (by exact name) are exempt from the tracked-file comparison with
 // ACCEPTED_BASE. Neither is read by this trial or by the runner (M3 edited both after R5; see
 // merge-readiness/artifacts/M4-F1.md). Every other protected file, and untracked-file detection, is unchanged.
 const DOC_ONLY = [path.join(PA, '../corpus/README.md'), path.join(LIB, 'try/README.md')].map(rel);
@@ -63,10 +63,14 @@ const problems = []; // non-prediction failures (exit 1)
 
 // ---------- 0. protected inputs equal the accepted base; pre-execution files equal their commit
 
+// Every tracked path that differs from `commit` must be exactly one of `exempt` (NUL-delimited names, exact
+// equality: a README replaced by a directory shows up as its descendants and is rejected).
 function gitUnchanged(commit, paths, exempt = []) {
-  const r = spawnSync('git', ['-C', REPO, 'diff', '--quiet', commit, '--', ...paths, ...exempt.map((p) => `:(top,literal,exclude)${p}`)]);
+  const allowed = new Set(exempt);
+  const r = spawnSync('git', ['-C', REPO, 'diff', '--no-renames', '--name-only', '-z', commit, '--', ...paths], { encoding: 'utf8' });
+  const changed = r.status === 0 ? r.stdout.split('\0').slice(0, -1) : null;
   const u = spawnSync('git', ['-C', REPO, 'ls-files', '--others', '--exclude-standard', '--', ...paths], { encoding: 'utf8' });
-  return r.status === 0 && u.status === 0 && u.stdout.trim() === ''; // any git failure counts as changed
+  return changed !== null && changed.every((f) => allowed.has(f)) && u.status === 0 && u.stdout.trim() === ''; // any git failure counts as changed
 }
 function checkProtected(when) {
   if (!gitUnchanged(ACCEPTED_BASE, PROTECTED, DOC_ONLY)) problems.push(`${when}: protected inputs differ from ${ACCEPTED_BASE}: ${PROTECTED.join(', ')}`);

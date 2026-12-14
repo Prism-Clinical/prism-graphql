@@ -63,19 +63,36 @@ CASES = [
     ('N15 git not executable', [], 'nogit', 1, [B, AF], []),
     ('N16 untracked-file listing fails', [], 'lsfail', 1, [B, AF], []),
     ('N17 protected input modified during execution', [], 'midrun', 1, [AF], [B]),
+    # M4-F1 review F1: names are compared exactly, so a permitted README replaced by a directory is rejected
+    ('N18 corpus/README.md replaced by a directory with a tracked file', [('todir', CORPUS_README, 'new.json')], None, 1, [B, AF], []),
+    ('N19 try/README.md replaced by a directory with a tracked file', [('todir', TRY_README, 'new.json')], None, 1, [B, AF], []),
+    ('N20 tracked file whose name begins with README.md', [('write', CORPUS_README + '.bak', 'x\n'), ('git', 'add', '--', CORPUS_README + '.bak')], None, 1, [B, AF], []),
+    ('N21 nested tracked descendant under a replacement README directory', [('todir', TRY_README, 'sub/deep/new.json')], None, 1, [B, AF], []),
+    ('N22 tracked name with a trailing space (README.md )', [('write', CORPUS_README + ' ', 'x\n'), ('git', 'add', '--', CORPUS_README + ' ')], None, 1, [B, AF], []),
+    ('N23 tracked name ending in a newline (README.md\\n)', [('write', CORPUS_README + '\n', 'x\n'), ('git', 'add', '--', CORPUS_README + '\n')], None, 1, [B, AF], []),
+    ('N24 permitted README edit + tracked descendant of the other README', [edit(CORPUS_README), ('todir', TRY_README, 'new.json')], None, 1, [B, AF], []),
 ]
 
 # Each fault removes exactly one safeguard from trial.js (pattern must occur exactly once).
 MUTATIONS = [
-    ('restore original broad guard', [('gitUnchanged(ACCEPTED_BASE, PROTECTED, DOC_ONLY)', 'gitUnchanged(ACCEPTED_BASE, PROTECTED)')]),
-    ('ignore all README files', [("...exempt.map((p) => `:(top,literal,exclude)${p}`)", "':(glob,exclude)**/README.md'")]),
-    ('disable tracked-input checking', [('return r.status === 0 && u.status', 'return true && u.status')]),
+    # the eight original intents (patterns updated for the exact-name comparison)
+    ('restore original broad guard', [('changed.every((f) => allowed.has(f))', 'changed.length === 0')]),
+    ('ignore all README files', [('allowed.has(f)', "/(^|\\/)README\\.md$/.test(f)")]),
+    ('disable tracked-input checking', [('return changed !== null && changed.every((f) => allowed.has(f)) && u.status', 'return true && u.status')]),
     ('disable untracked-file checking', [("u.stdout.trim() === ''; // any", "true; // any")]),
     ('disable post-execution check', [("\ncheckProtected('after');", '\n')]),
     ('disable pre-execution check', [("\ncheckProtected('before');", '\n')]),
-    ('treat failed git comparison as success', [('return r.status === 0 && u.status === 0 &&', 'return r.status !== 1 && u.status !== 1 &&')]),
+    ('treat failed git comparison as success', [("r.stdout.split('\\0').slice(0, -1) : null", "r.stdout.split('\\0').slice(0, -1) : []")]),
     ('ignore untracked-listing failure', [('u.status === 0 && u.stdout', 'u.stdout')]),
+    # review F1 faults
+    ('restore exclusion-pathspec implementation (590d67b)', [(
+        "  const allowed = new Set(exempt);\n  const r = spawnSync('git', ['-C', REPO, 'diff', '--no-renames', '--name-only', '-z', commit, '--', ...paths], { encoding: 'utf8' });\n  const changed = r.status === 0 ? r.stdout.split('\\0').slice(0, -1) : null;\n",
+        "  const r = spawnSync('git', ['-C', REPO, 'diff', '--quiet', commit, '--', ...paths, ...exempt.map((p) => `:(top,literal,exclude)${p}`)]);\n"),
+        ('return changed !== null && changed.every((f) => allowed.has(f)) && u.status', 'return r.status === 0 && u.status')]),
+    ('prefix matching instead of equality', [('allowed.has(f)', 'exempt.some((e) => f.startsWith(e))')]),
+    ('names split on whitespace and trimmed', [("r.stdout.split('\\0').slice(0, -1)", "r.stdout.split(/[\\0\\s]+/).map((f) => f.trim()).filter(Boolean)")]),
 ]
+
 
 HOOK = r"""
 const cp = require('child_process'), fs = require('fs'); const orig = cp.spawnSync;
@@ -100,10 +117,13 @@ def run_case(case, root, template, trial_src, label):
     if trial_src: shutil.copyfile(trial_src, os.path.join(c, TRIAL))
     for st in steps:
         p = os.path.join(c, st[1]) if st[0] != 'git' else None
-        if st[0] in ('append', 'delete') and not os.path.isfile(p): raise SystemExit(f'{name}: {st[1]} does not exist')
+        if st[0] in ('append', 'delete', 'todir') and not os.path.isfile(p): raise SystemExit(f'{name}: {st[1]} does not exist')
         if st[0] == 'append': open(p, 'a').write(st[2])
         elif st[0] == 'write': open(p, 'w').write(st[2])
         elif st[0] == 'delete': os.unlink(p)
+        elif st[0] == 'todir':
+            body = open(p, 'rb').read(); os.unlink(p); q = os.path.join(p, st[2])
+            os.makedirs(os.path.dirname(q)); open(q, 'wb').write(body); sh('git', '-C', c, 'add', '--', st[1])
         elif st[0] == 'git': sh('git', '-C', c, *st[1:])
     env = dict(os.environ, PATH=f'{NB}:/usr/bin:/bin')
     if kind == 'nogit': env['PATH'] = NB  # node for tsc's shebang; no git
@@ -113,15 +133,16 @@ def run_case(case, root, template, trial_src, label):
     out = r.stdout + r.stderr
     miss = [h for h in has if h not in out]; extra = [h for h in hasnt if h in out]
     ok = r.returncode == want and not miss and not extra
+    crash = '\n    at ' in out or 'SyntaxError' in out  # an uncaught exception is not a guard verdict
     shutil.rmtree(c)
-    return ok, f"{'PASS' if ok else 'FAIL'}  {name}: exit {r.returncode} (want {want})" + (f'; missing {miss}' if miss else '') + (f'; unexpected {extra}' if extra else '')
+    return ok, crash, f"{'PASS' if ok else 'FAIL'}  {name}: exit {r.returncode} (want {want})" + (f'; missing {miss}' if miss else '') + (f'; unexpected {extra}' if extra else '') + ('; CRASHED' if crash else '')
 
 def run_all(root, template, trial_src, label, quiet=False):
     with ThreadPoolExecutor(JOBS) as ex:
         res = list(ex.map(lambda c: run_case(c, root, template, trial_src, label), CASES))
-    for _, line in res:
+    for _, _, line in res:
         if not quiet or line.startswith('FAIL'): print(('      ' if quiet else '') + line)
-    return [ok for ok, _ in res]
+    return [(ok, crash) for ok, crash, _ in res]
 
 def main():
     outside_repo(tempfile.gettempdir())
@@ -136,7 +157,7 @@ def main():
         open(g, 'w').write(f'#!/bin/sh\nfor a in "$@"; do [ "$a" = ls-files ] && exit 128; done\nexec {REAL_GIT} "$@"\n'); os.chmod(g, 0o755)
         trial = os.path.abspath(opt('--trial')) if '--trial' in args else None
         print(f'commit {COMMIT}; node {sh(os.path.join(NB, "node"), "--version").stdout.strip()}; trial under test: {trial or "the commit" + chr(39) + "s R6/trial.js"}')
-        res = run_all(root, template, trial, 'case')
+        res = [ok and not crash for ok, crash in run_all(root, template, trial, 'case')]
         print(f'cases: {sum(res)}/{len(res)} as required')
         bad = not all(res)
         if '--mutations' in args:
@@ -148,8 +169,10 @@ def main():
                 for a, b in subs: m = m.replace(a, b)
                 mp = os.path.join(root, f'mutant{i}.js'); open(mp, 'w').write(m)
                 r = run_all(root, template, mp, f'm{i}', quiet=True)
-                failed = [CASES[j][0].split()[0] for j, ok in enumerate(r) if not ok]
-                print(f"{'DETECTED' if failed else 'NOT DETECTED'}  fault '{name}': failing cases {failed}")
+                # only a non-crashing failure counts as detection
+                failed = [CASES[j][0].split()[0] for j, (ok, crash) in enumerate(r) if not ok and not crash]
+                crashed = [CASES[j][0].split()[0] for j, (ok, crash) in enumerate(r) if crash]
+                print(f"{'DETECTED' if failed else 'NOT DETECTED'}  fault '{name}': failing cases {failed}" + (f'; crashed (not counted) {crashed}' if crashed else ''))
                 bad = bad or not failed
         print('OVERALL: PASS' if not bad else 'OVERALL: FAIL')
         return 1 if bad else 0
