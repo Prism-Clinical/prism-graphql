@@ -28,7 +28,9 @@ unavailable() { echo "STOP [unavailable]: $*; verification incomplete, not evide
 incorrect()   { echo "STOP [incorrect merge]: $*"; exit 1; }
 sha()   { [[ $2 =~ ^[0-9a-f]{40}$ ]] || stop "$1 must be a full 40-hex SHA: '$2'"; }
 commit(){ git -C "$REPO" cat-file -e "$2^{commit}" 2>/dev/null || unavailable "$1 $2 is not a commit in $REPO after fetching"; }
-anc()   { git -C "$REPO" merge-base --is-ancestor "$1" "$2"; }
+# Ancestry: git exits 0 (is ancestor) or 1 (is not); anything else means git could not answer.
+anc()   { local r=0; git -C "$REPO" merge-base --is-ancestor "$1" "$2" || r=$?
+          case $r in 0|1) return "$r";; *) unavailable "git merge-base --is-ancestor $1 $2 failed (exit $r)";; esac; }
 raise() { if [ "$1" = 1 ]; then rc=1; elif [ "$rc" != 1 ]; then rc=2; fi; }   # never downgrade a stop
 
 # Pre-merge needs main and the source branch; post-merge needs main only (the source branch may be deleted after merging).
@@ -46,7 +48,9 @@ identity() {
 
 pre() {
   REPO=$1 B=$2 H=$3 V=$4; sha B "$B"; sha H "$H"; sha V "$V"; identity pre
-  local om oh; om=$(git -C "$REPO" rev-parse origin/main); oh=$(git -C "$REPO" rev-parse "origin/$BRANCH")
+  local om oh
+  om=$(git -C "$REPO" rev-parse origin/main) || unavailable "git rev-parse origin/main failed"
+  oh=$(git -C "$REPO" rev-parse "origin/$BRANCH") || unavailable "git rev-parse origin/$BRANCH failed"
   [ "$om" = "$B" ] || stop "origin/main is $om, not B=$B: main moved since B was recorded; re-record B and reassess"
   [ "$oh" = "$H" ] || stop "origin/$BRANCH is $oh, not the authorized H=$H: the head moved; a new head needs review and authorization"
   commit B "$B"; commit H "$H"; commit V "$V"
@@ -55,12 +59,15 @@ pre() {
   for c in "${HISTORY[@]}"; do anc "$c" "$H" || stop "historical commit $c is not an ancestor of H"; done
   local rc=0
   if [ "$B" != "$BASELINE_MAIN" ]; then
-    echo "PAUSE-ITEM main advanced: $(git -C "$REPO" rev-list --count "$BASELINE_MAIN..$B") commit(s) since $BASELINE_MAIN; paths changed on main:"
-    git -C "$REPO" diff --name-only "$BASELINE_MAIN" "$B" | sed 's/^/  main: /'; raise 2
+    local cnt paths
+    cnt=$(git -C "$REPO" rev-list --count "$BASELINE_MAIN..$B") || unavailable "git rev-list --count $BASELINE_MAIN..B failed"
+    paths=$(git -C "$REPO" diff --name-only "$BASELINE_MAIN" "$B") || unavailable "git diff --name-only $BASELINE_MAIN B failed"
+    echo "PAUSE-ITEM main advanced: $cnt commit(s) since $BASELINE_MAIN; paths changed on main:"
+    sed 's/^/  main: /' <<< "$paths"; raise 2
   fi
   # Drift between the verified head V and H, classified per path (never by directory alone).
   local st p drift
-  drift=$(git -C "$REPO" diff --no-renames --name-status "$V" "$H")
+  drift=$(git -C "$REPO" diff --no-renames --name-status "$V" "$H") || unavailable "git diff V H failed"
   [ -z "$drift" ] || while IFS=$'\t' read -r st p; do
     if [[ $p == "$MR"* && $p == *.md ]]; then echo "drift DOC    $st $p"
     elif [[ $p == "$MR"* ]]; then echo "PAUSE-ITEM drift SCRIPT $st $p (executable or data under merge-readiness: verify before merging)"; raise 2
@@ -70,14 +77,15 @@ pre() {
   [[ $T =~ ^[0-9a-f]{40}$ ]] || stop "unexpected merge-tree output: $T"
   # Expected change inventory relative to B: only additions, only PPL paths.
   local n=0 inv
-  inv=$(git -C "$REPO" diff --no-renames --name-status "$B" "$T")
+  inv=$(git -C "$REPO" diff --no-renames --name-status "$B" "$T") || unavailable "git diff --name-status B T failed"
   [ -n "$inv" ] || stop "B..T is empty: nothing to merge"
   while IFS=$'\t' read -r st p; do
     n=$((n+1))
     [[ $p =~ $PPL_PATHS ]] || { echo "STOP-ITEM merge changes non-PPL path: $st $p"; raise 1; continue; }
     [ "$st" = A ] || { echo "PAUSE-ITEM merge modifies an existing file on main: $st $p"; raise 2; }
   done <<< "$inv"
-  echo "inventory B..T: $n paths; $(git -C "$REPO" diff --shortstat "$B" "$T")"
+  local stat; stat=$(git -C "$REPO" diff --shortstat "$B" "$T") || unavailable "git diff --shortstat B T failed"
+  echo "inventory B..T: $n paths; $stat"
   echo "B=$B"; echo "H=$H"; echo "T=$T"
   case $rc in 0) echo "RESULT pre: CONTINUE";; 2) echo "RESULT pre: PAUSE"; exit 2;; *) echo "RESULT pre: STOP"; exit 1;; esac
 }
@@ -85,13 +93,17 @@ pre() {
 post() {
   REPO=$1 B=$2 H=$3 T=$4 M=$5; sha B "$B"; sha H "$H"; sha T "$T"; sha M "$M"; identity post; commit M "$M"
   anc "$M" origin/main || unavailable "M=$M is not reachable from the fetched origin/main (wrong M, or main not yet updated); this does not show the merge on main is incorrect"
-  echo "later commits on main after M (informational, not checked against T): $(git -C "$REPO" rev-list --count "$M..origin/main")"
-  local parents; parents=$(git -C "$REPO" rev-list --parents -n 1 "$M")
+  local later; later=$(git -C "$REPO" rev-list --count "$M..origin/main") || unavailable "git rev-list --count M..origin/main failed"
+  echo "later commits on main after M (informational, not checked against T): $later"
+  local parents; parents=$(git -C "$REPO" rev-list --parents -n 1 "$M") || unavailable "git rev-list --parents M failed"
   [ "$parents" = "$M $B $H" ] || incorrect "M's parents are '${parents#"$M"}', expected exactly B H (a two-parent merge commit, B first)"
-  local mt; mt=$(git -C "$REPO" rev-parse "$M^{tree}")
+  local mt; mt=$(git -C "$REPO" rev-parse "$M^{tree}") || unavailable "git rev-parse M^{tree} failed"
   [ "$mt" = "$T" ] || incorrect "M's tree is $mt, expected T=$T"
   for c in "${HISTORY[@]}" "$H"; do anc "$c" "$M" || incorrect "historical commit $c is not reachable from M"; done
-  echo "inventory B..M: $(git -C "$REPO" diff --name-only "$B" "$M" | wc -l) paths; $(git -C "$REPO" diff --shortstat "$B" "$M")"
+  local n stat
+  n=$(git -C "$REPO" diff --name-only "$B" "$M" | wc -l) || unavailable "git diff --name-only B M failed"   # pipefail: git's status counts
+  stat=$(git -C "$REPO" diff --shortstat "$B" "$M") || unavailable "git diff --shortstat B M failed"
+  echo "inventory B..M: $n paths; $stat"
   echo "RESULT post: CONTINUE (M=$M parents B H, tree T, history reachable)"
 }
 

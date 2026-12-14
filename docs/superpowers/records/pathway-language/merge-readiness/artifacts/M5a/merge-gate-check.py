@@ -12,7 +12,7 @@ synthetic commits are created only there. Nothing is pushed anywhere else. The C
 public GitHub API data for 9eb14ef (skipped with --offline). Exit 0 only if every case gives
 its expected exit status and message.
 """
-import json, os, subprocess, sys, tempfile, urllib.request
+import json, os, shutil, subprocess, sys, tempfile, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GATE = os.path.abspath(sys.argv[sys.argv.index('--gate') + 1]) if '--gate' in sys.argv else os.path.join(HERE, 'merge-gate.sh')
@@ -24,6 +24,7 @@ MRA = 'docs/superpowers/records/pathway-language/merge-readiness/artifacts/'
 # Fixed list (not derived from gate output): the only scripts added after V, pending independent review of their blobs.
 EXPECTED_SCRIPTS = sorted(['A\t' + MRA + 'M5a/merge-gate-check.py', 'A\t' + MRA + 'M5a/merge-gate.sh'])
 BR = 'docs/pathway-language-direction'
+HISTORY0 = '469463066a89de3f2df634ecdbdd11c1004a1e36'   # first historical commit the gate checks
 API = 'https://api.github.com/repos/Prism-Clinical/prism-graphql'
 
 src, cur = sys.argv[1], sys.argv[2]
@@ -199,6 +200,54 @@ subprocess.run(['git', '-C', work, 'remote', 'set-url', 'origin', gone], check=T
 case('P14', 'main cannot be fetched (post)', ['post', work, MAIN, cur, T_CUR, M], 1, 'STOP [unavailable]: could not fetch main')
 case('G17', 'main cannot be fetched (pre)', ['pre', work, MAIN, cur, V], 1, 'STOP [unavailable]: could not fetch main')
 subprocess.run(['git', '-C', work, 'remote', 'set-url', 'origin', bare], check=True)
+
+# Git command failures (re-review 2): a wrapper first on PATH fails one exact git invocation and
+# delegates everything else to the real git. Each case checks the fault fired at that invocation.
+wbin = os.path.join(tmp, 'wrapbin'); os.makedirs(wbin)
+flog = os.path.join(tmp, 'fault.log')
+with open(os.path.join(wbin, 'git'), 'w') as f:
+    f.write('#!/bin/bash\nif [ -n "${FAULT:-}" ] && [[ " $* " == *" $FAULT "* ]]; then echo "$*" >> "$FAULT_LOG"; exit "${FAULT_EXIT:-128}"; fi\n'
+            f'exec {shutil.which("git")} "$@"\n')
+os.chmod(os.path.join(wbin, 'git'), 0o755)
+
+def fault_case(cid, desc, args, fault, fault_exit=128, exp=1, needle='STOP [unavailable]: git '):
+    open(flog, 'w').close()
+    env = {**os.environ, 'PATH': wbin + os.pathsep + os.environ['PATH'], 'FAULT': fault, 'FAULT_LOG': flog, 'FAULT_EXIT': str(fault_exit)}
+    r = subprocess.run(['bash', GATE, *args], capture_output=True, text=True, env=env)
+    out, rc = r.stdout + r.stderr, r.returncode
+    fired = open(flog).read().splitlines()
+    probs = []
+    if fault and len(fired) != 1: probs.append(f'fault fired {len(fired)} times, expected once')
+    if not fault and fired: probs.append('fault fired with injection disabled')
+    if rc != exp: probs.append(f'exit {rc}, expected {exp}')
+    if needle not in out: probs.append(f'missing {needle!r}')
+    if needle.startswith('STOP [unavailable]'):
+        line = out.split('STOP [unavailable]', 1)[-1].split('\n')[0]
+        if ' '.join(fault.split()[:2]) not in line: probs.append('stop does not name the failed operation')
+        verdicts = '\n'.join(l for l in out.splitlines() if l.startswith(('STOP', 'RESULT'))).lower()   # not drift paths such as rollback.md
+        for bad in ('STOP [incorrect merge]', 'RESULT pre: CONTINUE', 'RESULT post: CONTINUE', 'rollback', 'roll back'):
+            if bad.lower() in verdicts: probs.append(f'verdict contains {bad!r}')
+    results.append(not probs)
+    print(f"{'PASS' if not probs else 'FAIL'} {cid}: {desc} -> exit {rc}, fault fired {len(fired)}x{'; ' + '; '.join(probs) if probs else ''}")
+    if probs: print('   ' + out.replace('\n', '\n   ')[-1200:])
+
+POST = ['post', work, MAIN, cur, T_CUR, M]
+refs(M, None)
+fault_case('E0', 'post control: wrapper on PATH, injection disabled', POST, '', exp=0, needle='RESULT post: CONTINUE')
+fault_case('E1', 'post: historical ancestry command exits 128', POST, f'merge-base --is-ancestor {HISTORY0} {M}')
+fault_case('E2', 'post: historical ancestry genuinely negative (git exits 1)', POST, f'merge-base --is-ancestor {HISTORY0} {M}',
+           fault_exit=1, needle=f'STOP [incorrect merge]: historical commit {HISTORY0} is not reachable from M')
+fault_case('E3', 'post: git diff --shortstat B M exits 128', POST, f'diff --shortstat {MAIN} {M}')
+fault_case('E4', 'post: changed-file count (git diff --name-only B M) exits 128', POST, f'diff --name-only {MAIN} {M}')
+fault_case('E5', 'post: informational revision count exits 128', POST, f'rev-list --count {M}..origin/main')
+fault_case('E6', 'post: M-on-main ancestry command exits 128', POST, f'merge-base --is-ancestor {M} origin/main')
+PRE = ['pre', work, MAIN, cur, V]
+refs(MAIN, cur)
+fault_case('E7', 'pre control: wrapper on PATH, injection disabled', PRE, '', exp=2, needle='RESULT pre: PAUSE')
+fault_case('E8', 'pre: git diff --shortstat B T exits 128', PRE, f'diff --shortstat {MAIN} {T_CUR}')
+fault_case('E9', 'pre: ancestry command V..H exits 128', PRE, f'merge-base --is-ancestor {V} {cur}')
+fault_case('E10', 'pre: ancestry V..H genuinely negative (git exits 1) still stops', PRE, f'merge-base --is-ancestor {V} {cur}',
+           fault_exit=1, needle=f'STOP: V={V} (verified head) is not an ancestor of H')
 
 # ---- rollback: the documented revert commands (rollback.md §4), without clone, push or PR ------
 block = open(os.path.join(os.path.dirname(GATE), 'rollback.md')).read().split('```bash\n', 1)[1].split('```', 1)[0]
