@@ -10,7 +10,7 @@ Branch `docs/pathway-language-direction`, PR #64. Reviewed baseline `07c8dee`; m
 | M2 | Dedicated PPL continuous integration | M1 independently accepted | accepted ([re-review](reviews/M2.md) at `5753ee0`; [artifact](artifacts/M2.md) §Repair 2) |
 | M3 | Documentation and experimental baseline presentation | M2 accepted | accepted ([re-review](reviews/M3.md) at `92e6c76`; [artifact](artifacts/M3.md) §Repair; [reviewer guide](artifacts/M3/reviewer-guide.md)) |
 | M4 | Independent baseline verification | M2, M3 accepted; D-M1-3 decided | accepted ([re-review](reviews/M4.md) at `b7931a5`; [artifact](artifacts/M4.md); candidate `6a09698`; READY WITH CONDITIONS) |
-| M4-F1 | Repair R6 protected-input guard and regenerate nine retained results | M4 accepted | in-review (exact-name exemptions after the [review](reviews/M4-F1.md) at `99081d9`; [artifact](artifacts/M4-F1.md) §Repair; implementation `80a3d91`; 9/9 regenerate on Node 22 and 24) |
+| M4-F1 | Repair R6 protected-input guard and regenerate nine retained results | M4 accepted | accepted ([re-review](reviews/M4-F1.md) at `c62348f`; implementation `80a3d91`; 9/9 regenerated) |
 | M5 | Merge and staging verification | M4 and M4-F1 accepted; D-M1-1, D-M1-2 and D-M1-4 decided; the D-M1-1 history gate satisfied | queued |
 
 Proposed and not queued: **MA, artifact reorganization** (post-merge, optional; M1 §8). A **pre-merge corpus slice** exists only if the owner chooses D-M1-1 scenario B (tip deletion), or as part of an owner-approved plan under scenario C.
@@ -19,7 +19,7 @@ Proposed and not queued: **MA, artifact reorganization** (post-merge, optional; 
 
 - **M1 acceptance** needs only an independent review accepting the audit. It does **not** require any owner decision. D-M1-1..4 can remain open when M1 is accepted.
 - **M5 merge** needs:
-  - M2–M4 accepted;
+  - M2–M4 and M4-F1 accepted;
   - D-M1-1 decided, **including historical retention**. Under scenario C or D (M1 Repair §R1), no merge or tag happens until an owner-approved plan exists;
   - D-M1-2 decided **consistently with D-M1-1**;
   - D-M1-4 decided;
@@ -155,3 +155,5 @@ Independent M3 review at `2fa670a`: changes-requested for two README distinction
 - **Regeneration:** `regen.py` 9/9, `RESULT: PASS` (Node 22 doc; Node 24 doc and dist); transcript unchanged; no lockfile change.
 - **Checks:** package suites 1,795/1,795. Hosted PPL CI and `PPL gate` succeeded at `80a3d91`.
 - **Status:** M4-F1 in-review, not self-accepted. M5 queued; D-M1-3 approved; D-M1-1 (including history), D-M1-2 and D-M1-4 open. Language work paused; C3 awaiting-human-review.
+
+2026-12-14: Independent re-review accepted M4-F1. All 28 guard cases passed and all nine retained files regenerated under the accepted rules. M5 stays queued pending D-M1-1 including history, D-M1-2 and D-M1-4. GitHub settings must be checked before merge. Language work stays paused and C3 awaits human review.
