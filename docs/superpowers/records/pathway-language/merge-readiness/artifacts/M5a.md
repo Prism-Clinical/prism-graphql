@@ -543,3 +543,114 @@ This documentation commit changes neither blob. The final head will differ from 
 - **Owner decisions:** D-M1-1, D-M1-2 and D-M1-4 remain open, and the SHA-specific merge authorization is not given. D-M1-3 is approved.
 
 **Verdict unchanged:** READY WITH EXPLICIT CONDITIONS. M5a is back in review; M5b stays blocked.
+
+## Repair 3 (2026-12-14): R1 remainder — Git command failures
+
+This repair answers the [re-review of `5a8563a`/`ecc7245`](../reviews/M5a.md#r1-remainder--git-command-errors-can-still-yield-an-incorrect-verdict).
+- **Scope:** only `merge-gate.sh` and `merge-gate-check.py` change. The checklist and rollback plan need no wording change, because they already define `STOP [unavailable]` as "a command failed; re-run, never roll back".
+- **Unchanged:** the Repair 2 behaviour (post-merge verification after source deletion, exact current-head pauses) and the 43 original cases.
+- **Implementation commit:** **`66e534929cfc9dcd8d8904989b0aa4d0dac56160`**. The documentation commit that records this changes neither script.
+- **Superseded:** the Repair 2 blob SHAs.
+
+### Reproductions (before editing; disposable repository only)
+
+**Setup.**
+- A bare copy at `…/Prism-Clinical/prism-graphql.git`.
+- The merge M = `commit-tree T -p 16a2ffd -p 4174394`, with T = `1b6f275…`, which is the merge tree of B and H.
+- `main` was set to M and the source branch was deleted.
+- The unmodified `5a8563a` gate (blob `ac924b1`) returned **`RESULT post: CONTINUE`, exit 0**.
+
+A `git` wrapper first on `PATH` exited 128 for one exact argument sequence and delegated everything else to the real git. Its log showed that each fault fired exactly once, at the intended invocation.
+
+| Fault | 5a8563a gate | Repaired gate |
+|---|---|---|
+| A. `merge-base --is-ancestor 469463066a89… M` → 128 | exit 1, `STOP [incorrect merge]: historical commit 4694630… is not reachable from M` | exit 1, `STOP [unavailable]: git merge-base --is-ancestor 4694630… M failed (exit 128); verification incomplete, not evidence of an incorrect merge` |
+| B. `diff --shortstat B M` → 128 | exit 0. The output contained `inventory B..M: 513 paths; STOP [unavailable]: command failed at line 94; …` followed by **`RESULT post: CONTINUE`** | exit 1, `STOP [unavailable]: git diff --shortstat B M failed; …`. No CONTINUE |
+
+### Root causes
+
+1. **Ancestry status was collapsed.** `anc()` returned git's raw status, and every caller treated any nonzero status as "not an ancestor". `merge-base --is-ancestor` uses exit 1 for "no" and other statuses (128) for errors.
+2. **Failures inside `$(…)` were hidden.** Git commands sat inside `echo "…$(git …)…"`. A failure there only ends the command-substitution subshell: the ERR trap ran inside the subshell and its message was captured into the echoed string. The outer `echo` then succeeded and execution continued.
+
+### Changes
+
+- **`anc()`:**
+  - captures git's status with `|| r=$?` before any other command runs;
+  - returns 0 (true) or 1 (false) to the caller, so the existing phase-specific meanings stay;
+  - for any other status, stops with `STOP [unavailable]: git merge-base --is-ancestor X Y failed (exit N)`, exit 1.
+
+  Every ancestry check in the gate uses `anc()`:
+  - **pre:** V→H, `16a2ffd`→B, HISTORY→H;
+  - **post:** M→`origin/main`, HISTORY and H→M.
+- **Checked assignments.** Every git command substitution is now a checked assignment (`x=$(git …) || unavailable "<command> failed"`) followed by the output statement:
+  - pre: `rev-parse` of both refs, the main-advanced `rev-list --count` and `diff --name-only`, the V..H drift list, the B..T inventory list and `--shortstat`;
+  - post: `rev-list --count M..origin/main`, `rev-list --parents`, `rev-parse M^{tree}`, the `diff --name-only | wc -l` count (pipefail keeps git's status), and `--shortstat`.
+
+  Successful output is unchanged. `merge-tree` already had an explicit stop.
+- **Harness:**
+  - a `git` wrapper (with a fault log) and the cases E0–E10;
+  - each fault case asserts all of the following:
+    - the fault fired exactly once;
+    - exit 1;
+    - `STOP [unavailable]` naming the failed git operation;
+    - no `STOP [incorrect merge]`, no `RESULT pre/post: CONTINUE`, and no rollback wording in any STOP or RESULT line;
+  - a shell syntax error (exit 2), a missing executable, a Python exception or an unrelated failure cannot satisfy these assertions together.
+
+### Regression results
+
+| ID | Case | Expected | 5a8563a gate | Repaired |
+|---|---|---|---|---|
+| E0 | post, wrapper on PATH, injection off | CONTINUE | pass | pass |
+| E1 | post, historical ancestry → 128 | unavailable | **fail** (incorrect merge) | pass |
+| E2 | post, historical ancestry genuinely negative (exit 1) | `STOP [incorrect merge]` | pass | pass |
+| E3 | post, `diff --shortstat B M` → 128 | unavailable | **fail** (exit 0, CONTINUE) | pass |
+| E4 | post, `diff --name-only B M` (file count) → 128 | unavailable | **fail** (exit 0) | pass |
+| E5 | post, informational `rev-list --count` → 128 | unavailable | **fail** (exit 0) | pass |
+| E6 | post, M→main ancestry → 128 | unavailable, naming the command | **fail** (generic message) | pass |
+| E7 | pre, wrapper on PATH, injection off | PAUSE | pass | pass |
+| E8 | pre, `diff --shortstat B T` → 128 | unavailable | **fail** (exit 2) | pass |
+| E9 | pre, V..H ancestry → 128 | unavailable | **fail** (untagged stop) | pass |
+| E10 | pre, V..H ancestry genuinely negative | untagged `STOP: V=… is not an ancestor of H` | pass | pass |
+
+**Counts:**
+- **Original and total:** the original 43 cases (34 offline Git and rollback, 9 online CI) all still pass. With the 11 new cases there are **54**.
+- **Deliberate fault checks** (copies only; the repaired gate is untouched):
+  - "every nonzero ancestry status = negative" makes E1, E6 and E9 fail;
+  - "unchecked `--shortstat` inside `echo`" makes E3 fail.
+- **Before commit:** the working tree on `4174394` gave 54/54 online, using the system CA bundle (`SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt`; TLS verification stays on).
+- **Committed implementation:** a fresh GitHub clone at `66e5349`, running its own harness, gave **54/54**. That includes:
+  - G3, the exact two-script pause;
+  - P8, a correct merge after source deletion continues;
+  - P11 and P12, a wrong tree or wrong parents still stop as `[incorrect merge]`.
+
+### Real pre-merge gate at the implementation commit (read-only)
+
+| Item | Value |
+|---|---|
+| B (fetched `main`) | `16a2ffdc943d7c0566b4970ddba02b74435d77ba` |
+| H (fetched branch) | `66e534929cfc9dcd8d8904989b0aa4d0dac56160` |
+| Result | exit 2, `RESULT pre: PAUSE`. Exactly two SCRIPT items: `artifacts/M5a/merge-gate-check.py` and `artifacts/M5a/merge-gate.sh`. 7 DOC lines; no OTHER or STOP lines |
+| T | `b65ad57bba9bcac9e04eb6192cf77b84e4a1f2df`, equal to an independent `git merge-tree --write-tree B H` |
+| Inventory B..T | 513 paths, all additions, +117,578 lines |
+
+**Script blobs for independent review** (not cleared here):
+
+```
+git rev-parse "$H:docs/superpowers/records/pathway-language/merge-readiness/artifacts/M5a/merge-gate.sh"        -> 38818e178a99b29f8c555c6596ec882f0ea72e7c
+git rev-parse "$H:docs/superpowers/records/pathway-language/merge-readiness/artifacts/M5a/merge-gate-check.py"  -> 487266bd442c5ec0e91668b062da540baa3dffd5
+```
+
+The documentation-only head that records this has a different T. M5b computes T at its own authorized H.
+
+**Hosted CI at `66e5349`:** [PPL CI 49368395576](https://github.com/Prism-Clinical/prism-graphql/actions/runs/49368395576) succeeded. All four PPL jobs and `PPL gate` passed. General CI was still running when observed.
+
+### Remaining limitations
+
+- **What fault injection covers:** each listed invocation, one at a time. The `merge-tree` and fetch paths were already covered (G9, G16, G17, P14).
+- **Pre-merge "main advanced" path:** its `rev-list --count` and `diff --name-only` assignments use the same checked form but have no dedicated fault case. That path runs only when B ≠ `16a2ffd`.
+- **Unchanged from earlier repairs:**
+  - the authenticated settings query and the general CI log comparison have not been run;
+  - D-M1-1, D-M1-2 and D-M1-4 are open, and the SHA-specific merge authorization has not been given;
+  - D-M1-3 is approved.
+
+**Verdict unchanged:** READY WITH EXPLICIT CONDITIONS. M5a is in review; M5b is blocked.
