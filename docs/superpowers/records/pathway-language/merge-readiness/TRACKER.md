@@ -2,7 +2,9 @@
 
 Branch `docs/pathway-language-direction`, PR #64. Reviewed baseline `07c8dee`; merge base `16a2ffd` (= `origin/main` at M1). Later merge-readiness documentation commits do not change the audited baseline.
 
-**Sequencing (2026-12-13).** Language development is paused. R8a (marked ready at `07c8dee`), R8b, R9 and later slices of the [provider-assessment-loop](../provider-assessment-loop/TRACKER.md) work pack do not start until M5 completes or the owner lifts the pause. C3 there remains **awaiting-human-review**. M1–M5 run strictly in order, with independent review between slices. **M2 cannot start until M1 is independently accepted.**
+**Current (2026-12-14).** M5b accepted for engineering integration. Development pause lifted. R8a ready and unclaimed. C3 awaits human review.
+
+**Historical sequencing (2026-12-13).** Language development is paused. R8a (marked ready at `07c8dee`), R8b, R9 and later slices of the [provider-assessment-loop](../provider-assessment-loop/TRACKER.md) work pack do not start until M5 completes or the owner lifts the pause. C3 there remains **awaiting-human-review**. M1–M5 run strictly in order, with independent review between slices. **M2 cannot start until M1 is independently accepted.**
 
 | Slice | Purpose | Prerequisites | Status |
 |---|---|---|---|
@@ -12,7 +14,7 @@ Branch `docs/pathway-language-direction`, PR #64. Reviewed baseline `07c8dee`; m
 | M4 | Independent baseline verification | M2, M3 accepted; D-M1-3 decided | accepted ([re-review](reviews/M4.md) at `b7931a5`; [artifact](artifacts/M4.md); candidate `6a09698`; READY WITH CONDITIONS) |
 | M4-F1 | Repair R6 protected-input guard and regenerate nine retained results | M4 accepted | accepted ([re-review](reviews/M4-F1.md) at `c62348f`; implementation `80a3d91`; 9/9 regenerated) |
 | M5a | Final merge preflight: candidate, compatibility, settings, CI, verification, PR description, merge checklist, rollback | M4 and M4-F1 accepted | accepted ([independent acceptance and script blobs](reviews/M5a.md) at `fb71ad6`; READY WITH EXPLICIT CONDITIONS) |
-| M5b | Authorized merge and staging verification ([checklist](artifacts/M5a/merge-checklist.md)) | M5a accepted; D-M1-1 (A, or B after its reviewed removal slice), D-M1-2 (merge commit) and D-M1-4 decided by the owner; SHA-specific merge authorization as a PR comment; authenticated settings and CI gates (checklist steps 6–8) | in-review ([artifact](artifacts/M5b.md); PR #64 merged by the owner 2026-12-14T19:28:59Z as `bc087c2`, parents `16a2ffd` and `0f5d3dd`, tree `b3e51f5` = T; recommended verdict MERGE SUCCESSFUL — EXPERIMENTAL BASELINE ESTABLISHED) |
+| M5b | Authorized merge and staging verification ([checklist](artifacts/M5a/merge-checklist.md)) | M5a accepted; D-M1-1 (A, or B after its reviewed removal slice), D-M1-2 (merge commit) and D-M1-4 decided by the owner; SHA-specific merge authorization as a PR comment; authenticated settings and CI gates (checklist steps 6–8) | accepted ([independent closeout review](reviews/M5b.md), [artifact](artifacts/M5b.md); PR #64 merged by the owner 2026-12-14T19:28:59Z as `bc087c2`, parents `16a2ffd` and `0f5d3dd`, tree `b3e51f5` = T; verdict MERGE SUCCESSFUL — EXPERIMENTAL BASELINE ESTABLISHED) |
 
 Proposed and not queued: **MA, artifact reorganization** (post-merge, optional; M1 §8). A **pre-merge corpus slice** exists only if the owner chooses D-M1-1 scenario B (tip deletion), or as part of an owner-approved plan under scenario C.
 
@@ -228,3 +230,5 @@ This commit is the final candidate H submitted for SHA-specific authorization. N
   - CD: failed at Setup SSH; deploy and health check skipped; no staging deployment.
 - **Process deviations recorded:** owner merged directly; no SHA-specific authorization comment; PR description not published; authenticated settings query not run.
 - **Status:** M1–M5a accepted, unchanged. M5b in-review, awaiting independent closeout acceptance. D-M1-1..4 approved. No outstanding merge-related engineering work identified.
+
+2026-12-14. [M5b accepted](reviews/M5b.md) at `2ff3ac3` with the process deviations and failed general build and staging workflow recorded. No rollback recommended. M1–M5 complete.
