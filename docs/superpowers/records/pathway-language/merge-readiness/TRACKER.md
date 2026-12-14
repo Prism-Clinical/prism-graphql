@@ -9,7 +9,7 @@ Branch `docs/pathway-language-direction`, PR #64. Reviewed baseline `07c8dee`; m
 | M1 | Repository boundaries, dependencies and artifact audit | — | accepted ([re-review](reviews/M1.md) at `e039b48`; [artifact](artifacts/M1.md) §Repair; base `07c8dee`) |
 | M2 | Dedicated PPL continuous integration | M1 independently accepted | accepted ([re-review](reviews/M2.md) at `5753ee0`; [artifact](artifacts/M2.md) §Repair 2) |
 | M3 | Documentation and experimental baseline presentation | M2 accepted | accepted ([re-review](reviews/M3.md) at `92e6c76`; [artifact](artifacts/M3.md) §Repair; [reviewer guide](artifacts/M3/reviewer-guide.md)) |
-| M4 | Independent baseline verification | M2, M3 accepted; D-M1-3 decided | in-review ([artifact](artifacts/M4.md); candidate `6a09698`; verdict READY WITH CONDITIONS: M4-F1) |
+| M4 | Independent baseline verification | M2, M3 accepted; D-M1-3 decided | changes-requested ([review](reviews/M4.md) at `a39ce90`; [artifact](artifacts/M4.md); candidate `6a09698`) |
 | M5 | Merge and staging verification | M4 accepted; D-M1-1, D-M1-2 and D-M1-4 decided; the D-M1-1 history gate satisfied | queued |
 
 Proposed and not queued: **MA, artifact reorganization** (post-merge, optional; M1 §8). A **pre-merge corpus slice** exists only if the owner chooses D-M1-1 scenario B (tip deletion), or as part of an owner-approved plan under scenario C.
@@ -122,3 +122,5 @@ Independent M3 review at `2fa670a`: changes-requested for two README distinction
 - **Observations:** O1 (broad C2/R6 comparisons; R9); O2 (the general CI fails on `main`, pre-existing); O3 (no required status check on `main`); O4 (PPL CI runs on every PR).
 - **Hosted:** [PPL CI 49296232849](https://github.com/Prism-Clinical/prism-graphql/actions/runs/49296232849) at `6a09698` succeeded, `PPL gate` green. The report commit `8a14ebb` also succeeded ([run 49308972219](https://github.com/Prism-Clinical/prism-graphql/actions/runs/49308972219)).
 - **Status:** M4 in-review. M5 queued pending M4 acceptance, M4-F1 resolution and D-M1-1, D-M1-2 and D-M1-4. D-M1-3 approved. Language work paused; C3 awaiting-human-review.
+
+2026-12-14: Independent M4 review reproduced 7/9. Review F1 requires regen.py to fail on unsuccessful generators and historical transcript drift. The separate M4-F1 R6 guard repair still gates merge. M5 queued, language work paused and C3 awaiting human review.
