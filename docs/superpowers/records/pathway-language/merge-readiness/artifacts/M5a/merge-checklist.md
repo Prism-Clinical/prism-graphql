@@ -1,63 +1,157 @@
-# M5b execution checklist: merge PR #64 and verify (prepared in M5a; not executed)
+# M5b execution checklist: merge PR #64 and verify (M5a, repaired; not executed)
 
-**Status: not authorized.** M5b may start only after M5a is independently accepted and the owner has recorded D-M1-1, D-M1-2 and D-M1-4 in the [tracker](../../TRACKER.md). This checklist contains no credentials, and none may be added to its evidence record.
+**Status: not authorized.** This revision replaces the original checklist at `5420f7d` and resolves [review](../../reviews/M5a.md) findings F1–F4 ([M5a §Repair](../M5a.md#repair-2026-12-14-review-f1f4)).
 
-**Roles.** The owner assigns each role to a named person before step 1.
+**Scope:** an explicitly approved **normal merge commit** of PR #64 in `Prism-Clinical/prism-graphql`, under D-M1-1 scenario A, or scenario B after its removal slice. Any other merge method or scenario needs a separately reviewed procedure.
+
+Never paste credentials or secret values into commands, records or comments.
+
+**Roles.** The owner names a person for each role before step 1.
 
 | Role | Responsibility |
 |---|---|
-| **Owner** | Records the decisions, authorizes the merge and owns any rollback decision |
-| **Merger** | Runs steps 1–14. Needs write (or maintain/admin) access to `Prism-Clinical/prism-graphql` and a working `gh` login |
-| **Observer** | Watches the CD run and staging (steps 9, 15–17). Needs read access to Actions and, if staging exists, access to the staging host |
-| **Verifier** | Runs the post-merge package checks (step 19). Any engineer |
+| **Owner** | Records D-M1-1, D-M1-2 and D-M1-4 and the SHA-specific merge authorization. Owns any rollback decision |
+| **Merger** | Steps 1–15 and 22. Needs write access or higher and a valid `gh` login |
+| **Observer** | Steps 16–19. Reads Actions; staging host access only if it already exists |
+| **Verifier** | Steps 20–21 |
 
-**Reference values from M5a** (2026-12-14):
-- Candidate head: `9eb14efca9c1bf6a20a581497c8fc67d2c591b16`. Any documentation-only commit that M5a adds or its review adds is acceptable, under the drift rule in step 4.
-- `origin/main`: `16a2ffdc943d7c0566b4970ddba02b74435d77ba`.
-- Merge base: `16a2ffd`. Ahead/behind: 220 / 0 at the candidate.
-- Candidate tree: `132645716a605472a520b6cc240706a458caa17e`, equal to the `merge-tree` result.
+## Variables and conventions
 
-Throughout, `$R` is a clean clone of the repository (not the live checkout at `workspace/prism-graphql`), and `$HEAD` is the approved head SHA.
+Every command block assumes a shell started with:
 
-## A. Immediately before the merge
+```bash
+set -euo pipefail
+REPO_SLUG=Prism-Clinical/prism-graphql
+PR=64
+R="$HOME/m5b/prism-graphql"   # a fresh clone; never the live checkout workspace/prism-graphql
+G="$HOME/m5b/merge-gate.sh"         # step 4: extracted from H (the clone's checkout is main, which lacks it)
+V=9eb14efca9c1bf6a20a581497c8fc67d2c591b16   # last engineering-verified head (M4-F1 accepted; M5a §5)
+B=""   # step 4: freshly fetched main, full SHA
+H=""   # step 1: the authorized PR head, full SHA, copied from the owner's authorization
+T=""   # step 7: expected merge tree printed by `merge-gate.sh pre`
+M=""   # step 14: merge commit reported by GitHub
+```
 
-| # | Owner | Action | Command or check | Expected | Stop if |
+- Capture the gate's exit status as shown (`rc=0; … || rc=$?`): under `set -e` a pause would otherwise end the shell. `merge-gate.sh` rejects empty or abbreviated SHAs. Every `gh` command names `--repo "$REPO_SLUG"` or the full `repos/$REPO_SLUG/...` path.
+- **Exit statuses:** 0 continues. 2 **pauses**: each listed item must be cleared with recorded evidence before continuing. 1 **stops**.
+- A pause or stop is never cleared by re-running against an older SHA.
+- If B or H changes at any point before step 13, return to step 4 with the new values. A new H also needs new review and authorization (step 1).
+
+## A. Authorization (recorded outside the commit it names)
+
+| # | Owner | Action | Check | Continue when | Otherwise |
 |---|---|---|---|---|---|
-| 1 | Merger | Confirm the authorizations | Read the tracker: D-M1-1 recorded (scenario A, B, C or D, including history); D-M1-2 recorded; D-M1-4 recorded; M5a accepted; explicit merge authorization naming `$HEAD` | All present, in the owner's words | Any is missing; D-M1-1 is C or D without an approved plan; D-M1-2 is not consistent with D-M1-1 |
-| 2 | Merger | Authenticate | `gh auth status` | Logged in to github.com with a valid token | Token invalid (it was invalid during M5a) |
-| 3 | Merger | Re-fetch and record the SHAs | `git -C $R fetch origin`; `git -C $R rev-parse origin/main origin/docs/pathway-language-direction`; `gh pr view 64 --json headRefOid,baseRefName,state,isDraft,mergeable,mergeStateStatus,reviewDecision` | Head = `$HEAD`; base `main`; `OPEN`; not draft; `MERGEABLE` | Head differs from `$HEAD` (go to 4); `CONFLICTING` |
-| 4 | Merger | Detect candidate drift | `git -C $R diff --name-only 9eb14ef $HEAD \| grep -v '^docs/superpowers/records/pathway-language/merge-readiness/'` | No output (documentation-only drift) | Any output: re-verify the affected checks under M4/M5a rules and obtain a new review |
-| 5 | Merger | Detect `main` drift | `git -C $R rev-parse origin/main` = `16a2ffd`. Otherwise: `git -C $R merge-tree --write-tree origin/main $HEAD` and the M5a §2 checks on the result | `16a2ffd`, or a clean merge tree whose difference from `main` is exactly the PR's 506-plus added files | Conflicts; any change on `main` to CI, Docker, deployment, the root package or `libs/` paths. In that case, rerun the package checks against the merge tree and report before merging |
-| 6 | Merger | Check CI at `$HEAD` | `gh api repos/Prism-Clinical/prism-graphql/commits/$HEAD/check-runs --paginate --jq '.check_runs[] \| [.name,.conclusion] \| @tsv'` | `PPL gate`, both `PPL package` jobs, `PPL conformance…` and `PPL production dependency audit` succeed. `build` and `ci-complete` fail as known (O2) | Any PPL job is not `success`; any check other than `build`/`ci-complete` fails |
-| 7 | Merger | Check repository settings (F-15; read only) | `gh api repos/Prism-Clinical/prism-graphql --jq '{allow_merge_commit,allow_squash_merge,allow_rebase_merge,delete_branch_on_merge}'`; `gh api repos/Prism-Clinical/prism-graphql/branches/main/protection` (404 means none); `gh api repos/Prism-Clinical/prism-graphql/rulesets`; `gh api repos/Prism-Clinical/prism-graphql --jq .permissions` | `allow_merge_commit: true` if D-M1-2 is a merge commit; merger has `push` (or higher); only the "Deletion Protection" ruleset; no merge queue | The approved method is disabled (stop; return to the owner; **do not** pick a fallback); unexpected required reviews or checks |
-| 8 | Merger | Check conversations | `gh pr view 64 --json reviews,comments,reviewRequests`; unresolved review threads through the web UI | None unresolved, or each answered by the owner | Unresolved threads |
-| 9 | Observer | Confirm the staging state and window (D-M1-4) | Operations states whether a staging VM exists, whether `SSH_PRIVATE_KEY`, `DEPLOY_HOST` and `DEPLOY_USER` are set for the `staging` environment (yes/no only; never the values), and the window | Written answer. If staging is configured: a pre-merge record of `docker compose ps`, gateway health (`curl -sf http://localhost:4000/.well-known/apollo/server-health` on the VM) and the deployed revision (`git -C /opt/prism rev-parse HEAD` on the VM) | Staging is configured but nobody can observe it during the window |
-| 10 | Observer | Record the live-host control baseline | On the goprism.net host (read only): `pm2 list`; `curl -sk -o /dev/null -w '%{http_code}\n' https://localhost/`; `curl -sk -X POST -H 'Content-Type: application/json' -d '{"query":"{__typename}"}' https://localhost/graphql`; `git -C /home/claude/workspace/prism-graphql rev-parse HEAD` | 3 processes online; 200; `{"data":{"__typename":"Query"}}`; `16a2ffd` (M5a baseline at 2026-12-14T18:05:54Z) | No stop. A different value is recorded as the new baseline |
+| 1 | Merger | **Read the authorizations** | The tracker on the branch records: M5a accepted; D-M1-1 (scenario); D-M1-2 (method); D-M1-4. The **SHA-specific merge authorization** is a comment on PR #64 by the owner's account, naming the full 40-hex H and the merge method. Read it with `gh api "repos/$REPO_SLUG/issues/$PR/comments" --paginate --jq '.[] \| [.user.login,.created_at,.body] \| @tsv'`. A comment does not change the commit it names | All present. `H` is copied from that comment | **Stop** on any of: <br>• the authorization is missing; <br>• it names a different SHA from the current head (re-authorize; an old SHA never clears a new head); <br>• its author is not the owner |
+| 2 | Merger | **D-M1-1 gate** (M1 Repair §R1) | Scenario recorded in the tracker | **A**: continue. **B**: continue only if the separately authorized removal slice is merged into the branch, its references are updated, it was independently reviewed, and H contains it | **C**: **stop**. This procedure does not apply; an owner-approved history plan must be implemented and verified first, with its own merge procedure. **D**: **stop**. No merge, tag or workaround until the owner resolves it to A, B or C. A plan alone does not clear D |
+| 3 | Merger | **D-M1-2 gate** | Method recorded | "Merge commit" | **Stop** for any other method (squash, rebase, squash plus tag). It needs its own reviewed procedure |
 
-## B. Merge
+## B. Identity, settings and checks before the merge
 
-| # | Owner | Action | Command or check | Expected | Stop if |
+| # | Owner | Action | Command | Continue when | Otherwise |
 |---|---|---|---|---|---|
-| 11 | Merger | Merge with the approved method, bound to the reviewed SHA | For D-M1-2 = merge commit: `gh pr merge 64 --merge --match-head-commit $HEAD`. **Do not** pass `--delete-branch`, `--admin` or `--auto`. The same is possible in the web UI with "Create a merge commit", only if the head shown equals `$HEAD` | Merge succeeds | GitHub refuses (for example head moved, required check missing). Do not bypass; return to step 3 |
-| 12 | Merger | Capture the merge SHA | `gh pr view 64 --json state,mergeCommit,mergedAt`; `git -C $R fetch origin`; `M=$(git -C $R rev-parse origin/main)` | `MERGED`; `mergeCommit.oid` = `$M` | Mismatch |
-| 13 | Merger | Verify that `main` contains exactly the candidate | `git -C $R rev-parse $M^1 $M^2` = `16a2ffd` (or the step-5 `main`) and `$HEAD`; `git -C $R rev-parse $M^{tree}` = the step-5 merge tree (`1326457…` if `main` did not move) | All equal | Any difference: stop and report; consider the rollback plan |
-| 14 | Merger | Verify that the historical evidence is reachable | `for c in 4694630 07c8dee a7c484a 0473d49 6a09698 80a3d91 $HEAD; do git -C $R merge-base --is-ancestor $c $M && echo ok $c; done` | `ok` for all seven | Any missing (would mean a non-merge-commit method was used) |
+| 4 | Merger | Fresh clone; record B | `git clone git@github.com:Prism-Clinical/prism-graphql.git "$R"`, `git -C "$R" fetch origin`, `B=$(git -C "$R" rev-parse --verify "origin/main^{commit}")`, `echo "$B"`, then `git -C "$R" show "$H:docs/superpowers/records/pathway-language/merge-readiness/artifacts/M5a/merge-gate.sh" > "$G"` and `git -C "$R" rev-parse "$H:docs/superpowers/records/pathway-language/merge-readiness/artifacts/M5a/merge-gate.sh"` | B recorded in full; the gate's blob SHA equals the one named in M5a's acceptance | — |
+| 5 | Merger | Confirm PR identity and head | `gh pr view "$PR" --repo "$REPO_SLUG" --json number,url,state,isDraft,baseRefName,headRefName,headRefOid,headRepository,headRepositoryOwner` | `OPEN`; not draft; base `main`; head `docs/pathway-language-direction` in `Prism-Clinical/prism-graphql` (not a fork); `headRefOid` = H | **Stop**: head ≠ H means a new head that needs review and authorization |
+| 6 | Merger | Settings and permissions (read-only) | The GraphQL query in [Appendix 1](#appendix-1-settings-query), plus `gh api "repos/$REPO_SLUG/rules/branches/main"` (effective rulesets) and `gh api "repos/$REPO_SLUG/branches/main" --jq '{protected,protection}'` | **All of:** <br>• `nameWithOwner` = `Prism-Clinical/prism-graphql`; <br>• `mergeCommitAllowed` true; <br>• `viewerPermission` ADMIN, MAINTAIN or WRITE; <br>• `mergeQueue` null; <br>• `mergeStateStatus` CLEAN or UNSTABLE; <br>• `reviewDecision` null or APPROVED; <br>• no unresolved review threads; <br>• rules only `deletion`, `non_fast_forward`, `required_deployments` (no environments), or new rules that step 8 satisfies. <br>Record `deleteBranchOnMerge` | **Stop** if: <br>• any field is missing, null where a boolean is expected, or returns an error (unknown is not clearance); <br>• the result is BLOCKED, BEHIND, DIRTY, DRAFT or UNKNOWN; <br>• the merge method is disallowed. <br>**Pause** if `deleteBranchOnMerge` is true: the evidence plan (step 22) uses the branch, so the owner decides first |
+| 6a | Merger | Classic protection detail | If `viewerPermission` is ADMIN: `gh api -i "repos/$REPO_SLUG/branches/main/protection"`. HTTP 200: record. HTTP 404 with "Branch not protected": absent. If not ADMIN: the detail is **not readable**. Record "unknown" and rely on GitHub's effective `mergeStateStatus` (step 6) and the step-13 merge guard. **Never read a 404 or 403 as "absent" without ADMIN** | Recorded | Any other status: **stop** |
+| 7 | Merger | **Pre-merge gate** | `rc=0; bash "$G" pre "$R" "$B" "$H" "$V" > pre.txt \|\| rc=$?; cat pre.txt; echo "exit $rc"`, then `T=$(sed -n 's/^T=//p' pre.txt)` | Exit 0, or exit 2 with every PAUSE-ITEM cleared as below. T recorded in full | Exit 1: **stop** |
+| 8 | Merger | **CI at H** | Commands in [Appendix 2](#appendix-2-ci-evidence), then `rc=0; bash "$G" ci "$H" runs.json gen.json ref.json > ci.txt \|\| rc=$?; cat ci.txt; echo "exit $rc"` | Exit 0; or exit 2 cleared as below | Exit 1: **stop** (missing, pending, skipped, cancelled, stale or failed PPL check; new or changed general CI failure; any other failing check) |
+| 9 | Observer | Development-staging note (D-M1-4) | Record the owner's statement: staging is a development environment, not used for production. If someone **already** has access, record read-only from `/opt/prism`: `git rev-parse HEAD` and `docker compose -f docker-compose.yml -f docker-compose.prod.yml ps`. Not required | Recorded | — (no access is a recorded fact, not a blocker) |
+| 10 | Observer | Live production control (read only, existing access) | On the goprism.net host: `pm2 list`; `curl -sk -o /dev/null -w '%{http_code}\n' https://localhost/`; `curl -sk -X POST -H 'Content-Type: application/json' -d '{"query":"{__typename}"}' https://localhost/graphql`; `git -C /home/claude/workspace/prism-graphql rev-parse HEAD` | Recorded (M5a baseline: 3 online, 200, `{"data":{"__typename":"Query"}}`, `16a2ffd`) | — |
 
-## C. After the merge
+**Clearing PAUSE items.**
+- **`main advanced`.** Inspect the listed paths. Rerun the PPL package checks (M5a §5 list) against the merge tree in a disposable clone (`git -C "$R" checkout --detach "$H"`, then `git -C "$R" merge --no-ff --no-edit "$B"` in that clone only) if any of these changed:
+  - `libs/`;
+  - PPL docs or specs;
+  - `.gitattributes`;
+  - `.github/`;
+  - root `package*.json`, `tsconfig.json`, `jest.config.js`;
+  - Docker or compose files.
 
-| # | Owner | Action | Command or check | Expected | Stop if |
+  Record the results. Unrelated application changes need no package rerun.
+- **`drift DOC`.** Prose only. Continue if the drift is covered by the accepted review (step 1).
+- **`drift SCRIPT`.** For each listed file, compare `git -C "$R" rev-parse "$H:<path>"` with the blob SHA named in an accepted review.
+  - M5a's own `merge-gate.sh` and `merge-gate-check.py` are cleared by M5a's acceptance, if the blob SHAs match.
+  - Any other script that generates or checks retained results (for example `M4/regen.py` or `M4-F1/guard-check.py`) requires its own regression check and the M4 regeneration verifier at H.
+  - Unreviewed or mismatched: **stop**.
+- **`merge modifies an existing file on main`.** **Stop** and reassess: `main` now holds PPL paths.
+- **General CI** (step 8, exit 2, same job and step as the `main` reference).
+  1. Compare the failing logs: `gh run view "$GEN_RUN" --repo "$REPO_SLUG" --log-failed` and `gh run view "$REF_RUN" --repo "$REPO_SLUG" --log-failed`.
+  2. If the error lines are identical apart from timestamps and paths, record both excerpts and continue.
+  3. If they differ, or the logs cannot be read: **stop**. The owner may explicitly accept the unverified failure in a PR comment naming H. That acceptance is recorded as such, never as a pass.
+
+## C. Merge
+
+| # | Owner | Action | Command | Continue when | Otherwise |
 |---|---|---|---|---|---|
-| 15 | Observer | Watch PPL CI on `main` | `gh run list --commit $M --json name,status,conclusion,url,databaseId` then `gh run watch <id>` for `PPL CI` | `PPL CI` success with `PPL gate` green | Failure: investigate (rollback table) |
-| 16 | Observer | Watch the CD run to completion | `gh run list --workflow cd-deploy.yml --limit 1 --json headSha,status,conclusion,url,databaseId`; `gh run view <id> --json jobs` | **If staging is not configured:** failure at "Setup SSH" within seconds, as in all 34 earlier runs. Record "**no staging deployment occurred**", not "staging verified". **If configured:** success through "Health Check" | A run that passes "Setup SSH" and then fails in "Deploy to VM" or "Health Check": go to the rollback plan's investigation steps |
-| 17 | Observer | Only if a deployment ran: verify staging | On the VM: `git -C /opt/prism rev-parse HEAD` = `$M`; `docker compose -f docker-compose.yml -f docker-compose.prod.yml ps`; gateway health as in step 9. Compare with the step-9 record | Revision `$M`; the same services healthy as before | A service that was healthy in step 9 is not |
-| 18 | Observer | Live-host control | Repeat step 10 | Unchanged: the merge does not redeploy the live host | Any change: investigate; it is not caused by the merge unless someone redeployed |
-| 19 | Verifier | Package checks from merged `main` | Fresh clone at `$M`, Node ≥ 22: `npm ci --prefix libs/pathway-language`, then `npm run typecheck`, `npm run build` and `npm test -- --ci` in `libs/pathway-language`; `python3 docs/superpowers/records/pathway-language/conformance/explicit-assertion-v0/validate.py`; `python3 docs/superpowers/records/pathway-language/programs/check.py` | Exit 0; 1,795/1,795 in 43 suites; "OK: 171 fixtures, 149 contract cases"; programs OK | Any failure |
-| 20 | Verifier | Confirm there are no unexpected changes | `git -C $R diff --name-status 16a2ffd $M \| grep -v '^A'` and `git -C $R diff --name-only 16a2ffd $M -- apps gateway shared tests k8s docker docker-compose*.yml package.json package-lock.json tsconfig.json jest.config.js .github/workflows/ci-pr.yml .github/workflows/cd-deploy.yml` | No output from either (only additions; no application or infrastructure path) | Any output |
-| 21 | Merger | Record the evidence | Write the M5b artifact: timestamps (UTC), `$HEAD`, `$M`, PR URL, workflow run URLs and conclusions, the outcomes of steps 9, 10, 16–18 and the package results. Tracker: M5b in-review | Committed in a normal commit; no amend or force-push | — |
+| 11 | Merger | Re-check that nothing moved | `git -C "$R" fetch origin`, then `test "$(git -C "$R" rev-parse origin/main)" = "$B"` and `test "$(gh pr view "$PR" --repo "$REPO_SLUG" --json headRefOid --jq .headRefOid)" = "$H"` | Both true | Return to step 4 (B moved) or step 1 (H moved) |
+| 12 | Merger | Record before merging | Write down B, H, T, the authorization comment URL and the UTC time | Recorded | — |
+| 13 | Merger | **Merge, bound to H** | `gh pr merge "$PR" --repo "$REPO_SLUG" --merge --match-head-commit "$H"`. Never `--admin`, `--auto`, `--squash`, `--rebase` or `--delete-branch` | GitHub reports success | Refusal: **stop**. Do not bypass; return to step 4 |
+| 14 | Merger | Record M | `M=$(gh pr view "$PR" --repo "$REPO_SLUG" --json state,mergeCommit --jq 'select(.state=="MERGED") \| .mergeCommit.oid')`, then `echo "$M"` | A full SHA | Empty: **stop** |
+| 15 | Merger | **Post-merge gate** | `rc=0; bash "$G" post "$R" "$B" "$H" "$T" "$M" \|\| rc=$?; echo "exit $rc"` | Exit 0: M's parents are exactly B then H; M's tree equals T; the historical commits and H are reachable from M; M is on `main`. Later commits on `main` are reported, not judged | Exit 1: **stop** and go to the [rollback plan](rollback.md) §2 (incorrect merge) |
+
+## D. After the merge
+
+| # | Owner | Action | Command or check | Expected | Otherwise |
+|---|---|---|---|---|---|
+| 16 | Observer | PPL CI for M | `gh run list --repo "$REPO_SLUG" --workflow ppl-ci.yml --commit "$M" --event push --json databaseId,headSha,status,conclusion,url`, then `gh run watch ID --repo "$REPO_SLUG" --exit-status` | One run, `headSha` = M, success | Failure: investigate (rollback §2) |
+| 17 | Observer | **Attribute the CD run to M** | `gh api "repos/$REPO_SLUG/actions/workflows/cd-deploy.yml/runs?head_sha=$M&event=push&branch=main" --jq '.workflow_runs[] \| [.id,.head_sha,.event,.head_branch,.status,.conclusion,.html_url] \| @tsv'`. **Never** use the latest run without this SHA filter | Exactly one run with `head_sha` = M; ID and URL recorded | Zero runs: outcome A. Several runs: record all, use the first, and note the re-runs |
+| 18 | Observer | Observe it to a terminal state; inspect steps | `gh run watch ID --repo "$REPO_SLUG"`, then `gh run view ID --repo "$REPO_SLUG" --json status,conclusion,jobs --jq '.jobs[] \| .steps[] \| [.number,.name,.conclusion] \| @tsv'`. Then classify with the [outcome table](#deployment-outcomes) | Outcome recorded with its evidence | — |
+| 19 | Observer | Live production control | Repeat step 10 | Unchanged. The merge does not deploy the live host | Any change: investigate separately; it is not attributable to the merge unless someone redeployed |
+| 20 | Verifier | Package checks from M | Fresh clone, `git checkout --detach "$M"`, Node ≥ 22. Run `npm ci`, `npm run typecheck`, `npm run build` and `npm test -- --ci` in `libs/pathway-language`. Run `python3 docs/superpowers/records/pathway-language/conformance/explicit-assertion-v0/validate.py` and `python3 docs/superpowers/records/pathway-language/programs/check.py` | Exit 0; 1,795/1,795 in 43 suites; 171 fixtures and 149 cases; programs OK | Any failure: investigate (rollback §2) |
+| 21 | Verifier | Change inventory against B | `git -C "$R" diff --name-status "$B" "$M"`: only `A` entries, all under the PPL paths in `merge-gate.sh`. Equal to `git -C "$R" diff --name-status "$B" "$T"` | Equal; no application or infrastructure path | Any difference: **stop**; rollback §2 |
+| 22 | Merger | **Record evidence without touching `main`** | Commit the M5b record to `docs/pathway-language-direction`, not to `main` and not through a new PR to `main`. That push triggers no workflow (PPL CI and general CI run only for PRs to `main` and pushes to `main`) and no deployment. Contents: B, H, T, M, timestamps, the authorization URL, run IDs and URLs, outcomes and package results. Then add a PR #64 comment linking that commit. Bringing the record onto `main` later is a separate, owner-approved PR, and it triggers CD again | Recorded | If the branch was deleted (`deleteBranchOnMerge`), use the PR comment only, unless the owner approves another location |
+
+## Deployment outcomes
+
+`cd-deploy.yml` runs on every push to `main`.
+- **"Setup SSH"** writes the key and runs `ssh-keyscan` against the host.
+- **"Deploy to VM"** connects over SSH. In `/opt/prism` it runs `git fetch origin main`, then `git reset --hard origin/main`, then compose `build` and `up -d`, then `image prune`. It deploys whatever `main` is **when it runs**, which is not necessarily M.
+- **"Health Check"** queries the gateway.
+
+The owner has clarified that **staging is a development environment, not used for production.** No outcome below requires repairing staging, and none is by itself a rollback reason. A failed deployment is recorded as failed, never as success.
+
+| Outcome | What is known | What is unknown | Record | Investigate? | Merge-induced? | Blocks closing M5b? |
+|---|---|---|---|---|---|---|
+| **A.** No run for M | The workflow did not trigger for M | Why (for example, disabled) | The step-17 query output | No; note it | No | No |
+| **B.** Run pending or queued | Triggered | The final outcome | Run ID and status; wait | Wait for a terminal state (cap: 2 hours, then record as J) | — | Only while pending |
+| **C.** "Setup SSH" failed; "Deploy to VM" and "Health Check" skipped | No deploy command was sent to any host. M5a confirmed this pattern only for the latest prior run (`16a2ffd`); the earlier 33 runs also failed, at steps no longer recorded | Why setup failed (the logs would show) | Run ID, URL and the step table; "no staging deployment occurred" | No (pre-existing development configuration) | No | No |
+| **D.** Failure before any remote command (for example checkout or environment) | No deploy command was sent | Cause | Same as C, with the step that failed | Briefly: confirm the step is unrelated to repository content | Only if the failing step reads repository files changed by the PR (none do today) | No |
+| **E.** "Deploy to VM" failed partway | The host may have been reset to `main` and partly rebuilt | Which services changed | Step log excerpt; if access exists, read-only from `/opt/prism`: `git rev-parse HEAD` and `docker compose -f docker-compose.yml -f docker-compose.prod.yml ps` | **Yes**, read-only, in proportion to use (development) | Only if the failure traces to PR content (rollback §3) | No, once recorded and investigated. Staging repair is out of scope |
+| **F.** Deploy succeeded, "Health Check" failed | The host runs `main` as of the run | Whether it was healthy before (compare step 9 if recorded) | As E, plus the health output | **Yes**, read-only | Only if traced to PR content; PPL adds no image content | No, once recorded |
+| **G.** Deploy and health succeeded | The host was reset to `main` at run time and the gateway is healthy | Whether that revision is M (see I) | Run ID; deployed revision if access exists | No | — | No |
+| **H.** Cancelled or superseded | The run did not complete | What reached the host (check the steps) | Run ID and conclusion; which steps ran | Treat by the last executed step: C, D or E | — | No |
+| **I.** A later push to `main` before or during the run | The deployment fetched `main` at run time | Whether the host got M or a later commit | Both runs' IDs and SHAs; the host revision if access exists | No, beyond recording | Not attributable to M without evidence | No |
+| **J.** State cannot be verified (no host access, logs unreadable, run never terminates) | Only what the API shows | The host state | What is known, and why the rest is unknown | Record it as unverified. Never record it as success | Unknown | No, under the owner's development-stage clarification. Recorded as a limitation |
+
+## Appendix 1: settings query
+
+```bash
+gh api graphql -F owner=Prism-Clinical -F name=prism-graphql -F pr=64 -f query='
+query($owner:String!,$name:String!,$pr:Int!){ repository(owner:$owner,name:$name){
+  nameWithOwner viewerPermission mergeCommitAllowed squashMergeAllowed rebaseMergeAllowed deleteBranchOnMerge
+  mergeQueue(branch:"main"){ id }
+  pullRequest(number:$pr){ number state isDraft baseRefName headRefName headRefOid mergeable mergeStateStatus reviewDecision
+    reviewThreads(first:100){ totalCount nodes{ isResolved } } } } }'
+```
+
+M5a could not run this query because no authenticated access was available. Any GraphQL error at step 6 is a stop, not a clearance.
+
+## Appendix 2: CI evidence
+
+```bash
+gh api "repos/$REPO_SLUG/commits/$H/check-runs?per_page=100" > runs.json
+GEN_RUN=$(gh api "repos/$REPO_SLUG/actions/workflows/ci-pr.yml/runs?head_sha=$H&event=pull_request" --jq '[.workflow_runs[] | select(.head_sha=="'"$H"'")] | max_by(.id) | .id')
+REF_RUN=$(gh api "repos/$REPO_SLUG/actions/workflows/ci-pr.yml/runs?head_sha=$B&event=push&branch=main" --jq '[.workflow_runs[] | select(.head_sha=="'"$B"'")] | max_by(.id) | .id')
+test -n "$GEN_RUN" && test "$GEN_RUN" != null && test -n "$REF_RUN" && test "$REF_RUN" != null
+gh api "repos/$REPO_SLUG/actions/runs/$GEN_RUN/jobs" > gen.json
+gh api "repos/$REPO_SLUG/actions/runs/$REF_RUN/jobs" > ref.json
+```
+
+`REF_RUN` is the general CI run on `main` for B (for B = `16a2ffd`: run 36431549099). If `main` has advanced and B has no such run, use the latest `main` push run and record which one.
 
 ## Not part of M5b
 
-- Changing branch protection, required checks, secrets or CD configuration (owner or operations, separately authorized).
-- Redeploying the live goprism.net host. PPL is not used there.
-- Deleting the source branch. Auto-delete appears to be off, and keeping the branch costs nothing.
-- Creating tags. That needs an explicit owner decision under D-M1-2.
+- Repairing staging, configuring secrets, provisioning hosts, manual deployments.
+- Redeploying the live goprism.net host.
+- Changing branch protection or required checks.
+- Deleting the source branch, or creating tags (those need their own owner decision).

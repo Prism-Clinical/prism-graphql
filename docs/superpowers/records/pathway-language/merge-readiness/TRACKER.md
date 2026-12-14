@@ -11,8 +11,8 @@ Branch `docs/pathway-language-direction`, PR #64. Reviewed baseline `07c8dee`; m
 | M3 | Documentation and experimental baseline presentation | M2 accepted | accepted ([re-review](reviews/M3.md) at `92e6c76`; [artifact](artifacts/M3.md) §Repair; [reviewer guide](artifacts/M3/reviewer-guide.md)) |
 | M4 | Independent baseline verification | M2, M3 accepted; D-M1-3 decided | accepted ([re-review](reviews/M4.md) at `b7931a5`; [artifact](artifacts/M4.md); candidate `6a09698`; READY WITH CONDITIONS) |
 | M4-F1 | Repair R6 protected-input guard and regenerate nine retained results | M4 accepted | accepted ([re-review](reviews/M4-F1.md) at `c62348f`; implementation `80a3d91`; 9/9 regenerated) |
-| M5a | Final merge preflight: candidate, compatibility, settings, CI, verification, PR description, merge checklist, rollback | M4 and M4-F1 accepted | changes-requested ([review](reviews/M5a.md) at `5420f7d`; [artifact](artifacts/M5a.md); candidate `9eb14ef`; READY WITH EXPLICIT CONDITIONS) |
-| M5b | Authorized merge and staging verification ([checklist](artifacts/M5a/merge-checklist.md)) | M5a accepted; D-M1-1 (with the history gate), D-M1-2 and D-M1-4 decided by the owner; staging state confirmed (M5a-F1); authenticated settings check | blocked (M5a repairs and review, owner decisions, operational and repository gates) |
+| M5a | Final merge preflight: candidate, compatibility, settings, CI, verification, PR description, merge checklist, rollback | M4 and M4-F1 accepted | in-review (repair of [review](reviews/M5a.md) F1–F4; [artifact](artifacts/M5a.md) §Repair; verified candidate `9eb14ef`; READY WITH EXPLICIT CONDITIONS) |
+| M5b | Authorized merge and staging verification ([checklist](artifacts/M5a/merge-checklist.md)) | M5a accepted; D-M1-1 (A, or B after its reviewed removal slice), D-M1-2 (merge commit) and D-M1-4 decided by the owner; SHA-specific merge authorization as a PR comment; authenticated settings and CI gates (checklist steps 6–8) | blocked (M5a review, owner decisions and authorization, repository gates) |
 
 Proposed and not queued: **MA, artifact reorganization** (post-merge, optional; M1 §8). A **pre-merge corpus slice** exists only if the owner chooses D-M1-1 scenario B (tip deletion), or as part of an owner-approved plan under scenario C.
 
@@ -21,10 +21,11 @@ Proposed and not queued: **MA, artifact reorganization** (post-merge, optional; 
 - **M1 acceptance** needs only an independent review accepting the audit. It does **not** require any owner decision. D-M1-1..4 can remain open when M1 is accepted.
 - **M5b merge** needs (M5a accepted, plus):
   - M2–M4 and M4-F1 accepted;
-  - D-M1-1 decided, **including historical retention**. Under scenario C or D (M1 Repair §R1), no merge or tag happens until an owner-approved plan exists;
+  - D-M1-1 decided, **including historical retention** (M1 Repair §R1): A permits the merge-commit procedure; B only after its removal slice is completed and reviewed; C stops this procedure until an owner-approved history plan is implemented and verified; D stops all merging and tagging until resolved to A, B or C;
   - D-M1-2 decided **consistently with D-M1-1**;
   - D-M1-4 decided;
-  - GitHub settings checked (F-15).
+  - GitHub settings checked with authentication (F-15; M5a checklist step 6);
+  - an owner comment on PR #64 authorizing the merge of the exact head SHA (recorded outside the commit it names).
 
 ## Owner decisions (D-M1-3 approved; D-M1-1, D-M1-2 and D-M1-4 open)
 
@@ -33,7 +34,7 @@ Proposed and not queued: **MA, artifact reorganization** (post-merge, optional; 
 | D-M1-1 | Which of the 10 corpus documents may remain in `main`'s working tree **and in the Git history reachable from it** (scenarios A–D, M1 Repair §R1) | Project owner | Before M5 (merge or tag); before any pre-merge corpus slice | A: retain all ten if authorized, including history |
 | D-M1-2 | Merge method, **conditional on D-M1-1** | Project owner | Before M5 | History-preserving merge commit, under A or B only |
 | D-M1-3 | **Approved 2026-12-14:** retain all nine regenerable results for the initial merge | Project owner | Before M4 (met) | Retain historical and regenerable execution evidence |
-| D-M1-4 | Accept the automatic staging deploy triggered by the merge (pre-merge operational decision) | Project owner / operations | Before M5 | Accept a planned staging deployment with post-merge checks |
+| D-M1-4 | Accept the automatic staging deploy triggered by the merge (pre-merge operational decision). Owner context, 2026-12-14: staging "is not really being used … still in development" (context only, not a decision) | Project owner / operations | Before M5b | Revised (M5a repair): accept that the merge may trigger CD against the development staging environment; observe the run attributed to the merge SHA and record its actual outcome; a failed deployment is reported as failed; no staging repair, window or access required |
 
 ## Notes
 
@@ -169,3 +170,12 @@ Independent M3 review at `2fa670a`: changes-requested for two README distinction
 - **Status:** M5a in-review, not self-accepted. M5b blocked until D-M1-1 (including history), D-M1-2 and D-M1-4 are recorded by the owner. D-M1-3 approved. Language work paused; C3 awaiting-human-review.
 
 2026-12-14: Independent M5a review requested documentation repairs for merge-tree verification, deployment and rollback attribution, corpus gates and CI evidence. M5b remains blocked. No owner decisions changed.
+
+**2026-12-14 M5a repair (review F1–F4)** ([artifact §Repair](artifacts/M5a.md#repair-2026-12-14-review-f1f4)). Documentation and procedure only.
+- **F1:** reproduced. Valid merges of `5420f7d` and `a48a20b` give trees `c13b145…` and `390fa62…`, which the static `1326457…` rule rejected. The new read-only [`merge-gate.sh`](artifacts/M5a/merge-gate.sh) records B, H and T and checks M's parents, tree and reachable history. It classifies drift per path (DOC continue, SCRIPT pause, OTHER stop). Authorization is a PR comment naming H, and post-merge evidence goes to the source branch.
+- **F2:** CD runs are attributed by `head_sha=M`, push and `main`. Outcomes A–J are tabulated. Only the latest run is confirmed to have failed at "Setup SSH". The redeploy-old-SHA test was removed. The revert procedure is executable, uses the first parent and preserves later changes.
+- **F3:** D-M1-1 gates follow M1 §R1: A continues, B only after its reviewed slice, C and D stop. Non-merge-commit methods stop. Tag reachability was corrected.
+- **F4:** general CI is reclassified as a pre-existing pattern with an unverified identical cause. A CI gate requires affirmative PPL success at H and compares general failures job and step against `main`, with log comparison. Settings checks never read 404 as "absent" without ADMIN.
+- **Owner clarification** recorded as context: staging is a development environment, not used for production. The D-M1-4 recommendation was revised accordingly; it is not a merge authorization.
+- **Validation:** [`merge-gate-check.py`](artifacts/M5a/merge-gate-check.py) 30/30 on real Git objects and public CI data; 16 further cases checked on paper.
+- **Status:** M5a back to in-review. M5b blocked pending M5a acceptance, D-M1-1, D-M1-2, D-M1-4 and the SHA-specific authorization. D-M1-3 approved. Language work paused; C3 awaiting-human-review.

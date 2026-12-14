@@ -5,6 +5,13 @@ Refreshed in M5a from the accepted [M3 draft](../M3/pr-description.md) against c
 **Publishing notes for the owner:**
 - **Title:** the owner chooses. Proposed (54 characters, within the `CLAUDE.md` limit of 70): **Add experimental Prism Pathway Language (PPL) baseline**. The longer M3 title is still available.
 - **Links:** links below are pinned to the candidate commit, so they keep working after merge or branch deletion. Links to the M5a records use the branch name because they are not in the candidate. Before publishing, if the head has moved, replace the pinned SHA and re-check the counts in "Size" and "Verification".
+- **Counts (M5a repair).** Every count below is **historical**, measured at the verified candidate `9eb14ef` (506 files, +116,038 lines). Later merge-readiness commits add files; for example, `5420f7d` had 510 files and +116,533 lines. Before publishing, compute the final counts at the authorized head H against the current `main` B, and replace the labelled figures in "Summary", "Why the PR is large" and "Rollback":
+  ```bash
+  git diff --name-status "$B" "$H" | cut -f1 | sort | uniq -c      # expect only A
+  git diff --shortstat "$B" "$H"
+  git diff --name-only "$B" "$H" | grep -c '^docs/superpowers/records/pathway-language/merge-readiness/'
+  ```
+  Implementation and test counts change only if `libs/` changed after `9eb14ef`, which the M5b pre-merge gate would report.
 - Everything between the two rules below is the proposed PR body.
 
 ---
@@ -14,7 +21,7 @@ Refreshed in M5a from the accepted [M3 draft](../M3/pr-description.md) against c
 This PR adds an **experimental, nonclinical** baseline of the Prism Pathway Language (PPL), isolated in `libs/pathway-language`, together with the contracts, conformance fixtures, trials and independent review records it was built and checked against.
 
 - **Not production-ready, not clinically validated, not for patient care.**
-- **No application imports it.** No service, schema, migration, root build or Docker image changes. All 506 files are new; no existing file is modified or deleted.
+- **No application imports it.** No service, schema, migration, root build or Docker image changes. All files are new (506 at the verified candidate `9eb14ef`); no existing file is modified or deleted.
 - Every exported function is named `experimental*`.
 - Merge-readiness slices M1–M4 and the M4-F1 repair have been **independently accepted**. M5a (this preflight) is in review.
 
@@ -88,7 +95,7 @@ All scenarios are fictional. The source documents are design inputs, not approve
 
 ## Why the PR is large
 
-506 added files, +116,038 lines, 0 deleted lines, no binary files. Most of it is evidence rather than code:
+At the verified candidate `9eb14ef`: 506 added files, +116,038 lines, 0 deleted lines, no binary files. Later merge-readiness records add a few more files. Most of it is evidence rather than code:
 
 | Area | Files | Lines |
 |---|---:|---:|
@@ -127,21 +134,24 @@ All scenarios are fictional. The source documents are design inputs, not approve
 ## CI status
 
 - **PPL CI:** runs on every PR to `main`, every push to `main` and merge groups. Its aggregate check `PPL gate` passes only if every PPL job succeeds. It passed on the candidate ([run 49342870053](https://github.com/Prism-Clinical/prism-graphql/actions/runs/49342870053)). `PPL gate` is **not** a required check on `main` today.
-- **CI - Pull Request:** fails at "Build all services", as it does on `main` (for example at `16a2ffd`, [run 36431549099](https://github.com/Prism-Clinical/prism-graphql/actions/runs/36431549099)). The workflow has no recorded success in its 306 runs. This PR changes no file that the failing step reads. The lint, test and security jobs pass.
+- **CI - Pull Request:** fails at "Build all services".
+  - **Confirmed pre-existing failure pattern.** It fails at the same job and step on `main` at `16a2ffd`, before this PR ([run 36431549099](https://github.com/Prism-Clinical/prism-graphql/actions/runs/36431549099)), and has no recorded success in 306 runs. The lint, test and security jobs pass.
+  - **The current failure appears consistent with that pattern, but an identical root cause is unverified** without the job logs. The PR does add files to the repository-root build context used by two services, although no PPL file is copied into an image.
+  - The merge procedure compares the failing job, step and logs before merging.
 
 ## Operational effects of merging
 
 - The push to `main` runs `CI - Pull Request` (expected to fail as above) and `PPL CI`.
-- It also triggers `CD - Deploy to VM` (staging). That workflow has failed in all 34 recorded runs since 2026-03-10; the latest failed at "Setup SSH". Unless operations has since configured it, no staging deployment is expected. See the M5a [merge checklist](https://github.com/Prism-Clinical/prism-graphql/blob/docs/pathway-language-direction/docs/superpowers/records/pathway-language/merge-readiness/artifacts/M5a/merge-checklist.md).
+- It also triggers `CD - Deploy to VM`, which targets **staging, a development environment not used for production** (owner, 2026-12-14). All 34 recorded runs since 2026-03-10 failed; the latest failed at "Setup SSH", before any deployment command. The run for the merge commit is observed and its actual outcome recorded. A failed deployment is reported as failed. Repairing staging is not part of this merge. See the M5a [merge checklist](https://github.com/Prism-Clinical/prism-graphql/blob/docs/pathway-language-direction/docs/superpowers/records/pathway-language/merge-readiness/artifacts/M5a/merge-checklist.md).
 - The live goprism.net host is deployed manually and is not affected by the merge.
 
 ## Rollback
 
-A merge commit can be reverted with `git revert -m 1 <merge>` through a normal PR. That removes all 506 files from `main`'s working tree and touches no existing file, migration or schema. History, including the corpus documents, remains reachable. Details are in the [rollback plan](https://github.com/Prism-Clinical/prism-graphql/blob/docs/pathway-language-direction/docs/superpowers/records/pathway-language/merge-readiness/artifacts/M5a/rollback.md).
+If the owner authorizes it on evidence of an actual regression or an incorrect merge, the merge commit can be reverted against its first parent (`git revert -m 1`) through a normal reviewed PR. That removes the merged files from `main`'s working tree, keeps later unrelated changes and touches no existing file, migration or schema. History, including the corpus documents, remains reachable. Details are in the [rollback plan](https://github.com/Prism-Clinical/prism-graphql/blob/docs/pathway-language-direction/docs/superpowers/records/pathway-language/merge-readiness/artifacts/M5a/rollback.md).
 
 ## Before merge
 
-- Owner decisions D-M1-1 (corpus retention, including history), D-M1-2 (merge method) and D-M1-4 (staging), recorded in the [merge-readiness tracker](https://github.com/Prism-Clinical/prism-graphql/blob/9eb14efca9c1bf6a20a581497c8fc67d2c591b16/docs/superpowers/records/pathway-language/merge-readiness/TRACKER.md). D-M1-3 is approved.
-- Independent acceptance of M5a, then M5b executes the merge.
+- Owner decisions D-M1-1 (corpus retention, including history: scenario A, or B after its reviewed removal slice; C and D stop this merge), D-M1-2 (merge method; this procedure covers only a normal merge commit) and D-M1-4 (staging), recorded in the [merge-readiness tracker](https://github.com/Prism-Clinical/prism-graphql/blob/9eb14efca9c1bf6a20a581497c8fc67d2c591b16/docs/superpowers/records/pathway-language/merge-readiness/TRACKER.md). D-M1-3 is approved.
+- Independent acceptance of M5a; a merge authorization comment on this PR naming the exact head SHA; then M5b executes the merge with `--match-head-commit`.
 
 ---

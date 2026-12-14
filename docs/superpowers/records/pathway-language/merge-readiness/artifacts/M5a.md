@@ -8,6 +8,15 @@ Status: **in review**, not self-accepted. Read-only preflight, executed 2026-12-
 - the [M5b merge checklist](M5a/merge-checklist.md);
 - the [rollback plan](M5a/rollback.md).
 
+> **Repaired after independent review (2026-12-14).** The [review](../reviews/M5a.md) at `a48a20b` requested changes (F1–F4). The [Repair section](#repair-2026-12-14-review-f1f4) is authoritative where it differs from the original text below. In particular, it supersedes these original statements:
+> - the §4 classification "confirmed pre-existing and unrelated";
+> - the §3 reading of the protection 404;
+> - the §7 and §8 framing of M5a-F1;
+> - the §9 tag sentence and the D-M1-1 gate wording;
+> - the verdict table.
+>
+> The checklist, rollback plan and PR draft were revised in place. Their originals remain at `5420f7d`.
+
 ## Verdict
 
 **READY WITH EXPLICIT CONDITIONS.** M5b remains **blocked** until the owner decisions below are recorded.
@@ -209,3 +218,216 @@ D-M1-3 was approved on 2026-12-14 and is not reopened: the nine regenerable resu
 - **Added:** this report and the three `M5a/` documents. **Updated:** `README.md` and `TRACKER.md` (M5 split into M5a and M5b).
 - **Not changed:** implementation, tests, fixtures, corpus, programs, retained results, predictions, earlier artifacts and reviews, CI, dependencies, lockfile, C3, GitHub settings, the PR text, branches, tags, staging and the live host.
 - **Not started:** M5b, R8a, R8b, R9 or C3.
+
+## Repair (2026-12-14): review F1–F4
+
+This repair answers the [independent review](../reviews/M5a.md) at `a48a20b` (changes requested; reviewed `5420f7d`; verified baseline `9eb14ef`). It changes documentation and the M5b procedure only.
+- **Added:** two procedure scripts, [`merge-gate.sh`](M5a/merge-gate.sh) and its harness [`merge-gate-check.py`](M5a/merge-gate-check.py).
+- **Unchanged:** engine, application, workflow, settings, corpus and accepted M1–M4-F1 artifacts.
+- **No package rerun was needed:** no file outside `merge-readiness/` changed since `9eb14ef` (`git diff --name-only 9eb14ef HEAD`). The engineering verification in §5 stands.
+
+### Owner clarification: staging
+
+The project owner stated (2026-12-14): *"Staging is not really being used. It is not deployed for production use, still in development."*
+
+This is recorded as **context** for D-M1-4. It does **not** authorize the merge, a manual deployment or any infrastructure change. It also does **not** establish that the staging host is absent or disconnected.
+
+### R-F1: merge-tree verification
+
+**Reproduction** (real Git, `main` = `16a2ffd`):
+
+| Head | `git merge-tree --write-tree 16a2ffd <head>` | Head tree | Original step 13 (expects `1326457…`) |
+|---|---|---|---|
+| `9eb14ef` (verified candidate) | `132645716a605472a520b6cc240706a458caa17e` | same | pass |
+| `5420f7d` (M5a docs) | `c13b1456241875e063847b5d5ac9f37bf359dbb9` | same | **fail** |
+| `a48a20b` (current head at repair start) | `390fa6205e97173183e788d5ff508abe380fa845` | same | **fail** |
+
+For a valid merge of either documentation-updated head, all changed files passed the old step-4 directory filter. Step 13 would still fail, and rollback §2 would then call for a rollback. The filter also passed any executable file under `merge-readiness/`.
+
+**Resolution:**
+
+1. **Variables.**
+   - B is the freshly fetched `main`.
+   - H is the exact authorized head.
+   - T is the expected merge tree, computed from B and H and recorded before merging.
+   - M is the merge commit GitHub reports.
+   - V (`9eb14ef`) is the last engineering-verified head.
+2. **Gate.** A new script, [`merge-gate.sh`](M5a/merge-gate.sh), is read-only (it fetches, never writes refs remotely). Exit 0 continues, 2 pauses, 1 stops. Any command error stops.
+   - **`pre`** requires full SHAs and checks:
+     - repository identity (`origin` is `Prism-Clinical/prism-graphql`);
+     - that the fetched `main` and branch equal B and H;
+     - the ancestry of V, `16a2ffd` and seven historical commits.
+
+     It then classifies **every path** that changed from V to H:
+     - `.md` under `merge-readiness/` is DOC (continue);
+     - any other file under `merge-readiness/` is SCRIPT (pause for verification);
+     - anything else is OTHER (stop).
+
+     Finally it requires `git merge-tree --write-tree B H` to succeed, prints T, and checks the B→T inventory (only additions, only PPL paths). An advanced `main` pauses for reassessment.
+   - **`post`** checks that M is on `main`, that M's parents are exactly B then H, that M's tree is T, and that history is reachable from M. Later commits on `main` are reported, not judged.
+3. **Checklist** ([rewritten](M5a/merge-checklist.md)):
+   - Every `gh` command names `Prism-Clinical/prism-graphql` and PR #64.
+   - The exact-head guard is kept: `--match-head-commit "$H"`, after re-checking that neither ref moved.
+   - B is the baseline for the final inventory (step 21).
+   - A moved head always returns to authorization. An old SHA never clears it.
+4. **Authorization sequencing.** The final SHA-specific authorization is an owner **comment on PR #64** naming H and the method. It does not change the commit it names. Post-merge evidence is committed to the source branch, which triggers no workflow or deployment, and linked from the PR. Moving it to `main` later is a separate owner-approved PR.
+5. **PR draft.** All counts are labelled as measured at `9eb14ef`. Commands to compute the final counts at H against B before publication were added.
+
+**Drift classes, distinguished:**
+
+| Change | Classification |
+|---|---|
+| Reviewed documentation | DOC: continue |
+| Executable verification script under `merge-readiness/` | SCRIPT: pause. Clear only by matching the blob SHA in an accepted review, plus that script's own verification where it touches retained results |
+| Implementation or any non-records path | OTHER: stop |
+| PR head changed | Stop (`pre` and checklist steps 5 and 11) |
+| `main` advanced before merge | Pause (`pre`); a stale B stops |
+| Later commit on `main` after the merge | Informational. `post` judges M, not the tip of `main` |
+
+### R-F2: deployment attribution and rollback
+
+- **Attribution.** CD runs are now selected by `head_sha=M`, `event=push` and `branch=main` (checklist step 17), never as "the latest". The query was checked against real data: for `16a2ffd` it returns exactly run 36431549136.
+- **Observation.** The run is watched to a terminal state, and its steps are listed. The outcome is classified as **A–J** in the [outcome table](M5a/merge-checklist.md#deployment-outcomes). For each outcome the table states what is known and unknown, the evidence to record, whether investigation is needed, whether the outcome is merge-induced, and whether it blocks closing M5b.
+- **Historical claim corrected.** All 34 recorded runs failed. **Only the latest** (36431549136, `16a2ffd`) is confirmed to have failed at "Setup SSH", with "Deploy to VM" and "Health Check" skipped. The step details of older runs are no longer available, so §7's phrase "the latest at Setup SSH" must not be read as covering all 34.
+- **Staging requirements (proportionate).**
+  - *Inactive or unconfigured:* record the owner's development-status statement, observe the attributed run, and record whether any deployment occurred. No repair, secrets, VM, window or successful deployment is required.
+  - *Configured and already accessible:* record the pre-merge revision and `docker compose -f docker-compose.yml -f docker-compose.prod.yml ps` from `/opt/prism`, and compare after any deployment.
+  - Lack of access is recorded, not a blocker.
+  - The live goprism.net check is read-only.
+- **Rollback** ([rewritten](M5a/rollback.md)).
+  - Removed the instruction to redeploy `16a2ffd` through `cd-deploy.yml`. That workflow runs `git fetch origin main` and `git reset --hard origin/main`, so it always deploys the current `main`.
+  - Replaced it with read-only evidence, comparison against the pre-merge state, an isolated comparison only if separately authorized, and a reviewed revert PR.
+  - The revert commands are executable, with quoted variables and no `<…>` placeholders. They compare against M's first parent and assert that later unrelated changes are preserved.
+  - The plan lists what does **not** justify a rollback on its own. A rollback requires evidence and separate owner authorization.
+
+### R-F3: corpus and merge-method gates
+
+Checklist steps 2 and 3 now follow M1 Repair §R1 exactly:
+- **A:** continue.
+- **B:** continue only after the separately authorized removal slice is completed, its references are updated, it has been independently reviewed, and it is contained in H.
+- **C:** stop. This merge-commit procedure does not apply; an owner-approved history plan must be implemented and verified first, accounting for remote history, PR refs, copies, derived material and citations.
+- **D:** stop. No merge, tag or workaround; a plan alone does not clear D.
+- **Methods:** any method other than an approved normal merge commit stops, pending a separately reviewed procedure.
+
+**Reachability, corrected** (replaces §9's tag sentence):
+- A merge commit makes its parents and all their ancestors reachable from `main`.
+- A protected tag keeps its target and ancestors reachable **through the tag**, without making them ancestors of `main`.
+- Deleting a file at the tip does not erase its history.
+- A revert removes no historical commit.
+
+No D-M1-1 or D-M1-2 approval is recorded or implied, and no corpus material was touched.
+
+### R-F4: general CI and settings
+
+**General CI, reclassified (replaces §4's conclusion):** *Confirmed pre-existing failure pattern. The current failure appears consistent with that pattern, but an identical root cause remains unverified without sufficient diagnostic evidence.*
+- **Established:** the job failed on `main` at `16a2ffd`, before the PR; it fails at the same job and step on the PR; there are 0 successes in 306 runs; the PPL package is isolated at runtime.
+- **Also true:** the PR **does** add files to the repository-root build context of careplan-service and pathway-service.
+- **Logs:** they still need authentication (403), so they were not inspected.
+- **Not required:** repairing it is not part of the PPL merge.
+
+**CI gate** (`merge-gate.sh ci`, checklist step 8, Appendix 2):
+- **PPL checks:** requires affirmative `completed/success` for all five PPL checks, including `PPL gate`, with every check run's `head_sha` equal to H. Missing, pending, skipped, cancelled or stale results stop.
+- **General CI:** each job is compared with the `main` reference run for B.
+  - The same job and same failed steps pause. The pause clears only with an authenticated log comparison showing the same error, or with an explicit owner acceptance recorded as such.
+  - A new or changed failure stops.
+  - Any other failing check stops.
+
+**Settings** (checklist step 6, Appendix 1):
+- **What is checked:** one GraphQL query covers repository identity, `viewerPermission`, `mergeCommitAllowed`, `deleteBranchOnMerge`, `mergeQueue(branch:"main")`, PR `mergeStateStatus`, `reviewDecision` and unresolved review threads. REST covers the effective rules and the protection summary.
+- **Unknown values stop:** a missing field or a GraphQL error is unknown, and unknown stops.
+- **404 is not "absent":** a 404 from the classic-protection endpoint counts as "absent" only for a caller with ADMIN permission. Otherwise the detail is recorded as unreadable, and GitHub's effective `mergeStateStatus` plus the exact-head merge guard govern.
+- **Not yet run:** M5a still has no authenticated access, so the query has not been executed. This remains an explicit M5b gate.
+
+### Validation
+
+**Automated, real Git objects:** [`merge-gate-check.py`](M5a/merge-gate-check.py). It works on a disposable bare copy placed at `…/Prism-Clinical/prism-graphql.git`, with synthetic commits only there. CI cases use public API data for `9eb14ef`. Run with `TMPDIR` set to the session scratch directory, head `a48a20b`: **30/30 as expected.** Each case checks both the exit status and a specific message, so a crash cannot pass.
+
+| ID | Case | Expected → observed |
+|---|---|---|
+| G1 | Original candidate `9eb14ef`, `main` unchanged | continue; T = `1326457…` |
+| G2 | Reviewed documentation candidate `5420f7d` | continue (DOC drift); T = `c13b145…`, which the old static rule rejected |
+| G3 | Current candidate | continue |
+| G4 | `main` advanced with an unrelated change | pause; T recomputed |
+| G5 | PR head moved after authorization | stop |
+| G6 | Changed verifier `M4/regen.py` under `merge-readiness/` | pause (SCRIPT) |
+| G7 | Unreviewed implementation change | stop |
+| G8 | Script change, then implementation change | stop (not downgraded to pause) |
+| G9 | `main` adds a conflicting PPL file | stop (merge-tree fails) |
+| G10 | Stale B | stop |
+| G11 | Abbreviated SHA | stop |
+| G12 | Wrong repository identity | stop |
+| P1 | Correct merge commit | continue |
+| P2 | Later `main` commit after the correct merge | continue (reported) |
+| P3 | Incorrect merge tree | stop |
+| P4 | Squash (single parent) | stop |
+| P5 | Swapped parents | stop |
+| P6 | Merge of a different head | stop |
+| P7 | M not on `main` | stop |
+| R1 | Documented revert after a later unrelated `main` commit | succeeds; PPL files removed, later change kept |
+| R2 | Revert conflicting with a later PPL edit | stops at the conflict |
+| C1 | All PPL success; general CI fails at the same job and step as `main` | pause (log comparison required) |
+| C2 | `PPL gate` missing | stop |
+| C3 | `PPL package (Node 22)` failed | stop |
+| C4 | PPL check pending | stop |
+| C5 | Stale check run for another SHA | stop |
+| C6 | New failure in the same general `build` job | stop |
+| C7 | `lint` now fails | stop |
+| C8 | `PPL gate` skipped | stop |
+| C9 | All checks succeed | continue |
+
+**Paper walkthrough** (checked against the revised checklist and rollback text):
+
+| Case | Preconditions | Expected decision | Evidence | Result |
+|---|---|---|---|---|
+| Inactive development staging | No host access; owner's statement | Record the statement; observe the run | Step 9 note; step 17 query | continue |
+| Existing "Setup SSH" failure | Attributed run fails at step 4; later steps skipped | Outcome C: "no staging deployment occurred" | Run ID, URL, step table | continue; not a rollback reason |
+| Successful development deployment | Run succeeds | Outcome G: record the deployed revision if accessible | Run ID; `/opt/prism` revision | continue |
+| Failure after remote changes begin | "Deploy to VM" fails | Outcome E: read-only investigation; staging repair out of scope | Step log; host state if accessible | continue once recorded; roll back only if traced to PR content |
+| Unrelated newer CD run | A later `main` push has its own run | Ignored for attribution (filter is `head_sha=M`) | Both run IDs | continue |
+| Later `main` commit during deployment | Host reset to a newer `main` | Outcome I: record which revision deployed | Run SHAs; host revision | continue |
+| Genuine merge-induced regression | Failure at M absent at M's first parent, cause in merged paths | Rollback §3 → owner decides → revert PR (§4) | Comparison evidence | stop; owner |
+| Pre-existing infrastructure problem | Same failure before the merge | Not a rollback reason | Pre-merge record; CD history | continue |
+| D-M1-1 = A | Recorded | Continue | Tracker | continue |
+| D-M1-1 = B | Removal slice not yet merged | Stop until the slice is completed, reviewed and in H | Slice review | stop, then continue |
+| D-M1-1 = C | Recorded | This procedure does not apply | — | stop |
+| D-M1-1 = D | Recorded, with or without a plan | No merge, tag or workaround | — | stop |
+| Prohibited method | D-M1-2 = squash, rebase or tag | Separate reviewed procedure | — | stop |
+| Missing merge authorization | No PR comment naming H | — | — | stop |
+| Authorization for an outdated head | Comment names an older SHA | Re-authorize the current head | Comment vs `headRefOid` | stop |
+| Inaccessible branch-protection detail | Not ADMIN | Record "unreadable"; rely on `mergeStateStatus` and the exact-head guard | Step 6 and 6a output | continue only if all other step-6 values are affirmative |
+
+**Not tested** (outside scope): an actual GitHub merge, deployment or rollback; the GraphQL query (no authentication); log comparison (no authentication).
+
+### Remaining decisions, gates and risks
+
+- **Owner decisions:**
+  - **D-M1-1** (scenario, including history): open.
+  - **D-M1-2** (method): open. This procedure covers only a normal merge commit.
+  - **D-M1-4:** open. **Revised recommendation:** accept that the merge may trigger `CD - Deploy to VM` against the development staging environment. Observe the attributed run and record its actual outcome (A–J). Report a failed deployment as failed. Neither a pre-existing staging failure nor the absence of staging access blocks the merge or justifies a rollback. No window, observer duty beyond recording, or staging repair is required.
+  - **D-M1-3:** approved.
+  - **The SHA-specific merge authorization:** a separate decision, made as a PR comment.
+- **Repository and GitHub gates, verified at M5b with authentication:**
+  - the settings query (merge commits allowed, permission, merge state, reviews, threads, merge queue, branch auto-delete);
+  - effective rules;
+  - classic protection, if ADMIN;
+  - affirmative PPL checks at H;
+  - general CI log comparison or an owner acceptance.
+- **M5a-F1** (staging) is **resolved as an operational gate** by the owner's clarification and the outcome table. It is now a record-and-observe item, not a blocker.
+- **M5a-F2** (unverified settings) remains an explicit M5b gate.
+- **Unresolved risks:**
+  - The general CI root cause is unverified.
+  - The settings query has not been executed.
+  - If staging is configured, a merge rebuilds and restarts every staging service. PPL adds no image content, but other pre-existing build issues may surface there.
+- **Script review:** the two new scripts are executable files under `merge-readiness/`. At the final head, `merge-gate.sh pre` will therefore **pause** on them as SCRIPT drift (by design). Their clearance is M5a's acceptance naming their blob SHAs:
+  - `merge-gate.sh` `4d2c71ab5d1993541629337b4a109ecc7a304e28`;
+  - `merge-gate-check.py` `eec3c20f2534f4f04d4d5d885e94faf55d903767`.
+
+### Revised verdict
+
+| Dimension | Conclusion |
+|---|---|
+| Engineering readiness | **Ready** (unchanged; §5) |
+| Repository and GitHub readiness | **Conditional:** authenticated step-6 and step-8 gates at M5b |
+| Operational readiness | **Ready under the owner's development-stage clarification:** observe and record the CD outcome |
+| Owner authorization | **Outstanding:** D-M1-1, D-M1-2, D-M1-4, and the SHA-specific merge authorization |
+| **Overall** | **READY WITH EXPLICIT CONDITIONS.** No technical blocker. M5b remains **blocked** until M5a is independently accepted and the owner decisions and authorization are recorded |
