@@ -85,4 +85,5 @@ Proposed and not queued: **MA, artifact reorganization** (post-merge, optional; 
 - Reproduced first: 46/49 with a symlinked `TMPDIR`.
 - Now 49/49, both normal and with a symlinked `TMPDIR`, on Node 22 and 24.
 - Mutation checks confirm that T01, T11 and T15 still exercise acceptance and the exact missing file.
+- Hosted: [PPL CI run 49208065054](https://github.com/Prism-Clinical/prism-graphql/actions/runs/49208065054) at `91a0cdd` succeeded, all jobs and `PPL gate`.
 - M2 is back in-review; M3–M5 queued; language work paused; C3 awaiting-human-review.
