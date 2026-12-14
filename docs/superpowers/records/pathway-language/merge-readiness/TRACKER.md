@@ -10,7 +10,7 @@ Branch `docs/pathway-language-direction`, PR #64. Reviewed baseline `07c8dee`; m
 | M2 | Dedicated PPL continuous integration | M1 independently accepted | accepted ([re-review](reviews/M2.md) at `5753ee0`; [artifact](artifacts/M2.md) §Repair 2) |
 | M3 | Documentation and experimental baseline presentation | M2 accepted | accepted ([re-review](reviews/M3.md) at `92e6c76`; [artifact](artifacts/M3.md) §Repair; [reviewer guide](artifacts/M3/reviewer-guide.md)) |
 | M4 | Independent baseline verification | M2, M3 accepted; D-M1-3 decided | accepted ([re-review](reviews/M4.md) at `b7931a5`; [artifact](artifacts/M4.md); candidate `6a09698`; READY WITH CONDITIONS) |
-| M4-F1 | Repair R6 protected-input guard and regenerate nine retained results | M4 accepted | ready ([criteria](reviews/M4.md)) |
+| M4-F1 | Repair R6 protected-input guard and regenerate nine retained results | M4 accepted | in-review ([artifact](artifacts/M4-F1.md); implementation `590d67b`; 9/9 regenerate on Node 22 and 24) |
 | M5 | Merge and staging verification | M4 and M4-F1 accepted; D-M1-1, D-M1-2 and D-M1-4 decided; the D-M1-1 history gate satisfied | queued |
 
 Proposed and not queued: **MA, artifact reorganization** (post-merge, optional; M1 §8). A **pre-merge corpus slice** exists only if the owner chooses D-M1-1 scenario B (tip deletion), or as part of an owner-approved plan under scenario C.
@@ -134,3 +134,12 @@ Independent M3 review at `2fa670a`: changes-requested for two README distinction
 - **Status:** M4 back to in-review. M4-F1 remains a separate pre-merge repair. M5 queued; D-M1-3 approved; D-M1-1, D-M1-2 and D-M1-4 open. Language work paused; C3 awaiting-human-review.
 
 2026-12-14: M4 accepted at `b7931a5`. The verifier now propagates failures. M4-F1 is ready for separate execution and review. M5 stays queued. D-M1-1, D-M1-2 and D-M1-4 remain open. Language work stays paused and C3 awaits human review.
+
+**2026-12-14 M4-F1 executed (in-review)** ([artifact](artifacts/M4-F1.md)).
+- **Baseline at `8b27089`:** R6 exit 1. The only protected differences are the two M3 README edits; verifier 7/9, `RESULT: FAIL (3)`.
+- **Repair (`590d67b`):** `R6/trial.js` exempts exactly `corpus/README.md` and `libs/pathway-language/try/README.md` from the tracked diff against `0473d49`. Untracked detection, both baselines and both checks are unchanged. A failed `git ls-files` now counts as a change.
+- **New `M4-F1/guard-check.py`:** runs the real trial in disposable clones. 21 cases (4 positive, 17 negative) pass on Node 22 and 24, and all 8 deliberate faults are detected.
+- **Real trial at `590d67b`:** exit 0 on Node 22 and 24, with the same 8 explained mismatches and 0 problems.
+- **Regeneration:** `regen.py` gives **9/9 MATCH**, `RESULT: PASS`, in documented mode on Node 22 and 24, and in fast mode on Node 24. The transcript is unchanged, and no README substitution was used.
+- **Checks:** package suites 1,795/1,795 and conformance checks pass on both runtimes. Hosted PPL CI and `PPL gate` succeeded at `590d67b`.
+- **Status:** M4-F1 in-review, not self-accepted. M5 queued; D-M1-3 approved; D-M1-1 (including history), D-M1-2 and D-M1-4 open. Language work paused; C3 awaiting-human-review.
