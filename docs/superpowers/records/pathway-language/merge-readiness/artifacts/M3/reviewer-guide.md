@@ -70,7 +70,7 @@ These are suggested paths, not measured times.
 
 | Invariant | Where it is enforced | Where it is tested |
 |---|---|---|
-| No admissible record never becomes False | `src/s6/base.ts` | `s6-base.test.ts`; `try/scenarios/missing.json` |
+| Absence of evidence never becomes False. No relevant record (complete coverage) gives `Missing`; a relevant but inadmissible record gives `Inadmissible` | `src/s6/base.ts` | `s6-base.test.ts`; `try/gerd/scenarios/missing.json`, `other-encounter.json` |
 | Disagreement is `Conflicting`, never resolved by ordering | `src/s6/` | EA-007; `conflicting.json` |
 | An authoring hole is a marker, never Unknown or a Need, and blocks normal compilation | `src/compile/`, `src/preview.ts`, `src/execute/` | `compile.test.ts`, `raw-preview*.test.ts`, `recommendation-preview.test.ts` |
 | A configuration error is thrown, never reported as patient uncertainty | `Raw*ConfigurationError` wrapping in `src/execute/raw.ts` | `raw-configuration-errors.test.ts` |

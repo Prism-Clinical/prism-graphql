@@ -8,7 +8,7 @@ Branch `docs/pathway-language-direction`, PR #64. Reviewed baseline `07c8dee`; m
 |---|---|---|---|
 | M1 | Repository boundaries, dependencies and artifact audit | — | accepted ([re-review](reviews/M1.md) at `e039b48`; [artifact](artifacts/M1.md) §Repair; base `07c8dee`) |
 | M2 | Dedicated PPL continuous integration | M1 independently accepted | accepted ([re-review](reviews/M2.md) at `5753ee0`; [artifact](artifacts/M2.md) §Repair 2) |
-| M3 | Documentation and experimental baseline presentation | M2 accepted | changes-requested ([review](reviews/M3.md) at `2fa670a`; [artifact](artifacts/M3.md); [reviewer guide](artifacts/M3/reviewer-guide.md)) |
+| M3 | Documentation and experimental baseline presentation | M2 accepted | in-review (repaired after the [review](reviews/M3.md) at `9df673f`; [artifact](artifacts/M3.md) §Repair; [reviewer guide](artifacts/M3/reviewer-guide.md)) |
 | M4 | Independent baseline verification | M2, M3 accepted; D-M1-3 decided | queued |
 | M5 | Merge and staging verification | M4 accepted; D-M1-1, D-M1-2 and D-M1-4 decided; the D-M1-1 history gate satisfied | queued |
 
@@ -102,3 +102,9 @@ Proposed and not queued: **MA, artifact reorganization** (post-merge, optional; 
 - M3 is in-review; M4–M5 queued; language work paused; C3 awaiting-human-review. All owner decisions remain open. A minor PR-title length choice is noted in the artifact.
 
 Independent M3 review at `2fa670a`: changes-requested for two README distinctions (Missing vs Inadmissible and the two NotApplicable reasons). M4–M5 remain queued.
+
+**2026-12-14 M3 repair** ([artifact §Repair](artifacts/M3.md#repair-2026-12-14)). F1 and F2 only, prose only.
+- **F1:** the README Overview and Evidence-and-uncertainty table now distinguish `Missing` (no relevant record, complete coverage) from `Inadmissible` (a relevant record fails admissibility), from a relevant gap (`InsufficientEvidence`, even beside a supporting or refuting record) and from `Conflicting`. The rows are labelled as isolated illustrations; causes can combine. `UnresolvedRevision` is explained as an S1 key status whose S1 causes flow into the result. The reviewer guide's invariant row is corrected.
+- **F2:** `NotApplicable / NOT_INDICATED` (I False) is distinguished from `NotApplicable / PREREQUISITE_UNSATISFIED` (P False; I True or Unknown), with R1-C07, R1-C09 and R1-C02 as controls.
+- **Verified:** GERD `missing`, `other-encounter`, `denied` and `conflicting` give Missing, Inadmissible, False and Conflicting (all exit 0). The reducer tests pass 79/79.
+- M3 is back in-review; M4–M5 queued; language work paused; C3 awaiting-human-review. The draft PR description is not published; its links and counts need refreshing before publication (review note).

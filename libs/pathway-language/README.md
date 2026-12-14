@@ -13,7 +13,7 @@ This page has two parts. **Part 1 (this guide)** explains what PPL is and how to
 **The engineering problem.** Pathway logic is usually spread across application code, so it is hard to answer questions like "why did this fire?", "what if the record is missing?" or "what else does this edit change?". PPL keeps the logic in one authored artifact, and the engine reports every result together with its reason:
 
 - **Evidence rules are declared, not implied.** Each `EvidenceQuery` names the record type, sources and value set it reads, which records are admissible, and which record content **establishes** or **refutes** its question.
-- **Missing is not negative.** If no admissible record exists, the answer is `Unknown(Missing)`, never False. False needs an explicit refuting record, such as a documented denial.
+- **Missing is not negative.** Absence of evidence is never treated as explicit negative evidence. With no relevant record at all and complete coverage, the answer is `Unknown(Missing)`, never False. A relevant record that fails an admissibility rule gives `Unknown(Inadmissible)` instead. False needs an explicit, admissible refuting record, such as a documented denial ([details](#evidence-and-uncertainty)).
 - **Unfinished authoring is not patient uncertainty.** A rule the author has not decided yet is an **authoring hole**. It stays a visible *marker* through evaluation and can never be filled by patient data or a provider answer.
 - **Results are traceable.** Each output names the records that support it (or the candidate records and causes when it is unresolved), and the program trace points to the JSON location that produced each value.
 - **Changes can be checked against predictions.** Because results come only from the authored program and the evidence, an engineer can predict the effect of an edit before running it, then compare. The accepted trials did this ([Changing PPL safely](#changing-ppl-safely)).
@@ -223,19 +223,22 @@ Each stage is specified in the proposed [evidence-query-to-predicate contract](.
 
 ## Evidence and uncertainty
 
-| Situation | Result | Why |
+**The principle:** absence of evidence is never treated as explicit negative evidence. The rows below are **illustrative, isolated scenarios**, each with one condition and everything else resolved (complete coverage, one admissible key, no other defect). Real inputs can combine conditions, and the causes are not mutually exclusive. An unresolved result carries every applicable cause under the accumulation and attribution rules of [EQ §4.2](../../docs/superpowers/records/pathway-language/evidence-query-to-predicate-contract.md#42-resolution) (`src/s6/base.ts`, `src/s6/causes.ts`). No single row describes every combination.
+
+| Isolated scenario | Result | Why |
 |---|---|---|
-| No admissible record | `Unknown(Missing)` | Absence of documentation is not documentation of absence. The `explicit-assertion-v0` policy never turns "no record" into False, even with complete coverage |
-| An explicit refuting record (for example, Denied) | `False`, supported by that record | Refutation is something a record says, so it can establish False |
-| Two admissible records that disagree | `Unknown(Conflicting)`, both listed as candidates | No authority, precedence, recency or ordering rule exists to pick one, and the engine does not invent one |
-| Records exist but are inadmissible (another encounter, a disallowed kind) | `Unknown(Inadmissible)` | They are not usable evidence, but they are not negatives either |
-| A declared source is not covered for this snapshot | `Unknown(InsufficientEvidence)` when the gap is relevant | An unread source could hold the deciding record |
-| Retracted or unresolvable history | `Unknown(Missing)` after a retraction; `UnresolvedRevision` causes for ambiguous history | S1 never picks a head arbitrarily |
+| No relevant record at all, complete coverage, nothing else unresolved (`try/gerd/scenarios/missing.json`) | `Unknown(Missing)`, no candidates | Absence of documentation is not documentation of absence. The `explicit-assertion-v0` policy never turns "no record" into False, even with complete coverage |
+| A relevant record exists but fails an admissibility rule, for example it belongs to another encounter (`other-encounter.json`) | `Unknown(Inadmissible)`, that record listed as a candidate | The record was seen but may not be used. This is not the same as no record, and not a negative |
+| An explicit, admissible refuting record (for example, Denied) with all other resolution requirements met (`denied.json`) | `False`, supported by that record | Refutation is something a record says, so it can establish False |
+| Supporting and refuting admissible records disagree (`conflicting.json`) | `Unknown(Conflicting)`, both listed as candidates | No authority, precedence, recency or ordering rule exists to pick one, and the engine does not invent one |
+| A relevant coverage gap: a declared source is not covered for this snapshot | `Unknown(InsufficientEvidence)` | An unread source could hold the deciding record. A relevant gap can prevent a Known result **even when an otherwise supporting or refuting record exists**. Example: the provider walkthrough's no-chart-coverage run, where an accepted answer record still gives `Unknown(InsufficientEvidence)` |
+| The only record was retracted (`retracted.json`) | `Unknown(Missing)` | A retracted key contributes no record, which is not a negative conclusion |
+| Revision history that S1 cannot resolve, for example two heads with no correction authority | `Unknown` with the causes S1 found, such as `Missing` or `Conflicting` (EA-083 gives both) | S1 never picks a head arbitrarily. **`UnresolvedRevision` is an S1 key status, not a cause.** Stage A causes are `Missing`, `Conflicting`, `Unavailable`, `Invalid`, `Inadmissible` and `InsufficientEvidence` (`Cause` in `src/execute/types.ts`). An `UnresolvedRevision` key carries S1 causes (`S1Cause`: `Missing`, `Conflicting` or `Invalid`, in `src/s1/types.ts`), which S4 and S6 carry into the evaluation result |
 | An accepted provider answer | Becomes one more record and is evaluated like any other. It can still give `Conflicting` or `InsufficientEvidence` | See [Provider assessment](#provider-assessment-experimental-harness) |
 | An authoring hole | `Marker[hole]` (preview only) | Incomplete authoring, not patient uncertainty. Normal compilation refuses it |
 | Malformed runtime input (for example, a bad episode binding) | A configuration error: `RawExecutionConfigurationError` or `RawPreviewConfigurationError`. The runner exits 3 | The input is wrong. It is never reported as Unknown |
 
-Unknown results carry their causes and candidate record IDs. The cause vocabulary is Stage A's (`Missing`, `Conflicting`, `Inadmissible`, `InsufficientEvidence` and others), and no new causes are introduced. **Limitation:** the S1 fork-fallback asymmetry (EA-083/EA-092) means S1 causes are faithful to the current contract but are not proven to capture every underlying conflict. Cause-driven behavior such as acquisition or conflict resolution must not be built on them until that is settled ([Limitations](#limitations)).
+Unknown results carry their causes and candidate record IDs. The cause vocabulary is Stage A's six causes listed above, and no new causes are introduced. Statuses such as S1's `UnresolvedRevision` or S4's `Unresolved` are stage results, not causes. **Limitation:** the S1 fork-fallback asymmetry (EA-083/EA-092) means S1 causes are faithful to the current contract but are not proven to capture every underlying conflict. Cause-driven behavior such as acquisition or conflict resolution must not be built on them until that is settled ([Limitations](#limitations)).
 
 ## Provider assessment (experimental harness)
 
@@ -327,8 +330,15 @@ Each output also prints the verbatim action text and `safety: NoChecksDeclared �
 
 **What these states mean:**
 - An **eligible candidate** (`Proposed`) means an ActionProposal exists. It does not mean authorized, ordered, delivered or performed, and none of those states exists.
-- **Unresolved** means base eligibility is Unknown; `unresolvedComponents` says which part.
-- **Not indicated** (`NotApplicable`) means the indication was established False.
+- **Unresolved** (`ELIGIBILITY_UNRESOLVED`) means base eligibility is Unknown and no earlier rule applied.
+- **`NotApplicable` has two reasons; read the reason, not just the disposition:**
+  - `NotApplicable / NOT_INDICATED`: the effective indication `I` is False.
+  - `NotApplicable / PREREQUISITE_UNSATISFIED`: a prerequisite is False, so `P` is False. The rules apply in order, so this needs `I` not False and `X` not True. The indication may then be True or **Unknown**.
+- **Accepted R1 cases:**
+  - R1-C07: `I` True, `P` False → `NotApplicable / PREREQUISITE_UNSATISFIED`, `unresolvedComponents: []`.
+  - R1-C09: `I` Unknown(Missing), `P` False → the same disposition and reason, while `unresolvedComponents: ["indication"]` still reports the unresolved indication.
+  - R1-C02, for contrast: `I` False → `NOT_INDICATED`.
+- **Disposition, reason, component results, base eligibility and `unresolvedComponents` are separate outputs.** An unresolved component does not by itself make the disposition `Unresolved`: R1-C09 is `NotApplicable`, and R1-C12 (Unknown indication with an established exclusion) is `Withheld / EXCLUSION_ESTABLISHED` with qualification `INDICATION_UNRESOLVED`.
 - **Incomplete authoring** is a marker, not a disposition.
 - The Recommendation's identity `{package, recommendation}` names the declaration. It is not a patient-specific instance or an approval.
 - **Clinical review and finalization are not implemented.**
