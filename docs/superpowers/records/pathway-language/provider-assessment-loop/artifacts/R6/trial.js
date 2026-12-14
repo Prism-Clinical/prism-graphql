@@ -33,6 +33,10 @@ const PROTECTED = [
   path.join(PA, 'artifacts/R1'), path.join(PA, 'artifacts/A1'), path.join(PA, '../corpus'), path.join(PA, '../programs'),
   path.join(LIB, 'try'),
 ].map(rel);
+// M4-F1: exactly these two tracked documentation files are exempt from the tracked-file comparison with
+// ACCEPTED_BASE. Neither is read by this trial or by the runner (M3 edited both after R5; see
+// merge-readiness/artifacts/M4-F1.md). Every other protected file, and untracked-file detection, is unchanged.
+const DOC_ONLY = [path.join(PA, '../corpus/README.md'), path.join(LIB, 'try/README.md')].map(rel);
 const PRE_EXECUTION = ['predictions.json', 'gerd-education.companion.ppl.json', 'uti-education.companion.ppl.json', 'scenarios', 'mapping.md'].map((f) => rel(path.join(HERE, f)));
 
 const EX = {
@@ -59,13 +63,13 @@ const problems = []; // non-prediction failures (exit 1)
 
 // ---------- 0. protected inputs equal the accepted base; pre-execution files equal their commit
 
-function gitUnchanged(commit, paths) {
-  const r = spawnSync('git', ['-C', REPO, 'diff', '--quiet', commit, '--', ...paths]);
+function gitUnchanged(commit, paths, exempt = []) {
+  const r = spawnSync('git', ['-C', REPO, 'diff', '--quiet', commit, '--', ...paths, ...exempt.map((p) => `:(top,literal,exclude)${p}`)]);
   const u = spawnSync('git', ['-C', REPO, 'ls-files', '--others', '--exclude-standard', '--', ...paths], { encoding: 'utf8' });
-  return r.status === 0 && u.stdout.trim() === '';
+  return r.status === 0 && u.status === 0 && u.stdout.trim() === ''; // any git failure counts as changed
 }
 function checkProtected(when) {
-  if (!gitUnchanged(ACCEPTED_BASE, PROTECTED)) problems.push(`${when}: protected inputs differ from ${ACCEPTED_BASE}: ${PROTECTED.join(', ')}`);
+  if (!gitUnchanged(ACCEPTED_BASE, PROTECTED, DOC_ONLY)) problems.push(`${when}: protected inputs differ from ${ACCEPTED_BASE}: ${PROTECTED.join(', ')}`);
   if (!gitUnchanged(PREDICTIONS_COMMIT, PRE_EXECUTION)) problems.push(`${when}: predictions/companions/scenarios/mapping differ from the pre-execution commit ${PREDICTIONS_COMMIT}`);
 }
 checkProtected('before');
