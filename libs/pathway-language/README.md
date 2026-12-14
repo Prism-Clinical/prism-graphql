@@ -1,8 +1,539 @@
 # @prism/pathway-language (experimental, nonclinical)
 
+> **Experimental and nonclinical.** This package is an engineering baseline for the Prism Pathway Language (PPL). It is not clinically validated, not approved for patient care, and not used by any Prism service. Every program and record in this package and its examples is fictional or a labelled synthetic exercise. A result is never a clinical recommendation.
+
+This page has two parts. **Part 1 (this guide)** explains what PPL is and how to run, read, change and verify it. **Part 2 ([Reference](#reference-detailed-implementation-notes))** keeps the detailed per-stage implementation notes and their history. You do not need Part 2 to get started.
+
+**Contents:** [Overview](#overview) · [Current status](#current-status) · [Quick start](#quick-start) · [How PPL works](#how-ppl-works) · [Reading a program](#reading-a-program) · [The evaluation pipeline](#the-evaluation-pipeline-s1s7) · [Evidence and uncertainty](#evidence-and-uncertainty) · [Provider assessment](#provider-assessment-experimental-harness) · [Recommendations](#recommendations) · [Capability matrix](#capability-matrix) · [Changing PPL safely](#changing-ppl-safely) · [Testing and CI](#testing-and-ci) · [Source map](#source-map) · [Known limitations](#known-limitations) · [Documentation map](#documentation-map)
+
+## Overview
+
+**What PPL is.** PPL is a small language for writing clinical pathway logic as explicit, inspectable rules, plus an engine that evaluates those rules against patient evidence. A pathway author writes a **program**: today, a JSON document (`*.ppl.json`). The compiler checks it, and the evaluator runs the compiled program against **runtime evidence**: fictional patient records, the encounter and episode context, and statements about which sources were completely read. The same evaluator runs every program. Nothing in the engine is specific to a diagnosis.
+
+**The engineering problem.** Pathway logic is usually spread across application code, so it is hard to answer questions like "why did this fire?", "what if the record is missing?" or "what else does this edit change?". PPL keeps the logic in one authored artifact, and the engine reports every result together with its reason:
+
+- **Evidence rules are declared, not implied.** Each `EvidenceQuery` names the record type, sources and value set it reads, which records are admissible, and which record content **establishes** or **refutes** its question.
+- **Missing is not negative.** If no admissible record exists, the answer is `Unknown(Missing)`, never False. False needs an explicit refuting record, such as a documented denial.
+- **Unfinished authoring is not patient uncertainty.** A rule the author has not decided yet is an **authoring hole**. It stays a visible *marker* through evaluation and can never be filled by patient data or a provider answer.
+- **Results are traceable.** Each output names the records that support it (or the candidate records and causes when it is unresolved), and the program trace points to the JSON location that produced each value.
+- **Changes can be checked against predictions.** Because results come only from the authored program and the evidence, an engineer can predict the effect of an edit before running it, then compare. The accepted trials did this ([Changing PPL safely](#changing-ppl-safely)).
+
+**What it does not claim.** PPL does not guarantee clinical correctness. The current subset cannot express every pathway, and not every edit is local. Passing the automated tests shows that the engine meets its engineering contracts, not that any rule is clinically valid. The GERD and UTI examples are synthetic exercises built from pinned source documents. They are not approved care plans.
+
+## Current status
+
+As of the M3 documentation baseline (2026-12-14, base `6d46757`):
+
+- **Implemented experimentally:**
+  - the first compiler subset, with preview compilation of authoring holes;
+  - the S1–S7 evidence pipeline for the one strict demonstration policy `explicit-assertion-v0`;
+  - program execution and preview from raw records, with one or more EvidenceQueries;
+  - query-level Need identity, plus single-query Need existence and deferral;
+  - a provider-assessment harness: response validation, conversion of an accepted answer to an evidence record, an immutable next snapshot, and reevaluation;
+  - one fixed **Education** Recommendation with a disposition reducer, in normal and preview execution.
+- **Accepted contract, not implemented:** episode-only admissibility ([R7](../../docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/R7.md)). Its implementation slices R8a and R8b are **paused**, so today's engine still applies its same-encounter and same-episode rules as authored.
+- **Not implemented:**
+  - the Need lifecycle and obligations;
+  - program-level Need materiality;
+  - acquisition and conflict resolution;
+  - Recommendation-level Needs;
+  - temporal rules or recency;
+  - clinical overrides;
+  - authentication and persistence;
+  - clinical review or finalization;
+  - any production integration.
+- **Human review:** the C3 human usability session is prepared but **awaiting a human participant**. No human feedback has been recorded.
+
+The [capability matrix](#capability-matrix) is the single detailed status table.
+
+## Quick start
+
+**Needs:** Node and npm, plus network access to the npm registry for `npm ci`. Nothing else: no database, Docker stack, Epic connection, Prism service or credentials. The package depends only on `canonicalize@2.1.0` at runtime, and `src/` imports nothing outside Node built-ins and that library.
+
+**Versions.** The package declares no `engines` field.
+- **Verified on 2026-12-14:** Node 20.20.0 (npm 10.8.2), Node 22.24.0 (npm 10.9.9) and Node 24.24.0 (npm 11.21.3). Every command below gave the same results on all three, from a clean clone.
+- **CI:** [PPL CI](../../.github/workflows/ppl-ci.yml) tests Node 22 and 24.
+- **Recommended for local work:** Node 24. It matches CI's validator and audit jobs, and the canonicalization cross-check needs Node ≥ 22 ([Testing and CI](#testing-and-ci)).
+- Node 18 has not been verified.
+
+**Run everything below from `libs/pathway-language`** (from the repository root: `cd libs/pathway-language`).
+
+| Step | Command | What to expect |
+|---|---|---|
+| Install | `npm ci` | Installs the locked dependencies (about 281 packages, all but one development-only) |
+| Typecheck | `npm run typecheck` | `tsc --noEmit`, no output, exit 0 |
+| Build | `npm run build` | Compiles `src/` to `dist/` (gitignored), exit 0. Needed only for code that `require`s `dist/` directly; `try:ppl` builds by itself |
+| Test | `npm test` | The complete Jest suite, exit 0. At base `6d46757`: 43 suites, 1,795 tests, about 10 s. Counts grow as tests are added |
+
+**Evaluate a complete program from raw records.** `try:ppl` rebuilds the package (about 2 s) and then runs it, so the output is never stale. `-s` hides npm's banner.
+
+```bash
+npm run -s try:ppl -- --program try/programs/schematic.ppl.json --scenario try/scenarios/established.json
+```
+
+Expected (exit 0), excerpt:
+
+```text
+Compile:  Compiled, 0 diagnostics
+Authoring: complete (no holes)
+
+Findings
+  f.demo  True: the Finding is established by this scenario
+    supporting: s1/r1@1
+
+Queries
+  q.demo  Known(true)  supporting: s1/r1@1
+```
+
+Swap the scenario to see the other outcomes. Each one exits 0, because an Unknown result is a valid evaluation, not an error.
+
+| Scenario | `f.demo` | Why |
+|---|---|---|
+| `try/scenarios/refuted.json` | `False` | One current Denied record: an explicit refutation |
+| `try/scenarios/missing.json` | `Unknown(Missing)` | No record. Complete coverage still does not turn absence into False |
+| `try/scenarios/conflicting.json` | `Unknown(Conflicting)` | Affirmed in `s1`, Denied in `s2`, both admissible. Both are listed as candidates |
+
+**Preview an incomplete program.** `schematic-preview.ppl.json` adds a second query, `q.alt`, whose `establishes` rule is the authoring hole `H-ALT-EST`.
+
+```bash
+npm run -s try:ppl -- --program try/programs/schematic-preview.ppl.json --scenario try/scenarios/refuted.json --preview
+```
+
+The result is exit 0: `f.demo False` (it does not read `q.alt`) and `f.both Marker[H-ALT-EST]`. For `q.alt`, stages S1–S5 ran but no S6 result was produced. **The same command without `--preview` exits 1, and this is intentional.** Compilation is refused with `UNRESOLVED_AUTHORING_HOLE at /nodes/1/contract/establishes/hole` and nothing runs.
+
+**Get structured output.** Add `--json` to any `try:ppl` command. The result is one JSON object with `runner`, `program`, `scenario`, `mode`, `compile` and `execution`. For example, `execution.outputs["f.demo"]` is `{"status":{"value":"True"},"supportingEvidenceIds":[{"revision":{"source":"s1","localId":"r1","revision":"1"}}]}`.
+
+**Runner exit codes:**
+- **0:** evaluated, including Unknown results and previews with markers.
+- **1:** the compiler refused the program.
+- **2:** usage, file or JSON error.
+- **3:** the engine rejected the runtime input (a configuration error, never patient uncertainty).
+- **70:** internal defect.
+
+[try/README.md](try/README.md) has the scenario format, every option and guided exercises.
+
+**Use it from code** (after `npm run build`, from `libs/pathway-language`). This calls the same public functions the runner uses:
+
+```js
+const fs = require('node:fs');
+const ppl = require('./dist');
+
+const compiled = ppl.experimentalCompile(JSON.parse(fs.readFileSync('try/programs/schematic.ppl.json', 'utf8')));
+if (compiled.outcome !== 'Compiled') throw new Error(JSON.stringify(compiled.diagnostics));
+
+const s = JSON.parse(fs.readFileSync('try/scenarios/established.json', 'utf8'));
+const result = ppl.experimentalExecuteFromRawRecords(compiled.package, {
+  subject: s.context.subject,
+  contextEpisode: s.context.episode,
+  contextEncounter: s.context.encounter,
+  revisions: s.records,
+  retractions: s.retractions,
+  snapshot: { id: s.snapshot, coverage: s.coverage, failures: s.failures, rejectedItems: s.rejectedItems },
+});
+console.log(JSON.stringify(result.outputs['f.demo'])); // same value as the --json example above
+```
+
+## How PPL works
+
+```mermaid
+flowchart LR
+  P["Authored program<br/>*.ppl.json"] -->|"experimentalCompile<br/>or experimentalCompilePreview"| C["CompiledPackage<br/>or PreviewPackage<br/>(holes kept as markers)"]
+  I["Runtime input<br/>subject, episode and encounter context,<br/>raw record revisions and retractions,<br/>snapshot: coverage, failures, rejected items"] --> Q
+  C --> Q["Each EvidenceQuery:<br/>S1–S6 over the runtime input"]
+  Q -->|"query evidence"| D["S7: Decision<br/>True / False / Unknown(causes)"]
+  D --> E["Program expressions<br/>applicability, Predicates"]
+  E --> F["Findings"]
+  E --> R["Education Recommendations<br/>(disposition reducer)"]
+  Q -.->|"separate entry point:<br/>experimentalQueryNeed"| N["Query Need<br/>(none / evidence / deferred)"]
+```
+
+1. **Compile.** `experimentalCompile` checks the program against the first compiler subset and returns a `CompiledPackage`, or diagnostics with JSON Pointers. Any authoring hole refuses normal compilation. `experimentalCompilePreview` accepts the holes and keeps each as a marker in a `PreviewPackage`, which can never be published.
+2. **Evaluate the evidence.** For each EvidenceQuery, the evaluator runs stages S1–S6 over the runtime input and produces `Evidence<Boolean>`: either `Known(value, supporting records)` or `Unresolved(causes, candidate records)`.
+3. **Project.** S7 turns that evidence into a three-valued `Decision`: True, False or Unknown with the same causes.
+4. **Execute the program.** Predicates, the applicability predicate and `all(...)` combine Decisions with Kleene logic. Findings report a status, and Recommendations pass through the disposition reducer.
+5. **Needs** are computed by a separate, query-bound entry point (`experimentalQueryNeed`). Program execution does not emit them. The provider-assessment harness uses that entry point.
+
+The compiled program and the runtime evidence stay separate. The same compiled package can be evaluated against any number of inputs, and the evaluator never changes the program.
+
+## Reading a program
+
+The complete executable source for this walkthrough is [try/programs/schematic.ppl.json](try/programs/schematic.ppl.json), a copy of the accepted [schematic-demo-finding.ppl.json](../../docs/superpowers/records/pathway-language/programs/schematic-demo-finding.ppl.json). Programs are JSON. There is no textual syntax parser, visual editor or authoring interface. The format is the proposed source format of the [first-program contract](../../docs/superpowers/records/pathway-language/first-program-implementation-contract.md), not a finalized schema.
+
+| Part | In the schematic program | Meaning |
+|---|---|---|
+| Package identity | `"package": {"id": "schematic.demo-finding", "state": "Draft", "nonclinical": true}` | The package ID is part of every output's identity and every Need key |
+| Value set | `"valueSets": {"demo-vs/item-x@1": {"expansion": [{"system": "demo-cs", "code": "item-x"}], ...}}` | A pinned, flat expansion. S2 checks membership against it. There is no terminology service |
+| Applicability | `"applicability": {"kind": "Predicate", "expr": {"all": []}}` | Required. Here it is unconditional (an empty `all` is True), written explicitly |
+| EvidenceQuery | `{"id": "q.demo", "kind": "EvidenceQuery", "output": "Evidence<Boolean>", "contract": {...}}` | One question answered from records |
+| Record type and sources | `"retrieve": {"type": "demo-model/DemoAssessment@0.1", "sources": ["s1", "s2"], "valueSet": "demo-vs/item-x@1"}` | Which fictional records are read, from which sources. Records from other sources are outside the envelope |
+| Correction authority | `"corrections": {"authority": "demo-policy/same-source-amend@1"}` | The one supported schematic rule for who may amend a record |
+| Admissibility | `"admissible": {"episode": {"eq": [...]}, "encounter": {"eq": [...]}, "assertionKind": {"in": ["ClinicianDocumented", "PatientReport"]}}` | Which candidate records may be used at all: same episode, same encounter, an allowed kind |
+| Policy | `"policy": "explicit-assertion-v0"` | The one implemented resolution policy |
+| Establishing / refuting criteria | `"establishes": {"eq": [{"field": ["c", "assertion"]}, {"enum": "AssertionValue.Affirmed"}]}`, `"refutes"`: the same with `Denied` | What a record must say to count for or against the question. `obligations: [{"disjoint": ["establishes", "refutes"]}]` makes the compiler reject overlapping criteria |
+| Predicate | `{"id": "p.demo", "kind": "Predicate", "expr": {"evidenceValue": {"ref": "q.demo"}}}` | Projects the query's evidence to a Decision |
+| Finding | `{"id": "f.demo", "kind": "Finding", "status": {"all": [{"ref": "applicability"}, {"ref": "p.demo"}]}, "label": "..."}` | A named, labelled result. It performs no action |
+| Recommendation | Not in this program. See [Recommendations](#recommendations) | One fixed Education action kind |
+
+The terms used throughout:
+
+| Term | What it is |
+|---|---|
+| **Evidence** | `Evidence<Boolean>` for one query: `Known(value, supportingEvidenceIds, provenance)` or `Unresolved(causes, candidateEvidenceIds)` |
+| **Decision** | The three-valued projection of evidence or of an expression: True, False or Unknown(causes) |
+| **Finding** | A named program output whose status is a Decision. False means only "not established" |
+| **Recommendation** | A named Education action whose disposition (`Proposed`, `NotApplicable`, `Withheld`, `Unresolved`) is computed from its indication, prerequisites and exclusions. Never approval |
+| **Need** | A query-level statement that evidence for one query is currently unresolved, with a stable key. It is not a question, a task or a request |
+| **Authoring hole** | `{"hole": {"id", "type", "explains"}}` written in place of an undecided rule. It previews as `Marker[id]`, blocks normal compilation and is never patient uncertainty |
+
+**Pseudocode, not PPL**, for what this program computes:
+
+```text
+f.demo = applicability AND evidenceValue(q.demo)
+q.demo = for DemoAssessment records about item-x from s1/s2, admissible in this episode and encounter:
+         Known(true) if the current record is Affirmed, Known(false) if Denied, otherwise Unresolved(causes)
+```
+
+To author a variation, copy a program and scenario and edit them. [try/README.md §Exercises](try/README.md#exercises) walks through changing an assertion, swapping criteria, removing evidence and adding a hole, with the expected result of each.
+
+## The evaluation pipeline (S1–S7)
+
+Each stage is specified in the proposed [evidence-query-to-predicate contract](../../docs/superpowers/records/pathway-language/evidence-query-to-predicate-contract.md) (*EQ* below) and checked by the conformance fixtures and the named tests. The stage names are the contract's.
+
+| Stage | Purpose | Input → output | Example of what can go wrong | Code | Contract · tests |
+|---|---|---|---|---|---|
+| **S1** Revision history | Resolve each record key's revisions, amendments and retractions | Raw revisions and retractions → per key `Current`, `Retracted`, `NoRecord` or `UnresolvedRevision` | Two heads that the authority rule cannot order give `UnresolvedRevision` with an active `Fork`, never a guess | `src/s1/` | [EQ §2.1](../../docs/superpowers/records/pathway-language/evidence-query-to-predicate-contract.md#21-s1-revision-history-deterministically) · `s1.test.ts` |
+| **S2** Candidate identification | Decide whether each current revision is about the query's concept | Revision → candidacy `InDomain`, `OutOfDomain` or `Unresolved` | A code absent from the pinned expansion is out of domain. A malformed code is unresolved, not out of domain | `src/s2/` | [EQ §2.3](../../docs/superpowers/records/pathway-language/evidence-query-to-predicate-contract.md#23-s2-concept-presence-identifier-syntax-and-membership) · `s2.test.ts` |
+| **S3** Admissibility | Apply the authored encounter, episode and `assertionKind` rules to each possible revision | Possibility → `Admissible`, `Inadmissible` or unresolved, with each rule's outcome | A record from another encounter `DoesNotMatch`, so it is inadmissible, not a negative. A record with no encounter is `Unresolved{Missing}` | `src/s3/` | [EQ §2.4–§2.7](../../docs/superpowers/records/pathway-language/evidence-query-to-predicate-contract.md#24-s3-the-encounter-rule-on-its-own) · `s3-*.test.ts` |
+| **S4** Selection | Choose the usable revision per key | S1–S3 per key → `Selected`, `Unresolved`, `Inadmissible`, `OutOfDomain`, `Retracted` or `NoRecord` | Unresolved history whose alternatives are all inadmissible stays `Unresolved` (EA-126, EA-127) | `src/s4/`, `src/bound.ts` | [EQ §2.8](../../docs/superpowers/records/pathway-language/evidence-query-to-predicate-contract.md#28-s4-selection) · `s4-*.test.ts` |
+| **S5** Criteria and classification | Evaluate `establishes` and `refutes` per record, classify it, and list a key's possible classes | Selected possibility → criterion values, then class `Supporting`, `Refuting`, `NonInformative` or `Unclassified` | A record that satisfies neither criterion is `NonInformative`. An absent field is Unknown, not False | `src/s5/` | [EQ §3.5–§3.7](../../docs/superpowers/records/pathway-language/evidence-query-to-predicate-contract.md#35-s5-per-record-criterion-evaluation-one-possibility) · `s5-*.test.ts` |
+| **S6** Evidence resolution | Coverage gaps and their relevance; the base result; materiality of unresolved records; cause union and attribution; the final `Evidence<Boolean>` | S4/S5 results + snapshot → `Evidence<Boolean>` with an S6 trace | A relevant uncovered source gives `InsufficientEvidence`. Affirmed and Denied together give `Conflicting`, never "latest wins" | `src/s6/` | [EQ §4.1–§4.2, §5.1](../../docs/superpowers/records/pathway-language/evidence-query-to-predicate-contract.md#4-one-strict-demonstration-policy-explicit-assertion-v0) · `s6-*.test.ts` |
+| **S7** Decision | Project the query's evidence to a Decision | `Evidence<Boolean>` → True / False / Unknown(causes) | `Unresolved` becomes `Unknown` with the same causes and candidates. No default value is introduced | `src/s7/` | [EQ §5.2](../../docs/superpowers/records/pathway-language/evidence-query-to-predicate-contract.md#52-projection-to-decision-s7) · `s7-decision.test.ts` |
+
+**One record through the pipeline.** This uses scenario `try/scenarios/established.json` (the input of fixture EA-001). The S1–S5 values were observed with the stage entry points `experimentalSelectForQuery` and `experimentalClassifyRecord`; the runner prints only the final result and the S6 summary for a complete query.
+
+| Stage | `s1/r1@1`: Affirmed, ClinicianDocumented, episode E1, encounter N1, code `item-x` |
+|---|---|
+| S1 | One revision, no amendment or retraction → current revision `s1/r1@1` |
+| S2 | `demo-cs#item-x` is in `demo-vs/item-x@1` → `InDomain` |
+| S3 | episode `Matches` (E1 = E1), encounter `Matches` (N1 = N1), assertionKind `Matches` → `Admissible` |
+| S4 | → `Selected` |
+| S5 | establishes `True`, refutes `False` → `Supporting` |
+| S6 | Coverage `Complete` for `s1` and `s2`, no relevant gap → `Known(true, [s1/r1@1])` |
+| S7 and program | `p.demo` True → `f.demo = all(True, True)` = **True**, supported by `s1/r1@1` |
+
+## Evidence and uncertainty
+
+| Situation | Result | Why |
+|---|---|---|
+| No admissible record | `Unknown(Missing)` | Absence of documentation is not documentation of absence. The `explicit-assertion-v0` policy never turns "no record" into False, even with complete coverage |
+| An explicit refuting record (for example, Denied) | `False`, supported by that record | Refutation is something a record says, so it can establish False |
+| Two admissible records that disagree | `Unknown(Conflicting)`, both listed as candidates | No authority, precedence, recency or ordering rule exists to pick one, and the engine does not invent one |
+| Records exist but are inadmissible (another encounter, a disallowed kind) | `Unknown(Inadmissible)` | They are not usable evidence, but they are not negatives either |
+| A declared source is not covered for this snapshot | `Unknown(InsufficientEvidence)` when the gap is relevant | An unread source could hold the deciding record |
+| Retracted or unresolvable history | `Unknown(Missing)` after a retraction; `UnresolvedRevision` causes for ambiguous history | S1 never picks a head arbitrarily |
+| An accepted provider answer | Becomes one more record and is evaluated like any other. It can still give `Conflicting` or `InsufficientEvidence` | See [Provider assessment](#provider-assessment-experimental-harness) |
+| An authoring hole | `Marker[hole]` (preview only) | Incomplete authoring, not patient uncertainty. Normal compilation refuses it |
+| Malformed runtime input (for example, a bad episode binding) | A configuration error: `RawExecutionConfigurationError` or `RawPreviewConfigurationError`. The runner exits 3 | The input is wrong. It is never reported as Unknown |
+
+Unknown results carry their causes and candidate record IDs. The cause vocabulary is Stage A's (`Missing`, `Conflicting`, `Inadmissible`, `InsufficientEvidence` and others), and no new causes are introduced. **Limitation:** the S1 fork-fallback asymmetry (EA-083/EA-092) means S1 causes are faithful to the current contract but are not proven to capture every underlying conflict. Cause-driven behavior such as acquisition or conflict resolution must not be built on them until that is settled ([Limitations](#limitations)).
+
+## Provider assessment (experimental harness)
+
+The harness lets a synthetic "provider" answer one authored question and shows how the answer changes the evaluation. **It is an engineering harness, not a provider workflow:** there is no authentication (authority comes from a local actor file), no real provider, patient or EHR, no persistence beyond a directory you choose, and no acquisition orchestration. Full instructions: [try/assess/README.md](try/assess/README.md).
+
+**The loop** (from `libs/pathway-language`; each command rebuilds first):
+
+```bash
+STATE=$(mktemp -d)/gerd     # disposable trial state
+npm run -s try:ppl -- request --program try/gerd/synthetic.ppl.json --scenario try/assess/start.json --query q.demo --request-id req-g-1 --state "$STATE"
+# edit "$STATE/response.json": set "answer" to "affirmed"
+npm run -s try:ppl -- respond --program try/gerd/synthetic.ppl.json --state "$STATE" --response "$STATE/response.json" --actor try/assess/actor.json --next-snapshot snap-2 --chart-statements try/assess/chart-snap-2.json
+# run the identical respond command again
+```
+
+Observed on 2026-12-14 (the `s-assess` record ID is shortened here):
+
+1. **`request`, exit 0.** It evaluates the starting snapshot: `f.demo Unknown(Missing)` and `Need (current, q.demo): evidence Need [Missing]`. Because the query has an authored `assessment` question, the runner prints it with `Answers: affirmed | denied`, writes a request bound to that Need and question, and creates the state directory. It contains `registry.json`, `requests.json`, `response.json` and `snapshots/snap-1.json`.
+2. **First `respond`, exit 0.** The response is validated, then accepted: `recorded assertion Affirmed: a provider answer, not a Finding`. The answer becomes a ClinicianDocumented record on the answer channel `s-assess`, a new immutable snapshot is written (`snap-1 → snap-2`), and the program is reevaluated: `f.demo Unknown(Missing) → True`, supported by `s-assess/…@1`. The Need line reads `evidence Need [Missing] → none (current)`. That is the current evaluation, not a recorded "satisfied" event.
+3. **Identical `respond` again, exit 4.** The result is `duplicate`: already recorded in `snap-2`, and no record or snapshot is added.
+
+**Why it is built this way:**
+- **A Need is not a question.** A request is possible only when the query has a current evidence Need **and** an authored question. A program with authoring holes never issues or answers requests: `try/gerd/source-preview.ppl.json` is refused with exit 1.
+- **Binding.** The request records the Need key (package-qualified query, contract digest, subject, episode and encounter), the question's descriptor digest and the request ID. A response whose binding names another subject or query is `rejected: BindingMismatch`. Responding with an edited contract gives `StaleContract`, and an edited question gives `StaleDescriptor`.
+- **Validation before evidence.** Only the exact tokens are accepted (`"maybe"` is `rejected: AnswerNotInDescriptor`), and an envelope with an unknown member is `malformed: UnexpectedMember`. Rejected and malformed responses exit 4 and write nothing.
+- **An answer is evidence, not a result.** The answer is stored as a record with provenance, and the Finding comes only from the program's own `establishes`/`refutes` criteria. So existing evidence can still disagree with it. Starting from a chart Affirmed record with an uncovered source ([C1 `w5-snap-1.json`](../../docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/C1/w5-snap-1.json)), the answer `denied` is accepted and the result is `Unknown(InsufficientEvidence) → Unknown(Conflicting)`.
+- **Coverage still matters.** With `--chart-statements try/assess/no-chart-snap-2.json` (no new chart coverage), the answer is accepted but `f.demo` becomes `Unknown(InsufficientEvidence)` and the Need stays open. Old chart coverage is never copied forward.
+- **Outcomes:**
+  - `accepted` (exit 0);
+  - `duplicate`, the identical response again (exit 4);
+  - `rejected`: authority, binding, token, stale question or contract, or a reused response ID with different content (exit 4);
+  - `malformed`, an invalid envelope (exit 4);
+  - tampered trusted state (exit 3).
+
+  There is no refusal or "unable to assess" answer. Such an answer is rejected, never turned into a result.
+
+**Same answer, different programs.** The GERD and UTI companions map the answer tokens identically (`affirmed` → Affirmed, `denied` → Denied), but their authored criteria have opposite polarity:
+
+| Answer | GERD companion `try/gerd/synthetic.ppl.json` | UTI companion [`A1/uti-synthetic.ppl.json`](../../docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/A1/uti-synthetic.ppl.json) |
+|---|---|---|
+| `affirmed` | `f.demo Unknown(Missing) → True` | `f.demo Unknown(Missing) → False` |
+| `denied` | `f.demo Unknown(Missing) → False` | `f.demo Unknown(Missing) → True` |
+
+All four runs were observed on 2026-12-14, each with the recorded assertion shown verbatim and each repeated respond reported as `duplicate`. The answer never sets the Finding directly.
+
+## Recommendations
+
+One Recommendation kind exists: a fixed **Education** action, as specified in the accepted [R1 contract](../../docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/R1.md) and implemented in R2 (compiler), R3 (reducer), R4 (normal execution) and R5 (preview).
+
+| Component | Meaning |
+|---|---|
+| `action` | `{kind: "Education", text, cites?}`, carried verbatim and never inspected by the engine |
+| Applicability `A` | The program's required applicability, bound by the compiler: effective indication `I = all(A, indication)` |
+| `indication` | The local indication: a complete Decision expression, or one whole hole |
+| `prerequisites` `P` | `all(...)` of a group (an authored `[]` is True), or one whole hole |
+| `exclusions` `X` | `any(...)` of a group (an authored `[]` is False), or one whole hole |
+| `baseEligibility` | `all(I, P, not X)`: a value and causes only |
+| `safety` | `{policy: "nonclinical-no-safety-checks@0"}` gives `NoChecksDeclared`. **No safety assessment ran; no declared checks does not mean safe.** It can also be a `SafetyRequirement` hole |
+| `review` | `"clinician_required"`. The output says `reviewRequirement: "Clinician"` and `finalization: "NotSupported"` |
+| `disposition` | `{value, reason, qualifications}` from the reducer below |
+| `unresolvedComponents` | Which of indication, prerequisites and exclusions are Unknown |
+| Evidence and trace | `indication`, `prerequisites` and `exclusions` carry supporting or candidate IDs. The trace adds `<id>.indication`, `.prerequisites`, `.exclusions`, `.baseEligibility` and `.disposition` with JSON Pointers, and `.disposition` names the Stage A row |
+
+**Disposition rules** (R1 §3, applied in order):
+
+| Condition | `disposition` / `reason` |
+|---|---|
+| `I` False | `NotApplicable` / `NOT_INDICATED` |
+| `I` not False and `X` True | `Withheld` / `EXCLUSION_ESTABLISHED`, with qualification `INDICATION_UNRESOLVED` when `I` is Unknown |
+| `P` False | `NotApplicable` / `PREREQUISITE_UNSATISFIED` |
+| base eligibility Unknown | `Unresolved` / `ELIGIBILITY_UNRESOLVED` |
+| base eligibility True | `Proposed` / `ELIGIBLE` |
+
+**Observed with the R6 GERD companion** (from `libs/pathway-language`; replace `<scenario>` with one of the files named below):
+
+```bash
+npm run -s try:ppl -- --program ../../docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/R6/gerd-education.companion.ppl.json \
+  --scenario ../../docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/R6/scenarios/gerd/<scenario>
+```
+
+| Scenario | Output (exit 0) |
+|---|---|
+| `affirmed.json` | `Proposed / ELIGIBLE`; I True, P True, X False, base True |
+| `denied.json` | `NotApplicable / NOT_INDICATED`; I False |
+| `conflicting.json` | `Unresolved / ELIGIBILITY_UNRESOLVED`; I `Unknown(Conflicting)` |
+| `other-encounter.json` | `Unresolved / ELIGIBILITY_UNRESOLVED`; I `Unknown(Inadmissible)` |
+
+Each output also prints the verbatim action text and `safety: NoChecksDeclared …; review: Clinician; finalization: NotSupported`.
+
+**What these states mean:**
+- An **eligible candidate** (`Proposed`) means an ActionProposal exists. It does not mean authorized, ordered, delivered or performed, and none of those states exists.
+- **Unresolved** means base eligibility is Unknown; `unresolvedComponents` says which part.
+- **Not indicated** (`NotApplicable`) means the indication was established False.
+- **Incomplete authoring** is a marker, not a disposition.
+- The Recommendation's identity `{package, recommendation}` names the declaration. It is not a patient-specific instance or an approval.
+- **Clinical review and finalization are not implemented.**
+
+**Normal and preview boundaries:**
+- Normal compilation refuses any hole.
+- In preview, each component is evaluated where its own inputs are complete and is a `{marker: {holes}}` where they are not. A decisive value never removes a marker, and a safety hole gives a marked disposition, never `NoChecksDeclared`.
+- The R1 GERD **sketch** keeps the source's open questions as holes, so in supplied preview every component is a marker. Observed: indication `H-EDU-INDICATION, H-SCOPE`, prerequisites `H-EDU-PREREQUISITES`, exclusions `H-EDU-EXCLUSIONS`, safety `H-EDU-SAFETY`, and a disposition marked by all five.
+- The sketches have no EvidenceQuery, so they preview only through supplied results (`experimentalExecutePreviewWithSuppliedQueryResults`). `try:ppl --preview` rejects them with exit 3, "the package has 0" queries.
+- Partially holed Recommendations are covered by `recommendation-preview.test.ts`.
+
+**Sketches versus companions.**
+- The [R1 sketches](../../docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/R1/) quote one action line from each source and leave its meaning open.
+- The [R6 companions](../../docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/R6/) keep the same text and citation but replace the holes with **labelled trial assumptions** (A-* in [R6 mapping.md](../../docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/R6/mapping.md)) so they can run.
+- Those assumptions are not clinical interpretation.
+- The [R6 walkthrough](../../docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/R6/walkthrough.md) follows both examples from source sentence to disposition.
+
+## Capability matrix
+
+This is the authoritative implementation-status table. **Implemented** means implemented and verified *within the experimental subset*, by the named code, tests and accepted reviews. It never means clinically approved or production-ready.
+
+| Capability | Status | Evidence |
+|---|---|---|
+| Program compilation (first subset) | Implemented | `experimentalCompile`, `src/compile/`; `compile.test.ts`, `program-examples.test.ts`; [first-program contract](../../docs/superpowers/records/pathway-language/first-program-implementation-contract.md) I1 |
+| Preview compilation | Implemented | `experimentalCompilePreview`; same tests; I1 |
+| Authoring holes | Implemented for whole positions only | For example: a whole applicability expression, a whole criterion or query contract, a Finding attribute, a whole Recommendation component. A hole inside an expression is a compile error (I1; R1 §2) |
+| Execution over supplied query results | Implemented | `experimentalExecuteWithSuppliedQueryResults` and the preview variant; `execute.test.ts`; I2 |
+| Raw-record execution | Implemented | `experimentalExecuteFromRawRecords`; `raw-execution.test.ts`; I6 |
+| Raw-record preview | Implemented | `experimentalExecutePreviewFromRawRecords`; `raw-preview*.test.ts`; I6 |
+| Multiple EvidenceQueries | Implemented | `raw-multi-query*.test.ts`; PPL-07a–d, PPL-08a–c. Zero-query raw execution is rejected |
+| Revision and retraction handling (S1) | Implemented, with a known limitation | One schematic authority rule; the EA-083/EA-092 fork-fallback asymmetry is accepted and retained |
+| Evidence coverage and gaps (S6) | Implemented | `src/s6/gaps.ts`; `s6-gaps.test.ts`; EQ §4.1 |
+| Same-encounter admissibility | Implemented (one rule shape) | `src/s3/encounter.ts`; `s3-encounter.test.ts`; EQ §2.4 |
+| Same-episode admissibility | Implemented (one rule shape) | `src/s3/episode.ts`; `s3-episode.test.ts`; EQ §2.5 |
+| `assertionKind` admissibility | Implemented (`in` over pinned kinds) | `src/s3/assertion-kind.ts`; EQ §2.6 |
+| Episode-only admissibility | **Contract accepted; implementation not started** | [R7](../../docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/R7.md), accepted with D-R7-1..4 provisional. R8a and R8b are paused. Not available today |
+| Evidence-to-Decision projection (S7) | Implemented | `experimentalQueryDecision`; `s7-decision.test.ts` |
+| Need identity (contract digest and Need key) | Implemented | `experimentalNeedIdentity`; `identity.test.ts`; [need-identity proposal](../../docs/superpowers/records/pathway-language/need-identity-proposal.md) §1–§4 |
+| Query-level Needs (single-query existence and deferral) | Partially implemented | `experimentalQueryNeed`; `query-need.test.ts`. Gives none, evidence or deferred. No obligations |
+| Need lifecycle, obligations, fulfillment, program-level materiality | Proposed; not implemented | I7 sub-slices in the first-program contract §8 |
+| Provider assessment: response validation | Implemented (harness) | `experimentalValidateAssessmentResponse`; `assessment-validate.test.ts`; B4 |
+| Provider assessment: evidence conversion | Implemented (harness) | `experimentalConvertAcceptedAssessment`; `assessment-record.test.ts`; B5 |
+| Provider assessment: next snapshot | Implemented (harness) | `experimentalNextAssessmentInput`; `assessment-snapshot.test.ts`; B6 |
+| Provider assessment: reevaluation | Implemented (harness) | `experimentalReevaluateAssessmentTransition`; `assessment-reevaluation.test.ts`; B7. Runner: B8 |
+| Findings | Implemented | Status, label, heading, cites; program trace |
+| Education Recommendations | Implemented (one fixed action kind) | `src/recommendation.ts`; `compile-recommendation.test.ts`, `recommendation-reducer.test.ts`, `recommendation-execution.test.ts`; R2–R4 |
+| Recommendation preview | Implemented | `recommendation-preview.test.ts`; R5 |
+| Recommendation-level Needs | Not supported | R1 §3: the contract adds no Needs |
+| Acquisition and conflict resolution | Not supported | Blocked on cause completeness (EA-083/EA-092) |
+| Temporal rules and recency | Not supported | No clock and no recency rule in this subset |
+| Clinical overrides or precedence | Not supported | No authority or precedence policy beyond S1's correction rule |
+| Authentication and persistence | Not supported | The harness uses an unauthenticated actor file and plain JSON files |
+| Production service integration | Not supported | No consumer outside this package ([M1](../../docs/superpowers/records/pathway-language/merge-readiness/artifacts/M1.md)) |
+| Clinical review and approval | Not supported | `finalization: "NotSupported"`. No clinical question in the GERD or UTI material has been adjudicated |
+| Human usability validation | Prepared; awaiting a human participant | [C3](../../docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/C3.md) is `awaiting-human-review` |
+| Textual syntax, visual editor, serialized IR | Not supported | JSON source only. No stable IR, manifest, signing or persistence |
+
+## Changing PPL safely
+
+**Find the governing source of a behavior.**
+1. Run the case with `--json` and read the trace: each entry names the JSON Pointer that produced it, and the `because` text names the rule.
+2. Find the stage in [the pipeline table](#the-evaluation-pipeline-s1s7), then its contract section and its tests.
+3. Conformance fixtures `EA-*` in [explicit-assertion-v0](../../docs/superpowers/records/pathway-language/conformance/explicit-assertion-v0/README.md) pin expected stage facts and evidence. `fixtures.test.ts` runs them against the engine.
+
+**Know which kind of change you are making:**
+
+| Change | Example | What has to happen |
+|---|---|---|
+| Specification | Changing what S6 does with a relevant gap | A contract revision and review first. Fixtures and tests follow the contract, never the reverse |
+| Implementation correction | The engine violates an unchanged contract | Fix the code. Add a regression test that fails before the fix. Keep the fixtures unchanged |
+| Authored pathway logic | Editing a program's sources, criteria or admissibility | Predict the effect, run it, compare. Program identities and digests change as below |
+| Example or trial assumption | Editing a companion's labelled `A-*` assumption | Keep the source sketch unchanged. Label the assumption, and do not present it as clinical meaning |
+
+**Identity and digests.** A Need key includes a **contract digest** computed from the query's executable contract ([need-identity proposal](../../docs/superpowers/records/pathway-language/need-identity-proposal.md)).
+- Editing a contract member, such as sources or criteria, changes the digest.
+- Editing non-executable text (labels, `sourceStatus`, rationale) does not.
+- A response bound to an old digest is rejected as `StaleContract`. This documentation adds no versioning policy.
+
+**A demonstrated example** ([C2](../../docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/C2.md)). The C2 edit removed `s2` from the GERD companion's `q.demo` `retrieve.sources`; the edited copy is [`C2/gerd-sources-edit.ppl.json`](../../docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/C2/gerd-sources-edit.ppl.json). The prediction was that only scenarios with an `s2` record would change. Rerun on 2026-12-14 over the nine chart scenarios in `try/gerd/scenarios/`:
+
+| Scenario | Original | Edited |
+|---|---|---|
+| `conflicting.json` (Affirmed `s1`, Denied `s2`) | `Unknown(Conflicting)` | **`True`**: the `s2` record is now outside the envelope |
+| The other eight (affirmed, corrected, denied, missing, other-encounter, other-episode, patient-report, retracted) | unchanged | unchanged |
+
+- **C2 in full:** 186 checks; 171 matched their prediction, and 15 mismatches were all explained by one harness-projection correction (K1), none unexplained. The Need contract digest changed exactly as predicted.
+- **R6:** a change to the Recommendation action text alone (X1) left every decision, trace, query result and Need unchanged. Admitting `PatientReport` (X2) changed only the case it targeted.
+- **Caveat:** these results show isolation for these edits only. They do not guarantee that every future edit is equally local.
+
+**Workflow for a change:**
+1. Write the expected result for each affected case and for controls you expect to stay unchanged.
+2. Add or adjust a test or fixture: derive the expectation from the contract, never from running the engine.
+3. Run the suite and the checks below.
+4. Explain every difference between prediction and observation. An unexplained difference is a finding.
+
+## Testing and CI
+
+**Local checks, from the repository root.**
+- **Python:** 3.12 is used in CI; any Python 3 with the standard library suffices.
+- **Node:** the cross-check needs Node ≥ 22.
+
+```bash
+npm ci --prefix libs/pathway-language && npm run --prefix libs/pathway-language typecheck \
+  && npm run --prefix libs/pathway-language build && npm test --prefix libs/pathway-language
+python3 docs/superpowers/records/pathway-language/conformance/explicit-assertion-v0/validate.py              # fixture structure
+python3 docs/superpowers/records/pathway-language/conformance/explicit-assertion-v0/validate.py --self-test  # validator self-test
+python3 docs/superpowers/records/pathway-language/programs/check.py                                         # programs, examples, pinned corpus hashes
+node docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/R1/check.js                # Recommendation sketch contract
+node docs/superpowers/records/pathway-language/merge-readiness/artifacts/M1/canonical-crosscheck.cjs         # canonicalization cross-check (Node >= 22; after npm ci above)
+bash .github/scripts/ppl-whitespace.sh                                                                       # whitespace of tracked PPL files at HEAD
+node --test .github/scripts/ppl-ci-helpers.test.cjs                                                          # CI helper regression tests
+```
+
+**The workflow.** [`.github/workflows/ppl-ci.yml`](../../.github/workflows/ppl-ci.yml) (**PPL CI**) runs on pull requests to `main`, pushes to `main`, merge groups and manual dispatch. There are no path filters.
+
+| Job | What it runs |
+|---|---|
+| `PPL package (Node 22)`, `PPL package (Node 24)` | `npm ci`, typecheck, build, the complete Jest suite with a JSON report, the test-inventory guard (every `src/**/*.test.ts` file ran; no empty, partial or skipped suite), and the canonicalization cross-check |
+| `PPL conformance, programs and whitespace` | `validate.py` and its self-test, `programs/check.py`, `R1/check.js`, whitespace, and the CI helper regression tests |
+| `PPL production dependency audit` | `npm audit --omit=dev --audit-level=high`, which fails closed on an incomplete report |
+| **`PPL gate`** | Passes only if all three jobs succeeded |
+
+- **CI is not a required check (yet).** `PPL gate` is the *recommended* required check, but this documentation does not establish that branch protection requires it. That setting has not been verified (merge-readiness F-15, M5).
+- **Hosted runs:** recorded in [M2](../../docs/superpowers/records/pathway-language/merge-readiness/artifacts/M2.md).
+- **Not in CI:** the more expensive reproductions (C1/C2/R6 trial harnesses, regeneration of recorded results, independent rebuild) are reserved for M4 or manual verification.
+
+**Canonicalization.**
+- The engine canonicalizes payloads with `canonicalize@2.1.0` (RFC 8785).
+- The cross-check runs the fixtures' canonical bytes and digests through a *different version* of the same library, `canonicalize@5.1.0`. It is installed in isolation, needs Node ≥ 22, and is guarded so that it fails if the runtime 2.1.0 is resolved instead (negative control).
+- This is a cross-version check, not an independent implementation. Details: [conformance README §Canonicalization checks](../../docs/superpowers/records/pathway-language/conformance/explicit-assertion-v0/README.md#canonicalization-checks).
+
+## Source map
+
+| Path | Contents |
+|---|---|
+| `src/index.ts` | The public API: every `experimental*` function and its types |
+| `src/compile/` | Compiler and preview compiler (I1) |
+| `src/s1/` … `src/s7/` | The evidence pipeline stages |
+| `src/bound.ts`, `src/handoff.ts`, `src/preview.ts` | Query-bound selection, the internal S3→S4→S5 evidence handoff, and preview-query evaluation |
+| `src/execute/` | Program expression evaluation (`execute.ts`), raw-record execution and preview (`raw.ts`), the shared evidence projection (`project.ts`) |
+| `src/identity.ts`, `src/need.ts` | Need identity and single-query Need existence and deferral (I7 sub-slices) |
+| `src/assessment*.ts` | Provider-assessment validation, conversion, next snapshot, reevaluation (B4–B7) |
+| `src/recommendation.ts` | Recommendation disposition reducer (R3) |
+| `src/try/` | The `try:ppl` runner (`try-ppl.ts`) and its `request`/`respond` commands (`try-assess.ts`). These read and write files and are not exported |
+| `src/__tests__/` | Unit tests, contract-derived tests and fixture runners |
+| `try/` | Editable programs and scenarios for the runner |
+
+## Known limitations
+
+These are the current limits of the experimental subset. Part 2's [Limitations](#limitations) section gives stage-level detail.
+
+- **Policy:** one evidence policy (`explicit-assertion-v0`), one fictional record model (`demo-model/DemoAssessment@0.1`) and one correction-authority rule.
+- **Language:** only the first compiler subset: `evidenceValue`, `all`, Predicates, Findings and one Education Recommendation kind. There is no `any` or `not` as an authored form, no Choice and no other action kinds.
+- **Admissibility:** each rule recognizes exactly one authored shape. Episode-only admissibility is accepted as a contract but not implemented.
+- **Terminology:** flat pinned value-set expansions only, with no terminology service.
+- **No clock:** no temporal rules or recency.
+- **Needs:** query-level identity, existence and deferral only, with no lifecycle, obligations, program-level materiality or acquisition.
+- **S1 causes:** the EA-083/EA-092 asymmetry is retained, so no cause-driven acquisition or conflict resolution.
+- **Provider harness:** unauthenticated, file-based, one request per trial state, with no refusal or unable-to-assess answer.
+- **Clinical status:** no clinical adjudication, review or finalization, no production integration, and no human usability feedback yet.
+
+## Documentation map
+
+**Authoritative for current implemented behavior:** this guide, especially the [capability matrix](#capability-matrix), and the code and tests it cites. Contract documents keep their own statuses: they say what is *specified*, and this page says what is *implemented*.
+
+| Need | Document | Status |
+|---|---|---|
+| Architecture decision | [PPL RFC](../../docs/superpowers/specs/2026-09-28-pathway-language-rfc.md) | Accepted architecture (not clinical approval) |
+| Language semantics (Decision, Evidence, causes, dispositions) | [Stage A specification](../../docs/superpowers/specs/2026-09-30-pathway-language-stage-a-spec.md) | Draft implementation specification |
+| Evidence pipeline S1–S7 | [Evidence-query-to-predicate contract](../../docs/superpowers/records/pathway-language/evidence-query-to-predicate-contract.md) | Proposed. Its sections are implemented experimentally as listed above |
+| Compiler subset, execution increments I1–I7 | [First-program implementation contract](../../docs/superpowers/records/pathway-language/first-program-implementation-contract.md) | Proposed; P1–P8 approved for the subset |
+| Need identity | [Need identity proposal](../../docs/superpowers/records/pathway-language/need-identity-proposal.md) | §1–§4 implemented experimentally |
+| Provider assessment and Recommendation contracts | [provider-assessment-loop](../../docs/superpowers/records/pathway-language/provider-assessment-loop/README.md): [TRACKER](../../docs/superpowers/records/pathway-language/provider-assessment-loop/TRACKER.md); B1, B2a, B2b, R1, R7 artifacts | Accepted slice records (see the tracker) |
+| Conformance fixtures | [explicit-assertion-v0](../../docs/superpowers/records/pathway-language/conformance/explicit-assertion-v0/README.md), [CANONICALIZATION.md](../../docs/superpowers/records/pathway-language/conformance/explicit-assertion-v0/CANONICALIZATION.md) | Proposed fixtures, run by `fixtures.test.ts` |
+| Executable programs and examples | [programs/](../../docs/superpowers/records/pathway-language/programs/README.md) (PPL-01…PPL-08c), [try/](try/README.md), [GERD trial](try/gerd/README.md), [assessment loop](try/assess/README.md) | Proposed source syntax; checked by tests and `check.py` |
+| Trials with predictions and results | provider-assessment-loop C1, C2 and R6 artifacts | Historical execution evidence |
+| Clinical source material | [corpus/](../../docs/superpowers/records/pathway-language/corpus/README.md) | Pinned source documents, not approved rules. Merge authorization is open (D-M1-1) |
+| Delivery planning | Level 1–3 slice specs in `docs/superpowers/specs/`, provider-assessment-loop SPEC | Proposed plans. Not implementation status |
+| History | [Direction record](../../docs/superpowers/records/pathway-language/2026-09-28-direction.md), independent reviews under each work pack's `reviews/` | Historical; not specifications |
+| Merge readiness of PR #64 | [merge-readiness/](../../docs/superpowers/records/pathway-language/merge-readiness/README.md), [reviewer guide](../../docs/superpowers/records/pathway-language/merge-readiness/artifacts/M3/reviewer-guide.md) | M1–M5 slice records |
+
+## Reference: detailed implementation notes
+
+Everything below is the detailed, stage-by-stage implementation record. Sections are kept with their original headings, so existing links keep working.
+
+| Section | Covers |
+|---|---|
+| [Increment history](#increment-history-status-as-of-2026-11-13) | The status paragraph as last written for I1–I7 (2026-11-13) |
+| [Public boundary](#public-boundary) | S1 API and result fields |
+| [S2](#s2-candidate-identification) · [S3 encounter](#s3-the-same-encounter-check-one-admissibility-rule) · [S3 episode](#s3-the-same-episode-check-one-more-admissibility-rule) · [S3 assertionKind](#s3-the-assertionkind-check-one-more-admissibility-rule) · [S3 combined](#s3-combined-admissibility-per-possible-revision-i3) | Candidate identification and admissibility |
+| [S4](#s4-selection-half-of-i4) · [S5 criteria](#s5-criterion-evaluation-for-one-record-part-of-i4) · [S5 classification](#s5-classification-for-one-record-part-of-i4) · [S5 possible classes](#s5-possible-classes-of-one-key-i4) · [S5 preview](#s5-preview-evaluation-of-whole-criterion-holes-i4) | Selection and criteria |
+| [S6 gaps](#s6-gap-relevance-i5-first-slice) · [step A](#s6-base-result-i5-step-a) · [step B](#s6-materiality-of-unresolved-records-i5-step-b) · [step C](#s6-cause-union-and-attribution-i5-step-c) · [Evidence](#s6-the-final-evidenceboolean-i5) · [S7](#s7-the-query-decision) | Evidence resolution and projection |
+| [Raw execution](#i6-slice-raw-input-execution-of-a-program-with-one-or-more-queries) · [raw preview](#i6-slice-raw-input-preview) | I6 |
+| [Need identity](#i7-identity-sub-slice-experimentalneedidentity) · [query Need](#i7-single-query-need-existence-and-deferral-experimentalqueryneed) | I7 sub-slices |
+| [Compiler](#ppl-compiler-i1-experimentalcompile-and-experimentalcompilepreview) · [isolated execution](#isolated-program-expression-execution-i2) | I1, I2, Recommendation compiler and execution notes |
+| [Running](#running) · [Tests and fixture coverage](#tests-and-fixture-coverage) | Commands and per-file test coverage |
+| [Interpretations](#interpretations-where-the-contract-is-silent) · [decisions](#i2-decisions-review-of-51609c5) · [Limitations](#limitations) | Interpretations, decisions and stage-level limits |
+
+### Increment history (status as of 2026-11-13)
+
+*The paragraph below is the package status as last updated at `1a6d207` (2026-11-13). It predates the provider-assessment work (B4–B8), the Recommendation work (R2–R6) and the R7 contract, and it is kept as history. The current status is in [Current status](#current-status).*
+
 **Status:** an implementation experiment. It covers **S1–S5** of the *proposed* [evidence-query-to-predicate contract](../../docs/superpowers/records/pathway-language/evidence-query-to-predicate-contract.md): S1 revision history, S2 candidate identification, the S3 same-encounter, same-episode and `assertionKind` rules, their combination into one admissibility result per possible revision (increment I3), S4 selection, S5 criterion evaluation and classification **for one record at a time**, S5 **key-level possible classes**, and **query-bound preview evaluation** of whole-criterion holes (increment I4). Every acceptance item of I4 is now checked and passes, including EA-052a’s two preview `criterion` facts (case 52), so I4 is complete **as an experimental increment** only. Of S6 (I5), **gap relevance** (coverage cells and the relevance of each gap), the **step A base result** (rules 1–5 and rule 5’s base causes), **step B materiality** of unresolved records, the **step C cause union and attribution** and the **final `Evidence<Boolean>`** with `candidateEvidenceIds` exist. I5 is complete **as an experimental increment** (review, 2026-11-02), with the S1 fork-fallback limitation (EA-083/EA-092) retained. Query evidence, and its `Decision` (S7), can now be computed from a bound raw-record evaluation, and a program with one or more complete queries can be executed over that computed evidence, each query under its own contract over one shared snapshot. A program with one or more queries, each complete or holed, can be previewed from raw records: a holed query stays a marker, and a complete query is computed by S1–S6 while holes elsewhere stay markers. Together these are I6, program execution and preview from raw inputs, **complete as an experimental increment** (first-program contract §8, split 2026-11-11). Needs generation is the separate increment I7 and is **not implemented**; only two sub-slices exist experimentally (below): the contract digest and structured Need key, and single-query Need existence and deferral; acquisition and conflict resolution are later work. It also has the **first PPL compiler subset** and **isolated program-expression execution** over supplied query results (increments I1 and I2 of the [first-program implementation contract](../../docs/superpowers/records/pathway-language/first-program-implementation-contract.md)). It is not an end-to-end PPL evaluator and is not clinically approved; compiling or executing a program confers no clinical approval. It must not be used for patient care. The RFC, Stage A, the contract and the delivery plans keep their existing statuses; nothing here completes a delivery story.
 
-This package is the isolated `libs/pathway-language` boundary named in RFC §10. It has no imports from applications, resolvers, databases or the network; `src/` imports only Node’s `crypto` and one RFC 8785 library, except the developer runner `src/try/try-ppl.ts`, which reads files and is not exported.
+This package is the isolated `libs/pathway-language` boundary named in RFC §10. It has no imports from applications, resolvers, databases or the network; `src/` imports only Node’s `crypto` and one RFC 8785 library, except the developer runner in `src/try/` (`try-ppl.ts`, and `try-assess.ts` for the assessment loop), which reads and writes files and is not exported.
 
 **Try it:** [try/README.md](try/README.md) runs an editable schematic program against editable scenarios with one command (`npm run try:ppl`). It is a thin, nonclinical developer runner over the compiler and raw-record executors.
 

@@ -8,7 +8,7 @@
 
 ## Setup
 
-You need Node 18 or later; this was tested on Node 20.20.0. Run every command from the package directory:
+You need Node and npm. The five commands under "Run it" were verified on Node 20.20.0, 22.24.0 and 24.24.0 on 2026-12-14 (after `npm ci`); CI tests Node 22 and 24, and Node 24 is recommended. (This line previously said "Node 18 or later; tested on Node 20.20.0". Node 18 has not been verified.) Run every command from the package directory:
 
 ```bash
 cd libs/pathway-language     # from the prism-graphql checkout

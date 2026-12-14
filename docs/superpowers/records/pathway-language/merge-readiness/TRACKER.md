@@ -8,7 +8,7 @@ Branch `docs/pathway-language-direction`, PR #64. Reviewed baseline `07c8dee`; m
 |---|---|---|---|
 | M1 | Repository boundaries, dependencies and artifact audit | — | accepted ([re-review](reviews/M1.md) at `e039b48`; [artifact](artifacts/M1.md) §Repair; base `07c8dee`) |
 | M2 | Dedicated PPL continuous integration | M1 independently accepted | accepted ([re-review](reviews/M2.md) at `5753ee0`; [artifact](artifacts/M2.md) §Repair 2) |
-| M3 | Documentation and experimental baseline presentation | M2 accepted | in-progress (claimed 2026-12-14 at `6d46757`) |
+| M3 | Documentation and experimental baseline presentation | M2 accepted | in-review ([artifact](artifacts/M3.md); [reviewer guide](artifacts/M3/reviewer-guide.md); base `6d46757`) |
 | M4 | Independent baseline verification | M2, M3 accepted; D-M1-3 decided | queued |
 | M5 | Merge and staging verification | M4 accepted; D-M1-1, D-M1-2 and D-M1-4 decided; the D-M1-1 history gate satisfied | queued |
 
@@ -89,3 +89,13 @@ Proposed and not queued: **MA, artifact reorganization** (post-merge, optional; 
 - M2 is back in-review; M3–M5 queued; language work paused; C3 awaiting-human-review.
 
 2026-12-13: M2 accepted at `5753ee0` after F3 re-review. M3 ready; M4–M5 queued. All owner decisions remain open. Language work stays paused.
+
+**2026-12-14 M3 executed** ([artifact](artifacts/M3.md)). Base `6d46757`; claim `a8ca8ef`. Documentation only.
+- **Package README:** a new Part 1 serves as the single entry point: overview, status, a verified quick start, the program walkthrough, the S1–S7 table, uncertainty, the provider harness, Recommendations, **the capability matrix**, change control, CI, a source map, limitations and a documentation map. The existing reference content is kept with all its headings.
+- **New:** a [reviewer guide](artifacts/M3/reviewer-guide.md) and a [draft PR description](artifacts/M3/pr-description.md). The draft is not published.
+- **F-06:** the `package.json` description is fixed (description only, no lockfile change), and the stale README status was replaced, with the old paragraph kept as dated history.
+- **F-11 documentation:** the conformance README gives the guarded 5.1.0 command (Node ≥ 22, after `npm ci`) and explains the two-version cross-check.
+- Dated descriptive notes: the evidence-query contract (now implemented experimentally) and the corpus README (D-M1-1 open).
+- **Executed:** the quick start on Node 20.20.0, 22.24.0 and 24.24.0 from clean clones, with identical results (1,795/1,795; intended exit 1 for an unpreviewed hole). The provider walkthrough with disposable state (accepted, duplicate exit 4, rejected, malformed, stale, conflict, insufficient coverage). The R6 Recommendation scenarios and the C2 change example.
+- **Checks:** validators, `check.py`, `R1/check.js`, the cross-check, whitespace at HEAD and the helper tests all pass, and the links have 0 problems. No implementation defect was found.
+- M3 is in-review; M4–M5 queued; language work paused; C3 awaiting-human-review. All owner decisions remain open. A minor PR-title length choice is noted in the artifact.

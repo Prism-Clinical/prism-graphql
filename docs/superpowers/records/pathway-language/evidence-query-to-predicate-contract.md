@@ -2,6 +2,8 @@
 
 **Status:** Proposed design draft. **Not** accepted, not finalized syntax, not a schema and not implemented. It contains no clinical content: the record type, enum values, codes, sources and permission below are fictional and illustrate language behavior only. They do not map to dysphagia, progression, urgency or any other clinical definition.
 
+**Implementation note (2026-12-14, M3; descriptive only, no semantic change).** The words "not implemented" above were written before implementation began. S1–S7 as specified here are now implemented experimentally in `libs/pathway-language`; see the [capability matrix](../../../../libs/pathway-language/README.md#capability-matrix) there. This contract's status remains Proposed.
+
 **Date:** 2026-10-03. **Revised:** 2026-10-03, nine times, 2026-10-04, once, 2026-10-05, three times, 2026-10-09, three times, 2026-10-28, three times, and 2026-10-29, eight times, 2026-10-31, once, and 2026-11-02, eight times, and 2026-11-03, once, and 2026-11-05, once, and 2026-11-06, once, and 2026-11-09, once, and 2026-11-11, twice, and 2026-11-13, once, after review. The third revision fixed three things:
 
 - revision-chain boundaries: source-scoped identity, same-source corrections and one fully specified schematic authority rule;

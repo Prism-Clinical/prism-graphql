@@ -173,12 +173,22 @@ Two helpers divide the work. Neither computes an expected evidence outcome.
 
 - **`check-canonical.cjs`** uses a maintained RFC 8785 implementation, `canonicalize@5.1.0` from npm (by S. Erdtman). As in RFC 8785 Appendix A, it serializes primitives with ECMAScript `JSON.stringify`. The script first checks the library against the RFC’s Appendix B number vectors. It then verifies every canonicalization fixture’s bytes and digests, and every `variants` and `occurrences` assertion in the evaluation and partial-stage fixtures, numbers included. Run it without adding a repository dependency:
 
+  **Run it with the guarded procedure** (from the repository root, Node ≥ 22, after `npm ci` in `libs/pathway-language`, whose copy the negative control uses). This is what CI runs (merge-readiness M1 Repair §R2, enforced by M2):
+
   ```bash
-  TMP=$(mktemp -d) && npm install --no-save --prefix "$TMP" canonicalize@5.1.0 \
-    && NODE_PATH="$TMP/node_modules" node check-canonical.cjs
+  node docs/superpowers/records/pathway-language/merge-readiness/artifacts/M1/canonical-crosscheck.cjs
   ```
 
-  It requires Node ≥ 20.19, for `require()` of the ES-module package.
+  - **What it does:** installs `canonicalize@5.1.0` into a fresh temporary directory (no save, no lockfile, no scripts) and verifies the installed version. It then runs `check-canonical.cjs` with a resolution guard that fails unless every `canonicalize` import comes from that temporary install.
+  - **Negative control:** it repeats the run against the engine's runtime copy (`libs/pathway-language/node_modules`), which the guard must reject.
+  - **Success:** exit 0 and `OK: RFC 8785 Appendix B (24 vectors), 31 canonicalization occurrences, 20 variant/occurrence assertions` (counts at base `6d46757`).
+
+  **Two versions, on purpose:**
+  - The engine canonicalizes with `canonicalize@2.1.0`, its only runtime dependency.
+  - This check uses `canonicalize@5.1.0`, a later release of the same library (repository `erdtman/canonicalize`), which declares `engines.node >= 22`.
+  - So the check is a **cross-version** check of the fixtures' canonical bytes and digests. It is **not** an independent RFC 8785 implementation; `validate.py` independently checks only the number-free subset.
+
+  *Correction (2026-12-14, M3; M1 finding F-11).* This section previously gave an unguarded `npm install --no-save --prefix "$TMP" canonicalize@5.1.0 && NODE_PATH=… node check-canonical.cjs` command and said Node ≥ 20.19 was required. That minimum was wrong for 5.1.0, which needs Node ≥ 22. M1 also showed that resolving the library through `NODE_PATH` alone can silently pick up the runtime 2.1.0 instead.
 - **`validate.py`** handles a restricted subset: `null`, booleans, strings, arrays and objects. It uses RFC 8785 string escaping and member order on UTF-16 code units, parses strictly, and rejects duplicate member names, non-finite numbers and lone surrogates. It does **not** serialize numbers. Any payload containing a number is counted as *deferred to check-canonical.cjs* and is never reported as verified by `validate.py`.
 
 ## What `validate.py` checks

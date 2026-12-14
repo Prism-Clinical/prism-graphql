@@ -20,3 +20,5 @@ The [Stage A specification](../../../specs/2026-09-30-pathway-language-stage-a-s
 | [time-acuity-reading-of-data.txt](time-acuity-reading-of-data.txt) | Time, Acuity, and the Reading of Data — supplied problem definition | `420161d246ce198c8b0912daa8165da1e797de4af19d62a55702beb00a2f6908` |
 
 Changing a source requires a new fingerprint and a review of affected capability/scenario decisions. Preserve the prior version in repository history. None of these files is an ingestion or production-migration deliverable.
+
+**Merge authorization (open).** Whether these ten files may remain in `main`'s working tree, and in the Git history reachable from it, is open owner decision **D-M1-1** in the [merge-readiness tracker](../merge-readiness/TRACKER.md). No authorization has been recorded (status as of 2026-12-14).

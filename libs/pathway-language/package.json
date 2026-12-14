@@ -2,7 +2,7 @@
   "name": "@prism/pathway-language",
   "version": "0.0.0-experimental",
   "private": true,
-  "description": "EXPERIMENTAL, NONCLINICAL. Isolated Prism Pathway Language core experiments. Currently the S1 revision-history resolver, S2 candidate identification, three S3 rules (same-encounter, same-episode and assertionKind) their per-revision combination (I3), S4 selection (half of I4), the first PPL compiler subset (I1) and isolated program-expression execution over supplied query results (I2).",
+  "description": "EXPERIMENTAL, NONCLINICAL. Isolated Prism Pathway Language (PPL) baseline: the first compiler subset with preview of authoring holes, the S1-S7 evidence pipeline for the explicit-assertion-v0 policy, program execution and preview from raw records, query-level Need identity and existence, a provider-assessment harness, and one fixed Education Recommendation. Not clinically validated; not for patient care. See README.md.",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "license": "UNLICENSED",
