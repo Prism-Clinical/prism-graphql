@@ -431,3 +431,115 @@ No D-M1-1 or D-M1-2 approval is recorded or implied, and no corpus material was 
 | Operational readiness | **Ready under the owner's development-stage clarification:** observe and record the CD outcome |
 | Owner authorization | **Outstanding:** D-M1-1, D-M1-2, D-M1-4, and the SHA-specific merge authorization |
 | **Overall** | **READY WITH EXPLICIT CONDITIONS.** No technical blocker. M5b remains **blocked** until M5a is independently accepted and the owner decisions and authorization are recorded |
+
+## Repair 2 (2026-12-14): re-review R1–R2
+
+This repair answers the [independent re-review](../reviews/M5a.md#independent-re-review--2026-12-14-repair-at-45fcc00) at `333e0b8` (changes requested on `45fcc00`).
+- **What it covers:** R1 and R2 only. The F1–F4 repairs and the owner's development-staging clarification are unchanged.
+- **Implementation commit:** **`5a8563a39c0993883ecaa401fbdcca426e7af63d`**. It changes `merge-gate.sh`, `merge-gate-check.py`, the checklist and one rollback table row.
+- **Evidence:** recorded by this later documentation-only commit, which changes neither script.
+- **Superseded:** the blob SHAs in the first Repair section (`4d2c71a…`, `eec3c20…`) and its "30/30" count, which was measured at `a48a20b`.
+
+### Reproductions (before editing; disposable repositories only)
+
+- **R1.** A bare copy of the repository was placed at `…/Prism-Clinical/prism-graphql.git`. In it:
+  - B = `16a2ffd` and H = `45fcc00`;
+  - `git merge-tree --write-tree` gives T = `586677c8187d5434a87598cbeafbba5e54896eb3`;
+  - a two-parent merge M was created with `commit-tree T -p B -p H`, and its tree equals T;
+  - `main` was set to M, then the source branch was deleted.
+
+  The 45fcc00 gate's `post` printed `fatal: couldn't find remote ref refs/heads/docs/pathway-language-direction` and **exited 128**, before checking M.
+- **R2.** `merge-gate-check.py <repo> 45fcc00 --offline` gave **20/21**. G3 expected exit 0, and the gate correctly returned 2 for the two new scripts.
+
+### Root causes
+
+1. `identity()` fetched `main` **and** the source branch in both phases.
+2. The ERR trap was not inherited by shell functions, because `set -E` was missing. A failure inside a function therefore exited with git's own status (128) instead of the documented STOP.
+3. G3 encoded a "documentation-only drift" assumption that the repair itself invalidated by adding two scripts.
+
+### Changes
+
+- **`merge-gate.sh`.**
+  - **Fetches:**
+    - `pre` fetches `main` and the source branch. A missing or unfetchable source branch stops with `STOP [unavailable]`.
+    - `post` fetches **`main` only**. H is verified as M's second parent, with every other check unchanged: M reachable from the fetched `main`, parents exactly B then H, tree T, history reachable, later `main` commits reported.
+  - **Error handling:** `set -Eeuo pipefail`, so any unexpected failure becomes `STOP [unavailable] … not evidence of an incorrect merge`, exit 1.
+  - **Message tags:**
+    - **`[unavailable]`:** fetch failures, missing objects, and M not reachable from `main`;
+    - **`[incorrect merge]`:** wrong parents, wrong tree, unreachable history;
+    - **untagged:** a failed pre-merge precondition.
+  - **`ci`:** its exit status 2 is preserved under the trap.
+- **`merge-gate-check.py`.**
+  - **G3a** keeps the documentation-only CONTINUE control, pinned at `a48a20b`. G1 and G2 are unchanged.
+  - **G3**, for the head under test, requires all of:
+    - exit 2 and `RESULT pre: PAUSE`;
+    - exactly the **fixed** SCRIPT list `A docs/superpowers/records/pathway-language/merge-readiness/artifacts/M5a/merge-gate-check.py` and `A docs/superpowers/records/pathway-language/merge-readiness/artifacts/M5a/merge-gate.sh`, written into the harness rather than read from the gate;
+    - no other PAUSE, STOP or OTHER lines;
+    - the exact `B=` and `H=` lines;
+    - a `T=` and an inventory line equal to values the harness computes itself with `git merge-tree` and `git diff`.
+  - **G13–G15** show this check rejects an extra script, an implementation change and a mismatched tree.
+  - **New R1 cases:** G16, G17 and P8–P14. Several messages were tightened to the new tags.
+  - **`--gate PATH`:** runs the same cases against another copy of the gate, for mutation checks.
+  - **Requirement:** the head under test must contain both scripts (`45fcc00` or later).
+- **Checklist.**
+  - Any exit status other than 0 or 2 stops.
+  - The two stop kinds and the per-phase fetch requirements are defined.
+  - Step 15 sends only `[incorrect merge]` to the rollback plan. Anything else is fixed and re-run, **never rolled back**.
+- **Rollback plan.** New row: "verification unavailable" is not evidence and is not a rollback reason.
+
+### Regression matrix
+
+| ID | Case | Expected | 45fcc00 gate | Repaired gate |
+|---|---|---|---|---|
+| G3 (current head) | Exactly the two SCRIPT pauses, independent T and inventory | pause, exact | — (old G3 expected continue: **fail**) | pass |
+| G3a | Documentation-only head `a48a20b` | continue | pass | pass |
+| G13 / G14 / G15 | Harness rejects an extra script, an implementation change, a wrong T | rejected | pass | pass |
+| G16 | Source branch missing before merging | stop `[unavailable]` | **exit 128** | pass |
+| G17 | `main` fetch fails (pre) | stop `[unavailable]` | **exit 128** | pass |
+| P1 | Valid merge, source branch kept | continue | pass | pass |
+| P8 | Valid merge, source branch deleted | continue | **exit 128** | pass |
+| P9 | Deleted branch and a later unrelated `main` commit | continue | **exit 128** | pass |
+| P10 | Source branch advanced after the merge | continue | pass | pass |
+| P11 | Deleted branch, wrong tree | stop `[incorrect merge]` | **exit 128** | pass |
+| P12 | Deleted branch, wrong parents | stop `[incorrect merge]` | **exit 128** | pass |
+| P13 | Deleted branch, M absent from `main` | stop `[unavailable]` | **exit 128** | pass |
+| P14 | `main` fetch fails (post) | stop `[unavailable]` | **exit 128** | pass |
+| Earlier cases | G1, G2, G4–G12, P2–P7, R1, R2, C1–C9 | as in the first Repair | pass (P3, P5 and P7 fail only on the new message tags) | pass |
+
+**Counts:**
+- **New harness against the 45fcc00 gate** (`--gate`): 11 failures. That covers the 8 exit-128 cases above plus 3 tag-only message differences.
+- **Mutation** (the repaired gate with the unconditional source-branch fetch restored): P8, P9, P11, P12 and P13 fail. The new deletion cases detect the defect.
+- **Repaired harness and gate, at `45fcc00` and in the working tree before commit:** **43/43**, made up of 34 Git and rollback cases plus 9 online CI cases on public API data.
+- **Against the committed implementation:** in a fresh GitHub clone checked out at `5a8563a`, using that clone's own harness on itself: **43/43**. G3 reported "exactly the two expected SCRIPT pauses".
+
+### Real pre-merge gate at the implementation commit (read-only)
+
+Run in a fresh GitHub clone, with the gate extracted from H:
+
+| Item | Value |
+|---|---|
+| B (fetched `main`) | `16a2ffdc943d7c0566b4970ddba02b74435d77ba` |
+| H (fetched branch, = PR head at the time) | `5a8563a39c0993883ecaa401fbdcca426e7af63d` |
+| Result | exit 2, `RESULT pre: PAUSE`. Exactly two SCRIPT items (the two files below); 7 DOC drift lines; no OTHER, STOP or other PAUSE items |
+| T | `ae17f720f485ee8960e360f4d5ee6c087b7db3ec`. Equal to an independent `git merge-tree --write-tree B H` and to H's own tree, because `main` has not moved |
+| Inventory B..T | 513 paths, 513 files changed, +117,379 lines, all additions |
+
+**Script blobs for independent review.** These are not cleared here; the reviewer decides.
+
+```
+git rev-parse "$H:docs/superpowers/records/pathway-language/merge-readiness/artifacts/M5a/merge-gate.sh"        -> ac924b1ebb1bf459cb96395df07bddd1aade8d8e
+git rev-parse "$H:docs/superpowers/records/pathway-language/merge-readiness/artifacts/M5a/merge-gate-check.py"  -> b37f86a7e66e82b34e555307ca5146cbeeaa370e
+```
+
+This documentation commit changes neither blob. The final head will differ from `5a8563a` only by DOC drift, so its T differs. M5b computes T at its own H (checklist step 7).
+
+**Hosted CI at `5a8563a`:** [PPL CI 49364318413](https://github.com/Prism-Clinical/prism-graphql/actions/runs/49364318413) succeeded. All four PPL jobs and `PPL gate` passed. General CI was still running when observed.
+
+### Remaining limitations
+
+- `set -E` covers every unexpected command failure, but no harness case triggers an *unanticipated* one, since every anticipated one is handled explicitly. Its effect was shown by the reproduction: the old gate's unnormalized exit 128.
+- The online CI cases depend on public API availability. They ran here.
+- **Unchanged from the first Repair:** the authenticated settings query and the log comparison have not been run (no authentication); the general CI root cause is still unverified.
+- **Owner decisions:** D-M1-1, D-M1-2 and D-M1-4 remain open, and the SHA-specific merge authorization is not given. D-M1-3 is approved.
+
+**Verdict unchanged:** READY WITH EXPLICIT CONDITIONS. M5a is back in review; M5b stays blocked.
