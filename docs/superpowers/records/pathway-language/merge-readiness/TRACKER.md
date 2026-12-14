@@ -9,7 +9,7 @@ Branch `docs/pathway-language-direction`, PR #64. Reviewed baseline `07c8dee`; m
 | M1 | Repository boundaries, dependencies and artifact audit | — | accepted ([re-review](reviews/M1.md) at `e039b48`; [artifact](artifacts/M1.md) §Repair; base `07c8dee`) |
 | M2 | Dedicated PPL continuous integration | M1 independently accepted | accepted ([re-review](reviews/M2.md) at `5753ee0`; [artifact](artifacts/M2.md) §Repair 2) |
 | M3 | Documentation and experimental baseline presentation | M2 accepted | accepted ([re-review](reviews/M3.md) at `92e6c76`; [artifact](artifacts/M3.md) §Repair; [reviewer guide](artifacts/M3/reviewer-guide.md)) |
-| M4 | Independent baseline verification | M2, M3 accepted; D-M1-3 decided | in-progress (claimed 2026-12-14; candidate `6a09698`; [predictions](artifacts/M4/predictions.md) committed before execution) |
+| M4 | Independent baseline verification | M2, M3 accepted; D-M1-3 decided | in-review ([artifact](artifacts/M4.md); candidate `6a09698`; verdict READY WITH CONDITIONS: M4-F1) |
 | M5 | Merge and staging verification | M4 accepted; D-M1-1, D-M1-2 and D-M1-4 decided; the D-M1-1 history gate satisfied | queued |
 
 Proposed and not queued: **MA, artifact reorganization** (post-merge, optional; M1 §8). A **pre-merge corpus slice** exists only if the owner chooses D-M1-1 scenario B (tip deletion), or as part of an owner-approved plan under scenario C.
@@ -113,3 +113,12 @@ Independent M3 review at `2fa670a`: changes-requested for two README distinction
 2026-12-14: Independent re-review accepted M3 at `92e6c76`. M4 remains queued pending the owner's D-M1-3 decision. M5 queued; all four decisions remain open.
 
 2026-12-14: The owner approved D-M1-3. M4 is ready to regenerate all nine results in a disposable checkout and compare them with the retained files under [M1](artifacts/M1.md) §R3. The historical C1 transcript remains separate. M5 stays queued; this decision does not authorize a merge.
+
+**2026-12-14 M4 executed** ([artifact](artifacts/M4.md); predictions committed first in `ff9cf1a`). Candidate `6a09698`; main `16a2ffd` = merge base (208 ahead, 0 behind); merge-tree conflict-free and tree-identical.
+- **Verdict: READY WITH CONDITIONS.** No implementation defect.
+- **Fresh clones, Node 22.24.0 and 24.24.0:** npm ci, typecheck, build, 1,795/1,795 tests in 43 suites, inventory, canonical cross-check (negative control detected) and the validators all pass. The clean production audit passes, and README first use is reproduced verbatim.
+- **Independent checks** (§6, §8, §11): the public-API scenarios, 15 provider-loop contrasts and three change-isolation edits all match the contracts. Three M4 prediction errors are recorded as such.
+- **Nine results: 7 of 9 regenerate cleanly** on Node 22 and 24: C1 and C2 byte-identical in documented mode (runner field only under `--dist`), R7 ×2 with `.node` only, and C3 byte-identical. **M4-F1 (Medium, merge-blocking reproducibility; not engine correctness):** `R6/trial.js` exits 1 at the unmodified candidate because its whole-directory protected-input guard is tripped by M3's README-only edits. Both R6 files are affected, while their evaluation members are unchanged. A historical-README substitution makes R6 match, but that is diagnosis only and not counted as regeneration. Recommended: a narrowly scoped guard repair in a separate slice before M5. C1/lower-level.txt is unchanged.
+- **Observations:** O1 (broad C2/R6 comparisons; R9); O2 (the general CI fails on `main`, pre-existing); O3 (no required status check on `main`); O4 (PPL CI runs on every PR).
+- **Hosted:** [PPL CI 49296232849](https://github.com/Prism-Clinical/prism-graphql/actions/runs/49296232849) at `6a09698` succeeded, `PPL gate` green.
+- **Status:** M4 in-review. M5 queued pending M4 acceptance, M4-F1 resolution and D-M1-1, D-M1-2 and D-M1-4. D-M1-3 approved. Language work paused; C3 awaiting-human-review.
