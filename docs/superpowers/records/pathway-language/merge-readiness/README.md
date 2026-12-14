@@ -15,7 +15,9 @@
 
 **Baseline.** Reviewed head `07c8dee` (R7 accepted, R8a marked ready). Merge base and current `origin/main`: `16a2ffd`. The branch adds 474 files (+110,992 lines) under `docs/superpowers/` and `libs/pathway-language/` only ([M1](artifacts/M1.md)).
 
-**Development pause.** Language development (R8a, R8b, R9 and later) in the [provider-assessment-loop work pack](../provider-assessment-loop/TRACKER.md) is paused while M1–M5 run. That work pack's records are not modified by this one. C3 remains awaiting-human-review there.
+**Outcome (2026-12-14).** PR #64 was merged into `main` as `bc087c2` ([M5b](artifacts/M5b.md), in review). Language development resumes on fresh branches from `main`; the first is `feat/ppl-r8a-episode-scope`.
+
+**Development pause (historical).** Language development (R8a, R8b, R9 and later) in the [provider-assessment-loop work pack](../provider-assessment-loop/TRACKER.md) was paused while M1–M5 ran. That work pack's records are not modified by this one. C3 remains awaiting-human-review there.
 
 **Rules.**
 - One slice at a time. Each slice writes `artifacts/<ID>.md`, sets the tracker to `in-review` and stops.
