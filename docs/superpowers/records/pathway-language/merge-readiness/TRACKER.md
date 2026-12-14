@@ -7,7 +7,7 @@ Branch `docs/pathway-language-direction`, PR #64. Reviewed baseline `07c8dee`; m
 | Slice | Purpose | Prerequisites | Status |
 |---|---|---|---|
 | M1 | Repository boundaries, dependencies and artifact audit | — | accepted ([re-review](reviews/M1.md) at `e039b48`; [artifact](artifacts/M1.md) §Repair; base `07c8dee`) |
-| M2 | Dedicated PPL continuous integration | M1 independently accepted | in-review (repaired after the [review](reviews/M2.md) at `ad97ce2`; [artifact](artifacts/M2.md) §Repair; base `b6a8e71`) |
+| M2 | Dedicated PPL continuous integration | M1 independently accepted | changes-requested ([re-review](reviews/M2.md) at `49d14aa`; F1/F2 resolved; F3 test fixture path only; [artifact](artifacts/M2.md)) |
 | M3 | Documentation and experimental baseline presentation | M1 accepted; may run after M2 | queued |
 | M4 | Independent baseline verification | M2, M3 accepted; D-M1-3 decided | queued |
 | M5 | Merge and staging verification | M4 accepted; D-M1-1, D-M1-2 and D-M1-4 decided; the D-M1-1 history gate satisfied | queued |
@@ -77,3 +77,5 @@ Proposed and not queued: **MA, artifact reorganization** (post-merge, optional; 
 - Genuine local runs: 1,795/1,795 in 43 suites accepted; production audit PASS; mock high and critical → FINDING; registry failure → NOT COMPLETED.
 - Hosted: [PPL CI run 49149139155](https://github.com/Prism-Clinical/prism-graphql/actions/runs/49149139155) at `0057eb1` succeeded, including all four jobs, the new regression step and `PPL gate`. Read through the public API; logs were not read.
 - M2 is back in-review; M3–M5 queued; language work paused; C3 awaiting-human-review. No owner decision taken.
+
+2026-12-13: M2 re-review resolved F1 and F2. F3 remains for local helper-test reproducibility. M3–M5 queued.
