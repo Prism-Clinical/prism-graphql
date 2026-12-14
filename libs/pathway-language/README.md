@@ -31,7 +31,7 @@ As of the M3 documentation baseline (2026-12-14, base `6d46757`):
   - query-level Need identity, plus single-query Need existence and deferral;
   - a provider-assessment harness: response validation, conversion of an accepted answer to an evidence record, an immutable next snapshot, and reevaluation;
   - one fixed **Education** Recommendation with a disposition reducer, in normal and preview execution.
-- **Accepted contract, not implemented:** episode-only admissibility ([R7](../../docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/R7.md)). Its implementation slices R8a and R8b are **paused**, so today's engine still applies its same-encounter and same-episode rules as authored.
+- **Partly implemented (R8a, in review):** episode-only admissibility ([R7](../../docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/R7.md)) in the compiler, S3, Need identity and Need; the provider-assessment loop refuses episode-only keys until R8b.
 - **Not implemented:**
   - the Need lifecycle and obligations;
   - program-level Need materiality;
@@ -374,7 +374,7 @@ This is the authoritative implementation-status table. **Implemented** means imp
 | Same-encounter admissibility | Implemented (one rule shape) | `src/s3/encounter.ts`; `s3-encounter.test.ts`; EQ §2.4 |
 | Same-episode admissibility | Implemented (one rule shape) | `src/s3/episode.ts`; `s3-episode.test.ts`; EQ §2.5 |
 | `assertionKind` admissibility | Implemented (`in` over pinned kinds) | `src/s3/assertion-kind.ts`; EQ §2.6 |
-| Episode-only admissibility | **Contract accepted; implementation not started** | [R7](../../docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/R7.md), accepted with D-R7-1..4 provisional. R8a and R8b are paused. Not available today |
+| Episode-only admissibility | **R8a in review**: language, S3, identity and Need. The provider-assessment loop (B4–B7) refuses episode-only keys until R8b | `admissible.encounter: {"anyInEpisode": true}`; [R7](../../docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/R7.md) (D-R7-1..4 provisional); [R8a](../../docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/R8a.md); `episode-scope.test.ts`; fixtures EA-150..155b, EA-160 |
 | Evidence-to-Decision projection (S7) | Implemented | `experimentalQueryDecision`; `s7-decision.test.ts` |
 | Need identity (contract digest and Need key) | Implemented | `experimentalNeedIdentity`; `identity.test.ts`; [need-identity proposal](../../docs/superpowers/records/pathway-language/need-identity-proposal.md) §1–§4 |
 | Query-level Needs (single-query existence and deferral) | Partially implemented | `experimentalQueryNeed`; `query-need.test.ts`. Gives none, evidence or deferred. No obligations |

@@ -1,6 +1,6 @@
 # R8a — Episode-scoped admissibility: language, S3, identity and Need
 
-Status: **in progress**. Sections 1–3 (claim, baseline, EA-104 analogue derivation and contract-derived expectations) are committed **before** any implementation. Results are added after implementation.
+Status: **ready for review** (in-review). Sections 1–3 (claim, baseline, EA-104 analogue derivation and contract-derived expectations) were committed **before** any implementation, at `37afc60`; sections 4–8 report the implementation. D-R7-1..4 remain provisional. No self-acceptance.
 Base commit: `main` at `bc087c2222a6054f06b8bd0a3c971a6d004c5774` (PR #64 merge). Handoff head: `090ca747e3a3021ee29510e160087080f56ed539` on `feat/ppl-r8a-episode-scope`; `origin/main` verified as an ancestor on 2026-12-14.
 
 ## Given → produced
@@ -97,6 +97,105 @@ No episode-only key can produce an acceptance, record, snapshot or transition:
 - **B4** (`validateAssessmentResponse`): a trusted request record or registry request with a four-member key is a configuration error at step 1 (the existing five-member structure check; no change). A submission `binding.needKey` without `encounter` is `malformed MissingMember` at `/binding/needKey/encounter` (existing). A five-member request whose contract digest equals the current episode-only query's digest reaches step 12 with an episode-only current key: it must be refused with `AssessmentValidationConfigurationError` (existing class), never compared member by member, never accepted.
 - **B5/B6/B7** accept only acceptances and transitions produced in-process by B4/B6 (ownership), whose keys stay the five-member `NeedKey` type. B6 parses requests with the same five-member check. These are documented as excluded by ownership and types; no test-only acceptance factory is added.
 
-## 4. Results
+## 4. Result
 
-Pending implementation.
+**Commits.** Expectations `37afc60` (claim, baseline, §§2–3; no code). Implementation, contract text, fixtures, tests and this report: the commit that follows it on `feat/ppl-r8a-episode-scope`.
+
+**Engine** (`libs/pathway-language/src/`):
+
+| File | Change |
+|---|---|
+| `s3/types.ts` | `EPISODE_ONLY_ENCOUNTER_RULE = {anyInEpisode: true}`; encounter outcome `NotConsulted` (no fields); `EncounterCheckResult.check` is `'same-encounter'` or `'episode-only'` |
+| `s3/encounter.ts` | Accepts exactly one of the two rule forms. Episode-only: `NotConsulted` without reading the payload or the context encounter. `checkContext` still validates the context in every mode. Out-of-domain (`NotEvaluated`) unchanged |
+| `s3/admissibility.ts` | **No change**: `combine` already counts only `DoesNotMatch` and `Unresolved`, so `NotConsulted` is neutral as EQ §2.7 now states (map said "change"; the code made it unnecessary) |
+| `compile/compile.ts`, `compile/types.ts` | `encounter` accepts the `eq` form or exactly `{"anyInEpisode": true}`; `episode` stays `eq`-only; new diagnostic text for the encounter rule only; code and pointer unchanged. The authored rule passes through verbatim (no projection change) |
+| `identity.ts` | `EpisodeOnlyNeedKey` (four members) and `isEpisodeOnly`. Episode-only: key without `encounter`; `encounter` never pushed to `unresolvedBindings`; the context encounter is still validated first. `NeedKey` stays the five-member type. Projection unchanged |
+| `need.ts` | Evidence Need key typed `NeedKey \| EpisodeOnlyNeedKey`; no logic change |
+| `assessment.ts` (B4) | Step 12 narrows the current key: an episode-only current key is refused with `AssessmentValidationConfigurationError` before any member comparison (§3.4). No other change |
+| `index.ts` | Exports `EPISODE_ONLY_ENCOUNTER_RULE`, type `EpisodeOnlyNeedKey` |
+
+Untouched: `assessment-record.ts` (B5), `assessment-snapshot.ts` (B6), `assessment-reevaluation.ts` (B7), `try/`, every program, example, corpus file, retained result, dependency and workflow.
+
+**Conformance.** `query/q.demo-eo.json` (differs from `q.demo.json` only in `admissible.encounter` and the digest symbol); fixtures EA-150, EA-151, EA-152a/b, EA-153a/b, EA-154, EA-155a/b, EA-160; `index.json`: cases 150–155 and 160 mapped, pair EA-155a/EA-155b (`result`), four contrasts (EA-009/150, EA-101/152b, EA-102/153a/153b, EA-104/160), and `casesOutsideFixtures` naming the evidence of 156–158. `validate.py` (additive): required case set 1–158 plus 160, each mapped once (fixtures or named evidence); the twin must equal `q.demo.json` except `admissible.encounter` and its digest; Need-key members must include `encounter` exactly when the contract is same-encounter. Seven new self-test faults. `fixture-runner.ts` (additive): loads the twin, runs the encounter check for either form, implies `NotConsulted` from `Admissible` under episode-only, and compares Need keys by exact member set.
+
+**Contract text** (R7 §4 rows 1–6): EQ §2.2 (`encounter` bullet), §2.4 (two authored forms; `NotConsulted`; D-R7-4 note), §2.7 (neutral `NotConsulted`; output contract), §6.2 (identity sentence; "only bindings present in the key can defer"), case group U (150–158, 160) and the fixture-range sentence; NI §1, §2.1 row, §3; FP §2 subset and diagnostic, the "what the compiler can vary" note, I7 identity and the deferral row. B2a, B2b, B6 and B7 rows left for R8b. Conformance README and the package README (capability row and the status line that said "paused") updated.
+
+**Tests.** New `src/__tests__/episode-scope.test.ts` (49 tests): cases 155, 156, 157 (normal and preview), 159 (R8a part), identity and Need, S3, same-encounter contrasts for 150/152b/153a/153b/154, and step 7 boundaries.
+
+## 5. Decisions and deviations
+
+**Routine choices within the accepted contracts** (no new semantics; prompt §13):
+- **Q1** EA-104 analogue: derived without a decision (§2).
+- **Q2** `NotConsulted` representation: S3 rule outcome `{outcome: 'NotConsulted'}`; fixture trace `encounterScope` value `NotConsulted`, combined `admissibility` `Admissible`. Same-encounter traces unchanged (case 158).
+- **Q3** Error class of the refusals: existing classes only. Four-member trusted request → `AssessmentValidationConfigurationError` (existing structure check); four-member submission binding → `malformed MissingMember` (existing); five-member request claiming the episode-only digest → `AssessmentValidationConfigurationError` at step 12 (new guard, existing class). No new reason code.
+- **Q4** B7 with an unknown context: unreachable. The five-member invariant is enforced before any B7 comparison at (1) B4 step 1 and B6 `parseRequests` (request records must have five members), (2) B4 step 12 (episode-only current keys refused), and (3) ownership: B5, B6 and B7 accept only acceptances and transitions produced in-process, typed with the five-member `NeedKey`. The real episode-only transition rule stays in R8b.
+
+**Deviations, reported:**
+1. **Existing test files edited (type-only).** The required public type additions (`NotConsulted` in the encounter outcome union; the key union in `NeedIdentityResult` and `QueryNeed`) make three existing test files fail to type-check under ts-jest, which would fail their suites before any assertion runs. Edits, with no assertion added, removed or changed: `s3-admissibility.test.ts` (a `NotConsulted` entry in a letter lookup table no row reaches), `identity.test.ts` and `query-need.test.ts` (a narrowing `'encounter' in key` guard in three key helpers that throws if a key had no encounter). The prompt's "every existing test passes unmodified" cannot hold literally with the prescribed types; the alternative, typing a four-member key as five-member, is exactly the "cast an absent encounter" defect R7's review forbids.
+2. **R7 retained-result scripts.** `R7/baseline.js` and `R7/repair-checks.js` still pass (4/4, 7/7). Rerunning them rewrites their JSON; the only differences are the Node version and the B2 diagnostic text, which now includes "or {anyInEpisode: true}" as R7 §4 (FP row) specifies. The retained files were restored, not committed.
+3. **Package README.** Besides the one capability-matrix row, the status line saying R8a/R8b were "paused" was corrected, since it had become false.
+
+No awaiting-decision.
+
+## 6. Acceptance accounting (expected vs observed)
+
+Expected values are §3's, committed at `37afc60`. "Observed" means the named test or fixture compares the engine result with them exactly and passes.
+
+| Case | Expected (§3) | Evidence | Observed |
+|---|---|---|---|
+| 150 | `Known(true, [s1/r1@1])`, encounter `NotConsulted`, no Need | EA-150; contrast test (d1: `Inadmissible`) | as expected |
+| 151 | `Unresolved{Inadmissible}`, `OtherEpisode`, K4 | EA-151 | as expected |
+| 152a / 152b | `Known(true)`, no encounter finding | EA-152a/b; S3 unit tests; contrast (d1 152b: `Invalid`) | as expected |
+| 153a / 153b | `Known(true)` / `Unresolved{Missing}` + evidence Need K4, not deferred | EA-153a/b; identity unit tests; contrasts (d1: deferred `[encounter]`) | as expected |
+| 154 | `Unresolved{Conflicting}` (`AssertionConflict`), K4; `ResolveConflict` as EA-007 | EA-154 (obligation: structural only, see limitations); contrast (d1: `Known(false)`) | as expected |
+| 155 | Byte-identical K4 at N1 and N2, no `encounter` member | EA-155a/b + `index.json` pair; `episode-scope.test.ts` (RFC 8785 bytes, member list) | as expected |
+| 156 | Projections differ only at `admissible.encounter`; `d1` `c1c3715f…`, `d-eo` `f0150da9…` | `episode-scope.test.ts` (proposal §4 text); fixture digest map `d-eo -> f0150da9fc72` | as expected |
+| 157 | `UNSUPPORTED_CONSTRUCT` at the rule for the 6 encounter forms and the episode form, normal and preview; omitted → `SOURCE_INVALID` | `episode-scope.test.ts` (18 tests) | as expected |
+| 158 | 149 cases / 171 fixtures unchanged | Full suite; `validate.py`; `fixtures/` diff additions only; digest map `d1 -> c1c3715f5f52`, `d-ak1 -> 6ae535671eb4` unchanged | as expected |
+| 159 (R8a part) | `gerd-eo` `8a9b5a12…`; companion `b42fb95e…`; 159b `Known(true, [s-assess/ANSWER@1])`, Need none, `NotConsulted`; 159a unchanged | `episode-scope.test.ts` (built from the genuine same-encounter loop of R7 RF2) | as expected |
+| 160 | As §2 | EA-160 | as expected |
+| Step 7 | No acceptance, record, snapshot or transition from an episode-only key | `episode-scope.test.ts` (4 B4 tests; B5/B6 forged-acceptance refusals) | as expected |
+
+**Limitations.** Obligations (`ResolveConflict`, `CorrectRecord`) are checked structurally by `validate.py` only; the engine does not emit them (I7, unchanged). The B5 fault (8c) cannot be reached by a public input (ownership); see §8. No clinical validation of any kind.
+
+## 7. Verification
+
+Node 24.24.0, npm 11.21.3, Python 3, on the implementation working tree:
+
+| Check | Result |
+|---|---|
+| `npm ci`, typecheck, build | pass |
+| Package suite | **1,854/1,854** in **44/44** suites (1,795 + 10 fixture tests + 49 in `episode-scope.test.ts`), 0 pending/todo; inventory guard pass |
+| Fixture coverage | 181 fixtures; encounterScope facts 24/24 (+9); Need checks 134/134 (+10); symbolic digests `d1 -> c1c3715f5f52`, `d-ak1 -> 6ae535671eb4`, `d-eo -> f0150da9fc72` |
+| `validate.py` | `OK: 181 fixtures, 156 contract cases, 7 pairs, 3 history-resolution groups`; `--self-test` 35/35 (28 existing + 7 new) |
+| Canonicalization cross-check | pass |
+| `programs/check.py`, `R1/check.js` | pass |
+| Compiled output, 29 tracked programs, normal and preview | **byte-identical** to the §1 record (SHA-256 `8f614dc8…` both) |
+| `R7/baseline.js`, `R7/repair-checks.js` | 4/4, 7/7 (JSON diff: §5 deviation 2) |
+| Whitespace; `git diff --check`; CI helpers | clean; clean; 49/49 |
+| Existing fixtures | `git diff` on `fixtures/`: additions only |
+| Hosted PPL CI | run after push; reported in the handoff, not in this file |
+
+## 8. Fault checks
+
+Each fault was applied to the working tree by a script, the full suite run, and the file restored (`git diff` afterwards identical).
+
+| # | Fault | Detected by |
+|---|---|---|
+| 1 | Not-consulted rule reads the record encounter | 6 tests: S3 absent/malformed units, EA-152a, EA-152b, 152b contrast, fixture totals |
+| 2 | Not-consulted rule reads the context encounter | 4 tests: S3 unknown-context unit, EA-153a, 153a contrast, fixture totals |
+| 3 | Omitted encounter rule accepted | 2 tests: case 157 omitted rule, normal and preview |
+| 4 | `{"anyInEpisode": false}` / extra members accepted | 4 tests: case 157 `false` and extra member, normal and preview |
+| 5a / 5b | Encounter leaks into an episode-only key (present / `null`) | 10 tests each: case 155, identity unit, B4 step 12, EA-151, EA-153b, EA-154, EA-155a, EA-155b, EA-160, fixture totals |
+| 6 | Unknown encounter still defers under episode-only | 4 tests: identity unit, EA-153b, 153b contrast, fixture totals |
+| 7 | Same-encounter treated as episode-only | 176 tests, including EA-009/010/101–107 and the contrasts |
+| 8a | B4 step-12 guard removed | Type check fails in every suite (the unguarded comparison does not compile); with a cast past the type system, the B4 step-12 test fails |
+| 8b | B4 accepts four-member request keys | 153 tests, including the four-member request test |
+| 8c | B5 casts an absent encounter to a string | **Not detected.** Unreachable by any public input: B5 accepts only authentic in-process acceptances, which B4 produces only for five-member keys (8a/8b detected). A test would need a test-only acceptance factory, which the prompt forbids |
+| 9 | Projection drops the encounter member | 51 tests: case 156, `8a9b…` digest, case 155, B4 tests, assessment suites |
+
+## Remaining work and handoff
+
+- **Next:** independent review of R8a per [REVIEW.md](../REVIEW.md) (prompt §11: recompute `d-eo` and `8a9b…`; confirm `37afc60` precedes the implementation commit; rerun faults 1, 5 and 8; confirm no excluded file changed and the legacy boundaries refuse episode-only keys).
+- **R8b** (queued): request-origin capture and the real B4–B7 episode-only behavior, replacing the step 7 refusals; the B2a step 6 numbering correction (R7 review note).
+- **R9** (queued). C3 remains awaiting-human-review. No PR opened.

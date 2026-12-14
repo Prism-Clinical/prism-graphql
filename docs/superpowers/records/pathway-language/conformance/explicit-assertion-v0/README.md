@@ -9,6 +9,7 @@ The expected outputs were written by hand from the contract (§§1–7) and [CAN
 | Path | Content |
 |---|---|
 | `query/q.demo.json` | The query contract (contract §7.1), predicate `p.demo` and pinned value-set expansion. Symbolic contract digest `d1` |
+| `query/q.demo-eo.json` | Its episode-only twin (R8a, group U): identical except `admissible.encounter: {"anyInEpisode": true}`. Symbolic contract digest `d-eo`; its Need keys have no `encounter` member |
 | `fixtures/EA-*.json` | Evaluation, partial-stage, preview and compilation fixtures |
 | `fixtures/CAN-*.json` | Canonicalization fixtures |
 | `index.json` | Contract case number (1–144) → fixture IDs; pairs (with their comparison mode); history-resolution groups; contrasts |
@@ -19,7 +20,7 @@ The expected outputs were written by hand from the contract (§§1–7) and [CAN
 
 Every fixture is **fully expanded**: its `input` lists the complete context, records, retractions, coverage, failures and rejected items. Nothing is inherited at load time.
 
-- Evaluation fixtures reference the shared query by `query.file` and `query.contractDigest`, except where a case needs a different contract (cases 115a/b: another authored `assertionKind` set). Those carry the full modified query inline (`query.inline`) with their own symbolic contract digest (`d-ak1`), which their Need keys use (contract §2.6, §6.2).
+- Evaluation fixtures reference the shared query by `query.file` and `query.contractDigest`, except where a case needs a different contract (cases 115a/b: another authored `assertionKind` set). Those carry the full modified query inline (`query.inline`) with their own symbolic contract digest (`d-ak1`), which their Need keys use (contract §2.6, §6.2). Cases 150–155 and 160 reference the episode-only twin by `query.file` (`../query/q.demo-eo.json`, digest `d-eo`).
 - Preview and compilation fixtures carry their full, modified query inline (`query.inline`). A hole in an inline query uses the program hole syntax (first-program contract §2, P6): `id`, `type`, a nonblank `explains`, optional `cites`, and nothing else. EA-052a and EA-052b were corrected to it on 2026-10-29 (`over` removed, `explains` added), and so was EA-050’s whole-contract hole (`explains` added); expected outcomes are unchanged.
 
 The contract’s defaults (§7.2, D0) were applied when the fixtures were written and are visible in each file.
@@ -195,7 +196,7 @@ Two helpers divide the work. Neither computes an expected evidence outcome.
 
 It checks that:
 
-- every file parses, IDs are unique and match file names, and the index maps every case 1–149 to existing fixtures;
+- every file parses, IDs are unique and match file names, and the index maps every case 1–158 and 160 either to existing fixtures or, for 156–158 only, to named non-fixture evidence (`casesOutsideFixtures`), never both; Need keys have an `encounter` member exactly when the contract is same-encounter; the twin query differs from `q.demo.json` only in `admissible.encounter`;
 - expected lists and attributions are in canonical order;
 - decisions are the projection of evidence, and Need causes equal result causes;
 - a `stage` fixture expects exactly stages S1–S3, S1–S4, S1–S5 or S1–S6 and only facts of those stages (for S5, `criterion`, `classification` and `possibleClasses` only; for S6, `cell`, `gap` and `notCurrent` only), with no downstream expectation other than an S1–S6 fixture's optional `evidence`, whose shape and order are checked; a stage `cell` fact has one of the four statuses; a stage `gap` fact has a boolean `relevant` and `provenBy` (`recordType`, `subject` or `sources`) exactly when irrelevant; a stage `criterion` fact names `establishes` or `refutes`, has value `True`, `False` or `Unknown`, and has nonempty `causes` exactly when `Unknown`; a stage `classification` fact has one of the four classes and nonempty `causes` exactly when `Unclassified`; a stage `possibleClasses` fact lists distinct classes in canonical order; `reasons`, `causes`, `unresolvedBy` and `blockers` are in canonical order; `selected` appears only with `Selected`, `unresolvedBy` only with `Unresolved`, and `blockers` only with `NotSelected`;

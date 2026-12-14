@@ -141,7 +141,7 @@ const TABLE: [string, string][] = [
   ['UUD', inad([AKNA], [F_ENC, F_EPI])],
   ['UUU', unres([F_AK, F_ENC, F_EPI])],
 ];
-const LETTER = { Matches: 'M', DoesNotMatch: 'D', Unresolved: 'U' } as const;
+const LETTER = { Matches: 'M', DoesNotMatch: 'D', Unresolved: 'U', NotConsulted: 'C' } as const; // R8a: NotConsulted only types the lookup; no row here produces it
 
 describe('combined admissibility: all 27 rule-outcome combinations (contract §2.7)', () => {
   it('the table covers each combination exactly once', () => {

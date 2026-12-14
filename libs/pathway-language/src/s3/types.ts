@@ -26,6 +26,13 @@ export type EncounterBinding = { readonly known: string } | { readonly unknown: 
 export const SAME_ENCOUNTER_RULE = { eq: [{ field: ['c', 'encounter'] }, { ref: 'ctx.encounter' }] } as const;
 
 /**
+ * The episode-only form of `admissible.encounter` (contract §2.4, D-R7-1(c)): exactly this object.
+ * The rule is then not consulted: outcome `NotConsulted`, no findings, and neither the record's nor
+ * the context's encounter is read. Recognized, not interpreted, like SAME_ENCOUNTER_RULE.
+ */
+export const EPISODE_ONLY_ENCOUNTER_RULE = { anyInEpisode: true } as const;
+
+/**
  * There is deliberately no S2 parameter. The check runs S2 itself on the supplied `s1` with the
  * supplied pin and expansion, so it cannot combine S1 and S2 results from different snapshots
  * (review of b8eb6fe). Any other input field is rejected.
@@ -35,7 +42,7 @@ export interface EncounterCheckInput {
   /** S2 parameters: the query's `retrieve.valueSet` pin and the supplied expansion (contract §2.3). */
   readonly valueSet: string;
   readonly expansion: ValueSetExpansion;
-  /** The authored `admissible.encounter` node; must equal SAME_ENCOUNTER_RULE. */
+  /** The authored `admissible.encounter` node; must equal SAME_ENCOUNTER_RULE or EPISODE_ONLY_ENCOUNTER_RULE. */
   readonly rule: unknown;
   readonly contextEncounter: EncounterBinding;
 }
@@ -50,7 +57,9 @@ export type EncounterFinding =
 export type EncounterOutcome =
   | { readonly outcome: 'Matches'; readonly recordEncounter: string }
   | { readonly outcome: 'DoesNotMatch'; readonly reason: 'OtherEncounter'; readonly recordEncounter: string; readonly contextEncounter: string }
-  | { readonly outcome: 'Unresolved'; readonly findings: readonly EncounterFinding[] };
+  | { readonly outcome: 'Unresolved'; readonly findings: readonly EncounterFinding[] }
+  /** Episode-only rule (contract §2.4): not consulted. Neutral in §2.7; no findings, no encounter read. */
+  | { readonly outcome: 'NotConsulted' };
 
 /**
  * One S1 possible current, carried through S2 and this check.
@@ -89,7 +98,7 @@ export interface KeyEncounterScope {
 
 export interface EncounterCheckResult {
   readonly experimental: 'nonclinical-s3-encounter-v0';
-  readonly check: 'same-encounter';
+  readonly check: 'same-encounter' | 'episode-only';
   readonly valueSet: string;
   readonly contextEncounter: EncounterBinding;
   /** One entry per key, by `RecordKey`. Deliberately no key-level admissibility decision. */

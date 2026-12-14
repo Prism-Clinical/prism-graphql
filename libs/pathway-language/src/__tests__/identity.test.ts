@@ -85,6 +85,7 @@ const run = (pkg: CompiledPackage | PreviewPackage = BASE, over: Partial<Record<
 const key = (...a: Parameters<typeof run>): NeedKey => {
   const r = run(...a);
   if (!('key' in r)) throw new Error(`expected a key, got ${JSON.stringify(r)}`);
+  if (!('encounter' in r.key)) throw new Error('expected a five-member key'); // R8a: narrows the widened key type
   return r.key;
 };
 const bytes = (k: NeedKey) => canonicalize(k) as string;

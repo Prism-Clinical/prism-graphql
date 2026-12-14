@@ -10,7 +10,7 @@ import { compareCodePoints, type JsonObject } from '../s1/resolve';
 import { DEMO_AUTHORITY_RULE, type JsonValue } from '../s1/types';
 import { expansionProblem } from '../s2/identify';
 import type { ValueSetExpansion } from '../s2/types';
-import { SAME_ENCOUNTER_RULE } from '../s3/types';
+import { EPISODE_ONLY_ENCOUNTER_RULE, SAME_ENCOUNTER_RULE } from '../s3/types';
 import type {
   AssessmentDescriptor,
   CompiledDeclaration,
@@ -87,6 +87,8 @@ export function detach<T>(v: T): T {
   return v;
 }
 const SAME_ENCOUNTER = canon(SAME_ENCOUNTER_RULE);
+/** The episode-only form (contract §2.4, D-R7-1(c)); legal for `encounter` only. */
+const EPISODE_ONLY_ENCOUNTER = canon(EPISODE_ONLY_ENCOUNTER_RULE);
 
 /** Packages produced by compile/compilePreview in this process. Private: the only proof of compilation. */
 const produced = new WeakMap<object, 'CompiledPackage' | 'PreviewPackage'>();
@@ -417,11 +419,13 @@ function explicitContract(
         if (!['episode', 'encounter', 'assertionKind'].includes(k)) a.add('UNSUPPORTED_CONSTRUCT', at(ap, k), `admissible rule '${k}' is outside this subset`);
       }
       for (const k of ['episode', 'encounter', 'assertionKind']) if (!has(adm, k)) a.add('SOURCE_INVALID', ap, `missing admissible rule '${k}'`);
-      for (const [k, expected] of [['episode', SAME_EPISODE], ['encounter', SAME_ENCOUNTER]] as const) {
-        const p = at(ap, k);
-        if (has(adm, k) && !touchesFlagged(p) && canon(adm[k]) !== expected) {
-          a.add('UNSUPPORTED_CONSTRUCT', p, `this subset supports only eq(c.${k}, ctx.${k}) for the ${k} rule`);
-        }
+      const ep = at(ap, 'episode');
+      if (has(adm, 'episode') && !touchesFlagged(ep) && canon(adm['episode']) !== SAME_EPISODE) {
+        a.add('UNSUPPORTED_CONSTRUCT', ep, 'this subset supports only eq(c.episode, ctx.episode) for the episode rule');
+      }
+      const enp = at(ap, 'encounter');
+      if (has(adm, 'encounter') && !touchesFlagged(enp) && canon(adm['encounter']) !== SAME_ENCOUNTER && canon(adm['encounter']) !== EPISODE_ONLY_ENCOUNTER) {
+        a.add('UNSUPPORTED_CONSTRUCT', enp, 'this subset supports only eq(c.encounter, ctx.encounter) or {anyInEpisode: true} for the encounter rule');
       }
       const ak = adm['assertionKind'];
       const akp = at(ap, 'assertionKind');

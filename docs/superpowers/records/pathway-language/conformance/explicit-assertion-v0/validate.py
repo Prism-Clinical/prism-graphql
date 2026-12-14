@@ -17,6 +17,11 @@ import copy, hashlib, json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CASE_RANGE = range(1, 150)
+# R8a: cases 150-158 and 160 (159 is R7's GERD-pair case, evidenced by unit tests, not an EA case).
+# Each is mapped to fixtures in index["cases"] or named in index["casesOutsideFixtures"], never both.
+REQUIRED_CASES = set(CASE_RANGE) | set(range(150, 159)) | {160}
+EPISODE_ONLY = {"anyInEpisode": True}
+KEY_MEMBERS = {"query", "contractDigest", "subject", "episode"}
 CAUSES = ["Missing", "Conflicting", "Unavailable", "Invalid", "Inadmissible", "InsufficientEvidence"]
 MARKERS = ["excluded", "unknown"]
 # Trace facts a partial-stage (S1-S3) fixture may assert.
@@ -158,9 +163,23 @@ def load():
     return fixtures, index, query, errors
 
 
-def check(fixtures, index, query):
+def load_twin():
+    return strict_loads(open(os.path.join(HERE, "query", "q.demo-eo.json"), encoding="utf-8").read())
+
+
+def check(fixtures, index, query, twin=None):
     """Return (errors, deferred) for the given in-memory fixture set."""
     errors, deferred = [], []
+    twin = load_twin() if twin is None else twin
+    # The episode-only twin: identical to the shared query except admissible.encounter, with its own digest.
+    same_but_encounter = copy.deepcopy(twin)
+    same_but_encounter.get("query", {}).get("contract", {}).get("admissible", {})["encounter"] = \
+        query["query"]["contract"]["admissible"]["encounter"]
+    same_but_encounter["contractDigest"] = query["contractDigest"]
+    twin_ok = same_but_encounter == query and twin.get("contractDigest") not in (None, query["contractDigest"]) \
+        and twin["query"]["contract"]["admissible"]["encounter"] == EPISODE_ONLY
+    if not twin_ok:
+        errors.append("q.demo-eo.json: twin query must equal q.demo.json except admissible.encounter {anyInEpisode: true} and its own contract digest")
 
     def err(where, msg):
         errors.append(f"{where}: {msg}")
@@ -177,8 +196,11 @@ def check(fixtures, index, query):
                 err("index", f"case {case} references missing fixture {i}")
             elif int(case) not in fixtures[i]["contractCases"]:
                 err(i, f"index maps case {case} but fixture does not declare it")
-    if sorted(map(int, index["cases"])) != list(CASE_RANGE):
-        err("index", f"contract cases {CASE_RANGE.start}-{CASE_RANGE.stop - 1} not all mapped")
+    outside = index.get("casesOutsideFixtures", {})
+    mapped = set(map(int, index["cases"]))
+    if mapped & set(map(int, outside)) or mapped | set(map(int, outside)) != REQUIRED_CASES \
+            or not all(isinstance(v, str) and v for v in outside.values()):
+        err("index", f"contract cases {sorted(REQUIRED_CASES)[0]}-{sorted(REQUIRED_CASES)[-1]} (not 159) not all mapped exactly once")
     for i in fixtures:
         if i not in referenced:
             err("index", f"fixture {i} is not referenced by any case")
@@ -322,10 +344,15 @@ def check(fixtures, index, query):
             if set(q) != set(query) or q["query"]["id"] != query["query"]["id"] or q["contractDigest"] == query["contractDigest"]:
                 err(i, "inline evaluation query must be a full query with its own contract digest")
             digest = q["contractDigest"]
+            episode_only = q["query"]["contract"]["admissible"].get("encounter") == EPISODE_ONLY
+        elif fx["query"].get("file") == "../query/q.demo-eo.json":
+            if twin.get("contractDigest") != fx["query"]["contractDigest"]:
+                err(i, "query reference mismatch")
+            digest, episode_only = twin.get("contractDigest"), True
         else:
             if fx["query"].get("file") != "../query/q.demo.json" or query["contractDigest"] != fx["query"]["contractDigest"]:
                 err(i, "query reference mismatch")
-            digest = query["contractDigest"]
+            digest, episode_only = query["contractDigest"], False
         exp = fx["expected"]
         if kind == "stage":
             check_variants(i, fx, exp)
@@ -356,6 +383,9 @@ def check(fixtures, index, query):
                 keys.append(n["evidence"]["key"])
             if any(k["contractDigest"] != digest for k in keys):
                 err(i, "Need key contract digest differs from the fixture's contract")
+            # D-R7-2(b): encounter is a key member iff the contract's encounter rule is same-encounter.
+            if any(set(k) != (KEY_MEMBERS if episode_only else KEY_MEMBERS | {"encounter"}) for k in keys):
+                err(i, "Need key members do not match the contract's encounter rule")
             check_sorted(i + " obligations", [(o["kind"], o.get("record", "")) for o in n["obligations"]], None)
         if exp["decision"] != want:
             err(i, "decision is not the projection of evidence")
@@ -406,6 +436,35 @@ def check(fixtures, index, query):
 
 def self_test(fixtures, index, query):
     """Negative checks on in-memory copies; committed files are never modified."""
+    twin = load_twin()
+
+    def encounter_in_key(e):
+        e["needs"]["evidence"]["key"]["encounter"] = "N1"
+
+    def null_encounter_in_obligation(e):
+        e["needs"]["obligations"][0]["needKey"] = dict(e["needs"]["obligations"][0]["needKey"], encounter=None)
+
+    def drop_encounter_from_key(e):
+        del e["needs"]["evidence"]["key"]["encounter"]
+
+    def twin_changed_elsewhere():
+        t = copy.deepcopy(twin)
+        t["query"]["contract"]["admissible"]["assertionKind"] = {"in": ["ClinicianDocumented"]}
+        return check(fixtures, index, query, t)[0]
+
+    def twin_with_shared_digest():
+        return check(fixtures, index, query, dict(copy.deepcopy(twin), contractDigest=query["contractDigest"]))[0]
+
+    def case_unmapped(c):
+        ix = copy.deepcopy(index)
+        del ix["casesOutsideFixtures"][c]
+        return check(fixtures, ix, query)[0]
+
+    def case_twice():
+        ix = copy.deepcopy(index)
+        ix["casesOutsideFixtures"]["150"] = "duplicate"
+        return check(fixtures, ix, query)[0]
+
     def mutated(fx_id, change):
         fx = copy.deepcopy(fixtures)
         change(fx[fx_id]["expected"])
@@ -520,6 +579,13 @@ def self_test(fixtures, index, query):
         ("stage fixture: Unresolved evidence without causes is rejected", mutated("EA-146", drop_evidence_causes), "stage evidence:"),
         ("stage fixture: candidateEvidenceIds out of canonical order are rejected", mutated("EA-147", misorder_candidates), "not in canonical order"),
         ("inline contract: reusing the shared digest is rejected", inline_with_shared_digest(), "must be a full query with its own contract digest"),
+        ("episode-only: an encounter member in the Need key is rejected", mutated("EA-153b", encounter_in_key), "Need key members do not match"),
+        ("episode-only: a null encounter in an obligation key is rejected", mutated("EA-154", null_encounter_in_obligation), "Need key members do not match"),
+        ("same-encounter: a key without encounter is rejected", mutated("EA-005", drop_encounter_from_key), "Need key members do not match"),
+        ("episode-only: a twin differing outside admissible.encounter is rejected", twin_changed_elsewhere(), "twin query must equal"),
+        ("episode-only: a twin sharing d1 is rejected", twin_with_shared_digest(), "twin query must equal"),
+        ("cases: an unmapped case 157 is rejected", case_unmapped("157"), "not all mapped exactly once"),
+        ("cases: a case both mapped and outside fixtures is rejected", case_twice(), "not all mapped exactly once"),
     ]
     failed = 0
     for name, errs, expect in tests:

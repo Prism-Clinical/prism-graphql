@@ -63,7 +63,7 @@ export interface ExplicitAssertionSettings {
   readonly sources: readonly string[];
   readonly valueSet: string;
   readonly authorityRule: string;
-  /** The recognized admissible rules, verbatim (episode and encounter: eq(c.f, ctx.f)). */
+  /** The recognized admissible rules, verbatim (episode: eq(c.f, ctx.f); encounter: that form or {anyInEpisode: true}). */
   readonly admissible: { readonly episode: JsonValue; readonly encounter: JsonValue; readonly assertionKinds: readonly string[] };
   /** A frozen copy of the authored contract. */
   readonly source: JsonValue;

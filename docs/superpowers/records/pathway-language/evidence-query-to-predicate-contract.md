@@ -481,7 +481,7 @@ Rejected and superseded revisions and historical defects are kept in the trace w
   - The context episode is `Unknown(causes)`: `UnresolvedAdmissibility(causes)`.
   - A different known episode: `Inadmissible(OtherEpisode)`.
   - Section 2.5 specifies this rule on its own.
-- `encounter`: the same rule, with reason `OtherEncounter`. Section 2.4 specifies this rule on its own.
+- `encounter`: the same rule, with reason `OtherEncounter`, unless the authored rule is `{"anyInEpisode": true}`, in which case the rule is not consulted (2.4). Section 2.4 specifies this rule on its own.
 - `assertionKind` must be in the authored set, else `Inadmissible(AssertionKindNotAllowed)`. An absent field is `UnresolvedAdmissibility(Missing)`, and a malformed one, including a string outside the pinned enum, is `UnresolvedAdmissibility(Invalid)`. Section 2.6 specifies this rule on its own.
 
 Causes from several unresolved rules accumulate. “Unresolved admissibility” is a stage outcome; the causes stay those of the underlying input. Section 2.7 specifies how the rules’ outcomes combine for one revision, including a mismatch beside an unresolved rule.
@@ -527,7 +527,7 @@ This section isolates one rule of 2.2, so it can be checked before the rest of S
 
 `{ "eq": [{ "field": ["c", "encounter"] }, { "ref": "ctx.encounter" }] }`
 
-There is no implicit default. A query without this rule has no encounter check, and any other expression in that position is out of this section’s scope.
+Exactly one of two authored forms: the `eq` form above (same-encounter), or `{"anyInEpisode": true}` (episode-only: an object whose only member is `anyInEpisode` with the JSON value `true`). There is no implicit default; an omitted rule is an invalid program (2.7), and any other expression in that position is an unsupported construct. Under episode-only the rule is **not consulted**: outcome `NotConsulted`, no findings, and neither the record’s nor the context’s encounter is read. Admitting an earlier encounter’s assertion says nothing about whether it is still true: two admissible assertions from different encounters of the episode that disagree are `Conflicting`, with no recency or last-writer precedence (D-R7-4, R7). The rest of this section, including the comparison table, describes the `eq` form. (Episode-only added in R8a, 2026-12-14; R7 D-R7-1(c), provisional.)
 
 **What is checked.** Each S2 possibility (2.3):
 
@@ -627,7 +627,7 @@ An unrecognized string is malformed patient data (1.2, 1.7), **never** a disallo
 
 The S3 result per possible revision or variant combines the three authored rules of 2.2 (`encounter` 2.4, `episode` 2.5, `assertionKind` 2.6). The `subject` rule cannot fail after S1 step 2 and is not evaluated separately. All three rules must be authored; a missing, extra or invalid rule, or a malformed context, is an invalid program or configuration, never unresolved admissibility.
 
-**Combination.** For one revision or digest-qualified variant, with each rule’s outcome `Matches`, `DoesNotMatch` or `Unresolved`:
+**Combination.** For one revision or digest-qualified variant, with each rule’s outcome `Matches`, `DoesNotMatch` or `Unresolved`. `NotConsulted` (encounter rule, episode-only form, 2.4) is neutral: Admissible requires the other two rules to match, and it contributes no reason or finding.
 
 | Rule outcomes | Combined admissibility |
 |---|---|
@@ -648,7 +648,7 @@ The S3 result per possible revision or variant combines the three authored rules
 
 | Element | Content | Order |
 |---|---|---|
-| Rule outcomes | The `encounter`, `episode` and `assertionKind` outcomes of 2.4–2.6, unchanged | — |
+| Rule outcomes | The `encounter`, `episode` and `assertionKind` outcomes of 2.4–2.6, unchanged; the encounter outcome may be `NotConsulted` (episode-only form) | — |
 | Combined admissibility | `Admissible`, `Inadmissible` or `UnresolvedAdmissibility` | — |
 | Mismatch reasons (`Inadmissible` only) | Every reason: `OtherEncounter`, `OtherEpisode`, `AssertionKindNotAllowed`; nonempty | By code point |
 | Unresolved findings | Every finding of every unresolved rule: `rule`, cause, origin (`record` or `context.<binding>`) and reason. Kept under `Inadmissible` too, never relabelled as `Inadmissible` | By cause (5.3), then rule, origin and reason by code point |
@@ -1147,13 +1147,13 @@ Holes propagate to dependents only (Stage A §2.3), and markers name their hole 
 
 ### 6.2 Needs
 
-**Identity.** The evidence Need for an `Unresolved` complete query has the key (query ID, contract digest, subject, episode binding, encounter binding). In this example the encounter binding is the anchor. The contract digest covers the envelope, declared sources, value-set version, authority rule, admissibility rules, criteria and policy version. The cause is **not** part of the key.
+**Identity.** The evidence Need for an `Unresolved` complete query has the key (query ID, contract digest, subject, episode binding, and the encounter binding iff the contract’s encounter rule is same-encounter). For a same-encounter contract, as in this example, the encounter binding is the anchor. An episode-only contract (2.4) has one Need per episode: its key has no encounter member at all, never a `null` or placeholder (D-R7-2(b), R7; R8a). The contract digest covers the envelope, declared sources, value-set version, authority rule, admissibility rules, criteria and policy version. The cause is **not** part of the key.
 
 Causes, contributing records, gap diagnostics and the orchestrator’s recorded attempts and outcomes are the Need’s evolving state (Stage A §7). Attempt history from superseded snapshots stays in that state.
 
 **Separate obligations exist only for a different fulfillment requirement.** The explicit example is conflict: a further assessment can never remove an established conflict under this policy, so fulfillment needs an authorized correction or retraction of an existing record. That is a `ResolveConflict` obligation (Need key + kind). `CorrectRecord` (Need key + kind + `RecordKey`) is emitted for each material unresolved record whose attributed causes include one from that record’s own data or history. That means an S1 cause, or `FieldAbsent`, `FieldMalformed` or `CodeMalformed` on one of its revisions. It is *not* emitted for `TerminologyUnavailable`, `ContextUnknown`, an inadmissible record or a gap. Its fulfillment validation (`fulfilled_by`, §7) remains **deferred**: cases below verify only that it is emitted.
 
-**Unresolved scope.** If a key binding is unresolved, as with a context episode `Unknown(Conflicting)`, no evidence Need is emitted. The scope’s source declaration emits its own Need, linked through the trace.
+**Unresolved scope.** Only bindings present in the key can defer. If a key binding is unresolved, as with a context episode `Unknown(Conflicting)`, no evidence Need is emitted. Under an episode-only contract the context encounter is not read, so an unknown encounter never defers the Need; a malformed `Known` context encounter is still an invalid configuration (D-R7-3(ii), R7; R8a). The scope’s source declaration emits its own Need, linked through the trace.
 
 **Dependent obligations under an unresolved scope.** Every obligation is keyed by an evidence Need (`ResolveConflict` and `CorrectRecord` above). While a key binding is unresolved, that Need cannot be identified, so no dependent obligation is emitted either, even for a material record whose own data is defective. Nothing is lost:
 
@@ -1560,6 +1560,23 @@ In cases 114, 115b and 116–118 the record is the only candidate and its possib
 |---|---|---|---|---|---|---|
 | 149 | Both key bindings unknown | s1/r1 `Affirmed`; context episode `{unknown: [Conflicting]}`, context encounter `{unknown: [Missing]}` | `Unresolved{Missing, Conflicting}`: `Missing` @context encounter (S3, `ContextUnknown:encounter`), `Conflicting` @context episode (S3, `ContextUnknown:episode`) | Unknown(Missing, Conflicting) | Both context causes kept with their own origins, neither relabelled (cases 12, 102); `needDeferred` for each binding | **No** evidence Need; deferred (episode, encounter) |
 
+**U. Episode-only admissibility (2.4, 6.2)** (R7 §5, implemented in R8a; D-R7-1..4 provisional). D0, `cov-all`, but the query is the twin `q.demo-eo` (`query/q.demo-eo.json`): identical to `q.demo` except `admissible.encounter: {"anyInEpisode": true}`, contract digest `d-eo`. K4 = (`q.demo-eo`, d-eo, P1, E1), with no encounter member. Cases 156–158 are not single-fixture cases; their evidence is named in `index.json` (`casesOutsideFixtures`). Case 159 is R7's GERD-pair case (unit tests), not an EA case.
+
+| # | Case | Records / changes | `Evidence<Boolean>` | `Decision` | Trace must show | Need |
+|---|---|---|---|---|---|---|
+| 150 | Another encounter of the same episode | s1/r1 `Affirmed`, encounter N0 | `Known(true, [s1/r1@1])` | True | encounter `NotConsulted`; Admissible (contrast case 9 pattern under d1) | None |
+| 151 | Another episode | s1/r1 `Affirmed`, episode E2 | `Unresolved{Inadmissible}`, candidates [s1/r1@1] | Unknown(Inadmissible) | episode `DoesNotMatch` (`OtherEpisode`), encounter `NotConsulted` | Evidence Need K4 |
+| 152a | Record encounter absent | s1/r1 `Affirmed`, `encounter` omitted | `Known(true, [s1/r1@1])` | True | No `FieldAbsent:encounter` (contrast EA-010 pattern under d1) | None |
+| 152b | Record encounter malformed | s1/r1 `Affirmed`, encounter `7` | `Known(true, [s1/r1@1])` | True | No `FieldMalformed:encounter` (contrast case 101) | None |
+| 153a | Evaluation encounter unknown | s1/r1 `Affirmed`; context encounter `{unknown: [Conflicting]}` | `Known(true, [s1/r1@1])` | True | No `ContextUnknown:encounter` (contrast case 102) | None |
+| 153b | Evaluation encounter unknown, no records | No records; context encounter `{unknown: [Conflicting]}` | `Unresolved{Missing}` | Unknown(Missing) | Rule 5 | Evidence Need K4; **not** deferred |
+| 154 | Disagreement across encounters | s1/r1 `Affirmed` N0; s2/r2 `Denied` N1 | `Unresolved{Conflicting}`, candidates [s1/r1@1, s2/r2@1] | Unknown(Conflicting) | Rule 1 (`AssertionConflict`); no recency (D-R7-4) | Evidence Need K4; `ResolveConflict` as case 7 |
+| 155 | One Need per episode | No records; context encounter N1, then N2 | `Unresolved{Missing}` both times | Unknown(Missing) | — | Byte-identical K4 both times |
+| 156 | Projection | d1 versus d-eo | — | — | The projections differ only in `admissible.encounter`; d1 ≠ d-eo | Keys never collide |
+| 157 | Other encounter forms | `{"anyInEpisodes": true}`, `{"anyInEpisode": false}`, `{"anyInEpisode": true, "x": 1}`, `"anyInEpisode"`, `{"any": true}`, `null`; `admissible.episode: {"anyInEpisode": true}` | — | — | `UNSUPPORTED_CONSTRUCT` at the rule, normal and preview; an omitted rule stays `SOURCE_INVALID` | — |
+| 158 | Same-encounter regression | Cases 1–149 and their fixtures, unchanged | Unchanged | Unchanged | Unchanged digests (d1, d-ak1) and keys | Unchanged |
+| 160 | Payload variants differing only in encounter (episode-only analogue of case 104) | Two occurrences of s1/r104@1: N1 and N0 | `Unresolved{Conflicting}` @s1/r104 (`PayloadConflict`) | Unknown(Conflicting) | Both variants encounter `NotConsulted` and Admissible; possible classes {Supporting}; material | Evidence Need K4; `CorrectRecord` s1/r104 |
+
 ### 7.5 Invariance checks
 
 These must hold for every case:
@@ -1721,7 +1738,7 @@ These must hold for every case:
 
 **Query/predicate split.** The query carries the reasoning. A projection-only Predicate is optional naming and composition structure. No node kind is added or removed.
 
-**Conformance fixtures.** [conformance/explicit-assertion-v0/](conformance/explicit-assertion-v0/README.md) holds machine-readable fixtures for cases 1–149, mapped by case number, with expected outputs written from this contract. They are proposed, like this document.
+**Conformance fixtures.** [conformance/explicit-assertion-v0/](conformance/explicit-assertion-v0/README.md) holds machine-readable fixtures for cases 1–155 and 160 (156–158 are named in `index.json` with their non-fixture evidence), mapped by case number, with expected outputs written from this contract. They are proposed, like this document.
 
 **Remaining items.**
 

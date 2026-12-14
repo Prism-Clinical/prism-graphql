@@ -17,7 +17,7 @@ import { compiledKind, detach } from './compile/compile';
 import type { CompiledPackage } from './compile/types';
 import { QuerySelectionConfigurationError, selectForQuery } from './bound';
 import { captureInput, type RawExecutionInput } from './execute/raw';
-import { NeedIdentityConfigurationError, needIdentity, readFields, type NeedKey, type UnresolvedBinding } from './identity';
+import { NeedIdentityConfigurationError, needIdentity, readFields, type EpisodeOnlyNeedKey, type NeedKey, type UnresolvedBinding } from './identity';
 import type { Cause } from './execute/types';
 import { QueryEvidenceConfigurationError, queryEvidence, type QueryEvidenceResult } from './s6/evidence';
 
@@ -33,7 +33,8 @@ export interface QueryNeedInput extends RawExecutionInput {
 
 export type QueryNeed =
   | { readonly kind: 'none' }
-  | { readonly kind: 'evidence'; readonly key: NeedKey; readonly causes: readonly Cause[] }
+  /** An episode-only contract's key has no `encounter` (D-R7-2(b)); B4–B7 accept only NeedKey. */
+  | { readonly kind: 'evidence'; readonly key: NeedKey | EpisodeOnlyNeedKey; readonly causes: readonly Cause[] }
   | { readonly kind: 'deferred'; readonly unresolvedBindings: readonly UnresolvedBinding[] };
 
 export interface QueryNeedResult {

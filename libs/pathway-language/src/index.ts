@@ -62,7 +62,7 @@ export type {
   ValueSetExpansion,
 } from './s2/types';
 export { checkEncounterScope as experimentalCheckEncounterScope, EncounterCheckConfigurationError } from './s3/encounter';
-export { SAME_ENCOUNTER_RULE } from './s3/types';
+export { EPISODE_ONLY_ENCOUNTER_RULE, SAME_ENCOUNTER_RULE } from './s3/types';
 export type {
   ContextCause,
   EncounterBinding,
@@ -175,7 +175,7 @@ export type {
 export { evaluatePreviewQuery as experimentalEvaluatePreviewQuery, PreviewEvaluationConfigurationError } from './preview';
 export type { CriterionMarker, PreviewCriterion, PreviewKey, PreviewQueryInput, PreviewQueryResult, PreviewRecord } from './preview';
 export { needIdentity as experimentalNeedIdentity, NeedIdentityConfigurationError, CONTRACT_DIGEST_SCHEME } from './identity';
-export type { ContractDigest, NeedIdentityInput, NeedIdentityResult, NeedKey, UnresolvedBinding } from './identity';
+export type { ContractDigest, EpisodeOnlyNeedKey, NeedIdentityInput, NeedIdentityResult, NeedKey, UnresolvedBinding } from './identity';
 export { queryNeed as experimentalQueryNeed, QueryNeedConfigurationError } from './need';
 export type { QueryNeed, QueryNeedInput, QueryNeedResult } from './need';
 export {
