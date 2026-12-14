@@ -53,3 +53,20 @@ Keep the original continue control. Give the actual repaired head a separate exp
 The PR and source ref matched 45fcc007f87689334a24a86e7c7a2e02ec020991. Main remained 16a2ffdc943d7c0566b4970ddba02b74435d77ba. The seven-file diff was confined to merge readiness and passed whitespace checks. The real merge tree matched the reported tree. The wrong-parent, wrong-tree, later-main and two revert simulations passed. I ran the CI gate against public data for 45fcc00. [PPL CI](https://github.com/Prism-Clinical/prism-graphql/actions/runs/49362634768) passed all five checks. [General CI](https://github.com/Prism-Clinical/prism-graphql/actions/runs/49362634777) was incomplete at observation. The gate correctly stopped for pending/missing jobs and flagged the build failure for comparison. No authenticated settings, private logs, host checks, package reruns or actual merges were performed.
 
 The development-stage clarification stands. No staging repair, provisioning or maintenance window is required by this review. M5b remains blocked. Owner decisions and explicit authorization are unchanged.
+
+## Independent re-review — 2026-12-14, implementation 5a8563a and report ecc7245
+
+**Changes requested on one remaining part of R1.** Source deletion is fixed and R2 is resolved. No other scope is requested.
+
+I ran the committed harness at ecc7245 with the system CA bundle and got 43/43. A correct merge passed with a deleted or advanced source, while missing pre-merge source, missing main, wrong parents and wrong trees stopped. G3 checked the two exact script pauses at the reviewed head. I independently obtained merge trees ae17f720f485ee8960e360f4d5ee6c087b7db3ec and f5b877143222a8a58069f469a199fd83da2eec7f against main 16a2ffd. Script blobs ac924b1ebb1bf459cb96395df07bddd1aade8d8e and b37f86a7e66e82b34e555307ca5146cbeeaa370e match across the two commits. These observations do not clear the script pauses. Hosted PPL CI passed on [implementation](https://github.com/Prism-Clinical/prism-graphql/actions/runs/49364318413) and [report](https://github.com/Prism-Clinical/prism-graphql/actions/runs/49364645090).
+
+### R1 remainder — Git command errors can still yield an incorrect verdict
+
+In a disposable remote I made a valid two-parent merge of 16a2ffd and ecc7245 with the expected tree and no source branch. Post returned 0. I then put a temporary git wrapper first on PATH for each of two independent runs. It returned 128 only for the specified argument sequence and delegated everything else to the real git.
+
+- For `merge-base --is-ancestor 4694630…`, post returned 1 with `STOP [incorrect merge]`. The historical ancestry loop maps every nonzero status to a proven mismatch. A Git error cannot establish that and must not send the operator toward rollback.
+- For `diff --shortstat`, post printed an incomplete inventory and returned 0 with `RESULT post: CONTINUE`. The outer echo succeeds even when its embedded command fails. The same pattern appears in the pre inventory and informational revision counts.
+
+Handle ancestry status 0 as true, 1 as false, and other statuses as unavailable. Compute the embedded Git counts and statistics in checked assignments before printing. In both probes require exit 1, `STOP [unavailable]`, and neither an incorrect-merge verdict nor CONTINUE. Add focused regression coverage and retain all 43 checks. Keep the fix within the two scripts and review evidence.
+
+No actual merge, deployment, owner decision or authenticated settings check occurred. M5b remains blocked. No change to the development-staging plan.

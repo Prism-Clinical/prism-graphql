@@ -11,7 +11,7 @@ Branch `docs/pathway-language-direction`, PR #64. Reviewed baseline `07c8dee`; m
 | M3 | Documentation and experimental baseline presentation | M2 accepted | accepted ([re-review](reviews/M3.md) at `92e6c76`; [artifact](artifacts/M3.md) §Repair; [reviewer guide](artifacts/M3/reviewer-guide.md)) |
 | M4 | Independent baseline verification | M2, M3 accepted; D-M1-3 decided | accepted ([re-review](reviews/M4.md) at `b7931a5`; [artifact](artifacts/M4.md); candidate `6a09698`; READY WITH CONDITIONS) |
 | M4-F1 | Repair R6 protected-input guard and regenerate nine retained results | M4 accepted | accepted ([re-review](reviews/M4-F1.md) at `c62348f`; implementation `80a3d91`; 9/9 regenerated) |
-| M5a | Final merge preflight: candidate, compatibility, settings, CI, verification, PR description, merge checklist, rollback | M4 and M4-F1 accepted | in-review (repairs of [review](reviews/M5a.md) F1–F4 and re-review R1–R2; [artifact](artifacts/M5a.md) §Repair and §Repair 2; implementation `5a8563a`; READY WITH EXPLICIT CONDITIONS) |
+| M5a | Final merge preflight: candidate, compatibility, settings, CI, verification, PR description, merge checklist, rollback | M4 and M4-F1 accepted | changes-requested ([re-review](reviews/M5a.md) at `ecc7245`; R2 resolved, R1 Git error handling remains) |
 | M5b | Authorized merge and staging verification ([checklist](artifacts/M5a/merge-checklist.md)) | M5a accepted; D-M1-1 (A, or B after its reviewed removal slice), D-M1-2 (merge commit) and D-M1-4 decided by the owner; SHA-specific merge authorization as a PR comment; authenticated settings and CI gates (checklist steps 6–8) | blocked (M5a review, owner decisions and authorization, repository gates) |
 
 Proposed and not queued: **MA, artifact reorganization** (post-merge, optional; M1 §8). A **pre-merge corpus slice** exists only if the owner chooses D-M1-1 scenario B (tip deletion), or as part of an owner-approved plan under scenario C.
@@ -188,3 +188,5 @@ Independent M3 review at `2fa670a`: changes-requested for two README distinction
 - **Results:** 43/43 at `45fcc00` and against the committed `5a8563a`. The 45fcc00 gate fails 11; the restored unconditional fetch fails P8, P9 and P11–P13. The real `pre` at `5a8563a` gives exactly two SCRIPT pauses, with T = `ae17f72…`.
 - **Script blobs for review:** `merge-gate.sh` `ac924b1…`, `merge-gate-check.py` `b37f86a…`.
 - **Status:** M5a in-review; M5b blocked. D-M1-1, D-M1-2 and D-M1-4 open; D-M1-3 approved. Language work paused; C3 awaiting-human-review.
+
+2026-12-14: Independent M5a re-review verified 43/43 at ecc7245. Source deletion and current-head expectations are fixed. Two injected Git failures require a narrow R1 correction before accepting the scripts. M5b remains blocked.
