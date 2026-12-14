@@ -9,8 +9,10 @@
 #   B = freshly fetched main; H = authorized PR head; V = last engineering-verified head (9eb14ef...);
 #   T = expected merge tree printed by `pre`; M = merge commit reported by GitHub.
 # Exit status: 0 continue; 2 pause (reassess the named evidence before continuing); 1 stop. Any error is a stop.
-set -euo pipefail
-trap 'echo "STOP: command failed (line $LINENO)"; exit 1' ERR
+# STOP messages are tagged: [unavailable] = could not verify (fetch or command failure, missing object): NOT evidence
+# of an incorrect merge; [incorrect merge] = positive evidence (post only); untagged = a pre-merge precondition failed.
+set -Eeuo pipefail   # -E: the ERR trap also applies inside functions and command substitutions
+trap 'echo "STOP [unavailable]: command failed at line $LINENO; verification incomplete, not evidence of an incorrect merge"; exit 1' ERR
 
 BASELINE_MAIN=16a2ffdc943d7c0566b4970ddba02b74435d77ba   # main at M1..M5a
 BRANCH=docs/pathway-language-direction
@@ -22,20 +24,28 @@ HISTORY=(469463066a89de3f2df634ecdbdd11c1004a1e36 07c8deedaeda3e6b5d6e81f2815279
 PPL_PATHS='^(libs/pathway-language/|docs/superpowers/records/pathway-language/|docs/superpowers/specs/[^/]*pathway-language[^/]*$|\.github/workflows/ppl-ci\.yml$|\.github/scripts/ppl-[^/]*$|\.gitattributes$)'
 
 stop()  { echo "STOP: $*"; exit 1; }
+unavailable() { echo "STOP [unavailable]: $*; verification incomplete, not evidence of an incorrect merge"; exit 1; }
+incorrect()   { echo "STOP [incorrect merge]: $*"; exit 1; }
 sha()   { [[ $2 =~ ^[0-9a-f]{40}$ ]] || stop "$1 must be a full 40-hex SHA: '$2'"; }
-commit(){ git -C "$REPO" cat-file -e "$2^{commit}" 2>/dev/null || stop "$1 $2 is not a commit in $REPO"; }
+commit(){ git -C "$REPO" cat-file -e "$2^{commit}" 2>/dev/null || unavailable "$1 $2 is not a commit in $REPO after fetching"; }
 anc()   { git -C "$REPO" merge-base --is-ancestor "$1" "$2"; }
 raise() { if [ "$1" = 1 ]; then rc=1; elif [ "$rc" != 1 ]; then rc=2; fi; }   # never downgrade a stop
 
+# Pre-merge needs main and the source branch; post-merge needs main only (the source branch may be deleted after merging).
 identity() {
-  local url; url=$(git -C "$REPO" remote get-url origin)
+  local url; url=$(git -C "$REPO" remote get-url origin) || unavailable "no origin remote in $REPO"
   [[ $url =~ [:/]Prism-Clinical/prism-graphql(\.git)?$ ]] || stop "origin is '$url', not Prism-Clinical/prism-graphql"
-  git -C "$REPO" fetch --quiet origin "+refs/heads/main:refs/remotes/origin/main" "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH"
-  echo "repository: $url (fetched)"
+  git -C "$REPO" fetch --quiet origin "+refs/heads/main:refs/remotes/origin/main" \
+    || unavailable "could not fetch main from $url (network, permission or missing ref); re-run when the fetch succeeds"
+  if [ "$1" = pre ]; then
+    git -C "$REPO" fetch --quiet origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH" \
+      || unavailable "could not fetch the source branch $BRANCH before merging (deleted, renamed or unreachable); the authorized head cannot be confirmed"
+  fi
+  echo "repository: $url (fetched: main$([ "$1" = pre ] && echo " and $BRANCH"))"
 }
 
 pre() {
-  REPO=$1 B=$2 H=$3 V=$4; sha B "$B"; sha H "$H"; sha V "$V"; identity
+  REPO=$1 B=$2 H=$3 V=$4; sha B "$B"; sha H "$H"; sha V "$V"; identity pre
   local om oh; om=$(git -C "$REPO" rev-parse origin/main); oh=$(git -C "$REPO" rev-parse "origin/$BRANCH")
   [ "$om" = "$B" ] || stop "origin/main is $om, not B=$B: main moved since B was recorded; re-record B and reassess"
   [ "$oh" = "$H" ] || stop "origin/$BRANCH is $oh, not the authorized H=$H: the head moved; a new head needs review and authorization"
@@ -73,21 +83,22 @@ pre() {
 }
 
 post() {
-  REPO=$1 B=$2 H=$3 T=$4 M=$5; sha B "$B"; sha H "$H"; sha T "$T"; sha M "$M"; identity; commit M "$M"
-  anc "$M" origin/main || stop "M=$M is not on origin/main"
+  REPO=$1 B=$2 H=$3 T=$4 M=$5; sha B "$B"; sha H "$H"; sha T "$T"; sha M "$M"; identity post; commit M "$M"
+  anc "$M" origin/main || unavailable "M=$M is not reachable from the fetched origin/main (wrong M, or main not yet updated); this does not show the merge on main is incorrect"
   echo "later commits on main after M (informational, not checked against T): $(git -C "$REPO" rev-list --count "$M..origin/main")"
   local parents; parents=$(git -C "$REPO" rev-list --parents -n 1 "$M")
-  [ "$parents" = "$M $B $H" ] || stop "M's parents are '${parents#"$M"}', expected exactly B H (a two-parent merge commit, B first)"
+  [ "$parents" = "$M $B $H" ] || incorrect "M's parents are '${parents#"$M"}', expected exactly B H (a two-parent merge commit, B first)"
   local mt; mt=$(git -C "$REPO" rev-parse "$M^{tree}")
-  [ "$mt" = "$T" ] || stop "M's tree is $mt, expected T=$T"
-  for c in "${HISTORY[@]}" "$H"; do anc "$c" "$M" || stop "historical commit $c is not reachable from M"; done
+  [ "$mt" = "$T" ] || incorrect "M's tree is $mt, expected T=$T"
+  for c in "${HISTORY[@]}" "$H"; do anc "$c" "$M" || incorrect "historical commit $c is not reachable from M"; done
   echo "inventory B..M: $(git -C "$REPO" diff --name-only "$B" "$M" | wc -l) paths; $(git -C "$REPO" diff --shortstat "$B" "$M")"
   echo "RESULT post: CONTINUE (M=$M parents B H, tree T, history reachable)"
 }
 
 ci() {
   H=$1; sha H "$H"
-  python3 - "$H" "$2" "$3" "$4" <<'PY'
+  local rc=0
+  python3 - "$H" "$2" "$3" "$4" <<'PY' || rc=$?
 import json, sys
 H, runs_f, gen_f, ref_f = sys.argv[1:]
 PPL = ['PPL gate', 'PPL package (Node 22)', 'PPL package (Node 24)',
@@ -128,6 +139,7 @@ for m in pause: print('PAUSE-ITEM', m)
 print('RESULT ci:', 'STOP' if stop else 'PAUSE' if pause else 'CONTINUE')
 sys.exit(1 if stop else 2 if pause else 0)
 PY
+  case $rc in 0|2) exit "$rc";; *) echo "RESULT ci: STOP"; exit 1;; esac
 }
 
 cmd=${1:-}; shift || true

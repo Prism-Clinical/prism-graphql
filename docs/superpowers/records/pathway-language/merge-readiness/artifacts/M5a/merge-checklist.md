@@ -1,6 +1,6 @@
 # M5b execution checklist: merge PR #64 and verify (M5a, repaired; not executed)
 
-**Status: not authorized.** This revision replaces the original checklist at `5420f7d` and resolves [review](../../reviews/M5a.md) findings F1–F4 ([M5a §Repair](../M5a.md#repair-2026-12-14-review-f1f4)).
+**Status: not authorized.** This revision replaces the original checklist at `5420f7d` (repair 2: phase-specific fetches and tagged stops, re-review R1) and resolves [review](../../reviews/M5a.md) findings F1–F4 ([M5a §Repair](../M5a.md#repair-2026-12-14-review-f1f4)).
 
 **Scope:** an explicitly approved **normal merge commit** of PR #64 in `Prism-Clinical/prism-graphql`, under D-M1-1 scenario A, or scenario B after its removal slice. Any other merge method or scenario needs a separately reviewed procedure.
 
@@ -33,7 +33,14 @@ M=""   # step 14: merge commit reported by GitHub
 ```
 
 - Capture the gate's exit status as shown (`rc=0; … || rc=$?`): under `set -e` a pause would otherwise end the shell. `merge-gate.sh` rejects empty or abbreviated SHAs. Every `gh` command names `--repo "$REPO_SLUG"` or the full `repos/$REPO_SLUG/...` path.
-- **Exit statuses:** 0 continues. 2 **pauses**: each listed item must be cleared with recorded evidence before continuing. 1 **stops**.
+- **Exit statuses:** 0 continues. 2 **pauses**: each listed item must be cleared with recorded evidence before continuing. 1 **stops**. **Any other status** (for example 126, 127, 128 or a signal) also **stops**, and is treated as "verification unavailable".
+- **Two kinds of stop.** `merge-gate.sh` tags its stop messages (repair 2):
+  - `STOP [unavailable]: …` means the check **could not be completed**: a fetch failed, a ref or object is missing, or a command failed. Fix the cause (network, credentials, wrong M) and re-run. It is **not** evidence of an incorrect merge and **never** by itself a reason to roll back.
+  - `STOP [incorrect merge]: …` (post only) is **positive evidence**: wrong parents, wrong tree, or history not reachable from M.
+  - An untagged `STOP:` before merging means a precondition failed (identity, moved refs, drift, conflict).
+- **Fetch requirements differ by phase.**
+  - `pre` fetches `main` **and** the source branch; a missing source branch before merging stops (`[unavailable]`).
+  - `post` fetches **`main` only**. It verifies H through M's second parent, so it works after the source branch is deleted, kept, or advanced.
 - A pause or stop is never cleared by re-running against an older SHA.
 - If B or H changes at any point before step 13, return to step 4 with the new values. A new H also needs new review and authorization (step 1).
 
@@ -53,8 +60,8 @@ M=""   # step 14: merge commit reported by GitHub
 | 5 | Merger | Confirm PR identity and head | `gh pr view "$PR" --repo "$REPO_SLUG" --json number,url,state,isDraft,baseRefName,headRefName,headRefOid,headRepository,headRepositoryOwner` | `OPEN`; not draft; base `main`; head `docs/pathway-language-direction` in `Prism-Clinical/prism-graphql` (not a fork); `headRefOid` = H | **Stop**: head ≠ H means a new head that needs review and authorization |
 | 6 | Merger | Settings and permissions (read-only) | The GraphQL query in [Appendix 1](#appendix-1-settings-query), plus `gh api "repos/$REPO_SLUG/rules/branches/main"` (effective rulesets) and `gh api "repos/$REPO_SLUG/branches/main" --jq '{protected,protection}'` | **All of:** <br>• `nameWithOwner` = `Prism-Clinical/prism-graphql`; <br>• `mergeCommitAllowed` true; <br>• `viewerPermission` ADMIN, MAINTAIN or WRITE; <br>• `mergeQueue` null; <br>• `mergeStateStatus` CLEAN or UNSTABLE; <br>• `reviewDecision` null or APPROVED; <br>• no unresolved review threads; <br>• rules only `deletion`, `non_fast_forward`, `required_deployments` (no environments), or new rules that step 8 satisfies. <br>Record `deleteBranchOnMerge` | **Stop** if: <br>• any field is missing, null where a boolean is expected, or returns an error (unknown is not clearance); <br>• the result is BLOCKED, BEHIND, DIRTY, DRAFT or UNKNOWN; <br>• the merge method is disallowed. <br>**Pause** if `deleteBranchOnMerge` is true: the evidence plan (step 22) uses the branch, so the owner decides first |
 | 6a | Merger | Classic protection detail | If `viewerPermission` is ADMIN: `gh api -i "repos/$REPO_SLUG/branches/main/protection"`. HTTP 200: record. HTTP 404 with "Branch not protected": absent. If not ADMIN: the detail is **not readable**. Record "unknown" and rely on GitHub's effective `mergeStateStatus` (step 6) and the step-13 merge guard. **Never read a 404 or 403 as "absent" without ADMIN** | Recorded | Any other status: **stop** |
-| 7 | Merger | **Pre-merge gate** | `rc=0; bash "$G" pre "$R" "$B" "$H" "$V" > pre.txt \|\| rc=$?; cat pre.txt; echo "exit $rc"`, then `T=$(sed -n 's/^T=//p' pre.txt)` | Exit 0, or exit 2 with every PAUSE-ITEM cleared as below. T recorded in full | Exit 1: **stop** |
-| 8 | Merger | **CI at H** | Commands in [Appendix 2](#appendix-2-ci-evidence), then `rc=0; bash "$G" ci "$H" runs.json gen.json ref.json > ci.txt \|\| rc=$?; cat ci.txt; echo "exit $rc"` | Exit 0; or exit 2 cleared as below | Exit 1: **stop** (missing, pending, skipped, cancelled, stale or failed PPL check; new or changed general CI failure; any other failing check) |
+| 7 | Merger | **Pre-merge gate** | `rc=0; bash "$G" pre "$R" "$B" "$H" "$V" > pre.txt \|\| rc=$?; cat pre.txt; echo "exit $rc"`, then `T=$(sed -n 's/^T=//p' pre.txt)` | Exit 0, or exit 2 with every PAUSE-ITEM cleared as below. T recorded in full | Exit 1 or any other status: **stop** |
+| 8 | Merger | **CI at H** | Commands in [Appendix 2](#appendix-2-ci-evidence), then `rc=0; bash "$G" ci "$H" runs.json gen.json ref.json > ci.txt \|\| rc=$?; cat ci.txt; echo "exit $rc"` | Exit 0; or exit 2 cleared as below | Exit 1 or any other status: **stop** (missing, pending, skipped, cancelled, stale or failed PPL check; new or changed general CI failure; any other failing check) |
 | 9 | Observer | Development-staging note (D-M1-4) | Record the owner's statement: staging is a development environment, not used for production. If someone **already** has access, record read-only from `/opt/prism`: `git rev-parse HEAD` and `docker compose -f docker-compose.yml -f docker-compose.prod.yml ps`. Not required | Recorded | — (no access is a recorded fact, not a blocker) |
 | 10 | Observer | Live production control (read only, existing access) | On the goprism.net host: `pm2 list`; `curl -sk -o /dev/null -w '%{http_code}\n' https://localhost/`; `curl -sk -X POST -H 'Content-Type: application/json' -d '{"query":"{__typename}"}' https://localhost/graphql`; `git -C /home/claude/workspace/prism-graphql rev-parse HEAD` | Recorded (M5a baseline: 3 online, 200, `{"data":{"__typename":"Query"}}`, `16a2ffd`) | — |
 
@@ -87,7 +94,7 @@ M=""   # step 14: merge commit reported by GitHub
 | 12 | Merger | Record before merging | Write down B, H, T, the authorization comment URL and the UTC time | Recorded | — |
 | 13 | Merger | **Merge, bound to H** | `gh pr merge "$PR" --repo "$REPO_SLUG" --merge --match-head-commit "$H"`. Never `--admin`, `--auto`, `--squash`, `--rebase` or `--delete-branch` | GitHub reports success | Refusal: **stop**. Do not bypass; return to step 4 |
 | 14 | Merger | Record M | `M=$(gh pr view "$PR" --repo "$REPO_SLUG" --json state,mergeCommit --jq 'select(.state=="MERGED") \| .mergeCommit.oid')`, then `echo "$M"` | A full SHA | Empty: **stop** |
-| 15 | Merger | **Post-merge gate** | `rc=0; bash "$G" post "$R" "$B" "$H" "$T" "$M" \|\| rc=$?; echo "exit $rc"` | Exit 0: M's parents are exactly B then H; M's tree equals T; the historical commits and H are reachable from M; M is on `main`. Later commits on `main` are reported, not judged | Exit 1: **stop** and go to the [rollback plan](rollback.md) §2 (incorrect merge) |
+| 15 | Merger | **Post-merge gate** | `rc=0; bash "$G" post "$R" "$B" "$H" "$T" "$M" \|\| rc=$?; echo "exit $rc"` | Exit 0: M's parents are exactly B then H; M's tree equals T; the historical commits and H are reachable from M; M is on `main`. Later commits on `main` are reported, not judged | `STOP [incorrect merge]`: **stop**; go to the [rollback plan](rollback.md) §2 (the owner decides). `STOP [unavailable]`, an untagged stop or any other status: **stop**, fix the cause and re-run step 15. Do **not** roll back on it |
 
 ## D. After the merge
 

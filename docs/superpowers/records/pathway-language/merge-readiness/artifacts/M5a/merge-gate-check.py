@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Exercise merge-gate.sh against real Git objects in a disposable bare repository (M5a repair, F1/F4).
 
-python3 merge-gate-check.py SOURCE_REPO CURRENT_HEAD [--offline]
+python3 merge-gate-check.py SOURCE_REPO CURRENT_HEAD [--offline] [--gate PATH]
+
+CURRENT_HEAD must contain the two M5a procedure scripts (45fcc00 or later); case G3 requires the gate to pause
+on exactly those two SCRIPT entries. --gate runs the cases against another copy of merge-gate.sh (mutation checks).
 
 SOURCE_REPO must contain the PR #64 history. A bare copy is placed under a temporary
 directory at .../Prism-Clinical/prism-graphql.git so the identity check applies, and the
@@ -11,10 +14,15 @@ its expected exit status and message.
 """
 import json, os, subprocess, sys, tempfile, urllib.request
 
-GATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'merge-gate.sh')
+HERE = os.path.dirname(os.path.abspath(__file__))
+GATE = os.path.abspath(sys.argv[sys.argv.index('--gate') + 1]) if '--gate' in sys.argv else os.path.join(HERE, 'merge-gate.sh')
 MAIN = '16a2ffdc943d7c0566b4970ddba02b74435d77ba'
 V = '9eb14efca9c1bf6a20a581497c8fc67d2c591b16'
 DOCS = '5420f7d4c9bc6c991490bdf911421f9c1a445136'
+DOCS2 = 'a48a20b64e59513da26608d80ba2461a5e6257e1'   # last head whose drift from V is documentation only
+MRA = 'docs/superpowers/records/pathway-language/merge-readiness/artifacts/'
+# Fixed list (not derived from gate output): the only scripts added after V, pending independent review of their blobs.
+EXPECTED_SCRIPTS = sorted(['A\t' + MRA + 'M5a/merge-gate-check.py', 'A\t' + MRA + 'M5a/merge-gate.sh'])
 BR = 'docs/pathway-language-direction'
 API = 'https://api.github.com/repos/Prism-Clinical/prism-graphql'
 
@@ -32,7 +40,7 @@ def git(*a, gd=bare, env=None, inp=None):
 
 subprocess.run(['git', 'clone', '-q', '--bare', src, bare], check=True)
 cur = git('rev-parse', cur)
-for c in (MAIN, V, DOCS, cur):
+for c in (MAIN, V, DOCS, DOCS2, cur):
     git('cat-file', '-e', c + '^{commit}')
 subprocess.run(['git', 'clone', '-q', bare, work], check=True)
 ENV = {'GIT_AUTHOR_NAME': 'sim', 'GIT_AUTHOR_EMAIL': 'sim@example.invalid',
@@ -49,7 +57,8 @@ def mk(parent, files, msg='sim'):
 
 def refs(main, head):
     git('update-ref', 'refs/heads/main', main)
-    git('update-ref', f'refs/heads/{BR}', head)
+    if head is None: git('update-ref', '-d', f'refs/heads/{BR}')   # simulated source-branch deletion (disposable copy only)
+    else: git('update-ref', f'refs/heads/{BR}', head)
 
 def gate(*a):
     r = subprocess.run(['bash', GATE, *a], capture_output=True, text=True)
@@ -77,9 +86,51 @@ o = case('G2', 'reviewed documentation-updated candidate 5420f7d (static-tree ru
          ['pre', work, MAIN, DOCS, V], 0, 'drift DOC')
 T_DOCS = tree_of(o)
 assert T_DOCS == 'c13b1456241875e063847b5d5ac9f37bf359dbb9' != '132645716a605472a520b6cc240706a458caa17e'
+refs(MAIN, DOCS2)
+case('G3a', 'documentation-only candidate a48a20b (historical control)', ['pre', work, MAIN, DOCS2, V], 0, 'RESULT pre: CONTINUE')
+
+def exact_current(out, rc, B, H):
+    """Problems with a pre-merge result for the current head; empty means exactly the expected pause."""
+    T = git('merge-tree', '--write-tree', B, H)                       # computed here, not read from the gate
+    inv = git('diff', '--shortstat', B, T)
+    n = len(git('diff', '--name-only', B, T).splitlines())
+    lines = out.splitlines()
+    scripts = sorted(l.split('drift SCRIPT ', 1)[1].split(' (', 1)[0].replace(' ', '\t', 1) for l in lines if 'drift SCRIPT ' in l)
+    other = [l for l in lines if (l.startswith(('PAUSE-ITEM', 'STOP-ITEM', 'STOP')) and 'drift SCRIPT ' not in l) or 'drift OTHER' in l]
+    probs = []
+    if rc != 2: probs.append(f'exit {rc}, expected 2')
+    if 'RESULT pre: PAUSE' not in lines: probs.append('no RESULT pre: PAUSE')
+    if scripts != EXPECTED_SCRIPTS: probs.append(f'SCRIPT entries {scripts} != {EXPECTED_SCRIPTS}')
+    if other: probs.append(f'unexpected items {other}')
+    for k, v in (('B', B), ('H', H), ('T', T)):
+        if f'{k}={v}' not in lines: probs.append(f'{k} line missing or wrong (expected {v})')
+    if f'inventory B..T: {n} paths;  {inv}' not in lines: probs.append(f'inventory line != {n} paths; {inv}')
+    return probs, T
+
+def exact_case(cid, desc, B, H, expect_problems):
+    rc, out = gate('pre', work, B, H, V)
+    probs, T = exact_current(out, rc, B, H)
+    ok = bool(probs) == expect_problems
+    results.append(ok)
+    print(f"{'PASS' if ok else 'FAIL'} {cid}: {desc} -> exit {rc}; {'rejected: ' + '; '.join(probs) if probs else 'exact expected pause'}")
+    if not ok: print('   ' + out.replace('\n', '\n   ')[-1500:])
+    return T
+
 refs(MAIN, cur)
-o = case('G3', f'current candidate {cur[:7]}', ['pre', work, MAIN, cur, V], 0, 'RESULT pre: CONTINUE')
-T_CUR = tree_of(o)
+T_CUR = exact_case('G3', f'current candidate {cur[:7]}: exactly the two expected SCRIPT pauses, independent T and inventory', MAIN, cur, False)
+extra = mk(cur, {MRA + 'M5a/extra-check.sh': 'echo extra\n'}, 'additional unreviewed script')
+refs(MAIN, extra)
+exact_case('G13', 'harness rejects an additional unreviewed script', MAIN, extra, True)
+implc = mk(cur, {'libs/pathway-language/src/index.ts': 'export {};\n'}, 'impl')
+refs(MAIN, implc)
+exact_case('G14', 'harness rejects an unexpected implementation change', MAIN, implc, True)
+refs(MAIN, cur)
+rc_, out_ = gate('pre', work, MAIN, cur, V)
+bad = out_.replace('T=' + T_CUR, 'T=' + '0' * 40)
+ok_ = bool(exact_current(bad, rc_, MAIN, cur)[0]); results.append(ok_)
+print(f"{'PASS' if ok_ else 'FAIL'} G15: harness rejects a mismatched merge tree in the gate output")
+refs(MAIN, None)
+case('G16', 'source branch missing before merging', ['pre', work, MAIN, cur, V], 1, 'STOP [unavailable]: could not fetch the source branch')
 adv = mk(MAIN, {'apps/zz-unrelated.txt': 'unrelated main change\n'}, 'unrelated main change')
 refs(adv, cur)
 o = case('G4', 'main advanced with an unrelated change', ['pre', work, adv, cur, V], 2, 'PAUSE-ITEM main advanced')
@@ -110,25 +161,44 @@ subprocess.run(['git', '-C', work, 'remote', 'set-url', 'origin', bare], check=T
 # ---- post: the actual merge commit ---------------------------------------------------------------
 M = git('commit-tree', T_CUR, '-p', MAIN, '-p', cur, '-m', 'Merge pull request #64', env=ENV)
 refs(M, cur)
-case('P1', 'correct merge commit', ['post', work, MAIN, cur, T_CUR, M], 0, 'RESULT post: CONTINUE')
+case('P1', 'correct merge commit, source branch retained', ['post', work, MAIN, cur, T_CUR, M], 0, 'RESULT post: CONTINUE')
+refs(M, None)
+case('P8', 'correct merge, source branch deleted', ['post', work, MAIN, cur, T_CUR, M], 0, 'RESULT post: CONTINUE')
+refs(M, mk(cur, {MRA + 'M5a/after.md': 'after\n'}, 'branch advanced after merge'))
+case('P10', 'correct merge, source branch advanced after merging', ['post', work, MAIN, cur, T_CUR, M], 0, 'RESULT post: CONTINUE')
+refs(M, cur)
 later = mk(M, {'apps/zz-later.txt': 'later\n'}, 'later unrelated main commit')
 refs(later, cur)
 case('P2', 'later main commit after the correct merge', ['post', work, MAIN, cur, T_CUR, M], 0, 'later commits on main after M (informational, not checked against T): 1')
+refs(later, None)
+case('P9', 'correct merge, source branch deleted, later unrelated main commit', ['post', work, MAIN, cur, T_CUR, M], 0, 'later commits on main after M (informational, not checked against T): 1')
 bad_tree = git('commit-tree', git('rev-parse', cur + '^{tree}') if T_CUR != git('rev-parse', cur + '^{tree}') else T_DOCS,
                '-p', MAIN, '-p', cur, '-m', 'wrong tree', env=ENV)
 refs(bad_tree, cur)
-case('P3', 'merge commit with an incorrect tree', ['post', work, MAIN, cur, T_CUR, bad_tree], 1, "M's tree is")
+case('P3', 'merge commit with an incorrect tree', ['post', work, MAIN, cur, T_CUR, bad_tree], 1, "STOP [incorrect merge]: M's tree is")
+refs(bad_tree, None)
+case('P11', 'source branch deleted, incorrect merge tree', ['post', work, MAIN, cur, T_CUR, bad_tree], 1, "STOP [incorrect merge]: M's tree is")
 squash = git('commit-tree', T_CUR, '-p', MAIN, '-m', 'squash', env=ENV)
 refs(squash, cur)
 case('P4', 'squash (single parent) instead of a merge commit', ['post', work, MAIN, cur, T_CUR, squash], 1, 'expected exactly B H')
 swapped = git('commit-tree', T_CUR, '-p', cur, '-p', MAIN, '-m', 'swapped', env=ENV)
 refs(swapped, cur)
-case('P5', 'merge commit with swapped parents', ['post', work, MAIN, cur, T_CUR, swapped], 1, 'expected exactly B H')
+case('P5', 'merge commit with swapped parents', ['post', work, MAIN, cur, T_CUR, swapped], 1, 'STOP [incorrect merge]: M\'s parents')
+refs(swapped, None)
+case('P12', 'source branch deleted, incorrect merge parents', ['post', work, MAIN, cur, T_CUR, swapped], 1, 'STOP [incorrect merge]: M\'s parents')
 other = git('commit-tree', git('rev-parse', moved + '^{tree}'), '-p', MAIN, '-p', moved, '-m', 'merged a different head', env=ENV)
 refs(other, moved)
 case('P6', 'GitHub merged a different head', ['post', work, MAIN, cur, T_CUR, other], 1, 'expected exactly B H')
 refs(MAIN, cur)
-case('P7', 'M not on main', ['post', work, MAIN, cur, T_CUR, M], 1, 'is not on origin/main')
+case('P7', 'M not on main', ['post', work, MAIN, cur, T_CUR, M], 1, 'not reachable from the fetched origin/main')
+refs(MAIN, None)
+case('P13', 'source branch deleted, M absent from main', ['post', work, MAIN, cur, T_CUR, M], 1, 'STOP [unavailable]: M=')
+refs(M, cur)
+gone = os.path.join(tmp, 'gone', 'Prism-Clinical', 'prism-graphql.git')   # matches the identity rule, does not exist
+subprocess.run(['git', '-C', work, 'remote', 'set-url', 'origin', gone], check=True)
+case('P14', 'main cannot be fetched (post)', ['post', work, MAIN, cur, T_CUR, M], 1, 'STOP [unavailable]: could not fetch main')
+case('G17', 'main cannot be fetched (pre)', ['pre', work, MAIN, cur, V], 1, 'STOP [unavailable]: could not fetch main')
+subprocess.run(['git', '-C', work, 'remote', 'set-url', 'origin', bare], check=True)
 
 # ---- rollback: the documented revert commands (rollback.md §4), without clone, push or PR ------
 block = open(os.path.join(os.path.dirname(GATE), 'rollback.md')).read().split('```bash\n', 1)[1].split('```', 1)[0]

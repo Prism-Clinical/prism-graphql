@@ -20,7 +20,8 @@ This revision replaces the plan at `5420f7d` and resolves [review](../../reviews
 
 | Evidence | Action |
 |---|---|
-| The post-merge gate fails (checklist step 15): M's parents are not B then H, M's tree is not T, or history is not reachable | **Incorrect merge.** Stop and report to the owner. A revert is the remedy if the owner authorizes it. If a different merge method was used, the owner also decides how to restore the evidence trail |
+| The post-merge gate reports `STOP [incorrect merge]` (checklist step 15): M's parents are not B then H, M's tree is not T, or history is not reachable | **Incorrect merge.** Stop and report to the owner. A revert is the remedy if the owner authorizes it. If a different merge method was used, the owner also decides how to restore the evidence trail |
+| The post-merge gate reports `STOP [unavailable]`, an untagged stop or an unexpected exit status (a fetch or command failed, or M is not yet visible on `main`) | **Verification unavailable, not evidence.** Fix the cause and re-run step 15. **No rollback** on this alone |
 | The change inventory against B (step 21) shows a non-PPL path or a modification | **Incorrect merge.** As above |
 | PPL CI fails at M but passed at H; or the package checks fail at M (step 20) | **Investigate first** (§3). Rerun once to exclude a runner fault. A deterministic failure present at M and absent at H is a merge-induced regression. The owner chooses a revert or a reviewed fix |
 | CD outcome E or F (deployment began, or health failed) | **Investigate, read-only** (§3). Roll back only if the cause traces to the merge's content |
