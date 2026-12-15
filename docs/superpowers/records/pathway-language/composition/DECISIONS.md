@@ -1,0 +1,56 @@
+# Composition decision register
+
+This file records owner directions and decisions **for this workstream**, and the owner gates its slices may raise. It does not restate or replace decisions owned by other records; it links them. An entry's status changes only by a dated line that quotes or links the owner's actual decision. No approval by silence, elapsed time or a successful run. An agent reviewer cannot set any row to `approved`.
+
+Statuses: `approved` (owner decided; scope as written), `pending` (raised, awaiting the owner), `planned gate` (will be raised by the named slice; not yet a question), `not raised`.
+
+PAL = [provider-assessment-loop](../provider-assessment-loop/).
+
+## 1. Owner direction
+
+### OD-K-1 — Composition workstream authorization (approved 2026-12-15)
+
+Recorded from the owner's planning assignment of 2026-12-15 (baseline `main` at `6a7be52`, after R9 was accepted and merged through PR #67). The owner explicitly approved three recommendations:
+
+1. **Finalize D-R7-1 through D-R7-4 as experimental language decisions**, retaining all documented clinical and presentation limitations. The formal reconciliation of these decisions with the existing contracts belongs to [K0](prompts/K0.md); it was **not** performed by the planning assignment.
+2. **Create a reviewed Composition work pack** with a specification, tracker, individual execution prompts and acceptance criteria covering K0 through K9 (this package).
+3. **Begin the next development phase with a corpus-wide structural analysis** ([K1](prompts/K1a.md)) before selecting additional care-plan sections or implementing new language features.
+
+D-R7-5(a) remains approved and unchanged.
+
+**Not granted** by OD-K-1 (verbatim scope from the assignment): clinical approval; approval of any new language semantics; approval of a specific clinical interpretation; approval of a specific care-plan section; approval of new implementation requirements; approval to bypass existing human-review gates; approval to change existing accepted behavior.
+
+Consequences for this pack: the example selection (K2), any experimental assumption or synthetic companion (K2–K4), any new semantics discovered, and the choice of the next implementation workstream (after K9) each need their own owner decision (§3).
+
+## 2. Inherited decisions used by this workstream
+
+| ID | Decision (short) | Authoritative record | Status at `6a7be52` | Composition treatment |
+|---|---|---|---|---|
+| D-R7-1 | Explicit per-query `{"anyInEpisode": true}` encounter rule; existing programs unchanged (option (c) with 1′) | PAL [R7 §3.0](../provider-assessment-loop/artifacts/R7.md) (table, detail §3.1) | approved, **provisional** pending practical testing (R7.md line 89) | OD-K-1 item 1 approves finalization as an experimental language decision; K0 reconciles and records |
+| D-R7-2 | Omit `encounter` from episode-only Need keys (4 members), with 2(b)-i (request records origin encounter) | PAL R7 §3.0 / §3.2 | approved, provisional | as D-R7-1 |
+| D-R7-3 | Option (ii): an unknown encounter does not block asking when the query does not depend on the encounter | PAL R7 §3.0 / §3.3 | approved, provisional | as D-R7-1 |
+| D-R7-4 | Cross-encounter disagreement shows as a conflict for a provider to resolve; no "latest wins" | PAL R7 §3.0 / §3.4 | approved, provisional | as D-R7-1; R9 F4 (newly surfaced cross-visit conflicts) and D-R7-4 limitations retained |
+| D-R7-5(a) | Accept a response only if the validation encounter equals the request's origin encounter (`OriginEncounterChanged`, nothing written) | PAL R7 §3.5 | approved | unchanged; asynchronous cross-encounter acceptance stays deferred (R7 §3.0 item 5) |
+| D-R1-1..7 | Recommendation declaration, Education action, safety, review, output shape, preview marking, applicability edge | PAL [R1 §7](../provider-assessment-loop/artifacts/R1.md) | approved | used as accepted contract; not reopened |
+| B2a-P1..P6, B2b-P1..P7 | Response binding/trust; evidence mapping, next input, replay, snapshot binding (B2b-P7: one request per runner state) | PAL [B2a](../provider-assessment-loop/artifacts/B2a.md), [B2b](../provider-assessment-loop/artifacts/B2b.md) | approved | used as accepted contract; the B2b-P7 restriction is a recorded runner/workflow limitation for K7 |
+| Need identity O1–O5 | Need key, digest projection, unresolved bindings | [need-identity-proposal.md](../need-identity-proposal.md) | reviewed 2026-11-12; §§1–4 implemented experimentally; I7 incomplete | used as accepted contract |
+| D-M1-1 | Corpus may remain in `main` | [merge-readiness TRACKER](../merge-readiness/TRACKER.md) | recorded there as approved 2026-12-14; [corpus/README.md](../corpus/README.md) still says open | not decided here; K0 records the inconsistency as a finding |
+
+Open owner-review items carried from R9 (not decided by OD-K-1, which retains limitations without resolving them): F6 question wording "episode **and encounter**" (unresolved authoring decision), F7 whether an earlier-visit UTI is "current" (clinical interpretation requiring review), F8 unknown encounter presented as `Conflicting` (presentation limitation), F9 no encounter ordering (language limitation). See PAL [R9 §Findings](../provider-assessment-loop/artifacts/R9.md). K0 carries each forward with a destination.
+
+## 3. Composition owner gates
+
+| ID | Raised by | Exact decision requested | Blocks | Status |
+|---|---|---|---|---|
+| OG-K0 | K0 (conditional) | Only if reconciliation finds that finalizing D-R7-1..4 *as worded* conflicts with an accepted contract or the R9 evidence, so that finalization would need different wording: approve the specific wording change, or keep the decision provisional. | K0 acceptance | planned gate (conditional) |
+| OG-K2 | K2 (mandatory) | Approve the two selected source sections (file, SHA-256, line ranges) and their bounded scope as the Composition examples — an approval of the experimental selection, not clinical approval. Alternatively choose another candidate from the K2 ranking. | K2 acceptance; K3 | planned gate |
+| OG-K2S | K2 (conditional) | Only if K2 shows a required structural distinction is not supported by any source without clinical interpretation: authorize (or refuse) one labelled synthetic companion for that distinction, with its stated purpose and limits. | the dependent K3 cases | planned gate (conditional) |
+| OG-K3 | K3 (conditional) | Only if an executable companion needs an experimental assumption that is not source-explicit: authorize each listed assumption (ID, text, affected cases) for use in a **labelled** companion. Refusal keeps the condition as an authoring hole (preview). Never clinical approval. | K4 companion programs using it | planned gate (conditional) |
+| OG-K9 | after K9 (mandatory, outside K0–K9) | Choose, defer or reject the next implementation workstream recommended by K9. | any implementation slice after K9 | planned gate |
+| OG-NEW | any slice (conditional) | A new semantic, contract amendment, scope deviation or change to an accepted decision that the slice cannot avoid. Raised as `D-Kn-m` with options. | the named slice | not raised |
+
+Raised questions are appended below as `D-Kn-m` rows: date, slice, question, options, recommendation, affected cases, status, and (once decided) the owner's decision verbatim with date.
+
+## 4. Raised decisions
+
+None yet.
