@@ -1,0 +1,1346 @@
+{
+  "status": "R9 predictions, written and committed BEFORE either episode-only copy was compiled or evaluated. Never edited after execution; differences are explained in deviations.json with pinned expected/observed pairs.",
+  "basis": "Hand-derived from accepted contracts and evidence: R6 results.json (baseline arm, including its corrected C5a/C5b candidate lists), R7 §§3.5-3.6, §5 cases 150-159 and §5.1 L1-L10, §6; the EA conformance fixtures cited per case; EQ §§2.4-2.8, 4.2; NI §§2.1-2.4 (digests by digest.py, independent of the library); B2a/B2b; D-R7-1..5. Not from engine output.",
+  "arms": {
+    "same": "the unchanged R6 companion (artifacts/R6/<x>-education.companion.ppl.json)",
+    "eo": "the labelled R9 copy (artifacts/R9/<x>-education.episode-only.ppl.json), one JSON pointer changed"
+  },
+  "appliesTo": "Every expectation applies to BOTH examples (GERD and UTI): same mechanism, same R6 template; only identifiers, concept code and digests differ. <x> is the example.",
+  "notation": {
+    "evidence/components/base/disposition/need": "As R6 predictions.json notation; need adds deferred[bindings]",
+    "needKey": "none, or {members in emitted order}; contractDigest shown as <same> or <eo> when equal to digests.<x>.<arm>, else its first 8 hex",
+    "admissibility": "G6 trial-layer re-derivation from experimentalSelectForQuery over the same input (not the execution trace): one entry per S4 key, \"<source>/<localId>: <status>[ [reasons]]; encounter <o>; episode <o>; assertionKind <o>\", o = Matches | DoesNotMatch | NotConsulted | Unresolved(<reason labels>)",
+    "attribution": "query-evidence trace attribution as cause/stage/reason",
+    "predicate": "True | False | Unknown(causes)",
+    "originEncounter": "the trusted request record member: absent | JSON | n/a (no request)",
+    "ids": "s-assess/ANSWER = the answer record of the current loop (its localId is a digest of the request and response IDs)"
+  },
+  "digests": {
+    "gerd": {
+      "same": "b42fb95e42eae70794cc5a0550d0b899a3c9f4aa49c06996b860f4c512869fd0",
+      "eo": "8a9b5a124b86c21f78fa6ef49227b9803825ec278df65f04922a388ba7310817"
+    },
+    "uti": {
+      "same": "0072ab8c3e83238a9f2703dc39d11f9e6a5fc368e1bf2801fea2a215e3239673",
+      "eo": "9f88f9482d518bb7f532b94b370618db6cc6a504e5cc8a925f0209c7726e102b"
+    },
+    "source": "digest.py (independent; GERD equals R7 case 159)"
+  },
+  "descriptor": {
+    "gerd": "c914cab6e7b9ffba0693852501ec9a0d464179d910d1cd7f7a9a4adac2087812",
+    "rule": "Per example, identical in both arms (prompt unchanged); GERD value from R8b §3"
+  },
+  "assumptions": {
+    "A-ATTR": "Attribution labels and stages for cases without an R6 or fixture trace precedent: S6 NoInDomainRecord / AssertionConflict (EQ §4.2 step A boundary table), and S3 origin findings FieldAbsent:encounter, FieldMalformed:encounter, ContextUnknown:<binding> (EQ §2.4/§2.5 reason labels, §4.2 step C attributed to stage)",
+    "A-ENV": "A record from a source outside the declared envelope is dropped by S1 without error and has no S4 key (EQ S1 envelope; executed analogue 159c(i))",
+    "A-RESP": "The runner derives the response ID deterministically from the request, so equal request IDs in both arms give equal answer records",
+    "A-CLICTX": "The runner validates against the stored snapshot context, so a scratch edit of that context simulates a different validation visit (R8b review)"
+  },
+  "cases": {
+    "C1": {
+      "title": "No qualifying evidence: empty chart, complete coverage (context P1/E1/N1)",
+      "scenario": "libs/pathway-language/try/assess/start.json",
+      "requirements": [
+        9,
+        13
+      ],
+      "contract": [
+        "R6 results C1",
+        "EQ §4.2 step A rule 5 (Missing)",
+        "R7 §6"
+      ],
+      "certainty": {
+        "default": "certain",
+        "attribution": "A-ATTR"
+      },
+      "same": {
+        "request": "requested (exit 0)",
+        "originEncounter": "absent",
+        "admissibility": [],
+        "query": "Unresolved(Missing) candidates []",
+        "attribution": [
+          "Missing/S6/NoInDomainRecord"
+        ],
+        "need": "evidence[Missing]",
+        "needKey": "{query, contractDigest:<same>, subject:P1, episode:E1, encounter:N1}",
+        "predicate": "Unknown(Missing)",
+        "applicability": "True supporting []",
+        "indication": "Unknown(Missing) candidates []",
+        "prerequisites": "True supporting []",
+        "exclusions": "False supporting []",
+        "baseEligibility": "Unknown(Missing)",
+        "unresolvedComponents": [
+          "indication"
+        ],
+        "disposition": "Unresolved/ELIGIBILITY_UNRESOLVED"
+      },
+      "eo": {
+        "request": "requested (exit 0)",
+        "originEncounter": "{\"known\":\"N1\"}",
+        "admissibility": [],
+        "query": "Unresolved(Missing) candidates []",
+        "attribution": [
+          "Missing/S6/NoInDomainRecord"
+        ],
+        "need": "evidence[Missing]",
+        "needKey": "{query, contractDigest:<eo>, subject:P1, episode:E1}",
+        "predicate": "Unknown(Missing)",
+        "applicability": "True supporting []",
+        "indication": "Unknown(Missing) candidates []",
+        "prerequisites": "True supporting []",
+        "exclusions": "False supporting []",
+        "baseEligibility": "Unknown(Missing)",
+        "unresolvedComponents": [
+          "indication"
+        ],
+        "disposition": "Unresolved/ELIGIBILITY_UNRESOLVED"
+      },
+      "differences": [
+        "originEncounter",
+        "needKey"
+      ],
+      "invariants": [
+        "Only the Need key (digest and encounter member) and the request origin differ: Missing stays Missing, never False"
+      ]
+    },
+    "C2": {
+      "title": "Explicit affirmative: s1/r1 Affirmed, ClinicianDocumented, E1/N1",
+      "scenario": "artifacts/R6/scenarios/<x>/affirmed.json",
+      "requirements": [
+        1,
+        8
+      ],
+      "contract": [
+        "R6 results C2",
+        "EQ §2.4 (NotConsulted)"
+      ],
+      "certainty": {
+        "default": "certain"
+      },
+      "same": {
+        "request": "no-request (exit 4)",
+        "originEncounter": "n/a (no request)",
+        "admissibility": [
+          "s1/r1: Selected; encounter Matches; episode Matches; assertionKind Matches"
+        ],
+        "query": "Known(true) supporting [s1/r1@1]",
+        "attribution": [],
+        "need": "none",
+        "needKey": "none",
+        "predicate": "True",
+        "applicability": "True supporting []",
+        "indication": "True supporting [s1/r1@1]",
+        "prerequisites": "True supporting []",
+        "exclusions": "False supporting []",
+        "baseEligibility": "True",
+        "unresolvedComponents": [],
+        "disposition": "Proposed/ELIGIBLE"
+      },
+      "eo": {
+        "request": "no-request (exit 4)",
+        "originEncounter": "n/a (no request)",
+        "admissibility": [
+          "s1/r1: Selected; encounter NotConsulted; episode Matches; assertionKind Matches"
+        ],
+        "query": "Known(true) supporting [s1/r1@1]",
+        "attribution": [],
+        "need": "none",
+        "needKey": "none",
+        "predicate": "True",
+        "applicability": "True supporting []",
+        "indication": "True supporting [s1/r1@1]",
+        "prerequisites": "True supporting []",
+        "exclusions": "False supporting []",
+        "baseEligibility": "True",
+        "unresolvedComponents": [],
+        "disposition": "Proposed/ELIGIBLE"
+      },
+      "differences": [
+        "admissibility"
+      ],
+      "invariants": [
+        "A current-encounter record counts under both rules; only the encounter rule outcome differs (Matches vs NotConsulted)"
+      ]
+    },
+    "C3": {
+      "title": "Explicit negative: s1/r2 Denied E1/N1 (contrast with C1)",
+      "scenario": "artifacts/R6/scenarios/<x>/denied.json",
+      "requirements": [
+        8
+      ],
+      "contract": [
+        "R6 results C3"
+      ],
+      "certainty": {
+        "default": "certain"
+      },
+      "same": {
+        "request": "no-request (exit 4)",
+        "originEncounter": "n/a (no request)",
+        "admissibility": [
+          "s1/r2: Selected; encounter Matches; episode Matches; assertionKind Matches"
+        ],
+        "query": "Known(false) supporting [s1/r2@1]",
+        "attribution": [],
+        "need": "none",
+        "needKey": "none",
+        "predicate": "False",
+        "applicability": "True supporting []",
+        "indication": "False supporting [s1/r2@1]",
+        "prerequisites": "True supporting []",
+        "exclusions": "False supporting []",
+        "baseEligibility": "False",
+        "unresolvedComponents": [],
+        "disposition": "NotApplicable/NOT_INDICATED"
+      },
+      "eo": {
+        "request": "no-request (exit 4)",
+        "originEncounter": "n/a (no request)",
+        "admissibility": [
+          "s1/r2: Selected; encounter NotConsulted; episode Matches; assertionKind Matches"
+        ],
+        "query": "Known(false) supporting [s1/r2@1]",
+        "attribution": [],
+        "need": "none",
+        "needKey": "none",
+        "predicate": "False",
+        "applicability": "True supporting []",
+        "indication": "False supporting [s1/r2@1]",
+        "prerequisites": "True supporting []",
+        "exclusions": "False supporting []",
+        "baseEligibility": "False",
+        "unresolvedComponents": [],
+        "disposition": "NotApplicable/NOT_INDICATED"
+      },
+      "differences": [
+        "admissibility"
+      ],
+      "invariants": [
+        "Explicit refutation (False, NOT_INDICATED) stays distinct from C1 Missing (Unknown) in both arms"
+      ]
+    },
+    "C4": {
+      "title": "Conflicting: s1/r1 Affirmed and s2/r2 Denied, both E1/N1",
+      "scenario": "artifacts/R6/scenarios/<x>/conflicting.json",
+      "requirements": [
+        6
+      ],
+      "contract": [
+        "R6 results C4",
+        "EQ §4.2 rule 1",
+        "D-R7-4"
+      ],
+      "certainty": {
+        "default": "certain",
+        "attribution": "A-ATTR"
+      },
+      "same": {
+        "request": "requested (exit 0)",
+        "originEncounter": "absent",
+        "admissibility": [
+          "s1/r1: Selected; encounter Matches; episode Matches; assertionKind Matches",
+          "s2/r2: Selected; encounter Matches; episode Matches; assertionKind Matches"
+        ],
+        "query": "Unresolved(Conflicting) candidates [s1/r1@1, s2/r2@1]",
+        "attribution": [
+          "Conflicting/S6/AssertionConflict"
+        ],
+        "need": "evidence[Conflicting]",
+        "needKey": "{query, contractDigest:<same>, subject:P1, episode:E1, encounter:N1}",
+        "predicate": "Unknown(Conflicting)",
+        "applicability": "True supporting []",
+        "indication": "Unknown(Conflicting) candidates [s1/r1@1, s2/r2@1]",
+        "prerequisites": "True supporting []",
+        "exclusions": "False supporting []",
+        "baseEligibility": "Unknown(Conflicting)",
+        "unresolvedComponents": [
+          "indication"
+        ],
+        "disposition": "Unresolved/ELIGIBILITY_UNRESOLVED"
+      },
+      "eo": {
+        "request": "requested (exit 0)",
+        "originEncounter": "{\"known\":\"N1\"}",
+        "admissibility": [
+          "s1/r1: Selected; encounter NotConsulted; episode Matches; assertionKind Matches",
+          "s2/r2: Selected; encounter NotConsulted; episode Matches; assertionKind Matches"
+        ],
+        "query": "Unresolved(Conflicting) candidates [s1/r1@1, s2/r2@1]",
+        "attribution": [
+          "Conflicting/S6/AssertionConflict"
+        ],
+        "need": "evidence[Conflicting]",
+        "needKey": "{query, contractDigest:<eo>, subject:P1, episode:E1}",
+        "predicate": "Unknown(Conflicting)",
+        "applicability": "True supporting []",
+        "indication": "Unknown(Conflicting) candidates [s1/r1@1, s2/r2@1]",
+        "prerequisites": "True supporting []",
+        "exclusions": "False supporting []",
+        "baseEligibility": "Unknown(Conflicting)",
+        "unresolvedComponents": [
+          "indication"
+        ],
+        "disposition": "Unresolved/ELIGIBILITY_UNRESOLVED"
+      },
+      "differences": [
+        "originEncounter",
+        "admissibility",
+        "needKey"
+      ],
+      "invariants": [
+        "Both candidates kept; no side chosen"
+      ]
+    },
+    "C5a": {
+      "title": "Excluded by assertion kind: the only Affirmed record is a PatientReport (E1/N1)",
+      "scenario": "artifacts/R6/scenarios/<x>/patient-report.json",
+      "requirements": [
+        11
+      ],
+      "contract": [
+        "R6 results C5a",
+        "EQ §2.6, §2.7"
+      ],
+      "certainty": {
+        "default": "certain"
+      },
+      "same": {
+        "request": "requested (exit 0)",
+        "originEncounter": "absent",
+        "admissibility": [
+          "s1/r1: Inadmissible [AssertionKindNotAllowed]; encounter Matches; episode Matches; assertionKind DoesNotMatch"
+        ],
+        "query": "Unresolved(Inadmissible) candidates [s1/r1@1]",
+        "attribution": [
+          "Inadmissible/S6/InadmissibleSeen"
+        ],
+        "need": "evidence[Inadmissible]",
+        "needKey": "{query, contractDigest:<same>, subject:P1, episode:E1, encounter:N1}",
+        "predicate": "Unknown(Inadmissible)",
+        "applicability": "True supporting []",
+        "indication": "Unknown(Inadmissible) candidates [s1/r1@1]",
+        "prerequisites": "True supporting []",
+        "exclusions": "False supporting []",
+        "baseEligibility": "Unknown(Inadmissible)",
+        "unresolvedComponents": [
+          "indication"
+        ],
+        "disposition": "Unresolved/ELIGIBILITY_UNRESOLVED"
+      },
+      "eo": {
+        "request": "requested (exit 0)",
+        "originEncounter": "{\"known\":\"N1\"}",
+        "admissibility": [
+          "s1/r1: Inadmissible [AssertionKindNotAllowed]; encounter NotConsulted; episode Matches; assertionKind DoesNotMatch"
+        ],
+        "query": "Unresolved(Inadmissible) candidates [s1/r1@1]",
+        "attribution": [
+          "Inadmissible/S6/InadmissibleSeen"
+        ],
+        "need": "evidence[Inadmissible]",
+        "needKey": "{query, contractDigest:<eo>, subject:P1, episode:E1}",
+        "predicate": "Unknown(Inadmissible)",
+        "applicability": "True supporting []",
+        "indication": "Unknown(Inadmissible) candidates [s1/r1@1]",
+        "prerequisites": "True supporting []",
+        "exclusions": "False supporting []",
+        "baseEligibility": "Unknown(Inadmissible)",
+        "unresolvedComponents": [
+          "indication"
+        ],
+        "disposition": "Unresolved/ELIGIBILITY_UNRESOLVED"
+      },
+      "differences": [
+        "originEncounter",
+        "admissibility",
+        "needKey"
+      ],
+      "invariants": [
+        "Episode scope does not widen assertion-kind admissibility (R7 §6: C5a stays Inadmissible)"
+      ]
+    },
+    "C5b": {
+      "title": "Record from another encounter of the same episode: s1/r1 Affirmed at E1/N2, context N1",
+      "scenario": "artifacts/R6/scenarios/<x>/other-encounter.json",
+      "requirements": [
+        2
+      ],
+      "contract": [
+        "R6 results C5b",
+        "R7 §6",
+        "EA-150"
+      ],
+      "certainty": {
+        "default": "certain"
+      },
+      "same": {
+        "request": "requested (exit 0)",
+        "originEncounter": "absent",
+        "admissibility": [
+          "s1/r1: Inadmissible [OtherEncounter]; encounter DoesNotMatch; episode Matches; assertionKind Matches"
+        ],
+        "query": "Unresolved(Inadmissible) candidates [s1/r1@1]",
+        "attribution": [
+          "Inadmissible/S6/InadmissibleSeen"
+        ],
+        "need": "evidence[Inadmissible]",
+        "needKey": "{query, contractDigest:<same>, subject:P1, episode:E1, encounter:N1}",
+        "predicate": "Unknown(Inadmissible)",
+        "applicability": "True supporting []",
+        "indication": "Unknown(Inadmissible) candidates [s1/r1@1]",
+        "prerequisites": "True supporting []",
+        "exclusions": "False supporting []",
+        "baseEligibility": "Unknown(Inadmissible)",
+        "unresolvedComponents": [
+          "indication"
+        ],
+        "disposition": "Unresolved/ELIGIBILITY_UNRESOLVED"
+      },
+      "eo": {
+        "request": "no-request (exit 4)",
+        "originEncounter": "n/a (no request)",
+        "admissibility": [
+          "s1/r1: Selected; encounter NotConsulted; episode Matches; assertionKind Matches"
+        ],
+        "query": "Known(true) supporting [s1/r1@1]",
+        "attribution": [],
+        "need": "none",
+        "needKey": "none",
+        "predicate": "True",
+        "applicability": "True supporting []",
+        "indication": "True supporting [s1/r1@1]",
+        "prerequisites": "True supporting []",
+        "exclusions": "False supporting []",
+        "baseEligibility": "True",
+        "unresolvedComponents": [],
+        "disposition": "Proposed/ELIGIBLE"
+      },
+      "differences": [
+        "request",
+        "originEncounter",
+        "admissibility",
+        "query",
+        "attribution",
+        "need",
+        "needKey",
+        "predicate",
+        "indication",
+        "baseEligibility",
+        "unresolvedComponents",
+        "disposition"
+      ],
+      "invariants": [
+        "The R6 G2 limitation: only this R6 case changes in projection (R7 §6)"
+      ]
+    },
+    "N3": {
+      "title": "Record from another episode: s1/r1 Affirmed at E2/N1, context E1/N1",
+      "scenario": "artifacts/R9/scenarios/<x>/other-episode.json",
+      "requirements": [
+        3
+      ],
+      "contract": [
+        "EA-151",
+        "EQ §2.5"
+      ],
+      "certainty": {
+        "default": "certain"
+      },
+      "same": {
+        "request": "requested (exit 0)",
+        "originEncounter": "absent",
+        "admissibility": [
+          "s1/r1: Inadmissible [OtherEpisode]; encounter Matches; episode DoesNotMatch; assertionKind Matches"
+        ],
+        "query": "Unresolved(Inadmissible) candidates [s1/r1@1]",
+        "attribution": [
+          "Inadmissible/S6/InadmissibleSeen"
+        ],
+        "need": "evidence[Inadmissible]",
+        "needKey": "{query, contractDigest:<same>, subject:P1, episode:E1, encounter:N1}",
+        "predicate": "Unknown(Inadmissible)",
+        "applicability": "True supporting []",
+        "indication": "Unknown(Inadmissible) candidates [s1/r1@1]",
+        "prerequisites": "True supporting []",
+        "exclusions": "False supporting []",
+        "baseEligibility": "Unknown(Inadmissible)",
+        "unresolvedComponents": [
+          "indication"
+        ],
+        "disposition": "Unresolved/ELIGIBILITY_UNRESOLVED"
+      },
+      "eo": {
+        "request": "requested (exit 0)",
+        "originEncounter": "{\"known\":\"N1\"}",
+        "admissibility": [
+          "s1/r1: Inadmissible [OtherEpisode]; encounter NotConsulted; episode DoesNotMatch; assertionKind Matches"
+        ],
+        "query": "Unresolved(Inadmissible) candidates [s1/r1@1]",
+        "attribution": [
+          "Inadmissible/S6/InadmissibleSeen"
+        ],
+        "need": "evidence[Inadmissible]",
+        "needKey": "{query, contractDigest:<eo>, subject:P1, episode:E1}",
+        "predicate": "Unknown(Inadmissible)",
+        "applicability": "True supporting []",
+        "indication": "Unknown(Inadmissible) candidates [s1/r1@1]",
+        "prerequisites": "True supporting []",
+        "exclusions": "False supporting []",
+        "baseEligibility": "Unknown(Inadmissible)",
+        "unresolvedComponents": [
+          "indication"
+        ],
+        "disposition": "Unresolved/ELIGIBILITY_UNRESOLVED"
+      },
+      "differences": [
+        "originEncounter",
+        "admissibility",
+        "needKey"
+      ],
+      "invariants": [
+        "The episode boundary still holds under episode-only scope"
+      ]
+    },
+    "N4": {
+      "title": "Record without an encounter member (E1, context N1)",
+      "scenario": "artifacts/R9/scenarios/<x>/no-encounter.json",
+      "requirements": [
+        4
+      ],
+      "contract": [
+        "EA-010 pattern",
+        "EA-152a",
+        "EQ §2.4"
+      ],
+      "certainty": {
+        "default": "certain",
+        "attribution": "A-ATTR"
+      },
+      "same": {
+        "request": "requested (exit 0)",
+        "originEncounter": "absent",
+        "admissibility": [
+          "s1/r1: Unresolved; encounter Unresolved(FieldAbsent:encounter); episode Matches; assertionKind Matches"
+        ],
+        "query": "Unresolved(Missing) candidates [s1/r1@1]",
+        "attribution": [
+          "Missing/S3/FieldAbsent:encounter"
+        ],
+        "need": "evidence[Missing]",
+        "needKey": "{query, contractDigest:<same>, subject:P1, episode:E1, encounter:N1}",
+        "predicate": "Unknown(Missing)",
+        "applicability": "True supporting []",
+        "indication": "Unknown(Missing) candidates [s1/r1@1]",
+        "prerequisites": "True supporting []",
+        "exclusions": "False supporting []",
+        "baseEligibility": "Unknown(Missing)",
+        "unresolvedComponents": [
+          "indication"
+        ],
+        "disposition": "Unresolved/ELIGIBILITY_UNRESOLVED"
+      },
+      "eo": {
+        "request": "no-request (exit 4)",
+        "originEncounter": "n/a (no request)",
+        "admissibility": [
+          "s1/r1: Selected; encounter NotConsulted; episode Matches; assertionKind Matches"
+        ],
+        "query": "Known(true) supporting [s1/r1@1]",
+        "attribution": [],
+        "need": "none",
+        "needKey": "none",
+        "predicate": "True",
+        "applicability": "True supporting []",
+        "indication": "True supporting [s1/r1@1]",
+        "prerequisites": "True supporting []",
+        "exclusions": "False supporting []",
+        "baseEligibility": "True",
+        "unresolvedComponents": [],
+        "disposition": "Proposed/ELIGIBLE"
+      },
+      "differences": [
+        "request",
+        "originEncounter",
+        "admissibility",
+        "query",
+        "attribution",
+        "need",
+        "needKey",
+        "predicate",
+        "indication",
+        "baseEligibility",
+        "unresolvedComponents",
+        "disposition"
+      ],
+      "invariants": [
+        "Under episode-only the record encounter is not read, so its absence adds no finding"
+      ]
+    },
+    "N5": {
+      "title": "Record with a malformed encounter (the number 7)",
+      "scenario": "artifacts/R9/scenarios/<x>/malformed-encounter.json",
+      "requirements": [
+        5
+      ],
+      "contract": [
+        "EA-101",
+        "EA-152b",
+        "EQ §2.4"
+      ],
+      "certainty": {
+        "default": "certain",
+        "attribution": "A-ATTR"
+      },
+      "same": {
+        "request": "requested (exit 0)",
+        "originEncounter": "absent",
+        "admissibility": [
+          "s1/r1: Unresolved; encounter Unresolved(FieldMalformed:encounter); episode Matches; assertionKind Matches"
+        ],
+        "query": "Unresolved(Invalid) candidates [s1/r1@1]",
+        "attribution": [
+          "Invalid/S3/FieldMalformed:encounter"
+        ],
+        "need": "evidence[Invalid]",
+        "needKey": "{query, contractDigest:<same>, subject:P1, episode:E1, encounter:N1}",
+        "predicate": "Unknown(Invalid)",
+        "applicability": "True supporting []",
+        "indication": "Unknown(Invalid) candidates [s1/r1@1]",
+        "prerequisites": "True supporting []",
+        "exclusions": "False supporting []",
+        "baseEligibility": "Unknown(Invalid)",
+        "unresolvedComponents": [
+          "indication"
+        ],
+        "disposition": "Unresolved/ELIGIBILITY_UNRESOLVED"
+      },
+      "eo": {
+        "request": "no-request (exit 4)",
+        "originEncounter": "n/a (no request)",
+        "admissibility": [
+          "s1/r1: Selected; encounter NotConsulted; episode Matches; assertionKind Matches"
+        ],
+        "query": "Known(true) supporting [s1/r1@1]",
+        "attribution": [],
+        "need": "none",
+        "needKey": "none",
+        "predicate": "True",
+        "applicability": "True supporting []",
+        "indication": "True supporting [s1/r1@1]",
+        "prerequisites": "True supporting []",
+        "exclusions": "False supporting []",
+        "baseEligibility": "True",
+        "unresolvedComponents": [],
+        "disposition": "Proposed/ELIGIBLE"
+      },
+      "differences": [
+        "request",
+        "originEncounter",
+        "admissibility",
+        "query",
+        "attribution",
+        "need",
+        "needKey",
+        "predicate",
+        "indication",
+        "baseEligibility",
+        "unresolvedComponents",
+        "disposition"
+      ],
+      "invariants": [
+        "Under episode-only the malformed encounter is not read (no Invalid finding)"
+      ]
+    },
+    "N6a": {
+      "title": "Unknown evaluation encounter (Conflicting), C2 record",
+      "scenario": "artifacts/R9/scenarios/<x>/unknown-encounter.json",
+      "requirements": [
+        6
+      ],
+      "contract": [
+        "EA-102",
+        "EA-153a",
+        "D-R7-3(ii)"
+      ],
+      "certainty": {
+        "default": "certain",
+        "attribution": "A-ATTR"
+      },
+      "same": {
+        "request": "no-request (exit 4)",
+        "originEncounter": "n/a (no request)",
+        "admissibility": [
+          "s1/r1: Unresolved; encounter Unresolved(ContextUnknown:encounter); episode Matches; assertionKind Matches"
+        ],
+        "query": "Unresolved(Conflicting) candidates [s1/r1@1]",
+        "attribution": [
+          "Conflicting/S3/ContextUnknown:encounter"
+        ],
+        "need": "deferred[encounter]",
+        "needKey": "none",
+        "predicate": "Unknown(Conflicting)",
+        "applicability": "True supporting []",
+        "indication": "Unknown(Conflicting) candidates [s1/r1@1]",
+        "prerequisites": "True supporting []",
+        "exclusions": "False supporting []",
+        "baseEligibility": "Unknown(Conflicting)",
+        "unresolvedComponents": [
+          "indication"
+        ],
+        "disposition": "Unresolved/ELIGIBILITY_UNRESOLVED"
+      },
+      "eo": {
+        "request": "no-request (exit 4)",
+        "originEncounter": "n/a (no request)",
+        "admissibility": [
+          "s1/r1: Selected; encounter NotConsulted; episode Matches; assertionKind Matches"
+        ],
+        "query": "Known(true) supporting [s1/r1@1]",
+        "attribution": [],
+        "need": "none",
+        "needKey": "none",
+        "predicate": "True",
+        "applicability": "True supporting []",
+        "indication": "True supporting [s1/r1@1]",
+        "prerequisites": "True supporting []",
+        "exclusions": "False supporting []",
+        "baseEligibility": "True",
+        "unresolvedComponents": [],
+        "disposition": "Proposed/ELIGIBLE"
+      },
+      "differences": [
+        "admissibility",
+        "query",
+        "attribution",
+        "need",
+        "predicate",
+        "indication",
+        "baseEligibility",
+        "unresolvedComponents",
+        "disposition"
+      ],
+      "invariants": [
+        "The same-encounter result echoes the context cause Conflicting: a presentation hazard (not an assertion conflict)"
+      ]
+    },
+    "N6b": {
+      "title": "Unknown evaluation encounter (Conflicting), empty chart as C1",
+      "scenario": "artifacts/R9/scenarios/unknown-encounter-empty.json",
+      "requirements": [
+        6
+      ],
+      "contract": [
+        "NI §4 X17",
+        "EA-153b",
+        "D-R7-3(ii)"
+      ],
+      "certainty": {
+        "default": "certain",
+        "attribution": "A-ATTR"
+      },
+      "same": {
+        "request": "no-request (exit 4)",
+        "originEncounter": "n/a (no request)",
+        "admissibility": [],
+        "query": "Unresolved(Missing) candidates []",
+        "attribution": [
+          "Missing/S6/NoInDomainRecord"
+        ],
+        "need": "deferred[encounter]",
+        "needKey": "none",
+        "predicate": "Unknown(Missing)",
+        "applicability": "True supporting []",
+        "indication": "Unknown(Missing) candidates []",
+        "prerequisites": "True supporting []",
+        "exclusions": "False supporting []",
+        "baseEligibility": "Unknown(Missing)",
+        "unresolvedComponents": [
+          "indication"
+        ],
+        "disposition": "Unresolved/ELIGIBILITY_UNRESOLVED"
+      },
+      "eo": {
+        "request": "requested (exit 0)",
+        "originEncounter": "{\"unknown\":[\"Conflicting\"]}",
+        "admissibility": [],
+        "query": "Unresolved(Missing) candidates []",
+        "attribution": [
+          "Missing/S6/NoInDomainRecord"
+        ],
+        "need": "evidence[Missing]",
+        "needKey": "{query, contractDigest:<eo>, subject:P1, episode:E1}",
+        "predicate": "Unknown(Missing)",
+        "applicability": "True supporting []",
+        "indication": "Unknown(Missing) candidates []",
+        "prerequisites": "True supporting []",
+        "exclusions": "False supporting []",
+        "baseEligibility": "Unknown(Missing)",
+        "unresolvedComponents": [
+          "indication"
+        ],
+        "disposition": "Unresolved/ELIGIBILITY_UNRESOLVED"
+      },
+      "differences": [
+        "request",
+        "originEncounter",
+        "need",
+        "needKey"
+      ],
+      "invariants": [
+        "Episode-only: an evidence Need and a request whose origin is unknown, with its cause kept (input to L-D unknown contrasts)"
+      ]
+    },
+    "N7": {
+      "title": "Unknown evaluation episode (Conflicting), C2 record",
+      "scenario": "artifacts/R9/scenarios/<x>/unknown-episode.json",
+      "requirements": [
+        7
+      ],
+      "contract": [
+        "EA-012",
+        "EQ §2.5",
+        "D-R7-3 scope (episode still consulted)"
+      ],
+      "certainty": {
+        "default": "certain",
+        "attribution": "A-ATTR"
+      },
+      "same": {
+        "request": "no-request (exit 4)",
+        "originEncounter": "n/a (no request)",
+        "admissibility": [
+          "s1/r1: Unresolved; encounter Matches; episode Unresolved(ContextUnknown:episode); assertionKind Matches"
+        ],
+        "query": "Unresolved(Conflicting) candidates [s1/r1@1]",
+        "attribution": [
+          "Conflicting/S3/ContextUnknown:episode"
+        ],
+        "need": "deferred[episode]",
+        "needKey": "none",
+        "predicate": "Unknown(Conflicting)",
+        "applicability": "True supporting []",
+        "indication": "Unknown(Conflicting) candidates [s1/r1@1]",
+        "prerequisites": "True supporting []",
+        "exclusions": "False supporting []",
+        "baseEligibility": "Unknown(Conflicting)",
+        "unresolvedComponents": [
+          "indication"
+        ],
+        "disposition": "Unresolved/ELIGIBILITY_UNRESOLVED"
+      },
+      "eo": {
+        "request": "no-request (exit 4)",
+        "originEncounter": "n/a (no request)",
+        "admissibility": [
+          "s1/r1: Unresolved; encounter NotConsulted; episode Unresolved(ContextUnknown:episode); assertionKind Matches"
+        ],
+        "query": "Unresolved(Conflicting) candidates [s1/r1@1]",
+        "attribution": [
+          "Conflicting/S3/ContextUnknown:episode"
+        ],
+        "need": "deferred[episode]",
+        "needKey": "none",
+        "predicate": "Unknown(Conflicting)",
+        "applicability": "True supporting []",
+        "indication": "Unknown(Conflicting) candidates [s1/r1@1]",
+        "prerequisites": "True supporting []",
+        "exclusions": "False supporting []",
+        "baseEligibility": "Unknown(Conflicting)",
+        "unresolvedComponents": [
+          "indication"
+        ],
+        "disposition": "Unresolved/ELIGIBILITY_UNRESOLVED"
+      },
+      "differences": [
+        "admissibility"
+      ],
+      "invariants": [
+        "Episode-only does not relax the episode rule: both arms defer on the episode"
+      ]
+    },
+    "N10": {
+      "title": "Conflict across encounters: s1/r1 Affirmed at N2, s2/r2 Denied at N1, context N1",
+      "scenario": "artifacts/R9/scenarios/<x>/cross-encounter-conflict.json",
+      "requirements": [
+        10
+      ],
+      "contract": [
+        "EA-154",
+        "EQ §4.2 rules 1 and 3",
+        "D-R7-4"
+      ],
+      "certainty": {
+        "default": "certain",
+        "attribution": "A-ATTR"
+      },
+      "same": {
+        "request": "no-request (exit 4)",
+        "originEncounter": "n/a (no request)",
+        "admissibility": [
+          "s1/r1: Inadmissible [OtherEncounter]; encounter DoesNotMatch; episode Matches; assertionKind Matches",
+          "s2/r2: Selected; encounter Matches; episode Matches; assertionKind Matches"
+        ],
+        "query": "Known(false) supporting [s2/r2@1]",
+        "attribution": [],
+        "need": "none",
+        "needKey": "none",
+        "predicate": "False",
+        "applicability": "True supporting []",
+        "indication": "False supporting [s2/r2@1]",
+        "prerequisites": "True supporting []",
+        "exclusions": "False supporting []",
+        "baseEligibility": "False",
+        "unresolvedComponents": [],
+        "disposition": "NotApplicable/NOT_INDICATED"
+      },
+      "eo": {
+        "request": "requested (exit 0)",
+        "originEncounter": "{\"known\":\"N1\"}",
+        "admissibility": [
+          "s1/r1: Selected; encounter NotConsulted; episode Matches; assertionKind Matches",
+          "s2/r2: Selected; encounter NotConsulted; episode Matches; assertionKind Matches"
+        ],
+        "query": "Unresolved(Conflicting) candidates [s1/r1@1, s2/r2@1]",
+        "attribution": [
+          "Conflicting/S6/AssertionConflict"
+        ],
+        "need": "evidence[Conflicting]",
+        "needKey": "{query, contractDigest:<eo>, subject:P1, episode:E1}",
+        "predicate": "Unknown(Conflicting)",
+        "applicability": "True supporting []",
+        "indication": "Unknown(Conflicting) candidates [s1/r1@1, s2/r2@1]",
+        "prerequisites": "True supporting []",
+        "exclusions": "False supporting []",
+        "baseEligibility": "Unknown(Conflicting)",
+        "unresolvedComponents": [
+          "indication"
+        ],
+        "disposition": "Unresolved/ELIGIBILITY_UNRESOLVED"
+      },
+      "differences": [
+        "request",
+        "originEncounter",
+        "admissibility",
+        "query",
+        "attribution",
+        "need",
+        "needKey",
+        "predicate",
+        "indication",
+        "baseEligibility",
+        "unresolvedComponents",
+        "disposition"
+      ],
+      "invariants": [
+        "No recency: the episode-only reader keeps both assertions as a conflict; the same-encounter reader sees only N1"
+      ]
+    },
+    "N12": {
+      "title": "Record on an undeclared source s9 (otherwise C2)",
+      "scenario": "artifacts/R9/scenarios/<x>/undeclared-source.json",
+      "requirements": [
+        12
+      ],
+      "contract": [
+        "R7 case 159c(i)",
+        "EQ §2.2 S1 envelope"
+      ],
+      "certainty": {
+        "default": "A-ENV",
+        "attribution": "A-ATTR"
+      },
+      "same": {
+        "request": "requested (exit 0)",
+        "originEncounter": "absent",
+        "admissibility": [],
+        "query": "Unresolved(Missing) candidates []",
+        "attribution": [
+          "Missing/S6/NoInDomainRecord"
+        ],
+        "need": "evidence[Missing]",
+        "needKey": "{query, contractDigest:<same>, subject:P1, episode:E1, encounter:N1}",
+        "predicate": "Unknown(Missing)",
+        "applicability": "True supporting []",
+        "indication": "Unknown(Missing) candidates []",
+        "prerequisites": "True supporting []",
+        "exclusions": "False supporting []",
+        "baseEligibility": "Unknown(Missing)",
+        "unresolvedComponents": [
+          "indication"
+        ],
+        "disposition": "Unresolved/ELIGIBILITY_UNRESOLVED"
+      },
+      "eo": {
+        "request": "requested (exit 0)",
+        "originEncounter": "{\"known\":\"N1\"}",
+        "admissibility": [],
+        "query": "Unresolved(Missing) candidates []",
+        "attribution": [
+          "Missing/S6/NoInDomainRecord"
+        ],
+        "need": "evidence[Missing]",
+        "needKey": "{query, contractDigest:<eo>, subject:P1, episode:E1}",
+        "predicate": "Unknown(Missing)",
+        "applicability": "True supporting []",
+        "indication": "Unknown(Missing) candidates []",
+        "prerequisites": "True supporting []",
+        "exclusions": "False supporting []",
+        "baseEligibility": "Unknown(Missing)",
+        "unresolvedComponents": [
+          "indication"
+        ],
+        "disposition": "Unresolved/ELIGIBILITY_UNRESOLVED"
+      },
+      "differences": [
+        "originEncounter",
+        "needKey"
+      ],
+      "invariants": [
+        "Encounter scope never widens the authored source envelope"
+      ]
+    }
+  },
+  "loops": {
+    "LA": {
+      "title": "C6 loop at N1: request on C1, answer affirmed, chart attests snap-2; replay; ordinary evaluation of the genuine snap-2 at E1/N2 and E2/N2",
+      "requirements": [
+        3,
+        4,
+        14,
+        17,
+        18
+      ],
+      "contract": [
+        "R6 C6",
+        "R7 §3.5, §3.6",
+        "case 159a/b",
+        "L1",
+        "L9",
+        "B2a replay"
+      ],
+      "certainty": {
+        "default": "certain",
+        "answerRecordSameAcrossArms": "A-RESP"
+      },
+      "same": {
+        "request": "requested (exit 0)",
+        "needBefore": "evidence[Missing]",
+        "needKeyBefore": "{query, contractDigest:<same>, subject:P1, episode:E1, encounter:N1}",
+        "originEncounter": "absent",
+        "respond": "accepted (exit 0)",
+        "recordedAssertion": "Affirmed",
+        "record": "s-assess/ANSWER@1, ClinicianDocumented, concept trial-r6-cs/<code>, episode E1, encounter N1, author synthetic-provider-1, provenance.acquisition = request id, provenance.sourceRecordRef = response id",
+        "transition": "snap-1 -> snap-2",
+        "queryAfter": "Known(true) supporting [s-assess/ANSWER@1]",
+        "needAfter": "none",
+        "indicationAfter": "True supporting [s-assess/ANSWER@1]",
+        "dispositionBefore": "Unresolved/ELIGIBILITY_UNRESOLVED",
+        "dispositionAfter": "Proposed/ELIGIBLE",
+        "replay": "duplicate (exit 4); state files byte-identical; 1 s-assess record",
+        "atN2.request": "requested (exit 0)",
+        "atN2.admissibility": [
+          "s-assess/ANSWER: Inadmissible [OtherEncounter]; encounter DoesNotMatch; episode Matches; assertionKind Matches"
+        ],
+        "atN2.query": "Unresolved(Inadmissible) candidates [s-assess/ANSWER@1]",
+        "atN2.need": "evidence[Inadmissible]",
+        "atN2.needKey": "{query, contractDigest:<same>, subject:P1, episode:E1, encounter:N2}",
+        "atN2.disposition": "Unresolved/ELIGIBILITY_UNRESOLVED",
+        "atE2.admissibility": [
+          "s-assess/ANSWER: Inadmissible [OtherEncounter, OtherEpisode]; encounter DoesNotMatch; episode DoesNotMatch; assertionKind Matches"
+        ],
+        "atE2.query": "Unresolved(Inadmissible) candidates [s-assess/ANSWER@1]",
+        "atE2.need": "evidence[Inadmissible]",
+        "atE2.needKey": "{query, contractDigest:<same>, subject:P1, episode:E2, encounter:N2}",
+        "atE2.disposition": "Unresolved/ELIGIBILITY_UNRESOLVED",
+        "recordAfterLaterEvaluations": "s-assess/ANSWER@1, ClinicianDocumented, concept trial-r6-cs/<code>, episode E1, encounter N1, author synthetic-provider-1, provenance.acquisition = request id, provenance.sourceRecordRef = response id"
+      },
+      "eo": {
+        "request": "requested (exit 0)",
+        "needBefore": "evidence[Missing]",
+        "needKeyBefore": "{query, contractDigest:<eo>, subject:P1, episode:E1}",
+        "originEncounter": "{\"known\":\"N1\"}",
+        "respond": "accepted (exit 0)",
+        "recordedAssertion": "Affirmed",
+        "record": "s-assess/ANSWER@1, ClinicianDocumented, concept trial-r6-cs/<code>, episode E1, encounter N1, author synthetic-provider-1, provenance.acquisition = request id, provenance.sourceRecordRef = response id",
+        "transition": "snap-1 -> snap-2",
+        "queryAfter": "Known(true) supporting [s-assess/ANSWER@1]",
+        "needAfter": "none",
+        "indicationAfter": "True supporting [s-assess/ANSWER@1]",
+        "dispositionBefore": "Unresolved/ELIGIBILITY_UNRESOLVED",
+        "dispositionAfter": "Proposed/ELIGIBLE",
+        "replay": "duplicate (exit 4); state files byte-identical; 1 s-assess record",
+        "atN2.request": "no-request (exit 4)",
+        "atN2.admissibility": [
+          "s-assess/ANSWER: Selected; encounter NotConsulted; episode Matches; assertionKind Matches"
+        ],
+        "atN2.query": "Known(true) supporting [s-assess/ANSWER@1]",
+        "atN2.need": "none",
+        "atN2.needKey": "none",
+        "atN2.disposition": "Proposed/ELIGIBLE",
+        "atE2.admissibility": [
+          "s-assess/ANSWER: Inadmissible [OtherEpisode]; encounter NotConsulted; episode DoesNotMatch; assertionKind Matches"
+        ],
+        "atE2.query": "Unresolved(Inadmissible) candidates [s-assess/ANSWER@1]",
+        "atE2.need": "evidence[Inadmissible]",
+        "atE2.needKey": "{query, contractDigest:<eo>, subject:P1, episode:E2}",
+        "atE2.disposition": "Unresolved/ELIGIBILITY_UNRESOLVED",
+        "recordAfterLaterEvaluations": "s-assess/ANSWER@1, ClinicianDocumented, concept trial-r6-cs/<code>, episode E1, encounter N1, author synthetic-provider-1, provenance.acquisition = request id, provenance.sourceRecordRef = response id"
+      },
+      "crossArm": {
+        "answerRecordSameAcrossArms": true
+      },
+      "invariants": [
+        "The answer enters only as an s-assess record; same request and response IDs give the same record bytes in both arms (R7 case 159 input note)",
+        "At N2 the same-encounter reader re-asks (case 159a) and the episode-only reader reuses the N1 answer (case 159b); neither rewrites the record"
+      ],
+      "differences": [
+        "needKeyBefore",
+        "originEncounter",
+        "atN2.request",
+        "atN2.admissibility",
+        "atN2.query",
+        "atN2.need",
+        "atN2.needKey",
+        "atN2.disposition",
+        "atE2.admissibility",
+        "atE2.needKey"
+      ]
+    },
+    "LB": {
+      "title": "C7 loop: as LA but the chart adapter supplies no snap-2 coverage",
+      "requirements": [
+        13,
+        15
+      ],
+      "contract": [
+        "R6 C7",
+        "B2b"
+      ],
+      "certainty": {
+        "default": "certain"
+      },
+      "same": {
+        "respond": "accepted (exit 0)",
+        "record": "s-assess/ANSWER@1, ClinicianDocumented, concept trial-r6-cs/<code>, episode E1, encounter N1, author synthetic-provider-1, provenance.acquisition = request id, provenance.sourceRecordRef = response id",
+        "snap2Coverage": [
+          "s-assess Complete by assessment-harness@1"
+        ],
+        "queryAfter": "Unresolved(InsufficientEvidence) candidates [s-assess/ANSWER@1]",
+        "needAfter": "evidence[InsufficientEvidence]",
+        "needKeyAfter": "{query, contractDigest:<same>, subject:P1, episode:E1, encounter:N1}",
+        "indicationAfter": "Unknown(InsufficientEvidence) candidates [s-assess/ANSWER@1]",
+        "dispositionAfter": "Unresolved/ELIGIBILITY_UNRESOLVED"
+      },
+      "eo": {
+        "respond": "accepted (exit 0)",
+        "record": "s-assess/ANSWER@1, ClinicianDocumented, concept trial-r6-cs/<code>, episode E1, encounter N1, author synthetic-provider-1, provenance.acquisition = request id, provenance.sourceRecordRef = response id",
+        "snap2Coverage": [
+          "s-assess Complete by assessment-harness@1"
+        ],
+        "queryAfter": "Unresolved(InsufficientEvidence) candidates [s-assess/ANSWER@1]",
+        "needAfter": "evidence[InsufficientEvidence]",
+        "needKeyAfter": "{query, contractDigest:<eo>, subject:P1, episode:E1}",
+        "indicationAfter": "Unknown(InsufficientEvidence) candidates [s-assess/ANSWER@1]",
+        "dispositionAfter": "Unresolved/ELIGIBILITY_UNRESOLVED"
+      },
+      "invariants": [
+        "Acceptance is not resolution under either scope"
+      ],
+      "differences": [
+        "needKeyAfter"
+      ]
+    },
+    "LC": {
+      "title": "Answer conflicting with existing evidence: request on C4 input (Need Conflicting), answer affirmed, chart attests snap-2",
+      "requirements": [
+        16
+      ],
+      "contract": [
+        "EQ §4.2 rule 1",
+        "D-R7-4"
+      ],
+      "certainty": {
+        "default": "certain"
+      },
+      "same": {
+        "request": "requested (exit 0)",
+        "needBefore": "evidence[Conflicting]",
+        "respond": "accepted (exit 0)",
+        "record": "s-assess/ANSWER@1, ClinicianDocumented, concept trial-r6-cs/<code>, episode E1, encounter N1, author synthetic-provider-1, provenance.acquisition = request id, provenance.sourceRecordRef = response id",
+        "queryAfter": "Unresolved(Conflicting) candidates [s-assess/ANSWER@1, s1/r1@1, s2/r2@1]",
+        "needAfter": "evidence[Conflicting]",
+        "dispositionAfter": "Unresolved/ELIGIBILITY_UNRESOLVED"
+      },
+      "eo": {
+        "request": "requested (exit 0)",
+        "needBefore": "evidence[Conflicting]",
+        "respond": "accepted (exit 0)",
+        "record": "s-assess/ANSWER@1, ClinicianDocumented, concept trial-r6-cs/<code>, episode E1, encounter N1, author synthetic-provider-1, provenance.acquisition = request id, provenance.sourceRecordRef = response id",
+        "queryAfter": "Unresolved(Conflicting) candidates [s-assess/ANSWER@1, s1/r1@1, s2/r2@1]",
+        "needAfter": "evidence[Conflicting]",
+        "dispositionAfter": "Unresolved/ELIGIBILITY_UNRESOLVED"
+      },
+      "invariants": [
+        "The answer is added as evidence, never chosen over the chart: the conflict stays visible"
+      ],
+      "differences": []
+    }
+  },
+  "LD": {
+    "title": "D-R7-5(a) contrasts, engine-level validation over genuine runner-issued requests (EO arm), with same-encounter controls (L6)",
+    "requirements": [
+      3,
+      4,
+      14
+    ],
+    "contract": [
+      "R7 §3.5 D-R7-5(a) table",
+      "§5.1 L1-L6",
+      "B2a step 12/12a",
+      "R7 §3.6"
+    ],
+    "certainty": {
+      "default": "certain",
+      "cli.N1->N2": "A-CLICTX"
+    },
+    "eo": {
+      "N1->N1.validation": "accepted",
+      "N1->N1.recordEncounter": "N1",
+      "N1->N1.b7": {
+        "N1": "ok",
+        "N2": "configuration error",
+        "unknown": "configuration error"
+      },
+      "N1->N2.validation": "rejected OriginEncounterChanged",
+      "N1->N2.convert": "configuration error",
+      "N1->N2.stateUnchanged": true,
+      "N1->unknown.validation": "rejected OriginEncounterChanged",
+      "unknown->N2.validation": "rejected OriginEncounterChanged",
+      "unknown->unknown.validation": "accepted",
+      "unknown->unknown.acceptedOrigin": "{\"unknown\":[\"Conflicting\"]}",
+      "unknown->unknown.recordEncounter": "(absent)",
+      "unknown->unknown.b7": {
+        "unknown": "ok",
+        "N1": "configuration error"
+      },
+      "fresh@N2.request": "requested (exit 0)",
+      "fresh@N2.keyEqualsN1Key": true,
+      "fresh@N2.originEncounter": "{\"known\":\"N2\"}",
+      "fresh@N2.respond": "accepted (exit 0)",
+      "fresh@N2.recordEncounter": "N2",
+      "cli.N1->N2": "rejected OriginEncounterChanged (exit 4); requests, registry and snap-1 unchanged; no snap-2"
+    },
+    "same": {
+      "N1->N1.validation": "accepted",
+      "N1->N1.recordEncounter": "N1",
+      "N1->N1.b7": {
+        "N1": "ok",
+        "N2": "configuration error",
+        "unknown": "configuration error"
+      },
+      "N1->N2.validation": "rejected NoCurrentNeed",
+      "N1->unknown.validation": "rejected NoCurrentNeed"
+    },
+    "invariants": [
+      "A rejection writes nothing and issues no request; the fresh N2 request exists only because it was issued explicitly",
+      "Validation unknown cause Missing vs origin cause Conflicting: the acceptance keeps the origin (Conflicting) and the record has no encounter"
+    ]
+  },
+  "edits": {
+    "X1": {
+      "title": "Action text only, on a temporary copy of the episode-only program",
+      "patch": {
+        "pointer": "/nodes/2/action/text",
+        "value": "R9 EDITED TRIAL TEXT: not source wording"
+      },
+      "cases": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5a",
+        "C5b"
+      ],
+      "expect": {
+        "changed": {},
+        "note": "Only action.text differs; outputs, traces, query evidence, Needs and Need keys identical (action is outside the digest projection, NI §2.1)"
+      }
+    },
+    "X2": {
+      "title": "Admit PatientReport too, on a temporary copy of the episode-only program",
+      "patch": {
+        "pointer": "/nodes/0/contract/admissible/assertionKind/in",
+        "value": [
+          "ClinicianDocumented",
+          "PatientReport"
+        ]
+      },
+      "cases": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5a",
+        "C5b"
+      ],
+      "expect": {
+        "changed": {
+          "C1": {
+            "needKey": "digest only"
+          },
+          "C4": {
+            "needKey": "digest only"
+          },
+          "C5a": {
+            "request": "no-request (exit 4)",
+            "originEncounter": "n/a (no request)",
+            "admissibility": [
+              "s1/r1: Selected; encounter NotConsulted; episode Matches; assertionKind Matches"
+            ],
+            "query": "Known(true) supporting [s1/r1@1]",
+            "attribution": [],
+            "need": "none",
+            "needKey": "none",
+            "predicate": "True",
+            "indication": "True supporting [s1/r1@1]",
+            "baseEligibility": "True",
+            "unresolvedComponents": [],
+            "disposition": "Proposed/ELIGIBLE"
+          }
+        },
+        "note": "C2, C3 and C5b unchanged (C5b is already resolved by the episode-only rule). The assertionKind set is in the digest projection, so every evidence Need key changes digest, with the same members"
+      }
+    }
+  },
+  "C8": {
+    "title": "Incomplete authoring: the unchanged R1 sketches",
+    "expect": "Every field equal to R6 results.json cases.<x>.C8 (no sketch changed)",
+    "certainty": "certain"
+  },
+  "baselineArmVsR6": {
+    "expect": "For C1-C7 the baseline-arm R6 fields equal R6 results.json cases.<x>.<case> exactly (same programs, scenarios; engine changes since R6 do not touch same-encounter behavior: R8a/R8b byte-identity evidence)",
+    "certainty": "certain"
+  },
+  "faults": {
+    "harness": {
+      "H1 unexplained mismatch (an explanation removed)": "exit 1, UNEXPLAINED",
+      "H2 stale explanation (an entry for a field that matches)": "exit 1, STALE",
+      "H3 changed expected/observed pair (pinned observed value altered)": "exit 1, STALE and UNEXPLAINED",
+      "H4 missing predicted case": "exit 1, problem: missing predicted case",
+      "H5 missing output field (a predicted field the harness does not observe)": "exit 1, problem: missing output field",
+      "H6 build failure": "exit 2",
+      "H7 execution failure": "exit 3",
+      "H8 protected input changed": "exit 1, problem: protected inputs differ",
+      "H9 pre-execution file changed": "exit 1, problem: pre-execution files differ"
+    },
+    "behavior (disposable library or program copy; protected-input guard must still pass)": {
+      "B1 episode-only treats another encounter as inadmissible": "C5b.eo, N4.eo, N5.eo, N10.eo and LA.eo atN2 mismatch",
+      "B2 another episode admitted": "N3 and LA atE2 mismatch in both arms",
+      "B3 missing evidence read as a negative answer": "C1, N6b and N12 mismatch (Known(false)/NOT_INDICATED instead of Unresolved(Missing))",
+      "B4 conflict resolved by the latest record": "C4, N10.eo and LC mismatch",
+      "B5 validation encounter replaces the origin": "LD unknown->unknown.acceptedOrigin mismatch only (record encounters equal under D-R7-5(a))",
+      "B6 B7 transition-context check removed": "LD N1->N1.b7 and unknown->unknown.b7 mismatch",
+      "B7 unrelated Recommendation component changed (program copy)": "exclusions/baseEligibility/disposition mismatch across C-cases, plus the structural check"
+    }
+  }
+}
