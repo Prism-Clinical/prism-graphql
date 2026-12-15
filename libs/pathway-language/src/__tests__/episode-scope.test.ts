@@ -337,23 +337,25 @@ describe('R8a case 159: gerd-eo digest and 159b as an ordinary evaluation', () =
     expect(r.need.kind === 'evidence' && 'encounter' in r.need.key && r.need.key.encounter).toBe('N2');
   });
 
-  // ---------- step 7: no episode-only key can produce an acceptance, record, snapshot or transition
+  // ---------- step 7 (R8a); since R8b, artifacts/R8b.md §3.8: the inconsistent-shape refusals stay, episode-only keys are accepted
   const actor = () => read(join(ROOT, 'try', 'assess', 'actor.json'));
   const fourMember = (k: J) => {
     const { encounter: _e, ...rest } = k;
     return rest;
   };
-  it('B4: a trusted request record with a four-member key is a configuration error (existing five-member structure check)', () => {
+  // R8b (artifacts/R8b.md §3.8 A1): a four-member request record now requires its originEncounter (step 1).
+  it('B4: a trusted request record with a four-member key and no originEncounter is a configuration error', () => {
     const requests = loop.requests.map((r): J => ({ ...r, needKey: fourMember(r.needKey) }));
     const submission = { envelope: 'ppl-assessment-response/0', requestId: 'req-1', responseId: 'resp-2', binding: { needKey: requests[0]!.needKey, descriptorDigest: requests[0]!.descriptorDigest, originSnapshot: 'snap-1' }, answer: 'affirmed' };
     const e = errorOf(() => experimentalValidateAssessmentResponse({ ...loop.base, contextEncounter: { known: 'N1' }, package: gerdEo, requests, registry: loop.registry, actor: actor(), submission } as never));
     expect(e).toBeInstanceOf(AssessmentValidationConfigurationError);
-    expect(e!.message).toMatch(/needKey\/encounter: MissingMember/);
+    expect(e!.message).toMatch(/requests\/0\/originEncounter: MissingMember/);
   });
-  it('B4: a submission binding without encounter is malformed MissingMember (existing)', () => {
+  // R8b (artifacts/R8b.md §3.8 A2, K2): either key shape may be echoed; a dropped encounter is a step-6 mismatch.
+  it('B4: a submission binding without encounter, against a five-member request, is BindingMismatch [encounter]', () => {
     const submission = { envelope: 'ppl-assessment-response/0', requestId: 'req-1', responseId: 'resp-2', binding: { needKey: fourMember(loop.requests[0]!.needKey), descriptorDigest: loop.requests[0]!.descriptorDigest, originSnapshot: 'snap-1' }, answer: 'affirmed' };
     const r = experimentalValidateAssessmentResponse({ ...loop.base, contextEncounter: { known: 'N1' }, package: companion, requests: loop.requests, registry: loop.registry, actor: actor(), submission } as never) as J;
-    expect(r).toMatchObject({ outcome: 'malformed', path: '/binding/needKey/encounter', problem: 'MissingMember' });
+    expect(r).toMatchObject({ outcome: 'rejected', reason: 'BindingMismatch', components: ['encounter'] });
   });
   it('B4: a five-member request claiming the episode-only digest is refused at step 12 with a configuration error, never accepted', () => {
     const digest = { scheme: 'ppl-query-contract-digest/0', sha256: GERD_EO_SHA };

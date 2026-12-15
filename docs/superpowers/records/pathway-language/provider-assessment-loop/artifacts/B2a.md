@@ -63,6 +63,8 @@ Values computed for the B1 fragments (Verification §1): G `7dcc3fde…309d07`, 
 
 `requestId` is an opaque string assigned by the harness, unique in the request set. It is a request-instance (dispatch) identity, not the Need key: the same key on reevaluation is not a new request, and a new request for the same key gets a new ID. **Alternative:** derive `requestId` as a digest of `{needKey, descriptorDigest, originSnapshot}`. That is deterministic but merges request instances into Need state, which Stage A §7 and the identity contract keep apart. Not recommended.
 
+**Encounter of origin (R7 §3.5; R8b).** Under an episode-only contract (`admissible.encounter: {"anyInEpisode": true}`) the Need key has no `encounter` (R7 D-R7-2(b)). The request record then adds `originEncounter`: the encounter context it was issued in, an EncounterBinding (`{"known": EncounterRef}` or `{"unknown": [causes]}`) captured from the same input that produced the key, unknown causes included. It is present iff the key has no `encounter`; a same-encounter request never has it. It is trusted request state: never part of the key, the fingerprint or the response envelope.
+
 ### 2. Response envelope and trusted context — B2a-P2 (D-A3-3, trust part)
 
 **Envelope (P).** Both examples use the same envelope; only the values differ.
@@ -103,7 +105,7 @@ The actor is authorized for a request if and only if a grant has `action` `respo
 
 | Field | Owner (who asserts it) | Consumer |
 |---|---|---|
-| Request `requestId`, `needKey`, `descriptorDigest`, `originSnapshot` | Trusted harness, from a B1-P3 candidate | Validator (lookup, binding, currency); B2b (request link in provenance) |
+| Request `requestId`, `needKey`, `descriptorDigest`, `originSnapshot`, and `originEncounter` iff the key has no `encounter` (R8b) | Trusted harness, from a B1-P3 candidate | Validator (lookup, binding, currency); B2b (request link in provenance) |
 | Envelope `envelope` | Responder (version tag) | Validator (structure) |
 | Envelope `requestId` | Responder, copied from the request | Validator (lookup) |
 | Envelope `responseId` | Responder | Validator (replay, P5); B2b (evidence identity) |
@@ -134,7 +136,7 @@ The actor is authorized for a request if and only if a grant has `action` `respo
 - The envelope is a plain JSON object with exactly the members shown.
 - `envelope` equals `ppl-assessment-response/0`.
 - The IDs and `originSnapshot` are non-empty strings without lone surrogates, the same rule as the identity boundary.
-- `needKey` has exactly the five Need-key members; every scope component is a string, so `{unknown}` is malformed.
+- `needKey` has exactly the five Need-key members, or exactly the four without `encounter` (the responder may echo either shape; R7 §3.5, R8b); every scope component present is a string, so `{unknown}` is malformed. `binding` never has `originEncounter`: if present it is `malformed{UnexpectedMember}`.
 - Each digest is `{scheme, sha256}` with 64 lower-case hex characters.
 - `answer` is present. Any JSON value is structurally allowed: a wrong value is a rejection, not malformed input (PA-015 versus PA-016).
 
@@ -149,21 +151,22 @@ These are checked in step 1, before any submission is read.
 
 **Order (P).** Checks run in the listed order; the first returning or throwing step decides the outcome. Step 1 is not a global preflight for every query-dependent defect. An earlier returned outcome prevents later checks from running; errors from a query-dependent operation throw when that operation is reached, including digest computation and the Need computation in step 12.
 
-1. Query-independent configuration (throw): package authenticity/kind, input capture, request-set structure, ledger consistency, trusted actor context and snapshot-content bindings. Compare the current snapshot content against the harness-owned binding input (§6); this check does not infer content identity from a Need key. B2b defines the binding representation and comparison before B4 implements it.
+1. Query-independent configuration (throw): package authenticity/kind, input capture, request-set structure, ledger consistency, trusted actor context and snapshot-content bindings. Compare the current snapshot content against the harness-owned binding input (§6); this check does not infer content identity from a Need key. B2b defines the binding representation and comparison before B4 implements it. Each request record's `originEncounter` is present iff its key has no `encounter`, and is a well-formed EncounterBinding (R7 §3.5; R8b).
 2. Structure → `malformed{path, problem}`.
 3. `requestId` not in the request set → `rejected{UnknownRequest}`.
 4. Replay: `(requestId, responseId)` is in the ledger. Equal payload digest → `duplicate`; different → `rejected{ResponseIdCollision}` (P5).
 5. The request already has a different accepted `responseId` → `rejected{RequestAlreadyAnswered}` (P5).
-6. `binding` differs from the request record → `rejected{BindingMismatch, components}`. Components are listed in fixed order: `query`, `contractDigest`, `subject`, `episode`, `encounter`, `descriptorDigest`, `originSnapshot`.
+6. `binding` differs from the request record → `rejected{BindingMismatch, components}`. Components are listed in fixed order: `query`, `contractDigest`, `subject`, `episode`, `encounter`, `descriptorDigest`, `originSnapshot`. `encounter` compares presence as well as value: present in one key and absent in the other is `[encounter]` (R8b).
 7. The request's `needKey.query.package` is not the current package ID → `rejected{WrongPackage}`.
 8. The current package has no declaration with the request's query ID, or that declaration is not an EvidenceQuery → `rejected{QueryNotInProgram}`. This covers a removed query, a renamed query (the old ID is gone) and a query replaced by another declaration kind. It is a legitimate program change, not a harness error, so it is a rejection. It is checked before any digest is computed.
 9. The current compiled contract digest for that query differs from the request's → `rejected{StaleContract}` (P4).
 10. The query has no assessment descriptor, or its digest differs from the request's → `rejected{StaleDescriptor}` (P4).
 11. The current input snapshot ID is not `originSnapshot` → `rejected{StaleSnapshot}` (P6).
-12. Recompute `experimentalQueryNeed` on the current input. Query-dependent configuration errors discovered here throw; they are never converted into malformed, rejected or patient-uncertainty outcomes. If it is not an evidence Need with a key byte-equal to the request's → `rejected{NoCurrentNeed, current: none | deferred(bindings) | key components}`.
+12. Recompute `experimentalQueryNeed` on the current input. Query-dependent configuration errors discovered here throw; they are never converted into malformed, rejected or patient-uncertainty outcomes. If it is not an evidence Need with a key byte-equal to the request's → `rejected{NoCurrentNeed, current: none | deferred(bindings) | key components}`. A request key whose shape (with or without `encounter`) contradicts the current key's, under an equal contract digest, is an inconsistent request record: a configuration error in either direction, never decided from the responder (R8b).
+    **12a.** Episode-only requests only (R7 D-R7-5(a); R8b): if `originEncounter` and the current context encounter are not both known with the same EncounterRef, or both unknown (causes not compared) → `rejected{OriginEncounterChanged}`. Nothing is recorded or requested; a new request at the new encounter is a separate, explicit issue.
 13. No matching grant → `rejected{Unauthorized}`.
 14. `answer` is not exactly `"affirmed"` or `"denied"` → `rejected{AnswerNotInDescriptor}`. There is no case folding, no coercion of `true`, `1` or `"yes"`, and enum names such as `"Affirmed"` are not tokens.
-15. Otherwise `accepted{requestId, responseId, needKey, descriptorDigest, originSnapshot, actorId, answer, reportedAssertion, payloadDigest}`. `reportedAssertion` is the B1-P1 enum target. It is not a Finding or query truth.
+15. Otherwise `accepted{requestId, responseId, needKey, descriptorDigest, originSnapshot, [originEncounter,] actorId, answer, reportedAssertion, payloadDigest}`; `originEncounter` is the request's, present only for an episode-only request (R8b). `reportedAssertion` is the B1-P1 enum target. It is not a Finding or query truth.
 
 **Query-dependent defect contrast (F2):** with a well-formed snapshot binding and `contextEncounter: {known: "N\ud800"}`, input capture can pass while query-bound identity rejects the lone surrogate. A malformed envelope returns at step 2; a wrong-subject binding returns at step 6; an otherwise valid submission that reaches step 12 throws `QueryNeedConfigurationError`. These are intentional consequences of ordered validation, not a promise that step 1 diagnoses every defect. None produces accepted evidence.
 

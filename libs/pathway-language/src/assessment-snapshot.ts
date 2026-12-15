@@ -89,6 +89,8 @@ export interface TransitionResponse {
   readonly requestId: string;
   readonly responseId: string;
   readonly needKey: AcceptedAssessment['needKey'];
+  /** The request's origin, present iff `needKey` has no `encounter` (R7 §3.5, B6 row). */
+  readonly originEncounter?: AcceptedAssessment['originEncounter'];
   readonly record: AssessmentEvidenceRecord;
 }
 /** INTERNAL (for B7): what B6 verified for an output it returned. Deep-frozen; private. */
@@ -127,13 +129,23 @@ function readBatchOnce(v: unknown, fail: (m: string) => never): unknown[] {
 }
 
 const sAssess = (r: JsonValue) => isObj(r) && isObj(r.key) && r.key.source === RESPONSE_SOURCE;
+/** The request fields an acceptance must equal, including the origin exactly when recorded. */
+const requestFields = (r: Pick<AssessmentRequest, 'needKey' | 'descriptorDigest' | 'originSnapshot' | 'originEncounter'>) => ({
+  needKey: r.needKey,
+  descriptorDigest: r.descriptorDigest,
+  originSnapshot: r.originSnapshot,
+  ...(r.originEncounter ? { originEncounter: r.originEncounter } : {}),
+});
+/** R7 §3.5: the encounter an answer record must carry, derived from its trusted request; undefined = no member. */
+const recordEncounter = (r: AssessmentRequest): string | undefined =>
+  'encounter' in r.needKey ? r.needKey.encounter : r.originEncounter && 'known' in r.originEncounter ? r.originEncounter.known : undefined;
 
 /**
  * B2b-P7 answer-channel check: `records` (the `s-assess` revisions) must match `ledger` one-to-one by
  * the query-independent identity (P3 `localId` of the pair) and exact request/response provenance.
  * Missing, extra or repeated records are configuration errors.
  */
-function matchChannel(records: readonly JsonValue[], ledger: readonly AcceptanceEntry[], what: string, fail: (m: string) => never): void {
+function matchChannel(records: readonly JsonValue[], ledger: readonly AcceptanceEntry[], requests: ReadonlyMap<string, AssessmentRequest>, what: string, fail: (m: string) => never): void {
   const expected = new Map(ledger.map((a) => [responseRecordLocalId(a.requestId, a.responseId), a]));
   const seen = new Set<string>();
   for (const r of records) {
@@ -142,6 +154,12 @@ function matchChannel(records: readonly JsonValue[], ledger: readonly Acceptance
     if (!a) fail(`${what}: s-assess record ${JSON.stringify(key.localId)} matches no accepted response in the ledger`);
     if (seen.has(key.localId as string)) fail(`${what}: s-assess record ${JSON.stringify(key.localId)} appears more than once`);
     if (!same((r as Obj).provenance, { acquisition: a!.requestId, sourceRecordRef: a!.responseId })) fail(`${what}: s-assess record ${JSON.stringify(key.localId)} does not carry the provenance of (${a!.requestId}, ${a!.responseId})`);
+    // Every answer record, new or inherited, carries exactly the encounter derived from its request (R7 §3.5).
+    const want = recordEncounter(requests.get(a!.requestId)!);
+    const present = Object.prototype.hasOwnProperty.call(r, 'encounter');
+    if (want === undefined ? present : (r as Obj).encounter !== want) {
+      fail(`${what}: s-assess record ${JSON.stringify(key.localId)} has encounter ${present ? JSON.stringify((r as Obj).encounter) : '(absent)'}, but request ${JSON.stringify(a!.requestId)} requires ${want === undefined ? 'none (unknown origin)' : JSON.stringify(want)}`);
+    }
     seen.add(key.localId as string);
   }
   for (const [id, a] of expected) if (!seen.has(id)) fail(`${what}: no s-assess record for accepted response (${a.requestId}, ${a.responseId})`);
@@ -249,7 +267,7 @@ export function nextAssessmentInput(input: NextAssessmentInputInput): NextAssess
   for (const { a, record } of converted) {
     const label = `(${a.requestId}, ${a.responseId})`;
     const r = requests.get(a.requestId);
-    if (!r || !same({ needKey: r.needKey, descriptorDigest: r.descriptorDigest, originSnapshot: r.originSnapshot }, { needKey: a.needKey, descriptorDigest: a.descriptorDigest, originSnapshot: a.originSnapshot })) {
+    if (!r || !same(requestFields(r), requestFields(a))) {
       fail(`accepted ${label}: does not match the trusted request record ${JSON.stringify(a.requestId)}`);
     }
     const k = pairKey(a.requestId, a.responseId);
@@ -266,12 +284,12 @@ export function nextAssessmentInput(input: NextAssessmentInputInput): NextAssess
   // Answer channel (B2b-P7). Inherited: parent records against the ancestor ledger, never re-derived.
   const ancestors: AcceptanceEntry[] = [];
   for (let e: SnapshotRegistryEntry | undefined = parentEntry; e; e = e.parent === null ? undefined : registry.entries.get(e.parent)) ancestors.push(...e.accepted);
-  matchChannel(revisions.filter(sAssess), ancestors, `parent ${parentId}`, fail);
+  matchChannel(revisions.filter(sAssess), ancestors, requests, `parent ${parentId}`, fail);
   const order = (x: { a: AcceptedAssessment }, y: { a: AcceptedAssessment }) => byCodeUnits(x.a.requestId, y.a.requestId) || byCodeUnits(x.a.responseId, y.a.responseId);
   const added = [...converted].sort(order);
   const accepted: AcceptanceEntry[] = added.map(({ a }) => ({ requestId: a.requestId, responseId: a.responseId, payloadDigest: a.payloadDigest }));
   const newRecords = added.map(({ record }) => record as unknown as JsonValue);
-  matchChannel(newRecords, accepted, `new snapshot ${nextId}`, fail);
+  matchChannel(newRecords, accepted, requests, `new snapshot ${nextId}`, fail);
 
   // B2b-P4: the harness states the answer channel on every snapshot. Only now, after the answer-channel
   // check, may its Complete statements stand: every (recordType, subject) cell of an s-assess record
@@ -299,7 +317,7 @@ export function nextAssessmentInput(input: NextAssessmentInputInput): NextAssess
   // The package object is kept by identity; only the verified data is detached.
   const verified = detach({
     parent: { revisions, retractions, snapshot: { id: parentId, coverage: ps.coverage, failures: ps.failures, rejectedItems: ps.rejectedItems } } as unknown as SnapshotContent,
-    responses: added.map(({ a, record }) => ({ requestId: a.requestId, responseId: a.responseId, needKey: a.needKey, record })),
+    responses: added.map(({ a, record }) => ({ requestId: a.requestId, responseId: a.responseId, needKey: a.needKey, ...(a.originEncounter ? { originEncounter: a.originEncounter } : {}), record })),
   });
   transitions.set(out, Object.freeze({ package: pkg, ...verified }));
   return out;

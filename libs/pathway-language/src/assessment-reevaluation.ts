@@ -9,7 +9,7 @@
  * from the caller. A current Need of `none` after the answer is a fact about the child evaluation,
  * not a historical "Need satisfied" event (lifecycle, fulfilled-by and program materiality: not here).
  */
-import { strict } from './assessment';
+import { sameEncounterContext, strict } from './assessment';
 import { verifiedTransition, type SnapshotContent } from './assessment-snapshot';
 import { compiledKind, detach } from './compile/compile';
 import type { CompiledPackage } from './compile/types';
@@ -17,6 +17,7 @@ import { executeFromRawRecords, type RawExecutionInput, type RawExecutionResult 
 import { contractDigest, contractDigestProjection, readFields, type ContractDigest } from './identity';
 import { queryNeed, type QueryNeedResult } from './need';
 import type { JsonValue } from './s1/types';
+import type { EncounterBinding } from './s3/types';
 
 /** A harness defect: never an evaluation result, never patient uncertainty. */
 export class AssessmentReevaluationConfigurationError extends Error {}
@@ -70,6 +71,9 @@ export interface AssessmentReevaluation {
   readonly notClaimed: readonly ['NeedSatisfaction', 'Lifecycle', 'FulfilledBy', 'ProgramMateriality'];
 }
 
+/** A context binding with exactly one member `unknown` holding a list (validated fully by the evaluation below). */
+const unknownShaped = (b: JsonValue) => b !== null && typeof b === 'object' && !Array.isArray(b) && Object.keys(b).length === 1 && Array.isArray((b as { unknown?: unknown }).unknown);
+
 const known = (b: JsonValue): string | undefined =>
   b !== null && typeof b === 'object' && !Array.isArray(b) && Object.keys(b).length === 1 && typeof (b as { known?: unknown }).known === 'string' ? ((b as { known: string }).known) : undefined;
 
@@ -102,8 +106,13 @@ export function reevaluateAssessmentTransition(input: AssessmentReevaluationInpu
   const contextEncounter = strict(f.get('contextEncounter'), 'contextEncounter', fail);
 
   // The comparison is about answers to this query in this context: the transition must hold one.
+  // Encounter test by key shape (R7 §3.6): a five-member key's encounter equals the known context; an
+  // episode-only response's recorded origin equals the context under D-R7-5(a). Two absent values never match.
+  const ctxEncounter = known(contextEncounter) !== undefined ? ({ known: known(contextEncounter) } as EncounterBinding) : unknownShaped(contextEncounter) ? (contextEncounter as unknown as EncounterBinding) : undefined;
+  const sameEncounter = (r: (typeof t.responses)[number]) =>
+    'encounter' in r.needKey ? r.needKey.encounter === known(contextEncounter) : r.originEncounter !== undefined && ctxEncounter !== undefined && sameEncounterContext(r.originEncounter, ctxEncounter);
   const responses = t.responses.filter(
-    (r) => r.needKey.query.package === pkg.packageId && r.needKey.query.id === queryId && r.needKey.subject === subject && r.needKey.episode === known(contextEpisode) && r.needKey.encounter === known(contextEncounter),
+    (r) => r.needKey.query.package === pkg.packageId && r.needKey.query.id === queryId && r.needKey.subject === subject && r.needKey.episode === known(contextEpisode) && sameEncounter(r),
   );
   if (responses.length === 0) fail(`the transition appends no accepted response for ${queryId} with subject ${JSON.stringify(subject)} in this episode and encounter context`);
 

@@ -103,7 +103,7 @@ There is no refusal or unable-to-assess answer; such an answer would be rejected
 | Code | Meaning | Files changed |
 |---|---|---|
 | 0 | Done: request issued and trial state created, or response accepted and new snapshot recorded | Yes |
-| 4 | Nothing recorded, by design. `request`: no current evidence Need (`NoCurrentNeed`), a deferred Need from an unknown episode or encounter (`NeedDeferred`), or no authored question (`NoAssessmentDescriptor`). `respond`: `duplicate`, `rejected` or `malformed` | No |
+| 4 | Nothing recorded, by design. `request`: no current evidence Need (`NoCurrentNeed`), a deferred Need from an unknown episode, or an unknown encounter under a same-encounter contract (`NeedDeferred`; an episode-only request at an unknown encounter is issued with `originEncounter: {"unknown": [...]}`), or no authored question (`NoAssessmentDescriptor`). `respond`: `duplicate`, `rejected` or `malformed` | No |
 | 1 | The program does not compile. This includes any program with authoring holes; `--preview` is refused | No |
 | 2 | Usage, file or JSON error. Also: a non-empty `--state` for `request`, an accepted response whose `--next-snapshot` file already exists (a duplicate or rejection is reported whatever it names), or chart statements that name the answer channel | No |
 | 3 | Configuration error: inconsistent or tampered trusted state, a starting scenario that breaks the root rules, or input the engine rejects | No |

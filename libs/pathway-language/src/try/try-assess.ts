@@ -165,6 +165,21 @@ function compileOnce(path: string, cwd: string): { pkg: CompiledPackage } | { re
 
 // ---------- request
 
+/**
+ * The trusted B2a-P1 request record for an evidence Need key. `originEncounter` (R7 §3.5) is added iff
+ * the key has no `encounter` (episode-only): a detached strict copy of the context encounter of the
+ * same captured input that produced the key, unknown causes included. Same-encounter records are
+ * unchanged. Shared by `request` and the engine tests that issue a fresh request explicitly.
+ */
+export function assessmentRequestRecord(requestId: string, needKey: object, descriptor: unknown, originSnapshot: string, contextEncounter: unknown) {
+  const fail = (m: string): never => {
+    throw new TrialConfigurationError(m);
+  };
+  const req: Json = { requestId, needKey, descriptorDigest: descriptor, originSnapshot };
+  if (!('encounter' in needKey)) req.originEncounter = strict(contextEncounter, 'contextEncounter', fail);
+  return req;
+}
+
 function request(argv: readonly string[], cwd: string): Out {
   const a = parseArgs('request', argv);
   const stateDir = resolve(cwd, a.get('--state'));
@@ -197,9 +212,11 @@ function request(argv: readonly string[], cwd: string): Out {
   }
   const contentDigest = structuredDigest({ scheme: SNAPSHOT_CONTENT_SCHEME, revisions, retractions, ...statements } as unknown as { scheme: string } & Obj, 'snapshot content', fail);
 
-  // The engine, on the selected query only.
-  const execution = experimentalExecuteFromRawRecords(pkg, input);
-  const need = experimentalQueryNeed({ ...input, package: pkg, query: queryId });
+  // The engine, on the selected query only. The context encounter is copied once; that copy produces
+  // the key and, for an episode-only key, the request's origin (R7 §3.5).
+  const captured = { ...input, contextEncounter: strict(input.contextEncounter, 'contextEncounter', fail) } as RawExecutionInput;
+  const execution = experimentalExecuteFromRawRecords(pkg, captured);
+  const need = experimentalQueryNeed({ ...captured, package: pkg, query: queryId });
   const decl = pkg.declarations.find((d) => d.id === queryId) as { assessment?: { prompt: string; answers: Record<string, { enum: string }> } } | undefined;
 
   let reason: string | null = null;
@@ -213,7 +230,7 @@ function request(argv: readonly string[], cwd: string): Out {
     return { code: ASSESS_EXIT.notRecorded, stdout: a.json ? json({ runner: 'nonclinical-ppl-try-assess-v0', command: 'request', exitCode: ASSESS_EXIT.notRecorded, outcome: 'no-request', reason: reason.split(':')[0], need, execution }) : text, stderr: '' };
   }
   const key = (need.need as { key: unknown }).key;
-  const req = { requestId, needKey: key, descriptorDigest: descriptorDigest(decl!.assessment as never, fail), originSnapshot: snapshotId };
+  const req = assessmentRequestRecord(requestId, key as object, descriptorDigest(decl!.assessment as never, fail), snapshotId as string, captured.contextEncounter) as { requestId: string; descriptorDigest: unknown; originEncounter?: unknown };
   const answers = Object.keys(decl!.assessment!.answers);
   const registry = [{ snapshotId, contentDigest, parent: null, accepted: [] }];
   const template = { envelope: 'ppl-assessment-response/0', requestId, responseId: 'resp-1', binding: { needKey: key, descriptorDigest: req.descriptorDigest, originSnapshot: snapshotId }, answer: null };
@@ -234,7 +251,8 @@ function request(argv: readonly string[], cwd: string): Out {
   }
   const written = { registry: f.registry, requests: f.requests, snapshot: f.snapshot(snapshotId as string), response: f.response };
   if (a.json) return { code: ASSESS_EXIT.done, stdout: json({ runner: 'nonclinical-ppl-try-assess-v0', command: 'request', exitCode: ASSESS_EXIT.done, outcome: 'requested', request: req, question: { prompt: decl!.assessment!.prompt, answers }, need, execution, files: written }), stderr: '' };
-  const k = key as { query: { package: string; id: string }; contractDigest: { sha256: string }; subject: string; episode: string; encounter: string };
+  const k = key as { query: { package: string; id: string }; contractDigest: { sha256: string }; subject: string; episode: string; encounter?: string };
+  const where = 'encounter' in k ? JSON.stringify(k.encounter) : `(episode-only; origin encounter ${JSON.stringify(req.originEncounter)})`;
   return {
     code: ASSESS_EXIT.done,
     stdout: [
@@ -242,7 +260,7 @@ function request(argv: readonly string[], cwd: string): Out {
       '',
       `Question: ${JSON.stringify(decl!.assessment!.prompt)}`,
       `Answers:  ${answers.join(' | ')}  (exact tokens; nothing else is accepted)`,
-      `Request:  ${requestId}  for ${k.query.package} / ${k.query.id}, contract ${k.contractDigest.sha256.slice(0, 12)}…, ${JSON.stringify(k.subject)} ${JSON.stringify(k.episode)} ${JSON.stringify(k.encounter)}, origin snapshot ${snapshotId}`,
+      `Request:  ${requestId}  for ${k.query.package} / ${k.query.id}, contract ${k.contractDigest.sha256.slice(0, 12)}…, ${JSON.stringify(k.subject)} ${JSON.stringify(k.episode)} ${where}, origin snapshot ${snapshotId}`,
       '',
       'Wrote a new trial state:',
       `  ${written.registry}   trusted: snapshot registry (root ${snapshotId})`,
