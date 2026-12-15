@@ -20,7 +20,14 @@ CASE_RANGE = range(1, 150)
 # R8a: cases 150-158 and 160 (159 is R7's GERD-pair case, evidenced by unit tests, not an EA case).
 # Each is mapped to fixtures in index["cases"] or named in index["casesOutsideFixtures"], never both.
 REQUIRED_CASES = set(CASE_RANGE) | set(range(150, 159)) | {160}
-EPISODE_ONLY = {"anyInEpisode": True}
+
+
+def is_episode_only(rule):
+    """Exactly the authored episode-only rule {"anyInEpisode": true} (D-R7-1): one member, the Boolean
+    true by identity. Plain == would accept 1 and 1.0, because Python treats them as equal to True."""
+    return isinstance(rule, dict) and list(rule) == ["anyInEpisode"] and rule["anyInEpisode"] is True
+
+
 KEY_MEMBERS = {"query", "contractDigest", "subject", "episode"}
 CAUSES = ["Missing", "Conflicting", "Unavailable", "Invalid", "Inadmissible", "InsufficientEvidence"]
 MARKERS = ["excluded", "unknown"]
@@ -177,7 +184,7 @@ def check(fixtures, index, query, twin=None):
         query["query"]["contract"]["admissible"]["encounter"]
     same_but_encounter["contractDigest"] = query["contractDigest"]
     twin_ok = same_but_encounter == query and twin.get("contractDigest") not in (None, query["contractDigest"]) \
-        and twin["query"]["contract"]["admissible"]["encounter"] == EPISODE_ONLY
+        and is_episode_only(twin["query"]["contract"]["admissible"]["encounter"])
     if not twin_ok:
         errors.append("q.demo-eo.json: twin query must equal q.demo.json except admissible.encounter {anyInEpisode: true} and its own contract digest")
 
@@ -344,7 +351,10 @@ def check(fixtures, index, query, twin=None):
             if set(q) != set(query) or q["query"]["id"] != query["query"]["id"] or q["contractDigest"] == query["contractDigest"]:
                 err(i, "inline evaluation query must be a full query with its own contract digest")
             digest = q["contractDigest"]
-            episode_only = q["query"]["contract"]["admissible"].get("encounter") == EPISODE_ONLY
+            encounter = q["query"]["contract"]["admissible"].get("encounter")
+            episode_only = is_episode_only(encounter)
+            if not episode_only and encounter != query["query"]["contract"]["admissible"]["encounter"]:
+                err(i, "inline query admissible.encounter must be the shared query's rule or exactly {anyInEpisode: true}")
         elif fx["query"].get("file") == "../query/q.demo-eo.json":
             if twin.get("contractDigest") != fx["query"]["contractDigest"]:
                 err(i, "query reference mismatch")
@@ -545,6 +555,21 @@ def self_test(fixtures, index, query):
     def drop_unknown_causes(e):
         next(t for t in e["traceAssertions"] if t["fact"] == "criterion" and t["value"] == "Unknown").pop("causes")
 
+    def twin_encounter(rule):
+        t = copy.deepcopy(twin)
+        t["query"]["contract"]["admissible"]["encounter"] = rule
+        return check(fixtures, index, query, t)[0]
+
+    def inline_encounter(rule):
+        fx = copy.deepcopy(fixtures)
+        fx["EA-115a"]["query"]["inline"]["query"]["contract"]["admissible"]["encounter"] = rule
+        return check(fx, index, query)[0]
+
+    # R8a repair F2: the episode-only rule is exact; JSON 1 and 1.0 load as int/float, equal to True under ==.
+    malformed = [("1", {"anyInEpisode": 1}), ("1.0", {"anyInEpisode": 1.0}), ("false", {"anyInEpisode": False}),
+                 ("0", {"anyInEpisode": 0}), ('"true"', {"anyInEpisode": "true"}), ("null", {"anyInEpisode": None}),
+                 ("an extra member", {"anyInEpisode": True, "x": True}), ("a misspelled member", {"anyInEpsiode": True})]
+
     def inline_with_shared_digest():
         fx = copy.deepcopy(fixtures)
         fx["EA-115a"]["query"]["inline"]["contractDigest"] = query["contractDigest"]
@@ -584,6 +609,10 @@ def self_test(fixtures, index, query):
         ("same-encounter: a key without encounter is rejected", mutated("EA-005", drop_encounter_from_key), "Need key members do not match"),
         ("episode-only: a twin differing outside admissible.encounter is rejected", twin_changed_elsewhere(), "twin query must equal"),
         ("episode-only: a twin sharing d1 is rejected", twin_with_shared_digest(), "twin query must equal"),
+        ("episode-only: the twin with true is accepted", twin_encounter({"anyInEpisode": True}), None),
+        *[(f"episode-only: the twin with {n} is rejected", twin_encounter(r), "twin query must equal") for n, r in malformed],
+        ("episode-only: an inline query with true is classified episode-only", inline_encounter({"anyInEpisode": True}), "Need key members do not match"),
+        *[(f"episode-only: an inline query with {n} is rejected", inline_encounter(r), "inline query admissible.encounter must be") for n, r in malformed],
         ("cases: an unmapped case 157 is rejected", case_unmapped("157"), "not all mapped exactly once"),
         ("cases: a case both mapped and outside fixtures is rejected", case_twice(), "not all mapped exactly once"),
     ]

@@ -1,6 +1,6 @@
 # R8a — Episode-scoped admissibility: language, S3, identity and Need
 
-Status: **ready for review** (in-review). Sections 1–3 (claim, baseline, EA-104 analogue derivation and contract-derived expectations) were committed **before** any implementation, at `37afc60`; sections 4–8 report the implementation. D-R7-1..4 remain provisional. No self-acceptance.
+Status: **ready for re-review** (in-review) after the 2026-12-15 repair of review findings F1 and F2 ([§9](#9-repair-of-review-findings-f1-and-f2-2026-12-15)). Sections 1–3 (claim, baseline, EA-104 analogue derivation and contract-derived expectations) were committed **before** any implementation, at `37afc60`; sections 4–8 report the implementation. D-R7-1..4 remain provisional. No self-acceptance.
 Base commit: `main` at `bc087c2222a6054f06b8bd0a3c971a6d004c5774` (PR #64 merge). Handoff head: `090ca747e3a3021ee29510e160087080f56ed539` on `feat/ppl-r8a-episode-scope`; `origin/main` verified as an ancestor on 2026-12-14.
 
 ## Given → produced
@@ -199,3 +199,111 @@ Each fault was applied to the working tree by a script, the full suite run, and 
 - **Next:** independent review of R8a per [REVIEW.md](../REVIEW.md) (prompt §11: recompute `d-eo` and `8a9b…`; confirm `37afc60` precedes the implementation commit; rerun faults 1, 5 and 8; confirm no excluded file changed and the legacy boundaries refuse episode-only keys).
 - **R8b** (queued): request-origin capture and the real B4–B7 episode-only behavior, replacing the step 7 refusals; the B2a step 6 numbering correction (R7 review note).
 - **R9** (queued). C3 remains awaiting-human-review. No PR opened.
+
+## 9. Repair of review findings F1 and F2 (2026-12-15)
+
+Repair mode per [EXECUTE.md](../EXECUTE.md), against the [independent review](../reviews/R8a.md) at `5bc7534` (reviewed commit `4db7077`). Bounded: no semantic decision reopened, no digest input, Need key format, encounter-rule interpretation or provider-response contract changed, episode-only provider responses still refused, R8b and R9 not started. Sections 1–8 above are unchanged and keep the original predictions and implementation report. The review record is unchanged.
+
+### 9.1 F1 (High): the exported rule could change identity and pass B4
+
+**Reproduction (unrepaired engine, public API only).** A temporary Jest file (not committed) compiled the R6 GERD companion and its episode-only twin `gerd-eo`. It issued the genuine same-encounter request at N1 through `try:ppl request` and rewrote the trusted request's contract digest to `gerd-eo`'s (the existing step-12 test input). Then it called `experimentalValidateAssessmentResponse`:
+
+| Step | Observed |
+|---|---|
+| Before any mutation | `AssessmentValidationConfigurationError: … the current Need key is episode-only …` (correct) |
+| `Object.assign(EPISODE_ONLY_ENCOUNTER_RULE, {anyInEpisode: false})` | did **not** throw; rule now `{"anyInEpisode": false}` |
+| Same validation call | **`outcome: "accepted"`**, needKey with digest `8a9b5a12…` **and** `encounter: "N1"` |
+| `experimentalConvertAcceptedAssessment` on it | **a record** with episode E1, encounter N1, assertion Affirmed |
+| Rule contents replaced by the same-encounter rule; identity with an unknown encounter | companion (`b42fb95e…`) → **four-member key**; `gerd-eo` → **deferred `["encounter"]`** (inverted) |
+
+The new regression tests (§9.3) also fail at the reviewed engine: 14 of 19.
+
+**Root cause.** `identity.ts` `isEpisodeOnly` serialized the exported `EPISODE_ONLY_ENCOUNTER_RULE` on every call. The compiler (`compile.ts:91`) and S3 (`encounter.ts:26`, via `exactRule`) capture canonical bytes once at module load. A caller who mutated the exported object therefore changed how identity read an already-compiled contract, without changing that contract's digest or its S3 interpretation. B4 step 12 decides from the identity key, so a five-member key then matched.
+
+**Repair.**
+- `s3/types.ts`: `EPISODE_ONLY_ENCOUNTER_RULE = Object.freeze({ anyInEpisode: true } as const)`. The public type (`Readonly<{ anyInEpisode: true }>`, same as the previous `as const`) and the authored representation are unchanged.
+- `identity.ts`: `isEpisodeOnly` compares against `EPISODE_ONLY_BYTES = canonicalJson({ anyInEpisode: true })`, a private literal. It no longer imports the exported value. This is the same exact-bytes recognition the compiler and S3 use, so all three agree on any contract.
+- B4 step 12 (`assessment.ts`) and the B5–B7 ownership checks are untouched.
+
+The two layers are independent: freezing stops the mutation, and the private bytes make identity unaffected even if it succeeded (fault checks 1 and 2, §9.5).
+
+**Other exported rule constants (same defect class).** `SAME_ENCOUNTER_RULE` and `SAME_EPISODE_RULE` are exported and remain mutable. Every behavioral recognizer captures their bytes at module load: `compile.ts:89`, `encounter.ts:25` and `episode.ts:26`. No code path reads their live contents for a decision. The only live read is diagnostic text in the S3 unsupported-rule message (`encounter.ts:31`), which is not a decision. **No analogous reachable behavioral issue**, so they were not changed (no broad hardening). The other exported object constants (`EXIT`, `ASSESS_EXIT` in `try/`) are exit-code tables, not rules.
+
+**Before → after.**
+
+| Input | Before | After |
+|---|---|---|
+| Mutation attempts on the exported rule | succeed silently | throw `TypeError` (strict mode); the rule stays `{"anyInEpisode": true}` |
+| The review counterexample at step 12 | `accepted`, B5 record at N1 | `AssessmentValidationConfigurationError` (step 12), no record, no snapshot, no transition |
+| Identity after a content swap | deferral inverted between the two compiled programs | unchanged: `d-eo` four-member, `d1` deferred on `encounter` |
+
+### 9.2 F2 (Medium): the conformance validator accepted numeric true
+
+**Reproduction.** In a scratch copy of `conformance/explicit-assertion-v0/`, only the twin query's `"anyInEpisode": true` was changed to `1`. The unrepaired `validate.py` printed `OK: 181 fixtures, 156 contract cases …` and exited 0. With the built package, both `experimentalCompile` and `experimentalCompilePreview` reject `{"anyInEpisode": v}` with `UNSUPPORTED_CONSTRUCT` for `1`, `1.0`, `false`, `0`, `"true"` and `null`, and accept only `true`. No committed inline fixture uses the episode-only form.
+
+**Root cause.** `validate.py` compared with `== {"anyInEpisode": True}` for the twin (old line 180) and for inline classification (old line 347). Python's `1 == True` and `1.0 == True` make those dictionaries equal.
+
+**Repair.** One predicate, `is_episode_only(rule)`: a `dict` whose members are exactly `["anyInEpisode"]` and whose value `is True`. The `EPISODE_ONLY` constant is removed, so no other comparison remains. Both the twin check and inline classification use it. Inline classification now also rejects any encounter rule that is neither exactly episode-only nor the shared query's same-encounter rule ("inline query admissible.encounter must be the shared query's rule or exactly {anyInEpisode: true}"). A malformed form therefore cannot fall through to same-encounter classification. All committed fixtures, the twin query and every existing check are unchanged.
+
+**After.** The scratch twin with `1`, and again with `1.0`, now fails: `q.demo-eo.json: twin query must equal …`, exit 1.
+
+### 9.3 Regression coverage
+
+**TypeScript.** A new block, `repair F1`, is nested in the case-159 describe of `episode-scope.test.ts` so it can reuse the genuine R7 RF2 request loop. It adds 19 tests, all through public entry points with authentic compiled packages:
+- **1 test:** the exported rule is frozen and equals `{"anyInEpisode": true}`.
+- **6 attempts:** the review's `Object.assign` false, assignment of false, `delete`, adding a member, `defineProperty` false, and replacing the rule with the same-encounter rule. Each attempt's error is swallowed, so the behavioral checks always run; a pass never depends on the mutation throwing. Each attempt runs in three tests:
+  - **Identity, deferral and digests.** Already-compiled `d-eo` gives a four-member key with `f0150da9…`. `d1` gives a five-member key with `c1c3715f…` and defers `["encounter"]` when the encounter is unknown. Need with an unknown encounter is `evidence` under `d-eo` and deferred under `d1`. The companion and `gerd-eo` keep `b42fb95e…` (five members) and `8a9b5a12…` (four members). Subsequent compilations give the same digests and deferral, and `false`, extra-member and empty forms still fail to compile. S3 still reports `NotConsulted`. Last, the exported rule is checked unchanged.
+  - **Step 12.** The five-member request claiming `8a9b5a12…` still raises `AssessmentValidationConfigurationError`, and B5 conversion and B6/B7 `experimentalNextAssessmentInput` both refuse the result.
+  - **Same-encounter control.** A legitimate same-encounter response is still `accepted` and converts to a record at E1/N1.
+- **Contamination guard:** an `afterEach` restores the rule if it is ever found unfrozen (reachable only at an unrepaired engine). The block passes alone (`-t "repair F1"`: 19/19), within its file and in the full suite.
+
+**Python.** 18 new `validate.py --self-test` checks: the twin with `true` accepted; the twin with `1`, `1.0`, `false`, `0`, `"true"`, `null`, an extra member or a misspelled member each rejected; on inline query EA-115a, `true` classified as episode-only (shown by the four-member key check firing against its five-member expectation); and on EA-115a, the same 8 malformed forms each rejected by the new inline check. The real twin and every committed fixture still pass.
+
+### 9.4 Verification
+
+The CI-equivalent script was run on Node 24.24.0 and on Node 22.24.0. All steps exit 0 on both.
+
+| Check | Result |
+|---|---|
+| `npm ci`, typecheck, build | pass (both Node versions) |
+| Package suite (`--ci --json`) and test inventory | **1873/1873 in 44/44 suites**, 0 pending, 0 todo (both). 1854 before + 19 new; no existing assertion removed or weakened |
+| `validate.py` | OK: 181 fixtures, 156 contract cases, 7 pairs, 3 history-resolution groups (unchanged) |
+| `validate.py --self-test` | **53/53** (35 before + 18 new) |
+| Canonicalization cross-check (`M1/canonical-crosscheck.cjs`) | OK (24 RFC 8785 vectors, 31 occurrences, 21 assertions); negative control detected (exit 3) |
+| `programs/check.py`, `R1/check.js` | pass |
+| CI helper tests | 49/49 |
+| Whitespace script; `git diff --check` | clean; clean |
+| `R7/baseline.js`, `R7/repair-checks.js` | exit 0. The retained JSON differs only in the known §5 deviation 2 lines (Node version, compiler diagnostic text), as at `4db7077`; restored, not committed |
+| Compiled output, 29 tracked programs, normal and preview | byte-identical to the §1 baseline (SHA-256 `8f614dc8…`) |
+| Digests | `d-eo` `f0150da9fc7221087703eda47e450ef4dec8cf81bd7644f385952e1fbea8baec`; `gerd-eo` `8a9b5a124b86c21f78fa6ef49227b9803825ec278df65f04922a388ba7310817`; `d1` `c1c3715f…`; companion `b42fb95e…`. All asserted exactly, before and after every mutation attempt |
+| Existing fixtures, twin query, programs, corpus, retained results, review record | unchanged (`git status`: only the four files in §9.7 plus this report and the tracker) |
+
+### 9.5 Deliberate fault checks
+
+A script applied each fault, ran the typecheck and the full Jest suite (TypeScript faults) or `validate.py --self-test` (Python faults), then restored each file from a saved copy. The SHA-256 of `git diff` was identical before and after the whole run. None of the faults caused a compilation failure: the typecheck exited 0 for every TypeScript fault, and every detection is a failing runtime assertion.
+
+| # | Fault | Result | Detected by |
+|---|---|---|---|
+| 1 | Exported rule mutable again (no `Object.freeze`) | 7 failed | "is frozen at runtime" plus the 6 identity tests, at their final rule-shape assertions. Every behavioral assertion before those still passes, because identity uses the private bytes |
+| 2 | Identity reads the live exported rule again | 0 failed: **unreachable alone** | The frozen rule prevents every mutation, so live and private bytes always agree. Protection shown by fault 1+2 |
+| 1+2 | Both (the unrepaired engine) | 14 failed | 6 identity tests at the four-member-key assertion; 6 step-12 tests (the result is `accepted`); "is frozen"; the same-encounter control after the rule is replaced with the same-encounter rule (the companion is then refused at step 12) |
+| 3 | B4 step-12 episode-only guard bypassed (typed with a cast) | 7 failed | the existing step-12 test plus the 6 new step-12 tests (now `NoCurrentNeed` rejections instead of the configuration error) |
+| 4 | Python `==` restored for the twin | self-test exit 1, 2 FAIL | twin with `1`, twin with `1.0` |
+| 5 | Python `==` restored for inline classification | self-test exit 1, 2 FAIL | inline with `1`, inline with `1.0` |
+| 6 | Predicate allows extra members | self-test exit 1, 2 FAIL | twin with an extra member, inline with an extra member |
+
+The TypeScript recognizers (compiler, S3, identity) all use exact canonical bytes, so an extra-member fault in identity alone is unreachable: such a contract never compiles. Case 157 (§8 fault 4) covers that at the compiler.
+
+### 9.6 Remaining limitations
+
+- `SAME_ENCOUNTER_RULE` and `SAME_EPISODE_RULE` remain mutable exports. No decision path reads them live (§9.1), but a consumer can still change their displayed value and the S3 diagnostic text that quotes `SAME_ENCOUNTER_RULE`. They were left unchanged because freezing them is broader hardening than F1 asks for.
+- §8 fault 8c (B5 casting an absent encounter) remains unreachable through public inputs, as the review confirmed. F1 was a separate path to a genuine five-member acceptance, and that path is now closed.
+- Hosted PPL CI does not run on feature-branch pushes. The local Node 22 and 24 runs above are the evidence.
+
+### 9.7 Files changed
+
+- `libs/pathway-language/src/s3/types.ts`: freeze the exported rule.
+- `libs/pathway-language/src/identity.ts`: private canonical bytes; the exported value is no longer imported.
+- `libs/pathway-language/src/__tests__/episode-scope.test.ts`: the `repair F1` block (19 tests).
+- `docs/…/conformance/explicit-assertion-v0/validate.py`: `is_episode_only`, the inline rule check and 18 self-tests.
+- This report (§9 and the status line); `TRACKER.md` (R8a row, dated entry).

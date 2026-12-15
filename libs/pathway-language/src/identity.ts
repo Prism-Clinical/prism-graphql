@@ -18,7 +18,7 @@ import type { JsonValue } from './s1/types';
 import type { Code } from './s2/types';
 import { checkContext as checkEncounter } from './s3/encounter';
 import { checkContext as checkEpisode } from './s3/episode';
-import { EPISODE_ONLY_ENCOUNTER_RULE, type EncounterBinding, type EpisodeBinding } from './s3/types';
+import type { EncounterBinding, EpisodeBinding } from './s3/types';
 
 /** Invalid API input. Never patient uncertainty, never an authoring marker. */
 export class NeedIdentityConfigurationError extends Error {}
@@ -55,9 +55,16 @@ export interface EpisodeOnlyNeedKey {
   readonly episode: string;
 }
 
+/**
+ * The episode-only rule's canonical bytes, from a private literal: identity never reads the exported
+ * EPISODE_ONLY_ENCOUNTER_RULE, so no caller-visible value can change whether an already-compiled
+ * contract requires an encounter (R8a review F1; the compiler and S3 likewise capture bytes once).
+ */
+const EPISODE_ONLY_BYTES = canonicalJson({ anyInEpisode: true });
+
 /** True exactly when the compiled contract authors the episode-only encounter rule. */
 export const isEpisodeOnly = (contract: { readonly admissible: { readonly encounter: JsonValue } }): boolean =>
-  canonicalJson(contract.admissible.encounter) === canonicalJson(EPISODE_ONLY_ENCOUNTER_RULE as unknown as JsonValue);
+  canonicalJson(contract.admissible.encounter) === EPISODE_ONLY_BYTES;
 
 /** Runtime identity bindings only: no digest, projection, namespace or authored setting is accepted. */
 export interface NeedIdentityInput {

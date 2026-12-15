@@ -375,4 +375,85 @@ describe('R8a case 159: gerd-eo digest and 159b as an ordinary evaluation', () =
     const next = { id: 'snap-3', coverage: [], failures: [], rejectedItems: [] };
     expect(errorOf(() => experimentalNextAssessmentInput({ package: companion, parent: { revisions: loop.base.revisions, retractions: loop.base.retractions, snapshot: loop.base.snapshot }, requests: loop.requests, registry: loop.registry, accepted: [forged], next } as never))).not.toBeNull();
   });
+
+  // ---------- R8a repair F1 (reviews/R8a.md): changing the exported rule cannot change any interpretation.
+  // Each attempt is made and any error swallowed, so the behavioral checks below run whether or not it threw.
+  describe('repair F1: the exported episode-only rule is immutable and not authoritative', () => {
+    const live = EPISODE_ONLY_ENCOUNTER_RULE as unknown as J;
+    afterEach(() => {
+      // Only reached at an unrepaired engine: undo the mutation so later tests are not contaminated.
+      if (Object.isFrozen(live)) return;
+      for (const k of Object.keys(live)) delete live[k];
+      live.anyInEpisode = true;
+    });
+    const attempt = (...steps: ((r: J) => unknown)[]) => {
+      for (const step of steps) errorOf(() => step(live));
+    };
+    const ATTEMPTS: [string, (r: J) => unknown][] = [
+      ['Object.assign false (the review counterexample)', (r) => Object.assign(r, { anyInEpisode: false })],
+      ['assign false', (r) => (r.anyInEpisode = false)],
+      ['delete the member', (r) => delete r.anyInEpisode],
+      ['add a member', (r) => (r.extra = 1)],
+      ['defineProperty false', (r) => Object.defineProperty(r, 'anyInEpisode', { value: false })],
+      ['replace with the same-encounter rule', (r) => (delete r.anyInEpisode, Object.assign(r, SAME))],
+    ];
+    const validate = (pkg: CompiledPackage, requests: J[]) => {
+      const submission = { envelope: 'ppl-assessment-response/0', requestId: 'req-1', responseId: 'resp-2', binding: { needKey: requests[0]!.needKey, descriptorDigest: requests[0]!.descriptorDigest, originSnapshot: 'snap-1' }, answer: 'affirmed' };
+      try {
+        return experimentalValidateAssessmentResponse({ ...loop.base, contextEncounter: { known: 'N1' }, package: pkg, requests, registry: loop.registry, actor: actor(), submission } as never) as J;
+      } catch (e) {
+        return e as Error;
+      }
+    };
+
+    it('is frozen at runtime with exactly its authored member', () => {
+      expect(Object.isFrozen(live)).toBe(true);
+      expect(live).toEqual({ anyInEpisode: true });
+    });
+    it.each(ATTEMPTS)('after attempting %s: the rule, identity, deferral and digests are unchanged', (_n, step) => {
+      attempt(step);
+      // already-compiled packages
+      const eo = identity(DEO, { unknown: ['Conflicting'] }) as J;
+      expect(Object.keys(eo.key).sort()).toEqual(['contractDigest', 'episode', 'query', 'subject']);
+      expect(eo.key.contractDigest.sha256).toBe(DEO_SHA);
+      const d1 = identity(D1, { known: 'N1' }) as J;
+      expect(Object.keys(d1.key).sort()).toEqual(['contractDigest', 'encounter', 'episode', 'query', 'subject']);
+      expect(d1.key.contractDigest.sha256).toBe(D1_SHA);
+      expect(identity(D1, { unknown: ['Missing'] })).toEqual({ unresolvedBindings: ['encounter'] });
+      expect(need(DEO, [], { unknown: ['Missing'] }).need.kind).toBe('evidence');
+      expect(need(D1, [], { unknown: ['Missing'] }).need).toEqual({ kind: 'deferred', unresolvedBindings: ['encounter'] });
+      const gerd = [companion, gerdEo].map((p) => (experimentalNeedIdentity({ package: p, query: Q, subject: 'P1', contextEpisode: { known: 'E1' }, contextEncounter: { known: 'N1' } }) as J).key);
+      expect(gerd.map((k) => [k.contractDigest.sha256, 'encounter' in k])).toEqual([[COMPANION_SHA, true], [GERD_EO_SHA, false]]);
+      // subsequent compilations
+      const eo2 = identity(compiled(program(EO)), { unknown: ['Conflicting'] }) as J;
+      expect([eo2.key.contractDigest.sha256, 'encounter' in eo2.key]).toEqual([DEO_SHA, false]);
+      expect(identity(compiled(program(SAME)), { unknown: ['Missing'] })).toEqual({ unresolvedBindings: ['encounter'] });
+      for (const bad of [{ anyInEpisode: false }, { anyInEpisode: true, extra: 1 }, {}]) expect(experimentalCompile(program(bad) as JsonValue).outcome).not.toBe('Compiled');
+      // S3 under the authored form
+      const s4 = experimentalSelectForQuery({ package: DEO, query: 'q.demo', subject: 'P1', revisions: [rec({ encounter: 'N0' })] as JsonValue[], retractions: [], contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' }, snapshot: { id: 'snap-1', coverage: COVERAGE as never, failures: [], rejectedItems: [] } } as never) as J;
+      expect(s4.keys[0].possibilities[0].rules.encounter).toEqual({ outcome: 'NotConsulted' });
+      // and the exported rule itself
+      expect(Object.keys(live)).toEqual(['anyInEpisode']);
+      expect(live.anyInEpisode).toBe(true);
+    });
+    it.each(ATTEMPTS)('after attempting %s: the five-member request claiming the episode-only digest is still refused at step 12', (_n, step) => {
+      const digest = { scheme: 'ppl-query-contract-digest/0', sha256: GERD_EO_SHA };
+      const requests = loop.requests.map((r): J => ({ ...r, needKey: { ...r.needKey, contractDigest: digest } }));
+      attempt(step);
+      const got = validate(gerdEo, requests);
+      expect(got).toBeInstanceOf(AssessmentValidationConfigurationError);
+      expect((got as Error).message).toMatch(/current Need key is episode-only/);
+      // nothing downstream can be produced from it: no record, no snapshot, no transition
+      expect(errorOf(() => experimentalConvertAcceptedAssessment({ package: gerdEo, query: Q, accepted: got } as never))).not.toBeNull();
+      const next = { id: 'snap-3', coverage: [], failures: [], rejectedItems: [] };
+      expect(errorOf(() => experimentalNextAssessmentInput({ package: gerdEo, parent: { revisions: loop.base.revisions, retractions: loop.base.retractions, snapshot: loop.base.snapshot }, requests, registry: loop.registry, accepted: [got], next } as never))).not.toBeNull();
+    });
+    it.each(ATTEMPTS)('after attempting %s: a legitimate same-encounter response is still accepted and converts at N1', (_n, step) => {
+      attempt(step);
+      const got = validate(companion, loop.requests);
+      expect(got).toMatchObject({ outcome: 'accepted' });
+      const record = experimentalConvertAcceptedAssessment({ package: companion, query: Q, accepted: got } as never) as J;
+      expect([record.episode, record.encounter]).toEqual(['E1', 'N1']);
+    });
+  });
 });

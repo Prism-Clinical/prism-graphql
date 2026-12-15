@@ -29,8 +29,10 @@ export const SAME_ENCOUNTER_RULE = { eq: [{ field: ['c', 'encounter'] }, { ref: 
  * The episode-only form of `admissible.encounter` (contract §2.4, D-R7-1(c)): exactly this object.
  * The rule is then not consulted: outcome `NotConsulted`, no findings, and neither the record's nor
  * the context's encounter is read. Recognized, not interpreted, like SAME_ENCOUNTER_RULE.
+ * Frozen: a consumer cannot change what the exported value says (R8a review F1). The engine never
+ * reads it at call time; every recognizer captures its canonical bytes privately.
  */
-export const EPISODE_ONLY_ENCOUNTER_RULE = { anyInEpisode: true } as const;
+export const EPISODE_ONLY_ENCOUNTER_RULE = Object.freeze({ anyInEpisode: true } as const);
 
 /**
  * There is deliberately no S2 parameter. The check runs S2 itself on the supplied `s1` with the
