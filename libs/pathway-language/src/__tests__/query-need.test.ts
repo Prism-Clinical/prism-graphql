@@ -34,10 +34,15 @@ const evidenceNeed = (r: QueryNeedResult) => {
   if (r.need.kind !== 'evidence') throw new Error(`expected an evidence Need, got ${JSON.stringify(r.need)}`);
   return r.need;
 };
-const keyOf = (over: Over = {}) => evidenceNeed(run(over)).key;
+const keyOf = (over: Over = {}) => {
+  const k = evidenceNeed(run(over)).key;
+  if (!('encounter' in k)) throw new Error('expected a five-member key'); // R8a: narrows the widened key type
+  return k;
+};
 const identity = (pkg: CompiledPackage, query: string, ctx: J = CTX): NeedKey => {
   const r = experimentalNeedIdentity({ package: pkg, query, subject: ctx.subject, contextEpisode: ctx.contextEpisode, contextEncounter: ctx.contextEncounter });
   if (!('key' in r)) throw new Error('no key');
+  if (!('encounter' in r.key)) throw new Error('expected a five-member key'); // R8a: narrows the widened key type
   return r.key;
 };
 function compiled(p: J): CompiledPackage {

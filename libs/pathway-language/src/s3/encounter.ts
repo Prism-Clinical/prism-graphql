@@ -6,8 +6,10 @@
  * admissibility rule and no S4–S6 selection, criteria or materiality.
  */
 import type { JsonObject } from '../s1/resolve';
+import { canonicalJson } from '../s1/payload';
 import { CONTEXT_CAUSES, checkScopeInput, exactRule, scopeKeys } from './scope';
 import {
+  EPISODE_ONLY_ENCOUNTER_RULE,
   SAME_ENCOUNTER_RULE,
   type EncounterBinding,
   type EncounterCheckInput,
@@ -20,7 +22,13 @@ import {
 /** Invalid program, rule or configuration input. Never used for patient-evidence problems. */
 export class EncounterCheckConfigurationError extends Error {}
 
-const RULE = exactRule(SAME_ENCOUNTER_RULE);
+const SAME = exactRule(SAME_ENCOUNTER_RULE);
+const EPISODE_ONLY = exactRule(EPISODE_ONLY_ENCOUNTER_RULE);
+/** Exactly one of the two authored forms (contract §2.4); anything else is a configuration error. */
+const RULE = (rule: unknown): string | null =>
+  SAME(rule) === null || EPISODE_ONLY(rule) === null
+    ? null
+    : `unsupported rule ${JSON.stringify(rule)}; expected ${canonicalJson(SAME_ENCOUNTER_RULE as never)} or ${canonicalJson(EPISODE_ONLY_ENCOUNTER_RULE as never)}`;
 const INPUT_FIELDS = ['s1', 'valueSet', 'expansion', 'rule', 'contextEncounter'];
 /**
  * EncounterRef syntax (contract §2.4), defined for encounters on its own: a string with at least
@@ -66,7 +74,9 @@ export function checkEncounterScope(input: EncounterCheckInput): EncounterCheckR
     throw new EncounterCheckConfigurationError(m);
   });
   const { s1, valueSet, expansion, contextEncounter } = input;
+  // Validated in every mode: a malformed Known context is a configuration error (D-R7-3).
   checkContext(contextEncounter);
+  const episodeOnly = EPISODE_ONLY(input.rule) === null;
   // S2 runs on this very S1 (it throws S2ConfigurationError for a bad pin or expansion).
   const { valueSet: pin, keys } = scopeKeys(s1, valueSet, expansion, (p, payload): PossibleEncounterScope =>
     p.candidacy === 'OutOfDomain'
@@ -76,8 +86,9 @@ export function checkEncounterScope(input: EncounterCheckInput): EncounterCheckR
           node: p.node,
           candidacy: p.candidacy,
           s2Findings: p.candidacy === 'Unresolved' ? p.findings : [],
-          encounter: compare(payload, contextEncounter),
+          // Episode-only: neither the payload's nor the context's encounter is read.
+          encounter: episodeOnly ? { outcome: 'NotConsulted' } : compare(payload, contextEncounter),
         },
   );
-  return { experimental: 'nonclinical-s3-encounter-v0', check: 'same-encounter', valueSet: pin, contextEncounter, keys };
+  return { experimental: 'nonclinical-s3-encounter-v0', check: episodeOnly ? 'episode-only' : 'same-encounter', valueSet: pin, contextEncounter, keys };
 }

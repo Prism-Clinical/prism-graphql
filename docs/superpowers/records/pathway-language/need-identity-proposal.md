@@ -29,7 +29,7 @@ Raw program source is never digested. Only the compiled contract is.
 **Output (Proposed).** One of:
 - `{ key: NeedKey }`: every component is defined;
 - `{ noContractIdentity: { holes } }`: the contract is incomplete (`explicit-assertion-v0-incomplete`) or a whole-contract hole;
-- `{ unresolvedBindings: [...] }`: the contract is complete, but `episode` and/or `encounter` is `{unknown}`. Every unresolved binding is listed, in key order (`episode`, then `encounter`), each once (O3). The digest is still computable.
+- `{ unresolvedBindings: [...] }`: the contract is complete, but `episode` and/or `encounter` is `{unknown}`. Every unresolved binding is listed, in key order (`episode`, then `encounter`), each once (O3). The digest is still computable. Only consulted bindings are listed: under an episode-only contract (`admissible.encounter: {"anyInEpisode": true}`) the encounter is not a key member, so only `episode` can be unresolved; a malformed `Known` encounter is still a configuration error (R7 D-R7-3(ii); R8a).
 
 Whether any of these leads to a Need, a deferral record or nothing is decided by the emission slice, not here.
 
@@ -49,7 +49,7 @@ The digest covers a projection of the compiled contract. It never covers the who
 | `retrieve.sources` | `contract.sources` | Retrieval envelope; defines the coverage cells and source-disjointness proofs |
 | `retrieve.valueSet` = `{id, expansion, coveredSystems}` | `contract.valueSet` plus the package's `valueSets[contract.valueSet]` | S2 membership is decided by the supplied expansion content (`s2/identify.ts`) |
 | `corrections.authority` | `contract.authorityRule` | S1 correction authority and source-disjointness proof (`s6/gaps.ts`) |
-| `admissible.episode`, `admissible.encounter` | `contract.admissible.episode` / `.encounter` (verbatim JSON; the compiler admits only `eq(c.f, ctx.f)`) | S3 rules (§2.4, §2.5) |
+| `admissible.episode`, `admissible.encounter` | `contract.admissible.episode` / `.encounter` (verbatim JSON; the compiler admits `eq(c.encounter, ctx.encounter)` or `{"anyInEpisode": true}` for `encounter`, and `eq` only for `episode`. The episode-only form is digested as written, so it gets a different digest from its same-encounter twin and no existing digest changes; R8a) | S3 rules (§2.4, §2.5) |
 | `admissible.assertionKind` | `contract.admissible.assertionKinds` | S3 rule (§2.6) |
 | `establishes`, `refutes` = `{field, enumType, value}` | the `EnumCriterion`s, without `location` | S5 criteria (§3.5) |
 
@@ -126,7 +126,7 @@ A complete contract inside a `PreviewPackage` has the same projection and digest
 
 - `query` (revised on review, O4): the package namespace and the `EvidenceQuery` declaration ID, as two members. The namespace is the compiled `packageId` (source `package.id`, e.g. `gerd-pregnancy.alarm.progressive-dysphagia`). It names the pathway across its revisions and carries no version, so revising a package keeps the namespace and only a changed contract changes the digest. Identical query contracts in two pathways therefore never share a key or Need lifecycle state. Renaming a package is a new namespace and gives new keys. The compiler checks only that the ID is a string; allocating namespaces so they stay stable and unique across authors and institutions is not specified here (section 5).
 - `subject`: the context `subject` string.
-- `episode`, `encounter`: the `known` values. These are already validated as `EpisodeRef` and `EncounterRef` (§2.4, §2.5); an invalid value is a configuration error, not a deferral.
+- `episode`, `encounter`: the `known` values. `encounter` is present iff the contract is same-encounter; under an episode-only contract it is absent, never `null` or a placeholder (R7 D-R7-2(b); R8a). These are already validated as `EpisodeRef` and `EncounterRef` (§2.4, §2.5); an invalid value is a configuration error, not a deferral.
 - **Identity:** the RFC 8785 bytes of this object; two keys are equal if and only if those bytes are equal. This is the collision-safe pattern gap and attribution identities already use (§4.1, §4.2). No component is joined with a delimiter. The fixture tuple `(q.demo, d1, P1, E1, N1)` is a display label only. Fixtures keep `query: "q.demo"`, `d1` and `d-ak1` unchanged: a conformance run maps `q.demo` to one fixed test namespace, just as it maps `d1` and `d-ak1` to computed digests (conformance README, open item 1).
 - **Not part of the key:** snapshot IDs, evaluation revisions, causes, contributing records, gap diagnostics and acquisition attempts. These are Need state (§6.2).
 - **Unresolved bindings:** if `episode` or `encounter` is `{unknown}`, no fully bound key is produced. There is no placeholder ID, `null` component or partial key, and no context-binding Need is defined here (gap G5). The identity boundary returns every unresolved binding (O3). How Need emission records them, including the case where the fixtures' `deferred: {binding}` names only one, is left to the emission slice. (Settled there, 2026-11-13: a deferral lists every unresolved binding; the fixture format gains `{"bindings": [...]}`, case 149.)

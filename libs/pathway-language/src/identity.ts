@@ -42,6 +42,30 @@ export interface NeedKey {
   readonly encounter: string;
 }
 
+/**
+ * The key of an episode-only contract (`admissible.encounter: {"anyInEpisode": true}`; D-R7-2(b),
+ * proposal section 3): `encounter` is absent, never `null` or a placeholder, because the contract
+ * does not consult that binding. Its RFC 8785 bytes can never equal a NeedKey's (other member set,
+ * other digest). The provider-assessment boundaries (B4–B7) accept only the five-member NeedKey.
+ */
+export interface EpisodeOnlyNeedKey {
+  readonly query: { readonly package: string; readonly id: string };
+  readonly contractDigest: ContractDigest;
+  readonly subject: string;
+  readonly episode: string;
+}
+
+/**
+ * The episode-only rule's canonical bytes, from a private literal: identity never reads the exported
+ * EPISODE_ONLY_ENCOUNTER_RULE, so no caller-visible value can change whether an already-compiled
+ * contract requires an encounter (R8a review F1; the compiler and S3 likewise capture bytes once).
+ */
+const EPISODE_ONLY_BYTES = canonicalJson({ anyInEpisode: true });
+
+/** True exactly when the compiled contract authors the episode-only encounter rule. */
+export const isEpisodeOnly = (contract: { readonly admissible: { readonly encounter: JsonValue } }): boolean =>
+  canonicalJson(contract.admissible.encounter) === EPISODE_ONLY_BYTES;
+
 /** Runtime identity bindings only: no digest, projection, namespace or authored setting is accepted. */
 export interface NeedIdentityInput {
   /** A CompiledPackage or PreviewPackage produced by the compiler in this process (not a copy). */
@@ -57,7 +81,7 @@ export type UnresolvedBinding = 'episode' | 'encounter';
 
 /** Proposal section 1: exactly one of the three members. Detached and deep-frozen. */
 export type NeedIdentityResult =
-  | { readonly key: NeedKey }
+  | { readonly key: NeedKey | EpisodeOnlyNeedKey }
   | { readonly noContractIdentity: { readonly holes: readonly string[] } }
   | { readonly unresolvedBindings: readonly UnresolvedBinding[] };
 
@@ -182,18 +206,16 @@ export function needIdentity(input: NeedIdentityInput): NeedIdentityResult {
   const projectionProblem = jsonValueProblem(projection, 'projection');
   if (projectionProblem) fail(`${projectionProblem}; the contract digest projection must be RFC 8785-representable`);
 
+  // Only bindings the key contains can be unresolved (D-R7-3(ii)); the context encounter was still
+  // validated above in every mode.
+  const episodeOnly = isEpisodeOnly(contract.contract);
   const unresolved: UnresolvedBinding[] = [];
   if (!('known' in episode)) unresolved.push('episode');
-  if (!('known' in encounter)) unresolved.push('encounter');
+  if (!episodeOnly && !('known' in encounter)) unresolved.push('encounter');
   if (unresolved.length > 0) return detach({ unresolvedBindings: unresolved });
 
-  const key: NeedKey = {
-    query: queryId,
-    contractDigest: contractDigest(projection),
-    subject,
-    episode: (episode as { known: string }).known,
-    encounter: (encounter as { known: string }).known,
-  };
+  const scope = { query: queryId, contractDigest: contractDigest(projection), subject, episode: (episode as { known: string }).known };
+  const key: NeedKey | EpisodeOnlyNeedKey = episodeOnly ? scope : { ...scope, encounter: (encounter as { known: string }).known };
   return detach({ key });
 }
 

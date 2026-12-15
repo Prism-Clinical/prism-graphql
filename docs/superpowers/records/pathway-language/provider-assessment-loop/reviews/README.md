@@ -35,3 +35,7 @@ B8 re-review at `196356a`: F1–F3 fixed; changes-requested for F4 (partial-writ
 [R7](R7.md) changes-requested at `dd52d3e`: origin encounter binding, case 159 source scope and transition reevaluation. R8 unstarted.
 
 [R7 re-review](R7.md) accepted at `bfb0a61` on 2026-12-13. F1–F3 resolved. R8a ready; implementation not started.
+
+[R8a](R8a.md) changes requested at `4db7077` on 2026-12-14. F1 and F2 require re-review.
+
+[R8a independent re-review](R8a.md) accepted at `4882a7b` on 2026-12-15. F1 and F2 resolved.

@@ -472,6 +472,30 @@
     ],
     "149": [
       "EA-149"
+    ],
+    "150": [
+      "EA-150"
+    ],
+    "151": [
+      "EA-151"
+    ],
+    "152": [
+      "EA-152a",
+      "EA-152b"
+    ],
+    "153": [
+      "EA-153a",
+      "EA-153b"
+    ],
+    "154": [
+      "EA-154"
+    ],
+    "155": [
+      "EA-155a",
+      "EA-155b"
+    ],
+    "160": [
+      "EA-160"
     ]
   },
   "pairs": [
@@ -510,6 +534,12 @@
       "after": "EA-071",
       "compare": "wholeExpected",
       "claim": "Permuting occurrences changes neither variant identities, order nor result"
+    },
+    {
+      "before": "EA-155a",
+      "after": "EA-155b",
+      "compare": "result",
+      "claim": "Episode-only (d-eo): the same unresolved question at encounters N1 and N2 has one identical Need key, with no encounter member (case 155, D-R7-2(b))"
     }
   ],
   "historyResolution": [
@@ -741,6 +771,40 @@
         "EA-147"
       ],
       "claim": "Candidate membership (contract §5.1) is independent of materiality: an out-of-domain possibility of a material key is not a candidate, while immaterial unresolved and non-informative records in domain are"
+    },
+    {
+      "fixtures": [
+        "EA-009",
+        "EA-150"
+      ],
+      "claim": "Another encounter of the same episode: Inadmissible [OtherEncounter] under same-encounter d1; admissible and Known under episode-only d-eo (encounter NotConsulted)"
+    },
+    {
+      "fixtures": [
+        "EA-101",
+        "EA-152b"
+      ],
+      "claim": "A malformed record encounter is an Invalid finding under d1 and is not read under d-eo"
+    },
+    {
+      "fixtures": [
+        "EA-102",
+        "EA-153a",
+        "EA-153b"
+      ],
+      "claim": "An unknown evaluation encounter defers the Need under d1; under d-eo it is not read, and the Need is an evidence Need keyed without encounter (D-R7-3(ii))"
+    },
+    {
+      "fixtures": [
+        "EA-104",
+        "EA-160"
+      ],
+      "claim": "Payload variants differing only in encounter: the S1 PayloadConflict stays under d-eo; only the N0 variant's admissibility and the key's possible classes change"
     }
-  ]
+  ],
+  "casesOutsideFixtures": {
+    "156": "Projection and digest comparison of d1 and d-eo: libs/pathway-language/src/__tests__/episode-scope.test.ts",
+    "157": "Compiler rejection of non-canonical encounter forms, normal and preview: libs/pathway-language/src/__tests__/episode-scope.test.ts",
+    "158": "Regression: every pre-existing fixture and case unchanged (fixtures.test.ts, validate.py, git diff of fixtures/ additions only)"
+  }
 }

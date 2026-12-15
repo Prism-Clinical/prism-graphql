@@ -26,6 +26,7 @@ import { join } from 'node:path';
 import { payloadIdentity } from '../../s1/payload';
 import { isDeepStrictEqual } from 'node:util';
 import {
+  EPISODE_ONLY_ENCOUNTER_RULE,
   SAME_ENCOUNTER_RULE,
   SAME_EPISODE_RULE,
   experimentalCheckAssertionKind,
@@ -358,6 +359,8 @@ function checkEncounterFact(t: Json, enc: Map<string, EncounterNode> | null): st
 
 export function runFixtures(dir: string = FIXTURE_DIR): { reports: FixtureReport[]; noApplicableAssertions: string[] } {
   const shared = JSON.parse(readFileSync(join(dir, 'query', 'q.demo.json'), 'utf8')) as Json;
+  // R8a: the episode-only twin (`d-eo`), referenced by file like the shared query.
+  const twin = JSON.parse(readFileSync(join(dir, 'query', 'q.demo-eo.json'), 'utf8')) as Json;
   const reports: FixtureReport[] = [];
   const missing: string[] = [];
   for (const name of readdirSync(join(dir, 'fixtures')).sort()) {
@@ -434,7 +437,7 @@ export function runFixtures(dir: string = FIXTURE_DIR): { reports: FixtureReport
       report.notRun = 'compilation fixture: no evidence input';
       continue;
     }
-    const query = (fx.query.inline ?? shared) as Json;
+    const query = (fx.query.inline ?? (fx.query.file === '../query/q.demo-eo.json' ? twin : shared)) as Json;
     const contract = query.query?.contract;
     // Preview fixtures run through query-bound preview evaluation, from the fixture query as written.
     const pv = fx.kind === 'preview' ? previewFixtureQuery(query, fx.input) : null;
@@ -461,7 +464,8 @@ export function runFixtures(dir: string = FIXTURE_DIR): { reports: FixtureReport
     const s2 = experimentalIdentifyCandidates({ s1: result, valueSet: pin, expansion: { id: pin, ...query.valueSets[pin] } });
     const nodes = s2Nodes(s2);
     // The encounter check runs only where the query authors exactly the rule it implements.
-    const enc = isDeepStrictEqual(contract.admissible?.encounter, SAME_ENCOUNTER_RULE)
+    const episodeOnly = isDeepStrictEqual(contract.admissible?.encounter, EPISODE_ONLY_ENCOUNTER_RULE);
+    const enc = isDeepStrictEqual(contract.admissible?.encounter, SAME_ENCOUNTER_RULE) || episodeOnly
       ? encounterNodes(
           experimentalCheckEncounterScope({
             s1: result,
@@ -671,7 +675,7 @@ export function runFixtures(dir: string = FIXTURE_DIR): { reports: FixtureReport
       }
       if (t.fact === 'admissibility' && enc) {
         // Combined S3 fact (checked directly above); two values also imply the encounter outcome.
-        const implied = t.value === 'Admissible' ? 'Matches' : t.value === 'Inadmissible' && t.reason === 'OtherEncounter' ? 'DoesNotMatch' : null;
+        const implied = t.value === 'Admissible' ? (episodeOnly ? 'NotConsulted' : 'Matches') : t.value === 'Inadmissible' && t.reason === 'OtherEncounter' ? 'DoesNotMatch' : null;
         if (implied) {
           report.encounterOneWay += 1;
           const got = outcomeOf(enc.get(t.ref));
@@ -868,8 +872,11 @@ export function runFixtures(dir: string = FIXTURE_DIR): { reports: FixtureReport
       else {
         const k = r.need.key;
         // Documented mapping: the fixture query ID lives in the runner's fixed test namespace `fixture`.
-        const got = { query: k.query, subject: k.subject, episode: k.episode, encounter: k.encounter, causes: r.need.causes };
-        const exp2 = { query: { package: 'fixture', id: want.key.query }, subject: want.key.subject, episode: want.key.episode, encounter: want.key.encounter, causes: want.causes };
+        // Exact member set (R8a): an episode-only key has no `encounter` member at all, not null or undefined.
+        const { contractDigest: _gotDigest, ...gotKey } = k;
+        const { contractDigest: _wantDigest, ...wantKey } = want.key as Json;
+        const got = { key: gotKey, members: Object.keys(k).sort(), causes: r.need.causes };
+        const exp2 = { key: { ...wantKey, query: { package: 'fixture', id: want.key.query } }, members: Object.keys(want.key).sort(), causes: want.causes };
         if (!isDeepStrictEqual(got, exp2)) problems.push(`evidence Need ${JSON.stringify(got)}, expected ${JSON.stringify(exp2)}`);
         if (want.key.contractDigest !== (fx.query.inline?.contractDigest ?? fx.query.contractDigest)) problems.push('fixture key digest differs from its query digest');
         report.needDigest = { symbol: want.key.contractDigest, sha256: k.contractDigest.sha256 };

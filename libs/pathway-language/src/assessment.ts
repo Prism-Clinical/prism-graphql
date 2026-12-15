@@ -531,7 +531,12 @@ export function validateAssessmentResponse(input: AssessmentValidationInput): As
   const need = queryNeed({ package: pkg, query: query.id, subject: run.subject, revisions: run.revisions, retractions: run.retractions, contextEpisode: run.contextEpisode, contextEncounter: run.contextEncounter, snapshot: run.snapshot }).need;
   if (need.kind === 'none') return out({ outcome: 'rejected', reason: 'NoCurrentNeed', current: { kind: 'none' } });
   if (need.kind === 'deferred') return out({ outcome: 'rejected', reason: 'NoCurrentNeed', current: { kind: 'deferred', unresolvedBindings: need.unresolvedBindings } });
-  const differs = NEED_KEY_COMPONENTS.filter(([, g]) => !same(g(need.key), g(request.needKey))).map(([n]) => n);
+  // R8a fail-closed guard: an episode-only current key (no `encounter`, D-R7-2(b)) can match only a
+  // trusted request that claims an episode-only contract digest with a five-member key: an
+  // inconsistent harness record. Never compared member by member, never accepted. R8b replaces this.
+  const currentKey = need.key;
+  if (!('encounter' in currentKey)) return fail(`${query.id}: the current Need key is episode-only (no encounter member); this validator accepts only five-member keys until R8b`);
+  const differs = NEED_KEY_COMPONENTS.filter(([, g]) => !same(g(currentKey), g(request.needKey))).map(([n]) => n);
   if (differs.length > 0) return out({ outcome: 'rejected', reason: 'NoCurrentNeed', current: { kind: 'evidence', differs } });
 
   // 13. Authority comes only from the trusted context.
