@@ -1,0 +1,44 @@
+{
+  "snapshot": "snap-1",
+  "context": {
+    "subject": "P1",
+    "episode": {
+      "known": "E1"
+    },
+    "encounter": { "unknown": ["Conflicting"] }
+  },
+  "records": [],
+  "retractions": [],
+  "coverage": [
+    {
+      "id": "cov-all",
+      "appliesTo": {
+        "snapshot": "snap-1"
+      },
+      "recordType": "demo-model/DemoAssessment@0.1",
+      "subject": "P1",
+      "sources": [
+        "s1",
+        "s2"
+      ],
+      "status": "Complete",
+      "attestedBy": "demo-adapter@1"
+    },
+    {
+      "id": "cov-assess",
+      "appliesTo": {
+        "snapshot": "snap-1"
+      },
+      "recordType": "demo-model/DemoAssessment@0.1",
+      "subject": "P1",
+      "sources": [
+        "s-assess"
+      ],
+      "status": "Complete",
+      "attestedBy": "assessment-harness@1"
+    }
+  ],
+  "failures": [],
+  "rejectedItems": [],
+  "description": "R9 FICTIONAL scenario (episode-scope trial), derived from the R6/try scenario named in artifacts/R9/mapping.md with exactly one executable change: the evaluation encounter is unknown (Conflicting); empty chart as C1. Not a patient; establishes no clinical fact."
+}
