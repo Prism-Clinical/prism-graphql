@@ -43,3 +43,5 @@ B8 re-review at `196356a`: F1–F3 fixed; changes-requested for F4 (partial-writ
 [R8b](R8b.md) accepted at `9c44f63` on 2026-12-15. No blocking findings or new owner decisions.
 
 [R9](R9.md) changes requested at `c543e64` on 2026-12-15. F1–F3 require re-review.
+
+[R9 independent re-review](R9.md) accepted at `b4c36fa` on 2026-12-15. F1–F3 resolved.
