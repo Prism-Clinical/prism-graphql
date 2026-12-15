@@ -1,6 +1,10 @@
 {
   "node": "v20.20.0",
   "restoredFilesClean": true,
+  "controls": {
+    "committedExplanationsValid": true,
+    "falsyValuesAccepted": true
+  },
   "faults": [
     {
       "id": "H1",
@@ -14,6 +18,9 @@
         "gerd.LA.same.atN2.request"
       ],
       "stale": [],
+      "exitCodeProblems": [],
+      "exitCodeProblemCount": 0,
+      "deviationProblems": [],
       "coverageProblems": [],
       "summary": "R9: 162 runner calls; 6 prediction mismatches (1 unexplained); 0 stale explanations; 0 problems."
     },
@@ -29,6 +36,9 @@
       "stale": [
         "gerd.C2.eo.query"
       ],
+      "exitCodeProblems": [],
+      "exitCodeProblemCount": 0,
+      "deviationProblems": [],
       "coverageProblems": [],
       "summary": "R9: 162 runner calls; 6 prediction mismatches (0 unexplained); 1 stale explanations; 0 problems."
     },
@@ -46,6 +56,9 @@
       "stale": [
         "gerd.LA.same.atN2.request"
       ],
+      "exitCodeProblems": [],
+      "exitCodeProblemCount": 0,
+      "deviationProblems": [],
       "coverageProblems": [],
       "summary": "R9: 162 runner calls; 6 prediction mismatches (1 unexplained); 1 stale explanations; 0 problems."
     },
@@ -62,6 +75,9 @@
         "uti.C5b.same.query"
       ],
       "stale": [],
+      "exitCodeProblems": [],
+      "exitCodeProblemCount": 0,
+      "deviationProblems": [],
       "coverageProblems": [],
       "summary": "R9: 162 runner calls; 8 prediction mismatches (2 unexplained); 0 stale explanations; 0 problems."
     },
@@ -75,6 +91,9 @@
       "unexplainedCount": 0,
       "unexplained": [],
       "stale": [],
+      "exitCodeProblems": [],
+      "exitCodeProblemCount": 0,
+      "deviationProblems": [],
       "coverageProblems": [
         "missing predicted case N3"
       ],
@@ -90,6 +109,9 @@
       "unexplainedCount": 0,
       "unexplained": [],
       "stale": [],
+      "exitCodeProblems": [],
+      "exitCodeProblemCount": 0,
+      "deviationProblems": [],
       "coverageProblems": [
         "missing output field gerd.C2.eo.trace",
         "missing output field uti.C2.eo.trace"
@@ -106,6 +128,9 @@
       "unexplainedCount": 0,
       "unexplained": [],
       "stale": [],
+      "exitCodeProblems": [],
+      "exitCodeProblemCount": 0,
+      "deviationProblems": [],
       "coverageProblems": [],
       "summary": "R9: build failed (tsc exited 2); nothing run, no results written."
     },
@@ -119,6 +144,9 @@
       "unexplainedCount": 0,
       "unexplained": [],
       "stale": [],
+      "exitCodeProblems": [],
+      "exitCodeProblemCount": 0,
+      "deviationProblems": [],
       "coverageProblems": [],
       "summary": "R9: EXECUTION FAILURE: runner threw on request: R9 fault H7"
     },
@@ -135,6 +163,9 @@
       "unexplainedCount": 0,
       "unexplained": [],
       "stale": [],
+      "exitCodeProblems": [],
+      "exitCodeProblemCount": 0,
+      "deviationProblems": [],
       "coverageProblems": [],
       "summary": "R9: 162 runner calls; 6 prediction mismatches (0 unexplained); 0 stale explanations; 2 problems."
     },
@@ -151,6 +182,9 @@
       "unexplainedCount": 0,
       "unexplained": [],
       "stale": [],
+      "exitCodeProblems": [],
+      "exitCodeProblemCount": 0,
+      "deviationProblems": [],
       "coverageProblems": [],
       "summary": "R9: 162 runner calls; 6 prediction mismatches (0 unexplained); 0 stale explanations; 2 problems."
     },
@@ -208,6 +242,9 @@
         "gerd.LA.differences",
         "uti.LA.differences"
       ],
+      "exitCodeProblems": [],
+      "exitCodeProblemCount": 0,
+      "deviationProblems": [],
       "coverageProblems": [],
       "summary": "R9: 162 runner calls; 174 prediction mismatches (170 unexplained); 2 stale explanations; 0 problems."
     },
@@ -265,6 +302,9 @@
         "gerd.LA.differences",
         "uti.LA.differences"
       ],
+      "exitCodeProblems": [],
+      "exitCodeProblemCount": 0,
+      "deviationProblems": [],
       "coverageProblems": [],
       "summary": "R9: 162 runner calls; 68 prediction mismatches (64 unexplained); 2 stale explanations; 0 problems."
     },
@@ -326,6 +366,9 @@
         "uti.LA.eo.atN2.request",
         "uti.LA.differences"
       ],
+      "exitCodeProblems": [],
+      "exitCodeProblemCount": 0,
+      "deviationProblems": [],
       "coverageProblems": [
         "missing output field gerd.LA.same.respond",
         "missing output field gerd.LA.same.recordedAssertion",
@@ -386,6 +429,9 @@
         "gerd.R6.C4.request"
       ],
       "stale": [],
+      "exitCodeProblems": [],
+      "exitCodeProblemCount": 0,
+      "deviationProblems": [],
       "coverageProblems": [
         "missing output field gerd.LC.same.respond",
         "missing output field gerd.LC.same.record",
@@ -410,6 +456,9 @@
         "uti.LD.eo.unknown->unknown.b7"
       ],
       "stale": [],
+      "exitCodeProblems": [],
+      "exitCodeProblemCount": 0,
+      "deviationProblems": [],
       "coverageProblems": [],
       "summary": "R9: 162 runner calls; 10 prediction mismatches (4 unexplained); 0 stale explanations; 0 problems."
     },
@@ -430,6 +479,9 @@
         "uti.LD.eo.unknown->unknown.b7"
       ],
       "stale": [],
+      "exitCodeProblems": [],
+      "exitCodeProblemCount": 0,
+      "deviationProblems": [],
       "coverageProblems": [],
       "summary": "R9: 162 runner calls; 12 prediction mismatches (6 unexplained); 0 stale explanations; 0 problems."
     },
@@ -487,8 +539,438 @@
         "gerd.LA.differences",
         "uti.LA.differences"
       ],
+      "exitCodeProblems": [],
+      "exitCodeProblemCount": 0,
+      "deviationProblems": [],
       "coverageProblems": [],
       "summary": "R9: 162 runner calls; 104 prediction mismatches (100 unexplained); 2 stale explanations; 0 problems."
+    },
+    {
+      "id": "E1",
+      "kind": "exit",
+      "title": "no-request returns exit 0 instead of 4, otherwise valid output (review reproduction)",
+      "caught": true,
+      "exit": 1,
+      "guardProblems": [],
+      "unexplainedCount": 32,
+      "unexplained": [
+        "gerd.C2.same.request",
+        "gerd.C2.eo.request",
+        "gerd.C3.same.request",
+        "gerd.C3.eo.request",
+        "gerd.C5b.eo.request",
+        "gerd.N4.eo.request",
+        "gerd.N5.eo.request",
+        "gerd.N6a.same.request",
+        "gerd.N6a.eo.request",
+        "gerd.N6b.same.request",
+        "gerd.N7.same.request",
+        "gerd.N7.eo.request",
+        "gerd.N10.same.request",
+        "gerd.R6.C2.request",
+        "gerd.R6.C3.request",
+        "gerd.X2.changed",
+        "uti.C2.same.request",
+        "uti.C2.eo.request",
+        "uti.C3.same.request",
+        "uti.C3.eo.request",
+        "uti.C5b.eo.request",
+        "uti.N4.eo.request",
+        "uti.N5.eo.request",
+        "uti.N6a.same.request",
+        "uti.N6a.eo.request",
+        "uti.N6b.same.request",
+        "uti.N7.same.request",
+        "uti.N7.eo.request",
+        "uti.N10.same.request",
+        "uti.R6.C2.request",
+        "uti.R6.C3.request",
+        "uti.X2.changed"
+      ],
+      "stale": [],
+      "exitCodeProblems": [
+        "request --program --scenario --query q.gerd.clinician-reported --request-id req-r9-gerd-C2 --state: observed exit 0, but the reported outcome \"no-request\" requires exit 4",
+        "request --program --scenario --query q.gerd.clinician-reported --request-id req-r9-gerd-C2 --state: observed exit 0, but the reported outcome \"no-request\" requires exit 4",
+        "request --program --scenario --query q.gerd.clinician-reported --request-id req-r9-gerd-C3 --state: observed exit 0, but the reported outcome \"no-request\" requires exit 4",
+        "request --program --scenario --query q.gerd.clinician-reported --request-id req-r9-gerd-C3 --state: observed exit 0, but the reported outcome \"no-request\" requires exit 4",
+        "request --program --scenario --query q.gerd.clinician-reported --request-id req-r9-gerd-C5b --state: observed exit 0, but the reported outcome \"no-request\" requires exit 4",
+        "request --program --scenario --query q.gerd.clinician-reported --request-id req-r9-gerd-N4 --state: observed exit 0, but the reported outcome \"no-request\" requires exit 4"
+      ],
+      "exitCodeProblemCount": 52,
+      "deviationProblems": [],
+      "coverageProblems": [],
+      "summary": "R9: 162 runner calls; 38 prediction mismatches (32 unexplained); 0 stale explanations; 52 problems."
+    },
+    {
+      "id": "E2",
+      "kind": "exit",
+      "title": "requested returns exit 4 instead of 0 (code and JSON exitCode)",
+      "caught": true,
+      "exit": 1,
+      "guardProblems": [],
+      "unexplainedCount": 52,
+      "unexplained": [
+        "gerd.C1.same.request",
+        "gerd.C1.eo.request",
+        "gerd.C4.same.request",
+        "gerd.C4.eo.request",
+        "gerd.C5a.same.request",
+        "gerd.C5a.eo.request",
+        "gerd.C5b.same.request",
+        "gerd.N3.same.request",
+        "gerd.N3.eo.request",
+        "gerd.N4.same.request",
+        "gerd.N5.same.request",
+        "gerd.N6b.eo.request",
+        "gerd.N10.eo.request",
+        "gerd.N12.same.request",
+        "gerd.N12.eo.request",
+        "gerd.LA.same.request",
+        "gerd.LA.eo.request",
+        "gerd.LC.same.request",
+        "gerd.LC.eo.request",
+        "gerd.LD.eo.fresh@N2.request",
+        "gerd.R6.C1.request",
+        "gerd.R6.C4.request",
+        "gerd.R6.C5a.request",
+        "gerd.R6.C5b.request",
+        "gerd.R6.C6.request",
+        "gerd.R6.C7.request",
+        "uti.C1.same.request",
+        "uti.C1.eo.request",
+        "uti.C4.same.request",
+        "uti.C4.eo.request",
+        "uti.C5a.same.request",
+        "uti.C5a.eo.request",
+        "uti.C5b.same.request",
+        "uti.N3.same.request",
+        "uti.N3.eo.request",
+        "uti.N4.same.request",
+        "uti.N5.same.request",
+        "uti.N6b.eo.request",
+        "uti.N10.eo.request",
+        "uti.N12.same.request"
+      ],
+      "stale": [],
+      "exitCodeProblems": [
+        "request --program --scenario --query q.gerd.clinician-reported --request-id req-r9-gerd-C1 --state: observed exit 4, but the reported outcome \"requested\" requires exit 0",
+        "request --program --scenario --query q.gerd.clinician-reported --request-id req-r9-gerd-C1 --state: observed exit 4, but the reported outcome \"requested\" requires exit 0",
+        "request --program --scenario --query q.gerd.clinician-reported --request-id req-r9-gerd-C4 --state: observed exit 4, but the reported outcome \"requested\" requires exit 0",
+        "request --program --scenario --query q.gerd.clinician-reported --request-id req-r9-gerd-C4 --state: observed exit 4, but the reported outcome \"requested\" requires exit 0",
+        "request --program --scenario --query q.gerd.clinician-reported --request-id req-r9-gerd-C5a --state: observed exit 4, but the reported outcome \"requested\" requires exit 0",
+        "request --program --scenario --query q.gerd.clinician-reported --request-id req-r9-gerd-C5a --state: observed exit 4, but the reported outcome \"requested\" requires exit 0"
+      ],
+      "exitCodeProblemCount": 74,
+      "deviationProblems": [],
+      "coverageProblems": [],
+      "summary": "R9: 162 runner calls; 58 prediction mismatches (52 unexplained); 0 stale explanations; 74 problems."
+    },
+    {
+      "id": "E3",
+      "kind": "exit",
+      "title": "JSON exitCode disagrees with the returned code (no-request: code 4, JSON exitCode 0)",
+      "caught": true,
+      "exit": 1,
+      "guardProblems": [],
+      "unexplainedCount": 0,
+      "unexplained": [],
+      "stale": [],
+      "exitCodeProblems": [
+        "request --program --scenario --query q.gerd.clinician-reported --request-id req-r9-gerd-C2 --state: observed exit 4, but JSON exitCode is 0",
+        "request --program --scenario --query q.gerd.clinician-reported --request-id req-r9-gerd-C2 --state: observed exit 4, but JSON exitCode is 0",
+        "request --program --scenario --query q.gerd.clinician-reported --request-id req-r9-gerd-C3 --state: observed exit 4, but JSON exitCode is 0",
+        "request --program --scenario --query q.gerd.clinician-reported --request-id req-r9-gerd-C3 --state: observed exit 4, but JSON exitCode is 0",
+        "request --program --scenario --query q.gerd.clinician-reported --request-id req-r9-gerd-C5b --state: observed exit 4, but JSON exitCode is 0",
+        "request --program --scenario --query q.gerd.clinician-reported --request-id req-r9-gerd-N4 --state: observed exit 4, but JSON exitCode is 0"
+      ],
+      "exitCodeProblemCount": 52,
+      "deviationProblems": [],
+      "coverageProblems": [],
+      "summary": "R9: 162 runner calls; 6 prediction mismatches (0 unexplained); 0 stale explanations; 52 problems."
+    },
+    {
+      "id": "E4",
+      "kind": "exit",
+      "title": "expected compile refusal returns exit 3 instead of 1 (request on a sketch)",
+      "caught": true,
+      "exit": 1,
+      "guardProblems": [],
+      "unexplainedCount": 2,
+      "unexplained": [
+        "gerd.C8.runnerRequest",
+        "uti.C8.runnerRequest"
+      ],
+      "stale": [],
+      "exitCodeProblems": [
+        "request --program --scenario --query q.none --request-id req-r9-sketch --state: observed exit 3, but the reported outcome \"Compile: REFUSED, 5 diagnostic(s); nothing was evaluated or written\" requires exit 1",
+        "request --program --scenario --query q.none --request-id req-r9-sketch --state: observed exit 3, but the reported outcome \"Compile: REFUSED, 5 diagnostic(s); nothing was evaluated or written\" requires exit 1"
+      ],
+      "exitCodeProblemCount": 2,
+      "deviationProblems": [],
+      "coverageProblems": [],
+      "summary": "R9: 162 runner calls; 8 prediction mismatches (2 unexplained); 0 stale explanations; 2 problems."
+    },
+    {
+      "id": "E5",
+      "kind": "exit",
+      "title": "rejected and duplicate responses return exit 0 instead of 4",
+      "caught": true,
+      "exit": 1,
+      "guardProblems": [],
+      "unexplainedCount": 6,
+      "unexplained": [
+        "gerd.LA.same.replay",
+        "gerd.LA.eo.replay",
+        "gerd.LD.eo.cli.N1->N2",
+        "uti.LA.same.replay",
+        "uti.LA.eo.replay",
+        "uti.LD.eo.cli.N1->N2"
+      ],
+      "stale": [],
+      "exitCodeProblems": [
+        "respond --program --state --response --actor --next-snapshot snap-2 --chart-statements: observed exit 0, but the reported outcome \"duplicate\" requires exit 4",
+        "respond --program --state --response --actor --next-snapshot snap-2 --chart-statements: observed exit 0, but the reported outcome \"duplicate\" requires exit 4",
+        "respond --program --state --response --actor --next-snapshot snap-2 --chart-statements: observed exit 0, but the reported outcome \"rejected\" requires exit 4",
+        "respond --program --state --response --actor --next-snapshot snap-2 --chart-statements: observed exit 0, but the reported outcome \"duplicate\" requires exit 4",
+        "respond --program --state --response --actor --next-snapshot snap-2 --chart-statements: observed exit 0, but the reported outcome \"duplicate\" requires exit 4",
+        "respond --program --state --response --actor --next-snapshot snap-2 --chart-statements: observed exit 0, but the reported outcome \"rejected\" requires exit 4"
+      ],
+      "exitCodeProblemCount": 6,
+      "deviationProblems": [],
+      "coverageProblems": [],
+      "summary": "R9: 162 runner calls; 12 prediction mismatches (6 unexplained); 0 stale explanations; 6 problems."
+    },
+    {
+      "id": "E6",
+      "kind": "exit",
+      "title": "expected configuration refusal returns exit 0 instead of 3 (plain raw preview of a sketch)",
+      "caught": true,
+      "exit": 1,
+      "guardProblems": [],
+      "unexplainedCount": 2,
+      "unexplained": [
+        "gerd.C8.runnerRawPreview",
+        "uti.C8.runnerRawPreview"
+      ],
+      "stale": [],
+      "exitCodeProblems": [
+        "--program --scenario --preview: observed exit 0, but the reported outcome \"configuration error (RawPreviewConfigurationError: the engine rejected this input; no evaluation happened): this slice p\" requires exit 3",
+        "--program --scenario --preview: observed exit 0, but the reported outcome \"configuration error (RawPreviewConfigurationError: the engine rejected this input; no evaluation happened): this slice p\" requires exit 3"
+      ],
+      "exitCodeProblemCount": 2,
+      "deviationProblems": [],
+      "coverageProblems": [],
+      "summary": "R9: 162 runner calls; 8 prediction mismatches (2 unexplained); 0 stale explanations; 2 problems."
+    },
+    {
+      "id": "D1",
+      "kind": "deviation",
+      "title": "review reproduction: explanation, classification and contract removed from all six entries",
+      "caught": true,
+      "exit": 1,
+      "guardProblems": [],
+      "unexplainedCount": 6,
+      "unexplained": [
+        "gerd.LA.same.atN2.request",
+        "gerd.LA.eo.atN2.request",
+        "gerd.LA.differences",
+        "uti.LA.same.atN2.request",
+        "uti.LA.eo.atN2.request",
+        "uti.LA.differences"
+      ],
+      "stale": [],
+      "exitCodeProblems": [],
+      "exitCodeProblemCount": 0,
+      "deviationProblems": [
+        "deviations.json explanations[0] (gerd.LA.same.atN2.request): explanation missing; contract reference missing; classification missing",
+        "deviations.json explanations[1] (gerd.LA.eo.atN2.request): explanation missing; contract reference missing; classification missing",
+        "deviations.json explanations[2] (gerd.LA.differences): explanation missing; contract reference missing; classification missing",
+        "deviations.json explanations[3] (uti.LA.same.atN2.request): explanation missing; contract reference missing; classification missing",
+        "deviations.json explanations[4] (uti.LA.eo.atN2.request): explanation missing; contract reference missing; classification missing",
+        "deviations.json explanations[5] (uti.LA.differences): explanation missing; contract reference missing; classification missing"
+      ],
+      "coverageProblems": [],
+      "summary": "R9: 162 runner calls; 6 prediction mismatches (6 unexplained); 0 stale explanations; 6 problems."
+    },
+    {
+      "id": "D2",
+      "kind": "deviation",
+      "title": "explanation missing (entry 0)",
+      "caught": true,
+      "exit": 1,
+      "guardProblems": [],
+      "unexplainedCount": 1,
+      "unexplained": [
+        "gerd.LA.same.atN2.request"
+      ],
+      "stale": [],
+      "exitCodeProblems": [],
+      "exitCodeProblemCount": 0,
+      "deviationProblems": [
+        "deviations.json explanations[0] (gerd.LA.same.atN2.request): explanation missing"
+      ],
+      "coverageProblems": [],
+      "summary": "R9: 162 runner calls; 6 prediction mismatches (1 unexplained); 0 stale explanations; 1 problems."
+    },
+    {
+      "id": "D3",
+      "kind": "deviation",
+      "title": "whitespace-only explanation",
+      "caught": true,
+      "exit": 1,
+      "guardProblems": [],
+      "unexplainedCount": 1,
+      "unexplained": [
+        "gerd.LA.same.atN2.request"
+      ],
+      "stale": [],
+      "exitCodeProblems": [],
+      "exitCodeProblemCount": 0,
+      "deviationProblems": [
+        "deviations.json explanations[0] (gerd.LA.same.atN2.request): explanation blank or not text"
+      ],
+      "coverageProblems": [],
+      "summary": "R9: 162 runner calls; 6 prediction mismatches (1 unexplained); 0 stale explanations; 1 problems."
+    },
+    {
+      "id": "D4",
+      "kind": "deviation",
+      "title": "contract reference missing",
+      "caught": true,
+      "exit": 1,
+      "guardProblems": [],
+      "unexplainedCount": 1,
+      "unexplained": [
+        "gerd.LA.same.atN2.request"
+      ],
+      "stale": [],
+      "exitCodeProblems": [],
+      "exitCodeProblemCount": 0,
+      "deviationProblems": [
+        "deviations.json explanations[0] (gerd.LA.same.atN2.request): contract reference missing"
+      ],
+      "coverageProblems": [],
+      "summary": "R9: 162 runner calls; 6 prediction mismatches (1 unexplained); 0 stale explanations; 1 problems."
+    },
+    {
+      "id": "D4b",
+      "kind": "deviation",
+      "title": "contract reference blank",
+      "caught": true,
+      "exit": 1,
+      "guardProblems": [],
+      "unexplainedCount": 1,
+      "unexplained": [
+        "gerd.LA.same.atN2.request"
+      ],
+      "stale": [],
+      "exitCodeProblems": [],
+      "exitCodeProblemCount": 0,
+      "deviationProblems": [
+        "deviations.json explanations[0] (gerd.LA.same.atN2.request): contract reference blank or not text"
+      ],
+      "coverageProblems": [],
+      "summary": "R9: 162 runner calls; 6 prediction mismatches (1 unexplained); 0 stale explanations; 1 problems."
+    },
+    {
+      "id": "D5",
+      "kind": "deviation",
+      "title": "classification missing",
+      "caught": true,
+      "exit": 1,
+      "guardProblems": [],
+      "unexplainedCount": 1,
+      "unexplained": [
+        "gerd.LA.same.atN2.request"
+      ],
+      "stale": [],
+      "exitCodeProblems": [],
+      "exitCodeProblemCount": 0,
+      "deviationProblems": [
+        "deviations.json explanations[0] (gerd.LA.same.atN2.request): classification missing"
+      ],
+      "coverageProblems": [],
+      "summary": "R9: 162 runner calls; 6 prediction mismatches (1 unexplained); 0 stale explanations; 1 problems."
+    },
+    {
+      "id": "D5b",
+      "kind": "deviation",
+      "title": "unsupported classification",
+      "caught": true,
+      "exit": 1,
+      "guardProblems": [],
+      "unexplainedCount": 1,
+      "unexplained": [
+        "gerd.LA.same.atN2.request"
+      ],
+      "stale": [],
+      "exitCodeProblems": [],
+      "exitCodeProblemCount": 0,
+      "deviationProblems": [
+        "deviations.json explanations[0] (gerd.LA.same.atN2.request): classification \"trial harness quirk\" is not an approved classification"
+      ],
+      "coverageProblems": [],
+      "summary": "R9: 162 runner calls; 6 prediction mismatches (1 unexplained); 0 stale explanations; 1 problems."
+    },
+    {
+      "id": "D6",
+      "kind": "deviation",
+      "title": "expected member missing",
+      "caught": true,
+      "exit": 1,
+      "guardProblems": [],
+      "unexplainedCount": 1,
+      "unexplained": [
+        "gerd.LA.same.atN2.request"
+      ],
+      "stale": [],
+      "exitCodeProblems": [],
+      "exitCodeProblemCount": 0,
+      "deviationProblems": [
+        "deviations.json explanations[0] (gerd.LA.same.atN2.request): expected member missing"
+      ],
+      "coverageProblems": [],
+      "summary": "R9: 162 runner calls; 6 prediction mismatches (1 unexplained); 0 stale explanations; 1 problems."
+    },
+    {
+      "id": "D6b",
+      "kind": "deviation",
+      "title": "observed member missing",
+      "caught": true,
+      "exit": 1,
+      "guardProblems": [],
+      "unexplainedCount": 1,
+      "unexplained": [
+        "gerd.LA.same.atN2.request"
+      ],
+      "stale": [],
+      "exitCodeProblems": [],
+      "exitCodeProblemCount": 0,
+      "deviationProblems": [
+        "deviations.json explanations[0] (gerd.LA.same.atN2.request): observed member missing"
+      ],
+      "coverageProblems": [],
+      "summary": "R9: 162 runner calls; 6 prediction mismatches (1 unexplained); 0 stale explanations; 1 problems."
+    },
+    {
+      "id": "D9",
+      "kind": "deviation",
+      "title": "invalid check identifier",
+      "caught": true,
+      "exit": 1,
+      "guardProblems": [],
+      "unexplainedCount": 1,
+      "unexplained": [
+        "gerd.LA.same.atN2.request"
+      ],
+      "stale": [],
+      "exitCodeProblems": [],
+      "exitCodeProblemCount": 0,
+      "deviationProblems": [
+        "deviations.json explanations[0] (gerd LA same): check is not a valid check identifier"
+      ],
+      "coverageProblems": [],
+      "summary": "R9: 162 runner calls; 6 prediction mismatches (1 unexplained); 0 stale explanations; 1 problems."
     }
   ]
 }

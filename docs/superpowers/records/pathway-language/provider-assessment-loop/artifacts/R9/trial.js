@@ -13,8 +13,10 @@
  *
  * Exit 0: every observation matched its prediction or an explanation pinned to that exact
  *         expected/observed pair (deviations.json).
- * Exit 1: unexplained or stale deviation, a missing predicted case or output field, an unpredicted
- *         output, a failed structure check, or a protected or pre-execution file changed.
+ * Exit 1: unexplained or stale deviation, a structurally invalid explanation (deviation-check.js), a
+ *         runner exit code that disagrees with the reported outcome or JSON exitCode, a missing predicted
+ *         case or output field, an unpredicted output, a failed structure check, or a protected or
+ *         pre-execution file changed.
  * Exit 2: build or program compilation failed (nothing run, no results written).
  * Exit 3: execution failure (an exception, an internal-defect exit or an unexpected runner exit).
  *
@@ -31,6 +33,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const derive = require('./derive');
+const { invalidReasons } = require('./deviation-check');
 
 const HERE = __dirname;
 const REPO = path.resolve(HERE, '../../../../../../..');
@@ -76,7 +79,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const fileHash = (p) => createHash('sha256').update(fs.readFileSync(p)).digest('hex');
 
 class ExecutionFailure extends Error {}
-const problems = { protected: [], preExecution: [], structure: [], coverage: [] };
+const problems = { protected: [], preExecution: [], structure: [], coverage: [], exitCode: [], deviations: [] };
 
 // ---------- 0. protected inputs equal the claim base; pre-execution files equal the expectations commit
 
@@ -158,17 +161,50 @@ function admissibility(pkg, query, input) {
 // ---------- 3. runner driving
 
 let calls = 0;
+const exitChecks = { calls: 0, jsonExitCode: 0 };
+/**
+ * The exit code each runner output implies under the runner contract (try-assess ASSESS_EXIT, try-ppl
+ * EXIT): request requested 0 / no-request 4; respond accepted 0 / rejected or duplicate 4; plain JSON
+ * with an execution 0, without one (compile refused) 1; text refusals: compile refused 1, input error 2,
+ * configuration error 3. Undefined when the output matches none of these.
+ */
+function impliedExit(r, json) {
+  if (json && json.runner === 'nonclinical-ppl-try-assess-v0') return { requested: 0, 'no-request': 4, accepted: 0, rejected: 4, duplicate: 4 }[json.outcome];
+  if (json && json.runner === 'nonclinical-ppl-try-v0') return json.execution === null ? 1 : 0;
+  if (json) return undefined;
+  if (/^configuration error/m.test(r.stderr)) return 3;
+  if (/^input error/m.test(r.stderr)) return 2;
+  if (/^Compile: REFUSED/m.test(r.stdout)) return 1;
+  return undefined;
+}
+const EXIT = new WeakMap(); // parsed runner JSON -> the exit code the runner actually returned
+/** Reported outcome with the OBSERVED exit code (never one derived from the label). */
+const outcomeLabel = (j) => `${j.outcome} (exit ${EXIT.get(j)})`;
 function cli(argv, expectCodes) {
   calls++;
   let r;
   try { r = run([...argv, '--json'], LIB); } catch (e) { throw new ExecutionFailure(`runner threw on ${argv[0]}: ${e.message}`); }
-  if (!expectCodes.includes(r.code)) throw new ExecutionFailure(`runner exit ${r.code} (expected one of ${expectCodes}) for ${argv.filter((a) => !a.startsWith('/')).join(' ')}: ${(r.stderr || r.stdout).slice(0, 400)}`);
   let json = null;
   try { json = JSON.parse(r.stdout); } catch { /* refusals print text */ }
+  const what = argv.filter((a) => !a.startsWith('/')).join(' ');
+  // F1 (R9 review): the actual exit code must correspond to the reported outcome, and to JSON exitCode.
+  exitChecks.calls++;
+  const implied = impliedExit(r, json);
+  const lines = `${r.stderr}\n${r.stdout}`.split('\n');
+  const reported = json ? (json.outcome ?? (json.execution === null ? 'compile refused' : 'evaluated')) : lines.find((l) => /^(configuration error|input error|Compile: REFUSED)/.test(l)) ?? lines.find((l) => l.trim()) ?? '';
+  let exitProblem = false;
+  if (implied === undefined) { exitProblem = true; problems.exitCode.push(`${what}: exit ${r.code} with an output the runner contract does not define (${String(reported).slice(0, 120)})`); }
+  else if (implied !== r.code) { exitProblem = true; problems.exitCode.push(`${what}: observed exit ${r.code}, but the reported outcome "${String(reported).slice(0, 120)}" requires exit ${implied}`); }
+  if (json && Object.hasOwn(json, 'exitCode')) {
+    exitChecks.jsonExitCode++;
+    if (json.exitCode !== r.code) { exitProblem = true; problems.exitCode.push(`${what}: observed exit ${r.code}, but JSON exitCode is ${JSON.stringify(json.exitCode)}`); }
+  }
+  // An outcome outside the allowed set is an execution failure unless it is already an exit-code problem.
+  if (!expectCodes.includes(r.code) && !exitProblem) throw new ExecutionFailure(`runner exit ${r.code} (expected one of ${expectCodes}) for ${what}: ${(r.stderr || r.stdout).slice(0, 400)}`);
+  if (json) EXIT.set(json, r.code);
   return { code: r.code, json, stderr: r.stderr, stdout: r.stdout };
 }
 const state = (name) => path.join(TMP, 'state', name);
-const OUTCOME = { requested: 'requested (exit 0)', 'no-request': 'no-request (exit 4)', accepted: 'accepted (exit 0)' };
 const stateFiles = (dir) => ({ requests: path.join(dir, 'requests.json'), registry: path.join(dir, 'registry.json'), snap: (id) => path.join(dir, 'snapshots', `${encodeURIComponent(id)}.json`), response: path.join(dir, 'response.json') });
 function request(x, arm, scenario, tag, requestId = `req-r9-${x}-${tag}`) {
   return cli(['request', '--program', PROGRAM[arm](x), '--scenario', scenario, '--query', EX[x].q, '--request-id', requestId, '--state', state(`${x}-${arm}-${tag}`)], [0, 4]).json;
@@ -199,7 +235,7 @@ function evaluate(x, arm, scenario, tag) {
   const reqRecord = j.outcome === 'requested' ? read(stateFiles(state(`${x}-${arm}-${tag}`)).requests)[0] : null;
   return {
     observed: {
-      request: OUTCOME[j.outcome], originEncounter: origin(reqRecord), admissibility: admissibility(pkg, EX[x].q, input), query: evidence(j.need.queryEvidence.evidence),
+      request: outcomeLabel(j), originEncounter: origin(reqRecord), admissibility: admissibility(pkg, EX[x].q, input), query: evidence(j.need.queryEvidence.evidence),
       attribution: attribution(j.need.queryEvidence), need: need(j.need.need), needKey: needKey(j.need.need, x), predicate: predicate(j.execution.outputs[EX[x].p]),
       applicability: comp(o.applicability), indication: comp(o.indication), prerequisites: comp(o.prerequisites), exclusions: comp(o.exclusions),
       baseEligibility: base(o.baseEligibility), unresolvedComponents: o.unresolvedComponents, disposition: disp(o.disposition),
@@ -217,7 +253,7 @@ function loop(x, arm, tag, scenario, chart, extra) {
   const req = request(x, arm, scenario, tag);
   const dir = state(`${x}-${arm}-${tag}`);
   // No request is an observation (compared against the prediction), not a harness failure.
-  if (req.outcome !== 'requested') return { observed: { request: OUTCOME[req.outcome], needBefore: need(req.need.need), needKeyBefore: needKey(req.need.need, x), originEncounter: origin(null) }, raw: null };
+  if (req.outcome !== 'requested') return { observed: { request: outcomeLabel(req), needBefore: need(req.need.need), needKeyBefore: needKey(req.need.need, x), originEncounter: origin(null) }, raw: null };
   const reqRecord = read(stateFiles(dir).requests)[0];
   const resp = setAnswer(dir);
   const r = respond(x, arm, dir, chart).json;
@@ -229,8 +265,8 @@ function loop(x, arm, tag, scenario, chart, extra) {
   ANSWER = a.key.localId;
   const rec = (side) => r.reevaluation[side].execution.outputs[EX[x].rec];
   const o = {
-    request: OUTCOME[req.outcome], needBefore: need(req.need.need), needKeyBefore: needKey(req.need.need, x), originEncounter: origin(reqRecord),
-    respond: OUTCOME[r.outcome], recordedAssertion: a.assertion, record: recordText(a, x, reqRecord, resp), transition: `${r.transition.parent} -> ${r.transition.child}`,
+    request: outcomeLabel(req), needBefore: need(req.need.need), needKeyBefore: needKey(req.need.need, x), originEncounter: origin(reqRecord),
+    respond: outcomeLabel(r), recordedAssertion: a.assertion, record: recordText(a, x, reqRecord, resp), transition: `${r.transition.parent} -> ${r.transition.child}`,
     snap2Coverage: snap2.coverage.map((c) => `${c.sources.join(',')} ${c.status} by ${c.attestedBy}`),
     queryBefore: evidence(r.reevaluation.before.need.queryEvidence.evidence), queryAfter: evidence(r.reevaluation.after.need.queryEvidence.evidence),
     needAfter: need(r.reevaluation.after.need.need), needKeyAfter: needKey(r.reevaluation.after.need.need, x),
@@ -248,7 +284,7 @@ function laExtra(x, arm) {
     const dup = respond(x, arm, dir, CHART, [4]).json;
     const after = hashDir(dir);
     const s2 = read(snap2File).records.filter((r) => r.key.source === 's-assess').length;
-    o.replay = `${dup.outcome} (exit 4); state files ${before === after ? 'byte-identical' : 'CHANGED'}; ${s2} s-assess record`;
+    o.replay = `${outcomeLabel(dup)}; state files ${before === after ? 'byte-identical' : 'CHANGED'}; ${s2} s-assess record`;
     for (const [tag, ctx] of [['atN2', { encounter: { known: 'N2' } }], ['atE2', { episode: { known: 'E2' }, encounter: { known: 'N2' } }]]) {
       // Ordinary evaluation of the genuine snap-2 (no transition): the plain runner's execution and the
       // public experimentalQueryNeed over the same scenario. A new request is attempted and its outcome
@@ -259,7 +295,7 @@ function laExtra(x, arm) {
       if (tag === 'atN2') {
         const t = cli(['request', '--program', PROGRAM[arm](x), '--scenario', f, '--query', EX[x].q, '--request-id', `req-r9-${x}-LA-${tag}`, '--state', state(`${x}-${arm}-LA-${tag}`)], [0, 3, 4]);
         const line = `${t.stderr}\n${t.stdout}`.split('\n').find((l) => l.includes('configuration error')) ?? '';
-        o[`${tag}.request`] = t.code === 3 ? `refused (exit 3): ${line.replace(/^.*?configuration error[^:]*: /, '')}` : OUTCOME[t.json.outcome];
+        o[`${tag}.request`] = t.code === 3 ? `refused (exit 3): ${line.replace(/^.*?configuration error[^:]*: /, '')}` : outcomeLabel(t.json);
       }
       const n = api.experimentalQueryNeed({ ...input, package: pkg, query: EX[x].q });
       const plain = cli(['--program', PROGRAM[arm](x), '--scenario', f], [0]).json;
@@ -358,14 +394,14 @@ function ld(x) {
   const freshScenario = withContext(stateFiles(t1.dir).snap('snap-1'), { encounter: ENC.N2 }, `${x}-LD-fresh`);
   const fr = request(x, 'eo', freshScenario, 'LD-fresh');
   const fdir = state(`${x}-eo-LD-fresh`);
-  eo['fresh@N2.request'] = OUTCOME[fr.outcome];
+  eo['fresh@N2.request'] = outcomeLabel(fr);
   const freq = fr.outcome === 'requested' ? read(stateFiles(fdir).requests)[0] : null;
   eo['fresh@N2.keyEqualsN1Key'] = !!freq && same(freq.needKey, t1.requests[0].needKey) && freq.requestId !== t1.requests[0].requestId;
   eo['fresh@N2.originEncounter'] = origin(freq);
   if (freq) {
     const fresp = setAnswer(fdir);
     const rr = respond(x, 'eo', fdir, CHART, [0, 4]).json;
-    eo['fresh@N2.respond'] = rr.outcome === 'accepted' ? OUTCOME.accepted : `${rr.outcome} ${rr.response && rr.response.reason}`;
+    eo['fresh@N2.respond'] = rr.outcome === 'accepted' ? outcomeLabel(rr) : `${rr.outcome} ${rr.response && rr.response.reason}`;
     const s2 = fs.existsSync(stateFiles(fdir).snap('snap-2')) ? read(stateFiles(fdir).snap('snap-2')).records.find((r) => r.key.source === 's-assess') : null;
     eo['fresh@N2.recordEncounter'] = s2 ? ('encounter' in s2 ? s2.encounter : '(absent)') : 'n/a';
     void fresp;
@@ -545,7 +581,7 @@ try {
         const reqRecord = j.outcome === 'requested' ? read(stateFiles(state(`${x}-${xid}-${c}`)).requests)[0] : null;
         const o = j.execution.outputs[EX[x].rec];
         const edited = {
-          request: OUTCOME[j.outcome], originEncounter: origin(reqRecord), admissibility: admissibility(compiled(file), EX[x].q, scenarioInput(read(SCEN[c](x))).input), query: evidence(j.need.queryEvidence.evidence),
+          request: outcomeLabel(j), originEncounter: origin(reqRecord), admissibility: admissibility(compiled(file), EX[x].q, scenarioInput(read(SCEN[c](x))).input), query: evidence(j.need.queryEvidence.evidence),
           attribution: attribution(j.need.queryEvidence), need: need(j.need.need), needKey: needKey(j.need.need, x), predicate: predicate(j.execution.outputs[EX[x].p]),
           applicability: comp(o.applicability), indication: comp(o.indication), prerequisites: comp(o.prerequisites), exclusions: comp(o.exclusions),
           baseEligibility: base(o.baseEligibility), unresolvedComponents: o.unresolvedComponents, disposition: disp(o.disposition),
@@ -581,11 +617,19 @@ checkProtected('after');
 
 // ---------- 7. deviations: each pinned to its exact expected/observed pair
 
-const pinned = (m) => DEV.find((d) => d.check === m.check && same(d.expected, m.expected) && same(d.observed, m.observed));
-const unexplained = mismatches.filter((m) => !pinned(m));
-const stale = DEV.filter((d) => !mismatches.some((m) => d.check === m.check && same(d.expected, m.expected) && same(d.observed, m.observed))).map((d) => d.check);
 for (const [x, v] of Object.entries(results.sameEngineBehavior)) if (!v) mismatches.push({ check: `sameEngineBehavior.${x}`, expected: true, observed: false });
+// F2 (R9 review): only a structurally complete explanation can explain a mismatch or be stale.
+const VALID = [];
+(Array.isArray(DEV) ? DEV : [DEV]).forEach((d, i) => {
+  const why = invalidReasons(d);
+  if (why.length) problems.deviations.push(`deviations.json explanations[${i}] (${d && typeof d.check === 'string' ? d.check : 'no check'}): ${why.join('; ')}`);
+  else VALID.push(d);
+});
+const matches = (d, m) => d.check === m.check && same(d.expected, m.expected) && same(d.observed, m.observed);
+const pinned = (m) => VALID.find((d) => matches(d, m));
+const stale = VALID.filter((d) => !mismatches.some((m) => matches(d, m))).map((d) => d.check);
 results.calls = calls;
+results.exitChecks = exitChecks;
 results.mismatches = mismatches.map((m) => ({ ...m, explanation: pinned(m) ? { classification: pinned(m).classification, contract: pinned(m).contract } : null }));
 results.staleExplanations = stale;
 results.problems = problems;

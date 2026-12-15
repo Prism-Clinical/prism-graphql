@@ -15,16 +15,16 @@ The R6 GERD companion asks one question: "does a clinician report GERD for this 
 
 That is the only executable difference ([`derive.js`](derive.js) checks it). The question wording and the rationale still say "this episode **and encounter**". That text is now wrong for the copy, and was kept on purpose ([mapping §2](mapping.md)).
 
-## 2. Why earlier evidence now counts
+## 2. Why evidence from another visit now counts
 
-R6 case C5b: a clinician documented GERD at visit N1; the patient is now seen at visit N2.
+R6 case C5b: the evaluation context is visit N1 of pregnancy episode E1. The only record, s1/r1 (a clinician documented GERD, Affirmed), belongs to visit N2 of the same episode. N1 and N2 are different encounters of one episode. The identifiers carry no order, so nothing here says which visit came first. Loop LA (§4) is the genuine case of an answer reused at a later evaluation.
 
 | | R6 companion | Episode-only copy |
 |---|---|---|
 | Record s1/r1 (encounter rule) | `DoesNotMatch` (OtherEncounter) | `NotConsulted` |
 | Record s1/r1 (admissibility) | Inadmissible [OtherEncounter] | Selected |
 | Query | Unresolved(Inadmissible) | Known(true), supported by s1/r1@1 |
-| Need | evidence[Inadmissible], key includes `encounter:N1`… | none |
+| Need | evidence[Inadmissible], key includes `encounter:N1` (the evaluation context)… | none |
 | Recommendation | Unresolved / ELIGIBILITY_UNRESOLVED | Proposed / ELIGIBLE |
 
 The rule rows come from a separate public `experimentalSelectForQuery` call over the same input. That is a trial-layer re-derivation, not the execution trace (G6). The execution trace still says only `Inadmissible / S6 / InadmissibleSeen` for the left column.
@@ -39,10 +39,10 @@ Only the encounter rule was relaxed. Every other gate behaves as before, in both
 | C5a | **Patient-reported** record, same visit | Unresolved(Inadmissible), a request is issued | assertionKind rule rejects `PatientReport` |
 | N12 | Record from an **undeclared source** | Unresolved(Missing), a request is issued | outside the query's sources (assumption A-ENV) |
 | LB | Answer recorded but the chart's coverage is not attested | Unresolved(InsufficientEvidence) | coverage, not scope |
-| N10 | N1 says GERD, N2 says no GERD | Unresolved(**Conflicting**), candidates s1/r1@1 and s2/r2@1 | two admissible records disagree; no "latest wins" (D-R7-4) |
+| N10 | Evaluated at N1. s2/r2 at N1 says no GERD (Denied); s1/r1 at N2 says GERD (Affirmed) | Unresolved(**Conflicting**), candidates s1/r1@1 and s2/r2@1 | two admissible records disagree; neither visit wins (D-R7-4) |
 | N7 | Episode itself unknown | no request: deferred[episode] | the episode is still consulted |
 
-N10 is the clearest contrast. The R6 companion sees only the N2 record (N1's is inadmissible), so it reports **Known(false)**: GERD is not indicated, NOT_INDICATED. The episode-only copy sees both and reports a conflict for a provider to resolve.
+N10 is the clearest contrast. The evaluation context is N1. The R6 companion admits only the N1 record, s2/r2 (Denied). The N2 record s1/r1 is Inadmissible [OtherEncounter]. So it reports **Known(false)** from s2/r2@1: GERD is not indicated, NOT_INDICATED. The episode-only copy admits both records and reports Unresolved(Conflicting) for a provider to resolve.
 
 Where the encounter itself is missing or broken, the episode-only copy no longer cares:
 
@@ -53,7 +53,7 @@ Where the encounter itself is missing or broken, the episode-only copy no longer
 | N6a | Current visit unknown, record present | Unresolved(Conflicting); no request: deferred[encounter] | Known(true), no request |
 | N6b | Current visit unknown, no record | no request: deferred[encounter] | **asks**; the request records origin `{"unknown":["Conflicting"]}` |
 
-## 4. When a provider answers, and at the next visit
+## 4. When a provider answers, and at a later evaluation
 
 Loop LA: at visit N1 nothing is documented. Both arms ask; the provider answers "affirmed".
 
@@ -64,12 +64,13 @@ Loop LA: at visit N1 nothing is documented. Both arms ask; the provider answers 
 | Answer record | s-assess, Affirmed, ClinicianDocumented, episode E1, **encounter N1**, author synthetic-provider-1, acquisition = request id, sourceRecordRef = response id | identical, byte for byte |
 | Immediately after | Known(true), Proposed / ELIGIBLE | same |
 | Same response again | duplicate; state files byte-identical | same |
-| Evaluated at **N2** | answer Inadmissible [OtherEncounter]; Need evidence[Inadmissible] keyed to N2: **asked again** | answer Selected; Known(true); **no request** |
+| Later evaluation at **N2** (ordinary evaluation of the answered snapshot) | answer Inadmissible [OtherEncounter]; an evidence **Need** exists: evidence[Inadmissible] keyed to N2 | answer Selected; Known(true); **no Need** |
+| Follow-up `request` attempt from that answered snapshot at N2 | **refused**, exit 3 (B2b-P7 root snapshot); no request issued | **refused**, exit 3 (B2b-P7 root snapshot); no request issued |
 | Evaluated at **E2/N2** (new pregnancy) | Inadmissible [OtherEncounter, OtherEpisode] | Inadmissible [OtherEpisode]; new key for E2 |
 
 The record keeps encounter N1 through every later evaluation: where an answer was given is never rewritten.
 
-The trial predicted that the runner's `request` command could start from that answered state at N2. It cannot: a request state must start from a snapshot without answers (B2b-P7). Both arms were refused identically. The evaluation at N2 itself was observed through the plain runner and the public Need API. See [`deviations.json`](deviations.json).
+A Need existing is not the same as a question being asked. At N2 the same-encounter reader has an evidence Need, so a provider *could* be asked again. The episode-only reader has none. But in this trial no follow-up question was issued in either arm. The runner's `request` command refuses to start from a snapshot that already holds an answer: a request state must start from a snapshot without answers (B2b-P7), and both attempts exited 3. The trial had predicted a request in the same arm and a no-request in the episode-only arm. That prediction was wrong and stays recorded (six pinned entries in [`deviations.json`](deviations.json)). The Need and the result at N2 were observed through the plain runner and the public Need API, and matched the prediction.
 
 A provider's answer is accepted only in the visit where it was asked (D-R7-5(a), loop LD):
 

@@ -2059,6 +2059,10 @@
     }
   },
   "calls": 162,
+  "exitChecks": {
+    "calls": 162,
+    "jsonExitCode": 146
+  },
   "mismatches": [
     {
       "check": "gerd.LA.same.atN2.request",
@@ -2162,6 +2166,8 @@
     "protected": [],
     "preExecution": [],
     "structure": [],
-    "coverage": []
+    "coverage": [],
+    "exitCode": [],
+    "deviations": []
   }
 }
