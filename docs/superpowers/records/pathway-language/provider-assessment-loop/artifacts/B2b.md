@@ -85,7 +85,7 @@ B4/B5 implement it; nothing is implemented here.
 | `key.localId` | Hex SHA-256 of RFC 8785 `{"scheme":"ppl-assessment-response-record/0","requestId","responseId"}` | Response identity (B2a-P5); deterministic, no delimiter |
 | `revision` | `"1"` | Fixed; one accepted response per request (B2a-P5) |
 | `recordType` | `demo-model/DemoAssessment@0.1` | Query `retrieve.type` |
-| `subject`, `episode`, `encounter` | From the request's `needKey` | Trusted request record, never from the envelope |
+| `subject`, `episode`, `encounter` | From the request's `needKey`. Episode-only key (no `encounter`; R7 §3.5, R8b): `encounter` is the request's known `originEncounter`, and the member is omitted when that origin is unknown (never `null` or a placeholder). Never the validation or a later context | Trusted request record, never from the envelope |
 | `concept` | The single code of the query's value-set expansion (`demo-cs` / `item-x`) | Query contract; see the constraint below |
 | `assertion` | `reportedAssertion`: `Affirmed` or `Denied` | B1-P1 mapping, via `accepted` |
 | `assertionKind` | `"ClinicianDocumented"` | Fixed for provider responses. Admissibility only, never authority (B2a-P2) |
@@ -195,7 +195,7 @@ It produces:
 - **Registry:** a new entry (P7) with the parent link and the accepted entries.
 - **Parent:** never modified.
 
-New chart records from a re-fetch are outside this increment. Context (subject, episode, encounter) is not snapshot content (B2a §6); reevaluation uses the same P1/E1/N1.
+New chart records from a re-fetch are outside this increment. Context (subject, episode, encounter) is not snapshot content (B2a §6); reevaluation uses the same P1/E1/N1. B7 matches query, subject, episode and encounter on the same accepted response; the encounter test is by key shape: a five-member key's `encounter` equals the known context, an episode-only response's `originEncounter` equals the context under D-R7-5(a) equality. Two absent values never match (R7 §3.6; R8b).
 
 - **Snapshot IDs:** harness-assigned strings. Content-addressed IDs are not possible, because coverage statements inside the content name their own snapshot (`appliesTo.snapshot`).
 - **History is linear:** each snapshot has at most one child. A fork is a configuration error. Concurrent sessions are F05.2.a (PA-027).
@@ -256,6 +256,7 @@ A snapshot's `s-assess` records are of two kinds, and each is checked differentl
    - The inherited `s-assess` records must match the ancestor ledger one-to-one. The match uses only query-independent fields: `key.localId` must equal the P3 identity digest of the acceptance's `(requestId, responseId)`, and `provenance` must equal `{acquisition: requestId, sourceRecordRef: responseId}`.
    - The new records must match the batch acceptances one-to-one, in the same way, and additionally satisfy rule 2.
    - A missing, extra or repeated record on either side, or a record matching two acceptances, is a configuration error, and nothing is registered.
+   - Every `s-assess` record, inherited or new, carries exactly the `encounter` derived from its request record (§3 mapping), including its absence for an unknown origin (R7 §3.5; R8b). Each accepted result must equal its request record, including `originEncounter`; the transition's responses carry it.
 4. **Root case.** The root snapshot (N, snap-1) has no ancestors, no batch and an empty `accepted` list. There are no historical acceptances and no answer-channel records to check. The check reduces to "no `s-assess` records", and any `s-assess` record in a root is a configuration error.
 
 This check is what entitles the harness to state `s-assess` Complete (§4). Only rule 2 is query-dependent, which is why the whole check runs at registration rather than in B2a's query-independent step 1. Step 1 then relies on the content digest, which makes any later change to registered content a configuration error.

@@ -16,8 +16,10 @@ import { createHash } from 'node:crypto';
 import { compiledKind, detach } from './compile/compile';
 import type { AssessmentDescriptor, CompiledDeclaration, CompiledPackage, ExplicitAssertionContract } from './compile/types';
 import { captureInput, type RawExecutionInput } from './execute/raw';
-import { contractDigest, contractDigestProjection, readFields, type ContractDigest, type NeedKey, type UnresolvedBinding } from './identity';
+import { contractDigest, contractDigestProjection, readFields, type ContractDigest, type EpisodeOnlyNeedKey, type NeedKey, type UnresolvedBinding } from './identity';
 import { queryNeed } from './need';
+import { checkContext } from './s3/encounter';
+import type { EncounterBinding } from './s3/types';
 import { canonicalJson, jsonValueProblem, MAX_JSON_DEPTH } from './s1/payload';
 import type { JsonValue } from './s1/types';
 
@@ -39,9 +41,12 @@ export interface StructuredDigest {
   readonly sha256: string;
 }
 
-/** What a request asked: echoed by the responder as `binding` (B2a-P1/P2). */
+/**
+ * What a request asked: echoed by the responder as `binding` (B2a-P1/P2). The key has five members
+ * for a same-encounter contract and four (no `encounter`) for an episode-only one (R7 §3.5).
+ */
 export interface AssessmentBinding {
-  readonly needKey: NeedKey;
+  readonly needKey: NeedKey | EpisodeOnlyNeedKey;
   readonly descriptorDigest: StructuredDigest;
   readonly originSnapshot: string;
 }
@@ -49,6 +54,11 @@ export interface AssessmentBinding {
 /** A trusted request record (B2a-P1). `requestId` is a request-instance identity, not the Need key. */
 export interface AssessmentRequest extends AssessmentBinding {
   readonly requestId: string;
+  /**
+   * R7 §3.5: where the request was issued, captured by the issuer from the same input that produced
+   * the key. Present iff the key has no `encounter` (episode-only); never echoed by the responder.
+   */
+  readonly originEncounter?: EncounterBinding;
 }
 
 /** One ledger triple. `payloadDigest` is the approved bare SHA-256 hex (B2a-P5); not a structured digest. */
@@ -100,7 +110,9 @@ export type SimpleRejection =
   | 'StaleDescriptor'
   | 'StaleSnapshot'
   | 'Unauthorized'
-  | 'AnswerNotInDescriptor';
+  | 'AnswerNotInDescriptor'
+  /** Step 12a (D-R7-5(a)): an episode-only request answered in another encounter context than its origin. */
+  | 'OriginEncounterChanged';
 
 const EXPERIMENTAL = 'nonclinical-assessment-response-validation-v0';
 type Tag = { readonly experimental: typeof EXPERIMENTAL };
@@ -110,9 +122,11 @@ export interface AcceptedAssessment extends Tag {
   readonly outcome: 'accepted';
   readonly requestId: string;
   readonly responseId: string;
-  readonly needKey: NeedKey;
+  readonly needKey: NeedKey | EpisodeOnlyNeedKey;
   readonly descriptorDigest: StructuredDigest;
   readonly originSnapshot: string;
+  /** The request's origin, exactly as recorded: present iff `needKey` has no `encounter` (R7 §3.5 step 15). */
+  readonly originEncounter?: EncounterBinding;
   readonly actorId: string;
   readonly answer: 'affirmed' | 'denied';
   readonly reportedAssertion: 'Affirmed' | 'Denied';
@@ -131,6 +145,9 @@ const INPUT_FIELDS = ['package', 'subject', 'revisions', 'retractions', 'context
 const ENVELOPE_MEMBERS = ['envelope', 'requestId', 'responseId', 'binding', 'answer'];
 const BINDING_MEMBERS = ['needKey', 'descriptorDigest', 'originSnapshot'];
 const NEED_KEY_MEMBERS = ['query', 'contractDigest', 'subject', 'episode', 'encounter'];
+/** An episode-only key: the same members without `encounter` (R8a, D-R7-2(b)). */
+const EPISODE_KEY_MEMBERS = NEED_KEY_MEMBERS.slice(0, 4);
+const ORIGIN = 'originEncounter';
 const ASSERTIONS: Readonly<Record<string, 'Affirmed' | 'Denied'>> = { 'AssertionValue.Affirmed': 'Affirmed', 'AssertionValue.Denied': 'Denied' };
 const HEX64 = /^[0-9a-f]{64}$/;
 
@@ -164,16 +181,19 @@ export function list(v: JsonValue | undefined, path: string, bad: Bad): readonly
   return Array.isArray(v) ? v : bad(path, 'NotObject');
 }
 
-/** B2a §3 structure rules for `binding` (and the same members of a request record). */
+/** True iff `needKey` is an object with its own `encounter` member: the five-member (same-encounter) shape. */
+const hasEncounter = (needKey: JsonValue | undefined) => needKey !== null && typeof needKey === 'object' && !Array.isArray(needKey) && own(needKey, 'encounter');
+
+/** B2a §3 structure rules for `binding` (and the same members of a request record). Either key shape (R7 §3.5). */
 function checkBinding(b: Obj, path: string, bad: Bad): void {
-  const k = members(b.needKey, at(path, 'needKey'), NEED_KEY_MEMBERS, bad);
+  const k = members(b.needKey, at(path, 'needKey'), hasEncounter(b.needKey) ? NEED_KEY_MEMBERS : EPISODE_KEY_MEMBERS, bad);
   const kp = at(path, 'needKey');
   const q = members(k.query, at(kp, 'query'), ['package', 'id'], bad);
   str(q.package!, at(at(kp, 'query'), 'package'), bad);
   str(q.id!, at(at(kp, 'query'), 'id'), bad);
   digest(k.contractDigest!, at(kp, 'contractDigest'), bad);
   // Every scope component is a string: an `{unknown}` binding is malformed, never a partial key.
-  for (const c of ['subject', 'episode', 'encounter']) str(k[c]!, at(kp, c), bad);
+  for (const c of ['subject', 'episode', 'encounter']) if (own(k, c)) str(k[c]!, at(kp, c), bad);
   digest(b.descriptorDigest!, at(path, 'descriptorDigest'), bad);
   nonEmpty(b.originSnapshot!, at(path, 'originSnapshot'), bad);
 }
@@ -407,9 +427,18 @@ export function parseRequests(raw: JsonValue, fail: (m: string) => never): Map<s
   const requests = new Map<string, AssessmentRequest>();
   const reqBad: Bad = (path, problem) => fail(`requests${path}: ${problem}`);
   list(raw, '', reqBad).forEach((v, i) => {
-    const r = members(v, `/${i}`, ['requestId', ...BINDING_MEMBERS], reqBad);
+    // R7 §3.5 step 1: `originEncounter` present iff the key has no `encounter`, a well-formed EncounterBinding.
+    const episodeOnly = v !== null && typeof v === 'object' && !Array.isArray(v) && !hasEncounter((v as Obj).needKey);
+    const r = members(v, `/${i}`, ['requestId', ...BINDING_MEMBERS, ...(episodeOnly ? [ORIGIN] : [])], reqBad);
     const id = nonEmpty(r.requestId!, `/${i}/requestId`, reqBad);
     checkBinding(r, `/${i}`, reqBad);
+    if (episodeOnly) {
+      try {
+        checkContext(r[ORIGIN] as unknown as EncounterBinding);
+      } catch {
+        fail(`requests/${i}/${ORIGIN}: ${JSON.stringify(r[ORIGIN])} is not a well-formed encounter binding ({"known": EncounterRef} or {"unknown": [causes]})`);
+      }
+    }
     if (requests.has(id)) fail(`requests: duplicate requestId ${JSON.stringify(id)}`);
     requests.set(id, r as unknown as AssessmentRequest);
   });
@@ -420,13 +449,17 @@ export function parseRequests(raw: JsonValue, fail: (m: string) => never): Map<s
 
 type EvidenceQueryDeclaration = Extract<CompiledDeclaration<ExplicitAssertionContract>, { kind: 'EvidenceQuery' }>;
 
-const NEED_KEY_COMPONENTS: readonly [NeedKeyComponent, (k: NeedKey) => unknown][] = [
+type AnyKey = NeedKey | EpisodeOnlyNeedKey;
+/** `encounter` compares presence and value: an absent member is null, which no present (string) member equals. */
+const NEED_KEY_COMPONENTS: readonly [NeedKeyComponent, (k: AnyKey) => unknown][] = [
   ['query', (k) => k.query],
   ['contractDigest', (k) => k.contractDigest],
   ['subject', (k) => k.subject],
   ['episode', (k) => k.episode],
-  ['encounter', (k) => k.encounter],
+  ['encounter', (k) => ('encounter' in k ? k.encounter : null)],
 ];
+/** D-R7-5(a) equality: the same known EncounterRef, or both unknown (causes not compared). */
+export const sameEncounterContext = (a: EncounterBinding, b: EncounterBinding) => ('known' in a ? 'known' in b && a.known === b.known : 'unknown' in b);
 const BINDING_COMPONENTS: readonly [BindingComponent, (b: AssessmentBinding) => unknown][] = [
   ...NEED_KEY_COMPONENTS.map(([n, g]) => [n, (b: AssessmentBinding) => g(b.needKey)] as [BindingComponent, (b: AssessmentBinding) => unknown]),
   ['descriptorDigest', (b) => b.descriptorDigest],
@@ -531,13 +564,25 @@ export function validateAssessmentResponse(input: AssessmentValidationInput): As
   const need = queryNeed({ package: pkg, query: query.id, subject: run.subject, revisions: run.revisions, retractions: run.retractions, contextEpisode: run.contextEpisode, contextEncounter: run.contextEncounter, snapshot: run.snapshot }).need;
   if (need.kind === 'none') return out({ outcome: 'rejected', reason: 'NoCurrentNeed', current: { kind: 'none' } });
   if (need.kind === 'deferred') return out({ outcome: 'rejected', reason: 'NoCurrentNeed', current: { kind: 'deferred', unresolvedBindings: need.unresolvedBindings } });
-  // R8a fail-closed guard: an episode-only current key (no `encounter`, D-R7-2(b)) can match only a
-  // trusted request that claims an episode-only contract digest with a five-member key: an
-  // inconsistent harness record. Never compared member by member, never accepted. R8b replaces this.
+  // Exact key shape. The contract digest (step 9) fixes the authored mode, so a request key whose shape
+  // contradicts it cannot have been issued for this contract: an inconsistent harness record, in either
+  // direction. Never compared member by member, never decided from the responder's echo.
   const currentKey = need.key;
-  if (!('encounter' in currentKey)) return fail(`${query.id}: the current Need key is episode-only (no encounter member); this validator accepts only five-member keys until R8b`);
+  if ('encounter' in currentKey !== 'encounter' in request.needKey) {
+    return fail(
+      'encounter' in currentKey
+        ? `${query.id}: the current Need key has an encounter member (same-encounter contract), but the trusted request's key has none: inconsistent request record`
+        : `${query.id}: the current Need key is episode-only (no encounter member), but the trusted request's key has one: inconsistent request record`,
+    );
+  }
   const differs = NEED_KEY_COMPONENTS.filter(([, g]) => !same(g(currentKey), g(request.needKey))).map(([n]) => n);
   if (differs.length > 0) return out({ outcome: 'rejected', reason: 'NoCurrentNeed', current: { kind: 'evidence', differs } });
+
+  // 12a. Episode-only requests only (D-R7-5(a)): answered in the encounter context it was asked in.
+  // Same-encounter keys already forced it at step 12. A rejection writes and requests nothing.
+  if (request.originEncounter && !sameEncounterContext(request.originEncounter, run.contextEncounter as EncounterBinding)) {
+    return out({ outcome: 'rejected', reason: 'OriginEncounterChanged' });
+  }
 
   // 13. Authority comes only from the trusted context.
   if (!grants.some((g) => g.action === RESPOND_ACTION && g.subject === request.needKey.subject)) return out({ outcome: 'rejected', reason: 'Unauthorized' });
@@ -557,6 +602,8 @@ export function validateAssessmentResponse(input: AssessmentValidationInput): As
     needKey: request.needKey,
     descriptorDigest: request.descriptorDigest,
     originSnapshot: request.originSnapshot,
+    // The request's recorded origin (never the validation context), only for episode-only requests.
+    ...(request.originEncounter ? { originEncounter: request.originEncounter } : {}),
     actorId,
     answer: env.answer,
     reportedAssertion,

@@ -40,7 +40,11 @@ export interface AssessmentEvidenceRecord {
   readonly recordType: string;
   readonly subject: string;
   readonly episode: string;
-  readonly encounter: string;
+  /**
+   * Where the answer was given (R7 §3.5): the five-member key's encounter, or the episode-only request's
+   * known origin. Absent (never null or a placeholder) when that origin is unknown.
+   */
+  readonly encounter?: string;
   readonly concept: { readonly system: string; readonly code: string };
   readonly assertion: 'Affirmed' | 'Denied';
   readonly assertionKind: 'ClinicianDocumented';
@@ -89,13 +93,16 @@ export function convertAcceptedAssessment(input: AssessmentConversionInput): Ass
   const [concept] = [...codes.values()].sort((a, b) => byCodeUnits(a.system, b.system) || byCodeUnits(a.code, b.code));
 
   const { requestId, responseId, needKey } = accepted;
+  // Never the validation or any later context: the key's encounter, else the bound acceptance's origin.
+  const origin = 'encounter' in needKey ? { known: needKey.encounter } : accepted.originEncounter;
+  if (!origin) return fail(`${queryId}: an episode-only acceptance without its origin encounter`);
   return detach({
     key: { source: RESPONSE_SOURCE, localId: responseRecordLocalId(requestId, responseId) },
     revision: '1',
     recordType: query.contract.recordType,
     subject: needKey.subject,
     episode: needKey.episode,
-    encounter: needKey.encounter,
+    ...('known' in origin ? { encounter: origin.known } : {}),
     concept: { system: concept!.system, code: concept!.code },
     assertion: accepted.reportedAssertion,
     assertionKind: 'ClinicianDocumented',

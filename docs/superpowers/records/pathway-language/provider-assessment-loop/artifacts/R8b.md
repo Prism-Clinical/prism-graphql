@@ -1,6 +1,6 @@
 # R8b — Preserve encounter of origin through the provider-response loop
 
-Status: **in progress**. Sections 1–3 (claim, baseline and contract-derived expectations) are committed **before** any implementation. D-R7-1..4 remain provisional; D-R7-5(a) is approved. No self-acceptance.
+Status: **in review**. Sections 1–3 (claim, baseline and contract-derived expectations) were committed in `c72d836`, **before** any implementation; sections 4–7 record the implementation and its verification. D-R7-1..4 remain provisional; D-R7-5(a) is approved. No self-acceptance.
 Merge: `main` at `9723bfe7ed67b680215505e09d721ecd311dc06f` (PR #65, R8a). Claim base: `9f54cb79111ea1fc84bc5186bb3c8a9fdf13ee20` on `feat/ppl-r8b-assessment-origin` (handoff commit kept; `origin/main` is its parent, unchanged at claim time).
 
 ## Given → produced
@@ -200,3 +200,71 @@ No other existing assertion is expected to change. Any that does will be listed 
 | 5 | Unknown origin invents a visit (record gets the validation or a placeholder encounter) | B5-2, U1, CLI-2 |
 | 6 | Inherited record validation omitted in B6 | L8(vii)a–c |
 | 7 | B7 encounter check dropped | L1-B7x, L5-B7x, B7-M, 159-B7 |
+
+## 4. Result
+
+Every expectation in §3 holds as written, apart from the two test-side restatements in §5 (F1 and 159c(ii)), which change no expected value. No new semantics and no decision was needed.
+
+**Implementation** (`libs/pathway-language/src`):
+
+| Part | Change |
+|---|---|
+| Runner `try/try-assess.ts` | Exported `assessmentRequestRecord` builds the trusted record. `originEncounter` (a strict detached copy of the captured context encounter, causes kept) is appended last iff the key has no `encounter`. `request` copies the context encounter once and uses that copy for execution, the Need and the origin. The response template is unchanged; the text line names the origin only for episode-only requests. No new user input, response field, digest member or fingerprint input |
+| B4 `assessment.ts` | Key type `NeedKey \| EpisodeOnlyNeedKey`. Step 1: request records need `originEncounter` iff four-member, checked with `s3/encounter.ts` `checkContext`. Step 2: the responder may echo either shape; `originEncounter` in `binding` is `UnexpectedMember`. Step 6: the `encounter` component compares presence as well as value. Step 12: a key shape contradicting the current key is a configuration error in both directions (the R8a message is kept for the episode-only direction). New step 12a `OriginEncounterChanged` (D-R7-5(a) equality, exported as `sameEncounterContext`). Step 15 carries the request's `originEncounter`, after `originSnapshot`, only for episode-only requests |
+| B5 `assessment-record.ts` | `encounter` is the five-member key's, or the known origin; omitted when the origin is unknown. `encounter` is now optional in the record type |
+| B6 `assessment-snapshot.ts` | Request equality includes `originEncounter` when recorded. Every `s-assess` record, inherited or new, must carry exactly the encounter derived from its request (absent for an unknown origin). Transition responses carry `originEncounter` |
+| B7 `assessment-reevaluation.ts` | The encounter test is by key shape on the same response: five-member `needKey.encounter` equals the known context; four-member `originEncounter` equals the context under D-R7-5(a). A missing origin or a non-binding context never matches |
+
+**Contract text** (R7 §4, the remaining rows): B2a §1 (the request record and the ownership table), §3 (step 1, structure, step 6 presence, step 12 shape, new step 12a, the step-15 result) and B2b §3 (record mapping), §7 (combined answer-channel check, B6) and the reevaluation-context paragraph (B7). R7's two step references were corrected to **step 6** (R7 §3.5 "B4 envelope" row and the Verification "L-rows" line), each marked "corrected in R8b". No verdict or historical record was changed. The package README status, the capability matrix row and the binding paragraph, and the `try/assess/README.md` exit-4 row, were updated.
+
+**Unchanged:** language semantics, Need keys and identity, fingerprint and digest schemes, the response envelope, clinical material, the retained R6/R7 outputs, workflows and dependencies. Compiled output of all 29 tracked programs is byte-identical to the baseline.
+
+## 5. Acceptance accounting
+
+| Requirement | Evidence | Status |
+|---|---|---|
+| Request issue: `originEncounter` iff episode-only, same captured input, causes kept, detached; same-encounter byte-identical (E-R1..R5) | `assessment-origin.test.ts` "R8b request issue" (5 tests), CLI-1/CLI-2, E-R4; 32 baseline controls byte-identical (§6) | Met |
+| B4 step 1 L8(i)–(iii), also via B6 | 7 parameterized tests (each with a valid and a malformed submission, and B6) | Met |
+| Step 2 L8(iv), S1–S3; step 6 K1, K2 | 6 tests | Met |
+| Precedence P1–P6, L10a/b, L7 | 5 tests (L7 at N1 and N2, three variants each) | Met |
+| Step 12 K3/K4 (fabricated request both ways, fail closed) | 2 tests, plus the 12 unchanged R8a §9 step-12 and acceptance tests (A3) | Met |
+| Step 12a L1–L5, L5b, L5c, L6 | 8 tests; exact acceptance member list and order, exact rejection objects, deep-equal state after rejection, explicit fresh `req-2` | Met |
+| B5-1..3, L8(v) | 3 tests; B5-1 byte-equal to the same-encounter control record (case 159 "same record bytes"); B5-3 inside L5b | Met |
+| B6-1..4, L8(vi)a/b, L8(vii)a–c | 7 tests; L8(vii) appends a genuine follow-up acceptance onto a consistently re-fingerprinted tampered parent | Met |
+| B7 rows (L1-B7, L1-B7x, L5-B7, L5-B7x, L7-B7, B7-M, B7-C, L6-B7) | 7 tests (B7-M inside B6-3) | Met |
+| Case 159-chain, 159a, 159b, 159-B7, 159c(i)/(ii), U1/U2, F1, CHART | 9 tests (8 engine, CHART on the CLI) | Met |
+| CLI-1..5 | 6 CLI tests and the byte comparison | Met |
+| Prior assertions affected (§3.8) | A1, A2 changed exactly as predicted (marked `R8b … §3.8` in `episode-scope.test.ts`); the full suite showed no other failure after implementation. A3 and A4 unchanged and passing | Met |
+| R8a mutation protection, all five-member behavior, B4–B8 regressions | All 1873 prior tests pass apart from A1/A2. Same-encounter CLI bytes identical | Met |
+| Contract text, step references, README | §4 | Met |
+
+**Test-side restatements (no expected value changed):**
+- **F1:** §3.6 said Finding values appear in B7's executions. The R6 companion has no Finding node, only a Predicate and a Recommendation. The test therefore asserts that the acceptance, the record and the B7 response hold only the reported assertion (`Affirmed`) and no derived output, and that the derived predicate `p.gerd.clinician-reported` changes from not-True to `True`, supported by the answer record, only through evaluation.
+- **159c(ii):** the test compiles R8a's `d-eo` program (from `episode-scope.test.ts`) verbatim, inline.
+
+**Prior assertions affected:** exactly A1 and A2 (§3.8), as predicted before implementation.
+
+## 6. Verification
+
+- **Package and CI-equivalent checks**, Node 24.24.0 and 22.24.0, every step exit 0: `npm ci`, typecheck, build; Jest **1939/1939 in 45/45 suites** (1873 + 66 new), 0 pending; test inventory; canonical cross-check with negative control detected; `validate.py` (181 fixtures, 156 cases) and self-test 53/53; `programs/check.py`; `R1/check.js`; whitespace; CI helpers 49/49; R7 scripts (retained JSON differs only in the known 8 Node-version and diagnostic lines, as at baseline and R8a; restored, not committed); `git diff --check`.
+- **Same-encounter CLI byte identity:** the §1 controls (request, respond and duplicate respond, text and `--json`, gerd synthetic and the R6 companion, all state files: 32 files) rerun on the final build: byte-identical. Exit codes 0, 0, 4.
+- **Compile identity:** all 29 tracked programs compiled; serialized output sha `8f614dc8…`, identical to baseline.
+- **Deliberate faults** (each applied to the source, then typecheck and the complete suite, then restored; the tree verified afterwards):
+
+| # | Fault | Typecheck | Failing tests |
+|---|---|---|---|
+| 1 | B4 takes the origin from the responder | 0 | 2: L8(iv); CLI-3 |
+| 2 | Step 12a skipped | 0 | 6: L2, L3, L4, L5c, L5b, P5/P6 |
+| 3 | Binding comparison ahead of replay | 0 | 1: P1–P3 (ResponseIdCollision and RequestAlreadyAnswered become BindingMismatch) |
+| 4 | Validation context substituted for the origin | 0 | 1: L5 (the unknown causes `["Missing"]` replace the request's `["Conflicting"]`). With equal known encounters (L1, B5-1, 159) the substitution is observationally equivalent and passes, as §3.9 predicted |
+| 5 | Unknown origin invents a visit (`"unknown-visit"`) | 0 | 7: B5-2, B6-1/B6-2, L8(vii)b, L5-B7, L5-B7x, U1/U2, CLI-2 |
+| 6 | Inherited-record encounter check omitted | 0 | 3: L8(vii)a, b, c |
+| 7 | B7 encounter check dropped | 0 | 7: L1-B7x N2 and unknown, L5-B7x, L6-B7, B6-3 (B7-M), 159-B7, and the existing B7 test "other encounter" |
+
+The first form of fault 2 (`false &&`) failed typecheck, so ts-jest refused the suites. That run was discarded and the fault rewritten in a type-safe form; only the valid run is recorded above.
+
+## 7. Remaining work and handoff
+
+- **In review.** No PR opened; nothing merged; R9 not started; C3 unchanged. Independent review should check in particular: the step-12 configuration error in both shape directions (the contract digest fixes the mode, so a genuine request cannot reach it); that the B7 test treats a non-binding context as never matching; and that B6's record-encounter check now also applies to same-encounter inherited records (L8(vii)c). A same-encounter record that disagrees with its key could only be produced outside B5.
+- **Risks / limitations:** a request issued at an unknown encounter can be answered only in an unknown context (D-R7-5(a)), so the CLI shows it only when the stored snapshot context is unknown. Cross-encounter answering (D-R7-5(b)/(c)) is not implemented. D-R7-1..4 stay provisional.
+- **Next:** R9 (trial rerun) after R8b acceptance and merge.
