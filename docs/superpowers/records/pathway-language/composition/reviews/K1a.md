@@ -44,3 +44,30 @@ Validate types before lookups, iteration and cross-record derivation. Preserve t
 GBS-R092 (source 252) records a removal from guidelines as descriptive. Reconcile this with §2 excluding guideline history and requiring a patient-level condition for descriptive records. The extraction-only three-class profile is reasonable if capability findings and authoring choices stay separate as planned.
 
 Repair K1a under EXECUTE §9. Refresh the report, counts and pilot after applying the revised protocol consistently. Preserve this review. Stop for independent re-review before extending the method to K1b.
+
+## Independent re-review — 2026-12-16
+
+**Verdict — changes-requested** at `360e432e4a46930a999d3503b0a7c8930a267878`. Repair base `88171da9`, claim `40384b0`, main unchanged at `6a7be52`. One narrow F1 correction remains. K1b stays queued. No owner decision is needed.
+
+I reviewed the six changed files against the original findings, the pinned GBS source and K-011. The tracker, report §8, protocol r2, schema, checker and pilot are the only changes. K-010 stands. I accept the methodological choices (g)–(m) within the limitations stated in the report. Per-reading counts describe the analysis method and confer no clinical approval.
+
+### F1 partially resolved — blocking wording in GBS-R089
+
+The new logic and pattern separation work on the original examples. R090 preserves both connectives, R061 separates reading-dependent patterns, and R035 retains the open time anchor. However, [R089 statement](../artifacts/K1/records/GBS-Pregnancy-Care-Plan.json#L6689) still extends the source's “or” across a semicolon. Compare [source line 250](../../corpus/GBS-Pregnancy-Care-Plan.docx.txt#L250) with the two recorded expressions `c1 or c2 or c3` and `(c1 or c2) and c3`. With only c3 true the readings differ. The explicit summary asserts the first, violating the neutral statement rule (schema §4, protocol §§9 and 11, K1a acceptance).
+
+Keep the semicolon and original grouping in the statement, without selecting a connective before the last item. Retain the two readings. I substituted the verbatim excerpt in a disposable copy and the checker summary was byte-identical. Check the other ambiguity summaries for the same issue, record the result and return for review. No checker redesign or new clinical interpretation is needed.
+
+### Resolved items
+
+- F2. R070 includes the negated earlier branch under both readings. R071 now retains the same branch and the local qualifier. Removing the shared branch in one R070 reading failed with E-GROUP.
+- F3. R088/R089 use the heading as modality evidence. R088 no longer gains a conjunction. Removing R088's modality citation failed with E-CUE.
+- F4. All five original probes returned exit 1, E-TYPE at the relevant path and a failure summary without traceback.
+- Optional R092. Retired with the source line accounted for under guideline history. Stable remaining IDs are appropriate.
+
+### Checks and optional note
+
+I independently matched all ten file hashes and all 349 nested and record excerpt occurrences to the normalized cited lines. The pilot passed (95 records, 93 distinct, 197 conditions), checker self-test 89/89, pack check and self-test passed, protected inputs 450 clean, and diff checks passed. Making R061's multiple indications certain, adding definitive logic to R090 and supplying a guessed anchor for R035 each failed with the intended diagnostic. I did not rerun all 26 executor mutations, perform a second extraction or run the language suite.
+
+Optional review reminder for K1b — the group checker enforces citation presence and reference per reading as schema §3 specifies. Changing R071 to `c1 and c3 and c2` still passes. Manually compare the polarity of inherited guards as well as their presence. The committed R071 is correct.
+
+Use EXECUTE §9, preserve the review history and leave K1b queued pending independent acceptance.

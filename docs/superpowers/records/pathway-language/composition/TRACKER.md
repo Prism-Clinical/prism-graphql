@@ -8,7 +8,7 @@ Sole operational status list for the Composition workstream. It does not change 
 |---|---|---|---|---|
 | PLAN | [Planning package](README.md) | — | accepted | [Independent re-review](reviews/PLAN.md) at `a19f279`, F1–F4 resolved |
 | K0 | [Close R9 decisions and establish the baseline](prompts/K0.md) | PLAN | accepted | [Review](reviews/K0.md) changes-requested at `5a8ab41` (F1–F3); repaired ([artifact § Repair](artifacts/K0.md#repair-of-review-f1f3-2026-12-16)); re-review at `f3ce500` requested F1a and F1b, F2 and F3 resolved; F1a/F1b repaired ([artifact § Repair](artifacts/K0.md#repair-of-re-review-f1a-and-f1b-2026-12-16)), accepted at `6c08ae6`; [K0 artifact](artifacts/K0.md); base `93c7778`; D-R7-1..4 finalized (experimental, OD-K-1) status-only; baseline + protected-input guard; OG-K0 not raised |
-| K1a | [Structural-analysis protocol and pilot](prompts/K1a.md) | K0 | in-review | [K1a artifact](artifacts/K1a.md) (repair §8); base `19e7610`; [Review](reviews/K1a.md) F1–F4 at `66b6a5d` repaired: protocol r2, `k1-records/2`, `check-records.py` (self-test 89/89), GBS pilot (95 records, checker pass); awaiting independent re-review |
+| K1a | [Structural-analysis protocol and pilot](prompts/K1a.md) | K0 | changes-requested | [K1a artifact](artifacts/K1a.md) (repair §8); base `19e7610`; [Review](reviews/K1a.md) F1–F4 at `66b6a5d` repaired: protocol r2, `k1-records/2`, `check-records.py` (self-test 89/89), GBS pilot (95 records, checker pass); re-review at `360e432` requests F1 wording correction in R089 |
 | K1b | [Structural records for every care-plan source](prompts/K1b.md) | K1a | queued | — |
 | K1c | [Capability matrix and frequency analysis](prompts/K1c.md) | K1b | queued | — |
 | K2 | [Select two structurally distinct examples](prompts/K2.md) | K1c | queued | raises OG-K2 (acceptance gate) |
@@ -96,3 +96,5 @@ No elapsed-time or silence-based transition. The executor never sets `accepted` 
 - **Pilot:** reassessed in full: 95 records (93 distinct), 197 conditions (9 only in some readings), 14 ambiguities (10 structural), 7 `modalitySource`; certain `multiple-indications` 10 → 7 (+3 reading-dependent).
 - **Checks:** self-test 89/89; 26 injected checker faults each caught by their named control; corpus hashes 10/10; check-pack and self-test, check-protected, `git diff --check` and whitespace clean.
 - No owner decision raised. K1b remains queued.
+
+2026-12-16. **K1a changes-requested** at `360e432` ([re-review](reviews/K1a.md)). Preserve both readings in the R089 statement. F2–F4 and R092 resolved. K1b queued.
