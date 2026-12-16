@@ -21,18 +21,23 @@ The slice's substantive output. For findings use the table in §5.
 | Case | Primary / supporting | Expected evidence | Evidence produced | Status |
 |---|---|---|---|---|
 
-Status ∈ exercised / partial (reason) / deferred (destination) / not applicable (reason). Every case whose primary owner is this slice appears.
+Status ∈ `exercised` / `gap` (type and evidence, SPEC §9.1) / `deferred` (destination) / `condition not met` (conditional rows only, with evidence). A mandatory case is never "not applicable". Every case whose primary owner is this slice appears.
+
+### Coverage gaps
+
+| Case | Type (source / language / runner / prerequisite) | Evidence | Arose in | Destination |
+|---|---|---|---|---|
 
 ## 5. Findings
 
 | ID | Classification (SPEC §8.4) | Cases | Expected | Observed | Source / contract | Impact | Disposition | Owner/clinical decision needed |
 |---|---|---|---|---|---|---|---|---|
 
-Report trial execution completeness and capability success as separate verdicts where the slice executes anything.
+Report trial execution completeness and capability success as separate verdicts where the slice executes anything; capability success counts exercised cases only.
 
 ## 6. Verification
 
-Commands, Node versions, exact results, fault checks with the assertion that caught each fault, positive/negative controls, and checks not run (with reason). No clinical validation is inferred from engineering checks.
+Commands, Node versions, exact results (historical and candidate baseline parts separately), each fault or control with its kind (behavior mutation / verification control / positive control), expected and observed reason and the other reason counts, and checks not run (with reason). No clinical validation is inferred from engineering checks.
 
 ## 7. Remaining work and handoff
 

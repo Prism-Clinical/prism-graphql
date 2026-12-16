@@ -40,14 +40,16 @@ Open owner-review items carried from R9 (not decided by OD-K-1, which retains li
 
 ## 3. Composition owner gates
 
-| ID | Raised by | Exact decision requested | Blocks | Status |
-|---|---|---|---|---|
-| OG-K0 | K0 (conditional) | Only if reconciliation finds that finalizing D-R7-1..4 *as worded* conflicts with an accepted contract or the R9 evidence, so that finalization would need different wording: approve the specific wording change, or keep the decision provisional. | K0 acceptance | planned gate (conditional) |
-| OG-K2 | K2 (mandatory) | Approve the two selected source sections (file, SHA-256, line ranges) and their bounded scope as the Composition examples — an approval of the experimental selection, not clinical approval. Alternatively choose another candidate from the K2 ranking. | K2 acceptance; K3 | planned gate |
-| OG-K2S | K2 (conditional) | Only if K2 shows a required structural distinction is not supported by any source without clinical interpretation: authorize (or refuse) one labelled synthetic companion for that distinction, with its stated purpose and limits. | the dependent K3 cases | planned gate (conditional) |
-| OG-K3 | K3 (conditional) | Only if an executable companion needs an experimental assumption that is not source-explicit: authorize each listed assumption (ID, text, affected cases) for use in a **labelled** companion. Refusal keeps the condition as an authoring hole (preview). Never clinical approval. | K4 companion programs using it | planned gate (conditional) |
-| OG-K9 | after K9 (mandatory, outside K0–K9) | Choose, defer or reject the next implementation workstream recommended by K9. | any implementation slice after K9 | planned gate |
-| OG-NEW | any slice (conditional) | A new semantic, contract amendment, scope deviation or change to an accepted decision that the slice cannot avoid. Raised as `D-Kn-m` with options. | the named slice | not raised |
+Gate types and their timing are defined in [SPEC §4.1](SPEC.md#41-gate-timing): `start` (blocks promotion of the named slice), `acceptance` (blocks only the raising slice's `accepted` verdict; the slice is prepared and reviewed first), `partial` (blocks only the named dependent work), `post-acceptance` (decided after the raising slice is accepted; blocks no Composition slice). A conditional gate that is never raised blocks nothing.
+
+| ID | Raised by | Type | Exact decision requested | Blocks | Status |
+|---|---|---|---|---|---|
+| OG-K0 | K0 (conditional) | acceptance | Only if reconciliation finds that finalizing D-R7-1..4 *as worded* conflicts with an accepted contract or the R9 evidence, so that finalization would need different wording: approve the specific wording change, or keep the decision provisional. | K0 `accepted` (K0 is claimed, executed and reviewed first) | planned gate (conditional) |
+| OG-K2 | K2 (mandatory) | acceptance | Approve the two selected source sections (file, SHA-256, line ranges), their bounded scope and their disclosed coverage gaps as the Composition examples — an approval of the experimental selection, not clinical approval. Alternatively choose another candidate pair from the K2 ranking (K2 then records it and returns to review), or decline (K2 stays `awaiting-decision`). | K2 `accepted`, hence K3 promotion. Not K2's start or preparation | planned gate |
+| OG-K2S | K2 (conditional) | partial | Only if K2 shows a structure needed by a mandatory case is unsupported by every candidate source without clinical interpretation: authorize (or refuse) one labelled synthetic companion for that structure, with its stated purpose and limits. Refusal records a `source` coverage gap (SPEC §9.1). | only the K3–K7 work on that companion | planned gate (conditional) |
+| OG-K3 | K3 (conditional) | partial | Only if a labelled executable companion would need an experimental assumption that is not source-explicit: authorize each listed assumption (ID, text, affected cases). Refusal keeps the condition as an authoring hole (preview) and any case needing it becomes a coverage gap. Never clinical approval. | only K4 companion files using it (K-042) and their cases | planned gate (conditional) |
+| OG-K9 | K9 (mandatory) | post-acceptance | Choose, defer or reject the next implementation workstream recommended by K9. | any implementation slice after K9; not K9's acceptance | planned gate |
+| OG-NEW | any slice (conditional) | classified when raised | A new semantic, contract amendment, scope deviation or change to an accepted decision that the slice cannot avoid. The raising executor states the type; the reviewer checks it. | as typed | not raised |
 
 Raised questions are appended below as `D-Kn-m` rows: date, slice, question, options, recommendation, affected cases, status, and (once decided) the owner's decision verbatim with date.
 

@@ -36,7 +36,7 @@ Do existing PPL capabilities compose into realistic care-plan structures — sev
 
 ## When to stop
 
-An executor stops after one slice reaches `in-review` or `awaiting-decision`. A reviewer stops after recording a verdict and promoting eligible successors. Everyone stops when the next step is an owner decision (listed in DECISIONS.md) — report the exact decision ID and question. The owner's recurring input is limited to: continuing, deciding the gates OG-K2 (example selection), OG-K2S/OG-K3 (only if raised), any `D-Kn-m`, and OG-K9 (next workstream).
+An executor stops after one slice reaches `in-review` or `awaiting-decision`. A reviewer stops after recording a verdict and promoting eligible successors. Everyone stops when the next step is an owner decision (listed in DECISIONS.md) — report the exact decision ID and question. The owner's recurring input is limited to: continuing, deciding OG-K2 (example selection, after K2 prepares it), OG-K2S/OG-K3 (only if raised; they block only the dependent work), any `D-Kn-m`, and OG-K9 (next workstream, after K9 is accepted). See [SPEC §4.1](SPEC.md#41-gate-timing).
 
 ## Boundaries in one line
 

@@ -2,7 +2,7 @@
 
 Follow [EXECUTE.md](../EXECUTE.md); this prompt is part of it. K1a–K1c together form parent slice K1 (corpus-wide structural analysis; [SPEC §4](../SPEC.md#4-slice-decomposition-and-dependencies)).
 
-**Kind:** analysis method. **Requires:** K0. **Conditional:** no. **Owner gate:** none. **Cases (primary):** K-010, K-011.
+**Kind:** analysis method. **Requires:** K0. **Conditional:** no. **Start gates:** none. **Raises:** none. **Cases (primary):** K-010, K-011.
 
 ## Given → produce
 

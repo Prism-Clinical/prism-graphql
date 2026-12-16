@@ -2,7 +2,7 @@
 
 Follow [EXECUTE.md](../EXECUTE.md); this prompt is part of it. Completes parent slice K1.
 
-**Kind:** analysis. **Requires:** K1b. **Conditional:** no. **Owner gate:** none. **Cases (primary):** K-015, K-016.
+**Kind:** analysis. **Requires:** K1b. **Conditional:** no. **Start gates:** none. **Raises:** none. **Cases (primary):** K-015, K-016.
 
 ## Given → produce
 

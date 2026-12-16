@@ -6,21 +6,21 @@ Sole operational status list for the Composition workstream. It does not change 
 
 | ID | Slice / prompt | Requires | State | Evidence / review |
 |---|---|---|---|---|
-| PLAN | [Planning package](README.md) | — | in-progress | [Independent planning review](reviews/PLAN.md) at `9f2a95f`, F1–F4; repair claimed at `a007c99` |
+| PLAN | [Planning package](README.md) | — | in-review | [Review](reviews/PLAN.md) changes-requested at `9f2a95f` (F1–F4); repaired ([PLAN repair](artifacts/PLAN-repair.md)); awaiting independent re-review |
 | K0 | [Close R9 decisions and establish the baseline](prompts/K0.md) | PLAN | queued | — |
 | K1a | [Structural-analysis protocol and pilot](prompts/K1a.md) | K0 | queued | — |
 | K1b | [Structural records for every care-plan source](prompts/K1b.md) | K1a | queued | — |
 | K1c | [Capability matrix and frequency analysis](prompts/K1c.md) | K1b | queued | — |
-| K2 | [Select two structurally distinct examples](prompts/K2.md) | K1c | queued | owner gate OG-K2 (mandatory) |
+| K2 | [Select two structurally distinct examples](prompts/K2.md) | K1c | queued | raises OG-K2 (acceptance gate) |
 | K3 | [Source mapping and independent predictions](prompts/K3.md) | K2 | queued | — |
 | K4 | [Author composed programs](prompts/K4.md) | K3 | queued | — |
 | K5 | [Mixed-scope composition evaluation](prompts/K5.md) | K4 | queued | — |
 | K6 | [Change isolation and generality](prompts/K6.md) | K5 | queued | — |
-| K7 | [Provider assessment in a composed program](prompts/K7.md) (conditional) | K5 | queued | — |
+| K7 | [Provider assessment in a composed program](prompts/K7.md) | K5 | queued | — |
 | K8 | [Consolidate and classify findings](prompts/K8.md) | K6, K7 | queued | — |
-| K9 | [Prioritize subsequent implementation](prompts/K9.md) | K8 | queued | OG-K9 follows (owner) |
+| K9 | [Prioritize subsequent implementation](prompts/K9.md) | K8 | queued | raises OG-K9 (post-acceptance) |
 
-"Requires" lists slices that must be `accepted` (or `skipped`, where the prompt allows a skip). For K0, `PLAN` means the planning review in `reviews/PLAN.md` is `accepted`. Owner gates are named in [DECISIONS.md](DECISIONS.md) §3 and in each prompt; a gate must have a linked decision before its dependent slice becomes `ready`.
+"Requires" lists slices that must be `accepted` or `skipped` (K5, K6 and K7 are conditional and may be skipped by independent review). For K0, `PLAN` means the planning review in `reviews/PLAN.md` is `accepted`. Owner gates are typed in [DECISIONS.md](DECISIONS.md) §3 ([SPEC §4.1](SPEC.md#41-gate-timing)): only a prompt's **Start gates** block its promotion; gates a slice **Raises** block its acceptance (`acceptance`), named dependent work (`partial`) or nothing in K0–K9 (`post-acceptance`).
 
 ## States
 
@@ -30,19 +30,19 @@ Sole operational status list for the Composition workstream. It does not change 
 
 | From → to | Who | Condition |
 |---|---|---|
-| queued → ready | reviewer (on promotion) or executor (EXECUTE §1) | every prerequisite `accepted`/`skipped`, every owner gate of the slice decided, planning review accepted |
+| queued → ready | reviewer (on promotion) or executor (EXECUTE §1) | planning review accepted; every prerequisite `accepted`/`skipped`; every **Start gate** of the slice decided |
 | ready → queued | anyone, with a dated entry | a prerequisite is invalidated or a new prerequisite/gate is recorded; reason preserved |
 | ready → in-progress | executor | claim committed and pushed with base SHA |
 | in-progress → ready | executor or owner | abandoned claim released; earlier claim text preserved |
-| in-progress → in-review | executor | artifact and required checks complete |
-| in-progress → awaiting-decision | executor | a `D-Kn-m` row is pending in DECISIONS.md |
-| in-review → awaiting-decision | reviewer | required owner decision pending (named) |
+| in-progress → in-review | executor | artifact and required checks complete; or, for K5/K6/K7, a "skip requested" artifact with evidence and gaps |
+| in-progress → awaiting-decision | executor | preparation complete and an `acceptance`-type `D-Kn-m` row is pending (pending `partial`/`post-acceptance` rows do not change the slice state) |
+| in-review → awaiting-decision | reviewer | an `acceptance` gate of the slice is pending (named) |
 | awaiting-decision → in-progress | executor | owner decision recorded and linked |
 | awaiting-decision → in-review | executor | decision recorded and no further executor work is needed; review continues |
-| in-review → accepted | independent reviewer | REVIEW §5; owner gates of the slice decided |
+| in-review → accepted | independent reviewer | REVIEW §5; every `acceptance` gate the slice raised decided |
 | in-review → changes-requested | independent reviewer | blocking findings |
 | changes-requested → in-progress | executor | repair mode (EXECUTE §9) |
-| in-review → skipped | independent reviewer | conditional slice; skip criteria verified |
+| in-review → skipped | independent reviewer | K5/K6/K7 "skip requested"; skip criteria and gap records verified |
 | in-review → awaiting-human-review | reviewer | only if acceptance unexpectedly depends on absent human observations |
 | awaiting-human-review → in-review | executor | actual observations recorded |
 | accepted → changes-requested | independent reviewer | a later review records evidence that the accepted work is wrong; dependents return to `queued`; earlier acceptance preserved |
@@ -56,3 +56,5 @@ No elapsed-time or silence-based transition. The executor never sets `accepted` 
 2026-12-15. [PLAN review](reviews/PLAN.md) at `9f2a95f` requested changes to owner gate timing, baseline isolation, partial coverage and fault controls. K0–K9 remain queued.
 
 2026-12-16. **PLAN repair claimed** under EXECUTE §9 on `feat/ppl-composition-workstream` at review commit `a007c99` (clean tree). Repairing review F1 (gate timing), F2 (baseline isolation), F3 (partial coverage), F4 (fault controls) and both optional improvements. K0–K9 remain queued.
+
+2026-12-16. **PLAN repaired; back in review** ([PLAN repair](artifacts/PLAN-repair.md)). F1: typed owner gates (`start`/`acceptance`/`partial`/`post-acceptance`, SPEC §4.1); only Start gates block promotion; gate scenarios S1–S10 executable in `check-pack.py --self-test`. F2: two-part baseline (historical checks only in an isolated clean worktree at `6a7be52`; candidate checks on the working tree; historical guards never re-pinned); reproduced the R9 protected-input failure from a README status edit and demonstrated the repaired design with `artifacts/PLAN-repair/f2-baseline-demo.sh` on Node 24.24.0 and 22.24.0 (all expectations met). F3: explicit coverage gaps (SPEC §9.1), skip-request handoff (§9.2), K5/K6/K7 partial-execution rules, K7 full/refusal-only modes, K-027 pre-selection coverage check, K-104 gaps carried to K8/K9; no mandatory case weakened. F4: behavior mutations vs verification controls vs positive controls with per-artifact applicability (SPEC §8.2). Optional: self-test independent of planning state (post-promotion fixture); REVIEW §1 index; EXECUTE §2 active claims. `check-pack.py --planning` 0 errors; `--self-test` 31/31. OD-K-1, D-R7-1..5(a), review record and C3 unchanged. K0–K9 queued.

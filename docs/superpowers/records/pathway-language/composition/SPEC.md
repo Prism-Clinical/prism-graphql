@@ -1,6 +1,6 @@
 # Composition workstream specification
 
-**Status:** proposed planning package, in independent planning review. Not accepted language semantics, not clinical guidance. **Date:** 2026-12-15. **Baseline:** `main` at `6a7be52c51899d0399cdef2a0675f2d4e94e76ee` (R9 accepted at `b4c36fa`, merged through PR #67). **Authority:** owner direction [OD-K-1](DECISIONS.md#od-k-1--composition-workstream-authorization-approved-2026-12-15).
+**Status:** proposed planning package, in independent planning review (repaired 2026-12-16 for [review](reviews/PLAN.md) F1–F4; see [PLAN repair](artifacts/PLAN-repair.md)). Not accepted language semantics, not clinical guidance. **Date:** 2026-12-15. **Baseline:** `main` at `6a7be52c51899d0399cdef2a0675f2d4e94e76ee` (R9 accepted at `b4c36fa`, merged through PR #67). **Authority:** owner direction [OD-K-1](DECISIONS.md#od-k-1--composition-workstream-authorization-approved-2026-12-15).
 
 ## 1. Purpose and central question
 
@@ -69,24 +69,37 @@ This workstream contributes **evidence**, never story completion. It does not cr
 
 [TRACKER.md](TRACKER.md) is the sole status list. Each prompt gives Given → produce, work, measurable acceptance, gates and stop point. Case IDs refer to [CASES.md](CASES.md).
 
-| Slice | Result | Requires | Kind | Owner gate |
+| Slice | Result | Requires | Kind | Gates raised (type, §4.1) |
 |---|---|---|---|---|
-| [K0](prompts/K0.md) | D-R7-1..4 reconciled and finalized as experimental decisions; status records updated; R9 open findings carried; executable baseline and protected-input manifest | planning review accepted | documentation + verification | OG-K0 (conditional) |
+| [K0](prompts/K0.md) | D-R7-1..4 reconciled and finalized as experimental decisions; status records updated; R9 open findings carried; executable baseline and protected-input manifest | planning review accepted | documentation + verification | OG-K0 (acceptance, conditional) |
 | [K1a](prompts/K1a.md) | Structural-analysis protocol: taxonomy, record schema, provenance classes, citation checker; pilot on one source | K0 | analysis method | — |
 | [K1b](prompts/K1b.md) | Structural records for every care-plan source in the manifest | K1a | analysis | — |
 | [K1c](prompts/K1c.md) | Capability matrix and frequency/co-occurrence analysis | K1b | analysis | — |
-| [K2](prompts/K2.md) | Two structurally distinct, bounded, source-grounded examples, with rubric and alternatives | K1c | selection | **OG-K2** (mandatory); OG-K2S (conditional) |
-| [K3](prompts/K3.md) | Source-to-language mapping, assumptions/holes register, case matrix, semantic predictions | K2 | specification + prediction | OG-K3 (conditional) |
+| [K2](prompts/K2.md) | Two structurally distinct, bounded, source-grounded examples, with rubric and alternatives | K1c | selection | **OG-K2** (acceptance, mandatory); OG-K2S (partial, conditional) |
+| [K3](prompts/K3.md) | Source-to-language mapping, assumptions/holes register, case matrix, semantic predictions | K2 | specification + prediction | OG-K3 (partial, conditional) |
 | [K4](prompts/K4.md) | Experimental programs (normal/preview, labelled companions), machine-checked mapping, representation pins and materialized scenarios — committed before evaluation | K3 | authoring | — |
 | [K5](prompts/K5.md) | Mixed-scope composition evaluation against all predictions | K4 | execution | — |
 | [K6](prompts/K6.md) | Predicted single-variable edits and their observed effects | K5 | execution | — |
 | [K7](prompts/K7.md) | Provider assessment inside composed Recommendations (conditional) | K5 | execution | — |
 | [K8](prompts/K8.md) | Consolidated, classified findings | K6 and K7 (accepted or skipped) | analysis | — |
-| [K9](prompts/K9.md) | Evidence-based roadmap recommendation | K8 | planning | OG-K9 follows (owner) |
+| [K9](prompts/K9.md) | Evidence-based roadmap recommendation | K8 | planning | OG-K9 (post-acceptance) |
 
 **Subdivision.** K1 is split into K1a/K1b/K1c because the eight care documents total ~5,400 lines: reviewing the classification method on one source before applying it to all prevents rework of every record, and the synthesis (matrix/frequencies) is reviewable separately from extraction. The K1a–K1c group together satisfy the parent K1 cases; no other parent is subdivided. An executor may propose a further bounded split (EXECUTE §8 OG-NEW) with preserved case coverage.
 
-**Order.** The chain is serial, except that K6 and K7 both depend only on K5 and touch disjoint files; they still run one at a time in tracker order (K6 first). K7 may proceed while K6 is `awaiting-decision`. K8 needs both K6 and K7 settled (accepted, or K7 `skipped`). The graph is acyclic (checked by [check-pack.py](check-pack.py)).
+**Order.** The chain is serial, except that K6 and K7 both depend only on K5 and touch disjoint files; they still run one at a time in tracker order (K6 first). K7 may proceed while K6 is `awaiting-decision`. K8 needs both K6 and K7 settled: each `accepted` or `skipped` (K5, K6 and K7 are conditional slices, §9.2). The graph is acyclic (checked by [check-pack.py](check-pack.py)).
+
+### 4.1 Gate timing
+
+An owner gate is never a prerequisite for preparing the material the owner decides on. Each gate in [DECISIONS.md §3](DECISIONS.md#3-composition-owner-gates) has exactly one type:
+
+| Type | When decided | What it blocks | What it does **not** block |
+|---|---|---|---|
+| `start` | before the named slice is promoted to `ready` | promotion of that slice | anything else |
+| `acceptance` | while the raising slice is `awaiting-decision` | `accepted` verdict of the raising slice (and therefore its successors' promotion) | the raising slice's start, preparation and independent review |
+| `partial` | when raised, before the named dependent work | only the named dependent cases or files (e.g. companion programs) | start or acceptance of any slice; the source-faithful work continues, and a refused gate leaves a hole or a coverage gap (§9.1) |
+| `post-acceptance` | after the raising slice is accepted | work outside K0–K9 (e.g. any implementation slice) | acceptance of any Composition slice |
+
+Promotion (`queued → ready`) requires: every *Requires* slice `accepted` or `skipped`, and every `start` gate naming the slice decided. No current gate is of type `start`; the type exists so a later `D-Kn-m` can be classified. Conditional gates that were never raised block nothing. The worked sequences (PLAN → K0 with no OG-K0 exception; K1c → K2 before any selection; K2 → K3 after approval and while OG-K2 is still pending; OG-K3 assumptions pending or refused while K4 proceeds; K9 accepted with OG-K9 pending) are executed by `check-pack.py --self-test` (scenario tests S1–S10).
 
 ## 5. Development process and prediction ordering
 
@@ -143,7 +156,20 @@ An executable harness (K0 baseline script, K5, K6, K7 and their checkers) must:
 
 ### 8.2 Fault testing
 
-Behavioral fault tests run against disposable copies. Each injected fault must be caught by the **intended behavioral assertion**, with protected-file guards reporting zero problems for that fault (a fault caught only by a hash guard does not count). Each harness requirement claimed by the slice has at least one fault. Report per fault: what was injected, which assertion caught it, and the guard count. Reverting the slice's harness fix (in repair mode) must make its fault check fail.
+All fault tests run against disposable copies. There are three kinds; each must fail (or pass) **for its intended reason**, asserted by the reason category the harness reports, not merely by a non-zero exit.
+
+1. **Behavior mutations** — wrong behavior injected into a copy of the engine, runner or their outputs (a changed value, a missing field, a wrong exit code, a missing or unexpected case, a wrong JSON `exitCode`). The build succeeds, protected inputs are intact, and the fault is caught by the intended **behavioral assertion** with **zero guard problems** and zero build/harness errors. A behavior mutation caught only by a guard does not count.
+2. **Verification controls** — the verification machinery itself is exercised: a changed protected input (H-08, H-14) must be reported by the guard and fail the run with reason `protected`; a build failure, process-start failure or stale build (H-01, H-02) must stop the run **before** behavioral comparison with reason `build` or `harness` (no behavioral results reported); an invalid, incomplete or stale deviation entry (H-09–H-11) must be reported by the deviation validator with its specific reason; an injected nondeterministic field (H-13) must be reported by the rerun comparison; a harness defect (H-12) must be classified as a harness error, not a behavioral mismatch. For verification controls, other reason categories are expected to be zero where meaningful (e.g. a build-failure control reports no behavioral mismatch).
+3. **Positive controls** (H-15) — committed explanations and legitimate falsy values are accepted; a non-protected change that the slice is authorized to make (e.g. K0's status-text corrections) passes the guard.
+
+Each H-requirement a harness owns (table below) has at least one fault or control of the right kind. Report per fault: kind, what was injected, the expected reason, the observed reason, and the counts of every other reason category. In repair mode, reverting the repaired verification must make its fault or control fail.
+
+| Verification artifact | Owns | Required faults/controls |
+|---|---|---|
+| K0 `baseline.sh` | H-01, H-02, H-12, H-13, H-14 (restoration of retained outputs in the historical worktree) | build-failure control; historical-output-not-restored control; summary reproducible across two runs |
+| K0 `check-protected.js` | H-08 | changed protected file → `protected`; authorized status-text change → passes |
+| K1a `check-records.py`, K4 `check-mapping.py` and materialization check, K6 structural check, K8 `check-findings.py`, `check-pack.py` | their own invariants only (not the H table) | one negative control per invariant they claim, plus a passing positive run |
+| K5 `trial.js` and its K6/K7 extensions | H-01–H-15 | behavior mutations for H-04–H-07; verification controls for H-01, H-02, H-08–H-14; positive controls H-15 |
 
 ### 8.3 Deviation records
 
@@ -153,9 +179,14 @@ A prediction is never edited after the run. A mismatch is explained by an entry 
 
 Exactly one of: `demonstrated language capability`; `implementation defect`; `language limitation`; `runner or workflow limitation`; `missing source information`; `unresolved authoring decision`; `presentation or explanation limitation`; `incorrect trial prediction`; `clinical interpretation requiring review`. (This adds `runner or workflow limitation` to the R9 list.)
 
-### 8.5 Proportionate verification
+### 8.5 Proportionate verification and the two-part baseline
 
-Documentation slices run `check-pack.py` and `git diff --check`. Executing slices reproduce the K0 baseline (Node 24 and 22) before running, then their own harness and faults. No slice rebuilds every historical suite beyond the K0 baseline commands; historical results are not regenerated (e.g. do not rerun R6 `trial.js` as a regression check, per the PAL R6 review N1).
+Documentation slices run `check-pack.py` and `git diff --check`. Executing slices run the K0 baseline (Node 24 and 22) before their own harness and faults. The baseline has two parts that never mix:
+
+1. **Historical reproduction** — the PAL R9 trial, faults, `derive.js --check` and `digest.py`, and the R7 `baseline.js` and `repair-checks.js`. These pin their protected inputs to their own claim bases (R9: the whole library against `9780e52`), so **any** later edit under `libs/pathway-language/` — including K0's status-text correction in the package README — makes them fail by design (reproduced in [PLAN repair](artifacts/PLAN-repair.md) §F2). They therefore run only in an **isolated, clean, detached worktree at the pinned pre-edit baseline** `6a7be52c51899d0399cdef2a0675f2d4e94e76ee`, with `R9_OUT` and `R9_FAULTS_OUT` pointing outside the repository; the R7 scripts, which rewrite their committed JSON, run only there, and the worktree must show zero changed files afterwards (`git status --porcelain` empty) before it is removed. Historical guards are never modified, relaxed or re-pinned. Do not regenerate committed historical results, and do not rerun R6 `trial.js` (PAL R6 review N1).
+2. **Current candidate** — on the slice's own working tree at its commit: `npm ci`, typecheck, build, the package test suite and test inventory, conformance validator and self-test, canonical cross-check, `programs/check.py`, `R1/check.js`, the PPL whitespace check (committed state), CI-helper tests, production audit, `git diff --check`, `check-protected.js` (from K0's manifest onward) and `check-pack.py`. These do not pin the package README and pass with K0's status-text corrections (demonstrated in [PLAN repair](artifacts/PLAN-repair.md) §F2).
+
+No slice rebuilds historical suites beyond these commands.
 
 ## 9. Limitations, blockers, findings and decisions
 
@@ -164,6 +195,25 @@ Documentation slices run `check-pack.py` and `git diff --check`. Executing slice
 - **Owner decision.** Continuing requires new semantics, a clinical interpretation or assumption not already authorized, a care-plan section selection, a synthetic companion, a change to an accepted decision or contract, or a scope deviation. Raise `D-Kn-m` (DECISIONS.md) and enter `awaiting-decision`.
 
 Unsupported capabilities never prevent the documentation and evaluation of independent supported cases.
+
+### 9.1 Coverage gaps
+
+A `mandatory` case ([CASES.md](CASES.md)) is satisfied only by being **exercised**. When it cannot be exercised under the slice's authority, it becomes an explicit **coverage gap** — never "not applicable", never a pass and never capability success. Behavioral acceptance criteria are not weakened to fit what the language supports.
+
+| Gap type | Arises when | Required evidence | Classification carried to K8 |
+|---|---|---|---|
+| `source` | no selected section contains the structure, and no synthetic companion was authorized (OG-K2S refused or not justified) | the K2 coverage table row and, where raised, the OG-K2S decision | `missing source information` |
+| `language` | the requirement is inexpressible or compilation refuses it | K3 mapping row or K4 compile diagnostic | `language limitation` |
+| `runner` | the public API or runner refuses the step (e.g. requests from preview programs; follow-up requests from answered state) | observed refusal with its actual exit code, or the cited runner rule | `runner or workflow limitation` |
+| `prerequisite` | an upstream slice was skipped or produced nothing for the case | the upstream skip review or artifact | inherits the upstream gap's class |
+
+Each gap records: case ID, type, evidence, the slice in which it arose and its destination. Every gap is copied into the K8 register and evaluated by K9. A reviewer rejects a gap whose case was feasible under the slice's authority (a blocking finding). `source` gaps must be disclosed by K2's coverage check **before** selection, so the owner's OG-K2 decision is made knowingly; a `source` gap first found later is recorded with a reference to the K2 coverage row it contradicts and reviewed as a possible K2 defect (TRACKER invalidation path).
+
+**Trial execution completeness** = every mandatory case is exercised or is a gap with accepted evidence. **Capability success** is computed only from exercised cases. Both verdicts list the gaps separately.
+
+### 9.2 Conditional slices and skips
+
+K5, K6 and K7 are conditional slices whose prompts give *Execution criteria*, *Partial execution* rules and *Skip criteria*. A skip follows the normal claim: the executor claims the slice, verifies the skip criteria, writes `artifacts/Kn.md` with the evidence and the resulting `prerequisite` gaps for every mandatory case of the slice, and sets the slice `in-review` with "skip requested". Only an independent reviewer sets `skipped`. A skipped slice satisfies its successors' *Requires* exactly like an accepted one; K8 proceeds after either permitted outcome for K6 and K7.
 
 ## 10. Scope and roadmap governance
 
@@ -175,8 +225,8 @@ Unsupported capabilities never prevent the documentation and evaluation of indep
 - No production integration or acquisition.
 - No promotion of I7, F04, F05, F06, clinical or delivery status.
 - No change to C3, which remains an independent human-review activity of the provider-assessment loop.
-- No change to the corpus, conformance fixtures, `programs/`, or accepted artifacts and reviews of earlier packs, except K0's explicitly listed status updates.
+- No change to the corpus, conformance fixtures, `programs/`, or accepted artifacts and reviews of earlier packs, except K0's explicitly listed in-place status-text corrections and its appended PAL TRACKER log entry ([prompts/K0.md](prompts/K0.md) step 2). Historical verification guards are never modified or re-pinned (§8.5).
 
 ## 11. Completion
 
-The workstream completes when K9 is accepted. It reports two separate verdicts: **trial execution completeness** (every mandatory case exercised or accounted for) and **capability success** (which composed behaviors the existing language supports). Neither is clinical validation. The next implementation workstream is chosen by the owner (OG-K9).
+The workstream completes when K9 is accepted. It reports two separate verdicts: **trial execution completeness** (every mandatory case exercised, or a coverage gap with accepted evidence, §9.1) and **capability success** (which composed behaviors the existing language supports, computed from exercised cases only; gaps are listed, never counted as success). Neither is clinical validation. The next implementation workstream is chosen by the owner (OG-K9).

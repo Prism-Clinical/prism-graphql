@@ -11,14 +11,15 @@ The prompt, the [specification](SPEC.md), the [tracker](TRACKER.md), the [case i
 1. Fetch `origin`. Read [TRACKER.md](TRACKER.md) on the latest pushed state of the Composition branch (or `main`, once merged). Never rely on a status reported in chat.
 2. If a slice is `changes-requested`, that slice is the next eligible work: use [repair mode](#9-repair-mode).
 3. Otherwise take the first `ready` slice in tracker order. If none is `ready`:
-   - a queued slice may be promoted to `ready` only when **every** prerequisite in its *Requires* column is `accepted` (or `skipped` with a recorded independent review), every owner gate named in its prompt has a linked decision in [DECISIONS.md](DECISIONS.md), and the planning review is `accepted`;
+   - a queued slice may be promoted to `ready` only when the planning review is `accepted`, **every** prerequisite in its *Requires* column is `accepted` (or `skipped` with a recorded independent review), and every gate listed under its prompt's **Start gates** has a linked decision in [DECISIONS.md](DECISIONS.md). Gates the slice itself **Raises** never block its promotion: `acceptance` gates are decided after the slice prepares the material, `partial` gates block only named dependent work, and `post-acceptance` gates follow acceptance ([SPEC §4.1](SPEC.md#41-gate-timing));
    - if a slice is `in-review`, report the review handoff instead of executing;
    - if only owner or human decisions remain, report those exact decisions (IDs from DECISIONS.md) and stop.
 4. Never infer approval from silence, elapsed time or a successful run.
 
 ## 2. Handle existing or concurrent work
 
-- If the tracker shows a slice `in-progress` with a claim newer than your fetch, do not claim another slice: report the conflict and stop. One Composition slice is in progress at a time.
+- One Composition slice is `in-progress` at a time. If, after fetching, the tracker shows **any** slice `in-progress` (including the other of K6/K7 when both were `ready`), do not claim another slice: report the active claim (slice, branch, claim date, latest commit) and stop. If your own claim push is rejected because the remote advanced, fetch, and if someone else's claim landed first, abandon yours without force-pushing.
+- When K6 and K7 are both `ready`, the next eligible slice is K6 (tracker order). K7 may be claimed while K6 is `awaiting-decision`, `in-review` or `changes-requested` awaiting another party, but never while K6 is `in-progress`.
 - If an `in-progress` claim is abandoned (no commit on its branch for the claim, or the owner says so), record a dated tracker entry returning it to `ready` before claiming it; preserve the earlier claim text.
 - Do not disturb other worktrees, branches or stashes. Use an isolated worktree created by the repository's `/new-feature` convention (or continue on the Composition branch when the tracker names it). Never switch branches in the main checkouts.
 
@@ -37,15 +38,15 @@ Read, in this order: [SPEC.md](SPEC.md) (all of it for the first slice you execu
 Every slice records, in its artifact: the base SHA; whether `main` advanced since the previous accepted slice (and every changed path under `libs/pathway-language/`, `docs/superpowers/records/pathway-language/` and `docs/superpowers/specs/` if it did); and the checks run.
 
 - Documentation-only slices (K0 decision text, K1, K2, K3, K8, K9) run the [planning checks](check-pack.py) and `git diff --check`. They do not rerun the package suite solely for Markdown changes.
-- Slices that compile or execute programs (K0 baseline, K4–K7) first reproduce the K0 executable baseline on the Node versions named in [SPEC §8](SPEC.md#8-harness-and-evidence-quality), and investigate every difference before relying on it.
+- Slices that compile or execute programs (K0 baseline, K4–K7) first run the two-part K0 baseline ([SPEC §8.5](SPEC.md#85-proportionate-verification-and-the-two-part-baseline)) on Node 24 and 22 — historical checks only in an isolated clean worktree at `6a7be52`, current-candidate checks on the working tree — and investigate every difference before relying on it.
 
 ## 6. Allowed and prohibited changes
 
-Allowed: files under `docs/superpowers/records/pathway-language/composition/` that the slice prompt names; tracker and DECISIONS updates for this slice; the append-only status entries K0 is explicitly authorized to make (see [prompts/K0.md](prompts/K0.md)).
+Allowed: files under `docs/superpowers/records/pathway-language/composition/` that the slice prompt names; tracker and DECISIONS updates for this slice; and, for K0 only, the in-place status-text corrections and the single appended PAL TRACKER log entry listed in [prompts/K0.md](prompts/K0.md) step 2 (status words only; no normative sentence).
 
 Prohibited in every slice (SPEC [§10](SPEC.md#10-scope-and-roadmap-governance)):
 
-- any change under `libs/pathway-language/src/`, compiler or evaluator, runner implementation, conformance fixtures, `programs/`, the corpus, or accepted artifacts and reviews of earlier work packs (other than K0's append-only status entries);
+- any change under `libs/pathway-language/src/`, compiler or evaluator, runner implementation, conformance fixtures, `programs/`, the corpus, historical verification scripts or their pins, or accepted artifacts and reviews of earlier work packs (other than K0's listed status-text corrections);
 - contract amendments, new language semantics, diagnosis-specific branches, invented clinical requirements or silent completion of authoring holes;
 - promotion of I7, F04, F05, F06, clinical or delivery status; any change to C3;
 - PRs, merges, amend, force-push, rebases of pushed work, and forbidden commit trailers (see the repository CLAUDE.md).
@@ -70,7 +71,13 @@ Apply SPEC [§9](SPEC.md#9-limitations-blockers-findings-and-decisions):
 
 ### Entering awaiting-decision
 
-Write a short proposal in the artifact (options, recommendation, affected cases, what is blocked and what can continue), add a `pending` row in [DECISIONS.md](DECISIONS.md) with a stable ID (`D-Kn-m`), set the tracker to `awaiting-decision` naming that ID, commit, push, report the exact question and stop. Continue only independent work inside the same slice, if any, before stopping.
+What happens depends on the gate type ([SPEC §4.1](SPEC.md#41-gate-timing)):
+
+- `acceptance` (OG-K0, OG-K2, or an OG-NEW typed `acceptance`): finish the slice's preparation, then set the slice `awaiting-decision`. The independent review may proceed; acceptance waits for the decision.
+- `partial` (OG-K2S, OG-K3): add the `pending` row and continue the slice; mark the dependent cases or files as pending; the slice goes to `in-review` normally.
+- `post-acceptance` (OG-K9): add the `pending` row; the slice goes to `in-review` normally.
+
+For an `acceptance` gate, write a short proposal in the artifact (options, recommendation, affected cases, what is blocked and what can continue), add a `pending` row in [DECISIONS.md](DECISIONS.md) with a stable ID (`D-Kn-m`), set the tracker to `awaiting-decision` naming that ID, commit, push, report the exact question and stop. Continue only independent work inside the same slice, if any, before stopping.
 
 ### Resuming after an owner decision
 
@@ -84,8 +91,12 @@ For a `changes-requested` slice: read its review, set it `in-progress` with a da
 
 1. Run the verification the prompt and SPEC §8 require. Record commands, Node versions, exact results and checks not run.
 2. Write `artifacts/<ID>.md` from [ARTIFACT-TEMPLATE.md](ARTIFACT-TEMPLATE.md); place supporting files under `artifacts/<ID>/`. Report completed work and evidence, never a self-awarded acceptance.
-3. Account for every [CASES.md](CASES.md) row whose primary owner is this slice: exercised, partially exercised (with reason), deferred (with destination) or not applicable (with reviewed reason).
+3. Account for every [CASES.md](CASES.md) row whose primary owner is this slice: `exercised`; `gap` (type and evidence, [SPEC §9.1](SPEC.md#91-coverage-gaps)); `deferred` (destination); or, for `conditional` rows only, `condition not met` (evidence). A mandatory row is never "not applicable".
 4. Run `python3 docs/superpowers/records/pathway-language/composition/check-pack.py` and `git diff --check`.
+
+### Skip requests (K5, K6, K7)
+
+When a conditional slice's skip criteria hold, claim it as usual, write `artifacts/Kn.md` with the evidence that the criteria hold and a coverage gap for each of its mandatory cases, set it `in-review` with "skip requested" in the evidence column, commit, push and stop ([SPEC §9.2](SPEC.md#92-conditional-slices-and-skips)). Never set `skipped` yourself.
 
 ## 11. Commit, push and stop
 

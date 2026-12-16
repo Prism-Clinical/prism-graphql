@@ -2,7 +2,7 @@
 
 Planning-level acceptance inventory. Each row is a **category** of behavior or a requirement, not a patient scenario. No patient-specific expected value is given here: K3 derives concrete abstract cases (`KS-<example>-<nn>`) from the selected sources and maps each to one or more rows below; K4 materializes them; K5–K7 execute them.
 
-Columns: **Primary** is the single owning slice that must account for the row in its artifact; **Supporting** slices contribute named evidence. **Class:** `mandatory` (must be exercised or the slice is not accepted), `conditional` (exercised when its stated condition holds; otherwise recorded not-applicable with reviewed evidence), `deferred` (out of this workstream; destination named). Authority abbreviations: SPEC = [SPEC.md](SPEC.md); OD = [OD-K-1](DECISIONS.md); EQ = evidence-query contract; FP = first-program contract; PAL = provider-assessment loop.
+Columns: **Primary** is the single owning slice that must account for the row in its artifact; **Supporting** slices contribute named evidence. **Class:** `mandatory` (satisfied only by being exercised; if it cannot be exercised under the slice's authority it is recorded as an explicit **coverage gap** with type and evidence per [SPEC §9.1](SPEC.md#91-coverage-gaps) — never "not applicable", never counted as capability success; a feasible case reported as a gap is a blocking review finding), `conditional` (the requirement itself exists only when its stated condition holds — e.g. an assumption was authorized or a limitation occurred), `deferred` (out of this workstream; destination named). Authority abbreviations: SPEC = [SPEC.md](SPEC.md); OD = [OD-K-1](DECISIONS.md); EQ = evidence-query contract; FP = first-program contract; PAL = provider-assessment loop.
 
 The prompts link these IDs; the prompts and tracker do not restate their criteria. If a prompt and this file disagree, this file governs the case and the disagreement is a planning defect.
 
@@ -42,6 +42,7 @@ The prompts link these IDs; the prompts and tracker do not restate their criteri
 | K-024 | Bounded scope: exact line ranges, planned query count (at most 6 per example), Recommendation count | assignment §6 K2 | K2 | — | — | scope statement | — | mandatory | — |
 | K-025 | Synthetic companion justified only where a required distinction is unsupported by any source without clinical interpretation | assignment §6 K2 | K2 | K3 | — | justification + OG-K2S request | DECISIONS OG-K2S | conditional (a required distinction lacks source support) | — |
 | K-026 | Owner approval of the selection before K3 | OD non-grants | K2 | — | — | DECISIONS row with owner decision | DECISIONS OG-K2 | mandatory | — |
+| K-027 | Coverage check before selection: every mandatory K5/K7 category tabulated against the candidate sections; uncovered categories disclosed as proposed `source` gaps in the OG-K2 request | review F3 | K2 | K3 | K1c | coverage table | SPEC §9.1 | mandatory | — |
 
 ## K3 — Mapping and predictions
 
@@ -50,7 +51,7 @@ The prompts link these IDs; the prompts and tracker do not restate their criteri
 | K-030 | Source-to-language mapping for every requirement in the selected sections, including "inexpressible" outcomes | assignment §6 K3 | K3 | — | K2 + OG-K2 | mapping table, citation-checked | SPEC §5–6 | mandatory | — |
 | K-031 | Authored conditions and required observations, each with provenance class | assignment §6 K3 | K3 | — | K2 | condition/observation list | SPEC §6 | mandatory | — |
 | K-032 | Assumption and hole register; each interpretation either held as a hole or listed for OG-K3 | assignment §6 K3 | K3 | K4 | K2 | register; OG-K3 request if any | DECISIONS OG-K3 | mandatory | — |
-| K-033 | Abstract case matrix independently derived, covering every K5 category (K-050–K-063) or recording why one is not applicable to the examples | assignment §6 K3/K5 | K3 | K5 | K2 | matrix with category coverage table | EQ; PAL R1 | mandatory | — |
+| K-033 | Abstract case matrix independently derived, covering every mandatory K5/K7 category (K-050–K-063, K-080–K-092) or recording it as a coverage gap with type and evidence | assignment §6 K3/K5 | K3 | K5 | K2 | matrix with category coverage table | EQ; PAL R1 | mandatory | — |
 | K-034 | Semantic predictions (compile mode and every applicable output surface, SPEC §7) committed before K4 starts authoring; derived from contracts | assignment §6 K3 | K3 | K5 | K2 | predictions file + derivation citations; commit order | SPEC §5, §7 | mandatory | — |
 | K-035 | List of representation-dependent values K4 must pin | SPEC §5 | K3 | K4 | — | pin list | SPEC §5 | mandatory | — |
 
@@ -68,56 +69,56 @@ The prompts link these IDs; the prompts and tracker do not restate their criteri
 
 ## K5 — Mixed-scope composition evaluation
 
-Condition for "conditional" rows: the selected examples (K2/K3) contain the structure named. If not, K3 records not-applicable and K8 records the coverage gap.
+All K5 categories are mandatory. A category the selected examples cannot show is a coverage gap: a `source` gap disclosed by K2's coverage check before OG-K2, a `language` gap from K3/K4, or a `prerequisite` gap if K5 is skipped (SPEC §9.1). K8 carries every gap.
 
 | ID | Investigates | Source / reason | Primary | Supporting | Prerequisites | Expected evidence | Authority | Class | Deferred to |
 |---|---|---|---|---|---|---|---|---|---|
 | K-050 | All required conditions satisfied | assignment §6 K5 | K5 | K3 | K4 | executed cases, all surfaces compared | EQ; PAL R1 | mandatory | — |
-| K-051 | Missing prerequisite evidence (absence is not denial) | assignment §6 K5 | K5 | K3 | K4 | as K-050 | EQ coverage; README Recommendations | conditional (a prerequisite exists) | — |
-| K-052 | Explicitly refuted prerequisite | assignment §6 K5 | K5 | K3 | K4 | as K-050 | README Recommendations | conditional (a prerequisite exists) | — |
-| K-053 | Confirmed exclusion | assignment §6 K5 | K5 | K3 | K4 | as K-050 | README Recommendations | conditional (an exclusion exists) | — |
-| K-054 | Unknown exclusion | assignment §6 K5 | K5 | K3 | K4 | as K-050 | README Recommendations | conditional (an exclusion exists) | — |
+| K-051 | Missing prerequisite evidence (absence is not denial) | assignment §6 K5 | K5 | K3 | K4 | as K-050 | EQ coverage; README Recommendations | mandatory | — |
+| K-052 | Explicitly refuted prerequisite | assignment §6 K5 | K5 | K3 | K4 | as K-050 | README Recommendations | mandatory | — |
+| K-053 | Confirmed exclusion | assignment §6 K5 | K5 | K3 | K4 | as K-050 | README Recommendations | mandatory | — |
+| K-054 | Unknown exclusion | assignment §6 K5 | K5 | K3 | K4 | as K-050 | README Recommendations | mandatory | — |
 | K-055 | Unresolved applicability or indication | assignment §6 K5 | K5 | K3 | K4 | as K-050 | PAL R1 D-R1-7 | mandatory | — |
 | K-056 | New encounter within the same episode (encounter-specific vs episode-only queries in one program) | assignment §6 K5 | K5 | K3 | K4 | as K-050 | D-R7-1..3 | mandatory | — |
 | K-057 | New episode | assignment §6 K5 | K5 | K3 | K4 | as K-050 | EQ episode rule | mandatory | — |
 | K-058 | Conflicting evidence, within and across encounters | assignment §6 K5 | K5 | K3 | K4 | as K-050; causes reported but not used for acquisition (L-1) | EQ; D-R7-4 | mandatory | — |
 | K-059 | Unknown encounter or episode | assignment §6 K5 | K5 | K3 | K4 | as K-050; F8 presentation noted | D-R7-3; PAL R9 F8 | mandatory | — |
-| K-060 | Incomplete coverage; stale coverage | assignment §6 K5 | K5 | K3 | K4 | incomplete: executed. Stale: if the contract has no staleness concept, record `language limitation` with citation rather than invent one | EQ coverage | mandatory (incomplete) / conditional (stale: contract concept exists) | evidence currency workstream (K9 candidate) if unsupported |
+| K-060 | Incomplete coverage; stale coverage | assignment §6 K5 | K5 | K3 | K4 | incomplete: executed. Stale: exercised if the contract defines staleness; otherwise a `language` gap citing the contract, never an invented rule | EQ coverage | mandatory | evidence currency workstream (K9 candidate) if unsupported |
 | K-061 | Malformed and inadmissible records | assignment §6 K5 | K5 | K3 | K4 | as K-050; never patient truth | EQ admissibility | mandatory | — |
-| K-062 | Authoring holes in a composed program (preview) | assignment §6 K5 | K5 | K4 | K4 | preview outputs and marking | Stage A §2.3; D-R1-6 | conditional (any hole remains) | — |
-| K-063 | Independent vs shared evidence across queries (one record admissible to several queries; one isolated) | assignment §6 K5 | K5 | K3 | K4 | as K-050 | EQ selection | conditional (two queries can admit the same source) | F04.1.b for deduplication semantics |
+| K-062 | Authoring holes in a composed program (preview) | assignment §6 K5 | K5 | K4 | K4 | preview outputs and marking | Stage A §2.3; D-R1-6 | mandatory | — |
+| K-063 | Independent vs shared evidence across queries (one record admissible to several queries; one isolated) | assignment §6 K5 | K5 | K3 | K4 | as K-050 | EQ selection | mandatory | F04.1.b for deduplication semantics |
 | K-064 | Every applicable output surface (SPEC §7) compared for every case | assignment §6 K5 | K5 | K6, K7 | K4 | per-surface comparison counts | SPEC §7 | mandatory | — |
-| K-065 | Harness meets H-01..H-15 with fault tests and controls | assignment §9 | K5 | K0, K6, K7 | K4 | fault table, controls | SPEC §8 | mandatory | — |
+| K-065 | Harness meets H-01..H-15; behavior mutations caught by behavioral assertions with clean guards, verification controls failing for their intended reasons, positive controls passing (SPEC §8.2) | assignment §9 | K5 | K0, K6, K7 | K4 | fault table, controls | SPEC §8 | mandatory | — |
 | K-066 | Trial execution completeness and capability success reported separately | assignment §6 K8 | K5 | K6, K7, K8 | — | two verdicts | SPEC §11 | mandatory | — |
 
 ## K6 — Change isolation
 
 | ID | Investigates | Source / reason | Primary | Supporting | Prerequisites | Expected evidence | Authority | Class | Deferred to |
 |---|---|---|---|---|---|---|---|---|---|
-| K-070 | Edits justified by the examples: at least two per example, at least four distinct edit kinds overall, at least one predicted to propagate across queries (or a recorded reason none can) | assignment §6 K6 | K6 | — | K5 | edit table with justification | — | mandatory | — |
+| K-070 | Edits justified by the examples: at least two per example that has a normal-mode program; across those examples at least four distinct edit kinds and at least one edit predicted to propagate across queries; each shortfall a coverage gap naming the missing construct or program | assignment §6 K6 | K6 | — | K5 | edit table with justification | — | mandatory | — |
 | K-071 | Per-edit predictions committed before the copy is compiled: intended diffs, invariants, legitimate propagation, contract-digest changes, Need-key changes, descriptor-identity changes, request-validity changes | assignment §6 K6 | K6 | — | K5 | prediction file; commit order | need-identity §3; PAL B2b-P7; PAL R7 case 159 | mandatory | — |
 | K-072 | Each copy differs from its base in exactly the predicted JSON pointers (machine check) | PAL R9 practice | K6 | — | — | structural check + negative control | — | mandatory | — |
 | K-073 | Observed vs predicted for changed and invariant outputs; every mismatch explained (SPEC §8.3) | assignment §6 K6 | K6 | K8 | — | results + deviations | SPEC §8.3 | mandatory | — |
 
 ## K7 — Provider assessment in a composed program
 
-K7 executes when at least one selected example has a source-grounded (or OG-K3-authorized) provider-judgment requirement mapped to an authored question in K4; otherwise it is `skipped` by independent review (see [prompts/K7.md](prompts/K7.md)).
+Every K7 row is mandatory: exercised, or a coverage gap with evidence. K7 runs in *full* mode only with an authored question in a **normal-mode** program; questions only in preview programs give *refusal-only* mode (requests from preview are refused by `try-assess`), where loop cases are `runner` gaps; with no authored question, or K5 skipped, K7 is skipped by independent review and its rows are gaps (see [prompts/K7.md](prompts/K7.md)).
 
 | ID | Investigates | Source / reason | Primary | Supporting | Prerequisites | Expected evidence | Authority | Class | Deferred to |
 |---|---|---|---|---|---|---|---|---|---|
-| K-080 | Explicitly selected provider questions, each traced to a source citation or authorized assumption | assignment §6 K7 | K7 | K4 | K5 | question table | PAL B1 | conditional (K7 executes) | — |
-| K-081 | Multiple simultaneous unresolved Needs in one evaluation | assignment §6 K7 | K7 | — | K5 | Needs listed per query | FP I7 existence | conditional (K7 executes) | F04 for materiality/dedup |
-| K-082 | A response resolves its intended question only (bound to exactly one request) | assignment §6 K7 | K7 | — | K5 | before/after per query | PAL B2a | conditional (K7 executes) | — |
-| K-083 | Other questions remain unresolved after one accepted answer | assignment §6 K7 | K7 | — | K5 | remaining Needs | PAL B2b | conditional (K7 executes) | — |
-| K-084 | Answer evidence legitimately affects several queries where authored to | assignment §6 K7 | K7 | — | K5 | multi-query effect | EQ selection | conditional (two queries admit the response source) | F04.1.b |
-| K-085 | Answer evidence isolated from queries not authored to admit it | assignment §6 K7 | K7 | — | K5 | unchanged query outputs | EQ selection | conditional (K7 executes) | — |
-| K-086 | Accepted answer with incomplete coverage stays Unknown | assignment §6 K7 | K7 | — | K5 | Unknown with coverage reason | PAL B2b coverage | conditional (K7 executes) | — |
-| K-087 | Conflicting answer vs existing evidence stays explicit (no precedence) | assignment §6 K7 | K7 | — | K5 | Conflicting result | D-R7-4; B-15 deferred | conditional (K7 executes) | Stage A §4.4 (B-15) |
-| K-088 | Changed encounter or episode rejects the response; nothing written | assignment §6 K7 | K7 | — | K5 | `OriginEncounterChanged` / scope rejection | D-R7-5(a) | conditional (K7 executes) | — |
-| K-089 | Request binding and replay (exact replay, changed-payload replay) | assignment §6 K7 | K7 | — | K5 | runner outcomes with observed exit codes | PAL B2a/B2b | conditional (K7 executes) | — |
-| K-090 | A Recommendation remains unresolved after an accepted answer | assignment §6 K7 | K7 | — | K5 | disposition ELIGIBILITY_UNRESOLVED or as predicted | PAL R1 | conditional (K7 executes) | — |
-| K-091 | Follow-up request from answered state is refused (L-2); recorded as `runner or workflow limitation`; not bypassed and not simulated | assignment §6 K7 | K7 | K9 | K5 | observed refusal and exit code | PAL B2b-P7 | conditional (K7 executes) | iterative-assessment workstream (K9 candidate) |
-| K-092 | Distinction table per question: Need exists / question issued / answer accepted / evaluation changed | assignment §6 K7 | K7 | — | K5 | table | L-3 | conditional (K7 executes) | — |
+| K-080 | Explicitly selected provider questions, each traced to a source citation or authorized assumption | assignment §6 K7 | K7 | K4 | K5 | question table | PAL B1 | mandatory | — |
+| K-081 | Multiple simultaneous unresolved Needs in one normal-mode evaluation (needs at least two Need-capable queries; a single Need is not evidence) | assignment §6 K7 | K7 | — | K5 | Needs listed per query | FP I7 existence | mandatory | F04 for materiality/dedup |
+| K-082 | A response resolves its intended question only (bound to exactly one request) | assignment §6 K7 | K7 | — | K5 | before/after per query | PAL B2a | mandatory | — |
+| K-083 | Other questions remain unresolved after one accepted answer | assignment §6 K7 | K7 | — | K5 | remaining Needs | PAL B2b | mandatory | — |
+| K-084 | Answer evidence legitimately affects several queries where authored to | assignment §6 K7 | K7 | — | K5 | multi-query effect | EQ selection | mandatory | F04.1.b |
+| K-085 | Answer evidence isolated from queries not authored to admit it | assignment §6 K7 | K7 | — | K5 | unchanged query outputs | EQ selection | mandatory | — |
+| K-086 | Accepted answer with incomplete coverage stays Unknown | assignment §6 K7 | K7 | — | K5 | Unknown with coverage reason | PAL B2b coverage | mandatory | — |
+| K-087 | Conflicting answer vs existing evidence stays explicit (no precedence) | assignment §6 K7 | K7 | — | K5 | Conflicting result | D-R7-4; B-15 deferred | mandatory | Stage A §4.4 (B-15) |
+| K-088 | Changed encounter or episode rejects the response; nothing written | assignment §6 K7 | K7 | — | K5 | `OriginEncounterChanged` / scope rejection | D-R7-5(a) | mandatory | — |
+| K-089 | Request binding and replay (exact replay, changed-payload replay) | assignment §6 K7 | K7 | — | K5 | runner outcomes with observed exit codes | PAL B2a/B2b | mandatory | — |
+| K-090 | A Recommendation remains unresolved after an accepted answer | assignment §6 K7 | K7 | — | K5 | disposition ELIGIBILITY_UNRESOLVED or as predicted | PAL R1 | mandatory | — |
+| K-091 | Follow-up request from answered state is refused (L-2); recorded as `runner or workflow limitation`; not bypassed and not simulated | assignment §6 K7 | K7 | K9 | K5 | observed refusal and exit code | PAL B2b-P7 | mandatory | iterative-assessment workstream (K9 candidate) |
+| K-092 | Distinction table per question: Need exists / question issued / answer accepted / evaluation changed | assignment §6 K7 | K7 | — | K5 | table | L-3 | mandatory | — |
 
 ## K8 — Findings
 
@@ -127,6 +128,7 @@ K7 executes when at least one selected example has a source-grounded (or OG-K3-a
 | K-101 | Each finding records reproduction, cases, observed/expected, reference, impact, generality, disposition, decision needed (machine check) | assignment §6 K8 | K8 | — | — | checker | SPEC §8.4 | mandatory | — |
 | K-102 | Completeness vs capability success separated at workstream level | assignment §6 K8 | K8 | — | — | two verdicts | SPEC §11 | mandatory | — |
 | K-103 | Generality across both examples and K1c frequency for each finding | assignment §6 K8 | K8 | — | K1c | generality column | — | mandatory | — |
+| K-104 | Every coverage gap from K2–K7 carried with type, evidence, originating slice and destination; none reported as capability success | SPEC §9.1 | K8 | K9 | K6, K7 | gap register + checker | SPEC §9.1 | mandatory | — |
 
 ## K9 — Roadmap recommendation
 
