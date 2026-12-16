@@ -7,3 +7,5 @@ Independent review records under [REVIEW.md](../REVIEW.md): `PLAN.md` for the pl
 [PLAN re-review](PLAN.md) — 2026-12-15, accepted at `a19f279`. F1–F4 resolved. K0 ready.
 
 [K0](K0.md) — 2026-12-16, changes-requested at `5a8ab41` (F1–F3).
+
+[K0](K0.md) — 2026-12-16, re-review at `f3ce500`, changes-requested for F1a and F1b. F2 and F3 resolved.
