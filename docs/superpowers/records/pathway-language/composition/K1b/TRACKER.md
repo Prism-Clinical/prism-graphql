@@ -36,7 +36,7 @@ Every [manifest](../../corpus/manifest.json) entry exactly once. Line counts are
 | ID | Prompt | Requires | State | Evidence / review |
 |---|---|---|---|---|
 | PLAN | [Subdivision planning](README.md) | K1a | accepted | [Planning record](../artifacts/K1b/PLAN.md) (repairs 1–2); [Review](../reviews/K1b/PLAN.md) F1–F4 and re-review F2; repair 2 accepted at `0653693` |
-| K1b.1 | [Hyperthyroidism](prompts/K1b.1.md) | PLAN, K1a | in-review | claimed at `2974d3b`; submitted 2026-12-16: [artifact](../artifacts/K1b/K1b.1.md), records `artifacts/K1/records/hyperthyroidism-pregnancy-structured.json` (128 records, 119 distinct; checker pass) |
+| K1b.1 | [Hyperthyroidism](prompts/K1b.1.md) | PLAN, K1a | changes-requested | [Review](../reviews/K1b/K1b.1.md), F1–F3.  claimed at `2974d3b`; submitted 2026-12-16: [artifact](../artifacts/K1b/K1b.1.md), records `artifacts/K1/records/hyperthyroidism-pregnancy-structured.json` (128 records, 119 distinct; checker pass) |
 | K1b.2 | [Gestational diabetes](prompts/K1b.2.md) | K1b.1 | queued | — |
 | K1b.3 | [UTI](prompts/K1b.3.md) | K1b.2 | queued | — |
 | K1b.4 | [GERD](prompts/K1b.4.md) | K1b.3 | queued | — |
@@ -68,3 +68,5 @@ States and transitions are the Composition ones ([tracker](../TRACKER.md#allowed
 2026-12-16. **K1b.1 claimed**: in-progress on `feat/ppl-composition-workstream` at base `2974d3bb18d9a7317eb837f8fda3ede41289d584` (clean tree; PLAN accepted at `2974d3b`; K0 and K1a accepted; K1b.2–K1b.8 queued). Source `hyperthyroidism-pregnancy-structured.txt`, prefix `THY`.
 
 2026-12-16. **K1b.1 submitted** for independent review (claim `541ba00`, base `2974d3b`). Records `artifacts/K1/records/hyperthyroidism-pregnancy-structured.json`: 128 records (119 distinct), 162 conditions, 21 groups, 12 records with ambiguities (7 structural), 3 omissions; checker pass, `--controls` all applicable controls behaved as intended. [Artifact](../artifacts/K1b/K1b.1.md) reports finding F1 (three incompatible switch times, recorded as `conflicts-with`, unresolved) and method observations M1–M7 (README §7 not triggered). No `D-K1b-n` raised. K1b.2–K1b.8 remain queued.
+
+2026-12-16. **K1b.1 changes-requested** at `130d537`. [Review](../reviews/K1b/K1b.1.md) requires action splits, decision dependencies and restatement repair. K1b.2 stays queued.
