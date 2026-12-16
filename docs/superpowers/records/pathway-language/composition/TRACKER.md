@@ -6,7 +6,7 @@ Sole operational status list for the Composition workstream. It does not change 
 
 | ID | Slice / prompt | Requires | State | Evidence / review |
 |---|---|---|---|---|
-| PLAN | [Planning package](README.md) | — | changes-requested | [Independent planning review](reviews/PLAN.md) at `9f2a95f`, F1–F4 |
+| PLAN | [Planning package](README.md) | — | in-progress | [Independent planning review](reviews/PLAN.md) at `9f2a95f`, F1–F4; repair claimed at `a007c99` |
 | K0 | [Close R9 decisions and establish the baseline](prompts/K0.md) | PLAN | queued | — |
 | K1a | [Structural-analysis protocol and pilot](prompts/K1a.md) | K0 | queued | — |
 | K1b | [Structural records for every care-plan source](prompts/K1b.md) | K1a | queued | — |
@@ -54,3 +54,5 @@ No elapsed-time or silence-based transition. The executor never sets `accepted` 
 2026-12-15. Planning package created on `feat/ppl-composition-workstream` from `main` at `6a7be52c51899d0399cdef2a0675f2d4e94e76ee` under owner direction OD-K-1. Baseline verified on Node 24.24.0 and 22.24.0: npm ci, typecheck, build, 1939/1939 tests in 45 suites, test inventory, 181 fixtures / 156 contract cases and self-test, canonical cross-check, programs, R1, whitespace, CI helpers, audit, `git diff --check`, R7 scripts (committed outputs restored), R9 trial (162 calls, 6 explained, 0 unexplained, 0 stale), derive, digest, R9 faults 33/33 with positive controls. PLAN in-review; K0–K9 queued. No slice executed; D-R7-1..4 reconciliation not performed (K0). C3 unchanged.
 
 2026-12-15. [PLAN review](reviews/PLAN.md) at `9f2a95f` requested changes to owner gate timing, baseline isolation, partial coverage and fault controls. K0–K9 remain queued.
+
+2026-12-16. **PLAN repair claimed** under EXECUTE §9 on `feat/ppl-composition-workstream` at review commit `a007c99` (clean tree). Repairing review F1 (gate timing), F2 (baseline isolation), F3 (partial coverage), F4 (fault controls) and both optional improvements. K0–K9 remain queued.
