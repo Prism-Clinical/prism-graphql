@@ -19,3 +19,5 @@ Independent review records under [REVIEW.md](../REVIEW.md): `PLAN.md` for the pl
 [K1a](K1a.md) — 2026-12-16, accepted at `f7970f0` after five statement corrections. K1b ready.
 
 [K1b subdivision](K1b/PLAN.md) — 2026-12-16, changes-requested at `2df4b11` (F1–F4).
+
+[K1b subdivision](K1b/PLAN.md) — 2026-12-16, re-review at `6f9b8cf`, changes-requested for PLAN recovery under F2.

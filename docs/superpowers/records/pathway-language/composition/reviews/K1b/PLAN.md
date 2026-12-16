@@ -35,3 +35,32 @@ Base destructive test mutations on a deterministic synthetic initial state indep
 On the submitted state the batch and parent checks and both self-tests passed, including the supplied mutation and transition cases. Corpus hash check, unchanged GBS validation, seven applicable record controls plus positive control, K1a self-test (89/89), protected inputs (450 clean) and diff checks passed. Additional state probes were confined to temporary copies. No source extraction, engine suite, clinical review or independent analyst agreement test was performed.
 
 Repair the subdivision plan only. Preserve this review, the accepted K1a files and all source pins. Return PLAN for independent re-review with K1b.1 through K1b.8 still queued.
+
+## Independent re-review — 2026-12-16
+
+**Verdict — changes-requested** at `6f9b8cf5b71a0e8e40eac5667f39876be9e27b7c`. Review base `d179fe92`, claim `57048f4`, main unchanged at `6a7be52`. One recovery issue remains under F2. No owner decision or extraction is needed.
+
+I checked the 18-file planning diff, including both routing documents, batch protocols, prompts, tracker, template, checker and plan evidence. The accepted K1a files, inventory assignments, corpus, K-012–014 ownership and parent criteria remain unchanged. D-K1b-1 still applies.
+
+- **F1 resolved.** The three scopes are distinct. The consolidation scope allows both required outputs, protects the records and has separate review instructions. The actual PLAN scope check passed from the claim commit.
+- **F2 partially resolved.** A first-batch blocker with evidence and no records passes and dispatches to blocker confirmation. The K1a priority and method-lock handling are appropriate. A subsequent repair of PLAN itself is still blocked, as detailed below.
+- **F3 resolved for the reported bypass.** The earlier skipped-predecessor fixture now fails for both the accepted second batch and ready third batch. Dispatch picks the earliest repair. Keeping K1b.8 in changes-requested during an upstream repair preserves its history and keeps K1c gated.
+- **F4 resolved.** In a disposable copy of the actual pack I appended a synthetic accepted verdict, accepted PLAN and promoted only K1b.1. The ordinary check and full self-test passed and --next returned claim K1b.1. The live tracker was untouched by this probe.
+
+### F2 remaining — blocking. PLAN cannot return for review after a batch has started
+
+[Batch review §5](../../K1b/REVIEW.md#blocked-submissions) directs a confirmed planning defect back to PLAN. [Batch execution §1](../../K1b/EXECUTE.md#1-find-the-batch) permits claiming a broken plan for repair but requires the repair to finish with zero errors. [Checker lines 229–232](../../K1b/check-batches.py#L229) unconditionally require all batches queued whenever PLAN is not accepted. The same contradiction affects a future authorized subdivision under README §8.
+
+Reproduction in a disposable copy after the synthetic acceptance above:
+
+1. Give K1b.1 a linked review ending in a blocker-confirmed verdict. Set K1b.1 to changes-requested for a planning defect, with its blocker-request token removed.
+2. Preserve the acceptance in reviews/K1b/PLAN.md and append a changes-requested verdict. Move PLAN through changes-requested, in-progress and in-review. Run the ordinary checker and --next at each state.
+3. Dispatch correctly names repair, continue and review PLAN in turn. All three ordinary checks exit 1 because K1b.1 is changes-requested while planning is not accepted. I also reproduced this with K1b.1 and K1b.2 already accepted and K1b.3 returned for repair. Resetting those rows would erase real progress.
+
+Distinguish initial planning from a documented reopening of an accepted PLAN. Preserve prior batch history and allowed paused states, bar new claims and promotions during repair, and resume the correct pending work only after independent re-acceptance. Keep the initial all-queued gate. Add a filesystem-backed lifecycle control through re-acceptance, including a previously accepted extraction and a stopped batch, plus a negative case without prior PLAN acceptance. Verify the repair can actually submit with zero errors.
+
+### Verification and handoff
+
+Both pack checks and self-tests passed on the target. The 13 lifecycle cases passed, each with 102 self-test controls. GBS record controls, corpus hashes, K1a self-test (89/89), protected inputs (450 clean) and diff checks passed. I used the supplied mutation controls and additional disposable tracker probes. No runtime suite, clinical review or batch extraction was performed.
+
+Repair only the PLAN recovery path and its evidence. Preserve both review rounds. Return PLAN to independent review with all actual batches queued.
