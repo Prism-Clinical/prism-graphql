@@ -31,7 +31,7 @@ As of the M3 documentation baseline (2026-12-14, base `6d46757`):
   - query-level Need identity, plus single-query Need existence and deferral;
   - a provider-assessment harness: response validation, conversion of an accepted answer to an evidence record, an immutable next snapshot, and reevaluation;
   - one fixed **Education** Recommendation with a disposition reducer, in normal and preview execution.
-- **Implemented experimentally (R8a merged; R8b in review):** episode-only admissibility ([R7](../../docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/R7.md)) in the compiler, S3, Need identity and Need (R8a), and through the provider-assessment loop (R8b): an episode-only request records its encounter of origin, is answerable only in that encounter context (D-R7-5(a)), and the saved answer counts at later encounters of the episode when the reader's contract admits it. D-R7-1..4 remain provisional.
+- **Implemented experimentally (R8a and R8b merged):** episode-only admissibility ([R7](../../docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/R7.md)) in the compiler, S3, Need identity and Need (R8a), and through the provider-assessment loop (R8b): an episode-only request records its encounter of origin, is answerable only in that encounter context (D-R7-5(a)), and the saved answer counts at later encounters of the episode when the reader's contract admits it. D-R7-1..4 are finalized as experimental decisions (OD-K-1, 2026-12-15), with their limitations retained.
 - **Not implemented:**
   - the Need lifecycle and obligations;
   - program-level Need materiality;
@@ -374,7 +374,7 @@ This is the authoritative implementation-status table. **Implemented** means imp
 | Same-encounter admissibility | Implemented (one rule shape) | `src/s3/encounter.ts`; `s3-encounter.test.ts`; EQ §2.4 |
 | Same-episode admissibility | Implemented (one rule shape) | `src/s3/episode.ts`; `s3-episode.test.ts`; EQ §2.5 |
 | `assertionKind` admissibility | Implemented (`in` over pinned kinds) | `src/s3/assertion-kind.ts`; EQ §2.6 |
-| Episode-only admissibility | **R8a merged**: language, S3, identity and Need. **R8b in review**: origin capture, B4 steps 1/6/12/12a, B5–B7 and the runner ([R8b](../../docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/R8b.md); `assessment-origin.test.ts`) | `admissible.encounter: {"anyInEpisode": true}`; [R7](../../docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/R7.md) (D-R7-1..4 provisional); [R8a](../../docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/R8a.md); `episode-scope.test.ts`; fixtures EA-150..155b, EA-160 |
+| Episode-only admissibility | **R8a merged**: language, S3, identity and Need. **R8b merged**: origin capture, B4 steps 1/6/12/12a, B5–B7 and the runner ([R8b](../../docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/R8b.md); `assessment-origin.test.ts`) | `admissible.encounter: {"anyInEpisode": true}`; [R7](../../docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/R7.md) (D-R7-1..4 finalized, experimental); [R8a](../../docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/R8a.md); `episode-scope.test.ts`; fixtures EA-150..155b, EA-160 |
 | Evidence-to-Decision projection (S7) | Implemented | `experimentalQueryDecision`; `s7-decision.test.ts` |
 | Need identity (contract digest and Need key) | Implemented | `experimentalNeedIdentity`; `identity.test.ts`; [need-identity proposal](../../docs/superpowers/records/pathway-language/need-identity-proposal.md) §1–§4 |
 | Query-level Needs (single-query existence and deferral) | Partially implemented | `experimentalQueryNeed`; `query-need.test.ts`. Gives none, evidence or deferred. No obligations |
@@ -492,7 +492,7 @@ These are the current limits of the experimental subset. Part 2's [Limitations](
 
 - **Policy:** one evidence policy (`explicit-assertion-v0`), one fictional record model (`demo-model/DemoAssessment@0.1`) and one correction-authority rule.
 - **Language:** only the first compiler subset: `evidenceValue`, `all`, Predicates, Findings and one Education Recommendation kind. There is no `any` or `not` as an authored form, no Choice and no other action kinds.
-- **Admissibility:** each rule recognizes exactly one authored shape. Episode-only admissibility is accepted as a contract but not implemented.
+- **Admissibility:** each rule recognizes exactly one authored shape. Episode-only admissibility is implemented experimentally (R8a, R8b).
 - **Terminology:** flat pinned value-set expansions only, with no terminology service.
 - **No clock:** no temporal rules or recency.
 - **Needs:** query-level identity, existence and deferral only, with no lifecycle, obligations, program-level materiality or acquisition.
