@@ -35,7 +35,7 @@ Every [manifest](../../corpus/manifest.json) entry exactly once. Line counts are
 
 | ID | Prompt | Requires | State | Evidence / review |
 |---|---|---|---|---|
-| PLAN | [Subdivision planning](README.md) | K1a | in-review | [Planning record](../artifacts/K1b/PLAN.md); review goes to [reviews/K1b/PLAN.md](REVIEW.md#6-planning-package-review) |
+| PLAN | [Subdivision planning](README.md) | K1a | changes-requested | [Planning record](../artifacts/K1b/PLAN.md); [Review](../reviews/K1b/PLAN.md) F1–F4 |
 | K1b.1 | [Hyperthyroidism](prompts/K1b.1.md) | PLAN, K1a | queued | — |
 | K1b.2 | [Gestational diabetes](prompts/K1b.2.md) | K1b.1 | queued | — |
 | K1b.3 | [UTI](prompts/K1b.3.md) | K1b.2 | queued | — |
@@ -45,8 +45,10 @@ Every [manifest](../../corpus/manifest.json) entry exactly once. Line counts are
 | K1b.7 | [Hypertensive disorders](prompts/K1b.7.md) | K1b.6 | queued | — |
 | K1b.8 | [Consolidation and completeness](prompts/K1b.8.md) | K1b.1, K1b.2, K1b.3, K1b.4, K1b.5, K1b.6, K1b.7 | queued | — |
 
-States and transitions are the Composition ones ([tracker](../TRACKER.md#allowed-transitions)) with the batch rules of [README §6](README.md#6-transitions). `skipped` is not available to any batch. **Next eligible step:** independent review of PLAN under [REVIEW.md §6](REVIEW.md#6-planning-package-review). K1b.1 stays queued until PLAN is accepted.
+States and transitions are the Composition ones ([tracker](../TRACKER.md#allowed-transitions)) with the batch rules of [README §6](README.md#6-transitions). `skipped` is not available to any batch. **Next eligible step:** repair PLAN under [the independent review](../reviews/K1b/PLAN.md). K1b.1 stays queued until PLAN is accepted.
 
 ## Log
 
 2026-12-16. K1b subdivided under owner authorization [D-K1b-1](../DECISIONS.md#4-raised-decisions) (planning only) from `7be2e3c` (K0 and K1a accepted; K1b ready and unclaimed; K1c–K9 queued). Subdivision planning in review. K1b.1–K1b.8 queued. No source extracted.
+
+2026-12-16. **PLAN changes-requested** at `2df4b11` ([review](../reviews/K1b/PLAN.md)). Repair consolidation scope, blocker handoff, serial dispatch and self-test state isolation. All batches remain queued.
