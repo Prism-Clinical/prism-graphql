@@ -1,6 +1,6 @@
 # K1b.1 — Hyperthyroidism (`hyperthyroidism-pregnancy-structured.txt`)
 
-Status requested: in-review (repair 1 of review F1–F3, see §13).
+Status requested: in-review (repair 1 of review F1–F3, see §13; repair 2 of re-review F4, see §14).
 
 > **Record IDs changed in repair 1.** Sections 1–12 are the submission at `130d537` and use the submitted IDs (`THY-R001`–`R128`), as does the [review](../../reviews/K1b/K1b.1.md). The repaired records use `THY-R001`–`R002` and `THY-R129`–`R258`. No submitted ID was reused for a different record. §13.2 gives the crosswalk, and §13.9 gives the current counts, segment mapping, relations and groups.
 Batch: K1b.1. Source: `hyperthyroidism-pregnancy-structured.txt` SHA-256 `ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737` (equals the inventory). Prefix: `THY`. Records: `artifacts/K1/records/hyperthyroidism-pregnancy-structured.json`.
@@ -533,11 +533,15 @@ Restatements: 9 → 7. Refines relations: 73 → 75. Distinct records: + 2 from 
 
 ### 13.6 Optional clarification: shared evidence (§7.6)
 
-**R152 (150) and R183 (198).** Both cite "TRAb-positive". R183 carries a `modality` ambiguity: counseling content, or a direct requirement.
-- Under the counseling reading, R183 is not a decision, so nothing is shared.
-- Under the direct-requirement reading, it reads a TRAb-positive result. Even then the source does not say that the two read the same measurement. They are different entries, INT-002 and INT-007, with no statement of reuse, and §7.6 excludes mere mention of the same concept.
+*Corrected in repair 2 (§14, re-review F4).*
 
-**Outcome: insufficient evidence in either reading.** No relation is recorded. Per §9, R183's ambiguity description now states this. It also states that the possible conditional follow-up on a TRAb result exists only in the direct-requirement reading.
+**R152 (150) and R183 (198).** R152 is in INT-002, the confirmatory-testing entry. R183 is in INT-008 (194–199), the education entry on differentiating Graves' disease from gestational thyrotoxicosis. Both cite "TRAb-positive". R183 carries a `modality` ambiguity: counseling content, or a direct requirement.
+- **Counseling reading.** R183 is content to be explained. It does not itself use a TRAb-positive result as input to a care decision, so nothing is shared.
+- **Direct-requirement reading.** R152 and R183 both name "TRAb-positive" as a decision input, in the same terms. That meets the second branch of the §7.6 definition: "both decisions name the item as an input in the same terms". So in this reading they share evidence.
+
+**Outcome: shared evidence in one reading only.** Under §9, a relation that holds in some readings but not all is described in the ambiguity, not recorded. No `shares-evidence-with` relation is recorded, and no record carries the `shared-evidence` pattern. The definitive count stays 0. R183's ambiguity description states this.
+
+**What this does not establish.** Neither line 150 nor line 198 names the test, measurement or encounter that produced the result. INT-008 contains no instruction to perform a TRAb check. The shared input is therefore the stated term, not a shown reuse of one physical measurement. The same applies to the possible conditional follow-up on a TRAb result (§7.10) in the direct-requirement reading. The source does not say which earlier action produced that result, so no producer is assigned and no `follows` relation is recorded.
 
 Other repeated evidence examined; none recorded:
 
@@ -553,7 +557,7 @@ Other repeated evidence examined; none recorded:
 All of the following are unchanged:
 - **The M1 convention.** Description conditions on field records stay labelled `interpretation`. The split R200/R201 both carry the old R071 interpretation, so carry-overs are 25 → 26.
 - **Patterns.** The definitive / reading-dependent split.
-- **Ambiguities.** All seven structural ambiguities and their neutral statements: R179, R185, R186, R199, R215, R232, R247 (old R050, R056, R057, R070, R085, R102, R117). Also the five submitted non-structural ones: R173, R183 (description extended, §13.6), R197, R240, R251.
+- **Ambiguities.** All seven structural ambiguities and their neutral statements: R179, R185, R186, R199, R215, R232, R247 (old R050, R056, R057, R070, R085, R102, R117). Also the five submitted non-structural ones: R173, R183 (description extended, §13.6; corrected in §14), R197, R240, R251.
 - **The switch conflict.** R212 `conflicts-with` R134, R162, R232. Still unresolved.
 - **The three omissions,** R131, R138 and R177.
 - **Source facts.** Hashes, line references, coverage segments and exclusion reasons.
@@ -568,7 +572,7 @@ Nothing was resolved, and no requirement was invented.
 | R132 (R005), R133 (R006) | `refines` R130; R133's statement names "GOAL-003 monitoring" |
 | R153 (R024), R175 (R046), R222 (R092), R223 (R093), R224 (R094), R250 (R120) | `depends-on` added; `dependent-decisions` derived |
 | R160 (R031), R214 (R084) | `restates` → `refines` (with notes) |
-| R183 (R054) | ambiguity description extended (§13.6); readings unchanged |
+| R183 (R054) | ambiguity description extended (§13.6; wording corrected in repair 2, §14); readings unchanged |
 | R202 (R072) | `refines` R140 |
 | R205 (R075) | `refines` R141 (notes) |
 
@@ -693,3 +697,117 @@ The checker verifies that patterns are consistent with the relations supplied. I
 ### 13.12 Handoff
 
 K1b.1 returns to `in-review` for re-review under [K1b/REVIEW.md](../../K1b/REVIEW.md). The review file is unchanged. K1b.2–K1b.8 stay queued. No `D-K1b-n` decision is raised, and no blocker was needed.
+
+## 14. Repair 2 (2026-12-16): re-review F4, source attribution in R183
+
+The [re-review](../../reviews/K1b/K1b.1.md) at `857e9a43` closed F1–F3 and raised F4: the R183 clarification added in repair 1 attributes its result to a test the source does not name. The repair was claimed at `0e383a3`, and its baseline is `857e9a4334e9329fb8cbe67b4d9581b6a424a27f`. F1–F3 and their records are not reopened.
+
+### 14.1 Reproduction
+
+The pinned source (`ea4a6cea…`) was checked against the re-review:
+
+| Fact | Source | Confirmed |
+|---|---|---|
+| INT-002 instructs a TRAb check | 149 "Check TRAb to differentiate Graves' from gestational thyrotoxicosis" | yes |
+| INT-007 is the fetal ultrasound entry | 186–192, "Description: Fetal ultrasound surveillance for high-risk pregnancies" | yes |
+| INT-008 is the counseling entry that contains line 198 | 194–199, "Type: EDUCATION", "Description: Differentiation of Graves' disease vs gestational thyrotoxicosis counseling" | yes |
+| INT-008 instructs no TRAb check | 198 instructs only "Explain that …"; there is no "check", "obtain" or test instruction in 194–199 | yes |
+| Line 198 does not say which measurement produced "TRAb-positive" | 198 "TRAb-positive requires ongoing antithyroid therapy" names no test, time or entry | yes |
+
+Repair 1 got this wrong in three places:
+
+- **R183's ambiguity** said "the result it reads would be the TRAb check of this entry's own Instructions or of INT-002 (line 149)". That invents a check in INT-008, and it asserts that the result must come from one of two checks. Neither is supported by the source.
+- **§13.6** called R183's entry INT-007. It is INT-008.
+- **§13.6 outcome.** It concluded "insufficient evidence in either reading". That overlooked the second branch of §7.6: shared evidence also holds when "both decisions name the item as an input in the same terms".
+
+### 14.2 Correction
+
+There is one change in the records: THY-R183 `ambiguities[0].description`. The statement, citations, modality, both readings, conditions, provenance, relations and patterns are unchanged.
+
+Before (`857e9a4`):
+
+> The sentence follows 'Explain that …' in the same Instructions field; the words leave open whether it continues the content to be explained (counseling) or states a care requirement directly. Shared evidence (§7.6): only under the direct-requirement reading would this record read a patient's TRAb-positive result as a decision input, as the line 150 definition does; even then the source does not state that both read the same measurement (different entries, no stated reuse), so no shares-evidence-with relation is recorded under either reading. Under the direct-requirement reading the sentence would also be a conditional follow-up on a TRAb result (§7.10), and the result it reads would be the TRAb check of this entry's own Instructions or of INT-002 (line 149); that follow-up exists only in one reading and is described here, not recorded (§9).
+
+After:
+
+> The sentence follows 'Explain that …' in the same Instructions field (INT-008, an education entry); the words leave open whether it continues the content to be explained (counseling) or states a care requirement directly. Shared evidence (§7.6) depends on the reading. Under the counseling reading this record is explanation content and does not itself use a TRAb-positive result as input to a care decision, so nothing is shared. Under the direct-requirement reading this record and the line 150 definition (THY-R152) both name 'TRAb-positive' as a decision input in the same terms, which meets the same-terms branch of §7.6; the relation therefore holds in that reading only and is described here, not recorded (§9). Neither line identifies a particular test, measurement or encounter as the source of the result, so the shared input is the stated term, not a shown reuse of one physical measurement. Under the direct-requirement reading the sentence could also be read as a conditional follow-up on a TRAb result (§7.10); the source does not say which earlier action produced that result, so no producer is assigned and no follows relation is recorded.
+
+**Artifact changes.**
+- §13.6 is rewritten in place and marked as corrected here. It now gives:
+  - the right entry, INT-008;
+  - no local test;
+  - the same-terms branch of §7.6;
+  - the reading-dependent outcome;
+  - the distinction between the shared stated term and reuse of one physical measurement.
+- §13.7 and §13.8 point to this section.
+- §13.4 already said only that R183 reads a raw result and that its possible follow-up depends on the modality reading. It names no test, so it is consistent and unchanged.
+
+**Provisions applied.**
+- **§7.6.** The same-terms branch: R152 and R183 both name "TRAb-positive" as a decision input under the direct-requirement reading.
+- **§9.**
+  - The relation holds in one reading only, so it is described in the ambiguity and not recorded.
+  - No reading is chosen, and both readings keep their wording.
+  - "A reading never supplies content the source lacks", and that includes a producing test.
+- **§7.10.** The possible conditional follow-up would need a `follows` relation to the earlier action. The source names no such action, so none is assigned.
+- **§11.** Linking a result to a test the text does not name would be adding a link. Under the interpretation class, that is done only where the text supports a single candidate. Here there is no stated candidate, so no link is made.
+
+**Why no count changes.**
+- **No relation was added.** The `shares-evidence-with` relation would be reading-dependent, and §9 keeps reading-dependent relations out of `relations`.
+- **No pattern changed.** `shared-evidence` is derived from that relation (§7.17). It is not among the reading-dependent patterns that come from per-reading logic, since R183's ambiguity is non-structural and has no logic. The definitive `shared-evidence` count stays 0, so the conservative count is preserved.
+
+### 14.3 Verification
+
+**JSON comparison with the baseline.** A field-by-field walk of the records at `857e9a4` and at the repair found:
+- `changed values: 1`: `$.requirements[THY-R183].ambiguities[0].description`;
+- the same ids in the same order;
+- identical counts.
+
+The walk was probed first: a copy with one added relation was reported as a second changed value.
+
+| Measure | Baseline `857e9a4` | Repaired |
+|---|---|---|
+| Records / distinct | 132 / 125 | 132 / 125 |
+| Conditions / groups | 165 / 25 | 165 / 25 |
+| dependent-decisions / other / temporal | 6 / 37 / 75 | 6 / 37 / 75 |
+| restates / refines / depends-on | 7 / 75 / 6 | 7 / 75 / 6 |
+| Ambiguity records (structural) / omissions | 15 (7) / 3 | 15 (7) / 3 |
+| Definitive patterns | alternatives 2, follow-up 2, conflicting 4, conjunctions 22, dependent 6, exclusions 3, missing-source 3, multiple-indications 4, other 37, repeated 20, prerequisites 2, temporal 75 | identical |
+| Reading-dependent patterns | conjunctions 5, multiple-indications 4 | identical |
+
+| Check | Command | Result |
+|---|---|---|
+| Corpus hashes | `python3 -I $K/artifacts/K1/check-records.py --corpus-hashes` | 10 OK; `RESULT: pass (0 problems)` |
+| Repaired records | `… check-records.py $K/artifacts/K1/records/hyperthyroidism-pregnancy-structured.json` | `RESULT: pass (0 problems)`; summary identical to §13.9 |
+| Pilot, unchanged | `… check-records.py $K/artifacts/K1/records/GBS-Pregnancy-Care-Plan.json` | pass; no diff since `857e9a4` in pilot, protocol, schema, checkers, corpus or reviews |
+| Checker self-test | `… check-records.py --self-test` | 89/89 |
+| Negative controls | `python3 -I $K/K1b/check-batches.py --controls <records>` | all 8 behaved as intended |
+| Batch pack and dispatcher | `python3 $K/K1b/check-batches.py`; `--next` | 0 errors; `review K1b.1` |
+| Change scope | `python3 $K/K1b/check-batches.py --scope K1b.1 857e9a4334e9329fb8cbe67b4d9581b6a424a27f HEAD` | 0 errors; 3 files (records, this artifact, batch tracker) |
+| Composition pack | `python3 $K/check-pack.py` | 0 errors |
+| Protected inputs | `node $K/artifacts/K0/check-protected.js` | 450 protected files; 0 problems |
+| Whitespace | `git diff --check`; `bash .github/scripts/ppl-whitespace.sh` | clean; PASS |
+
+**Source grounding of each assertion added in this repair:**
+
+| Assertion | Support |
+|---|---|
+| Line 198 is in INT-008, an education entry | 194 "INT-008:", 195 "Type: EDUCATION" |
+| It follows "Explain that …" in the same Instructions field | 198 |
+| R152 names "TRAb-positive" as a decision input | 150 "TRAb-positive indicates Graves' disease" |
+| Under the direct reading, R183 names it as a decision input | 198 "TRAb-positive requires ongoing antithyroid therapy"; reading-dependent, carried by R183's existing readings |
+| Neither line names a test, measurement or encounter | 150 and 198; neither contains one |
+| INT-008 contains no instruction to check TRAb | 194–199 |
+| The source does not say which earlier action produced the result | 198; no reference to an earlier test |
+| Same-terms branch, one-reading relation, no producer | PROTOCOL §7.6 and §9 (method, not source claims) |
+
+No factual assertion relies on clinical knowledge. The readings remain the source's own words.
+
+### 14.4 Limitations
+
+- **Shared input.** Under the direct-requirement reading, the shared input is the stated term "TRAb-positive". Whether R152 and R183 refer to the same patient's same result is not established by the source and is not claimed.
+- **No checker check.** The checker cannot verify prose in an ambiguity description. This repair is verified by the JSON comparison and the grounding table above, and needs semantic re-review.
+- **Earlier artifact prose.** §13.6's other examined pairs and the repair 1 tracker log entry ("insufficient in either reading") are left as history. The tracker entry for this repair records the correction.
+
+### 14.5 Handoff
+
+K1b.1 returns to `in-review` for re-review of F4. The review file is unchanged. K1b.2–K1b.8 stay queued, and no decision or blocker is raised.
