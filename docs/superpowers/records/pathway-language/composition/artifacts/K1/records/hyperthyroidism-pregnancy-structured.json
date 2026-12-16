@@ -315,6 +315,50 @@
     }
    ],
    "note": "line 306: PTU and methimazole compatibility"
+  },
+  {
+   "id": "THY-G22",
+   "shared": [
+    {
+     "lines": [
+      101,
+      101
+     ],
+     "excerpt": "fetuses at risk for thyrotoxicosis"
+    }
+   ],
+   "note": "line 101: GOAL-003 'Identify and monitor' (repair F1)"
+  },
+  {
+   "id": "THY-G23",
+   "shared": [
+    {
+     "lines": [
+      115,
+      115
+     ],
+     "excerpt": "at-risk neonates"
+    }
+   ],
+   "note": "line 115: GOAL-005 'Screen and manage' (repair F1)"
+  },
+  {
+   "id": "THY-G24",
+   "shared": [],
+   "note": "line 129: GOAL-007 'Reassess and adjust therapy' (repair F1)"
+  },
+  {
+   "id": "THY-G25",
+   "shared": [
+    {
+     "lines": [
+      227,
+      227
+     ],
+     "excerpt": "neonatal thyrotoxicosis"
+    }
+   ],
+   "note": "line 231: neonatal treatment with two medications (repair F1 audit)"
   }
  ],
  "requirements": [
@@ -391,7 +435,70 @@
    "notes": "GOAL-002. The Description says 'during pregnancy and delivery'; Target Days say 'throughout pregnancy and immediate postpartum'. Both are kept as stated; they are action timing, not conditions."
   },
   {
-   "id": "THY-R003",
+   "id": "THY-R129",
+   "section": {
+    "line": 100,
+    "heading": "GOAL-003:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     101,
+     101
+    ],
+    "excerpt": "Description: Identify and monitor fetuses at risk for thyrotoxicosis"
+   },
+   "statement": "Identify fetuses at risk for thyrotoxicosis (GOAL-003 'Identify and monitor').",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "fetuses at risk for thyrotoxicosis",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       101,
+       101
+      ],
+      "excerpt": "fetuses at risk for thyrotoxicosis"
+     }
+    }
+   ],
+   "patterns": [
+    "other"
+   ],
+   "other": [
+    {
+     "label": "other-subject",
+     "description": "action concerns the fetus, not the pregnant patient"
+    }
+   ],
+   "relations": [],
+   "group": "THY-G22",
+   "ambiguities": [
+    {
+     "kind": "qualifier-scope",
+     "description": "The Target Days field '18-22 weeks initial, 28-32 weeks if high TRAb' (line 103) belongs to GOAL-003 as a whole. Its two points (an initial time and a repeat conditional on TRAb) form the schedule of the monitoring named by the Target Value; the words do not say whether '18-22 weeks initial' also times the identification. Action timing is common to all readings (§7.17), so none is attached here.",
+     "readings": [
+      {
+       "text": "the Target Days also time the identification"
+      },
+      {
+       "text": "the Target Days time the monitoring only"
+      }
+     ]
+    }
+   ],
+   "notes": "GOAL-003, first of two actions split from 'Identify and monitor' (§2, §5.1); repair F1."
+  },
+  {
+   "id": "THY-R130",
    "section": {
     "line": 100,
     "heading": "GOAL-003:"
@@ -405,7 +512,7 @@
     ],
     "excerpt": "Description: Identify and monitor fetuses at risk for thyrotoxicosis Target Value: TRAb monitoring per protocol"
    },
-   "statement": "Identify and monitor fetuses at risk for thyrotoxicosis (target value: TRAb monitoring per protocol).",
+   "statement": "Monitor fetuses at risk for thyrotoxicosis (target value: TRAb monitoring per protocol).",
    "modality": "instructed",
    "modalityCue": null,
    "provenance": "explicit",
@@ -448,10 +555,11 @@
     }
    ],
    "relations": [],
-   "notes": "GOAL-003."
+   "group": "THY-G22",
+   "notes": "GOAL-003, second action. The Target Value names monitoring ('TRAb monitoring per protocol, monthly ultrasound if elevated') and the Target Days give its initial time and conditional repeat, so both are attached here only; repair F1."
   },
   {
-   "id": "THY-R004",
+   "id": "THY-R131",
    "section": {
     "line": 100,
     "heading": "GOAL-003:"
@@ -476,21 +584,25 @@
    "relations": [
     {
      "type": "about",
-     "target": "THY-R003"
+     "target": "THY-R129"
     },
     {
      "type": "about",
-     "target": "THY-R005"
+     "target": "THY-R130"
     },
     {
      "type": "about",
-     "target": "THY-R006"
+     "target": "THY-R132"
+    },
+    {
+     "type": "about",
+     "target": "THY-R133"
     }
    ],
    "notes": "Omission trigger (b), PROTOCOL §7.15. Line 184 defines 'high fetal risk' (TRAb >3x upper limit), a differently worded category; the source does not link the two."
   },
   {
-   "id": "THY-R005",
+   "id": "THY-R132",
    "section": {
     "line": 100,
     "heading": "GOAL-003:"
@@ -566,13 +678,13 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R003"
+     "target": "THY-R130"
     }
    ],
    "notes": "c1: 'elevated' is read as TRAb, the only measurement named in the same target value (one candidate, §11). Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11)."
   },
   {
-   "id": "THY-R006",
+   "id": "THY-R133",
    "section": {
     "line": 100,
     "heading": "GOAL-003:"
@@ -586,7 +698,7 @@
     ],
     "excerpt": "28-32 weeks if high TRAb"
    },
-   "statement": "Target days: 28-32 weeks if high TRAb (GOAL-003 identification and monitoring).",
+   "statement": "Target days: 28-32 weeks if high TRAb (GOAL-003 monitoring).",
    "modality": "instructed",
    "modalityCue": null,
    "provenance": "explicit",
@@ -648,13 +760,13 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R003"
+     "target": "THY-R130"
     }
    ],
    "notes": "Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11)."
   },
   {
-   "id": "THY-R007",
+   "id": "THY-R134",
    "section": {
     "line": 107,
     "heading": "GOAL-004:"
@@ -691,7 +803,7 @@
    "notes": "GOAL-004."
   },
   {
-   "id": "THY-R008",
+   "id": "THY-R135",
    "section": {
     "line": 107,
     "heading": "GOAL-004:"
@@ -733,7 +845,7 @@
    "notes": "Guideline field of GOAL-004; 'PTU hepatotoxicity can be fatal' is rationale."
   },
   {
-   "id": "THY-R009",
+   "id": "THY-R136",
    "section": {
     "line": 114,
     "heading": "GOAL-005:"
@@ -747,7 +859,7 @@
     ],
     "excerpt": "Description: Screen and manage at-risk neonates for thyrotoxicosis Target Value: Cord blood TRAb, TSH/T4 at days 3-7 and 10-14"
    },
-   "statement": "Screen and manage at-risk neonates for thyrotoxicosis (target value: cord blood TRAb, TSH/T4 at days 3-7 and 10-14).",
+   "statement": "Screen at-risk neonates for thyrotoxicosis (target value: cord blood TRAb, TSH/T4 at days 3-7 and 10-14).",
    "modality": "instructed",
    "modalityCue": null,
    "provenance": "explicit",
@@ -790,10 +902,74 @@
     }
    ],
    "relations": [],
-   "notes": "GOAL-005."
+   "group": "THY-G23",
+   "notes": "GOAL-005, first of two actions split from 'Screen and manage' (§2, §5.1); the Target Value lists screening tests and their days, so it is attached here only. The test list is the content of one screening action, not separate actions; repair F1."
   },
   {
-   "id": "THY-R010",
+   "id": "THY-R137",
+   "section": {
+    "line": 114,
+    "heading": "GOAL-005:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     115,
+     115
+    ],
+    "excerpt": "Description: Screen and manage at-risk neonates for thyrotoxicosis"
+   },
+   "statement": "Manage at-risk neonates for thyrotoxicosis (GOAL-005 'Screen and manage').",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "at-risk neonates",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       115,
+       115
+      ],
+      "excerpt": "at-risk neonates"
+     }
+    }
+   ],
+   "patterns": [
+    "other"
+   ],
+   "other": [
+    {
+     "label": "other-subject",
+     "description": "action concerns the neonate/infant, not the pregnant patient"
+    }
+   ],
+   "relations": [],
+   "group": "THY-G23",
+   "ambiguities": [
+    {
+     "kind": "qualifier-scope",
+     "description": "The Target Days field 'Birth through 14 days' (line 117) belongs to GOAL-005 as a whole. It spans the screening tests named by the Target Value (cord blood, days 3-7 and 10-14); the words do not say whether it also times the management. Action timing is common to all readings (§7.17), so none is attached here.",
+     "readings": [
+      {
+       "text": "the Target Days also time the management"
+      },
+      {
+       "text": "the Target Days time the screening only"
+      }
+     ]
+    }
+   ],
+   "notes": "GOAL-005, second action; the source states no target or timing specific to management; repair F1."
+  },
+  {
+   "id": "THY-R138",
    "section": {
     "line": 114,
     "heading": "GOAL-005:"
@@ -818,37 +994,41 @@
    "relations": [
     {
      "type": "about",
-     "target": "THY-R009"
+     "target": "THY-R136"
     },
     {
      "type": "about",
-     "target": "THY-R065"
+     "target": "THY-R137"
     },
     {
      "type": "about",
-     "target": "THY-R067"
+     "target": "THY-R194"
     },
     {
      "type": "about",
-     "target": "THY-R068"
+     "target": "THY-R196"
     },
     {
      "type": "about",
-     "target": "THY-R108"
+     "target": "THY-R197"
     },
     {
      "type": "about",
-     "target": "THY-R109"
+     "target": "THY-R238"
     },
     {
      "type": "about",
-     "target": "THY-R110"
+     "target": "THY-R239"
+    },
+    {
+     "type": "about",
+     "target": "THY-R240"
     }
    ],
    "notes": "Omission trigger (b), PROTOCOL §7.15 (the pilot's 'at-risk infants' example). Line 289 gives incidence among infants of TRAb-positive mothers (background), not a definition."
   },
   {
-   "id": "THY-R011",
+   "id": "THY-R139",
    "section": {
     "line": 121,
     "heading": "GOAL-006:"
@@ -884,7 +1064,7 @@
    "notes": "GOAL-006."
   },
   {
-   "id": "THY-R012",
+   "id": "THY-R140",
    "section": {
     "line": 128,
     "heading": "GOAL-007:"
@@ -898,7 +1078,7 @@
     ],
     "excerpt": "Description: Reassess and adjust therapy postpartum for immune rebound Target Value: Thyroid function testing at 6-12 weeks postpartum"
    },
-   "statement": "Reassess and adjust therapy postpartum for immune rebound (target value: thyroid function testing at 6-12 weeks postpartum).",
+   "statement": "Reassess (GOAL-007 'Reassess and adjust therapy postpartum for immune rebound'); target value: thyroid function testing at 6-12 weeks postpartum.",
    "modality": "instructed",
    "modalityCue": null,
    "provenance": "explicit",
@@ -917,10 +1097,62 @@
     "temporal-conditions"
    ],
    "relations": [],
-   "notes": "GOAL-007."
+   "group": "THY-G24",
+   "notes": "GOAL-007, first of two actions split from 'Reassess and adjust therapy' (§2, §5.1). The Target Value (thyroid function testing at 6-12 weeks) is a reassessment and the Target Days (42-84 days) are the same window, so both are attached here. Whether 'therapy' is also the object of 'Reassess' is left as worded; repair F1."
   },
   {
-   "id": "THY-R013",
+   "id": "THY-R141",
+   "section": {
+    "line": 128,
+    "heading": "GOAL-007:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     129,
+     129
+    ],
+    "excerpt": "Reassess and adjust therapy postpartum for immune rebound"
+   },
+   "statement": "Adjust therapy postpartum for immune rebound (GOAL-007 'Reassess and adjust therapy').",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [],
+   "actionTiming": {
+    "text": "postpartum",
+    "source": {
+     "lines": [
+      129,
+      129
+     ],
+     "excerpt": "adjust therapy postpartum"
+    }
+   },
+   "patterns": [
+    "temporal-conditions"
+   ],
+   "relations": [],
+   "group": "THY-G24",
+   "ambiguities": [
+    {
+     "kind": "qualifier-scope",
+     "description": "The Target Days field '42-84 days postpartum' (line 131) belongs to GOAL-007 as a whole and matches the reassessment testing window of the Target Value; it may time the adjustment as well, or the reassessment only. Action timing is common to all readings (§7.17); this record keeps only the 'postpartum' of its own clause.",
+     "readings": [
+      {
+       "text": "the Target Days time the adjustment"
+      },
+      {
+       "text": "the Target Days time the reassessment only"
+      }
+     ]
+    }
+   ],
+   "notes": "GOAL-007, second action. The trailing 'postpartum' qualifies the last conjunct under every reading (§5.1 rule 3); repair F1."
+  },
+  {
+   "id": "THY-R142",
    "section": {
     "line": 136,
     "heading": "INT-001:"
@@ -963,7 +1195,7 @@
    "notes": "INT-001. 'Schedule Days' gives no reference day (anchor unstated); kept as source words."
   },
   {
-   "id": "THY-R014",
+   "id": "THY-R143",
    "section": {
     "line": 136,
     "heading": "INT-001:"
@@ -1011,14 +1243,14 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R013"
+     "target": "THY-R142"
     }
    ],
    "group": "THY-G01",
    "notes": "One of three trimester values listed without a cue word (instructed, §4); split by condition (§5.1)."
   },
   {
-   "id": "THY-R015",
+   "id": "THY-R144",
    "section": {
     "line": 136,
     "heading": "INT-001:"
@@ -1066,14 +1298,14 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R013"
+     "target": "THY-R142"
     }
    ],
    "group": "THY-G01",
    "notes": "One of three trimester values listed without a cue word (instructed, §4); split by condition (§5.1)."
   },
   {
-   "id": "THY-R016",
+   "id": "THY-R145",
    "section": {
     "line": 136,
     "heading": "INT-001:"
@@ -1121,14 +1353,14 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R013"
+     "target": "THY-R142"
     }
    ],
    "group": "THY-G01",
    "notes": "One of three trimester values listed without a cue word (instructed, §4); split by condition (§5.1)."
   },
   {
-   "id": "THY-R017",
+   "id": "THY-R146",
    "section": {
     "line": 136,
     "heading": "INT-001:"
@@ -1186,12 +1418,12 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R013"
+     "target": "THY-R142"
     }
    ]
   },
   {
-   "id": "THY-R018",
+   "id": "THY-R147",
    "section": {
     "line": 136,
     "heading": "INT-001:"
@@ -1215,7 +1447,7 @@
    "notes": "Guideline field of INT-001; a current recommendation attributed to a guideline (not a historical change, §2)."
   },
   {
-   "id": "THY-R019",
+   "id": "THY-R148",
    "section": {
     "line": 144,
     "heading": "INT-002:"
@@ -1267,7 +1499,7 @@
    "notes": "INT-002."
   },
   {
-   "id": "THY-R020",
+   "id": "THY-R149",
    "section": {
     "line": 144,
     "heading": "INT-002:"
@@ -1308,14 +1540,14 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R019"
+     "target": "THY-R148"
     }
    ],
    "group": "THY-G02",
    "notes": "Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11)."
   },
   {
-   "id": "THY-R021",
+   "id": "THY-R150",
    "section": {
     "line": 144,
     "heading": "INT-002:"
@@ -1356,18 +1588,18 @@
    "relations": [
     {
      "type": "alternative-to",
-     "target": "THY-R020"
+     "target": "THY-R149"
     },
     {
      "type": "refines",
-     "target": "THY-R019"
+     "target": "THY-R148"
     }
    ],
    "group": "THY-G02",
    "notes": "Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11)."
   },
   {
-   "id": "THY-R022",
+   "id": "THY-R151",
    "section": {
     "line": 144,
     "heading": "INT-002:"
@@ -1406,13 +1638,13 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R019"
+     "target": "THY-R148"
     }
    ],
    "notes": "Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11)."
   },
   {
-   "id": "THY-R023",
+   "id": "THY-R152",
    "section": {
     "line": 144,
     "heading": "INT-002:"
@@ -1452,7 +1684,7 @@
    "group": "THY-G03"
   },
   {
-   "id": "THY-R024",
+   "id": "THY-R153",
    "section": {
     "line": 144,
     "heading": "INT-002:"
@@ -1487,13 +1719,21 @@
      }
     }
    ],
-   "patterns": [],
-   "relations": [],
+   "patterns": [
+    "dependent-decisions"
+   ],
+   "relations": [
+    {
+     "type": "depends-on",
+     "target": "THY-R152",
+     "note": "'indicates Graves' disease requiring treatment': the category produced by the definition is this requirement's condition"
+    }
+   ],
    "group": "THY-G03",
    "notes": "Same clause as the preceding definition record; split because the modality differs (§5.1)."
   },
   {
-   "id": "THY-R025",
+   "id": "THY-R154",
    "section": {
     "line": 144,
     "heading": "INT-002:"
@@ -1534,7 +1774,7 @@
    "notes": "Cue 'suggests' is not in the §4 table; closest listed synonym 'indicates' (definitional). Reported in the batch artifact."
   },
   {
-   "id": "THY-R026",
+   "id": "THY-R155",
    "section": {
     "line": 152,
     "heading": "INT-003:"
@@ -1586,7 +1826,7 @@
    "notes": "INT-003."
   },
   {
-   "id": "THY-R027",
+   "id": "THY-R156",
    "section": {
     "line": 152,
     "heading": "INT-003:"
@@ -1644,14 +1884,14 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R026"
+     "target": "THY-R155"
     }
    ],
    "group": "THY-G04",
    "notes": "Dose by severity: one action under different conditions, split (§5.1). Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11)."
   },
   {
-   "id": "THY-R028",
+   "id": "THY-R157",
    "section": {
     "line": 152,
     "heading": "INT-003:"
@@ -1709,14 +1949,14 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R026"
+     "target": "THY-R155"
     }
    ],
    "group": "THY-G04",
    "notes": "Dose by severity: one action under different conditions, split (§5.1). Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11)."
   },
   {
-   "id": "THY-R029",
+   "id": "THY-R158",
    "section": {
     "line": 152,
     "heading": "INT-003:"
@@ -1774,14 +2014,14 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R026"
+     "target": "THY-R155"
     }
    ],
    "group": "THY-G04",
    "notes": "Dose by severity: one action under different conditions, split (§5.1). Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11)."
   },
   {
-   "id": "THY-R030",
+   "id": "THY-R159",
    "section": {
     "line": 152,
     "heading": "INT-003:"
@@ -1822,13 +2062,13 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R026"
+     "target": "THY-R155"
     }
    ],
    "notes": "Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11)."
   },
   {
-   "id": "THY-R031",
+   "id": "THY-R160",
    "section": {
     "line": 152,
     "heading": "INT-003:"
@@ -1868,14 +2108,15 @@
    ],
    "relations": [
     {
-     "type": "restates",
-     "target": "THY-R026"
+     "type": "refines",
+     "target": "THY-R155",
+     "note": "adds the explicit comparator: preferred over methimazole"
     }
    ],
-   "notes": "Guideline field of INT-003; the embryopathy clause is rationale."
+   "notes": "Guideline field of INT-003; the embryopathy clause is rationale. Repair F3: restates -> refines."
   },
   {
-   "id": "THY-R032",
+   "id": "THY-R161",
    "section": {
     "line": 162,
     "heading": "INT-004:"
@@ -1927,7 +2168,7 @@
    "notes": "INT-004."
   },
   {
-   "id": "THY-R033",
+   "id": "THY-R162",
    "section": {
     "line": 162,
     "heading": "INT-004:"
@@ -1969,13 +2210,13 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R007"
+     "target": "THY-R134"
     }
    ],
    "notes": "The conversion ratio is action content of the switch (§2). 'Once-daily dosing improves adherence' is rationale. The sentence states its own time point, so the Description's 'after first trimester' is not carried."
   },
   {
-   "id": "THY-R034",
+   "id": "THY-R163",
    "section": {
     "line": 162,
     "heading": "INT-004:"
@@ -2016,12 +2257,12 @@
    "relations": [
     {
      "type": "restates",
-     "target": "THY-R008"
+     "target": "THY-R135"
     }
    ]
   },
   {
-   "id": "THY-R035",
+   "id": "THY-R164",
    "section": {
     "line": 172,
     "heading": "INT-005:"
@@ -2074,7 +2315,7 @@
    "notes": "INT-005."
   },
   {
-   "id": "THY-R036",
+   "id": "THY-R165",
    "section": {
     "line": 172,
     "heading": "INT-005:"
@@ -2126,13 +2367,13 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R035"
+     "target": "THY-R164"
     }
    ],
    "group": "THY-G05"
   },
   {
-   "id": "THY-R037",
+   "id": "THY-R166",
    "section": {
     "line": 172,
     "heading": "INT-005:"
@@ -2184,14 +2425,14 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R035"
+     "target": "THY-R164"
     }
    ],
    "group": "THY-G05",
    "notes": "'stable' is a clinical observation term, not an omission (§7.15 exclude)."
   },
   {
-   "id": "THY-R038",
+   "id": "THY-R167",
    "section": {
     "line": 172,
     "heading": "INT-005:"
@@ -2232,12 +2473,12 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R035"
+     "target": "THY-R164"
     }
    ]
   },
   {
-   "id": "THY-R039",
+   "id": "THY-R168",
    "section": {
     "line": 172,
     "heading": "INT-005:"
@@ -2266,7 +2507,7 @@
    "group": "THY-G06"
   },
   {
-   "id": "THY-R040",
+   "id": "THY-R169",
    "section": {
     "line": 172,
     "heading": "INT-005:"
@@ -2307,7 +2548,7 @@
    "notes": "Cue 'suggests' (closest listed synonym 'indicates')."
   },
   {
-   "id": "THY-R041",
+   "id": "THY-R170",
    "section": {
     "line": 179,
     "heading": "INT-006:"
@@ -2360,7 +2601,7 @@
    "notes": "INT-006."
   },
   {
-   "id": "THY-R042",
+   "id": "THY-R171",
    "section": {
     "line": 179,
     "heading": "INT-006:"
@@ -2418,14 +2659,14 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R041"
+     "target": "THY-R170"
     }
    ],
    "group": "THY-G07",
    "notes": "Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11)."
   },
   {
-   "id": "THY-R043",
+   "id": "THY-R172",
    "section": {
     "line": 179,
     "heading": "INT-006:"
@@ -2484,14 +2725,14 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R041"
+     "target": "THY-R170"
     }
    ],
    "group": "THY-G07",
    "notes": "Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11)."
   },
   {
-   "id": "THY-R044",
+   "id": "THY-R173",
    "section": {
     "line": 179,
     "heading": "INT-006:"
@@ -2565,7 +2806,7 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R041"
+     "target": "THY-R170"
     }
    ],
    "group": "THY-G07",
@@ -2586,7 +2827,7 @@
    "notes": "Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11)."
   },
   {
-   "id": "THY-R045",
+   "id": "THY-R174",
    "section": {
     "line": 179,
     "heading": "INT-006:"
@@ -2626,7 +2867,7 @@
    "group": "THY-G08"
   },
   {
-   "id": "THY-R046",
+   "id": "THY-R175",
    "section": {
     "line": 179,
     "heading": "INT-006:"
@@ -2662,6 +2903,7 @@
     }
    ],
    "patterns": [
+    "dependent-decisions",
     "repeated-assessment",
     "other"
    ],
@@ -2671,11 +2913,17 @@
      "description": "action concerns the fetus, not the pregnant patient"
     }
    ],
-   "relations": [],
+   "relations": [
+    {
+     "type": "depends-on",
+     "target": "THY-R174",
+     "note": "'indicates high fetal risk requiring intensive surveillance'"
+    }
+   ],
    "group": "THY-G08"
   },
   {
-   "id": "THY-R047",
+   "id": "THY-R176",
    "section": {
     "line": 186,
     "heading": "INT-007:"
@@ -2735,7 +2983,7 @@
    "notes": "INT-007."
   },
   {
-   "id": "THY-R048",
+   "id": "THY-R177",
    "section": {
     "line": 186,
     "heading": "INT-007:"
@@ -2760,17 +3008,17 @@
    "relations": [
     {
      "type": "about",
-     "target": "THY-R047"
+     "target": "THY-R176"
     },
     {
      "type": "about",
-     "target": "THY-R050"
+     "target": "THY-R179"
     }
    ],
    "notes": "Omission trigger (b). Line 191 names a population for beginning surveillance but does not state that it defines 'high-risk pregnancies'."
   },
   {
-   "id": "THY-R049",
+   "id": "THY-R178",
    "section": {
     "line": 186,
     "heading": "INT-007:"
@@ -2852,12 +3100,12 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R047"
+     "target": "THY-R176"
     }
    ]
   },
   {
-   "id": "THY-R050",
+   "id": "THY-R179",
    "section": {
     "line": 186,
     "heading": "INT-007:"
@@ -2965,7 +3213,7 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R047"
+     "target": "THY-R176"
     }
    ],
    "ambiguities": [
@@ -2986,7 +3234,7 @@
    ]
   },
   {
-   "id": "THY-R051",
+   "id": "THY-R180",
    "section": {
     "line": 194,
     "heading": "INT-008:"
@@ -3022,7 +3270,7 @@
    "notes": "INT-008."
   },
   {
-   "id": "THY-R052",
+   "id": "THY-R181",
    "section": {
     "line": 194,
     "heading": "INT-008:"
@@ -3061,14 +3309,14 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R051"
+     "target": "THY-R180"
     }
    ],
    "group": "THY-G09",
    "notes": "'with' joins two findings into one stated category; kept as one condition (§5.2 splits lists only; §6.4 lists no connective for 'with')."
   },
   {
-   "id": "THY-R053",
+   "id": "THY-R182",
    "section": {
     "line": 194,
     "heading": "INT-008:"
@@ -3109,7 +3357,7 @@
    "notes": "Parenthetical inside the 'Explain that' clause; split from the preceding 'Explain that' record because the modality differs (§5.1)."
   },
   {
-   "id": "THY-R054",
+   "id": "THY-R183",
    "section": {
     "line": 194,
     "heading": "INT-008:"
@@ -3149,7 +3397,7 @@
    "ambiguities": [
     {
      "kind": "modality",
-     "description": "The sentence follows 'Explain that …' in the same Instructions field; the words leave open whether it continues the content to be explained (counseling) or states a care requirement directly.",
+     "description": "The sentence follows 'Explain that …' in the same Instructions field; the words leave open whether it continues the content to be explained (counseling) or states a care requirement directly. Shared evidence (§7.6): only under the direct-requirement reading would this record read a patient's TRAb-positive result as a decision input, as the line 150 definition does; even then the source does not state that both read the same measurement (different entries, no stated reuse), so no shares-evidence-with relation is recorded under either reading. Under the direct-requirement reading the sentence would also be a conditional follow-up on a TRAb result (§7.10), and the result it reads would be the TRAb check of this entry's own Instructions or of INT-002 (line 149); that follow-up exists only in one reading and is described here, not recorded (§9).",
      "readings": [
       {
        "text": "content of the counseling explanation"
@@ -3162,7 +3410,7 @@
    ]
   },
   {
-   "id": "THY-R055",
+   "id": "THY-R184",
    "section": {
     "line": 201,
     "heading": "INT-009:"
@@ -3202,7 +3450,7 @@
    "notes": "INT-009; no Schedule Days field. The need criterion is stated in the Instructions (severe symptoms)."
   },
   {
-   "id": "THY-R056",
+   "id": "THY-R185",
    "section": {
     "line": 201,
     "heading": "INT-009:"
@@ -3260,7 +3508,7 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R055"
+     "target": "THY-R184"
     }
    ],
    "ambiguities": [
@@ -3281,7 +3529,7 @@
    ]
   },
   {
-   "id": "THY-R057",
+   "id": "THY-R186",
    "section": {
     "line": 201,
     "heading": "INT-009:"
@@ -3339,7 +3587,7 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R055"
+     "target": "THY-R184"
     }
    ],
    "ambiguities": [
@@ -3361,7 +3609,7 @@
    "notes": "The sentence has no subject; propranolol (preceding sentence) is the only candidate, so the record is interpretation. Cue 'Safe' is not in the §4 table; closest listed synonym 'acceptable' (permitted). Reported."
   },
   {
-   "id": "THY-R058",
+   "id": "THY-R187",
    "section": {
     "line": 210,
     "heading": "INT-010:"
@@ -3413,7 +3661,7 @@
    "notes": "INT-010."
   },
   {
-   "id": "THY-R059",
+   "id": "THY-R188",
    "section": {
     "line": 210,
     "heading": "INT-010:"
@@ -3464,14 +3712,14 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R058"
+     "target": "THY-R187"
     }
    ],
    "group": "THY-G10",
    "notes": "Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11). Semicolon-separated actions of one list: one record each."
   },
   {
-   "id": "THY-R060",
+   "id": "THY-R189",
    "section": {
     "line": 210,
     "heading": "INT-010:"
@@ -3529,14 +3777,14 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R058"
+     "target": "THY-R187"
     }
    ],
    "group": "THY-G10",
    "notes": "Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11). Semicolon-separated actions of one list: one record each."
   },
   {
-   "id": "THY-R061",
+   "id": "THY-R190",
    "section": {
     "line": 210,
     "heading": "INT-010:"
@@ -3587,14 +3835,14 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R058"
+     "target": "THY-R187"
     }
    ],
    "group": "THY-G10",
    "notes": "Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11). Semicolon-separated actions of one list: one record each."
   },
   {
-   "id": "THY-R062",
+   "id": "THY-R191",
    "section": {
     "line": 210,
     "heading": "INT-010:"
@@ -3645,14 +3893,14 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R058"
+     "target": "THY-R187"
     }
    ],
    "group": "THY-G10",
    "notes": "Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11). Semicolon-separated actions of one list: one record each."
   },
   {
-   "id": "THY-R063",
+   "id": "THY-R192",
    "section": {
     "line": 210,
     "heading": "INT-010:"
@@ -3691,14 +3939,14 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R058"
+     "target": "THY-R187"
     }
    ],
    "group": "THY-G10",
    "notes": "Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11). Semicolon-separated actions of one list: one record each."
   },
   {
-   "id": "THY-R064",
+   "id": "THY-R193",
    "section": {
     "line": 210,
     "heading": "INT-010:"
@@ -3775,7 +4023,7 @@
    "notes": "Guideline field of INT-010; 'Mortality 8-25%' is background. Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11)."
   },
   {
-   "id": "THY-R065",
+   "id": "THY-R194",
    "section": {
     "line": 218,
     "heading": "INT-011:"
@@ -3834,7 +4082,7 @@
    "notes": "INT-011."
   },
   {
-   "id": "THY-R066",
+   "id": "THY-R195",
    "section": {
     "line": 218,
     "heading": "INT-011:"
@@ -3881,13 +4129,13 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R065"
+     "target": "THY-R194"
     }
    ],
    "notes": "The sentence states its own condition; the Description's population is not carried."
   },
   {
-   "id": "THY-R067",
+   "id": "THY-R196",
    "section": {
     "line": 218,
     "heading": "INT-011:"
@@ -3946,13 +4194,13 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R065"
+     "target": "THY-R194"
     }
    ],
    "notes": "Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11)."
   },
   {
-   "id": "THY-R068",
+   "id": "THY-R197",
    "section": {
     "line": 218,
     "heading": "INT-011:"
@@ -4012,11 +4260,11 @@
    "relations": [
     {
      "type": "follows",
-     "target": "THY-R067"
+     "target": "THY-R196"
     },
     {
      "type": "refines",
-     "target": "THY-R065"
+     "target": "THY-R194"
     }
    ],
    "ambiguities": [
@@ -4036,7 +4284,7 @@
    "notes": "Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11)."
   },
   {
-   "id": "THY-R069",
+   "id": "THY-R198",
    "section": {
     "line": 225,
     "heading": "INT-012:"
@@ -4095,7 +4343,7 @@
    "notes": "INT-012."
   },
   {
-   "id": "THY-R070",
+   "id": "THY-R199",
    "section": {
     "line": 225,
     "heading": "INT-012:"
@@ -4232,7 +4480,7 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R069"
+     "target": "THY-R198"
     }
    ],
    "ambiguities": [
@@ -4253,7 +4501,7 @@
    ]
   },
   {
-   "id": "THY-R071",
+   "id": "THY-R200",
    "section": {
     "line": 225,
     "heading": "INT-012:"
@@ -4265,9 +4513,9 @@
      231,
      231
     ],
-    "excerpt": "Treatment includes methimazole 0.5-1mg/kg/day and propranolol 2mg/kg/day"
+    "excerpt": "Treatment includes methimazole 0.5-1mg/kg/day"
    },
-   "statement": "Treatment includes methimazole 0.5-1mg/kg/day and propranolol 2mg/kg/day.",
+   "statement": "Treatment includes methimazole 0.5-1mg/kg/day.",
    "modality": "instructed",
    "modalityCue": null,
    "provenance": "explicit",
@@ -4298,10 +4546,60 @@
     }
    ],
    "relations": [],
-   "notes": "Guideline field of INT-012; a statement of practice without a cue (instructed). Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11)."
+   "group": "THY-G25",
+   "notes": "Guideline field of INT-012; a statement of practice without a cue (instructed). Two medications, each with its own dose, are separate actions (as the INT-010 list); split in the repair F1 audit. Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11)."
   },
   {
-   "id": "THY-R072",
+   "id": "THY-R201",
+   "section": {
+    "line": 225,
+    "heading": "INT-012:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     231,
+     231
+    ],
+    "excerpt": "propranolol 2mg/kg/day"
+   },
+   "statement": "Treatment includes propranolol 2mg/kg/day.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "neonatal thyrotoxicosis",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "interpretation",
+     "source": {
+      "lines": [
+       227,
+       227
+      ],
+      "excerpt": "neonatal thyrotoxicosis"
+     }
+    }
+   ],
+   "patterns": [
+    "other"
+   ],
+   "other": [
+    {
+     "label": "other-subject",
+     "description": "action concerns the neonate/infant, not the pregnant patient"
+    }
+   ],
+   "relations": [],
+   "group": "THY-G25",
+   "notes": "Guideline field of INT-012; a statement of practice without a cue (instructed). Two medications, each with its own dose, are separate actions (as the INT-010 list); split in the repair F1 audit. Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11)."
+  },
+  {
+   "id": "THY-R202",
    "section": {
     "line": 233,
     "heading": "INT-013:"
@@ -4336,13 +4634,13 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R012"
+     "target": "THY-R140"
     }
    ],
    "notes": "INT-013; 'Postpartum' is the action's timing."
   },
   {
-   "id": "THY-R073",
+   "id": "THY-R203",
    "section": {
     "line": 233,
     "heading": "INT-013:"
@@ -4383,12 +4681,12 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R072"
+     "target": "THY-R202"
     }
    ]
   },
   {
-   "id": "THY-R074",
+   "id": "THY-R204",
    "section": {
     "line": 233,
     "heading": "INT-013:"
@@ -4412,7 +4710,7 @@
    "notes": "The parentheticals characterize the two diagnoses; no condition is stated for the differentiation."
   },
   {
-   "id": "THY-R075",
+   "id": "THY-R205",
    "section": {
     "line": 233,
     "heading": "INT-013:"
@@ -4435,12 +4733,13 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R012"
+     "target": "THY-R141"
     }
-   ]
+   ],
+   "notes": "Repair F1: the refinement of GOAL-007 now targets its adjustment record (increased ATD doses for immune rebound adds the direction of the adjustment), not the reassessment."
   },
   {
-   "id": "THY-R076",
+   "id": "THY-R206",
    "section": {
     "line": 240,
     "heading": "INT-014:"
@@ -4476,7 +4775,7 @@
    "notes": "INT-014."
   },
   {
-   "id": "THY-R077",
+   "id": "THY-R207",
    "section": {
     "line": 240,
     "heading": "INT-014:"
@@ -4499,12 +4798,12 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R076"
+     "target": "THY-R206"
     }
    ]
   },
   {
-   "id": "THY-R078",
+   "id": "THY-R208",
    "section": {
     "line": 240,
     "heading": "INT-014:"
@@ -4552,7 +4851,7 @@
    "notes": "Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11). Not a conflict with neonatal screening of at-risk infants (lines 220-222): the stated situations differ (§7.14)."
   },
   {
-   "id": "THY-R079",
+   "id": "THY-R209",
    "section": {
     "line": 240,
     "heading": "INT-014:"
@@ -4592,7 +4891,7 @@
    "notes": "Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11)."
   },
   {
-   "id": "THY-R080",
+   "id": "THY-R210",
    "section": {
     "line": 240,
     "heading": "INT-014:"
@@ -4634,7 +4933,7 @@
    "notes": "Guideline field of INT-014; 'PTU only 0.025% excreted in milk' is background. Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11)."
   },
   {
-   "id": "THY-R081",
+   "id": "THY-R211",
    "section": {
     "line": 249,
     "heading": "--- OVERVIEW ---"
@@ -4675,14 +4974,14 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R026"
+     "target": "THY-R155"
     }
    ],
    "group": "THY-G11",
    "notes": "Statement of practice (instructed); the teratogenic-risk clause is rationale."
   },
   {
-   "id": "THY-R082",
+   "id": "THY-R212",
    "section": {
     "line": 249,
     "heading": "--- OVERVIEW ---"
@@ -4724,22 +5023,22 @@
    "relations": [
     {
      "type": "conflicts-with",
-     "target": "THY-R007"
+     "target": "THY-R134"
     },
     {
      "type": "conflicts-with",
-     "target": "THY-R033"
+     "target": "THY-R162"
     },
     {
      "type": "conflicts-with",
-     "target": "THY-R102"
+     "target": "THY-R232"
     }
    ],
    "group": "THY-G11",
    "notes": "Literal incompatibility (§7.14): 'after 16 weeks' vs 'complete transition by 16 weeks' (line 109) and 'switch at 12-16 weeks' (lines 169, 279); the source does not say which governs. Not resolved."
   },
   {
-   "id": "THY-R083",
+   "id": "THY-R213",
    "section": {
     "line": 249,
     "heading": "--- OVERVIEW ---"
@@ -4767,7 +5066,7 @@
    ]
   },
   {
-   "id": "THY-R084",
+   "id": "THY-R214",
    "section": {
     "line": 257,
     "heading": "--- RISK FACTORS ---"
@@ -4789,13 +5088,15 @@
    "patterns": [],
    "relations": [
     {
-     "type": "restates",
-     "target": "THY-R018"
+     "type": "refines",
+     "target": "THY-R147",
+     "note": "adds ACOG as a second recommending body"
     }
-   ]
+   ],
+   "notes": "Repair F3 audit: restates -> refines (the attribution to ACOG is not in the earlier record)."
   },
   {
-   "id": "THY-R085",
+   "id": "THY-R215",
    "section": {
     "line": 257,
     "heading": "--- RISK FACTORS ---"
@@ -5123,7 +5424,7 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R017"
+     "target": "THY-R146"
     }
    ],
    "ambiguities": [
@@ -5145,7 +5446,7 @@
    "notes": "Lead-in 'any of the following' gives `or` across bullets (§6.4). The last bullet is a sentence; its risk factor is recorded as one condition, the 'because' clause is rationale."
   },
   {
-   "id": "THY-R086",
+   "id": "THY-R216",
    "section": {
     "line": 269,
     "heading": "--- DIAGNOSIS ---"
@@ -5176,12 +5477,12 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R013"
+     "target": "THY-R142"
     }
    ]
   },
   {
-   "id": "THY-R087",
+   "id": "THY-R217",
    "section": {
     "line": 269,
     "heading": "--- DIAGNOSIS ---"
@@ -5246,14 +5547,14 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R014"
+     "target": "THY-R143"
     }
    ],
    "group": "THY-G12",
    "notes": "'when laboratory-specific ranges are unavailable' is a missing-evidence state, recorded as an indication (§6.1); it governs the whole list (lead-in phrase, §5.1 rule 1)."
   },
   {
-   "id": "THY-R088",
+   "id": "THY-R218",
    "section": {
     "line": 269,
     "heading": "--- DIAGNOSIS ---"
@@ -5318,14 +5619,14 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R015"
+     "target": "THY-R144"
     }
    ],
    "group": "THY-G12",
    "notes": "'when laboratory-specific ranges are unavailable' is a missing-evidence state, recorded as an indication (§6.1); it governs the whole list (lead-in phrase, §5.1 rule 1)."
   },
   {
-   "id": "THY-R089",
+   "id": "THY-R219",
    "section": {
     "line": 269,
     "heading": "--- DIAGNOSIS ---"
@@ -5390,14 +5691,14 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R016"
+     "target": "THY-R145"
     }
    ],
    "group": "THY-G12",
    "notes": "'when laboratory-specific ranges are unavailable' is a missing-evidence state, recorded as an indication (§6.1); it governs the whole list (lead-in phrase, §5.1 rule 1)."
   },
   {
-   "id": "THY-R090",
+   "id": "THY-R220",
    "section": {
     "line": 269,
     "heading": "--- DIAGNOSIS ---"
@@ -5437,7 +5738,7 @@
    "notes": "Findings joined by 'with' kept as one condition (as on line 198)."
   },
   {
-   "id": "THY-R091",
+   "id": "THY-R221",
    "section": {
     "line": 269,
     "heading": "--- DIAGNOSIS ---"
@@ -5478,7 +5779,7 @@
    "notes": "Cue 'involves' is not in the §4 table; closest listed synonym 'constitutes' (definitional). Reported."
   },
   {
-   "id": "THY-R092",
+   "id": "THY-R222",
    "section": {
     "line": 269,
     "heading": "--- DIAGNOSIS ---"
@@ -5530,13 +5831,20 @@
    ],
    "logic": "c1 and c2",
    "patterns": [
-    "conjunctions-alternatives"
+    "conjunctions-alternatives",
+    "dependent-decisions"
    ],
-   "relations": [],
+   "relations": [
+    {
+     "type": "depends-on",
+     "target": "THY-R221",
+     "note": "same sentence: the defined category is the subject of 'does not require treatment'"
+    }
+   ],
    "group": "THY-G13"
   },
   {
-   "id": "THY-R093",
+   "id": "THY-R223",
    "section": {
     "line": 269,
     "heading": "--- DIAGNOSIS ---"
@@ -5571,17 +5879,24 @@
      }
     }
    ],
-   "patterns": [],
+   "patterns": [
+    "dependent-decisions"
+   ],
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R024"
+     "target": "THY-R153"
+    },
+    {
+     "type": "depends-on",
+     "target": "THY-R226",
+     "note": "line 274 states that 'the distinction between Graves' disease and GTT fundamentally changes management' and that TRAb-positive indicates Graves' disease"
     }
    ],
    "group": "THY-G14"
   },
   {
-   "id": "THY-R094",
+   "id": "THY-R224",
    "section": {
     "line": 269,
     "heading": "--- DIAGNOSIS ---"
@@ -5616,12 +5931,20 @@
      }
     }
    ],
-   "patterns": [],
-   "relations": [],
+   "patterns": [
+    "dependent-decisions"
+   ],
+   "relations": [
+    {
+     "type": "depends-on",
+     "target": "THY-R227",
+     "note": "line 274: the distinction 'fundamentally changes management'; TRAb-negative suggests GTT"
+    }
+   ],
    "group": "THY-G14"
   },
   {
-   "id": "THY-R095",
+   "id": "THY-R225",
    "section": {
     "line": 269,
     "heading": "--- DIAGNOSIS ---"
@@ -5644,14 +5967,14 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R022"
+     "target": "THY-R151"
     }
    ],
    "group": "THY-G15",
    "notes": "Cue 'essential' is not in the §4 table; closest listed synonym 'mandatory' (required). Reported."
   },
   {
-   "id": "THY-R096",
+   "id": "THY-R226",
    "section": {
     "line": 269,
     "heading": "--- DIAGNOSIS ---"
@@ -5690,13 +6013,13 @@
    "relations": [
     {
      "type": "restates",
-     "target": "THY-R023"
+     "target": "THY-R152"
     }
    ],
    "group": "THY-G15"
   },
   {
-   "id": "THY-R097",
+   "id": "THY-R227",
    "section": {
     "line": 269,
     "heading": "--- DIAGNOSIS ---"
@@ -5735,14 +6058,14 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R025"
+     "target": "THY-R154"
     }
    ],
    "group": "THY-G15",
    "notes": "Names GTT where line 150 says 'gestational thyrotoxicosis'; linked as refines, not restates."
   },
   {
-   "id": "THY-R098",
+   "id": "THY-R228",
    "section": {
     "line": 276,
     "heading": "--- TREATMENT ---"
@@ -5783,13 +6106,13 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R026"
+     "target": "THY-R155"
     }
    ],
    "notes": "The inline label 'First trimester:' is part of this sentence, so it is this sentence's condition only."
   },
   {
-   "id": "THY-R099",
+   "id": "THY-R229",
    "section": {
     "line": 276,
     "heading": "--- TREATMENT ---"
@@ -5828,13 +6151,13 @@
    "relations": [
     {
      "type": "restates",
-     "target": "THY-R027"
+     "target": "THY-R156"
     }
    ],
    "group": "THY-G16"
   },
   {
-   "id": "THY-R100",
+   "id": "THY-R230",
    "section": {
     "line": 276,
     "heading": "--- TREATMENT ---"
@@ -5873,13 +6196,13 @@
    "relations": [
     {
      "type": "restates",
-     "target": "THY-R028"
+     "target": "THY-R157"
     }
    ],
    "group": "THY-G16"
   },
   {
-   "id": "THY-R101",
+   "id": "THY-R231",
    "section": {
     "line": 276,
     "heading": "--- TREATMENT ---"
@@ -5918,13 +6241,13 @@
    "relations": [
     {
      "type": "restates",
-     "target": "THY-R029"
+     "target": "THY-R158"
     }
    ],
    "group": "THY-G16"
   },
   {
-   "id": "THY-R102",
+   "id": "THY-R232",
    "section": {
     "line": 276,
     "heading": "--- TREATMENT ---"
@@ -5984,7 +6307,7 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R033"
+     "target": "THY-R162"
     }
    ],
    "ambiguities": [
@@ -6005,7 +6328,7 @@
    ]
   },
   {
-   "id": "THY-R103",
+   "id": "THY-R233",
    "section": {
     "line": 276,
     "heading": "--- TREATMENT ---"
@@ -6028,13 +6351,13 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R032"
+     "target": "THY-R161"
     }
    ],
    "notes": "'for most patients' is kept in the statement; it names no criterion."
   },
   {
-   "id": "THY-R104",
+   "id": "THY-R234",
    "section": {
     "line": 276,
     "heading": "--- TREATMENT ---"
@@ -6062,7 +6385,7 @@
    ]
   },
   {
-   "id": "THY-R105",
+   "id": "THY-R235",
    "section": {
     "line": 276,
     "heading": "--- TREATMENT ---"
@@ -6103,12 +6426,12 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R040"
+     "target": "THY-R169"
     }
    ]
   },
   {
-   "id": "THY-R106",
+   "id": "THY-R236",
    "section": {
     "line": 283,
     "heading": "--- FETAL MONITORING ---"
@@ -6205,12 +6528,12 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R049"
+     "target": "THY-R178"
     }
    ]
   },
   {
-   "id": "THY-R107",
+   "id": "THY-R237",
    "section": {
     "line": 283,
     "heading": "--- FETAL MONITORING ---"
@@ -6317,13 +6640,13 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R050"
+     "target": "THY-R179"
     }
    ],
    "notes": "The sentence names no population; the preceding sentence's population (the only candidate) is carried as interpretation (§5.1 rule 6)."
   },
   {
-   "id": "THY-R108",
+   "id": "THY-R238",
    "section": {
     "line": 288,
     "heading": "--- NEONATAL CONSIDERATIONS ---"
@@ -6387,13 +6710,13 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R066"
+     "target": "THY-R195"
     }
    ],
    "group": "THY-G17"
   },
   {
-   "id": "THY-R109",
+   "id": "THY-R239",
    "section": {
     "line": 288,
     "heading": "--- NEONATAL CONSIDERATIONS ---"
@@ -6452,14 +6775,14 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R067"
+     "target": "THY-R196"
     }
    ],
    "group": "THY-G17",
    "notes": "States explicitly the population that line 222 carries as interpretation: refines, not restates."
   },
   {
-   "id": "THY-R110",
+   "id": "THY-R240",
    "section": {
     "line": 288,
     "heading": "--- NEONATAL CONSIDERATIONS ---"
@@ -6519,11 +6842,11 @@
    "relations": [
     {
      "type": "follows",
-     "target": "THY-R109"
+     "target": "THY-R239"
     },
     {
      "type": "refines",
-     "target": "THY-R068"
+     "target": "THY-R197"
     }
    ],
    "group": "THY-G17",
@@ -6543,7 +6866,7 @@
    ]
   },
   {
-   "id": "THY-R111",
+   "id": "THY-R241",
    "section": {
     "line": 293,
     "heading": "--- COMPLICATIONS ---"
@@ -6594,7 +6917,7 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R059"
+     "target": "THY-R188"
     }
    ],
    "group": "THY-G18",
@@ -6608,7 +6931,7 @@
    "notes": "List item inheriting the lead-in's cue 'must' (modalitySource). The paragraph names no condition; thyroid storm (preceding paragraph, the only candidate) is carried as interpretation (§5.1 rule 6)."
   },
   {
-   "id": "THY-R112",
+   "id": "THY-R242",
    "section": {
     "line": 293,
     "heading": "--- COMPLICATIONS ---"
@@ -6666,7 +6989,7 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R060"
+     "target": "THY-R189"
     }
    ],
    "group": "THY-G18",
@@ -6680,7 +7003,7 @@
    "notes": "List item inheriting the lead-in's cue 'must' (modalitySource). The paragraph names no condition; thyroid storm (preceding paragraph, the only candidate) is carried as interpretation (§5.1 rule 6)."
   },
   {
-   "id": "THY-R113",
+   "id": "THY-R243",
    "section": {
     "line": 293,
     "heading": "--- COMPLICATIONS ---"
@@ -6731,7 +7054,7 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R061"
+     "target": "THY-R190"
     }
    ],
    "group": "THY-G18",
@@ -6745,7 +7068,7 @@
    "notes": "List item inheriting the lead-in's cue 'must' (modalitySource). The paragraph names no condition; thyroid storm (preceding paragraph, the only candidate) is carried as interpretation (§5.1 rule 6)."
   },
   {
-   "id": "THY-R114",
+   "id": "THY-R244",
    "section": {
     "line": 293,
     "heading": "--- COMPLICATIONS ---"
@@ -6796,7 +7119,7 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R062"
+     "target": "THY-R191"
     }
    ],
    "group": "THY-G18",
@@ -6810,7 +7133,7 @@
    "notes": "List item inheriting the lead-in's cue 'must' (modalitySource). The paragraph names no condition; thyroid storm (preceding paragraph, the only candidate) is carried as interpretation (§5.1 rule 6)."
   },
   {
-   "id": "THY-R115",
+   "id": "THY-R245",
    "section": {
     "line": 293,
     "heading": "--- COMPLICATIONS ---"
@@ -6861,7 +7184,7 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R063"
+     "target": "THY-R192"
     }
    ],
    "group": "THY-G18",
@@ -6875,7 +7198,7 @@
    "notes": "List item inheriting the lead-in's cue 'must' (modalitySource). The paragraph names no condition; thyroid storm (preceding paragraph, the only candidate) is carried as interpretation (§5.1 rule 6)."
   },
   {
-   "id": "THY-R116",
+   "id": "THY-R246",
    "section": {
     "line": 293,
     "heading": "--- COMPLICATIONS ---"
@@ -6916,14 +7239,14 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R064"
+     "target": "THY-R193"
     }
    ],
    "group": "THY-G19",
    "notes": "The condition under which delivery is discouraged is recorded as an exclusion, by analogy with the prohibition rule (§6.1)."
   },
   {
-   "id": "THY-R117",
+   "id": "THY-R247",
    "section": {
     "line": 293,
     "heading": "--- COMPLICATIONS ---"
@@ -7000,7 +7323,7 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R064"
+     "target": "THY-R193"
     }
    ],
    "group": "THY-G19",
@@ -7022,7 +7345,7 @@
    ]
   },
   {
-   "id": "THY-R118",
+   "id": "THY-R248",
    "section": {
     "line": 300,
     "heading": "--- POSTPARTUM MANAGEMENT ---"
@@ -7063,13 +7386,13 @@
    "relations": [
     {
      "type": "restates",
-     "target": "THY-R073"
+     "target": "THY-R203"
     }
    ],
    "notes": "The text restates the heading's time point, so the text is cited (§5.3)."
   },
   {
-   "id": "THY-R119",
+   "id": "THY-R249",
    "section": {
     "line": 300,
     "heading": "--- POSTPARTUM MANAGEMENT ---"
@@ -7110,14 +7433,14 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R074"
+     "target": "THY-R204"
     }
    ],
    "group": "THY-G20",
    "notes": "Heading '--- POSTPARTUM MANAGEMENT ---' states a time point and is inherited (§5.3)."
   },
   {
-   "id": "THY-R120",
+   "id": "THY-R250",
    "section": {
     "line": 300,
     "heading": "--- POSTPARTUM MANAGEMENT ---"
@@ -7170,18 +7493,24 @@
    "logic": "c1 and c2",
    "patterns": [
     "conjunctions-alternatives",
+    "dependent-decisions",
     "temporal-conditions"
    ],
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R024"
+     "target": "THY-R153"
+    },
+    {
+     "type": "depends-on",
+     "target": "THY-R249",
+     "note": "same sentence: the treatment requirement applies to the 'Graves' disease recurrence' arm of the differentiation"
     }
    ],
    "group": "THY-G20"
   },
   {
-   "id": "THY-R121",
+   "id": "THY-R251",
    "section": {
     "line": 300,
     "heading": "--- POSTPARTUM MANAGEMENT ---"
@@ -7239,7 +7568,7 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R075"
+     "target": "THY-R205"
     }
    ],
    "ambiguities": [
@@ -7258,7 +7587,7 @@
    ]
   },
   {
-   "id": "THY-R122",
+   "id": "THY-R252",
    "section": {
     "line": 305,
     "heading": "--- BREASTFEEDING ---"
@@ -7299,7 +7628,7 @@
    "notes": "'Both PTU and methimazole': two permitted actions, split (§5.1). Cue 'compatible' is not in the §4 table; closest listed synonym 'acceptable' (permitted). Reported."
   },
   {
-   "id": "THY-R123",
+   "id": "THY-R253",
    "section": {
     "line": 305,
     "heading": "--- BREASTFEEDING ---"
@@ -7340,7 +7669,7 @@
    "notes": "'Both PTU and methimazole': two permitted actions, split (§5.1). Cue 'compatible' is not in the §4 table; closest listed synonym 'acceptable' (permitted). Reported."
   },
   {
-   "id": "THY-R124",
+   "id": "THY-R254",
    "section": {
     "line": 305,
     "heading": "--- BREASTFEEDING ---"
@@ -7379,13 +7708,13 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R122"
+     "target": "THY-R252"
     }
    ],
    "notes": "Heading '--- BREASTFEEDING ---' states a status and is inherited (§5.3). The excretion figure is background."
   },
   {
-   "id": "THY-R125",
+   "id": "THY-R255",
    "section": {
     "line": 305,
     "heading": "--- BREASTFEEDING ---"
@@ -7424,12 +7753,12 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R123"
+     "target": "THY-R253"
     }
    ]
   },
   {
-   "id": "THY-R126",
+   "id": "THY-R256",
    "section": {
     "line": 305,
     "heading": "--- BREASTFEEDING ---"
@@ -7476,12 +7805,12 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R078"
+     "target": "THY-R208"
     }
    ]
   },
   {
-   "id": "THY-R127",
+   "id": "THY-R257",
    "section": {
     "line": 305,
     "heading": "--- BREASTFEEDING ---"
@@ -7520,12 +7849,12 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R079"
+     "target": "THY-R209"
     }
    ]
   },
   {
-   "id": "THY-R128",
+   "id": "THY-R258",
    "section": {
     "line": 305,
     "heading": "--- BREASTFEEDING ---"
@@ -7566,7 +7895,7 @@
    "relations": [
     {
      "type": "refines",
-     "target": "THY-R080"
+     "target": "THY-R210"
     }
    ]
   }
