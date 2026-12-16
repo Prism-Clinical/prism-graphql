@@ -124,3 +124,53 @@ Source-to-record passes. At 269–275 the measurement requirement and three fall
 Reran K1b EXECUTE §6. Corpus hashes 10/10 including the unchanged care-plan pin, THY and GBS records pass, self-test 89/89. Unmodified control passes and E-HASH, E-EXCERPT, E-COVER, E-PATTERN, E-AMBIG, E-GROUP and E-CUE each fail as intended. Batch, three-file scope, pack, 450 protected inputs, Git diff and 622-file whitespace checks pass. Reproduced §13.9 totals including 132 records, 125 distinct, 165 conditions, 25 groups (13 with shared guards), 15 ambiguities, 75 temporal records and unchanged reading-dependent counts. No full re-extraction, clinical assessment, independent replay of the optional scratch faults or runtime suite. K1b.2 remains queued.
 
 **Verdict — changes-requested**
+
+## Independent re-review of repair 2 — 2026-12-16
+
+Reviewed completed extraction repair `aedeb039a1faf932bbeb00133ce9c09b5b5d4873` at the fetched branch tip. Claim `0e383a3`, baseline `857e9a4334e9329fb8cbe67b4d9581b6a424a27f`. Inspected the batch tracker, [records](../../artifacts/K1/records/hyperthyroidism-pregnancy-structured.json), [artifact](../../artifacts/K1b/K1b.1.md) §§13–14, pinned [source](../../../corpus/hyperthyroidism-pregnancy-structured.txt), locked protocol and preceding reviews.
+
+**F4 resolved.** INT-002 instructs a check at 149. INT-007 at 186–192 covers ultrasound. INT-008 at 194–199 contains the counseling wording and no instruction to test. Neither 150 nor 198 attributes the result to a particular measurement. R183 and §13.6 now distinguish counseling from a direct requirement. Only the latter uses the same input term as R152 under §7.6. The description preserves the possible follow-up without assigning a producer and keeps the reading-dependent relation out of definitive counts under §9. Section 13.4 agrees. No new findings.
+
+I loaded the submitted JSON and the baseline Git blob, confirmed that the description of the first ambiguity on THY-R183 (requirements index 56) differed, substituted that single value in memory and compared the full serialized objects including array order. They matched. F1–F3 remain resolved.
+
+### Independent sample
+
+```text
+python3 -I docs/superpowers/records/pathway-language/composition/K1b/check-batches.py --sample docs/superpowers/records/pathway-language/composition/artifacts/K1/records/hyperthyroidism-pregnancy-structured.json aedeb039a1faf932bbeb00133ce9c09b5b5d4873
+sample seed aedeb039a1faf932bbeb00133ce9c09b5b5d4873 from hyperthyroidism-pregnancy-structured.json (132 records)
+records: THY-R141, THY-R158, THY-R166, THY-R182, THY-R187, THY-R192, THY-R194, THY-R235, THY-R248, THY-R250
+analyzed segments (source-to-record): [[85, 134], [135, 246], [247, 251]]
+excluded segments: [[14, 84], [319, 321]]
+```
+
+Record-to-source checks pass for citations, neutral wording, split and grouping, applicability, polarity, role, scope, timing, provenance, modality, relations and patterns.
+
+| ID | Lines | Result |
+|---|---|---|
+| R141 | 129–131 | G24 adjustment keeps postpartum timing and leaves the target window open. |
+| R158 | 154–159 | G04 severity branch keeps the source parameters together and labels inherited trimester as interpretation. |
+| R166 | 176 | G05 stable branch retains the interval and repeat, refining R164. |
+| R182 | 198 | G09 waiver keeps the negative result in the condition and the waiver in the modality. |
+| R187 | 212–214 | Emergency protocol retains its context and day field. |
+| R192 | 212–215 | G10 admission inherits the interpreted context without an added deadline. |
+| R194 | 220–221 | Screening retains the infant population, schedule and other subject. |
+| R235 | 281 | Definition preserves uncertainty and the treatment time qualifier, refining R169. |
+| R248 | 303 | Reassessment restates R203 with the same window. |
+| R250 | 300–303 | G20 treatment depends on R249 and preserves both heading scope and the recurrence arm. |
+
+Source-to-record passes using current IDs.
+
+- **85–134** — target and prevention R001–002, identification, monitoring, gap and schedules R129–133, transition and preference R134–135, screening, management and gap R136–138, preconception goal R139, reassessment and adjustment R140–141.
+- **135–246** — screening, ranges and strategy R142–147, confirmation, alternatives and classifications with treatment R148–154, regimens, dose branches, targets and switch R155–163, monitoring intervals and indicator R164–169, surveillance, repeats and risk classification with consequence R170–175, ultrasound population, gap and schedule R176–179, counseling, waiver and therapy R180–183, symptom management and safety R184–186, emergency protocol, actions and delay R187–193, neonatal screening and repeats R194–197, consultation, referral and both treatments R198–201, postpartum assessment, differentiation and adjustment expectation R202–205, counseling, reassurance, waiver, preference and prohibition R206–210.
+- **247–251** — initial therapy, transition and target R211–213. Program overview and outcome statistics add no action.
+- Exclusions pass for 14–84 code tables and 319–321 end banner. Also checked 1–13 metadata, 252–256 physiology and 308–318 references.
+
+### Targeted checks and limits
+
+The full comparison confirms the previous targeted review still applies to all seven structural ambiguities, all 35 interpreted conditions, 37 described other patterns, the three omissions and the unresolved switch conflict. R215 retains the outer list across both symptom readings and R247 the positive prerequisite across the two qualifier scopes. No else branch. The only changed text is the non-structural ambiguity reviewed above.
+
+Reran EXECUTE §6. All ten source pins and classifications, THY and GBS records, 89/89 self-tests, the positive control and seven expected refusals (E-HASH, E-EXCERPT, E-COVER, E-PATTERN, E-AMBIG, E-GROUP, E-CUE) passed. Batch method lock, three-file scope from 857e9a43, pack, 450 protected inputs, Git diff and 622-file whitespace checks passed. Totals agree with §14 and the prior verified summary, including 132 records, 125 distinct, 165 conditions, 25 groups, six dependencies, seven restatements, 75 refinements and zero definitive shared-evidence records.
+
+No independent full re-extraction, clinical validation or runtime suites. K1b.2 is ready for a separate claim. No batch executed during review.
+
+**Verdict — accepted**
