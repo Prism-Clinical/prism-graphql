@@ -36,7 +36,7 @@ Every [manifest](../../corpus/manifest.json) entry exactly once. Line counts are
 | ID | Prompt | Requires | State | Evidence / review |
 |---|---|---|---|---|
 | PLAN | [Subdivision planning](README.md) | K1a | accepted | [Planning record](../artifacts/K1b/PLAN.md) (repairs 1–2); [Review](../reviews/K1b/PLAN.md) F1–F4 and re-review F2; repair 2 accepted at `0653693` |
-| K1b.1 | [Hyperthyroidism](prompts/K1b.1.md) | PLAN, K1a | changes-requested | [Re-review](../reviews/K1b/K1b.1.md) F4. Repair 1 submitted 2026-12-16 ([artifact §13](../artifacts/K1b/K1b.1.md), claim `1d013a1`, base `230b005`; 132 records, 125 distinct; checker pass); [Review](../reviews/K1b/K1b.1.md), F1–F3.  claimed at `2974d3b`; submitted 2026-12-16: [artifact](../artifacts/K1b/K1b.1.md), records `artifacts/K1/records/hyperthyroidism-pregnancy-structured.json` (128 records, 119 distinct; checker pass) |
+| K1b.1 | [Hyperthyroidism](prompts/K1b.1.md) | PLAN, K1a | in-progress | repair 2 (F4) claimed 2026-12-16 at `857e9a4`; [Re-review](../reviews/K1b/K1b.1.md) F4. Repair 1 submitted 2026-12-16 ([artifact §13](../artifacts/K1b/K1b.1.md), claim `1d013a1`, base `230b005`; 132 records, 125 distinct; checker pass); [Review](../reviews/K1b/K1b.1.md), F1–F3.  claimed at `2974d3b`; submitted 2026-12-16: [artifact](../artifacts/K1b/K1b.1.md), records `artifacts/K1/records/hyperthyroidism-pregnancy-structured.json` (128 records, 119 distinct; checker pass) |
 | K1b.2 | [Gestational diabetes](prompts/K1b.2.md) | K1b.1 | queued | — |
 | K1b.3 | [UTI](prompts/K1b.3.md) | K1b.2 | queued | — |
 | K1b.4 | [GERD](prompts/K1b.4.md) | K1b.3 | queued | — |
@@ -76,3 +76,5 @@ States and transitions are the Composition ones ([tracker](../TRACKER.md#allowed
 2026-12-16. **K1b.1 repair 1 submitted** for re-review (claim `1d013a1`, base `230b005`). [Artifact §13](../artifacts/K1b/K1b.1.md): F1 three goal pairs and the line 231 regimen split (G22–G25); F2 six `depends-on` edges (three named, three found by audit at 274 and 303); F3 R031 and, by audit, R084 `restates` → `refines`; shares-evidence R023/R054 insufficient in either reading (described, not recorded). Records renumbered without reuse (old R003–R128 → R129–R258, crosswalk §13.2): 132 records (125 distinct), 165 conditions, 25 groups, 15 ambiguity records (7 structural), 3 omissions; checker pass. K1b.2–K1b.8 remain queued.
 
 2026-12-16. **K1b.1 changes-requested** at `712ea96`. [Re-review](../reviews/K1b/K1b.1.md) closes F1–F3 and requests a source attribution correction in R183 and §13.6 (F4). K1b.2 stays queued.
+
+2026-12-16. **K1b.1 repair 2 claimed**: in-progress on `feat/ppl-composition-workstream` at re-review commit `857e9a43` (clean tree; `check-batches.py` 0 errors, `--next` "repair K1b.1"), under Composition EXECUTE §9. Scope: re-review F4 only (R183 ambiguity wording and artifact §13.6 source attribution); F1–F3 closed. K1b.2–K1b.8 remain queued.
