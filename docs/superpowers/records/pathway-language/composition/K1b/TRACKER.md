@@ -35,7 +35,7 @@ Every [manifest](../../corpus/manifest.json) entry exactly once. Line counts are
 
 | ID | Prompt | Requires | State | Evidence / review |
 |---|---|---|---|---|
-| PLAN | [Subdivision planning](README.md) | K1a | changes-requested | [Planning record](../artifacts/K1b/PLAN.md); [Review](../reviews/K1b/PLAN.md) F1–F4 |
+| PLAN | [Subdivision planning](README.md) | K1a | in-progress | [Planning record](../artifacts/K1b/PLAN.md); [Review](../reviews/K1b/PLAN.md) F1–F4; repair claimed 2026-12-16 at `d179fe9` |
 | K1b.1 | [Hyperthyroidism](prompts/K1b.1.md) | PLAN, K1a | queued | — |
 | K1b.2 | [Gestational diabetes](prompts/K1b.2.md) | K1b.1 | queued | — |
 | K1b.3 | [UTI](prompts/K1b.3.md) | K1b.2 | queued | — |
@@ -52,3 +52,5 @@ States and transitions are the Composition ones ([tracker](../TRACKER.md#allowed
 2026-12-16. K1b subdivided under owner authorization [D-K1b-1](../DECISIONS.md#4-raised-decisions) (planning only) from `7be2e3c` (K0 and K1a accepted; K1b ready and unclaimed; K1c–K9 queued). Subdivision planning in review. K1b.1–K1b.8 queued. No source extracted.
 
 2026-12-16. **PLAN changes-requested** at `2df4b11` ([review](../reviews/K1b/PLAN.md)). Repair consolidation scope, blocker handoff, serial dispatch and self-test state isolation. All batches remain queued.
+
+2026-12-16. **PLAN repair claimed**: in-progress at review commit `d179fe92` (clean tree), under Composition EXECUTE §9. Repairing review F1 (scope per work type), F2 (blocker handoff), F3 (serial dispatch and reopening) and F4 (self-test independent of live state). K1b.1–K1b.8 remain queued.
