@@ -12,8 +12,10 @@
 #   git diff --check, check-protected, check-pack). The run must not change `git status` of the repository.
 #
 # <node-bin-dir> must contain an executable `node`, which must be the `node` the run uses.
-# <out-dir> must resolve (physically, symbolic links followed) outside the repository, and must not exist
-#   or be an empty, non-link directory. It is validated before anything is created or written.
+# <out-dir> must lie outside the repository: no existing ancestor of its resolved path (symbolic links followed)
+#   may be the repository root by filesystem identity (device, inode), whatever its spelling. It must not exist
+#   or be an empty, non-link directory whose listing succeeded. It is validated before anything is created or
+#   written, and summary.txt is created only if it does not already exist.
 # summary.txt holds only deterministic lines (no paths or times).
 # Exit / RESULT reason: 0 pass; 1 `check` (a check failed); 2 `build` (stopped before any check);
 #   3 `harness` (invalid arguments, setup failure, a failed Git or copy operation, historical output not
@@ -42,12 +44,33 @@ REPO=$(git rev-parse --show-toplevel) || early "not inside a Git repository"
 REPO=$(phys "$REPO") || early "cannot resolve the repository root"
 
 # >>> F1: physical containment, checked before anything is created or truncated
-OUT=$(phys "$OUT_ARG") || early "cannot resolve out-dir"
-case "$OUT/" in "$REPO"/*) early "out-dir resolves inside the repository: $OUT";; esac
+# >>> F1a: containment by filesystem identity, not by path spelling (a case-insensitive filesystem gives one
+#   directory several spellings, even after realpath). Prints the resolved path, or the refusal and exit 1.
+#   Only a component that does not exist yet (ENOENT) is skipped; any other stat error fails closed.
+OUT=$(python3 -I -c '
+import os, sys
+def refuse(m): print(m); sys.exit(1)
+try: root = os.stat(sys.argv[1])
+except OSError as e: refuse(f"cannot establish the identity of the repository root: {e}")
+out = p = os.path.realpath(sys.argv[2])
+while True:
+    try:
+        s = os.stat(p)
+        if (s.st_dev, s.st_ino) == (root.st_dev, root.st_ino):
+            refuse(f"out-dir resolves inside the repository: {out} ({p} is the repository root)")
+    except FileNotFoundError: pass
+    except OSError as e: refuse(f"out-dir identity check failed: cannot establish the identity of {p}: {e}")
+    if os.path.dirname(p) == p: break
+    p = os.path.dirname(p)
+print(out)' "$REPO" "$OUT_ARG") && [ -n "$OUT" ] || early "${OUT:-out-dir identity check failed without a message}"
+# <<< F1a
 if [ -L "$OUT_ARG" ]; then early "out-dir is a symbolic link: $OUT_ARG"; fi
 if [ -e "$OUT" ]; then
   [ -d "$OUT" ] || early "out-dir exists and is not a directory: $OUT"
-  [ -z "$(ls -A "$OUT")" ] || early "out-dir is not empty: $OUT"
+  # >>> F1b: empty only if the listing itself succeeded (hidden entries and links count as contents)
+  entries=$(LC_ALL=C ls -A -- "$OUT" 2>&1) || early "out-dir listing failed (ls exit $?): ${entries:-no output}"
+  # <<< F1b
+  [ -z "$entries" ] || early "out-dir is not empty: $OUT"
 fi
 mkdir -p "$OUT" || early "cannot create out-dir: $OUT"
 [ "$(phys "$OUT")" = "$OUT" ] || early "out-dir changed while being created: $OUT"
@@ -55,7 +78,7 @@ mkdir -p "$OUT" || early "cannot create out-dir: $OUT"
 
 D=docs/superpowers/records/pathway-language; P=$D/provider-assessment-loop/artifacts; K=$D/composition
 R7OUT=("$P/R7/baseline.json" "$P/R7/repair-checks.json")
-SUM=$OUT/summary.txt; : >"$SUM"
+SUM=$OUT/summary.txt; ( set -C; : >"$SUM" ) 2>/dev/null || early "cannot create a new summary file: $SUM"
 TMP=$(mktemp -d); W=$TMP/wt
 say(){ echo "$*" | tee -a "$SUM"; }
 stop(){ say "RESULT: fail reason=$1${2:+ ($2)}"; exit "$3"; }
@@ -98,7 +121,7 @@ r7changes
 say "historical R7 outputs differing from committed: $(echo $changed)"
 must "copy of the R7 baseline evidence" cp "$W/${R7OUT[0]}" "$H/r7-baseline.json"
 must "copy of the R7 repair-checks evidence" cp "$W/${R7OUT[1]}" "$H/r7-repair-checks.json"
-git -C "$W" diff --stat >"$OUT/hist-r7-drift.log"
+git -C "$W" diff --stat >"$OUT/hist-r7-drift.log" || stop harness "git diff --stat failed for the historical worktree (exit $?)" 3
 [ "$CONTROL" = unrestored ] || must "restoration of the R7 outputs" git -C "$W" checkout -- "${R7OUT[@]}"
 gstatus "$W" "historical worktree" dirty
 [ -z "$dirty" ] || { echo "$dirty" >"$OUT/hist-dirty.log"; stop harness "historical output not restored: $(echo "$dirty" | wc -l) path(s)" 3; }
