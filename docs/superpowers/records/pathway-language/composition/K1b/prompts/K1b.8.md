@@ -50,11 +50,11 @@ All eight records files, every batch artifact and review, the K1a artifact and r
 
 ## Scope
 
-Write only `artifacts/K1b.md`, `artifacts/K1/missing-information.md`, the K1b.8 and parent tracker rows with their log entries, and `D-K1b-n` rows if raised. Never edit a records file. A defect in a batch's records is reported for that batch to be reopened ([README §6](../README.md#6-transitions) rule 9): stop with a blocking-limitation request naming the batch and the evidence. Do not build the capability matrix, frequency or co-occurrence analysis, or rank sections (K1c).
+Write only `artifacts/K1b.md`, `artifacts/K1/missing-information.md`, the K1b.8 and parent tracker rows with their log entries, and `D-K1b-n` rows if raised. Never edit a records file. A defect in a batch's records is reported for that batch to be reopened ([README §6](../README.md#6-transitions) rule 9). Stop with a blocked submission ([EXECUTE §7](../EXECUTE.md#7-stop-conditions-and-blocked-submissions)): the `## Blocker` section goes in `artifacts/K1b.md` and names the batch and the evidence. `missing-information.md` is then not required. Do not build the capability matrix, frequency or co-occurrence analysis, or rank sections (K1c).
 
 ## Checks
 
-Every row of [EXECUTE §6](../EXECUTE.md#6-verify) applied to all eight records files, plus `check-batches.py` with K1b.8 `in-progress` and later `in-review`. Negative controls:
+Every row of [EXECUTE §6](../EXECUTE.md#6-verify) applied to all eight records files, plus `check-batches.py` with K1b.8 `in-progress` and later `in-review`, and `check-batches.py --scope K1b.8 <claim base> HEAD` (consolidation scope, [README §6.1](../README.md#61-work-types-and-change-scope)). Negative controls:
 - the consolidation checks you script (if any) each catch one injected fault on a disposable copy: a missing file, a duplicate prefix and a count mismatch;
 - `--controls` is not rerun per batch.
 
@@ -64,7 +64,7 @@ Every row of [EXECUTE §6](../EXECUTE.md#6-verify) applied to all eight records 
 
 ## Stop conditions
 
-[EXECUTE §7](../EXECUTE.md#7-stop-conditions), and any batch defect found by consolidation (above).
+[EXECUTE §7](../EXECUTE.md#7-stop-conditions-and-blocked-submissions), and any batch defect found by consolidation (above).
 
 ## Handoff report
 

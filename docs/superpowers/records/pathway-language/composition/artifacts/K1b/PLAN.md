@@ -146,3 +146,135 @@ The parent K1b row is derived from K1b.8 ([README §5](../../K1b/README.md#5-par
 **After planning acceptance (K1b.1 ready):**
 
 > Execute the next eligible K1b batch under composition/K1b/EXECUTE.md.
+
+## Repair 1 — 2026-12-16 (review F1–F4)
+
+Repair of the [planning review](../../reviews/K1b/PLAN.md) (changes-requested at `2df4b11`, review commit `d179fe9`), claimed at `57048f4` under Composition EXECUTE §9. The review and §§1–9 above are preserved; where this section differs from them, this section governs. Planning only: no source was extracted, no record created, and the K1a method, pilot, corpus, cases and accepted decisions are unchanged.
+
+### R1. Reproduction (before any change)
+
+Each finding was reproduced on disposable copies of `composition/` plus the sibling corpus, using the `2df4b11` checker and synthetic tracker states:
+
+| Finding | Start state | Transition or mutation | Expected | Actual (2df4b11) |
+|---|---|---|---|---|
+| F1 | the K1b.8 required diff (`artifacts/K1b.md`, `artifacts/K1/missing-information.md`, `K1b/TRACKER.md`, `TRACKER.md`), and a planning-repair diff | apply REVIEW §1's allowed-file list | both allowed | both outputs, and four planning files, fall outside the list (blocking); the checker had no scope mode |
+| F2 | PLAN accepted with a review | K1b.1 `in-review` with no records file (an early blocker) | a reviewable blocker | exit 1: `K1b.1 is in-review but its records file is missing`; no blocker path existed |
+| F3 | PLAN accepted; K1b.1 queued | K1b.2 accepted (linked review, file), K1b.3 ready | rejected | exit 0, 0 errors; `eligible()` = `['K1b.3']` |
+| F3 | PLAN accepted; K1b.1 queued | K1b.2 `changes-requested` | rejected | exit 0, 0 errors |
+| F3 | T5 | two repairs | one eligible | T5 asserted `eligible(st) == ["K1b.1", "K1b.3"]` |
+| F4 | PLAN accepted with a review, K1b.1 ready (valid; plain check exit 0) | `--self-test` | exit 0 | exit 1: three pre-acceptance mutations now valid; "two batches in progress" and "premature consolidation" have no anchor |
+| F4 | the actual changes-requested trackers at `d179fe9` | `--self-test` | exit 0 | exit 1: the same two missing-anchor failures |
+
+### R2. Previous and corrected behaviour
+
+| Finding | Previous | Corrected | Files | Tests |
+|---|---|---|---|---|
+| F1 | one extraction file list applied to every review | three work types with their own inputs, outputs, tracker rows, checks, review, stop conditions and evidence ([README §6.1](../../K1b/README.md#61-work-types-and-change-scope)). `--scope ID BASE [TARGET]` checks a submission. K1b.8 may write both outputs; all eight records files are read-only. A planning repair may change many planning files | README §6.1, REVIEW §1 and "K1b.8 and the parent", EXECUTE §§6, 8, prompts/K1b.8, check-batches.py `scope_errors`, `scope_cli` | 21 `scope` controls |
+| F2 | an in-review batch had to have records, so an early blocker could not be handed over | a blocked submission: `in-review` plus `blocker requested` in the row, and a `## Blocker` section with ten required fields. Records are not required and are never fabricated. The submission is never accepted, never satisfies a successor or consolidation, and never counts as complete. The reviewer confirms, rejects or requests a bounded repair (`blocker confirmed`/`blocker rejected`/`changes-requested`). The method-repair lifecycle is README §7 steps 1–10. The lock is enforced only while K1a is accepted, and is updated only by the K1a re-acceptance review. Pre-claim errors do not block the repair whose subject they are | README §6 rules 6, 10 and §7, EXECUTE §§1, 6, 7, REVIEW §5 "Blocked submissions", ARTIFACT-TEMPLATE `## Blocker`, prompts K1b.1–K1b.8 stop conditions, check-batches.py `invariants` (files/blocker) | 15 `F2` controls, lifecycle 8 and 9 |
+| F3 | prerequisites checked only for ready/in-progress; two repairs eligible | for every state beyond `queued`, each earlier batch must be **currently accepted** (row accepted, linked review, last verdict accepted, not blocked) or **reopened** (an accepted verdict followed by `reopened` with a Reason, plus `reopened` in the row). `ready` and K1b.8 (`ready`/`in-progress`/`in-review`/`accepted`) need every earlier batch currently accepted. A later repair cannot run while an earlier one waits. Dispatch (`--next`) gives exactly one action: K0/K1a first, then an active claim, then the earliest row needing action. Unaffected accepted batches stay accepted. Reopening during consolidation sets K1b.8 `changes-requested` instead of `queued` | README §5, §6 rules 1, 2, 5, 9, 10, top-level EXECUTE §1.5 and REVIEW "Current", check-batches.py `invariants` (serial, repair-order, consolidation, k1c), `next_action`, `claimable` | 18 `F3` controls, lifecycle 1–13 |
+| F4 | mutations were text replacements on the live tracker | (A) a positive check of the real pack; (B) fixtures generated from structured state (`build`): trackers, reviews, records, artifacts and outputs are written from a state dictionary, with only planning files copied. Each mutation starts from a fixture that is first shown valid, asserts its own setup (anchor exactly once, else "fixture setup failed"), and must produce its expected diagnostic. An unexpected exception fails the control. `--lifecycle` builds the 13 states as complete packs and runs the copied checker's full self-test in each | check-batches.py `build`, `self_test`, `lifecycle_run`, `run_control`, `expect`, `valid` | 25 `planning` controls, lifecycle 1–13 |
+
+### R3. Final transition rules
+
+README §6 rules 1–10 and §6.1, README §7 steps 1–10, EXECUTE §§1, 7 and REVIEW §§1, 5 are the rules. The state invariants enforced by `check-batches.py` are:
+- no skipped row;
+- nothing beyond `queued` before PLAN is accepted;
+- at most one `in-progress` and one `ready` row;
+- no `ready`/`in-progress` row while K1a is not accepted, or while another row is in repair or in progress;
+- `accepted` only with current acceptance; `changes-requested` only with a linked returning verdict;
+- `reopened` only after an acceptance;
+- `blocker requested` only in review;
+- the serial chain, repair order and consolidation gate;
+- records, artifacts and outputs only in claimed states, and required in completed submissions;
+- a complete `## Blocker` section in blocked submissions;
+- the parent derived from K1b.8;
+- K1c gated on parent and K1b.8 acceptance.
+
+### R4. Lifecycle results
+
+`check-batches.py --lifecycle`: all 13 states pass. In each, the plain check exits 0, `--next` prints the expected single action, and the copied checker's full self-test exits 0 (102 controls each).
+
+| # | State | Next action | Waits for |
+|---|---|---|---|
+| 1 | planning in review | review PLAN | reviewer |
+| 2 | planning changes-requested | repair PLAN | executor |
+| 3 | planning repair in progress | continue PLAN (active claim) | executor |
+| 4 | planning accepted, K1b.1 ready | claim K1b.1 | executor |
+| 5 | K1b.1 in progress | continue K1b.1 | executor |
+| 6 | K1b.3 in review | review K1b.3 | reviewer |
+| 7 | K1b.3 changes-requested | repair K1b.3 | executor |
+| 8 | K1b.3 blocked submission, no records | review K1b.3 (blocker confirmation) | reviewer |
+| 9 | K1a repair in progress, method files edited, lock pending | continue K1a (active claim) | K1a executor, then K1a reviewer (lock update, revalidation list) |
+| 10 | four accepted, K1b.5 ready | claim K1b.5 | executor |
+| 11 | seven accepted, K1b.8 ready | claim K1b.8 | executor |
+| 12 | K1b.8 in review | review K1b.8 (parent review) | reviewer |
+| 13 | parent accepted, K1c ready | continue with K1c at top level | top-level executor |
+
+An `awaiting-decision` row prints `wait: decision for <ID>`, which waits for the owner (control "K1b.1 awaiting-decision" and rule 7).
+
+### R5. Controls
+
+`check-batches.py --self-test`: 102/102 pass.
+- **Real pack:** 2 controls (0 errors; one next action).
+- **Lifecycle:** 13 states.
+- **State:** 43 controls:
+  - F3: 18, including every case the review listed and the requested set (illegal skips; missing, unlinked and superseded reviews; a never-accepted row labelled reopened; an empty review; a legitimate reopening after four acceptances; two repairs with only the earliest eligible; a later repair claimed during an earlier one; reopening during consolidation; re-acceptance and resumption; premature parent; premature K1c; normal completion);
+  - F2: 15 (a blocker with no records and one after partial work; a missing section, field or source; a completed submission without records; a blocked submission accepted; a blocked batch unlocking its successor; a K1b.8 blocker; a confirmed method defect giving K1a priority; a claim during the K1a repair; a rejected blocker; method-lock and source-hash failures; revalidation after K1a re-acceptance; recovery complete);
+  - 10 other invariants.
+- **Planning content:** 1 base plus 24 mutations (inventory, prompts, bypass and cycle, the consolidation prompt's outputs, an unauthorized K1a method change, case ownership, the criteria, D-K1b-1, the README table, records, a missing row).
+- **Scope:** 21 controls:
+  - valid diffs: planning repair, extraction, extraction repair round, blocked extraction, consolidation with both outputs, blocked consolidation;
+  - negative controls: consolidation editing an accepted record or the pilot; a missing consolidation output; consolidation changing an extraction row; extraction editing another batch's records; an unauthorized K1a method change by extraction or planning; `CASES.md`; another row; the parent row; the lock table; the inventory; missing records; a review edit; a file outside the pack.
+
+### R6. Fault injection
+
+Each fault was applied to the checker inside a disposable copy of `composition/` and the corpus. Each anchor was confirmed to occur exactly once before replacement, and the copied checker's `--self-test` was run. The real checker was never edited for a fault: its sha256 was recorded before the runs and verified `OK` after (`sha256sum -c`).
+
+| Fault | Exit | Detecting control(s) and reason |
+|---|---|---|
+| 1 extraction-only consolidation scope | 1 | scope "valid consolidation with both outputs": may not change `missing-information.md`, `TRACKER.md`; "valid blocked consolidation" |
+| 2 records required for an early blocker | 1 | lifecycle 8 and "F2 blocker before any records file exists": `files: K1b.3 is in-review as a completed submission but its records file is missing` |
+| 3 completed batch without records permitted | 1 | "F2 completed submission without its records file": no `files:` error |
+| 4 blocked batch unlocks its successor | 1 | "F2 blocked batch unlocking its successor" (no `serial:`), "F2 blocked submission marked accepted" (no `accept:`) |
+| 5 prerequisite bypass restored | 1 | "F3 K1b.1 queued, K1b.2 changes-requested", "F3 K1b.1 awaiting-decision, K1b.2 in review": no `serial:` |
+| 6 two eligible repairs | 1 | "F3 two required repairs", "reopening during consolidation", "after K1a re-acceptance": claimable has two rows |
+| 7 never-accepted vs reopened removed | 1 | "F3 never-accepted predecessor labelled reopened", "… empty review file": no `reopen:` |
+| 8 premature consolidation | 1 | "F3 consolidation claimed while K1b.3 is reopened": no `consolidation:` |
+| 9 premature K1c | 1 | "F3 premature K1c": no `k1c:` |
+| 10 live-state-dependent fixtures | 1 | 41 controls, starting with lifecycle 1, 2 and 4: the next action follows the live tracker (`continue PLAN`), not the fixture |
+
+### R7. Verification
+
+On the repaired tree:
+
+| Check | Result |
+|---|---|
+| `check-batches.py` | 0 errors |
+| `check-batches.py --next` | `continue PLAN (active claim)` before this commit; `review PLAN` after it |
+| `check-batches.py --self-test` | 102/102 controls pass |
+| `check-batches.py --lifecycle` | all 13 states pass |
+| `check-batches.py --scope PLAN 57048f4 HEAD` | 0 errors |
+| `check-pack.py`, `--self-test` | 0 errors, all controls passed (links and anchors included) |
+| `check-batches.py --controls` on the GBS pilot | all applicable controls behaved as intended |
+| `check-records.py --corpus-hashes` | pass (0 problems) |
+| `check-records.py` on the pilot | pass (0 problems) |
+| `check-records.py --self-test` | 89/89 |
+| `check-protected.js` | 450 protected files, 0 problems |
+| `git diff --check`, `ppl-whitespace.sh` | clean |
+
+`git diff d179fe9 -- artifacts/K1 ../corpus CASES.md` is empty, and `check-batches.py` confirms the five method-lock hashes. The source assignments, prefixes and hashes in the inventory are unchanged. The case ownership (K-012–014 → K1b), the four original K1b criteria and D-K1b-1 are confirmed by the checker. The earlier review records are unchanged.
+
+### R8. Limitations and decisions for review
+
+1. The checker cannot prove reviewer independence or the truth of a verdict. It checks that the verdict exists, is linked and is the last one; REVIEW §1 governs independence.
+2. `--scope` checks executor submissions. Reviewer commits (verdicts, promotion, reopening, the lock update) are governed by REVIEW §5, not by a scope check. A planning repair that adds rows (an approved README §8 split) would need the scope table extended in that repair.
+3. The serial rule is strictly sequential. A later in-progress or in-review batch finishes its cycle after an earlier batch is reopened (rule 9), but dispatch takes the earlier repair first.
+4. **Decision for review:** when consolidation exposes a defect, K1b.8 now goes to `changes-requested` instead of back to `queued` (README §6 rule 9). This keeps its review history and the parent derivation consistent. A K1b.8 blocker submission is how the consolidator reports such a defect.
+5. **Decision for review:** while K1a is not accepted, a method-lock difference is not an error. Rule 5 prevents batch work in that state, and the K1a re-acceptance review must update the lock or the check fails again.
+6. Fixtures copy the current planning files (README, prompts, CASES, DECISIONS, `prompts/K1b.md` and the method files) from the pack they run in. They do not depend on the tracker state or review history. A deliberate change to those planning files is checked by the real-pack positive control.
+
+No owner decision is required.
+
+### R9. Re-review handoff
+
+> Re-review the K1b subdivision planning repair under docs/superpowers/records/pathway-language/composition/K1b/REVIEW.md §6 against the findings in reviews/K1b/PLAN.md. Target: the repair commit on feat/ppl-composition-workstream; claim base 57048f4. Append the verdict to reviews/K1b/PLAN.md. Do not execute any batch.

@@ -8,7 +8,12 @@ Composition [EXECUTE.md](../EXECUTE.md) applies in full (claim, blockers, decisi
 
 ## 1. Find the batch
 
-Fetch `origin`. Read the [batch tracker](TRACKER.md) and the [Composition tracker](../TRACKER.md) on the latest pushed branch. Apply the dispatch rule ([README §6](README.md#6-transitions) rule 1). Never rely on a status reported in chat. Run `python3 docs/superpowers/records/pathway-language/composition/K1b/check-batches.py` before claiming; a failure is a planning defect, and you stop.
+Fetch `origin`. Read the [batch tracker](TRACKER.md) and the [Composition tracker](../TRACKER.md) on the latest pushed branch. Apply the dispatch rule ([README §6](README.md#6-transitions) rule 1); `check-batches.py --next` prints it. Never rely on a status reported in chat. Run `python3 docs/superpowers/records/pathway-language/composition/K1b/check-batches.py` before claiming:
+
+- **0 errors:** claim the item `--next` names, and only that item.
+- **Errors, and the next action is a batch:** do not claim it. Report the errors as a planning defect (the reviewer returns PLAN for repair) and stop.
+- **Errors, and the next action is a PLAN or K1a repair whose subject is those errors:** claim the repair anyway and name the errors in the claim entry. A defect in the planning machinery must not block its own repair. The repair must end with 0 errors.
+- **A source-hash or method-lock error:** stop and report it as a blocker (§7). Never update a pinned hash yourself.
 
 ## 2. Claim
 
@@ -60,15 +65,16 @@ Run from the repository root (`$K` = `docs/superpowers/records/pathway-language/
 | Checker self-test | `python3 -I $K/artifacts/K1/check-records.py --self-test` | 89/89 |
 | Negative controls on this batch's records | `python3 -I $K/K1b/check-batches.py --controls <records>` | each applicable control fails with its code; the unmodified copy passes; not-applicable controls are named with a reason |
 | Batch pack | `python3 $K/K1b/check-batches.py` | 0 errors |
+| Change scope | `python3 $K/K1b/check-batches.py --scope K1b.n <claim base> HEAD` | 0 errors ([README §6.1](README.md#61-work-types-and-change-scope)) |
 | Composition pack | `python3 $K/check-pack.py` | 0 errors |
 | Protected inputs | `node $K/artifacts/K0/check-protected.js` | 0 problems |
 | Whitespace | `git diff --check`; `bash .github/scripts/ppl-whitespace.sh` | clean |
 
-Record exact commands and results. No Node package suite is needed (documentation-only, Composition EXECUTE §5).
+Record exact commands and results. A blocked submission runs the checks that still apply (always `--corpus-hashes`, `check-batches.py`, `--scope`, `check-pack.py`, protected inputs, whitespace) and names each check it could not run, with the reason. No Node package suite is needed (documentation-only, Composition EXECUTE §5).
 
-## 7. Stop conditions
+## 7. Stop conditions and blocked submissions
 
-Stop and set the batch `in-review` with a blocking-limitation request (or `awaiting-decision` for an owner question) when any of these occurs:
+Stop when any of these occurs. Submit the batch for blocker confirmation (below), or set it `awaiting-decision` for an owner question:
 - the source hash differs from the inventory;
 - any method-lock hash differs;
 - the pilot or an earlier accepted record file fails the checker;
@@ -78,6 +84,24 @@ Stop and set the batch `in-review` with a blocking-limitation request (or `await
 
 Do not fake partial success: a batch is complete only when every line of its source is covered.
 
+**Blocked submission** ([README §6](README.md#6-transitions) rule 6):
+1. Set the row `in-review` and add `blocker requested` to its evidence cell.
+2. Add a `## Blocker` section to the batch artifact (K1b.8: `artifacts/K1b.md`) with every field below, as `- **Field:** value` lines. `check-batches.py` requires each one:
+   - **Batch:** the batch ID;
+   - **Source:** the manifest file in backticks (K1b.8: all eight care-plan sources);
+   - **Blocker:** the exact blocker;
+   - **Location:** file and lines, or the check and its output;
+   - **Evidence:** the minimal reproducible evidence (excerpt, command and output);
+   - **Provision:** the PROTOCOL, schema, README or EXECUTE rule that stops the work;
+   - **Completed:** the work completed;
+   - **Incomplete:** the work not completed;
+   - **Affects:** whether K1a, the GBS pilot or earlier accepted batches are affected, and which;
+   - **Recovery:** the proposed recovery (K1a repair, owner decision, corpus correction, PLAN repair, rejection and completion).
+3. Leave partial records as they are, or absent. Do not create placeholder records. Do not weaken or bypass a check.
+4. Run `check-batches.py` and `--scope`. Commit and push.
+
+The submission waits for the reviewer's confirmation (REVIEW §5); it never unlocks a successor.
+
 ## 8. Commit, hand off, stop
 
-Commit the records file, the batch artifact, the batch row and its log entry (`docs: execute K1b.n …`). The description carries the full outcome report (counts, checks, findings, open decisions, tracker change, next handoff), per the repository CLAUDE.md. Push. Set the row `in-review`, never `accepted`. Report the commit, artifact, counts, checks and decisions, then stop. The next step is independent review under [REVIEW.md](REVIEW.md); do not start the next batch.
+Commit the files your work type allows ([README §6.1](README.md#61-work-types-and-change-scope)): for an extraction, the records file, the batch artifact, the batch row and its log entry (`docs: execute K1b.n …`). The description carries the full outcome report (counts, checks, findings, open decisions, tracker change, next handoff), per the repository CLAUDE.md. Push. Set the row `in-review`, never `accepted`. Report the commit, artifact, counts, checks and decisions, then stop. The next step is independent review under [REVIEW.md](REVIEW.md); do not start the next batch.

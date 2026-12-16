@@ -60,7 +60,7 @@ Every row of [EXECUTE §6](../EXECUTE.md#6-verify), including `check-batches.py 
 
 ## Stop conditions
 
-[EXECUTE §7](../EXECUTE.md#7-stop-conditions). A method limitation follows [README §7](../README.md#7-methodology-defects); a request to split the source follows [README §8](../README.md#8-further-subdivision-of-a-large-source).
+[EXECUTE §7](../EXECUTE.md#7-stop-conditions-and-blocked-submissions): stop with a blocked submission (no placeholder records). A method limitation follows [README §7](../README.md#7-methodology-defects); a request to split the source follows [README §8](../README.md#8-further-subdivision-of-a-large-source).
 
 ## Handoff report
 

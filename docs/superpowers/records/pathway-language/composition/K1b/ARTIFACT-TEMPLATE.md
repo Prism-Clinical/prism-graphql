@@ -1,6 +1,6 @@
 # K1b.n — <source title> (`<manifest file>`)
 
-Status requested: in-review / awaiting-decision (never "accepted").
+Status requested: in-review (completed or blocked) / awaiting-decision (never "accepted").
 Batch: K1b.n. Source: `<file>` SHA-256 `<hash>` (equals the inventory). Prefix: `<PREFIX>`. Records: `artifacts/K1/records/<stem>.json`.
 Base commit: <full SHA at claim>. Claim commit: <SHA>. Date: <YYYY-MM-DD>. Method: PROTOCOL.md r2, `k1-records/2`, method-lock hashes verified.
 
@@ -76,4 +76,19 @@ Each EXECUTE §6 check: command, result. The `--controls` output verbatim. Check
 
 ## 12. Handoff
 
-Independent review under K1b/REVIEW.md. Next batch stays queued until this batch is accepted.
+Independent review under K1b/REVIEW.md. The next batch stays queued until this batch is accepted.
+
+## Blocker
+
+Only in a blocked submission (EXECUTE §7). The row's evidence cell then contains `blocker requested`, and sections 2–11 describe only the work completed. Each field is one line; `check-batches.py` requires all ten:
+
+- **Batch:** K1b.n
+- **Source:** `<manifest file>`
+- **Blocker:** <the exact blocker>
+- **Location:** <file and lines, or check and output>
+- **Evidence:** <minimal reproducible evidence>
+- **Provision:** <the rule that stops the work>
+- **Completed:** <work completed>
+- **Incomplete:** <work not completed>
+- **Affects:** <K1a, the GBS pilot or earlier accepted batches affected, or none>
+- **Recovery:** <proposed recovery>

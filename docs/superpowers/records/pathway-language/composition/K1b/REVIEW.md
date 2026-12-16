@@ -4,18 +4,26 @@ The owner instruction can be as short as:
 
 > Review the current K1b batch under composition/K1b/REVIEW.md.
 
-"Current" is the first `in-review` row in the [batch tracker](TRACKER.md), after any top-level slice before K1b that is in review. Composition [REVIEW.md](../REVIEW.md) §§1–2 and §§4–6 apply (independence, target commit, findings, verdicts, history). The reviewer never executed the batch and does not repair it.
+"Current" is the review that `check-batches.py --next` names ([README §6](README.md#6-transitions) rule 1). Composition [REVIEW.md](../REVIEW.md) §§1–2 and §§4–6 apply (independence, target commit, findings, verdicts, history). The reviewer never executed the batch and does not repair it.
 
 ## 1. Target and baseline
 
-Fetch. Record the target commit and the batch's claim base. Run `git diff --stat <base>..<target>`. The diff may touch only:
-- the batch's records file;
-- `artifacts/K1b/K1b.n.md`;
-- the batch tracker row and its log entry;
-- the parent tracker row, if K1b.8's state changed;
-- `DECISIONS.md` rows the batch raised.
+Fetch. Record the target commit and the claim base of the round. Identify the work type and the kind of submission:
+- **completed:** no `blocker requested` in the row;
+- **blocked:** `blocker requested` in the row, with a `## Blocker` section in the artifact.
 
-Anything else is blocking. Then run every check in the batch [EXECUTE §6](EXECUTE.md#6-verify) yourself and compare with the artifact.
+Then run:
+
+```
+python3 -I docs/superpowers/records/pathway-language/composition/K1b/check-batches.py --scope <ID> <claim base> <target>
+```
+
+Any scope error is blocking. The allowed files differ by work type ([README §6.1](README.md#61-work-types-and-change-scope)):
+- an extraction changes only its records file, its artifact, its row and log entry, and decisions it raised;
+- K1b.8 writes `artifacts/K1b.md` and `artifacts/K1/missing-information.md` and changes the K1b.8 and parent rows. All eight records files are read-only;
+- a planning repair may change many planning files (§6).
+
+Then run every check in [EXECUTE §6](EXECUTE.md#6-verify) that applies to the submission yourself, and compare with the artifact. For a blocked submission, go to §5 "Blocked submissions" after the checks; §§2–4 apply only to the work it completed.
 
 ## 2. Sample (not chosen by the executor)
 
@@ -70,22 +78,45 @@ Write `reviews/K1b/K1b.n.md` (K1b.8: `reviews/K1b.md`) with:
 - the targeted-review results;
 - findings in Composition REVIEW §4 form (severity, location, reproduction, actual vs expected, violated rule);
 - what was not checked;
-- one verdict line: `**Verdict — accepted**`, `**Verdict — changes-requested**`, `**Verdict — awaiting-decision**` (naming the `D-K1b-n`) or `**Verdict — blocking limitation confirmed**`.
+- one verdict line, appended below any earlier rounds, which are preserved:
+  - `**Verdict — accepted**`;
+  - `**Verdict — changes-requested**`;
+  - `**Verdict — awaiting-decision**` (naming the `D-K1b-n`);
+  - `**Verdict — blocker confirmed**`;
+  - `**Verdict — blocker rejected**`;
+  - `**Verdict — reopened** Reason: …` (README §6 rule 9; only below an earlier acceptance).
+
+  `check-batches.py` reads the **last** verdict line.
 
 Then:
 - **update the trackers:** the batch row and a dated log entry in the batch tracker; the parent row too, if K1b.8 changed (README §5); one line in [reviews/README.md](../reviews/README.md);
 - **on acceptance:** promote the next batch under README §6 rule 2;
-- **on a confirmed method limitation:** follow README §7;
+- **on a blocker:** see "Blocked submissions" below;
 - **on evidence against an accepted batch:** follow README §6 rule 9.
 
 Run `check-batches.py` and `check-pack.py` on the result. Commit (`docs: review K1b.n …`), push, report the next handoff and stop.
 
+### Blocked submissions
+
+Check each `## Blocker` field (EXECUTE §7) against the evidence. Reproduce the evidence yourself (the excerpt at its lines, the command and its output) and read the cited provision. Then record one of three outcomes:
+- **Confirmed.** Write `**Verdict — blocker confirmed**` and set the row `changes-requested`. Replace `blocker requested` in the evidence cell. Then act on the cause:
+  - a method limitation: in the same commit, invalidate K1a (`accepted → changes-requested`, Composition REVIEW §6) and follow README §7;
+  - an owner question: the executor's `D-K1b-n` row, with the batch `awaiting-decision`;
+  - a source-hash failure: a corpus or manifest correction under Composition review, never a local hash edit;
+  - a planning defect: return PLAN for repair;
+  - a defect in an accepted batch, found by K1b.8: reopen that batch under README §6 rule 9.
+- **Rejected.** Write `**Verdict — blocker rejected**`, give the reason the method or plan already covers the case, and set the row `changes-requested`. Replace `blocker requested`. The executor completes the batch in repair mode.
+- **Bounded repair of the submission.** Write `**Verdict — changes-requested**`, for example when evidence is missing or not reproducible. Replace `blocker requested`.
+
+A blocked submission is never accepted, and it never promotes a successor.
+
 ### K1b.8 and the parent
 
-The K1b.8 review is also the parent K1b review. In addition to §§1–4 applied to the consolidation, verify:
+The K1b.8 review is also the parent K1b review. Its scope is the consolidation (§1, README §6.1): no new source, no ninth records file, no extraction artifact path and no extraction-only controls are required. Apply §§3–4 to the consolidated records through the sample, and verify:
 - the original K1b acceptance criteria ([prompts/K1b.md](../prompts/K1b.md)) and the accounting of K-012, K-013 and K-014;
 - that every batch acceptance record exists and matches its batch's current records (`git log` of each records file since its acceptance commit is empty);
-- that consolidation rewrote no accepted record.
+- that consolidation rewrote no accepted record (`--scope K1b.8` passes);
+- that both outputs exist, and that the catalogue covers every `unstated-clinical` record and condition in all eight files.
 
 On acceptance, set K1b.8 and the parent `accepted` in one commit, promote K1c under Composition REVIEW §6, and stop. A defect in a batch's records reopens that batch (README §6 rule 9), never a fix by the consolidator.
 
@@ -100,6 +131,7 @@ When the batch tracker's PLAN row is `in-review`, review the subdivision (no bat
 5. the parent/child rule (README §5) cannot produce two eligible batches or a deadlock (including a K1a repair while the parent is `in-progress`);
 6. the K1b acceptance criteria, K-012–K-014 ownership and the K1c gate are unchanged;
 7. the K1a method is locked unchanged and the lessons are carried;
-8. `check-batches.py` and `--self-test` pass, `check-pack.py` and `--self-test` pass, and at least one injected fault per checked invariant is caught (reuse or extend the self-test mutations).
+8. `check-batches.py`, `--self-test` and `--lifecycle` pass; `check-pack.py` and its `--self-test` pass; `--scope PLAN <claim base> <target>` passes; and at least one injected fault per checked invariant is caught (reuse or extend the self-test controls);
+9. the work-type rules (README §6.1), the blocker path (rule 6, §7) and dispatch (rule 1) give exactly one next action in every lifecycle state, and say explicitly where a state waits for a reviewer or the owner.
 
-Record the verdict in `reviews/K1b/PLAN.md` and set the PLAN row. On acceptance, promote K1b.1 to `ready` (README §6 rule 2) and stop; do not execute it.
+Record the verdict in `reviews/K1b/PLAN.md`: append a new dated round and preserve the earlier ones. Then set the PLAN row. On acceptance, promote K1b.1 to `ready` (README §6 rule 2) and stop; do not execute it.
