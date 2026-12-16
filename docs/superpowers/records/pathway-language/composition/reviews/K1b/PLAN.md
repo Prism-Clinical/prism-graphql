@@ -64,3 +64,15 @@ Distinguish initial planning from a documented reopening of an accepted PLAN. Pr
 Both pack checks and self-tests passed on the target. The 13 lifecycle cases passed, each with 102 self-test controls. GBS record controls, corpus hashes, K1a self-test (89/89), protected inputs (450 clean) and diff checks passed. I used the supplied mutation controls and additional disposable tracker probes. No runtime suite, clinical review or batch extraction was performed.
 
 Repair only the PLAN recovery path and its evidence. Preserve both review rounds. Return PLAN to independent review with all actual batches queued.
+
+## Second independent re-review — 2026-12-16
+
+**Verdict — accepted** at `0653693d82f7919a648b0a0f6db5cd9413a7135e`. Repair base `29b5ca9`, claim `d066054`, main unchanged at `6a7be52`. All four findings are resolved. No owner decision is outstanding for this subdivision.
+
+I reviewed the six-file diff against [the planning review criteria](../../K1b/REVIEW.md#6-planning-package-review), including rule 11, reviewer instructions, both trackers, checker and Repair 2 evidence. The case ownership, source assignments, accepted K1a method, pilot and K1c prerequisites are unchanged. F1, F3 and F4 remain resolved.
+
+**F2 resolved.** I independently drove two disposable tracker histories through the repair sequence. In A the first extraction was stopped. In B two extractions were accepted and the third was stopped. In both, adding the tracker label without a reopening verdict failed. With a documented reopening after the latest acceptance, the ordinary check passed at changes-requested, in-progress and in-review. Dispatch chose repair PLAN, continue PLAN and review PLAN respectively. Re-acceptance returned to repair K1b.1 in A and repair K1b.3 in B. All files other than the synthetic tracker and PLAN review stayed byte-identical. Reusing the earlier reopening after re-acceptance failed in both cases.
+
+The PLAN scope check passed for all six paths. All 17 lifecycle scenarios passed, including the 156 controls per state. Composition checks and self-test, the GBS controls, corpus hashes, K1a self-test (89/89), 450 protected inputs and diff checks passed. I used the supplied fault controls plus the independent probes above. These checks do not establish who authored a verdict or when it was entered. Reviewers must verify the commit history. No clinical review, engine runs or extraction performed.
+
+A process repair needs no new owner gate. A future large-source split still requires its separate decision under README §8. K1b.1 is ready and unclaimed. K1b.2–K1b.8 and K1c stay queued.
