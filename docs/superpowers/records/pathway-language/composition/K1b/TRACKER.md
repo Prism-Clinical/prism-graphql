@@ -37,7 +37,7 @@ Every [manifest](../../corpus/manifest.json) entry exactly once. Line counts are
 |---|---|---|---|---|
 | PLAN | [Subdivision planning](README.md) | K1a | accepted | [Planning record](../artifacts/K1b/PLAN.md) (repairs 1–2); [Review](../reviews/K1b/PLAN.md) F1–F4 and re-review F2; repair 2 accepted at `0653693` |
 | K1b.1 | [Hyperthyroidism](prompts/K1b.1.md) | PLAN, K1a | accepted | [Accepted at `aedeb03`](../reviews/K1b/K1b.1.md). Repair 2 (F4) submitted 2026-12-16 ([artifact §14](../artifacts/K1b/K1b.1.md), claim `0e383a3`, base `857e9a4`; R183 ambiguity wording only, counts unchanged); [Re-review](../reviews/K1b/K1b.1.md) F4. Repair 1 submitted 2026-12-16 ([artifact §13](../artifacts/K1b/K1b.1.md), claim `1d013a1`, base `230b005`; 132 records, 125 distinct; checker pass); [Review](../reviews/K1b/K1b.1.md), F1–F3.  claimed at `2974d3b`; submitted 2026-12-16: [artifact](../artifacts/K1b/K1b.1.md), records `artifacts/K1/records/hyperthyroidism-pregnancy-structured.json` (128 records, 119 distinct; checker pass) |
-| K1b.2 | [Gestational diabetes](prompts/K1b.2.md) | K1b.1 | ready | Predecessor accepted. |
+| K1b.2 | [Gestational diabetes](prompts/K1b.2.md) | K1b.1 | in-progress | Claimed 2026-12-16 at base `165952d`. |
 | K1b.3 | [UTI](prompts/K1b.3.md) | K1b.2 | queued | — |
 | K1b.4 | [GERD](prompts/K1b.4.md) | K1b.3 | queued | — |
 | K1b.5 | [Chronic hypertension](prompts/K1b.5.md) | K1b.4 | queued | — |
@@ -82,3 +82,5 @@ States and transitions are the Composition ones ([tracker](../TRACKER.md#allowed
 2026-12-16. **K1b.1 repair 2 submitted** for re-review (claim `0e383a3`, base `857e9a4`). [Artifact §14](../artifacts/K1b/K1b.1.md): F4 corrected. R183's ambiguity no longer attributes the TRAb result to a check in INT-008 or INT-002. Under the direct-requirement reading R152 and R183 share evidence by the same-terms branch of §7.6 (described per §9, not recorded; no physical-measurement reuse claimed; follow-up producer unassigned). §13.6 entry corrected from INT-007 to INT-008. JSON comparison: only `THY-R183.ambiguities[0].description` changed; all counts unchanged (132 records, 125 distinct). K1b.2–K1b.8 remain queued.
 
 2026-12-16. **K1b.1 accepted** at `aedeb03`. [Independent re-review](../reviews/K1b/K1b.1.md) confirmed F4 resolved. K1b.2 (Gestational diabetes) ready and unclaimed. K1b.3–K1b.8 remain queued.
+
+2026-12-16. **K1b.2 claimed**: in-progress on `feat/ppl-composition-workstream` at base `165952d4648eded9a656aa20d22462e4fd4e1cb7` (clean tree; K1b.1 accepted at `aedeb03`; method lock unchanged; `check-batches.py` 0 errors, `--next` "claim K1b.2"). Source `gestational-diabetes-care-plan.txt`, prefix `GDM`. K1b.3–K1b.8 remain queued.
