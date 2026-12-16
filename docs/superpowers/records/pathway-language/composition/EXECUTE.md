@@ -15,6 +15,7 @@ The prompt, the [specification](SPEC.md), the [tracker](TRACKER.md), the [case i
    - if a slice is `in-review`, report the review handoff instead of executing;
    - if only owner or human decisions remain, report those exact decisions (IDs from DECISIONS.md) and stop.
 4. Never infer approval from silence, elapsed time or a successful run.
+5. **K1b batches.** While K1b is subdivided ([D-K1b-1](DECISIONS.md#4-raised-decisions)), its tracker row is derived from batch K1b.8 and is **not** an active claim. Apply steps 2–3 to the slices before K1b first (so a K1a repair takes priority). Then take the next K1b step from [K1b/TRACKER.md](K1b/TRACKER.md) under [K1b/EXECUTE.md](K1b/EXECUTE.md). Only an `in-progress` batch row counts as an active claim (§2).
 
 ## 2. Handle existing or concurrent work
 

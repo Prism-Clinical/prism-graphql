@@ -4,7 +4,7 @@ The owner instruction can be as short as:
 
 > Review the current Composition slice under REVIEW.md.
 
-"Current" means: the planning package if its tracker row is `in-review`; otherwise the first `in-review` slice in [tracker](TRACKER.md) order. Planning review and slice execution review are separate activities: a planning reviewer does not execute K0, and a slice reviewer does not review the planning package implicitly.
+"Current" means: the planning package if its tracker row is `in-review`; otherwise the first `in-review` slice in [tracker](TRACKER.md) order. While K1b is subdivided, its position in that order is taken by the first `in-review` row of [K1b/TRACKER.md](K1b/TRACKER.md), reviewed under [K1b/REVIEW.md](K1b/REVIEW.md). Planning review and slice execution review are separate activities: a planning reviewer does not execute K0, and a slice reviewer does not review the planning package implicitly.
 
 ## 1. Independence
 

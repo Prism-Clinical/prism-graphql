@@ -14,6 +14,10 @@ Given the accepted K1a protocol and checker, produce structural records for ever
 2. For each record: patterns, provenance class, citation, and — where a condition is not stated — a `missing source information` note citing the surrounding text (K-014).
 3. Record per source: requirement count, records per pattern, and any section deliberately excluded with reason (e.g. reference lists, patient-education prose without a conditional rule).
 
+## Subdivision (D-K1b-1)
+
+Executed as batches under the [K1b batch pack](../K1b/README.md) ([D-K1b-1](../DECISIONS.md#4-raised-decisions)): K1b.1–K1b.7 each extract one source with the locked K1a method, and K1b.8 consolidates all eight sources and produces the outputs below. Claim, execute and review batches from [K1b/TRACKER.md](../K1b/TRACKER.md); this row's state follows K1b.8. The work and acceptance criteria in this prompt are unchanged and are checked at the K1b.8 (parent) review.
+
 ## Acceptance
 
 - Records for every care-plan source; `check-records.py` passes on all of them (K-012).

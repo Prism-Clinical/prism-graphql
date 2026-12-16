@@ -15,6 +15,7 @@ Do existing PPL capabilities compose into realistic care-plan structures — sev
 | [prompts/](prompts/) | One prompt per slice |
 | [ARTIFACT-TEMPLATE.md](ARTIFACT-TEMPLATE.md), [artifacts/](artifacts/), [reviews/](reviews/) | Executor outputs and review records |
 | [check-pack.py](check-pack.py) | Planning consistency checks (`--self-test` for its own negative controls) |
+| [K1b/](K1b/README.md) | Batch pack for K1b (subdivided under D-K1b-1): its own tracker, prompts, protocols and `check-batches.py` |
 
 ## The four instructions
 

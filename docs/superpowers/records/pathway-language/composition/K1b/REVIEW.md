@@ -1,0 +1,105 @@
+# K1b batch review protocol
+
+The owner instruction can be as short as:
+
+> Review the current K1b batch under composition/K1b/REVIEW.md.
+
+"Current" is the first `in-review` row in the [batch tracker](TRACKER.md), after any top-level slice before K1b that is in review. Composition [REVIEW.md](../REVIEW.md) §§1–2 and §§4–6 apply (independence, target commit, findings, verdicts, history). The reviewer never executed the batch and does not repair it.
+
+## 1. Target and baseline
+
+Fetch. Record the target commit and the batch's claim base. Run `git diff --stat <base>..<target>`. The diff may touch only:
+- the batch's records file;
+- `artifacts/K1b/K1b.n.md`;
+- the batch tracker row and its log entry;
+- the parent tracker row, if K1b.8's state changed;
+- `DECISIONS.md` rows the batch raised.
+
+Anything else is blocking. Then run every check in the batch [EXECUTE §6](EXECUTE.md#6-verify) yourself and compare with the artifact.
+
+## 2. Sample (not chosen by the executor)
+
+```
+python3 -I docs/superpowers/records/pathway-language/composition/K1b/check-batches.py --sample <records.json> <target-commit-sha>
+```
+
+The sample is seeded by the target commit SHA, so anyone can reproduce it and the executor cannot choose it. It lists:
+- 10 records (all, if fewer), the existing minimum;
+- three analyzed segments, for the source-to-record check;
+- two excluded segments.
+
+Paste the command and its output into the review. You may add records; never remove any.
+
+## 3. What to verify
+
+1. **Source and classification:** the source hash equals the inventory and the manifest; the class is `care-plan source`; the method-lock hashes are unchanged (`check-batches.py`).
+2. **Line accounting:** the checker passes, so coverage is complete and non-overlapping. Read every excluded segment's reason against the text.
+3. **Checker and controls:** reproduce the summary and `--controls` output. Each applicable control fails for its intended code.
+4. **Record-to-source**, for each sampled record:
+   - citation and excerpt at the lines;
+   - the statement is neutral (lesson L3);
+   - split and group;
+   - inherited conditions present with the right polarity (L5; the checker verifies presence only);
+   - role, scope, temporal flag;
+   - provenance (L8);
+   - modality and its evidence (L6);
+   - relations;
+   - patterns derived correctly.
+5. **Source-to-record:** in each sampled analyzed segment, list every requirement you find in the source and match each to a record. An unmatched requirement is a missed record (blocking), unless an exclusion rule covers it. In each sampled excluded segment, confirm no active requirement is hidden there.
+6. **Totals:** every count in the artifact equals the checker summary.
+
+## 4. Targeted review (in addition to the sample)
+
+- every structural ambiguity: are the readings complete, is no reading chosen in the logic or the statement, and are dependent patterns kept out of definitive counts?
+- every `unstated-clinical` omission: does it cite the surrounding text without proposing content?
+- every `interpretation` condition: is it labelled, with exactly one candidate where the protocol requires that?
+- every `other` pattern, especially a new label: is it described, and not used as a private rule?
+- any potential conflict, whether recorded or found by you (`conflicting-recommendations` needs both sides cited);
+- at least two representative compound or nested branches, including any "otherwise/else" construct (L4, L5);
+- at least two excluded passages beyond the sample, chosen for their risk of hiding a requirement (tables, summaries, "key points").
+
+A complete independent re-extraction is not required. Recommend one only if the evidence shows a systematic error that sampling cannot bound, and record that evidence.
+
+## 5. Record the verdict
+
+Write `reviews/K1b/K1b.n.md` (K1b.8: `reviews/K1b.md`) with:
+- the target commit, base and inspected files;
+- the sample command and its output;
+- every check with its result;
+- the record-to-source and source-to-record results (record id or source line, verdict);
+- the targeted-review results;
+- findings in Composition REVIEW §4 form (severity, location, reproduction, actual vs expected, violated rule);
+- what was not checked;
+- one verdict line: `**Verdict — accepted**`, `**Verdict — changes-requested**`, `**Verdict — awaiting-decision**` (naming the `D-K1b-n`) or `**Verdict — blocking limitation confirmed**`.
+
+Then:
+- **update the trackers:** the batch row and a dated log entry in the batch tracker; the parent row too, if K1b.8 changed (README §5); one line in [reviews/README.md](../reviews/README.md);
+- **on acceptance:** promote the next batch under README §6 rule 2;
+- **on a confirmed method limitation:** follow README §7;
+- **on evidence against an accepted batch:** follow README §6 rule 9.
+
+Run `check-batches.py` and `check-pack.py` on the result. Commit (`docs: review K1b.n …`), push, report the next handoff and stop.
+
+### K1b.8 and the parent
+
+The K1b.8 review is also the parent K1b review. In addition to §§1–4 applied to the consolidation, verify:
+- the original K1b acceptance criteria ([prompts/K1b.md](../prompts/K1b.md)) and the accounting of K-012, K-013 and K-014;
+- that every batch acceptance record exists and matches its batch's current records (`git log` of each records file since its acceptance commit is empty);
+- that consolidation rewrote no accepted record.
+
+On acceptance, set K1b.8 and the parent `accepted` in one commit, promote K1c under Composition REVIEW §6, and stop. A defect in a batch's records reopens that batch (README §6 rule 9), never a fix by the consolidator.
+
+## 6. Planning-package review
+
+When the batch tracker's PLAN row is `in-review`, review the subdivision (no batch is executed). Check:
+
+1. the owner authorization [D-K1b-1](../DECISIONS.md#4-raised-decisions) is recorded verbatim and nothing in the pack exceeds it;
+2. every manifest entry appears exactly once in the inventory, in the right capacity, with the manifest hash. The GBS pilot is consolidated and not re-extracted; neither design discussion is extracted;
+3. the prompts are self-contained with this pack and agree with the inventory (file, hash, prefix, paths, requires);
+4. the dependency graph is serial, acyclic and satisfiable, with no bypass, no self-acceptance, no premature consolidation and no premature K1c;
+5. the parent/child rule (README §5) cannot produce two eligible batches or a deadlock (including a K1a repair while the parent is `in-progress`);
+6. the K1b acceptance criteria, K-012–K-014 ownership and the K1c gate are unchanged;
+7. the K1a method is locked unchanged and the lessons are carried;
+8. `check-batches.py` and `--self-test` pass, `check-pack.py` and `--self-test` pass, and at least one injected fault per checked invariant is caught (reuse or extend the self-test mutations).
+
+Record the verdict in `reviews/K1b/PLAN.md` and set the PLAN row. On acceptance, promote K1b.1 to `ready` (README §6 rule 2) and stop; do not execute it.

@@ -9,7 +9,7 @@ Sole operational status list for the Composition workstream. It does not change 
 | PLAN | [Planning package](README.md) | — | accepted | [Independent re-review](reviews/PLAN.md) at `a19f279`, F1–F4 resolved |
 | K0 | [Close R9 decisions and establish the baseline](prompts/K0.md) | PLAN | accepted | [Review](reviews/K0.md) changes-requested at `5a8ab41` (F1–F3); repaired ([artifact § Repair](artifacts/K0.md#repair-of-review-f1f3-2026-12-16)); re-review at `f3ce500` requested F1a and F1b, F2 and F3 resolved; F1a/F1b repaired ([artifact § Repair](artifacts/K0.md#repair-of-re-review-f1a-and-f1b-2026-12-16)), accepted at `6c08ae6`; [K0 artifact](artifacts/K0.md); base `93c7778`; D-R7-1..4 finalized (experimental, OD-K-1) status-only; baseline + protected-input guard; OG-K0 not raised |
 | K1a | [Structural-analysis protocol and pilot](prompts/K1a.md) | K0 | accepted | [K1a artifact](artifacts/K1a.md) (repair §8); base `19e7610`; [Review](reviews/K1a.md) F1–F4 at `66b6a5d` repaired: protocol r2, `k1-records/2`, `check-records.py` (self-test 89/89), GBS pilot (95 records, checker pass); re-review at `360e432` requests F1 wording correction in R089; re-review `16585d1` R089 wording repaired (§9: 5 statements neutralized, structure unchanged); accepted at `f7970f0` |
-| K1b | [Structural records for every care-plan source](prompts/K1b.md) | K1a | ready | — |
+| K1b | [Structural records for every care-plan source](prompts/K1b.md) | K1a | in-progress | Subdivided into batches K1b.1–K1b.8 under [D-K1b-1](DECISIONS.md#4-raised-decisions); batch status in [K1b/TRACKER.md](K1b/TRACKER.md) (subdivision planning in review); this row follows K1b.8 ([rule](K1b/README.md#5-parent-and-child-status)) and is not an active claim |
 | K1c | [Capability matrix and frequency analysis](prompts/K1c.md) | K1b | queued | — |
 | K2 | [Select two structurally distinct examples](prompts/K2.md) | K1c | queued | raises OG-K2 (acceptance gate) |
 | K3 | [Source mapping and independent predictions](prompts/K3.md) | K2 | queued | — |
@@ -19,6 +19,8 @@ Sole operational status list for the Composition workstream. It does not change 
 | K7 | [Provider assessment in a composed program](prompts/K7.md) | K5 | queued | — |
 | K8 | [Consolidate and classify findings](prompts/K8.md) | K6, K7 | queued | — |
 | K9 | [Prioritize subsequent implementation](prompts/K9.md) | K8 | queued | raises OG-K9 (post-acceptance) |
+
+**K1b batches.** While K1b is subdivided, its row is derived from batch K1b.8 and is not an active claim; the next K1b step, claim or review is found in [K1b/TRACKER.md](K1b/TRACKER.md) ([README §5–6](K1b/README.md#5-parent-and-child-status)).
 
 "Requires" lists slices that must be `accepted` or `skipped` (K5, K6 and K7 are conditional and may be skipped by independent review). For K0, `PLAN` means the planning review in `reviews/PLAN.md` is `accepted`. Owner gates are typed in [DECISIONS.md](DECISIONS.md) §3 ([SPEC §4.1](SPEC.md#41-gate-timing)): only a prompt's **Start gates** block its promotion; gates a slice **Raises** block its acceptance (`acceptance`), named dependent work (`partial`) or nothing in K0–K9 (`post-acceptance`).
 
@@ -109,3 +111,5 @@ No elapsed-time or silence-based transition. The executor never sets `accepted` 
 - K1b remains queued.
 
 2026-12-16. **K1a accepted** at `f7970f0` ([second re-review](reviews/K1a.md)). F1 resolved, five statements changed, structured records and counts preserved. K1b ready and unclaimed.
+
+2026-12-16. **K1b subdivided** under owner authorization [D-K1b-1](DECISIONS.md#4-raised-decisions) (planning and subdivision only) at base `7be2e3c` (K0 and K1a accepted; K1b ready and unclaimed; K1c–K9 queued). Parent K1b set `in-progress` (derived from K1b.8, not an active claim). The [batch pack](K1b/README.md) defines batches K1b.1–K1b.7 (one care-plan source each, smallest first) and K1b.8 (consolidation, whose review is the parent review). The GBS pilot is consolidated, not re-extracted; both design discussions are excluded. Subdivision planning [in review](K1b/TRACKER.md); K1b.1–K1b.8 queued. K1b acceptance criteria, K-012–K-014 ownership and the K1c gate are unchanged. No source extracted.

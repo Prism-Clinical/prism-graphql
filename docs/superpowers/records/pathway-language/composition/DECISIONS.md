@@ -55,4 +55,6 @@ Raised questions are appended below as `D-Kn-m` rows: date, slice, question, opt
 
 ## 4. Raised decisions
 
-None yet.
+| ID | Date | Slice | Type | Question / owner decision | Status |
+|---|---|---|---|---|---|
+| D-K1b-1 | 2026-12-16 | K1b | scope deviation (OG-NEW), process only | Owner, verbatim: "I authorize subdividing K1b into individually reviewable care-plan batches while preserving the accepted K1a methodology, all existing K1b acceptance criteria and the existing K1c gate. This authorization covers planning and subdivision only. It does not authorize new language semantics, clinical interpretations, changes to accepted extraction rules or execution of any batch." Applied in the [K1b batch pack](K1b/README.md); the subdivision planning itself needs independent acceptance before K1b.1 is ready. | approved |

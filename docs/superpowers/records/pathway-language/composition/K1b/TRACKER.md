@@ -1,0 +1,52 @@
+# K1b batch tracker
+
+The only status list for the K1b batches, and the single source for the batch inventory. The parent row K1b in the [Composition tracker](../TRACKER.md) follows K1b.8 mechanically ([README §5](README.md#5-parent-and-child-status)). Authority: [D-K1b-1](../DECISIONS.md#4-raised-decisions). Rules: [README](README.md); execution: [EXECUTE.md](EXECUTE.md); review: [REVIEW.md](REVIEW.md); checks: [check-batches.py](check-batches.py).
+
+## Method lock
+
+The accepted K1a method (accepted at `f7970f0`, [review](../reviews/K1a.md)). Every batch uses these files unchanged; `check-batches.py` compares their SHA-256. Only an accepted K1a repair may change them, and its acceptance updates this table ([README §7](README.md#7-methodology-defects)).
+
+| File | SHA-256 |
+|---|---|
+| `artifacts/K1/PROTOCOL.md` | `eabe0613da04c4142e4271cc335a8de3a679b4f9ca5815fa89e0a3d310f9b8fc` |
+| `artifacts/K1/records.schema.md` | `019dc05f4f3392b855007638aabf8f7303393859d238e63a2938d942775728ed` |
+| `artifacts/K1/check-records.py` | `154e834a9553580695bf32496f81c83f91421ee5603ef964077e19e1dc01530c` |
+| `artifacts/K1/corpus-classification.json` | `3b767911992d470de018cdb8ae0b4f9b02ef0096a1040453f912aead50b2849c` |
+| `artifacts/K1/records/GBS-Pregnancy-Care-Plan.json` | `26f4fbe54602519c8f3629a839109a5e9b4d32e4a94e1f49e0dd49c997854e96` |
+
+## Source inventory
+
+Every [manifest](../../corpus/manifest.json) entry exactly once. Line counts are `wc -l` at the pinned hash (sizing only).
+
+| Manifest file | SHA-256 | Class (K1a) | Capacity | Batch | Prefix | Records | Lines |
+|---|---|---|---|---|---|---|---|
+| `GBS-Pregnancy-Care-Plan.docx.txt` | `b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a` | care-plan source | accepted pilot | K1a | `GBS` | `artifacts/K1/records/GBS-Pregnancy-Care-Plan.json` | 264 |
+| `hyperthyroidism-pregnancy-structured.txt` | `ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737` | care-plan source | extraction | K1b.1 | `THY` | `artifacts/K1/records/hyperthyroidism-pregnancy-structured.json` | 321 |
+| `gestational-diabetes-care-plan.txt` | `def603cdb765ccbc777b559e03b4e8d33b2582e23041e45c2613e209e45693bd` | care-plan source | extraction | K1b.2 | `GDM` | `artifacts/K1/records/gestational-diabetes-care-plan.json` | 420 |
+| `UTI_Pregnancy_Care_Pathway.txt` | `f8b6ed55c0b5100bf2f69db9ce7264fa8b3ffc3375551d947fe9add7d4173188` | care-plan source | extraction | K1b.3 | `UTI` | `artifacts/K1/records/UTI_Pregnancy_Care_Pathway.json` | 585 |
+| `GERD-Pregnancy-Care-Pathway.txt` | `937859b9b22f672e4d212cdd99b188f1e1d12b6cd4217459155d2c34a8f67032` | care-plan source | extraction | K1b.4 | `GERD` | `artifacts/K1/records/GERD-Pregnancy-Care-Pathway.json` | 615 |
+| `Chronic_Hypertension_Pregnancy_Care_Pathway.txt` | `15382949c3ab4f651c7eb8b68d934b1bd9b4c448cac4869448e293f2ea3f77e4` | care-plan source | extraction | K1b.5 | `CHTN` | `artifacts/K1/records/Chronic_Hypertension_Pregnancy_Care_Pathway.json` | 643 |
+| `pregnancy-prior-uterine-surgery-care-pathway.txt` | `bccd0c26c9a871fb7f00ee6e64bae586bf393f89b8c74d9b58d8065ee3f52b40` | care-plan source | extraction | K1b.6 | `UTSURG` | `artifacts/K1/records/pregnancy-prior-uterine-surgery-care-pathway.json` | 895 |
+| `hypertensive-disorders-pregnancy-care-pathway.txt` | `43c31b56a4eaddd99e98852d9f7c78a99425ef8e8ad7c405d3ccfff87fdd807e` | care-plan source | extraction | K1b.7 | `HDP` | `artifacts/K1/records/hypertensive-disorders-pregnancy-care-pathway.json` | 1678 |
+| `temporal-logic-in-prism-node-pathway.txt` | `5fb2b9b99db42fc343f62aa2858d15e6f83025138a198a9167b263c01807e92c` | design discussion | not extracted | — | — | — | 88 |
+| `time-acuity-reading-of-data.txt` | `420161d246ce198c8b0912daa8165da1e797de4af19d62a55702beb00a2f6908` | design discussion | not extracted | — | — | — | 139 |
+
+## Batches
+
+| ID | Prompt | Requires | State | Evidence / review |
+|---|---|---|---|---|
+| PLAN | [Subdivision planning](README.md) | K1a | in-review | [Planning record](../artifacts/K1b/PLAN.md); review goes to [reviews/K1b/PLAN.md](REVIEW.md#6-planning-package-review) |
+| K1b.1 | [Hyperthyroidism](prompts/K1b.1.md) | PLAN, K1a | queued | — |
+| K1b.2 | [Gestational diabetes](prompts/K1b.2.md) | K1b.1 | queued | — |
+| K1b.3 | [UTI](prompts/K1b.3.md) | K1b.2 | queued | — |
+| K1b.4 | [GERD](prompts/K1b.4.md) | K1b.3 | queued | — |
+| K1b.5 | [Chronic hypertension](prompts/K1b.5.md) | K1b.4 | queued | — |
+| K1b.6 | [Prior uterine surgery](prompts/K1b.6.md) | K1b.5 | queued | — |
+| K1b.7 | [Hypertensive disorders](prompts/K1b.7.md) | K1b.6 | queued | — |
+| K1b.8 | [Consolidation and completeness](prompts/K1b.8.md) | K1b.1, K1b.2, K1b.3, K1b.4, K1b.5, K1b.6, K1b.7 | queued | — |
+
+States and transitions are the Composition ones ([tracker](../TRACKER.md#allowed-transitions)) with the batch rules of [README §6](README.md#6-transitions). `skipped` is not available to any batch. **Next eligible step:** independent review of PLAN under [REVIEW.md §6](REVIEW.md#6-planning-package-review). K1b.1 stays queued until PLAN is accepted.
+
+## Log
+
+2026-12-16. K1b subdivided under owner authorization [D-K1b-1](../DECISIONS.md#4-raised-decisions) (planning only) from `7be2e3c` (K0 and K1a accepted; K1b ready and unclaimed; K1c–K9 queued). Subdivision planning in review. K1b.1–K1b.8 queued. No source extracted.
