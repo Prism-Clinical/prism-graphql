@@ -1,6 +1,6 @@
 {
- "schema": "k1-records/1",
- "protocol": "PROTOCOL.md r1",
+ "schema": "k1-records/2",
+ "protocol": "PROTOCOL.md r2",
  "idPrefix": "GBS",
  "source": {
   "file": "GBS-Pregnancy-Care-Plan.docx.txt",
@@ -85,6 +85,22 @@
   {
    "lines": [
     248,
+    251
+   ],
+   "disposition": "analyzed"
+  },
+  {
+   "lines": [
+    252,
+    252
+   ],
+   "disposition": "excluded",
+   "reason": "guideline-history",
+   "note": "erythromycin's removal from guidelines (history; no patient-level condition or instruction)"
+  },
+  {
+   "lines": [
+    253,
     257
    ],
    "disposition": "analyzed"
@@ -97,6 +113,334 @@
    "disposition": "excluded",
    "reason": "reference-list",
    "note": "references 15-21"
+  }
+ ],
+ "groups": [
+  {
+   "id": "GBS-G01",
+   "shared": [
+    {
+     "lines": [
+      15,
+      15
+     ],
+     "excerpt": "GBS bacteriuria at any concentration during current pregnancy"
+    },
+    {
+     "lines": [
+      16,
+      16
+     ],
+     "excerpt": "a previous infant with invasive GBS disease"
+    }
+   ],
+   "note": "lead-in L14: two populations"
+  },
+  {
+   "id": "GBS-G02",
+   "shared": [],
+   "note": "line 22 clauses; the first clause's population has an open scope over the results clause (R014, R015)"
+  },
+  {
+   "id": "GBS-G03",
+   "shared": [
+    {
+     "lines": [
+      35,
+      35
+     ],
+     "excerpt": "anaphylaxis"
+    },
+    {
+     "lines": [
+      35,
+      35
+     ],
+     "excerpt": "angioedema"
+    },
+    {
+     "lines": [
+      35,
+      35
+     ],
+     "excerpt": "urticaria"
+    },
+    {
+     "lines": [
+      35,
+      35
+     ],
+     "excerpt": "respiratory distress"
+    },
+    {
+     "lines": [
+      35,
+      35
+     ],
+     "excerpt": "hypotension"
+    }
+   ],
+   "note": "line 35: one allergy category, two actions"
+  },
+  {
+   "id": "GBS-G04",
+   "shared": [
+    {
+     "lines": [
+      52,
+      52
+     ],
+     "excerpt": "Preterm Labor Management (<37 weeks)"
+    },
+    {
+     "lines": [
+      53,
+      53
+     ],
+     "excerpt": "On admission with preterm labor symptoms"
+    }
+   ]
+  },
+  {
+   "id": "GBS-G05",
+   "shared": [
+    {
+     "lines": [
+      52,
+      52
+     ],
+     "excerpt": "Preterm Labor Management (<37 weeks)"
+    },
+    {
+     "lines": [
+      53,
+      53
+     ],
+     "excerpt": "If GBS culture returns positive"
+    }
+   ]
+  },
+  {
+   "id": "GBS-G06",
+   "shared": [
+    {
+     "lines": [
+      55,
+      55
+     ],
+     "excerpt": "For PPROM <37 weeks"
+    }
+   ]
+  },
+  {
+   "id": "GBS-G07",
+   "shared": [
+    {
+     "lines": [
+      55,
+      55
+     ],
+     "excerpt": "For PPROM ≥34 weeks"
+    }
+   ]
+  },
+  {
+   "id": "GBS-G08",
+   "shared": [
+    {
+     "lines": [
+      56,
+      56
+     ],
+     "excerpt": "GBS Bacteriuria During Pregnancy"
+    }
+   ],
+   "note": "flattened table under the L56 heading"
+  },
+  {
+   "id": "GBS-G09",
+   "shared": [
+    {
+     "lines": [
+      74,
+      74
+     ],
+     "excerpt": "prenatal antibiotics"
+    }
+   ],
+   "note": "line 74 list of agents"
+  },
+  {
+   "id": "GBS-G10",
+   "shared": [
+    {
+     "lines": [
+      76,
+      76
+     ],
+     "excerpt": "When culture results are unavailable at delivery"
+    }
+   ]
+  },
+  {
+   "id": "GBS-G11",
+   "shared": [
+    {
+     "lines": [
+      82,
+      82
+     ],
+     "excerpt": "For term women"
+    },
+    {
+     "lines": [
+      82,
+      82
+     ],
+     "excerpt": "without risk factors"
+    },
+    {
+     "lines": [
+      82,
+      82
+     ],
+     "excerpt": "unknown status"
+    }
+   ],
+   "note": "line 82 first sentence"
+  },
+  {
+   "id": "GBS-G12",
+   "shared": [
+    {
+     "lines": [
+      85,
+      85
+     ],
+     "excerpt": "for infants ≥35 weeks gestation"
+    },
+    {
+     "lines": [
+      84,
+      84
+     ],
+     "excerpt": "After Maternal GBS"
+    }
+   ],
+   "note": "heading L84 and lead-in L85"
+  },
+  {
+   "id": "GBS-G13",
+   "shared": [
+    {
+     "lines": [
+      117,
+      117
+     ],
+     "excerpt": "At 36 0/7 weeks gestation:"
+    },
+    {
+     "lines": [
+      119,
+      119
+     ],
+     "excerpt": "If either positive"
+    }
+   ]
+  },
+  {
+   "id": "GBS-G14",
+   "shared": [
+    {
+     "lines": [
+      117,
+      117
+     ],
+     "excerpt": "At 36 0/7 weeks gestation:"
+    },
+    {
+     "lines": [
+      120,
+      120
+     ],
+     "excerpt": "Otherwise"
+    }
+   ],
+   "note": "the 'Otherwise' instruction of line 120"
+  },
+  {
+   "id": "GBS-G15",
+   "shared": [
+    {
+     "lines": [
+      121,
+      121
+     ],
+     "excerpt": "At labor presentation:"
+    }
+   ]
+  },
+  {
+   "id": "GBS-G16",
+   "shared": [
+    {
+     "lines": [
+      121,
+      121
+     ],
+     "excerpt": "At labor presentation:"
+    },
+    {
+     "lines": [
+      124,
+      124
+     ],
+     "excerpt": "GBS negative"
+    }
+   ],
+   "note": "omission R076 carries no guard"
+  },
+  {
+   "id": "GBS-G17",
+   "shared": [
+    {
+     "lines": [
+      121,
+      121
+     ],
+     "excerpt": "At labor presentation:"
+    },
+    {
+     "lines": [
+      125,
+      125
+     ],
+     "excerpt": "GBS unknown"
+    }
+   ]
+  },
+  {
+   "id": "GBS-G18",
+   "shared": [
+    {
+     "lines": [
+      130,
+      130
+     ],
+     "excerpt": "Postpartum/neonatal:"
+    }
+   ],
+   "note": "omission R086 carries no guard"
+  },
+  {
+   "id": "GBS-G19",
+   "shared": [],
+   "note": "contraindication list; the heading supplies only the modality cue"
+  },
+  {
+   "id": "GBS-G20",
+   "shared": [],
+   "note": "lead-in L256 supplies only the modality cue"
   }
  ],
  "requirements": [
@@ -164,7 +508,7 @@
    "conditions": [
     {
      "id": "c1",
-     "text": "screening result obtained no more than 5 weeks earlier",
+     "text": "result within its 5-week validity period",
      "role": "earlier-action",
      "scope": "current-episode",
      "temporal": true,
@@ -174,7 +518,7 @@
        13,
        13
       ],
-      "excerpt": "results remain valid for 5 weeks"
+      "excerpt": "for 5 weeks"
      }
     }
    ],
@@ -734,7 +1078,52 @@
        22,
        22
       ],
-      "excerpt": "positive results require IAP"
+      "excerpt": "positive results"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "term",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       22,
+       22
+      ],
+      "excerpt": "term women presenting"
+     }
+    },
+    {
+     "id": "c3",
+     "text": "GBS status unknown at presentation",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       22,
+       22
+      ],
+      "excerpt": "presenting with unknown GBS status"
+     }
+    },
+    {
+     "id": "c4",
+     "text": "risk factors present",
+     "role": "exclusion",
+     "scope": "point-of-care",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       22,
+       22
+      ],
+      "excerpt": "no risk factors"
      }
     }
    ],
@@ -747,7 +1136,28 @@
      "target": "GBS-R013"
     }
    ],
-   "group": "GBS-G02"
+   "group": "GBS-G02",
+   "ambiguities": [
+    {
+     "kind": "qualifier-scope",
+     "description": "The population 'for term women presenting with unknown GBS status and no risk factors' qualifies 'may be considered'; whether it also governs the 'but … results' clause is not stated.",
+     "readings": [
+      {
+       "text": "the results are those of the PCR considered for that population",
+       "logic": "c1 and c2 and c3 and not c4"
+      },
+      {
+       "text": "the clause applies to any intrapartum PCR result",
+       "logic": "c1"
+      }
+     ]
+    }
+   ],
+   "readingDependentPatterns": [
+    "conjunctions-alternatives",
+    "exclusions-contraindications",
+    "temporal-conditions"
+   ]
   },
   {
    "id": "GBS-R015",
@@ -781,7 +1191,7 @@
        22,
        22
       ],
-      "excerpt": "negative results do not override"
+      "excerpt": "negative results"
      }
     },
     {
@@ -798,9 +1208,53 @@
       ],
       "excerpt": "clinical risk factors that develop during labor"
      }
+    },
+    {
+     "id": "c3",
+     "text": "term",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       22,
+       22
+      ],
+      "excerpt": "term women presenting"
+     }
+    },
+    {
+     "id": "c4",
+     "text": "GBS status unknown at presentation",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       22,
+       22
+      ],
+      "excerpt": "presenting with unknown GBS status"
+     }
+    },
+    {
+     "id": "c5",
+     "text": "risk factors present",
+     "role": "exclusion",
+     "scope": "point-of-care",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       22,
+       22
+      ],
+      "excerpt": "no risk factors"
+     }
     }
    ],
-   "logic": "c1 and c2",
    "patterns": [
     "conjunctions-alternatives",
     "temporal-conditions",
@@ -819,7 +1273,26 @@
      "target": "GBS-R013"
     }
    ],
-   "group": "GBS-G02"
+   "group": "GBS-G02",
+   "ambiguities": [
+    {
+     "kind": "qualifier-scope",
+     "description": "The population 'for term women presenting with unknown GBS status and no risk factors' qualifies 'may be considered'; whether it also governs the 'but … results' clause is not stated.",
+     "readings": [
+      {
+       "text": "the results are those of the PCR considered for that population",
+       "logic": "c1 and c2 and c3 and c4 and not c5"
+      },
+      {
+       "text": "the clause applies to any intrapartum PCR result",
+       "logic": "c1 and c2"
+      }
+     ]
+    }
+   ],
+   "readingDependentPatterns": [
+    "exclusions-contraindications"
+   ]
   },
   {
    "id": "GBS-R016",
@@ -914,7 +1387,7 @@
     ],
     "excerpt": "Low-risk allergy (maculopapular rash without systemic symptoms, family history only, non-specific symptoms like GI upset) allows cephalosporin use."
    },
-   "statement": "Low-risk penicillin allergy (maculopapular rash without systemic symptoms, family history only, or non-specific symptoms such as GI upset) allows cephalosporin use.",
+   "statement": "Low-risk penicillin allergy (maculopapular rash without systemic symptoms, family history only, non-specific symptoms like GI upset) allows cephalosporin use.",
    "modality": "permitted",
    "modalityCue": "allows",
    "provenance": "explicit",
@@ -965,12 +1438,29 @@
      }
     }
    ],
-   "logic": "c1 or c2 or c3",
-   "patterns": [
-    "multiple-indications"
-   ],
+   "patterns": [],
    "relations": [],
-   "notes": "The section heading supplies the reported penicillin allergy context; the category's criteria are the parenthetical list (PROTOCOL §5.2)."
+   "notes": "The section heading supplies the reported penicillin allergy context; the category's criteria are the parenthetical list (PROTOCOL §5.2).",
+   "ambiguities": [
+    {
+     "kind": "enumeration",
+     "description": "The parenthetical list defining low-risk allergy has no connective; whether one listed history suffices is not stated.",
+     "readings": [
+      {
+       "text": "any listed item suffices",
+       "logic": "c1 or c2 or c3"
+      },
+      {
+       "text": "the listed items together",
+       "logic": "c1 and c2 and c3"
+      }
+     ]
+    }
+   ],
+   "readingDependentPatterns": [
+    "conjunctions-alternatives",
+    "multiple-indications"
+   ]
   },
   {
    "id": "GBS-R019",
@@ -1125,13 +1615,28 @@
      }
     }
    ],
-   "logic": "c1 or c2 or c3 or c4 or c5",
    "patterns": [
     "exclusions-contraindications",
     "conjunctions-alternatives"
    ],
    "relations": [],
-   "group": "GBS-G03"
+   "group": "GBS-G03",
+   "ambiguities": [
+    {
+     "kind": "enumeration",
+     "description": "The parenthetical list defining high-risk allergy has no connective; whether one listed reaction suffices is not stated.",
+     "readings": [
+      {
+       "text": "any listed item suffices",
+       "logic": "c1 or c2 or c3 or c4 or c5"
+      },
+      {
+       "text": "the listed items together",
+       "logic": "c1 and c2 and c3 and c4 and c5"
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "GBS-R021",
@@ -1229,12 +1734,29 @@
      }
     }
    ],
-   "logic": "c1 or c2 or c3 or c4 or c5",
-   "patterns": [
-    "multiple-indications"
-   ],
+   "patterns": [],
    "relations": [],
-   "group": "GBS-G03"
+   "group": "GBS-G03",
+   "ambiguities": [
+    {
+     "kind": "enumeration",
+     "description": "The parenthetical list defining high-risk allergy has no connective; whether one listed reaction suffices is not stated.",
+     "readings": [
+      {
+       "text": "any listed item suffices",
+       "logic": "c1 or c2 or c3 or c4 or c5"
+      },
+      {
+       "text": "the listed items together",
+       "logic": "c1 and c2 and c3 and c4 and c5"
+      }
+     ]
+    }
+   ],
+   "readingDependentPatterns": [
+    "conjunctions-alternatives",
+    "multiple-indications"
+   ]
   },
   {
    "id": "GBS-R022",
@@ -1863,13 +2385,20 @@
    ],
    "relations": [],
    "group": "GBS-G04",
-   "ambiguity": {
-    "description": "Whether 'immediately' governs both verbs or only 'obtain GBS culture'.",
-    "readings": [
-     "start empiric prophylaxis immediately",
-     "start empiric prophylaxis without a stated time constraint"
-    ]
-   }
+   "ambiguities": [
+    {
+     "kind": "qualifier-scope",
+     "description": "Whether 'immediately' governs both verbs or only 'obtain GBS culture'.",
+     "readings": [
+      {
+       "text": "start empiric prophylaxis immediately"
+      },
+      {
+       "text": "start empiric prophylaxis without a stated time constraint"
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "GBS-R032",
@@ -2157,7 +2686,7 @@
     },
     {
      "id": "c4",
-     "text": "readmission more than 5 weeks after the culture",
+     "text": "upon readmission >5 weeks later",
      "role": "indication",
      "scope": "point-of-care",
      "temporal": true,
@@ -2183,6 +2712,23 @@
     {
      "type": "follows",
      "target": "GBS-R030"
+    }
+   ],
+   "ambiguities": [
+    {
+     "kind": "temporal-anchor",
+     "description": "'later' names no reference event; the sentence offers the admission at which the culture was obtained and the negative culture result.",
+     "readings": [
+      {
+       "text": "more than 5 weeks after the admission"
+      },
+      {
+       "text": "more than 5 weeks after the negative result"
+      }
+     ],
+     "conditions": [
+      "c4"
+     ]
     }
    ]
   },
@@ -2801,7 +3347,7 @@
        74,
        74
       ],
-      "excerpt": "Appropriate prenatal antibiotics include"
+      "excerpt": "prenatal antibiotics"
      }
     }
    ],
@@ -2853,7 +3399,7 @@
        74,
        74
       ],
-      "excerpt": "Appropriate prenatal antibiotics include"
+      "excerpt": "prenatal antibiotics"
      }
     }
    ],
@@ -2909,7 +3455,7 @@
        74,
        74
       ],
-      "excerpt": "Appropriate prenatal antibiotics include"
+      "excerpt": "prenatal antibiotics"
      }
     },
     {
@@ -2986,12 +3532,29 @@
       ],
       "excerpt": "for UTI treatment"
      }
+    },
+    {
+     "id": "c2",
+     "text": "GBS bacteriuria during pregnancy",
+     "role": "indication",
+     "scope": "current-episode",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       56,
+       56
+      ],
+      "excerpt": "GBS Bacteriuria During Pregnancy"
+     }
     }
    ],
    "patterns": [
-    "exclusions-contraindications"
+    "exclusions-contraindications",
+    "conjunctions-alternatives"
    ],
-   "relations": []
+   "relations": [],
+   "logic": "c2 and c1"
   },
   {
    "id": "GBS-R051",
@@ -3015,7 +3578,7 @@
    "conditions": [
     {
      "id": "c1",
-     "text": "GBS culture results unavailable at delivery",
+     "text": "When culture results are unavailable at delivery",
      "role": "indication",
      "scope": "point-of-care",
      "temporal": true,
@@ -3097,13 +3660,23 @@
    ],
    "relations": [],
    "group": "GBS-G10",
-   "ambiguity": {
-    "description": "The heading anchors unknown status at labor onset; the sentence anchors it at delivery.",
-    "readings": [
-     "status assessed at labor onset",
-     "status assessed at delivery"
-    ]
-   }
+   "ambiguities": [
+    {
+     "kind": "temporal-anchor",
+     "description": "The heading anchors unknown status at labor onset; the sentence anchors it at delivery.",
+     "readings": [
+      {
+       "text": "status assessed at labor onset"
+      },
+      {
+       "text": "status assessed at delivery"
+      }
+     ],
+     "conditions": [
+      "c1"
+     ]
+    }
+   ]
   },
   {
    "id": "GBS-R052",
@@ -3127,7 +3700,7 @@
    "conditions": [
     {
      "id": "c1",
-     "text": "GBS culture results unavailable at delivery",
+     "text": "When culture results are unavailable at delivery",
      "role": "indication",
      "scope": "point-of-care",
      "temporal": true,
@@ -3180,7 +3753,24 @@
    ],
    "relations": [],
    "group": "GBS-G10",
-   "notes": "A list item with its own cue, split from the lead-in's instruction (PROTOCOL §5.1)."
+   "notes": "A list item with its own cue, split from the lead-in's instruction (PROTOCOL §5.1).",
+   "ambiguities": [
+    {
+     "kind": "temporal-anchor",
+     "description": "The heading anchors unknown status at labor onset; the sentence anchors it at delivery.",
+     "readings": [
+      {
+       "text": "status assessed at labor onset"
+      },
+      {
+       "text": "status assessed at delivery"
+      }
+     ],
+     "conditions": [
+      "c1"
+     ]
+    }
+   ]
   },
   {
    "id": "GBS-R053",
@@ -3272,7 +3862,7 @@
     ],
     "excerpt": "For term women without risk factors and unknown status, observation without prophylaxis is reasonable, with IAP initiated if risk factors develop during labor."
    },
-   "statement": "For term women with unknown status under observation, initiate IAP if risk factors develop during labor.",
+   "statement": "For term women without risk factors and with unknown status under observation, initiate IAP if risk factors develop during labor.",
    "modality": "instructed",
    "modalityCue": null,
    "provenance": "explicit",
@@ -3321,13 +3911,29 @@
       ],
       "excerpt": "if risk factors develop during labor"
      }
+    },
+    {
+     "id": "c4",
+     "text": "risk factors present",
+     "role": "exclusion",
+     "scope": "point-of-care",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       82,
+       82
+      ],
+      "excerpt": "without risk factors"
+     }
     }
    ],
-   "logic": "c1 and c2 and c3",
+   "logic": "c1 and not c4 and c2 and c3",
    "patterns": [
     "conjunctions-alternatives",
     "temporal-conditions",
-    "conditional-follow-up"
+    "conditional-follow-up",
+    "exclusions-contraindications"
    ],
    "relations": [
     {
@@ -3433,7 +4039,7 @@
        85,
        85
       ],
-      "excerpt": "three equivalent approaches for infants ≥35 weeks gestation, allowing institutions to choose"
+      "excerpt": "for infants ≥35 weeks gestation"
      }
     },
     {
@@ -3480,9 +4086,24 @@
       ],
       "excerpt": "maternal fever >100.4°F"
      }
+    },
+    {
+     "id": "c5",
+     "text": "after maternal GBS",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       84,
+       84
+      ],
+      "excerpt": "After Maternal GBS"
+     }
     }
    ],
-   "logic": "c1 and c2 and (c3 or c4)",
+   "logic": "c5 and (c1 and c2 and (c3 or c4))",
    "patterns": [
     "multiple-indications",
     "conjunctions-alternatives",
@@ -3502,7 +4123,14 @@
    ],
    "relations": [],
    "group": "GBS-G12",
-   "notes": "List items inherit the lead-in's modality cue 'allowing' (PROTOCOL §4)."
+   "notes": "List items inherit the lead-in's modality cue 'allowing' (PROTOCOL §4).",
+   "modalitySource": {
+    "lines": [
+     85,
+     85
+    ],
+    "excerpt": "allowing institutions to choose"
+   }
   },
   {
    "id": "GBS-R057",
@@ -3536,7 +4164,7 @@
        85,
        85
       ],
-      "excerpt": "three equivalent approaches for infants ≥35 weeks gestation, allowing institutions to choose"
+      "excerpt": "for infants ≥35 weeks gestation"
      }
     },
     {
@@ -3583,9 +4211,24 @@
       ],
       "excerpt": "after inadequate IAP"
      }
+    },
+    {
+     "id": "c5",
+     "text": "after maternal GBS",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       84,
+       84
+      ],
+      "excerpt": "After Maternal GBS"
+     }
     }
    ],
-   "logic": "c1 and c2 and c3 and c4",
+   "logic": "c5 and c1 and c2 and c3 and c4",
    "actionTiming": {
     "text": "for 36-48 hours",
     "source": {
@@ -3620,7 +4263,14 @@
      "target": "GBS-R027"
     }
    ],
-   "group": "GBS-G12"
+   "group": "GBS-G12",
+   "modalitySource": {
+    "lines": [
+     85,
+     85
+    ],
+    "excerpt": "allowing institutions to choose"
+   }
   },
   {
    "id": "GBS-R058",
@@ -3654,7 +4304,7 @@
        85,
        85
       ],
-      "excerpt": "three equivalent approaches for infants ≥35 weeks gestation, allowing institutions to choose"
+      "excerpt": "for infants ≥35 weeks gestation"
      }
     },
     {
@@ -3671,9 +4321,24 @@
       ],
       "excerpt": "Kaiser Permanente EOS Calculator (multivariate)"
      }
+    },
+    {
+     "id": "c3",
+     "text": "after maternal GBS",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       84,
+       84
+      ],
+      "excerpt": "After Maternal GBS"
+     }
     }
    ],
-   "logic": "c1 and c2",
+   "logic": "c3 and c1 and c2",
    "patterns": [
     "conjunctions-alternatives",
     "temporal-conditions",
@@ -3706,7 +4371,14 @@
      "note": "IAP timing is an input here and the basis of adequacy; line 128 states dose timing is documented for neonatal risk assessment"
     }
    ],
-   "group": "GBS-G12"
+   "group": "GBS-G12",
+   "modalitySource": {
+    "lines": [
+     85,
+     85
+    ],
+    "excerpt": "allowing institutions to choose"
+   }
   },
   {
    "id": "GBS-R059",
@@ -3740,7 +4412,7 @@
        85,
        85
       ],
-      "excerpt": "three equivalent approaches for infants ≥35 weeks gestation, allowing institutions to choose"
+      "excerpt": "for infants ≥35 weeks gestation"
      }
     },
     {
@@ -3787,9 +4459,24 @@
       ],
       "excerpt": "developing illness"
      }
+    },
+    {
+     "id": "c5",
+     "text": "after maternal GBS",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       84,
+       84
+      ],
+      "excerpt": "After Maternal GBS"
+     }
     }
    ],
-   "logic": "c1 and c2 and (c3 or c4)",
+   "logic": "c5 and (c1 and c2 and (c3 or c4))",
    "patterns": [
     "multiple-indications",
     "conjunctions-alternatives",
@@ -3814,7 +4501,14 @@
     }
    ],
    "group": "GBS-G12",
-   "notes": "'only for' restricts antibiotics to these infants; recorded in the statement, not as a separate prohibition."
+   "notes": "'only for' restricts antibiotics to these infants; recorded in the statement, not as a separate prohibition.",
+   "modalitySource": {
+    "lines": [
+     85,
+     85
+    ],
+    "excerpt": "allowing institutions to choose"
+   }
   },
   {
    "id": "GBS-R060",
@@ -3848,7 +4542,7 @@
        85,
        85
       ],
-      "excerpt": "three equivalent approaches for infants ≥35 weeks gestation, allowing institutions to choose"
+      "excerpt": "for infants ≥35 weeks gestation"
      }
     },
     {
@@ -3880,9 +4574,24 @@
       ],
       "excerpt": "Well-appearing newborns"
      }
+    },
+    {
+     "id": "c4",
+     "text": "after maternal GBS",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       84,
+       84
+      ],
+      "excerpt": "After Maternal GBS"
+     }
     }
    ],
-   "logic": "c1 and c2 and c3",
+   "logic": "c4 and c1 and c2 and c3",
    "actionTiming": {
     "text": "for 36-48 hours",
     "source": {
@@ -3910,7 +4619,14 @@
     }
    ],
    "relations": [],
-   "group": "GBS-G12"
+   "group": "GBS-G12",
+   "modalitySource": {
+    "lines": [
+     85,
+     85
+    ],
+    "excerpt": "allowing institutions to choose"
+   }
   },
   {
    "id": "GBS-R061",
@@ -3927,7 +4643,7 @@
     ],
     "excerpt": "Clinical Signs Requiring Evaluation Respiratory distress is the most common presenting symptom. Key warning signs include: respiratory rate persistently <30 or >70, oxygen saturation <95%, grunting/flaring/retractions, heart rate persistently <75 or >210, seizures, lethargy, hypotonia, temperature instability, and poor perfusion."
    },
-   "statement": "An infant with any key warning sign requires evaluation.",
+   "statement": "An infant with the listed key warning signs requires evaluation.",
    "modality": "required",
    "modalityCue": "Requiring",
    "provenance": "explicit",
@@ -4068,9 +4784,7 @@
      }
     }
    ],
-   "logic": "c1 or c2 or c3 or c4 or c5 or c6 or c7 or c8 or c9",
    "patterns": [
-    "multiple-indications",
     "temporal-conditions",
     "other"
    ],
@@ -4081,7 +4795,27 @@
     }
    ],
    "relations": [],
-   "notes": "The action 'evaluation' comes from the heading; 'respiratory distress is the most common presenting symptom' is informational."
+   "notes": "The action 'evaluation' comes from the heading; 'respiratory distress is the most common presenting symptom' is informational.",
+   "ambiguities": [
+    {
+     "kind": "enumeration",
+     "description": "'Key warning signs include: …, and poor perfusion' lists the signs without stating whether one sign suffices; 'include' does not state sufficiency.",
+     "readings": [
+      {
+       "text": "any one listed sign",
+       "logic": "c1 or c2 or c3 or c4 or c5 or c6 or c7 or c8 or c9"
+      },
+      {
+       "text": "the listed signs together",
+       "logic": "c1 and c2 and c3 and c4 and c5 and c6 and c7 and c8 and c9"
+      }
+     ]
+    }
+   ],
+   "readingDependentPatterns": [
+    "conjunctions-alternatives",
+    "multiple-indications"
+   ]
   },
   {
    "id": "GBS-R062",
@@ -4713,9 +5447,23 @@
       ],
       "excerpt": "Otherwise"
      }
+    },
+    {
+     "id": "c3",
+     "text": "penicillin-allergic",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       120,
+       120
+      ],
+      "excerpt": "if penicillin-allergic"
+     }
     }
    ],
-   "logic": "c1 and not c2",
    "patterns": [
     "conjunctions-alternatives",
     "exclusions-contraindications",
@@ -4733,7 +5481,23 @@
      "note": "adds 'otherwise' and the 36-week point"
     }
    ],
-   "group": "GBS-G14"
+   "group": "GBS-G14",
+   "ambiguities": [
+    {
+     "kind": "qualifier-scope",
+     "description": "The trailing 'if penicillin-allergic' may qualify only the susceptibility-testing request or the whole 'obtain … culture with susceptibility testing request' instruction.",
+     "readings": [
+      {
+       "text": "the qualifier governs only the susceptibility request",
+       "logic": "c1 and not c2"
+      },
+      {
+       "text": "the qualifier governs the whole instruction",
+       "logic": "c1 and not c2 and c3"
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "GBS-R071",
@@ -4750,7 +5514,7 @@
     ],
     "excerpt": "3. Otherwise → obtain vaginal-rectal culture with susceptibility testing request if penicillin-allergic"
    },
-   "statement": "At 36 0/7 weeks, request susceptibility testing with the culture if penicillin-allergic.",
+   "statement": "At 36 0/7 weeks, otherwise (neither history item positive), request susceptibility testing with the culture if penicillin-allergic.",
    "modality": "instructed",
    "modalityCue": null,
    "provenance": "explicit",
@@ -4784,14 +5548,35 @@
       ],
       "excerpt": "if penicillin-allergic"
      }
+    },
+    {
+     "id": "c3",
+     "text": "either history item positive",
+     "role": "exclusion",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "interpretation",
+     "source": {
+      "lines": [
+       120,
+       120
+      ],
+      "excerpt": "Otherwise"
+     }
     }
    ],
-   "logic": "c1 and c2",
+   "logic": "c1 and not c3 and c2",
    "patterns": [
     "conjunctions-alternatives",
-    "temporal-conditions"
+    "temporal-conditions",
+    "conditional-follow-up",
+    "exclusions-contraindications"
    ],
    "relations": [
+    {
+     "type": "follows",
+     "target": "GBS-R067"
+    },
     {
      "type": "refines",
      "target": "GBS-R025",
@@ -4864,7 +5649,7 @@
    "conditions": [
     {
      "id": "c1",
-     "text": "culture no more than 5 weeks old",
+     "text": "culture ≤5 weeks old",
      "role": "earlier-action",
      "scope": "current-episode",
      "temporal": true,
@@ -4874,21 +5659,40 @@
        122,
        122
       ],
-      "excerpt": "valid if ≤5 weeks old"
+      "excerpt": "≤5 weeks old"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "at labor presentation",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       121,
+       121
+      ],
+      "excerpt": "At labor presentation:"
      }
     }
    ],
    "patterns": [
     "completion-of-earlier-actions",
-    "temporal-conditions"
+    "temporal-conditions",
+    "conjunctions-alternatives",
+    "mixed-evidence-scope"
    ],
    "relations": [
     {
-     "type": "restates",
-     "target": "GBS-R002"
+     "type": "refines",
+     "target": "GBS-R002",
+     "note": "same validity rule, under the labor-presentation heading"
     }
    ],
-   "group": "GBS-G15"
+   "group": "GBS-G15",
+   "logic": "c2 and c1"
   },
   {
    "id": "GBS-R074",
@@ -5286,9 +6090,38 @@
       ],
       "excerpt": "consider NAAT"
      }
+    },
+    {
+     "id": "c4",
+     "text": "risk factors present",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       125,
+       125
+      ],
+      "excerpt": "if present"
+     }
+    },
+    {
+     "id": "c5",
+     "text": "risk factors present",
+     "role": "exclusion",
+     "scope": "point-of-care",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       125,
+       125
+      ],
+      "excerpt": "if present"
+     }
     }
    ],
-   "logic": "c1 and c2 and c3",
    "patterns": [
     "conjunctions-alternatives",
     "temporal-conditions",
@@ -5296,14 +6129,29 @@
    ],
    "relations": [],
    "group": "GBS-G17",
-   "ambiguity": {
-    "description": "Whether 'or consider NAAT' is an alternative to IAP when risk factors are present, or applies when none are present. Under the first reading it would be in tension with line 21 (NAAT not used to rule out prophylaxis when clinical risk factors are present).",
-    "readings": [
-     "consider NAAT instead of IAP when risk factors are present",
-     "consider NAAT when no risk factors are present",
-     "consider NAAT regardless of risk factors"
-    ]
-   }
+   "ambiguities": [
+    {
+     "kind": "connective",
+     "description": "Whether 'or consider NAAT' is an alternative to IAP when risk factors are present, or applies when none are present. Under the first reading it would be in tension with line 21 (NAAT not used to rule out prophylaxis when clinical risk factors are present).",
+     "readings": [
+      {
+       "text": "consider NAAT instead of IAP when risk factors are present",
+       "logic": "c1 and c2 and c3 and c4"
+      },
+      {
+       "text": "consider NAAT when no risk factors are present",
+       "logic": "c1 and c2 and c3 and not c5"
+      },
+      {
+       "text": "consider NAAT regardless of risk factors",
+       "logic": "c1 and c2 and c3"
+      }
+     ]
+    }
+   ],
+   "readingDependentPatterns": [
+    "exclusions-contraindications"
+   ]
   },
   {
    "id": "GBS-R080",
@@ -5803,27 +6651,10 @@
       ],
       "excerpt": "History of IgE-mediated penicillin reaction"
      }
-    },
-    {
-     "id": "c2",
-     "text": "contraindications heading",
-     "role": "indication",
-     "scope": "unspecified",
-     "temporal": false,
-     "provenance": "explicit",
-     "source": {
-      "lines": [
-       248,
-       248
-      ],
-      "excerpt": "Contraindications to specific agents:"
-     }
     }
    ],
-   "logic": "c2 and c1",
    "patterns": [
-    "exclusions-contraindications",
-    "conjunctions-alternatives"
+    "exclusions-contraindications"
    ],
    "relations": [
     {
@@ -5832,7 +6663,13 @@
     }
    ],
    "group": "GBS-G19",
-   "notes": "The modality cue is in the heading, cited by condition c2 (PROTOCOL §4)."
+   "modalitySource": {
+    "lines": [
+     248,
+     248
+    ],
+    "excerpt": "Contraindications to specific agents:"
+   }
   },
   {
    "id": "GBS-R089",
@@ -5856,21 +6693,6 @@
    "conditions": [
     {
      "id": "c1",
-     "text": "contraindications heading",
-     "role": "indication",
-     "scope": "unspecified",
-     "temporal": false,
-     "provenance": "explicit",
-     "source": {
-      "lines": [
-       248,
-       248
-      ],
-      "excerpt": "Contraindications to specific agents:"
-     }
-    },
-    {
-     "id": "c2",
      "text": "GBS resistance to clindamycin",
      "role": "exclusion",
      "scope": "unspecified",
@@ -5885,7 +6707,7 @@
      }
     },
     {
-     "id": "c3",
+     "id": "c2",
      "text": "positive D-zone test",
      "role": "exclusion",
      "scope": "unspecified",
@@ -5900,7 +6722,7 @@
      }
     },
     {
-     "id": "c4",
+     "id": "c3",
      "text": "history of C. difficile colitis",
      "role": "exclusion",
      "scope": "unspecified",
@@ -5915,7 +6737,6 @@
      }
     }
    ],
-   "logic": "c1 and (c2 or c3 or c4)",
    "patterns": [
     "exclusions-contraindications",
     "conjunctions-alternatives"
@@ -5926,7 +6747,30 @@
      "target": "GBS-R022"
     }
    ],
-   "group": "GBS-G19"
+   "group": "GBS-G19",
+   "modalitySource": {
+    "lines": [
+     248,
+     248
+    ],
+    "excerpt": "Contraindications to specific agents:"
+   },
+   "ambiguities": [
+    {
+     "kind": "enumeration",
+     "description": "The second contraindication follows a semicolon with no stated connective; whether either item alone contraindicates clindamycin or both are needed is not stated.",
+     "readings": [
+      {
+       "text": "each listed item alone contraindicates clindamycin",
+       "logic": "c1 or c2 or c3"
+      },
+      {
+       "text": "the semicolon item applies together with the first",
+       "logic": "(c1 or c2) and c3"
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "GBS-R090",
@@ -5979,7 +6823,6 @@
      }
     }
    ],
-   "logic": "c1 and c2",
    "patterns": [
     "required-prerequisites",
     "conjunctions-alternatives"
@@ -5991,14 +6834,22 @@
     }
    ],
    "group": "GBS-G19",
-   "ambiguity": {
-    "description": "'beta-lactam and clindamycin contraindications' may require both or either. Line 40 also gives vancomycin for unknown susceptibility, which line 250 does not list as a clindamycin contraindication; whether the two agree depends on reading.",
-    "readings": [
-     "reserved for patients with both contraindications",
-     "reserved for patients with either contraindication"
-    ]
-   },
-   "notes": "'Reserve for' is a recommended cue (PROTOCOL §4, added by the pilot)."
+   "ambiguities": [
+    {
+     "kind": "connective",
+     "description": "'beta-lactam and clindamycin contraindications' may require both or either. Line 40 also gives vancomycin for unknown susceptibility, which line 250 does not list as a clindamycin contraindication; whether the two agree depends on reading.",
+     "readings": [
+      {
+       "text": "reserved for patients with both contraindications",
+       "logic": "c1 and c2"
+      },
+      {
+       "text": "reserved for patients with either contraindication",
+       "logic": "c1 or c2"
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "GBS-R091",
@@ -6040,30 +6891,6 @@
    "relations": [],
    "group": "GBS-G19",
    "notes": "The adjustment itself is not stated; action parameters are not omission records (PROTOCOL §7.15)."
-  },
-  {
-   "id": "GBS-R092",
-   "section": {
-    "line": 248,
-    "heading": "Contraindications to specific agents:"
-   },
-   "source": {
-    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
-    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
-    "lines": [
-     252,
-     252
-    ],
-    "excerpt": "* Erythromycin: Removed from guidelines due to high resistance and poor placental transfer"
-   },
-   "statement": "Erythromycin has been removed from the guidelines.",
-   "modality": "descriptive",
-   "modalityCue": null,
-   "provenance": "explicit",
-   "conditions": [],
-   "patterns": [],
-   "relations": [],
-   "group": "GBS-G19"
   },
   {
    "id": "GBS-R093",

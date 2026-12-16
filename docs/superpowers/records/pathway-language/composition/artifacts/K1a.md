@@ -4,6 +4,8 @@ Status requested: in-review (never "accepted").
 Base commit: `19e76106a78f254d65c29ae24320df9961b39637` (K0 accepted). Claim commit: `88f4b42`. Prediction commit(s): none (K1a predicts nothing). Date: 2026-12-16.
 Branch: `feat/ppl-composition-workstream`. Main advanced since previous accepted slice: no (`origin/main` = `6a7be52c51899d0399cdef2a0675f2d4e94e76ee`, as at K0).
 
+**Repair (2026-12-16):** review [K1a](../reviews/K1a.md) (`88171da`) requested changes F1–F4. Repair claim `40384b0`; see [§8](#8-repair-2026-12-16-review-f1f4-and-scope-clarification). Sections 1–7 below are the original submission at `66b6a5d`, preserved as evidence. Where they state counts, method or checker results, §8 supersedes them.
+
 ## 1. Given → produced
 
 **Given:** the pinned corpus ([manifest](../../corpus/manifest.json), 10 files); [SPEC](../SPEC.md) §6 provenance classes; [prompts/K1a.md](../prompts/K1a.md); CASES K-010, K-011; the accepted [K0 artifact](K0.md) and [review](../reviews/K0.md).
@@ -288,3 +290,283 @@ Each of these needs an independent reviewer applying the protocol to the source.
 - **(f)** The `descriptive` modality.
 
 **Next handoff:** independent review of K1a under [REVIEW.md](../REVIEW.md). K1b stays queued until K1a is accepted. No further sources were analyzed.
+
+## 8. Repair (2026-12-16): review F1–F4 and scope clarification
+
+Repair mode (EXECUTE §9). Review commit `88171da9` (verdict changes-requested at `66b6a5d`); repair claimed at `40384b0`. The review, §§1–7 and every r1 file remain in Git history at `66b6a5d`; nothing in `reviews/` was changed. Scope: method, schema, checker and the GBS pilot only. No corpus, language, program, fixture, contract or other source changed, and no clinical meaning was decided.
+
+### 8.1 Reproduction against `66b6a5d`
+
+All findings reproduced before any change. Fresh pilot copy per probe, original checker and pilot from `git show 66b6a5d:…`.
+
+| Finding | Reproduction | Observed |
+|---|---|---|
+| F1 | GBS-R090 (source 251) | `ambiguity` both/either recorded, yet `logic: "c1 and c2"`, both prerequisites `explicit` |
+| F1 | GBS-R061 (source 89–90) | the "include" list recorded as nine-way `or`, statement adds "any"; `multiple-indications` counted |
+| F1 | GBS-R035 c4 (source 53) | text "readmission more than 5 weeks after the culture": "after the culture" is not in the source, marked `explicit` |
+| F2 | GBS-R070/R071 (source 117–120) | R071 logic `c1 and c2` (36 weeks, allergic). A positive history item leaves R070 closed but every R071 condition true |
+| F3 | GBS-R088 c2, GBS-R089 c1 (source 248–250) | condition "contraindications heading", role indication, only carries the cue; R088 gains `conjunctions-alternatives` from it |
+| F4 | `other: null`; `section.line: true` + heading = line 1 | exit 0, `RESULT: pass` |
+| F4 | `patterns: [[]]`; `conditions: 1`; relation `target: []` | exit 1 via `TypeError` traceback, no diagnostic, no RESULT line |
+| optional | GBS-R092 (source 252) | "Erythromycin: Removed from guidelines …" recorded as `descriptive` with no condition |
+
+Baseline at `66b6a5d`:
+- **Pilot:** 96 records (93 distinct), 181 conditions (170 explicit, 11 interpretation), 4 ambiguities, 2 omissions; checker pass.
+- **Self-test:** 43/43.
+
+### 8.2 Expected direction, decided before changes
+
+| Correction | Records potentially affected | Expected direction |
+|---|---|---|
+| F1 settled-vs-open structure | every record whose logic combines list items without a stated connective, or whose connective is and/either (audit of all 96) | `multiple-indications` and `conjunctions-alternatives` may move from certain to reading-dependent; the number of ambiguities rises |
+| F1 anchors | every temporal condition whose text names a reference event | condition texts lose added events; anchor ambiguities may rise; no pattern change (both readings temporal) |
+| F2 shared conditions | all 20 groups (53 records), all non-grouped multi-clause sentences, every record under a condition-bearing heading | conditions and `exclusions`/`conjunctions` counts may rise; `restates` may become `refines` |
+| F3 cue evidence | every record whose cue occurs only in a condition excerpt (7) and every condition excerpt containing its record's cue | cue-only conditions disappear (conditions and `conjunctions-alternatives` fall); no other pattern changes |
+| optional R092 | R092 | one record fewer; coverage gains an excluded line |
+
+No target count was set.
+
+### 8.3 Revised method (PROTOCOL r2, `k1-records/2`)
+
+The [protocol](K1/PROTOCOL.md) §15 lists the r2 changes. In short:
+
+- **F1.** Record-level `logic` now means *structure settled by the text*: stated connectives or sufficiency words, counts of separate cases, or fixed protocol rules (§6.4).
+  - **Structural ambiguity.** Lists without a connective, and/either wording and open qualifier scopes are recorded as a structural ambiguity in `ambiguities`, with one logic expression per reading and no record-level logic (§9).
+  - **Patterns.** Patterns are derived per reading. Those in every reading stay in `patterns`; the rest go to `readingDependentPatterns`, which K1c must report separately and never add to definitive counts (§7.17, §12).
+  - **Shared structure.** Conditions common to all readings carry what is true under every reading.
+  - **Time anchors.** An anchor is explicit, interpreted (exactly one candidate event, `interpretation`) or open (a `temporal-anchor` ambiguity; condition text equals its excerpt).
+  - **Uncertainty vs omission.** Uncertainty about meaning (ambiguity) is separated from missing information (omission).
+  - **Smallest representation chosen.** No new record type. The existing ambiguity entry gains `kind` and reading objects that may carry `logic`, plus one pattern list.
+  - **For K1b/K1c.** Analysts record readings instead of choosing one, and frequencies gain a second, "possible" column.
+- **F2.** §5.1 gives six deterministic splitting rules:
+  1. instruction-wide guards on every split record;
+  2. branches and nested conditionals;
+  3. one-conjunct qualifiers;
+  4. open scopes as `qualifier-scope` ambiguities;
+  5. declared groups with `shared` conditions, checked on every member and in every reading;
+  6. no sharing across sentences.
+
+  §5.3 adds the heading-level rule (no level markers → each heading ends at the next).
+- **F3.** Cue evidence is `modalitySource`, a verified citation that plays no part in logic or derivation. Condition excerpts no longer count as cue evidence. A non-judgment condition that cites the cue is `E-CUECOND`. §4 has the heading/lead-in table (modality only, applicability only, both, shared lead-in, organizational).
+- **F4.** The checker validates types before any use and keeps shape-invalid records out of derivation (§8.6).
+- **Clarification.** §2 separates explicit instructions, descriptive statements, historical guideline changes and background. The new exclusion reason `guideline-history` (§3) accounts for such lines.
+
+### 8.4 Complete pilot reassessment
+
+**How the reassessment was done.** Every record was re-read against r2, and the changes were applied by a scripted repair of the reviewed JSON. The script is in session scratch and not committed. Its per-record change log is the table below. The checker then recomputed all derived patterns and validated every citation, coverage segment, group, reference and reading. The following were examined:
+
+- **Groups:** all 20 (53 records).
+- **Non-grouped multi-clause sentences:** lines 18, 21, 43, 46, 53, 55, 90 and 92.
+- **Conditions inherited from headings or lead-ins:** all 38, in all 19 sections.
+- **Interpretations and ambiguities:** all 11 interpretation conditions and all 4 r1 ambiguities.
+- **Excerpts:** every condition excerpt, checked against its record's cue.
+
+**Mapping from findings to records** (r1 → r2; ids stable; GBS-R092 retired, no dangling reference):
+
+| Finding | Record(s) | Change | Source |
+|---|---|---|---|
+| F1 | R090 | both/either: readings `c1 and c2` / `c1 or c2`, no record-level logic; patterns unchanged (shared by both readings) | 251 |
+| F1 | R061 | "include" list: `enumeration` readings `or` / `and`; statement drops "any"; `multiple-indications` → reading-dependent | 89–90 |
+| F1 | R018, R021 | parenthetical lists without connective (line 31 has no "or"; R018's statement had added one) → `enumeration`; `multiple-indications` → reading-dependent | 31, 35 |
+| F1 | R020, R089 | lists without connective (line 35; line 250's semicolon item) → `enumeration`; readings share their patterns | 35, 250 |
+| F1 | R079 | "or consider NAAT": each of the three readings now has logic; c4/c5 cite "if present" as the indication one reading needs and the exclusion another negates; `exclusions-contraindications` → reading-dependent | 125 |
+| F1 | R035 | c4 text no longer adds "after the culture"; open anchor (`temporal-anchor`: admission vs negative result) | 53 |
+| F1 | R051, R052 | heading "at Labor Onset" vs "at delivery": `temporal-anchor` naming c1; R052 had lacked it | 75–81 |
+| F1 | R031 | "immediately" scope kept as non-structural `qualifier-scope` (no condition differs; `temporal-conditions` certain via c1) | 53 |
+| F2 | R070, R071 | R071 gains the "Otherwise" branch (c3, `interpretation` as in R070) and `follows R067`. R070 gains c3 "if penicillin-allergic" with a `qualifier-scope` ambiguity: the qualifier governs the request only, or the whole instruction. G14 declares both shared conditions | 117–120 |
+| F2 | R054 | gains the sentence's guard "without risk factors" (c4) | 82 |
+| F2 | R014, R015 | the first clause's population ("term women presenting with unknown GBS status and no risk factors") may or may not govern the "but … results" clause → `qualifier-scope` with per-reading logic; R014 `conjunctions`/`exclusions`/`temporal` and R015 `exclusions` → reading-dependent | 22 |
+| F2 | R073 | inherits its heading "At labor presentation:" (c2); `restates R002` → `refines R002` | 121–122 |
+| F2 | R050 | inherits heading "GBS Bacteriuria During Pregnancy" (c2) | 56, 74 |
+| F2 | R056–R060 | inherit heading "Neonatal Monitoring After Maternal GBS" (L84; same-level rule) | 84–88 |
+| F3 | R088, R089 | cue-only condition removed; cue cited by `modalitySource` (L248). R088 loses `conjunctions-alternatives`; R089 condition ids renumbered | 248–250 |
+| F3 | R056–R060 | c1 excerpt no longer includes "allowing"; cue cited by `modalitySource` (L85) | 85 |
+| F3 | R002, R014, R015, R047–R049, R073 | condition excerpts trimmed so they no longer quote the record's cue ("valid", "require", "do not override", "Appropriate", "valid if"); content unchanged | 13, 22, 74, 122 |
+| optional | R092 | removed; line 252 excluded as `guideline-history` (G19 stays contiguous across the excluded line) | 252 |
+
+**Examined and unchanged (F2):**
+- G01, G03–G13, G15–G20 already carried their shared conditions.
+- Omission records R076 and R086 carry no guard, by rule.
+- The non-grouped sentences on lines 18, 21, 43, 46, 55, 90 and 92 hold one action each, or different sentences, so §5.1 rule 6 applies.
+- R030/R031: the parenthetical "(unless valid within 5 weeks)" belongs to the culture only (rule 2).
+- R023 is a separate action (D-zone testing) under the clindamycin regimen label, not a part of it.
+
+**Paper check: R070/R071 against the two history states (structural, not clinical).** Both records are at 36 weeks. Readings A and B are R070's two readings of the trailing qualifier: in A it governs only the susceptibility request, in B the whole instruction.
+
+| History | Allergic | R070 (A) | R070 (B) | R071 (r2) | R071 (r1, reviewed) |
+|---|---|---|---|---|---|
+| a history item positive | yes | closed | closed | closed | **open** (the defect) |
+| a history item positive | no | closed | closed | closed | closed |
+| neither positive | yes | open | open | open | open |
+| neither positive | no | open | closed | closed | closed |
+
+**Before and after.** The full counts are in the table below.
+- **Corrected extraction:** changes where r1's own rules (§2, §5.3) were not followed. These are R050, R054, R056–R060, R071, R073 and R092, the cue-only conditions of R088/R089, R018's added "or", R035's added anchor and R052's missing ambiguity.
+- **Revised counting rules:** per-reading derivation and the enumeration, connective and qualifier-scope rules. These move R014, R015, R018, R021, R061 and R079 patterns to reading-dependent.
+
+| Measure | `66b6a5d` (r1) | repair (r2) | Explanation |
+|---|---|---|---|
+| Records | 96 | 95 | R092 removed (clarification) |
+| Distinct (not restating) | 93 | 93 | −R092; R073 restates → refines (inherited heading) |
+| Groups | 20 | 20 | |
+| Conditions | 181 | 197 | −2 cue-only (F3); +16 (F2: R050 +1, R054 +1, R056–R060 +5, R070 +1, R071 +1, R073 +1; F2/F1: R014 +3, R015 +3; F1: R079 +2) |
+| — in every reading | 181 | 188 | |
+| — in some readings only | 0 | 9 | R014 3, R015 3, R070 1, R079 2 |
+| Record provenance | explicit 94 · unstated-clinical 2 | explicit 93 · unstated-clinical 2 | R092 |
+| Condition provenance | explicit 170 · interpretation 11 | explicit 185 · interpretation 12 | the added conditions are stated words; R071 c3 repeats R070's "Otherwise" interpretation |
+| Records with ambiguity | 4 | 14 | F1 audit (R018, R020, R021, R035, R052, R061, R089) and F2 scopes (R014, R015, R070) |
+| — structural (per-reading logic) | 0 (all four forced one logic) | 10 | R014, R015, R018, R020, R021, R061, R070, R079, R089, R090 |
+| — non-structural | — | 4 | R031 qualifier-scope; R035, R051, R052 temporal-anchor |
+| Omission records | 2 | 2 | unchanged; no ambiguity was turned into an omission or vice versa |
+| Records with `modalitySource` (citation-only support) | 0 | 7 | R056–R060, R088, R089; contributes to no condition or pattern |
+| Cue-only conditions | 2 | 0 | F3 |
+
+| Pattern | r1 records | r2 certain | r2 reading-dependent | Change |
+|---|---|---|---|---|
+| temporal-conditions | 60 | 60 | 1 | R014 dependent; its certain set lost nothing |
+| conjunctions-alternatives | 49 | 50 | 4 | +R050, +R073 (headings); −R088 (cue-only); dependent R014, R018, R021, R061 |
+| other | 22 | 22 | — | |
+| exclusions-contraindications | 13 | 15 | 3 | +R054, +R071 (shared guards); dependent R014, R015, R079 |
+| conditional-follow-up | 13 | 14 | — | +R071 (follows R067) |
+| alternative-recommendations | 10 | 10 | — | |
+| completion-of-earlier-actions | 10 | 10 | — | |
+| multiple-indications | 10 | 7 | 3 | R018, R021, R061 → dependent (enumerations) |
+| dependent-decisions | 10 | 10 | — | |
+| repeated-assessment | 7 | 7 | — | |
+| required-prerequisites | 6 | 6 | — | R090 certain under both readings |
+| mixed-evidence-scope | 6 | 7 | — | +R073 (point-of-care heading + current-episode validity) |
+| provider-judgment | 3 | 3 | — | |
+| missing-source-information | 2 | 2 | — | |
+| shared-evidence | 2 | 2 | — | |
+| conflicting-recommendations | 0 | 0 | — | |
+
+No interpretation is classified `explicit`: the 12 interpretation conditions are R022, R024, R026, R047–R049, R068 (2), R069 (2), R070 and R071. Conditions used by only some readings are explicit words whose applicability lives in the readings (PROTOCOL §9).
+
+### 8.5 Optional clarification: GBS-R092
+
+R092 does not satisfy r1's own rules:
+- §2 lists "guideline history" among non-requirements;
+- a `descriptive` record must state how a patient-level condition changes a care action, and R092 had no condition.
+
+It was removed, and line 252 is now an excluded `guideline-history` segment, so the passage stays accounted for. r2 §2 makes the general distinction explicit (instruction / descriptive / guideline history / background) and forbids turning a historical removal into a current prohibition. No other pilot record is guideline history. Line 255 (CDC→ACOG stewardship) was already unrecorded, as a program-level statement in an analyzed segment.
+
+### 8.6 Checker (F4) and verification
+
+`check-records.py` was rewritten around one rule: validate before use.
+- **Typing.** Objects, lists and strings are typed before hashing, membership, iteration or comparison. Booleans are rejected as integers. Explicit `null` is an error except `modalityCue`. Nested citations are exactly `{lines, excerpt}` (a condition naming another file is now `E-FIELD`; it was silently accepted before).
+- **Cascades.** A record with a shape error is kept out of derivation, and secondary diagnostics are suppressed where the cause is already reported (missing fields, invalid coverage positions, malformed group values).
+- **No blanket handler.** There is no catch-all exception handler. Only `OSError`/`UnicodeDecodeError` (I/O, exit 2) and a malformed corpus manifest (configuration, exit 2) are caught, as before for I/O.
+- **Schema alignment.** [records.schema.md](K1/records.schema.md) now matches the checker and lists every remaining non-mechanical item.
+
+| Check | Command (repository root; `…` = `docs/superpowers/records/pathway-language/composition/artifacts`) | Result |
+|---|---|---|
+| Corpus hashes + classification (unchanged) | `python3 -I …/K1/check-records.py --corpus-hashes` | 10 OK; `RESULT: pass (0 problems)` |
+| Pilot | `python3 -I …/K1/check-records.py …/K1/records/GBS-Pregnancy-Care-Plan.json` | `RESULT: pass (0 problems)`; 95 records |
+| Self-test | `python3 -I …/K1/check-records.py --self-test` | **89/89** (below) |
+| Review counterexamples, pilot copies, new checker | `other: null`; `section.line: true` + matching heading; `patterns: [[]]`; `conditions: 1`; relation `target: []` | each exit 1, `RESULT: fail (1 problems)`, no traceback, one diagnostic: `E-TYPE` at `requirements[0].other`, `.section.line`, `.patterns`, `.conditions`, `requirements[2].relations[0].target` |
+| check-pack | `python3 …/../check-pack.py` and `--self-test` | `check-pack: 0 error(s)`; self-test "all controls passed" |
+| Protected inputs | `node …/K0/check-protected.js` (system Node 20.20.0) | 450 protected files, 0 problems |
+| Whitespace | `git diff --check`; `.github/scripts/ppl-whitespace.sh` | clean; PASS |
+
+**Self-test composition (89).** Every control runs through the command-line entry point in a subprocess, checking exit status, the RESULT line and the absence of a traceback.
+- **Positive controls (5):**
+  - an extended synthetic document. It contains every contrasting case the repair request lists: explicit conjunction and disjunction; unresolved and/either; an enumeration without a connective; explicit, interpreted and open time anchors; readings that change patterns and readings that share them; headings that are modality-only, applicability-only, both or organizational; a lead-in with a shared condition; and a split "otherwise" instruction with an open trailing qualifier;
+  - a `modalitySource` added to a record whose excerpt already holds the cue (accepted, patterns unchanged);
+  - an id gap;
+  - a group spanning excluded lines;
+  - the synthetic classification.
+- **Negative controls (84):**
+  - all 40 r1 mutation controls with their original intent (the two group controls adapted to declared groups; "missing provenance" now requires E-FIELD alone, without a cascading E-TYPE);
+  - 40 added mutation controls (record and classification documents);
+  - malformed JSON;
+  - a usage error (exit 2);
+  - a missing file (exit 2);
+  - a malformed manifest (exit 2).
+
+  Every code, including the new `E-CUECOND`, has at least one negative control. 34 controls additionally require the exact code/path pairs, among them all five review counterexamples.
+
+**Fault injection** (disposable checker copies; each compiles; checker byte-identical afterwards by `sha256sum -c`). A fault counts as detected only if the named control fails while the positive controls still pass; the exceptions are stated.
+
+| Fault injected | Self-test | Failing control(s) |
+|---|---|---|
+| record-level logic allowed beside structural readings | 87/88 | structural ambiguity with definitive logic |
+| connective/enumeration kind allowed without readings' logic | 88/89 | connective ambiguity beside definitive logic |
+| reading-dependent patterns counted as certain (union) | 12/88 | the named control, and the positive controls as well: the valid synthetic document has open readings, so the fault rejects correct data |
+| reading-dependent list unchecked | 85/88 | reading-dependent pattern listed as certain; … omitted; shared guard absent from a reading |
+| partial readings allowed | 87/88 | one reading without logic |
+| open-anchor text unchecked | 87/88 | open anchor completed in the condition text |
+| shared condition of a group unchecked | 87/88 | shared branch condition dropped |
+| shared condition per reading unchecked | 87/88 | shared guard absent from a reading |
+| undeclared group allowed | 86/88 | undeclared group; groups not a list |
+| cue-carrying condition allowed | 87/88 | cue carried by a condition |
+| condition excerpts count as cue evidence | 87/88 | cue carried by a condition |
+| `modalitySource` not verified | 86/88 | modality citation at wrong lines; modalitySource lines boolean |
+| explicit null allowed | 87/88 | other: null without pattern other |
+| boolean accepted as integer | 86/88 | section.line true with matching heading; modalitySource lines boolean |
+| relation target type unchecked | 87/88 | relation target [] — **fails by traceback**, the reintroduced defect itself |
+| pattern element type unchecked | 87/88 | patterns [[]] — **fails by traceback**, the reintroduced defect itself |
+| shape gate before derivation removed | 85/88 | conditions 1; relation target []; relation type unhashable (cascading diagnostics on invalid data) |
+| the nine r1 faults, re-anchored | 80–87/88 | same named controls as in §6 (plus the new modality-citation control for "excerpt always found") |
+
+Denominators are as measured. Every row except the connective-kind row ran before that rule and its control were added, so with 88 controls; the connective-kind fault and the final self-test ran with 89.
+
+**Pilot-copy challenges** (new checker; each a fresh copy):
+
+| Challenge | Result |
+|---|---|
+| unresolved reading as logic beside its readings (R090) | `E-AMBIG` at `requirements[89].logic` |
+| R090 reviewed form with its ambiguity kept as text | `E-AMBIG` (connective kind is structural) |
+| reading-dependent pattern treated as certain (R061) | `E-PATTERN` ×3 (patterns; readingDependentPatterns) |
+| open anchor completed in the condition text (R035 c4) | `E-AMBIG` at `conditions[3].text` |
+| shared branch condition dropped (R071 "Otherwise") | `E-GROUP` at `requirements[70].conditions` + `E-PATTERN` |
+| cue-only condition as reviewed (R088 c2) | `E-CUECOND` + `E-CUE` |
+| malformed modality citation (R088 → line 249) | `E-EXCERPT` at `modalitySource.excerpt` |
+| boolean citation line (`[true, 13]`) | `E-TYPE` at `source.lines` |
+| all 7 `modalitySource` removed | 7 × `E-CUE` only: **no** `E-PATTERN`, so cue support changes no derived pattern |
+| `modalitySource` added to 52 records whose excerpt has the cue | pass: citation support alone changes nothing |
+| unmodified copy | pass |
+
+**Semantic limits (contrasting review examples, not mechanical claims):**
+- R090 in its reviewed form (ambiguity removed, `logic: "c1 and c2"`) is **accepted**. So is R061 in its reviewed form (nine-way `or`, no ambiguity).
+- The checker cannot tell that a connective was read into text that lacks it. The reviewer must compare record-level logic with the excerpt: line 251 "beta-lactam and clindamycin contraindications" and line 90 "include: …, and poor perfusion" contain no sufficiency word. A rule for line 14 ("Two patient populations …") gives `or` by count, so R003/R004 keep definitive logic.
+- Likewise:
+  - an unrecognized open qualifier scope;
+  - an incomplete `shared` list;
+  - a condition that does not quote the cue but exists only to carry it.
+
+  Each of these is a review question (schema §8).
+
+### 8.7 Remaining limitations
+
+1. The method's mechanical guarantees stop at representation consistency. Whether every open structure was recognized is semantic, and independent reproducibility is still unmeasured.
+2. The enumeration rule records an `and` reading for every list without a connective, even where that reading is unlikely. This is deliberate, because the protocol decides by the words, not by plausibility. It moves three `multiple-indications` to reading-dependent and adds five structural ambiguities whose readings share their patterns.
+3. Relations are not reading-dependent. A relation that would hold under one reading only (R079 "instead of IAP") is described in the ambiguity, not counted.
+4. Action timing is not reading-dependent (R031). Where an open qualifier is the only temporal element, `temporal-conditions` would be under-reported; this does not occur in the pilot.
+5. Heading levels: GBS marks none, so the same-level rule applies. A source with marked levels will exercise the other branch of §5.3 for the first time in K1b.
+6. Limitations 1–7 of §7 still apply, except where this section supersedes the counts.
+
+### 8.8 Decisions for independent review
+
+Methodological, within K1a's authority; no owner decision raised (EXECUTE §8 not triggered):
+
+- **(g)** Representing open structure as per-reading logic plus `readingDependentPatterns`, kept out of definitive counts.
+- **(h)** The enumeration rule: both `or` and `and` readings for every list without a connective, with "two populations"-style counts and "any/all/either" words as the only settlers.
+- **(i)** Open qualifier scopes on R014/R015 (line 22) and R070 (line 120), rather than one reading.
+- **(j)** Two conditions on the same words with opposite roles (R079 c4/c5), so that the readings need not share a role.
+- **(k)** `E-CUECOND` exempting `judgment` conditions ("consider" is both cue and delegation).
+- **(l)** Same-level headings when the source marks no levels, which extends the L84 population to R056–R060 only.
+- **(m)** Retiring GBS-R092 and keeping ids stable, with gaps allowed.
+
+Decisions (a)–(f) of §7 stand.
+
+**Finding → files → evidence:**
+
+| Finding | Files | Records | Verification |
+|---|---|---|---|
+| F1 | PROTOCOL §6.4, §7.17, §9, §11, §12; schema §4–4.1; checker `check_ambiguities`, per-reading derivation | R014, R015, R018, R020, R021, R031, R035, R051, R052, R061, R070, R079, R089, R090 | controls: structural ambiguity with definitive logic, connective ambiguity beside definitive logic, reading-dependent pattern listed as certain / omitted, one reading without logic, identical reading logic, condition in no reading, open anchor completed, temporal-anchor without conditions; faults F1-*; pilot challenges |
+| F2 | PROTOCOL §5.1, §5.3, §8.3; schema §3; checker group declarations and shared-condition check | R014, R015, R050, R054, R056–R060, R070, R071, R073; all groups declared | controls: shared branch condition dropped, shared guard absent from a reading, undeclared group, singleton group; faults F2-*; R070/R071 paper check; pilot challenge |
+| F3 | PROTOCOL §4, §5.3; schema §4–5; checker `modalitySource`, `E-CUECOND` | R002, R014, R015, R047–R049, R056–R060, R073, R088, R089 | controls: cue carried by a condition, modality citation missing / at wrong lines / without the cue / on a cue-less record, modalitySource added (positive); faults F3-*; remove/add `modalitySource` demonstrations |
+| F4 | checker (rewrite), schema general rules, §8–9 | — | the five counterexamples (self-test and pilot copies); 34 path-exact controls; usage, I/O and manifest exit-2 controls; faults F4-* |
+| optional | PROTOCOL §2, §3; schema §2 | R092 removed; coverage 248–257 split | pilot check (coverage, G19 contiguity across the excluded line) |
+
+**Tracker:** K1a in-review after the checks above. **Next handoff:** independent re-review of the repair under [REVIEW.md](../REVIEW.md). K1b stays queued.

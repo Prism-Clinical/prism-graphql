@@ -1,6 +1,6 @@
 # K1 structural-analysis protocol
 
-**Revision:** r1 (K1a, 2026-12-16). The draft was written alongside the GBS pilot; §14 lists the refinements the pilot caused. All were folded into r1, and every pilot record was then regenerated and rechecked against the final r1 text (checker and manual pass). **Status:** proposed method, awaiting independent review. **Applies to:** K1b extraction and K1c synthesis. Record format: [records.schema.md](records.schema.md). Checker: [check-records.py](check-records.py).
+**Revision:** r2 (K1a repair, 2026-12-16). r1 was written alongside the GBS pilot (§14 lists the refinements the pilot caused). r2 repairs the four findings of the [K1a review](../../reviews/K1a.md) and its scope clarification (§15). The pilot was reassessed in full under r2 (record format `k1-records/2`). **Status:** proposed method, awaiting independent re-review. **Applies to:** K1b extraction and K1c synthesis. Record format: [records.schema.md](records.schema.md). Checker: [check-records.py](check-records.py).
 
 This protocol describes **what a care-plan source requires**, structurally. It does not ask whether the Pathway Language (PPL) can express it; that is K1c (matrix) and K3 (mapping). Do not drop, merge or reshape a requirement because the language cannot express it today. Do not complete, correct or clinically interpret the source.
 
@@ -13,7 +13,7 @@ Procedure, in order:
 1. Verify the source hash (`check-records.py --corpus-hashes`).
 2. **Coverage pass.** Partition every line of the file into consecutive segments, each `analyzed` or `excluded` (§3).
 3. **Unit pass.** In each analyzed segment, read sentence by sentence (and list item, table cell group). Identify each source requirement (§2), splitting compounds (§5).
-4. **Structure pass.** For each record: modality and cue (§4), conditions with role, scope, temporal flag and provenance (§6), logic (§6.4), action timing (§6.5), relations and groups (§8), ambiguity (§9), omissions (§10).
+4. **Structure pass.** For each record: modality, cue and cue evidence (§4), conditions with role, scope, temporal flag and provenance (§6), shared conditions of split instructions (§5.1), logic or readings (§6.4, §9), action timing (§6.5), relations and declared groups (§8), omissions (§10).
 5. **Pattern pass.** Assign patterns (§7). Most are derived from the structure; check the derivation with the checker; then decide `repeated-assessment` and `other`.
 6. **Run the checker** and fix every mechanical problem. Then do the self-review questions of §13.
 
@@ -26,7 +26,16 @@ A **source requirement** is a statement in the source that, for a patient (or a 
 - defines a category, threshold, validity or adequacy rule that another requirement of the same source uses to decide or act;
 - describes how a patient-level condition changes a care action (e.g. "X reduces the need for Y in patients with Z"), when the source states no instruction for it (`descriptive`, §4).
 
-Not requirements (leave unrecorded; their lines may still sit in an analyzed segment): epidemiology, mechanisms, outcome statistics, evidence quality, guideline history, population-level comparisons of strategies ("approach A is more effective than B"), program-level statements about implementing the plan as a whole ("effective prevention requires systematic implementation of …"), rationale clauses ("because…", "due to…") that add no condition, and lead-in sentences that only announce what follows (§5.4).
+Four kinds of statement are easily confused; decide them by these tests, in order:
+
+| Kind | Test | Recorded as |
+|---|---|---|
+| explicit instruction | the text directs, permits, discourages, prohibits or waives an action (cue word, imperative, step, table cell) | a record with that modality |
+| descriptive statement | no instruction, but the text states how a named patient-level condition changes a care action ("X reduces the need for Y in patients with Z"); the record must carry that condition | `descriptive` record |
+| historical guideline change | the text reports what a guideline did or no longer does ("removed from guidelines", "the 2018 shift brought …"), with no current instruction and no patient-level condition | not a record; line(s) `guideline-history` (§3) when the line holds nothing else, otherwise skipped inside the analyzed segment |
+| background | epidemiology, mechanism, statistics, rationale | not a record (§3 `background`, `rationale-evidence`) |
+
+A historical removal is never turned into a current prohibition or recommendation unless the text separately says so (e.g. "do not use X"). Not requirements (leave unrecorded; their lines may still sit in an analyzed segment): epidemiology, mechanisms, outcome statistics, evidence quality, guideline history, population-level comparisons of strategies ("approach A is more effective than B"), program-level statements about implementing the plan as a whole ("effective prevention requires systematic implementation of …"), rationale clauses ("because…", "due to…") that add no condition, and lead-in sentences that only announce what follows (§5.4).
 
 One record carries **one action** (or one definition) under **one combination of conditions** with **one modality**. Action content — agent, dose, route, frequency, specimen, technique parameters stated with that action — stays inside the record's `statement` and does not create additional records.
 
@@ -46,12 +55,13 @@ Every line belongs to exactly one segment. Segments are consecutive and may cont
 | `terminology-reference` | code tables (ICD, SNOMED, LOINC, CPT, RxNorm), glossaries of codes |
 | `reference-list` | bibliographies, citations |
 | `comparative-context` | other jurisdictions' or organizations' practice presented for comparison, not as this plan's instruction |
+| `guideline-history` | a line that only reports a guideline's history or a change to it (§2) |
 
 Rules: if a segment mixes requirements and excluded material, mark it `analyzed` (the unit pass skips non-requirement sentences). A summary, algorithm or conclusion section restating earlier content is **analyzed** — restatements are recorded and linked (§8.2), because they can add conditions. Excluding a segment is a claim that it contains no requirement; a reviewer checks it like any record. An exclusion reason is recorded for K1c, so excluded material (e.g. evidence grades attached to recommendations, terminology tables) remains countable as a source feature.
 
 ## 4. Modality
 
-`modality` records the deontic force **as worded**. `modalityCue` is the exact word or phrase in the cited text (record excerpt or one of its condition excerpts) that sets it; the checker verifies the cue occurs there.
+`modality` records the deontic force **as worded**. `modalityCue` is the exact word or phrase that sets it. The cue must occur (whole words, case-insensitive) in the record excerpt or in the record's `modalitySource`, a separately verified citation `{lines, excerpt}` of the heading, lead-in or other applicable text that carries the cue. Condition excerpts never count as cue evidence.
 
 | Modality | Cue words (case-insensitive) |
 |---|---|
@@ -66,7 +76,19 @@ Rules: if a segment mixes requirements and excluded material, mark it `analyzed`
 | `descriptive` | no cue: §2 fourth bullet — `modalityCue` is `null` |
 | `unspecified` | omission records only (§10) — `modalityCue` is `null` |
 
-Rules: an `instructed` record is not upgraded to `required`. A bare "no X" is `not-required`, never `prohibited`. A list item without its own cue inherits the list lead-in's cue (cite the lead-in in a condition so the cue is present). If a cue is not in the table, use the closest listed synonym and report the cue in the slice artifact for the protocol's next revision.
+Rules: an `instructed` record is not upgraded to `required`. A bare "no X" is `not-required`, never `prohibited`. A list item without its own cue inherits the cue of its heading or lead-in, cited by `modalitySource`. If a cue is not in the table, use the closest listed synonym and report the cue in the slice artifact for the protocol's next revision.
+
+**Cue evidence is not a condition.** Citation support for the modality never creates an indication, prerequisite, exclusion, judgment or any other condition, and a non-judgment condition's excerpt must not contain the cue (checker `E-CUECOND`). A condition whose only content is the cue ("contraindications heading") is not a condition. The exception is a `judgment` condition: delegation words ("consider", "may be considered") are both the cue and the stated delegation (§6.1), so the judgment condition may cite them. `modalitySource` plays no part in logic or pattern derivation, so adding or removing it cannot change any derived pattern.
+
+How headings and lead-ins contribute:
+
+| The heading or lead-in … | Example | Recorded as |
+|---|---|---|
+| establishes modality only | "Contraindications to specific agents:" over a list | `modalitySource` on each item; no condition |
+| establishes applicability only | "At labor presentation:" | an inherited condition on each item (§5.3) |
+| establishes both | "Rash Requiring Review" | `modalitySource` citing it for the cue **and** a condition citing only the restricting words ("Rash") |
+| supplies a shared condition (lead-in) | "Patients with risk factors need the following:" | a condition citing "Patients with risk factors" and `modalitySource` citing "need …" |
+| is purely organizational | "Observation Duration", "Specimen Collection Procedure" | `section` only; no condition, no cue |
 
 ## 5. Splitting and inheritance
 
@@ -76,14 +98,23 @@ Split a sentence into separate records when it contains **more than one action**
 
 Alternative actions offered for the same situation ("give A, B or C") become one record per alternative, linked by `alternative-to` to the first alternative, in one group. A conditional branch ("if allergic, give C") is **not** an alternative: it is its own record with its own conditions.
 
+**Shared conditions when splitting (deterministic).** A split never loses applicability. A group or relation records common origin only; it never stands in for a condition.
+
+1. Every condition that governs the instruction **as a whole** is a condition of **every** record split from it: the instruction's population or applicability clause, its prerequisites and exclusions, inherited heading and lead-in conditions (§5.3), and the branch that introduces it. For a branch, this means "if X", "otherwise" or "else" (recorded as the negation of the earlier branch's condition, `interpretation` when the negated items are identified by position), and the outer condition of a nested conditional ("if A, do B; if C, also do D" gives D the conditions A and C).
+2. A qualifier written inside one conjunct, immediately after the phrase it modifies, belongs to that conjunct only (parenthetical "obtain culture (unless valid within 5 weeks) and start prophylaxis" → only the culture).
+3. A qualifier whose scope the words leave open has an open scope. This covers a qualifier before coordinated verbs ("immediately obtain … and start …") and a trailing qualifier after the last conjunct ("obtain culture with susceptibility testing request if penicillin-allergic"). It also covers a clause that may or may not govern a later coordinated clause ("may be considered for population P, but positive results require X").
+4. An open scope is recorded on each record whose conditions differ between readings, as a `qualifier-scope` ambiguity with per-reading logic (§9).
+5. The group declaration lists the conditions every member carries (`shared`, §8.3), and the checker verifies that every member has them and that they hold in every reading.
+6. Clauses in different sentences do not share conditions (only headings and lead-ins are inherited, §5.3); a dependency across sentences is a relation or an `interpretation` condition.
+
 ### 5.2 Lists inside conditions
 
-Split an enumeration into separate conditions when its items are **distinct findings or events**, each of which the source treats as a criterion ("any of: fever, rupture ≥18 h, preterm"). Keep one condition when the items are **alternative values of one attribute of one event** ("≥4 hours of agent A, B or C"). Parenthetical lists that define a category used as a condition ("low-risk (rash, family history…)") become the category's criteria as separate conditions in the same record; they do not create a definition record unless the source states the definition as its own sentence.
+Split an enumeration into separate conditions when its items are **distinct findings or events** that serve as criteria ("any of: fever, rupture ≥18 h, preterm"). How they combine is decided by §6.4: a stated connective or sufficiency word gives the logic; without one, the combination is an `enumeration` ambiguity. Keep one condition when the items are **alternative values of one attribute of one event** ("≥4 hours of agent A, B or C"). Parenthetical lists that define a category used as a condition ("low-risk (rash, family history…)") become the category's criteria as separate conditions in the same record; they do not create a definition record unless the source states the definition as its own sentence.
 
 ### 5.3 Headings, lists and tables
 
-- **Headings.** A heading is a line the source presents as the title of the following content: a short line without terminal punctuation followed by content, a numbered section title, a line underlined by `===`/`---`, a `[BRACKETED]` label, or a line ending in `:` that is not a complete sentence and introduces steps or a list ("At labor presentation:"). A complete sentence ending in `:` is a lead-in, not a heading. A label followed only by parameter bullets of one action ("Cefazolin for low-risk allergy:" + dose bullets) is the start of that action's record, not a heading. `section` names the nearest preceding heading (verbatim, with its line).
-- **Inherited conditions.** A heading or list lead-in that states a condition (population, time point, status: "At labor presentation:", "Unknown status at onset", "(<37 weeks)") applies to every requirement beneath it until the next heading at the same or higher level. Record it as a condition of each such record, citing the heading line. If the requirement's own text restates the heading's condition, cite the text instead and do not duplicate; if the wordings differ in a way that changes meaning (e.g. a different time anchor), record an ambiguity (§9).
+- **Headings.** A heading is a line the source presents as the title of the following content: a short line without terminal punctuation followed by content, a numbered section title, a line underlined by `===`/`---`, a `[BRACKETED]` label, or a line ending in `:` that is not a complete sentence and introduces steps or a list ("At labor presentation:"). A complete sentence ending in `:` is a lead-in, not a heading. A label followed only by parameter bullets of one action ("Cefazolin for low-risk allergy:" + dose bullets) is the start of that action's record, not a heading. `section` names the nearest preceding heading (verbatim, with its line). **Levels:** heading levels are taken only from explicit markers (numbering depth, underline style, `[BRACKETED]` vs plain, indentation); when the source marks no levels, every heading is the same level, so a heading's scope ends at the next heading.
+- **Inherited conditions.** A heading or list lead-in that states a condition (population, time point, status: "At labor presentation:", "Unknown status at onset", "(<37 weeks)") applies to every requirement beneath it (definitions included) until the next heading at the same or higher level. Record it as a condition of each such record, citing the heading line; cite only the words that restrict, never a cue word on the same line (§4). If the requirement's own text restates the heading's condition, cite the text instead and do not duplicate; if the wordings differ in a way that changes meaning (e.g. a different time anchor), record an ambiguity (§9).
 - **Conditions are not inherited from preceding sentences** of a paragraph — only from headings and lead-ins. Where a sentence plainly depends on an earlier sentence, record the dependency as a relation or as an `interpretation` condition.
 - **Tables.** Reconstruct rows from the header cell count. For each outcome column whose cells state an action or decision: if all rows have the same value, write one record with the table's common condition; otherwise one record per row. "Yes" → `instructed`; "No", "Not needed" → `not-required`. Flattened tables (cells one per line, often tab-prefixed) are cited across the cell lines.
 
@@ -126,7 +157,30 @@ A gestational-age or time-point bound on **when the decision is made** ("at 36 w
 
 ### 6.4 Logic
 
-With two or more conditions, `logic` combines their ids with `and`, `or`, `not` and parentheses; each condition appears exactly once. A single condition needs no logic (or `not c1`). Logic records what the source says, not what a clinician would infer: "any of the following" is `or`; a list without a connective is recorded as the source frames it (lead-in "any"/"all"), else as an ambiguity.
+With two or more conditions, `logic` combines their ids with `and`, `or`, `not` and parentheses; each condition appears exactly once. A single condition needs no logic (or `not c1`). **Record-level `logic` asserts that the structure is settled by the text.** Each connective in it must come from one of three sources:
+
+- a connective or sufficiency word in the cited text: "and", "or", "either", "both", "any of", "all of", "one or more", "unless", "except", "without", "otherwise";
+- a count that makes the items separate cases ("two patient populations: A; B" → `or`);
+- a fixed rule of this protocol: inherited heading and lead-in conditions are conjoined (§5.3); "no X", "without X", "unless X" and "otherwise" give `not` (§6.1, §5.1).
+
+Anything else is **not** written as record-level logic. It is a structural ambiguity with one logic expression per reading (§9):
+
+- a list with no connective ("include: a, b, c", "(a, b, c)", "a; b");
+- a word that admits two connectives ("reserved for A and B contraindications": both or either);
+- an open qualifier scope (§5.1).
+
+| Case | Example | Recorded as |
+|---|---|---|
+| explicit conjunction | "if fever and rash are both present" | `logic: "c1 and c2"` |
+| explicit disjunction | "kidney disease or liver disease"; "any of: …" | `logic: "c1 or c2"` |
+| unresolved conjunction vs disjunction | "reserved for allergy and intolerance" | readings `c1 and c2` / `c1 or c2` |
+| enumeration without connective | "Warning signs include: cough, wheeze" | `enumeration` readings: any listed item (`or`) / the items together (`and`) |
+
+**Time anchors.** A relative time ("later", "for 5 weeks", "within 4 hours", "old") is measured from a reference event. Three cases:
+
+- **Explicit anchor.** The text names the reference event ("≥4 hours … before delivery", "4 hours after drug C"). The condition is `explicit` and its text may name the event.
+- **Interpreted anchor.** The text does not name the event, but exactly one candidate is offered by position or reference ("Repeat it 2 hours later" after a recheck). The condition is `interpretation` and its text names the event.
+- **Open anchor.** The text offers two or more candidate events: a heading and a sentence naming different events, or a sentence naming two earlier events. Record a `temporal-anchor` ambiguity naming the condition. The condition text then keeps the source words exactly (equal to its excerpt; checker), so no reference event is added. When the text offers no candidate at all, the condition text keeps the source words and no anchor is added.
 
 ### 6.5 Action timing
 
@@ -257,7 +311,7 @@ A record may carry several patterns. **Derived** patterns follow mechanically fr
 
 - **Definition.** Two requirements prescribe incompatible actions or modalities for the same explicitly stated situation, under their **literal** text, and the source does not resolve which governs.
 - **Include.** "Always do X when S" and "never do X when S".
-- **Exclude.** Incompatibility that appears only under one reading (→ `ambiguity` on the record naming the possible conflict); overlapping requirements that a single action can satisfy (48 h satisfies both "36–48 h" and "48 h"); differences in wording only.
+- **Exclude.** Incompatibility that appears only under one reading (→ an entry in `ambiguities` on the record naming the possible conflict); overlapping requirements that a single action can satisfy (48 h satisfies both "36–48 h" and "48 h"); differences in wording only.
 - **Positive.** (Not found in the pilot.) "Repeat test T at visit V" and "do not repeat test T at visit V".
 - **Counterexample.** "Reserve vancomycin for contraindications" vs "vancomycin for unknown susceptibility" — compatible or not depending on whether unknown susceptibility counts as a contraindication → ambiguity.
 - **Distinguish.** Derived: participates in `conflicts-with`. Never resolve a conflict; never choose precedence.
@@ -306,6 +360,8 @@ Use when a structural feature is present that none of 7.1–7.15 captures. Each 
 | missing-source-information | provenance `unstated-clinical` on the record or a condition |
 | repeated-assessment, other | analyst |
 
+**Readings.** For a record with a structural ambiguity (§9), each pattern is derived **per reading**. A reading uses its own logic and only the conditions that logic references; relations, action timing and record provenance are common to all readings. A pattern derived in **every** reading goes in `patterns` (it holds whatever the text means). A pattern derived in **some but not all** readings goes in `readingDependentPatterns`; the checker requires both lists exactly. Analyst-assigned patterns are not reading-dependent. A reading-dependent pattern never enters a definitive count (§12).
+
 Overlaps are allowed and expected: a record carries **every** pattern its structure supports. The overlap rule is therefore not "pick one" but "decide the structure", and the structural decision rules are the role test (§6.1), scope (§6.2), the relation definitions (§8) and the literal-incompatibility test (7.14).
 
 ## 8. Relations and groups
@@ -330,11 +386,43 @@ Record every occurrence (traceability), but link later occurrences: `restates` w
 
 ### 8.3 Groups
 
-Records split from one sentence, list or table share `group` (`<PREFIX>-Gnn`). An omission record that cites the same text as the record it concerns joins that record's group. Group members' citations form one contiguous block. Relations inside a group (alternatives, follow-ups) are still recorded explicitly; the group records only common origin. K1c can count by group to avoid inflating a pattern by splitting.
+Records split from one sentence, list or table share `group` (`<PREFIX>-Gnn`). Each group is **declared** at document level with `shared`: the citations of the conditions that govern the whole construct (§5.1). The list is empty when nothing is shared, e.g. a heading that supplies only a cue. Every member, except an omission record (which describes a gap and carries no guard), must carry a condition with each shared citation, and that condition must hold in every reading. An omission record that cites the same text as the record it concerns joins that record's group. Group members' citations form one contiguous block, apart from lines excluded by coverage. Relations inside a group (alternatives, follow-ups) are still recorded explicitly; the group records only common origin. K1c can count by group to avoid inflating a pattern by splitting.
 
 ## 9. Ambiguity
 
-Record `ambiguity` (description and ≥2 readings) when the literal text supports two or more structurally different readings: different scope of a qualifier, different time anchor, "and" vs "either", a list's connective, or whether a phrase is a prohibition or a lack of requirement. Do not choose a reading in the record structure: the statement keeps the source wording; any condition that depends on one reading is `interpretation`. A reading-dependent incompatibility with another record is described in the ambiguity, not recorded as `conflicts-with`.
+Record an entry in `ambiguities` when the literal text supports two or more materially different readings. Each entry has:
+
+- a `kind`:
+  - `connective` (and vs either);
+  - `enumeration` (list without connective);
+  - `qualifier-scope`;
+  - `temporal-anchor`;
+  - `reference` (what a word refers to);
+  - `modality` (prohibition vs lack of requirement);
+- a `description`;
+- two or more `readings`;
+- optionally, the `conditions` it concerns. These are required for `temporal-anchor`.
+
+Never choose a reading: the statement keeps the source wording, and no record field may encode one reading as established fact.
+
+**Structural and non-structural ambiguities.**
+
+- **Structural.** The readings differ in which conditions apply or how they combine. Every reading carries its own `logic`, and the record carries **no** record-level `logic`. At most one structural ambiguity per record. `connective` and `enumeration` ambiguities are always structural (checker).
+  - Conditions common to every reading are referenced by every reading; that common structure is what the record states whatever the reading.
+  - A condition referenced by only some readings exists as words in the source, so its provenance covers what it says. Whether it applies to the record is carried only by the readings.
+  - Where the readings need opposite roles for the same words, record two conditions citing them (e.g. "if present" as an indication for one reading and as an exclusion negated by another).
+- **Non-structural.** The readings do not change the conditions or their combination; for example, a time anchor that is open in every reading, or what "immediately" governs where no condition changes. The readings carry text only and record-level logic stays.
+
+Patterns are derived per reading (§7.17): certain patterns in `patterns`, reading-dependent ones in `readingDependentPatterns`.
+
+| Situation | Example | Patterns |
+|---|---|---|
+| readings that change a pattern | "include: cough, wheeze" (`or` gives `multiple-indications`, `and` gives `conjunctions-alternatives`) | both reading-dependent |
+| readings that share a pattern | "reserved for allergy and intolerance" (both readings give `required-prerequisites`, `conjunctions-alternatives`) | certain |
+
+A reading-dependent relation (e.g. an alternative that exists only under one reading) and a reading-dependent incompatibility with another record are described in the ambiguity, not recorded as relations.
+
+**Uncertainty is not omission.** An ambiguity is uncertainty about what the source **says**: the words allow two or more readings, and the record keeps them all. Missing source information (§10) is something the source **does not say** at all; it is recorded as an omission and never as a reading. A reading never supplies content the source lacks (a threshold, an action, a timing); if every reading would need such content, the gap is an omission.
 
 Genuine ambiguity is decided by the text, not by clinical plausibility: "two readings exist that the words allow" — not "a clinician would know which is meant".
 
@@ -349,16 +437,16 @@ Exactly one class per record and per condition (SPEC §6).
 | Class | Decision rule | Example | Counterexample |
 |---|---|---|---|
 | `explicit` | The cited text states it, including through §5.3 inheritance from a heading or lead-in and the §5.3 table rules. Neutral rewording is allowed; adding a term, threshold, link or reading is not. | "Penicillin G is the preferred agent" → recommended, explicit. | Linking a regimen to "high-risk allergy" because it is printed below that paragraph, when the text does not say so → interpretation. |
-| `interpretation` | A reasonable reading the text does not settle: links by position or proximity between sentences, reading a lead-in's scope, choosing one reading of an ambiguity, treating a phrase as a condition the text implies but does not state. | "Appropriate prenatal antibiotics include …" read as applying to the treatment-indicated rows of the preceding table. | "Low-risk allergy allows cephalosporin use" — stated; explicit. |
+| `interpretation` | A reasonable reading the text does not settle: links by position or proximity between sentences, identifying the items an "either"/"otherwise" refers to, an anchor with exactly one candidate event (§6.4), treating a phrase as a condition the text implies but does not state. Where the text supports two or more readings, none is chosen: record an ambiguity (§9). | "Appropriate prenatal antibiotics include …" read as applying to the treatment-indicated rows of the preceding table. | "Low-risk allergy allows cephalosporin use" — stated; explicit. |
 | `unstated-clinical` | The source creates a gap a real rule would need filled (§7.15 a–c); the record or condition describes the gap only. | "The source does not state the action when chorioamnionitis develops." | A clinician's wish for more detail not called for by the source's structure → not recorded. |
 | `authoring-assumption` | A nonclinical modelling choice made when **authoring** a program (IDs, value-set names, scenario structure). | K4: naming a value set `gbs-positive-results`. | Any K1 record: extraction makes no authoring choice. **Not assigned in K1** (checker `E-PROFILE`). |
 | `implementation-limitation` | The language or runner cannot express or execute a source requirement. | K3: "no encounter ordering (L-4) cannot express 'readmission >5 weeks later'". | A K1 record of the same requirement: it is `explicit` with pattern `temporal-conditions`; capability is assessed in K1c/K3. **Not assigned in K1** (checker `E-PROFILE`). |
 
-Rules: the record's provenance covers its action and modality; each condition's provenance covers that condition. An `interpretation` is never written as `explicit`. Mechanical structure choices made by this protocol (record IDs, split boundaries, condition IDs, segment boundaries) are method, not provenance: they are defined by the rules above and reviewed as such.
+Rules: the record's provenance covers its action and modality; each condition's provenance covers that condition's content. The logical structure has its own status: record-level `logic` asserts a structure settled by the text (§6.4), and readings carry a structure the text leaves open (§9). Choosing a reading is therefore never recorded as an `explicit` structure, and a structure is never invented to make a reading definite. An `interpretation` is never written as `explicit`. Mechanical structure choices made by this protocol (record IDs, split boundaries, condition IDs, segment boundaries) are method, not provenance: they are defined by the rules above and reviewed as such.
 
 ## 12. Citations, normalization and counting
 
-**Citation.** Every record carries `file`, `sha256` (equal to the manifest and to the actual bytes), `lines` (1-based, inclusive, first ≤ last) and a verbatim `excerpt`; every condition and action timing carries `lines` and `excerpt` from the same file.
+**Citation.** Every record carries `file`, `sha256` (equal to the manifest and to the actual bytes), `lines` (1-based, inclusive, first ≤ last) and a verbatim `excerpt`. Every condition, action timing, `modalitySource` and group `shared` entry carries `lines` and `excerpt` from the same file, verified the same way.
 
 **Lines.** Bytes are decoded as UTF-8; a leading byte-order mark is removed; the text is split on LF; one trailing CR is removed from each line; a final empty piece after a trailing LF is not a line.
 
@@ -366,11 +454,17 @@ Rules: the record's provenance covers its action and modality; each condition's 
 
 **Mechanical vs semantic.** The checker proves that a citation is present at the stated lines, that structure and patterns are consistent and that every line is accounted for. It does not prove that the excerpt supports the statement, that a role or scope is right, or that an exclusion is justified. Those are review questions (REVIEW §3.2–3.3).
 
-**Counting guidance for K1c** (not performed here): count *distinct requirements* as records without a `restates` relation; report record counts and group counts separately; report derived and analyst-assigned patterns separately; report `other` by label; treat `shared-evidence` as a conservative lower bound (§7.6); count omissions separately from stated requirements; report excluded segments by reason so excluded source features stay visible.
+**Counting guidance for K1c** (not performed here):
+- Count *distinct requirements* as records without a `restates` relation, and report record counts and group counts separately.
+- **Definitive pattern frequencies count `patterns` only.** Report `readingDependentPatterns` as a separate "possible" count beside them, never added to the definitive count.
+- Report ambiguities by kind, structural and non-structural separately.
+- Report conditions referenced by every reading separately from conditions that occur only in some readings.
+- Report records with `modalitySource` as a count of inherited cues; they contribute nothing to conditions or patterns.
+- Report derived and analyst-assigned patterns separately; report `other` by label; treat `shared-evidence` as a conservative lower bound (§7.6); count omissions separately from stated requirements; report excluded segments by reason so excluded source features stay visible.
 
 ## 13. Self-review before submitting records
 
-Answer for each source: (1) Could another analyst reproduce each record from the text and this protocol? Where not, is there an ambiguity entry? (2) Is every interpretation labelled? (3) Is any requirement dropped because it seemed unimportant or inexpressible? (4) Are restatements linked, and splits grouped? (5) Does any omission propose content? (6) Is any scope or temporal flag inferred rather than read? (7) Is any `other` label new, and is it described?
+Answer for each source: (1) Could another analyst reproduce each record from the text and this protocol? Where not, is there an ambiguity entry? (2) Is every interpretation labelled? (3) Is any requirement dropped because it seemed unimportant or inexpressible? (4) Are restatements linked, and splits grouped? (5) Does any omission propose content? (6) Is any scope or temporal flag inferred rather than read? (7) Is any `other` label new, and is it described? (8) Does any record-level logic use a connective the text does not state (§6.4)? (9) Does every record split from one instruction carry the instruction's shared conditions (§5.1)? (10) Is any condition there only to carry a cue (§4)? (11) Does any condition text add a reference event the text does not name (§6.4)?
 
 ## 14. Pilot refinements folded into r1
 
@@ -389,3 +483,13 @@ The GBS pilot (K1a) changed the draft protocol before the records were finalized
 11. Excluded program-level implementation statements from §2 after a conclusion sentence ("effective prevention requires systematic implementation of …") was first recorded as a restatement with a different modality, which §8.1 does not allow.
 12. Distinguished headings, lead-ins and regimen labels (§5.3) and fixed gestational-age scope (§6.2) after the first pilot run.
 13. Omission records join the group of the record they concern (§8.3), after the checker's duplicate-citation rule (`E-DUPCITE`) flagged both omissions.
+
+## 15. Review repairs in r2
+
+The [K1a review](../../reviews/K1a.md) found four defects; r2 corrects the method, not only the cited records. The pilot was reassessed in full under r2 (see the K1a artifact's repair section for the record-by-record mapping).
+
+1. **F1 — unresolved structure.** Record-level logic now asserts a structure settled by the text (§6.4: stated connectives, counts, fixed protocol rules). Lists without a connective, and/either wordings and open qualifier scopes become structural ambiguities with per-reading logic (§9). Patterns are derived per reading; only patterns common to all readings are certain, and the rest are `readingDependentPatterns`, kept out of definitive counts (§7.17, §12). Time anchors are explicit, interpreted or open; an open anchor keeps the source words (§6.4).
+2. **F2 — shared conditions of split instructions.** §5.1 gives six deterministic rules (shared guards on every split record, branches and nested conditionals, one-conjunct qualifiers, open scopes). Groups are declared with their shared conditions, and the checker verifies them on every member and every reading (§8.3). Headings scope to the next heading when the source marks no levels (§5.3).
+3. **F3 — citation support is not a condition.** Cue evidence moved to `modalitySource`; condition excerpts no longer count as cue evidence, and a non-judgment condition that cites the cue is an error (§4). The heading/lead-in table distinguishes modality-only, applicability-only, both, a shared lead-in condition and organizational headings.
+4. **F4 — validation.** The record format is `k1-records/2`. The checker validates types before use, rejects explicit nulls and booleans used as integers, and keeps shape-invalid records out of derivation (records.schema.md).
+5. **Scope clarification.** §2 now separates explicit instructions, descriptive statements, historical guideline changes and background. A guideline-history line is covered by the new `guideline-history` exclusion reason (§3) and never becomes a current prohibition.

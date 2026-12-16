@@ -7,17 +7,25 @@ Usage:
   check-records.py --self-test
 
 Exit 0: valid. Exit 1: invalid input (every problem is printed as
-"<CODE> <path>: <message>"). Exit 2: usage or I/O error.
+"<CODE> <path>: <message>", then a RESULT line). Exit 2: usage or I/O error.
 
-This checker verifies MECHANICAL invariants only (records.schema.md §6):
-shape, enums, citations (hash, line range, excerpt), coverage, references
-and the structural pattern derivations. It cannot verify that a reading,
-pattern choice or omission is semantically right; that is review work.
+This checker verifies MECHANICAL invariants only (records.schema.md §8):
+shape and types, enums, citations (hash, line range, excerpt), coverage,
+references, groups and shared conditions, readings of structural ambiguity,
+modality-cue evidence and the structural pattern derivations. It cannot
+verify that a reading, role, pattern choice or omission is semantically
+right; that is review work.
+
+Every value is type-checked before it is hashed, iterated, compared, indexed
+or used in cross-record derivation; a record with a shape error (E-TYPE,
+E-FIELD) is reported and kept out of derivation, so malformed input yields
+diagnostics, never a traceback.
 """
 import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -26,7 +34,7 @@ HERE = Path(__file__).resolve().parent
 DEFAULT_CORPUS = HERE.parents[2] / "corpus"
 DEFAULT_CLASSIFICATION = HERE / "corpus-classification.json"
 
-SCHEMA = "k1-records/1"
+SCHEMA = "k1-records/2"
 CLASS_SCHEMA = "k1-classification/1"
 CLASSES = {"care-plan source", "design discussion"}
 PROVENANCE = {"explicit", "interpretation", "unstated-clinical",
@@ -39,6 +47,8 @@ PATTERNS = {
     "conditional-follow-up", "repeated-assessment", "completion-of-earlier-actions",
     "alternative-recommendations", "conflicting-recommendations",
     "missing-source-information", "other"}
+ANALYST_PATTERNS = {"repeated-assessment", "other"}
+DERIVED = PATTERNS - ANALYST_PATTERNS
 MODALITY = {"required", "recommended", "permitted", "discouraged", "prohibited",
             "not-required", "definitional", "instructed", "descriptive", "unspecified"}
 NO_CUE_MODALITY = {"instructed", "descriptive", "unspecified"}
@@ -46,22 +56,41 @@ ROLES = {"indication", "prerequisite", "exclusion", "earlier-action", "judgment"
 SCOPES = {"point-of-care", "current-episode", "before-current-episode", "unspecified"}
 RELATIONS = {"restates", "refines", "exception-to", "alternative-to", "depends-on",
              "follows", "shares-evidence-with", "conflicts-with", "about"}
+AMBIGUITY_KINDS = {"connective", "enumeration", "qualifier-scope", "temporal-anchor",
+                   "reference", "modality"}
+STRUCTURAL_KINDS = {"connective", "enumeration"}  # always change how conditions combine
 DISPOSITIONS = {"analyzed", "excluded"}
 EXCLUSION_REASONS = {"title-metadata", "background", "rationale-evidence",
                      "evidence-grading", "terminology-reference", "reference-list",
-                     "comparative-context"}
+                     "comparative-context", "guideline-history"}
+SHAPE_CODES = {"E-TYPE", "E-FIELD"}
 KEBAB = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
-SHA = re.compile(r"^[0-9a-f]{64}$")
+COND_ID = re.compile(r"^c[1-9][0-9]*$")
 
-DOC_REQ = {"schema", "protocol", "source", "idPrefix", "coverage", "requirements"}
+DOC_REQ = {"schema", "protocol", "source", "idPrefix", "coverage", "groups", "requirements"}
 REC_REQ = {"id", "section", "source", "statement", "modality", "modalityCue",
            "provenance", "conditions", "patterns", "relations"}
-REC_OPT = {"logic", "actionTiming", "other", "group", "ambiguity", "notes"}
+REC_OPT = {"logic", "actionTiming", "other", "group", "ambiguities", "notes",
+           "modalitySource", "readingDependentPatterns"}
 COND_REQ = {"id", "text", "role", "scope", "temporal", "provenance", "source"}
+CITE = {"lines", "excerpt"}
 
 
 def norm(s):
     return " ".join(s.split())
+
+
+def cue_re(cue):
+    """The cue as a whole-word, case-insensitive phrase (whitespace-normalized)."""
+    return re.compile(r"(?<!\w)" + re.escape(norm(cue)) + r"(?!\w)", re.IGNORECASE)
+
+
+def is_int(v):
+    return isinstance(v, int) and not isinstance(v, bool)
+
+
+class ConfigError(Exception):
+    """The corpus manifest itself is unreadable or malformed (exit 2)."""
 
 
 class Source:
@@ -84,18 +113,33 @@ class Checker:
         self.corpus = Path(corpus)
         self.classification_path = Path(classification)
         self.errors = []
+        self._seen = set()
         self._sources = {}
+        self._manifest = None
 
     def err(self, code, path, msg):
-        self.errors.append((code, path, msg))
+        if (code, path, msg) not in self._seen:
+            self._seen.add((code, path, msg))
+            self.errors.append((code, path, msg))
+
+    def shape_errors_since(self, mark):
+        return any(code in SHAPE_CODES for code, _, _ in self.errors[mark:])
 
     # -- shared loaders ----------------------------------------------------
     def manifest(self):
-        m = json.loads((self.corpus / "manifest.json").read_text("utf-8"))
-        return {f["file"]: f["sha256"] for f in m["files"]}
-
-    def classification(self):
-        return json.loads(self.classification_path.read_text("utf-8"))
+        if self._manifest is None:
+            try:
+                m = json.loads((self.corpus / "manifest.json").read_text("utf-8"))
+                files = m["files"]
+                out = {}
+                for f in files:
+                    if not (isinstance(f["file"], str) and isinstance(f["sha256"], str)):
+                        raise TypeError("file/sha256 must be strings")
+                    out[f["file"]] = f["sha256"]
+            except (ValueError, KeyError, TypeError) as e:
+                raise ConfigError(f"corpus manifest is malformed: {e!r}") from e
+            self._manifest = out
+        return self._manifest
 
     def source(self, name):
         if name not in self._sources:
@@ -103,7 +147,7 @@ class Checker:
         return self._sources[name]
 
     # -- primitive checks --------------------------------------------------
-    def fields(self, obj, path, req, opt=frozenset()):
+    def fields(self, obj, path, req, opt=frozenset(), nullable=frozenset()):
         if not isinstance(obj, dict):
             self.err("E-TYPE", path, "expected an object")
             return False
@@ -111,6 +155,9 @@ class Checker:
             self.err("E-FIELD", f"{path}.{k}", "missing required field")
         for k in sorted(obj.keys() - req - opt):
             self.err("E-FIELD", f"{path}.{k}", "unknown field")
+        for k in sorted((req | opt) & obj.keys()):
+            if obj[k] is None and k not in nullable:
+                self.err("E-TYPE", f"{path}.{k}", "explicit null is not allowed (omit an optional field instead)")
         return True
 
     def text(self, v, path, code="E-EMPTY"):
@@ -123,15 +170,30 @@ class Checker:
         return True
 
     def enum(self, v, allowed, path, code="E-ENUM"):
-        if not isinstance(v, str) or v not in allowed:
+        if not isinstance(v, str):
+            self.err("E-TYPE", path, "expected a string")
+            return False
+        if v not in allowed:
             self.err(code, path, f"unknown value {v!r}")
             return False
         return True
 
+    def str_list(self, v, path, allow_empty=True):
+        """A list of strings without duplicates; returns it or None."""
+        if not isinstance(v, list) or not all(isinstance(x, str) for x in v):
+            self.err("E-TYPE", path, "expected a list of strings")
+            return None
+        if len(set(v)) != len(v):
+            self.err("E-TYPE", path, "duplicate entries")
+            return None
+        if not allow_empty and not v:
+            self.err("E-TYPE", path, "expected a non-empty list")
+            return None
+        return v
+
     def lines(self, v, path, n):
-        if not (isinstance(v, list) and len(v) == 2
-                and all(isinstance(x, int) and not isinstance(x, bool) for x in v)):
-            self.err("E-TYPE", path, "expected [first, last] integers")
+        if not (isinstance(v, list) and len(v) == 2 and all(is_int(x) for x in v)):
+            self.err("E-TYPE", path, "expected [first, last] integers (booleans are not integers)")
             return None
         a, b = v
         if not 1 <= a <= b <= n:
@@ -140,9 +202,10 @@ class Checker:
         return a, b
 
     def citation(self, cit, path, src, allowed_lines=None):
-        """{lines, excerpt}: excerpt (whitespace-normalized) occurs in the cited
-        lines and touches both the first and the last cited line."""
-        if not self.fields(cit, path, {"lines", "excerpt"}, {"file", "sha256"}):
+        """{lines, excerpt}: the whitespace-normalized excerpt occurs in the
+        cited lines and touches both the first and the last cited line.
+        Returns ((first, last), normalized excerpt or None) or None."""
+        if not self.fields(cit, path, CITE):
             return None
         rng = self.lines(cit.get("lines"), f"{path}.lines", len(src.lines))
         ok_ex = self.text(cit.get("excerpt"), f"{path}.excerpt")
@@ -156,7 +219,7 @@ class Checker:
         if allowed_lines is not None and not all(i in allowed_lines for i in range(a, b + 1)):
             self.err("E-EXCLUDED", f"{path}.lines", f"[{a}, {b}] includes a line outside analyzed coverage")
         if not ok_ex:
-            return rng
+            return rng, None
         joined = " ".join(p for p in pieces if p)
         first_end = len(pieces[0])
         last_start = len(joined) - len(pieces[-1])
@@ -164,27 +227,34 @@ class Checker:
         i = joined.find(ex)
         while i != -1:
             if i < first_end and i + len(ex) > last_start:
-                return rng
+                return rng, ex
             i = joined.find(ex, i + 1)
         self.err("E-EXCERPT", f"{path}.excerpt",
                  f"not found within lines [{a}, {b}] spanning the first and last cited line")
-        return rng
+        return rng, None
 
     # -- corpus classification (K-010) ----------------------------------------
     def check_classification(self):
         man = self.manifest()
-        cl = self.classification()
+        cl = json.loads(self.classification_path.read_text("utf-8"))
         p = "classification"
         if not self.fields(cl, p, {"schema", "files"}):
             return {}
         if cl.get("schema") != CLASS_SCHEMA:
             self.err("E-SCHEMA", f"{p}.schema", f"expected {CLASS_SCHEMA!r}")
+        files = cl.get("files")
+        if not isinstance(files, list):
+            self.err("E-TYPE", f"{p}.files", "expected a list")
+            return {}
         out = {}
-        for i, e in enumerate(cl.get("files") or []):
+        for i, e in enumerate(files):
             ep = f"{p}.files[{i}]"
             if not self.fields(e, ep, {"file", "sha256", "class", "reason", "evidence"}):
                 continue
             name = e.get("file")
+            if not isinstance(name, str):
+                self.err("E-TYPE", f"{ep}.file", "expected a string")
+                continue
             if name in out:
                 self.err("E-ID", f"{ep}.file", f"duplicate entry {name!r}")
             if name not in man:
@@ -193,7 +263,7 @@ class Checker:
             src = self.source(name)
             if not (e.get("sha256") == man[name] == src.sha256):
                 self.err("E-HASH", f"{ep}.sha256",
-                         f"entry {e.get('sha256')} / manifest {man[name]} / actual {src.sha256} differ")
+                         f"entry {e.get('sha256')!r} / manifest {man[name]} / actual {src.sha256} differ")
             self.enum(e.get("class"), CLASSES, f"{ep}.class")
             self.text(e.get("reason"), f"{ep}.reason")
             ev = e.get("evidence")
@@ -230,7 +300,8 @@ class Checker:
         src = self.check_doc_source(doc.get("source"), f"{p}.source")
         if src is None:
             return
-        analyzed = self.check_coverage(doc.get("coverage"), f"{p}.coverage", src)
+        analyzed, segments = self.check_coverage(doc.get("coverage"), f"{p}.coverage", src)
+        groups = self.check_groups(doc.get("groups"), f"{p}.groups", src, analyzed, prefix)
         recs = doc.get("requirements")
         if not isinstance(recs, list) or not recs:
             self.err("E-TYPE", f"{p}.requirements", "expected a non-empty list")
@@ -241,17 +312,20 @@ class Checker:
             if isinstance(rid, str):
                 if rid in ids:
                     self.err("E-ID", f"{p}.requirements[{i}].id", f"duplicate id {rid!r}")
-                ids.setdefault(rid, r)
-        starts = []
+                ids.setdefault(rid, i)
+        infos = []
         for i, r in enumerate(recs):
-            starts.append(self.check_record(r, f"{p}.requirements[{i}]", src, doc["source"],
-                                            prefix, analyzed, ids, i, recs))
-        self.check_cross(recs, ids, starts, p, analyzed, doc.get("coverage"))
+            infos.append(self.check_record(r, f"{p}.requirements[{i}]", src, doc["source"],
+                                           prefix, analyzed, ids))
+        self.check_cross(infos, ids, p, segments, groups, analyzed)
 
     def check_doc_source(self, s, p):
         if not self.fields(s, p, {"file", "sha256"}):
             return None
         name = s.get("file")
+        if not isinstance(name, str):
+            self.err("E-TYPE", f"{p}.file", "expected a string")
+            return None
         man = self.manifest()
         if name not in man:
             self.err("E-SOURCE", f"{p}.file", f"{name!r} is not in the pinned manifest")
@@ -264,14 +338,14 @@ class Checker:
         src = self.source(name)
         if not (s.get("sha256") == man[name] == src.sha256):
             self.err("E-HASH", f"{p}.sha256",
-                     f"record {s.get('sha256')} / manifest {man[name]} / actual {src.sha256} differ")
+                     f"record {s.get('sha256')!r} / manifest {man[name]} / actual {src.sha256} differ")
         return src
 
     def check_coverage(self, cov, p, src):
-        analyzed = set()
+        analyzed, segments = set(), []
         if not isinstance(cov, list) or not cov:
             self.err("E-TYPE", p, "expected a non-empty list")
-            return analyzed
+            return analyzed, segments
         expect = 1
         for i, seg in enumerate(cov):
             sp = f"{p}[{i}]"
@@ -283,51 +357,108 @@ class Checker:
             if disp == "excluded":
                 self.enum(seg.get("reason"), EXCLUSION_REASONS, f"{sp}.reason")
                 self.text(seg.get("note"), f"{sp}.note")
-            elif "reason" in seg:
-                self.err("E-FIELD", f"{sp}.reason", "only excluded segments carry a reason")
+            elif "reason" in seg or "note" in seg:
+                self.err("E-FIELD", f"{sp}.reason", "only excluded segments carry a reason and note")
             if rng is None:
+                expect = None  # position unknown: no gap/overlap claim for the next segment
                 continue
-            if rng[0] != expect:
+            if expect is not None and rng[0] != expect:
                 self.err("E-COVER", f"{sp}.lines", f"segment starts at {rng[0]}, expected {expect} (gap or overlap)")
             expect = rng[1] + 1
+            segments.append((i, disp, rng))
             if disp == "analyzed":
                 analyzed.update(range(rng[0], rng[1] + 1))
-        if expect != len(src.lines) + 1:
+        if expect is not None and expect != len(src.lines) + 1:
             self.err("E-COVER", p, f"coverage ends at {expect - 1}, file has {len(src.lines)} lines")
-        return analyzed
+        return analyzed, segments
 
-    def check_record(self, r, p, src, docsrc, prefix, analyzed, ids, idx, recs):
-        if not self.fields(r, p, REC_REQ, REC_OPT):
-            return None
+    def check_groups(self, gs, p, src, analyzed, prefix):
+        """Declared groups: {id, shared:[{lines, excerpt}], note?}. Returns
+        {group id: [(lines, normalized excerpt), ...]} for valid declarations."""
+        out = {}
+        if not isinstance(gs, list):
+            self.err("E-TYPE", p, "expected a list (may be empty)")
+            return out
+        for i, g in enumerate(gs):
+            gp = f"{p}[{i}]"
+            if not self.fields(g, gp, {"id", "shared"}, {"note"}):
+                continue
+            gid = g.get("id")
+            if not (isinstance(gid, str) and prefix and re.fullmatch(rf"{prefix}-G\d{{2}}", gid)):
+                self.err("E-GROUP", f"{gp}.id", f"expected {prefix}-Gnn")
+                continue
+            if gid in out:
+                self.err("E-GROUP", f"{gp}.id", f"duplicate group {gid!r}")
+                continue
+            if "note" in g:
+                self.text(g["note"], f"{gp}.note")
+            shared = g.get("shared")
+            if not isinstance(shared, list):
+                self.err("E-TYPE", f"{gp}.shared", "expected a list of citations (may be empty)")
+                continue
+            cites = []
+            for k, c in enumerate(shared):
+                res = self.citation(c, f"{gp}.shared[{k}]", src, analyzed)
+                if res and res[1] is not None:
+                    cites.append((res[0], res[1]))
+            if len(cites) == len(shared):
+                out[gid] = cites
+        return out
+
+    def check_record(self, r, p, src, docsrc, prefix, analyzed, ids):
+        """Validate one record; return an info dict. info['ok'] is False when
+        the record has a shape error, which keeps it out of derivation."""
+        mark = len(self.errors)
+        info = {"ok": False, "path": p, "id": None, "start": None, "cite": None, "group": None,
+                "prov": None, "conds": {}, "readings": None, "rels": [], "patterns": None,
+                "dependent": None, "timing": False, "group_bad": False}
+        if not self.fields(r, p, REC_REQ, REC_OPT, nullable={"modalityCue"}):
+            return info
         rid = r.get("id")
-        if not (isinstance(rid, str) and prefix and re.fullmatch(rf"{prefix}-R\d{{3}}", rid)):
-            self.err("E-ID", f"{p}.id", f"expected {prefix}-Rnnn")
-        sec = r.get("section")
-        start = None
+        if isinstance(rid, str) and prefix and re.fullmatch(rf"{prefix}-R\d{{3}}", rid):
+            info["id"] = rid
+        else:
+            self.err("E-TYPE" if not isinstance(rid, str) else "E-ID", f"{p}.id", f"expected {prefix}-Rnnn")
+        # source citation
         s = r.get("source")
-        if self.fields(s, f"{p}.source", {"file", "sha256", "lines", "excerpt"}):
-            if s.get("file") != docsrc.get("file") or s.get("sha256") != docsrc.get("sha256"):
-                self.err("E-SOURCE" if s.get("file") != docsrc.get("file") else "E-HASH",
-                         f"{p}.source", "file/sha256 differ from the document source")
-            rng = self.citation({k: s[k] for k in ("lines", "excerpt") if k in s},
-                                f"{p}.source", src, analyzed)
-            start = rng[0] if rng else None
-        if self.fields(sec, f"{p}.section", {"line", "heading"}):
-            ln = sec.get("line")
-            if not (isinstance(ln, int) and 1 <= ln <= len(src.lines)):
+        if "source" in r and self.fields(s, f"{p}.source", {"file", "sha256", "lines", "excerpt"}):
+            if s.get("file") != docsrc.get("file"):
+                self.err("E-SOURCE", f"{p}.source.file", "differs from the document source")
+            elif s.get("sha256") != docsrc.get("sha256"):
+                self.err("E-HASH", f"{p}.source.sha256", "differs from the document source")
+            res = self.citation({k: s[k] for k in CITE if k in s}, f"{p}.source", src, analyzed)
+            if res:
+                info["start"] = res[0][0]
+                info["cite"] = (res[0], res[1])
+        rec_excerpt = info["cite"][1] if info["cite"] else None
+        # section
+        sec = r.get("section")
+        if "section" in r and self.fields(sec, f"{p}.section", {"line", "heading"}):
+            ln, hd = sec.get("line"), sec.get("heading")
+            if not is_int(ln):
+                self.err("E-TYPE", f"{p}.section.line", "expected an integer (booleans are not integers)")
+            elif not isinstance(hd, str):
+                self.err("E-TYPE", f"{p}.section.heading", "expected a string")
+            elif not 1 <= ln <= len(src.lines):
                 self.err("E-SECTION", f"{p}.section.line", "not a line of the source")
-            elif norm(src.lines[ln - 1]) != norm(str(sec.get("heading"))):
+            elif norm(src.lines[ln - 1]) != norm(hd):
                 self.err("E-SECTION", f"{p}.section.heading", f"does not equal line {ln}")
-            elif start is not None and ln > start:
+            elif info["start"] is not None and ln > info["start"]:
                 self.err("E-SECTION", f"{p}.section.line", "heading follows the cited text")
-        self.text(r.get("statement"), f"{p}.statement")
+        if "statement" in r:
+            self.text(r["statement"], f"{p}.statement")
         mod = r.get("modality")
-        self.enum(mod, MODALITY, f"{p}.modality")
+        mod_ok = "modality" in r and self.enum(mod, MODALITY, f"{p}.modality")
         prov = r.get("provenance")
-        if "provenance" in r and self.enum(prov, PROVENANCE, f"{p}.provenance", "E-ENUM-PROV") and prov not in K1_PROVENANCE:
-            self.err("E-PROFILE", f"{p}.provenance", f"{prov!r} is not assigned during K1 extraction")
+        if "provenance" in r and self.enum(prov, PROVENANCE, f"{p}.provenance", "E-ENUM-PROV"):
+            info["prov"] = prov
+            if prov not in K1_PROVENANCE:
+                self.err("E-PROFILE", f"{p}.provenance", f"{prov!r} is not assigned during K1 extraction")
+        if info["prov"] is not None and mod_ok and (mod == "unspecified") != (prov == "unstated-clinical"):
+            self.err("E-OMISSION", f"{p}.modality",
+                     "modality 'unspecified' is used exactly for unstated-clinical (omission) records")
         # conditions
-        conds = r.get("conditions")
+        conds = r.get("conditions", [])
         cmap = {}
         if not isinstance(conds, list):
             self.err("E-TYPE", f"{p}.conditions", "expected a list")
@@ -337,55 +468,104 @@ class Checker:
             if not self.fields(c, cp, COND_REQ):
                 continue
             cid = c.get("id")
-            if not (isinstance(cid, str) and re.fullmatch(r"c\d+", cid)) or cid in cmap:
+            if not isinstance(cid, str):
+                self.err("E-TYPE", f"{cp}.id", "expected a string")
+                continue
+            if not COND_ID.match(cid) or cid in cmap:
                 self.err("E-ID", f"{cp}.id", f"invalid or duplicate condition id {cid!r}")
+                continue
+            entry = {"path": cp, "text": None, "role": None, "scope": None, "temporal": None,
+                     "prov": None, "cite": None}
+            cmap[cid] = entry
+            if self.text(c.get("text"), f"{cp}.text"):
+                entry["text"] = norm(c["text"])
+            if self.enum(c.get("role"), ROLES, f"{cp}.role"):
+                entry["role"] = c["role"]
+            if self.enum(c.get("scope"), SCOPES, f"{cp}.scope"):
+                entry["scope"] = c["scope"]
+            if isinstance(c.get("temporal"), bool):
+                entry["temporal"] = c["temporal"]
             else:
-                cmap[cid] = c
-            self.text(c.get("text"), f"{cp}.text")
-            self.enum(c.get("role"), ROLES, f"{cp}.role")
-            self.enum(c.get("scope"), SCOPES, f"{cp}.scope")
-            if not isinstance(c.get("temporal"), bool):
                 self.err("E-TYPE", f"{cp}.temporal", "expected true or false")
-            cprov = c.get("provenance")
-            if "provenance" in c and self.enum(cprov, PROVENANCE, f"{cp}.provenance", "E-ENUM-PROV") and cprov not in K1_PROVENANCE:
-                self.err("E-PROFILE", f"{cp}.provenance", f"{cprov!r} is not assigned during K1 extraction")
-            self.citation(c.get("source"), f"{cp}.source", src, analyzed)
-        # modality cue
+            if self.enum(c.get("provenance"), PROVENANCE, f"{cp}.provenance", "E-ENUM-PROV"):
+                entry["prov"] = c["provenance"]
+                if c["provenance"] not in K1_PROVENANCE:
+                    self.err("E-PROFILE", f"{cp}.provenance",
+                             f"{c['provenance']!r} is not assigned during K1 extraction")
+            res = self.citation(c.get("source"), f"{cp}.source", src, analyzed)
+            if res:
+                entry["cite"] = (res[0], res[1])
+        info["conds"] = cmap
+        # modality cue and its evidence (never a condition)
         cue = r.get("modalityCue")
-        if cue is None:
-            if mod in MODALITY and mod not in NO_CUE_MODALITY:
+        ms = None
+        if "modalitySource" in r:
+            res = self.citation(r["modalitySource"], f"{p}.modalitySource", src, analyzed)
+            ms = res[1] if res else None
+            if cue is None:
+                self.err("E-CUE", f"{p}.modalitySource", "present without a modality cue")
+        if "modalityCue" not in r:
+            pass  # reported as E-FIELD
+        elif cue is None:
+            if mod_ok and mod not in NO_CUE_MODALITY:
                 self.err("E-CUE", f"{p}.modalityCue", f"modality {mod!r} needs a source cue")
-        elif self.text(cue, f"{p}.modalityCue", "E-CUE") and isinstance(s, dict) \
-                and isinstance(s.get("excerpt"), str) and norm(s["excerpt"]):
-            hay = [norm(s["excerpt"]).lower()]
-            hay += [norm(c["source"].get("excerpt", "")).lower() for c in cmap.values()
-                    if isinstance(c.get("source"), dict) and isinstance(c["source"].get("excerpt"), str)]
-            if not any(norm(cue).lower() in h for h in hay):
-                self.err("E-CUE", f"{p}.modalityCue", f"{cue!r} does not occur in the record's excerpts")
-        if "provenance" in r and (mod == "unspecified") != (prov == "unstated-clinical"):
-            self.err("E-OMISSION", f"{p}.modality",
-                     "modality 'unspecified' is used exactly for unstated-clinical (omission) records")
-        # logic
-        tree = None
-        if "logic" in r:
-            tree = self.parse_logic(r["logic"], f"{p}.logic", cmap)
-        elif len(cmap) >= 2:
-            self.err("E-LOGIC", f"{p}.logic", "required when a record has two or more conditions")
+        elif self.text(cue, f"{p}.modalityCue", "E-CUE"):
+            if mod_ok and mod in NO_CUE_MODALITY:
+                self.err("E-CUE", f"{p}.modalityCue", f"modality {mod!r} takes no cue")
+            rx = cue_re(cue)
+            hay = [h for h in (rec_excerpt, ms) if h]
+            verified = rec_excerpt is not None and ("modalitySource" not in r or ms is not None)
+            if verified and not any(rx.search(h) for h in hay):
+                self.err("E-CUE", f"{p}.modalityCue",
+                         f"{cue!r} does not occur in the record excerpt or the modalitySource excerpt")
+            for cid, e in cmap.items():
+                if e["role"] not in (None, "judgment") and e["cite"] and e["cite"][1] \
+                        and rx.search(e["cite"][1]):
+                    self.err("E-CUECOND", f"{e['path']}.source.excerpt",
+                             f"cites the modality cue {cue!r}; cue evidence belongs in modalitySource, "
+                             "not in a logical condition")
         # action timing
         if "actionTiming" in r:
             at = r["actionTiming"]
             if self.fields(at, f"{p}.actionTiming", {"text", "source"}):
                 self.text(at.get("text"), f"{p}.actionTiming.text")
                 self.citation(at.get("source"), f"{p}.actionTiming.source", src, analyzed)
-        # other
-        pats = r.get("patterns")
-        if not isinstance(pats, list) or len(set(map(str, pats))) != len(pats or []):
-            self.err("E-TYPE", f"{p}.patterns", "expected a list without duplicates")
-            pats = []
-        for k, pat in enumerate(pats):
-            self.enum(pat, PATTERNS, f"{p}.patterns[{k}]", "E-ENUM-PATTERN")
+            info["timing"] = True
+        # ambiguities and logic
+        structural = self.check_ambiguities(r, p, cmap)
+        if structural is None:
+            if "logic" in r:
+                tree, used = self.parse_logic(r["logic"], f"{p}.logic", cmap)
+                if tree is not None:
+                    if sorted(used) != sorted(cmap):
+                        self.err("E-LOGIC", f"{p}.logic", "every condition must be referenced exactly once")
+                    else:
+                        info["readings"] = [(tree, set(cmap))]
+            elif len(cmap) >= 2:
+                self.err("E-LOGIC", f"{p}.logic", "required when a record has two or more conditions")
+            elif len(conds) == len(cmap):
+                info["readings"] = [(None, set(cmap))]
+        else:
+            if "logic" in r:
+                self.err("E-AMBIG", f"{p}.logic",
+                         "a record with a structural ambiguity carries its logic per reading only")
+            elif structural:
+                info["readings"] = structural
+        # patterns
+        pats = r.get("patterns", [])
+        if self.str_list(pats, f"{p}.patterns") is not None:
+            if all(self.enum(x, PATTERNS, f"{p}.patterns[{k}]", "E-ENUM-PATTERN") for k, x in enumerate(pats)):
+                info["patterns"] = set(pats)
+        if "readingDependentPatterns" in r:
+            dp = r["readingDependentPatterns"]
+            if self.str_list(dp, f"{p}.readingDependentPatterns", allow_empty=False) is not None:
+                if all(self.enum(x, DERIVED, f"{p}.readingDependentPatterns[{k}]", "E-ENUM-PATTERN")
+                       for k, x in enumerate(dp)):
+                    info["dependent"] = set(dp)
+        else:
+            info["dependent"] = set()
         other = r.get("other")
-        if "other" in pats:
+        if info["patterns"] is not None and "other" in info["patterns"]:
             if not isinstance(other, list) or not other:
                 self.err("E-OTHER", f"{p}.other", "pattern 'other' requires at least one described entry")
             else:
@@ -395,10 +575,10 @@ class Checker:
                         if not (isinstance(o.get("label"), str) and KEBAB.match(o["label"])):
                             self.err("E-OTHER", f"{op}.label", "expected a kebab-case label")
                         self.text(o.get("description"), f"{op}.description", "E-OTHER")
-        elif other is not None:
+        elif "other" in r and other is not None:
             self.err("E-OTHER", f"{p}.other", "present without pattern 'other'")
         # relations
-        rels = r.get("relations")
+        rels = r.get("relations", [])
         if not isinstance(rels, list):
             self.err("E-TYPE", f"{p}.relations", "expected a list")
             rels = []
@@ -408,43 +588,123 @@ class Checker:
             if not self.fields(rel, rp, {"type", "target"}, {"note"}):
                 continue
             t, tgt = rel.get("type"), rel.get("target")
-            self.enum(t, RELATIONS, f"{rp}.type")
+            t_ok = self.enum(t, RELATIONS, f"{rp}.type")
+            if not isinstance(tgt, str):
+                self.err("E-TYPE", f"{rp}.target", "expected a record id string")
+                continue
+            if "note" in rel:
+                self.text(rel["note"], f"{rp}.note")
             if tgt not in ids:
                 self.err("E-REF", f"{rp}.target", f"unknown record {tgt!r}")
             elif tgt == rid:
                 self.err("E-REF", f"{rp}.target", "a record cannot relate to itself")
-            elif t == "restates":
-                if list(ids).index(tgt) > list(ids).index(rid):
-                    self.err("E-REF", f"{rp}.target", "restates must point to an earlier record")
-                elif any(x.get("type") == "restates" for x in ids[tgt].get("relations") or []
-                         if isinstance(x, dict)):
-                    self.err("E-REF", f"{rp}.target", "restates must point to a first occurrence")
+            if not t_ok:
+                continue
             if (t, tgt) in seen:
                 self.err("E-REF", rp, "duplicate relation")
             seen.add((t, tgt))
-            if "note" in rel:
-                self.text(rel["note"], f"{rp}.note")
-        # group / ambiguity / notes
-        if "group" in r and not (isinstance(r["group"], str) and prefix
-                                 and re.fullmatch(rf"{prefix}-G\d{{2}}", r["group"])):
-            self.err("E-GROUP", f"{p}.group", f"expected {prefix}-Gnn")
-        if "ambiguity" in r:
-            a = r["ambiguity"]
-            if self.fields(a, f"{p}.ambiguity", {"description", "readings"}):
-                self.text(a.get("description"), f"{p}.ambiguity.description", "E-AMBIG")
-                rd = a.get("readings")
-                if not (isinstance(rd, list) and len(rd) >= 2 and all(isinstance(x, str) and norm(x) for x in rd)
-                        and len({norm(x) for x in rd}) == len(rd)):
-                    self.err("E-AMBIG", f"{p}.ambiguity.readings", "expected two or more distinct non-blank readings")
+            info["rels"].append((t, tgt, rp))
+        # group / notes
+        if "group" in r:
+            if not isinstance(r["group"], str):
+                self.err("E-TYPE", f"{p}.group", "expected a string")
+                info["group_bad"] = True
+            else:
+                info["group"] = r["group"]
         if "notes" in r:
             self.text(r["notes"], f"{p}.notes")
-        r["_tree"] = tree
-        return start
+        info["ok"] = not self.shape_errors_since(mark)
+        return info
 
-    def parse_logic(self, expr, p, cmap):
+    def check_ambiguities(self, r, p, cmap):
+        """Validate `ambiguities`. Returns None when no ambiguity is structural
+        (no reading carries logic); else the list of (tree, used ids) per
+        reading of the one structural ambiguity ([] when it is invalid)."""
+        if "ambiguities" not in r:
+            return None
+        amb = r["ambiguities"]
+        if not isinstance(amb, list) or not amb:
+            self.err("E-TYPE", f"{p}.ambiguities", "expected a non-empty list")
+            return None
+        structural = None
+        for k, a in enumerate(amb):
+            ap = f"{p}.ambiguities[{k}]"
+            if not self.fields(a, ap, {"kind", "description", "readings"}, {"conditions"}):
+                continue
+            kind_ok = self.enum(a.get("kind"), AMBIGUITY_KINDS, f"{ap}.kind")
+            self.text(a.get("description"), f"{ap}.description", "E-AMBIG")
+            concerned = []
+            if "conditions" in a:
+                cl = self.str_list(a["conditions"], f"{ap}.conditions", allow_empty=False)
+                for x in cl or []:
+                    if x not in cmap:
+                        self.err("E-AMBIG", f"{ap}.conditions", f"unknown condition {x!r}")
+                    else:
+                        concerned.append(x)
+            if kind_ok and a["kind"] == "temporal-anchor":
+                if not concerned:
+                    self.err("E-AMBIG", f"{ap}.conditions",
+                             "a temporal-anchor ambiguity names the condition(s) whose anchor is open")
+                for x in concerned:
+                    e = cmap[x]
+                    if e["temporal"] is False:
+                        self.err("E-AMBIG", f"{e['path']}.temporal", "an open time anchor is temporal")
+                    if e["text"] and e["cite"] and e["cite"][1] and e["text"].lower() != e["cite"][1].lower():
+                        self.err("E-AMBIG", f"{e['path']}.text",
+                                 "with an open anchor the condition text must equal its excerpt "
+                                 "(no reference event may be added)")
+            rd = a.get("readings")
+            if not isinstance(rd, list) or len(rd) < 2:
+                self.err("E-AMBIG", f"{ap}.readings", "expected a list of two or more readings")
+                continue
+            texts, logics, parsed = [], [], []
+            for j, x in enumerate(rd):
+                xp = f"{ap}.readings[{j}]"
+                if not self.fields(x, xp, {"text"}, {"logic"}):
+                    continue
+                if self.text(x.get("text"), f"{xp}.text", "E-AMBIG"):
+                    texts.append(norm(x["text"]))
+                if "logic" in x:
+                    logics.append(xp)
+                    tree, used = self.parse_logic(x["logic"], f"{xp}.logic", cmap, subset=True)
+                    if tree is not None:
+                        parsed.append((tree, set(used), norm(x["logic"])))
+            if len(set(texts)) != len(texts):
+                self.err("E-AMBIG", f"{ap}.readings", "readings must be distinct")
+            if not logics:
+                if kind_ok and a["kind"] in STRUCTURAL_KINDS:
+                    self.err("E-AMBIG", f"{ap}.readings",
+                             f"a {a['kind']!r} ambiguity is structural: every reading carries logic")
+                continue
+            if len(logics) != len(rd):
+                self.err("E-AMBIG", f"{ap}.readings", "in a structural ambiguity every reading carries logic")
+                structural = []
+                continue
+            if structural is not None:
+                self.err("E-AMBIG", ap, "at most one structural ambiguity per record")
+                structural = []
+                continue
+            if len(parsed) != len(rd):
+                structural = []
+                continue
+            if len({x[2] for x in parsed}) != len(parsed):
+                self.err("E-AMBIG", f"{ap}.readings", "structural readings must differ in logic")
+                structural = []
+                continue
+            unused = set(cmap) - set().union(*(x[1] for x in parsed))
+            if unused:
+                self.err("E-LOGIC", f"{ap}.readings", f"conditions used by no reading: {sorted(unused)}")
+                structural = []
+                continue
+            structural = [(t, u) for t, u, _ in parsed]
+        return structural
+
+    def parse_logic(self, expr, p, cmap, subset=False):
+        """Returns (tree, used ids) or (None, []). Every referenced id must
+        exist and appear at most once."""
         if not isinstance(expr, str):
             self.err("E-TYPE", p, "expected a string")
-            return None
+            return None, []
         toks = re.findall(r"\(|\)|[A-Za-z0-9_]+|\S", expr)
         pos = [0]
         used = []
@@ -471,10 +731,11 @@ class Checker:
             if t == "(":
                 take()
                 e = chain("or", lambda: chain("and", factor))
-                if take() != ")":
+                if peek() != ")":
                     raise ValueError("expected ')'")
+                take()
                 return e
-            if t is not None and re.fullmatch(r"c\d+", t):
+            if t is not None and COND_ID.match(t):
                 take()
                 used.append(t)
                 return ("id", t)
@@ -483,132 +744,155 @@ class Checker:
             tree = chain("or", lambda: chain("and", factor))
             if peek() is not None:
                 raise ValueError(f"unexpected token {peek()!r}")
-        except (ValueError, IndexError) as e:
+        except ValueError as e:
             self.err("E-LOGIC", p, f"cannot parse: {e}")
-            return None
+            return None, []
+        bad = False
         for cid in sorted(set(used) - set(cmap)):
             self.err("E-LOGIC", p, f"unknown condition {cid!r}")
-        if sorted(used) != sorted(cmap):
-            self.err("E-LOGIC", p, "every condition must be referenced exactly once")
-        return tree
+            bad = True
+        if len(set(used)) != len(used):
+            self.err("E-LOGIC", p, "a condition may be referenced at most once")
+            bad = True
+        return (None, []) if bad else (tree, used)
 
     # -- cross-record checks --------------------------------------------------
-    def check_cross(self, recs, ids, starts, p, analyzed, cov):
-        order = list(ids)
-        # source order: start lines non-decreasing, ids increasing
+    def check_cross(self, infos, ids, p, segments, groups, analyzed):
+        # source order: start lines non-decreasing; ids increasing
         prev = 0
-        for i, (r, st) in enumerate(zip(recs, starts)):
-            if st is None or not isinstance(r, dict):
+        for i, info in enumerate(infos):
+            st = info["start"]
+            if st is None:
                 continue
             if st < prev:
                 self.err("E-ID", f"{p}.requirements[{i}]", "records must follow source order")
             prev = max(prev, st)
-        nums = [int(x.rsplit("R", 1)[1]) for x in order if re.fullmatch(r"[A-Z0-9]+-R\d{3}", x)]
+        nums = [int(x.rsplit("R", 1)[1]) for x in ids if re.fullmatch(r"[A-Z0-9]+-R\d{3}", x)]
         if nums != sorted(nums):
             self.err("E-ID", f"{p}.requirements", "ids must increase in file order")
         # analyzed segments must each start at least one record
-        if isinstance(cov, list):
-            for i, seg in enumerate(cov):
-                if isinstance(seg, dict) and seg.get("disposition") == "analyzed" and \
-                        isinstance(seg.get("lines"), list) and len(seg["lines"]) == 2:
-                    a, b = seg["lines"]
-                    if not any(st is not None and a <= st <= b for st in starts):
-                        self.err("E-COVER", f"{p}.coverage[{i}]", "analyzed segment yields no record")
-        # groups and duplicate citations
-        groups = {}
-        cites = {}
-        for i, r in enumerate(recs):
-            if not isinstance(r, dict):
+        for i, disp, (a, b) in segments:
+            if disp == "analyzed" and not any(x["start"] is not None and a <= x["start"] <= b for x in infos):
+                self.err("E-COVER", f"{p}.coverage[{i}]", "analyzed segment yields no record")
+        # restates integrity (needs every record's relations)
+        restating = {x["id"] for x in infos if x["id"] and any(t == "restates" for t, _, _ in x["rels"])}
+        for info in infos:
+            for t, tgt, rp in info["rels"]:
+                if t == "restates" and tgt in ids and tgt != info["id"] and info["id"] in ids:
+                    if ids[tgt] > ids[info["id"]]:
+                        self.err("E-REF", f"{rp}.target", "restates must point to an earlier record")
+                    elif tgt in restating:
+                        self.err("E-REF", f"{rp}.target", "restates must point to a first occurrence")
+        # groups: declared, two or more members, contiguous, shared conditions
+        members = {}
+        bad_group_value = any(info["group_bad"] for info in infos)
+        for info in infos:
+            g = info["group"]
+            if g is None:
                 continue
-            g = r.get("group")
-            s = r.get("source") if isinstance(r.get("source"), dict) else {}
-            ln = s.get("lines")
-            if g and isinstance(ln, list) and len(ln) == 2:
-                groups.setdefault(g, []).append(tuple(ln))
-            key = (json.dumps(ln), norm(str(s.get("excerpt", ""))))
+            if g not in groups:
+                self.err("E-GROUP", f"{info['path']}.group", f"group {g!r} is not declared (or its declaration is invalid)")
+                continue
+            members.setdefault(g, []).append(info)
+        for g, shared in sorted(groups.items()):
+            ms = members.get(g, [])
+            if len(ms) < 2:
+                if not bad_group_value:
+                    self.err("E-GROUP", g, "a group needs two or more records")
+                continue
+            rngs = sorted(m["cite"][0] for m in ms if m["cite"])
+            hi = rngs[0][1] if rngs else 0
+            for a, b in rngs[1:]:
+                if a > hi + 1 and any(n in analyzed for n in range(hi + 1, a)):
+                    self.err("E-GROUP", g, "member citations are not one contiguous block")
+                    break
+                hi = max(hi, b)
+            for m in ms:
+                if not m["ok"] or m["prov"] == "unstated-clinical":
+                    continue  # omission records describe a gap and carry no guard
+                for (lines, ex) in shared:
+                    hits = [cid for cid, e in m["conds"].items() if e["cite"] == (lines, ex)]
+                    if not hits:
+                        self.err("E-GROUP", f"{m['path']}.conditions",
+                                 f"{g} shared condition {list(lines)} {ex!r} is missing")
+                    elif m["readings"] and not all(any(h in used for h in hits) for _, used in m["readings"]):
+                        self.err("E-GROUP", f"{m['path']}.ambiguities",
+                                 f"{g} shared condition {list(lines)} {ex!r} is absent from a reading")
+        # duplicate citations only within one group
+        cites = {}
+        for i, info in enumerate(infos):
+            if not info["cite"]:
+                continue
+            key = info["cite"]
             if key in cites:
                 j = cites[key]
-                if not g or recs[j].get("group") != g:
+                if info["group"] is None or infos[j]["group"] != info["group"]:
                     self.err("E-DUPCITE", f"{p}.requirements[{i}]",
                              f"same citation as requirements[{j}] without a shared group")
             else:
                 cites[key] = i
-        for g, rngs in sorted(groups.items()):
-            if len(rngs) < 2:
-                self.err("E-GROUP", g, "a group needs two or more records")
-                continue
-            rngs.sort()
-            hi = rngs[0][1]
-            for a, b in rngs[1:]:
-                if a > hi + 1:
-                    self.err("E-GROUP", g, "member citations are not one contiguous block")
-                    break
-                hi = max(hi, b)
-        # pattern derivation
+        # pattern derivation, on shape-valid records only
         part = {"alternative-to": set(), "conflicts-with": set(), "shares-evidence-with": set()}
         src_of = {"depends-on": set(), "follows": set()}
-        for r in recs:
-            if not isinstance(r, dict):
-                continue
-            for rel in r.get("relations") or []:
-                if not isinstance(rel, dict):
-                    continue
-                t = rel.get("type")
+        for info in infos:
+            for t, tgt, _ in info["rels"]:
                 if t in part:
-                    part[t].update({r.get("id"), rel.get("target")})
+                    part[t].update({info["id"], tgt})
                 if t in src_of:
-                    src_of[t].add(r.get("id"))
-        all_ids = [r.get("id") for r in recs if isinstance(r, dict)]
-        for i, r in enumerate(recs):
-            if not isinstance(r, dict) or not isinstance(r.get("patterns"), list) \
-                    or all_ids.count(r.get("id")) > 1:
-                continue  # duplicate ids are reported as E-ID; relations to them are ambiguous
-            derived = self.derive(r, part, src_of)
-            if derived is None:
-                continue
-            have = {x for x in r["patterns"] if x in DERIVED}
-            for x in sorted(derived - have):
-                self.err("E-PATTERN", f"{p}.requirements[{i}].patterns", f"structure requires {x!r}")
-            for x in sorted(have - derived):
-                self.err("E-PATTERN", f"{p}.requirements[{i}].patterns", f"{x!r} is not supported by the structure")
-            r.pop("_tree", None)
+                    src_of[t].add(info["id"])
+        counts = {}
+        for info in infos:
+            counts[info["id"]] = counts.get(info["id"], 0) + 1
+        for i, info in enumerate(infos):
+            if not info["ok"] or info["readings"] is None or info["patterns"] is None \
+                    or info["dependent"] is None or counts[info["id"]] > 1 \
+                    or any(e["role"] is None or e["temporal"] is None or e["scope"] is None
+                           or e["prov"] is None for e in info["conds"].values()):
+                continue  # invalid structure is already reported; derivation would only cascade
+            per = [self.derive(info, tree, used, part, src_of) for tree, used in info["readings"]]
+            certain = set.intersection(*per)
+            possible = set.union(*per) - certain
+            pp = f"{p}.requirements[{i}]"
+            have = info["patterns"] & DERIVED
+            for x in sorted(certain - have):
+                self.err("E-PATTERN", f"{pp}.patterns", f"structure requires {x!r}")
+            for x in sorted(have - certain):
+                where = "holds only under some readings (readingDependentPatterns)" if x in possible \
+                    else "is not supported by the structure"
+                self.err("E-PATTERN", f"{pp}.patterns", f"{x!r} {where}")
+            for x in sorted(possible - info["dependent"]):
+                self.err("E-PATTERN", f"{pp}.readingDependentPatterns", f"readings make {x!r} reading-dependent")
+            for x in sorted(info["dependent"] - possible):
+                self.err("E-PATTERN", f"{pp}.readingDependentPatterns", f"{x!r} does not depend on a reading")
 
-    def derive(self, r, part, src_of):
-        conds = [c for c in r.get("conditions") or [] if isinstance(c, dict)]
-        roles = {c.get("role") for c in conds}
+    @staticmethod
+    def derive(info, tree, used, part, src_of):
+        conds = [e for cid, e in info["conds"].items() if cid in used]
+        roles = {e["role"] for e in conds}
         out = set()
-        if "exclusion" in roles:
-            out.add("exclusions-contraindications")
-        if "prerequisite" in roles:
-            out.add("required-prerequisites")
-        if "earlier-action" in roles:
-            out.add("completion-of-earlier-actions")
-        if "judgment" in roles:
-            out.add("provider-judgment")
-        if any(c.get("temporal") is True for c in conds) or "actionTiming" in r:
+        for role, pat in (("exclusion", "exclusions-contraindications"),
+                          ("prerequisite", "required-prerequisites"),
+                          ("earlier-action", "completion-of-earlier-actions"),
+                          ("judgment", "provider-judgment")):
+            if role in roles:
+                out.add(pat)
+        if any(e["temporal"] for e in conds) or info["timing"]:
             out.add("temporal-conditions")
-        scopes = {c.get("scope") for c in conds} - {"unspecified", None}
-        if len(scopes) >= 2:
+        if len({e["scope"] for e in conds} - {"unspecified"}) >= 2:
             out.add("mixed-evidence-scope")
-        if r.get("provenance") == "unstated-clinical" or \
-                any(c.get("provenance") == "unstated-clinical" for c in conds):
+        if info["prov"] == "unstated-clinical" or any(e["prov"] == "unstated-clinical" for e in conds):
             out.add("missing-source-information")
-        rid = r.get("id")
-        if rid in part["alternative-to"]:
-            out.add("alternative-recommendations")
-        if rid in part["conflicts-with"]:
-            out.add("conflicting-recommendations")
-        if rid in part["shares-evidence-with"]:
-            out.add("shared-evidence")
+        rid = info["id"]
+        for rel, pat in (("alternative-to", "alternative-recommendations"),
+                         ("conflicts-with", "conflicting-recommendations"),
+                         ("shares-evidence-with", "shared-evidence")):
+            if rid in part[rel]:
+                out.add(pat)
         if rid in src_of["depends-on"]:
             out.add("dependent-decisions")
         if rid in src_of["follows"]:
             out.add("conditional-follow-up")
-        tree = r.get("_tree")
-        if ("logic" in r and tree is None) or ("logic" not in r and len(conds) >= 2) \
-                or any(not isinstance(c.get("temporal"), bool) for c in conds):
-            return None  # structure already reported invalid; derivation would only cascade
-        role = {c.get("id"): c.get("role") for c in conds}
+        role = {cid: e["role"] for cid, e in info["conds"].items()}
 
         def has_ind(n):
             if n[0] == "id":
@@ -633,24 +917,42 @@ class Checker:
         return out
 
 
-DERIVED = PATTERNS - {"repeated-assessment", "other"}
-
-
 # ---------------------------------------------------------------------------
-# Self-test: synthetic corpus, one positive control, one negative control per
-# claimed invariant. Each negative control must produce exactly the intended
-# error code(s) and nothing else.
+# Self-test: a synthetic corpus, positive controls and one or more negative
+# controls per claimed invariant. Every control runs through the command-line
+# entry point in a subprocess: it must exit with the expected status, print a
+# RESULT line, print no traceback and report exactly the intended codes (and,
+# where given, exactly the intended code/path pairs).
 # ---------------------------------------------------------------------------
-DEMO = ("﻿Demo Care Plan\r\n"
-        "Background\r\n"
-        "Condition X affects many people.\r\n"
-        "Screening\r\n"
-        "All patients should be screened at 10 weeks.\r\n"
-        "If positive, give drug A or drug B.\r\n"
-        "\tColumn\r\n"
-        "\tYes\r\n"
-        "Unless allergic, drug A is preferred.")
+DEMO_LINES = [
+    "﻿Demo Care Plan",                                   # 1  title
+    "Background",                                            # 2
+    "Condition X affects many people.",                      # 3
+    "Screening",                                             # 4  organizational heading
+    "All patients should be screened at 10 weeks.",          # 5
+    "If positive, give drug A or drug B.",                   # 6
+    "\tColumn",                                              # 7  flattened table
+    "\tYes",                                                 # 8
+    "Unless allergic, drug A is preferred.",                 # 9
+    "Contraindications to drugs:",                           # 10 heading: modality only
+    "* Drug B: kidney disease or liver disease",             # 11 explicit disjunction
+    "At delivery:",                                          # 12 heading: applicability only
+    "Give drug C if fever and rash are both present.",       # 13 explicit conjunction, explicit anchor
+    "Rash Requiring Review",                                 # 14 heading: modality and applicability
+    "Review signs include: cough, wheeze.",                  # 15 enumeration without connective
+    "Drug D is reserved for allergy and intolerance.",       # 16 unresolved and/either
+    "Recheck on return >2 weeks later.",                     # 17 open time anchor
+    "Recheck 4 hours after drug C. Repeat it 2 hours later.",  # 18 explicit / interpreted anchor
+    "Patients with risk factors need the following:",        # 19 lead-in: shared condition + cue
+    "* Counseling",                                          # 20
+    "* Leaflet",                                             # 21
+    "Other notes",                                           # 22 organizational heading
+    "If negative, give drug E; otherwise give drug F with a leaflet if pregnant.",  # 23
+]
+DEMO = "\r\n".join(DEMO_LINES)
 DESIGN = "Design notes\nA discussion.\n"
+DOC_NAME = "doc.json"
+DP = DOC_NAME + ".requirements"
 
 
 def _demo_corpus(root):
@@ -670,55 +972,137 @@ def _demo_corpus(root):
 def _demo_doc(sha):
     src = {"file": "demo.txt", "sha256": sha["demo.txt"]}
 
+    def cite(lines, ex):
+        return {"lines": lines, "excerpt": ex}
+
     def cond(cid, text, role, lines, ex, temporal=False, scope="unspecified", prov="explicit"):
         return {"id": cid, "text": text, "role": role, "scope": scope, "temporal": temporal,
-                "provenance": prov, "source": {"lines": lines, "excerpt": ex}}
+                "provenance": prov, "source": cite(lines, ex)}
+
+    def rec(n, sec, lines, ex, statement, modality, cue, conds, patterns, relations=(), **kw):
+        r = {"id": f"DEMO-R{n:03d}", "section": {"line": sec, "heading": norm(DEMO_LINES[sec - 1].lstrip("﻿"))},
+             "source": dict(src, lines=lines, excerpt=ex), "statement": statement,
+             "modality": modality, "modalityCue": cue, "provenance": kw.pop("prov", "explicit"),
+             "conditions": conds, "patterns": patterns, "relations": list(relations)}
+        r.update(kw)
+        return r
+
+    heading_c = lambda cid: cond(cid, "at delivery", "indication", [12, 12], "At delivery:", True, "point-of-care")
     return {
         "schema": SCHEMA, "protocol": "PROTOCOL.md (self-test)", "idPrefix": "DEMO", "source": src,
         "coverage": [
             {"lines": [1, 3], "disposition": "excluded", "reason": "background", "note": "title and background"},
-            {"lines": [4, 9], "disposition": "analyzed"}],
+            {"lines": [4, 23], "disposition": "analyzed"}],
+        "groups": [
+            {"id": "DEMO-G01", "shared": [cite([6, 6], "If positive")], "note": "two alternative drugs"},
+            {"id": "DEMO-G02", "shared": [cite([19, 19], "Patients with risk factors")]},
+            {"id": "DEMO-G03", "shared": [cite([23, 23], "otherwise")], "note": "split of the otherwise branch"}],
         "requirements": [
-            {"id": "DEMO-R001", "section": {"line": 4, "heading": "Screening"},
-             "source": dict(src, lines=[5, 5], excerpt="All patients should be screened at 10 weeks."),
-             "statement": "Screen all patients at 10 weeks.", "modality": "recommended",
-             "modalityCue": "should", "provenance": "explicit",
-             "conditions": [cond("c1", "10 weeks", "indication", [5, 5], "at 10 weeks", True, "current-episode")],
-             "patterns": ["temporal-conditions"], "relations": []},
-            {"id": "DEMO-R002", "section": {"line": 4, "heading": "Screening"},
-             "source": dict(src, lines=[6, 6], excerpt="If positive, give drug A"),
-             "statement": "If screen positive, give drug A.", "modality": "instructed", "modalityCue": None,
-             "provenance": "explicit", "group": "DEMO-G01",
-             "conditions": [cond("c1", "screen positive", "indication", [6, 6], "If positive")],
-             "patterns": ["conditional-follow-up", "alternative-recommendations"],
-             "relations": [{"type": "follows", "target": "DEMO-R001"}]},
-            {"id": "DEMO-R003", "section": {"line": 4, "heading": "Screening"},
-             "source": dict(src, lines=[6, 6], excerpt="or drug B."),
-             "statement": "Alternatively give drug B.", "modality": "instructed", "modalityCue": None,
-             "provenance": "explicit", "group": "DEMO-G01",
-             "conditions": [cond("c1", "screen positive", "indication", [6, 6], "If positive")],
-             "patterns": ["conditional-follow-up", "alternative-recommendations"],
-             "relations": [{"type": "follows", "target": "DEMO-R001"},
-                           {"type": "alternative-to", "target": "DEMO-R002"}]},
-            {"id": "DEMO-R004", "section": {"line": 4, "heading": "Screening"},
-             "source": dict(src, lines=[7, 9], excerpt="Column Yes Unless allergic, drug A is preferred."),
-             "statement": "Drug A preferred unless allergic.", "modality": "recommended",
-             "modalityCue": "preferred", "provenance": "explicit",
-             "conditions": [cond("c1", "allergic", "exclusion", [9, 9], "Unless allergic"),
-                            cond("c2", "screen positive (by position)", "indication", [6, 6], "If positive",
-                                 prov="interpretation")],
-             "logic": "c2 and not c1",
-             "patterns": ["exclusions-contraindications", "conjunctions-alternatives", "other"],
-             "other": [{"label": "demo-label", "description": "self-test use of other"}],
-             "relations": [{"type": "refines", "target": "DEMO-R002"}],
-             "ambiguity": {"description": "scope of preference", "readings": ["for all", "for positives"]}},
+            rec(1, 4, [5, 5], "All patients should be screened at 10 weeks.", "Screen all patients at 10 weeks.",
+                "recommended", "should",
+                [cond("c1", "10 weeks", "indication", [5, 5], "at 10 weeks", True, "current-episode")],
+                ["temporal-conditions"]),
+            rec(2, 4, [6, 6], "If positive, give drug A", "If screen positive, give drug A.", "instructed", None,
+                [cond("c1", "screen positive", "indication", [6, 6], "If positive")],
+                ["conditional-follow-up", "alternative-recommendations"],
+                [{"type": "follows", "target": "DEMO-R001"}], group="DEMO-G01"),
+            rec(3, 4, [6, 6], "or drug B.", "Alternatively give drug B.", "instructed", None,
+                [cond("c1", "screen positive", "indication", [6, 6], "If positive")],
+                ["conditional-follow-up", "alternative-recommendations"],
+                [{"type": "follows", "target": "DEMO-R001"}, {"type": "alternative-to", "target": "DEMO-R002"}],
+                group="DEMO-G01"),
+            rec(4, 4, [7, 9], "Column Yes Unless allergic, drug A is preferred.", "Drug A preferred unless allergic.",
+                "recommended", "preferred",
+                [cond("c1", "allergic", "exclusion", [9, 9], "Unless allergic"),
+                 cond("c2", "screen positive (by position)", "indication", [6, 6], "If positive", prov="interpretation")],
+                ["exclusions-contraindications", "conjunctions-alternatives", "other"],
+                [{"type": "refines", "target": "DEMO-R002"}], logic="c2 and not c1",
+                other=[{"label": "demo-label", "description": "self-test use of other"}],
+                ambiguities=[{"kind": "reference", "description": "scope of preference",
+                              "readings": [{"text": "for all"}, {"text": "for positives"}]}]),
+            # heading establishes modality only: cue evidence, no condition
+            rec(5, 10, [11, 11], "Drug B: kidney disease or liver disease", "Drug B is contraindicated in kidney or liver disease.",
+                "prohibited", "Contraindications",
+                [cond("c1", "kidney disease", "exclusion", [11, 11], "kidney disease"),
+                 cond("c2", "liver disease", "exclusion", [11, 11], "liver disease")],
+                ["exclusions-contraindications", "conjunctions-alternatives"],
+                [{"type": "exception-to", "target": "DEMO-R003"}], logic="c1 or c2",
+                modalitySource=cite([10, 10], "Contraindications to drugs:")),
+            # heading establishes applicability only; explicit conjunction; explicit time anchor
+            rec(6, 12, [13, 13], "Give drug C if fever and rash are both present.", "At delivery, give drug C if fever and rash.",
+                "instructed", None,
+                [heading_c("c1"), cond("c2", "fever", "indication", [13, 13], "fever"),
+                 cond("c3", "rash", "indication", [13, 13], "rash are both present")],
+                ["conjunctions-alternatives", "temporal-conditions"], logic="c1 and c2 and c3"),
+            # heading establishes modality and applicability; enumeration without connective:
+            # the readings give different patterns
+            rec(7, 14, [15, 15], "Review signs include: cough, wheeze.", "Rash with the listed signs requires review.",
+                "required", "Requiring",
+                [cond("c1", "rash", "indication", [14, 14], "Rash"),
+                 cond("c2", "cough", "indication", [15, 15], "cough"),
+                 cond("c3", "wheeze", "indication", [15, 15], "wheeze")],
+                ["conjunctions-alternatives"], readingDependentPatterns=["multiple-indications"],
+                modalitySource=cite([14, 14], "Rash Requiring Review"),
+                ambiguities=[{"kind": "enumeration", "description": "list without a stated connective",
+                              "readings": [{"text": "any listed sign", "logic": "c1 and (c2 or c3)"},
+                                           {"text": "all listed signs", "logic": "c1 and c2 and c3"}]}]),
+            # unresolved conjunction vs disjunction: the readings share their patterns
+            rec(8, 14, [16, 16], "Drug D is reserved for allergy and intolerance.", "Drug D is reserved for allergy and intolerance.",
+                "recommended", "reserved for",
+                [cond("c1", "allergy", "prerequisite", [16, 16], "allergy"),
+                 cond("c2", "intolerance", "prerequisite", [16, 16], "intolerance")],
+                ["required-prerequisites", "conjunctions-alternatives"],
+                ambiguities=[{"kind": "connective", "description": "both or either",
+                              "readings": [{"text": "both", "logic": "c1 and c2"},
+                                           {"text": "either", "logic": "c1 or c2"}]}]),
+            # time anchor requiring interpretation, left open
+            rec(9, 14, [17, 17], "Recheck on return >2 weeks later.", "Recheck on return more than 2 weeks later.",
+                "instructed", None,
+                [cond("c1", "on return >2 weeks later", "indication", [17, 17], "on return >2 weeks later", True)],
+                ["temporal-conditions"],
+                ambiguities=[{"kind": "temporal-anchor", "description": "later than which event is not stated",
+                              "conditions": ["c1"],
+                              "readings": [{"text": "after the screen"}, {"text": "after the review"}]}]),
+            # explicit time anchor
+            rec(10, 14, [18, 18], "Recheck 4 hours after drug C.", "Recheck 4 hours after drug C.", "instructed", None,
+                [cond("c1", "4 hours after drug C", "earlier-action", [18, 18], "4 hours after drug C", True)],
+                ["completion-of-earlier-actions", "temporal-conditions"]),
+            # time anchor settled by an interpretation (one reading, labelled)
+            rec(11, 14, [18, 18], "Repeat it 2 hours later.", "Repeat the recheck 2 hours after it.", "instructed", None,
+                [cond("c1", "2 hours after the recheck", "earlier-action", [18, 18], "2 hours later", True,
+                      prov="interpretation")],
+                ["completion-of-earlier-actions", "temporal-conditions"]),
+            # lead-in supplies a shared condition and the cue
+            rec(12, 14, [20, 20], "* Counseling", "Patients with risk factors need counseling.", "required", "need",
+                [cond("c1", "risk factors", "indication", [19, 19], "Patients with risk factors")], [],
+                group="DEMO-G02", modalitySource=cite([19, 19], "need the following:")),
+            rec(13, 14, [21, 21], "* Leaflet", "Patients with risk factors need a leaflet.", "required", "need",
+                [cond("c1", "risk factors", "indication", [19, 19], "Patients with risk factors")], [],
+                group="DEMO-G02", modalitySource=cite([19, 19], "need the following:")),
+            # one instruction split: the otherwise branch is kept on both parts;
+            # the trailing qualifier's scope stays open on the first part
+            rec(14, 22, [23, 23], "If negative, give drug E", "If negative, give drug E.", "instructed", None,
+                [cond("c1", "negative", "indication", [23, 23], "If negative")], []),
+            rec(15, 22, [23, 23], "otherwise give drug F with a leaflet if pregnant.", "Otherwise give drug F.",
+                "instructed", None,
+                [cond("c1", "negative", "exclusion", [23, 23], "otherwise", prov="interpretation"),
+                 cond("c2", "pregnant", "indication", [23, 23], "if pregnant")],
+                ["exclusions-contraindications"], group="DEMO-G03",
+                readingDependentPatterns=["conjunctions-alternatives"],
+                ambiguities=[{"kind": "qualifier-scope", "description": "'if pregnant' may govern the drug or only the leaflet",
+                              "readings": [{"text": "leaflet only", "logic": "not c1"},
+                                           {"text": "drug and leaflet", "logic": "not c1 and c2"}]}]),
+            rec(16, 22, [23, 23], "otherwise give drug F with a leaflet if pregnant.", "Otherwise, if pregnant, give a leaflet.",
+                "instructed", None,
+                [cond("c1", "negative", "exclusion", [23, 23], "otherwise", prov="interpretation"),
+                 cond("c2", "pregnant", "indication", [23, 23], "if pregnant")],
+                ["exclusions-contraindications", "conjunctions-alternatives"], group="DEMO-G03", logic="not c1 and c2"),
         ]}
 
 
 def _mutations():
-    """(name, invariant, expected codes, mutate(doc, sha, root))."""
-    def rec(d, i):
-        return d["requirements"][i]
+    """(name, invariant, expected codes, expected (code, path) pairs or None, mutate(doc, sha, root))."""
+    R = "requirements"
 
     def setp(path, value):
         def m(d, sha, root):
@@ -739,124 +1123,269 @@ def _mutations():
     def tamper_source(d, sha, root):
         (root / "demo.txt").write_bytes(DEMO.replace("many", "some").encode("utf-8"))
 
-    R = "requirements"
+    def r0(field):
+        return f"{DP}[0].{field}"
+
     return [
-        ("wrong hash (record)", "hash equality", {"E-HASH"}, setp(["source", "sha256"], "0" * 64)),
-        ("source changed on disk", "hash equality with actual file", {"E-HASH"}, tamper_source),
-        ("consistent wrong hash in document and records", "document hash equals manifest", {"E-HASH"},
+        # --- citations, hashes, sources (r1 controls, intent unchanged) ---
+        ("wrong hash (record)", "hash equality", {"E-HASH"}, None, setp(["source", "sha256"], "0" * 64)),
+        ("source changed on disk", "hash equality with actual file", {"E-HASH"}, None, tamper_source),
+        ("consistent wrong hash in document and records", "document hash equals manifest", {"E-HASH"}, None,
          lambda d, sha, root: [x.update(sha256="1" * 64) for x in [d["source"]] + [r["source"] for r in d[R]]]),
-        ("out-of-range lines", "line range within file", {"E-RANGE"}, setp([R, 0, "source", "lines"], [5, 99])),
-        ("reversed range", "first <= last", {"E-RANGE"}, setp([R, 0, "source", "lines"], [5, 4])),
-        ("excerpt not at lines", "excerpt within cited lines", {"E-EXCERPT"},
+        ("out-of-range lines", "line range within file", {"E-RANGE"}, None, setp([R, 0, "source", "lines"], [5, 99])),
+        ("reversed range", "first <= last", {"E-RANGE"}, None, setp([R, 0, "source", "lines"], [5, 4])),
+        ("excerpt not at lines", "excerpt within cited lines", {"E-EXCERPT"}, None,
          setp([R, 0, "source", "lines"], [6, 6])),
-        ("range wider than excerpt", "excerpt touches first and last line", {"E-EXCERPT"},
+        ("range wider than excerpt", "excerpt touches first and last line", {"E-EXCERPT"}, None,
          setp([R, 0, "source", "lines"], [5, 6])),
-        ("empty excerpt", "non-blank excerpt", {"E-EMPTY"}, setp([R, 0, "source", "excerpt"], "  ")),
-        ("unknown pattern", "known pattern values", {"E-ENUM-PATTERN"},
+        ("empty excerpt", "non-blank excerpt", {"E-EMPTY"}, None, setp([R, 0, "source", "excerpt"], "  ")),
+        ("unknown pattern", "known pattern values", {"E-ENUM-PATTERN"}, None,
          setp([R, 0, "patterns"], ["temporal-conditions", "timing"])),
-        ("missing provenance class", "required fields", {"E-FIELD"}, delp([R, 0, "provenance"])),
-        ("unknown provenance class", "known provenance classes", {"E-ENUM-PROV"},
+        ("missing provenance class", "required fields", {"E-FIELD"}, None, delp([R, 0, "provenance"])),
+        ("missing modality cue field", "required fields", {"E-FIELD"}, {("E-FIELD", r0("modalityCue"))},
+         delp([R, 0, "modalityCue"])),
+        ("unknown provenance class", "known provenance classes", {"E-ENUM-PROV"}, None,
          setp([R, 0, "provenance"], "inferred")),
-        ("implementation-limitation in K1", "K1 provenance profile", {"E-PROFILE"},
+        ("implementation-limitation in K1", "K1 provenance profile", {"E-PROFILE"}, None,
          setp([R, 0, "conditions", 0, "provenance"], "implementation-limitation")),
-        ("unknown field", "no unknown fields", {"E-FIELD"}, setp([R, 0, "provenence"], "explicit")),
-        ("wrong type", "field types", {"E-TYPE"}, setp([R, 0, "conditions", 0, "temporal"], "yes")),
-        ("blank statement", "non-blank text", {"E-EMPTY"}, setp([R, 0, "statement"], "")),
-        ("unknown modality", "known enums", {"E-ENUM"}, setp([R, 0, "modality"], "advised")),
-        ("design discussion as source", "care-plan sources only", {"E-SOURCE"},
+        ("unknown field", "no unknown fields", {"E-FIELD"}, None, setp([R, 0, "provenence"], "explicit")),
+        ("wrong type", "field types", {"E-TYPE"}, None, setp([R, 0, "conditions", 0, "temporal"], "yes")),
+        ("blank statement", "non-blank text", {"E-EMPTY"}, None, setp([R, 0, "statement"], "")),
+        ("unknown modality", "known enums", {"E-ENUM"}, None, setp([R, 0, "modality"], "advised")),
+        ("design discussion as source", "care-plan sources only", {"E-SOURCE"}, None,
          lambda d, sha, root: d["source"].update(file="design.txt", sha256=sha["design.txt"])),
-        ("file not in manifest", "valid source reference", {"E-SOURCE"},
+        ("file not in manifest", "valid source reference", {"E-SOURCE"}, None,
          setp(["source", "file"], "missing.txt")),
         ("record file differs from document", "record source reference", {"E-SOURCE"},
-         setp([R, 0, "source", "file"], "design.txt")),
-        ("schema version", "schema id", {"E-SCHEMA"}, setp(["schema"], "k1-records/0")),
-        ("duplicate id", "id uniqueness", {"E-ID"}, setp([R, 3, "id"], "DEMO-R003")),
-        ("out-of-order ids", "ids follow source order", {"E-ID"},
+         {("E-SOURCE", f"{DP}[0].source.file")}, setp([R, 0, "source", "file"], "design.txt")),
+        ("nested citation names another file", "nested citations are {lines, excerpt}", {"E-FIELD"},
+         {("E-FIELD", f"{DP}[0].conditions[0].source.file")},
+         setp([R, 0, "conditions", 0, "source", "file"], "design.txt")),
+        ("schema version", "schema id", {"E-SCHEMA"}, None, setp(["schema"], "k1-records/1")),
+        ("duplicate id", "id uniqueness", {"E-ID"}, None, setp([R, 3, "id"], "DEMO-R003")),
+        ("out-of-order ids", "ids follow source order", {"E-ID"}, None,
          lambda d, sha, root: d[R].insert(0, d[R].pop(1))),
-        ("unknown relation target", "reference integrity", {"E-REF"},
+        ("unknown relation target", "reference integrity", {"E-REF"}, None,
          setp([R, 1, "relations", 0, "target"], "DEMO-R999")),
-        ("restates a later record", "restates points backwards", {"E-REF", "E-PATTERN"},
+        ("restates a later record", "restates points backwards", {"E-REF", "E-PATTERN"}, None,
          setp([R, 1, "relations", 0], {"type": "restates", "target": "DEMO-R004"})),
-        ("logic references unknown condition", "logic integrity", {"E-LOGIC"},
+        ("logic references unknown condition", "logic integrity", {"E-LOGIC"}, None,
          setp([R, 3, "logic"], "c2 and not c9")),
-        ("missing logic", "logic required for 2+ conditions", {"E-LOGIC"}, delp([R, 3, "logic"])),
-        ("pattern not supported", "pattern derivation", {"E-PATTERN"},
+        ("missing logic", "logic required for 2+ conditions", {"E-LOGIC"}, None, delp([R, 3, "logic"])),
+        ("pattern not supported", "pattern derivation", {"E-PATTERN"}, None,
          setp([R, 0, "patterns"], ["temporal-conditions", "provider-judgment"])),
-        ("derived pattern missing", "pattern derivation", {"E-PATTERN"},
+        ("derived pattern missing", "pattern derivation", {"E-PATTERN"}, None,
          setp([R, 3, "patterns"], ["conjunctions-alternatives", "other"])),
-        ("other without description", "other is described", {"E-OTHER"},
+        ("other without description", "other is described", {"E-OTHER"}, None,
          setp([R, 3, "other"], [{"label": "demo-label", "description": " "}])),
-        ("coverage gap", "coverage partitions the file", {"E-COVER"},
-         setp(["coverage", 0, "lines"], [1, 2])),
-        ("excluded without reason", "excluded segments carry a reason", {"E-ENUM"},
+        ("coverage gap", "coverage partitions the file", {"E-COVER"}, None, setp(["coverage", 0, "lines"], [1, 2])),
+        ("excluded without reason", "excluded segments carry a reason", {"E-ENUM"}, None,
          setp(["coverage", 0, "reason"], "boring")),
-        ("citation in excluded segment", "citations within analyzed coverage", {"E-EXCLUDED"},
+        ("citation in excluded segment", "citations within analyzed coverage", {"E-EXCLUDED"}, None,
          setp([R, 0, "conditions", 0, "source"], {"lines": [3, 3], "excerpt": "Condition X"})),
-        ("analyzed segment without record", "analyzed segments yield records", {"E-COVER"},
+        ("analyzed segment without record", "analyzed segments yield records", {"E-COVER"}, None,
          lambda d, sha, root: d["coverage"].__setitem__(slice(None), [
              {"lines": [1, 1], "disposition": "analyzed"},
              {"lines": [2, 3], "disposition": "excluded", "reason": "background", "note": "x"},
-             {"lines": [4, 9], "disposition": "analyzed"}])),
-        ("same citation without group", "no double counting", {"E-DUPCITE"},
+             {"lines": [4, 23], "disposition": "analyzed"}])),
+        ("same citation without group", "no double counting", {"E-DUPCITE"}, None,
          lambda d, sha, root: [d[R][2].update(source=dict(d[R][1]["source"])), d[R][1].pop("group"),
-                               d[R][2].pop("group")]),
-        ("singleton group", "groups have 2+ members", {"E-GROUP"}, setp([R, 2, "group"], "DEMO-G02")),
-        ("heading mismatch", "section heading equals its line", {"E-SECTION"},
+                               d[R][2].pop("group"), d["groups"].pop(0)]),
+        ("singleton group", "groups have 2+ members", {"E-GROUP"}, None,
+         lambda d, sha, root: [d[R][2].pop("group"), d["groups"].__setitem__(0, dict(d["groups"][0], shared=[]))]),
+        ("heading mismatch", "section heading equals its line", {"E-SECTION"}, None,
          setp([R, 0, "section", "heading"], "Screening Plan")),
-        ("cue absent from excerpt", "modality cue occurs in source", {"E-CUE"},
+        ("cue absent from excerpt", "modality cue occurs in source", {"E-CUE"}, None,
          setp([R, 0, "modalityCue"], "must")),
-        ("omission with a modality", "omission records are unspecified", {"E-OMISSION", "E-PATTERN"},
+        ("omission with a modality", "omission records are unspecified", {"E-OMISSION", "E-PATTERN"}, None,
          setp([R, 0, "provenance"], "unstated-clinical")),
-        ("single reading ambiguity", "ambiguity lists readings", {"E-AMBIG"},
-         setp([R, 3, "ambiguity", "readings"], ["for all"])),
-        ("classification hash wrong", "classification hash equality", {"E-HASH"},
+        ("single reading ambiguity", "ambiguity lists readings", {"E-AMBIG"}, None,
+         setp([R, 3, "ambiguities", 0, "readings"], [{"text": "for all"}])),
+        ("classification hash wrong", "classification hash equality", {"E-HASH"}, None,
          lambda d, sha, root: (root / "class.json").write_text(
              (root / "class.json").read_text().replace(sha["design.txt"], "f" * 64))),
+        # --- F4: the review's counterexamples and the type audit ---
+        ("other: null without pattern other", "no explicit null", {"E-TYPE"}, {("E-TYPE", r0("other"))},
+         setp([R, 0, "other"], None)),
+        ("section.line true with matching heading", "booleans are not line numbers", {"E-TYPE"},
+         {("E-TYPE", r0("section.line"))},
+         lambda d, sha, root: d[R][0].update(section={"line": True, "heading": "Demo Care Plan"})),
+        ("patterns [[]]", "pattern values are strings", {"E-TYPE"}, {("E-TYPE", r0("patterns"))},
+         setp([R, 0, "patterns"], [[]])),
+        ("conditions 1", "conditions is a list", {"E-TYPE"}, {("E-TYPE", r0("conditions"))},
+         setp([R, 0, "conditions"], 1)),
+        ("relation target []", "relation target is a string", {"E-TYPE"}, {("E-TYPE", f"{DP}[1].relations[0].target")},
+         setp([R, 1, "relations", 0], {"type": "depends-on", "target": []})),
+        ("relation type unhashable", "relation type is a string", {"E-TYPE"}, {("E-TYPE", f"{DP}[1].relations[0].type")},
+         setp([R, 1, "relations", 0, "type"], ["follows"])),
+        ("condition entry not an object", "conditions are objects", {"E-TYPE"}, {("E-TYPE", f"{DP}[0].conditions[0]")},
+         setp([R, 0, "conditions", 0], "c1")),
+        ("condition id unhashable", "condition ids are strings", {"E-TYPE"}, {("E-TYPE", f"{DP}[0].conditions[0].id")},
+         setp([R, 0, "conditions", 0, "id"], ["c1"])),
+        ("group not a string", "group ids are strings", {"E-TYPE"}, {("E-TYPE", f"{DP}[1].group")},
+         setp([R, 1, "group"], ["DEMO-G01"])),
+        ("logic not a string", "logic is a string", {"E-TYPE"}, {("E-TYPE", f"{DP}[3].logic")},
+         setp([R, 3, "logic"], 2)),
+        ("actionTiming null", "no explicit null", {"E-TYPE"}, {("E-TYPE", r0("actionTiming"))},
+         setp([R, 0, "actionTiming"], None)),
+        ("modalitySource lines boolean", "booleans are not line numbers", {"E-TYPE"},
+         {("E-TYPE", f"{DP}[4].modalitySource.lines")}, setp([R, 4, "modalitySource", "lines"], [True, 10])),
+        ("requirement not an object", "records are objects", {"E-TYPE"}, {("E-TYPE", f"{DP}[13]")},
+         setp([R, 13], "DEMO-R014")),
+        ("ambiguities not a list", "ambiguities is a list", {"E-TYPE"}, {("E-TYPE", f"{DP}[3].ambiguities")},
+         setp([R, 3, "ambiguities"], {"kind": "reference"})),
+        ("reading not an object", "readings are objects", {"E-TYPE"},
+         {("E-TYPE", f"{DP}[3].ambiguities[0].readings[0]")}, setp([R, 3, "ambiguities", 0, "readings", 0], "for all")),
+        ("coverage lines are strings", "coverage lines are integers", {"E-TYPE"},
+         {("E-TYPE", f"{DOC_NAME}.coverage[0].lines")}, setp(["coverage", 0, "lines"], ["1", "3"])),
+        ("groups not a list", "groups is a list", {"E-TYPE", "E-GROUP"}, None, setp(["groups"], {})),
+        ("classification files not a list", "classification shape", {"E-TYPE", "E-SOURCE"}, None,
+         lambda d, sha, root: (root / "class.json").write_text(json.dumps({"schema": CLASS_SCHEMA, "files": 3}))),
+        ("whitespace-only description", "non-blank text", {"E-AMBIG"},
+         {("E-AMBIG", f"{DP}[3].ambiguities[0].description")}, setp([R, 3, "ambiguities", 0, "description"], " \t")),
+        ("readingDependentPatterns empty", "omit when empty", {"E-TYPE"},
+         {("E-TYPE", f"{DP}[0].readingDependentPatterns")}, setp([R, 0, "readingDependentPatterns"], [])),
+        # --- F1: unresolved structure ---
+        ("structural ambiguity with definitive logic", "readings carry the logic", {"E-AMBIG"},
+         {("E-AMBIG", f"{DP}[7].logic")}, setp([R, 7, "logic"], "c1 and c2")),
+        ("reading-dependent pattern listed as certain", "reading-dependent patterns stay separate", {"E-PATTERN"},
+         {("E-PATTERN", f"{DP}[6].patterns"), ("E-PATTERN", f"{DP}[6].readingDependentPatterns")},
+         lambda d, sha, root: [d[R][6].update(patterns=["conjunctions-alternatives", "multiple-indications"]),
+                               d[R][6].pop("readingDependentPatterns")]),
+        ("reading-dependent pattern omitted", "reading-dependent patterns are recorded", {"E-PATTERN"},
+         {("E-PATTERN", f"{DP}[6].readingDependentPatterns")}, delp([R, 6, "readingDependentPatterns"])),
+        ("one reading without logic", "every structural reading has logic", {"E-AMBIG"}, None,
+         delp([R, 7, "ambiguities", 0, "readings", 1, "logic"])),
+        ("connective ambiguity beside definitive logic", "connective/enumeration ambiguities are structural",
+         {"E-AMBIG"}, {("E-AMBIG", f"{DP}[7].ambiguities[0].readings")},
+         lambda d, sha, root: [x.pop("logic") for x in d[R][7]["ambiguities"][0]["readings"]]
+         and None or d[R][7].update(logic="c1 and c2")),
+        ("identical reading logic", "structural readings differ", {"E-AMBIG"}, None,
+         setp([R, 7, "ambiguities", 0, "readings", 1, "logic"], "c1 and c2")),
+        ("condition in no reading", "every condition is read", {"E-LOGIC"}, None,
+         lambda d, sha, root: d[R][7]["conditions"].append(
+             {"id": "c3", "text": "x", "role": "indication", "scope": "unspecified", "temporal": False,
+              "provenance": "explicit", "source": {"lines": [16, 16], "excerpt": "Drug D"}})),
+        ("open anchor completed in the condition text", "open anchors keep source wording", {"E-AMBIG"},
+         {("E-AMBIG", f"{DP}[8].conditions[0].text")},
+         setp([R, 8, "conditions", 0, "text"], "on return more than 2 weeks after the screen")),
+        ("temporal-anchor without conditions", "open anchors name their condition", {"E-AMBIG"}, None,
+         delp([R, 8, "ambiguities", 0, "conditions"])),
+        ("unknown ambiguity kind", "known ambiguity kinds", {"E-ENUM"}, None,
+         setp([R, 8, "ambiguities", 0, "kind"], "vague")),
+        # --- F2: shared conditions of split instructions ---
+        ("shared branch condition dropped", "split records keep the shared guard", {"E-GROUP", "E-PATTERN"},
+         {("E-GROUP", f"{DP}[15].conditions"), ("E-PATTERN", f"{DP}[15].patterns")},
+         lambda d, sha, root: d[R][15].update(conditions=[d[R][15]["conditions"][1]], logic="c2")),
+        ("shared guard absent from a reading", "shared guards hold in every reading", {"E-GROUP", "E-PATTERN"},
+         {("E-GROUP", f"{DP}[14].ambiguities"), ("E-PATTERN", f"{DP}[14].patterns"),
+          ("E-PATTERN", f"{DP}[14].readingDependentPatterns")},
+         setp([R, 14, "ambiguities", 0, "readings", 0, "logic"], "c2")),
+        ("undeclared group", "groups are declared", {"E-GROUP"}, {("E-GROUP", f"{DP}[11].group"), ("E-GROUP", "DEMO-G02")},
+         lambda d, sha, root: [d[R][11].update(group="DEMO-G09")]),
+        # --- F3: citation support is not a condition ---
+        ("cue carried by a condition", "conditions never carry the cue", {"E-CUECOND", "E-CUE"},
+         {("E-CUECOND", f"{DP}[4].conditions[2].source.excerpt"), ("E-CUE", f"{DP}[4].modalityCue")},
+         lambda d, sha, root: [d[R][4].pop("modalitySource"), d[R][4]["conditions"].append(
+             {"id": "c3", "text": "contraindications heading", "role": "indication", "scope": "unspecified",
+              "temporal": False, "provenance": "explicit",
+              "source": {"lines": [10, 10], "excerpt": "Contraindications to drugs:"}}),
+             d[R][4].update(logic="c3 and (c1 or c2)")]),
+        ("modality citation missing", "cue evidence present", {"E-CUE"}, {("E-CUE", f"{DP}[4].modalityCue")},
+         delp([R, 4, "modalitySource"])),
+        ("modality citation at wrong lines", "cue evidence verified", {"E-EXCERPT"},
+         {("E-EXCERPT", f"{DP}[4].modalitySource.excerpt")}, setp([R, 4, "modalitySource", "lines"], [12, 12])),
+        ("modality citation without the cue", "cue evidence contains the cue", {"E-CUE"},
+         {("E-CUE", f"{DP}[4].modalityCue")}, setp([R, 4, "modalitySource"], {"lines": [12, 12], "excerpt": "At delivery:"})),
+        ("modality citation on a cue-less record", "no cue evidence without a cue", {"E-CUE"},
+         {("E-CUE", f"{DP}[5].modalitySource")}, setp([R, 5, "modalitySource"], {"lines": [12, 12], "excerpt": "At delivery:"})),
     ]
 
 
+POSITIVE_VARIANTS = [
+    # legitimate edge cases that must be accepted
+    ("empty conditions, no logic, empty relations", lambda d, sha, root: None),
+    ("modalitySource added to a record whose excerpt already has the cue (derivation unchanged)",
+     lambda d, sha, root: d["requirements"][0].update(modalitySource={"lines": [5, 5], "excerpt": "should be screened"})),
+    ("id numbering with a gap", lambda d, sha, root: [r.update(id=f"DEMO-R{int(r['id'][-3:]) + (1 if int(r['id'][-3:]) > 13 else 0):03d}")
+                                                      for r in d["requirements"]]
+     and [x.update(target=f"DEMO-R{int(x['target'][-3:]) + (1 if int(x['target'][-3:]) > 13 else 0):03d}")
+          for r in d["requirements"] for x in r["relations"]] and None),
+    ("group gap made only of excluded lines", lambda d, sha, root: d["coverage"].__setitem__(slice(None), [
+        {"lines": [1, 3], "disposition": "excluded", "reason": "background", "note": "x"},
+        {"lines": [4, 19], "disposition": "analyzed"},
+        {"lines": [20, 20], "disposition": "analyzed"},
+        {"lines": [21, 23], "disposition": "analyzed"}])),
+]
+
+
+def _run_cli(root, doc_path):
+    return subprocess.run([sys.executable, "-I", str(Path(__file__).resolve()), "--corpus", str(root),
+                           "--classification", str(root / "class.json"), str(doc_path)],
+                          capture_output=True, text=True)
+
+
+def _parse(out):
+    pairs = set()
+    for line in out.splitlines():
+        m = re.match(r"^(E-[A-Z-]+) (.+?): ", line)
+        if m:
+            pairs.add((m.group(1), m.group(2)))
+    return pairs
+
+
 def self_test():
-    failures = 0
+    failures, total = 0, 0
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
 
-        def run(mutate=None):
+        def run(mutate):
             sha = _demo_corpus(root)
             doc = _demo_doc(sha)
-            if mutate:
-                mutate(doc, sha, root)
-            ck = Checker(root, root / "class.json")
-            ck.check_doc(json.loads(json.dumps(doc)))
-            return ck.errors
+            mutate(doc, sha, root)
+            path = root / DOC_NAME
+            path.write_text(json.dumps(doc))
+            return _run_cli(root, path)
 
-        errs = run()
-        print(("PASS" if not errs else "FAIL"), "positive control: valid synthetic records accepted")
-        for e in errs:
-            print("   ", *e)
-        failures += bool(errs)
-        controls = _mutations()
-        for name, inv, want, mut in controls:
-            got = {e[0] for e in run(mut)}
-            ok = got == want
+        def verdict(name, ok, detail):
+            nonlocal failures, total
+            total += 1
             failures += not ok
-            print(("PASS" if ok else "FAIL"), f"{name} [{inv}] -> expected {sorted(want)}, got {sorted(got)}")
-        # corpus-hash mode on the synthetic corpus
+            print(("PASS" if ok else "FAIL"), name, detail)
+
+        for name, mut in POSITIVE_VARIANTS:
+            p = run(mut)
+            ok = p.returncode == 0 and "RESULT: pass" in p.stdout and "Traceback" not in p.stderr
+            verdict(f"positive control: {name}", ok, "" if ok else f"exit {p.returncode}\n{p.stdout}{p.stderr}")
+        for name, inv, want, want_pairs, mut in _mutations():
+            p = run(mut)
+            pairs = _parse(p.stdout)
+            got = {c for c, _ in pairs}
+            ok = (p.returncode == 1 and "Traceback" not in p.stderr and "RESULT: fail" in p.stdout
+                  and got == want and (want_pairs is None or pairs == want_pairs))
+            detail = f"[{inv}] -> expected {sorted(want)}{'' if want_pairs is None else ' at ' + str(sorted(want_pairs))}"
+            if not ok:
+                detail += f"; exit {p.returncode}, got {sorted(pairs)}" + (" TRACEBACK" if "Traceback" in p.stderr else "")
+            verdict(name, ok, detail)
+        # classification mode on the synthetic corpus
         _demo_corpus(root)
         ck = Checker(root, root / "class.json")
         ck.check_classification()
-        print(("PASS" if not ck.errors else "FAIL"), "positive control: synthetic classification accepted")
-        failures += bool(ck.errors)
-        # E-JSON through the command-line path
-        import contextlib, io
+        verdict("positive control: synthetic classification accepted", not ck.errors, "")
+        # malformed JSON through the command line
         bad = root / "bad.json"
         bad.write_text("{")
-        buf = io.StringIO()
-        with contextlib.redirect_stdout(buf):
-            rc = main(["check-records.py", "--corpus", str(root), "--classification", str(root / "class.json"), str(bad)])
-        ok = rc == 1 and {l.split()[0] for l in buf.getvalue().splitlines() if l.startswith("E-")} == {"E-JSON"}
-        failures += not ok
-        print(("PASS" if ok else "FAIL"), "malformed JSON [file parses] -> expected ['E-JSON'] and exit 1")
-    total = len(controls) + 3
+        p = _run_cli(root, bad)
+        verdict("malformed JSON [file parses]", p.returncode == 1 and {c for c, _ in _parse(p.stdout)} == {"E-JSON"}
+                and "RESULT: fail" in p.stdout and "Traceback" not in p.stderr, "-> expected ['E-JSON'] and exit 1")
+        # usage and I/O errors exit 2
+        p = subprocess.run([sys.executable, "-I", str(Path(__file__).resolve()), "--bogus"], capture_output=True, text=True)
+        verdict("usage error [exit 2]", p.returncode == 2 and "Traceback" not in p.stderr, "")
+        p = _run_cli(root, root / "absent.json")
+        verdict("missing file [I/O error, exit 2]", p.returncode == 2 and "Traceback" not in p.stderr, "")
+        (root / "manifest.json").write_text(json.dumps({"files": [{"file": 1}]}))
+        p = _run_cli(root, root / DOC_NAME)
+        verdict("malformed manifest [configuration error, exit 2]", p.returncode == 2 and "Traceback" not in p.stderr, "")
     print(f"self-test: {total - failures}/{total} controls behaved as intended")
     return 1 if failures else 0
 
@@ -899,8 +1428,11 @@ def main(argv):
                 ck.check_doc(doc, os.path.basename(f))
                 if len(ck.errors) == before:
                     summarize(doc, f)
-    except OSError as e:
+    except (OSError, UnicodeDecodeError) as e:
         print(f"I/O error: {e}", file=sys.stderr)
+        return 2
+    except ConfigError as e:
+        print(f"configuration error: {e}", file=sys.stderr)
         return 2
     for code, path, msg in ck.errors:
         print(code, f"{path}: {msg}")
@@ -909,20 +1441,29 @@ def main(argv):
 
 
 def summarize(doc, f):
+    """Counts for a document that passed every check (so its shape is valid)."""
     recs = doc["requirements"]
     restating = [r for r in recs if any(x["type"] == "restates" for x in r["relations"])]
-    prov, cprov, pats = {}, {}, {}
+    prov, cprov, pats, dep, kinds = {}, {}, {}, {}, {}
     for r in recs:
         prov[r["provenance"]] = prov.get(r["provenance"], 0) + 1
         for c in r["conditions"]:
             cprov[c["provenance"]] = cprov.get(c["provenance"], 0) + 1
         for x in r["patterns"]:
             pats[x] = pats.get(x, 0) + 1
+        for x in r.get("readingDependentPatterns", []):
+            dep[x] = dep.get(x, 0) + 1
+        for a in r.get("ambiguities", []):
+            k = a["kind"] + (" (structural)" if any("logic" in x for x in a["readings"]) else "")
+            kinds[k] = kinds.get(k, 0) + 1
     print(f"{f}: {len(recs)} records ({len(recs) - len(restating)} not restating), "
-          f"{sum(len(r['conditions']) for r in recs)} conditions")
+          f"{sum(len(r['conditions']) for r in recs)} conditions, {len(doc['groups'])} groups, "
+          f"{sum(1 for r in recs if 'modalitySource' in r)} records with modalitySource")
     print("  record provenance:", dict(sorted(prov.items())))
     print("  condition provenance:", dict(sorted(cprov.items())))
-    print("  patterns (records):", dict(sorted(pats.items())))
+    print("  patterns (records, certain):", dict(sorted(pats.items())))
+    print("  reading-dependent patterns (records):", dict(sorted(dep.items())))
+    print("  ambiguities by kind:", dict(sorted(kinds.items())))
 
 
 if __name__ == "__main__":

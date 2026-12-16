@@ -8,7 +8,7 @@ Sole operational status list for the Composition workstream. It does not change 
 |---|---|---|---|---|
 | PLAN | [Planning package](README.md) | — | accepted | [Independent re-review](reviews/PLAN.md) at `a19f279`, F1–F4 resolved |
 | K0 | [Close R9 decisions and establish the baseline](prompts/K0.md) | PLAN | accepted | [Review](reviews/K0.md) changes-requested at `5a8ab41` (F1–F3); repaired ([artifact § Repair](artifacts/K0.md#repair-of-review-f1f3-2026-12-16)); re-review at `f3ce500` requested F1a and F1b, F2 and F3 resolved; F1a/F1b repaired ([artifact § Repair](artifacts/K0.md#repair-of-re-review-f1a-and-f1b-2026-12-16)), accepted at `6c08ae6`; [K0 artifact](artifacts/K0.md); base `93c7778`; D-R7-1..4 finalized (experimental, OD-K-1) status-only; baseline + protected-input guard; OG-K0 not raised |
-| K1a | [Structural-analysis protocol and pilot](prompts/K1a.md) | K0 | in-progress | [K1a artifact](artifacts/K1a.md); base `19e7610`; protocol r1, schema, `check-records.py` (self-test 43/43), GBS pilot (96 records, checker pass); [Review](reviews/K1a.md) F1–F4 at `66b6a5d`; repair claimed 2026-12-16 at `88171da` |
+| K1a | [Structural-analysis protocol and pilot](prompts/K1a.md) | K0 | in-review | [K1a artifact](artifacts/K1a.md) (repair §8); base `19e7610`; [Review](reviews/K1a.md) F1–F4 at `66b6a5d` repaired: protocol r2, `k1-records/2`, `check-records.py` (self-test 89/89), GBS pilot (95 records, checker pass); awaiting independent re-review |
 | K1b | [Structural records for every care-plan source](prompts/K1b.md) | K1a | queued | — |
 | K1c | [Capability matrix and frequency analysis](prompts/K1c.md) | K1b | queued | — |
 | K2 | [Select two structurally distinct examples](prompts/K2.md) | K1c | queued | raises OG-K2 (acceptance gate) |
@@ -86,3 +86,13 @@ No elapsed-time or silence-based transition. The executor never sets `accepted` 
 2026-12-16. **K1a changes-requested** at `66b6a5d` ([review](reviews/K1a.md)). K-010 passes. K-011 needs repairs to ambiguity handling, branch inheritance, cue evidence and checker validation. K1b stays queued.
 
 2026-12-16. **K1a repair claimed**: in-progress at review commit `88171da9` (clean tree), under EXECUTE §9. Repairing review F1 (unresolved logic recorded as settled), F2 (split loses the parent branch), F3 (citation-only conditions), F4 (checker type validation and structured diagnostics) and the optional GBS-R092 scope clarification. K1b remains queued.
+
+2026-12-16. **K1a repair in review** ([artifact §8](artifacts/K1a.md)). All review findings reproduced at `66b6a5d` before fixing.
+- **F1:** PROTOCOL r2 keeps open structure open. Record-level logic only for stated connectives, counts or fixed rules; lists without a connective, and/either and open qualifier scopes get per-reading logic; patterns are derived per reading, with `readingDependentPatterns` kept out of definitive counts; time anchors are explicit, interpreted or open.
+- **F2:** six deterministic splitting rules; declared groups with shared conditions checked on every member and reading; R071 keeps the "Otherwise" branch, and R070's trailing qualifier is an open scope.
+- **F3:** cue evidence moved to `modalitySource`; conditions citing the cue rejected (`E-CUECOND`); R088/R089 cue-only conditions removed.
+- **F4:** checker validates types before use; all five counterexamples now give `E-TYPE` at the exact path with RESULT and no traceback.
+- **Optional:** R092 removed, line 252 excluded as `guideline-history`.
+- **Pilot:** reassessed in full: 95 records (93 distinct), 197 conditions (9 only in some readings), 14 ambiguities (10 structural), 7 `modalitySource`; certain `multiple-indications` 10 → 7 (+3 reading-dependent).
+- **Checks:** self-test 89/89; 26 injected checker faults each caught by their named control; corpus hashes 10/10; check-pack and self-test, check-protected, `git diff --check` and whitespace clean.
+- No owner decision raised. K1b remains queued.
