@@ -7,7 +7,7 @@ Sole operational status list for the Composition workstream. It does not change 
 | ID | Slice / prompt | Requires | State | Evidence / review |
 |---|---|---|---|---|
 | PLAN | [Planning package](README.md) | — | accepted | [Independent re-review](reviews/PLAN.md) at `a19f279`, F1–F4 resolved |
-| K0 | [Close R9 decisions and establish the baseline](prompts/K0.md) | PLAN | ready | — |
+| K0 | [Close R9 decisions and establish the baseline](prompts/K0.md) | PLAN | in-progress | claimed at base `93c7778` on `feat/ppl-composition-workstream` |
 | K1a | [Structural-analysis protocol and pilot](prompts/K1a.md) | K0 | queued | — |
 | K1b | [Structural records for every care-plan source](prompts/K1b.md) | K1a | queued | — |
 | K1c | [Capability matrix and frequency analysis](prompts/K1c.md) | K1b | queued | — |
@@ -60,3 +60,5 @@ No elapsed-time or silence-based transition. The executor never sets `accepted` 
 2026-12-16. **PLAN repaired; back in review** ([PLAN repair](artifacts/PLAN-repair.md)). F1: typed owner gates (`start`/`acceptance`/`partial`/`post-acceptance`, SPEC §4.1); only Start gates block promotion; gate scenarios S1–S10 executable in `check-pack.py --self-test`. F2: two-part baseline (historical checks only in an isolated clean worktree at `6a7be52`; candidate checks on the working tree; historical guards never re-pinned); reproduced the R9 protected-input failure from a README status edit and demonstrated the repaired design with `artifacts/PLAN-repair/f2-baseline-demo.sh` on Node 24.24.0 and 22.24.0 (all expectations met). F3: explicit coverage gaps (SPEC §9.1), skip-request handoff (§9.2), K5/K6/K7 partial-execution rules, K7 full/refusal-only modes, K-027 pre-selection coverage check, K-104 gaps carried to K8/K9; no mandatory case weakened. F4: behavior mutations vs verification controls vs positive controls with per-artifact applicability (SPEC §8.2). Optional: self-test independent of planning state (post-promotion fixture); REVIEW §1 index; EXECUTE §2 active claims. `check-pack.py --planning` 0 errors; `--self-test` 31/31. OD-K-1, D-R7-1..5(a), review record and C3 unchanged. K0–K9 queued.
 
 2026-12-15. [PLAN re-review](reviews/PLAN.md) accepted at `a19f279`. K0 is ready and unclaimed. K1a through K9 remain queued. No slice executed.
+
+2026-12-16. **K0 claimed**: in-progress on `feat/ppl-composition-workstream` at base `93c777871536913efea833c595a65e920bbd7eff` (planning acceptance; clean tree; `main` unchanged at `6a7be52`). K1a–K9 remain queued.
