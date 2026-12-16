@@ -35,7 +35,7 @@ Every [manifest](../../corpus/manifest.json) entry exactly once. Line counts are
 
 | ID | Prompt | Requires | State | Evidence / review |
 |---|---|---|---|---|
-| PLAN | [Subdivision planning](README.md) | K1a | changes-requested | [Planning record](../artifacts/K1b/PLAN.md) (repair 1); [Review](../reviews/K1b/PLAN.md) F1–F4; re-review at `6f9b8cf` requests PLAN recovery repair |
+| PLAN | [Subdivision planning](README.md) | K1a | in-progress | [Planning record](../artifacts/K1b/PLAN.md) (repair 1); [Review](../reviews/K1b/PLAN.md) F1–F4; re-review at `6f9b8cf` requests PLAN recovery repair; recovery repair claimed at `29b5ca9` |
 | K1b.1 | [Hyperthyroidism](prompts/K1b.1.md) | PLAN, K1a | queued | — |
 | K1b.2 | [Gestational diabetes](prompts/K1b.2.md) | K1b.1 | queued | — |
 | K1b.3 | [UTI](prompts/K1b.3.md) | K1b.2 | queued | — |
@@ -58,3 +58,5 @@ States and transitions are the Composition ones ([tracker](../TRACKER.md#allowed
 2026-12-16. **PLAN repair submitted** for re-review (claim `57048f4`). F1: work-type scopes and `--scope`. F2: blocked submissions and the method-repair lifecycle. F3: serial order in every state, documented reopening and single-action dispatch (`--next`). F4: structured synthetic fixtures, with `--lifecycle` over 13 states. Self-test 102/102, 10/10 injected faults detected. K1b.1–K1b.8 remain queued; parent derived `in-progress`.
 
 2026-12-16. **PLAN changes-requested** at `6f9b8cf` ([re-review](../reviews/K1b/PLAN.md)). F1, F3 and F4 resolved. F2 needs a valid PLAN recovery path after extraction has started. All batches queued.
+
+2026-12-16. **PLAN repair 2 claimed**: in-progress at review commit `29b5ca9` (clean tree), under Composition EXECUTE §9. Repairing the remaining F2 finding: PLAN reopening after extraction has started. K1b.1–K1b.8 remain queued.
