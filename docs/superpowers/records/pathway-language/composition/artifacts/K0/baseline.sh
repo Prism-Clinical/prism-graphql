@@ -5,37 +5,81 @@
 #
 # Part 1, historical: a temporary detached worktree at the pinned pre-edit baseline 6a7be52 runs the PAL R9
 #   trial, faults, derive --check and digest, and the R7 baseline and repair checks. All outputs go to <out-dir>;
-#   the R7 scripts rewrite their committed JSON, which is copied out, restored with `git checkout --`, and the
-#   worktree must show zero changed paths before it is removed. Historical guards are never edited or re-pinned.
+#   the R7 scripts rewrite their two committed JSON files, which are copied out, restored with `git checkout --`,
+#   and the worktree must show zero changed paths before it is removed. Historical guards are never edited.
 # Part 2, current candidate: the slice's working tree (npm ci, typecheck, build, tests + inventory, validator
 #   + self-test, canonical cross-check, programs, R1, whitespace (committed state), CI helpers, audit,
 #   git diff --check, check-protected, check-pack). The run must not change `git status` of the repository.
 #
-# <out-dir> must be outside the repository. summary.txt holds only deterministic lines (no paths or times).
+# <node-bin-dir> must contain an executable `node`, which must be the `node` the run uses.
+# <out-dir> must resolve (physically, symbolic links followed) outside the repository, and must not exist
+#   or be an empty, non-link directory. It is validated before anything is created or written.
+# summary.txt holds only deterministic lines (no paths or times).
 # Exit / RESULT reason: 0 pass; 1 `check` (a check failed); 2 `build` (stopped before any check);
-#   3 `harness` (setup failure, historical output not restored, or repository changed by the run).
-# Controls (SPEC 8.2), via BASELINE_CONTROL: `build` injects a TypeScript error before the historical build;
-#   `unrestored` skips the historical restoration. Both must fail for their own reason.
+#   3 `harness` (invalid arguments, setup failure, a failed Git or copy operation, historical output not
+#   restored, or repository changed by the run). Arguments are rejected before any output is written.
+# Controls (SPEC 8.2): BASELINE_CONTROL=build injects a TypeScript error before the historical build;
+#   BASELINE_CONTROL=unrestored skips the historical restoration; BASELINE_CONTROL=validate-only stops with
+#   exit 0 right after argument validation (used by controls.sh). Regression controls: controls.sh.
 set -uo pipefail
-NODE_BIN=${1:?usage: baseline.sh <node-bin-dir> <out-dir>}; OUT=${2:?usage: baseline.sh <node-bin-dir> <out-dir>}
-export PATH=$NODE_BIN:$PATH
+USAGE="usage: baseline.sh <node-bin-dir> <out-dir>"
+NODE_ARG=${1:?$USAGE}; OUT_ARG=${2:?$USAGE}
 CONTROL=${BASELINE_CONTROL:-}
 BASE=6a7be52c51899d0399cdef2a0675f2d4e94e76ee
-REPO=$(git rev-parse --show-toplevel) || exit 3
-mkdir -p "$OUT" && OUT=$(cd "$OUT" && pwd) || exit 3
-case "$OUT/" in "$REPO"/*) echo "RESULT: fail reason=harness (out-dir is inside the repository)"; exit 3;; esac
+# Refusal before <out-dir> is validated: stdout only, nothing written anywhere.
+early(){ echo "RESULT: fail reason=harness ($1)"; exit 3; }
+phys(){ python3 -I -c 'import os, sys; print(os.path.realpath(sys.argv[1]))' "$1"; }
+
+# >>> NODE: the requested Node directory is the runtime actually used
+[ -d "$NODE_ARG" ] || early "node-bin-dir does not exist: $NODE_ARG"
+[ -f "$NODE_ARG/node" ] && [ -x "$NODE_ARG/node" ] || early "node-bin-dir has no executable node: $NODE_ARG"
+NODE_BIN=$(phys "$NODE_ARG") || early "cannot resolve node-bin-dir"
+export PATH=$NODE_BIN:$PATH
+[ "$(phys "$(command -v node)")" = "$(phys "$NODE_BIN/node")" ] || early "node on PATH is not $NODE_BIN/node"
+# <<< NODE
+
+REPO=$(git rev-parse --show-toplevel) || early "not inside a Git repository"
+REPO=$(phys "$REPO") || early "cannot resolve the repository root"
+
+# >>> F1: physical containment, checked before anything is created or truncated
+OUT=$(phys "$OUT_ARG") || early "cannot resolve out-dir"
+case "$OUT/" in "$REPO"/*) early "out-dir resolves inside the repository: $OUT";; esac
+if [ -L "$OUT_ARG" ]; then early "out-dir is a symbolic link: $OUT_ARG"; fi
+if [ -e "$OUT" ]; then
+  [ -d "$OUT" ] || early "out-dir exists and is not a directory: $OUT"
+  [ -z "$(ls -A "$OUT")" ] || early "out-dir is not empty: $OUT"
+fi
+mkdir -p "$OUT" || early "cannot create out-dir: $OUT"
+[ "$(phys "$OUT")" = "$OUT" ] || early "out-dir changed while being created: $OUT"
+# <<< F1
+
 D=docs/superpowers/records/pathway-language; P=$D/provider-assessment-loop/artifacts; K=$D/composition
+R7OUT=("$P/R7/baseline.json" "$P/R7/repair-checks.json")
 SUM=$OUT/summary.txt; : >"$SUM"
 TMP=$(mktemp -d); W=$TMP/wt
 say(){ echo "$*" | tee -a "$SUM"; }
 stop(){ say "RESULT: fail reason=$1${2:+ ($2)}"; exit "$3"; }
+
+# >>> F2: Git and copy operations must succeed before their output is interpreted
+gstatus(){ local s rc; s=$(git -C "$1" status --porcelain); rc=$?
+  [ $rc -eq 0 ] || stop harness "git status failed for the $2 (exit $rc)" 3
+  printf -v "$3" '%s' "$s"; }
+must(){ local what=$1; shift; "$@"; local rc=$?; [ $rc -eq 0 ] || stop harness "$what failed (exit $rc)" 3; }
+# Only the two R7 JSON outputs may differ in the historical worktree; anything else is a harness failure.
+r7changes(){ local s rc f; s=$(git -C "$W" diff --name-only); rc=$?
+  [ $rc -eq 0 ] || stop harness "git diff failed for the historical worktree (exit $rc)" 3
+  for f in $s; do case " ${R7OUT[*]} " in *" $f "*) ;; *) stop harness "unexpected historical change: $f" 3;; esac; done
+  printf -v changed '%s' "$s"; }
+# <<< F2
+
 failed=""
 chk(){ local name=$1; shift; "$@" >"$OUT/$name.log" 2>&1; local rc=$?
   if [ $rc -eq 0 ]; then say "PASS $name"; else say "FAIL $name (exit $rc)"; failed="$failed $name"; fi; }
 cleanup(){ git -C "$REPO" worktree remove --force "$W" >/dev/null 2>&1; rmdir "$TMP" 2>/dev/null; }
 trap cleanup EXIT
 say "node $(node --version)"
-before=$(git -C "$REPO" status --porcelain)
+[ "$CONTROL" = validate-only ] && { say "RESULT: validated (validate-only control)"; exit 0; }
+gstatus "$REPO" "repository (before)" before
 
 # ---------- Part 1: historical reproduction at the pinned baseline ----------
 git -C "$REPO" worktree add --detach "$W" "$BASE" >"$OUT/worktree.log" 2>&1 || stop harness "worktree" 3
@@ -43,18 +87,20 @@ say "historical worktree at $BASE"
 ( cd "$W/libs/pathway-language" && npm ci --no-audit --no-fund ) >"$OUT/hist-npmci.log" 2>&1 || stop harness "historical npm ci" 3
 [ "$CONTROL" = build ] && echo 'export const k0BuildControl: number = "not a number";' >>"$W/libs/pathway-language/src/index.ts"
 ( cd "$W/libs/pathway-language" && npm run build ) >"$OUT/hist-build.log" 2>&1 || stop build "historical build failed; no check was run" 2
-H=$OUT/hist; mkdir -p "$H"
+H=$OUT/hist; mkdir -p "$H" || stop harness "create historical output directory" 3
 chk hist-r9-trial env -C "$W" R9_OUT="$H/r9" node $P/R9/trial.js
 chk hist-r9-faults env -C "$W" R9_FAULTS_OUT="$H/faults.json" node $P/R9/faults.js
 chk hist-r9-derive env -C "$W" node $P/R9/derive.js --check
 chk hist-r9-digest env -C "$W" python3 -I $P/R9/digest.py
 chk hist-r7-baseline env -C "$W" node $P/R7/baseline.js
 chk hist-r7-repair env -C "$W" node $P/R7/repair-checks.js
-cp "$W/$P/R7/baseline.json" "$H/r7-baseline.json"; cp "$W/$P/R7/repair-checks.json" "$H/r7-repair-checks.json"
+r7changes
+say "historical R7 outputs differing from committed: $(echo $changed)"
+must "copy of the R7 baseline evidence" cp "$W/${R7OUT[0]}" "$H/r7-baseline.json"
+must "copy of the R7 repair-checks evidence" cp "$W/${R7OUT[1]}" "$H/r7-repair-checks.json"
 git -C "$W" diff --stat >"$OUT/hist-r7-drift.log"
-say "historical R7 outputs differing from committed: $(git -C "$W" diff --name-only | tr '\n' ' ')"
-[ "$CONTROL" = unrestored ] || git -C "$W" checkout -- "$P/R7"
-dirty=$(git -C "$W" status --porcelain)
+[ "$CONTROL" = unrestored ] || must "restoration of the R7 outputs" git -C "$W" checkout -- "${R7OUT[@]}"
+gstatus "$W" "historical worktree" dirty
 [ -z "$dirty" ] || { echo "$dirty" >"$OUT/hist-dirty.log"; stop harness "historical output not restored: $(echo "$dirty" | wc -l) path(s)" 3; }
 say "historical worktree clean before removal"
 say "R9 trial: $(grep -o 'R9: [0-9]* runner calls.*' "$OUT/hist-r9-trial.log" | tail -1)"
@@ -88,7 +134,7 @@ chk check-protected node "$REPO/$K/artifacts/K0/check-protected.js"
 chk check-pack python3 "$REPO/$K/check-pack.py"
 say "tests: $(tail -1 "$OUT/inventory.log")"
 say "fixtures: $(grep -oE '[0-9]+ fixtures?[^.;]*' "$OUT/validate.log" | head -1)"
-after=$(git -C "$REPO" status --porcelain)
+gstatus "$REPO" "repository (after)" after
 [ "$before" = "$after" ] || stop harness "the run changed the repository's git status" 3
 say "repository git status unchanged by the run"
 [ -z "$failed" ] || stop check "${failed# }" 1
