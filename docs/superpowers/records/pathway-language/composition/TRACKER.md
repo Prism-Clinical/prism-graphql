@@ -7,7 +7,7 @@ Sole operational status list for the Composition workstream. It does not change 
 | ID | Slice / prompt | Requires | State | Evidence / review |
 |---|---|---|---|---|
 | PLAN | [Planning package](README.md) | — | accepted | [Independent re-review](reviews/PLAN.md) at `a19f279`, F1–F4 resolved |
-| K0 | [Close R9 decisions and establish the baseline](prompts/K0.md) | PLAN | in-review | [K0 artifact](artifacts/K0.md); base `93c7778`; D-R7-1..4 finalized (experimental, OD-K-1) status-only; baseline + protected-input guard; OG-K0 not raised |
+| K0 | [Close R9 decisions and establish the baseline](prompts/K0.md) | PLAN | changes-requested | [Review](reviews/K0.md) F1–F3; [K0 artifact](artifacts/K0.md); base `93c7778`; D-R7-1..4 finalized (experimental, OD-K-1) status-only; baseline + protected-input guard; OG-K0 not raised |
 | K1a | [Structural-analysis protocol and pilot](prompts/K1a.md) | K0 | queued | — |
 | K1b | [Structural records for every care-plan source](prompts/K1b.md) | K1a | queued | — |
 | K1c | [Capability matrix and frequency analysis](prompts/K1c.md) | K1b | queued | — |
@@ -64,3 +64,5 @@ No elapsed-time or silence-based transition. The executor never sets `accepted` 
 2026-12-16. **K0 claimed**: in-progress on `feat/ppl-composition-workstream` at base `93c777871536913efea833c595a65e920bbd7eff` (planning acceptance; clean tree; `main` unchanged at `6a7be52`). K1a–K9 remain queued.
 
 2026-12-16. **K0 in review** ([artifact](artifacts/K0.md)). D-R7-1..4 reconciled clause by clause against R7 §3.0, the evidence-query contract, need-identity proposal, first-program contract and R9 evidence: no conflict, so no D-K0-1 and OG-K0 not raised. Recorded as finalized (experimental), OD-K-1, 2026-12-15, status only: 7 status-text corrections (two contract annotations, README R8b/D-R7/episode-only lines), one appended PAL TRACKER entry, DECISIONS §2 rows. D-R7-5(a) unchanged. R9 F4–F12 carried with destinations; status-drift inventory with owner findings K0-F1 (stale artifact headers), K0-F2 (corpus D-M1-1 line), K0-F3, K0-F4. `K0/baseline.sh`: historical part (worktree at `6a7be52`: R9 162 calls / 6 explained / 0 stale, faults 33/33, derive, digest, R7 with known drift restored) and candidate part (1939/1939 tests, 45 suites; 181 fixtures / 156 cases; all checks) pass on Node 24.24.0 (×2, identical summaries) and 22.24.0; build control → `build` exit 2, unrestored control → `harness` exit 3. `K0/protected.json` (450 files, equal to `6a7be52`) with `check-protected.js` (self-test 6/6). K1a queued until K0 is accepted.
+
+2026-12-16. [K0 review](reviews/K0.md) at `5a8ab41` requested changes to baseline output containment, failed cleanliness checks and R8b merge evidence. K1a stays queued.
