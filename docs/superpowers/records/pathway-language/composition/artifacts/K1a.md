@@ -570,3 +570,78 @@ Decisions (a)–(f) of §7 stand.
 | optional | PROTOCOL §2, §3; schema §2 | R092 removed; coverage 248–257 split | pilot check (coverage, G19 contiguity across the excluded line) |
 
 **Tracker:** K1a in-review after the checks above. **Next handoff:** independent re-review of the repair under [REVIEW.md](../REVIEW.md). K1b stays queued.
+
+## 9. Second repair (2026-12-16): neutral R089 wording (re-review F1)
+
+Repair mode (EXECUTE §9). The [re-review](../reviews/K1a.md) at `16585d16` requested changes at `360e432`; this repair was claimed at `e39c5a7`. Only `statement` strings in the pilot changed. The protocol, schema, checker, conditions, readings, logic and patterns are unchanged. F2–F4 and R092 were not reopened.
+
+### 9.1 The discrepancy
+
+[Source line 250](../../corpus/GBS-Pregnancy-Care-Plan.docx.txt#L250) reads `* Clindamycin: GBS resistance or positive D-zone test; history of C. difficile colitis`. R089 records two readings: `c1 or c2 or c3` and `(c1 or c2) and c3`. Its statement read "Clindamycin is contraindicated with GBS resistance, a positive D-zone test, or a history of C. difficile colitis." The "or" carried across the semicolon states the first reading as source meaning; the two readings differ when only c3 is true. Reproduced against `360e432` before any change.
+
+### 9.2 Review of all 14 ambiguity statements
+
+A statement passes if it:
+- holds under every recorded reading;
+- does not add a connective, qualifier, anchor or condition the source lacks;
+- does not drop the words that carry the recorded ambiguity.
+
+The correction for a failing statement keeps the source's words, grouping and order.
+
+| Record | Ambiguity | Outcome |
+|---|---|---|
+| R014 | qualifier-scope (line 22 population) | **corrected**. "A positive intrapartum PCR result requires IAP." separated the clause from the population clause whose scope is open, asserting the "any PCR result" reading. |
+| R015 | qualifier-scope (line 22 population) | **corrected**, for the same reason as R014 (R014's clause is elided with "…") |
+| R018 | enumeration | pass: list verbatim, no connective added ("penicillin" comes from the section heading) |
+| R020 | enumeration | pass: list verbatim |
+| R021 | enumeration | pass: names the category without the list; true under both readings |
+| R031 | qualifier-scope ("immediately", non-structural) | pass: "start empiric GBS prophylaxis" holds under both readings and adds no timing. It omits a qualifier whose scope is open but asserts neither scope. |
+| R035 | temporal-anchor | pass: ">5 weeks later" kept unanchored |
+| R051 | temporal-anchor | pass: source words ("at delivery", "any of") |
+| R052 | temporal-anchor | pass: source words |
+| R061 | enumeration | pass: "with the listed key warning signs" is neutral between any and all (set in r2) |
+| R070 | qualifier-scope (trailing "if penicillin-allergic") | **corrected**. "obtain a vaginal-rectal culture." dropped the qualifier whose scope is open, asserting reading A. The "(neither history item positive)" gloss is unchanged; it is c2's recorded interpretation, shared by both readings. |
+| R079 | connective ("initiate IAP if present or consider NAAT") | **corrected**. "NAAT may be considered." dropped the "or" link, asserting the "regardless" reading. |
+| R089 | enumeration (semicolon) | **corrected** (§9.1) |
+| R090 | connective (and: both/either) | pass: "beta-lactam and clindamycin contraindications" verbatim |
+
+Corrections (before → after):
+
+| Record | Before | After |
+|---|---|---|
+| R089 | Clindamycin is contraindicated with GBS resistance, a positive D-zone test, or a history of C. difficile colitis. | `* Clindamycin: GBS resistance or positive D-zone test; history of C. difficile colitis` (verbatim excerpt, as the reviewer demonstrated) |
+| R014 | A positive intrapartum PCR result requires IAP. | Intrapartum point-of-care PCR may be considered for term women presenting with unknown GBS status and no risk factors, but positive results require IAP. |
+| R015 | A negative intrapartum PCR result does not override clinical risk factors that develop during labor. | Intrapartum point-of-care PCR may be considered for term women presenting with unknown GBS status and no risk factors, but … negative results do not override clinical risk factors that develop during labor. |
+| R070 | At 36 0/7 weeks, otherwise (neither history item positive), obtain a vaginal-rectal culture. | At 36 0/7 weeks, otherwise (neither history item positive), obtain a vaginal-rectal culture with susceptibility testing request if penicillin-allergic. |
+| R079 | At labor presentation, if GBS status is unknown, NAAT may be considered. | At labor presentation, GBS unknown → assess risk factors; initiate IAP if present or consider NAAT. |
+
+Each corrected statement now carries source context that names a neighbouring record's action (R013, R014, R071, R078), as the reviewer's verbatim R089 does. That is the cost of keeping the source grouping; the record's own action is still identified by its structured fields.
+
+### 9.3 Change isolation and counts
+
+A structured JSON comparison of the pilot against `360e432` finds exactly 5 changed paths, all `requirements[i].statement`: R014, R015, R070, R079 and R089. No other field, record, coverage segment or group differs.
+
+The checker summaries of `360e432` and the repaired pilot are identical once their input paths are normalized. Both exit 0 and report:
+- 95 records (93 distinct), 197 conditions, 20 groups, 7 with `modalitySource`;
+- record provenance explicit 93 / unstated-clinical 2;
+- condition provenance explicit 185 / interpretation 12;
+- every definitive and reading-dependent pattern count unchanged;
+- 14 records with ambiguity (connective 2, enumeration 5, qualifier-scope 1 + 3 structural, temporal-anchor 3).
+
+### 9.4 Verification
+
+| Check | Result |
+|---|---|
+| `check-records.py --corpus-hashes` | 10 OK; pass |
+| `check-records.py` on the pilot | `RESULT: pass (0 problems)` |
+| `check-records.py --self-test` | 89/89 |
+| `check-pack.py`; `--self-test` | 0 errors; all controls passed |
+| `node …/K0/check-protected.js` | 450 protected files, 0 problems |
+| `git diff --check`; `.github/scripts/ppl-whitespace.sh` | clean; PASS |
+
+### 9.5 Limitations
+
+- Statement neutrality is a review judgment; the checker does not verify it (schema §8). The rule above was applied by hand to the 14 ambiguity records only. Statements of the other 81 records were not re-examined, because without a recorded ambiguity they have no competing readings to resolve.
+- R031 was kept as passing. Its statement omits an open qualifier without asserting either scope; a stricter rule would quote "immediately" in context.
+
+**Tracker:** K1a in-review. **Next handoff:** independent re-review. K1b stays queued.

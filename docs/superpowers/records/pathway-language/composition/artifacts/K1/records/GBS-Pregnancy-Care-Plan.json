@@ -1061,7 +1061,7 @@
     ],
     "excerpt": "Intrapartum point-of-care PCR may be considered for term women presenting with unknown GBS status and no risk factors, but positive results require IAP and negative results do not override clinical risk factors that develop during labor."
    },
-   "statement": "A positive intrapartum PCR result requires IAP.",
+   "statement": "Intrapartum point-of-care PCR may be considered for term women presenting with unknown GBS status and no risk factors, but positive results require IAP.",
    "modality": "required",
    "modalityCue": "require",
    "provenance": "explicit",
@@ -1174,7 +1174,7 @@
     ],
     "excerpt": "Intrapartum point-of-care PCR may be considered for term women presenting with unknown GBS status and no risk factors, but positive results require IAP and negative results do not override clinical risk factors that develop during labor."
    },
-   "statement": "A negative intrapartum PCR result does not override clinical risk factors that develop during labor.",
+   "statement": "Intrapartum point-of-care PCR may be considered for term women presenting with unknown GBS status and no risk factors, but … negative results do not override clinical risk factors that develop during labor.",
    "modality": "definitional",
    "modalityCue": "do not override",
    "provenance": "explicit",
@@ -5413,7 +5413,7 @@
     ],
     "excerpt": "3. Otherwise → obtain vaginal-rectal culture with susceptibility testing request if penicillin-allergic"
    },
-   "statement": "At 36 0/7 weeks, otherwise (neither history item positive), obtain a vaginal-rectal culture.",
+   "statement": "At 36 0/7 weeks, otherwise (neither history item positive), obtain a vaginal-rectal culture with susceptibility testing request if penicillin-allergic.",
    "modality": "instructed",
    "modalityCue": null,
    "provenance": "explicit",
@@ -6041,7 +6041,7 @@
     ],
     "excerpt": "7. GBS unknown → assess risk factors; initiate IAP if present or consider NAAT"
    },
-   "statement": "At labor presentation, if GBS status is unknown, NAAT may be considered.",
+   "statement": "At labor presentation, GBS unknown → assess risk factors; initiate IAP if present or consider NAAT.",
    "modality": "permitted",
    "modalityCue": "consider",
    "provenance": "explicit",
@@ -6686,7 +6686,7 @@
     ],
     "excerpt": "* Clindamycin: GBS resistance or positive D-zone test; history of C. difficile colitis"
    },
-   "statement": "Clindamycin is contraindicated with GBS resistance, a positive D-zone test, or a history of C. difficile colitis.",
+   "statement": "* Clindamycin: GBS resistance or positive D-zone test; history of C. difficile colitis",
    "modality": "prohibited",
    "modalityCue": "Contraindications",
    "provenance": "explicit",
