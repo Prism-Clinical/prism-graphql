@@ -7,7 +7,7 @@ Sole operational status list for the Composition workstream. It does not change 
 | ID | Slice / prompt | Requires | State | Evidence / review |
 |---|---|---|---|---|
 | PLAN | [Planning package](README.md) | — | accepted | [Independent re-review](reviews/PLAN.md) at `a19f279`, F1–F4 resolved |
-| K0 | [Close R9 decisions and establish the baseline](prompts/K0.md) | PLAN | changes-requested | [Review](reviews/K0.md) changes-requested at `5a8ab41` (F1–F3); repaired ([artifact § Repair](artifacts/K0.md#repair-of-review-f1f3-2026-12-16)); re-review at `f3ce500` requests F1a and F1b repairs, F2 and F3 resolved; [K0 artifact](artifacts/K0.md); base `93c7778`; D-R7-1..4 finalized (experimental, OD-K-1) status-only; baseline + protected-input guard; OG-K0 not raised |
+| K0 | [Close R9 decisions and establish the baseline](prompts/K0.md) | PLAN | in-progress | [Review](reviews/K0.md) changes-requested at `5a8ab41` (F1–F3); repaired ([artifact § Repair](artifacts/K0.md#repair-of-review-f1f3-2026-12-16)); re-review at `f3ce500` requests F1a and F1b repairs, F2 and F3 resolved; [K0 artifact](artifacts/K0.md); base `93c7778`; D-R7-1..4 finalized (experimental, OD-K-1) status-only; baseline + protected-input guard; OG-K0 not raised |
 | K1a | [Structural-analysis protocol and pilot](prompts/K1a.md) | K0 | queued | — |
 | K1b | [Structural records for every care-plan source](prompts/K1b.md) | K1a | queued | — |
 | K1c | [Capability matrix and frequency analysis](prompts/K1c.md) | K1b | queued | — |
@@ -72,3 +72,5 @@ No elapsed-time or silence-based transition. The executor never sets `accepted` 
 2026-12-16. **K0 repaired; back in review** ([artifact § Repair](artifacts/K0.md#repair-of-review-f1f3-2026-12-16)). F1: `baseline.sh` resolves `<out-dir>` physically and refuses locations in the repository, links and non-empty directories before writing anything. F2: every `git status` (three sites), the historical diff, both evidence copies and the two-file restoration must succeed, or the run stops with `harness`, exit 3. F3: R8b citation corrected to `0de7d24`. Optional: the Node directory is validated. New `K0/controls.sh`: 23/23 on Node 24.24.0 and 22.24.0, including both review counterexamples; reverting F1, F2 or NODE gives 5/12, 1/8 and 1/7. Baseline `RESULT: pass` on Node 24 (×2, identical) and 22. Decisions, status texts, manifest and review record unchanged. K1a queued.
 
 2026-12-16. **K0 changes-requested** at `f3ce500` ([re-review](reviews/K0.md)). F1a case alias and F1b failed listing allow writes into the checkout. F2 and F3 resolved. K1a remains queued.
+
+2026-12-16. **K0 repair claimed** (second round): in-progress at re-review commit `40afac9` (clean tree), under EXECUTE §9. Repairing re-review F1a (case-alias containment) and F1b (failed output-directory listing), plus the optional `git diff --stat` and `setsid` items. K1a remains queued.
