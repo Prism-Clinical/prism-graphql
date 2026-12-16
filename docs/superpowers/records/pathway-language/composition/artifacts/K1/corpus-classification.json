@@ -1,0 +1,232 @@
+{
+  "schema": "k1-classification/1",
+  "files": [
+    {
+      "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+      "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+      "class": "care-plan source",
+      "reason": "Titled a clinical care plan; the body gives patient-level screening, prophylaxis and neonatal instructions for one condition (e.g. line 13 universal screening window).",
+      "evidence": [
+        {
+          "lines": [
+            1,
+            2
+          ],
+          "excerpt": "Group B Streptococcus in Pregnancy Complete Clinical Care Plan"
+        },
+        {
+          "lines": [
+            13,
+            13
+          ],
+          "excerpt": "All pregnant women should undergo antepartum GBS screening at 36 0/7 to 37 6/7 weeks gestation"
+        }
+      ]
+    },
+    {
+      "file": "gestational-diabetes-care-plan.txt",
+      "sha256": "def603cdb765ccbc777b559e03b4e8d33b2582e23041e45c2613e209e45693bd",
+      "class": "care-plan source",
+      "reason": "Structured care-plan document with a care-pathway title; contains patient-level testing instructions with conditions (e.g. line 207).",
+      "evidence": [
+        {
+          "lines": [
+            2,
+            2
+          ],
+          "excerpt": "CARE PLAN DOCUMENT"
+        },
+        {
+          "lines": [
+            6,
+            6
+          ],
+          "excerpt": "Title: Gestational Diabetes Mellitus (GDM) Care Pathway - GDMA1 and GDMA2"
+        },
+        {
+          "lines": [
+            207,
+            207
+          ],
+          "excerpt": "initiate testing at 32 weeks ONLY if:"
+        }
+      ]
+    },
+    {
+      "file": "hypertensive-disorders-pregnancy-care-pathway.txt",
+      "sha256": "43c31b56a4eaddd99e98852d9f7c78a99425ef8e8ad7c405d3ccfff87fdd807e",
+      "class": "care-plan source",
+      "reason": "Titled a comprehensive care pathway; contains patient-level assessment and treatment instructions (e.g. line 244).",
+      "evidence": [
+        {
+          "lines": [
+            1,
+            1
+          ],
+          "excerpt": "HYPERTENSIVE DISORDERS IN PREGNANCY: COMPREHENSIVE CARE PATHWAY"
+        },
+        {
+          "lines": [
+            244,
+            244
+          ],
+          "excerpt": "All pregnant patients should undergo comprehensive risk assessment for preeclampsia at the first prenatal visit"
+        }
+      ]
+    },
+    {
+      "file": "pregnancy-prior-uterine-surgery-care-pathway.txt",
+      "sha256": "bccd0c26c9a871fb7f00ee6e64bae586bf393f89b8c74d9b58d8065ee3f52b40",
+      "class": "care-plan source",
+      "reason": "Titled an evidence-based care pathway; contains staged patient-level management instructions (e.g. line 815).",
+      "evidence": [
+        {
+          "lines": [
+            2,
+            3
+          ],
+          "excerpt": "EVIDENCE-BASED CARE PATHWAY PREGNANCY WITH PRIOR UTERINE SURGERY"
+        },
+        {
+          "lines": [
+            815,
+            815
+          ],
+          "excerpt": "Most women with 1 prior low transverse cesarean should be offered TOLAC"
+        }
+      ]
+    },
+    {
+      "file": "hyperthyroidism-pregnancy-structured.txt",
+      "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+      "class": "care-plan source",
+      "reason": "Structured care-plan document with a care-pathway title; contains patient-level testing instructions with conditions (e.g. line 258).",
+      "evidence": [
+        {
+          "lines": [
+            2,
+            2
+          ],
+          "excerpt": "CARE PLAN DOCUMENT"
+        },
+        {
+          "lines": [
+            6,
+            6
+          ],
+          "excerpt": "Title: Hyperthyroidism in Pregnancy Care Pathway"
+        },
+        {
+          "lines": [
+            258,
+            258
+          ],
+          "excerpt": "Women with any of the following risk factors should undergo TSH testing at the first prenatal visit:"
+        }
+      ]
+    },
+    {
+      "file": "Chronic_Hypertension_Pregnancy_Care_Pathway.txt",
+      "sha256": "15382949c3ab4f651c7eb8b68d934b1bd9b4c448cac4869448e293f2ea3f77e4",
+      "class": "care-plan source",
+      "reason": "Titled a clinical care pathway for decision support; contains patient-level treatment and surveillance instructions (e.g. line 318).",
+      "evidence": [
+        {
+          "lines": [
+            1,
+            2
+          ],
+          "excerpt": "CHRONIC HYPERTENSION IN PREGNANCY: CLINICAL CARE PATHWAY Evidence-Based Decision Support for Comprehensive Management"
+        },
+        {
+          "lines": [
+            318,
+            318
+          ],
+          "excerpt": "All patients with chronic hypertension should receive serial third-trimester growth ultrasounds"
+        }
+      ]
+    },
+    {
+      "file": "GERD-Pregnancy-Care-Pathway.txt",
+      "sha256": "937859b9b22f672e4d212cdd99b188f1e1d12b6cd4217459155d2c34a8f67032",
+      "class": "care-plan source",
+      "reason": "Titled a clinical care pathway; contains patient-level evaluation and treatment instructions (e.g. line 95).",
+      "evidence": [
+        {
+          "lines": [
+            1,
+            1
+          ],
+          "excerpt": "CLINICAL CARE PATHWAY: GASTROESOPHAGEAL REFLUX DISEASE IN PREGNANCY"
+        },
+        {
+          "lines": [
+            95,
+            95
+          ],
+          "excerpt": "New-onset GERD symptoms in the third trimester with epigastric pain should prompt urgent evaluation for preeclampsia/HELLP syndrome"
+        }
+      ]
+    },
+    {
+      "file": "UTI_Pregnancy_Care_Pathway.txt",
+      "sha256": "f8b6ed55c0b5100bf2f69db9ce7264fa8b3ffc3375551d947fe9add7d4173188",
+      "class": "care-plan source",
+      "reason": "Titled a care pathway; contains patient-level screening and treatment instructions (e.g. line 34).",
+      "evidence": [
+        {
+          "lines": [
+            1,
+            1
+          ],
+          "excerpt": "Urinary Tract Infection in Pregnancy Care Pathway (U.S. Guidelines)"
+        },
+        {
+          "lines": [
+            34,
+            34
+          ],
+          "excerpt": "All pregnant individuals should undergo screening for asymptomatic bacteriuria with urine culture at the first prenatal visit"
+        }
+      ]
+    },
+    {
+      "file": "temporal-logic-in-prism-node-pathway.txt",
+      "sha256": "5fb2b9b99db42fc343f62aa2858d15e6f83025138a198a9167b263c01807e92c",
+      "class": "design discussion",
+      "reason": "Self-described design discussion document in draft for review about how Prism should model time; it states system design reasoning, not patient-level care instructions. May motivate temporal patterns; cannot ground a clinical requirement (SPEC §6).",
+      "evidence": [
+        {
+          "lines": [
+            2,
+            2
+          ],
+          "excerpt": "## Design Discussion Document — Time as a First-Class Concept for Data Entry Nodes and Plan Nodes"
+        },
+        {
+          "lines": [
+            6,
+            6
+          ],
+          "excerpt": "**Status:** Draft for review — captures design reasoning prior to formal specification"
+        }
+      ]
+    },
+    {
+      "file": "time-acuity-reading-of-data.txt",
+      "sha256": "420161d246ce198c8b0912daa8165da1e797de4af19d62a55702beb00a2f6908",
+      "class": "design discussion",
+      "reason": "Self-described problem definition: a catalogue of scenarios illustrating how data timing affects meaning for system design; clinical framing is illustrative, not care instructions. Its Example Five discusses GBS culture validity; it cannot ground GBS requirements (SPEC §6).",
+      "evidence": [
+        {
+          "lines": [
+            1,
+            3
+          ],
+          "excerpt": "PRISM · CLINICAL INFORMATICS · PROBLEM DEFINITION Time, Acuity, and the Reading of Data A working catalogue of clinical scenarios"
+        }
+      ]
+    }
+  ]
+}

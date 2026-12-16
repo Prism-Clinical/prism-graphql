@@ -1,0 +1,6289 @@
+{
+ "schema": "k1-records/1",
+ "protocol": "PROTOCOL.md r1",
+ "idPrefix": "GBS",
+ "source": {
+  "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+  "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a"
+ },
+ "coverage": [
+  {
+   "lines": [
+    1,
+    8
+   ],
+   "disposition": "excluded",
+   "reason": "title-metadata",
+   "note": "title and blank padding"
+  },
+  {
+   "lines": [
+    9,
+    11
+   ],
+   "disposition": "excluded",
+   "reason": "background",
+   "note": "overview: guideline sources and effect sizes; no condition or action"
+  },
+  {
+   "lines": [
+    12,
+    46
+   ],
+   "disposition": "analyzed"
+  },
+  {
+   "lines": [
+    47,
+    51
+   ],
+   "disposition": "excluded",
+   "reason": "background",
+   "note": "colonization and neonatal risk-factor statistics; no condition or action"
+  },
+  {
+   "lines": [
+    52,
+    92
+   ],
+   "disposition": "analyzed"
+  },
+  {
+   "lines": [
+    93,
+    115
+   ],
+   "disposition": "excluded",
+   "reason": "comparative-context",
+   "note": "WHO/UK/US comparison and Finland outcome; not this plan's instruction"
+  },
+  {
+   "lines": [
+    116,
+    134
+   ],
+   "disposition": "analyzed"
+  },
+  {
+   "lines": [
+    135,
+    229
+   ],
+   "disposition": "excluded",
+   "reason": "terminology-reference",
+   "note": "ICD-10-CM, LOINC, CPT, SNOMED CT and RxNorm tables"
+  },
+  {
+   "lines": [
+    230,
+    247
+   ],
+   "disposition": "excluded",
+   "reason": "evidence-grading",
+   "note": "grading-system explanation and grade per recommendation (six rows)"
+  },
+  {
+   "lines": [
+    248,
+    257
+   ],
+   "disposition": "analyzed"
+  },
+  {
+   "lines": [
+    258,
+    265
+   ],
+   "disposition": "excluded",
+   "reason": "reference-list",
+   "note": "references 15-21"
+  }
+ ],
+ "requirements": [
+  {
+   "id": "GBS-R001",
+   "section": {
+    "line": 12,
+    "heading": "Screening Protocol and Timing Requirements"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     13,
+     13
+    ],
+    "excerpt": "All pregnant women should undergo antepartum GBS screening at 36 0/7 to 37 6/7 weeks gestation using vaginal-rectal culture, regardless of planned delivery mode."
+   },
+   "statement": "All pregnant women undergo antepartum GBS screening by vaginal-rectal culture at 36 0/7 to 37 6/7 weeks, regardless of planned delivery mode.",
+   "modality": "recommended",
+   "modalityCue": "should",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "gestational age 36 0/7 to 37 6/7 weeks",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       13,
+       13
+      ],
+      "excerpt": "at 36 0/7 to 37 6/7 weeks gestation"
+     }
+    }
+   ],
+   "patterns": [
+    "temporal-conditions"
+   ],
+   "relations": [],
+   "notes": "'regardless of planned delivery mode' is an explicit non-condition and is not recorded as a condition."
+  },
+  {
+   "id": "GBS-R002",
+   "section": {
+    "line": 12,
+    "heading": "Screening Protocol and Timing Requirements"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     13,
+     13
+    ],
+    "excerpt": "This timing window ensures results remain valid for 5 weeks"
+   },
+   "statement": "A screening culture result remains valid for 5 weeks.",
+   "modality": "definitional",
+   "modalityCue": "valid",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "screening result obtained no more than 5 weeks earlier",
+     "role": "earlier-action",
+     "scope": "current-episode",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       13,
+       13
+      ],
+      "excerpt": "results remain valid for 5 weeks"
+     }
+    }
+   ],
+   "patterns": [
+    "completion-of-earlier-actions",
+    "temporal-conditions"
+   ],
+   "relations": [],
+   "notes": "Stated as the purpose of the timing window; 'valid if ≤5 weeks old' at line 122 states the same rule."
+  },
+  {
+   "id": "GBS-R003",
+   "section": {
+    "line": 12,
+    "heading": "Screening Protocol and Timing Requirements"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     14,
+     16
+    ],
+    "excerpt": "Two patient populations do NOT require screening because they automatically receive IAP: * Women with GBS bacteriuria at any concentration during current pregnancy * Women with a previous infant with invasive GBS disease"
+   },
+   "statement": "Screening is not required for women with GBS bacteriuria at any concentration during the current pregnancy or with a previous infant with invasive GBS disease, because they receive IAP.",
+   "modality": "not-required",
+   "modalityCue": "do NOT require",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "GBS bacteriuria at any concentration during current pregnancy",
+     "role": "exclusion",
+     "scope": "current-episode",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       15,
+       15
+      ],
+      "excerpt": "GBS bacteriuria at any concentration during current pregnancy"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "previous infant with invasive GBS disease",
+     "role": "exclusion",
+     "scope": "before-current-episode",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       16,
+       16
+      ],
+      "excerpt": "a previous infant with invasive GBS disease"
+     }
+    }
+   ],
+   "logic": "c1 or c2",
+   "patterns": [
+    "exclusions-contraindications",
+    "conjunctions-alternatives",
+    "mixed-evidence-scope",
+    "dependent-decisions"
+   ],
+   "relations": [
+    {
+     "type": "exception-to",
+     "target": "GBS-R001"
+    },
+    {
+     "type": "depends-on",
+     "target": "GBS-R004",
+     "note": "'because they automatically receive IAP'"
+    }
+   ],
+   "group": "GBS-G01"
+  },
+  {
+   "id": "GBS-R004",
+   "section": {
+    "line": 12,
+    "heading": "Screening Protocol and Timing Requirements"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     14,
+     16
+    ],
+    "excerpt": "Two patient populations do NOT require screening because they automatically receive IAP: * Women with GBS bacteriuria at any concentration during current pregnancy * Women with a previous infant with invasive GBS disease"
+   },
+   "statement": "Women with GBS bacteriuria at any concentration during the current pregnancy, or with a previous infant with invasive GBS disease, receive IAP.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "GBS bacteriuria at any concentration during current pregnancy",
+     "role": "indication",
+     "scope": "current-episode",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       15,
+       15
+      ],
+      "excerpt": "GBS bacteriuria at any concentration during current pregnancy"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "previous infant with invasive GBS disease",
+     "role": "indication",
+     "scope": "before-current-episode",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       16,
+       16
+      ],
+      "excerpt": "a previous infant with invasive GBS disease"
+     }
+    }
+   ],
+   "logic": "c1 or c2",
+   "patterns": [
+    "multiple-indications",
+    "mixed-evidence-scope"
+   ],
+   "relations": [],
+   "group": "GBS-G01",
+   "notes": "'automatically receive' is a statement of practice without a modal cue (instructed)."
+  },
+  {
+   "id": "GBS-R005",
+   "section": {
+    "line": 17,
+    "heading": "Specimen Collection Procedure"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     18,
+     18
+    ],
+    "excerpt": "The specimen collection procedure requires a single swab sampling both sites sequentially without a speculum: first the lower vagina (approximately 2 cm insertion near introitus), then through the anal sphincter into the rectum (approximately 1 cm)."
+   },
+   "statement": "Collect with a single swab, without a speculum, sampling the lower vagina first and then the rectum.",
+   "modality": "required",
+   "modalityCue": "requires",
+   "provenance": "explicit",
+   "conditions": [],
+   "patterns": [
+    "other"
+   ],
+   "other": [
+    {
+     "label": "procedure-specification",
+     "description": "collection technique and site order for the screening specimen"
+    }
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "GBS-R001"
+    }
+   ]
+  },
+  {
+   "id": "GBS-R006",
+   "section": {
+    "line": 17,
+    "heading": "Specimen Collection Procedure"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     18,
+     18
+    ],
+    "excerpt": "Cervical specimens, perianal swabs, and vaginal-only specimens are unacceptable."
+   },
+   "statement": "Cervical, perianal and vaginal-only specimens are unacceptable.",
+   "modality": "prohibited",
+   "modalityCue": "unacceptable",
+   "provenance": "explicit",
+   "conditions": [],
+   "patterns": [
+    "other"
+   ],
+   "other": [
+    {
+     "label": "procedure-specification",
+     "description": "specimen types excluded for the screening culture"
+    }
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "GBS-R001"
+    }
+   ]
+  },
+  {
+   "id": "GBS-R007",
+   "section": {
+    "line": 17,
+    "heading": "Specimen Collection Procedure"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     18,
+     18
+    ],
+    "excerpt": "Women may self-collect with appropriate instruction."
+   },
+   "statement": "Women may self-collect the specimen, with appropriate instruction.",
+   "modality": "permitted",
+   "modalityCue": "may",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "appropriate instruction given",
+     "role": "prerequisite",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       18,
+       18
+      ],
+      "excerpt": "with appropriate instruction"
+     }
+    }
+   ],
+   "patterns": [
+    "required-prerequisites",
+    "other"
+   ],
+   "other": [
+    {
+     "label": "procedure-specification",
+     "description": "who may perform the collection"
+    }
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "GBS-R001"
+    }
+   ]
+  },
+  {
+   "id": "GBS-R008",
+   "section": {
+    "line": 17,
+    "heading": "Specimen Collection Procedure"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     19,
+     19
+    ],
+    "excerpt": "All specimens must be inoculated into selective enrichment broth (Lim or TransVag broth) for 18-24 hours before subculture"
+   },
+   "statement": "Inoculate every specimen into selective enrichment broth (Lim or TransVag) for 18-24 hours before subculture.",
+   "modality": "required",
+   "modalityCue": "must",
+   "provenance": "explicit",
+   "conditions": [],
+   "patterns": [
+    "other"
+   ],
+   "other": [
+    {
+     "label": "procedure-specification",
+     "description": "laboratory processing method"
+    }
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "GBS-R001"
+    }
+   ],
+   "notes": "18-24 hours is technique-internal timing (PROTOCOL §6.5), not action timing."
+  },
+  {
+   "id": "GBS-R009",
+   "section": {
+    "line": 17,
+    "heading": "Specimen Collection Procedure"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     19,
+     19
+    ],
+    "excerpt": "Laboratories must detect both hemolytic and non-hemolytic strains"
+   },
+   "statement": "Laboratories detect both hemolytic and non-hemolytic strains.",
+   "modality": "required",
+   "modalityCue": "must",
+   "provenance": "explicit",
+   "conditions": [],
+   "patterns": [
+    "other"
+   ],
+   "other": [
+    {
+     "label": "procedure-specification",
+     "description": "laboratory detection requirement"
+    }
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "GBS-R001"
+    }
+   ]
+  },
+  {
+   "id": "GBS-R010",
+   "section": {
+    "line": 20,
+    "heading": "Culture versus PCR Testing"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     21,
+     21
+    ],
+    "excerpt": "Culture remains the gold standard for antepartum screening"
+   },
+   "statement": "Culture is the preferred method for antepartum screening.",
+   "modality": "recommended",
+   "modalityCue": "gold standard",
+   "provenance": "explicit",
+   "conditions": [],
+   "patterns": [
+    "alternative-recommendations"
+   ],
+   "relations": []
+  },
+  {
+   "id": "GBS-R011",
+   "section": {
+    "line": 20,
+    "heading": "Culture versus PCR Testing"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     21,
+     21
+    ],
+    "excerpt": "NAAT from enriched broth is acceptable but cannot provide susceptibility results."
+   },
+   "statement": "NAAT from enriched broth is an acceptable screening method; it gives no susceptibility results.",
+   "modality": "permitted",
+   "modalityCue": "acceptable",
+   "provenance": "explicit",
+   "conditions": [],
+   "patterns": [
+    "alternative-recommendations"
+   ],
+   "relations": [
+    {
+     "type": "alternative-to",
+     "target": "GBS-R010"
+    }
+   ]
+  },
+  {
+   "id": "GBS-R012",
+   "section": {
+    "line": 20,
+    "heading": "Culture versus PCR Testing"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     21,
+     21
+    ],
+    "excerpt": "Direct intrapartum NAAT without enrichment has unacceptably high false-negative rates (6.3-22%) and should not be used to rule out prophylaxis when clinical risk factors are present."
+   },
+   "statement": "Direct intrapartum NAAT without enrichment is not used to rule out prophylaxis when clinical risk factors are present.",
+   "modality": "prohibited",
+   "modalityCue": "should not be used",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "clinical risk factors present",
+     "role": "exclusion",
+     "scope": "point-of-care",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       21,
+       21
+      ],
+      "excerpt": "when clinical risk factors are present"
+     }
+    }
+   ],
+   "patterns": [
+    "exclusions-contraindications"
+   ],
+   "relations": [],
+   "notes": "'clinical risk factors' is not defined in this sentence; lines 76-81 list risk factors for unknown status. The link is not recorded (it would be interpretation)."
+  },
+  {
+   "id": "GBS-R013",
+   "section": {
+    "line": 20,
+    "heading": "Culture versus PCR Testing"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     22,
+     22
+    ],
+    "excerpt": "Intrapartum point-of-care PCR may be considered for term women presenting with unknown GBS status and no risk factors, but positive results require IAP and negative results do not override clinical risk factors that develop during labor."
+   },
+   "statement": "Intrapartum point-of-care PCR may be considered for term women presenting with unknown GBS status and no risk factors.",
+   "modality": "permitted",
+   "modalityCue": "may be considered",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "term",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       22,
+       22
+      ],
+      "excerpt": "term women presenting"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "GBS status unknown at presentation",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       22,
+       22
+      ],
+      "excerpt": "presenting with unknown GBS status"
+     }
+    },
+    {
+     "id": "c3",
+     "text": "risk factors present",
+     "role": "exclusion",
+     "scope": "point-of-care",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       22,
+       22
+      ],
+      "excerpt": "no risk factors"
+     }
+    },
+    {
+     "id": "c4",
+     "text": "clinician considers PCR",
+     "role": "judgment",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       22,
+       22
+      ],
+      "excerpt": "may be considered"
+     }
+    }
+   ],
+   "logic": "c1 and c2 and not c3 and c4",
+   "patterns": [
+    "conjunctions-alternatives",
+    "exclusions-contraindications",
+    "temporal-conditions",
+    "provider-judgment"
+   ],
+   "relations": [],
+   "group": "GBS-G02"
+  },
+  {
+   "id": "GBS-R014",
+   "section": {
+    "line": 20,
+    "heading": "Culture versus PCR Testing"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     22,
+     22
+    ],
+    "excerpt": "Intrapartum point-of-care PCR may be considered for term women presenting with unknown GBS status and no risk factors, but positive results require IAP and negative results do not override clinical risk factors that develop during labor."
+   },
+   "statement": "A positive intrapartum PCR result requires IAP.",
+   "modality": "required",
+   "modalityCue": "require",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "intrapartum PCR positive",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       22,
+       22
+      ],
+      "excerpt": "positive results require IAP"
+     }
+    }
+   ],
+   "patterns": [
+    "conditional-follow-up"
+   ],
+   "relations": [
+    {
+     "type": "follows",
+     "target": "GBS-R013"
+    }
+   ],
+   "group": "GBS-G02"
+  },
+  {
+   "id": "GBS-R015",
+   "section": {
+    "line": 20,
+    "heading": "Culture versus PCR Testing"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     22,
+     22
+    ],
+    "excerpt": "Intrapartum point-of-care PCR may be considered for term women presenting with unknown GBS status and no risk factors, but positive results require IAP and negative results do not override clinical risk factors that develop during labor."
+   },
+   "statement": "A negative intrapartum PCR result does not override clinical risk factors that develop during labor.",
+   "modality": "definitional",
+   "modalityCue": "do not override",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "intrapartum PCR negative",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       22,
+       22
+      ],
+      "excerpt": "negative results do not override"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "clinical risk factors develop during labor",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       22,
+       22
+      ],
+      "excerpt": "clinical risk factors that develop during labor"
+     }
+    }
+   ],
+   "logic": "c1 and c2",
+   "patterns": [
+    "conjunctions-alternatives",
+    "temporal-conditions",
+    "conditional-follow-up",
+    "other"
+   ],
+   "other": [
+    {
+     "label": "evidence-precedence",
+     "description": "a negative test result does not override later-developing risk factors"
+    }
+   ],
+   "relations": [
+    {
+     "type": "follows",
+     "target": "GBS-R013"
+    }
+   ],
+   "group": "GBS-G02"
+  },
+  {
+   "id": "GBS-R016",
+   "section": {
+    "line": 23,
+    "heading": "Intrapartum Antibiotic Prophylaxis Regimens"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     24,
+     26
+    ],
+    "excerpt": "Penicillin G is the preferred agent due to its narrow spectrum and minimal resistance (<0.2% prevalence): * Loading dose: 5 million units IV * Maintenance: 2.5–3.0 million units IV every 4 hours until delivery"
+   },
+   "statement": "Penicillin G is the preferred IAP agent: 5 million units IV loading, then 2.5–3.0 million units IV every 4 hours until delivery.",
+   "modality": "recommended",
+   "modalityCue": "preferred",
+   "provenance": "explicit",
+   "conditions": [],
+   "actionTiming": {
+    "text": "every 4 hours until delivery",
+    "source": {
+     "lines": [
+      26,
+      26
+     ],
+     "excerpt": "every 4 hours until delivery"
+    }
+   },
+   "patterns": [
+    "temporal-conditions",
+    "alternative-recommendations"
+   ],
+   "relations": []
+  },
+  {
+   "id": "GBS-R017",
+   "section": {
+    "line": 23,
+    "heading": "Intrapartum Antibiotic Prophylaxis Regimens"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     27,
+     29
+    ],
+    "excerpt": "Ampicillin is an acceptable alternative but less preferred due to broader spectrum: * Loading dose: 2 g IV * Maintenance: 1 g IV every 4 hours until delivery"
+   },
+   "statement": "Ampicillin is an acceptable but less preferred alternative: 2 g IV loading, then 1 g IV every 4 hours until delivery.",
+   "modality": "permitted",
+   "modalityCue": "acceptable",
+   "provenance": "explicit",
+   "conditions": [],
+   "actionTiming": {
+    "text": "every 4 hours until delivery",
+    "source": {
+     "lines": [
+      29,
+      29
+     ],
+     "excerpt": "every 4 hours until delivery"
+    }
+   },
+   "patterns": [
+    "temporal-conditions",
+    "alternative-recommendations"
+   ],
+   "relations": [
+    {
+     "type": "alternative-to",
+     "target": "GBS-R016"
+    }
+   ],
+   "notes": "Worded both 'acceptable' and 'less preferred'; modality follows the first cue (permitted)."
+  },
+  {
+   "id": "GBS-R018",
+   "section": {
+    "line": 30,
+    "heading": "Penicillin Allergy Management"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     31,
+     31
+    ],
+    "excerpt": "Low-risk allergy (maculopapular rash without systemic symptoms, family history only, non-specific symptoms like GI upset) allows cephalosporin use."
+   },
+   "statement": "Low-risk penicillin allergy (maculopapular rash without systemic symptoms, family history only, or non-specific symptoms such as GI upset) allows cephalosporin use.",
+   "modality": "permitted",
+   "modalityCue": "allows",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "maculopapular rash without systemic symptoms",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       31,
+       31
+      ],
+      "excerpt": "maculopapular rash without systemic symptoms"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "family history only",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       31,
+       31
+      ],
+      "excerpt": "family history only"
+     }
+    },
+    {
+     "id": "c3",
+     "text": "non-specific symptoms like GI upset",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       31,
+       31
+      ],
+      "excerpt": "non-specific symptoms like GI upset"
+     }
+    }
+   ],
+   "logic": "c1 or c2 or c3",
+   "patterns": [
+    "multiple-indications"
+   ],
+   "relations": [],
+   "notes": "The section heading supplies the reported penicillin allergy context; the category's criteria are the parenthetical list (PROTOCOL §5.2)."
+  },
+  {
+   "id": "GBS-R019",
+   "section": {
+    "line": 30,
+    "heading": "Penicillin Allergy Management"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     32,
+     34
+    ],
+    "excerpt": "Cefazolin for low-risk penicillin allergy: * Loading dose: 2 g IV * Maintenance: 1 g IV every 8 hours until delivery"
+   },
+   "statement": "Cefazolin for low-risk penicillin allergy: 2 g IV loading, then 1 g IV every 8 hours until delivery.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "low-risk penicillin allergy",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       32,
+       32
+      ],
+      "excerpt": "low-risk penicillin allergy"
+     }
+    }
+   ],
+   "actionTiming": {
+    "text": "every 8 hours until delivery",
+    "source": {
+     "lines": [
+      34,
+      34
+     ],
+     "excerpt": "every 8 hours until delivery"
+    }
+   },
+   "patterns": [
+    "temporal-conditions",
+    "dependent-decisions"
+   ],
+   "relations": [
+    {
+     "type": "depends-on",
+     "target": "GBS-R018"
+    }
+   ]
+  },
+  {
+   "id": "GBS-R020",
+   "section": {
+    "line": 30,
+    "heading": "Penicillin Allergy Management"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     35,
+     35
+    ],
+    "excerpt": "High-risk allergy (anaphylaxis, angioedema, urticaria, respiratory distress, hypotension) contraindicates all beta-lactams and requires susceptibility-guided therapy."
+   },
+   "statement": "High-risk penicillin allergy (anaphylaxis, angioedema, urticaria, respiratory distress, hypotension) contraindicates all beta-lactams.",
+   "modality": "prohibited",
+   "modalityCue": "contraindicates",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "anaphylaxis",
+     "role": "exclusion",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       35,
+       35
+      ],
+      "excerpt": "anaphylaxis"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "angioedema",
+     "role": "exclusion",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       35,
+       35
+      ],
+      "excerpt": "angioedema"
+     }
+    },
+    {
+     "id": "c3",
+     "text": "urticaria",
+     "role": "exclusion",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       35,
+       35
+      ],
+      "excerpt": "urticaria"
+     }
+    },
+    {
+     "id": "c4",
+     "text": "respiratory distress",
+     "role": "exclusion",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       35,
+       35
+      ],
+      "excerpt": "respiratory distress"
+     }
+    },
+    {
+     "id": "c5",
+     "text": "hypotension",
+     "role": "exclusion",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       35,
+       35
+      ],
+      "excerpt": "hypotension"
+     }
+    }
+   ],
+   "logic": "c1 or c2 or c3 or c4 or c5",
+   "patterns": [
+    "exclusions-contraindications",
+    "conjunctions-alternatives"
+   ],
+   "relations": [],
+   "group": "GBS-G03"
+  },
+  {
+   "id": "GBS-R021",
+   "section": {
+    "line": 30,
+    "heading": "Penicillin Allergy Management"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     35,
+     35
+    ],
+    "excerpt": "High-risk allergy (anaphylaxis, angioedema, urticaria, respiratory distress, hypotension) contraindicates all beta-lactams and requires susceptibility-guided therapy."
+   },
+   "statement": "High-risk penicillin allergy requires susceptibility-guided therapy.",
+   "modality": "required",
+   "modalityCue": "requires",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "anaphylaxis",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       35,
+       35
+      ],
+      "excerpt": "anaphylaxis"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "angioedema",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       35,
+       35
+      ],
+      "excerpt": "angioedema"
+     }
+    },
+    {
+     "id": "c3",
+     "text": "urticaria",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       35,
+       35
+      ],
+      "excerpt": "urticaria"
+     }
+    },
+    {
+     "id": "c4",
+     "text": "respiratory distress",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       35,
+       35
+      ],
+      "excerpt": "respiratory distress"
+     }
+    },
+    {
+     "id": "c5",
+     "text": "hypotension",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       35,
+       35
+      ],
+      "excerpt": "hypotension"
+     }
+    }
+   ],
+   "logic": "c1 or c2 or c3 or c4 or c5",
+   "patterns": [
+    "multiple-indications"
+   ],
+   "relations": [],
+   "group": "GBS-G03"
+  },
+  {
+   "id": "GBS-R022",
+   "section": {
+    "line": 30,
+    "heading": "Penicillin Allergy Management"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     36,
+     37
+    ],
+    "excerpt": "Clindamycin (only if GBS susceptibility confirmed): * Dose: 900 mg IV every 8 hours until delivery"
+   },
+   "statement": "Clindamycin, only if GBS susceptibility is confirmed: 900 mg IV every 8 hours until delivery.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "high-risk penicillin allergy (regimen printed under the high-risk paragraph)",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "interpretation",
+     "source": {
+      "lines": [
+       35,
+       35
+      ],
+      "excerpt": "requires susceptibility-guided therapy"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "GBS susceptibility to clindamycin confirmed",
+     "role": "prerequisite",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       36,
+       36
+      ],
+      "excerpt": "only if GBS susceptibility confirmed"
+     }
+    }
+   ],
+   "logic": "c1 and c2",
+   "actionTiming": {
+    "text": "every 8 hours until delivery",
+    "source": {
+     "lines": [
+      37,
+      37
+     ],
+     "excerpt": "every 8 hours until delivery"
+    }
+   },
+   "patterns": [
+    "conjunctions-alternatives",
+    "required-prerequisites",
+    "temporal-conditions"
+   ],
+   "relations": []
+  },
+  {
+   "id": "GBS-R023",
+   "section": {
+    "line": 30,
+    "heading": "Penicillin Allergy Management"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     38,
+     38
+    ],
+    "excerpt": "Requires testing for inducible resistance (D-zone test) if susceptible to clindamycin but resistant to erythromycin"
+   },
+   "statement": "Test for inducible clindamycin resistance (D-zone test) if the isolate is susceptible to clindamycin but resistant to erythromycin.",
+   "modality": "required",
+   "modalityCue": "Requires",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "isolate susceptible to clindamycin",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       38,
+       38
+      ],
+      "excerpt": "if susceptible to clindamycin"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "isolate resistant to erythromycin",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       38,
+       38
+      ],
+      "excerpt": "resistant to erythromycin"
+     }
+    }
+   ],
+   "logic": "c1 and c2",
+   "patterns": [
+    "conjunctions-alternatives"
+   ],
+   "relations": [],
+   "notes": "Bullet under the clindamycin regimen; a separate action (a test), so a separate record (PROTOCOL §2)."
+  },
+  {
+   "id": "GBS-R024",
+   "section": {
+    "line": 30,
+    "heading": "Penicillin Allergy Management"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     40,
+     42
+    ],
+    "excerpt": "Vancomycin (for clindamycin-resistant or unknown susceptibility): * Dose: 20 mg/kg IV every 8 hours (maximum 2 g per dose) * Minimum 1-hour infusion time to prevent red man syndrome"
+   },
+   "statement": "Vancomycin for clindamycin-resistant isolates or unknown susceptibility: 20 mg/kg IV every 8 hours (maximum 2 g per dose), infused over at least 1 hour.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "high-risk penicillin allergy (regimen printed under the high-risk paragraph)",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "interpretation",
+     "source": {
+      "lines": [
+       35,
+       35
+      ],
+      "excerpt": "requires susceptibility-guided therapy"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "isolate clindamycin-resistant",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       40,
+       40
+      ],
+      "excerpt": "clindamycin-resistant"
+     }
+    },
+    {
+     "id": "c3",
+     "text": "susceptibility unknown",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       40,
+       40
+      ],
+      "excerpt": "unknown susceptibility"
+     }
+    }
+   ],
+   "logic": "c1 and (c2 or c3)",
+   "actionTiming": {
+    "text": "every 8 hours",
+    "source": {
+     "lines": [
+      41,
+      41
+     ],
+     "excerpt": "every 8 hours"
+    }
+   },
+   "patterns": [
+    "multiple-indications",
+    "conjunctions-alternatives",
+    "temporal-conditions"
+   ],
+   "relations": [],
+   "notes": "'unknown susceptibility' is missing evidence recorded as an indication (PROTOCOL §6.1). The 1-hour infusion is technique-internal."
+  },
+  {
+   "id": "GBS-R025",
+   "section": {
+    "line": 30,
+    "heading": "Penicillin Allergy Management"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     43,
+     43
+    ],
+    "excerpt": "Alert the laboratory to penicillin allergy when ordering prenatal GBS culture to ensure clindamycin susceptibility testing is performed."
+   },
+   "statement": "When ordering the prenatal GBS culture for a patient with penicillin allergy, alert the laboratory so that clindamycin susceptibility testing is performed.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "penicillin allergy",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       43,
+       43
+      ],
+      "excerpt": "penicillin allergy"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "ordering prenatal GBS culture",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       43,
+       43
+      ],
+      "excerpt": "when ordering prenatal GBS culture"
+     }
+    }
+   ],
+   "logic": "c1 and c2",
+   "patterns": [
+    "conjunctions-alternatives",
+    "temporal-conditions"
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "GBS-R001"
+    }
+   ]
+  },
+  {
+   "id": "GBS-R026",
+   "section": {
+    "line": 30,
+    "heading": "Penicillin Allergy Management"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     43,
+     43
+    ],
+    "excerpt": "Penicillin allergy testing during pregnancy is safe and recommended"
+   },
+   "statement": "Penicillin allergy testing during pregnancy is recommended for patients with a reported penicillin allergy.",
+   "modality": "recommended",
+   "modalityCue": "recommended",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "reported penicillin allergy",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "interpretation",
+     "source": {
+      "lines": [
+       43,
+       43
+      ],
+      "excerpt": "patients with reported allergy"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "during pregnancy",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       43,
+       43
+      ],
+      "excerpt": "during pregnancy"
+     }
+    }
+   ],
+   "logic": "c1 and c2",
+   "patterns": [
+    "conjunctions-alternatives",
+    "temporal-conditions"
+   ],
+   "relations": [],
+   "notes": "The population is read from the rationale clause 'up to 90% of patients with reported allergy are tolerant' (interpretation)."
+  },
+  {
+   "id": "GBS-R027",
+   "section": {
+    "line": 44,
+    "heading": "Timing for Adequate Prophylaxis"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     45,
+     45
+    ],
+    "excerpt": "≥4 hours of penicillin, ampicillin, or cefazolin before delivery constitutes adequate IAP."
+   },
+   "statement": "IAP is adequate when penicillin, ampicillin or cefazolin was given for at least 4 hours before delivery.",
+   "modality": "definitional",
+   "modalityCue": "constitutes",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "agent given was penicillin, ampicillin or cefazolin",
+     "role": "earlier-action",
+     "scope": "point-of-care",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       45,
+       45
+      ],
+      "excerpt": "penicillin, ampicillin, or cefazolin"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "started at least 4 hours before delivery",
+     "role": "earlier-action",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       45,
+       45
+      ],
+      "excerpt": "≥4 hours of penicillin, ampicillin, or cefazolin before delivery"
+     }
+    }
+   ],
+   "logic": "c1 and c2",
+   "patterns": [
+    "completion-of-earlier-actions",
+    "temporal-conditions",
+    "conjunctions-alternatives",
+    "shared-evidence"
+   ],
+   "relations": [],
+   "notes": "One agent condition: alternative values of one attribute (PROTOCOL §5.2)."
+  },
+  {
+   "id": "GBS-R028",
+   "section": {
+    "line": 44,
+    "heading": "Timing for Adequate Prophylaxis"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     46,
+     46
+    ],
+    "excerpt": "Critically, clindamycin and vancomycin are NOT considered adequate IAP for neonatal risk assessment purposes regardless of duration."
+   },
+   "statement": "For neonatal risk assessment, clindamycin or vancomycin IAP is not adequate, whatever its duration.",
+   "modality": "definitional",
+   "modalityCue": "NOT considered",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "agent given was clindamycin or vancomycin",
+     "role": "earlier-action",
+     "scope": "point-of-care",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       46,
+       46
+      ],
+      "excerpt": "clindamycin and vancomycin"
+     }
+    }
+   ],
+   "patterns": [
+    "completion-of-earlier-actions"
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "GBS-R027"
+    }
+   ]
+  },
+  {
+   "id": "GBS-R029",
+   "section": {
+    "line": 44,
+    "heading": "Timing for Adequate Prophylaxis"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     46,
+     46
+    ],
+    "excerpt": "Medical interventions (AROM, oxytocin, cesarean delivery) should never be delayed solely to achieve 4 hours of coverage."
+   },
+   "statement": "Medical interventions (AROM, oxytocin, cesarean delivery) are never delayed solely to achieve 4 hours of IAP.",
+   "modality": "prohibited",
+   "modalityCue": "should never",
+   "provenance": "explicit",
+   "conditions": [],
+   "actionTiming": {
+    "text": "never be delayed solely to achieve 4 hours of coverage",
+    "source": {
+     "lines": [
+      46,
+      46
+     ],
+     "excerpt": "should never be delayed solely to achieve 4 hours of coverage"
+    }
+   },
+   "patterns": [
+    "temporal-conditions",
+    "other"
+   ],
+   "other": [
+    {
+     "label": "action-precedence",
+     "description": "medically indicated interventions take precedence over completing prophylaxis duration"
+    }
+   ],
+   "relations": []
+  },
+  {
+   "id": "GBS-R030",
+   "section": {
+    "line": 52,
+    "heading": "Preterm Labor Management (<37 weeks)"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     53,
+     53
+    ],
+    "excerpt": "On admission with preterm labor symptoms, immediately obtain GBS culture (unless valid within 5 weeks) and start empiric GBS prophylaxis."
+   },
+   "statement": "On admission with preterm labor symptoms (<37 weeks), immediately obtain a GBS culture unless a valid one exists within 5 weeks.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "preterm, <37 weeks",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       52,
+       52
+      ],
+      "excerpt": "Preterm Labor Management (<37 weeks)"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "admission with preterm labor symptoms",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       53,
+       53
+      ],
+      "excerpt": "On admission with preterm labor symptoms"
+     }
+    },
+    {
+     "id": "c3",
+     "text": "GBS culture valid within 5 weeks",
+     "role": "earlier-action",
+     "scope": "current-episode",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       53,
+       53
+      ],
+      "excerpt": "unless valid within 5 weeks"
+     }
+    }
+   ],
+   "logic": "c1 and c2 and not c3",
+   "actionTiming": {
+    "text": "immediately",
+    "source": {
+     "lines": [
+      53,
+      53
+     ],
+     "excerpt": "immediately obtain GBS culture"
+    }
+   },
+   "patterns": [
+    "conjunctions-alternatives",
+    "temporal-conditions",
+    "completion-of-earlier-actions",
+    "mixed-evidence-scope"
+   ],
+   "relations": [],
+   "group": "GBS-G04"
+  },
+  {
+   "id": "GBS-R031",
+   "section": {
+    "line": 52,
+    "heading": "Preterm Labor Management (<37 weeks)"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     53,
+     53
+    ],
+    "excerpt": "On admission with preterm labor symptoms, immediately obtain GBS culture (unless valid within 5 weeks) and start empiric GBS prophylaxis."
+   },
+   "statement": "On admission with preterm labor symptoms (<37 weeks), start empiric GBS prophylaxis.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "preterm, <37 weeks",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       52,
+       52
+      ],
+      "excerpt": "Preterm Labor Management (<37 weeks)"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "admission with preterm labor symptoms",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       53,
+       53
+      ],
+      "excerpt": "On admission with preterm labor symptoms"
+     }
+    }
+   ],
+   "logic": "c1 and c2",
+   "patterns": [
+    "conjunctions-alternatives",
+    "temporal-conditions"
+   ],
+   "relations": [],
+   "group": "GBS-G04",
+   "ambiguity": {
+    "description": "Whether 'immediately' governs both verbs or only 'obtain GBS culture'.",
+    "readings": [
+     "start empiric prophylaxis immediately",
+     "start empiric prophylaxis without a stated time constraint"
+    ]
+   }
+  },
+  {
+   "id": "GBS-R032",
+   "section": {
+    "line": 52,
+    "heading": "Preterm Labor Management (<37 weeks)"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     53,
+     53
+    ],
+    "excerpt": "If labor stops, discontinue antibiotics immediately."
+   },
+   "statement": "In preterm labor, if labor stops, discontinue antibiotics immediately.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "preterm, <37 weeks",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       52,
+       52
+      ],
+      "excerpt": "Preterm Labor Management (<37 weeks)"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "labor stops",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       53,
+       53
+      ],
+      "excerpt": "If labor stops"
+     }
+    }
+   ],
+   "logic": "c1 and c2",
+   "actionTiming": {
+    "text": "immediately",
+    "source": {
+     "lines": [
+      53,
+      53
+     ],
+     "excerpt": "discontinue antibiotics immediately"
+    }
+   },
+   "patterns": [
+    "conjunctions-alternatives",
+    "temporal-conditions",
+    "conditional-follow-up"
+   ],
+   "relations": [
+    {
+     "type": "follows",
+     "target": "GBS-R031"
+    }
+   ]
+  },
+  {
+   "id": "GBS-R033",
+   "section": {
+    "line": 52,
+    "heading": "Preterm Labor Management (<37 weeks)"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     53,
+     53
+    ],
+    "excerpt": "If GBS culture returns positive, give IAP when true labor begins—no repeat screening needed."
+   },
+   "statement": "In preterm labor, if the GBS culture returns positive, give IAP when true labor begins.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "preterm, <37 weeks",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       52,
+       52
+      ],
+      "excerpt": "Preterm Labor Management (<37 weeks)"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "GBS culture returns positive",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       53,
+       53
+      ],
+      "excerpt": "If GBS culture returns positive"
+     }
+    },
+    {
+     "id": "c3",
+     "text": "true labor begins",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       53,
+       53
+      ],
+      "excerpt": "when true labor begins"
+     }
+    }
+   ],
+   "logic": "c1 and c2 and c3",
+   "patterns": [
+    "conjunctions-alternatives",
+    "temporal-conditions",
+    "conditional-follow-up"
+   ],
+   "relations": [
+    {
+     "type": "follows",
+     "target": "GBS-R030"
+    }
+   ],
+   "group": "GBS-G05"
+  },
+  {
+   "id": "GBS-R034",
+   "section": {
+    "line": 52,
+    "heading": "Preterm Labor Management (<37 weeks)"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     53,
+     53
+    ],
+    "excerpt": "If GBS culture returns positive, give IAP when true labor begins—no repeat screening needed."
+   },
+   "statement": "In preterm labor, if the GBS culture returns positive, repeat screening is not needed.",
+   "modality": "not-required",
+   "modalityCue": "no repeat screening needed",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "preterm, <37 weeks",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       52,
+       52
+      ],
+      "excerpt": "Preterm Labor Management (<37 weeks)"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "GBS culture returns positive",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       53,
+       53
+      ],
+      "excerpt": "If GBS culture returns positive"
+     }
+    }
+   ],
+   "logic": "c1 and c2",
+   "patterns": [
+    "conjunctions-alternatives",
+    "temporal-conditions",
+    "conditional-follow-up"
+   ],
+   "relations": [
+    {
+     "type": "follows",
+     "target": "GBS-R030"
+    }
+   ],
+   "group": "GBS-G05"
+  },
+  {
+   "id": "GBS-R035",
+   "section": {
+    "line": 52,
+    "heading": "Preterm Labor Management (<37 weeks)"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     53,
+     53
+    ],
+    "excerpt": "If negative, repeat screening at 36-37 weeks or upon readmission >5 weeks later."
+   },
+   "statement": "In preterm labor, if the GBS culture is negative, repeat screening at 36-37 weeks or on readmission more than 5 weeks later.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "preterm, <37 weeks",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       52,
+       52
+      ],
+      "excerpt": "Preterm Labor Management (<37 weeks)"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "GBS culture negative",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       53,
+       53
+      ],
+      "excerpt": "If negative"
+     }
+    },
+    {
+     "id": "c3",
+     "text": "gestational age 36-37 weeks",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       53,
+       53
+      ],
+      "excerpt": "at 36-37 weeks"
+     }
+    },
+    {
+     "id": "c4",
+     "text": "readmission more than 5 weeks after the culture",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       53,
+       53
+      ],
+      "excerpt": "upon readmission >5 weeks later"
+     }
+    }
+   ],
+   "logic": "c1 and c2 and (c3 or c4)",
+   "patterns": [
+    "conjunctions-alternatives",
+    "multiple-indications",
+    "temporal-conditions",
+    "conditional-follow-up",
+    "repeated-assessment"
+   ],
+   "relations": [
+    {
+     "type": "follows",
+     "target": "GBS-R030"
+    }
+   ]
+  },
+  {
+   "id": "GBS-R036",
+   "section": {
+    "line": 54,
+    "heading": "PPROM Management"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     55,
+     55
+    ],
+    "excerpt": "For PPROM <37 weeks, obtain GBS culture and start latency antibiotics that cover GBS (standard regimen: ampicillin 2 g IV then 1 g q6h × 48 hours plus azithromycin)."
+   },
+   "statement": "For PPROM <37 weeks, obtain a GBS culture.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "PPROM <37 weeks",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       55,
+       55
+      ],
+      "excerpt": "For PPROM <37 weeks"
+     }
+    }
+   ],
+   "patterns": [
+    "temporal-conditions"
+   ],
+   "relations": [],
+   "group": "GBS-G06"
+  },
+  {
+   "id": "GBS-R037",
+   "section": {
+    "line": 54,
+    "heading": "PPROM Management"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     55,
+     55
+    ],
+    "excerpt": "For PPROM <37 weeks, obtain GBS culture and start latency antibiotics that cover GBS (standard regimen: ampicillin 2 g IV then 1 g q6h × 48 hours plus azithromycin)."
+   },
+   "statement": "For PPROM <37 weeks, start latency antibiotics that cover GBS (standard regimen: ampicillin 2 g IV then 1 g q6h for 48 hours plus azithromycin).",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "PPROM <37 weeks",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       55,
+       55
+      ],
+      "excerpt": "For PPROM <37 weeks"
+     }
+    }
+   ],
+   "actionTiming": {
+    "text": "q6h × 48 hours",
+    "source": {
+     "lines": [
+      55,
+      55
+     ],
+     "excerpt": "1 g q6h × 48 hours"
+    }
+   },
+   "patterns": [
+    "temporal-conditions"
+   ],
+   "relations": [],
+   "group": "GBS-G06"
+  },
+  {
+   "id": "GBS-R038",
+   "section": {
+    "line": 54,
+    "heading": "PPROM Management"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     55,
+     55
+    ],
+    "excerpt": "This regimen provides adequate GBS coverage during the latency period."
+   },
+   "statement": "The latency regimen provides adequate GBS coverage during the latency period.",
+   "modality": "definitional",
+   "modalityCue": "provides",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "latency period after PPROM",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       55,
+       55
+      ],
+      "excerpt": "during the latency period"
+     }
+    }
+   ],
+   "patterns": [
+    "temporal-conditions"
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "GBS-R037"
+    }
+   ]
+  },
+  {
+   "id": "GBS-R039",
+   "section": {
+    "line": 54,
+    "heading": "PPROM Management"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     55,
+     55
+    ],
+    "excerpt": "For PPROM ≥34 weeks, ACOG recommends proceeding to delivery; if GBS-positive, discourage extended expectant management due to lower neonatal infection rates with immediate induction."
+   },
+   "statement": "For PPROM ≥34 weeks, proceed to delivery.",
+   "modality": "recommended",
+   "modalityCue": "recommends",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "PPROM ≥34 weeks",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       55,
+       55
+      ],
+      "excerpt": "For PPROM ≥34 weeks"
+     }
+    }
+   ],
+   "patterns": [
+    "temporal-conditions"
+   ],
+   "relations": [],
+   "group": "GBS-G07"
+  },
+  {
+   "id": "GBS-R040",
+   "section": {
+    "line": 54,
+    "heading": "PPROM Management"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     55,
+     55
+    ],
+    "excerpt": "For PPROM ≥34 weeks, ACOG recommends proceeding to delivery; if GBS-positive, discourage extended expectant management due to lower neonatal infection rates with immediate induction."
+   },
+   "statement": "For PPROM ≥34 weeks, if GBS-positive, extended expectant management is discouraged.",
+   "modality": "discouraged",
+   "modalityCue": "discourage",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "PPROM ≥34 weeks",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       55,
+       55
+      ],
+      "excerpt": "For PPROM ≥34 weeks"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "GBS-positive",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       55,
+       55
+      ],
+      "excerpt": "if GBS-positive"
+     }
+    }
+   ],
+   "logic": "c1 and c2",
+   "patterns": [
+    "conjunctions-alternatives",
+    "temporal-conditions"
+   ],
+   "relations": [],
+   "group": "GBS-G07"
+  },
+  {
+   "id": "GBS-R041",
+   "section": {
+    "line": 56,
+    "heading": "GBS Bacteriuria During Pregnancy"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     57,
+     57
+    ],
+    "excerpt": "Any GBS bacteriuria indicates heavy genital tract colonization and requires IAP regardless of colony count."
+   },
+   "statement": "Any GBS bacteriuria requires IAP, regardless of colony count.",
+   "modality": "required",
+   "modalityCue": "requires",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "GBS bacteriuria during pregnancy, any colony count",
+     "role": "indication",
+     "scope": "current-episode",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       56,
+       57
+      ],
+      "excerpt": "GBS Bacteriuria During Pregnancy Any GBS bacteriuria"
+     }
+    }
+   ],
+   "patterns": [],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "GBS-R004",
+     "note": "same indication; adds the modality 'requires'"
+    }
+   ]
+  },
+  {
+   "id": "GBS-R042",
+   "section": {
+    "line": 56,
+    "heading": "GBS Bacteriuria During Pregnancy"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     59,
+     63
+    ],
+    "excerpt": "Prenatal Treatment IAP Required Repeat Screening ≥10⁵ CFU/mL Yes (5-7 day course)"
+   },
+   "statement": "Table: GBS bacteriuria ≥10⁵ CFU/mL — prenatal treatment, 5-7 day course.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "GBS bacteriuria during pregnancy",
+     "role": "indication",
+     "scope": "current-episode",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       56,
+       56
+      ],
+      "excerpt": "GBS Bacteriuria During Pregnancy"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "≥10⁵ CFU/mL",
+     "role": "indication",
+     "scope": "current-episode",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       62,
+       62
+      ],
+      "excerpt": "≥10⁵ CFU/mL"
+     }
+    }
+   ],
+   "logic": "c1 and c2",
+   "patterns": [
+    "conjunctions-alternatives"
+   ],
+   "relations": [],
+   "group": "GBS-G08"
+  },
+  {
+   "id": "GBS-R043",
+   "section": {
+    "line": 56,
+    "heading": "GBS Bacteriuria During Pregnancy"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     59,
+     67
+    ],
+    "excerpt": "Prenatal Treatment IAP Required Repeat Screening ≥10⁵ CFU/mL Yes (5-7 day course) Yes Not needed <10⁵ CFU/mL asymptomatic No"
+   },
+   "statement": "Table: GBS bacteriuria <10⁵ CFU/mL, asymptomatic — prenatal treatment not required.",
+   "modality": "not-required",
+   "modalityCue": "No",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "GBS bacteriuria during pregnancy",
+     "role": "indication",
+     "scope": "current-episode",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       56,
+       56
+      ],
+      "excerpt": "GBS Bacteriuria During Pregnancy"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "<10⁵ CFU/mL",
+     "role": "indication",
+     "scope": "current-episode",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       66,
+       66
+      ],
+      "excerpt": "<10⁵ CFU/mL"
+     }
+    },
+    {
+     "id": "c3",
+     "text": "symptomatic",
+     "role": "exclusion",
+     "scope": "current-episode",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       66,
+       66
+      ],
+      "excerpt": "asymptomatic"
+     }
+    }
+   ],
+   "logic": "c1 and c2 and not c3",
+   "patterns": [
+    "conjunctions-alternatives",
+    "exclusions-contraindications"
+   ],
+   "relations": [],
+   "group": "GBS-G08",
+   "notes": "Table 'No' read as not required, not as prohibited (PROTOCOL §4, §5.3)."
+  },
+  {
+   "id": "GBS-R044",
+   "section": {
+    "line": 56,
+    "heading": "GBS Bacteriuria During Pregnancy"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     59,
+     71
+    ],
+    "excerpt": "Prenatal Treatment IAP Required Repeat Screening ≥10⁵ CFU/mL Yes (5-7 day course) Yes Not needed <10⁵ CFU/mL asymptomatic No Yes Not needed <10⁵ CFU/mL symptomatic Yes"
+   },
+   "statement": "Table: GBS bacteriuria <10⁵ CFU/mL, symptomatic — prenatal treatment.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "GBS bacteriuria during pregnancy",
+     "role": "indication",
+     "scope": "current-episode",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       56,
+       56
+      ],
+      "excerpt": "GBS Bacteriuria During Pregnancy"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "<10⁵ CFU/mL",
+     "role": "indication",
+     "scope": "current-episode",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       70,
+       70
+      ],
+      "excerpt": "<10⁵ CFU/mL"
+     }
+    },
+    {
+     "id": "c3",
+     "text": "symptomatic",
+     "role": "indication",
+     "scope": "current-episode",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       70,
+       70
+      ],
+      "excerpt": "symptomatic"
+     }
+    }
+   ],
+   "logic": "c1 and c2 and c3",
+   "patterns": [
+    "conjunctions-alternatives"
+   ],
+   "relations": [],
+   "group": "GBS-G08"
+  },
+  {
+   "id": "GBS-R045",
+   "section": {
+    "line": 56,
+    "heading": "GBS Bacteriuria During Pregnancy"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     60,
+     72
+    ],
+    "excerpt": "IAP Required Repeat Screening ≥10⁵ CFU/mL Yes (5-7 day course) Yes Not needed <10⁵ CFU/mL asymptomatic No Yes Not needed <10⁵ CFU/mL symptomatic Yes Yes"
+   },
+   "statement": "Table: IAP is required for every colony-count row.",
+   "modality": "required",
+   "modalityCue": "IAP Required",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "GBS bacteriuria during pregnancy",
+     "role": "indication",
+     "scope": "current-episode",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       56,
+       56
+      ],
+      "excerpt": "GBS Bacteriuria During Pregnancy"
+     }
+    }
+   ],
+   "patterns": [],
+   "relations": [
+    {
+     "type": "restates",
+     "target": "GBS-R041"
+    }
+   ],
+   "group": "GBS-G08"
+  },
+  {
+   "id": "GBS-R046",
+   "section": {
+    "line": 56,
+    "heading": "GBS Bacteriuria During Pregnancy"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     61,
+     73
+    ],
+    "excerpt": "Repeat Screening ≥10⁵ CFU/mL Yes (5-7 day course) Yes Not needed <10⁵ CFU/mL asymptomatic No Yes Not needed <10⁵ CFU/mL symptomatic Yes Yes Not needed"
+   },
+   "statement": "Table: repeat screening is not needed for every colony-count row.",
+   "modality": "not-required",
+   "modalityCue": "Not needed",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "GBS bacteriuria during pregnancy",
+     "role": "indication",
+     "scope": "current-episode",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       56,
+       56
+      ],
+      "excerpt": "GBS Bacteriuria During Pregnancy"
+     }
+    }
+   ],
+   "patterns": [],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "GBS-R003",
+     "note": "'repeat screening' rather than 'screening'"
+    }
+   ],
+   "group": "GBS-G08"
+  },
+  {
+   "id": "GBS-R047",
+   "section": {
+    "line": 56,
+    "heading": "GBS Bacteriuria During Pregnancy"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     74,
+     74
+    ],
+    "excerpt": "Appropriate prenatal antibiotics include amoxicillin 500 mg TID, cephalexin 500 mg QID, or nitrofurantoin 100 mg BID (only 2nd-3rd trimester)."
+   },
+   "statement": "Amoxicillin 500 mg TID is an appropriate prenatal antibiotic.",
+   "modality": "permitted",
+   "modalityCue": "Appropriate",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "prenatal treatment of GBS bacteriuria indicated (table rows marked Yes)",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "interpretation",
+     "source": {
+      "lines": [
+       74,
+       74
+      ],
+      "excerpt": "Appropriate prenatal antibiotics include"
+     }
+    }
+   ],
+   "patterns": [
+    "alternative-recommendations",
+    "dependent-decisions"
+   ],
+   "relations": [
+    {
+     "type": "depends-on",
+     "target": "GBS-R042"
+    },
+    {
+     "type": "depends-on",
+     "target": "GBS-R044"
+    }
+   ],
+   "group": "GBS-G09"
+  },
+  {
+   "id": "GBS-R048",
+   "section": {
+    "line": 56,
+    "heading": "GBS Bacteriuria During Pregnancy"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     74,
+     74
+    ],
+    "excerpt": "Appropriate prenatal antibiotics include amoxicillin 500 mg TID, cephalexin 500 mg QID, or nitrofurantoin 100 mg BID (only 2nd-3rd trimester)."
+   },
+   "statement": "Cephalexin 500 mg QID is an appropriate prenatal antibiotic.",
+   "modality": "permitted",
+   "modalityCue": "Appropriate",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "prenatal treatment of GBS bacteriuria indicated (table rows marked Yes)",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "interpretation",
+     "source": {
+      "lines": [
+       74,
+       74
+      ],
+      "excerpt": "Appropriate prenatal antibiotics include"
+     }
+    }
+   ],
+   "patterns": [
+    "alternative-recommendations",
+    "dependent-decisions"
+   ],
+   "relations": [
+    {
+     "type": "alternative-to",
+     "target": "GBS-R047"
+    },
+    {
+     "type": "depends-on",
+     "target": "GBS-R042"
+    },
+    {
+     "type": "depends-on",
+     "target": "GBS-R044"
+    }
+   ],
+   "group": "GBS-G09"
+  },
+  {
+   "id": "GBS-R049",
+   "section": {
+    "line": 56,
+    "heading": "GBS Bacteriuria During Pregnancy"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     74,
+     74
+    ],
+    "excerpt": "Appropriate prenatal antibiotics include amoxicillin 500 mg TID, cephalexin 500 mg QID, or nitrofurantoin 100 mg BID (only 2nd-3rd trimester)."
+   },
+   "statement": "Nitrofurantoin 100 mg BID is an appropriate prenatal antibiotic, only in the 2nd-3rd trimester.",
+   "modality": "permitted",
+   "modalityCue": "Appropriate",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "prenatal treatment of GBS bacteriuria indicated (table rows marked Yes)",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "interpretation",
+     "source": {
+      "lines": [
+       74,
+       74
+      ],
+      "excerpt": "Appropriate prenatal antibiotics include"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "2nd-3rd trimester",
+     "role": "prerequisite",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       74,
+       74
+      ],
+      "excerpt": "only 2nd-3rd trimester"
+     }
+    }
+   ],
+   "logic": "c1 and c2",
+   "patterns": [
+    "alternative-recommendations",
+    "dependent-decisions",
+    "required-prerequisites",
+    "conjunctions-alternatives",
+    "temporal-conditions"
+   ],
+   "relations": [
+    {
+     "type": "alternative-to",
+     "target": "GBS-R047"
+    },
+    {
+     "type": "depends-on",
+     "target": "GBS-R042"
+    },
+    {
+     "type": "depends-on",
+     "target": "GBS-R044"
+    }
+   ],
+   "group": "GBS-G09"
+  },
+  {
+   "id": "GBS-R050",
+   "section": {
+    "line": 56,
+    "heading": "GBS Bacteriuria During Pregnancy"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     74,
+     74
+    ],
+    "excerpt": "Clindamycin is inappropriate for UTI treatment due to poor urinary concentration."
+   },
+   "statement": "Clindamycin is not used for UTI treatment.",
+   "modality": "prohibited",
+   "modalityCue": "inappropriate",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "treatment of a urinary tract infection",
+     "role": "exclusion",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       74,
+       74
+      ],
+      "excerpt": "for UTI treatment"
+     }
+    }
+   ],
+   "patterns": [
+    "exclusions-contraindications"
+   ],
+   "relations": []
+  },
+  {
+   "id": "GBS-R051",
+   "section": {
+    "line": 75,
+    "heading": "Unknown GBS Status at Labor Onset"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     76,
+     80
+    ],
+    "excerpt": "When culture results are unavailable at delivery, administer IAP if ANY of the following risk factors are present: * Gestational age <37 weeks * Membrane rupture ≥18 hours * Maternal temperature ≥100.4°F (38°C) * Positive intrapartum NAAT"
+   },
+   "statement": "When culture results are unavailable at delivery, administer IAP if any of: gestational age <37 weeks; membrane rupture ≥18 hours; maternal temperature ≥100.4°F (38°C); positive intrapartum NAAT.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "GBS culture results unavailable at delivery",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       76,
+       76
+      ],
+      "excerpt": "When culture results are unavailable at delivery"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "gestational age <37 weeks",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       77,
+       77
+      ],
+      "excerpt": "Gestational age <37 weeks"
+     }
+    },
+    {
+     "id": "c3",
+     "text": "membrane rupture ≥18 hours",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       78,
+       78
+      ],
+      "excerpt": "Membrane rupture ≥18 hours"
+     }
+    },
+    {
+     "id": "c4",
+     "text": "maternal temperature ≥100.4°F (38°C)",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       79,
+       79
+      ],
+      "excerpt": "Maternal temperature ≥100.4°F (38°C)"
+     }
+    },
+    {
+     "id": "c5",
+     "text": "positive intrapartum NAAT",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       80,
+       80
+      ],
+      "excerpt": "Positive intrapartum NAAT"
+     }
+    }
+   ],
+   "logic": "c1 and (c2 or c3 or c4 or c5)",
+   "patterns": [
+    "multiple-indications",
+    "conjunctions-alternatives",
+    "temporal-conditions"
+   ],
+   "relations": [],
+   "group": "GBS-G10",
+   "ambiguity": {
+    "description": "The heading anchors unknown status at labor onset; the sentence anchors it at delivery.",
+    "readings": [
+     "status assessed at labor onset",
+     "status assessed at delivery"
+    ]
+   }
+  },
+  {
+   "id": "GBS-R052",
+   "section": {
+    "line": 75,
+    "heading": "Unknown GBS Status at Labor Onset"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     76,
+     81
+    ],
+    "excerpt": "When culture results are unavailable at delivery, administer IAP if ANY of the following risk factors are present: * Gestational age <37 weeks * Membrane rupture ≥18 hours * Maternal temperature ≥100.4°F (38°C) * Positive intrapartum NAAT * GBS colonization in previous pregnancy (consider via shared decision-making)"
+   },
+   "statement": "When culture results are unavailable at delivery, IAP for GBS colonization in a previous pregnancy is considered via shared decision-making.",
+   "modality": "permitted",
+   "modalityCue": "consider",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "GBS culture results unavailable at delivery",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       76,
+       76
+      ],
+      "excerpt": "When culture results are unavailable at delivery"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "GBS colonization in previous pregnancy",
+     "role": "indication",
+     "scope": "before-current-episode",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       81,
+       81
+      ],
+      "excerpt": "GBS colonization in previous pregnancy"
+     }
+    },
+    {
+     "id": "c3",
+     "text": "shared decision-making",
+     "role": "judgment",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       81,
+       81
+      ],
+      "excerpt": "consider via shared decision-making"
+     }
+    }
+   ],
+   "logic": "c1 and c2 and c3",
+   "patterns": [
+    "conjunctions-alternatives",
+    "temporal-conditions",
+    "mixed-evidence-scope",
+    "provider-judgment"
+   ],
+   "relations": [],
+   "group": "GBS-G10",
+   "notes": "A list item with its own cue, split from the lead-in's instruction (PROTOCOL §5.1)."
+  },
+  {
+   "id": "GBS-R053",
+   "section": {
+    "line": 75,
+    "heading": "Unknown GBS Status at Labor Onset"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     82,
+     82
+    ],
+    "excerpt": "For term women without risk factors and unknown status, observation without prophylaxis is reasonable, with IAP initiated if risk factors develop during labor."
+   },
+   "statement": "For term women without risk factors and with unknown status, observation without prophylaxis is reasonable.",
+   "modality": "permitted",
+   "modalityCue": "reasonable",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "term",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       82,
+       82
+      ],
+      "excerpt": "For term women"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "risk factors present",
+     "role": "exclusion",
+     "scope": "point-of-care",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       82,
+       82
+      ],
+      "excerpt": "without risk factors"
+     }
+    },
+    {
+     "id": "c3",
+     "text": "GBS status unknown",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       82,
+       82
+      ],
+      "excerpt": "unknown status"
+     }
+    }
+   ],
+   "logic": "c1 and not c2 and c3",
+   "patterns": [
+    "conjunctions-alternatives",
+    "exclusions-contraindications",
+    "temporal-conditions"
+   ],
+   "relations": [],
+   "group": "GBS-G11"
+  },
+  {
+   "id": "GBS-R054",
+   "section": {
+    "line": 75,
+    "heading": "Unknown GBS Status at Labor Onset"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     82,
+     82
+    ],
+    "excerpt": "For term women without risk factors and unknown status, observation without prophylaxis is reasonable, with IAP initiated if risk factors develop during labor."
+   },
+   "statement": "For term women with unknown status under observation, initiate IAP if risk factors develop during labor.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "term",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       82,
+       82
+      ],
+      "excerpt": "For term women"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "GBS status unknown",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       82,
+       82
+      ],
+      "excerpt": "unknown status"
+     }
+    },
+    {
+     "id": "c3",
+     "text": "risk factors develop during labor",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       82,
+       82
+      ],
+      "excerpt": "if risk factors develop during labor"
+     }
+    }
+   ],
+   "logic": "c1 and c2 and c3",
+   "patterns": [
+    "conjunctions-alternatives",
+    "temporal-conditions",
+    "conditional-follow-up"
+   ],
+   "relations": [
+    {
+     "type": "follows",
+     "target": "GBS-R053"
+    }
+   ],
+   "group": "GBS-G11"
+  },
+  {
+   "id": "GBS-R055",
+   "section": {
+    "line": 75,
+    "heading": "Unknown GBS Status at Labor Onset"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     82,
+     82
+    ],
+    "excerpt": "Point-of-care PCR may guide management if available."
+   },
+   "statement": "With unknown GBS status at labor onset, point-of-care PCR may guide management if available.",
+   "modality": "permitted",
+   "modalityCue": "may",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "GBS status unknown at labor onset",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       75,
+       75
+      ],
+      "excerpt": "Unknown GBS Status at Labor Onset"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "point-of-care PCR available",
+     "role": "prerequisite",
+     "scope": "point-of-care",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       82,
+       82
+      ],
+      "excerpt": "if available"
+     }
+    }
+   ],
+   "logic": "c1 and c2",
+   "patterns": [
+    "conjunctions-alternatives",
+    "required-prerequisites",
+    "temporal-conditions"
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "GBS-R013"
+    }
+   ]
+  },
+  {
+   "id": "GBS-R056",
+   "section": {
+    "line": 84,
+    "heading": "Neonatal Monitoring After Maternal GBS"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     86,
+     86
+    ],
+    "excerpt": "Categorical risk assessment (traditional): Start antibiotics for all infants with clinical signs or maternal fever >100.4°F."
+   },
+   "statement": "Categorical approach: start antibiotics for infants (≥35 weeks) with clinical signs or maternal fever >100.4°F.",
+   "modality": "permitted",
+   "modalityCue": "allowing",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "infant ≥35 weeks gestation",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       85,
+       85
+      ],
+      "excerpt": "three equivalent approaches for infants ≥35 weeks gestation, allowing institutions to choose"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "institution uses categorical risk assessment",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       86,
+       86
+      ],
+      "excerpt": "Categorical risk assessment (traditional)"
+     }
+    },
+    {
+     "id": "c3",
+     "text": "infant clinical signs",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       86,
+       86
+      ],
+      "excerpt": "infants with clinical signs"
+     }
+    },
+    {
+     "id": "c4",
+     "text": "maternal fever >100.4°F",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       86,
+       86
+      ],
+      "excerpt": "maternal fever >100.4°F"
+     }
+    }
+   ],
+   "logic": "c1 and c2 and (c3 or c4)",
+   "patterns": [
+    "multiple-indications",
+    "conjunctions-alternatives",
+    "temporal-conditions",
+    "alternative-recommendations",
+    "other"
+   ],
+   "other": [
+    {
+     "label": "institutional-policy",
+     "description": "institution chooses among three equivalent approaches"
+    },
+    {
+     "label": "other-subject",
+     "description": "action concerns the newborn, not the pregnant patient"
+    }
+   ],
+   "relations": [],
+   "group": "GBS-G12",
+   "notes": "List items inherit the lead-in's modality cue 'allowing' (PROTOCOL §4)."
+  },
+  {
+   "id": "GBS-R057",
+   "section": {
+    "line": 84,
+    "heading": "Neonatal Monitoring After Maternal GBS"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     86,
+     86
+    ],
+    "excerpt": "Well-appearing infants after inadequate IAP undergo monitoring for 36-48 hours."
+   },
+   "statement": "Categorical approach: well-appearing infants after inadequate IAP are monitored for 36-48 hours.",
+   "modality": "permitted",
+   "modalityCue": "allowing",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "infant ≥35 weeks gestation",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       85,
+       85
+      ],
+      "excerpt": "three equivalent approaches for infants ≥35 weeks gestation, allowing institutions to choose"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "institution uses categorical risk assessment",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       86,
+       86
+      ],
+      "excerpt": "Categorical risk assessment (traditional)"
+     }
+    },
+    {
+     "id": "c3",
+     "text": "infant well-appearing",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       86,
+       86
+      ],
+      "excerpt": "Well-appearing infants"
+     }
+    },
+    {
+     "id": "c4",
+     "text": "inadequate IAP",
+     "role": "earlier-action",
+     "scope": "current-episode",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       86,
+       86
+      ],
+      "excerpt": "after inadequate IAP"
+     }
+    }
+   ],
+   "logic": "c1 and c2 and c3 and c4",
+   "actionTiming": {
+    "text": "for 36-48 hours",
+    "source": {
+     "lines": [
+      86,
+      86
+     ],
+     "excerpt": "monitoring for 36-48 hours"
+    }
+   },
+   "patterns": [
+    "conjunctions-alternatives",
+    "temporal-conditions",
+    "completion-of-earlier-actions",
+    "dependent-decisions",
+    "repeated-assessment",
+    "other"
+   ],
+   "other": [
+    {
+     "label": "institutional-policy",
+     "description": "institution chooses among three equivalent approaches"
+    },
+    {
+     "label": "other-subject",
+     "description": "action concerns the newborn, not the pregnant patient"
+    }
+   ],
+   "relations": [
+    {
+     "type": "depends-on",
+     "target": "GBS-R027"
+    }
+   ],
+   "group": "GBS-G12"
+  },
+  {
+   "id": "GBS-R058",
+   "section": {
+    "line": 84,
+    "heading": "Neonatal Monitoring After Maternal GBS"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     87,
+     87
+    ],
+    "excerpt": "Kaiser Permanente EOS Calculator (multivariate): Available at neonatalsepsiscalculator.kaiserpermanente.org, this Bayesian model incorporates gestational age, maternal temperature, ROM duration, GBS status, IAP timing, and neonatal clinical presentation."
+   },
+   "statement": "Multivariate approach: use the EOS calculator, which incorporates gestational age, maternal temperature, ROM duration, GBS status, IAP timing and neonatal clinical presentation.",
+   "modality": "permitted",
+   "modalityCue": "allowing",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "infant ≥35 weeks gestation",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       85,
+       85
+      ],
+      "excerpt": "three equivalent approaches for infants ≥35 weeks gestation, allowing institutions to choose"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "institution uses the multivariate EOS calculator",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       87,
+       87
+      ],
+      "excerpt": "Kaiser Permanente EOS Calculator (multivariate)"
+     }
+    }
+   ],
+   "logic": "c1 and c2",
+   "patterns": [
+    "conjunctions-alternatives",
+    "temporal-conditions",
+    "alternative-recommendations",
+    "shared-evidence",
+    "other"
+   ],
+   "other": [
+    {
+     "label": "institutional-policy",
+     "description": "institution chooses among three equivalent approaches"
+    },
+    {
+     "label": "other-subject",
+     "description": "action concerns the newborn, not the pregnant patient"
+    },
+    {
+     "label": "computed-risk-model",
+     "description": "decision computed by a named model from six inputs"
+    }
+   ],
+   "relations": [
+    {
+     "type": "alternative-to",
+     "target": "GBS-R056"
+    },
+    {
+     "type": "shares-evidence-with",
+     "target": "GBS-R027",
+     "note": "IAP timing is an input here and the basis of adequacy; line 128 states dose timing is documented for neonatal risk assessment"
+    }
+   ],
+   "group": "GBS-G12"
+  },
+  {
+   "id": "GBS-R059",
+   "section": {
+    "line": 84,
+    "heading": "Neonatal Monitoring After Maternal GBS"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     88,
+     88
+    ],
+    "excerpt": "Enhanced observation (condition-based): Antibiotics only for infants ill at birth or developing illness."
+   },
+   "statement": "Condition-based approach: antibiotics only for infants ill at birth or developing illness.",
+   "modality": "permitted",
+   "modalityCue": "allowing",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "infant ≥35 weeks gestation",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       85,
+       85
+      ],
+      "excerpt": "three equivalent approaches for infants ≥35 weeks gestation, allowing institutions to choose"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "institution uses enhanced observation",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       88,
+       88
+      ],
+      "excerpt": "Enhanced observation (condition-based)"
+     }
+    },
+    {
+     "id": "c3",
+     "text": "infant ill at birth",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       88,
+       88
+      ],
+      "excerpt": "infants ill at birth"
+     }
+    },
+    {
+     "id": "c4",
+     "text": "infant developing illness",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       88,
+       88
+      ],
+      "excerpt": "developing illness"
+     }
+    }
+   ],
+   "logic": "c1 and c2 and (c3 or c4)",
+   "patterns": [
+    "multiple-indications",
+    "conjunctions-alternatives",
+    "temporal-conditions",
+    "alternative-recommendations",
+    "other"
+   ],
+   "other": [
+    {
+     "label": "institutional-policy",
+     "description": "institution chooses among three equivalent approaches"
+    },
+    {
+     "label": "other-subject",
+     "description": "action concerns the newborn, not the pregnant patient"
+    }
+   ],
+   "relations": [
+    {
+     "type": "alternative-to",
+     "target": "GBS-R056"
+    }
+   ],
+   "group": "GBS-G12",
+   "notes": "'only for' restricts antibiotics to these infants; recorded in the statement, not as a separate prohibition."
+  },
+  {
+   "id": "GBS-R060",
+   "section": {
+    "line": 84,
+    "heading": "Neonatal Monitoring After Maternal GBS"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     88,
+     88
+    ],
+    "excerpt": "Well-appearing newborns undergo structured serial examinations for 36-48 hours."
+   },
+   "statement": "Condition-based approach: well-appearing newborns undergo structured serial examinations for 36-48 hours.",
+   "modality": "permitted",
+   "modalityCue": "allowing",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "infant ≥35 weeks gestation",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       85,
+       85
+      ],
+      "excerpt": "three equivalent approaches for infants ≥35 weeks gestation, allowing institutions to choose"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "institution uses enhanced observation",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       88,
+       88
+      ],
+      "excerpt": "Enhanced observation (condition-based)"
+     }
+    },
+    {
+     "id": "c3",
+     "text": "newborn well-appearing",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       88,
+       88
+      ],
+      "excerpt": "Well-appearing newborns"
+     }
+    }
+   ],
+   "logic": "c1 and c2 and c3",
+   "actionTiming": {
+    "text": "for 36-48 hours",
+    "source": {
+     "lines": [
+      88,
+      88
+     ],
+     "excerpt": "serial examinations for 36-48 hours"
+    }
+   },
+   "patterns": [
+    "conjunctions-alternatives",
+    "temporal-conditions",
+    "repeated-assessment",
+    "other"
+   ],
+   "other": [
+    {
+     "label": "institutional-policy",
+     "description": "institution chooses among three equivalent approaches"
+    },
+    {
+     "label": "other-subject",
+     "description": "action concerns the newborn, not the pregnant patient"
+    }
+   ],
+   "relations": [],
+   "group": "GBS-G12"
+  },
+  {
+   "id": "GBS-R061",
+   "section": {
+    "line": 89,
+    "heading": "Clinical Signs Requiring Evaluation"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     89,
+     90
+    ],
+    "excerpt": "Clinical Signs Requiring Evaluation Respiratory distress is the most common presenting symptom. Key warning signs include: respiratory rate persistently <30 or >70, oxygen saturation <95%, grunting/flaring/retractions, heart rate persistently <75 or >210, seizures, lethargy, hypotonia, temperature instability, and poor perfusion."
+   },
+   "statement": "An infant with any key warning sign requires evaluation.",
+   "modality": "required",
+   "modalityCue": "Requiring",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "respiratory rate persistently <30 or >70",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       90,
+       90
+      ],
+      "excerpt": "respiratory rate persistently <30 or >70"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "oxygen saturation <95%",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       90,
+       90
+      ],
+      "excerpt": "oxygen saturation <95%"
+     }
+    },
+    {
+     "id": "c3",
+     "text": "grunting/flaring/retractions",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       90,
+       90
+      ],
+      "excerpt": "grunting/flaring/retractions"
+     }
+    },
+    {
+     "id": "c4",
+     "text": "heart rate persistently <75 or >210",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       90,
+       90
+      ],
+      "excerpt": "heart rate persistently <75 or >210"
+     }
+    },
+    {
+     "id": "c5",
+     "text": "seizures",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       90,
+       90
+      ],
+      "excerpt": "seizures"
+     }
+    },
+    {
+     "id": "c6",
+     "text": "lethargy",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       90,
+       90
+      ],
+      "excerpt": "lethargy"
+     }
+    },
+    {
+     "id": "c7",
+     "text": "hypotonia",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       90,
+       90
+      ],
+      "excerpt": "hypotonia"
+     }
+    },
+    {
+     "id": "c8",
+     "text": "temperature instability",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       90,
+       90
+      ],
+      "excerpt": "temperature instability"
+     }
+    },
+    {
+     "id": "c9",
+     "text": "poor perfusion",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       90,
+       90
+      ],
+      "excerpt": "poor perfusion"
+     }
+    }
+   ],
+   "logic": "c1 or c2 or c3 or c4 or c5 or c6 or c7 or c8 or c9",
+   "patterns": [
+    "multiple-indications",
+    "temporal-conditions",
+    "other"
+   ],
+   "other": [
+    {
+     "label": "other-subject",
+     "description": "action concerns the newborn, not the pregnant patient"
+    }
+   ],
+   "relations": [],
+   "notes": "The action 'evaluation' comes from the heading; 'respiratory distress is the most common presenting symptom' is informational."
+  },
+  {
+   "id": "GBS-R062",
+   "section": {
+    "line": 89,
+    "heading": "Clinical Signs Requiring Evaluation"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     90,
+     90
+    ],
+    "excerpt": "Hypoglycemia alone is NOT a sign of sepsis."
+   },
+   "statement": "Hypoglycemia alone is not a sign of sepsis.",
+   "modality": "definitional",
+   "modalityCue": "is NOT",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "hypoglycemia without other signs",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       90,
+       90
+      ],
+      "excerpt": "Hypoglycemia alone"
+     }
+    }
+   ],
+   "patterns": [
+    "other"
+   ],
+   "other": [
+    {
+     "label": "other-subject",
+     "description": "action concerns the newborn, not the pregnant patient"
+    }
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "GBS-R061"
+    }
+   ]
+  },
+  {
+   "id": "GBS-R063",
+   "section": {
+    "line": 91,
+    "heading": "Observation Duration"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     92,
+     92
+    ],
+    "excerpt": "Well-appearing term infants with adequate IAP: 48 hours minimum."
+   },
+   "statement": "Well-appearing term infants with adequate IAP are observed for at least 48 hours.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "infant well-appearing",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       92,
+       92
+      ],
+      "excerpt": "Well-appearing"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "term infant",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       92,
+       92
+      ],
+      "excerpt": "term infants"
+     }
+    },
+    {
+     "id": "c3",
+     "text": "adequate IAP",
+     "role": "earlier-action",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       92,
+       92
+      ],
+      "excerpt": "with adequate IAP"
+     }
+    }
+   ],
+   "logic": "c1 and c2 and c3",
+   "actionTiming": {
+    "text": "48 hours minimum",
+    "source": {
+     "lines": [
+      92,
+      92
+     ],
+     "excerpt": "48 hours minimum"
+    }
+   },
+   "patterns": [
+    "conjunctions-alternatives",
+    "temporal-conditions",
+    "completion-of-earlier-actions",
+    "dependent-decisions",
+    "repeated-assessment",
+    "other"
+   ],
+   "other": [
+    {
+     "label": "other-subject",
+     "description": "action concerns the newborn, not the pregnant patient"
+    }
+   ],
+   "relations": [
+    {
+     "type": "depends-on",
+     "target": "GBS-R027"
+    }
+   ]
+  },
+  {
+   "id": "GBS-R064",
+   "section": {
+    "line": 91,
+    "heading": "Observation Duration"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     92,
+     92
+    ],
+    "excerpt": "Inadequate or no IAP: 36-48 hours with enhanced observation."
+   },
+   "statement": "Infants with inadequate or no IAP are observed for 36-48 hours with enhanced observation.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "inadequate IAP",
+     "role": "earlier-action",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       92,
+       92
+      ],
+      "excerpt": "Inadequate"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "no IAP",
+     "role": "earlier-action",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       92,
+       92
+      ],
+      "excerpt": "no IAP"
+     }
+    }
+   ],
+   "logic": "c1 or c2",
+   "actionTiming": {
+    "text": "36-48 hours",
+    "source": {
+     "lines": [
+      92,
+      92
+     ],
+     "excerpt": "36-48 hours with enhanced observation"
+    }
+   },
+   "patterns": [
+    "conjunctions-alternatives",
+    "temporal-conditions",
+    "completion-of-earlier-actions",
+    "dependent-decisions",
+    "repeated-assessment",
+    "other"
+   ],
+   "other": [
+    {
+     "label": "other-subject",
+     "description": "action concerns the newborn, not the pregnant patient"
+    }
+   ],
+   "relations": [
+    {
+     "type": "depends-on",
+     "target": "GBS-R027"
+    }
+   ]
+  },
+  {
+   "id": "GBS-R065",
+   "section": {
+    "line": 91,
+    "heading": "Observation Duration"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     92,
+     92
+    ],
+    "excerpt": "Late preterm infants (35-36 weeks): 48 hours before discharge."
+   },
+   "statement": "Late preterm infants (35-36 weeks) are observed for 48 hours before discharge.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "late preterm infant, 35-36 weeks",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       92,
+       92
+      ],
+      "excerpt": "Late preterm infants (35-36 weeks)"
+     }
+    }
+   ],
+   "actionTiming": {
+    "text": "48 hours before discharge",
+    "source": {
+     "lines": [
+      92,
+      92
+     ],
+     "excerpt": "48 hours before discharge"
+    }
+   },
+   "patterns": [
+    "temporal-conditions",
+    "repeated-assessment",
+    "other"
+   ],
+   "other": [
+    {
+     "label": "other-subject",
+     "description": "action concerns the newborn, not the pregnant patient"
+    }
+   ],
+   "relations": []
+  },
+  {
+   "id": "GBS-R066",
+   "section": {
+    "line": 91,
+    "heading": "Observation Duration"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     92,
+     92
+    ],
+    "excerpt": "Notably, adequate IAP (≥4 hours penicillin/ampicillin/cefazolin) reduces need for laboratory evaluation in well-appearing infants."
+   },
+   "statement": "Adequate IAP reduces the need for laboratory evaluation in well-appearing infants.",
+   "modality": "descriptive",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "adequate IAP (≥4 hours penicillin/ampicillin/cefazolin)",
+     "role": "earlier-action",
+     "scope": "unspecified",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       92,
+       92
+      ],
+      "excerpt": "adequate IAP (≥4 hours penicillin/ampicillin/cefazolin)"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "infant well-appearing",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       92,
+       92
+      ],
+      "excerpt": "in well-appearing infants"
+     }
+    }
+   ],
+   "logic": "c1 and c2",
+   "patterns": [
+    "conjunctions-alternatives",
+    "temporal-conditions",
+    "completion-of-earlier-actions",
+    "dependent-decisions",
+    "other"
+   ],
+   "other": [
+    {
+     "label": "other-subject",
+     "description": "action concerns the newborn, not the pregnant patient"
+    }
+   ],
+   "relations": [
+    {
+     "type": "depends-on",
+     "target": "GBS-R027"
+    }
+   ],
+   "notes": "No instruction is stated; the record does not convert 'reduces need' into a permission to omit evaluation."
+  },
+  {
+   "id": "GBS-R067",
+   "section": {
+    "line": 117,
+    "heading": "At 36 0/7 weeks gestation:"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     118,
+     118
+    ],
+    "excerpt": "1. Document GBS bacteriuria history and previous GBS-affected infant"
+   },
+   "statement": "At 36 0/7 weeks, document GBS bacteriuria history and any previous GBS-affected infant.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "at 36 0/7 weeks gestation",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       117,
+       117
+      ],
+      "excerpt": "At 36 0/7 weeks gestation:"
+     }
+    }
+   ],
+   "patterns": [
+    "temporal-conditions"
+   ],
+   "relations": []
+  },
+  {
+   "id": "GBS-R068",
+   "section": {
+    "line": 117,
+    "heading": "At 36 0/7 weeks gestation:"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     119,
+     119
+    ],
+    "excerpt": "2. If either positive → plan for IAP, no screening needed"
+   },
+   "statement": "At 36 0/7 weeks, if either history item is positive, plan for IAP.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "at 36 0/7 weeks gestation",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       117,
+       117
+      ],
+      "excerpt": "At 36 0/7 weeks gestation:"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "GBS bacteriuria history positive",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "interpretation",
+     "source": {
+      "lines": [
+       119,
+       119
+      ],
+      "excerpt": "If either positive"
+     }
+    },
+    {
+     "id": "c3",
+     "text": "previous GBS-affected infant",
+     "role": "indication",
+     "scope": "before-current-episode",
+     "temporal": false,
+     "provenance": "interpretation",
+     "source": {
+      "lines": [
+       119,
+       119
+      ],
+      "excerpt": "If either positive"
+     }
+    }
+   ],
+   "logic": "c1 and (c2 or c3)",
+   "patterns": [
+    "multiple-indications",
+    "conjunctions-alternatives",
+    "temporal-conditions",
+    "conditional-follow-up",
+    "mixed-evidence-scope"
+   ],
+   "relations": [
+    {
+     "type": "follows",
+     "target": "GBS-R067"
+    },
+    {
+     "type": "refines",
+     "target": "GBS-R004",
+     "note": "adds the 36-week time point and 'plan for'"
+    }
+   ],
+   "group": "GBS-G13",
+   "notes": "'either' is read as the two items of step 1 (interpretation); the bacteriuria item omits 'during current pregnancy'."
+  },
+  {
+   "id": "GBS-R069",
+   "section": {
+    "line": 117,
+    "heading": "At 36 0/7 weeks gestation:"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     119,
+     119
+    ],
+    "excerpt": "2. If either positive → plan for IAP, no screening needed"
+   },
+   "statement": "At 36 0/7 weeks, if either history item is positive, screening is not needed.",
+   "modality": "not-required",
+   "modalityCue": "no screening needed",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "at 36 0/7 weeks gestation",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       117,
+       117
+      ],
+      "excerpt": "At 36 0/7 weeks gestation:"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "GBS bacteriuria history positive",
+     "role": "exclusion",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "interpretation",
+     "source": {
+      "lines": [
+       119,
+       119
+      ],
+      "excerpt": "If either positive"
+     }
+    },
+    {
+     "id": "c3",
+     "text": "previous GBS-affected infant",
+     "role": "exclusion",
+     "scope": "before-current-episode",
+     "temporal": false,
+     "provenance": "interpretation",
+     "source": {
+      "lines": [
+       119,
+       119
+      ],
+      "excerpt": "If either positive"
+     }
+    }
+   ],
+   "logic": "c1 and (c2 or c3)",
+   "patterns": [
+    "conjunctions-alternatives",
+    "exclusions-contraindications",
+    "temporal-conditions",
+    "conditional-follow-up",
+    "mixed-evidence-scope"
+   ],
+   "relations": [
+    {
+     "type": "follows",
+     "target": "GBS-R067"
+    },
+    {
+     "type": "refines",
+     "target": "GBS-R003",
+     "note": "adds the 36-week time point"
+    }
+   ],
+   "group": "GBS-G13"
+  },
+  {
+   "id": "GBS-R070",
+   "section": {
+    "line": 117,
+    "heading": "At 36 0/7 weeks gestation:"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     120,
+     120
+    ],
+    "excerpt": "3. Otherwise → obtain vaginal-rectal culture with susceptibility testing request if penicillin-allergic"
+   },
+   "statement": "At 36 0/7 weeks, otherwise (neither history item positive), obtain a vaginal-rectal culture.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "at 36 0/7 weeks gestation",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       117,
+       117
+      ],
+      "excerpt": "At 36 0/7 weeks gestation:"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "either history item positive",
+     "role": "exclusion",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "interpretation",
+     "source": {
+      "lines": [
+       120,
+       120
+      ],
+      "excerpt": "Otherwise"
+     }
+    }
+   ],
+   "logic": "c1 and not c2",
+   "patterns": [
+    "conjunctions-alternatives",
+    "exclusions-contraindications",
+    "temporal-conditions",
+    "conditional-follow-up"
+   ],
+   "relations": [
+    {
+     "type": "follows",
+     "target": "GBS-R067"
+    },
+    {
+     "type": "refines",
+     "target": "GBS-R001",
+     "note": "adds 'otherwise' and the 36-week point"
+    }
+   ],
+   "group": "GBS-G14"
+  },
+  {
+   "id": "GBS-R071",
+   "section": {
+    "line": 117,
+    "heading": "At 36 0/7 weeks gestation:"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     120,
+     120
+    ],
+    "excerpt": "3. Otherwise → obtain vaginal-rectal culture with susceptibility testing request if penicillin-allergic"
+   },
+   "statement": "At 36 0/7 weeks, request susceptibility testing with the culture if penicillin-allergic.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "at 36 0/7 weeks gestation",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       117,
+       117
+      ],
+      "excerpt": "At 36 0/7 weeks gestation:"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "penicillin-allergic",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       120,
+       120
+      ],
+      "excerpt": "if penicillin-allergic"
+     }
+    }
+   ],
+   "logic": "c1 and c2",
+   "patterns": [
+    "conjunctions-alternatives",
+    "temporal-conditions"
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "GBS-R025",
+     "note": "names the 36-week point"
+    }
+   ],
+   "group": "GBS-G14"
+  },
+  {
+   "id": "GBS-R072",
+   "section": {
+    "line": 121,
+    "heading": "At labor presentation:"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     122,
+     122
+    ],
+    "excerpt": "4. Review GBS culture status (valid if ≤5 weeks old)"
+   },
+   "statement": "At labor presentation, review GBS culture status.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "at labor presentation",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       121,
+       121
+      ],
+      "excerpt": "At labor presentation:"
+     }
+    }
+   ],
+   "patterns": [
+    "temporal-conditions"
+   ],
+   "relations": [],
+   "group": "GBS-G15"
+  },
+  {
+   "id": "GBS-R073",
+   "section": {
+    "line": 121,
+    "heading": "At labor presentation:"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     122,
+     122
+    ],
+    "excerpt": "4. Review GBS culture status (valid if ≤5 weeks old)"
+   },
+   "statement": "A GBS culture is valid if no more than 5 weeks old.",
+   "modality": "definitional",
+   "modalityCue": "valid if",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "culture no more than 5 weeks old",
+     "role": "earlier-action",
+     "scope": "current-episode",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       122,
+       122
+      ],
+      "excerpt": "valid if ≤5 weeks old"
+     }
+    }
+   ],
+   "patterns": [
+    "completion-of-earlier-actions",
+    "temporal-conditions"
+   ],
+   "relations": [
+    {
+     "type": "restates",
+     "target": "GBS-R002"
+    }
+   ],
+   "group": "GBS-G15"
+  },
+  {
+   "id": "GBS-R074",
+   "section": {
+    "line": 121,
+    "heading": "At labor presentation:"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     123,
+     123
+    ],
+    "excerpt": "5. GBS positive → initiate IAP immediately"
+   },
+   "statement": "At labor presentation, if GBS positive, initiate IAP immediately.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "at labor presentation",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       121,
+       121
+      ],
+      "excerpt": "At labor presentation:"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "GBS positive",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       123,
+       123
+      ],
+      "excerpt": "GBS positive"
+     }
+    }
+   ],
+   "logic": "c1 and c2",
+   "actionTiming": {
+    "text": "immediately",
+    "source": {
+     "lines": [
+      123,
+      123
+     ],
+     "excerpt": "initiate IAP immediately"
+    }
+   },
+   "patterns": [
+    "conjunctions-alternatives",
+    "temporal-conditions",
+    "conditional-follow-up"
+   ],
+   "relations": [
+    {
+     "type": "follows",
+     "target": "GBS-R072"
+    }
+   ]
+  },
+  {
+   "id": "GBS-R075",
+   "section": {
+    "line": 121,
+    "heading": "At labor presentation:"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     124,
+     124
+    ],
+    "excerpt": "6. GBS negative → no IAP unless chorioamnionitis develops"
+   },
+   "statement": "At labor presentation, if GBS negative, no IAP unless chorioamnionitis develops.",
+   "modality": "not-required",
+   "modalityCue": "no IAP",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "at labor presentation",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       121,
+       121
+      ],
+      "excerpt": "At labor presentation:"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "GBS negative",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       124,
+       124
+      ],
+      "excerpt": "GBS negative"
+     }
+    },
+    {
+     "id": "c3",
+     "text": "chorioamnionitis develops",
+     "role": "exclusion",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       124,
+       124
+      ],
+      "excerpt": "unless chorioamnionitis develops"
+     }
+    }
+   ],
+   "logic": "c1 and c2 and not c3",
+   "patterns": [
+    "conjunctions-alternatives",
+    "exclusions-contraindications",
+    "temporal-conditions",
+    "conditional-follow-up"
+   ],
+   "relations": [
+    {
+     "type": "follows",
+     "target": "GBS-R072"
+    }
+   ],
+   "group": "GBS-G16",
+   "notes": "Bare 'no IAP' read as not required (PROTOCOL §4)."
+  },
+  {
+   "id": "GBS-R076",
+   "section": {
+    "line": 121,
+    "heading": "At labor presentation:"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     124,
+     124
+    ],
+    "excerpt": "6. GBS negative → no IAP unless chorioamnionitis develops"
+   },
+   "statement": "The source does not state the action when chorioamnionitis develops in a GBS-negative patient; it states only the exception to 'no IAP'.",
+   "modality": "unspecified",
+   "modalityCue": null,
+   "provenance": "unstated-clinical",
+   "conditions": [],
+   "patterns": [
+    "missing-source-information"
+   ],
+   "relations": [
+    {
+     "type": "about",
+     "target": "GBS-R075"
+    }
+   ],
+   "group": "GBS-G16",
+   "notes": "Omission trigger (a): a named exception with no stated action."
+  },
+  {
+   "id": "GBS-R077",
+   "section": {
+    "line": 121,
+    "heading": "At labor presentation:"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     125,
+     125
+    ],
+    "excerpt": "7. GBS unknown → assess risk factors; initiate IAP if present or consider NAAT"
+   },
+   "statement": "At labor presentation, if GBS status is unknown, assess risk factors.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "at labor presentation",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       121,
+       121
+      ],
+      "excerpt": "At labor presentation:"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "GBS status unknown",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       125,
+       125
+      ],
+      "excerpt": "GBS unknown"
+     }
+    }
+   ],
+   "logic": "c1 and c2",
+   "patterns": [
+    "conjunctions-alternatives",
+    "temporal-conditions"
+   ],
+   "relations": [],
+   "group": "GBS-G17"
+  },
+  {
+   "id": "GBS-R078",
+   "section": {
+    "line": 121,
+    "heading": "At labor presentation:"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     125,
+     125
+    ],
+    "excerpt": "7. GBS unknown → assess risk factors; initiate IAP if present or consider NAAT"
+   },
+   "statement": "At labor presentation, if GBS status is unknown, initiate IAP if risk factors are present.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "at labor presentation",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       121,
+       121
+      ],
+      "excerpt": "At labor presentation:"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "GBS status unknown",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       125,
+       125
+      ],
+      "excerpt": "GBS unknown"
+     }
+    },
+    {
+     "id": "c3",
+     "text": "risk factors present",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       125,
+       125
+      ],
+      "excerpt": "initiate IAP if present"
+     }
+    }
+   ],
+   "logic": "c1 and c2 and c3",
+   "patterns": [
+    "conjunctions-alternatives",
+    "temporal-conditions",
+    "conditional-follow-up"
+   ],
+   "relations": [
+    {
+     "type": "follows",
+     "target": "GBS-R077"
+    },
+    {
+     "type": "refines",
+     "target": "GBS-R051",
+     "note": "labor presentation rather than delivery; risk factors not enumerated"
+    }
+   ],
+   "group": "GBS-G17"
+  },
+  {
+   "id": "GBS-R079",
+   "section": {
+    "line": 121,
+    "heading": "At labor presentation:"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     125,
+     125
+    ],
+    "excerpt": "7. GBS unknown → assess risk factors; initiate IAP if present or consider NAAT"
+   },
+   "statement": "At labor presentation, if GBS status is unknown, NAAT may be considered.",
+   "modality": "permitted",
+   "modalityCue": "consider",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "at labor presentation",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       121,
+       121
+      ],
+      "excerpt": "At labor presentation:"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "GBS status unknown",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       125,
+       125
+      ],
+      "excerpt": "GBS unknown"
+     }
+    },
+    {
+     "id": "c3",
+     "text": "clinician considers NAAT",
+     "role": "judgment",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       125,
+       125
+      ],
+      "excerpt": "consider NAAT"
+     }
+    }
+   ],
+   "logic": "c1 and c2 and c3",
+   "patterns": [
+    "conjunctions-alternatives",
+    "temporal-conditions",
+    "provider-judgment"
+   ],
+   "relations": [],
+   "group": "GBS-G17",
+   "ambiguity": {
+    "description": "Whether 'or consider NAAT' is an alternative to IAP when risk factors are present, or applies when none are present. Under the first reading it would be in tension with line 21 (NAAT not used to rule out prophylaxis when clinical risk factors are present).",
+    "readings": [
+     "consider NAAT instead of IAP when risk factors are present",
+     "consider NAAT when no risk factors are present",
+     "consider NAAT regardless of risk factors"
+    ]
+   }
+  },
+  {
+   "id": "GBS-R080",
+   "section": {
+    "line": 126,
+    "heading": "During labor:"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     127,
+     127
+    ],
+    "excerpt": "8. Continue IAP every 4-8 hours based on agent until delivery"
+   },
+   "statement": "During labor, continue IAP every 4-8 hours according to the agent until delivery.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "during labor",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       126,
+       126
+      ],
+      "excerpt": "During labor:"
+     }
+    }
+   ],
+   "actionTiming": {
+    "text": "every 4-8 hours based on agent until delivery",
+    "source": {
+     "lines": [
+      127,
+      127
+     ],
+     "excerpt": "every 4-8 hours based on agent until delivery"
+    }
+   },
+   "patterns": [
+    "temporal-conditions"
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "GBS-R016",
+     "note": "summarizes the five regimens' intervals under 'during labor'; modality differs, so not a restatement"
+    },
+    {
+     "type": "refines",
+     "target": "GBS-R017"
+    },
+    {
+     "type": "refines",
+     "target": "GBS-R019"
+    },
+    {
+     "type": "refines",
+     "target": "GBS-R022"
+    },
+    {
+     "type": "refines",
+     "target": "GBS-R024"
+    }
+   ]
+  },
+  {
+   "id": "GBS-R081",
+   "section": {
+    "line": 126,
+    "heading": "During labor:"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     128,
+     128
+    ],
+    "excerpt": "9. Document timing of doses for neonatal risk assessment"
+   },
+   "statement": "During labor, document the timing of IAP doses for neonatal risk assessment.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "during labor",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       126,
+       126
+      ],
+      "excerpt": "During labor:"
+     }
+    }
+   ],
+   "patterns": [
+    "temporal-conditions"
+   ],
+   "relations": [],
+   "notes": "States the reuse of dose timing by neonatal risk assessment (basis of the shares-evidence-with relation between the EOS calculator and adequacy records)."
+  },
+  {
+   "id": "GBS-R082",
+   "section": {
+    "line": 126,
+    "heading": "During labor:"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     129,
+     129
+    ],
+    "excerpt": "10. Do not delay medically indicated interventions for IAP completion"
+   },
+   "statement": "During labor, do not delay medically indicated interventions to complete IAP.",
+   "modality": "prohibited",
+   "modalityCue": "Do not",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "during labor",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       126,
+       126
+      ],
+      "excerpt": "During labor:"
+     }
+    }
+   ],
+   "patterns": [
+    "temporal-conditions",
+    "other"
+   ],
+   "other": [
+    {
+     "label": "action-precedence",
+     "description": "medically indicated interventions take precedence over completing prophylaxis"
+    }
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "GBS-R029",
+     "note": "adds the 'during labor' heading"
+    }
+   ]
+  },
+  {
+   "id": "GBS-R083",
+   "section": {
+    "line": 130,
+    "heading": "Postpartum/neonatal:"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     131,
+     131
+    ],
+    "excerpt": "11. Communicate IAP adequacy to nursery team"
+   },
+   "statement": "Postpartum, communicate IAP adequacy to the nursery team.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "postpartum/neonatal period",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       130,
+       130
+      ],
+      "excerpt": "Postpartum/neonatal:"
+     }
+    }
+   ],
+   "patterns": [
+    "temporal-conditions",
+    "dependent-decisions"
+   ],
+   "relations": [
+    {
+     "type": "depends-on",
+     "target": "GBS-R027"
+    }
+   ]
+  },
+  {
+   "id": "GBS-R084",
+   "section": {
+    "line": 130,
+    "heading": "Postpartum/neonatal:"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     132,
+     132
+    ],
+    "excerpt": "12. Institutional protocol determines observation vs. evaluation approach"
+   },
+   "statement": "Institutional protocol determines the observation or evaluation approach for the newborn.",
+   "modality": "definitional",
+   "modalityCue": "determines",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "postpartum/neonatal period",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       130,
+       130
+      ],
+      "excerpt": "Postpartum/neonatal:"
+     }
+    }
+   ],
+   "patterns": [
+    "temporal-conditions",
+    "other"
+   ],
+   "other": [
+    {
+     "label": "institutional-policy",
+     "description": "institutional protocol selects the neonatal approach"
+    },
+    {
+     "label": "other-subject",
+     "description": "action concerns the newborn, not the pregnant patient"
+    }
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "GBS-R056",
+     "note": "restates the institutional choice among the three approaches"
+    }
+   ]
+  },
+  {
+   "id": "GBS-R085",
+   "section": {
+    "line": 130,
+    "heading": "Postpartum/neonatal:"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     133,
+     133
+    ],
+    "excerpt": "13. Minimum 36-48 hour observation for at-risk infants"
+   },
+   "statement": "Postpartum, at-risk infants are observed for a minimum of 36-48 hours.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "postpartum/neonatal period",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       130,
+       130
+      ],
+      "excerpt": "Postpartum/neonatal:"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "infant at risk",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       133,
+       133
+      ],
+      "excerpt": "for at-risk infants"
+     }
+    }
+   ],
+   "logic": "c1 and c2",
+   "actionTiming": {
+    "text": "minimum 36-48 hour",
+    "source": {
+     "lines": [
+      133,
+      133
+     ],
+     "excerpt": "Minimum 36-48 hour observation"
+    }
+   },
+   "patterns": [
+    "conjunctions-alternatives",
+    "temporal-conditions",
+    "repeated-assessment",
+    "other"
+   ],
+   "other": [
+    {
+     "label": "other-subject",
+     "description": "action concerns the newborn, not the pregnant patient"
+    }
+   ],
+   "relations": [],
+   "group": "GBS-G18"
+  },
+  {
+   "id": "GBS-R086",
+   "section": {
+    "line": 130,
+    "heading": "Postpartum/neonatal:"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     133,
+     133
+    ],
+    "excerpt": "13. Minimum 36-48 hour observation for at-risk infants"
+   },
+   "statement": "The source does not define which infants are 'at-risk' for this observation requirement.",
+   "modality": "unspecified",
+   "modalityCue": null,
+   "provenance": "unstated-clinical",
+   "conditions": [],
+   "patterns": [
+    "missing-source-information"
+   ],
+   "relations": [
+    {
+     "type": "about",
+     "target": "GBS-R085"
+    }
+   ],
+   "group": "GBS-G18",
+   "notes": "Omission trigger (b): a coined category used as a decision criterion and not defined in the source."
+  },
+  {
+   "id": "GBS-R087",
+   "section": {
+    "line": 130,
+    "heading": "Postpartum/neonatal:"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     134,
+     134
+    ],
+    "excerpt": "14. Evaluate immediately if clinical signs develop"
+   },
+   "statement": "Postpartum, evaluate the infant immediately if clinical signs develop.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "postpartum/neonatal period",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       130,
+       130
+      ],
+      "excerpt": "Postpartum/neonatal:"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "clinical signs develop",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       134,
+       134
+      ],
+      "excerpt": "if clinical signs develop"
+     }
+    }
+   ],
+   "logic": "c1 and c2",
+   "actionTiming": {
+    "text": "immediately",
+    "source": {
+     "lines": [
+      134,
+      134
+     ],
+     "excerpt": "Evaluate immediately"
+    }
+   },
+   "patterns": [
+    "conjunctions-alternatives",
+    "temporal-conditions",
+    "other"
+   ],
+   "other": [
+    {
+     "label": "other-subject",
+     "description": "action concerns the newborn, not the pregnant patient"
+    }
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "GBS-R061",
+     "note": "adds 'immediately' and the postpartum point"
+    }
+   ]
+  },
+  {
+   "id": "GBS-R088",
+   "section": {
+    "line": 248,
+    "heading": "Contraindications to specific agents:"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     249,
+     249
+    ],
+    "excerpt": "* Cefazolin: History of IgE-mediated penicillin reaction (anaphylaxis, urticaria, angioedema)"
+   },
+   "statement": "Cefazolin is contraindicated with a history of IgE-mediated penicillin reaction (anaphylaxis, urticaria, angioedema).",
+   "modality": "prohibited",
+   "modalityCue": "Contraindications",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "history of IgE-mediated penicillin reaction",
+     "role": "exclusion",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       249,
+       249
+      ],
+      "excerpt": "History of IgE-mediated penicillin reaction"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "contraindications heading",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       248,
+       248
+      ],
+      "excerpt": "Contraindications to specific agents:"
+     }
+    }
+   ],
+   "logic": "c2 and c1",
+   "patterns": [
+    "exclusions-contraindications",
+    "conjunctions-alternatives"
+   ],
+   "relations": [
+    {
+     "type": "exception-to",
+     "target": "GBS-R019"
+    }
+   ],
+   "group": "GBS-G19",
+   "notes": "The modality cue is in the heading, cited by condition c2 (PROTOCOL §4)."
+  },
+  {
+   "id": "GBS-R089",
+   "section": {
+    "line": 248,
+    "heading": "Contraindications to specific agents:"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     250,
+     250
+    ],
+    "excerpt": "* Clindamycin: GBS resistance or positive D-zone test; history of C. difficile colitis"
+   },
+   "statement": "Clindamycin is contraindicated with GBS resistance, a positive D-zone test, or a history of C. difficile colitis.",
+   "modality": "prohibited",
+   "modalityCue": "Contraindications",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "contraindications heading",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       248,
+       248
+      ],
+      "excerpt": "Contraindications to specific agents:"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "GBS resistance to clindamycin",
+     "role": "exclusion",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       250,
+       250
+      ],
+      "excerpt": "GBS resistance"
+     }
+    },
+    {
+     "id": "c3",
+     "text": "positive D-zone test",
+     "role": "exclusion",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       250,
+       250
+      ],
+      "excerpt": "positive D-zone test"
+     }
+    },
+    {
+     "id": "c4",
+     "text": "history of C. difficile colitis",
+     "role": "exclusion",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       250,
+       250
+      ],
+      "excerpt": "history of C. difficile colitis"
+     }
+    }
+   ],
+   "logic": "c1 and (c2 or c3 or c4)",
+   "patterns": [
+    "exclusions-contraindications",
+    "conjunctions-alternatives"
+   ],
+   "relations": [
+    {
+     "type": "exception-to",
+     "target": "GBS-R022"
+    }
+   ],
+   "group": "GBS-G19"
+  },
+  {
+   "id": "GBS-R090",
+   "section": {
+    "line": 248,
+    "heading": "Contraindications to specific agents:"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     251,
+     251
+    ],
+    "excerpt": "* Vancomycin: Reserve for beta-lactam and clindamycin contraindications; adjust for renal impairment"
+   },
+   "statement": "Vancomycin is reserved for beta-lactam and clindamycin contraindications.",
+   "modality": "recommended",
+   "modalityCue": "Reserve for",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "beta-lactam contraindication",
+     "role": "prerequisite",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       251,
+       251
+      ],
+      "excerpt": "beta-lactam"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "clindamycin contraindication",
+     "role": "prerequisite",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       251,
+       251
+      ],
+      "excerpt": "clindamycin contraindications"
+     }
+    }
+   ],
+   "logic": "c1 and c2",
+   "patterns": [
+    "required-prerequisites",
+    "conjunctions-alternatives"
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "GBS-R024"
+    }
+   ],
+   "group": "GBS-G19",
+   "ambiguity": {
+    "description": "'beta-lactam and clindamycin contraindications' may require both or either. Line 40 also gives vancomycin for unknown susceptibility, which line 250 does not list as a clindamycin contraindication; whether the two agree depends on reading.",
+    "readings": [
+     "reserved for patients with both contraindications",
+     "reserved for patients with either contraindication"
+    ]
+   },
+   "notes": "'Reserve for' is a recommended cue (PROTOCOL §4, added by the pilot)."
+  },
+  {
+   "id": "GBS-R091",
+   "section": {
+    "line": 248,
+    "heading": "Contraindications to specific agents:"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     251,
+     251
+    ],
+    "excerpt": "* Vancomycin: Reserve for beta-lactam and clindamycin contraindications; adjust for renal impairment"
+   },
+   "statement": "Adjust vancomycin for renal impairment (adjustment not specified).",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "renal impairment",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       251,
+       251
+      ],
+      "excerpt": "adjust for renal impairment"
+     }
+    }
+   ],
+   "patterns": [],
+   "relations": [],
+   "group": "GBS-G19",
+   "notes": "The adjustment itself is not stated; action parameters are not omission records (PROTOCOL §7.15)."
+  },
+  {
+   "id": "GBS-R092",
+   "section": {
+    "line": 248,
+    "heading": "Contraindications to specific agents:"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     252,
+     252
+    ],
+    "excerpt": "* Erythromycin: Removed from guidelines due to high resistance and poor placental transfer"
+   },
+   "statement": "Erythromycin has been removed from the guidelines.",
+   "modality": "descriptive",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [],
+   "patterns": [],
+   "relations": [],
+   "group": "GBS-G19"
+  },
+  {
+   "id": "GBS-R093",
+   "section": {
+    "line": 248,
+    "heading": "Contraindications to specific agents:"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     253,
+     253
+    ],
+    "excerpt": "* Penicillin allergy testing: Contraindicated in Stevens-Johnson syndrome or toxic epidermal necrolysis history"
+   },
+   "statement": "Penicillin allergy testing is contraindicated with a history of Stevens-Johnson syndrome or toxic epidermal necrolysis.",
+   "modality": "prohibited",
+   "modalityCue": "Contraindicated",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "history of Stevens-Johnson syndrome",
+     "role": "exclusion",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       253,
+       253
+      ],
+      "excerpt": "Stevens-Johnson syndrome"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "history of toxic epidermal necrolysis",
+     "role": "exclusion",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       253,
+       253
+      ],
+      "excerpt": "toxic epidermal necrolysis history"
+     }
+    }
+   ],
+   "logic": "c1 or c2",
+   "patterns": [
+    "exclusions-contraindications",
+    "conjunctions-alternatives"
+   ],
+   "relations": [
+    {
+     "type": "exception-to",
+     "target": "GBS-R026"
+    }
+   ],
+   "group": "GBS-G19"
+  },
+  {
+   "id": "GBS-R094",
+   "section": {
+    "line": 254,
+    "heading": "Conclusion"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     256,
+     256
+    ],
+    "excerpt": "Key clinical priorities include: ensuring laboratories perform enrichment culture with susceptibility testing for penicillin-allergic patients, achieving ≥4 hours of appropriate antibiotic coverage when feasible, and recognizing that clindamycin/vancomycin do not constitute adequate prophylaxis for neonatal risk stratification."
+   },
+   "statement": "Laboratories perform enrichment culture with susceptibility testing for penicillin-allergic patients.",
+   "modality": "recommended",
+   "modalityCue": "priorities include",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "penicillin-allergic",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       256,
+       256
+      ],
+      "excerpt": "for penicillin-allergic patients"
+     }
+    }
+   ],
+   "patterns": [],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "GBS-R008",
+     "note": "restated as a priority (recommended) rather than a requirement"
+    },
+    {
+     "type": "refines",
+     "target": "GBS-R025"
+    }
+   ],
+   "group": "GBS-G20"
+  },
+  {
+   "id": "GBS-R095",
+   "section": {
+    "line": 254,
+    "heading": "Conclusion"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     256,
+     256
+    ],
+    "excerpt": "Key clinical priorities include: ensuring laboratories perform enrichment culture with susceptibility testing for penicillin-allergic patients, achieving ≥4 hours of appropriate antibiotic coverage when feasible, and recognizing that clindamycin/vancomycin do not constitute adequate prophylaxis for neonatal risk stratification."
+   },
+   "statement": "Achieve at least 4 hours of appropriate antibiotic coverage when feasible.",
+   "modality": "recommended",
+   "modalityCue": "priorities include",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "feasible",
+     "role": "prerequisite",
+     "scope": "point-of-care",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       256,
+       256
+      ],
+      "excerpt": "when feasible"
+     }
+    }
+   ],
+   "actionTiming": {
+    "text": "≥4 hours",
+    "source": {
+     "lines": [
+      256,
+      256
+     ],
+     "excerpt": "achieving ≥4 hours of appropriate antibiotic coverage"
+    }
+   },
+   "patterns": [
+    "required-prerequisites",
+    "temporal-conditions"
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "GBS-R027",
+     "note": "turns the adequacy definition into a goal, qualified by 'when feasible'"
+    }
+   ],
+   "group": "GBS-G20"
+  },
+  {
+   "id": "GBS-R096",
+   "section": {
+    "line": 254,
+    "heading": "Conclusion"
+   },
+   "source": {
+    "file": "GBS-Pregnancy-Care-Plan.docx.txt",
+    "sha256": "b97d8adc4fbcd3ee1ec534feab44999328fa391eb7e9eacd63daf13e5950e93a",
+    "lines": [
+     256,
+     256
+    ],
+    "excerpt": "Key clinical priorities include: ensuring laboratories perform enrichment culture with susceptibility testing for penicillin-allergic patients, achieving ≥4 hours of appropriate antibiotic coverage when feasible, and recognizing that clindamycin/vancomycin do not constitute adequate prophylaxis for neonatal risk stratification."
+   },
+   "statement": "Clindamycin/vancomycin do not constitute adequate prophylaxis for neonatal risk stratification.",
+   "modality": "definitional",
+   "modalityCue": "do not constitute",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "agent given was clindamycin or vancomycin",
+     "role": "earlier-action",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       256,
+       256
+      ],
+      "excerpt": "clindamycin/vancomycin"
+     }
+    }
+   ],
+   "patterns": [
+    "completion-of-earlier-actions"
+   ],
+   "relations": [
+    {
+     "type": "restates",
+     "target": "GBS-R028"
+    }
+   ],
+   "group": "GBS-G20"
+  }
+ ]
+}
