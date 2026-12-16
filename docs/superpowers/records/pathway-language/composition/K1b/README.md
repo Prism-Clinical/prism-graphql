@@ -113,6 +113,46 @@ The Composition states and transition table apply ([tracker](../TRACKER.md#allow
    - K1b.8, if beyond `queued`, is set `changes-requested` in the same review, so the parent follows. Its artifact is preserved.
 10. **Revalidation and resumption.** A reopened batch is repaired and re-reviewed under REVIEW.md as a re-review, limited to the findings and their effect on its counts. A new `**Verdict — accepted**` line makes it currently accepted again; the `reopened` word may stay in its evidence. Dispatch then resumes at the next earliest row: another reopened batch, a blocked batch's repair, or K1b.8. K1b.8 recomputes every count from the records, so stale numbers cannot pass.
 
+11. **Initial planning and a reopened PLAN.** PLAN has two kinds of "not accepted":
+   - **Initial planning.** PLAN has never been independently accepted. Every batch stays `queued`: no claim, submission or acceptance.
+   - **A documented reopening of the accepted PLAN.** Evidence of the earlier acceptance and of the reopening is required: a tracker label alone does not count. The PLAN row is open (`changes-requested`, `in-progress`, `in-review` or `awaiting-decision`) and contains `reopened`. In `reviews/K1b/PLAN.md`, the latest `**Verdict — accepted**` is followed by `**Verdict — reopened** Reason: …`, citing the evidence (a batch review, consolidation finding or approved `D-K1b-n`).
+
+   Any PLAN repair round, initial or reopened, appends its verdicts below.
+
+   **Reopening.** An independent reviewer reopens the accepted PLAN when evidence shows a planning defect, or when the owner approves a planning amendment (§8). Before reopening:
+   - the active claim, if any, is stopped first. The executor submits a blocked submission (rule 6), sets `awaiting-decision` (rule 7) or abandons the claim (rule 8). PLAN is never reopened while a batch row is `in-progress`.
+
+   Then, in one commit, the reviewer:
+   - sets the stopped batch `changes-requested` with its `**Verdict — blocker confirmed**` (or keeps it `awaiting-decision`). Its records, artifact and blocker evidence stay as they are;
+   - appends the `reopened` verdict to `reviews/K1b/PLAN.md`, sets PLAN `accepted → changes-requested` and adds `reopened` to the PLAN row;
+   - returns a `ready` row to `queued`. It was paused before any work, so nothing is lost;
+   - sets K1b.8 `changes-requested` if it is `in-review`;
+   - writes a dated log entry.
+
+   **During the PLAN repair.** History is preserved and nothing new starts:
+   - accepted batches stay accepted, with their records, artifacts and verdicts;
+   - paused rows may stay `changes-requested`, `in-review` or `awaiting-decision`;
+   - no row may be `ready` or `in-progress`, so there is no promotion, new claim, batch repair or consolidation;
+   - K1b.8 cannot be `in-review` or `accepted`, and K1c stays `queued`;
+   - the serial chain, review-evidence and one-claim rules still apply in full;
+   - dispatch names the PLAN action (rule 1: PLAN is the earliest row);
+   - no batch verdict is given while PLAN is under repair, other than the reopening itself.
+
+   **Re-acceptance.** The PLAN reviewer appends `**Verdict — accepted**` and sets PLAN `accepted`. In the same review the reviewer names any accepted batch that the amendment actually invalidates, and reopens each under rule 9. Unaffected batches stay accepted.
+
+   **Resumption.** Dispatch takes the earliest row needing action:
+   - normally the stopped batch's repair (`repair K1b.n`);
+   - or an earlier reopened batch;
+   - or, if a paused `ready` row returned to `queued`, its promotion.
+
+   | Phase | PLAN | Accepted batches | Stopped batch | Later batches | K1b.8 / parent / K1c | `--next` |
+   |---|---|---|---|---|---|---|
+   | before | `accepted` | `accepted` | `in-progress` → `in-review` (blocker) or `awaiting-decision` | `queued` (a `ready` row only if no batch is active) | `queued` / `in-progress` / `queued` | review K1b.n (blocker confirmation) or wait: decision |
+   | reopening (reviewer) | `changes-requested`, `reopened` verdict | unchanged | `changes-requested` (`blocker confirmed`) | `ready` → `queued` | unchanged; K1b.8 `in-review` → `changes-requested` | repair PLAN |
+   | during | `in-progress` → `in-review` (→ `changes-requested` per round) | unchanged | unchanged | `queued` | unchanged | continue PLAN / review PLAN / repair PLAN |
+   | re-acceptance (reviewer) | `accepted` | unchanged, unless named and reopened (rule 9) | unchanged | unchanged | unchanged | earliest repair |
+   | after | `accepted` | `accepted` | `in-progress` → `in-review` → `accepted` | promoted in order | as rule 2 | repair K1b.n, then claim the successor |
+
 ### 6.1 Work types and change scope
 
 Each work item changes only its own files. The executor checks a submission with `check-batches.py --scope <ID> <claim base> HEAD`; the reviewer reruns it. Reviewer commits (verdicts, promotions, reopening, method-lock updates) are outside this check and follow REVIEW §5.
@@ -160,7 +200,7 @@ K1b.7 (1678 lines) and possibly K1b.6 (895) may be too large to review well in o
 3. preserves every batch criterion, the case contributions and the method lock;
 4. records the proposal as `D-K1b-n` (scope deviation, type `acceptance`) and sets the batch `awaiting-decision`.
 
-Only the owner's decision approves the split. The amended inventory, prompts and checker data are then reviewed as a PLAN repair before any part is claimed. No other change of scope is authorized.
+Only the owner's decision approves the split. Once the owner approves, an independent reviewer reopens the accepted PLAN (§6 rule 11), citing the decision. The batch becomes `changes-requested` and the earlier accepted batches stay accepted. The amended inventory, prompts and checker data (new part rows and their scope) are then made and reviewed as a PLAN repair, before any part is claimed. No other change of scope is authorized; this plan authorizes no split.
 
 ## 9. Not changed
 

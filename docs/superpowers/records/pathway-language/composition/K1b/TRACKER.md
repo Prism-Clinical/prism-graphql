@@ -35,7 +35,7 @@ Every [manifest](../../corpus/manifest.json) entry exactly once. Line counts are
 
 | ID | Prompt | Requires | State | Evidence / review |
 |---|---|---|---|---|
-| PLAN | [Subdivision planning](README.md) | K1a | in-progress | [Planning record](../artifacts/K1b/PLAN.md) (repair 1); [Review](../reviews/K1b/PLAN.md) F1–F4; re-review at `6f9b8cf` requests PLAN recovery repair; recovery repair claimed at `29b5ca9` |
+| PLAN | [Subdivision planning](README.md) | K1a | in-review | [Planning record](../artifacts/K1b/PLAN.md) (repairs 1–2); [Review](../reviews/K1b/PLAN.md) F1–F4 and re-review F2; repair 2 claimed at `d066054` |
 | K1b.1 | [Hyperthyroidism](prompts/K1b.1.md) | PLAN, K1a | queued | — |
 | K1b.2 | [Gestational diabetes](prompts/K1b.2.md) | K1b.1 | queued | — |
 | K1b.3 | [UTI](prompts/K1b.3.md) | K1b.2 | queued | — |
@@ -45,7 +45,7 @@ Every [manifest](../../corpus/manifest.json) entry exactly once. Line counts are
 | K1b.7 | [Hypertensive disorders](prompts/K1b.7.md) | K1b.6 | queued | — |
 | K1b.8 | [Consolidation and completeness](prompts/K1b.8.md) | K1b.1, K1b.2, K1b.3, K1b.4, K1b.5, K1b.6, K1b.7 | queued | — |
 
-States and transitions are the Composition ones ([tracker](../TRACKER.md#allowed-transitions)) with the batch rules of [README §6](README.md#6-transitions). `skipped` is not available to any batch. **Next eligible step:** repair PLAN reopening under [the re-review](../reviews/K1b/PLAN.md) (`check-batches.py --next`). K1b.1 stays queued until PLAN is accepted.
+States and transitions are the Composition ones ([tracker](../TRACKER.md#allowed-transitions)) with the batch rules of [README §6](README.md#6-transitions). `skipped` is not available to any batch. **Next eligible step:** independent re-review of PLAN repair 2 (`check-batches.py --next`). K1b.1 stays queued until PLAN is accepted.
 
 ## Log
 
@@ -60,3 +60,5 @@ States and transitions are the Composition ones ([tracker](../TRACKER.md#allowed
 2026-12-16. **PLAN changes-requested** at `6f9b8cf` ([re-review](../reviews/K1b/PLAN.md)). F1, F3 and F4 resolved. F2 needs a valid PLAN recovery path after extraction has started. All batches queued.
 
 2026-12-16. **PLAN repair 2 claimed**: in-progress at review commit `29b5ca9` (clean tree), under Composition EXECUTE §9. Repairing the remaining F2 finding: PLAN reopening after extraction has started. K1b.1–K1b.8 remain queued.
+
+2026-12-16. **PLAN repair 2 submitted** for re-review (claim `d066054`). Initial planning is separated from a documented reopening of an accepted PLAN (README §6 rule 11). History is preserved during a repair, with no promotion, claim, batch repair or consolidation. Re-acceptance resumes the stopped batch. Self-test 156/156, lifecycle 17/17, 6/6 injected faults detected. K1b.1–K1b.8 remain queued; parent derived `in-progress`.

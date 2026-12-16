@@ -180,7 +180,7 @@ def load(root):
         ev = v["rows"].get(i, {}).get("evidence", "")
         vs = verdicts(os.path.join(root, review_path(i)))
         words = [w for w, _ in vs]
-        first_acc = words.index("accepted") if "accepted" in words else None
+        last_acc = max((k for k, w in enumerate(words) if w == "accepted"), default=None)
         art = os.path.join(root, artifact_path(i))
         blocker = None
         if i != "PLAN" and os.path.exists(art):
@@ -189,9 +189,9 @@ def load(root):
                 blocker = fields(a.split("\n## Blocker", 1)[1].split("\n## ", 1)[0])
         v["H"][i] = {
             "linked": review_path(i) in ev, "words": words, "last": words[-1] if words else None,
-            # a documented reopening: an accepted verdict, later a 'reopened' verdict that gives a Reason
-            "reopen_ok": first_acc is not None and any(w == "reopened" and "Reason:" in rest
-                                                       for w, rest in vs[first_acc + 1:]),
+            # a documented reopening: an accepted verdict, then a later 'reopened' verdict that gives a Reason
+            "reopen_ok": last_acc is not None and any(w == "reopened" and "Reason:" in rest
+                                                      for w, rest in vs[last_acc + 1:]),
             "reopen_claimed": "reopened" in ev, "blocked": BLOCKER_TOKEN in ev, "blocker": blocker,
             "records": i in v["recpath"] and os.path.exists(os.path.join(root, v["recpath"][i])),
             "artifact": i != "PLAN" and os.path.exists(art)}
@@ -226,10 +226,21 @@ def invariants(v):
             E.append(f"state: {i} has unknown state {st.get(i)!r}")
         elif st[i] == "skipped":
             E.append(f"state: {i} is skipped; no K1b batch may be skipped")
-    if st.get("PLAN") != "accepted":
+    plan_acc, plan_repair = acc_now(v, "PLAN"), reopened(v, "PLAN")
+    if not plan_acc and not plan_repair:
+        # initial planning (README §6 rule 11): PLAN was never accepted, so nothing has started
         for i in BATCHES:
             if st.get(i) != "queued":
-                E.append(f"state: {i} is {st.get(i)} but the subdivision planning is not accepted")
+                E.append(f"state: {i} is {st.get(i)} but the subdivision planning is not accepted "
+                         "(initial planning: every batch stays queued)")
+    elif plan_repair:
+        # documented reopening of an accepted PLAN: history is preserved, nothing new starts
+        for i in BATCHES:
+            if st.get(i) in ("ready", "in-progress"):
+                E.append(f"plan-repair: {i} is {st.get(i)} while the accepted PLAN is reopened for repair "
+                         "(no promotion, claim or batch repair until PLAN is re-accepted)")
+        if st.get("K1b.8") in ("in-review", "accepted"):
+            E.append(f"plan-repair: K1b.8 is {st.get('K1b.8')} while the accepted PLAN is reopened for repair")
     prog = [i for i in NESTED if st.get(i) == "in-progress"]
     if len(prog) > 1:
         E.append(f"state: more than one row in-progress: {prog}")
@@ -253,9 +264,9 @@ def invariants(v):
         if s == "changes-requested" and not (h["linked"] and h["last"] in RETURN_VERDICTS):
             E.append(f"accept: {i} is changes-requested without a linked review whose last verdict returns it "
                      f"({', '.join(sorted(RETURN_VERDICTS))})")
-        if h["reopen_claimed"] and not h["reopen_ok"]:
+        if h["reopen_claimed"] and s in OPEN and not h["reopen_ok"]:
             E.append(f"reopen: {i} is marked reopened but {review_path(i)} has no accepted verdict followed by a "
-                     "'reopened' verdict with a Reason (a never-accepted row cannot be reopened)")
+                     "'reopened' verdict with a Reason (a row that was never accepted cannot be reopened)")
         if h["blocked"] and s != "in-review":
             E.append(f"blocker: {i} carries '{BLOCKER_TOKEN}' but is {s}; only an in-review submission may")
     # serial chain (README §6 rule 2): no batch leaves queued past a batch that was never accepted
@@ -303,8 +314,9 @@ def invariants(v):
                  "is missing")
     if st.get("K1b") != derive_parent(s8):
         E.append(f"parent: K1b is {st.get('K1b')}, expected {derive_parent(s8)} from K1b.8 {s8} (README §5)")
-    if st.get("K1c", "queued") != "queued" and not (st.get("K1b") == "accepted" and acc_now(v, "K1b.8")):
-        E.append(f"k1c: K1c is {st.get('K1c')} while parent K1b is {st.get('K1b')}")
+    if st.get("K1c", "queued") != "queued" and not (st.get("K1b") == "accepted" and acc_now(v, "K1b.8") and plan_acc):
+        E.append(f"k1c: K1c is {st.get('K1c')} while parent K1b is {st.get('K1b')} and PLAN is "
+                 f"{'accepted' if plan_acc else 'not currently accepted'}")
     return E
 
 
@@ -715,7 +727,26 @@ def lifecycle():
         ("12 K1b.8 in review (parent in review)", upto(7, "in-review"), None, None, "review K1b.8"),
         ("13 parent accepted, K1c ready", upto(7, "accepted", K1c="ready"), None, None,
          "K1b complete: continue with K1c at top level"),
-    ]
+    ] + [(f"{n} accepted PLAN reopened (K1b.1, K1b.2 accepted, K1b.3 stopped): PLAN {s}",
+          dict(plan_repair_state(), PLAN=s), plan_repair_reviews(extra), PLAN_REPAIR_EX, want)
+         for n, s, extra, want in ((14, "changes-requested", [], "repair PLAN"),
+                                   (15, "in-progress", [], "continue PLAN (active claim)"),
+                                   (16, "in-review", [], "review PLAN"))] + [
+        ("17 repaired PLAN re-accepted: the stopped K1b.3 resumes", dict(plan_repair_state(), PLAN="accepted"),
+         plan_repair_reviews(["accepted"]), PLAN_REPAIR_EX, "repair K1b.3")]
+
+
+# README §6 rule 11: the accepted PLAN reopened after K1b.1 and K1b.2 were accepted and K1b.3 exposed a planning defect
+PLAN_REPAIR_EX = {"tokens": {"PLAN": "reopened"}, "partial": ["K1b.3"]}
+
+
+def plan_repair_state(**kw):
+    return upto(2, "changes-requested", **{"PLAN": "changes-requested", **kw})
+
+
+def plan_repair_reviews(plan_extra=(), **extra):
+    st = plan_repair_state()
+    return rv(st, **{"PLAN": ["accepted", "reopened"] + list(plan_extra), "K1b_3": ["blocker confirmed"], **extra})
 
 
 def state_controls():
@@ -795,6 +826,49 @@ def state_controls():
     add("F2 recovery complete: K1b.1 and K1b.3 re-accepted, K1b.4 ready", s,
         rv(s, K1b_1=["accepted", "reopened", "accepted"], K1b_3=["blocker confirmed", "accepted"]), R("K1b.1"),
         nxt="claim K1b.4")
+    # F2 remaining: reopening the accepted PLAN (README §6 rule 11)
+    P, PR = plan_repair_state, PLAN_REPAIR_EX
+    add("F2R initial planning: PLAN never accepted, K1b.1 returned", dict(base_state(), PLAN="changes-requested",
+                                                                       **{"K1b.1": "changes-requested"}),
+        {"PLAN": ["changes-requested"], "K1b.1": ["blocker confirmed"]}, err="state:")
+    add("F2R reopening label without a prior PLAN acceptance", P(), plan_repair_reviews() | {"PLAN": ["changes-requested",
+                                                                                                "reopened"]},
+        PR, err="reopen: PLAN")
+    add("F2R PLAN returned without a reopened verdict (changes-requested after acceptance)", P(),
+        plan_repair_reviews() | {"PLAN": ["accepted", "changes-requested"]}, PR, err="reopen: PLAN")
+    add("F2R reopened verdict without the row label", P(), plan_repair_reviews(), {"partial": ["K1b.3"]},
+        err="state:")
+    add("F2R confirmed planning blocker during K1b.1", upto(0, "changes-requested", PLAN="changes-requested"),
+        {"PLAN": ["accepted", "reopened"], "K1b.1": ["blocker confirmed"]}, {"tokens": {"PLAN": "reopened"},
+                                                                              "partial": ["K1b.1"]},
+        nxt="repair PLAN")
+    add("F2R paused owner decision preserved during PLAN repair", P(K1b_3="awaiting-decision"),
+        plan_repair_reviews(), PR, nxt="repair PLAN")
+    add("F2R paused submission preserved during PLAN repair", P(K1b_3="in-review"), plan_repair_reviews(), PR,
+        nxt="repair PLAN")
+    add("F2R new extraction claim during PLAN repair", P(K1b_3="accepted", K1b_4="in-progress"),
+        plan_repair_reviews(K1b_3=["accepted"]), {"tokens": {"PLAN": "reopened"}}, err="plan-repair:")
+    add("F2R successor promoted before PLAN re-acceptance", P(K1b_3="accepted", K1b_4="ready"),
+        plan_repair_reviews(K1b_3=["accepted"]), {"tokens": {"PLAN": "reopened"}}, err="plan-repair:")
+    add("F2R stopped batch repaired before PLAN (bypass)", P(K1b_3="in-progress"), plan_repair_reviews(), PR,
+        err="plan-repair:")
+    add("F2R PLAN repair and a batch claim at once", P(PLAN="in-progress", K1b_3="in-progress"),
+        plan_repair_reviews(), PR, err="state: more than one")
+    s7 = upto(7, "in-progress", PLAN="changes-requested")
+    add("F2R consolidation started during PLAN repair", s7, rv(s7, PLAN=["accepted", "reopened"]),
+        {"tokens": {"PLAN": "reopened"}}, err="plan-repair:")
+    s7 = upto(7, "accepted", PLAN="changes-requested")
+    add("F2R consolidation accepted during PLAN repair", s7, rv(s7, PLAN=["accepted", "reopened"]),
+        {"tokens": {"PLAN": "reopened"}}, err="plan-repair: K1b.8")
+    add("F2R K1c ready during PLAN repair", dict(s7, K1c="ready"), rv(s7, PLAN=["accepted", "reopened"]),
+        {"tokens": {"PLAN": "reopened"}}, err="k1c:")
+    s = P(K1b_1="queued")
+    add("F2R invalid prerequisite chain hidden by PLAN reopening (K1b.1 queued, K1b.2 accepted)", s,
+        plan_repair_reviews() | {"K1b.1": []}, PR, err="serial:")
+    s = upto(6, "changes-requested", PLAN="changes-requested")
+    add("F2R README §8 amendment during K1b.7 after six acceptances", s,
+        rv(s, PLAN=["accepted", "reopened"], K1b_7=["blocker confirmed"]), {"tokens": {"PLAN": "reopened"}},
+        nxt="repair PLAN")
     # other state invariants
     s = upto(5, K1b_2="in-progress", K1b_6="in-progress")
     add("two rows in progress", s, rv(s, K1b_2=["accepted", "reopened"]), R("K1b.2"), err="state: more than one")
@@ -809,6 +883,98 @@ def state_controls():
         err="consolidation:")
     add("skipped batch", upto(5, "skipped"), err="state:")
     return C
+
+
+def sequences():
+    """Complete transition sequences through a PLAN reopening, repair and re-acceptance (README §6 rule 11).
+    Each step changes the previous state the way the named actor would; every step must check clean and give
+    the expected --next action."""
+    def step(label, want, st=None, verdict=None, token=None, partial=None, post=None):
+        return (label, want, st or {}, verdict or {}, token or {}, partial, post)
+    unaffected = lambda v: acc_now(v, "K1b.1") and acc_now(v, "K1b.2") and v["H"]["K1b.1"]["words"] == ["accepted"]
+    B = [
+        step("K1b.3 ready", "claim K1b.3"),
+        step("executor claims K1b.3", "continue K1b.3 (active claim)", {"K1b.3": "in-progress"}),
+        step("executor submits a planning blocker after partial work", "review K1b.3 (blocker confirmation)",
+             {"K1b.3": "in-review"}, token={"K1b.3": BLOCKER_TOKEN}, partial="K1b.3"),
+        step("reviewer confirms; reopens the accepted PLAN with a Reason", "repair PLAN",
+             {"K1b.3": "changes-requested", "PLAN": "changes-requested"},
+             {"K1b.3": "blocker confirmed", "PLAN": "reopened"}, {"K1b.3": None, "PLAN": "reopened"}, post=unaffected),
+        step("executor claims the PLAN repair", "continue PLAN (active claim)", {"PLAN": "in-progress"}),
+        step("executor submits the PLAN repair", "review PLAN", {"PLAN": "in-review"}),
+        step("reviewer returns the PLAN repair once", "repair PLAN", {"PLAN": "changes-requested"},
+             {"PLAN": "changes-requested"}),
+        step("executor resubmits", "review PLAN", {"PLAN": "in-review"}),
+        step("reviewer re-accepts PLAN (no batch affected)", "repair K1b.3", {"PLAN": "accepted"},
+             {"PLAN": "accepted"}, post=unaffected),
+        step("executor claims the K1b.3 repair", "continue K1b.3 (active claim)", {"K1b.3": "in-progress"}),
+        step("executor completes K1b.3", "review K1b.3", {"K1b.3": "in-review"}),
+        step("reviewer accepts K1b.3 and promotes K1b.4", "claim K1b.4", {"K1b.3": "accepted", "K1b.4": "ready"},
+             {"K1b.3": "accepted"}, post=unaffected),
+    ]
+    A = [
+        step("K1b.1 ready", "claim K1b.1"),
+        step("executor claims K1b.1", "continue K1b.1 (active claim)", {"K1b.1": "in-progress"}),
+        step("executor submits a planning blocker before any records", "review K1b.1 (blocker confirmation)",
+             {"K1b.1": "in-review"}, token={"K1b.1": BLOCKER_TOKEN}),
+        step("reviewer confirms; reopens PLAN", "repair PLAN", {"K1b.1": "changes-requested", "PLAN": "changes-requested"},
+             {"K1b.1": "blocker confirmed", "PLAN": "reopened"}, {"K1b.1": None, "PLAN": "reopened"}),
+        step("PLAN repair claimed", "continue PLAN (active claim)", {"PLAN": "in-progress"}),
+        step("PLAN repair submitted", "review PLAN", {"PLAN": "in-review"}),
+        step("PLAN re-accepted", "repair K1b.1", {"PLAN": "accepted"}, {"PLAN": "accepted"}),
+        step("K1b.1 repair claimed", "continue K1b.1 (active claim)", {"K1b.1": "in-progress"}),
+        step("K1b.1 completed", "review K1b.1", {"K1b.1": "in-review"}),
+        step("K1b.1 accepted, K1b.2 promoted", "claim K1b.2", {"K1b.1": "accepted", "K1b.2": "ready"},
+             {"K1b.1": "accepted"}),
+    ]
+    C = [
+        step("K1b.7 ready after six acceptances", "claim K1b.7"),
+        step("executor claims K1b.7", "continue K1b.7 (active claim)", {"K1b.7": "in-progress"}),
+        step("executor proposes a README §8 split (D-K1b-n)", "wait: decision for K1b.7",
+             {"K1b.7": "awaiting-decision"}),
+        step("owner approves; reviewer reopens PLAN for the amendment", "repair PLAN",
+             {"K1b.7": "changes-requested", "PLAN": "changes-requested"},
+             {"K1b.7": "blocker confirmed", "PLAN": "reopened"}, {"PLAN": "reopened"}),
+        step("amendment claimed as a PLAN repair", "continue PLAN (active claim)", {"PLAN": "in-progress"}),
+        step("amendment submitted", "review PLAN", {"PLAN": "in-review"}),
+        step("amendment accepted", "repair K1b.7", {"PLAN": "accepted"}, {"PLAN": "accepted"},
+             post=lambda v: all(acc_now(v, b) for b in EXTRACT[:6])),
+    ]
+    D = [
+        step("K1b.3 ready", "claim K1b.3"),
+        step("reviewer reopens PLAN on new evidence; ready K1b.3 paused to queued", "repair PLAN",
+             {"K1b.3": "queued", "PLAN": "changes-requested"}, {"PLAN": "reopened"}, {"PLAN": "reopened"}),
+        step("PLAN repair claimed", "continue PLAN (active claim)", {"PLAN": "in-progress"}),
+        step("PLAN repair submitted", "review PLAN", {"PLAN": "in-review"}),
+        step("PLAN re-accepted; K1b.3 promoted again", "claim K1b.3", {"PLAN": "accepted", "K1b.3": "ready"},
+             {"PLAN": "accepted"}),
+    ]
+    return [("A first extraction blocked", upto(0, "ready"), A), ("B after two acceptances", upto(2, "ready"), B),
+            ("C README §8 amendment during K1b.7", upto(6, "ready"), C),
+            ("D ready successor paused", upto(2, "ready"), D)]
+
+
+def run_sequence(name, start, steps):
+    st, reviews, tokens, partial, ok = dict(start), rv(start), {}, set(), True
+    for n, (label, want, chg, verdict, token, part, post) in enumerate(steps):
+        st.update(chg)
+        st["K1b"] = derive_parent(st["K1b.8"])
+        for i, w in verdict.items():
+            reviews.setdefault(i, []).append(w)
+        for i, t in token.items():
+            tokens.pop(i, None) if t is None else tokens.__setitem__(i, t)
+        if part:
+            partial.add(part)
+
+        def f(want=want, post=post):
+            errs, v = in_fixture(st, {i: list(w) for i, w in reviews.items()},
+                                 {"tokens": dict(tokens), "partial": sorted(partial)})
+            good, detail = valid(errs, v, want)
+            if good and post and not post(v):
+                good, detail = False, "post-condition failed (unaffected acceptance evidence not preserved)"
+            return good, detail
+        ok &= run_control(f"sequence {name} step {n} {label}", f)
+    return ok
 
 
 def inv_row(name, **chg):
@@ -985,6 +1151,8 @@ def self_test():
             errs, v = in_fixture(st, rvs, ex)
             return valid(errs, v, nxt) if err is None else expect(errs, err)
         ok &= run_control(f"state {name}", f)
+    for name, start, steps in sequences():
+        ok &= run_sequence(name, start, steps)
     base6 = upto(2, "in-review")
     clean, _ = in_fixture(base6)
     ok &= run_control("planning base fixture (lifecycle 6) is valid", lambda: (not clean, clean[:2] or ""))

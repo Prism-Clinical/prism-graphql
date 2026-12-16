@@ -278,3 +278,166 @@ No owner decision is required.
 ### R9. Re-review handoff
 
 > Re-review the K1b subdivision planning repair under docs/superpowers/records/pathway-language/composition/K1b/REVIEW.md §6 against the findings in reviews/K1b/PLAN.md. Target: the repair commit on feat/ppl-composition-workstream; claim base 57048f4. Append the verdict to reviews/K1b/PLAN.md. Do not execute any batch.
+
+## Repair 2 — 2026-12-16 (re-review F2: reopening an accepted PLAN)
+
+Repair of the remaining F2 finding in the [re-review](../../reviews/K1b/PLAN.md#independent-re-review--2026-12-16) (changes-requested at `6f9b8cf`, review commit `29b5ca9`). Claimed at `d066054` under Composition EXECUTE §9. F1, F3 and F4 are unchanged, and their controls are retained. This section, Repair 1 and the original record are all preserved. Planning only: no extraction, no records, and no change to K1a, the pilot, the corpus, assignments, criteria, reviews or decisions.
+
+### S1. Reproduction (before any change)
+
+Both re-review scenarios were run on a disposable copy of the actual pack, with the `6f9b8cf` checker. Setup:
+- a synthetic accepted verdict was appended to `reviews/K1b/PLAN.md`;
+- the stopped batch got a linked `blocker confirmed` review and was set `changes-requested`;
+- a reopening verdict (the re-review's `changes-requested`) was appended;
+- PLAN was then moved through each state.
+
+| Scenario | PLAN state | `--next` | Ordinary check | Errors |
+|---|---|---|---|---|
+| A (K1b.1 stopped) | `changes-requested` | repair PLAN | exit 1 | `K1b.1 is changes-requested but the subdivision planning is not accepted` |
+| A | `in-progress` | continue PLAN (active claim) | exit 1 | same |
+| A | `in-review` | review PLAN | exit 1 | same |
+| B (K1b.1, K1b.2 accepted; K1b.3 stopped) | `changes-requested` | repair PLAN | exit 1 | `K1b.1 is accepted …`, `K1b.2 is accepted …`, `K1b.3 is changes-requested … but the subdivision planning is not accepted` |
+| B | `in-progress` | continue PLAN (active claim) | exit 1 | same three |
+| B | `in-review` | review PLAN | exit 1 | same three |
+
+So dispatch was correct, but the ordinary check rejected every repair state. A PLAN repair could therefore never submit with 0 errors without resetting real progress.
+
+### S2. Root cause
+
+`invariants` required every batch to be `queued` whenever PLAN was not `accepted` (6f9b8cf lines 229–232). That is correct only for **initial** planning. The checker had no notion of an accepted PLAN being reopened, although README §6 rule 9 already defined documented reopening for batches. REVIEW §5 sent a confirmed planning defect to PLAN without saying how.
+
+### S3. The rule: initial planning versus documented reopening
+
+[README §6 rule 11](../../K1b/README.md#6-transitions) separates the two cases.
+
+**Initial planning.** PLAN has no current acceptance and no documented reopening, so every batch stays `queued`. This is the original gate, unchanged; its controls are lifecycle 1–3, "batch active before planning acceptance" and "F2R initial planning".
+
+**Documented reopening.** It requires all of the following:
+- the PLAN row is open;
+- the row contains `reopened`;
+- in `reviews/K1b/PLAN.md`, the **latest** `**Verdict — accepted**` is followed by `**Verdict — reopened** Reason: …`.
+
+This is the batch reopening convention (rule 9), applied to PLAN. A label without that history is rejected (`reopen: PLAN …`). So is a `changes-requested` verdict without a `reopened` one. A `reopened` verdict without the row label leaves the initial-planning gate in force. Using the latest acceptance means a later reopening needs a new `reopened` verdict.
+
+**During a reopening:**
+- accepted batches keep their records, artifacts and verdicts;
+- `changes-requested`, `in-review` and `awaiting-decision` rows are kept as paused;
+- no row may be `ready` or `in-progress` (diagnostic `plan-repair:`), so there is no promotion, new claim, batch repair or consolidation;
+- K1b.8 cannot be `in-review` or `accepted`;
+- K1c needs PLAN currently accepted, as well as parent and K1b.8 acceptance;
+- every other invariant still applies: serial chain, review evidence, files, one active claim.
+
+**Pausing and stopping.** A `ready` successor returns to `queued`; it was paused before any work. An active claim is stopped before the reopening, by:
+- a blocked submission (rule 6);
+- `awaiting-decision` (rule 7); or
+- abandonment (rule 8).
+
+A PLAN repair alongside an `in-progress` batch is rejected (`more than one row in-progress`).
+
+**Re-acceptance.** The reviewer appends `accepted` and names, and reopens under rule 9, only the batches the amendment actually invalidates. Dispatch then resumes the earliest repair: normally the stopped batch.
+
+**Large sources ([README §8](../../K1b/README.md#8-further-subdivision-of-a-large-source)).** After the owner approves a split, the reviewer reopens PLAN under rule 11, citing the decision, with earlier batches still accepted. The amendment is made and reviewed as a PLAN repair (sequence C). No split is authorized or made here.
+
+### S4. Recovery transition table
+
+| Phase | Actor | PLAN | Accepted batches | Stopped batch | Later rows | K1b.8 / parent / K1c | `check-batches.py` | `--next` |
+|---|---|---|---|---|---|---|---|---|
+| 1 defect exposed | executor | `accepted` | `accepted` | `in-progress` → `in-review` + `blocker requested` (or `awaiting-decision`) | `queued` | unchanged | 0 errors | review K1b.n (blocker confirmation) |
+| 2–4 confirm, reopen, pause | reviewer (one commit) | `changes-requested`; `reopened` verdict + Reason; `reopened` in row | unchanged | `changes-requested` (`blocker confirmed`); records and artifact kept | `ready` → `queued` | K1b.8 `in-review` → `changes-requested`; K1c `queued` | 0 errors | repair PLAN |
+| 5 claim | executor | `in-progress` | unchanged | unchanged | `queued` | unchanged | 0 errors | continue PLAN (active claim) |
+| 6 submit | executor | `in-review` (rounds may return it to `changes-requested`) | unchanged | unchanged | `queued` | unchanged | 0 errors | review PLAN |
+| 7 re-accept | reviewer | `accepted` (new verdict) | unchanged, or named and reopened (rule 9) | unchanged | unchanged | unchanged | 0 errors | earliest repair |
+| 8–10 resume | executor, reviewer | `accepted` | `accepted` | `in-progress` → `in-review` → `accepted` | successor promoted | rule 2 | 0 errors | repair K1b.n, then claim K1b.n+1 |
+
+### S5. Regression controls
+
+`--self-test` now has **156** controls, up from 102 (none removed):
+
+| Group | Before | Now | Added |
+|---|---|---|---|
+| Real pack | 2 | 2 | — |
+| Lifecycle | 13 | 17 | 14–16: PLAN `changes-requested`, `in-progress` and `in-review` with K1b.1 and K1b.2 accepted and K1b.3 stopped; 17: PLAN re-accepted, `repair K1b.3` |
+| State | 43 | 59 | 16 `F2R` |
+| Sequences | — | 34 steps | A 10, B 12, C 7, D 5 |
+| Planning content | 25 | 25 | — |
+| Scope | 19 | 19 | — |
+
+The 16 `F2R` state controls:
+- **Positive (5):**
+  - a planning blocker during K1b.1;
+  - a paused owner decision kept during repair;
+  - a paused submission kept during repair;
+  - a README §8 amendment during K1b.7 after six acceptances.
+- **Negative (11):**
+  - a never-accepted PLAN with a non-queued batch;
+  - a fabricated `reopened` label;
+  - a reopening without a `reopened` verdict;
+  - a `reopened` verdict without the row label;
+  - a new claim during repair;
+  - a successor promoted before re-acceptance;
+  - the stopped batch repaired before PLAN;
+  - a PLAN repair and a batch claim at once;
+  - consolidation started during repair;
+  - consolidation accepted during repair;
+  - K1c ready during repair;
+  - a broken prerequisite chain hidden by a reopening.
+
+The four sequences rebuild a real tracker, linked reviews and batch files at every step. Each step must give 0 errors and the exact `--next` action:
+- **A, first extraction blocked:** claim, blocker with no records, confirmation and reopening, PLAN repair, re-acceptance, K1b.1 repair and acceptance, K1b.2 promoted.
+- **B, after two acceptances:** a blocker after partial work, one returned PLAN round, re-acceptance, K1b.3 resumed and accepted, K1b.4 promoted. Unaffected K1b.1 and K1b.2 evidence is checked byte-for-verdict at the reopening, re-acceptance and final steps.
+- **C, README §8 amendment during K1b.7:** an owner decision, then the reopening and amendment. All six earlier acceptances are verified after re-acceptance, and K1b.7 resumes.
+- **D, a `ready` successor paused:** returned to `queued`, then promoted again after re-acceptance.
+
+`--lifecycle` builds all 17 states as complete packs and runs the copied checker in each. In every state the plain check exits 0, `--next` agrees with the expected action, and the full self-test passes 156/156.
+
+### S6. Fault injection
+
+Each fault was applied, one at a time, to the checker inside a disposable copy of the pack and corpus, after confirming its anchor occurs exactly once. The real checker's sha256 was recorded before and verified `OK` after.
+
+| Fault | Exit | Detecting control(s) and reason |
+|---|---|---|
+| 1 the unconditional all-queued rule restored | 1 | 26 controls, e.g. lifecycle 14–16 and "F2R confirmed planning blocker during K1b.1": `state: K1b.1 is accepted but the subdivision planning is not accepted` |
+| 2 every non-accepted PLAN treated as reopened | 1 | "F2R initial planning", "F2R reopened verdict without the row label", "batch active before planning acceptance": no `state:` error |
+| 3 the prior-acceptance requirement removed | 1 | "F2R reopening label without a prior PLAN acceptance": no `reopen: PLAN` error |
+| 4 batch claim allowed during PLAN repair | 1 | "F2R new extraction claim", "F2R stopped batch repaired before PLAN", "F2R consolidation started": no `plan-repair:` error |
+| 5 premature successor promotion allowed | 1 | "F2R successor promoted before PLAN re-acceptance": no `plan-repair:` error. Another error appears, but it is not the expected diagnostic, so the control fails |
+| 6 the wrong batch resumed after PLAN acceptance | 1 | lifecycle 17 and sequences A step 6, B step 8, C step 6: `--next` gives `promote K1b.4` / `promote K1b.2` / `promote K1b.8` instead of the stopped batch's repair |
+
+No setup failure or exception was counted as a detection.
+
+### S7. Verification
+
+| Check | Result |
+|---|---|
+| `check-batches.py` | 0 errors |
+| `--next` | `continue PLAN (active claim)` before this commit; `review PLAN` after it |
+| `--self-test` | 156/156 |
+| `--lifecycle` | 17/17 states; each nested self-test 156/156 |
+| `--scope PLAN d066054 HEAD` | 0 errors |
+| `check-pack.py`, `--self-test` | 0 errors; pass (links and anchors) |
+| `--controls` on the unchanged GBS pilot | pass |
+| `check-records.py --corpus-hashes`, on the pilot, `--self-test` | pass, pass, 89/89 |
+| `check-protected.js` | 450 files, 0 problems |
+| `git diff --check`, `ppl-whitespace.sh` | clean |
+
+`git diff 29b5ca9` for `artifacts/K1`, the corpus, `CASES.md`, `DECISIONS.md`, `reviews/` and the top-level `prompts/` is empty. The earlier repairs are intact:
+- the consolidation scope controls still pass;
+- blocked submissions without records still pass;
+- never-accepted prerequisites are still rejected;
+- reopening still keeps unaffected acceptances;
+- the earliest repair still has priority;
+- fixtures are still independent of the live tracker (lifecycle 1–17 run the copied checker in generated packs);
+- the planning scope is still checked.
+
+### S8. Limitations and decisions for review
+
+1. The checker cannot tell when a verdict was written. "No batch verdict during a PLAN repair" (rule 11) is a review rule, checked by the PLAN reviewer, not a mechanical one.
+2. A real README §8 split adds batch rows. NESTED, the prompts and the scope table are part of that future PLAN amendment. Sequence C proves only that the reopening and amendment path is open while earlier work is accepted.
+3. **Decision for review:** a PLAN repair after reopening runs as a PLAN repair under the existing authorization (D-K1b-1). There is no new owner gate. A README §8 split still needs its own owner decision first, as before.
+4. **Decision for review:** reopening evidence uses the batch convention (`reopened` verdict with a Reason, after the latest acceptance, plus the row label). The re-review's own probe used a `changes-requested` verdict after the acceptance. Under this rule that state is rejected as an undocumented reopening.
+
+No owner decision is required.
+
+### S9. Re-review handoff
+
+> Re-review K1b subdivision planning repair 2 (PLAN reopening, re-review F2) under docs/superpowers/records/pathway-language/composition/K1b/REVIEW.md §6, against reviews/K1b/PLAN.md. Target: the repair commit on feat/ppl-composition-workstream; claim base d066054. Append the verdict to reviews/K1b/PLAN.md. Do not execute any batch.

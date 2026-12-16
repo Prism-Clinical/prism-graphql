@@ -103,7 +103,7 @@ Check each `## Blocker` field (EXECUTE §7) against the evidence. Reproduce the 
   - a method limitation: in the same commit, invalidate K1a (`accepted → changes-requested`, Composition REVIEW §6) and follow README §7;
   - an owner question: the executor's `D-K1b-n` row, with the batch `awaiting-decision`;
   - a source-hash failure: a corpus or manifest correction under Composition review, never a local hash edit;
-  - a planning defect: return PLAN for repair;
+  - a planning defect: reopen the accepted PLAN in the same commit (README §6 rule 11); if PLAN was never accepted, return it as an ordinary planning repair;
   - a defect in an accepted batch, found by K1b.8: reopen that batch under README §6 rule 9.
 - **Rejected.** Write `**Verdict — blocker rejected**`, give the reason the method or plan already covers the case, and set the row `changes-requested`. Replace `blocker requested`. The executor completes the batch in repair mode.
 - **Bounded repair of the submission.** Write `**Verdict — changes-requested**`, for example when evidence is missing or not reproducible. Replace `blocker requested`.
@@ -134,4 +134,4 @@ When the batch tracker's PLAN row is `in-review`, review the subdivision (no bat
 8. `check-batches.py`, `--self-test` and `--lifecycle` pass; `check-pack.py` and its `--self-test` pass; `--scope PLAN <claim base> <target>` passes; and at least one injected fault per checked invariant is caught (reuse or extend the self-test controls);
 9. the work-type rules (README §6.1), the blocker path (rule 6, §7) and dispatch (rule 1) give exactly one next action in every lifecycle state, and say explicitly where a state waits for a reviewer or the owner.
 
-Record the verdict in `reviews/K1b/PLAN.md`: append a new dated round and preserve the earlier ones. Then set the PLAN row. On acceptance, promote K1b.1 to `ready` (README §6 rule 2) and stop; do not execute it.
+Record the verdict in `reviews/K1b/PLAN.md`: append a new dated round and preserve the earlier ones. Then set the PLAN row. On a first acceptance, promote K1b.1 to `ready` (README §6 rule 2) and stop; do not execute it. On re-acceptance of a reopened PLAN, follow README §6 rule 11: name any accepted batch the amendment invalidates and reopen it under rule 9 (keep the others accepted), then stop. Dispatch resumes the stopped batch. A PLAN repair round under reopening also checks that the batch history is unchanged, and that no row became `ready` or `in-progress`.
