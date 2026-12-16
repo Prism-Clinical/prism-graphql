@@ -42,3 +42,19 @@ prompts/K5 step 4 requires a fault per claimed H-requirement caught by a behavio
 ## Handoff
 
 No new owner decision is required for these planning repairs. Preserve OD-K-1, D-R7-5(a), earlier review history and C3. Repair PLAN only under EXECUTE §9. Return it to in-review for an independent re-review before any K0 work.
+
+## Independent re-review — 2026-12-15
+
+**Accepted** at `a19f27985935fcdd1345fc4e544eeabcc8b92a93`. Repair base `a007c99a`, original plan `9f2a95f`, main `6a7be52`. I inspected the scoped repair diff and [repair evidence](../artifacts/PLAN-repair.md) against the original findings and REVIEW §7. The prior review was preserved. No blocking finding remains.
+
+- **F1 resolved.** Promotion uses prerequisites and start gates only. K2 can prepare its selection, then needs approval before acceptance. Unraised K0 exceptions do not block the start. Partial gates restrict the dependent work and K9's owner choice follows acceptance. I checked the decision table, tracker, protocols and prompts against the gate scenarios.
+- **F2 resolved.** K0 separates pinned historical verification from current candidate checks. I independently tested this boundary in two disposable clones on Node 24.12.0 using installed dependencies. The candidate with the package README line 34 status edit passed typecheck and build. The separate clean historical checkout at the R9 merge ran 162 calls with six explained differences, zero stale explanations and zero problems, and stayed clean. The historical guards are intact.
+- **F3 resolved.** K2 now discloses expected coverage before selection. I walked through a declined companion, one refused example, preview-only questions, a single eligible query and upstream skips. K5–K7 require evidence for missing demonstrations, K8 carries gaps forward and only exercised cases support capability claims. A skip requires independent review.
+- **F4 resolved.** SPEC §8.2 and K5 now distinguish behavior mutations, verification controls and positive controls. A protected change must trip the guard. Failed builds must stop comparison. A wrong behavioral result must fail independently of the guard.
+- **Optional improvements resolved.** The review index is authorized, visible active claims prevent a second claim, and self-tests work after promotion.
+
+The planning check and full self-test passed, including 18 mutations, the gate scenarios and post-promotion check. I also simulated PLAN accepted and K0 ready in the disposable candidate and reran the ordinary checker and self-test successfully. The repair stayed inside composition and git diff --check passed. No change to the K3/K4 prediction boundary or owner authority was needed.
+
+The supplemental F2 demonstration uses GNU-style sed -i. On macOS use a portable replacement for that scratch edit. I tested the isolation directly rather than running the full shell demonstration or repeating the executor's Node 22/24 suites. K0 still owns the executable baseline and its controls.
+
+K0 is the sole ready slice. No execution, decision reconciliation, example selection or clinical approval occurred in this review. C3 remains independent.
