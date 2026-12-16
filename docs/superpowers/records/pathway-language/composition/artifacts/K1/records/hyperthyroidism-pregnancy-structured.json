@@ -1,0 +1,7574 @@
+{
+ "schema": "k1-records/2",
+ "protocol": "PROTOCOL.md r2",
+ "idPrefix": "THY",
+ "source": {
+  "file": "hyperthyroidism-pregnancy-structured.txt",
+  "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737"
+ },
+ "coverage": [
+  {
+   "lines": [
+    1,
+    13
+   ],
+   "disposition": "excluded",
+   "reason": "title-metadata",
+   "note": "document banner and metadata block (title, category, version, date, author, guideline source, evidence grade)"
+  },
+  {
+   "lines": [
+    14,
+    84
+   ],
+   "disposition": "excluded",
+   "reason": "terminology-reference",
+   "note": "condition, medication, lab and procedure code tables (ICD-10, SNOMED, RxNorm, LOINC, CPT)"
+  },
+  {
+   "lines": [
+    85,
+    134
+   ],
+   "disposition": "analyzed"
+  },
+  {
+   "lines": [
+    135,
+    246
+   ],
+   "disposition": "analyzed"
+  },
+  {
+   "lines": [
+    247,
+    251
+   ],
+   "disposition": "analyzed"
+  },
+  {
+   "lines": [
+    252,
+    256
+   ],
+   "disposition": "excluded",
+   "reason": "background",
+   "note": "pathophysiology: pregnancy thyroid physiology and placental transfer; 'can treat' / 'may cause' describe drug effects, not care instructions"
+  },
+  {
+   "lines": [
+    257,
+    268
+   ],
+   "disposition": "analyzed"
+  },
+  {
+   "lines": [
+    269,
+    275
+   ],
+   "disposition": "analyzed"
+  },
+  {
+   "lines": [
+    276,
+    282
+   ],
+   "disposition": "analyzed"
+  },
+  {
+   "lines": [
+    283,
+    287
+   ],
+   "disposition": "analyzed"
+  },
+  {
+   "lines": [
+    288,
+    292
+   ],
+   "disposition": "analyzed"
+  },
+  {
+   "lines": [
+    293,
+    299
+   ],
+   "disposition": "analyzed"
+  },
+  {
+   "lines": [
+    300,
+    304
+   ],
+   "disposition": "analyzed"
+  },
+  {
+   "lines": [
+    305,
+    307
+   ],
+   "disposition": "analyzed"
+  },
+  {
+   "lines": [
+    308,
+    318
+   ],
+   "disposition": "excluded",
+   "reason": "reference-list",
+   "note": "bibliography (five references)"
+  },
+  {
+   "lines": [
+    319,
+    321
+   ],
+   "disposition": "excluded",
+   "reason": "title-metadata",
+   "note": "end-of-document banner"
+  }
+ ],
+ "groups": [
+  {
+   "id": "THY-G01",
+   "shared": [],
+   "note": "line 141: three trimester TSH ranges (INT-001)"
+  },
+  {
+   "id": "THY-G02",
+   "shared": [
+    {
+     "lines": [
+      146,
+      146
+     ],
+     "excerpt": "if TSH suppressed"
+    }
+   ],
+   "note": "line 149: free T4 or total T4 x1.5 alternatives (INT-002)"
+  },
+  {
+   "id": "THY-G03",
+   "shared": [],
+   "note": "line 150: TRAb-positive / TRAb-negative clauses and the treatment requirement"
+  },
+  {
+   "id": "THY-G04",
+   "shared": [
+    {
+     "lines": [
+      154,
+      154
+     ],
+     "excerpt": "during first trimester"
+    }
+   ],
+   "note": "line 159: PTU dose by severity (INT-003)"
+  },
+  {
+   "id": "THY-G05",
+   "shared": [],
+   "note": "line 176: titration and stable testing intervals (INT-005)"
+  },
+  {
+   "id": "THY-G06",
+   "shared": [],
+   "note": "line 177: free T4 target and TSH normalization clauses"
+  },
+  {
+   "id": "THY-G07",
+   "shared": [
+    {
+     "lines": [
+      181,
+      181
+     ],
+     "excerpt": "Graves' disease patients"
+    }
+   ],
+   "note": "line 183: TRAb check schedule (INT-006)"
+  },
+  {
+   "id": "THY-G08",
+   "shared": [],
+   "note": "line 184: TRAb threshold definition and surveillance requirement"
+  },
+  {
+   "id": "THY-G09",
+   "shared": [
+    {
+     "lines": [
+      198,
+      198
+     ],
+     "excerpt": "TRAb-negative thyrotoxicosis with hyperemesis"
+    }
+   ],
+   "note": "line 198: explanation and its 'no treatment needed' parenthetical"
+  },
+  {
+   "id": "THY-G10",
+   "shared": [
+    {
+     "lines": [
+      212,
+      212
+     ],
+     "excerpt": "Thyroid storm"
+    }
+   ],
+   "note": "line 215: thyroid storm protocol actions (INT-010)"
+  },
+  {
+   "id": "THY-G11",
+   "shared": [],
+   "note": "line 250: PTU then methimazole sentence"
+  },
+  {
+   "id": "THY-G12",
+   "shared": [
+    {
+     "lines": [
+      270,
+      270
+     ],
+     "excerpt": "when laboratory-specific ranges are unavailable"
+    }
+   ],
+   "note": "line 270: practical trimester TSH ranges"
+  },
+  {
+   "id": "THY-G13",
+   "shared": [],
+   "note": "line 272: subclinical hyperthyroidism definition and no-treatment clause"
+  },
+  {
+   "id": "THY-G14",
+   "shared": [],
+   "note": "line 274: Graves' disease vs GTT management sentence"
+  },
+  {
+   "id": "THY-G15",
+   "shared": [],
+   "note": "line 274: TRAb testing sentence"
+  },
+  {
+   "id": "THY-G16",
+   "shared": [],
+   "note": "line 277: PTU dosing by severity"
+  },
+  {
+   "id": "THY-G17",
+   "shared": [
+    {
+     "lines": [
+      291,
+      291
+     ],
+     "excerpt": "at-risk neonates"
+    }
+   ],
+   "note": "line 291: neonatal testing protocol"
+  },
+  {
+   "id": "THY-G18",
+   "shared": [
+    {
+     "lines": [
+      294,
+      294
+     ],
+     "excerpt": "Thyroid storm in pregnancy"
+    }
+   ],
+   "note": "line 296: emergency treatment list"
+  },
+  {
+   "id": "THY-G19",
+   "shared": [],
+   "note": "line 296: delivery during thyroid storm sentence; the dash clause's scope is open (THY-R117)"
+  },
+  {
+   "id": "THY-G20",
+   "shared": [
+    {
+     "lines": [
+      300,
+      300
+     ],
+     "excerpt": "POSTPARTUM"
+    }
+   ],
+   "note": "line 303: differentiation sentence and its 'requires treatment' parenthetical"
+  },
+  {
+   "id": "THY-G21",
+   "shared": [
+    {
+     "lines": [
+      306,
+      306
+     ],
+     "excerpt": "with breastfeeding"
+    }
+   ],
+   "note": "line 306: PTU and methimazole compatibility"
+  }
+ ],
+ "requirements": [
+  {
+   "id": "THY-R001",
+   "section": {
+    "line": 86,
+    "heading": "GOAL-001:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     87,
+     88
+    ],
+    "excerpt": "Description: Maintain maternal free T4 at upper limit of trimester-specific normal range Target Value: Free T4 at 90-100% of upper limit"
+   },
+   "statement": "Maintain maternal free T4 at the upper limit of the trimester-specific normal range (target value: free T4 at 90-100% of upper limit).",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [],
+   "actionTiming": {
+    "text": "Target Days: Throughout pregnancy",
+    "source": {
+     "lines": [
+      89,
+      89
+     ],
+     "excerpt": "Target Days: Throughout pregnancy"
+    }
+   },
+   "patterns": [
+    "temporal-conditions"
+   ],
+   "relations": [],
+   "notes": "GOAL-001. 'Priority: HIGH' (line 90) is an entry attribute, not a §4 cue."
+  },
+  {
+   "id": "THY-R002",
+   "section": {
+    "line": 93,
+    "heading": "GOAL-002:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     94,
+     95
+    ],
+    "excerpt": "Description: Prevent maternal thyroid storm during pregnancy and delivery Target Value: No thyroid storm events"
+   },
+   "statement": "Prevent maternal thyroid storm during pregnancy and delivery (target value: no thyroid storm events).",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [],
+   "actionTiming": {
+    "text": "Target Days: Throughout pregnancy and immediate postpartum",
+    "source": {
+     "lines": [
+      96,
+      96
+     ],
+     "excerpt": "Target Days: Throughout pregnancy and immediate postpartum"
+    }
+   },
+   "patterns": [
+    "temporal-conditions"
+   ],
+   "relations": [],
+   "notes": "GOAL-002. The Description says 'during pregnancy and delivery'; Target Days say 'throughout pregnancy and immediate postpartum'. Both are kept as stated; they are action timing, not conditions."
+  },
+  {
+   "id": "THY-R003",
+   "section": {
+    "line": 100,
+    "heading": "GOAL-003:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     101,
+     102
+    ],
+    "excerpt": "Description: Identify and monitor fetuses at risk for thyrotoxicosis Target Value: TRAb monitoring per protocol"
+   },
+   "statement": "Identify and monitor fetuses at risk for thyrotoxicosis (target value: TRAb monitoring per protocol).",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "fetuses at risk for thyrotoxicosis",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       101,
+       101
+      ],
+      "excerpt": "fetuses at risk for thyrotoxicosis"
+     }
+    }
+   ],
+   "actionTiming": {
+    "text": "18-22 weeks initial",
+    "source": {
+     "lines": [
+      103,
+      103
+     ],
+     "excerpt": "18-22 weeks initial"
+    }
+   },
+   "patterns": [
+    "temporal-conditions",
+    "repeated-assessment",
+    "other"
+   ],
+   "other": [
+    {
+     "label": "other-subject",
+     "description": "action concerns the fetus, not the pregnant patient"
+    }
+   ],
+   "relations": [],
+   "notes": "GOAL-003."
+  },
+  {
+   "id": "THY-R004",
+   "section": {
+    "line": 100,
+    "heading": "GOAL-003:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     101,
+     101
+    ],
+    "excerpt": "Identify and monitor fetuses at risk for thyrotoxicosis"
+   },
+   "statement": "The source does not state which fetuses are 'at risk for thyrotoxicosis'; it names them as the population to identify and monitor without defining the category.",
+   "modality": "unspecified",
+   "modalityCue": null,
+   "provenance": "unstated-clinical",
+   "conditions": [],
+   "patterns": [
+    "missing-source-information"
+   ],
+   "relations": [
+    {
+     "type": "about",
+     "target": "THY-R003"
+    },
+    {
+     "type": "about",
+     "target": "THY-R005"
+    },
+    {
+     "type": "about",
+     "target": "THY-R006"
+    }
+   ],
+   "notes": "Omission trigger (b), PROTOCOL §7.15. Line 184 defines 'high fetal risk' (TRAb >3x upper limit), a differently worded category; the source does not link the two."
+  },
+  {
+   "id": "THY-R005",
+   "section": {
+    "line": 100,
+    "heading": "GOAL-003:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     102,
+     102
+    ],
+    "excerpt": "monthly ultrasound if elevated"
+   },
+   "statement": "Monthly ultrasound if elevated (GOAL-003 target value).",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "TRAb elevated",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "interpretation",
+     "source": {
+      "lines": [
+       102,
+       102
+      ],
+      "excerpt": "if elevated"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "fetuses at risk for thyrotoxicosis",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "interpretation",
+     "source": {
+      "lines": [
+       101,
+       101
+      ],
+      "excerpt": "fetuses at risk for thyrotoxicosis"
+     }
+    }
+   ],
+   "logic": "c1 and c2",
+   "actionTiming": {
+    "text": "monthly",
+    "source": {
+     "lines": [
+      102,
+      102
+     ],
+     "excerpt": "monthly ultrasound"
+    }
+   },
+   "patterns": [
+    "conjunctions-alternatives",
+    "temporal-conditions",
+    "repeated-assessment",
+    "other"
+   ],
+   "other": [
+    {
+     "label": "other-subject",
+     "description": "action concerns the fetus, not the pregnant patient"
+    }
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R003"
+    }
+   ],
+   "notes": "c1: 'elevated' is read as TRAb, the only measurement named in the same target value (one candidate, §11). Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11)."
+  },
+  {
+   "id": "THY-R006",
+   "section": {
+    "line": 100,
+    "heading": "GOAL-003:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     103,
+     103
+    ],
+    "excerpt": "28-32 weeks if high TRAb"
+   },
+   "statement": "Target days: 28-32 weeks if high TRAb (GOAL-003 identification and monitoring).",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "high TRAb",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       103,
+       103
+      ],
+      "excerpt": "if high TRAb"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "fetuses at risk for thyrotoxicosis",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "interpretation",
+     "source": {
+      "lines": [
+       101,
+       101
+      ],
+      "excerpt": "fetuses at risk for thyrotoxicosis"
+     }
+    }
+   ],
+   "logic": "c1 and c2",
+   "actionTiming": {
+    "text": "28-32 weeks",
+    "source": {
+     "lines": [
+      103,
+      103
+     ],
+     "excerpt": "28-32 weeks"
+    }
+   },
+   "patterns": [
+    "conjunctions-alternatives",
+    "temporal-conditions",
+    "repeated-assessment",
+    "other"
+   ],
+   "other": [
+    {
+     "label": "other-subject",
+     "description": "action concerns the fetus, not the pregnant patient"
+    }
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R003"
+    }
+   ],
+   "notes": "Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11)."
+  },
+  {
+   "id": "THY-R007",
+   "section": {
+    "line": 107,
+    "heading": "GOAL-004:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     108,
+     109
+    ],
+    "excerpt": "Description: Transition from PTU to methimazole to minimize hepatotoxicity Target Value: Complete transition by 16 weeks gestation"
+   },
+   "statement": "Transition from PTU to methimazole to minimize hepatotoxicity; complete the transition by 16 weeks gestation.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [],
+   "actionTiming": {
+    "text": "Target Days: 12-16 weeks gestation",
+    "source": {
+     "lines": [
+      110,
+      110
+     ],
+     "excerpt": "Target Days: 12-16 weeks gestation"
+    }
+   },
+   "patterns": [
+    "temporal-conditions",
+    "conflicting-recommendations"
+   ],
+   "relations": [],
+   "notes": "GOAL-004."
+  },
+  {
+   "id": "THY-R008",
+   "section": {
+    "line": 107,
+    "heading": "GOAL-004:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     112,
+     112
+    ],
+    "excerpt": "methimazole preferred after organogenesis"
+   },
+   "statement": "Methimazole is preferred after organogenesis.",
+   "modality": "recommended",
+   "modalityCue": "preferred",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "after organogenesis",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       112,
+       112
+      ],
+      "excerpt": "after organogenesis"
+     }
+    }
+   ],
+   "patterns": [
+    "temporal-conditions"
+   ],
+   "relations": [],
+   "notes": "Guideline field of GOAL-004; 'PTU hepatotoxicity can be fatal' is rationale."
+  },
+  {
+   "id": "THY-R009",
+   "section": {
+    "line": 114,
+    "heading": "GOAL-005:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     115,
+     116
+    ],
+    "excerpt": "Description: Screen and manage at-risk neonates for thyrotoxicosis Target Value: Cord blood TRAb, TSH/T4 at days 3-7 and 10-14"
+   },
+   "statement": "Screen and manage at-risk neonates for thyrotoxicosis (target value: cord blood TRAb, TSH/T4 at days 3-7 and 10-14).",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "at-risk neonates",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       115,
+       115
+      ],
+      "excerpt": "at-risk neonates"
+     }
+    }
+   ],
+   "actionTiming": {
+    "text": "Target Days: Birth through 14 days",
+    "source": {
+     "lines": [
+      117,
+      117
+     ],
+     "excerpt": "Target Days: Birth through 14 days"
+    }
+   },
+   "patterns": [
+    "temporal-conditions",
+    "repeated-assessment",
+    "other"
+   ],
+   "other": [
+    {
+     "label": "other-subject",
+     "description": "action concerns the neonate/infant, not the pregnant patient"
+    }
+   ],
+   "relations": [],
+   "notes": "GOAL-005."
+  },
+  {
+   "id": "THY-R010",
+   "section": {
+    "line": 114,
+    "heading": "GOAL-005:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     115,
+     115
+    ],
+    "excerpt": "Screen and manage at-risk neonates for thyrotoxicosis"
+   },
+   "statement": "The source does not state which neonates or infants are 'at-risk'; it uses 'at-risk neonates' (lines 115, 291) and 'at-risk infants' (line 220) as the population for neonatal thyroid screening without defining the category.",
+   "modality": "unspecified",
+   "modalityCue": null,
+   "provenance": "unstated-clinical",
+   "conditions": [],
+   "patterns": [
+    "missing-source-information"
+   ],
+   "relations": [
+    {
+     "type": "about",
+     "target": "THY-R009"
+    },
+    {
+     "type": "about",
+     "target": "THY-R065"
+    },
+    {
+     "type": "about",
+     "target": "THY-R067"
+    },
+    {
+     "type": "about",
+     "target": "THY-R068"
+    },
+    {
+     "type": "about",
+     "target": "THY-R108"
+    },
+    {
+     "type": "about",
+     "target": "THY-R109"
+    },
+    {
+     "type": "about",
+     "target": "THY-R110"
+    }
+   ],
+   "notes": "Omission trigger (b), PROTOCOL §7.15 (the pilot's 'at-risk infants' example). Line 289 gives incidence among infants of TRAb-positive mothers (background), not a definition."
+  },
+  {
+   "id": "THY-R011",
+   "section": {
+    "line": 121,
+    "heading": "GOAL-006:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     122,
+     123
+    ],
+    "excerpt": "Description: Achieve euthyroid state before conception or early pregnancy Target Value: TSH within trimester-specific range"
+   },
+   "statement": "Achieve a euthyroid state before conception or early pregnancy (target value: TSH within trimester-specific range).",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [],
+   "actionTiming": {
+    "text": "Target Days: Preconception or first trimester",
+    "source": {
+     "lines": [
+      124,
+      124
+     ],
+     "excerpt": "Target Days: Preconception or first trimester"
+    }
+   },
+   "patterns": [
+    "temporal-conditions"
+   ],
+   "relations": [],
+   "notes": "GOAL-006."
+  },
+  {
+   "id": "THY-R012",
+   "section": {
+    "line": 128,
+    "heading": "GOAL-007:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     129,
+     130
+    ],
+    "excerpt": "Description: Reassess and adjust therapy postpartum for immune rebound Target Value: Thyroid function testing at 6-12 weeks postpartum"
+   },
+   "statement": "Reassess and adjust therapy postpartum for immune rebound (target value: thyroid function testing at 6-12 weeks postpartum).",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [],
+   "actionTiming": {
+    "text": "Target Days: 42-84 days postpartum",
+    "source": {
+     "lines": [
+      131,
+      131
+     ],
+     "excerpt": "Target Days: 42-84 days postpartum"
+    }
+   },
+   "patterns": [
+    "temporal-conditions"
+   ],
+   "relations": [],
+   "notes": "GOAL-007."
+  },
+  {
+   "id": "THY-R013",
+   "section": {
+    "line": 136,
+    "heading": "INT-001:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     138,
+     138
+    ],
+    "excerpt": "Description: TSH screening with trimester-specific reference ranges"
+   },
+   "statement": "TSH screening with trimester-specific reference ranges.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [],
+   "actionTiming": {
+    "text": "Schedule Days: 0",
+    "source": {
+     "lines": [
+      140,
+      140
+     ],
+     "excerpt": "Schedule Days: 0"
+    }
+   },
+   "patterns": [
+    "temporal-conditions",
+    "other"
+   ],
+   "other": [
+    {
+     "label": "procedure-specification",
+     "description": "the requirement fixes how the TSH result is interpreted (reference range), not whether to test"
+    }
+   ],
+   "relations": [],
+   "notes": "INT-001. 'Schedule Days' gives no reference day (anchor unstated); kept as source words."
+  },
+  {
+   "id": "THY-R014",
+   "section": {
+    "line": 136,
+    "heading": "INT-001:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     141,
+     141
+    ],
+    "excerpt": "First trimester 0.1-2.5 mU/L"
+   },
+   "statement": "TSH reference range: First trimester 0.1-2.5 mU/L.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "first trimester",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       141,
+       141
+      ],
+      "excerpt": "First trimester"
+     }
+    }
+   ],
+   "patterns": [
+    "temporal-conditions",
+    "other"
+   ],
+   "other": [
+    {
+     "label": "procedure-specification",
+     "description": "the requirement fixes how the TSH result is interpreted (reference range), not whether to test"
+    }
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R013"
+    }
+   ],
+   "group": "THY-G01",
+   "notes": "One of three trimester values listed without a cue word (instructed, §4); split by condition (§5.1)."
+  },
+  {
+   "id": "THY-R015",
+   "section": {
+    "line": 136,
+    "heading": "INT-001:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     141,
+     141
+    ],
+    "excerpt": "second 0.2-3.0 mU/L"
+   },
+   "statement": "TSH reference range: second 0.2-3.0 mU/L.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "second (trimester)",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       141,
+       141
+      ],
+      "excerpt": "second"
+     }
+    }
+   ],
+   "patterns": [
+    "temporal-conditions",
+    "other"
+   ],
+   "other": [
+    {
+     "label": "procedure-specification",
+     "description": "the requirement fixes how the TSH result is interpreted (reference range), not whether to test"
+    }
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R013"
+    }
+   ],
+   "group": "THY-G01",
+   "notes": "One of three trimester values listed without a cue word (instructed, §4); split by condition (§5.1)."
+  },
+  {
+   "id": "THY-R016",
+   "section": {
+    "line": 136,
+    "heading": "INT-001:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     141,
+     141
+    ],
+    "excerpt": "third 0.3-3.5 mU/L"
+   },
+   "statement": "TSH reference range: third 0.3-3.5 mU/L.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "third (trimester)",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       141,
+       141
+      ],
+      "excerpt": "third"
+     }
+    }
+   ],
+   "patterns": [
+    "temporal-conditions",
+    "other"
+   ],
+   "other": [
+    {
+     "label": "procedure-specification",
+     "description": "the requirement fixes how the TSH result is interpreted (reference range), not whether to test"
+    }
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R013"
+    }
+   ],
+   "group": "THY-G01",
+   "notes": "One of three trimester values listed without a cue word (instructed, §4); split by condition (§5.1)."
+  },
+  {
+   "id": "THY-R017",
+   "section": {
+    "line": 136,
+    "heading": "INT-001:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     141,
+     141
+    ],
+    "excerpt": "Screen all high-risk women at first prenatal visit"
+   },
+   "statement": "Screen all high-risk women at the first prenatal visit.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "high-risk women",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       141,
+       141
+      ],
+      "excerpt": "high-risk women"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "at first prenatal visit",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       141,
+       141
+      ],
+      "excerpt": "at first prenatal visit"
+     }
+    }
+   ],
+   "logic": "c1 and c2",
+   "patterns": [
+    "conjunctions-alternatives",
+    "temporal-conditions"
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R013"
+    }
+   ]
+  },
+  {
+   "id": "THY-R018",
+   "section": {
+    "line": 136,
+    "heading": "INT-001:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     142,
+     142
+    ],
+    "excerpt": "ATA 2017 recommends aggressive case-finding vs universal screening"
+   },
+   "statement": "ATA 2017 recommends aggressive case-finding vs universal screening.",
+   "modality": "recommended",
+   "modalityCue": "recommends",
+   "provenance": "explicit",
+   "conditions": [],
+   "patterns": [],
+   "relations": [],
+   "notes": "Guideline field of INT-001; a current recommendation attributed to a guideline (not a historical change, §2)."
+  },
+  {
+   "id": "THY-R019",
+   "section": {
+    "line": 144,
+    "heading": "INT-002:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     146,
+     146
+    ],
+    "excerpt": "Description: Confirmatory testing with free T4 and TRAb if TSH suppressed"
+   },
+   "statement": "Confirmatory testing with free T4 and TRAb if TSH suppressed.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "TSH suppressed",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       146,
+       146
+      ],
+      "excerpt": "if TSH suppressed"
+     }
+    }
+   ],
+   "actionTiming": {
+    "text": "Schedule Days: 0",
+    "source": {
+     "lines": [
+      148,
+      148
+     ],
+     "excerpt": "Schedule Days: 0"
+    }
+   },
+   "patterns": [
+    "temporal-conditions"
+   ],
+   "relations": [],
+   "notes": "INT-002."
+  },
+  {
+   "id": "THY-R020",
+   "section": {
+    "line": 144,
+    "heading": "INT-002:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     149,
+     149
+    ],
+    "excerpt": "Obtain free T4"
+   },
+   "statement": "Obtain free T4 (alternative: total T4 x1.5).",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "TSH suppressed",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "interpretation",
+     "source": {
+      "lines": [
+       146,
+       146
+      ],
+      "excerpt": "if TSH suppressed"
+     }
+    }
+   ],
+   "patterns": [
+    "alternative-recommendations"
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R019"
+    }
+   ],
+   "group": "THY-G02",
+   "notes": "Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11)."
+  },
+  {
+   "id": "THY-R021",
+   "section": {
+    "line": 144,
+    "heading": "INT-002:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     149,
+     149
+    ],
+    "excerpt": "or total T4 x1.5"
+   },
+   "statement": "Alternatively obtain total T4 x1.5.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "TSH suppressed",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "interpretation",
+     "source": {
+      "lines": [
+       146,
+       146
+      ],
+      "excerpt": "if TSH suppressed"
+     }
+    }
+   ],
+   "patterns": [
+    "alternative-recommendations"
+   ],
+   "relations": [
+    {
+     "type": "alternative-to",
+     "target": "THY-R020"
+    },
+    {
+     "type": "refines",
+     "target": "THY-R019"
+    }
+   ],
+   "group": "THY-G02",
+   "notes": "Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11)."
+  },
+  {
+   "id": "THY-R022",
+   "section": {
+    "line": 144,
+    "heading": "INT-002:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     149,
+     149
+    ],
+    "excerpt": "Check TRAb to differentiate Graves' from gestational thyrotoxicosis"
+   },
+   "statement": "Check TRAb to differentiate Graves' from gestational thyrotoxicosis.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "TSH suppressed",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "interpretation",
+     "source": {
+      "lines": [
+       146,
+       146
+      ],
+      "excerpt": "if TSH suppressed"
+     }
+    }
+   ],
+   "patterns": [],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R019"
+    }
+   ],
+   "notes": "Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11)."
+  },
+  {
+   "id": "THY-R023",
+   "section": {
+    "line": 144,
+    "heading": "INT-002:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     150,
+     150
+    ],
+    "excerpt": "TRAb-positive indicates Graves' disease"
+   },
+   "statement": "TRAb-positive indicates Graves' disease.",
+   "modality": "definitional",
+   "modalityCue": "indicates",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "TRAb-positive",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       150,
+       150
+      ],
+      "excerpt": "TRAb-positive"
+     }
+    }
+   ],
+   "patterns": [],
+   "relations": [],
+   "group": "THY-G03"
+  },
+  {
+   "id": "THY-R024",
+   "section": {
+    "line": 144,
+    "heading": "INT-002:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     150,
+     150
+    ],
+    "excerpt": "Graves' disease requiring treatment"
+   },
+   "statement": "Graves' disease requires treatment.",
+   "modality": "required",
+   "modalityCue": "requiring",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "Graves' disease",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       150,
+       150
+      ],
+      "excerpt": "Graves' disease"
+     }
+    }
+   ],
+   "patterns": [],
+   "relations": [],
+   "group": "THY-G03",
+   "notes": "Same clause as the preceding definition record; split because the modality differs (§5.1)."
+  },
+  {
+   "id": "THY-R025",
+   "section": {
+    "line": 144,
+    "heading": "INT-002:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     150,
+     150
+    ],
+    "excerpt": "TRAb-negative suggests gestational thyrotoxicosis"
+   },
+   "statement": "TRAb-negative suggests gestational thyrotoxicosis.",
+   "modality": "definitional",
+   "modalityCue": "suggests",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "TRAb-negative",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       150,
+       150
+      ],
+      "excerpt": "TRAb-negative"
+     }
+    }
+   ],
+   "patterns": [],
+   "relations": [],
+   "group": "THY-G03",
+   "notes": "Cue 'suggests' is not in the §4 table; closest listed synonym 'indicates' (definitional). Reported in the batch artifact."
+  },
+  {
+   "id": "THY-R026",
+   "section": {
+    "line": 152,
+    "heading": "INT-003:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     154,
+     157
+    ],
+    "excerpt": "Description: Propylthiouracil first-line therapy during first trimester Medication Code: 198175 Dosage: 50-300mg Frequency: TID"
+   },
+   "statement": "Propylthiouracil (PTU) is first-line therapy during the first trimester: 50-300mg TID.",
+   "modality": "recommended",
+   "modalityCue": "first-line",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "during first trimester",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       154,
+       154
+      ],
+      "excerpt": "during first trimester"
+     }
+    }
+   ],
+   "actionTiming": {
+    "text": "Schedule Days: 0-112",
+    "source": {
+     "lines": [
+      158,
+      158
+     ],
+     "excerpt": "Schedule Days: 0-112"
+    }
+   },
+   "patterns": [
+    "temporal-conditions"
+   ],
+   "relations": [],
+   "notes": "INT-003."
+  },
+  {
+   "id": "THY-R027",
+   "section": {
+    "line": 152,
+    "heading": "INT-003:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     159,
+     159
+    ],
+    "excerpt": "Mild disease 50-100mg TID"
+   },
+   "statement": "PTU dose: Mild disease 50-100mg TID.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "mild disease",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       159,
+       159
+      ],
+      "excerpt": "Mild disease"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "during first trimester",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "interpretation",
+     "source": {
+      "lines": [
+       154,
+       154
+      ],
+      "excerpt": "during first trimester"
+     }
+    }
+   ],
+   "logic": "c1 and c2",
+   "patterns": [
+    "conjunctions-alternatives",
+    "temporal-conditions"
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R026"
+    }
+   ],
+   "group": "THY-G04",
+   "notes": "Dose by severity: one action under different conditions, split (§5.1). Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11)."
+  },
+  {
+   "id": "THY-R028",
+   "section": {
+    "line": 152,
+    "heading": "INT-003:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     159,
+     159
+    ],
+    "excerpt": "moderate 100-150mg TID"
+   },
+   "statement": "PTU dose: moderate 100-150mg TID.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "moderate (disease)",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       159,
+       159
+      ],
+      "excerpt": "moderate"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "during first trimester",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "interpretation",
+     "source": {
+      "lines": [
+       154,
+       154
+      ],
+      "excerpt": "during first trimester"
+     }
+    }
+   ],
+   "logic": "c1 and c2",
+   "patterns": [
+    "conjunctions-alternatives",
+    "temporal-conditions"
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R026"
+    }
+   ],
+   "group": "THY-G04",
+   "notes": "Dose by severity: one action under different conditions, split (§5.1). Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11)."
+  },
+  {
+   "id": "THY-R029",
+   "section": {
+    "line": 152,
+    "heading": "INT-003:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     159,
+     159
+    ],
+    "excerpt": "severe 200-300mg TID (max 450mg/day)"
+   },
+   "statement": "PTU dose: severe 200-300mg TID (max 450mg/day).",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "severe (disease)",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       159,
+       159
+      ],
+      "excerpt": "severe"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "during first trimester",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "interpretation",
+     "source": {
+      "lines": [
+       154,
+       154
+      ],
+      "excerpt": "during first trimester"
+     }
+    }
+   ],
+   "logic": "c1 and c2",
+   "patterns": [
+    "conjunctions-alternatives",
+    "temporal-conditions"
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R026"
+    }
+   ],
+   "group": "THY-G04",
+   "notes": "Dose by severity: one action under different conditions, split (§5.1). Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11)."
+  },
+  {
+   "id": "THY-R030",
+   "section": {
+    "line": 152,
+    "heading": "INT-003:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     159,
+     159
+    ],
+    "excerpt": "Dose to maintain free T4 at upper normal limit"
+   },
+   "statement": "Dose (PTU) to maintain free T4 at the upper normal limit.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "during first trimester",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "interpretation",
+     "source": {
+      "lines": [
+       154,
+       154
+      ],
+      "excerpt": "during first trimester"
+     }
+    }
+   ],
+   "patterns": [
+    "temporal-conditions"
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R026"
+    }
+   ],
+   "notes": "Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11)."
+  },
+  {
+   "id": "THY-R031",
+   "section": {
+    "line": 152,
+    "heading": "INT-003:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     160,
+     160
+    ],
+    "excerpt": "PTU preferred over methimazole in first trimester"
+   },
+   "statement": "PTU is preferred over methimazole in the first trimester.",
+   "modality": "recommended",
+   "modalityCue": "preferred",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "in first trimester",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       160,
+       160
+      ],
+      "excerpt": "in first trimester"
+     }
+    }
+   ],
+   "patterns": [
+    "temporal-conditions"
+   ],
+   "relations": [
+    {
+     "type": "restates",
+     "target": "THY-R026"
+    }
+   ],
+   "notes": "Guideline field of INT-003; the embryopathy clause is rationale."
+  },
+  {
+   "id": "THY-R032",
+   "section": {
+    "line": 162,
+    "heading": "INT-004:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     164,
+     167
+    ],
+    "excerpt": "Description: Methimazole therapy after first trimester Medication Code: 197942 Dosage: 5-15mg Frequency: QD"
+   },
+   "statement": "Methimazole therapy after the first trimester: 5-15mg QD.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "after first trimester",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       164,
+       164
+      ],
+      "excerpt": "after first trimester"
+     }
+    }
+   ],
+   "actionTiming": {
+    "text": "Schedule Days: 84-280",
+    "source": {
+     "lines": [
+      168,
+      168
+     ],
+     "excerpt": "Schedule Days: 84-280"
+    }
+   },
+   "patterns": [
+    "temporal-conditions"
+   ],
+   "relations": [],
+   "notes": "INT-004."
+  },
+  {
+   "id": "THY-R033",
+   "section": {
+    "line": 162,
+    "heading": "INT-004:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     169,
+     169
+    ],
+    "excerpt": "Switch from PTU at 12-16 weeks. Conversion ratio PTU:methimazole = 20:1."
+   },
+   "statement": "Switch from PTU at 12-16 weeks; conversion ratio PTU:methimazole = 20:1.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "at 12-16 weeks",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       169,
+       169
+      ],
+      "excerpt": "at 12-16 weeks"
+     }
+    }
+   ],
+   "patterns": [
+    "temporal-conditions",
+    "conflicting-recommendations"
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R007"
+    }
+   ],
+   "notes": "The conversion ratio is action content of the switch (§2). 'Once-daily dosing improves adherence' is rationale. The sentence states its own time point, so the Description's 'after first trimester' is not carried."
+  },
+  {
+   "id": "THY-R034",
+   "section": {
+    "line": 162,
+    "heading": "INT-004:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     170,
+     170
+    ],
+    "excerpt": "Methimazole preferred after organogenesis"
+   },
+   "statement": "Methimazole is preferred after organogenesis.",
+   "modality": "recommended",
+   "modalityCue": "preferred",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "after organogenesis",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       170,
+       170
+      ],
+      "excerpt": "after organogenesis"
+     }
+    }
+   ],
+   "patterns": [
+    "temporal-conditions"
+   ],
+   "relations": [
+    {
+     "type": "restates",
+     "target": "THY-R008"
+    }
+   ]
+  },
+  {
+   "id": "THY-R035",
+   "section": {
+    "line": 172,
+    "heading": "INT-005:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     174,
+     174
+    ],
+    "excerpt": "Description: Thyroid function testing during dose adjustments"
+   },
+   "statement": "Thyroid function testing during dose adjustments.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "during dose adjustments",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       174,
+       174
+      ],
+      "excerpt": "during dose adjustments"
+     }
+    }
+   ],
+   "actionTiming": {
+    "text": "Schedule Days: 14",
+    "source": {
+     "lines": [
+      175,
+      175
+     ],
+     "excerpt": "Schedule Days: 14"
+    }
+   },
+   "patterns": [
+    "temporal-conditions",
+    "repeated-assessment"
+   ],
+   "relations": [],
+   "notes": "INT-005."
+  },
+  {
+   "id": "THY-R036",
+   "section": {
+    "line": 172,
+    "heading": "INT-005:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     176,
+     176
+    ],
+    "excerpt": "Check TSH and free T4 every 2-4 weeks during dose titration"
+   },
+   "statement": "Check TSH and free T4 every 2-4 weeks during dose titration.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "during dose titration",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       176,
+       176
+      ],
+      "excerpt": "during dose titration"
+     }
+    }
+   ],
+   "actionTiming": {
+    "text": "every 2-4 weeks",
+    "source": {
+     "lines": [
+      176,
+      176
+     ],
+     "excerpt": "every 2-4 weeks"
+    }
+   },
+   "patterns": [
+    "temporal-conditions",
+    "repeated-assessment"
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R035"
+    }
+   ],
+   "group": "THY-G05"
+  },
+  {
+   "id": "THY-R037",
+   "section": {
+    "line": 172,
+    "heading": "INT-005:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     176,
+     176
+    ],
+    "excerpt": "then every 4 weeks once stable"
+   },
+   "statement": "Then check TSH and free T4 every 4 weeks once stable.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "once stable",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       176,
+       176
+      ],
+      "excerpt": "once stable"
+     }
+    }
+   ],
+   "actionTiming": {
+    "text": "every 4 weeks",
+    "source": {
+     "lines": [
+      176,
+      176
+     ],
+     "excerpt": "then every 4 weeks"
+    }
+   },
+   "patterns": [
+    "temporal-conditions",
+    "repeated-assessment"
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R035"
+    }
+   ],
+   "group": "THY-G05",
+   "notes": "'stable' is a clinical observation term, not an omission (§7.15 exclude)."
+  },
+  {
+   "id": "THY-R038",
+   "section": {
+    "line": 172,
+    "heading": "INT-005:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     176,
+     176
+    ],
+    "excerpt": "Minimum check at 30 weeks"
+   },
+   "statement": "A minimum check at 30 weeks.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "at 30 weeks",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       176,
+       176
+      ],
+      "excerpt": "at 30 weeks"
+     }
+    }
+   ],
+   "patterns": [
+    "temporal-conditions"
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R035"
+    }
+   ]
+  },
+  {
+   "id": "THY-R039",
+   "section": {
+    "line": 172,
+    "heading": "INT-005:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     177,
+     177
+    ],
+    "excerpt": "Target free T4 at upper limit of normal"
+   },
+   "statement": "Target free T4 at the upper limit of normal.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [],
+   "patterns": [],
+   "relations": [
+    {
+     "type": "restates",
+     "target": "THY-R001"
+    }
+   ],
+   "group": "THY-G06"
+  },
+  {
+   "id": "THY-R040",
+   "section": {
+    "line": 172,
+    "heading": "INT-005:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     177,
+     177
+    ],
+    "excerpt": "normalizing TSH suggests overtreatment"
+   },
+   "statement": "Normalizing TSH suggests overtreatment.",
+   "modality": "definitional",
+   "modalityCue": "suggests",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "TSH normalizing",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       177,
+       177
+      ],
+      "excerpt": "normalizing TSH"
+     }
+    }
+   ],
+   "patterns": [],
+   "relations": [],
+   "group": "THY-G06",
+   "notes": "Cue 'suggests' (closest listed synonym 'indicates')."
+  },
+  {
+   "id": "THY-R041",
+   "section": {
+    "line": 179,
+    "heading": "INT-006:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     181,
+     181
+    ],
+    "excerpt": "Description: TRAb monitoring for Graves' disease patients"
+   },
+   "statement": "TRAb monitoring for Graves' disease patients.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "Graves' disease patients",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       181,
+       181
+      ],
+      "excerpt": "Graves' disease patients"
+     }
+    }
+   ],
+   "actionTiming": {
+    "text": "Schedule Days: 0",
+    "source": {
+     "lines": [
+      182,
+      182
+     ],
+     "excerpt": "Schedule Days: 0"
+    }
+   },
+   "patterns": [
+    "temporal-conditions",
+    "repeated-assessment"
+   ],
+   "relations": [],
+   "notes": "INT-006."
+  },
+  {
+   "id": "THY-R042",
+   "section": {
+    "line": 179,
+    "heading": "INT-006:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     183,
+     183
+    ],
+    "excerpt": "Check at diagnosis/initial visit"
+   },
+   "statement": "TRAb monitoring: check at diagnosis/initial visit.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "at diagnosis/initial visit",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       183,
+       183
+      ],
+      "excerpt": "at diagnosis/initial visit"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "Graves' disease patients",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "interpretation",
+     "source": {
+      "lines": [
+       181,
+       181
+      ],
+      "excerpt": "Graves' disease patients"
+     }
+    }
+   ],
+   "logic": "c1 and c2",
+   "patterns": [
+    "conjunctions-alternatives",
+    "temporal-conditions"
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R041"
+    }
+   ],
+   "group": "THY-G07",
+   "notes": "Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11)."
+  },
+  {
+   "id": "THY-R043",
+   "section": {
+    "line": 179,
+    "heading": "INT-006:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     183,
+     183
+    ],
+    "excerpt": "repeat at 18-22 weeks"
+   },
+   "statement": "TRAb monitoring: repeat at 18-22 weeks.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "at 18-22 weeks",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       183,
+       183
+      ],
+      "excerpt": "at 18-22 weeks"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "Graves' disease patients",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "interpretation",
+     "source": {
+      "lines": [
+       181,
+       181
+      ],
+      "excerpt": "Graves' disease patients"
+     }
+    }
+   ],
+   "logic": "c1 and c2",
+   "patterns": [
+    "conjunctions-alternatives",
+    "temporal-conditions",
+    "repeated-assessment"
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R041"
+    }
+   ],
+   "group": "THY-G07",
+   "notes": "Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11)."
+  },
+  {
+   "id": "THY-R044",
+   "section": {
+    "line": 179,
+    "heading": "INT-006:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     183,
+     183
+    ],
+    "excerpt": "repeat at 28-32 weeks if >3x upper limit"
+   },
+   "statement": "TRAb monitoring: repeat at 28-32 weeks if >3x upper limit.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "at 28-32 weeks",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       183,
+       183
+      ],
+      "excerpt": "at 28-32 weeks"
+     }
+    },
+    {
+     "id": "c2",
+     "text": ">3x upper limit",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       183,
+       183
+      ],
+      "excerpt": "if >3x upper limit"
+     }
+    },
+    {
+     "id": "c3",
+     "text": "Graves' disease patients",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "interpretation",
+     "source": {
+      "lines": [
+       181,
+       181
+      ],
+      "excerpt": "Graves' disease patients"
+     }
+    }
+   ],
+   "logic": "c1 and c2 and c3",
+   "patterns": [
+    "conjunctions-alternatives",
+    "temporal-conditions",
+    "repeated-assessment"
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R041"
+    }
+   ],
+   "group": "THY-G07",
+   "ambiguities": [
+    {
+     "kind": "reference",
+     "description": "'if >3x upper limit' does not say which earlier TRAb result is compared: the check at diagnosis/initial visit or the 18-22 week repeat. No 'follows' relation is recorded because its target depends on the reading (§9).",
+     "readings": [
+      {
+       "text": "the result of the check at diagnosis/initial visit"
+      },
+      {
+       "text": "the result of the 18-22 week repeat"
+      }
+     ]
+    }
+   ],
+   "notes": "Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11)."
+  },
+  {
+   "id": "THY-R045",
+   "section": {
+    "line": 179,
+    "heading": "INT-006:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     184,
+     184
+    ],
+    "excerpt": "TRAb >3x upper limit (~>5 IU/L) indicates high fetal risk"
+   },
+   "statement": "TRAb >3x upper limit (~>5 IU/L) indicates high fetal risk.",
+   "modality": "definitional",
+   "modalityCue": "indicates",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "TRAb >3x upper limit (~>5 IU/L)",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       184,
+       184
+      ],
+      "excerpt": "TRAb >3x upper limit (~>5 IU/L)"
+     }
+    }
+   ],
+   "patterns": [],
+   "relations": [],
+   "group": "THY-G08"
+  },
+  {
+   "id": "THY-R046",
+   "section": {
+    "line": 179,
+    "heading": "INT-006:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     184,
+     184
+    ],
+    "excerpt": "high fetal risk requiring intensive surveillance"
+   },
+   "statement": "High fetal risk requires intensive surveillance.",
+   "modality": "required",
+   "modalityCue": "requiring",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "high fetal risk",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       184,
+       184
+      ],
+      "excerpt": "high fetal risk"
+     }
+    }
+   ],
+   "patterns": [
+    "repeated-assessment",
+    "other"
+   ],
+   "other": [
+    {
+     "label": "other-subject",
+     "description": "action concerns the fetus, not the pregnant patient"
+    }
+   ],
+   "relations": [],
+   "group": "THY-G08"
+  },
+  {
+   "id": "THY-R047",
+   "section": {
+    "line": 186,
+    "heading": "INT-007:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     188,
+     188
+    ],
+    "excerpt": "Description: Fetal ultrasound surveillance for high-risk pregnancies"
+   },
+   "statement": "Fetal ultrasound surveillance for high-risk pregnancies.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "high-risk pregnancies",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       188,
+       188
+      ],
+      "excerpt": "high-risk pregnancies"
+     }
+    }
+   ],
+   "actionTiming": {
+    "text": "Schedule Days: 126",
+    "source": {
+     "lines": [
+      190,
+      190
+     ],
+     "excerpt": "Schedule Days: 126"
+    }
+   },
+   "patterns": [
+    "temporal-conditions",
+    "repeated-assessment",
+    "other"
+   ],
+   "other": [
+    {
+     "label": "other-subject",
+     "description": "action concerns the fetus, not the pregnant patient"
+    }
+   ],
+   "relations": [],
+   "notes": "INT-007."
+  },
+  {
+   "id": "THY-R048",
+   "section": {
+    "line": 186,
+    "heading": "INT-007:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     188,
+     188
+    ],
+    "excerpt": "Fetal ultrasound surveillance for high-risk pregnancies"
+   },
+   "statement": "The source does not define 'high-risk pregnancies', the population named for fetal ultrasound surveillance.",
+   "modality": "unspecified",
+   "modalityCue": null,
+   "provenance": "unstated-clinical",
+   "conditions": [],
+   "patterns": [
+    "missing-source-information"
+   ],
+   "relations": [
+    {
+     "type": "about",
+     "target": "THY-R047"
+    },
+    {
+     "type": "about",
+     "target": "THY-R050"
+    }
+   ],
+   "notes": "Omission trigger (b). Line 191 names a population for beginning surveillance but does not state that it defines 'high-risk pregnancies'."
+  },
+  {
+   "id": "THY-R049",
+   "section": {
+    "line": 186,
+    "heading": "INT-007:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     191,
+     191
+    ],
+    "excerpt": "Begin at 18-22 weeks for TRAb-positive mothers or those on antithyroid drugs"
+   },
+   "statement": "Begin (fetal ultrasound surveillance) at 18-22 weeks for TRAb-positive mothers or those on antithyroid drugs.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "at 18-22 weeks",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       191,
+       191
+      ],
+      "excerpt": "at 18-22 weeks"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "TRAb-positive mothers",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       191,
+       191
+      ],
+      "excerpt": "TRAb-positive mothers"
+     }
+    },
+    {
+     "id": "c3",
+     "text": "on antithyroid drugs",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       191,
+       191
+      ],
+      "excerpt": "those on antithyroid drugs"
+     }
+    }
+   ],
+   "logic": "c1 and (c2 or c3)",
+   "patterns": [
+    "multiple-indications",
+    "conjunctions-alternatives",
+    "temporal-conditions",
+    "repeated-assessment",
+    "other"
+   ],
+   "other": [
+    {
+     "label": "other-subject",
+     "description": "action concerns the fetus, not the pregnant patient"
+    }
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R047"
+    }
+   ]
+  },
+  {
+   "id": "THY-R050",
+   "section": {
+    "line": 186,
+    "heading": "INT-007:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     191,
+     191
+    ],
+    "excerpt": "Monthly from 22 weeks: assess thyroid size, heart rate, growth, bone maturation, fluid"
+   },
+   "statement": "Monthly from 22 weeks: assess thyroid size, heart rate, growth, bone maturation, fluid.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "from 22 weeks",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       191,
+       191
+      ],
+      "excerpt": "from 22 weeks"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "high-risk pregnancies",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "interpretation",
+     "source": {
+      "lines": [
+       188,
+       188
+      ],
+      "excerpt": "high-risk pregnancies"
+     }
+    },
+    {
+     "id": "c3",
+     "text": "TRAb-positive mothers",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       191,
+       191
+      ],
+      "excerpt": "TRAb-positive mothers"
+     }
+    },
+    {
+     "id": "c4",
+     "text": "on antithyroid drugs",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       191,
+       191
+      ],
+      "excerpt": "those on antithyroid drugs"
+     }
+    }
+   ],
+   "actionTiming": {
+    "text": "Monthly",
+    "source": {
+     "lines": [
+      191,
+      191
+     ],
+     "excerpt": "Monthly"
+    }
+   },
+   "patterns": [
+    "conjunctions-alternatives",
+    "temporal-conditions",
+    "repeated-assessment",
+    "other"
+   ],
+   "readingDependentPatterns": [
+    "multiple-indications"
+   ],
+   "other": [
+    {
+     "label": "other-subject",
+     "description": "action concerns the fetus, not the pregnant patient"
+    }
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R047"
+    }
+   ],
+   "ambiguities": [
+    {
+     "kind": "reference",
+     "description": "The sentence names no population. Two candidates are offered by position: the entry Description's 'high-risk pregnancies' (line 188) and the preceding sentence's 'TRAb-positive mothers or those on antithyroid drugs' (line 191).",
+     "readings": [
+      {
+       "text": "the entry Description's population (high-risk pregnancies)",
+       "logic": "c1 and c2"
+      },
+      {
+       "text": "the preceding sentence's population",
+       "logic": "c1 and (c3 or c4)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "THY-R051",
+   "section": {
+    "line": 194,
+    "heading": "INT-008:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     196,
+     196
+    ],
+    "excerpt": "Description: Differentiation of Graves' disease vs gestational thyrotoxicosis counseling"
+   },
+   "statement": "Counseling on differentiation of Graves' disease vs gestational thyrotoxicosis.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [],
+   "actionTiming": {
+    "text": "Schedule Days: 0",
+    "source": {
+     "lines": [
+      197,
+      197
+     ],
+     "excerpt": "Schedule Days: 0"
+    }
+   },
+   "patterns": [
+    "temporal-conditions"
+   ],
+   "relations": [],
+   "notes": "INT-008."
+  },
+  {
+   "id": "THY-R052",
+   "section": {
+    "line": 194,
+    "heading": "INT-008:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     198,
+     198
+    ],
+    "excerpt": "Explain that TRAb-negative thyrotoxicosis with hyperemesis is likely gestational (resolves 14-20 weeks, no treatment needed)"
+   },
+   "statement": "Explain that TRAb-negative thyrotoxicosis with hyperemesis is likely gestational (resolves 14-20 weeks, no treatment needed).",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "TRAb-negative thyrotoxicosis with hyperemesis",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       198,
+       198
+      ],
+      "excerpt": "TRAb-negative thyrotoxicosis with hyperemesis"
+     }
+    }
+   ],
+   "patterns": [],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R051"
+    }
+   ],
+   "group": "THY-G09",
+   "notes": "'with' joins two findings into one stated category; kept as one condition (§5.2 splits lists only; §6.4 lists no connective for 'with')."
+  },
+  {
+   "id": "THY-R053",
+   "section": {
+    "line": 194,
+    "heading": "INT-008:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     198,
+     198
+    ],
+    "excerpt": "no treatment needed"
+   },
+   "statement": "TRAb-negative thyrotoxicosis with hyperemesis: no treatment needed.",
+   "modality": "not-required",
+   "modalityCue": "no",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "TRAb-negative thyrotoxicosis with hyperemesis",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       198,
+       198
+      ],
+      "excerpt": "TRAb-negative thyrotoxicosis with hyperemesis"
+     }
+    }
+   ],
+   "patterns": [],
+   "relations": [],
+   "group": "THY-G09",
+   "notes": "Parenthetical inside the 'Explain that' clause; split from the preceding 'Explain that' record because the modality differs (§5.1)."
+  },
+  {
+   "id": "THY-R054",
+   "section": {
+    "line": 194,
+    "heading": "INT-008:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     198,
+     198
+    ],
+    "excerpt": "TRAb-positive requires ongoing antithyroid therapy"
+   },
+   "statement": "TRAb-positive requires ongoing antithyroid therapy.",
+   "modality": "required",
+   "modalityCue": "requires",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "TRAb-positive",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       198,
+       198
+      ],
+      "excerpt": "TRAb-positive"
+     }
+    }
+   ],
+   "patterns": [],
+   "relations": [],
+   "ambiguities": [
+    {
+     "kind": "modality",
+     "description": "The sentence follows 'Explain that …' in the same Instructions field; the words leave open whether it continues the content to be explained (counseling) or states a care requirement directly.",
+     "readings": [
+      {
+       "text": "content of the counseling explanation"
+      },
+      {
+       "text": "a direct requirement of ongoing antithyroid therapy"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "THY-R055",
+   "section": {
+    "line": 201,
+    "heading": "INT-009:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     203,
+     206
+    ],
+    "excerpt": "Description: Beta-blocker symptom management (if needed) Medication Code: 198108 Dosage: 40mg Frequency: TID"
+   },
+   "statement": "Beta-blocker symptom management (if needed): 40mg TID.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "if needed",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       203,
+       203
+      ],
+      "excerpt": "if needed"
+     }
+    }
+   ],
+   "patterns": [],
+   "relations": [],
+   "notes": "INT-009; no Schedule Days field. The need criterion is stated in the Instructions (severe symptoms)."
+  },
+  {
+   "id": "THY-R056",
+   "section": {
+    "line": 201,
+    "heading": "INT-009:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     207,
+     207
+    ],
+    "excerpt": "Use propranolol for severe symptoms (tachycardia, tremor)"
+   },
+   "statement": "Use propranolol for severe symptoms (tachycardia, tremor).",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "tachycardia",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       207,
+       207
+      ],
+      "excerpt": "tachycardia"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "tremor",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       207,
+       207
+      ],
+      "excerpt": "tremor"
+     }
+    }
+   ],
+   "patterns": [],
+   "readingDependentPatterns": [
+    "multiple-indications",
+    "conjunctions-alternatives"
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R055"
+    }
+   ],
+   "ambiguities": [
+    {
+     "kind": "enumeration",
+     "description": "'severe symptoms (tachycardia, tremor)' lists the category's criteria without a connective (§5.2, §6.4).",
+     "readings": [
+      {
+       "text": "any listed symptom",
+       "logic": "c1 or c2"
+      },
+      {
+       "text": "the listed symptoms together",
+       "logic": "c1 and c2"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "THY-R057",
+   "section": {
+    "line": 201,
+    "heading": "INT-009:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     207,
+     207
+    ],
+    "excerpt": "Safe during pregnancy and breastfeeding"
+   },
+   "statement": "(Propranolol is) safe during pregnancy and breastfeeding.",
+   "modality": "permitted",
+   "modalityCue": "Safe",
+   "provenance": "interpretation",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "pregnancy",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       207,
+       207
+      ],
+      "excerpt": "pregnancy"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "breastfeeding",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       207,
+       207
+      ],
+      "excerpt": "breastfeeding"
+     }
+    }
+   ],
+   "patterns": [],
+   "readingDependentPatterns": [
+    "multiple-indications",
+    "conjunctions-alternatives"
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R055"
+    }
+   ],
+   "ambiguities": [
+    {
+     "kind": "connective",
+     "description": "'during pregnancy and breastfeeding' may mean safe in each state (either suffices) or in the two together.",
+     "readings": [
+      {
+       "text": "in either state",
+       "logic": "c1 or c2"
+      },
+      {
+       "text": "in both states together",
+       "logic": "c1 and c2"
+      }
+     ]
+    }
+   ],
+   "notes": "The sentence has no subject; propranolol (preceding sentence) is the only candidate, so the record is interpretation. Cue 'Safe' is not in the §4 table; closest listed synonym 'acceptable' (permitted). Reported."
+  },
+  {
+   "id": "THY-R058",
+   "section": {
+    "line": 210,
+    "heading": "INT-010:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     212,
+     212
+    ],
+    "excerpt": "Description: Thyroid storm emergency protocol"
+   },
+   "statement": "Thyroid storm emergency protocol.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "thyroid storm",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       212,
+       212
+      ],
+      "excerpt": "Thyroid storm"
+     }
+    }
+   ],
+   "actionTiming": {
+    "text": "Schedule Days: 0",
+    "source": {
+     "lines": [
+      214,
+      214
+     ],
+     "excerpt": "Schedule Days: 0"
+    }
+   },
+   "patterns": [
+    "temporal-conditions"
+   ],
+   "relations": [],
+   "notes": "INT-010."
+  },
+  {
+   "id": "THY-R059",
+   "section": {
+    "line": 210,
+    "heading": "INT-010:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     215,
+     215
+    ],
+    "excerpt": "PTU 500-1000mg load then 200-250mg q4h"
+   },
+   "statement": "PTU 500-1000mg load then 200-250mg q4h.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "thyroid storm",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "interpretation",
+     "source": {
+      "lines": [
+       212,
+       212
+      ],
+      "excerpt": "Thyroid storm"
+     }
+    }
+   ],
+   "actionTiming": {
+    "text": "200-250mg q4h",
+    "source": {
+     "lines": [
+      215,
+      215
+     ],
+     "excerpt": "200-250mg q4h"
+    }
+   },
+   "patterns": [
+    "temporal-conditions"
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R058"
+    }
+   ],
+   "group": "THY-G10",
+   "notes": "Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11). Semicolon-separated actions of one list: one record each."
+  },
+  {
+   "id": "THY-R060",
+   "section": {
+    "line": 210,
+    "heading": "INT-010:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     215,
+     215
+    ],
+    "excerpt": "iodine 1-2h AFTER PTU (Lugol's 10 drops q8h)"
+   },
+   "statement": "Iodine 1-2h after PTU (Lugol's 10 drops q8h).",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "thyroid storm",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "interpretation",
+     "source": {
+      "lines": [
+       212,
+       212
+      ],
+      "excerpt": "Thyroid storm"
+     }
+    }
+   ],
+   "actionTiming": {
+    "text": "1-2h AFTER PTU",
+    "source": {
+     "lines": [
+      215,
+      215
+     ],
+     "excerpt": "1-2h AFTER PTU"
+    }
+   },
+   "patterns": [
+    "temporal-conditions",
+    "other"
+   ],
+   "other": [
+    {
+     "label": "action-precedence",
+     "description": "iodine is ordered after PTU"
+    }
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R058"
+    }
+   ],
+   "group": "THY-G10",
+   "notes": "Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11). Semicolon-separated actions of one list: one record each."
+  },
+  {
+   "id": "THY-R061",
+   "section": {
+    "line": 210,
+    "heading": "INT-010:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     215,
+     215
+    ],
+    "excerpt": "dexamethasone 2mg IV q6h x4"
+   },
+   "statement": "Dexamethasone 2mg IV q6h x4.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "thyroid storm",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "interpretation",
+     "source": {
+      "lines": [
+       212,
+       212
+      ],
+      "excerpt": "Thyroid storm"
+     }
+    }
+   ],
+   "actionTiming": {
+    "text": "q6h x4",
+    "source": {
+     "lines": [
+      215,
+      215
+     ],
+     "excerpt": "q6h x4"
+    }
+   },
+   "patterns": [
+    "temporal-conditions"
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R058"
+    }
+   ],
+   "group": "THY-G10",
+   "notes": "Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11). Semicolon-separated actions of one list: one record each."
+  },
+  {
+   "id": "THY-R062",
+   "section": {
+    "line": 210,
+    "heading": "INT-010:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     215,
+     215
+    ],
+    "excerpt": "propranolol 60-80mg q4-6h"
+   },
+   "statement": "Propranolol 60-80mg q4-6h.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "thyroid storm",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "interpretation",
+     "source": {
+      "lines": [
+       212,
+       212
+      ],
+      "excerpt": "Thyroid storm"
+     }
+    }
+   ],
+   "actionTiming": {
+    "text": "60-80mg q4-6h",
+    "source": {
+     "lines": [
+      215,
+      215
+     ],
+     "excerpt": "60-80mg q4-6h"
+    }
+   },
+   "patterns": [
+    "temporal-conditions"
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R058"
+    }
+   ],
+   "group": "THY-G10",
+   "notes": "Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11). Semicolon-separated actions of one list: one record each."
+  },
+  {
+   "id": "THY-R063",
+   "section": {
+    "line": 210,
+    "heading": "INT-010:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     215,
+     215
+    ],
+    "excerpt": "ICU admission"
+   },
+   "statement": "ICU admission.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "thyroid storm",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "interpretation",
+     "source": {
+      "lines": [
+       212,
+       212
+      ],
+      "excerpt": "Thyroid storm"
+     }
+    }
+   ],
+   "patterns": [],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R058"
+    }
+   ],
+   "group": "THY-G10",
+   "notes": "Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11). Semicolon-separated actions of one list: one record each."
+  },
+  {
+   "id": "THY-R064",
+   "section": {
+    "line": 210,
+    "heading": "INT-010:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     216,
+     216
+    ],
+    "excerpt": "Delay delivery 24-48h if possible to stabilize mother first"
+   },
+   "statement": "Delay delivery 24-48h if possible to stabilize mother first.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "if possible",
+     "role": "prerequisite",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       216,
+       216
+      ],
+      "excerpt": "if possible"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "thyroid storm",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "interpretation",
+     "source": {
+      "lines": [
+       212,
+       212
+      ],
+      "excerpt": "Thyroid storm"
+     }
+    }
+   ],
+   "logic": "c1 and c2",
+   "actionTiming": {
+    "text": "24-48h",
+    "source": {
+     "lines": [
+      216,
+      216
+     ],
+     "excerpt": "Delay delivery 24-48h"
+    }
+   },
+   "patterns": [
+    "conjunctions-alternatives",
+    "required-prerequisites",
+    "temporal-conditions",
+    "other"
+   ],
+   "other": [
+    {
+     "label": "action-precedence",
+     "description": "stabilization of the mother precedes delivery"
+    }
+   ],
+   "relations": [],
+   "notes": "Guideline field of INT-010; 'Mortality 8-25%' is background. Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11)."
+  },
+  {
+   "id": "THY-R065",
+   "section": {
+    "line": 218,
+    "heading": "INT-011:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     220,
+     220
+    ],
+    "excerpt": "Description: Neonatal thyroid screening for at-risk infants"
+   },
+   "statement": "Neonatal thyroid screening for at-risk infants.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "at-risk infants",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       220,
+       220
+      ],
+      "excerpt": "at-risk infants"
+     }
+    }
+   ],
+   "actionTiming": {
+    "text": "Schedule Days: 0",
+    "source": {
+     "lines": [
+      221,
+      221
+     ],
+     "excerpt": "Schedule Days: 0"
+    }
+   },
+   "patterns": [
+    "temporal-conditions",
+    "other"
+   ],
+   "other": [
+    {
+     "label": "other-subject",
+     "description": "action concerns the neonate/infant, not the pregnant patient"
+    }
+   ],
+   "relations": [],
+   "notes": "INT-011."
+  },
+  {
+   "id": "THY-R066",
+   "section": {
+    "line": 218,
+    "heading": "INT-011:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     222,
+     222
+    ],
+    "excerpt": "Cord blood TRAb if mother TRAb-positive"
+   },
+   "statement": "Cord blood TRAb if mother TRAb-positive.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "mother TRAb-positive",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       222,
+       222
+      ],
+      "excerpt": "mother TRAb-positive"
+     }
+    }
+   ],
+   "patterns": [
+    "other"
+   ],
+   "other": [
+    {
+     "label": "other-subject",
+     "description": "action concerns the neonate/infant, not the pregnant patient"
+    }
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R065"
+    }
+   ],
+   "notes": "The sentence states its own condition; the Description's population is not carried."
+  },
+  {
+   "id": "THY-R067",
+   "section": {
+    "line": 218,
+    "heading": "INT-011:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     222,
+     222
+    ],
+    "excerpt": "TSH/free T4/free T3 at days 3-7 and 10-14"
+   },
+   "statement": "TSH/free T4/free T3 at days 3-7 and 10-14.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "at-risk infants",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "interpretation",
+     "source": {
+      "lines": [
+       220,
+       220
+      ],
+      "excerpt": "at-risk infants"
+     }
+    }
+   ],
+   "actionTiming": {
+    "text": "at days 3-7 and 10-14",
+    "source": {
+     "lines": [
+      222,
+      222
+     ],
+     "excerpt": "at days 3-7 and 10-14"
+    }
+   },
+   "patterns": [
+    "temporal-conditions",
+    "repeated-assessment",
+    "other"
+   ],
+   "other": [
+    {
+     "label": "other-subject",
+     "description": "action concerns the neonate/infant, not the pregnant patient"
+    }
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R065"
+    }
+   ],
+   "notes": "Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11)."
+  },
+  {
+   "id": "THY-R068",
+   "section": {
+    "line": 218,
+    "heading": "INT-011:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     222,
+     222
+    ],
+    "excerpt": "Continue weekly until TRAb normalizes"
+   },
+   "statement": "Continue weekly until TRAb normalizes.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "at-risk infants",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "interpretation",
+     "source": {
+      "lines": [
+       220,
+       220
+      ],
+      "excerpt": "at-risk infants"
+     }
+    }
+   ],
+   "actionTiming": {
+    "text": "weekly until TRAb normalizes",
+    "source": {
+     "lines": [
+      222,
+      222
+     ],
+     "excerpt": "weekly until TRAb normalizes"
+    }
+   },
+   "patterns": [
+    "temporal-conditions",
+    "conditional-follow-up",
+    "repeated-assessment",
+    "other"
+   ],
+   "other": [
+    {
+     "label": "other-subject",
+     "description": "action concerns the neonate/infant, not the pregnant patient"
+    }
+   ],
+   "relations": [
+    {
+     "type": "follows",
+     "target": "THY-R067"
+    },
+    {
+     "type": "refines",
+     "target": "THY-R065"
+    }
+   ],
+   "ambiguities": [
+    {
+     "kind": "reference",
+     "description": "'until TRAb normalizes' does not say whose TRAb (the infant's or the mother's).",
+     "readings": [
+      {
+       "text": "the infant's TRAb"
+      },
+      {
+       "text": "the mother's TRAb"
+      }
+     ]
+    }
+   ],
+   "notes": "Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11)."
+  },
+  {
+   "id": "THY-R069",
+   "section": {
+    "line": 225,
+    "heading": "INT-012:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     227,
+     228
+    ],
+    "excerpt": "Description: Pediatric endocrinology consultation for neonatal thyrotoxicosis Referral Specialty: Pediatric Endocrinology"
+   },
+   "statement": "Pediatric endocrinology consultation for neonatal thyrotoxicosis.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "neonatal thyrotoxicosis",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       227,
+       227
+      ],
+      "excerpt": "neonatal thyrotoxicosis"
+     }
+    }
+   ],
+   "actionTiming": {
+    "text": "Schedule Days: 0",
+    "source": {
+     "lines": [
+      229,
+      229
+     ],
+     "excerpt": "Schedule Days: 0"
+    }
+   },
+   "patterns": [
+    "temporal-conditions",
+    "other"
+   ],
+   "other": [
+    {
+     "label": "other-subject",
+     "description": "action concerns the neonate/infant, not the pregnant patient"
+    }
+   ],
+   "relations": [],
+   "notes": "INT-012."
+  },
+  {
+   "id": "THY-R070",
+   "section": {
+    "line": 225,
+    "heading": "INT-012:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     230,
+     230
+    ],
+    "excerpt": "Immediate referral if neonate develops symptoms: irritability, tachycardia, poor weight gain despite appetite, diarrhea, goiter, exophthalmos"
+   },
+   "statement": "Immediate referral if neonate develops symptoms: irritability, tachycardia, poor weight gain despite appetite, diarrhea, goiter, exophthalmos.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "neonate develops irritability",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       230,
+       230
+      ],
+      "excerpt": "irritability"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "neonate develops tachycardia",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       230,
+       230
+      ],
+      "excerpt": "tachycardia"
+     }
+    },
+    {
+     "id": "c3",
+     "text": "neonate develops poor weight gain despite appetite",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       230,
+       230
+      ],
+      "excerpt": "poor weight gain despite appetite"
+     }
+    },
+    {
+     "id": "c4",
+     "text": "neonate develops diarrhea",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       230,
+       230
+      ],
+      "excerpt": "diarrhea"
+     }
+    },
+    {
+     "id": "c5",
+     "text": "neonate develops goiter",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       230,
+       230
+      ],
+      "excerpt": "goiter"
+     }
+    },
+    {
+     "id": "c6",
+     "text": "neonate develops exophthalmos",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       230,
+       230
+      ],
+      "excerpt": "exophthalmos"
+     }
+    }
+   ],
+   "actionTiming": {
+    "text": "Immediate",
+    "source": {
+     "lines": [
+      230,
+      230
+     ],
+     "excerpt": "Immediate referral"
+    }
+   },
+   "patterns": [
+    "temporal-conditions",
+    "other"
+   ],
+   "readingDependentPatterns": [
+    "multiple-indications",
+    "conjunctions-alternatives"
+   ],
+   "other": [
+    {
+     "label": "other-subject",
+     "description": "action concerns the neonate/infant, not the pregnant patient"
+    }
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R069"
+    }
+   ],
+   "ambiguities": [
+    {
+     "kind": "enumeration",
+     "description": "'develops symptoms: …' lists six symptoms without a connective (§6.4).",
+     "readings": [
+      {
+       "text": "any listed symptom",
+       "logic": "c1 or c2 or c3 or c4 or c5 or c6"
+      },
+      {
+       "text": "the listed symptoms together",
+       "logic": "c1 and c2 and c3 and c4 and c5 and c6"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "THY-R071",
+   "section": {
+    "line": 225,
+    "heading": "INT-012:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     231,
+     231
+    ],
+    "excerpt": "Treatment includes methimazole 0.5-1mg/kg/day and propranolol 2mg/kg/day"
+   },
+   "statement": "Treatment includes methimazole 0.5-1mg/kg/day and propranolol 2mg/kg/day.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "neonatal thyrotoxicosis",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "interpretation",
+     "source": {
+      "lines": [
+       227,
+       227
+      ],
+      "excerpt": "neonatal thyrotoxicosis"
+     }
+    }
+   ],
+   "patterns": [
+    "other"
+   ],
+   "other": [
+    {
+     "label": "other-subject",
+     "description": "action concerns the neonate/infant, not the pregnant patient"
+    }
+   ],
+   "relations": [],
+   "notes": "Guideline field of INT-012; a statement of practice without a cue (instructed). Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11)."
+  },
+  {
+   "id": "THY-R072",
+   "section": {
+    "line": 233,
+    "heading": "INT-013:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     235,
+     235
+    ],
+    "excerpt": "Description: Postpartum thyroid function reassessment"
+   },
+   "statement": "Postpartum thyroid function reassessment.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [],
+   "actionTiming": {
+    "text": "Schedule Days: 42",
+    "source": {
+     "lines": [
+      236,
+      236
+     ],
+     "excerpt": "Schedule Days: 42"
+    }
+   },
+   "patterns": [
+    "temporal-conditions"
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R012"
+    }
+   ],
+   "notes": "INT-013; 'Postpartum' is the action's timing."
+  },
+  {
+   "id": "THY-R073",
+   "section": {
+    "line": 233,
+    "heading": "INT-013:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     237,
+     237
+    ],
+    "excerpt": "Check thyroid function at 6-12 weeks postpartum"
+   },
+   "statement": "Check thyroid function at 6-12 weeks postpartum.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "at 6-12 weeks postpartum",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       237,
+       237
+      ],
+      "excerpt": "at 6-12 weeks postpartum"
+     }
+    }
+   ],
+   "patterns": [
+    "temporal-conditions"
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R072"
+    }
+   ]
+  },
+  {
+   "id": "THY-R074",
+   "section": {
+    "line": 233,
+    "heading": "INT-013:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     237,
+     237
+    ],
+    "excerpt": "Differentiate postpartum thyroiditis (TRAb-negative, self-limiting) from Graves' flare (TRAb-positive)"
+   },
+   "statement": "Differentiate postpartum thyroiditis (TRAb-negative, self-limiting) from Graves' flare (TRAb-positive).",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [],
+   "patterns": [],
+   "relations": [],
+   "notes": "The parentheticals characterize the two diagnoses; no condition is stated for the differentiation."
+  },
+  {
+   "id": "THY-R075",
+   "section": {
+    "line": 233,
+    "heading": "INT-013:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     237,
+     237
+    ],
+    "excerpt": "Expect need for increased ATD doses due to immune rebound"
+   },
+   "statement": "Expect need for increased ATD doses (immune rebound).",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [],
+   "patterns": [],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R012"
+    }
+   ]
+  },
+  {
+   "id": "THY-R076",
+   "section": {
+    "line": 240,
+    "heading": "INT-014:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     242,
+     242
+    ],
+    "excerpt": "Description: Breastfeeding safety counseling with antithyroid medications"
+   },
+   "statement": "Breastfeeding safety counseling with antithyroid medications.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [],
+   "actionTiming": {
+    "text": "Schedule Days: 0",
+    "source": {
+     "lines": [
+      243,
+      243
+     ],
+     "excerpt": "Schedule Days: 0"
+    }
+   },
+   "patterns": [
+    "temporal-conditions"
+   ],
+   "relations": [],
+   "notes": "INT-014."
+  },
+  {
+   "id": "THY-R077",
+   "section": {
+    "line": 240,
+    "heading": "INT-014:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     244,
+     244
+    ],
+    "excerpt": "Reassure that both PTU (≤450mg/day) and methimazole (≤20-30mg/day) are compatible with breastfeeding per ATA/AAP"
+   },
+   "statement": "Reassure that both PTU (≤450mg/day) and methimazole (≤20-30mg/day) are compatible with breastfeeding per ATA/AAP.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [],
+   "patterns": [],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R076"
+    }
+   ]
+  },
+  {
+   "id": "THY-R078",
+   "section": {
+    "line": 240,
+    "heading": "INT-014:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     244,
+     244
+    ],
+    "excerpt": "No routine infant monitoring needed"
+   },
+   "statement": "No routine infant monitoring needed.",
+   "modality": "not-required",
+   "modalityCue": "No",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "breastfeeding with antithyroid medications",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "interpretation",
+     "source": {
+      "lines": [
+       242,
+       242
+      ],
+      "excerpt": "Breastfeeding safety counseling with antithyroid medications"
+     }
+    }
+   ],
+   "patterns": [
+    "other"
+   ],
+   "other": [
+    {
+     "label": "other-subject",
+     "description": "action concerns the neonate/infant, not the pregnant patient"
+    }
+   ],
+   "relations": [],
+   "notes": "Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11). Not a conflict with neonatal screening of at-risk infants (lines 220-222): the stated situations differ (§7.14)."
+  },
+  {
+   "id": "THY-R079",
+   "section": {
+    "line": 240,
+    "heading": "INT-014:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     244,
+     244
+    ],
+    "excerpt": "Propranolol preferred beta-blocker"
+   },
+   "statement": "Propranolol is the preferred beta-blocker.",
+   "modality": "recommended",
+   "modalityCue": "preferred",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "breastfeeding",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "interpretation",
+     "source": {
+      "lines": [
+       242,
+       242
+      ],
+      "excerpt": "Breastfeeding"
+     }
+    }
+   ],
+   "patterns": [],
+   "relations": [],
+   "notes": "Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11)."
+  },
+  {
+   "id": "THY-R080",
+   "section": {
+    "line": 240,
+    "heading": "INT-014:"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     245,
+     245
+    ],
+    "excerpt": "radioactive iodine absolutely contraindicated"
+   },
+   "statement": "Radioactive iodine is absolutely contraindicated.",
+   "modality": "prohibited",
+   "modalityCue": "contraindicated",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "breastfeeding",
+     "role": "exclusion",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "interpretation",
+     "source": {
+      "lines": [
+       242,
+       242
+      ],
+      "excerpt": "Breastfeeding"
+     }
+    }
+   ],
+   "patterns": [
+    "exclusions-contraindications"
+   ],
+   "relations": [],
+   "notes": "Guideline field of INT-014; 'PTU only 0.025% excreted in milk' is background. Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11)."
+  },
+  {
+   "id": "THY-R081",
+   "section": {
+    "line": 249,
+    "heading": "--- OVERVIEW ---"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     250,
+     250
+    ],
+    "excerpt": "The cornerstone of treatment involves using propylthiouracil (PTU) during the first trimester"
+   },
+   "statement": "The cornerstone of treatment involves using PTU during the first trimester.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "during the first trimester",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       250,
+       250
+      ],
+      "excerpt": "during the first trimester"
+     }
+    }
+   ],
+   "patterns": [
+    "temporal-conditions"
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R026"
+    }
+   ],
+   "group": "THY-G11",
+   "notes": "Statement of practice (instructed); the teratogenic-risk clause is rationale."
+  },
+  {
+   "id": "THY-R082",
+   "section": {
+    "line": 249,
+    "heading": "--- OVERVIEW ---"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     250,
+     250
+    ],
+    "excerpt": "then switching to methimazole after 16 weeks"
+   },
+   "statement": "Then switching to methimazole after 16 weeks.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "after 16 weeks",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       250,
+       250
+      ],
+      "excerpt": "after 16 weeks"
+     }
+    }
+   ],
+   "patterns": [
+    "temporal-conditions",
+    "conflicting-recommendations"
+   ],
+   "relations": [
+    {
+     "type": "conflicts-with",
+     "target": "THY-R007"
+    },
+    {
+     "type": "conflicts-with",
+     "target": "THY-R033"
+    },
+    {
+     "type": "conflicts-with",
+     "target": "THY-R102"
+    }
+   ],
+   "group": "THY-G11",
+   "notes": "Literal incompatibility (§7.14): 'after 16 weeks' vs 'complete transition by 16 weeks' (line 109) and 'switch at 12-16 weeks' (lines 169, 279); the source does not say which governs. Not resolved."
+  },
+  {
+   "id": "THY-R083",
+   "section": {
+    "line": 249,
+    "heading": "--- OVERVIEW ---"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     250,
+     250
+    ],
+    "excerpt": "Treatment targets should maintain maternal free T4 at the upper limit of normal rather than normalizing TSH"
+   },
+   "statement": "Treatment targets should maintain maternal free T4 at the upper limit of normal rather than normalizing TSH.",
+   "modality": "recommended",
+   "modalityCue": "should",
+   "provenance": "explicit",
+   "conditions": [],
+   "patterns": [],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R001"
+    }
+   ]
+  },
+  {
+   "id": "THY-R084",
+   "section": {
+    "line": 257,
+    "heading": "--- RISK FACTORS ---"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     258,
+     258
+    ],
+    "excerpt": "The ATA and ACOG recommend aggressive case-finding rather than universal screening."
+   },
+   "statement": "The ATA and ACOG recommend aggressive case-finding rather than universal screening.",
+   "modality": "recommended",
+   "modalityCue": "recommend",
+   "provenance": "explicit",
+   "conditions": [],
+   "patterns": [],
+   "relations": [
+    {
+     "type": "restates",
+     "target": "THY-R018"
+    }
+   ]
+  },
+  {
+   "id": "THY-R085",
+   "section": {
+    "line": 257,
+    "heading": "--- RISK FACTORS ---"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     258,
+     267
+    ],
+    "excerpt": "Women with any of the following risk factors should undergo TSH testing at the first prenatal visit: - Personal history of thyroid disease, thyroid surgery, or radioiodine therapy - Family history of thyroid disease, particularly autoimmune conditions - Type 1 diabetes mellitus or other autoimmune disorders - Age greater than 30 years - History of miscarriage, preterm delivery, or infertility - Presence of goiter or thyroid nodules - Symptoms suggestive of thyroid dysfunction (tremor, palpitations, heat intolerance, unexplained weight loss) - Multiple gestation or hyperemesis gravidarum - Women with prior Graves' disease remain at risk even after thyroidectomy or radioiodine ablation because TRAb can persist for years"
+   },
+   "statement": "Women with any of the listed risk factors should undergo TSH testing at the first prenatal visit; the list includes symptoms suggestive of thyroid dysfunction (tremor, palpitations, heat intolerance, unexplained weight loss).",
+   "modality": "recommended",
+   "modalityCue": "should",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "at the first prenatal visit",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       258,
+       258
+      ],
+      "excerpt": "at the first prenatal visit"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "personal history of thyroid disease",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       259,
+       259
+      ],
+      "excerpt": "Personal history of thyroid disease"
+     }
+    },
+    {
+     "id": "c3",
+     "text": "personal history of thyroid surgery",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       259,
+       259
+      ],
+      "excerpt": "thyroid surgery"
+     }
+    },
+    {
+     "id": "c4",
+     "text": "personal history of radioiodine therapy",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       259,
+       259
+      ],
+      "excerpt": "radioiodine therapy"
+     }
+    },
+    {
+     "id": "c5",
+     "text": "family history of thyroid disease, particularly autoimmune conditions",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       260,
+       260
+      ],
+      "excerpt": "Family history of thyroid disease, particularly autoimmune conditions"
+     }
+    },
+    {
+     "id": "c6",
+     "text": "type 1 diabetes mellitus",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       261,
+       261
+      ],
+      "excerpt": "Type 1 diabetes mellitus"
+     }
+    },
+    {
+     "id": "c7",
+     "text": "other autoimmune disorders",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       261,
+       261
+      ],
+      "excerpt": "other autoimmune disorders"
+     }
+    },
+    {
+     "id": "c8",
+     "text": "age greater than 30 years",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       262,
+       262
+      ],
+      "excerpt": "Age greater than 30 years"
+     }
+    },
+    {
+     "id": "c9",
+     "text": "history of miscarriage",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       263,
+       263
+      ],
+      "excerpt": "History of miscarriage"
+     }
+    },
+    {
+     "id": "c10",
+     "text": "history of preterm delivery",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       263,
+       263
+      ],
+      "excerpt": "preterm delivery"
+     }
+    },
+    {
+     "id": "c11",
+     "text": "history of infertility",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       263,
+       263
+      ],
+      "excerpt": "infertility"
+     }
+    },
+    {
+     "id": "c12",
+     "text": "presence of goiter",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       264,
+       264
+      ],
+      "excerpt": "Presence of goiter"
+     }
+    },
+    {
+     "id": "c13",
+     "text": "presence of thyroid nodules",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       264,
+       264
+      ],
+      "excerpt": "thyroid nodules"
+     }
+    },
+    {
+     "id": "c14",
+     "text": "tremor (symptom suggestive of thyroid dysfunction)",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       265,
+       265
+      ],
+      "excerpt": "tremor"
+     }
+    },
+    {
+     "id": "c15",
+     "text": "palpitations (symptom suggestive of thyroid dysfunction)",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       265,
+       265
+      ],
+      "excerpt": "palpitations"
+     }
+    },
+    {
+     "id": "c16",
+     "text": "heat intolerance (symptom suggestive of thyroid dysfunction)",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       265,
+       265
+      ],
+      "excerpt": "heat intolerance"
+     }
+    },
+    {
+     "id": "c17",
+     "text": "unexplained weight loss (symptom suggestive of thyroid dysfunction)",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       265,
+       265
+      ],
+      "excerpt": "unexplained weight loss"
+     }
+    },
+    {
+     "id": "c18",
+     "text": "multiple gestation",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       266,
+       266
+      ],
+      "excerpt": "Multiple gestation"
+     }
+    },
+    {
+     "id": "c19",
+     "text": "hyperemesis gravidarum",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       266,
+       266
+      ],
+      "excerpt": "hyperemesis gravidarum"
+     }
+    },
+    {
+     "id": "c20",
+     "text": "prior Graves' disease (at risk even after thyroidectomy or radioiodine ablation)",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       267,
+       267
+      ],
+      "excerpt": "Women with prior Graves' disease remain at risk even after thyroidectomy or radioiodine ablation"
+     }
+    }
+   ],
+   "patterns": [
+    "multiple-indications",
+    "conjunctions-alternatives",
+    "temporal-conditions"
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R017"
+    }
+   ],
+   "ambiguities": [
+    {
+     "kind": "enumeration",
+     "description": "The item 'Symptoms suggestive of thyroid dysfunction (tremor, palpitations, heat intolerance, unexplained weight loss)' lists the category's criteria without a connective (§5.2); 'any of the following' settles only the combination of the bullet items, and 'or' inside bullets is stated.",
+     "readings": [
+      {
+       "text": "any listed symptom counts",
+       "logic": "c1 and (c2 or c3 or c4 or c5 or c6 or c7 or c8 or c9 or c10 or c11 or c12 or c13 or (c14 or c15 or c16 or c17) or c18 or c19 or c20)"
+      },
+      {
+       "text": "the listed symptoms together",
+       "logic": "c1 and (c2 or c3 or c4 or c5 or c6 or c7 or c8 or c9 or c10 or c11 or c12 or c13 or (c14 and c15 and c16 and c17) or c18 or c19 or c20)"
+      }
+     ]
+    }
+   ],
+   "notes": "Lead-in 'any of the following' gives `or` across bullets (§6.4). The last bullet is a sentence; its risk factor is recorded as one condition, the 'because' clause is rationale."
+  },
+  {
+   "id": "THY-R086",
+   "section": {
+    "line": 269,
+    "heading": "--- DIAGNOSIS ---"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     270,
+     270
+    ],
+    "excerpt": "The diagnosis of hyperthyroidism in pregnancy requires TSH measurement using trimester-specific reference ranges."
+   },
+   "statement": "The diagnosis of hyperthyroidism in pregnancy requires TSH measurement using trimester-specific reference ranges.",
+   "modality": "required",
+   "modalityCue": "requires",
+   "provenance": "explicit",
+   "conditions": [],
+   "patterns": [
+    "other"
+   ],
+   "other": [
+    {
+     "label": "procedure-specification",
+     "description": "the requirement fixes how the TSH result is interpreted (reference range), not whether to test"
+    }
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R013"
+    }
+   ]
+  },
+  {
+   "id": "THY-R087",
+   "section": {
+    "line": 269,
+    "heading": "--- DIAGNOSIS ---"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     270,
+     270
+    ],
+    "excerpt": "First trimester 0.1-2.5 mU/L"
+   },
+   "statement": "When laboratory-specific ranges are unavailable, practical TSH range: First trimester 0.1-2.5 mU/L.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "laboratory-specific ranges are unavailable",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       270,
+       270
+      ],
+      "excerpt": "when laboratory-specific ranges are unavailable"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "first trimester",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       270,
+       270
+      ],
+      "excerpt": "First trimester"
+     }
+    }
+   ],
+   "logic": "c1 and c2",
+   "patterns": [
+    "conjunctions-alternatives",
+    "temporal-conditions",
+    "other"
+   ],
+   "other": [
+    {
+     "label": "procedure-specification",
+     "description": "the requirement fixes how the TSH result is interpreted (reference range), not whether to test"
+    }
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R014"
+    }
+   ],
+   "group": "THY-G12",
+   "notes": "'when laboratory-specific ranges are unavailable' is a missing-evidence state, recorded as an indication (§6.1); it governs the whole list (lead-in phrase, §5.1 rule 1)."
+  },
+  {
+   "id": "THY-R088",
+   "section": {
+    "line": 269,
+    "heading": "--- DIAGNOSIS ---"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     270,
+     270
+    ],
+    "excerpt": "Second trimester 0.2-3.0 mU/L"
+   },
+   "statement": "When laboratory-specific ranges are unavailable, practical TSH range: Second trimester 0.2-3.0 mU/L.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "laboratory-specific ranges are unavailable",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       270,
+       270
+      ],
+      "excerpt": "when laboratory-specific ranges are unavailable"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "second trimester",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       270,
+       270
+      ],
+      "excerpt": "Second trimester"
+     }
+    }
+   ],
+   "logic": "c1 and c2",
+   "patterns": [
+    "conjunctions-alternatives",
+    "temporal-conditions",
+    "other"
+   ],
+   "other": [
+    {
+     "label": "procedure-specification",
+     "description": "the requirement fixes how the TSH result is interpreted (reference range), not whether to test"
+    }
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R015"
+    }
+   ],
+   "group": "THY-G12",
+   "notes": "'when laboratory-specific ranges are unavailable' is a missing-evidence state, recorded as an indication (§6.1); it governs the whole list (lead-in phrase, §5.1 rule 1)."
+  },
+  {
+   "id": "THY-R089",
+   "section": {
+    "line": 269,
+    "heading": "--- DIAGNOSIS ---"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     270,
+     270
+    ],
+    "excerpt": "Third trimester 0.3-3.5 mU/L"
+   },
+   "statement": "When laboratory-specific ranges are unavailable, practical TSH range: Third trimester 0.3-3.5 mU/L.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "laboratory-specific ranges are unavailable",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       270,
+       270
+      ],
+      "excerpt": "when laboratory-specific ranges are unavailable"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "third trimester",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       270,
+       270
+      ],
+      "excerpt": "Third trimester"
+     }
+    }
+   ],
+   "logic": "c1 and c2",
+   "patterns": [
+    "conjunctions-alternatives",
+    "temporal-conditions",
+    "other"
+   ],
+   "other": [
+    {
+     "label": "procedure-specification",
+     "description": "the requirement fixes how the TSH result is interpreted (reference range), not whether to test"
+    }
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R016"
+    }
+   ],
+   "group": "THY-G12",
+   "notes": "'when laboratory-specific ranges are unavailable' is a missing-evidence state, recorded as an indication (§6.1); it governs the whole list (lead-in phrase, §5.1 rule 1)."
+  },
+  {
+   "id": "THY-R090",
+   "section": {
+    "line": 269,
+    "heading": "--- DIAGNOSIS ---"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     272,
+     272
+    ],
+    "excerpt": "Overt hyperthyroidism is defined as TSH suppressed below the trimester-specific lower limit with elevated free T4 or free T3."
+   },
+   "statement": "Overt hyperthyroidism is defined as TSH suppressed below the trimester-specific lower limit with elevated free T4 or free T3.",
+   "modality": "definitional",
+   "modalityCue": "is defined as",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "TSH suppressed below the trimester-specific lower limit with elevated free T4 or free T3",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       272,
+       272
+      ],
+      "excerpt": "TSH suppressed below the trimester-specific lower limit with elevated free T4 or free T3"
+     }
+    }
+   ],
+   "patterns": [],
+   "relations": [],
+   "notes": "Findings joined by 'with' kept as one condition (as on line 198)."
+  },
+  {
+   "id": "THY-R091",
+   "section": {
+    "line": 269,
+    "heading": "--- DIAGNOSIS ---"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     272,
+     272
+    ],
+    "excerpt": "Subclinical hyperthyroidism involves suppressed TSH with normal free thyroid hormone levels"
+   },
+   "statement": "Subclinical hyperthyroidism involves suppressed TSH with normal free thyroid hormone levels.",
+   "modality": "definitional",
+   "modalityCue": "involves",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "suppressed TSH with normal free thyroid hormone levels",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       272,
+       272
+      ],
+      "excerpt": "suppressed TSH with normal free thyroid hormone levels"
+     }
+    }
+   ],
+   "patterns": [],
+   "relations": [],
+   "group": "THY-G13",
+   "notes": "Cue 'involves' is not in the §4 table; closest listed synonym 'constitutes' (definitional). Reported."
+  },
+  {
+   "id": "THY-R092",
+   "section": {
+    "line": 269,
+    "heading": "--- DIAGNOSIS ---"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     272,
+     272
+    ],
+    "excerpt": "and notably does not require treatment during pregnancy"
+   },
+   "statement": "Subclinical hyperthyroidism does not require treatment during pregnancy.",
+   "modality": "not-required",
+   "modalityCue": "does not require",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "subclinical hyperthyroidism",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       272,
+       272
+      ],
+      "excerpt": "Subclinical hyperthyroidism"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "during pregnancy",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       272,
+       272
+      ],
+      "excerpt": "during pregnancy"
+     }
+    }
+   ],
+   "logic": "c1 and c2",
+   "patterns": [
+    "conjunctions-alternatives"
+   ],
+   "relations": [],
+   "group": "THY-G13"
+  },
+  {
+   "id": "THY-R093",
+   "section": {
+    "line": 269,
+    "heading": "--- DIAGNOSIS ---"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     274,
+     274
+    ],
+    "excerpt": "Graves' disease requires antithyroid drug therapy"
+   },
+   "statement": "Graves' disease requires antithyroid drug therapy.",
+   "modality": "required",
+   "modalityCue": "requires",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "Graves' disease",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       274,
+       274
+      ],
+      "excerpt": "Graves' disease"
+     }
+    }
+   ],
+   "patterns": [],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R024"
+    }
+   ],
+   "group": "THY-G14"
+  },
+  {
+   "id": "THY-R094",
+   "section": {
+    "line": 269,
+    "heading": "--- DIAGNOSIS ---"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     274,
+     274
+    ],
+    "excerpt": "GTT is self-limiting and requires only supportive care"
+   },
+   "statement": "GTT is self-limiting and requires only supportive care.",
+   "modality": "required",
+   "modalityCue": "requires",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "gestational transient thyrotoxicosis (GTT)",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       274,
+       274
+      ],
+      "excerpt": "GTT is self-limiting"
+     }
+    }
+   ],
+   "patterns": [],
+   "relations": [],
+   "group": "THY-G14"
+  },
+  {
+   "id": "THY-R095",
+   "section": {
+    "line": 269,
+    "heading": "--- DIAGNOSIS ---"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     274,
+     274
+    ],
+    "excerpt": "TRAb testing is essential"
+   },
+   "statement": "TRAb testing is essential.",
+   "modality": "required",
+   "modalityCue": "essential",
+   "provenance": "explicit",
+   "conditions": [],
+   "patterns": [],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R022"
+    }
+   ],
+   "group": "THY-G15",
+   "notes": "Cue 'essential' is not in the §4 table; closest listed synonym 'mandatory' (required). Reported."
+  },
+  {
+   "id": "THY-R096",
+   "section": {
+    "line": 269,
+    "heading": "--- DIAGNOSIS ---"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     274,
+     274
+    ],
+    "excerpt": "TRAb-positive indicates Graves' disease, TRAb-negative suggests GTT"
+   },
+   "statement": "TRAb-positive indicates Graves' disease.",
+   "modality": "definitional",
+   "modalityCue": "indicates",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "TRAb-positive",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       274,
+       274
+      ],
+      "excerpt": "TRAb-positive"
+     }
+    }
+   ],
+   "patterns": [],
+   "relations": [
+    {
+     "type": "restates",
+     "target": "THY-R023"
+    }
+   ],
+   "group": "THY-G15"
+  },
+  {
+   "id": "THY-R097",
+   "section": {
+    "line": 269,
+    "heading": "--- DIAGNOSIS ---"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     274,
+     274
+    ],
+    "excerpt": "TRAb-negative suggests GTT"
+   },
+   "statement": "TRAb-negative suggests GTT.",
+   "modality": "definitional",
+   "modalityCue": "suggests",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "TRAb-negative",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       274,
+       274
+      ],
+      "excerpt": "TRAb-negative"
+     }
+    }
+   ],
+   "patterns": [],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R025"
+    }
+   ],
+   "group": "THY-G15",
+   "notes": "Names GTT where line 150 says 'gestational thyrotoxicosis'; linked as refines, not restates."
+  },
+  {
+   "id": "THY-R098",
+   "section": {
+    "line": 276,
+    "heading": "--- TREATMENT ---"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     277,
+     277
+    ],
+    "excerpt": "First trimester: Propylthiouracil is the only recommended antithyroid drug."
+   },
+   "statement": "First trimester: propylthiouracil is the only recommended antithyroid drug.",
+   "modality": "recommended",
+   "modalityCue": "recommended",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "first trimester",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       277,
+       277
+      ],
+      "excerpt": "First trimester"
+     }
+    }
+   ],
+   "patterns": [
+    "temporal-conditions"
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R026"
+    }
+   ],
+   "notes": "The inline label 'First trimester:' is part of this sentence, so it is this sentence's condition only."
+  },
+  {
+   "id": "THY-R099",
+   "section": {
+    "line": 276,
+    "heading": "--- TREATMENT ---"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     277,
+     277
+    ],
+    "excerpt": "PTU dosing: mild disease 50-100mg TID"
+   },
+   "statement": "PTU dose: mild disease 50-100mg TID.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "mild disease",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       277,
+       277
+      ],
+      "excerpt": "mild disease"
+     }
+    }
+   ],
+   "patterns": [],
+   "relations": [
+    {
+     "type": "restates",
+     "target": "THY-R027"
+    }
+   ],
+   "group": "THY-G16"
+  },
+  {
+   "id": "THY-R100",
+   "section": {
+    "line": 276,
+    "heading": "--- TREATMENT ---"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     277,
+     277
+    ],
+    "excerpt": "moderate 100-150mg TID"
+   },
+   "statement": "PTU dose: moderate 100-150mg TID.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "moderate (disease)",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       277,
+       277
+      ],
+      "excerpt": "moderate"
+     }
+    }
+   ],
+   "patterns": [],
+   "relations": [
+    {
+     "type": "restates",
+     "target": "THY-R028"
+    }
+   ],
+   "group": "THY-G16"
+  },
+  {
+   "id": "THY-R101",
+   "section": {
+    "line": 276,
+    "heading": "--- TREATMENT ---"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     277,
+     277
+    ],
+    "excerpt": "severe 200-300mg TID (maximum 450mg/day)"
+   },
+   "statement": "PTU dose: severe 200-300mg TID (maximum 450mg/day).",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "severe (disease)",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       277,
+       277
+      ],
+      "excerpt": "severe"
+     }
+    }
+   ],
+   "patterns": [],
+   "relations": [
+    {
+     "type": "restates",
+     "target": "THY-R029"
+    }
+   ],
+   "group": "THY-G16"
+  },
+  {
+   "id": "THY-R102",
+   "section": {
+    "line": 276,
+    "heading": "--- TREATMENT ---"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     279,
+     279
+    ],
+    "excerpt": "Second and third trimester: At 12-16 weeks gestation, switch from PTU to methimazole to minimize PTU hepatotoxicity risk (25-50% fatal in severe cases). Conversion ratio approximately PTU:methimazole = 20:1."
+   },
+   "statement": "Second and third trimester: at 12-16 weeks gestation, switch from PTU to methimazole; conversion ratio approximately PTU:methimazole = 20:1.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "second and third trimester",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       279,
+       279
+      ],
+      "excerpt": "Second and third trimester"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "at 12-16 weeks gestation",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       279,
+       279
+      ],
+      "excerpt": "At 12-16 weeks gestation"
+     }
+    }
+   ],
+   "patterns": [
+    "temporal-conditions",
+    "conflicting-recommendations"
+   ],
+   "readingDependentPatterns": [
+    "conjunctions-alternatives"
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R033"
+    }
+   ],
+   "ambiguities": [
+    {
+     "kind": "qualifier-scope",
+     "description": "The paragraph label 'Second and third trimester:' may restrict the switch sentence (together with 'At 12-16 weeks gestation') or only name the paragraph's topic, leaving the sentence's own time point.",
+     "readings": [
+      {
+       "text": "the label restricts the sentence",
+       "logic": "c1 and c2"
+      },
+      {
+       "text": "the sentence's own time point only",
+       "logic": "c2"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "THY-R103",
+   "section": {
+    "line": 276,
+    "heading": "--- TREATMENT ---"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     279,
+     279
+    ],
+    "excerpt": "Methimazole administered as 5-15mg once daily for most patients."
+   },
+   "statement": "Methimazole administered as 5-15mg once daily for most patients.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [],
+   "patterns": [],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R032"
+    }
+   ],
+   "notes": "'for most patients' is kept in the statement; it names no criterion."
+  },
+  {
+   "id": "THY-R104",
+   "section": {
+    "line": 276,
+    "heading": "--- TREATMENT ---"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     281,
+     281
+    ],
+    "excerpt": "Treatment target: Maintain free T4 at upper limit of normal rather than normalizing TSH."
+   },
+   "statement": "Treatment target: maintain free T4 at the upper limit of normal rather than normalizing TSH.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [],
+   "patterns": [],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R001"
+    }
+   ]
+  },
+  {
+   "id": "THY-R105",
+   "section": {
+    "line": 276,
+    "heading": "--- TREATMENT ---"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     281,
+     281
+    ],
+    "excerpt": "If TSH normalizes during treatment, this indicates potential overtreatment and risk of fetal hypothyroidism."
+   },
+   "statement": "If TSH normalizes during treatment, this indicates potential overtreatment and risk of fetal hypothyroidism.",
+   "modality": "definitional",
+   "modalityCue": "indicates",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "TSH normalizes during treatment",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       281,
+       281
+      ],
+      "excerpt": "TSH normalizes during treatment"
+     }
+    }
+   ],
+   "patterns": [
+    "temporal-conditions"
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R040"
+    }
+   ]
+  },
+  {
+   "id": "THY-R106",
+   "section": {
+    "line": 283,
+    "heading": "--- FETAL MONITORING ---"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     286,
+     286
+    ],
+    "excerpt": "Fetal ultrasound surveillance should begin at 18-22 weeks for all women with elevated maternal TRAb, current antithyroid drug therapy, or history of Graves' disease."
+   },
+   "statement": "Fetal ultrasound surveillance should begin at 18-22 weeks for all women with elevated maternal TRAb, current antithyroid drug therapy, or history of Graves' disease.",
+   "modality": "recommended",
+   "modalityCue": "should",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "at 18-22 weeks",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       286,
+       286
+      ],
+      "excerpt": "at 18-22 weeks"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "elevated maternal TRAb",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       286,
+       286
+      ],
+      "excerpt": "elevated maternal TRAb"
+     }
+    },
+    {
+     "id": "c3",
+     "text": "current antithyroid drug therapy",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       286,
+       286
+      ],
+      "excerpt": "current antithyroid drug therapy"
+     }
+    },
+    {
+     "id": "c4",
+     "text": "history of Graves' disease",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       286,
+       286
+      ],
+      "excerpt": "history of Graves' disease"
+     }
+    }
+   ],
+   "logic": "c1 and (c2 or c3 or c4)",
+   "patterns": [
+    "multiple-indications",
+    "conjunctions-alternatives",
+    "temporal-conditions",
+    "repeated-assessment",
+    "other"
+   ],
+   "other": [
+    {
+     "label": "other-subject",
+     "description": "action concerns the fetus, not the pregnant patient"
+    }
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R049"
+    }
+   ]
+  },
+  {
+   "id": "THY-R107",
+   "section": {
+    "line": 283,
+    "heading": "--- FETAL MONITORING ---"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     286,
+     286
+    ],
+    "excerpt": "Monthly ultrasound from 22 weeks should assess fetal thyroid size, heart rate, growth parameters, bone maturation, and amniotic fluid volume."
+   },
+   "statement": "Monthly ultrasound from 22 weeks should assess fetal thyroid size, heart rate, growth parameters, bone maturation, and amniotic fluid volume.",
+   "modality": "recommended",
+   "modalityCue": "should",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "from 22 weeks",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       286,
+       286
+      ],
+      "excerpt": "from 22 weeks"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "elevated maternal TRAb",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "interpretation",
+     "source": {
+      "lines": [
+       286,
+       286
+      ],
+      "excerpt": "elevated maternal TRAb"
+     }
+    },
+    {
+     "id": "c3",
+     "text": "current antithyroid drug therapy",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": false,
+     "provenance": "interpretation",
+     "source": {
+      "lines": [
+       286,
+       286
+      ],
+      "excerpt": "current antithyroid drug therapy"
+     }
+    },
+    {
+     "id": "c4",
+     "text": "history of Graves' disease",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "interpretation",
+     "source": {
+      "lines": [
+       286,
+       286
+      ],
+      "excerpt": "history of Graves' disease"
+     }
+    }
+   ],
+   "logic": "c1 and (c2 or c3 or c4)",
+   "actionTiming": {
+    "text": "Monthly",
+    "source": {
+     "lines": [
+      286,
+      286
+     ],
+     "excerpt": "Monthly ultrasound"
+    }
+   },
+   "patterns": [
+    "multiple-indications",
+    "conjunctions-alternatives",
+    "temporal-conditions",
+    "repeated-assessment",
+    "other"
+   ],
+   "other": [
+    {
+     "label": "other-subject",
+     "description": "action concerns the fetus, not the pregnant patient"
+    }
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R050"
+    }
+   ],
+   "notes": "The sentence names no population; the preceding sentence's population (the only candidate) is carried as interpretation (§5.1 rule 6)."
+  },
+  {
+   "id": "THY-R108",
+   "section": {
+    "line": 288,
+    "heading": "--- NEONATAL CONSIDERATIONS ---"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     291,
+     291
+    ],
+    "excerpt": "Testing protocol for at-risk neonates: cord blood TRAb if mother TRAb-positive"
+   },
+   "statement": "Testing protocol for at-risk neonates: cord blood TRAb if mother TRAb-positive.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "at-risk neonates",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       291,
+       291
+      ],
+      "excerpt": "at-risk neonates"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "mother TRAb-positive",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       291,
+       291
+      ],
+      "excerpt": "mother TRAb-positive"
+     }
+    }
+   ],
+   "logic": "c1 and c2",
+   "patterns": [
+    "conjunctions-alternatives",
+    "other"
+   ],
+   "other": [
+    {
+     "label": "other-subject",
+     "description": "action concerns the neonate/infant, not the pregnant patient"
+    }
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R066"
+    }
+   ],
+   "group": "THY-G17"
+  },
+  {
+   "id": "THY-R109",
+   "section": {
+    "line": 288,
+    "heading": "--- NEONATAL CONSIDERATIONS ---"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     291,
+     291
+    ],
+    "excerpt": "TSH/free T4/free T3 at days 3-7 and 10-14"
+   },
+   "statement": "Testing protocol for at-risk neonates: TSH/free T4/free T3 at days 3-7 and 10-14.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "at-risk neonates",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       291,
+       291
+      ],
+      "excerpt": "at-risk neonates"
+     }
+    }
+   ],
+   "actionTiming": {
+    "text": "at days 3-7 and 10-14",
+    "source": {
+     "lines": [
+      291,
+      291
+     ],
+     "excerpt": "at days 3-7 and 10-14"
+    }
+   },
+   "patterns": [
+    "temporal-conditions",
+    "repeated-assessment",
+    "other"
+   ],
+   "other": [
+    {
+     "label": "other-subject",
+     "description": "action concerns the neonate/infant, not the pregnant patient"
+    }
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R067"
+    }
+   ],
+   "group": "THY-G17",
+   "notes": "States explicitly the population that line 222 carries as interpretation: refines, not restates."
+  },
+  {
+   "id": "THY-R110",
+   "section": {
+    "line": 288,
+    "heading": "--- NEONATAL CONSIDERATIONS ---"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     291,
+     291
+    ],
+    "excerpt": "continue weekly until TRAb normalizes"
+   },
+   "statement": "Testing protocol for at-risk neonates: continue weekly until TRAb normalizes.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "at-risk neonates",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       291,
+       291
+      ],
+      "excerpt": "at-risk neonates"
+     }
+    }
+   ],
+   "actionTiming": {
+    "text": "weekly until TRAb normalizes",
+    "source": {
+     "lines": [
+      291,
+      291
+     ],
+     "excerpt": "weekly until TRAb normalizes"
+    }
+   },
+   "patterns": [
+    "temporal-conditions",
+    "conditional-follow-up",
+    "repeated-assessment",
+    "other"
+   ],
+   "other": [
+    {
+     "label": "other-subject",
+     "description": "action concerns the neonate/infant, not the pregnant patient"
+    }
+   ],
+   "relations": [
+    {
+     "type": "follows",
+     "target": "THY-R109"
+    },
+    {
+     "type": "refines",
+     "target": "THY-R068"
+    }
+   ],
+   "group": "THY-G17",
+   "ambiguities": [
+    {
+     "kind": "reference",
+     "description": "'until TRAb normalizes' does not say whose TRAb (the infant's or the mother's).",
+     "readings": [
+      {
+       "text": "the infant's TRAb"
+      },
+      {
+       "text": "the mother's TRAb"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "THY-R111",
+   "section": {
+    "line": 293,
+    "heading": "--- COMPLICATIONS ---"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     296,
+     296
+    ],
+    "excerpt": "PTU loading 500-1000mg then 200-250mg every 4 hours"
+   },
+   "statement": "Emergency treatment must begin immediately: PTU loading 500-1000mg then 200-250mg every 4 hours.",
+   "modality": "required",
+   "modalityCue": "must",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "thyroid storm",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "interpretation",
+     "source": {
+      "lines": [
+       294,
+       294
+      ],
+      "excerpt": "Thyroid storm in pregnancy"
+     }
+    }
+   ],
+   "actionTiming": {
+    "text": "begin immediately",
+    "source": {
+     "lines": [
+      296,
+      296
+     ],
+     "excerpt": "must begin immediately"
+    }
+   },
+   "patterns": [
+    "temporal-conditions"
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R059"
+    }
+   ],
+   "group": "THY-G18",
+   "modalitySource": {
+    "lines": [
+     296,
+     296
+    ],
+    "excerpt": "Emergency treatment must begin immediately"
+   },
+   "notes": "List item inheriting the lead-in's cue 'must' (modalitySource). The paragraph names no condition; thyroid storm (preceding paragraph, the only candidate) is carried as interpretation (§5.1 rule 6)."
+  },
+  {
+   "id": "THY-R112",
+   "section": {
+    "line": 293,
+    "heading": "--- COMPLICATIONS ---"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     296,
+     296
+    ],
+    "excerpt": "iodine 1-2 hours AFTER PTU (Lugol's solution 10 drops every 8 hours)"
+   },
+   "statement": "Emergency treatment must begin immediately: iodine 1-2 hours after PTU (Lugol's solution 10 drops every 8 hours).",
+   "modality": "required",
+   "modalityCue": "must",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "thyroid storm",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "interpretation",
+     "source": {
+      "lines": [
+       294,
+       294
+      ],
+      "excerpt": "Thyroid storm in pregnancy"
+     }
+    }
+   ],
+   "actionTiming": {
+    "text": "begin immediately",
+    "source": {
+     "lines": [
+      296,
+      296
+     ],
+     "excerpt": "must begin immediately"
+    }
+   },
+   "patterns": [
+    "temporal-conditions",
+    "other"
+   ],
+   "other": [
+    {
+     "label": "action-precedence",
+     "description": "iodine is ordered after PTU"
+    }
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R060"
+    }
+   ],
+   "group": "THY-G18",
+   "modalitySource": {
+    "lines": [
+     296,
+     296
+    ],
+    "excerpt": "Emergency treatment must begin immediately"
+   },
+   "notes": "List item inheriting the lead-in's cue 'must' (modalitySource). The paragraph names no condition; thyroid storm (preceding paragraph, the only candidate) is carried as interpretation (§5.1 rule 6)."
+  },
+  {
+   "id": "THY-R113",
+   "section": {
+    "line": 293,
+    "heading": "--- COMPLICATIONS ---"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     296,
+     296
+    ],
+    "excerpt": "dexamethasone 2mg IV every 6 hours for 4 doses"
+   },
+   "statement": "Emergency treatment must begin immediately: dexamethasone 2mg IV every 6 hours for 4 doses.",
+   "modality": "required",
+   "modalityCue": "must",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "thyroid storm",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "interpretation",
+     "source": {
+      "lines": [
+       294,
+       294
+      ],
+      "excerpt": "Thyroid storm in pregnancy"
+     }
+    }
+   ],
+   "actionTiming": {
+    "text": "begin immediately",
+    "source": {
+     "lines": [
+      296,
+      296
+     ],
+     "excerpt": "must begin immediately"
+    }
+   },
+   "patterns": [
+    "temporal-conditions"
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R061"
+    }
+   ],
+   "group": "THY-G18",
+   "modalitySource": {
+    "lines": [
+     296,
+     296
+    ],
+    "excerpt": "Emergency treatment must begin immediately"
+   },
+   "notes": "List item inheriting the lead-in's cue 'must' (modalitySource). The paragraph names no condition; thyroid storm (preceding paragraph, the only candidate) is carried as interpretation (§5.1 rule 6)."
+  },
+  {
+   "id": "THY-R114",
+   "section": {
+    "line": 293,
+    "heading": "--- COMPLICATIONS ---"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     296,
+     296
+    ],
+    "excerpt": "propranolol 60-80mg every 4-6 hours"
+   },
+   "statement": "Emergency treatment must begin immediately: propranolol 60-80mg every 4-6 hours.",
+   "modality": "required",
+   "modalityCue": "must",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "thyroid storm",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "interpretation",
+     "source": {
+      "lines": [
+       294,
+       294
+      ],
+      "excerpt": "Thyroid storm in pregnancy"
+     }
+    }
+   ],
+   "actionTiming": {
+    "text": "begin immediately",
+    "source": {
+     "lines": [
+      296,
+      296
+     ],
+     "excerpt": "must begin immediately"
+    }
+   },
+   "patterns": [
+    "temporal-conditions"
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R062"
+    }
+   ],
+   "group": "THY-G18",
+   "modalitySource": {
+    "lines": [
+     296,
+     296
+    ],
+    "excerpt": "Emergency treatment must begin immediately"
+   },
+   "notes": "List item inheriting the lead-in's cue 'must' (modalitySource). The paragraph names no condition; thyroid storm (preceding paragraph, the only candidate) is carried as interpretation (§5.1 rule 6)."
+  },
+  {
+   "id": "THY-R115",
+   "section": {
+    "line": 293,
+    "heading": "--- COMPLICATIONS ---"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     296,
+     296
+    ],
+    "excerpt": "ICU admission with supportive care"
+   },
+   "statement": "Emergency treatment must begin immediately: ICU admission with supportive care.",
+   "modality": "required",
+   "modalityCue": "must",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "thyroid storm",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "interpretation",
+     "source": {
+      "lines": [
+       294,
+       294
+      ],
+      "excerpt": "Thyroid storm in pregnancy"
+     }
+    }
+   ],
+   "actionTiming": {
+    "text": "begin immediately",
+    "source": {
+     "lines": [
+      296,
+      296
+     ],
+     "excerpt": "must begin immediately"
+    }
+   },
+   "patterns": [
+    "temporal-conditions"
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R063"
+    }
+   ],
+   "group": "THY-G18",
+   "modalitySource": {
+    "lines": [
+     296,
+     296
+    ],
+    "excerpt": "Emergency treatment must begin immediately"
+   },
+   "notes": "List item inheriting the lead-in's cue 'must' (modalitySource). The paragraph names no condition; thyroid storm (preceding paragraph, the only candidate) is carried as interpretation (§5.1 rule 6)."
+  },
+  {
+   "id": "THY-R116",
+   "section": {
+    "line": 293,
+    "heading": "--- COMPLICATIONS ---"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     296,
+     296
+    ],
+    "excerpt": "Delivery should be avoided during active thyroid storm"
+   },
+   "statement": "Delivery should be avoided during active thyroid storm.",
+   "modality": "discouraged",
+   "modalityCue": "should be avoided",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "active thyroid storm",
+     "role": "exclusion",
+     "scope": "point-of-care",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       296,
+       296
+      ],
+      "excerpt": "during active thyroid storm"
+     }
+    }
+   ],
+   "patterns": [
+    "exclusions-contraindications"
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R064"
+    }
+   ],
+   "group": "THY-G19",
+   "notes": "The condition under which delivery is discouraged is recorded as an exclusion, by analogy with the prohibition rule (§6.1)."
+  },
+  {
+   "id": "THY-R117",
+   "section": {
+    "line": 293,
+    "heading": "--- COMPLICATIONS ---"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     296,
+     296
+    ],
+    "excerpt": "stabilize the mother for 24-48 hours before delivery if possible"
+   },
+   "statement": "Delivery should be avoided during active thyroid storm—stabilize the mother for 24-48 hours before delivery if possible.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "if possible",
+     "role": "prerequisite",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       296,
+       296
+      ],
+      "excerpt": "if possible"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "active thyroid storm",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       296,
+       296
+      ],
+      "excerpt": "during active thyroid storm"
+     }
+    }
+   ],
+   "actionTiming": {
+    "text": "for 24-48 hours before delivery",
+    "source": {
+     "lines": [
+      296,
+      296
+     ],
+     "excerpt": "for 24-48 hours before delivery"
+    }
+   },
+   "patterns": [
+    "required-prerequisites",
+    "temporal-conditions",
+    "other"
+   ],
+   "readingDependentPatterns": [
+    "conjunctions-alternatives"
+   ],
+   "other": [
+    {
+     "label": "action-precedence",
+     "description": "stabilization of the mother precedes delivery"
+    }
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R064"
+    }
+   ],
+   "group": "THY-G19",
+   "ambiguities": [
+    {
+     "kind": "qualifier-scope",
+     "description": "The clause after the dash may or may not be governed by 'during active thyroid storm' from the clause before it (§5.1 rule 3).",
+     "readings": [
+      {
+       "text": "governed by 'during active thyroid storm'",
+       "logic": "c1 and c2"
+      },
+      {
+       "text": "not governed",
+       "logic": "c1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "THY-R118",
+   "section": {
+    "line": 300,
+    "heading": "--- POSTPARTUM MANAGEMENT ---"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     303,
+     303
+    ],
+    "excerpt": "Reassess thyroid function at 6-12 weeks postpartum."
+   },
+   "statement": "Reassess thyroid function at 6-12 weeks postpartum.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "at 6-12 weeks postpartum",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       303,
+       303
+      ],
+      "excerpt": "at 6-12 weeks postpartum"
+     }
+    }
+   ],
+   "patterns": [
+    "temporal-conditions"
+   ],
+   "relations": [
+    {
+     "type": "restates",
+     "target": "THY-R073"
+    }
+   ],
+   "notes": "The text restates the heading's time point, so the text is cited (§5.3)."
+  },
+  {
+   "id": "THY-R119",
+   "section": {
+    "line": 300,
+    "heading": "--- POSTPARTUM MANAGEMENT ---"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     303,
+     303
+    ],
+    "excerpt": "Differentiate postpartum thyroiditis (TRAb-negative, self-limiting) from Graves' disease recurrence"
+   },
+   "statement": "Postpartum: differentiate postpartum thyroiditis (TRAb-negative, self-limiting) from Graves' disease recurrence (TRAb-positive).",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "postpartum (section heading)",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       300,
+       300
+      ],
+      "excerpt": "POSTPARTUM"
+     }
+    }
+   ],
+   "patterns": [
+    "temporal-conditions"
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R074"
+    }
+   ],
+   "group": "THY-G20",
+   "notes": "Heading '--- POSTPARTUM MANAGEMENT ---' states a time point and is inherited (§5.3)."
+  },
+  {
+   "id": "THY-R120",
+   "section": {
+    "line": 300,
+    "heading": "--- POSTPARTUM MANAGEMENT ---"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     303,
+     303
+    ],
+    "excerpt": "Graves' disease recurrence (TRAb-positive, requires treatment)"
+   },
+   "statement": "Postpartum: Graves' disease recurrence (TRAb-positive) requires treatment.",
+   "modality": "required",
+   "modalityCue": "requires",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "postpartum (section heading)",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       300,
+       300
+      ],
+      "excerpt": "POSTPARTUM"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "Graves' disease recurrence",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       303,
+       303
+      ],
+      "excerpt": "Graves' disease recurrence"
+     }
+    }
+   ],
+   "logic": "c1 and c2",
+   "patterns": [
+    "conjunctions-alternatives",
+    "temporal-conditions"
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R024"
+    }
+   ],
+   "group": "THY-G20"
+  },
+  {
+   "id": "THY-R121",
+   "section": {
+    "line": 300,
+    "heading": "--- POSTPARTUM MANAGEMENT ---"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     303,
+     303
+    ],
+    "excerpt": "Women with Graves' disease typically require increased antithyroid drug doses postpartum due to immune rebound."
+   },
+   "statement": "Women with Graves' disease typically require increased antithyroid drug doses postpartum due to immune rebound.",
+   "modality": "required",
+   "modalityCue": "require",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "Graves' disease",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       303,
+       303
+      ],
+      "excerpt": "Women with Graves' disease"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "postpartum",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       303,
+       303
+      ],
+      "excerpt": "doses postpartum"
+     }
+    }
+   ],
+   "logic": "c1 and c2",
+   "patterns": [
+    "conjunctions-alternatives",
+    "temporal-conditions"
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R075"
+    }
+   ],
+   "ambiguities": [
+    {
+     "kind": "modality",
+     "description": "'typically require' may state a requirement (increase the dose) or describe what usually occurs.",
+     "readings": [
+      {
+       "text": "a requirement"
+      },
+      {
+       "text": "a description of the usual course"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "THY-R122",
+   "section": {
+    "line": 305,
+    "heading": "--- BREASTFEEDING ---"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     306,
+     306
+    ],
+    "excerpt": "Both PTU and methimazole are compatible with breastfeeding per ATA and AAP guidelines."
+   },
+   "statement": "PTU is compatible with breastfeeding (ATA and AAP guidelines).",
+   "modality": "permitted",
+   "modalityCue": "compatible",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "breastfeeding",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       306,
+       306
+      ],
+      "excerpt": "with breastfeeding"
+     }
+    }
+   ],
+   "patterns": [],
+   "relations": [],
+   "group": "THY-G21",
+   "notes": "'Both PTU and methimazole': two permitted actions, split (§5.1). Cue 'compatible' is not in the §4 table; closest listed synonym 'acceptable' (permitted). Reported."
+  },
+  {
+   "id": "THY-R123",
+   "section": {
+    "line": 305,
+    "heading": "--- BREASTFEEDING ---"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     306,
+     306
+    ],
+    "excerpt": "Both PTU and methimazole are compatible with breastfeeding per ATA and AAP guidelines."
+   },
+   "statement": "Methimazole is compatible with breastfeeding (ATA and AAP guidelines).",
+   "modality": "permitted",
+   "modalityCue": "compatible",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "breastfeeding",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       306,
+       306
+      ],
+      "excerpt": "with breastfeeding"
+     }
+    }
+   ],
+   "patterns": [],
+   "relations": [],
+   "group": "THY-G21",
+   "notes": "'Both PTU and methimazole': two permitted actions, split (§5.1). Cue 'compatible' is not in the §4 table; closest listed synonym 'acceptable' (permitted). Reported."
+  },
+  {
+   "id": "THY-R124",
+   "section": {
+    "line": 305,
+    "heading": "--- BREASTFEEDING ---"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     306,
+     306
+    ],
+    "excerpt": "PTU is safe at doses ≤450mg/day with only 0.025% excreted in milk."
+   },
+   "statement": "PTU is safe at doses ≤450mg/day.",
+   "modality": "permitted",
+   "modalityCue": "safe",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "breastfeeding (section heading)",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       305,
+       305
+      ],
+      "excerpt": "BREASTFEEDING"
+     }
+    }
+   ],
+   "patterns": [],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R122"
+    }
+   ],
+   "notes": "Heading '--- BREASTFEEDING ---' states a status and is inherited (§5.3). The excretion figure is background."
+  },
+  {
+   "id": "THY-R125",
+   "section": {
+    "line": 305,
+    "heading": "--- BREASTFEEDING ---"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     306,
+     306
+    ],
+    "excerpt": "Methimazole is safe at doses ≤20-30mg/day."
+   },
+   "statement": "Methimazole is safe at doses ≤20-30mg/day.",
+   "modality": "permitted",
+   "modalityCue": "safe",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "breastfeeding (section heading)",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       305,
+       305
+      ],
+      "excerpt": "BREASTFEEDING"
+     }
+    }
+   ],
+   "patterns": [],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R123"
+    }
+   ]
+  },
+  {
+   "id": "THY-R126",
+   "section": {
+    "line": 305,
+    "heading": "--- BREASTFEEDING ---"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     306,
+     306
+    ],
+    "excerpt": "No routine monitoring of infant thyroid function is required."
+   },
+   "statement": "No routine monitoring of infant thyroid function is required.",
+   "modality": "not-required",
+   "modalityCue": "No",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "breastfeeding (section heading)",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       305,
+       305
+      ],
+      "excerpt": "BREASTFEEDING"
+     }
+    }
+   ],
+   "patterns": [
+    "other"
+   ],
+   "other": [
+    {
+     "label": "other-subject",
+     "description": "action concerns the neonate/infant, not the pregnant patient"
+    }
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R078"
+    }
+   ]
+  },
+  {
+   "id": "THY-R127",
+   "section": {
+    "line": 305,
+    "heading": "--- BREASTFEEDING ---"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     306,
+     306
+    ],
+    "excerpt": "Propranolol is the preferred beta-blocker during breastfeeding."
+   },
+   "statement": "Propranolol is the preferred beta-blocker during breastfeeding.",
+   "modality": "recommended",
+   "modalityCue": "preferred",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "during breastfeeding",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       306,
+       306
+      ],
+      "excerpt": "beta-blocker during breastfeeding"
+     }
+    }
+   ],
+   "patterns": [],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R079"
+    }
+   ]
+  },
+  {
+   "id": "THY-R128",
+   "section": {
+    "line": 305,
+    "heading": "--- BREASTFEEDING ---"
+   },
+   "source": {
+    "file": "hyperthyroidism-pregnancy-structured.txt",
+    "sha256": "ea4a6cea16d84e8080f08a07af1665d18428c504431690f15ba5b4110f5d5737",
+    "lines": [
+     306,
+     306
+    ],
+    "excerpt": "Radioactive iodine is absolutely contraindicated during breastfeeding."
+   },
+   "statement": "Radioactive iodine is absolutely contraindicated during breastfeeding.",
+   "modality": "prohibited",
+   "modalityCue": "contraindicated",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "during breastfeeding",
+     "role": "exclusion",
+     "scope": "point-of-care",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       306,
+       306
+      ],
+      "excerpt": "during breastfeeding"
+     }
+    }
+   ],
+   "patterns": [
+    "exclusions-contraindications"
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "THY-R080"
+    }
+   ]
+  }
+ ]
+}
