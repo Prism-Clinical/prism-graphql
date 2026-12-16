@@ -11,3 +11,5 @@ Independent review records under [REVIEW.md](../REVIEW.md): `PLAN.md` for the pl
 [K0](K0.md) — 2026-12-16, re-review at `f3ce500`, changes-requested for F1a and F1b. F2 and F3 resolved.
 
 [K0](K0.md) — 2026-12-16, accepted at `6c08ae6` after independent macOS reproduction. K1a ready.
+
+[K1a](K1a.md) — 2026-12-16, changes-requested at `66b6a5d` (F1–F4).
