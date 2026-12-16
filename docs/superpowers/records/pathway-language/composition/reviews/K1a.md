@@ -71,3 +71,15 @@ I independently matched all ten file hashes and all 349 nested and record excerp
 Optional review reminder for K1b — the group checker enforces citation presence and reference per reading as schema §3 specifies. Changing R071 to `c1 and c3 and c2` still passes. Manually compare the polarity of inherited guards as well as their presence. The committed R071 is correct.
 
 Use EXECUTE §9, preserve the review history and leave K1b queued pending independent acceptance.
+
+## Second independent re-review — 2026-12-16
+
+**Verdict — accepted** at `f7970f0315315e973bcf8f792bdaa30266941042`. Repair base `16585d16`, claim `e39c5a7f`, main unchanged at `6a7be52`. K-010 and K-011 are satisfied. No blocking findings or owner decisions remain.
+
+I reviewed the tracker, [report §9](../artifacts/K1a.md) and [pilot](../artifacts/K1/records/GBS-Pregnancy-Care-Plan.json) against the [source](../../corpus/GBS-Pregnancy-Care-Plan.docx.txt) and the protocol's neutrality rule. F1 is resolved. R089 now reproduces line 250 with the semicolon intact. The summary no longer selects one reading. The additional four edits fall within the requested ambiguity audit. R014/R015 preserve the population context of line 22, R070 keeps the trailing qualifier from line 120, and R079 keeps the ordering and connective of line 125. Adjacent actions in these summaries supply context and do not create additional requirements.
+
+I checked the nine unchanged ambiguity summaries too. R031 states the common action without deciding the scope of “immediately”. R051/R052 retain the wording of the instruction on line 76. The competing heading on line 75 remains visible in their ambiguity entries. Read the full records when reviewing scope or timing. F2–F4 and the R092 clarification remain resolved.
+
+I compared parsed JSON with `360e432`. Replacing only the five statements in the old document made the entire document equal to the target. Running both through the unchanged checker at the same temporary path produced byte-identical output. Counts remain 95 records, 93 distinct, 197 conditions, 20 groups, 14 ambiguous records and seven with separate modality evidence. I independently verified all ten manifest hashes. Classification, checker self-test (89/89), protected inputs (450 clean) and diff checks passed.
+
+This is acceptance of the extraction method and pilot. I did not independently recode the corpus, measure analyst agreement, run engine suites or perform clinical review. The earlier reminder about manual guard polarity checks still applies. K1b has no additional start gate and is ready under EXECUTE.md. No K1b work was performed.

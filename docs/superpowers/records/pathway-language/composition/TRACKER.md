@@ -8,8 +8,8 @@ Sole operational status list for the Composition workstream. It does not change 
 |---|---|---|---|---|
 | PLAN | [Planning package](README.md) | — | accepted | [Independent re-review](reviews/PLAN.md) at `a19f279`, F1–F4 resolved |
 | K0 | [Close R9 decisions and establish the baseline](prompts/K0.md) | PLAN | accepted | [Review](reviews/K0.md) changes-requested at `5a8ab41` (F1–F3); repaired ([artifact § Repair](artifacts/K0.md#repair-of-review-f1f3-2026-12-16)); re-review at `f3ce500` requested F1a and F1b, F2 and F3 resolved; F1a/F1b repaired ([artifact § Repair](artifacts/K0.md#repair-of-re-review-f1a-and-f1b-2026-12-16)), accepted at `6c08ae6`; [K0 artifact](artifacts/K0.md); base `93c7778`; D-R7-1..4 finalized (experimental, OD-K-1) status-only; baseline + protected-input guard; OG-K0 not raised |
-| K1a | [Structural-analysis protocol and pilot](prompts/K1a.md) | K0 | in-review | [K1a artifact](artifacts/K1a.md) (repair §8); base `19e7610`; [Review](reviews/K1a.md) F1–F4 at `66b6a5d` repaired: protocol r2, `k1-records/2`, `check-records.py` (self-test 89/89), GBS pilot (95 records, checker pass); re-review at `360e432` requests F1 wording correction in R089; re-review `16585d1` R089 wording repaired (§9: 5 statements neutralized, structure unchanged); awaiting independent re-review |
-| K1b | [Structural records for every care-plan source](prompts/K1b.md) | K1a | queued | — |
+| K1a | [Structural-analysis protocol and pilot](prompts/K1a.md) | K0 | accepted | [K1a artifact](artifacts/K1a.md) (repair §8); base `19e7610`; [Review](reviews/K1a.md) F1–F4 at `66b6a5d` repaired: protocol r2, `k1-records/2`, `check-records.py` (self-test 89/89), GBS pilot (95 records, checker pass); re-review at `360e432` requests F1 wording correction in R089; re-review `16585d1` R089 wording repaired (§9: 5 statements neutralized, structure unchanged); accepted at `f7970f0` |
+| K1b | [Structural records for every care-plan source](prompts/K1b.md) | K1a | ready | — |
 | K1c | [Capability matrix and frequency analysis](prompts/K1c.md) | K1b | queued | — |
 | K2 | [Select two structurally distinct examples](prompts/K2.md) | K1c | queued | raises OG-K2 (acceptance gate) |
 | K3 | [Source mapping and independent predictions](prompts/K3.md) | K2 | queued | — |
@@ -107,3 +107,5 @@ No elapsed-time or silence-based transition. The executor never sets `accepted` 
 - **Isolation:** a structured diff against `360e432` changes only these 5 `statement` fields. Checker summaries are identical and all counts unchanged.
 - **Checks:** 10 hashes; pilot pass; self-test 89/89; check-pack and self-test pass; check-protected 450/0; whitespace clean.
 - K1b remains queued.
+
+2026-12-16. **K1a accepted** at `f7970f0` ([second re-review](reviews/K1a.md)). F1 resolved, five statements changed, structured records and counts preserved. K1b ready and unclaimed.
