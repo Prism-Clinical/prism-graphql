@@ -73,3 +73,54 @@ Excluded segments pass. Lines 14–84 are terminology tables and 319–321 an en
 - Sampled review only. I did not independently re-extract every line, validate clinical content or run runtime suites. K1b.2 stays queued.
 
 **Verdict — changes-requested**
+
+## Independent re-review — 2026-12-16
+
+Completed repair at `712ea96a2887ebe61823d92f47cbb0af423b143c`, claim `1d013a1`, base `230b005bbce3812a9e2e78c8eaca0768a4c7b01d`. Fetched the matching branch tip. Inspected the same source, protocol, inventory, method lock, records, artifact and batch tracker as above. IDs below are current unless marked old.
+
+### Remaining finding
+
+**F4 — blocking, unsupported source attribution in the new R183 clarification.** Compare the [source](../../../corpus/hyperthyroidism-pregnancy-structured.txt) lines 144–150 and 188–199 with [R183](../../artifacts/K1/records/hyperthyroidism-pregnancy-structured.json#L3400) and [§13.6](../../artifacts/K1b/K1b.1.md). The new ambiguity names a TRAb check in “this entry's own Instructions” as a possible producer. INT-008 at 194–199 contains counseling and result wording, with no instruction to perform such a check. The report instead identifies this as INT-007, the ultrasound entry. INT-002 does name a check at 149, but 198 does not identify that check as the source of its result.
+
+Under protocol §§7.6, 7.10, 9 and 11, remove the invented local check and the assertion that the result must come from one of two checks. Correct the entry ID in §13.6. Preserve the counseling versus direct reading. On the direct reading both R152 and R183 expressly use “TRAb-positive” as input, which meets the same-terms branch of §7.6. Describe that reading-dependent reuse in the ambiguity under §9 without claiming the same physical measurement or adding an unconditional edge. A possible follow-up must likewise remain unassigned to a specific test unless supported. Check §13.4 for consistency. This is a bounded wording repair. No count change expected.
+
+### Original findings and targeted review
+
+- **F1 resolved.** G22–G25 separate the three coordinated goals and the two treatment actions. Positive common guards are retained. R129, R137 and R141 preserve open timing scope. R132/133, R202/205 and omission links now target the appropriate actions. R148 describes one testing panel with separate instructions downstream. R245 keeps supportive care as a qualification of admission. Both are defensible.
+- **F2 resolved.** Verified R153 → R152, R175 → R174 and R222 → R221. Line 274 explicitly connects differentiation with management, supporting R223 → R226 and R224 → R227 without upgrading “suggests” to certainty. At 303 the parenthetical on the recurrence arm supports R250 → R249. Six dependent consumers.
+- **F3 resolved.** R160 preserves the named comparison. R214 adds an expressly named recommending body, a defensible added detail under §8.1. The other seven restatements remain unchanged.
+- Independently mapped the old records to the new IDs. The changes outside the four splits reconcile to §13.8 including retargeted links. No unrelated content drift found. The seven structural ambiguities R179/185/186/199/215/232/247 retain the reviewed readings and polarity. R215 retains the outer risk list across its inner alternatives. R247 keeps the shared prerequisite across both readings. No else branch. The three omissions R131/138/177 remain neutral. R212 still conflicts with R134/162/232 without priority assigned.
+- Reviewed the 35 interpretation conditions by comparison with the previous round. The additional one repeats the same single population candidate on the second G25 action. All 37 other entries use existing descriptions for other subjects (25), procedure specifications (8) and action precedence (4). No new label.
+
+### New sample
+
+```text
+python3 -I docs/superpowers/records/pathway-language/composition/K1b/check-batches.py --sample docs/superpowers/records/pathway-language/composition/artifacts/K1/records/hyperthyroidism-pregnancy-structured.json 712ea96a2887ebe61823d92f47cbb0af423b143c
+sample seed 712ea96a2887ebe61823d92f47cbb0af423b143c from hyperthyroidism-pregnancy-structured.json (132 records)
+records: THY-R134, THY-R142, THY-R144, THY-R148, THY-R152, THY-R166, THY-R184, THY-R195, THY-R201, THY-R211
+analyzed segments (source-to-record): [[269, 275], [288, 292], [305, 307]]
+excluded segments: [[14, 84], [319, 321]]
+```
+
+The ten pass citation, neutrality, action split, grouping, guard polarity, provenance, modality, scope, timing, relation and pattern checks. Actions are explicit and applicable conditions positive.
+
+| ID | Lines | Basis |
+|---|---|---|
+| R134 | 108–110 | Instructed transition with target window and conflict retained. |
+| R142 | 138–140 | Instructed screening and method, unanchored day preserved. |
+| R144 | 141 | G01 second range refines R142 with explicit time point. |
+| R148 | 146–148 | Single testing instruction under stated suppression guard, schedule retained. |
+| R152 | 150 | G03 definition with positive result, no inferred timing. See F4 on its potential reuse. |
+| R166 | 176 | G05 stable branch, interval and recurrence preserved, refines R164. |
+| R184 | 203–206 | Conditional management with dose parameters, no inferred scope. |
+| R195 | 222 | Maternal-result condition on neonatal test, refines R194. |
+| R201 | 227–231 | Separate G25 treatment, interpreted neonatal population shares the positive guard. |
+| R211 | 250 | G11 first-trimester treatment refines R155. |
+
+Source-to-record passes. At 269–275 the measurement requirement and three fallback ranges map to R216–219, two definitions and waiver to R220–222, two management arms, testing requirement and two interpretations to R223–227. At 288–292 the conditional cord test, scheduled panel and weekly continuation map to R238–240. Line 289 describes background. At 305–307 the two compatibility statements, two limits, monitoring waiver, preference and prohibition map to R252–258. Exclusions remain valid for 14–84 terminology and 319–321 end banner. Additional checks of 252–256 physiology, 308–318 bibliography and 1–13 metadata found no hidden requirement.
+
+### Checks and limits
+
+Reran K1b EXECUTE §6. Corpus hashes 10/10 including the unchanged care-plan pin, THY and GBS records pass, self-test 89/89. Unmodified control passes and E-HASH, E-EXCERPT, E-COVER, E-PATTERN, E-AMBIG, E-GROUP and E-CUE each fail as intended. Batch, three-file scope, pack, 450 protected inputs, Git diff and 622-file whitespace checks pass. Reproduced §13.9 totals including 132 records, 125 distinct, 165 conditions, 25 groups (13 with shared guards), 15 ambiguities, 75 temporal records and unchanged reading-dependent counts. No full re-extraction, clinical assessment, independent replay of the optional scratch faults or runtime suite. K1b.2 remains queued.
+
+**Verdict — changes-requested**

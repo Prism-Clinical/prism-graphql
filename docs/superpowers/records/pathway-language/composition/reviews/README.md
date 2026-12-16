@@ -25,3 +25,5 @@ Independent review records under [REVIEW.md](../REVIEW.md): `PLAN.md` for the pl
 [K1b subdivision](K1b/PLAN.md) — 2026-12-16, accepted at `0653693`. K1b.1 ready.
 
 [K1b.1 Hyperthyroidism](K1b/K1b.1.md) — 2026-12-16, changes-requested at `130d537` for F1–F3.
+
+[K1b.1 Hyperthyroidism](K1b/K1b.1.md) — 2026-12-16, re-review at `712ea96`, changes-requested for F4.
