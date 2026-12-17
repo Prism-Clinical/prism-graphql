@@ -1,6 +1,6 @@
 # K1b.2 — Gestational diabetes (`gestational-diabetes-care-plan.txt`)
 
-Status requested: in-review (repair 1 of review F1–F5, see §13).
+Status requested: in-review (repair 1 of review F1–F5, see §13; repair 2 of the re-review F1 wording finding, see §14).
 
 > **Record IDs changed in repair 1.** Sections 1–12 are the submission at `1afae8b` and use the submitted IDs (`GDM-R001`–`R154`) and counts, as does the [review](../../reviews/K1b/K1b.2.md). The repaired records use `GDM-R001`–`R088` and `GDM-R155`–`R221`. No submitted ID was reused for a different record. §13.2 gives the crosswalk, §13.9 the current counts, and §13.10 maps the affected tables of sections 1–12 to repaired IDs. Statements in sections 1–12 that the repair made untrue carry a *Superseded* note.
 Batch: K1b.2. Source: `gestational-diabetes-care-plan.txt` SHA-256 `def603cdb765ccbc777b559e03b4e8d33b2582e23041e45c2613e209e45693bd` (equals the inventory and the manifest; 420 lines). Prefix: `GDM`. Records: `artifacts/K1/records/gestational-diabetes-care-plan.json`.
@@ -628,7 +628,7 @@ IDs must increase in file order, and retired IDs are not reused (schema). The F4
 
 **Why R167 and R168 keep their dependencies and R171 does not.** The INT-018 Description restricts the counseling itself: "Diabetes prevention counseling for prediabetes" (273). Under the counseling reading the item is delivered only within counseling for prediabetes. Under the direct reading it applies to the same population. Prediabetes is an input in both readings, and the counseling record R166 (old R099) already depends on the same producers. The INT-019 Description, "Preconception counseling for future pregnancies" (280), names no diagnosis. "If T2DM diagnosed" in R171 is part of the content under the counseling reading, as "TRAb-positive" was in THY-R183 (accepted K1b.1 repair 2). Under the direct reading it is the requirement's own trigger.
 
-**Statements and notes.** The R175 and R176 statements said "(alternatives: …)" and "alternative to insulin", which asserted the requirement reading. They now quote the bullet: "GDMA2: requires insulin (bullet: 'Requires insulin or oral hypoglycemic agents')." and the same for oral agents. Each ambiguity description now states which relations hold in which reading. The submitted sentences "Conditions and relations are the same in both readings" and "Conditions, timing and relations are the same in both readings" are removed. The heading conditions "GDMA1" and "GDMA2" stay, because §5.3 inherits them whatever the reading.
+**Statements and notes.** The R175 and R176 statements said "(alternatives: …)" and "alternative to insulin", which asserted the requirement reading. They now quote the bullet: "GDMA2: requires insulin (bullet: 'Requires insulin or oral hypoglycemic agents')." and the same for oral agents. *Superseded by repair 2 (§14): that wording still asserted each agent on its own, and the descriptions' "preceding record" did not name R174. The statements now label the term each record tracks inside the intact bullet.* Each ambiguity description now states which relations hold in which reading. The submitted sentences "Conditions and relations are the same in both readings" and "Conditions, timing and relations are the same in both readings" are removed. The heading conditions "GDMA1" and "GDMA2" stay, because §5.3 inherits them whatever the reading.
 
 **Whole-batch search.** Each of the following was checked for the same defect:
 - **Ambiguity kinds.** Every record with a `modality`, `reference` or classification-versus-management ambiguity: R009, R072, R167, R168, R170, R171, R172–R176, R186, R215.
@@ -1009,3 +1009,70 @@ No new actor, procedure, producer, measurement identity or precedence is asserte
 ### 13.14 Handoff
 
 K1b.2 returns to `in-review` for re-review under [K1b/REVIEW.md](../../K1b/REVIEW.md). The review file is unchanged. K1b.3–K1b.8 stay queued, and the parent tracker is unchanged. No `D-K1b-n` is raised. No blocker was needed: every correction uses existing protocol constructs.
+
+## 14. Repair 2 (2026-12-17): re-review F1, neutral wording for R175 and R176
+
+**Finding.** The [re-review](../../reviews/K1b/K1b.2.md) at `5196a884` accepted F2–F5 and the F1 relation corrections. One F1 point remained, about wording only:
+- **Statements.** Read alone, the statements of R175 and R176 assert "requires insulin" and "requires oral hypoglycemic agents". Line 296 says "Requires insulin or oral hypoglycemic agents". Under the treatment reading either agent alone satisfies the line, so each statement contradicts the other option. Under the criterion-only reading neither record is a directive. The parenthetical quotation does not undo either assertion (§9 neutrality, L3).
+- **Cross-references.** Both ambiguity descriptions say "preceding record" for the class readings and for c4/c5. The class list is R174. For R176 the preceding record is R175, which has no c4 or c5.
+
+Claim `21a921a`, baseline `5196a884dfca632e5c7be5e1b34c384a525a1463`. Nothing else is reopened.
+
+**Reproduction** (records at `5196a884`, source 294–297). Both defects are present as described. Each record has one ambiguity, at index 0, of kind `modality`. R174 c4 is "insulin" and c5 is "oral hypoglycemic agents", both cited at 296.
+
+**Correction.** Exactly four scalar values change.
+
+| Field | Before | After |
+|---|---|---|
+| R175 `statement` | `GDMA2: requires insulin (bullet: 'Requires insulin or oral hypoglycemic agents').` | `GDMA2, insulin term in "Requires insulin or oral hypoglycemic agents"` |
+| R176 `statement` | `GDMA2: requires oral hypoglycemic agents (bullet: 'Requires insulin or oral hypoglycemic agents').` | `GDMA2, oral hypoglycemic agents term in "Requires insulin or oral hypoglycemic agents"` |
+| R175, R176 `ambiguities[0].description` | "… a criterion of the class (see the preceding record's readings)." / "… (c4 and c5 of the preceding record) …" | "… a criterion of the class (see the readings of GDM-R174, the GDMA2 class list)." / "… (GDM-R174 c4 'insulin' and c5 'oral hypoglycemic agents') …" |
+
+**What the new statements do.**
+- Each keeps the whole source disjunction, including its "or", and names the term the record tracks.
+- Neither makes an agent individually mandatory, and neither directs treatment. Both statements are therefore true under both readings (§9).
+- They add no preference, sequence or equivalence.
+
+The rest of each description is unchanged:
+- Under the requirement reading the two agents are alternatives (§7.13) and consume the GDMA2 class.
+- Under the criterion reading the terms are inputs to the classification and no downstream decision exists.
+- The relations that hold in one reading only stay described, not recorded (§7.7, §7.17).
+
+The readings, modality and `modalitySource`, conditions, relations, patterns, notes and IDs are untouched. No `depends-on` or `alternative-to` edge is restored.
+
+**Why no count changes.** Counts derive from conditions, logic, relations, groups, coverage, provenance and analyst patterns. Statements and description prose feed none of them, so every total in §13.9 stands: 155 records (139 distinct), 278 conditions, 35 groups, depends-on 202 edges from 77 records, follows 6, alternative-to 9, refines 99, and 6 omissions. The patterns are also unchanged: dependent-decisions 77, conditional-follow-up 6, alternative-recommendations 16, repeated-assessment 36 and temporal-conditions 104. The reading-dependent patterns stay at 5 / 3 / 2. The checker summary is identical line for line to the baseline's.
+
+**Machine-readable comparison** (scratch `cmp4.py`, against `5196a884`):
+- **Recursive diff.** A field-by-field walk of the whole document covers key order, field presence, array length and order, and scalar values. It finds exactly four differences: `requirements[108].statement`, `requirements[108].ambiguities[0].description`, `requirements[109].statement` and `requirements[109].ambiguities[0].description` (R175, R176).
+- **Substitution.** The baseline with those four values substituted, serialized as the generator does, equals the repaired file byte for byte.
+- **Negative test.** A temporary copy with one added `alternative-to` relation is rejected. The recursive diff reports an unauthorized `relations` length change, and the substitution check fails.
+- **Generator.** Before editing, the scratch generator regenerated the baseline file byte-identically.
+
+**Semantic regression.** These checks are manual unless stated otherwise:
+- **Reading each statement alone.** Neither statement says that the other agent is also individually required:
+  - (A) under the requirement reading with insulin selected;
+  - (B) under the requirement reading with an oral agent selected.
+- **(C) Criterion-only reading.** Neither statement directs treatment. Each only labels a term inside the quoted bullet.
+- **Automated neutrality check** (scratch `neutral_r2.py`). It checks that:
+  - the full disjunction is quoted intact;
+  - no directive or requirement word appears outside the quotation;
+  - each tracked term is labelled;
+  - no preference, sequence or equivalence wording appears;
+  - "preceding record" is absent and both R174 references are present;
+  - R174 c4/c5 are the two agent terms;
+  - no `depends-on` or `alternative-to` edge appears on R175 or R176;
+  - the two statements differ.
+
+  The repaired file passes. Restoring either original statement fails it, and so does the baseline file.
+
+**Verification** (repair commit, from the repository root):
+- **Checker.** `check-records` passes for GDM, GBS and THY; `--corpus-hashes` gives 10 OK; `--self-test` gives 89/89; `--controls` shows that all applicable controls behaved as intended.
+- **Batches.** `check-batches` 0 errors, and `--next` gives `review K1b.2`. `--scope K1b.2 5196a884… HEAD` reports 3 files (records, this artifact, batch tracker) and 0 errors.
+- **Pack and inputs.** `check-pack` 0 errors; `check-protected` 450 files, 0 problems.
+- **Whitespace.** `git diff --check` is clean, and `ppl-whitespace.sh` passes.
+
+The review files, the parent tracker, K1b.1 and the locked protocol, schema and checker are unchanged.
+
+**Limitations.** The wording check is a targeted text test, and neutrality itself remains a semantic judgement for re-review. R173's description still says "c4 and c5 of the preceding record". For R173 that record is R172, the GDMA1 list, so the reference is correct and is out of scope here.
+
+K1b.2 returns to `in-review`. K1b.3–K1b.8 stay queued. No `D-K1b-n` is raised.

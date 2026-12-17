@@ -8592,7 +8592,7 @@
     ],
     "excerpt": "Requires insulin or oral hypoglycemic agents"
    },
-   "statement": "GDMA2: requires insulin (bullet: 'Requires insulin or oral hypoglycemic agents').",
+   "statement": "GDMA2, insulin term in \"Requires insulin or oral hypoglycemic agents\"",
    "modality": "required",
    "modalityCue": "Requires",
    "provenance": "explicit",
@@ -8619,7 +8619,7 @@
    "ambiguities": [
     {
      "kind": "modality",
-     "description": "The bullet sits in the GDMA2 list under '--- CLASSIFICATION ---' ('Medication-Requiring'). The words leave open whether it states a requirement for GDMA2 patients or is only a criterion of the class (see the preceding record's readings). Under the requirement reading the bullet offers two agents for the same situation, so the insulin record and the oral-agent record are alternatives (§7.13), and both use the GDMA2 class defined at line 180 and lines 294-297 as their input (depends-on). Under the criterion reading the bullet is one of the inputs to the GDMA2 classification (c4 and c5 of the preceding record) and states no action, so there are no alternative actions and no consumed class. The alternative-to and depends-on links hold in the requirement reading only and are described here, not recorded (§7.7, §7.13, §7.17, §9). The heading condition 'GDMA2' is kept: it is the heading's population (§5.3) and the same in both readings.",
+     "description": "The bullet sits in the GDMA2 list under '--- CLASSIFICATION ---' ('Medication-Requiring'). The words leave open whether it states a requirement for GDMA2 patients or is only a criterion of the class (see the readings of GDM-R174, the GDMA2 class list). Under the requirement reading the bullet offers two agents for the same situation, so the insulin record and the oral-agent record are alternatives (§7.13), and both use the GDMA2 class defined at line 180 and lines 294-297 as their input (depends-on). Under the criterion reading the bullet is one of the inputs to the GDMA2 classification (GDM-R174 c4 'insulin' and c5 'oral hypoglycemic agents') and states no action, so there are no alternative actions and no consumed class. The alternative-to and depends-on links hold in the requirement reading only and are described here, not recorded (§7.7, §7.13, §7.17, §9). The heading condition 'GDMA2' is kept: it is the heading's population (§5.3) and the same in both readings.",
      "readings": [
       {
        "text": "a requirement for GDMA2 patients"
@@ -8647,7 +8647,7 @@
     ],
     "excerpt": "Requires insulin or oral hypoglycemic agents"
    },
-   "statement": "GDMA2: requires oral hypoglycemic agents (bullet: 'Requires insulin or oral hypoglycemic agents').",
+   "statement": "GDMA2, oral hypoglycemic agents term in \"Requires insulin or oral hypoglycemic agents\"",
    "modality": "required",
    "modalityCue": "Requires",
    "provenance": "explicit",
@@ -8674,7 +8674,7 @@
    "ambiguities": [
     {
      "kind": "modality",
-     "description": "The bullet sits in the GDMA2 list under '--- CLASSIFICATION ---' ('Medication-Requiring'). The words leave open whether it states a requirement for GDMA2 patients or is only a criterion of the class (see the preceding record's readings). Under the requirement reading the bullet offers two agents for the same situation, so the insulin record and the oral-agent record are alternatives (§7.13), and both use the GDMA2 class defined at line 180 and lines 294-297 as their input (depends-on). Under the criterion reading the bullet is one of the inputs to the GDMA2 classification (c4 and c5 of the preceding record) and states no action, so there are no alternative actions and no consumed class. The alternative-to and depends-on links hold in the requirement reading only and are described here, not recorded (§7.7, §7.13, §7.17, §9). The heading condition 'GDMA2' is kept: it is the heading's population (§5.3) and the same in both readings.",
+     "description": "The bullet sits in the GDMA2 list under '--- CLASSIFICATION ---' ('Medication-Requiring'). The words leave open whether it states a requirement for GDMA2 patients or is only a criterion of the class (see the readings of GDM-R174, the GDMA2 class list). Under the requirement reading the bullet offers two agents for the same situation, so the insulin record and the oral-agent record are alternatives (§7.13), and both use the GDMA2 class defined at line 180 and lines 294-297 as their input (depends-on). Under the criterion reading the bullet is one of the inputs to the GDMA2 classification (GDM-R174 c4 'insulin' and c5 'oral hypoglycemic agents') and states no action, so there are no alternative actions and no consumed class. The alternative-to and depends-on links hold in the requirement reading only and are described here, not recorded (§7.7, §7.13, §7.17, §9). The heading condition 'GDMA2' is kept: it is the heading's population (§5.3) and the same in both readings.",
      "readings": [
       {
        "text": "a requirement for GDMA2 patients"
