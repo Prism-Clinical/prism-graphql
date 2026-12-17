@@ -29,3 +29,5 @@ Independent review records under [REVIEW.md](../REVIEW.md): `PLAN.md` for the pl
 [K1b.1 Hyperthyroidism](K1b/K1b.1.md) — 2026-12-16, re-review at `712ea96`, changes-requested for F4.
 
 [K1b.1 Hyperthyroidism](K1b/K1b.1.md) — 2026-12-16, accepted at `aedeb03` after repair 2. K1b.2 ready.
+
+[K1b.2 Gestational diabetes](K1b/K1b.2.md) — 2026-12-16, changes-requested at `1afae8b` for F1–F5.
