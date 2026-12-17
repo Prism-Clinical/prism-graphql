@@ -13,7 +13,14 @@ the script:
 
 A fault is detected when at least one control fails and the named control is
 among them. The unmodified copy is run first as the positive control and must
-pass every control. Standard library only.
+pass every control.
+
+Detection never counts a crash: the patched copy must compile and its
+self-test must reach its summary line. The named control's own failure must
+not be a traceback, unless the fault declares a crash as its intended effect
+(the F2 reversion: an unhashable kind entering the index). A patch that
+matches other than exactly once is a failure of this script. Standard
+library only.
 """
 import py_compile
 import re
@@ -80,6 +87,26 @@ FAULTS = [
                 continue
             pol = {}''',
      "r3 30a: exclusion polarity lost in an instructed record"),
+    # r3 repair round 2: reverting each repair must fail its regression controls
+    ("F1 reverted: group consistency compares members with the first occurrence only",
+     '            sets = {}\n            for m in ms:\n                for kind, desc, texts, marked in m["ambs"]:\n                    sets.setdefault((kind, desc), []).append((m["path"], texts, marked))\n            for entries in sets.values():\n                marked = [texts for _, texts, mk in entries if mk]\n                if not marked:\n                    continue\n                # canonical reference: the reading list most marked members carry, ties broken by\n                # value (never by position), so diagnostics do not depend on member order\n                top = max(marked.count(t) for t in marked)\n                ref = min(t for t in marked if marked.count(t) == top)\n                split = len(set(marked)) > 1\n                for path, texts, _ in entries:\n                    if texts != ref:\n                        self.err("E-AMBIG", f"{path}.ambiguities",\n                                 f"{g}: same open construct (same kind and description) as a member with an absent "\n                                 f"or unconditional reading, but different readings or reading order; expected "\n                                 f"{list(ref)}" + (" (marked members disagree)" if split else ""))\n',
+     '''            seen_amb = {}
+            for m in ms:
+                for kind, desc, texts, marked in m["ambs"]:
+                    if (kind, desc) in seen_amb:
+                        first, ftexts, fmarked = seen_amb[(kind, desc)]
+                        if (marked or fmarked) and texts != ftexts:
+                            self.err("E-AMBIG", f"{m['path']}.ambiguities", f"{g}: same open construct as {first}")
+                    else:
+                        seen_amb[(kind, desc)] = (m["path"], texts, marked)
+''',
+     "r3 G3b review case"),
+    ("F2 reverted: unvalidated ambiguity kind enters the group index",
+     [('''    if not isinstance(a, dict) or not isinstance(a.get("kind"), str) or a["kind"] not in AMBIGUITY_KINDS:
+        return None''', '''    if not isinstance(a, dict):
+        return None'''),
+      ('''    return a["kind"], norm(desc), tuple(texts), marked''', '''    return a.get("kind"), norm(desc), tuple(texts), marked''')],
+     None, "r3 K-kind empty array", True),
     ("accepted r2 records silently validated under r3 semantics",
      '''        self.v3 = doc.get("schema") == SCHEMA3''',
      '''        self.v3 = doc.get("schema") in SCHEMAS''',
@@ -88,9 +115,18 @@ FAULTS = [
 
 
 def run_selftest(path):
+    """(process, summary match, {failed control name: its output block})."""
     o = subprocess.run([sys.executable, "-I", str(path), "--self-test"], capture_output=True, text=True)
     summary = re.search(r"^self-test: (\d+)/(\d+) controls behaved as intended$", o.stdout, re.M)
-    fails = [l[5:].split(" [")[0].split(" -> ")[0].strip() for l in o.stdout.splitlines() if l.startswith("FAIL ")]
+    fails, cur = {}, None
+    for line in o.stdout.splitlines():
+        if line.startswith("FAIL "):
+            cur = line[5:].split(" [")[0].split(" -> ")[0].strip()
+            fails[cur] = line
+        elif line.startswith("PASS ") or line.startswith("self-test: "):
+            cur = None
+        elif cur is not None:
+            fails[cur] += "\n" + line
     return o, summary, fails
 
 
@@ -107,7 +143,8 @@ def main():
         print(f"checker: {CHECKER}")
         print(f"positive control (unmodified copy): {summary.group(0) if summary else 'NO SUMMARY'}\n")
         print("| # | Fault | Self-test | Failed controls | Named control failed |\n|---|---|---|---|---|")
-        for i, (name, old, new, named) in enumerate(FAULTS, 1):
+        for i, (name, old, new, named, *crash) in enumerate(FAULTS, 1):
+            crash = bool(crash and crash[0])
             patches = old if isinstance(old, list) else [(old, new)]
             mutated, counts = src, [src.count(o) for o, _ in patches]
             if counts != [1] * len(patches):
@@ -117,13 +154,21 @@ def main():
             for o_, n_ in patches:
                 mutated = mutated.replace(o_, n_)
             target.write_text(mutated, "utf-8")
-            py_compile.compile(str(target), doraise=True)
+            try:
+                py_compile.compile(str(target), doraise=True)
+            except py_compile.PyCompileError as e:
+                print(f"| {i} | {name} | does not compile: {e.msg.strip().splitlines()[-1]} | — | NO |")
+                ok = False
+                continue
             o, summary, fails = run_selftest(target)
             started = summary is not None and "Traceback" not in o.stderr
-            hit = started and any(f.startswith(named) for f in fails)
+            named_blocks = [b for f, b in fails.items() if f.startswith(named)]
+            crashed = any("Traceback" in b or "TRACEBACK" in b for b in named_blocks)
+            hit = started and bool(named_blocks) and crashed == crash
             ok &= hit
             print(f"| {i} | {name} | {summary.group(0)[11:] if summary else 'did not complete'} | "
-                  f"{'; '.join(f[:70] for f in fails[:6])}{' …' if len(fails) > 6 else ''} | "
+                  f"{'; '.join(f[:70] for f in list(fails)[:6])}{' …' if len(fails) > 6 else ''}"
+                  f"{' (named control crashed, as declared)' if crashed and crash else ''} | "
                   f"{'yes' if hit else 'NO'} |")
         target.write_text(src, "utf-8")  # restored before the temporary directory is removed
     print("\nRESULT:", "pass" if ok else "fail")

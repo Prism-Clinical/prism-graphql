@@ -849,3 +849,212 @@ The committed UTI records are unchanged.
 - **Method lock:** only a K1a re-acceptance review updates the pins (README §7).
 
 **Tracker:** K1a in-review. **Next handoff:** independent K1a re-review. K1b.3 remains blocked and K1b.4 queued.
+
+## 11. r3 repair round 2 (2026-12-17): r3 review F1–F4
+
+**Scope.** This is a bounded checker and verification repair under EXECUTE §9, for the [r3 review](../reviews/K1a.md) of `433b4cc` (review `0d69f26`). The r3 representations (existence readings, negated prerequisite, polarity and cue rules) are preserved. Not changed:
+- PROTOCOL.md and records.schema.md (no contradiction found);
+- the method-lock table and K1b/TRACKER;
+- reviews, the four record files, corpus and classification;
+- `reproduce.py` and `r3-expectations.md`.
+
+K1b.3 stays blocked.
+
+**SHAs.** Base `0d69f26`. Claim `283d83a`. Reproduction and expectations `fc78b87` (`K1a/reproduce-r3-review.py`, `K1a/r3-repair2-expectations.md`, committed before any fix). Implementation: this commit.
+
+### 11.1 Reproduction at `433b4cc` (before)
+
+`reproduce-r3-review.py <433b4cc pack> <33036ef9 pack>`, on archives of both revisions:
+
+| Finding | Counterexample | Expected | Actual at `433b4cc` | After the repair |
+|---|---|---|---|---|
+| F1 | NEU-G02: R024's ambiguity copied to R022/R023 without markers, R023 reversed | E-AMBIG | exit 0 | exit 1, E-AMBIG at R023 |
+| F2 | NEU-R024 kind `[]` / `{}` | E-TYPE, failed summary, no traceback | `TypeError: unhashable type`, no summary | exit 1, E-TYPE at `.kind`, no traceback |
+| F3A | R135 broad `c1 and not c2` → `c1 or not c2` | uti-recovery fails | exit 0, pass | exit 1, fail |
+| F3B | logic of NEU-R012 and R013 swapped | semantic violations for both | `[]` | R012 and R013 reported (truth table: X false, Y true) |
+| F4 | revised checker exits 17 on every `/3` input | compat.py fails | exit 0, RESULT pass | exit 1, RESULT fail (compat-controls 2) |
+| F4 header | base checker copied alone to `<tmp>/base.py` | documented procedure works | `IndexError: 2` | A bare copy still cannot start; by design the checker resolves the corpus from its location. The documented procedure is now a `git archive` of 33036ef9, tested from a fresh `mktemp -d` (compat.py header). |
+
+### 11.2 Implementation
+
+- **F1 (`check-records.py`, `check_cross`).** The group's matching set (same kind and normalized description) is collected first. When any member carries a valid `absent` or `unconditional` marker, the reference reading list is the one most marked members carry, with ties broken by value, never by position. Every member whose normalized reading texts differ gets E-AMBIG at `<record>.ambiguities`. Logic is never compared: different actions may have different expressions under the same labels (G12a/G12b). Unmarked sets are unconstrained (G6). `/2` documents never index ambiguities (L4).
+- **F2 (`check-records.py`, new `amb_index_entry`).** An ambiguity enters the index only if:
+  - `kind` is a string in the enum;
+  - the description is a non-blank string;
+  - `readings` is a list of at least two objects with non-blank string texts;
+  - every marker present is exactly `true`.
+
+  Otherwise it is left out of the index; its diagnostics come from the existing validation. There is no exception handler, and valid members are still compared among themselves (K-S1–S4).
+- **F3.** New `K1a/logic_oracle.py`:
+  - a bounded parser for the locked grammar, rejecting mixed `and`/`or` without parentheses;
+  - truth tables;
+  - per-state classification: absent / out-of-scope / met / unmet / applies;
+  - ids mapped to concepts by condition text.
+
+  It shares no code with the checker, and has no `eval` and no `assert`. `semantic-controls.py` and `uti-recovery.py` now compare, per reading: existence, truth-table equivalence of the actual expression, roles, modality and cue, plus patterns and relations for UTI. The expected values come from the source wording. `uti-recovery.py` adds the out-of-trimester states (8 rows) and five mutations. New `K1a/oracle-faults.py`.
+- **F4 (`compat.py`).** Every run is classified (start, signal, traceback, summary, count, exit consistency). Mandatory checks:
+  - inventory;
+  - base pin `154e834a…` (the method-lock pin);
+  - `/2` both valid and passing, with byte-identical stdout;
+  - `/3` GBS/THY/GDM pass;
+  - UTI fails with exactly E-CUE at `requirements[134]` and `[135]`, which must hold UTI-R135/R136.
+
+  RESULT is the conjunction. The header carries the tested `git archive` procedure. New `K1a/compat-controls.py`.
+- **Cross-cutting (`faults.py`).**
+  - A patch that does not compile is reported, not raised.
+  - A named control's failure counts only if it is not a traceback, unless the fault declares one (F2 reversion).
+  - Two reversion faults are added.
+
+### 11.3 Regression controls
+
+`check-records.py --self-test`: **180/180** (119 original, unchanged, plus 61 new). The new ones:
+- G1–G12b (18) and the permutations (16: one marked and one reversed member in every pair of slots, plus one marked member in each slot);
+- K-kind (10), K-desc (4), K-readings (2), K-text (3), K-marker (2), and K-S1–S4 (4);
+- r2 L4 and L5.
+
+Each negative control requires the exact (code, path) set, a summary count equal to the listed diagnostics, exit 1 and no traceback. Each positive control requires exit 0 and `RESULT: pass (0 problems)`.
+
+`semantic-controls.py`:
+- **Oracle self-test:** pairs 1–10 (with 10a/10b) are all distinguished, each with its assignment or state. 11 hand-written truth values are correct. 4 positive controls are equivalent (formatting, De Morgan, double negation, id spelling). 7 malformed expressions are rejected without a traceback.
+- **Fixture:** checker and semantic comparison both pass.
+- **19 mutations, all detected semantically for the mutated record:**
+
+| Mutation | Checker | Semantic |
+|---|---|---|
+| prerequisite→trigger (R001) | pass | detected |
+| trigger→prerequisite (R002) | pass | detected |
+| negated prerequisite→exclusion (R004) | pass | detected |
+| discouraged→prohibited (R008) | pass | detected |
+| R004 logic removed | pass | detected |
+| AND→OR (R012) | pass | detected |
+| OR→AND (R013) | pass | detected |
+| R012/R013 swap | pass | detected |
+| parentheses moved (R011) | pass | detected |
+| inner connective changed (R011) | E-PATTERN | detected |
+| negation moved (R015) | E-POLARITY | detected |
+| negation removed (R010) | pass | detected |
+| absent→present (R019) | pass | detected |
+| unconditional→absent (R026) | pass | detected |
+| permission introduced (R018) | pass | detected |
+| invented requirement (H) | pass | detected |
+| fabricated condition (F) | pass | detected |
+| necessity cue (23) | E-CUE | detected |
+| R005 logic removed (30a) | E-POLARITY | detected |
+
+`uti-recovery.py`: the checker passes the `/3` copy and no semantic problems are found. Matrix, all 8 rows matching the source:
+
+| Interpretation | Trimester | Alternatives | R133 / R134 (avoid) | R135 TMP-SMX use | R136 nitrofurantoin use |
+|---|---|---|---|---|---|
+| both agents | yes | yes | applies | restriction present, prerequisite unmet | same |
+| both agents | yes | no | applies | restriction present, prerequisite met | same |
+| nitrofurantoin only | yes | yes | applies | no use requirement from this clause | prerequisite unmet |
+| nitrofurantoin only | yes | no | applies | no use requirement from this clause | prerequisite met |
+| both agents | no | yes / no | outside its scope | outside its scope | outside its scope |
+| nitrofurantoin only | no | yes / no | outside its scope | no use requirement from this clause | outside its scope |
+
+The following distinctions are checked:
+- the avoidance statements are independent of alternatives;
+- a satisfied prerequisite is never a permission;
+- an unmet prerequisite (both, available) differs from a nonexistent requirement (narrow);
+- present-but-out-of-scope (both, trimester no) differs from absent (narrow);
+- meeting the prerequisite outside the trimester does not make the requirement applicable.
+
+Mutations, each detected for the named record:
+
+| Mutation | Checker | Semantic |
+|---|---|---|
+| R135 AND→OR | pass | detected |
+| R136 AND→OR | pass | detected |
+| R135 narrow reading present | E-PATTERN | detected |
+| R135 prerequisite→exclusion | E-PATTERN | detected |
+| R136 permission introduced | pass | detected |
+
+### 11.4 Fault controls
+
+| Suite | Result |
+|---|---|
+| `faults.py` (checker) | 12/12 detected by their named control: the original 10, F1 reversion (first-member comparison; 21 controls fail, including G3b, G3a, G4 and G5a) and F2 reversion (raw kind indexed; K-kind empty array, non-empty array, empty object, non-empty object and K-S1 fail with TypeError, declared). The unmodified copy passes 180/180. |
+| `oracle-faults.py` (F3 reversion) | 5/5: connective ignored (the review's defect), negation ignored, grouping lost, absent read as unconditional, roles ignored. The unmodified oracle passes both scripts. |
+| `compat-controls.py` (F4) | 17/17. Control 1 exits 0, pass. Controls 2–15b exit 1, fail, each with its named check FAIL. |
+| `compat-controls.py --compat <433b4cc compat.py>` (F4 reversion) | 16 of 17 controls not met: 2–11, 15a and 15b exit 0, pass; 12–14 fail without any named check. |
+| `reproduce-r3-review.py` on the working tree (F1–F3 reversion counterpart) | F1, F2, F3A and F3B defects absent; at `433b4cc` all present. |
+
+### 11.5 Compatibility
+
+`compat.py <33036ef9 archive checker>`: **10/10 mandatory checks, RESULT pass.**
+
+| Record set | `/2` base vs revised | `/3` dry run | Lexical candidates (info) |
+|---|---|---|---|
+| GBS | both pass, byte-identical | pass | 0 |
+| THY | both pass, byte-identical | pass | 0 |
+| GDM | both pass, byte-identical | pass | 0 |
+| UTI | both pass, byte-identical | expected negative met: exactly E-CUE at requirements[134] (UTI-R135) and [135] (UTI-R136) | 6 (R038, R043, R044, R069, R135, R136) |
+
+### 11.6 Prediction deviations (against `r3-repair2-expectations.md`)
+
+1. **G5b and G10 locations.** The prediction reported every member when marked members disagree. The retained control r3 16 (unchanged) requires one diagnostic, at R025. The implementation therefore uses the order-independent canonical reference: the majority among marked members, ties broken by value. G5b gives E-AMBIG at [24] only; G10 gives [21] only.
+2. **K-kind null / K-desc null.** These emit two diagnostics at one path ("explicit null" and "expected a string"). The control compares the summary count with the listed diagnostics, not with the number of distinct pairs.
+3. **Control labels.** `[]`, `{}` and similar became words ("empty array"), because `faults.py` parses control names up to ` [`.
+4. **Oracle gap found by its own fault suite.** The first grouping fault was a semantic no-op. The second (nested groups spliced) was symmetric, so expected and actual expressions coincided under the faulty oracle. Hand-written truth values were added to the oracle self-test, plus the inner-connective mutation of R011, which would have escaped. The fault is now detected.
+5. **compat locations.** The checker names locations by the file's basename, so expected UTI locations use `<basename>.requirements[…]`.
+6. **F4 header probe.** It still fails by design (see 11.1). The repair is the corrected, tested procedure.
+7. The predicted checker results for the semantic mutations held, except "inner connective changed", which was not predicted (E-PATTERN).
+
+### 11.7 Change isolation
+
+- Changed files are only `check-records.py`, `K1a/{compat,faults,semantic-controls,uti-recovery}.py`, the new `K1a/{logic_oracle,oracle-faults,compat-controls,reproduce-r3-review}.py` and `r3-repair2-expectations.md`, `K1a.md` and `TRACKER.md`.
+- `reproduce.py` is identical to `ed865e3` and its output is unchanged. `r3-expectations.md` is unchanged. `r3-repair2-expectations.md` is unchanged since `fc78b87`.
+- The four record files are unchanged, and the `/2` checker output is byte-identical to the 33036ef9 checker. Corpus hashes are 10 OK. The classification is unchanged.
+- The method-lock table and K1b/TRACKER are unchanged. `check-batches` tolerates the changed checker while K1a is not accepted.
+
+### 11.8 Cross-cutting audit (round-2 prompt §6)
+
+- **Repaired, because they reproduce a finding:**
+  - uti-recovery `eval` and `assert` (F3);
+  - role-based conjunction rebuild (F3);
+  - compat ignoring `/3` failures, crashes, missing summaries and inventory (F4);
+  - faults.py counting crashes or non-compiling patches as detection (fault-test reliability for F1/F2).
+- **Observations, unrelated and not changed:**
+  - `reproduce.py` (historical prediction file) uses `eval` on expressions it generates itself, never on record input.
+  - `reproduce-r3-review.py` always exits 0; it is a reproduction report, not a gate.
+  - The lexical migration search remains informational.
+- No verification script uses `assert`. Under `python3 -O`, semantic-controls, uti-recovery, oracle-faults, compat, compat-controls and the checker on the UTI records give the same results as without it.
+
+### 11.9 Verification
+
+| Check | Result |
+|---|---|
+| `check-records.py --corpus-hashes` | 10 OK; pass |
+| `check-records.py --self-test` | 180/180 |
+| four record files | pass (0 problems) each |
+| `reproduce.py` | unchanged output |
+| `semantic-controls.py`, `uti-recovery.py`, `oracle-faults.py` | pass, pass, pass |
+| `faults.py` | 12/12, RESULT pass |
+| `compat.py`; `compat-controls.py` | 10/10 RESULT pass; 17/17 RESULT pass |
+| `K1b/check-batches.py`, `--self-test`, `--lifecycle` | 0 errors; all controls passed; all states passed |
+| `check-pack.py`, `--self-test` | During the claim: 1 error, the known derived-parent finding (planning checker not changed). In-review: 0 errors; all controls passed. |
+| `node K0/check-protected.js` | 450 protected files, 0 problems |
+| `.github/scripts/ppl-whitespace.sh`; `git diff --check` | PASS; clean |
+
+Reproducible commands, from the repository root, with `P=docs/superpowers/records/pathway-language` and `K=$P/composition`:
+
+```
+B=$(mktemp -d); git archive 33036ef9 "$P" | tar -x -C "$B"; BC="$B/$P/composition/artifacts/K1/check-records.py"
+python3 -I $K/artifacts/K1/check-records.py --self-test
+python3 -I $K/artifacts/K1a/semantic-controls.py; python3 -I $K/artifacts/K1a/uti-recovery.py
+python3 -I $K/artifacts/K1a/oracle-faults.py; python3 -I $K/artifacts/K1a/faults.py
+python3 -I $K/artifacts/K1a/compat.py "$BC"; python3 -I $K/artifacts/K1a/compat-controls.py "$BC"
+A=$(mktemp -d); git archive 433b4cc "$P" | tar -x -C "$A"
+python3 -I $K/artifacts/K1a/reproduce-r3-review.py "$A/$P/composition" "$B/$P/composition"   # before
+python3 -I $K/artifacts/K1a/reproduce-r3-review.py $K "$B/$P/composition"                    # after
+python3 -I $K/artifacts/K1a/compat-controls.py "$BC" --compat "$A/$K/artifacts/K1a/compat.py" # F4 reversion
+```
+
+### 11.10 Limitations and review questions
+
+- **Disagreeing marked members.** The canonical reference reports the member(s) outside the majority, with ties broken by value. The diagnostics are order-independent, but in a tie the flagged member is the one with the lexicographically larger reading list, which need not be the one the analyst got wrong. Review question: is one diagnostic per deviating member preferable to reporting all members?
+- **Oracle grammar.** The oracle rejects mixed `and`/`or` without parentheses. The checker accepts them with `and` binding tighter. No record in the fixture or in R133–R136 mixes them. The semantic layer covers the neutral fixture and UTI 508–511 only; it is not a general extraction oracle.
+- **Equality of reading texts.** Group consistency compares normalized reading texts exactly. Readings with the same meaning but different wording count as different constructs.
+- **Planning checker.** The `check-pack.py` derived-parent active-claim issue is unchanged and outside scope.
+
+No owner decision is required. **Tracker:** K1a in-review. **Next handoff:** independent K1a re-review. K1b.3 remains blocked.

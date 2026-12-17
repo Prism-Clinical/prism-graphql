@@ -8,7 +8,7 @@ Sole operational status list for the Composition workstream. It does not change 
 |---|---|---|---|---|
 | PLAN | [Planning package](README.md) | — | accepted | [Independent re-review](reviews/PLAN.md) at `a19f279`, F1–F4 resolved |
 | K0 | [Close R9 decisions and establish the baseline](prompts/K0.md) | PLAN | accepted | [Review](reviews/K0.md) changes-requested at `5a8ab41` (F1–F3); repaired ([artifact § Repair](artifacts/K0.md#repair-of-review-f1f3-2026-12-16)); re-review at `f3ce500` requested F1a and F1b, F2 and F3 resolved; F1a/F1b repaired ([artifact § Repair](artifacts/K0.md#repair-of-re-review-f1a-and-f1b-2026-12-16)), accepted at `6c08ae6`; [K0 artifact](artifacts/K0.md); base `93c7778`; D-R7-1..4 finalized (experimental, OD-K-1) status-only; baseline + protected-input guard; OG-K0 not raised |
-| K1a | [Structural-analysis protocol and pilot](prompts/K1a.md) | K0 | in-progress | r3 repair round 2 claimed 2026-12-17 at `0d69f26`; [r3 review](reviews/K1a.md) F1–F4 at `433b4cc`. Method repair r3 ([artifact §10](artifacts/K1a.md)): PROTOCOL r3, `k1-records/3` (`/2` still validated by r2 rules), checker self-test 119/119, faults 10/10; claimed 2026-12-17 at `33036ef`; [Method invalidation](reviews/K1a.md) from K1b.3 at `e8504fb`. Previous [K1a artifact](artifacts/K1a.md) (repair §8); base `19e7610`; [Review](reviews/K1a.md) F1–F4 at `66b6a5d` repaired: protocol r2, `k1-records/2`, `check-records.py` (self-test 89/89), GBS pilot (95 records, checker pass); re-review at `360e432` requests F1 wording correction in R089; re-review `16585d1` R089 wording repaired (§9: 5 statements neutralized, structure unchanged); accepted at `f7970f0` |
+| K1a | [Structural-analysis protocol and pilot](prompts/K1a.md) | K0 | in-review | r3 repair round 2 ([artifact §11](artifacts/K1a.md)): group consistency order-independent, malformed index inputs excluded, semantic oracle checks actual logic, compat fails closed; self-test 180/180, faults 12/12; claimed 2026-12-17 at `0d69f26`; [r3 review](reviews/K1a.md) F1–F4 at `433b4cc`. Method repair r3 ([artifact §10](artifacts/K1a.md)): PROTOCOL r3, `k1-records/3` (`/2` still validated by r2 rules), checker self-test 119/119, faults 10/10; claimed 2026-12-17 at `33036ef`; [Method invalidation](reviews/K1a.md) from K1b.3 at `e8504fb`. Previous [K1a artifact](artifacts/K1a.md) (repair §8); base `19e7610`; [Review](reviews/K1a.md) F1–F4 at `66b6a5d` repaired: protocol r2, `k1-records/2`, `check-records.py` (self-test 89/89), GBS pilot (95 records, checker pass); re-review at `360e432` requests F1 wording correction in R089; re-review `16585d1` R089 wording repaired (§9: 5 statements neutralized, structure unchanged); accepted at `f7970f0` |
 | K1b | [Structural records for every care-plan source](prompts/K1b.md) | K1a | in-progress | Subdivided into batches K1b.1–K1b.8 under [D-K1b-1](DECISIONS.md#4-raised-decisions); batch status in [K1b/TRACKER.md](K1b/TRACKER.md) ([subdivision review](reviews/K1b/PLAN.md): accepted at `0653693`); this row follows K1b.8 ([rule](K1b/README.md#5-parent-and-child-status)) and is not an active claim |
 | K1c | [Capability matrix and frequency analysis](prompts/K1c.md) | K1b | queued | — |
 | K2 | [Select two structurally distinct examples](prompts/K2.md) | K1c | queued | raises OG-K2 (acceptance gate) |
@@ -123,3 +123,19 @@ No elapsed-time or silence-based transition. The executor never sets `accepted` 
 2026-12-17. **K1a changes-requested** at `433b4cc`. [Independent r3 review](reviews/K1a.md) requests group consistency, malformed kind handling, connective checks and reliable /3 compatibility verification. K1b.3 remains blocked. Method lock unchanged.
 
 2026-12-17. **K1a r3 repair round 2 claimed**: in-progress on `feat/ppl-composition-workstream` at base `0d69f2693023b7f572fa9d615a5ed47682557f51` (r3 review commit; clean tree; K1b.3 changes-requested and blocked; `check-batches.py --next` "repair K1a (top-level, priority)"; no other active claim; K1b parent in-progress is derived, not a claim), under EXECUTE §9. Scope: r3 review F1 (order-independent group consistency), F2 (malformed ambiguity kind crash), F3 (semantic verification of connectives and grouping), F4 (fail-closed compatibility). r3 representations preserved; method lock, K1b/TRACKER and records untouched.
+
+2026-12-17. **K1a r3 repair round 2 in review** ([artifact §11](artifacts/K1a.md)). Repairs:
+- F1: group consistency collects the whole matching set and uses an order-independent canonical reference.
+- F2: only validated ambiguity inputs enter the group index; a malformed kind gives E-TYPE/E-ENUM/E-FIELD, never a traceback.
+- F3: new independent oracle (`K1a/logic_oracle.py`). Semantic controls and the UTI recovery check the actual expression, grouping, existence, roles and modality; 8-row UTI matrix.
+- F4: compat.py fails closed, with 17 controls and a tested archive procedure.
+
+Checks:
+- check-records self-test 180/180 (119 kept, 61 new); faults 12/12 (including F1/F2 reversions); oracle faults 5/5.
+- semantic controls: 19 mutations detected.
+- uti-recovery: 5 mutations detected.
+- compat 10/10 mandatory, controls 17/17; the 433b4cc compat.py misses 16/17 controls.
+- Four record files pass; `/2` output is byte-identical to 33036ef9.
+- Corpus 10 OK; check-batches, check-pack and check-protected clean.
+
+PROTOCOL, schema, records, method lock and K1b/TRACKER unchanged. K1b.3 remains blocked.

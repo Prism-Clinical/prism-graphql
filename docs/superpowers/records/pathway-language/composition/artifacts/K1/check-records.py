@@ -93,6 +93,29 @@ def norm(s):
     return " ".join(s.split())
 
 
+def amb_index_entry(a):
+    """(kind, normalized description, normalized reading texts, marked) for the r3
+    group-consistency index, or None unless every one of those inputs is structurally
+    valid (their diagnostics come from check_ambiguities). Only hashable, validated
+    values enter the index."""
+    if not isinstance(a, dict) or not isinstance(a.get("kind"), str) or a["kind"] not in AMBIGUITY_KINDS:
+        return None
+    desc, rd = a.get("description"), a.get("readings")
+    if not isinstance(desc, str) or not norm(desc) or not isinstance(rd, list) or len(rd) < 2:
+        return None
+    texts, marked = [], False
+    for x in rd:
+        if not isinstance(x, dict) or not isinstance(x.get("text"), str) or not norm(x["text"]):
+            return None
+        for m in EXISTENCE_MARKERS:
+            if m in x:
+                if x[m] is not True:
+                    return None
+                marked = True
+        texts.append(norm(x["text"]))
+    return a["kind"], norm(desc), tuple(texts), marked
+
+
 def cue_re(cue):
     """The cue as a whole-word, case-insensitive phrase (whitespace-normalized)."""
     return re.compile(r"(?<!\w)" + re.escape(norm(cue)) + r"(?!\w)", re.IGNORECASE)
@@ -576,11 +599,9 @@ class Checker:
         if self.v3 and info["readings"]:
             self.check_polarity(info["readings"], cmap, mod if mod_ok else None)
         for a in r.get("ambiguities", []) if self.v3 and isinstance(r.get("ambiguities"), list) else []:
-            if isinstance(a, dict) and isinstance(a.get("readings"), list) \
-                    and all(isinstance(x, dict) for x in a["readings"]):
-                info["ambs"].append((a.get("kind"), norm(a["description"]) if isinstance(a.get("description"), str) else "",
-                                     [norm(x["text"]) if isinstance(x.get("text"), str) else "" for x in a["readings"]],
-                                     any(m in x for x in a["readings"] for m in EXISTENCE_MARKERS)))
+            entry = amb_index_entry(a)
+            if entry is not None:  # malformed ambiguities are reported by check_ambiguities, never indexed
+                info["ambs"].append(entry)
         # patterns
         pats = r.get("patterns", [])
         if self.str_list(pats, f"{p}.patterns") is not None:
@@ -949,18 +970,28 @@ class Checker:
                         self.err("E-GROUP", f"{m['path']}.ambiguities",
                                  f"{g} shared condition {list(lines)} {ex!r} is absent from a reading"
                                  + (" in which the requirement exists" if m["absent"] else ""))
-            # r3: records carrying one open construct list the same readings in the same order
-            seen_amb = {}
+            # r3: when any member marks an open construct, every member carrying it (same kind
+            # and normalized description) lists the same readings in the same order. The whole
+            # matching set is collected first, so the result does not depend on member order.
+            sets = {}
             for m in ms:
                 for kind, desc, texts, marked in m["ambs"]:
-                    if (kind, desc) in seen_amb:
-                        first, ftexts, fmarked = seen_amb[(kind, desc)]
-                        if (marked or fmarked) and texts != ftexts:
-                            self.err("E-AMBIG", f"{m['path']}.ambiguities",
-                                     f"{g}: same open construct as {first} (same kind and description) "
-                                     "but different readings or reading order")
-                    else:
-                        seen_amb[(kind, desc)] = (m["path"], texts, marked)
+                    sets.setdefault((kind, desc), []).append((m["path"], texts, marked))
+            for entries in sets.values():
+                marked = [texts for _, texts, mk in entries if mk]
+                if not marked:
+                    continue
+                # canonical reference: the reading list most marked members carry, ties broken by
+                # value (never by position), so diagnostics do not depend on member order
+                top = max(marked.count(t) for t in marked)
+                ref = min(t for t in marked if marked.count(t) == top)
+                split = len(set(marked)) > 1
+                for path, texts, _ in entries:
+                    if texts != ref:
+                        self.err("E-AMBIG", f"{path}.ambiguities",
+                                 f"{g}: same open construct (same kind and description) as a member with an absent "
+                                 f"or unconditional reading, but different readings or reading order; expected "
+                                 f"{list(ref)}" + (" (marked members disagree)" if split else ""))
         # duplicate citations only within one group
         cites = {}
         for i, info in enumerate(infos):
@@ -1679,6 +1710,145 @@ def _mutations3():
     ]
 
 
+def _group_controls():
+    """r3 repair round 2 (r3 review F1, F2): order-independent group consistency and
+    malformed index inputs. Each entry: (name, expected (code, path) pairs; empty = pass, mutate)."""
+    R = "requirements"
+    T1, T2 = "it governs P and Q", "it governs Q only"
+    P = lambda n, f="ambiguities": f"{DP3}[{n}].{f}"
+
+    def form(d, n, f, desc=None, texts=None):
+        """Put construct C on NEU-R(n+1) in form f: M marked, Mr marked reversed, U unmarked,
+        X unmarked reversed, None removed."""
+        if f is None:
+            d[R][n].pop("ambiguities", None)
+            return
+        desc = desc if desc is not None else d[R][23]["ambiguities"][0]["description"] if "ambiguities" in d[R][23] \
+            else d[R][24]["ambiguities"][0]["description"]
+        t = list(texts or (T1, T2))
+        if f in ("M", "Mr"):
+            rds = [{"text": t[0], "unconditional": True}, {"text": t[1], "absent": True}]
+        else:
+            rds = [{"text": x} for x in t]
+        if f in ("Mr", "X"):
+            rds.reverse()
+        d[R][n]["ambiguities"] = [{"kind": "qualifier-scope", "description": desc, "readings": rds}]
+
+    def setup(**slots):  # slots: r22..r25 -> form; others unchanged
+        def mut(d):
+            desc = d[R][23]["ambiguities"][0]["description"]
+            for key, f in slots.items():
+                form(d, int(key[1:]) - 1, f, desc)
+            return d
+        return mut
+
+    def seq(*fns):
+        return lambda d: [f(d) for f in fns] and None
+
+    def ws(reverse):
+        def mut(d):
+            desc = d[R][23]["ambiguities"][0]["description"]
+            form(d, 21, "X" if reverse else "U", desc.replace(" ", "  ", 3) + "\n",
+                 (T1.replace(" ", "\n  ", 1), " " + T2 + " "))
+        return mut
+
+    def g01_three(d):
+        _rd(18)(d).append({"text": "only 'use' governs A", "logic": "c1"})
+        d[R][17]["ambiguities"] = [{"kind": "qualifier-scope", "description": d[R][18]["ambiguities"][0]["description"],
+                                    "readings": [{"text": x["text"]} for x in _rd(18)(d)[:2]]}]
+
+    def g01_labels(d):
+        d[R][17]["ambiguities"] = [{"kind": "qualifier-scope", "description": d[R][18]["ambiguities"][0]["description"],
+                                    "readings": [{"text": x["text"]} for x in _rd(18)(d)]}]
+
+    def g03_labels(d):
+        d[R][26]["ambiguities"] = [{"kind": "qualifier-scope", "description": d[R][25]["ambiguities"][0]["description"],
+                                    "readings": [{"text": x["text"]} for x in _rd(25)(d)]}]
+
+    def setk(n, path, v, missing=False):
+        def mut(d):
+            obj = d[R][n]["ambiguities"][0]
+            for k in path[:-1]:
+                obj = obj[k]
+            if missing:
+                obj.pop(path[-1])
+            else:
+                obj[path[-1]] = v
+        return mut
+
+    out = [
+        ("G1 matching unmarked members", set(), setup(r22="U", r23="U")),
+        ("G1b matching marked members", set(), setup(r22="M", r23="M")),
+        ("G2 marked first, inconsistent later member", {("E-AMBIG", P(22))}, setup(r22="M", r23="X", r24=None, r25=None)),
+        ("G3a marked last, inconsistent earlier member", {("E-AMBIG", P(21))}, setup(r22="X", r24=None, r25="M")),
+        ("G3b review case: unmarked copies, later one reversed", {("E-AMBIG", P(22))}, setup(r22="U", r23="X")),
+        ("G4 marked in the middle", {("E-AMBIG", P(21))}, setup(r22="X", r23="M", r24="U", r25=None)),
+        ("G5a several marked, one inconsistent unmarked", {("E-AMBIG", P(21))}, setup(r22="X")),
+        ("G5b marked members disagree", {("E-AMBIG", P(24))}, setup(r25="Mr")),
+        ("G6 entirely unmarked set, orders differ", set(), setup(r22="U", r23="X", r24="U", r25=None)),
+        ("G7 different description in the same group", set(),
+         lambda d: form(d, 21, "X", "another open construct")),
+        ("G8 identical description in another group", set(),
+         lambda d: form(d, 26, "X", d[R][23]["ambiguities"][0]["description"])),
+        ("G9a normalized whitespace, same order", set(), ws(False)),
+        ("G9b normalized whitespace, reversed", {("E-AMBIG", P(21))}, ws(True)),
+        ("G10 same labels in another order on a marked member", {("E-AMBIG", P(21))}, setup(r22="Mr")),
+        ("G11a additional reading", {("E-AMBIG", P(21))},
+         lambda d: form(d, 21, "U", None, (T1, T2)) or d[R][21]["ambiguities"][0]["readings"].append(
+             {"text": "it governs P only"})),
+        ("G11b missing reading", {("E-AMBIG", P(17))}, g01_three),
+        ("G12a matching labels, different logic", set(), g01_labels),
+        ("G12b matching labels, logic and unconditional", set(), g03_labels),
+    ]
+    slots = ("r22", "r23", "r24", "r25")
+    for mi, ms in enumerate(slots):
+        for xi, xs in enumerate(slots):
+            if mi != xi:
+                f = {s: "U" for s in slots}
+                f.update({ms: "M", xs: "X"})
+                out.append((f"G-perm M@{ms} X@{xs}", {("E-AMBIG", P(21 + xi))}, setup(**f)))
+        f = {s: "U" for s in slots}
+        f[ms] = "M"
+        out.append((f"G-perm+ M@{ms}", set(), setup(**f)))
+    for label, v, missing, want in (
+            ("empty array", [], False, {("E-TYPE", P(23, "ambiguities[0].kind"))}),
+            ("non-empty array", [1], False, {("E-TYPE", P(23, "ambiguities[0].kind"))}),
+            ("empty object", {}, False, {("E-TYPE", P(23, "ambiguities[0].kind"))}),
+            ("non-empty object", {"a": 1}, False, {("E-TYPE", P(23, "ambiguities[0].kind"))}),
+            ("null", None, False, {("E-TYPE", P(23, "ambiguities[0].kind"))}),
+            ("boolean", True, False, {("E-TYPE", P(23, "ambiguities[0].kind"))}),
+            ("number", 3, False, {("E-TYPE", P(23, "ambiguities[0].kind"))}),
+            ("missing", None, True, {("E-FIELD", P(23, "ambiguities[0].kind")), ("E-TYPE", P(23, "ambiguities[0].kind"))}),
+            ("unknown string", "vague", False, {("E-ENUM", P(23, "ambiguities[0].kind"))}),
+            ("blank string", "", False, {("E-ENUM", P(23, "ambiguities[0].kind"))})):
+        out.append((f"K-kind {label}", want, setk(23, ["kind"], v, missing)))
+    for label, v, want in (("empty array", [], "E-TYPE"), ("empty object", {}, "E-TYPE"), ("null", None, "E-TYPE"),
+                           ("blank string", "", "E-AMBIG")):
+        out.append((f"K-desc {label}", {(want, P(23, "ambiguities[0].description"))}, setk(23, ["description"], v)))
+    for label, v in (("a string", "x"), ("empty array", [])):
+        out.append((f"K-readings {label}", {("E-AMBIG", P(23, "ambiguities[0].readings"))}, setk(23, ["readings"], v)))
+    for label, v, want in (("empty array", [], "E-TYPE"), ("empty object", {}, "E-TYPE"), ("blank string", "", "E-AMBIG")):
+        out.append((f"K-text {label}", {(want, P(23, "ambiguities[0].readings[0].text"))},
+                    setk(23, ["readings", 0, "text"], v)))
+    for label, v in (("empty array", []), ("empty object", {})):
+        out.append((f"K-marker {label}", {("E-TYPE", P(23, "ambiguities[0].readings[1].absent"))},
+                    setk(23, ["readings", 1, "absent"], v)))
+    rev = setup(r22="X")
+    out += [
+        ("K-S1 malformed kind does not suppress a valid inconsistency",
+         {("E-TYPE", P(23, "ambiguities[0].kind")), ("E-AMBIG", P(21))}, seq(rev, setk(23, ["kind"], []))),
+        ("K-S2 malformed description does not suppress a valid inconsistency",
+         {("E-TYPE", P(24, "ambiguities[0].description")), ("E-AMBIG", P(21))}, seq(rev, setk(24, ["description"], {}))),
+        ("K-S3 malformed reading text does not suppress a valid inconsistency",
+         {("E-TYPE", P(23, "ambiguities[0].readings[0].text")), ("E-AMBIG", P(21))},
+         seq(rev, setk(23, ["readings", 0, "text"], []))),
+        ("K-S4 malformed marker does not suppress a valid inconsistency",
+         {("E-TYPE", P(23, "ambiguities[0].readings[1].absent")), ("E-AMBIG", P(21))},
+         seq(rev, setk(23, ["readings", 1, "absent"], []))),
+    ]
+    return out
+
+
 def _legacy_controls():
     """r2 documents keep r2 rules (no silent reinterpretation)."""
     R = "requirements"
@@ -1689,6 +1859,13 @@ def _legacy_controls():
          lambda d, sha, root: d[R][1].update(logic="not c1")),
         ("r2 L3: necessity qualifier as a cue in an r2 document (r2 rules unchanged)", True, set(),
          lambda d, sha, root: d[R][7].update(modalityCue="reserved")),
+        ("r2 L4: same text-only construct in another order in an r2 group (r2 rules unchanged)", True, set(),
+         lambda d, sha, root: [d[R][n].update(ambiguities=[{"kind": "reference", "description": "which drug is meant",
+                                                            "readings": [{"text": t} for t in order]}])
+                               for n, order in ((1, ("a", "b")), (2, ("b", "a")))] and None),
+        ("r2 L5: malformed ambiguity kind in an r2 document", False, {"E-TYPE"},
+         lambda d, sha, root: d[R][1].update(ambiguities=[{"kind": [], "description": "which drug is meant",
+                                                           "readings": [{"text": "a"}, {"text": "b"}]}])),
     ]
 
 
@@ -1779,6 +1956,19 @@ def self_test():
             if not ok:
                 detail += f"; exit {p.returncode}, got {sorted(pairs)}" + (" TRACEBACK" if "Traceback" in p.stderr else "")
             verdict(name, ok, detail)
+        for name, want_pairs, mut in _group_controls():
+            p = run3(mut)
+            pairs = _parse(p.stdout)
+            if want_pairs:
+                ok = (p.returncode == 1 and "Traceback" not in p.stderr and "RESULT: fail" in p.stdout
+                      and pairs == want_pairs
+                      and f"({len(re.findall(r'^E-[A-Z-]+ ', p.stdout, re.M))} problems)" in p.stdout)
+            else:
+                ok = p.returncode == 0 and "RESULT: pass (0 problems)" in p.stdout and "Traceback" not in p.stderr
+            detail = f"-> expected {sorted(want_pairs) if want_pairs else 'pass'}"
+            if not ok:
+                detail += f"; exit {p.returncode}, got {sorted(pairs)}" + (" TRACEBACK" if "Traceback" in p.stderr else "")
+            verdict(f"r3 {name}", ok, detail)
         for name, passes, want, mut in _legacy_controls():
             p = run(mut)
             got = {c for c, _ in _parse(p.stdout)}
