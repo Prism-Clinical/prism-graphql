@@ -115,3 +115,30 @@ Independent comparison normalized UTI-prefixed IDs only, preserving GBS and GDM 
 At target, batch scope from 2e65030c passed for three files. Repeated the first review's corpus hash check, all four record checks, 89/89 checker self-tests, positive and seven negative batch controls, batch and pack checks, protected inputs (450), diff whitespace from base and repository whitespace (628 files). All passed. Reproduced 149 distinct records, 262 conditions (216 explicit, 46 interpreted), 34 groups and 34 ambiguities (20 structural). No full second extraction, executor fault-script rerun, package testing or clinical adjudication. K1b.4 remains queued.
 
 **Verdict — changes-requested**
+
+## 2026-12-17 — independent blocker confirmation
+
+Fetched target `e8504fb4d5701251e631ef75c4408922a51e53b4`, claim `e339296`, base `8a45091ba1d1f0a94a51d7e688dcbb220dbbc67a`. Blocked submission under batch REVIEW §5. Inspected the two-file diff, artifact §14 and Blocker, source 508–511, R133–136, locked protocol §§2, 4–6, 9, 11, schema §§3–5 and checker ambiguity and logic handling. The earlier completed review remains in force. Records match 10703b4 byte for byte.
+
+**F2 — blocking method defect confirmed.** Line 511 reads “Avoid when possible: TMP-SMX, Nitrofurantoin (use only if no alternatives)”. The narrow reading supplies no TMP-SMX use requirement from the parenthetical. The broad reading does. Each avoidance stands independently. With c1 true and c2 respectively true and false, I obtained:
+
+| Record | Modality | Applies with alternatives | Applies without |
+|---|---|---|---|
+| R133 and R134 separately | discouraged | yes | yes |
+| R135 broad | permitted | no | yes |
+| R135 narrow | permitted | yes | yes |
+| R136 | permitted | no | yes |
+
+Under the narrow reading the entire R135 clause must be absent in both columns. Under the broad reading a satisfied restriction alone cannot grant permission. The “yes” matches in §14.2 compare applicability only. Preserve that qualification when replacing the table.
+
+**Independent controls.** On temporary JSON copies, running `python3 -I $K/artifacts/K1/check-records.py <copy>` with K set to the Composition directory reproduced §14.2. Original passed. Removing R135 reading B logic failed E-AMBIG. Setting it to `c1 and not c1` failed E-LOGIC. Relabeling as instructed with null cue passed but still asserts an instruction. Deleting R135 passed but loses the broad scope. Moving logic to the record or folding it into avoidance without updating patterns failed E-PATTERN. Correcting those patterns would not restore the missing distinction.
+
+**Why a method change is necessary.** Schema §4 requires logic in every structural reading. Here the only grounded inputs are period and alternatives. Neither expresses whether the author attached a clause to an agent. With independent Boolean inputs, a distinct-variable leaf admits both truth values, negation swaps them, and disjoint subtrees can be set independently so either AND or OR admits both values. Induction covers every allowed nonempty expression. Even an impossible patient condition would confuse absence of text with patient applicability. Combining agents, changing modality, inventing an input or dropping the requirement into prose violates the cited source or protocol. I checked all binary trees on ordered nonempty subsets of four distinct variables with negations pushed to leaves, testing all 16 assignments by bit masks. Totals by leaf count were 8, 96, 1,536 and 15,360 (17,000), zero constants. The executor's unpublished generator and 17,460 figure were not reproduced. Repeated negation and parentheses admit infinitely many spellings. Use the induction and state the enumeration convention in the next artifact update.
+
+**O2 resolved for UTI.** Counted 20 indications and eight exclusions on discouraged records. The documented split between a shared time heading and a specific avoidance ground explains the highlighted rows. It is a local rationale. GDM-R184 and THY-R210 are both prohibited, with the former explicitly naming the population and the latter interpreting the breastfeeding context. Protocol §6.1 addresses prohibition separately. No defect shown in either.
+
+**Recovery.** See [K1a invalidation](../K1a.md). Include the negative necessary-condition distinction in the same method review. No change to the method lock today. No affected earlier batch established by the current records search. Revalidate at re-acceptance. F1, F3, F4 and O1 remain closed. F2, the corrected matrix and fault tests await resumption.
+
+**Checks.** At target, scope K1b.3 8a45091b..HEAD passed for two files. Repeated corpus hashes, all four record validations, 89/89 self-tests, UTI controls, batch and pack checks, protected files (450), diff and tracked whitespace (628). Dispatcher requested blocker confirmation. No new execution sample for unchanged records, runtime tests or clinical review. No owner decision requested.
+
+**Verdict — blocker confirmed**

@@ -83,3 +83,16 @@ I checked the nine unchanged ambiguity summaries too. R031 states the common act
 I compared parsed JSON with `360e432`. Replacing only the five statements in the old document made the entire document equal to the target. Running both through the unchanged checker at the same temporary path produced byte-identical output. Counts remain 95 records, 93 distinct, 197 conditions, 20 groups, 14 ambiguous records and seven with separate modality evidence. I independently verified all ten manifest hashes. Classification, checker self-test (89/89), protected inputs (450 clean) and diff checks passed.
 
 This is acceptance of the extraction method and pilot. I did not independently recode the corpus, measure analyst agreement, run engine suites or perform clinical review. The earlier reminder about manual guard polarity checks still applies. K1b has no additional start gate and is ready under EXECUTE.md. No K1b work was performed.
+
+## 2026-12-17 — method invalidation following K1b.3
+
+**Verdict — changes-requested**
+
+Blocking counterexample at [K1b.3 blocker confirmation](K1b/K1b.3.md), target `e8504fb4`, base `8a45091b`. Earlier acceptance and pilot evidence stand as history. The evidence invalidates the completeness of the structural method under K-010/K-011. It does not establish a defect in the GBS extraction.
+
+1. **Requirement absent under one interpretation.** In UTI 508–511 the parenthetical can govern both named agents or only the second. PROTOCOL §§2, 5.1, 6.4, 9, 11 and schema §4 force logic on a record even when its action does not arise in that reading. R135 narrow then yields a use permission under the trimester alone. The linked review reproduces the failure and alternatives. Require an explicit source-grounded absence option distinct from omitted or malformed logic, an unmet patient condition, negation, a waiver, and unknown evidence. Require a substantive reading too.
+2. **Necessary versus sufficient.** Include this related distinction in the bounded repair. With the same action and population, contrast “use only if no X” with “if no X, use”. Under §§4 and 6.1 both can collapse to an instructed action and a negated exclusion. The former constrains use without directing it. Preserve the distinction structurally, including when the restriction is negated. Keep explicit permission such as “acceptable … only if” distinct. Test positive and negative variants. Changing the modality to instructed alone does not solve this.
+
+Repair the protocol, schema, checker, controls and method documentation together. Define group inheritance for present readings, provenance, occurrence and distinct counts, reading-dependent versus invariant patterns (including analyst-assigned patterns), and relations when a reading is absent. Test that absence cannot silently bypass completeness checks. Use minimal neutral examples. No runtime or clinical policy change. Follow existing decision gates if a new owner choice is needed.
+
+Under K1b README §7 the executor leaves the lock untouched. The re-accepting reviewer updates hashes and revalidates the pilot and accepted batches, reopening only those shown affected. Do not change UTI records in the K1a repair. K1b.3 resumes in repair mode after the method gate and any earlier repairs.
