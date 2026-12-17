@@ -125,3 +125,48 @@ Reran EXECUTE §6. All ten source pins and classifications, GDM, GBS and THY pas
 No complete second extraction, replay of the executor's 21 scratch mutations, runtime suite or clinical validation. K1b.3 stays queued.
 
 **Verdict — changes-requested**
+
+## Independent re-review of repair 2 — 2026-12-17
+
+Fetched and reviewed completed extraction `7430e7999ce8178322f0d9c197f79265cfa5b522`, claim `21a921a`, base `5196a884dfca632e5c7be5e1b34c384a525a1463`. Inspected the batch tracker, [artifact](../../artifacts/K1b/K1b.2.md) §§13–14, [records](../../artifacts/K1/records/gestational-diabetes-care-plan.json), pinned [source](../../../corpus/gestational-diabetes-care-plan.txt), protocol and previous rounds.
+
+**F1 resolved.** R175 and R176 label the respective terms in the intact line 296 disjunction. Each statement works with either agent selected and neither independently directs treatment on the criterion-only reading. Both ambiguity descriptions explicitly identify R174. Its c4 and c5 cite insulin and oral hypoglycemic agents respectively at 296. The management-only dependencies and alternative remain described without unconditional edges. R173's preceding-record reference correctly resolves to R172. F2–F5 remain resolved. No new findings.
+
+I read the baseline Git blob, replaced only the statement and first ambiguity description on each of R175 and R176 by record ID, verified each value differed, and compared the entire object and its serialization with the submission. Both matched, including byte order and whitespace. An initial check assuming unique description text was unsuitable because the two descriptions share wording. The ID-based comparison avoids that assumption.
+
+### Sample
+
+```text
+python3 -I docs/superpowers/records/pathway-language/composition/K1b/check-batches.py --sample docs/superpowers/records/pathway-language/composition/artifacts/K1/records/gestational-diabetes-care-plan.json 7430e7999ce8178322f0d9c197f79265cfa5b522
+sample seed 7430e7999ce8178322f0d9c197f79265cfa5b522 from gestational-diabetes-care-plan.json (155 records)
+records: GDM-R018, GDM-R070, GDM-R169, GDM-R174, GDM-R175, GDM-R176, GDM-R183, GDM-R199, GDM-R211, GDM-R213
+analyzed segments (source-to-record): [[300, 315], [316, 323], [324, 343]]
+excluded segments: [[14, 86], [382, 417]]
+```
+
+Sample records pass citation, neutrality, splitting, group, polarity, role, scope, timing, provenance, modality, relations and patterns.
+
+| Record | Lines | Basis |
+|---|---|---|
+| R018 | 143, 148 | G04 omission leaves the positive comparator unspecified. |
+| R070 | 231 | G15 omission preserves the undefined repeat indication. |
+| R169 | 280–281 | Counseling purpose and schedule retained. |
+| R174 | 294–297 | G25 class definition retains alternatives, treatment history and uncertain bullet logic. |
+| R175 | 296 | Insulin term preserves the entire disjunction and both readings. |
+| R176 | 296 | Oral-agent term correctly points back to R174. |
+| R183 | 325–326 | Class guard and lack of routine indication retained. |
+| R199 | 347 | G31 table row keeps class, control and exact window. |
+| R211 | 363 | G32 starting dose and division kept as parameters. |
+| R213 | 366 | G33 permission conditional on decline, no unconditional alternative. |
+
+Source-to-record passes. Lines 300–315 map the well-controlled criteria and period gap to R177–178, suboptimal count to R179 and poor-control criteria to R180. Risk statements at 308 and 314 are background. Lines 316–323 map the primary rule to R181 and all three alternative triggers with their windows and any-one logic to R182. Lines 324–343 map the GDMA1 routine status, quoted prohibition, exceptions and scan branches to R183–187, well-controlled start, earlier branch, testing and scans to R188–191, and poor-control start, earlier branch, minimum, conditional increase, serial and targeted scans and hospitalization consideration to R192–198.
+
+Exclusions remain justified for 14–86 code tables and 382–417 bibliography (the quoted directive appears in R184). Also checked metadata, both class code lines, 367–368 property and outcome statistic, and the end banner. The four-value comparison preserves the prior targeted review of all 12 structural ambiguities, 55 interpretation conditions, six omissions, 45 other records, possible conflicts and compound branches. R051 retains its negative guard and R204 all four nested readings.
+
+### Checks and limits
+
+Reran EXECUTE §6. Ten corpus pins and classifications, GDM, THY, GBS, 89/89 self-tests and all eight batch controls pass. The positive copy passed and all seven refusals produced their intended codes including E-GROUP alongside E-PATTERN. Batch checker, method lock, scope (three files), pack, 450 protected files, diff and whitespace (625 files) pass. Totals unchanged at 155 records, 139 distinct, 278 conditions, 35 groups and 202 dependency edges across 77 consumers. Six follows, nine alternative-to and 99 refines edges remain.
+
+No independent full re-extraction, clinical validation, runtime suite or replay of private scratch scripts. K1b.3 is ready for a separate claim.
+
+**Verdict — accepted**
