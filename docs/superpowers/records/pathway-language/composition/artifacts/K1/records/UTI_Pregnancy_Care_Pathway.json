@@ -30,9 +30,7 @@
     16,
     18
    ],
-   "disposition": "excluded",
-   "reason": "rationale-evidence",
-   "note": "'Evidence Base for Screening': reports the USPSTF Grade B recommendation, its outcome evidence and concordant ACOG/IDSA recommendations. The plan's own screening instruction is line 34 (analyzed); this paragraph is the evidence for it."
+   "disposition": "analyzed"
   },
   {
    "lines": [
@@ -252,7 +250,7 @@
      "excerpt": "Asymptomatic Bacteriuria and Acute Cystitis"
     }
    ],
-   "note": "lines 194-196: first-trimester list; UTI-R044 states the trimester in its own words (§5.3), so the heading's trimester is not a shared citation"
+   "note": "lines 194-196: first-trimester list; UTI-R045 states the trimester in its own words (§5.3), so the heading's trimester is not a shared citation"
   },
   {
    "id": "UTI-G08",
@@ -582,6 +580,42 @@
   {
    "id": "UTI-R001",
    "section": {
+    "line": 16,
+    "heading": "Evidence Base for Screening"
+   },
+   "source": {
+    "file": "UTI_Pregnancy_Care_Pathway.txt",
+    "sha256": "f8b6ed55c0b5100bf2f69db9ce7264fa8b3ffc3375551d947fe9add7d4173188",
+    "lines": [
+     17,
+     17
+    ],
+    "excerpt": "The U.S. Preventive Services Task Force (USPSTF) issues a Grade B recommendation for universal screening with urine culture at the first prenatal visit."
+   },
+   "statement": "The U.S. Preventive Services Task Force (USPSTF) issues a Grade B recommendation for universal screening with urine culture at the first prenatal visit.",
+   "modality": "recommended",
+   "modalityCue": "recommendation",
+   "provenance": "explicit",
+   "conditions": [],
+   "actionTiming": {
+    "text": "at the first prenatal visit",
+    "source": {
+     "lines": [
+      17,
+      17
+     ],
+     "excerpt": "at the first prenatal visit"
+    }
+   },
+   "patterns": [
+    "temporal-conditions"
+   ],
+   "relations": [],
+   "notes": "Attributed recommendation in the 'Evidence Base for Screening' paragraph (line 16): the sentence reports a current recommendation with an action (screening), a method (urine culture) and a time (the first prenatal visit), so it is a source requirement (§2) and the mixed segment 16-18 is analyzed (§3). It is treated like the attributed IDSA recommendation at line 44 (UTI-R010: recommended, attribution kept in the statement). The grade is the source's attribution, not a modality or a condition. The second sentence (pyelonephritis incidence 20-35% to 1-4% with treatment) is outcome evidence and the third ('ACOG and IDSA provide concordant recommendations') attributes the recommendation to two further bodies without adding content; neither yields a record (§2). 'universal' is the plan's whole population, not a condition. Cue 'recommendation' is not in the §4 table (closest: 'recommend(s/ed)'); reported. First occurrence of the screening recommendation: UTI-R002 (line 34) and UTI-R026 (line 149) refine it (§8.2)."
+  },
+  {
+   "id": "UTI-R002",
+   "section": {
     "line": 33,
     "heading": "Timing and Method"
    },
@@ -612,11 +646,17 @@
    "patterns": [
     "temporal-conditions"
    ],
-   "relations": [],
-   "notes": "'All pregnant individuals' is the plan's whole population, not a condition. The timing clause, with its preference ('optimally') and its fallback for late presentation ('if later'), constrains when the screening is done (§6.5). The evidence paragraph at lines 16-17 (USPSTF grade, outcome data) is excluded as rationale-evidence; this sentence is the plan's own instruction."
+   "relations": [
+    {
+     "type": "refines",
+     "target": "UTI-R001",
+     "note": "same screening at the first prenatal visit with urine culture; adds the target (asymptomatic bacteriuria), the 12-16 week preference and the late-presentation fallback, and states it as the plan's own 'should' instead of an attributed USPSTF recommendation"
+    }
+   ],
+   "notes": "'All pregnant individuals' is the plan's whole population, not a condition. The timing clause, with its preference ('optimally') and its fallback for late presentation ('if later'), constrains when the screening is done (§6.5). Line 17 states the attributed USPSTF recommendation (UTI-R001), the first occurrence; this record refines it (§8.2)."
   },
   {
-   "id": "UTI-R002",
+   "id": "UTI-R003",
    "section": {
     "line": 33,
     "heading": "Timing and Method"
@@ -647,13 +687,13 @@
    "relations": [
     {
      "type": "refines",
-     "target": "UTI-R001",
+     "target": "UTI-R002",
      "note": "adds the specimen and laboratory method to the screening culture"
     }
    ]
   },
   {
-   "id": "UTI-R003",
+   "id": "UTI-R004",
    "section": {
     "line": 36,
     "heading": "Laboratory Testing"
@@ -678,7 +718,7 @@
    "notes": "Item of the lead-in 'Order the following tests:' (line 37), which supplies the imperative only. No occasion is stated: the list sits under 'Universal Screening Protocol' (line 31), but that heading's scope ends at line 33 (§5.3)."
   },
   {
-   "id": "UTI-R004",
+   "id": "UTI-R005",
    "section": {
     "line": 36,
     "heading": "Laboratory Testing"
@@ -703,7 +743,7 @@
    "notes": "Item of the lead-in 'Order the following tests:' (line 37), which supplies the imperative only. No occasion is stated: the list sits under 'Universal Screening Protocol' (line 31), but that heading's scope ends at line 33 (§5.3)."
   },
   {
-   "id": "UTI-R005",
+   "id": "UTI-R006",
    "section": {
     "line": 36,
     "heading": "Laboratory Testing"
@@ -717,7 +757,7 @@
     ],
     "excerpt": "LOINC 630-4: Bacteria identified in Urine by Culture"
    },
-   "statement": "Order: LOINC 630-4, bacteria identified in urine by culture.",
+   "statement": "Item of 'Order the following tests:': LOINC 630-4, bacteria identified in urine by culture.",
    "modality": "instructed",
    "modalityCue": null,
    "provenance": "explicit",
@@ -728,46 +768,7 @@
    "ambiguities": [
     {
      "kind": "reference",
-     "description": "Line 37 asks to order 'the following tests', and the last two items are LOINC observation codes whose names describe culture results ('… in Urine by Culture'). The words do not say whether this item is a further test to order or the code under which a culture already listed at lines 38-39 is reported. No relation to UTI-R003 or UTI-R004 is recorded.",
-     "readings": [
-      {
-       "text": "a further test ordered with lines 38-39"
-      },
-      {
-       "text": "the result code of a culture already ordered at lines 38-39"
-      }
-     ]
-    }
-   ],
-   "notes": "Item of the lead-in 'Order the following tests:' (line 37), which supplies the imperative only. No occasion is stated: the list sits under 'Universal Screening Protocol' (line 31), but that heading's scope ends at line 33 (§5.3)."
-  },
-  {
-   "id": "UTI-R006",
-   "section": {
-    "line": 36,
-    "heading": "Laboratory Testing"
-   },
-   "source": {
-    "file": "UTI_Pregnancy_Care_Pathway.txt",
-    "sha256": "f8b6ed55c0b5100bf2f69db9ce7264fa8b3ffc3375551d947fe9add7d4173188",
-    "lines": [
-     41,
-     41
-    ],
-    "excerpt": "LOINC 100906-7: Bacteria [#/volume] in Urine by Culture"
-   },
-   "statement": "Order: LOINC 100906-7, bacteria [#/volume] in urine by culture.",
-   "modality": "instructed",
-   "modalityCue": null,
-   "provenance": "explicit",
-   "conditions": [],
-   "patterns": [],
-   "relations": [],
-   "group": "UTI-G01",
-   "ambiguities": [
-    {
-     "kind": "reference",
-     "description": "Line 37 asks to order 'the following tests', and the last two items are LOINC observation codes whose names describe culture results ('… in Urine by Culture'). The words do not say whether this item is a further test to order or the code under which a culture already listed at lines 38-39 is reported. No relation to UTI-R003 or UTI-R004 is recorded.",
+     "description": "Line 37 asks to order 'the following tests', and the last two items are LOINC observation codes whose names describe culture results ('… in Urine by Culture'). The words do not say whether this item is a further test to order or the code under which a culture already listed at lines 38-39 is reported. No relation to UTI-R004 or UTI-R005 is recorded.",
      "readings": [
       {
        "text": "a further test ordered with lines 38-39"
@@ -782,6 +783,45 @@
   },
   {
    "id": "UTI-R007",
+   "section": {
+    "line": 36,
+    "heading": "Laboratory Testing"
+   },
+   "source": {
+    "file": "UTI_Pregnancy_Care_Pathway.txt",
+    "sha256": "f8b6ed55c0b5100bf2f69db9ce7264fa8b3ffc3375551d947fe9add7d4173188",
+    "lines": [
+     41,
+     41
+    ],
+    "excerpt": "LOINC 100906-7: Bacteria [#/volume] in Urine by Culture"
+   },
+   "statement": "Item of 'Order the following tests:': LOINC 100906-7, bacteria [#/volume] in urine by culture.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [],
+   "patterns": [],
+   "relations": [],
+   "group": "UTI-G01",
+   "ambiguities": [
+    {
+     "kind": "reference",
+     "description": "Line 37 asks to order 'the following tests', and the last two items are LOINC observation codes whose names describe culture results ('… in Urine by Culture'). The words do not say whether this item is a further test to order or the code under which a culture already listed at lines 38-39 is reported. No relation to UTI-R004 or UTI-R005 is recorded.",
+     "readings": [
+      {
+       "text": "a further test ordered with lines 38-39"
+      },
+      {
+       "text": "the result code of a culture already ordered at lines 38-39"
+      }
+     ]
+    }
+   ],
+   "notes": "Item of the lead-in 'Order the following tests:' (line 37), which supplies the imperative only. No occasion is stated: the list sits under 'Universal Screening Protocol' (line 31), but that heading's scope ends at line 33 (§5.3)."
+  },
+  {
+   "id": "UTI-R008",
    "section": {
     "line": 43,
     "heading": "Diagnostic Threshold"
@@ -805,7 +845,7 @@
    "notes": "Threshold definition (§2). The category definitions at lines 60, 65, 489 and 495 state the same count in their own words; they read the count directly and are not recorded as consuming this record (audit C). Cue 'diagnostic threshold is' is not in the §4 table (closest: 'is defined as'); reported."
   },
   {
-   "id": "UTI-R008",
+   "id": "UTI-R009",
    "section": {
     "line": 43,
     "heading": "Diagnostic Threshold"
@@ -830,13 +870,13 @@
    "relations": [
     {
      "type": "about",
-     "target": "UTI-R007"
+     "target": "UTI-R008"
     }
    ],
    "notes": "§7.15(a): the source names the outcome (lower colony counts) and gives an interpretation but no action."
   },
   {
-   "id": "UTI-R009",
+   "id": "UTI-R010",
    "section": {
     "line": 43,
     "heading": "Diagnostic Threshold"
@@ -862,7 +902,7 @@
    "notes": "Attributed recommendation stated in the plan's diagnostic section; 'ideally' is kept. 'For definitive diagnosis' states the purpose, not a patient condition. The category definitions (lines 60, 65) name a single count; this record says what a definitive diagnosis ideally uses. The source does not reconcile the two; this is reported as an observation, not a conflict (no incompatible action for one situation)."
   },
   {
-   "id": "UTI-R010",
+   "id": "UTI-R011",
    "section": {
     "line": 46,
     "heading": "Role of Urinalysis"
@@ -886,7 +926,7 @@
    "notes": "Adequacy rule (§2 third bullet): urinalysis alone is not adequate for screening and does not exclude infection. One record: the second clause states the consequence of the first for the same test (audit A). The dipstick characteristics at lines 47-49 are test-performance data, not requirements. Cue 'cannot rule out' is not in the §4 table (closest: 'is NOT a'); reported."
   },
   {
-   "id": "UTI-R011",
+   "id": "UTI-R012",
    "section": {
     "line": 46,
     "heading": "Role of Urinalysis"
@@ -907,10 +947,10 @@
    "conditions": [],
    "patterns": [],
    "relations": [],
-   "notes": "One action. The three CPT codes joined by 'or' are alternative codes of the one urinalysis (values of one attribute, §5.2); the LOINC lines name its panel and components. No occasion is stated. UTI-R010 says urinalysis alone is insufficient for screening; this record orders urinalysis without saying it replaces the culture, so the two are not incompatible."
+   "notes": "One action. The three CPT codes joined by 'or' are alternative codes of the one urinalysis (values of one attribute, §5.2); the LOINC lines name its panel and components. No occasion is stated. UTI-R011 says urinalysis alone is insufficient for screening; this record orders urinalysis without saying it replaces the culture, so the two are not incompatible."
   },
   {
-   "id": "UTI-R012",
+   "id": "UTI-R013",
    "section": {
     "line": 59,
     "heading": "Asymptomatic Bacteriuria (ASB)"
@@ -969,14 +1009,14 @@
    "relations": [
     {
      "type": "shares-evidence-with",
-     "target": "UTI-R015",
+     "target": "UTI-R016",
      "note": "both definitions name 'Bacteriuria ≥10⁵ CFU/mL' as an input in the same terms (lines 60 and 65, §7.6)"
     }
    ],
    "notes": "'with NO' is 'without' (§6.4 fixed rule: not); 'with' attaches the absence to the bacteriuria (conjunction, as in the accepted GBS-R063 'infants with adequate IAP'). 'signs or symptoms of UTI' names one category and lists no items; it is kept as one condition. Cue 'Definition' (closest listed: 'is defined as')."
   },
   {
-   "id": "UTI-R013",
+   "id": "UTI-R014",
    "section": {
     "line": 59,
     "heading": "Asymptomatic Bacteriuria (ASB)"
@@ -1033,7 +1073,7 @@
    "relations": [
     {
      "type": "refines",
-     "target": "UTI-R012",
+     "target": "UTI-R013",
      "note": "adds detection by screening and the patient's report to the definition"
     }
    ],
@@ -1056,7 +1096,7 @@
    "notes": "Cue 'Key Feature' is not in the §4 table (closest: 'is defined as'); reported."
   },
   {
-   "id": "UTI-R014",
+   "id": "UTI-R015",
    "section": {
     "line": 59,
     "heading": "Asymptomatic Bacteriuria (ASB)"
@@ -1097,14 +1137,14 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R012",
+     "target": "UTI-R013",
      "note": "'asymptomatic bacteriuria' is the category defined at line 60 (refined at lines 61 and 488-491)"
     }
    ],
    "notes": "Label-and-colon management line under the heading 'Asymptomatic Bacteriuria (ASB)' (inherited, §5.3). The parenthetical is rationale."
   },
   {
-   "id": "UTI-R015",
+   "id": "UTI-R016",
    "section": {
     "line": 64,
     "heading": "Acute Cystitis"
@@ -1160,10 +1200,10 @@
     "shared-evidence"
    ],
    "relations": [],
-   "notes": "'WITH' attaches the symptoms to the bacteriuria (conjunction, as for UTI-R012)."
+   "notes": "'WITH' attaches the symptoms to the bacteriuria (conjunction, as for UTI-R013)."
   },
   {
-   "id": "UTI-R016",
+   "id": "UTI-R017",
    "section": {
     "line": 64,
     "heading": "Acute Cystitis"
@@ -1281,14 +1321,14 @@
    "relations": [
     {
      "type": "refines",
-     "target": "UTI-R015",
+     "target": "UTI-R016",
      "note": "lists the clinical features of the category"
     }
    ],
    "ambiguities": [
     {
      "kind": "enumeration",
-     "description": "'Clinical Features:' lists five items with no connective (§6.4), and the second item joins two findings with 'and'. The words leave open whether any listed feature or all of them characterize acute cystitis, and, when any one suffices, whether 'frequency and urgency' counts as two features or as one feature needing both. The list does not say whether it itemizes the 'lower urinary tract symptoms' of line 65; it is linked to UTI-R015 by refines only. Relations are the same in every reading.",
+     "description": "'Clinical Features:' lists five items with no connective (§6.4), and the second item joins two findings with 'and'. The words leave open whether any listed feature or all of them characterize acute cystitis, and, when any one suffices, whether 'frequency and urgency' counts as two features or as one feature needing both. The list does not say whether it itemizes the 'lower urinary tract symptoms' of line 65; it is linked to UTI-R016 by refines only. Relations are the same in every reading.",
      "readings": [
       {
        "text": "any listed feature; frequency and urgency each count",
@@ -1308,7 +1348,7 @@
    "notes": "Cue 'Clinical Features' is not in the §4 table (closest: 'is defined as'); reported."
   },
   {
-   "id": "UTI-R017",
+   "id": "UTI-R018",
    "section": {
     "line": 64,
     "heading": "Acute Cystitis"
@@ -1382,19 +1422,19 @@
    "relations": [
     {
      "type": "refines",
-     "target": "UTI-R015",
+     "target": "UTI-R016",
      "note": "adds the absence of systemic signs"
     },
     {
      "type": "shares-evidence-with",
-     "target": "UTI-R020",
+     "target": "UTI-R021",
      "note": "both name 'flank pain' as an input in the same terms (lines 72 and 79, §7.6)"
     }
    ],
    "notes": "The parenthetical names the systemic signs, so they are the category's criteria as separate conditions (§5.2), each negated by its own 'no' (§6.1); 'NO systemic signs' means none is present, so both negations hold together, and 'but' joins them to 'Symptoms present' (conjunction). Cue 'Key Distinction' is not in the §4 table; reported."
   },
   {
-   "id": "UTI-R018",
+   "id": "UTI-R019",
    "section": {
     "line": 64,
     "heading": "Acute Cystitis"
@@ -1435,14 +1475,14 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R015",
+     "target": "UTI-R016",
      "note": "'acute cystitis' is the category defined at line 65 (refined at lines 66-72 and 494-497)"
     }
    ],
    "notes": "Label-and-colon management line under the heading 'Acute Cystitis' (inherited, §5.3)."
   },
   {
-   "id": "UTI-R019",
+   "id": "UTI-R020",
    "section": {
     "line": 75,
     "heading": "Acute Pyelonephritis"
@@ -1515,7 +1555,7 @@
    "notes": "'with … and …': the evidence is attached to the infection and its two kinds are joined by 'and'."
   },
   {
-   "id": "UTI-R020",
+   "id": "UTI-R021",
    "section": {
     "line": 75,
     "heading": "Acute Pyelonephritis"
@@ -1590,7 +1630,7 @@
    "relations": [
     {
      "type": "refines",
-     "target": "UTI-R019",
+     "target": "UTI-R020",
      "note": "states the clinical features the definition's 'clinical … evidence' must include"
     }
    ],
@@ -1613,7 +1653,7 @@
    "notes": "Lines 80-81 sit under the same lead-in, but their own words state no requirement: 'Often accompanied by: chills, nausea, vomiting' describes frequent accompaniment and 'Right-sided involvement predominates in pregnancy' is epidemiology (§2). No reading makes them criteria, so they are not conditions; 'must include' is read over the items whose wording fits it. Modality as worded ('must')."
   },
   {
-   "id": "UTI-R021",
+   "id": "UTI-R022",
    "section": {
     "line": 75,
     "heading": "Acute Pyelonephritis"
@@ -1652,14 +1692,14 @@
    "relations": [
     {
      "type": "refines",
-     "target": "UTI-R019",
+     "target": "UTI-R020",
      "note": "adds the key distinction 'systemic illness'"
     }
    ],
    "group": "UTI-G02"
   },
   {
-   "id": "UTI-R022",
+   "id": "UTI-R023",
    "section": {
     "line": 75,
     "heading": "Acute Pyelonephritis"
@@ -1700,15 +1740,15 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R019",
+     "target": "UTI-R020",
      "note": "'acute pyelonephritis' is the category defined at line 76 (refined at lines 77-82 and 500-503)"
     }
    ],
    "group": "UTI-G02",
-   "notes": "Split from line 82 (audit A): the line characterizes the illness (UTI-R021) and states that it requires hospitalization (this record). First occurrence of the hospitalization requirement; lines 216, 388, 504 and 527 refine it."
+   "notes": "Split from line 82 (audit A): the line characterizes the illness (UTI-R022) and states that it requires hospitalization (this record). First occurrence of the hospitalization requirement; lines 216, 388, 504 and 527 refine it."
   },
   {
-   "id": "UTI-R023",
+   "id": "UTI-R024",
    "section": {
     "line": 75,
     "heading": "Acute Pyelonephritis"
@@ -1760,14 +1800,14 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R019",
+     "target": "UTI-R020",
      "note": "'acute pyelonephritis' is the category defined at line 76 (refined at lines 77-82 and 500-503)"
     }
    ],
    "group": "UTI-G03"
   },
   {
-   "id": "UTI-R024",
+   "id": "UTI-R025",
    "section": {
     "line": 75,
     "heading": "Acute Pyelonephritis"
@@ -1820,12 +1860,12 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R019",
+     "target": "UTI-R020",
      "note": "'acute pyelonephritis' is the category defined at line 76 (refined at lines 77-82 and 500-503)"
     },
     {
      "type": "follows",
-     "target": "UTI-R023",
+     "target": "UTI-R024",
      "note": "'then' places the transition after the initial IV antibiotics of the same line"
     }
    ],
@@ -1833,7 +1873,7 @@
    "notes": "Split from line 83 (audit A): two sequential actions. The depends-on edge reads the category and the follows edge reads the earlier IV course: separate inputs (audit E)."
   },
   {
-   "id": "UTI-R025",
+   "id": "UTI-R026",
    "section": {
     "line": 148,
     "heading": "Mitigation Strategies"
@@ -1869,14 +1909,14 @@
     {
      "type": "refines",
      "target": "UTI-R001",
-     "note": "same screening, listed without the 'should' cue, the culture method and the 12-16 week preference"
+     "note": "the same universal screening at the first prenatal visit, listed as a mitigation strategy: instructed (no cue) instead of an attributed recommendation, and without the urine-culture method"
     }
    ],
    "group": "UTI-G04",
-   "notes": "Item of 'Mitigation Strategies' (line 148), a list of patient-level care actions with no cue (statement of practice, instructed)."
+   "notes": "Item of 'Mitigation Strategies' (line 148), a list of patient-level care actions with no cue (statement of practice, instructed). Third occurrence of the screening recommendation (lines 17, 34, 149); linked to the first occurrence UTI-R001, whose wording ('universal screening … at the first prenatal visit') it repeats."
   },
   {
-   "id": "UTI-R026",
+   "id": "UTI-R027",
    "section": {
     "line": 148,
     "heading": "Mitigation Strategies"
@@ -1928,12 +1968,12 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R012",
+     "target": "UTI-R013",
      "note": "'asymptomatic bacteriuria' is the category defined at line 60 (refined at lines 61 and 488-491)"
     },
     {
      "type": "refines",
-     "target": "UTI-R014",
+     "target": "UTI-R015",
      "note": "adds 'prompt'"
     }
    ],
@@ -1941,7 +1981,7 @@
    "notes": "Item of 'Mitigation Strategies' (line 148), a list of patient-level care actions with no cue (statement of practice, instructed)."
   },
   {
-   "id": "UTI-R027",
+   "id": "UTI-R028",
    "section": {
     "line": 148,
     "heading": "Mitigation Strategies"
@@ -1982,10 +2022,10 @@
    ],
    "relations": [],
    "group": "UTI-G04",
-   "notes": "Item of 'Mitigation Strategies' (line 148), a list of patient-level care actions with no cue (statement of practice, instructed). First occurrence of the test of cure; UTI-R082 refines it. 'after treatment' names its reference event (explicit anchor, §6.4) and concerns care already given (earlier-action)."
+   "notes": "Item of 'Mitigation Strategies' (line 148), a list of patient-level care actions with no cue (statement of practice, instructed). First occurrence of the test of cure; UTI-R083 refines it. 'after treatment' names its reference event (explicit anchor, §6.4) and concerns care already given (earlier-action)."
   },
   {
-   "id": "UTI-R028",
+   "id": "UTI-R029",
    "section": {
     "line": 148,
     "heading": "Mitigation Strategies"
@@ -2026,7 +2066,7 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R092",
+     "target": "UTI-R093",
      "note": "'Recurrent UTI' is defined among the suppressive-therapy criteria at line 306 (≥2 UTI episodes during current pregnancy)"
     }
    ],
@@ -2034,7 +2074,7 @@
    "notes": "Item of 'Mitigation Strategies' (line 148), a list of patient-level care actions with no cue (statement of practice, instructed). First occurrence of suppressive therapy."
   },
   {
-   "id": "UTI-R029",
+   "id": "UTI-R030",
    "section": {
     "line": 148,
     "heading": "Mitigation Strategies"
@@ -2059,7 +2099,7 @@
    "notes": "Item of 'Mitigation Strategies' (line 148), a list of patient-level care actions with no cue (statement of practice, instructed)."
   },
   {
-   "id": "UTI-R030",
+   "id": "UTI-R031",
    "section": {
     "line": 148,
     "heading": "Mitigation Strategies"
@@ -2084,7 +2124,7 @@
    "notes": "Item of 'Mitigation Strategies' (line 148), a list of patient-level care actions with no cue (statement of practice, instructed)."
   },
   {
-   "id": "UTI-R031",
+   "id": "UTI-R032",
    "section": {
     "line": 148,
     "heading": "Mitigation Strategies"
@@ -2137,7 +2177,7 @@
    "notes": "Item of 'Mitigation Strategies' (line 148), a list of patient-level care actions with no cue (statement of practice, instructed)."
   },
   {
-   "id": "UTI-R032",
+   "id": "UTI-R033",
    "section": {
     "line": 163,
     "heading": "First-Line Antibiotic Regimens (Outpatient)"
@@ -2207,20 +2247,20 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R012",
+     "target": "UTI-R013",
      "note": "'asymptomatic bacteriuria' is the category defined at line 60 (refined at lines 61 and 488-491)"
     },
     {
      "type": "depends-on",
-     "target": "UTI-R015",
+     "target": "UTI-R016",
      "note": "'acute cystitis' is the category defined at line 65 (refined at lines 66-72 and 494-497)"
     }
    ],
    "group": "UTI-G05",
-   "notes": "The heading 'Treatment of Asymptomatic Bacteriuria and Acute Cystitis' (line 161) is followed directly by the heading at line 163; the source marks no heading levels, so by §5.3 its scope ends there. Its population is carried to this record by position as one `interpretation` condition that keeps the heading's words; the heading names the two categories the section treats and states no connective between them. 'Outpatient' is inherited from the heading at line 163 (§4: a heading that establishes both cue and applicability). Line 168 lists RxNorm codes; 'Safe throughout pregnancy' at line 169 is recorded as UTI-R033. actionTiming carries the course duration where one is stated, otherwise the dosing interval."
+   "notes": "The heading 'Treatment of Asymptomatic Bacteriuria and Acute Cystitis' (line 161) is followed directly by the heading at line 163; the source marks no heading levels, so by §5.3 its scope ends there. Its population is carried to this record by position as one `interpretation` condition that keeps the heading's words. The heading's 'and' joins the names of the two topics the section treats. A title naming two topics is not a patient-level conjunction (both diagnoses present) or a patient-level disjunction (either diagnosis sufficient), and the heading alone establishes neither, so the condition is not split into two joined conditions. 'Outpatient' is inherited from the heading at line 163 (§4: a heading that establishes both cue and applicability). Line 168 lists RxNorm codes; 'Safe throughout pregnancy' at line 169 is recorded as UTI-R034. actionTiming carries the course duration where one is stated, otherwise the dosing interval."
   },
   {
-   "id": "UTI-R033",
+   "id": "UTI-R034",
    "section": {
     "line": 163,
     "heading": "First-Line Antibiotic Regimens (Outpatient)"
@@ -2278,12 +2318,12 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R012",
+     "target": "UTI-R013",
      "note": "'asymptomatic bacteriuria' is the category defined at line 60 (refined at lines 61 and 488-491)"
     },
     {
      "type": "depends-on",
-     "target": "UTI-R015",
+     "target": "UTI-R016",
      "note": "'acute cystitis' is the category defined at line 65 (refined at lines 66-72 and 494-497)"
     }
    ],
@@ -2291,7 +2331,7 @@
    "notes": "Permission stated in the cephalexin entry's notes (cue 'Safe', not in the §4 table; closest 'acceptable'; same cue as accepted THY records)."
   },
   {
-   "id": "UTI-R034",
+   "id": "UTI-R035",
    "section": {
     "line": 163,
     "heading": "First-Line Antibiotic Regimens (Outpatient)"
@@ -2361,17 +2401,17 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R012",
+     "target": "UTI-R013",
      "note": "'asymptomatic bacteriuria' is the category defined at line 60 (refined at lines 61 and 488-491)"
     },
     {
      "type": "depends-on",
-     "target": "UTI-R015",
+     "target": "UTI-R016",
      "note": "'acute cystitis' is the category defined at line 65 (refined at lines 66-72 and 494-497)"
     },
     {
      "type": "alternative-to",
-     "target": "UTI-R032",
+     "target": "UTI-R033",
      "note": "one of the first-line regimens offered for the same situation (§7.13)"
     }
    ],
@@ -2383,10 +2423,10 @@
     ],
     "excerpt": "First-Line Antibiotic Regimens"
    },
-   "notes": "The label has no cue of its own; it inherits 'First-Line' from the heading at line 163 (modalitySource). Line 174 lists RxNorm codes. The restrictions at lines 175-178 are recorded as UTI-R035, UTI-R036, UTI-R037."
+   "notes": "The label has no cue of its own; it inherits 'First-Line' from the heading at line 163 (modalitySource). Line 174 lists RxNorm codes. The restrictions at lines 175-178 are recorded as UTI-R036, UTI-R037, UTI-R038."
   },
   {
-   "id": "UTI-R035",
+   "id": "UTI-R036",
    "section": {
     "line": 175,
     "heading": "- CRITICAL CONTRAINDICATIONS:"
@@ -2461,17 +2501,17 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R012",
+     "target": "UTI-R013",
      "note": "'asymptomatic bacteriuria' is the category defined at line 60 (refined at lines 61 and 488-491)"
     },
     {
      "type": "depends-on",
-     "target": "UTI-R015",
+     "target": "UTI-R016",
      "note": "'acute cystitis' is the category defined at line 65 (refined at lines 66-72 and 494-497)"
     },
     {
      "type": "exception-to",
-     "target": "UTI-R034",
+     "target": "UTI-R035",
      "note": "carves the term period out of the nitrofurantoin regimen"
     }
    ],
@@ -2479,7 +2519,7 @@
    "ambiguities": [
     {
      "kind": "modality",
-     "description": "The item sits under 'CRITICAL CONTRAINDICATIONS:' (line 175), a heading whose cue is prohibitive (§4: contraindications heading over a list), while the item's own cue 'Avoid' is discouraging. Modality is recorded as the item words it (§4: an item with its own cue keeps it). The words leave open whether nitrofurantoin here is contraindicated or discouraged. Conditions and the exception-to link to UTI-R034 are the same in both readings.",
+     "description": "The item sits under 'CRITICAL CONTRAINDICATIONS:' (line 175), a heading whose cue is prohibitive (§4: contraindications heading over a list), while the item's own cue 'Avoid' is discouraging. Modality is recorded as the item words it (§4: an item with its own cue keeps it). The words leave open whether nitrofurantoin here is contraindicated or discouraged. Conditions and the exception-to link to UTI-R035 are the same in both readings.",
      "readings": [
       {
        "text": "contraindicated (prohibited), as the heading states"
@@ -2493,7 +2533,7 @@
    "notes": "The condition that makes the avoidance apply is an exclusion (§6.1); population and heading conditions stay indications."
   },
   {
-   "id": "UTI-R036",
+   "id": "UTI-R037",
    "section": {
     "line": 175,
     "heading": "- CRITICAL CONTRAINDICATIONS:"
@@ -2567,17 +2607,17 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R012",
+     "target": "UTI-R013",
      "note": "'asymptomatic bacteriuria' is the category defined at line 60 (refined at lines 61 and 488-491)"
     },
     {
      "type": "depends-on",
-     "target": "UTI-R015",
+     "target": "UTI-R016",
      "note": "'acute cystitis' is the category defined at line 65 (refined at lines 66-72 and 494-497)"
     },
     {
      "type": "exception-to",
-     "target": "UTI-R034",
+     "target": "UTI-R035",
      "note": "carves G6PD deficiency out of the nitrofurantoin regimen"
     }
    ],
@@ -2585,7 +2625,7 @@
    "ambiguities": [
     {
      "kind": "modality",
-     "description": "The item sits under 'CRITICAL CONTRAINDICATIONS:' (line 175), a heading whose cue is prohibitive (§4: contraindications heading over a list), while the item's own cue 'Avoid' is discouraging. Modality is recorded as the item words it (§4: an item with its own cue keeps it). The words leave open whether nitrofurantoin here is contraindicated or discouraged. Conditions and the exception-to link to UTI-R034 are the same in both readings.",
+     "description": "The item sits under 'CRITICAL CONTRAINDICATIONS:' (line 175), a heading whose cue is prohibitive (§4: contraindications heading over a list), while the item's own cue 'Avoid' is discouraging. Modality is recorded as the item words it (§4: an item with its own cue keeps it). The words leave open whether nitrofurantoin here is contraindicated or discouraged. Conditions and the exception-to link to UTI-R035 are the same in both readings.",
      "readings": [
       {
        "text": "contraindicated (prohibited), as the heading states"
@@ -2598,7 +2638,7 @@
    ]
   },
   {
-   "id": "UTI-R037",
+   "id": "UTI-R038",
    "section": {
     "line": 175,
     "heading": "- CRITICAL CONTRAINDICATIONS:"
@@ -2688,17 +2728,17 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R012",
+     "target": "UTI-R013",
      "note": "'asymptomatic bacteriuria' is the category defined at line 60 (refined at lines 61 and 488-491)"
     },
     {
      "type": "depends-on",
-     "target": "UTI-R015",
+     "target": "UTI-R016",
      "note": "'acute cystitis' is the category defined at line 65 (refined at lines 66-72 and 494-497)"
     },
     {
      "type": "exception-to",
-     "target": "UTI-R034",
+     "target": "UTI-R035",
      "note": "restricts the regimen in the first and second trimester to the absence of alternatives"
     }
    ],
@@ -2706,7 +2746,7 @@
    "notes": "'first/second trimester' gives two values of one attribute (trimester), one condition (§5.2). 'no alternatives' is recorded as the finding negated (§6.1 'no X'); 'only if' makes it necessary. The item states a permission, so it keeps its own cue 'Acceptable' although it sits under the contraindications heading (§4)."
   },
   {
-   "id": "UTI-R038",
+   "id": "UTI-R039",
    "section": {
     "line": 163,
     "heading": "First-Line Antibiotic Regimens (Outpatient)"
@@ -2792,17 +2832,17 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R012",
+     "target": "UTI-R013",
      "note": "'asymptomatic bacteriuria' is the category defined at line 60 (refined at lines 61 and 488-491)"
     },
     {
      "type": "depends-on",
-     "target": "UTI-R015",
+     "target": "UTI-R016",
      "note": "'acute cystitis' is the category defined at line 65 (refined at lines 66-72 and 494-497)"
     },
     {
      "type": "alternative-to",
-     "target": "UTI-R032",
+     "target": "UTI-R033",
      "note": "one of the first-line regimens offered for the same situation (§7.13)"
     }
    ],
@@ -2816,7 +2856,7 @@
    "notes": "'use if culture shows sensitivity' is necessary but not a reason to treat (prerequisite). It reads a culture result, but the source does not say which culture (screening at line 34, the orders at lines 38-39, or another), so no follows edge is recorded (audit G). 'High compliance' and 'convenient single-dose therapy' are rationale."
   },
   {
-   "id": "UTI-R039",
+   "id": "UTI-R040",
    "section": {
     "line": 163,
     "heading": "First-Line Antibiotic Regimens (Outpatient)"
@@ -2886,17 +2926,17 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R012",
+     "target": "UTI-R013",
      "note": "'asymptomatic bacteriuria' is the category defined at line 60 (refined at lines 61 and 488-491)"
     },
     {
      "type": "depends-on",
-     "target": "UTI-R015",
+     "target": "UTI-R016",
      "note": "'acute cystitis' is the category defined at line 65 (refined at lines 66-72 and 494-497)"
     },
     {
      "type": "alternative-to",
-     "target": "UTI-R032",
+     "target": "UTI-R033",
      "note": "one of the first-line regimens offered for the same situation (§7.13)"
     }
    ],
@@ -2910,7 +2950,7 @@
    "notes": "The two doses joined by 'OR' are alternative values of the dose of one action (§5.1), not alternative actions. 'Broader spectrum option' is rationale."
   },
   {
-   "id": "UTI-R040",
+   "id": "UTI-R041",
    "section": {
     "line": 193,
     "heading": "First Trimester Considerations:"
@@ -2970,24 +3010,24 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R012",
+     "target": "UTI-R013",
      "note": "'asymptomatic bacteriuria' is the category defined at line 60 (refined at lines 61 and 488-491)"
     },
     {
      "type": "depends-on",
-     "target": "UTI-R015",
+     "target": "UTI-R016",
      "note": "'acute cystitis' is the category defined at line 65 (refined at lines 66-72 and 494-497)"
     },
     {
      "type": "refines",
-     "target": "UTI-R032",
+     "target": "UTI-R033",
      "note": "adds the first-trimester condition"
     }
    ],
    "group": "UTI-G07"
   },
   {
-   "id": "UTI-R041",
+   "id": "UTI-R042",
    "section": {
     "line": 193,
     "heading": "First Trimester Considerations:"
@@ -3047,30 +3087,30 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R012",
+     "target": "UTI-R013",
      "note": "'asymptomatic bacteriuria' is the category defined at line 60 (refined at lines 61 and 488-491)"
     },
     {
      "type": "depends-on",
-     "target": "UTI-R015",
+     "target": "UTI-R016",
      "note": "'acute cystitis' is the category defined at line 65 (refined at lines 66-72 and 494-497)"
     },
     {
      "type": "alternative-to",
-     "target": "UTI-R040",
+     "target": "UTI-R041",
      "note": "the two agents offered by 'or' for the same situation"
     },
     {
      "type": "refines",
-     "target": "UTI-R039",
-     "note": "adds the first-trimester condition; preferred here, first-line in UTI-R039"
+     "target": "UTI-R040",
+     "note": "adds the first-trimester condition; preferred here, first-line in UTI-R040"
     }
    ],
    "group": "UTI-G07",
    "notes": "Split from line 194 (§5.1: alternative actions). Each statement names the term it tracks inside the intact 'or' and asserts only that the agent is a preferred option (audit F)."
   },
   {
-   "id": "UTI-R042",
+   "id": "UTI-R043",
    "section": {
     "line": 193,
     "heading": "First Trimester Considerations:"
@@ -3145,17 +3185,17 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R012",
+     "target": "UTI-R013",
      "note": "'asymptomatic bacteriuria' is the category defined at line 60 (refined at lines 61 and 488-491)"
     },
     {
      "type": "depends-on",
-     "target": "UTI-R015",
+     "target": "UTI-R016",
      "note": "'acute cystitis' is the category defined at line 65 (refined at lines 66-72 and 494-497)"
     },
     {
      "type": "refines",
-     "target": "UTI-R037",
+     "target": "UTI-R038",
      "note": "first trimester only; 'appropriate alternatives'; 'Use ONLY if' instead of 'Acceptable … only if'"
     }
    ],
@@ -3163,7 +3203,7 @@
    "notes": "Split from line 195 (one restriction stated for two agents). 'no appropriate alternatives exist' is recorded as the finding negated (§6.1); 'ONLY if' makes it necessary."
   },
   {
-   "id": "UTI-R043",
+   "id": "UTI-R044",
    "section": {
     "line": 193,
     "heading": "First Trimester Considerations:"
@@ -3238,12 +3278,12 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R012",
+     "target": "UTI-R013",
      "note": "'asymptomatic bacteriuria' is the category defined at line 60 (refined at lines 61 and 488-491)"
     },
     {
      "type": "depends-on",
-     "target": "UTI-R015",
+     "target": "UTI-R016",
      "note": "'acute cystitis' is the category defined at line 65 (refined at lines 66-72 and 494-497)"
     }
    ],
@@ -3251,7 +3291,7 @@
    "notes": "Split from line 195 (one restriction stated for two agents). 'no appropriate alternatives exist' is recorded as the finding negated (§6.1); 'ONLY if' makes it necessary. First mention of TMP-SMX as a treatment option."
   },
   {
-   "id": "UTI-R044",
+   "id": "UTI-R045",
    "section": {
     "line": 193,
     "heading": "First Trimester Considerations:"
@@ -3311,17 +3351,17 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R012",
+     "target": "UTI-R013",
      "note": "'asymptomatic bacteriuria' is the category defined at line 60 (refined at lines 61 and 488-491)"
     },
     {
      "type": "depends-on",
-     "target": "UTI-R015",
+     "target": "UTI-R016",
      "note": "'acute cystitis' is the category defined at line 65 (refined at lines 66-72 and 494-497)"
     },
     {
      "type": "refines",
-     "target": "UTI-R043",
+     "target": "UTI-R044",
      "note": "the same first-trimester restriction of TMP-SMX, worded 'Avoid … when possible'"
     }
    ],
@@ -3329,7 +3369,7 @@
    "notes": "The item restates the heading's trimester in its own words, so its text is cited instead of the heading (§5.3); as the condition that makes the avoidance apply it is an exclusion. 'when possible' is kept in the statement. The parenthetical is rationale."
   },
   {
-   "id": "UTI-R045",
+   "id": "UTI-R046",
    "section": {
     "line": 198,
     "heading": "Second Trimester:"
@@ -3388,12 +3428,12 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R012",
+     "target": "UTI-R013",
      "note": "'asymptomatic bacteriuria' is the category defined at line 60 (refined at lines 61 and 488-491)"
     },
     {
      "type": "depends-on",
-     "target": "UTI-R015",
+     "target": "UTI-R016",
      "note": "'acute cystitis' is the category defined at line 65 (refined at lines 66-72 and 494-497)"
     }
    ],
@@ -3401,7 +3441,7 @@
    "ambiguities": [
     {
      "kind": "reference",
-     "description": "'Standard agents' is not defined. It may name every agent of the first-line list (lines 165-189), which includes nitrofurantoin, or only agents without a stated restriction. UTI-R037 accepts nitrofurantoin in the second trimester only if no alternatives exist. Under the first reading this record and UTI-R037 differ for a second-trimester patient with alternatives available (one permits nitrofurantoin, the other does not); under the second they do not overlap. The incompatibility depends on the reading and is described here, not recorded as a conflict (§7.14, §9).",
+     "description": "'Standard agents' is not defined. It may name every agent of the first-line list (lines 165-189), which includes nitrofurantoin, or only agents without a stated restriction. UTI-R038 accepts nitrofurantoin in the second trimester only if no alternatives exist. Under the first reading this record and UTI-R038 differ for a second-trimester patient with alternatives available (one permits nitrofurantoin, the other does not); under the second they do not overlap. The incompatibility depends on the reading and is described here, not recorded as a conflict (§7.14, §9).",
      "readings": [
       {
        "text": "every agent of the first-line list, nitrofurantoin included"
@@ -3414,7 +3454,7 @@
    ]
   },
   {
-   "id": "UTI-R046",
+   "id": "UTI-R047",
    "section": {
     "line": 198,
     "heading": "Second Trimester:"
@@ -3473,24 +3513,24 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R012",
+     "target": "UTI-R013",
      "note": "'asymptomatic bacteriuria' is the category defined at line 60 (refined at lines 61 and 488-491)"
     },
     {
      "type": "depends-on",
-     "target": "UTI-R015",
+     "target": "UTI-R016",
      "note": "'acute cystitis' is the category defined at line 65 (refined at lines 66-72 and 494-497)"
     },
     {
      "type": "refines",
-     "target": "UTI-R032",
+     "target": "UTI-R033",
      "note": "adds the second-trimester condition; 'Continue' refers back to the earlier preference"
     }
    ],
    "group": "UTI-G08"
   },
   {
-   "id": "UTI-R047",
+   "id": "UTI-R048",
    "section": {
     "line": 202,
     "heading": "Third Trimester:"
@@ -3549,24 +3589,24 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R012",
+     "target": "UTI-R013",
      "note": "'asymptomatic bacteriuria' is the category defined at line 60 (refined at lines 61 and 488-491)"
     },
     {
      "type": "depends-on",
-     "target": "UTI-R015",
+     "target": "UTI-R016",
      "note": "'acute cystitis' is the category defined at line 65 (refined at lines 66-72 and 494-497)"
     },
     {
      "type": "refines",
-     "target": "UTI-R033",
-     "note": "the same permission stated for the third trimester; UTI-R033 carries the inherited outpatient setting, this record the trimester"
+     "target": "UTI-R034",
+     "note": "the same permission stated for the third trimester; UTI-R034 carries the inherited outpatient setting, this record the trimester"
     }
    ],
    "group": "UTI-G09"
   },
   {
-   "id": "UTI-R048",
+   "id": "UTI-R049",
    "section": {
     "line": 202,
     "heading": "Third Trimester:"
@@ -3625,24 +3665,24 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R012",
+     "target": "UTI-R013",
      "note": "'asymptomatic bacteriuria' is the category defined at line 60 (refined at lines 61 and 488-491)"
     },
     {
      "type": "depends-on",
-     "target": "UTI-R015",
+     "target": "UTI-R016",
      "note": "'acute cystitis' is the category defined at line 65 (refined at lines 66-72 and 494-497)"
     },
     {
      "type": "refines",
-     "target": "UTI-R039",
-     "note": "a third-trimester permission for the agent UTI-R039 lists as first-line"
+     "target": "UTI-R040",
+     "note": "a third-trimester permission for the agent UTI-R040 lists as first-line"
     }
    ],
    "group": "UTI-G09"
   },
   {
-   "id": "UTI-R049",
+   "id": "UTI-R050",
    "section": {
     "line": 205,
     "heading": "- AVOID at term (38-42 weeks):"
@@ -3717,17 +3757,17 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R012",
+     "target": "UTI-R013",
      "note": "'asymptomatic bacteriuria' is the category defined at line 60 (refined at lines 61 and 488-491)"
     },
     {
      "type": "depends-on",
-     "target": "UTI-R015",
+     "target": "UTI-R016",
      "note": "'acute cystitis' is the category defined at line 65 (refined at lines 66-72 and 494-497)"
     },
     {
      "type": "refines",
-     "target": "UTI-R035",
+     "target": "UTI-R036",
      "note": "the same avoidance at term, under the third-trimester heading instead of the outpatient list"
     }
    ],
@@ -3735,7 +3775,7 @@
    "notes": "Item of the lead-in 'AVOID at term (38-42 weeks):', which supplies the cue and the at-term condition (§4, §5.3). The parenthetical is rationale."
   },
   {
-   "id": "UTI-R050",
+   "id": "UTI-R051",
    "section": {
     "line": 205,
     "heading": "- AVOID at term (38-42 weeks):"
@@ -3810,12 +3850,12 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R012",
+     "target": "UTI-R013",
      "note": "'asymptomatic bacteriuria' is the category defined at line 60 (refined at lines 61 and 488-491)"
     },
     {
      "type": "depends-on",
-     "target": "UTI-R015",
+     "target": "UTI-R016",
      "note": "'acute cystitis' is the category defined at line 65 (refined at lines 66-72 and 494-497)"
     }
    ],
@@ -3830,7 +3870,7 @@
    "notes": "Item of the lead-in 'AVOID at term (38-42 weeks):' (cue in modalitySource). The parenthetical is rationale."
   },
   {
-   "id": "UTI-R051",
+   "id": "UTI-R052",
    "section": {
     "line": 209,
     "heading": "Important Treatment Principles:"
@@ -3871,12 +3911,12 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R012",
+     "target": "UTI-R013",
      "note": "'asymptomatic bacteriuria' is the category defined at line 60 (refined at lines 61 and 488-491)"
     },
     {
      "type": "depends-on",
-     "target": "UTI-R015",
+     "target": "UTI-R016",
      "note": "'acute cystitis' is the category defined at line 65 (refined at lines 66-72 and 494-497)"
     }
    ],
@@ -3884,7 +3924,7 @@
    "notes": "Item of 'Important Treatment Principles:' (line 209). Split from line 210 (audit A: two clauses with different modality)."
   },
   {
-   "id": "UTI-R052",
+   "id": "UTI-R053",
    "section": {
     "line": 209,
     "heading": "Important Treatment Principles:"
@@ -3936,12 +3976,12 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R012",
+     "target": "UTI-R013",
      "note": "'asymptomatic bacteriuria' is the category defined at line 60 (refined at lines 61 and 488-491)"
     },
     {
      "type": "depends-on",
-     "target": "UTI-R015",
+     "target": "UTI-R016",
      "note": "'acute cystitis' is the category defined at line 65 (refined at lines 66-72 and 494-497)"
     }
    ],
@@ -3949,7 +3989,7 @@
    "ambiguities": [
     {
      "kind": "reference",
-     "description": "'use 5-7 day courses' follows 'Three-day regimens NOT recommended in pregnancy' after a dash. It may state the course length for every regimen of the section, or only what to use instead of a three-day regimen. Under the first reading it is incompatible with the single-dose fosfomycin regimen (line 181, UTI-R038) for the same population; under the second it does not address single-dose therapy. The incompatibility depends on the reading and is described here, not recorded (§7.14, §9).",
+     "description": "'use 5-7 day courses' follows 'Three-day regimens NOT recommended in pregnancy' after a dash. It may state the course length for every regimen of the section, or only what to use instead of a three-day regimen. Under the first reading it is incompatible with the single-dose fosfomycin regimen (line 181, UTI-R039) for the same population; under the second it does not address single-dose therapy. The incompatibility depends on the reading and is described here, not recorded (§7.14, §9).",
      "readings": [
       {
        "text": "every course in the section lasts 5-7 days"
@@ -3963,7 +4003,7 @@
    "notes": "Item of 'Important Treatment Principles:' (line 209)."
   },
   {
-   "id": "UTI-R053",
+   "id": "UTI-R054",
    "section": {
     "line": 209,
     "heading": "Important Treatment Principles:"
@@ -4004,20 +4044,20 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R012",
+     "target": "UTI-R013",
      "note": "'asymptomatic bacteriuria' is the category defined at line 60 (refined at lines 61 and 488-491)"
     },
     {
      "type": "depends-on",
-     "target": "UTI-R015",
+     "target": "UTI-R016",
      "note": "'acute cystitis' is the category defined at line 65 (refined at lines 66-72 and 494-497)"
     }
    ],
    "group": "UTI-G10",
-   "notes": "Item of 'Important Treatment Principles:' (line 209). One avoidance: 'amoxicillin/ampicillin' names one class as a pair, as line 14 does ('ampicillin/amoxicillin'); it is not split (audit I). Amoxicillin-clavulanate (UTI-R039) is a combination, not monotherapy. The parenthetical is rationale."
+   "notes": "Item of 'Important Treatment Principles:' (line 209). One avoidance: 'amoxicillin/ampicillin' names one class as a pair, as line 14 does ('ampicillin/amoxicillin'); it is not split (audit I). Amoxicillin-clavulanate (UTI-R040) is a combination, not monotherapy. The parenthetical is rationale."
   },
   {
-   "id": "UTI-R054",
+   "id": "UTI-R055",
    "section": {
     "line": 209,
     "heading": "Important Treatment Principles:"
@@ -4076,12 +4116,12 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R012",
+     "target": "UTI-R013",
      "note": "'asymptomatic bacteriuria' is the category defined at line 60 (refined at lines 61 and 488-491)"
     },
     {
      "type": "depends-on",
-     "target": "UTI-R015",
+     "target": "UTI-R016",
      "note": "'acute cystitis' is the category defined at line 65 (refined at lines 66-72 and 494-497)"
     }
    ],
@@ -4089,7 +4129,7 @@
    "notes": "Item of 'Important Treatment Principles:' (line 209). 'when available' is a prerequisite (§7.3). The source names no particular culture, so no follows edge is recorded (audit G)."
   },
   {
-   "id": "UTI-R055",
+   "id": "UTI-R056",
    "section": {
     "line": 216,
     "heading": "Hospitalization Criteria (ALL pyelonephritis cases require initial inpatient management)"
@@ -4141,19 +4181,19 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R019",
+     "target": "UTI-R020",
      "note": "'acute pyelonephritis' is the category defined at line 76 (refined at lines 77-82 and 500-503)"
     },
     {
      "type": "refines",
-     "target": "UTI-R022",
+     "target": "UTI-R023",
      "note": "adds 'ALL' cases and that the inpatient management is initial"
     }
    ],
    "notes": "The heading line carries a complete statement in parentheses; it is recorded. The 'Reasons for admission' list (lines 217-222) is excluded as rationale-evidence: it states why admission is required and adds no condition, and the universal 'ALL' is not narrowed by it."
   },
   {
-   "id": "UTI-R056",
+   "id": "UTI-R057",
    "section": {
     "line": 224,
     "heading": "Initial IV Antibiotic Regimens"
@@ -4206,7 +4246,7 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R019",
+     "target": "UTI-R020",
      "note": "'acute pyelonephritis' is the category defined at line 76 (refined at lines 77-82 and 500-503)"
     }
    ],
@@ -4214,7 +4254,7 @@
    "notes": "The heading 'Treatment of Acute Pyelonephritis' (line 214) is followed directly by the heading at line 216; by §5.3 its scope ends there, so its population is carried to this record by position (`interpretation`). Entry of 'Initial IV Antibiotic Regimens' (line 224), an organizational heading; 'initial' is kept in the statement. Line 228 lists an RxNorm code."
   },
   {
-   "id": "UTI-R057",
+   "id": "UTI-R058",
    "section": {
     "line": 224,
     "heading": "Initial IV Antibiotic Regimens"
@@ -4274,12 +4314,12 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R019",
+     "target": "UTI-R020",
      "note": "'acute pyelonephritis' is the category defined at line 76 (refined at lines 77-82 and 500-503)"
     },
     {
      "type": "exception-to",
-     "target": "UTI-R056",
+     "target": "UTI-R057",
      "note": "carves the peripartum period out of the preferred regimen"
     }
    ],
@@ -4287,7 +4327,7 @@
    "notes": "The heading 'Treatment of Acute Pyelonephritis' (line 214) is followed directly by the heading at line 216; by §5.3 its scope ends there, so its population is carried to this record by position (`interpretation`). 'due to kernicterus risk in neonate' is rationale."
   },
   {
-   "id": "UTI-R058",
+   "id": "UTI-R059",
    "section": {
     "line": 224,
     "heading": "Initial IV Antibiotic Regimens"
@@ -4340,12 +4380,12 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R019",
+     "target": "UTI-R020",
      "note": "'acute pyelonephritis' is the category defined at line 76 (refined at lines 77-82 and 500-503)"
     },
     {
      "type": "alternative-to",
-     "target": "UTI-R056",
+     "target": "UTI-R057",
      "note": "one of the initial IV regimens offered for the same situation (§7.13)"
     }
    ],
@@ -4353,7 +4393,7 @@
    "notes": "The heading 'Treatment of Acute Pyelonephritis' (line 214) is followed directly by the heading at line 216; by §5.3 its scope ends there, so its population is carried to this record by position (`interpretation`). Entry of 'Initial IV Antibiotic Regimens' (line 224), an organizational heading; 'initial' is kept in the statement. One explicitly combined regimen ('+'), two components with their doses (audit A)."
   },
   {
-   "id": "UTI-R059",
+   "id": "UTI-R060",
    "section": {
     "line": 224,
     "heading": "Initial IV Antibiotic Regimens"
@@ -4396,12 +4436,12 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R019",
+     "target": "UTI-R020",
      "note": "'acute pyelonephritis' is the category defined at line 76 (refined at lines 77-82 and 500-503)"
     },
     {
      "type": "follows",
-     "target": "UTI-R058",
+     "target": "UTI-R059",
      "note": "monitors the gentamicin given in this regimen"
     }
    ],
@@ -4409,7 +4449,7 @@
    "notes": "The heading 'Treatment of Acute Pyelonephritis' (line 214) is followed directly by the heading at line 216; by §5.3 its scope ends there, so its population is carried to this record by position (`interpretation`). 'nephrotoxicity and ototoxicity risk' is rationale. Separate action in the regimen's notes (audit A)."
   },
   {
-   "id": "UTI-R060",
+   "id": "UTI-R061",
    "section": {
     "line": 224,
     "heading": "Initial IV Antibiotic Regimens"
@@ -4462,19 +4502,19 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R019",
+     "target": "UTI-R020",
      "note": "'acute pyelonephritis' is the category defined at line 76 (refined at lines 77-82 and 500-503)"
     },
     {
      "type": "alternative-to",
-     "target": "UTI-R056",
+     "target": "UTI-R057",
      "note": "one of the initial IV regimens offered for the same situation (§7.13)"
     }
    ],
    "notes": "The heading 'Treatment of Acute Pyelonephritis' (line 214) is followed directly by the heading at line 216; by §5.3 its scope ends there, so its population is carried to this record by position (`interpretation`). Entry of 'Initial IV Antibiotic Regimens' (line 224), an organizational heading; 'initial' is kept in the statement. 'Broader spectrum coverage' is rationale."
   },
   {
-   "id": "UTI-R061",
+   "id": "UTI-R062",
    "section": {
     "line": 240,
     "heading": "For β-lactam Allergy:"
@@ -4543,14 +4583,14 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R019",
+     "target": "UTI-R020",
      "note": "'acute pyelonephritis' is the category defined at line 76 (refined at lines 77-82 and 500-503)"
     }
    ],
    "notes": "The heading 'Treatment of Acute Pyelonephritis' (line 214) is followed directly by the heading at line 216; by §5.3 its scope ends there, so its population is carried to this record by position (`interpretation`). Conditional branch under its own heading, not an alternative (§5.1). The agent name is kept as spelled."
   },
   {
-   "id": "UTI-R062",
+   "id": "UTI-R063",
    "section": {
     "line": 243,
     "heading": "For ESBL-Producing Organisms:"
@@ -4619,7 +4659,7 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R019",
+     "target": "UTI-R020",
      "note": "'acute pyelonephritis' is the category defined at line 76 (refined at lines 77-82 and 500-503)"
     }
    ],
@@ -4627,7 +4667,7 @@
    "notes": "The heading 'Treatment of Acute Pyelonephritis' (line 214) is followed directly by the heading at line 216; by §5.3 its scope ends there, so its population is carried to this record by position (`interpretation`). Conditional branch under its own heading (§5.1). The source does not say which test establishes the organism, so no follows edge is recorded."
   },
   {
-   "id": "UTI-R063",
+   "id": "UTI-R064",
    "section": {
     "line": 243,
     "heading": "For ESBL-Producing Organisms:"
@@ -4701,7 +4741,7 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R019",
+     "target": "UTI-R020",
      "note": "'acute pyelonephritis' is the category defined at line 76 (refined at lines 77-82 and 500-503)"
     }
    ],
@@ -4709,7 +4749,7 @@
    "notes": "The heading 'Treatment of Acute Pyelonephritis' (line 214) is followed directly by the heading at line 216; by §5.3 its scope ends there, so its population is carried to this record by position (`interpretation`). Separate action in the same branch (audit A)."
   },
   {
-   "id": "UTI-R064",
+   "id": "UTI-R065",
    "section": {
     "line": 247,
     "heading": "Step-Down Criteria to Oral Therapy"
@@ -4846,27 +4886,27 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R019",
+     "target": "UTI-R020",
      "note": "'acute pyelonephritis' is the category defined at line 76 (refined at lines 77-82 and 500-503)"
     },
     {
      "type": "follows",
-     "target": "UTI-R023",
+     "target": "UTI-R024",
      "note": "the criteria read the course of the initial IV antibiotics of line 83 ('Inpatient IV antibiotics initially, then transition to oral')"
     },
     {
      "type": "refines",
-     "target": "UTI-R024",
+     "target": "UTI-R025",
      "note": "adds the four step-down criteria to the transition to oral therapy"
     },
     {
      "type": "shares-evidence-with",
-     "target": "UTI-R089",
+     "target": "UTI-R090",
      "note": "both name 'culture sensitivities' as an input in the same terms (lines 252 and 299, §7.6)"
     },
     {
      "type": "shares-evidence-with",
-     "target": "UTI-R117",
+     "target": "UTI-R118",
      "note": "both name tolerance of oral intake as an input ('Tolerating oral intake', line 251; 'Inability to tolerate oral intake', line 395, §7.6)"
     }
    ],
@@ -4893,7 +4933,7 @@
    "notes": "The heading 'Treatment of Acute Pyelonephritis' (line 214) is followed directly by the heading at line 216; by §5.3 its scope ends there, so its population is carried to this record by position (`interpretation`). The criteria are necessary for the step-down (prerequisites, 'must meet'). 'Culture sensitivities available' concerns a result of care already given (earlier-action). The depends-on edge reads the category and the follows edge the course of the IV antibiotics: separate inputs (audit E)."
   },
   {
-   "id": "UTI-R065",
+   "id": "UTI-R066",
    "section": {
     "line": 254,
     "heading": "Oral Step-Down Regimens (Total Duration: 14 Days IV + Oral)"
@@ -4963,12 +5003,12 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R019",
+     "target": "UTI-R020",
      "note": "'acute pyelonephritis' is the category defined at line 76 (refined at lines 77-82 and 500-503)"
     },
     {
      "type": "depends-on",
-     "target": "UTI-R064",
+     "target": "UTI-R065",
      "note": "'Oral Step-Down' is the step-down that lines 247-252 make conditional on their criteria"
     }
    ],
@@ -4976,7 +5016,7 @@
    "notes": "The heading 'Treatment of Acute Pyelonephritis' (line 214) is followed directly by the heading at line 216; by §5.3 its scope ends there, so its population is carried to this record by position (`interpretation`). Item of 'Oral Step-Down Regimens (Total Duration: 14 Days IV + Oral)' (line 254): the heading supplies the step-down condition and the total duration."
   },
   {
-   "id": "UTI-R066",
+   "id": "UTI-R067",
    "section": {
     "line": 254,
     "heading": "Oral Step-Down Regimens (Total Duration: 14 Days IV + Oral)"
@@ -5046,17 +5086,17 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R019",
+     "target": "UTI-R020",
      "note": "'acute pyelonephritis' is the category defined at line 76 (refined at lines 77-82 and 500-503)"
     },
     {
      "type": "depends-on",
-     "target": "UTI-R064",
+     "target": "UTI-R065",
      "note": "'Oral Step-Down' is the step-down that lines 247-252 make conditional on their criteria"
     },
     {
      "type": "alternative-to",
-     "target": "UTI-R065",
+     "target": "UTI-R066",
      "note": "one of the oral step-down regimens offered for the same situation"
     }
    ],
@@ -5064,7 +5104,7 @@
    "notes": "The heading 'Treatment of Acute Pyelonephritis' (line 214) is followed directly by the heading at line 216; by §5.3 its scope ends there, so its population is carried to this record by position (`interpretation`). Item of 'Oral Step-Down Regimens (Total Duration: 14 Days IV + Oral)' (line 254): the heading supplies the step-down condition and the total duration."
   },
   {
-   "id": "UTI-R067",
+   "id": "UTI-R068",
    "section": {
     "line": 254,
     "heading": "Oral Step-Down Regimens (Total Duration: 14 Days IV + Oral)"
@@ -5134,17 +5174,17 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R019",
+     "target": "UTI-R020",
      "note": "'acute pyelonephritis' is the category defined at line 76 (refined at lines 77-82 and 500-503)"
     },
     {
      "type": "depends-on",
-     "target": "UTI-R064",
+     "target": "UTI-R065",
      "note": "'Oral Step-Down' is the step-down that lines 247-252 make conditional on their criteria"
     },
     {
      "type": "alternative-to",
-     "target": "UTI-R065",
+     "target": "UTI-R066",
      "note": "one of the oral step-down regimens offered for the same situation"
     }
    ],
@@ -5152,7 +5192,7 @@
    "notes": "The heading 'Treatment of Acute Pyelonephritis' (line 214) is followed directly by the heading at line 216; by §5.3 its scope ends there, so its population is carried to this record by position (`interpretation`). Item of 'Oral Step-Down Regimens (Total Duration: 14 Days IV + Oral)' (line 254): the heading supplies the step-down condition and the total duration."
   },
   {
-   "id": "UTI-R068",
+   "id": "UTI-R069",
    "section": {
     "line": 254,
     "heading": "Oral Step-Down Regimens (Total Duration: 14 Days IV + Oral)"
@@ -5252,7 +5292,7 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R019",
+     "target": "UTI-R020",
      "note": "'acute pyelonephritis' is the category defined at line 76 (refined at lines 77-82 and 500-503)"
     }
    ],
@@ -5260,7 +5300,7 @@
    "ambiguities": [
     {
      "kind": "qualifier-scope",
-     "description": "Line 259 'Trimethoprim-sulfamethoxazole for Pyelonephritis:' may be a regimen label under 'Oral Step-Down Regimens (Total Duration: 14 Days IV + Oral)' (line 254), like the three regimens at lines 255-257, or a heading of its own: §5.3 treats a label followed only by parameter bullets as the start of a record, but line 259 is also followed by restriction bullets (lines 262-263). Under the first reading the oral step-down condition applies, the record would depend on UTI-R064 and the 14-day total would be part of its timing; under the second none of these applies. The depends-on link and the total duration hold in one reading only and are described here, not recorded (§7.17, §9).",
+     "description": "Line 259 'Trimethoprim-sulfamethoxazole for Pyelonephritis:' may be a regimen label under 'Oral Step-Down Regimens (Total Duration: 14 Days IV + Oral)' (line 254), like the three regimens at lines 255-257, or a heading of its own: §5.3 treats a label followed only by parameter bullets as the start of a record, but line 259 is also followed by restriction bullets (lines 262-263). Under the first reading the oral step-down condition applies, the record would depend on UTI-R065 and the 14-day total would be part of its timing; under the second none of these applies. The depends-on link and the total duration hold in one reading only and are described here, not recorded (§7.17, §9).",
      "readings": [
       {
        "text": "line 254 governs line 259 (regimen label under the oral step-down heading)",
@@ -5276,7 +5316,7 @@
    "notes": "'Use only if culture-directed and no alternatives' restricts this regimen and is kept in its record: 'and' joins the prerequisite and the negated alternatives (§6.4). Line 261 lists an RxNorm code. Not an alternative-to link: a conditional option (§5.1)."
   },
   {
-   "id": "UTI-R069",
+   "id": "UTI-R070",
    "section": {
     "line": 254,
     "heading": "Oral Step-Down Regimens (Total Duration: 14 Days IV + Oral)"
@@ -5350,17 +5390,17 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R019",
+     "target": "UTI-R020",
      "note": "'acute pyelonephritis' is the category defined at line 76 (refined at lines 77-82 and 500-503)"
     },
     {
      "type": "exception-to",
-     "target": "UTI-R068",
+     "target": "UTI-R069",
      "note": "carves this period out of the regimen"
     },
     {
      "type": "refines",
-     "target": "UTI-R044",
+     "target": "UTI-R045",
      "note": "the same avoidance of TMP-SMX, here for pyelonephritis"
     }
    ],
@@ -5368,7 +5408,7 @@
    "ambiguities": [
     {
      "kind": "qualifier-scope",
-     "description": "Line 259 'Trimethoprim-sulfamethoxazole for Pyelonephritis:' may be a regimen label under 'Oral Step-Down Regimens (Total Duration: 14 Days IV + Oral)' (line 254), like the three regimens at lines 255-257, or a heading of its own: §5.3 treats a label followed only by parameter bullets as the start of a record, but line 259 is also followed by restriction bullets (lines 262-263). Under the first reading the oral step-down condition applies, the record would depend on UTI-R064 and the 14-day total would be part of its timing; under the second none of these applies. The depends-on link and the total duration hold in one reading only and are described here, not recorded (§7.17, §9).",
+     "description": "Line 259 'Trimethoprim-sulfamethoxazole for Pyelonephritis:' may be a regimen label under 'Oral Step-Down Regimens (Total Duration: 14 Days IV + Oral)' (line 254), like the three regimens at lines 255-257, or a heading of its own: §5.3 treats a label followed only by parameter bullets as the start of a record, but line 259 is also followed by restriction bullets (lines 262-263). Under the first reading the oral step-down condition applies, the record would depend on UTI-R065 and the 14-day total would be part of its timing; under the second none of these applies. The depends-on link and the total duration hold in one reading only and are described here, not recorded (§7.17, §9).",
      "readings": [
       {
        "text": "line 254 governs line 259 (regimen label under the oral step-down heading)",
@@ -5384,7 +5424,7 @@
    "notes": "Split from line 263 (§5.1: one action under two condition combinations; the two periods cannot hold together, so 'and' lists two cases)."
   },
   {
-   "id": "UTI-R070",
+   "id": "UTI-R071",
    "section": {
     "line": 254,
     "heading": "Oral Step-Down Regimens (Total Duration: 14 Days IV + Oral)"
@@ -5458,17 +5498,17 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R019",
+     "target": "UTI-R020",
      "note": "'acute pyelonephritis' is the category defined at line 76 (refined at lines 77-82 and 500-503)"
     },
     {
      "type": "exception-to",
-     "target": "UTI-R068",
+     "target": "UTI-R069",
      "note": "carves this period out of the regimen"
     },
     {
      "type": "refines",
-     "target": "UTI-R050",
+     "target": "UTI-R051",
      "note": "the same avoidance of TMP-SMX, here for pyelonephritis"
     }
    ],
@@ -5476,7 +5516,7 @@
    "ambiguities": [
     {
      "kind": "qualifier-scope",
-     "description": "Line 259 'Trimethoprim-sulfamethoxazole for Pyelonephritis:' may be a regimen label under 'Oral Step-Down Regimens (Total Duration: 14 Days IV + Oral)' (line 254), like the three regimens at lines 255-257, or a heading of its own: §5.3 treats a label followed only by parameter bullets as the start of a record, but line 259 is also followed by restriction bullets (lines 262-263). Under the first reading the oral step-down condition applies, the record would depend on UTI-R064 and the 14-day total would be part of its timing; under the second none of these applies. The depends-on link and the total duration hold in one reading only and are described here, not recorded (§7.17, §9).",
+     "description": "Line 259 'Trimethoprim-sulfamethoxazole for Pyelonephritis:' may be a regimen label under 'Oral Step-Down Regimens (Total Duration: 14 Days IV + Oral)' (line 254), like the three regimens at lines 255-257, or a heading of its own: §5.3 treats a label followed only by parameter bullets as the start of a record, but line 259 is also followed by restriction bullets (lines 262-263). Under the first reading the oral step-down condition applies, the record would depend on UTI-R065 and the 14-day total would be part of its timing; under the second none of these applies. The depends-on link and the total duration hold in one reading only and are described here, not recorded (§7.17, §9).",
      "readings": [
       {
        "text": "line 254 governs line 259 (regimen label under the oral step-down heading)",
@@ -5492,7 +5532,7 @@
    "notes": "Split from line 263 (§5.1: one action under two condition combinations; the two periods cannot hold together, so 'and' lists two cases)."
   },
   {
-   "id": "UTI-R071",
+   "id": "UTI-R072",
    "section": {
     "line": 265,
     "heading": "Additional Supportive Care for Pyelonephritis:"
@@ -5533,7 +5573,7 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R019",
+     "target": "UTI-R020",
      "note": "'acute pyelonephritis' is the category defined at line 76 (refined at lines 77-82 and 500-503)"
     }
    ],
@@ -5541,7 +5581,7 @@
    "notes": "Item of 'Additional Supportive Care for Pyelonephritis:' (line 265; inherited condition, §5.3). Separate care action (audit A). The parenthetical is rationale."
   },
   {
-   "id": "UTI-R072",
+   "id": "UTI-R073",
    "section": {
     "line": 265,
     "heading": "Additional Supportive Care for Pyelonephritis:"
@@ -5593,7 +5633,7 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R019",
+     "target": "UTI-R020",
      "note": "'acute pyelonephritis' is the category defined at line 76 (refined at lines 77-82 and 500-503)"
     }
    ],
@@ -5601,7 +5641,7 @@
    "notes": "Item of 'Additional Supportive Care for Pyelonephritis:' (line 265; inherited condition, §5.3). Separate care action (audit A)."
   },
   {
-   "id": "UTI-R073",
+   "id": "UTI-R074",
    "section": {
     "line": 265,
     "heading": "Additional Supportive Care for Pyelonephritis:"
@@ -5642,7 +5682,7 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R019",
+     "target": "UTI-R020",
      "note": "'acute pyelonephritis' is the category defined at line 76 (refined at lines 77-82 and 500-503)"
     }
    ],
@@ -5650,7 +5690,7 @@
    "notes": "Item of 'Additional Supportive Care for Pyelonephritis:' (line 265; inherited condition, §5.3). Separate care action (audit A). 'for fever control' / 'for flank pain' state the purpose of the action and are kept in the statement, not added as conditions."
   },
   {
-   "id": "UTI-R074",
+   "id": "UTI-R075",
    "section": {
     "line": 265,
     "heading": "Additional Supportive Care for Pyelonephritis:"
@@ -5691,7 +5731,7 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R019",
+     "target": "UTI-R020",
      "note": "'acute pyelonephritis' is the category defined at line 76 (refined at lines 77-82 and 500-503)"
     }
    ],
@@ -5699,7 +5739,7 @@
    "notes": "Item of 'Additional Supportive Care for Pyelonephritis:' (line 265; inherited condition, §5.3). Separate care action (audit A). 'for fever control' / 'for flank pain' state the purpose of the action and are kept in the statement, not added as conditions."
   },
   {
-   "id": "UTI-R075",
+   "id": "UTI-R076",
    "section": {
     "line": 265,
     "heading": "Additional Supportive Care for Pyelonephritis:"
@@ -5766,7 +5806,7 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R019",
+     "target": "UTI-R020",
      "note": "'acute pyelonephritis' is the category defined at line 76 (refined at lines 77-82 and 500-503)"
     }
    ],
@@ -5774,7 +5814,7 @@
    "notes": "Item of 'Additional Supportive Care for Pyelonephritis:' (line 265; inherited condition, §5.3). Separate care action (audit A)."
   },
   {
-   "id": "UTI-R076",
+   "id": "UTI-R077",
    "section": {
     "line": 265,
     "heading": "Additional Supportive Care for Pyelonephritis:"
@@ -5816,7 +5856,7 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R019",
+     "target": "UTI-R020",
      "note": "'acute pyelonephritis' is the category defined at line 76 (refined at lines 77-82 and 500-503)"
     }
    ],
@@ -5824,7 +5864,7 @@
    "notes": "Item of 'Additional Supportive Care for Pyelonephritis:' (line 265; inherited condition, §5.3). Separate care action (audit A)."
   },
   {
-   "id": "UTI-R077",
+   "id": "UTI-R078",
    "section": {
     "line": 275,
     "heading": "GBS Bacteriuria Management:"
@@ -5862,10 +5902,10 @@
    "patterns": [],
    "relations": [],
    "group": "UTI-G17",
-   "notes": "The item's own words restate the heading's 'GBS Bacteriuria' with 'ANY GBS colony count', so the text is cited instead of the heading (§5.3). Definitional rule producing the need for prophylaxis used by UTI-R081. Only the UTI source is used; the GBS pilot is not consulted to fill or harmonize."
+   "notes": "The item's own words restate the heading's 'GBS Bacteriuria' with 'ANY GBS colony count', so the text is cited instead of the heading (§5.3). Definitional rule producing the need for prophylaxis used by UTI-R082. Only the UTI source is used; the GBS pilot is not consulted to fill or harmonize."
   },
   {
-   "id": "UTI-R078",
+   "id": "UTI-R079",
    "section": {
     "line": 275,
     "heading": "GBS Bacteriuria Management:"
@@ -5917,10 +5957,10 @@
      ]
     }
    ],
-   "notes": "Same observation as UTI-R077 (GBS colony count) at a different threshold. The two decisions do not name the input in the same terms ('ANY GBS colony count' / 'GBS bacteriuria ≥100,000 CFU/mL'), so no shared-evidence link is recorded (§7.6 lower bound)."
+   "notes": "Same observation as UTI-R078 (GBS colony count) at a different threshold. The two decisions do not name the input in the same terms ('ANY GBS colony count' / 'GBS bacteriuria ≥100,000 CFU/mL'), so no shared-evidence link is recorded (§7.6 lower bound)."
   },
   {
-   "id": "UTI-R079",
+   "id": "UTI-R080",
    "section": {
     "line": 275,
     "heading": "GBS Bacteriuria Management:"
@@ -5960,7 +6000,7 @@
    "group": "UTI-G17"
   },
   {
-   "id": "UTI-R080",
+   "id": "UTI-R081",
    "section": {
     "line": 275,
     "heading": "GBS Bacteriuria Management:"
@@ -6011,10 +6051,10 @@
    ],
    "relations": [],
    "group": "UTI-G17",
-   "notes": "'documented' concerns care already given (earlier-action). UTI-R079 documents 'GBS-positive status'; the words differ and the source does not say that documentation is the one meant, so no relation is recorded (audit G). The source contains no instruction for the GBS screening at 36-37 weeks that this record waives."
+   "notes": "'documented' concerns care already given (earlier-action). UTI-R080 documents 'GBS-positive status'; the words differ and the source does not say that documentation is the one meant, so no relation is recorded (audit G). The source contains no instruction for the GBS screening at 36-37 weeks that this record waives."
   },
   {
-   "id": "UTI-R081",
+   "id": "UTI-R082",
    "section": {
     "line": 275,
     "heading": "GBS Bacteriuria Management:"
@@ -6083,7 +6123,7 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R077",
+     "target": "UTI-R078",
      "note": "the label 'Intrapartum prophylaxis' names the prophylaxis whose need line 276 states"
     }
    ],
@@ -6091,7 +6131,7 @@
    "notes": "The regimen label is linked by position to the need stated at line 276 (interpretation condition)."
   },
   {
-   "id": "UTI-R082",
+   "id": "UTI-R083",
    "section": {
     "line": 288,
     "heading": "Timing and Method:"
@@ -6133,7 +6173,7 @@
    "relations": [
     {
      "type": "refines",
-     "target": "UTI-R027",
+     "target": "UTI-R028",
      "note": "adds the urine culture and the interval of 1-2 weeks after completing treatment"
     }
    ],
@@ -6141,7 +6181,7 @@
    "notes": "Time since completion of an earlier action, anchored explicitly to completing the antibiotic treatment (§6.4). The source does not identify one treatment record (any course of the plan), and a completion condition is not a follow-up (§7.10), so no follows edge is recorded."
   },
   {
-   "id": "UTI-R083",
+   "id": "UTI-R084",
    "section": {
     "line": 288,
     "heading": "Timing and Method:"
@@ -6172,14 +6212,14 @@
    "relations": [
     {
      "type": "refines",
-     "target": "UTI-R082",
-     "note": "adds the method, which is the screening method of UTI-R002"
+     "target": "UTI-R083",
+     "note": "adds the method, which is the screening method of UTI-R003"
     }
    ],
    "group": "UTI-G18"
   },
   {
-   "id": "UTI-R084",
+   "id": "UTI-R085",
    "section": {
     "line": 288,
     "heading": "Timing and Method:"
@@ -6202,15 +6242,15 @@
    "relations": [
     {
      "type": "refines",
-     "target": "UTI-R082",
+     "target": "UTI-R083",
      "note": "adds the order code of the test-of-cure culture"
     }
    ],
    "group": "UTI-G18",
-   "notes": "Same test code as UTI-R003 (line 38); different occasion."
+   "notes": "Same test code as UTI-R004 (line 38); different occasion."
   },
   {
-   "id": "UTI-R085",
+   "id": "UTI-R086",
    "section": {
     "line": 293,
     "heading": "Interpretation:"
@@ -6251,7 +6291,7 @@
    "relations": [
     {
      "type": "follows",
-     "target": "UTI-R082",
+     "target": "UTI-R083",
      "note": "reads the result of the test-of-cure culture of line 289 (by position under 'Test of Cure Protocol')"
     }
    ],
@@ -6263,10 +6303,10 @@
     ],
     "excerpt": "Interpretation"
    },
-   "notes": "Split from line 294 (audit A): the classification and the instruction (UTI-R086). Cue 'Interpretation' from the heading (closest listed: 'indicates'); reported."
+   "notes": "Split from line 294 (audit A): the classification and the instruction (UTI-R087). Cue 'Interpretation' from the heading (closest listed: 'indicates'); reported."
   },
   {
-   "id": "UTI-R086",
+   "id": "UTI-R087",
    "section": {
     "line": 293,
     "heading": "Interpretation:"
@@ -6307,15 +6347,15 @@
    "relations": [
     {
      "type": "follows",
-     "target": "UTI-R082",
+     "target": "UTI-R083",
      "note": "reads the result of the test-of-cure culture of line 289 (by position under 'Test of Cure Protocol')"
     }
    ],
    "group": "UTI-G19",
-   "notes": "The instruction is governed by the line's label 'Negative culture' (shared, §5.1), a raw result: it follows the culture. It is not also linked to the classification UTI-R085, which reads the same input (audit E)."
+   "notes": "The instruction is governed by the line's label 'Negative culture' (shared, §5.1), a raw result: it follows the culture. It is not also linked to the classification UTI-R086, which reads the same input (audit E)."
   },
   {
-   "id": "UTI-R087",
+   "id": "UTI-R088",
    "section": {
     "line": 293,
     "heading": "Interpretation:"
@@ -6358,14 +6398,14 @@
    "relations": [
     {
      "type": "follows",
-     "target": "UTI-R082",
+     "target": "UTI-R083",
      "note": "reads the result of the test-of-cure culture of line 289 (by position under 'Test of Cure Protocol')"
     }
    ],
    "ambiguities": [
     {
      "kind": "reference",
-     "description": "'non-negative' is not tied to a count. The diagnostic threshold is ≥10⁵ CFU/mL of a single uropathogen (line 44, UTI-R007), and line 44 says lower counts may represent contamination. The words leave open whether growth below that threshold is 'non-negative' (treatment failure) or 'negative' (line 294, UTI-R085).",
+     "description": "'non-negative' is not tied to a count. The diagnostic threshold is ≥10⁵ CFU/mL of a single uropathogen (line 44, UTI-R008), and line 44 says lower counts may represent contamination. The words leave open whether growth below that threshold is 'non-negative' (treatment failure) or 'negative' (line 294, UTI-R086).",
      "readings": [
       {
        "text": "any growth is non-negative"
@@ -6386,7 +6426,7 @@
    "notes": "The parenthetical glosses 'persistent bacteriuria' (one finding with its operational meaning), so it stays one condition (audit I)."
   },
   {
-   "id": "UTI-R088",
+   "id": "UTI-R089",
    "section": {
     "line": 297,
     "heading": "Management of Treatment Failure:"
@@ -6438,7 +6478,7 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R087",
+     "target": "UTI-R088",
      "note": "'treatment failure' is the test-of-cure interpretation at line 295"
     }
    ],
@@ -6446,7 +6486,7 @@
    "notes": "Item of 'Management of Treatment Failure:' (line 297; inherited condition, §5.3). 'different' refers to the class used before; it constrains the action's content and is not a condition."
   },
   {
-   "id": "UTI-R089",
+   "id": "UTI-R090",
    "section": {
     "line": 297,
     "heading": "Management of Treatment Failure:"
@@ -6506,12 +6546,12 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R087",
+     "target": "UTI-R088",
      "note": "'treatment failure' is the test-of-cure interpretation at line 295"
     },
     {
      "type": "refines",
-     "target": "UTI-R054",
+     "target": "UTI-R055",
      "note": "the same tailoring to sensitivity results, for treatment failure"
     }
    ],
@@ -6519,7 +6559,7 @@
    "notes": "Item of 'Management of Treatment Failure:' (line 297; inherited condition, §5.3)."
   },
   {
-   "id": "UTI-R090",
+   "id": "UTI-R091",
    "section": {
     "line": 297,
     "heading": "Management of Treatment Failure:"
@@ -6580,12 +6620,12 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R087",
+     "target": "UTI-R088",
      "note": "'treatment failure' is the test-of-cure interpretation at line 295"
     },
     {
      "type": "refines",
-     "target": "UTI-R082",
+     "target": "UTI-R083",
      "note": "repeats the test of cure, anchored to the second treatment course"
     }
    ],
@@ -6593,7 +6633,7 @@
    "notes": "Item of 'Management of Treatment Failure:' (line 297; inherited condition, §5.3). The anchor is named ('second treatment course', explicit, §6.4); the words say 'after' the course, not 'after completing' as line 289 does, and the condition keeps them. No follows edge: a completion condition (§7.10)."
   },
   {
-   "id": "UTI-R091",
+   "id": "UTI-R092",
    "section": {
     "line": 297,
     "heading": "Management of Treatment Failure:"
@@ -6684,15 +6724,15 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R087",
+     "target": "UTI-R088",
      "note": "'treatment failure' is the test-of-cure interpretation at line 295"
     }
    ],
    "group": "UTI-G20",
-   "notes": "Item of 'Management of Treatment Failure:' (line 297; inherited condition, §5.3). 'despite' attaches the therapy already given to the persistent infection (conjunction, as 'with'). The source does not say whether 'persistent infection' is the result of the repeat test of cure (UTI-R090) or another assessment, so no follows edge is recorded."
+   "notes": "Item of 'Management of Treatment Failure:' (line 297; inherited condition, §5.3). 'despite' attaches the therapy already given to the persistent infection (conjunction, as 'with'). The source does not say whether 'persistent infection' is the result of the repeat test of cure (UTI-R091) or another assessment, so no follows edge is recorded."
   },
   {
-   "id": "UTI-R092",
+   "id": "UTI-R093",
    "section": {
     "line": 305,
     "heading": "Criteria for Suppressive Therapy:"
@@ -6785,19 +6825,19 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R019",
+     "target": "UTI-R020",
      "note": "'acute pyelonephritis' is the category defined at line 76 (refined at lines 77-82 and 500-503)"
     },
     {
      "type": "shares-evidence-with",
-     "target": "UTI-R087",
+     "target": "UTI-R088",
      "note": "both name 'persistent bacteriuria' as an input in the same terms (lines 295 and 308, §7.6)"
     }
    ],
    "ambiguities": [
     {
      "kind": "enumeration",
-     "description": "'Criteria for Suppressive Therapy:' lists three criteria with no connective and no 'any'/'all' word (§6.4). The words leave open whether any criterion suffices or all are needed. Within the third item 'despite' attaches the treatment already given to the persistent bacteriuria. The second item's label says 'History of pyelonephritis' while its own words place the episode in the current pregnancy; the condition takes the item's words (scope current-episode). Relations are the same in both readings: UTI-R028, the suppressive regimens and UTI-R120 consume this record in both.",
+     "description": "'Criteria for Suppressive Therapy:' lists three criteria with no connective and no 'any'/'all' word (§6.4). The words leave open whether any criterion suffices or all are needed. Within the third item 'despite' attaches the treatment already given to the persistent bacteriuria. The second item's label says 'History of pyelonephritis' while its own words place the episode in the current pregnancy; the condition takes the item's words (scope current-episode). Relations are the same in both readings: UTI-R029, the suppressive regimens and UTI-R121 consume this record in both.",
      "readings": [
       {
        "text": "any listed criterion",
@@ -6813,7 +6853,7 @@
    "notes": "Definitional record of the criteria the suppressive regimens consume (§2). '≥2 UTI episodes' is a count kept as one condition (K1b.2 M3); the source states the count and the episode scope. A prior occurrence (c1, c2), persistence (c3) and a prior treatment (c4) are kept distinct. Cue 'Criteria' is not in the §4 table (closest: 'determines'); reported."
   },
   {
-   "id": "UTI-R093",
+   "id": "UTI-R094",
    "section": {
     "line": 310,
     "heading": "Suppressive Regimens:"
@@ -6865,7 +6905,7 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R092",
+     "target": "UTI-R093",
      "note": "suppressive therapy is the decision whose criteria lines 305-308 list"
     }
    ],
@@ -6873,7 +6913,7 @@
    "ambiguities": [
     {
      "kind": "reference",
-     "description": "'Continue' names no agent. It may mean continuing suppressive therapy as such (either regimen at lines 313-319) or continuing the regimen in use. Line 315 says to discontinue nitrofurantoin suppression at 38 weeks gestation (UTI-R096). Under the second reading a patient on nitrofurantoin receives incompatible instructions from 38 weeks; under the first, changing to the cephalexin regimen satisfies both. The incompatibility depends on the reading and is described here, not recorded (§7.14, §9).",
+     "description": "'Continue' names no agent. It may mean continuing suppressive therapy as such (either regimen at lines 313-319) or continuing the regimen in use. Line 315 says to discontinue nitrofurantoin suppression at 38 weeks gestation (UTI-R097). Under the second reading a patient on nitrofurantoin receives incompatible instructions from 38 weeks; under the first, changing to the cephalexin regimen satisfies both. The incompatibility depends on the reading and is described here, not recorded (§7.14, §9).",
      "readings": [
       {
        "text": "continue suppressive therapy, whatever the agent"
@@ -6884,10 +6924,10 @@
      ]
     }
    ],
-   "notes": "The suppressive regimens are linked to the criteria at lines 305-308 by position; the heading 'Suppressive Regimens' names no criterion (interpretation condition). Split from line 311 (§5.1: the postpartum part has a different modality, UTI-R094)."
+   "notes": "The suppressive regimens are linked to the criteria at lines 305-308 by position; the heading 'Suppressive Regimens' names no criterion (interpretation condition). Split from line 311 (§5.1: the postpartum part has a different modality, UTI-R095)."
   },
   {
-   "id": "UTI-R094",
+   "id": "UTI-R095",
    "section": {
     "line": 310,
     "heading": "Suppressive Regimens:"
@@ -6939,7 +6979,7 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R092",
+     "target": "UTI-R093",
      "note": "suppressive therapy is the decision whose criteria lines 305-308 list"
     }
    ],
@@ -6947,7 +6987,7 @@
    "notes": "The suppressive regimens are linked to the criteria at lines 305-308 by position; the heading 'Suppressive Regimens' names no criterion (interpretation condition). 'potentially' is not in the §4 table (closest: 'may'); reported."
   },
   {
-   "id": "UTI-R095",
+   "id": "UTI-R096",
    "section": {
     "line": 310,
     "heading": "Suppressive Regimens:"
@@ -7000,7 +7040,7 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R092",
+     "target": "UTI-R093",
      "note": "suppressive therapy is the decision whose criteria lines 305-308 list"
     }
    ],
@@ -7008,7 +7048,7 @@
    "notes": "The suppressive regimens are linked to the criteria at lines 305-308 by position; the heading 'Suppressive Regimens' names no criterion (interpretation condition). 'Nitrofurantoin Suppression:' is a regimen label followed by its dose and its stop time (§5.3)."
   },
   {
-   "id": "UTI-R096",
+   "id": "UTI-R097",
    "section": {
     "line": 310,
     "heading": "Suppressive Regimens:"
@@ -7061,12 +7101,12 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R092",
+     "target": "UTI-R093",
      "note": "suppressive therapy is the decision whose criteria lines 305-308 list"
     },
     {
      "type": "follows",
-     "target": "UTI-R095",
+     "target": "UTI-R096",
      "note": "discontinues the nitrofurantoin suppression of line 314"
     }
    ],
@@ -7074,7 +7114,7 @@
    "notes": "The suppressive regimens are linked to the criteria at lines 305-308 by position; the heading 'Suppressive Regimens' names no criterion (interpretation condition). The depends-on edge reads the suppressive-therapy decision and the follows edge the ongoing nitrofurantoin course: separate inputs (audit E)."
   },
   {
-   "id": "UTI-R097",
+   "id": "UTI-R098",
    "section": {
     "line": 310,
     "heading": "Suppressive Regimens:"
@@ -7127,12 +7167,12 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R092",
+     "target": "UTI-R093",
      "note": "suppressive therapy is the decision whose criteria lines 305-308 list"
     },
     {
      "type": "alternative-to",
-     "target": "UTI-R095",
+     "target": "UTI-R096",
      "note": "the two suppressive regimens are offered for the same situation (§7.13)"
     }
    ],
@@ -7140,7 +7180,7 @@
    "notes": "The suppressive regimens are linked to the criteria at lines 305-308 by position; the heading 'Suppressive Regimens' names no criterion (interpretation condition)."
   },
   {
-   "id": "UTI-R098",
+   "id": "UTI-R099",
    "section": {
     "line": 310,
     "heading": "Suppressive Regimens:"
@@ -7181,12 +7221,12 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R092",
+     "target": "UTI-R093",
      "note": "suppressive therapy is the decision whose criteria lines 305-308 list"
     },
     {
      "type": "refines",
-     "target": "UTI-R033",
+     "target": "UTI-R034",
      "note": "adds the postpartum period, for the suppressive regimen"
     }
    ],
@@ -7194,7 +7234,7 @@
    "notes": "The suppressive regimens are linked to the criteria at lines 305-308 by position; the heading 'Suppressive Regimens' names no criterion (interpretation condition)."
   },
   {
-   "id": "UTI-R099",
+   "id": "UTI-R100",
    "section": {
     "line": 321,
     "heading": "Monitoring During Suppressive Therapy:"
@@ -7208,7 +7248,7 @@
     ],
     "excerpt": "Urine culture monthly or as symptoms warrant"
    },
-   "statement": "During suppressive therapy: urine culture monthly ('monthly or as symptoms warrant').",
+   "statement": "During suppressive therapy: urine culture, 'monthly' term of 'Urine culture monthly or as symptoms warrant'.",
    "modality": "instructed",
    "modalityCue": null,
    "provenance": "explicit",
@@ -7249,7 +7289,7 @@
    "ambiguities": [
     {
      "kind": "reference",
-     "description": "'monthly or as symptoms warrant' joins a schedule and a trigger with 'or'. The words leave open whether both apply (a monthly culture and an extra culture when symptoms warrant) or the two are alternative approaches. Under the second reading UTI-R100 is an alternative to UTI-R099; that link holds in one reading only and is described here, not recorded (§9).",
+     "description": "'monthly or as symptoms warrant' joins a schedule and a trigger with 'or'. The words leave open whether both apply (a monthly culture and an extra culture when symptoms warrant) or the two are alternative approaches. Under the second reading UTI-R101 is an alternative to UTI-R100; that link holds in one reading only and is described here, not recorded (§9).",
      "readings": [
       {
        "text": "both apply"
@@ -7263,7 +7303,7 @@
    "notes": "Item of 'Monitoring During Suppressive Therapy:' (line 321): the therapy being given is care already under way (earlier-action, §6.1). Split from line 322 (§5.1: one action under two condition combinations joined by 'or')."
   },
   {
-   "id": "UTI-R100",
+   "id": "UTI-R101",
    "section": {
     "line": 321,
     "heading": "Monitoring During Suppressive Therapy:"
@@ -7277,7 +7317,7 @@
     ],
     "excerpt": "Urine culture monthly or as symptoms warrant"
    },
-   "statement": "During suppressive therapy: urine culture as symptoms warrant ('monthly or as symptoms warrant').",
+   "statement": "During suppressive therapy: urine culture, 'as symptoms warrant' term of 'Urine culture monthly or as symptoms warrant'.",
    "modality": "instructed",
    "modalityCue": null,
    "provenance": "explicit",
@@ -7324,7 +7364,7 @@
    "ambiguities": [
     {
      "kind": "reference",
-     "description": "'monthly or as symptoms warrant' joins a schedule and a trigger with 'or'. The words leave open whether both apply (a monthly culture and an extra culture when symptoms warrant) or the two are alternative approaches. Under the second reading UTI-R100 is an alternative to UTI-R099; that link holds in one reading only and is described here, not recorded (§9).",
+     "description": "'monthly or as symptoms warrant' joins a schedule and a trigger with 'or'. The words leave open whether both apply (a monthly culture and an extra culture when symptoms warrant) or the two are alternative approaches. Under the second reading UTI-R101 is an alternative to UTI-R100; that link holds in one reading only and is described here, not recorded (§9).",
      "readings": [
       {
        "text": "both apply"
@@ -7338,7 +7378,7 @@
    "notes": "Item of 'Monitoring During Suppressive Therapy:' (line 321): the therapy being given is care already under way (earlier-action, §6.1). Split from line 322."
   },
   {
-   "id": "UTI-R101",
+   "id": "UTI-R102",
    "section": {
     "line": 321,
     "heading": "Monitoring During Suppressive Therapy:"
@@ -7383,7 +7423,7 @@
    "notes": "Item of 'Monitoring During Suppressive Therapy:' (line 321): the therapy being given is care already under way (earlier-action, §6.1)."
   },
   {
-   "id": "UTI-R102",
+   "id": "UTI-R103",
    "section": {
     "line": 321,
     "heading": "Monitoring During Suppressive Therapy:"
@@ -7427,7 +7467,7 @@
    "notes": "Item of 'Monitoring During Suppressive Therapy:' (line 321): the therapy being given is care already under way (earlier-action, §6.1)."
   },
   {
-   "id": "UTI-R103",
+   "id": "UTI-R104",
    "section": {
     "line": 328,
     "heading": "Enhanced Monitoring Requirements:"
@@ -7480,7 +7520,7 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R019",
+     "target": "UTI-R020",
      "note": "'acute pyelonephritis' is the category defined at line 76 (refined at lines 77-82 and 500-503)"
     }
    ],
@@ -7495,7 +7535,7 @@
    "notes": "The heading 'Ongoing Surveillance After Pyelonephritis' (line 326) is followed directly by 'Enhanced Monitoring Requirements:' (line 328); by §5.3 its scope ends there, so its population is carried by position (interpretation). 'Requirements' is the cue (closest listed: 'required'); reported."
   },
   {
-   "id": "UTI-R104",
+   "id": "UTI-R105",
    "section": {
     "line": 328,
     "heading": "Enhanced Monitoring Requirements:"
@@ -7554,7 +7594,7 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R019",
+     "target": "UTI-R020",
      "note": "'acute pyelonephritis' is the category defined at line 76 (refined at lines 77-82 and 500-503)"
     }
    ],
@@ -7569,7 +7609,7 @@
    "notes": "The heading 'Ongoing Surveillance After Pyelonephritis' (line 326) is followed directly by 'Enhanced Monitoring Requirements:' (line 328); by §5.3 its scope ends there, so its population is carried by position (interpretation). 'Requirements' is the cue (closest listed: 'required'); reported."
   },
   {
-   "id": "UTI-R105",
+   "id": "UTI-R106",
    "section": {
     "line": 328,
     "heading": "Enhanced Monitoring Requirements:"
@@ -7655,7 +7695,7 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R019",
+     "target": "UTI-R020",
      "note": "'acute pyelonephritis' is the category defined at line 76 (refined at lines 77-82 and 500-503)"
     }
    ],
@@ -7663,7 +7703,7 @@
    "notes": "The heading 'Ongoing Surveillance After Pyelonephritis' (line 326) is followed directly by 'Enhanced Monitoring Requirements:' (line 328); by §5.3 its scope ends there, so its population is carried by position (interpretation). 'Requirements' is the cue (closest listed: 'required'); reported. The item's own cue 'Consider' sets its modality (§4)."
   },
   {
-   "id": "UTI-R106",
+   "id": "UTI-R107",
    "section": {
     "line": 328,
     "heading": "Enhanced Monitoring Requirements:"
@@ -7688,14 +7728,14 @@
    "relations": [
     {
      "type": "about",
-     "target": "UTI-R105"
+     "target": "UTI-R106"
     }
    ],
    "group": "UTI-G25",
    "notes": "§7.15(b): a category used as a decision criterion and defined nowhere. The 'High-Risk Populations' list (lines 127-138, excluded as background) uses a different term and is not linked to this decision."
   },
   {
-   "id": "UTI-R107",
+   "id": "UTI-R108",
    "section": {
     "line": 328,
     "heading": "Enhanced Monitoring Requirements:"
@@ -7754,7 +7794,7 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R019",
+     "target": "UTI-R020",
      "note": "'acute pyelonephritis' is the category defined at line 76 (refined at lines 77-82 and 500-503)"
     }
    ],
@@ -7769,7 +7809,7 @@
    "notes": "The heading 'Ongoing Surveillance After Pyelonephritis' (line 326) is followed directly by 'Enhanced Monitoring Requirements:' (line 328); by §5.3 its scope ends there, so its population is carried by position (interpretation). 'Requirements' is the cue (closest listed: 'required'); reported."
   },
   {
-   "id": "UTI-R108",
+   "id": "UTI-R109",
    "section": {
     "line": 336,
     "heading": "Key Patient Education Points:"
@@ -7794,7 +7834,7 @@
    "notes": "Item of 'Key Patient Education Points:' (line 336). The heading makes every item content of patient education: the record's action is to educate the patient on this point, not a separate clinical order (audit D); no counseling-versus-direct ambiguity arises."
   },
   {
-   "id": "UTI-R109",
+   "id": "UTI-R110",
    "section": {
     "line": 336,
     "heading": "Key Patient Education Points:"
@@ -7819,7 +7859,7 @@
    "notes": "Item of 'Key Patient Education Points:' (line 336). The heading makes every item content of patient education: the record's action is to educate the patient on this point, not a separate clinical order (audit D); no counseling-versus-direct ambiguity arises. One point: adherence and completing the course are taught together (audit A, borderline)."
   },
   {
-   "id": "UTI-R110",
+   "id": "UTI-R111",
    "section": {
     "line": 336,
     "heading": "Key Patient Education Points:"
@@ -7842,7 +7882,7 @@
    "relations": [
     {
      "type": "refines",
-     "target": "UTI-R029",
+     "target": "UTI-R030",
      "note": "adds the amount (8-10 glasses water daily)"
     }
    ],
@@ -7850,7 +7890,7 @@
    "notes": "Item of 'Key Patient Education Points:' (line 336). The heading makes every item content of patient education: the record's action is to educate the patient on this point, not a separate clinical order (audit D); no counseling-versus-direct ambiguity arises."
   },
   {
-   "id": "UTI-R111",
+   "id": "UTI-R112",
    "section": {
     "line": 336,
     "heading": "Key Patient Education Points:"
@@ -7873,7 +7913,7 @@
    "relations": [
     {
      "type": "refines",
-     "target": "UTI-R030",
+     "target": "UTI-R031",
      "note": "adds the technique (wipe front to back)"
     }
    ],
@@ -7881,7 +7921,7 @@
    "notes": "Item of 'Key Patient Education Points:' (line 336). The heading makes every item content of patient education: the record's action is to educate the patient on this point, not a separate clinical order (audit D); no counseling-versus-direct ambiguity arises."
   },
   {
-   "id": "UTI-R112",
+   "id": "UTI-R113",
    "section": {
     "line": 336,
     "heading": "Key Patient Education Points:"
@@ -7906,7 +7946,7 @@
    "notes": "Item of 'Key Patient Education Points:' (line 336). The heading makes every item content of patient education: the record's action is to educate the patient on this point, not a separate clinical order (audit D); no counseling-versus-direct ambiguity arises."
   },
   {
-   "id": "UTI-R113",
+   "id": "UTI-R114",
    "section": {
     "line": 336,
     "heading": "Key Patient Education Points:"
@@ -7931,7 +7971,7 @@
    "notes": "Item of 'Key Patient Education Points:' (line 336). The heading makes every item content of patient education: the record's action is to educate the patient on this point, not a separate clinical order (audit D); no counseling-versus-direct ambiguity arises. 'Avoid' is the content taught, not the force of the education instruction."
   },
   {
-   "id": "UTI-R114",
+   "id": "UTI-R115",
    "section": {
     "line": 336,
     "heading": "Key Patient Education Points:"
@@ -7956,7 +7996,7 @@
    "notes": "Item of 'Key Patient Education Points:' (line 336). The heading makes every item content of patient education: the record's action is to educate the patient on this point, not a separate clinical order (audit D); no counseling-versus-direct ambiguity arises."
   },
   {
-   "id": "UTI-R115",
+   "id": "UTI-R116",
    "section": {
     "line": 336,
     "heading": "Key Patient Education Points:"
@@ -7981,7 +8021,7 @@
    "notes": "Item of 'Key Patient Education Points:' (line 336). The heading makes every item content of patient education: the record's action is to educate the patient on this point, not a separate clinical order (audit D); no counseling-versus-direct ambiguity arises."
   },
   {
-   "id": "UTI-R116",
+   "id": "UTI-R117",
    "section": {
     "line": 372,
     "heading": "Preterm Birth:"
@@ -8023,14 +8063,14 @@
    "relations": [
     {
      "type": "refines",
-     "target": "UTI-R076",
+     "target": "UTI-R077",
      "note": "the same monitoring, bounded to 'during acute illness'"
     }
    ],
    "notes": "The only requirement in the complications statistics. 'acute illness' is not tied to pyelonephritis by the words (the heading 'Maternal Complications of Pyelonephritis', line 350, ended at line 352), so no pyelonephritis condition is added."
   },
   {
-   "id": "UTI-R117",
+   "id": "UTI-R118",
    "section": {
     "line": 387,
     "heading": "Mandatory Hospitalization:"
@@ -8257,12 +8297,12 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R019",
+     "target": "UTI-R020",
      "note": "'acute pyelonephritis' is the category defined at line 76 (refined at lines 77-82 and 500-503)"
     },
     {
      "type": "refines",
-     "target": "UTI-R055",
+     "target": "UTI-R056",
      "note": "adds suspected pyelonephritis and further hospitalization criteria; 'Mandatory'"
     }
    ],
@@ -8290,10 +8330,10 @@
      ]
     }
    ],
-   "notes": "One action (hospitalization) with a list of criteria: the criteria are conditions of one record, not separate records, so no any-of reading is chosen by splitting (§5.2). 'confirmed pyelonephritis' uses the category of UTI-R019; 'suspected' does not."
+   "notes": "One action (hospitalization) with a list of criteria: the criteria are conditions of one record, not separate records, so no any-of reading is chosen by splitting (§5.2). 'confirmed pyelonephritis' uses the category of UTI-R020; 'suspected' does not."
   },
   {
-   "id": "UTI-R118",
+   "id": "UTI-R119",
    "section": {
     "line": 402,
     "heading": "Urology Consultation:"
@@ -8416,17 +8456,17 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R019",
+     "target": "UTI-R020",
      "note": "'acute pyelonephritis' is the category defined at line 76 (refined at lines 77-82 and 500-503)"
     },
     {
      "type": "refines",
-     "target": "UTI-R091",
+     "target": "UTI-R092",
      "note": "urology consultation: adds the 24-48 hour window of IV antibiotics and further indications; no 'Consider'"
     },
     {
      "type": "shares-evidence-with",
-     "target": "UTI-R120",
+     "target": "UTI-R121",
      "note": "both name 'Recurrent pyelonephritis' as an input in the same terms (lines 406 and 417, §7.6)"
     }
    ],
@@ -8449,7 +8489,7 @@
    "notes": "Consultation list under 'Specialist Consultation Indications' (line 400): one action with a list of indications, kept as conditions of one record with open combination (§5.2, §6.4). No cue: instructed."
   },
   {
-   "id": "UTI-R119",
+   "id": "UTI-R120",
    "section": {
     "line": 409,
     "heading": "Infectious Disease Consultation:"
@@ -8500,7 +8540,7 @@
     },
     {
      "id": "c3",
-     "text": "multi-drug resistant organisms (ESBL, carbapenem-resistant)",
+     "text": "multi-drug resistant organisms",
      "role": "indication",
      "scope": "unspecified",
      "temporal": false,
@@ -8510,11 +8550,41 @@
        411,
        411
       ],
-      "excerpt": "Multi-drug resistant organisms (ESBL, carbapenem-resistant)"
+      "excerpt": "Multi-drug resistant organisms"
      }
     },
     {
      "id": "c4",
+     "text": "ESBL-producing organisms",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       411,
+       411
+      ],
+      "excerpt": "ESBL"
+     }
+    },
+    {
+     "id": "c5",
+     "text": "carbapenem-resistant organisms",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       411,
+       411
+      ],
+      "excerpt": "carbapenem-resistant"
+     }
+    },
+    {
+     "id": "c6",
      "text": "severe sepsis",
      "role": "indication",
      "scope": "unspecified",
@@ -8529,7 +8599,7 @@
      }
     },
     {
-     "id": "c5",
+     "id": "c7",
      "text": "septic shock",
      "role": "indication",
      "scope": "unspecified",
@@ -8544,7 +8614,7 @@
      }
     },
     {
-     "id": "c6",
+     "id": "c8",
      "text": "immunocompromised patients",
      "role": "indication",
      "scope": "unspecified",
@@ -8559,7 +8629,7 @@
      }
     },
     {
-     "id": "c7",
+     "id": "c9",
      "text": "unusual or atypical organisms",
      "role": "indication",
      "scope": "unspecified",
@@ -8584,32 +8654,48 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R087",
+     "target": "UTI-R088",
      "note": "'Treatment failure' is the classification stated at line 295, the only definition of the term in the source"
     },
     {
      "type": "refines",
-     "target": "UTI-R063",
+     "target": "UTI-R064",
      "note": "infectious disease consultation: adds indications beyond ESBL organisms; no 'Consider'"
     },
     {
      "type": "shares-evidence-with",
-     "target": "UTI-R121",
+     "target": "UTI-R122",
      "note": "both name 'septic shock' as an input in the same terms (lines 412 and 424, §7.6)"
     }
    ],
    "ambiguities": [
     {
      "kind": "enumeration",
-     "description": "The indications are listed with no connective and no 'any'/'all' word (§6.4). The words leave open whether any indication suffices or all are needed. 'with standard regimens' says which care the failure followed; '(ESBL, carbapenem-resistant)' and 'unusual or atypical' give kinds of one finding (§5.2). Relations are the same in both readings.",
+     "description": "The indications are listed with no connective and no 'any'/'all' word (§6.4): the words leave open whether any indication suffices or all are needed. Inside the second item, 'Multi-drug resistant organisms (ESBL, carbapenem-resistant)' names a category followed by a parenthetical list of two distinct kinds with no connective (§5.2, as at line 250 in UTI-R065). The words leave open whether the two kinds illustrate the category (the category is the criterion), define it with both needed, or define it with either sufficient; the category and its named kinds are never required together. The six readings combine the outer and inner choices. 'with standard regimens' says which care the failure followed; 'Severe sepsis or septic shock' carries its own 'or'; 'unusual or atypical' describes one finding with two near-synonymous words (one condition). Relations are the same in every reading.",
      "readings": [
       {
-       "text": "any listed indication",
-       "logic": "(c1 and c2) or c3 or (c4 or c5) or c6 or c7"
+       "text": "any listed indication; the named items illustrate the category",
+       "logic": "(c1 and c2) or c3 or (c6 or c7) or c8 or c9"
       },
       {
-       "text": "all listed indications",
-       "logic": "c1 and c2 and c3 and (c4 or c5) and c6 and c7"
+       "text": "any listed indication; the named items define it, both needed",
+       "logic": "(c1 and c2) or (c4 and c5) or (c6 or c7) or c8 or c9"
+      },
+      {
+       "text": "any listed indication; the named items define it, either suffices",
+       "logic": "(c1 and c2) or (c4 or c5) or (c6 or c7) or c8 or c9"
+      },
+      {
+       "text": "all listed indications; the named items illustrate the category",
+       "logic": "c1 and c2 and c3 and (c6 or c7) and c8 and c9"
+      },
+      {
+       "text": "all listed indications; the named items define it, both needed",
+       "logic": "c1 and c2 and (c4 and c5) and (c6 or c7) and c8 and c9"
+      },
+      {
+       "text": "all listed indications; the named items define it, either suffices",
+       "logic": "c1 and c2 and (c4 or c5) and (c6 or c7) and c8 and c9"
       }
      ]
     }
@@ -8617,7 +8703,7 @@
    "notes": "Consultation list under 'Specialist Consultation Indications' (line 400): one action with a list of indications, kept as conditions of one record with open combination (§5.2, §6.4). No cue: instructed."
   },
   {
-   "id": "UTI-R120",
+   "id": "UTI-R121",
    "section": {
     "line": 416,
     "heading": "Maternal-Fetal Medicine Consultation:"
@@ -8728,7 +8814,7 @@
     },
     {
      "id": "c7",
-     "text": "complex medical comorbidities (diabetes, renal disease)",
+     "text": "complex medical comorbidities",
      "role": "indication",
      "scope": "unspecified",
      "temporal": false,
@@ -8738,7 +8824,37 @@
        421,
        421
       ],
-      "excerpt": "Complex medical comorbidities (diabetes, renal disease)"
+      "excerpt": "Complex medical comorbidities"
+     }
+    },
+    {
+     "id": "c8",
+     "text": "diabetes",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       421,
+       421
+      ],
+      "excerpt": "diabetes"
+     }
+    },
+    {
+     "id": "c9",
+     "text": "renal disease",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       421,
+       421
+      ],
+      "excerpt": "renal disease"
      }
     }
    ],
@@ -8760,27 +8876,43 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R019",
+     "target": "UTI-R020",
      "note": "'acute pyelonephritis' is the category defined at line 76 (refined at lines 77-82 and 500-503)"
     },
     {
      "type": "depends-on",
-     "target": "UTI-R092",
+     "target": "UTI-R093",
      "note": "suppressive therapy is the decision whose criteria lines 305-308 list"
     }
    ],
    "ambiguities": [
     {
      "kind": "enumeration",
-     "description": "The indications are listed with no connective and no 'any'/'all' word (§6.4). The words leave open whether any indication suffices or all are needed. 'with' and 'requiring' join two findings inside one item (conjunction); '(diabetes, renal disease)' gives examples of one finding. Relations are the same in both readings.",
+     "description": "The indications are listed with no connective and no 'any'/'all' word (§6.4): the words leave open whether any indication suffices or all are needed. 'with' and 'requiring' join two findings inside one item (conjunction). The last item, 'Complex medical comorbidities (diabetes, renal disease)', names a category followed by a parenthetical list of two distinct findings with no connective (§5.2, as at line 250 in UTI-R065). The words leave open whether the two findings illustrate the category (the category is the criterion), define it with both needed, or define it with either sufficient; the category and its named findings are never required together. The six readings combine the outer and inner choices. Relations are the same in every reading.",
      "readings": [
       {
-       "text": "any listed indication",
+       "text": "any listed indication; the named items illustrate the category",
        "logic": "c1 or (c2 and c3) or c4 or (c5 and c6) or c7"
       },
       {
-       "text": "all listed indications",
+       "text": "any listed indication; the named items define it, both needed",
+       "logic": "c1 or (c2 and c3) or c4 or (c5 and c6) or (c8 and c9)"
+      },
+      {
+       "text": "any listed indication; the named items define it, either suffices",
+       "logic": "c1 or (c2 and c3) or c4 or (c5 and c6) or (c8 or c9)"
+      },
+      {
+       "text": "all listed indications; the named items illustrate the category",
        "logic": "c1 and c2 and c3 and c4 and c5 and c6 and c7"
+      },
+      {
+       "text": "all listed indications; the named items define it, both needed",
+       "logic": "c1 and c2 and c3 and c4 and c5 and c6 and (c8 and c9)"
+      },
+      {
+       "text": "all listed indications; the named items define it, either suffices",
+       "logic": "c1 and c2 and c3 and c4 and c5 and c6 and (c8 or c9)"
       }
      ]
     }
@@ -8788,7 +8920,7 @@
    "notes": "Consultation list under 'Specialist Consultation Indications' (line 400): one action with a list of indications, kept as conditions of one record with open combination (§5.2, §6.4). No cue: instructed."
   },
   {
-   "id": "UTI-R121",
+   "id": "UTI-R122",
    "section": {
     "line": 423,
     "heading": "Critical Care/ICU Consultation:"
@@ -8910,7 +9042,7 @@
    "notes": "Consultation list under 'Specialist Consultation Indications' (line 400): one action with a list of indications, kept as conditions of one record with open combination (§5.2, §6.4). No cue: instructed. 'Critical Care/ICU' names one service."
   },
   {
-   "id": "UTI-R122",
+   "id": "UTI-R123",
    "section": {
     "line": 488,
     "heading": "Asymptomatic Bacteriuria:"
@@ -8986,12 +9118,12 @@
    "relations": [
     {
      "type": "refines",
-     "target": "UTI-R012",
+     "target": "UTI-R013",
      "note": "summary profile: adds detection by screening culture"
     },
     {
      "type": "shares-evidence-with",
-     "target": "UTI-R124",
+     "target": "UTI-R125",
      "note": "both name 'Colony count: ≥100,000 CFU/mL' as an input in the same terms (lines 489 and 495, §7.6)"
     }
    ],
@@ -9022,7 +9154,7 @@
    "notes": "Decision-support summary (line 483), analyzed and linked to the body (§3, §8.2). Cue 'Classification' from the summary heading (line 486)."
   },
   {
-   "id": "UTI-R123",
+   "id": "UTI-R124",
    "section": {
     "line": 488,
     "heading": "Asymptomatic Bacteriuria:"
@@ -9074,20 +9206,20 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R012",
+     "target": "UTI-R013",
      "note": "'asymptomatic bacteriuria' is the category defined at line 60 (refined at lines 61 and 488-491)"
     },
     {
      "type": "refines",
-     "target": "UTI-R014",
+     "target": "UTI-R015",
      "note": "adds the 5-7 day oral course"
     }
    ],
    "group": "UTI-G27",
-   "notes": "Decision-support summary (line 483), analyzed and linked to the body (§3, §8.2). Depends on the category's definition UTI-R012; UTI-R122 refines that definition, so a second edge to it would count the same category twice (audit E)."
+   "notes": "Decision-support summary (line 483), analyzed and linked to the body (§3, §8.2). Depends on the category's definition UTI-R013; UTI-R123 refines that definition, so a second edge to it would count the same category twice (audit E)."
   },
   {
-   "id": "UTI-R124",
+   "id": "UTI-R125",
    "section": {
     "line": 494,
     "heading": "Acute Cystitis:"
@@ -9223,12 +9355,12 @@
    "relations": [
     {
      "type": "refines",
-     "target": "UTI-R015",
+     "target": "UTI-R016",
      "note": "summary profile: names four symptoms and the absent systemic signs"
     },
     {
      "type": "shares-evidence-with",
-     "target": "UTI-R126",
+     "target": "UTI-R127",
      "note": "both name 'flank pain' as an input in the same terms (lines 497 and 502, §7.6)"
     }
    ],
@@ -9236,7 +9368,7 @@
    "ambiguities": [
     {
      "kind": "enumeration",
-     "description": "The profile lists three attributes with no connective, and the symptom attribute lists four symptoms with no connective (§6.4). The words leave open whether the attributes classify the type together or each on its own, and whether one listed symptom suffices or all are needed. 'Systemic signs: NONE (no fever, no flank pain)' negates both signs (as in UTI-R017). Relations are the same in every reading.",
+     "description": "The profile lists three attributes with no connective, and the symptom attribute lists four symptoms with no connective (§6.4). The words leave open whether the attributes classify the type together or each on its own, and whether one listed symptom suffices or all are needed. 'Systemic signs: NONE (no fever, no flank pain)' negates both signs (as in UTI-R018). Relations are the same in every reading.",
      "readings": [
       {
        "text": "all attributes; any symptom",
@@ -9267,7 +9399,7 @@
    "notes": "Decision-support summary (line 483), analyzed and linked to the body (§3, §8.2)."
   },
   {
-   "id": "UTI-R125",
+   "id": "UTI-R126",
    "section": {
     "line": 494,
     "heading": "Acute Cystitis:"
@@ -9319,20 +9451,20 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R015",
+     "target": "UTI-R016",
      "note": "'acute cystitis' is the category defined at line 65 (refined at lines 66-72 and 494-497)"
     },
     {
      "type": "refines",
-     "target": "UTI-R018",
+     "target": "UTI-R019",
      "note": "adds the 5-7 day course; no 'Outpatient'"
     }
    ],
    "group": "UTI-G28",
-   "notes": "Decision-support summary (line 483), analyzed and linked to the body (§3, §8.2). Depends on UTI-R015 only (audit E)."
+   "notes": "Decision-support summary (line 483), analyzed and linked to the body (§3, §8.2). Depends on UTI-R016 only (audit E)."
   },
   {
-   "id": "UTI-R126",
+   "id": "UTI-R127",
    "section": {
     "line": 500,
     "heading": "Acute Pyelonephritis:"
@@ -9452,7 +9584,7 @@
    "relations": [
     {
      "type": "refines",
-     "target": "UTI-R019",
+     "target": "UTI-R020",
      "note": "summary profile: adds clinical diagnosis with bacteriuria and the symptoms"
     }
    ],
@@ -9460,7 +9592,7 @@
    "ambiguities": [
     {
      "kind": "enumeration",
-     "description": "The profile lists three attributes with no connective; the symptom attribute lists two items with a comma, and its second item joins two findings with a slash (§6.4, §9). The words leave open whether the attributes classify the type together or each on its own, whether one listed symptom suffices, and whether the slash means 'or' or 'and'. Line 79 joins the same pair with 'or'; that wording is in another record (UTI-R020) and does not settle this one. Relations are the same in every reading.",
+     "description": "The profile lists three attributes with no connective; the symptom attribute lists two items with a comma, and its second item joins two findings with a slash (§6.4, §9). The words leave open whether the attributes classify the type together or each on its own, whether one listed symptom suffices, and whether the slash means 'or' or 'and'. Line 79 joins the same pair with 'or'; that wording is in another record (UTI-R021) and does not settle this one. Relations are the same in every reading.",
      "readings": [
       {
        "text": "all attributes; any symptom; 'flank pain/CVA tenderness' as 'or'",
@@ -9507,7 +9639,7 @@
    "notes": "Decision-support summary (line 483), analyzed and linked to the body (§3, §8.2)."
   },
   {
-   "id": "UTI-R127",
+   "id": "UTI-R128",
    "section": {
     "line": 500,
     "heading": "Acute Pyelonephritis:"
@@ -9548,12 +9680,12 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R019",
+     "target": "UTI-R020",
      "note": "'acute pyelonephritis' is the category defined at line 76 (refined at lines 77-82 and 500-503)"
     },
     {
      "type": "refines",
-     "target": "UTI-R022",
+     "target": "UTI-R023",
      "note": "'Hospitalize' as an instruction in the summary"
     }
    ],
@@ -9561,7 +9693,7 @@
    "notes": "Decision-support summary (line 483), analyzed and linked to the body (§3, §8.2). Split from line 504 (audit A): hospitalize, IV antibiotics, then oral."
   },
   {
-   "id": "UTI-R128",
+   "id": "UTI-R129",
    "section": {
     "line": 500,
     "heading": "Acute Pyelonephritis:"
@@ -9602,12 +9734,12 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R019",
+     "target": "UTI-R020",
      "note": "'acute pyelonephritis' is the category defined at line 76 (refined at lines 77-82 and 500-503)"
     },
     {
      "type": "refines",
-     "target": "UTI-R023",
+     "target": "UTI-R024",
      "note": "the IV antibiotics in the summary"
     }
    ],
@@ -9615,7 +9747,7 @@
    "ambiguities": [
     {
      "kind": "qualifier-scope",
-     "description": "'for total 14 days' follows the last of three coordinated actions (§5.1 rule 3). The words leave open whether the 14 days cover the IV antibiotics as well as the oral therapy (as line 254 'Total Duration: 14 Days IV + Oral' states) or the oral therapy only. Conditions and relations are the same in both readings.",
+     "description": "'for total 14 days' follows the last of three coordinated actions (§5.1 rule 3). The words leave open whether the 14-day total counts the IV antibiotics and the oral therapy together or the oral therapy only. Line 254 ('Total Duration: 14 Days IV + Oral') is a different statement about the step-down regimens and does not settle line 504. Conditions and relations are the same in both readings.",
      "readings": [
       {
        "text": "the 14 days include the IV antibiotics"
@@ -9629,7 +9761,7 @@
    "notes": "Decision-support summary (line 483), analyzed and linked to the body (§3, §8.2). Split from line 504 (audit A): hospitalize, IV antibiotics, then oral."
   },
   {
-   "id": "UTI-R129",
+   "id": "UTI-R130",
    "section": {
     "line": 500,
     "heading": "Acute Pyelonephritis:"
@@ -9643,7 +9775,7 @@
     ],
     "excerpt": "Action: Hospitalize, IV antibiotics, then oral for total 14 days"
    },
-   "statement": "Acute pyelonephritis: then oral antibiotics for total 14 days ('Action: Hospitalize, IV antibiotics, then oral for total 14 days').",
+   "statement": "Acute pyelonephritis: the oral step ('then oral') of 'Action: Hospitalize, IV antibiotics, then oral for total 14 days'.",
    "modality": "instructed",
    "modalityCue": null,
    "provenance": "explicit",
@@ -9665,7 +9797,7 @@
     }
    ],
    "actionTiming": {
-    "text": "for total 14 days",
+    "text": "'for total 14 days' (whether the total counts the IV antibiotics is open; see ambiguity)",
     "source": {
      "lines": [
       504,
@@ -9682,17 +9814,17 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R019",
+     "target": "UTI-R020",
      "note": "'acute pyelonephritis' is the category defined at line 76 (refined at lines 77-82 and 500-503)"
     },
     {
      "type": "refines",
-     "target": "UTI-R024",
-     "note": "adds the total of 14 days"
+     "target": "UTI-R025",
+     "note": "adds 'for total 14 days', whose scope is open"
     },
     {
      "type": "follows",
-     "target": "UTI-R128",
+     "target": "UTI-R129",
      "note": "'then' places the oral therapy after the IV antibiotics of the same line"
     }
    ],
@@ -9700,7 +9832,7 @@
    "ambiguities": [
     {
      "kind": "qualifier-scope",
-     "description": "'for total 14 days' follows the last of three coordinated actions (§5.1 rule 3). The words leave open whether the 14 days cover the IV antibiotics as well as the oral therapy (as line 254 'Total Duration: 14 Days IV + Oral' states) or the oral therapy only. Conditions and relations are the same in both readings.",
+     "description": "'for total 14 days' follows the last of three coordinated actions (§5.1 rule 3). The words leave open whether the 14-day total counts the IV antibiotics and the oral therapy together or the oral therapy only. Line 254 ('Total Duration: 14 Days IV + Oral') is a different statement about the step-down regimens and does not settle line 504. Conditions and relations are the same in both readings.",
      "readings": [
       {
        "text": "the 14 days include the IV antibiotics"
@@ -9714,7 +9846,7 @@
    "notes": "Decision-support summary (line 483), analyzed and linked to the body (§3, §8.2). Split from line 504 (audit A): hospitalize, IV antibiotics, then oral. The depends-on and follows edges read the category and the earlier IV course: separate inputs (audit E)."
   },
   {
-   "id": "UTI-R130",
+   "id": "UTI-R131",
    "section": {
     "line": 508,
     "heading": "First Trimester:"
@@ -9756,7 +9888,7 @@
    "relations": [
     {
      "type": "refines",
-     "target": "UTI-R040",
+     "target": "UTI-R041",
      "note": "names cephalexin alone as first choice; line 194 prefers cephalexin or amoxicillin-clavulanate"
     }
    ],
@@ -9764,7 +9896,7 @@
    "notes": "Decision-support summary (line 483), analyzed and linked to the body (§3, §8.2). The trimester quick reference names no population (unlike the body section of line 161), so no population condition is added; this is why the summary records refine rather than restate the body records (§8.2). Cue 'First choice' is not in the §4 table (closest: 'first-line'); reported."
   },
   {
-   "id": "UTI-R131",
+   "id": "UTI-R132",
    "section": {
     "line": 508,
     "heading": "First Trimester:"
@@ -9806,12 +9938,12 @@
    "relations": [
     {
      "type": "alternative-to",
-     "target": "UTI-R130",
+     "target": "UTI-R131",
      "note": "offered for the same situation"
     },
     {
      "type": "refines",
-     "target": "UTI-R041",
+     "target": "UTI-R042",
      "note": "line 510 calls amoxicillin-clavulanate an alternative; line 194 calls it preferred"
     }
    ],
@@ -9819,7 +9951,7 @@
    "notes": "Decision-support summary (line 483), analyzed and linked to the body (§3, §8.2). The trimester quick reference names no population (unlike the body section of line 161), so no population condition is added; this is why the summary records refine rather than restate the body records (§8.2). The ranking differs from line 194, but one action (cephalexin) satisfies both, so it is reported as a potential conflict, not a definitive one (§7.14)."
   },
   {
-   "id": "UTI-R132",
+   "id": "UTI-R133",
    "section": {
     "line": 508,
     "heading": "First Trimester:"
@@ -9860,29 +9992,15 @@
    "relations": [
     {
      "type": "refines",
-     "target": "UTI-R044",
+     "target": "UTI-R045",
      "note": "the same avoidance in the summary, without the body's population"
     }
    ],
    "group": "UTI-G30",
-   "ambiguities": [
-    {
-     "kind": "qualifier-scope",
-     "description": "'(use only if no alternatives)' is written after the last of the two agents (§5.1 rule 3). The words leave open whether it also covers TMP-SMX. Conditions and relations are the same in both readings.",
-     "readings": [
-      {
-       "text": "covers TMP-SMX and nitrofurantoin"
-      },
-      {
-       "text": "covers nitrofurantoin only"
-      }
-     ]
-    }
-   ],
-   "notes": "Decision-support summary (line 483), analyzed and linked to the body (§3, §8.2). The trimester quick reference names no population (unlike the body section of line 161), so no population condition is added; this is why the summary records refine rather than restate the body records (§8.2). Split from line 511 (two agents)."
+   "notes": "Decision-support summary (line 483), analyzed and linked to the body (§3, §8.2). The trimester quick reference names no population (unlike the body section of line 161), so no population condition is added; this is why the summary records refine rather than restate the body records (§8.2). Line 511 is split (§5.1): two agents, each with the avoidance 'Avoid when possible' (discouraged, UTI-R133, UTI-R134) and the restriction on permissible use '(use only if no alternatives)', a different modality (permitted, UTI-R135, UTI-R136). The avoidance records carry only the trimester: the source states no condition for 'when possible', and the absence of alternatives is never a reason to avoid either agent. The use records carry 'alternatives available' as an exclusion, negated, because the source requires their absence for use (§6.1). Whether the parenthetical also restricts TMP-SMX use is carried by UTI-R135; it does not change this record's conditions."
   },
   {
-   "id": "UTI-R133",
+   "id": "UTI-R134",
    "section": {
     "line": 508,
     "heading": "First Trimester:"
@@ -9896,7 +10014,7 @@
     ],
     "excerpt": "Avoid when possible: TMP-SMX, Nitrofurantoin (use only if no alternatives)"
    },
-   "statement": "First trimester: avoid nitrofurantoin when possible (use only if no alternatives).",
+   "statement": "First trimester: avoid nitrofurantoin when possible ('Avoid when possible: TMP-SMX, Nitrofurantoin (use only if no alternatives)').",
    "modality": "discouraged",
    "modalityCue": "Avoid",
    "provenance": "explicit",
@@ -9920,18 +10038,157 @@
    "patterns": [
     "temporal-conditions"
    ],
+   "relations": [],
+   "group": "UTI-G30",
+   "notes": "Decision-support summary (line 483), analyzed and linked to the body (§3, §8.2). The trimester quick reference names no population (unlike the body section of line 161), so no population condition is added; this is why the summary records refine rather than restate the body records (§8.2). Line 511 is split (§5.1): two agents, each with the avoidance 'Avoid when possible' (discouraged, UTI-R133, UTI-R134) and the restriction on permissible use '(use only if no alternatives)', a different modality (permitted, UTI-R135, UTI-R136). The avoidance records carry only the trimester: the source states no condition for 'when possible', and the absence of alternatives is never a reason to avoid either agent. The use records carry 'alternatives available' as an exclusion, negated, because the source requires their absence for use (§6.1). The body states no first-trimester avoidance of nitrofurantoin worded 'when possible'; its restriction at line 195 (UTI-R043) is linked from UTI-R136."
+  },
+  {
+   "id": "UTI-R135",
+   "section": {
+    "line": 508,
+    "heading": "First Trimester:"
+   },
+   "source": {
+    "file": "UTI_Pregnancy_Care_Pathway.txt",
+    "sha256": "f8b6ed55c0b5100bf2f69db9ce7264fa8b3ffc3375551d947fe9add7d4173188",
+    "lines": [
+     511,
+     511
+    ],
+    "excerpt": "Avoid when possible: TMP-SMX, Nitrofurantoin (use only if no alternatives)"
+   },
+   "statement": "First trimester: permissible use of TMP-SMX under line 511 ('Avoid when possible: TMP-SMX, Nitrofurantoin (use only if no alternatives)'); whether '(use only if no alternatives)' covers TMP-SMX is open.",
+   "modality": "permitted",
+   "modalityCue": "only if",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "first trimester",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       508,
+       508
+      ],
+      "excerpt": "First Trimester"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "alternatives available",
+     "role": "exclusion",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       511,
+       511
+      ],
+      "excerpt": "no alternatives"
+     }
+    }
+   ],
+   "patterns": [
+    "temporal-conditions"
+   ],
+   "readingDependentPatterns": [
+    "conjunctions-alternatives",
+    "exclusions-contraindications"
+   ],
+   "relations": [],
+   "group": "UTI-G30",
+   "ambiguities": [
+    {
+     "kind": "qualifier-scope",
+     "description": "'(use only if no alternatives)' follows the last of the two agents listed after 'Avoid when possible:' (§5.1 rule 3). It restricts nitrofurantoin, the agent it directly follows (§5.1 rule 2, UTI-R136), in every reading. The words leave open whether it also restricts TMP-SMX. Under the first reading TMP-SMX may be used in the first trimester only if no alternatives are available (c2 negated). Under the second the line places no alternatives condition on TMP-SMX use, and its only constraint on TMP-SMX is the avoidance UTI-R133; this record then carries the trimester alone. In neither reading is the absence of alternatives a reason to avoid TMP-SMX. The link to UTI-R044 (line 195, the body's restriction of TMP-SMX use to the absence of appropriate alternatives) holds in the first reading only and is described here, not recorded (§9).",
+     "readings": [
+      {
+       "text": "the parenthetical covers TMP-SMX and nitrofurantoin",
+       "logic": "c1 and not c2"
+      },
+      {
+       "text": "the parenthetical covers nitrofurantoin only",
+       "logic": "c1"
+      }
+     ]
+    }
+   ],
+   "notes": "Decision-support summary (line 483), analyzed and linked to the body (§3, §8.2). The trimester quick reference names no population (unlike the body section of line 161), so no population condition is added; this is why the summary records refine rather than restate the body records (§8.2). Line 511 is split (§5.1): two agents, each with the avoidance 'Avoid when possible' (discouraged, UTI-R133, UTI-R134) and the restriction on permissible use '(use only if no alternatives)', a different modality (permitted, UTI-R135, UTI-R136). The avoidance records carry only the trimester: the source states no condition for 'when possible', and the absence of alternatives is never a reason to avoid either agent. The use records carry 'alternatives available' as an exclusion, negated, because the source requires their absence for use (§6.1). Polarity check, trimester fixed: with alternatives available the use record does not apply (use not permitted) and the avoidance still applies; with no alternatives the use record applies and the avoidance is unchanged (it never depends on alternatives). Cue 'only if' is not in the §4 table (closest: 'acceptable', as in UTI-R038 'Acceptable … only if no alternatives'); reported."
+  },
+  {
+   "id": "UTI-R136",
+   "section": {
+    "line": 508,
+    "heading": "First Trimester:"
+   },
+   "source": {
+    "file": "UTI_Pregnancy_Care_Pathway.txt",
+    "sha256": "f8b6ed55c0b5100bf2f69db9ce7264fa8b3ffc3375551d947fe9add7d4173188",
+    "lines": [
+     511,
+     511
+    ],
+    "excerpt": "Avoid when possible: TMP-SMX, Nitrofurantoin (use only if no alternatives)"
+   },
+   "statement": "First trimester: nitrofurantoin may be used only if no alternatives ('Avoid when possible: TMP-SMX, Nitrofurantoin (use only if no alternatives)').",
+   "modality": "permitted",
+   "modalityCue": "only if",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "first trimester",
+     "role": "indication",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       508,
+       508
+      ],
+      "excerpt": "First Trimester"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "alternatives available",
+     "role": "exclusion",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       511,
+       511
+      ],
+      "excerpt": "no alternatives"
+     }
+    }
+   ],
+   "logic": "c1 and not c2",
+   "patterns": [
+    "conjunctions-alternatives",
+    "exclusions-contraindications",
+    "temporal-conditions"
+   ],
    "relations": [
     {
      "type": "refines",
-     "target": "UTI-R042",
-     "note": "the same restriction, worded 'Avoid when possible … (use only if no alternatives)'"
+     "target": "UTI-R043",
+     "note": "the same restriction of first-trimester nitrofurantoin use: 'no alternatives' where line 195 says 'no appropriate alternatives exist', and 'use only if' in a list headed 'Avoid when possible' instead of 'Use ONLY if (per ACOG)'"
     }
    ],
    "group": "UTI-G30",
-   "notes": "Decision-support summary (line 483), analyzed and linked to the body (§3, §8.2). The trimester quick reference names no population (unlike the body section of line 161), so no population condition is added; this is why the summary records refine rather than restate the body records (§8.2). Split from line 511. The parenthetical sits directly after this agent and is kept in its statement."
+   "notes": "Decision-support summary (line 483), analyzed and linked to the body (§3, §8.2). The trimester quick reference names no population (unlike the body section of line 161), so no population condition is added; this is why the summary records refine rather than restate the body records (§8.2). Line 511 is split (§5.1): two agents, each with the avoidance 'Avoid when possible' (discouraged, UTI-R133, UTI-R134) and the restriction on permissible use '(use only if no alternatives)', a different modality (permitted, UTI-R135, UTI-R136). The avoidance records carry only the trimester: the source states no condition for 'when possible', and the absence of alternatives is never a reason to avoid either agent. The use records carry 'alternatives available' as an exclusion, negated, because the source requires their absence for use (§6.1). Polarity check, trimester fixed: with alternatives available the use record does not apply (use not permitted) and the avoidance still applies; with no alternatives the use record applies and the avoidance is unchanged (it never depends on alternatives). The parenthetical directly follows 'Nitrofurantoin', so it restricts nitrofurantoin in every reading (§5.1 rule 2). Cue 'only if' (closest: 'acceptable'); reported."
   },
   {
-   "id": "UTI-R134",
+   "id": "UTI-R137",
    "section": {
     "line": 513,
     "heading": "Second Trimester:"
@@ -9972,7 +10229,7 @@
    "relations": [
     {
      "type": "refines",
-     "target": "UTI-R046",
+     "target": "UTI-R047",
      "note": "the same preference in the summary, without the body's population"
     }
    ],
@@ -9980,7 +10237,7 @@
    "notes": "Decision-support summary (line 483), analyzed and linked to the body (§3, §8.2). The trimester quick reference names no population (unlike the body section of line 161), so no population condition is added; this is why the summary records refine rather than restate the body records (§8.2)."
   },
   {
-   "id": "UTI-R135",
+   "id": "UTI-R138",
    "section": {
     "line": 513,
     "heading": "Second Trimester:"
@@ -10021,7 +10278,7 @@
    "relations": [
     {
      "type": "refines",
-     "target": "UTI-R045",
+     "target": "UTI-R046",
      "note": "the same permission in the summary, without the body's population"
     }
    ],
@@ -10029,7 +10286,7 @@
    "ambiguities": [
     {
      "kind": "reference",
-     "description": "'Standard agents' is not defined (see UTI-R045). Under the reading that includes nitrofurantoin, this permission and UTI-R037 (nitrofurantoin in the second trimester only if no alternatives) differ for a patient with alternatives available; the incompatibility depends on the reading and is described here, not recorded (§7.14, §9).",
+     "description": "'Standard agents' is not defined (see UTI-R046). Under the reading that includes nitrofurantoin, this permission and UTI-R038 (nitrofurantoin in the second trimester only if no alternatives) differ for a patient with alternatives available; the incompatibility depends on the reading and is described here, not recorded (§7.14, §9).",
      "readings": [
       {
        "text": "every agent of the first-line list, nitrofurantoin included"
@@ -10043,7 +10300,7 @@
    "notes": "Decision-support summary (line 483), analyzed and linked to the body (§3, §8.2). The trimester quick reference names no population (unlike the body section of line 161), so no population condition is added; this is why the summary records refine rather than restate the body records (§8.2)."
   },
   {
-   "id": "UTI-R136",
+   "id": "UTI-R139",
    "section": {
     "line": 517,
     "heading": "Third Trimester (Before 38 Weeks):"
@@ -10085,7 +10342,7 @@
    "relations": [
     {
      "type": "refines",
-     "target": "UTI-R047",
+     "target": "UTI-R048",
      "note": "first choice instead of 'Safe throughout'; before 38 weeks"
     }
    ],
@@ -10093,7 +10350,7 @@
    "notes": "Decision-support summary (line 483), analyzed and linked to the body (§3, §8.2). The trimester quick reference names no population (unlike the body section of line 161), so no population condition is added; this is why the summary records refine rather than restate the body records (§8.2)."
   },
   {
-   "id": "UTI-R137",
+   "id": "UTI-R140",
    "section": {
     "line": 517,
     "heading": "Third Trimester (Before 38 Weeks):"
@@ -10135,12 +10392,12 @@
    "relations": [
     {
      "type": "alternative-to",
-     "target": "UTI-R136",
+     "target": "UTI-R139",
      "note": "offered for the same situation"
     },
     {
      "type": "refines",
-     "target": "UTI-R048",
+     "target": "UTI-R049",
      "note": "an alternative instead of 'Safe throughout'; before 38 weeks"
     }
    ],
@@ -10148,7 +10405,7 @@
    "notes": "Decision-support summary (line 483), analyzed and linked to the body (§3, §8.2). The trimester quick reference names no population (unlike the body section of line 161), so no population condition is added; this is why the summary records refine rather than restate the body records (§8.2). Split from line 519 (two agents)."
   },
   {
-   "id": "UTI-R138",
+   "id": "UTI-R141",
    "section": {
     "line": 517,
     "heading": "Third Trimester (Before 38 Weeks):"
@@ -10190,12 +10447,12 @@
    "relations": [
     {
      "type": "alternative-to",
-     "target": "UTI-R136",
+     "target": "UTI-R139",
      "note": "offered for the same situation"
     },
     {
      "type": "refines",
-     "target": "UTI-R038",
+     "target": "UTI-R039",
      "note": "third trimester before 38 weeks; listed without line 183's 'use if culture shows sensitivity'"
     }
    ],
@@ -10203,7 +10460,7 @@
    "notes": "Decision-support summary (line 483), analyzed and linked to the body (§3, §8.2). The trimester quick reference names no population (unlike the body section of line 161), so no population condition is added; this is why the summary records refine rather than restate the body records (§8.2). Split from line 519. Line 183's prerequisite is absent here; the source does not say whether it still applies (no conflict: a permission without a prerequisite and a permission with one can both be satisfied by one action)."
   },
   {
-   "id": "UTI-R139",
+   "id": "UTI-R142",
    "section": {
     "line": 521,
     "heading": "At Term (38-42 Weeks):"
@@ -10245,15 +10502,15 @@
    "relations": [
     {
      "type": "refines",
-     "target": "UTI-R047",
-     "note": "first choice at term; UTI-R047 says 'Safe throughout' for the third trimester"
+     "target": "UTI-R048",
+     "note": "first choice at term; UTI-R048 says 'Safe throughout' for the third trimester"
     }
    ],
    "group": "UTI-G33",
    "notes": "Decision-support summary (line 483), analyzed and linked to the body (§3, §8.2). The trimester quick reference names no population (unlike the body section of line 161), so no population condition is added; this is why the summary records refine rather than restate the body records (§8.2)."
   },
   {
-   "id": "UTI-R140",
+   "id": "UTI-R143",
    "section": {
     "line": 521,
     "heading": "At Term (38-42 Weeks):"
@@ -10295,12 +10552,12 @@
    "relations": [
     {
      "type": "alternative-to",
-     "target": "UTI-R139",
+     "target": "UTI-R142",
      "note": "offered for the same situation"
     },
     {
      "type": "refines",
-     "target": "UTI-R048",
+     "target": "UTI-R049",
      "note": "an alternative at term"
     }
    ],
@@ -10308,7 +10565,7 @@
    "notes": "Decision-support summary (line 483), analyzed and linked to the body (§3, §8.2). The trimester quick reference names no population (unlike the body section of line 161), so no population condition is added; this is why the summary records refine rather than restate the body records (§8.2)."
   },
   {
-   "id": "UTI-R141",
+   "id": "UTI-R144",
    "section": {
     "line": 521,
     "heading": "At Term (38-42 Weeks):"
@@ -10349,7 +10606,7 @@
    "relations": [
     {
      "type": "refines",
-     "target": "UTI-R049",
+     "target": "UTI-R050",
      "note": "the same avoidance in the summary, without the body's population"
     }
    ],
@@ -10357,7 +10614,7 @@
    "notes": "Decision-support summary (line 483), analyzed and linked to the body (§3, §8.2). The trimester quick reference names no population (unlike the body section of line 161), so no population condition is added; this is why the summary records refine rather than restate the body records (§8.2). Split from line 524 (two agents)."
   },
   {
-   "id": "UTI-R142",
+   "id": "UTI-R145",
    "section": {
     "line": 521,
     "heading": "At Term (38-42 Weeks):"
@@ -10398,7 +10655,7 @@
    "relations": [
     {
      "type": "refines",
-     "target": "UTI-R050",
+     "target": "UTI-R051",
      "note": "the same avoidance in the summary, without the body's population"
     }
    ],
@@ -10406,7 +10663,7 @@
    "notes": "Decision-support summary (line 483), analyzed and linked to the body (§3, §8.2). The trimester quick reference names no population (unlike the body section of line 161), so no population condition is added; this is why the summary records refine rather than restate the body records (§8.2). Split from line 524."
   },
   {
-   "id": "UTI-R143",
+   "id": "UTI-R146",
    "section": {
     "line": 526,
     "heading": "Quick Reference: When to Hospitalize"
@@ -10496,12 +10753,12 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R019",
+     "target": "UTI-R020",
      "note": "'acute pyelonephritis' is the category defined at line 76 (refined at lines 77-82 and 500-503)"
     },
     {
      "type": "refines",
-     "target": "UTI-R117",
+     "target": "UTI-R118",
      "note": "summary of lines 387-398: omits 'suspected', the sepsis signs, threatened preterm labor, severe dehydration and social factors; no 'Mandatory'"
     }
    ],
@@ -10524,7 +10781,7 @@
    "notes": "Decision-support summary (line 483), analyzed and linked to the body (§3, §8.2)."
   },
   {
-   "id": "UTI-R144",
+   "id": "UTI-R147",
    "section": {
     "line": 532,
     "heading": "Quick Reference: When to Consult Specialists"
@@ -10583,7 +10840,7 @@
    "relations": [
     {
      "type": "refines",
-     "target": "UTI-R118",
+     "target": "UTI-R119",
      "note": "'48h appropriate antibiotics'; line 403 says '24-48 hours of appropriate IV antibiotics'"
     }
    ],
@@ -10591,7 +10848,7 @@
    "notes": "Decision-support summary (line 483), analyzed and linked to the body (§3, §8.2). Item of 'Quick Reference: When to Consult Specialists' (line 532). The window differs from line 403; a consultation after 48 hours satisfies both, so it is reported as a potential conflict only."
   },
   {
-   "id": "UTI-R145",
+   "id": "UTI-R148",
    "section": {
     "line": 532,
     "heading": "Quick Reference: When to Consult Specialists"
@@ -10666,12 +10923,12 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R087",
+     "target": "UTI-R088",
      "note": "'Treatment failure' is the classification stated at line 295"
     },
     {
      "type": "refines",
-     "target": "UTI-R119",
+     "target": "UTI-R120",
      "note": "summary of lines 409-414"
     }
    ],
@@ -10695,7 +10952,7 @@
    "notes": "Decision-support summary (line 483), analyzed and linked to the body (§3, §8.2). Item of 'Quick Reference: When to Consult Specialists' (line 532)."
   },
   {
-   "id": "UTI-R146",
+   "id": "UTI-R149",
    "section": {
     "line": 532,
     "heading": "Quick Reference: When to Consult Specialists"
@@ -10770,12 +11027,12 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "UTI-R019",
+     "target": "UTI-R020",
      "note": "'acute pyelonephritis' is the category defined at line 76 (refined at lines 77-82 and 500-503)"
     },
     {
      "type": "refines",
-     "target": "UTI-R120",
+     "target": "UTI-R121",
      "note": "summary of lines 416-421: 'preterm labor with infection' where line 418 says 'Pyelonephritis with preterm labor'"
     }
    ],

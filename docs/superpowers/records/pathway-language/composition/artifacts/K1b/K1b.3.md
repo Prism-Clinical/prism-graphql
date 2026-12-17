@@ -1,6 +1,8 @@
 # K1b.3 — UTI in pregnancy (`UTI_Pregnancy_Care_Pathway.txt`)
 
-Status requested: in-review (completed).
+Status requested: in-review (repair 1 of review F1–F4 and O1, see §13).
+
+> **Record IDs changed in repair 1.** Sections 1–12 are the submission at `5d33a64` and use the submitted IDs (`UTI-R001`–`R146`) and counts, as does the [review](../../reviews/K1b/K1b.3.md). The repaired records are `UTI-R001`–`R149`: one record was inserted at line 17 and two at line 511, so submitted R001–R133 are now R002–R134 and submitted R134–R146 are now R137–R149. §13.2 gives the crosswalk, §13.9 the current counts, and §13.10 the cross-record audits in repaired IDs. Statements in sections 1–12 that the repair made untrue carry a *Superseded* note.
 Batch: K1b.3. Source: `UTI_Pregnancy_Care_Pathway.txt` SHA-256 `f8b6ed55c0b5100bf2f69db9ce7264fa8b3ffc3375551d947fe9add7d4173188` (equals the inventory and the manifest; 585 lines). Prefix: `UTI`. Records: `artifacts/K1/records/UTI_Pregnancy_Care_Pathway.json`.
 Base commit: `08d409e59037f7d84e0727b4d6b559b386eefe79`. Claim commit: `7dea138f11a4ba2fc2b3b60b02d86f010e190049`. Date: 2026-12-17. Method: PROTOCOL.md r2, `k1-records/2`, method-lock hashes verified (`check-batches.py` 0 errors at claim and at submission).
 
@@ -67,6 +69,8 @@ No heading levels are marked, so every heading's scope ends at the next heading 
 | 574–585 | excluded | title-metadata | DOCUMENT VERSION CONTROL block; line 585 is a document-level note on EHR integration and verifying codes at implementation, a program-level statement (§2), not a patient-level requirement | — |
 
 Totals: analyzed 355 / excluded 230 / file 585.
+
+*Superseded (repair 1, F1):* lines 16–18 are now analyzed; line 17's attributed USPSTF recommendation is repaired R001 (§13.3). Totals are now 358 analyzed / 227 excluded.
 
 Every non-blank analyzed line not cited by a record, condition or `modalitySource` was listed by machine and classified:
 - **Organizational headings:** 28, 31, 33, 36, 37, 43, 46, 57, 148, 158, 191, 209, 224, 273, 283, 286, 288, 303, 334, 336, 370, 372, 385, 400, 483, 506, 532.
@@ -500,6 +504,8 @@ No missing content is proposed.
 
 ### 8.2 Mandatory audits
 
+*Superseded in part (repair 1):* the rows for line 511 (R132/R133), line 504 (R129), lines 409–421 (R119/R120) and the 16–18 exclusion are replaced by §13.4–§13.6 and §13.10.
+
 **Audit A: compound actions.**
 
 Split:
@@ -680,6 +686,7 @@ Corrections made before submission:
 
 Classifications follow SPEC §8.4. No method limitation stops the work; no D-K1b-n decision is requested.
 
+- *Superseded wording (repair 1, O1):* the heading does contain a connective word, 'and'; see §13.7 for the corrected explanation. The modelling choice is unchanged.
 - **M1 (observation, method application).** The topic heading at 161 names two categories ("Asymptomatic Bacteriuria and Acute Cystitis") and is followed directly by a sub-heading. Two choices follow from this:
   - §5.3 ends its scope, so its population is carried by position as one `interpretation` condition that keeps the heading's words.
   - The heading states no connective between the categories, and the records it governs depend on both definitions (R012, R015).
@@ -776,3 +783,411 @@ Both pass on the submitted file.
 ## 12. Handoff
 
 Independent review is to be done under K1b/REVIEW.md. K1b.4–K1b.8 stay queued until this batch is accepted. The TRACKER row is set to in-review, and the log records the submission.
+
+## 13. Repair 1 (2026-12-17): review F1–F4 and O1
+
+Review commit `2e65030c8048462b596f88363f1e35d550ece84c` (changes-requested at `5d33a64`). Repair claim `9792e95` at that review commit. Method unchanged: PROTOCOL.md r2, `k1-records/2`, locked checker. In this section, IDs written `old R…` are submitted IDs and plain `R…` are repaired IDs.
+
+### 13.1 Reproduction against the submitted records (`5d33a64`)
+
+| Finding | Reproduction | Expected correction |
+|---|---|---|
+| F1 | Coverage `[16, 18]` is `excluded`, `rationale-evidence`. Line 17's first sentence reads "The U.S. Preventive Services Task Force (USPSTF) issues a Grade B recommendation for universal screening with urine culture at the first prenatal visit." That is an action (screening), a method (urine culture) and a time (first prenatal visit). No record cites line 17. Old R001 (line 34) is the first recorded occurrence. | Analyze 16–18. Record the line-17 recommendation as the first occurrence. Leave the outcome statistics and the ACOG/IDSA concordance sentence unrecorded. Link 34 and 149 under §8.2. |
+| F2 | Old R132 and R133 (line 511) each have one condition, `first trimester`. Old R132's qualifier-scope readings carry text only. Old R133 keeps "(use only if no alternatives)" in its statement only. With the trimester fixed, flipping alternatives present/absent changes nothing in either record. | Keep the avoidance. Add separate use-restriction records with `alternatives available` as an exclusion, negated. Nitrofurantoin is restricted in every reading; TMP-SMX only under the reading in which the parenthetical covers it. |
+| F3 | Old R120 c7 is `complex medical comorbidities (diabetes, renal disease)`, one atom. Its readings are `… or c7` / `… and c7`. Diabetes and renal disease are not separate conditions, and no reading distinguishes examples from defining criteria. | Category and the two findings become separate conditions. Readings: category only / both findings / either finding, crossed with the outer any/all list. |
+| F4 | Old R129 statement: "Acute pyelonephritis: then oral antibiotics for total 14 days ('Action: …')". Read without the quotation, it assigns the 14 days to the oral therapy, but its own qualifier-scope ambiguity keeps the IV-plus-oral total open. The actionTiming text "for total 14 days" sits beside it. Old R128/R129's ambiguity description cited line 254 inside the reading text. | A statement that names the oral step and does not assign the duration. ActionTiming that says its scope is open. A description that does not lean on line 254. |
+| O1 | Old R032 note and §10 M1: "states no connective between them". Line 161 reads "Treatment of Asymptomatic Bacteriuria and Acute Cystitis", which contains "and". | Correct the wording and explain the difference between topic-level and patient-level "and". Keep the single interpretation condition and add no new structural ambiguity. |
+
+### 13.2 ID crosswalk (old → new)
+
+| Submitted IDs | Repaired IDs | Change |
+|---|---|---|
+| — | R001 | new: line 17 USPSTF recommendation (F1) |
+| old R001–R133 | R002–R134 | +1 (mechanical, except the records listed in §13.8) |
+| — | R135, R136 | new: line 511 use restrictions, TMP-SMX and nitrofurantoin (F2) |
+| old R134–R146 | R137–R149 | +3 (mechanical) |
+
+No submitted ID was dropped. Every relation, group note, ambiguity description and note was regenerated from source-location keys, so references follow the requirement rather than the number. Groups keep their IDs (G01–G34). G30 (line 508 first-trimester summary) now has six members: R131–R136.
+
+Review IDs used in the findings map as follows:
+- R007 → R008; R009 → R010; R012 → R013;
+- R032 → R033; R035 → R036; R037 → R038; R042 → R043; R043 → R044;
+- R064 → R065; R068 → R069;
+- R093 → R094; R110 → R111;
+- R117 → R118; R119 → R120; R120 → R121;
+- R123 → R124; R128 → R129; R129 → R130;
+- R132 → R133; R133 → R134; R146 → R149.
+
+### 13.3 F1: the line-17 recommendation
+
+**Coverage.** `[16, 18]` is now `analyzed` (a mixed segment, §3). The segment contains:
+- line 16, an organizational heading;
+- line 17, sentence 1: the recommendation, recorded;
+- line 17, sentence 2: outcome evidence (pyelonephritis incidence 20-35% → 1-4%), left unrecorded (§2);
+- line 17, sentence 3: "ACOG and IDSA provide concordant recommendations". It attributes the recommendation to two more bodies without adding content, so it is left unrecorded and named in R001's note;
+- line 18, blank.
+
+**R001 (new).**
+- Statement: the verbatim first sentence, keeping the USPSTF attribution and grade.
+- Modality: `recommended`, cue "recommendation" (not in the §4 table; closest "recommend(s/ed)"; reported).
+- `actionTiming` "at the first prenatal visit"; no conditions ("universal" is the plan's whole population).
+
+This is the same treatment as the attributed IDSA recommendation at line 44 (R010, recommended, cue "recommends", attribution kept in the statement).
+
+**Screening occurrences in source order (§8.2).**
+
+| Line | Record | What it states | Relation | Why not `restates` |
+|---|---|---|---|---|
+| 17 | R001 | USPSTF Grade B recommendation: universal screening with urine culture at the first prenatal visit (recommended) | first occurrence | — |
+| 34 | R002 | plan's "should": screen for ASB with urine culture at the first prenatal visit, optimally 12–16 weeks or at initial presentation if later | `refines` R001 | adds the target (ASB), the 12–16 week preference and the late-presentation fallback |
+| 34 | R003 | "must use quantitative urine culture … clean-catch midstream" | `refines` R002 (unchanged) | adds the method (required) |
+| 149 | R026 | "Universal screening at first prenatal visit" (mitigation list, instructed) | `refines` R001 (was old R001, now R002) | modality differs (instructed vs recommended) and it omits the urine-culture method. It repeats line 17's wording "universal screening … at the first prenatal visit", so it is linked to the first occurrence. |
+
+Distinct records rise by one, as the source-order analysis requires: no occurrence is fully covered by an earlier one with the same modality.
+
+### 13.4 F2: line 511, avoidance and restriction on use
+
+Source: "- Avoid when possible: TMP-SMX, Nitrofurantoin (use only if no alternatives)" under "First Trimester:" (line 508).
+
+The line is split (§5.1) into two agents × two modalities, all in G30 with the shared citation 508 "First Trimester":
+
+| Record | Modality (cue) | Conditions | Logic |
+|---|---|---|---|
+| R133 avoid TMP-SMX when possible | discouraged ("Avoid") | c1 first trimester | `c1` |
+| R134 avoid nitrofurantoin when possible | discouraged ("Avoid") | c1 first trimester | `c1` |
+| R135 permissible use of TMP-SMX | permitted ("only if") | c1 first trimester; c2 alternatives available (exclusion) | qualifier-scope (structural): parenthetical covers both agents `c1 and not c2` / covers nitrofurantoin only `c1` |
+| R136 nitrofurantoin may be used only if no alternatives | permitted ("only if") | c1 first trimester; c2 alternatives available (exclusion) | `c1 and not c2` |
+
+**Why these records.**
+- **"Avoid when possible" is kept as worded** on both agents and carries only the trimester. The source gives no condition for "when possible", and the absence of alternatives is never a reason to avoid.
+- **The parenthetical** states when use is permissible: a different modality from "Avoid", so separate records.
+- **Nitrofurantoin.** The parenthetical directly follows "Nitrofurantoin", so it restricts nitrofurantoin in every reading (§5.1 rule 2).
+- **TMP-SMX.** Whether the restriction also reaches TMP-SMX is open (§5.1 rule 3). R135 therefore carries the open scope as a structural qualifier-scope ambiguity (§5.1 rule 4). Under the second reading R135 carries the trimester alone: the line places no alternatives condition on TMP-SMX use, and the avoidance R133 is its only constraint.
+- **Modality.** "use only if" is not a §4 cue. The closest listed synonym is "acceptable", as in R038 ("Acceptable in first/second trimester only if no alternatives", permitted). The body's R043/R044 ("Use ONLY if …") are `instructed`; §13.14 flags this difference for review.
+- **Relations.**
+  - R133 refines R045 (line 196).
+  - R136 refines R043 (line 195).
+  - R135 → R044 holds in the first reading only, so it is described in R135's ambiguity, not recorded (§9).
+  - R134 has no body counterpart worded "avoid … when possible".
+
+**Polarity, trimester fixed (first trimester true).** Evaluated by machine from the records' logic:
+
+| Record | Modality | Reading | Logic | Alternatives available | No alternatives |
+|---|---|---|---|---|---|
+| R133 | discouraged | definitive | `c1` | applies | applies |
+| R134 | discouraged | definitive | `c1` | applies | applies |
+| R135 | permitted | the parenthetical covers TMP-SMX and nitrofurantoin | `c1 and not c2` | does not apply | applies |
+| R135 | permitted | the parenthetical covers nitrofurantoin only | `c1` | applies | applies |
+| R136 | permitted | definitive | `c1 and not c2` | does not apply | applies |
+
+How the representation keeps the distinctions:
+- With alternatives available, use is not permitted for nitrofurantoin in any reading, nor for TMP-SMX under the first reading.
+- With no alternatives, use is permitted.
+- The avoidance is the same in both columns: absence of alternatives is never a trigger to avoid.
+- The second reading of R135 keeps TMP-SMX use free of an alternatives condition.
+
+**Pattern effect.**
+- R136: `exclusions-contraindications` and `conjunctions-alternatives` (definitive).
+- R135: both are reading-dependent.
+- R133/R134: `temporal-conditions` only.
+- Old R132's text-only qualifier-scope ambiguity is gone; R133's conditions do not change by reading.
+
+### 13.5 F3: line 421 and the parenthetical audit
+
+**R121 (old R120).**
+- c7 complex medical comorbidities;
+- c8 diabetes;
+- c9 renal disease;
+- c1–c6 unchanged.
+
+One structural enumeration ambiguity, six readings: the outer list (any/all, unchanged) crossed with the inner parenthetical:
+- **illustrative:** the category is the criterion, `c7`;
+- **defining, both needed:** `(c8 and c9)`;
+- **defining, either suffices:** `(c8 or c9)`.
+
+The category and its named findings never appear in the same reading, so neither becomes a concurrent mandatory criterion. This follows the accepted line-250 treatment in R065 (old R064: together / either / examples) and the K1b.2 F5 repair (nested combination kept open inside one structural ambiguity). No reading is preferred.
+
+**Audit of analogous parentheticals, slashes and inner lists** (every analyzed line with a parenthetical or slash that carries a condition):
+
+| Line | Text | Classification | Treatment |
+|---|---|---|---|
+| 67 | "Dysuria (painful urination)" | gloss of one finding | one condition (unchanged) |
+| 72, 497 | "(no fever, no flank pain)" | distinct findings defining "systemic signs" | separate negated conditions (unchanged) |
+| 78 | "≥38.0°C (100.4°F)" | threshold parameter (unit equivalent) | one condition (unchanged) |
+| 176, 205, 517, 521 | "(38-42 weeks …)", "(Before 38 Weeks)" | threshold / parameter of a period | one condition (unchanged) |
+| 178 | "first/second trimester" | alternative values of one attribute | one condition (unchanged) |
+| 250 | "Clinical improvement (decreased flank pain, stable vital signs)" | unresolved combination: examples or defining | three readings (accepted; unchanged) |
+| 295 | "Persistent bacteriuria (non-negative culture)" | gloss of one finding | one condition (unchanged) |
+| 329 | "each trimester (second and third trimester)" | parameter of the action's timing | actionTiming (unchanged) |
+| 390, 391 | "(HR >100 bpm)", "(SBP <90 mmHg)" | thresholds | one condition each (unchanged) |
+| 392, 412, 425 | "X or Y" inside a list item | distinct findings with a stated "or" | separate conditions, inner `or` (unchanged) |
+| 395 | "Inability to tolerate oral intake (severe nausea/vomiting)" | gloss of one finding: states its manifestation; not a list of members of a category | one condition (unchanged; review question §13.14) |
+| 404, 405 | "renal or perinephric abscess", "urinary tract obstruction" | alternative values of one attribute (location) | one condition (unchanged) |
+| **411** | "Multi-drug resistant organisms (ESBL, carbapenem-resistant)" | **unresolved combination: a category followed by a list of two distinct kinds, the same structure as 421** | **repaired: R120 c3 category, c4 ESBL, c5 carbapenem-resistant; inner illustrative / both / either crossed with outer any/all (6 readings)** |
+| 414 | "Unusual or atypical organisms" | two near-synonymous descriptors of one finding | one condition (unchanged) |
+| **421** | "Complex medical comorbidities (diabetes, renal disease)" | unresolved combination (F3) | repaired as above |
+| 502 | "flank pain/CVA tenderness" | slash: `or`/`and` open | readings (unchanged) |
+| 511 | "TMP-SMX, Nitrofurantoin" | two agents | split (F2) |
+
+Line 411 shows the same violation as F3: a category with a parenthetical list of distinct members, combined into one atom. It is repaired in the same way. Line 395 is a different structure (one finding and its manifestation), so it is not changed and is listed for review.
+
+### 13.6 F4: line 504 duration scope
+
+**R130 (old R129).**
+- Statement: "Acute pyelonephritis: the oral step ('then oral') of 'Action: Hospitalize, IV antibiotics, then oral for total 14 days'."
+  - Read without its quotation, it names only the oral step and makes no claim about duration.
+  - It is true under both readings: the 14-day total counts IV + oral, or the oral therapy only.
+- ActionTiming text: "'for total 14 days' (whether the total counts the IV antibiotics is open; see ambiguity)".
+- Refines-note to R025: "adds 'for total 14 days', whose scope is open".
+
+**R129 (old R128), the IV step.** The statement was already neutral. Both records' qualifier-scope description now reads: "Line 254 ('Total Duration: 14 Days IV + Oral') is a different statement about the step-down regimens and does not settle line 504." The earlier parenthetical "(as line 254 … states)" sat inside the description of the IV-inclusive reading and could be read as support for it.
+
+R128 (hospitalize) carries no duration.
+
+### 13.7 O1: line 161 heading
+
+The heading "Treatment of Asymptomatic Bacteriuria and Acute Cystitis" contains the word "and". That "and" joins the names of two topics the section treats. Three things must be kept apart:
+1. **A heading naming two topics.** The section is about both categories.
+2. **A patient-level conjunction.** A record applies only to a patient with both diagnoses.
+3. **A patient-level disjunction.** Either diagnosis suffices.
+
+The heading alone establishes neither 2 nor 3. The records therefore keep one `interpretation` condition with the heading's words, carried by position (§5.3, §11), and no new structural ambiguity is added across the 23 records.
+
+The corrected explanation is in the population note (R033, the record that carries it; it applies to every record with the "section topic, line 161" condition) and replaces the M1 wording (§10, marked superseded).
+
+### 13.8 Semantic changes (beyond renumbering)
+
+Machine comparison of each submitted record with its repaired counterpart:
+- the record is renumbered through the crosswalk;
+- matching is by source-location key, not ID;
+- fields are compared after the ID mapping.
+
+Of 146 submitted records, 133 differ only by renumbered IDs. Three records are new. The 13 changed records:
+
+| Repaired (submitted) | Fields | Change | Finding |
+|---|---|---|---|
+| R001 (new) | all | line-17 recommendation | F1 |
+| R002 (old R001) | relations, notes | `refines` R001; note no longer says 16–18 is excluded | F1 |
+| R026 (old R025) | relations, notes | `refines` R001 (was old R001 = line 34) | F1 |
+| R033 (old R032) | notes | heading-"and" explanation | O1 |
+| R006, R007 (old R005, R006) | statement | "Order: LOINC …" → "Item of 'Order the following tests:': LOINC …". The old wording presupposed the reading in which each code is a separately orderable test. | Audit E (same L3 class as F4) |
+| R100, R101 (old R099, R100) | statement | "urine culture monthly ('monthly or as symptoms warrant')" → "urine culture, 'monthly' term of 'Urine culture monthly or as symptoms warrant'" (and the 'as symptoms warrant' term). The old leading assertion presented each schedule as the instruction, although the alternatives reading is open (K1b.2 R175/R176 lesson). | Audit E (same L3 class as F4) |
+| R120 (old R119) | conditions, ambiguities | line 411 category + ESBL + carbapenem-resistant; 6 readings | F3 audit |
+| R121 (old R120) | conditions, ambiguities | line 421 category + diabetes + renal disease; 6 readings | F3 |
+| R129 (old R128) | ambiguities | description no longer leans on line 254 | F4 |
+| R130 (old R129) | statement, actionTiming, ambiguities, relations (note) | neutral oral-step statement and timing | F4 |
+| R133 (old R132) | ambiguities (removed), notes | avoidance only; the open scope moved to R135 | F2 |
+| R134 (old R133) | statement, notes, relations | avoidance only; `refines` R043 moved to R136 | F2 |
+| R135, R136 (new) | all | use restrictions | F2 |
+
+Coverage: `[16, 18]` excluded → analyzed. Groups: only G30's membership grew. Group notes changed by renumbering only.
+
+### 13.9 Current counts (repaired records)
+
+Checker summary, verbatim:
+
+```
+docs/superpowers/records/pathway-language/composition/artifacts/K1/records/UTI_Pregnancy_Care_Pathway.json: 149 records (149 not restating), 262 conditions, 34 groups, 12 records with modalitySource
+  record provenance: {'explicit': 147, 'unstated-clinical': 2}
+  condition provenance: {'explicit': 216, 'interpretation': 46}
+  patterns (records, certain): {'alternative-recommendations': 21, 'completion-of-earlier-actions': 14, 'conditional-follow-up': 8, 'conjunctions-alternatives': 54, 'dependent-decisions': 80, 'exclusions-contraindications': 18, 'missing-source-information': 2, 'multiple-indications': 5, 'other': 4, 'provider-judgment': 3, 'repeated-assessment': 10, 'required-prerequisites': 5, 'shared-evidence': 16, 'temporal-conditions': 85}
+  reading-dependent patterns (records): {'conjunctions-alternatives': 8, 'exclusions-contraindications': 1, 'multiple-indications': 9}
+  ambiguities by kind: {'enumeration (structural)': 16, 'modality': 2, 'qualifier-scope': 2, 'qualifier-scope (structural)': 4, 'reference': 10}
+RESULT: pass (0 problems)
+```
+
+Recomputed directly from both files:
+
+| Measure | Submitted (`5d33a64`) | Repaired |
+|---|---|---|
+| Records / distinct (not restating) | 146 / 146 | 149 / 149 |
+| Conditions (every reading / some readings only) | 254 (248 / 6) | 262 (249 / 13) |
+| Condition provenance | explicit 208, interpretation 46 | explicit 216, interpretation 46 |
+| Record provenance | explicit 144, unstated-clinical 2 | explicit 147, unstated-clinical 2 |
+| Groups / records with modalitySource | 34 / 12 | 34 / 12 |
+| Omission records | 2 | 2 |
+| Coverage analyzed / excluded lines | 355 / 230 | 358 / 227 |
+| Ambiguities (structural) | 34 (19) | 34 (20) |
+| Ambiguities by kind | enumeration (structural) 16, modality 2, qualifier-scope 3, qualifier-scope (structural) 3, reference 10 | enumeration (structural) 16, modality 2, qualifier-scope 2, qualifier-scope (structural) 4, reference 10 |
+| Relations | about 2, alternative-to 13, depends-on 107, exception-to 6, follows 8, refines 57, shares-evidence-with 9 | about 2, alternative-to 13, depends-on 107, exception-to 6, follows 8, refines 58, shares-evidence-with 9 |
+| Modalities | definitional 16, discouraged 14, instructed 74, not-required 1, permitted 15, recommended 14, required 10, unspecified 2 | definitional 16, discouraged 14, instructed 74, not-required 1, permitted 17, recommended 15, required 10, unspecified 2 |
+
+| Pattern | Definitive: submitted → repaired | Reading-dependent: submitted → repaired |
+|---|---|---|
+| multiple-indications | 5 → 5 | 9 → 9 |
+| conjunctions-alternatives | 53 → 54 | 7 → 8 |
+| required-prerequisites | 5 → 5 | 0 → 0 |
+| exclusions-contraindications | 17 → 18 | 0 → 1 |
+| mixed-evidence-scope | 0 → 0 | 0 → 0 |
+| shared-evidence | 16 → 16 | 0 → 0 |
+| dependent-decisions | 80 → 80 | 0 → 0 |
+| temporal-conditions | 82 → 85 | 0 → 0 |
+| provider-judgment | 3 → 3 | 0 → 0 |
+| conditional-follow-up | 8 → 8 | 0 → 0 |
+| repeated-assessment | 10 → 10 | 0 → 0 |
+| completion-of-earlier-actions | 14 → 14 | 0 → 0 |
+| alternative-recommendations | 21 → 21 | 0 → 0 |
+| conflicting-recommendations | 0 → 0 | 0 → 0 |
+| missing-source-information | 2 → 2 | 0 → 0 |
+| other | 4 → 4 | 0 → 0 |
+
+The reading-dependent column is never added into the definitive one. Changes: `temporal-conditions` +3 (R001 timing; R135/R136 trimester); `exclusions-contraindications` +1 definitive (R136) and +1 reading-dependent (R135); `conjunctions-alternatives` +1 definitive (R136) and +1 reading-dependent (R135).
+
+### 13.10 Cross-record regression audits (repaired IDs)
+
+**A. Mixed-content exclusions.** Every excluded segment was scanned for modal or instruction words. Each hit was then read in context:
+
+| Hit | Why the segment stays excluded |
+|---|---|
+| 14 "necessitating careful antibiotic selection" | population-level consequence of resistance data, no patient-level action; the instructions are at 191–212 |
+| 141–146 "Without treatment of ASB … if untreated" | progression statistics |
+| 217–222 "Reasons for admission" (need for IV hydration, monitoring for complications) | rationale for 216 (R056); adds no condition or action of its own |
+| 363 "Usually reversible with appropriate treatment" | outcome statement |
+| 383 "requiring ICU admission" | mortality statistic |
+| 467–481 "First-Line Oral Antibiotics", "Second-Line/Alternative Agents" | code-table labels (terminology) |
+| 541–546 "Recommendations", "Grade B recommendation", "Strong recommendation …" | reference titles and grades inside the reference list |
+| 585 "should be verified against current code sets" | program-level implementation statement, not patient-level (§2) |
+
+Only 16–18 contained an active recommendation (F1).
+
+**B. Restriction preservation.** Every analyzed occurrence of only if / unless / except / avoid / contraindicated / no alternatives / no appropriate / when possible / not recommended / discontinue was mapped to its records:
+
+| Line | Wording | Where it survives in structure |
+|---|---|---|
+| 175–177 | CRITICAL CONTRAINDICATIONS, Avoid | R036 c3 at term, R037 c3 G6PD (exclusion, positive in a discouraged record); modality ambiguity |
+| 178 | only if no alternatives | R038 c4 alternatives available, `not c4` |
+| 195 | ONLY if no appropriate alternatives | R043/R044 c3, `not c3` |
+| 196 | Avoid … when possible | R045 c2 first trimester (exclusion); "when possible" in the statement |
+| 205 | AVOID at term | R050/R051 c3 (exclusion) |
+| 210, 211 | NOT recommended, Avoid | R052, R054 (no condition: the plan's population) |
+| 229 | Avoid peripartum | R058 c2 (exclusion) |
+| 262 | only if culture-directed and no alternatives | R069 c2 prerequisite, c3 `not c3` in both readings |
+| 263 | Avoid in first trimester and at term | R070/R071 c2 (exclusion) |
+| 315 | Discontinue at 38 weeks (avoid at term) | R097 actionTiming; "(avoid at term)" is the stated reason |
+| 342 | Avoid holding urine | education content (R114) |
+| 511 | Avoid when possible; use only if no alternatives | R133–R136 (§13.4) |
+| 524 | AVOID | R144/R145 |
+
+No other restriction is present only in prose.
+
+**C. Polarity.** Every negated condition was checked against its action:
+- In permissions and instructions, the absence of alternatives (R038, R043, R044, R069, R136; R135 in one reading) and the absence of symptoms or signs (R013, R014, R018, R123, R125) are exclusions with `not`.
+- In discouraged records, the condition that makes the avoidance apply is a positive exclusion (R036, R037, R045, R050, R051, R058, R070, R071).
+- No missing-evidence state is recorded as `not X`.
+- The waiver R081 is `not-required`.
+
+An independent assertion checks that no prohibition-type exclusion is negated and no other exclusion is left positive.
+
+*Observation, not changed:* the summary avoid records R133, R134, R144 and R145 carry their heading period (508 "First Trimester", 521 "At Term (38-42 Weeks)") as an **indication**. The body records R045 and R050/R051 cite the period from the item or lead-in as an **exclusion**. The logic is positive either way, so no reading changes. Only `exclusions-contraindications` differs, which keeps these records out of that pattern. This was the submitted treatment, was not raised by the review, and is not the polarity defect of F2, so it is reported for review (§13.14) rather than repaired.
+
+**D. Nested enumerations.** §13.5. Only line 411 needed the F3 repair.
+
+**E. Statement neutrality.** Each statement of the 34 records carrying an ambiguity was read without notes or quotation, against every reading:
+- R130 was rewritten (F4).
+- R006/R007 and R100/R101 were rewritten (§13.8).
+- The others hold in every reading. Enumeration statements list the items with semicolons. R053 "Use 5-7 day courses." is true in both readings. R070/R071 name only the period. R094 "continue for remainder of pregnancy" keeps "Continue". R046/R138, R079 and R088 quote the undefined term. R135 states that the scope is open.
+
+**F. Timing scope.** Durations and intervals on coordinated or sequential actions were reviewed:
+- 83 "initially / then" (R024/R025): per action.
+- 254 "Total Duration: 14 Days IV + Oral" (R066–R068): stated on the heading.
+- 259–263 (R069–R071): the 14-day total is described in the qualifier-scope ambiguity, not attached.
+- 311 (R094/R095): separate modalities.
+- 322 (R100/R101): split.
+- 504 (R128–R130): F4.
+- 231–233 (R059): one combined regimen with per-component intervals.
+
+No other timing is attached to a coordinated action whose scope is open.
+
+**G. Referential integrity.** IDs are assigned from source-location keys, and relation targets are resolved from the same keys. After generation, a source-derived check locates records by line, not ID, and confirms the expected target lines:
+- 17 ← 34 (refines);
+- 17 ← 149 (refines);
+- 60 ← 62 (depends-on);
+- 65 ← 73 (depends-on);
+- 195 ← 511 (nitrofurantoin restriction);
+- 295 ← 298–301;
+- every `follows` pair against a source-derived allow-list.
+
+The structural assertion confirms there are no stale or unknown IDs in any note, description or relation. The 13 changed records and 133 renumbered records are listed in §13.8.
+
+**H. Change isolation.** See §13.8. Mechanical renumbering touched 133 records (IDs in their relations, notes and descriptions only). Substantive changes touched 13 records, 3 new records, 1 coverage segment and 1 group's membership. Every substantive change maps to F1, F2, F3 (including the line-411 instance), F4, O1 or audit E.
+
+### 13.11 Targeted fault verification
+
+Each fault was applied to a temporary copy in the scratch directory, then checked with the locked `check-records.py` (unmodified) and with the source-derived specification. The specification locates records by source line and evaluates their logic. No temporary copy remains.
+
+| # | Mutation | Checker | Source-based assertion | Manual |
+|---|---|---|---|---|
+| 1 | re-exclude the line-17 recommendation (segment 16-18 back to rationale-evidence, record removed, links dropped) | no | yes (R1; R5) | no |
+| 2 | line-34 screening link to the line-17 occurrence lost after renumbering (refines removed) | no | yes (R1; R5) | no |
+| 3 | drop the no-alternatives condition from the nitrofurantoin use record | no | yes (R2) | no |
+| 4 | reverse its polarity (use when alternatives are available) | no | yes (R2) | no |
+| 5 | TMP-SMX restriction definitive in every reading | yes (E-AMBIG) | yes (R2) | no |
+| 6 | nitrofurantoin restriction removed from a reading (nitrofurantoin use record given the TMP-SMX readings) | no | yes (R2) | no |
+| 7 | diabetes and renal disease collapsed back into one criterion | yes (E-AMBIG) | yes (R3) | no |
+| 8 | category-only (illustrative) reading dropped at line 421 | yes (E-LOGIC) | yes (R3) | no |
+| 9 | an outer consultation-list reading dropped at line 421 (the all-indications readings) | yes (E-PATTERN) | yes (R3) | no |
+| 10 | original R129 duration assertion reintroduced | no | yes (R4) | no |
+| 11 | stale relationship to a valid but wrong id (line-34 refines -> UTI-R003, the line-38 order) | no | yes (R1; R5) | no |
+| — | unmodified repaired copy | pass | pass | — |
+
+Four faults are caught by the locked checker (5, 7, 8, 9). All 11 are caught by the source-based semantic checks. Those checks were written by the executor from the source and protocol: they are not an independent review and do not replace one. The 18 checks of the submission (§11), re-run inside the same specification, still pass on the repaired file.
+
+### 13.12 Verification
+
+| Check (EXECUTE §6) | Result |
+|---|---|
+| `check-records.py --corpus-hashes` | 10 OK |
+| `check-records.py` repaired UTI records | pass (0 problems) |
+| `check-records.py` GBS, THY, GDM records (unchanged) | pass, pass, pass |
+| `check-records.py --self-test` | 89/89 |
+| `check-batches.py --controls` UTI records | output below |
+| `check-batches.py` | 0 errors |
+| `check-batches.py --next` | `review K1b.3` |
+| `check-batches.py --scope K1b.3 2e65030c… HEAD` | 0 errors; re-run after commit |
+| `python3 $K/check-pack.py` | 0 errors |
+| `node $K/artifacts/K0/check-protected.js` | 450 protected files; 0 problems |
+| `git diff --check`; `bash .github/scripts/ppl-whitespace.sh` | clean; PASS |
+
+```
+PASS: unmodified copy (positive): exit 0, codes []
+PASS: wrong document hash: exit 1, codes ['E-HASH'], expected E-HASH
+PASS: excerpt not at its lines: exit 1, codes ['E-EXCERPT'], expected E-EXCERPT
+PASS: coverage short of the last line: exit 1, codes ['E-COVER'], expected E-COVER
+PASS: pattern not supported by the record: exit 1, codes ['E-PATTERN'], expected E-PATTERN
+PASS: definitive logic beside structural readings: exit 1, codes ['E-AMBIG'], expected E-AMBIG
+PASS: shared group condition dropped: exit 1, codes ['E-GROUP'], expected E-GROUP
+PASS: modality evidence removed: exit 1, codes ['E-CUE'], expected E-CUE
+controls: all applicable controls behaved as intended
+```
+
+### 13.13 Source grounding of each claim added in this repair
+
+| Claim | Source |
+|---|---|
+| line 17 states a recommendation with action, method and time | 17: "issues a Grade B recommendation for universal screening with urine culture at the first prenatal visit" |
+| outcome sentence and concordance sentence add no action | 17: "This is based on evidence that treating … reduces pyelonephritis incidence from 20-35% to 1-4%." / "… provide concordant recommendations." |
+| line 34 adds the target, the preference and the fallback | 34: "for asymptomatic bacteriuria", "optimally at 12-16 weeks gestation or at initial presentation if later" |
+| line 149 repeats line 17's wording | 149: "Universal screening at first prenatal visit" |
+| line 511 is under the first-trimester heading | 508: "First Trimester:" |
+| the parenthetical directly follows nitrofurantoin | 511: "Nitrofurantoin (use only if no alternatives)" |
+| line 421 is a category with two named findings | 421: "Complex medical comorbidities (diabetes, renal disease)" |
+| line 411 has the same structure | 411: "Multi-drug resistant organisms (ESBL, carbapenem-resistant)" |
+| line 395's parenthetical is not a member list | 395: "Inability to tolerate oral intake (severe nausea/vomiting)" |
+| line 254 is a different statement | 254: "Oral Step-Down Regimens (Total Duration: 14 Days IV + Oral)" |
+| line 161 contains "and" | 161: "Treatment of Asymptomatic Bacteriuria and Acute Cystitis" |
+
+### 13.14 Remaining limitations and review questions
+
+1. **R135 second reading.** Under the reading in which the parenthetical covers nitrofurantoin only, R135 carries the trimester alone and its statement says the scope is open. A reviewer may prefer that the TMP-SMX use restriction be described rather than recorded in that reading. The protocol has no device for a record that exists in one reading only; the structural qualifier-scope is the closest form §5.1 rule 4 provides.
+2. **Modality of R135/R136.** These are `permitted` (cue "only if", closest "acceptable", as R038). The body's "Use ONLY if" records R043/R044 and R069 are `instructed`. Both are defensible. The choice affects only modality counts.
+3. **Line 395** is kept as one condition (§13.5).
+4. **Summary avoid records** R133, R134, R144 and R145 carry the heading period as an indication, not an exclusion (§13.10 C). Unchanged.
+5. **R001's cue** "recommendation" and R135/R136's "only if" are outside the §4 table (reported).
+6. **Line 411** was repaired as an additional instance of the F3 violation. Line 414 "Unusual or atypical organisms" is kept as one condition.
+7. **The semantic checks** in §13.11 are the executor's own. Independent review remains required.
+
+No method limitation was triggered and no `D-K1b-n` is raised.
+
+### 13.15 Handoff
+
+Independent re-review of K1b.3 under K1b/REVIEW.md. K1b.4–K1b.8 stay queued. The TRACKER row is set to in-review, and the log records the repair submission.
