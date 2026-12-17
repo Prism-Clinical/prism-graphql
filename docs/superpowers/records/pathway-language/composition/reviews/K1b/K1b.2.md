@@ -67,3 +67,61 @@ Reran K1b EXECUTE §6 from the repository root. Ten corpus pins verified, includ
 Submitted counts reproduce 154 records, 138 distinct, 277 conditions, 33 groups and 210 dependency edges from 81 consumers. The checker measures the submitted encoding. It cannot settle the findings above. No complete second extraction, replay of all scratch mutations, clinical validation or runtime suite. K1b.3 stays queued.
 
 **Verdict — changes-requested**
+
+## Independent re-review — 2026-12-17
+
+Completed repair at fetched tip `842c318ec3a4c18c96b2e9436cf919856d8df447`, claim `12ce1e9`, base `5ca4fb47f1d4595d33cddf0ca947ffc9733e1200`. Inspected the three changed files linked above (records, artifact §13 and batch tracker), pinned source, inventory, protocol and schema. IDs below are current.
+
+### Remaining finding
+
+**F1 — blocking, statement neutrality only.** Compare source lines 294–297 with R175.statement and R176.statement (JSON lines 8595 and 8650), their ambiguity descriptions and artifact §13.3. Read just the two statements. They assert “GDMA2: requires insulin” and “GDMA2: requires oral hypoglycemic agents” before quoting the full disjunction in parentheses. Even on the treatment reading, the oral option alone satisfies the source wording but contradicts the first assertion, and conversely for insulin. On the criterion-only reading neither is a separate directive. A parenthetical quote cannot fix the two independent assertions. Protocol §9 and L3 require a neutral statement in every reading.
+
+Keep the two records distinguishable by labelling the term each tracks and quoting the intact bullet, e.g. `GDMA2, insulin term in “Requires insulin or oral hypoglycemic agents”` and the equivalent oral-agent label. In both descriptions replace “preceding record” with R174 for the class readings and c4/c5. In R176 the preceding record is R175, which has no c4/c5. Update §13.3 and the repair note. Preserve IDs, readings, conditions, relations, patterns and counts. Verify that neither statement alone makes either agent mandatory. No clinical or owner decision required.
+
+### Repairs checked
+
+- **F1 relationships resolved.** R173/175/176 carry no unconditional class or alternative edges. The management-only edges are described in their ambiguities. R167/168 retain the population of the counseling itself at 273. R170/171 preserve the content versus directive readings and R171 no longer asserts unconditional T2DM dependencies.
+- **F2 resolved.** G33 covers R213–215 with the positive decline guard at 366. The two excluded lines 367–368 give a property and outcome statistic. The rationale-evidence code is defensible. Coverage remains complete.
+- **F3 resolved.** R164/165 consume Normal through R160/218 without duplicate follow-up. R019–021 use the institutional threshold once. R018 preserves the missing comparison, so this does not establish how equality is treated. R021 still follows the separate diagnostic test. R049 retains its independent inputs.
+- **F4 resolved.** R155/156 in G35 retain the open schedule without inventing an actor. R157 retains one encouragement instruction. I accept the two links as the disclosed interpretation of the entry, not as separate timing rules.
+- **F5 resolved.** R204 keeps the window in every reading and separates the two prerequisites at 357. Its four expressions preserve both inner connectives under both outer readings. The earlier optimization relation remains unchanged.
+
+### New sample
+
+```text
+python3 -I docs/superpowers/records/pathway-language/composition/K1b/check-batches.py --sample docs/superpowers/records/pathway-language/composition/artifacts/K1/records/gestational-diabetes-care-plan.json 842c318ec3a4c18c96b2e9436cf919856d8df447
+sample seed 842c318ec3a4c18c96b2e9436cf919856d8df447 from gestational-diabetes-care-plan.json (155 records)
+records: GDM-R003, GDM-R011, GDM-R025, GDM-R027, GDM-R037, GDM-R051, GDM-R167, GDM-R189, GDM-R198, GDM-R210
+analyzed segments (source-to-record): [[294, 297], [344, 358], [374, 381]]
+excluded segments: [[1, 13], [298, 299]]
+```
+
+Sampled records pass citation, neutral wording, split and grouping, polarity, role, scope, timing, provenance, modality, relations and pattern checks.
+
+| Record | Lines | Basis |
+|---|---|---|
+| R003 | 103–105 | Prevention goal preserves strict weight target, timing and other subject. |
+| R011 | 124–126 | Completion goal preserves test and postpartum window. |
+| R025 | 164 | Single activity prescription with weekly amount. |
+| R027 | 166 | Separate walking instruction in G07 with meal anchor. |
+| R037 | 178–180 | G09 retains interpreted context, count windows and open connective and anchor. |
+| R051 | 205 | Class guard positive and unless guard negated. |
+| R167 | 273–275 | G22 retains judgment, inclusive BMI threshold and interpreted counseling population. |
+| R189 | 333–334 | Earlier branch inherits both guards and preserves both slash readings. |
+| R198 | 338–342 | Consideration under poor control remains judgment. |
+| R210 | 362 | Separate basal option in G32 linked to R208. |
+
+- 294–297 maps glucose comparisons, medication bullet and persistent percentage criterion to R174, with the two terms in R175/176. Coverage present, F1 above.
+- 344–358 maps all five table rows in order to R199–203 and the earlier window with four listed reasons to R204. Pass.
+- 374–381 maps the test and window to R217, three categories with AND/OR/OR to R218–220, and long-term recurrence with open scope to R221. Pass.
+- Exclusions pass for metadata 1–13 and class code 298–299. Also checked terminology 14–86, class code 292–293, newly excluded 367–368, bibliography 382–417 and end banner 418–420.
+
+### Targeted review and verification
+
+I mapped old IDs 1–88 unchanged and 90–154 by adding 67, translating references before comparing each surviving JSON object against `1afae8b`. The 136 unchanged and 17 changed survivors match §13.8, plus the split of R089. No unrelated difference found. The prior targeted checks carry over for unchanged text. Of the twelve structural ambiguities R037/048/072/172/174/177/180/185/189/204/214/221 only R204 changed logic. R051 and R172 retain negative guard polarity. All 55 interpretation conditions, six omissions R018/038/050/066/070/178, 45 other records and the previously reviewed potential conflicts remain unchanged in substance. No new private label or definitive conflict.
+
+Reran EXECUTE §6. All ten source pins and classifications, GDM, GBS and THY pass. Self-tests 89/89. Unmodified copy passes and each negative control reports its expected code (E-HASH, E-EXCERPT, E-COVER, E-PATTERN, E-AMBIG, E-GROUP with E-PATTERN, E-CUE). Batch pack, method lock, three-file scope, Composition pack, 450 protected inputs, diff and 625-file whitespace checks pass. Counts reconcile to 155 records, 139 distinct, 278 conditions, 35 groups, 202 dependencies across 77 consumers, six follow-ups, nine alternative edges and 99 refinements. Reading-dependent pattern totals remain 5/3/2 for multiple indications, conjunctions and exclusions.
+
+No complete second extraction, replay of the executor's 21 scratch mutations, runtime suite or clinical validation. K1b.3 stays queued.
+
+**Verdict — changes-requested**
