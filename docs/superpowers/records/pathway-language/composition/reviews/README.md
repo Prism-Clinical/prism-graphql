@@ -37,3 +37,5 @@ Independent review records under [REVIEW.md](../REVIEW.md): `PLAN.md` for the pl
 [K1b.2 Gestational diabetes](K1b/K1b.2.md) — 2026-12-17, accepted at `7430e79` after repair 2. K1b.3 ready.
 
 [K1b.3 UTI](K1b/K1b.3.md) — 2026-12-17, changes-requested at `5d33a64`, F1–F4 and optional O1.
+
+[K1b.3 UTI](K1b/K1b.3.md) — 2026-12-17, repair 1 re-review at `10703b4`, changes-requested for F2.

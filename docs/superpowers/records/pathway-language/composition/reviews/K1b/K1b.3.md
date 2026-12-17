@@ -55,3 +55,63 @@ From the repository root with K and J above, all mechanical checks passed:
 No independent full re-extraction, recreation of the executor’s temporary mutations, package tests or clinical adjudication. No method change requested. K1b.4 remains queued.
 
 **Verdict — changes-requested**
+
+## 2026-12-17 — independent re-review of repair 1
+
+Fetched completed extraction `10703b4524eca8b1fd5b53b731ac0dbcc7f316c3`, claim `9792e95`, base `2e65030c8048462b596f88363f1e35d550ece84c`. Inspected the tracker, records and artifact diff, the UTI source, locked protocol, first review and batch rules. IDs below are repaired IDs.
+
+### Disposition of earlier findings
+
+- **F1 resolved.** Lines 16–18 are analyzed. R001 preserves the attribution, screening method and timing at 17. R002 and R026 refine R001, and R003 retains its method link to R002.
+- **F2 partially resolved, still blocking.** R133/R134 preserve avoidance independently of alternatives. The negated exclusion is present in R136 and in R135’s joint-scope reading. The remaining defect is described below.
+- **F3 resolved.** R120 at 411 and R121 at 421 each cross two outer combinations with three inner readings. The category-only, both and either branches use separate atoms, preserving the unrelated terms. At 395 accepting the parenthetical as a description of the oral-intake issue is defensible. The source does not separately direct admission on each symptom.
+- **F4 resolved.** R130 labels the oral step within the intact wording and leaves timing scope open. R129/R130 retain both readings. The added statement edits at R006/007 and R100/101 also preserve the alternatives.
+- **O1 resolved.** R033 and the repair explanation distinguish a topic heading from a patient-level connective.
+
+### F2 remaining — blocking, an absent restriction becomes permission
+
+Compare UTI 508–511 with R135 and R136, especially R135.modality, R135.ambiguities[0].readings[1], artifact §§13.4 and 13.14. Protocol §§2, 4, 6.1, 9 and 11 require source-grounded force and forbid adding an action in a reading.
+
+Reproduction using the submitted fields, with the trimester true and alternatives available, then absent:
+
+| Record and scope | Logic | Applies with alternatives | Applies without |
+|---|---|---|---|
+| R135 both agents | c1 and not c2 | no | yes |
+| R135 nitrofurantoin only | c1 | yes | yes |
+| R136 both readings | c1 and not c2 | no | yes |
+
+R135 is explicitly marked `permitted`. Under the second reading the parenthetical says nothing about TMP-SMX. Yet selecting applicable permissions returns TMP-SMX even with alternatives available. R133 remains discouraged. The prose acknowledging uncertainty cannot undo this extra permission. Also, “only if” states a necessary condition. Its satisfaction alone does not establish permission. Compare R043/044 and R069 with R038, whose text actually says “Acceptable”. The statement in §13.4 that use is permitted when alternatives are absent overstates what the table proves.
+
+Preserve both avoidance statements and the scope of the restriction. Demonstrate that the narrow reading contributes **no** TMP-SMX use instruction or permission from this parenthetical, and that meeting a necessary condition never by itself grants permission. Check §§13.4 and 13.14 against the repaired data. Simply substituting another affirmative modality on the same trimester-only branch would repeat the defect. If the locked method cannot express the difference, follow K1b/EXECUTE §7 and README §7 with a minimal blocker submission and impact analysis. Do not approximate, invent an empty reading or change the method in this batch. This completed submission did not request blocker confirmation. No K1a invalidation or owner decision in this round.
+
+**Optional O2.** Explain the difference between the heading-period roles in R133/134 and R144/145 and the avoidance roles in R045 and R050/051 in the polarity audit. The effective period is preserved. The distinction affects exclusion counts. Apply one stated protocol rationale, without treating every discouraged action as a prohibition.
+
+### Reproduction and sample
+
+```text
+K=docs/superpowers/records/pathway-language/composition
+J=$K/artifacts/K1/records/UTI_Pregnancy_Care_Pathway.json
+python3 -I $K/K1b/check-batches.py --sample $J 10703b4524eca8b1fd5b53b731ac0dbcc7f316c3
+sample seed 10703b4524eca8b1fd5b53b731ac0dbcc7f316c3 from UTI_Pregnancy_Care_Pathway.json (149 records)
+records: UTI-R002, UTI-R024, UTI-R035, UTI-R045, UTI-R060, UTI-R071, UTI-R082, UTI-R113, UTI-R142, UTI-R146
+analyzed segments (source-to-record): [[148, 156], [157, 216], [482, 536]]
+excluded segments: [[1, 2], [429, 481]]
+```
+
+Record checks of excerpts, split, cue, scope, polarity, timing, provenance, patterns and links:
+
+- R002 screening at 34 and R024 initial inpatient treatment at 83 pass. R035 retains outpatient and positional topic conditions. R045 preserves the avoidance at 196 (see O2).
+- R060 monitoring follows R059. R071 preserves the term period and the open step-down scope. R082 retains its GBS heading and interpreted link. R113 keeps the education item with its time anchor. These pass.
+- R142 retains the term heading and first choice. R146 keeps the independently sufficient arm and the open remainder. Both pass.
+
+Source to records:
+
+- 148–156 maps the seven mitigation items in order to R026–032. 157–216 maps regimen blocks 165–169, 171–178, 180–183 and 185–189 to R033–034, R035–038, R039 and R040. Trimester blocks 193–207 map to R041–051, principles 209–212 to R052–055, admission 216 to R056. All present.
+- 482–536 maps 488–492 to R123–124, 494–498 to R125–126, 500–504 to R127–130, 508–511 to R131–136 (F2), 513–515 to R137–138, 517–519 to R139–141, 521–524 to R142–145, 526–530 to R146 and 532–535 to R147–149.
+- Excluded 1–2 is the title and 429–481 is coding reference. Earlier checks of remaining exclusions, including 217–222 and 346–369, still apply. The previously missed screening segment is now analyzed.
+
+Independent comparison normalized UTI-prefixed IDs only, preserving GBS and GDM references. All 34 groups agree after mapping. The 13 changed old records map to R002, 006, 007, 026, 033, 100, 101, 120, 121, 129, 130, 133 and 134. The other 133 match. R001, R135 and R136 are new. Earlier targeted checks of unchanged structural ambiguities, interpreted conditions, omissions, other labels and potential conflicts stand. No new definite conflict inferred.
+
+At target, batch scope from 2e65030c passed for three files. Repeated the first review's corpus hash check, all four record checks, 89/89 checker self-tests, positive and seven negative batch controls, batch and pack checks, protected inputs (450), diff whitespace from base and repository whitespace (628 files). All passed. Reproduced 149 distinct records, 262 conditions (216 explicit, 46 interpreted), 34 groups and 34 ambiguities (20 structural). No full second extraction, executor fault-script rerun, package testing or clinical adjudication. K1b.4 remains queued.
+
+**Verdict — changes-requested**
