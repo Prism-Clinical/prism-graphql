@@ -9,6 +9,12 @@ Usage:
 Exit 0: valid. Exit 1: invalid input (every problem is printed as
 "<CODE> <path>: <message>", then a RESULT line). Exit 2: usage or I/O error.
 
+Two record formats are accepted: `k1-records/2` (PROTOCOL r2, validated by
+the r2 rules unchanged) and `k1-records/3` (PROTOCOL r3: reading existence
+markers `absent` / `unconditional`, role independent of polarity, E-POLARITY,
+necessity qualifiers are not modality cues). A document's `schema` selects the
+rules; an r2 document is never validated or derived under r3 semantics.
+
 This checker verifies MECHANICAL invariants only (records.schema.md §8):
 shape and types, enums, citations (hash, line range, excerpt), coverage,
 references, groups and shared conditions, readings of structural ambiguity,
@@ -35,6 +41,8 @@ DEFAULT_CORPUS = HERE.parents[2] / "corpus"
 DEFAULT_CLASSIFICATION = HERE / "corpus-classification.json"
 
 SCHEMA = "k1-records/2"
+SCHEMA3 = "k1-records/3"
+SCHEMAS = (SCHEMA, SCHEMA3)
 CLASS_SCHEMA = "k1-classification/1"
 CLASSES = {"care-plan source", "design discussion"}
 PROVENANCE = {"explicit", "interpretation", "unstated-clinical",
@@ -59,6 +67,11 @@ RELATIONS = {"restates", "refines", "exception-to", "alternative-to", "depends-o
 AMBIGUITY_KINDS = {"connective", "enumeration", "qualifier-scope", "temporal-anchor",
                    "reference", "modality"}
 STRUCTURAL_KINDS = {"connective", "enumeration"}  # always change how conditions combine
+ABSENT = ("absent",)  # tree of a reading under which the requirement does not exist (r3)
+EXISTENCE_KINDS = {"qualifier-scope", "reference"}  # r3: kinds whose readings may be absent/unconditional
+EXISTENCE_MARKERS = ("absent", "unconditional")     # r3 reading markers; each takes only `true`
+POSITIVE_EXCLUSION_MODALITY = {"prohibited", "discouraged", "not-required"}  # r3 E-POLARITY
+NECESSITY_WORDS = {"only", "if", "when", "unless", "provided", "except", "where", "whenever"}  # r3 E-CUE
 DISPOSITIONS = {"analyzed", "excluded"}
 EXCLUSION_REASONS = {"title-metadata", "background", "rationale-evidence",
                      "evidence-grading", "terminology-reference", "reference-list",
@@ -116,6 +129,7 @@ class Checker:
         self._seen = set()
         self._sources = {}
         self._manifest = None
+        self.v3 = False  # rules of the document being checked: True for k1-records/3
 
     def err(self, code, path, msg):
         if (code, path, msg) not in self._seen:
@@ -290,8 +304,9 @@ class Checker:
     def check_doc(self, doc, p="doc"):
         if not self.fields(doc, p, DOC_REQ):
             return
-        if doc.get("schema") != SCHEMA:
-            self.err("E-SCHEMA", f"{p}.schema", f"expected {SCHEMA!r}")
+        if doc.get("schema") not in SCHEMAS:
+            self.err("E-SCHEMA", f"{p}.schema", f"expected one of {list(SCHEMAS)!r}")
+        self.v3 = doc.get("schema") == SCHEMA3
         self.text(doc.get("protocol"), f"{p}.protocol")
         prefix = doc.get("idPrefix")
         if not (isinstance(prefix, str) and re.fullmatch(r"[A-Z][A-Z0-9]*", prefix)):
@@ -411,7 +426,7 @@ class Checker:
         mark = len(self.errors)
         info = {"ok": False, "path": p, "id": None, "start": None, "cite": None, "group": None,
                 "prov": None, "conds": {}, "readings": None, "rels": [], "patterns": None,
-                "dependent": None, "timing": False, "group_bad": False}
+                "dependent": None, "timing": False, "group_bad": False, "absent": False, "ambs": []}
         if not self.fields(r, p, REC_REQ, REC_OPT, nullable={"modalityCue"}):
             return info
         rid = r.get("id")
@@ -512,6 +527,11 @@ class Checker:
         elif self.text(cue, f"{p}.modalityCue", "E-CUE"):
             if mod_ok and mod in NO_CUE_MODALITY:
                 self.err("E-CUE", f"{p}.modalityCue", f"modality {mod!r} takes no cue")
+            cue_words = re.findall(r"[a-z]+", cue.lower())
+            if self.v3 and mod_ok and cue_words and all(w in NECESSITY_WORDS for w in cue_words):
+                self.err("E-CUE", f"{p}.modalityCue",
+                         f"{cue!r} is a necessity or condition qualifier, not a modality cue "
+                         "(PROTOCOL r3 §4); its condition is a prerequisite or another role")
             rx = cue_re(cue)
             hay = [h for h in (rec_excerpt, ms) if h]
             verified = rec_excerpt is not None and ("modalitySource" not in r or ms is not None)
@@ -551,6 +571,16 @@ class Checker:
                          "a record with a structural ambiguity carries its logic per reading only")
             elif structural:
                 info["readings"] = structural
+        if info["readings"]:
+            info["absent"] = any(t is ABSENT for t, _ in info["readings"])
+        if self.v3 and info["readings"]:
+            self.check_polarity(info["readings"], cmap, mod if mod_ok else None)
+        for a in r.get("ambiguities", []) if self.v3 and isinstance(r.get("ambiguities"), list) else []:
+            if isinstance(a, dict) and isinstance(a.get("readings"), list) \
+                    and all(isinstance(x, dict) for x in a["readings"]):
+                info["ambs"].append((a.get("kind"), norm(a["description"]) if isinstance(a.get("description"), str) else "",
+                                     [norm(x["text"]) if isinstance(x.get("text"), str) else "" for x in a["readings"]],
+                                     any(m in x for x in a["readings"] for m in EXISTENCE_MARKERS)))
         # patterns
         pats = r.get("patterns", [])
         if self.str_list(pats, f"{p}.patterns") is not None:
@@ -559,13 +589,26 @@ class Checker:
         if "readingDependentPatterns" in r:
             dp = r["readingDependentPatterns"]
             if self.str_list(dp, f"{p}.readingDependentPatterns", allow_empty=False) is not None:
-                if all(self.enum(x, DERIVED, f"{p}.readingDependentPatterns[{k}]", "E-ENUM-PATTERN")
-                       for k, x in enumerate(dp)):
+                if all(self.enum(x, PATTERNS if self.v3 else DERIVED, f"{p}.readingDependentPatterns[{k}]",
+                                 "E-ENUM-PATTERN") for k, x in enumerate(dp)):
                     info["dependent"] = set(dp)
         else:
             info["dependent"] = set()
+        # r3: analyst-assigned patterns are reading-dependent exactly when the requirement is absent
+        # under some reading (it cannot hold in a reading where the requirement does not exist)
+        if info["patterns"] is not None and info["dependent"] is not None:
+            for x in sorted(info["patterns"] & ANALYST_PATTERNS):
+                if info["absent"]:
+                    self.err("E-PATTERN", f"{p}.patterns",
+                             f"{x!r} cannot be certain: the requirement is absent under a reading "
+                             "(readingDependentPatterns)")
+            for x in sorted(info["dependent"] & ANALYST_PATTERNS):
+                if not info["absent"]:
+                    self.err("E-PATTERN", f"{p}.readingDependentPatterns",
+                             f"analyst-assigned {x!r} is reading-dependent only when the requirement is "
+                             "absent under a reading")
         other = r.get("other")
-        if info["patterns"] is not None and "other" in info["patterns"]:
+        if info["patterns"] is not None and "other" in info["patterns"] | (info["dependent"] or set()):
             if not isinstance(other, list) or not other:
                 self.err("E-OTHER", f"{p}.other", "pattern 'other' requires at least one described entry")
             else:
@@ -658,12 +701,35 @@ class Checker:
                 self.err("E-AMBIG", f"{ap}.readings", "expected a list of two or more readings")
                 continue
             texts, logics, parsed = [], [], []
+            markers_ok = True
             for j, x in enumerate(rd):
                 xp = f"{ap}.readings[{j}]"
-                if not self.fields(x, xp, {"text"}, {"logic"}):
+                if not self.fields(x, xp, {"text"}, {"logic", *EXISTENCE_MARKERS} if self.v3 else {"logic"}):
+                    markers_ok = False
                     continue
                 if self.text(x.get("text"), f"{xp}.text", "E-AMBIG"):
                     texts.append(norm(x["text"]))
+                marks = [m for m in EXISTENCE_MARKERS if m in x] if self.v3 else []
+                for m in marks:  # r3 only (r2 rejects the fields above)
+                    if not isinstance(x[m], bool):
+                        self.err("E-TYPE", f"{xp}.{m}", "expected true")
+                        markers_ok = False
+                    elif x[m] is not True:
+                        self.err("E-AMBIG", f"{xp}.{m}", "takes only the value true; omit it otherwise")
+                        markers_ok = False
+                if len(marks) + ("logic" in x) > 1:
+                    self.err("E-AMBIG", xp, "a reading carries exactly one of logic, unconditional, absent")
+                    markers_ok = False
+                if marks and "logic" not in x:
+                    logics.append(xp)
+                    if kind_ok and a["kind"] not in EXISTENCE_KINDS:
+                        self.err("E-AMBIG", f"{xp}.{marks[0]}",
+                                 f"only {sorted(EXISTENCE_KINDS)} ambiguities may have {marks[0]} readings")
+                        markers_ok = False
+                    elif marks[0] == "absent":
+                        parsed.append((ABSENT, set(), "<absent>"))
+                    else:
+                        parsed.append((None, set(), "<unconditional>"))
                 if "logic" in x:
                     logics.append(xp)
                     tree, used = self.parse_logic(x["logic"], f"{xp}.logic", cmap, subset=True)
@@ -677,9 +743,25 @@ class Checker:
                              f"a {a['kind']!r} ambiguity is structural: every reading carries logic")
                 continue
             if len(logics) != len(rd):
-                self.err("E-AMBIG", f"{ap}.readings", "in a structural ambiguity every reading carries logic")
+                self.err("E-AMBIG", f"{ap}.readings", "in a structural ambiguity every reading carries logic"
+                         + (", unconditional or absent" if self.v3 else ""))
                 structural = []
                 continue
+            if not markers_ok or len(parsed) != len(rd):
+                structural = []
+                continue
+            if any(t is ABSENT for t, _, _ in parsed):
+                if all(t is ABSENT for t, _, _ in parsed):
+                    self.err("E-AMBIG", f"{ap}.readings",
+                             "at least one reading must be one under which the requirement exists")
+                    structural = []
+                    continue
+                if r.get("provenance") == "unstated-clinical":
+                    self.err("E-AMBIG", f"{ap}.readings",
+                             "an omission record never has an absent reading (uncertainty is not omission)")
+                    structural = []
+                    continue
+
             if structural is not None:
                 self.err("E-AMBIG", ap, "at most one structural ambiguity per record")
                 structural = []
@@ -698,6 +780,42 @@ class Checker:
                 continue
             structural = [(t, u) for t, u, _ in parsed]
         return structural
+
+    def check_polarity(self, readings, cmap, modality):
+        """r3 (PROTOCOL §6.1): role records force, `not` records absence, and the two
+        are independent except where the protocol fixes them: an indication or judgment
+        is never negated (absence as a trigger is a negated exclusion), and an exclusion
+        is positive only where it makes a prohibition, discouragement or waiver apply."""
+        for tree, used in readings:
+            if tree is ABSENT:
+                continue
+            pol = {}
+
+            def walk(n, neg):
+                if n[0] == "id":
+                    pol.setdefault(n[1], set()).add(neg)
+                elif n[0] == "not":
+                    walk(n[1], not neg)
+                else:
+                    for x in n[1]:
+                        walk(x, neg)
+            if tree is None:
+                pol = {c: {False} for c in used}
+            else:
+                walk(tree, False)
+            for cid, negs in sorted(pol.items()):
+                e = cmap.get(cid)
+                if e is None or e["role"] is None:
+                    continue
+                if True in negs and e["role"] in ("indication", "judgment"):
+                    self.err("E-POLARITY", f"{e['path']}.role",
+                             f"a negated {e['role']} (absence as a trigger is a negated exclusion; "
+                             "absence as a necessary condition is a negated prerequisite)")
+                if False in negs and e["role"] == "exclusion" and modality is not None \
+                        and modality not in POSITIVE_EXCLUSION_MODALITY:
+                    self.err("E-POLARITY", f"{e['path']}.role",
+                             f"a positive exclusion in a {modality!r} record (an exclusion is negated unless "
+                             "it makes a prohibition, discouragement or waiver apply)")
 
     def parse_logic(self, expr, p, cmap, subset=False):
         """Returns (tree, used ids) or (None, []). Every referenced id must
@@ -783,6 +901,17 @@ class Checker:
                         self.err("E-REF", f"{rp}.target", "restates must point to an earlier record")
                     elif tgt in restating:
                         self.err("E-REF", f"{rp}.target", "restates must point to a first occurrence")
+        # r3: a record absent under some reading has no recorded relations, and none targets it
+        # (a relation would assert both endpoints; PROTOCOL r3 §9 describes such links instead)
+        absent_ids = {x["id"] for x in infos if x["absent"] and x["id"]}
+        for info in infos:
+            for t, tgt, rp in info["rels"]:
+                if info["absent"]:
+                    self.err("E-REF", rp, "a record absent under some reading carries no relations "
+                             "(describe the link in its ambiguity)")
+                elif tgt in absent_ids:
+                    self.err("E-REF", f"{rp}.target", f"{tgt} is absent under some reading; "
+                             "describe the link in that record's ambiguity")
         # groups: declared, two or more members, contiguous, shared conditions
         members = {}
         bad_group_value = any(info["group_bad"] for info in infos)
@@ -815,9 +944,23 @@ class Checker:
                     if not hits:
                         self.err("E-GROUP", f"{m['path']}.conditions",
                                  f"{g} shared condition {list(lines)} {ex!r} is missing")
-                    elif m["readings"] and not all(any(h in used for h in hits) for _, used in m["readings"]):
+                    elif m["readings"] and not all(any(h in used for h in hits) for t, used in m["readings"]
+                                                   if t is not ABSENT):
                         self.err("E-GROUP", f"{m['path']}.ambiguities",
-                                 f"{g} shared condition {list(lines)} {ex!r} is absent from a reading")
+                                 f"{g} shared condition {list(lines)} {ex!r} is absent from a reading"
+                                 + (" in which the requirement exists" if m["absent"] else ""))
+            # r3: records carrying one open construct list the same readings in the same order
+            seen_amb = {}
+            for m in ms:
+                for kind, desc, texts, marked in m["ambs"]:
+                    if (kind, desc) in seen_amb:
+                        first, ftexts, fmarked = seen_amb[(kind, desc)]
+                        if (marked or fmarked) and texts != ftexts:
+                            self.err("E-AMBIG", f"{m['path']}.ambiguities",
+                                     f"{g}: same open construct as {first} (same kind and description) "
+                                     "but different readings or reading order")
+                    else:
+                        seen_amb[(kind, desc)] = (m["path"], texts, marked)
         # duplicate citations only within one group
         cites = {}
         for i, info in enumerate(infos):
@@ -849,7 +992,8 @@ class Checker:
                     or any(e["role"] is None or e["temporal"] is None or e["scope"] is None
                            or e["prov"] is None for e in info["conds"].values()):
                 continue  # invalid structure is already reported; derivation would only cascade
-            per = [self.derive(info, tree, used, part, src_of) for tree, used in info["readings"]]
+            per = [set() if tree is ABSENT else self.derive(info, tree, used, part, src_of)
+                   for tree, used in info["readings"]]
             certain = set.intersection(*per)
             possible = set.union(*per) - certain
             pp = f"{p}.requirements[{i}]"
@@ -862,7 +1006,7 @@ class Checker:
                 self.err("E-PATTERN", f"{pp}.patterns", f"{x!r} {where}")
             for x in sorted(possible - info["dependent"]):
                 self.err("E-PATTERN", f"{pp}.readingDependentPatterns", f"readings make {x!r} reading-dependent")
-            for x in sorted(info["dependent"] - possible):
+            for x in sorted((info["dependent"] & DERIVED) - possible):
                 self.err("E-PATTERN", f"{pp}.readingDependentPatterns", f"{x!r} does not depend on a reading")
 
     @staticmethod
@@ -954,18 +1098,154 @@ DESIGN = "Design notes\nA discussion.\n"
 DOC_NAME = "doc.json"
 DP = DOC_NAME + ".requirements"
 
+# --- r3 fixture: neutral necessary-condition and existence examples (artifacts/K1a/r3-expectations.md §3)
+DEMO3_LINES = [
+    "Demo Restrictions Plan",                    # 1  title
+    "Restrictions",                              # 2  organizational heading
+    "Perform A only if X is present.",           # 3  E1 positive prerequisite
+    "If X is present, perform A.",               # 4  E2 positive trigger
+    "A is permitted if X is present.",           # 5  E3 permission, trigger
+    "Perform A only if X is absent.",            # 6  E4 negated prerequisite
+    "If X is absent, perform A.",                # 7  E5 negated trigger (exclusion)
+    "A is permitted if X is absent.",            # 8  E6 permission, negated exclusion
+    "Do not perform A if X is present.",         # 9  E7 prohibition
+    "Avoid A when X is present.",                # 10 F  discouragement
+    "If Y, perform A only if X.",                # 11 C1
+    "If Y, perform A only if no X.",             # 12 C2
+    "If Y or Z, perform A only if X.",           # 13 C3
+    "Perform A only if both X and Y.",           # 14 C4
+    "Perform A only if either X or Y.",          # 15 C5
+    "A is acceptable only if no X.",             # 16 C6 permission with negated prerequisite
+    "Perform A only if X, unless W.",            # 17 C7 prerequisite and exclusion
+    "Group G:",                                  # 18 lead-in supplying a condition
+    "Avoid A and B (use only if no X).",         # 19 G  open qualifier carrying an action
+    "Doses",                                     # 20 organizational heading
+    "Give drug P and drug Q (record the dose and the time).",  # 21 D unconditional actions
+    "Perform A and B only if X.",                # 22 S  necessary condition in one reading
+]
+DOC3_NAME = "doc3.json"
+DP3 = DOC3_NAME + ".requirements"
+
+
+def _demo3_doc(sha):
+    src = {"file": "demo3.txt", "sha256": sha["demo3.txt"]}
+
+    def cite(lines, ex):
+        return {"lines": lines, "excerpt": ex}
+
+    def cond(cid, text, role, line, ex):
+        return {"id": cid, "text": text, "role": role, "scope": "unspecified", "temporal": False,
+                "provenance": "explicit", "source": cite([line, line], ex)}
+
+    def rec(n, sec, line, ex, statement, modality, cue, conds, patterns, **kw):
+        r = {"id": f"NEU-R{n:03d}", "section": {"line": sec, "heading": DEMO3_LINES[sec - 1]},
+             "source": dict(src, lines=[line, line], excerpt=ex), "statement": statement,
+             "modality": modality, "modalityCue": cue, "provenance": "explicit",
+             "conditions": conds, "patterns": patterns, "relations": []}
+        r.update(kw)
+        return r
+    X = lambda cid, role, line, ex: cond(cid, "X present", role, line, ex)
+    PR, CA, EX, MI = "required-prerequisites", "conjunctions-alternatives", "exclusions-contraindications", \
+        "multiple-indications"
+    L = DEMO3_LINES
+    g = lambda cid: cond(cid, "group G", "indication", 18, "Group G")
+    scope19 = "'(use only if no X)' follows the last of two agents; it may govern A and B or B only."
+    scope21 = "'(record the dose and the time)' follows drug Q; it may govern P and Q or Q only."
+    scope22 = "'only if X' follows 'A and B'; it may govern A and B or B only."
+    return {
+        "schema": SCHEMA3, "protocol": "PROTOCOL.md r3 (self-test)", "idPrefix": "NEU", "source": src,
+        "coverage": [{"lines": [1, 1], "disposition": "excluded", "reason": "title-metadata", "note": "title"},
+                     {"lines": [2, 22], "disposition": "analyzed"}],
+        "groups": [{"id": "NEU-G01", "shared": [cite([18, 18], "Group G")]},
+                   {"id": "NEU-G02", "shared": []}, {"id": "NEU-G03", "shared": []}],
+        "requirements": [
+            rec(1, 2, 3, L[2], "Perform A only if X is present.", "instructed", None,
+                [X("c1", "prerequisite", 3, "X is present")], [PR]),
+            rec(2, 2, 4, L[3], "If X is present, perform A.", "instructed", None,
+                [X("c1", "indication", 4, "If X is present")], []),
+            rec(3, 2, 5, L[4], "A is permitted if X is present.", "permitted", "permitted",
+                [X("c1", "indication", 5, "if X is present")], []),
+            rec(4, 2, 6, L[5], "Perform A only if X is absent.", "instructed", None,
+                [X("c1", "prerequisite", 6, "X is absent")], [PR], logic="not c1"),
+            rec(5, 2, 7, L[6], "If X is absent, perform A.", "instructed", None,
+                [X("c1", "exclusion", 7, "If X is absent")], [EX], logic="not c1"),
+            rec(6, 2, 8, L[7], "A is permitted if X is absent.", "permitted", "permitted",
+                [X("c1", "exclusion", 8, "if X is absent")], [EX], logic="not c1"),
+            rec(7, 2, 9, L[8], "Do not perform A if X is present.", "prohibited", "Do not",
+                [X("c1", "exclusion", 9, "if X is present")], [EX]),
+            rec(8, 2, 10, L[9], "Avoid A when X is present.", "discouraged", "Avoid",
+                [X("c1", "exclusion", 10, "when X is present")], [EX]),
+            rec(9, 2, 11, L[10], "If Y, perform A only if X.", "instructed", None,
+                [cond("c1", "Y", "indication", 11, "If Y"), X("c2", "prerequisite", 11, "only if X")],
+                [CA, PR], logic="c1 and c2"),
+            rec(10, 2, 12, L[11], "If Y, perform A only if no X.", "instructed", None,
+                [cond("c1", "Y", "indication", 12, "If Y"), X("c2", "prerequisite", 12, "no X")],
+                [CA, PR], logic="c1 and not c2"),
+            rec(11, 2, 13, L[12], "If Y or Z, perform A only if X.", "instructed", None,
+                [cond("c1", "Y", "indication", 13, "If Y"), cond("c2", "Z", "indication", 13, "Z"),
+                 X("c3", "prerequisite", 13, "only if X")], [CA, MI, PR], logic="(c1 or c2) and c3"),
+            rec(12, 2, 14, L[13], "Perform A only if both X and Y.", "instructed", None,
+                [X("c1", "prerequisite", 14, "X"), cond("c2", "Y", "prerequisite", 14, "Y")],
+                [CA, PR], logic="c1 and c2"),
+            rec(13, 2, 15, L[14], "Perform A only if either X or Y.", "instructed", None,
+                [X("c1", "prerequisite", 15, "X"), cond("c2", "Y", "prerequisite", 15, "Y")],
+                [CA, PR], logic="c1 or c2"),
+            rec(14, 2, 16, L[15], "A is acceptable only if no X.", "permitted", "acceptable",
+                [X("c1", "prerequisite", 16, "no X")], [PR], logic="not c1"),
+            rec(15, 2, 17, L[16], "Perform A only if X, unless W.", "instructed", None,
+                [X("c1", "prerequisite", 17, "only if X"), cond("c2", "W", "exclusion", 17, "unless W")],
+                [CA, EX, PR], logic="c1 and not c2"),
+            rec(16, 18, 19, L[18], "Group G: avoid A.", "discouraged", "Avoid", [g("c1")], [], group="NEU-G01"),
+            rec(17, 18, 19, L[18], "Group G: avoid B.", "discouraged", "Avoid", [g("c1")], [], group="NEU-G01"),
+            rec(18, 18, 19, L[18], "Group G: use B only if no X.", "instructed", None,
+                [g("c1"), X("c2", "prerequisite", 19, "no X")], [CA, PR], logic="c1 and not c2", group="NEU-G01"),
+            rec(19, 18, 19, L[18], "Group G: use of A under '(use only if no X)', whose scope is open.",
+                "instructed", None, [g("c1"), X("c2", "prerequisite", 19, "no X")], [],
+                readingDependentPatterns=[CA, PR], group="NEU-G01",
+                ambiguities=[{"kind": "qualifier-scope", "description": scope19, "readings": [
+                    {"text": "the parenthetical governs A and B", "logic": "c1 and not c2"},
+                    {"text": "the parenthetical governs B only", "absent": True}]}]),
+            rec(20, 20, 21, "Give drug P", "Give drug P.", "instructed", None, [], [], group="NEU-G02"),
+            rec(21, 20, 21, "drug Q", "Give drug Q.", "instructed", None, [], [], group="NEU-G02"),
+        ] + [
+            rec(n, 20, 21, "(record the dose and the time)", st, "instructed", None, [], [], group="NEU-G02", **kw)
+            for n, st, kw in (
+                (22, "Record the dose of drug Q.", {}),
+                (23, "Record the time of drug Q.", {}),
+                (24, "Record the dose of drug P, if the parenthetical governs P.", {"ambiguities": [
+                    {"kind": "qualifier-scope", "description": scope21, "readings": [
+                        {"text": "it governs P and Q", "unconditional": True},
+                        {"text": "it governs Q only", "absent": True}]}]}),
+                (25, "Record the time of drug P, if the parenthetical governs P.", {"ambiguities": [
+                    {"kind": "qualifier-scope", "description": scope21, "readings": [
+                        {"text": "it governs P and Q", "unconditional": True},
+                        {"text": "it governs Q only", "absent": True}]}]}))
+        ] + [
+            rec(26, 20, 22, L[21], "Perform A; whether 'only if X' governs A is open.", "instructed", None,
+                [X("c1", "prerequisite", 22, "only if X")], [], readingDependentPatterns=[PR], group="NEU-G03",
+                ambiguities=[{"kind": "qualifier-scope", "description": scope22, "readings": [
+                    {"text": "it governs A and B", "logic": "c1"},
+                    {"text": "it governs B only", "unconditional": True}]}]),
+            rec(27, 20, 22, L[21], "Perform B only if X.", "instructed", None,
+                [X("c1", "prerequisite", 22, "only if X")], [PR], group="NEU-G03"),
+        ]}
+
+
 
 def _demo_corpus(root):
     (root / "demo.txt").write_bytes(DEMO.encode("utf-8"))
     (root / "design.txt").write_bytes(DESIGN.encode("utf-8"))
-    sha = {n: hashlib.sha256((root / n).read_bytes()).hexdigest() for n in ("demo.txt", "design.txt")}
+    (root / "demo3.txt").write_bytes("\n".join(DEMO3_LINES).encode("utf-8") + b"\n")
+    sha = {n: hashlib.sha256((root / n).read_bytes()).hexdigest() for n in ("demo.txt", "design.txt", "demo3.txt")}
     (root / "manifest.json").write_text(json.dumps({"files": [
         {"file": n, "sha256": h} for n, h in sha.items()]}))
     (root / "class.json").write_text(json.dumps({"schema": CLASS_SCHEMA, "files": [
         {"file": "demo.txt", "sha256": sha["demo.txt"], "class": "care-plan source",
          "reason": "titled a care plan", "evidence": [{"lines": [1, 1], "excerpt": "Demo Care Plan"}]},
         {"file": "design.txt", "sha256": sha["design.txt"], "class": "design discussion",
-         "reason": "titled design notes", "evidence": [{"lines": [1, 1], "excerpt": "Design notes"}]}]}))
+         "reason": "titled design notes", "evidence": [{"lines": [1, 1], "excerpt": "Design notes"}]},
+        {"file": "demo3.txt", "sha256": sha["demo3.txt"], "class": "care-plan source",
+         "reason": "titled a plan", "evidence": [{"lines": [1, 1], "excerpt": "Demo Restrictions Plan"}]}]}))
     return sha
 
 
@@ -1302,6 +1582,116 @@ def _mutations():
     ]
 
 
+# r3 controls on the neutral fixture. Expected codes were written in artifacts/K1a/r3-expectations.md
+# §3.2 before this checker was amended; numbers are the repair prompt's control numbers.
+def _rd(n, k=0):  # readings of NEU-R(n+1)'s ambiguity k
+    return lambda d: d["requirements"][n]["ambiguities"][k]["readings"]
+
+
+POSITIVE3 = [
+    ("r3 fixture: 1-3, 16-21, 25-29 (present/absent, unconditional, prerequisite polarity)", lambda d: None),
+    ("r3 9: requirement absent under one of three readings",
+     lambda d: _rd(18)(d).append({"text": "only 'use' governs A", "logic": "c1"})),
+    ("r3 A1: analyst pattern reading-dependent on a record absent under a reading",
+     lambda d: d["requirements"][23].update(readingDependentPatterns=["other"], other=[
+         {"label": "procedure-specification", "description": "recording parameters of a given drug"}])),
+]
+
+
+def _mutations3():
+    R = "requirements"
+    P = lambda n, f: f"{DP3}[{n}].{f}"
+
+    def m(fn):
+        return fn
+
+    def unc_and_logic(d):
+        _rd(23)(d)[0]["logic"] = "c1"
+
+    def rel(src, tgt):
+        return lambda d: d[R][src]["relations"].append({"type": "refines", "target": f"NEU-R{tgt + 1:03d}"})
+
+    def omission_absent(d):
+        r = d[R][19]
+        r.update(provenance="unstated-clinical", modality="unspecified", modalityCue=None,
+                 statement="The source does not state X.", patterns=["missing-source-information"],
+                 ambiguities=[{"kind": "qualifier-scope", "description": "d", "readings": [
+                     {"text": "a", "unconditional": True}, {"text": "b", "absent": True}]}])
+
+    return [
+        ("r3 4: every reading absent", {"E-AMBIG"}, {("E-AMBIG", P(23, "ambiguities[0].readings"))},
+         lambda d: _rd(23)(d)[0].update(absent=True) or _rd(23)(d)[0].pop("unconditional")),
+        ("r3 5: absence marker missing", {"E-AMBIG"}, {("E-AMBIG", P(18, "ambiguities[0].readings"))},
+         lambda d: _rd(18)(d)[1].pop("absent")),
+        ("r3 6: absence marker with logic", {"E-AMBIG"}, {("E-AMBIG", P(18, "ambiguities[0].readings[1]"))},
+         lambda d: _rd(18)(d)[1].update(logic="c1 and not c2")),
+        ("r3 7: empty logic without a marker", {"E-LOGIC"}, {("E-LOGIC", P(18, "ambiguities[0].readings[0].logic"))},
+         lambda d: _rd(18)(d)[0].update(logic="")),
+        ("r3 8a: absence marker not a boolean", {"E-TYPE"}, {("E-TYPE", P(18, "ambiguities[0].readings[1].absent"))},
+         lambda d: _rd(18)(d)[1].update(absent="true")),
+        ("r3 8b: absence marker false", {"E-AMBIG"}, {("E-AMBIG", P(18, "ambiguities[0].readings[1].absent"))},
+         lambda d: _rd(18)(d)[1].update(absent=False)),
+        ("r3 8c: unconditional reading with logic", {"E-AMBIG", "E-LOGIC"}, None, unc_and_logic),
+        ("r3 10: reading references an unknown condition", {"E-LOGIC"},
+         {("E-LOGIC", P(18, "ambiguities[0].readings[0].logic"))}, lambda d: _rd(18)(d)[0].update(logic="c1 and not c3")),
+        # 11 as predicted (r3-expectations §3.2 said E-GROUP, E-PATTERN): dropping c1 from the only reading
+        # that uses it leaves c1 unreferenced, so E-LOGIC (deviation recorded in the K1a artifact)
+        ("r3 11 (as predicted): inherited condition dropped from the only present reading", {"E-LOGIC"},
+         {("E-LOGIC", P(18, "ambiguities[0].readings"))}, lambda d: _rd(18)(d)[0].update(logic="not c2")),
+        ("r3 11b: inherited group condition missing from one of two present readings", {"E-GROUP"},
+         {("E-GROUP", P(18, "ambiguities"))},
+         lambda d: _rd(18)(d).append({"text": "only 'use' governs A", "logic": "not c2"})),
+        ("r3 13: pattern certain although the requirement is absent under a reading", {"E-PATTERN"},
+         {("E-PATTERN", P(18, "patterns"))}, lambda d: d[R][18].update(patterns=["required-prerequisites"])),
+        ("r3 14a: relation from a record absent under a reading", {"E-REF"},
+         {("E-REF", P(18, "relations[0]"))}, rel(18, 17)),
+        ("r3 14b: relation to a record absent under a reading", {"E-REF"},
+         {("E-REF", P(17, "relations[0].target"))}, rel(17, 18)),
+        ("r3 15: fabricated contradiction instead of absence", {"E-LOGIC"},
+         {("E-LOGIC", P(18, "ambiguities[0].readings[1].logic"))},
+         lambda d: _rd(18)(d)[1].pop("absent") and None or _rd(18)(d)[1].update(logic="c2 and not c2")),
+        ("r3 16: same open construct, readings in another order", {"E-AMBIG"},
+         {("E-AMBIG", P(24, "ambiguities"))}, lambda d: _rd(24)(d).reverse()),
+        ("r3 A2: analyst pattern certain on a record absent under a reading", {"E-PATTERN"},
+         {("E-PATTERN", P(23, "patterns"))}, lambda d: d[R][23].update(patterns=["other"], other=[
+             {"label": "procedure-specification", "description": "recording parameters"}])),
+        ("r3 A3: analyst pattern reading-dependent without an absent reading", {"E-PATTERN"},
+         {("E-PATTERN", P(0, "readingDependentPatterns"))},
+         lambda d: d[R][0].update(readingDependentPatterns=["other"], other=[
+             {"label": "procedure-specification", "description": "x"}])),
+        ("r3 U1: two unconditional readings", {"E-AMBIG"}, {("E-AMBIG", P(21, "ambiguities[0].readings"))},
+         lambda d: d[R][21].update(ambiguities=[{"kind": "qualifier-scope", "description": "d", "readings": [
+             {"text": "a", "unconditional": True}, {"text": "b", "unconditional": True}]}])),
+        ("r3 U2: unconditional reading drops a shared group condition", {"E-GROUP"},
+         {("E-GROUP", P(18, "ambiguities"))},
+         lambda d: _rd(18)(d)[1].pop("absent") and None or _rd(18)(d)[1].update(unconditional=True)),
+        ("r3 O1: omission record with an absent reading", {"E-AMBIG"},
+         {("E-AMBIG", P(19, "ambiguities[0].readings"))}, omission_absent),
+        ("r3 K1: absent reading in an enumeration ambiguity", {"E-AMBIG"},
+         {("E-AMBIG", P(18, "ambiguities[0].readings[1].absent"))},
+         lambda d: d[R][18]["ambiguities"][0].update(kind="enumeration")),
+        ("r3 23: necessity qualifier used as a permission cue", {"E-CUE"}, {("E-CUE", P(0, "modalityCue"))},
+         lambda d: d[R][0].update(modality="permitted", modalityCue="only if")),
+        ("r3 30a: exclusion polarity lost in an instructed record", {"E-POLARITY"},
+         {("E-POLARITY", P(4, "conditions[0].role"))}, lambda d: d[R][4].pop("logic")),
+        ("r3 P1: negated indication", {"E-POLARITY"}, {("E-POLARITY", P(1, "conditions[0].role"))},
+         lambda d: d[R][1].update(logic="not c1")),
+    ]
+
+
+def _legacy_controls():
+    """r2 documents keep r2 rules (no silent reinterpretation)."""
+    R = "requirements"
+    return [
+        ("r2 L1: existence marker in an r2 document", False, {"E-FIELD"},
+         lambda d, sha, root: d[R][7]["ambiguities"][0]["readings"][1].update(absent=True)),
+        ("r2 L2: negated indication in an r2 document (r2 rules unchanged)", True, set(),
+         lambda d, sha, root: d[R][1].update(logic="not c1")),
+        ("r2 L3: necessity qualifier as a cue in an r2 document (r2 rules unchanged)", True, set(),
+         lambda d, sha, root: d[R][7].update(modalityCue="reserved")),
+    ]
+
+
 POSITIVE_VARIANTS = [
     # legitimate edge cases that must be accepted
     ("empty conditions, no logic, empty relations", lambda d, sha, root: None),
@@ -1367,6 +1757,34 @@ def self_test():
             if not ok:
                 detail += f"; exit {p.returncode}, got {sorted(pairs)}" + (" TRACEBACK" if "Traceback" in p.stderr else "")
             verdict(name, ok, detail)
+        # r3 fixture
+        def run3(mutate):
+            sha = _demo_corpus(root)
+            doc = _demo3_doc(sha)
+            mutate(doc)
+            path = root / DOC3_NAME
+            path.write_text(json.dumps(doc))
+            return _run_cli(root, path)
+        for name, mut in POSITIVE3:
+            p = run3(mut)
+            ok = p.returncode == 0 and "RESULT: pass" in p.stdout and "Traceback" not in p.stderr
+            verdict(f"positive control: {name}", ok, "" if ok else f"exit {p.returncode}\n{p.stdout}{p.stderr}")
+        for name, want, want_pairs, mut in _mutations3():
+            p = run3(mut)
+            pairs = _parse(p.stdout)
+            got = {c for c, _ in pairs}
+            ok = (p.returncode == 1 and "Traceback" not in p.stderr and "RESULT: fail" in p.stdout
+                  and got == want and (want_pairs is None or pairs == want_pairs))
+            detail = f"-> expected {sorted(want)}{'' if want_pairs is None else ' at ' + str(sorted(want_pairs))}"
+            if not ok:
+                detail += f"; exit {p.returncode}, got {sorted(pairs)}" + (" TRACEBACK" if "Traceback" in p.stderr else "")
+            verdict(name, ok, detail)
+        for name, passes, want, mut in _legacy_controls():
+            p = run(mut)
+            got = {c for c, _ in _parse(p.stdout)}
+            ok = "Traceback" not in p.stderr and (p.returncode == 0 and "RESULT: pass" in p.stdout if passes
+                                                  else p.returncode == 1 and got == want)
+            verdict(name, ok, "" if ok else f"exit {p.returncode}, got {sorted(got)}\n{p.stdout}")
         # classification mode on the synthetic corpus
         _demo_corpus(root)
         ck = Checker(root, root / "class.json")
@@ -1454,7 +1872,8 @@ def summarize(doc, f):
         for x in r.get("readingDependentPatterns", []):
             dep[x] = dep.get(x, 0) + 1
         for a in r.get("ambiguities", []):
-            k = a["kind"] + (" (structural)" if any("logic" in x for x in a["readings"]) else "")
+            k = a["kind"] + (" (structural)" if any(m in x for x in a["readings"]
+                                                    for m in ("logic",) + EXISTENCE_MARKERS) else "")
             kinds[k] = kinds.get(k, 0) + 1
     print(f"{f}: {len(recs)} records ({len(recs) - len(restating)} not restating), "
           f"{sum(len(r['conditions']) for r in recs)} conditions, {len(doc['groups'])} groups, "
@@ -1464,6 +1883,10 @@ def summarize(doc, f):
     print("  patterns (records, certain):", dict(sorted(pats.items())))
     print("  reading-dependent patterns (records):", dict(sorted(dep.items())))
     print("  ambiguities by kind:", dict(sorted(kinds.items())))
+    absent = [r["id"] for r in recs if any(x.get("absent") is True for a in r.get("ambiguities", [])
+                                           for x in a["readings"])]
+    if absent:  # printed only for r3 documents that use it, so r2 output is unchanged
+        print(f"  records absent under some reading (all their patterns reading-dependent): {len(absent)}")
 
 
 if __name__ == "__main__":

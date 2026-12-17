@@ -1,6 +1,6 @@
 # K1 structural-analysis protocol
 
-**Revision:** r2 (K1a repair, 2026-12-16). r1 was written alongside the GBS pilot (§14 lists the refinements the pilot caused). r2 repairs the four findings of the [K1a review](../../reviews/K1a.md) and its scope clarification (§15). The pilot was reassessed in full under r2 (record format `k1-records/2`). **Status:** proposed method, awaiting independent re-review. **Applies to:** K1b extraction and K1c synthesis. Record format: [records.schema.md](records.schema.md). Checker: [check-records.py](check-records.py).
+**Revision:** r3 (K1a method repair, 2026-12-17). r1 was written alongside the GBS pilot (§14 lists the refinements the pilot caused). r2 repaired the four findings of the [K1a review](../../reviews/K1a.md) and its scope clarification (§15); the pilot was reassessed in full under r2 (record format `k1-records/2`). r3 repairs the two limitations confirmed by the K1b.3 blocker review: a requirement that exists under one reading only, and necessary versus sufficient conditions (§16; record format `k1-records/3`). **Status:** r3 proposed, awaiting independent re-review. **Compatibility:** records declaring `k1-records/2` keep r2 meaning and are validated by r2 rules; the r3 rules marked "(r3)" apply to `k1-records/3` records only (§16.6). **Applies to:** K1b extraction and K1c synthesis. Record format: [records.schema.md](records.schema.md). Checker: [check-records.py](check-records.py).
 
 This protocol describes **what a care-plan source requires**, structurally. It does not ask whether the Pathway Language (PPL) can express it; that is K1c (matrix) and K3 (mapping). Do not drop, merge or reshape a requirement because the language cannot express it today. Do not complete, correct or clinically interpret the source.
 
@@ -76,7 +76,7 @@ Rules: if a segment mixes requirements and excluded material, mark it `analyzed`
 | `descriptive` | no cue: §2 fourth bullet — `modalityCue` is `null` |
 | `unspecified` | omission records only (§10) — `modalityCue` is `null` |
 
-Rules: an `instructed` record is not upgraded to `required`. A bare "no X" is `not-required`, never `prohibited`. A list item without its own cue inherits the cue of its heading or lead-in, cited by `modalitySource`. If a cue is not in the table, use the closest listed synonym and report the cue in the slice artifact for the protocol's next revision.
+Rules: an `instructed` record is not upgraded to `required`. (r3) **A necessity qualifier is not a modality cue.** "only", "only if", "only when", "if", "unless", "provided", "except" restrict or condition an action; they never set its force. "Use A only if X" is `instructed` (imperative "use") with X a `prerequisite` (§6.1); "A is acceptable only if X" is `permitted` from "acceptable"; satisfying the necessary condition never makes the action permitted or directed by itself (checker `E-CUE`: a cue made only of such words). A bare "no X" is `not-required`, never `prohibited`. A list item without its own cue inherits the cue of its heading or lead-in, cited by `modalitySource`. If a cue is not in the table, use the closest listed synonym and report the cue in the slice artifact for the protocol's next revision.
 
 **Cue evidence is not a condition.** Citation support for the modality never creates an indication, prerequisite, exclusion, judgment or any other condition, and a non-judgment condition's excerpt must not contain the cue (checker `E-CUECOND`). A condition whose only content is the cue ("contraindications heading") is not a condition. The exception is a `judgment` condition: delegation words ("consider", "may be considered") are both the cue and the stated delegation (§6.1), so the judgment condition may cite them. `modalitySource` plays no part in logic or pattern derivation, so adding or removing it cannot change any derived pattern.
 
@@ -131,12 +131,24 @@ Each condition has `text` (neutral wording close to the source), `role`, `scope`
 | Role | Definition | Test |
 |---|---|---|
 | `indication` | makes the requirement apply: triggers an action, permits it, or makes a definition hold | If it holds (with the logic's other conditions), does the source direct/permit the action? Yes → indication. |
-| `prerequisite` | must hold for the action to be permissible or valid, but is not a reason to act | Necessary but not sufficient: "only if", "requires … before", "if available", "reserve for". |
+| `prerequisite` | must hold for the action to be permissible or valid, but is not a reason to act | Necessary but not sufficient: "only if", "requires … before", "if available", "reserve for". (r3) May be negated: "only if no X" / "only in the absence of X" records X as a prerequisite and `not X` in logic — the absence of X is necessary, and neither it nor X's presence directs the action. |
 | `exclusion` | its presence removes applicability or forbids the action (contraindications; "unless X"; "no X", "without X" phrased on the population) | Recorded as the **positive** finding X, negated in `logic` when the source states its absence. For a prohibition record, the condition that makes the prohibition apply is an exclusion. |
 | `earlier-action` | concerns whether, when or how an earlier care action was performed or its result is still valid ("unless a valid culture within 5 weeks", "≥4 h of agent before delivery", "after inadequate prophylaxis") | Ask: is the condition about the patient, or about care already given? The latter is earlier-action. |
 | `judgment` | the source delegates the decision to clinician judgment or a shared decision ("consider", "clinical judgment", "shared decision-making", "at discretion", "individualize") | A clinician's *observation* ("well-appearing", "signs of X") is an indication, not judgment. |
 
-**Missing evidence is not an exclusion.** When the source acts on an unknown or unavailable state ("status unknown", "results unavailable"), record that state as its own `indication` ("result unavailable"), never as `not X`. When the source says "no X", record `not X` with X as an exclusion. The two must stay distinguishable: "no risk factors" requires the absence of risk factors; "risk factors unknown" is a different condition.
+**(r3) Role records force; `not` records absence; the two are independent.** Every condition is recorded as its positive finding. Its role says what the condition does to the requirement (trigger, necessity, exclusion, earlier action, delegation); whether the source requires the finding present or absent is carried only by `not` in logic. Decide the role first, by the role tests above, then the polarity:
+
+| Source | Role of X | Logic | Force |
+|---|---|---|---|
+| "If X, do A" | indication | `X` | X triggers A |
+| "Do A only if X" | prerequisite | `X` | X necessary, not sufficient |
+| "If no X, do A"; "do A unless X"; "do A without X" (population) | exclusion | `not X` | A applies by default; X removes it |
+| "Do A only if no X" | prerequisite | `not X` | absence of X necessary, not sufficient |
+| "Do not do A if X"; "avoid A when X"; "no A needed if X" | exclusion | `X` | X makes the prohibition, discouragement or waiver apply |
+
+Mechanical consequences (checker `E-POLARITY`, r3 records): an `indication` or `judgment` condition is never negated (absence as a trigger is a negated exclusion; absence as a necessary condition is a negated prerequisite), and a positive `exclusion` occurs only in `prohibited`, `discouraged` or `not-required` records. The checker cannot tell whether "only if" or "if" was written; that the role matches the source wording is a review question.
+
+**Missing evidence is not an exclusion.** When the source acts on an unknown or unavailable state ("status unknown", "results unavailable"), record that state as its own `indication` ("result unavailable"), never as `not X`. When the source says "no X" as the circumstance in which a requirement applies, record `not X` with X as an exclusion; when it says "only if no X", X is a prerequisite, negated (r3). The two must stay distinguishable: "no risk factors" requires the absence of risk factors; "risk factors unknown" is a different condition.
 
 ### 6.2 Scope
 
@@ -360,7 +372,9 @@ Use when a structural feature is present that none of 7.1–7.15 captures. Each 
 | missing-source-information | provenance `unstated-clinical` on the record or a condition |
 | repeated-assessment, other | analyst |
 
-**Readings.** For a record with a structural ambiguity (§9), each pattern is derived **per reading**. A reading uses its own logic and only the conditions that logic references; relations, action timing and record provenance are common to all readings. A pattern derived in **every** reading goes in `patterns` (it holds whatever the text means). A pattern derived in **some but not all** readings goes in `readingDependentPatterns`; the checker requires both lists exactly. Analyst-assigned patterns are not reading-dependent. A reading-dependent pattern never enters a definitive count (§12).
+**Readings.** For a record with a structural ambiguity (§9), each pattern is derived **per reading**. A reading uses its own logic and only the conditions that logic references; relations, action timing and record provenance are common to all readings. A pattern derived in **every** reading goes in `patterns` (it holds whatever the text means). A pattern derived in **some but not all** readings goes in `readingDependentPatterns`; the checker requires both lists exactly. Analyst-assigned patterns are not reading-dependent, except (r3) on a record that is absent under some reading (§9): no pattern holds in a reading where the requirement does not exist, so every pattern of such a record, analyst-assigned ones included, is reading-dependent. An absent reading derives no pattern. A reading-dependent pattern never enters a definitive count (§12).
+
+(r3) **Prerequisite polarity and patterns.** `required-prerequisites` is derived from role `prerequisite` whatever its polarity, so "only if no X" counts once, as a prerequisite, not as `exclusions-contraindications`. A negated `exclusion` still gives `exclusions-contraindications`. No condition gives both. `multiple-indications`, `conjunctions-alternatives`, `conditional-follow-up` and `dependent-decisions` are derived as before; a prerequisite is never an indication operand of `multiple-indications`.
 
 Overlaps are allowed and expected: a record carries **every** pattern its structure supports. The overlap rule is therefore not "pick one" but "decide the structure", and the structural decision rules are the role test (§6.1), scope (§6.2), the relation definitions (§8) and the literal-incompatibility test (7.14).
 
@@ -411,6 +425,7 @@ Never choose a reading: the statement keeps the source wording, and no record fi
   - Conditions common to every reading are referenced by every reading; that common structure is what the record states whatever the reading.
   - A condition referenced by only some readings exists as words in the source, so its provenance covers what it says. Whether it applies to the record is carried only by the readings.
   - Where the readings need opposite roles for the same words, record two conditions citing them (e.g. "if present" as an indication for one reading and as an exclusion negated by another).
+- **(r3) Existence.** A reading may also say that under it the source states **no such requirement** (`absent: true`), or that the requirement holds **without condition** (`unconditional: true`). §16 gives the rules.
 - **Non-structural.** The readings do not change the conditions or their combination; for example, a time anchor that is open in every reading, or what "immediately" governs where no condition changes. The readings carry text only and record-level logic stays.
 
 Patterns are derived per reading (§7.17): certain patterns in `patterns`, reading-dependent ones in `readingDependentPatterns`.
@@ -420,7 +435,7 @@ Patterns are derived per reading (§7.17): certain patterns in `patterns`, readi
 | readings that change a pattern | "include: cough, wheeze" (`or` gives `multiple-indications`, `and` gives `conjunctions-alternatives`) | both reading-dependent |
 | readings that share a pattern | "reserved for allergy and intolerance" (both readings give `required-prerequisites`, `conjunctions-alternatives`) | certain |
 
-A reading-dependent relation (e.g. an alternative that exists only under one reading) and a reading-dependent incompatibility with another record are described in the ambiguity, not recorded as relations.
+A reading-dependent relation (e.g. an alternative that exists only under one reading) and a reading-dependent incompatibility with another record are described in the ambiguity, not recorded as relations. (r3) A record absent under some reading carries no relation, and no relation targets it: every relation would assert an endpoint that may not exist.
 
 **Uncertainty is not omission.** An ambiguity is uncertainty about what the source **says**: the words allow two or more readings, and the record keeps them all. Missing source information (§10) is something the source **does not say** at all; it is recorded as an omission and never as a reading. A reading never supplies content the source lacks (a threshold, an action, a timing); if every reading would need such content, the gap is an omission.
 
@@ -458,7 +473,8 @@ Rules: the record's provenance covers its action and modality; each condition's 
 - Count *distinct requirements* as records without a `restates` relation, and report record counts and group counts separately.
 - **Definitive pattern frequencies count `patterns` only.** Report `readingDependentPatterns` as a separate "possible" count beside them, never added to the definitive count.
 - Report ambiguities by kind, structural and non-structural separately.
-- Report conditions referenced by every reading separately from conditions that occur only in some readings.
+- Report conditions referenced by every reading separately from conditions that occur only in some readings. (r3) All conditions of a record absent under some reading occur in some readings only.
+- (r3) Report records absent under some reading separately ("possible requirements"; checker summary line). They count as records and as distinct requirements (they are not restatements), but none of their patterns enters a definitive count, and they never stand in for a requirement in a reading where they are absent.
 - Report records with `modalitySource` as a count of inherited cues; they contribute nothing to conditions or patterns.
 - Report derived and analyst-assigned patterns separately; report `other` by label; treat `shared-evidence` as a conservative lower bound (§7.6); count omissions separately from stated requirements; report excluded segments by reason so excluded source features stay visible.
 
@@ -493,3 +509,59 @@ The [K1a review](../../reviews/K1a.md) found four defects; r2 corrects the metho
 3. **F3 — citation support is not a condition.** Cue evidence moved to `modalitySource`; condition excerpts no longer count as cue evidence, and a non-judgment condition that cites the cue is an error (§4). The heading/lead-in table distinguishes modality-only, applicability-only, both, a shared lead-in condition and organizational headings.
 4. **F4 — validation.** The record format is `k1-records/2`. The checker validates types before use, rejects explicit nulls and booleans used as integers, and keeps shape-invalid records out of derivation (records.schema.md).
 5. **Scope clarification.** §2 now separates explicit instructions, descriptive statements, historical guideline changes and background. A guideline-history line is covered by the new `guideline-history` exclusion reason (§3) and never becomes a current prohibition.
+
+## 16. Method repair r3 (K1b.3 blocker)
+
+The [K1b.3 blocker confirmation](../../reviews/K1b/K1b.3.md) and [K1a invalidation](../../reviews/K1a.md) found two general limitations. r3 adds the smallest representation for each; nothing else in r2 changes.
+
+### 16.1 Existence per reading
+
+A structural ambiguity's reading (r3 records) is exactly one of:
+
+| Reading | Meaning |
+|---|---|
+| `{text, logic}` | the requirement exists and applies when the logic holds |
+| `{text, unconditional: true}` | the requirement exists without condition under this reading |
+| `{text, absent: true}` | under this reading the source states no such requirement: its words do not create this action (or definition) |
+
+Rules (checker `E-AMBIG`, `E-TYPE`, `E-LOGIC`):
+1. `absent` and `unconditional` take only `true`; a reading carries exactly one of `logic`, `unconditional`, `absent`. A structural reading with none of them is an error: missing logic is never read as absence or as no condition, and malformed logic is an error, never absence.
+2. Only `qualifier-scope` and `reference` ambiguities may have absent or unconditional readings: the open question is whether the words attach an action (or a condition) to this record. `connective`, `enumeration`, `temporal-anchor` and `modality` ambiguities keep r2 rules.
+3. At least one reading is not absent, and the readings differ pairwise in structure (r2 rule; `absent` and `unconditional` each count as one structure, so two absent readings are never distinct). An ambiguity whose readings are all absent is never valid: such a "requirement" is not stated by the source under any reading.
+4. An absent reading carries no logic and no conditions; it is not "present with an unmet condition", not "unknown information", not `not-required`, not a prohibition and not an omission. An omission record (§10) never carries existence markers: uncertainty is not omission.
+5. A record with conditions references each of them in some reading; an unconditional reading of such a record says the requirement holds without them in that reading. A record with **no** conditions expresses "exists under one reading, absent under another" with an unconditional and an absent reading, so no patient condition is ever invented to carry existence.
+6. The record stays grounded as before: its citation is the source text that, under the present readings, states the requirement; the statement keeps the source wording and names the open scope.
+
+### 16.2 Groups, inheritance and splits
+
+- Shared group conditions (§8.3), heading and lead-in conditions (§5.3) and the conditions of the branch that introduces a split (§5.1) govern **every reading in which the requirement exists**; an absent reading is not required to reference them, and an unconditional reading cannot occur on a record that carries them.
+- Splitting is unchanged: each action is its own record. When one open construct can create several actions, each record says for itself, by readings, whether it exists; records in one group that carry the same open construct (same ambiguity kind and description) list the same readings in the same order (checker `E-AMBIG`), so a reading means one thing across the group. Alternatives and nested branches inside an absent record are described in its ambiguity, never recorded as relations.
+
+### 16.3 Patterns and counts
+
+See §7.17 and §12: an absent reading derives nothing; a record absent under some reading has no certain patterns, its analyst-assigned patterns are reading-dependent, its conditions are some-reading conditions, it is counted as a possible requirement, and its ambiguity is structural.
+
+### 16.4 Relations
+
+A record absent under some reading has no relations, and no relation (`restates`, `refines`, `exception-to`, `alternative-to`, `depends-on`, `follows`, `shares-evidence-with`, `conflicts-with`, `about`) targets it (checker `E-REF`). Its links are described in the ambiguity, as §9 already requires for reading-dependent relations. So a reference can never make a requirement exist in a reading where it is absent.
+
+### 16.5 Necessary versus sufficient
+
+§4 (necessity qualifiers are not cues), §6.1 (role records force, independent of polarity; negated prerequisites), §7.17 (prerequisite patterns whatever the polarity). Neutral contrasts, all with the same action and condition:
+
+| Source | Modality | X role, polarity | Certain patterns |
+|---|---|---|---|
+| A. Perform A only if X | instructed | prerequisite, positive | required-prerequisites |
+| B. If X, perform A | instructed | indication, positive | — |
+| C. Perform A only if no X | instructed | prerequisite, negated | required-prerequisites |
+| D. If no X, perform A | instructed | exclusion, negated | exclusions-contraindications |
+| E. A is acceptable only if no X | permitted ("acceptable") | prerequisite, negated | required-prerequisites |
+| F. Avoid A when X | discouraged | exclusion, positive | exclusions-contraindications |
+| G. Do not perform A when X | prohibited | exclusion, positive | exclusions-contraindications |
+| H. (silent about A) | no record | — | — |
+
+A record whose logic holds states what its modality says, and its prerequisites are necessary conditions of that statement; a prerequisite's satisfaction never by itself directs or permits the action.
+
+### 16.6 Compatibility
+
+`k1-records/2` records keep r2 meaning: the checker validates them by r2 rules (existence markers are unknown fields; polarity and cue rules do not apply), and their summaries are unchanged. They are not reinterpreted. Migration of an accepted record to `k1-records/3` is a new extraction decision for the re-accepting reviewer (README §7 rule 9); the K1a artifact lists the candidates.

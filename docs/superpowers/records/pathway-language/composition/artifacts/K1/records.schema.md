@@ -1,6 +1,6 @@
-# K1 record schema (`k1-records/2`)
+# K1 record schema (`k1-records/3`; `k1-records/2` still accepted)
 
-Format of `records/<source>.json`, one file per care-plan source. Meaning of every field: [PROTOCOL.md](PROTOCOL.md) (r2). Mechanical validation: [check-records.py](check-records.py). Corpus classification used by the checker: [corpus-classification.json](corpus-classification.json) (`k1-classification/1`, unchanged).
+Format of `records/<source>.json`, one file per care-plan source. Meaning of every field: [PROTOCOL.md](PROTOCOL.md) (r3; r2 for `k1-records/2` documents). Mechanical validation: [check-records.py](check-records.py). Corpus classification used by the checker: [corpus-classification.json](corpus-classification.json) (`k1-classification/1`, unchanged).
 
 **General rules (all objects).**
 - Unknown fields are errors (`E-FIELD`), so a misspelled field never passes silently.
@@ -10,6 +10,12 @@ Format of `records/<source>.json`, one file per care-plan source. Meaning of eve
 - Strings that must be non-blank are rejected when empty or whitespace-only.
 - Types are checked before any value is hashed, iterated, compared, indexed or used across records.
 - A record with a shape error (`E-TYPE`, `E-FIELD`) is reported and kept out of pattern derivation, so no derivation runs on malformed data.
+
+**Changes from `k1-records/2` (K1a method repair, PROTOCOL r3 §16):**
+- `schema` may be `"k1-records/3"`; `"k1-records/2"` documents are validated by the `/2` rules, unchanged (the reading fields below are unknown fields there, and the rules marked "(r3)" do not apply);
+- (r3) reading fields `absent` and `unconditional` (§4.1);
+- (r3) a record absent under some reading: no relations to or from it (§6), all patterns reading-dependent, analyst-assigned ones included (§4);
+- (r3) new code `E-POLARITY`; `E-CUE` rejects necessity qualifiers as cues (§8).
 
 **Changes from `k1-records/1` (K1a repair):**
 - new document field `groups`;
@@ -24,7 +30,7 @@ Format of `records/<source>.json`, one file per care-plan source. Meaning of eve
 
 | Field | Type | Rule |
 |---|---|---|
-| `schema` | string | `"k1-records/2"` |
+| `schema` | string | `"k1-records/3"` (or `"k1-records/2"`, validated by the `/2` rules) |
 | `protocol` | string | protocol revision applied, e.g. `"PROTOCOL.md r2"` |
 | `idPrefix` | string | upper-case identifier used by every record and group id (e.g. `GBS`) |
 | `source` | object | `{file, sha256}`: a manifest file classified `care-plan source`; `sha256` equals the manifest value and the actual file hash |
@@ -46,8 +52,10 @@ Format of `records/<source>.json`, one file per care-plan source. Meaning of eve
 | Field | Type | Rule |
 |---|---|---|
 | `id` | string | `<idPrefix>-Gnn`, unique |
-| `shared` | list of citations | conditions governing the whole split construct (PROTOCOL §5.1); every member except an omission record has a condition with exactly this citation (lines and normalized excerpt), and it is referenced by every reading; may be empty |
+| `shared` | list of citations | conditions governing the whole split construct (PROTOCOL §5.1); every member except an omission record has a condition with exactly this citation (lines and normalized excerpt), and it is referenced by every reading in which the requirement exists (r3: absent readings excepted); may be empty |
 | `note` | string | optional, non-blank |
+
+(r3) Members whose ambiguities have the same `kind` and normalized `description`, where any of them has an `absent` or `unconditional` reading, list the same reading texts in the same order (`E-AMBIG`).
 
 A record's `group` must name a declared group. Each declared group has two or more members, and the members' citations form one contiguous block apart from lines in excluded coverage.
 
@@ -60,21 +68,21 @@ A record's `group` must name a declared group. Each declared group has two or mo
 | `source` | `{file, sha256, lines, excerpt}` | yes | file and hash equal the document source; citation rules §7; every cited line lies in an analyzed segment |
 | `statement` | string | yes | non-blank neutral restatement (PROTOCOL §2) |
 | `modality` | enum | yes | `required`, `recommended`, `permitted`, `discouraged`, `prohibited`, `not-required`, `definitional`, `instructed`, `descriptive`, `unspecified` |
-| `modalityCue` | string \| null | yes | source words setting the modality; occurs (whole words, case-insensitive) in the record excerpt or the `modalitySource` excerpt; `null` exactly for `instructed`, `descriptive`, `unspecified` |
+| `modalityCue` | string \| null | yes | source words setting the modality; occurs (whole words, case-insensitive) in the record excerpt or the `modalitySource` excerpt; `null` exactly for `instructed`, `descriptive`, `unspecified`; (r3) not made only of necessity or condition words (`only`, `if`, `when`, `unless`, `provided`, `except`, `where`, `whenever`) |
 | `modalitySource` | citation | no | verified citation of the heading/lead-in carrying the cue (PROTOCOL §4); only with a non-null cue; never used in logic or derivation |
 | `provenance` | enum | yes | one of the five SPEC §6 classes; K1 records use only `explicit`, `interpretation`, `unstated-clinical`; `unspecified` modality ⇔ `unstated-clinical` |
 | `conditions` | list | yes | §5; may be empty |
 | `logic` | string | see rule | `and` / `or` / `not` / parentheses over condition ids, each exactly once; required with ≥2 conditions unless the record has a structural ambiguity, in which case it must be absent |
 | `actionTiming` | `{text, source}` | no | time constraint on the action (PROTOCOL §6.5) |
 | `patterns` | list of strings | yes | no duplicates; known values; derived patterns equal the patterns derived in **every** reading (PROTOCOL §7.17) |
-| `readingDependentPatterns` | non-empty list of strings | see rule | exactly the derived patterns that hold in some but not all readings; omitted when there are none |
+| `readingDependentPatterns` | non-empty list of strings | see rule | exactly the derived patterns that hold in some but not all readings (an absent reading derives none); (r3) plus the analyst-assigned patterns of a record absent under some reading; omitted when there are none |
 | `other` | list of `{label, description}` | iff `other` in patterns | `label` kebab-case; `description` non-blank |
 | `relations` | list of `{type, target, note?}` | yes | §6; may be empty; `target` is a record id string |
 | `group` | string | no | a declared group id |
 | `ambiguities` | non-empty list | no | §5.1 |
 | `notes` | string | no | non-blank |
 
-Pattern values: `multiple-indications`, `conjunctions-alternatives`, `required-prerequisites`, `exclusions-contraindications`, `mixed-evidence-scope`, `shared-evidence`, `dependent-decisions`, `temporal-conditions`, `provider-judgment`, `conditional-follow-up`, `repeated-assessment`, `completion-of-earlier-actions`, `alternative-recommendations`, `conflicting-recommendations`, `missing-source-information`, `other`. `repeated-assessment` and `other` are analyst-assigned and never reading-dependent.
+Pattern values: `multiple-indications`, `conjunctions-alternatives`, `required-prerequisites`, `exclusions-contraindications`, `mixed-evidence-scope`, `shared-evidence`, `dependent-decisions`, `temporal-conditions`, `provider-judgment`, `conditional-follow-up`, `repeated-assessment`, `completion-of-earlier-actions`, `alternative-recommendations`, `conflicting-recommendations`, `missing-source-information`, `other`. `repeated-assessment` and `other` are analyst-assigned and never reading-dependent, except (r3) on a record absent under some reading, where they are reading-dependent only and never in `patterns` (`E-PATTERN`). `other` entries are required iff `other` is in `patterns` or `readingDependentPatterns`.
 
 ### 4.1 Ambiguity
 
@@ -82,13 +90,14 @@ Pattern values: `multiple-indications`, `conjunctions-alternatives`, `required-p
 |---|---|---|
 | `kind` | enum | `connective`, `enumeration`, `qualifier-scope`, `temporal-anchor`, `reference`, `modality` |
 | `description` | string | non-blank |
-| `readings` | list of `{text, logic?}` | ≥2, distinct non-blank `text` |
+| `readings` | list of `{text, logic?}`; (r3) `{text, logic? \| unconditional? \| absent?}` | ≥2, distinct non-blank `text`; (r3) `unconditional` and `absent` take only `true` (`E-TYPE` for a non-boolean, `E-AMBIG` for `false`) |
 | `conditions` | list of condition ids | optional; required (non-empty) for `temporal-anchor`; each concerned condition is `temporal: true` and its `text` equals its excerpt (normalized, case-insensitive) |
 
-**Structural ambiguity:** some reading carries `logic`. `connective` and `enumeration` ambiguities are always structural (their readings combine conditions differently by definition); the other kinds are structural when their readings change the conditions or their combination. Then:
-- every reading carries `logic`, and the logics differ;
+**Structural ambiguity:** some reading carries `logic` (r3: or `unconditional` or `absent`). `connective` and `enumeration` ambiguities are always structural (their readings combine conditions differently by definition); the other kinds are structural when their readings change the conditions or their combination. Then:
+- every reading carries `logic` (r3: exactly one of `logic`, `unconditional`, `absent`; missing logic is never read as absence or as no condition), and the readings differ pairwise in structure (`absent` and `unconditional` each count as one structure);
+- (r3) `unconditional` and `absent` readings occur only in `qualifier-scope` and `reference` ambiguities; at least one reading is not `absent`; an omission record (`unstated-clinical`) has no `absent` reading;
 - each logic references existing conditions at most once each;
-- every condition is referenced by at least one reading;
+- every condition is referenced by at least one reading (an absent reading references none);
 - the record has no record-level `logic`;
 - a record has at most one structural ambiguity.
 
@@ -110,6 +119,7 @@ Pattern values: `multiple-indications`, `conjunctions-alternatives`, `required-p
 |---|---|
 | `restates` | target precedes the record and is not itself a restatement |
 | `refines`, `exception-to`, `alternative-to`, `depends-on`, `follows`, `shares-evidence-with`, `conflicts-with`, `about` | target exists and is not the record itself |
+| (r3) any | a record with an `absent` reading has no relations, and no relation targets it (`E-REF`) |
 
 Duplicate `(type, target)` pairs are errors. Two records with the same citation (`lines` and normalized `excerpt`) must share a group.
 
@@ -159,7 +169,8 @@ Positive controls must exit 0 with `RESULT: pass`.
 | `E-GROUP` | group declared and well-formed; ≥2 members; contiguous citations; shared conditions on every member and in every reading |
 | `E-DUPCITE` | identical citations only within one group |
 | `E-SECTION` | section heading equals its line and precedes the citation |
-| `E-CUE` | modality cue present where required, absent where not, and found in the record excerpt or `modalitySource` |
+| `E-CUE` | modality cue present where required, absent where not, and found in the record excerpt or `modalitySource`; (r3) not a necessity qualifier |
+| `E-POLARITY` | (r3) an `indication` or `judgment` condition is never negated in any reading; a positive `exclusion` occurs only in `prohibited`, `discouraged` or `not-required` records |
 | `E-CUECOND` | no non-judgment condition cites the modality cue |
 | `E-OMISSION` | `unspecified` modality exactly for `unstated-clinical` records |
 | `E-AMBIG` | ambiguity description and readings well-formed; structural readings all carry distinct logic; no record-level logic beside them; one structural ambiguity per record; open anchors name temporal conditions whose text equals the excerpt |
@@ -174,7 +185,9 @@ Positive controls must exit 0 with `RESULT: pass`.
 - whether a condition that does not quote the cue is nonetheless only cue scaffolding;
 - whether a segment was rightly excluded;
 - whether every requirement in an analyzed segment was recorded;
-- whether an omission proposes content.
+- whether an omission proposes content;
+- (r3) whether a condition the source states with "only if" is a `prerequisite` rather than an `indication` (necessary versus sufficient), and whether a negated condition is a `prerequisite` ("only if no X") rather than an `exclusion` ("if no X", "unless X");
+- (r3) whether a reading is rightly `absent` (the source words do not create the action under it) or `unconditional`, and whether every record created by an open construct was recorded.
 
 ## 9. Exit codes
 

@@ -645,3 +645,207 @@ The checker summaries of `360e432` and the repaired pilot are identical once the
 - R031 was kept as passing. Its statement omits an open qualifier without asserting either scope; a stricter rule would quote "immediately" in context.
 
 **Tracker:** K1a in-review. **Next handoff:** independent re-review. K1b stays queued.
+
+## 10. Method repair r3 (2026-12-17): K1b.3 blocker limitations
+
+**Scope.** K-011 only, under EXECUTE §9. K-010 stays accepted. K1b.3 stays blocked, K1b.4 is not started, and no records, clinical content, corpus, engine, method-lock pins or owner decisions changed. **Base** `33036ef9` (blocker confirmation `be81e337`, submission `e8504fb`). **Claim** `fc94b2bf`. **Predictions** `ed865e32` (`K1a/reproduce.py`, `K1a/r3-expectations.md`; committed before the method changed and not edited since).
+
+### 10.1 Reproduction (before the change)
+
+`python3 -I K1a/reproduce.py` (output in r3-expectations §1; it gives the same output after the change because it calls the r2 rules on `/2` copies):
+- **F1.** Of 17,000 read-once trees over 1–4 distinct conditions with `and`/`or`/`not`, 0 are unsatisfiable and 0 are tautologies. So no r2 logic can say "this requirement does not exist under this reading". On UTI copies, a reading with no logic gives E-AMBIG, and `c1 and not c1` gives E-LOGIC. Relabelling as instructed passes, but it changes the meaning; deletion passes, but it loses the broad reading.
+- **F2.** Under r2, "Perform A only if no X" and "If no X, perform A" give identical records, and so do E and "A is permitted if X is absent". The collapsed pairs are [[4,5],[6,E]]. Affected UTI rows: R038, R043, R044, R069, R135, R136.
+
+### 10.2 Alternatives considered
+
+| F1 option | Judgment |
+|---|---|
+| **Reading marker `absent: true` / `unconditional: true` (chosen)** | Smallest: two optional boolean fields on an existing object. Existence stays per reading, so group consistency, patterns and counting follow the existing reading rules. |
+| Record-level `existsIn: [reading…]` | This duplicates the reading list, needs a cross-reference to reading identity, and has two sources of truth. |
+| New ambiguity kind `existence` | It cannot combine with the qualifier-scope question that actually causes absence (UTI line 511); one construct would then need two ambiguities. |
+| Prose in the ambiguity description | Not mechanically visible. Patterns and counts would stay certain, which is the defect. |
+| Logic constant `false` | It reads as "present, never applies" (an unmet condition), which is exactly the conflation F1 forbids. It also breaks the read-once grammar. |
+
+| F2 option | Judgment |
+|---|---|
+| **Negated `prerequisite` plus polarity rules (chosen)** | No new field or role. `prerequisite` already means necessary-not-sufficient, and r2 only failed to allow it negated. E-POLARITY makes the invalid combinations mechanical. |
+| New role `negative-prerequisite` | This duplicates `not`, and the role would then carry polarity, which is two encodings of one fact. |
+| `necessary: true` on conditions | It is redundant with the role; `indication` + `necessary` would be contradictory and need its own rule. |
+| Record-level force field | Force differs per condition within one record (R009: Y triggers, X is necessary). |
+| Modality only | It cannot separate C from D: both are instructed. |
+
+### 10.3 Exact changes
+
+- `K1/PROTOCOL.md` r3:
+  - header (revision and compatibility);
+  - §4: a necessity qualifier is not a cue;
+  - §6.1: prerequisite may be negated, plus a role/polarity table;
+  - §6.1 "no X" sentence;
+  - §7.17: absent readings and the analyst exception; prerequisite patterns whatever the polarity;
+  - §9: existence readings and relations;
+  - §12: possible requirements counted separately;
+  - new §16 (16.1 existence rules 1–6, 16.2 groups/splits, 16.3 patterns/counts, 16.4 relations, 16.5 contrasts A–H, 16.6 compatibility).
+- `K1/records.schema.md`: `k1-records/3` with a changes list, schema values, group `shared` (present readings), group construct consistency, cue words, readingDependentPatterns/analyst rule, reading fields, structural rules, the relation rule, `E-POLARITY`, and two "not verified mechanically" items.
+- `K1/check-records.py` (stdlib):
+  - accepts `/2` and `/3`; `v3` gates every new rule;
+  - reading markers (E-TYPE, E-AMBIG, E-LOGIC);
+  - all-absent, omission and kind restrictions;
+  - shared conditions skipped on absent readings;
+  - group construct consistency;
+  - absent readings derive ∅;
+  - analyst patterns reading-dependent on absent records;
+  - E-REF both directions;
+  - `check_polarity` (E-POLARITY);
+  - necessity-word cue rule (E-CUE);
+  - summary line "records absent under some reading";
+  - self-test fixture DEMO3 (22 source lines → 27 records NEU-R001–R027) plus 30 r3/r2 controls. **Self-test 119/119** (89 existing, unchanged and passing).
+- New `K1a/semantic-controls.py`, `K1a/faults.py`, `K1a/compat.py`, `K1a/uti-recovery.py`.
+
+### 10.4 Before and after
+
+| Source | r2 record | r3 record |
+|---|---|---|
+| UTI 511, broad/narrow scope over TMP-SMX | R135 `permitted`, cue "only if"; readings `c1 and not c2` / `c1` (narrow reading invented a TMP-SMX permission: re-review F2) | R135 `instructed`, cue null; c2 `prerequisite`; readings `c1 and not c2` / `{absent: true}`; no certain patterns; RDP conjunctions-alternatives, required-prerequisites, temporal-conditions; no relations |
+| "Perform A only if no X" | X exclusion, `not X` (the same record as "If no X, perform A") | X prerequisite, `not X`; required-prerequisites |
+| "If no X, perform A" | X exclusion, `not X` | unchanged (exclusion, `not X`) |
+| "If X, perform A" with X negated as indication | passes | E-POLARITY |
+
+### 10.5 Diagnostics and controls
+
+New controls run under `--self-test`. Each names its code and path:
+
+| Control | Code |
+|---|---|
+| 4 (every reading absent) | E-AMBIG |
+| 5 (marker missing) | E-AMBIG |
+| 6 (marker with logic) | E-AMBIG |
+| 7 (empty logic) | E-LOGIC |
+| 8a (non-boolean) | E-TYPE |
+| 8b (`false`) | E-AMBIG |
+| 8c (unconditional + logic) | E-AMBIG + E-LOGIC |
+| 10 (unknown condition) | E-LOGIC |
+| 11 (shared condition dropped from the only present reading) | E-LOGIC |
+| 11b (missing from one of two present readings) | E-GROUP |
+| 13 (certain pattern on an absent record) | E-PATTERN |
+| 14a / 14b (relation from/to an absent record) | E-REF |
+| 15 (contradiction instead of absence) | E-LOGIC |
+| 16 (same construct, other reading order) | E-AMBIG |
+| A2 / A3 (analyst pattern certain on an absent record / dependent without one) | E-PATTERN |
+| U1 (two unconditional readings) | E-AMBIG |
+| U2 (unconditional drops shared) | E-GROUP |
+| O1 (omission with absent) | E-AMBIG |
+| K1 (absent in an enumeration ambiguity) | E-AMBIG |
+| 23 (necessity qualifier as cue) | E-CUE |
+| 30a / P1 (positive exclusion in an instructed record / negated indication) | E-POLARITY |
+
+The other required cases are positive controls: the fixture records for contrasts 1–3, 9, 12–21 and 25–29, plus A1. The r2 controls are L1 (marker in `/2` → E-FIELD), L2 (negated indication passes under `/2`) and L3 ("reserved" cue passes under `/2`).
+
+**Semantic controls** (`K1a/semantic-controls.py`, assertions written from the source lines). The checker cannot see these. Each is detected by the semantic assertions while the checker passes:
+
+| Case | Checker | Semantic assertions |
+|---|---|---|
+| 22 necessary condition as a trigger | pass | detected |
+| 24 negated prerequisite as exclusion | pass | detected |
+| 25 discouragement as prohibition | pass | detected |
+| 30b prerequisite polarity lost | pass | detected |
+| H invented requirement | pass | detected |
+| F fabricated condition in place of an absent reading | pass | detected |
+| 23 / 30a | E-CUE / E-POLARITY | detected |
+
+The positive control passes both. These six are review obligations (schema §8, "not verified mechanically").
+
+**Prediction deviation.** r3-expectations §3.2 predicted E-GROUP for control 11. The checker gives E-LOGIC, because dropping the shared condition from the only present reading leaves c1 unreferenced by every reading, which E-LOGIC catches first. The control keeps the predicted mutation and its actual code ("11 (as predicted)"). 11b adds the case the prediction meant: two present readings, one missing the shared condition, giving E-GROUP. A second deviation: the prediction expected E-GROUP only for U2, but its first control draft expected more. The prediction was right and the control was corrected to match it.
+
+### 10.6 Deliberate faults
+
+`python3 -I K1a/faults.py` patches a temporary copy, one fault at a time. Every patch matched exactly once and every patched copy compiled and ran its self-test to its summary line. The unmodified copy passed 119/119.
+
+| # | Fault | Detecting control |
+|---|---|---|
+| 1 | missing logic treated as absent | r3 5 |
+| 2 | all readings absent allowed (with distinct absent keys; removing the rule alone is an equivalent mutant, because two absent readings are already "not distinct") | r3 4 |
+| 3 | absent treated as present-but-false | positive control r3 fixture (+16 others) |
+| 4 | reading-dependent patterns promoted to definitive | positive control r3 fixture (+15) |
+| 5 | shared conditions not required on present readings | r3 11b (+2) |
+| 6 | shared conditions required on absent readings | positive control r3 fixture (+15) |
+| 7 | negated prerequisite converted into a sufficient exclusion | positive control r3 fixture (+26) |
+| 8 | satisfied prerequisite as permission (necessity cue accepted) | r3 23 |
+| 9 | trigger polarity and role not distinguished | r3 30a, P1 |
+| 10 | r2 records validated under r3 semantics | r2 L1, L2 |
+
+Result: 10/10 detected.
+
+### 10.7 Compatibility
+
+`python3 -I K1a/compat.py <33036ef checker>` compares the base and revised checkers on each committed file:
+
+| Record set | Records | Base r2 vs revised | `/3` dry run (schema field only) | Lexical migration candidates |
+|---|---|---|---|---|
+| GBS | 95 | pass / pass, byte-identical output | pass | 0 |
+| THY | 132 | pass / pass, byte-identical | pass | 0 |
+| GDM | 155 | pass / pass, byte-identical | pass | 0 |
+| UTI | 149 | pass / pass, byte-identical | 2 × E-CUE (R135, R136: cue "only if") | 6: R038 c4, R043 c3, R044 c3, R069 c3, R135 c2, R136 c2 (negated exclusion under "only … no") |
+
+The prediction (r3-expectations §4) held exactly.
+
+Named rows checked by hand:
+- **GBS-R014/R015/R022/R070/R090:** R022 and R090 already use positive `prerequisite` for "only if"; R014, R015 and R070 have no negated prerequisite or necessity cue. No change under r3.
+- **GDM-R053/R069/R072/R079/R184/R204/R221:** the positive prerequisites (R053, R069, R079, R204) are valid under r3. R072, R184 and R221 have no negated indication/judgment and no positive exclusion outside prohibited/discouraged/not-required records (the `/3` dry run is clean).
+- **THY-R210/R232/R247:** the dry run is clean, with no candidates.
+- **UTI-R038/R043/R044/R069/R133–R136:** R133/R134 (avoidance) are unchanged. R135/R136 need the r3 representation (§10.8). R038/R043/R044/R069 are review candidates: each says "only … if no alternatives", which r3 would record as a negated prerequisite rather than an exclusion. That is a semantic decision for the re-accepting reviewer, not mechanical.
+
+No accepted record is reinterpreted. All stay `k1-records/2` and are validated by r2 rules.
+
+### 10.8 UTI blocker recovery (temporary copy only)
+
+`python3 -I K1a/uti-recovery.py`: the copy declares `/3` and only R135/R136 are rewritten as in r3-expectations §5. The revised checker passes it (0 problems; "records absent under some reading: 1"). The matrix below is computed from structured fields only and matches the source wording in all 4 rows:
+
+| Reading | Alternatives | TMP-SMX (R135) | Nitrofurantoin (R136) |
+|---|---|---|---|
+| both agents | yes | restriction present, necessary condition unmet | same |
+| both agents | no | restriction present, necessary condition met | same |
+| nitrofurantoin only | yes | no use requirement from this clause | restriction present, unmet |
+| nitrofurantoin only | no | no use requirement from this clause | restriction present, met |
+
+Additional checks, all pass:
+- R133/R134 avoidance holds in every state;
+- no permission is derived from meeting the necessary condition;
+- the narrow reading has no TMP-SMX requirement;
+- the absence of alternatives never triggers avoidance;
+- c2 is a negated prerequisite;
+- G30's trimester holds in every present reading;
+- R135 has no certain patterns, and its reading-dependent patterns are conjunctions-alternatives, required-prerequisites and temporal-conditions;
+- R136 has no exclusions-contraindications;
+- R135 has no relations.
+
+The committed UTI records are unchanged.
+
+### 10.9 Verification
+
+| Check | Result |
+|---|---|
+| `check-records.py --corpus-hashes` | 10 OK; pass |
+| `check-records.py --self-test` | 119/119 |
+| `check-records.py` on GBS, THY, GDM, UTI | pass (0 problems) each; output identical to the base checker |
+| `K1a/semantic-controls.py`, `faults.py`, `compat.py`, `uti-recovery.py`, `reproduce.py` | pass; pass (10/10); pass; pass; output unchanged |
+| `K1b/check-batches.py` | 0 errors; `--next` "continue K1a (active claim)" during the claim, "review K1a (top-level)" after the status change; the lock differs on the three method files and is tolerated because K1a is not accepted (check-batches line 370); pins unchanged |
+| `check-batches.py --self-test`; `--lifecycle`; `--controls` (UTI) | all controls passed; 17 states passed; all applicable controls passed |
+| `check-pack.py`; `--self-test` | 0 errors; all controls passed (with K1a in-review). While K1a was in-progress: 1 error, "more than one slice in-progress: ['K1a', 'K1b']" (§10.10) |
+| `node K0/check-protected.js` | 450 protected files, 0 problems |
+| `git diff --check`; `.github/scripts/ppl-whitespace.sh` | clean; PASS |
+
+### 10.10 Limitations and findings
+
+- **check-pack finding (outside scope).** When K1a is reopened while K1b is in-progress as a derived parent row, `check-pack.py` counts both as active claims. This contradicts K1b/README §5 ("this row … is not an active claim") and EXECUTE §1.5. It was not changed because it is outside the authorized files. It needs a PLAN-owner repair. It stops firing once K1a leaves in-progress (0 errors at in-review).
+- Role and polarity choices remain review judgments. The checker enforces invalid combinations, not that "only if" was read as a prerequisite (the semantic controls show what review must catch).
+- Cues like "reserve for", "acceptable" and "permitted" are not rejected; only cues made entirely of necessity words are.
+- Absent readings are limited to `qualifier-scope` and `reference`. If a future source needs existence under another kind, that is a further method change.
+- The lexical migration search can miss "only in the absence of …" phrasing with more than 40 characters between the words; the reviewer should treat its list as a floor.
+
+### 10.11 Recommended revalidation
+
+- **GBS, THY, GDM:** none required. They are valid r2 records with identical checker output and no `/3` dry-run problem or candidate.
+- **UTI:** after r3 is accepted, resume K1b.3 repair with migration to `/3` at least for R135/R136. Decide R038/R043/R044/R069 (negated exclusion versus negated prerequisite) in that repair. The reviewer decides whether migration is required or optional for accepted batches.
+- **Method lock:** only a K1a re-acceptance review updates the pins (README §7).
+
+**Tracker:** K1a in-review. **Next handoff:** independent K1a re-review. K1b.3 remains blocked and K1b.4 queued.
