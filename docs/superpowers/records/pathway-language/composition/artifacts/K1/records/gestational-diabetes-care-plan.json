@@ -102,6 +102,22 @@
   {
    "lines": [
     359,
+    366
+   ],
+   "disposition": "analyzed"
+  },
+  {
+   "lines": [
+    367,
+    368
+   ],
+   "disposition": "excluded",
+   "reason": "rationale-evidence",
+   "note": "metformin bullets with no condition or action: placental transfer ('Crosses placenta (cord levels = maternal levels)'; line 360 states the opposite for insulin beside 'preferred': 'does not cross placenta') and an outcome statistic ('50% will require supplemental insulin'; 'require' states an outcome)"
+  },
+  {
+   "lines": [
+    369,
     373
    ],
    "disposition": "analyzed"
@@ -336,6 +352,11 @@
    "note": "line 245: 'GDMA2 metformin: hold, insulin PRN'"
   },
   {
+   "id": "GDM-G35",
+   "shared": [],
+   "note": "line 250: INT-015 Description, breastfeeding initiation and support"
+  },
+  {
    "id": "GDM-G20",
    "shared": [
     {
@@ -483,6 +504,19 @@
    "id": "GDM-G32",
    "shared": [],
    "note": "lines 360-364: first-line insulin and its bullets"
+  },
+  {
+   "id": "GDM-G33",
+   "shared": [
+    {
+     "lines": [
+      366,
+      366
+     ],
+     "excerpt": "if insulin declined"
+    }
+   ],
+   "note": "lines 366-370: alternative metformin and its bullets (367-368 excluded)"
   },
   {
    "id": "GDM-G34",
@@ -732,7 +766,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R105",
+     "target": "GDM-R172",
      "note": "GDMA1 is the category defined at line 180 ('<=20% out of range = GDMA1') and lines 287-291"
     }
    ],
@@ -816,7 +850,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R107",
+     "target": "GDM-R174",
      "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
     }
    ],
@@ -928,7 +962,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R105",
+     "target": "GDM-R172",
      "note": "GDMA1 is the category defined at line 180 ('<=20% out of range = GDMA1') and lines 287-291"
     }
    ],
@@ -1018,7 +1052,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R107",
+     "target": "GDM-R174",
      "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
     }
    ],
@@ -1123,7 +1157,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R107",
+     "target": "GDM-R174",
      "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
     },
     {
@@ -1133,7 +1167,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R113",
+     "target": "GDM-R180",
      "note": "'poorly controlled' is the category defined at line 223 ('Poorly controlled = ...') and lines 310-313"
     }
    ],
@@ -1317,12 +1351,12 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R094",
+     "target": "GDM-R161",
      "note": "'prediabetes' is the postpartum category defined at line 260 and line 377"
     },
     {
      "type": "depends-on",
-     "target": "GDM-R152",
+     "target": "GDM-R219",
      "note": "'prediabetes' is the postpartum category defined at line 260 and line 377"
     }
    ],
@@ -1578,22 +1612,16 @@
    },
    "patterns": [
     "dependent-decisions",
-    "temporal-conditions",
-    "conditional-follow-up"
+    "temporal-conditions"
    ],
    "relations": [
-    {
-     "type": "follows",
-     "target": "GDM-R015",
-     "note": "'screening positive': the result of the 50-gram screening test (INT-001, line 140) read against its threshold"
-    },
     {
      "type": "depends-on",
      "target": "GDM-R017",
      "note": "'screening positive' is decided against the screening threshold stated at line 143"
     }
    ],
-   "notes": "INT-002. The condition is a test result classified by a stated threshold: follows the screening test (§7.10) and depends on the threshold record (§7.7)."
+   "notes": "INT-002. 'screening positive' is the screening result read against the threshold stated at line 143 (the threshold record of INT-001). The record consumes that threshold rule (§7.7); it is not also recorded as a follow-up on the screening test, because §7.10 excludes consuming another requirement's classification and no separate raw-result condition is stated. How a result is compared with the threshold is not stated (omission at line 143)."
   },
   {
    "id": "GDM-R020",
@@ -1633,7 +1661,6 @@
    ],
    "patterns": [
     "dependent-decisions",
-    "conditional-follow-up",
     "other"
    ],
    "other": [
@@ -1646,11 +1673,6 @@
     {
      "type": "refines",
      "target": "GDM-R019"
-    },
-    {
-     "type": "follows",
-     "target": "GDM-R015",
-     "note": "'screening positive': the result of the 50-gram screening test (INT-001, line 140) read against its threshold"
     },
     {
      "type": "depends-on",
@@ -1732,18 +1754,13 @@
      "note": "the abnormal values are results of the diagnostic OGTT (line 148)"
     },
     {
-     "type": "follows",
-     "target": "GDM-R015",
-     "note": "'screening positive': the result of the 50-gram screening test (INT-001, line 140) read against its threshold"
-    },
-    {
      "type": "depends-on",
      "target": "GDM-R017",
      "note": "'screening positive' is decided against the screening threshold stated at line 143"
     }
    ],
    "group": "GDM-G05",
-   "notes": "c1 is a count criterion: at least two of the four timed OGTT values at or above their stated thresholds. It is kept as one condition with the source words and operators (§5.2, the values of one test event; K1b.2 artifact M3): record-level logic can use each condition once with and/or/not only, so a split into four conditions could not state '>=2 of 4' without changing it. Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11; K1b.1 M1)."
+   "notes": "Two separate inputs: c1 reads the values of the diagnostic OGTT (follows that test, §7.10); c2 'screening positive' reads the screening threshold (depends-on, §7.7). c1 is a count criterion: at least two of the four timed OGTT values at or above their stated thresholds. It is kept as one condition with the source words and operators (§5.2, the values of one test event; K1b.2 artifact M3): record-level logic can use each condition once with and/or/not only, so a split into four conditions could not state '>=2 of 4' without changing it. Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11; K1b.1 M1)."
   },
   {
    "id": "GDM-R022",
@@ -2652,15 +2669,15 @@
     },
     {
      "type": "about",
-     "target": "GDM-R105"
+     "target": "GDM-R172"
     },
     {
      "type": "about",
-     "target": "GDM-R107"
+     "target": "GDM-R174"
     },
     {
      "type": "about",
-     "target": "GDM-R110"
+     "target": "GDM-R177"
     },
     {
      "type": "about",
@@ -2668,15 +2685,15 @@
     },
     {
      "type": "about",
-     "target": "GDM-R113"
+     "target": "GDM-R180"
     },
     {
      "type": "about",
-     "target": "GDM-R114"
+     "target": "GDM-R181"
     },
     {
      "type": "about",
-     "target": "GDM-R115"
+     "target": "GDM-R182"
     }
    ],
    "notes": "Omission trigger (b), PROTOCOL §7.15. No range, threshold or link to GOAL-001 is proposed. Line 321's '(>10 mg/dL above target)' states a margin over a target that is itself not identified."
@@ -2739,7 +2756,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R107",
+     "target": "GDM-R174",
      "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
     }
    ],
@@ -2797,7 +2814,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R107",
+     "target": "GDM-R174",
      "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
     }
    ],
@@ -2860,7 +2877,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R107",
+     "target": "GDM-R174",
      "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
     }
    ],
@@ -2919,7 +2936,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R107",
+     "target": "GDM-R174",
      "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
     }
    ],
@@ -2982,7 +2999,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R107",
+     "target": "GDM-R174",
      "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
     }
    ],
@@ -3040,7 +3057,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R107",
+     "target": "GDM-R174",
      "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
     }
    ],
@@ -3098,7 +3115,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R107",
+     "target": "GDM-R174",
      "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
     }
    ],
@@ -3180,7 +3197,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R107",
+     "target": "GDM-R174",
      "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
     }
    ],
@@ -3254,7 +3271,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R107",
+     "target": "GDM-R174",
      "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
     }
    ],
@@ -3359,7 +3376,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R107",
+     "target": "GDM-R174",
      "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
     }
    ],
@@ -3494,7 +3511,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R107",
+     "target": "GDM-R174",
      "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
     }
    ],
@@ -3620,7 +3637,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R105",
+     "target": "GDM-R172",
      "note": "GDMA1 is the category defined at line 180 ('<=20% out of range = GDMA1') and lines 287-291"
     }
    ],
@@ -3701,12 +3718,12 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R105",
+     "target": "GDM-R172",
      "note": "GDMA1 is the category defined at line 180 ('<=20% out of range = GDMA1') and lines 287-291"
     },
     {
      "type": "depends-on",
-     "target": "GDM-R110",
+     "target": "GDM-R177",
      "note": "'well-controlled' is the category defined under 'Well-Controlled:' (lines 301-304)"
     }
    ],
@@ -3882,12 +3899,12 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R105",
+     "target": "GDM-R172",
      "note": "GDMA1 is the category defined at line 180 ('<=20% out of range = GDMA1') and lines 287-291"
     },
     {
      "type": "depends-on",
-     "target": "GDM-R112",
+     "target": "GDM-R179",
      "note": "'suboptimal control' is the category defined under 'Suboptimally Controlled:' (lines 306-307)"
     }
    ],
@@ -4010,12 +4027,12 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R107",
+     "target": "GDM-R174",
      "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
     },
     {
      "type": "depends-on",
-     "target": "GDM-R110",
+     "target": "GDM-R177",
      "note": "'well-controlled' is the category defined under 'Well-Controlled:' (lines 301-304)"
     }
    ],
@@ -4114,12 +4131,12 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R107",
+     "target": "GDM-R174",
      "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
     },
     {
      "type": "depends-on",
-     "target": "GDM-R110",
+     "target": "GDM-R177",
      "note": "'well-controlled' is the category defined under 'Well-Controlled:' (lines 301-304)"
     }
    ],
@@ -4223,12 +4240,12 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R107",
+     "target": "GDM-R174",
      "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
     },
     {
      "type": "depends-on",
-     "target": "GDM-R110",
+     "target": "GDM-R177",
      "note": "'well-controlled' is the category defined under 'Well-Controlled:' (lines 301-304)"
     }
    ],
@@ -4337,12 +4354,12 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R107",
+     "target": "GDM-R174",
      "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
     },
     {
      "type": "depends-on",
-     "target": "GDM-R110",
+     "target": "GDM-R177",
      "note": "'well-controlled' is the category defined under 'Well-Controlled:' (lines 301-304)"
     }
    ],
@@ -4452,12 +4469,12 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R107",
+     "target": "GDM-R174",
      "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
     },
     {
      "type": "depends-on",
-     "target": "GDM-R110",
+     "target": "GDM-R177",
      "note": "'well-controlled' is the category defined under 'Well-Controlled:' (lines 301-304)"
     }
    ],
@@ -4571,12 +4588,12 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R107",
+     "target": "GDM-R174",
      "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
     },
     {
      "type": "depends-on",
-     "target": "GDM-R110",
+     "target": "GDM-R177",
      "note": "'well-controlled' is the category defined under 'Well-Controlled:' (lines 301-304)"
     }
    ],
@@ -4690,12 +4707,12 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R107",
+     "target": "GDM-R174",
      "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
     },
     {
      "type": "depends-on",
-     "target": "GDM-R110",
+     "target": "GDM-R177",
      "note": "'well-controlled' is the category defined under 'Well-Controlled:' (lines 301-304)"
     }
    ],
@@ -4789,7 +4806,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R107",
+     "target": "GDM-R174",
      "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
     },
     {
@@ -4799,7 +4816,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R113",
+     "target": "GDM-R180",
      "note": "'poorly controlled' is the category defined at line 223 ('Poorly controlled = ...') and lines 310-313"
     }
    ],
@@ -4951,7 +4968,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R107",
+     "target": "GDM-R174",
      "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
     },
     {
@@ -4961,7 +4978,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R113",
+     "target": "GDM-R180",
      "note": "'poorly controlled' is the category defined at line 223 ('Poorly controlled = ...') and lines 310-313"
     }
    ],
@@ -5086,7 +5103,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R107",
+     "target": "GDM-R174",
      "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
     },
     {
@@ -5096,7 +5113,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R113",
+     "target": "GDM-R180",
      "note": "'poorly controlled' is the category defined at line 223 ('Poorly controlled = ...') and lines 310-313"
     }
    ],
@@ -5204,7 +5221,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R107",
+     "target": "GDM-R174",
      "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
     },
     {
@@ -5214,7 +5231,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R113",
+     "target": "GDM-R180",
      "note": "'poorly controlled' is the category defined at line 223 ('Poorly controlled = ...') and lines 310-313"
     }
    ],
@@ -5255,11 +5272,11 @@
     },
     {
      "type": "about",
-     "target": "GDM-R126"
+     "target": "GDM-R193"
     },
     {
      "type": "about",
-     "target": "GDM-R136"
+     "target": "GDM-R203"
     }
    ],
    "group": "GDM-G14",
@@ -5384,7 +5401,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R105",
+     "target": "GDM-R172",
      "note": "GDMA1 is the category defined at line 180 ('<=20% out of range = GDMA1') and lines 287-291"
     },
     {
@@ -5473,7 +5490,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R105",
+     "target": "GDM-R172",
      "note": "GDMA1 is the category defined at line 180 ('<=20% out of range = GDMA1') and lines 287-291"
     }
    ],
@@ -5619,7 +5636,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R105",
+     "target": "GDM-R172",
      "note": "GDMA1 is the category defined at line 180 ('<=20% out of range = GDMA1') and lines 287-291"
     }
    ],
@@ -5715,7 +5732,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R107",
+     "target": "GDM-R174",
      "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
     }
    ],
@@ -5825,7 +5842,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R107",
+     "target": "GDM-R174",
      "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
     },
     {
@@ -5835,7 +5852,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R113",
+     "target": "GDM-R180",
      "note": "'poorly controlled' is the category defined at line 223 ('Poorly controlled = ...') and lines 310-313"
     }
    ],
@@ -5929,7 +5946,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R107",
+     "target": "GDM-R174",
      "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
     },
     {
@@ -5939,7 +5956,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R113",
+     "target": "GDM-R180",
      "note": "'poorly controlled' is the category defined at line 223 ('Poorly controlled = ...') and lines 310-313"
     }
    ],
@@ -6071,12 +6088,12 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R105",
+     "target": "GDM-R172",
      "note": "GDMA1 is the category defined at line 180 ('<=20% out of range = GDMA1') and lines 287-291"
     },
     {
      "type": "depends-on",
-     "target": "GDM-R110",
+     "target": "GDM-R177",
      "note": "'well-controlled' is the category defined under 'Well-Controlled:' (lines 301-304)"
     }
    ],
@@ -6166,12 +6183,12 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R107",
+     "target": "GDM-R174",
      "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
     },
     {
      "type": "depends-on",
-     "target": "GDM-R110",
+     "target": "GDM-R177",
      "note": "'well-controlled' is the category defined under 'Well-Controlled:' (lines 301-304)"
     }
    ],
@@ -6261,7 +6278,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R107",
+     "target": "GDM-R174",
      "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
     },
     {
@@ -6271,7 +6288,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R113",
+     "target": "GDM-R180",
      "note": "'poorly controlled' is the category defined at line 223 ('Poorly controlled = ...') and lines 310-313"
     }
    ]
@@ -6371,7 +6388,7 @@
     },
     {
      "type": "follows",
-     "target": "GDM-R131",
+     "target": "GDM-R198",
      "note": "'failed inpatient optimization' is the course of in-hospital optimization; the only instruction for it is 'Consider hospitalization for optimization' (line 342)"
     }
    ],
@@ -6606,7 +6623,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R105",
+     "target": "GDM-R172",
      "note": "GDMA1 is the category defined at line 180 ('<=20% out of range = GDMA1') and lines 287-291"
     }
    ],
@@ -6697,7 +6714,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R105",
+     "target": "GDM-R172",
      "note": "GDMA1 is the category defined at line 180 ('<=20% out of range = GDMA1') and lines 287-291"
     }
    ],
@@ -6790,7 +6807,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R107",
+     "target": "GDM-R174",
      "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
     }
    ],
@@ -6887,7 +6904,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R107",
+     "target": "GDM-R174",
      "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
     }
    ],
@@ -6979,7 +6996,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R107",
+     "target": "GDM-R174",
      "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
     }
    ],
@@ -7081,7 +7098,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R107",
+     "target": "GDM-R174",
      "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
     }
    ],
@@ -7089,7 +7106,7 @@
    "notes": "'PRN' is kept as action timing in the source word. Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11; K1b.1 M1)."
   },
   {
-   "id": "GDM-R089",
+   "id": "GDM-R155",
    "section": {
     "line": 248,
     "heading": "INT-015:"
@@ -7101,31 +7118,79 @@
      250,
      250
     ],
-    "excerpt": "Description: Breastfeeding initiation and support"
+    "excerpt": "Breastfeeding initiation"
    },
-   "statement": "Breastfeeding initiation and support.",
+   "statement": "Breastfeeding initiation.",
    "modality": "instructed",
    "modalityCue": null,
    "provenance": "explicit",
    "conditions": [],
-   "actionTiming": {
-    "text": "Schedule Days: 273",
-    "source": {
-     "lines": [
-      251,
-      251
-     ],
-     "excerpt": "Schedule Days: 273"
-    }
-   },
-   "patterns": [
-    "temporal-conditions"
-   ],
+   "patterns": [],
    "relations": [],
-   "notes": "INT-015."
+   "group": "GDM-G35",
+   "ambiguities": [
+    {
+     "kind": "qualifier-scope",
+     "description": "INT-015 gives one 'Schedule Days: 273' field (line 251) for a Description that names two actions, breastfeeding initiation and breastfeeding support (line 250). The words leave open whether the schedule times both actions or only one of them (§5.1 rule 3; as the goal Target Days in K1b.1 repair 1). Action timing is common to all readings (§7.17), so neither split record carries the schedule as action timing; it is kept in this ambiguity. No condition changes between readings.",
+     "readings": [
+      {
+       "text": "'Schedule Days: 273' times both initiation and support"
+      },
+      {
+       "text": "'Schedule Days: 273' times the initiation only"
+      },
+      {
+       "text": "'Schedule Days: 273' times the support only"
+      }
+     ]
+    }
+   ],
+   "notes": "INT-015. The Description 'Breastfeeding initiation and support' names two actions; split (§2, §5.1; K1b.1 repair F1). The entry states no population or other condition."
   },
   {
-   "id": "GDM-R090",
+   "id": "GDM-R156",
+   "section": {
+    "line": 248,
+    "heading": "INT-015:"
+   },
+   "source": {
+    "file": "gestational-diabetes-care-plan.txt",
+    "sha256": "def603cdb765ccbc777b559e03b4e8d33b2582e23041e45c2613e209e45693bd",
+    "lines": [
+     250,
+     250
+    ],
+    "excerpt": "support"
+   },
+   "statement": "Breastfeeding support.",
+   "modality": "instructed",
+   "modalityCue": null,
+   "provenance": "explicit",
+   "conditions": [],
+   "patterns": [],
+   "relations": [],
+   "group": "GDM-G35",
+   "ambiguities": [
+    {
+     "kind": "qualifier-scope",
+     "description": "INT-015 gives one 'Schedule Days: 273' field (line 251) for a Description that names two actions, breastfeeding initiation and breastfeeding support (line 250). The words leave open whether the schedule times both actions or only one of them (§5.1 rule 3; as the goal Target Days in K1b.1 repair 1). Action timing is common to all readings (§7.17), so neither split record carries the schedule as action timing; it is kept in this ambiguity. No condition changes between readings.",
+     "readings": [
+      {
+       "text": "'Schedule Days: 273' times both initiation and support"
+      },
+      {
+       "text": "'Schedule Days: 273' times the initiation only"
+      },
+      {
+       "text": "'Schedule Days: 273' times the support only"
+      }
+     ]
+    }
+   ],
+   "notes": "INT-015. Second action of the Description (line 250). The source names no actor and no content for the support beyond the Instructions (line 252)."
+  },
+  {
+   "id": "GDM-R157",
    "section": {
     "line": 248,
     "heading": "INT-015:"
@@ -7148,13 +7213,19 @@
    "relations": [
     {
      "type": "refines",
-     "target": "GDM-R089"
+     "target": "GDM-R155",
+     "note": "'early' concerns when breastfeeding begins, which is the initiation"
+    },
+    {
+     "type": "refines",
+     "target": "GDM-R156",
+     "note": "'frequent' concerns breastfeeding after it has begun, which the support action covers"
     }
    ],
-   "notes": "'reduces neonatal hypoglycemia; may reduce maternal T2DM risk' is rationale (§2); 'may' there states an effect, not a permission."
+   "notes": "One encouragement action; 'early' and 'frequent' are its parameters (§2) and are not split. It refines each split action through a different word. 'reduces neonatal hypoglycemia; may reduce maternal T2DM risk' is rationale (§2); 'may' there states an effect, not a permission."
   },
   {
-   "id": "GDM-R091",
+   "id": "GDM-R158",
    "section": {
     "line": 255,
     "heading": "INT-016:"
@@ -7211,7 +7282,7 @@
    "notes": "INT-016. Explicit anchor: the Description names 'Postpartum'. The procedure code is copied as written (the code table at line 72 labels 82951 '100g OGTT'; codes are terminology and not analyzed, artifact §10)."
   },
   {
-   "id": "GDM-R092",
+   "id": "GDM-R159",
    "section": {
     "line": 255,
     "heading": "INT-016:"
@@ -7259,14 +7330,14 @@
    "relations": [
     {
      "type": "refines",
-     "target": "GDM-R091"
+     "target": "GDM-R158"
     }
    ],
    "group": "GDM-G20",
    "notes": "Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11; K1b.1 M1)."
   },
   {
-   "id": "GDM-R093",
+   "id": "GDM-R160",
    "section": {
     "line": 255,
     "heading": "INT-016:"
@@ -7340,16 +7411,16 @@
    "relations": [
     {
      "type": "refines",
-     "target": "GDM-R091"
+     "target": "GDM-R158"
     },
     {
      "type": "shares-evidence-with",
-     "target": "GDM-R094",
+     "target": "GDM-R161",
      "note": "§7.6 same terms: 'FPG' and '2hr' of the one postpartum OGTT are inputs to both category decisions"
     },
     {
      "type": "shares-evidence-with",
-     "target": "GDM-R095",
+     "target": "GDM-R162",
      "note": "§7.6 same terms: 'FPG' and '2hr' of the one postpartum OGTT"
     }
    ],
@@ -7357,7 +7428,7 @@
    "notes": "Label-and-colon category with no cue word: instructed (§4; as K1b.1's TSH ranges). 'AND' is stated. Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11; K1b.1 M1)."
   },
   {
-   "id": "GDM-R094",
+   "id": "GDM-R161",
    "section": {
     "line": 255,
     "heading": "INT-016:"
@@ -7432,11 +7503,11 @@
    "relations": [
     {
      "type": "refines",
-     "target": "GDM-R091"
+     "target": "GDM-R158"
     },
     {
      "type": "shares-evidence-with",
-     "target": "GDM-R095",
+     "target": "GDM-R162",
      "note": "§7.6 same terms: 'FPG' and '2hr' of the one postpartum OGTT"
     }
    ],
@@ -7444,7 +7515,7 @@
    "notes": "'OR' is stated. Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11; K1b.1 M1)."
   },
   {
-   "id": "GDM-R095",
+   "id": "GDM-R162",
    "section": {
     "line": 255,
     "heading": "INT-016:"
@@ -7519,14 +7590,14 @@
    "relations": [
     {
      "type": "refines",
-     "target": "GDM-R091"
+     "target": "GDM-R158"
     }
    ],
    "group": "GDM-G20",
    "notes": "'OR' is stated. A result can meet both the Prediabetes and the T2DM criteria (e.g. by FPG and 2hr respectively); the source states no precedence (artifact §10, not a §7.14 conflict). Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11; K1b.1 M1)."
   },
   {
-   "id": "GDM-R096",
+   "id": "GDM-R163",
    "section": {
     "line": 263,
     "heading": "INT-017:"
@@ -7569,7 +7640,7 @@
    "notes": "INT-017. 'Schedule Days: 365' (line 267) is kept in the notes."
   },
   {
-   "id": "GDM-R097",
+   "id": "GDM-R164",
    "section": {
     "line": 263,
     "heading": "INT-017:"
@@ -7617,34 +7688,29 @@
    "patterns": [
     "dependent-decisions",
     "temporal-conditions",
-    "conditional-follow-up",
     "repeated-assessment"
    ],
    "relations": [
     {
      "type": "refines",
-     "target": "GDM-R096"
-    },
-    {
-     "type": "follows",
-     "target": "GDM-R091",
-     "note": "the postpartum OGTT (line 257) is the test whose result is 'normal'"
+     "target": "GDM-R163"
     },
     {
      "type": "depends-on",
-     "target": "GDM-R093",
+     "target": "GDM-R160",
      "note": "'normal' is the postpartum category defined at line 260 and line 376"
     },
     {
      "type": "depends-on",
-     "target": "GDM-R151",
+     "target": "GDM-R218",
      "note": "'normal' is the postpartum category defined at line 260 and line 376"
     }
    ],
-   "group": "GDM-G21"
+   "group": "GDM-G21",
+   "notes": "The sole condition is the postpartum OGTT category 'normal', defined at lines 260 and 376; the record consumes that category (§7.7) and is not also recorded as a follow-up on the OGTT (§7.10 excludes consuming another requirement's classification)."
   },
   {
-   "id": "GDM-R098",
+   "id": "GDM-R165",
    "section": {
     "line": 263,
     "heading": "INT-017:"
@@ -7692,35 +7758,29 @@
    "patterns": [
     "dependent-decisions",
     "temporal-conditions",
-    "conditional-follow-up",
     "repeated-assessment"
    ],
    "relations": [
     {
      "type": "refines",
-     "target": "GDM-R097"
-    },
-    {
-     "type": "follows",
-     "target": "GDM-R091",
-     "note": "the postpartum OGTT (line 257) is the test whose result is 'normal'"
+     "target": "GDM-R164"
     },
     {
      "type": "depends-on",
-     "target": "GDM-R093",
+     "target": "GDM-R160",
      "note": "'normal' is the postpartum category defined at line 260 and line 376"
     },
     {
      "type": "depends-on",
-     "target": "GDM-R151",
+     "target": "GDM-R218",
      "note": "'normal' is the postpartum category defined at line 260 and line 376"
     }
    ],
    "group": "GDM-G21",
-   "notes": "Same sentence as the preceding record, split because the modality differs (§5.1). The sentence opens with the conditional clause, which governs the instruction as a whole (§5.1 rule 1); the elided subject is the screening of the first clause. 'given >50% lifetime T2DM risk' is rationale (§2). Borderline (artifact Audit E): a reviewer may read the clause as open scope (§5.1 rule 3); §9 cannot write a reading with no condition, so that reading is reported, not recorded."
+   "notes": "As the preceding record, the 'normal' category is consumed as a dependency only (§7.7, §7.10). Same sentence as the preceding record, split because the modality differs (§5.1). The sentence opens with the conditional clause, which governs the instruction as a whole (§5.1 rule 1); the elided subject is the screening of the first clause. 'given >50% lifetime T2DM risk' is rationale (§2). Borderline (artifact Audit E): a reviewer may read the clause as open scope (§5.1 rule 3); §9 cannot write a reading with no condition, so that reading is reported, not recorded."
   },
   {
-   "id": "GDM-R099",
+   "id": "GDM-R166",
    "section": {
     "line": 271,
     "heading": "INT-018:"
@@ -7772,19 +7832,19 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "GDM-R094",
+     "target": "GDM-R161",
      "note": "'prediabetes' is the postpartum category defined at line 260 and line 377"
     },
     {
      "type": "depends-on",
-     "target": "GDM-R152",
+     "target": "GDM-R219",
      "note": "'prediabetes' is the postpartum category defined at line 260 and line 377"
     }
    ],
    "notes": "INT-018. 'Intensive lifestyle intervention reduces T2DM risk 58%' (line 275) is an outcome statistic (§2), not recorded."
   },
   {
-   "id": "GDM-R100",
+   "id": "GDM-R167",
    "section": {
     "line": 271,
     "heading": "INT-018:"
@@ -7857,17 +7917,13 @@
    ],
    "relations": [
     {
-     "type": "refines",
-     "target": "GDM-R099"
-    },
-    {
      "type": "depends-on",
-     "target": "GDM-R094",
+     "target": "GDM-R161",
      "note": "'prediabetes' is the postpartum category defined at line 260 and line 377"
     },
     {
      "type": "depends-on",
-     "target": "GDM-R152",
+     "target": "GDM-R219",
      "note": "'prediabetes' is the postpartum category defined at line 260 and line 377"
     }
    ],
@@ -7875,7 +7931,7 @@
    "ambiguities": [
     {
      "kind": "modality",
-     "description": "The item is in the Instructions field of INT-018, an EDUCATION entry whose Description is a counseling action (line 273). The words do not say whether the item is the content of that counseling or a care requirement stated directly. Conditions, timing and relations are the same in both readings.",
+     "description": "The item is in the Instructions field of INT-018, an EDUCATION entry whose Description is a counseling action (line 273). The words do not say whether the item is the content of that counseling or a care requirement stated directly. The conditions and the action timing are the same in both readings. c3 'prediabetes' is the counseling's own population, carried from the Description ('for prediabetes'). Under the counseling reading the item is delivered only within counseling for prediabetes; under the direct reading the requirement applies to the same population. The category defined at lines 260 and 377 is therefore an input in both readings, and the depends-on links are recorded. Under the counseling reading the item details the counseling (a refinement of the Description record); under the direct reading it is a different action (considering metformin), not the same action as the counseling. That refinement holds in one reading only and is described here, not recorded (§8.1, §9).",
      "readings": [
       {
        "text": "content of the counseling"
@@ -7889,7 +7945,7 @@
    "notes": "Field record of a structured entry: the entry Description's restricting condition is carried as an `interpretation` condition (link by position within the entry, PROTOCOL §5.1 rule 6, §11; K1b.1 M1)."
   },
   {
-   "id": "GDM-R101",
+   "id": "GDM-R168",
    "section": {
     "line": 271,
     "heading": "INT-018:"
@@ -7936,27 +7992,17 @@
    },
    "patterns": [
     "dependent-decisions",
-    "temporal-conditions",
-    "repeated-assessment"
+    "temporal-conditions"
    ],
    "relations": [
     {
-     "type": "refines",
-     "target": "GDM-R099"
-    },
-    {
-     "type": "refines",
-     "target": "GDM-R013",
-     "note": "different frequency (annual) for prediabetes"
-    },
-    {
      "type": "depends-on",
-     "target": "GDM-R094",
+     "target": "GDM-R161",
      "note": "'prediabetes' is the postpartum category defined at line 260 and line 377"
     },
     {
      "type": "depends-on",
-     "target": "GDM-R152",
+     "target": "GDM-R219",
      "note": "'prediabetes' is the postpartum category defined at line 260 and line 377"
     }
    ],
@@ -7964,7 +8010,7 @@
    "ambiguities": [
     {
      "kind": "modality",
-     "description": "The item is in the Instructions field of INT-018, an EDUCATION entry whose Description is a counseling action (line 273). The words do not say whether the item is the content of that counseling or a care requirement stated directly. Conditions, timing and relations are the same in both readings.",
+     "description": "The item is in the Instructions field of INT-018, an EDUCATION entry whose Description is a counseling action (line 273). The words do not say whether the item is the content of that counseling or a care requirement stated directly. The conditions and the action timing are the same in both readings. c1 'prediabetes' is stated in the item and is also the counseling's own population (line 273, 'for prediabetes'), so in both readings the item concerns patients with prediabetes only; the category defined at lines 260 and 377 is an input in both readings, and the depends-on links are recorded. Under the direct reading the item is an annual screening: it refines the lifelong screening of GOAL-007 (line 132) with a different frequency for prediabetes, and it asks for a recurring assessment (§7.11). Under the counseling reading it is content of the counseling and refines the Description record instead. Each refinement and the repeated-assessment pattern hold in one reading only and are described here, not recorded (§7.11, §8.1, §9).",
      "readings": [
       {
        "text": "content of the counseling"
@@ -7978,7 +8024,7 @@
    "notes": "States its own population; nothing carried. Annual screening falls within 'every 1-3 years' (lines 132, 380), so one schedule satisfies both (not a §7.14 conflict)."
   },
   {
-   "id": "GDM-R102",
+   "id": "GDM-R169",
    "section": {
     "line": 278,
     "heading": "INT-019:"
@@ -8014,7 +8060,7 @@
    "notes": "INT-019. 'for future pregnancies' states the purpose, not a condition. '40-84% GDM recurrence risk' (line 282) is a statistic (§2), not recorded."
   },
   {
-   "id": "GDM-R103",
+   "id": "GDM-R170",
    "section": {
     "line": 278,
     "heading": "INT-019:"
@@ -8034,17 +8080,12 @@
    "provenance": "explicit",
    "conditions": [],
    "patterns": [],
-   "relations": [
-    {
-     "type": "refines",
-     "target": "GDM-R102"
-    }
-   ],
+   "relations": [],
    "group": "GDM-G23",
    "ambiguities": [
     {
      "kind": "modality",
-     "description": "The item is in the Instructions field of INT-019, an EDUCATION entry whose Description is a counseling action (line 280). The words do not say whether the item is the content of that counseling or a care requirement stated directly. Conditions, timing and relations are the same in both readings.",
+     "description": "The item is in the Instructions field of INT-019, an EDUCATION entry whose Description is a counseling action (line 280). The words do not say whether the item is the content of that counseling or a care requirement stated directly. The conditions and the action timing are the same in both readings. No condition is involved. Under the counseling reading the item is content of the preconception counseling (a refinement of the Description record); under the direct reading it is a different action (optimizing weight and metabolic health), not the same action as the counseling. That refinement holds in one reading only and is described here, not recorded (§8.1, §9).",
      "readings": [
       {
        "text": "content of the counseling"
@@ -8058,7 +8099,7 @@
    "notes": "One optimization action with two named aspects; kept together (artifact Audit A, borderline)."
   },
   {
-   "id": "GDM-R104",
+   "id": "GDM-R171",
    "section": {
     "line": 278,
     "heading": "INT-019:"
@@ -8104,30 +8145,14 @@
     }
    },
    "patterns": [
-    "dependent-decisions",
     "temporal-conditions"
    ],
-   "relations": [
-    {
-     "type": "refines",
-     "target": "GDM-R102"
-    },
-    {
-     "type": "depends-on",
-     "target": "GDM-R095",
-     "note": "'T2DM' is the postpartum category defined at line 260 and line 378"
-    },
-    {
-     "type": "depends-on",
-     "target": "GDM-R153",
-     "note": "'T2DM' is the postpartum category defined at line 260 and line 378"
-    }
-   ],
+   "relations": [],
    "group": "GDM-G23",
    "ambiguities": [
     {
      "kind": "modality",
-     "description": "The item is in the Instructions field of INT-019, an EDUCATION entry whose Description is a counseling action (line 280). The words do not say whether the item is the content of that counseling or a care requirement stated directly. Conditions, timing and relations are the same in both readings.",
+     "description": "The item is in the Instructions field of INT-019, an EDUCATION entry whose Description is a counseling action (line 280). The words do not say whether the item is the content of that counseling or a care requirement stated directly. The conditions and the action timing are the same in both readings. c1 'T2DM diagnosed' is stated in the item; the counseling's Description (line 280) names no diagnosis. Under the direct reading the requirement applies to patients with T2DM, the category defined at lines 260 and 378, so it depends on those definitions. Under the counseling reading the condition is part of the content conveyed within counseling given for future pregnancies, and the counseling does not use the T2DM category as its input (as THY-R183 in K1b.1). The depends-on links therefore hold in the direct reading only. The refinement of the Description record holds in the counseling reading only. Both are described here, not recorded (§7.7, §8.1, §9).",
      "readings": [
       {
        "text": "content of the counseling"
@@ -8141,7 +8166,7 @@
    "notes": "'T2DM' is the postpartum category the source defines (lines 260, 378); the source states no other T2DM criteria."
   },
   {
-   "id": "GDM-R105",
+   "id": "GDM-R172",
    "section": {
     "line": 287,
     "heading": "GDMA1 (Class A1 - Diet-Controlled):"
@@ -8268,7 +8293,7 @@
     },
     {
      "type": "shares-evidence-with",
-     "target": "GDM-R107",
+     "target": "GDM-R174",
      "note": "§7.6 same terms: fasting glucose and 2-hour postprandial glucose are inputs to both the GDMA1 and the GDMA2 decision"
     },
     {
@@ -8324,7 +8349,7 @@
    "notes": "Cue 'CLASSIFICATION' from the section heading (line 286) via modalitySource; not in the §4 table (closest: 'is defined as'). 'AND' (289) is stated; '+' is kept inside c4; 'without' gives `not` (§6.1). Line 292 (ICD-10-CM code) is excluded as terminology. c6 is a proportion criterion kept as one condition (M3)."
   },
   {
-   "id": "GDM-R106",
+   "id": "GDM-R173",
    "section": {
     "line": 287,
     "heading": "GDMA1 (Class A1 - Diet-Controlled):"
@@ -8359,26 +8384,13 @@
      }
     }
    ],
-   "patterns": [
-    "dependent-decisions"
-   ],
-   "relations": [
-    {
-     "type": "depends-on",
-     "target": "GDM-R035",
-     "note": "GDMA1 is the category defined at line 180 ('<=20% out of range = GDMA1') and lines 287-291"
-    },
-    {
-     "type": "depends-on",
-     "target": "GDM-R105",
-     "note": "GDMA1 is the category defined at line 180 ('<=20% out of range = GDMA1') and lines 287-291"
-    }
-   ],
+   "patterns": [],
+   "relations": [],
    "group": "GDM-G24",
    "ambiguities": [
     {
      "kind": "modality",
-     "description": "The bullet sits in the GDMA1 list under '--- CLASSIFICATION ---' ('Diet-Controlled'). The words leave open whether it states how GDMA1 is managed or is only a criterion of the class (see the preceding record's readings). Conditions and relations are the same in both readings.",
+     "description": "The bullet sits in the GDMA1 list under '--- CLASSIFICATION ---' ('Diet-Controlled'). The words leave open whether it states how GDMA1 is managed or is only a criterion of the class (see the preceding record's readings). Under the management reading this record is a statement for patients in GDMA1, and it uses the GDMA1 class defined at line 180 and lines 287-291 as its input (depends-on). Under the criterion reading the bullet is one of the inputs to the GDMA1 classification (c4 and c5 of the preceding record) and states no separate requirement, so it neither consumes the class nor is a downstream decision. The depends-on links hold in the management reading only and are described here, not recorded (§7.7, §7.17, §9). The heading condition 'GDMA1' is kept: it is the heading's population (§5.3) and the same in both readings.",
      "readings": [
       {
        "text": "a management statement for GDMA1"
@@ -8392,7 +8404,7 @@
    "notes": "Heading 'GDMA1 (Class A1 - Diet-Controlled):' states the population and is inherited (§5.3). 'without pharmacotherapy' is part of the action here."
   },
   {
-   "id": "GDM-R107",
+   "id": "GDM-R174",
    "section": {
     "line": 294,
     "heading": "GDMA2 (Class A2 - Medication-Requiring):"
@@ -8566,7 +8578,7 @@
    "notes": "Cue 'CLASSIFICATION' (line 286) via modalitySource. 'despite 1-2 weeks of MNT' concerns how long an earlier care action was given (§6.1 earlier-action; explicit anchor MNT), conjoined with its clause as a restrictive modifier (K1b.1 §8 Q8). Line 298 (ICD-10-CM codes) is excluded. c6 is a proportion criterion kept as one condition (M3)."
   },
   {
-   "id": "GDM-R108",
+   "id": "GDM-R175",
    "section": {
     "line": 294,
     "heading": "GDMA2 (Class A2 - Medication-Requiring):"
@@ -8580,7 +8592,7 @@
     ],
     "excerpt": "Requires insulin or oral hypoglycemic agents"
    },
-   "statement": "GDMA2: requires insulin (alternatives: insulin or oral hypoglycemic agents).",
+   "statement": "GDMA2: requires insulin (bullet: 'Requires insulin or oral hypoglycemic agents').",
    "modality": "required",
    "modalityCue": "Requires",
    "provenance": "explicit",
@@ -8601,27 +8613,13 @@
      }
     }
    ],
-   "patterns": [
-    "dependent-decisions",
-    "alternative-recommendations"
-   ],
-   "relations": [
-    {
-     "type": "depends-on",
-     "target": "GDM-R036",
-     "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
-    },
-    {
-     "type": "depends-on",
-     "target": "GDM-R107",
-     "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
-    }
-   ],
+   "patterns": [],
+   "relations": [],
    "group": "GDM-G25",
    "ambiguities": [
     {
      "kind": "modality",
-     "description": "The bullet sits in the GDMA2 list under '--- CLASSIFICATION ---' ('Medication-Requiring'). The words leave open whether it states a requirement for GDMA2 patients or is only a criterion of the class (see the preceding record's readings). Conditions and relations are the same in both readings.",
+     "description": "The bullet sits in the GDMA2 list under '--- CLASSIFICATION ---' ('Medication-Requiring'). The words leave open whether it states a requirement for GDMA2 patients or is only a criterion of the class (see the preceding record's readings). Under the requirement reading the bullet offers two agents for the same situation, so the insulin record and the oral-agent record are alternatives (§7.13), and both use the GDMA2 class defined at line 180 and lines 294-297 as their input (depends-on). Under the criterion reading the bullet is one of the inputs to the GDMA2 classification (c4 and c5 of the preceding record) and states no action, so there are no alternative actions and no consumed class. The alternative-to and depends-on links hold in the requirement reading only and are described here, not recorded (§7.7, §7.13, §7.17, §9). The heading condition 'GDMA2' is kept: it is the heading's population (§5.3) and the same in both readings.",
      "readings": [
       {
        "text": "a requirement for GDMA2 patients"
@@ -8632,10 +8630,10 @@
      ]
     }
    ],
-   "notes": "'insulin or oral hypoglycemic agents': alternative actions (§5.1); both records cite the bullet. Heading population inherited (§5.3)."
+   "notes": "Under the requirement reading the bullet names two agents, so it is split into one record per agent (§5.1); both records cite the bullet. Heading population inherited (§5.3)."
   },
   {
-   "id": "GDM-R109",
+   "id": "GDM-R176",
    "section": {
     "line": 294,
     "heading": "GDMA2 (Class A2 - Medication-Requiring):"
@@ -8649,7 +8647,7 @@
     ],
     "excerpt": "Requires insulin or oral hypoglycemic agents"
    },
-   "statement": "GDMA2: requires oral hypoglycemic agents, alternative to insulin.",
+   "statement": "GDMA2: requires oral hypoglycemic agents (bullet: 'Requires insulin or oral hypoglycemic agents').",
    "modality": "required",
    "modalityCue": "Requires",
    "provenance": "explicit",
@@ -8670,31 +8668,13 @@
      }
     }
    ],
-   "patterns": [
-    "dependent-decisions",
-    "alternative-recommendations"
-   ],
-   "relations": [
-    {
-     "type": "alternative-to",
-     "target": "GDM-R108"
-    },
-    {
-     "type": "depends-on",
-     "target": "GDM-R036",
-     "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
-    },
-    {
-     "type": "depends-on",
-     "target": "GDM-R107",
-     "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
-    }
-   ],
+   "patterns": [],
+   "relations": [],
    "group": "GDM-G25",
    "ambiguities": [
     {
      "kind": "modality",
-     "description": "The bullet sits in the GDMA2 list under '--- CLASSIFICATION ---' ('Medication-Requiring'). The words leave open whether it states a requirement for GDMA2 patients or is only a criterion of the class (see the preceding record's readings). Conditions and relations are the same in both readings.",
+     "description": "The bullet sits in the GDMA2 list under '--- CLASSIFICATION ---' ('Medication-Requiring'). The words leave open whether it states a requirement for GDMA2 patients or is only a criterion of the class (see the preceding record's readings). Under the requirement reading the bullet offers two agents for the same situation, so the insulin record and the oral-agent record are alternatives (§7.13), and both use the GDMA2 class defined at line 180 and lines 294-297 as their input (depends-on). Under the criterion reading the bullet is one of the inputs to the GDMA2 classification (c4 and c5 of the preceding record) and states no action, so there are no alternative actions and no consumed class. The alternative-to and depends-on links hold in the requirement reading only and are described here, not recorded (§7.7, §7.13, §7.17, §9). The heading condition 'GDMA2' is kept: it is the heading's population (§5.3) and the same in both readings.",
      "readings": [
       {
        "text": "a requirement for GDMA2 patients"
@@ -8707,7 +8687,7 @@
    ]
   },
   {
-   "id": "GDM-R110",
+   "id": "GDM-R177",
    "section": {
     "line": 301,
     "heading": "Well-Controlled:"
@@ -8783,7 +8763,7 @@
    "relations": [
     {
      "type": "shares-evidence-with",
-     "target": "GDM-R112",
+     "target": "GDM-R179",
      "note": "§7.6 same terms: occasions of 'FPG >=95 OR 2-hr PP >=120' are the input to both the Well-Controlled and the Suboptimally Controlled decision"
     }
    ],
@@ -8825,7 +8805,7 @@
    "notes": "Cue 'DEFINITIONS' from the section heading (line 300) via modalitySource; not in the §4 table (closest: 'is defined as'). All three bullets are count or proportion criteria kept as single conditions (M3)."
   },
   {
-   "id": "GDM-R111",
+   "id": "GDM-R178",
    "section": {
     "line": 301,
     "heading": "Well-Controlled:"
@@ -8850,17 +8830,17 @@
    "relations": [
     {
      "type": "about",
-     "target": "GDM-R110"
+     "target": "GDM-R177"
     },
     {
      "type": "about",
-     "target": "GDM-R112"
+     "target": "GDM-R179"
     }
    ],
    "notes": "Omission trigger (b), PROTOCOL §7.15. No period is proposed."
   },
   {
-   "id": "GDM-R112",
+   "id": "GDM-R179",
    "section": {
     "line": 306,
     "heading": "Suboptimally Controlled:"
@@ -8923,7 +8903,7 @@
    "notes": "Line 308 ('Associated with higher postpartum T2DM risk') is an association (background, §2), not a criterion; not recorded. Count criterion kept as one condition (M3)."
   },
   {
-   "id": "GDM-R113",
+   "id": "GDM-R180",
    "section": {
     "line": 310,
     "heading": "Poorly Controlled:"
@@ -9044,7 +9024,7 @@
    "notes": "Cue 'DEFINITIONS' (line 300) via modalitySource. 'Persistent' makes c2 temporal (§6.3). Line 314 (anomaly risk) is background (§2), not a criterion. c4 is a proportion criterion kept as one condition (M3)."
   },
   {
-   "id": "GDM-R114",
+   "id": "GDM-R181",
    "section": {
     "line": 316,
     "heading": "--- A1 TO A2 ESCALATION TRIGGERS ---"
@@ -9129,7 +9109,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R105",
+     "target": "GDM-R172",
      "note": "GDMA1 is the category defined at line 180 ('<=20% out of range = GDMA1') and lines 287-291"
     }
    ],
@@ -9143,7 +9123,7 @@
    "notes": "The heading states both the cue ('TRIGGERS', modalitySource; closest: 'indicates') and the population escalated from ('A1', inherited, §4 table row 'establishes both'). Proportion criterion kept as one condition (M3)."
   },
   {
-   "id": "GDM-R115",
+   "id": "GDM-R182",
    "section": {
     "line": 319,
     "heading": "Alternative triggers (any one):"
@@ -9243,7 +9223,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R105",
+     "target": "GDM-R172",
      "note": "GDMA1 is the category defined at line 180 ('<=20% out of range = GDMA1') and lines 287-291"
     }
    ],
@@ -9257,7 +9237,7 @@
    "notes": "'any one' gives `or` (§6.4). The windows ('any 7-day period', '2-week period', 'a given week') name no reference event and keep the source words. All three are count or proportion criteria kept as single conditions (M3)."
   },
   {
-   "id": "GDM-R116",
+   "id": "GDM-R183",
    "section": {
     "line": 325,
     "heading": "GDMA1 (Diet-Controlled):"
@@ -9314,14 +9294,14 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R105",
+     "target": "GDM-R172",
      "note": "GDMA1 is the category defined at line 180 ('<=20% out of range = GDMA1') and lines 287-291"
     }
    ],
    "notes": "Cue 'NOT indicated' is not in the §4 table (closest: 'not needed', not-required). Same action, modality and condition as GOAL-004's 'GDMA1 no routine testing' (§8.1)."
   },
   {
-   "id": "GDM-R117",
+   "id": "GDM-R184",
    "section": {
     "line": 325,
     "heading": "GDMA1 (Diet-Controlled):"
@@ -9397,14 +9377,14 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R105",
+     "target": "GDM-R172",
      "note": "GDMA1 is the category defined at line 180 ('<=20% out of range = GDMA1') and lines 287-291"
     }
    ],
    "notes": "A quotation attributed to SMFM inside this plan's GDMA1 list, supporting rather than comparing practice; recorded as an instruction (not `comparative-context`). For a prohibition the applicability conditions are exclusions (§6.1). 'appropriate glucose control' is not the defined 'Well-Controlled' term, so no dependency on that definition is recorded."
   },
   {
-   "id": "GDM-R118",
+   "id": "GDM-R185",
    "section": {
     "line": 325,
     "heading": "GDMA1 (Diet-Controlled):"
@@ -9564,7 +9544,7 @@
    "relations": [
     {
      "type": "exception-to",
-     "target": "GDM-R116"
+     "target": "GDM-R183"
     },
     {
      "type": "refines",
@@ -9578,12 +9558,12 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R105",
+     "target": "GDM-R172",
      "note": "GDMA1 is the category defined at line 180 ('<=20% out of range = GDMA1') and lines 287-291"
     },
     {
      "type": "depends-on",
-     "target": "GDM-R112",
+     "target": "GDM-R179",
      "note": "'suboptimal control' is the category defined under 'Suboptimally Controlled:' (lines 306-307)"
     }
    ],
@@ -9605,7 +9585,7 @@
    ]
   },
   {
-   "id": "GDM-R119",
+   "id": "GDM-R186",
    "section": {
     "line": 325,
     "heading": "GDMA1 (Diet-Controlled):"
@@ -9662,7 +9642,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R105",
+     "target": "GDM-R172",
      "note": "GDMA1 is the category defined at line 180 ('<=20% out of range = GDMA1') and lines 287-291"
     }
    ],
@@ -9684,7 +9664,7 @@
    "notes": "Cue 'Not routine' is not in the §4 table (closest: bare 'no', not-required)."
   },
   {
-   "id": "GDM-R120",
+   "id": "GDM-R187",
    "section": {
     "line": 325,
     "heading": "GDMA1 (Diet-Controlled):"
@@ -9790,7 +9770,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R105",
+     "target": "GDM-R172",
      "note": "GDMA1 is the category defined at line 180 ('<=20% out of range = GDMA1') and lines 287-291"
     }
    ],
@@ -9798,7 +9778,7 @@
    "notes": "Same action, modality and conditions as line 231's 'consider 36-37wk if concerns' ('any' adds no condition)."
   },
   {
-   "id": "GDM-R121",
+   "id": "GDM-R188",
    "section": {
     "line": 333,
     "heading": "GDMA2 Well-Controlled:"
@@ -9889,12 +9869,12 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R107",
+     "target": "GDM-R174",
      "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
     },
     {
      "type": "depends-on",
-     "target": "GDM-R110",
+     "target": "GDM-R177",
      "note": "'well-controlled' is the category defined under 'Well-Controlled:' (lines 301-304)"
     }
    ],
@@ -9902,7 +9882,7 @@
    "notes": "Covered by INT-010's Description (same population and 32-week point)."
   },
   {
-   "id": "GDM-R122",
+   "id": "GDM-R189",
    "section": {
     "line": 333,
     "heading": "GDMA2 Well-Controlled:"
@@ -10024,7 +10004,7 @@
    "relations": [
     {
      "type": "refines",
-     "target": "GDM-R121"
+     "target": "GDM-R188"
     },
     {
      "type": "depends-on",
@@ -10033,12 +10013,12 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R107",
+     "target": "GDM-R174",
      "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
     },
     {
      "type": "depends-on",
-     "target": "GDM-R110",
+     "target": "GDM-R177",
      "note": "'well-controlled' is the category defined under 'Well-Controlled:' (lines 301-304)"
     }
    ],
@@ -10062,7 +10042,7 @@
    "notes": "The parenthetical's 'earlier' is anchored to the 32 weeks in the same line (explicit)."
   },
   {
-   "id": "GDM-R123",
+   "id": "GDM-R190",
    "section": {
     "line": 333,
     "heading": "GDMA2 Well-Controlled:"
@@ -10149,18 +10129,18 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R107",
+     "target": "GDM-R174",
      "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
     },
     {
      "type": "depends-on",
-     "target": "GDM-R110",
+     "target": "GDM-R177",
      "note": "'well-controlled' is the category defined under 'Well-Controlled:' (lines 301-304)"
     }
    ]
   },
   {
-   "id": "GDM-R124",
+   "id": "GDM-R191",
    "section": {
     "line": 333,
     "heading": "GDMA2 Well-Controlled:"
@@ -10247,18 +10227,18 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R107",
+     "target": "GDM-R174",
      "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
     },
     {
      "type": "depends-on",
-     "target": "GDM-R110",
+     "target": "GDM-R177",
      "note": "'well-controlled' is the category defined under 'Well-Controlled:' (lines 301-304)"
     }
    ]
   },
   {
-   "id": "GDM-R125",
+   "id": "GDM-R192",
    "section": {
     "line": 338,
     "heading": "GDMA2 Poorly Controlled:"
@@ -10350,7 +10330,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R107",
+     "target": "GDM-R174",
      "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
     },
     {
@@ -10360,14 +10340,14 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R113",
+     "target": "GDM-R180",
      "note": "'poorly controlled' is the category defined at line 223 ('Poorly controlled = ...') and lines 310-313"
     }
    ],
    "group": "GDM-G28"
   },
   {
-   "id": "GDM-R126",
+   "id": "GDM-R193",
    "section": {
     "line": 338,
     "heading": "GDMA2 Poorly Controlled:"
@@ -10469,7 +10449,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R107",
+     "target": "GDM-R174",
      "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
     },
     {
@@ -10479,14 +10459,14 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R113",
+     "target": "GDM-R180",
      "note": "'poorly controlled' is the category defined at line 223 ('Poorly controlled = ...') and lines 310-313"
     }
    ],
    "group": "GDM-G28"
   },
   {
-   "id": "GDM-R127",
+   "id": "GDM-R194",
    "section": {
     "line": 338,
     "heading": "GDMA2 Poorly Controlled:"
@@ -10572,7 +10552,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R107",
+     "target": "GDM-R174",
      "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
     },
     {
@@ -10582,14 +10562,14 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R113",
+     "target": "GDM-R180",
      "note": "'poorly controlled' is the category defined at line 223 ('Poorly controlled = ...') and lines 310-313"
     }
    ],
    "group": "GDM-G29"
   },
   {
-   "id": "GDM-R128",
+   "id": "GDM-R195",
    "section": {
     "line": 338,
     "heading": "GDMA2 Poorly Controlled:"
@@ -10706,7 +10686,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R107",
+     "target": "GDM-R174",
      "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
     },
     {
@@ -10716,14 +10696,14 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R113",
+     "target": "GDM-R180",
      "note": "'poorly controlled' is the category defined at line 223 ('Poorly controlled = ...') and lines 310-313"
     }
    ],
    "group": "GDM-G29"
   },
   {
-   "id": "GDM-R129",
+   "id": "GDM-R196",
    "section": {
     "line": 338,
     "heading": "GDMA2 Poorly Controlled:"
@@ -10809,7 +10789,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R107",
+     "target": "GDM-R174",
      "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
     },
     {
@@ -10819,14 +10799,14 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R113",
+     "target": "GDM-R180",
      "note": "'poorly controlled' is the category defined at line 223 ('Poorly controlled = ...') and lines 310-313"
     }
    ],
    "group": "GDM-G30"
   },
   {
-   "id": "GDM-R130",
+   "id": "GDM-R197",
    "section": {
     "line": 338,
     "heading": "GDMA2 Poorly Controlled:"
@@ -10912,7 +10892,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R107",
+     "target": "GDM-R174",
      "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
     },
     {
@@ -10922,14 +10902,14 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R113",
+     "target": "GDM-R180",
      "note": "'poorly controlled' is the category defined at line 223 ('Poorly controlled = ...') and lines 310-313"
     }
    ],
    "group": "GDM-G30"
   },
   {
-   "id": "GDM-R131",
+   "id": "GDM-R198",
    "section": {
     "line": 338,
     "heading": "GDMA2 Poorly Controlled:"
@@ -11008,7 +10988,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R107",
+     "target": "GDM-R174",
      "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
     },
     {
@@ -11018,13 +10998,13 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R113",
+     "target": "GDM-R180",
      "note": "'poorly controlled' is the category defined at line 223 ('Poorly controlled = ...') and lines 310-313"
     }
    ]
   },
   {
-   "id": "GDM-R132",
+   "id": "GDM-R199",
    "section": {
     "line": 344,
     "heading": "--- DELIVERY TIMING BY CLASS ---"
@@ -11107,12 +11087,12 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R105",
+     "target": "GDM-R172",
      "note": "GDMA1 is the category defined at line 180 ('<=20% out of range = GDMA1') and lines 287-291"
     },
     {
      "type": "depends-on",
-     "target": "GDM-R110",
+     "target": "GDM-R177",
      "note": "'well-controlled' is the category defined under 'Well-Controlled:' (lines 301-304)"
     }
    ],
@@ -11120,7 +11100,7 @@
    "notes": "One record per row (§5.3 tables)."
   },
   {
-   "id": "GDM-R133",
+   "id": "GDM-R200",
    "section": {
     "line": 344,
     "heading": "--- DELIVERY TIMING BY CLASS ---"
@@ -11203,19 +11183,19 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R107",
+     "target": "GDM-R174",
      "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
     },
     {
      "type": "depends-on",
-     "target": "GDM-R110",
+     "target": "GDM-R177",
      "note": "'well-controlled' is the category defined under 'Well-Controlled:' (lines 301-304)"
     }
    ],
    "group": "GDM-G31"
   },
   {
-   "id": "GDM-R134",
+   "id": "GDM-R201",
    "section": {
     "line": 344,
     "heading": "--- DELIVERY TIMING BY CLASS ---"
@@ -11294,12 +11274,12 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R107",
+     "target": "GDM-R174",
      "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
     },
     {
      "type": "depends-on",
-     "target": "GDM-R112",
+     "target": "GDM-R179",
      "note": "'suboptimal control' is the category defined under 'Suboptimally Controlled:' (lines 306-307)"
     }
    ],
@@ -11307,7 +11287,7 @@
    "notes": "No earlier occurrence: GOAL-005 and INT-013 give no suboptimal row."
   },
   {
-   "id": "GDM-R135",
+   "id": "GDM-R202",
    "section": {
     "line": 344,
     "heading": "--- DELIVERY TIMING BY CLASS ---"
@@ -11390,7 +11370,7 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R107",
+     "target": "GDM-R174",
      "note": "GDMA2 is the category defined at line 180 ('>20% out of range = GDMA2') and lines 294-297"
     },
     {
@@ -11400,14 +11380,14 @@
     },
     {
      "type": "depends-on",
-     "target": "GDM-R113",
+     "target": "GDM-R180",
      "note": "'poorly controlled' is the category defined at line 223 ('Poorly controlled = ...') and lines 310-313"
     }
    ],
    "group": "GDM-G31"
   },
   {
-   "id": "GDM-R136",
+   "id": "GDM-R203",
    "section": {
     "line": 344,
     "heading": "--- DELIVERY TIMING BY CLASS ---"
@@ -11484,7 +11464,7 @@
    "notes": "'+' is kept inside c1. 'Individualized' is stated delegation (§6.1 judgment). The row overlaps the class rows (a patient can meet a class row and this row); the source states no precedence. The situations are not the same explicitly stated situation, so this is not a §7.14 conflict (artifact §10)."
   },
   {
-   "id": "GDM-R137",
+   "id": "GDM-R204",
    "section": {
     "line": 353,
     "heading": "Earlier delivery (34-36 6/7 weeks) reserved for:"
@@ -11565,7 +11545,7 @@
     },
     {
      "id": "c5",
-     "text": "preeclampsia/severe hypertension",
+     "text": "preeclampsia",
      "role": "prerequisite",
      "scope": "unspecified",
      "temporal": false,
@@ -11575,7 +11555,22 @@
        357,
        357
       ],
-      "excerpt": "Preeclampsia/severe hypertension"
+      "excerpt": "Preeclampsia"
+     }
+    },
+    {
+     "id": "c6",
+     "text": "severe hypertension",
+     "role": "prerequisite",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       357,
+       357
+      ],
+      "excerpt": "severe hypertension"
      }
     }
    ],
@@ -11593,30 +11588,38 @@
     },
     {
      "type": "follows",
-     "target": "GDM-R131",
+     "target": "GDM-R198",
      "note": "'failed in-hospital glycemic optimization' is the course of the in-hospital optimization that line 342 permits; the only instruction for it"
     }
    ],
    "ambiguities": [
     {
      "kind": "enumeration",
-     "description": "The four reasons are listed without a connective (§6.4); line 238 lists its reasons with 'or'. The slash in 'Preeclampsia/severe hypertension' is kept inside one listed item.",
+     "description": "The four reasons are listed without a connective (§6.4); line 238 lists its reasons with 'or'. The last item, 'Preeclampsia/severe hypertension', names two findings (c5, c6) joined by a slash, which admits either connective (§6.4; as 'preeclampsia/IUGR risk' at line 200 and 'renal/vascular disease' at line 334). The words settle neither question, and the two are independent, so four readings follow: any listed reason or all of them, and within the last item either finding or both. The two findings stay grouped as one item in every reading. The relations do not change between readings: c2, the input of the follow-up link, is used in all four.",
      "readings": [
       {
-       "text": "any listed reason",
-       "logic": "c1 and (c2 or c3 or c4 or c5)"
+       "text": "any listed reason; last item: either finding",
+       "logic": "c1 and (c2 or c3 or c4 or (c5 or c6))"
       },
       {
-       "text": "the listed reasons together",
-       "logic": "c1 and c2 and c3 and c4 and c5"
+       "text": "any listed reason; last item: both findings",
+       "logic": "c1 and (c2 or c3 or c4 or (c5 and c6))"
+      },
+      {
+       "text": "the listed reasons together; last item: either finding",
+       "logic": "c1 and c2 and c3 and c4 and (c5 or c6)"
+      },
+      {
+       "text": "the listed reasons together; last item: both findings",
+       "logic": "c1 and c2 and c3 and c4 and (c5 and c6)"
       }
      ]
     }
    ],
-   "notes": "Cue 'reserved for' (§4 'reserve for', recommended); 'reserve for' gives prerequisites (§6.1). 'Abnormal fetal surveillance' has no single producing record, so no follows link is recorded for it."
+   "notes": "Cue 'reserved for' (§4 'reserve for', recommended); 'reserve for' gives prerequisites (§6.1). 'Preeclampsia/severe hypertension' names two distinct findings and is split into two conditions (§5.2); 'severe' is written inside the second finding and stays with it. 'Abnormal fetal surveillance' has no single producing record, so no follows link is recorded for it."
   },
   {
-   "id": "GDM-R138",
+   "id": "GDM-R205",
    "section": {
     "line": 359,
     "heading": "--- PHARMACOTHERAPY ---"
@@ -11646,7 +11649,7 @@
    "notes": "Label line followed by the insulin bullets (§5.3: start of that action's record, not a heading). 'does not cross placenta' is rationale. Covered by INT-007's Description; the restatement has no condition, which INT-007 states (GDMA2), and adds nothing (§8.1; as THY-R229)."
   },
   {
-   "id": "GDM-R139",
+   "id": "GDM-R206",
    "section": {
     "line": 359,
     "heading": "--- PHARMACOTHERAPY ---"
@@ -11678,7 +11681,7 @@
    "group": "GDM-G32"
   },
   {
-   "id": "GDM-R140",
+   "id": "GDM-R207",
    "section": {
     "line": 359,
     "heading": "--- PHARMACOTHERAPY ---"
@@ -11703,7 +11706,7 @@
    "relations": [
     {
      "type": "alternative-to",
-     "target": "GDM-R139"
+     "target": "GDM-R206"
     },
     {
      "type": "refines",
@@ -11714,7 +11717,7 @@
    "group": "GDM-G32"
   },
   {
-   "id": "GDM-R141",
+   "id": "GDM-R208",
    "section": {
     "line": 359,
     "heading": "--- PHARMACOTHERAPY ---"
@@ -11745,7 +11748,7 @@
    "group": "GDM-G32"
   },
   {
-   "id": "GDM-R142",
+   "id": "GDM-R209",
    "section": {
     "line": 359,
     "heading": "--- PHARMACOTHERAPY ---"
@@ -11770,7 +11773,7 @@
    "relations": [
     {
      "type": "alternative-to",
-     "target": "GDM-R141"
+     "target": "GDM-R208"
     },
     {
      "type": "refines",
@@ -11781,7 +11784,7 @@
    "group": "GDM-G32"
   },
   {
-   "id": "GDM-R143",
+   "id": "GDM-R210",
    "section": {
     "line": 359,
     "heading": "--- PHARMACOTHERAPY ---"
@@ -11806,14 +11809,14 @@
    "relations": [
     {
      "type": "alternative-to",
-     "target": "GDM-R141"
+     "target": "GDM-R208"
     }
    ],
    "group": "GDM-G32",
    "notes": "Not named in INT-007's Instructions (line 190)."
   },
   {
-   "id": "GDM-R144",
+   "id": "GDM-R211",
    "section": {
     "line": 359,
     "heading": "--- PHARMACOTHERAPY ---"
@@ -11843,7 +11846,7 @@
    "group": "GDM-G32"
   },
   {
-   "id": "GDM-R145",
+   "id": "GDM-R212",
    "section": {
     "line": 359,
     "heading": "--- PHARMACOTHERAPY ---"
@@ -11872,7 +11875,7 @@
    "group": "GDM-G32"
   },
   {
-   "id": "GDM-R146",
+   "id": "GDM-R213",
    "section": {
     "line": 359,
     "heading": "--- PHARMACOTHERAPY ---"
@@ -11914,10 +11917,11 @@
      "target": "GDM-R046"
     }
    ],
-   "notes": "Conditional branch, not an alternative-to link (§5.1). Lines 367-368 (placental transfer, '50% will require supplemental insulin') are pharmacology and an outcome statistic (§2), not recorded; 'require' there states an outcome, not a requirement."
+   "group": "GDM-G33",
+   "notes": "Conditional branch, not an alternative-to link (§5.1). Label line followed by the metformin bullets; the label's '(if insulin declined)' is the group's shared condition. Lines 367-368 (placental transfer, '50% will require supplemental insulin') are excluded as rationale-evidence (coverage); 'require' there states an outcome, not a requirement."
   },
   {
-   "id": "GDM-R147",
+   "id": "GDM-R214",
    "section": {
     "line": 359,
     "heading": "--- PHARMACOTHERAPY ---"
@@ -12008,6 +12012,7 @@
      "note": "adds hypertension"
     }
    ],
+   "group": "GDM-G33",
    "ambiguities": [
     {
      "kind": "enumeration",
@@ -12027,7 +12032,7 @@
    "notes": "The label's '(if insulin declined)' governs the metformin bullets as a whole (§5.1 rule 1, §5.3 label of one action)."
   },
   {
-   "id": "GDM-R148",
+   "id": "GDM-R215",
    "section": {
     "line": 359,
     "heading": "--- PHARMACOTHERAPY ---"
@@ -12070,6 +12075,7 @@
      "note": "'500mg daily' as the start and 'divided' for the maximum"
     }
    ],
+   "group": "GDM-G33",
    "ambiguities": [
     {
      "kind": "reference",
@@ -12086,7 +12092,7 @@
    ]
   },
   {
-   "id": "GDM-R149",
+   "id": "GDM-R216",
    "section": {
     "line": 359,
     "heading": "--- PHARMACOTHERAPY ---"
@@ -12110,7 +12116,7 @@
    "notes": "'(inferior outcomes)' is rationale."
   },
   {
-   "id": "GDM-R150",
+   "id": "GDM-R217",
    "section": {
     "line": 374,
     "heading": "--- POSTPARTUM SCREENING ---"
@@ -12151,18 +12157,18 @@
    "relations": [
     {
      "type": "restates",
-     "target": "GDM-R091"
+     "target": "GDM-R158"
     },
     {
      "type": "restates",
-     "target": "GDM-R092"
+     "target": "GDM-R159"
     }
    ],
    "group": "GDM-G34",
    "notes": "The line both states an action and heads the category list (§5.3). Its text restates the section heading's 'POSTPARTUM', so the text is cited. Covered by INT-016's Description and 'Use non-pregnancy criteria' together (§8.1)."
   },
   {
-   "id": "GDM-R151",
+   "id": "GDM-R218",
    "section": {
     "line": 375,
     "heading": "75-gram OGTT at 4-12 weeks postpartum using NON-PREGNANCY criteria:"
@@ -12236,17 +12242,17 @@
    "relations": [
     {
      "type": "refines",
-     "target": "GDM-R093",
+     "target": "GDM-R160",
      "note": "adds units"
     },
     {
      "type": "shares-evidence-with",
-     "target": "GDM-R152",
+     "target": "GDM-R219",
      "note": "§7.6 same terms: FPG and 2-hr values of the one postpartum OGTT"
     },
     {
      "type": "shares-evidence-with",
-     "target": "GDM-R153",
+     "target": "GDM-R220",
      "note": "§7.6 same terms: FPG and 2-hr values of the one postpartum OGTT"
     }
    ],
@@ -12254,7 +12260,7 @@
    "notes": "Heading-line condition inherited (§5.3)."
   },
   {
-   "id": "GDM-R152",
+   "id": "GDM-R219",
    "section": {
     "line": 375,
     "heading": "75-gram OGTT at 4-12 weeks postpartum using NON-PREGNANCY criteria:"
@@ -12329,19 +12335,19 @@
    "relations": [
     {
      "type": "refines",
-     "target": "GDM-R094",
+     "target": "GDM-R161",
      "note": "adds units"
     },
     {
      "type": "shares-evidence-with",
-     "target": "GDM-R153",
+     "target": "GDM-R220",
      "note": "§7.6 same terms: FPG and 2-hr values of the one postpartum OGTT"
     }
    ],
    "group": "GDM-G34"
   },
   {
-   "id": "GDM-R153",
+   "id": "GDM-R220",
    "section": {
     "line": 375,
     "heading": "75-gram OGTT at 4-12 weeks postpartum using NON-PREGNANCY criteria:"
@@ -12416,14 +12422,14 @@
    "relations": [
     {
      "type": "refines",
-     "target": "GDM-R095",
+     "target": "GDM-R162",
      "note": "adds units"
     }
    ],
    "group": "GDM-G34"
   },
   {
-   "id": "GDM-R154",
+   "id": "GDM-R221",
    "section": {
     "line": 375,
     "heading": "75-gram OGTT at 4-12 weeks postpartum using NON-PREGNANCY criteria:"
