@@ -847,6 +847,8 @@ Distinct records rise by one, as the source-order analysis requires: no occurren
 
 ### 13.4 F2: line 511, avoidance and restriction on use
 
+> *Superseded in part by §14 (repair 2).* The re-review (`8a45091`) found that R135's second reading yields a TMP-SMX permission, and that "use is permitted" in the polarity discussion below derives permission from a satisfied necessary condition. §14 shows that the locked method cannot represent this line faithfully and submits a blocker.
+
 Source: "- Avoid when possible: TMP-SMX, Nitrofurantoin (use only if no alternatives)" under "First Trimester:" (line 508).
 
 The line is split (§5.1) into two agents × two modalities, all in G30 with the shared citation 508 "First Trimester":
@@ -1178,6 +1180,8 @@ controls: all applicable controls behaved as intended
 
 ### 13.14 Remaining limitations and review questions
 
+> *Superseded in part by §14.* Item 1 is confirmed as a method limitation (§14.3, `## Blocker`). Item 2 is answered in §14.6. Item 4 (O2) is resolved in §14.7. The sentence "No method limitation was triggered" no longer holds.
+
 1. **R135 second reading.** Under the reading in which the parenthetical covers nitrofurantoin only, R135 carries the trimester alone and its statement says the scope is open. A reviewer may prefer that the TMP-SMX use restriction be described rather than recorded in that reading. The protocol has no device for a record that exists in one reading only; the structural qualifier-scope is the closest form §5.1 rule 4 provides.
 2. **Modality of R135/R136.** These are `permitted` (cue "only if", closest "acceptable", as R038). The body's "Use ONLY if" records R043/R044 and R069 are `instructed`. Both are defensible. The choice affects only modality counts.
 3. **Line 395** is kept as one condition (§13.5).
@@ -1191,3 +1195,203 @@ No method limitation was triggered and no `D-K1b-n` is raised.
 ### 13.15 Handoff
 
 Independent re-review of K1b.3 under K1b/REVIEW.md. K1b.4–K1b.8 stay queued. The TRACKER row is set to in-review, and the log records the repair submission.
+
+## 14. Repair 2 (2026-12-17): re-review F2 and O2 — blocker requested
+
+Re-review `8a45091b` (of repair 1, `10703b4`). Repair 2 claimed at `e339296`; repair base `8a45091ba1d1f0a94a51d7e688dcbb220dbbc67a`. F1, F3, F4 and O1 were resolved in the re-review and are untouched here: **the records file is byte-identical to `10703b4`**. This repair:
+
+- reproduces F2;
+- shows that the locked method (PROTOCOL r2, `k1-records/2`, `check-records.py`) cannot represent line 511 faithfully;
+- submits a blocker (README §7, EXECUTE §7; `## Blocker` below);
+- resolves O2 by explanation, with no record change.
+
+IDs are repair-1 IDs throughout.
+
+### 14.1 Source and facts each reading must preserve
+
+Line 511, under "First Trimester:" (line 508) in the quick reference that starts at line 483:
+
+> - Avoid when possible: TMP-SMX, Nitrofurantoin (use only if no alternatives)
+
+The trailing parenthetical follows the last of two listed agents. Its scope is open (§5.1 rule 3): it covers both agents (reading A) or nitrofurantoin only (reading B).
+
+| Fact | Reading A | Reading B |
+|---|---|---|
+| TMP-SMX: "avoid when possible", first trimester (discouraged) | holds | holds |
+| Nitrofurantoin: "avoid when possible", first trimester (discouraged) | holds | holds |
+| Nitrofurantoin: use only if no alternatives, first trimester (necessary condition on use) | holds | holds |
+| TMP-SMX: use only if no alternatives, first trimester (necessary condition on use) | holds | **the clause says nothing**: no TMP-SMX use instruction, permission or restriction |
+
+The four kinds of statement must stay distinct:
+- A, explicit permission: "acceptable" (R038, line 178).
+- B, a necessary condition on use: "use only if".
+- C, discouragement: "avoid when possible".
+- D, no statement.
+
+A satisfied necessary condition is not a permission. The absence of a restriction is not a permission. The absence of alternatives is never a reason to avoid.
+
+### 14.2 F2 reproduced (before any change)
+
+From R133–R136 at `10703b4`. R135 is `permitted`, cue "only if". Its conditions are c1 "first trimester" (indication) and c2 "alternatives available" (exclusion). Its readings are A `c1 and not c2` and B `c1`. R136 is `permitted` (cue "only if") with logic `c1 and not c2`.
+
+Machine evaluation, first trimester true. The expected columns are written from §14.1 and the source. The actual columns come from the structured fields.
+
+## Matrix: expected (source) vs current records (10703b4), first trimester true
+
+| Reading | Alternatives available | TMP-SMX expected | TMP-SMX R135 actual | Nitrofurantoin expected | R136 actual | Match |
+|---|---|---|---|---|---|---|
+| both agents | yes | restriction applies, condition unmet | record present, logic false | restriction applies, condition unmet | record present, logic false | yes |
+| both agents | no | restriction applies, condition met | permitted record applies | restriction applies, condition met | permitted record applies | yes |
+| nitrofurantoin only | yes | no restriction from this clause | permitted record applies | restriction applies, condition unmet | record present, logic false | NO |
+| nitrofurantoin only | no | no restriction from this clause | permitted record applies | restriction applies, condition met | permitted record applies | NO |
+
+## Read-once check: 17460 logic expressions over 1-4 conditions (each condition at most once); unsatisfiable: 0
+
+| Candidate (applied to R135 on a temporary copy) | Checker | Codes |
+|---|---|---|
+| unmodified (control) | exit 0 | pass |
+| reading B carries no logic (empty reading) | exit 1 | E-AMBIG |
+| reading B logic 'c1 and not c1' (impossible) | exit 1 | E-LOGIC |
+| modality instructed, trimester-only reading B kept | exit 0 | pass |
+| non-structural ambiguity, record-level logic 'c1 and not c2' | exit 1 | E-PATTERN |
+| R135 removed (TMP-SMX restriction left to prose) | exit 0 | pass |
+| parenthetical folded into avoidance R133 (avoid only when alternatives) | exit 1 | E-PATTERN |
+
+How to read the evidence above:
+
+- **Matrix.** The "Match" column compares applicability only. In reading B, R135 makes TMP-SMX use applicable whether or not alternatives exist, which reproduces the reviewer's counterexample. In the reading-A rows, the record structure has the right shape. However, `permitted` derives a permission from a satisfied "only if", and "only if" is not a §4 permission cue (§14.6).
+- **Candidate table.** Each candidate was applied to R135 on a temporary copy. The non-structural and folded candidates fail only `E-PATTERN`, because their patterns were not recomputed. With recomputed patterns the checker would accept them; §14.4 rejects them on semantics. No temporary copy remains.
+
+### 14.3 Why the locked method cannot represent reading B
+
+1. **One record per action** (§2: "one action … one combination of conditions … one modality"; §5.1). The TMP-SMX restriction and the nitrofurantoin restriction are different actions, and the body splits them the same way (R043/R044, line 195). The TMP-SMX restriction therefore needs its own record.
+2. **An open scope becomes per-reading logic** (§5.1 rule 4, §9). A structural ambiguity requires that "every reading carries its own `logic`" and that "the record carries no record-level `logic`" (`records.schema.md`; checker `E-AMBIG`).
+3. **Logic is read-once** (§6.4: "each condition appears exactly once" at record level; per reading, "references existing conditions at most once each"; checker `E-LOGIC`). Such an expression uses `and`, `or`, `not` and parentheses over distinct conditions, with no constants. It is always satisfiable: the evidence above enumerates all 17,460 forms over one to four conditions and finds 0 unsatisfiable.
+4. **No other device exists.**
+   - A reading without logic is rejected (`E-AMBIG`).
+   - A contradiction is rejected (`E-LOGIC`).
+   - A condition that is not in the source would be a fabricated condition (§11).
+   - §9's "described, not recorded" device covers reading-dependent **relations** and incompatibilities only, not records.
+   - §9 also says that "a reading never supplies content the source lacks (… an action …)". The method has no converse device for a reading in which the source supplies no action.
+
+So every record for the TMP-SMX restriction applies, in reading B, to some patient state. It thereby asserts a TMP-SMX use requirement that the clause does not make in that reading. Repair 1's §13.14 item 1 suspected this. It is confirmed: **the protocol has no device for a record that exists in one reading only.**
+
+### 14.4 Representations considered
+
+| # | Representation | Result |
+|---|---|---|
+| 1 | Current R135: `permitted`, reading B `c1` | Asserts a TMP-SMX permission in reading B (matrix rows 3–4). Rejected (F2). |
+| 2 | Same branch with `instructed` or another affirmative modality | The checker passes (evidence). The same unsupported applicability remains. Rejected. |
+| 3 | Reading B over a fabricated condition (e.g. "the parenthetical governs TMP-SMX") | The condition is about the text, not the patient, and has no source finding (§6, §11). Rejected. |
+| 4 | Reading B `c1 and not c1` | `E-LOGIC`. It is also an impossible expression standing in for an absent requirement. Rejected. |
+| 5 | Reading B with no logic (empty reading) | `E-AMBIG`. Not an approved device. Rejected. |
+| 6 | Non-structural ambiguity with record-level `c1 and not c2` | Makes the TMP-SMX restriction definitive in every reading; prose would carry the doubt. Rejected. |
+| 7 | Drop R135 and describe the TMP-SMX restriction in R133's or R136's ambiguity | The checker passes (evidence). Reading A's restriction is then absent from the structured data; prose compensates, and §9's device does not extend to records. Rejected. |
+| 8 | Fold the parenthetical into the avoidance records (R133 readings `c1 and c2` / `c1`) | Makes avoidance depend on alternatives, turns the necessary condition on use into discouragement (B → C) and loses the restriction's force. Rejected. |
+| 9 | One merged restriction record for "the agent(s) the parenthetical governs" | Two actions in one record in reading A (§2, §5.1). Inconsistent with the R043/R044 split. Rejected. |
+| 10 | Rewrite as a prohibition ("do not use when alternatives are available") | "only if" is not a prohibition cue (§4), and reading B would still need logic. Rejected. |
+| 11 | A `modality` ambiguity on R135 | That kind is "prohibition vs lack of requirement"; its readings carry no logic and cannot be tied to the qualifier-scope reading. The record still applies. Rejected. |
+| 12 | An omission record | §9: "uncertainty is not omission". The source states the parenthetical. Rejected. |
+
+None of the twelve preserves all four facts of §14.1 without asserting an action in reading B.
+
+### 14.5 Smallest capability that appears necessary (for the reviewer and K1a; not implemented)
+
+**A structural reading that may state that the record does not arise under it.** One possible form is a reading marked "no requirement in this reading", carrying no logic. It would be allowed only in a `qualifier-scope` or `reference` ambiguity where at least one other reading carries logic.
+
+Checker rules would make every pattern of such a record reading-dependent. Its relations would then be described, not recorded, as §9 already requires for reading-dependent relations.
+
+This is a general device: an open-scope qualifier that itself contains the action. It is not a UTI-specific rule. Its form, name and checker rules are the K1a reviewer's decision. A narrower alternative is to extend §9's "described, not recorded" device from relations to records. That would make reading A's restriction prose-only, so it does not meet the structured-preservation requirement.
+
+### 14.6 Necessary condition versus permission (secondary observation; no record changed)
+
+- R038 (line 178) says "Acceptable … only if no alternatives". The cue "acceptable" is a §4 permission cue, so `permitted` is grounded.
+- R043/R044 (line 195, "Use ONLY if …") and R069 (line 262, "use only if culture-directed and no alternatives") are `instructed` with no cue. They record the imperative "use" as worded (§4), restricted by the negated exclusion.
+- R135/R136 took `permitted` with cue "only if". That phrase is not a §4 cue, and the record has no permission word. On resumption, R136 (nitrofurantoin, every reading) should follow R043: `instructed`, cue `null`, logic `c1 and not c2`. R135 depends on the blocker's recovery. Neither is changed now: EXECUTE §7 step 3 says to leave partial records as they are.
+
+**Focused search across the accepted batches.**
+- Positive "only if X" / "reserve for X" uses role `prerequisite`, which the protocol defines as "necessary but not sufficient": GBS-R022, GBS-R090, GDM-R053, GDM-R069, GDM-R079, GDM-R204.
+- Negated "only if no X" occurs only in UTI (R038, R043, R044, R069, R135, R136). There §6.1's rule ("no X" → X as an exclusion, negated) applies, so the condition's role cannot also mark it as necessary rather than sufficient. "use only if no X" and "if no X, use" therefore have the same structure.
+- No accepted record outside UTI shows the F2 defect.
+- Whether the role gap for negated necessary conditions needs a method change is a question for the K1a reviewer. It is not part of the blocker, and the blocker does not depend on it.
+
+### 14.7 O2 — condition roles in avoidance records (resolved by explanation; no record change)
+
+| Records | Source | Where the period is stated | Role |
+|---|---|---|---|
+| R045 | 196 "Avoid TMP-SMX in first trimester when possible" | in the avoidance statement | exclusion |
+| R050/R051 | 205 "- AVOID at term (38-42 weeks):" over 206–207 | in the lead-in that carries the cue | exclusion (third trimester, heading 202: indication) |
+| R133/R134 | 508 heading "First Trimester:" over 509–511 | in a heading that scopes a block of preferred, alternative and avoided items | indication |
+| R144/R145 | 521 heading "At Term (38-42 Weeks):" over 522–524 | likewise | indication |
+
+**Criterion.** §6.1 does not fix the role of the trigger of a *discouraged* record. Its sentence on prohibition records names prohibitions only, and discouraged is not prohibited. The batch decides by what the text states:
+
+- **Stated with the avoidance (exclusion).** When the avoidance itself, or the lead-in carrying its cue, names the period, the text states that period as the circumstance in which the agent is to be avoided. That fits the §6.1/§7.4 definition of an exclusion as a contraindication-like finding.
+- **Supplied by a heading (indication).** When only a heading supplies the period, and the same heading scopes first-choice and alternative items, the period is an inherited applicability condition of the block (§4 heading table, "establishes applicability only"; §5.3). It makes each requirement under it apply, which is the §6.1 indication test.
+
+The UTI records apply this to all 28 conditions on discouraged records: 20 heading conditions are indications, and 8 are inline or cue-lead-in exclusions. In the accepted batches, 7 of the 9 heading or earlier-line conditions on prohibited or discouraged records are indications. GDM-R184 ("GDMA1") and THY-R210 ("breastfeeding") are exclusions. They are reported here, not changed.
+
+This is not a blanket rule. A discouraged action is not treated as a prohibition, and a heading condition is not automatically an indication. The role follows whether the text states the condition as the ground of the avoidance.
+
+**Effect.** Neither role is negated in logic, so applicability is identical: no polarity reversal. The only effect is on patterns. R045, R050 and R051 carry `exclusions-contraindications`; R133, R134, R144 and R145 do not. This difference is legitimate: the summary lines state no contraindicating finding with the avoidance.
+
+### 14.8 Counts and change isolation
+
+- **Records.** The records file is byte-identical to `10703b4`, so every count in §13.9 stands, recomputed by the checker below: 149 records (149 distinct), 262 conditions (216 explicit, 46 interpretation), 34 groups, 34 ambiguities (20 structural), 2 omissions, coverage 358 analyzed / 227 excluded.
+- **Unchanged by construction.** F1 (R001, R002/R026 refine R001), F3 (R120/R121, six readings each), F4 (R130 neutral, timing scope open), O1 (R033), and R006/R007 and R100/R101.
+- **Files.** This repair changes only this artifact (§13.4 and §13.14 superseded notes, §14, `## Blocker`) and `K1b/TRACKER.md`.
+
+If the blocker is confirmed and the method is amended, the counts expected to move on resumption are:
+- R135's patterns, which become wholly reading-dependent;
+- the R135/R136 modalities (§14.6);
+- the modality, pattern and group totals derived from them.
+
+The other 147 records are not expected to change.
+
+### 14.9 Fault checks
+
+The §8 fault list in the repair-2 prompt applies to an implemented repair. No repair is implemented, so there is nothing to fault-test.
+
+The evidence in §14.2 serves as the controls of the blocker claim:
+- **Positive control:** the unmodified copy passes the checker.
+- **Faults detected by the checker:** an empty reading (`E-AMBIG`) and an impossible expression (`E-LOGIC`).
+- **Faults the checker does not detect** (only the source-based matrix detects them): the current reading-B branch, the same branch as `instructed`, and dropping R135.
+
+These checks are the executor's own and are not independent review.
+
+### 14.10 Verification (blocked submission)
+
+Run at the submission commit. Outputs are in the commit message and summarised here:
+
+- corpus hashes 10 OK;
+- the UTI, GBS, THY and GDM record checks pass;
+- self-test 89/89;
+- `--controls` on UTI: all applicable controls behaved as intended;
+- `check-batches.py` 0 errors;
+- `check-pack.py` 0 errors;
+- protected inputs 0 problems;
+- `git diff --check` and the repository whitespace check clean;
+- `--scope K1b.3 8a45091b… HEAD` after commit.
+
+Not completable while blocked: the F2 repair itself and its fault table (prompt §8).
+
+### 14.11 Questions for the reviewer
+
+1. Confirm or reject the limitation (§14.3). If confirmed, decide the K1a repair (§14.5) under README §7.
+2. The secondary observation in §14.6: is a role or force device for negated necessary conditions within the K1a repair's scope?
+3. Confirm the O2 criterion (§14.7), and say whether GDM-R184 and THY-R210 need attention.
+
+K1b.4–K1b.8 stay queued. No `D-K1b-n` is raised.
+
+## Blocker
+
+- **Batch:** K1b.3
+- **Source:** `UTI_Pregnancy_Care_Pathway.txt`
+- **Blocker:** The locked method cannot record a requirement that exists under one structural reading only. At line 511 the trailing "(use only if no alternatives)" restricts nitrofurantoin in every reading and TMP-SMX only if its scope covers both agents. Every TMP-SMX restriction record the schema admits applies, under the nitrofurantoin-only reading, to some patient state, so it asserts a TMP-SMX use requirement the clause does not make (F2, re-review `8a45091`).
+- **Location:** `UTI_Pregnancy_Care_Pathway.txt` lines 508–511; records UTI-R133–R136 (R135 defective) in `artifacts/K1/records/UTI_Pregnancy_Care_Pathway.json`; checker codes `E-AMBIG`, `E-LOGIC`.
+- **Evidence:** §14.2. The matrix shows R135 applying `permitted` in reading B with and without alternatives (rows 3–4). All 17,460 read-once logic forms over 1–4 conditions are satisfiable (0 unsatisfiable). On temporary copies, an empty reading gives `E-AMBIG` and `c1 and not c1` gives `E-LOGIC`, while dropping R135 or relabelling it `instructed` passes the checker but loses or misstates a reading (executor scratch script, not committed; its output is quoted verbatim in §14.2).
+- **Provision:** PROTOCOL §2 (one action per record) and §5.1 rules 3–4 (an open scope becomes per-reading logic); §6.4 and `records.schema.md` (logic references each condition at most once; every structural reading carries logic, with no record-level logic); §9 (only relations and incompatibilities may be described rather than recorded; a reading never supplies an action); §11 (no fabricated condition).
+- **Completed:** F2 reproduced; facts per reading (§14.1); twelve representations evaluated (§14.4); smallest capability identified (§14.5); necessary-versus-permission search across all four batches (§14.6); O2 resolved by explanation (§14.7); all EXECUTE §6 checks run. F1, F3, F4 and O1 stay resolved; the records file is unchanged from `10703b4`.
+- **Incomplete:** The F2 record repair for R135 (and the planned R136 modality alignment with R043, §14.6), the §13.4 polarity table, the repair fault table, and the K1b.3 acceptance.
+- **Affects:** K1a method (PROTOCOL r2 §9, schema, checker) if confirmed. In the GBS pilot, K1b.1 (hyperthyroidism) and K1b.2 (gestational diabetes), the search in §14.6 and the open-scope records listed there (GBS-R014/R015/R070, GDM-R072/R221, THY-R232/R247) found no record whose action exists in one reading only: in each, the action is stated outside the open qualifier. No accepted batch is known to need reopening; the reviewer decides under README §7 rule 9. Future batches with a parenthetical action of open scope would hit the same limit.
+- **Recovery:** K1a repair (README §7): add a general device for a structural reading under which the record does not arise (§14.5), with checker rules and pattern derivation; then resume K1b.3 in repair mode to rewrite R135 (and align R136 with R043, §14.6). If the reviewer rejects the blocker, the executor completes the batch with the representation the reviewer identifies.
