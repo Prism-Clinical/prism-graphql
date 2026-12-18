@@ -701,3 +701,132 @@ All 20 faults are detected, and the positive control passes both tools.
 | D3 | verifier expectations for lines 342/344/592 (S1) | corrected before any fault (§8.4) | executor counting error in the verifier, not in the records |
 
 No other deviation. Every E1–E20 structure, role, polarity, reading set and existence expectation holds in the submitted records (§14).
+
+## 17. Repair 1 (2026-12-18)
+
+Review: [reviews/K1b/K1b.4.md](../../reviews/K1b/K1b.4.md), 2026-12-18, changes-requested at `0aac47b` (F1–F3 blocking, O1–O2 clarifications). Repair base `734b5cb2c7ba75fbda66d581439ec55fc21d22e4`; claim `09e83e0b6132a69b7d7cce92ff2e80939c06f108`. Method unchanged: PROTOCOL r3, `k1-records/3`, locked checker. §§1–16 above are the original submission and are kept as history; where this section changes a current fact, §17.9 lists the superseded statements. §13 is unchanged.
+
+### 17.1 Reproduction (submitted records, read-only; mutations on temporary copies)
+
+Output of the executor's reproduction run on the submitted `0aac47b` records (temporary copies; the repaired-file checks in §17.7 restore these same original relations as negative controls):
+
+```text
+F1: alternative-to edges whose two records do not name one group
+  R020 (GERD-G02) -> R018 (None)
+  R021 (GERD-G02) -> R018 (None)
+  R030 (None) -> R018 (None)
+  R037 (None) -> R033 (GERD-G03)
+  R048 (GERD-G06) -> R046 (GERD-G05)
+  R050 (None) -> R046 (GERD-G05)
+  R052 (None) -> R046 (GERD-G05)
+  [R037 moved into G03]
+    E-GROUP GERD-G03: member citations are not one contiguous block
+F2: refines from G24 education records
+  R164 refines R003: 'Patient education point: third-trimester epigastric pain requires urgent evaluation.'
+  R165 refines R143: 'Patient education point: postpartum follow-up if symptoms persist beyond 4-8 weeks.'
+  [both refines removed]  RESULT: pass (0 problems)
+F3: records that follow the H2RA regimens R033/R037, and R096's producers
+  R042 follows R033
+  R042 follows R037
+  R096 follows R093
+  R096 anchor readings: ['4-8 weeks after the initial visit', '4-8 weeks after the start of the antacids or H2RAs whose response the row assesses']
+O1: R156 group GERD-G22 kind qualifier-scope siblings with same construct: []; R002 group: None
+```
+
+| Item | Source | Protocol | Submitted records | Discrepancy | Why the checker is silent |
+|---|---|---|---|---|---|
+| F1 | 128–174 lists calcium (PREFERRED), magnesium, aluminum, sodium bicarbonate, combination products and sucralfate as separate entries under one step heading; 179–211 lists four H2RA entries; 234 "Preferred Agents:" introduces four PPI entries; 311 lists three sedation agents; 441 lists two PPIs in one table cell | §7.13: actions "offered for the same situation, any one of which satisfies the source"; §5.1: alternatives split from one construct are one group; §8.3: a group is records split from one sentence, list or table, contiguous | 18 `alternative-to`; seven join records that do not share a group | some edges rest on class, step or preference alone; the two magnesium agents, the one construct the source gives with one shared regimen, are not linked to each other | `alternative-to` only derives a pattern; no rule ties it to groups or to source wording |
+| F2 | 600 and 601 are items under "Patient Education Points:" (595); 95 directs an urgent evaluation; 448 directs a referral | §8.1 `refines`: the same action as the target with a changed detail | R164 `refines` R003; R165 `refines` R143 | educating the patient is not performing the evaluation or making the referral | relation targets are checked for existence and order, not action identity |
+| F3 | 344 "Response to antacids/H2RAs" | §7.10: a requirement triggered by the course of an earlier action `follows` that action | R096 follows R093 (antacids) only; R042 follows the H2RA regimens R033 and R037 | the H2RA path from R033/R037 does not reach R096 | `follows` targets are free; the checker cannot know which producers the text names |
+| O1 | — | r3 §16.2 / `E-AMBIG`: matching readings inside a group, only where a member marks `absent` or `unconditional` | fault 19 reversed R002's own readings; R002 has no group; R156 (G22) is the only marked record and R155 does not carry its construct | the fault tested the verifier's per-record reading order, not the group rule | the group rule has no target in GERD |
+| O2 | — | EXECUTE §9: reproducible verification | §14 runs `verify.py` and `faults.py` from the executor's scratch directory, which the commit does not contain | the reviewer cannot rerun them | — |
+
+### 17.2 Source-derived expectations: alternatives (F1, full audit)
+
+**Criterion, applied per edge before looking at the records.** Class membership, treatment step, a preference label on one entry, or a list of agents is not enough (§7.13 excludes nothing on these grounds, so the evidence must come from the text). An edge is expected only where the text offers the actions for one use **and** shows that one suffices: (a) an explicit disjunction ("or"); (b) option or choice wording for the set ("options", "option" with a direct comparison of the agents); (c) one regimen stated once for the listed agents, so the entry describes one administration of either agent. First alternative = the first one the source names (§5.1, §8.1).
+
+**Groups.** §5.1/§8.3 put alternatives in one group when they are split from one construct (one line, sentence, list item or table row). Alternatives stated in separate multi-line entries are not split from one construct; each entry is its own source requirement and no group spans them. A group across such entries would contain analyzed lines that no member cites (evidence and category bullets), which the contiguity rule rejects, and pulling those lines into coverage exclusions or forcing unrelated records into the group is not allowed. This is the representation the accepted batches use: UTI R039, R040 and R061 (separate regimen entries at 180–189 and 236–237) are ungrouped alternatives, UTI R035, R059 and R098 point into other groups, and the GBS pilot has R017 → R016 ungrouped. The repair therefore expects: split alternatives in one group; cross-entry alternatives ungrouped or in their own split groups.
+
+| Lines | Record → original target | Original groups | Source wording | Expected relation | Expected groups | Pattern impact | Explanation |
+|---|---|---|---|---|---|---|---|
+| 128, 142–144 | R020 → R018 | G02 / none | "Calcium-Based Antacids (PREFERRED)"; magnesium entry states dose and "Generally safe" | none to R018 | G02 | R018 loses `alternative-recommendations` | preference label on one entry and a shared step heading; no text offers magnesium in place of calcium (the table's "Acceptable" at 271 is recorded as R055) |
+| 143–144 | R021 → R018 | G02 / none | "Agents: Magnesium hydroxide (Milk of Magnesia), magnesium oxide" with one "Dosing" line | **R021 alternative-to R020** (new target) | G02 | R020, R021 keep the pattern | rule (c): one entry, one regimen, two agents; R020 is named first |
+| 128, 163–170 | R030 → R018 | none / none | sucralfate is a "MUCOSAL PROTECTANT" entry; the step heading names "ANTACIDS AND MUCOSAL PROTECTANTS" | none | none | R030 loses the pattern | different agents of one step; nothing offers one for the other |
+| 179–200 | R037 → R033 | none / G03 | cimetidine "Safe option" (196); "Famotidine preferred due to fewer drug interactions" (200, inside the cimetidine entry) | keep | R033 in G03 (regimen + increase split at 181), R037 none | none | rule (b): the source calls cimetidine an option and ranks famotidine over it for the same use (§7.13 "A preferred; B acceptable") |
+| 234–257 | R048 → R046 | G06 / G05 | "Preferred Agents:" (234) introduces four entries; "Same active compound as esomeprazole" (242); "similar safety profile" (247) | keep | G05, G06 unchanged (each a regimen + increase split) | none | rules (b) and (c): the source offers four PPI regimens as the preferred agents and compares them as substitutes |
+| 249–252 | R050 → R046 | none / G05 | pantoprazole "safe option" (252) | keep | none / G05 | none | as above, and the option wording is explicit |
+| 254–257 | R052 → R046 | none / G05 | lansoprazole "less pregnancy data than omeprazole" (257) | keep | none / G05 | none | as above |
+| 311 | R076 → R075 | G08 / G08 | "Preferred agents: Fentanyl, meperidine, short-acting midazolam" | **none** | G08 | R075, R076, R077 lose the pattern | a list of agents with no "or", no option wording and no per-agent regimen; the text does not say one agent suffices, and nothing excludes using them together |
+| 311 | R077 → R075 | G08 / G08 | same | **none** | G08 | as above | as above |
+| 344 | R098 → R097 | G12 / G12 | "Consider escalation to H2RA or PPI" | keep | G12 | none | rule (a) |
+| 355 | R113 → R112 | G16 / G16 | "Optimize dose or step-up therapy" | keep | G16 | none | rule (a) |
+| 390–393 | R126 → R125 | G18 / G18 | "Pharmacologic prophylaxis options:" | keep | G18 | none | rule (b) |
+| 390–393 | R127 → R125 | G18 / G18 | same | keep | G18 | none | rule (b) |
+| 441 | R141 → R140 | G20 / G20 | "PPIs \| Omeprazole, Pantoprazole" under "Preferred Agent(s)" | **none** | G20 | R140, R141 lose the pattern | two preferred agents in one cell; no "or", option wording or shared regimen; that one PPI suffices is the class assumption the criterion excludes |
+| 452–457 | R147, R148, R149, R150 → R146 | G21 | "Postpartum Diagnostic Options" | keep (4) | G21 | none | rule (b) |
+
+**Scan for missing alternatives** (expected: one added, R021 → R020). Checked and not alternatives: 194 "400 mg twice daily or 800 mg at bedtime" (two schedules of one action, §2 parameters, kept in R037); 237/245 "may increase" (refinements); 289–292 and 297–300 (indications, conditions); 356 "Reassess diagnosis; consider referral" (two actions joined by ";", both directed); 389 "regional preferred over general" (one preference record, R124); 427–429 (a sequence); 439 "All agents" (one record); 585 (an order, not a choice).
+
+**Expected F1 result.** `alternative-to` 18 → 13 (6 removed, 1 retargeted to R020 counted as removed + added, 12 kept): R021→R020, R037→R033, R048/R050/R052→R046, R098→R097, R113→R112, R126/R127→R125, R147–R150→R146. `alternative-recommendations` records 27 → 20 (loses R018, R030, R075, R076, R077, R140, R141). Groups unchanged (24, same members). No condition, logic, reading or other pattern changes.
+
+### 17.3 Source-derived expectations: action identity (F2, full audit) and dependencies (F3, full audit)
+
+**Refines and restates (34 edges).** For each, the action of the later record against the action of the target. Expected: 31 kept, 3 removed.
+
+| Record → target | Later action | Target action | Same action? | Expected |
+|---|---|---|---|---|
+| R019 → R018 | give calcium carbonate, spaced from iron | give calcium carbonate | yes, timing added | keep refines |
+| R032 → R030 | give sucralfate, apart from other drugs | give sucralfate | yes, timing added | keep refines |
+| R034 → R033 | famotidine at 40 mg (may) | famotidine at 20 mg | yes, dose and modality | keep refines |
+| R035, R039, R059, R154 → R033 | prefer famotidine (H2RA) | famotidine regimen, preferred | yes; the general preference is wholly inside the specific preferred regimen | keep restates |
+| R047 → R046, R049 → R048 | higher dose (may) | same agent's regimen | yes | keep refines |
+| R054 → R018 | calcium carbonate PREFERRED | calcium carbonate regimen, preferred | yes | keep restates |
+| R055 → R022 | magnesium hydroxide acceptable | magnesium antacids generally safe | yes, narrower agent | keep refines |
+| R056 → R020 | magnesium hydroxide, use with caution | magnesium hydroxide regimen | yes, caution added | keep refines |
+| R057 → R028, R061 → R040, R062 → R041 | avoid / do not use the same agent | same | yes | keep restates |
+| R058 → R030, R063 → R046, R065 → R048 | agent rated safe/acceptable (permitted) | agent regimen (instructed/recommended) | yes, modality differs | keep refines |
+| R060 → R038, R064 → R051, R066 → R053 | agent acceptable/safe | agent safe option | yes | keep restates |
+| R081 → R080 | avoid supine position after 20 weeks | place in left lateral decubitus | **no**: a different position is the object; the parenthetical is a separate restriction on the same procedure | **remove** (same-class defect; G09 kept) |
+| R085 → R070 | endoscopy contraindicated in first trimester unless urgent; unstable status | avoid endoscopy in first trimester unless urgent | yes, modality and a condition | keep refines |
+| R094 → R089, R151 → R089 | screen/reassess alarm symptoms (2–4 weeks; each encounter) | screen for alarm symptoms (initial visit) | yes, timing | keep refines |
+| R102 → R067, R144 → R067 | GI referral (consider at 8 weeks if refractory; urgent postpartum for alarm symptoms) | GI referral on the listed indications | yes | keep refines |
+| R105 → R087 | assess symptom severity each trimester | assess symptom severity at initial visit | yes, timing | keep refines |
+| R116 → R043 | lowest effective dose, shortest duration | same | yes | keep restates |
+| R117 → R109 | PPI dose escalation may be needed (third trimester) | consider dose escalation (third trimester) | yes, modality and agent class | keep refines |
+| R158 → R153 | same stepped approach every trimester | stepped-care order | yes, scope | keep refines |
+| R159 → R024 | avoid magnesium sulfate products near term | avoid magnesium sulfate in third trimester (some experts) | yes, time words and attribution | keep refines |
+| R164 → R003 | educate the patient that third-trimester epigastric pain requires urgent evaluation | perform an urgent preeclampsia/HELLP evaluation | **no**: communication to the patient versus a clinical evaluation | **remove** (F2) |
+| R165 → R143 | educate the patient about postpartum follow-up for persisting symptoms | refer for evaluation | **no**: communication versus referral | **remove** (F2) |
+
+Expected: refines 22 → 19, restates 12 unchanged, distinct requirements 153 unchanged (removing a `refines` does not change the restates set). Patterns unchanged (`refines` derives none). The comparisons R164/R003 (no new-onset clause) and R165/R143 stay in prose (§17.4).
+
+**Follows and depends-on (13 edges) and the response/follow-up requirements.** Expected: 13 kept, 2 added.
+
+| Record | Producer(s) | Source basis | Expected |
+|---|---|---|---|
+| R042 | R033, R037 | 219 "refractory to H2RA therapy": the course of the H2RA regimens | keep both |
+| R067 | R042 | 289–290 read the course of PPI therapy | keep |
+| R092 | R088 | 342 response to lifestyle modifications initiated at 339 | keep |
+| R093 | R092 | 342 acts on the response assessed in the same row | keep |
+| R096 | R093 + **R033, R037** | 344 "Response to antacids/H2RAs": the antacids added at 342 (R093) and the H2RA regimens (179–181, 193–194), the same producers R042 uses for H2RA therapy | **add R033 and R037** (F3) |
+| R101, R118 | R042 | "Standard PPI trial endpoint"; step-down after control on PPI | keep |
+| R102 | R101 | acts on the result at the endpoint | keep |
+| R133, R134 | R132, R133 | step-down chain | keep |
+| R070, R085 (depends-on) | R121 | "urgent(ly) indicated" uses the category 376 defines | keep |
+
+F3 producers excluded: R097 (escalation to H2RA at the same 4–8-week row, so not earlier than the assessment), R126 (famotidine for aspiration prophylaxis at delivery, another situation), R139 (breastfeeding preference), R040/R041 (ranitidine and nizatidine are not to be used), R018/R020/R021 (the antacid regimens: the schedule's own antacid action R093 is the direct producer, as now). R030 (sucralfate) is not an antacid or H2RA. No condition is added to R096: the three edges are independent links, not a conjunction, and R096 stays applicable on its time condition alone, so it does not require either therapy, choose an agent or assume failure or escalation. Its temporal-anchor ambiguity (two readings) is kept verbatim. The slash names the therapy whose response is assessed and does not change whether the assessment exists, so no new reading is needed.
+
+Other response and follow-up requirements, checked and unchanged: R111–R115 ("current therapy", response bands) and R068 ("maximum medical therapy") name no particular producer; R143 ("despite treatment") is an earlier-action condition, not a follow-up (§7.10 exclude); R099, R100, R103, R104 are assessments of their row with no producer named in their cell; R097/R098 escalate without stating failure, so no edge to R096; R131 and R132 name no producer record (R132 carries its earlier-action condition); R109/R117 dose escalation names no earlier action.
+
+Expected: `follows` 11 → 13; records with `conditional-follow-up` stay 10 (R096 already carries it; edges are not records). `depends-on` 2, `about` 3, `shares-evidence-with` 1 unchanged.
+
+**Expected relationship inventory after repair (63 edges; 69 before).**
+- alternative-to (13): R021→R020, R037→R033, R048→R046, R050→R046, R052→R046, R098→R097, R113→R112, R126→R125, R127→R125, R147→R146, R148→R146, R149→R146, R150→R146.
+- refines (19): R019→R018, R032→R030, R034→R033, R047→R046, R049→R048, R055→R022, R056→R020, R058→R030, R063→R046, R065→R048, R085→R070, R094→R089, R102→R067, R105→R087, R117→R109, R144→R067, R151→R089, R158→R153, R159→R024.
+- restates (12, unchanged): R035→R033, R039→R033, R054→R018, R057→R028, R059→R033, R060→R038, R061→R040, R062→R041, R064→R051, R066→R053, R116→R043, R154→R033.
+- follows (13): R042→R033, R042→R037, R067→R042, R092→R088, R093→R092, R096→R093, R096→R033, R096→R037, R101→R042, R102→R101, R118→R042, R133→R132, R134→R133.
+- depends-on (2, unchanged): R070→R121, R085→R121. about (3, unchanged): R072→R071, R136→R135, R157→R156. shares-evidence-with (1, unchanged): R144→R086.
+
+**Expected unchanged:** 165 records, 153 distinct, 153 conditions, 24 groups and memberships, 20 ambiguities (6 structural), all logic and readings and their order, provenance counts, 3 omissions, every pattern except `alternative-recommendations` (27 → 20). Records whose fields change: relations on R020, R021, R030, R076, R077, R081, R096, R141, R164, R165; patterns on R018, R030, R075, R076, R077, R140, R141; notes where they describe a changed relation (R020, R021, R030, R037, R048, R050, R052, R075–R077, R081, R096, R140, R141, R164, R165). All other records byte-identical in content.
+
+**O1 expectation.** No group change touches a structural ambiguity, so the r3 matching-group control stays inapplicable after repair; the limitation is kept and fault 19 is relabelled. **O2 expectation.** §14's commands are labelled historical; §17.7 holds a self-contained block that reruns the repair checks from a clean checkout.
