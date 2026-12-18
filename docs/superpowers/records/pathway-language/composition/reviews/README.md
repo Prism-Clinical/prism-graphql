@@ -43,3 +43,5 @@ Independent review records under [REVIEW.md](../REVIEW.md): `PLAN.md` for the pl
 [K1b.3 UTI](K1b/K1b.3.md) — 2026-12-17, blocker confirmed at `e8504fb`. [K1a method](K1a.md) reopened for bounded repair.
 
 [K1a methodology](K1a.md) — 2026-12-17, r3 review at `433b4cc`, changes-requested for F1–F4.
+
+[K1a methodology](K1a.md) — 2026-12-18, r3 accepted at `164c31b`. F1–F4 resolved. Resume K1b.3 repair.

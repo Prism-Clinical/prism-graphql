@@ -121,3 +121,26 @@ Fetched target `433b4ccf1bb39dd49ee4ee1cccfad9492393d994`, base `33036ef9b8771c3
 - No full re-extraction, clinical adjudication or runtime testing. No new owner decision. Preserve prediction history. Keep the lock unchanged and K1b.3 blocked. Return K1a alone for re-review.
 
 **Verdict — changes-requested**
+
+## 2026-12-18 — independent re-review of r3 round 2
+
+Target `164c31b701250abf9948fa1ae335de3edcadefb0` on feat/ppl-composition-workstream, base `0d69f2693023b7f572fa9d615a5ed47682557f51`. Claim `283d83a`, expectations `fc78b87` unchanged. Reviewed the 12-path Composition diff, K1a §11, checker, verification scripts, protocol, schema and prior review. Used a separate checkout and extracted baseline trees at 33036ef9 and 433b4cc.
+
+### Findings
+
+- **F1 resolved.** The grouped comparison sees all matching validated entries before selecting a reference. The reversed unmarked R023 now fails. A tie selects a stable diagnostic reference only. It does not establish which reading is correct. Retain the current diagnostic.
+- **F2 resolved.** Ten additional CLI cases paired consistent and reversed R023 with a valid R022 or a kind of [], {}, [{}] or {"a":1}. Each invalid kind produced E-TYPE. Each reversal produced E-AMBIG even with the malformed sibling. All exits matched and none crashed.
+- **F3 resolved.** Actual expression trees now determine the comparison. The submitted semantic, UTI recovery and oracle fault checks passed. Independently checked 32 evaluations of four expressions over eight assignments against Python Boolean results and eight prerequisite classifications. Grouping, negation, AND and OR gave the expected distinctions. A met prerequisite does not confer permission.
+- **F4 resolved.** The compatibility checker verifies the baseline hash, summaries, exits, problem counts and UTI diagnostic identities. The compatibility controls passed. The original failure probes reproduced across F1–F4 on 433b4cc and none remained on the target.
+
+### Compatibility and handoff
+
+The checker passed 180/180 controls, corpus hashes and the deliberate checker faults. All four /2 sets produced identical passing output to the pre-r3 checker. The /3 trial copies of GBS, hyperthyroidism and gestational diabetes passed with no lexical candidates. The pilot and K1b.1–2 stay accepted. Update the method lock per K1b README §7. The unchanged UTI /3 trial copy failed only at R135 and R136 with E-CUE, as expected.
+
+Resume K1b.3 in repair mode. Review R038, R043, R044, R069, R135 and R136 under §6.1, preserving explicit permission where stated and both readings of line 511. The demonstration does not substitute for the batch repair. Leave K1b.4 queued.
+
+No new blocking finding or owner decision. The oracle requires explicit parentheses for mixed operators in these controls. The group check compares normalized text, not semantic equivalence. No clinical adjudication, full re-extraction or engine suite was performed.
+
+Batch checks, lifecycle, pack and both self-tests passed on the submission. Protected inputs (450), repository whitespace and diff checks passed.
+
+**Verdict — accepted**

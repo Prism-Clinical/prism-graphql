@@ -4,13 +4,13 @@ The only status list for the K1b batches, and the single source for the batch in
 
 ## Method lock
 
-The accepted K1a method (accepted at `f7970f0`, [review](../reviews/K1a.md)). Every batch uses these files unchanged; `check-batches.py` compares their SHA-256. Only an accepted K1a repair may change them, and its acceptance updates this table ([README §7](README.md#7-methodology-defects)).
+The accepted K1a method (r3 accepted at `164c31b`, [review](../reviews/K1a.md)). Every batch uses these files unchanged; `check-batches.py` compares their SHA-256. Only an accepted K1a repair may change them, and its acceptance updates this table ([README §7](README.md#7-methodology-defects)).
 
 | File | SHA-256 |
 |---|---|
-| `artifacts/K1/PROTOCOL.md` | `eabe0613da04c4142e4271cc335a8de3a679b4f9ca5815fa89e0a3d310f9b8fc` |
-| `artifacts/K1/records.schema.md` | `019dc05f4f3392b855007638aabf8f7303393859d238e63a2938d942775728ed` |
-| `artifacts/K1/check-records.py` | `154e834a9553580695bf32496f81c83f91421ee5603ef964077e19e1dc01530c` |
+| `artifacts/K1/PROTOCOL.md` | `6475f3ff2d80e3661aa7aa4156da0c6638a75b25dafc70e9d3aeb2ba48fddb08` |
+| `artifacts/K1/records.schema.md` | `d49223ff0d596b8aa3ba7c387e751d003a1fb2ef8b7d8502114898b6c3f1b2b5` |
+| `artifacts/K1/check-records.py` | `0bb496b4c266e46d67c8bb1ca18b5004e9087adc2486e278ffbc451fa4163af6` |
 | `artifacts/K1/corpus-classification.json` | `3b767911992d470de018cdb8ae0b4f9b02ef0096a1040453f912aead50b2849c` |
 | `artifacts/K1/records/GBS-Pregnancy-Care-Plan.json` | `26f4fbe54602519c8f3629a839109a5e9b4d32e4a94e1f49e0dd49c997854e96` |
 
@@ -118,3 +118,5 @@ States and transitions are the Composition ones ([tracker](../TRACKER.md#allowed
 2026-12-17. **K1b.3 repair 2 submitted as a blocker** (claim `e339296`, base `8a45091`). Re-review F2 is confirmed as a method limitation in the executor's analysis: line 511's "(use only if no alternatives)" restricts TMP-SMX only under one structural reading, and the locked method (PROTOCOL r2 §§2, 5.1, 6.4, 9; schema read-once logic; checker `E-AMBIG`/`E-LOGIC`) has no device for a record that exists in one reading only. Twelve representations rejected ([artifact §14.4](../artifacts/K1b/K1b.3.md)); proposed recovery is a K1a repair (§14.5). O2 is resolved by explanation (§14.7, no record change). The records file is unchanged from `10703b4` (149 records, checker pass). Row in-review with `blocker requested`; it awaits the reviewer's blocker confirmation (REVIEW §5). No K1a or parent-tracker change made. No `D-K1b-n` raised. K1b.4–K1b.8 remain queued.
 
 2026-12-17. **K1b.3 blocker confirmed** at `e8504fb`. [Review](../reviews/K1b/K1b.3.md) confirms F2 and closes O2. K1a repair first. K1b.4–K1b.8 remain queued.
+
+2026-12-18. [K1a r3 accepted](../reviews/K1a.md) at `164c31b`. Refreshed protocol, schema and checker hashes. No reopened batches. K1b.3 remains changes-requested and may resume in repair mode.
