@@ -1,6 +1,6 @@
 {
- "schema": "k1-records/2",
- "protocol": "PROTOCOL.md r2",
+ "schema": "k1-records/3",
+ "protocol": "PROTOCOL.md r3",
  "idPrefix": "UTI",
  "source": {
   "file": "UTI_Pregnancy_Care_Pathway.txt",
@@ -2705,7 +2705,7 @@
     {
      "id": "c4",
      "text": "alternatives available",
-     "role": "exclusion",
+     "role": "prerequisite",
      "scope": "unspecified",
      "temporal": false,
      "provenance": "explicit",
@@ -2721,7 +2721,7 @@
    "logic": "c1 and c2 and c3 and not c4",
    "patterns": [
     "conjunctions-alternatives",
-    "exclusions-contraindications",
+    "required-prerequisites",
     "dependent-decisions",
     "temporal-conditions"
    ],
@@ -2743,7 +2743,7 @@
     }
    ],
    "group": "UTI-G06",
-   "notes": "'first/second trimester' gives two values of one attribute (trimester), one condition (§5.2). 'no alternatives' is recorded as the finding negated (§6.1 'no X'); 'only if' makes it necessary. The item states a permission, so it keeps its own cue 'Acceptable' although it sits under the contraindications heading (§4)."
+   "notes": "'first/second trimester' gives two values of one attribute (trimester), one condition (§5.2). 'only if no alternatives' records 'alternatives available' as a prerequisite, negated (r3 §6.1, §16.5 row E): their absence is necessary for the permission, not a reason for it. The permission comes from 'Acceptable', a §4 permission cue, so the item keeps it although it sits under the contraindications heading (§4)."
   },
   {
    "id": "UTI-R039",
@@ -3162,7 +3162,7 @@
     {
      "id": "c3",
      "text": "appropriate alternatives exist",
-     "role": "exclusion",
+     "role": "prerequisite",
      "scope": "unspecified",
      "temporal": false,
      "provenance": "explicit",
@@ -3178,7 +3178,7 @@
    "logic": "c1 and c2 and not c3",
    "patterns": [
     "conjunctions-alternatives",
-    "exclusions-contraindications",
+    "required-prerequisites",
     "dependent-decisions",
     "temporal-conditions"
    ],
@@ -3200,7 +3200,7 @@
     }
    ],
    "group": "UTI-G07",
-   "notes": "Split from line 195 (one restriction stated for two agents). 'no appropriate alternatives exist' is recorded as the finding negated (§6.1); 'ONLY if' makes it necessary."
+   "notes": "Split from line 195 (one restriction stated for two agents). 'Use ONLY if no appropriate alternatives exist' records 'appropriate alternatives exist' as a prerequisite, negated (r3 §6.1, §16.5 row C): their absence is necessary, not sufficient. 'ONLY if' sets no modality (§4 r3); the record is instructed from the imperative 'Use'."
   },
   {
    "id": "UTI-R044",
@@ -3255,7 +3255,7 @@
     {
      "id": "c3",
      "text": "appropriate alternatives exist",
-     "role": "exclusion",
+     "role": "prerequisite",
      "scope": "unspecified",
      "temporal": false,
      "provenance": "explicit",
@@ -3271,7 +3271,7 @@
    "logic": "c1 and c2 and not c3",
    "patterns": [
     "conjunctions-alternatives",
-    "exclusions-contraindications",
+    "required-prerequisites",
     "dependent-decisions",
     "temporal-conditions"
    ],
@@ -3288,7 +3288,7 @@
     }
    ],
    "group": "UTI-G07",
-   "notes": "Split from line 195 (one restriction stated for two agents). 'no appropriate alternatives exist' is recorded as the finding negated (§6.1); 'ONLY if' makes it necessary. First mention of TMP-SMX as a treatment option."
+   "notes": "Split from line 195 (one restriction stated for two agents). 'Use ONLY if no appropriate alternatives exist' records 'appropriate alternatives exist' as a prerequisite, negated (r3 §6.1, §16.5 row C): their absence is necessary, not sufficient. 'ONLY if' sets no modality (§4 r3); the record is instructed from the imperative 'Use'. First mention of TMP-SMX as a treatment option."
   },
   {
    "id": "UTI-R045",
@@ -5244,7 +5244,7 @@
     {
      "id": "c3",
      "text": "alternatives available",
-     "role": "exclusion",
+     "role": "prerequisite",
      "scope": "unspecified",
      "temporal": false,
      "provenance": "explicit",
@@ -5285,7 +5285,6 @@
    "patterns": [
     "conjunctions-alternatives",
     "required-prerequisites",
-    "exclusions-contraindications",
     "dependent-decisions",
     "temporal-conditions"
    ],
@@ -5313,7 +5312,7 @@
      ]
     }
    ],
-   "notes": "'Use only if culture-directed and no alternatives' restricts this regimen and is kept in its record: 'and' joins the prerequisite and the negated alternatives (§6.4). Line 261 lists an RxNorm code. Not an alternative-to link: a conditional option (§5.1)."
+   "notes": "'Use only if culture-directed and no alternatives' restricts this regimen and is kept in its record: 'only if' governs both conjuncts joined by 'and' (§6.4), so 'culture-directed' is a prerequisite and 'alternatives available' a prerequisite, negated (r3 §6.1, §16.5 row C). Line 261 lists an RxNorm code. Not an alternative-to link: a conditional option (§5.1)."
   },
   {
    "id": "UTI-R070",
@@ -9997,7 +9996,7 @@
     }
    ],
    "group": "UTI-G30",
-   "notes": "Decision-support summary (line 483), analyzed and linked to the body (§3, §8.2). The trimester quick reference names no population (unlike the body section of line 161), so no population condition is added; this is why the summary records refine rather than restate the body records (§8.2). Line 511 is split (§5.1): two agents, each with the avoidance 'Avoid when possible' (discouraged, UTI-R133, UTI-R134) and the restriction on permissible use '(use only if no alternatives)', a different modality (permitted, UTI-R135, UTI-R136). The avoidance records carry only the trimester: the source states no condition for 'when possible', and the absence of alternatives is never a reason to avoid either agent. The use records carry 'alternatives available' as an exclusion, negated, because the source requires their absence for use (§6.1). Whether the parenthetical also restricts TMP-SMX use is carried by UTI-R135; it does not change this record's conditions."
+   "notes": "Decision-support summary (line 483), analyzed and linked to the body (§3, §8.2). The trimester quick reference names no population (unlike the body section of line 161), so no population condition is added; this is why the summary records refine rather than restate the body records (§8.2). Line 511 is split (§5.1): two agents, each with the avoidance 'Avoid when possible' (discouraged, UTI-R133, UTI-R134) and the restriction on use '(use only if no alternatives)' (instructed from the imperative 'use', UTI-R135, UTI-R136; 'only if' sets no modality, §4 r3). The avoidance records carry only the trimester: the source states no condition for 'when possible', and the absence of alternatives is never a reason to avoid either agent. The use records carry 'alternatives available' as a prerequisite, negated (r3 §6.1, §16.5 row C): their absence is necessary for use, never sufficient, and never a permission. Whether the parenthetical also restricts TMP-SMX use is carried by UTI-R135; it does not change this record's conditions."
   },
   {
    "id": "UTI-R134",
@@ -10040,7 +10039,7 @@
    ],
    "relations": [],
    "group": "UTI-G30",
-   "notes": "Decision-support summary (line 483), analyzed and linked to the body (§3, §8.2). The trimester quick reference names no population (unlike the body section of line 161), so no population condition is added; this is why the summary records refine rather than restate the body records (§8.2). Line 511 is split (§5.1): two agents, each with the avoidance 'Avoid when possible' (discouraged, UTI-R133, UTI-R134) and the restriction on permissible use '(use only if no alternatives)', a different modality (permitted, UTI-R135, UTI-R136). The avoidance records carry only the trimester: the source states no condition for 'when possible', and the absence of alternatives is never a reason to avoid either agent. The use records carry 'alternatives available' as an exclusion, negated, because the source requires their absence for use (§6.1). The body states no first-trimester avoidance of nitrofurantoin worded 'when possible'; its restriction at line 195 (UTI-R043) is linked from UTI-R136."
+   "notes": "Decision-support summary (line 483), analyzed and linked to the body (§3, §8.2). The trimester quick reference names no population (unlike the body section of line 161), so no population condition is added; this is why the summary records refine rather than restate the body records (§8.2). Line 511 is split (§5.1): two agents, each with the avoidance 'Avoid when possible' (discouraged, UTI-R133, UTI-R134) and the restriction on use '(use only if no alternatives)' (instructed from the imperative 'use', UTI-R135, UTI-R136; 'only if' sets no modality, §4 r3). The avoidance records carry only the trimester: the source states no condition for 'when possible', and the absence of alternatives is never a reason to avoid either agent. The use records carry 'alternatives available' as a prerequisite, negated (r3 §6.1, §16.5 row C): their absence is necessary for use, never sufficient, and never a permission. The body states no first-trimester avoidance of nitrofurantoin worded 'when possible'; its restriction at line 195 (UTI-R043) is linked from UTI-R136."
   },
   {
    "id": "UTI-R135",
@@ -10057,9 +10056,9 @@
     ],
     "excerpt": "Avoid when possible: TMP-SMX, Nitrofurantoin (use only if no alternatives)"
    },
-   "statement": "First trimester: permissible use of TMP-SMX under line 511 ('Avoid when possible: TMP-SMX, Nitrofurantoin (use only if no alternatives)'); whether '(use only if no alternatives)' covers TMP-SMX is open.",
-   "modality": "permitted",
-   "modalityCue": "only if",
+   "statement": "First trimester: use of TMP-SMX only if no alternatives, if '(use only if no alternatives)' covers TMP-SMX; whether it does is open ('Avoid when possible: TMP-SMX, Nitrofurantoin (use only if no alternatives)').",
+   "modality": "instructed",
+   "modalityCue": null,
    "provenance": "explicit",
    "conditions": [
     {
@@ -10080,7 +10079,7 @@
     {
      "id": "c2",
      "text": "alternatives available",
-     "role": "exclusion",
+     "role": "prerequisite",
      "scope": "unspecified",
      "temporal": false,
      "provenance": "explicit",
@@ -10093,19 +10092,18 @@
      }
     }
    ],
-   "patterns": [
-    "temporal-conditions"
-   ],
+   "patterns": [],
    "readingDependentPatterns": [
     "conjunctions-alternatives",
-    "exclusions-contraindications"
+    "required-prerequisites",
+    "temporal-conditions"
    ],
    "relations": [],
    "group": "UTI-G30",
    "ambiguities": [
     {
      "kind": "qualifier-scope",
-     "description": "'(use only if no alternatives)' follows the last of the two agents listed after 'Avoid when possible:' (§5.1 rule 3). It restricts nitrofurantoin, the agent it directly follows (§5.1 rule 2, UTI-R136), in every reading. The words leave open whether it also restricts TMP-SMX. Under the first reading TMP-SMX may be used in the first trimester only if no alternatives are available (c2 negated). Under the second the line places no alternatives condition on TMP-SMX use, and its only constraint on TMP-SMX is the avoidance UTI-R133; this record then carries the trimester alone. In neither reading is the absence of alternatives a reason to avoid TMP-SMX. The link to UTI-R044 (line 195, the body's restriction of TMP-SMX use to the absence of appropriate alternatives) holds in the first reading only and is described here, not recorded (§9).",
+     "description": "'(use only if no alternatives)' follows the last of the two agents listed after 'Avoid when possible:' (§5.1 rule 3). It restricts nitrofurantoin, the agent it directly follows (§5.1 rule 2, UTI-R136), in every reading. The words leave open whether it also restricts TMP-SMX. Under the first reading TMP-SMX is to be used in the first trimester only if no alternatives are available (c2, a prerequisite, negated). Under the second the line states no TMP-SMX use requirement at all: this record is absent (r3 §16.1), not a requirement whose condition fails, and the line's only statement about TMP-SMX is the avoidance UTI-R133. In neither reading is the absence of alternatives a reason to avoid TMP-SMX, and in neither does it permit or direct TMP-SMX use. The link to UTI-R044 (line 195, the body's restriction of TMP-SMX use to the absence of appropriate alternatives) would hold in the first reading only; a record absent under a reading carries no relations (r3 §16.4), so it is described here, not recorded.",
      "readings": [
       {
        "text": "the parenthetical covers TMP-SMX and nitrofurantoin",
@@ -10113,12 +10111,12 @@
       },
       {
        "text": "the parenthetical covers nitrofurantoin only",
-       "logic": "c1"
+       "absent": true
       }
      ]
     }
    ],
-   "notes": "Decision-support summary (line 483), analyzed and linked to the body (§3, §8.2). The trimester quick reference names no population (unlike the body section of line 161), so no population condition is added; this is why the summary records refine rather than restate the body records (§8.2). Line 511 is split (§5.1): two agents, each with the avoidance 'Avoid when possible' (discouraged, UTI-R133, UTI-R134) and the restriction on permissible use '(use only if no alternatives)', a different modality (permitted, UTI-R135, UTI-R136). The avoidance records carry only the trimester: the source states no condition for 'when possible', and the absence of alternatives is never a reason to avoid either agent. The use records carry 'alternatives available' as an exclusion, negated, because the source requires their absence for use (§6.1). Polarity check, trimester fixed: with alternatives available the use record does not apply (use not permitted) and the avoidance still applies; with no alternatives the use record applies and the avoidance is unchanged (it never depends on alternatives). Cue 'only if' is not in the §4 table (closest: 'acceptable', as in UTI-R038 'Acceptable … only if no alternatives'); reported."
+   "notes": "Decision-support summary (line 483), analyzed and linked to the body (§3, §8.2). The trimester quick reference names no population (unlike the body section of line 161), so no population condition is added; this is why the summary records refine rather than restate the body records (§8.2). Line 511 is split (§5.1): two agents, each with the avoidance 'Avoid when possible' (discouraged, UTI-R133, UTI-R134) and the restriction on use '(use only if no alternatives)' (instructed from the imperative 'use', UTI-R135, UTI-R136; 'only if' sets no modality, §4 r3). The avoidance records carry only the trimester: the source states no condition for 'when possible', and the absence of alternatives is never a reason to avoid either agent. The use records carry 'alternatives available' as a prerequisite, negated (r3 §6.1, §16.5 row C): their absence is necessary for use, never sufficient, and never a permission. Existence by reading (r3 §16.1): present with c1 and not c2 under the first reading, absent under the second; G30's shared trimester governs the present reading only (§16.2). All patterns are reading-dependent (§7.17 r3). Repair 3 replaced the earlier permitted/'only if' representation and the trimester-only second reading (re-review F2)."
   },
   {
    "id": "UTI-R136",
@@ -10135,9 +10133,9 @@
     ],
     "excerpt": "Avoid when possible: TMP-SMX, Nitrofurantoin (use only if no alternatives)"
    },
-   "statement": "First trimester: nitrofurantoin may be used only if no alternatives ('Avoid when possible: TMP-SMX, Nitrofurantoin (use only if no alternatives)').",
-   "modality": "permitted",
-   "modalityCue": "only if",
+   "statement": "First trimester: use nitrofurantoin only if no alternatives ('Avoid when possible: TMP-SMX, Nitrofurantoin (use only if no alternatives)').",
+   "modality": "instructed",
+   "modalityCue": null,
    "provenance": "explicit",
    "conditions": [
     {
@@ -10158,7 +10156,7 @@
     {
      "id": "c2",
      "text": "alternatives available",
-     "role": "exclusion",
+     "role": "prerequisite",
      "scope": "unspecified",
      "temporal": false,
      "provenance": "explicit",
@@ -10174,7 +10172,7 @@
    "logic": "c1 and not c2",
    "patterns": [
     "conjunctions-alternatives",
-    "exclusions-contraindications",
+    "required-prerequisites",
     "temporal-conditions"
    ],
    "relations": [
@@ -10185,7 +10183,7 @@
     }
    ],
    "group": "UTI-G30",
-   "notes": "Decision-support summary (line 483), analyzed and linked to the body (§3, §8.2). The trimester quick reference names no population (unlike the body section of line 161), so no population condition is added; this is why the summary records refine rather than restate the body records (§8.2). Line 511 is split (§5.1): two agents, each with the avoidance 'Avoid when possible' (discouraged, UTI-R133, UTI-R134) and the restriction on permissible use '(use only if no alternatives)', a different modality (permitted, UTI-R135, UTI-R136). The avoidance records carry only the trimester: the source states no condition for 'when possible', and the absence of alternatives is never a reason to avoid either agent. The use records carry 'alternatives available' as an exclusion, negated, because the source requires their absence for use (§6.1). Polarity check, trimester fixed: with alternatives available the use record does not apply (use not permitted) and the avoidance still applies; with no alternatives the use record applies and the avoidance is unchanged (it never depends on alternatives). The parenthetical directly follows 'Nitrofurantoin', so it restricts nitrofurantoin in every reading (§5.1 rule 2). Cue 'only if' (closest: 'acceptable'); reported."
+   "notes": "Decision-support summary (line 483), analyzed and linked to the body (§3, §8.2). The trimester quick reference names no population (unlike the body section of line 161), so no population condition is added; this is why the summary records refine rather than restate the body records (§8.2). Line 511 is split (§5.1): two agents, each with the avoidance 'Avoid when possible' (discouraged, UTI-R133, UTI-R134) and the restriction on use '(use only if no alternatives)' (instructed from the imperative 'use', UTI-R135, UTI-R136; 'only if' sets no modality, §4 r3). The avoidance records carry only the trimester: the source states no condition for 'when possible', and the absence of alternatives is never a reason to avoid either agent. The use records carry 'alternatives available' as a prerequisite, negated (r3 §6.1, §16.5 row C): their absence is necessary for use, never sufficient, and never a permission. The parenthetical directly follows 'Nitrofurantoin', so it restricts nitrofurantoin in every reading (§5.1 rule 2) and this record has no ambiguity. Meeting the prerequisite (no alternatives) does not by itself permit or direct nitrofurantoin use (§16.5)."
   },
   {
    "id": "UTI-R137",

@@ -847,7 +847,7 @@ Distinct records rise by one, as the source-order analysis requires: no occurren
 
 ### 13.4 F2: line 511, avoidance and restriction on use
 
-> *Superseded in part by §14 (repair 2).* The re-review (`8a45091`) found that R135's second reading yields a TMP-SMX permission, and that "use is permitted" in the polarity discussion below derives permission from a satisfied necessary condition. §14 shows that the locked method cannot represent this line faithfully and submits a blocker.
+> *Superseded by §15 (repair 3, r3 method): R135 and R136 are `instructed` with a negated prerequisite, and R135 is absent under the narrow reading.* *Superseded in part by §14 (repair 2).* The re-review (`8a45091`) found that R135's second reading yields a TMP-SMX permission, and that "use is permitted" in the polarity discussion below derives permission from a satisfied necessary condition. §14 shows that the locked method cannot represent this line faithfully and submits a blocker.
 
 Source: "- Avoid when possible: TMP-SMX, Nitrofurantoin (use only if no alternatives)" under "First Trimester:" (line 508).
 
@@ -1198,6 +1198,8 @@ Independent re-review of K1b.3 under K1b/REVIEW.md. K1b.4–K1b.8 stay queued. T
 
 ## 14. Repair 2 (2026-12-17): re-review F2 and O2 — blocker requested
 
+> *Historical (superseded by §15).* This round submitted a blocker under PROTOCOL r2. The blocker was confirmed at `e8504fb`, and K1a r3 was accepted at `164c31b`. §14.3's "cannot represent" conclusion applies to r2 only; §15 implements the repair under r3.
+
 Re-review `8a45091b` (of repair 1, `10703b4`). Repair 2 claimed at `e339296`; repair base `8a45091ba1d1f0a94a51d7e688dcbb220dbbc67a`. F1, F3, F4 and O1 were resolved in the re-review and are untouched here: **the records file is byte-identical to `10703b4`**. This repair:
 
 - reproduces F2;
@@ -1384,6 +1386,8 @@ Not completable while blocked: the F2 repair itself and its fault table (prompt 
 K1b.4–K1b.8 stay queued. No `D-K1b-n` is raised.
 
 ## Blocker
+
+> *Historical.* Repair 2 submitted this section as a blocker request, and it was confirmed at `e8504fb`. The recovery it proposes, a K1a repair, was completed and accepted at `164c31b`. Repair 3 (§15) is a completed submission, not a blocker request. The fields below are preserved unchanged as evidence.
 
 - **Batch:** K1b.3
 - **Source:** `UTI_Pregnancy_Care_Pathway.txt`
@@ -1578,3 +1582,274 @@ In every row, the avoidance results do not depend on alternatives. R135 is absen
 - In reversed order, it is `E-AMBIG` at R136.
 
 **Expected positive.** The unmodified repaired file passes after every fault.
+
+### 15.5 Implementation: exact representation changes
+
+**Document.** `schema` changes from `k1-records/2` to `k1-records/3`. `protocol` changes from "PROTOCOL.md r2" to "PROTOCOL.md r3". Coverage, groups, record IDs and order, citations, and condition texts, scopes, temporal flags and provenance are all unchanged (machine comparison, §15.11).
+
+| Record | Before (`10703b4` = `b3bf3ad`) | After |
+|---|---|---|
+| R038 | c4 "alternatives available" `exclusion`, negated; patterns include `exclusions-contraindications` | c4 `prerequisite`, negated; `exclusions-contraindications` → `required-prerequisites`. Still `permitted`/"Acceptable"; logic and relations unchanged; notes updated |
+| R043, R044 | c3 "appropriate alternatives exist" `exclusion`, negated | c3 `prerequisite`, negated; `exclusions-contraindications` → `required-prerequisites`; notes updated |
+| R069 | c3 "alternatives available" `exclusion`, negated; patterns include `exclusions-contraindications` | c3 `prerequisite`, negated; `exclusions-contraindications` removed (`required-prerequisites` already certain from c2). Both structural readings unchanged; notes updated |
+| R133, R134 | notes call R135/R136 "permitted" and their alternatives an "exclusion" | notes only, corrected to "instructed" and "prerequisite, negated". Conditions, logic, modality, patterns and relations unchanged |
+| R135 | `permitted`/"only if"; c2 `exclusion`; readings `c1 and not c2` / `c1`; certain `temporal-conditions`; reading-dependent `conjunctions-alternatives`, `exclusions-contraindications` | `instructed`/`null`; c2 `prerequisite`; readings `c1 and not c2` / **`absent: true`**; certain: none; reading-dependent `conjunctions-alternatives`, `required-prerequisites`, `temporal-conditions`; relations `[]`, and no relation targets it. Statement and ambiguity description rewritten; notes updated |
+| R136 | `permitted`/"only if"; c2 `exclusion`; logic `c1 and not c2`; statement "may be used only if" | `instructed`/`null`; c2 `prerequisite`; logic unchanged; patterns `conjunctions-alternatives`, `required-prerequisites`, `temporal-conditions`; statement "use nitrofurantoin only if no alternatives"; `refines` R043 kept; notes updated |
+
+**R135 statement (after).** "First trimester: use of TMP-SMX only if no alternatives, if '(use only if no alternatives)' covers TMP-SMX; whether it does is open ('Avoid when possible: TMP-SMX, Nitrofurantoin (use only if no alternatives)')."
+- It states the restriction conditionally on the open scope, so it holds under both readings (L3).
+- It adds no permission and no condition.
+
+**R135 ambiguity description (after).**
+- Under the narrow reading, the line states no TMP-SMX use requirement. The record is absent (§16.1), not a requirement whose condition fails.
+- In neither reading does the absence of alternatives trigger avoidance, permit use or direct use.
+- The link to R044 holds in the broad reading only, so it is described, not recorded (§16.4).
+
+**Prohibited representations.** No patient condition was invented, and no reading was chosen. The G30 shared trimester governs R135's present reading only (§16.2). No other group holds the line-511 construct, so the r3 reading-order rule has no second member to compare.
+
+### 15.6 Six-candidate migration audit (before and after)
+
+Source wording, read in context:
+- **178:** under "Nitrofurantoin" (171) and "- CRITICAL CONTRAINDICATIONS:" (175).
+- **195:** under "First Trimester Considerations:" (193).
+- **262:** under "Trimethoprim-sulfamethoxazole for Pyelonephritis:" (259), within "Oral Step-Down Regimens (Total Duration: 14 Days IV + Oral)" (254).
+- **511:** under "First Trimester:" (508).
+
+| Candidate | Exact wording (line) | Action | Modality, cue (before → after) | Positive condition | Role (before → after) | Negation, logic | Necessary / sufficient | Change required? |
+|---|---|---|---|---|---|---|---|---|
+| R038 c4 | "Acceptable in first/second trimester only if no alternatives" (178) | nitrofurantoin use (regimen at 171–173) | `permitted`, "Acceptable" → unchanged (a genuine §4 permission cue, independently stated) | "alternatives available" | `exclusion` → `prerequisite` | `not c4`, unchanged; `c1 and c2 and c3 and not c4` | absence of alternatives is necessary for the permission, not sufficient (§16.5 row E) | yes, role only |
+| R043 c3 | "Nitrofurantoin and Trimethoprim-sulfamethoxazole: Use ONLY if no appropriate alternatives exist (per ACOG)" (195) | nitrofurantoin use | `instructed`, `null` → unchanged (imperative "Use"; "ONLY if" is not a cue) | "appropriate alternatives exist" | `exclusion` → `prerequisite` | `not c3`, unchanged; `c1 and c2 and not c3` | necessary, not sufficient (row C) | yes, role only |
+| R044 c3 | same line (195) | TMP-SMX use | `instructed`, `null` → unchanged | "appropriate alternatives exist" | `exclusion` → `prerequisite` | `not c3`, unchanged | necessary, not sufficient (row C) | yes, role only |
+| R069 c3 | "Use only if culture-directed and no alternatives" (262) | TMP-SMX regimen for pyelonephritis | `instructed`, `null` → unchanged | "alternatives available" (c2 "culture-directed" is already a positive prerequisite) | `exclusion` → `prerequisite` | `not c3`, unchanged in both readings (`c1 and c2 and not c3 and c4` / `c1 and c2 and not c3`) | "only if" governs both conjuncts: each is necessary, together not sufficient (row C) | yes, role only |
+| R135 c2 | "Avoid when possible: TMP-SMX, Nitrofurantoin (use only if no alternatives)" (511) | TMP-SMX use | `permitted`, "only if" → `instructed`, `null` (E-CUE under `/3`; §4 r3) | "alternatives available" | `exclusion` → `prerequisite` | reading A `c1 and not c2`; reading B `c1` → `absent` | necessary, not sufficient, under reading A; under reading B there is no requirement | yes (F2) |
+| R136 c2 | same line (511) | nitrofurantoin use | `permitted`, "only if" → `instructed`, `null` | "alternatives available" | `exclusion` → `prerequisite` | `c1 and not c2`, unchanged | necessary, not sufficient (row C) | yes |
+
+**Conclusions from the audit.**
+- **R038.** Its permission is preserved, because "Acceptable" states it independently. "Only if" is never used as a cue, and no permission is inferred from it.
+- **Ordinary negative triggers.** None was converted. Each of the four non-511 candidates says "only (if) … no alternatives", so all four are necessity wording and none is an "if no X" trigger.
+- **Avoidance records.** R133, R134, R045 and R070 have no alternatives condition, so avoidance never depends on alternatives.
+
+### 15.7 Bounded scan beyond the lexical list
+
+**Scan terms.** "only", "unless", "except", "reserve", "absence", "provided", "if no", "without", "if/when available", "as needed" and "no alternative"/"no appropriate". The scan also listed every negated condition and every prerequisite in the 149 records.
+
+**Results:**
+- **Lines with no record:** 8 and 141 (excluded background and evidence), 456–457 (coding table) and 585 (implementation note).
+- **R014 (61).** "Screen-detected only; patient reports no urinary symptoms" is a definitional key feature. The "only" restricts the detection mode, and "no urinary symptoms" is a "no X" feature (exclusion, negated; §16.5 row D). It is unchanged.
+- **R013, R018, R123, R125.** Their definitional "no"/"without"/"NONE" features are negated exclusions. None says "only if". Unchanged.
+- **R039 (183), R055 (212), R065 (247–252), R090 (299).** Positive prerequisites ("use if culture shows sensitivity", "when available", "must meet ALL"), already valid under r3. Unchanged.
+- **R073 (267).** "as needed" states no necessary condition. Unchanged.
+- **Mechanical r3 rules on the whole file.** The `/3` checker applies `E-POLARITY` and `E-CUE` to the whole file, and the repaired file passes. So no indication or judgment is negated anywhere, no positive exclusion occurs outside prohibited, discouraged or not-required records, and no cue is a necessity qualifier.
+
+**Conclusion.** No instance beyond the six exists, so no further record changed.
+
+### 15.8 Semantic verification: line 508–511 matrix (actual vs expected)
+
+**Method.**
+- The executor's scratch verifier (`verify.py`, not committed) reads each record's actual structured fields through the accepted oracle (`K1a/logic_oracle.py`).
+- It maps condition texts to source concepts and parses each reading's logic.
+- It compares each reading by truth table with the §15.2 expression.
+- It cross-checks every expression with a second evaluator written separately (precedence `not` > `and` > `or`).
+- It compares the results with hand-written truth values (§15.2, plus R038, R043/R044 and R069 states).
+- It classifies each matrix cell from the actual expression and roles.
+- The expected values are the §15.2 table, committed in `cb7f1a7` before the records changed.
+
+| Interpretation | First trimester | Alternatives available | Expected R133 / R134 / R135 / R136 | Actual | Permission or independent instruction | Match |
+|---|---|---|---|---|---|---|
+| A (both agents) | yes | yes | applies / applies / unmet / unmet | applies / applies / unmet / unmet | none | yes |
+| A | yes | no | applies / applies / met / met | applies / applies / met / met | none | yes |
+| A | no | yes | out of scope ×4 | out of scope ×4 | none | yes |
+| A | no | no | out of scope ×4 | out of scope ×4 | none | yes |
+| B (nitrofurantoin only) | yes | yes | applies / applies / absent / unmet | applies / applies / absent / unmet | none | yes |
+| B | yes | no | applies / applies / absent / met | applies / applies / absent / met | none | yes |
+| B | no | yes | out of scope / out of scope / absent / out of scope | same | none | yes |
+| B | no | no | out of scope / out of scope / absent / out of scope | same | none | yes |
+
+All eight rows match; no difference needs explanation.
+
+**Individual checks**, all passing:
+- **Modality and cue:** R038 `permitted`/"Acceptable"; R043, R044, R069, R135 and R136 `instructed`/`null`; R045, R070, R133 and R134 `discouraged`/"Avoid".
+- **Roles:** the alternatives concept is `prerequisite` in all six candidates. The trimester is `indication` in R133–R136 and `exclusion` in R045/R070 (O2).
+- **Connectives, grouping and negation:** every reading equals its expected expression on all assignments, and agrees with the hand-written values and with both evaluators.
+- **Existence:** R135 is present in reading A and `absent` in reading B. R136 and R133/R134 are single-reading.
+- **Reading order:** R135 [A, B]. G15's shared R069/R070 construct is in the same order in both.
+- **Patterns:** certain and reading-dependent patterns are as §15.2/§15.3.
+- **Relations:** R135 has none and is targeted by none. R136 `refines` R043. Every other relation is unchanged.
+- **Statements:** R043, R044, R069, R135 and R136 contain no permission word ("may", "permitted", "acceptable", "allowed", "can"). R135 keeps the open scope.
+- **Avoidance:** R045, R070, R133 and R134 have no alternatives condition.
+
+**Together.** In every row the line says the following:
+- TMP-SMX is avoided whenever the trimester holds. Its use restriction either exists and is met or unmet (A), or is absent (B).
+- Nitrofurantoin is avoided, and its use restriction exists in both readings.
+- No combination yields a permission. A met restriction leaves R133/R134 in force.
+
+**Sensitivity.** The same verifier on the pre-repair file fails all eight rows: R135/R136 are `permitted`, so the "permission or independent instruction" column is non-empty, and reading B "applies". It also flags the R038/R043/R044/R069 roles. The checker passes that file under `/2`.
+
+### 15.9 Polarity and role analysis (updated)
+
+| Construct | Role, polarity | Example records | Effect |
+|---|---|---|---|
+| "use only if no X" | X `prerequisite`, negated | R043, R044, R069, R135, R136 | absence of X is necessary and never sufficient. Pattern `required-prerequisites`, not `exclusions-contraindications` (§7.17 r3) |
+| "acceptable only if no X" | X `prerequisite`, negated; `permitted` from "Acceptable" | R038 | the permission is stated by "Acceptable"; the prerequisite only restricts it |
+| "avoid … when possible" with period in the line | period `exclusion`, positive, `discouraged` | R045, R070 | unchanged (O2) |
+| "avoid when possible" under a period heading | period `indication`, positive | R133, R134 (also R144/R145) | unchanged (O2) |
+| definitional "no X" | X `exclusion`, negated | R013, R014, R018, R123, R125 | unchanged |
+
+**Guard polarity (L5).** No `logic` string changed except R135 reading B, which became absent. So every negation is where repair 1 put it, and the accepted L5 audit stands. The `/3` checker now enforces mechanically that no indication or judgment is negated (`E-POLARITY`, pass).
+
+### 15.10 Counts (checker summary, before → after)
+
+| Count | Before (`b3bf3ad`) | After |
+|---|---|---|
+| Records (not restating) | 149 (149) | 149 (149) |
+| Conditions (explicit / interpretation) | 262 (216 / 46) | 262 (216 / 46) |
+| Groups; records with `modalitySource` | 34; 12 | 34; 12 |
+| Record provenance | explicit 147, unstated-clinical 2 | unchanged |
+| Omissions | 2 | 2 |
+| Ambiguities (records) | 34 (34): enumeration (structural) 16, modality 2, qualifier-scope 2, qualifier-scope (structural) 4, reference 10 | unchanged |
+| Certain `exclusions-contraindications` | 18 | 13 (−R038, R043, R044, R069, R136) |
+| Certain `required-prerequisites` | 5 | 9 (+R038, R043, R044, R136) |
+| Certain `temporal-conditions` | 85 | 84 (−R135) |
+| Other certain patterns | CA 54, DD 80, alt-rec 21, compl 14, cond-fu 8, MI 5, other 4, judgment 3, rep-assess 10, shared-ev 16, missing-info 2 | unchanged |
+| Reading-dependent | CA 8, EX 1, MI 9 | CA 8, MI 9, PR 1, TC 1 |
+| Records absent under some reading | (not applicable, `/2`) | 1 (R135) |
+| Modality | permitted 17, instructed 74, others unchanged | permitted 15, instructed 76 |
+| Condition roles | prerequisite 9, exclusion 21 | prerequisite 15, exclusion 15 |
+| Coverage | 358 analyzed / 227 excluded lines | unchanged |
+
+**Why the counts move.**
+- Five records move from `exclusions-contraindications` to `required-prerequisites`. R069 already had the latter, so it only loses the former.
+- R135's patterns all become reading-dependent, because the record is absent under one reading (§7.17 r3).
+
+No count was kept to match the earlier submission, and all moves equal the §15.4 prediction.
+
+### 15.11 Regression and change isolation (machine comparison against `b3bf3ad`)
+
+**Changes:**
+- **Document fields:** only `schema` and `protocol`.
+- **Records:** no record added or removed; IDs and order are identical.
+- **Changed records:** R038, R043, R044, R069, R133, R134, R135 and R136 (fields as in §15.5).
+- **Unchanged records:** the other 141 are byte-identical as JSON values.
+- **Condition-level changes:** six role changes, `exclusion` → `prerequisite`: R038.c4, R043.c3, R044.c3, R069.c3, R135.c2 and R136.c2. No condition was added, removed or re-cited.
+- **Logic and structural readings:** only R135 reading B changed (`c1` → `absent`).
+- **Modality and cue:** only R135 and R136 changed (`permitted`/"only if" → `instructed`/`null`).
+- **Unchanged structure:** groups and group declarations, the relation set and relation notes, coverage, omission records, ambiguity counts, citations, and condition texts, scopes, temporal flags and provenance.
+
+**Earlier accepted fixes intact.** These records are among the 141 unchanged:
+- F1: R001 (line 17), with R002 and R026 refining it, and R003's link;
+- F3: R120 and R121, six readings each;
+- F4: R130;
+- O1: R033;
+- the earlier audit edits: R006/R007 and R100/R101.
+
+**Source accounting.**
+- Every source line is still accounted for (coverage unchanged; the checker passes `E-COVER`).
+- No action or qualification disappeared. R135 keeps the TMP-SMX restriction under reading A, and its absence under reading B is a reading of the same words.
+- No clinical assertion was added, no ambiguity was resolved, and no patient condition was invented.
+
+### 15.12 Deliberate faults
+
+**Method.**
+- Each fault was applied alone to a temporary copy of the repaired file.
+- Derived patterns were recomputed by hand where the mutation would otherwise leave them stale. This stops an unrelated `E-PATTERN` from standing in for the intended defect.
+- For every checker failure, the diagnostic path was mapped back to its record and confirmed to be the mutated one. For fault 14 that is the relation's owner, R136, at `relations[1].target`.
+- "Semantic" is the verifier of §15.8.
+
+| # | Exact mutation | Expected (§15.4) | Checker | Semantic | Caught by |
+|---|---|---|---|---|---|
+| 1a | R135 replaced by its `b3bf3ad` version (`permitted`/"only if", c2 exclusion, readings `c1 and not c2` / `c1`) | E-CUE; detected | fail `E-CUE` at R135 | modality `permitted`/"only if", source gives `instructed`/`null` | both |
+| 1b | R135 reading B → `{"logic": "c1"}`; patterns `[temporal-conditions]` / `[CA, PR]` | pass; detected | pass | reading 2: source gives absent, record gives present, conditional | semantic only |
+| 2 | R135 deleted | pass; detected | pass | R135 missing | semantic only |
+| 3 | R135 reading B → `unconditional: true` | E-GROUP; detected | fail `E-GROUP` at R135 | reading 2: absent expected, unconditional recorded | both |
+| 4 | R135: added c3 "the parenthetical does not cover TMP-SMX" (indication, interpretation, cites "TMP-SMX"); reading B `c1 and c3`; patterns recomputed | pass; detected | pass | condition has no source concept | semantic only |
+| 5 | R135 c2 role → `exclusion`; patterns recomputed | pass; detected | pass | roles: ALT exclusion, source gives prerequisite | semantic only |
+| 6 | R136 c2 role → `exclusion`; patterns recomputed | pass; detected | pass | same, R136 | semantic only |
+| 7 | R136 logic → `c1 and c2` | pass; detected | pass | logic differs at T=true, ALT=false | semantic only |
+| 8a | R135 reading A → `c1 or not c2` | pass; detected | pass | logic differs at T=false, ALT=false | semantic only |
+| 8b | R136 logic → `c1 or not c2` | pass; detected | pass | same, R136 | semantic only |
+| 9a | R136 `permitted`, cue "only if" | E-CUE; detected | fail `E-CUE` at R136 | modality differs | both |
+| 9b | R136 `permitted`, cue "use" | pass; detected | pass | modality differs | semantic only |
+| 10 | R133: added c2 "alternatives available" (exclusion, cites "no alternatives"); logic `c1 and c2`; patterns recomputed | pass; detected | pass | roles: avoidance carries ALT | semantic only |
+| 11 | R038 → `instructed`, cue `null` | pass; detected | pass | modality differs from `permitted`/"Acceptable" | semantic only |
+| 12+ | (substitute control) R136 gets R135's construct as text-only readings, same order | pass | pass | no problem | — |
+| 12 | (substitute) the same, readings reversed | E-AMBIG | fail `E-AMBIG` at R136 | reading order differs from R135 in G30 | both |
+| 12g | (as worded, G15) R070 readings reversed against R069; the construct is unmarked | rule not applicable | pass (r3 rule needs a marked member) | reading order differs from R069 in G15 | semantic only |
+| 13 | R135 relations `[refines R044]` | E-REF; detected | fail `E-REF` at R135 | absent-reading record carries a relation | both |
+| 14 | R136 adds `refines R135` | E-REF | fail `E-REF` at R136 `relations[1].target` | R135 targeted although absent under a reading | both |
+| 15 | R135 patterns `[TC]` / reading-dependent `[CA, PR]` | E-PATTERN; detected | fail `E-PATTERN` at R135 | patterns differ | both |
+| 16 | R135 readings reversed (absent first) | pass; detected | pass | reading order differs from expected | semantic only |
+| 17a–d | R038.c4, R043.c3, R044.c3 or R069.c3 → `exclusion`; patterns recomputed (each alone) | pass; detected | pass ×4 | roles differ ×4 | semantic only |
+
+**Summary.** All 24 faults were caught by the intended layer, each naming the mutated record. Control 12+ passed both layers. 12g passed the checker, because the r3 rule does not apply to an unmarked construct, but the semantic layer caught it.
+- **Source-based (semantic) checks only:** faults 1b, 2, 4–8b, 9b, 10, 11, 12g, 16 and 17a–d (17 of 24). These records are structurally valid but semantically wrong. The checker alone would accept them.
+- **Checker and semantic layer both:** faults 1a, 3, 9a, 12, 13, 14 and 15.
+- **After all faults:** the unmodified repaired file passes both layers.
+
+**Fault 12 applicability.**
+- **As worded.** The r3 rule fires only for grouped members that share a construct with a marked reading. In the repaired records, R135 is the only G30 member with the line-511 construct, and G15's shared construct is unmarked. That is why 12g passes the checker.
+- **Substitute.** 12/12+ gives R136 a text-only copy of R135's construct. That is a legitimate encoding, so the substitute exercises the rule on the actual group.
+
+### 15.13 Verification
+
+Commands were run from the repository root, with `K` set to the Composition directory, on the working tree before the commit; they were repeated on the commit (§15.16).
+
+| Check | Command | Result |
+|---|---|---|
+| Corpus hashes | `python3 -I $K/artifacts/K1/check-records.py --corpus-hashes` | 10 OK, pass |
+| Checker self-test | `… --self-test` | 180/180 |
+| UTI records | `… $K/artifacts/K1/records/UTI_Pregnancy_Care_Pathway.json` | pass (0 problems); summary §15.10 |
+| GBS, THY, GDM records (unchanged) | `…` each file | pass (0 problems) each: 95 (93), 132 (125), 155 (139) |
+| UTI negative controls | `python3 -I $K/K1b/check-batches.py --controls <UTI>` | unmodified copy passes; E-HASH, E-EXCERPT, E-COVER, E-PATTERN, E-AMBIG, E-GROUP, E-CUE each caught; all applicable |
+| Batch pack | `python3 $K/K1b/check-batches.py`; `--self-test`; `--lifecycle` | 0 errors; all controls passed; all states passed |
+| Composition pack | `python3 $K/check-pack.py`; `--self-test` | 0 errors; all controls passed |
+| Protected inputs | `node $K/artifacts/K0/check-protected.js` | 450 files, 0 problems |
+| Whitespace | `git diff --check`; `bash .github/scripts/ppl-whitespace.sh` | clean; PASS |
+| Semantic matrix and faults | executor scratch `verify.py` (not committed) | matrix 8/8; 24/24 faults caught; control 12+ clean; repaired file clean afterwards |
+| Accepted K1a regressions | `python3 -I $K/artifacts/K1a/uti-recovery.py`; `semantic-controls.py` | pass; pass |
+
+**Historical versus current compatibility evidence.** `K1a/compat.py` fixes the pre-migration expectations of K1a §11.5: UTI `/2` passes under both checkers, and the `/3` schema-only copy shows exactly two E-CUE.
+- **On the `b3bf3ad` records archive** (`--records` on a `git archive`), it reproduces that historical evidence: 10/10 mandatory checks, RESULT pass.
+- **On the migrated file,** its two UTI rows fail by construction. The r2 base checker rejects `/3` (exit 1, 3 problems), and the expected E-CUE negative no longer occurs because this repair resolved it.
+
+This is not a regression. The current validation is the `/3` checker pass and §§15.8–15.12.
+
+### 15.14 Prediction deviations (against §§15.2–15.4, commit `cb7f1a7`)
+
+Every structural prediction held: the representation, counts, matrix, checker summary and checker result of every fault.
+
+The semantic column deviated, in the direction of extra detection:
+- **Faults 12, 12g and 14** were predicted as checker-only or "no target". They are also caught by the semantic layer. The verifier compares reading order across every matching group construct (marked or not) and checks relations that target R135.
+
+**Harness corrections during the run** (no prediction was edited):
+- control 12g was first wired as "no semantic problem expected" and was reclassified as a fault aimed at R070;
+- the location filter now accepts fault 14's E-REF on the relation's owner.
+
+### 15.15 Limitations, superseded conclusions and review questions
+
+**Superseded by r3.** The following earlier conclusions no longer hold:
+- §13.4's R135/R136 "permitted (cue 'only if')" design and its polarity table;
+- §13.14 items 1–2;
+- §14.3's conclusion that the method cannot represent reading B (true of r2; r3 §16.1 now provides `absent`);
+- §14.6's planned R136 alignment (now done);
+- the Blocker's request for a K1a repair (completed and accepted at `164c31b`).
+
+§14's reproduction, rejected representations and O2 rationale remain as history. The Blocker section is historical. This submission is a completed repair, not a blocker request.
+
+**Limitations:**
+- The semantic verifier is the executor's own. It covers lines 178, 193–196, 254–263 and 508–511, not the whole file. Independent review is still required.
+- Reading texts are compared exactly. The oracle needs explicit parentheses when operators are mixed; no checked record mixes them.
+- The necessity scan is lexical plus a structural listing. Wording that expresses necessity without any listed word could be missed. The listing of every negated condition and prerequisite bounds that risk for this file.
+- Cue "recommendation" (R001) is outside the §4 table (reported in §13.14 item 5, unchanged). R135/R136 no longer use "only if".
+
+**Questions for the reviewer:**
+1. Is the R135 statement acceptable as neutral? It states the restriction conditionally ("if '(use only if no alternatives)' covers TMP-SMX") so that it holds under the absent reading.
+2. R038 keeps `permitted` while its alternatives condition becomes a prerequisite (§16.5 row E). Confirm that this is the intended reading of an item under "CRITICAL CONTRAINDICATIONS:".
+
+No open decision. No `D-K1b-n` is raised.
+
+### 15.16 Handoff
+
+The K1b.3 row is set to `in-review` as a completed submission: no `blocker requested`, and the records file is present.
+- **Next step:** independent re-review of K1b.3 under K1b/REVIEW.md, including the `--scope K1b.3 b3bf3ad HEAD` check on the target.
+- **Not changed:** the method lock and K1a files.
+- **Queued:** K1b.4–K1b.8.
