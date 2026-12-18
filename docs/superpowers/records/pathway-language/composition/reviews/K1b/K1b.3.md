@@ -142,3 +142,39 @@ Under the narrow reading the entire R135 clause must be absent in both columns. 
 **Checks.** At target, scope K1b.3 8a45091b..HEAD passed for two files. Repeated corpus hashes, all four record validations, 89/89 self-tests, UTI controls, batch and pack checks, protected files (450), diff and tracked whitespace (628). Dispatcher requested blocker confirmation. No new execution sample for unchanged records, runtime tests or clinical review. No owner decision requested.
 
 **Verdict — blocker confirmed**
+
+## 2026-12-18 — independent review of repair 3
+
+Target `0d62d18b745ad4e7d95814d69a009859fc8a8bdd`, pre-claim base `b3bf3ad39f07d360c6c75a4862dcad759b6aef37`. Inspected the UTI records, artifact §15, batch tracker, pinned UTI source, method r3, review history and three-file diff. Claim bb965a4. Expectations in cb7f1a7 precede the first record edit and are preserved.
+
+### Sample
+
+With K set to docs/superpowers/records/pathway-language/composition, ran
+
+```text
+python3 -I "$K/K1b/check-batches.py" --sample "$K/artifacts/K1/records/UTI_Pregnancy_Care_Pathway.json" 0d62d18b745ad4e7d95814d69a009859fc8a8bdd
+sample seed 0d62d18b745ad4e7d95814d69a009859fc8a8bdd from UTI_Pregnancy_Care_Pathway.json (149 records)
+records: UTI-R005, UTI-R021, UTI-R022, UTI-R048, UTI-R053, UTI-R068, UTI-R077, UTI-R093, UTI-R110, UTI-R147
+analyzed segments (source-to-record): [[27, 83], [370, 376], [385, 428]]
+excluded segments: [[1, 2], [377, 384]]
+```
+
+**Record to source.** All ten pass. R005 (39) preserves the G01 isolation order. R021 (77–79) keeps the required cue and both enumeration readings. R022 (82) separates the systemic feature from R023 admission. R048 (203) keeps third-trimester scope and the local cue. R053 (210) separates course length from R052. R068 (257) carries the oral step-down duration from 254. R077 (271) retains monitoring and the interpreted topic. R093 (305–308) keeps the treatment history attached to persistent bacteriuria in both readings. R110 (338) is an education point. R147 (533) retains the summary's 48h threshold and relation to R119 without importing the body's range.
+
+**Source to record.** Lines 27–83 pass. Screening timing and method map to R002–003, labs to R004–007, threshold, gap and specimen guidance to R008–010, urinalysis limitation and order to R011–012, definitions, features, distinctions and management to R013–015, R016–019 and R020–025, including inpatient treatment and transition. Lines 370–376 have one monitoring instruction R117. Lines 385–428 map mandatory admission and its listed signs to R118, then urology, infectious disease, maternal-fetal medicine and critical care indications to R119–122. No missing action identified. Exclusions 1–2 and 377–384 are title and outcome descriptions. The other exclusion reasons stand, including admission rationale 217–222 and the coding reference 429–481. Line 585 concerns implementation.
+
+### F2 and targeted review
+
+**F2 resolved.** A temporary format-only conversion of the base reproduced exactly E-CUE at R135/136. Independently parsed submitted expressions with Python's AST and evaluated Boolean nodes against hand-written functions. Across both readings, both trimester states and both alternatives states, all eight rows agree. R133/134 retain only the trimester guard. R135 exists under the broad reading with a negative prerequisite and is absent under the narrow reading even outside scope. Its conditional statement expressly leaves attachment open. No relation enters or leaves it. R136 retains the prerequisite in both readings. Neither restriction grants permission. These checks concern the source representation only.
+
+R038 correctly keeps permission from the local word “Acceptable” at 178. The heading does not reverse that wording. R043/044 at 195 retain “appropriate”. Both R069 readings keep culture direction and the negated alternatives prerequisite. All 64 assignments across these five expressions matched. R133/134 changed notes only. The other 141 records, source, groups and coverage are unchanged. Earlier F1, F3, F4, O1 and O2 remain closed.
+
+Targeted checks included all 20 structural ambiguities, the R009 and R107 omissions, the 46 interpreted conditions across five recurring texts, and other patterns R003, R076, R084 and R121. Prior unaffected review results stand. R018 retains both negative guards and R093 retains its nested earlier treatment condition. No new conflict or undocumented interpretation found.
+
+### Verification and limits
+
+The checker summary matches §15.10 including 149 records, 262 conditions, 34 groups, 34 ambiguities and one record absent under a reading. The corpus hash check passed for all ten files. All four record files passed, self-test 180/180. UTI positive control passed and seven mutations produced E-HASH, E-EXCERPT, E-COVER, E-PATTERN, E-AMBIG, E-GROUP and E-CUE respectively. Batch scope from b3bf3ad3 passed for three files. Batch and pack checks and self-tests, lifecycle, protected files (450), diff and repository whitespace (639 files) passed. K1a semantic controls and recovery demonstration passed.
+
+No complete re-extraction, clinical adjudication or engine testing. The executor's temporary fault harness was unavailable for a direct rerun. No owner decision or blocking finding. Promote K1b.4 for execution under the accepted r3 method.
+
+**Verdict — accepted**
