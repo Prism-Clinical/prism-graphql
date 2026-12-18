@@ -1,6 +1,7 @@
 # K1b.4 — GERD in pregnancy (`GERD-Pregnancy-Care-Pathway.txt`)
 
-Status requested: in-review (completed extraction). Expectations commit: `77a6901` (§13, committed before any record).
+Status requested: in-review (**repair 1**, §17). Original submission `0aac47b` (completed extraction); expectations commit `77a6901` (§13, committed before any record).
+Repair 1: review at `734b5cb` (changes-requested, F1–F3, O1–O2); repair base `734b5cb2c7ba75fbda66d581439ec55fc21d22e4`; claim `09e83e0b6132a69b7d7cce92ff2e80939c06f108`; predictions `0c4e0421a5488aca299c478c4958f05ca8bba306` (§17.1–17.3, committed before any record change). Current counts and relations are in §3 and §6 (updated) and §17; §§8, 11, 14 and 15 are the original submission's evidence, kept as history.
 Batch: K1b.4. Source: `GERD-Pregnancy-Care-Pathway.txt` SHA-256 `937859b9b22f672e4d212cdd99b188f1e1d12b6cd4217459155d2c34a8f67032` (equals the inventory and the manifest; 615 lines). Prefix: `GERD`. Records: `artifacts/K1/records/GERD-Pregnancy-Care-Pathway.json`.
 Base commit: `453102527154f175175bb9ee010de93154c1e6a3`. Claim commit: `923343154ad3878d789652b0d653019354d96860`. Date: 2026-12-18.
 
@@ -17,6 +18,7 @@ Base commit: `453102527154f175175bb9ee010de93154c1e6a3`. Claim commit: `92334315
 - **Cue choices outside the §4 table.** These are "appropriate" (R001), "Options"/"options" (R125–R127, R146–R150), "Important" (R130), "compatible" (R142) and "warrants" (R155). "Relative Contraindications" is recorded as `prohibited` (R085).
 - **Readings.** The 12 readings of the referral list (R067). The qualifier-scope ambiguity with an `unconditional` reading at line 592 (R156).
 - **Table modelling.** The follow-up table (one record per cell action) and its open time anchors (R096–R104).
+- **Alternatives (repair 1).** `alternative-to` is kept only where the text offers the actions for one use and shows that one suffices ("or", option wording, a direct comparison, or one regimen stated for the listed agents; §17.2). The H2RA and PPI alternatives join separate multi-line entries and are not grouped, as in the accepted UTI records; a reviewer who reads §5.1 as requiring one group for every alternative would turn this into a method question (§17.9).
 
 **Unusual features:**
 - Two tables carry recommendations: medication safety (268–281) and breastfeeding (437–441). The follow-up table (337–351) carries actions.
@@ -56,11 +58,13 @@ Analyzed segments are split at banners. An exception is 408–457: the postpartu
 $K/artifacts/K1/records/GERD-Pregnancy-Care-Pathway.json: 165 records (153 not restating), 153 conditions, 24 groups, 30 records with modalitySource
   record provenance: {'explicit': 131, 'interpretation': 31, 'unstated-clinical': 3}
   condition provenance: {'explicit': 139, 'interpretation': 14}
-  patterns (records, certain): {'alternative-recommendations': 27, 'completion-of-earlier-actions': 5, 'conditional-follow-up': 10, 'conjunctions-alternatives': 31, 'dependent-decisions': 2, 'exclusions-contraindications': 12, 'missing-source-information': 3, 'other': 4, 'provider-judgment': 6, 'repeated-assessment': 6, 'required-prerequisites': 1, 'shared-evidence': 2, 'temporal-conditions': 83}
+  patterns (records, certain): {'alternative-recommendations': 20, 'completion-of-earlier-actions': 5, 'conditional-follow-up': 10, 'conjunctions-alternatives': 31, 'dependent-decisions': 2, 'exclusions-contraindications': 12, 'missing-source-information': 3, 'other': 4, 'provider-judgment': 6, 'repeated-assessment': 6, 'required-prerequisites': 1, 'shared-evidence': 2, 'temporal-conditions': 83}
   reading-dependent patterns (records): {'conjunctions-alternatives': 2, 'exclusions-contraindications': 1, 'multiple-indications': 3, 'temporal-conditions': 1}
   ambiguities by kind: {'enumeration (structural)': 5, 'qualifier-scope (structural)': 1, 'reference': 5, 'temporal-anchor': 9}
 RESULT: pass (0 problems)
 ```
+
+Repair 1 output (current). At `0aac47b` the only difference was `'alternative-recommendations': 27`.
 
 | Measure | Value |
 |---|---|
@@ -73,7 +77,7 @@ RESULT: pass (0 problems)
 | Modalities | instructed 67, recommended 38, permitted 30, discouraged 17, prohibited 5, unspecified 3 (omissions), required 2, descriptive 2, definitional 1 |
 | Condition roles | indication 120, exclusion 21, judgment 6, earlier-action 5, prerequisite 1 |
 | Condition scope | unspecified 82, point-of-care 71; temporal conditions 78; records with `actionTiming` 30 |
-| Relations | refines 22, alternative-to 18, restates 12, follows 11, about 3, depends-on 2, shares-evidence-with 1 |
+| Relations (repair 1) | refines 19, restates 12, alternative-to 13, follows 13, about 3, depends-on 2, shares-evidence-with 1 (63 edges; at `0aac47b`: refines 22, alternative-to 18, follows 11, 69 edges) |
 | Ambiguities | 20: enumeration 5 (structural), qualifier-scope 1 (structural), reference 5, temporal-anchor 9 |
 | Readings | `absent` 0, `unconditional` 1 (R156) |
 
@@ -91,7 +95,7 @@ RESULT: pass (0 problems)
 | conditional-follow-up | 10 | 0 |
 | repeated-assessment | 6 | 0 |
 | completion-of-earlier-actions | 5 | 0 |
-| alternative-recommendations | 27 | 0 |
+| alternative-recommendations | 20 (27 at `0aac47b`, §17.6) | 0 |
 | conflicting-recommendations | 0 | 0 |
 | missing-source-information | 3 | 0 |
 | other | 4 | 0 |
@@ -157,7 +161,7 @@ Notes:
 | R064 (line 279) | restates | R051 (line 252) |  |
 | R065 (line 280) | refines | R048 (line 244) |  |
 | R066 (line 281) | restates | R053 (line 257) |  |
-| R081 (line 314) | refines | R080 (line 314) | adds the position to avoid after 20 weeks |
+| R081 (line 314) | none (repair 1; was refines) | compared with R080 (line 314) | a different action (avoid supine) from the left lateral positioning; §17.4 |
 | R085 (line 324) | refines | R070 (line 304) | the first-trimester restriction of line 304 restated as a relative contraindication |
 | R094 (line 343) | refines | R089 (line 340) | the screening repeated at 2-4 weeks |
 | R102 (line 346) | refines | R067 (line 287) | GI referral for refractory symptoms, as a consideration at 8 weeks |
@@ -169,8 +173,8 @@ Notes:
 | R154 (line 586) | restates | R033 (line 179) |  |
 | R158 (line 593) | refines | R153 (line 585) | the same order in every trimester |
 | R159 (line 593) | refines | R024 (line 148) | stated without attribution, for products containing magnesium sulfate, near term rather than in the third trimester |
-| R164 (line 600) | refines | R003 (line 95) | education content on the urgent evaluation of line 95, without 'new-onset GERD symptoms' |
-| R165 (line 601) | refines | R143 (line 448) | education content on follow-up for persisting postpartum symptoms |
+| R164 (line 600) | none (repair 1; was refines) | compared with R003 (line 95) | educates the patient about the urgent evaluation of line 95 (without 'new-onset GERD symptoms'); does not perform it; §17.4 |
+| R165 (line 601) | none (repair 1; was refines) | compared with R143 (line 448) | educates the patient about follow-up for persisting postpartum symptoms; does not make the referral; §17.4 |
 
 **Restatement versus refinement.** A record is `restates` only when it has the same action, the same modality and the same conditions as its first occurrence (the 12 rows above typed `restates`). The verifier checks the exact restates set (S3, fault 13).
 - **Refines because the modality differs from the body:** R058, R063 and R065 (the table's "Safe"/"acceptable" against the body's preferred agent or regimen).
@@ -242,34 +246,33 @@ G02–G09, G14 (Each trimester) and G22–G24 share no condition. G22 shares not
 | R092 (line 342) | R088 (line 339) | assesses the response to the modifications initiated at the initial visit |
 | R093 (line 342) | R092 (line 342) | acts on the response assessed in the same row |
 | R096 (line 344) | R093 (line 342) | assesses the response to the antacids added at 2-4 weeks |
+| R096 (line 344) | R033 (line 179) | assesses the response to the H2RAs (repair 1, F3) |
+| R096 (line 344) | R037 (line 193) | assesses the response to the H2RAs (repair 1, F3) |
 | R101 (line 346) | R042 (line 219) | the endpoint of the PPI trial |
 | R102 (line 346) | R101 (line 346) | acts on the result at the PPI trial endpoint |
 | R118 (line 361) | R042 (line 219) | symptom control is the course of the PPI therapy |
 | R133 (line 428) | R132 (line 427) |  |
 | R134 (line 429) | R133 (line 428) |  |
 
-**alternative-to**
+**alternative-to** (repair 1, §17.2; 13 edges)
 
 | Record | Target | Basis |
 |---|---|---|
-| R020 (line 143) | R018 (line 128) |  |
-| R021 (line 143) | R018 (line 128) |  |
-| R030 (line 164) | R018 (line 128) |  |
-| R037 (line 193) | R033 (line 179) |  |
-| R048 (line 244) | R046 (line 236) |  |
-| R050 (line 249) | R046 (line 236) |  |
-| R052 (line 254) | R046 (line 236) |  |
-| R076 (line 311) | R075 (line 311) |  |
-| R077 (line 311) | R075 (line 311) |  |
-| R098 (line 344) | R097 (line 344) |  |
-| R113 (line 355) | R112 (line 355) |  |
-| R126 (line 392) | R125 (line 391) |  |
-| R127 (line 393) | R125 (line 391) |  |
-| R141 (line 441) | R140 (line 441) |  |
-| R147 (line 454) | R146 (line 453) |  |
-| R148 (line 455) | R146 (line 453) |  |
-| R149 (line 456) | R146 (line 453) |  |
-| R150 (line 457) | R146 (line 453) |  |
+| R021 (line 143) | R020 (line 143) | one 'Agents:' line naming both agents with one dosing line (G02) |
+| R037 (line 193) | R033 (line 179) | 'Safe option' (196) and 'Famotidine preferred due to fewer drug interactions' (200); separate entries, ungrouped |
+| R048 (line 244) | R046 (line 236) | 'Preferred Agents:' (234), compared as substitutes (242, 247, 252, 257); separate entries |
+| R050 (line 249) | R046 (line 236) | as above; 'safe option' (252) |
+| R052 (line 254) | R046 (line 236) | as above |
+| R098 (line 344) | R097 (line 344) | 'H2RA or PPI' (G12) |
+| R113 (line 355) | R112 (line 355) | 'Optimize dose or step-up therapy' (G16) |
+| R126 (line 392) | R125 (line 391) | 'Pharmacologic prophylaxis options' (G18) |
+| R127 (line 393) | R125 (line 391) | as above |
+| R147 (line 454) | R146 (line 453) | 'Postpartum Diagnostic Options' (G21) |
+| R148 (line 455) | R146 (line 453) | as above |
+| R149 (line 456) | R146 (line 453) | as above |
+| R150 (line 457) | R146 (line 453) | as above |
+
+Removed in repair 1 (§17.4): R020, R021 and R030 → R018 (separate entries with a preference label), R076 and R077 → R075 (sedation agents listed without a stated choice), R141 → R140 (two preferred PPIs in one cell).
 
 **shares-evidence-with**
 
@@ -292,7 +295,7 @@ G02–G09, G14 (Each trimester) and G22–G24 share no condition. G22 shares not
 **`follows`** is recorded only where the record reads an outcome or course of an earlier action:
 - the course of a therapy: R042 on the H2RAs; R067, R101 and R118 on the PPI;
 - the step-down chain: R133 and R134;
-- the follow-up table cells: R092, R093, R096 and R102.
+- the follow-up table cells: R092, R093, R096 and R102 (R096 follows the antacid step R093 and, since repair 1, the H2RA regimens R033 and R037).
 
 "Current therapy" (R111–R113) and "maximum medical therapy" (R068) name no particular record, so they carry no `follows`.
 
@@ -301,7 +304,7 @@ G02–G09, G14 (Each trimester) and G22–G24 share no condition. G22 shares not
 2. GI referral timing. R067 has 8 weeks of optimized PPI therapy; R102 has "8 weeks … if refractory"; R115 has "after 4-8 weeks" on no response (destination unstated). The unrecorded quality metric (606) says within 8–12 weeks.
 3. Endoscopy deferral. R069 defers endoscopy to the second trimester when possible. R086 (elective) and R120 (Barrett's surveillance) defer to postpartum. These are different populations, so they are compatible if read that way.
 4. R024 (some experts, third trimester) against R159 (near term). These are recorded as a refinement, not a conflict.
-5. R003 (new-onset GERD symptoms in the third trimester with epigastric pain) against R164 and R152 (third-trimester epigastric pain alone, no new-onset). Recorded as a refinement (R164 → R003) and as no relation (R152).
+5. R003 (new-onset GERD symptoms in the third trimester with epigastric pain) against R164 and R152 (third-trimester epigastric pain alone, no new-onset). No relation is recorded for either (R164's refinement was removed in repair 1: education is a different action, §17.4).
 6. Omeprazole is "Preferred" (R046), "most data; acceptable" (R063), and preferred while breastfeeding (R140). These are recorded as refinements.
 
 ## 7. Missing-information contribution (K-014)
@@ -434,6 +437,8 @@ No method limitation stopped the work (README §7), and no D-K1b-n decision was 
 
 ## 11. Verification
 
+*Original submission (`0aac47b`), kept as history. Repair 1 verification: §17.8.*
+
 | Command | Result |
 |---|---|
 | `python3 -I $K/artifacts/K1/check-records.py --corpus-hashes` | 10 OK; RESULT: pass (0 problems) |
@@ -471,7 +476,7 @@ These results were produced on the working tree before the submission commit. Th
 
 ## 12. Handoff
 
-Independent review under K1b/REVIEW.md. K1b.5 stays queued until this batch is accepted.
+Independent re-review of repair 1 under K1b/REVIEW.md: see §17.10. K1b.5 stays queued until this batch is accepted.
 
 ## 13. Source-derived expectations (Pass B; written before any record)
 
@@ -550,7 +555,9 @@ Notation: T/F are patient-state values, and "applies" means the record's stateme
 - **(b) Absolute rows.** For a given patient state, the class expected in each reading (applies, out-of-scope, met, unmet) is written by hand, and the observed class is computed from the record. Expected and observed are compared as absolute values, not record against record (lesson from K1a round 2).
 - **(c) Structural checks S1–S9.** These are taken from the source: actions per line, relations the source states, the exact restates set, qualifiers kept, statement neutrality, group sizes, history not recorded, necessity not turned into permission, and reading-dependent patterns kept out of the certain counts.
 
-**Reproduce** (from the repository root; `verify.py` and `faults.py` are the executor's scripts, reproduced in outline here, not committed):
+**Historical executor evidence (O2).** The two commands below ran the executor's scratch scripts `verify.py` and `faults.py`, which were never committed; they cannot be rerun from the repository, and the compact excerpt that follows omits the concept map and inputs. The results in this section and §15 are the executor's recorded output at `0aac47b`. The repair's checks are rerunnable from a clean checkout with the self-contained block in §17.7.
+
+Original commands (not reproducible from the commit):
 
 ```
 K=docs/superpowers/records/pathway-language/composition
@@ -683,13 +690,15 @@ Each fault mutates a temporary copy of the submitted records. Faults use real GE
 
 All 20 faults are detected, and the positive control passes both tools.
 
+**Repair 1 correction to fault 19 (O1).** The intended fault 19 was the r3 matching-group control: reverse the reading order of one group member that carries the same open construct as a sibling with an `absent` or `unconditional` reading (`E-AMBIG`, §16.2). It has no target in GERD: R156 (G22) is the only record with such a reading, and its sibling R155 does not carry the construct. The mutation actually run reversed R002's own readings; R002 has no group. It is a **substitute**: it tests the verifier's per-record reading order (detected by the verifier's expression check E2), not the group rule, which the checker correctly does not apply. The row above is kept as the original result. The group rule stays untested on GERD records; it is covered by the checker self-test and by K1b.3. Repair 1 rechecked after the record changes: still no target (§17.8).
+
 **Checker and verifier coverage.**
 - **Checker alone misses** faults 4, 10, 11, 12, 13, 19 and 20. These are structurally lawful changes of meaning (polarity of a lawful exclusion, statement-only resolution, a dropped qualifier, a dropped dependency together with its pattern, restates versus refines, reading order, cue choice). The verifier detects each of them.
 - **Both detect** faults 1–3, 5–9 and 14–18.
 - **Applicability of 17–20.**
   - Fault 17 (absent to unconditional) has no direct application, because no record has an `absent` reading. It was applied in reverse, unconditional to absent on R156.
   - Fault 18 (a relation to an absent record) was built on R156 by adding an absent reading together with a relation.
-  - Faults 19–20 apply directly.
+  - Fault 20 applies directly. Fault 19 is a substitute (see the repair 1 correction below); it does not test the matching-group rule.
 - **Verifier improvements prompted by faults.** Fault 1 first crashed the verifier when a located record was missing. The verifier was corrected to report the missing record as a problem, and every fault was re-run. Fault 11 is reported by both the concept map and the S4 qualifier check.
 
 ## 16. Deviations from the source-derived expectations (§13)
@@ -830,3 +839,750 @@ Expected: `follows` 11 → 13; records with `conditional-follow-up` stay 10 (R09
 **Expected unchanged:** 165 records, 153 distinct, 153 conditions, 24 groups and memberships, 20 ambiguities (6 structural), all logic and readings and their order, provenance counts, 3 omissions, every pattern except `alternative-recommendations` (27 → 20). Records whose fields change: relations on R020, R021, R030, R076, R077, R081, R096, R141, R164, R165; patterns on R018, R030, R075, R076, R077, R140, R141; notes where they describe a changed relation (R020, R021, R030, R037, R048, R050, R052, R075–R077, R081, R096, R140, R141, R164, R165). All other records byte-identical in content.
 
 **O1 expectation.** No group change touches a structural ambiguity, so the r3 matching-group control stays inapplicable after repair; the limitation is kept and fault 19 is relabelled. **O2 expectation.** §14's commands are labelled historical; §17.7 holds a self-contained block that reruns the repair checks from a clean checkout.
+
+### 17.4 Resolution of F1, F2 and F3
+
+**F1 — resolved by removing unsupported alternatives and retargeting the magnesium pair.** The predictions in §17.2 held without deviation. Final table:
+
+| Lines | Record → original target | Original groups | Choice wording | Repaired relation | Repaired groups | Pattern impact |
+|---|---|---|---|---|---|---|
+| 128/143 | R020 → R018 | G02 / — | preference label only | none | G02 | R018 −AR |
+| 143–144 | R021 → R018 | G02 / — | "Agents: A, B" + one dosing line | R021 → R020 | G02 / G02 | — |
+| 128/164 | R030 → R018 | — / — | none (other class) | none | — | R030 −AR |
+| 193/179 | R037 → R033 | — / G03 | "Safe option" (196); "Famotidine preferred due to fewer drug interactions" (200) | kept | — / G03 | — |
+| 244/236 | R048 → R046 | G06 / G05 | "Preferred Agents:" (234); 242, 247 | kept | G06 / G05 | — |
+| 249/236 | R050 → R046 | — / G05 | 234; "safe option" (252) | kept | — / G05 | — |
+| 254/236 | R052 → R046 | — / G05 | 234; 257 | kept | — / G05 | — |
+| 311 | R076, R077 → R075 | G08 | a bare list of agents | none | G08 | R075, R076, R077 −AR |
+| 344 | R098 → R097 | G12 | "or" | kept | G12 | — |
+| 355 | R113 → R112 | G16 | "or" | kept | G16 | — |
+| 390–393 | R126, R127 → R125 | G18 | "options" | kept | G18 | — |
+| 441 | R141 → R140 | G20 | two agents in one cell | none | G20 | R140, R141 −AR |
+| 452–457 | R147–R150 → R146 | G21 | "Options" | kept | G21 | — |
+
+(AR = `alternative-recommendations`.) Every retained edge satisfies §7.13 (one use, one suffices, cited wording), §8.1 (target is the first-named alternative and itself points nowhere) and §8.3 (split alternatives share their group: G02, G12, G16, G18, G21). The four cross-entry edges (R037, R048, R050, R052) join separate multi-line drug entries that no single sentence, list item or table row produces, so §8.3 gives them no common group. The verifier checks each condition (`ALT`), with these four named explicitly as cross-entry. Moving R037 into G03 still gives `E-GROUP`, as the review found, because 182–192 hold analyzed lines no member cites. Any one group spanning 179–200 or 234–257 would fail the same way. The only ways to make it pass are forbidden: excluding the evidence bullets from coverage, or pulling R035, R036, R051 and R053 into a group whose origin they do not share. No relation, group or field was added to work around this. No action, statement or citation was removed: R018, R030 and R075–R077 keep their records, and the reason is in their notes.
+
+**F2 — resolved by removing the two education refinements, plus one same-class defect.**
+
+| Record | Action | Recipient | Content | Clinical action stated in the item? | Former target's action |
+|---|---|---|---|---|---|
+| R164 (600) | educate | the patient | third-trimester epigastric pain requires urgent evaluation | none: it tells the patient that evaluation is needed | R003 (95): the clinician performs an urgent preeclampsia/HELLP evaluation (also requires new-onset GERD symptoms) |
+| R165 (601) | educate | the patient | postpartum follow-up if symptoms persist beyond 4–8 weeks | none | R143 (448): the clinician refers for evaluation when symptoms persist >4–8 weeks postpartum despite treatment |
+
+The subjects match and the actions do not. Both edges are removed under the submitted education reading. No relation replaces them: `restates` and `refines` need the same action, and the other types do not fit either. The comparison stays in prose (§5, §6.2 conflict 5). **Full audit (§17.3):** 31 of the 34 `refines` and `restates` edges keep the same action. One more defect of this class was found: R081 (avoid the supine position after 20 weeks) `refines` R080 (left lateral decubitus). Both concern how the patient is positioned for endoscopy, but the actions are different, so that edge is removed too and G09 is kept. Screening/evaluation, assessment/intervention, the general preferences against the specific regimens (R035, R039, R059 and R154 → R033), the summary tables against the body records, and monitoring/acting were all checked with no further defect. Refines 22 → 19. Restates and distinct counts are unchanged.
+
+**F3 — resolved: R096 follows the antacid step and both H2RA regimens.**
+
+```text
+R093  2-4 weeks: add antacids if inadequate response ──follows──┐
+R033  famotidine regimen (179-181) ─────────────────────follows─┼──> R096  4-8 weeks: assess response to antacids/H2RAs   [c1 "4-8 weeks"; temporal-anchor ambiguity unchanged]
+R037  cimetidine regimen (193-194) ─────────────────────follows─┘
+R033, R037 ──follows──> R042 (PPIs reserved for H2RA-refractory symptoms)   [unchanged; same producers]
+```
+
+The three edges are independent links, not a conjunction. R096's conditions and logic are unchanged (c1 only), so the assessment does not require either therapy, choose an agent, or assume failure or escalation. The oracle confirms this for hand-written situations at 4–8 weeks. R096 applies under both anchor readings, with antacids only, H2RA only, both, neither, and an H2RA discussed but not given. Fault 18, which adds a both-therapies conjunction, flips four of the five. These are extraction links: whether a patient's history makes the follow-up relevant is runtime eligibility, which this batch does not model. The temporal-anchor ambiguity, with both readings and its `conditions: ["c1"]`, is unchanged. **Full audit (§17.3):** all 11 original `follows` edges and both `depends-on` edges are correct and point the right way. No requirement exists only under some reading, so no relation outlives its requirement. The response bands, "current therapy", "maximum medical therapy", "despite treatment" (an earlier-action condition) and the escalation cells correctly have no producer. Follows 11 → 13. Records with `conditional-follow-up` stay at 10: R096 carries the pattern once, whatever its edge count.
+
+### 17.5 Resolution of O1 and O2
+
+- **O1.** §15 now carries a correction paragraph. It names the intended group-consistency fault, says why it does not apply to GERD (R156 is the only marked record, and its G22 sibling R155 does not carry the construct), identifies the substitute that actually ran (R002's own readings reversed, caught by the verifier's expression check E2), and states what remains untested (the matching-group rule on GERD records). The original row is unchanged. After the repair the block reports again `group-rule targets: [('GERD-R156', 'GERD-G22', [])]`, so no real control can run and the limitation stands. No ambiguity or group was invented to make it apply.
+- **O2.** §14 now labels its commands and results as historical executor evidence that cannot be rerun. §17.7 is self-contained, and §17.8 records it running from a clean export of the repository.
+
+### 17.6 Relationship inventory and counts, before and after
+
+| Type | `0aac47b` | Repair 1 | Removed | Added |
+|---|---|---|---|---|
+| alternative-to | 18 | 13 | R020→R018, R021→R018, R030→R018, R076→R075, R077→R075, R141→R140 | R021→R020 |
+| refines | 22 | 19 | R081→R080, R164→R003, R165→R143 | — |
+| restates | 12 | 12 | — | — |
+| follows | 11 | 13 | — | R096→R033, R096→R037 |
+| depends-on / about / shares-evidence-with | 2 / 3 / 1 | 2 / 3 / 1 | — | — |
+| **total** | 69 | 63 | 10 | 3 |
+
+The full after-repair inventory is the expected list in §17.3. It is encoded independently in §17.7, `EXPECTED_REL`, over source anchors, and matches the records exactly.
+
+| Measure | `0aac47b` | Repair 1 |
+|---|---|---|
+| Records / distinct / conditions / groups | 165 / 153 / 153 / 24 | unchanged |
+| Ambiguities (structural) / omissions | 20 (6) / 3 | unchanged |
+| `alternative-recommendations` records | 27 | 20 (−R018, R030, R075, R076, R077, R140, R141) |
+| `conditional-follow-up` records / `follows` edges | 10 / 11 | 10 / 13 |
+| All other certain and reading-dependent patterns | as §3 | unchanged |
+| Provenance, modalities, roles, scopes | as §3 | unchanged |
+
+### 17.7 Self-contained verification code
+
+Reproduce from the repository root of a clean checkout. The commands use only the repository, `python3` and `git`; no network, no environment variables and no generated expected-results file:
+
+```sh
+K=docs/superpowers/records/pathway-language/composition
+T=$(mktemp -d)
+python3 -I -c 'import re,sys; s=open(sys.argv[1],encoding="utf-8").read(); sys.stdout.write(re.search(r"```python k1b4-repair1\n(.*?)```", s, re.S).group(1))' "$K/artifacts/K1b/K1b.4.md" > "$T/k1b4_repair1.py"
+python3 -I "$T/k1b4_repair1.py" "$K" --faults                         # checks, controls, 20 faults; exit 0 = all as expected
+git show 0aac47b890d471c8ca7a624ea30cb052269c13cf:$K/artifacts/K1/records/GERD-Pregnancy-Care-Pathway.json > "$T/base.json"
+python3 -I "$T/k1b4_repair1.py" "$K" --baseline "$T/base.json"       # regression inventory against the submission
+mkdir "$T/old" && git archive 0aac47b890d471c8ca7a624ea30cb052269c13cf docs/superpowers/records/pathway-language | tar -x -C "$T/old"
+python3 -I "$T/k1b4_repair1.py" "$T/old/$K"; echo "exit $? (expected 1: the submitted records fail)"
+```
+
+The block loads the accepted oracle (`artifacts/K1a/logic_oracle.py`) and runs the locked checker as a subprocess. It finds records by first cited line and statement words, not by ID. Its expectations are written by hand from the source (§17.2–17.3) and never read from the fields being checked. Problems are reported in categories (`ALT`, `GROUP`, `IDENTITY`, `DEP`, `AMBIG`, `COUNT`, `ANCHOR`), and the block exits non-zero on any problem or missed control. It uses explicit checks, not `assert`.
+
+```python k1b4-repair1
+# K1b.4 repair 1 verification (GERD). Self-contained: needs only the repository.
+# usage: python3 -I k1b4_repair1.py K [--faults] [--baseline BASE.json]
+#   K = docs/superpowers/records/pathway-language/composition (from the repository root)
+# Exit 0 only if every check, control and (with --faults) every fault result is as expected.
+import copy, importlib.util, json, os, subprocess, sys, tempfile
+
+K = sys.argv[1]
+NAME = "GERD-Pregnancy-Care-Pathway.json"
+RECORDS = os.path.join(K, "artifacts", "K1", "records", NAME)
+CHECKER = os.path.join(K, "artifacts", "K1", "check-records.py")
+_spec = importlib.util.spec_from_file_location("logic_oracle", os.path.join(K, "artifacts", "K1a", "logic_oracle.py"))
+oracle = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(oracle)
+
+# ---- Source anchors (hand-written from the source text, not from relations): name -> (first cited line,
+# words of the statement, modality or None). Each must match exactly one record.
+A = {
+ "calcium": (128, "calcium carbonate", None), "mg_hydroxide": (143, "magnesium hydroxide", None),
+ "mg_oxide": (143, "magnesium oxide", None), "mg_safe": (145, "generally safe", None),
+ "mg_sulfate_3t": (148, "magnesium sulfate", None), "sodium_bicarb": (157, "sodium bicarbonate", None),
+ "sucralfate": (164, "sucralfate", None), "famotidine": (179, "famotidine", None),
+ "cimetidine": (193, "cimetidine", None), "cimetidine_safe": (196, "safe option", None),
+ "ranitidine": (206, "ranitidine", None), "nizatidine": (209, "nizatidine", None),
+ "ppi_reserved": (219, "reserved", None), "ppi_lowest": (221, "lowest effective", None),
+ "omeprazole": (236, "omeprazole", None), "esomeprazole": (244, "esomeprazole", None),
+ "pantoprazole": (249, "pantoprazole", None), "panto_safe": (252, "pantoprazole", None),
+ "lansoprazole": (254, "lansoprazole", None), "lanso_safe": (257, "lansoprazole", None),
+ "gi_referral": (287, "gastroenterology referral", None), "endo_avoid_t1": (304, "avoid first trimester", None),
+ "strong_ind": (308, "require strong", None), "strong_ind_gap": (308, "does not state", "unspecified"),
+ "sed_fentanyl": (311, "fentanyl", None), "sed_meperidine": (311, "meperidine", None),
+ "sed_midazolam": (311, "midazolam", None), "pos_lateral": (314, "left lateral", None),
+ "pos_supine": (314, "avoid supine", None), "rel_ci": (324, "relative contraindications", None),
+ "elective": (329, "elective", None), "init_severity": (339, "symptom severity", None),
+ "init_lifestyle": (339, "lifestyle", None), "init_alarm": (340, "screen for alarm", None),
+ "w2_assess": (342, "assess response", None), "w2_antacids": (342, "add antacids", None),
+ "w2_alarm": (343, "reassess alarm", None), "w4_assess": (344, "antacids/h2ras", None),
+ "w4_esc_h2ra": (344, "escalation to h2ra (", None), "w4_esc_ppi": (344, "escalation to ppi (", None),
+ "w8_endpoint": (346, "endpoint", None), "w8_referral": (346, "gi referral", None),
+ "tri_severity": (348, "symptom severity", None), "t3_escalate": (350, "dose escalation", None),
+ "partial_opt": (355, "): optimize dose", None), "partial_step": (355, "): step-up", None),
+ "ppi_lowest_2": (359, "lowest effective", None), "ppi_t3_need": (360, "may require", None),
+ "stepdown_ppi": (361, "step-down", None), "stricture": (376, "urgent indication", None),
+ "asp_citrate": (391, "sodium citrate", None), "asp_famotidine": (392, "famotidine", None),
+ "asp_metoclopramide": (393, "metoclopramide", None), "pp_ppi_h2ra": (427, "ppi →", None),
+ "pp_h2ra_prn": (428, "h2ra →", None), "pp_prn_life": (429, "prn antacid →", None),
+ "taper": (430, "tapering", None), "taper_gap": (430, "does not state", "unspecified"),
+ "bf_antacids": (439, "antacids", None), "bf_famotidine": (440, "famotidine", None),
+ "bf_omeprazole": (441, "omeprazole is", None), "bf_pantoprazole": (441, "pantoprazole is", None),
+ "pp_refer": (448, "refer for evaluation", None), "pp_urgent_gi": (449, "urgent gi", None),
+ "dx_egd": (453, "upper endoscopy", None), "dx_ph24": (454, "24-hour", None), "dx_bravo": (455, "wireless", None),
+ "dx_mano": (456, "manometry", None), "dx_barium": (457, "barium", None),
+ "every_encounter": (582, "systematic screening", None), "stepped": (585, "stepped-care", None),
+ "famotidine_586": (586, "famotidine", None), "withhold": (592, "should not be withheld (", "prohibited"),
+ "withhold_gap": (592, "does not state", "unspecified"), "same_steps": (593, "stepped approach", None),
+ "mg_sulfate_term": (593, "magnesium sulfate", None), "urgent_eval_95": (95, "should prompt urgent", None),
+ "edu_alarm": (599, "report alarm", None), "edu_epigastric": (600, "epigastric", None),
+ "edu_postpartum": (601, "postpartum follow-up", None),
+ "t_cal": (270, "calcium carbonate", None), "t_mg_ok": (271, "acceptable", None), "t_mg_caution": (271, "caution", None),
+ "t_bicarb": (272, "sodium bicarbonate", None), "t_sucr": (273, "sucralfate", None), "t_famo": (274, "famotidine", None),
+ "t_cime": (275, "cimetidine", None), "t_rani": (276, "ranitidine", None), "t_niza": (277, "nizatidine", None),
+ "t_ome": (278, "omeprazole", None), "t_panto": (279, "pantoprazole", None), "t_eso": (280, "esomeprazole", None),
+ "t_lanso": (281, "lansoprazole", None), "famo_increase": (181, "40 mg", None), "famo_now": (185, "ranitidine", None),
+ "famo_fewer": (200, "fewer drug", None), "ome_increase": (237, "40 mg", None), "eso_increase": (245, "40 mg", None),
+ "calcium_iron": (138, "iron", None), "sucr_apart": (173, "separately", None),
+}
+
+# ---- Expected relation inventory after repair (artifact §17.2-17.3), as (type, from, to) over anchors.
+ALT = [("mg_oxide", "mg_hydroxide"), ("cimetidine", "famotidine"), ("esomeprazole", "omeprazole"),
+       ("pantoprazole", "omeprazole"), ("lansoprazole", "omeprazole"), ("w4_esc_ppi", "w4_esc_h2ra"),
+       ("partial_step", "partial_opt"), ("asp_famotidine", "asp_citrate"), ("asp_metoclopramide", "asp_citrate"),
+       ("dx_ph24", "dx_egd"), ("dx_bravo", "dx_egd"), ("dx_mano", "dx_egd"), ("dx_barium", "dx_egd")]
+CROSS_ENTRY = {("cimetidine", "famotidine"), ("esomeprazole", "omeprazole"), ("pantoprazole", "omeprazole"),
+               ("lansoprazole", "omeprazole")}  # separate multi-line entries: no group spans them (§17.2)
+REFINES = [("calcium_iron", "calcium"), ("sucr_apart", "sucralfate"), ("famo_increase", "famotidine"),
+           ("ome_increase", "omeprazole"), ("eso_increase", "esomeprazole"), ("t_mg_ok", "mg_safe"),
+           ("t_mg_caution", "mg_hydroxide"), ("t_sucr", "sucralfate"), ("t_ome", "omeprazole"), ("t_eso", "esomeprazole"),
+           ("rel_ci", "endo_avoid_t1"), ("w2_alarm", "init_alarm"), ("w8_referral", "gi_referral"),
+           ("tri_severity", "init_severity"), ("ppi_t3_need", "t3_escalate"), ("pp_urgent_gi", "gi_referral"),
+           ("every_encounter", "init_alarm"), ("same_steps", "stepped"), ("mg_sulfate_term", "mg_sulfate_3t")]
+RESTATES = [("famo_now", "famotidine"), ("famo_fewer", "famotidine"), ("t_cal", "calcium"), ("t_bicarb", "sodium_bicarb"),
+            ("t_famo", "famotidine"), ("t_cime", "cimetidine_safe"), ("t_rani", "ranitidine"), ("t_niza", "nizatidine"),
+            ("t_panto", "panto_safe"), ("t_lanso", "lanso_safe"), ("ppi_lowest_2", "ppi_lowest"), ("famotidine_586", "famotidine")]
+FOLLOWS = [("ppi_reserved", "famotidine"), ("ppi_reserved", "cimetidine"), ("gi_referral", "ppi_reserved"),
+           ("w2_assess", "init_lifestyle"), ("w2_antacids", "w2_assess"), ("w4_assess", "w2_antacids"),
+           ("w4_assess", "famotidine"), ("w4_assess", "cimetidine"), ("w8_endpoint", "ppi_reserved"),
+           ("w8_referral", "w8_endpoint"), ("stepdown_ppi", "ppi_reserved"), ("pp_h2ra_prn", "pp_ppi_h2ra"),
+           ("pp_prn_life", "pp_h2ra_prn")]
+OTHER = [("depends-on", "endo_avoid_t1", "stricture"), ("depends-on", "rel_ci", "stricture"),
+         ("about", "strong_ind_gap", "strong_ind"), ("about", "taper_gap", "taper"), ("about", "withhold_gap", "withhold"),
+         ("shares-evidence-with", "pp_urgent_gi", "elective")]
+EXPECTED_REL = ({("alternative-to", a, b) for a, b in ALT} | {("refines", a, b) for a, b in REFINES}
+                | {("restates", a, b) for a, b in RESTATES} | {("follows", a, b) for a, b in FOLLOWS} | set(OTHER))
+# F3: the 4-8 week assessment's producers (antacids added at 342; the two H2RA regimens).
+W4_PRODUCERS = {"w2_antacids", "famotidine", "cimetidine"}
+# Groups: member counts (§6.1) and the members of every group that holds an alternative or a repaired record.
+GROUP_SIZES = {"G01": 4, "G02": 2, "G03": 2, "G04": 3, "G05": 2, "G06": 2, "G07": 13, "G08": 3, "G09": 2, "G10": 5,
+               "G11": 4, "G12": 5, "G13": 4, "G14": 3, "G15": 3, "G16": 2, "G17": 2, "G18": 3, "G19": 3, "G20": 4,
+               "G21": 5, "G22": 2, "G23": 2, "G24": 6}
+GROUP_MEMBERS = {"G02": {"mg_hydroxide", "mg_oxide"}, "G03": {"famotidine", "famo_increase"},
+                 "G05": {"omeprazole", "ome_increase"}, "G06": {"esomeprazole", "eso_increase"},
+                 "G08": {"sed_fentanyl", "sed_meperidine", "sed_midazolam"}, "G09": {"pos_lateral", "pos_supine"},
+                 "G16": {"partial_opt", "partial_step"}, "G18": {"asp_citrate", "asp_famotidine", "asp_metoclopramide"},
+                 "G20": {"bf_antacids", "bf_famotidine", "bf_omeprazole", "bf_pantoprazole"},
+                 "G21": {"dx_egd", "dx_ph24", "dx_bravo", "dx_mano", "dx_barium"}}
+GROUP_SHARED = {"G12": [(344, "4-8 weeks")], "G16": [(355, "Partial response (25-50% improvement)")],
+                "G18": [(379, "During Labor and Delivery")], "G21": [(452, "Postpartum")]}
+EDUCATION_SECTION_LINE = 595  # 'Patient Education Points:' — the action of its items is to educate
+COUNTS = {"records": 165, "distinct": 153, "conditions": 153, "groups": 24, "ambiguities": 20, "structural": 6,
+          "omissions": 3}
+REL_COUNTS = {"alternative-to": 13, "refines": 19, "restates": 12, "follows": 13, "depends-on": 2, "about": 3,
+              "shares-evidence-with": 1}
+PATTERNS = {"alternative-recommendations": 20, "completion-of-earlier-actions": 5, "conditional-follow-up": 10,
+            "conjunctions-alternatives": 31, "dependent-decisions": 2, "exclusions-contraindications": 12,
+            "missing-source-information": 3, "other": 4, "provider-judgment": 6, "repeated-assessment": 6,
+            "required-prerequisites": 1, "shared-evidence": 2, "temporal-conditions": 83}
+READING_PATTERNS = {"conjunctions-alternatives": 2, "exclusions-contraindications": 1, "multiple-indications": 3,
+                    "temporal-conditions": 1}
+W4_READINGS = ["4-8 weeks after the initial visit",
+               "4-8 weeks after the start of the antacids or H2RAs whose response the row assesses"]
+# Five situations at 4-8 weeks (hand-written): the assessment applies in each; therapy history is not a condition.
+W4_SITUATIONS = [("antacids only", {"antacid_given": True, "h2ra_given": False}, True),
+                 ("H2RA only", {"antacid_given": False, "h2ra_given": True}, True),
+                 ("both", {"antacid_given": True, "h2ra_given": True}, True),
+                 ("neither", {"antacid_given": False, "h2ra_given": False}, True),
+                 ("H2RA only discussed, not given", {"antacid_given": False, "h2ra_given": False}, True)]
+W4_CONCEPTS = {"4-8 weeks": "at_4_8_weeks", "antacids": "antacid_given", "H2RAs": "h2ra_given"}
+SEMANTIC_REVIEWED = ["R001", "R002", "R003", "R004", "R005", "R006", "R031", "R042", "R067", "R068", "R070", "R085",
+                     "R086", "R093", "R156"]
+
+
+def locate(recs, problems):
+    ids = {}
+    for name, (line, words, modality) in A.items():
+        hits = [r["id"] for r in recs if r["source"]["lines"][0] == line and words in r["statement"].lower()
+                and (modality is None or r["modality"] == modality)]
+        if len(hits) != 1:
+            problems.append(("ANCHOR", f"{name}: {len(hits)} records at line {line} with {words!r}"))
+        else:
+            ids[name] = hits[0]
+    return ids
+
+
+def verify(d, claims=None):
+    """Return a list of (category, message). Empty means the repaired meaning holds."""
+    P = []
+    recs = d["requirements"]
+    by = {r["id"]: r for r in recs}
+    ids = locate(recs, P)
+    name = {v: k for k, v in ids.items()}
+    # relations: exact inventory
+    seen = set()
+    for r in recs:
+        for x in r.get("relations", []):
+            seen.add((x["type"], name.get(r["id"], r["id"]), name.get(x["target"], x["target"])))
+    for t, a, b in sorted(EXPECTED_REL - seen):
+        P.append(({"alternative-to": "ALT", "follows": "DEP", "depends-on": "DEP"}.get(t, "IDENTITY"),
+                  f"missing {t}: {a} -> {b}"))
+    for t, a, b in sorted(seen - EXPECTED_REL):
+        P.append(({"alternative-to": "ALT", "follows": "DEP", "depends-on": "DEP"}.get(t, "IDENTITY"),
+                  f"unexpected {t}: {a} -> {b}"))
+    # alternatives: one group for split sets; first alternative is the target and the earliest named
+    for (t, a, b) in seen:
+        if t != "alternative-to" or a not in ids or b not in ids:
+            continue
+        ra, rb = by[ids[a]], by[ids[b]]
+        if (a, b) not in CROSS_ENTRY and (ra.get("group") is None or ra.get("group") != rb.get("group")):
+            P.append(("ALT", f"{a} -> {b}: split alternatives without one group"))
+        if any(x["type"] == "alternative-to" for x in rb.get("relations", [])):
+            P.append(("ALT", f"{a} -> {b}: target is not a first alternative"))
+        if tuple(rb["source"]["lines"]) > tuple(ra["source"]["lines"]):
+            P.append(("ALT", f"{a} -> {b}: target is named after the alternative"))
+    # action identity: education items never refine or restate a clinical action (and vice versa)
+    edu = {r["id"] for r in recs if r["section"]["line"] == EDUCATION_SECTION_LINE}
+    for r in recs:
+        for x in r.get("relations", []):
+            if x["type"] in ("refines", "restates") and ((r["id"] in edu) != (x["target"] in edu)):
+                P.append(("IDENTITY", f"{r['id']} {x['type']} {x['target']}: education versus clinical action"))
+    # groups
+    gs = {}
+    for r in recs:
+        if r.get("group"):
+            gs.setdefault(r["group"].split("-")[1], set()).add(r["id"])
+    if {g: len(m) for g, m in gs.items()} != GROUP_SIZES:
+        P.append(("GROUP", f"group sizes {dict(sorted((g, len(m)) for g, m in gs.items()))}"))
+    for g, members in GROUP_MEMBERS.items():
+        if {name.get(i, i) for i in gs.get(g, set())} != members:
+            P.append(("GROUP", f"{g} members {sorted(name.get(i, i) for i in gs.get(g, set()))}"))
+    for g, shared in GROUP_SHARED.items():
+        for i in sorted(gs.get(g, set())):
+            have = {(c["source"]["lines"][0], c["source"]["excerpt"]) for c in by[i]["conditions"]}
+            for s in shared:
+                if s not in have:
+                    P.append(("GROUP", f"{i} ({g}) lacks shared condition {s}"))
+    # F3: the 4-8 week assessment
+    w4 = by.get(ids.get("w4_assess"))
+    if w4:
+        prods = {name.get(x["target"], x["target"]) for x in w4["relations"] if x["type"] == "follows"}
+        if prods != W4_PRODUCERS:
+            P.append(("DEP", f"4-8 week assessment follows {sorted(prods)}"))
+        other = [x for x in w4["relations"] if x["type"] != "follows"]
+        if other:
+            P.append(("DEP", f"4-8 week assessment has non-follows relations {other}"))
+        if [c["text"] for c in w4["conditions"]] != ["4-8 weeks"] or w4.get("logic") not in (None, "c1"):
+            P.append(("DEP", f"4-8 week assessment conditions {[c['text'] for c in w4['conditions']]}"))
+        amb = [a for a in w4.get("ambiguities", []) if a["kind"] == "temporal-anchor"]
+        if len(amb) != 1 or [x["text"] for x in amb[0]["readings"]] != W4_READINGS or amb[0].get("conditions") != ["c1"]:
+            P.append(("AMBIG", "4-8 week assessment: temporal-anchor ambiguity missing or changed"))
+        try:
+            readings, _ = oracle.record_meaning(w4, W4_CONCEPTS)
+            for label, env, want in W4_SITUATIONS:
+                env = dict(env, at_4_8_weeks=True)
+                for t in readings:
+                    got = True if t == oracle.UNCONDITIONAL else oracle.evaluate(t, env)
+                    if got != want:
+                        P.append(("DEP", f"4-8 week assessment, {label}: applies={got}, expected {want}"))
+        except oracle.OracleError as e:
+            P.append(("DEP", f"4-8 week assessment: {e}"))
+    # counts
+    rel_counts = {}
+    for r in recs:
+        for x in r.get("relations", []):
+            rel_counts[x["type"]] = rel_counts.get(x["type"], 0) + 1
+    restating = {r["id"] for r in recs if any(x["type"] == "restates" for x in r.get("relations", []))}
+    got = {"records": len(recs), "distinct": len(recs) - len(restating),
+           "conditions": sum(len(r["conditions"]) for r in recs), "groups": len(d["groups"]),
+           "ambiguities": sum(len(r.get("ambiguities", [])) for r in recs),
+           "structural": sum(1 for r in recs for a in r.get("ambiguities", [])
+                             if any({"logic", "absent", "unconditional"} & set(x) for x in a.get("readings", []))),
+           "omissions": sum(1 for r in recs if r["provenance"] == "unstated-clinical")}
+    pats, rpats = {}, {}
+    for r in recs:
+        for p in r["patterns"]:
+            pats[p] = pats.get(p, 0) + 1
+        for p in r.get("readingDependentPatterns", []):
+            rpats[p] = rpats.get(p, 0) + 1
+    want = dict(COUNTS, **(claims or {}))
+    for k in COUNTS:
+        if got[k] != want[k]:
+            P.append(("COUNT", f"{k}: {got[k]}, expected {want[k]}"))
+    if rel_counts != REL_COUNTS:
+        P.append(("COUNT", f"relations {dict(sorted(rel_counts.items()))}"))
+    want_p = dict(PATTERNS, **{k: v for k, v in (claims or {}).items() if k in PATTERNS})
+    if pats != want_p:
+        P.append(("COUNT", f"patterns {dict(sorted(pats.items()))}"))
+    if rpats != READING_PATTERNS:
+        P.append(("COUNT", f"reading-dependent patterns {dict(sorted(rpats.items()))}"))
+    if pats.get("conditional-follow-up") == rel_counts.get("follows"):
+        P.append(("COUNT", "conditional-follow-up records equal follows edges (edges counted as records)"))
+    return P
+
+
+def group_rule_targets(d):
+    """r3 matching-group control targets: a group member with an absent/unconditional reading and a sibling
+    carrying the same (kind, description)."""
+    out = []
+    for r in d["requirements"]:
+        for a in r.get("ambiguities", []):
+            if r.get("group") and any(x.get("absent") or x.get("unconditional") for x in a.get("readings", [])):
+                sib = [q["id"] for q in d["requirements"] if q.get("group") == r["group"] and q["id"] != r["id"]
+                       and any((b["kind"], b["description"]) == (a["kind"], a["description"])
+                               for b in q.get("ambiguities", []))]
+                out.append((r["id"], r["group"], sib))
+    return out
+
+
+def checker(d):
+    with tempfile.TemporaryDirectory() as t:
+        p = os.path.join(t, NAME)
+        with open(p, "w", encoding="utf-8") as f:
+            f.write(json.dumps(d, indent=1, ensure_ascii=False) + "\n")
+        out = subprocess.run([sys.executable, "-I", CHECKER, p], capture_output=True, text=True).stdout
+    codes = sorted({w for line in out.splitlines() for w in line.split() if w.startswith("E-") and w[2:].isupper()})
+    return ("pass" if "RESULT: pass" in out else "fail"), codes
+
+
+# ---- mutations (all on deep copies)
+def rec(d, rid):
+    return next(r for r in d["requirements"] if r["id"] == "GERD-" + rid)
+
+
+def setrel(d, rid, rels):
+    rec(d, rid)["relations"] = [{"type": t, "target": "GERD-" + x} for t, x in rels]
+
+
+def addpat(d, rid, p):
+    r = rec(d, rid)
+    if p not in r["patterns"]:
+        r["patterns"] = sorted(r["patterns"] + [p], key=lambda q: oracle_order.index(q))
+
+
+def droppat(d, rid, p):
+    rec(d, rid)["patterns"] = [q for q in rec(d, rid)["patterns"] if q != p]
+
+
+oracle_order = ["multiple-indications", "conjunctions-alternatives", "required-prerequisites",
+                "exclusions-contraindications", "mixed-evidence-scope", "shared-evidence", "dependent-decisions",
+                "temporal-conditions", "provider-judgment", "conditional-follow-up", "repeated-assessment",
+                "completion-of-earlier-actions", "alternative-recommendations", "conflicting-recommendations",
+                "missing-source-information", "other"]
+AR, CF = "alternative-recommendations", "conditional-follow-up"
+
+
+def restore_original(d):  # the 0aac47b relations this repair changed (the review's findings plus same-class ones)
+    setrel(d, "R020", [("alternative-to", "R018")]); setrel(d, "R021", [("alternative-to", "R018")])
+    setrel(d, "R030", [("alternative-to", "R018")]); setrel(d, "R076", [("alternative-to", "R075")])
+    setrel(d, "R077", [("alternative-to", "R075")]); setrel(d, "R141", [("alternative-to", "R140")])
+    for x in ("R018", "R030", "R075", "R076", "R077", "R140", "R141"):
+        addpat(d, x, AR)
+
+
+def f6(d):  # drop the shared labor-and-delivery condition from R126
+    r = rec(d, "R126"); r["conditions"] = [c for c in r["conditions"] if c["source"]["lines"][0] != 379]
+    r.pop("logic", None); r["patterns"] = [p for p in r["patterns"] if p != "temporal-conditions"]
+
+
+def f12(d):  # one extra record: a copy of the last education item, same citation and group, in source order
+    x = copy.deepcopy(rec(d, "R165")); x["id"] = "GERD-R166"; d["requirements"].append(x)
+
+
+def f17(d):
+    setrel(d, "R096", [("follows", "R093"), ("follows", "R037"), ("depends-on", "R033")]); addpat(d, "R096", "dependent-decisions")
+
+
+def f18(d):  # both therapies required
+    r = rec(d, "R096")
+    for cid, w in (("c2", "antacids"), ("c3", "H2RAs")):
+        r["conditions"].append({"id": cid, "text": w, "role": "earlier-action", "scope": "unspecified", "temporal": False,
+                                "provenance": "interpretation", "source": {"lines": [344, 344], "excerpt": w}})
+    r["logic"] = "c1 and c2 and c3"
+    for p in ("conjunctions-alternatives", "completion-of-earlier-actions"):
+        addpat(d, "R096", p)
+
+
+def f19(d):
+    rec(d, "R096").pop("ambiguities")
+
+
+def f20(d):  # the report counts follows edges (13) as conditional-follow-up records; the data is unchanged
+    return {"conditional-follow-up": 13}
+
+
+FAULTS = [
+ (1, "F1", "restore the original alternatives (R020/R021/R030->R018, R076/R077->R075, R141->R140)", "ALT", restore_original),
+ (2, "F1", "R098 alternative-to R112 (outside G12)", "ALT",
+  lambda d: (setrel(d, "R098", [("alternative-to", "R112")]), droppat(d, "R097", AR))),
+ (3, "F1", "remove R113 alternative-to R112", "ALT",
+  lambda d: (setrel(d, "R113", []), droppat(d, "R112", AR), droppat(d, "R113", AR))),
+ (4, "F1", "R149 alternative-to R148 (not the first alternative)", "ALT", lambda d: setrel(d, "R149", [("alternative-to", "R148")])),
+ (5, "F1", "R029 (combination products) alternative-to R018 (shared class/step only)", "ALT",
+  lambda d: (setrel(d, "R029", [("alternative-to", "R018")]), addpat(d, "R029", AR), addpat(d, "R018", AR))),
+ (6, "F1", "drop the shared labor-and-delivery condition from R126 (G18)", "GROUP", f6),
+ (7, "F2", "restore R164 refines R003", "IDENTITY", lambda d: setrel(d, "R164", [("refines", "R003")])),
+ (8, "F2", "restore R165 refines R143", "IDENTITY", lambda d: setrel(d, "R165", [("refines", "R143")])),
+ (9, "F2", "R163 (report alarm symptoms) refines R089 (screen for alarm symptoms)", "IDENTITY",
+  lambda d: setrel(d, "R163", [("refines", "R089")])),
+ (10, "F2", "R151 refines R089 typed restates", "IDENTITY", lambda d: setrel(d, "R151", [("restates", "R089")])),
+ (11, "F2", "remove R019 refines R018", "IDENTITY", lambda d: setrel(d, "R019", [])),
+ (12, "F2", "add a duplicate of R165 (166 records, 154 distinct)", "COUNT", f12),
+ (13, "F3", "restore R096 follows R093 only", "DEP", lambda d: setrel(d, "R096", [("follows", "R093")])),
+ (14, "F3", "remove the antacid producer R093 from R096", "DEP",
+  lambda d: setrel(d, "R096", [("follows", "R033"), ("follows", "R037")])),
+ (15, "F3", "remove the H2RA producer R037 from R096", "DEP",
+  lambda d: setrel(d, "R096", [("follows", "R093"), ("follows", "R033")])),
+ (16, "F3", "add R096 follows R126 (famotidine for aspiration prophylaxis)", "DEP",
+  lambda d: setrel(d, "R096", [("follows", "R093"), ("follows", "R033"), ("follows", "R037"), ("follows", "R126")])),
+ (17, "F3", "R096 depends-on R033 instead of follows", "DEP", f17),
+ (18, "F3", "R096 requires antacids and H2RAs given (c1 and c2 and c3)", "DEP", f18),
+ (19, "F3", "remove R096's temporal-anchor ambiguity", "AMBIG", f19),
+ (20, "F3", "claim conditional-follow-up = 13 records (the follows edge count)", "COUNT", f20),
+]
+CONTROLS = [  # negative controls: each original defect alone must be reported
+ ("F1 R020/R021->R018", lambda d: (setrel(d, "R020", [("alternative-to", "R018")]), setrel(d, "R021", [("alternative-to", "R018")]),
+                                    addpat(d, "R018", AR)), "ALT"),
+ ("F2 R164->R003", lambda d: setrel(d, "R164", [("refines", "R003")]), "IDENTITY"),
+ ("F2 R165->R143", lambda d: setrel(d, "R165", [("refines", "R143")]), "IDENTITY"),
+ ("same-class R081->R080", lambda d: setrel(d, "R081", [("refines", "R080")]), "IDENTITY"),
+ ("F3 R096->R093 only", lambda d: setrel(d, "R096", [("follows", "R093")]), "DEP"),
+]
+
+
+def main():
+    d = json.load(open(RECORDS, encoding="utf-8"))
+    bad = 0
+    st, codes = checker(d)
+    probs = verify(d)
+    print(f"positive control (records under test): checker {st} {codes}; semantic problems {len(probs)}")
+    for p in probs:
+        print("   ", p)
+    bad += st != "pass" or bool(probs)
+    for label, mut, cat in CONTROLS:
+        m = copy.deepcopy(d); mut(m); cats = {c for c, _ in verify(m)}
+        ok = cat in cats
+        print(f"negative control {label}: semantic {sorted(cats)} -> {'caught' if ok else 'MISSED'}")
+        bad += not ok
+    print("group-rule targets (r3 matching readings):", group_rule_targets(d) or "none")
+    if "--faults" in sys.argv:
+        print("fault | intended | checker | semantic categories | detected")
+        for n, area, what, cat, mut in FAULTS:
+            m = copy.deepcopy(d); claims = mut(m)
+            claims = claims if isinstance(claims, dict) else None
+            st2, codes2 = checker(m); cats = sorted({c for c, _ in verify(m, claims)})
+            ok = cat in cats
+            print(f"{n:2} {area} {what} | {cat} | {st2} {codes2} | {cats} | {'yes' if ok else 'NO'}")
+            bad += not ok
+        st, codes = checker(d); probs = verify(d)
+        print(f"positive control after faults: checker {st} {codes}; semantic problems {len(probs)}")
+        bad += st != "pass" or bool(probs)
+    if "--baseline" in sys.argv:
+        bad += baseline(d, json.load(open(sys.argv[sys.argv.index("--baseline") + 1], encoding="utf-8")))
+    print("RESULT:", "pass" if not bad else f"FAIL ({bad})")
+    sys.exit(1 if bad else 0)
+
+
+def baseline(d, b):
+    """Structured comparison with the submitted records (git show 0aac47b:<records path>)."""
+    bad = 0
+    old = {r["id"]: r for r in b["requirements"]}; new = {r["id"]: r for r in d["requirements"]}
+    print("added", sorted(set(new) - set(old)), "removed", sorted(set(old) - set(new)))
+    for i in sorted(set(old) & set(new)):
+        diff = [k for k in sorted(set(old[i]) | set(new[i])) if old[i].get(k) != new[i].get(k)]
+        if diff:
+            print(f"changed {i}: {diff}")
+    for k in ("coverage", "groups", "source", "schema", "protocol", "idPrefix"):
+        if b[k] != d[k]:
+            print(f"document field {k} changed"); bad += 1
+    for f in ("statement", "source", "section", "modality", "modalityCue", "modalitySource", "provenance",
+              "conditions", "logic", "ambiguities", "group", "readingDependentPatterns", "actionTiming", "other"):
+        ch = [i for i in sorted(set(old) & set(new)) if old[i].get(f) != new[i].get(f)]
+        print(f"field {f}: {len(ch)} changed {ch}")
+        bad += bool(ch)
+    rel = lambda rs: {(r["id"], x["type"], x["target"]) for r in rs.values() for x in r.get("relations", [])}
+    for t in sorted({x[1] for x in rel(old) | rel(new)}):
+        print(f"relations {t}: removed {sorted((a, c) for a, k, c in rel(old) - rel(new) if k == t)}"
+              f" added {sorted((a, c) for a, k, c in rel(new) - rel(old) if k == t)}")
+    pch = [(i, sorted(set(old[i]["patterns"]) - set(new[i]["patterns"])), sorted(set(new[i]["patterns"]) - set(old[i]["patterns"])))
+           for i in sorted(old) if old[i]["patterns"] != new[i]["patterns"]]
+    print("pattern changes (record, removed, added):", pch)
+    n = 0
+    for i in SEMANTIC_REVIEWED:
+        i = "GERD-" + i
+        concept = {c["text"]: c["text"] for c in old[i]["conditions"]}
+        ro, _ = oracle.record_meaning(old[i], concept); rn, _ = oracle.record_meaning(new[i], concept)
+        if len(ro) != len(rn):
+            print(f"{i}: reading count changed"); bad += 1; continue
+        for a, c in zip(ro, rn):
+            diff = oracle.same_reading(a, c)
+            if diff:
+                print(f"{i}: {diff}"); bad += 1
+            if a not in (oracle.ABSENT, oracle.UNCONDITIONAL):
+                n += 2 ** len(oracle.variables(a) | oracle.variables(c))
+    print(f"oracle: {len(SEMANTIC_REVIEWED)} reviewed records, readings equal in order; {n} assignments compared")
+    return bad
+
+
+main()
+```
+
+### 17.8 Verification (repair 1)
+
+**Clean-checkout reproduction.** The §17.7 commands were run verbatim, from the root of a fresh `git clone` of `feat/ppl-composition-workstream` at the predictions commit `0c4e042`, with the two repaired files copied in. Those files are byte-identical to the ones committed in the repair commit; the post-commit rerun from a fresh clone of `origin` is reported in the commit description and the handoff. Output, verbatim:
+
+```text
+positive control (records under test): checker pass []; semantic problems 0
+negative control F1 R020/R021->R018: semantic ['ALT', 'COUNT'] -> caught
+negative control F2 R164->R003: semantic ['COUNT', 'IDENTITY'] -> caught
+negative control F2 R165->R143: semantic ['COUNT', 'IDENTITY'] -> caught
+negative control same-class R081->R080: semantic ['COUNT', 'IDENTITY'] -> caught
+negative control F3 R096->R093 only: semantic ['COUNT', 'DEP'] -> caught
+group-rule targets (r3 matching readings): [('GERD-R156', 'GERD-G22', [])]
+fault | intended | checker | semantic categories | detected
+ 1 F1 restore the original alternatives (R020/R021/R030->R018, R076/R077->R075, R141->R140) | ALT | pass [] | ['ALT', 'COUNT'] | yes
+ 2 F1 R098 alternative-to R112 (outside G12) | ALT | pass [] | ['ALT', 'COUNT'] | yes
+ 3 F1 remove R113 alternative-to R112 | ALT | pass [] | ['ALT', 'COUNT'] | yes
+ 4 F1 R149 alternative-to R148 (not the first alternative) | ALT | pass [] | ['ALT'] | yes
+ 5 F1 R029 (combination products) alternative-to R018 (shared class/step only) | ALT | pass [] | ['ALT', 'COUNT'] | yes
+ 6 F1 drop the shared labor-and-delivery condition from R126 (G18) | GROUP | fail ['E-GROUP'] | ['COUNT', 'GROUP'] | yes
+ 7 F2 restore R164 refines R003 | IDENTITY | pass [] | ['COUNT', 'IDENTITY'] | yes
+ 8 F2 restore R165 refines R143 | IDENTITY | pass [] | ['COUNT', 'IDENTITY'] | yes
+ 9 F2 R163 (report alarm symptoms) refines R089 (screen for alarm symptoms) | IDENTITY | pass [] | ['COUNT', 'IDENTITY'] | yes
+10 F2 R151 refines R089 typed restates | IDENTITY | pass [] | ['COUNT', 'IDENTITY'] | yes
+11 F2 remove R019 refines R018 | IDENTITY | pass [] | ['COUNT', 'IDENTITY'] | yes
+12 F2 add a duplicate of R165 (166 records, 154 distinct) | COUNT | pass [] | ['ANCHOR', 'COUNT', 'GROUP'] | yes
+13 F3 restore R096 follows R093 only | DEP | pass [] | ['COUNT', 'DEP'] | yes
+14 F3 remove the antacid producer R093 from R096 | DEP | pass [] | ['COUNT', 'DEP'] | yes
+15 F3 remove the H2RA producer R037 from R096 | DEP | pass [] | ['COUNT', 'DEP'] | yes
+16 F3 add R096 follows R126 (famotidine for aspiration prophylaxis) | DEP | pass [] | ['COUNT', 'DEP'] | yes
+17 F3 R096 depends-on R033 instead of follows | DEP | pass [] | ['COUNT', 'DEP'] | yes
+18 F3 R096 requires antacids and H2RAs given (c1 and c2 and c3) | DEP | pass [] | ['COUNT', 'DEP'] | yes
+19 F3 remove R096's temporal-anchor ambiguity | AMBIG | pass [] | ['AMBIG', 'COUNT'] | yes
+20 F3 claim conditional-follow-up = 13 records (the follows edge count) | COUNT | pass [] | ['COUNT'] | yes
+positive control after faults: checker pass []; semantic problems 0
+RESULT: pass
+exit 0
+positive control (records under test): checker pass []; semantic problems 0
+negative control F1 R020/R021->R018: semantic ['ALT', 'COUNT'] -> caught
+negative control F2 R164->R003: semantic ['COUNT', 'IDENTITY'] -> caught
+negative control F2 R165->R143: semantic ['COUNT', 'IDENTITY'] -> caught
+negative control same-class R081->R080: semantic ['COUNT', 'IDENTITY'] -> caught
+negative control F3 R096->R093 only: semantic ['COUNT', 'DEP'] -> caught
+group-rule targets (r3 matching readings): [('GERD-R156', 'GERD-G22', [])]
+added [] removed []
+changed GERD-R018: ['patterns']
+changed GERD-R020: ['notes', 'relations']
+changed GERD-R021: ['notes', 'relations']
+changed GERD-R030: ['notes', 'patterns', 'relations']
+changed GERD-R037: ['relations']
+changed GERD-R048: ['relations']
+changed GERD-R050: ['relations']
+changed GERD-R052: ['relations']
+changed GERD-R075: ['notes', 'patterns']
+changed GERD-R076: ['notes', 'patterns', 'relations']
+changed GERD-R077: ['notes', 'patterns', 'relations']
+changed GERD-R081: ['notes', 'relations']
+changed GERD-R096: ['notes', 'relations']
+changed GERD-R140: ['notes', 'patterns']
+changed GERD-R141: ['notes', 'patterns', 'relations']
+changed GERD-R164: ['notes', 'relations']
+changed GERD-R165: ['notes', 'relations']
+field statement: 0 changed []
+field source: 0 changed []
+field section: 0 changed []
+field modality: 0 changed []
+field modalityCue: 0 changed []
+field modalitySource: 0 changed []
+field provenance: 0 changed []
+field conditions: 0 changed []
+field logic: 0 changed []
+field ambiguities: 0 changed []
+field group: 0 changed []
+field readingDependentPatterns: 0 changed []
+field actionTiming: 0 changed []
+field other: 0 changed []
+relations about: removed [] added []
+relations alternative-to: removed [('GERD-R020', 'GERD-R018'), ('GERD-R021', 'GERD-R018'), ('GERD-R030', 'GERD-R018'), ('GERD-R076', 'GERD-R075'), ('GERD-R077', 'GERD-R075'), ('GERD-R141', 'GERD-R140')] added [('GERD-R021', 'GERD-R020')]
+relations depends-on: removed [] added []
+relations follows: removed [] added [('GERD-R096', 'GERD-R033'), ('GERD-R096', 'GERD-R037')]
+relations refines: removed [('GERD-R081', 'GERD-R080'), ('GERD-R164', 'GERD-R003'), ('GERD-R165', 'GERD-R143')] added []
+relations restates: removed [] added []
+relations shares-evidence-with: removed [] added []
+pattern changes (record, removed, added): [('GERD-R018', ['alternative-recommendations'], []), ('GERD-R030', ['alternative-recommendations'], []), ('GERD-R075', ['alternative-recommendations'], []), ('GERD-R076', ['alternative-recommendations'], []), ('GERD-R077', ['alternative-recommendations'], []), ('GERD-R140', ['alternative-recommendations'], []), ('GERD-R141', ['alternative-recommendations'], [])]
+oracle: 15 reviewed records, readings equal in order; 11478 assignments compared
+RESULT: pass
+exit 0
+positive control (records under test): checker pass []; semantic problems 20
+    ('ALT', 'missing alternative-to: mg_oxide -> mg_hydroxide')
+    ('DEP', 'missing follows: w4_assess -> cimetidine')
+    ('DEP', 'missing follows: w4_assess -> famotidine')
+    ('ALT', 'unexpected alternative-to: bf_pantoprazole -> bf_omeprazole')
+    ('ALT', 'unexpected alternative-to: mg_hydroxide -> calcium')
+    ('ALT', 'unexpected alternative-to: mg_oxide -> calcium')
+    ('ALT', 'unexpected alternative-to: sed_meperidine -> sed_fentanyl')
+    ('ALT', 'unexpected alternative-to: sed_midazolam -> sed_fentanyl')
+    ('ALT', 'unexpected alternative-to: sucralfate -> calcium')
+    ('IDENTITY', 'unexpected refines: edu_epigastric -> urgent_eval_95')
+    ('IDENTITY', 'unexpected refines: edu_postpartum -> pp_refer')
+    ('IDENTITY', 'unexpected refines: pos_supine -> pos_lateral')
+    ('ALT', 'sucralfate -> calcium: split alternatives without one group')
+    ('ALT', 'mg_hydroxide -> calcium: split alternatives without one group')
+    ('ALT', 'mg_oxide -> calcium: split alternatives without one group')
+    ('IDENTITY', 'GERD-R164 refines GERD-R003: education versus clinical action')
+    ('IDENTITY', 'GERD-R165 refines GERD-R143: education versus clinical action')
+    ('DEP', "4-8 week assessment follows ['w2_antacids']")
+    ('COUNT', "relations {'about': 3, 'alternative-to': 18, 'depends-on': 2, 'follows': 11, 'refines': 22, 'restates': 12, 'shares-evidence-with': 1}")
+    ('COUNT', "patterns {'alternative-recommendations': 27, 'completion-of-earlier-actions': 5, 'conditional-follow-up': 10, 'conjunctions-alternatives': 31, 'dependent-decisions': 2, 'exclusions-contraindications': 12, 'missing-source-information': 3, 'other': 4, 'provider-judgment': 6, 'repeated-assessment': 6, 'required-prerequisites': 1, 'shared-evidence': 2, 'temporal-conditions': 83}")
+negative control F1 R020/R021->R018: semantic ['ALT', 'COUNT', 'DEP', 'IDENTITY'] -> caught
+negative control F2 R164->R003: semantic ['ALT', 'COUNT', 'DEP', 'IDENTITY'] -> caught
+negative control F2 R165->R143: semantic ['ALT', 'COUNT', 'DEP', 'IDENTITY'] -> caught
+negative control same-class R081->R080: semantic ['ALT', 'COUNT', 'DEP', 'IDENTITY'] -> caught
+negative control F3 R096->R093 only: semantic ['ALT', 'COUNT', 'DEP', 'IDENTITY'] -> caught
+group-rule targets (r3 matching readings): [('GERD-R156', 'GERD-G22', [])]
+RESULT: FAIL (1)
+exit 1 (expected 1: the submitted records fail)
+```
+
+The three runs:
+1. **Repaired records.** Pass, with 0 semantic problems before and after the 20 faults. All five negative controls are caught: each original defect on its own (F1, F2 twice, the same-class R081 edge, F3).
+2. **Regression against `0aac47b`.** It reports exactly the 17 changed records predicted in §17.3. Each changed only `relations`, `patterns` or `notes`. In every record, no statement, citation, section, modality, cue, provenance, condition, logic, ambiguity, group, reading-dependent pattern or action timing changed, and coverage and the group declarations are unchanged. On the 15 previously reviewed records (R001–R006, R031, R042, R067, R068, R070, R085, R086, R093, R156), the oracle finds every reading equal to the submission's, in the same order, over 11,478 assignments. This compares baseline to repair. It is not a rerun of the review's 102,294 source-to-record comparisons, which it does not claim to repeat; it shows that those expressions are unchanged.
+3. **Submitted records (`0aac47b` tree).** The locked checker passes, as the review found. The repair verification fails with 20 problems naming F1, F2 and F3, and the block exits 1. So the verification command fails when the defects are present.
+
+**Deliberate faults (direct and substituted).** All 20 run directly on the repaired GERD records. None needed a substitute target.
+
+| # | Area | Target | Mutation | Intended error | Expected checker | Actual checker | Expected semantic | Actual semantic | Detected |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | F1 | R020, R021, R030, R076, R077, R141 | restore the original edges (patterns kept consistent) | unsupported alternatives | pass | pass | ALT | ALT, COUNT | yes |
+| 2 | F1 | R098 | target R112 (G16) instead of R097 (G12) | alternative outside its group | pass | pass | ALT | ALT, COUNT | yes |
+| 3 | F1 | R113 | remove the edge to R112 (and both patterns) | lost legitimate alternative | pass | pass | ALT | ALT, COUNT | yes |
+| 4 | F1 | R149 | target R148 instead of R146 | wrong first alternative | pass | pass | ALT | ALT | yes |
+| 5 | F1 | R029 | alternative-to R018 (shared class/step) | false alternative | pass | pass | ALT | ALT, COUNT | yes |
+| 6 | F1 | R126 | drop the shared labor-and-delivery condition | group loses applicability | fail | fail E-GROUP | GROUP | GROUP, COUNT | yes |
+| 7 | F2 | R164 | refines R003 | education as evaluation | pass | pass | IDENTITY | IDENTITY, COUNT | yes |
+| 8 | F2 | R165 | refines R143 | education as referral | pass | pass | IDENTITY | IDENTITY, COUNT | yes |
+| 9 | F2 | R163 | refines R089 (same topic: alarm symptoms) | education as screening | pass | pass | IDENTITY | IDENTITY, COUNT | yes |
+| 10 | F2 | R151 | refines R089 typed restates | refinement as restatement | pass | pass | IDENTITY | IDENTITY, COUNT | yes |
+| 11 | F2 | R019 | remove refines R018 | lost refinement | pass | pass | IDENTITY | IDENTITY, COUNT | yes |
+| 12 | F2 | R166 (new) | copy of R165 in G24, in source order | wrong record/distinct count (166/154) | pass | pass | COUNT | COUNT, ANCHOR, GROUP | yes |
+| 13 | F3 | R096 | follows R093 only | original antacid-only link | pass | pass | DEP | DEP, COUNT | yes |
+| 14 | F3 | R096 | drop R093 | lost antacid producer | pass | pass | DEP | DEP, COUNT | yes |
+| 15 | F3 | R096 | drop R037 | lost H2RA producer | pass | pass | DEP | DEP, COUNT | yes |
+| 16 | F3 | R096 | also follows R126 (labor famotidine) | unrelated producer | pass | pass | DEP | DEP, COUNT | yes |
+| 17 | F3 | R096 | depends-on R033 instead of follows | wrong relation type | pass | pass | DEP | DEP, COUNT | yes |
+| 18 | F3 | R096 | add earlier-action c2 "antacids", c3 "H2RAs"; logic c1 and c2 and c3 | both therapies required | pass | pass | DEP | DEP (conditions; oracle: four of five situations flip to not applicable) | yes |
+| 19 | F3 | R096 | remove the temporal-anchor ambiguity | anchor silently resolved | pass | pass | AMBIG | AMBIG, COUNT | yes |
+| 20 | F3 | the claimed counts (data unchanged) | claim 13 `conditional-follow-up` records (the edge count) | edges counted as records | pass (data unchanged) | pass | COUNT | COUNT | yes |
+
+Detection means the intended category is reported. The extra `COUNT` entries are consequences of the same mutation (for example a changed relation total), not unrelated structural errors. The checker catches only fault 6, as expected: the other 19 are structurally lawful changes of meaning.
+
+**Required checks** (worktree, before the repair commit):
+
+| Command | Result |
+|---|---|
+| `python3 -I $K/artifacts/K1/check-records.py --corpus-hashes` | 10 OK; RESULT: pass (0 problems) |
+| `python3 -I $K/artifacts/K1/check-records.py --self-test` | self-test: 180/180 controls behaved as intended |
+| `check-records.py` on the GERD, GBS, hyperthyroidism, gestational diabetes and UTI records (separately) | RESULT: pass (0 problems), each |
+| `python3 -I $K/K1b/check-batches.py --controls …/GERD-Pregnancy-Care-Pathway.json` | positive control and all seven negative controls PASS; "controls: all applicable controls behaved as intended" |
+| `python3 $K/K1b/check-batches.py` / `--self-test` / `--lifecycle` | 0 error(s) / all controls passed / all states passed |
+| `python3 $K/check-pack.py` / `--self-test` | 0 error(s) / all controls passed |
+| `node $K/artifacts/K0/check-protected.js` | 450 protected files; 0 problem(s) |
+| `git diff --check`; `bash .github/scripts/ppl-whitespace.sh` | clean; PASS: no whitespace errors |
+| `git diff --quiet 734b5cb -- ` the four other record files, PROTOCOL, schema, checker, K1a, corpus, parent tracker, reviews | no differences |
+
+### 17.9 Deviations, superseded statements, limitations
+
+**Prediction deviations.** None in the records. Two deviations occurred in the verification code before its first passing run:
+- Two anchors at line 355 were ambiguous, because each statement quotes the whole source phrase. They were narrowed to the record's own action.
+- Faults 12 and 20 first broke source/ID order (`E-ID`). Fault 12 was rebuilt in source order. Fault 20 became what the defect is: a claimed count that uses the edge count. The data is unchanged.
+
+The negative-ancestor run first archived only the composition folder, so the checker lacked the corpus. The command now archives `pathway-language`.
+
+**Superseded by repair 1** (the original text is kept):
+- §3: the 27 `alternative-recommendations` and the relation totals.
+- §5: the R081, R164 and R165 rows.
+- §6.2: the alternative-to table, R096's follows rows and conflict 5.
+- §8.1 item 9 and §8.3: wherever they list the removed edges.
+- §11: the original-submission checks.
+- §14: the commands, which were never reproducible (O2).
+- §15: the fault 19 claim (O1).
+
+**Limitations and questions for review.**
+1. **Alternative criterion.** The rule in §17.2 (a disjunction, option wording, a direct comparison, or a shared regimen) is an executor rule applied to §7.13. The protocol does not spell it out.
+  - The judgements closest to the line are the sedation list (311, no edge) and the magnesium pair (143–144, edge on the strength of a shared dosing line).
+  - A reviewer reading 311 or 441 as menus, or calcium/magnesium as "A preferred, B acceptable" through the table at 270–271, would add those edges back. Each needs one relation and one pattern change.
+2. **Cross-entry alternatives without a group.** R037 → R033 and R048, R050 and R052 → R046 are kept, joining separate entries without a common group.
+  - This follows §5.1's wording (one group for alternatives *split* from one construct) and the accepted UTI (R039, R040, R061 ungrouped; R035, R059, R098 across groups) and GBS (R017) records.
+  - If the review holds that every `alternative-to` needs one group, the case is a method limitation and goes to the blocker route. The minimal example is §17.1: R037 into G03 gives `E-GROUP`, and no compliant group spans 179–200.
+  - That would also affect UTI and the GBS pilot. Neither was reopened here.
+3. **R096 producers.** The antacid side keeps the schedule's own antacid action, R093. The H2RA side uses the regimen records R033 and R037, as R042 does. Linking the antacid regimens too (R018, R020, R021) would be an addition the text does not require.
+4. **Group-rule coverage.** The r3 matching-group rule has no target in GERD and stays untested on these records (O1).
+5. **The verifier is the executor's own.** The expected inventory in §17.3 is hand-written from the source. It is not an independent extraction.
+
+No owner decision or D-K1b-n decision is needed. No blocker is submitted.
+
+### 17.10 Handoff
+
+Independent re-review of repair 1 under K1b/REVIEW.md:
+- the F1 criterion and the four cross-entry alternatives (§17.2, §17.4; limitation 2);
+- the removal of the sedation and breastfeeding PPI edges, and of R081 → R080 (same-class findings);
+- the R096 graph (§17.4);
+- the §17.7 block, which reruns from a clean checkout.
+
+K1b.5 stays queued.

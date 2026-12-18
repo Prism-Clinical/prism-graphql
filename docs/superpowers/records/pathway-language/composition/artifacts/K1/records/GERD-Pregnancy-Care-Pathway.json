@@ -1414,9 +1414,7 @@
    "modalityCue": "PREFERRED",
    "provenance": "explicit",
    "conditions": [],
-   "patterns": [
-    "alternative-recommendations"
-   ],
+   "patterns": [],
    "relations": [],
    "notes": "Entry heading 'Calcium-Based Antacids (PREFERRED):' (line 128) carries the cue. Dose, frequency, 'as needed' and the maximum daily dose are parameters of one action (§2). The step heading 'SECOND-LINE' (line 126) is a sequence position, not a §4 cue, and states no condition (no earlier step's failure is named here; the source's escalation conditions are recorded where stated, lines 219, 342-344, 585)."
   },
@@ -1485,14 +1483,9 @@
    "patterns": [
     "alternative-recommendations"
    ],
-   "relations": [
-    {
-     "type": "alternative-to",
-     "target": "GERD-R018"
-    }
-   ],
+   "relations": [],
    "group": "GERD-G02",
-   "notes": "'Agents: Magnesium hydroxide (Milk of Magnesia), magnesium oxide' offers two agents for the same use, with one shared dosing line (§5.1): one record per agent, linked by `alternative-to` to the first alternative of the step (calcium carbonate, line 128), group GERD-G02. Label-and-colon regimen, no cue: instructed."
+   "notes": "'Agents: Magnesium hydroxide (Milk of Magnesia), magnesium oxide' offers two agents for the same use, with one shared dosing line (§5.1): one record per agent, group GERD-G02; magnesium hydroxide, named first, is the first alternative (§7.13 rule (c), artifact §17.2). Repair 1: no `alternative-to` calcium carbonate (line 128): the step heading and the 'PREFERRED' label on that entry do not offer magnesium in its place. Label-and-colon regimen, no cue: instructed."
   },
   {
    "id": "GERD-R021",
@@ -1520,11 +1513,12 @@
    "relations": [
     {
      "type": "alternative-to",
-     "target": "GERD-R018"
+     "target": "GERD-R020",
+     "note": "one 'Agents:' line naming both agents with one shared dosing line (143-144)"
     }
    ],
    "group": "GERD-G02",
-   "notes": "'Agents: Magnesium hydroxide (Milk of Magnesia), magnesium oxide' offers two agents for the same use, with one shared dosing line (§5.1): one record per agent, linked by `alternative-to` to the first alternative of the step (calcium carbonate, line 128), group GERD-G02. Label-and-colon regimen, no cue: instructed."
+   "notes": "'Agents: Magnesium hydroxide (Milk of Magnesia), magnesium oxide' offers two agents for the same use, with one shared dosing line (§5.1): one record per agent, group GERD-G02, linked by `alternative-to` to magnesium hydroxide, named first (§7.13 rule (c), artifact §17.2). Repair 1: retargeted from calcium carbonate (line 128), which the text does not offer as the same choice. Label-and-colon regimen, no cue: instructed."
   },
   {
    "id": "GERD-R022",
@@ -1812,16 +1806,10 @@
     }
    },
    "patterns": [
-    "temporal-conditions",
-    "alternative-recommendations"
+    "temporal-conditions"
    ],
-   "relations": [
-    {
-     "type": "alternative-to",
-     "target": "GERD-R018"
-    }
-   ],
-   "notes": "Label-and-colon regimen, no cue: instructed. A second-line agent of the same step as calcium carbonate (heading 126), linked as an alternative."
+   "relations": [],
+   "notes": "Label-and-colon regimen, no cue: instructed. A second-line agent of the same step as calcium carbonate (heading 126). Repair 1: not an alternative to it; a shared step heading does not offer one agent for the other (artifact §17.2)."
   },
   {
    "id": "GERD-R031",
@@ -2065,7 +2053,8 @@
    "relations": [
     {
      "type": "alternative-to",
-     "target": "GERD-R033"
+     "target": "GERD-R033",
+     "note": "'Safe option' (196) and 'Famotidine preferred due to fewer drug interactions' (200) offer cimetidine for the same use as famotidine; separate entries, so no group spans them (artifact §17.2)"
     }
    ],
    "notes": "Two dosing schedules of one agent are alternative parameter values of one action (§5.1; as the accepted UTI R040)."
@@ -2414,7 +2403,8 @@
    "relations": [
     {
      "type": "alternative-to",
-     "target": "GERD-R046"
+     "target": "GERD-R046",
+     "note": "'Preferred Agents:' (234) offers four PPI regimens for one use, compared as substitutes at 242, 247, 252 ('safe option') and 257; separate entries, so no group spans them (artifact §17.2)"
     }
    ],
    "group": "GERD-G06",
@@ -2483,7 +2473,8 @@
    "relations": [
     {
      "type": "alternative-to",
-     "target": "GERD-R046"
+     "target": "GERD-R046",
+     "note": "'Preferred Agents:' (234) offers four PPI regimens for one use, compared as substitutes at 242, 247, 252 ('safe option') and 257; separate entries, so no group spans them (artifact §17.2)"
     }
    ],
    "modalitySource": {
@@ -2545,7 +2536,8 @@
    "relations": [
     {
      "type": "alternative-to",
-     "target": "GERD-R046"
+     "target": "GERD-R046",
+     "note": "'Preferred Agents:' (234) offers four PPI regimens for one use, compared as substitutes at 242, 247, 252 ('safe option') and 257; separate entries, so no group spans them (artifact §17.2)"
     }
    ],
    "modalitySource": {
@@ -3666,9 +3658,7 @@
    "modalityCue": "Preferred",
    "provenance": "interpretation",
    "conditions": [],
-   "patterns": [
-    "alternative-recommendations"
-   ],
+   "patterns": [],
    "relations": [],
    "group": "GERD-G08",
    "modalitySource": {
@@ -3678,7 +3668,7 @@
     ],
     "excerpt": "Preferred agents:"
    },
-   "notes": "The action's object, endoscopy, is supplied by the heading 'Endoscopy in Pregnancy (ASGE Guidelines):' (line 294). That heading is followed directly by the heading at line 296, and the source marks no level difference between them (same indentation, no numbering or underline; the banner at 284 is the only underlined level), so by §5.3 its scope ends there. The object is carried to this record by position, so the record's provenance is `interpretation` (§11). Line 311 lists three preferred agents: one record per alternative (§5.1), group GERD-G08."
+   "notes": "The action's object, endoscopy, is supplied by the heading 'Endoscopy in Pregnancy (ASGE Guidelines):' (line 294). That heading is followed directly by the heading at line 296, and the source marks no level difference between them (same indentation, no numbering or underline; the banner at 284 is the only underlined level), so by §5.3 its scope ends there. The object is carried to this record by position, so the record's provenance is `interpretation` (§11). Line 311 lists three preferred agents: one record per agent (§5.1), group GERD-G08. Repair 1: no `alternative-to`; the list has no 'or', option wording or per-agent regimen, so the text does not say one agent suffices (artifact §17.2)."
   },
   {
    "id": "GERD-R076",
@@ -3700,15 +3690,8 @@
    "modalityCue": "Preferred",
    "provenance": "interpretation",
    "conditions": [],
-   "patterns": [
-    "alternative-recommendations"
-   ],
-   "relations": [
-    {
-     "type": "alternative-to",
-     "target": "GERD-R075"
-    }
-   ],
+   "patterns": [],
+   "relations": [],
    "group": "GERD-G08",
    "modalitySource": {
     "lines": [
@@ -3717,7 +3700,7 @@
     ],
     "excerpt": "Preferred agents:"
    },
-   "notes": "The action's object, endoscopy, is supplied by the heading 'Endoscopy in Pregnancy (ASGE Guidelines):' (line 294). That heading is followed directly by the heading at line 296, and the source marks no level difference between them (same indentation, no numbering or underline; the banner at 284 is the only underlined level), so by §5.3 its scope ends there. The object is carried to this record by position, so the record's provenance is `interpretation` (§11). Line 311 lists three preferred agents: one record per alternative (§5.1), group GERD-G08."
+   "notes": "The action's object, endoscopy, is supplied by the heading 'Endoscopy in Pregnancy (ASGE Guidelines):' (line 294). That heading is followed directly by the heading at line 296, and the source marks no level difference between them (same indentation, no numbering or underline; the banner at 284 is the only underlined level), so by §5.3 its scope ends there. The object is carried to this record by position, so the record's provenance is `interpretation` (§11). Line 311 lists three preferred agents: one record per agent (§5.1), group GERD-G08. Repair 1: no `alternative-to`; the list has no 'or', option wording or per-agent regimen, so the text does not say one agent suffices (artifact §17.2)."
   },
   {
    "id": "GERD-R077",
@@ -3739,15 +3722,8 @@
    "modalityCue": "Preferred",
    "provenance": "interpretation",
    "conditions": [],
-   "patterns": [
-    "alternative-recommendations"
-   ],
-   "relations": [
-    {
-     "type": "alternative-to",
-     "target": "GERD-R075"
-    }
-   ],
+   "patterns": [],
+   "relations": [],
    "group": "GERD-G08",
    "modalitySource": {
     "lines": [
@@ -3756,7 +3732,7 @@
     ],
     "excerpt": "Preferred agents:"
    },
-   "notes": "The action's object, endoscopy, is supplied by the heading 'Endoscopy in Pregnancy (ASGE Guidelines):' (line 294). That heading is followed directly by the heading at line 296, and the source marks no level difference between them (same indentation, no numbering or underline; the banner at 284 is the only underlined level), so by §5.3 its scope ends there. The object is carried to this record by position, so the record's provenance is `interpretation` (§11). Line 311 lists three preferred agents: one record per alternative (§5.1), group GERD-G08."
+   "notes": "The action's object, endoscopy, is supplied by the heading 'Endoscopy in Pregnancy (ASGE Guidelines):' (line 294). That heading is followed directly by the heading at line 296, and the source marks no level difference between them (same indentation, no numbering or underline; the banner at 284 is the only underlined level), so by §5.3 its scope ends there. The object is carried to this record by position, so the record's provenance is `interpretation` (§11). Line 311 lists three preferred agents: one record per agent (§5.1), group GERD-G08. Repair 1: no `alternative-to`; the list has no 'or', option wording or per-agent regimen, so the text does not say one agent suffices (artifact §17.2)."
   },
   {
    "id": "GERD-R078",
@@ -3902,15 +3878,9 @@
     "exclusions-contraindications",
     "temporal-conditions"
    ],
-   "relations": [
-    {
-     "type": "refines",
-     "target": "GERD-R080",
-     "note": "adds the position to avoid after 20 weeks"
-    }
-   ],
+   "relations": [],
    "group": "GERD-G09",
-   "notes": "The action's object, endoscopy, is supplied by the heading 'Endoscopy in Pregnancy (ASGE Guidelines):' (line 294). That heading is followed directly by the heading at line 296, and the source marks no level difference between them (same indentation, no numbering or underline; the banner at 284 is the only underlined level), so by §5.3 its scope ends there. The object is carried to this record by position, so the record's provenance is `interpretation` (§11)."
+   "notes": "The action's object, endoscopy, is supplied by the heading 'Endoscopy in Pregnancy (ASGE Guidelines):' (line 294). That heading is followed directly by the heading at line 296, and the source marks no level difference between them (same indentation, no numbering or underline; the banner at 284 is the only underlined level), so by §5.3 its scope ends there. The object is carried to this record by position, so the record's provenance is `interpretation` (§11). Repair 1: no `refines` R080; avoiding the supine position is a different action from placing the patient in left lateral decubitus (artifact §17.3)."
   },
   {
    "id": "GERD-R082",
@@ -4826,6 +4796,16 @@
      "type": "follows",
      "target": "GERD-R093",
      "note": "assesses the response to the antacids added at 2-4 weeks"
+    },
+    {
+     "type": "follows",
+     "target": "GERD-R033",
+     "note": "assesses the response to the H2RAs ('antacids/H2RAs'); famotidine regimen, as R042"
+    },
+    {
+     "type": "follows",
+     "target": "GERD-R037",
+     "note": "assesses the response to the H2RAs ('antacids/H2RAs'); cimetidine regimen, as R042"
     }
    ],
    "group": "GERD-G12",
@@ -4846,7 +4826,7 @@
      ]
     }
    ],
-   "notes": "Cell of the follow-up schedule table (lines 337-351, columns Timepoint | Assessment Focus | Actions). Each assessment and action is its own record under its row's time point (§5.3 tables, §5.1); the row is one group. No cue: instructed (statement of practice). 'antacids/H2RAs' names the therapy whose response is assessed (one assessment)."
+   "notes": "Cell of the follow-up schedule table (lines 337-351, columns Timepoint | Assessment Focus | Actions). Each assessment and action is its own record under its row's time point (§5.3 tables, §5.1); the row is one group. No cue: instructed (statement of practice). 'antacids/H2RAs' names the therapy whose response is assessed (one assessment). Repair 1: it follows each producer the text names (the antacids added at 342 and the two H2RA regimens), as independent links; no condition requires either therapy, and the slash does not change whether the assessment exists."
   },
   {
    "id": "GERD-R097",
@@ -7258,8 +7238,7 @@
    "logic": "c1 and c2",
    "patterns": [
     "conjunctions-alternatives",
-    "temporal-conditions",
-    "alternative-recommendations"
+    "temporal-conditions"
    ],
    "relations": [],
    "group": "GERD-G20",
@@ -7270,7 +7249,7 @@
     ],
     "excerpt": "Preferred Agent(s)"
    },
-   "notes": "The banner 'POSTPARTUM MANAGEMENT' (line 409) is underlined, a higher heading level than the plain headings beneath it (§5.3 underline style), so its condition 'postpartum' is inherited by every requirement down to the next banner (line 460). Row of the 'Breastfeeding Medication Safety' table (lines 437-441): the column header 'Preferred Agent(s)' carries the cue (§4, a column header as cue). The heading 'Breastfeeding' states the applicability. Group GERD-G20; the 'Safety Notes' column is evidence. Two agents in one cell: one record each (§5.1)."
+   "notes": "The banner 'POSTPARTUM MANAGEMENT' (line 409) is underlined, a higher heading level than the plain headings beneath it (§5.3 underline style), so its condition 'postpartum' is inherited by every requirement down to the next banner (line 460). Row of the 'Breastfeeding Medication Safety' table (lines 437-441): the column header 'Preferred Agent(s)' carries the cue (§4, a column header as cue). The heading 'Breastfeeding' states the applicability. Group GERD-G20; the 'Safety Notes' column is evidence. Two agents in one cell: one record each (§5.1). Repair 1: no `alternative-to`; the cell names two preferred agents with no 'or', option wording or shared regimen (artifact §17.2)."
   },
   {
    "id": "GERD-R141",
@@ -7326,15 +7305,9 @@
    "logic": "c1 and c2",
    "patterns": [
     "conjunctions-alternatives",
-    "temporal-conditions",
-    "alternative-recommendations"
+    "temporal-conditions"
    ],
-   "relations": [
-    {
-     "type": "alternative-to",
-     "target": "GERD-R140"
-    }
-   ],
+   "relations": [],
    "group": "GERD-G20",
    "modalitySource": {
     "lines": [
@@ -7343,7 +7316,7 @@
     ],
     "excerpt": "Preferred Agent(s)"
    },
-   "notes": "The banner 'POSTPARTUM MANAGEMENT' (line 409) is underlined, a higher heading level than the plain headings beneath it (§5.3 underline style), so its condition 'postpartum' is inherited by every requirement down to the next banner (line 460). Row of the 'Breastfeeding Medication Safety' table (lines 437-441): the column header 'Preferred Agent(s)' carries the cue (§4, a column header as cue). The heading 'Breastfeeding' states the applicability. Group GERD-G20; the 'Safety Notes' column is evidence."
+   "notes": "The banner 'POSTPARTUM MANAGEMENT' (line 409) is underlined, a higher heading level than the plain headings beneath it (§5.3 underline style), so its condition 'postpartum' is inherited by every requirement down to the next banner (line 460). Row of the 'Breastfeeding Medication Safety' table (lines 437-441): the column header 'Preferred Agent(s)' carries the cue (§4, a column header as cue). The heading 'Breastfeeding' states the applicability. Group GERD-G20; the 'Safety Notes' column is evidence. Repair 1: no `alternative-to` R140 (artifact §17.2)."
   },
   {
    "id": "GERD-R142",
@@ -8398,15 +8371,9 @@
    "provenance": "explicit",
    "conditions": [],
    "patterns": [],
-   "relations": [
-    {
-     "type": "refines",
-     "target": "GERD-R003",
-     "note": "education content on the urgent evaluation of line 95, without 'new-onset GERD symptoms'"
-    }
-   ],
+   "relations": [],
    "group": "GERD-G24",
-   "notes": "Item of 'Patient Education Points:' (line 595). The heading makes every item content of patient education: the record's action is to educate the patient on this point (as the accepted UTI R110-R117), group GERD-G24."
+   "notes": "Item of 'Patient Education Points:' (line 595). The heading makes every item content of patient education: the record's action is to educate the patient on this point (as the accepted UTI R110-R117), group GERD-G24. Repair 1: no `refines` R003; educating the patient that this pain needs urgent evaluation does not perform the evaluation (line 95, which also requires new-onset GERD symptoms). The comparison is kept in artifact §17.4."
   },
   {
    "id": "GERD-R165",
@@ -8429,15 +8396,9 @@
    "provenance": "explicit",
    "conditions": [],
    "patterns": [],
-   "relations": [
-    {
-     "type": "refines",
-     "target": "GERD-R143",
-     "note": "education content on follow-up for persisting postpartum symptoms"
-    }
-   ],
+   "relations": [],
    "group": "GERD-G24",
-   "notes": "Item of 'Patient Education Points:' (line 595). The heading makes every item content of patient education: the record's action is to educate the patient on this point (as the accepted UTI R110-R117), group GERD-G24."
+   "notes": "Item of 'Patient Education Points:' (line 595). The heading makes every item content of patient education: the record's action is to educate the patient on this point (as the accepted UTI R110-R117), group GERD-G24. Repair 1: no `refines` R143; educating the patient about postpartum follow-up does not make the referral of line 448. The comparison is kept in artifact §17.4."
   }
  ]
 }
