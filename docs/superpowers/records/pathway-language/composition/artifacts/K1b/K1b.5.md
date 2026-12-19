@@ -3212,7 +3212,7 @@ main()
 Output of the run above on the repaired records. It covers:
 - the positive control;
 - the 3 negative controls;
-- the 8 verifier failure controls;
+- the 9 verifier failure-control runs (six categories; control 3 has three cases: a missing checker, a checker whose exit status contradicts its RESULT line, and a checker with no RESULT line);
 - all 51 faults: 26 original, which keep their targets and purpose, plus 25 for the repair, each with the checker result, the semantic categories and the evidence;
 - the positive control after the faults;
 - the original-records mode.
