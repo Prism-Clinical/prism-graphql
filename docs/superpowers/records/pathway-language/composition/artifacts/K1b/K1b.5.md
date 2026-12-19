@@ -1607,3 +1607,336 @@ main()
 - No Node package suite: documentation-only (Composition EXECUTE §5).
 - No clinical validation of content: out of scope.
 - The K1a compatibility scripts are historical and were not used as current checks.
+
+## 22. Repair 1 (2026-12-19)
+
+Assignment: [independent review](../../reviews/K1b/K1b.5.md) of `6018c78`, verdict changes-requested, F1–F4. Repair claim `d98c40d` at base `3991c3e`. This section is appended; §§1–21 are the original submission and stay as submitted, except for the status lines in the header. §13 is unchanged byte for byte. Where §22 supersedes an earlier claim, §22.6 lists it.
+
+Sections 22.1–22.5 are the **source-derived repair expectations**. They were committed before any record changed, and the records were then repaired to them. Later subsections report the changes, the verification and the faults.
+
+### 22.1 Reproduction against the submitted records (`6018c78`)
+
+These were run on temporary copies with the accepted oracle (`artifacts/K1a/logic_oracle.py`), the locked checker and the original §20 verifier, extracted byte-identical from `6018c78`. Output:
+
+```
+F1 (oracle, population satisfied)
+  R146 logic 'c1 and not c2' / R147 logic '(c1 and not c2) and c3'; presenting later=False: fixed=True at-diagnosis=False
+  R146 logic 'c1 and not c2' / R147 logic '(c1 and not c2) and c3'; presenting later=True: fixed=True at-diagnosis=True
+  R148 logic 'c1 and not c2' / R149 logic '(c1 and not c2) and c3'; presenting later=False: fixed=True at-diagnosis=False
+  R148 logic 'c1 and not c2' / R149 logic '(c1 and not c2) and c3'; presenting later=True: fixed=True at-diagnosis=True
+  R150 logic 'c1 and c2 and c3' / R151 logic '(c1 and c2 and c3) and c4'; presenting later=False: fixed=True at-diagnosis=False
+  R150 logic 'c1 and c2 and c3' / R151 logic '(c1 and c2 and c3) and c4'; presenting later=True: fixed=True at-diagnosis=True
+F2 CDS #3: discontinue the ACE inhibitor or ARB immediately (medication discontinuation alert). | timing IMMEDIATE | refines ['R056', 'R060']
+F3 [('conflicts-with', 'R122')] R241 modality permitted judgment ['clinician consideration'] | R122 modality instructed every 3-4 weeks beginning at 28-32 weeks
+F4 [('refines', 'R034', 'the target of the same treatment')]
+unchanged: checker exit 0 RESULT: pass (0 problems); original verifier exit 0; problems []
+A R236 'immediately' -> 'at the next visit' (statement + actionTiming): checker exit 0 RESULT: pass (0 problems); original verifier exit 0; problems []
+B R112 statement drops 'individualized': checker exit 0 RESULT: pass (0 problems); original verifier exit 0; problems []
+F4 corrected (R035 refines R034 removed): checker exit 0 RESULT: pass (0 problems); original verifier exit 1; problems ["('IDENTITY', 'missing refines goal -> thr')", '(\'COUNT\', "relations {\'about\': 17, \'alternative-to\': 15, \'conflicts-with\': 3, \'depends-on\': 320, \'follows\': 12, \'refines\': 110}")']
+F3 corrected (R241 conflicts-with R122 removed): checker exit 1 RESULT: fail (2 problems); original verifier exit 1; problems ['(\'CONFLICT\', "missing (\'conflicts-with\', \'cds4_us\', \'gus322\')")', '(\'COUNT\', "relations {\'about\': 17, \'alternative-to\': 15, \'conflicts-with\': 2, \'depends-on\': 320, \'follows\': 12, \'refines\': 111}")']
+```
+
+| | F1 | F2 | F3 | F4 |
+|---|---|---|---|---|
+| Source | 348–350 "37 0/7 weeks (or at diagnosis if presenting later)", "34 0/7 weeks (or …)" | 594 "ACTION: IMMEDIATE medication discontinuation alert; switch to labetalol or nifedipine; counsel patient on fetal risks"; compare 201, 207 | 599 "consider biweekly growth ultrasounds (CPT 76816)"; 322 "Growth ultrasounds every 3-4 weeks beginning at 28-32 weeks" | 142 "TREATMENT INITIATION THRESHOLD: ≥140/90 mmHg"; 143 "TREATMENT GOAL: <140/90 mmHg" |
+| Records | R146/R147 (G22), R148/R149 (G23), R150/R151 (G24) | R236 → refines R056, R060 | R241 conflicts-with R122 | R035 refines R034 |
+| Provisions | §2, §5.1 rule 1 (branch conditions; "otherwise" as negation, `interpretation` when identified by position), §6.1 (role and polarity), §6.4, L5 | §2 (one action; program-level statements not records), §4, §8.1 (refines = same action), §10 F6 of this artifact, L3 | §4 (consider = permitted with judgment), §7.14 (literal incompatibility; exclude what a single course satisfies) | §8.1–8.2 (refines = same action) |
+| Submitted | the fixed-time record has only the population guard (`c1 and not c2`; `c1 and c2 and c3`), and its statement drops the branch | the statement directs "discontinue … immediately", with refines to the two body discontinuations | definitive `conflicts-with`; `conflicting-recommendations` on both endpoints | refines, note "the target of the same treatment" |
+| Expected | the population holds and the patient presents later: only the at-diagnosis branch applies | the alert is not a discontinuation, and no body action is supplied to it | no definitive conflict: considering and declining keeps 3–4 weeks, which satisfies both | no refines: a goal is not an initiation decision |
+| Actual | (true, true) on all three pairs (above) | as submitted | as submitted | as submitted |
+| Why the checker accepted it | the logic is well formed, and a missing branch condition is a meaning question | statements and relations are not compared with action identity | conflicts need only both endpoints' patterns | refines endpoints need only source order |
+| Why §20 missed or enforced it | no truth case on 348–350; TIMING checked only `37 0/7 weeks` | anchors match words, not action identity; no relation check on R236 | §20 **enforced** the edge (CONFLICTS inventory) | §20 **enforced** the edge (REFINES_REQUIRED) |
+
+Counterexamples from the review, reproduced (output above):
+- **A.** Changing R236's "immediately" to "at the next visit", in both the statement and `actionTiming`, passes the checker (exit 0) and the original §20 (exit 0, no problem).
+- **B.** Removing "individualized, " from R112's statement passes both.
+
+Removing only the F4 edge fails §20 with "missing refines goal -> thr". Removing only the F3 edge fails §20 with "missing ('conflicts-with', 'cds4_us', 'gus322')", and fails the checker because the endpoint patterns are stale. So for F3 and F4 the original verifier enforced the defect.
+
+### 22.2 Repair expectations
+
+**RE1 (F1), lines 348–350.** Each fixed-time record (R146, R148, R150) gains one condition:
+
+| Field | Value |
+|---|---|
+| text | "presenting later than 37 0/7 weeks" (R146, R148) / "presenting later than 34 0/7 weeks" (R150) |
+| role | `exclusion`, negated in logic |
+| scope / temporal | `point-of-care`, `temporal: true` |
+| provenance | `interpretation` |
+| citation | 348/349/350 "if presenting later" |
+
+Logic becomes `(c1 and not c2) and not c3` (R146, R148) and `(c1 and c2 and c3) and not c4` (R150).
+
+- **Why `not`.** The parenthesis makes the stated timing the default and "if presenting later" the case that replaces it. This is §5.1 rule 1's branch structure: the other branch takes the negation, with `interpretation` provenance because the negated item is identified by position, not written as "unless". The §6.1 table maps "do A unless X" to an exclusion with `not X`.
+- **Why "later than" the row's timing.** The anchor is the row's own timing, interpreted as before (§6.4). It is now stated in the condition text of both members, so the boundary is checkable. "Later" is strict: presenting exactly at the stated timing selects the stated timing.
+- **The branch records.** R147, R149 and R151 keep role `indication` and positive polarity, with the same condition text.
+- **Statements.** The fixed-time statements name the qualification: "…, when not presenting later than 37 0/7 weeks: 37 0/7 weeks ('37 0/7 weeks (or at diagnosis if presenting later)')." The branch statements keep "at diagnosis if presenting later" and name the bound.
+- **Unchanged.** Groups G22–G24 and their shared conditions (the population), and the refines edges R147→R146, R149→R148 and R151→R150: same delivery, changed condition and timing. No relation stands in for the condition.
+
+Expected matrix, the same for each pair:
+
+| Population | Presentation | Fixed-time | At-diagnosis |
+|---|---|---|---|
+| holds | before the stated timing (36 6/7; 33 6/7) | applies | — |
+| holds | exactly at it (37 0/7; 34 0/7) | applies | — |
+| holds | after it (37 1/7; 34 1/7) | — | applies |
+| does not hold (each population condition toggled) | any | — | — |
+| holds | unknown | undetermined | undetermined |
+
+The oracle is two-valued. The unknown row is checked by enumerating both completions of the unknown condition: each record must be true in one completion and false in the other, so neither record settles the question. The structure is checked separately: the condition is the positive finding, with no "unknown" or "not presenting later" wording as a positive condition. No three-valued evaluation is claimed.
+
+**Same-class audit (conditional timing alternatives, overrides, exceptions, fallbacks).** Only 348–350 put an override ("or … if …") inside one instruction. The other candidates:
+
+| Line | Text | Why it is not this defect |
+|---|---|---|
+| 277 | "At least twice weekly; daily if inpatient" (R095/R100) | additive: daily satisfies "at least twice weekly" |
+| 311 | "Daily NST; consider continuous monitoring if inpatient" (R117/R118) | additive permission |
+| 331 | "Weekly Doppler initially; may extend to every 2-4 weeks if stable" (R125/R126) | the extension is a permission ("may"); "initially" is kept in R125 |
+| 323 | "If fetal growth restriction diagnosed: Increase frequency to every 2-4 weeks" (R123) vs 322 (R122) | a separate bullet, so §5.1 rule 6 forbids carrying `not FGR` into R122; every 3 weeks satisfies both texts; linked by `follows` and reported as F-FGR (§10) |
+| 334 | "if ≥32-34 weeks; if previable or early preterm, individualize with MFM" (R137/R138) | both branches carry their own explicit condition; the gap between them is omission R139 |
+| 598 | "reaches 32 weeks gestation (or earlier based on control status)" | one trigger condition kept verbatim, not two actions |
+| 45, 283 | "unless antihypertensive therapy initiated before this time", "if not present at baseline" | already an earlier-action condition (R010) and a negated exclusion (R105) |
+| 164, 192 | "acceptable only for acute severe hypertension", "may continue if already established" | already a prerequisite (R044) and an indication (R054) |
+
+No further record changes.
+
+**RE2 (F2), line 594.**
+- **Exclusion.** R236 is excluded and its id retired; the schema allows gaps and never reuses retired ids. "IMMEDIATE medication discontinuation alert" is the alert itself: what CDS Alert #3 shows when its trigger holds. This artifact already leaves alert firing unrecorded (§10 F6: "That a CDS alert fires is not recorded; only its ACTION items are"). PROTOCOL §2 likewise leaves program-level implementation statements unrecorded. The item names neither a care action nor who performs it. Recording it as "discontinue" supplied the body actions at 201/207, which 594 does not state.
+- **What stays.** Line 594 stays analyzed. Its two care actions stay recorded: R237/R238 ("switch to labetalol or nifedipine", alternatives) and R239 ("counsel patient on fetal risks"). All three keep their trigger ("Pregnant patient prescribed ACE inhibitor or ARB") and get no new relation.
+- **Body records.** R056 and R060 ("DISCONTINUE IMMEDIATELY upon pregnancy confirmation") are unchanged, with `actionTiming` "IMMEDIATELY".
+- **Relations and group.** The refines R236→R056 and R236→R060 go with R236. G38 keeps 3 members.
+- **Rejected alternative.** A record "issue an IMMEDIATE medication discontinuation alert" was considered. It would record alert firing for one alert only, contrary to F6. It is listed for challenge in §22.12.
+
+**Same-class audit (alerts, orders, scheduling, referrals, education, counselling, discussion, recommendations, monitoring, consideration).** Every record whose excerpt carries such a verb was compared with its statement: 46 records (R002 … R244). Three apparent mismatches are citation spans that cover a neighbour's words:
+- R029 "higher-order";
+- R070, whose span includes R071's sublingual sentence;
+- R076, whose span includes R077's education sentence.
+
+Each statement keeps its own verb: "order" (R231, R240), "schedule" (R242), "provide … instructions" (R243), "prescribe … if needed" (R244), "educate" (R077, R232), "counsel" (R239), "discuss" (R217), "document" (R218), "communicated" (R219), "monitor" (R229) and "consider" (R024, R026, R118, R129, R131, R132, R216, R241; all `permitted` with a judgment condition). Only R236 converted one action into another. No record converts an order into administered treatment, a recommendation into completed care, education into an intervention, scheduling into an attended visit, or consideration into an unconditional action.
+
+**RE3 (F3) and the conflict audit.** For each candidate pair, the seven questions are:
+1. Are the actions or classes comparable?
+2. Can the populations or conditions overlap?
+3. Can the timing overlap?
+4. Do both apply in the same reading?
+5. What are the two modalities?
+6. Can one course satisfy both?
+7. Does the source resolve which governs?
+
+| Pair | 1 | 2 | 3 | 4 | 5 | 6 | 7 | Decision |
+|---|---|---|---|---|---|---|---|---|
+| R005 ↔ R004 | yes: "MILD (NON-SEVERE)" vs "SEVERE", explicitly opposed classes | yes: SBP 150 and DBP 112 satisfies "SBP 140-159" and "DBP ≥110" | n/a (classification) | yes: both literal, no ambiguity | definitional / definitional | no: one reading cannot be both non-severe and severe | no | **keep** |
+| R240 ↔ R108 | yes: NST frequency | yes: chronic HTN, well-controlled, no medications, no NST orders placed | yes: R108 starts 32–34 weeks; R240 at 32 weeks | yes: R240 has one reading; at 32 weeks its trigger holds under any reading of "(or earlier …)" | instructed / instructed | no: on row 307's NST branch, NST cannot be both weekly and twice weekly | no | **keep**, on R108 only |
+| R241 ↔ R122 | yes: growth-ultrasound interval | yes | yes: 32 weeks and beyond | yes, in both "biweekly" readings | permitted with judgment ("consider") / instructed | **yes**: consider, decline, keep every 3–4 weeks | — | **remove** |
+| R165 ↔ R074 (F-NORM) | yes | yes | yes | only if "<140/90" counts as "normalizing" | instructed / prohibited | yes under the other reading | no | reported (reading-dependent) |
+| R137 (F-REDV) | — | single clause | — | — | — | — | — | not a pair |
+| R154 ↔ R138 (F-REDV2) | yes | yes | yes | yes | instructed / instructed | yes: MFM individualization can conclude in delivery | — | reported |
+| R123 ↔ R122 (F-FGR) | yes | yes | yes | yes | instructed / instructed | yes: every 3 weeks | — | reported |
+| R183 ↔ R003 (F-RECLASS) | no: evaluation vs classification bound | — | — | — | — | — | — | reported |
+| R201 ↔ R055 (F-ACE) | yes | no: postpartum vs 2nd/3rd trimester | no | — | permitted / prohibited | yes | — | reported |
+| R034 (F-BP) | — | single record | — | — | — | — | — | not a pair |
+| R240 ↔ R110, R112 (308, 309) | yes | yes | yes | yes | instructed / instructed | yes: "once to twice weekly" / "twice weekly" include twice weekly | — | none |
+| R241 ↔ R123 | yes | yes (FGR) | yes | yes | permitted / instructed | yes: every two weeks is within 2–4 weeks; declining is allowed | — | none |
+| R184 ↔ R034 | yes: initiation threshold | R034 states no period; R184 is postpartum | yes | yes | instructed / recommended | yes: R184 does not prohibit treating below 150/100 | — | reported (new, §22.12) |
+
+R240 ↔ R108 detail:
+- The conflict is with the NST alternative R108 only. The BPP alternative R109 prescribes weekly BPP, not weekly NST, and carries no conflict.
+- A course that takes row 307's BPP branch avoids R108. The conflict is about the two records, not the row as a whole; this is listed for challenge in §22.12.
+- No definitive conflict is added.
+
+Changes for R241 ↔ R122:
+- Remove the edge and `conflicting-recommendations` from both endpoints.
+- Keep both "biweekly" readings.
+- Reword R241's ambiguity to say that both readings differ from "every 3-4 weeks" and that "consider" leaves the choice open, so no conflict is recorded (§7.14).
+
+Definitive conflicts drop from 3 to 2. `conflicting-recommendations` drops from 6 to 4 records.
+
+**RE4 (F4) and the full refines audit (111 edges).**
+- Remove R035→R034. R034 says when to start; R035 says what to reach.
+- Keep goal→goal: R185→R035 (postpartum/long-term goal) and R235→R035 (CDS #2 goal).
+- Keep initiation→initiation: R184→R034 (postpartum threshold) and R233/R234→R034 (CDS #2 "initiate or titrate" at the same threshold, with the agent named).
+
+The table in §22.3 classes every submitted edge by the action and object both endpoints share. Eleven edges are removed:
+- F4.
+- R186, R187, R189, R192, R193, R194, R195 and R196 to R040, R036, R064, R055 (×3), R059 and R046. Each breastfeeding-table cell rates lactation compatibility (safe/caution/avoid) for a breastfeeding patient. Its target is a pregnancy dosing regimen or a fetal contraindication. Only the agent's name links them.
+- R236→R056 and R236→R060 (RE2).
+
+Retained edges in the classes the assignment names, with the reason:
+- **Titration vs regimen (TITR).** R036/R040/R046/R048 state the agent's start and maximum dose. The titration lines (R037, R041, R047, R049) state the step between them, for the same regimen.
+- **Formulation vs administration (FORM).** R039 and R050 state the IV product *for acute use*. R068 and R069 give the regimen of that same use. R044 and R045 are the IR formulation's restricted use, and R070 its acute regimen.
+- **Admission vs considered admission (ADM).** R134 (REDV "Hospitalization required") refines R131 (AEDV "strongly consider admission"): the same action with a different finding and modality.
+- **Ordering and scheduling (NSTCDS, VISIT, ASP R231).** These are kept as the plan-level means of providing the target care. This is not an alert: an order or a schedule directs that the care happen. R240's conflict with R108 relies on the same comparability. Listed for challenge.
+- **R201→R055 (ACEPP).** Kept because line 443 itself sets postpartum use against the pregnancy contraindication ("safe postpartum but were contraindicated during pregnancy").
+- **R200→R192 (ENAL).** The same choice of enalapril as the ACE inhibitor.
+- **Laboratory rows (LAB).** Kept as the same test. "CBC with platelets" and "CBC with differential" are both a complete blood count.
+
+Restatement review:
+- No later occurrence is fully covered.
+- R237/R238 vs R057/R058: different trigger.
+- R235 vs R035: different modality, instructed vs recommended.
+- R168/R169 vs R068/R069: labor condition added.
+- R100–R104 vs R095–R099: different frequency.
+- R242 vs R175: different modality.
+
+Zero `restates` stands. Refines: 111 → 100.
+
+### 22.3 Refines audit (all 111 submitted edges)
+
+Classes are assigned by hand from the source lines. Each class gives the action and object both endpoints share, and what the later record changes. "remove" marks the 11 edges that share no action.
+
+| # | Edge (from → to, first lines) | Class | Shared action and object | What changes | Decision |
+|---|---|---|---|---|---|
+| 1 | R002 (14) → R001 (7) | DEF | the same classification (chronic hypertension / superimposed preeclampsia) | adds or restates criteria, a route or one criterion | retain |
+| 2 | R003 (14) → R002 (14) | DEF | the same classification (chronic hypertension / superimposed preeclampsia) | adds or restates criteria, a route or one criterion | retain |
+| 3 | R006 (23) → R001 (7) | DEF | the same classification (chronic hypertension / superimposed preeclampsia) | adds or restates criteria, a route or one criterion | retain |
+| 4 | R030 (111) → R029 (103) | ASP | aspirin prophylaxis for preeclampsia (prescribe/order aspirin) | risk-factor combination, dose, timing or trigger | retain |
+| 5 | R031 (122) → R029 (103) | ASP | aspirin prophylaxis for preeclampsia (prescribe/order aspirin) | risk-factor combination, dose, timing or trigger | retain |
+| 6 | R033 (134) → R029 (103) | ASP | aspirin prophylaxis for preeclampsia (prescribe/order aspirin) | risk-factor combination, dose, timing or trigger | retain |
+| 7 | R035 (143) → R034 (142) | X-F4 | none: initiation threshold vs treatment goal | different decisions (when to start vs what to reach) | **remove** |
+| 8 | R037 (151) → R036 (149) | TITR | the dosing regimen of the same oral agent (target gives start and maximum dose) | the dose-increase step within that regimen | retain |
+| 9 | R041 (161) → R040 (159) | TITR | the dosing regimen of the same oral agent (target gives start and maximum dose) | the dose-increase step within that regimen | retain |
+| 10 | R045 (167) → R044 (164) | FORM | use of the same product for the same restricted acute use | product detail, dose regimen, modality | retain |
+| 11 | R047 (173) → R046 (171) | TITR | the dosing regimen of the same oral agent (target gives start and maximum dose) | the dose-increase step within that regimen | retain |
+| 12 | R049 (181) → R048 (179) | TITR | the dosing regimen of the same oral agent (target gives start and maximum dose) | the dose-increase step within that regimen | retain |
+| 13 | R054 (192) → R052 (190) | THZ | continuation of an established thiazide | any established thiazide instead of one taken before pregnancy | retain |
+| 14 | R068 (222) → R039 (157) | FORM | use of the same product for the same restricted acute use | product detail, dose regimen, modality | retain |
+| 15 | R069 (228) → R050 (186) | FORM | use of the same product for the same restricted acute use | product detail, dose regimen, modality | retain |
+| 16 | R070 (234) → R044 (164) | FORM | use of the same product for the same restricted acute use | product detail, dose regimen, modality | retain |
+| 17 | R071 (235) → R070 (234) | DOSE | the same oral nifedipine IR dose | route (sublingual) or repeat | retain |
+| 18 | R072 (236) → R070 (234) | DOSE | the same oral nifedipine IR dose | route (sublingual) or repeat | retain |
+| 19 | R078 (273) → R017 (73) | LAB | the same laboratory test | baseline -> surveillance row: population and frequency | retain |
+| 20 | R079 (273) → R012 (64) | LAB | the same laboratory test | baseline -> surveillance row: population and frequency | retain |
+| 21 | R080 (273) → R015 (69) | LAB | the same laboratory test | baseline -> surveillance row: population and frequency | retain |
+| 22 | R080 (273) → R016 (70) | LAB | the same laboratory test | baseline -> surveillance row: population and frequency | retain |
+| 23 | R081 (273) → R019 (77) | LAB | the same laboratory test | baseline -> surveillance row: population and frequency | retain |
+| 24 | R083 (274) → R017 (73) | LAB | the same laboratory test | baseline -> surveillance row: population and frequency | retain |
+| 25 | R084 (274) → R012 (64) | LAB | the same laboratory test | baseline -> surveillance row: population and frequency | retain |
+| 26 | R085 (274) → R015 (69) | LAB | the same laboratory test | baseline -> surveillance row: population and frequency | retain |
+| 27 | R085 (274) → R016 (70) | LAB | the same laboratory test | baseline -> surveillance row: population and frequency | retain |
+| 28 | R086 (274) → R019 (77) | LAB | the same laboratory test | baseline -> surveillance row: population and frequency | retain |
+| 29 | R087 (275) → R017 (73) | LAB | the same laboratory test | baseline -> surveillance row: population and frequency | retain |
+| 30 | R088 (275) → R012 (64) | LAB | the same laboratory test | baseline -> surveillance row: population and frequency | retain |
+| 31 | R089 (275) → R015 (69) | LAB | the same laboratory test | baseline -> surveillance row: population and frequency | retain |
+| 32 | R089 (275) → R016 (70) | LAB | the same laboratory test | baseline -> surveillance row: population and frequency | retain |
+| 33 | R090 (275) → R019 (77) | LAB | the same laboratory test | baseline -> surveillance row: population and frequency | retain |
+| 34 | R091 (276) → R017 (73) | LAB | the same laboratory test | baseline -> surveillance row: population and frequency | retain |
+| 35 | R092 (276) → R012 (64) | LAB | the same laboratory test | baseline -> surveillance row: population and frequency | retain |
+| 36 | R093 (276) → R015 (69) | LAB | the same laboratory test | baseline -> surveillance row: population and frequency | retain |
+| 37 | R093 (276) → R016 (70) | LAB | the same laboratory test | baseline -> surveillance row: population and frequency | retain |
+| 38 | R094 (276) → R019 (77) | LAB | the same laboratory test | baseline -> surveillance row: population and frequency | retain |
+| 39 | R095 (277) → R017 (73) | LAB | the same laboratory test | baseline -> surveillance row: population and frequency | retain |
+| 40 | R096 (277) → R012 (64) | LAB | the same laboratory test | baseline -> surveillance row: population and frequency | retain |
+| 41 | R097 (277) → R015 (69) | LAB | the same laboratory test | baseline -> surveillance row: population and frequency | retain |
+| 42 | R097 (277) → R016 (70) | LAB | the same laboratory test | baseline -> surveillance row: population and frequency | retain |
+| 43 | R099 (277) → R019 (77) | LAB | the same laboratory test | baseline -> surveillance row: population and frequency | retain |
+| 44 | R100 (277) → R095 (277) | LABIN | the same laboratory test in the same row | frequency when inpatient (daily) | retain |
+| 45 | R101 (277) → R096 (277) | LABIN | the same laboratory test in the same row | frequency when inpatient (daily) | retain |
+| 46 | R102 (277) → R097 (277) | LABIN | the same laboratory test in the same row | frequency when inpatient (daily) | retain |
+| 47 | R103 (277) → R098 (277) | LABIN | the same laboratory test in the same row | frequency when inpatient (daily) | retain |
+| 48 | R104 (277) → R099 (277) | LABIN | the same laboratory test in the same row | frequency when inpatient (daily) | retain |
+| 49 | R105 (281) → R009 (38) | DEF | the same classification (chronic hypertension / superimposed preeclampsia) | adds or restates criteria, a route or one criterion | retain |
+| 50 | R106 (299) → R105 (281) | DEF | the same classification (chronic hypertension / superimposed preeclampsia) | adds or restates criteria, a route or one criterion | retain |
+| 51 | R107 (299) → R106 (299) | DEF | the same classification (chronic hypertension / superimposed preeclampsia) | adds or restates criteria, a route or one criterion | retain |
+| 52 | R110 (308) → R108 (307) | NSTROW | the same antenatal test (NST, or BPP) | row population, start and frequency | retain |
+| 53 | R111 (308) → R109 (307) | NSTROW | the same antenatal test (NST, or BPP) | row population, start and frequency | retain |
+| 54 | R112 (309) → R108 (307) | NSTROW | the same antenatal test (NST, or BPP) | row population, start and frequency | retain |
+| 55 | R113 (309) → R109 (307) | NSTROW | the same antenatal test (NST, or BPP) | row population, start and frequency | retain |
+| 56 | R115 (310) → R108 (307) | NSTROW | the same antenatal test (NST, or BPP) | row population, start and frequency | retain |
+| 57 | R116 (310) → R109 (307) | NSTROW | the same antenatal test (NST, or BPP) | row population, start and frequency | retain |
+| 58 | R117 (311) → R108 (307) | NSTROW | the same antenatal test (NST, or BPP) | row population, start and frequency | retain |
+| 59 | R122 (322) → R120 (318) | GUS | serial growth ultrasounds | interval, start, FGR condition or consideration | retain |
+| 60 | R123 (323) → R120 (318) | GUS | serial growth ultrasounds | interval, start, FGR condition or consideration | retain |
+| 61 | R125 (331) → R124 (327) | DOP | UA Doppler surveillance in FGR | finding and interval | retain |
+| 62 | R126 (331) → R125 (331) | DOP | UA Doppler surveillance in FGR | finding and interval | retain |
+| 63 | R128 (332) → R124 (327) | DOP | UA Doppler surveillance in FGR | finding and interval | retain |
+| 64 | R129 (332) → R127 (331) | DEL | delivery (timing of delivery) | population/finding and timing | retain |
+| 65 | R130 (333) → R124 (327) | DOP | UA Doppler surveillance in FGR | finding and interval | retain |
+| 66 | R133 (333) → R127 (331) | DEL | delivery (timing of delivery) | population/finding and timing | retain |
+| 67 | R134 (334) → R131 (333) | ADM | admission / hospitalization | finding (REDV vs AEDV) and modality (required vs considered) | retain |
+| 68 | R136 (334) → R118 (311) | CFM | continuous fetal monitoring | population/finding and modality | retain |
+| 69 | R137 (334) → R127 (331) | DEL | delivery (timing of delivery) | population/finding and timing | retain |
+| 70 | R141 (345) → R127 (331) | DEL | delivery (timing of delivery) | population/finding and timing | retain |
+| 71 | R143 (346) → R141 (345) | DEL | delivery (timing of delivery) | population/finding and timing | retain |
+| 72 | R144 (347) → R141 (345) | DEL | delivery (timing of delivery) | population/finding and timing | retain |
+| 73 | R146 (348) → R141 (345) | DEL | delivery (timing of delivery) | population/finding and timing | retain |
+| 74 | R147 (348) → R146 (348) | DELBR | delivery for the same row population | the 'if presenting later' branch: condition and timing | retain |
+| 75 | R148 (349) → R141 (345) | DEL | delivery (timing of delivery) | population/finding and timing | retain |
+| 76 | R149 (349) → R148 (349) | DELBR | delivery for the same row population | the 'if presenting later' branch: condition and timing | retain |
+| 77 | R150 (350) → R141 (345) | DEL | delivery (timing of delivery) | population/finding and timing | retain |
+| 78 | R151 (350) → R150 (350) | DELBR | delivery for the same row population | the 'if presenting later' branch: condition and timing | retain |
+| 79 | R152 (351) → R141 (345) | DEL | delivery (timing of delivery) | population/finding and timing | retain |
+| 80 | R153 (355) → R127 (331) | DEL | delivery (timing of delivery) | population/finding and timing | retain |
+| 81 | R154 (366) → R127 (331) | DEL | delivery (timing of delivery) | population/finding and timing | retain |
+| 82 | R156 (383) → R155 (378) | MG | the magnesium sulfate maintenance infusion | a lower maintenance rate when serum creatinine >1.1 mg/dL | retain |
+| 83 | R166 (400) → R165 (400) | LABOR | the same intrapartum antihypertensive action | labor condition, route or modality | retain |
+| 84 | R168 (403) → R068 (222) | LABOR | the same intrapartum antihypertensive action | labor condition, route or modality | retain |
+| 85 | R169 (403) → R069 (228) | LABOR | the same intrapartum antihypertensive action | labor condition, route or modality | retain |
+| 86 | R180 (423) → R174 (420) | BP | blood pressure assessment | timing (6 weeks, annual) | retain |
+| 87 | R184 (429) → R034 (142) | THR | initiation of antihypertensive treatment at a BP threshold | postpartum threshold, or agent named and 'or titrate' added | retain |
+| 88 | R185 (430) → R035 (143) | GOAL | the antihypertensive treatment goal | postpartum/long-term target, or the alert's trigger | retain |
+| 89 | R186 (436) → R040 (159) | X-BF | none: lactation-compatibility rating vs pregnancy dosing regimen or fetal contraindication | agent name is the only link | **remove** |
+| 90 | R187 (437) → R036 (149) | X-BF | none: lactation-compatibility rating vs pregnancy dosing regimen or fetal contraindication | agent name is the only link | **remove** |
+| 91 | R189 (437) → R064 (212) | X-BF | none: lactation-compatibility rating vs pregnancy dosing regimen or fetal contraindication | agent name is the only link | **remove** |
+| 92 | R192 (438) → R055 (198) | X-BF | none: lactation-compatibility rating vs pregnancy dosing regimen or fetal contraindication | agent name is the only link | **remove** |
+| 93 | R193 (438) → R055 (198) | X-BF | none: lactation-compatibility rating vs pregnancy dosing regimen or fetal contraindication | agent name is the only link | **remove** |
+| 94 | R194 (438) → R055 (198) | X-BF | none: lactation-compatibility rating vs pregnancy dosing regimen or fetal contraindication | agent name is the only link | **remove** |
+| 95 | R195 (439) → R059 (204) | X-BF | none: lactation-compatibility rating vs pregnancy dosing regimen or fetal contraindication | agent name is the only link | **remove** |
+| 96 | R196 (440) → R046 (171) | X-BF | none: lactation-compatibility rating vs pregnancy dosing regimen or fetal contraindication | agent name is the only link | **remove** |
+| 97 | R200 (443) → R192 (438) | ENAL | choice of enalapril as the ACE inhibitor | postpartum need instead of breastfeeding | retain |
+| 98 | R201 (443) → R055 (198) | ACEPP | use of ACE inhibitors (line 443 itself contrasts postpartum with pregnancy) | period (postpartum) and modality | retain |
+| 99 | R208 (468) → R174 (420) | BP | blood pressure assessment | timing (6 weeks, annual) | retain |
+| 100 | R229 (545) → R014 (66) | K | serum potassium measurement | baseline -> monitoring on antihypertensives | retain |
+| 101 | R231 (584) → R029 (103) | ASP | aspirin prophylaxis for preeclampsia (prescribe/order aspirin) | risk-factor combination, dose, timing or trigger | retain |
+| 102 | R233 (589) → R034 (142) | THR | initiation of antihypertensive treatment at a BP threshold | postpartum threshold, or agent named and 'or titrate' added | retain |
+| 103 | R234 (589) → R034 (142) | THR | initiation of antihypertensive treatment at a BP threshold | postpartum threshold, or agent named and 'or titrate' added | retain |
+| 104 | R235 (589) → R035 (143) | GOAL | the antihypertensive treatment goal | postpartum/long-term target, or the alert's trigger | retain |
+| 105 | R236 (594) → R056 (201) | X-ALERT | none: R236 is excluded (alert firing, F6); an alert is not the discontinuation | - | **remove** |
+| 106 | R236 (594) → R060 (207) | X-ALERT | none: R236 is excluded (alert firing, F6); an alert is not the discontinuation | - | **remove** |
+| 107 | R237 (594) → R057 (201) | SWITCH | switching from an ACE inhibitor to the same named agent | trigger (prescribed ACE-I/ARB) instead of pregnancy confirmation | retain |
+| 108 | R238 (594) → R058 (201) | SWITCH | switching from an ACE inhibitor to the same named agent | trigger (prescribed ACE-I/ARB) instead of pregnancy confirmation | retain |
+| 109 | R240 (599) → R108 (307) | NSTCDS | non-stress testing (ordering it is the plan-level means of providing it) | trigger and frequency | retain |
+| 110 | R241 (599) → R120 (318) | GUS | serial growth ultrasounds | interval, start, FGR condition or consideration | retain |
+| 111 | R242 (604) → R175 (421) | VISIT | the postpartum visit within 7-10 days (scheduling it is the plan-level means of providing it) | trigger; verb 'schedule' | retain |
+
+### 22.4 Predicted counts after repair
+
+| Measure | Submitted | Predicted |
+|---|---|---|
+| Records / distinct | 244 / 244 | 243 / 243 (R236 retired) |
+| Conditions | 507 | 508 (+3 F1, −2 with R236) |
+| Condition provenance explicit / interpretation | 478 / 29 | 476 / 32 |
+| Record provenance explicit / interpretation / unstated-clinical | 220 / 16 / 8 | 219 / 16 / 8 |
+| Groups | 40 | 40 (G38 3 members) |
+| Ambiguities (structural) | 55 (34) | 55 (34) |
+| Omissions | 8 | 8 |
+| depends-on / refines / alternative-to / follows / about / conflicts-with / restates | 320 / 111 / 15 / 12 / 17 / 3 / 0 | 320 / 100 / 15 / 12 / 17 / 2 / 0 |
+| Patterns changed | | `conflicting-recommendations` 6→4; `exclusions-contraindications` 31→32 (R150 gains an exclusion); `conjunctions-alternatives` 106→105, `temporal-conditions` 134→133, `completion-of-earlier-actions` 20→19 (R236) |
+| Reading-dependent patterns | unchanged | unchanged |
+
+### 22.5 Verification plan (written before the repair)
+
+The §20 block is kept as the submission's record. A new self-contained block (§22.9, `python k1b5-verify-r1`) supersedes it. It keeps every §20 check, with inventories updated to RE1–RE4, and adds:
+- **V1 BRANCH.** Each pair is located by line and `actionTiming`, not by statement. Both members are evaluated with the oracle against independent expected functions (`pop and not later`, `pop and later`), exhaustively over their concepts. The checks are:
+  - no assignment where both apply;
+  - no applicable assignment where neither applies;
+  - out-of-population assignments;
+  - boundary rows parsed from the "later than …" text (strict);
+  - unknown "later" undetermined in both;
+  - structural role, polarity and provenance;
+  - the statements.
+- **V2 ACTION.**
+  - Line 594 holds exactly the switch, switch and counsel actions, with no discontinuation and no alert record.
+  - The verbs of the CDS and education records are listed.
+  - Every `actionTiming` text must occur in its own excerpt.
+  - R056 and R060 keep "immediately".
+- **V3 CONFLICT.**
+  - An exact inventory, with a hand-written witness assignment for each pair, evaluated by the oracle.
+  - No endpoint is `permitted` or carries a judgment condition.
+  - `conflicting-recommendations` sits exactly on the endpoints.
+  - The listed "consider" records stay `permitted` with a judgment condition.
+- **V4 REFINES.** An exact 100-edge inventory, located by line and statement words and written from §22.3, not from the repaired records. Missing, unexpected, redirected and reversed edges, and any `restates`, are failures.
+- **V5 QUALIFIER.** Source-specific statement qualifiers for 348–350, 309, 201/207, 331, 333, 334, 277, 273, 151/161/173/181, 236, 604 and the "consider" records.
+- **V6 counts.** Edges per type, records per relation type, and definitive and reading-dependent patterns, all set to the predicted values in §22.4.
+- **Original-records mode.** `--original 6018c78` loads the submitted records with `git show` and requires identifiable F1–F4 evidence, not a count mismatch.
+- **Verifier failure controls.** A missing record, a wrong target, a failing or inconsistent checker subprocess, invalid oracle input, a removed expectation and a wrong expected result.
+- **Deliberate faults.** The original 26 plus B1–B8, A1–A6, C1–C5 and R1–R6. Each runs on a deep copy, confirms that the mutation took effect, and records both the checker result and the semantic result.
