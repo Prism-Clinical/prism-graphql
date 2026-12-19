@@ -42,3 +42,37 @@ excluded segments: [[36, 66], [225, 233]]
 No full re-extraction, clinical adjudication, runtime test or independent rerun of the unavailable scratch suite. No owner decision. Repair K1b.4 only. Keep K1b.5 queued.
 
 **Verdict — changes-requested**
+
+## 2026-12-19 — Independent re-review of repair 1
+
+**Verdict — accepted**
+
+Completed extraction at `20e065d2ae56db294a01affe42f285d7a96a530b`, fetched and matched to the submission. Claim base `734b5cb2c7ba75fbda66d581439ec55fc21d22e4`, claim `09e83e0b`, expectations `0c4e0421`. Only the batch tracker and GERD artifact changed before the records edit. Reviewed the three-file delta against the GERD source, locked r3 protocol, prior review and accepted comparison records.
+
+### Findings
+
+- **F1 resolved.** I applied §5.1 too broadly in round one. Its group rule applies to splitting a common instruction. §8.3 makes the group identify common origin, while §§7.13 and 8.1 separately require support for a choice. Separate regimen entries can be linked without manufacturing a contiguous group. GBS-R011/017 and UTI-R035/039/040/059/061/098 provide comparable accepted examples. GERD 196 and 200 support R037 → R033. Lines 234–257 give separate regimens and 514–519 independently label the first-line PPI and all three alternatives, corroborating R048/050/052 → R046. The coding table supplies no new instruction here. No method change needed.
+- R021 → R020 stays within G02, with a single agents list and shared dose at 143–144. Neither the broader step nor a preference alone warrants the three prior arrows to R018. Removing the edges for 311 and 441 preserves the named items without assigning an unstated choice. Nine of 13 remaining alternatives share a group.
+- **F2 resolved.** R164 and R165 retain education content without identifying it with evaluation or referral. R081 also preserves the distinct avoidance action. Counts now give 19 refinements and 12 restatements.
+- **F3 resolved.** R096 follows R093, R033 and R037. Its sole temporal condition and both anchor readings are unchanged. The links add no joint treatment requirement. There are 13 follows edges and 10 records carrying conditional follow-up.
+- **O1 and O2 resolved.** §15 identifies the original substitute and untested group case. §17.7 is independently runnable. Its new fault 19 tests the R096 anchor, a separate check.
+
+### Target sample
+
+K denotes the Composition directory.
+
+```text
+python3 -I "$K/K1b/check-batches.py" --sample "$K/artifacts/K1/records/GERD-Pregnancy-Care-Pathway.json" 20e065d2ae56db294a01affe42f285d7a96a530b
+sample seed 20e065d2ae56db294a01affe42f285d7a96a530b from GERD-Pregnancy-Care-Pathway.json (165 records)
+records: GERD-R002, GERD-R007, GERD-R048, GERD-R055, GERD-R071, GERD-R072, GERD-R098, GERD-R106, GERD-R110, GERD-R133
+analyzed segments (source-to-record): [[67, 99], [264, 282], [283, 362]]
+excluded segments: [[1, 2], [36, 66]]
+```
+
+**Record to source.** All ten pass. R002 preserves the alarm enumeration readings, R007 the dietary avoidance cue, R048 the interpreted preference and split dose, R055 the agent-specific table qualification. R071 keeps the strong-indication requirement and R072 records its missing definition. R098 retains the discretionary escalation choice and time uncertainty. R106 retains trimester recurrence, R110 the third-trimester scope and R133 the earlier therapy, sequence and duration.
+
+**Source to record.** 67–99 maps empiric treatment, alarms and urgent evaluation with its three components to R001–006. 264–282 maps all twelve safety rows to R054–066 (R055–056 separate the two magnesium hydroxide statements at 271). 283–362 maps referral and procedure indications to R067–068, timing and safeguards to R069–083, contraindications and deferral to R084–086, monitoring and follow-up to R087–110, response bands and dosing strategy to R111–118. No new missing action found. Excluded 1–2 is the title and 36–66 describes risk factors and triggers. The previous exclusions audit stands, including evidence lines 225–233 and the code table 458–537.
+
+**Targeted regression.** Independently compared every record with the reviewed base. Only relations, notes and patterns changed on 17 records. The prior review of six structural ambiguities, three omissions, 14 interpreted conditions, four other patterns, potential conflicts and compound branches still applies. The §17.7 baseline comparison reproduced 11,478 assignments across 15 records with reading order preserved. The earlier independent truth-table audit was not repeated.
+
+**Checks.** Scope and dispatch pass. GERD is a care-plan source with the pinned hash. All ten hashes and five record files pass. The checker reports 165 records, 153 distinct, 153 conditions, 24 groups and 20 ambiguities. I counted 63 relations and confirmed 20 records with alternatives. Checker self-test 180/180, positive and seven applicable batch controls pass. The extracted §17.7 block passes all 20 mutations and the baseline comparison, and rejects the archived original submission with exit 1. Batch and pack checks, both self-tests, lifecycle, protected inputs (450), repository whitespace and diff checks pass. No engine suite, clinical adjudication or full independent re-extraction. K1b.5 is ready for a separate claim.
