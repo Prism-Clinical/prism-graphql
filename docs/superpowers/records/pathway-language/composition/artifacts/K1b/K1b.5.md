@@ -1,6 +1,8 @@
 # K1b.5 — Chronic hypertension in pregnancy (`Chronic_Hypertension_Pregnancy_Care_Pathway.txt`)
 
-Status requested: **in-review** (completed extraction). Expectations commit `9328eb6` (§13, committed before any record existed).
+Status requested: **in-review** (repair 1 of the completed extraction). Expectations commit `9328eb6` (§13, committed before any record existed). Repair 1: claim `d98c40d` at base `3991c3e` ([review](../../reviews/K1b/K1b.5.md), F1–F4), repair expectations `bf1cdb6` (§22.1–22.5, committed before the records changed).
+
+**Repair 1 notice.** §§1–21 are the original submission (`6018c78`) and are kept as submitted. Where they disagree with §22, §22 is current; §22.6 lists every superseded claim. The verification block of record is now §22.9 (`python k1b5-verify-r1`); the §20 block verifies the submitted records only and fails on the repaired ones by design.
 Batch: K1b.5. Source: `Chronic_Hypertension_Pregnancy_Care_Pathway.txt` SHA-256 `15382949c3ab4f651c7eb8b68d934b1bd9b4c448cac4869448e293f2ea3f77e4` (equals the inventory and the manifest). Prefix: `CHTN`. Records: `artifacts/K1/records/Chronic_Hypertension_Pregnancy_Care_Pathway.json`.
 Base commit: `5f862f049fc80b58491e69bad83243045bcc9a6f`. Claim commit: `544bd6bf02cde9c262dd3278e53ff3409d4a99d7`. Date: 2026-12-19.
 
@@ -1940,3 +1942,1459 @@ The §20 block is kept as the submission's record. A new self-contained block (�
 - **Original-records mode.** `--original 6018c78` loads the submitted records with `git show` and requires identifiable F1–F4 evidence, not a count mismatch.
 - **Verifier failure controls.** A missing record, a wrong target, a failing or inconsistent checker subprocess, invalid oracle input, a removed expectation and a wrong expected result.
 - **Deliberate faults.** The original 26 plus B1–B8, A1–A6, C1–C5 and R1–R6. Each runs on a deep copy, confirms that the mutation took effect, and records both the checker result and the semantic result.
+
+### 22.6 Superseded claims in §§1–21
+
+These are current only as amended here:
+
+- **Counts.**
+  - Header, §3, §11, §12 and the §20 COUNTS: 244 → 243 records and distinct requirements; 507 → 508 conditions.
+  - Record provenance explicit 220 → 219; condition provenance explicit / interpretation 478 / 29 → 476 / 32.
+  - Relations: refines 111 → 100, conflicts-with 3 → 2.
+  - Certain patterns: completion-of-earlier-actions 20 → 19; conflicting-recommendations 6 → 4; conjunctions-alternatives 106 → 105; exclusions-contraindications 31 → 32; temporal-conditions 134 → 133.
+- **R236.** It appears in §§6, 14, 17.3 and 20 and in the tracker submission entry. It is retired (RE2), and 594 now has 3 records in G38, not 4.
+- **§5, §6 and §17.3 refines.** Remove R035→R034 and the breastfeeding links ("breastfeeding cells refine the same agent's earlier record"). §22.3 is the current audit.
+- **§10 F5 and §17.4 conflicts.** Two are recorded: R005↔R004 and R240↔R108. R241↔R122 is a reported tension, and R184↔R034 is newly reported (§22.2 RE3).
+- **§10 F6.** It now also covers line 594's first ACTION item (RE2).
+- **§14.2.**
+  - "Conflicts: exact inventory of 3" → 2, each with a witness.
+  - "Refines: 21 named edges must exist" → an exact 100-edge inventory.
+  - Group G38: 4 → 3 members.
+- **§15 and §20.** The 26-fault run and its block verify the submitted records. §22.10 and §22.9 are current.
+- **§21, judgment 2.** "CDS #4 against the body … Both are recorded as conflicts" → only R240↔R108 is recorded (§22.2).
+- **§13.** It stays as committed. E26 predicted "discontinue ACE-I/ARB" as an ACTION item; RE2 supersedes that prediction, and the reason is given there.
+
+### 22.7 Changes made (exact)
+
+No renumbering. CHTN-R236 is retired and not reused (schema: "gaps allowed: retired ids are not reused"). Every other id and its content are unchanged except as listed below. The corpus file is byte-identical: SHA-256 `15382949…77e4`, 643 LF separators and 644 logical lines. Coverage (644 lines), groups and their shared conditions are unchanged; no document-level field changed.
+
+| Record | Fields changed | Finding |
+|---|---|---|
+| R146, R148 | conditions (+c3 "presenting later than 37 0/7 weeks", exclusion, negated), logic, statement, notes | F1 |
+| R150 | conditions (+c4 "presenting later than 34 0/7 weeks"), logic, statement, notes, patterns (+exclusions-contraindications) | F1 |
+| R147, R149, R151 | condition text ("presenting later (than the row's timing)" → "presenting later than …"), statement, notes | F1 |
+| R236 | removed (retired) | F2 |
+| R241 | relations (−conflicts-with R122), patterns (−conflicting-recommendations), biweekly ambiguity description, notes | F3 |
+| R122 | patterns (−conflicting-recommendations) | F3 (endpoint) |
+| R035 | relations (−refines R034), notes | F4 |
+| R186, R187, R189, R192, R193, R194, R195, R196 | relations (−refines to R040, R036, R064, R055, R055, R055, R059, R046), notes | refines audit (§22.3) |
+
+Additional corrections outside the four findings' records:
+- **R122.** It is the other endpoint of the removed conflict.
+- **The eight breastfeeding records.** The full audit asked for by F4 found that the agent's name was their only link. The review's identity audit named R186 for this check.
+
+No other record changed.
+
+Before and after, per finding:
+- **F1, R146** (likewise R148, and R150 with c4).
+  - Before: `c1 gestational hypertension` (indication), `c2 severe features` (exclusion), logic `c1 and not c2`, statement "Delivery timing, gestational hypertension without severe features: 37 0/7 weeks."
+  - After: adds `c3 "presenting later than 37 0/7 weeks"`: exclusion, point-of-care, temporal, interpretation, citing 348 "if presenting later". Logic `(c1 and not c2) and not c3`. Statement "Delivery timing, gestational hypertension without severe features, when not presenting later than 37 0/7 weeks: 37 0/7 weeks ('37 0/7 weeks (or at diagnosis if presenting later)')."
+  - R147: logic unchanged `(c1 and not c2) and c3`. Its condition text now names the bound; its statement ends "at diagnosis if presenting later (later than 37 0/7 weeks)".
+- **F2.**
+  - Before: R236 "CDS #3: discontinue the ACE inhibitor or ARB immediately (medication discontinuation alert)", timing "IMMEDIATE", refines R056 and R060.
+  - After: no record of the alert. 594 holds R237 "switch to labetalol", R238 "switch to nifedipine" (alternative-to R237) and R239 "counsel patient on fetal risks", all unchanged. R056 and R060 are unchanged.
+- **F3.**
+  - Before: R241 (permitted, judgment "consider") conflicts-with R122 (instructed); both carried `conflicting-recommendations`.
+  - After: no edge, no pattern on either. Both "biweekly" readings are kept, and the ambiguity explains why no conflict is recorded.
+- **F4.**
+  - Before: R035 refines R034, "the target of the same treatment".
+  - After: no relation from R035. R185→R035 and R235→R035 (goal→goal), and R184→R034, R233→R034 and R234→R034 (initiation), stay.
+
+How each detecting check improved:
+- **F1 → V1 BRANCH.** Exhaustive oracle comparison with independent expected functions, plus polarity, the unknown completion, boundary and structure checks, plus statement words.
+- **F2 → V2 ACTION.** The 594 inventory, verbs located by excerpt, and timing provenance. Counterexample A is now detected (fault A2).
+- **F3 → V3.** An exact two-edge inventory with oracle witnesses, plus the optional-consideration rule, the endpoint-pattern rule and the "consider" modality rule.
+- **F4 → V4.** An exact 100-edge inventory replaces the 21-edge subset that required the defect.
+- **Counterexample B → V5 QUALIFIER.** 35 rows, including both 309 records.
+
+### 22.8 Counts before and after (checker summaries)
+
+Repaired records (`check-records.py`):
+
+```
+docs/superpowers/records/pathway-language/composition/artifacts/K1/records/Chronic_Hypertension_Pregnancy_Care_Pathway.json: 243 records (243 not restating), 508 conditions, 40 groups, 67 records with modalitySource
+  record provenance: {'explicit': 219, 'interpretation': 16, 'unstated-clinical': 8}
+  condition provenance: {'explicit': 476, 'interpretation': 32}
+  patterns (records, certain): {'alternative-recommendations': 26, 'completion-of-earlier-actions': 19, 'conditional-follow-up': 8, 'conflicting-recommendations': 4, 'conjunctions-alternatives': 105, 'dependent-decisions': 87, 'exclusions-contraindications': 32, 'missing-source-information': 8, 'mixed-evidence-scope': 7, 'multiple-indications': 40, 'other': 37, 'provider-judgment': 9, 'repeated-assessment': 54, 'required-prerequisites': 2, 'temporal-conditions': 133}
+  reading-dependent patterns (records): {'conjunctions-alternatives': 7, 'exclusions-contraindications': 2, 'mixed-evidence-scope': 2, 'multiple-indications': 10, 'temporal-conditions': 8}
+  ambiguities by kind: {'connective (structural)': 7, 'enumeration (structural)': 9, 'modality': 4, 'qualifier-scope (structural)': 9, 'reference': 17, 'reference (structural)': 9}
+  records absent under some reading (all their patterns reading-dependent): 5
+RESULT: pass (0 problems)
+```
+
+| Measure | Submitted (`6018c78`) | Repair 1 |
+|---|---|---|
+| Records / distinct | 244 / 244 | 243 / 243 |
+| Conditions | 507 | 508 |
+| Groups | 40 | 40 |
+| Record provenance explicit / interpretation / unstated-clinical | 220 / 16 / 8 | 219 / 16 / 8 |
+| Condition provenance explicit / interpretation | 478 / 29 | 476 / 32 |
+| Ambiguities (structural; by kind) | 55 (34; connective 7, enumeration 9, qualifier-scope 9, reference 9 + 17, modality 4) | unchanged |
+| Records absent under some reading | 5 | 5 |
+| Omissions | 8 | 8 |
+| depends-on / refines / alternative-to / follows / about / conflicts-with / restates | 320 / 111 / 15 / 12 / 17 / 3 / 0 | 320 / 100 / 15 / 12 / 17 / 2 / 0 |
+| Records participating: alternative-to / follows (from) / depends-on (from) / conflicts-with | 26 / 8 / 87 / 6 | 26 / 8 / 87 / 4 |
+| Definitive patterns changed | completion-of-earlier-actions 20, conflicting-recommendations 6, conjunctions-alternatives 106, exclusions-contraindications 31, temporal-conditions 134 | 19, 4, 105, 32, 133 (the other ten unchanged) |
+| Reading-dependent patterns | conjunctions-alternatives 7, exclusions-contraindications 2, mixed-evidence-scope 2, multiple-indications 10, temporal-conditions 8 | unchanged |
+
+The counts equal the predictions committed in §22.4. Edge counts and participating records differ by design: 15 alternative edges span 26 records; 2 conflict edges span 4 records. V6 checks that each relation-derived pattern sits on exactly the participating records.
+
+### 22.9 Reproduction (self-contained verification code, repair 1)
+
+From a clean checkout of the submission commit, at the repository root, with `K=docs/superpowers/records/pathway-language/composition`:
+
+```bash
+T=$(mktemp -d)
+python3 -I -c 'import re,sys; s=open(sys.argv[1],encoding="utf-8").read(); sys.stdout.write(re.search(r"```python k1b5-verify-r1\n(.*?)```", s, re.S).group(1))' "$K/artifacts/K1b/K1b.5.md" > "$T/k1b5_verify_r1.py"
+python3 -I "$T/k1b5_verify_r1.py" "$K" --faults --original 6018c7818b696833de055857f4201181367767c5; echo "exit $?"
+python3 -O -I "$T/k1b5_verify_r1.py" "$K" --faults --original 6018c7818b696833de055857f4201181367767c5; echo "exit $?"
+```
+
+Expected: the last line is "RESULT: pass" and the exit status is 0, under both `-I` and `-O -I`. The block:
+- uses only the standard library, the locked checker (run as a subprocess, whose exit status must agree with its RESULT line) and the accepted oracle;
+- with `--original`, uses `git show` to read the submitted records;
+- writes only to temporary directories and never modifies tracked files.
+
+A run exits non-zero in any of these cases:
+- the positive control finds a problem;
+- a control is missed;
+- a fault is not detected in its intended category with its evidence, or its mutation raises, crashes or has no effect;
+- the submitted records are not rejected with every listed F1–F4 evidence line.
+
+Qualifiers. V5 checks the 35 rows in `QUAL`, and V1 checks the 348–350 statements. Together they cover:
+- "immediately" (201, 207);
+- "individualized" and "possibly 28-30 weeks" (both 309 records);
+- "if presenting later" (348–350);
+- "consider" (8 records);
+- "typically" (149, 331, 333, 334);
+- "as clinically indicated" (273);
+- "as needed" and "if needed" (151, 161, 181, 236, 604);
+- "unless" (42);
+- "only" (164, 167);
+- "before" and "after" (122, 134);
+- "maximum" (149, 347);
+- intervals and gestational bounds (277, 309, 331, 333, 334, 420, 421, 604).
+
+Every other qualifier and paraphrase is left to human review. The check is source-specific, not a blanket keyword rule, so neutral paraphrase elsewhere stays allowed.
+
+```python k1b5-verify-r1
+# K1b.5 repair 1 verification (chronic hypertension, CHTN). Self-contained: needs only the repository (and git for --original).
+# usage: python3 -I k1b5_verify_r1.py K [--faults] [--records PATH] [--original SHA]
+#   K = docs/superpowers/records/pathway-language/composition (relative to the repository root, run from the root)
+# Exit 0 only if: the locked checker passes (exit status agreeing with its RESULT line); every semantic check holds;
+# every negative control and verifier failure control fails for its intended reason; with --faults, every fault is detected
+# in its intended category with its evidence, its mutation took effect, and positive controls pass before and after;
+# with --original SHA, the submitted records at SHA are rejected with identifiable evidence for review findings F1-F4.
+# No check uses `assert`, so `python3 -O` gives the same result.
+import copy, importlib.util, json, os, re, subprocess, sys, tempfile
+
+K = sys.argv[1]
+NAME = "Chronic_Hypertension_Pregnancy_Care_Pathway.json"
+REL_RECORDS = os.path.join(K, "artifacts", "K1", "records", NAME)
+RECORDS = sys.argv[sys.argv.index("--records") + 1] if "--records" in sys.argv else REL_RECORDS
+CHECKER = os.path.join(K, "artifacts", "K1", "check-records.py")
+try:
+    _spec = importlib.util.spec_from_file_location("logic_oracle", os.path.join(K, "artifacts", "K1a", "logic_oracle.py"))
+    oracle = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(oracle)
+except Exception as e:  # the accepted oracle is required; never continue without it
+    print(f"cannot load the accepted oracle: {e}"); sys.exit(2)
+
+
+class CheckerDisagreement(Exception):
+    pass
+
+
+# ---- Anchors, hand-written from the source: name -> (first cited line, words of the statement, modality).
+A = {
+ "def7": (7, "predates pregnancy", "definitional"), "def14": (14, "acog practice bulletin 203", "definitional"),
+ "reclass": (14, "reclassified", "definitional"), "mild": (17, "mild (non-severe)", "definitional"),
+ "severe": (18, "severe is sbp", "definitional"), "p_chtn": (23, "chronic hypertension: onset", "definitional"),
+ "p_gh": (28, "gestational hypertension: onset", "definitional"), "p_pe": (33, "preeclampsia: onset", "definitional"),
+ "p_si": (38, "superimposed preeclampsia: onset", "definitional"), "sevfeat": (42, "severe features (any single", "definitional"),
+ "pcr77": (77, "protein:creatinine ratio", "required"), "u24": (78, "24-hour urine", "required"),
+ "dip79": (79, "dipstick", "required"), "ecg": (82, "electrocardiogram", "recommended"), "sec_eval": (87, "comprehensive evaluation", "permitted"),
+ "om_rf": (82, "does not state", "unspecified"), "echo": (83, "echocardiogram", "permitted"),
+ "om_ls": (83, "does not state", "unspecified"), "asp_high": (103, "high-risk factors", "recommended"),
+ "asp_mod": (111, "moderate-risk factors", "recommended"), "thr": (142, "initiation threshold", "recommended"),
+ "goal": (143, "treatment goal", "recommended"), "nif_ir_ok": (164, "acceptable only", "permitted"),
+ "ace_ci": (198, "ace inhibitors are contraindicated", "prohibited"), "ace_stop": (201, "discontinue", "instructed"),
+ "ace_lab": (201, "switch to labetalol (", "instructed"), "ace_nif": (201, "switch to nifedipine (", "instructed"),
+ "arb_stop": (207, "discontinue", "instructed"), "arb_sw": (207, "pregnancy-compatible", "instructed"),
+ "nitro": (213, "nitroprusside", "prohibited"), "acute_def": (217, "definition", "definitional"),
+ "admin": (218, "within 30-60 minutes", "required"), "lab_iv": (222, "iv labetalol", "recommended"),
+ "hyd_iv": (228, "iv hydralazine", "permitted"), "nif_ir": (234, "oral nifedipine", "permitted"),
+ "trans": (241, "transition to oral", "instructed"), "warn": (245, "warning signs", "required"),
+ "edu247": (247, "educate all patients", "instructed"),
+ "lab273_cr": (273, "serum creatinine", "instructed"), "lab274_cr": (274, "serum creatinine", "instructed"),
+ "om_ctl": (309, "poorly controlled", "unspecified"), "d346": (346, "37 0/7 to 39 6/7", "recommended"), "om_lab": (273, "does not state", "unspecified"),
+ "diag_si": (281, "diagnose superimposed", "instructed"), "pearl1": (299, "particularly diagnostic", "definitional"),
+ "nst307": (307, "nst, start", "instructed"), "bpp307": (307, "bpp, start", "instructed"),
+ "nst308": (308, "nst, start", "instructed"), "bpp308": (308, "bpp, start", "instructed"),
+ "nst309": (309, "nst, start", "instructed"), "bpp309": (309, "bpp, start", "instructed"),
+ "nst310": (310, "nst, start", "instructed"), "bpp310": (310, "bpp, start", "instructed"),
+ "gus": (318, "serial third-trimester", "recommended"), "gus322": (322, "every 3-4 weeks", "instructed"),
+ "gus323": (323, "growth restriction diagnosed", "instructed"), "dop331": (331, "weekly doppler", "instructed"),
+ "dop331x": (331, "may extend", "permitted"), "del334": (334, "typically recommended", "recommended"),
+ "ind334": (334, "individualize", "instructed"), "om_ep": (334, "early preterm", "unspecified"),
+ "d345": (345, "38 0/7", "recommended"), "await345": (345, "await spontaneous", "instructed"),
+ "d347": (347, "despite maximum", "recommended"), "om_del": (347, "does not state", "unspecified"),
+ "d348": (348, "when not presenting later than 37 0/7 weeks", "recommended"),
+ "d348L": (348, "at diagnosis if presenting later (later than", "recommended"),
+ "d349": (349, "when not presenting later than 37 0/7 weeks", "recommended"),
+ "d349L": (349, "at diagnosis if presenting later (later than", "recommended"),
+ "d350": (350, "when not presenting later than 34 0/7 weeks", "recommended"),
+ "d350L": (350, "at diagnosis if presenting later (later than", "recommended"), "imm_fet": (366, "fetal indications", "instructed"),
+ "mg": (378, "magnesium sulfate for seizure", "instructed"), "mg_renal": (383, "renal adjustment", "instructed"),
+ "dtr_tox": (390, "absent reflexes", "definitional"), "rr": (391, "maintain respiratory", "required"),
+ "rr_tox": (391, "concerning for", "definitional"), "om_rr": (391, "exactly 12", "unspecified"),
+ "oral_cont": (400, "may be continued", "permitted"), "iv_tr": (400, "transitioned to iv", "permitted"),
+ "ivlab_lab": (403, "iv labetalol per", "instructed"), "ivhyd_lab": (403, "iv hydralazine per", "instructed"),
+ "excess": (404, "excessive", "discouraged"), "eval421": (421, "comprehensive evaluation", "instructed"),
+ "adj421": (421, "medication adjustment", "instructed"), "ens6": (423, "ensure bp", "recommended"),
+ "evc6": (423, "evaluate for chronic", "instructed"), "thr_pp": (429, "initiate or resume", "instructed"),
+ "bf_diur": (441, "high-dose diuretics", "instructed"), "om_hd": (441, "does not state", "unspecified"),
+ "c_impl": (450, "implant", "permitted"), "c_lng": (450, "levonorgestrel", "permitted"),
+ "c_dmpa": (450, "medroxyprogesterone", "permitted"), "c_cu": (451, "copper", "permitted"),
+ "c_bar": (452, "barrier", "permitted"), "cvra": (470, "pooled cohort", "recommended"),
+ "asp_cv": (472, "consider low-dose aspirin", "permitted"), "pcp": (472, "primary care provider", "recommended"),
+ "doc474": (474, "document hypertensive", "instructed"), "comm474": (474, "communicated", "recommended"),
+ "l537": (537, "should trigger", "recommended"), "l539": (539, "ast >2", "definitional"),
+ "l540": (540, "alt >2", "definitional"), "l541": (541, "platelet count <100,000", "definitional"),
+ "k_sec": (545, "low potassium", "definitional"), "cds1_asp": (584, "order aspirin", "instructed"),
+ "cds1_edu": (584, "educate patient", "instructed"),
+ "cds2_lab": (589, "labetalol (", "instructed"), "cds2_nif": (589, "nifedipine xl (", "instructed"),
+ "cds3_lab": (594, "switch to labetalol (", "instructed"), "cds3_nif": (594, "switch to nifedipine (", "instructed"),
+ "cds3_cou": (594, "counsel patient", "instructed"),
+ "cds4_nst": (599, "twice-weekly", "instructed"), "cds4_us": (599, "biweekly", "permitted"),
+ "cds5_visit": (604, "schedule postpartum", "instructed"), "cds5_inst": (604, "monitoring instructions", "instructed"),
+ "cds5_cuff": (604, "bp cuff", "instructed"),
+}
+
+# ---- Exact inventories (hand-written): alternatives, follows, about, conflicts-with (repair 1: R241-R122 removed).
+ALT = [("ace_nif", "ace_lab"), ("hyd_iv", "lab_iv"), ("nif_ir", "lab_iv"), ("bpp307", "nst307"), ("bpp308", "nst308"),
+       ("bpp309", "nst309"), ("bpp310", "nst310"), ("iv_tr", "oral_cont"), ("ivhyd_lab", "ivlab_lab"),
+       ("c_lng", "c_impl"), ("c_dmpa", "c_impl"), ("c_cu", "c_impl"), ("c_bar", "c_impl"), ("cds2_nif", "cds2_lab"),
+       ("cds3_nif", "cds3_lab")]
+CROSS_ENTRY = {("hyd_iv", "lab_iv"), ("nif_ir", "lab_iv")}  # separate label+bullet entries split by blank lines
+FOLLOWS = [("u24", "pcr77"), ("trans", "admin"), ("trans", "lab_iv"), ("trans", "hyd_iv"), ("trans", "nif_ir"),
+           ("gus323", "gus322"), ("gus323", "gus"), ("dop331x", "dop331"), ("asp_cv", "cvra"), ("pcp", "cvra"),
+           ("comm474", "doc474"), ("l537", "dip79")]
+ABOUT = [("om_rf", "ecg"), ("om_ls", "echo"), ("om_lab", "lab273_cr"), ("om_ep", "ind334"), ("om_ep", "del334"),
+         ("om_del", "d347"), ("om_rr", "rr"), ("om_rr", "rr_tox"), ("om_hd", "bf_diur"),
+         ("om_ctl", "nst307"), ("om_ctl", "nst308"), ("om_ctl", "nst309"), ("om_ctl", "lab273_cr"), ("om_ctl", "lab274_cr"),
+         ("om_ctl", "d345"), ("om_ctl", "d346"), ("om_ctl", "d347")]
+CONFLICTS = [("severe", "mild"), ("cds4_nst", "nst307")]
+# V3: hand-written witness for each conflict: per endpoint, concept keys and one assignment under which it applies.
+# S 150 / D 112 satisfies 'SBP 140-159' (mild) and 'DBP >=110' (severe); chronic HTN, well-controlled, no medications,
+# 32 weeks, no NST orders placed satisfies both NST records.
+WITNESS = {
+ ("severe", "mild"): (({"SBP ≥160": "s", "DBP ≥110": "d"}, {"s": False, "d": True}),
+                      ({"SBP 140-159": "s", "DBP 90-109": "d"}, {"s": True, "d": False})),
+ ("cds4_nst", "nst307"): (({"chronic hypertension": "ch", "32 weeks": "w32", "NST orders": "ord"}, {"ch": True, "w32": True, "ord": False}),
+                          ({"chronic hypertension": "ch", "well-controlled": "wc", "medications": "med"}, {"ch": True, "wc": True, "med": False})),
+}
+# 'consider' records: (line, statement words) -> must stay permitted with a judgment condition (V3 / §4).
+CONSIDER = [(83, "echocardiogram (cpt"), (87, "consider comprehensive evaluation"), (311, "consider continuous monitoring"),
+            (332, "consider delivery"), (333, "strongly consider admission"), (333, "strongly consider corticosteroid"),
+            (472, "consider low-dose aspirin"), (599, "biweekly")]
+# ---- V4: the complete refines inventory (repair 1, §22.3): ((from line, statement words), (to line, statement words)).
+# Written from the audit of the 111 submitted edges (11 removed), not read from the repaired records.
+REFINES = [
+ ((14, 'hypertension in'), (7, 'hypertension')),
+ ((14, 'reclassified'), (14, 'hypertension in')),
+ ((23, 'hypertension:'), (7, 'hypertension')),
+ ((111, 'moderate-risk'), (103, 'superimposed')),
+ ((122, 'prescribe low-dose'), (103, 'superimposed')),
+ ((134, 'prophylaxis)'), (103, 'superimposed')),
+ ((151, 'labetalol titration:'), (149, '(first-line):')),
+ ((161, 'extended-release:'), (159, 'extended-release')),
+ ((167, 'immediate-release:'), (164, 'formulation:')),
+ ((173, 'methyldopa titration:'), (171, 'methyldopa: starting')),
+ ((181, 'hydralazine oral'), (179, 'hydralazine oral:')),
+ ((192, 'established.'), (190, 'pre-pregnancy')),
+ ((222, 'first-line):'), (157, 'formulation:')),
+ ((228, 'hydralazine:'), (186, 'formulation:')),
+ ((234, 'immediate-release:'), (164, 'formulation:')),
+ ((235, 'immediate-release:'), (234, 'immediate-release:')),
+ ((236, 'immediate-release:'), (234, 'immediate-release:')),
+ ((273, 'medications: cbc'), (73, 'differential')),
+ ((273, 'medications: serum'), (64, 'baseline renal')),
+ ((273, 'medications: ast/alt'), (69, 'aminotransferase/ast')),
+ ((273, 'medications: ast/alt'), (70, 'aminotransferase/alt')),
+ ((273, 'medications: urine'), (77, 'protein:creatinine')),
+ ((274, 'symptoms: cbc'), (73, 'differential')),
+ ((274, 'symptoms: serum'), (64, 'baseline renal')),
+ ((274, 'symptoms: ast/alt'), (69, 'aminotransferase/ast')),
+ ((274, 'symptoms: ast/alt'), (70, 'aminotransferase/alt')),
+ ((274, 'symptoms: urine'), (77, 'protein:creatinine')),
+ ((275, 'features: cbc'), (73, 'differential')),
+ ((275, 'features: serum'), (64, 'baseline renal')),
+ ((275, 'features: ast/alt'), (69, 'aminotransferase/ast')),
+ ((275, 'features: ast/alt'), (70, 'aminotransferase/alt')),
+ ((275, 'features: urine'), (77, 'protein:creatinine')),
+ ((276, 'features: cbc'), (73, 'differential')),
+ ((276, 'features: serum'), (64, 'baseline renal')),
+ ((276, 'features: ast/alt'), (69, 'aminotransferase/ast')),
+ ((276, 'features: ast/alt'), (70, 'aminotransferase/alt')),
+ ((276, 'features: urine'), (77, 'protein:creatinine')),
+ ((277, 'platelets — at'), (73, 'differential')),
+ ((277, 'creatinine — at'), (64, 'baseline renal')),
+ ((277, 'ast/alt — at'), (69, 'aminotransferase/ast')),
+ ((277, 'ast/alt — at'), (70, 'aminotransferase/alt')),
+ ((277, 'p:cr ratio — at'), (77, 'protein:creatinine')),
+ ((277, 'platelets — daily'), (277, 'platelets — at')),
+ ((277, 'creatinine — daily'), (277, 'creatinine — at')),
+ ((277, 'ast/alt — daily'), (277, 'ast/alt — at')),
+ ((277, 'preeclampsia: ldh — daily'), (277, 'preeclampsia: ldh — at')),
+ ((277, 'ratio — daily'), (277, 'p:cr ratio — at')),
+ ((281, 'superimposed'), (38, 'superimposed')),
+ ((299, 'thrombocytopenia'), (281, 'superimposed')),
+ ((299, '(<100,000/µl)'), (299, 'thrombocytopenia')),
+ ((308, 'medications: nst,'), (307, 'medications: nst,')),
+ ((308, 'medications: bpp,'), (307, 'medications: bpp,')),
+ ((309, 'adjustments: nst,'), (307, 'medications: nst,')),
+ ((309, 'adjustments: bpp,'), (307, 'medications: bpp,')),
+ ((310, 'features: nst,'), (307, 'medications: nst,')),
+ ((310, 'features: bpp,'), (307, 'medications: bpp,')),
+ ((311, 'preeclampsia: daily'), (307, 'medications: nst,')),
+ ((322, 'growth ultrasounds'), (318, 'hypertension')),
+ ((323, 'ultrasounds)'), (318, 'hypertension')),
+ ((331, 'weekly doppler'), (327, 'surveillance')),
+ ((331, 'with fgr: may'), (331, 'weekly doppler')),
+ ((332, 'percentile: weekly'), (327, 'surveillance')),
+ ((332, 'percentile: consider'), (331, 'fgr: delivery')),
+ ((333, 'velocity: (doppler)'), (327, 'surveillance')),
+ ((333, 'velocity: delivery'), (331, 'fgr: delivery')),
+ ((334, 'hospitalization'), (333, 'consider admission.')),
+ ((334, 'velocity: continuous'), (311, 'preeclampsia: consider')),
+ ((334, 'velocity: delivery'), (331, 'fgr: delivery')),
+ ((345, 'delivery timing,'), (331, 'fgr: delivery')),
+ ((346, 'medications:'), (345, 'delivery timing,')),
+ ((347, 'delivery timing,'), (345, 'delivery timing,')),
+ ((348, 'when not presenting later than 37'), (345, 'delivery timing,')),
+ ((348, 'at diagnosis if presenting later (later than'), (348, 'when not presenting later than 37')),
+ ((349, 'when not presenting later than 37'), (345, 'delivery timing,')),
+ ((349, 'at diagnosis if presenting later (later than'), (349, 'when not presenting later than 37')),
+ ((350, 'when not presenting later than 34'), (345, 'delivery timing,')),
+ ((350, 'at diagnosis if presenting later (later than'), (350, 'when not presenting later than 34')),
+ ((351, 'superimposed'), (345, 'delivery timing,')),
+ ((355, 'uncontrolled'), (331, 'fgr: delivery')),
+ ((366, 'non-reassuring'), (331, 'fgr: delivery')),
+ ((383, '(maintenance)'), (378, 'prophylaxis,')),
+ ((400, '(antihypertensive)'), (400, 'continue antihypertensive')),
+ ((403, 'labetalol per'), (222, 'first-line):')),
+ ((403, 'hydralazine per'), (228, 'hydralazine:')),
+ ((423, 'weeks: blood'), (420, 'hypertensive')),
+ ((429, 'antihypertensive'), (142, 'antihypertensive')),
+ ((430, 'non-pregnant'), (143, 'antihypertensive')),
+ ((443, 'enalapril is'), (438, 'breastfeeding)')),
+ ((443, 'contraindicated'), (198, 'contraindicated')),
+ ((468, 'long-term prevention:'), (420, 'hypertensive')),
+ ((545, 'antihypertensives.'), (66, 'electrolytes')),
+ ((584, 'order aspirin'), (103, 'superimposed')),
+ ((589, 'medication: labetalol'), (142, 'antihypertensive')),
+ ((589, 'medication: nifedipine'), (142, 'antihypertensive')),
+ ((589, '<140/90 mmhg.'), (143, 'antihypertensive')),
+ ((594, "labetalol ('switch"), (201, "labetalol ('switch")),
+ ((594, 'to nifedipine'), (201, 'to nifedipine')),
+ ((599, 'twice-weekly'), (307, 'medications: nst,')),
+ ((599, '#4: consider'), (318, 'hypertension')),
+ ((604, '#5: schedule'), (421, 'hypertensive')),
+]
+CLASSIFICATION_EXTRA = {"diag_si"}  # 'Diagnose …' classifies; refines may not cross classification/action
+# ---- Dependencies: producers per category (anchors), and a keyword rule over condition texts.
+PROD = {"CHTN": {"def7", "def14", "p_chtn"}, "GH": {"p_gh"}, "PE": {"p_pe"}, "SIPE": {"p_si", "diag_si", "pearl1"},
+        "SF": {"sevfeat", "l539", "l540"}, "MILD": {"mild"}, "ASH": {"acute_def"}, "MGTOX": {"dtr_tox", "rr_tox"},
+        "SECSUSP": {"k_sec"}}
+RULES = [("SIPE", r"superimposed preeclampsia"), ("PE", r"(?<!superimposed )preeclampsia"), ("SF", r"severe features"),
+         ("GH", r"gestational hypertension"), ("CHTN", r"chronic (hypertension|htn)"), ("ASH", r"acute severe hypertension"),
+         ("MILD", r"mild hypertension"), ("MGTOX", r"toxicity"), ("SECSUSP", r"secondary hypertension suspected")]
+# Justified deviations from the keyword rule: anchor -> (producers rule-expected but absent, producers present beyond rule)
+DEP_EXCEPTIONS = {
+ "asp_high": ({"p_pe"}, set()),   # 'history of preeclampsia in prior pregnancy': history, not the current class
+ "asp_mod": ({"p_pe"}, set()),    # 'family history of preeclampsia' inside the factor list
+ "await345": ({"def7", "def14", "p_chtn"}, set()),  # absent under one reading: no relations (r3)
+ "ivlab_lab": ({"acute_def"}, set()), "ivhyd_lab": ({"acute_def"}, set()), "excess": ({"acute_def"}, set()),
+ # line 402 reference ambiguity: the category of line 217 applies under one reading only (described, not recorded)
+ "lab_iv": (set(), {"acute_def"}), "hyd_iv": (set(), {"acute_def"}), "nif_ir": (set(), {"acute_def"}),
+ "trans": (set(), {"acute_def"}),  # under the acute severe hypertension section heading
+ "c_impl": (set(), {"reclass"}), "c_lng": (set(), {"reclass"}), "c_dmpa": (set(), {"reclass"}),
+ "c_cu": (set(), {"reclass"}), "c_bar": (set(), {"reclass"}),  # postpartum/long-term: retrospective class applies
+}
+DEP_EXCEPTION_LINES = {(222, 241): {"acute_def"}, (450, 455): {"reclass"}}  # unanchored records in these spans
+
+# ---- r3 existence: exactly these records have an unconditional / absent reading.
+UNCOND = {"ace_lab", "ace_nif", "arb_sw", "nitro"}
+ABSENT_SET = {"await345", "eval421", "adj421", "ens6", "evc6"}
+
+# ---- Truth cases (hand-written, expectations §13.3). concept keys are substrings of condition texts.
+CASES = [
+ ("T1", "def14", {"SBP ≥140": "s", "DBP ≥90": "d", "two occasions": "two", "before pregnancy": "pre", "before 20 weeks": "b20"},
+  {"s": True, "d": False, "two": True, "pre": False, "b20": True}, [True, True, True]),
+ ("T2", "def14", {"SBP ≥140": "s", "DBP ≥90": "d", "two occasions": "two", "before pregnancy": "pre", "before 20 weeks": "b20"},
+  {"s": True, "d": False, "two": False, "pre": False, "b20": True}, [False, True, True]),
+ ("T3", "def14", {"SBP ≥140": "s", "DBP ≥90": "d", "two occasions": "two", "before pregnancy": "pre", "before 20 weeks": "b20"},
+  {"s": False, "d": True, "two": False, "pre": True, "b20": False}, [False, False, False]),
+ ("T4m", "mild", {"SBP 140-159": "s", "DBP 90-109": "d"}, {"s": True, "d": False}, [True]),
+ ("T4s", "severe", {"SBP ≥160": "s", "DBP ≥110": "d"}, {"s": False, "d": False}, [False]),
+ ("T5m", "mild", {"SBP 140-159": "s", "DBP 90-109": "d"}, {"s": False, "d": False}, [False]),
+ ("T5s", "severe", {"SBP ≥160": "s", "DBP ≥110": "d"}, {"s": True, "d": False}, [True]),
+ ("T6m", "mild", {"SBP 140-159": "s", "DBP 90-109": "d"}, {"s": True, "d": False}, [True]),
+ ("T6s", "severe", {"SBP ≥160": "s", "DBP ≥110": "d"}, {"s": False, "d": True}, [True]),
+ ("T7", "thr", {"systolic": "s", "diastolic": "d"}, {"s": True, "d": False}, [True, False]),
+ ("T8", "thr", {"systolic": "s", "diastolic": "d"}, {"s": True, "d": True}, [True, True]),
+ ("T9", "thr", {"systolic": "s", "diastolic": "d"}, {"s": False, "d": False}, [False, False]),
+ ("T12", "ace_ci", {"trimester": "t23"}, {"t23": False}, [False]),
+ ("T13", "ace_ci", {"trimester": "t23"}, {"t23": True}, [True]),
+ ("T14", "ace_lab", {"pregnancy confirmed": "pc"}, {"pc": False}, [False, True]),
+ ("T15", "nitro", {"prolonged": "pi"}, {"pi": False}, [False, True]),
+ ("T16", "acute_def", {"SBP": "s", "DBP": "d", "persistent": "p", "15 minutes": "m"}, {"s": True, "d": False, "p": True, "m": True}, [True, True]),
+ ("T17", "acute_def", {"SBP": "s", "DBP": "d", "persistent": "p", "15 minutes": "m"}, {"s": True, "d": False, "p": True, "m": False}, [False, True]),
+]
+WARN = {"chronic": "ch", "headache": "ha", "visual": "vi", "right upper": "ruq", "epigastric": "epi", "nausea": "nv",
+        "breath": "sob", "chest": "cp", "home systolic": "hs", "home diastolic": "hd", "two occasions": "two",
+        "swelling": "sw", "fetal movement": "fm", "28 weeks": "w28"}
+W0 = {v: False for v in WARN.values()}
+CASES += [
+ ("T18", "warn", WARN, dict(W0, ch=True, hs=True, two=True), [True, False]),
+ ("T19", "warn", WARN, dict(W0, ch=True, fm=True, w28=True), [True, True]),
+ ("T20", "warn", WARN, dict(W0, ch=True, w28=True), [False, False]),
+]
+SI = {"chronic": "ch", "20 weeks": "w20", "ratio": "pcr", "24-hour": "u24", "baseline": "bl", "additional medications": "add",
+      "progression": "prog", "systolic": "s", "diastolic": "d", "previously mild": "pm", "platelet": "plt",
+      "creatinine >1.1": "cr", "doubling": "dbl", "AST": "ast", "ALT": "alt", "pulmonary": "pe", "headache": "ha",
+      "visual": "vi", "unresponsive": "un"}
+S0 = {v: False for v in SI.values()}
+CASES += [
+ ("T21", "diag_si", SI, dict(S0, ch=True, w20=True, pcr=True), [True] * 4),
+ ("T22", "diag_si", SI, dict(S0, ch=True, w20=True, pcr=True, bl=True), [False] * 4),
+ ("T23", "diag_si", SI, dict(S0, ch=True, w20=True, ha=True), [False, True, False, True]),
+ ("T23b", "diag_si", SI, dict(S0, ch=True, w20=True, prog=True, s=True, pm=True), [True, True, False, False]),
+ ("T24", "nst310", {"gestational": "gh", "preeclampsia": "pe", "severe": "sf"}, {"gh": True, "pe": False, "sf": True}, [False, True]),
+ ("T25", "mg", {"preeclampsia": "pe", "severe features (of the preeclampsia)": "sf1", "superimposed preeclampsia": "si", "severe features (of the superimposed": "sf2"},
+  {"pe": True, "sf1": False, "si": False, "sf2": False}, [False]),
+ ("T27", "thr_pp", {"postpartum": "pp", "systolic": "s", "diastolic": "d"}, {"pp": True, "s": True, "d": False}, [True, False]),
+ ("T28", "asp_high", {"history of preeclampsia": "hp", "multifetal": "mf", "chronic": "ch", "diabetes": "dm",
+                      "chronic kidney": "ckd", "creatinine": "cr", "renal disease": "rd", "autoimmune": "ai", "lupus": "sle",
+                      "antiphospholipid": "aps"},
+  {"hp": False, "mf": False, "ch": True, "dm": False, "ckd": False, "cr": False, "rd": False, "ai": False, "sle": False, "aps": False},
+  [True] * 4),
+]
+# T10/T11: necessary-only condition (prerequisite) -> 'met' / 'unmet'; T30: absent reading.
+CLASSIFY = [("T10", "nif_ir_ok", {"acute severe": "ash"}, {"ash": True}, ["met"]),
+            ("T11", "nif_ir_ok", {"acute severe": "ash"}, {"ash": False}, ["unmet"]),
+            ("T30", "await345", {"chronic": "ch", "well-controlled": "wc", "medications": "med"},
+             {"ch": True, "wc": True, "med": False}, ["applies", "absent"])]
+# Necessity/role audit (hand-written): anchor -> {condition substring: role}
+ROLES = {"nif_ir_ok": {"acute severe": "prerequisite"}, "ace_ci": {"trimester": "exclusion"}, "nitro": {"prolonged": "exclusion"},
+         "excess": {"during labor": "exclusion"}, "diag_si": {"baseline": "exclusion"}, "d347": {"maximum": "earlier-action"},
+         "cds1_asp": {"aspirin prescription": "earlier-action"}, "asp_cv": {"consideration": "judgment"}}
+
+# ---- Numeric text preservation (separate from Boolean evaluation): anchor, condition substring, the
+# operator+number the text must hold, and (value, applies?) rows below / at / above, hand-written.
+NUMERIC = [
+ ("thr", "systolic", "≥140", [(139, False), (140, True), (141, True)]),
+ ("thr", "diastolic", "≥90", [(89, False), (90, True), (91, True)]),
+ ("severe", "SBP", "≥160", [(159, False), (160, True), (161, True)]),
+ ("severe", "DBP", "≥110", [(109, False), (110, True), (111, True)]),
+ ("thr_pp", "systolic", "≥150", [(149, False), (150, True), (151, True)]),
+ ("thr_pp", "diastolic", "≥100", [(99, False), (100, True), (101, True)]),
+ ("u24", "0.15", ">0.15", [(0.14, False), (0.15, False), (0.16, True)]),
+ ("mg_renal", "creatinine", ">1.1", [(1.0, False), (1.1, False), (1.2, True)]),
+ ("l541", "platelet", "<100,000", [(99999, True), (100000, False), (100001, False)]),
+ ("asp_cv", "ASCVD", "≥10", [(9.9, False), (10, True), (10.1, True)]),
+ ("rr_tox", "respiratory", "<12", [(11, True), (12, False), (13, False)]),
+ ("l537", "dipstick", "≥1", [(0, False), (1, True), (2, True)]),
+ ("warn", "fetal movement", "<6", [(5, True), (6, False), (7, False)]),
+ ("acute_def", "minutes", "≥15", [(14, False), (15, True), (16, True)]),
+ ("asp_mod", "moderate-risk", "≥2", [(1, False), (2, True), (3, True)]),
+ ("ecg", "duration", ">4", [(3, False), (4, False), (5, True)]),
+ ("ecg", "age", ">30", [(29, False), (30, False), (31, True)]),
+ ("sec_eval", "resistant", "≥2", [(1, False), (2, True), (3, True)]),
+ ("sec_eval", "age", "<30", [(29, True), (30, False), (31, False)]),
+ ("sec_eval", "potassium", "<3.5", [(3.4, True), (3.5, False), (3.6, False)]),
+ ("diag_si", "protein:creatinine ratio", "≥0.3", [(0.29, False), (0.3, True), (0.31, True)]),
+ ("diag_si", "platelet", "<100,000", [(99999, True), (100000, False), (100001, False)]),
+ ("sevfeat", "platelet", "<100,000", [(99999, True), (100000, False), (100001, False)]),
+ ("sevfeat", "creatinine >", ">1.1", [(1.0, False), (1.1, False), (1.2, True)]),
+]
+# 'rr' maintains '>12' as a target (no condition): its statement must keep the bound, and 12 falls in neither.
+RR_TARGET = ("rr", ">12")
+# Temporal text preservation (actionTiming text, hand-written).
+TIMING = {"admin": "within 30-60 minutes", "nst307": "32-34 weeks | Weekly", "d345": "38 0/7 to 39 6/7 weeks",
+          "d347": "36 0/7 to 37 6/7 weeks", "d348": "37 0/7 weeks", "d350": "34 0/7 weeks", "ace_stop": "IMMEDIATELY",
+          "gus322": "every 3-4 weeks beginning at 28-32 weeks", "cds4_nst": "twice-weekly", "cds5_visit": "within 7-10 days",
+          "mg": "Continue during labor and for 24 hours postpartum"}
+TEMPORAL_CONDS = {"reclass": "12 weeks postpartum", "warn": "after 28 weeks", "diag_si": "after 20 weeks of gestation",
+                  "cds1_asp": "12-16 weeks", "acute_def": "for ≥15 minutes"}
+
+TIMING.update({"arb_stop": "IMMEDIATELY", "d348L": "at diagnosis", "d349": "37 0/7 weeks", "d349L": "at diagnosis",
+               "d350L": "at diagnosis", "cds4_us": "biweekly"})
+
+# ---- V1: branch pairs at 348-350, located by line and actionTiming (not by statement).
+# (line, fixed timing, concept keys, independent population function, bound (weeks, days), fixed statement words, branch words)
+BRANCHES = [
+ (348, "37 0/7 weeks", {"gestational hypertension": "a", "severe features": "sf", "presenting later": "lt"},
+  lambda e: e["a"] and not e["sf"], (37, 0)),
+ (349, "37 0/7 weeks", {"preeclampsia": "a", "severe features": "sf", "presenting later": "lt"},
+  lambda e: e["a"] and not e["sf"], (37, 0)),
+ (350, "34 0/7 weeks", {"preeclampsia": "a", "severe features": "sf", "stable": "st", "presenting later": "lt"},
+  lambda e: e["a"] and e["sf"] and e["st"], (34, 0)),
+]
+# expected per branch, independent of the records: fixed = pop and not later; at diagnosis = pop and later
+EXPECT_FIXED = lambda pop, lt: pop and not lt
+EXPECT_LATER = lambda pop, lt: pop and lt
+# boundary rows: presentation (weeks, days) relative to the bound, and whether it is 'later' (hand-written: strict)
+BOUNDARY = [(-1, False), (0, False), (1, True)]  # one day before, exactly at, one day after
+
+# ---- V2: action identity. Line 594 holds exactly these actions (the alert is excluded, F6); statement verbs per anchor.
+LINE594 = ["switch to labetalol (", "switch to nifedipine (", "counsel patient on fetal risks"]
+# VERBS: (line, words of the source excerpt, words every such record's statement keeps). Located by excerpt, which a
+# statement edit cannot move, so an action replaced in the statement cannot hide the record from this check.
+VERBS = [(584, "order aspirin", "order aspirin 81 mg"), (584, "educate patient", "educate patient to continue"),
+         (589, "initiate or titrate", "initiate or titrate"), (594, "switch to labetalol or nifedipine", "switch to"),
+         (594, "counsel patient", "counsel patient on fetal risks"), (599, "order twice-weekly", "order twice-weekly non-stress tests"),
+         (599, "consider biweekly", "consider biweekly growth ultrasounds"), (604, "schedule postpartum", "schedule postpartum visit"),
+         (604, "provide home bp", "provide home bp monitoring instructions"), (604, "prescribe bp cuff", "prescribe bp cuff if needed"),
+         (247, "educate all patients", "educate all patients"), (474, "document hypertensive", "document hypertensive"),
+         (474, "should be communicated", "communicated"), (472, "discuss with primary", "discuss with primary care provider"),
+         (201, "discontinue immediately", "discontinue immediately"), (207, "discontinue immediately", "discontinue immediately")]
+
+# ---- V5: source-specific statement qualifiers: (line, statement words locating one record, required words).
+# Checked: the words below. Left to human review: every other wording choice (paraphrase is allowed).
+QUAL = [
+ (309, "nst, start", ["earlier", "individualized", "possibly 28-30 weeks", "twice weekly"]),
+ (309, "bpp, start", ["earlier", "individualized", "possibly 28-30 weeks", "twice weekly"]),
+ (201, "discontinue", ["immediately", "upon pregnancy confirmation"]),
+ (207, "discontinue", ["immediately", "upon pregnancy confirmation"]),
+ (331, "weekly doppler", ["initially"]), (331, "may extend", ["may extend", "every 2-4 weeks", "if stable"]),
+ (331, "growth trajectory", ["typically", "≥37 weeks"]), (333, "delivery typically", ["typically", "34-37 weeks", "depending on stability"]),
+ (334, "typically recommended", ["typically", "regardless of gestational age", "if ≥32-34 weeks"]),
+ (334, "individualize", ["if previable or early preterm", "individualize", "mfm"]),
+ (277, "cbc with platelets — at least", ["at least twice weekly"]), (277, "cbc with platelets — daily", ["daily if inpatient"]),
+ (273, "cbc with platelets", ["baseline, then at 28-32 weeks, then as clinically indicated"]),
+ (151, "labetalol titration", ["100-200 mg increments", "every 2-3 days", "as needed"]),
+ (149, "labetalol (first-line)", ["maximum dose 2,400 mg/day", "typically divided"]),
+ (161, "may increase", ["may increase to 90-120 mg", "as needed"]), (173, "methyldopa titration", ["gradually", "every 2-3 days"]),
+ (181, "hydralazine oral titration", ["10-25 mg increments", "as needed"]),
+ (164, "acceptable only", ["acceptable only for acute severe hypertension"]), (167, "acute use only", ["for acute use only"]),
+ (236, "may repeat", ["may repeat", "every 20-30 minutes", "if needed"]),
+ (42, "severe features (any single", ["unless antihypertensive therapy initiated before this time", "at least 4 hours apart"]),
+ (122, "prescribe low-dose aspirin", ["between 12-28 weeks", "before 16 weeks", "until delivery"]),
+ (134, "after 28 weeks", ["after 28 weeks", "unlikely"]), (347, "despite maximum", ["despite maximum medical therapy"]),
+ (83, "echocardiogram (cpt", ["consider"]), (599, "biweekly", ["consider", "biweekly"]), (472, "consider low-dose", ["consider", "≥10%"]),
+ (332, "consider delivery", ["consider", "37-38 weeks"]), (333, "admission", ["strongly consider"]),
+ (311, "continuous monitoring", ["consider", "if inpatient"]), (604, "bp cuff", ["if needed"]), (604, "schedule", ["within 7-10 days"]),
+ (420, "blood pressure check", ["within 72 hours of discharge"]), (421, "in-person office visit", ["within 7-10 days"]),
+]
+
+GROUP_SIZES = {"G01": 2, "G02": 3, "G03": 2, "G04": 3, "G05": 2, "G06": 2, "G07": 4, "G08": 4, "G09": 4, "G10": 4,
+               "G11": 10, "G12": 2, "G13": 2, "G14": 2, "G15": 2, "G16": 3, "G17": 3, "G18": 2, "G19": 4, "G20": 6,
+               "G21": 2, "G22": 2, "G23": 2, "G24": 2, "G25": 2, "G26": 3, "G27": 2, "G28": 3, "G29": 3, "G30": 5,
+               "G31": 14, "G32": 5, "G33": 3, "G34": 3, "G35": 2, "G36": 2, "G37": 3, "G38": 3, "G39": 2, "G40": 3}
+# ---- V6: counts after repair 1 (predicted in §22.4 before the records changed).
+COUNTS = {"records": 243, "distinct": 243, "conditions": 508, "groups": 40, "ambiguities": 55, "structural": 34,
+          "omissions": 8}
+REL_COUNTS = {"depends-on": 320, "refines": 100, "alternative-to": 15, "follows": 12, "about": 17, "conflicts-with": 2}
+PATTERNS = {"alternative-recommendations": 26, "completion-of-earlier-actions": 19, "conditional-follow-up": 8,
+            "conflicting-recommendations": 4, "conjunctions-alternatives": 105, "dependent-decisions": 87,
+            "exclusions-contraindications": 32, "missing-source-information": 8, "mixed-evidence-scope": 7,
+            "multiple-indications": 40, "other": 37, "provider-judgment": 9, "repeated-assessment": 54,
+            "required-prerequisites": 2, "temporal-conditions": 133}
+READING_DEPENDENT = {"conjunctions-alternatives": 7, "exclusions-contraindications": 2, "mixed-evidence-scope": 2,
+                     "multiple-indications": 10, "temporal-conditions": 8}
+# relation-derived patterns (PROTOCOL §7.17): pattern -> (relation type, which ends participate)
+DERIVED = {"alternative-recommendations": ("alternative-to", "both"), "conditional-follow-up": ("follows", "from"),
+           "dependent-decisions": ("depends-on", "from"), "conflicting-recommendations": ("conflicts-with", "both")}
+
+SPEC = {"REFINES": REFINES, "CASES": None}  # verifier failure controls replace entries here
+
+
+def locate(recs, P):
+    ids = {}
+    for name, (line, words, modality) in A.items():
+        hits = [r["id"] for r in recs if r["source"]["lines"][0] == line and words in r["statement"].lower()
+                and r["modality"] == modality]
+        if len(hits) != 1:
+            P.append(("ANCHOR", f"{name}: {len(hits)} records at line {line} with {words!r} ({modality})"))
+        else:
+            ids[name] = hits[0]
+    return ids
+
+
+def find(recs, line, words):
+    """records at a first line whose statement contains the words (lower case)."""
+    return [r for r in recs if r["source"]["lines"][0] == line and words in r["statement"].lower()]
+
+
+def concepts(r, keys):
+    """condition text -> concept: the longest key that is a substring of the text (must exist)."""
+    out = {}
+    for c in r["conditions"]:
+        m = sorted((k for k in keys if k in c["text"]), key=len, reverse=True)
+        if not m:
+            raise oracle.OracleError(f"{r['id']}: no concept for condition {c['text']!r}")
+        out[c["text"]] = keys[m[0]]
+    return out
+
+
+def truths(r, keys, env):
+    readings, _ = oracle.record_meaning(r, concepts(r, keys))
+    return [True if t == oracle.UNCONDITIONAL else None if t == oracle.ABSENT else oracle.evaluate(t, env) for t in readings]
+
+
+def envs(names):
+    names = sorted(names)
+    for bits in range(2 ** len(names)):
+        yield {n: bool(bits >> i & 1) for i, n in enumerate(names)}
+
+
+def v_branch(recs, P):
+    """V1: the 'or at diagnosis if presenting later' pairs (F1)."""
+    for line, timing, keys, popf, (bw, bd) in BRANCHES:
+        fx = [r for r in recs if r["source"]["lines"][0] == line and (r.get("actionTiming") or {}).get("text") == timing]
+        lt = [r for r in recs if r["source"]["lines"][0] == line and (r.get("actionTiming") or {}).get("text") == "at diagnosis"]
+        if len(fx) != 1 or len(lt) != 1:
+            P.append(("BRANCH", f"{line}: {len(fx)} fixed-time and {len(lt)} at-diagnosis records")); continue
+        f, l = fx[0], lt[0]
+        try:
+            both = neither = outside = 0
+            for e in envs(set(keys.values())):
+                gf, gl = truths(f, keys, e), truths(l, keys, e)
+                pop = popf(e)
+                if gf != [EXPECT_FIXED(pop, e["lt"])] or gl != [EXPECT_LATER(pop, e["lt"])]:
+                    P.append(("BRANCH", f"{line}: {f['id']}/{l['id']} at {e}: fixed {gf} at-diagnosis {gl}, expected "
+                                        f"{EXPECT_FIXED(pop, e['lt'])}/{EXPECT_LATER(pop, e['lt'])}"))
+                both += gf == [True] and gl == [True]
+                neither += pop and gf == [False] and gl == [False]
+                outside += not pop and (gf != [False] or gl != [False])
+            if both:
+                P.append(("BRANCH", f"{line}: both branches apply on {both} assignments ({f['id']}, {l['id']})"))
+            if neither:
+                P.append(("BRANCH", f"{line}: neither branch applies on {neither} in-population assignments"))
+            if outside:
+                P.append(("BRANCH", f"{line}: a branch applies outside the population on {outside} assignments"))
+            # polarity: with the population holding, the at-diagnosis branch follows 'later' and the fixed one its negation
+            pe = next(e for e in envs(set(keys.values())) if popf(e))
+            for r, want in ((f, (True, False)), (l, (False, True))):
+                got = (truths(r, keys, dict(pe, lt=False)), truths(r, keys, dict(pe, lt=True)))
+                if got != ([want[0]], [want[1]]):
+                    P.append(("BRANCH", f"{line}: {r['id']} polarity on 'presenting later' is {got}, expected {want}"))
+                # unknown presentation: both completions must differ (the record does not settle it)
+                if got[0] == got[1]:
+                    P.append(("BRANCH", f"{line}: {r['id']} is determined when presentation timing is unknown ({got[0]})"))
+        except oracle.OracleError as err:
+            P.append(("BRANCH", f"{line}: oracle error {err}")); continue
+        # structure of the 'later' condition: positive finding, roles, provenance, temporal, citation, strict bound
+        for r, role in ((f, "exclusion"), (l, "indication")):
+            cs = [c for c in r["conditions"] if "presenting later" in c["text"]]
+            if len(cs) != 1:
+                P.append(("BRANCH", f"{line}: {r['id']} has {len(cs)} 'presenting later' conditions")); continue
+            c = cs[0]
+            bad = [k for k, v in (("role", role), ("provenance", "interpretation"), ("temporal", True), ("scope", "point-of-care"))
+                   if c.get(k) != v]
+            if bad or c["source"]["excerpt"] != "if presenting later" or re.search(r"\b(unknown|not|no)\b", c["text"]):
+                P.append(("BRANCH", f"{line}: {r['id']} 'presenting later' condition fields {bad} / text {c['text']!r}"))
+            m = re.search(r"later than (\d+) (\d)/7 weeks", c["text"])
+            if not m:
+                P.append(("BRANCH", f"{line}: {r['id']} boundary: no 'later than N d/7 weeks' in {c['text']!r}")); continue
+            bound = int(m.group(1)) * 7 + int(m.group(2))
+            if bound != bw * 7 + bd:
+                P.append(("BRANCH", f"{line}: {r['id']} boundary {m.group(0)!r} differs from the row's {bw} {bd}/7 weeks"))
+            for delta, want in BOUNDARY:
+                if (bw * 7 + bd + delta > bound) != want:
+                    P.append(("BRANCH", f"{line}: {r['id']} boundary row {delta:+d} day: later={not want}, expected {want}"))
+        # statements keep the qualification (V5)
+        t = timing
+        for r, words in ((f, [f"when not presenting later than {t}", "(or at diagnosis if presenting later)"]),
+                         (l, ["at diagnosis if presenting later", f"later than {t}"])):
+            for w in words:
+                if w not in r["statement"].lower():
+                    P.append(("QUALIFIER", f"{line}: {r['id']} statement lost {w!r}"))
+
+
+def v_action(recs, ids, P):
+    """V2: action identity, the 594 inventory and timing provenance (F2)."""
+    at594 = [r for r in recs if r["source"]["lines"][0] == 594]
+    for r in at594:
+        s, ex = r["statement"].lower(), r["source"]["excerpt"].lower()
+        if "discontinu" in s or "alert" in s or "alert" in ex:
+            P.append(("ACTION", f"594: {r['id']} records the alert or a discontinuation: {r['statement']!r}"))
+    if sorted(sum(1 for r in at594 if w in r["statement"].lower()) for w in LINE594) != [1, 1, 1] or len(at594) != 3:
+        P.append(("ACTION", f"594: {len(at594)} records, expected exactly {LINE594}"))
+    for line, ex, verb in VERBS:
+        hits = [r for r in recs if r["source"]["lines"][0] == line and ex in r["source"]["excerpt"].lower()]
+        if not hits:
+            P.append(("ACTION", f"{line}: no record cites {ex!r}"))
+        for r in hits:
+            if verb not in r["statement"].lower():
+                P.append(("ACTION", f"{line} {r['id']}: statement lost the action {verb!r}: {r['statement']!r}"))
+    for r in recs:
+        t = r.get("actionTiming")
+        if t and t["text"].lower() not in t["source"]["excerpt"].lower():
+            P.append(("ACTION", f"{r['id']}: actionTiming {t['text']!r} is not in its own excerpt {t['source']['excerpt']!r}"))
+
+
+def v_conflict(recs, ids, nm, P):
+    """V3: conflicts need comparable, non-optional, overlapping requirements; patterns on exactly the endpoints (F3)."""
+    by = {r["id"]: r for r in recs}
+    ends = set()
+    for r in recs:
+        for x in r.get("relations", []):
+            if x["type"] != "conflicts-with":
+                continue
+            ends |= {r["id"], x["target"]}
+            for e in (r, by.get(x["target"])):
+                if e is not None and (e["modality"] == "permitted" or any(c["role"] == "judgment" for c in e["conditions"])):
+                    P.append(("CONFLICT", f"{nm(r['id'])} conflicts-with {nm(x['target'])}: {nm(e['id'])} is an optional consideration"))
+    for (a, b), sides in WITNESS.items():
+        for name, (keys, env) in zip((a, b), sides):
+            r = by.get(ids.get(name))
+            if r is None:
+                continue
+            try:
+                got = truths(r, keys, env)
+            except oracle.OracleError as err:
+                P.append(("CONFLICT", f"witness {name}: oracle error {err}")); continue
+            if any(g is not True for g in got):
+                P.append(("CONFLICT", f"witness {name}: does not apply on the shared assignment ({got})"))
+    pat = {r["id"] for r in recs if "conflicting-recommendations" in r["patterns"]}
+    for i in sorted(pat ^ ends):
+        P.append(("CONFLICT", f"pattern conflicting-recommendations on {nm(i)} does not match conflict endpoints"))
+    for line, words in CONSIDER:
+        hits = find(recs, line, words)
+        if len(hits) != 1:
+            P.append(("MODALITY", f"{line} {words!r}: {len(hits)} records")); continue
+        r = hits[0]
+        if r["modality"] != "permitted" or not any(c["role"] == "judgment" for c in r["conditions"]):
+            P.append(("MODALITY", f"{line}: {r['id']} 'consider' recorded as {r['modality']} without a judgment condition"))
+
+
+def v_refines(recs, P):
+    """V4: exact refines inventory; no restates; direction from the inventory."""
+    want = set()
+    for (la, wa), (lb, wb) in SPEC["REFINES"]:
+        ha, hb = find(recs, la, wa), find(recs, lb, wb)
+        if len(ha) != 1 or len(hb) != 1:
+            P.append(("REFINES", f"locator {la}:{wa!r} ({len(ha)}) -> {lb}:{wb!r} ({len(hb)}) is not one record each")); continue
+        want.add((ha[0]["id"], hb[0]["id"]))
+    line = {r["id"]: r["source"]["lines"][0] for r in recs}
+    got = {(r["id"], x["target"]) for r in recs for x in r.get("relations", []) if x["type"] == "refines"}
+    fmt = lambda e: f"{e[0]}@{line.get(e[0])} -> {e[1]}@{line.get(e[1])}"
+    for e in sorted(want - got):
+        P.append(("REFINES", f"missing refines {fmt(e)}"))
+    for e in sorted(got - want):
+        P.append(("REFINES", f"unexpected refines {fmt(e)}"))
+    n = sum(1 for r in recs for x in r.get("relations", []) if x["type"] == "refines")
+    if n != len(got):
+        P.append(("REFINES", f"duplicate refines edges ({n} edges, {len(got)} distinct)"))
+    for r in recs:
+        for x in r.get("relations", []):
+            if x["type"] == "restates":
+                P.append(("REFINES", f"unexpected restates {r['id']} -> {x['target']}"))
+
+
+def v_qualifier(recs, P):
+    """V5: source-specific qualifiers in statements."""
+    for line, words, req in QUAL:
+        hits = find(recs, line, words)
+        if len(hits) != 1:
+            P.append(("QUALIFIER", f"{line} {words!r}: {len(hits)} records")); continue
+        for w in req:
+            if w not in hits[0]["statement"].lower():
+                P.append(("QUALIFIER", f"{line}: {hits[0]['id']} statement lost {w!r}"))
+
+
+def verify(d, claims=None):
+    P = []
+    recs = d["requirements"]
+    by = {r["id"]: r for r in recs}
+    ids = locate(recs, P)
+    name = {v: k for k, v in ids.items()}
+    nm = lambda i: name.get(i, i)
+    seen = [(x["type"], nm(r["id"]), nm(x["target"])) for r in recs for x in r.get("relations", [])]
+    if len(seen) != len(set(seen)):
+        P.append(("COUNT", f"duplicate relations: {sorted(x for x in set(seen) if seen.count(x) > 1)}"))
+    seen = set(seen)
+    for t, pairs, cat in (("alternative-to", ALT, "ALT"), ("follows", FOLLOWS, "FOLLOWS"), ("about", ABOUT, "ABOUT"),
+                          ("conflicts-with", CONFLICTS, "CONFLICT")):
+        want = {(t, a, b) for a, b in pairs}
+        got = {x for x in seen if x[0] == t}
+        for x in sorted(want - got):
+            P.append((cat, f"missing {x}"))
+        for x in sorted(got - want):
+            P.append((cat, f"unexpected {x}"))
+    for t, a, b in seen:  # alternatives: same group unless cross-entry; target is a first alternative
+        if t == "alternative-to" and a in ids and b in ids:
+            ra, rb = by[ids[a]], by[ids[b]]
+            if (a, b) not in CROSS_ENTRY and (ra.get("group") is None or ra.get("group") != rb.get("group")):
+                P.append(("ALT", f"{a} -> {b}: split alternatives without one group"))
+            if any(x["type"] == "alternative-to" for x in rb.get("relations", [])):
+                P.append(("ALT", f"{a} -> {b}: target is not a first alternative"))
+    cls = lambda i: by[i]["modality"] == "definitional" or nm(i) in CLASSIFICATION_EXTRA
+    for r in recs:  # refines/restates never cross classification vs action
+        for x in r.get("relations", []):
+            if x["type"] in ("refines", "restates") and x["target"] in by and cls(r["id"]) != cls(x["target"]):
+                P.append(("IDENTITY", f"{nm(r['id'])} {x['type']} {nm(x['target'])}: classification versus action"))
+    v_branch(recs, P)
+    v_action(recs, ids, P)
+    v_conflict(recs, ids, nm, P)
+    v_refines(recs, P)
+    v_qualifier(recs, P)
+    # dependencies: keyword rule over condition texts, with justified exceptions (limitation: wording-based, §14.3)
+    prod_ids = {k: {ids.get(a) for a in v} for k, v in PROD.items()}
+    span_extra = {}
+    for (lo, hi), extra in DEP_EXCEPTION_LINES.items():
+        for r in recs:
+            if lo <= r["source"]["lines"][0] <= hi:
+                span_extra[r["id"]] = {ids.get(a) for a in extra}
+    for r in recs:
+        if r["provenance"] == "unstated-clinical":
+            continue
+        cats = {k for c in r["conditions"] for k, pat in RULES if re.search(pat, c["text"], re.I)}
+        exp = set().union(*(prod_ids[k] for k in cats)) - {r["id"]} if cats else set()
+        miss_ok, extra_ok = DEP_EXCEPTIONS.get(nm(r["id"]), (set(), set()))
+        miss_ok = {ids.get(a) for a in miss_ok}; extra_ok = {ids.get(a) for a in extra_ok} | span_extra.get(r["id"], set())
+        got = {x["target"] for x in r.get("relations", []) if x["type"] == "depends-on"}
+        if exp - got - miss_ok or got - exp - extra_ok or (miss_ok & got):
+            P.append(("DEP", f"{nm(r['id'])}: depends-on {sorted(nm(i) for i in got)}, rule {sorted(nm(i) for i in exp)}"))
+    # r3 existence
+    unc = {nm(r["id"]) for r in recs for a in r.get("ambiguities", []) for x in a["readings"] if x.get("unconditional")}
+    ab = {nm(r["id"]) for r in recs for a in r.get("ambiguities", []) for x in a["readings"] if x.get("absent")}
+    if unc != UNCOND:
+        P.append(("EXIST", f"unconditional readings {sorted(unc)}"))
+    if ab != ABSENT_SET:
+        P.append(("EXIST", f"absent readings {sorted(ab)}"))
+    for a, want in ROLES.items():
+        r = by.get(ids.get(a))
+        for sub, role in (want.items() if r else []):
+            got = [c["role"] for c in r["conditions"] if sub in c["text"]]
+            if got != [role]:
+                P.append(("POLARITY", f"{a}: condition {sub!r} roles {got}, expected {role}"))
+    # truth cases (oracle, hand-written expected values)
+    for label, a, keys, env, want in (SPEC["CASES"] or CASES):
+        r = by.get(ids.get(a))
+        if r is None:
+            P.append(("TRUTH", f"{label} {a}: record not located")); continue
+        try:
+            got = truths(r, keys, env)
+        except oracle.OracleError as e:
+            P.append(("TRUTH", f"{label} {a}: {e}")); continue
+        if got != want:
+            P.append(("TRUTH", f"{label} {a}: {got}, expected {want}"))
+    for label, a, keys, env, want in CLASSIFY:
+        r = by.get(ids.get(a))
+        if r is None:
+            P.append(("TRUTH", f"{label} {a}: record not located")); continue
+        try:
+            readings, roles = oracle.record_meaning(r, concepts(r, keys))
+            got = [oracle.classify(t, roles, env) for t in readings]
+        except oracle.OracleError as e:
+            P.append(("TRUTH", f"{label} {a}: {e}")); continue
+        if got != want:
+            P.append(("TRUTH", f"{label} {a}: {got}, expected {want}"))
+    # numeric text preservation (separate from Boolean evaluation)
+    ops = {"≥": lambda v, t: v >= t, ">": lambda v, t: v > t, "<": lambda v, t: v < t, "≤": lambda v, t: v <= t}
+    for a, sub, bound, rows in NUMERIC:
+        r = by.get(ids.get(a))
+        if r is None:
+            continue  # reported as ANCHOR
+        cs = [c for c in r["conditions"] if sub in c["text"]]
+        if len(cs) != 1 or bound not in cs[0]["text"]:
+            P.append(("NUMERIC", f"{a}: condition {sub!r} does not keep {bound!r} ({[c['text'] for c in cs]})")); continue
+        m = re.search(r"(≥|≤|>|<)\s*([\d,.]+)", cs[0]["text"][cs[0]["text"].index(bound):])
+        op, val = m.group(1), float(m.group(2).replace(",", "").rstrip("."))
+        for v, want in rows:
+            if ops[op](v, val) != want:
+                P.append(("NUMERIC", f"{a} {sub}: value {v} -> {ops[op](v, val)} under {op}{val}, expected {want}"))
+    r = by.get(ids.get(RR_TARGET[0]))
+    if r is not None and RR_TARGET[1] not in r["statement"]:
+        P.append(("NUMERIC", f"rr: statement lost {RR_TARGET[1]!r}"))
+    for a, txt in TIMING.items():
+        r = by.get(ids.get(a))
+        if r is not None and (r.get("actionTiming") or {}).get("text") != txt:
+            P.append(("TEMPORAL", f"{a}: actionTiming {(r.get('actionTiming') or {}).get('text')!r}, expected {txt!r}"))
+    for a, txt in TEMPORAL_CONDS.items():
+        r = by.get(ids.get(a))
+        if r is not None and not any(txt in c["text"] and c["temporal"] for c in r["conditions"]):
+            P.append(("TEMPORAL", f"{a}: no temporal condition with {txt!r}"))
+    # groups: sizes and shared conditions on every member (omission members carry none)
+    gs = {}
+    for r in recs:
+        if r.get("group"):
+            gs.setdefault(r["group"].split("-")[1], []).append(r)
+    if {g: len(m) for g, m in gs.items()} != GROUP_SIZES:
+        P.append(("GROUP", f"group sizes {dict(sorted((g, len(m)) for g, m in gs.items()))}"))
+    for g in d["groups"]:
+        for m in gs.get(g["id"].split("-")[1], []):
+            if m["provenance"] == "unstated-clinical":
+                continue
+            have = {(c["source"]["lines"][0], c["source"]["excerpt"]) for c in m["conditions"]}
+            for s in g["shared"]:
+                if (s["lines"][0], s["excerpt"]) not in have:
+                    P.append(("GROUP", f"{nm(m['id'])} ({g['id']}) lacks shared {s['excerpt']!r}"))
+    # V6 counts: edges, participating records and patterns (certain and reading-dependent) kept apart
+    rel_counts = {}
+    for r in recs:
+        for x in r.get("relations", []):
+            rel_counts[x["type"]] = rel_counts.get(x["type"], 0) + 1
+    restating = {r["id"] for r in recs if any(x["type"] == "restates" for x in r.get("relations", []))}
+    got = {"records": len(recs), "distinct": len(recs) - len(restating), "conditions": sum(len(r["conditions"]) for r in recs),
+           "groups": len(d["groups"]), "ambiguities": sum(len(r.get("ambiguities", [])) for r in recs),
+           "structural": sum(1 for r in recs for a in r.get("ambiguities", [])
+                             if any({"logic", "absent", "unconditional"} & set(x) for x in a["readings"])),
+           "omissions": sum(1 for r in recs if r["provenance"] == "unstated-clinical")}
+    for k in COUNTS:
+        if got[k] != COUNTS[k]:
+            P.append(("COUNT", f"{k}: {got[k]}, expected {COUNTS[k]}"))
+    if rel_counts != REL_COUNTS:
+        P.append(("COUNT", f"relations {dict(sorted(rel_counts.items()))}, expected {REL_COUNTS}"))
+    pats, rdp = {}, {}
+    for r in recs:
+        for p in r["patterns"]:
+            pats[p] = pats.get(p, 0) + 1
+        for p in r.get("readingDependentPatterns", []):
+            rdp[p] = rdp.get(p, 0) + 1
+    want_p = dict(PATTERNS, **(claims or {}))
+    if pats != want_p:
+        P.append(("COUNT", f"patterns differ from report: {sorted(set(pats.items()) ^ set(want_p.items()))}"))
+    if rdp != READING_DEPENDENT:
+        P.append(("COUNT", f"reading-dependent patterns {dict(sorted(rdp.items()))}"))
+    for p, (t, side) in DERIVED.items():  # pattern records = participating records, whatever the edge count
+        part = {r["id"] for r in recs for x in r.get("relations", []) if x["type"] == t}
+        if side == "both":
+            part |= {x["target"] for r in recs for x in r.get("relations", []) if x["type"] == t}
+        holders = {r["id"] for r in recs if p in r["patterns"]}
+        if part != holders:
+            P.append(("COUNT", f"{p}: {len(holders)} records, {len(part)} participate in {t}"))
+    if want_p.get("conditional-follow-up") == rel_counts.get("follows"):
+        P.append(("COUNT", "conditional-follow-up records reported equal to follows edges (edges counted as records)"))
+    return P
+
+
+def checker(d, path=None):
+    """Run the locked checker on a temporary copy; its exit status must agree with its RESULT line."""
+    with tempfile.TemporaryDirectory() as t:
+        p = os.path.join(t, NAME)
+        with open(p, "w", encoding="utf-8") as f:
+            f.write(json.dumps(d, indent=1, ensure_ascii=False) + "\n")
+        cp = subprocess.run([sys.executable, "-I", path or CHECKER, p], capture_output=True, text=True)
+    out = cp.stdout
+    codes = sorted({w for line in out.splitlines() for w in line.split() if w.startswith("E-") and w[2:].isupper()})
+    has_pass, has_fail = "RESULT: pass" in out, "RESULT: fail" in out
+    if has_pass == has_fail or has_pass != (cp.returncode == 0):
+        raise CheckerDisagreement(f"checker exit status {cp.returncode} disagrees with its output (pass line {has_pass}, fail line {has_fail})")
+    return ("pass" if has_pass else "fail"), codes
+
+
+# ---- mutations (deep copies). Every helper raises if its target is missing; a setup error is never a detection.
+def rec(d, rid):
+    hits = [r for r in d["requirements"] if r["id"] == "CHTN-" + rid]
+    if len(hits) != 1:
+        raise LookupError(f"mutation target {rid}: {len(hits)} records")
+    return hits[0]
+
+
+def rels(d, rid, f):
+    r = rec(d, rid); r["relations"] = f(r["relations"])
+
+
+def cond(d, rid, sub, **kw):
+    cs = [c for c in rec(d, rid)["conditions"] if sub in c["text"]]
+    if not cs:
+        raise LookupError(f"{rid}: no condition {sub!r}")
+    for c in cs:
+        c.update(kw)
+
+
+def amb_logic(d, rid, f):
+    a = next(a for a in rec(d, rid)["ambiguities"] if any("logic" in x or "absent" in x or "unconditional" in x for x in a["readings"]))
+    f(a["readings"])
+
+
+def drop_amb(d, rid, logic):
+    r = rec(d, rid)
+    r["ambiguities"] = [a for a in r["ambiguities"] if not any("logic" in x or "absent" in x or "unconditional" in x for x in a["readings"])]
+    if not r["ambiguities"]:
+        r.pop("ambiguities")
+    r["logic"] = logic
+
+
+def f_shared(d):  # R079 loses its row's shared condition
+    r = rec(d, "R079"); r["conditions"] = [c for c in r["conditions"] if "stable" not in c["text"]]; r.pop("logic", None)
+
+
+def pat(d, rid, add=None, drop=None):
+    r = rec(d, rid)
+    if drop:
+        r["patterns"] = [p for p in r["patterns"] if p != drop]
+    if add and add not in r["patterns"]:
+        r["patterns"].append(add)
+
+
+def drop_later(d, rid, logic):  # restore the submitted fixed-time guard (F1)
+    r = rec(d, rid)
+    r["conditions"] = [c for c in r["conditions"] if "presenting later" not in c["text"]]
+    r["logic"] = logic
+
+
+def statement(d, rid, old, new):
+    r = rec(d, rid)
+    if old not in r["statement"]:
+        raise LookupError(f"{rid}: statement lacks {old!r}")
+    r["statement"] = r["statement"].replace(old, new)
+
+
+def alert_record(d, timing="IMMEDIATE", words="immediately"):
+    """The submitted R236 (6018c78), rebuilt from its submitted fields; optionally with another timing (counterexample A)."""
+    base = rec(d, "R237")
+    r = copy.deepcopy(base)
+    r.update(id="CHTN-R236", statement=f"CDS #3: discontinue the ACE inhibitor or ARB {words} (medication discontinuation alert).",
+             source=dict(base["source"], excerpt="IMMEDIATE medication discontinuation alert"),
+             actionTiming={"text": timing, "source": {"lines": [594, 594], "excerpt": "IMMEDIATE"}},
+             relations=[{"type": "refines", "target": "CHTN-R056", "note": "the same discontinuation"},
+                        {"type": "refines", "target": "CHTN-R060", "note": "the same discontinuation"}],
+             patterns=["conjunctions-alternatives", "temporal-conditions", "completion-of-earlier-actions"])
+    r.pop("notes", None)
+    i = d["requirements"].index(base)
+    d["requirements"].insert(i, r)
+
+
+def conflict(d, a, b, add=True):
+    if add:
+        rels(d, a, lambda xs: xs + [{"type": "conflicts-with", "target": "CHTN-" + b}])
+        pat(d, a, add="conflicting-recommendations"); pat(d, b, add="conflicting-recommendations")
+    else:
+        rels(d, a, lambda xs: [x for x in xs if not (x["type"] == "conflicts-with" and x["target"] == "CHTN-" + b)])
+        pat(d, a, drop="conflicting-recommendations"); pat(d, b, drop="conflicting-recommendations")
+
+
+def consider_mandatory(d):  # C3: R241 'consider' recorded as an instruction
+    r = rec(d, "R241")
+    r.update(modality="instructed", modalityCue=None, statement="CDS #4: order biweekly growth ultrasounds (CPT 76816).",
+             logic="c1 and c2 and not c3")
+    r["conditions"] = [c for c in r["conditions"] if c["role"] != "judgment"]
+    pat(d, "R241", drop="provider-judgment")
+
+
+def redirect(d, rid, t, old, new):
+    rels(d, rid, lambda xs: [dict(x, target="CHTN-" + new) if x["type"] == t and x["target"] == "CHTN-" + old else x for x in xs])
+
+
+# (id, area, mutation, intended category, function, evidence substring or None). Original faults 1-26 keep their purpose.
+FAULTS = [
+ ("1", "slash", "R034 '/' fixed to 'and' (connective ambiguity removed)", "TRUTH", lambda d: drop_amb(d, "R034", "c1 and c2"), None),
+ ("2", "qualifier", "R002 reading (a) loses 'diagnosed before 20 weeks'", "TRUTH",
+  lambda d: amb_logic(d, "R002", lambda rs: rs[0].update(logic="(c1 or c2) and c3 and c4")), None),
+ ("3", "boundary", "R005 'SBP ≥160' becomes 'SBP >160'", "NUMERIC", lambda d: cond(d, "R005", "SBP", text="SBP >160 mmHg"), None),
+ ("4", "boundary", "R160 '<12' becomes '≤12' (the exact-12 omission disappears)", "NUMERIC",
+  lambda d: cond(d, "R160", "respiratory", text="respiratory rate ≤12 breaths/minute"), None),
+ ("5", "boundary", "R216 'ASCVD risk ≥10%' becomes '>10%'", "NUMERIC", lambda d: cond(d, "R216", "ASCVD", text="10-year ASCVD risk >10%"), None),
+ ("6", "guard", "R105 drops 'not c5' (baseline proteinuria) in every reading", "TRUTH",
+  lambda d: amb_logic(d, "R105", lambda rs: [x.update(logic=x["logic"].replace(" and not c5", "")) for x in rs]), None),
+ ("7", "qualifier", "R105 headache scope collapsed to 'governs both'", "TRUTH",
+  lambda d: amb_logic(d, "R105", lambda rs: [x.update(logic=x["logic"].replace("(c17 or (c18 and c19))", "((c17 or c18) and c19)")) for x in rs]), None),
+ ("8", "qualifier", "R115 'without severe features' fixed to govern both", "TRUTH", lambda d: drop_amb(d, "R115", "(c1 or c2) and not c3"), None),
+ ("9", "existence", "R057 unconditional reading replaced by the condition", "EXIST",
+  lambda d: amb_logic(d, "R057", lambda rs: (rs[1].pop("unconditional"), rs[1].update(logic="c1"))), None),
+ ("10", "existence", "R142 absent reading replaced by a present reading", "EXIST",
+  lambda d: amb_logic(d, "R142", lambda rs: (rs[1].pop("absent"), rs[1].update(logic="c1 and c2"))), None),
+ ("11", "necessity", "R044 'only for' prerequisite recorded as indication", "POLARITY", lambda d: cond(d, "R044", "acute", role="indication"), None),
+ ("12", "polarity", "R055 trimester exclusion recorded as indication", "POLARITY", lambda d: cond(d, "R055", "trimester", role="indication"), None),
+ ("13", "alternatives", "R058 loses alternative-to R057", "ALT", lambda d: rels(d, "R058", lambda xs: [x for x in xs if x["type"] != "alternative-to"]), None),
+ ("14", "alternatives", "R069 alternative-to R070 (not the first alternative)", "ALT",
+  lambda d: redirect(d, "R069", "alternative-to", "R068", "R070"), None),
+ ("15", "follows", "R075 loses its IV hydralazine producer", "FOLLOWS", lambda d: rels(d, "R075", lambda xs: [x for x in xs if x["target"] != "CHTN-R069"]), None),
+ ("16", "follows", "direction reversed: R122 follows R123 instead of R123 follows R122", "FOLLOWS",
+  lambda d: (rels(d, "R123", lambda xs: [x for x in xs if not (x["type"] == "follows" and x["target"] == "CHTN-R122")]),
+             rels(d, "R122", lambda xs: xs + [{"type": "follows", "target": "CHTN-R123"}])), None),
+ ("17", "omission", "R161 (exactly 12) loses about R159", "ABOUT", lambda d: rels(d, "R161", lambda xs: [x for x in xs if x["target"] != "CHTN-R159"]), None),
+ ("18", "conflict", "R240 loses conflicts-with R108", "CONFLICT", lambda d: rels(d, "R240", lambda xs: [x for x in xs if x["type"] != "conflicts-with"]), None),
+ ("19", "identity", "R106 (classification) refines R125 (Doppler surveillance)", "IDENTITY",
+  lambda d: rels(d, "R106", lambda xs: [{"type": "refines", "target": "CHTN-R125"}]), None),
+ ("20", "dependency", "R168 depends-on R066 (category applies under one 402 reading only)", "DEP",
+  lambda d: rels(d, "R168", lambda xs: xs + [{"type": "depends-on", "target": "CHTN-R066"}]), None),
+ ("21", "dependency", "R155 (magnesium) loses depends-on R009 (superimposed preeclampsia)", "DEP",
+  lambda d: rels(d, "R155", lambda xs: [x for x in xs if x["target"] != "CHTN-R009"]), None),
+ ("22", "group", "R079 loses its row's shared condition", "GROUP", f_shared, None),
+ ("23", "temporal", "R141 delivery window starts at 37 0/7", "TEMPORAL", lambda d: rec(d, "R141")["actionTiming"].update(text="37 0/7 to 39 6/7 weeks"), None),
+ ("24", "temporal", "R066 '≥15 minutes' becomes '≥10 minutes'", "NUMERIC", lambda d: cond(d, "R066", "minutes", text="for ≥10 minutes"), None),
+ ("25", "count", "report conditional-follow-up = 12 records (the follows edge count)", "COUNT", lambda d: {"conditional-follow-up": 12}, None),
+ ("26", "modality", "R223 'should trigger' recorded as required", "ANCHOR", lambda d: rec(d, "R223").update(modality="required"), None),
+ # repair 1: branch controls (F1)
+ ("B1", "branch", "restore the submitted R146 guard (no 'presenting later')", "BRANCH", lambda d: drop_later(d, "R146", "c1 and not c2"), "348: both branches apply"),
+ ("B2", "branch", "restore the submitted R148 guard", "BRANCH", lambda d: drop_later(d, "R148", "c1 and not c2"), "349: both branches apply"),
+ ("B3", "branch", "restore the submitted R150 guard", "BRANCH", lambda d: drop_later(d, "R150", "c1 and c2 and c3"), "350: both branches apply"),
+ ("B4", "branch", "reverse the later-presentation guard of R147", "BRANCH",
+  lambda d: rec(d, "R147").update(logic="(c1 and not c2) and not c3"), "CHTN-R147 polarity"),
+ ("B5", "branch", "R151 loses its population restriction 'stable'", "BRANCH",
+  lambda d: rec(d, "R151").update(logic="(c1 and c2) and c4"), "350: a branch applies outside the population"),
+ ("B6", "branch", "R147 logic lets both branches apply ('or')", "BRANCH",
+  lambda d: rec(d, "R147").update(logic="(c1 and not c2) or c3"), "348: both branches apply"),
+ ("B7", "branch", "R151 copies the fixed guard: neither applies when presenting later", "BRANCH",
+  lambda d: rec(d, "R151").update(logic="(c1 and c2 and c3) and not c4"), "350: neither branch applies"),
+ ("B8", "branch", "R147 bound becomes 'later than 36 0/7 weeks'", "BRANCH",
+  lambda d: cond(d, "R147", "presenting later", text="presenting later than 36 0/7 weeks"), "CHTN-R147 boundary"),
+ # action controls (F2, counterexample A and B)
+ ("A1", "action", "restore the submitted R236 (discontinuation, refines R056/R060)", "ACTION", lambda d: alert_record(d), "594: CHTN-R236"),
+ ("A2", "action", "R236 restored with 'immediately' -> 'at the next visit' (counterexample A)", "ACTION",
+  lambda d: alert_record(d, "at the next visit", "at the next visit"), "'at the next visit' is not in its own excerpt"),
+ ("A3", "action", "R237 (switch) refines R056 (discontinue)", "REFINES",
+  lambda d: rels(d, "R237", lambda xs: xs + [{"type": "refines", "target": "CHTN-R056"}]), "unexpected refines CHTN-R237@594 -> CHTN-R056@201"),
+ ("A4", "action", "R232 education replaced by the action it describes", "ACTION",
+  lambda d: statement(d, "R232", "educate patient to continue (aspirin)", "continue aspirin"), "lost the action 'educate patient to continue'"),
+ ("A5", "qualifier", "R112 statement drops 'individualized' (counterexample B)", "QUALIFIER",
+  lambda d: statement(d, "R112", "individualized, ", ""), "CHTN-R112 statement lost 'individualized'"),
+ ("A6", "qualifier", "R113 (paired BPP alternative) drops 'individualized'", "QUALIFIER",
+  lambda d: statement(d, "R113", "individualized, ", ""), "CHTN-R113 statement lost 'individualized'"),
+ # conflict controls (F3)
+ ("C1", "conflict", "restore R241 conflicts-with R122 (with endpoint patterns)", "CONFLICT",
+  lambda d: conflict(d, "R241", "R122"), "cds4_us conflicts-with gus322: cds4_us is an optional consideration"),
+ ("C2", "conflict", "remove the justified R005 -> R004 conflict (with patterns)", "CONFLICT",
+  lambda d: conflict(d, "R005", "R004", add=False), "missing ('conflicts-with', 'severe', 'mild')"),
+ ("C3", "conflict", "R241 'consider' recorded as a mandatory order", "MODALITY", consider_mandatory,
+  "599: CHTN-R241 'consider' recorded as instructed"),
+ ("C4", "conflict", "the NST conflict attached to the BPP alternative R109", "CONFLICT",
+  lambda d: (redirect(d, "R240", "conflicts-with", "R108", "R109"), pat(d, "R108", drop="conflicting-recommendations"),
+             pat(d, "R109", add="conflicting-recommendations")), "unexpected ('conflicts-with', 'cds4_nst', 'bpp307')"),
+ ("C5", "conflict", "obsolete conflicting-recommendations pattern left on R122", "CONFLICT",
+  lambda d: pat(d, "R122", add="conflicting-recommendations"), "pattern conflicting-recommendations on gus322"),
+ # refinement controls (F4 and the audit)
+ ("R1", "refines", "restore R035 refines R034 (goal -> threshold)", "REFINES",
+  lambda d: rels(d, "R035", lambda xs: xs + [{"type": "refines", "target": "CHTN-R034"}]), "unexpected refines CHTN-R035@143 -> CHTN-R034@142"),
+ ("R2", "refines", "remove the goal -> goal refinement R235 -> R035", "REFINES",
+  lambda d: rels(d, "R235", lambda xs: [x for x in xs if x["type"] != "refines"]), "missing refines CHTN-R235@589 -> CHTN-R035@143"),
+ ("R3", "refines", "remove the initiation -> initiation refinement R184 -> R034", "REFINES",
+  lambda d: rels(d, "R184", lambda xs: [x for x in xs if x["type"] != "refines"]), "missing refines CHTN-R184@429 -> CHTN-R034@142"),
+ ("R4", "refines", "R057 (switch to labetalol) refines R036 (labetalol regimen)", "REFINES",
+  lambda d: rels(d, "R057", lambda xs: xs + [{"type": "refines", "target": "CHTN-R036"}]), "unexpected refines CHTN-R057@201 -> CHTN-R036@149"),
+ ("R5", "refines", "R110 (NST, 308) refines R109 (BPP, 307) instead of R108", "REFINES",
+  lambda d: redirect(d, "R110", "refines", "R108", "R109"), "unexpected refines CHTN-R110@308 -> CHTN-R109@307"),
+ ("R6", "refines", "reversed: R120 refines R123", "REFINES",
+  lambda d: (rels(d, "R123", lambda xs: [x for x in xs if not (x["type"] == "refines" and x["target"] == "CHTN-R120")]),
+             rels(d, "R120", lambda xs: xs + [{"type": "refines", "target": "CHTN-R123"}])), "unexpected refines CHTN-R120@318 -> CHTN-R123@323"),
+]
+CONTROLS = [("truth: T7 slash", FAULTS[0][4], "TRUTH"), ("numeric: R005", FAULTS[2][4], "NUMERIC"),
+            ("existence: R142", FAULTS[9][4], "EXIST")]
+# Evidence the strengthened verifier must give on the submitted records (6018c78), one per review finding.
+ORIGINAL_EVIDENCE = {
+ "F1": ["348: both branches apply", "349: both branches apply", "350: both branches apply"],
+ "F2": ["594: CHTN-R236 records the alert or a discontinuation"],
+ "F3": ["unexpected ('conflicts-with', 'cds4_us', 'gus322')", "cds4_us conflicts-with gus322: cds4_us is an optional consideration"],
+ "F4": ["unexpected refines CHTN-R035@143 -> CHTN-R034@142"],
+}
+
+
+def run_fault(d, fid, area, what, cat, mut, ev):
+    m = copy.deepcopy(d); before = json.dumps(m, sort_keys=True)
+    try:
+        claims = mut(m)
+    except Exception as e:  # a broken setup is never a detection
+        print(f"{fid} {area} {what} | SETUP ERROR {type(e).__name__}: {e} | NO"); return False
+    claims = claims if isinstance(claims, dict) else None
+    if json.dumps(m, sort_keys=True) == before and not claims:
+        print(f"{fid} {area} {what} | mutation had no effect | NO"); return False
+    try:
+        st2, codes2 = checker(m)
+        probs = verify(m, claims)
+    except Exception as e:
+        print(f"{fid} {area} {what} | CRASH {type(e).__name__}: {e} | NO"); return False
+    cats = sorted({c for c, _ in probs})
+    hit = [msg for c, msg in probs if c == cat and (ev is None or ev in msg)]
+    print(f"{fid} {area} {what} | {cat} | checker {st2} {codes2} | {cats} | {'yes' if hit else 'NO'}")
+    if hit and ev:
+        print(f"     evidence: {hit[0][:150]}")
+    return bool(hit)
+
+
+def verifier_controls(d):
+    """Each control breaks the input or the verifier's own expectations; it must fail for the intended reason."""
+    ok = 0; n = 0
+
+    def expect(label, probs, cat, ev):
+        nonlocal ok, n
+        n += 1
+        hit = [m for c, m in probs if c == cat and ev in m]
+        print(f"verifier control {label}: {'fails as intended' if hit else 'MISSED'}" + (f" ({hit[0][:110]})" if hit else ""))
+        ok += bool(hit)
+
+    m = copy.deepcopy(d); m["requirements"].remove(rec(m, "R237"))
+    expect("1 missing expected record (R237 deleted)", verify(m), "ANCHOR", "cds3_lab: 0 records")
+    m = copy.deepcopy(d); redirect(m, "R238", "alternative-to", "R237", "R239")
+    expect("2 incorrect relationship target (R238 alternative-to R239)", verify(m), "ALT", "unexpected ('alternative-to', 'cds3_nif', 'cds3_cou')")
+    with tempfile.TemporaryDirectory() as t:
+        cases = [("3a checker missing (exit 2, no RESULT line)", os.path.join(t, "missing.py"), "disagree"),
+                 ("3b checker says pass but exits 1", os.path.join(t, "lie.py"), "disagree"),
+                 ("3c checker exits 0 without a RESULT line", os.path.join(t, "silent.py"), "disagree")]
+        open(cases[1][1], "w").write("import sys\nprint('RESULT: pass (0 problems)')\nsys.exit(1)\n")
+        open(cases[2][1], "w").write("print('nothing')\n")
+        for label, path, want in cases:
+            n += 1
+            try:
+                st, _ = checker(d, path); got = st
+            except CheckerDisagreement:
+                got = "disagree"
+            print(f"verifier control {label}: {'fails as intended' if got == want else 'MISSED'} ({got})")
+            ok += got == want
+    m = copy.deepcopy(d); cond(m, "R146", "gestational", text="xyz")
+    expect("4a invalid oracle input (unmapped condition text)", verify(m), "BRANCH", "no concept for condition 'xyz'")
+    m = copy.deepcopy(d); rec(m, "R147")["logic"] = "c1 and and c3"
+    expect("4b invalid oracle input (malformed logic)", verify(m), "BRANCH", "348: oracle error")
+    saved = SPEC["REFINES"]
+    SPEC["REFINES"] = [e for e in saved if e != ((589, "<140/90 mmhg."), (143, "antihypertensive"))]
+    try:
+        expect("5 removed required expectation (goal -> goal edge dropped from the spec)", verify(d), "REFINES",
+               "unexpected refines CHTN-R235@589 -> CHTN-R035@143")
+    finally:
+        SPEC["REFINES"] = saved
+    SPEC["CASES"] = [c if c[0] != "T8" else (c[0], c[1], c[2], c[3], [True, False]) for c in CASES]
+    try:
+        expect("6 deliberately incorrect expected result (T8)", verify(d), "TRUTH", "T8 thr")
+    finally:
+        SPEC["CASES"] = None
+    return ok == n
+
+
+def original(sha):
+    """Run on the submitted records at SHA; require identifiable evidence for F1-F4."""
+    top = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True)
+    if top.returncode != 0:
+        print("--original needs a git checkout"); return False
+    rel = os.path.relpath(os.path.abspath(REL_RECORDS), top.stdout.strip())
+    cp = subprocess.run(["git", "show", f"{sha}:{rel}"], capture_output=True, text=True)
+    if cp.returncode != 0:
+        print(f"git show {sha}:{rel} failed: {cp.stderr.strip()}"); return False
+    d0 = json.loads(cp.stdout)
+    st, codes = checker(d0); probs = verify(d0)
+    print(f"original records {sha}: checker {st} {codes}; semantic problems {len(probs)}; categories {sorted({c for c, _ in probs})}")
+    good = True
+    for f, evs in ORIGINAL_EVIDENCE.items():
+        for ev in evs:
+            hit = [f"{c}: {m}" for c, m in probs if ev in m]
+            print(f"  {f}: {'rejected' if hit else 'NOT REJECTED'}: {hit[0][:160] if hit else ev}")
+            good &= bool(hit)
+    return good
+
+
+def main():
+    d = json.load(open(RECORDS, encoding="utf-8"))
+    bad = 0
+    st, codes = checker(d); probs = verify(d)
+    print(f"positive control (records under test): checker {st} {codes}; semantic problems {len(probs)}")
+    for p in probs:
+        print("   ", p)
+    bad += st != "pass" or bool(probs)
+    print(f"truth cases {len(CASES) + len(CLASSIFY)}; numeric rows {sum(len(r) for *_, r in NUMERIC)}; timing {len(TIMING)}; "
+          f"anchors {len(A)}; branch pairs {len(BRANCHES)}; refines inventory {len(REFINES)}; qualifier rows {len(QUAL)}")
+    for label, mut, cat in CONTROLS:
+        m = copy.deepcopy(d); mut(m); cats = {c for c, _ in verify(m)}
+        print(f"negative control {label}: semantic {sorted(cats)} -> {'caught' if cat in cats else 'MISSED'}")
+        bad += cat not in cats
+    bad += not verifier_controls(d)
+    if "--faults" in sys.argv:
+        print("fault | intended | checker | semantic categories | detected")
+        for f in FAULTS:
+            bad += not run_fault(d, *f)
+        st, codes = checker(d); probs = verify(d)
+        print(f"positive control after faults: checker {st} {codes}; semantic problems {len(probs)}")
+        bad += st != "pass" or bool(probs)
+    if "--original" in sys.argv:
+        bad += not original(sys.argv[sys.argv.index("--original") + 1])
+    print("RESULT:", "pass" if not bad else f"FAIL ({bad})")
+    sys.exit(1 if bad else 0)
+
+
+main()
+```
+
+### 22.10 Verification results (repair 1)
+
+Output of the run above on the repaired records. It covers:
+- the positive control;
+- the 3 negative controls;
+- the 8 verifier failure controls;
+- all 51 faults: 26 original, which keep their targets and purpose, plus 25 for the repair, each with the checker result, the semantic categories and the evidence;
+- the positive control after the faults;
+- the original-records mode.
+
+```
+positive control (records under test): checker pass []; semantic problems 0
+truth cases 32; numeric rows 72; timing 17; anchors 117; branch pairs 3; refines inventory 100; qualifier rows 35
+negative control truth: T7 slash: semantic ['COUNT', 'TRUTH'] -> caught
+negative control numeric: R005: semantic ['CONFLICT', 'NUMERIC', 'TRUTH'] -> caught
+negative control existence: R142: semantic ['EXIST', 'TRUTH'] -> caught
+verifier control 1 missing expected record (R237 deleted): fails as intended (cds3_lab: 0 records at line 594 with 'switch to labetalol (' (instructed))
+verifier control 2 incorrect relationship target (R238 alternative-to R239): fails as intended (unexpected ('alternative-to', 'cds3_nif', 'cds3_cou'))
+verifier control 3a checker missing (exit 2, no RESULT line): fails as intended (disagree)
+verifier control 3b checker says pass but exits 1: fails as intended (disagree)
+verifier control 3c checker exits 0 without a RESULT line: fails as intended (disagree)
+verifier control 4a invalid oracle input (unmapped condition text): fails as intended (348: oracle error CHTN-R146: no concept for condition 'xyz')
+verifier control 4b invalid oracle input (malformed logic): fails as intended (348: oracle error expected an operand, found 'and' in 'c1 and and c3')
+verifier control 5 removed required expectation (goal -> goal edge dropped from the spec): fails as intended (unexpected refines CHTN-R235@589 -> CHTN-R035@143)
+verifier control 6 deliberately incorrect expected result (T8): fails as intended (T8 thr: [True, True], expected [True, False])
+fault | intended | checker | semantic categories | detected
+1 slash R034 '/' fixed to 'and' (connective ambiguity removed) | TRUTH | checker fail ['E-PATTERN'] | ['COUNT', 'TRUTH'] | yes
+2 qualifier R002 reading (a) loses 'diagnosed before 20 weeks' | TRUTH | checker fail ['E-PATTERN'] | ['TRUTH'] | yes
+3 boundary R005 'SBP ≥160' becomes 'SBP >160' | NUMERIC | checker pass [] | ['CONFLICT', 'NUMERIC', 'TRUTH'] | yes
+4 boundary R160 '<12' becomes '≤12' (the exact-12 omission disappears) | NUMERIC | checker pass [] | ['NUMERIC'] | yes
+5 boundary R216 'ASCVD risk ≥10%' becomes '>10%' | NUMERIC | checker pass [] | ['NUMERIC'] | yes
+6 guard R105 drops 'not c5' (baseline proteinuria) in every reading | TRUTH | checker fail ['E-LOGIC'] | ['TRUTH'] | yes
+7 qualifier R105 headache scope collapsed to 'governs both' | TRUTH | checker fail ['E-AMBIG'] | ['TRUTH'] | yes
+8 qualifier R115 'without severe features' fixed to govern both | TRUTH | checker pass [] | ['COUNT', 'TRUTH'] | yes
+9 existence R057 unconditional reading replaced by the condition | EXIST | checker fail ['E-AMBIG'] | ['EXIST', 'TRUTH'] | yes
+10 existence R142 absent reading replaced by a present reading | EXIST | checker fail ['E-GROUP', 'E-PATTERN'] | ['EXIST', 'TRUTH'] | yes
+11 necessity R044 'only for' prerequisite recorded as indication | POLARITY | checker fail ['E-PATTERN'] | ['POLARITY', 'TRUTH'] | yes
+12 polarity R055 trimester exclusion recorded as indication | POLARITY | checker fail ['E-PATTERN'] | ['POLARITY'] | yes
+13 alternatives R058 loses alternative-to R057 | ALT | checker fail ['E-PATTERN'] | ['ALT', 'COUNT'] | yes
+14 alternatives R069 alternative-to R070 (not the first alternative) | ALT | checker pass [] | ['ALT'] | yes
+15 follows R075 loses its IV hydralazine producer | FOLLOWS | checker pass [] | ['COUNT', 'FOLLOWS'] | yes
+16 follows direction reversed: R122 follows R123 instead of R123 follows R122 | FOLLOWS | checker fail ['E-PATTERN'] | ['COUNT', 'FOLLOWS'] | yes
+17 omission R161 (exactly 12) loses about R159 | ABOUT | checker pass [] | ['ABOUT', 'COUNT'] | yes
+18 conflict R240 loses conflicts-with R108 | CONFLICT | checker fail ['E-PATTERN'] | ['CONFLICT', 'COUNT'] | yes
+19 identity R106 (classification) refines R125 (Doppler surveillance) | IDENTITY | checker pass [] | ['IDENTITY', 'REFINES'] | yes
+20 dependency R168 depends-on R066 (category applies under one 402 reading only) | DEP | checker fail ['E-PATTERN'] | ['COUNT', 'DEP'] | yes
+21 dependency R155 (magnesium) loses depends-on R009 (superimposed preeclampsia) | DEP | checker pass [] | ['COUNT', 'DEP'] | yes
+22 group R079 loses its row's shared condition | GROUP | checker fail ['E-GROUP', 'E-PATTERN'] | ['COUNT', 'GROUP'] | yes
+23 temporal R141 delivery window starts at 37 0/7 | TEMPORAL | checker pass [] | ['ACTION', 'TEMPORAL'] | yes
+24 temporal R066 '≥15 minutes' becomes '≥10 minutes' | NUMERIC | checker pass [] | ['NUMERIC', 'TEMPORAL', 'TRUTH'] | yes
+25 count report conditional-follow-up = 12 records (the follows edge count) | COUNT | checker pass [] | ['COUNT'] | yes
+26 modality R223 'should trigger' recorded as required | ANCHOR | checker pass [] | ['ANCHOR', 'FOLLOWS'] | yes
+B1 branch restore the submitted R146 guard (no 'presenting later') | BRANCH | checker pass [] | ['BRANCH', 'COUNT'] | yes
+     evidence: 348: both branches apply on 1 assignments (CHTN-R146, CHTN-R147)
+B2 branch restore the submitted R148 guard | BRANCH | checker pass [] | ['BRANCH', 'COUNT'] | yes
+     evidence: 349: both branches apply on 1 assignments (CHTN-R148, CHTN-R149)
+B3 branch restore the submitted R150 guard | BRANCH | checker fail ['E-PATTERN'] | ['BRANCH', 'COUNT'] | yes
+     evidence: 350: both branches apply on 1 assignments (CHTN-R150, CHTN-R151)
+B4 branch reverse the later-presentation guard of R147 | BRANCH | checker fail ['E-POLARITY'] | ['BRANCH'] | yes
+     evidence: 348: CHTN-R147 polarity on 'presenting later' is ([True], [False]), expected (False, True)
+B5 branch R151 loses its population restriction 'stable' | BRANCH | checker fail ['E-LOGIC'] | ['BRANCH'] | yes
+     evidence: 350: a branch applies outside the population on 1 assignments
+B6 branch R147 logic lets both branches apply ('or') | BRANCH | checker fail ['E-PATTERN'] | ['BRANCH'] | yes
+     evidence: 348: both branches apply on 1 assignments (CHTN-R146, CHTN-R147)
+B7 branch R151 copies the fixed guard: neither applies when presenting later | BRANCH | checker fail ['E-POLARITY'] | ['BRANCH'] | yes
+     evidence: 350: neither branch applies on 1 in-population assignments
+B8 branch R147 bound becomes 'later than 36 0/7 weeks' | BRANCH | checker pass [] | ['BRANCH'] | yes
+     evidence: 348: CHTN-R147 boundary 'later than 36 0/7 weeks' differs from the row's 37 0/7 weeks
+A1 action restore the submitted R236 (discontinuation, refines R056/R060) | ACTION | checker pass [] | ['ACTION', 'COUNT', 'GROUP', 'REFINES'] | yes
+     evidence: 594: CHTN-R236 records the alert or a discontinuation: 'CDS #3: discontinue the ACE inhibitor or ARB immediately (medication discontinuation alert).'
+A2 action R236 restored with 'immediately' -> 'at the next visit' (counterexample A) | ACTION | checker pass [] | ['ACTION', 'COUNT', 'GROUP', 'REFINES'] | yes
+     evidence: CHTN-R236: actionTiming 'at the next visit' is not in its own excerpt 'IMMEDIATE'
+A3 action R237 (switch) refines R056 (discontinue) | REFINES | checker pass [] | ['COUNT', 'REFINES'] | yes
+     evidence: unexpected refines CHTN-R237@594 -> CHTN-R056@201
+A4 action R232 education replaced by the action it describes | ACTION | checker pass [] | ['ACTION', 'ANCHOR'] | yes
+     evidence: 584 CHTN-R232: statement lost the action 'educate patient to continue': 'CDS #1: continue aspirin until delivery.'
+A5 qualifier R112 statement drops 'individualized' (counterexample B) | QUALIFIER | checker pass [] | ['QUALIFIER'] | yes
+     evidence: 309: CHTN-R112 statement lost 'individualized'
+A6 qualifier R113 (paired BPP alternative) drops 'individualized' | QUALIFIER | checker pass [] | ['QUALIFIER'] | yes
+     evidence: 309: CHTN-R113 statement lost 'individualized'
+C1 conflict restore R241 conflicts-with R122 (with endpoint patterns) | CONFLICT | checker pass [] | ['CONFLICT', 'COUNT'] | yes
+     evidence: cds4_us conflicts-with gus322: cds4_us is an optional consideration
+C2 conflict remove the justified R005 -> R004 conflict (with patterns) | CONFLICT | checker pass [] | ['CONFLICT', 'COUNT'] | yes
+     evidence: missing ('conflicts-with', 'severe', 'mild')
+C3 conflict R241 'consider' recorded as a mandatory order | MODALITY | checker pass [] | ['ACTION', 'ANCHOR', 'COUNT', 'MODALITY', 'QUALIFIER', 'REFINES'] | yes
+     evidence: 599: CHTN-R241 'consider' recorded as instructed without a judgment condition
+C4 conflict the NST conflict attached to the BPP alternative R109 | CONFLICT | checker pass [] | ['CONFLICT'] | yes
+     evidence: unexpected ('conflicts-with', 'cds4_nst', 'bpp307')
+C5 conflict obsolete conflicting-recommendations pattern left on R122 | CONFLICT | checker fail ['E-PATTERN'] | ['CONFLICT', 'COUNT'] | yes
+     evidence: pattern conflicting-recommendations on gus322 does not match conflict endpoints
+R1 refines restore R035 refines R034 (goal -> threshold) | REFINES | checker pass [] | ['COUNT', 'REFINES'] | yes
+     evidence: unexpected refines CHTN-R035@143 -> CHTN-R034@142
+R2 refines remove the goal -> goal refinement R235 -> R035 | REFINES | checker pass [] | ['COUNT', 'REFINES'] | yes
+     evidence: missing refines CHTN-R235@589 -> CHTN-R035@143
+R3 refines remove the initiation -> initiation refinement R184 -> R034 | REFINES | checker pass [] | ['COUNT', 'REFINES'] | yes
+     evidence: missing refines CHTN-R184@429 -> CHTN-R034@142
+R4 refines R057 (switch to labetalol) refines R036 (labetalol regimen) | REFINES | checker pass [] | ['COUNT', 'REFINES'] | yes
+     evidence: unexpected refines CHTN-R057@201 -> CHTN-R036@149
+R5 refines R110 (NST, 308) refines R109 (BPP, 307) instead of R108 | REFINES | checker pass [] | ['REFINES'] | yes
+     evidence: unexpected refines CHTN-R110@308 -> CHTN-R109@307
+R6 refines reversed: R120 refines R123 | REFINES | checker pass [] | ['REFINES'] | yes
+     evidence: unexpected refines CHTN-R120@318 -> CHTN-R123@323
+positive control after faults: checker pass []; semantic problems 0
+original records 6018c78: checker pass []; semantic problems 66; categories ['ACTION', 'ANCHOR', 'BRANCH', 'CONFLICT', 'COUNT', 'GROUP', 'QUALIFIER', 'REFINES']
+  F1: rejected: BRANCH: 348: both branches apply on 1 assignments (CHTN-R146, CHTN-R147)
+  F1: rejected: BRANCH: 349: both branches apply on 1 assignments (CHTN-R148, CHTN-R149)
+  F1: rejected: BRANCH: 350: both branches apply on 1 assignments (CHTN-R150, CHTN-R151)
+  F2: rejected: ACTION: 594: CHTN-R236 records the alert or a discontinuation: 'CDS #3: discontinue the ACE inhibitor or ARB immediately (medication discontinuation alert).'
+  F3: rejected: CONFLICT: unexpected ('conflicts-with', 'cds4_us', 'gus322')
+  F3: rejected: CONFLICT: cds4_us conflicts-with gus322: cds4_us is an optional consideration
+  F4: rejected: REFINES: unexpected refines CHTN-R035@143 -> CHTN-R034@142
+RESULT: pass
+```
+
+Summary:
+- **Faults.** 51/51 detected in the intended category with the intended evidence. 32 of them pass the locked checker: 13 of the original 26 and 19 of the 25 new.
+- **Original faults.** No target became inapplicable, and none targeted R236. Fault 14 now uses the `redirect` helper, the same mutation. Fault 16 removes only R123's `follows` to R122, which was its only relation to R122, so the mutation is identical. Fault 19 is now also reported by V4.
+- **Original records.** Against `6018c78`, the strengthened verifier rejects all four findings with identifiable evidence, not a count: BRANCH "both branches apply" at 348, 349 and 350; ACTION "594: CHTN-R236 records the alert or a discontinuation"; CONFLICT "unexpected ('conflicts-with', 'cds4_us', 'gus322')" and "optional consideration"; REFINES "unexpected refines CHTN-R035@143 -> CHTN-R034@142".
+- **`-O` run.** Identical output.
+
+Batch controls on the repaired records (`check-batches.py --controls`):
+
+```
+PASS: unmodified copy (positive): exit 0, codes []
+PASS: wrong document hash: exit 1, codes ['E-HASH'], expected E-HASH
+PASS: excerpt not at its lines: exit 1, codes ['E-EXCERPT'], expected E-EXCERPT
+PASS: coverage short of the last line: exit 1, codes ['E-COVER'], expected E-COVER
+PASS: pattern not supported by the record: exit 1, codes ['E-PATTERN'], expected E-PATTERN
+PASS: definitive logic beside structural readings: exit 1, codes ['E-AMBIG'], expected E-AMBIG
+PASS: shared group condition dropped: exit 1, codes ['E-GROUP', 'E-LOGIC'], expected E-GROUP
+PASS: modality evidence removed: exit 1, codes ['E-CUE'], expected E-CUE
+controls: all applicable controls behaved as intended
+```
+
+### 22.11 Mechanical checks (repair 1)
+
+| Command | Result |
+|---|---|
+| `python3 -I $C --corpus-hashes` | 10 OK; RESULT: pass (0 problems) |
+| `python3 -I $C $R` (CHTN) | RESULT: pass (0 problems); summary §22.8 |
+| `python3 -I $C` on GBS, hyperthyroidism, GDM, UTI, GERD records | each RESULT: pass (0 problems) |
+| `python3 -I $C --self-test` | self-test: 180/180 controls behaved as intended |
+| `python3 -I $B --controls $R` | controls: all applicable controls behaved as intended |
+| `python3 -I $B` / `--self-test` / `--lifecycle` | 0 error(s) / all controls passed / all states passed |
+| `python3 -I $B --next` | "continue K1b.5 (active claim)" before submission; "review K1b.5" after |
+| `python3 -I $B --scope K1b.5 3991c3e22ec070cec05acecd5b31732f7dfbbd63 HEAD` | scope: 0 error(s) (rerun after the submission commit; see commit description) |
+| `python3 -I $K/check-pack.py` / `--self-test` | 0 error(s) / all controls passed |
+| `node $K/artifacts/K0/check-protected.js` | 450 protected files; 0 problem(s) |
+| `git diff --check`; `git diff --check 3991c3e HEAD` | clean |
+| `bash .github/scripts/ppl-whitespace.sh` | PASS: no whitespace errors |
+| §22.9 block, `-I` and `-O -I`, `--faults --original 6018c78` | RESULT: pass, exit 0 |
+| corpus file | SHA-256 unchanged, 643 LF, 644 logical lines |
+
+The package test suite is not run: this is documentation-only extraction work.
+
+### 22.12 Remaining limitations and judgments to challenge
+
+Judgments the reviewer should challenge:
+
+1. **R236 excluded rather than recorded as "issue an IMMEDIATE medication discontinuation alert".**
+   - The exclusion follows F6 (alert firing is not recorded) and PROTOCOL §2 (program-level implementation).
+   - The rejected alternative would keep the alert wording and its timing, with no refines.
+   - If the review prefers retention, the change is one record. The verifier's 594 inventory would change, and A1/A2 would still apply.
+2. **Ordering and scheduling share action identity with the body instruction.**
+   - Retained: R231→R029 (order aspirin / aspirin prophylaxis), R240→R108 (order NST / NST) and R242→R175 (schedule visit / visit).
+   - An alert is excluded, because it directs nothing to happen to the patient.
+   - R240↔R108's conflict rests on the same comparability. Treating ordering as a separate action would remove three refines, and it would also question that conflict.
+3. **R240↔R108 is kept although a course through row 307's BPP branch avoids R108.**
+   - The conflict is between the two records, and it sits on the NST alternative only.
+   - On that branch, NST cannot be both weekly and twice weekly.
+4. **The F1 complementary guard is recorded as an `exclusion` with `interpretation` provenance.**
+   - Basis: the §6.1 "unless" form plus §5.1 rule 1's branch structure.
+   - "Later" is read strictly, so presenting exactly at 37 0/7 or 34 0/7 selects the stated timing.
+   - "At diagnosis" stays action timing.
+5. **No complementary guard on R122 for FGR (323).** It is a separate bullet (§5.1 rule 6), and every 3 weeks satisfies both texts. It stays reported as F-FGR.
+6. **Breastfeeding links.**
+   - Removed: the 8 refines from the breastfeeding table to pregnancy regimens and contraindications.
+   - Kept: R201→R055, because line 443 itself sets postpartum use against the pregnancy contraindication.
+   - Kept: R200→R192, the same choice of enalapril.
+7. **Titration and formulation links.** Titration→regimen (R037, R041, R047, R049) and formulation→regimen (R068→R039, R069→R050, R070→R044) are kept as the same regimen or use. §22.3 gives the basis.
+8. **R184↔R034 is reported, not recorded.** R034 states no period, and R184 does not prohibit treatment below 150/100.
+
+Limitations:
+- **Executor-written verifier.** The repaired inventories (refines 100, conflicts 2, 594 actions) come from my audit, so this is not a second extraction. Its value is that every defect class the review found now fails a specific, reproducible check.
+- **Refines locators.** The refines inventory locates records by line and statement words. A statement edit that removes those words is reported as a locator failure: still a failure, but less specific than "missing edge".
+- **Unknown values.** The oracle is Boolean, so the unknown-presentation check is a two-completion enumeration, not three-valued evaluation.
+- **Dependencies.** The rule is still wording-based, with named exceptions (§14.3).
+- **Qualifiers.** Only the listed ones are checked.
+- **What the checker can see.** The locked checker cannot see any of F1–F4. 32 of 51 faults pass it.
+- **The §20 block.** It verifies the submitted records and fails on the repaired ones by design: anchors on rewritten statements, removed edges, new counts.
+- **Scope.** No clinical validation. No K1a change. No owner decision needed. No blocker.

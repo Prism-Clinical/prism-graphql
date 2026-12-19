@@ -3856,13 +3856,7 @@
    "provenance": "explicit",
    "conditions": [],
    "patterns": [],
-   "relations": [
-    {
-     "type": "refines",
-     "target": "CHTN-R034",
-     "note": "the target of the same treatment"
-    }
-   ],
+   "relations": [],
    "ambiguities": [
     {
      "kind": "reference",
@@ -3884,7 +3878,7 @@
     ],
     "excerpt": "ACOG and SMFM updated recommendations:"
    },
-   "notes": "No condition is stated; the goal is the target of the treatment initiated under CHTN-R034."
+   "notes": "No condition is stated; the goal is the target of the treatment initiated under CHTN-R034. Repair 1 (F4): no refines to R034: the initiation threshold says when to start treatment, the goal what to reach; they are different decisions."
   },
   {
    "id": "CHTN-R036",
@@ -11582,7 +11576,6 @@
    "patterns": [
     "temporal-conditions",
     "repeated-assessment",
-    "conflicting-recommendations",
     "other"
    ],
    "other": [
@@ -13516,7 +13509,7 @@
     ],
     "excerpt": "Gestational hypertension without severe features | 37 0/7 weeks"
    },
-   "statement": "Delivery timing, gestational hypertension without severe features: 37 0/7 weeks.",
+   "statement": "Delivery timing, gestational hypertension without severe features, when not presenting later than 37 0/7 weeks: 37 0/7 weeks ('37 0/7 weeks (or at diagnosis if presenting later)').",
    "modality": "recommended",
    "modalityCue": "Recommended",
    "provenance": "explicit",
@@ -13550,9 +13543,24 @@
       ],
       "excerpt": "severe features"
      }
+    },
+    {
+     "id": "c3",
+     "text": "presenting later than 37 0/7 weeks",
+     "role": "exclusion",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "interpretation",
+     "source": {
+      "lines": [
+       348,
+       348
+      ],
+      "excerpt": "if presenting later"
+     }
     }
    ],
-   "logic": "c1 and not c2",
+   "logic": "(c1 and not c2) and not c3",
    "actionTiming": {
     "text": "37 0/7 weeks",
     "source": {
@@ -13604,7 +13612,7 @@
     ],
     "excerpt": "Recommended Delivery Timing"
    },
-   "notes": "Row of the delivery timing table (lines 343-351; Clinical Condition | Recommended Delivery Timing | Rationale). Cue 'Recommended' from the column header (modalitySource). The timing is action timing."
+   "notes": "Row of the delivery timing table (lines 343-351; Clinical Condition | Recommended Delivery Timing | Rationale). Cue 'Recommended' from the column header (modalitySource). The timing is action timing. Repair 1 (F1): '(or at diagnosis if presenting later)' makes the stated timing the default and presentation later than it the case that replaces it, so this record carries 'presenting later than 37 0/7 weeks' as an exclusion, negated (§5.1 rule 1 branch structure, §6.1 'unless'-form), `interpretation` because the negated item is identified by position. 'Later' is strict."
   },
   {
    "id": "CHTN-R147",
@@ -13621,7 +13629,7 @@
     ],
     "excerpt": "or at diagnosis if presenting later"
    },
-   "statement": "Delivery timing, gestational hypertension without severe features: at diagnosis if presenting later.",
+   "statement": "Delivery timing, gestational hypertension without severe features: at diagnosis if presenting later (later than 37 0/7 weeks).",
    "modality": "recommended",
    "modalityCue": "Recommended",
    "provenance": "explicit",
@@ -13658,7 +13666,7 @@
     },
     {
      "id": "c3",
-     "text": "presenting later (than the row's timing)",
+     "text": "presenting later than 37 0/7 weeks",
      "role": "indication",
      "scope": "point-of-care",
      "temporal": true,
@@ -13724,7 +13732,7 @@
     ],
     "excerpt": "Recommended Delivery Timing"
    },
-   "notes": "Row of the delivery timing table (lines 343-351; Clinical Condition | Recommended Delivery Timing | Rationale). Cue 'Recommended' from the column header (modalitySource). The timing is action timing. '(or at diagnosis if presenting later)' is the same action under a further condition (§5.1). 'later' names no event; the row's own timing is the only candidate, so the condition is `interpretation` (§6.4 interpreted anchor)."
+   "notes": "Row of the delivery timing table (lines 343-351; Clinical Condition | Recommended Delivery Timing | Rationale). Cue 'Recommended' from the column header (modalitySource). The timing is action timing. '(or at diagnosis if presenting later)' is the same action under a further condition (§5.1). 'later' names no event; the row's own timing is the only candidate, so the condition is `interpretation` (§6.4 interpreted anchor). Repair 1 (F1): the condition names the row's timing (37 0/7 weeks) as the interpreted anchor; the fixed-time record carries its negation."
   },
   {
    "id": "CHTN-R148",
@@ -13741,7 +13749,7 @@
     ],
     "excerpt": "Preeclampsia without severe features | 37 0/7 weeks"
    },
-   "statement": "Delivery timing, preeclampsia without severe features: 37 0/7 weeks.",
+   "statement": "Delivery timing, preeclampsia without severe features, when not presenting later than 37 0/7 weeks: 37 0/7 weeks ('37 0/7 weeks (or at diagnosis if presenting later)').",
    "modality": "recommended",
    "modalityCue": "Recommended",
    "provenance": "explicit",
@@ -13775,9 +13783,24 @@
       ],
       "excerpt": "severe features"
      }
+    },
+    {
+     "id": "c3",
+     "text": "presenting later than 37 0/7 weeks",
+     "role": "exclusion",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "interpretation",
+     "source": {
+      "lines": [
+       349,
+       349
+      ],
+      "excerpt": "if presenting later"
+     }
     }
    ],
-   "logic": "c1 and not c2",
+   "logic": "(c1 and not c2) and not c3",
    "actionTiming": {
     "text": "37 0/7 weeks",
     "source": {
@@ -13829,7 +13852,7 @@
     ],
     "excerpt": "Recommended Delivery Timing"
    },
-   "notes": "Row of the delivery timing table (lines 343-351; Clinical Condition | Recommended Delivery Timing | Rationale). Cue 'Recommended' from the column header (modalitySource). The timing is action timing."
+   "notes": "Row of the delivery timing table (lines 343-351; Clinical Condition | Recommended Delivery Timing | Rationale). Cue 'Recommended' from the column header (modalitySource). The timing is action timing. Repair 1 (F1): '(or at diagnosis if presenting later)' makes the stated timing the default and presentation later than it the case that replaces it, so this record carries 'presenting later than 37 0/7 weeks' as an exclusion, negated (§5.1 rule 1 branch structure, §6.1 'unless'-form), `interpretation` because the negated item is identified by position. 'Later' is strict."
   },
   {
    "id": "CHTN-R149",
@@ -13846,7 +13869,7 @@
     ],
     "excerpt": "or at diagnosis if presenting later"
    },
-   "statement": "Delivery timing, preeclampsia without severe features: at diagnosis if presenting later.",
+   "statement": "Delivery timing, preeclampsia without severe features: at diagnosis if presenting later (later than 37 0/7 weeks).",
    "modality": "recommended",
    "modalityCue": "Recommended",
    "provenance": "explicit",
@@ -13883,7 +13906,7 @@
     },
     {
      "id": "c3",
-     "text": "presenting later (than the row's timing)",
+     "text": "presenting later than 37 0/7 weeks",
      "role": "indication",
      "scope": "point-of-care",
      "temporal": true,
@@ -13949,7 +13972,7 @@
     ],
     "excerpt": "Recommended Delivery Timing"
    },
-   "notes": "Row of the delivery timing table (lines 343-351; Clinical Condition | Recommended Delivery Timing | Rationale). Cue 'Recommended' from the column header (modalitySource). The timing is action timing. '(or at diagnosis if presenting later)' is the same action under a further condition (§5.1). 'later' names no event; the row's own timing is the only candidate, so the condition is `interpretation` (§6.4 interpreted anchor)."
+   "notes": "Row of the delivery timing table (lines 343-351; Clinical Condition | Recommended Delivery Timing | Rationale). Cue 'Recommended' from the column header (modalitySource). The timing is action timing. '(or at diagnosis if presenting later)' is the same action under a further condition (§5.1). 'later' names no event; the row's own timing is the only candidate, so the condition is `interpretation` (§6.4 interpreted anchor). Repair 1 (F1): the condition names the row's timing (37 0/7 weeks) as the interpreted anchor; the fixed-time record carries its negation."
   },
   {
    "id": "CHTN-R150",
@@ -13966,126 +13989,7 @@
     ],
     "excerpt": "Preeclampsia with severe features (stable) | 34 0/7 weeks"
    },
-   "statement": "Delivery timing, preeclampsia with severe features (stable): 34 0/7 weeks.",
-   "modality": "recommended",
-   "modalityCue": "Recommended",
-   "provenance": "explicit",
-   "conditions": [
-    {
-     "id": "c1",
-     "text": "preeclampsia",
-     "role": "indication",
-     "scope": "unspecified",
-     "temporal": false,
-     "provenance": "explicit",
-     "source": {
-      "lines": [
-       350,
-       350
-      ],
-      "excerpt": "Preeclampsia"
-     }
-    },
-    {
-     "id": "c2",
-     "text": "severe features",
-     "role": "indication",
-     "scope": "unspecified",
-     "temporal": false,
-     "provenance": "explicit",
-     "source": {
-      "lines": [
-       350,
-       350
-      ],
-      "excerpt": "with severe features"
-     }
-    },
-    {
-     "id": "c3",
-     "text": "stable",
-     "role": "indication",
-     "scope": "unspecified",
-     "temporal": false,
-     "provenance": "explicit",
-     "source": {
-      "lines": [
-       350,
-       350
-      ],
-      "excerpt": "(stable)"
-     }
-    }
-   ],
-   "logic": "c1 and c2 and c3",
-   "actionTiming": {
-    "text": "34 0/7 weeks",
-    "source": {
-     "lines": [
-      350,
-      350
-     ],
-     "excerpt": "34 0/7 weeks"
-    }
-   },
-   "patterns": [
-    "conjunctions-alternatives",
-    "dependent-decisions",
-    "temporal-conditions"
-   ],
-   "relations": [
-    {
-     "type": "refines",
-     "target": "CHTN-R141",
-     "note": "delivery timing for another row"
-    },
-    {
-     "type": "depends-on",
-     "target": "CHTN-R008",
-     "note": "reads the classification 'preeclampsia' stated by CHTN-R008"
-    },
-    {
-     "type": "depends-on",
-     "target": "CHTN-R010",
-     "note": "reads the classification 'severe features' stated by CHTN-R010"
-    },
-    {
-     "type": "depends-on",
-     "target": "CHTN-R225",
-     "note": "reads the classification 'severe features' stated by CHTN-R225"
-    },
-    {
-     "type": "depends-on",
-     "target": "CHTN-R226",
-     "note": "reads the classification 'severe features' stated by CHTN-R226"
-    }
-   ],
-   "group": "CHTN-G24",
-   "modalitySource": {
-    "lines": [
-     343,
-     343
-    ],
-    "excerpt": "Recommended Delivery Timing"
-   },
-   "notes": "Row of the delivery timing table (lines 343-351; Clinical Condition | Recommended Delivery Timing | Rationale). Cue 'Recommended' from the column header (modalitySource). The timing is action timing."
-  },
-  {
-   "id": "CHTN-R151",
-   "section": {
-    "line": 341,
-    "heading": "ACOG Evidence-Based Delivery Timing by Clinical Scenario"
-   },
-   "source": {
-    "file": "Chronic_Hypertension_Pregnancy_Care_Pathway.txt",
-    "sha256": "15382949c3ab4f651c7eb8b68d934b1bd9b4c448cac4869448e293f2ea3f77e4",
-    "lines": [
-     350,
-     350
-    ],
-    "excerpt": "or at diagnosis if presenting later"
-   },
-   "statement": "Delivery timing, preeclampsia with severe features (stable): at diagnosis if presenting later.",
+   "statement": "Delivery timing, preeclampsia with severe features (stable), when not presenting later than 34 0/7 weeks: 34 0/7 weeks ('34 0/7 weeks (or at diagnosis if presenting later)').",
    "modality": "recommended",
    "modalityCue": "Recommended",
    "provenance": "explicit",
@@ -14137,7 +14041,142 @@
     },
     {
      "id": "c4",
-     "text": "presenting later (than the row's timing)",
+     "text": "presenting later than 34 0/7 weeks",
+     "role": "exclusion",
+     "scope": "point-of-care",
+     "temporal": true,
+     "provenance": "interpretation",
+     "source": {
+      "lines": [
+       350,
+       350
+      ],
+      "excerpt": "if presenting later"
+     }
+    }
+   ],
+   "logic": "(c1 and c2 and c3) and not c4",
+   "actionTiming": {
+    "text": "34 0/7 weeks",
+    "source": {
+     "lines": [
+      350,
+      350
+     ],
+     "excerpt": "34 0/7 weeks"
+    }
+   },
+   "patterns": [
+    "conjunctions-alternatives",
+    "exclusions-contraindications",
+    "dependent-decisions",
+    "temporal-conditions"
+   ],
+   "relations": [
+    {
+     "type": "refines",
+     "target": "CHTN-R141",
+     "note": "delivery timing for another row"
+    },
+    {
+     "type": "depends-on",
+     "target": "CHTN-R008",
+     "note": "reads the classification 'preeclampsia' stated by CHTN-R008"
+    },
+    {
+     "type": "depends-on",
+     "target": "CHTN-R010",
+     "note": "reads the classification 'severe features' stated by CHTN-R010"
+    },
+    {
+     "type": "depends-on",
+     "target": "CHTN-R225",
+     "note": "reads the classification 'severe features' stated by CHTN-R225"
+    },
+    {
+     "type": "depends-on",
+     "target": "CHTN-R226",
+     "note": "reads the classification 'severe features' stated by CHTN-R226"
+    }
+   ],
+   "group": "CHTN-G24",
+   "modalitySource": {
+    "lines": [
+     343,
+     343
+    ],
+    "excerpt": "Recommended Delivery Timing"
+   },
+   "notes": "Row of the delivery timing table (lines 343-351; Clinical Condition | Recommended Delivery Timing | Rationale). Cue 'Recommended' from the column header (modalitySource). The timing is action timing. Repair 1 (F1): '(or at diagnosis if presenting later)' makes the stated timing the default and presentation later than it the case that replaces it, so this record carries 'presenting later than 34 0/7 weeks' as an exclusion, negated (§5.1 rule 1 branch structure, §6.1 'unless'-form), `interpretation` because the negated item is identified by position. 'Later' is strict."
+  },
+  {
+   "id": "CHTN-R151",
+   "section": {
+    "line": 341,
+    "heading": "ACOG Evidence-Based Delivery Timing by Clinical Scenario"
+   },
+   "source": {
+    "file": "Chronic_Hypertension_Pregnancy_Care_Pathway.txt",
+    "sha256": "15382949c3ab4f651c7eb8b68d934b1bd9b4c448cac4869448e293f2ea3f77e4",
+    "lines": [
+     350,
+     350
+    ],
+    "excerpt": "or at diagnosis if presenting later"
+   },
+   "statement": "Delivery timing, preeclampsia with severe features (stable): at diagnosis if presenting later (later than 34 0/7 weeks).",
+   "modality": "recommended",
+   "modalityCue": "Recommended",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "preeclampsia",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       350,
+       350
+      ],
+      "excerpt": "Preeclampsia"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "severe features",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       350,
+       350
+      ],
+      "excerpt": "with severe features"
+     }
+    },
+    {
+     "id": "c3",
+     "text": "stable",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       350,
+       350
+      ],
+      "excerpt": "(stable)"
+     }
+    },
+    {
+     "id": "c4",
+     "text": "presenting later than 34 0/7 weeks",
      "role": "indication",
      "scope": "point-of-care",
      "temporal": true,
@@ -14202,7 +14241,7 @@
     ],
     "excerpt": "Recommended Delivery Timing"
    },
-   "notes": "Row of the delivery timing table (lines 343-351; Clinical Condition | Recommended Delivery Timing | Rationale). Cue 'Recommended' from the column header (modalitySource). The timing is action timing. '(or at diagnosis if presenting later)' is the same action under a further condition (§5.1). 'later' names no event; the row's own timing is the only candidate, so the condition is `interpretation` (§6.4 interpreted anchor)."
+   "notes": "Row of the delivery timing table (lines 343-351; Clinical Condition | Recommended Delivery Timing | Rationale). Cue 'Recommended' from the column header (modalitySource). The timing is action timing. '(or at diagnosis if presenting later)' is the same action under a further condition (§5.1). 'later' names no event; the row's own timing is the only candidate, so the condition is `interpretation` (§6.4 interpreted anchor). Repair 1 (F1): the condition names the row's timing (34 0/7 weeks) as the interpreted anchor; the fixed-time record carries its negation."
   },
   {
    "id": "CHTN-R152",
@@ -16921,15 +16960,9 @@
     }
    ],
    "patterns": [],
-   "relations": [
-    {
-     "type": "refines",
-     "target": "CHTN-R040",
-     "note": "the same agent while breastfeeding"
-    }
-   ],
+   "relations": [],
    "group": "CHTN-G31",
-   "notes": "Cell of the breastfeeding medication table (lines 434-441; Category | Safe (Preferred) | Use with Caution | Avoid), group CHTN-G31. 'Safe (Preferred)' cells are recommended (cue 'Preferred' from the header); 'Use with Caution' cells are instructed (GERD t271b precedent); the 'Avoid' cell is discouraged."
+   "notes": "Cell of the breastfeeding medication table (lines 434-441; Category | Safe (Preferred) | Use with Caution | Avoid), group CHTN-G31. 'Safe (Preferred)' cells are recommended (cue 'Preferred' from the header); 'Use with Caution' cells are instructed (GERD t271b precedent); the 'Avoid' cell is discouraged. Repair 1: no refines to the pregnancy record of the same agent; this cell rates compatibility with breastfeeding, a different decision from a pregnancy dosing regimen or fetal contraindication (agent name was the only link)."
   },
   {
    "id": "CHTN-R187",
@@ -16968,13 +17001,7 @@
     }
    ],
    "patterns": [],
-   "relations": [
-    {
-     "type": "refines",
-     "target": "CHTN-R036",
-     "note": "the same agent while breastfeeding"
-    }
-   ],
+   "relations": [],
    "group": "CHTN-G31",
    "modalitySource": {
     "lines": [
@@ -16983,7 +17010,7 @@
     ],
     "excerpt": "Safe (Preferred)"
    },
-   "notes": "Cell of the breastfeeding medication table (lines 434-441; Category | Safe (Preferred) | Use with Caution | Avoid), group CHTN-G31. 'Safe (Preferred)' cells are recommended (cue 'Preferred' from the header); 'Use with Caution' cells are instructed (GERD t271b precedent); the 'Avoid' cell is discouraged."
+   "notes": "Cell of the breastfeeding medication table (lines 434-441; Category | Safe (Preferred) | Use with Caution | Avoid), group CHTN-G31. 'Safe (Preferred)' cells are recommended (cue 'Preferred' from the header); 'Use with Caution' cells are instructed (GERD t271b precedent); the 'Avoid' cell is discouraged. Repair 1: no refines to the pregnancy record of the same agent; this cell rates compatibility with breastfeeding, a different decision from a pregnancy dosing regimen or fetal contraindication (agent name was the only link)."
   },
   {
    "id": "CHTN-R188",
@@ -17070,15 +17097,9 @@
     }
    ],
    "patterns": [],
-   "relations": [
-    {
-     "type": "refines",
-     "target": "CHTN-R064",
-     "note": "the same agent while breastfeeding, with caution rather than contraindicated"
-    }
-   ],
+   "relations": [],
    "group": "CHTN-G31",
-   "notes": "Cell of the breastfeeding medication table (lines 434-441; Category | Safe (Preferred) | Use with Caution | Avoid), group CHTN-G31. 'Safe (Preferred)' cells are recommended (cue 'Preferred' from the header); 'Use with Caution' cells are instructed (GERD t271b precedent); the 'Avoid' cell is discouraged."
+   "notes": "Cell of the breastfeeding medication table (lines 434-441; Category | Safe (Preferred) | Use with Caution | Avoid), group CHTN-G31. 'Safe (Preferred)' cells are recommended (cue 'Preferred' from the header); 'Use with Caution' cells are instructed (GERD t271b precedent); the 'Avoid' cell is discouraged. Repair 1: no refines to the pregnancy record of the same agent; this cell rates compatibility with breastfeeding, a different decision from a pregnancy dosing regimen or fetal contraindication (agent name was the only link)."
   },
   {
    "id": "CHTN-R190",
@@ -17199,15 +17220,9 @@
     }
    ],
    "patterns": [],
-   "relations": [
-    {
-     "type": "refines",
-     "target": "CHTN-R055",
-     "note": "an ACE inhibitor while breastfeeding"
-    }
-   ],
+   "relations": [],
    "group": "CHTN-G31",
-   "notes": "Cell of the breastfeeding medication table (lines 434-441; Category | Safe (Preferred) | Use with Caution | Avoid), group CHTN-G31. 'Safe (Preferred)' cells are recommended (cue 'Preferred' from the header); 'Use with Caution' cells are instructed (GERD t271b precedent); the 'Avoid' cell is discouraged."
+   "notes": "Cell of the breastfeeding medication table (lines 434-441; Category | Safe (Preferred) | Use with Caution | Avoid), group CHTN-G31. 'Safe (Preferred)' cells are recommended (cue 'Preferred' from the header); 'Use with Caution' cells are instructed (GERD t271b precedent); the 'Avoid' cell is discouraged. Repair 1: no refines to the pregnancy record of the same agent; this cell rates compatibility with breastfeeding, a different decision from a pregnancy dosing regimen or fetal contraindication (agent name was the only link)."
   },
   {
    "id": "CHTN-R193",
@@ -17246,13 +17261,7 @@
     }
    ],
    "patterns": [],
-   "relations": [
-    {
-     "type": "refines",
-     "target": "CHTN-R055",
-     "note": "an ACE inhibitor while breastfeeding"
-    }
-   ],
+   "relations": [],
    "group": "CHTN-G31",
    "modalitySource": {
     "lines": [
@@ -17261,7 +17270,7 @@
     ],
     "excerpt": "Safe (Preferred)"
    },
-   "notes": "Cell of the breastfeeding medication table (lines 434-441; Category | Safe (Preferred) | Use with Caution | Avoid), group CHTN-G31. 'Safe (Preferred)' cells are recommended (cue 'Preferred' from the header); 'Use with Caution' cells are instructed (GERD t271b precedent); the 'Avoid' cell is discouraged."
+   "notes": "Cell of the breastfeeding medication table (lines 434-441; Category | Safe (Preferred) | Use with Caution | Avoid), group CHTN-G31. 'Safe (Preferred)' cells are recommended (cue 'Preferred' from the header); 'Use with Caution' cells are instructed (GERD t271b precedent); the 'Avoid' cell is discouraged. Repair 1: no refines to the pregnancy record of the same agent; this cell rates compatibility with breastfeeding, a different decision from a pregnancy dosing regimen or fetal contraindication (agent name was the only link)."
   },
   {
    "id": "CHTN-R194",
@@ -17300,15 +17309,9 @@
     }
    ],
    "patterns": [],
-   "relations": [
-    {
-     "type": "refines",
-     "target": "CHTN-R055",
-     "note": "ACE inhibitors while breastfeeding"
-    }
-   ],
+   "relations": [],
    "group": "CHTN-G31",
-   "notes": "Cell of the breastfeeding medication table (lines 434-441; Category | Safe (Preferred) | Use with Caution | Avoid), group CHTN-G31. 'Safe (Preferred)' cells are recommended (cue 'Preferred' from the header); 'Use with Caution' cells are instructed (GERD t271b precedent); the 'Avoid' cell is discouraged."
+   "notes": "Cell of the breastfeeding medication table (lines 434-441; Category | Safe (Preferred) | Use with Caution | Avoid), group CHTN-G31. 'Safe (Preferred)' cells are recommended (cue 'Preferred' from the header); 'Use with Caution' cells are instructed (GERD t271b precedent); the 'Avoid' cell is discouraged. Repair 1: no refines to the pregnancy record of the same agent; this cell rates compatibility with breastfeeding, a different decision from a pregnancy dosing regimen or fetal contraindication (agent name was the only link)."
   },
   {
    "id": "CHTN-R195",
@@ -17349,15 +17352,9 @@
    "patterns": [
     "exclusions-contraindications"
    ],
-   "relations": [
-    {
-     "type": "refines",
-     "target": "CHTN-R059",
-     "note": "ARBs while breastfeeding"
-    }
-   ],
+   "relations": [],
    "group": "CHTN-G31",
-   "notes": "Cell of the breastfeeding medication table (lines 434-441; Category | Safe (Preferred) | Use with Caution | Avoid), group CHTN-G31. 'Safe (Preferred)' cells are recommended (cue 'Preferred' from the header); 'Use with Caution' cells are instructed (GERD t271b precedent); the 'Avoid' cell is discouraged. The cell restates the heading's condition, so its text is cited (§5.3); for a discouragement the condition is an exclusion (§6.1)."
+   "notes": "Cell of the breastfeeding medication table (lines 434-441; Category | Safe (Preferred) | Use with Caution | Avoid), group CHTN-G31. 'Safe (Preferred)' cells are recommended (cue 'Preferred' from the header); 'Use with Caution' cells are instructed (GERD t271b precedent); the 'Avoid' cell is discouraged. The cell restates the heading's condition, so its text is cited (§5.3); for a discouragement the condition is an exclusion (§6.1). Repair 1: no refines to the pregnancy record of the same agent; this cell rates compatibility with breastfeeding, a different decision from a pregnancy dosing regimen or fetal contraindication (agent name was the only link)."
   },
   {
    "id": "CHTN-R196",
@@ -17396,15 +17393,9 @@
     }
    ],
    "patterns": [],
-   "relations": [
-    {
-     "type": "refines",
-     "target": "CHTN-R046",
-     "note": "the same agent while breastfeeding"
-    }
-   ],
+   "relations": [],
    "group": "CHTN-G31",
-   "notes": "Cell of the breastfeeding medication table (lines 434-441; Category | Safe (Preferred) | Use with Caution | Avoid), group CHTN-G31. 'Safe (Preferred)' cells are recommended (cue 'Preferred' from the header); 'Use with Caution' cells are instructed (GERD t271b precedent); the 'Avoid' cell is discouraged."
+   "notes": "Cell of the breastfeeding medication table (lines 434-441; Category | Safe (Preferred) | Use with Caution | Avoid), group CHTN-G31. 'Safe (Preferred)' cells are recommended (cue 'Preferred' from the header); 'Use with Caution' cells are instructed (GERD t271b precedent); the 'Avoid' cell is discouraged. Repair 1: no refines to the pregnancy record of the same agent; this cell rates compatibility with breastfeeding, a different decision from a pregnancy dosing regimen or fetal contraindication (agent name was the only link)."
   },
   {
    "id": "CHTN-R197",
@@ -19742,88 +19733,6 @@
    "notes": "ACTION of CDS Alert #2. That the alert fires is program behaviour (§2, artifact §10) and is not recorded; each ACTION item is a record under the TRIGGER conditions, group CHTN-G37. No cue on the ACTION line: instructed (the 'should' at line 580 governs the alerts' triggering, not the actions)."
   },
   {
-   "id": "CHTN-R236",
-   "section": {
-    "line": 592,
-    "heading": "CDS Alert #3: ACE Inhibitor/ARB Contraindication"
-   },
-   "source": {
-    "file": "Chronic_Hypertension_Pregnancy_Care_Pathway.txt",
-    "sha256": "15382949c3ab4f651c7eb8b68d934b1bd9b4c448cac4869448e293f2ea3f77e4",
-    "lines": [
-     594,
-     594
-    ],
-    "excerpt": "IMMEDIATE medication discontinuation alert"
-   },
-   "statement": "CDS #3: discontinue the ACE inhibitor or ARB immediately (medication discontinuation alert).",
-   "modality": "instructed",
-   "modalityCue": null,
-   "provenance": "explicit",
-   "conditions": [
-    {
-     "id": "c1",
-     "text": "pregnant patient prescribed ACE inhibitor",
-     "role": "earlier-action",
-     "scope": "unspecified",
-     "temporal": true,
-     "provenance": "explicit",
-     "source": {
-      "lines": [
-       593,
-       593
-      ],
-      "excerpt": "Pregnant patient prescribed ACE inhibitor"
-     }
-    },
-    {
-     "id": "c2",
-     "text": "pregnant patient prescribed ARB",
-     "role": "earlier-action",
-     "scope": "unspecified",
-     "temporal": true,
-     "provenance": "explicit",
-     "source": {
-      "lines": [
-       593,
-       593
-      ],
-      "excerpt": "ARB"
-     }
-    }
-   ],
-   "logic": "c1 or c2",
-   "actionTiming": {
-    "text": "IMMEDIATE",
-    "source": {
-     "lines": [
-      594,
-      594
-     ],
-     "excerpt": "IMMEDIATE"
-    }
-   },
-   "patterns": [
-    "conjunctions-alternatives",
-    "temporal-conditions",
-    "completion-of-earlier-actions"
-   ],
-   "relations": [
-    {
-     "type": "refines",
-     "target": "CHTN-R056",
-     "note": "the same discontinuation"
-    },
-    {
-     "type": "refines",
-     "target": "CHTN-R060",
-     "note": "the same discontinuation"
-    }
-   ],
-   "group": "CHTN-G38",
-   "notes": "ACTION of CDS Alert #3. That the alert fires is program behaviour (§2, artifact §10) and is not recorded; each ACTION item is a record under the TRIGGER conditions, group CHTN-G38. No cue on the ACTION line: instructed (the 'should' at line 580 governs the alerts' triggering, not the actions). The trigger does not repeat 'upon pregnancy confirmation'; the patient is pregnant."
-  },
-  {
    "id": "CHTN-R237",
    "section": {
     "line": 592,
@@ -20246,7 +20155,6 @@
     "provider-judgment",
     "repeated-assessment",
     "completion-of-earlier-actions",
-    "conflicting-recommendations",
     "other"
    ],
    "other": [
@@ -20260,11 +20168,6 @@
      "type": "refines",
      "target": "CHTN-R120",
      "note": "the same serial ultrasounds at another interval"
-    },
-    {
-     "type": "conflicts-with",
-     "target": "CHTN-R122",
-     "note": "every 3-4 weeks at line 322; 'biweekly' here in either reading"
     },
     {
      "type": "depends-on",
@@ -20286,7 +20189,7 @@
    "ambiguities": [
     {
      "kind": "reference",
-     "description": "'biweekly' means twice a week or every two weeks. The conditions are the same in both readings; under both it differs from 'every 3-4 weeks' (line 322).",
+     "description": "'biweekly' means twice a week or every two weeks. The conditions are the same in both readings. Under both readings the interval differs from 'every 3-4 weeks' (line 322), but 'consider' leaves the choice to the clinician: considering and declining keeps the 3-4 week interval and satisfies both texts, so no conflict is recorded (§7.14).",
      "readings": [
       {
        "text": "twice a week"
@@ -20297,7 +20200,7 @@
      ]
     }
    ],
-   "notes": "ACTION of CDS Alert #4. That the alert fires is program behaviour (§2, artifact §10) and is not recorded; each ACTION item is a record under the TRIGGER conditions, group CHTN-G39. Own cue 'consider'."
+   "notes": "ACTION of CDS Alert #4. That the alert fires is program behaviour (§2, artifact §10) and is not recorded; each ACTION item is a record under the TRIGGER conditions, group CHTN-G39. Own cue 'consider'. Repair 1 (F3): the submitted conflicts-with R122 is removed; a consideration and an instructed interval can both be satisfied."
   },
   {
    "id": "CHTN-R242",
