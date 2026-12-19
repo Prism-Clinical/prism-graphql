@@ -1,0 +1,43 @@
+# K1b.5 — Chronic hypertension independent review
+
+## 2026-12-19 — Initial submission
+
+**Verdict — changes-requested**
+
+Reviewed completed extraction `6018c7818b696833de055857f4201181367767c5` on the fetched Composition branch. Base `5f862f049fc80b58491e69bad83243045bcc9a6f`, claim `544bd6b`, expectations `9328eb6`. Verified the pre-record diff contains only tracker and artifact and that the expectations text survives byte for byte. Inspected the batch tracker, [artifact](../../artifacts/K1b/K1b.5.md), [records](../../artifacts/K1/records/Chronic_Hypertension_Pregnancy_Care_Pathway.json), pinned source, r3 protocol and schema, batch instructions and prior GERD relationship ruling. No submission edits.
+
+### Blocking findings
+
+**F1 — Later presentation activates both delivery timings.** Lines 348–350, G22–24, R146–151. Under §§2, 5.1, 6.4 and L5, preserve “or at diagnosis if presenting later” as a branch. With the row population satisfied, evaluate both expressions in each pair with the accepted oracle. For R146/147 and R148/149 use c1=true, c2=false and toggle c3 on the second member. For R150/151 use c1=c2=c3=true and toggle c4 on the second member. Each pair gives (true,false) then (true,true). The fixed-time record loses the qualification entirely. A later presentation selects the diagnosis timing, without also directing delivery at an earlier date. A refines edge cannot turn off the first action. Preserve the branch in both statements and applicability using r3, with provenance for the complementary guard. Test before, at and after each bound and an out-of-population control. Do not equate unknown timing with a known negative.
+
+**F2 — A notification became a medication action.** Line 594, R236 and its two refines edges. The ACTION names an “IMMEDIATE medication discontinuation alert”. R236 directs immediate discontinuation and explicitly identifies it with the actions at 201/207. An alert can be issued without the medication being stopped. §§2, 4, 8.1, 11 and L3 require preserving the action and the object of the timing qualifier. Keep the alert wording and reconcile with the stated program-level exclusion. If excluded, account for it explicitly. Preserve the separate switch and counseling actions. Neither body instruction can supply an unstated action to this alert. On a scratch copy changing only R236's “immediately” to “at the next visit” still passes both the checker and §20. Add a direct check of action identity and timing.
+
+**F3 — An optional consideration is counted as a mandatory schedule conflict.** R241 → R122, lines 599 and 322, §§4 and 7.14. At the CDS trigger a clinician can consider the suggested interval, decline it and retain the 3–4 week interval. This satisfies both texts under either reading of “biweekly”. The verifier's conflict inventory enforces an unsupported incompatibility. Remove this definitive edge and update both endpoints, pattern counts and verification. Keep the difference and both readings visible. Recheck the other two edges separately. R005/R004 has explicitly opposed severity labels and a concrete overlap. R240/R108 has different frequencies on the NST branch. State that branch and its shared scenario explicitly, without implying that the BPP alternative prescribes weekly NST.
+
+**F4 — Initiation threshold and treatment goal are linked as the same action.** R035 → R034 at 142–143, artifact §§5, 17.3 and 20. One specifies when to initiate, the other the target. Changing the goal alone leaves the initiation decision intact. The note “target of the same treatment” establishes topical association only. §§8.1–8.2 require action identity. Removing just this edge in a scratch copy passes the locked checker but §20 reports “missing refines goal -> thr”. Correct the edge and expectation. Preserve genuine goal-to-goal links where justified. Audit the remaining refinements by action and object, including links justified only by agent name. Report any other changes and test both a spurious edge and a lost genuine refinement.
+
+Keep original §13 predictions intact and explain corrections separately. Recompute summaries and rerun controls on the repaired records. No K1a amendment requested.
+
+### Sample
+
+K denotes the Composition directory.
+
+```text
+python3 -I "$K/K1b/check-batches.py" --sample "$K/artifacts/K1/records/Chronic_Hypertension_Pregnancy_Care_Pathway.json" 6018c7818b696833de055857f4201181367767c5
+sample seed 6018c7818b696833de055857f4201181367767c5 from Chronic_Hypertension_Pregnancy_Care_Pathway.json (244 records)
+records: CHTN-R034, CHTN-R055, CHTN-R121, CHTN-R133, CHTN-R134, CHTN-R136, CHTN-R158, CHTN-R167, CHTN-R186, CHTN-R219
+analyzed segments (source-to-record): [[11, 126], [530, 546], [578, 606]]
+excluded segments: [[1, 4], [144, 146]]
+```
+
+**Record to source.** R034 keeps the slash readings and initiation cue. R055 retains trimester scope. R121 preserves baseline scan timing. R133 preserves stability and the “typically” question. R134 and R136 retain the reversed-flow and FGR context with separate hospitalization and monitoring actions. R158 keeps “may indicate”. R167 preserves the temporary route alternative under labor. R186 retains breastfeeding and preference. R219 labels the preceding sentence's documentary context as interpreted. These ten pass the sampled content checks. The separate identity audit in F4 includes R186.
+
+**Source to record.** 11–126 maps definition and reclassification to R002–003, severity and profiles to R004–010, baseline and cardiac assessment to R011–025, secondary workup to R026–028 and risk and aspirin to R029–031. 530–546 maps renal suspicion, proteinuria criteria and testing, hepatic and platelet criteria, uric acid qualification and potassium monitoring/suspicion to R221–230. Descriptive ranges alone add no instruction. 578–606 maps aspirin order and education to R231–232, medication and goal to R233–235, alert, switch and counseling to R236–239 (F2), surveillance to R240–241 (F3), postpartum scheduling, instructions and conditional cuff to R242–244. Excluded 1–4 is front matter and 144–146 historical comparison. Checked exclusion inventory including terminology boundaries around the retained 518 note and LOINC rows, and 641–642 implementation summary. No additional missing care action identified in the sample.
+
+**Targeted checks.** Reviewed the ambiguity inventory, eight gap records, interpretation and other-pattern inventories and reported tensions. The r3 existence cases distinguish the 201/207 and 213 unconditional readings from the 345/421/423 absent readings. Slash targets can retain uncertainty in the action text. The lab scenario modifiers describe a single row population. The individualized start at 309 qualifies timing, with no separate explicit decision about whether to test. Keep the qualifier visible. The separate acute entries are supported by “Choose ONE” and the GERD ruling. The three other labels cover 35 other-subject records, one procedure and one computed risk model. No new method exception established.
+
+**Independent probes.** Exhaustively compared both R076 readings against population AND (any non-BP warning OR the selected BP combination on two occasions OR decreased movement after the stated bound), 32,768 assignments. Both R235 trigger readings matched population AND the selected pressure combination, 16 assignments. All passed. The three timing pairs failed the late case as above. On scratch copies §20 also allowed dropping “individualized” from R112's statement. Consider adding a qualifier-preservation control.
+
+**Reproduction.** Clean target, authorized three-file scope, dispatcher review K1b.5. All ten source hashes and six record files pass. The pinned care-plan source has 643 LF separators and 644 logical lines because the last line lacks LF. The older prompt's 643 figure must not truncate coverage. Checker confirms 244 records and distinct requirements, 507 conditions, 40 groups, 67 separate cue citations, 55 ambiguities including 34 structural and eight omissions among the records. Relation recount agrees with 320 depends-on, 111 refines, 15 alternatives, 12 follows, 17 about and three conflicts before repair. Checker self-test 180/180, positive and seven applicable batch controls passed. Extracted §20 passed with all 26 submitted faults and clean final control. Batch and pack validators, both self-tests, lifecycle, 450 protected files, repository whitespace and base diff checks passed.
+
+**Limits.** This is a structural review with sampling and targeted checks. I did not independently re-extract all 244 records, certify every dependency or numeric boundary, run engine suites or undertake clinical validation. K1b.6 stays queued.

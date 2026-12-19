@@ -51,3 +51,5 @@ Independent review records under [REVIEW.md](../REVIEW.md): `PLAN.md` for the pl
 [K1b.4 GERD](K1b/K1b.4.md) — 2026-12-18, changes-requested at `0aac47b` for F1–F3.
 
 [K1b.4 GERD re-review](K1b/K1b.4.md) — 2026-12-19, accepted at `20e065d2` after repair 1.
+
+[K1b.5 chronic hypertension](K1b/K1b.5.md) — 2026-12-19, changes-requested at `6018c78` for F1–F4.
