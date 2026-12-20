@@ -57,3 +57,39 @@ excluded segments: [[38, 42], [743, 797]]
 - Reproduced §26 with faults under isolated Python and optimized isolated Python, identical output. All 63 faults detected, 40 accepted by the structural checker. Ten control groups, 169 anchors, 56 truth cases, 34 numeric and 19 timing checks. Independent scratch probes above show where passing results were insufficient.
 - Submitted totals reproduced before repairs. 293 records, 291 distinct, 525 conditions, 55 groups, 54 separate modality sources, 131 ambiguities including 24 structural. Of 73 links, 32 refine, 13 follow, 10 depend on, eight are about, six alternatives, two exceptions and two restatements.
 - This is a sampled structural review. No full second extraction, clinical validation or runtime suite. A targeted repair and re-review are sufficient. Preserve the original expectations and explain changes against them.
+
+## Repair 1 independent re-review — 2026-12-20
+
+**Verdict — accepted**
+
+Target 358d91351a828212cfdaf0c3ff9970b024a3c2fb, base bbf218b0d2496bd1cce1d0d70fc909ea25ff24c7. Reviewed the pinned source, r3, repaired UTSURG JSON, artifact §27 and batch tracker. Three-file scope passed. Claim 29f1147 and expectations 83feb5f precede any record edits. The artifact diff from expectations is additions only.
+
+### Findings resolved
+
+- F1. Rechecked the 32 members against §7.11, including the 14 additions. R107 initiates observation and R359 (old R218) requests one assessment. Neither requires a repeat. Ongoing surveillance qualifies without inventing an interval. R343 retains the dose limit separately from q15-90min action timing. R347 permits one repeat without an interval. I transferred R427's tag to R343 on a copy. The checker still passed at 32, but the verifier now correctly reported both the missing and unexpected members.
+- F2. All five unsupported links are gone. Activation alone does not satisfy the R353 trigger. R339 keeps its prior-treatment guard without tying it to later specific drugs. The eight retained pairs trace to the initial screen, abnormal measurement, balloon placement, infusion alternatives, drug use and bolus alternatives. Six consumers remain.
+- F3. Six links removed, including R133's two additional suspicion links. Suspicion at 401 does not select either particular list of patterns. In contrast R145 names signs defined in the recognition section. R022 and R024 consume defined risk classes. Four links, three consumers. No new preconditions.
+- F4. R294 captures the prohibition at 482 without the statistic or the constraints from 415. The table describes scenarios without requiring the emergency state for every row. Retaining both possible referents and documenting the reading-specific tension with 583 avoids asserting a universal conflict. Rechecked the exclusion reconciliation, including code tables and the surrounding statistics.
+- O1. The separate item records and the R094 satisfaction atom distinguish applicability from completion when read together. Checked the mixed cases, both actions absent with neither applicable, both required, and the high-risk time window. The absent reading survives. Unresolved applicability remains a documented limit of this Boolean analysis.
+
+### New sample
+
+```text
+python3 -I docs/superpowers/records/pathway-language/composition/K1b/check-batches.py --sample docs/superpowers/records/pathway-language/composition/artifacts/K1/records/pregnancy-prior-uterine-surgery-care-pathway.json 358d91351a828212cfdaf0c3ff9970b024a3c2fb
+sample seed 358d91351a828212cfdaf0c3ff9970b024a3c2fb from pregnancy-prior-uterine-surgery-care-pathway.json (294 records)
+records: UTSURG-R010, UTSURG-R028, UTSURG-R137, UTSURG-R152, UTSURG-R311, UTSURG-R322, UTSURG-R324, UTSURG-R361, UTSURG-R404, UTSURG-R410
+analyzed segments (source-to-record): [[116, 146], [301, 324], [619, 631]]
+excluded segments: [[6, 14], [892, 895]]
+```
+
+- Record-to-source passed for R010 measurements, R028 consent comparison, R137 at-term restriction, R152 signs and open connective, R311 tilt, R322 ratio, R324 CBC, R361 activation time, R404 barrier option and R410 review. No new split, qualifier, modality, scope or relation issue identified.
+- Source-to-record passed. Lines 116–146 correspond to R028–031 (risk comparison, future implications, facility discussion and capabilities). Lines 301–324 correspond to R087–094 (proceed readings and six TOLAC checks) and R095–102 (scheduled checklist and high-risk omission). Lines 619–631 correspond in order to R360–368 (recognition, activation, interval, findings, procedure and rationale, blood loss, products and quantities, neonatal details and scores, complications). Excluded 6–14 and 892–895 contain overview/statistics and end metadata.
+- Independently reversed the ID shift R295–434 to R154–293 and set aside new R294. Exactly 22 prior records changed, only in patterns, relations, notes and one actionTiming. Earlier statements, conditions, logic, structural ambiguities, omissions and interpretations remain intact. Prior targeted checks therefore stand. No private pattern rule or new decision required.
+
+### Verification
+
+Reproduced 294 records, 292 distinct, 525 conditions, 55 groups, 132 ambiguities (24 structural) and 62 links. All ten hashes, seven record files, 180 checker controls, batch controls, scope, batch checks, lifecycle, pack checks, both pack self-tests, 450 protected inputs, whitespace and diff checks passed. Extracted §27.15 and ran with --faults under python3 -I and -I -O. Outputs identical, 197 anchors, 76 truth cases, 100 faults caught, 15 control groups passed.
+
+Nonblocking diagnostic note: on the deliberately invalid swap copy, --records correctly failed with three MEMBER diagnostics. Some later verifier controls also printed MISSED because they expect a clean starting copy. Interpret those controls on clean input only. A future verifier could skip them after a failed baseline.
+
+Sampled structural review only. No second full extraction, clinical validation or runtime suite. K1b.7 ready, unclaimed. K1b.8 queued.
