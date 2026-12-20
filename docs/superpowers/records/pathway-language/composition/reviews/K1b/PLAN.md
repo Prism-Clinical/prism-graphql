@@ -92,3 +92,46 @@ Effects in this commit (rule 11): PLAN `accepted → changes-requested` with `re
 The PLAN repair must make the amended inventory, prompts and checker data (part rows and their scope) and preserve everything the owner listed. Next: claim the PLAN repair (`--next` "repair PLAN").
 
 **Verdict — reopened** Reason: owner-approved [D-K1b-2](../../DECISIONS.md#4-raised-decisions) (2026-12-20, option A) requires a README §8 PLAN amendment subdividing K1b.7 into K1b.7a–K1b.7e before any part is claimed.
+
+## 2026-12-20 — D-K1b-2 amendment, independent review of repair 3
+
+Target f6bcdb4cc8e8517bfdaaffb74e65a622ea5287dc, claim base f2d19d4d635890815027f80573e2051ffb621864. Reviewed the 13-file amendment including the follow-up results, [planning record](../../artifacts/K1b/PLAN.md), batch procedures, tracker, aggregate and five prompts, checker and its synthetic lifecycle data. The owner explicitly approved option A in the conversation. The decision row captures that authority. The five ranges cover 1–1678 once. The one-file design, serial reviews, joint K1b.7e and aggregate acceptance, and K1b.8/K1c gates are appropriate. No earlier batch needs reopening.
+
+### F1 — blocking — A reopened part cannot pass the required validation with later work present
+
+README §§8.1.5, 8.1.7, EXECUTE §9 verification table, REVIEW §7.3, check-batches.py partial_cli and --digest. In lifecycle 24 the checker dispatches repair K1b.7b. The cumulative file already ends at 1428 with R340, R341, R610 and R611 after line 550. Even a correct local repair leaves these later records. The mandatory --partial K1b.7b expects coverage ending at 550 and explicitly rejects later records. This conflicts with preserving later work. Also --digest computes the raw region while preservation subtracts declared additions. A reopened earlier part with a later declared addition can be told to submit the wrong digest.
+
+Define and implement the re-review path on the intact cumulative file. Distinguish the part under repair from the extent already extracted. Use consistent digest rules and specify the order for affected later references and stale digests so repair can reach review. Test an actual repair through submission and reacceptance with later content retained, a declared addition, unauthorized later edits, and affected dependent parts. Dispatch-only tests do not establish this.
+
+### F2 — blocking — Cross-part relation matching rejects valid notes and accepts duplicates
+
+README §8.1.4, check-batches.py hdp_checks around lines 780–804. In lifecycle 21 add a note to R230's depends-on R001 and recompute the submitting region digest. The checker claims the relation is missing because it compares the entire object with a two-field dictionary. The locked checker permits note (check-records.py:652). Separately copy XD-7b-01 to a second row XD-7b-02 with the same edge. Both lifecycle 21 and final state 26 pass despite the exactly-one rule.
+
+Compare the directed triple for matching. Preserve the full relation in content integrity checks. Enforce unique ledger IDs, exactly one recorded row per cross-part edge and a real cross-part edge per recorded row. Carry forward the identity of a pending obligation, not just its ID. Replacing the lines, evidence and target description while retaining the ID also passed. Allow explicit, traceable resolution of a previously unknown target.
+
+### F3 — blocking — Declaring an unrelated change bypasses earlier-part protection
+
+README §8.1.3, check-batches.py hdp_checks around lines 755–779. In lifecycle 21 add repeated-assessment to HDP-R001 and declare it in the 7b earlier-part changes table against XD-7b-01. That row describes a depends-on edge FROM R230 TO R001. It implies no assessment pattern on R001. parts_checks returned no error because any recorded row authorizes stripping the declared value before digest comparison. The same bypass works in state 26.
+
+Require the exact earlier origin, relation, target and declaring part to match the referenced obligation. Only permit a pattern justified by the specific added relation under r3. Reject unrelated additions, reverse endpoints and borrowed IDs. Keep a positive control for a legitimate later addition to an earlier record. Do not weaken the method lock.
+
+### F4 — blocking — The cumulative file can use the wrong method or prefix
+
+README §8.1.3 and K1b.7a prompt, check-batches.py parts_checks, hdp_checks and classify_partial. I used a temporary one-record structural control with the pinned source, 1–382 coverage, a line-30 citation and no clinical interpretation. The two validation functions returned no errors with the valid r3/HDP header, then also with k1-records/2 and PROTOCOL.md r2, and separately with XXX and XXX-R001. The locked checker intentionally supports both formats and accepts the document's own prefix. Region hashes omit those headers.
+
+Pin schema, protocol, prefix and source identity to this batch in the batch validator for partial and complete submissions. Test header changes independently, including a consistent change of prefix in all IDs. Keep historical inputs and the accepted records checker unchanged.
+
+### F5 — blocking — A valid forward citation has no successful final disposition
+
+README §8.1.4, artifact template and check-batches.py XD_STATUS, hdp_checks and partial_cli. Start with an open forward-citation for a condition citing a later line. Once that line is analyzed and the citation verifies, open and defect fail the final gate. Recorded requires a literal forward-citation relation, which r3 does not define. Unsupported and reading-dependent misdescribe a confirmed citation.
+
+Provide a successful citation-only disposition and evidence rule outside the records vocabulary. Check the original record, condition and lines against actual analyzed coverage. Exercise the whole open-to-verified lifecycle through final acceptance, plus a wrong line, removed condition and prematurely closed row. Never waive a final checker diagnostic.
+
+### Checks and limits
+
+- check-batches.py, --scope PLAN f2d19d4 HEAD and --next passed at submission (review PLAN). All 264 self-test controls and 27 lifecycle states passed. I used in_fixture and parts_checks on separate synthetic copies for the counterexamples above.
+- check-pack.py and self-test passed. All ten corpus hashes, seven existing record files, 180 checker self-tests and 450 protected inputs passed. Repository whitespace (655 files) and git diff --check f2d19d4 passed.
+- K1a semantic-controls, uti-recovery, logic_oracle and faults exited 0. Reproduced the historical compat.py discrepancy (7/10 using the archived checker). Neither the K1a artifacts nor records changed from the claim base. This is not a regression in this amendment. No runtime suite or clinical evaluation. No HDP extraction or part claim.
+- The G99 limit is real. The projected count is uncertain. Keep the documented method-blocker procedure if needed. No permission to suppress groups, change r3 or split the file. The five approved boundaries and earlier acceptances stand.
+
+**Verdict — changes-requested**
