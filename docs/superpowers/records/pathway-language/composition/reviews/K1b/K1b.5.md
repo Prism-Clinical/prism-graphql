@@ -41,3 +41,48 @@ excluded segments: [[1, 4], [144, 146]]
 **Reproduction.** Clean target, authorized three-file scope, dispatcher review K1b.5. All ten source hashes and six record files pass. The pinned care-plan source has 643 LF separators and 644 logical lines because the last line lacks LF. The older prompt's 643 figure must not truncate coverage. Checker confirms 244 records and distinct requirements, 507 conditions, 40 groups, 67 separate cue citations, 55 ambiguities including 34 structural and eight omissions among the records. Relation recount agrees with 320 depends-on, 111 refines, 15 alternatives, 12 follows, 17 about and three conflicts before repair. Checker self-test 180/180, positive and seven applicable batch controls passed. Extracted §20 passed with all 26 submitted faults and clean final control. Batch and pack validators, both self-tests, lifecycle, 450 protected files, repository whitespace and base diff checks passed.
 
 **Limits.** This is a structural review with sampling and targeted checks. I did not independently re-extract all 244 records, certify every dependency or numeric boundary, run engine suites or undertake clinical validation. K1b.6 stays queued.
+
+## 2026-12-19 — Independent re-review of Repair 1
+
+**Verdict — changes-requested**
+
+Target `2a27ac12a994fcb7b1a72261e11c1fad9002417c` matched the fetched branch. Completed extraction, claim base `3991c3e22ec070cec05acecd5b31732f7dfbbd63`, claim `d98c40d`, expectations `bf1cdb6`, repair `b6db928`, reporting correction `2a27ac1`. Inspected the records delta, artifact §§13 and 22, tracker, source and r3 rules. Both original §13 and the repair expectations survive byte for byte. The three-file scope is clean.
+
+### Repair findings
+
+- **F1 fixed.** I independently evaluated all 32 Boolean assignments across the three paired rows with the oracle. Each pair selects the fixed timing for the population before or at the bound and diagnosis timing for later presentation. Outside the population both are false. The complementary guards carry interpreted provenance. Unknown timing was tested through completions only. No FGR guard is warranted on the separate 322 instruction.
+- **F2 fixed.** R236 is retired. The implementation-level alert is accounted for in the artifact, the two switch records and counseling remain, and neither earlier discontinuation instruction is supplied by the alert. The original submission fails ACTION.
+- **F3 fixed.** The discretionary ultrasound consideration no longer creates a conflict. Both readings survive. The two remaining contrasts have concrete witnesses. The NST frequency contrast concerns the prescribed schedule only on the NST branch, with no claim about BPP or test completion.
+- **F4 original edge fixed, one related edge remains.** R035 no longer refines R034. I matched the 111 audit rows to all original pairs and checked the eleven removals. The postpartum/pregnancy comparison at 443 explicitly addresses the same class and its changed use. Dose and formulation details can qualify the same regimen. R231 and R240 specify the actual prescribed intervention or regimen at the planning level, without asserting administration or test completion. The appointment case below instead concerns a separate administrative step.
+
+### R1 — Blocking, scheduling is a distinct action
+
+**Location.** Source 418–421 and 602–604, R242 → R175, artifact §22.3 row 111, §22.9 REFINES and §22.12 item 2. PROTOCOL §§2, 8.1–8.2 require the same action. Repair assignment §§7 and 9 require checking scheduling separately from receiving care.
+
+**Reproduction.** Take a discharged patient in both populations with no appointment scheduled. Schedule the appointment for day eight. The scheduling instruction at 604 is fulfilled and the negative trigger at 603 clears. The in-person monitoring visit at 421 remains outstanding and may never occur. Line 604 does not even specify an in-person modality. The artifact's rationale that scheduling is a means of providing a visit establishes a relationship in the workflow, insufficient for action identity. On a scratch copy deleting only this edge the checker passes but §22.9 rejects it with `missing refines CHTN-R242@604 -> CHTN-R175@421` and the stale count.
+
+**Expected.** Retain the two records, triggers and timing. Remove this refinement, keep the comparison in prose, and update the exact inventory and totals. Do not substitute a dependency without source support. Add a negative control restoring only this link and require a specific unexpected-edge failure. A narrow repair is sufficient. No methodology amendment requested.
+
+### O1 — Optional statement check
+
+On a temporary copy change just R146's statement with `.replace(": 37 0/7 weeks", ": 38 0/7 weeks")`. The guard, structured timing and quoted source remain correct. Both checker and §22.9 with `--records` return pass. The submitted statement is correct. Consider checking the asserted timing separately from the qualifier and parenthetical quotation for all three fixed branches.
+
+### Sample and verification
+
+K denotes the Composition directory.
+
+```text
+python3 -I "$K/K1b/check-batches.py" --sample "$K/artifacts/K1/records/Chronic_Hypertension_Pregnancy_Care_Pathway.json" 2a27ac12a994fcb7b1a72261e11c1fad9002417c
+sample seed 2a27ac12a994fcb7b1a72261e11c1fad9002417c from Chronic_Hypertension_Pregnancy_Care_Pathway.json (243 records)
+records: CHTN-R016, CHTN-R075, CHTN-R083, CHTN-R115, CHTN-R130, CHTN-R146, CHTN-R175, CHTN-R199, CHTN-R202, CHTN-R221
+analyzed segments (source-to-record): [[134, 143], [416, 475], [530, 546]]
+excluded segments: [[8, 10], [144, 146]]
+```
+
+**Record to source.** All ten sampled records pass. R016 preserves baseline ALT and heading interpretation, R075 preserves the transition after control, R083 the titration/new-symptom disjunction, R115 both qualifier scopes and R130 the FGR context and interval. R146 now preserves the complementary guard. R175 requires the in-person visit. R199 describes the high-dose gap without filling it. R202 is one safe option. R221 preserves the qualification “suggests”.
+
+**Source to record.** 134–143 maps the benefit statement and early timing to R032–033 and separates threshold and goal in R034–035. 416–475 maps follow-up and purpose readings to R174–183, treatment threshold and goal to R184–185, breastfeeding to R186–201, contraception to R202–207, prevention to R208–217 and documentation and communication to R218–219. 530–546 retains R221–230 covering renal, proteinuria, hepatic, platelet, uric acid and potassium statements. No additional missing instruction found. Exclusions 8–10 and 144–146 describe prior guideline changes. Earlier exclusion review including coding tables and the closing summary stands.
+
+**Targeted regression.** The record delta matches §22.7. All eight omissions, structural ambiguity inventory and other labels remain as in round one. The new interpreted conditions concern the three timing complements. R241 retains interval uncertainty. Checked conflict and refinement inventories and the original compound-branch findings. No independent re-extraction of every record, engine run or clinical validation.
+
+**Checks.** Dispatcher and scope pass. Ten source hashes and six record files pass. Repaired totals are 243 records, 508 conditions, 40 groups, 100 refinements and two conflict links. Checker self-test 180/180, unmodified and seven applicable batch controls pass. Ran §22.9 under normal and optimized Python with identical output, 51 faults caught and all original F1–F4 rejected by specific checks. A duplicate follows edge was also caught. Batch and pack checks, self-tests, lifecycle, 450 protected files, whitespace and diff checks pass. K1b.6 remains queued.
