@@ -78,3 +78,30 @@ Preserve the original source-first commitment as the independent baseline. Defin
 Fetched both remote refs. Main remains 6a7be52c51899d0399cdef2a0675f2d4e94e76ee. All 49 branch paths and 30 repair paths are inside the pack. Git diff of reviews against the claim base was empty. Python 3.10.5, check-pack.py --planning, --base da8ada12, --next, normal mode on the clean clone and --self-test (164/164) passed. git diff --check and the repository whitespace check (613 files) passed. Independent controls above used disposable copies. No language execution, clinical assessment or human observation. No decisions approved. Keep A0 queued pending the focused repair.
 
 Verdict: changes-requested
+
+## Re-review 2
+
+Reviewer: Codex independent AV planning review session
+Reviewer kind: agent
+Target: 299616976bf85b2d355c92c994eb15d35947e622
+Claim base: 4911c0bac6bb7a006218da5d08525aff2de1d51a
+
+2026-12-20. Independent review under REVIEW §7. No open blocking findings.
+
+### R1 and F1 resolved
+
+SPEC §6.10 establishes a single designated prediction baseline before the first PPL draft. Drafts alone do not designate a baseline. Replaying P1 → Q → P2 → binding → execution on paper, only the verified P1 commitment supplies the original score. P2 is a separately tracked revision even if no result was available yet. A revision after results become accessible is distinguished from P2. Binding a revision cannot promote it into the baseline. The original cases stay in the denominator. This resolves the timing conflict while preserving the separate late binding of mappings and program identity.
+
+Recomputed the two-item example. The first run matches only k2, so the original score remains 1/2 even though the revised k1 matches. The second run matches only k1 against the original predictions. Its 1/2 represents a different match and cannot replace the first run. AVC-C17–C32 and H09–H10 and the A3, A4, B9, D2 and D4 handoffs carry the distinction through planning, binding and reporting.
+
+### Prior findings and verification
+
+- F2 remains resolved. Planning recognized the second resubmission. Independent scratch tests rejected an orphan prompt (E-PROMPT) and premature A0 release (E-READY). Simultaneous acceptance and A0 release offered only EXECUTE AV-A0.
+- F3 remains resolved. The lifecycle checks pass with the recheck rules unchanged.
+- F4 remains resolved. All 16 repair paths and 49 branch paths are within the pack. Earlier reviews, checker and decision register are unchanged from the claim base.
+- F5 remains resolved. The B9 binding work still converges with B4b at B10 before downstream testing.
+- O1 and O2 remain resolved. The provisional B1a boundary and requirement ownership checks are preserved.
+
+Main baseline 6a7be52. Planning, explicit repair scope, clean-clone default checks, 164/164 self-tests, diff whitespace and repository whitespace checks passed. This verdict covers the plan only. No owner decisions, runtime validation or human observations. AV-A0 is ready and unclaimed.
+
+Verdict: accepted

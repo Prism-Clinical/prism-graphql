@@ -21,3 +21,5 @@ Re-reviews append a dated `## Re-review N` section that ends with its own `Verdi
 - 2026-12-20 [AV-PLAN](AV-PLAN.md) — changes-requested at cff77d5, F1–F5.
 
 - 2026-12-20 [AV-PLAN re-review 1](AV-PLAN.md) — changes-requested at bcf6f67, R1 prediction revision timing.
+
+- 2026-12-20 [AV-PLAN re-review 2](AV-PLAN.md) — accepted at 2996169. AV-A0 ready.
