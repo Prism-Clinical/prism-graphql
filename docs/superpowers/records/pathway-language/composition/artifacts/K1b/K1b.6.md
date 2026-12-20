@@ -2123,3 +2123,335 @@ def main():
 
 main()
 ```
+
+## 27. Repair 1 (2026-12-20)
+
+Repair of the [independent review](../../reviews/K1b/K1b.6.md) at `bbf218b` (changes-requested F1–F4, optional O1) of the submission `82ef062`. The claim is `29f1147`, with base `bbf218b0d2496bd1cce1d0d70fc909ea25ff24c7`. Sections 1–26 are the submission, kept as historical evidence. Where this section supersedes one of their conclusions, it says so (§27.12). §13 and §14 (the original predictions, `5d79eaa`) are unchanged.
+
+§27.1–§27.9 were committed **before any record changed**. They hold the reproduction of each finding and the repair expectations, derived from the pinned source and PROTOCOL r3, not from repaired records. Corrections to them, if any, go in §27.13; the text above it stays as committed.
+
+### 27.1 Findings reproduced at 82ef062 (scratch copies)
+
+| Finding | Mutation of a scratch copy of the submitted records | Checker | Submitted §26 verifier |
+|---|---|---|---|
+| F1 | the `repeated-assessment` tag moved from R202 (580) to R286 (821); total stays 20 | pass | **pass** (0 semantic problems): membership not checked |
+| F2 | `follows` R212→R178 and R198→R199/R200/R202/R204 removed, with `conditional-follow-up` on R212 and R198 | pass | fail, 8 problems: the old FOLLOWS inventory demands the unsupported links |
+| F3 | `depends-on` R116→R152, R156→R150/R152 removed, with `dependent-decisions` | pass | fail, 5 problems: the old DEP inventory demands them |
+| F4 | coverage of line 482 | segment 474–487 `excluded` (`rationale-evidence`); no record cites 482 | not checked |
+
+### 27.2 F1 — repeated-assessment: expected exact membership (source-derived)
+
+**Rule (PROTOCOL §7.11).** A requirement qualifies when it asks for an assessment, observation or test to **recur or continue over a period**:
+- serial or scheduled assessments;
+- continuous or ongoing monitoring;
+- surveillance over a stated period;
+- a repeat of an earlier assessment of the plan. §7.11 includes "repeat screening at 36–37 weeks" and "re-check on readmission".
+
+It does not qualify for:
+- repeated treatment doses, which are excluded expressly;
+- a single assessment at a time point that repeats nothing;
+- a check or confirmation of an existing result or capability, which performs no assessment again;
+- the start of monitoring, documentation, education or device placement.
+
+Each decision below rests on what the action asks for, never on a word alone. Old IDs are the submission's; new IDs follow the crosswalk in §27.6.
+
+**Included (32 records).**
+
+| Old ID (new) | Line | Source evidence | Reason | Status |
+|---|---|---|---|---|
+| R039 | 173 | "Third trimester reassessment" (28–32 weeks) | re-assessment: the ultrasound assessment of 18–22 weeks done again | **added** |
+| R041 | 175 | "Repeat PAS evaluation if initially concerning" | repeat of the initial PAS screening (163) | kept |
+| R046 | 191 | "Non-stress testing weekly or biweekly" | scheduled recurring test | kept |
+| R050 | 206 | "Each Trimester: CBC" | test recurring each trimester | kept |
+| R051 | 207 | "Each Trimester: Blood type and antibody screen" | test recurring each trimester | kept |
+| R052 | 210 | "Type and screen update" (36–37 weeks) | repeat of the type and screen so that it is current | **added** |
+| R065 | 248 | "Continuous monitoring required when in labor" | continuous observation through labor | kept |
+| R075 | 274 | "Close surveillance in third trimester" | surveillance over a stated period | kept |
+| R111 | 346 | "Required throughout labor" (continuous EFM) | continuous observation through labor | kept |
+| R114 | 356 | "Vital signs every 1-2 hours" | scheduled recurring assessment | kept |
+| R115 | 356 | "(more frequently if abnormal)" | the recurrence made more frequent | kept |
+| R116 | 357 | "Pain assessment" under "Maternal Monitoring:" (355) in "LABOR MONITORING REQUIREMENTS" (342) | the source presents it as monitoring through labor, beside vital signs every 1–2 hours | kept |
+| R117 | 358 | "Abdominal examination for tenderness" (same label) | as R116 | kept |
+| R118 | 359 | "Vaginal bleeding assessment" (same label) | as R116 | kept |
+| R119 | 360 | "Uterine activity pattern monitoring" | ongoing monitoring through labor | kept |
+| R136 | 409 | "Enhanced surveillance if used" | surveillance continuing after dinoprostone use | **added** |
+| R139 | 425 | "Cervical examinations every 2-4 hours" | scheduled recurring examination | kept |
+| R147 | 443 | "Continue EFM during transport" | monitoring continued over the transport period | **added** |
+| R173 (R314) | 518 | "Vital signs q5min minimum" | scheduled recurring assessment | kept |
+| R177 (R318) | 525 | "Up to 2L rapidly (then reassess)" | re-assessment after the bolus (a re-check) | **added** |
+| R213 (R354) | 603 | "Serial hemoglobin q4-6h × 24h" | serial test | kept |
+| R214 (R355) | 604 | "Coagulation panel monitoring" (immediate postoperative) | the panel monitored, i.e. tested serially, over the period | **added** |
+| R215 (R356) | 605 | "Urine output monitoring (Foley to remain)" | continuous observation | **added** |
+| R216 (R357) | 606 | "Vital signs q15min × 4h, then q1h × 24h" | scheduled recurring assessment | kept |
+| R229 (R370) | 645 | "Monitor for bleeding" (after successful VBAC) | ongoing observation postpartum | **added** |
+| R230 (R371) | 646 | "Endometritis surveillance" | ongoing surveillance postpartum | **added** |
+| R232 (R373) | 652 | "Enhanced PPH monitoring" | ongoing observation postpartum | **added** |
+| R234 (R375) | 653 | "Endometritis … surveillance" | ongoing surveillance postpartum | **added** |
+| R241 (R382) | 661 | "… infection surveillance" | ongoing surveillance postpartum | **added** |
+| R244 (R385) | 666 | "Serial lab monitoring until stable" | serial testing until a state is reached | kept |
+| R260 (R401) | 708 | "Enhanced surveillance in next pregnancy" | surveillance over the next pregnancy | **added** |
+| R286 (R427) | 821 | "Continuous electronic fetal monitoring required during TOLAC" | continuous observation (as R065 and R111) | **added (F1)** |
+
+**Excluded (examined; expected without the tag).**
+
+| Old ID (new) | Line | Source evidence | Reason (§7.11) |
+|---|---|---|---|
+| R202 (R343) | 580 | "Carboprost (Hemabate) 250mcg IM q15-90min (max 8 doses)" | repeated **treatment** doses: excluded expressly (**removed, F1**) |
+| R206 (R347) | 587 | "may repeat once" (tranexamic acid) | repeated **treatment** dose (**removed, F1**) |
+| R199, R200, R204, R205 (R340, R341, R345, R346) | 575–588 | uterotonic and TXA doses | treatment |
+| R166, R174, R175, R176, R217 (R307, R315, R316, R317, R358); R072, R073; R233 (R374) | 512–607; 268–269; 653 | oxygen, terbutaline, crystalloid, DVT prophylaxis, steroids, endometritis prophylaxis | treatment |
+| R010–R017, R026 | 46–55, 96 | initial examinations, initial labs, calculator | single assessment at a time point |
+| R032–R038, R040 | 154–169, 174 | single ultrasound items at 11–14, 18–22 and 28–32 weeks | single assessment at a time point; no repeat stated |
+| R047 | 192 | "Biophysical profile if indicated" | no recurrence stated |
+| R053, R055, R056 | 211, 214, 215 | crossmatch consideration; Kleihauer-Betke test availability; coagulation panel if PAS suspected | single test |
+| R141, R148 | 427, 444 | "Assess for arrest disorders"; "Anesthesia assessment (epidural top-up vs general)" | single assessment for a decision |
+| R156, R165, R168, R169 (R297, R306, R309, R310) | 498, 511–515 | recognize warning signs; ABCDE assessments | single assessment |
+| R183–R186, R194–R196 (R324–R327, R335–R337) | 531, 540–548 | step-3 labs; intraoperative assessment | single |
+| R218 (R359) | 612 | "Assess for HIE, birth trauma, need for therapeutic hypothermia" | one assessment; its label "Neonatal Outcomes Monitoring" heads outcome statistics (610–611), not a monitoring instruction |
+| R237 (R378), R265–R268 (R406–R409) | 656, 721–723 | "Assess for wound complications"; postpartum-visit assessments and screening | single assessment at a time point |
+| R088–R093, R095–R097, R099, R100, R104, R106, R110 | 305–340 | checklist confirmations; "type and screen verification"; "Confirm TOLAC eligibility" | check of an existing result or capability, not an assessment done again |
+| R107, R108 | 336–338 | "continuous electronic fetal monitoring initiation"; "External monitoring acceptable" | the **start** of monitoring, and a permitted technique. Continuation is required by R065, R111, R147 and R286 |
+| R140, R048, R219–R227 (R360–R368) | 426, 193, 622–630 | partogram documentation; patient education; rupture documentation | documentation or education, not assessment |
+| R187 (R328) | 532 | "Foley catheter (monitor urine output, bladder decompression)" | the action is catheter placement; monitoring is its stated purpose. The monitoring instruction is 605 (R215) |
+
+Expected `repeated-assessment` total: **32** (20 − 2 + 14).
+
+**Timing (§6.5, checked separately).**
+- R202's "q15-90min" is the interval between treatment doses. That is a time constraint on the action, like §6.5's "every 4 hours until delivery". **Expected: `actionTiming` "q15-90min"** (citation 580), so the record gains `temporal-conditions`.
+- R202's "(max 8 doses)" is a repeat count, not a time interval. It stays in the statement as action content.
+- R206's "may repeat once" is a repeat count with no interval: **no `actionTiming`**, and no temporal pattern.
+- R205's "over 10 minutes" (infusion duration) stays action content. Its `actionTiming` "within 3 hours of delivery" is unchanged.
+- No other treatment record carries an interval. "wide open" (575) is a rate and stays technique.
+- Expected `temporal-conditions`: 182 + 1 (R202) = **183**.
+
+### 27.3 F2 — follows: audit of all 13 submitted pairs
+
+**Rule (§§7.10, 8.1).** A `follows` edge is recorded when all three hold:
+- the consumer is triggered by the outcome or occurrence of an earlier action of the plan (a result, the course of a treatment, a change during it);
+- the source identifies **that specific earlier action**;
+- the edge runs later → earlier.
+
+The following are not producers:
+- a guard about prior treatment history that names only a treatment category;
+- a protocol activated, read as the actions it may lead to;
+- a record that shares a term with the trigger.
+
+| Consumer (lines) | Producer (lines) | Triggering occurrence or outcome | Evidence that this producer is the earlier action | Direction | Expected |
+|---|---|---|---|---|---|
+| R041 (175) | R038 (163–169) | "if initially concerning": the result of the initial PAS evaluation | "initially" refers to the "Initial PAS screening" item (163), the only initial PAS evaluation | 175 repeats the 163 evaluation, later in pregnancy | **retain** |
+| R115 (356) | R114 (356) | "if abnormal": the result of the vital-sign monitoring | the same item: "Vital signs every 1-2 hours (more frequently if abnormal)" | the abnormal reading comes from the R114 measurements | **retain** |
+| R127 (387) | R126 (384–386) | "when spontaneously expelled" / "after 12-24 hours": the course of the balloon | 387 is a bullet of the "Transcervical Foley catheter balloon" block (383–387); the object of "Remove" is that balloon | removal ends the placement | **retain** |
+| R133 (401) | R130 (395) | "if rupture suspected": a change during the infusion; the action discontinues it | 401 is a bullet of the "Oxytocin (Pitocin):" block (394–401), whose 395 permits induction | the infusion is started (395) before it is discontinued (401) | **retain** |
+| R133 (401) | R131 (395) | as above | the same block; 395 permits augmentation | as above | **retain** |
+| R136 (409) | R135 (408) | "if used": the occurrence of dinoprostone use | 409 follows 408 "Use only if …" in the "Dinoprostone" block (406–409); R135 is the record whose action is the use (R134 discourages it) | surveillance after use | **retain** |
+| R177 (525) | R175 (524–525) | "(then reassess)": after the bolus | the same item "Crystalloid resuscitation: … Up to 2L rapidly (then reassess)"; "then" sequences the reassessment after that bolus | after | **retain** |
+| R177 (525) | R176 (524–525) | as above (normal-saline alternative of the same bolus) | as above | after | **retain** |
+| R212 (602) | R178 (526) | "if massive transfusion or hemodynamic instability" | R178 **activates a protocol**. Activation without transfusion and without instability satisfies neither trigger, and nothing identifies an R178 occurrence as the "massive transfusion". The transfusion steps (527–530) are not named either: "massive transfusion" is a patient state | — | **remove**; no replacement |
+| R198 (563) | R199 (575–576) | "Intractable hemorrhage despite uterotonics": history of uterotonics given, a **category** | step 5 (562–570) names no agent. The step-6 regimen entries (575–584) come later in the source and are not identified as the uterotonics given before the step-5 decision | not established | **remove** |
+| R198 (563) | R200 (577) | as above | as above | — | **remove** |
+| R198 (563) | R202 (580) | as above | as above | — | **remove** |
+| R198 (563) | R204 (583–584) | as above | as above | — | **remove** |
+
+- R198 keeps its guards: c3 "intractable hemorrhage", c4 "uterotonics given" (`earlier-action`), c12 "resuscitation given" (`earlier-action`), and every reading's logic. "despite uterotonics" is now treated exactly like "despite resuscitation" in the submission: an earlier-action condition only. `completion-of-earlier-actions` stays.
+- R212 keeps c1–c4 and the logic `c1 and c2 and (c3 or c4)` unchanged.
+- **No missing producer was found.** Candidates examined and not recorded:
+  - 607 "when hemostasis achieved" names no specific technique;
+  - 605 "Foley to remain" is action content, not a trigger;
+  - R172 "DISCONTINUE OXYTOCIN" (517) is already `refines` R133.
+- Expected `follows`: **8** edges.
+- Expected `conditional-follow-up`: exactly **R041, R115, R127, R133, R136, R177 (R318)**, i.e. 6 records (from 8).
+
+### 27.4 F3 — depends-on: audit of all 10 submitted pairs
+
+**Rule (§§7.7, 8.1).** An edge is recorded only when a **consumer condition** names the classification, definition or decision that the producer states. A shared term, a related subject or a mention inside the action text is not enough. An instruction to recognise, check, confirm or distinguish something has that thing as the content of its action, not as a condition. Checking for a classification does not require that it has been established.
+
+| Consumer | Consumer condition | Producer | Producer result | Evidence that the condition reads it | Expected |
+|---|---|---|---|---|---|
+| R022 (67) | c1 "moderate risk" | R021 (67–72) | MODERATE RISK classification | the label itself: "MODERATE RISK (Requires Enhanced Counseling)". The condition is the classification R021 defines | **retain** |
+| R024 (74) | c1 "high risk" | R023 (74–78) | HIGH RISK classification | the label "HIGH RISK (Relative Contraindications)" | **retain** |
+| R145 (434–439) | c8 "signs of uterine rupture" | R152 (465–472) | maternal signs of rupture | 439 names the signs of rupture as an indicator; 6.1 defines them (465 "MATERNAL SIGNS") | **retain** (review's valid example) |
+| R145 (434–439) | c8 | R150 (456–458) | FHR abnormality as the primary indicator, "May be ONLY sign" | 6.1 defines the FHR abnormality as a sign (458) | **retain** |
+| R088 (305) | c1 "TOLAC proceeding (checklist heading)" only | R025 (80–88) | absolute contraindications | "no absolute contraindications" is the **content of the check** ("Patient meets eligibility criteria …"). No condition reads R025; R088 is a check performed whatever the result | **remove** |
+| R116 (357) | c1 stage-5 heading only | R152 | maternal signs | "distinguish labor pain from rupture signs" is the content of the assessment; no condition reads R152 (review F3) | **remove** |
+| R156 (498) | c1 stage-6 heading only | R150 | FHR primary indicator | "Recognize warning signs" is the content of the action (review F3) | **remove** |
+| R156 (498) | c1 | R152 | maternal signs | as above | **remove** |
+| R133 (401) | c2 "rupture suspected" | R113 (348–353) | "Patterns concerning for rupture" (an FHR pattern list) | "suspected" names a clinical state, not the category R113 defines. Suspicion may also arise from maternal signs (R152), which were never linked. Nothing at 401 refers to 348–353; the link rested on a related term ("concerning" / "suspicion") | **remove** (additional, found by this audit) |
+| R133 (401) | c2 | R151 (459–463) | "High suspicion patterns" | as above: a related label, not the condition's category | **remove** (additional) |
+
+- **Contrast.** R145's c8 names the very category 6.1 defines ("signs of uterine rupture"). R133's c2 names a state, suspicion, whose criteria the source never ties to a list. No condition is added anywhere to keep an edge.
+- **No missing producer was found.** Examined and not recorded:
+  - 211/319 "high (PAS) risk", which are undefined (omissions R054, R098);
+  - 196/197 "high-risk features";
+  - 333 "TOLAC eligibility", whose referent is open (§14.5);
+  - stability conditions, which are clinical observations.
+- Expected `depends-on`: **4** edges (R022→R021, R024→R023, R145→R152, R145→R150).
+- Expected `dependent-decisions`: exactly **R022, R024, R145**, i.e. 3 records (from 7).
+- Every other field of R088, R116, R133 and R156 is unchanged; only the edge and the derived pattern go.
+
+### 27.5 F4 — line 482
+
+**Source.**
+- 474 "Rupture Risk by Scenario:" heads a two-column table, "Clinical Scenario" against "Rupture Risk" (476).
+- Row 482 is "Misoprostol (contraindicated)" with "Up to 5.6%".
+- The other rows name labor scenarios (spontaneous labor, oxytocin induction and augmentation, prostaglandin plus oxytocin), scar types and the elective-repeat baseline. None of them carries active wording.
+
+**Expected record** (new ID **R294**, §27.6):
+
+| Field | Expected | Basis |
+|---|---|---|
+| citation | 482–482, excerpt "Misoprostol (contraindicated)" | the occurrence. The statistic "Up to 5.6%" is not part of it |
+| section | 474 "Rupture Risk by Scenario:" | nearest heading (§5.3) |
+| statement | misoprostol is contraindicated, as a row of the rupture-risk table, with no use stated; no statistic, "at term", "induction" or TOLAC | the row's own words |
+| modality / cue | `prohibited` / "contraindicated" | §4 (as R284 at 817) |
+| provenance | explicit | |
+| conditions | **none** | §14.1 convention 2: 6.1 records take rupture as their subject and do not inherit the stage-6 status. The row states no situation. "at term" (415), "for induction" (415, 803, 817) and "scarred uterus" (817) belong to other occurrences and are **not imported** |
+| ambiguity | one non-structural `reference`: which use the row's "Misoprostol" names. (a) misoprostol as a labor scenario, since the other rows are labor-management scenarios; (b) misoprostol in any use, since the row states none. The readings change no condition | §9 |
+| relations | **none** | below |
+| patterns | none | none derivable |
+
+**Relation judgment (exact wording).**
+
+| Line | Occurrence | Expected relation from 482 |
+|---|---|---|
+| 415 | "CONTRAINDICATED for induction at term" | Not `restates`: 482 lacks "at term" and "for induction", so its scope is not equal to or a subset of 415's. `refines` holds only under reading (a), where the action is the same (misoprostol in labor). Under (b) the action is broader, so it is not the same action. Relations are common to all readings (§7.17), so the edge is **not recorded and is described** (precedent: R293 → R068, §15 X8 of the submission) |
+| 803 | "CONTRAINDICATED for induction" (R280) | as 415: reading-dependent, not recorded |
+| 817 | "contraindicated for induction in scarred uterus" (R284) | as 415: reading-dependent, not recorded |
+| 418 / 803 | "May be used for postpartum hemorrhage management only" (R138), "PPH only" (R279) | under (b), a prohibition against a permission. Declining satisfies both, so no conflict |
+| 583 | "Misoprostol 800-1000mcg rectally" (R204, step 6, instructed) | under (b), a literal incompatibility in the rupture-hemorrhage situation; under (a), none. A **reading-dependent tension**, described in the notes and as finding F8, not `conflicts-with` |
+
+**Coverage.**
+- 474–487 changes from `excluded` (`rationale-evidence`) to `analyzed`, keeping its boundaries.
+- The statistics on 478–486 stay unrecorded (§2, background inside an analyzed segment).
+- Expected coverage: analyzed **750** lines, excluded **145** (from 736 / 159). Segment count unchanged (23).
+
+**Every excluded segment, reconciled.**
+
+| Segment | Reason | Active wording found |
+|---|---|---|
+| 1–5 | title-metadata | none |
+| 6–14 | background | none: overview prose (8–11) and statistics (13–14) |
+| 38–42 | terminology-reference | none: code names |
+| 474–487 | rationale-evidence | **yes, 482: now analyzed** |
+| 488–490 | terminology-reference | none: codes |
+| 632–636 | terminology-reference | none: CPT codes |
+| 743–797 | terminology-reference | none. Code descriptors such as "Maternal care for …" and 787 "Office visits for counseling" name billing codes, not instructions |
+| 833–891 | reference-list | none. 866 "Myomectomy Considerations:" heads a group of citations |
+| 892–895 | title-metadata | none |
+
+Inside analyzed segments, the lines that no record, condition, cue or timing cites and that carry directive-like words are 279, 615 and 709 (statistics), 649 (CPT line), and 381 "ACCEPTABLE METHODS:" and 412 "CONTRAINDICATED:". The last two are labels whose cue reaches the items by position (§14.1 convention 3; those items are `interpretation`). No other omission of this class exists.
+
+### 27.6 ID crosswalk (expected)
+
+IDs must increase in file order, and retired IDs are never reused (checker E-ID; K1b.1 repair precedent). The new record sits between R153 (470) and R154 (494), so the 140 records R154–R293 move to fresh IDs:
+- **old Rn → new R(n+141)** for 154 ≤ n ≤ 293 (R154 → R295 … R293 → R434);
+- **new record R294**;
+- R001–R153 keep their IDs.
+
+Every relation target and every `UTSURG-Rnnn` mention in notes and descriptions is mapped through the crosswalk. That includes the bare "R189" in one note. No other field changes except as listed in §27.8.
+
+### 27.7 O1 — conditional checklist satisfaction (expected analysis and controls)
+
+**What R094 represents.**
+- Under reading (b), R094 ("proceed only when every item holds") conjoins six `prerequisite` conditions.
+- Three keep the item's own conditional words:
+  - c3 "blood type and screen current (<72 hours if high risk)";
+  - c4 "crossmatch if PAS suspected (4-6 units minimum)";
+  - c6 "neonatology notified if <39 weeks".
+- Each condition is one atom: the checklist item as written holds, or does not.
+- §6.4 admits connectives only from stated words, counts and fixed rules; "if" is none of these, and §6.1 has no role for "the applicability of a prerequisite". So r3 does **not** decompose an item into applicability and completion, and this repair does not either (no private rule).
+
+**What it therefore captures, and what it does not.**
+
+| Situation (item c4; c6 is analogous) | Atom value (from the item's words) | Distinguished by |
+|---|---|---|
+| 1. applicable and completed (PAS suspected, crossmatch done) | true | value only |
+| 2. applicable and incomplete (PAS suspected, no crossmatch) | **false** | value: distinguishes 2 from 1 and 3 |
+| 3. not applicable (no PAS suspicion; no crossmatch) | true, because an "if" item imposes nothing when its condition fails | **not** by R094's logic: 1 and 3 have the same value. They differ in the atom text and in the separate record **R100** (crossmatch, indication "PAS suspected"), which applies in 1 and not in 3 |
+| 4. applicability unresolved (PAS suspicion unknown) | no value | not representable: the logic is two-valued, and the source states nothing for this case. Not a source requirement, so nothing is missing |
+
+- **Validity window.** c3's "<72 hours if high risk" is checked against the separate record R099 (`actionTiming` "<72 hours", indication "high risk"):
+  - high risk, 48 h old → holds;
+  - high risk, 80 h old → fails.
+- For a patient who is not high risk, "current" has no stated meaning: omission R098 (`about` R097). The atom's value is then not settled by the source.
+
+**Expected contrasting controls.** R094 classified per reading (a, b); the other items hold; atom values are hand-written from the item words.
+
+| # | Scenario | c4 | c6 | Expected [a, b] |
+|---|---|---|---|---|
+| O1-1 | no PAS suspicion, ≥39 weeks, no crossmatch, no notification | T | T | [absent, met] |
+| O1-2 | PAS suspected, <39 weeks, neither done | F | F | [absent, unmet] |
+| O1-3 | PAS suspected, <39 weeks, both done | T | T | [absent, met] |
+| O1-4 | PAS suspected and crossmatched; ≥39 weeks, no notification | T | T | [absent, met] |
+| O1-5 | PAS suspected, not crossmatched; <39 weeks, notified | F | T | [absent, unmet] |
+| O1-6 | no PAS suspicion; <39 weeks, not notified | T | F | [absent, unmet] |
+| O1-7 (window) | high risk, type and screen 80 h old | c3 F | — | [absent, unmet] |
+
+Companion truth rows:
+- R100 applies with PAS suspected and not without it;
+- R102 applies <39 weeks and not ≥39;
+- R099 applies with high risk and not without it.
+
+Atom-text checks: c3/c4/c6 keep "<72 hours if high risk", "if PAS suspected" and "if <39 weeks". The absent reading (a) stays.
+
+**Conclusion expected.** The representation is adequate for this source:
+- every source-stated outcome (situations 1–3, and the window) gets the right value;
+- the reason a true item is true is kept in the atom text and in R099/R100/R102.
+
+It is reported as methodology observation M5, a K1c source feature: "conditional item inside a checklist prerequisite". It is not a blocker: no source meaning is lost.
+
+### 27.8 Expected change set and counts
+
+**Record changes (old IDs).**
+- R202: `repeated-assessment` removed; `actionTiming` q15-90min added; `temporal-conditions` added; note.
+- R206: `repeated-assessment` removed; note.
+- 14 records gain `repeated-assessment` (§27.2).
+- R212: `follows` R178 removed, `conditional-follow-up` removed, note.
+- R198: four `follows` removed, `conditional-follow-up` removed, note.
+- R088, R116, R156: `depends-on` removed, `dependent-decisions` removed, note.
+- R133: two `depends-on` and `dependent-decisions` removed, note.
+- New R294.
+- Coverage 474–487 → analyzed.
+- Crosswalk (§27.6).
+- No condition, logic, ambiguity reading, statement (apart from R294), modality or provenance of an existing record changes.
+
+| Measure | 82ef062 | Expected |
+|---|---|---|
+| records / distinct | 293 / 291 | 294 / 292 |
+| conditions / groups / modalitySource | 525 / 55 / 54 | 525 / 55 / 54 |
+| record provenance | explicit 278, interpretation 9, unstated-clinical 6 | explicit 279, 9, 6 |
+| ambiguities (structural) | 131 (24); reference 100 | 132 (24); reference 101 |
+| absent / unconditional readings | 4 / 2 | 4 / 2 |
+| repeated-assessment | 20 | 32 |
+| temporal-conditions | 182 | 183 |
+| conditional-follow-up | 8 | 6 |
+| dependent-decisions | 7 | 3 |
+| other patterns and reading-dependent patterns | — | unchanged |
+| relations | 73: refines 32, restates 2, alternative-to 6, follows 13, depends-on 10, exception-to 2, about 8 | 62: follows 8, depends-on 4, others unchanged |
+| coverage | 736 analyzed / 159 excluded | 750 / 145 |
+
+### 27.9 Expected verifier extension (k1b6-verify-r1)
+
+- **New exact assertions.** All membership checks are by anchor; no expectation is computed from the records:
+  - `repeated-assessment` membership: 32 in, every examined exclusion out;
+  - `conditional-follow-up` and `dependent-decisions` membership;
+  - every `follows` / `depends-on` pair, with its basis (consumer condition text) and direction;
+  - guard texts and roles of R198/R212;
+  - the timing rows for R202 and R206;
+  - the line-482 record, its coverage and its relations;
+  - the exact coverage partition;
+  - the O1 rows.
+- **Original faults.**
+  - B4 ("hyst loses follows ut583") and B6 ("oxy401 loses depends-on fhr459") become invalid, because their edges are now unsupported. They are replaced by equivalent missing-valid-edge faults (reas loses follows ns; fail loses depends-on fhr456).
+  - E7 claims `conditional-follow-up` = 8, the follows edge count after repair, with the same purpose.
+  - The other 60 keep their mutation and purpose.
+- **New faults**, one at a time on temporary copies:
+  - same-total repeated-assessment swaps (R202↔R286; R229↔R107);
+  - repeat-dose timing faults;
+  - reintroduction of each unsupported follows and depends-on;
+  - reversed, removed and substituted edges;
+  - lost guards;
+  - an added eligibility condition that keeps an edge;
+  - same-count replacements for follows and depends-on;
+  - line 482: re-excluded, lost under a merged analyzed segment, statistic treated as instruction, "at term" imported, restates/refines asserted, a related record dropped;
+  - O1 atom and applicability faults.
+- **Weakening controls** for the new checks, on temporary copies of the verifier's own source.
