@@ -76,3 +76,19 @@ I reviewed the six-file diff against [the planning review criteria](../../K1b/RE
 The PLAN scope check passed for all six paths. All 17 lifecycle scenarios passed, including the 156 controls per state. Composition checks and self-test, the GBS controls, corpus hashes, K1a self-test (89/89), 450 protected inputs and diff checks passed. I used the supplied fault controls plus the independent probes above. These checks do not establish who authored a verdict or when it was entered. Reviewers must verify the commit history. No clinical review, engine runs or extraction performed.
 
 A process repair needs no new owner gate. A future large-source split still requires its separate decision under README §8. K1b.1 is ready and unclaimed. K1b.2–K1b.8 and K1c stay queued.
+
+## Independent reopening for D-K1b-2 — 2026-12-20
+
+Target `5d8840bf021b1672f384278597419a57dc3e837f` (K1b.7 claim `4c6b8d3`, base `edd49b2`). Reopening step only, under [README §8](../../K1b/README.md#8-further-subdivision-of-a-large-source) and [§6 rule 11](../../K1b/README.md#6-transitions). No planning repair, no amendment content and no extraction review in this round.
+
+Inspected: [DECISIONS D-K1b-2](../../DECISIONS.md#4-raised-decisions), the [K1b.7 artifact](../../artifacts/K1b/K1b.7.md) (§§2–4, 7), both trackers, README §§6 and 8, batch REVIEW §5, the latest accepted PLAN round above and sequence C in `check-batches.py`.
+
+Preconditions verified at the target: tree clean, local equals origin and contains `5d8840b`; K1b.1–K1b.6 accepted with linked reviews whose last verdict is accepted; K1b.7 `awaiting-decision` (the stopped claim, rule 7), so no row is `in-progress`; K1b.8 and K1c queued; no HDP records file; `5d8840b` changed only DECISIONS.md, K1b/TRACKER.md and artifacts/K1b/K1b.7.md; source hash `43c31b56…807e` matches the inventory, with banner rules at 383, 551, 984 and 1429 as the artifact states. `check-batches.py` 0 errors (`--next` "wait: decision for K1b.7"), `check-pack.py` 0 errors.
+
+Evidence: the owner approved D-K1b-2, option A (five parts, K1b.7a 1–382, K1b.7b 383–550, K1b.7c 551–983, K1b.7d 984–1428, K1b.7e 1429–1678), on 2026-12-20; the owner's words are recorded verbatim in the D-K1b-2 row. The approval covers the subdivision and associated planning work only. It approves no clinical interpretation, methodology change, extraction result or implementation change, and it requires this PLAN amendment to be independently reviewed before any part is claimed. K1b.8 stays gated on complete K1b.7 acceptance.
+
+Effects in this commit (rule 11): PLAN `accepted → changes-requested` with `reopened` in its row; K1b.7 `awaiting-decision → changes-requested` with [`**Verdict — blocker confirmed**`](K1b.7.md) (the approved subdivision is the confirmed stop reason; its artifact stays as it is); K1b.1–K1b.6 stay accepted with their records, artifacts and verdicts; no row was `ready`; K1b.8, the parent row and K1c are unchanged. Every earlier PLAN round above is preserved.
+
+The PLAN repair must make the amended inventory, prompts and checker data (part rows and their scope) and preserve everything the owner listed. Next: claim the PLAN repair (`--next` "repair PLAN").
+
+**Verdict — reopened** Reason: owner-approved [D-K1b-2](../../DECISIONS.md#4-raised-decisions) (2026-12-20, option A) requires a README §8 PLAN amendment subdividing K1b.7 into K1b.7a–K1b.7e before any part is claimed.

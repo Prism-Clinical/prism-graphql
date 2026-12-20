@@ -61,3 +61,5 @@ Independent review records under [REVIEW.md](../REVIEW.md): `PLAN.md` for the pl
 [K1b.6 prior uterine surgery](K1b/K1b.6.md) — 2026-12-20, changes-requested at 82ef062.
 
 [K1b.6 prior uterine surgery Repair 1](K1b/K1b.6.md) — 2026-12-20, accepted at 358d913.
+
+[K1b planning reopened](K1b/PLAN.md) — 2026-12-20, reopened at `5d8840b` for approved D-K1b-2; [K1b.7](K1b/K1b.7.md) blocker confirmed. PLAN repair next.
