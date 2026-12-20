@@ -46,3 +46,35 @@ Keep B5's import identity control and assign shuffled execution to B6 or a subse
 Fetched both refs. Target has the verified main SHA as sole parent. git diff --name-only and --shortstat show 46 additions confined to the pack, 4,713 lines. Python 3.10.5 in a clean clone with origin/main at the fetched SHA: check-pack.py --planning passed, --self-test passed 49 checks, --next returned REVIEW AV-PLAN. Explicit --base 6a7be52 also passed. git diff --check and bash .github/scripts/ppl-whitespace.sh passed (610 files). Independently mutated scratch copies: premature A0 promotion returned E-READY, orphan prompt returned E-PROMPT, self-acceptance returned E-ACCEPT. No change to the originals.
 
 Checked the 32-slice graph, case/owner structure, specification, trial ordering, decision boundaries and representative execution paths. No implementation, admin repository verification, runtime tests or human observations. No owner decisions granted. Repair AV-PLAN under EXECUTE §7, preserve this record and leave A0 queued.
+
+## Re-review 1
+
+Reviewer: Codex independent AV planning review session
+Reviewer kind: agent
+Target: bcf6f67e4206412cdcb1649b503ab423247eac53
+Claim base: da8ada1253d6ae0a5bb938d956f6a41994363226
+
+2026-12-20. Reviewed repair 1 under REVIEW §7. Earlier review unchanged at submission.
+
+### Findings
+
+- **F1 — original late-binding defect fixed, one blocking revision case remains (R1 below).** SPEC §§4.4, 6.7 and 6.8, A3, B9 and D2 now let the physician lock predictions with author-chosen IDs before the program exists. A separate binding pins the program and mappings before execution. The worked example preserves the committed values. Source, predictions and binding stay outside the executor.
+- **F2 — resolved.** Planning mode accepted this resubmission with its prior verdict intact. The self-test now uses controlled states. On a copy, acceptance and simultaneous A0 promotion validated and offered only EXECUTE AV-A0. Premature A0 promotion gave E-READY.
+- **F3 — resolved.** Replayed acceptance of PLAN, A0 and A1, then reopened A0. Only REPAIR AV-A0 was offered. Claiming repair passed without releasing A2a. After reacceptance, A1 required an explicit recheck. A2a promotion appeared only after reaffirmation. Unaffected lanes could resume.
+- **F4 — resolved.** In a clean disposable clone with origin/main at the fetched SHA, default scope passed. An untracked outside.txt failed planning and repair scopes. An invalid base failed with E-GIT. Planning uses the recorded baseline and repair claim. The stale local upstream in the separate review checkout was not used as the baseline.
+- **F5 — resolved.** B5 owns import identity, B6 owns execution invariance. B9 assembles the submission and B10 joins B4b and B9 for native execution, span propagation, CLI parity and distinct fingerprints. Both schedules are covered by the planning controls. Native convergence gates C1 and C2a.
+- **O1 and O2 — resolved.** B1a's provisional boundary is distinguished from B1b/B1c. SPEC §10 and the checker account for requirements. Source fingerprint assembly is outside B6.
+
+### R1 — blocking — A changed prediction after writing PPL can count as original
+
+Location: SPEC §6.7 and §6.9 (prediction revision row), AVC-C14, AV-A3 step 7, AV-B9 steps 1 and 5, AV-D2 and AV-D4. Violates the source-first order in §4.3 and the original-prediction accounting in AVC-C14.
+
+Paper counterexample: commit prediction P1 expecting True. Write and commit the first PPL file Q. Before any execution, change the prediction to False in P2, then bind P2 to Q. The order is P1 → Q → P2 → binding → first run. Section 6.9 says a new prediction commitment before execution counts toward original accuracy. Section 6.7 requires the commitment to precede the first program. P2 cannot satisfy both. A change prompted by seeing the implementation could therefore be counted as independent, or the workflow could reject a revision it promises to support.
+
+Preserve the original source-first commitment as the independent baseline. Define which commitment supplies the baseline if several pre-program drafts exist. Distinguish a revision after first program authorship but before first execution from both an original prediction and a correction after viewing results. Keep the revision and its predecessor visible. It must never replace original accuracy evidence. State how such revisions may be bound or refused for the original trial. Carry the rule through the owning prompts and add an explicit order-sensitive case covering all three time windows. No new file-format decision, runtime implementation or live trial is needed for this repair.
+
+### Verification and scope
+
+Fetched both remote refs. Main remains 6a7be52c51899d0399cdef2a0675f2d4e94e76ee. All 49 branch paths and 30 repair paths are inside the pack. Git diff of reviews against the claim base was empty. Python 3.10.5, check-pack.py --planning, --base da8ada12, --next, normal mode on the clean clone and --self-test (164/164) passed. git diff --check and the repository whitespace check (613 files) passed. Independent controls above used disposable copies. No language execution, clinical assessment or human observation. No decisions approved. Keep A0 queued pending the focused repair.
+
+Verdict: changes-requested
