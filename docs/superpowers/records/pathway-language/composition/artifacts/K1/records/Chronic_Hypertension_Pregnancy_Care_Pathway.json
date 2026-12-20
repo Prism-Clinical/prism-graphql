@@ -20284,13 +20284,7 @@
     "temporal-conditions",
     "completion-of-earlier-actions"
    ],
-   "relations": [
-    {
-     "type": "refines",
-     "target": "CHTN-R175",
-     "note": "the same visit, scheduled by the alert"
-    }
-   ],
+   "relations": [],
    "group": "CHTN-G40",
    "notes": "ACTION of CDS Alert #5. That the alert fires is program behaviour (§2, artifact §10) and is not recorded; each ACTION item is a record under the TRIGGER conditions, group CHTN-G40. No cue on the ACTION line: instructed (the 'should' at line 580 governs the alerts' triggering, not the actions)."
   },
