@@ -55,3 +55,5 @@ Independent review records under [REVIEW.md](../REVIEW.md): `PLAN.md` for the pl
 [K1b.5 chronic hypertension](K1b/K1b.5.md) — 2026-12-19, changes-requested at `6018c78` for F1–F4.
 
 [K1b.5 chronic hypertension re-review](K1b/K1b.5.md) — 2026-12-19, changes-requested at `2a27ac1` for R1.
+
+[K1b.5 chronic hypertension Repair 2](K1b/K1b.5.md) — 2026-12-20, accepted at `91cb4eb`.

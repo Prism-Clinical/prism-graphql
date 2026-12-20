@@ -86,3 +86,37 @@ excluded segments: [[8, 10], [144, 146]]
 **Targeted regression.** The record delta matches §22.7. All eight omissions, structural ambiguity inventory and other labels remain as in round one. The new interpreted conditions concern the three timing complements. R241 retains interval uncertainty. Checked conflict and refinement inventories and the original compound-branch findings. No independent re-extraction of every record, engine run or clinical validation.
 
 **Checks.** Dispatcher and scope pass. Ten source hashes and six record files pass. Repaired totals are 243 records, 508 conditions, 40 groups, 100 refinements and two conflict links. Checker self-test 180/180, unmodified and seven applicable batch controls pass. Ran §22.9 under normal and optimized Python with identical output, 51 faults caught and all original F1–F4 rejected by specific checks. A duplicate follows edge was also caught. Batch and pack checks, self-tests, lifecycle, 450 protected files, whitespace and diff checks pass. K1b.6 remains queued.
+
+## 2026-12-20 — Independent re-review of Repair 2
+
+**Verdict — accepted**
+
+Reviewed the completed extraction at fetched commit `91cb4eb5920014312a067bc094f962aec20da8b7`, base `10f0a4c24d5ec13346ba602198572673680f5f7f`, claim `c5a08bf`, predictions `21b701e`. Inspected the three-file scope, records, tracker, artifact §23, assigned source and accepted r3 review requirements. The pre-repair diff contains only tracker and artifact. The three sets of expectations from 9328eb6, bf1cdb6 and 21b701e remain intact.
+
+### Findings closed
+
+- **R1 resolved.** Removed the single R242 → R175 refinement from a parsed copy of 2a27ac1 and obtained exact equality with the submitted document. The schedule instruction at 604 and the in-person visit requirement at 421 retain their separate triggers and timing. No substitute relation was added. I counted 99 refinements, 320 dependencies, 17 about, 15 alternatives, 12 follows and two conflicts. Restoring the edge while dropping a valid one fails the inventory check even with 99 edges.
+- **O1 resolved.** On three separate temporary copies I changed only the asserted time after the colon. R146 and R148 changed from 37 to 38 weeks and R150 from 34 0/7 to 34 2/7. Each returned exit 1 with ASSERTED naming the record, changed value and correct source value. The guard, embedded quotation and structured timing remained intact.
+- **Earlier F1–F4 remain resolved.** §23.8 rejected the original 6018c78 on the three overlapping timing pairs, alert action, optional consideration conflict and target/threshold link. It rejected 2a27ac1 for the scheduling link and corresponding count only. No new blocking findings or owner decisions.
+
+### Sample
+
+K denotes the Composition directory.
+
+```text
+python3 -I "$K/K1b/check-batches.py" --sample "$K/artifacts/K1/records/Chronic_Hypertension_Pregnancy_Care_Pathway.json" 91cb4eb5920014312a067bc094f962aec20da8b7
+sample seed 91cb4eb5920014312a067bc094f962aec20da8b7 from Chronic_Hypertension_Pregnancy_Care_Pathway.json (243 records)
+records: CHTN-R097, CHTN-R100, CHTN-R109, CHTN-R136, CHTN-R185, CHTN-R190, CHTN-R193, CHTN-R195, CHTN-R202, CHTN-R203
+analyzed segments (source-to-record): [[11, 126], [134, 143], [578, 606]]
+excluded segments: [[547, 577], [643, 644]]
+```
+
+**Record to source.** All ten pass. R097 retains the AST/ALT wording and minimum frequency, R100 the inpatient condition, R109 the medication exclusion and BPP alternative, R136 the monitoring requirement and FGR scope, R185 the long-term postpartum target. R190, R193 and R195 preserve the three different breastfeeding table columns. R202 and R203 preserve separate options from the same line.
+
+**Source to record.** 11–126 maps definition, reclassification and severity to R002–010, baseline investigations and cardiac assessment to R011–025, secondary workup to R026–028 and aspirin risk criteria and regimen to R029–031. 134–143 maps benefit and timing to R032–033 and separates threshold and goal in R034–035. 578–606 maps aspirin and education to R231–232, medication and goal to R233–235, switches and counseling to R237–239, surveillance to R240–241 and scheduling, instructions and cuff to R242–244. Alert firing is explicitly accounted for as implementation content. Excluded 547–577 is code reference and 643–644 is preparation metadata. No missed instruction found in the sample.
+
+**Targeted checks.** The exact single-edge comparison preserves the previous review of all ambiguities, omission and interpretation records, other labels, conflict pairs, compound guards and exclusions. Rechecked the split surveillance row at 277, NST/BPP choice at 307 and boundaries around 518 and 641. No previously reviewed evidence changed.
+
+**Verification.** Both isolated and optimized Python runs of §23.8 exited 0 with identical output. All 67 faults and 12 verifier controls behaved as expected. The locked checker accepted 47 of those faults. Scope, ten corpus hashes, six record files, checker self-test 180/180, positive and seven applicable negative batch controls, batch and pack validators and self-tests, lifecycle, 450 protected files, repository whitespace and base diff checks passed. Confirmed 243 distinct records, 508 conditions and 40 groups.
+
+**Limits.** V7 tests the six statements at 348–350 using their current formats. Unknown timing is checked through Boolean completions. This was a structural re-review without a new full extraction, engine suite or clinical validation. K1b.6 is ready and unclaimed.
