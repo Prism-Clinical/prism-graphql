@@ -2,7 +2,7 @@
 
 The only status list for this workstream. Baseline `6a7be52c51899d0399cdef2a0675f2d4e94e76ee` ([README.md § Baseline](README.md#baseline)). It does not change PAL, Composition, merge-readiness, clinical-review or C3 status.
 
-**Planning package:** `changes-requested` (row `AV-PLAN`). A0 becomes `ready` only when an independent reviewer accepts the plan.
+**Planning package:** `in-progress` (repair 1 of the [planning review](reviews/AV-PLAN.md); row `AV-PLAN`). A0 becomes `ready` only when an independent reviewer accepts the plan.
 
 ## Slices
 
@@ -10,7 +10,7 @@ The only status list for this workstream. Baseline `6a7be52c51899d0399cdef2a0675
 
 | ID | Slice | Kind | Requires | External gates | State | Evidence |
 |---|---|---|---|---|---|---|
-| AV-PLAN | [Planning package](README.md) | planning | — | — | changes-requested | [artifact](artifacts/AV-PLAN.md), [review](reviews/AV-PLAN.md) |
+| AV-PLAN | [Planning package](README.md) | planning | — | — | in-progress | [artifact](artifacts/AV-PLAN.md), [review](reviews/AV-PLAN.md) |
 | AV-A0 | [Capability inventory and architectural boundaries](prompts/AV-A0.md) | discovery | AV-PLAN | — | queued | — |
 | AV-A1 | [Authoring principles and representative examples](prompts/AV-A1.md) | specification | AV-A0 | — | queued | — |
 | AV-A2a | [Lexical and grammar specification](prompts/AV-A2a.md) | specification | AV-A1 | — | queued | — |
@@ -81,3 +81,4 @@ Format: `- YYYY-MM-DD <ID>: <from> → <to> — <note>`. Append only.
 - 2026-12-20 AV-PLAN: — → in-review — planning package submitted on feat/ppl-authoring-validation-workstream from base 6a7be52
 
 - 2026-12-20 AV-PLAN: in-review → changes-requested — independent review at cff77d5, F1–F5. A0 remains queued.
+- 2026-12-20 AV-PLAN: changes-requested → in-progress — repair 1 claimed for review da8ada12 (F1–F5, O1–O2) on feat/ppl-authoring-validation-workstream at da8ada1253d6ae0a5bb938d956f6a41994363226
