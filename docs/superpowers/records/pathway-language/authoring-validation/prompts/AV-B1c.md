@@ -6,7 +6,7 @@ Read [EXECUTE.md](../EXECUTE.md) first. It is part of this prompt.
 - **Kind:** implementation
 - **Requires:** AV-B1b
 - **External gates:** none
-- **Decisions gating this slice:** D-AV-02 (accept)
+- **Decisions gating this slice:** D-AV-02 (start)
 - **Decisions settled here:** none
 - **Cases owned:** AVC-L08, AVC-L09
 
@@ -16,7 +16,7 @@ Parse a whole native PPL file (header, package, source references, value sets, a
 
 ## Prerequisites
 
-AV-B1b accepted.
+AV-B1b accepted. D-AV-02 approved: this slice depends on the grammar, so it does not start on an unapproved syntax (DECISIONS.md § D-AV-02).
 
 ## Required reading
 
@@ -36,7 +36,7 @@ No lowering, compilation or public exports. Semantic checks the compiler already
 
 ## Applicable decisions
 
-D-AV-02 (accept gate); R-SEM-2, R-SEM-7.
+D-AV-02 (start gate; grammar-dependent work never proceeds on an unapproved syntax); R-SEM-2, R-SEM-7.
 
 ## Required work
 

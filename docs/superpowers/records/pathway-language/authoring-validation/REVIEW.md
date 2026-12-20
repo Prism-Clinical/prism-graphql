@@ -46,7 +46,8 @@ The reviewer cannot approve owner decisions, give clinical approval or supply hu
 ## 6. Re-review and reopening
 
 - Re-reviews append a dated `## Re-review N` section with the new target commit. Never erase earlier findings. State for each earlier finding whether it is resolved, with evidence.
-- Reopening an accepted slice (`accepted → reopened`) requires a reviewer or the owner to record the defect or upstream change, the commit where it was observed and the affected successors. Successors already `accepted` stay accepted but are listed as *re-check required* in the history line. Successors not yet accepted cannot move forward until the reopened slice is accepted again.
+- Reopening an accepted slice (`accepted → reopened`) requires a reviewer or the owner to record the defect or upstream change, the commit where it was observed and the affected descendants. Then apply [EXECUTE.md § 9](EXECUTE.md#9-when-a-prerequisite-reopens): demote ready descendants, suspend active ones. Accepted descendants keep their historical acceptance but carry an outstanding recheck and cannot satisfy gates ([TRACKER.md § Historical acceptance](TRACKER.md#historical-acceptance-and-current-eligibility)).
+- **Recheck.** When `--next` offers `RECHECK <ID>`, decide: *reaffirm* (append a review entry with `Verdict: reaffirmed` and the no-impact finding, then history `accepted → accepted — reaffirmed: <ancestors> (…)`), or *reopen* the descendant. A full re-review is needed whenever the reopened ancestor's repair changed an input the descendant consumed.
 
 ## 7. Planning-package review
 
@@ -60,6 +61,8 @@ The first review is of this package itself (tracker row `AV-PLAN`). Record it in
 6. The checker passes, its self-test passes, and you have independently confirmed at least two of its fault detections by editing a scratch copy.
 
 On `accepted`, set `AV-PLAN → accepted` and promote `AV-A0 → ready` in the same commit. Do not execute A0. On `changes-requested`, the planner repairs under EXECUTE.md § 7 using row `AV-PLAN`.
+
+**Re-review of a resubmission** (EXECUTE § 7.1 state D): append `## Re-review N` with the new target, claim base and verdict; state for each earlier finding whether it is resolved, with evidence. Never edit an earlier round. `check-pack.py --planning` must pass, and the repair diff since the claim base must be confined to the pack, with the original review byte-identical.
 
 ## 8. Commit
 

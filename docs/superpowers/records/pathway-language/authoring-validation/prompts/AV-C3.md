@@ -40,7 +40,7 @@ R-UI-1, R-UI-2, R-IND-3.
 
 ## Required work
 
-1. Import four files; show each fingerprint.
+1. Import source, PPL program, cases and prediction commitment; show each fingerprint; create or show the binding before execution is enabled.
 2. Validate: structure errors per file; compile; diagnostics listed and marked at their line (AVC-X10); holes shown as authoring incomplete.
 3. Invalid inputs block the Execute step (AVC-X01).
 

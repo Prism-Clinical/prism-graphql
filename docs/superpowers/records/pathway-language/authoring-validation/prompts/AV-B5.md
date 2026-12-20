@@ -12,7 +12,7 @@ Read [EXECUTE.md](../EXECUTE.md) first. It is part of this prompt.
 
 ## Objective
 
-Implement strict import and validation of the A3 formats (source manifest, case collection, expectation collection, execution configuration), with fingerprints, as pure library functions.
+Implement strict import and validation of the A3 formats (source manifest, case collection, prediction commitment, execution configuration), with fingerprints, as pure library functions.
 
 ## Prerequisites
 
@@ -43,7 +43,7 @@ D-AV-03 (start gate); R-TEST-1, R-TEST-2, R-IND-5.
 1. Validators for each format; unknown fields rejected; nothing defaulted.
 2. Fingerprints exactly as A3 specifies.
 3. Case identity by author ID only (AVC-I07); duplicate/empty/unknown ID diagnostics (AVC-I09).
-4. Expectations import returns a value no executor function accepts (separate type), so the type system enforces R-TEST-2.
+4. Prediction-commitment import validates the stage-1 rules (no program-dependent field) and returns a value no executor function accepts (separate type), so the type system enforces R-TEST-2.
 
 ## Expected behavior
 
@@ -59,7 +59,7 @@ All A3 invalid documents; AVC-I09 inputs.
 
 ## Fault injection
 
-Make the case fingerprint depend on array position; show AVC-I07 fails. Accept an unknown field; show a test fails. Revert.
+Make the case fingerprint depend on array position; show AVC-I07 fails (AVC-I07 here covers import identity only; execution-result invariance by case ID is AVC-I13 in AV-B6). Accept an unknown field; show a test fails. Revert.
 
 ## Regression
 

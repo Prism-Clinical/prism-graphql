@@ -8,7 +8,7 @@ Read [EXECUTE.md](../EXECUTE.md) first. It is part of this prompt.
 - **External gates:** none
 - **Decisions gating this slice:** none
 - **Decisions settled here:** none
-- **Cases owned:** AVC-L02, AVC-L06, AVC-L10
+- **Cases owned:** AVC-L02, AVC-L06, AVC-L10, AVC-L13
 
 ## Objective
 
@@ -40,6 +40,7 @@ R-SEM-5, R-SEM-6, R-IND-3.
 
 ## Required work
 
+0. Diagnostics never modify the program; no API applies a fix (AVC-L13, R-IND-3).
 1. Re-locate each compiler diagnostic: pointer → span; nearest ancestor pointer fallback flagged `unmapped`.
 2. Merge and order per A2b.
 3. Printer: `file:line:col  CODE  message` plus a source excerpt with a caret range.
@@ -66,7 +67,7 @@ Delete one source-map entry (AVC-L10 must still report, flagged `unmapped`); bre
 
 ## Acceptance cases
 
-AVC-L02, AVC-L06, AVC-L10.
+AVC-L02, AVC-L06, AVC-L10, AVC-L13.
 
 ## Verification
 

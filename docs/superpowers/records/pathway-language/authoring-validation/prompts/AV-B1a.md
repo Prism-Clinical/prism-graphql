@@ -16,7 +16,7 @@ Implement the native PPL lexer exactly as specified in AV-A2a: tokens with exact
 
 ## Prerequisites
 
-AV-A2a accepted. D-AV-02 may still be open; this slice cannot be *accepted* until it is approved.
+AV-A2a accepted. D-AV-02 may still be open: B1a is the only slice allowed to proceed provisionally, because a lexer over A2a's token set is engineering that does not settle syntax. The artifact must state `Provisional on: D-AV-02`; the slice cannot be *accepted* until D-AV-02 is approved, and B1b/B1c cannot start until B1a is accepted.
 
 ## Required reading
 

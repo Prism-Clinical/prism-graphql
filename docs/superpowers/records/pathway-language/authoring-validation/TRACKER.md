@@ -2,15 +2,15 @@
 
 The only status list for this workstream. Baseline `6a7be52c51899d0399cdef2a0675f2d4e94e76ee` ([README.md § Baseline](README.md#baseline)). It does not change PAL, Composition, merge-readiness, clinical-review or C3 status.
 
-**Planning package:** `in-progress` (repair 1 of the [planning review](reviews/AV-PLAN.md); row `AV-PLAN`). A0 becomes `ready` only when an independent reviewer accepts the plan.
+**Planning package:** `in-review` (repair 1 submitted for re-review of the [planning review](reviews/AV-PLAN.md); row `AV-PLAN`). A0 becomes `ready` only when an independent reviewer accepts the plan.
 
 ## Slices
 
-`Requires` lists slices that must be `accepted`. `External gates` refers to [DEPENDENCIES.md](DEPENDENCIES.md) (`start` blocks `ready`; `accept` blocks `accepted`). Decision gates are in [DECISIONS.md](DECISIONS.md). Kinds: `planning`, `discovery`, `specification`, `implementation`, `human`.
+`Requires` lists slices that must be *effectively accepted* (below). `External gates` refers to [DEPENDENCIES.md](DEPENDENCIES.md) (`start` blocks `ready`; `accept` blocks `accepted`). Decision gates are in [DECISIONS.md](DECISIONS.md). Kinds: `planning`, `discovery`, `specification`, `implementation`, `human`.
 
 | ID | Slice | Kind | Requires | External gates | State | Evidence |
 |---|---|---|---|---|---|---|
-| AV-PLAN | [Planning package](README.md) | planning | — | — | in-progress | [artifact](artifacts/AV-PLAN.md), [review](reviews/AV-PLAN.md) |
+| AV-PLAN | [Planning package](README.md) | planning | — | — | in-review | [artifact](artifacts/AV-PLAN.md), [review](reviews/AV-PLAN.md) |
 | AV-A0 | [Capability inventory and architectural boundaries](prompts/AV-A0.md) | discovery | AV-PLAN | — | queued | — |
 | AV-A1 | [Authoring principles and representative examples](prompts/AV-A1.md) | specification | AV-A0 | — | queued | — |
 | AV-A2a | [Lexical and grammar specification](prompts/AV-A2a.md) | specification | AV-A1 | — | queued | — |
@@ -31,8 +31,10 @@ The only status list for this workstream. Baseline `6a7be52c51899d0399cdef2a0675
 | AV-B6 | [Deterministic test execution](prompts/AV-B6.md) | implementation | AV-B5, AV-A4 | — | queued | — |
 | AV-B7 | [Expected-versus-actual comparison](prompts/AV-B7.md) | implementation | AV-B6 | — | queued | — |
 | AV-B8 | [Explanations, provenance and report rendering](prompts/AV-B8.md) | implementation | AV-B7 | — | queued | — |
-| AV-C1 | [Native PPL authoring guide and reference](prompts/AV-C1.md) | specification | AV-A6, AV-B4b | — | queued | — |
-| AV-C2a | [Testing execution boundary (backend)](prompts/AV-C2a.md) | implementation | AV-A5b, AV-B3, AV-B7 | — | queued | — |
+| AV-B9 | [Prediction commitment, submission binding and report assembly](prompts/AV-B9.md) | implementation | AV-B8 | — | queued | — |
+| AV-B10 | [Native test-execution convergence](prompts/AV-B10.md) | implementation | AV-B4b, AV-B9 | — | queued | — |
+| AV-C1 | [Native PPL authoring guide and reference](prompts/AV-C1.md) | specification | AV-A6, AV-B10 | — | queued | — |
+| AV-C2a | [Testing execution boundary (backend)](prompts/AV-C2a.md) | implementation | AV-A5b, AV-B10 | — | queued | — |
 | AV-C2b | [Testing page shell in the admin UI](prompts/AV-C2b.md) | implementation | AV-C2a | EXT-ADMIN (start) | queued | — |
 | AV-C3 | [Import and compilation feedback](prompts/AV-C3.md) | implementation | AV-C2b | — | queued | — |
 | AV-C4 | [Execution and results review](prompts/AV-C4.md) | implementation | AV-C3, AV-B8 | — | queued | — |
@@ -46,11 +48,11 @@ The only status list for this workstream. Baseline `6a7be52c51899d0399cdef2a0675
 
 ## States and allowed transitions
 
-States: `queued` · `ready` · `in-progress` · `in-review` · `changes-requested` · `awaiting-decision` · `awaiting-human-review` · `accepted` · `reopened`. There is no `skipped` (no slice is conditional) and no `blocked`: a missing owner input is `awaiting-decision`, and a missing upstream keeps a slice `queued`.
+States: `queued` · `ready` · `in-progress` · `in-review` · `changes-requested` · `awaiting-decision` · `awaiting-human-review` · `accepted` · `reopened` · `suspended`. There is no `skipped` (no slice is conditional) and no `blocked`: a missing owner input is `awaiting-decision`, and a missing upstream keeps a slice `queued`.
 
 | From | To | Who | Condition |
 |---|---|---|---|
-| queued | ready | Reviewer | All `Requires` accepted; start gates (external and decision) satisfied; `AV-PLAN` accepted |
+| queued | ready | Reviewer | All `Requires` effectively accepted; start gates (external and decision) satisfied; `AV-PLAN` accepted |
 | ready | queued | Reviewer | A newly found prerequisite or gate; reason recorded |
 | ready | in-progress | Executor | Claim with base SHA (EXECUTE § 3) |
 | in-progress | in-review | Executor | Artifact and checks complete |
@@ -65,13 +67,28 @@ States: `queued` · `ready` · `in-progress` · `in-review` · `changes-requeste
 | in-review | awaiting-human-review | Reviewer | Kind `human`; observations missing |
 | changes-requested | in-progress | Executor | Repair claim |
 | accepted | reopened | Reviewer or owner | Defect or upstream change recorded with commit |
-| reopened | in-progress | Executor | Repair claim |
+| reopened | in-progress | Executor | Repair claim; its own `Requires` effectively accepted |
+| in-progress, in-review, changes-requested, awaiting-decision, awaiting-human-review | suspended | Reviewer | A prerequisite is no longer effectively accepted (reopened or awaiting recheck). Work is preserved on its branch; nothing is reverted |
+| suspended | in-progress | Executor | Every prerequisite effectively accepted again; the executor re-verifies the work against them and records the result |
+| suspended | queued | Reviewer | The suspended work is abandoned; its commits stay in history |
+| accepted | accepted | Reviewer | **Reaffirmation** after a recheck: history note `reaffirmed: <ancestor IDs> (<finding>)`, matching a `Verdict: reaffirmed` review entry |
 
 Nothing moves by elapsed time or silence. The executor never sets `accepted`. `check-pack.py` checks every history line against this table.
 
+### Historical acceptance and current eligibility
+
+Added by Repair 1 (F3). `accepted` is historical: the slice was accepted once. Whether that acceptance can satisfy a gate *now* is separate:
+
+- A slice is **effectively accepted** when its state is `accepted`, it has no outstanding recheck, and every prerequisite is itself effectively accepted (transitively).
+- When a slice moves `accepted → reopened`, every accepted descendant (transitively, through any path) gets an **outstanding recheck** on it. The descendant's row stays `accepted`; its acceptance is not erased, but it cannot satisfy any gate until rechecked.
+- A recheck is offered only when the reopened ancestor is effectively accepted again and the descendant's own prerequisites are effective. Rechecks proceed top-down: a descendant whose parent is still awaiting its own recheck is not yet offered.
+- The reviewer resolves a recheck by **reaffirming** (`accepted → accepted`, naming the ancestors, recording the no-impact finding) or **reopening** the descendant (`accepted → reopened`, then repair and re-review). A descendant with several reopened ancestors is reaffirmed only after all of them are effective again, naming all of them.
+- Non-accepted descendants: a `ready` one is demoted to `queued`; an active one (in progress, in review, changes requested, awaiting a decision or human review) is `suspended` and may not be accepted; a `queued` one simply cannot be promoted. Slices outside the reopened slice's descendants are unaffected.
+- `check-pack.py` replays the history to compute effective acceptance and outstanding rechecks; `--next` offers corrective actions (DEMOTE, SUSPEND) first and never offers PROMOTE, EXECUTE, RESUME or RECHECK on a slice whose prerequisites are not effective. Reopening `AV-PLAN` applies the same rule to every accepted slice.
+
 ## Current work
 
-- Next action: repair AV-PLAN under EXECUTE §7 (`check-pack.py --next`).
+- Next action: given by `check-pack.py --next`.
 - Blockers recorded at planning: EXT-K1C (A6 start), EXT-K1B8 (D1 acceptance), EXT-ADMIN authorization (C2b start), and D-AV-01…10 not yet approved.
 
 ## History
@@ -82,3 +99,4 @@ Format: `- YYYY-MM-DD <ID>: <from> → <to> — <note>`. Append only.
 
 - 2026-12-20 AV-PLAN: in-review → changes-requested — independent review at cff77d5, F1–F5. A0 remains queued.
 - 2026-12-20 AV-PLAN: changes-requested → in-progress — repair 1 claimed for review da8ada12 (F1–F5, O1–O2) on feat/ppl-authoring-validation-workstream at da8ada1253d6ae0a5bb938d956f6a41994363226
+- 2026-12-20 AV-PLAN: in-progress → in-review — repair 1 submitted (F1–F5, O1–O2 addressed; AV-B9, AV-B10 added; A0 and all slices remain queued)

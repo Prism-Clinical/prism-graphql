@@ -94,15 +94,16 @@ A second evaluator; new evaluation semantics; temporal, sequential, choice, over
 | A | Original care-plan source (English or other document) | Author | **No.** Stored and fingerprinted for traceability only. Never parsed into rules |
 | B | Native PPL program | Author | Yes |
 | C | Synthetic case collection | Author (optionally a second reviewer) | Yes |
-| D | Expected-outcome collection | Author, before execution | **No** |
+| D | Prediction commitment: expected outcomes with citations and rationale, keyed by author-chosen case and target IDs ([§ 6.7](#67-prediction-commitment-stage-1)) | Author, before the program exists | **No** |
+| D′ | Submission binding: D, C, A and B tied by fingerprint, plus target→declaration mappings ([§ 6.8](#68-submission-binding-stage-2)) | Author (explicit mappings) and binder (direct matches), before execution | **No** |
 | E | Actual outcomes | Compiler + evaluator only | — |
-| F | Comparison report | Deterministic comparator over D and E | — |
+| F | Comparison report | Deterministic comparator over D′ and E; assembled with A's fingerprint by the submission step (AV-B9) | — |
 | G | Author review and discrepancy record | Author | — |
 
 ### 4.2 Guarantees
 
-- <a id="r-ind-1"></a>**R-IND-1** D is never an input to compilation or execution (enforced structurally by R-TEST-2 and tested by AVC-I01, AVC-I04).
-- <a id="r-ind-2"></a>**R-IND-2** A is never converted into executable rules within an author-validation exercise. Changing A changes only its fingerprint in the report (AVC-I03).
+- <a id="r-ind-1"></a>**R-IND-1** D and D′ are never an input to compilation or execution (enforced structurally by R-TEST-2 and tested by AVC-I01, AVC-I04).
+- <a id="r-ind-2"></a>**R-IND-2** A is never converted into executable rules within an author-validation exercise. Changing A changes only the submission provenance (its fingerprint), never actual results (AVC-C12 at the executor, AVC-I03 at submission assembly).
 - <a id="r-ind-3"></a>**R-IND-3** The system never rewrites B. Diagnostics may suggest; they never apply a change.
 - <a id="r-ind-4"></a>**R-IND-4** No mode generates D from E for an acceptance exercise. A developer "record actuals" convenience, if ever built, writes a file marked `provenance: generated-from-actual`, which the comparator refuses for trial submissions.
 - <a id="r-ind-5"></a>**R-IND-5** Each submission is immutable and identified by the fingerprints of A–D plus versions ([§ 6](#6-test-artifact-and-comparison-requirements)). A correction is a new revision linked to its predecessor; earlier reports remain available.
@@ -125,6 +126,18 @@ The same person writing B and D can encode one misunderstanding in both, and eve
 
 A passing suite shows agreement between B and D under C. It does not show that B matches A, nor that A is clinically valid.
 
+### 4.4 Evaluator independence
+
+Added by Repair 1 (F1). Two sets of inputs exist and never mix:
+
+| Execution inputs (only these) | Never reach the executor |
+|---|---|
+| Program B (native bytes, or lowered JSON for JSON-input runs), case collection C, execution configuration, compiler/evaluator version | Source A; prediction commitment D; submission binding D′ (mappings, prediction fingerprint, case-to-prediction associations); comparison policy; human review G |
+
+- The **execution fingerprint** is computed over the execution inputs only. Adding, changing or removing anything in the right-hand column cannot change it (AVC-C11, AVC-C12, AVC-I01).
+- The executor's API and CLI have no parameter, configuration key or file path through which a right-hand item can be supplied (AVC-I04).
+- Source, predictions and binding influence only the **submission record** and the **report**, assembled after execution by AV-B9. Rules are never derived from A.
+
 ## 5. Evidence classes
 
 | # | Class | Shown by | Not shown by |
@@ -143,12 +156,61 @@ Artifacts label each claim with its class. Success in one class is never reporte
 
 A3 and A4 specify formats. They must satisfy:
 
-1. **Identity.** Program ID (package ID), program content fingerprint (SHA-256 of the exact source bytes), language version, capability profile, compiler and evaluator version (package version + git SHA), case ID (author-assigned, unique in the collection, never positional), case input fingerprint (RFC 8785 + SHA-256, as already used by the library), expectation-collection version and fingerprint, execution configuration fingerprint, comparison policy ID. Fingerprints of the attached source A recorded but not used for execution.
+1. **Identity.** Two groups, kept apart ([§ 4.4](#44-evaluator-independence)). *Execution identity* (in actual results): program ID (package ID), program content fingerprint (SHA-256 of the exact source bytes: the `.ppl` bytes for native programs, never replaced by the lowered JSON fingerprint, which is recorded separately), language version, capability profile, compiler and evaluator version (package version + git SHA), case ID (author-assigned, unique in the collection, never positional), case input fingerprint (RFC 8785 + SHA-256, as already used by the library), execution configuration fingerprint. *Submission provenance* (in the binding and report only, attached by AV-B9): source A fingerprint, prediction-commitment version and fingerprint, binding revision and fingerprint, comparison policy ID. The executor never receives or records submission provenance (Repair 1, O2: the source fingerprint moved out of actual results).
 2. **Separation.** Cases and expectations are separate files ([proposed] D-AV-03), so the executor input can be supplied without the expectations. A combined single-file convenience is acceptable only if the importer splits it and fingerprints each half before execution.
 3. **Comparable targets.** Per case: compile outcome (expected `compiled` / expected diagnostic codes for negative cases); per Finding status; per Predicate/Decision value; per query Evidence status, value and unresolved causes; per Recommendation disposition, reason, qualification and unresolved components; Need existence and deferral; preview hole markers.
 4. **Outcome classes.** Known true / false; Unknown with each supported cause; no applicable recommendation; proposed; withheld with reason; unresolved components; provider information requests (Need present); authoring holes; invalid program; invalid case input; configuration error; engine defect (exit 70 class).
 5. **Coverage accounting.** Missing expectations, unexpected actual outputs, duplicate case IDs, expectations for unknown cases or unknown declarations, expectations for unsupported targets. Each has its own report line and none is a pass.
 6. **Scoped comparison.** An expectation may declare `scope: exact` (all fields of the target) or a named subset (e.g. `disposition-only`). The default is `exact`. The scope appears in the report. No numeric tolerance exists at this capability profile.
+
+### 6.7 Prediction commitment (stage 1)
+
+Added by Repair 1 (F1). The author commits predictions **before the PPL program exists**.
+
+- **Contents.** Source A (or its fingerprint and a manifest), the case collection C, expected outcomes per case and target, source citations and rationale, author-chosen case IDs and author-chosen target IDs (the names the author intends to give declarations, e.g. `finding:thyroid-storm-risk`).
+- **Forbidden content.** No program, compiled package, program fingerprint, actual result, or compiler- or runtime-generated identifier. A commitment that contains or requires one is invalid (AVC-C01).
+- **Commitment evidence.** A content fingerprint over the canonical commitment (RFC 8785 + SHA-256), a format version, and ordering evidence that it existed before the program: a git commit containing the commitment whose ancestry precedes the first commit containing the program, or an equivalent append-only lock record (D-AV-03 chooses). A timestamp alone is never proof of order.
+- **Immutability.** A committed prediction is never edited. Changes are new prediction revisions ([§ 6.9](#69-revisions)).
+
+### 6.8 Submission binding (stage 2)
+
+Made after the program exists and **before any case is executed**. It never modifies the predictions.
+
+- **Binds** the source fingerprint, prediction fingerprint, each case fingerprint, program fingerprint, target→declaration mappings, and configuration and compiler/evaluator identities. The binding itself is fingerprinted and revisioned.
+- **Mapping rules.** Deterministic only. A target maps to a declaration by exact ID equality (*direct match*) or by an author-written *explicit mapping* entry. No AI, fuzzy, similarity or label-based matching.
+
+| Situation | Binding outcome | Case |
+|---|---|---|
+| Direct match | Bound | AVC-C02 |
+| Explicit mapping | Bound; mapping recorded with its author | AVC-C02 |
+| Target with no declaration and no mapping | `missing target`; expectation retained | AVC-C07 |
+| One target → several declarations | Refused: `ambiguous mapping` | AVC-C09 |
+| Two mappings for one target, or two targets → one declaration | Refused: `duplicate mapping` | AVC-C09 |
+| Expectation for a case ID not in C | Refused: `unknown case` | AVC-I09 |
+| Expectation whose target produces no output | `missing output`; never a pass | AVC-I05 |
+| Declaration with no expectation | `untested` in the report | AVC-C08 |
+| Program, case or source fingerprint differs from the bound one | Binding stale; results `incompatible` | AVC-C05, AVC-C06, AVC-I03 |
+| Prediction fingerprint differs from the commitment | Binding refused (prediction altered) | AVC-C04 |
+| Target kind the comparator does not support | `unsupported comparison` | A4 |
+| Declared Recommendation with no bound Recommendation expectation | `incomplete` | AVC-C16 |
+
+- **Ordering.** The submission pipeline refuses to execute until a valid commitment and a binding for exactly the program, cases and configuration to be executed exist (AVC-C15). The executor itself knows nothing of this (§ 4.4).
+- **After execution** an expectation is never silently dropped, redirected or weakened. Any mapping change creates a new binding revision and marks results produced under the old binding stale (AVC-C10).
+
+### 6.9 Revisions
+
+| Revision kind | What changes | Effect on earlier results | Counted in original-prediction accuracy? |
+|---|---|---|---|
+| Source revision | A | Provenance only; earlier reports keep their source fingerprint and are marked superseded for the new source | — |
+| Case revision | C | Affected cases re-bound and re-executed | Original predictions for unchanged cases still count |
+| Prediction revision | D, made before execution | New commitment; old one kept | Yes (it is still pre-execution) |
+| Expectation correction after execution | D, made after seeing actuals | Recorded with its kind: *expectation correction* or *changed interpretation* | **No**: disclosed and excluded (AVC-C14) |
+| Program correction | B | New binding and execution; the original failing report is retained (AVC-C13) | Original predictions still count against the new program |
+| Binding revision (mapping change) | D′ | Earlier results stale, retained (AVC-C10) | Disclosed |
+| Execution revision | Re-run with identical inputs | Must be byte-identical; a difference is an engine defect | — |
+| Report revision | Rendering only | Same comparison outcomes | — |
+
+Every revision links to its predecessor. D-AV-03 settles the physical formats; the logical guarantees above are fixed by this specification and are not owner options.
 
 ## 7. Testing UI scope
 
@@ -172,3 +234,44 @@ A3 and A4 specify formats. They must satisfy:
 ## 9. Acceptance criteria for the workstream
 
 The workstream's engineering scope is complete when: every slice through AV-C5 is accepted; every `AVC-*` case owned by those slices has evidence; the migration gates G-EQUIV and G-AUTHOR are met. Author validation is complete when AV-D6 is accepted with genuine human evidence. JSON authoring deprecation and production integration are **separate** future decisions ([ROADMAP.md § Migration gates](ROADMAP.md#migration-and-readiness-gates)).
+
+## 10. Requirement traceability
+
+Added by Repair 1 (O2). Every requirement in §§ 2 and 4.2 has owning slices and cases; each case listed is owned by one of the listed slices ([CASES.md](CASES.md)). `check-pack.py` enforces this table (E-TRACE).
+
+| Requirement | Owning slices | Cases |
+|---|---|---|
+| R-PROD-1 | AV-A2a, AV-B2, AV-B10, AV-C1 | AVC-L01, AVC-L11, AVC-N01, AVC-P08 |
+| R-PROD-2 | AV-B10, AV-C5, AV-D3, AV-D4 | AVC-N01, AVC-X05, AVC-H01, AVC-H04 |
+| R-PROD-3 | AV-B4b, AV-D6 | AVC-S01, AVC-H08 |
+| R-PROD-4 | AV-A3, AV-B5 | AVC-P03, AVC-I09 |
+| R-PROD-5 | AV-A5a, AV-C2a | AVC-P05, AVC-X09 |
+| R-SEM-1 | AV-B4b | AVC-S01, AVC-S04, AVC-S07 |
+| R-SEM-2 | AV-A2b, AV-B2, AV-B10 | AVC-L12, AVC-L01, AVC-N01 |
+| R-SEM-3 | AV-A2a, AV-B2 | AVC-L11, AVC-L04 |
+| R-SEM-4 | AV-A1, AV-B2 | AVC-P02, AVC-L05 |
+| R-SEM-5 | AV-B3, AV-B10 | AVC-L02, AVC-L10, AVC-R05 |
+| R-SEM-6 | AV-B1b | AVC-L03 |
+| R-SEM-7 | AV-B1c | AVC-L08 |
+| R-SEM-8 | AV-B2, AV-B4b | AVC-L05, AVC-S06 |
+| R-TEST-1 | AV-A3, AV-B9 | AVC-P03, AVC-C02 |
+| R-TEST-2 | AV-B6 | AVC-I01, AVC-I04, AVC-C11 |
+| R-TEST-3 | AV-B7 | AVC-I10 |
+| R-TEST-4 | AV-B7 | AVC-I05, AVC-I06, AVC-C08 |
+| R-TEST-5 | AV-B7, AV-B9 | AVC-I12, AVC-C16 |
+| R-TEST-6 | AV-A4, AV-C4 | AVC-P04, AVC-X02 |
+| R-TEST-7 | AV-B7 | AVC-U01, AVC-R02 |
+| R-TEST-8 | AV-B6, AV-B7 | AVC-I13, AVC-I10 |
+| R-UI-1 | AV-C2b, AV-C3, AV-C4 | AVC-X07, AVC-X10, AVC-X03 |
+| R-UI-2 | AV-C4 | AVC-X03, AVC-X04 |
+| R-UI-3 | AV-C2a, AV-C2b | AVC-X08, AVC-X09, AVC-X07 |
+| R-UI-4 | AV-C1 | AVC-P08 |
+| R-TRIAL-1 | AV-D1 | AVC-H06 |
+| R-TRIAL-2 | AV-D2, AV-D3, AV-B9 | AVC-H02, AVC-H03, AVC-C13, AVC-C15 |
+| R-TRIAL-3 | AV-D2, AV-D3, AV-D5 | AVC-H05, AVC-H01, AVC-H07 |
+| R-IND-1 | AV-B6 | AVC-I01, AVC-I04, AVC-C11 |
+| R-IND-2 | AV-B6, AV-B9 | AVC-C12, AVC-I03 |
+| R-IND-3 | AV-B3 | AVC-L13 |
+| R-IND-4 | AV-B7 | AVC-I11 |
+| R-IND-5 | AV-B9 | AVC-C13, AVC-C14, AVC-C10 |
+| R-IND-6 | AV-D5 | AVC-H07 |

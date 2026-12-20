@@ -38,8 +38,8 @@ OD-7 is direction, not authorization: no slice here acts on it.
 | ID | Decision | Status | Authority | Settled by | Gates |
 |---|---|---|---|---|---|
 | D-AV-01 | Lowering target and identity-bearing representation | proposed | Owner | AV-A2b | start: AV-B2, AV-B4a |
-| D-AV-02 | Author-facing syntax, reserved words and language-version header | open | Owner | AV-A2a | accept: AV-B1a, AV-B1b, AV-B1c; start: AV-C1 |
-| D-AV-03 | Case and expectation artifact formats and their separation | proposed | Owner | AV-A3 | start: AV-B5 |
+| D-AV-02 | Author-facing syntax, reserved words and language-version header | open | Owner | AV-A2a | accept: AV-B1a; start: AV-B1b, AV-B1c, AV-C1 |
+| D-AV-03 | Case, prediction and binding formats | proposed | Owner | AV-A3 | start: AV-B5 |
 | D-AV-04 | Execution boundary for the testing page | proposed | Owner | AV-A5a | start: AV-C2a |
 | D-AV-05 | Access control and exposure of the testing page | open | Owner | AV-A5a | start: AV-C2b; accept: AV-C5 |
 | D-AV-06 | Retention of submissions and reports | open | Owner | AV-A5b | accept: AV-C4 |
@@ -60,11 +60,17 @@ OD-7 is direction, not authorization: no slice here acts on it.
 
 ### D-AV-02 — Author-facing syntax
 
-AV-A2a proposes a grammar. The owner approves the spelling, because it is the product surface for physicians. B1a–B1c may build on a reviewer-accepted A2a while this is still open (start is not blocked). They cannot be accepted until it is approved, so parser work is not wasted while waiting, and no unapproved syntax is accepted.
+AV-A2a proposes a grammar. The owner approves the spelling, because it is the product surface for physicians.
 
-### D-AV-03 — Case and expectation formats
+*Repair 1 (O1) supersedes the earlier "B1a–B1c may build on a reviewer-accepted A2a while this is still open".* Only **B1a** (lexer and source positions) may proceed provisionally while D-AV-02 is open: tokenization and span tracking are engineering that does not settle syntax. Its artifact declares `Provisional on: D-AV-02`, and it cannot be accepted until D-AV-02 is approved (gate `accept`). **B1b, B1c and C1** depend on the grammar and do not start until D-AV-02 is approved (gate `start`); B1b also needs B1a accepted, which itself needs the approval. This reconciles with EXECUTE § 4.2: no grammar-dependent work proceeds on an unapproved proposal. Nothing here approves D-AV-02.
 
-**Proposal.** Separate files: `cases.json` (executor input) and `expectations.json` (comparator input only), each with a declared format version. Case inputs reuse the existing `try:ppl` scenario fields, so no new evidence model is invented. A3 specifies both formats.
+### D-AV-03 — Case, prediction and binding formats
+
+**Open for the owner: physical formats only.** File names, serialization, schema language, and whether ordering evidence is a git commit or an append-only lock record.
+
+**Fixed by SPEC, not options** (Repair 1, F1): the logical guarantees of [SPEC.md §§ 4.4, 6.7–6.9](SPEC.md#67-prediction-commitment-stage-1). Predictions are committed before the program exists and contain nothing program-derived; a binding, made before execution, ties source, predictions, cases, program and configuration by fingerprint with deterministic mappings only; neither reaches the executor; revisions are typed and linked.
+
+**Proposal.** Separate files: `cases.json` (executor input), `predictions.json` (stage-1 commitment) and `binding.json` (stage 2), each with a declared format version. Case inputs reuse the existing `try:ppl` scenario fields, so no new evidence model is invented. A3 specifies the formats.
 
 ### D-AV-04 — Execution boundary
 
@@ -103,3 +109,4 @@ A6 maps K1c's capability matrix onto the language. The owner approves which cons
 Append dated entries. Never edit an earlier one.
 
 - 2026-12-20: OD-1…OD-10 recorded as approved owner direction. D-AV-01…10 recorded as `proposed` or `open`. None approved.
+- 2026-12-20: Planning Repair 1 (review da8ada12). D-AV-02 gates changed to `accept: AV-B1a; start: AV-B1b, AV-B1c, AV-C1` (O1); D-AV-03 renamed "Case, prediction and binding formats" with logical guarantees fixed in SPEC (F1). No status changed; nothing approved.

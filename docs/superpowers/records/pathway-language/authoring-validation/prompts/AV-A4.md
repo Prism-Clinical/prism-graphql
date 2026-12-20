@@ -41,8 +41,10 @@ R-TEST-2…R-TEST-8; R-IND-1…R-IND-5. Settles (proposes) D-AV-08. Uses D-AV-03
 ## Required work
 
 1. **Executor contract:** inputs (program source, case collection, configuration; **no** expectations); per-case procedure using existing entry points (`experimentalCompile`/`…Preview`, `experimentalExecuteFromRawRecords`/`…Preview`, `experimentalQueryNeed`, assessment functions); isolation between cases; error classification (invalid program, invalid case, configuration error, engine defect) mapped from existing error classes; deterministic ordering; actual-result format with all identities.
-2. **Comparator contract:** inputs (expectations, actual results); binding checks (fingerprints match or `incompatible`); per-target comparison; scopes; classification of every actual field (`matched`, `mismatched`, `untested`, `unsupported`); case and submission verdicts (`passed`, `mismatch`, `incomplete`, `failed-execution`, `invalid-submission`, `incompatible`); rule that a submission with any non-`passed` case is not passed.
+2. **Comparator contract:** inputs (submission binding with its prediction commitment, actual results); binding checks per SPEC § 6.8 (fingerprints match or `incompatible`; missing target, ambiguous/duplicate mapping, unknown case, missing output, untested declaration); per-target comparison; scopes; classification of every actual field (`matched`, `mismatched`, `untested`, `unsupported`); case and submission verdicts (`passed`, `mismatch`, `incomplete`, `failed-execution`, `invalid-submission`, `incompatible`); rule that a submission with any non-`passed` case is not passed.
 3. **Comparison policy v1** with a version ID, in a form B7 can implement literally.
+3a. **Execution independence** (SPEC § 4.4): the execution fingerprint covers execution inputs only; the executor API admits no source, prediction, binding, comparison or review input.
+3b. **Submission pipeline** (owned by AV-B9): commitment check → binding → execution → comparison → report assembly with submission provenance; refusal when commitments are missing; revision kinds and their effect on original-prediction accuracy (SPEC § 6.9).
 4. Worked examples for AVC-P04 (six), with report lines.
 5. Determinism requirements: canonical serialization, no clock, no locale; Node 22 and 24 equal output.
 

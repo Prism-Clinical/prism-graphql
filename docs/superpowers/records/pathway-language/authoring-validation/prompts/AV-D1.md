@@ -41,8 +41,8 @@ OD-9; R-TRIAL-1…3; D-AV-10 (accept gate). Settles (proposes) D-AV-07.
 ## Required work
 
 1. Roles: author, facilitator (observes, does not assist), optional second clinician (sample review of source→expectation mappings or held-out cases), owner.
-2. Procedure: D2 authorship order (source → cases → expectations committed → PPL); D3 submission and runs; D4 assessment; D5 classification; time limits; what assistance is allowed and how it is logged.
-3. Recording: revisions, fingerprints, commit times, assistance log, disclosure of prior exposure.
+2. Procedure: D2 authorship order (source → cases → prediction commitment, stage 1, committed with no program present → PPL → submission binding, stage 2, before any execution); D3 submission and runs; D4 assessment; D5 classification; time limits; what assistance is allowed and how it is logged.
+3. Recording: revisions by kind (SPEC § 6.9), fingerprints, ordering evidence (git ancestry and binding records, not timestamps alone), assistance log, disclosure of prior exposure; post-execution expectation corrections excluded from original-prediction accuracy.
 4. Unseen-plan procedure: who selects (not the author, not an implementer of A–C); the exposure check against the corpus manifest, K1b inventory, fixtures, PAL artifacts, guide examples and accepted demonstrations (AVC-H06).
 5. Common-mode controls chosen from SPEC § 4.3, with their limits.
 6. Success and failure criteria per evidence class, with no clinical-validity claim.

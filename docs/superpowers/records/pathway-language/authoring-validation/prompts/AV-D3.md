@@ -40,7 +40,7 @@ OD-9; R-TRIAL-2, R-TRIAL-3; R-IND-5.
 
 ## Required work
 
-1. Submission and runs; every report saved with fingerprints.
+1. Submission and runs through the AV-B9 pipeline; every report saved with fingerprints and binding revision; each correction recorded with its revision kind (SPEC § 6.9).
 2. Each correction a new revision linked to its predecessor; earlier mismatches kept (AVC-H03).
 3. Assistance log; unassisted operation observed (AVC-H01).
 

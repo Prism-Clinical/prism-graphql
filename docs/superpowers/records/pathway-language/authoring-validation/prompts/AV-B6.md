@@ -8,11 +8,11 @@ Read [EXECUTE.md](../EXECUTE.md) first. It is part of this prompt.
 - **External gates:** none
 - **Decisions gating this slice:** none
 - **Decisions settled here:** none
-- **Cases owned:** AVC-I01, AVC-I02, AVC-I03, AVC-I04, AVC-U05
+- **Cases owned:** AVC-I01, AVC-I02, AVC-I04, AVC-U05, AVC-I13, AVC-C11, AVC-C12
 
 ## Objective
 
-Implement the A4 executor contract: program (JSON or, once B2 is accepted, native) + case collection + configuration → actual-results artifact, using only existing evaluator entry points, with no access to expectations. Add a CLI script.
+Implement the A4 executor contract: program (JSON or, once B2 is accepted, native) + case collection + configuration → actual-results artifact, using only existing evaluator entry points, with no access to source, predictions, binding or comparison (SPEC § 4.4). Add a CLI script.
 
 ## Prerequisites
 
@@ -32,7 +32,7 @@ Accepted A3/A4/B5.
 
 ## Exclusions
 
-No comparator. No evaluator change. The executor function and CLI take no expectations argument. Native program support only through B2's exported entry point if B2 is already accepted on main; otherwise JSON only, and the artifact says so.
+No comparator. No evaluator change. The executor function and CLI take no expectations, prediction, binding or source argument. JSON-input programs only: native input is added by AV-B10 after both lanes converge.
 
 ## Applicable decisions
 
@@ -42,7 +42,8 @@ R-TEST-2, R-TEST-6, R-TEST-8; R-IND-1, R-IND-2; D-AV-08 as proposed.
 
 1. Per-case isolated execution per A4, normal and preview.
 2. Error classification: invalid program, invalid case, configuration error, engine defect.
-3. Actual-results artifact with all identities (program fingerprint, compiler/evaluator version and git SHA, case fingerprints, configuration fingerprint, source attachment fingerprint).
+3. Actual-results artifact with execution identity only (SPEC § 6.1: program fingerprint, compiler/evaluator version and git SHA, case fingerprints, configuration fingerprint). It carries **no** source fingerprint; AV-B9 attaches submission provenance after execution (Repair 1, O2).
+3a. Results keyed by stable case ID, never by position (AVC-I13).
 4. Provider assessment responses only through existing validate→convert→reevaluate (AVC-U05).
 5. CLI: reads files, writes actual results; exit codes per A4.
 
@@ -60,7 +61,7 @@ AVC-I04: a configuration naming an expectation file is rejected; the CLI has no 
 
 ## Fault injection
 
-Inject expectation content into the execution path (a test-only variant) and show AVC-I01's byte-equality test fails; make the executor read the system clock and show the determinism test fails. Revert.
+Inject expectation content into the execution path (a test-only variant) and show AVC-I01's byte-equality test fails; make the executor read the system clock and show the determinism test fails; key results by positional index and show AVC-I13 fails; read a source attachment into the results and show AVC-C12 fails. Revert.
 
 ## Regression
 
@@ -68,7 +69,7 @@ Inject expectation content into the execution path (a test-only variant) and sho
 
 ## Acceptance cases
 
-AVC-I01, AVC-I02, AVC-I03, AVC-I04, AVC-U05.
+AVC-I01, AVC-I02, AVC-I04, AVC-U05, AVC-I13, AVC-C11, AVC-C12.
 
 ## Verification
 

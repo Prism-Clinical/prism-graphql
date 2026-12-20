@@ -4,7 +4,7 @@ Read [EXECUTE.md](../EXECUTE.md) first. It is part of this prompt.
 
 - **Slice:** AV-C2a
 - **Kind:** implementation
-- **Requires:** AV-A5b, AV-B3, AV-B7
+- **Requires:** AV-A5b, AV-B10
 - **External gates:** none
 - **Decisions gating this slice:** D-AV-04 (start)
 - **Decisions settled here:** none
@@ -16,7 +16,7 @@ Implement the approved execution boundary (D-AV-04) in prism-graphql: stateless,
 
 ## Prerequisites
 
-AV-A5b, AV-B3 and AV-B7 accepted; D-AV-04 approved.
+AV-A5b and AV-B10 accepted (native test-execution convergence, which implies B3, B7 and B9); D-AV-04 approved. The UI cannot bypass native integration.
 
 ## Required reading
 
@@ -40,7 +40,7 @@ D-AV-04 (start gate); D-AV-05, D-AV-06 as approved or proposed; R-UI-3, R-PROD-5
 
 ## Required work
 
-1. Operations mirroring the library: validate/compile (with source-located diagnostics), execute (no expectations input), compare (separate call taking expectations and the actual-results artifact).
+1. Operations mirroring the library: validate/compile (with source-located diagnostics), execute (no expectations input), submit (AV-B9: commitment check, binding, then execute and compare; refuses execution without commitments).
 2. Limits: input sizes, execution time, memory; rejection before execution (AVC-X08).
 3. Isolation: no DB/network (AVC-X09); flag off → operations absent or refusing.
 4. Version reporting: library version and git SHA in every response.

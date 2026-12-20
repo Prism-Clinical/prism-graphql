@@ -12,7 +12,7 @@ Read [EXECUTE.md](../EXECUTE.md) first. It is part of this prompt.
 
 ## Objective
 
-Render the comparison report and actual results into an author-readable form (plain text and a structured view model the UI will use), with explanations drawn only from the evaluator's own traces: evidence IDs, causes, source spans.
+Render the comparison report and actual results into an author-readable form (plain text and a structured view model the UI will use), with explanations drawn only from the evaluator's own traces: evidence IDs, causes, and declaration locations as supplied. AVC-R04 covers rendering from existing traces; verifying native spans against the native compiler is AV-B10 (AVC-R05).
 
 ## Prerequisites
 

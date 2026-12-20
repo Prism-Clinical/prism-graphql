@@ -93,3 +93,271 @@ Run on 2026-12-20 in the worktree (Python 3, standard library only):
 ## Remaining work and handoff
 
 Independent planning review under [REVIEW.md § 7](../REVIEW.md#7-planning-package-review). On acceptance, the reviewer promotes AV-A0 to `ready`. Open owner decisions do not block A0–A5b from starting.
+
+## Repair 1 — 2026-12-20
+
+Repair of the planning package after the independent review [`reviews/AV-PLAN.md`](../reviews/AV-PLAN.md) at `da8ada12` (changes-requested, F1–F5, O1–O2). Executor: Claude Opus 5.5 planning session (same session as the original planning; not a reviewer). Pre-claim SHA `da8ada1253d6ae0a5bb938d956f6a41994363226`; claim commit `13bba20`. Planning-package repair only: no slice executed, no decision approved, the review record untouched.
+
+**Superseded conclusions.** These statements in the sections above are superseded:
+
+- The "66 cases", "self-test 49" and "32 slices" figures. They are now 88 cases, 164 self-test checks and 34 slices.
+- "B1a–B1c may build provisionally", superseded by O1 below.
+- "C2a needs B3 and B7" and "C1 needs B4b". Both now need B10.
+- "B6 records the source fingerprint", superseded by O2.
+- "AVC-I07 and AVC-R04 owned by one slice each", superseded by F5.
+
+Everything else stands.
+
+### F1: independent predictions and program binding
+
+- **Defect.** The expectation contract required the program fingerprint, so predictions could not be committed before the program existed. Binding, revisions and evaluator independence were unspecified.
+- **Reproduction (paper; quoted at `cff77d5`).**
+  - `prompts/AV-A3.md` step 3: "Expectation collection: … binding to program fingerprint and case fingerprints".
+  - `prompts/AV-D1.md` step 2: "source → cases → expectations committed → PPL", which is impossible when the expectations embed the PPL fingerprint.
+  - `prompts/AV-D2.md`: "Commit timestamps and fingerprints show expectations precede…" accepts a timestamp as order evidence.
+  - No artifact or case covered mapping a target to a declaration, nor revision kinds.
+- **Expected.** Stage 1 commitment without any program-derived content. Stage 2 binding before execution. Typed revisions. The executor is independent of everything except execution inputs.
+- **Requirement.** Review F1; SPEC R-IND-1/5, R-TRIAL-2.
+- **Root cause.** One artifact ("expectations") conflated the prediction with its binding to a program.
+- **Fix.**
+  - SPEC § 4.1: rows D and D′.
+  - New SPEC § 4.4 (evaluator independence, execution-fingerprint inputs).
+  - § 6.1 identity split into execution identity and submission provenance.
+  - New § 6.7 (stage-1 commitment, its evidence and forbidden content), § 6.8 (stage-2 binding, with a 12-row situation table, deterministic mapping only, refuse execution without commitments) and § 6.9 (eight revision kinds; post-execution expectation corrections excluded from original-prediction accuracy).
+  - D-AV-03 stays an owner decision on *physical* formats only; its title is widened and its status is unchanged (`proposed`).
+  - Prompts updated: A3, A4, B5, B6, B7, B8, C1, C2a, C3, C4, D1, D2, D3, D4. New AV-B9 owns the binding and the pipeline.
+- **New cases (16 requested items).** Item → case:
+
+  | # | Item | Case |
+  |---|---|---|
+  | 1 | Predictions committed before a program exists | AVC-C01 (A3) |
+  | 2 | Successful late binding | AVC-C02 |
+  | 3 | Predictions unchanged after binding | AVC-C03 |
+  | 4 | Prediction altered during binding is detected | AVC-C04 |
+  | 5 | Wrong program revision | AVC-C05 |
+  | 6 | Changed case evidence | AVC-C06 |
+  | 7 | Missing target | AVC-C07 |
+  | 8 | Unexpected actual target | AVC-C08 (B7) |
+  | 9 | Ambiguous or duplicate mappings | AVC-C09 |
+  | 10 | Mapping revision after execution | AVC-C10 |
+  | 11 | Changing predictions does not change actuals | AVC-C11 (B6) |
+  | 12 | Changing the English source does not change actuals | AVC-C12 (B6) and AVC-I03 (B9) |
+  | 13 | Original failure retained after correction | AVC-C13 |
+  | 14 | Revised expectation distinguishable from a program correction | AVC-C14 |
+  | 15 | Execution attempted before the required commitments | AVC-C15 |
+  | 16 | Incomplete Recommendation expectations | AVC-C16 |
+
+  Unlabelled cases are owned by B9. AVC-H02 is reworded to the two stages.
+- **Limitation.** A process can still be bypassed by an author who writes the program first and backdates it. Git ancestry or a lock record makes that detectable, not impossible.
+
+**Binding example (paper, labelled as a specification example, not a mechanical check):**
+
+1. **Stage 1** (commit `P`, no `.ppl` file in the tree): source `hyperthyroid.pdf` sha256 `s1…`; cases `case-storm-high` and `case-storm-missing`. Predictions:
+   - `case-storm-high` / `finding:storm-risk` → `True`;
+   - `case-storm-missing` / `finding:storm-risk` → `Unknown{Missing}`;
+   - `case-storm-high` / `recommendation:beta-blocker` → `Proposed/ELIGIBLE`.
+
+   Commitment fingerprint `d1…`.
+2. **Program written later** (commit `Q`, child of `P`). It declares `finding storm_risk` and `recommendation beta_blocker_education`. Its native fingerprint is `b1…`.
+3. **Stage 2 binding** (commit `R`, before any execution):
+   - Direct match: none, because the IDs differ.
+   - Explicit mappings written by the author: `finding:storm-risk → storm_risk` and `recommendation:beta-blocker → beta_blocker_education`.
+   - The binding records `s1, d1`, both case fingerprints, `b1`, the configuration and the compiler SHA. Binding fingerprint `n1…`, revision 1.
+4. **Execution** gets the program, cases and configuration only. The comparator uses binding `n1`.
+5. If the author then changes the mapping, binding revision 2 is created. The results under `n1` are marked stale and retained (AVC-C10).
+6. If the author then edits a prediction, that is an expectation correction after execution. It is recorded and excluded from original-prediction accuracy (AVC-C14).
+
+### F2: planning repair and re-review lifecycle
+
+- **Defect.** `--planning` accepted only the initial submission. It rejected any review record, so a resubmission could never pass. `--self-test` copied the live tracker, so it failed in any state other than the initial one.
+- **Reproduction (unrepaired checker at `13bba20`; script `repro_f2f3.py`, run on a disposable copy).**
+  - `--planning` printed `E-PLAN AV-PLAN must be in-review…` and `E-PLAN review records exist at planning submission: ['AV-PLAN']`.
+  - On a tracker seeded as a resubmission, `--planning` still printed `E-PLAN review records exist…`.
+  - `--self-test` printed `FAILED`. Controls and 11 lifecycle scenarios failed with "AV-PLAN: history says from in-review but state was changes-requested".
+- **Expected.** States A–G are each validated by a named mode, earlier reviews are preserved, and the self-test is independent of the live state.
+- **Requirement.** Review F2.
+- **Root cause.** The checker had no notion of review rounds, and its self-test fixture was the live pack.
+- **Fix.**
+  - Lifecycle table in EXECUTE § 7.1 (states A–G, with the mode and `--next` result for each).
+  - `planning_state()` accepts A or D. D requires all earlier verdicts to be `changes-requested`.
+  - The review verdict sequence must equal the tracker's review transitions, in order (E-REVIEW).
+  - In planning mode, the repair scope since the claim base must leave review records untouched.
+  - The self-test builds a controlled initial fixture (`make_initial_fixture`) and nine representative states: initial, changes-requested, repair in progress, resubmission, accepted, A0 ready, an implementation slice in progress, waiting for human review, and a reopened prerequisite.
+  - Each state is checked for validity, for whether `--planning` applies, and against six broken copies.
+- **Negative checks, each passing.**
+  - Fabricated acceptance.
+  - Missing original review.
+  - Repair submission without a claim.
+  - Erased verdict.
+  - Premature A0 promotion.
+  - Self-accepted plan.
+  - Decision approved without an owner log entry.
+  - Decision approved during planning.
+  - Unrelated slice promoted during repair.
+  - Verdicts inconsistent with the tracker.
+  - A rewritten review in a planning repair (E-REVIEW in temporary git repositories).
+
+### F3: reopening and dependency invalidation
+
+- **Defect.** The checker treated any `accepted` row as satisfying a gate, even below a reopened prerequisite. Descendants of a reopened slice could be promoted.
+- **Reproduction (unrepaired).**
+  - After `AV-A0` was reopened with `AV-A1` accepted, validation passed and `--next` printed `['REPAIR AV-A0', 'PROMOTE AV-A2a to ready (reviewer)']`.
+  - After the repair claim, validation printed `E-READY AV-A1 is accepted but prerequisite AV-A0 is in-progress`, an error on a legitimate state. `--next` still offered `PROMOTE AV-A2a`.
+- **Expected.** Transitive invalidation; demote, suspend or recheck the descendants; leave unaffected lanes eligible; no silent reactivation. The dispatcher, checker and written rules agree.
+- **Requirement.** Review F3.
+- **Root cause.** Historical acceptance and current eligibility were not distinguished.
+- **Fix.**
+  - TRACKER § Historical acceptance and current eligibility: *effective acceptance*, *outstanding recheck*, reaffirmation (`accepted → accepted — reaffirmed: …` with `Verdict: reaffirmed`), and a new `suspended` state.
+  - EXECUTE § 9 procedure; REVIEW § 6 recheck rule.
+  - The checker replays the history to compute effective acceptance and pending rechecks. `--next` lists DEMOTE and SUSPEND first, and offers RECHECK top-down only once the ancestors are effective.
+- **Tests (30 lifecycle scenarios).** Each asserts the validation result and the exact permitted and prohibited dispatcher actions, covering the 17 requested items:
+  1. Direct invalidation.
+  2. Two-level and three-level transitive invalidation, plus top-down resumption.
+  3. Accepted descendant awaits recheck.
+  4. Ready descendant: must be demoted, and is demoted.
+  5. Active descendant: must be suspended, is suspended, and resumes after re-acceptance.
+  6. Descendant in review: is suspended, and cannot be accepted.
+  7. Unaffected parallel lane stays eligible.
+  8. Shared descendant with two prerequisites.
+  9. Two reopened prerequisites, through every stage.
+  10. Repair claim of a reopened prerequisite (the original counterexample: now valid and offers nothing downstream).
+  11. Awaiting re-review.
+  12. Re-accepted.
+  13. No-impact reaffirmation.
+  14. Descendant needs its own repair.
+  15. Premature promotion; reaffirmation before the prerequisite was re-accepted.
+  16. Premature human-trial promotion; trial not offered while native integration is reopened.
+  17. Reopened planning package, then the plan re-accepted and A0 rechecked.
+
+Reopening examples (from those scenarios):
+
+| Situation | Validation | `--next` permits | `--next` prohibits |
+|---|---|---|---|
+| A0 reopened, A1 accepted | valid | REPAIR AV-A0 | PROMOTE AV-A2a, RECHECK AV-A1 |
+| A0 reopened, A1 ready | E-READY AV-A1 | DEMOTE AV-A1, REPAIR AV-A0 | EXECUTE AV-A1 |
+| A0 re-accepted, A1 awaiting recheck | valid | RECHECK AV-A1 | PROMOTE AV-A2a |
+| A4 and A5a reopened, then only A5a repaired | valid | REPAIR AV-A4 | RECHECK AV-A5b |
+| B10 reopened after the full chain | valid | REPAIR AV-B10 | PROMOTE AV-D2, PROMOTE AV-C2a |
+
+### F4: fail-closed Git and scope checks
+
+- **Defect.** `changed_paths` swallowed git errors and skipped the protected-path check.
+- **Reproduction (disposable clone, unrepaired at `cff77d5`, with an untracked `outside.txt`).**
+  - `--planning --base nonexistent` printed `note: protected-path check skipped (… exit status 128.)` and then `check-pack: PASS`, exit 0.
+  - A bare `--base` fell back to the stale clone `origin/main` (`16a2ffd`) and produced 444 spurious E-PROTECT findings.
+- **Expected.** A non-zero exit with a diagnostic naming the operation; no fallback; distinct comparisons.
+- **Requirement.** Review F4.
+- **Root cause.** Errors fell back to a warning, and the base was inferred implicitly.
+- **Fix.**
+  - Every git call goes through `git()`, which raises `GitError` on a start failure or a non-zero exit, reported as `E-GIT` (exit 1).
+  - `resolve_commit` requires a commit.
+  - Inventories come from `git diff --name-status -z -M <base> --` (staged, unstaged, deletions, both sides of a rename) plus `ls-files -z --others --exclude-standard`. An unknown token fails closed.
+  - Planning mode compares against the recorded baseline (`--base` may only restate it) and against the latest claim base.
+  - Full mode uses an explicit `--base`, or a merge-base with `--upstream`, which must contain the recorded baseline (stale upstream → E-GIT).
+  - Review records must be append-only.
+  - `--offline` is structural only, labels itself, and is refused with `--planning`.
+  - Usage errors (e.g. a bare `--base`) exit 2.
+  - Base resolution is documented in EXECUTE § 6.1.
+- **Scope tests (22, in temporary repositories with command substitution; no remote touched).**
+  - Clean repository; planning-only change.
+  - Out of scope: tracked modification, untracked file with spaces, staged file, deletion.
+  - Rename across the boundary.
+  - Protected path in full mode; full mode clean.
+  - Invalid revision; base differing from the baseline.
+  - git missing; `diff` fails; `ls-files` fails; uninterpretable output.
+  - Stale `origin/main`; repository without the baseline; missing upstream ref.
+  - Unexpected working directory.
+  - Planning resubmission with an untouched review; review edited in a planning repair; review not append-only.
+- **Evidence on the counterexample clone (repaired checker).**
+  - `--base nonexistent` → `E-GIT revision 'nonexistent' does not resolve to a commit…`, exit 1.
+  - Default with stale `origin/main` → `E-GIT inferred base 16a2ffd… does not contain the recorded planning baseline…`, exit 1.
+  - `--planning` → `E-PLAN planning changed a file outside the pack: outside.txt`, plus the same against the claim base, exit 1.
+
+### F5: executable ownership and convergence
+
+- **Defect.**
+  - AVC-I07 mixed import identity (B5, which excludes execution) with result invariance.
+  - AVC-R04 asked B8 to check native spans, which B8 cannot produce.
+  - No slice joined native input with the testing pipeline: B6 was "JSON only unless B2 accepted", and C2a/C1 depended on B3/B7/B4b separately.
+- **Reproduction (paper; quoted at `cff77d5`).**
+  - `prompts/AV-B5.md`: "No execution or comparison", against I07's "nor any case's results".
+  - `prompts/AV-B6.md`: "otherwise JSON only".
+  - CASES AVC-R04 is owned by AV-B8 and requires "source declaration spans".
+- **Fix.**
+  - I07 is now import-only (B5). The new AVC-I13 (B6) covers execution-result invariance by stable case ID, with a positional-index negative control.
+  - R04 is now render-only (B8). The new AVC-R05 (B10) covers native span verification with the six requested faults.
+  - New slices: **AV-B9** (prediction commitment, submission binding, report assembly; requires B8) and **AV-B10** (native test-execution convergence; requires B4b and B9; cases N01–N03 and R05; no K1c dependency).
+  - C2a and C1 now require B10. The ROADMAP § Convergence table (B10 must precede C1, C2a, C5, D2 and D3) is enforced as E-CONVERGE.
+  - Gate G-NATIVE added.
+- **Schedules.**
+  - Schedule A (language first) and Schedule B (testing first, JSON input) are each run by the self-test (6 scenarios).
+  - B10 is offered only after both lanes are accepted.
+  - C2a and D2 are never offered before B10.
+
+**Rationale for the new slices.** B9 keeps the executor ignorant of predictions and source, as SPEC § 4.4 requires, by putting binding and provenance in a separate, reviewable step. B10 is the single point where native identity, spans and the testing pipeline are proven together; neither lane can prove that alone.
+
+**Slice count:** 34 slices plus AV-PLAN (was 32).
+
+**Dependency graph (tracker-authoritative summary):**
+
+```text
+AV-PLAN → A0 ─┬─ A1 → A2a ─┬─ A2b ─┬─ B4a ──────────────┐
+              │            │       └────────┐            │
+              │            └─ B1a → B1b → B1c → B2 → B3 ─┴─ B4b ─┐
+              ├─ A3 ─┬─ B5 ─────────────┐                       │
+              │      └─ A4 ─┬─ B6 → B7 → B8 → B9 ──────────────┴─ B10 ─┬─ C2a (+A5b) → C2b → C3 → C4 (+B8) → C5 (+C1)
+              │             ├─ A6 (+A2b, EXT-K1C) ─────────────────────┼─ C1 (+A6)
+              │             ├─ A5b (+A5a)                               │
+              │             └─ D1 (EXT-K1B8 accept) ─── D2 (+C1) → D3 (+C5) → D4 → D5 → D6
+              └─ A5a
+```
+
+### O1: D-AV-02
+
+DECISIONS § D-AV-02 now reads that only B1a may proceed provisionally, as engineering that does not settle syntax. Its artifact declares `Provisional on: D-AV-02` (enforced as E-PROV), and B1a cannot be accepted until the decision is approved (gate `accept`). B1b, B1c and C1 have a `start` gate. EXECUTE § 4.2 states the exception, which reconciles it with "never code a proposal as if approved". The B1a, B1b and B1c prompts are updated. Nothing is approved. The 4 provisional scenarios pass.
+
+### O2: traceability and source fingerprint
+
+- New SPEC § 10 maps all 34 requirements (R-PROD, R-SEM, R-TEST, R-UI, R-TRIAL, R-IND) to owning slices and cases. It is enforced as E-TRACE: every case listed must be owned by a listed slice.
+  - R-PROD-1 → A2a, B2, B10, C1.
+  - R-PROD-2 → B10, C5, D3, D4.
+  - R-PROD-4 → A3, B5.
+  - R-IND-3 had no case, so AVC-L13 (B3) was added.
+- The source fingerprint is no longer in actual results (B6 step 3). AV-B9 attaches it as submission provenance.
+- AVC-I03 (B9) is the control: actual bytes are identical, provenance changes, the stale association is invalidated, and no rule changes. AVC-C12 (B6) proves the executor has no source input.
+
+### Consistency audit
+
+| Check | Result |
+|---|---|
+| Every slice has a prompt, owner cases, and headers matching tracker, decisions and cases | checker PASS |
+| No cycles; every prerequisite exists | checker PASS |
+| Dispatcher agrees with the roadmap (both schedules, convergence) | self-test PASS (schedules, E-CONVERGE) |
+| Repairs executable; reopening cannot bypass gates | lifecycle 30/30 |
+| Provisional work cannot pass as approved | provisional 4/4 |
+| Native execution precedes UI and trial | E-CONVERGE; "16" scenarios |
+| Human gate genuine (kind `human` needs a human reviewer) | unchanged rule, E-ACCEPT |
+| UI bounded | unchanged (SPEC § 7, C2a–C5) |
+| PAL C3 separate | unchanged; not referenced as done |
+| A0 executable without K1c or any decision | A0 requires AV-PLAN only; no gates |
+
+### Verification (Repair 1)
+
+| Check | Result |
+|---|---|
+| `check-pack.py --planning` (after setting AV-PLAN `in-review`) | PASS, "resubmission after 1 review round(s)" |
+| `check-pack.py` (full; merge-base with `origin/main` = baseline) | PASS |
+| `check-pack.py --self-test` | 164 passed, 0 failed: states 72 (9 states × validity, planning applicability, 6 faults), structural faults 20, planning 10, lifecycle 30, provisional 4, schedules 6, scope 22 |
+| Restoring each defect in a copy of the repaired checker (10 mutations: F2 ×2, F3 ×2, F4 ×3, F5 ×2, O1, O2 via trace) | 10/10 detected (self-test exit 1). The stale-upstream mutation is caught through the fail-closed `--is-ancestor` branch rather than the stale message |
+| `--next` | REVIEW AV-PLAN (REVIEW.md § 7) |
+| Links | PASS (part of the checker) |
+| `git diff --check` and trailing-whitespace scan | clean |
+| `reviews/AV-PLAN.md` vs `da8ada12` | byte-identical |
+| Branch diff vs `6a7be52` | confined to the pack |
+| Clean-checkout reproduction | see the commit description |
+
+**Limitations.**
+- The checker proves structure only.
+- Paper examples (binding, schedules, graph) are specifications, not executions.
+- Rechecks rely on reviewers recording `reaffirmed` honestly.
+- Ordering evidence for predictions makes backdating detectable, not impossible.

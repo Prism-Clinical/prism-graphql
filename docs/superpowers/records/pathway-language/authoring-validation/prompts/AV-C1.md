@@ -4,7 +4,7 @@ Read [EXECUTE.md](../EXECUTE.md) first. It is part of this prompt.
 
 - **Slice:** AV-C1
 - **Kind:** specification
-- **Requires:** AV-A6, AV-B4b
+- **Requires:** AV-A6, AV-B10
 - **External gates:** none
 - **Decisions gating this slice:** D-AV-02 (start), D-AV-10 (start)
 - **Decisions settled here:** none
@@ -16,11 +16,11 @@ Write the guide and reference a physician uses to translate a care plan into nat
 
 ## Prerequisites
 
-AV-A6 and AV-B4b accepted; D-AV-02 and D-AV-10 approved.
+AV-A6 and AV-B10 accepted (B10 implies B4b and the native testing pipeline); D-AV-02 and D-AV-10 approved.
 
 ## Required reading
 
-Accepted A1, A2a, A2b, A3, A4, A6, B3 and B4b artifacts; approved decisions.
+Accepted A1, A2a, A2b, A3, A4, A6, B3, B4b, B9 and B10 artifacts; approved decisions.
 
 ## Authorized inputs
 
@@ -42,7 +42,7 @@ D-AV-02, D-AV-10 (start gates); R-UI-4; R-SEM-4.
 
 1. Tutorial from a short English plan to a compiled program and a passing test.
 2. Reference: every production, with syntax, meaning, an example and common diagnostics.
-3. Cases and expectations: how to derive expectations from the source before writing PPL; scopes; how to read a report.
+3. Cases and predictions: how to commit predictions from the source before writing PPL (stage 1), how to bind them to the program (stage 2, explicit mappings), scopes, revisions, and how to read a report.
 4. Limitations from A6 in author terms.
 5. Diagnostic catalogue: each code, what it means, how to fix it.
 6. Script test compiling every example (or checking its documented diagnostic).

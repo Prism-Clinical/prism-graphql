@@ -66,7 +66,7 @@ The main checkout `workspace/prism-graphql` was at `16a2ffd` (behind `origin/mai
 5. **Repair:**
    > Follow EXECUTE.md § 7 for the changes-requested slice in docs/superpowers/records/pathway-language/authoring-validation/TRACKER.md.
 
-`python3 check-pack.py --next` names the next action: a review, a repair, an owner decision, a human session, or a ready slice. When several slices are ready in parallel, it lists all of them.
+`python3 check-pack.py --next` names the next action: a review, a repair, an owner decision, a human session, or a ready slice. When several slices are ready in parallel, it lists all of them. Corrective actions (DEMOTE, SUSPEND, after a reopening) are listed first.
 
 ## Files
 
@@ -82,7 +82,7 @@ The main checkout `workspace/prism-graphql` was at `16a2ffd` (behind `origin/mai
 | [ARTIFACT-TEMPLATE.md](ARTIFACT-TEMPLATE.md) | Standard artifact structure |
 | [prompts/](prompts/) | One standalone prompt per slice |
 | [artifacts/README.md](artifacts/README.md), [reviews/README.md](reviews/README.md) | Artifact rules; append-only review index |
-| [check-pack.py](check-pack.py) | Structural checker: `--planning`, `--self-test`, `--next` |
+| [check-pack.py](check-pack.py) | Structural checker: full validation with fail-closed git scope (`--base`, `--upstream`), `--planning`, `--offline` (structural only; never satisfies a scope gate), `--self-test`, `--next` |
 
 ## Identifiers
 

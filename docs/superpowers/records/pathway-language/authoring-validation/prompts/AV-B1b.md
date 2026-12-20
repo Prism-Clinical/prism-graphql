@@ -6,7 +6,7 @@ Read [EXECUTE.md](../EXECUTE.md) first. It is part of this prompt.
 - **Kind:** implementation
 - **Requires:** AV-B1a
 - **External gates:** none
-- **Decisions gating this slice:** D-AV-02 (accept)
+- **Decisions gating this slice:** D-AV-02 (start)
 - **Decisions settled here:** none
 - **Cases owned:** AVC-L03
 
@@ -16,7 +16,7 @@ Parse native PPL expressions (program-position and contract-position forms per A
 
 ## Prerequisites
 
-AV-B1a accepted.
+AV-B1a accepted. D-AV-02 approved: this slice depends on the grammar, so it does not start on an unapproved syntax (DECISIONS.md § D-AV-02).
 
 ## Required reading
 
@@ -36,7 +36,7 @@ No declaration parsing, lowering or public exports. No edits to the lexer except
 
 ## Applicable decisions
 
-D-AV-02 (accept gate); R-SEM-3, R-SEM-6.
+D-AV-02 (start gate; grammar-dependent work never proceeds on an unapproved syntax); R-SEM-3, R-SEM-6.
 
 ## Required work
 

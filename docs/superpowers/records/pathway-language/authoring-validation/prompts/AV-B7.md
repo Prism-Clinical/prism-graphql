@@ -8,11 +8,11 @@ Read [EXECUTE.md](../EXECUTE.md) first. It is part of this prompt.
 - **External gates:** none
 - **Decisions gating this slice:** D-AV-08 (start)
 - **Decisions settled here:** none
-- **Cases owned:** AVC-I05, AVC-I06, AVC-I08, AVC-I10, AVC-I11, AVC-I12, AVC-U01, AVC-R01, AVC-R02, AVC-R03
+- **Cases owned:** AVC-I05, AVC-I06, AVC-I08, AVC-I10, AVC-I11, AVC-I12, AVC-U01, AVC-R01, AVC-R02, AVC-R03, AVC-C08
 
 ## Objective
 
-Implement comparison policy v1 exactly as approved: expectations + actual results → deterministic, versioned comparison report. Add a CLI script.
+Implement comparison policy v1 exactly as approved: a submission binding (with its prediction commitment) + actual results → deterministic, versioned comparison report. Add a CLI script.
 
 ## Prerequisites
 
@@ -42,7 +42,7 @@ D-AV-08 (start gate); R-TEST-3…R-TEST-7; R-IND-4.
 
 1. Binding checks (`incompatible` for stale fingerprints, AVC-I08).
 2. Per-target comparison with scopes; classification of every actual field.
-3. Verdicts per case and submission; missing expectations never pass (AVC-I05); untested listed (AVC-I06); incomplete when a declared Recommendation has no expectation (AVC-I12); `generated-from-actual` refused for author-validation submissions (AVC-I11).
+3. Verdicts per case and submission; missing expectations never pass (AVC-I05); untested listed with declaration ID (AVC-I06, AVC-C08); incomplete when a declared Recommendation has no expectation (AVC-I12); `generated-from-actual` refused for author-validation submissions (AVC-I11).
 4. Recommendation comparisons (AVC-R01…R03) on an existing Recommendation program; predictions for R03 committed first.
 5. Byte-identical report across runs and Node 22/24 (AVC-I10).
 
@@ -68,7 +68,7 @@ Comparator variants: treat missing as matched; ignore Recommendations; compare `
 
 ## Acceptance cases
 
-AVC-I05, AVC-I06, AVC-I08, AVC-I10, AVC-I11, AVC-I12, AVC-U01, AVC-R01, AVC-R02, AVC-R03.
+AVC-I05, AVC-I06, AVC-I08, AVC-I10, AVC-I11, AVC-I12, AVC-U01, AVC-R01, AVC-R02, AVC-R03, AVC-C08.
 
 ## Verification
 

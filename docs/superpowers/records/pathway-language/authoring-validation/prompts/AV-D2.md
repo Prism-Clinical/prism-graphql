@@ -40,7 +40,7 @@ D-AV-07 (start gate); OD-9; R-TRIAL-2, R-TRIAL-3.
 
 ## Required work
 
-1. Expectations committed with fingerprints before any execution (AVC-H02).
+1. Prediction commitment (stage 1) committed with fingerprint before any PPL file exists; submission binding (stage 2) before any execution (AVC-H02).
 2. Disclosure of prior exposure and any assistance (AVC-H05).
 3. Facilitator log of time and questions asked, and the answers (which must not be about meaning).
 
@@ -50,7 +50,7 @@ The record shows the order of events and that the work is the author's.
 
 ## Positive controls
 
-Commit timestamps and fingerprints show expectations precede the first execution.
+Git ancestry and fingerprints show the commitment precedes the first program commit and the binding precedes the first execution; timestamps are supporting only.
 
 ## Negative controls
 

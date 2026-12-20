@@ -12,7 +12,7 @@ Read [EXECUTE.md](../EXECUTE.md) first. It is part of this prompt.
 
 ## Objective
 
-Implement the Execute and Review steps using the B8 view model: per-case status, Recommendations first, expected vs actual, causes, evidence IDs, spans, mismatches and untested fields, fingerprints, and report download under the approved retention (D-AV-06).
+Implement the Execute and Review steps using the B8 view model: per-case status, Recommendations first, expected vs actual, causes, evidence IDs, spans, mismatches and untested fields, fingerprints, binding revision, revision chain with original failures retained, and report download under the approved retention (D-AV-06).
 
 ## Prerequisites
 

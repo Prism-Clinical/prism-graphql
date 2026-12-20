@@ -43,6 +43,7 @@ R-IND-6; R-TRIAL-3.
 1. Per case: author's judgment (matches intent / does not / unsure), with reason.
 2. Unsupported requirements and authoring difficulties in the author's words (AVC-H04).
 3. Note where the report or guide was confusing.
+4. Keep original-prediction outcomes separate from outcomes under revised expectations; every post-execution expectation correction is listed with its revision kind (SPEC § 6.9) and excluded from original-prediction accuracy.
 
 ## Expected behavior
 

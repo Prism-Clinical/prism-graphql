@@ -31,6 +31,7 @@ A case is evidenced only by a check that has been shown to fail on the defect it
 | AVC-L05 | A native program with holes fails normal compilation with one `UNRESOLVED_AUTHORING_HOLE` per hole and is `Blocked` in preview; no API reports it complete | negative | AV-B2 | G-LANG | Native GERD program: normal and preview results |
 | AVC-L02 | An invalid program's diagnostic points at the correct source line and column range (not only a JSON Pointer) | negative | AV-B3 | G-LANG | Tests for each compiler diagnostic code reachable from native source |
 | AVC-L06 | Syntactically valid semantic errors (undefined reference, type mismatch, cycle, context reference at the wrong position) are detected with spans | negative | AV-B3 | G-LANG | Tests per error |
+| AVC-L13 | Diagnostics never modify the program: source bytes and program fingerprint are identical before and after compile and diagnosis, and no API applies a suggested fix | negative | AV-B3 | G-LANG | Byte comparison; API surface check |
 | AVC-L10 | A compiler diagnostic whose pointer has no source-map entry is reported at the enclosing declaration span, flagged `unmapped`, never dropped | fault | AV-B3 | G-LANG | Fault: delete a source-map entry; diagnostic still reported and flagged |
 
 ## Semantic compatibility
@@ -49,11 +50,13 @@ A case is evidenced only by a check that has been shown to fail on the defect it
 
 | ID | Case | Class | Owner | Gate | Evidence required |
 |---|---|---|---|---|---|
-| AVC-I07 | Reordering cases in the collection changes neither case identity nor any case's results | independence | AV-B5 | G-TEST | Shuffled collection; identical per-ID fingerprints and results |
+| AVC-I07 | Reordering cases in the collection changes no case's imported identity: per-ID case fingerprints and the collection's ID set are identical (import half of the original I07; the execution half is AVC-I13) | independence | AV-B5 | G-TEST | Shuffled collection; identical per-ID fingerprints; fault: an importer that derives identity from position is caught |
 | AVC-I09 | Duplicate case IDs, empty IDs and expectations naming unknown case IDs are rejected at import with distinct diagnostics | negative | AV-B5 | G-TEST | Tests per input |
 | AVC-I01 | Changing the expectation file cannot change actual outcomes: actual-results bytes are identical | independence | AV-B6 | G-TEST | Two runs with different expectations; byte-identical actuals |
 | AVC-I02 | Changing a case's evidence changes its actual outcome | positive | AV-B6 | G-TEST | Before/after actuals |
-| AVC-I03 | Changing the source attachment changes only its recorded fingerprint, never actuals | independence | AV-B6 | G-TEST | Two runs; diff limited to the fingerprint field |
+| AVC-I13 | Execution results are keyed and reproduced by stable case ID: reordering the collection gives byte-identical per-ID actual results (execution half of the original I07) | independence | AV-B6 | G-TEST | Shuffled run; identical per-ID actuals; negative control: a test-only executor that keys results by positional index is caught |
+| AVC-C11 | Changing the committed predictions or the submission binding changes no actual-result byte | independence | AV-B6 | G-TEST | Two runs, different predictions and bindings; byte-identical actuals |
+| AVC-C12 | The executor has no source-attachment input: actual results for one program, case collection and configuration are byte-identical whatever English source accompanies the submission | independence | AV-B6 | G-TEST | API check plus two runs with different sources |
 | AVC-I04 | The executor API has no expectations parameter; a configuration that names an expectation file is rejected | fault | AV-B6 | G-TEST | Type-level check plus runtime rejection test |
 | AVC-U05 | A provider assessment response affects a Finding only through validated evidence and reevaluation, never by setting it directly | negative | AV-B6 | G-TEST | Case with a response; trace shows the `s-assess` record feeding the query |
 | AVC-I05 | A case with no expectations, or with expectations for only some targets, is never reported as passed | fault | AV-B7 | G-TEST | Fault: comparator variant treating missing as matched is caught |
@@ -65,7 +68,42 @@ A case is evidenced only by a check that has been shown to fail on the defect it
 | AVC-U01 | Missing evidence (`Unknown`/`Missing`) and explicit negative evidence (`False`) are distinct comparison targets; expecting one never matches the other | negative | AV-B7 | G-TEST | Cross-expectation tests |
 | AVC-R01 | A Recommendation expected `Proposed`/`ELIGIBLE` matches when the evaluator proposes it | positive | AV-B7 | G-TEST | Case on an existing Recommendation program |
 | AVC-R02 | A Recommendation whose authored conditions require `Withheld` or `Unresolved` is compared on disposition and reason, and an expected `Proposed` produces a mismatch | negative | AV-B7 | G-TEST | Tests |
+| AVC-C08 | An actual target with no bound expectation is listed `untested` with its declaration ID, and the case is not passed | negative | AV-B7 | G-TEST | Report lines; fault: a comparator that skips unbound actuals is caught |
 | AVC-R03 | Flipping one prerequisite or exclusion input changes the disposition as predicted | positive | AV-B7 | G-TEST | Predicted change matrix |
+
+## Prediction commitment, binding and revisions
+
+Cases for [SPEC.md § 6.7–6.9](SPEC.md#67-prediction-commitment-stage-1). Added by Repair 1 of the planning package (F1).
+
+| ID | Case | Class | Owner | Gate | Evidence required |
+|---|---|---|---|---|---|
+| AVC-C01 | A prediction commitment (source, cases, expected outcomes, citations, rationale, author-chosen case and target IDs) is valid and fingerprinted with no program, compiled package, program fingerprint, result or compiler/runtime-generated ID present or required | spec | AV-A3 | G-SPEC | Worked commitment made before any program exists; schema shows no program-dependent field |
+| AVC-C02 | Late binding succeeds: a binding made after the program exists maps every target by direct ID match or explicit author mapping and records source, prediction, case, program and configuration fingerprints before any execution | positive | AV-B9 | G-TEST | Binding artifact; ordering evidence (binding fingerprint recorded before the execution record) |
+| AVC-C03 | Binding leaves the predictions byte-identical: the prediction fingerprint before and after binding is the same | independence | AV-B9 | G-TEST | Fingerprints before/after |
+| AVC-C04 | A prediction altered during binding (any expected value, scope, citation or target ID changed) is detected and the binding refused | fault | AV-B9 | G-TEST | Fault: a binder that rewrites one expected value is caught |
+| AVC-C05 | Results produced by a program revision other than the bound program fingerprint are `incompatible`, never compared | negative | AV-B9 | G-TEST | Wrong-revision test |
+| AVC-C06 | A case whose evidence changed after binding invalidates the binding for that case; its results are `incompatible` until a new binding revision | negative | AV-B9 | G-TEST | Changed-case test |
+| AVC-C07 | A predicted target with no matching declaration and no explicit mapping is reported `missing target`; the expectation is retained and never dropped | negative | AV-B9 | G-TEST | Missing-target test |
+| AVC-C09 | Ambiguous mappings (one target to several declarations) and duplicate mappings (several targets to one declaration, or one target mapped twice) are refused with distinct diagnostics | negative | AV-B9 | G-TEST | Tests per input |
+| AVC-C10 | A mapping change after execution creates a new binding revision, marks earlier results stale, and keeps the earlier binding, results and report viewable | negative | AV-B9 | G-TEST | Revision chain; stale marker on old results |
+| AVC-C13 | After a program correction the original failed report is retained, linked as predecessor, and still shows its original mismatches | positive | AV-B9 | G-TEST | Revision chain with both reports |
+| AVC-C14 | A post-execution expectation revision is recorded with its kind and is excluded from original-prediction accuracy; it is distinguishable from a program correction, a changed interpretation, a changed case and a mapping change | negative | AV-B9 | G-TEST | Report shows revision kinds; accuracy counts only original predictions |
+| AVC-C15 | Execution requested before a prediction commitment and a binding exist for the submission is refused by the submission pipeline, and nothing is executed | negative | AV-B9 | G-TEST | Refusal test; executor never invoked |
+| AVC-C16 | A program declaring a Recommendation whose predictions contain no bound Recommendation expectation for it is `incomplete`, never passed, even when every other expectation matches | negative | AV-B9 | G-TEST | Test |
+| AVC-I03 | Changing only the attached source keeps actual-result bytes identical, changes the submission provenance (source fingerprint), invalidates the stale source association of earlier reports, and changes no rule | independence | AV-B9 | G-TEST | Two submissions; actual bytes equal; provenance diff limited to the source fingerprint; earlier report marked superseded for its source |
+
+Case AVC-C08 (unexpected actual target) is in the testing table under AV-B7 and AVC-C11/C12 under AV-B6, because those slices own the behavior.
+
+## Native test-execution convergence
+
+Added by Repair 1 (F5). Owned by AV-B10, after both the language lane (B4b) and the testing lane (B9).
+
+| ID | Case | Class | Owner | Gate | Evidence required |
+|---|---|---|---|---|---|
+| AVC-N01 | A native `.ppl` program runs end to end through the testing pipeline (import, binding, executor, comparison, report) and its CLI, using the approved native compiler and the existing evaluator, with results equal to the same pipeline over its lowered JSON | positive | AV-B10 | G-NATIVE | Two runs; equal actuals and comparison outcomes |
+| AVC-N02 | The submission records the native program fingerprint (SHA-256 of the `.ppl` bytes) as the program identity, and the lowered-JSON fingerprint separately; neither replaces the other | fault | AV-B10 | G-NATIVE | Fault: swapped fingerprints are detected |
+| AVC-N03 | For every accepted program in G-EQUIV scope, the testing pipeline gives identical comparison results for the historical JSON and its native translation over the same cases and predictions | positive | AV-B10 | G-NATIVE | Per-program comparison table |
+| AVC-R05 | Every explanation and diagnostic in a native report cites the correct file, declaration, line/column span, evidence record IDs and program binding; faults (wrong span, wrong evidence ID, wrong declaration with a matching label, wrong source revision, swapped fingerprints, stale compiled program) are each detected | fault | AV-B10 | G-NATIVE | One test per fault, each shown failing; no fabricated compiler output |
 
 ## Uncertainty and explanation
 
@@ -74,7 +112,7 @@ A case is evidenced only by a check that has been shown to fail on the defect it
 | AVC-U02 | Conflicting evidence stays visible in the report with both supporting and refuting record IDs | positive | AV-B8 | G-TEST | Rendered report excerpt |
 | AVC-U03 | Insufficient coverage is distinguishable from missing evidence in the report | positive | AV-B8 | G-TEST | Rendered excerpt |
 | AVC-U04 | An authoring hole is presented as an authoring omission, never as patient uncertainty | negative | AV-B8 | G-TEST | Rendered excerpt for a preview run |
-| AVC-R04 | Each explanation cites the evidence record IDs and source declaration spans that the evaluator's trace references | positive | AV-B8 | G-TEST | Trace-to-report comparison; fault: a wrong ID is detected |
+| AVC-R04 | Each rendered explanation cites exactly the evidence record IDs and declaration locations that the supplied evaluator trace references; rendering invents nothing (render half of the original R04; native span verification is AVC-R05) | positive | AV-B8 | G-TEST | Trace-to-report comparison; fault: a renderer that substitutes a wrong ID is detected |
 
 ## Author guide
 
@@ -102,7 +140,7 @@ A case is evidenced only by a check that has been shown to fail on the defect it
 | ID | Case | Class | Owner | Gate | Evidence required |
 |---|---|---|---|---|---|
 | AVC-H06 | The selected plan is shown absent from the corpus manifest, K1b inventory, fixtures, PAL artifacts and accepted demonstrations, and its selector is not the author | human | AV-D1 | G-TRIAL | Exposure check record |
-| AVC-H02 | Expectations are committed (fingerprint and time) before any execution of that submission | human | AV-D2 | G-TRIAL | Commit order evidence |
+| AVC-H02 | The prediction commitment (stage 1) is made before the PPL program exists, and the submission binding (stage 2) before any execution of that submission | human | AV-D2 | G-TRIAL | Commit order evidence: content fingerprints, git ancestry and the binding record; a timestamp alone is not accepted |
 | AVC-H05 | Assistance received and prior exposure to PPL materials are disclosed by the author | human | AV-D2 | G-TRIAL | Signed disclosure in the record |
 | AVC-H01 | The author submits and runs without implementation assistance; any assistance is logged | human | AV-D3 | G-TRIAL | Facilitator log |
 | AVC-H03 | Each correction is a new revision, and earlier mismatches remain viewable | human | AV-D3 | G-TRIAL | Revision chain |
