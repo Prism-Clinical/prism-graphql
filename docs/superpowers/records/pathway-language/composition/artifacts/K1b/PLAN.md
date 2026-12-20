@@ -578,6 +578,7 @@ Responsibility is split four ways in the README §8.1.5 table: accepted checker,
 | Group | Count | Content |
 |---|---|---|
 | real pack | 2 | 0 errors; one next action |
+| planning base fixture | 1 | lifecycle 6 fixture valid |
 | lifecycle | 27 | 1–17 unchanged, 18–27 new |
 | state | 57 | unchanged |
 | part state/ledger/file | 34 | see the fault table below |
@@ -617,12 +618,12 @@ Fault cases required by the request, each detected at its intended diagnostic:
 | K1a `compat.py` (documented `git archive 33036ef9` procedure) | not applicable to the current record set: RESULT fail, 7/10. Its inventory check expects exactly the four files present at K1a acceptance (K1b.2–K1b.6 have since added three), and its UTI checks expect the pre-migration `/2` UTI file (the accepted K1b.3 repair 3 migrated UTI to `/3`). The K1a artifacts and every records file are byte-identical to `f2d19d4`, so this repair does not affect it |
 | `check-batches.py` | 0 errors |
 | `--next` | review PLAN |
-| `--self-test` | VERIFY_SELFTEST |
-| `--lifecycle` | VERIFY_LIFECYCLE |
-| `--scope PLAN f2d19d4d635890815027f80573e2051ffb621864 <submission>` | VERIFY_SCOPE |
-| `check-pack.py`; `--self-test` | VERIFY_PACK |
-| `check-protected.js` | VERIFY_PROTECTED |
-| `git diff --check`; `ppl-whitespace.sh` | VERIFY_WS |
+| `--self-test` | 264/264 (156 at the claim commit) |
+| `--lifecycle` | 27/27 states; each generated pack: check exit 0, expected `--next`, nested self-test 248 controls (the 17 partial controls run in the real pack only and collapse to one skip line in a fixture pack) |
+| `--scope PLAN f2d19d4d635890815027f80573e2051ffb621864 <submission>` | 0 errors, 13 files (checked against a temporary commit object of this tree, then re-run on the submission commit) |
+| `check-pack.py`; `--self-test` | 0 errors; self-test pass (links and anchors) |
+| `check-protected.js` | 450 protected files, 0 problems |
+| `git diff --check`; `ppl-whitespace.sh` | clean; pass |
 | `git diff f2d19d4 --` `artifacts/K1`, `artifacts/K1a`, corpus, `CASES.md`, `reviews/`, `artifacts/K1b/K1b.7.md`, `DECISIONS.md` | empty |
 | Method lock | unchanged (`check-batches.py` lock check, 0 errors) |
 | Ranges | 1678 lines, contiguous, banner-aligned; every part has a prompt that agrees with the ledger |
