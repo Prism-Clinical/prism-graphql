@@ -18,7 +18,7 @@ native .ppl source  ──►  lexer (B1a)  ──►  parser (B1b expressions, 
                                                │
 cases ──► case validation (B5) ──► test executor (B6) ──► actual results (execution identity only)
                                                                      │
-prediction commitment (stage 1, before any program) ──► binding (stage 2, B9) ──► comparator (B7) ──► report (B8)
+baseline prediction (stage 1, locked before PPL authorship) ──► binding (stage 2, B9) ──► comparator (B7) ──► report (B8)
 source A ─────────────────────────────────────────────► submission provenance (B9) ─┘          │
                                                                                                ▼
                             native .ppl into the whole pipeline, spans and identity verified (B10) ──► UI (C2a–C4), guide (C1), trial (D)

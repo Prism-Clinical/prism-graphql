@@ -361,3 +361,142 @@ DECISIONS § D-AV-02 now reads that only B1a may proceed provisionally, as engin
 - Paper examples (binding, schedules, graph) are specifications, not executions.
 - Rechecks rely on reviewers recording `reaffirmed` honestly.
 - Ordering evidence for predictions makes backdating detectable, not impossible.
+
+## Repair 2 — 2026-12-20
+
+Repair of the single blocking finding R1 from [Re-review 1](../reviews/AV-PLAN.md) at `4911c0ba` (changes-requested). Executor: Claude Opus 5.5 planning session (the same executor as the original plan and Repair 1, not a reviewer). Pre-claim SHA `4911c0bac6bb7a006218da5d08525aff2de1d51a`; claim commit `284a5ac`. This is a planning and specification repair only. No slice was executed, no decision was approved or widened, the checker is unchanged, the review record is untouched, and the historical Repair 1 binding example above is unchanged.
+
+**Superseded conclusions.** In Repair 1, the SPEC § 6.9 row "Prediction revision: D, made before execution; counted: Yes", and every statement that a pre-execution prediction change counts as original, are superseded by SPEC § 6.10. Repair 1's F1 to F5 and O1 to O2 resolutions otherwise stand.
+
+### R1 counterexample (reproduced on paper at `bcf6f67`)
+
+- **P1:** the author locks a prediction of `True`.
+- **Q:** the author writes and commits the first native program.
+- **P2:** before any run, the author changes the prediction to `False`.
+- **B:** P2 is bound to Q.
+- **E:** first run.
+
+Order: P1 → Q → P2 → B → E.
+
+- **SPEC § 6.7 (at `bcf6f67`):** "The author commits predictions **before the PPL program exists**." P2 fails this.
+- **SPEC § 6.9 (at `bcf6f67`), row "Prediction revision | D, made before execution | New commitment; old one kept | Yes (it is still pre-execution)":** P2 satisfies this.
+- **Consequences:**
+  - A change prompted by seeing one's own implementation could be counted as an independent prediction, which defeats the source-first control in § 4.3.
+  - Alternatively, a reader applying § 6.7 strictly rejects a revision that § 6.9 promises to support.
+  - Two readers reach different results from the same evidence.
+- **Root cause.** The rule had one boundary (execution) where independence needs two: the start of PPL authorship, which ends independence, and the first observed result, which ends the post-authorship but pre-execution window. Original-prediction identity was also not separated from "latest prediction".
+
+### Corrected rule (SPEC § 6.10, authoritative)
+
+- **Boundary events.** Q₀ is the start of PPL authorship. X₀ is the first observed evaluation result.
+- **Categories:**
+  - **Draft:** before the lock and not designated. Retained, never counted.
+  - **A. Original independent prediction:** in the single baseline designated and locked before Q₀. Counts only when independence is `verified`.
+  - **B. Post-authorship, pre-execution revision:** at or after Q₀ and before X₀. Revised track only, never counted.
+  - **C. Post-execution revision:** at or after X₀, with its reason. Revised track only, never counted.
+- **Placement rule.** An item is placed in the earliest category whose ordering evidence is complete and uncontradicted; otherwise in the later one. The evidence is git ancestry, binding and execution records, the author's disclosure and the facilitator's record. A timestamp alone never places an item earlier.
+- **Authorship boundary.** Each of these starts Q₀: the first declaration, a program draft (committed or not), translating any clinical condition, editing a template to represent the source, or the first compiler run on such a program. These do not: reading the guide, unrelated examples, learning syntax, preparing cases, writing predictions. The ban on AI and implementation-agent translation is unchanged.
+- **Independence status:**
+  - `verified`: git order, disclosure and facilitator record all agree.
+  - `not-independent`: disclosed or observed earlier authorship, even when the git order looks correct.
+  - `unverified`: evidence missing or contradictory.
+
+  Only `verified` supports a claim of original independent accuracy. No invasive monitoring is required: a signed disclosure plus the facilitator's record is enough.
+- **Multiple drafts.** The author designates exactly one baseline and locks it before Q₀. Drafts keep their provenance and add no observations. A second baseline, a baseline locked at or after Q₀, or a non-baseline item placed in the original track is refused or detected. Drafts need no owner approval.
+- **Identity and binding.**
+  - An original item's identity is `(baseline fingerprint, case ID, target ID)`, immutable.
+  - A revision records its ID, predecessor, category, reason, program and case versions, binding revision, `resultsObserved`, and `originalEligible = false`.
+  - The original track binds exactly the baseline items. It may be re-bound to corrected programs but never gains, loses or substitutes an item.
+  - The revised track holds the revisions, and its runs are labelled exploratory.
+  - Neither track reaches the executor (§ 4.4 is unchanged).
+- **Measures**, reported separately:
+  1. Original independent agreement on the first execution, fixed once observed.
+  2. After-correction agreement, one series per program revision.
+  3. Revised-expectation agreement.
+  4. Execution history.
+
+  The denominator of measures 1 and 2 is every baseline item. Unsupported, incomplete, failed, withdrawn, remapped or unverified items stay in it with an explicit status and reason, and are never matches. D-AV-08 keeps the rest of the scoring policy but cannot remove an item.
+
+### Worked examples (specification evidence; no execution, no human observation)
+
+The full table is in SPEC § 6.10. Summary:
+- Drafts P1 (k1 True) and P2 (k1 False); baseline L: k1 = False, k2 = Unknown{Missing}.
+- Program v1 written (Q₀); P3 (category B) sets k1 = True.
+- E1 (X₀): k1 True, k2 Unknown{Missing}.
+- P4 (category C) sets k2 = False.
+- Program v2; E2: k1 False, k2 False.
+
+| Measure | Result |
+|---|---|
+| 1. Original independent (E1 vs L) | 1/2: k1 mismatch, k2 match. Fixed |
+| 2. After correction (E2 vs L) | 1/2 |
+| 3. Revised: E1 vs P3 | k1 match |
+| 3. Revised: E2 vs P3/P4 | k1 mismatch, k2 match |
+
+**Contrasting example.** At E1, revision P3 passes k1 in the revised track, yet measure 1 stays 1/2 and the k1 mismatch remains visible.
+
+**R1 counterexample under the rule.** P1 (True) is the baseline. P2 (False) is category B. The original track uses P1, and the revised track P2.
+
+### Acceptance cases
+
+New cases (88 → 106):
+
+| # | Requested coverage | Case (owner) |
+|---|---|---|
+| 1 | Single prediction before authorship | AVC-C17 (B9) |
+| 2 | Drafts, then a locked baseline | AVC-C18 (B9) |
+| 3 | Changed after the first draft, before execution | AVC-C19 (B9) |
+| 4 | Changed after compiler feedback | AVC-C20 (B9) |
+| 5 | Changed after an observed outcome | AVC-C21 (B9) |
+| 6 | Baseline replacement | AVC-C22 (B9, fault) |
+| 7 | Program correction with an unchanged baseline | AVC-C13 (reworded) |
+| 8 | Revision turns a mismatch into a match | AVC-C24 (B9, contrasting) |
+| 9 | Case removed or remapped | AVC-C25 (B9) |
+| 10 | Same target ID | AVC-C26 (B9) |
+| 11 | Baseline committed after disclosed earlier authorship | AVC-C27 (B9) and AVC-H09 (D2, human) |
+| 12 | Missing or contradictory evidence | AVC-C28 (B9) |
+| 13 | Exploratory run of a category B revision | AVC-C29 (B9) |
+| 14 | Re-binding to a corrected program | AVC-C23 (B9) |
+| 15 | Revised item counted as original | AVC-C30 (B9, fault: negative control) |
+
+Specification cases: AVC-C31 (A3 formats and a worked example per category) and AVC-C32 (A4 measures, denominator, contrasting example). Human case: AVC-H10 (D4, separate measures). Reworded: AVC-C14 (category C), AVC-H02 (lock before Q₀), AVC-H03 (revision categories). SPEC § 10 traceability rows R-TEST-1, R-TEST-6, R-TRIAL-2 and R-IND-5 are extended.
+
+### Prompt ownership
+
+| Prompt | Repair 2 change |
+|---|---|
+| AV-A3 | Formats for designation, drafts, categories, revision identity, disclosure and facilitator records (C31) |
+| AV-A4 | Original vs revised tracks, the four measures, fixed denominator (C32); scoring stays D-AV-08 |
+| AV-B9 | Classification, independence status, tracks, measures (C17–C30); faults C22 and C30 |
+| AV-D1 | Authorship boundary in participant instructions; disclosure and facilitator forms |
+| AV-D2 | Drafts, lock before Q₀, category B recording, disclosure and facilitator record (H09) |
+| AV-D3 | Revision categories; category B runs labelled exploratory |
+| AV-D4 | Four measures reported separately (H10) |
+| AV-D5 | Discrepancies tagged by measure; discrepancies resolved by revision stay listed |
+| AV-C1, AV-C4 | Guide teaches the lock before authorship; page shows both tracks |
+| Also aligned | SPEC §§ 4.1, 4.3, 6.7, 6.9; EXECUTE § 4.3; ROADMAP diagram |
+
+No new slice, no roadmap or dependency change, and no change to DECISIONS. D-AV-03 stays physical formats only; D-AV-08 keeps scoring beyond the fixed denominator.
+
+### Verification (Repair 2)
+
+| Check | Result |
+|---|---|
+| `check-pack.py --planning` | PASS, "resubmission after 2 review round(s)" |
+| `check-pack.py` (full; merge-base = `6a7be52`) | PASS |
+| `check-pack.py --self-test` | 164 passed, 0 failed (baseline set unchanged; no checker change) |
+| `--next` | REVIEW AV-PLAN (REVIEW.md § 7) |
+| Links and anchors | PASS (in the checker). A SPEC link into this artifact was replaced by plain text, because self-test fixtures stub the artifact |
+| `git diff --check`, trailing-whitespace scan | clean |
+| `reviews/AV-PLAN.md` vs `4911c0ba` | byte-identical |
+| Branch diff vs `6a7be52` | confined to the pack |
+| Clean-checkout reproduction | see the commit description |
+| Semantic coverage | the worked examples above, not automated tests |
+
+**Regression.**
+- F1 to F5 and O1 to O2 resolutions are untouched: § 4.4 executor inputs, native convergence B10, both schedules (self-test), lifecycle and reopening (self-test), fail-closed scope (self-test), human gates, A0 requiring only AV-PLAN.
+- No decision status, gate or text changed.
+
+**Limitations.**
+- Independence rests on recorded order plus honest disclosure. Git cannot prove that no draft existed elsewhere, so such cases are `not-independent` or `unverified`, never silently counted.
+- The examples are planning evidence. The rule is enforced only once A3, A4 and B9 are implemented and reviewed.

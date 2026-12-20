@@ -8,7 +8,7 @@ Read [EXECUTE.md](../EXECUTE.md) first. It is part of this prompt.
 - **External gates:** none
 - **Decisions gating this slice:** none
 - **Decisions settled here:** none
-- **Cases owned:** AVC-C02, AVC-C03, AVC-C04, AVC-C05, AVC-C06, AVC-C07, AVC-C09, AVC-C10, AVC-C13, AVC-C14, AVC-C15, AVC-C16, AVC-I03
+- **Cases owned:** AVC-C02, AVC-C03, AVC-C04, AVC-C05, AVC-C06, AVC-C07, AVC-C09, AVC-C10, AVC-C13, AVC-C14, AVC-C15, AVC-C16, AVC-I03, AVC-C17, AVC-C18, AVC-C19, AVC-C20, AVC-C21, AVC-C22, AVC-C23, AVC-C24, AVC-C25, AVC-C26, AVC-C27, AVC-C28, AVC-C29, AVC-C30
 
 ## Objective
 
@@ -44,11 +44,12 @@ D-AV-03 (formats, as approved), D-AV-08; R-TEST-1, R-TEST-5; R-IND-2, R-IND-5; R
 2. Create a binding: direct ID matches plus author-written explicit mappings; record source, prediction, case, program and configuration fingerprints; fingerprint the binding. Handle every situation in the SPEC § 6.8 table with its stated outcome.
 3. Refuse execution unless a valid commitment and a binding for exactly the program, cases and configuration exist (AVC-C15). Invoke B6 with execution inputs only.
 4. Compare via B7 using the binding; render via B8; attach submission provenance (source fingerprint, prediction and binding fingerprints, comparison policy) to the report. The source fingerprint is attached here, not by the executor.
+4a. Eligibility per [SPEC.md § 6.10](../SPEC.md#610-prediction-eligibility-and-accuracy-accounting) (Repair 2): classify every expectation item as draft or category A, B or C by the placement rule (earliest category with complete, uncontradicted evidence, else the later one; never by timestamp alone); derive the baseline independence status from ordering evidence, disclosure and facilitator records; keep original and revised binding tracks; report the four measures separately with the fixed denominator (AVC-C17–C30).
 5. Revisions per SPEC § 6.9: link predecessors, mark stale results, retain earlier reports, record revision kinds, exclude post-execution expectation corrections from original-prediction accuracy.
 
 ## Expected behavior
 
-The author can commit predictions with no program, write the program later, bind, and run; nothing in the binding or source can alter an actual result, and nothing after execution can silently change what was predicted.
+The author can lock a baseline before authorship, write the program later, revise expectations in a separate track, bind, and run; original independent accuracy always uses the baseline only; nothing in the binding or source can alter an actual result, and nothing after execution can silently change what was predicted.
 
 ## Positive controls
 
@@ -60,7 +61,7 @@ AVC-C05, C06, C07, C09, C10, C14, C15, C16, I03, each with its distinct report l
 
 ## Fault injection
 
-A binder that rewrites one expected value (AVC-C04 must fail); a binder that drops an unbound expectation (AVC-C07 must fail); a pipeline that executes without a binding (AVC-C15 must fail); a report assembler that reads the source into actual results (AVC-I03 byte-equality must fail). Revert each.
+A binder that rewrites one expected value (AVC-C04 must fail); a binder that drops an unbound expectation (AVC-C07 must fail); a pipeline that executes without a binding (AVC-C15 must fail); a report assembler that reads the source into actual results (AVC-I03 byte-equality must fail); a report variant counting a category B or C item in measure 1 (AVC-C30 must fail); a binder accepting a replacement baseline after Q₀ (AVC-C22 must fail). Revert each.
 
 ## Regression
 
@@ -68,7 +69,7 @@ A binder that rewrites one expected value (AVC-C04 must fail); a binder that dro
 
 ## Acceptance cases
 
-AVC-C02, AVC-C03, AVC-C04, AVC-C05, AVC-C06, AVC-C07, AVC-C09, AVC-C10, AVC-C13, AVC-C14, AVC-C15, AVC-C16, AVC-I03.
+AVC-C02, AVC-C03, AVC-C04, AVC-C05, AVC-C06, AVC-C07, AVC-C09, AVC-C10, AVC-C13, AVC-C14, AVC-C15, AVC-C16, AVC-I03, AVC-C17, AVC-C18, AVC-C19, AVC-C20, AVC-C21, AVC-C22, AVC-C23, AVC-C24, AVC-C25, AVC-C26, AVC-C27, AVC-C28, AVC-C29, AVC-C30.
 
 ## Verification
 

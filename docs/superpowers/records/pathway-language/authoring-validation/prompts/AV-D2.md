@@ -8,7 +8,7 @@ Read [EXECUTE.md](../EXECUTE.md) first. It is part of this prompt.
 - **External gates:** none
 - **Decisions gating this slice:** D-AV-07 (start)
 - **Decisions settled here:** none
-- **Cases owned:** AVC-H02, AVC-H05
+- **Cases owned:** AVC-H02, AVC-H05, AVC-H09
 
 ## Objective
 
@@ -40,7 +40,8 @@ D-AV-07 (start gate); OD-9; R-TRIAL-2, R-TRIAL-3.
 
 ## Required work
 
-1. Prediction commitment (stage 1) committed with fingerprint before any PPL file exists; submission binding (stage 2) before any execution (AVC-H02).
+1. The author may save prediction drafts, then designates and locks one baseline before beginning PPL authorship (Q₀ as defined in [SPEC.md § 6.10](../SPEC.md#610-prediction-eligibility-and-accuracy-accounting)); submission binding (stage 2) before any execution (AVC-H02). Predictions changed after Q₀ are recorded as category B revisions, never as the baseline.
+1a. Disclosure of any PPL authorship for this source before the lock, and a facilitator record of whether the lock preceded program work (AVC-H09).
 2. Disclosure of prior exposure and any assistance (AVC-H05).
 3. Facilitator log of time and questions asked, and the answers (which must not be about meaning).
 
@@ -54,7 +55,7 @@ Git ancestry and fingerprints show the commitment precedes the first program com
 
 ## Negative controls
 
-Any execution before the expectations commit is recorded as a protocol deviation.
+Any execution before the binding, or any baseline locked after Q₀, is recorded as a protocol deviation; the independence status is then `not-independent` or `unverified`, never `verified`.
 
 ## Fault injection
 
@@ -66,7 +67,7 @@ None.
 
 ## Acceptance cases
 
-AVC-H02, AVC-H05.
+AVC-H02, AVC-H05, AVC-H09.
 
 ## Verification
 

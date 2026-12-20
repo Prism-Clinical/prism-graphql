@@ -42,7 +42,7 @@ D-AV-02, D-AV-10 (start gates); R-UI-4; R-SEM-4.
 
 1. Tutorial from a short English plan to a compiled program and a passing test.
 2. Reference: every production, with syntax, meaning, an example and common diagnostics.
-3. Cases and predictions: how to commit predictions from the source before writing PPL (stage 1), how to bind them to the program (stage 2, explicit mappings), scopes, revisions, and how to read a report.
+3. Cases and predictions: how to draft predictions and lock the baseline before beginning PPL authorship ([SPEC.md § 6.10](../SPEC.md#610-prediction-eligibility-and-accuracy-accounting)), how to bind them to the program (stage 2, explicit mappings), scopes, revisions, and how to read a report.
 4. Limitations from A6 in author terms.
 5. Diagnostic catalogue: each code, what it means, how to fix it.
 6. Script test compiling every example (or checking its documented diagnostic).

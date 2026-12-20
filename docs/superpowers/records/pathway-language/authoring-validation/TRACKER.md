@@ -2,7 +2,7 @@
 
 The only status list for this workstream. Baseline `6a7be52c51899d0399cdef2a0675f2d4e94e76ee` ([README.md § Baseline](README.md#baseline)). It does not change PAL, Composition, merge-readiness, clinical-review or C3 status.
 
-**Planning package:** `in-progress` (repair 2 of [re-review 1](reviews/AV-PLAN.md), R1; row `AV-PLAN`). A0 becomes `ready` only when an independent reviewer accepts the plan.
+**Planning package:** `in-review` (repair 2 submitted for re-review of [re-review 1](reviews/AV-PLAN.md), R1; row `AV-PLAN`). A0 becomes `ready` only when an independent reviewer accepts the plan.
 
 ## Slices
 
@@ -10,7 +10,7 @@ The only status list for this workstream. Baseline `6a7be52c51899d0399cdef2a0675
 
 | ID | Slice | Kind | Requires | External gates | State | Evidence |
 |---|---|---|---|---|---|---|
-| AV-PLAN | [Planning package](README.md) | planning | — | — | in-progress | [artifact](artifacts/AV-PLAN.md), [review](reviews/AV-PLAN.md) |
+| AV-PLAN | [Planning package](README.md) | planning | — | — | in-review | [artifact](artifacts/AV-PLAN.md), [review](reviews/AV-PLAN.md) |
 | AV-A0 | [Capability inventory and architectural boundaries](prompts/AV-A0.md) | discovery | AV-PLAN | — | queued | — |
 | AV-A1 | [Authoring principles and representative examples](prompts/AV-A1.md) | specification | AV-A0 | — | queued | — |
 | AV-A2a | [Lexical and grammar specification](prompts/AV-A2a.md) | specification | AV-A1 | — | queued | — |
@@ -103,3 +103,4 @@ Format: `- YYYY-MM-DD <ID>: <from> → <to> — <note>`. Append only.
 
 - 2026-12-20 AV-PLAN: in-review → changes-requested — re-review 1 at bcf6f67, R1 prediction revision timing. A0 remains queued.
 - 2026-12-20 AV-PLAN: changes-requested → in-progress — repair 2 claimed for re-review 1 (4911c0ba, R1) on feat/ppl-authoring-validation-workstream at 4911c0bac6bb7a006218da5d08525aff2de1d51a
+- 2026-12-20 AV-PLAN: in-progress → in-review — repair 2 submitted (R1: prediction eligibility rule SPEC §6.10, cases AVC-C17–C32, H09, H10; A0 and all slices remain queued)

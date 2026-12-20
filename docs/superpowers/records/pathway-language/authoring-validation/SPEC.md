@@ -94,7 +94,7 @@ A second evaluator; new evaluation semantics; temporal, sequential, choice, over
 | A | Original care-plan source (English or other document) | Author | **No.** Stored and fingerprinted for traceability only. Never parsed into rules |
 | B | Native PPL program | Author | Yes |
 | C | Synthetic case collection | Author (optionally a second reviewer) | Yes |
-| D | Prediction commitment: expected outcomes with citations and rationale, keyed by author-chosen case and target IDs ([§ 6.7](#67-prediction-commitment-stage-1)) | Author, before the program exists | **No** |
+| D | Prediction commitment: expected outcomes with citations and rationale, keyed by author-chosen case and target IDs ([§ 6.7](#67-prediction-commitment-stage-1)) | Author; the designated baseline is locked before PPL authorship begins (§ 6.10) | **No** |
 | D′ | Submission binding: D, C, A and B tied by fingerprint, plus target→declaration mappings ([§ 6.8](#68-submission-binding-stage-2)) | Author (explicit mappings) and binder (direct matches), before execution | **No** |
 | E | Actual outcomes | Compiler + evaluator only | — |
 | F | Comparison report | Deterministic comparator over D′ and E; assembled with A's fingerprint by the submission step (AV-B9) | — |
@@ -116,7 +116,7 @@ The same person writing B and D can encode one misunderstanding in both, and eve
 | Control | Value | Limitation |
 |---|---|---|
 | Source-first expectations: D is derived from A (with line citations) before B is written | Ties predictions to the plan rather than to the program | Same author still interprets A |
-| Predictions committed before execution (git commit or UI lock with fingerprint) | Prevents post-hoc fitting to actuals | Does not detect a shared misreading |
+| Original baseline locked before PPL authorship begins ([§ 6.10](#610-prediction-eligibility-and-accuracy-accounting)); later revisions kept but never counted as original | Prevents fitting predictions to the program or to actuals | Does not detect a shared misreading; cannot prove no earlier private draft (disclosure covers that) |
 | Independent review of a sample of A→D mappings by a second clinician | Detects misreadings of A | Sample only; reviewer availability (D-AV-07) |
 | Unseen care plan for the trial | Tests the language on content it was not shaped for | One plan is a small sample |
 | Boundary and counterexample cases (each condition flipped once) | Exposes conditions that never affect outcomes | Author chooses the boundaries |
@@ -165,12 +165,12 @@ A3 and A4 specify formats. They must satisfy:
 
 ### 6.7 Prediction commitment (stage 1)
 
-Added by Repair 1 (F1). The author commits predictions **before the PPL program exists**.
+Added by Repair 1 (F1); timing rule restated by Repair 2 (R1). The author may save working drafts of predictions. One commitment is explicitly designated and locked as the **original baseline before PPL authorship begins** ([§ 6.10](#610-prediction-eligibility-and-accuracy-accounting) defines the authorship boundary). Only that baseline supplies original independent predictions.
 
 - **Contents.** Source A (or its fingerprint and a manifest), the case collection C, expected outcomes per case and target, source citations and rationale, author-chosen case IDs and author-chosen target IDs (the names the author intends to give declarations, e.g. `finding:thyroid-storm-risk`).
 - **Forbidden content.** No program, compiled package, program fingerprint, actual result, or compiler- or runtime-generated identifier. A commitment that contains or requires one is invalid (AVC-C01).
-- **Commitment evidence.** A content fingerprint over the canonical commitment (RFC 8785 + SHA-256), a format version, and ordering evidence that it existed before the program: a git commit containing the commitment whose ancestry precedes the first commit containing the program, or an equivalent append-only lock record (D-AV-03 chooses). A timestamp alone is never proof of order.
-- **Immutability.** A committed prediction is never edited. Changes are new prediction revisions ([§ 6.9](#69-revisions)).
+- **Commitment evidence.** A content fingerprint over the canonical commitment (RFC 8785 + SHA-256), a format version, and ordering evidence that the baseline was locked before PPL authorship began: a git commit containing the commitment whose ancestry precedes the first commit containing a program for the source, or an equivalent append-only lock record (D-AV-03 chooses), together with the author disclosure and facilitator record of § 6.10. A timestamp alone is never proof of order.
+- **Immutability.** A committed prediction is never edited. Changes are new prediction revisions ([§ 6.9](#69-revisions)) classified by § 6.10; once authorship has begun, no revision can become, replace or redirect the original baseline.
 
 ### 6.8 Submission binding (stage 2)
 
@@ -203,14 +203,120 @@ Made after the program exists and **before any case is executed**. It never modi
 |---|---|---|---|
 | Source revision | A | Provenance only; earlier reports keep their source fingerprint and are marked superseded for the new source | — |
 | Case revision | C | Affected cases re-bound and re-executed | Original predictions for unchanged cases still count |
-| Prediction revision | D, made before execution | New commitment; old one kept | Yes (it is still pre-execution) |
-| Expectation correction after execution | D, made after seeing actuals | Recorded with its kind: *expectation correction* or *changed interpretation* | **No**: disclosed and excluded (AVC-C14) |
-| Program correction | B | New binding and execution; the original failing report is retained (AVC-C13) | Original predictions still count against the new program |
+| Pre-authorship draft | D, before the baseline lock | Draft retained with provenance where recorded; never compared as original | Only the designated baseline counts (AVC-C18) |
+| Post-authorship, pre-execution revision (category B) | D, after PPL authorship began, before any result was observed | New revision linked to its predecessor; may be bound in the revised track | **No** (AVC-C19, AVC-C20) |
+| Post-execution revision (category C): *expectation correction* or *changed interpretation* | D, after a result was observed | Recorded with kind and reason; may be bound in the revised track | **No**: disclosed and excluded (AVC-C14, AVC-C21) |
+| Program correction | B | New binding and execution; the original failing report is retained (AVC-C13, AVC-C23) | The original baseline is compared again, as the separate *after-correction* measure; the first-execution measure never changes |
 | Binding revision (mapping change) | D′ | Earlier results stale, retained (AVC-C10) | Disclosed |
 | Execution revision | Re-run with identical inputs | Must be byte-identical; a difference is an engine defect | — |
 | Report revision | Rendering only | Same comparison outcomes | — |
 
 Every revision links to its predecessor. D-AV-03 settles the physical formats; the logical guarantees above are fixed by this specification and are not owner options.
+
+*Repair 2 (R1) supersedes the Repair 1 row "Prediction revision — D, made before execution — counted: Yes".* That row let a prediction changed after the program was written count as original (counterexample P1 → Q → P2 → B → E in `artifacts/AV-PLAN.md` § Repair 2).
+
+### 6.10 Prediction eligibility and accuracy accounting
+
+Added by Repair 2 (R1). This section is the single authoritative rule. Where §§ 6.7–6.9, CASES or a prompt seem to differ, this section governs.
+
+**Boundary events** for one trial care plan (one source A):
+
+- **Q₀, start of PPL authorship.** The earliest of:
+  - the first PPL declaration written for this source;
+  - creating a program draft for it, committed or not;
+  - translating any clinical condition of it into PPL;
+  - editing an existing program or template to represent it;
+  - the first compiler run on such a program.
+
+  Not authorship: reading the published guide, studying unrelated examples or the guide's examples, learning syntax, preparing synthetic case data, writing predictions.
+- **X₀, first observed result.** The earliest moment the author could see any case evaluation result (actual outcome or comparison) for any program written for this source. Compiler diagnostics are not results.
+
+**Revision categories.** Each expectation item (case ID × target ID) in any prediction set has exactly one category.
+
+| Category | Definition | Bound in | Counts toward original independent accuracy |
+|---|---|---|---|
+| **Draft** | Saved before the baseline lock and not designated | Not bound | No: retained with provenance where recorded; adds no observation |
+| **A. Original independent prediction** | In the one commitment designated `baseline` and locked before Q₀, derived from A and C | Original track | **Yes**, only if the baseline's independence status is `verified` |
+| **B. Post-authorship, pre-execution revision** | Created or changed at or after Q₀ and before X₀ | Revised track | **No** |
+| **C. Post-execution revision** | Created or changed at or after X₀; records its reason (*expectation correction* or *changed interpretation*) | Revised track | **No** |
+
+**Placement rule.** Everyone, whether author, facilitator, implementation agent or reviewer, places an item using recorded evidence only:
+
+- git ancestry of the commit introducing the item, relative to the first commit containing a program for this source and to the first execution record;
+- the binding and execution records;
+- the author's disclosure;
+- the facilitator's record.
+
+An item is placed in the **earliest category whose ordering evidence is complete and uncontradicted. Otherwise it goes in the later category.** A timestamp alone never places an item earlier.
+
+**Baseline designation.**
+- The author designates exactly one commitment `designation: baseline` and locks it: a commit, or an append-only lock record per D-AV-03, before Q₀.
+- Earlier drafts keep their provenance but are not observations.
+- Two baselines, or a baseline designated or locked at or after Q₀, are refused for the original track (AVC-C22).
+- The baseline is identified by its fingerprint and can never be replaced for the original exercise.
+- No owner or reviewer approves individual drafts.
+
+**Independence status** of the baseline, decided by the placement rule:
+
+| Status | When | Effect |
+|---|---|---|
+| `verified` | Git ancestry puts the lock before every recorded program artifact for this source, the author's disclosure states no earlier authorship (§ Q₀ list), and the facilitator record (where a facilitator was present) is consistent | Category A items count |
+| `not-independent` | The disclosure or facilitator record shows authorship before the lock, even if git order looks correct (AVC-C27) | No original independent accuracy is claimed; items are reported as category B |
+| `unverified` | Ordering evidence missing or contradictory (AVC-C28) | No original independent accuracy is claimed; reported as `unverified independence` |
+
+Git ancestry orders recorded artifacts only. It cannot prove that no draft existed elsewhere. Disclosure and facilitator evidence are therefore required, proportionately: the author signs the disclosure; the facilitator records whether the lock happened before program work in the session. No screen, keystroke or device monitoring is required. The prohibition on AI or implementation-agent translation (D2) is unchanged.
+
+**Identities.**
+
+| Item | Identity |
+|---|---|
+| Original prediction | `(baseline fingerprint, case ID, target ID)`, immutable |
+| Revision | Revision ID; predecessor; category; reason; applicable program and case versions; binding revision; `resultsObserved` (true for C); `originalEligible` = false always |
+
+A revision with the same case and target IDs as an original item is a different identity and never overwrites it (AVC-C26).
+
+**Binding tracks.**
+- The **original track** binds exactly the baseline items. It can be re-bound to a corrected program (AVC-C23), but it can never gain, lose or substitute an item.
+- The **revised track** binds the latest revisions. Its runs are exploratory and labelled so (AVC-C29).
+- Both tracks feed the same executor inputs. Predictions and bindings never reach the executor (§ 4.4).
+
+**Measures**, always reported separately and never merged:
+
+1. **Original independent agreement:** baseline items against the first execution of the first bound program. Fixed once observed.
+2. **After-correction agreement:** baseline items against each later program revision, one series per revision. It never overwrites measure 1 (AVC-C13).
+3. **Revised-expectation agreement:** revised-track items against each run.
+4. **Execution history:** first-execution results and all later results, per program revision.
+
+**Denominator.**
+- Measures 1 and 2 have a fixed denominator: every baseline item.
+- An item that is unsupported, incomplete, failed, not evaluated, withdrawn (its case later removed), remapped (binding changed) or under unverified independence stays in the denominator. It carries its explicit status and reason, and it is never a match (AVC-C25).
+- D-AV-08 may define derived ratios or presentation. It cannot remove a baseline item or count a non-match as a match.
+- A comparator or report variant that counts any category B or C item in measure 1 or 2 is a defect (AVC-C30).
+
+**Worked example (specification evidence, not an execution).** Cases `k1` and `k2`; target `finding:storm-risk`.
+
+| Event | Content |
+|---|---|
+| P1, P2 (drafts) | k1: True, then False |
+| L (baseline lock, before Q₀) | Baseline: k1 = False, k2 = Unknown{Missing}. P1 and P2 stay drafts |
+| Q (program v1, Q₀) | Program written |
+| P3 (category B) | After Q and before any run: k1 changed to True |
+| B1 | Original track = baseline items; revised track = P3 |
+| E1 (X₀, program v1) | Actual: k1 = True, k2 = Unknown{Missing} |
+| P4 (category C, *changed interpretation*) | k2 changed to False |
+| Q′ (program v2) | Program corrected |
+| E2 (program v2) | Actual: k1 = False, k2 = False |
+
+| Measure | k1 | k2 | Result |
+|---|---|---|---|
+| 1. Original independent, first execution (E1 vs L) | mismatch (False vs True) | match | 1/2 |
+| 2. After correction (E2 vs L) | match | mismatch (Unknown vs False) | 1/2; measure 1 still 1/2 |
+| 3. Revised: E1 vs P3/k1 | match | — | revised only |
+| 3. Revised: E2 vs P3/k1, P4/k2 | mismatch | match | revised only |
+
+**Contrasting example.** At E1, revision P3 makes k1 pass in the revised track. Measure 1 remains 1/2, the k1 mismatch stays visible, and P3 is labelled category B.
+
+**R1 counterexample under this rule.** P1 (True) is locked as baseline. Q is written. P2 (False) is category B. B binds P1 in the original track and P2 in the revised track. E follows. Original accuracy uses P1 only.
 
 ## 7. Testing UI scope
 
@@ -254,12 +360,12 @@ Added by Repair 1 (O2). Every requirement in §§ 2 and 4.2 has owning slices an
 | R-SEM-6 | AV-B1b | AVC-L03 |
 | R-SEM-7 | AV-B1c | AVC-L08 |
 | R-SEM-8 | AV-B2, AV-B4b | AVC-L05, AVC-S06 |
-| R-TEST-1 | AV-A3, AV-B9 | AVC-P03, AVC-C02 |
+| R-TEST-1 | AV-A3, AV-B9 | AVC-P03, AVC-C02, AVC-C31 |
 | R-TEST-2 | AV-B6 | AVC-I01, AVC-I04, AVC-C11 |
 | R-TEST-3 | AV-B7 | AVC-I10 |
 | R-TEST-4 | AV-B7 | AVC-I05, AVC-I06, AVC-C08 |
 | R-TEST-5 | AV-B7, AV-B9 | AVC-I12, AVC-C16 |
-| R-TEST-6 | AV-A4, AV-C4 | AVC-P04, AVC-X02 |
+| R-TEST-6 | AV-A4, AV-C4 | AVC-P04, AVC-X02, AVC-C32 |
 | R-TEST-7 | AV-B7 | AVC-U01, AVC-R02 |
 | R-TEST-8 | AV-B6, AV-B7 | AVC-I13, AVC-I10 |
 | R-UI-1 | AV-C2b, AV-C3, AV-C4 | AVC-X07, AVC-X10, AVC-X03 |
@@ -267,11 +373,11 @@ Added by Repair 1 (O2). Every requirement in §§ 2 and 4.2 has owning slices an
 | R-UI-3 | AV-C2a, AV-C2b | AVC-X08, AVC-X09, AVC-X07 |
 | R-UI-4 | AV-C1 | AVC-P08 |
 | R-TRIAL-1 | AV-D1 | AVC-H06 |
-| R-TRIAL-2 | AV-D2, AV-D3, AV-B9 | AVC-H02, AVC-H03, AVC-C13, AVC-C15 |
+| R-TRIAL-2 | AV-D2, AV-D3, AV-B9, AV-D4 | AVC-H02, AVC-H03, AVC-C13, AVC-C15, AVC-C17, AVC-C19, AVC-C21, AVC-H09, AVC-H10 |
 | R-TRIAL-3 | AV-D2, AV-D3, AV-D5 | AVC-H05, AVC-H01, AVC-H07 |
 | R-IND-1 | AV-B6 | AVC-I01, AVC-I04, AVC-C11 |
 | R-IND-2 | AV-B6, AV-B9 | AVC-C12, AVC-I03 |
 | R-IND-3 | AV-B3 | AVC-L13 |
 | R-IND-4 | AV-B7 | AVC-I11 |
-| R-IND-5 | AV-B9 | AVC-C13, AVC-C14, AVC-C10 |
+| R-IND-5 | AV-B9 | AVC-C13, AVC-C14, AVC-C10, AVC-C22, AVC-C26, AVC-C30 |
 | R-IND-6 | AV-D5 | AVC-H07 |

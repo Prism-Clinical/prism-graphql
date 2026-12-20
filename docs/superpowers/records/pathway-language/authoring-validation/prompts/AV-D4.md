@@ -8,7 +8,7 @@ Read [EXECUTE.md](../EXECUTE.md) first. It is part of this prompt.
 - **External gates:** none
 - **Decisions gating this slice:** none
 - **Decisions settled here:** none
-- **Cases owned:** AVC-H04
+- **Cases owned:** AVC-H04, AVC-H10
 
 ## Objective
 
@@ -43,7 +43,7 @@ R-IND-6; R-TRIAL-3.
 1. Per case: author's judgment (matches intent / does not / unsure), with reason.
 2. Unsupported requirements and authoring difficulties in the author's words (AVC-H04).
 3. Note where the report or guide was confusing.
-4. Keep original-prediction outcomes separate from outcomes under revised expectations; every post-execution expectation correction is listed with its revision kind (SPEC § 6.9) and excluded from original-prediction accuracy.
+4. Report the four measures of [SPEC.md § 6.10](../SPEC.md#610-prediction-eligibility-and-accuracy-accounting) separately (AVC-H10): original independent agreement, after-correction agreement, revised-expectation agreement, execution history; fixed denominator; every non-scored item with status and reason; category B and C revisions listed and excluded from original independent accuracy; if independence is not `verified`, state that no original independent accuracy is claimed.
 
 ## Expected behavior
 
@@ -67,7 +67,7 @@ None.
 
 ## Acceptance cases
 
-AVC-H04.
+AVC-H04, AVC-H10.
 
 ## Verification
 

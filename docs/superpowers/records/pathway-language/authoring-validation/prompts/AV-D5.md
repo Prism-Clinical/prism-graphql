@@ -40,7 +40,7 @@ R-IND-6.
 
 ## Required work
 
-1. Table: discrepancy, evidence, author classification, engineering facts, priority (AVC-H07).
+1. Table: discrepancy, evidence, the measure it belongs to (original, after-correction or revised, [SPEC.md § 6.10](../SPEC.md#610-prediction-eligibility-and-accuracy-accounting)), author classification, engineering facts, priority (AVC-H07). A discrepancy resolved only by a category B or C revision stays listed under the original measure.
 2. For each engine defect: minimal reproduction, and the slice that should be reopened.
 3. For each language limitation: link to A6 status (gap-recorded or new).
 

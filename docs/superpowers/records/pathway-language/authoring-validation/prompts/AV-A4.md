@@ -8,7 +8,7 @@ Read [EXECUTE.md](../EXECUTE.md) first. It is part of this prompt.
 - **External gates:** none
 - **Decisions gating this slice:** none
 - **Decisions settled here:** D-AV-08
-- **Cases owned:** AVC-P04
+- **Cases owned:** AVC-P04, AVC-C32
 
 ## Objective
 
@@ -45,6 +45,7 @@ R-TEST-2…R-TEST-8; R-IND-1…R-IND-5. Settles (proposes) D-AV-08. Uses D-AV-03
 3. **Comparison policy v1** with a version ID, in a form B7 can implement literally.
 3a. **Execution independence** (SPEC § 4.4): the execution fingerprint covers execution inputs only; the executor API admits no source, prediction, binding, comparison or review input.
 3b. **Submission pipeline** (owned by AV-B9): commitment check → binding → execution → comparison → report assembly with submission provenance; refusal when commitments are missing; revision kinds and their effect on original-prediction accuracy (SPEC § 6.9).
+3c. **Original versus revised accounting** per [SPEC.md § 6.10](../SPEC.md#610-prediction-eligibility-and-accuracy-accounting): original and revised binding tracks; the four separate measures; fixed denominator with explicit status and reason for every non-scored item; worked example where a revised expectation passes but measure 1 does not improve (AVC-C32). Scoring ratios beyond this remain D-AV-08.
 4. Worked examples for AVC-P04 (six), with report lines.
 5. Determinism requirements: canonical serialization, no clock, no locale; Node 22 and 24 equal output.
 
@@ -70,7 +71,7 @@ None.
 
 ## Acceptance cases
 
-AVC-P04.
+AVC-P04, AVC-C32.
 
 ## Verification
 
