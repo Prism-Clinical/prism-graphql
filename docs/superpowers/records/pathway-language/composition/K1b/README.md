@@ -165,8 +165,8 @@ Each work item changes only its own files. The executor checks a submission with
 | | Planning (PLAN and its repairs) | Extraction (K1b.1–K1b.6, K1b.7 parts) | Consolidation (K1b.8) |
 |---|---|---|---|
 | Authorized inputs | D-K1b-1, D-K1b-2, the K1a artifact and review, the manifest, the classification, the pack | its source, the method-lock files, the K1a artifact and review, earlier accepted batches (a K1b.7 part also the earlier parts' artifacts and reviews) | all eight records files (read-only), every batch artifact and review, the manifest, the classification, the method-lock files |
-| May change | any file under `K1b/`; `artifacts/K1b/PLAN.md`; the top-level `TRACKER.md` (K1b row only), `DECISIONS.md`, `README.md`, `EXECUTE.md`, `REVIEW.md`, `SPEC.md`, `prompts/K1b.md`. In the batch tracker it may add rows that are `queued` with no evidence and change Requires cells, never another row's state or evidence | its records file, `artifacts/K1b/K1b.n.md`, its own batch row and log entry, `DECISIONS.md`. A K1b.7 part: the cumulative records file within §8.1.3, its own artifact, its own row, its own row of the [K1b.7 parts](TRACKER.md#k1b7-parts) ledger and its log entry | `artifacts/K1b.md`, `artifacts/K1/missing-information.md`, the K1b.8 row and parent row with log entries, `DECISIONS.md` |
-| Never | the method-lock files or table, records, reviews, `CASES.md`, the corpus | other batches' records or rows, the method lock, the inventory, the parent row, reviews. A K1b.7 part: the K1b.7 aggregate row and artifact, other parts' artifacts and ledger rows, and any earlier part's content beyond the declared additions of §8.1.3 | any records file (all eight are read-only), other batch rows, the method lock, the inventory, reviews |
+| May change | any file under `K1b/`; `artifacts/K1b/PLAN.md`; the top-level `TRACKER.md` (K1b row only), `DECISIONS.md`, `README.md`, `EXECUTE.md`, `REVIEW.md`, `SPEC.md`, `prompts/K1b.md`. In the batch tracker it may add rows that are `queued` with no evidence and change Requires cells, never another row's state or evidence | its records file, `artifacts/K1b/K1b.n.md`, its own batch row and log entry, `DECISIONS.md`. A K1b.7 part: the cumulative records file within §8.1.3 (and, in a repair of that part, later parts' relation targets by declared later-reference updates, §8.1.7), its own artifact, its own row, its own row of the [K1b.7 parts](TRACKER.md#k1b7-parts) ledger and its log entry | `artifacts/K1b.md`, `artifacts/K1/missing-information.md`, the K1b.8 row and parent row with log entries, `DECISIONS.md` |
+| Never | the method-lock files or table, records, reviews, `CASES.md`, the corpus | other batches' records or rows, the method lock, the inventory, the parent row, reviews. A K1b.7 part: the K1b.7 aggregate row and artifact, other parts' artifacts and ledger rows, any earlier part's content beyond the declared additions of §8.1.3, and any later part's content beyond declared later-reference updates | any records file (all eight are read-only), other batch rows, the method lock, the inventory, reviews |
 | Required in review | the planning record section for the round | completed: records and artifact; blocked: artifact with `## Blocker` | completed: both outputs; blocked: `artifacts/K1b.md` with `## Blocker` |
 | Verification | `check-batches.py`, `--self-test`, `--lifecycle`, `check-pack.py` and its `--self-test`, `--scope PLAN`, the K1a and protected-input checks | EXECUTE §6 with `--scope K1b.n` | EXECUTE §6 on all eight files with `--scope K1b.8` |
 | Review | REVIEW §6 | REVIEW §§1–5 | REVIEW §§1, 3–5 and "K1b.8 and the parent" |
@@ -221,7 +221,7 @@ Only the owner's decision approves the split. Once the owner approves, an indepe
 | [K1b.7d](prompts/K1b.7d.md) | 984–1428 | §6 delivery timing and intrapartum management, §7 postpartum care and long-term follow-up | `HDP-R610`–`HDP-R919` |
 | [K1b.7e](prompts/K1b.7e.md) | 1429–1678 | §8 coding reference, §9 references, conclusion; the source-wide reconciliation (§8.1.6) | `HDP-R920`–`HDP-R999` |
 
-Every top-level section opens with a three-line banner (rule, `SECTION n` title, rule). Each part after the first starts at the opening rule of its first section's banner, so each banner belongs to the section it opens. The ranges partition lines 1–1678 exactly once. The [K1b.7 parts](TRACKER.md#k1b7-parts) ledger in the tracker is the single source for ranges, record-ID blocks and region digests; `check-batches.py` checks the partition, the banner positions, the block order and every prompt against it. The source stays one inventory row and counts once in every corpus total.
+Every top-level section opens with a three-line banner (rule, `SECTION n` title, rule). Each part after the first starts at the opening rule of its first section's banner, so each banner belongs to the section it opens. The ranges partition lines 1–1678 exactly once. The [K1b.7 parts](TRACKER.md#k1b7-parts) ledger in the tracker is the single source for ranges, record-ID blocks and acceptance digests; `check-batches.py` checks the partition, the banner positions, the block order and every prompt against it. The source stays one inventory row and counts once in every corpus total.
 
 #### 8.1.2 Rows, states and acceptance
 
@@ -235,19 +235,40 @@ Every top-level section opens with a three-line banner (rule, `SECTION n` title,
 
 There is exactly one records file, `artifacts/K1/records/hypertensive-disorders-pregnancy-care-pathway.json`, in `k1-records/3` under PROTOCOL r3. K1b.7a creates it; each later part extends it.
 
-- **Region.** A part's region is the coverage segments and records that start in its line range, plus the groups with a member record there. Its **region SHA-256** is the SHA-256 of the canonical JSON of that region (`check-batches.py --digest <part>`).
+- **Document identity.** The file carries exactly: `schema` `k1-records/3`, `protocol` `PROTOCOL.md r3`, `idPrefix` `HDP`, `source.file` `hypertensive-disorders-pregnancy-care-pathway.txt` and `source.sha256` `43c31b56a4eaddd99e98852d9f7c78a99425ef8e8ad7c405d3ccfff87fdd807e`. The values come from the method lock and the inventory. Every record ID is `HDP-Rnnn`, every group ID `HDP-Gnn`, and every record's `source` names the same file and hash. `check-batches.py` enforces this (`identity:`) in every run: initial extraction, partial validation, the ordinary check, digests, repair and final acceptance. The accepted checker (`check-records.py`) and its r2 support are unchanged; identity is a pack rule for this file only.
+- **Region.** A part's region is the coverage segments and records that start in its line range, plus the groups with a member record there.
+- **Acceptance digest (the one authoritative digest).** A part's ledger value is the SHA-256 of the canonical JSON of `{identity, region}`, where identity is the five document-identity members above and region is the part's region. Two exact adjustments are made, and nothing else is normalized:
+  - each *authorized* declared earlier-part addition on the part's records (§8.1.3 change classes) is removed once;
+  - for the pre-update view only, each pending later-reference update (§8.1.7) is put back to its old target.
+
+  `check-batches.py --digest <part>` prints this value; the ordinary check, `--partial` and the review instructions use the same function. `--digest <part> --raw` prints the unadjusted `{identity, region}` digest, as a diagnostic only; it is never written to the ledger. An unauthorized change is never removed: it stays in the region, so the digest fails (`preserve:`) and the declaration is reported (`changes:`). Because identity is inside every digest, a header change between parts fails every recorded digest even when no region changed.
 - **Source order and IDs.** Each part appends coverage segments, groups and records for its own range only, after the earlier parts' content, in source order. Its record IDs come from its own block in the ledger. The schema allows gaps, so later parts never depend on earlier counts. Group IDs continue sequentially (`HDP-G01` upward, the next unused number); a group never spans parts.
 - **Change classes.**
 
   | Change to the file | Class | Authorized by | How the reviewer identifies it |
   |---|---|---|---|
-  | coverage, groups and records inside the part's own range and block | ordinary append | the part's review | `--partial` and the part's region digest |
-  | adding a relation, or the pattern it implies, to an earlier part's record, to complete a recorded cross-part dependency whose correct direction places it on the earlier record (§8.1.4 case 2) | explicit reconciliation | the reviewer of the declaring part | a row in the declaring artifact's `## Earlier-part changes` table, naming the XD row; `check-batches.py` removes each declared addition and recomputes the earlier part's digest, which must equal its ledger value |
+  | coverage, groups and records inside the part's own range and block | ordinary append | the part's review | `--partial` and the part's acceptance digest |
+  | adding a relation, or the pattern it implies, to an earlier part's record, to complete a recorded cross-part dependency whose correct direction places it on the earlier record (§8.1.4 case 2) | explicit reconciliation | the reviewer of the declaring part | a row in the declaring artifact's `## Earlier-part changes` table bound to one exact obligation (below); `check-batches.py` validates the binding, removes each authorized addition once and recomputes the earlier part's acceptance digest, which must equal its ledger value |
   | any other change to an earlier part: a condition, statement, logic, modality, ambiguity, coverage segment, group, ID, record insertion or removal, or relation removal | reopening of that part | an independent reviewer (rule 9) | the reopened verdict; until then the changed region fails its digest (`preserve:`) |
 
   A relation's direction is never reversed to avoid editing an earlier record.
+
+- **Exact change authorization.** The `## Earlier-part changes` table has the columns `Change | XD | Record | Field | Added value`. Each row adds one value and is bound to one obligation:
+  - `Change` is `C-7x-nn`, where x is the declaring part (the artifact the row is in); IDs and (record, field, value) triples are unique.
+  - `Field` is `relations` or `patterns`; nothing else is ever added to an earlier record.
+  - `Record` belongs to a part earlier than the declaring part.
+  - `XD` names a `relation` row whose status is `recorded` and whose `Origin record` is that record. The declaring part must be the part holding the row's `Target record`: only the part that extracts the target completes the dependency.
+  - A relation value is exactly `{"type": <row Relation>, "target": <row Target record>}`, optionally with a `note`. It must be present exactly once on the record.
+  - A pattern value must be a pattern the accepted checker derives (`ANALYST_PATTERNS` `repeated-assessment` and `other` are never added this way). `check-batches.py` proves derivation with two runs of the unchanged accepted checker. Without the pattern, the checker must report `structure requires '<pattern>'` for that record; without the pattern and the record's declared relation additions, it must not. The first run rejects an unrelated pattern; the second rejects a pattern that was already derived before the addition (an existing value declared as new). The pattern row names an XD row that also adds a relation to the same record. Several new relations that derive one pattern need one pattern row.
+  - Every failure is reported by change ID (borrowed XD, wrong record, target, direction or declaring part, duplicate, absent value, removal, any other field). The value is then *not* removed from the digest, so the earlier part also fails `preserve:`. No new pattern taxonomy is introduced.
 - **Reproducible earlier evidence.** Each accepted part keeps its ledger digest, and its review names the accepted commit. `git show <commit>:<records path>` with `--digest` reproduces the value, and every `check-batches.py` run recomputes the current regions against the ledger.
-- **Renumbering.** A repair that inserts a record renumbers only within its own part's block, with fresh IDs (retired IDs are not reused). The crosswalk goes in its artifact. Later parts whose relation targets change are reopened and revalidated (§8.1.7).
+- **Renumbering.** A repair that inserts a record renumbers only within its own part's block, with fresh IDs (retired IDs are not reused). The crosswalk goes in its artifact. A later record whose relation targets a retired ID is updated to the new ID in the same repair. Each such update is declared in the repairing part's `## Later-reference updates` table (`Change | Record | Relation | Old target | New target`). An update is valid only if all of the following hold:
+  - the record is in a later part;
+  - the old target is a retired ID of the repairing part's block, absent from the file;
+  - the new target is a record of the repairing part;
+  - the record carries exactly one such relation to the new target and none to the old one.
+
+  The affected later part is then revalidated (§8.1.7).
 - **Format limits.** The pinned checker fixes record IDs at three digits (`HDP-R999` at most) and group IDs at two (`HDP-G99` at most) for the whole file. The blocks hold 1.37–1.9 times each part's projected upper record count ([assessment](../artifacts/K1b/K1b.7.md) §2.3). A part that would overflow its block stops with a blocked submission naming a planning defect (PLAN repair). A part that would need `HDP-G100` stops with a method-limitation blocker (§7), because the group format belongs to the locked method. No part may work around either limit.
 - **Never.** Placeholder requirements, fake coverage, dummy conditions or fictional future records to satisfy a check. An earlier part is never covered or represented by a later one.
 
@@ -255,20 +276,40 @@ There is exactly one records file, `artifacts/K1/records/hypertensive-disorders-
 
 Every part artifact contains a `## Cross-part dependencies` table with the columns:
 
-| ID | From part | Source lines | Origin record | Expected target | Relation | Evidence | Why not final | Status | Target record | Rationale | Gate |
-|---|---|---|---|---|---|---|---|---|---|---|---|
+| ID | From part | Kind | Source lines | Anchor record | Anchor condition | Cited lines | Expected target | Relation | Evidence | Why not final | Status | Origin record | Target record | Rationale | Gate |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 
-- **IDs** are `XD-7x-nn` (x the originating part), stable for the life of the source.
-- **Relation** is a PROTOCOL r3 relation type (no new vocabulary), or `forward-citation` for a condition whose cited lines lie in a later part.
-- **Status** is one of:
-  - `open`: not yet examinable;
-  - `recorded`: the Origin record carries the relation to the Target record in the file;
-  - `unsupported`: examined and not supported, with the rationale kept;
-  - `reading-dependent`: the relation exists only under an unresolved reading, so it is described, not recorded (PROTOCOL §7.17, §9);
-  - `defect`: it reveals a defect in an earlier part.
+- **IDs** are `XD-7x-nn`, where x is the part that discovered the obligation (`From part`). They are stable for the life of the source, unique within every table, and never reused for another obligation.
+- **Kind** is `relation` (a relation between records of different parts) or `forward-citation` (a condition whose cited lines lie in a later part).
+- **The discovering part is not the semantic origin.** `Anchor record` is the record where the obligation was found. `Origin record` and `Target record` are the relation's actual endpoints once it is recorded, in the direction PROTOCOL r3 gives. They may differ from the anchor; for example, a candidate found on R001 may be resolved as R340 depends-on R001.
+- **Relation** is a PROTOCOL r3 relation type (no new vocabulary); `—` for a forward citation.
+- **Status by kind:**
+
+  | Status | relation | forward-citation | Meaning |
+  |---|---|---|---|
+  | `open` | yes | yes | not yet examinable |
+  | `recorded` | yes | no | the Origin record carries the relation to the Target record |
+  | `unsupported` | yes | no | examined and not supported; the rationale is kept |
+  | `reading-dependent` | yes | no | the relation exists only under an unresolved reading: described, not recorded (PROTOCOL §7.17, §9) |
+  | `citation-verified` | no | yes | the cited lines are analyzed, the condition and its citation are unchanged, and the accepted checker reports nothing for that condition |
+  | `defect` | yes | yes | it reveals a defect in an earlier part (case 7) |
+
+  Every status other than `open` needs a `Rationale`. A verified citation is not a dependency and creates no relation.
 - **Gate** names the part or the final reconciliation that must resolve the row.
 
-**Carry-forward.** Each part artifact carries every row of the previous part's table, with its current disposition. `check-batches.py` rejects a row that disappears. Each relation between records of different parts must have exactly one `recorded` row, and each `recorded` row must match a relation in the file. A missing row, a wrong target and a reversed relation are all rejected. At the final reconciliation no row may be `open` or `defect`.
+**Exact matching.** A recorded row is matched on the directed triple (Origin record, Relation, Target record), after the later-reference crosswalk (§8.1.7), never on the whole relation object. A relation's optional `note` therefore never breaks matching, and the full object, note included, stays protected by the acceptance digest. `check-batches.py` requires:
+- unique IDs in every table;
+- both records exist and lie in different parts;
+- the triple exists in the file, in the recorded direction and with the recorded type (a reversed relation, a wrong origin, target or type, and a row without a relation are rejected);
+- exactly one recorded row for each cross-part relation in the file (an omitted dependency and two rows with the same triple are rejected). Duplicates are counted, never hidden by a set conversion.
+
+A same-part relation is never recorded in the ledger.
+
+**Carry-forward identity.** Each part artifact carries every row of the previous part's table with its current disposition; a row that disappears is rejected. The fields `From part`, `Kind`, `Source lines`, `Anchor condition`, `Cited lines`, `Expected target` and `Evidence` are fixed for the life of the ID. `Anchor record` is fixed once it is set. A change to any of these is rejected as a reused ID, and the original evidence is never rewritten. Resolution changes only `Relation`, `Why not final`, `Status`, `Origin record`, `Target record`, `Rationale` and `Gate`:
+- an unknown target resolved: Status `recorded`, with Origin, Target and Relation set (in either direction);
+- a candidate found unsupported or reading-dependent: Status and Rationale;
+- a forward citation verified: Status `citation-verified` and Rationale;
+- a defect: Status `defect`, with the finding cited in Rationale.
 
 **Cases.**
 1. *A later record depends on an earlier record.* The later part records the relation on its own record (ordinary append), with a `recorded` row.
@@ -279,20 +320,35 @@ Every part artifact contains a `## Cross-part dependencies` table with the colum
 6. *A relationship depends on an unresolved reading.* Status `reading-dependent`: described, not recorded. The source ambiguity itself stays represented under r3.
 7. *A cross-part reference reveals a defect in an earlier part.* Status `defect`, with a finding in the current artifact. If the current part can still be extracted faithfully, it continues and its reviewer reopens the earlier part (rule 9). Otherwise the executor submits a blocked submission naming the earlier part in `Affects`. The current executor never edits the earlier part beyond §8.1.3.
 
-A `forward-citation` row lets a partial run accept the accepted checker's E-EXCLUDED diagnostic for exactly that record and those lines (§8.1.5). The final full checker then requires those lines to be analyzed.
+**Forward citations.** A condition whose cited lines lie in a later part gets one `forward-citation` row. The row names the originating part (`From part`), the record (`Anchor record`), the condition (`Anchor condition`), the exact cited line range (`Cited lines`, as in the condition's `source.lines`), the expected later part (`Expected target`) and the evidence.
+- While the row is `open` and its lines lie beyond the extracted extent, it excuses exactly one accepted-checker diagnostic: E-EXCLUDED for that record, that condition and those lines. Any other condition, or any other line, is not excused.
+- An `open` row whose cited lines lie in a part that is submitted (accepted, or in review and not blocked) is an error. The part that extracts the lines verifies the citation or reports a defect.
+- `citation-verified` requires all of the following:
+  - the record and condition exist;
+  - the condition's `source.lines` still equal `Cited lines`;
+  - every cited line lies in an `analyzed` coverage segment;
+  - the unchanged accepted checker reports no diagnostic for that condition.
+
+  A premature verification (lines not yet analyzed), a citation into excluded material, a removed condition and a citation changed after verification all fail. The last three are not verifiable at all: the part reports them under case 7 (status `defect`).
+- At final acceptance no row is `open` or `defect`, and the full checker passes with nothing excused.
 
 #### 8.1.5 Partial and final validation
 
-The accepted checker requires full coverage, and it is not changed. Validation is split as follows:
+The accepted checker requires full coverage, and it is not changed. These concepts govern every run:
+
+- **(A) The current part.** The part being submitted or validated (`--partial <part>`), or none for the ordinary check.
+- **(B) The extracted extent.** Lines 1 to the end of the last part *with content*, where content means a state other than `queued` or `ready`. In an initial extraction this is the current part's end. During an earlier part's repair it includes every later part that already has content, so the repair is validated with the later content still in the file. Records, coverage segments and groups are allowed only in parts with content. A record, segment or group in a `queued` or `ready` part is unauthorized future coverage (`hdp:`).
+- **(C) The protected regions.** Every part that is accepted, or in review and not blocked, keeps its ledger digest, which must equal its current acceptance digest (§8.1.3). During an earlier part's repair, a later part returned to `changes-requested` keeps the digest recorded at its last submission; the reopening reviewer records it if absent. A later part still being written (`in-progress`, `awaiting-decision`) has no submitted region yet; its digest is recorded at its submission. A part's partial validation never stands for its acceptance; only its row state does.
+- **(D) The authorized changes.** These are the current part's own region; declared earlier-part additions (§8.1.3); and, for a repair, declared later-reference updates (§8.1.7). Anything else in a protected region fails its digest: a later record deleted or renumbered, a later condition edited, a later relation retargeted without a declaration, a header change.
 
 | Check | Performed by | When |
 |---|---|---|
-| source identity and excerpts, IDs and source order, condition references, logic, groups, patterns, relations to existing records, ambiguity rules, modality cues | the unchanged accepted checker, run by `check-batches.py --partial <part>` on the cumulative file. Through K1b.7a–K1b.7d the only permitted diagnostics are the single `E-COVER … coverage ends at <part end>, file has 1678 lines` and E-EXCLUDED for a ledgered `forward-citation`; any other diagnostic fails | every part |
-| coverage ends exactly at the part boundary; no coverage, record or group beyond it; records inside their part's range and ID block; no segment, record or group across a boundary; duplicate source occurrence; accepted regions unchanged except declared additions; declared additions valid; cross-part ledger accounting and carry-forward | `check-batches.py --partial` and every plain `check-batches.py` run (stateless, from the tracker, ledger, artifacts and file) | every part, and on every later run |
+| source identity and excerpts, IDs and source order, condition references, logic, groups, patterns, relations to existing records, ambiguity rules, modality cues | the unchanged accepted checker, run by `check-batches.py` on the whole cumulative file. While the extent ends before line 1678, the only permitted diagnostics are the single `E-COVER … coverage ends at <extent end>, file has 1678 lines` and the E-EXCLUDED of an open forward citation, matched exactly (§8.1.4). With the extent at line 1678 nothing is permitted. | `--partial <part>` always; the ordinary check whenever every part with content is a complete submission |
+| document identity; coverage ends exactly at the extent; nothing in a `queued` or `ready` part; records inside their part's range and ID block; no segment, record or group across a boundary; duplicate source occurrence; protected regions unchanged except authorized changes; declared additions and updates valid; cross-part ledger matching, uniqueness and carry-forward identity; forward-citation status | `check-batches.py --partial` and every plain `check-batches.py` run (stateless, from the tracker, ledger, artifacts and file) | every part, and on every later run |
 | semantic correctness: statements, conditions, polarity, modality, ambiguity readings, relation support, pattern membership, omissions, interpretations | the part's semantic verifier (executor) and the independent reviewer reading the source | every part |
-| full coverage, `--controls`, every pattern total over the whole file, the full semantic verifier over the whole file | the unchanged accepted checker and `check-batches.py --controls`, with no classification | K1b.7e only |
+| full coverage, `--controls`, every pattern total over the whole file, the full semantic verifier over the whole file | the unchanged accepted checker and `check-batches.py --controls`, with no classification | K1b.7e only (and any validation whose extent reaches line 1678) |
 
-A partial pass is never reported as an accepted-checker pass. Only K1b.7e's full run (`--partial K1b.7e`, which permits no diagnostic) is a K1a checker acceptance of the file.
+The current part's own ledger digest is not compared during its own `--partial` run: the executor writes it at submission from `--digest`. A partial pass is never reported as an accepted-checker pass. Only a run whose extent is line 1678 and which permits no diagnostic (K1b.7e's `--partial`, and the ordinary check once every part is submitted) is a K1a checker acceptance of the file.
 
 #### 8.1.6 Final source-wide reconciliation (K1b.7e)
 
@@ -311,8 +367,10 @@ Besides extracting lines 1429–1678, K1b.7e writes a dedicated `## Source-wide 
 12. reconciliation of omissions and unstated conditions;
 13. the full semantic verifier results;
 14. the full accepted checker and controls;
-15. verification of every earlier part's accepted content (region digests at the accepted commits and now);
-16. an exact explanation of every authorized earlier-part change.
+15. verification of every earlier part's accepted content (acceptance digests at the accepted commits and now; every part currently accepted);
+16. an exact explanation of every authorized earlier-part change and later-reference update;
+17. every forward citation `citation-verified` (or `defect` resolved by a reopening), with no exemption left;
+18. the document identity unchanged since K1b.7a (every recorded digest reproduces).
 
 Its fault set includes:
 - a missing boundary line;
@@ -325,7 +383,12 @@ Its fault set includes:
 - a change to a previously accepted condition;
 - a stale provisional acceptance;
 - a premature aggregate acceptance;
-- a full-file checker failure hidden by an earlier partial success.
+- a full-file checker failure hidden by an earlier partial success;
+- a duplicate ledger row for one relation;
+- a borrowed dependency ID in an earlier-part change;
+- an analyst or underived pattern added to an earlier record;
+- a header changed after a part's acceptance;
+- an unverified forward citation at final acceptance.
 
 K-012, K-013 and K-014 receive their source-level contribution here.
 
@@ -335,7 +398,17 @@ K-012, K-013 and K-014 receive their source-level contribution here.
   - a later part that is `ready` returns to `queued`, and one that is `in-progress` or `in-review` finishes its cycle;
   - dispatch takes the earliest repair;
   - other parts stay accepted unless the evidence names them.
-- **Revalidating later parts.** When the repair lands, any accepted later part whose region changed (for example a renumbered relation target) fails its digest. It is reopened in the re-review that re-accepts the earlier part, and revalidated by a re-review limited to the change.
+- **Revalidating later parts.** A later part whose region changes because of the repair (a declared later-reference update) keeps its ledger digest, which matches its pre-update view, while the repair is open. Once the repaired part is re-accepted, `check-batches.py` rejects the later part as currently accepted until it is reopened (`changes-requested`) and resubmitted with the digest of its updated region. Its re-review is limited to the change. Any undeclared change to a later region fails its digest at once.
+- **Order.** The order avoids circular dependency because each step relies only on evidence fixed in an earlier step:
+  1. **Reopen.** An independent reviewer reopens the earlier part (rule 9). Later parts in `ready` return to `queued`; later parts in progress or in review finish their cycle.
+  2. **Preserve the baseline.** Every later part with submitted content keeps its ledger digest as the protected baseline. The reopening reviewer records one for a returned part that lacks it.
+  3. **Repair.** The executor changes only the earlier part's region, with fresh IDs from its block and a crosswalk.
+  4. **Identify affected later references.** Every later relation whose target was retired; every ledger row whose origin or target changed.
+  5. **Update or mark them.** Each update is declared in `## Later-reference updates`. A later relation that would need any other change (statement, condition, a different target) is not edited: the later part is reopened under rule 9.
+  6. **Revalidate.** `--partial <earlier part>` validates the whole extent with every protected later region; the reviewer re-reviews the repair.
+  7. **Restore acceptance.** The repaired part is re-accepted. Each later part holding an updated reference is reopened in the same review, resubmitted with its new digest and re-reviewed for that change only. No dependency becomes valid silently: until then, the check reports it as not currently accepted.
+  8. **Resume.** Dispatch continues with the earliest open item (`--next`).
+- **Historical and current acceptance.** An `accepted` verdict in a review file is historical and is never erased. A part is *currently* accepted only when its row is `accepted`, its acceptance digest matches the ledger, and no accepted repair has updated a reference in it since. Final acceptance requires every part to be currently accepted.
 - **After final acceptance.** If any part is reopened after the aggregate was accepted, the same review appends `**Verdict — reopened** Reason: …` to `reviews/K1b/K1b.7.md`, sets the aggregate `subdivided` and reopens K1b.7e, because the source-wide reconciliation must be redone. K1b.8, if beyond `queued`, is set `changes-requested` as rule 9 requires.
 - **Evidence.** Verdict history is append-only. A later discovery never erases an earlier verdict and never silently invalidates an unrelated accepted part.
 

@@ -22,7 +22,7 @@ Produce the structural records for source lines 984–1428 — §6 (delivery tim
 
 ## Predecessors
 
-- K1b.7c currently accepted (provisional acceptance of the previous part; its region digest in the [K1b.7 parts](../TRACKER.md#k1b7-parts) ledger still matches).
+- K1b.7c currently accepted (provisional acceptance of the previous part; its acceptance digest in the [K1b.7 parts](../TRACKER.md#k1b7-parts) ledger still matches).
 - This row `ready`; `check-batches.py` 0 errors and `--next` "claim K1b.7d".
 - No other nested row `in-progress`.
 
@@ -32,7 +32,7 @@ The source above (read lines 984–1428 in full; read other lines of the same so
 
 ## Authorized outputs
 
-1. The cumulative records file: append this part's coverage, groups and records after the earlier parts', IDs from `HDP-R610–HDP-R919`, group IDs continuing sequentially. Earlier parts' content changes only by the declared additions of README §8.1.3.
+1. The cumulative records file: append this part's coverage, groups and records after the earlier parts', IDs from `HDP-R610–HDP-R919`, group IDs continuing sequentially. Earlier parts' content changes only by the declared additions of README §8.1.3, each bound to one exact obligation; during a repair of this part, later parts' content changes only by declared later-reference updates (§8.1.7).
 2. `artifacts/K1b/K1b.7d.md` from the [template](../ARTIFACT-TEMPLATE.md), including the part sections (§P1–§P5).
 3. This part's row and dated log entries in the [batch tracker](../TRACKER.md), and this part's `Region SHA-256` in the K1b.7 parts ledger.
 4. A `D-K1b-n` row only if genuinely required (EXECUTE §7).
@@ -71,10 +71,21 @@ These are risks to investigate against the source, not predetermined clinical co
 7. Build the self-contained semantic verifier in the artifact (EXECUTE §9.4) and run its faults and weakening controls.
 8. Run the checks below. Fill the part's `Region SHA-256` from `check-batches.py --digest K1b.7d`. Set the row `in-review`. Commit and push fast-forward only.
 
+## Situations (README §8.1, EXECUTE §9.4a)
+
+- **Initial extraction.** Append only this part's range and block; nothing in a later part (`hdp:` future coverage is rejected). `--partial K1b.7d` validates the extent ending at line 1428.
+- **Earlier repair (if this part is reopened).** Leave every later part's content in place and untouched. Change only this part's region, with fresh IDs and a crosswalk. `--partial K1b.7d` then validates the whole extent with each later region protected by its ledger digest. Declare every later relation retargeted from a retired ID in `## Later-reference updates`. Anything else a later part would need stops the repair (EXECUTE §9.7). Rewrite this part's digest at resubmission.
+- **Declared additions.** Add a relation, or the pattern it derives, to an earlier record only to complete a `recorded` relation row whose origin is that record and whose target is in this part. Declare one `## Earlier-part changes` row per value (README §8.1.3). Never add `repeated-assessment` or `other`, and never change anything else on an earlier record.
+- **Forward citations.** A condition citing lines of a later part gets one `forward-citation` row naming the record, the condition and the exact lines. Verify every earlier `open` row whose cited lines fall in this part (`citation-verified`, with the evidence), or record a `defect`; none may stay open.
+- **Cross-section relationships.** Record each relation on the record and in the direction PROTOCOL r3 gives, with exactly one `recorded` row matching origin, type and target. Carry every earlier row forward with its identity fields unchanged. An optional relation note is allowed.
+- **Missing or stale dependencies.** A relation without a row, a row without a relation, a duplicate row, a retired target or a dropped row is an error. Fix those that belong to this part; for those that belong to an earlier part, record a `defect` row (README §8.1.4 case 7).
+- **Final reconciliation.** Not this part's task: rows gated to K1b.7e stay `open` with their evidence. K1b.7e reconciles the whole source (README §8.1.6).
+- **Document identity.** `schema` `k1-records/3`, `protocol` `PROTOCOL.md r3`, `idPrefix` `HDP` and the pinned source file and hash, unchanged in every part (`identity:`).
+
 ## Expected evidence
 
 The template's sections for this part's range. Counts come from the partial run and the region (the accepted checker's summary of the partial file is reported as diagnostic output, not as a pass). Also:
-- the part sections of the template: expectations; cross-part ledger; earlier-part changes; partial-validation output; region digest;
+- the part sections of the template: expectations; cross-part ledger; earlier-part changes; partial-validation output; acceptance digest;
 - the verifier block and its reproduction command;
 - the fault table;
 - self-review corrections;
@@ -139,7 +150,7 @@ A defect in an earlier part that prevents faithful extraction follows README §8
 6. Relations, including cross-part ones, with the ledger summary.
 7. Semantic verification; numeric, temporal and sequence results; faults.
 8. Partial or full validation output.
-9. Region digest.
+9. Acceptance digest (`--digest`, never `--raw`).
 10. Mechanical checks.
 11. Self-review corrections.
 12. Method observations.

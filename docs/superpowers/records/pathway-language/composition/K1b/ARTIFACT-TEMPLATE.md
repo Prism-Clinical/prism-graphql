@@ -95,7 +95,7 @@ Only in a blocked submission (EXECUTE §7). The row's evidence cell then contain
 
 ## K1b.7 part sections
 
-A K1b.7 part artifact (`artifacts/K1b/K1b.7x.md`, title `# K1b.7x — <part title> (lines a–b of \`hypertensive-disorders-pregnancy-care-pathway.txt\`)`) uses sections 1–12 for its own range and adds the sections below. [README §8.1](README.md#81-the-subdivided-source-k1b7) and EXECUTE §9 define them; `check-batches.py` parses the two tables.
+A K1b.7 part artifact (`artifacts/K1b/K1b.7x.md`, title `# K1b.7x — <part title> (lines a–b of \`hypertensive-disorders-pregnancy-care-pathway.txt\`)`) uses sections 1–12 for its own range and adds the sections below. [README §8.1](README.md#81-the-subdivided-source-k1b7) and EXECUTE §9 define them; `check-batches.py` parses the three tables.
 
 ### §P1 Expectations
 
@@ -103,11 +103,12 @@ Committed and pushed before the part's first record, and immutable afterwards (E
 
 ### §P2 Cross-part dependencies
 
-The level-2 heading must contain `Cross-part dependencies`. Carry forward every row of the previous part's table.
+The level-2 heading must contain `Cross-part dependencies`. Carry forward every row of the previous part's table. The identity fields (`From part`, `Kind`, `Source lines`, `Anchor condition`, `Cited lines`, `Expected target`, `Evidence`, and `Anchor record` once set) never change (README §8.1.4).
 
-| ID | From part | Source lines | Origin record | Expected target | Relation | Evidence | Why not final | Status | Target record | Rationale | Gate |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| XD-7x-01 | K1b.7x | a–b | HDP-R… | <section or record> | <PROTOCOL r3 relation or `forward-citation`> | <line-cited evidence> | <why it is not final yet, or —> | open / recorded / unsupported / reading-dependent / defect | HDP-R… or — | <rationale, required unless open or recorded> | K1b.7y |
+| ID | From part | Kind | Source lines | Anchor record | Anchor condition | Cited lines | Expected target | Relation | Evidence | Why not final | Status | Origin record | Target record | Rationale | Gate |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| XD-7x-01 | K1b.7x | relation | a–b | HDP-R… (where found) | — | — | <section or record> | <PROTOCOL r3 relation> | <line-cited evidence> | <why not final, or —> | open / recorded / unsupported / reading-dependent / defect | HDP-R… or — | HDP-R… or — | <required unless open> | K1b.7y |
+| XD-7x-02 | K1b.7x | forward-citation | a–b | HDP-R… | c… (the condition id) | n or n–m (exactly the condition's `source.lines`) | K1b.7y line n | — | <line-cited evidence> | <why not final, or —> | open / citation-verified / defect | — | — | <required unless open> | K1b.7y |
 
 ### §P3 Earlier-part changes
 
@@ -115,11 +116,19 @@ The level-2 heading must contain `Earlier-part changes`. Keep the table even whe
 
 | Change | XD | Record | Field | Added value |
 |---|---|---|---|---|
-| C-7x-01 | XD-7y-nn | HDP-R… (an earlier part's record) | relations / patterns | `<the exact JSON value added>` |
+| C-7x-01 | XD-7y-nn (a recorded relation row whose origin is the record and whose target is in this part) | HDP-R… (an earlier part's record) | relations / patterns | `<the exact JSON value added: {"type": …, "target": …} (optional "note"), or a derived pattern name>` |
 
-### §P4 Partial validation and region digest
+### §P3a Later-reference updates
 
-The `--partial <part>` output, verbatim, including the accepted checker's raw diagnostics, with a statement of which checks were performed by the accepted checker, by `check-batches.py`, by the semantic verifier and by human review, and which are deferred to K1b.7e (README §8.1.5). Then the `--digest <part>` value.
+The level-2 heading must contain `Later-reference updates`. Keep the table even when it has no rows; only a repair that retires IDs uses it (README §8.1.3 renumbering, §8.1.7).
+
+| Change | Record | Relation | Old target | New target |
+|---|---|---|---|---|
+| U-7x-01 | HDP-R… (a later part's record) | <relation type> | HDP-R… (retired ID of this part) | HDP-R… (its replacement in this part) |
+
+### §P4 Partial validation and acceptance digest
+
+The `--partial <part>` output, verbatim, including the extracted extent it prints and the accepted checker's raw diagnostics, with a statement of which checks were performed by the accepted checker, by `check-batches.py`, by the semantic verifier and by human review, and which are deferred to K1b.7e (README §8.1.5). Then the `--digest <part>` value (the acceptance digest; never the `--raw` diagnostic).
 
 ### §P5 Prediction deviations
 
@@ -127,4 +136,4 @@ Each difference from §P1, with its source-grounded explanation.
 
 ### §P6 Source-wide reconciliation (K1b.7e only)
 
-The level-2 heading must contain `Source-wide reconciliation`. It covers README §8.1.6 items 1–16 in order, and the reconciliation fault results.
+The level-2 heading must contain `Source-wide reconciliation`. It covers README §8.1.6 items 1–18 in order, and the reconciliation fault results.

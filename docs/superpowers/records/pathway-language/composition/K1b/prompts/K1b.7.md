@@ -30,7 +30,7 @@ Batch of parent slice [K1b](../../prompts/K1b.md) ([batch pack](../README.md)). 
 | K1b.7d | 984–1428 | `HDP-R610`–`HDP-R919` | [K1b.7d](K1b.7d.md) |
 | K1b.7e | 1429–1678 | `HDP-R920`–`HDP-R999` | [K1b.7e](K1b.7e.md) |
 
-The [K1b.7 parts](../TRACKER.md#k1b7-parts) ledger is authoritative. There is one cumulative records file, a cross-part dependency ledger carried in every part artifact, and region digests that preserve each part's accepted content (README §8.1.3–§8.1.5).
+The [K1b.7 parts](../TRACKER.md#k1b7-parts) ledger is authoritative. There is one cumulative records file, a cross-part dependency ledger carried in every part artifact, and acceptance digests (document identity plus region, with exactly authorized earlier-part additions removed) that preserve each part's accepted content (README §8.1.3–§8.1.5).
 
 ## States of this row
 
@@ -45,9 +45,20 @@ A part accepted while this row is `subdivided` is provisionally accepted. It unl
 [K1b/REVIEW.md](../REVIEW.md) §§1–5 apply to every part. The final source acceptance also requires README §8.1.6:
 - coverage of all 1678 lines;
 - the full accepted checker and `--controls` on the complete file;
-- a disposition for every cross-part ledger row;
-- verification of every earlier part's accepted content;
+- a disposition for every cross-part ledger row, each recorded relation matched exactly once, and every forward citation `citation-verified`;
+- verification of every earlier part's accepted content: each part currently accepted (README §8.1.7), every recorded digest reproducible, every earlier-part change and later-reference update exactly authorized, and the document identity (`k1-records/3`, `PROTOCOL.md r3`, `HDP`, the pinned source) unchanged;
 - the K-012, K-013 and K-014 contributions for the source.
+
+## How the parts handle the recurring situations
+
+Each part prompt has a "Situations" section, following EXECUTE §9.4a and README §8.1.3–§8.1.7, for:
+- initial extraction (the extent ends at the part's end; no future coverage);
+- earlier repair (the later content stays, protected by its digests; retired IDs need declared later-reference updates; affected later parts are revalidated);
+- declared additions (relation or derived pattern only, bound to one recorded relation row);
+- forward citations (`open` excuses exactly one diagnostic; `citation-verified` only when the lines are analyzed and the checker is silent);
+- cross-section relationships (one row per relation, matched on origin, type and target);
+- missing or stale dependencies;
+- final reconciliation.
 
 ## Scope
 

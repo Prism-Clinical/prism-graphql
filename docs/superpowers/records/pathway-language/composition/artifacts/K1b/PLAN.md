@@ -650,3 +650,276 @@ No owner decision is required by this repair beyond confirming D-K1b-2 (item 3).
 ### T9. Re-review handoff
 
 > Review K1b subdivision planning repair 3 (D-K1b-2 subdivision of K1b.7) under docs/superpowers/records/pathway-language/composition/K1b/REVIEW.md §6 and README §8.1. Target: the submission commit on feat/ppl-composition-workstream; claim base f2d19d4 (claim 6f21e95). On acceptance set K1b.7 `subdivided` and promote K1b.7a; do not execute it. Append the verdict to reviews/K1b/PLAN.md.
+
+## Repair 4 — 2026-12-20 (review F1–F5 of repair 3)
+
+This repairs the K1b.7 subdivision planning package after the independent review at `22ae205553ed647b70653a49fcae3d2e432ef050` ([review](../../reviews/K1b/PLAN.md), changes-requested, F1–F5). Context:
+- Claimed at `5e7fd6a7be7ef51d03c5f4d584e0793187088133`. The pre-claim SHA was `22ae205553ed647b70653a49fcae3d2e432ef050`: clean tree, local = origin, PLAN changes-requested, `--next` "repair PLAN", K1b.1–K1b.6 accepted, K1b.7 `changes-requested` with parts K1b.7a–e queued, K1b.8 queued, K1c queued at top level, no HDP records file.
+- Unchanged: the approved five-part subdivision (D-K1b-2 option A; boundaries 1–382, 383–550, 551–983, 984–1428, 1429–1678; ID blocks R001/230/340/610/920), the K1a r3 method, and Repairs 1–3 above.
+
+This is planning only:
+- no HDP requirement extracted, no records file created, no part claimed or executed;
+- K1b.8 and K1c not started;
+- no change to the method lock, PROTOCOL, the schema, `check-records.py`, the corpus, `CASES.md`, accepted records, earlier artifacts or reviews, the K1b.7 assessment, runtime code, CI or the Authoring/Testing workstream.
+
+Executable evidence (the controls in `check-batches.py --self-test`, the scripts in `K1b/repair4/`, and the outputs quoted below) is kept separate from the paper examples in U4. The paper examples illustrate the rules; they prove nothing on their own.
+
+### U1. Reproduction on the unrepaired checker
+
+The five findings were reproduced against the checker at the claim commit (identical to the reviewed target), using its own fixtures. Command: `python3 -I K1b/repair4/reproduce-unrepaired.py <extracted 5e7fd6a copy>/…/K1b/check-batches.py` (the extraction procedure is in the script's docstring). Order of work, stated plainly: the repaired core was drafted in a scratch file, and spliced into `check-batches.py`, before this script was run. The script runs only against a preserved copy of the unrepaired file (`git archive 5e7fd6a`; byte-identical, checked with `cmp`), so the reproduction is of the unrepaired behaviour.
+
+| Case | Expected | Unrepaired behaviour |
+|---|---|---|
+| baselines: lifecycle 21, 24, 26 unmodified | 0 errors | 0 errors each |
+| F1a lifecycle 24, `--partial K1b.7b` (7b reopened, 7c accepted, 7d in review) | the valid 7b repair passes with the later content kept | exit 1: `partial: records beyond line 550: ['HDP-R340', 'HDP-R341', 'HDP-R610', 'HDP-R611']` (validates lines 1–550 only) |
+| F1b lifecycle 26, `--digest K1b.7a` | the ledger value | `8b1ce72b…` versus ledger `7d05d06b…`: `--digest` prints the raw region, while preservation strips the declared addition |
+| F2a note on R230 depends-on R001 (state 21) | accepted (r3 allows `note`) | rejected: `xd: XD-7b-01 is recorded but HDP-R230 has no depends-on relation to HDP-R001` |
+| F2b duplicate row XD-7b-02 (state 21), and carried to 7e (state 26) | rejected | 0 errors in both |
+| F2c XD-7a-01 lines, evidence and target replaced from 7c on (state 26) | rejected (ID reused) | 0 errors |
+| F3 `repeated-assessment` on R001 declared against XD-7b-01 (states 21 and 26) | rejected (analyst pattern; XD-7b-01 is R230 depends-on R001) | 0 errors in both |
+| F4a `k1-records/2` + `PROTOCOL.md r2` (states 21 and 26) | rejected | 0 errors in both |
+| F4b consistent `XXX` prefix in the records file and artifacts (states 21 and 26) | rejected | 0 errors in both |
+| F5a status set | a successful closure for a forward citation | `XD_STATUS = defect, open, reading-dependent, recorded, unsupported`: none fits |
+| F5b forward citation marked `citation-verified` (state 26) | accepted once verified | rejected: `status 'citation-verified' not in […]` |
+| F5c forward citation left `open` at final (state 26) | rejected, with a valid alternative | rejected, with no valid alternative (`final reconciliation with rows still ['XD-7a-02'] open`) |
+
+### U2. Findings and dispositions
+
+**F1: reopening an earlier part while later content exists. Disposition: fixed.**
+- *Defect.* Partial validation assumed the extracted extent was the submitting part's end. A legitimate earlier repair, with later parts in the file, therefore failed. Separately, `--digest` printed the raw region while preservation compared a stripped one, so the documented ledger procedure was inconsistent.
+- *Counterexample.* U1 F1a and F1b.
+- *Root cause.* Three concepts were collapsed into one boundary: the current part, the extracted extent and the protected regions. The digest had two implementations.
+- *Corrected rule.* README §8.1.5 (A)–(D):
+  - the extent runs to the end of the last part with content;
+  - initial extraction still rejects anything in a `queued` or `ready` part;
+  - a repair is validated over the whole extent, with each later submitted region protected by its digest.
+
+  The one authoritative acceptance digest (README §8.1.3) is used by `--digest`, the ordinary check, `--partial` and the review instructions; `--raw` is diagnostic only. Retired IDs referenced by later parts are retargeted only by declared `## Later-reference updates`, and the affected later parts are reopened and resubmitted after the repair is re-accepted (README §8.1.7 order, steps 1–8). Historical acceptance is distinct from current acceptance.
+- *Files.* `check-batches.py` (`hdp_context`, `acceptance_digest`, `raw_digest`, `partial_check`, `digest_cli`, `classify`); README §6.1, §8.1.3, §8.1.5, §8.1.7; EXECUTE §9.4a, §9.6, §9.7; REVIEW §7.1, §7.3; ARTIFACT-TEMPLATE §P3a, §P4; the TRACKER ledger text; the prompts.
+- *Controls.* 21 `repair4 F1` controls (U6), the 6 digest controls, and end-to-end steps 8–12.
+- *Fault evidence.* Restoring the old boundary assumption fails "earlier repair with multiple later parts" (U7).
+- *Limitations.* A later part still being written (`in-progress`, `awaiting-decision`) when an earlier part is reopened has no submitted region to protect. It is protected from its own submission onward (U10 item 2).
+
+**F2: exact cross-part relationship matching. Disposition: fixed.**
+- *Defect.* Recorded rows were matched on whole relation objects, so an allowed `note` broke matching. Rows were collected into a set, so duplicates were hidden. Carry-forward checked IDs only, so an ID could be reused for other evidence.
+- *Counterexample.* U1 F2a–F2c.
+- *Root cause.* Relation identity was not defined separately from the relation object, and no ledger field was immutable.
+- *Corrected rule.* README §8.1.4:
+  - matching is on the directed triple (origin, type, target) after the crosswalk; the full object, note included, stays protected by the digest;
+  - IDs are unique; there is exactly one recorded row per cross-part relation; both records must exist in different parts;
+  - the new columns `Kind`, `Anchor record`, `Anchor condition` and `Cited lines` separate the discovering part and anchor from the semantic origin;
+  - identity fields are fixed for the life of the ID, and only the resolution fields change.
+- *Files.* `check-batches.py` (`XD_COLS`, `XD_IDENTITY`, `KIND_STATUS`, `hdp_context`); README §8.1.4; ARTIFACT-TEMPLATE §P2; EXECUTE §9.4a; REVIEW §7.1, §7.4; the prompts.
+- *Controls.* 19 `repair4 F2` controls.
+- *Fault evidence.* Whole-object comparison, set semantics and disabled identity protection each fail their intended control (U7).
+- *Limitations.* Whether a relation is semantically supported remains a review judgement; the checker verifies only accounting and identity.
+
+**F3: earlier-part change authorization. Disposition: fixed.**
+- *Defect.* Any `recorded` XD row authorized any addition to any earlier record, and the addition was then removed from the digest. An analyst pattern could therefore be added to R001 under XD-7b-01 (R230 depends-on R001) and be accepted.
+- *Counterexample.* U1 F3.
+- *Root cause.* The declaration was not bound to the obligation's record, direction, target or declaring part, and patterns were not tied to derivation.
+- *Corrected rule.* README §8.1.3 "Exact change authorization". Each `C-7x-nn` row adds one value, bound to an XD relation row:
+  - that row is `recorded`, its origin is the changed record, and its target lies in the declaring part;
+  - a relation value equals that relation (an optional note is allowed);
+  - a pattern is derived by the unchanged accepted checker (it requires the pattern without it), and was not derived before the declared relation (it does not require it once the pattern and those relations are removed);
+  - analyst patterns are excluded, using `ANALYST_PATTERNS` read from the pinned checker with `ast`, without running it;
+  - duplicates, absent values, borrowed IDs, other fields and removals are rejected by change ID.
+
+  An unauthorized value is never removed from the digest. No new pattern taxonomy was introduced.
+- *Files.* `check-batches.py` (`locked_patterns`, `DERIVED_PATTERNS`, the change section of `hdp_context`); README §8.1.3; ARTIFACT-TEMPLATE §P3; EXECUTE §9.4a; REVIEW §7.1; the prompts.
+- *Controls.* 23 `repair4 F3` controls, plus the digest-reproducibility control.
+- *Fault evidence.* Removing the origin binding and permitting unrelated patterns each fail their intended control. In the second case the digest still rejects the value as a second layer; that is not counted as the detection.
+- *Limitations.* The pattern proof relies on the accepted checker's own derivation diagnostics. If the method changed those, the proof would change with it; the method is locked.
+
+**F4: r3 document identity. Disposition: fixed.**
+- *Defect.* The records file's schema, protocol, prefix and source were not enforced. An r2 header, or a consistently replaced prefix, passed.
+- *Counterexample.* U1 F4a and F4b.
+- *Root cause.* The pack relied on the accepted checker, which by design accepts r2 and any self-consistent prefix.
+- *Corrected rule.* README §8.1.3 "Document identity". It is enforced in every run (`identity:`), with values from the method lock and the inventory, and it covers the record IDs (`HDP-R`), group IDs (`HDP-G`) and record sources. The identity is part of every acceptance digest, so a header change between parts fails every recorded digest even when no region changed. `check-records.py` and its r2 support are unchanged.
+- *Files.* `check-batches.py` (`DOC_SCHEMA`, `DOC_PROTOCOL`, `pinned_identity`, `doc_header`); README §8.1.3; REVIEW §7.1; the prompts.
+- *Controls.* 14 `repair4 F4` controls. The seven accepted records files, including the historical GBS r2 file, still pass the accepted checker (U8). The identity rule applies only to the HDP file.
+- *Fault evidence.* Removing header enforcement, and permitting a self-consistent prefix, each fail the intended control.
+- *Limitations.* None known.
+
+**F5: forward-citation resolution. Disposition: fixed.**
+- *Defect.* An `open` forward citation had no valid successful closure, and its exemption was keyed by record and lines rather than by the specific condition.
+- *Counterexample.* U1 F5a–F5c.
+- *Root cause.* Forward citations were folded into the relation status set.
+- *Corrected rule.* README §8.1.4 "Forward citations":
+  - Kind `forward-citation`, with status `citation-verified` in the ledger only (no record-schema change);
+  - an `open` row excuses exactly one E-EXCLUDED, for that record, condition and lines, beyond the extent;
+  - an `open` row into a submitted part is an error;
+  - verification requires the record and condition, unchanged lines, analyzed coverage, and a silent accepted checker for that condition;
+  - excluded material, a removed condition and a changed citation go to the defect process;
+  - a verified citation is not a dependency;
+  - at final acceptance the unchanged checker passes with nothing excused.
+- *Files.* `check-batches.py` (`classify`, the forward-citation section of `hdp_context`); README §8.1.4–§8.1.6; ARTIFACT-TEMPLATE §P2; EXECUTE §9.4a, §9.7; REVIEW §7.1, §7.4; the prompts.
+- *Controls.* 16 `repair4 F5` controls.
+- *Fault evidence.* Removing `citation-verified`, and excusing any citation beyond the extent, each fail the intended control.
+- *Limitations.* None known.
+
+### U3. Validation and digest rules (summary)
+
+| Concept | Rule (README) | Enforced by |
+|---|---|---|
+| (A) current part | `--partial <part>` treats the part as a complete submission; its own ledger digest is written at submission, not compared | `partial_check`, `hdp_context(submitting=…)` |
+| (B) extracted extent | lines 1 to the end of the last part with content; nothing in `queued` or `ready` parts | `hdp_context` (`hdp:`) |
+| (C) protected regions | accepted or in-review parts: ledger = acceptance digest. During an earlier repair, returned (`changes-requested`) later parts keep their baseline | `hdp_context` (`preserve:`) |
+| (D) authorized changes | own region; exactly bound earlier-part additions; declared later-reference updates | `hdp_context` (`changes:`, `updates:`) |
+| acceptance digest | `sha256(canon({identity, region}))`, authorized additions removed once; pre-update view for pending updates | `acceptance_digest` (`--digest`); `--raw` diagnostic only |
+| accepted checker | run on the whole file: E-COVER at the extent end plus exact open-citation E-EXCLUDED permitted only while the extent is short of line 1678 | `classify` (`records:`) |
+| current acceptance | row `accepted`, digest matches, no accepted repair has updated a reference in it since | `hdp_context`, aggregate check |
+
+### U4. Worked examples (paper; each mirrors an executable control named in brackets)
+
+1. **Earlier repair lifecycle** [end-to-end steps 8–12; `repair4 F1 later reference …`].
+   - K1b.7c is accepted, and its R341 depends on K1b.7b's R231. A reviewer reopens K1b.7b (rule 9); K1b.7d, which was `ready`, returns to `queued`.
+   - The repair retires R231 as R232 and updates R341's target, declared as `U-7b-01`. While the repair is open, K1b.7c's ledger digest still equals its pre-update view, so nothing fails.
+   - `--partial K1b.7b` validates lines 1–983. The repair is resubmitted with a new 7b digest.
+   - On re-acceptance, K1b.7c is reported as not currently accepted until it is reopened. It is then resubmitted with the digest of its updated region and re-accepted. Dispatch resumes at K1b.7d.
+2. **Cross-section reconciliation** [`repair4 F2 …`].
+   - R230 depends-on R001 carries the note "optional analyst note". Row XD-7b-01 (relation, R230 → R001) matches on the triple, and the note is covered by K1b.7b's digest.
+   - A second row recording the same triple, a reversed row, a row naming R231, a row of type `follows`, or a dropped carried row is each rejected.
+3. **Authorized and unauthorized change** [`repair4 F3 …`].
+   - K1b.7c resolves XD-7a-01 (anchor R001) as R001 depends-on R340. It declares `C-7c-01` (the relation) and `C-7c-02` (`dependent-decisions`, which the accepted checker requires once the relation exists and does not require without it).
+   - K1b.7a's historical digest, recorded before K1b.7c existed, still validates.
+   - `repeated-assessment` declared against XD-7b-01 is rejected twice over: XD-7b-01's origin is R230, not R001, and the pattern is analyst-assigned.
+4. **Forward citation** [`repair4 F5 …`; end-to-end steps 3–5].
+   - R001's condition c1 cites line 384. XD-7a-02 (forward-citation, R001, c1, 384, expected K1b.7b) is `open` in K1b.7a. Through K1b.7a, `--partial` excuses exactly that E-EXCLUDED.
+   - K1b.7b analyzes line 384; the accepted checker is silent for c1; the row becomes `citation-verified`.
+   - A citation to line 552, from another condition, is not excused.
+
+### U5. End-to-end synthetic lifecycle (executable: `e2e` controls)
+
+The steps run as one sequence. Each part's digest is recorded at its submission and written back in every later step, so reproducibility is checked against stored values, not recomputed symmetrically. At each step the control asserts: the state; the exact `--next`; that the files changed since the previous step all lie in the acting work item's scope; the digests (every recorded digest equals `--digest`); the dependency row statuses; and the partial and full validation outcomes.
+
+| Step | State and assertion | Result |
+|---|---|---|
+| 1 | amended PLAN accepted; `claim K1b.7a` | pass |
+| 2 | K1b.7a the only eligible part, claimed; 1 file changed | pass |
+| 3 | K1b.7a content with open forward citation; `--partial K1b.7a` extent 382, 0 errors; XD-7a-01 and XD-7a-02 open | pass |
+| 4a–4b | K1b.7a submitted (digest written), then provisionally accepted; `claim K1b.7b` | pass |
+| 5 | K1b.7b appends records and R230→R001; XD-7b-01 recorded; XD-7a-02 citation-verified; extent 550 | pass |
+| 6 | K1b.7b accepted; optional note preserved; `claim K1b.7c` | pass |
+| 7 | K1b.7c resolves XD-7a-01 by declared additions; historical 7a digest still valid; extent 983 | pass |
+| 8 | K1b.7b reopened (7c accepted, 7d queued); `repair K1b.7b` | pass |
+| 9 | repair in progress: R231→R232, update U-7b-01 pending, later content intact; extent 983 | pass |
+| 10 | repair submitted (new 7b digest; 7c pending); `review K1b.7b` | pass |
+| 11– | skip variant: 7b re-accepted with 7c kept accepted | rejected: `preserve: K1b.7c is accepted with a reference updated by the accepted repair of ['K1b.7b']` |
+| 11a–11b | 7c reopened, then resubmitted with the digest of its updated region | pass |
+| 12 | 7c re-accepted; every recorded digest reproduces; `claim K1b.7d` | pass |
+| 13 | K1b.7d appends; XD-7d-01 recorded; extent 1428 | pass |
+| 14 | K1b.7e resolves every row; `--partial K1b.7e` extent 1678 (full checker, no exemption) | pass |
+| 15–17 | aggregate accepted; accepted checker on the whole file 0 diagnostics; claimable exactly `K1b.8` | pass |
+
+Negative skip variants, each rejected for its stated reason:
+- K1b.7b claimed while K1b.7a is in review (`serial:`);
+- K1b.7a accepted without a digest (`parts:`);
+- K1b.7c submitted with K1b.7b skipped (`serial:`);
+- aggregate accepted while K1b.7e is in review (`aggregate: premature final acceptance`);
+- K1b.8 claimed early (`serial:`);
+- K1b.7d left `ready` during a K1b.7b repair (`serial:`).
+
+### U6. Checker controls
+
+- **Counts.** `--self-test` grows from 264 to 387 controls: 93 `repair4` controls (F1 21, F2 19, F3 23, F4 14, F5 16), 6 digest controls, 18 end-to-end steps and 6 skip variants. The 27 lifecycle states are unchanged in purpose and number.
+- **Nothing removed.** All 264 earlier control names are still present and pass.
+- **Rebuilt fixtures.** The synthetic HDP fixtures are now checker-valid (structural lines only, the statement "synthetic planning-test record"), so the accepted checker runs on every fixture state.
+- **No `assert`.** The five fixture `assert` statements were replaced by an explicit `FixtureError`, which is never counted as a detection. `--self-test` gives the same 387/387 under `python3 -I` and `python3 -I -O`.
+
+Changed expectations, documented as the request requires:
+
+| Control | Original expectation | New expectation | Reason |
+|---|---|---|---|
+| state P ledger row disappears between parts | `xd: ['XD-7a-01'] recorded in … disappeared from …` (drops XD-7a-01 from 7c) | `xd: ['XD-7a-02'] in …K1b.7b.md are missing from …K1b.7c.md` (drops XD-7a-02) | XD-7a-01 is now recorded by 7c itself; the carry-forward purpose is unchanged, tested on a row 7c must carry |
+| state P final reconciliation with an open ledger row | `xd:` after changing `unsupported` to `open` | `xd: final reconciliation with rows still ['XD-7a-02'] open` after changing `citation-verified` to `open` | the fixture's final dispositions changed; same purpose |
+| state P final reconciliation leaves a row undisposed without rationale | `xd:` | `xd: XD-7a-01 is unsupported without a rationale` (fixture without the declared change) | the expectation is now exact; same purpose |
+| 12 partial controls on truncated GERD, UTSURG and UTI files | messages prefixed `partial: accepted checker …` / `partial: coverage does not end exactly …` | the same diagnostics prefixed `records: …` | one classification function now serves `--partial` and the ordinary check; same diagnostics, same purposes |
+
+Seven further controls pass with different detail text (new digest values, longer messages) and unchanged expectations.
+
+### U7. Fault injection
+
+Command: `python3 -I K1b/repair4/faults.py docs/superpowers/records/pathway-language`. Each fault is applied to an isolated temporary copy of `composition/` plus `corpus/`, and checked as follows:
+- the copy must compile;
+- under each of `-I` and `-I -O`, the intended control must report FAIL through its assertion; exit 1 with a Traceback, an unexpected exception or a fixture-setup error does not count;
+- the unmodified copy must then pass the same control.
+
+Result: **22/22 runs detected and restored.**
+
+| # | Fault | Intended control | With the fault (both modes) |
+|---|---|---|---|
+| 1 | restore the old boundary assumption | F1 earlier repair with multiple later parts | extent 550 (expected 1428); E-COVER classified as an error |
+| 2 | whole-object relationship comparison | F2 relation with an optional note | `xd: XD-7b-01 is recorded but HDP-R230 has no depends-on relation to HDP-R001` |
+| 3 | duplicate detection disabled (set semantics) | F2 two rows record the same relation | no error |
+| 4 | carry-forward identity disabled | F2 reused ID with unrelated evidence | no error |
+| 5 | exact change authorization removed (origin binding) | F3 wrong record | the binding error is missing (only an absent-value error remains) |
+| 6 | unrelated patterns permitted | F3 unrelated derived pattern | the derivation error is missing; only the digest (second layer) still fails |
+| 7 | header enforcement removed | F4 wrong schema and protocol (r2) | no `identity:` error; only the digest still fails |
+| 8 | self-consistent wrong prefix permitted | F4 consistently replaced prefix | no `identity:` error; only the digest still fails |
+| 9 | `citation-verified` removed | F5 successful verification | `status 'citation-verified' is not a disposition …` |
+| 10 | unrelated citation error suppressed | F5 another condition with an invalid citation | no error |
+| 11 | premature final acceptance permitted | e2e skip aggregate accepted while K1b.7e is in review | no error |
+
+### U8. Verification
+
+| Check | Result |
+|---|---|
+| `check-records.py --corpus-hashes` | pass (0 problems) |
+| `check-records.py` on the seven accepted records files (including the historical GBS file) | each pass (0 problems) |
+| `check-records.py --self-test` | 180/180 |
+| K1a `semantic-controls`, `faults`, `uti-recovery`, `logic_oracle`, `oracle-faults` | each exit 0 |
+| K1a `compat.py` with the `33036ef9` base checker | known historical discrepancy, not modified: RESULT fail 7/10 (inventory expects the four K1a-time files; UTI checks expect the pre-migration `/2` file). `compat-controls.py` 16/17; the one failure is control 1 (the real baseline must pass), for the same reason. Output identical at the claim commit |
+| `check-batches.py` | 0 errors |
+| `--next` | review PLAN (after submission) |
+| `--self-test` | 387/387 under `-I`; 387/387 under `-I -O` |
+| `--lifecycle` | see U9 |
+| `--scope PLAN 22ae205553ed647b70653a49fcae3d2e432ef050 <submission>` | see U9 |
+| `check-pack.py`; `--self-test` | 0 errors; all controls passed (links and anchors) |
+| `check-protected.js` | 450 protected files, 0 problems |
+| `git diff --check`; `ppl-whitespace.sh` | clean; pass |
+| fault injection | 22/22 (U7) |
+
+### U9. Lifecycle, scope, clean-checkout reproduction and immutable evidence
+
+| Check | Result |
+|---|---|
+| `--lifecycle` | 27/27 states. In each generated pack: check exit 0, the expected `--next`, nested self-test 371 controls (the 17 real-pack partial controls collapse to one skip line in a fixture pack: 387 − 17 + 1) |
+| `--scope PLAN 22ae205553ed647b70653a49fcae3d2e432ef050 <submission>` | 0 errors, 15 files. Checked against a temporary commit object of this tree, then re-run on the submission commit |
+| Clean-checkout reproduction | candidate tree `af36004ba6655b10c42d3bc37ab2f01b29511911`, extracted with `git archive` into an empty directory. It differs from the submission only in the two result cells of this table. Results there: `check-batches.py` 0 errors; `--next` review PLAN; corpus hashes and all seven records files pass; checker self-test 180/180; K1a scripts exit 0; `check-pack.py` and its self-test pass; `--self-test` 387/387 under `-I` and under `-I -O`; faults 22/22; `--lifecycle` 27/27 |
+| `git diff 22ae2055 --` `artifacts/K1`, `artifacts/K1a`, corpus, `CASES.md`, `reviews/`, `DECISIONS.md`, `artifacts/K1b/K1b.1–6.md`, `artifacts/K1b/K1b.7.md` | empty: the method-lock files, the seven records files, the review files (including the review at `22ae2055`), accepted decisions, earlier artifacts and the original K1b.7 assessment are byte-identical |
+| Method lock | unchanged (`check-batches.py` lock check, 0 errors; the lock table rows are not in the diff) |
+| Boundaries and blocks | the five K1b.7 parts ledger rows are unchanged: 1–382, 383–550, 551–983, 984–1428, 1429–1678; `HDP-R001`/`R230`/`R340`/`R610`/`R920` |
+| Rows | PLAN `in-review`; K1b.1–K1b.6 `accepted`; K1b.7 `changes-requested`; K1b.7a–e and K1b.8 `queued`; K1c `queued` (top level). No part claimed; no HDP records file |
+| Other workstreams | not modified (every changed path is under `composition/K1b/` or is `composition/artifacts/K1b/PLAN.md`) |
+
+Earlier acceptances stand: K1b.1–K1b.6 are accepted, with their records and artifacts unchanged, and every accepted records file passes the accepted checker. The planning acceptances of Repairs 1–2 and the D-K1b-2 decision are not touched; Repair 4 changes only Repair 3's subdivision mechanism.
+
+**Totals (original → updated).**
+
+| Item | Repair 3 | Repair 4 |
+|---|---|---|
+| `check-batches.py --self-test` controls | 264 | 387 (+93 `repair4`, +6 digest, +18 end-to-end steps, +6 skip variants; none removed) |
+| lifecycle states | 27 | 27 (same states and purposes) |
+| cross-part ledger columns | 12 | 16 (`Kind`, `Anchor record`, `Anchor condition`, `Cited lines` added; `Origin record` now the resolved endpoint) |
+| ledger statuses | 5 (`forward-citation` was a relation value) | 6, by kind (`citation-verified` added; `forward-citation` is a kind) |
+| part artifact tables parsed | 2 | 3 (`Later-reference updates` added) |
+| README §8.1.6 reconciliation items / faults | 16 / 11 | 18 / 16 |
+| fault injections (this repair) | — | 11 faults, 22 runs (`-I`, `-I -O`), 22 detected and restored |
+| `check-batches.py` lines | 2197 | about 3400 |
+
+### U10. Limitations and decisions for review
+
+1. **Group-ID ceiling (unchanged, not a new finding).** `HDP-G01`–`HDP-G99` for the whole file. A part that would need `HDP-G100` stops with a method-limitation blocker; there is no merging, suppression or reuse of groups, no renumbering and no file split. The record-block overflow procedure is unchanged.
+2. **Later parts being written at a reopening.** A later part that is `in-progress` or `awaiting-decision` when an earlier part is reopened has no submitted region yet. Its content is protected from its own submission onward, not before (README §8.1.5 (C)). The alternative, forbidding any later work during a repair, contradicts README §8.1.7 ("finishes its cycle"). **Decision for review:** accept this boundary.
+3. **Snapshot limits.** `check-batches.py` validates states, not the time order of commits. It cannot tell whether a later part was claimed before or after a reopening; `--next` never dispatches such a claim, and the reviewer checks order with `git log` (as in Repair 3, T8 item 5).
+4. **Later-reference updates cover retargeting from retired IDs only.** Any other change to a later part during an earlier repair requires that part to be reopened (README §8.1.7 step 5). This is deliberate.
+5. **Pattern proof.** Derived-pattern authorization relies on the accepted checker's own `structure requires` diagnostics, which the locked method fixes.
+6. **K1a `compat.py`.** The 7/10 result is the known historical discrepancy (U8). It was not modified.
+7. **Order of work.** The repaired core was drafted before the reproduction script ran (U1). The reproduction is nevertheless of the unrepaired checker, from a byte-identical preserved copy.
+
+No owner decision is required. Items 1 and 2 are decisions for the reviewer.
+
+### U11. Re-review handoff
+
+> Re-review K1b subdivision planning repair 4 (repair of review F1–F5 at 22ae2055) under docs/superpowers/records/pathway-language/composition/K1b/REVIEW.md §6 and README §8.1. Target: the submission commit on feat/ppl-composition-workstream; claim base 22ae205553ed647b70653a49fcae3d2e432ef050 (claim 5e7fd6a). Reproduce U1 with K1b/repair4/reproduce-unrepaired.py on an extracted 5e7fd6a copy, `check-batches.py --self-test` (387) under -I and -I -O, `--lifecycle` (27), `--scope PLAN <base> <target>`, and K1b/repair4/faults.py (22/22). On acceptance set K1b.7 `subdivided` and promote K1b.7a; do not execute it. Append the verdict to reviews/K1b/PLAN.md.

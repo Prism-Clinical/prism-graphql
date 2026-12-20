@@ -144,7 +144,7 @@ Record the verdict in `reviews/K1b/PLAN.md`: append a new dated round and preser
 
 1. **Baseline (§1):**
    - the target is the part's submission commit; the predecessor part is currently accepted;
-   - `check-batches.py` reports 0 errors, which means every earlier part's region digest still matches;
+   - `check-batches.py` reports 0 errors, which means every earlier part's acceptance digest still matches;
    - `--scope <part> <claim base> <target>` passes.
 2. **Sample (§2):** run on the part's range of the cumulative file:
    ```
@@ -153,19 +153,21 @@ Record the verdict in `reviews/K1b/PLAN.md`: append a new dated round and preser
    It lists 10 records of the part (all, if fewer), three analyzed segments and two excluded segments, all inside the part's range. The executor cannot choose it. You may add items, never remove any.
 3. **Validation (§3 items 2–3):**
    - reproduce `--partial <part>` and read the accepted checker's raw diagnostics;
-   - through K1b.7d the only permitted diagnostics are the single coverage-end line at the part boundary and E-EXCLUDED for ledgered `forward-citation` rows;
+   - the run prints the extracted extent (the part's end for an initial extraction; the last part with content for a repair). Until the extent reaches line 1678 the only permitted diagnostics are the single coverage-end line at the extent end and the E-EXCLUDED of an `open` forward citation matched exactly (record, condition, lines);
    - confirm the artifact does not present the partial run as a checker pass;
    - read every excluded segment of the part against the text.
 4. **Record-to-source and source-to-record (§3 items 4–5):** on the sample, plus every boundary-adjacent segment (the first and last analyzed segment of the part), so that no requirement is lost at a boundary.
 5. **Targeted review (§4):** every item of each kind in the part, plus:
    - **Expectations:** were they committed and pushed before the part's first record (check with `git log`)? Are they unchanged, with every deviation explained?
    - **Cross-part ledger:**
-     - every earlier row is carried forward;
-     - every relation between this part's records and another part's records has its `recorded` row in the correct direction;
-     - every row gated to this part has a source-grounded disposition;
+     - every earlier row is carried forward with its identity fields unchanged (README §8.1.4 carry-forward identity);
+     - every relation between this part's records and another part's records has exactly one `recorded` row matching its origin, type and target; no two rows record one relation;
+     - every row gated to this part has a source-grounded disposition, and every forward citation into this part's lines is `citation-verified` or a `defect`;
      - no dependency rests on shared terminology alone.
-   - **Earlier-part changes:** each declared addition is a relation (or its implied pattern) completing a `recorded` row of README §8.1.4 case 2. Confirm the earlier part's digest, with the declared additions removed, equals its ledger value. Anything else is a defect that requires reopening that part, never acceptance.
-   - **Region digest:** recompute it with `--digest <part>` at the target.
+   - **Earlier-part changes:** each row is bound to one exact obligation (README §8.1.3 exact change authorization): the XD row is a recorded relation whose origin is the changed record and whose target is in the declaring part; a relation value equals that relation; a pattern is one the accepted checker derives from it and did not derive before. Confirm the earlier part's acceptance digest equals its ledger value. Anything else is a defect that requires reopening that part, never acceptance.
+   - **Later-reference updates (repairs):** each retargets a later relation from a retired ID of this part to its replacement, and nothing else in a later region changed (every later digest matches its baseline or pre-update view).
+   - **Document identity:** `identity:` reports nothing (k1-records/3, PROTOCOL.md r3, HDP, the pinned source).
+   - **Acceptance digest:** recompute it with `--digest <part>` at the target; it equals the ledger value. Never accept a `--raw` value.
    - **Semantic verifier:**
      - reproduce it from a clean checkout under `python3 -I` and `python3 -I -O`;
      - confirm every fault fails at its intended assertion on a checker-valid mutation;
@@ -184,10 +186,10 @@ Record the verdict in `reviews/K1b/PLAN.md`: append a new dated round and preser
 - A defect found in an earlier accepted part — by any review, including a `defect` row in a later part — is recorded with its evidence. The reviewer reopens that part (README §6 rule 9; `**Verdict — reopened** Reason: …` appended to its review; row `changes-requested`). The verdict history stays append-only.
 - Dispatch then takes the earliest repair. A later part that is `ready` returns to `queued`; one under review finishes its review.
 - The re-review of the repaired part:
-  - checks that only the reopened content changed (`check-batches.py` digests of the other parts still match, apart from authorized additions);
+  - checks that only the reopened content changed: `--partial <part>` over the whole extent, with every other part's digest matching (apart from authorized additions and the pre-update view of declared later-reference updates);
   - updates the part's ledger digest;
-  - names every later accepted part whose region or relations the repair affected;
-  - reopens each affected part for a re-review limited to the change.
+  - names every later part holding a declared later-reference update, and reopens each in the same review (`changes-requested`) for a resubmission with its new digest and a re-review limited to the change. Until then `check-batches.py` reports it as not currently accepted;
+  - follows the order in README §8.1.7, so that no dependency becomes valid silently.
 - Unaffected parts stay accepted.
 - If any part is reopened after the aggregate was accepted, that same review also appends `**Verdict — reopened**` to `reviews/K1b/K1b.7.md`, sets the aggregate `subdivided` and reopens K1b.7e for a new reconciliation (README §8.1.7).
 
@@ -196,9 +198,9 @@ Record the verdict in `reviews/K1b/PLAN.md`: append a new dated round and preser
 The K1b.7e review is also the final review of the source. In addition to §7.1, verify the reconciliation section (README §8.1.6) item by item:
 - **Coverage and the full checker:** reproduce the full accepted checker on the complete file (`--partial K1b.7e` with no permitted diagnostic, and `check-records.py`) and `--controls`; confirm coverage of lines 1–1678.
 - **Inventories:** confirm the exact record and group inventories, and that each part's provisional counts reconcile with the final summary.
-- **Cross-part ledger:** every row has a disposition, none is `open` or `defect`, and every recorded relation is verified.
+- **Cross-part ledger:** every row has a disposition, none is `open` or `defect`, every recorded relation is matched exactly once, and every forward citation is `citation-verified` with nothing excused by the full checker.
 - **Cross-part review:** contradictions, repeated and refined requirements, classifications and references, timing and numeric boundaries, boundary losses, duplicates and omissions are all reviewed.
-- **Earlier parts:** each earlier part's digest is reproducible at its accepted commit and now. Every authorized earlier-part change is explained.
+- **Earlier parts:** each earlier part's acceptance digest is reproducible at its accepted commit and now, and every part is currently accepted (README §8.1.7). Every authorized earlier-part change and later-reference update is explained. The document identity has not changed since K1b.7a.
 - **Semantic verifier:** the full-file verifier passes, and the reconciliation faults are each caught at their intended assertion.
 - **Cases:** K-012, K-013 and K-014 are credited for the source.
 

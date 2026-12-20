@@ -6,9 +6,11 @@ usage: check-batches.py                  check the real pack: inventory, prompts
        check-batches.py --scope ID BASE [TARGET]
                                          check the files and tracker rows that work item ID (PLAN, K1b.1-K1b.8)
                                          changed between two commits (TARGET defaults to HEAD); README §6.1
-       check-batches.py --self-test      positive check of the real pack, then controls on deterministic synthetic
-                                         fixtures that do not depend on the real tracker state
-       check-batches.py --lifecycle      build 13 synthetic lifecycle states as complete packs and run the copied
+       check-batches.py --self-test [TEXT]
+                                         positive check of the real pack, then controls on deterministic synthetic
+                                         fixtures that do not depend on the real tracker state; with TEXT only the
+                                         controls whose names contain it (used by the fault-injection runs)
+       check-batches.py --lifecycle      build every synthetic lifecycle state as a complete pack and run the copied
                                          checker inside each (plain check, --next and --self-test)
        check-batches.py --controls RECORDS.json
                                          negative controls of the accepted record checker on one records file
@@ -16,13 +18,17 @@ usage: check-batches.py                  check the real pack: inventory, prompts
                                          reviewer sample seeded by the review target commit
        check-batches.py --part-sample PART TARGET_SHA [K]
                                          the same, restricted to one K1b.7 part's records and segments (§8.1)
-       check-batches.py --partial PART   partial validation of the cumulative K1b.7 records file through PART:
-                                         the unchanged accepted checker plus part-boundary, block, preservation and
-                                         cross-part ledger checks (README §8.1.5); for K1b.7e the full checker
-       check-batches.py --digest PART    region SHA-256 of PART in the cumulative records file (ledger value)
+       check-batches.py --partial PART   validate PART as a complete submission of the intact cumulative K1b.7 file:
+                                         document identity, extracted extent (every part with content, so a repaired
+                                         earlier part keeps the later parts), acceptance digests, cross-part ledger,
+                                         declared changes, forward citations and the classified accepted checker
+                                         (README §8.1.5); with the extent at line 1678 the full checker, no waiver
+       check-batches.py --digest PART [--raw]
+                                         PART's acceptance digest, the ledger value (README §8.1.3); --raw prints
+                                         the diagnostic digest of the unmodified region, never a ledger value
 Exit: 0 pass, 1 fail, 2 usage or I/O error.
 """
-import hashlib, json, os, random, re, shutil, subprocess, sys, tempfile, traceback
+import ast, hashlib, json, os, random, re, shutil, subprocess, sys, tempfile, traceback
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PACK = os.path.dirname(HERE)
@@ -48,10 +54,17 @@ LOCK_FILES = ["artifacts/K1/PROTOCOL.md", "artifacts/K1/records.schema.md", "art
 PILOT = ("GBS-Pregnancy-Care-Plan.docx.txt", "artifacts/K1/records/GBS-Pregnancy-Care-Plan.json")
 OUTPUTS8 = ["artifacts/K1b.md", "artifacts/K1/missing-information.md"]
 CASES = ["K-012", "K-013", "K-014"]
-XD_COLS = ["ID", "From part", "Source lines", "Origin record", "Expected target", "Relation", "Evidence",
-           "Why not final", "Status", "Target record", "Rationale", "Gate"]
-XD_STATUS = {"open", "recorded", "unsupported", "reading-dependent", "defect"}
+XD_COLS = ["ID", "From part", "Kind", "Source lines", "Anchor record", "Anchor condition", "Cited lines",
+           "Expected target", "Relation", "Evidence", "Why not final", "Status", "Origin record", "Target record",
+           "Rationale", "Gate"]
+# fixed for the life of an obligation (README §8.1.4); 'Anchor record' is fixed once it is not '—'
+XD_IDENTITY = ["From part", "Kind", "Source lines", "Anchor condition", "Cited lines", "Expected target", "Evidence"]
+KIND_STATUS = {"relation": {"open", "recorded", "unsupported", "reading-dependent", "defect"},
+               "forward-citation": {"open", "citation-verified", "defect"}}
+XD_STATUS = set().union(*KIND_STATUS.values())
 CHANGE_COLS = ["Change", "XD", "Record", "Field", "Added value"]
+UPDATE_COLS = ["Change", "Record", "Relation", "Old target", "New target"]
+DOC_SCHEMA, DOC_PROTOCOL = "k1-records/3", "PROTOCOL.md r3"     # document identity of the cumulative K1b.7 file
 PART_COLS = ["Part", "Lines", "Record IDs", "Region SHA-256"]
 K1B_CRITERIA = [
     "Records for every care-plan source; `check-records.py` passes on all of them (K-012).",
@@ -603,6 +616,17 @@ def structural(v):
 
 # ---------- the subdivided source: ledger, cumulative records file, cross-part ledger (README §8.1) ----------
 
+def locked_patterns():
+    """(all patterns, analyst-assigned patterns) as literals in the pinned accepted checker, read without running it."""
+    tree = ast.parse(read(PACK, "artifacts", "K1", "check-records.py"))
+    got = {}
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and getattr(node.targets[0], "id", None) in \
+                ("PATTERNS", "ANALYST_PATTERNS"):
+            got[node.targets[0].id] = ast.literal_eval(node.value)
+    return got["PATTERNS"], got["ANALYST_PATTERNS"]
+
+
 def canon(obj):
     return hashlib.sha256(json.dumps(obj, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
                           .encode("utf-8")).hexdigest()
@@ -619,23 +643,6 @@ def region(d, rng):
             "groups": [g for g in d.get("groups", []) if g.get("id") in gids], "requirements": reqs}
 
 
-def region_digest(d, rng, strip=()):
-    """Region SHA-256 after removing the declared earlier-part additions in strip [(record, field, value)];
-    returns (digest, problems)."""
-    reg, probs = json.loads(json.dumps(region(d, rng))), []
-    by_id = {r.get("id"): r for r in reg["requirements"]}
-    for rid, field, val in strip:
-        r = by_id.get(rid)
-        if r is None:
-            continue
-        lst = r.get(field, [])
-        if val in lst:
-            lst.remove(val)
-        else:
-            probs.append(f"declared change on {rid}.{field} {json.dumps(val, ensure_ascii=False)} is not present")
-    return canon(reg), probs
-
-
 def ledger_rows(text, name, cols):
     rows = table_named(text, name)
     if rows is None:
@@ -649,7 +656,8 @@ def ledger_rows(text, name, cols):
     return good, bad
 
 
-def parts_checks(v):
+def parts_shape(v):
+    """The parts ledger: partition, banners, record blocks and digest presence by state."""
     E, L, st = [], v["parts"], v["st"]
     if v["parts_order"] != PARTS:
         return [f"parts: ledger rows {v['parts_order']} != {PARTS}"]
@@ -687,130 +695,459 @@ def parts_checks(v):
             E.append(f"parts: {p} is {s} but its ledger row has no region SHA-256")
         if s in ("queued", "ready") and dg not in ("—", ""):
             E.append(f"parts: {p} is {s} but its ledger row already has a region SHA-256")
-    if E:
-        return E
-    return hdp_checks(v)
+    return E
 
 
-def hdp_checks(v):
+def parts_checks(v):
+    E = parts_shape(v)
+    return E if E else hdp_checks(v)
+
+
+ALL_PATTERNS, ANALYST = locked_patterns()
+DERIVED_PATTERNS = ALL_PATTERNS - ANALYST
+
+
+def doc_header(d):
+    """The document identity members of a records file (README §8.1.3, F4)."""
+    return {k: d.get(k) for k in ("schema", "protocol", "idPrefix", "source")}
+
+
+def pinned_identity(v):
+    """The document identity the cumulative K1b.7 file must carry, from the method lock (r3) and the inventory."""
+    src = next((r for r in v["inv"] if r["batch"] == AGG), {})
+    return {"schema": DOC_SCHEMA, "protocol": DOC_PROTOCOL, "idPrefix": src.get("prefix"),
+            "source": {"file": src.get("file"), "sha256": src.get("sha")}}
+
+
+def acceptance_view(d, rng, strip=(), reverse=()):
+    """The acceptance view of a part (README §8.1.3): the document identity plus the part's region, with each
+    authorized earlier-part addition in strip [(record, field, value)] removed once and each pending later-reference
+    update in reverse [(record, type, new target, old target)] put back to its old target. Returns (view, problems).
+    Nothing else is normalized: notes and every other member stay as they are."""
+    reg, probs = json.loads(json.dumps(region(d, rng))), []
+    by_id = {r.get("id"): r for r in reg["requirements"]}
+    for rid, field, val in strip:
+        lst = (by_id.get(rid) or {}).get(field)
+        if isinstance(lst, list) and val in lst:
+            lst.remove(val)
+        else:
+            probs.append(f"declared change on {rid}.{field} {json.dumps(val, ensure_ascii=False)} is not present")
+    for rid, typ, new, old in reverse:
+        rels = (by_id.get(rid) or {}).get("relations", [])
+        hit = [x for x in rels if isinstance(x, dict) and x.get("type") == typ and x.get("target") == new]
+        if len(hit) == 1:
+            hit[0]["target"] = old
+        else:
+            probs.append(f"declared reference update on {rid} {typ} {new} is not present exactly once")
+    return {"identity": doc_header(d), "region": reg}, probs
+
+
+def acceptance_digest(d, rng, strip=(), reverse=()):
+    view, probs = acceptance_view(d, rng, strip, reverse)
+    return canon(view), probs
+
+
+def raw_digest(d, rng):
+    """Diagnostic only: identity plus the unmodified region. Never the value recorded in the ledger."""
+    return canon({"identity": doc_header(d), "region": region(d, rng)})
+
+
+def pinned_run_doc(root, d, corpus, name="hypertensive-disorders-pregnancy-care-pathway.json"):
+    """Run the unchanged accepted checker on a document (written to a temporary file); returns its E- lines."""
+    tmp = tempfile.mkdtemp()
+    try:
+        path = os.path.join(tmp, name)
+        json.dump(d, open(path, "w", encoding="utf-8"), ensure_ascii=False)
+        r = subprocess.run([sys.executable, "-I", os.path.join(root, "artifacts", "K1", "check-records.py"),
+                            "--corpus", corpus, path], capture_output=True, text=True)
+        if "Traceback" in r.stderr:
+            return [f"E-CRASH accepted checker crashed: {r.stderr.strip().splitlines()[-1]}"]
+        return [l for l in r.stdout.splitlines() if l.startswith("E-")]
+    finally:
+        shutil.rmtree(tmp)
+
+
+def classify(diags, d, extent_end, n, forward_open):
+    """Classify the accepted checker's diagnostics for the cumulative file (README §8.1.5). With the extent short
+    of the last line, permitted are exactly one E-COVER 'coverage ends at EXTENT, file has N lines' and an
+    E-EXCLUDED for a condition that an open forward-citation row names exactly (record, condition, lines), whose
+    cited lines lie wholly beyond the extent. With the extent at the last line nothing is permitted."""
+    reqs = d.get("requirements", [])
+    E, cover = [], False
+    for l in diags:
+        if extent_end < n and not cover and l.startswith("E-COVER") and \
+                l.endswith(f": coverage ends at {extent_end}, file has {n} lines"):
+            cover = True
+            continue
+        m = re.search(r"requirements\[(\d+)\]\.conditions\[(\d+)\]\.source\.lines: \[(\d+), (\d+)\] includes a line "
+                      r"outside analyzed coverage$", l)
+        if extent_end < n and l.startswith("E-EXCLUDED") and m:
+            i, k, a, b = (int(x) for x in m.groups())
+            r = reqs[i] if i < len(reqs) else {}
+            cs = r.get("conditions", []) if isinstance(r, dict) else []
+            cid = cs[k].get("id") if k < len(cs) and isinstance(cs[k], dict) else None
+            if a > extent_end and (r.get("id"), cid, (a, b)) in forward_open:
+                continue
+        E.append(f"records: accepted checker: {l}")
+    if extent_end < n and not cover:
+        E.append(f"records: coverage does not end exactly at line {extent_end}, the end of the extracted extent "
+                 f"(expected the single E-COVER 'coverage ends at {extent_end}, file has {n} lines')")
+    return E
+
+
+def hdp_context(v, submitting=None):
+    """Shared validation of the subdivided source (README §8.1.3-§8.1.5): document identity, extent, regions and
+    acceptance digests, cross-part ledger, declared changes, forward citations and the classified accepted-checker
+    run. Used by the ordinary check, --partial and --digest, so all three agree. submitting: a part validated as a
+    complete submission although its row is not yet in review (the executor's pre-submission run)."""
     E, L, st, d = [], v["parts"], v["st"], v["hdp"]
+    ctx = {"strip": {p: [] for p in PARTS}, "reverse": {p: [] for p in PARTS}, "extent": 0, "diags": None}
     if v["hdp_error"]:
-        return [f"hdp: the cumulative records file is not valid JSON: {v['hdp_error']}"]
+        return [f"hdp: the cumulative records file is not valid JSON: {v['hdp_error']}"], ctx
     rng = {p: L[p]["lines"] for p in PARTS}
     part_of = lambda x: next((p for p in PARTS if isinstance(x, int) and rng[p][0] <= x <= rng[p][1]), None)
-    idle = lambda p: st.get(p) in ("queued", "ready")
-    # cross-part ledger and declared earlier-part changes, from every part artifact that exists
-    ledgers, changes = {}, []
+    content = lambda p: p == submitting or st.get(p) not in (None, "queued", "ready")
+    complete = lambda p: p == submitting or st.get(p) == "accepted" or (st.get(p) == "in-review"
+                                                                        and not v["H"][p]["blocked"])
+    under_repair = [p for p in PARTS if content(p) and not complete(p)
+                    and any(content(q) for q in PARTS[PARTS.index(p) + 1:])]
+    ctx["extent"] = extent = max((rng[p][1] for p in PARTS if content(p)), default=0)
+    src = next((r for r in v["inv"] if r["batch"] == AGG), {})
+    n = int(src.get("lines") or 0)
+    pidx = PARTS.index
+    # ---- part artifacts: ledgers, declared changes, later-reference updates
+    ledgers, changes, updates = {}, [], []
     for p in PARTS:
         if p not in v["art"]:
             continue
         rows, bad = ledger_rows(v["art"][p], "Cross-part dependencies", XD_COLS)
         E += [f"xd: {artifact_path(p)}: {b}" for b in bad]
         if rows is not None:
+            ids = [r["ID"] for r in rows]
+            for x in sorted({i for i in ids if ids.count(i) > 1}):
+                E.append(f"xd: {artifact_path(p)}: dependency ID {x} appears {ids.count(x)} times (IDs are unique)")
             ledgers[p] = rows
-        crows, cbad = ledger_rows(v["art"][p], "Earlier-part changes", CHANGE_COLS)
-        E += [f"changes: {artifact_path(p)}: {b}" for b in cbad if "missing" not in b]
-        for c in crows or []:
-            try:
-                val = json.loads(c["Added value"])
-            except ValueError:
-                E.append(f"changes: {artifact_path(p)} {c['Change']}: added value is not JSON")
-                continue
-            changes.append((p, c, val))
+        for name, cols, sink in (("Earlier-part changes", CHANGE_COLS, changes),
+                                 ("Later-reference updates", UPDATE_COLS, updates)):
+            crows, cbad = ledger_rows(v["art"][p], name, cols)
+            E += [f"changes: {artifact_path(p)}: {b}" for b in cbad if "missing" not in b]
+            for c in crows or []:
+                if name == "Later-reference updates":
+                    sink.append((p, c, None))
+                    continue
+                try:
+                    sink.append((p, c, json.loads(c["Added value"])))
+                except ValueError:
+                    E.append(f"changes: {artifact_path(p)} {c['Change']}: added value is not JSON")
     order = [p for p in PARTS if p in ledgers]
+    # identity of an obligation never changes once it appears (README §8.1.4 carry-forward)
+    first, anchor, current = {}, {}, {}
+    for p in order:
+        for r in ledgers[p]:
+            f = first.setdefault(r["ID"], (p, r))
+            for col in XD_IDENTITY:
+                if r[col] != f[1][col]:
+                    E.append(f"xd: {r['ID']} changes its identity field '{col}' from {f[1][col]!r} ({artifact_path(f[0])}) "
+                             f"to {r[col]!r} ({artifact_path(p)}); an ID is never reused for another obligation")
+            a = r["Anchor record"]
+            if a not in ("", "—"):
+                prev = anchor.setdefault(r["ID"], (p, a))
+                if prev[1] != a:
+                    E.append(f"xd: {r['ID']} changes its anchor record from {prev[1]} to {a} in {artifact_path(p)}")
+            elif r["ID"] in anchor:
+                E.append(f"xd: {r['ID']} drops its anchor record {anchor[r['ID']][1]} in {artifact_path(p)}")
+            current[r["ID"]] = (p, r)
+    pending_carry = {}
     for x, y in zip(order, order[1:]):
         gone = sorted({r["ID"] for r in ledgers[x]} - {r["ID"] for r in ledgers[y]})
-        if gone:
-            E.append(f"xd: {gone} recorded in {artifact_path(x)} disappeared from {artifact_path(y)} (every row is "
-                     "carried forward with a disposition)")
-    latest = ledgers[order[-1]] if order else []
+        if not gone:
+            continue
+        if x in under_repair or not complete(y):
+            pending_carry[y] = gone
+        else:
+            E.append(f"xd: {gone} in {artifact_path(x)} are missing from {artifact_path(y)} (every row is carried "
+                     f"forward; after an earlier repair adds rows, {y} is reopened and revalidated)")
     if d is None:
-        return E
-    reqs = d.get("requirements", [])
+        return E, ctx
+    # ---- document identity (F4)
+    want = pinned_identity(v)
+    have = doc_header(d)
+    for k in want:
+        if have.get(k) != want[k]:
+            E.append(f"identity: {k} is {have.get(k)!r}, expected {want[k]!r} (README §8.1.3: k1-records/3, "
+                     "PROTOCOL.md r3, prefix HDP and the pinned source)")
+    pre = want["idPrefix"]
+    reqs = [r for r in d.get("requirements", []) if isinstance(r, dict)]
+    for r in reqs:
+        if not re.fullmatch(rf"{re.escape(str(pre))}-R\d{{3}}", str(r.get("id"))):
+            E.append(f"identity: record id {r.get('id')!r} does not use the pinned prefix {pre}")
+        s = r.get("source") if isinstance(r.get("source"), dict) else {}
+        if s.get("file") != want["source"]["file"] or s.get("sha256") != want["source"]["sha256"]:
+            E.append(f"identity: record {r.get('id')} cites {s.get('file')!r} / {str(s.get('sha256'))[:12]}…, not the "
+                     "pinned source")
+    for g in d.get("groups", []):
+        if not re.fullmatch(rf"{re.escape(str(pre))}-G\d{{2}}", str(g.get("id") if isinstance(g, dict) else g)):
+            E.append(f"identity: group id {g.get('id') if isinstance(g, dict) else g!r} does not use the pinned prefix")
+    # ---- records, coverage, groups against the extent
     rec_part, by_id, seen = {}, {}, {}
     for r in reqs:
-        ls = r.get("source", {}).get("lines") or [None]
+        ls = (r.get("source") or {}).get("lines") or [None]
         p, q = part_of(ls[0]), part_of(ls[-1])
         rid = r.get("id")
         by_id[rid], rec_part[rid] = r, p
         if p is None or p != q:
             E.append(f"hdp: {rid} citation {ls} crosses a part boundary or lies outside the source")
             continue
-        if idle(p):
-            E.append(f"hdp: {rid} cites lines of {p}, which is {st.get(p)} (no records beyond the authorized boundary)")
+        if not content(p):
+            E.append(f"hdp: {rid} cites lines of {p}, which is {st.get(p)} (no records beyond the extracted extent)")
         m = re.fullmatch(r"[A-Z0-9]+-R(\d{3})", str(rid))
         if m and not (L[p]["block"][0] <= int(m.group(1)) <= L[p]["block"][1]):
             E.append(f"hdp: {rid} lies in {p} but outside its record block {L[p]['raw'][2]}")
-        key = (tuple(ls), r.get("source", {}).get("excerpt"), r.get("statement"))
+        key = (tuple(ls), (r.get("source") or {}).get("excerpt"), r.get("statement"))
         if key in seen:
             E.append(f"hdp: {rid} duplicates {seen[key]} (same citation, excerpt and statement: duplicate source "
                      "occurrence)")
         seen.setdefault(key, rid)
+    analyzed = set()
     for c in d.get("coverage", []):
         ls = c.get("lines") or [None, None]
         p = part_of(ls[0])
         if p is None or p != part_of(ls[-1]):
             E.append(f"hdp: coverage segment {ls} crosses a part boundary")
-        elif idle(p):
-            E.append(f"hdp: coverage segment {ls} lies in {p}, which is {st.get(p)} (coverage beyond the authorized "
-                     "boundary)")
+        elif not content(p):
+            E.append(f"hdp: coverage segment {ls} lies in {p}, which is {st.get(p)} (coverage beyond the extracted "
+                     "extent)")
+        if c.get("disposition") == "analyzed" and all(isinstance(x, int) for x in ls[:2]):
+            analyzed |= set(range(ls[0], ls[1] + 1))
     for g in d.get("groups", []):
         ps = sorted({rec_part.get(r.get("id")) for r in reqs if r.get("group") == g.get("id")} - {None})
         if len(ps) > 1:
             E.append(f"hdp: group {g.get('id')} has members in {ps} (a group never spans parts)")
-    xd = {r["ID"]: r for r in latest}
-    strip = {p: [] for p in PARTS}
+    edges = [(r.get("id"), x.get("type"), x.get("target")) for r in reqs for x in r.get("relations", [])
+             if isinstance(x, dict)]
+    edge_count = {e: edges.count(e) for e in edges}
+    # ---- later-reference updates declared by an earlier-part repair (README §8.1.7)
+    crosswalk = {}
+    for p, u, _ in updates:
+        rid, typ, old, new = u["Record"], u["Relation"], u["Old target"], u["New target"]
+        rp = rec_part.get(rid)
+        blk = L[p]["block"]
+        om = re.fullmatch(r"[A-Z0-9]+-R(\d{3})", old)
+        why = ("the record is not in a later part" if rp is None or pidx(rp) <= pidx(p) else
+               "the old target is still present (only a retired ID is updated)" if old in by_id else
+               f"the old target is not an ID of {p}'s block" if not om or not blk[0] <= int(om.group(1)) <= blk[1] else
+               f"the new target is not a record of {p}" if rec_part.get(new) != p else
+               f"{rid} does not carry exactly one {typ} relation to {new}" if edge_count.get((rid, typ, new)) != 1 else
+               f"{rid} still points at the retired {old}" if (rid, typ, old) in edge_count else
+               f"{old} is updated twice" if old in crosswalk and crosswalk[old] != new else None)
+        if why:
+            E.append(f"updates: {artifact_path(p)} {u['Change']}: {why}")
+            continue
+        crosswalk[old] = new
+        ctx["reverse"][rp].append((rid, typ, new, old))
+    cw = lambda x: crosswalk.get(x, x)
+    # ---- the cross-part ledger (F2, F5)
+    recorded = {}
+    for xid, (p, row) in current.items():
+        kind, status = row["Kind"], row["Status"]
+        if not re.fullmatch(r"XD-7[a-e]-\d{2}", xid) or row["From part"] != "K1b." + xid[3:5]:
+            E.append(f"xd: {xid} has a malformed id or originating part {row['From part']!r}")
+        if kind not in KIND_STATUS:
+            E.append(f"xd: {xid} kind {kind!r} not in {sorted(KIND_STATUS)}")
+            continue
+        if status not in KIND_STATUS[kind]:
+            E.append(f"xd: {xid} status {status!r} is not a disposition of a {kind} obligation "
+                     f"({sorted(KIND_STATUS[kind])})")
+            continue
+        if status != "open" and row["Rationale"] in ("", "—"):
+            E.append(f"xd: {xid} is {status} without a rationale (the resolution is recorded explicitly)")
+        if status == "recorded":
+            o, t = cw(row["Origin record"]), cw(row["Target record"])
+            trip = (o, row["Relation"], t)
+            if o not in by_id or t not in by_id:
+                E.append(f"xd: {xid} is recorded but {o if o not in by_id else t} is not a record in the file")
+            elif rec_part.get(o) == rec_part.get(t):
+                E.append(f"xd: {xid} is recorded as cross-part but {o} and {t} are both in {rec_part.get(o)}")
+            elif trip not in edge_count:
+                E.append(f"xd: {xid} is recorded but {o} has no {row['Relation']} relation to {t} (missing, wrong "
+                         "origin, target or type, or reversed)")
+            recorded.setdefault(trip, []).append(xid)
+    for trip, ids in sorted(recorded.items()):
+        if len(ids) > 1:
+            E.append(f"xd: {ids} record the same relation {' '.join(trip)} (exactly one row per cross-part relation)")
+    for e in sorted(edge_count):
+        a, b = rec_part.get(e[0]), rec_part.get(e[2])
+        if a and b and a != b and e not in recorded:
+            E.append(f"xd: cross-part relation {' '.join(e)} ({a} -> {b}) has no recorded row in the cross-part "
+                     "ledger (omitted cross-section dependency)")
+    # ---- declared earlier-part additions (F3)
+    seen_c, seen_v, pat_decl = set(), set(), []
+    rel_decl = {}
     for p, c, val in changes:
-        rid, tp = c["Record"], rec_part.get(c["Record"])
-        if c["Field"] not in ("relations", "patterns"):
-            E.append(f"changes: {artifact_path(p)} {c['Change']}: field {c['Field']!r} (only relations or patterns "
-                     "may be added to an earlier part; anything else reopens it)")
-        elif tp is None or PARTS.index(tp) >= PARTS.index(p):
-            E.append(f"changes: {artifact_path(p)} {c['Change']}: {rid} is not a record of an earlier part")
-        elif xd.get(c["XD"], {}).get("Status") != "recorded":
-            E.append(f"changes: {artifact_path(p)} {c['Change']}: {c['XD']} is not a recorded cross-part dependency")
+        cid, rid, field = c["Change"], c["Record"], c["Field"]
+        tp, row = rec_part.get(rid), current.get(c["XD"], (None, {}))[1]
+        vkey = (rid, field, canon(val))
+        why = (f"change id is not C-7{p[-1]}-nn of its declaring part" if not re.fullmatch(rf"C-7{p[-1]}-\d{{2}}", cid)
+               else "duplicate change id" if cid in seen_c
+               else "the same addition is declared twice" if vkey in seen_v
+               else f"field {field!r} (only relations or patterns may be added to an earlier part; anything else "
+                    "reopens it)" if field not in ("relations", "patterns")
+               else f"{rid} is not a record of an earlier part" if tp is None or pidx(tp) >= pidx(p)
+               else f"{c['XD']} is not a recorded relation obligation" if row.get("Kind") != "relation"
+                    or row.get("Status") != "recorded"
+               else f"{c['XD']} records {cw(row['Origin record'])} {row['Relation']} {cw(row['Target record'])}: "
+                    f"its relation does not belong on {rid}" if cw(row["Origin record"]) != rid
+               else f"{p} is not the part of {c['XD']}'s target {cw(row['Target record'])} and may not complete it"
+                    if rec_part.get(cw(row["Target record"])) != p else None)
+        if why is None and field == "relations":
+            ok = isinstance(val, dict) and set(val) <= {"type", "target", "note"} and \
+                val.get("type") == row["Relation"] and val.get("target") == cw(row["Target record"]) and \
+                isinstance(val.get("note", ""), str)
+            why = None if ok else f"the added relation {json.dumps(val)} is not {c['XD']}'s {row['Relation']} " \
+                                  f"{cw(row['Target record'])}"
+            if ok and (by_id.get(rid, {}).get("relations") or []).count(val) != 1:
+                why = "the declared relation is not present exactly once on the record (no absent addition)"
+        if why is None and field == "patterns":
+            if val not in DERIVED_PATTERNS:
+                why = f"{json.dumps(val)} is not a derived pattern (analyst-assigned or unknown patterns are never " \
+                      "added through a relation)"
+            elif val not in (by_id.get(rid, {}).get("patterns") or []):
+                why = "the declared pattern is not present on the record (no absent addition)"
+        seen_c.add(cid)
+        seen_v.add(vkey)
+        if why:
+            E.append(f"changes: {artifact_path(p)} {cid}: {why}")
+            continue
+        if field == "relations":
+            rel_decl.setdefault(rid, []).append((c["XD"], val))
+            ctx["strip"][tp].append((rid, field, val))
         else:
-            strip[tp].append((rid, c["Field"], val))
+            pat_decl.append((p, cid, rid, val, c["XD"], tp))
+    diags = None
+
+    def run_pinned():
+        nonlocal diags
+        if diags is None:
+            diags = pinned_run_doc(v["root"], d, v["corpus"])
+        return diags
+    idx = {r.get("id"): i for i, r in enumerate(d.get("requirements", [])) if isinstance(r, dict)}
+    for p, cid, rid, pat, xid, tp in pat_decl:
+        mine = [val for x, val in rel_decl.get(rid, [])]
+        if xid not in [x for x, _ in rel_decl.get(rid, [])]:
+            E.append(f"changes: {artifact_path(p)} {cid}: pattern {pat!r} is declared against {xid}, which adds no "
+                     f"relation to {rid} (a derived pattern rides on the relation that derives it)")
+            continue
+        need = f"requirements[{idx[rid]}].patterns: structure requires '{pat}'"
+        without_pat = json.loads(json.dumps(d))
+        without_pat["requirements"][idx[rid]]["patterns"].remove(pat)
+        without_rel = json.loads(json.dumps(without_pat))
+        for val in mine:
+            without_rel["requirements"][idx[rid]]["relations"].remove(val)
+        derived_now = any(need in l for l in pinned_run_doc(v["root"], without_pat, v["corpus"]))
+        derived_before = any(need in l for l in pinned_run_doc(v["root"], without_rel, v["corpus"]))
+        if not derived_now:
+            E.append(f"changes: {artifact_path(p)} {cid}: the accepted checker does not derive {pat!r} on {rid} from "
+                     "its structure (unrelated or incorrect pattern)")
+        elif derived_before:
+            E.append(f"changes: {artifact_path(p)} {cid}: {pat!r} is already derived on {rid} without the declared "
+                     "relation (an existing value declared as new)")
+        else:
+            ctx["strip"][tp].append((rid, "patterns", pat))
+    # ---- forward citations (F5)
+    conds = {}
+    for i, r in enumerate(reqs):
+        for k, c in enumerate(r.get("conditions", []) if isinstance(r.get("conditions"), list) else []):
+            if isinstance(c, dict):
+                conds[(r.get("id"), c.get("id"))] = (i, k, tuple(((c.get("source") or {}).get("lines") or [])[:2]))
+    forward_open = set()
+    for xid, (p, row) in current.items():
+        if row["Kind"] != "forward-citation" or row["Status"] not in KIND_STATUS["forward-citation"]:
+            continue
+        cited, key = span(row["Cited lines"]) or span(row["Cited lines"] + "–" + row["Cited lines"]), \
+            (row["Anchor record"], row["Anchor condition"])
+        hit = conds.get(key)
+        where = part_of(cited[0]) if cited else None
+        if not cited:
+            E.append(f"xd: {xid} forward citation has malformed cited lines {row['Cited lines']!r}")
+            continue
+        if row["Status"] == "open":
+            if hit is None or hit[2] != cited:
+                E.append(f"xd: {xid} open forward citation names {key[0]} condition {key[1]} at {row['Cited lines']}, "
+                         "which is not a condition of the file with exactly those lines")
+            elif where and content(where) and complete(where):
+                E.append(f"xd: {xid} cites lines {row['Cited lines']} of {where}, which is submitted; the citation "
+                         "is verified or reported as a defect there (it cannot stay open)")
+            else:
+                forward_open.add((key[0], key[1], cited))
+        elif row["Status"] == "citation-verified":
+            if hit is None:
+                E.append(f"xd: {xid} is citation-verified but {key[0]} has no condition {key[1]} (removed condition)")
+            elif hit[2] != cited:
+                E.append(f"xd: {xid} is citation-verified for lines {row['Cited lines']} but the condition now cites "
+                         f"{list(hit[2])} (changed citation)")
+            elif not set(range(cited[0], cited[1] + 1)) <= analyzed:
+                E.append(f"xd: {xid} is citation-verified but lines {row['Cited lines']} are not all analyzed "
+                         "(excluded or not yet extracted; premature verification)")
+            else:
+                tag = f"requirements[{hit[0]}].conditions[{hit[1]}]"
+                bad = [l for l in run_pinned() if tag in l]
+                if bad:
+                    E.append(f"xd: {xid} is citation-verified but the accepted checker reports {bad[0]}")
+    # ---- region acceptance digests (F1)
     for p in PARTS:
-        s, dg = st.get(p), L[p]["digest"]
-        if s == "accepted" or (s == "in-review" and not v["H"][p]["blocked"]):
-            got, probs = region_digest(d, rng[p], strip[p])
-            E += [f"changes: {x}" for x in probs]
-            if got != dg:
-                E.append(f"preserve: {p} ({s}) region SHA-256 {got[:12]}… != ledger {dg[:12]}… (content changed "
-                         "after submission or acceptance without reopening: stale provisional acceptance)")
-    # cross-part relations and the ledger
-    for row in latest:
-        if not re.fullmatch(r"XD-7[a-e]-\d{2}", row["ID"]) or row["From part"] != "K1b." + row["ID"][3:5]:
-            E.append(f"xd: {row['ID']} has a malformed id or originating part {row['From part']!r}")
-        if row["Status"] not in XD_STATUS:
-            E.append(f"xd: {row['ID']} status {row['Status']!r} not in {sorted(XD_STATUS)}")
-        if row["Status"] == "recorded":
-            o = by_id.get(row["Origin record"])
-            if o is None or row["Target record"] not in by_id or \
-                    {"type": row["Relation"], "target": row["Target record"]} not in o.get("relations", []):
-                E.append(f"xd: {row['ID']} is recorded but {row['Origin record']} has no {row['Relation']} relation "
-                         f"to {row['Target record']} (missing, wrong target or reversed)")
-        if row["Status"] in ("unsupported", "reading-dependent", "defect") and row["Rationale"] in ("", "—"):
-            E.append(f"xd: {row['ID']} is {row['Status']} without a rationale")
-    recorded = {(r["Origin record"], r["Relation"], r["Target record"]) for r in latest if r["Status"] == "recorded"}
-    for r in reqs:
-        for rel in r.get("relations", []):
-            a, b = rec_part.get(r.get("id")), rec_part.get(rel.get("target"))
-            if a and b and a != b and (r.get("id"), rel.get("type"), rel.get("target")) not in recorded:
-                E.append(f"xd: cross-part relation {r.get('id')} {rel.get('type')} {rel.get('target')} ({a} -> {b}) "
-                         "has no recorded row in the cross-part ledger (omitted cross-section dependency)")
-    final = st.get(AGG) == "accepted" or (st.get(PARTS[-1]) == "in-review" and not v["H"][PARTS[-1]]["blocked"]) \
-        or st.get(PARTS[-1]) == "accepted"
+        dg = L[p]["digest"]
+        # a later part that was submitted before the reopening keeps a protected baseline; one still being written
+        # (in-progress, awaiting-decision) has no submitted region yet and is protected from its own submission on
+        baseline = st.get(p) == "changes-requested" and p != submitting and any(pidx(q) < pidx(p) for q in under_repair)
+        if not (complete(p) or baseline) or p == submitting:
+            continue     # the submitting part's digest is written at its submission (README §8.1.3)
+        if not re.fullmatch(r"[0-9a-f]{64}", dg):
+            if baseline and not complete(p):
+                E.append(f"preserve: {p} has content but no region SHA-256 while an earlier part is under repair "
+                         "(the reopening reviewer records its baseline)")
+            continue
+        cur, probs = acceptance_digest(d, rng[p], ctx["strip"][p])
+        E += [f"changes: {x}" for x in probs]
+        if dg == cur:
+            continue
+        pre_dg = acceptance_digest(d, rng[p], ctx["strip"][p], ctx["reverse"][p])[0] if ctx["reverse"][p] else None
+        if pre_dg and dg == pre_dg:
+            if complete(p) and p != submitting:
+                done = sorted({q for q in PARTS for _, _, _, old in ctx["reverse"][p]
+                               if part_of_id(L, old) == q and st.get(q) == "accepted" and q not in under_repair})
+                if done:
+                    E.append(f"preserve: {p} is {st.get(p)} with a reference updated by the accepted repair of "
+                             f"{done}; it is reopened and revalidated before it counts as currently accepted")
+            continue
+        E.append(f"preserve: {p} ({st.get(p)}) region SHA-256 {cur[:12]}… != ledger {dg[:12]}… (content changed "
+                 "without an authorized declaration or reopening: stale provisional acceptance)")
+    for y, gone in pending_carry.items():
+        if complete(y) and not any(pidx(q) < pidx(y) for q in under_repair) and y != submitting:
+            E.append(f"xd: {gone} are missing from {artifact_path(y)}, which is {st.get(y)}")
+    # ---- classified accepted-checker run when every part with content is a complete submission
+    if extent and (submitting or all(complete(p) for p in PARTS if content(p))):
+        E += classify(run_pinned(), d, extent, n, forward_open)
+    final = st.get(AGG) == "accepted" or complete(PARTS[-1])
     if final:
-        left = sorted(r["ID"] for r in latest if r["Status"] in ("open", "defect"))
+        left = sorted(x for x, (_, r) in current.items() if r["Status"] in ("open", "defect"))
         if left:
             E.append(f"xd: final reconciliation with rows still {left} open or defect (each needs a disposition)")
         if PARTS[-1] not in ledgers:
             E.append(f"xd: final reconciliation without a cross-part ledger in {artifact_path(PARTS[-1])}")
         if PARTS[-1] in v["art"] and table_named(v["art"][PARTS[-1]], "Source-wide reconciliation") is None:
             E.append(f"xd: {artifact_path(PARTS[-1])} has no 'Source-wide reconciliation' section (README §8.1.6)")
-    return E
+    ctx["diags"] = diags
+    return E, ctx
+
+
+def part_of_id(L, rid):
+    m = re.fullmatch(r"[A-Z0-9]+-R(\d{3})", str(rid))
+    return next((p for p in PARTS if m and L[p]["block"] and L[p]["block"][0] <= int(m.group(1)) <= L[p]["block"][1]),
+                None)
+
+
+def hdp_checks(v):
+    return hdp_context(v)[0]
 
 
 def check(root=PACK):
@@ -962,51 +1299,126 @@ def part_rows(dst):
     return led
 
 
-def synth_hdp(data, led, declared):
-    """A synthetic cumulative records file: two placeholder-free synthetic records per part that has data, one
-    cross-part relation (first record of K1b.7b depends-on HDP-R001, ledger row XD-7b-01) and, when K1b.7c has data,
-    one declared earlier-part change (HDP-R001 gains a refines relation to K1b.7c's first record, XD-7c-01). The
-    content is test data for the planning checker only; it is not an extraction of the source."""
-    cov, reqs = [], []
-    first = {}
+FWD_LINE = 384   # the forward citation of the synthetic K1b.7a record R001 (a structural line of K1b.7b)
+
+
+def synth_record(src, lines, rid, ln, rels=(), pats=(), conds=()):
+    """A checker-valid synthetic record citing one structural source line (title, banner or section heading) with
+    a neutral descriptive statement: test data for the planning checker, never an extraction of the source."""
+    text = lines[ln - 1].strip()
+    return {"id": rid, "section": {"line": ln, "heading": text},
+            "source": {"file": src["file"], "sha256": src["sha"], "lines": [ln, ln], "excerpt": text[:24].strip()},
+            "statement": "synthetic planning-test record", "modality": "descriptive", "modalityCue": None,
+            "provenance": "explicit", "conditions": list(conds), "patterns": list(pats), "relations": list(rels)}
+
+
+def synth_condition(lines, ln, cid="c1"):
+    return {"id": cid, "text": "synthetic condition", "role": "indication", "scope": "unspecified",
+            "temporal": False, "provenance": "explicit",
+            "source": {"lines": [ln, ln], "excerpt": lines[ln - 1].strip()[:9]}}
+
+
+def synth_hdp(data, led, declared, src, lines):
+    """The synthetic cumulative file for the parts in data, in source order: one analyzed coverage segment per part
+    and two records per part at its first two structural lines, IDs at the start of its block. It carries:
+    - R001 (K1b.7a): condition c1 citing line 384 (forward citation XD-7a-02 until K1b.7b covers it);
+    - R230 (K1b.7b) depends-on R001 with its derived pattern (XD-7b-01, recorded by K1b.7b);
+    - R610 (K1b.7d) depends-on R231 with its derived pattern (XD-7d-01, recorded by K1b.7d);
+    - when declared and K1b.7c has data, R001 depends-on R340 plus dependent-decisions on R001, declared by K1b.7c
+      as earlier-part changes completing XD-7a-01 (README §8.1.4 case 2)."""
+    cov, reqs, first = [], [], {}
     for p in PARTS:
         if p not in data:
             continue
         a, b = led[p]["lines"]
         lo = led[p]["block"][0]
         cov.append({"lines": [a, b], "disposition": "analyzed"})
-        first[p] = f"HDP-R{lo:03d}"
+        first[p] = f"{src['prefix']}-R{lo:03d}"
         for k in range(2):
-            reqs.append({"id": f"HDP-R{lo + k:03d}", "source": {"lines": [a + 1 + k, a + 1 + k],
-                                                              "excerpt": f"synthetic {p} {k}"},
-                         "statement": f"synthetic test record {k} of {p}", "relations": [], "patterns": []})
+            reqs.append(synth_record(src, lines, f"{src['prefix']}-R{lo + k:03d}", a + k))
     by = {r["id"]: r for r in reqs}
+    pre = src["prefix"]
+    if "K1b.7a" in first:
+        by[f"{pre}-R001"]["conditions"].append(synth_condition(lines, FWD_LINE))
     if "K1b.7a" in first and "K1b.7b" in first:
-        by[first["K1b.7b"]]["relations"].append({"type": "depends-on", "target": first["K1b.7a"]})
+        by[f"{pre}-R230"]["relations"].append({"type": "depends-on", "target": f"{pre}-R001"})
+        by[f"{pre}-R230"]["patterns"].append("dependent-decisions")
+    if "K1b.7b" in first and "K1b.7d" in first:
+        by[f"{pre}-R610"]["relations"].append({"type": "depends-on", "target": f"{pre}-R231"})
+        by[f"{pre}-R610"]["patterns"].append("dependent-decisions")
     if declared and "K1b.7a" in first and "K1b.7c" in first:
-        by[first["K1b.7a"]]["relations"].append({"type": "refines", "target": first["K1b.7c"]})
-    return {"schema": "k1-records/3", "idPrefix": "HDP", "coverage": cov, "groups": [], "requirements": reqs}, first
+        by[f"{pre}-R001"]["relations"].append({"type": "depends-on", "target": f"{pre}-R340"})
+        by[f"{pre}-R001"]["patterns"].append("dependent-decisions")
+    doc = {"schema": DOC_SCHEMA, "protocol": DOC_PROTOCOL, "idPrefix": pre,
+           "source": {"file": src["file"], "sha256": src["sha"]}, "coverage": cov, "groups": [], "requirements": reqs}
+    return doc, first
 
 
-def part_artifact(p, first, declared):
-    xd = "| " + " | ".join(XD_COLS) + " |\n|" + "---|" * len(XD_COLS) + "\n"
-    rows = [["XD-7a-01", "K1b.7a", "10–11", first.get("K1b.7a", "—"), "a later section", "depends-on",
-             "synthetic evidence", "target not yet extracted",
-             "unsupported" if p == PARTS[-1] else "open", "—",
-             "synthetic: no later producer" if p == PARTS[-1] else "—", "K1b.7e"]]
-    if PARTS.index(p) >= 1 and "K1b.7b" in first:
-        rows.append(["XD-7b-01", "K1b.7b", "390", first["K1b.7b"], "K1b.7a", "depends-on", "synthetic evidence",
-                     "—", "recorded", first.get("K1b.7a", "—"), "synthetic", "K1b.7b"])
-    if declared and PARTS.index(p) >= 2 and "K1b.7c" in first:
-        rows.append(["XD-7c-01", "K1b.7c", "560", first["K1b.7a"], "K1b.7c", "refines", "synthetic evidence",
-                     "—", "recorded", first["K1b.7c"], "synthetic", "K1b.7c"])
-    xd += "".join("| " + " | ".join(r) + " |\n" for r in rows)
-    ch = "| " + " | ".join(CHANGE_COLS) + " |\n|" + "---|" * len(CHANGE_COLS) + "\n"
-    if declared and p == "K1b.7c" and "K1b.7c" in first:
-        val = json.dumps({"type": "refines", "target": first["K1b.7c"]})
-        ch += f"| C-7c-01 | XD-7c-01 | {first['K1b.7a']} | relations | `{val}` |\n"
+def part_artifact(p, data, declared):
+    """The synthetic artifact of part p: its cumulative cross-part ledger as of p's submission and, for K1b.7c,
+    the declared earlier-part changes (README §8.1.3-§8.1.4)."""
+    k = PARTS.index(p)
+    has = lambda q: q in data and PARTS.index(q) <= k
+    rows = []
+    if has("K1b.7a"):
+        res7c = declared and has("K1b.7c")
+        rows.append(dict({c: "—" for c in XD_COLS}, **{
+            "ID": "XD-7a-01", "From part": "K1b.7a", "Kind": "relation", "Source lines": "1",
+            "Anchor record": "HDP-R001", "Expected target": "a later definition", "Relation": "depends-on",
+            "Evidence": "synthetic evidence", "Why not final": "—" if res7c else "target not yet extracted",
+            "Status": "recorded" if res7c else ("unsupported" if p == PARTS[-1] else "open"),
+            "Origin record": "HDP-R001" if res7c else "—", "Target record": "HDP-R340" if res7c else "—",
+            "Rationale": "synthetic: completed by K1b.7c" if res7c else (
+                "synthetic: no later producer" if p == PARTS[-1] else "—"),
+            "Gate": "K1b.7c" if declared else "K1b.7e"}))
+        ver = has("K1b.7b")
+        rows.append(dict({c: "—" for c in XD_COLS}, **{
+            "ID": "XD-7a-02", "From part": "K1b.7a", "Kind": "forward-citation", "Source lines": "1",
+            "Anchor record": "HDP-R001", "Anchor condition": "c1", "Cited lines": str(FWD_LINE),
+            "Expected target": "K1b.7b line 384", "Evidence": "synthetic evidence",
+            "Why not final": "—" if ver else "line 384 not yet extracted",
+            "Status": "citation-verified" if ver else "open",
+            "Rationale": "synthetic: line 384 analyzed in K1b.7b; accepted checker silent" if ver else "—",
+            "Gate": "K1b.7b"}))
+    if has("K1b.7b") and has("K1b.7a"):
+        rows.append(dict({c: "—" for c in XD_COLS}, **{
+            "ID": "XD-7b-01", "From part": "K1b.7b", "Kind": "relation", "Source lines": "383",
+            "Anchor record": "HDP-R230", "Expected target": "K1b.7a", "Relation": "depends-on",
+            "Evidence": "synthetic evidence", "Status": "recorded", "Origin record": "HDP-R230",
+            "Target record": "HDP-R001", "Rationale": "synthetic", "Gate": "K1b.7b"}))
+    if has("K1b.7d") and has("K1b.7b"):
+        rows.append(dict({c: "—" for c in XD_COLS}, **{
+            "ID": "XD-7d-01", "From part": "K1b.7d", "Kind": "relation", "Source lines": "984",
+            "Anchor record": "HDP-R610", "Expected target": "K1b.7b", "Relation": "depends-on",
+            "Evidence": "synthetic evidence", "Status": "recorded", "Origin record": "HDP-R610",
+            "Target record": "HDP-R231", "Rationale": "synthetic", "Gate": "K1b.7d"}))
+    tab = lambda cols, rs: "| " + " | ".join(cols) + " |\n|" + "---|" * len(cols) + "\n" + "".join(
+        "| " + " | ".join(r[c] if isinstance(r, dict) else r[i] for i, c in enumerate(cols)) + " |\n" for r in rs)
+    ch = []
+    if declared and p == "K1b.7c" and has("K1b.7a") and has("K1b.7c"):
+        ch = [["C-7c-01", "XD-7a-01", "HDP-R001", "relations", '`{"type": "depends-on", "target": "HDP-R340"}`'],
+              ["C-7c-02", "XD-7a-01", "HDP-R001", "patterns", '`"dependent-decisions"`']]
     rec_sec = "\n## Source-wide reconciliation\n\nsynthetic\n" if p == PARTS[-1] else ""
-    return f"# {p} (synthetic)\n\n## Cross-part dependencies\n\n{xd}\n## Earlier-part changes\n\n{ch}{rec_sec}"
+    return (f"# {p} (synthetic)\n\n## Cross-part dependencies\n\n{tab(XD_COLS, rows)}\n"
+            f"## Earlier-part changes\n\n{tab(CHANGE_COLS, ch)}\n"
+            f"## Later-reference updates\n\n{tab(UPDATE_COLS, [])}{rec_sec}")
+
+
+def fill_digests(dst, parts_with_digest):
+    """Write each listed part's acceptance digest into the fixture ledger, computed by the one authoritative
+    procedure (hdp_context + acceptance_digest), as the executor does with --digest at submission."""
+    v = load(dst)
+    _, ctx = hdp_context(v)
+    path = os.path.join(dst, "K1b", "TRACKER.md")
+    out = []
+    for l in read(path).split("\n"):
+        c = l.split("|")
+        if len(c) == 6 and c[1].strip() in parts_with_digest and v["hdp"] is not None:
+            p = c[1].strip()
+            c[4] = " " + acceptance_digest(v["hdp"], v["parts"][p]["lines"], ctx["strip"][p])[0] + " "
+            l = "|".join(c)
+        out.append(l)
+    open(path, "w", encoding="utf-8").write("\n".join(out))
 
 
 def build(dst, st, reviews=None, ex=None):
@@ -1027,7 +1439,8 @@ def build(dst, st, reviews=None, ex=None):
     shutil.copytree(os.path.join(PACK, "K1b", "prompts"), os.path.join(dst, "K1b", "prompts"))
     shutil.copytree(os.path.join(os.path.dirname(PACK), "corpus"), os.path.join(os.path.dirname(dst), "corpus"))
     inv, _ = inventory(read(PACK, "K1b", "TRACKER.md"))
-    assert len(inv) == 10, f"fixture: the pack inventory has {len(inv)} rows, expected 10"
+    if not (len(inv) == 10):
+        raise FixtureError(f"fixture: the pack inventory has {len(inv)} rows, expected 10")
     for f in ex.get("inv_edits", []):
         inv = f(inv)
     recpath = recpaths(inv)
@@ -1043,18 +1456,21 @@ def build(dst, st, reviews=None, ex=None):
     blocked = {i for i in BATCHES if BLOCKER_TOKEN in tokens.get(i, "")}
     completed = lambda b: st[b] == "accepted" or (st[b] == "in-review" and b not in blocked)
     led = part_rows(dst)
-    data = [p for p in PARTS if (completed(p) or p in ex.get("partial", [])) and p not in ex.get("no_records", [])]
+    srow = next(r for r in inv if r["batch"] == AGG)
+    src_lines = read(os.path.dirname(dst), "corpus", srow["file"]).split("\n")
+    # a part holds content once submitted: accepted, complete in review, or returned / reopened (changes-requested)
+    has = lambda p: completed(p) or (st[p] == "changes-requested" and p not in ex.get("no_records", [])) \
+        or p in ex.get("partial", [])
+    data = [p for p in PARTS if has(p) and p not in ex.get("no_records", [])]
     declared = not ex.get("no_declared_change")
-    hdp, first = synth_hdp(data, led, declared)
-    arts = {p: part_artifact(p, first, declared) for p in PARTS
-            if (completed(p) or p in blocked or p in ex.get("partial", [])) and p not in ex.get("no_artifact", [])}
-    strip = {p: [] for p in PARTS}
-    if declared and "K1b.7c" in arts and "K1b.7c" in first:
-        strip["K1b.7a"].append((first["K1b.7a"], "relations", {"type": "refines", "target": first["K1b.7c"]}))
+    hdp, first = synth_hdp(data, led, declared, srow, src_lines)
+    arts = {p: part_artifact(p, data, declared) for p in PARTS
+            if (has(p) or p in blocked) and p not in ex.get("no_artifact", [])}
+    digest_parts = [p for p in data if p not in blocked and p not in ex.get("partial", [])
+                    and p not in ex.get("no_digest", [])]
     L += ["", "## K1b.7 parts", "", "| " + " | ".join(PART_COLS) + " |", "|---|---|---|---|"]
     for p in PARTS:
-        dg = region_digest(hdp, led[p]["lines"], strip[p])[0] if completed(p) and p in data else "—"
-        L.append(f"| {p} | {led[p]['raw'][1]} | {led[p]['raw'][2]} | {dg} |")
+        L.append(f"| {p} | {led[p]['raw'][1]} | {led[p]['raw'][2]} | — |")
     L += ["", "## Batches", "", "| ID | Prompt | Requires | State | Evidence / review |", "|---|---|---|---|---|"]
     for i in NESTED:
         if i in ex.get("drop_rows", []):
@@ -1116,6 +1532,9 @@ def build(dst, st, reviews=None, ex=None):
             if ex.get("drop_output8") != k:
                 os.makedirs(os.path.dirname(os.path.join(dst, p)), exist_ok=True)
                 open(os.path.join(dst, p), "w").write("synthetic\n")
+    for f in ex.get("before_digest", []):
+        f(dst)
+    fill_digests(dst, digest_parts)
     for f in ex.get("after", []):
         f(dst)
     return dst
@@ -1316,14 +1735,18 @@ def part_controls():
                                                                                   "target": "HDP-R230"})))]},
         err="xd: XD-7b-01 is recorded but HDP-R230 has no depends-on")
     add("P ledger row disappears between parts", p3, None,
-        {"after": [_drop_xd("XD-7a-01", "artifacts/K1b/K1b.7c.md")]}, err="xd: ['XD-7a-01'] recorded in")
+        {"after": [_drop_xd("XD-7a-02", "artifacts/K1b/K1b.7c.md")]},
+        err="xd: ['XD-7a-02'] in artifacts/K1b/K1b.7b.md are missing from artifacts/K1b/K1b.7c.md")
     add("P final reconciliation with an open ledger row", parts(4, "in-review"), None,
-        {"after": [text_edit("artifacts/K1b/K1b.7e.md", "| unsupported |", "| open |")]}, err="xd:")
+        {"after": [text_edit("artifacts/K1b/K1b.7e.md", "| citation-verified |", "| open |")]},
+        err="xd: final reconciliation with rows still ['XD-7a-02'] open")
     add("P final reconciliation without its reconciliation section", parts(4, "in-review"), None,
         {"after": [text_edit("artifacts/K1b/K1b.7e.md", "## Source-wide reconciliation", "## Notes")]},
         err="has no 'Source-wide reconciliation' section")
     add("P final reconciliation leaves a row undisposed without rationale", parts(4, "in-review"), None,
-        {"after": [text_edit("artifacts/K1b/K1b.7e.md", "synthetic: no later producer", "—")]}, err="xd:")
+        {"no_declared_change": True,
+         "after": [text_edit("artifacts/K1b/K1b.7e.md", "synthetic: no later producer", "—")]},
+        err="xd: XD-7a-01 is unsupported without a rationale")
     return C
 
 
@@ -1632,7 +2055,8 @@ def run_sequence(name, start, steps, reviews=None, ex=None):
 def inv_row(name, **chg):
     def f(inv):
         hit = [r for r in inv if r["file"] == name]
-        assert len(hit) == 1, f"fixture: inventory row {name} not found"
+        if not (len(hit) == 1):
+            raise FixtureError(f"fixture: inventory row {name} not found")
         hit[0].update(chg)
         return inv
     return f
@@ -1642,7 +2066,8 @@ def text_edit(rel, old, new):
     def f(dst):
         p = os.path.join(dst, rel)
         t = read(p)
-        assert t.count(old) == 1, f"fixture: {old[:40]!r} occurs {t.count(old)} times in {rel}, expected once"
+        if not (t.count(old) == 1):
+            raise FixtureError(f"fixture: {old[:40]!r} occurs {t.count(old)} times in {rel}, expected once")
         open(p, "w", encoding="utf-8").write(t.replace(old, new))
     return f
 
@@ -1657,7 +2082,8 @@ def case_owner(cid, owner):
                 c[4] = f" {owner} "
                 l, hit = "|".join(c), hit + 1
             out.append(l)
-        assert hit == 1, f"fixture: case row {cid} found {hit} times"
+        if not (hit == 1):
+            raise FixtureError(f"fixture: case row {cid} found {hit} times")
         open(p, "w", encoding="utf-8").write("\n".join(out))
     return f
 
@@ -1824,7 +2250,8 @@ def truncate(d, end, keep_forward_relations=False):
     """A synthetic partial file: an accepted records file cut after the coverage segment that ends at line end.
     Relations to records that start after end are dropped, as README §8.1.4 case 2 requires of a partial file
     (the later part adds them as declared earlier-part changes)."""
-    assert end in [c["lines"][1] for c in d["coverage"]], f"fixture: no coverage segment ends at {end}"
+    if not (end in [c["lines"][1] for c in d["coverage"]]):
+        raise FixtureError(f"fixture: no coverage segment ends at {end}")
     out = json.loads(json.dumps(d))
     out["coverage"] = [c for c in out["coverage"] if c["lines"][1] <= end]
     out["requirements"] = [r for r in out["requirements"] if r["source"]["lines"][0] <= end]
@@ -1838,7 +2265,7 @@ def truncate(d, end, keep_forward_relations=False):
 
 
 def forward_citations(d, end):
-    return {(r["id"], tuple(c["source"]["lines"])) for r in d["requirements"] for c in r.get("conditions", [])
+    return {(r["id"], c["id"], tuple(c["source"]["lines"])) for r in d["requirements"] for c in r.get("conditions", [])
             if c.get("source", {}).get("lines", [0])[1] > end}
 
 
@@ -1862,7 +2289,7 @@ def partial_controls():
                 cut = mutate(d)
                 path = os.path.join(tmp, name)
                 json.dump(cut, open(path, "w", encoding="utf-8"), ensure_ascii=False)
-                E = classify_partial(path, end_of, nl(name), forward_of(cut), final)
+                E = classify_file(path, end_of, nl(name), forward_of(cut), final)
                 return (not E, E[:2] or "") if want is None else expect(E, want)
             finally:
                 shutil.rmtree(tmp)
@@ -1875,32 +2302,799 @@ def partial_controls():
             # pattern it implies leaves an unsupported pattern, which the accepted checker rejects (§8.1.3: the
             # relation and its pattern are added together by the later part)
             C.append((f"{name} cut at {end}: deferred relation without its pattern is rejected",
-                      run(name, cut, end, fw, want="partial: accepted checker: E-PATTERN")))
+                      run(name, cut, end, fw, want="records: accepted checker: E-PATTERN")))
         else:
             C.append((f"{name} cut at {end}: only the permitted diagnostics", run(name, cut, end, fw)))
         C.append((f"{name} cut at {end}: full accepted checker fails (partial success never hides it)",
-                  run(name, cut, end, fw, final=True, want="partial: accepted checker (full file): E-COVER")))
+                  run(name, cut, end, fw, final=True, want="records: accepted checker: E-COVER")))
         C.append((f"{name} uncut: full accepted checker passes", run(name, lambda d: d, end, lambda d: set(), True)))
         C.append((f"{name} cut at {end}, ledger claims a later boundary: coverage-end mismatch",
-                  run(name, cut, end + 1, fw, want="partial: coverage does not end exactly")))
+                  run(name, cut, end + 1, fw, want="records: coverage does not end exactly")))
         C.append((f"{name} cut at {end} with a broken excerpt: the defect is not masked",
                   run(name, lambda d, end=end: dict(truncate(d, end), requirements=[
                       dict(r, source=dict(r["source"], excerpt="not in the source")) if k == 0 else r
                       for k, r in enumerate(truncate(d, end)["requirements"])]), end, fw,
-                      want="partial: accepted checker: E-")))
+                      want="records: accepted checker: E-")))
     name, end = "pregnancy-prior-uterine-surgery-care-pathway.json", 300
     C.append(("relation to a not-yet-extracted record is not permitted in a partial file (case 2 defers it)",
               run("UTI_Pregnancy_Care_Pathway.json", lambda d: truncate(d, 281, True), 281,
-                  lambda d: forward_citations(d, 281), want="partial: accepted checker: E-REF")))
+                  lambda d: forward_citations(d, 281), want="records: accepted checker: E-REF")))
     C.append(("forward citation beyond the boundary without a ledger row is not permitted",
-              run(name, lambda d: truncate(d, end), end, lambda d: set(), want="partial: accepted checker: E-EXCLUDED")))
+              run(name, lambda d: truncate(d, end), end, lambda d: set(), want="records: accepted checker: E-EXCLUDED")))
     return C
+
+
+# ---------- PLAN repair 4 (review F1-F5): regression controls ----------
+
+def edit_table(rel, heading, fn):
+    """A fixture hook that rewrites the rows (lists of cell strings) of the table under '## heading' in rel."""
+    def f(dst):
+        p = os.path.join(dst, rel)
+        if not os.path.exists(p):
+            raise FixtureError(f"fixture: {rel} does not exist")
+        L = read(p).split("\n")
+        h = [k for k, l in enumerate(L) if l.strip() == f"## {heading}"]
+        if len(h) != 1:
+            raise FixtureError(f"fixture: heading '{heading}' found {len(h)} times in {rel}")
+        k = h[0] + 1
+        while not L[k].startswith("|"):
+            k += 1
+        a = k + 2
+        b = a
+        while b < len(L) and L[b].startswith("|"):
+            b += 1
+        rows = [[c.strip() for c in l.strip().strip("|").split("|")] for l in L[a:b]]
+        rows = fn(rows)
+        L[a:b] = ["| " + " | ".join(r) + " |" for r in rows]
+        open(p, "w", encoding="utf-8").write("\n".join(L))
+    return f
+
+
+def xd_hook(parts_, xid, new_id=None, add=None, drop=False, **cells):
+    """Edit (or duplicate as new_id, or drop) row xid of the cross-part ledger in each listed part's artifact;
+    add: append a new row given as a dict of cells. Keyword cells use '_' for ' ' (Origin_record=...)."""
+    cells = {k.replace("_", " "): v for k, v in cells.items()}
+    hooks = []
+    for p in parts_:
+        def fn(rows, p=p):
+            if add is not None:
+                return rows + [[dict({c: "—" for c in XD_COLS}, **add)[c] for c in XD_COLS]]
+            hit = [k for k, r in enumerate(rows) if r[0] == xid]
+            if len(hit) != 1:
+                raise FixtureError(f"fixture: row {xid} found {len(hit)} times in {p}")
+            if drop:
+                return rows[:hit[0]] + rows[hit[0] + 1:]
+            r = list(rows[hit[0]])
+            for c, val in cells.items():
+                r[XD_COLS.index(c)] = val
+            if new_id:
+                r[0] = new_id
+                return rows[:hit[0] + 1] + [r] + rows[hit[0] + 1:]
+            rows[hit[0]] = r
+            return rows
+        hooks.append(edit_table(artifact_path(p), "Cross-part dependencies", fn))
+    return hooks
+
+
+def table_rows(part, heading, rows):
+    return edit_table(artifact_path(part), heading, lambda _: [list(r) for r in rows])
+
+
+def ledger_digest(dst, part):
+    return load(dst)["parts"][part]["digest"]
+
+
+def set_digest(part, value):
+    """Write a historical ledger digest (the value recorded when the part was submitted)."""
+    def f(dst):
+        path = os.path.join(dst, "K1b", "TRACKER.md")
+        out = []
+        for l in read(path).split("\n"):
+            c = l.split("|")
+            if len(c) == 6 and c[1].strip() == part:
+                c[4] = f" {value} "
+                l = "|".join(c)
+            out.append(l)
+        open(path, "w", encoding="utf-8").write("\n".join(out))
+    return f
+
+
+def in_fixture_with(st, rvs, ex, fn):
+    """Build a fixture, then call fn(dst) -> (ok, detail) inside it."""
+    tmp = tempfile.mkdtemp()
+    try:
+        dst = build(os.path.join(tmp, "composition"), st, rvs, ex)
+        return fn(dst)
+    finally:
+        shutil.rmtree(tmp)
+
+
+def partial_ok(part, extent=None):
+    def fn(dst):
+        E, ctx, _ = partial_check(dst, part)
+        good = not E and (extent is None or ctx["extent"] == extent)
+        return good, (f"partial {part}: extent {ctx['extent']}, 0 errors" if good else
+                      f"partial {part}: extent {ctx['extent']} (expected {extent}), errors {E[:3]}")
+    return fn
+
+
+def synth_at(rid, ln):
+    src = next(r for r in load(PACK)["inv"] if r["batch"] == AGG)
+    return synth_record(src, read(os.path.dirname(PACK), "corpus", src["file"]).split("\n"), rid, ln)
+
+
+def D(rid, typ="depends-on"):
+    return {"type": typ, "target": rid}
+
+
+def add_rel(rid, target, typ="depends-on", pattern="dependent-decisions", note=None):
+    def fn(d):
+        r = rec(d, rid)
+        r["relations"].append(dict(D(target, typ), **({"note": note} if note else {})))
+        if pattern and pattern not in r["patterns"]:
+            r["patterns"].append(pattern)
+    return hdp_edit(fn)
+
+
+def rename(old, new, refs=()):
+    """Retire record old as new (same part, new ID from its block) and point refs [(record, type)] at new."""
+    def fn(d):
+        rec(d, old)["id"] = new
+        for rid, typ in refs:
+            for x in rec(d, rid)["relations"]:
+                if x["type"] == typ and x["target"] == old:
+                    x["target"] = new
+    return hdp_edit(fn)
+
+
+R4_TOK24 = {"tokens": {"PLAN": "reopened", "K1b.7b": "reopened"}}
+CH_HEAD = "Earlier-part changes"
+UP_HEAD = "Later-reference updates"
+C701 = ["C-7c-01", "XD-7a-01", "HDP-R001", "relations", '`{"type": "depends-on", "target": "HDP-R340"}`']
+C702 = ["C-7c-02", "XD-7a-01", "HDP-R001", "patterns", '`"dependent-decisions"`']
+
+
+def repair4_controls():
+    """(name, states, reviews, extras, part-or-None, expected error or None, expected next or None).
+    part: run partial validation of that part inside the fixture instead of (as well as) the ordinary check."""
+    C = []
+
+    def add(name, st, ex=None, err=None, nxt=None, rvs=None, part=None, perr=None, extent=None):
+        C.append((name, st, rvs if rvs is not None else prv(st), dict(AGG_EX, **(ex or {})), err, nxt, part, perr,
+                  extent))
+    a7 = artifact_path
+    s0 = parts(0, "in-review")                                   # K1b.7a submitted
+    s21 = parts(1, "in-review")                                  # 7a accepted, 7b submitted
+    s3c = parts(2, "in-review")                                  # 7a, 7b accepted, 7c submitted (declared change)
+    s25 = parts(4, "in-review")                                  # final reconciliation in review
+    s24 = parts(3, "in-review", K1b_7b="changes-requested")      # 7b reopened, 7c accepted, 7d in review
+    rv24 = prv(s24, K1b_7b=["accepted", "reopened"])
+    later = PARTS[1:]
+    # ---- F1: regions, extent, reopening (README §8.1.3, §8.1.5, §8.1.7)
+    add("F1 initial K1b.7a submission (open forward citation)", s0, nxt="review K1b.7a", part="K1b.7a", extent=382)
+    add("F1 initial K1b.7b submission", s21, nxt="review K1b.7b", part="K1b.7b", extent=550)
+    add("F1 initial extraction with an unauthorized future record", s0,
+        {"after": [hdp_edit(lambda d: d["requirements"].append(synth_at("HDP-R230", 384)))]},
+        err="hdp: HDP-R230 cites lines of K1b.7b, which is queued")
+    add("F1 initial extraction with unauthorized future coverage", s0,
+        {"after": [hdp_edit(lambda d: d["coverage"].append({"lines": [383, 550], "disposition": "analyzed"}))]},
+        err="hdp: coverage segment [383, 550] lies in K1b.7b, which is queued")
+    s_one = parts(2, "in-review", K1b_7b="changes-requested")
+    add("F1 earlier repair with one later part (7b reopened, 7c in review)", s_one,
+        rvs=prv(s_one, K1b_7b=["accepted", "reopened"]), ex=R4_TOK24, nxt="repair K1b.7b", part="K1b.7b",
+        extent=983)
+    add("F1 earlier repair with multiple later parts (lifecycle 24: 7c accepted, 7d in review)", s24, rvs=rv24,
+        ex=R4_TOK24, nxt="repair K1b.7b", part="K1b.7b", extent=1428)
+    s_a = parts(1, "in-review", K1b_7a="changes-requested")
+    add("F1 earlier repair with a later part in review (7a reopened, 7b in review)", s_a,
+        rvs=prv(s_a, K1b_7a=["accepted", "reopened"]), ex={"tokens": {"PLAN": "reopened", "K1b.7a": "reopened"}},
+        nxt="repair K1b.7a", part="K1b.7a", extent=550)
+    s_ad = parts(3, None, K1b_7a="changes-requested")
+    add("F1 earlier repair of a part carrying a declared addition (7a reopened, 7c accepted)", s_ad,
+        rvs=prv(s_ad, K1b_7a=["accepted", "reopened"]), ex={"tokens": {"PLAN": "reopened", "K1b.7a": "reopened"}},
+        nxt="repair K1b.7a", part="K1b.7a", extent=983)
+    add("F1 earlier repair edits its own region with later parts unchanged", s24, rvs=rv24,
+        ex=dict(R4_TOK24, after=[hdp_edit(lambda d: rec(d, "HDP-R231").update(statement="repaired statement"))]),
+        nxt="repair K1b.7b", part="K1b.7b", extent=1428)
+    upd = [["U-7b-01", "HDP-R610", "depends-on", "HDP-R231", "HDP-R232"]]
+    add("F1 later reference needing revalidation, pending while the repair is open", s24, rvs=rv24,
+        ex=dict(R4_TOK24, after=[rename("HDP-R231", "HDP-R232", [("HDP-R610", "depends-on")]),
+                                 table_rows("K1b.7b", UP_HEAD, upd)]),
+        nxt="repair K1b.7b", part="K1b.7b", extent=1428)
+    add("F1 later reference changed without a declared update", s24, rvs=rv24,
+        ex=dict(R4_TOK24, after=[rename("HDP-R231", "HDP-R232", [("HDP-R610", "depends-on")])]),
+        err="preserve: K1b.7d (in-review) region SHA-256")
+    s_re = parts(3, "in-review")
+    rvre = prv(s_re, K1b_7b=["accepted", "reopened", "accepted"])
+    reup = [rename("HDP-R231", "HDP-R232", [("HDP-R610", "depends-on")]), table_rows("K1b.7b", UP_HEAD, upd)]
+    add("F1 later reference update after the repair is re-accepted: affected part not yet revalidated", s_re,
+        rvs=rvre, ex={"before_digest": reup, "after": [pre_update_digest("K1b.7d")]},
+        err="preserve: K1b.7d is in-review with a reference updated by the accepted repair of ['K1b.7b']")
+    s_rv = parts(3, "changes-requested")
+    add("F1 affected later part reopened for revalidation", s_rv,
+        rvs=prv(s_rv, K1b_7b=["accepted", "reopened", "accepted"], K1b_7d=["changes-requested"]),
+        ex={"before_digest": reup, "after": [pre_update_digest("K1b.7d")]}, nxt="repair K1b.7d")
+    add("F1 affected later part revalidated and resubmitted (digest of the updated region)", s_re, rvs=dict(
+        rvre, **{"K1b.7d": ["changes-requested"]}), ex={"before_digest": reup}, nxt="review K1b.7d",
+        part="K1b.7d", extent=1428)
+    add("F1 unauthorized edit of a later condition during an earlier repair", s24, rvs=rv24,
+        ex=dict(R4_TOK24, after=[hdp_edit(lambda d: rec(d, "HDP-R340")["conditions"].append(
+            {"id": "c9", "text": "x", "role": "indication", "scope": "unspecified", "temporal": False,
+             "provenance": "explicit", "source": {"lines": [552, 552], "excerpt": "SECTION 4"}}))]),
+        err="preserve: K1b.7c (accepted) region SHA-256")
+    add("F1 deletion of a later record during an earlier repair", s24, rvs=rv24,
+        ex=dict(R4_TOK24, after=[hdp_edit(lambda d: d["requirements"].remove(rec(d, "HDP-R611")))]),
+        err="preserve: K1b.7d (in-review) region SHA-256")
+    add("F1 later ID changed during an earlier repair", s24, rvs=rv24,
+        ex=dict(R4_TOK24, after=[rename("HDP-R611", "HDP-R612")]), err="preserve: K1b.7d (in-review) region SHA-256")
+    add("F1 later part without a protected baseline during an earlier repair", s24, rvs=rv24,
+        ex=dict(R4_TOK24, after=[set_digest("K1b.7c", "—")]), err="parts: K1b.7c is accepted but its ledger row has no region SHA-256")
+    add("F1 later part's partial validation does not stand for its acceptance", parts(1, "in-progress"),
+        ex={"partial": ["K1b.7b"]}, nxt="continue K1b.7b (active claim)")
+    fin = upto(7, "ready")
+    s_fr = dict(fin, **{"K1b.7b": "changes-requested", "K1b.7e": "changes-requested", "K1b.7": "subdivided",
+                        "K1b.8": "queued"})
+    s_fr["K1b"] = derive_parent(s_fr["K1b.8"])
+    add("F1 reopening after complete acceptance: aggregate subdivided, 7e reopened, 7b repair keeps all parts", s_fr,
+        rvs=prv(s_fr, K1b_7=["blocker confirmed", "accepted", "reopened"], K1b_7b=["accepted", "reopened"],
+                K1b_7e=["accepted", "reopened"]),
+        ex={"tokens": {"PLAN": "reopened", "K1b.7b": "reopened", "K1b.7e": "reopened", "K1b.7": "reopened"}},
+        nxt="repair K1b.7b", part="K1b.7b", extent=1678)
+    add("F1 successful reacceptance: the repaired part re-accepted, the later part's review resumes", s_re,
+        rvs=prv(s_re, K1b_7b=["accepted", "reopened", "accepted"]), nxt="review K1b.7d", part="K1b.7d",
+        extent=1428)
+    # ---- F2: exact cross-part relationship matching (README §8.1.4)
+    add("F2 relation without a note", s21, nxt="review K1b.7b")
+    add("F2 relation with an optional note", s21,
+        {"before_digest": [hdp_edit(lambda d: rec(d, "HDP-R230")["relations"][0].update(note="analyst note"))]},
+        nxt="review K1b.7b")
+    add("F2 unauthorized alteration of an accepted note", s3c,
+        {"before_digest": [hdp_edit(lambda d: rec(d, "HDP-R230")["relations"][0].update(note="analyst note"))],
+         "after": [hdp_edit(lambda d: rec(d, "HDP-R230")["relations"][0].update(note="changed note"))]},
+        err="preserve: K1b.7b (accepted) region SHA-256")
+    add("F2 duplicate dependency ID", s21, {"after": xd_hook(["K1b.7b"], "XD-7b-01", new_id="XD-7b-01")},
+        err="xd: artifacts/K1b/K1b.7b.md: dependency ID XD-7b-01 appears 2 times")
+    add("F2 two rows record the same relation", s21, {"after": xd_hook(["K1b.7b"], "XD-7b-01", new_id="XD-7b-02")},
+        err="xd: ['XD-7b-01', 'XD-7b-02'] record the same relation HDP-R230 depends-on HDP-R001")
+    add("F2 reversed relation", s21,
+        {"after": xd_hook(["K1b.7b"], "XD-7b-01", Origin_record="HDP-R001", Target_record="HDP-R230")},
+        err="xd: XD-7b-01 is recorded but HDP-R001 has no depends-on relation to HDP-R230")
+    add("F2 wrong origin", s21, {"after": xd_hook(["K1b.7b"], "XD-7b-01", Origin_record="HDP-R231")},
+        err="xd: XD-7b-01 is recorded but HDP-R231 has no depends-on relation to HDP-R001")
+    add("F2 wrong target", s21, {"after": xd_hook(["K1b.7b"], "XD-7b-01", Target_record="HDP-R002")},
+        err="xd: XD-7b-01 is recorded but HDP-R230 has no depends-on relation to HDP-R002")
+    add("F2 wrong type", s21, {"after": xd_hook(["K1b.7b"], "XD-7b-01", Relation="follows")},
+        err="xd: XD-7b-01 is recorded but HDP-R230 has no follows relation to HDP-R001")
+    add("F2 recorded row without a relation", s21,
+        {"before_digest": [hdp_edit(lambda d: rec(d, "HDP-R230").update(relations=[], patterns=[]))]},
+        err="xd: XD-7b-01 is recorded but HDP-R230 has no depends-on relation to HDP-R001")
+    add("F2 cross-part relation without a row", s21, {"before_digest": [add_rel("HDP-R231", "HDP-R002")]},
+        err="xd: cross-part relation HDP-R231 depends-on HDP-R002 (K1b.7b -> K1b.7a) has no recorded row")
+    add("F2 same-part relation recorded as cross-part", s21,
+        {"before_digest": [add_rel("HDP-R231", "HDP-R230")],
+         "after": xd_hook(["K1b.7b"], None, add={"ID": "XD-7b-02", "From part": "K1b.7b", "Kind": "relation",
+                                                 "Source lines": "384", "Anchor record": "HDP-R231",
+                                                 "Relation": "depends-on", "Evidence": "e", "Status": "recorded",
+                                                 "Origin record": "HDP-R231", "Target record": "HDP-R230",
+                                                 "Rationale": "r", "Gate": "K1b.7b"})},
+        err="xd: XD-7b-02 is recorded as cross-part but HDP-R231 and HDP-R230 are both in K1b.7b")
+    add("F2 carried-forward row missing", s25, {"after": xd_hook(["K1b.7d"], "XD-7b-01", drop=True)},
+        err="xd: ['XD-7b-01'] in artifacts/K1b/K1b.7c.md are missing from artifacts/K1b/K1b.7d.md")
+    add("F2 reused ID with unrelated evidence (identity replaced)", s25,
+        {"after": xd_hook(PARTS[2:], "XD-7a-01", Evidence="unrelated evidence", Source_lines="1200",
+                          Expected_target="an unrelated section")},
+        err="xd: XD-7a-01 changes its identity field 'Source lines'")
+    add("F2 legitimate resolution of an unknown target (XD-7a-01 recorded by K1b.7c)", s25, nxt="review K1b.7e")
+    add("F2 resolution in the opposite direction from the candidate", s25,
+        {"no_declared_change": True, "before_digest": [add_rel("HDP-R340", "HDP-R001")],
+         "after": xd_hook(PARTS[2:], "XD-7a-01", Status="recorded", Origin_record="HDP-R340",
+                          Target_record="HDP-R001", Rationale="resolved: K1b.7c depends on R001",
+                          **{"Why not final": "—"})},
+        nxt="review K1b.7e")
+    add("F2 unsupported disposition", s25, {"no_declared_change": True}, nxt="review K1b.7e")
+    add("F2 reading-dependent disposition", s25,
+        {"no_declared_change": True, "after": xd_hook(["K1b.7e"], "XD-7a-01", Status="reading-dependent")},
+        nxt="review K1b.7e")
+    add("F2 final reconciliation with a duplicate row", s25,
+        {"after": xd_hook(later, "XD-7b-01", new_id="XD-7b-02")},
+        err="xd: ['XD-7b-01', 'XD-7b-02'] record the same relation")
+    # ---- F3: exact earlier-part change authorization (README §8.1.3)
+    add("F3 valid relation addition with its derived pattern", s3c, nxt="review K1b.7c")
+    add("F3 relation where the derived pattern already exists", s3c,
+        {"before_digest": [add_rel("HDP-R001", "HDP-R002"), table_rows("K1b.7c", CH_HEAD, [C701])]},
+        nxt="review K1b.7c")
+    add("F3 pattern already present declared as new", s3c,
+        {"before_digest": [add_rel("HDP-R001", "HDP-R002")]},
+        err="changes: artifacts/K1b/K1b.7c.md C-7c-02: 'dependent-decisions' is already derived on HDP-R001")
+    xd7c = {"ID": "XD-7c-01", "From part": "K1b.7c", "Kind": "relation", "Source lines": "552",
+            "Anchor record": "HDP-R341", "Relation": "depends-on", "Evidence": "e", "Status": "recorded",
+            "Origin record": "HDP-R001", "Target record": "HDP-R341", "Rationale": "r", "Gate": "K1b.7c"}
+    c703 = ["C-7c-03", "XD-7c-01", "HDP-R001", "relations", '`{"type": "depends-on", "target": "HDP-R341"}`']
+    add("F3 two new relations producing one derived pattern", s3c,
+        {"before_digest": [add_rel("HDP-R001", "HDP-R341")] + xd_hook(["K1b.7c"], None, add=xd7c)
+         + [table_rows("K1b.7c", CH_HEAD, [C701, C702, c703])]},
+        nxt="review K1b.7c")
+    add("F3 the derived pattern declared twice", s3c,
+        {"before_digest": [add_rel("HDP-R001", "HDP-R341")],
+         "after": xd_hook(["K1b.7c"], None, add=xd7c) + [table_rows("K1b.7c", CH_HEAD, [
+             C701, C702, c703, ["C-7c-04", "XD-7c-01", "HDP-R001", "patterns", '`"dependent-decisions"`']])]},
+        err="changes: artifacts/K1b/K1b.7c.md C-7c-04: the same addition is declared twice")
+    cn = ["C-7c-01", "XD-7a-01", "HDP-R001", "relations",
+          '`{"type": "depends-on", "target": "HDP-R340", "note": "n"}`']
+    add("F3 note on the new relation", s3c,
+        {"before_digest": [hdp_edit(lambda d: rec(d, "HDP-R001")["relations"][0].update(note="n")),
+                           table_rows("K1b.7c", CH_HEAD, [cn, C702])]}, nxt="review K1b.7c")
+    add("F3 wrong record", s3c, {"after": [table_rows("K1b.7c", CH_HEAD, [
+        ["C-7c-01", "XD-7a-01", "HDP-R002", "relations", C701[4]], C702])]},
+        err="changes: artifacts/K1b/K1b.7c.md C-7c-01: XD-7a-01 records HDP-R001 depends-on HDP-R340: its relation "
+            "does not belong on HDP-R002")
+    add("F3 wrong target", s3c, {"after": [table_rows("K1b.7c", CH_HEAD, [
+        C701[:4] + ['`{"type": "depends-on", "target": "HDP-R341"}`'], C702])]},
+        err="changes: artifacts/K1b/K1b.7c.md C-7c-01: the added relation")
+    add("F3 wrong direction (change on the later record)", s3c, {"after": [table_rows("K1b.7c", CH_HEAD, [
+        ["C-7c-01", "XD-7a-01", "HDP-R340", "relations", '`{"type": "depends-on", "target": "HDP-R001"}`'], C702])]},
+        err="changes: artifacts/K1b/K1b.7c.md C-7c-01: HDP-R340 is not a record of an earlier part")
+    for nm, pat, want in (("unrelated derived pattern", "conditional-follow-up",
+                           "C-7c-03: the accepted checker does not derive 'conditional-follow-up'"),
+                          ("analyst pattern", "repeated-assessment",
+                           'C-7c-03: "repeated-assessment" is not a derived pattern'),
+                          ("wrong derived pattern (from another relation type)", "conflicting-recommendations",
+                           "C-7c-03: the accepted checker does not derive 'conflicting-recommendations'")):
+        add(f"F3 {nm}", s3c,
+            {"before_digest": [hdp_edit(lambda d, pat=pat: rec(d, "HDP-R001")["patterns"].append(pat))],
+             "after": [table_rows("K1b.7c", CH_HEAD, [C701, C702, ["C-7c-03", "XD-7a-01", "HDP-R001", "patterns",
+                                                                   f'`"{pat}"`']])]},
+            err=want)
+    add("F3 borrowed dependency ID (review reproduction: repeated-assessment against XD-7b-01)", s21,
+        {"before_digest": [hdp_edit(lambda d: rec(d, "HDP-R001")["patterns"].append("repeated-assessment"))],
+         "after": [table_rows("K1b.7b", CH_HEAD, [["C-7b-01", "XD-7b-01", "HDP-R001", "patterns",
+                                                   '`"repeated-assessment"`']])]},
+        err="changes: artifacts/K1b/K1b.7b.md C-7b-01: XD-7b-01 records HDP-R230 depends-on HDP-R001")
+    add("F3 borrowed dependency ID in the final state", s25,
+        {"before_digest": [hdp_edit(lambda d: rec(d, "HDP-R001")["patterns"].append("repeated-assessment"))],
+         "after": [table_rows("K1b.7b", CH_HEAD, [["C-7b-01", "XD-7b-01", "HDP-R001", "patterns",
+                                                   '`"repeated-assessment"`']])]},
+        err="changes: artifacts/K1b/K1b.7b.md C-7b-01: XD-7b-01 records HDP-R230 depends-on HDP-R001")
+    add("F3 wrong declaring part", parts(3, "in-review"), {"after": [
+        table_rows("K1b.7c", CH_HEAD, []),
+        table_rows("K1b.7d", CH_HEAD, [["C-7d-01"] + C701[1:], ["C-7d-02"] + C702[1:]])]},
+        err="changes: artifacts/K1b/K1b.7d.md C-7d-01: K1b.7d is not the part of XD-7a-01's target")
+    add("F3 duplicate change ID", s3c, {"after": [table_rows("K1b.7c", CH_HEAD, [C701, C702, C701])]},
+        err="changes: artifacts/K1b/K1b.7c.md C-7c-01: duplicate change id")
+    add("F3 nonexistent addition", s3c,
+        {"before_digest": [hdp_edit(lambda d: rec(d, "HDP-R001").update(relations=[], patterns=[]))]},
+        err="changes: artifacts/K1b/K1b.7c.md C-7c-01: the declared relation is not present exactly once")
+    add("F3 existing relation declared as new (present at the earlier acceptance)", s3c,
+        {"after": [lambda dst: set_digest("K1b.7a", acceptance_digest(load(dst)["hdp"], (1, 382))[0])(dst)]},
+        err="preserve: K1b.7a (accepted) region SHA-256")
+    add("F3 unauthorized condition edit on the earlier record", s3c,
+        {"after": [hdp_edit(lambda d: rec(d, "HDP-R001")["conditions"][0].update(text="edited"))]},
+        err="preserve: K1b.7a (accepted) region SHA-256")
+    add("F3 statement edit on the earlier record", s3c,
+        {"after": [hdp_edit(lambda d: rec(d, "HDP-R001").update(statement="edited"))]},
+        err="preserve: K1b.7a (accepted) region SHA-256")
+    add("F3 modality edit on the earlier record", s3c,
+        {"after": [hdp_edit(lambda d: rec(d, "HDP-R001").update(modality="unspecified"))]},
+        err="preserve: K1b.7a (accepted) region SHA-256")
+    add("F3 removal of an earlier relation", s3c,
+        {"before_digest": [add_rel("HDP-R002", "HDP-R001")],
+         "after": [hdp_edit(lambda d: rec(d, "HDP-R002").update(relations=[], patterns=[]))]},
+        err="preserve: K1b.7a (accepted) region SHA-256")
+    add("F3 field other than relations or patterns", s3c,
+        {"after": [table_rows("K1b.7c", CH_HEAD, [C701, C702, ["C-7c-03", "XD-7a-01", "HDP-R001", "statement",
+                                                               '`"x"`']])]},
+        err="changes: artifacts/K1b/K1b.7c.md C-7c-03: field 'statement'")
+    # ---- F4: document identity (README §8.1.3)
+    add("F4 correct identity", s21, nxt="review K1b.7b")
+    for nm, fn, want in (
+            ("missing member (protocol)", lambda d: d.pop("protocol"), "identity: protocol is None"),
+            ("wrong schema and protocol (r2)", lambda d: d.update(schema="k1-records/2", protocol="PROTOCOL.md r2"),
+             "identity: schema is 'k1-records/2'"),
+            ("wrong protocol", lambda d: d.update(protocol="PROTOCOL.md r2"), "identity: protocol is 'PROTOCOL.md r2'"),
+            ("correct schema, wrong protocol", lambda d: d.update(protocol="PROTOCOL.md r4"),
+             "identity: protocol is 'PROTOCOL.md r4'"),
+            ("wrong schema, correct protocol", lambda d: d.update(schema="k1-records/2"),
+             "identity: schema is 'k1-records/2'"),
+            ("wrong prefix", lambda d: d.update(idPrefix="XXX"), "identity: idPrefix is 'XXX'"),
+            ("wrong source file", lambda d: d["source"].update(file="other.txt"), "identity: source is"),
+            ("wrong source hash", lambda d: d["source"].update(sha256="0" * 64), "identity: source is")):
+        add(f"F4 {nm}", s0, {"after": [hdp_edit(fn)]}, err=want)
+
+    def xxx(dst):
+        for rel in [os.path.join("artifacts", "K1", "records", "hypertensive-disorders-pregnancy-care-pathway.json")] \
+                + [a7(p) for p in PARTS if os.path.exists(os.path.join(dst, a7(p)))]:
+            p = os.path.join(dst, rel)
+            s = read(p)
+            open(p, "w", encoding="utf-8").write(s.replace("HDP-", "XXX-").replace('"idPrefix": "HDP"',
+                                                                                    '"idPrefix": "XXX"'))
+    add("F4 consistently replaced prefix", s0, {"after": [xxx]}, err="identity: idPrefix is 'XXX'")
+    add("F4 consistently replaced prefix: record IDs", s0, {"after": [xxx]},
+        err="identity: record id 'XXX-R001' does not use the pinned prefix HDP")
+
+    def other_source(d):
+        g = next(r for r in load(PACK)["inv"] if r["batch"] == "K1b.4")
+        d["source"] = {"file": g["file"], "sha256": g["sha"]}
+    add("F4 another valid corpus source substituted", s0, {"after": [hdp_edit(other_source)]},
+        err="identity: source is")
+    add("F4 header changed after provisional acceptance", s21,
+        {"after": [hdp_edit(lambda d: d.update(protocol="PROTOCOL.md r2"))]},
+        err="preserve: K1b.7a (accepted) region SHA-256")
+    add("F4 header changed after final acceptance", fin,
+        {"after": [hdp_edit(lambda d: d.update(schema="k1-records/2"))]},
+        rvs=prv(fin, K1b_7=["blocker confirmed", "accepted"]), err="preserve: K1b.7a (accepted) region SHA-256")
+    # ---- F5: forward citations (README §8.1.4)
+    add("F5 open forward citation excuses exactly its E-EXCLUDED", s0, nxt="review K1b.7a", part="K1b.7a",
+        extent=382)
+    add("F5 another condition with an invalid citation is not excused", s0,
+        {"before_digest": [hdp_edit(lambda d: rec(d, "HDP-R002")["conditions"].append(
+            synth_condition(read(os.path.dirname(PACK), "corpus", "hypertensive-disorders-pregnancy-care-pathway.txt")
+                            .split("\n"), 552)))]},
+        err="records: accepted checker: E-EXCLUDED")
+    for nm, kw in (("wrong record", {"Anchor_record": "HDP-R002"}), ("wrong condition", {"Anchor_condition": "c9"}),
+                   ("wrong lines", {"Cited_lines": "385"})):
+        add(f"F5 open forward citation naming the {nm}", s0, {"after": xd_hook(["K1b.7a"], "XD-7a-02", **kw)},
+            err="xd: XD-7a-02 open forward citation names")
+    add("F5 missing forward-citation row", s0, {"after": xd_hook(["K1b.7a"], "XD-7a-02", drop=True)},
+        err="records: accepted checker: E-EXCLUDED")
+    add("F5 premature verification", s0, {"after": xd_hook(["K1b.7a"], "XD-7a-02", Status="citation-verified",
+                                                           Rationale="early")},
+        err="xd: XD-7a-02 is citation-verified but lines 384 are not all analyzed")
+    add("F5 open citation reaching a submitted part", s21, {"after": xd_hook(["K1b.7b"], "XD-7a-02", Status="open",
+                                                                            Rationale="—")},
+        err="xd: XD-7a-02 cites lines 384 of K1b.7b, which is submitted")
+    add("F5 successful verification", s21, nxt="review K1b.7b", part="K1b.7b", extent=550)
+    add("F5 citation into excluded material", s21,
+        {"before_digest": [hdp_edit(lambda d: d.update(coverage=[
+            d["coverage"][0], {"lines": [383, 385], "disposition": "excluded", "reason": "background", "note": "x"},
+            {"lines": [386, 550], "disposition": "analyzed"}]))]},
+        err="xd: XD-7a-02 is citation-verified but lines 384 are not all analyzed")
+    add("F5 removed condition", s21, {"after": [hdp_edit(lambda d: rec(d, "HDP-R001").update(conditions=[]))]},
+        err="xd: XD-7a-02 is citation-verified but HDP-R001 has no condition c1")
+    add("F5 citation changed after verification", s21,
+        {"after": [hdp_edit(lambda d: rec(d, "HDP-R001")["conditions"][0]["source"].update(lines=[385, 385]))]},
+        err="xd: XD-7a-02 is citation-verified for lines 384 but the condition now cites [385, 385]")
+    add("F5 citation-verified status on a relation", s21,
+        {"after": xd_hook(["K1b.7b"], "XD-7b-01", Status="citation-verified")},
+        err="xd: XD-7b-01 status 'citation-verified' is not a disposition of a relation obligation")
+    add("F5 recorded status on a forward citation", s21,
+        {"after": xd_hook(["K1b.7b"], "XD-7a-02", Status="recorded")},
+        err="xd: XD-7a-02 status 'recorded' is not a disposition of a forward-citation obligation")
+    add("F5 unresolved citation at final reconciliation", s25,
+        {"after": xd_hook(later, "XD-7a-02", Status="open", Rationale="—")},
+        err="xd: final reconciliation with rows still ['XD-7a-02'] open")
+    add("F5 successful final with verified citations (full checker, nothing suppressed)", s25,
+        nxt="review K1b.7e", part="K1b.7e", extent=1678)
+    return C
+
+
+def run_repair4(C):
+    ok = True
+    for name, st, rvs, ex, err, nxt, part, perr, extent in C:
+        def f(st=st, rvs=rvs, ex=ex, err=err, nxt=nxt, part=part, extent=extent):
+            def inside(dst):
+                errs, v = check(dst), load(dst)
+                good, det = valid(errs, v, nxt) if err is None else expect(errs, err)
+                if good and part:
+                    g2, d2 = partial_ok(part, extent)(dst)
+                    good, det = g2, f"{det}; {d2}"
+                return good, det
+            return in_fixture_with(st, rvs, ex, inside)
+        ok &= run_control(f"repair4 {name}", f)
+    return ok
+
+
+def digest_controls():
+    """One authoritative digest: --digest prints the ledger value in every complete state; --raw differs exactly
+    where a declared addition exists; header changes move every digest (README §8.1.3)."""
+    out = []
+
+    def agree(st, rvs, label):
+        def fn(dst):
+            v = load(dst)
+            bad = []
+            for p in PARTS:
+                dg = v["parts"][p]["digest"]
+                if re.fullmatch(r"[0-9a-f]{64}", dg):
+                    got = digest_value(dst, p)
+                    if got != dg:
+                        bad.append(f"{p}: --digest {got[:12]}… ledger {dg[:12]}…")
+            return not bad, f"{label}: --digest equals the ledger for every recorded part" if not bad else bad
+        return lambda: in_fixture_with(st, rvs, AGG_EX, fn)
+    fin = upto(7, "ready")
+    for st, rvs, lbl in ((parts(1, "in-review"), None, "state 21"), (parts(4, "in-review"), None, "state 25"),
+                         (fin, prv(fin, K1b_7=["blocker confirmed", "accepted"]), "state 26")):
+        out.append((f"digest agreement {lbl}", agree(st, rvs or prv(st), lbl)))
+
+    def raw_diff(dst):
+        v = load(dst)
+        a, r = digest_value(dst, "K1b.7a"), raw_digest(v["hdp"], (1, 382))
+        b, rb = digest_value(dst, "K1b.7b"), raw_digest(v["hdp"], (383, 550))
+        good = a != r and b == rb
+        return good, ("raw differs only for K1b.7a (declared addition), equal for K1b.7b" if good else
+                      f"7a {a[:8]}/{r[:8]} 7b {b[:8]}/{rb[:8]}")
+    out.append(("digest --raw is diagnostic: differs exactly where an authorized addition is removed",
+                lambda: in_fixture_with(parts(2, "in-review"), prv(parts(2, "in-review")), AGG_EX, raw_diff)))
+
+    s21, s3c = parts(1, "in-review"), parts(2, "in-review")
+    h = {}
+
+    def grab(dst):
+        h["7a"] = ledger_digest(dst, "K1b.7a")
+        return True, ""
+
+    def compare(dst):
+        set_digest("K1b.7a", h["7a"])(dst)
+        errs = check(dst)
+        return (not errs, f"K1b.7a digest {h['7a'][:12]}… recorded at its acceptance still validates after "
+                          "K1b.7c's declared additions") if not errs else (False, errs[:2])
+    out.append(("digest reproducible across a declared addition (historical value from a fixture without 7c)",
+                lambda: (in_fixture_with(s21, prv(s21), AGG_EX, grab),
+                         in_fixture_with(s3c, prv(s3c), AGG_EX, compare))[1]))
+
+    def header_moves(dst):
+        v = load(dst)
+        d2 = json.loads(json.dumps(v["hdp"]))
+        d2["protocol"] = "PROTOCOL.md r2"
+        moved = [p for p in ("K1b.7a", "K1b.7b") if acceptance_digest(d2, v["parts"][p]["lines"])[0]
+                 != acceptance_digest(v["hdp"], v["parts"][p]["lines"])[0]]
+        return moved == ["K1b.7a", "K1b.7b"], f"header change moves the digests of {moved}"
+    out.append(("digest covers the document identity", lambda: in_fixture_with(s21, prv(s21), AGG_EX, header_moves)))
+    return out
+
+
+def pre_update_digest(part):
+    """Write PART's acceptance digest as it was before the declared later-reference updates (its historical value)."""
+    def f(dst):
+        v = load(dst)
+        _, ctx = hdp_context(v)
+        set_digest(part, acceptance_digest(v["hdp"], v["parts"][part]["lines"], ctx["strip"][part],
+                                           ctx["reverse"][part])[0])(dst)
+    return f
+
+
+def digest_value(root, part):
+    v = load(root)
+    _, ctx = hdp_context(v)
+    return acceptance_digest(v["hdp"], v["parts"][part]["lines"], ctx["strip"][part])[0]
+
+
+# ---------- PLAN repair 4: end-to-end synthetic lifecycle of the subdivided source (README §8.1) ----------
+
+def e2e_content(repaired):
+    """Before-digest hooks shared by every step: K1b.7b's relation carries an optional note; K1b.7c's R341 depends on
+    K1b.7b's R231 (row XD-7c-01); once the K1b.7b repair has landed (repaired), R231 is retired as R232 and the
+    later references follow, declared in K1b.7b's later-reference updates table."""
+    def content(dst):
+        path = os.path.join(dst, "artifacts", "K1", "records", "hypertensive-disorders-pregnancy-care-pathway.json")
+        if not os.path.exists(path):
+            return
+        d = json.load(open(path, encoding="utf-8"))
+        ids = {r["id"]: r for r in d["requirements"]}
+        if ids.get("HDP-R230", {}).get("relations"):
+            ids["HDP-R230"]["relations"][0]["note"] = "optional analyst note"
+        if "HDP-R341" in ids and "HDP-R231" in ids:
+            ids["HDP-R341"]["relations"].append({"type": "depends-on", "target": "HDP-R231"})
+            ids["HDP-R341"]["patterns"].append("dependent-decisions")
+        if repaired and "HDP-R231" in ids:
+            ids["HDP-R231"]["id"] = "HDP-R232"
+            for r in d["requirements"]:
+                for x in r["relations"]:
+                    if x["target"] == "HDP-R231":
+                        x["target"] = "HDP-R232"
+        json.dump(d, open(path, "w", encoding="utf-8"), ensure_ascii=False)
+        row = {"ID": "XD-7c-01", "From part": "K1b.7c", "Kind": "relation", "Source lines": "552",
+               "Anchor record": "HDP-R341", "Expected target": "K1b.7b", "Relation": "depends-on", "Evidence": "e",
+               "Status": "recorded", "Origin record": "HDP-R341", "Target record": "HDP-R231", "Rationale": "r",
+               "Gate": "K1b.7c"}
+        for p in PARTS[2:]:
+            if os.path.exists(os.path.join(dst, artifact_path(p))) and "HDP-R341" in ids:
+                for h in xd_hook([p], None, add=row):
+                    h(dst)
+        if repaired and os.path.exists(os.path.join(dst, artifact_path("K1b.7b"))) and "HDP-R341" in ids:
+            table_rows("K1b.7b", UP_HEAD, [["U-7b-01", "HDP-R341", "depends-on", "HDP-R231", "HDP-R232"]])(dst)
+    return content
+
+
+def snapshot(dst):
+    out = {}
+    for base, _, files in os.walk(dst):
+        for f in files:
+            p = os.path.join(base, f)
+            out[os.path.relpath(p, dst)] = hashlib.sha256(open(p, "rb").read()).hexdigest()
+    return out
+
+
+def latest_rows(v):
+    for p in reversed(PARTS):
+        if p in v["art"]:
+            rows, _ = ledger_rows(v["art"][p], "Cross-part dependencies", XD_COLS)
+            return {r["ID"]: r["Status"] for r in rows or []}
+    return {}
+
+
+HDPREC = "artifacts/K1/records/hypertensive-disorders-pregnancy-care-pathway.json"
+
+
+def e2e_steps():
+    """(label, states, reviews, tokens, partial parts, repaired, pinned parts, expected next, partial-check part,
+    expected extent, expected row statuses, permitted changed files (prefixes) or None, extra assertion)."""
+    r = lambda st, **kw: prv(st, **kw)
+    T = {"PLAN": "reopened"}
+    A = artifact_path
+    R = lambda i: f"reviews/K1b/{i}.md"
+    TR = ("K1b/TRACKER.md", "TRACKER.md")
+    s = []
+    st = parts(0, "ready")
+    s.append(("1 amended PLAN accepted", st, r(st), T, [], False, [], "claim K1b.7a", None, None, {}, None))
+    st = parts(0, "in-progress")
+    s.append(("2 K1b.7a the only eligible part, claimed", st, r(st), T, [], False, [],
+              "continue K1b.7a (active claim)", None, None, {}, TR))
+    s.append(("3 K1b.7a creates content with an open forward citation", st, r(st), T, ["K1b.7a"], False, [],
+              "continue K1b.7a (active claim)", "K1b.7a", 382, {"XD-7a-01": "open", "XD-7a-02": "open"},
+              (HDPREC, A("K1b.7a"))))
+    st = parts(0, "in-review")
+    s.append(("4a K1b.7a submitted with its acceptance digest", st, r(st), T, [], False, [], "review K1b.7a",
+              "K1b.7a", 382, {"XD-7a-02": "open"}, TR))
+    st = parts(1, "ready")
+    s.append(("4b K1b.7a provisionally accepted", st, r(st), T, [], False, ["K1b.7a"], "claim K1b.7b", None, None,
+              {"XD-7a-02": "open"}, TR + (R("K1b.7a"),)))
+    st = parts(1, "in-review")
+    s.append(("5 K1b.7b appends records and a cross-part relation; the forward citation is verified", st, r(st), T,
+              [], False, ["K1b.7a"], "review K1b.7b", "K1b.7b", 550,
+              {"XD-7a-02": "citation-verified", "XD-7b-01": "recorded"}, TR + (HDPREC, A("K1b.7b"))))
+    st = parts(2, "ready")
+    s.append(("6 K1b.7b accepted with its optional note preserved", st, r(st), T, [], False, ["K1b.7a", "K1b.7b"],
+              "claim K1b.7c", None, None, {"XD-7b-01": "recorded"},
+              TR + (R("K1b.7b"),)))
+    st = parts(2, "in-review")
+    s.append(("7 K1b.7c resolves XD-7a-01 through declared additions to R001", st, r(st), T, [], False,
+              ["K1b.7a", "K1b.7b"], "review K1b.7c", "K1b.7c", 983,
+              {"XD-7a-01": "recorded", "XD-7c-01": "recorded"}, TR + (HDPREC, A("K1b.7c"))))
+    st = parts(3, None, K1b_7b="changes-requested")
+    rv8 = r(st, K1b_7b=["accepted", "reopened"])
+    t8 = dict(T, **{"K1b.7b": "reopened"})
+    s.append(("8 K1b.7b reopened (K1b.7c accepted, K1b.7d queued)", st, rv8, t8, [], False,
+              ["K1b.7a", "K1b.7b", "K1b.7c"], "repair K1b.7b", None, None, {}, TR + (R("K1b.7b"), R("K1b.7c"))))
+    st = parts(3, None, K1b_7b="in-progress")
+    s.append(("9 repair in progress: R231 retired as R232, later content intact, reference update pending", st, rv8,
+              t8, ["K1b.7b"], True, ["K1b.7a", "K1b.7b", "K1b.7c"], "continue K1b.7b (active claim)", "K1b.7b", 983, {},
+              TR + (HDPREC, A("K1b.7b"))))
+    st = parts(3, None, K1b_7b="in-review")
+    s.append(("10 repair submitted and revalidated (new K1b.7b digest; K1b.7c still pending)", st, rv8, t8, [], True,
+              ["K1b.7a", "K1b.7c"], "review K1b.7b", "K1b.7b", 983, {}, TR))
+    st = parts(3, "ready")
+    s.append(("11- skip variant: repair re-accepted but K1b.7c kept accepted on its pre-update digest", st,
+              r(st, K1b_7b=["accepted", "reopened", "accepted"]), T, [], True, ["K1b.7a", "K1b.7b", "K1b.7c"],
+              "ERR:preserve: K1b.7c is accepted with a reference updated by the accepted repair of ['K1b.7b']",
+              None, None, {}, None))
+    st = parts(3, None, K1b_7c="changes-requested")
+    rv11 = r(st, K1b_7b=["accepted", "reopened", "accepted"], K1b_7c=["accepted", "reopened"])
+    t11 = dict(T, **{"K1b.7c": "reopened"})
+    s.append(("11a repair re-accepted; K1b.7c (holding the updated reference) reopened for revalidation", st, rv11,
+              t11, [], True, ["K1b.7a", "K1b.7b", "K1b.7c"], "repair K1b.7c", None, None, {},
+              TR + (R("K1b.7b"), R("K1b.7c"))))
+    st = parts(3, None, K1b_7c="in-review")
+    s.append(("11b K1b.7c revalidated (digest of its updated region)", st, rv11, t11, [], True,
+              ["K1b.7a", "K1b.7b"], "review K1b.7c", "K1b.7c", 983, {}, TR))
+    st = parts(3, "ready")
+    rv12 = r(st, K1b_7b=["accepted", "reopened", "accepted"], K1b_7c=["accepted", "reopened", "accepted"])
+    s.append(("12 K1b.7c re-accepted; every recorded digest reproduces", st, rv12, T, [], True,
+              ["K1b.7a", "K1b.7b", "K1b.7c"], "claim K1b.7d", None, None, {}, TR + (R("K1b.7c"),)))
+    st = parts(3, "in-review")
+    s.append(("13 K1b.7d appends its range", st, r(st, **{k.replace(".", "_"): w for k, w in rv12.items()
+                                                       if k in ("K1b.7b", "K1b.7c")}), T, [], True,
+              ["K1b.7a", "K1b.7b", "K1b.7c"], "review K1b.7d", "K1b.7d", 1428, {"XD-7d-01": "recorded"},
+              TR + (HDPREC, A("K1b.7d"))))
+    st = parts(4, "in-review")
+    rv14 = r(st, **{k.replace(".", "_"): w for k, w in rv12.items() if k in ("K1b.7b", "K1b.7c")})
+    s.append(("14 K1b.7e resolves every remaining dependency (final reconciliation)", st, rv14, T, [], True,
+              ["K1b.7a", "K1b.7b", "K1b.7c", "K1b.7d"], "review K1b.7e", "K1b.7e", 1678,
+              {"XD-7a-01": "recorded", "XD-7a-02": "citation-verified", "XD-7b-01": "recorded",
+               "XD-7c-01": "recorded", "XD-7d-01": "recorded"}, TR + (HDPREC, R("K1b.7d"), A("K1b.7e"))))
+    fin = upto(7, "ready")
+    rv16 = r(fin, K1b_7=["blocker confirmed", "accepted"],
+             **{k.replace(".", "_"): w for k, w in rv12.items() if k in ("K1b.7b", "K1b.7c")})
+    s.append(("15-17 aggregate accepted with the full checker passing; K1b.8 the only eligible item", fin, rv16, T,
+              [], True, PARTS[:4], "claim K1b.8", None, None, {}, TR + (R("K1b.7e"), R("K1b.7"), A("K1b.7"))))
+    return s
+
+
+def e2e_run():
+    ok, H, prev = True, {}, None
+    tmp = tempfile.mkdtemp()
+    try:
+        for n, (label, st, rvs, tok, partial, repaired, pinned, want, pp, ext, rows, allowed) in enumerate(e2e_steps()):
+            def f():
+                nonlocal prev
+                dst = os.path.join(tmp, f"s{n}", "composition")
+                after = [set_digest(p, H[p]) for p in pinned]
+                build(dst, st, rvs, {"tokens": tok, "partial": partial, "before_digest": [e2e_content(repaired)],
+                                     "after": after})
+                errs, v = check(dst), load(dst)
+                good, det = expect(errs, want[4:]) if want.startswith("ERR:") else valid(errs, v, want)
+                if want.startswith("ERR:"):
+                    return good, det
+                notes = [det]
+                if good and pp:
+                    g, d2 = partial_ok(pp, ext)(dst)
+                    good &= g
+                    notes.append(d2)
+                got = latest_rows(v)
+                bad_rows = {k: got.get(k) for k, w in rows.items() if got.get(k) != w}
+                if bad_rows:
+                    good = False
+                    notes.append(f"row statuses {bad_rows} (expected {rows})")
+                for p in PARTS:                      # every recorded digest equals the authoritative --digest value
+                    dg = v["parts"][p]["digest"]
+                    if re.fullmatch(r"[0-9a-f]{64}", dg) and p not in pinned:
+                        H[p] = dg
+                if v["hdp"] is not None and good:
+                    _, ctx = hdp_context(v)
+                    for p in PARTS:
+                        dg = v["parts"][p]["digest"]
+                        if re.fullmatch(r"[0-9a-f]{64}", dg) and st.get(p) in ("accepted", "in-review") \
+                                and not ctx["reverse"][p] and digest_value(dst, p) != dg:
+                            good = False
+                            notes.append(f"{p} --digest differs from the ledger")
+                snap = snapshot(dst)
+                if prev is not None and allowed is not None:
+                    changed = sorted(k for k in set(snap) | set(prev) if snap.get(k) != prev.get(k))
+                    extra = [k for k in changed if not k.startswith(allowed)]
+                    if extra:
+                        good = False
+                        notes.append(f"files changed outside the actor's scope: {extra}")
+                    else:
+                        notes.append(f"{len(changed)} file(s) changed, all permitted")
+                prev = snap
+                if good and label.startswith("6 "):
+                    note = rec(v["hdp"], "HDP-R230")["relations"][0].get("note")
+                    good &= note == "optional analyst note"
+                    notes.append(f"R230 note preserved: {note!r}")
+                if good and label.startswith("15-17"):
+                    diags = pinned_run_doc(PACK, v["hdp"], os.path.join(os.path.dirname(PACK), "corpus"))
+                    good &= not diags and claimable(v) == ["K1b.8"]
+                    notes.append(f"accepted checker on the whole file: {len(diags)} diagnostic(s); claimable "
+                                 f"{claimable(v)}")
+                return good, "; ".join(notes)
+            ok &= run_control(f"e2e {label}", f)
+    finally:
+        shutil.rmtree(tmp)
+    return ok
+
+
+def e2e_negatives():
+    """Skip variants of the end-to-end lifecycle: each must fail for its stated reason."""
+    C = []
+    T = {"PLAN": "reopened"}
+
+    def add(name, st, rvs, ex, want):
+        C.append((name, st, rvs, dict({"tokens": T}, **ex), want))
+    st = parts(0, "in-review", K1b_7b="in-progress")
+    add("K1b.7b claimed while K1b.7a is only in review", st, prv(st), {}, "serial:")
+    st = parts(1, "ready")
+    add("K1b.7a accepted without its acceptance digest", st, prv(st), {"no_digest": ["K1b.7a"]},
+        "parts: K1b.7a is accepted but its ledger row has no region SHA-256")
+    st = parts(1, "ready", K1b_7c="in-review")
+    add("K1b.7c submitted while K1b.7b was skipped", st, prv(st), {}, "serial:")
+    st = parts(4, "in-review", K1b_7="accepted")
+    add("aggregate accepted while K1b.7e is in review", st, prv(st, K1b_7=["blocker confirmed", "accepted"]), {},
+        "aggregate:")
+    st = parts(4, "in-review", K1b_8="in-progress")
+    add("K1b.8 claimed before the aggregate is accepted", st, prv(st), {}, "serial:")
+    st = parts(3, "ready", K1b_7b="changes-requested")
+    add("K1b.7d left ready during the K1b.7b repair", st, prv(st, K1b_7b=["accepted", "reopened"]),
+        {"tokens": dict(T, **{"K1b.7b": "reopened"})}, "serial:")
+    return C
+
+
+class FixtureError(Exception):
+    """A synthetic fixture could not be built as specified (never counted as a detection)."""
 
 
 def run_control(name, fn):
     try:
         ok, detail = fn()
-    except AssertionError as e:
+    except FixtureError as e:
         ok, detail = False, f"fixture setup failed: {e}"
     except Exception:
         ok, detail = False, "unexpected exception: " + traceback.format_exc().strip().splitlines()[-1]
@@ -1920,7 +3114,22 @@ def valid(errs, v, want):
                   f"errors {errs[:2]}, next '{got}' (expected '{want}'), claimable {claimable(v)} (at most one)")
 
 
-def self_test():
+def self_test(only=None):
+    """All controls; with only, just the controls whose names contain that text (fault-injection runs)."""
+    global run_control
+    if only is not None:
+        full = run_control
+
+        def run_control(name, fn):
+            return full(name, fn) if only in name else True
+    try:
+        return _self_test()
+    finally:
+        if only is not None:
+            run_control = full
+
+
+def _self_test():
     ok = True
     real = check()
     ok &= run_control("real pack: 0 errors", lambda: (not real, "; ".join(real[:3])))
@@ -1945,6 +3154,14 @@ def self_test():
     for name, d, want in scope_controls():
         ok &= run_control(f"scope {name}", lambda d=d, want=want:
                           (lambda e: (not e, e[:2] or "") if want is None else expect(e, want))(scope_errors(d)))
+    # PLAN repair 4 (review F1-F5): regression controls, digest agreement, end-to-end lifecycle
+    ok &= run_repair4(repair4_controls())
+    for name, fn in digest_controls():
+        ok &= run_control(name, fn)
+    ok &= e2e_run()     # steps depend on earlier steps' recorded digests: filter with 'e2e' to run them all
+    for name, st, rvs, ex, want in e2e_negatives():
+        ok &= run_control(f"e2e skip {name}", lambda st=st, rvs=rvs, ex=ex, want=want:
+                          expect(in_fixture(st, rvs, ex)[0], want))
     print("self-test:", "all controls passed" if ok else "FAILED")
     return ok
 
@@ -2081,84 +3298,69 @@ def sample(path, sha, k=10, within=None):
 
 # ---------- partial validation of the cumulative K1b.7 records file (README §8.1.5) ----------
 
-def pinned_run(path):
-    checker = os.path.join(PACK, "artifacts", "K1", "check-records.py")
-    corpus = os.path.join(os.path.dirname(PACK), "corpus")
-    r = subprocess.run([sys.executable, "-I", checker, "--corpus", corpus, path], capture_output=True, text=True)
-    return r.returncode, [l for l in r.stdout.splitlines() if l.startswith("E-")], r.stderr
+def classify_file(path, end, nlines, forward=(), final=False, root=PACK):
+    """The classified accepted-checker run on a records file whose extent ends at END (all of it when final);
+    forward: {(record id, condition id, (first, last))} of open forward-citation rows."""
+    d = json.load(open(path, encoding="utf-8"))
+    return classify(pinned_run_doc(root, d, os.path.join(os.path.dirname(root), "corpus"), os.path.basename(path)),
+                    d, nlines if final else end, nlines, set(forward))
 
 
-def classify_partial(path, end, nlines, forward=(), final=False):
-    """Run the unchanged accepted checker on a cumulative file and classify its diagnostics. Through a non-final
-    part the only permitted diagnostics are the single E-COVER 'coverage ends at END, file has N lines' and an
-    E-EXCLUDED for a condition citation listed in forward {(record id, (first, last))} beyond END. For the final
-    part nothing is permitted: the full checker must pass."""
-    rc, probs, err = pinned_run(path)
-    if "Traceback" in err:
-        return [f"partial: the accepted checker crashed: {err.strip().splitlines()[-1]}"]
-    ids = [r.get("id") for r in json.load(open(path, encoding="utf-8")).get("requirements", [])]
-    E, cover = [], False
-    for l in probs:
-        if final:
-            E.append(f"partial: accepted checker (full file): {l}")
-            continue
-        if l.startswith("E-COVER") and l.endswith(f": coverage ends at {end}, file has {nlines} lines") and not cover:
-            cover = True
-            continue
-        m = re.search(r"requirements\[(\d+)\]\.conditions\[\d+\]\.source\.lines: \[(\d+), (\d+)\] includes a line "
-                      r"outside analyzed coverage$", l)
-        if l.startswith("E-EXCLUDED") and m and int(m.group(2)) > end and int(m.group(1)) < len(ids) and \
-                (ids[int(m.group(1))], (int(m.group(2)), int(m.group(3)))) in set(forward):
-            continue
-        E.append(f"partial: accepted checker: {l}")
-    if final and rc != 0 and not E:
-        E.append(f"partial: accepted checker exit {rc}")
-    if not final and not cover:
-        E.append(f"partial: coverage does not end exactly at line {end} (expected the single E-COVER "
-                 f"'coverage ends at {end}, file has {nlines} lines')")
-    return E
-
-
-def latest_ledger(v):
-    for p in reversed(PARTS):
-        if p in v["art"]:
-            rows, _ = ledger_rows(v["art"][p], "Cross-part dependencies", XD_COLS)
-            return rows or []
-    return []
+def partial_check(root, part):
+    """--partial PART: validate PART as a complete submission of the intact cumulative file (README §8.1.5). The
+    extent is every part with content, so a repaired earlier part is validated with the later parts still in the
+    file; those parts are protected by their acceptance digests. Returns (errors, context, v)."""
+    v = load(root)
+    E = list(v["shape"]) + parts_shape(v)
+    if v["hdp"] is None and not v["hdp_error"]:
+        E.append(f"partial: {v['recpath'].get(AGG)} does not exist")
+        return E, {"extent": 0, "diags": None}, v
+    if v["st"].get(part) in (None, "queued", "ready"):
+        E.append(f"partial: {part} is {v['st'].get(part)}; only a claimed, submitted or accepted part is validated")
+    errs, ctx = hdp_context(v, submitting=part) if not E else ([], {"extent": 0, "diags": None})
+    return E + errs, ctx, v
 
 
 def partial_cli(part):
     if part not in PARTS:
         print(f"usage error: PART must be one of {PARTS}", file=sys.stderr)
         return 2
-    v = load(PACK)
-    path = os.path.join(PACK, v["recpath"][AGG])
-    if not os.path.exists(path) or part not in v["parts"]:
-        print(f"error: {v['recpath'][AGG]} or the ledger row of {part} is missing", file=sys.stderr)
-        return 2
-    end = v["parts"][part]["lines"][1]
+    E, ctx, v = partial_check(PACK, part)
     n = int(next(r for r in v["inv"] if r["batch"] == AGG)["lines"])
-    forward = {(r["Origin record"], span(r["Source lines"])) for r in latest_ledger(v)
-               if r["Relation"] == "forward-citation" and r["Status"] == "open"}
-    E = classify_partial(path, end, n, forward, final=part == PARTS[-1])
-    E += [e for e in check() if e.startswith(("parts:", "hdp:", "xd:", "changes:", "preserve:"))]
-    later = [r["id"] for r in v["hdp"].get("requirements", [])
-             if (r.get("source", {}).get("lines") or [0])[0] > end]
-    if later:
-        E.append(f"partial: records beyond line {end}: {later[:5]}")
-    print(f"partial {part}: lines 1-{end} of {n}" + (" (final: full accepted checker)" if part == PARTS[-1] else
-          " (accepted checker diagnostics classified; this is not a full K1a checker pass)"))
+    ext = ctx["extent"]
+    print(f"partial {part}: extracted extent lines 1-{ext} of {n}" + (
+        " (complete source: the accepted checker must pass with no diagnostic)" if ext == n else
+        " (accepted checker diagnostics classified; this is not a full K1a checker pass)"))
+    for l in ctx.get("diags") or []:
+        print("accepted checker:", l)
     for e in E:
         print("ERROR:", e)
     print(f"partial: {len(E)} error(s)")
     return 1 if E else 0
 
 
+def digest_cli(part, raw):
+    v = load(PACK)
+    if v["hdp"] is None:
+        print(f"error: {v['recpath'].get(AGG)} does not exist", file=sys.stderr)
+        return 2
+    rng = v["parts"][part]["lines"]
+    if raw:
+        print(raw_digest(v["hdp"], rng))
+        return 0
+    errs, ctx = hdp_context(v)
+    dg, probs = acceptance_digest(v["hdp"], rng, ctx["strip"][part])
+    for x in probs + [e for e in errs if e.startswith(("changes:", "updates:", "identity:"))]:
+        print("ERROR:", x, file=sys.stderr)
+    print(dg)
+    return 1 if probs else 0
+
+
 def main(argv):
     a = argv[1:]
     try:
-        if a == ["--self-test"]:
-            return 0 if self_test() else 1
+        if a[:1] == ["--self-test"] and len(a) <= 2:
+            return 0 if self_test(a[1] if len(a) == 2 else None) else 1
         if a == ["--lifecycle"]:
             return 0 if lifecycle_run() else 1
         if a == ["--next"]:
@@ -2176,10 +3378,8 @@ def main(argv):
                           v["parts"][a[1]]["lines"])
         if len(a) == 2 and a[0] == "--partial":
             return partial_cli(a[1])
-        if len(a) == 2 and a[0] == "--digest" and a[1] in PARTS:
-            v = load(PACK)
-            print(region_digest(v["hdp"], v["parts"][a[1]]["lines"])[0])
-            return 0
+        if len(a) in (2, 3) and a[0] == "--digest" and a[1] in PARTS and a[2:] in ([], ["--raw"]):
+            return digest_cli(a[1], a[2:] == ["--raw"])
         if a:
             print(__doc__, file=sys.stderr)
             return 2

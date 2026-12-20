@@ -173,6 +173,16 @@ Each part artifact contains a self-contained verifier block. It is fenced as `py
 
 K1b.7e adds the reconciliation faults of README §8.1.6.
 
+### 9.4a Situations every part handles
+
+- **Initial extraction.** The part appends coverage, groups and records for its own range only, IDs from its own block. Nothing may appear in a `queued` or `ready` part (`hdp:` unauthorized future coverage). `--partial <part>` validates the extent ending at the part's end.
+- **Earlier repair (the part was reopened).** The later parts' content stays in the file, untouched. Change only this part's region (fresh IDs, crosswalk). `--partial <part>` validates the whole extent, through the last part with content, with every later region protected by its ledger digest. Declare each later relation retargeted from a retired ID in `## Later-reference updates`. Any other change a later part would need stops the repair (§9.7). Write the new digest with `--digest <part>` at resubmission.
+- **Declared additions.** Add a relation (and the pattern it derives) to an earlier record only to complete a `recorded` relation row whose origin is that record and whose target is in this part. Declare one `## Earlier-part changes` row per added value, bound to that XD row (README §8.1.3 exact change authorization). Analyst patterns (`repeated-assessment`, `other`) are never added. Nothing else is changed on an earlier record.
+- **Forward citations.** A condition citing lines in a later part gets one `forward-citation` row (record, condition, exact lines, expected part). When this part analyzes lines cited by an earlier `open` row, verify the citation and set `citation-verified` with the evidence, or report a defect. Never leave an open row whose lines this part covers.
+- **Cross-section relationships.** Record each relation on the record and in the direction PROTOCOL r3 gives. Give it exactly one `recorded` row (matched on origin, type and target), carried forward in every later artifact with its identity fields unchanged. A relation's optional note is allowed and protected by the digest.
+- **Missing or stale dependencies.** A relation without a row, a row without a relation, a duplicate row, a retired target and a dropped row are errors. Fix them in this part only where they are this part's own; otherwise record a `defect` row (README §8.1.4 case 7).
+- **Final reconciliation (K1b.7e).** Every row has a non-open disposition; every forward citation is `citation-verified`; the full accepted checker passes with nothing excused; every recorded digest reproduces (README §8.1.6).
+
 ### 9.5 Self-review
 
 Run self-review in both directions (record to source, then source to record) before submission. Document every correction in the artifact. The expectations section stays unchanged.
@@ -181,9 +191,9 @@ Run self-review in both directions (record to source, then source to record) bef
 
 | Check | Command | Expected |
 |---|---|---|
-| Partial validation (K1b.7a–K1b.7d) | `python3 -I $K/K1b/check-batches.py --partial <part>` | 0 errors. The accepted checker's raw output is reported verbatim, and it is not called a checker pass |
+| Partial validation (K1b.7a–K1b.7d) | `python3 -I $K/K1b/check-batches.py --partial <part>` | 0 errors over the extracted extent it prints (the part's end for an initial extraction; the last part with content for a repair). The accepted checker's raw output is reported verbatim, and it is not called a checker pass |
 | Final validation (K1b.7e) | `python3 -I $K/K1b/check-batches.py --partial K1b.7e`, `python3 -I $K/artifacts/K1/check-records.py <records>`, `python3 -I $K/K1b/check-batches.py --controls <records>` | pass with no diagnostic; each applicable control fails with its code |
-| Region digest | `python3 -I $K/K1b/check-batches.py --digest <part>` | copied into the part's ledger row; `check-batches.py` 0 errors |
+| Acceptance digest | `python3 -I $K/K1b/check-batches.py --digest <part>` | the authoritative value (README §8.1.3), copied into the part's ledger row; `check-batches.py` 0 errors. `--digest <part> --raw` is a diagnostic and is never copied |
 | Semantic verifier | the artifact's verifier block | clean baseline passes, every fault and weakening control is caught |
 
 The remaining §6 rows apply unchanged: corpus hashes, the seven accepted records files, the checker self-test, `check-batches.py`, `--scope <part>`, `check-pack.py`, protected inputs and whitespace.
@@ -194,6 +204,8 @@ The remaining §6 rows apply unchanged: corpus hashes, the seven accepted record
 - `HDP-G100` would be needed: blocked submission naming a method limitation (README §7).
 - A defect in an earlier part prevents faithful extraction: blocked submission whose `Affects` names that part (README §8.1.4 case 7).
 - Any change to an earlier part outside README §8.1.3 would be needed: stop; that part needs reopening by a reviewer.
+- During a repair, a later part would need anything other than a declared later-reference update: stop; that later part needs reopening by a reviewer.
+- A forward citation cannot be verified (excluded material, a removed or changed condition): record a `defect` row; do not mark it verified.
 
 ### 9.8 Commit and hand off
 
