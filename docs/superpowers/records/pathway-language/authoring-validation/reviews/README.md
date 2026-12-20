@@ -1,0 +1,19 @@
+# Reviews
+
+Independent review records, one file per slice: `AV-<ID>.md`. The planning review is `AV-PLAN.md`. Protocol: [REVIEW.md](../REVIEW.md).
+
+Each record starts with:
+
+```text
+Reviewer: <agent session or person; not the executor>
+Reviewer kind: agent | human
+Target: <40-character commit SHA>
+Claim base: <SHA>
+Verdict: accepted | changes-requested | awaiting-decision | awaiting-human-review
+```
+
+Re-reviews append a dated `## Re-review N` section that ends with its own `Verdict:` line. The **last** `Verdict:` line is the current verdict. Never delete or rewrite earlier findings.
+
+## Index (append-only)
+
+- (none yet; the planning package awaits review)

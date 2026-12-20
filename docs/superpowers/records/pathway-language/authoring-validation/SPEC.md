@@ -1,0 +1,174 @@
+# Specification — PPL Authoring and Testing
+
+Requirements have stable IDs (`R-<area>-<n>`). Other files cite them and do not restate them. Each claim about the current system carries one evidence label:
+
+| Label | Meaning |
+|---|---|
+| **[code]** | Verified in code at baseline `6a7be52` (path given) |
+| **[contract]** | Verified in an accepted contract or specification |
+| **[owner]** | Established by owner direction ([DECISIONS.md](DECISIONS.md#owner-direction-approved)) |
+| **[proposed]** | Proposed by this workstream; not approved |
+| **[unknown]** | Not yet established; owned by the named slice |
+
+## 1. Current state (planning-time discovery; AV-A0 re-verifies)
+
+| Topic | Fact | Label |
+|---|---|---|
+| Program source | JSON only (`*.ppl.json`). No lexer, parser or grammar exists. `compile()` "takes an already-parsed JSON value" | [code] `libs/pathway-language/src/compile/compile.ts:5`; `README.md:397` |
+| Canonical source | "A typed, versioned JSON AST as the initial canonical source … A textual syntax can be added as another projection of the same model"; "exact spelling is deferred to an authoring specification" | [contract] `docs/superpowers/specs/2026-09-28-pathway-language-rfc.md:50`; Stage A spec `:47-49` |
+| Top-level program | `ppl{languageVersion:"ppl-1", capabilityProfileVersion:"ppl-core-v0"}`, `package`, `applicability`, `nodes`, optional `references`, `valueSets` | [code] `compile.ts:713-784` |
+| Declaration kinds | Supported: `EvidenceQuery`, `Predicate`, `Finding`, `Recommendation`, `EvidenceReference`. Recognized but rejected `UNSUPPORTED_CONSTRUCT`: `DerivedValue`, `Choice`, `Need`, `Group` | [code] `compile.ts:55-57` |
+| Expressions in program positions | `ref`, `evidenceValue`, `all`, `hole`. `any`/`not` are not authorable | [code] `compile/types.ts:35-39`; `README.md:494` |
+| Query contract | One record model `demo-model/DemoAssessment@0.1`, one policy `explicit-assertion-v0`. Episode rule `eq(c.episode, ctx.episode)`; encounter rule same-encounter or `anyInEpisode` | [code] `compile.ts:39-50, 90-92, 424` |
+| Time | No clock and no recency rule. Evaluation takes no evaluation time. The runner rejects a `clock` field | [code] `README.md:391, 497`; `try/try-ppl.ts:84` |
+| Holes | Whole-position typed holes with `explains`. Normal compilation rejects them with `UNRESOLVED_AUTHORING_HOLE` (still `wellFormed`); preview returns markers and `publication: 'Blocked'` | [code] `compile.ts:1066-1090`; [contract] first-program contract §9 P6, P8 |
+| Diagnostics | `{code, location, hole?, message}`. `location` is an RFC 6901 JSON Pointer. **No line or column.** Eleven stable codes | [code] `compile/types.ts:11-30` |
+| Package authenticity | Object identity via a private `WeakMap`. Copies and re-serialized packages are rejected. No serialized IR, no reloadable package | [code] `compile.ts:94-102` |
+| Program fingerprint | None. Digests exist for query contracts (`ppl-query-contract-digest/0`, excludes ids, locations, cites, package), assessment descriptors, snapshots and responses | [code] `identity.ts:26, 100-127`; `assessment.ts:33-35` |
+| Outcomes | Evidence `Known{value}` or `Unresolved{causes}`. Decision `True`/`False`/`{Unknown, causes}`. Causes `Missing`, `Conflicting`, `Unavailable`, `Invalid`, `Inadmissible`, `InsufficientEvidence` | [code] `execute/types.ts:12-27` |
+| Recommendation | One fixed `Education` action. Dispositions `NotApplicable`/`Withheld`/`Unresolved`/`Proposed`; reasons `NOT_INDICATED`, `EXCLUSION_ESTABLISHED`, `PREREQUISITE_UNSATISFIED`, `ELIGIBILITY_UNRESOLVED`, `ELIGIBLE` | [code] `recommendation.ts:37-60` |
+| Execution entry points | `experimentalExecuteFromRawRecords` / `…PreviewFromRawRecords` (raw records, S1–S6 computed); supplied-results variants; `experimentalQueryNeed`; assessment validate/convert/next/reevaluate | [code] `src/index.ts:175-257` |
+| Runner | `npm run try:ppl -- --program --scenario [--preview] [--json]`. Exit 0/1/2/3/70. **Prints results; no expectation or comparison mode** | [code] `src/try/try-ppl.ts:1-48` |
+| Expectation-bearing fixtures | 169 EA + 12 CAN conformance fixtures; 16 program examples PPL-01…08c (JSON Patch over base programs). Checked by test-only runners | [code] `conformance/explicit-assertion-v0/`, `programs/examples/`, `src/__tests__/support/` |
+| CI | `.github/workflows/ppl-ci.yml`, gate job `PPL gate` (Node 22/24 typecheck, build, jest; validators; audit) | [code] |
+| Service integration | No Prism service imports the library. The library imports `node:crypto` and is Node-only | [code] `grep pathway-language apps gateway shared` = none |
+| Admin UI | Separate repo, Next 16. No authentication anywhere; Monaco editor with diagnostic markers exists (`JsonEditor.tsx`); server actions call the gateway via `GRAPHQL_INTERNAL_URL` | [code] `prism-admin-dashboard@bc6ba48` |
+| Backend auth | pathway-service trusts caller-asserted `x-user-id`/`x-user-role` headers (authorization debt AD-1). Gateway: introspection on, no auth, 10 MB JSON limit | [code] `apps/pathway-service/src/index.ts`; `docs/AUTHORIZATION_DEBT.md`; `gateway/index.js` |
+| Production engine | The live pathway engine (pathway-service, phase-1 interpreter) is unrelated to PPL | [code]; [contract] direction record |
+
+## 2. Requirements
+
+### 2.1 Product
+
+- <a id="r-prod-1"></a>**R-PROD-1** Native PPL text is the author-facing program format. [owner OD-1, OD-2]
+- <a id="r-prod-2"></a>**R-PROD-2** A physician author can create, translate, test and evaluate a care plan without an AI or implementation agent deciding what the author meant. [owner OD-9]
+- <a id="r-prod-3"></a>**R-PROD-3** JSON program authoring is deprecated only through the migration gates in [ROADMAP.md § Migration gates](ROADMAP.md#migration-and-readiness-gates). The JSON compiler input is not removed by this workstream. [owner OD-3, OD-4]
+- <a id="r-prod-4"></a>**R-PROD-4** Structured formats remain acceptable for cases, expectations and results. [owner OD-5]
+- <a id="r-prod-5"></a>**R-PROD-5** No production migration, service retirement or change to live patient workflows. [owner OD-8]
+
+### 2.2 Semantics and architecture
+
+- <a id="r-sem-1"></a>**R-SEM-1** Accepted evaluation semantics, identities and digests are preserved. Any change needs a separately reviewed and approved amendment. [owner OD-6]
+- <a id="r-sem-2"></a>**R-SEM-2** One evaluator. Native PPL lowers into the existing compiler input (or a reviewed successor representation) and runs on the existing compiler and evaluator. No parallel implementation of any accepted semantic. [proposed; D-AV-01]
+- <a id="r-sem-3"></a>**R-SEM-3** The grammar offers only constructs the compiler accepts at the current capability profile. A construct the evaluator does not support is a compile diagnostic naming the construct, never silently dropped or defaulted.
+- <a id="r-sem-4"></a>**R-SEM-4** No syntax convenience introduces a clinical default, an implicit applicability, an implicit time window, an implicit coverage rule or a diagnosis-specific construct. Omission is either an error or an explicit hole.
+- <a id="r-sem-5"></a>**R-SEM-5** Every diagnostic on a native program carries a source span (file, start line/column, end line/column) as well as the existing stable code. Compiler diagnostics whose location is a JSON Pointer are mapped to spans through a lowering source map. A diagnostic that cannot be mapped is reported with the nearest enclosing declaration span and flagged `unmapped`, never dropped.
+- <a id="r-sem-6"></a>**R-SEM-6** Ambiguous text is rejected with a diagnostic, unless an accepted grammar rule resolves it. There is no "best guess" parse.
+- <a id="r-sem-7"></a>**R-SEM-7** Every native file declares its language version. An unknown or missing version is an error.
+- <a id="r-sem-8"></a>**R-SEM-8** Normal and preview compilation keep their accepted meaning (P8). A program with holes can never be reported as complete, publishable or as a passing validation.
+
+### 2.3 Testing
+
+- <a id="r-test-1"></a>**R-TEST-1** Cases, expectations, execution configuration, actual results and comparison reports are separate logical artifacts with the identities in [§ 6](#6-test-artifact-and-comparison-requirements).
+- <a id="r-test-2"></a>**R-TEST-2** The executor process receives the program, the cases and the execution configuration only. The expectation artifact is not passed to it, not readable through its API, and not in its input fingerprint. Comparison is a separate step over two finished artifacts.
+- <a id="r-test-3"></a>**R-TEST-3** Comparison is deterministic and versioned (`comparison policy` ID). Same inputs → byte-identical report.
+- <a id="r-test-4"></a>**R-TEST-4** An omitted expectation is never a pass. Every actual field is classified: *matched*, *mismatched*, *untested (no expectation)* or *unsupported comparison*. A case is reported *passed* only if every expectation it declares matched and its declared coverage scope is satisfied.
+- <a id="r-test-5"></a>**R-TEST-5** Recommendation outcomes (disposition, reason, unresolved components) are first-class expectation targets. An author-validation submission without at least one Recommendation expectation per Recommendation declared in the program is *incomplete*, not passing.
+- <a id="r-test-6"></a>**R-TEST-6** The five outcome classes are kept distinct throughout: *test mismatch*, *failed execution*, *invalid submission* (program, case or configuration), *incomplete expectation*, *unsupported comparison*.
+- <a id="r-test-7"></a>**R-TEST-7** No implicit tolerance, normalization or reordering that could hide a difference. Every scoping is declared in the expectation artifact and shown in the report.
+- <a id="r-test-8"></a>**R-TEST-8** Execution is deterministic. Nothing depends on system time, locale, map order or generated display labels. Where future semantics need an evaluation time, it is an explicit configuration value.
+
+### 2.4 Author experience and UI
+
+- <a id="r-ui-1"></a>**R-UI-1** One contained page in the existing admin application with four steps: Import, Validate, Execute, Review ([§ 7](#7-testing-ui-scope)).
+- <a id="r-ui-2"></a>**R-UI-2** The page always shows which submission (by fingerprints) a displayed result belongs to. Changing any input invalidates displayed results.
+- <a id="r-ui-3"></a>**R-UI-3** Synthetic data only, isolated from live workflows, with explicit resource limits and an access posture approved by the owner (D-AV-05).
+- <a id="r-ui-4"></a>**R-UI-4** The author guide and reference let an author write every construct the grammar supports, with examples that compile, and state every known limitation.
+
+### 2.5 Validation trial
+
+- <a id="r-trial-1"></a>**R-TRIAL-1** The trial uses a care plan selected independently, not used in language design, Composition extraction, fixtures or accepted demonstrations ([§ 4.3](#43-common-mode-controls)).
+- <a id="r-trial-2"></a>**R-TRIAL-2** Expectations are committed before the author sees any actual outcome for that submission. Corrections create new revisions; earlier mismatches are retained.
+- <a id="r-trial-3"></a>**R-TRIAL-3** Assistance, prior exposure and time spent are disclosed. AI does not adjudicate clinical correctness; the author interprets discrepancies.
+
+## 3. Non-goals
+
+A second evaluator; new evaluation semantics; temporal, sequential, choice, override or lifecycle constructs not already supported; production engine replacement; production deployment; changes to the live pathway-service behavior; AI-assisted generation, translation or correction; automatic generation of expected outcomes; a full interactive PPL editor; real patient data; EHR writeback; orders or patient-facing instructions; recommendation fulfillment; a standalone application; automatic conversion of all existing programs and fixtures; removal of the JSON compiler input; modification of Composition, PAL or merge-readiness records.
+
+## 4. Independence and validation architecture
+
+### 4.1 Artifacts and roles
+
+| ID | Artifact | Produced by | May influence actual outcomes? |
+|---|---|---|---|
+| A | Original care-plan source (English or other document) | Author | **No.** Stored and fingerprinted for traceability only. Never parsed into rules |
+| B | Native PPL program | Author | Yes |
+| C | Synthetic case collection | Author (optionally a second reviewer) | Yes |
+| D | Expected-outcome collection | Author, before execution | **No** |
+| E | Actual outcomes | Compiler + evaluator only | — |
+| F | Comparison report | Deterministic comparator over D and E | — |
+| G | Author review and discrepancy record | Author | — |
+
+### 4.2 Guarantees
+
+- <a id="r-ind-1"></a>**R-IND-1** D is never an input to compilation or execution (enforced structurally by R-TEST-2 and tested by AVC-I01, AVC-I04).
+- <a id="r-ind-2"></a>**R-IND-2** A is never converted into executable rules within an author-validation exercise. Changing A changes only its fingerprint in the report (AVC-I03).
+- <a id="r-ind-3"></a>**R-IND-3** The system never rewrites B. Diagnostics may suggest; they never apply a change.
+- <a id="r-ind-4"></a>**R-IND-4** No mode generates D from E for an acceptance exercise. A developer "record actuals" convenience, if ever built, writes a file marked `provenance: generated-from-actual`, which the comparator refuses for trial submissions.
+- <a id="r-ind-5"></a>**R-IND-5** Each submission is immutable and identified by the fingerprints of A–D plus versions ([§ 6](#6-test-artifact-and-comparison-requirements)). A correction is a new revision linked to its predecessor; earlier reports remain available.
+- <a id="r-ind-6"></a>**R-IND-6** AI does not adjudicate clinical correctness. Discrepancy classification is the author's (D5).
+
+### 4.3 Common-mode controls
+
+The same person writing B and D can encode one misunderstanding in both, and every test then passes. No control eliminates this. These reduce it, proportionately:
+
+| Control | Value | Limitation |
+|---|---|---|
+| Source-first expectations: D is derived from A (with line citations) before B is written | Ties predictions to the plan rather than to the program | Same author still interprets A |
+| Predictions committed before execution (git commit or UI lock with fingerprint) | Prevents post-hoc fitting to actuals | Does not detect a shared misreading |
+| Independent review of a sample of A→D mappings by a second clinician | Detects misreadings of A | Sample only; reviewer availability (D-AV-07) |
+| Unseen care plan for the trial | Tests the language on content it was not shaped for | One plan is a small sample |
+| Boundary and counterexample cases (each condition flipped once) | Exposes conditions that never affect outcomes | Author chooses the boundaries |
+| Deliberately incorrect programs (seeded faults the comparator must catch) | Proves the harness can fail | Tests the harness, not the author |
+| Original and revised submissions kept separate | Shows what changed after seeing actuals | — |
+| Optional held-out cases from another reviewer, not seen by the author | Independent check on B | Needs a second person |
+
+A passing suite shows agreement between B and D under C. It does not show that B matches A, nor that A is clinically valid.
+
+## 5. Evidence classes
+
+| # | Class | Shown by | Not shown by |
+|---|---|---|---|
+| E1 | Compiler correctness | Unit and fault tests on the parser, lowering and diagnostics | Passing author tests |
+| E2 | Evaluator correctness | Existing conformance fixtures and package suite | Native-syntax tests |
+| E3 | Semantic equivalence with accepted programs | Lowering equivalence and differential execution (B4) | One example compiling |
+| E4 | Ability to express a requirement | Capability reconciliation (A6) plus trial records of unsupported requirements | A grammar existing |
+| E5 | Independent author usability | Phase D human observations only | Agent dry runs |
+| E6 | Agreement between program and intended plan | Author review in D4 against A, with common-mode controls | A passing comparison alone |
+| E7 | Correctness of the care plan itself | Clinical review, outside this workstream | Anything in this pack |
+
+Artifacts label each claim with its class. Success in one class is never reported as another.
+
+## 6. Test artifact and comparison requirements
+
+A3 and A4 specify formats. They must satisfy:
+
+1. **Identity.** Program ID (package ID), program content fingerprint (SHA-256 of the exact source bytes), language version, capability profile, compiler and evaluator version (package version + git SHA), case ID (author-assigned, unique in the collection, never positional), case input fingerprint (RFC 8785 + SHA-256, as already used by the library), expectation-collection version and fingerprint, execution configuration fingerprint, comparison policy ID. Fingerprints of the attached source A recorded but not used for execution.
+2. **Separation.** Cases and expectations are separate files ([proposed] D-AV-03), so the executor input can be supplied without the expectations. A combined single-file convenience is acceptable only if the importer splits it and fingerprints each half before execution.
+3. **Comparable targets.** Per case: compile outcome (expected `compiled` / expected diagnostic codes for negative cases); per Finding status; per Predicate/Decision value; per query Evidence status, value and unresolved causes; per Recommendation disposition, reason, qualification and unresolved components; Need existence and deferral; preview hole markers.
+4. **Outcome classes.** Known true / false; Unknown with each supported cause; no applicable recommendation; proposed; withheld with reason; unresolved components; provider information requests (Need present); authoring holes; invalid program; invalid case input; configuration error; engine defect (exit 70 class).
+5. **Coverage accounting.** Missing expectations, unexpected actual outputs, duplicate case IDs, expectations for unknown cases or unknown declarations, expectations for unsupported targets. Each has its own report line and none is a pass.
+6. **Scoped comparison.** An expectation may declare `scope: exact` (all fields of the target) or a named subset (e.g. `disposition-only`). The default is `exact`. The scope appears in the report. No numeric tolerance exists at this capability profile.
+
+## 7. Testing UI scope
+
+**Workflow.** (1) Import: source attachment, PPL program, cases, expectations. (2) Validate: structure checks, compile, source-located diagnostics, incompatibility (e.g. expectations naming undeclared IDs). (3) Execute: run against cases; show per-case status and failures; refuse to label an incomplete submission as validated. (4) Review: per case expected vs actual, Recommendations first; unresolved causes; supporting/refuting evidence IDs; source references; mismatches and untested fields; download the full report and inputs.
+
+**Distinguished on screen:** compiler error · authoring hole · invalid test data · patient-level uncertainty · missing expectation · actual mismatch · execution failure · successful comparison.
+
+**Minimum safeguards:** file-type and size limits; execution time and memory limits; no network or database access from the executor; synthetic-only declaration on every submission (no PHI); access restricted per D-AV-05 (there is no existing authentication); disabled by default via configuration; no effect on live workflows; retention per D-AV-06.
+
+**Integration boundary [proposed, D-AV-04]:** a new route in `prism-admin-dashboard`, calling a stateless, flag-gated execution boundary in prism-graphql that wraps the library runner (A5a evaluates this against a dashboard server action and a separate service). The library is Node-only and in another repository from the UI, so browser execution is excluded.
+
+## 8. Deliverable boundaries
+
+| Phase | Delivers | Never delivers |
+|---|---|---|
+| A | Discovery records and specifications | Code, final clinical scope |
+| B | Library code under `libs/pathway-language/` (new modules) and tests | Changes to evaluator semantics, removal of JSON input, UI |
+| C | Guide; backend boundary; admin-dashboard page | Deployment to the live host, a full editor |
+| D | Trial protocol, human observations, findings, readiness assessment | Clinical approval, production readiness |
+
+## 9. Acceptance criteria for the workstream
+
+The workstream's engineering scope is complete when: every slice through AV-C5 is accepted; every `AVC-*` case owned by those slices has evidence; the migration gates G-EQUIV and G-AUTHOR are met. Author validation is complete when AV-D6 is accepted with genuine human evidence. JSON authoring deprecation and production integration are **separate** future decisions ([ROADMAP.md § Migration gates](ROADMAP.md#migration-and-readiness-gates)).

@@ -1,0 +1,111 @@
+# Acceptance cases
+
+Each case has one owning slice, which must produce the evidence, and one integration gate ([ROADMAP.md § Gates](ROADMAP.md#gates)). Classes: `positive`, `negative`, `fault` (a seeded defect the check must catch), `independence`, `human`, `spec` (a property of a specification artifact). **None of these cases has passed.** Every one is future work.
+
+A case is evidenced only by a check that has been shown to fail on the defect it guards against (EXECUTE § 5).
+
+## Specification
+
+| ID | Case | Class | Owner | Gate | Evidence required |
+|---|---|---|---|---|---|
+| AVC-P01 | Every fact in SPEC § 1 is re-verified with path:line at the A0 base, and every discrepancy (e.g. README:495 vs :379 on episode-only admissibility) is listed rather than resolved | spec | AV-A0 | G-SPEC | A0 inventory table, one row per fact with status `confirmed`/`differs`/`not found` |
+| AVC-P02 | Every A1 example uses only constructs the compiler accepts at `ppl-core-v0`; every example has a JSON counterpart that compiles; no example needs time, choice, `any`/`not` or a second record model | spec | AV-A1 | G-SPEC | Each JSON counterpart compiled with `experimentalCompile`/`…Preview` and the result recorded |
+| AVC-L11 | The grammar has no production for a construct the compiler rejects as unsupported, and every compiler-accepted program construct has exactly one production | spec | AV-A2a | G-SPEC | Construct-to-production table covering every `compile.ts` construct with its line |
+| AVC-L12 | The lowering is total over the grammar, and every lowered JSON Pointer maps to a span; the identity rule says which representation feeds which digest | spec | AV-A2b | G-SPEC | Lowering table; source-map rule; worked lowering of both programs in `programs/` |
+| AVC-P03 | The case and expectation contracts express every outcome class in SPEC § 6.4 with a worked example, and an expectation cannot be expressed in the case file | spec | AV-A3 | G-SPEC | Example per class; schema excerpt showing separation |
+| AVC-P04 | The comparison specification has one worked example each for mismatch, failed execution, invalid submission, incomplete expectation and unsupported comparison, plus a pass | spec | AV-A4 | G-SPEC | Six worked examples with input fingerprints and report lines |
+| AVC-P05 | The boundary record compares at least three options against every SPEC § 7 safeguard, and states what each exposes given AD-1 | spec | AV-A5a | G-SPEC | Option-by-safeguard table |
+| AVC-P06 | The screen-state model gives each of the eight distinguished states (SPEC § 7) its own visual and textual treatment, and has a transition for stale results | spec | AV-A5b | G-SPEC | State table and transitions |
+| AVC-P07 | Each K1c pattern classification is mapped to an AV language status (`in-language`, `gap-recorded`, `deferred-to-Composition`), and no completeness claim exceeds K1c's evidence | spec | AV-A6 | G-K1C | Mapping table with K1c row references at a pinned commit |
+
+## Language and compilation
+
+| ID | Case | Class | Owner | Gate | Evidence required |
+|---|---|---|---|---|---|
+| AVC-L07 | Unterminated string, invalid character, reserved word used as identifier and non-UTF-8 input each produce a lexical diagnostic with exact line/column; oversize input is rejected at the configured limit | negative | AV-B1a | G-LANG | Tests per input with expected code and span |
+| AVC-L03 | An expression the grammar declares ambiguous (per A2a's ambiguity rules) is rejected with a diagnostic naming the rule; its disambiguated form parses | negative | AV-B1b | G-LANG | Test pair: ambiguous rejected, explicit form accepted |
+| AVC-L08 | A file without a language-version header, or with an unknown version, is rejected before parsing declarations | negative | AV-B1c | G-LANG | Tests for missing, unknown and valid versions |
+| AVC-L09 | An unknown declaration keyword, a duplicate declaration ID and a missing required clause each give a declaration-level diagnostic with the span of the offending declaration | negative | AV-B1c | G-LANG | Tests with expected code and span |
+| AVC-L01 | A valid native program compiles through the existing `compile()` and yields a package that the existing executor accepts | positive | AV-B2 | G-LANG | Native schematic program compiled and executed on an existing scenario |
+| AVC-L04 | Writing an unsupported construct (e.g. a choice, `any`, a time window) gives `UNSUPPORTED_CONSTRUCT` or a parse error naming it; it never disappears from the lowered program | fault | AV-B2 | G-LANG | Test per construct; fault: a lowering that drops the node is detected |
+| AVC-L05 | A native program with holes fails normal compilation with one `UNRESOLVED_AUTHORING_HOLE` per hole and is `Blocked` in preview; no API reports it complete | negative | AV-B2 | G-LANG | Native GERD program: normal and preview results |
+| AVC-L02 | An invalid program's diagnostic points at the correct source line and column range (not only a JSON Pointer) | negative | AV-B3 | G-LANG | Tests for each compiler diagnostic code reachable from native source |
+| AVC-L06 | Syntactically valid semantic errors (undefined reference, type mismatch, cycle, context reference at the wrong position) are detected with spans | negative | AV-B3 | G-LANG | Tests per error |
+| AVC-L10 | A compiler diagnostic whose pointer has no source-map entry is reported at the enclosing declaration span, flagged `unmapped`, never dropped | fault | AV-B3 | G-LANG | Fault: delete a source-map entry; diagnostic still reported and flagged |
+
+## Semantic compatibility
+
+| ID | Case | Class | Owner | Gate | Evidence required |
+|---|---|---|---|---|---|
+| AVC-S05 | The equivalence harness detects a seeded lowering difference (changed enum value, dropped exclusion, reordered `all` operands where order is semantic) | fault | AV-B4a | G-EQUIV | Each seeded fault reported as non-equivalent |
+| AVC-S01 | Each accepted JSON program in scope has a native translation whose lowering is RFC 8785-equal to the historical source | positive | AV-B4b | G-EQUIV | Per-program equality table |
+| AVC-S02 | Changing one meaningful condition in a native program changes the affected outcomes exactly as predicted before execution | positive | AV-B4b | G-EQUIV | Predictions committed first; actual change matrix |
+| AVC-S03 | Comment, whitespace and independent declaration-order edits leave the lowered program and every outcome unchanged | independence | AV-B4b | G-EQUIV | Byte-identical lowering and results |
+| AVC-S04 | Need keys, contract digests and assessment descriptor digests are identical for native and historical programs | positive | AV-B4b | G-EQUIV | Digest comparison table |
+| AVC-S06 | Preview compilation of native and historical programs yields identical markers and diagnostics (codes and pointers) | positive | AV-B4b | G-EQUIV | Comparison over all holed programs |
+| AVC-S07 | Differential execution over existing scenarios and examples gives identical evidence, causes, Findings, Recommendations and provenance IDs | positive | AV-B4b | G-EQUIV | Per-scenario equality |
+
+## Testing independence
+
+| ID | Case | Class | Owner | Gate | Evidence required |
+|---|---|---|---|---|---|
+| AVC-I07 | Reordering cases in the collection changes neither case identity nor any case's results | independence | AV-B5 | G-TEST | Shuffled collection; identical per-ID fingerprints and results |
+| AVC-I09 | Duplicate case IDs, empty IDs and expectations naming unknown case IDs are rejected at import with distinct diagnostics | negative | AV-B5 | G-TEST | Tests per input |
+| AVC-I01 | Changing the expectation file cannot change actual outcomes: actual-results bytes are identical | independence | AV-B6 | G-TEST | Two runs with different expectations; byte-identical actuals |
+| AVC-I02 | Changing a case's evidence changes its actual outcome | positive | AV-B6 | G-TEST | Before/after actuals |
+| AVC-I03 | Changing the source attachment changes only its recorded fingerprint, never actuals | independence | AV-B6 | G-TEST | Two runs; diff limited to the fingerprint field |
+| AVC-I04 | The executor API has no expectations parameter; a configuration that names an expectation file is rejected | fault | AV-B6 | G-TEST | Type-level check plus runtime rejection test |
+| AVC-U05 | A provider assessment response affects a Finding only through validated evidence and reevaluation, never by setting it directly | negative | AV-B6 | G-TEST | Case with a response; trace shows the `s-assess` record feeding the query |
+| AVC-I05 | A case with no expectations, or with expectations for only some targets, is never reported as passed | fault | AV-B7 | G-TEST | Fault: comparator variant treating missing as matched is caught |
+| AVC-I06 | Actual outputs without expectations are listed as `untested` | negative | AV-B7 | G-TEST | Report lines |
+| AVC-I08 | Expectations bound to a different program fingerprint or case fingerprint are reported `incompatible`, never compared | negative | AV-B7 | G-TEST | Stale-pair tests |
+| AVC-I10 | The same inputs give a byte-identical report across runs and Node versions 22 and 24 | positive | AV-B7 | G-TEST | Two-run and two-runtime hash comparison |
+| AVC-I11 | Expectations marked `generated-from-actual` are refused for author-validation submissions | negative | AV-B7 | G-TEST | Test |
+| AVC-I12 | A submission declaring a Recommendation without any Recommendation expectation is `incomplete`, not passed | negative | AV-B7 | G-TEST | Test |
+| AVC-U01 | Missing evidence (`Unknown`/`Missing`) and explicit negative evidence (`False`) are distinct comparison targets; expecting one never matches the other | negative | AV-B7 | G-TEST | Cross-expectation tests |
+| AVC-R01 | A Recommendation expected `Proposed`/`ELIGIBLE` matches when the evaluator proposes it | positive | AV-B7 | G-TEST | Case on an existing Recommendation program |
+| AVC-R02 | A Recommendation whose authored conditions require `Withheld` or `Unresolved` is compared on disposition and reason, and an expected `Proposed` produces a mismatch | negative | AV-B7 | G-TEST | Tests |
+| AVC-R03 | Flipping one prerequisite or exclusion input changes the disposition as predicted | positive | AV-B7 | G-TEST | Predicted change matrix |
+
+## Uncertainty and explanation
+
+| ID | Case | Class | Owner | Gate | Evidence required |
+|---|---|---|---|---|---|
+| AVC-U02 | Conflicting evidence stays visible in the report with both supporting and refuting record IDs | positive | AV-B8 | G-TEST | Rendered report excerpt |
+| AVC-U03 | Insufficient coverage is distinguishable from missing evidence in the report | positive | AV-B8 | G-TEST | Rendered excerpt |
+| AVC-U04 | An authoring hole is presented as an authoring omission, never as patient uncertainty | negative | AV-B8 | G-TEST | Rendered excerpt for a preview run |
+| AVC-R04 | Each explanation cites the evidence record IDs and source declaration spans that the evaluator's trace references | positive | AV-B8 | G-TEST | Trace-to-report comparison; fault: a wrong ID is detected |
+
+## Author guide
+
+| ID | Case | Class | Owner | Gate | Evidence required |
+|---|---|---|---|---|---|
+| AVC-P08 | Every grammar production has at least one guide example; every example compiles (or fails with its documented diagnostic), checked by a script | positive | AV-C1 | G-AUTHOR | Script output over all guide examples |
+
+## UI
+
+| ID | Case | Class | Owner | Gate | Evidence required |
+|---|---|---|---|---|---|
+| AVC-X08 | Oversize files and executions over the time limit are rejected with a clear error, and nothing is executed partially | negative | AV-C2a | G-UI | Tests at the boundary |
+| AVC-X09 | The execution boundary performs no database write and no outbound network call | fault | AV-C2a | G-UI | Test with DB/network clients stubbed to throw |
+| AVC-X07 | With the feature flag off, the route and operations are unreachable | negative | AV-C2b | G-UI | Request with flag off is refused |
+| AVC-X01 | Invalid input (bad PPL, malformed cases, mismatched expectations) can never produce a successful report | negative | AV-C3 | G-UI | UI tests per invalid input |
+| AVC-X10 | Compiler diagnostics appear at the reported source line in the page | positive | AV-C3 | G-UI | UI test |
+| AVC-X02 | A failed execution is visibly different from a mismatch | negative | AV-C4 | G-UI | UI test |
+| AVC-X03 | Every displayed result shows the submission fingerprints it belongs to | positive | AV-C4 | G-UI | UI test |
+| AVC-X04 | Editing any input invalidates the displayed results until re-run | negative | AV-C4 | G-UI | UI test |
+| AVC-X05 | A deliberately wrong expected result produces a visible mismatch end to end | fault | AV-C5 | G-UI | End-to-end test |
+| AVC-X06 | A deliberately wrong PPL program cannot get a false success by omitting the affected outcome from its expectations | fault | AV-C5 | G-UI | End-to-end test: report is `incomplete` or `mismatch` |
+
+## Human validation
+
+| ID | Case | Class | Owner | Gate | Evidence required |
+|---|---|---|---|---|---|
+| AVC-H06 | The selected plan is shown absent from the corpus manifest, K1b inventory, fixtures, PAL artifacts and accepted demonstrations, and its selector is not the author | human | AV-D1 | G-TRIAL | Exposure check record |
+| AVC-H02 | Expectations are committed (fingerprint and time) before any execution of that submission | human | AV-D2 | G-TRIAL | Commit order evidence |
+| AVC-H05 | Assistance received and prior exposure to PPL materials are disclosed by the author | human | AV-D2 | G-TRIAL | Signed disclosure in the record |
+| AVC-H01 | The author submits and runs without implementation assistance; any assistance is logged | human | AV-D3 | G-TRIAL | Facilitator log |
+| AVC-H03 | Each correction is a new revision, and earlier mismatches remain viewable | human | AV-D3 | G-TRIAL | Revision chain |
+| AVC-H04 | Unsupported requirements and authoring difficulties are recorded in the author's words | human | AV-D4 | G-TRIAL | Author record |
+| AVC-H07 | The author classifies every discrepancy as authoring error, language limitation, engine defect, ambiguous source or presentation problem | human | AV-D5 | G-TRIAL | Classification table |
+| AVC-H08 | The readiness assessment labels each conclusion with its evidence class (SPEC § 5) and makes no clinical-validity claim | spec | AV-D6 | G-TRIAL | Assessment table |
