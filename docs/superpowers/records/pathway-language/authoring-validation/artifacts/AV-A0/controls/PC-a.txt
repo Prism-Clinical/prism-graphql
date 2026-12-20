@@ -1,0 +1,6 @@
+PC-a {
+ "outcome": "Compiled",
+ "wellFormed": true,
+ "diagnostics": [],
+ "packageKind": "CompiledPackage"
+}

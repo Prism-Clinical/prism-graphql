@@ -1,0 +1,11 @@
+NC-b {
+ "outcome": "CompileFailure",
+ "wellFormed": false,
+ "diagnostics": [
+  {
+   "code": "UNSUPPORTED_CONSTRUCT",
+   "location": "/applicability/expr",
+   "message": "expression form 'any' is outside this subset in this position"
+  }
+ ]
+}

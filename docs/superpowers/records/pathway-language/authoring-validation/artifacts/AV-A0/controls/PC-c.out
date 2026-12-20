@@ -1,0 +1,28 @@
+PPL trial runner (experimental, nonclinical: not for patient care)
+Program:  try/programs/schematic.ppl.json  (package schematic.demo-finding)
+Scenario: try/scenarios/established.json
+          Fictional, nonclinical. One current Affirmed record, admissible, complete coverage (input of EA-001).
+Mode:     normal
+Compile:  Compiled, 0 diagnostics
+Authoring: complete (no holes)
+Snapshot: snap-1
+
+Findings
+  f.demo  True: the Finding is established by this scenario
+    label: "Schematic finding: demonstration item affirmed (nonclinical)"
+    supporting: s1/r1@1
+
+Queries
+  q.demo  Known(true)  supporting: s1/r1@1
+
+Program trace (source pointers into the program file)
+  applicability  /applicability/expr  True
+    all() over zero operands is True with empty support
+  q.demo  /nodes/0/contract  Known(true, [s1/r1@1])
+    computed by the evidence-query pipeline (S1–S6) from this evaluation’s raw records; its S6 trace is in queryEvidence.trace
+  p.demo  /nodes/1/expr  True
+    Known(true, [s1/r1@1]) projects to True with the same supporting IDs (contract §5.2)
+  f.demo.status  /nodes/2/status  True
+    all(True, True) = True (Kleene; support from every operand). A False status says only that this finding is not established
+
+Not run here: Needs, Acquisition, Preview, MultiQuery. The trace has S6 summaries and attributions, not every per-record criterion of a complete query.

@@ -1,0 +1,1 @@
+input error: scenario has unsupported field(s) clock; supported: description, snapshot, context, records, retractions, coverage, failures, rejectedItems (clock, mode and supersedesSnapshot are not read by the executor)

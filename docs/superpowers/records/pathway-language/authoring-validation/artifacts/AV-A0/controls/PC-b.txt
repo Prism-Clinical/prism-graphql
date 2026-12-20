@@ -1,0 +1,24 @@
+PC-b {
+ "outcome": "CompileFailure",
+ "wellFormed": true,
+ "diagnostics": [
+  {
+   "code": "UNRESOLVED_AUTHORING_HOLE",
+   "location": "/applicability/expr/hole",
+   "hole": "H-SCOPE",
+   "message": "authoring hole H-SCOPE is unresolved: Population and encounter scope in which this alarm applies (interpretation draft A1, A2; Q14). Not decided."
+  },
+  {
+   "code": "UNRESOLVED_AUTHORING_HOLE",
+   "location": "/nodes/0/contract/hole",
+   "hole": "H-EVIDENCE",
+   "message": "authoring hole H-EVIDENCE is unresolved: What establishes presence or explicit absence of progressive dysphagia for this alarm, from which sources, in what episode/encounter scope and window, and how conflicts resolve (Q1-Q7; A2, A3). Not decided."
+  },
+  {
+   "code": "UNRESOLVED_AUTHORING_HOLE",
+   "location": "/nodes/2/urgency/hole",
+   "hole": "H-URGENCY",
+   "message": "authoring hole H-URGENCY is unresolved: Display or finalization effect of this finding, and what 'immediate' means (Q11-Q13). Not equated with 'urgent' (lines 376, 449; Q12). Not decided."
+  }
+ ]
+}

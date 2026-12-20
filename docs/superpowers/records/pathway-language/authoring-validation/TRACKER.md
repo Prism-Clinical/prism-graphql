@@ -11,7 +11,7 @@ The only status list for this workstream. Baseline `6a7be52c51899d0399cdef2a0675
 | ID | Slice | Kind | Requires | External gates | State | Evidence |
 |---|---|---|---|---|---|---|
 | AV-PLAN | [Planning package](README.md) | planning | — | — | accepted | [artifact](artifacts/AV-PLAN.md), [review](reviews/AV-PLAN.md) |
-| AV-A0 | [Capability inventory and architectural boundaries](prompts/AV-A0.md) | discovery | AV-PLAN | — | in-progress | — |
+| AV-A0 | [Capability inventory and architectural boundaries](prompts/AV-A0.md) | discovery | AV-PLAN | — | in-review | [artifact](artifacts/AV-A0.md) |
 | AV-A1 | [Authoring principles and representative examples](prompts/AV-A1.md) | specification | AV-A0 | — | queued | — |
 | AV-A2a | [Lexical and grammar specification](prompts/AV-A2a.md) | specification | AV-A1 | — | queued | — |
 | AV-A2b | [Lowering, source-map and diagnostic specification](prompts/AV-A2b.md) | specification | AV-A2a | — | queued | — |
@@ -107,3 +107,4 @@ Format: `- YYYY-MM-DD <ID>: <from> → <to> — <note>`. Append only.
 - 2026-12-20 AV-PLAN: in-review → accepted — independent re-review 2 at 2996169, R1 resolved.
 - 2026-12-20 AV-A0: queued → ready — AV-PLAN accepted. Discovery only.
 - 2026-12-20 AV-A0: ready → in-progress — claimed on feat/ppl-authoring-validation-workstream at 81d816f1cf47e3e882c5ca13e3a6e9ea4886d780
+- 2026-12-20 AV-A0: in-progress → in-review — inventory submitted (SPEC § 1: 46 facts, 45 confirmed, 1 differs, 0 not found; controls PC-a…c, NC-a…b matched expectations 14ebe59; suite 1939/1939); awaiting independent review
