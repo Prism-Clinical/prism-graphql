@@ -92,3 +92,39 @@ Only in a blocked submission (EXECUTE §7). The row's evidence cell then contain
 - **Incomplete:** <work not completed>
 - **Affects:** <K1a, the GBS pilot or earlier accepted batches affected, or none>
 - **Recovery:** <proposed recovery>
+
+## K1b.7 part sections
+
+A K1b.7 part artifact (`artifacts/K1b/K1b.7x.md`, title `# K1b.7x — <part title> (lines a–b of \`hypertensive-disorders-pregnancy-care-pathway.txt\`)`) uses sections 1–12 for its own range and adds the sections below. [README §8.1](README.md#81-the-subdivided-source-k1b7) and EXECUTE §9 define them; `check-batches.py` parses the two tables.
+
+### §P1 Expectations
+
+Committed and pushed before the part's first record, and immutable afterwards (EXECUTE §9.3). Give the commit SHA.
+
+### §P2 Cross-part dependencies
+
+The level-2 heading must contain `Cross-part dependencies`. Carry forward every row of the previous part's table.
+
+| ID | From part | Source lines | Origin record | Expected target | Relation | Evidence | Why not final | Status | Target record | Rationale | Gate |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| XD-7x-01 | K1b.7x | a–b | HDP-R… | <section or record> | <PROTOCOL r3 relation or `forward-citation`> | <line-cited evidence> | <why it is not final yet, or —> | open / recorded / unsupported / reading-dependent / defect | HDP-R… or — | <rationale, required unless open or recorded> | K1b.7y |
+
+### §P3 Earlier-part changes
+
+The level-2 heading must contain `Earlier-part changes`. Keep the table even when it has no rows.
+
+| Change | XD | Record | Field | Added value |
+|---|---|---|---|---|
+| C-7x-01 | XD-7y-nn | HDP-R… (an earlier part's record) | relations / patterns | `<the exact JSON value added>` |
+
+### §P4 Partial validation and region digest
+
+The `--partial <part>` output, verbatim, including the accepted checker's raw diagnostics, with a statement of which checks were performed by the accepted checker, by `check-batches.py`, by the semantic verifier and by human review, and which are deferred to K1b.7e (README §8.1.5). Then the `--digest <part>` value.
+
+### §P5 Prediction deviations
+
+Each difference from §P1, with its source-grounded explanation.
+
+### §P6 Source-wide reconciliation (K1b.7e only)
+
+The level-2 heading must contain `Source-wide reconciliation`. It covers README §8.1.6 items 1–16 in order, and the reconciliation fault results.

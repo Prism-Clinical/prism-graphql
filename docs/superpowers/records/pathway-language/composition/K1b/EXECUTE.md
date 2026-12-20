@@ -105,3 +105,96 @@ The submission waits for the reviewer's confirmation (REVIEW §5); it never unlo
 ## 8. Commit, hand off, stop
 
 Commit the files your work type allows ([README §6.1](README.md#61-work-types-and-change-scope)): for an extraction, the records file, the batch artifact, the batch row and its log entry (`docs: execute K1b.n …`). The description carries the full outcome report (counts, checks, findings, open decisions, tracker change, next handoff), per the repository CLAUDE.md. Push. Set the row `in-review`, never `accepted`. Report the commit, artifact, counts, checks and decisions, then stop. The next step is independent review under [REVIEW.md](REVIEW.md); do not start the next batch.
+
+## 9. K1b.7 parts (D-K1b-2)
+
+This section applies to K1b.7a–K1b.7e. [README §8.1](README.md#81-the-subdivided-source-k1b7) defines the parts, the cumulative records file, the cross-part ledger and the split of validation responsibility. Sections 1–8 apply unchanged, except where this section adds or replaces something.
+
+### 9.1 Claim and inputs
+
+- Claim exactly as §2. The predecessor is the previous part (K1b.6 for K1b.7a); its acceptance is provisional, and `check-batches.py` must still report 0 errors, so its region digest still matches.
+- Read the whole part range, every line. Read the earlier parts' artifacts, their reviews (all rounds) and their regions of the cumulative file. Read lines outside the range only to examine a cross-part reference, and cite each such read in the ledger row.
+- Never claim the aggregate K1b.7. No part is claimable while the aggregate is not `subdivided`.
+
+### 9.2 K1b lessons carried into every part
+
+Besides L1–L11 and the r3 amendments (§4):
+- **K1b.3:** a record that exists under one reading only uses the r3 `absent:true` / `unconditional:true` readings; alternatives are negated prerequisites.
+- **K1b.4:** alternatives need a common group (or/option/comparison/shared regimen); cross-entry alternatives stay ungrouped; branch-specific follows.
+- **K1b.5:** a schedule instruction is not the scheduled event; never locate a record by the words the check verifies; keep hand-written absolute truth values (a symmetric oracle bug cancels); a group cannot span blank lines between entries; a cue word must not appear inside a condition excerpt; every factual claim added in a repair needs a line-cited grounding check.
+- **K1b.6:** exact repeated-assessment membership; follows and depends-on audits; embedded directives in excluded or evidence material; fault mutations must stay checker-valid; an inherited stage or group condition forbids an unconditional reading.
+
+### 9.3 Expectations first
+
+Before the first record of the part is written, commit and push an `## Expectations` section in the part artifact (template §P1). It lists, with neutral identifiers and source lines:
+- the expected segments and record-producing sentences;
+- expected splits, groups and conditions with polarity;
+- ambiguity sites and readings, absent or unconditional readings;
+- repeated-assessment, sequence and escalation candidates;
+- relation candidates, including cross-part ones;
+- exclusions with reasons;
+- omissions.
+
+It is immutable afterwards. The submission reports every deviation with a source-grounded explanation (template §P5). The reviewer checks the commit order with `git log`.
+
+### 9.4 Semantic verifier
+
+Each part artifact contains a self-contained verifier block. It is fenced as `python k1b7x-verify` and runs with `python3 -I` on the committed artifact plus the records file and the source. It requires:
+
+1. **Source-to-record:** every analyzed line of the part maps to records or is explained.
+2. **Record-to-source:** every record of the part maps back to its excerpt at its lines.
+3. **Locating:** records are found by line, excerpt or timing, never by the words a check verifies.
+4. **Exact memberships:** the exact member set of every pattern, relation type, group, ambiguity, interpretation, omission and exclusion in the part, plus the cross-part ledger rows and the declared earlier-part changes.
+5. **Truth cases:** hand-written absolute truth values for each structural ambiguity reading and each logic tree with negation, count or nesting, evaluated by an independent oracle (no `eval`, no `assert`).
+6. **Numeric and temporal checks:** every threshold, comparator, unit and time anchor in the part, against the source text.
+7. **Sequence checks:** where the part has stepwise protocols, each step's entry condition, reassessment, result gate, alternative, limit and stop. A step never becomes applicable on its threshold alone unless the source says so.
+8. **Fault injection:** faults applied to temporary copies, one at a time. Each fault must be checker-valid (the accepted checker or `--partial` accepts it), so it fails at its intended semantic assertion. The set includes same-count substitution faults (one member swapped for another, so totals are unchanged) for each pattern and relation membership.
+9. **Weakening controls:** run on temporary copies of the verifier's own source; each disabled assertion must make its fault pass. Search strings must not also occur in the control table.
+10. **Clean baseline and result codes:** a positive control on the clean baseline before and after the faults. The verifier exits with distinct results for invalid input (a missing or unparsable file, or a wrong hash), a failed clean-baseline control, and a failed fault or weakening control.
+11. **Reproducibility:** the reviewer reproduces it from a clean checkout under `python3 -I` and `python3 -I -O`.
+
+**Fault categories** (each applies where the part's source has the construct; a category that does not apply is named with the reason):
+- a dropped or extra record;
+- a wrong excerpt line;
+- a polarity flip;
+- a modality change;
+- a dropped inherited condition;
+- a chosen ambiguity reading;
+- a wrong comparator or boundary;
+- a wrong unit or time anchor;
+- a swapped sequence step;
+- a step made applicable without its predecessor;
+- a relation reversed, retargeted or dropped;
+- a pattern membership substituted at the same count;
+- an excluded line hiding a directive;
+- a cross-part ledger row dropped, retargeted or given a wrong status;
+- an undeclared earlier-part change;
+- a record beyond the boundary.
+
+K1b.7e adds the reconciliation faults of README §8.1.6.
+
+### 9.5 Self-review
+
+Run self-review in both directions (record to source, then source to record) before submission. Document every correction in the artifact. The expectations section stays unchanged.
+
+### 9.6 Verify (replaces the §6 rows for the records file)
+
+| Check | Command | Expected |
+|---|---|---|
+| Partial validation (K1b.7a–K1b.7d) | `python3 -I $K/K1b/check-batches.py --partial <part>` | 0 errors. The accepted checker's raw output is reported verbatim, and it is not called a checker pass |
+| Final validation (K1b.7e) | `python3 -I $K/K1b/check-batches.py --partial K1b.7e`, `python3 -I $K/artifacts/K1/check-records.py <records>`, `python3 -I $K/K1b/check-batches.py --controls <records>` | pass with no diagnostic; each applicable control fails with its code |
+| Region digest | `python3 -I $K/K1b/check-batches.py --digest <part>` | copied into the part's ledger row; `check-batches.py` 0 errors |
+| Semantic verifier | the artifact's verifier block | clean baseline passes, every fault and weakening control is caught |
+
+The remaining §6 rows apply unchanged: corpus hashes, the seven accepted records files, the checker self-test, `check-batches.py`, `--scope <part>`, `check-pack.py`, protected inputs and whitespace.
+
+### 9.7 Stop conditions (in addition to §7)
+
+- The part's record block would overflow: blocked submission naming a planning defect (`Recovery:` PLAN repair).
+- `HDP-G100` would be needed: blocked submission naming a method limitation (README §7).
+- A defect in an earlier part prevents faithful extraction: blocked submission whose `Affects` names that part (README §8.1.4 case 7).
+- Any change to an earlier part outside README §8.1.3 would be needed: stop; that part needs reopening by a reviewer.
+
+### 9.8 Commit and hand off
+
+As §8, plus the part's ledger row (`Region SHA-256`). The commit is `docs: execute K1b.7x …`. The next part stays queued until this part is provisionally accepted. After K1b.7e, K1b.8 stays queued until the final source acceptance.

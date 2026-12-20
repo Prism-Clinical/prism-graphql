@@ -1,6 +1,6 @@
 # K1b batch pack — subdivision specification
 
-Parent slice [K1b](../prompts/K1b.md) (structural records for every care-plan source) is executed as eight small batches. Each batch is claimed, executed and independently reviewed on its own. Everything not stated here follows the Composition [SPEC](../SPEC.md), [EXECUTE](../EXECUTE.md) and [REVIEW](../REVIEW.md); this pack adds only what batching needs.
+Parent slice [K1b](../prompts/K1b.md) (structural records for every care-plan source) is executed as eight small batches; the largest source, K1b.7, is executed as five parts (§8.1). Each batch is claimed, executed and independently reviewed on its own. Everything not stated here follows the Composition [SPEC](../SPEC.md), [EXECUTE](../EXECUTE.md) and [REVIEW](../REVIEW.md); this pack adds only what batching needs.
 
 ## 1. Authority
 
@@ -14,16 +14,16 @@ Owner authorization [D-K1b-1](../DECISIONS.md#4-raised-decisions) (2026-12-16): 
 | [EXECUTE.md](EXECUTE.md) | Common batch execution protocol, including the K1a lessons |
 | [REVIEW.md](REVIEW.md) | Common batch review protocol and the planning-package review |
 | [ARTIFACT-TEMPLATE.md](ARTIFACT-TEMPLATE.md) | Batch artifact template |
-| [prompts/](prompts/) | `K1b.1.md`–`K1b.7.md` (one source each), `K1b.8.md` (consolidation) |
-| [check-batches.py](check-batches.py) | Completeness, serial-order, state and method-lock checks; `--next` (dispatch), `--scope` (change scope, §6.1), `--self-test` and `--lifecycle` (synthetic fixtures), `--controls` and `--sample` |
+| [prompts/](prompts/) | `K1b.1.md`–`K1b.6.md` (one source each), `K1b.7.md` (aggregate of the subdivided source) and `K1b.7a.md`–`K1b.7e.md` (its parts, §8.1), `K1b.8.md` (consolidation) |
+| [check-batches.py](check-batches.py) | Completeness, serial-order, state and method-lock checks; `--next` (dispatch), `--scope` (change scope, §6.1), `--self-test` and `--lifecycle` (synthetic fixtures), `--controls` and `--sample`; for K1b.7 parts `--partial`, `--digest` and `--part-sample` (§8.1.5) |
 
 Outputs live in the existing Composition locations:
 
 | Item | Path |
 |---|---|
-| Records of batch K1b.n (n = 1–7) | `artifacts/K1/records/<stem>.json`, the path in the inventory; `<stem>` is the manifest file name without `.txt` (and `.docx`), as for the pilot |
-| Batch artifact (n = 1–7) | `artifacts/K1b/K1b.n.md` |
-| Batch review (n = 1–7) | `reviews/K1b/K1b.n.md` |
+| Records of batch K1b.n (n = 1–7) | `artifacts/K1/records/<stem>.json`, the path in the inventory; `<stem>` is the manifest file name without `.txt` (and `.docx`), as for the pilot. The K1b.7 parts share one cumulative file (§8.1.3) |
+| Batch artifact (n = 1–7) | `artifacts/K1b/K1b.n.md`; K1b.7 parts `artifacts/K1b/K1b.7a.md`–`K1b.7e.md` (the K1b.7 artifact keeps the reviewability assessment) |
+| Batch review (n = 1–7) | `reviews/K1b/K1b.n.md`; K1b.7 parts `reviews/K1b/K1b.7a.md`–`K1b.7e.md`; the final source acceptance is also recorded in `reviews/K1b/K1b.7.md` |
 | Planning record / review | [`artifacts/K1b/PLAN.md`](../artifacts/K1b/PLAN.md) / `reviews/K1b/PLAN.md` |
 | K1b.8 artifact = parent artifact | `artifacts/K1b.md`, plus `artifacts/K1/missing-information.md` |
 | K1b.8 review = parent review | `reviews/K1b.md` |
@@ -41,9 +41,14 @@ No record, artifact or consolidation output exists before its batch is claimed (
 | [K1b.5](prompts/K1b.5.md) | `Chronic_Hypertension_Pregnancy_Care_Pathway.txt` | `CHTN` |
 | [K1b.6](prompts/K1b.6.md) | `pregnancy-prior-uterine-surgery-care-pathway.txt` | `UTSURG` |
 | [K1b.7](prompts/K1b.7.md) | `hypertensive-disorders-pregnancy-care-pathway.txt` | `HDP` |
+| [K1b.7a](prompts/K1b.7a.md) | `hypertensive-disorders-pregnancy-care-pathway.txt` | `HDP` |
+| [K1b.7b](prompts/K1b.7b.md) | `hypertensive-disorders-pregnancy-care-pathway.txt` | `HDP` |
+| [K1b.7c](prompts/K1b.7c.md) | `hypertensive-disorders-pregnancy-care-pathway.txt` | `HDP` |
+| [K1b.7d](prompts/K1b.7d.md) | `hypertensive-disorders-pregnancy-care-pathway.txt` | `HDP` |
+| [K1b.7e](prompts/K1b.7e.md) | `hypertensive-disorders-pregnancy-care-pathway.txt` | `HDP` |
 | [K1b.8](prompts/K1b.8.md) | all eight care-plan sources (consolidation; extracts nothing) | — |
 
-Hashes, record paths and the remaining manifest entries are in the [inventory](TRACKER.md#source-inventory); this table is a reading aid and is checked against it. The accepted GBS pilot (prefix `GBS`, K1a) is the eighth care-plan source: it is consolidated by K1b.8 and never re-extracted or edited. The two design discussions are not extracted (SPEC [§6](../SPEC.md#6-source-grounding-and-provenance)). The order runs from the smallest source to the largest, so methodology problems surface on short documents first.
+Hashes, record paths and the remaining manifest entries are in the [inventory](TRACKER.md#source-inventory); this table is a reading aid and is checked against it. K1b.7 is one source, counted once in the inventory and in every corpus total; K1b.7a–K1b.7e are its parts (§8.1), not further sources. The accepted GBS pilot (prefix `GBS`, K1a) is the eighth care-plan source: it is consolidated by K1b.8 and never re-extracted or edited. The two design discussions are not extracted (SPEC [§6](../SPEC.md#6-source-grounding-and-provenance)). The order runs from the smallest source to the largest, so methodology problems surface on short documents first.
 
 ## 4. Case and criteria preservation
 
@@ -69,7 +74,7 @@ The Composition states and transition table apply ([tracker](../TRACKER.md#allow
 1. **Dispatch** (`check-batches.py --next`). In order, the first that applies:
    - K0 or K1a not `accepted`: its repair, claim, review or decision comes first. A confirmed method defect (§7) therefore has priority. The parent row is not an active claim;
    - a nested row `in-progress`: that claim continues, and nothing else is claimed;
-   - else take the **earliest** nested row (tracker order PLAN, K1b.1 … K1b.8) that is not `accepted`. If it is `changes-requested`, repair it; if `in-review`, review it; if `awaiting-decision`, wait for the owner; if `ready`, claim it; if `queued`, promote it (rule 2).
+   - else take the **earliest** nested row (tracker order PLAN, K1b.1 … K1b.6, K1b.7, K1b.7a … K1b.7e, K1b.8) that is not `accepted`. The aggregate K1b.7 is skipped while `subdivided` (§8.1.2); its parts are the rows that are acted on. If it is `changes-requested`, repair it; if `in-review`, review it; if `awaiting-decision`, wait for the owner; if `ready`, claim it; if `queued`, promote it (rule 2).
 
    A later row is never claimed or repaired while an earlier row needs action. Exactly one action is next, and at most one row is claimable.
 2. **Promotion and serial order** (`queued → ready`). Promotion happens by the reviewer who accepts the predecessor, or by an executor at dispatch. Conditions:
@@ -78,7 +83,7 @@ The Composition states and transition table apply ([tracker](../TRACKER.md#allow
    - no nested row `changes-requested` or `in-progress`;
    - no other row `ready`.
 
-   For K1b.8, "every earlier batch" means all seven. A batch that is beyond `queued`, in any state, requires every earlier batch to be currently accepted or **reopened** (rule 9). A batch that was never accepted cannot be stepped over in any state.
+   For K1b.8, "every earlier batch" means all seven sources, with K1b.7 finally accepted (§8.1.2): the aggregate and every part. For a K1b.7 part, "every earlier batch" means K1b.1–K1b.6 and the earlier parts. A batch that is beyond `queued`, in any state, requires every earlier batch to be currently accepted or **reopened** (rule 9). A batch that was never accepted cannot be stepped over in any state.
 3. **Claim.** As EXECUTE §2. Change only that row to `in-progress`, add a dated log entry with the base SHA, and commit and push before any work. Claiming is refused while K1a is not `accepted`.
 4. **Return for repair.** The reviewer sets `changes-requested` and records the findings in the batch review. The executor repairs under EXECUTE §9 (a dated `Repair` section in the batch artifact) and returns the row to `in-review`. Later batches stay as they are.
 5. **Acceptance.** Only an independent reviewer sets `accepted`, with the evidence cell linking the batch review. A batch is **currently accepted** when all of these hold:
@@ -157,11 +162,11 @@ The Composition states and transition table apply ([tracker](../TRACKER.md#allow
 
 Each work item changes only its own files. The executor checks a submission with `check-batches.py --scope <ID> <claim base> HEAD`; the reviewer reruns it. Reviewer commits (verdicts, promotions, reopening, method-lock updates) are outside this check and follow REVIEW §5.
 
-| | Planning (PLAN and its repairs) | Extraction (K1b.1–K1b.7) | Consolidation (K1b.8) |
+| | Planning (PLAN and its repairs) | Extraction (K1b.1–K1b.6, K1b.7 parts) | Consolidation (K1b.8) |
 |---|---|---|---|
-| Authorized inputs | D-K1b-1, the K1a artifact and review, the manifest, the classification, the pack | its source, the method-lock files, the K1a artifact and review, earlier accepted batches | all eight records files (read-only), every batch artifact and review, the manifest, the classification, the method-lock files |
-| May change | any file under `K1b/`; `artifacts/K1b/PLAN.md`; the top-level `TRACKER.md` (K1b row only), `DECISIONS.md`, `README.md`, `EXECUTE.md`, `REVIEW.md`, `SPEC.md`, `prompts/K1b.md` | its records file, `artifacts/K1b/K1b.n.md`, its own batch row and log entry, `DECISIONS.md` | `artifacts/K1b.md`, `artifacts/K1/missing-information.md`, the K1b.8 row and parent row with log entries, `DECISIONS.md` |
-| Never | the method-lock files or table, records, reviews, `CASES.md`, the corpus | other batches' records or rows, the method lock, the inventory, the parent row, reviews | any records file (all eight are read-only), other batch rows, the method lock, the inventory, reviews |
+| Authorized inputs | D-K1b-1, D-K1b-2, the K1a artifact and review, the manifest, the classification, the pack | its source, the method-lock files, the K1a artifact and review, earlier accepted batches (a K1b.7 part also the earlier parts' artifacts and reviews) | all eight records files (read-only), every batch artifact and review, the manifest, the classification, the method-lock files |
+| May change | any file under `K1b/`; `artifacts/K1b/PLAN.md`; the top-level `TRACKER.md` (K1b row only), `DECISIONS.md`, `README.md`, `EXECUTE.md`, `REVIEW.md`, `SPEC.md`, `prompts/K1b.md`. In the batch tracker it may add rows that are `queued` with no evidence and change Requires cells, never another row's state or evidence | its records file, `artifacts/K1b/K1b.n.md`, its own batch row and log entry, `DECISIONS.md`. A K1b.7 part: the cumulative records file within §8.1.3, its own artifact, its own row, its own row of the [K1b.7 parts](TRACKER.md#k1b7-parts) ledger and its log entry | `artifacts/K1b.md`, `artifacts/K1/missing-information.md`, the K1b.8 row and parent row with log entries, `DECISIONS.md` |
+| Never | the method-lock files or table, records, reviews, `CASES.md`, the corpus | other batches' records or rows, the method lock, the inventory, the parent row, reviews. A K1b.7 part: the K1b.7 aggregate row and artifact, other parts' artifacts and ledger rows, and any earlier part's content beyond the declared additions of §8.1.3 | any records file (all eight are read-only), other batch rows, the method lock, the inventory, reviews |
 | Required in review | the planning record section for the round | completed: records and artifact; blocked: artifact with `## Blocker` | completed: both outputs; blocked: `artifacts/K1b.md` with `## Blocker` |
 | Verification | `check-batches.py`, `--self-test`, `--lifecycle`, `check-pack.py` and its `--self-test`, `--scope PLAN`, the K1a and protected-input checks | EXECUTE §6 with `--scope K1b.n` | EXECUTE §6 on all eight files with `--scope K1b.8` |
 | Review | REVIEW §6 | REVIEW §§1–5 | REVIEW §§1, 3–5 and "K1b.8 and the parent" |
@@ -200,7 +205,139 @@ K1b.7 (1678 lines) and possibly K1b.6 (895) may be too large to review well in o
 3. preserves every batch criterion, the case contributions and the method lock;
 4. records the proposal as `D-K1b-n` (scope deviation, type `acceptance`) and sets the batch `awaiting-decision`.
 
-Only the owner's decision approves the split. Once the owner approves, an independent reviewer reopens the accepted PLAN (§6 rule 11), citing the decision. The batch becomes `changes-requested` and the earlier accepted batches stay accepted. The amended inventory, prompts and checker data (new part rows and their scope) are then made and reviewed as a PLAN repair, before any part is claimed. No other change of scope is authorized; this plan authorizes no split.
+Only the owner's decision approves the split. Once the owner approves, an independent reviewer reopens the accepted PLAN (§6 rule 11), citing the decision. The batch becomes `changes-requested` and the earlier accepted batches stay accepted. The amended inventory, prompts and checker data (new part rows and their scope) are then made and reviewed as a PLAN repair, before any part is claimed. No other change of scope is authorized; this plan authorizes no split beyond §8.1.
+
+### 8.1 The subdivided source (K1b.7)
+
+**Authority.** Owner decision [D-K1b-2](../DECISIONS.md#4-raised-decisions) (2026-12-20, option A) subdivides K1b.7 into five individually reviewable parts at the banner-aligned boundaries below. It requires one cumulative records file, the accepted K1a r3 method, cross-section dependency tracking, provisional acceptance of individual parts, a mandatory source-wide reconciliation before final acceptance, every existing K1b acceptance criterion and the existing K1c gate; K1b.8 stays gated on complete K1b.7 acceptance. It approves no clinical interpretation, method change, extraction result or implementation change. The reviewability assessment that led to it is in [artifacts/K1b/K1b.7.md](../artifacts/K1b/K1b.7.md).
+
+#### 8.1.1 Parts and boundaries
+
+| Part | Lines | Source content | Record IDs |
+|---|---|---|---|
+| [K1b.7a](prompts/K1b.7a.md) | 1–382 | title, background, §1 diagnostic criteria and classification, §2 risk assessment and aspirin prophylaxis | `HDP-R001`–`HDP-R229` |
+| [K1b.7b](prompts/K1b.7b.md) | 383–550 | §3 prenatal monitoring and laboratory surveillance | `HDP-R230`–`HDP-R339` |
+| [K1b.7c](prompts/K1b.7c.md) | 551–983 | §4 antihypertensive therapy, §5 magnesium sulfate | `HDP-R340`–`HDP-R609` |
+| [K1b.7d](prompts/K1b.7d.md) | 984–1428 | §6 delivery timing and intrapartum management, §7 postpartum care and long-term follow-up | `HDP-R610`–`HDP-R919` |
+| [K1b.7e](prompts/K1b.7e.md) | 1429–1678 | §8 coding reference, §9 references, conclusion; the source-wide reconciliation (§8.1.6) | `HDP-R920`–`HDP-R999` |
+
+Every top-level section opens with a three-line banner (rule, `SECTION n` title, rule). Each part after the first starts at the opening rule of its first section's banner, so each banner belongs to the section it opens. The ranges partition lines 1–1678 exactly once. The [K1b.7 parts](TRACKER.md#k1b7-parts) ledger in the tracker is the single source for ranges, record-ID blocks and region digests; `check-batches.py` checks the partition, the banner positions, the block order and every prompt against it. The source stays one inventory row and counts once in every corpus total.
+
+#### 8.1.2 Rows, states and acceptance
+
+- **Aggregate row K1b.7.** It keeps its history (claim, assessment, decision request, blocker confirmation) and requires the five parts. It is never claimed, executed or reviewed as one batch. Its states: `changes-requested` (blocker confirmed) while the amending PLAN repair runs; `subdivided` from the PLAN re-acceptance until the final source acceptance; `accepted` after it. `check-batches.py` rejects the aggregate `ready`, `in-progress`, `in-review` or `awaiting-decision`, any part beyond `queued` while the aggregate is not `subdivided` or `accepted`, and the aggregate `changes-requested` under an accepted PLAN.
+- **Part rows.** K1b.7a–K1b.7e are ordinary extraction rows with the full lifecycle of §6 (claim, review, repair, blocked submission, owner decision, method blocker, reopening). The serial chain is K1b.6 → K1b.7a → K1b.7b → K1b.7c → K1b.7d → K1b.7e. Only one nested row is `in-progress` at a time, and a later part is never claimed or repaired while an earlier part needs action.
+- **Provisional acceptance.** A part whose row is currently accepted (rule 5) while the aggregate is `subdivided` is **provisionally accepted**. It unlocks only the next part. It never unlocks K1b.8 or K1c.
+- **Final source acceptance.** The K1b.7e reviewer, in one commit: accepts K1b.7e; appends `**Verdict — accepted**` to `reviews/K1b/K1b.7.md` citing the K1b.7e review; sets the aggregate `accepted`; promotes K1b.8. The aggregate `accepted` makes every part's acceptance final. `check-batches.py` rejects the aggregate `accepted` while any part is not currently accepted (premature aggregate acceptance) and K1b.7e accepted while the aggregate is not (incomplete final acceptance). K1b.8 can leave `queued` only when K1b.1–K1b.6, every part and the aggregate are currently accepted.
+- **Promotion.** The PLAN reviewer who accepts the amendment sets the aggregate `subdivided` and promotes K1b.7a. The reviewer who accepts part n promotes part n+1 under rule 2.
+
+#### 8.1.3 The cumulative records file
+
+There is exactly one records file, `artifacts/K1/records/hypertensive-disorders-pregnancy-care-pathway.json`, in `k1-records/3` under PROTOCOL r3. K1b.7a creates it; each later part extends it.
+
+- **Region.** A part's region is the coverage segments and records that start in its line range, plus the groups with a member record there. Its **region SHA-256** is the SHA-256 of the canonical JSON of that region (`check-batches.py --digest <part>`).
+- **Source order and IDs.** Each part appends coverage segments, groups and records for its own range only, after the earlier parts' content, in source order. Its record IDs come from its own block in the ledger. The schema allows gaps, so later parts never depend on earlier counts. Group IDs continue sequentially (`HDP-G01` upward, the next unused number); a group never spans parts.
+- **Change classes.**
+
+  | Change to the file | Class | Authorized by | How the reviewer identifies it |
+  |---|---|---|---|
+  | coverage, groups and records inside the part's own range and block | ordinary append | the part's review | `--partial` and the part's region digest |
+  | adding a relation, or the pattern it implies, to an earlier part's record, to complete a recorded cross-part dependency whose correct direction places it on the earlier record (§8.1.4 case 2) | explicit reconciliation | the reviewer of the declaring part | a row in the declaring artifact's `## Earlier-part changes` table, naming the XD row; `check-batches.py` removes each declared addition and recomputes the earlier part's digest, which must equal its ledger value |
+  | any other change to an earlier part: a condition, statement, logic, modality, ambiguity, coverage segment, group, ID, record insertion or removal, or relation removal | reopening of that part | an independent reviewer (rule 9) | the reopened verdict; until then the changed region fails its digest (`preserve:`) |
+
+  A relation's direction is never reversed to avoid editing an earlier record.
+- **Reproducible earlier evidence.** Each accepted part keeps its ledger digest, and its review names the accepted commit. `git show <commit>:<records path>` with `--digest` reproduces the value, and every `check-batches.py` run recomputes the current regions against the ledger.
+- **Renumbering.** A repair that inserts a record renumbers only within its own part's block, with fresh IDs (retired IDs are not reused). The crosswalk goes in its artifact. Later parts whose relation targets change are reopened and revalidated (§8.1.7).
+- **Format limits.** The pinned checker fixes record IDs at three digits (`HDP-R999` at most) and group IDs at two (`HDP-G99` at most) for the whole file. The blocks hold 1.37–1.9 times each part's projected upper record count ([assessment](../artifacts/K1b/K1b.7.md) §2.3). A part that would overflow its block stops with a blocked submission naming a planning defect (PLAN repair). A part that would need `HDP-G100` stops with a method-limitation blocker (§7), because the group format belongs to the locked method. No part may work around either limit.
+- **Never.** Placeholder requirements, fake coverage, dummy conditions or fictional future records to satisfy a check. An earlier part is never covered or represented by a later one.
+
+#### 8.1.4 Cross-part dependency ledger
+
+Every part artifact contains a `## Cross-part dependencies` table with the columns:
+
+| ID | From part | Source lines | Origin record | Expected target | Relation | Evidence | Why not final | Status | Target record | Rationale | Gate |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+
+- **IDs** are `XD-7x-nn` (x the originating part), stable for the life of the source.
+- **Relation** is a PROTOCOL r3 relation type (no new vocabulary), or `forward-citation` for a condition whose cited lines lie in a later part.
+- **Status** is one of:
+  - `open`: not yet examinable;
+  - `recorded`: the Origin record carries the relation to the Target record in the file;
+  - `unsupported`: examined and not supported, with the rationale kept;
+  - `reading-dependent`: the relation exists only under an unresolved reading, so it is described, not recorded (PROTOCOL §7.17, §9);
+  - `defect`: it reveals a defect in an earlier part.
+- **Gate** names the part or the final reconciliation that must resolve the row.
+
+**Carry-forward.** Each part artifact carries every row of the previous part's table, with its current disposition. `check-batches.py` rejects a row that disappears. Each relation between records of different parts must have exactly one `recorded` row, and each `recorded` row must match a relation in the file. A missing row, a wrong target and a reversed relation are all rejected. At the final reconciliation no row may be `open` or `defect`.
+
+**Cases.**
+1. *A later record depends on an earlier record.* The later part records the relation on its own record (ordinary append), with a `recorded` row.
+2. *An earlier record refers to a later definition.* The earlier part opens a row naming the expected target section. The part that extracts the target examines it. If the relation is supported and its direction places it on the earlier record, that part adds it as a declared earlier-part change and marks the row `recorded`. Otherwise it records the disposition.
+3. *A later section refines an earlier instruction.* The relation is recorded on the later record in the direction PROTOCOL r3 gives, with a `recorded` row, after the same-action, population, occasion and timing tests.
+4. *A potential conflict between parts.* The later part examines it: `recorded` (`conflicts-with`, both sides cited, overlap demonstrated), `unsupported` (complementary, different population, timing or scope), or `reading-dependent`.
+5. *An apparent relationship proves unsupported.* The row stays, with status `unsupported` and the rationale. Shared terminology alone never creates a dependency.
+6. *A relationship depends on an unresolved reading.* Status `reading-dependent`: described, not recorded. The source ambiguity itself stays represented under r3.
+7. *A cross-part reference reveals a defect in an earlier part.* Status `defect`, with a finding in the current artifact. If the current part can still be extracted faithfully, it continues and its reviewer reopens the earlier part (rule 9). Otherwise the executor submits a blocked submission naming the earlier part in `Affects`. The current executor never edits the earlier part beyond §8.1.3.
+
+A `forward-citation` row lets a partial run accept the accepted checker's E-EXCLUDED diagnostic for exactly that record and those lines (§8.1.5). The final full checker then requires those lines to be analyzed.
+
+#### 8.1.5 Partial and final validation
+
+The accepted checker requires full coverage, and it is not changed. Validation is split as follows:
+
+| Check | Performed by | When |
+|---|---|---|
+| source identity and excerpts, IDs and source order, condition references, logic, groups, patterns, relations to existing records, ambiguity rules, modality cues | the unchanged accepted checker, run by `check-batches.py --partial <part>` on the cumulative file. Through K1b.7a–K1b.7d the only permitted diagnostics are the single `E-COVER … coverage ends at <part end>, file has 1678 lines` and E-EXCLUDED for a ledgered `forward-citation`; any other diagnostic fails | every part |
+| coverage ends exactly at the part boundary; no coverage, record or group beyond it; records inside their part's range and ID block; no segment, record or group across a boundary; duplicate source occurrence; accepted regions unchanged except declared additions; declared additions valid; cross-part ledger accounting and carry-forward | `check-batches.py --partial` and every plain `check-batches.py` run (stateless, from the tracker, ledger, artifacts and file) | every part, and on every later run |
+| semantic correctness: statements, conditions, polarity, modality, ambiguity readings, relation support, pattern membership, omissions, interpretations | the part's semantic verifier (executor) and the independent reviewer reading the source | every part |
+| full coverage, `--controls`, every pattern total over the whole file, the full semantic verifier over the whole file | the unchanged accepted checker and `check-batches.py --controls`, with no classification | K1b.7e only |
+
+A partial pass is never reported as an accepted-checker pass. Only K1b.7e's full run (`--partial K1b.7e`, which permits no diagnostic) is a K1a checker acceptance of the file.
+
+#### 8.1.6 Final source-wide reconciliation (K1b.7e)
+
+Besides extracting lines 1429–1678, K1b.7e writes a dedicated `## Source-wide reconciliation` section in its artifact covering:
+1. complete coverage of lines 1–1678;
+2. exact record and group inventories;
+3. reconciliation of each part's provisional counts with the final checker summary;
+4. a disposition for every cross-part ledger row;
+5. verification of every cross-part relation;
+6. cross-part contradiction and overlap review;
+7. repeated and refined requirement review across parts;
+8. consistent handling of classifications and references;
+9. timing and numeric boundary consistency;
+10. requirements lost at section boundaries;
+11. duplicate records introduced by subdivision;
+12. reconciliation of omissions and unstated conditions;
+13. the full semantic verifier results;
+14. the full accepted checker and controls;
+15. verification of every earlier part's accepted content (region digests at the accepted commits and now);
+16. an exact explanation of every authorized earlier-part change.
+
+Its fault set includes:
+- a missing boundary line;
+- an overlapping boundary;
+- an omitted cross-part dependency;
+- an incorrect cross-part target;
+- a reversed relation;
+- an unauthorized change to an earlier part;
+- a duplicate source occurrence;
+- a change to a previously accepted condition;
+- a stale provisional acceptance;
+- a premature aggregate acceptance;
+- a full-file checker failure hidden by an earlier partial success.
+
+K-012, K-013 and K-014 receive their source-level contribution here.
+
+#### 8.1.7 Reopening and revalidation
+
+- **Reopening a part.** An earlier part is reopened by an independent reviewer under rule 9, citing the evidence (for example a later part's `defect` row). Then:
+  - a later part that is `ready` returns to `queued`, and one that is `in-progress` or `in-review` finishes its cycle;
+  - dispatch takes the earliest repair;
+  - other parts stay accepted unless the evidence names them.
+- **Revalidating later parts.** When the repair lands, any accepted later part whose region changed (for example a renumbered relation target) fails its digest. It is reopened in the re-review that re-accepts the earlier part, and revalidated by a re-review limited to the change.
+- **After final acceptance.** If any part is reopened after the aggregate was accepted, the same review appends `**Verdict — reopened** Reason: …` to `reviews/K1b/K1b.7.md`, sets the aggregate `subdivided` and reopens K1b.7e, because the source-wide reconciliation must be redone. K1b.8, if beyond `queued`, is set `changes-requested` as rule 9 requires.
+- **Evidence.** Verdict history is append-only. A later discovery never erases an earlier verdict and never silently invalidates an unrelated accepted part.
 
 ## 9. Not changed
 

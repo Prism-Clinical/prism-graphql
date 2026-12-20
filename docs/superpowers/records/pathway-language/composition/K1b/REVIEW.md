@@ -124,7 +124,7 @@ On acceptance, set K1b.8 and the parent `accepted` in one commit, promote K1c un
 
 When the batch tracker's PLAN row is `in-review`, review the subdivision (no batch is executed). Check:
 
-1. the owner authorization [D-K1b-1](../DECISIONS.md#4-raised-decisions) is recorded verbatim and nothing in the pack exceeds it;
+1. the owner authorization [D-K1b-1](../DECISIONS.md#4-raised-decisions) (and, for the subdivision of K1b.7, [D-K1b-2](../DECISIONS.md#4-raised-decisions)) is recorded verbatim and nothing in the pack exceeds it;
 2. every manifest entry appears exactly once in the inventory, in the right capacity, with the manifest hash. The GBS pilot is consolidated and not re-extracted; neither design discussion is extracted;
 3. the prompts are self-contained with this pack and agree with the inventory (file, hash, prefix, paths, requires);
 4. the dependency graph is serial, acyclic and satisfiable, with no bypass, no self-acceptance, no premature consolidation and no premature K1c;
@@ -134,4 +134,77 @@ When the batch tracker's PLAN row is `in-review`, review the subdivision (no bat
 8. `check-batches.py`, `--self-test` and `--lifecycle` pass; `check-pack.py` and its `--self-test` pass; `--scope PLAN <claim base> <target>` passes; and at least one injected fault per checked invariant is caught (reuse or extend the self-test controls);
 9. the work-type rules (README §6.1), the blocker path (rule 6, §7) and dispatch (rule 1) give exactly one next action in every lifecycle state, and say explicitly where a state waits for a reviewer or the owner.
 
-Record the verdict in `reviews/K1b/PLAN.md`: append a new dated round and preserve the earlier ones. Then set the PLAN row. On a first acceptance, promote K1b.1 to `ready` (README §6 rule 2) and stop; do not execute it. On re-acceptance of a reopened PLAN, follow README §6 rule 11: name any accepted batch the amendment invalidates and reopen it under rule 9 (keep the others accepted), then stop. Dispatch resumes the stopped batch. A PLAN repair round under reopening also checks that the batch history is unchanged, and that no row became `ready` or `in-progress`.
+Record the verdict in `reviews/K1b/PLAN.md`: append a new dated round and preserve the earlier ones. Then set the PLAN row. On a first acceptance, promote K1b.1 to `ready` (README §6 rule 2) and stop; do not execute it. On re-acceptance of the PLAN amended for D-K1b-2, also set the aggregate K1b.7 `subdivided` and promote K1b.7a (README §8.1.2), after verifying the part boundaries, prompts, ledger, cumulative-file procedure, cross-part ledger, partial-validation split and the `check-batches.py` part controls. On re-acceptance of a reopened PLAN, follow README §6 rule 11: name any accepted batch the amendment invalidates and reopen it under rule 9 (keep the others accepted), then stop. Dispatch resumes the stopped batch. A PLAN repair round under reopening also checks that the batch history is unchanged, and that no row became `ready` or `in-progress`.
+
+## 7. K1b.7 parts (D-K1b-2)
+
+[README §8.1](README.md#81-the-subdivided-source-k1b7) defines the subdivided source. Sections 1–5 apply to every part in full. This section adds to them and never reduces them: every requirement in §§1–5 to review every item of a kind (every structural ambiguity, every omission, every interpretation, every `other` pattern, every conflict) applies to every item of that kind in the part.
+
+### 7.1 Part review
+
+1. **Baseline (§1):**
+   - the target is the part's submission commit; the predecessor part is currently accepted;
+   - `check-batches.py` reports 0 errors, which means every earlier part's region digest still matches;
+   - `--scope <part> <claim base> <target>` passes.
+2. **Sample (§2):** run on the part's range of the cumulative file:
+   ```
+   python3 -I docs/superpowers/records/pathway-language/composition/K1b/check-batches.py --part-sample <part> <target-commit-sha>
+   ```
+   It lists 10 records of the part (all, if fewer), three analyzed segments and two excluded segments, all inside the part's range. The executor cannot choose it. You may add items, never remove any.
+3. **Validation (§3 items 2–3):**
+   - reproduce `--partial <part>` and read the accepted checker's raw diagnostics;
+   - through K1b.7d the only permitted diagnostics are the single coverage-end line at the part boundary and E-EXCLUDED for ledgered `forward-citation` rows;
+   - confirm the artifact does not present the partial run as a checker pass;
+   - read every excluded segment of the part against the text.
+4. **Record-to-source and source-to-record (§3 items 4–5):** on the sample, plus every boundary-adjacent segment (the first and last analyzed segment of the part), so that no requirement is lost at a boundary.
+5. **Targeted review (§4):** every item of each kind in the part, plus:
+   - **Expectations:** were they committed and pushed before the part's first record (check with `git log`)? Are they unchanged, with every deviation explained?
+   - **Cross-part ledger:**
+     - every earlier row is carried forward;
+     - every relation between this part's records and another part's records has its `recorded` row in the correct direction;
+     - every row gated to this part has a source-grounded disposition;
+     - no dependency rests on shared terminology alone.
+   - **Earlier-part changes:** each declared addition is a relation (or its implied pattern) completing a `recorded` row of README §8.1.4 case 2. Confirm the earlier part's digest, with the declared additions removed, equals its ledger value. Anything else is a defect that requires reopening that part, never acceptance.
+   - **Region digest:** recompute it with `--digest <part>` at the target.
+   - **Semantic verifier:**
+     - reproduce it from a clean checkout under `python3 -I` and `python3 -I -O`;
+     - confirm every fault fails at its intended assertion on a checker-valid mutation;
+     - confirm the same-count substitutions are present;
+     - confirm invalid input and failed clean baselines are reported separately.
+6. **Totals (§3 item 6):** every count in the artifact equals the part's region and the partial run.
+
+### 7.2 Verdicts on a part
+
+- **Provisional acceptance.** Set the part `accepted`, verify its ledger digest and promote the next part (README §6 rule 2). The review names the accepted commit. The aggregate stays `subdivided`; K1b.8 and K1c stay where they are.
+- **Changes requested.** As §5. The next part stays `queued`.
+- **Blocked submission.** As §5 (Blocked submissions). A method limitation follows README §7; a planning defect (for example a block overflow) reopens PLAN under rule 11; an earlier-part defect reopens that part.
+
+### 7.3 Cross-section defects, reopening and revalidation
+
+- A defect found in an earlier accepted part — by any review, including a `defect` row in a later part — is recorded with its evidence. The reviewer reopens that part (README §6 rule 9; `**Verdict — reopened** Reason: …` appended to its review; row `changes-requested`). The verdict history stays append-only.
+- Dispatch then takes the earliest repair. A later part that is `ready` returns to `queued`; one under review finishes its review.
+- The re-review of the repaired part:
+  - checks that only the reopened content changed (`check-batches.py` digests of the other parts still match, apart from authorized additions);
+  - updates the part's ledger digest;
+  - names every later accepted part whose region or relations the repair affected;
+  - reopens each affected part for a re-review limited to the change.
+- Unaffected parts stay accepted.
+- If any part is reopened after the aggregate was accepted, that same review also appends `**Verdict — reopened**` to `reviews/K1b/K1b.7.md`, sets the aggregate `subdivided` and reopens K1b.7e for a new reconciliation (README §8.1.7).
+
+### 7.4 Final source acceptance (K1b.7e)
+
+The K1b.7e review is also the final review of the source. In addition to §7.1, verify the reconciliation section (README §8.1.6) item by item:
+- **Coverage and the full checker:** reproduce the full accepted checker on the complete file (`--partial K1b.7e` with no permitted diagnostic, and `check-records.py`) and `--controls`; confirm coverage of lines 1–1678.
+- **Inventories:** confirm the exact record and group inventories, and that each part's provisional counts reconcile with the final summary.
+- **Cross-part ledger:** every row has a disposition, none is `open` or `defect`, and every recorded relation is verified.
+- **Cross-part review:** contradictions, repeated and refined requirements, classifications and references, timing and numeric boundaries, boundary losses, duplicates and omissions are all reviewed.
+- **Earlier parts:** each earlier part's digest is reproducible at its accepted commit and now. Every authorized earlier-part change is explained.
+- **Semantic verifier:** the full-file verifier passes, and the reconciliation faults are each caught at their intended assertion.
+- **Cases:** K-012, K-013 and K-014 are credited for the source.
+
+On acceptance, in one commit:
+1. append `**Verdict — accepted**` to `reviews/K1b/K1b.7e.md` and to `reviews/K1b/K1b.7.md` (the latter citing the K1b.7e review);
+2. set K1b.7e and the aggregate K1b.7 `accepted`;
+3. promote K1b.8 under rule 2.
+
+Setting the aggregate `accepted` while any part is not currently accepted is a premature aggregate acceptance, and `check-batches.py` rejects it. Accepting K1b.7e without the aggregate is also rejected. A provisional part acceptance never makes K1b.8 or K1c eligible.

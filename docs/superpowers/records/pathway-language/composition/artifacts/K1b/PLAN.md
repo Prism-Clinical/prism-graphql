@@ -441,3 +441,211 @@ No owner decision is required.
 ### S9. Re-review handoff
 
 > Re-review K1b subdivision planning repair 2 (PLAN reopening, re-review F2) under docs/superpowers/records/pathway-language/composition/K1b/REVIEW.md §6, against reviews/K1b/PLAN.md. Target: the repair commit on feat/ppl-composition-workstream; claim base d066054. Append the verdict to reviews/K1b/PLAN.md. Do not execute any batch.
+
+## Repair 3 — 2026-12-20 (D-K1b-2: subdivision of K1b.7)
+
+This amends the accepted subdivision plan to implement owner decision [D-K1b-2](../../DECISIONS.md#4-raised-decisions) (approved 2026-12-20, option A). Context:
+- An independent reviewer reopened PLAN at `f2d19d4` (README §8, §6 rule 11; [reopening round](../../reviews/K1b/PLAN.md)).
+- The repair was claimed at `6f21e95` (pre-claim SHA `f2d19d4d635890815027f80573e2051ffb621864`, clean tree, local = origin). The claim's tracker log entry spells this SHA without its eighth character (`f2d19d46…`); the entry is left as committed and corrected in the submission entry.
+- Repair 1, Repair 2 and the original record are preserved.
+
+This is planning only:
+- no HDP requirement extracted, no records file created, K1b.7a not executed;
+- K1b.8 and K1c not started;
+- no change to the method lock, PROTOCOL, the schema, `check-records.py`, the corpus, `CASES.md`, accepted records, earlier artifacts or reviews, the K1b.7 assessment, runtime code, CI or the Authoring/Testing workstream.
+
+### T1. Decision implemented
+
+The owner's approval is recorded verbatim in the D-K1b-2 row by the reopening reviewer. Option A: five parts at the banner-aligned boundaries of the [K1b.7 assessment](K1b.7.md) §3. Five versus seven is not reopened: no technical incompatibility was found. The G99 group format (T8 item 1) is a method limit that applies to either split equally.
+
+| Part | Lines | Content | Record IDs |
+|---|---|---|---|
+| K1b.7a | 1–382 | title, background, §1 diagnosis and classification, §2 risk assessment and aspirin prophylaxis | `HDP-R001`–`HDP-R229` |
+| K1b.7b | 383–550 | §3 prenatal monitoring and laboratory surveillance | `HDP-R230`–`HDP-R339` |
+| K1b.7c | 551–983 | §4 antihypertensives, §5 magnesium sulfate | `HDP-R340`–`HDP-R609` |
+| K1b.7d | 984–1428 | §6 delivery and intrapartum, §7 postpartum and long-term | `HDP-R610`–`HDP-R919` |
+| K1b.7e | 1429–1678 | §8 coding, §9 references, conclusion; source-wide reconciliation | `HDP-R920`–`HDP-R999` |
+
+Source `hypertensive-disorders-pregnancy-care-pathway.txt`, SHA-256 `43c31b56a4eaddd99e98852d9f7c78a99425ef8e8ad7c405d3ccfff87fdd807e`, 1678 lines, prefix `HDP`. The ranges total 1678 lines (382 + 168 + 433 + 445 + 250) with no gap or overlap. Lines 383, 551, 984 and 1429 are each the opening rule of a `SECTION` banner (checked by `check-batches.py`).
+
+**Record-ID blocks.**
+- The schema allows ID gaps, so each part draws from a fixed block and later parts never depend on earlier counts.
+- Each block is 1.37–1.9 times the assessment's upper projection for that part (block sizes 229 / 110 / 270 / 310 / 80 against projections of 160 / 73 / 192 / 226 / 42 records, [K1b.7 assessment](K1b.7.md) §2.3; 693 in total).
+- Renumbering happens only inside a part's own block. An overflow is a planning blocker.
+
+### T2. Files changed
+
+| File | Change |
+|---|---|
+| `K1b/TRACKER.md` | rows K1b.7a–K1b.7e added `queued` with no evidence; the K1b.7 Requires cell changed to its parts and its prompt label to "aggregate"; new [K1b.7 parts](../../K1b/TRACKER.md#k1b7-parts) ledger (ranges, blocks, digests `—`); PLAN `in-progress → in-review`; log entry |
+| `K1b/README.md` | §2 file and path rows; §3 part rows; dispatch (rule 1) skips a `subdivided` aggregate; "every earlier batch" for parts and K1b.8; §6.1 part scope and planning row additions; new **§8.1**: authority, parts, rows/states/acceptance, cumulative file (regions, digests, change classes, renumbering, format limits), cross-part ledger (columns, statuses, carry-forward, seven cases), partial/final validation split, final reconciliation (16 items and 11 faults), reopening and revalidation |
+| `K1b/EXECUTE.md` | new §9: part claim and inputs, K1b lessons, expectations first, semantic-verifier requirements and fault categories, self-review, verification table, stop conditions, commit |
+| `K1b/REVIEW.md` | §6 item 1 names D-K1b-2, and re-acceptance sets K1b.7 `subdivided` and promotes K1b.7a; new §7: part review (`--part-sample`, `--partial`, ledger, declared changes, digest, verifier), provisional acceptance, cross-section defects, reopening and revalidation, final source acceptance. Every existing review requirement for each item is kept |
+| `K1b/ARTIFACT-TEMPLATE.md` | part sections §P1–§P6 (expectations, cross-part ledger, earlier-part changes, partial output and digest, deviations, reconciliation) |
+| `K1b/prompts/K1b.7a.md`–`K1b.7e.md` | new, one per part (fields below) |
+| `K1b/prompts/K1b.7.md` | rewritten for the aggregate role. History is kept (claim `4c6b8d3`, assessment `5d8840b`, reopening `f2d19d4`; the earlier text is in git history). Method r3 |
+| `K1b/check-batches.py` | part model, invariants, ledger and cumulative-file checks, `--partial`, `--digest`, `--part-sample`, scope, fixtures, lifecycle 18–27, sequences C (rewritten) and E, controls |
+| `artifacts/K1b/PLAN.md` | this section |
+
+Each prompt has these fields:
+- **Header:** Batch, Part of, Requires, Source, SHA-256, Lines, Record IDs, Prefix, Records, Artifact, Review, Method (r3, `k1-records/3`), Contributes to (K-012, K-013, K-014).
+- **Body:** purpose, predecessors, authorized inputs and outputs, method and lessons, part-specific risks (as risks, not conclusions), work steps, expected evidence, cross-part obligations, validation, fault injection, scope, stop conditions, review criteria, handoff report.
+
+The part-specific emphasis follows the request: diagnostic and classification and boundary semantics for 7a; monitoring and Boolean surveillance (line 418) for 7b; sequential medication protocols for 7c; gestational and postpartum anchors for 7d; embedded directives, repeated requirements and reconciliation for 7e.
+
+### T3. States and lifecycle
+
+- **Aggregate K1b.7:**
+  - it keeps its history and its review;
+  - it is `changes-requested` now; the PLAN reviewer sets it `subdivided` on re-acceptance; it becomes `accepted` only in the final source acceptance;
+  - it is never claimed: `check-batches.py` rejects it as `ready`, `in-progress`, `in-review` or `awaiting-decision`;
+  - `subdivided` is a new state, used only by the aggregate.
+- **Parts** are ordinary extraction rows (claim, review, changes, repair, blocker, awaiting-decision, reopening) in the serial chain K1b.6 → 7a → 7b → 7c → 7d → 7e. One active claim, no bypass, one next action.
+- **Provisional versus final:** a part accepted while the aggregate is `subdivided` is provisional. Final acceptance requires the aggregate `accepted`, set in the K1b.7e review together with K1b.7e.
+- **K1b.8** requires K1b.1–K1b.7 currently accepted and, through the aggregate rule, every part. A provisional acceptance never unlocks K1b.8 or K1c.
+- **While the repair runs** no part can be `ready` or `in-progress` (a part beyond `queued` with the aggregate not `subdivided` is an error).
+
+Lifecycle states 1–17 are unchanged. New states 18–27 each give exactly one next action:
+
+| # | State | `--next` |
+|---|---|---|
+| 18 | amendment in review, K1b.7 blocker confirmed | review PLAN |
+| 19 | amended PLAN accepted, K1b.7 subdivided, 7a ready | claim K1b.7a |
+| 20 | 7a in progress | continue K1b.7a (active claim) |
+| 21 | 7a provisional, 7b in review | review K1b.7b |
+| 22 | 7c changes-requested | repair K1b.7c |
+| 23 | 7d awaiting decision | wait: decision for K1b.7d |
+| 24 | 7b reopened after a 7d discovery (7c accepted, 7d in review) | repair K1b.7b |
+| 25 | 7e (reconciliation) in review | review K1b.7e |
+| 26 | final acceptance (7e and aggregate), K1b.8 ready | claim K1b.8 |
+| 27 | methodology blocker submitted on 7c | review K1b.7c (blocker confirmation) |
+
+**Sequences.**
+- **C** (intended change): the old sequence C exercised a single-batch K1b.7 (ready, claim, awaiting-decision, then "repair K1b.7" after re-acceptance). Those steps are now history and are rejected by design. C now starts from the actual reopened state and runs claim → submit → accept. The last step sets K1b.7 `subdivided` and K1b.7a `ready`, and `--next` is "claim K1b.7a". K1b.1–K1b.6 stay accepted throughout.
+- **E** (new, 26 steps) runs the full part flow:
+  - 7a claimed, returned, repaired, provisionally accepted;
+  - 7b, 7c (with a declared earlier-part addition), 7d (with an owner decision);
+  - a 7d defect row reopens 7b, which is repaired and revalidated while 7d's review waits;
+  - 7d accepted; 7e reconciliation returned and repaired;
+  - final acceptance of 7e and the aggregate together, then K1b.8 promoted.
+- Sequences A, B and D are unchanged.
+
+**Hypothetical accepted state, checked only on a disposable copy of the real pack (acceptance is not granted).** On the copy, PLAN was set `accepted` with a synthetic accepted verdict appended, K1b.7 set `subdivided` and K1b.7a set `ready`. The result: `check-batches.py` 0 errors, `--next` "claim K1b.7a", claimable `['K1b.7a']` only.
+
+### T4. Cumulative records and cross-part mechanism (README §8.1.3–§8.1.4)
+
+**Region digests.**
+- Each part's region is the coverage segments and records starting in its range, plus their groups. Its region SHA-256 is computed over canonical JSON (`--digest`).
+- The digest is fixed in the ledger at submission and recomputed on every `check-batches.py` run.
+- A mismatch is `preserve: … stale provisional acceptance`. That catches any unauthorized change to an earlier part, including edited statements and conditions.
+
+**Change classes.**
+- *Ordinary append:* own range and own block.
+- *Explicit reconciliation:* only adding a relation, or its implied pattern, to an earlier record, declared in `## Earlier-part changes` against a `recorded` ledger row. The checker removes each declared addition before comparing digests.
+- *Reopening:* anything else, by an independent reviewer under rule 9.
+
+**Cross-part ledger.**
+- It has 12 columns, IDs `XD-7x-nn`, and the statuses open, recorded, unsupported, reading-dependent and defect. It is carried forward in every part artifact.
+- The checker requires every relation between records of different parts to have a `recorded` row whose origin record carries that relation to that target. A missing row, a wrong target and a reversed relation are all detected.
+- No row may disappear between artifacts, and non-final dispositions need a rationale.
+- At the final gate no row may be `open` or `defect`, and the K1b.7e artifact must have its reconciliation section.
+- `forward-citation` rows are the only way a partial run may accept the checker's E-EXCLUDED diagnostic, and only for that record and those lines.
+
+**Seven cases.** README §8.1.4 handles each in turn: later depends on earlier; earlier refers to a later definition; later refines earlier; potential conflict; unsupported; reading-dependent; reveals an earlier defect. Relation direction is preserved and nothing is inferred from terminology.
+
+### T5. Partial validation (README §8.1.5)
+
+The accepted checker is run unchanged. `--partial <part>` runs it on the cumulative file and classifies its output:
+- through K1b.7d, exactly one `E-COVER … coverage ends at <part end>, file has 1678 lines` is permitted, plus E-EXCLUDED for a ledgered `forward-citation`;
+- any other diagnostic is an error;
+- for K1b.7e no diagnostic is permitted, which makes it the full checker.
+
+`--partial` also runs the boundary, block, region, preservation and ledger checks. It never reports a partial pass as a checker pass.
+
+Responsibility is split four ways in the README §8.1.5 table: accepted checker, `check-batches.py`, semantic verifier and human review, and checks deferred to K1b.7e (full coverage, `--controls`, whole-file pattern totals, full-file verifier).
+
+**Tests (synthetic only; no HDP extraction).** Accepted records of other sources were truncated at a coverage boundary: UTSURG at 300, GERD at 282, UTI at 281.
+- **UTSURG and GERD:** only the permitted diagnostics appear, and the UTSURG forward citation to line 818 is accepted only when ledgered.
+- **All three:**
+  - the full checker on the cut file fails (a partial success never hides a full-file failure);
+  - the uncut file passes;
+  - a ledger boundary one line later is rejected;
+  - an injected broken excerpt surfaces.
+- **UTI:** the truncated file shows that a relation to a not-yet-extracted record (E-REF) and a deferred relation left without its pattern (E-PATTERN) are both rejected. This confirms the case-2 rule that the later part adds the relation and its pattern together.
+
+### T6. Checker controls
+
+| Group | Count | Content |
+|---|---|---|
+| real pack | 2 | 0 errors; one next action |
+| lifecycle | 27 | 1–17 unchanged, 18–27 new |
+| state | 57 | unchanged |
+| part state/ledger/file | 34 | see the fault table below |
+| sequences | 57 steps | A 10, B 12, C 4 (rewritten), D 5, E 26 (new) |
+| planning | 37 | 24 unchanged + 13 new (part row missing; part bypasses; first part bypasses K1b.6; aggregate lacks a part; K1b.8 lacks the aggregate; prompt range, block, method or contribution mismatch; prompt missing; README part row missing; D-K1b-2 missing; ledger row missing) |
+| partial | 17 | T5 |
+| scope | 32 | 21 unchanged + 11 new (valid part, blocked part, valid planning amendment; part changes another part's ledger row, the aggregate row, the aggregate artifact, an earlier part's artifact, a Requires cell; part without records; part edits another source's records; planning sets a part ready) |
+
+Fault cases required by the request, each detected at its intended diagnostic:
+
+| Fault | Control | Diagnostic |
+|---|---|---|
+| missing boundary line | P missing boundary line (7b at 384) | `parts: K1b.7b starts at line 384, expected 383` |
+| overlapping boundary | P overlapping boundary (7c at 550) | `parts: … starts at line 550, expected 551` |
+| omitted cross-section dependency | P omitted (ledger row removed) | `xd: … (omitted cross-section dependency)` |
+| incorrect cross-part target | P incorrect target | `xd: XD-7b-01 is recorded but HDP-R230 has no depends-on relation to HDP-R001` |
+| reversed relation | P reversed relation | same `xd:` diagnostic |
+| unauthorized change to an earlier part | P statement edited | `preserve: K1b.7a … stale provisional acceptance` |
+| duplicate source occurrence | P duplicate | `hdp: … duplicate source occurrence` |
+| changed accepted condition | P condition added | `preserve: K1b.7b …` |
+| stale provisional acceptance | P digest out of step | `preserve: …` |
+| premature aggregate acceptance | P aggregate accepted, 7e in review | `aggregate: premature final acceptance` |
+| full-file failure hidden by partial success | partial "full accepted checker fails" ×3 | `partial: accepted checker (full file): E-COVER` |
+| provisional acceptance unlocks K1b.8 / K1c | P K1b.8 ready / K1c ready | `consolidation: … never unlocks K1b.8` / `k1c:` |
+| records beyond the authorized boundary | P record in queued 7e | `hdp: … no records beyond the authorized boundary` |
+
+`--controls` is not extended. It applies unchanged to the complete HDP file at K1b.7e, and the part-specific negative checks are in `--self-test` (part, partial and scope groups).
+
+### T7. Verification
+
+| Check | Result |
+|---|---|
+| `check-records.py --corpus-hashes` | pass (0 problems) |
+| `check-records.py` on the seven accepted records files | each pass (0 problems) |
+| `check-records.py --self-test` | 180/180 |
+| K1a scripts `semantic-controls`, `faults`, `uti-recovery`, `logic_oracle` | each exit 0 |
+| K1a `compat.py` (documented `git archive 33036ef9` procedure) | not applicable to the current record set: RESULT fail, 7/10. Its inventory check expects exactly the four files present at K1a acceptance (K1b.2–K1b.6 have since added three), and its UTI checks expect the pre-migration `/2` UTI file (the accepted K1b.3 repair 3 migrated UTI to `/3`). The K1a artifacts and every records file are byte-identical to `f2d19d4`, so this repair does not affect it |
+| `check-batches.py` | 0 errors |
+| `--next` | review PLAN |
+| `--self-test` | VERIFY_SELFTEST |
+| `--lifecycle` | VERIFY_LIFECYCLE |
+| `--scope PLAN f2d19d4d635890815027f80573e2051ffb621864 <submission>` | VERIFY_SCOPE |
+| `check-pack.py`; `--self-test` | VERIFY_PACK |
+| `check-protected.js` | VERIFY_PROTECTED |
+| `git diff --check`; `ppl-whitespace.sh` | VERIFY_WS |
+| `git diff f2d19d4 --` `artifacts/K1`, `artifacts/K1a`, corpus, `CASES.md`, `reviews/`, `artifacts/K1b/K1b.7.md`, `DECISIONS.md` | empty |
+| Method lock | unchanged (`check-batches.py` lock check, 0 errors) |
+| Ranges | 1678 lines, contiguous, banner-aligned; every part has a prompt that agrees with the ledger |
+
+### T8. Limitations, risks and decisions for review
+
+1. **Group-ID ceiling (open; owner/K1a question).**
+   - The pinned checker allows group IDs up to `HDP-G99` for the whole file.
+   - Accepted sources use 0.145–0.228 groups per record, which projects about 77–157 HDP groups.
+   - That would probably exceed 99 regardless of the split, so it is not a reason to reopen five versus seven.
+   - The plan does not work around it. A part that would need `HDP-G100` stops with a method-limitation blocker (README §7, §8.1.3; EXECUTE §9.7), and the recovery is a K1a decision.
+   - **Decision for review:** accept this stop-and-escalate handling, or ask for an owner decision before K1b.7a starts.
+2. **Record ceiling.** `HDP-R999` covers the five blocks (999 IDs against the projected upper bound of 693 records). An overflow of a part's block is a planning blocker (PLAN repair), not a renumbering of other parts.
+3. **Reviewer independence.** The reopening at `f2d19d4` was written by a reviewer agent spawned from the executor's session with only the repository and the owner's text. The owner's approval itself cannot be verified from the repository. The PLAN reviewer should confirm the D-K1b-2 row with the owner.
+4. **Word trap.** Any `reopened` substring in K1b.7's evidence cell is read as a reopening claim, so the aggregate's evidence must never contain that word. Its history is in its prompt and review instead.
+5. **Mechanical limits.**
+   - `check-batches.py` cannot tell when a verdict or expectations commit was written. Commit order is checked by the reviewer with `git log`.
+   - Region digests prove preservation only from the submitted digest onward. The reviewer verifies the digest at the accepted commit (REVIEW §7.1).
+6. **Decision for review:** K1b.7e and the aggregate are accepted in one review (REVIEW §7.4). This avoids a separate aggregate review cycle while keeping the full reconciliation gate.
+7. **Decision for review:** groups never span parts. A group that the source structure would carry across a part boundary is split at the boundary, with each side recorded in its own part.
+
+No owner decision is required by this repair beyond confirming D-K1b-2 (item 3). Item 1 may need one later.
+
+### T9. Re-review handoff
+
+> Review K1b subdivision planning repair 3 (D-K1b-2 subdivision of K1b.7) under docs/superpowers/records/pathway-language/composition/K1b/REVIEW.md §6 and README §8.1. Target: the submission commit on feat/ppl-composition-workstream; claim base f2d19d4 (claim 6f21e95). On acceptance set K1b.7 `subdivided` and promote K1b.7a; do not execute it. Append the verdict to reviews/K1b/PLAN.md.

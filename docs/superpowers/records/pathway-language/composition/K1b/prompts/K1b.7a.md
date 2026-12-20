@@ -1,0 +1,152 @@
+# K1b.7a — Diagnostic criteria, classification, risk assessment and prophylaxis
+
+Follow [K1b/EXECUTE.md](../EXECUTE.md) (including §9, the K1b.7 parts) and Composition [EXECUTE.md](../../EXECUTE.md); this prompt is part of them. Part of the subdivided source K1b.7 ([README §8.1](../README.md#81-the-subdivided-source-k1b7), owner decision [D-K1b-2](../../DECISIONS.md#4-raised-decisions)); aggregate prompt [K1b.7](K1b.7.md).
+
+- **Batch:** K1b.7a
+- **Part of:** K1b.7 (aggregate; never claimed itself)
+- **Requires:** K1b.6
+- **Source:** `hypertensive-disorders-pregnancy-care-pathway.txt`
+- **SHA-256:** `43c31b56a4eaddd99e98852d9f7c78a99425ef8e8ad7c405d3ccfff87fdd807e`
+- **Lines:** 1–382
+- **Record IDs:** `HDP-R001–HDP-R229`
+- **Prefix:** `HDP`
+- **Records:** `artifacts/K1/records/hypertensive-disorders-pregnancy-care-pathway.json`
+- **Artifact:** `artifacts/K1b/K1b.7a.md`
+- **Review:** `reviews/K1b/K1b.7a.md`
+- **Method:** PROTOCOL.md r3, `k1-records/3`, `check-records.py` as pinned in the [method lock](../TRACKER.md#method-lock) (K1a r3, accepted at `164c31b`). Older pack wording that names r2 is superseded by the lock.
+- **Contributes to:** K-012, K-013, K-014
+
+## Purpose
+
+Produce the structural records for source lines 1–382 — title and background, §1 (blood pressure measurement standards, classification of hypertensive disorders, differential diagnosis) and §2 (first-trimester risk stratification, aspirin prophylaxis, emerging screening) — in the single cumulative records file, and a part artifact that an independent reviewer can verify on its own. The work must be source-faithful, reproducible and reviewable. Do not implement language features, assess language support, resolve clinical ambiguity or consolidate.
+
+## Predecessors
+
+- K1b.6 currently accepted (K1b.6 accepted, the amended PLAN re-accepted and K1b.7 `subdivided`).
+- This row `ready`; `check-batches.py` 0 errors and `--next` "claim K1b.7a".
+- No other nested row `in-progress`.
+
+## Authorized inputs
+
+The source above (read lines 1–382 in full; read other lines of the same source only to examine a cross-part reference), the [manifest](../../../corpus/manifest.json), the method-lock files, the [K1a artifact](../../artifacts/K1a.md) and [review](../../reviews/K1a.md) (all rounds), the GBS pilot records, the earlier accepted batches' artifacts, records and reviews (K1b.1–K1b.6, all rounds), the [K1b.7 assessment](../../artifacts/K1b/K1b.7.md). No other corpus file. No external medical knowledge to complete, correct or reinterpret the source, and no import from another care plan (in particular not from the chronic hypertension source).
+
+## Authorized outputs
+
+1. The cumulative records file: create it with this part's coverage, groups and records, IDs from `HDP-R001–HDP-R229`, group IDs continuing sequentially. Earlier parts' content changes only by the declared additions of README §8.1.3.
+2. `artifacts/K1b/K1b.7a.md` from the [template](../ARTIFACT-TEMPLATE.md), including the part sections (§P1–§P5).
+3. This part's row and dated log entries in the [batch tracker](../TRACKER.md), and this part's `Region SHA-256` in the K1b.7 parts ledger.
+4. A `D-K1b-n` row only if genuinely required (EXECUTE §7).
+
+## Method and lessons
+
+PROTOCOL r3 in full; lessons L1–L11 (EXECUTE §4) and the r3 amendments; the K1b lessons in EXECUTE §9.2, in particular:
+- K1b.3's methodology blocker and the accepted r3 repair (absent versus unconditional readings, negated prerequisites);
+- K1b.4's relation and branch corrections;
+- K1b.5's semantic verification and scheduling-link repairs;
+- K1b.6 repair 1 (exact repeated-assessment membership, follows and depends-on audits, embedded directives in excluded material).
+
+Earlier batches are lessons, not precedents that override the protocol.
+
+## Part-specific extraction risks
+
+These are risks to investigate against the source, not predetermined clinical conclusions:
+
+- diagnostic criteria and their required versus optional evidence;
+- clinical classifications, and whether the source makes them overlap, coexist or exclude one another (impose no exclusivity the source does not state);
+- numeric and temporal boundaries (strict versus inclusive comparisons, units, two-occasion and time-between-measurement rules, gestational and postpartum anchors);
+- slash notation and mixed connectives (AND, OR, slash, list, count), each source-supported reading tested independently; no slash meaning inferred from convention;
+- multiple risk factors and count thresholds (one-of, two-or-more, three-or-more and single-factor statements) and the difference between qualifying for, recommending and considering an action;
+- classification versus action: a definition or classification record versus an instruction that acts on it;
+- prophylaxis eligibility, initiation and discontinuation windows, contraindications and their relative/absolute wording;
+- necessary versus sufficient conditions, and negated prerequisites under r3;
+- definitions that later sections consume: list each one as a candidate producer in the cross-part ledger only where a later consumer can be expected from the source text, never from shared terminology;
+- code lists (SNOMED CT, ICD-10-CM, LOINC) and evidence statistics inside sections: excluded only after each line is read, and any embedded directive kept (the K1b.6 line-482 lesson).
+
+## Work
+
+1. Claim (EXECUTE §2). Record the pre-claim SHA, commit and push before any analysis.
+2. Verify the source hash. Read every line of 1–382, including tables, headings, code lists and evidence text.
+3. Commit an **expectations section** (EXECUTE §9.3) in the part artifact **before any record of this part exists**. Use neutral identifiers and source lines. Push it. It is immutable afterwards: a wrong prediction stays visible, with the observed difference and a source-grounded explanation.
+4. Extract under PROTOCOL r3 into the cumulative file (README §8.1.3). Every line of 1–382 is covered exactly once.
+5. Maintain the cross-part ledger (README §8.1.4): carry forward every earlier row with its current disposition; open, record or dispose rows for this part; declare every earlier-part addition in `## Earlier-part changes`.
+6. Self-review both directions (EXECUTE §9.5). Document the corrections and keep the expectations unchanged.
+7. Build the self-contained semantic verifier in the artifact (EXECUTE §9.4) and run its faults and weakening controls.
+8. Run the checks below. Fill the part's `Region SHA-256` from `check-batches.py --digest K1b.7a`. Set the row `in-review`. Commit and push fast-forward only.
+
+## Expected evidence
+
+The template's sections for this part's range. Counts come from the partial run and the region (the accepted checker's summary of the partial file is reported as diagnostic output, not as a pass). Also:
+- the part sections of the template: expectations; cross-part ledger; earlier-part changes; partial-validation output; region digest;
+- the verifier block and its reproduction command;
+- the fault table;
+- self-review corrections;
+- prediction deviations;
+- findings, limitations and judgments for review.
+
+## Cross-part dependency obligations
+
+- Record every relation between this part's records and earlier parts' records, in its correct direction, with a `recorded` ledger row.
+- Examine every `open` row whose Gate is this part, and give each a disposition.
+- Open a row for each reference from this part to later material, naming the expected target section. Never infer a dependency from shared terminology.
+- A defect found in an earlier part follows README §8.1.4 case 7.
+
+## Validation
+
+- `python3 -I $K/K1b/check-batches.py --partial K1b.7a`: the unchanged accepted checker with only the permitted coverage-end diagnostic (and any ledgered forward citation), plus boundary, block, preservation and ledger checks. This is not a full K1a checker pass and must not be reported as one.
+- Report the accepted checker's raw partial output verbatim.
+- Every row of EXECUTE §6 that applies (the full-file record check and `--controls` run at K1b.7e), including `--scope K1b.7a <claim base> HEAD`, all seven accepted records files, the K1a self-test, `check-pack.py`, protected inputs and whitespace.
+- Reproduce the verifier from the committed artifact in a clean checkout, under `python3 -I` and `python3 -I -O`.
+
+## Fault injection
+
+Apply deliberate faults one at a time to temporary copies:
+- cover every applicable category in EXECUTE §9.4, the part-specific risks above;
+- for each category that does not occur in this range, say so and explain why; never manufacture records to meet a quota;
+- each fault must fail at its intended semantic assertion, and the checker must accept the mutated file (or the classified partial run must show only permitted diagnostics), so that detection is not incidental;
+- include same-count substitution faults for pattern and relation memberships;
+- run a clean positive control before and after the faults, and weakening controls on temporary copies of the verifier's own source.
+
+## Scope
+
+Only the outputs above (`--scope K1b.7a`). Never change:
+- another part's region beyond declared additions, artifact or ledger row;
+- the K1b.7 aggregate row or artifact;
+- earlier batches' records, artifacts or reviews;
+- the method-lock files or table, the corpus, `CASES.md`, prompts or other trackers.
+
+## Stop conditions
+
+EXECUTE §7, plus README §8.1.3:
+- an overflow of `HDP-R001–HDP-R229` stops with a planning blocker;
+- a need for `HDP-G100` stops with a method-limitation blocker.
+
+A defect in an earlier part that prevents faithful extraction follows README §8.1.4 case 7. No placeholder records, fake coverage or private semantics.
+
+## Review criteria
+
+[K1b/REVIEW.md](../REVIEW.md) §§1–5 and §7 (parts):
+- the part sample from `check-batches.py --part-sample K1b.7a <target-sha>`;
+- record-to-source and source-to-record checks on the part's range;
+- the targeted review of every structural ambiguity, interpretation, omission, `other` use and conflict in the part;
+- cross-part ledger and declared-change review;
+- region preservation.
+
+## Handoff report
+
+1. Pre-claim SHA, claim, expectations and submission commits.
+2. Files changed.
+3. Records, groups and conditions in the part, plus file totals.
+4. Definitive and reading-dependent patterns.
+5. Ambiguities, absent and unconditional readings, omissions.
+6. Relations, including cross-part ones, with the ledger summary.
+7. Semantic verification; numeric, temporal and sequence results; faults.
+8. Partial or full validation output.
+9. Region digest.
+10. Mechanical checks.
+11. Self-review corrections.
+12. Method observations.
+13. Owner decisions.
+14. Judgments to challenge.
+15. Local and remote heads.
+
+Then stop. The next step is independent review of K1b.7a; K1b.7b stays queued until K1b.7a is provisionally accepted.
