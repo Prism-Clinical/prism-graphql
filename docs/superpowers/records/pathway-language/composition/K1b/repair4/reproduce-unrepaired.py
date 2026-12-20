@@ -54,7 +54,7 @@ def dup(dst, parts, src, new):
         k = next(k for k, l in enumerate(t) if l.startswith(f"| {src} |")); t.insert(k + 1, t[k].replace(src, new, 1))
         open(os.path.join(dst, rel), "w").write("\n".join(t))
 ALL = cb.PARTS
-print("== baselines"); 
+print("== baselines");
 for n in ("21", "24", "26"):
     tmp, dst = build(n); report(f"lifecycle {n} unmodified", "0 errors", run(dst)); shutil.rmtree(tmp)
 print("== F1")
