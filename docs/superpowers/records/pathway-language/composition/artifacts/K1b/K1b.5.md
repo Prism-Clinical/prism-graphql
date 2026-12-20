@@ -3398,3 +3398,63 @@ Limitations:
 - **What the checker can see.** The locked checker cannot see any of F1–F4. 32 of 51 faults pass it.
 - **The §20 block.** It verifies the submitted records and fails on the repaired ones by design: anchors on rewritten statements, removed edges, new counts.
 - **Scope.** No clinical validation. No K1a change. No owner decision needed. No blocker.
+
+## 23. Repair 2 (2026-12-20)
+
+Independent re-review target `2a27ac12a994fcb7b1a72261e11c1fad9002417c` ([review](../../reviews/K1b/K1b.5.md), round 2): changes-requested, R1 blocking, O1 optional (requested by the owner as part of this repair). Claim base `10f0a4c24d5ec13346ba602198572673680f5f7f`, claim `c5a08bf`. §§23.1–23.4 are committed before any record or verifier change. §13 and §§22.1–22.5 are unchanged.
+
+### 23.1 Reproduction against the Repair 1 records (`2a27ac1`)
+
+Both mutations were applied to temporary copies of the records; the tracked file was not touched. The verifier is the §22.9 block extracted from the artifact at `2a27ac1`, run with `--records <copy>`.
+
+| Finding | Mutation (only) | Locked checker | §22.9 verifier |
+|---|---|---|---|
+| R1 | remove `CHTN-R242 → CHTN-R175` refines (R242 relations 1 → 0) | `RESULT: pass (0 problems)`, exit 0 | exit 1; 2 problems: `('REFINES', 'missing refines CHTN-R242@604 -> CHTN-R175@421')` and `('COUNT', "relations {… 'refines': 99}, expected {… 'refines': 100 …}")` |
+| O1 | R146 statement `.replace(": 37 0/7 weeks", ": 38 0/7 weeks")`; only `statement` changes (structural diff: `[('CHTN-R146', 'statement')]`) | `RESULT: pass (0 problems)`, exit 0 | exit 0, `RESULT: pass`; 0 semantic problems |
+
+O1 mutated statement: "Delivery timing, gestational hypertension without severe features, when not presenting later than 37 0/7 weeks: **38 0/7 weeks** ('37 0/7 weeks (or at diagnosis if presenting later)')." The guard ("when not presenting later than 37 0/7 weeks"), the quotation, `actionTiming` ("37 0/7 weeks"), the condition text and the citation still say 37 0/7, so V1's word checks (§22.9) all find the expected text somewhere in the statement and pass.
+
+Why each layer missed or enforced it:
+- **R1.** The checker does not judge action identity. §22.9's exact inventory *required* the edge, because §22.3 row 111 retained it as "VISIT" (scheduling as the plan-level means of providing the visit).
+- **O1.** The checker does not read statements. V1 checks that words occur in the statement, not which timing the statement asserts.
+
+Same-class check (R1): every refines edge whose source or target statement mentions scheduling, appointments, booking, arranging or referral. Only R242 → R175 is a scheduling-to-care edge; the other three hits (R068→R039, R168→R068, R200→R192) match only "preferred". The ordering edges R231→R029 and R240→R108 were accepted by the re-review and are not reopened.
+
+### 23.2 Source-derived expected corrections
+
+**R1 (lines 418–421, 602–604).** Line 421 is the requirement itself: an in-person office visit within 7–10 days postpartum (R175, required). Line 604 is a CDS ACTION: schedule a postpartum visit within 7–10 days (R242, instructed), fired when no follow-up appointment is scheduled (603). The actions differ in what completes them. Scheduling an appointment for day eight satisfies 604 and clears the 603 trigger, while the 421 visit is still outstanding and may be missed or cancelled; 604 does not even state an in-person modality. PROTOCOL §8.1 requires the same action for refines, so the edge is unsupported.
+- Expected record change: remove the single `refines CHTN-R175` relation from R242. R242's relations become empty.
+- R175 and R242 otherwise unchanged: statements, conditions (including R242's negated c3 "BP follow-up appointment scheduled within 7-10 days"), logic, timing, modality, patterns, group (G29, G40), citations, notes. R242's note does not mention R175, so it needs no change.
+- No replacement edge. `follows` needs a stated completion order (PROTOCOL §8) and `depends-on` a condition read from another record; neither is stated by 604 or 421. The workflow relation (scheduling is how the alert tries to get the visit to happen) stays as prose in this section only.
+- §22.3 row 111 ("retain") and §22.12 judgment 2's inclusion of R242→R175 are superseded by the re-review; the row stays in §22.3 as the record of the Repair 1 audit.
+
+**O1 (lines 348–350).** Each fixed-time cell reads "<T> (or at diagnosis if presenting later)". Expected values, hand-written from the source and cross-checked at run time against the pinned source line:
+
+| Line | Population (source cell) | Fixed timing (R146, R148, R150) | Later-presentation timing (R147, R149, R151) |
+|---|---|---|---|
+| 348 | Gestational hypertension without severe features | 37 0/7 weeks | at diagnosis |
+| 349 | Preeclampsia without severe features | 37 0/7 weeks | at diagnosis |
+| 350 | Preeclampsia with severe features (stable) | 34 0/7 weeks | at diagnosis |
+
+The submitted statements are correct and do not change.
+
+### 23.3 Predicted counts after repair
+
+Only `refines` changes: 100 → 99. Everything else as at `2a27ac1`: 243 records (243 distinct), 508 conditions, 40 groups, 55 ambiguities (34 structural), 8 omissions, 5 absent and 4 unconditional records; depends-on 320, alternative-to 15, follows 12, about 17, conflicts-with 2, restates 0. Refines derives no pattern, so all definitive and reading-dependent pattern totals stay unchanged. Structural diff against `2a27ac1`: one record (R242), one field (`relations`), one removed relation.
+
+### 23.4 Verification plan
+
+Extend the §22.9 verifier (new block `python k1b5-verify-r2`, the r1 code plus these changes; not a rewrite):
+
+1. **Inventory.** Drop `((604, '#5: schedule'), (421, 'hypertensive'))` from REFINES (100 → 99 entries) and set `refines` to 99. Exact-set comparison and duplicate detection stay.
+2. **V7 asserted timing (O1).** For each of 348–350, locate the two records by source line and source excerpt (never by statement words or `actionTiming`). Parse each statement with one fixed pattern:
+   - fixed: `Delivery timing, <population>, when not presenting later than <guard>: <asserted> ('<quotation>').`
+   - later: `Delivery timing, <population>: <asserted> if presenting later (<reference>).`
+   Then require separately: population = source cell; guard / reference = "later than" the fixed timing; quotation = the source cell; asserted = exactly one timing token and nothing else, equal to the expected value; `actionTiming` = expected value; asserted = `actionTiming`; the "presenting later" condition text = "presenting later than <fixed timing>". Report missing, multiple, malformed and wrong asserted timings with distinct messages. An unparseable statement is a failure, never a pass.
+3. **Faults.** Rerun all 51. Add S1 (restore R242→R175 only), S2 (restore it and remove the valid R235→R035, so the refines total is unchanged), S3 (reversed: R175→R242), S4 (R242 follows R175), S4b (R242 depends-on R175), S5 (remove the accepted NST ordering edge R240→R108), and T1–T10 as listed in the repair assignment (T1 = the review's mutation). Each must be detected in its intended category with a specific evidence string; a setup error, no-effect mutation or crash is not a detection.
+4. **Regression modes.** `--original 6018c78` keeps the F1–F4 evidence. New `--repair1 2a27ac1`: the Repair 1 records must fail with `unexpected refines CHTN-R242@604 -> CHTN-R175@421`, and every problem reported must be that edge or the refines count.
+5. **Verifier-weakening experiments**, on temporary copies of the verifier's own source, each confirming the substitution happened exactly once:
+   - remove the V7 call → T1 must escape (copy exits non-zero, T1 "NO");
+   - weaken V7's comparison to "the expected timing appears in the statement" → T1 must escape;
+   - reintroduce the R242→R175 inventory entry and the 100 count → the repaired records fail with `missing refines CHTN-R242@604 -> CHTN-R175@421` and S1 escapes.
+6. Everything runs under `python3 -I` and `python3 -O -I` with identical output, from a clean clone.
