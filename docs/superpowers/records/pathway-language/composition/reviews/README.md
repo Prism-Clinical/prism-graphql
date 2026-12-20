@@ -65,3 +65,5 @@ Independent review records under [REVIEW.md](../REVIEW.md): `PLAN.md` for the pl
 [K1b planning reopened](K1b/PLAN.md) — 2026-12-20, reopened at `5d8840b` for approved D-K1b-2; [K1b.7](K1b/K1b.7.md) blocker confirmed. PLAN repair next.
 
 [K1b PLAN amendment review](K1b/PLAN.md) — 2026-12-20, changes-requested at f6bcdb4, F1–F5.
+
+[K1b PLAN amendment re-review](K1b/PLAN.md) — 2026-12-20, changes-requested at 3061134, R1–R2 and optional O1.

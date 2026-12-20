@@ -135,3 +135,35 @@ Provide a successful citation-only disposition and evidence rule outside the rec
 - The G99 limit is real. The projected count is uncertain. Keep the documented method-blocker procedure if needed. No permission to suppress groups, change r3 or split the file. The five approved boundaries and earlier acceptances stand.
 
 **Verdict — changes-requested**
+
+## 2026-12-20 — D-K1b-2 amendment, independent re-review of repair 4
+
+Target 30611348e5778cbe7c8aa34fa78e62f11e2586c9, claim base 22ae205553ed647b70653a49fcae3d2e432ef050. Reviewed under K1b REVIEW §6 and README §8.1. The five approved ranges, serial gates and method lock stand. The claim-base reproductions used the original checker from 5e7fd6a. The executor disclosed that the initial repair draft preceded those reproductions.
+
+F1 resolved for the reported repair path (intact later regions, one acceptance digest and affected-part revalidation). F2 resolved for note-bearing relations, duplicate rows and reused identities. F4 resolved at the validation gates (see O1 for the digest command). F5 resolved by citation-verified and full final validation. F3 now rejects the original unrelated analyst-pattern example, but the following two cases still block exact authorization.
+
+### R1 — blocking — A required pattern on an earlier target cannot be declared
+
+K1b README §8.1.3, check-batches.py:999–1001 and 1035–1045. The locked protocol (PROTOCOL.md:364,370–371,390,393–394) and check-records.py:1009–1016,1061–1068 derive three patterns from participation at either endpoint. The new authorization rule requires the changed record to be the origin even for a pattern.
+
+Reproduction on the synthetic lifecycle 21 pack, partial_check for K1b.7b. The original passes. Replace R230 depends-on R001 with R230 alternative-to R001, update XD-7b-01's Relation and replace R230's dependent-decisions with alternative-recommendations. The accepted checker requires alternative-recommendations on R001 (E-PATTERN). Add it and declare C-7b-01 against XD-7b-01 on HDP-R001, field patterns. The accepted checker now has only the expected partial E-COVER, but batch validation rejects the declaration with changes: its relation does not belong on HDP-R001 and preserve: K1b.7a. Reproduced with conflicts-with / conflicting-recommendations and shares-evidence-with / shared-evidence too. Reversing alternative-to would contradict the required direction to the first alternative.
+
+Keep relation writes origin-only. Permit the exact newly required pattern on an earlier target for these participation rules, with the other endpoint in the declaring part. Verify the earlier digest and full submission. Include both endpoints, a pattern already present, and negative controls for adding a source-only pattern to a target. No K1a change or routine reopening of a correct earlier extraction.
+
+### R2 — blocking — A pattern can cite the wrong obligation on the same record
+
+K1b README §8.1.3 and check-batches.py:1035–1055. The test removes all declared additions on a record together. It proves a need for a pattern somewhere in the batch but never proves the named relation produces it.
+
+Reproduction on parts(2, "in-review") with prv and AGG_EX. Keep C-7c-01 (R001 depends-on R340 via XD-7a-01). Add R001 refines R341 as C-7c-03 via XD-7c-01, a separate recorded row anchored at R341, line 552. Change only the XD cell of C-7c-02 (dependent-decisions) to XD-7c-01. Both partial_check for K1b.7c and check(dst) returned zero errors. Only depends-on produces dependent-decisions.
+
+Require the named obligation to derive the exact pattern on that endpoint. Keep the check that the pattern was absent before the additions. One way is to compare the pre-addition structure with that structure plus only the cited relation. Preserve the positive case of two relations producing the same pattern with one declaration. Test correct and borrowed IDs with mixed relation types, including the new target path.
+
+### O1 — optional — Digest command reports an error with success status
+
+In lifecycle 21 change only schema to k1-records/2. --partial K1b.7b exits 1 correctly. --digest K1b.7b prints ERROR: identity on stderr but prints a digest and exits 0 (digest_cli, line 3356). Return nonzero and withhold the authoritative value for the identity, updates or changes errors already printed. Keep --raw explicitly diagnostic. The independent validation gate already blocks submission.
+
+### Verification and handoff
+
+Reproduced U1 on a git archive of 5e7fd6a. At 3061134 the ordinary checker, PLAN scope (15 files), --next (review PLAN), --self-test under -I and -I -O (387 controls), --lifecycle (27 states), repair4/faults.py (22/22 detected and restored), check-pack.py and self-test in the full checkout, 450 protected inputs, git diff --check and repository whitespace (657 files) passed. Also checked all 27 dispatch states directly and ran the independent synthetic probes above. No clinical extraction or runtime testing. The G99 escalation and protection of later parts from submission onward remain as documented. No owner decision needed. Repair PLAN only, preserve prior acceptance history and keep all five parts queued.
+
+**Verdict — changes-requested**
