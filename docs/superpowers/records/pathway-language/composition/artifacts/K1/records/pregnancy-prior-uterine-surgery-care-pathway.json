@@ -102,9 +102,7 @@
     474,
     487
    ],
-   "disposition": "excluded",
-   "reason": "rationale-evidence",
-   "note": "rupture risk by clinical scenario (statistics only; the misoprostol row's '(contraindicated)' labels the contraindication recorded at 415)"
+   "disposition": "analyzed"
   },
   {
    "lines": [
@@ -1063,7 +1061,7 @@
     }
    ],
    "relations": [],
-   "notes": "The overview's population (pregnancy after prior uterine surgery, 8-9) is the document's scope, not a condition (§14.1 convention 1). A facility capability, not a patient condition and not a delivery target (contrast UTSURG-R149, UTSURG-R154) or the pre-TOLAC check UTSURG-R093."
+   "notes": "The overview's population (pregnancy after prior uterine surgery, 8-9) is the document's scope, not a condition (§14.1 convention 1). A facility capability, not a patient condition and not a delivery target (contrast UTSURG-R149, UTSURG-R295) or the pre-TOLAC check UTSURG-R093."
   },
   {
    "id": "UTSURG-R002",
@@ -3094,7 +3092,8 @@
    "logic": "c1 and c2",
    "patterns": [
     "conjunctions-alternatives",
-    "temporal-conditions"
+    "temporal-conditions",
+    "repeated-assessment"
    ],
    "relations": [],
    "group": "UTSURG-G09"
@@ -4074,7 +4073,8 @@
    "logic": "c1 and c2",
    "patterns": [
     "conjunctions-alternatives",
-    "temporal-conditions"
+    "temporal-conditions",
+    "repeated-assessment"
    ],
    "relations": [
     {
@@ -6525,17 +6525,10 @@
      }
     }
    ],
-   "patterns": [
-    "dependent-decisions"
-   ],
-   "relations": [
-    {
-     "type": "depends-on",
-     "target": "UTSURG-R025",
-     "note": "eligibility is stated as the absence of the absolute contraindications of UTSURG-R025"
-    }
-   ],
-   "group": "UTSURG-G24"
+   "patterns": [],
+   "relations": [],
+   "group": "UTSURG-G24",
+   "notes": "Repair 1 (review F3): no depends-on edge: 'no absolute contraindications' is the content of the eligibility check, not a condition that reads UTSURG-R025 (§7.7)."
   },
   {
    "id": "UTSURG-R089",
@@ -8293,17 +8286,10 @@
     }
    ],
    "patterns": [
-    "dependent-decisions",
     "temporal-conditions",
     "repeated-assessment"
    ],
-   "relations": [
-    {
-     "type": "depends-on",
-     "target": "UTSURG-R152",
-     "note": "distinguishing rupture signs reads the maternal signs of rupture defined at 465-472"
-    }
-   ],
+   "relations": [],
    "group": "UTSURG-G27",
    "modalitySource": {
     "lines": [
@@ -8311,7 +8297,8 @@
      342
     ],
     "excerpt": "5.2 LABOR MONITORING REQUIREMENTS"
-   }
+   },
+   "notes": "Repair 1 (review F3): no depends-on edge: distinguishing labor pain from rupture signs is the content of the assessment; no condition reads UTSURG-R152 (§7.7)."
   },
   {
    "id": "UTSURG-R117",
@@ -8794,7 +8781,7 @@
      ]
     }
    ],
-   "notes": "Under 'General Anesthesia:' as the reason general anesthesia may be needed; not a record of the top-up itself (see UTSURG-R191)."
+   "notes": "Under 'General Anesthesia:' as the reason general anesthesia may be needed; not a record of the top-up itself (see UTSURG-R332)."
   },
   {
    "id": "UTSURG-R126",
@@ -9256,7 +9243,6 @@
    },
    "patterns": [
     "conjunctions-alternatives",
-    "dependent-decisions",
     "temporal-conditions",
     "conditional-follow-up"
    ],
@@ -9270,19 +9256,10 @@
      "type": "follows",
      "target": "UTSURG-R131",
      "note": "stops oxytocin started for augmentation"
-    },
-    {
-     "type": "depends-on",
-     "target": "UTSURG-R113",
-     "note": "suspicion of rupture reads the patterns concerning for rupture"
-    },
-    {
-     "type": "depends-on",
-     "target": "UTSURG-R151",
-     "note": "suspicion of rupture reads the high-suspicion FHR patterns"
     }
    ],
-   "group": "UTSURG-G31"
+   "group": "UTSURG-G31",
+   "notes": "Repair 1 (review F3): no depends-on edge: 'rupture suspected' names a clinical state, not the category UTSURG-R113 ('patterns concerning') or R151 ('high suspicion patterns') defines; nothing at 401 refers to them, and suspicion may also arise from maternal signs (§7.7)."
   },
   {
    "id": "UTSURG-R134",
@@ -9452,7 +9429,8 @@
     "mixed-evidence-scope",
     "temporal-conditions",
     "conditional-follow-up",
-    "completion-of-earlier-actions"
+    "completion-of-earlier-actions",
+    "repeated-assessment"
    ],
    "relations": [
     {
@@ -10278,7 +10256,8 @@
    "patterns": [
     "conjunctions-alternatives",
     "temporal-conditions",
-    "other"
+    "other",
+    "repeated-assessment"
    ],
    "other": [
     {
@@ -10760,7 +10739,45 @@
    "notes": "Cue by closest synonym: 'Pathognomonic' for 'indicates' (reported). One maternal sign also listed by UTSURG-R152."
   },
   {
-   "id": "UTSURG-R154",
+   "id": "UTSURG-R294",
+   "section": {
+    "line": 474,
+    "heading": "Rupture Risk by Scenario:"
+   },
+   "source": {
+    "file": "pregnancy-prior-uterine-surgery-care-pathway.txt",
+    "sha256": "bccd0c26c9a871fb7f00ee6e64bae586bf393f89b8c74d9b58d8065ee3f52b40",
+    "lines": [
+     482,
+     482
+    ],
+    "excerpt": "Misoprostol (contraindicated)"
+   },
+   "statement": "Misoprostol: contraindicated (row of the rupture-risk-by-scenario table; the row states no use).",
+   "modality": "prohibited",
+   "modalityCue": "contraindicated",
+   "provenance": "explicit",
+   "conditions": [],
+   "patterns": [],
+   "relations": [],
+   "ambiguities": [
+    {
+     "kind": "reference",
+     "description": "The row names misoprostol without a use, in a table whose other scenarios are labor management (spontaneous labor, oxytocin induction and augmentation, prostaglandin with oxytocin), scar types and the elective-repeat baseline. Whether the contraindication concerns misoprostol as a labor scenario or misoprostol in any use is open. The readings change no condition.",
+     "readings": [
+      {
+       "text": "misoprostol as a labor-management scenario"
+      },
+      {
+       "text": "misoprostol in any use (the row names none)"
+      }
+     ]
+    }
+   ],
+   "notes": "Repair 1 (review F4). The row's 'Up to 5.6%' is a rupture-risk statistic and is not recorded; no other row of 474-487 carries active wording. No stage-6 condition: in 6.1 rupture is the records' subject (§14.1 item 2), and the row states no situation. Not restates UTSURG-R137 (415 'for induction at term'): this row states neither the use nor 'at term'. refines UTSURG-R137, R421 (803 'for induction') or R425 (817 'for induction in scarred uterus') would hold only under the labor-scenario reading, so it is described, not recorded (relations hold in every reading, §7.17). Under the any-use reading the row is incompatible with UTSURG-R345 (583, misoprostol for hemorrhage in rupture, instructed); under the labor-scenario reading it is not: a reading-dependent tension, not conflicts-with. Declining misoprostol satisfies both this row and the permissions UTSURG-R138 and R420."
+  },
+  {
+   "id": "UTSURG-R295",
    "section": {
     "line": 494,
     "heading": "TARGET: Decision-to-Delivery ≤30 minutes (RCOG/NICE/ACOG)"
@@ -10833,7 +10850,7 @@
    "notes": "'≤30' here and '<30' at 445 are different bounds: 30 minutes meets this target and not 445's (§14.4). A target for the delivery, not the facility capability of UTSURG-R001."
   },
   {
-   "id": "UTSURG-R155",
+   "id": "UTSURG-R296",
    "section": {
     "line": 494,
     "heading": "TARGET: Decision-to-Delivery ≤30 minutes (RCOG/NICE/ACOG)"
@@ -10884,7 +10901,7 @@
    "relations": [
     {
      "type": "refines",
-     "target": "UTSURG-R154",
+     "target": "UTSURG-R295",
      "note": "the optimal interval within the target"
     }
    ],
@@ -10906,7 +10923,7 @@
    "notes": "Cue by closest synonym: 'OPTIMAL' for 'preferred' (reported)."
   },
   {
-   "id": "UTSURG-R156",
+   "id": "UTSURG-R297",
    "section": {
     "line": 497,
     "heading": "STEP 1: RECOGNITION AND ALERT (0-2 Minutes)"
@@ -10952,21 +10969,9 @@
     }
    },
    "patterns": [
-    "dependent-decisions",
     "temporal-conditions"
    ],
-   "relations": [
-    {
-     "type": "depends-on",
-     "target": "UTSURG-R152",
-     "note": "the warning signs are the maternal signs defined at 465-472"
-    },
-    {
-     "type": "depends-on",
-     "target": "UTSURG-R150",
-     "note": "the warning signs include the primary FHR indicator defined at 456"
-    }
-   ],
+   "relations": [],
    "group": "UTSURG-G38",
    "ambiguities": [
     {
@@ -10981,10 +10986,11 @@
       }
      ]
     }
-   ]
+   ],
+   "notes": "Repair 1 (review F3): no depends-on edge: the warning signs are what the step recognizes; no condition reads UTSURG-R150 or R152 (§7.7)."
   },
   {
-   "id": "UTSURG-R157",
+   "id": "UTSURG-R298",
    "section": {
     "line": 497,
     "heading": "STEP 1: RECOGNITION AND ALERT (0-2 Minutes)"
@@ -11057,7 +11063,7 @@
    ]
   },
   {
-   "id": "UTSURG-R158",
+   "id": "UTSURG-R299",
    "section": {
     "line": 497,
     "heading": "STEP 1: RECOGNITION AND ALERT (0-2 Minutes)"
@@ -11124,7 +11130,7 @@
    "notes": "'Immediate notifications:' (500) supplies the action (notification) and its timing; one record per recipient."
   },
   {
-   "id": "UTSURG-R159",
+   "id": "UTSURG-R300",
    "section": {
     "line": 497,
     "heading": "STEP 1: RECOGNITION AND ALERT (0-2 Minutes)"
@@ -11190,7 +11196,7 @@
    ]
   },
   {
-   "id": "UTSURG-R160",
+   "id": "UTSURG-R301",
    "section": {
     "line": 497,
     "heading": "STEP 1: RECOGNITION AND ALERT (0-2 Minutes)"
@@ -11256,7 +11262,7 @@
    ]
   },
   {
-   "id": "UTSURG-R161",
+   "id": "UTSURG-R302",
    "section": {
     "line": 497,
     "heading": "STEP 1: RECOGNITION AND ALERT (0-2 Minutes)"
@@ -11329,7 +11335,7 @@
    ]
   },
   {
-   "id": "UTSURG-R162",
+   "id": "UTSURG-R303",
    "section": {
     "line": 497,
     "heading": "STEP 1: RECOGNITION AND ALERT (0-2 Minutes)"
@@ -11395,7 +11401,7 @@
    ]
   },
   {
-   "id": "UTSURG-R163",
+   "id": "UTSURG-R304",
    "section": {
     "line": 497,
     "heading": "STEP 1: RECOGNITION AND ALERT (0-2 Minutes)"
@@ -11461,7 +11467,7 @@
    ]
   },
   {
-   "id": "UTSURG-R164",
+   "id": "UTSURG-R305",
    "section": {
     "line": 497,
     "heading": "STEP 1: RECOGNITION AND ALERT (0-2 Minutes)"
@@ -11544,7 +11550,7 @@
    ]
   },
   {
-   "id": "UTSURG-R165",
+   "id": "UTSURG-R306",
    "section": {
     "line": 509,
     "heading": "STEP 2: INITIAL MATERNAL RESUSCITATION (Concurrent)"
@@ -11611,7 +11617,7 @@
    "notes": "'ABCDE approach' (510) is the lead-in naming the five items; one record per item."
   },
   {
-   "id": "UTSURG-R166",
+   "id": "UTSURG-R307",
    "section": {
     "line": 509,
     "heading": "STEP 2: INITIAL MATERNAL RESUSCITATION (Concurrent)"
@@ -11677,7 +11683,7 @@
    ]
   },
   {
-   "id": "UTSURG-R167",
+   "id": "UTSURG-R308",
    "section": {
     "line": 509,
     "heading": "STEP 2: INITIAL MATERNAL RESUSCITATION (Concurrent)"
@@ -11749,7 +11755,7 @@
    ]
   },
   {
-   "id": "UTSURG-R168",
+   "id": "UTSURG-R309",
    "section": {
     "line": 509,
     "heading": "STEP 2: INITIAL MATERNAL RESUSCITATION (Concurrent)"
@@ -11815,7 +11821,7 @@
    ]
   },
   {
-   "id": "UTSURG-R169",
+   "id": "UTSURG-R310",
    "section": {
     "line": 509,
     "heading": "STEP 2: INITIAL MATERNAL RESUSCITATION (Concurrent)"
@@ -11881,7 +11887,7 @@
    ]
   },
   {
-   "id": "UTSURG-R170",
+   "id": "UTSURG-R311",
    "section": {
     "line": 509,
     "heading": "STEP 2: INITIAL MATERNAL RESUSCITATION (Concurrent)"
@@ -11948,7 +11954,7 @@
    ]
   },
   {
-   "id": "UTSURG-R171",
+   "id": "UTSURG-R312",
    "section": {
     "line": 509,
     "heading": "STEP 2: INITIAL MATERNAL RESUSCITATION (Concurrent)"
@@ -12000,7 +12006,7 @@
    "relations": [
     {
      "type": "alternative-to",
-     "target": "UTSURG-R170",
+     "target": "UTSURG-R311",
      "note": "'or' between the two positioning measures"
     }
    ],
@@ -12021,7 +12027,7 @@
    ]
   },
   {
-   "id": "UTSURG-R172",
+   "id": "UTSURG-R313",
    "section": {
     "line": 509,
     "heading": "STEP 2: INITIAL MATERNAL RESUSCITATION (Concurrent)"
@@ -12094,7 +12100,7 @@
    "notes": "Uterotonic oxytocin at 575 is a different purpose at a different time; one course can satisfy both (tension, not conflict; §14.5)."
   },
   {
-   "id": "UTSURG-R173",
+   "id": "UTSURG-R314",
    "section": {
     "line": 509,
     "heading": "STEP 2: INITIAL MATERNAL RESUSCITATION (Concurrent)"
@@ -12167,7 +12173,7 @@
    ]
   },
   {
-   "id": "UTSURG-R174",
+   "id": "UTSURG-R315",
    "section": {
     "line": 509,
     "heading": "STEP 2: INITIAL MATERNAL RESUSCITATION (Concurrent)"
@@ -12241,7 +12247,7 @@
    "notes": "'(temporizing only)' states the purpose; it restricts what the drug is for, not when it may be given, so it is not a prerequisite. 520 is its code line."
   },
   {
-   "id": "UTSURG-R175",
+   "id": "UTSURG-R316",
    "section": {
     "line": 522,
     "heading": "STEP 3: FLUID AND BLOOD RESUSCITATION"
@@ -12297,7 +12303,7 @@
    ]
   },
   {
-   "id": "UTSURG-R176",
+   "id": "UTSURG-R317",
    "section": {
     "line": 522,
     "heading": "STEP 3: FLUID AND BLOOD RESUSCITATION"
@@ -12338,7 +12344,7 @@
    "relations": [
     {
      "type": "alternative-to",
-     "target": "UTSURG-R175",
+     "target": "UTSURG-R316",
      "note": "'or' between the two crystalloids"
     }
    ],
@@ -12371,7 +12377,7 @@
    ]
   },
   {
-   "id": "UTSURG-R177",
+   "id": "UTSURG-R318",
    "section": {
     "line": 522,
     "heading": "STEP 3: FLUID AND BLOOD RESUSCITATION"
@@ -12407,17 +12413,18 @@
     }
    ],
    "patterns": [
-    "conditional-follow-up"
+    "conditional-follow-up",
+    "repeated-assessment"
    ],
    "relations": [
     {
      "type": "follows",
-     "target": "UTSURG-R175",
+     "target": "UTSURG-R316",
      "note": "reassessment after the crystalloid bolus"
     },
     {
      "type": "follows",
-     "target": "UTSURG-R176",
+     "target": "UTSURG-R317",
      "note": "reassessment after the crystalloid bolus"
     }
    ],
@@ -12438,7 +12445,7 @@
    ]
   },
   {
-   "id": "UTSURG-R178",
+   "id": "UTSURG-R319",
    "section": {
     "line": 522,
     "heading": "STEP 3: FLUID AND BLOOD RESUSCITATION"
@@ -12492,7 +12499,7 @@
    ]
   },
   {
-   "id": "UTSURG-R179",
+   "id": "UTSURG-R320",
    "section": {
     "line": 522,
     "heading": "STEP 3: FLUID AND BLOOD RESUSCITATION"
@@ -12565,7 +12572,7 @@
    "notes": "The unavailable state is the indication (§6.1); availability is not negated into a finding."
   },
   {
-   "id": "UTSURG-R180",
+   "id": "UTSURG-R321",
    "section": {
     "line": 522,
     "heading": "STEP 3: FLUID AND BLOOD RESUSCITATION"
@@ -12620,7 +12627,7 @@
    "notes": "A different occasion from the earlier record (disjoint situations), so no refines: the same test name at another occasion is a separate instruction, not a narrowing of it (K1b.5 decision on cross-population refines). (checklist crossmatch UTSURG-R100)"
   },
   {
-   "id": "UTSURG-R181",
+   "id": "UTSURG-R322",
    "section": {
     "line": 522,
     "heading": "STEP 3: FLUID AND BLOOD RESUSCITATION"
@@ -12674,7 +12681,7 @@
    ]
   },
   {
-   "id": "UTSURG-R182",
+   "id": "UTSURG-R323",
    "section": {
     "line": 522,
     "heading": "STEP 3: FLUID AND BLOOD RESUSCITATION"
@@ -12746,7 +12753,7 @@
    ]
   },
   {
-   "id": "UTSURG-R183",
+   "id": "UTSURG-R324",
    "section": {
     "line": 522,
     "heading": "STEP 3: FLUID AND BLOOD RESUSCITATION"
@@ -12801,7 +12808,7 @@
    "notes": "A different occasion from the earlier record (disjoint situations), so no refines: the same test name at another occasion is a separate instruction, not a narrowing of it (K1b.5 decision on cross-population refines). (initial-visit CBC UTSURG-R014)"
   },
   {
-   "id": "UTSURG-R184",
+   "id": "UTSURG-R325",
    "section": {
     "line": 522,
     "heading": "STEP 3: FLUID AND BLOOD RESUSCITATION"
@@ -12867,7 +12874,7 @@
    ]
   },
   {
-   "id": "UTSURG-R185",
+   "id": "UTSURG-R326",
    "section": {
     "line": 522,
     "heading": "STEP 3: FLUID AND BLOOD RESUSCITATION"
@@ -12922,7 +12929,7 @@
    "notes": "A different occasion from the earlier record (disjoint situations), so no refines: the same test name at another occasion is a separate instruction, not a narrowing of it (K1b.5 decision on cross-population refines). (antepartum coagulation panel UTSURG-R056)"
   },
   {
-   "id": "UTSURG-R186",
+   "id": "UTSURG-R327",
    "section": {
     "line": 522,
     "heading": "STEP 3: FLUID AND BLOOD RESUSCITATION"
@@ -12976,7 +12983,7 @@
    ]
   },
   {
-   "id": "UTSURG-R187",
+   "id": "UTSURG-R328",
    "section": {
     "line": 522,
     "heading": "STEP 3: FLUID AND BLOOD RESUSCITATION"
@@ -13031,7 +13038,7 @@
    "notes": "A urinary catheter (its stated purposes are urine output and bladder decompression): a different action from the transcervical Foley balloon of UTSURG-R126."
   },
   {
-   "id": "UTSURG-R188",
+   "id": "UTSURG-R329",
    "section": {
     "line": 534,
     "heading": "STEP 4: SURGICAL INTERVENTION"
@@ -13085,7 +13092,7 @@
    ]
   },
   {
-   "id": "UTSURG-R189",
+   "id": "UTSURG-R330",
    "section": {
     "line": 534,
     "heading": "STEP 4: SURGICAL INTERVENTION"
@@ -13110,20 +13117,20 @@
    "relations": [
     {
      "type": "about",
-     "target": "UTSURG-R190"
+     "target": "UTSURG-R331"
     },
     {
      "type": "about",
-     "target": "UTSURG-R191"
+     "target": "UTSURG-R332"
     },
     {
      "type": "about",
-     "target": "UTSURG-R192"
+     "target": "UTSURG-R333"
     }
    ]
   },
   {
-   "id": "UTSURG-R190",
+   "id": "UTSURG-R331",
    "section": {
     "line": 534,
     "heading": "STEP 4: SURGICAL INTERVENTION"
@@ -13201,7 +13208,7 @@
    ]
   },
   {
-   "id": "UTSURG-R191",
+   "id": "UTSURG-R332",
    "section": {
     "line": 534,
     "heading": "STEP 4: SURGICAL INTERVENTION"
@@ -13304,10 +13311,10 @@
      ]
     }
    ],
-   "notes": "A top-up presupposes an epidural already in place (condition provenance interpretation, cited on the action words). Branches with UTSURG-R190 and UTSURG-R192, not alternatives (§5.1)."
+   "notes": "A top-up presupposes an epidural already in place (condition provenance interpretation, cited on the action words). Branches with UTSURG-R331 and UTSURG-R333, not alternatives (§5.1)."
   },
   {
-   "id": "UTSURG-R192",
+   "id": "UTSURG-R333",
    "section": {
     "line": 534,
     "heading": "STEP 4: SURGICAL INTERVENTION"
@@ -13397,7 +13404,7 @@
    ]
   },
   {
-   "id": "UTSURG-R193",
+   "id": "UTSURG-R334",
    "section": {
     "line": 534,
     "heading": "STEP 4: SURGICAL INTERVENTION"
@@ -13459,7 +13466,7 @@
    ]
   },
   {
-   "id": "UTSURG-R194",
+   "id": "UTSURG-R335",
    "section": {
     "line": 534,
     "heading": "STEP 4: SURGICAL INTERVENTION"
@@ -13513,7 +13520,7 @@
    ]
   },
   {
-   "id": "UTSURG-R195",
+   "id": "UTSURG-R336",
    "section": {
     "line": 534,
     "heading": "STEP 4: SURGICAL INTERVENTION"
@@ -13567,7 +13574,7 @@
    ]
   },
   {
-   "id": "UTSURG-R196",
+   "id": "UTSURG-R337",
    "section": {
     "line": 534,
     "heading": "STEP 4: SURGICAL INTERVENTION"
@@ -13622,7 +13629,7 @@
    "notes": "One evaluation whose content lists the injuries looked for; the injuries are not conditions of this record."
   },
   {
-   "id": "UTSURG-R197",
+   "id": "UTSURG-R338",
    "section": {
     "line": 550,
     "heading": "STEP 5: SURGICAL REPAIR VS HYSTERECTOMY DECISION"
@@ -13832,7 +13839,7 @@
    "notes": "'stable or stabilizing' is one condition (explicit 'or' between values of one state). 'Patient desires future fertility' is a preference (indication), not consent. Primary repair and hysterectomy are both considerations with different stated triggers: not alternatives, and their overlap is not a conflict (§14.2 E24)."
   },
   {
-   "id": "UTSURG-R198",
+   "id": "UTSURG-R339",
    "section": {
     "line": 550,
     "heading": "STEP 5: SURGICAL REPAIR VS HYSTERECTOMY DECISION"
@@ -14037,34 +14044,12 @@
     "mixed-evidence-scope",
     "temporal-conditions",
     "provider-judgment",
-    "conditional-follow-up",
     "completion-of-earlier-actions"
    ],
    "readingDependentPatterns": [
     "multiple-indications"
    ],
-   "relations": [
-    {
-     "type": "follows",
-     "target": "UTSURG-R199",
-     "note": "'despite uterotonics': after the uterotonic oxytocin"
-    },
-    {
-     "type": "follows",
-     "target": "UTSURG-R200",
-     "note": "'despite uterotonics': after methylergonovine"
-    },
-    {
-     "type": "follows",
-     "target": "UTSURG-R202",
-     "note": "'despite uterotonics': after carboprost"
-    },
-    {
-     "type": "follows",
-     "target": "UTSURG-R204",
-     "note": "'despite uterotonics': after misoprostol"
-    }
-   ],
+   "relations": [],
    "ambiguities": [
     {
      "kind": "reference",
@@ -14093,10 +14078,10 @@
      ]
     }
    ],
-   "notes": "'despite X' states that X was given and the finding persists: the finding is an indication and the treatment an earlier-action, conjoined within the item. 'despite resuscitation' names no single action (steps 2-3 hold many), so it is an earlier-action condition only, with no follows edge. 'with repair' names a repair attempt the source does not record as an action (only its consideration, UTSURG-R197), so no follows edge either."
+   "notes": "'despite X' states that X was given and the finding persists: the finding is an indication and the treatment an earlier-action, conjoined within the item. 'despite resuscitation' names no single action (steps 2-3 hold many), so it is an earlier-action condition only, with no follows edge. 'with repair' names a repair attempt the source does not record as an action (only its consideration, UTSURG-R338), so no follows edge either. Repair 1 (review F2): 'despite uterotonics' is treated like 'despite resuscitation': an earlier-action condition only, with no follows edge. Step 5 names no agent, and the step-6 regimen entries (UTSURG-R340, UTSURG-R341, UTSURG-R343, UTSURG-R345, later in the source) are not identified as the uterotonics given before this decision."
   },
   {
-   "id": "UTSURG-R199",
+   "id": "UTSURG-R340",
    "section": {
     "line": 574,
     "heading": "Uterotonic Agents:"
@@ -14162,7 +14147,7 @@
    ]
   },
   {
-   "id": "UTSURG-R200",
+   "id": "UTSURG-R341",
    "section": {
     "line": 574,
     "heading": "Uterotonic Agents:"
@@ -14228,7 +14213,7 @@
    ]
   },
   {
-   "id": "UTSURG-R201",
+   "id": "UTSURG-R342",
    "section": {
     "line": 574,
     "heading": "Uterotonic Agents:"
@@ -14286,7 +14271,7 @@
    "relations": [
     {
      "type": "exception-to",
-     "target": "UTSURG-R200",
+     "target": "UTSURG-R341",
      "note": "the stated contraindication of methylergonovine"
     }
    ],
@@ -14320,7 +14305,7 @@
    "notes": "Cue by closest synonym: 'Contraindication' (singular label) for 'contraindications'. 579 is its code line."
   },
   {
-   "id": "UTSURG-R202",
+   "id": "UTSURG-R343",
    "section": {
     "line": 574,
     "heading": "Uterotonic Agents:"
@@ -14355,8 +14340,18 @@
      }
     }
    ],
+   "actionTiming": {
+    "text": "q15-90min",
+    "source": {
+     "lines": [
+      580,
+      580
+     ],
+     "excerpt": "q15-90min"
+    }
+   },
    "patterns": [
-    "repeated-assessment"
+    "temporal-conditions"
    ],
    "relations": [],
    "group": "UTSURG-G42",
@@ -14385,10 +14380,11 @@
       }
      ]
     }
-   ]
+   ],
+   "notes": "Repair 1 (review F1): 'q15-90min' is the interval between treatment doses, a time constraint on the action (actionTiming, §6.5); '(max 8 doses)' is a repeat count, kept in the statement as action content. Repeated treatment doses are not repeated-assessment (§7.11)."
   },
   {
-   "id": "UTSURG-R203",
+   "id": "UTSURG-R344",
    "section": {
     "line": 574,
     "heading": "Uterotonic Agents:"
@@ -14446,7 +14442,7 @@
    "relations": [
     {
      "type": "exception-to",
-     "target": "UTSURG-R202",
+     "target": "UTSURG-R343",
      "note": "the stated contraindication of carboprost"
     }
    ],
@@ -14479,7 +14475,7 @@
    ]
   },
   {
-   "id": "UTSURG-R204",
+   "id": "UTSURG-R345",
    "section": {
     "line": 574,
     "heading": "Uterotonic Agents:"
@@ -14546,7 +14542,7 @@
    "notes": "Consistent with UTSURG-R138 (misoprostol permitted for postpartum hemorrhage management only); no relation recorded: 418 states a restriction, this record a regimen in rupture hemorrhage."
   },
   {
-   "id": "UTSURG-R205",
+   "id": "UTSURG-R346",
    "section": {
     "line": 586,
     "heading": "Tranexamic Acid:"
@@ -14613,7 +14609,7 @@
    "notes": "The anchor (delivery) is explicit. 'for maximum benefit' is the reason, kept in the statement."
   },
   {
-   "id": "UTSURG-R206",
+   "id": "UTSURG-R347",
    "section": {
     "line": 586,
     "heading": "Tranexamic Acid:"
@@ -14648,13 +14644,11 @@
      }
     }
    ],
-   "patterns": [
-    "repeated-assessment"
-   ],
+   "patterns": [],
    "relations": [
     {
      "type": "refines",
-     "target": "UTSURG-R205",
+     "target": "UTSURG-R346",
      "note": "a repeat of the same dose, once"
     }
    ],
@@ -14672,10 +14666,11 @@
       }
      ]
     }
-   ]
+   ],
+   "notes": "Repair 1 (review F1): 'may repeat once' is a repeat count of the treatment dose, with no time interval (no actionTiming) and not repeated-assessment (§7.11)."
   },
   {
-   "id": "UTSURG-R207",
+   "id": "UTSURG-R348",
    "section": {
     "line": 591,
     "heading": "Surgical Hemostasis Techniques:"
@@ -14741,7 +14736,7 @@
    ]
   },
   {
-   "id": "UTSURG-R208",
+   "id": "UTSURG-R349",
    "section": {
     "line": 591,
     "heading": "Surgical Hemostasis Techniques:"
@@ -14807,7 +14802,7 @@
    ]
   },
   {
-   "id": "UTSURG-R209",
+   "id": "UTSURG-R350",
    "section": {
     "line": 591,
     "heading": "Surgical Hemostasis Techniques:"
@@ -14873,7 +14868,7 @@
    ]
   },
   {
-   "id": "UTSURG-R210",
+   "id": "UTSURG-R351",
    "section": {
     "line": 591,
     "heading": "Surgical Hemostasis Techniques:"
@@ -14939,7 +14934,7 @@
    ]
   },
   {
-   "id": "UTSURG-R211",
+   "id": "UTSURG-R352",
    "section": {
     "line": 591,
     "heading": "Surgical Hemostasis Techniques:"
@@ -15038,7 +15033,7 @@
    ]
   },
   {
-   "id": "UTSURG-R212",
+   "id": "UTSURG-R353",
    "section": {
     "line": 601,
     "heading": "Immediate Postoperative:"
@@ -15123,16 +15118,9 @@
     "multiple-indications",
     "conjunctions-alternatives",
     "mixed-evidence-scope",
-    "temporal-conditions",
-    "conditional-follow-up"
+    "temporal-conditions"
    ],
-   "relations": [
-    {
-     "type": "follows",
-     "target": "UTSURG-R178",
-     "note": "admission after a massive transfusion, the protocol activated at 526"
-    }
-   ],
+   "relations": [],
    "group": "UTSURG-G45",
    "ambiguities": [
     {
@@ -15147,10 +15135,11 @@
       }
      ]
     }
-   ]
+   ],
+   "notes": "Repair 1 (review F2): no follows edge. UTSURG-R319 activates the massive transfusion protocol; activation alone is neither 'massive transfusion' nor 'hemodynamic instability', and the source identifies no earlier action as the massive transfusion (a patient state). The conditions are unchanged."
   },
   {
-   "id": "UTSURG-R213",
+   "id": "UTSURG-R354",
    "section": {
     "line": 601,
     "heading": "Immediate Postoperative:"
@@ -15234,7 +15223,7 @@
    ]
   },
   {
-   "id": "UTSURG-R214",
+   "id": "UTSURG-R355",
    "section": {
     "line": 601,
     "heading": "Immediate Postoperative:"
@@ -15287,7 +15276,8 @@
    "logic": "c1 and c2",
    "patterns": [
     "conjunctions-alternatives",
-    "temporal-conditions"
+    "temporal-conditions",
+    "repeated-assessment"
    ],
    "relations": [],
    "group": "UTSURG-G45",
@@ -15307,7 +15297,7 @@
    ]
   },
   {
-   "id": "UTSURG-R215",
+   "id": "UTSURG-R356",
    "section": {
     "line": 601,
     "heading": "Immediate Postoperative:"
@@ -15360,7 +15350,8 @@
    "logic": "c1 and c2",
    "patterns": [
     "conjunctions-alternatives",
-    "temporal-conditions"
+    "temporal-conditions",
+    "repeated-assessment"
    ],
    "relations": [],
    "group": "UTSURG-G45",
@@ -15380,7 +15371,7 @@
    ]
   },
   {
-   "id": "UTSURG-R216",
+   "id": "UTSURG-R357",
    "section": {
     "line": 601,
     "heading": "Immediate Postoperative:"
@@ -15464,7 +15455,7 @@
    ]
   },
   {
-   "id": "UTSURG-R217",
+   "id": "UTSURG-R358",
    "section": {
     "line": 601,
     "heading": "Immediate Postoperative:"
@@ -15552,7 +15543,7 @@
    ]
   },
   {
-   "id": "UTSURG-R218",
+   "id": "UTSURG-R359",
    "section": {
     "line": 609,
     "heading": "Neonatal Outcomes Monitoring:"
@@ -15614,7 +15605,7 @@
    "notes": "610-611 are statistics (§14.6); 614-617 likewise."
   },
   {
-   "id": "UTSURG-R219",
+   "id": "UTSURG-R360",
    "section": {
     "line": 621,
     "heading": "Required Documentation:"
@@ -15675,7 +15666,7 @@
    }
   },
   {
-   "id": "UTSURG-R220",
+   "id": "UTSURG-R361",
    "section": {
     "line": 621,
     "heading": "Required Documentation:"
@@ -15736,7 +15727,7 @@
    }
   },
   {
-   "id": "UTSURG-R221",
+   "id": "UTSURG-R362",
    "section": {
     "line": 621,
     "heading": "Required Documentation:"
@@ -15797,7 +15788,7 @@
    }
   },
   {
-   "id": "UTSURG-R222",
+   "id": "UTSURG-R363",
    "section": {
     "line": 621,
     "heading": "Required Documentation:"
@@ -15858,7 +15849,7 @@
    }
   },
   {
-   "id": "UTSURG-R223",
+   "id": "UTSURG-R364",
    "section": {
     "line": 621,
     "heading": "Required Documentation:"
@@ -15919,7 +15910,7 @@
    }
   },
   {
-   "id": "UTSURG-R224",
+   "id": "UTSURG-R365",
    "section": {
     "line": 621,
     "heading": "Required Documentation:"
@@ -15980,7 +15971,7 @@
    }
   },
   {
-   "id": "UTSURG-R225",
+   "id": "UTSURG-R366",
    "section": {
     "line": 621,
     "heading": "Required Documentation:"
@@ -16041,7 +16032,7 @@
    }
   },
   {
-   "id": "UTSURG-R226",
+   "id": "UTSURG-R367",
    "section": {
     "line": 621,
     "heading": "Required Documentation:"
@@ -16110,7 +16101,7 @@
    }
   },
   {
-   "id": "UTSURG-R227",
+   "id": "UTSURG-R368",
    "section": {
     "line": 621,
     "heading": "Required Documentation:"
@@ -16171,7 +16162,7 @@
    }
   },
   {
-   "id": "UTSURG-R228",
+   "id": "UTSURG-R369",
    "section": {
     "line": 643,
     "heading": "Vaginal Birth After Cesarean (Successful):"
@@ -16246,7 +16237,7 @@
    "group": "UTSURG-G47"
   },
   {
-   "id": "UTSURG-R229",
+   "id": "UTSURG-R370",
    "section": {
     "line": 643,
     "heading": "Vaginal Birth After Cesarean (Successful):"
@@ -16315,13 +16306,14 @@
    "patterns": [
     "conjunctions-alternatives",
     "mixed-evidence-scope",
-    "temporal-conditions"
+    "temporal-conditions",
+    "repeated-assessment"
    ],
    "relations": [],
    "group": "UTSURG-G47"
   },
   {
-   "id": "UTSURG-R230",
+   "id": "UTSURG-R371",
    "section": {
     "line": 643,
     "heading": "Vaginal Birth After Cesarean (Successful):"
@@ -16390,13 +16382,14 @@
    "patterns": [
     "conjunctions-alternatives",
     "mixed-evidence-scope",
-    "temporal-conditions"
+    "temporal-conditions",
+    "repeated-assessment"
    ],
    "relations": [],
    "group": "UTSURG-G47"
   },
   {
-   "id": "UTSURG-R231",
+   "id": "UTSURG-R372",
    "section": {
     "line": 643,
     "heading": "Vaginal Birth After Cesarean (Successful):"
@@ -16497,7 +16490,7 @@
    "notes": "648-649 are code lines."
   },
   {
-   "id": "UTSURG-R232",
+   "id": "UTSURG-R373",
    "section": {
     "line": 651,
     "heading": "Failed TOLAC (Cesarean After Labor):"
@@ -16566,14 +16559,15 @@
    "patterns": [
     "conjunctions-alternatives",
     "mixed-evidence-scope",
-    "temporal-conditions"
+    "temporal-conditions",
+    "repeated-assessment"
    ],
    "relations": [],
    "group": "UTSURG-G48",
    "notes": "No refines to the corresponding item under another delivery-outcome label: the labels describe different deliveries, so neither record narrows the other (K1b.5 decision: a record for another population does not refine by action name)."
   },
   {
-   "id": "UTSURG-R233",
+   "id": "UTSURG-R374",
    "section": {
     "line": 651,
     "heading": "Failed TOLAC (Cesarean After Labor):"
@@ -16648,7 +16642,7 @@
    "group": "UTSURG-G48"
   },
   {
-   "id": "UTSURG-R234",
+   "id": "UTSURG-R375",
    "section": {
     "line": 651,
     "heading": "Failed TOLAC (Cesarean After Labor):"
@@ -16717,14 +16711,15 @@
    "patterns": [
     "conjunctions-alternatives",
     "mixed-evidence-scope",
-    "temporal-conditions"
+    "temporal-conditions",
+    "repeated-assessment"
    ],
    "relations": [],
    "group": "UTSURG-G48",
    "notes": "No refines to the corresponding item under another delivery-outcome label: the labels describe different deliveries, so neither record narrows the other (K1b.5 decision: a record for another population does not refine by action name)."
   },
   {
-   "id": "UTSURG-R235",
+   "id": "UTSURG-R376",
    "section": {
     "line": 651,
     "heading": "Failed TOLAC (Cesarean After Labor):"
@@ -16823,7 +16818,7 @@
    ]
   },
   {
-   "id": "UTSURG-R236",
+   "id": "UTSURG-R377",
    "section": {
     "line": 651,
     "heading": "Failed TOLAC (Cesarean After Labor):"
@@ -16898,7 +16893,7 @@
    "group": "UTSURG-G48"
   },
   {
-   "id": "UTSURG-R237",
+   "id": "UTSURG-R378",
    "section": {
     "line": 651,
     "heading": "Failed TOLAC (Cesarean After Labor):"
@@ -16973,7 +16968,7 @@
    "group": "UTSURG-G48"
   },
   {
-   "id": "UTSURG-R238",
+   "id": "UTSURG-R379",
    "section": {
     "line": 658,
     "heading": "Elective Repeat Cesarean:"
@@ -17048,7 +17043,7 @@
    "group": "UTSURG-G49"
   },
   {
-   "id": "UTSURG-R239",
+   "id": "UTSURG-R380",
    "section": {
     "line": 658,
     "heading": "Elective Repeat Cesarean:"
@@ -17133,7 +17128,7 @@
    "group": "UTSURG-G49"
   },
   {
-   "id": "UTSURG-R240",
+   "id": "UTSURG-R381",
    "section": {
     "line": 658,
     "heading": "Elective Repeat Cesarean:"
@@ -17208,7 +17203,7 @@
    "group": "UTSURG-G49"
   },
   {
-   "id": "UTSURG-R241",
+   "id": "UTSURG-R382",
    "section": {
     "line": 658,
     "heading": "Elective Repeat Cesarean:"
@@ -17277,13 +17272,14 @@
    "patterns": [
     "conjunctions-alternatives",
     "mixed-evidence-scope",
-    "temporal-conditions"
+    "temporal-conditions",
+    "repeated-assessment"
    ],
    "relations": [],
    "group": "UTSURG-G49"
   },
   {
-   "id": "UTSURG-R242",
+   "id": "UTSURG-R383",
    "section": {
     "line": 658,
     "heading": "Elective Repeat Cesarean:"
@@ -17365,7 +17361,7 @@
    "group": "UTSURG-G49"
   },
   {
-   "id": "UTSURG-R243",
+   "id": "UTSURG-R384",
    "section": {
     "line": 664,
     "heading": "Post-Rupture Management:"
@@ -17463,10 +17459,10 @@
    ],
    "relations": [],
    "group": "UTSURG-G50",
-   "notes": "Not the immediate-postoperative ICU admission of UTSURG-R212, whose conditions are stated (massive transfusion or instability)."
+   "notes": "Not the immediate-postoperative ICU admission of UTSURG-R353, whose conditions are stated (massive transfusion or instability)."
   },
   {
-   "id": "UTSURG-R244",
+   "id": "UTSURG-R385",
    "section": {
     "line": 664,
     "heading": "Post-Rupture Management:"
@@ -17552,7 +17548,7 @@
    "group": "UTSURG-G50"
   },
   {
-   "id": "UTSURG-R245",
+   "id": "UTSURG-R386",
    "section": {
     "line": 664,
     "heading": "Post-Rupture Management:"
@@ -17628,7 +17624,7 @@
    "notes": "'(may have vertical incision)' describes the wound, not a permission. No refines to the corresponding item under another delivery-outcome label: the labels describe different deliveries, so neither record narrows the other (K1b.5 decision: a record for another population does not refine by action name)."
   },
   {
-   "id": "UTSURG-R246",
+   "id": "UTSURG-R387",
    "section": {
     "line": 664,
     "heading": "Post-Rupture Management:"
@@ -17703,7 +17699,7 @@
    "group": "UTSURG-G50"
   },
   {
-   "id": "UTSURG-R247",
+   "id": "UTSURG-R388",
    "section": {
     "line": 664,
     "heading": "Post-Rupture Management:"
@@ -17779,7 +17775,7 @@
    "notes": "'Psychological support and counseling' names two actions (§5.1)."
   },
   {
-   "id": "UTSURG-R248",
+   "id": "UTSURG-R389",
    "section": {
     "line": 664,
     "heading": "Post-Rupture Management:"
@@ -17855,7 +17851,7 @@
    "notes": "'(may be delayed)' describes the support's timing as possibly late; not a permission to delay."
   },
   {
-   "id": "UTSURG-R249",
+   "id": "UTSURG-R390",
    "section": {
     "line": 674,
     "heading": "Discharge Criteria:"
@@ -18038,7 +18034,7 @@
    "notes": "Cue by closest synonym: 'Criteria' (accepted precedent). 'No signs of infection' is a negated exclusion (§6.1)."
   },
   {
-   "id": "UTSURG-R250",
+   "id": "UTSURG-R391",
    "section": {
     "line": 684,
     "heading": "Discharge Instructions:"
@@ -18098,7 +18094,7 @@
    "group": "UTSURG-G51"
   },
   {
-   "id": "UTSURG-R251",
+   "id": "UTSURG-R392",
    "section": {
     "line": 684,
     "heading": "Discharge Instructions:"
@@ -18175,7 +18171,7 @@
    ]
   },
   {
-   "id": "UTSURG-R252",
+   "id": "UTSURG-R393",
    "section": {
     "line": 684,
     "heading": "Discharge Instructions:"
@@ -18217,7 +18213,7 @@
    "group": "UTSURG-G51"
   },
   {
-   "id": "UTSURG-R253",
+   "id": "UTSURG-R394",
    "section": {
     "line": 684,
     "heading": "Discharge Instructions:"
@@ -18260,7 +18256,7 @@
    "notes": "Counseling is not provision (724)."
   },
   {
-   "id": "UTSURG-R254",
+   "id": "UTSURG-R395",
    "section": {
     "line": 684,
     "heading": "Discharge Instructions:"
@@ -18303,7 +18299,7 @@
    "notes": "Scheduling the follow-up is not the postpartum visit (717; K1b.5 R1)."
   },
   {
-   "id": "UTSURG-R255",
+   "id": "UTSURG-R396",
    "section": {
     "line": 684,
     "heading": "Discharge Instructions:"
@@ -18345,7 +18341,7 @@
    "group": "UTSURG-G51"
   },
   {
-   "id": "UTSURG-R256",
+   "id": "UTSURG-R397",
    "section": {
     "line": 695,
     "heading": "Critical for Future Pregnancy Planning:"
@@ -18414,7 +18410,7 @@
    "notes": "Cue by closest synonym: 'OPTIMAL' for 'preferred' (reported). 698-699 are its rationale. Both anchors are explicit."
   },
   {
-   "id": "UTSURG-R257",
+   "id": "UTSURG-R398",
    "section": {
     "line": 695,
     "heading": "Critical for Future Pregnancy Planning:"
@@ -18466,7 +18462,7 @@
    "notes": "The anchors are those stated at 697 (by position; the timing text keeps '<6 months'). 702-704 are rationale."
   },
   {
-   "id": "UTSURG-R258",
+   "id": "UTSURG-R399",
    "section": {
     "line": 695,
     "heading": "Critical for Future Pregnancy Planning:"
@@ -18523,10 +18519,10 @@
    ],
    "relations": [],
    "group": "UTSURG-G52",
-   "notes": "'COUNSEL' is the imperative (instructed). Whether 6 and 18 are included is not stated (§14.4). An interval of 18-24 months meets this record and UTSURG-R256 under its '≥18' reading; above 18 months it meets neither under the '≥24' reading (reported gap, reading-dependent)."
+   "notes": "'COUNSEL' is the imperative (instructed). Whether 6 and 18 are included is not stated (§14.4). An interval of 18-24 months meets this record and UTSURG-R397 under its '≥18' reading; above 18 months it meets neither under the '≥24' reading (reported gap, reading-dependent)."
   },
   {
-   "id": "UTSURG-R259",
+   "id": "UTSURG-R400",
    "section": {
     "line": 695,
     "heading": "Critical for Future Pregnancy Planning:"
@@ -18600,7 +18596,7 @@
    "notes": "Cue not in the §4 table: 'not absolute contraindication', recorded as definitional (the closest form 'is NOT a'); reported."
   },
   {
-   "id": "UTSURG-R260",
+   "id": "UTSURG-R401",
    "section": {
     "line": 695,
     "heading": "Critical for Future Pregnancy Planning:"
@@ -18663,14 +18659,15 @@
    },
    "patterns": [
     "conjunctions-alternatives",
-    "temporal-conditions"
+    "temporal-conditions",
+    "repeated-assessment"
    ],
    "relations": [],
    "group": "UTSURG-G52",
    "notes": "709 is a survey statistic, not a record."
   },
   {
-   "id": "UTSURG-R261",
+   "id": "UTSURG-R402",
    "section": {
     "line": 711,
     "heading": "Contraception Options:"
@@ -18721,7 +18718,7 @@
    "notes": "Cue by closest synonym: 'Options' (accepted precedent, OPTIONS)."
   },
   {
-   "id": "UTSURG-R262",
+   "id": "UTSURG-R403",
    "section": {
     "line": 711,
     "heading": "Contraception Options:"
@@ -18781,7 +18778,7 @@
    "relations": [
     {
      "type": "alternative-to",
-     "target": "UTSURG-R261",
+     "target": "UTSURG-R402",
      "note": "a listed contraception option"
     }
    ],
@@ -18795,7 +18792,7 @@
    }
   },
   {
-   "id": "UTSURG-R263",
+   "id": "UTSURG-R404",
    "section": {
     "line": 711,
     "heading": "Contraception Options:"
@@ -18837,7 +18834,7 @@
    "relations": [
     {
      "type": "alternative-to",
-     "target": "UTSURG-R261",
+     "target": "UTSURG-R402",
      "note": "a listed contraception option"
     }
    ],
@@ -18851,7 +18848,7 @@
    }
   },
   {
-   "id": "UTSURG-R264",
+   "id": "UTSURG-R405",
    "section": {
     "line": 711,
     "heading": "Contraception Options:"
@@ -18910,7 +18907,7 @@
    "relations": [
     {
      "type": "alternative-to",
-     "target": "UTSURG-R261",
+     "target": "UTSURG-R402",
      "note": "a listed contraception option"
     }
    ],
@@ -18925,7 +18922,7 @@
    "notes": "'family complete' is the patient's own preference (indication), not consent."
   },
   {
-   "id": "UTSURG-R265",
+   "id": "UTSURG-R406",
    "section": {
     "line": 720,
     "heading": "Assessments:"
@@ -19000,7 +18997,7 @@
    "group": "UTSURG-G54"
   },
   {
-   "id": "UTSURG-R266",
+   "id": "UTSURG-R407",
    "section": {
     "line": 720,
     "heading": "Assessments:"
@@ -19059,7 +19056,7 @@
    "group": "UTSURG-G54"
   },
   {
-   "id": "UTSURG-R267",
+   "id": "UTSURG-R408",
    "section": {
     "line": 720,
     "heading": "Assessments:"
@@ -19118,7 +19115,7 @@
    "group": "UTSURG-G54"
   },
   {
-   "id": "UTSURG-R268",
+   "id": "UTSURG-R409",
    "section": {
     "line": 720,
     "heading": "Assessments:"
@@ -19194,7 +19191,7 @@
    "notes": "'if rupture' governs the PTSD item only (§5.1 rule 2)."
   },
   {
-   "id": "UTSURG-R269",
+   "id": "UTSURG-R410",
    "section": {
     "line": 720,
     "heading": "Assessments:"
@@ -19253,7 +19250,7 @@
    "group": "UTSURG-G54"
   },
   {
-   "id": "UTSURG-R270",
+   "id": "UTSURG-R411",
    "section": {
     "line": 720,
     "heading": "Assessments:"
@@ -19310,10 +19307,10 @@
    ],
    "relations": [],
    "group": "UTSURG-G54",
-   "notes": "Provision is not counseling (UTSURG-R253) or review (UTSURG-R269)."
+   "notes": "Provision is not counseling (UTSURG-R394) or review (UTSURG-R410)."
   },
   {
-   "id": "UTSURG-R271",
+   "id": "UTSURG-R412",
    "section": {
     "line": 720,
     "heading": "Assessments:"
@@ -19372,7 +19369,7 @@
    "group": "UTSURG-G54"
   },
   {
-   "id": "UTSURG-R272",
+   "id": "UTSURG-R413",
    "section": {
     "line": 720,
     "heading": "Assessments:"
@@ -19431,7 +19428,7 @@
    "group": "UTSURG-G54"
   },
   {
-   "id": "UTSURG-R273",
+   "id": "UTSURG-R414",
    "section": {
     "line": 728,
     "heading": "Future Pregnancy Counseling:"
@@ -19489,7 +19486,7 @@
    "relations": [
     {
      "type": "refines",
-     "target": "UTSURG-R271",
+     "target": "UTSURG-R412",
      "note": "a topic of the same future pregnancy counseling"
     }
    ],
@@ -19511,7 +19508,7 @@
    "notes": "The rates are counseling content, not conditions."
   },
   {
-   "id": "UTSURG-R274",
+   "id": "UTSURG-R415",
    "section": {
     "line": 728,
     "heading": "Future Pregnancy Counseling:"
@@ -19569,7 +19566,7 @@
    "relations": [
     {
      "type": "refines",
-     "target": "UTSURG-R271",
+     "target": "UTSURG-R412",
      "note": "a topic of the same counseling"
     }
    ],
@@ -19591,7 +19588,7 @@
    "notes": "Counseling that TOLAC remains an option; not a permission or recommendation of TOLAC. Tension with the relative contraindication for ≥2 prior cesareans (UTSURG-R024, reading-dependent through UTSURG-R023) is described, not recorded."
   },
   {
-   "id": "UTSURG-R275",
+   "id": "UTSURG-R416",
    "section": {
     "line": 728,
     "heading": "Future Pregnancy Counseling:"
@@ -19649,7 +19646,7 @@
    "relations": [
     {
      "type": "refines",
-     "target": "UTSURG-R271",
+     "target": "UTSURG-R412",
      "note": "a topic of the same counseling"
     }
    ],
@@ -19671,7 +19668,7 @@
    "notes": "Counseling about the ultrasound is not the ultrasound."
   },
   {
-   "id": "UTSURG-R276",
+   "id": "UTSURG-R417",
    "section": {
     "line": 728,
     "heading": "Future Pregnancy Counseling:"
@@ -19729,7 +19726,7 @@
    "relations": [
     {
      "type": "refines",
-     "target": "UTSURG-R271",
+     "target": "UTSURG-R412",
      "note": "a topic of the same counseling"
     }
    ],
@@ -19750,7 +19747,7 @@
    ]
   },
   {
-   "id": "UTSURG-R277",
+   "id": "UTSURG-R418",
    "section": {
     "line": 728,
     "heading": "Future Pregnancy Counseling:"
@@ -19823,7 +19820,7 @@
    "relations": [
     {
      "type": "refines",
-     "target": "UTSURG-R271",
+     "target": "UTSURG-R412",
      "note": "a topic of the same counseling"
     }
    ],
@@ -19845,7 +19842,7 @@
    "notes": "'if applicable' names no referent; by its item, a patient who smokes (condition provenance interpretation; excerpt kept)."
   },
   {
-   "id": "UTSURG-R278",
+   "id": "UTSURG-R419",
    "section": {
     "line": 798,
     "heading": "RXNORM CODES:"
@@ -19885,7 +19882,7 @@
    "notes": "An RxNorm table label carrying its own instruction (§13 convention 12). 'cautiously' is a manner, not a cue."
   },
   {
-   "id": "UTSURG-R279",
+   "id": "UTSURG-R420",
    "section": {
     "line": 798,
     "heading": "RXNORM CODES:"
@@ -19933,7 +19930,7 @@
    "notes": "'only' is a necessity qualifier, not a cue (r3 §4): instructed, with PPH a prerequisite."
   },
   {
-   "id": "UTSURG-R280",
+   "id": "UTSURG-R421",
    "section": {
     "line": 798,
     "heading": "RXNORM CODES:"
@@ -19962,7 +19959,7 @@
    ]
   },
   {
-   "id": "UTSURG-R281",
+   "id": "UTSURG-R422",
    "section": {
     "line": 798,
     "heading": "RXNORM CODES:"
@@ -20009,7 +20006,7 @@
    ]
   },
   {
-   "id": "UTSURG-R282",
+   "id": "UTSURG-R423",
    "section": {
     "line": 814,
     "heading": "LEVEL A EVIDENCE (Highest Quality):"
@@ -20068,7 +20065,7 @@
    "notes": "'Most women' restricts the population without stating how (§10: an unstated-clinical condition). Offering TOLAC is not performing it. A new statement (no earlier record offers TOLAC). Tension with an absolute contraindication (UTSURG-R025) is described, not recorded (the 'most' restriction may exclude it)."
   },
   {
-   "id": "UTSURG-R283",
+   "id": "UTSURG-R424",
    "section": {
     "line": 814,
     "heading": "LEVEL A EVIDENCE (Highest Quality):"
@@ -20113,7 +20110,7 @@
    ]
   },
   {
-   "id": "UTSURG-R284",
+   "id": "UTSURG-R425",
    "section": {
     "line": 814,
     "heading": "LEVEL A EVIDENCE (Highest Quality):"
@@ -20160,7 +20157,7 @@
    ]
   },
   {
-   "id": "UTSURG-R285",
+   "id": "UTSURG-R426",
    "section": {
     "line": 814,
     "heading": "LEVEL A EVIDENCE (Highest Quality):"
@@ -20218,7 +20215,7 @@
    "notes": "No cue in the bullet or the grade heading: a statement of practice (instructed)."
   },
   {
-   "id": "UTSURG-R286",
+   "id": "UTSURG-R427",
    "section": {
     "line": 820,
     "heading": "LEVEL B EVIDENCE:"
@@ -20255,7 +20252,8 @@
    ],
    "patterns": [
     "temporal-conditions",
-    "other"
+    "other",
+    "repeated-assessment"
    ],
    "other": [
     {
@@ -20269,10 +20267,11 @@
      "target": "UTSURG-R065",
      "note": "the same continuous monitoring, during TOLAC"
     }
-   ]
+   ],
+   "notes": "Repair 1 (review F1): continuous monitoring during TOLAC is observation that continues over a period (repeated-assessment, as UTSURG-R065 and UTSURG-R111)."
   },
   {
-   "id": "UTSURG-R287",
+   "id": "UTSURG-R428",
    "section": {
     "line": 820,
     "heading": "LEVEL B EVIDENCE:"
@@ -20312,7 +20311,7 @@
    "notes": "Eligibility ('may be candidates'), not a recommendation. No refines to the low-risk classification UTSURG-R018 (62): a refinement never crosses classification and action (K1b.5 decision), and this record is worded as a permission. Tension with the relative contraindication for ≥2 prior cesareans (UTSURG-R024) is reading-dependent and described."
   },
   {
-   "id": "UTSURG-R288",
+   "id": "UTSURG-R429",
    "section": {
     "line": 820,
     "heading": "LEVEL B EVIDENCE:"
@@ -20357,7 +20356,7 @@
    ]
   },
   {
-   "id": "UTSURG-R289",
+   "id": "UTSURG-R430",
    "section": {
     "line": 820,
     "heading": "LEVEL B EVIDENCE:"
@@ -20414,7 +20413,7 @@
    ]
   },
   {
-   "id": "UTSURG-R290",
+   "id": "UTSURG-R431",
    "section": {
     "line": 820,
     "heading": "LEVEL B EVIDENCE:"
@@ -20452,7 +20451,7 @@
    "notes": "Cue by closest synonym: 'do not exclude' for 'does not override' (reported). Read literally, the summary says findings 'alone do not exclude' PAS, while 184 says the absence of findings does not exclude PAS; recorded as refines on the evidence-precedence statement."
   },
   {
-   "id": "UTSURG-R291",
+   "id": "UTSURG-R432",
    "section": {
     "line": 827,
     "heading": "EXPERT CONSENSUS:"
@@ -20497,7 +20496,7 @@
    ]
   },
   {
-   "id": "UTSURG-R292",
+   "id": "UTSURG-R433",
    "section": {
     "line": 827,
     "heading": "EXPERT CONSENSUS:"
@@ -20550,7 +20549,7 @@
    ]
   },
   {
-   "id": "UTSURG-R293",
+   "id": "UTSURG-R434",
    "section": {
     "line": 827,
     "heading": "EXPERT CONSENSUS:"
