@@ -16,7 +16,7 @@ The only status list for this workstream. Baseline `6a7be52c51899d0399cdef2a0675
 | AV-A2a | [Lexical and grammar specification](prompts/AV-A2a.md) | specification | AV-A1 | — | accepted | [artifact](artifacts/AV-A2a.md) |
 | AV-A2b | [Lowering, source-map and diagnostic specification](prompts/AV-A2b.md) | specification | AV-A2a | — | in-progress | — |
 | AV-A3 | [Synthetic case and expected-outcome contracts](prompts/AV-A3.md) | specification | AV-A0 | — | accepted | [artifact](artifacts/AV-A3.md) |
-| AV-A4 | [Execution and comparison specification](prompts/AV-A4.md) | specification | AV-A3 | — | in-progress | — |
+| AV-A4 | [Execution and comparison specification](prompts/AV-A4.md) | specification | AV-A3 | — | in-review | [artifact](artifacts/AV-A4.md) |
 | AV-A5a | [Integration boundary and safeguards](prompts/AV-A5a.md) | specification | AV-A0 | — | accepted | [artifact](artifacts/AV-A5a.md) |
 | AV-A5b | [Testing experience specification](prompts/AV-A5b.md) | specification | AV-A4, AV-A5a | — | queued | — |
 | AV-A6 | [Reconciliation with the K1c capability matrix](prompts/AV-A6.md) | specification | AV-A2b, AV-A4 | EXT-K1C (start) | queued | — |
@@ -148,3 +148,4 @@ Format: `- YYYY-MM-DD <ID>: <from> → <to> — <note>`. Append only.
 - 2026-12-21 AV-A4: queued → ready — AV-A3 accepted.
 - 2026-12-21 AV-A2b: ready → in-progress — claimed on feat/ppl-authoring-validation-workstream at e5627e689b7c7fbca57fece2d603156027d18954
 - 2026-12-21 AV-A4: ready → in-progress — claimed on feat/ppl-authoring-validation-workstream at cf76f4acedc5f3e3c084b1ac5046265c22b097e4
+- 2026-12-21 AV-A4: in-progress → in-review — submitted (expectations 12fb5c626b4b018f7debf7e30edf0956dd9a1571); D-AV-08 proposed, not approved.
