@@ -1,0 +1,43 @@
+-- ILLUSTRATIVE CANDIDATE TEXT, NOT FINAL PPL. No tool reads or runs this file (AV-A1).
+-- JSON counterpart: I-gerd-hole-citation.json
+-- Derived from B. Only the package line, the source status and hole H-SCOPE differ.
+-- In H-SCOPE: the "cites" line written under the hole, level with its "explains", belongs to the hole.
+-- A "cites" line level with "holds when", "status when" or "contract" belongs to the whole declaration.
+
+language ppl-1
+capabilities ppl-core-v0
+source status "AV-A1 ILLUSTRATIVE DERIVATION, for construct coverage only. Example B with one change: hole H-SCOPE cites the reference that the program already declares. The citation decides nothing. Not publishable and not clinically executable while holes remain. No clinical question (Q1-Q14, A1-A3) is answered; L00.1.a remains open."
+
+package gerd-pregnancy.alarm.progressive-dysphagia.av-a1-hole-cites
+  state Draft
+
+evidence reference src.gerd.l85-86
+  file "../corpus/GERD-Pregnancy-Care-Pathway.txt"
+  sha256 937859b9b22f672e4d212cdd99b188f1e1d12b6cd4217459155d2c34a8f67032
+  lines 85 to 86
+  quote line 85 "ALARM SYMPTOMS REQUIRING IMMEDIATE EVALUATION:"
+  quote line 86 "• Progressive dysphagia (particularly solids before liquids)"
+
+applicability applicability
+  holds when undecided H-SCOPE : Decision
+    explains "Population and encounter scope in which this alarm applies (interpretation draft A1, A2; Q14). Not decided."
+    cites src.gerd.l85-86
+
+evidence query q.pd
+  subject patient
+  output Evidence<Boolean>
+  contract undecided H-EVIDENCE : EvidenceSelectionContract<Boolean>
+    explains "What establishes presence or explicit absence of progressive dysphagia for this alarm, from which sources, in what episode/encounter scope and window, and how conflicts resolve (Q1-Q7; A2, A3). Not decided."
+  cites src.gerd.l85-86
+
+predicate p.alarm
+  holds when evidence value of q.pd
+  cites src.gerd.l85-86
+
+finding f.alarm
+  status when all(applicability, p.alarm)
+  label "Progressive dysphagia (particularly solids before liquids)"
+  heading "ALARM SYMPTOMS REQUIRING IMMEDIATE EVALUATION"
+  urgency undecided H-URGENCY : UrgencyRequirement
+    explains "Display or finalization effect of this finding, and what 'immediate' means (Q11-Q13). Not equated with 'urgent' (lines 376, 449; Q12). Not decided."
+  cites src.gerd.l85-86

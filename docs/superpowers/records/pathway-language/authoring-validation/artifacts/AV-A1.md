@@ -672,6 +672,28 @@ const SILENT = [
   ['U3', 'A', 'a declaration renamed consistently', (d) => { d.nodes[1].id = 'p.other'; d.nodes[2].status.all[1].ref = 'p.other'; }],
   ['U4', 'C', 'the nonclinical label removed', (d) => { delete d.package.nonclinical; }],
 ];
+// ---- REPAIR 1 (finding F1): examples H and I. Hand-written; committed before H or I was compiled. ----
+// The constants above are the original ones, unchanged. Everything below named H, I, R1 or T is new.
+Object.assign(EXPECT, {
+  'H-schematic-nested-all': { holes: [], markers: [],
+    edges: ['f.demo>applicability', 'f.demo>p.alt', 'f.demo>p.demo', 'p.alt>p.demo', 'p.alt>q.alt', 'p.demo>q.demo', 'r.demo>applicability', 'r.demo>p.alt', 'r.demo>p.demo'] },
+  'I-gerd-hole-citation': {
+    holes: [['H-SCOPE', '/applicability/expr/hole'], ['H-EVIDENCE', '/nodes/0/contract/hole'], ['H-URGENCY', '/nodes/2/urgency/hole']],
+    edges: ['f.alarm>applicability', 'f.alarm>p.alarm', 'p.alarm>q.pd'],
+    markers: ['applicability:H-SCOPE', 'f.alarm.status:H-EVIDENCE,H-SCOPE', 'f.alarm.urgency:H-URGENCY', 'p.alarm:H-EVIDENCE', 'q.pd:H-EVIDENCE'] },
+});
+const CITED = 'src.gerd.l85-86', NEST = '/nodes/3/expr';
+const H_EXPR = { all: [{ ref: 'p.demo' }, { all: [{ evidenceValue: { ref: 'q.alt' } }] }] };
+const H_COMPILED = { form: 'all', location: NEST, args: [
+  { form: 'ref', target: 'p.demo', location: NEST + '/all/0' },
+  { form: 'all', location: NEST + '/all/1', args: [
+    { form: 'evidenceValue', location: NEST + '/all/1/all/0', arg: { form: 'ref', target: 'q.alt', location: NEST + '/all/1/all/0/evidenceValue' } }] }] };
+const H_ORDER = ['applicability', 'q.alt', 'q.demo', 'p.demo', 'p.alt', 'f.demo', 'r.demo'];
+const H_TEXT = ['predicate p.alt', '  holds when all(', '    p.demo,', '    all(', '      evidence value of q.alt', '    )', '  )'];
+const I_EXPLAINS = 'Population and encounter scope in which this alarm applies (interpretation draft A1, A2; Q14). Not decided.';
+const I_HOLE = { id: 'H-SCOPE', type: 'Decision', explains: I_EXPLAINS, cites: [CITED] };
+const I_CITES = ['/applicability/expr/hole/cites', '/nodes/0/cites', '/nodes/1/cites', '/nodes/2/cites'].map((p) => `${p}/0 ${CITED}`);
+const I_TEXT = ['applicability applicability', '  holds when undecided H-SCOPE : Decision', `    explains "${I_EXPLAINS}"`, `    cites ${CITED}`];
 let bad = 0;
 const check = (name, f) => { try { const note = f(); console.log(`ok   ${name}${note ? '  ' + note : ''}`); } catch (e) { bad++; console.log(`FAIL ${name}\n     ${String(e.message).split('\n').slice(0, 12).join('\n     ')}`); } };
 const sorted = (a) => [...a].sort();
@@ -679,9 +701,31 @@ const diags = (r) => sorted(r.diagnostics.map((x) => `${x.code} ${x.location}`))
 const edges = (r) => sorted(r.dependencyEdges.map((e) => `${e.reader}>${e.read}`));
 const file = (l) => Object.keys(EXPECT).find((k) => k.startsWith(l + '-'));
 
-check('pairing: 7 names, each with .json and .ppl.txt, nothing else', () => {
+check(`pairing: ${Object.keys(EXPECT).length} names, each with .json and .ppl.txt, nothing else`, () => {
   assert.deepStrictEqual(fs.readdirSync(EX).sort(), Object.keys(EXPECT).flatMap((k) => [`${k}.json`, `${k}.ppl.txt`]).sort());
 });
+// Weak information-loss check: each authored value occurs in the text at least as often as in the JSON.
+// Prose must occur as a whole quoted string; everything else is counted outside quoted strings, so a
+// rationale that happens to mention an identifier cannot mask its loss.
+// It does not check position or meaning, and it is not a parser.
+function textLoss(src, raw) {
+  const text = raw.split('\n').filter((l) => !l.startsWith('--')).join('\n');
+  const bare = text.replace(/"(?:\\.|[^"\\])*"/g, '""'), PROSE = ['sourceStatus', 'rationale', 'explains', 'prompt', 'label', 'heading', 'text', 'file', 'quote'];
+  const need = new Map(); let none = 0;
+  const want = (s) => need.set(s, (need.get(s) ?? 0) + 1);
+  (function walk(v, k) {
+    if (Array.isArray(v)) { if (k === 'field') return want('record.' + v[1]); if (k === 'prerequisites' || k === 'exclusions') none += v.length === 0; v.forEach((e) => walk(e, k)); }
+    else if (v && typeof v === 'object') for (const [kk, e] of Object.entries(v)) { if (k === 'quote') { want('quote line ' + kk); walk(e, k); continue; } if (k === 'valueSets') want(kk); if (k === 'answers') want('answer ' + kk); walk(e, kk); }
+    else if (k === 'anyInEpisode') want('record.encounter is not checked');
+    else if (k === 'kind') want({ Predicate: '\npredicate |\napplicability ', EvidenceQuery: '\nevidence query ', Finding: '\nfinding ', Recommendation: '\nrecommendation ', EvidenceReference: '\nevidence reference ', Education: 'action Education' }[v]);
+    else if (PROSE.includes(k)) want(`"${String(v).replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`);
+    else want(String(v));
+  })(src, '');
+  const count = (s) => s.split('|\n').reduce((t, one, i) => t + bare.split(i ? '\n' + one : one).length - 1, 0);
+  for (const [s, n] of need) { const c = s.startsWith('\n') ? count(s) : (s.startsWith('"') ? text : bare).split(s).length - 1; assert.ok(c >= n, `${JSON.stringify(s)}: ${n} in JSON, ${c} in text`); }
+  assert.strictEqual((text.match(/^  (prerequisites|exclusions) none$/gm) ?? []).length, none, 'explicit empty groups');
+  return `${need.size} distinct values, ${none} explicit empty group(s)`;
+}
 for (const [name, x] of Object.entries(EXPECT)) {
   const src = json(path.join(EX, name + '.json'));
   if (x.src) check(`${name}: byte-identical to ${x.src}`, () => assert.ok(fs.readFileSync(path.join(EX, name + '.json')).equals(fs.readFileSync(path.join(PL, x.src)))));
@@ -704,28 +748,7 @@ for (const [name, x] of Object.entries(EXPECT)) {
     assert.deepStrictEqual(sorted(r.package.holes.map((h) => `${h.id}|${h.type}|${h.explains}`)), sorted(authored));
     return `${r.outcome}, ${r.package.markers.length} marker(s), ${r.package.holes.length} hole(s), publication ${r.package.publication}`;
   });
-  // Weak information-loss check: each authored value occurs in the text at least as often as in the JSON.
-  // Prose must occur as a whole quoted string; everything else is counted outside quoted strings, so a
-  // rationale that happens to mention an identifier cannot mask its loss.
-  // It does not check position or meaning, and it is not a parser.
-  check(`${name}: every authored value appears in the candidate text`, () => {
-    const text = read(path.join(EX, name + '.ppl.txt')).split('\n').filter((l) => !l.startsWith('--')).join('\n');
-    const bare = text.replace(/"(?:\\.|[^"\\])*"/g, '""'), PROSE = ['sourceStatus', 'rationale', 'explains', 'prompt', 'label', 'heading', 'text', 'file', 'quote'];
-    const need = new Map(); let none = 0;
-    const want = (s) => need.set(s, (need.get(s) ?? 0) + 1);
-    (function walk(v, k) {
-      if (Array.isArray(v)) { if (k === 'field') return want('record.' + v[1]); if (k === 'prerequisites' || k === 'exclusions') none += v.length === 0; v.forEach((e) => walk(e, k)); }
-      else if (v && typeof v === 'object') for (const [kk, e] of Object.entries(v)) { if (k === 'quote') { want('quote line ' + kk); walk(e, k); continue; } if (k === 'valueSets') want(kk); if (k === 'answers') want('answer ' + kk); walk(e, kk); }
-      else if (k === 'anyInEpisode') want('record.encounter is not checked');
-      else if (k === 'kind') want({ Predicate: '\npredicate |\napplicability ', EvidenceQuery: '\nevidence query ', Finding: '\nfinding ', Recommendation: '\nrecommendation ', EvidenceReference: '\nevidence reference ', Education: 'action Education' }[v]);
-      else if (PROSE.includes(k)) want(`"${String(v).replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`);
-      else want(String(v));
-    })(src, '');
-    const count = (s) => s.split('|\n').reduce((t, one, i) => t + bare.split(i ? '\n' + one : one).length - 1, 0);
-    for (const [s, n] of need) { const c = s.startsWith('\n') ? count(s) : (s.startsWith('"') ? text : bare).split(s).length - 1; assert.ok(c >= n, `${JSON.stringify(s)}: ${n} in JSON, ${c} in text`); }
-    assert.strictEqual((text.match(/^  (prerequisites|exclusions) none$/gm) ?? []).length, none, 'explicit empty groups');
-    return `${need.size} distinct values, ${none} explicit empty group(s)`;
-  });
+  check(`${name}: every authored value appears in the candidate text`, () => textLoss(src, read(path.join(EX, name + '.ppl.txt'))));
 }
 check('F is PPL-07a plus r.demo, relabelled', () => {
   const d = json(path.join(EX, file('F') + '.json')), base = json(path.join(PL, EXPECT[file('A')].src));
@@ -761,6 +784,107 @@ check('X4 (on B): a hole may carry its own cites', () => {
   const d = json(path.join(EX, file('B') + '.json')); d.nodes[0].contract.hole.cites = ['src.gerd.l85-86'];
   assert.deepStrictEqual(experimentalCompilePreview(d).package.holes.find((h) => h.id === 'H-EVIDENCE').cites, ['src.gerd.l85-86']);
 });
+// ---- REPAIR 1: structural checks of H and I. Each reads positions, not occurrences. ----
+const parts = (l) => [json(path.join(EX, file(l) + '.json')), read(path.join(EX, file(l) + '.ppl.txt'))];
+const [F_DOC, F_TXT] = parts('F'), [B_DOC, B_TXT] = parts('B');
+const built = (r) => { assert.ok(r.package, `no package: ${diags(r)}`); return r.package; };
+const byId = (p) => Object.fromEntries(p.declarations.map((d) => [d.id, d]));
+const same = assert.deepStrictEqual;
+// Every citation in a program, by the place that owns it.
+const cited = (v, p = '') => (v && typeof v === 'object' ? Object.entries(v).flatMap(([k, e]) => (k === 'cites' ? e.map((c, i) => `${p}/cites/${i} ${c}`) : cited(e, `${p}/${k}`))) : []);
+// The lines of one declaration in a candidate text, and the text without the lines a derivation may change.
+const block = (t, first) => { const l = t.split('\n'), i = l.indexOf(first); assert.ok(i >= 0, `no line '${first}'`); return l.slice(i, l.indexOf('', i)); };
+const others = (t, first) => { const b = block(t, first).join('\n'); return t.replace(b, '').split('\n').filter((l) => !/^(--|package |source status )/.test(l)); };
+const relabelled = (d) => { const c = structuredClone(d); c.package.id = c.ppl.sourceStatus = ''; return c; };
+const STRUCT = {
+  H: {
+    'H-src: p.alt is all(p.demo, all(evidenceValue q.alt)) in the JSON': (d) => same(d.nodes.find((n) => n.id === 'p.alt').expr, H_EXPR),
+    'H-cmp: the compiled expression keeps both groups, each operand and its location': (d) => same(byId(built(experimentalCompile(d)))['p.alt'].expr, H_COMPILED),
+    'H-edge: p.alt reads exactly p.demo and q.alt, from those places; p.demo is ordered before p.alt': (d) => {
+      const p = built(experimentalCompile(d));
+      same(p.dependencyEdges.filter((e) => e.reader === 'p.alt'), [{ reader: 'p.alt', read: 'p.demo', locations: [NEST + '/all/0'] }, { reader: 'p.alt', read: 'q.alt', locations: [NEST + '/all/1/all/0/evidenceValue'] }]);
+      same(p.declarations.map((x) => x.id), H_ORDER);
+    },
+    'H-derive: the JSON is F except p.alt and two labels': (d) => { const [h, f] = [d, F_DOC].map(relabelled); h.nodes[3].expr = f.nodes[3].expr; same(h, f); },
+    'H-rest: the compiled package is F\'s except the package ID, p.alt and its edges': (d) => {
+      const [h, f] = [d, F_DOC].map((x) => { const p = built(experimentalCompile(x)), decl = byId(p); delete decl['p.alt']; return { ...p, packageId: '', declarations: decl, dependencyEdges: p.dependencyEdges.filter((e) => e.reader !== 'p.alt') }; });
+      same(h, f);
+    },
+    'H-text: the p.alt lines are exactly the nested form; every other line is F\'s': (d, t) => { same(block(t, H_TEXT[0]), H_TEXT); same(others(t, H_TEXT[0]), others(F_TXT, H_TEXT[0])); },
+  },
+  I: {
+    'I-src: the four citations and their owners in the JSON': (d) => same(cited(d), I_CITES),
+    'I-hole: H-SCOPE keeps its ID, type and explanation, in the JSON and in the preview package': (d) => {
+      same(d.applicability.expr, { hole: I_HOLE });
+      same(built(experimentalCompilePreview(d)).holes.find((h) => h.id === 'H-SCOPE'), { ...I_HOLE, location: '/applicability/expr/hole' });
+    },
+    'I-owner: in the preview package the hole owns the citation and the applicability declaration owns none': (d) => {
+      const p = built(experimentalCompilePreview(d));
+      same(Object.fromEntries(p.holes.map((h) => [h.id, [...h.cites]])), { 'H-EVIDENCE': [], 'H-SCOPE': [CITED], 'H-URGENCY': [] });
+      same(Object.fromEntries(p.declarations.map((x) => [x.id, [...x.cites]])), { applicability: [], 'q.pd': [CITED], 'p.alarm': [CITED], 'f.alarm': [CITED] });
+    },
+    'I-ref: the hole\'s citation resolves to B\'s reference record, unchanged': (d) => {
+      const p = built(experimentalCompilePreview(d)), id = p.holes.find((h) => h.id === 'H-SCOPE').cites[0], { kind, ...ref } = B_DOC.references[0];
+      same(p.references.find((r) => r.id === id), { ...ref, location: '/references/0' });
+    },
+    'I-normal: normal compilation returns exactly B\'s refusal and never mentions the citation': (d) => { const r = experimentalCompile(d); same(r, experimentalCompile(B_DOC)); assert.ok(!JSON.stringify(r).includes(CITED)); },
+    'I-derive: the JSON is B, and the preview package is B\'s, except that citation and the labels': (d) => {
+      const [i, b] = [d, B_DOC].map(relabelled); delete i.applicability.expr.hole.cites; same(i, b);
+      const [x, y] = [d, B_DOC].map((z) => { const p = structuredClone(built(experimentalCompilePreview(z))); p.packageId = ''; p.holes.find((h) => h.id === 'H-SCOPE').cites = []; return p; }); same(x, y);
+    },
+    'I-text: the applicability lines put the citation under the hole; every other line is B\'s': (d, t) => { same(block(t, I_TEXT[0]), I_TEXT); same(others(t, I_TEXT[0]), others(B_TXT, I_TEXT[0])); },
+  },
+};
+const failing = (l, d, t) => Object.entries(STRUCT[l]).filter(([, f]) => { try { f(structuredClone(d), t); return false; } catch { return true; } }).map(([n]) => n.split(':')[0]);
+for (const l of Object.keys(STRUCT)) { const [d, t] = parts(l); for (const [n, f] of Object.entries(STRUCT[l])) check(n, () => f(d, t)); }
+
+// ---- REPAIR 1: targeted faults on temporary (in-memory) copies: [id, example, what, edit, compiler, structural checks that must fail].
+// compiler: 'accepts' = the same outcome kind as the unedited example, no extra diagnostic; else the exact diagnostics in both modes.
+const hole = (d) => d.applicability.expr.hole, H4 = ['H-src', 'H-cmp', 'H-edge', 'H-rest'], H3 = ['H-src', 'H-cmp', 'H-edge'];
+const FAULTS = [
+  ['T1', 'H', 'flatten the nested groups', (d) => { d.nodes[3].expr.all = [{ ref: 'p.demo' }, { evidenceValue: { ref: 'q.alt' } }]; }, 'accepts', H3],
+  ['T2', 'H', 'remove the predicate reference', (d) => { d.nodes[3].expr.all.shift(); }, 'accepts', H3],
+  ['T3a', 'H', 'reference the wrong declaration (applicability)', (d) => { d.nodes[3].expr.all[0].ref = 'applicability'; }, 'accepts', H3],
+  ['T3b', 'H', 'reference an undeclared name', (d) => { d.nodes[3].expr.all[0].ref = 'p.dmeo'; }, ['UNDEFINED_REFERENCE /nodes/3/expr/all/0/ref'], H4],
+  ['T3c', 'H', 'reference a Finding', (d) => { d.nodes[3].expr.all[0].ref = 'f.demo'; }, ['UNSUPPORTED_CONSTRUCT /nodes/3/expr/all/0/ref'], H4],
+  ['T3d', 'H', 'reference the predicate itself', (d) => { d.nodes[3].expr.all[0].ref = 'p.alt'; }, ['CYCLIC_EXECUTION_DEPENDENCY /nodes/3/expr/all/0/ref'], H4],
+  ['T3e', 'H', 'reference the query as if it were a predicate', (d) => { d.nodes[3].expr.all[0].ref = 'q.demo'; }, ['TYPE_MISMATCH /nodes/3/expr/all/0'], H4],
+  ['T4a', 'I', 'move the citation to the applicability declaration', (d) => { delete hole(d).cites; d.applicability.cites = [CITED]; }, 'accepts', ['I-src', 'I-hole', 'I-owner', 'I-ref', 'I-derive']],
+  ['T4b', 'I', 'move the citation beside the hole, inside the expression', (d) => { delete hole(d).cites; d.applicability.expr.cites = [CITED]; }, ['UNKNOWN_EXECUTABLE_PROPERTY /applicability/expr/cites'], ['I-src', 'I-hole', 'I-owner', 'I-ref', 'I-normal', 'I-derive']],
+  ['T5', 'I', 'remove the citation', (d) => { delete hole(d).cites; }, 'accepts', ['I-src', 'I-hole', 'I-owner', 'I-ref']],
+  ['T6', 'I', 'cite an undeclared reference', (d) => { hole(d).cites = ['src.gerd.l85-87']; }, ['UNDEFINED_REFERENCE /applicability/expr/hole/cites/0'], ['I-src', 'I-hole', 'I-owner', 'I-ref', 'I-normal', 'I-derive']],
+  ['T7a', 'I', 'remove the explanation', (d) => { delete hole(d).explains; }, ['SOURCE_INVALID /applicability/expr/hole'], ['I-hole', 'I-owner', 'I-ref', 'I-normal', 'I-derive']],
+  ['T7b', 'I', 'alter the explanation', (d) => { hole(d).explains = 'Decided.'; }, 'accepts', ['I-hole', 'I-normal', 'I-derive']],
+];
+for (const [id, l, what, edit, compiler, want] of FAULTS) check(`${id} (on ${l}): ${what}`, () => {
+  const [d, t] = parts(l), x = EXPECT[file(l)]; edit(d);
+  const n = experimentalCompile(d), p = experimentalCompilePreview(d);
+  if (compiler === 'accepts') {
+    same([n.outcome, n.wellFormed, diags(n)], [x.holes.length ? 'CompileFailure' : 'Compiled', true, sorted(x.holes.map(([, h]) => `UNRESOLVED_AUTHORING_HOLE ${h}`))]);
+    assert.strictEqual(p.outcome, 'PreviewPackage');
+  } else for (const r of [n, p]) same([r.outcome, r.wellFormed, diags(r)], ['CompileFailure', false, compiler]);
+  same(failing(l, d, t), want);
+  return `${compiler === 'accepts' ? 'NOT caught by the compiler' : 'caught by the compiler: ' + compiler}; caught by ${want.join(', ')}`;
+});
+// The same faults in the candidate text. No tool reads the text, so only these comparisons can catch them.
+// Last column: does the original occurrence count (textLoss) also notice?
+const TEXT_FAULTS = [
+  ['T1x', 'H', 'flatten the groups', (t) => t.replace(H_TEXT.slice(1).join('\n'), '  holds when all(p.demo, evidence value of q.alt)'), false],
+  ['T2x', 'H', 'remove the predicate reference', (t) => t.replace('    p.demo,\n', ''), true],
+  ['T3x', 'H', 'name the wrong declaration', (t) => t.replace('    p.demo,\n', '    applicability,\n'), true],
+  ['T3y', 'H', 'drop "evidence value of"', (t) => t.replace('      evidence value of q.alt', '      q.alt'), false],
+  ['T4x', 'I', 'move the citation out to the declaration', (t) => t.replace(`${I_TEXT[2]}\n    cites`, `${I_TEXT[2]}\n  cites`), false],
+  ['T5x', 'I', 'remove the citation', (t) => t.replace(`    cites ${CITED}\n`, ''), true],
+  ['T6x', 'I', 'cite an undeclared reference', (t) => t.replace(`    cites ${CITED}\n`, '    cites src.gerd.l85-87\n'), true],
+  ['T7x', 'I', 'alter the explanation', (t) => t.replace(I_EXPLAINS, 'Decided.'), true],
+];
+for (const [id, l, what, edit, counted] of TEXT_FAULTS) check(`${id} (text of ${l}): ${what}`, () => {
+  const [d, t] = parts(l), m = edit(t); assert.notStrictEqual(m, t);
+  same(failing(l, d, m), [`${l}-text`]);
+  let seen = false; try { textLoss(d, m); } catch { seen = true; }
+  assert.strictEqual(seen, counted, 'occurrence count');
+  return `caught by ${l}-text; occurrence count ${seen ? 'also notices' : 'does NOT notice'}`;
+});
 console.log(bad ? `${bad} check(s) FAILED` : 'all checks passed');
 process.exitCode = bad ? 1 : 0;
 ```
@@ -771,3 +895,63 @@ process.exitCode = bad ? 1 : 0;
 - **Open decisions:** D-AV-01 (`proposed`) and D-AV-02 (`open`), unchanged.
 - **For the reviewer to challenge:** whether examples F and G are necessary; whether `record.encounter is not checked` is the honest wording; whether the applicability asymmetry (L1) belongs in A2a, C1 or A6; whether writing every fixed line (Q12) is right for a physician; the manual fidelity table in § 4.
 - **Next action:** `REVIEW AV-A1`, by a different session. AV-A2a stays queued until AV-A1 is accepted.
+
+## Repair 1
+
+2026-12-21. Repairs finding F1 of the [independent review](../reviews/AV-A1.md) at `52adc30deeeaf941ac0d58fe00aa96a93337096d`. Claim base: the same commit. Claim: `29ff6bbbbf346babfb669dafaeede9e99562905f`.
+
+### R1.1 Finding and reproduction
+
+**Finding.** The coverage table (§ 5) had two rows without an author example, although the prompt's *Required work* 4 asks for "the example that shows each".
+
+**The table before this repair**, at the review commit (`AV-A1.md:465`, `:477`, `:484`, `:559`), kept here because § 5 is corrected below:
+
+| Original row | Example cell | JSON location cell |
+|---|---|---|
+| `all` nested, or a predicate reading a predicate | none | — |
+| Hole's own `cites` | none (checked by X4) | `…/hole/cites` |
+
+The paragraph under the table said "Two constructs have no worked example", and the acceptance row passed itself with "two constructs without a worked example are named". Naming a gap is not showing the construct.
+
+**Reproduction, independent of the review's wording.** A structural scan of the JSON (no compilation) looked for an `all` inside an `all`, a `ref` from one Predicate to another, and `cites` inside a `hole` object.
+
+| | A | B | C | D | E | F | G |
+|---|---|---|---|---|---|---|---|
+| `all` inside `all` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Predicate reading a Predicate | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Holes / holes with their own `cites` | 0 / 0 | 3 / 0 | 0 / 0 | 0 / 0 | 5 / 0 | 0 / 0 | 1 / 0 |
+
+The same scan of the 15 tracked `*.ppl.json` programs found none either. Both forms are supported: `compile.ts:242-258` types each operand of an `all` with the same function, so an operand may be another `all` or a `ref` to any Decision declaration; `compile.ts:167` allows `cites` in a hole. X4 edits JSON in memory. It leaves no text for an author to look at, and it cites from a contract hole, not beside an example.
+
+### R1.2 Expectations (committed before H or I was compiled)
+
+Derived by hand from `compile.ts` at the review commit and first-program contract §§ 2, 3, 5 and 7. The original expectations above are unchanged.
+
+**Not blind.** The review reports that both edits compile (nested `all` normally, the hole citation in preview). The outcome kind is therefore a regression expectation. The structure, locations, ordering, markers and every fault result below are fresh predictions.
+
+**H — `H-schematic-nested-all`, derived from F.** Three values change: `nodes[3].expr`, the package ID (`schematic.av-a1.nested-all`) and the source status. The last two are labels, so that H cannot be mistaken for F.
+
+| | Prediction |
+|---|---|
+| Normal compile | `Compiled`, well formed, 0 diagnostics |
+| Preview compile | `PreviewPackage`, `Blocked`, 0 holes, 0 markers |
+| Declarations, in compiled order | `applicability`, `q.alt`, `q.demo`, `p.demo`, `p.alt`, `f.demo`, `r.demo`. In F, `p.alt` comes before `p.demo`; the new dependency reverses them |
+| `p.alt` structure | Outer `all` at `/nodes/3/expr` with two operands: `ref p.demo` at `…/all/0`, and an inner `all` at `…/all/1` with one operand, `evidenceValue` at `…/all/1/all/0` reading `q.alt`. Not flattened |
+| Edges | F's 8 plus one, `p.alt → p.demo` at `/nodes/3/expr/all/0`. `p.alt → q.alt` stays, at its new place `/nodes/3/expr/all/1/all/0/evidenceValue` |
+| Unchanged from F | Value set, both query contracts, applicability, `p.demo`, `f.demo`, `r.demo`, and every edge not read by `p.alt`. No citation, reference, default or query is added |
+
+**I — `I-gerd-hole-citation`, derived from B.** Three values change: `applicability.expr.hole.cites` is added with the existing `src.gerd.l85-86`, plus the package ID and the source status as labels.
+
+| | Prediction |
+|---|---|
+| Normal compile | `CompileFailure`, well formed, 3 × `UNRESOLVED_AUTHORING_HOLE` at the same places as B. The whole result equals B's: the refusal does not mention the citation |
+| Preview compile | `PreviewPackage`, `Blocked`, 3 holes, the same 5 markers as B |
+| Hole `H-SCOPE` | ID, type `Decision` and explanation as in B; location `/applicability/expr/hole`; `cites` is `["src.gerd.l85-86"]` |
+| Citation owners | `H-SCOPE`, `q.pd`, `p.alarm`, `f.alarm`. The `applicability` declaration, `H-EVIDENCE` and `H-URGENCY` own none |
+| Reference identity | One reference, `src.gerd.l85-86`, equal to B's record (file, digest, lines 85–86, both quotes) |
+| Declarations and edges | `applicability`, `q.pd`, `p.alarm`, `f.alarm`; B's 3 edges. A citation adds no edge |
+| Unchanged from B | Every other value and marker. No default fills the hole |
+
+**Faults.** 13 edits of the JSON (T1–T7b) and 8 of the text (T1x–T7x), in the constants `FAULTS` and `TEXT_FAULTS` of the script. Predicted: the compiler **accepts** T1, T2, T3a, T4a, T5 and T7b, so only the example verifier can catch them; it **rejects** T3b, T3c, T3d, T3e, T4b, T6 and T7a with the listed code and place. No compiler sees the text faults. The original occurrence count misses T1x, T3y and T4x.
+
+**Totals.** The original 51 checks, plus 40: 6 generic (3 each for H and I), 13 structural, 13 JSON faults, 8 text faults. Expected: 91 passed.
