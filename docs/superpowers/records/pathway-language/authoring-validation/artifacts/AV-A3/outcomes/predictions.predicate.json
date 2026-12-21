@@ -1,0 +1,34 @@
+{
+  "formatVersion": "ppl-av-predictions/1",
+  "commitmentId": "outcome-vocabulary-predicate",
+  "designation": "draft",
+  "predecessor": null,
+  "author": "fictional-physician-1",
+  "provenance": "author-before-execution",
+  "source": {
+    "file": "source-manifest.json",
+    "fingerprint": {"scheme": "ppl-av-source-manifest/1", "sha256": "48772cd9fb99a10ce1754bdb092aeac119373d35291b8c2412638670b811490c"}
+  },
+  "cases": {
+    "file": "cases.json",
+    "fingerprint": {"scheme": "ppl-av-case-collection/1", "sha256": "266ac362114b4579fca14f192f15ce9866a410b71ff6b550751478cf92a4746e"}
+  },
+  "expectations": [
+    {
+      "caseId": "step-corrected",
+      "targetId": "p.veltry-step",
+      "kind": "predicate",
+      "expected": {"decision": {"value": "False"}},
+      "cites": ["has-step"],
+      "rationale": "The correction replaces the first answer."
+    },
+    {
+      "caseId": "step-conflicting",
+      "targetId": "p.veltry-step",
+      "kind": "predicate",
+      "expected": {"decision": {"value": "Unknown", "causes": ["Conflicting"]}},
+      "cites": ["has-step"],
+      "rationale": "Two usable answers disagree."
+    }
+  ]
+}

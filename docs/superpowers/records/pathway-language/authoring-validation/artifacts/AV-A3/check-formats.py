@@ -367,7 +367,7 @@ def check_history(h, docs, git_root=None):
 def independence(facts, baseline_fp, author, facilitator):
     """SPEC § 6.10 status from recorded evidence. Statements are taken as recorded, never authenticated."""
     said = [x for x in (author, facilitator) if x and x["baseline"] == baseline_fp]
-    if any((x["role"] == "author" and True in x["beforeLock"].values()) or (x["role"] == "facilitator" and x["lockBeforeProgramWork"] == "no") for x in said):
+    if any((x["role"] == "author" and (True in x["beforeLock"].values() or x["resultsSeenBeforeLock"])) or (x["role"] == "facilitator" and x["lockBeforeProgramWork"] == "no") for x in said):
         return "not-independent"
     if not facts["git"] or author not in said or (facilitator is not None and (facilitator not in said or facilitator["lockBeforeProgramWork"] != "yes")):
         return "unverified"

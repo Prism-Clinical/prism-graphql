@@ -28,6 +28,7 @@ const LIB_PROGRAM = (p) => path.join(lib, 'try/programs', p);
 const RUNS = {
   outcomes: [
     { dir: 'outcomes', items: 'predictions.json', program: () => here('worked/program-2.json'), rename: {}, differs: [] },
+    { dir: 'outcomes', items: 'predictions.predicate.json', program: () => here('worked/program-2.json'), rename: {}, differs: [] },
     { dir: 'outcomes/authoring', items: 'predictions.json', rename: {}, differs: [],
       program: (c) => (c === 'refused-program' ? here('../AV-A0/controls/nc-b-program.json') : LIB_PROGRAM('schematic-preview.ppl.json')) },
   ],

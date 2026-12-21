@@ -1,0 +1,25 @@
+# worked/predictions.baseline.json
+ok   all-met/f.veltry-step: same
+ok   all-met/leaflet: same
+ok   all-met/f.reading-check-done: missing output; expected {"status":{"value":"True"}}; observed nothing
+     all-met/repeat-reading-check: unsupported, no output is looked for
+ok   step-denied/f.veltry-step: same
+ok   step-denied/leaflet: same
+ok   rash-present/f.veltry-step: same
+ok   rash-present/leaflet: same
+ok   rash-other-visit/leaflet: different; expected {"disposition":{"qualifications":[],"reason":"ELIGIBILITY_UNRESOLVED","value":"Unresolved"},"unresolvedComponents":["exclusions"]}; observed {"disposition":{"qualifications":[],"reason":"EXCLUSION_ESTABLISHED","value":"Withheld"},"unresolvedComponents":[]}
+ok   reading-check-missing/leaflet: same
+ok   reading-check-missing/q.reading-check: same
+ok   reading-check-not-done/leaflet: different; expected {"disposition":{"qualifications":[],"reason":"EXCLUSION_ESTABLISHED","value":"Withheld"},"unresolvedComponents":[]}; observed {"disposition":{"qualifications":[],"reason":"PREREQUISITE_UNSATISFIED","value":"NotApplicable"},"unresolvedComponents":[]}
+ok   step-not-recorded/f.veltry-step: same
+ok   step-not-recorded/leaflet: same
+ok   step-not-recorded/q.veltry-step: different; expected {"evidence":{"causes":["InsufficientEvidence"],"status":"Unresolved"},"need":{"kind":"evidence"}}; observed {"evidence":{"causes":["Missing"],"status":"Unresolved"},"need":{"kind":"evidence"}}
+ok   step-answered/f.veltry-step: same
+ok   step-answered/leaflet: same
+# worked/revision-b1.json
+ok   reading-check-not-done/leaflet: same
+# worked/revision-c1.json
+ok   step-not-recorded/q.veltry-step: same
+# worked/revision-c2.json
+ok   rash-other-visit/leaflet: same
+probe: all as predicted
