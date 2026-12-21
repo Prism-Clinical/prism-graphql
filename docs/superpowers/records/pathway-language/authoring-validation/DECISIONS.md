@@ -38,7 +38,7 @@ OD-7 is direction, not authorization: no slice here acts on it.
 | ID | Decision | Status | Authority | Settled by | Gates |
 |---|---|---|---|---|---|
 | D-AV-01 | Lowering target and identity-bearing representation | proposed | Owner | AV-A2b | start: AV-B2, AV-B4a |
-| D-AV-02 | Author-facing syntax, reserved words and language-version header | open | Owner | AV-A2a | accept: AV-B1a; start: AV-B1b, AV-B1c, AV-C1 |
+| D-AV-02 | Author-facing syntax, reserved words and language-version header | proposed | Owner | AV-A2a | accept: AV-B1a; start: AV-B1b, AV-B1c, AV-C1 |
 | D-AV-03 | Case, prediction and binding formats | proposed | Owner | AV-A3 | start: AV-B5 |
 | D-AV-04 | Execution boundary for the testing page | proposed | Owner | AV-A5a | start: AV-C2a |
 | D-AV-05 | Access control and exposure of the testing page | proposed | Owner | AV-A5a | start: AV-C2b; accept: AV-C5 |
@@ -63,6 +63,19 @@ OD-7 is direction, not authorization: no slice here acts on it.
 AV-A2a proposes a grammar. The owner approves the spelling, because it is the product surface for physicians.
 
 *Repair 1 (O1) supersedes the earlier "B1a–B1c may build on a reviewer-accepted A2a while this is still open".* Only **B1a** (lexer and source positions) may proceed provisionally while D-AV-02 is open: tokenization and span tracking are engineering that does not settle syntax. Its artifact declares `Provisional on: D-AV-02`, and it cannot be accepted until D-AV-02 is approved (gate `accept`). **B1b, B1c and C1** depend on the grammar and do not start until D-AV-02 is approved (gate `start`); B1b also needs B1a accepted, which itself needs the approval. This reconciles with EXECUTE § 4.2: no grammar-dependent work proceeds on an unapproved proposal. Nothing here approves D-AV-02.
+
+**Proposal (AV-A2a, `proposed`).** The grammar [`artifacts/AV-A2a/grammar.ebnf`](artifacts/AV-A2a/grammar.ebnf) and its rules in [artifacts/AV-A2a.md](artifacts/AV-A2a.md#1-owner-summary-d-av-02):
+- **Header and format.** Two header lines, `language ppl-1` and `capabilities ppl-core-v0`; an unknown or missing version is refused before parsing. UTF-8, at most 131,072 bytes.
+- **Blocks and layout.** Every block closes with `end` plus its opening words. Indentation and line breaks carry no meaning.
+- **Citations.** The owner's word is part of a citation clause (`cites`, `action cites`, `undecided cites`).
+- **No implicit defaults.**
+  - every single-value line is written;
+  - `always` replaces `all()`;
+  - groups are `every one of` / `any one of` / `none` / `undecided`;
+  - a hole's type is fixed by its position.
+- **Words and values.** 94 reserved words, all used by the grammar. Declared names are bare; external values are quoted. Comments start with `#`.
+
+Open for the owner: keyword spelling (including `program scope` for the applicability block), the implicit hole type, the size and nesting limits, and the fixed clause order. **Not approved.**
 
 ### D-AV-03 — Case, prediction and binding formats
 
@@ -115,3 +128,4 @@ Append dated entries. Never edit an earlier one.
   - **D-AV-05 (`open` → `proposed`).** For the initial author trial: local only, on one prepared non-live machine, bound to loopback, off by default, under conditions P1–P7 of artifact § 6.2. Alternatives: a verified network restriction on a non-live host; waiting for verified application authentication. Any wider access needs a new owner decision and, separately, deployment authorization.
   - Gates are unchanged: D-AV-04 `start: AV-C2a`; D-AV-05 `start: AV-C2b`, `accept: AV-C5`.
 - 2026-12-21: AV-A3 evaluated D-AV-03 ([artifact § 12](artifacts/AV-A3.md#12-owner-decision-d-av-03-proposed)). It stays `proposed`; not approved. Recommendation, physical formats only: separate versioned JSON files (source manifest, cases, predictions, binding, configuration, and separate revision, history and disclosure records), structure in JSON Schema, git commits as the primary evidence of order, and a history file as a readable index. Alternatives: one combined file split on import; spreadsheet, CSV or YAML; Markdown worksheet; a history file without git. The logical guarantees stay fixed by SPEC. Gate unchanged: `start: AV-B5`.
+- 2026-12-21: AV-A2a proposed D-AV-02 (`open` → `proposed`; [artifact § 1](artifacts/AV-A2a.md#1-owner-summary-d-av-02)). The recommended syntax is the grammar in `artifacts/AV-A2a/grammar.ebnf`, with explicit block ends, owner-named citation clauses and no implicit defaults. The owner's open questions are listed in artifact § 1.5. Gates unchanged: `accept: AV-B1a`; `start: AV-B1b, AV-B1c, AV-C1`. Not approved.
