@@ -1,0 +1,191 @@
+{
+  "formatVersion": "ppl-av-predictions/1",
+  "commitmentId": "a4-ex04",
+  "designation": "baseline",
+  "predecessor": null,
+  "author": "fictional-author-a4",
+  "provenance": "author-before-execution",
+  "source": {
+    "file": "../../AV-A3/worked/source-manifest.json",
+    "fingerprint": {
+      "scheme": "ppl-av-source-manifest/1",
+      "sha256": "31d3c05ca1e84f661309ac2b6fd5bf19cf880b6d3278cb51ef64ce896c64daff"
+    }
+  },
+  "cases": {
+    "file": "cases-V.json",
+    "fingerprint": {
+      "scheme": "ppl-av-case-collection/1",
+      "sha256": "3370414794cfa82db8eb4419827732dc16a1b677613be684e5510d2a21061242"
+    }
+  },
+  "expectations": [
+    {
+      "caseId": "all-met",
+      "targetId": "applicability",
+      "kind": "predicate",
+      "expected": {
+        "decision": {
+          "value": "True"
+        }
+      },
+      "cites": [
+        "has-step"
+      ],
+      "rationale": "Written by hand from the plan before any run (fictional dry run)."
+    },
+    {
+      "caseId": "all-met",
+      "targetId": "f.veltry-step",
+      "kind": "finding",
+      "expected": {
+        "status": {
+          "value": "True"
+        }
+      },
+      "cites": [
+        "has-step"
+      ],
+      "rationale": "Written by hand from the plan before any run (fictional dry run)."
+    },
+    {
+      "caseId": "all-met",
+      "targetId": "p.paper-rash",
+      "kind": "predicate",
+      "expected": {
+        "decision": {
+          "value": "False"
+        }
+      },
+      "cites": [
+        "paper-rash"
+      ],
+      "rationale": "Written by hand from the plan before any run (fictional dry run)."
+    },
+    {
+      "caseId": "all-met",
+      "targetId": "p.reading-check",
+      "kind": "predicate",
+      "expected": {
+        "decision": {
+          "value": "True"
+        }
+      },
+      "cites": [
+        "give-leaflet"
+      ],
+      "rationale": "Written by hand from the plan before any run (fictional dry run)."
+    },
+    {
+      "caseId": "all-met",
+      "targetId": "p.veltry-step",
+      "kind": "predicate",
+      "expected": {
+        "decision": {
+          "value": "True"
+        }
+      },
+      "cites": [
+        "has-step"
+      ],
+      "rationale": "Written by hand from the plan before any run (fictional dry run)."
+    },
+    {
+      "caseId": "all-met",
+      "targetId": "q.paper-rash",
+      "kind": "query",
+      "expected": {
+        "evidence": {
+          "status": "Known",
+          "value": false
+        },
+        "need": {
+          "kind": "none"
+        }
+      },
+      "cites": [
+        "paper-rash"
+      ],
+      "rationale": "Written by hand from the plan before any run (fictional dry run)."
+    },
+    {
+      "caseId": "all-met",
+      "targetId": "q.reading-check",
+      "kind": "query",
+      "expected": {
+        "evidence": {
+          "status": "Known",
+          "value": true
+        },
+        "need": {
+          "kind": "none"
+        }
+      },
+      "cites": [
+        "give-leaflet"
+      ],
+      "rationale": "Written by hand from the plan before any run (fictional dry run)."
+    },
+    {
+      "caseId": "all-met",
+      "targetId": "q.veltry-step",
+      "kind": "query",
+      "expected": {
+        "evidence": {
+          "status": "Known",
+          "value": true
+        },
+        "need": {
+          "kind": "none"
+        }
+      },
+      "cites": [
+        "has-step"
+      ],
+      "rationale": "Written by hand from the plan before any run (fictional dry run)."
+    },
+    {
+      "caseId": "all-met",
+      "targetId": "r.walking-leaflet",
+      "kind": "recommendation",
+      "expected": {
+        "disposition": {
+          "value": "Proposed",
+          "reason": "ELIGIBLE",
+          "qualifications": []
+        },
+        "unresolvedComponents": []
+      },
+      "cites": [
+        "give-leaflet"
+      ],
+      "rationale": "Written by hand from the plan before any run (fictional dry run)."
+    },
+    {
+      "caseId": "visit-malformed",
+      "targetId": "case:execution",
+      "kind": "execution",
+      "expected": {
+        "class": "configuration-error"
+      },
+      "cites": [
+        "has-step"
+      ],
+      "rationale": "The visit is written wrongly; the engine should refuse it."
+    },
+    {
+      "caseId": "visit-malformed",
+      "targetId": "f.veltry-step",
+      "kind": "finding",
+      "expected": {
+        "status": {
+          "value": "True"
+        }
+      },
+      "cites": [
+        "has-step"
+      ],
+      "rationale": "Written by hand from the plan before any run (fictional dry run)."
+    }
+  ]
+}

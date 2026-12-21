@@ -1,0 +1,135 @@
+{
+  "formatVersion": "ppl-av-comparison-report/1",
+  "policy": "ppl-av-comparison-policy/1",
+  "track": "original",
+  "inputs": {
+    "binding": {
+      "scheme": "ppl-av-binding/1",
+      "sha256": "92e98d5d3bb2ab6ce3a274c1b1e4e9e85fa7fba1d3f988030846da2f328001dd"
+    },
+    "predictions": [
+      {
+        "scheme": "ppl-av-predictions/1",
+        "sha256": "99a46189927f408b39053f650bfbf33f155b66746a646e0130483014b750c929"
+      }
+    ],
+    "actualResults": {
+      "scheme": "ppl-av-actual-results/1",
+      "sha256": "05298551d81201c408e8d652adb802247cfccd899c4bf4daf1a12ba6d7cbe908"
+    },
+    "execution": {
+      "scheme": "ppl-av-execution/1",
+      "sha256": "60136a6bf83db3d4a24b7328b76594d506c12384132ca019ce72292dc47ac5b9"
+    }
+  },
+  "submission": {
+    "verdict": "invalid-submission",
+    "reasons": [
+      "GENERATED-FROM-ACTUAL"
+    ],
+    "cases": {
+      "passed": 0,
+      "mismatch": 0,
+      "incomplete": 0,
+      "failed-execution": 0,
+      "invalid-submission": 2,
+      "incompatible": 0
+    }
+  },
+  "cases": [
+    {
+      "caseId": "established",
+      "verdict": "invalid-submission",
+      "reasons": [
+        "GENERATED-FROM-ACTUAL"
+      ],
+      "class": null,
+      "items": [
+        {
+          "targetId": "applicability",
+          "declarationId": null,
+          "kind": "predicate",
+          "scope": "exact",
+          "from": "baseline",
+          "status": "not-compared",
+          "fields": []
+        },
+        {
+          "targetId": "f.demo",
+          "declarationId": null,
+          "kind": "finding",
+          "scope": "exact",
+          "from": "baseline",
+          "status": "not-compared",
+          "fields": []
+        },
+        {
+          "targetId": "p.demo",
+          "declarationId": null,
+          "kind": "predicate",
+          "scope": "exact",
+          "from": "baseline",
+          "status": "not-compared",
+          "fields": []
+        },
+        {
+          "targetId": "q.demo",
+          "declarationId": null,
+          "kind": "query",
+          "scope": "exact",
+          "from": "baseline",
+          "status": "not-compared",
+          "fields": []
+        }
+      ],
+      "untested": []
+    },
+    {
+      "caseId": "missing",
+      "verdict": "invalid-submission",
+      "reasons": [
+        "GENERATED-FROM-ACTUAL"
+      ],
+      "class": null,
+      "items": [
+        {
+          "targetId": "applicability",
+          "declarationId": null,
+          "kind": "predicate",
+          "scope": "exact",
+          "from": "baseline",
+          "status": "not-compared",
+          "fields": []
+        },
+        {
+          "targetId": "f.demo",
+          "declarationId": null,
+          "kind": "finding",
+          "scope": "exact",
+          "from": "baseline",
+          "status": "not-compared",
+          "fields": []
+        },
+        {
+          "targetId": "p.demo",
+          "declarationId": null,
+          "kind": "predicate",
+          "scope": "exact",
+          "from": "baseline",
+          "status": "not-compared",
+          "fields": []
+        },
+        {
+          "targetId": "q.demo",
+          "declarationId": null,
+          "kind": "query",
+          "scope": "exact",
+          "from": "baseline",
+          "status": "not-compared",
+          "fields": []
+        }
+      ],
+      "untested": []
+    }
+  ]
+}

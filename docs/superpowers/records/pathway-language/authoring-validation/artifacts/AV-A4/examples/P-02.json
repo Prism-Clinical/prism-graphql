@@ -1,0 +1,179 @@
+{
+  "formatVersion": "ppl-av-predictions/1",
+  "commitmentId": "a4-ex02",
+  "designation": "baseline",
+  "predecessor": null,
+  "author": "fictional-author-a4",
+  "provenance": "author-before-execution",
+  "source": {
+    "file": "../../AV-A3/worked/source-manifest.json",
+    "fingerprint": {
+      "scheme": "ppl-av-source-manifest/1",
+      "sha256": "31d3c05ca1e84f661309ac2b6fd5bf19cf880b6d3278cb51ef64ce896c64daff"
+    }
+  },
+  "cases": {
+    "file": "cases-M.json",
+    "fingerprint": {
+      "scheme": "ppl-av-case-collection/1",
+      "sha256": "c9f27ecb4cfb600e831d617d9596ffde76c442f84420ad28c41e8fe8b262bb1a"
+    }
+  },
+  "expectations": [
+    {
+      "caseId": "all-met",
+      "targetId": "applicability",
+      "kind": "predicate",
+      "expected": {
+        "decision": {
+          "value": "True"
+        }
+      },
+      "cites": [
+        "has-step"
+      ],
+      "rationale": "Written by hand from the plan before any run (fictional dry run)."
+    },
+    {
+      "caseId": "all-met",
+      "targetId": "f.veltry-step",
+      "kind": "finding",
+      "expected": {
+        "status": {
+          "value": "True"
+        }
+      },
+      "cites": [
+        "has-step"
+      ],
+      "rationale": "Written by hand from the plan before any run (fictional dry run)."
+    },
+    {
+      "caseId": "all-met",
+      "targetId": "p.paper-rash",
+      "kind": "predicate",
+      "expected": {
+        "decision": {
+          "value": "False"
+        }
+      },
+      "cites": [
+        "paper-rash"
+      ],
+      "rationale": "Written by hand from the plan before any run (fictional dry run)."
+    },
+    {
+      "caseId": "all-met",
+      "targetId": "p.reading-check",
+      "kind": "predicate",
+      "expected": {
+        "decision": {
+          "value": "True"
+        }
+      },
+      "cites": [
+        "give-leaflet"
+      ],
+      "rationale": "Written by hand from the plan before any run (fictional dry run)."
+    },
+    {
+      "caseId": "all-met",
+      "targetId": "p.veltry-step",
+      "kind": "predicate",
+      "expected": {
+        "decision": {
+          "value": "True"
+        }
+      },
+      "cites": [
+        "has-step"
+      ],
+      "rationale": "Written by hand from the plan before any run (fictional dry run)."
+    },
+    {
+      "caseId": "all-met",
+      "targetId": "q.paper-rash",
+      "kind": "query",
+      "expected": {
+        "evidence": {
+          "status": "Known",
+          "value": false
+        },
+        "need": {
+          "kind": "none"
+        }
+      },
+      "cites": [
+        "paper-rash"
+      ],
+      "rationale": "Written by hand from the plan before any run (fictional dry run)."
+    },
+    {
+      "caseId": "all-met",
+      "targetId": "q.reading-check",
+      "kind": "query",
+      "expected": {
+        "evidence": {
+          "status": "Known",
+          "value": true
+        },
+        "need": {
+          "kind": "none"
+        }
+      },
+      "cites": [
+        "give-leaflet"
+      ],
+      "rationale": "Written by hand from the plan before any run (fictional dry run)."
+    },
+    {
+      "caseId": "all-met",
+      "targetId": "q.veltry-step",
+      "kind": "query",
+      "expected": {
+        "evidence": {
+          "status": "Known",
+          "value": true
+        },
+        "need": {
+          "kind": "none"
+        }
+      },
+      "cites": [
+        "has-step"
+      ],
+      "rationale": "Written by hand from the plan before any run (fictional dry run)."
+    },
+    {
+      "caseId": "all-met",
+      "targetId": "leaflet",
+      "kind": "recommendation",
+      "expected": {
+        "disposition": {
+          "value": "Withheld",
+          "reason": "EXCLUSION_ESTABLISHED",
+          "qualifications": []
+        },
+        "unresolvedComponents": []
+      },
+      "cites": [
+        "paper-rash"
+      ],
+      "rationale": "Written by hand from the plan before any run (fictional dry run)."
+    },
+    {
+      "caseId": "all-met",
+      "targetId": "f.reading-check-done",
+      "kind": "finding",
+      "expected": {
+        "status": {
+          "value": "True"
+        }
+      },
+      "cites": [
+        "give-leaflet"
+      ],
+      "rationale": "Written by hand from the plan before any run (fictional dry run)."
+    }
+  ]
+}

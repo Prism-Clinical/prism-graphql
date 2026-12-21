@@ -1,0 +1,131 @@
+{
+  "formatVersion": "ppl-av-binding/1",
+  "bindingId": "b-04",
+  "revision": 1,
+  "predecessor": null,
+  "change": {
+    "kind": "initial",
+    "reason": "First binding, before any run."
+  },
+  "source": {
+    "attachment": {
+      "scheme": "ppl-av-source-bytes/1",
+      "sha256": "9443946def1d5b3f58e0d73383ab52e84e5b72d95c1a81501fac8d4f8a63ab15"
+    },
+    "manifest": {
+      "scheme": "ppl-av-source-manifest/1",
+      "sha256": "31d3c05ca1e84f661309ac2b6fd5bf19cf880b6d3278cb51ef64ce896c64daff"
+    }
+  },
+  "cases": {
+    "collection": {
+      "scheme": "ppl-av-case-collection/1",
+      "sha256": "3370414794cfa82db8eb4419827732dc16a1b677613be684e5510d2a21061242"
+    },
+    "items": [
+      {
+        "caseId": "all-met",
+        "fingerprint": {
+          "scheme": "ppl-av-case-input/1",
+          "sha256": "e988b8a71050291d83eaadd0c83555fedb1ec5e1ee6e02da0c94119e8727cbdf"
+        }
+      },
+      {
+        "caseId": "snapshot-incomplete",
+        "fingerprint": {
+          "scheme": "ppl-av-case-input/1",
+          "sha256": "f95175021016961ad7ee16b888e20042d35a7b4ed12a4fe5a62ced2c7a3ad7e7"
+        }
+      },
+      {
+        "caseId": "visit-malformed",
+        "fingerprint": {
+          "scheme": "ppl-av-case-input/1",
+          "sha256": "5d0e07e7ad3e95519c721b8f0508c1101c835d6e41de0eda164aeaa3d980e240"
+        }
+      }
+    ]
+  },
+  "program": {
+    "packageId": "fictional.veltry-step-education",
+    "revision": 1,
+    "fingerprint": {
+      "scheme": "ppl-av-program-bytes/1",
+      "sha256": "2a6f9b683e64689f54eeedf5a6b7987304a6586cce4a8b1a400a8a331390e832"
+    }
+  },
+  "configuration": {
+    "scheme": "ppl-av-configuration/1",
+    "sha256": "bf7ccf908c32c7c11274105f6ea3b0ad7c1404cb6f32f7065f97187a7bee9f67"
+  },
+  "tracks": {
+    "original": {
+      "baseline": {
+        "scheme": "ppl-av-predictions/1",
+        "sha256": "a2b223bf3c264fa090aad40dd6d0fb0f9faa48aadf260771df43c1356bb43485"
+      }
+    },
+    "revised": null
+  },
+  "targets": [
+    {
+      "targetId": "applicability",
+      "outcome": "bound",
+      "method": "direct",
+      "declarationId": "applicability"
+    },
+    {
+      "targetId": "f.veltry-step",
+      "outcome": "bound",
+      "method": "direct",
+      "declarationId": "f.veltry-step"
+    },
+    {
+      "targetId": "p.paper-rash",
+      "outcome": "bound",
+      "method": "direct",
+      "declarationId": "p.paper-rash"
+    },
+    {
+      "targetId": "p.reading-check",
+      "outcome": "bound",
+      "method": "direct",
+      "declarationId": "p.reading-check"
+    },
+    {
+      "targetId": "p.veltry-step",
+      "outcome": "bound",
+      "method": "direct",
+      "declarationId": "p.veltry-step"
+    },
+    {
+      "targetId": "q.paper-rash",
+      "outcome": "bound",
+      "method": "direct",
+      "declarationId": "q.paper-rash"
+    },
+    {
+      "targetId": "q.reading-check",
+      "outcome": "bound",
+      "method": "direct",
+      "declarationId": "q.reading-check"
+    },
+    {
+      "targetId": "q.veltry-step",
+      "outcome": "bound",
+      "method": "direct",
+      "declarationId": "q.veltry-step"
+    },
+    {
+      "targetId": "r.walking-leaflet",
+      "outcome": "bound",
+      "method": "direct",
+      "declarationId": "r.walking-leaflet"
+    },
+    {
+      "targetId": "case:execution",
+      "outcome": "case-level"
+    }
+  ],
+  "approvedBy": "fictional-author-a4"
+}
