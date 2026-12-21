@@ -15,9 +15,9 @@ The only status list for this workstream. Baseline `6a7be52c51899d0399cdef2a0675
 | AV-A1 | [Authoring principles and representative examples](prompts/AV-A1.md) | specification | AV-A0 | — | in-progress | — |
 | AV-A2a | [Lexical and grammar specification](prompts/AV-A2a.md) | specification | AV-A1 | — | queued | — |
 | AV-A2b | [Lowering, source-map and diagnostic specification](prompts/AV-A2b.md) | specification | AV-A2a | — | queued | — |
-| AV-A3 | [Synthetic case and expected-outcome contracts](prompts/AV-A3.md) | specification | AV-A0 | — | ready | — |
+| AV-A3 | [Synthetic case and expected-outcome contracts](prompts/AV-A3.md) | specification | AV-A0 | — | in-progress | — |
 | AV-A4 | [Execution and comparison specification](prompts/AV-A4.md) | specification | AV-A3 | — | queued | — |
-| AV-A5a | [Integration boundary and safeguards](prompts/AV-A5a.md) | specification | AV-A0 | — | ready | — |
+| AV-A5a | [Integration boundary and safeguards](prompts/AV-A5a.md) | specification | AV-A0 | — | in-progress | — |
 | AV-A5b | [Testing experience specification](prompts/AV-A5b.md) | specification | AV-A4, AV-A5a | — | queued | — |
 | AV-A6 | [Reconciliation with the K1c capability matrix](prompts/AV-A6.md) | specification | AV-A2b, AV-A4 | EXT-K1C (start) | queued | — |
 | AV-B1a | [Lexer and source positions](prompts/AV-B1a.md) | implementation | AV-A2a | — | queued | — |
@@ -115,4 +115,6 @@ Format: `- YYYY-MM-DD <ID>: <from> → <to> — <note>`. Append only.
 - 2026-12-21 AV-A1: queued → ready — AV-A0 accepted, start gates satisfied.
 - 2026-12-21 AV-A3: queued → ready — AV-A0 accepted, start gates satisfied.
 - 2026-12-21 AV-A5a: queued → ready — AV-A0 accepted, start gates satisfied.
+- 2026-12-21 AV-A5a: ready → in-progress — claimed on feat/ppl-authoring-validation-workstream at ea30a9c898fb008150186cf14ca594782d7f098d
+- 2026-12-21 AV-A3: ready → in-progress — claimed on feat/ppl-authoring-validation-workstream at 4524c7cc2901bcb0ba9fcadd4e28c031847e5278
 - 2026-12-21 AV-A1: ready → in-progress — claimed on feat/ppl-authoring-validation-workstream at ea30a9c898fb008150186cf14ca594782d7f098d
