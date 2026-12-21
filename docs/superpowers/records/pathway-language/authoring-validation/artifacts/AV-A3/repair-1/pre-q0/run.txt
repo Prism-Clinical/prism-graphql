@@ -1,0 +1,6 @@
+# repair-1/pre-q0/predictions.baseline.json
+ok   nod-affirmed/f.glim-nod: same
+ok   nod-not-recorded/f.glim-nod: different; expected {"status":{"value":"False"}}; observed {"status":{"value":"Unknown"}}
+# repair-1/pre-q0/revision-p2.json
+ok   nod-not-recorded/f.glim-nod: same
+probe: all as predicted

@@ -6,7 +6,7 @@
 // (AV-B7): no report format, verdict, scope policy or measure, only "read" and "same or different".
 //
 //   npm ci --prefix libs/pathway-language && npm run build --prefix libs/pathway-language
-//   node <this file> outcomes | worked-1 | worked-2 | fingerprints
+//   node <this file> outcomes | worked-1 | worked-2 | fingerprints | pre-q0 | values      (the last two: Repair 1)
 // Exit: 0 every value was readable and every prediction listed in RUNS held; 1 otherwise.
 const fs = require('node:fs');
 const os = require('node:os');
@@ -38,6 +38,9 @@ const RUNS = {
   'worked-2': [{ dir: 'worked', items: 'predictions.baseline.json', program: () => here('worked/program-2.json'), rename: { leaflet: 'r.walking-leaflet' },
     differs: ['rash-other-visit/leaflet', 'reading-check-not-done/leaflet', 'step-not-recorded/q.veltry-step'], missing: ['all-met/f.reading-check-done'] },
   ...['revision-b1.json', 'revision-c1.json', 'revision-c2.json'].map((items) => ({ dir: 'worked', items, program: () => here('worked/program-2.json'), rename: { leaflet: 'r.walking-leaflet' }, differs: [] }))],
+  // Repair 1 (O1): P1 is the locked baseline, P2 a revision made after the lock and before the program.
+  'pre-q0': [{ dir: 'repair-1/pre-q0', items: 'predictions.baseline.json', program: () => here('repair-1/pre-q0/program.json'), rename: {}, differs: ['nod-not-recorded/f.glim-nod'] },
+    { dir: 'repair-1/pre-q0', items: 'revision-p2.json', program: () => here('repair-1/pre-q0/program.json'), rename: {}, differs: [] }],
 };
 
 /** One case through the existing runner. `last` is the evaluation expectations refer to: the final one. */
