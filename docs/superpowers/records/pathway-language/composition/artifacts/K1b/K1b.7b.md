@@ -1165,3 +1165,88 @@ This follows K1b.7a §18.2 R3 and §18.11 item 4.
   - a copy that differs on a second line.
 - **Reporting.** Naturally exclusive codes (O empty), isolated-demonstrated codes and unproven codes are reported separately, with the target of 0 unproven. Full-run overlap is reported next to them.
 - **Search strings.** Search strings for sabotage and isolation are split so that each occurs once in the file. The OFF line is located with `startswith`.
+
+## Cross-part dependencies
+
+The 31 K1b.7a rows are carried forward unchanged. Because the submission is blocked (see `## Blocker`), no record of this part is in the records file and no row is disposed of. The drafted dispositions are summarized under `## Blocker`, Completed.
+
+| ID | From part | Kind | Source lines | Anchor record | Anchor condition | Cited lines | Expected target | Relation | Evidence | Why not final | Status | Origin record | Target record | Rationale | Gate |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| XD-7a-01 | K1b.7a | relation | 223 | HDP-R132 | — | — | K1b.7e, line 1484 | refines | 223 directs 'Also code underlying chronic hypertension with O10.xx series'; 1484 repeats the coding instruction with 'Must' | the later record does not exist; its modality differs ('Must') | open | — | — | — | K1b.7e |
+| XD-7a-02 | K1b.7a | relation | 83 | HDP-R115 | — | — | K1b.7d, lines 1210 and 1274 | refines | 83 'if persistent beyond 12 weeks, reclassified as chronic hypertension'; 1210 and 1274 state the same reclassification for BP elevated >12 weeks postpartum | the later records do not exist; 1210 and 1274 name BP, not gestational hypertension | open | — | — | — | K1b.7d |
+| XD-7a-03 | K1b.7a | relation | 44 | HDP-R103 | — | — | K1b.7b, line 416 | refines | 44 lists back supported, feet flat, arm at heart level; 416 'Proper technique' repeats these for home measurement | home measurement by the patient may be a different action; examine with 43 | open | — | — | — | K1b.7b |
+| XD-7a-04 | K1b.7a | relation | 101–103 | HDP-R117 | — | — | K1b.7b, lines 463, 469 and 474–475 | refines | 101-103 give the ratio, 24-hour and dipstick criteria; 463, 469 and 474-475 give the same tests, and 475 adds 'requires confirmation' for the dipstick | the later records do not exist; whether they restate a criterion or a test result is not examined | open | — | — | — | K1b.7b |
+| XD-7a-05 | K1b.7a | relation | 123–149 | HDP-R120 | — | — | K1b.7b, lines 430–444 | refines | 126-149 list the severe features; 430, 436, 443 and 444 call platelet, creatinine, AST and ALT thresholds a 'severe feature' | the later records do not exist | open | — | — | — | K1b.7b |
+| XD-7a-06 | K1b.7a | relation | 159–162 | HDP-R124 | — | — | K1b.7b, lines 450 and 507 | refines | 160 gives LDH ≥600 IU/L as a HELLP criterion; 450 calls it a 'diagnostic criterion' and 507 names it with HELLP | the later records do not exist; 507 is a delivery indication, possibly depends-on | open | — | — | — | K1b.7b |
+| XD-7a-07 | K1b.7a | relation | 60 | HDP-R111 | — | — | K1b.7b, lines 395–398 | depends-on | 60 defines chronic hypertension; 395 heads a visit schedule 'Chronic Hypertension (Well-Controlled)' | the later records do not exist; the edge belongs on them | open | — | — | — | K1b.7b |
+| XD-7a-08 | K1b.7a | relation | 76 | HDP-R113 | — | — | K1b.7b, lines 400–404, 485–488 and 516–520 | depends-on | 76 defines gestational hypertension; 400, 485 and 516 head schedules for it | the later records do not exist; the edges belong on them | open | — | — | — | K1b.7b |
+| XD-7a-09 | K1b.7a | relation | 93 | HDP-R116 | — | — | K1b.7b, lines 400–404, 490–493 and 516–520 | depends-on | 93 defines preeclampsia without severe features; 400, 490 and 516 head schedules for it | the later records do not exist; the edges belong on them | open | — | — | — | K1b.7b |
+| XD-7a-10 | K1b.7a | relation | 121 | HDP-R119 | — | — | K1b.7b, lines 406–410, 495–498 and 522–527 | depends-on | 121 defines preeclampsia with severe features; 406, 495 and 522 head schedules for it | the later records do not exist; the edges belong on them | open | — | — | — | K1b.7b |
+| XD-7a-11 | K1b.7a | relation | 50 | HDP-R109 | — | — | K1b.7c, lines 570–575 and 668–673 | depends-on | 50 defines severe-range BP; 570 and 668 direct treatment of 'severe-range BP' | the later records restate their own threshold (≥160/110, with a slash); whether they read the definition is not examined | open | — | — | — | K1b.7c |
+| XD-7a-12 | K1b.7a | relation | 50 | HDP-R110 | — | — | K1b.7c, lines 668 and 673 | conflicts-with | 50 'single measurement sufficient for treatment initiation'; 668 'sustained for 15 minutes requires immediate treatment' and 673 'repeat after 15 minutes' | possible conflict only: sufficiency for initiation and a required repeat may be compatible | open | — | — | — | K1b.7c |
+| XD-7a-13 | K1b.7a | relation | 60 | HDP-R111 | — | — | K1b.7c, lines 565–568 and 816 | depends-on | 60 defines chronic hypertension; 565 directs its treatment and 816 excludes it from magnesium | the later records do not exist; the edges belong on them | open | — | — | — | K1b.7c |
+| XD-7a-14 | K1b.7a | relation | 76 | HDP-R113 | — | — | K1b.7c, lines 560 and 815 | depends-on | 76 defines gestational hypertension; 560 and 815 name it in treatment rules | the later records do not exist; the edges belong on them | open | — | — | — | K1b.7c |
+| XD-7a-15 | K1b.7a | relation | 93 | HDP-R116 | — | — | K1b.7c, lines 561, 811 and 817 | depends-on | 93 defines preeclampsia without severe features; 561 and 811 name it in treatment rules, 817 says 'Mild preeclampsia' | the later records do not exist; 'Mild preeclampsia' is a different term | open | — | — | — | K1b.7c |
+| XD-7a-16 | K1b.7a | relation | 121 | HDP-R119 | — | — | K1b.7c, line 806 | depends-on | 121 defines preeclampsia with severe features; 806 makes it a magnesium indication | the later record does not exist; the edge belongs on it | open | — | — | — | K1b.7c |
+| XD-7a-17 | K1b.7a | relation | 157 | HDP-R123 | — | — | K1b.7c, line 808 | depends-on | 157 defines HELLP syndrome; 808 makes it a magnesium indication | the later record does not exist; the edge belongs on it | open | — | — | — | K1b.7c |
+| XD-7a-18 | K1b.7a | relation | 181 | HDP-R128 | — | — | K1b.7c, lines 807 and 981–982 | depends-on | 181 defines eclampsia; 807 makes it a magnesium indication and 982 a delivery indication | the later records do not exist; the edges belong on them | open | — | — | — | K1b.7c |
+| XD-7a-19 | K1b.7a | relation | 76 | HDP-R113 | — | — | K1b.7d, lines 992–996 | depends-on | 76 defines gestational hypertension; 992 heads its delivery timing | the later records do not exist; the edges belong on them | open | — | — | — | K1b.7d |
+| XD-7a-20 | K1b.7a | relation | 93 | HDP-R116 | — | — | K1b.7d, lines 998–1002 | depends-on | 93 defines preeclampsia without severe features; 998 heads its delivery timing | the later records do not exist; the edges belong on them | open | — | — | — | K1b.7d |
+| XD-7a-21 | K1b.7a | relation | 121 | HDP-R119 | — | — | K1b.7d, lines 1004–1009 and 1013–1014 | depends-on | 121 defines preeclampsia with severe features; 1004 and 1013 head its delivery timing | the later records do not exist; the edges belong on them | open | — | — | — | K1b.7d |
+| XD-7a-22 | K1b.7a | relation | 157 | HDP-R123 | — | — | K1b.7d, lines 1069–1072 | depends-on | 157 defines HELLP syndrome; 1069 heads its delivery timing | the later records do not exist; the edges belong on them | open | — | — | — | K1b.7d |
+| XD-7a-23 | K1b.7a | relation | 181 | HDP-R128 | — | — | K1b.7d, lines 1074–1079 | depends-on | 181 defines eclampsia; 1074 heads its delivery timing | the later records do not exist; the edges belong on them | open | — | — | — | K1b.7d |
+| XD-7a-24 | K1b.7a | relation | 50 | HDP-R109 | — | — | K1b.7d, line 1125 | depends-on | 50 defines severe-range BP; 1125 'Treat severe-range BP (≥160/110) immediately' | the later record restates its own threshold; whether it reads the definition is not examined | open | — | — | — | K1b.7d |
+| XD-7a-25 | K1b.7a | relation | 332 | HDP-R153 | — | — | K1b.7d, lines 1398–1399 | refines | 332-334 give 81 mg daily, after 12 weeks, until delivery; 1398-1399 give 81 mg daily starting 12-16 weeks, until delivery | the later records do not exist; they concern a future pregnancy | open | — | — | — | K1b.7d |
+| XD-7a-26 | K1b.7a | relation | 248–250 | HDP-R142 | — | — | K1b.7d, line 1400 | refines | 248-250 make prior preeclampsia qualify for aspirin prophylaxis; 1400 'MANDATORY for all women with prior preeclampsia' | eligibility and a mandate may be different actions | open | — | — | — | K1b.7d |
+| XD-7a-27 | K1b.7a | relation | 244 | HDP-R141 | — | — | K1b.7e, line 1664 | refines | 244 universal risk assessment at the first prenatal visit; 1664 'should be screened … by 12 weeks' gestation' | the later record does not exist; compare with 342 (end of first trimester) | open | — | — | — | K1b.7e |
+| XD-7a-28 | K1b.7a | relation | 248–280 | HDP-R143 | — | — | K1b.7e, line 1664 | refines | 248 and 280 state 'Any ONE' and '≥2'; 1664 'high-risk factors or multiple moderate-risk factors should receive low-dose aspirin' | the later record does not exist; it recommends the treatment, so it may depend on the eligibility records instead | open | — | — | — | K1b.7e |
+| XD-7a-29 | K1b.7a | relation | 50 | HDP-R109 | — | — | K1b.7e, line 1666 | depends-on | 50 defines severe-range BP; 1666 requires urgent treatment at ≥160/110 mmHg | the later record states its own threshold; whether it reads the definition is not examined | open | — | — | — | K1b.7e |
+| XD-7a-30 | K1b.7a | relation | 50 | HDP-R110 | — | — | K1b.7c, lines 570–573 | depends-on | 50 'Single measurement sufficient for treatment initiation'; 570-573 direct treatment of confirmed severe-range BP and its start | the later records do not exist; 572 says 'confirmed', so whether they read this rule or their own confirmation is not examined | open | — | — | — | K1b.7c |
+| XD-7a-31 | K1b.7a | relation | 15 | HDP-R094 | — | — | K1b.7b, lines 406–410 | refines | 15 'findings indicating high-risk disease requiring intensive monitoring'; 406-410 give monitoring intervals for preeclampsia with severe features | the later records do not exist; the monitored population and action may differ. The same question arises at 495-498 and 522-527 | open | — | — | — | K1b.7b |
+
+## Earlier-part changes
+
+| Change | XD | Record | Field | Added value |
+|---|---|---|---|---|
+
+## Later-reference updates
+
+| Change | Record | Relation | Old target | New target |
+|---|---|---|---|---|
+
+## Blocker
+
+- **Batch:** K1b.7b
+- **Source:** `hypertensive-disorders-pregnancy-care-pathway.txt`
+- **Blocker:** The cross-part ledger cannot record this part's cross-part relations within the pinned ID format. README §8.1.4 requires exactly one `recorded` row per cross-part relation in the records file. Rows are IDed `XD-7x-nn`, and the pinned checker accepts exactly two digits (`check-batches.py` line 967: `re.fullmatch(r"XD-7[a-e]-\d{2}", xid)`). So K1b.7b can open at most 99 rows. The faithful extraction stores 161 cross-part relations on this part's records: depends-on 155, refines 5, restates 1. Seven inherited K1b.7a rows record one each, which leaves 154 new `recorded` rows before any reading-dependent, unsupported or open row is added.
+- **Location:** `artifacts/K1b/K1b.7b.md` E.7, block `k1b7b-relations` (committed in `0fadafb9`); `K1b/check-batches.py` line 967; README §8.1.4 ("IDs are `XD-7x-nn`"; "exactly one recorded row per cross-part relation").
+- **Evidence:** The complete draft (108 records `HDP-R230`–`HDP-R337` built from the committed expectation blocks, and a 228-row ledger: 31 inherited plus 197 new rows) was checked in the working tree, then withdrawn.
+  - The accepted checker reported only the permitted `E-COVER … coverage ends at 550, file has 1678 lines`.
+  - `python3 docs/superpowers/records/pathway-language/composition/K1b/check-batches.py --partial K1b.7b` exited 1 with `partial: 98 error(s)`. All 98 errors were `ERROR: xd: XD-7b-100 has a malformed id or originating part 'K1b.7b'` through `XD-7b-197`. There was no other error: every cross-part relation had its recorded row, every inherited row was carried with identity unchanged, and every derived pattern was accepted.
+  - The minimal count can be reproduced from the committed block alone: summing origins × targets over the `k1b7b-relations` rows whose targets are `HDP-R0nn`/`HDP-R1nn` gives 161.
+- **Provision:** README §8.1.4 (ID format; one recorded row per cross-part relation; same-part relations never in the ledger) and README §8.1 "Format limits": "No part may work around either limit." That rule names record and group IDs; the ledger ID is the same kind of pinned format limit. EXECUTE §7 (a method limitation stops the work; never weaken or bypass a check); prompt §12 (the method cannot represent the source; a genuine decision is needed).
+  - Not done, because each is a workaround: merging relations into one row; dropping depends-on edges to fit; storing producer records selectively; renumbering IDs outside the format; editing the checker.
+- **Completed:** claim, immutable expectations, and a full draft extraction and ledger (withdrawn), as follows.
+  - Claim `01258fbb`.
+  - Immutable expectations `0fadafb9`: 108 expected records, 90 condition keys, logic, 85 truth cases (checked against `K1a/logic_oracle.py`: 0 mismatches), units, 42 association rows, timing, groups `HDP-G17`–`HDP-G37`, relations and predicted dispositions.
+  - Full draft extraction from those blocks. Accepted checker: only `E-COVER`. Derived patterns were settled against the checker, and the analyst patterns are RA 40 and PS 6, as predicted.
+  - Full draft ledger, inherited dispositions:
+    - XD-7a-03, 05 (Relation refines → restates), 06, 07, 08, 09 and 10 recorded;
+    - XD-7a-04 and XD-7a-31 unsupported;
+    - the 22 rows gated to K1b.7c/d/e unchanged.
+
+    New rows: 154 recorded, 22 reading-dependent, 4 unsupported, 17 open gated to K1b.7d.
+  - No earlier-part change was needed, so the K1b.7a digest would be unchanged.
+  - Prediction deviation, found while drafting: E.9 predicted 155 new recorded rows ("less the 6 inherited rows"). Seven inherited rows record a relation (03, 05, 06, 07, 08, 09, 10), so the correct figure is 154. The expectations are not revised.
+- **Incomplete:** everything that needs the records in the file, as follows.
+  - Records are absent from the records file (withdrawn; no placeholder).
+  - Not done: the ledger dispositions; the verifier `k1b7b-verify` (faults, sweeps, isolation pairs); self-review; template §§1–12 and P1–P5; `--digest K1b.7b`; the parts-ledger digest.
+  - Line coverage 383–550 is not in the records file.
+- **Affects:** no accepted work; the later parts are exposed to the same limit.
+  - K1a: no. The GBS pilot and accepted batches K1b.1–K1b.6: no. K1b.7a: its records and digest are unchanged, and it is carried forward unchanged.
+  - Later parts: K1b.7c, K1b.7d and K1b.7e face the same limit wherever their classification consumers depend on multi-record producer classes (for example K1b.7d's delivery timing by status at 992–1013).
+- **Recovery:** PLAN repair (owner decision on the ledger format). Options:
+  - **R1, proposed.** Widen ledger IDs to two or three digits (`XD-7x-nn` → `XD-7x-nnn` allowed; regex `\d{2,3}`) in README §8.1.4 and `check-batches.py`, with self-test fixtures. No method change, and the identity, carry-forward and one-row rules are unchanged. K1b.7b then resumes from the committed expectations.
+  - **R2.** Allow one ledger row to record every relation of one origin, type and producer class. This changes the one-row-per-relation rule and the checker's triple matching.
+  - **R3.** Exempt depends-on edges to earlier classification records from the ledger. This loses the cross-part audit for the largest relation class.
+  - **Rejected.** Narrowing depends-on to one producer per class: that changes the accepted K1b.7a precedent (E.1 rule 8) and is not a PLAN matter.
