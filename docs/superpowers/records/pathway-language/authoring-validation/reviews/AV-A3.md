@@ -30,3 +30,61 @@ The proposed treatment preserves the original denominator. Keep these changes in
 Clean target, Python 3.10.5, Node 24.4.1. check-pack.py default and explicit claim base, git diff --check, ppl-whitespace.sh and offline package install/build passed. check-formats.py check 85/85, check --stage-1 39/39 and cross 71/71 with jsonschema 4.26.0 in a temporary directory. probe-outcomes.cjs worked-1, worked-2, outcomes and fingerprints passed. The recorded lock d0dd3ded precedes 1472a96a and fe01d36e. AVC-C01's worked commitment is program-free. These are synthetic demonstrations only. D-AV-03 remains proposed. AV-A4 stays queued.
 
 Verdict: changes-requested
+
+## Re-review 1
+
+Reviewer: Codex independent AV review session
+Reviewer kind: agent
+Target: 818bd238f416adcc6fd81fbc011d21454a162d7a
+Claim base: 52adc30deeeaf941ac0d58fe00aa96a93337096d
+
+2026-12-21. In-review at the fetched tip. Compared all 48 changed paths. The parallel A1 submission accounts for its artifact and four example files. Its work products are unchanged since bf3cb349. Remaining changes are the shared tracker and A3 outputs. The original worked files and reviews are unchanged. Expectations eae18381 precede repair and the separate pre-Q0 example retains its history.
+
+F1 resolved. Both validators refuse the structured payloads, including renamed and nested variants, across the 1,439-document sweep. Intentional malformed scalar inputs survive. This establishes structural separation only.
+
+F2 partially resolved. In repair-1/check-repair.py terms, chain(W[:3]) gives NO-Q0, using FACILITATOR twice gives AUTHOR-ROLE, and missing participation evidence no longer earns credit. The complete worked example verifies. The remaining false positives below affect the original accuracy gate.
+
+O1 addressed as a clarification. The separate pre-Q0 example keeps the revision outside original credit and flags the unresolved category. Extending B still needs owner action.
+
+### R1 — blocking — Unproven later program revisions disappear from the order check
+
+SPEC §6.10, AVC-C28/C31, AV-A3.md F2 table conditions 2–4. check-formats.py ordering around lines 407–411 selects programs by fingerprint scheme alone. An explicit program-revised event with no program fingerprint passes unnoticed.
+
+Reproduce from artifacts/AV-A3 using the submitted helpers:
+
+~~~python
+import runpy
+globals().update(runpy.run_path("repair-1/check-repair.py"))
+def verify(es, folder):
+    h = chain(es)
+    assert not cf.structural(cf.root(), cf.root()["$defs"]["history"], h)
+    cf.in_document(h)
+    return cf.independence(cf.check_history(h, built("worked")[1], folder), AUTHOR, FACILITATOR)
+for fp in (None, FP(BASELINE)):
+    print(verify(W[:4] + [ledger(edit(PROG_2, fingerprint=fp))], REPO))
+~~~
+
+Both give verified with no reasons. The program revision is recorded, but there is no proof of its bytes or commit. Require affirmative evidence for every authorship-started and program-revised event, including repeated events. Refuse invalid histories or mark them unverified with zero original credit. Retain valid lock-only and complete-history controls. Include a valid later revision as a positive control.
+
+### R2 — blocking — Same package and earlier program missed by literal Git search
+
+SPEC §6.10, AVC-C31 and AV-A3.md F2 table condition 4. check-formats.py ordering around lines 422–435 uses a literal quoted package ID search restricted to *.json alongside exact path and blob checks. The following real Git histories keep the package ID identical. They do not use M25's renamed-package exception.
+
+~~~python
+for path, data in [("prior.json", EARLIER), ("prior.txt", EARLIER),
+                   ("prior.json", EARLIER.replace(b"fictional.veltry", br"fictional\u002eveltry"))]:
+    assert cf.package_id(data) == cf.package_id(PROGRAM_1)
+    folder, c, g = repo([(None, {path:data}), (None,ADD), (None,{"program.json":PROGRAM_1})])
+    es = [edit(LOCK, commit=c[1], path="p.json"), edit(Q0, commit=c[2], path="program.json")]
+    print(verify(es, folder))
+~~~
+
+The first returns unverified with PROGRAM-BEFORE-LOCK and Q0-NOT-FIRST. The next two return verified. The earlier files contain the same JSON program as the first control, including the same decoded package ID. No history event was added for the earlier file in any control. The disclosed human check for a different package name does not explain this difference.
+
+Require equivalent results for all three. Compare decoded program identity across relevant earlier artifacts, or fail closed as unverified wherever the claimed search cannot be established. Keep path and byte controls. Include a clean history and unrelated examples. Do not expand this slice into a native parser or claim to detect unrecorded local work.
+
+### Evidence
+
+Python 3.10.5, jsonschema 4.26.0, Node 24.12.0. check-formats.py check 124/124, check --stage-1 70/70, cross 103/103. repair-1/check-repair.py matrix 56/56 and faults passed with clean recovery. All six probe-outcomes.cjs modes passed (worked-1, worked-2, outcomes, fingerprints, pre-q0, values). Package build, git diff --check, ppl-whitespace.sh and check-pack.py --base 52adc30d passed. The default pack check initially found a stale local origin/main and passed after fetching main. No package suite, human test or clinical review. D-AV-03 remains proposed. Keep AV-A4 queued.
+
+Verdict: changes-requested
