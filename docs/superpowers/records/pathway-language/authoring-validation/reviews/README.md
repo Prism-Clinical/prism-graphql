@@ -45,3 +45,4 @@ Re-reviews append a dated `## Re-review N` section that ends with its own `Verdi
 - 2026-12-21 [AV-A2a re-review 1](AV-A2a.md) — accepted at dfc0e1a7.
 
 - 2026-12-21 [AV-A3 re-review 3](AV-A3.md) — accepted at 7076728a.
+- 2026-12-21 [AV-B1a](AV-B1a.md) — changes-requested at 49bb98e4. F1 mutable reserved words.

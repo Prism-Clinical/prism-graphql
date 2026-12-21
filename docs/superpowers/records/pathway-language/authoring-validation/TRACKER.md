@@ -20,7 +20,7 @@ The only status list for this workstream. Baseline `6a7be52c51899d0399cdef2a0675
 | AV-A5a | [Integration boundary and safeguards](prompts/AV-A5a.md) | specification | AV-A0 | — | accepted | [artifact](artifacts/AV-A5a.md) |
 | AV-A5b | [Testing experience specification](prompts/AV-A5b.md) | specification | AV-A4, AV-A5a | — | queued | — |
 | AV-A6 | [Reconciliation with the K1c capability matrix](prompts/AV-A6.md) | specification | AV-A2b, AV-A4 | EXT-K1C (start) | queued | — |
-| AV-B1a | [Lexer and source positions](prompts/AV-B1a.md) | implementation | AV-A2a | — | in-review | [artifact](artifacts/AV-B1a.md) |
+| AV-B1a | [Lexer and source positions](prompts/AV-B1a.md) | implementation | AV-A2a | — | changes-requested | [artifact](artifacts/AV-B1a.md) |
 | AV-B1b | [Expression parser](prompts/AV-B1b.md) | implementation | AV-B1a | — | queued | — |
 | AV-B1c | [Declaration and program parser](prompts/AV-B1c.md) | implementation | AV-B1b | — | queued | — |
 | AV-B2 | [Lowering into the compiler input](prompts/AV-B2.md) | implementation | AV-B1c, AV-A2b | — | queued | — |
@@ -148,3 +148,4 @@ Format: `- YYYY-MM-DD <ID>: <from> → <to> — <note>`. Append only.
 - 2026-12-21 AV-A4: queued → ready — AV-A3 accepted.
 - 2026-12-21 AV-B1a: ready → in-progress — claimed on feat/ppl-av-b1a at e5627e689b7c7fbca57fece2d603156027d18954 (origin/main 6a7be52c51899d0399cdef2a0675f2d4e94e76ee fast-forwarded to accepted pack e5627e689b7c7fbca57fece2d603156027d18954). Provisional on D-AV-02.
 - 2026-12-21 AV-B1a: in-progress → in-review — native PPL lexer submitted on feat/ppl-av-b1a (src/native/lexer.ts, span.ts; 61 tests incl. AVC-L07, LX01–LX14, W01–W21, 1,428 + 940 sweeps; expectations b4c8fad07be013963f722b8707f2950e286c0f23, one arithmetic prediction slip recorded); faults 14/14; package 46 suites / 2,000 tests (was 45 / 1,939); Node 22/24 not run; Provisional on: D-AV-02 (proposed, not approved); awaiting independent review
+- 2026-12-21 AV-B1a: in-review → changes-requested — 49bb98e4 F1 mutable reserved words.
