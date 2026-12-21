@@ -4248,3 +4248,164 @@ last = verify(DOC)
 print(f"weakening: {len(aimed)} codes, {alone} with a fault that only they detect; {wbad} problem(s); clean control after restoring: {len(last)} failure(s)")
 die(4 if wbad or last else 0, "RESULT: WEAKENING CONTROL FAILED" if wbad or last else "RESULT: PASS (semantic verifier, faults, sweeps and weakening controls; this is not a K1a checker pass)")
 ```
+
+## 18. Repair 2 (2026-12-21)
+
+Verifier-only repair of [re-review 1](../../reviews/K1b/K1b.7a.md) R1–R3. Base `abe03be04559e3dfd1919ce99048216ef719ab98`, claim `aba87ac`. The records, the cross-part ledger, the crosswalk, the original expectations (§§1–16, `0231b06`), the Repair 1 expectations (§17.2, `e63f64a`) and the region digest stay byte-identical. Sections 1–17 are kept as history. The Repair 1 verifier in §17.16 remains as it was submitted. The current verifier is in §18.10.
+
+### 18.1 Findings reproduced (before any change)
+
+Command: `python3 -I k1b7a_r1.py docs/superpowers/records/pathway-language/composition --records COPY.json`, where `k1b7a_r1.py` is the §17.16 block extracted from `f7815a7` with the §17.14 command. The extraction is byte-identical to the submitted verifier, 1,114 lines. Each copy changes one field of the submitted records. A deep comparison confirmed exactly one requirement differs and that the field changed. Source excerpts were left unchanged.
+
+| Id | Field (line) | Original | Mutated | Exit | Codes | Expected after repair |
+|---|---|---|---|---|---|---|
+| R1a | HDP-R117 c6 text (102) | `24-hour urine protein ≥300 mg` | `… ≥300 Mg` | 0 | — | exit 3, QUANTITY |
+| R1b | HDP-R120 c18 text (141) | `oliguria <500 mL in 24 hours` | `… <500 ML …` | 0 | — | exit 3, QUANTITY |
+| R1c | HDP-R153 statement (332) | `Aspirin dose: 81 mg once daily …` | `… 81 Mg …` | 0 | — | exit 3, ASSOCIATION + WORDING |
+| R1-ctl | HDP-R117 c6 text (102) | `… ≥300 mg` | `… ≥300 g` | 3 | QUANTITY, RESIDUE | unchanged |
+| R2a | HDP-R108 statement (49) | `systolic BP ≥140 mmHg OR diastolic BP ≥90 mmHg` | `systolic BP ≥90 … diastolic BP ≥140 …` | 0 | — | exit 3, ASSOCIATION |
+| R2b | HDP-R109 statement (50) | `systolic ≥160 mmHg OR diastolic ≥110 mmHg` | `systolic ≥110 … diastolic ≥160 …` | 0 | — | exit 3, ASSOCIATION |
+| R3 | HDP-R170 c1 text (356), `OFF = set()` | `≥3 moderate risk factors` | `>3 …` | 3 | NUMBER, QUANTITY, RESIDUE | — |
+| R3 | same, `OFF = {"NUMBER"}` | | | 3 | QUANTITY, RESIDUE | isolated pair: NUMBER on → fails, off → passes, with QUANTITY and RESIDUE masked in both runs |
+
+The clean baseline passes in both modes (`-I` and `-I -O`, exit 0). All three findings reproduce as reported.
+
+- **R1 cause.** `find` lowercases both sides, and so do `tokens` and the inventory grounding.
+- **R2 cause.** WORDING compares word multisets. A swap keeps the multiset. STATED tests whether each number occurs anywhere in the cited text.
+- **R3 cause.** The weakening control required only that the code disappear.
+
+### 18.2 Repair 2 expectations (committed before the verifier changed)
+
+These blocks are additive. The §17.2 blocks and their hash `3ed7f8be…` are unchanged. The new verifier hashes the two blocks below separately.
+
+**Source-derived unit inventory.** Every case-sensitive occurrence of a unit symbol whose case carries meaning, in source lines 1–382, with its line, repeated once per occurrence. The forms are taken from the source: `mmHg`, `mg`, `mg/dL`, `mL`, `/μL` (U+03BC), `IU/L`, `U/L`, `kg/m²` and `MoM`.
+
+- No conversion is made between forms. `%`, `×`, `weeks`, `hours`, `minutes` and `years` are words or signs without a case distinction and keep prose matching.
+- The verifier recomputes this table from the pinned source (code UNITS). It then matches unit symbols case-sensitively wherever it compares quantities:
+  - condition meaning (`find`);
+  - statement wording (`tokens`);
+  - inventory grounding;
+  - statement associations.
+- Prose words keep case-insensitive matching.
+
+```text k1b7a-r2-units
+mmHg|10 49 49 50 50 63 79 98 106 126 126
+mg|81 102 332 345
+/μL|107 131 162 171 172 173
+mg/dL|108 140 160 271
+mL|141
+IU/L|160 171 171
+U/L|161
+kg/m²|287
+MoM|365
+```
+
+**Statement association inventory.** One row per record whose statement contains a digit. That covers all 38 such records in this part, and the verifier reports any that have no row.
+
+- **Row format.** A row gives the record, the source lines and an ordered chain of items. An item is either `owner => value` or a single phrase.
+- **What the check requires of each item.** The verifier searches the statement left to right:
+  - the owner phrase must occur after the previous item;
+  - the value phrase, with its comparator and unit, must follow the owner;
+  - no digit may lie between the owner and the value. The value must be the first quantity after its owner, so a correct number elsewhere cannot satisfy it.
+- **Grounding.** The same chain must hold in the cited source lines (code INVENTORY). The rows are therefore source-derived.
+- **Matching.** Owners and values are written as the source writes them. Units are matched case-sensitively and other words case-insensitively.
+- **Ambiguities.** Slash forms such as `≥140/90 mmHg` stay one value, so no reading of an open ambiguity is chosen.
+- **Relation to the structured conditions.** The rows are not derived from the conditions, which remain a separate check.
+
+```text k1b7a-r2-statements
+E13|13|new-onset hypertension => after 20 weeks
+E14|14|end-organ dysfunction => after 20 weeks
+E38|38|bladder encircling => ≥80%
+E40a|40|calibrated within => past 6 months
+E40b|40|calibrated within => past 6 months
+E43|43|seated => 10-minute rest period
+E45|45|tobacco use for => 30 minutes prior
+E46a|46|two measurements => at least 4 hours apart
+E49|49|systolic BP => ≥140 mmHg ; diastolic BP => ≥90 mmHg
+E50a|50|systolic => ≥160 mmHg ; diastolic => ≥110 mmHg
+E60|60|or before => 20 weeks' gestation ; persisting => >12 weeks postpartum
+E63|63|BP => ≥140/90 mmHg ; documented before pregnancy or => <20 weeks
+E76|76|new-onset hypertension after => 20 weeks' gestation ; normalization of BP by => 12 weeks postpartum
+E79|79 80 81 83|BP => ≥140/90 mmHg ; on two occasions => ≥4 hours apart ; onset after => 20 weeks' gestation ; creatinine ratio => <0.3 ; or => <300 mg in 24-hour collection ; resolution by => 12 weeks postpartum ; persistent beyond => 12 weeks
+E83b|83|persistent beyond => 12 weeks
+E93|93|new-onset hypertension after => 20 weeks
+E95|98 101 102 103 106 107 108 109|BP => ≥140/90 mmHg ; at least => 4 hours apart ; after => 20 weeks' gestation ; creatinine ratio => ≥0.3 ; 24-hour urine protein => ≥300 mg ; urine dipstick => 2+ or greater ; no BP => ≥160/110 mmHg ; no thrombocytopenia (platelets => ≥100,000/μL ; no renal insufficiency (creatinine => <1.1 mg/dL ; no elevated liver enzymes (AST/ALT => <2× upper limit
+E123|126 131 135 140 141|systolic BP => ≥160 mmHg ; diastolic BP => ≥110 mmHg ; at least => 15 minutes apart ; platelets => <100,000/μL ; serum transaminases => >2× upper limit of normal ; serum creatinine => >1.1 mg/dL ; oliguria => <500 mL ; in => 24 hours
+E159|160 161 162|LDH => ≥600 IU/L ; indirect bilirubin => >1.2 mg/dL ; AST or ALT => >2× upper limit of normal ; typically => >70 U/L ; platelet count => <100,000/μL
+E201|203 204|proteinuria after => 20 weeks ; protein/creatinine ratio => ≥0.3 ; present before => 20 weeks
+E223|223|with => O10.xx series
+E233|233|may predate => 20 weeks
+E244|244|ideally => 8-12 weeks' gestation
+E248|261 265 271|diagnosed => <20 weeks ; diabetes mellitus => Type 1 or Type 2 ; baseline creatinine => >1.1 mg/dL
+E280|280|moderate-risk factors => ≥2 required
+E286|287|BMI => ≥30 kg/m²
+E296|296 297|age => ≥35 years at delivery
+E300|301|birth weight infant => <5th percentile
+E306|306 307|interval => >10 years since last pregnancy
+E332|332|dose => 81 mg once daily
+E333a|333|after => 12 weeks' gestation
+E333b|333|optimally before => 16 weeks
+E345a|345|aspirin => 81 mg daily
+E345b|345|aspirin => 81 mg daily
+E356|356|patients with => ≥3 moderate risk factors
+E358b|358|contraindicated after => 20 weeks
+E375|374 375|sFlt-1/PlGF ; symptomatic patients => 23-35 weeks
+E378|374|sFlt-1/PlGF
+```
+
+**Predicted outcomes of the repaired verifier.** These are reviewed wording controls; the inventories above are the source-derived part.
+
+- Each control changes one field of the submitted records on a disposable copy, apart from the fixture rows and the copied-error row.
+- The codes are those the full repaired verifier is predicted to report.
+- Rows marked *pass* are negative controls that must exit 0.
+- Each control will also become a fault in the verifier. The exception is the pass rows, which run as separate negative controls.
+
+| Id | Finding | Mutation | Predicted |
+|---|---|---|---|
+| U1 | R1 | HDP-R117 c6 (E95.u) `mg` → `Mg` (reviewer) | QUANTITY |
+| U2 | R1 | HDP-R120 c18 (E123.olig) `mL` → `ML` (reviewer) | QUANTITY |
+| U3 | R1 | HDP-R153 statement `81 mg` → `81 Mg` (reviewer) | ASSOCIATION, WORDING |
+| U4 | R1 | HDP-R117 c6 `mg` → `g` (reviewer control) | QUANTITY, RESIDUE |
+| U5 | R1 prefix case | E123.cr `mg/dL` → `Mg/dL` | QUANTITY |
+| U6 | R1 denominator case | E159.bil `mg/dL` → `mg/dl` | QUANTITY |
+| U7 | R1 compound unit case | E286.pre `kg/m²` → `Kg/m²` | QUANTITY |
+| U8 | R1 Unicode | E159.plt `/μL` (U+03BC) → `/µL` (U+00B5 micro sign) | QUANTITY |
+| U9 | R1 wrong unit, same value | E95 statement `≥300 mg` → `≥300 mL` | ASSOCIATION, WORDING |
+| U10 | R1 omitted unit | E332 statement `81 mg once` → `81 once` | ASSOCIATION, WORDING |
+| U11 | R1/R2 unit moved to another quantity | E159 statement `≥600 IU/L` ↔ `>70 U/L` units exchanged | ASSOCIATION |
+| U12 | R1 statement only | E49 statement first `mmHg` → `mmhg` | ASSOCIATION, WORDING |
+| U13 | R1 condition only | E95.S `mmHg` → `mmHG` | QUANTITY |
+| U14 | R1 copied into the inventory as well | E95.u record and inventory `mg` → `Mg` | INVENTORY, OMITTED |
+| U15 | R1 valid unit unchanged | clean records | pass |
+| U16 | R1 prose capitalization | E49 statement `Hypertension definition` → `HYPERTENSION DEFINITION` | pass |
+| U17 | R1 prose capitalization | E95.u `urine protein` → `Urine Protein` | pass |
+| U18 | R1 inventory grounding | unit block loses one `IU/L` occurrence (expectation removed) | UNITS |
+| A1 | R2 (reviewer) | E49 statement 140 ↔ 90 | ASSOCIATION |
+| A2 | R2 (reviewer) | E50a statement 160 ↔ 110 | ASSOCIATION |
+| A3 | R2 measurements exchanged, numbers kept | E123 statement `systolic` ↔ `diastolic` | ASSOCIATION |
+| A4 | R2 comparators exchanged | E95 statement `(platelets ≥100,000/μL)` ↔ `(creatinine <1.1 mg/dL)` comparators | ASSOCIATION, STATED, WORDING |
+| A5 | R2 time values exchanged between anchors | E60 statement 20 ↔ 12 | ASSOCIATION, STATED |
+| A6 | R2 interval and collection period exchanged | E123 statement `15 minutes` ↔ `24 hours` values | ASSOCIATION |
+| A7 | R2 dose and duration exchanged | synthetic fixture: `aspirin 81 mg daily for 12 weeks` → `aspirin 12 mg daily for 81 weeks`. No statement in lines 1–382 states both a dose and a duration | ASSOCIATION |
+| A8 | R2 all numeric tokens kept, ownership changed | E95 statement `thrombocytopenia` ↔ `renal insufficiency` | ASSOCIATION |
+| A9 | R2 association row removed (expectation removed) | E49 row dropped | ASSOCIATION |
+| S8b | R3 isolating mutation | E248 statement `qualifies for` → `for qualifies` (same multiset) | STATEMENT |
+
+**Isolation plan (R3).**
+
+- **Code inventory.** The verifier generates the assertion-code inventory from its own source, without a hard-coded count.
+- **Experiment per code.** For every code, the verifier takes the first aimed fault with the fewest other detecting codes, and sets O = the other codes the full verifier reports for that fault. It then writes two disposable copies of itself that differ from the delivered file only on the `OFF =` line:
+  - copy 1 sets `OFF = O`;
+  - copy 2 sets `OFF = O ∪ {code}`.
+- **Runs.** Each copy runs as its own process on the same inputs, whose hashes are reported, and prints the clean baseline and the fault result.
+- **Required outcome.**
+  - copy 1: clean has no failures, and the fault reports exactly `{code}`;
+  - copy 2: clean has no failures, and the fault reports nothing;
+  - the restored full verifier reports the fault again, including the code.
+- **What counts as detection.** Exit 2, a crash, a missing result or different input hashes never count.
+- **Naturally exclusive codes.** When O is empty, the code is naturally exclusive and the pair is the plain weakening test.
+- **Harness self-controls.** The harness must reject:
+  - a pair whose target is left enabled;
+  - a pair that removes an unintended code;
+  - a run on invalid input.
+- **Predictions.** Unproven 0. Naturally exclusive at least 27: the 25 from Repair 1 plus ASSOCIATION and UNITS, with S8b expected to add STATEMENT. The rest are isolated-demonstrated. Faults, sweeps and old denominators stay as in §17.11, with the new faults reported as a separate added set.
