@@ -1,0 +1,209 @@
+{
+  "about": "AV-A2b predictions, committed before any compiler probe, canonical comparison or span check ran. Every expected value is derived by hand from the AV-A2a native examples, the AV-A2b lowering table, compile.ts, identity.ts and assessment.ts at claim base e5627e689b7c7fbca57fece2d603156027d18954. Paths: N = artifacts/AV-A2a/examples, P = docs/superpowers/records/pathway-language/programs, A1 = artifacts/AV-A1/examples, L = artifacts/AV-A2b. Spans: 1-based line, 1-based column in Unicode scalar values, tab = 1 column, BOM = no column, end inclusive (last character of the last token).",
+  "bindings": { "subject": "patient-1", "contextEpisode": { "known": "E1" }, "contextEncounter": { "known": "N1" } },
+
+  "canonical": [
+    { "id": "CQ1", "left": "L/schematic.lowered.json", "right": "P/schematic-demo-finding.ppl.json", "normalization": "none", "expect": "equal" },
+    { "id": "CQ2", "left": "L/gerd.lowered.json", "right": "P/gerd-progressive-dysphagia.ppl.json", "normalization": "none", "expect": "equal" },
+    { "id": "CQ3", "fragments": "L/fragments.json", "expect": "each of FR1-FR9 equal to the counterpart value at its pointer" }
+  ],
+
+  "compile": [
+    { "id": "CP1", "source": "L/schematic.lowered.json", "mode": "normal", "expect": { "outcome": "Compiled", "wellFormed": true, "diagnostics": [] }, "package": "canonically equal to the normal package of P/schematic-demo-finding.ppl.json (locations included)" },
+    { "id": "CP2", "source": "L/schematic.lowered.json", "mode": "preview", "expect": { "outcome": "PreviewPackage", "markers": [] }, "package": "canonically equal to the preview package of P/schematic-demo-finding.ppl.json" },
+    { "id": "CP3", "source": "L/gerd.lowered.json", "mode": "normal", "expect": { "outcome": "CompileFailure", "wellFormed": true,
+      "diagnostics": [
+        { "code": "UNRESOLVED_AUTHORING_HOLE", "location": "/applicability/expr/hole", "hole": "H-SCOPE" },
+        { "code": "UNRESOLVED_AUTHORING_HOLE", "location": "/nodes/0/contract/hole", "hole": "H-EVIDENCE" },
+        { "code": "UNRESOLVED_AUTHORING_HOLE", "location": "/nodes/2/urgency/hole", "hole": "H-URGENCY" }
+      ] }, "also": "the whole result (messages and dependencyEdges included) canonically equal to the normal result of P/gerd-progressive-dysphagia.ppl.json" },
+    { "id": "CP4", "source": "L/gerd.lowered.json", "mode": "preview", "expect": { "outcome": "PreviewPackage",
+      "declarationOrder": ["applicability", "q.pd", "p.alarm", "f.alarm"],
+      "markers": [
+        { "output": "applicability", "holes": ["H-SCOPE"] },
+        { "output": "f.alarm.status", "holes": ["H-EVIDENCE", "H-SCOPE"] },
+        { "output": "f.alarm.urgency", "holes": ["H-URGENCY"] },
+        { "output": "p.alarm", "holes": ["H-EVIDENCE"] },
+        { "output": "q.pd", "holes": ["H-EVIDENCE"] }
+      ] }, "package": "canonically equal to the preview package of P/gerd-progressive-dysphagia.ppl.json" },
+    { "id": "CP5", "source": "L/schematic.lowered.json", "identity": "needIdentity q.demo with the bindings", "expect": { "keyMembers": ["contractDigest", "encounter", "episode", "query", "subject"], "query": { "package": "schematic.demo-finding", "id": "q.demo" } }, "also": "the whole result canonically equal to the result for P/schematic-demo-finding.ppl.json" }
+  ],
+
+  "boundaries": [
+    { "id": "BD1", "source": "A1/G-schematic-criterion-hole.json", "mode": "preview", "expect": { "q.alt.contract.kind": "explicit-assertion-v0-incomplete", "q.alt.disjointness.holes": ["H-ALT-EST"], "needIdentity(q.alt)": { "noContractIdentity": { "holes": ["H-ALT-EST"] } }, "needIdentity(q.demo).keyMembers": ["contractDigest", "encounter", "episode", "query", "subject"] } },
+    { "id": "BD2", "source": "A1/G-schematic-criterion-hole.json", "mode": "normal", "expect": { "outcome": "CompileFailure", "wellFormed": true, "diagnostics": [ { "code": "UNRESOLVED_AUTHORING_HOLE", "location": "/nodes/1/contract/establishes/hole", "hole": "H-ALT-EST" } ] } },
+    { "id": "BD3", "source": "P/gerd-progressive-dysphagia.ppl.json", "mode": "preview", "expect": { "q.pd.contract.kind": "hole", "needIdentity(q.pd)": { "noContractIdentity": { "holes": ["H-EVIDENCE"] } } } },
+    { "id": "BD4", "source": "A1/C-gerd-education.json", "mode": "normal", "expect": { "outcome": "Compiled", "needIdentity(q.gerd.clinician-reported).keyMembers": ["contractDigest", "encounter", "episode", "query", "subject"], "encounter": "N1" } },
+    { "id": "BD5", "source": "A1/D-gerd-education-episode-scope.json", "mode": "normal", "expect": { "outcome": "Compiled", "needIdentity(q.gerd.clinician-reported).keyMembers": ["contractDigest", "episode", "query", "subject"], "contractDigest": "differs from BD4's" } },
+    { "id": "BD6", "source": "A1/G-schematic-criterion-hole.json with FR4 added as /nodes/1/assessment (q.alt, criterion-holed explicit contract)", "expect": { "preview": { "outcome": "PreviewPackage", "q.alt.assessment": "present, prompt equal to FR4's" }, "normal": { "outcome": "CompileFailure", "wellFormed": true, "diagnostics": [ { "code": "UNRESOLVED_AUTHORING_HOLE", "location": "/nodes/1/contract/establishes/hole", "hole": "H-ALT-EST" } ] } } },
+    { "id": "BD7", "source": "P/gerd-progressive-dysphagia.ppl.json with FR4 added as /nodes/0/assessment (q.pd, whole-contract hole)", "expect": { "preview": { "outcome": "CompileFailure", "wellFormed": false, "diagnostics": [ { "code": "UNSUPPORTED_CONSTRUCT", "location": "/nodes/0/assessment" } ] }, "normal": { "outcome": "CompileFailure", "wellFormed": false, "diagnostics": [ { "code": "UNSUPPORTED_CONSTRUCT", "location": "/nodes/0/assessment" } ] } } }
+  ],
+
+  "identityEffects": {
+    "about": "Each variant edits the historical JSON (the native edit's lowering). Columns: L = lowered source canonically equal to the base; Pkg = normal (or, for C, normal) compiled package canonically equal (locations included); D = contract digest of the named query equal; K = Need key equal (same bindings); Desc = assessment descriptor digest equal (C only). 'n/a' = not applicable.",
+    "base": { "schematic": "P/schematic-demo-finding.ppl.json, query q.demo", "C": "A1/C-gerd-education.json, query q.gerd.clinician-reported" },
+    "variants": [
+      { "id": "IE01", "base": "schematic", "edit": "applicability rationale text changed", "patch": [{ "op": "replace", "path": "/applicability/rationale", "value": "Edited rationale." }], "L": false, "Pkg": true, "D": true, "K": true },
+      { "id": "IE02", "base": "schematic", "edit": "sourceStatus changed", "patch": [{ "op": "replace", "path": "/ppl/sourceStatus", "value": "Edited status." }], "L": false, "Pkg": true, "D": true, "K": true },
+      { "id": "IE03", "base": "schematic", "edit": "package state changed", "patch": [{ "op": "replace", "path": "/package/state", "value": "Review" }], "L": false, "Pkg": true, "D": true, "K": true },
+      { "id": "IE04", "base": "schematic", "edit": "nonclinical line removed", "patch": [{ "op": "remove", "path": "/package/nonclinical" }], "L": false, "Pkg": true, "D": true, "K": true },
+      { "id": "IE05", "base": "schematic", "edit": "finding label (display text) changed", "patch": [{ "op": "replace", "path": "/nodes/2/label", "value": "Edited label" }], "L": false, "Pkg": false, "D": true, "K": true },
+      { "id": "IE06", "base": "schematic", "edit": "package ID changed", "patch": [{ "op": "replace", "path": "/package/id", "value": "schematic.renamed" }], "L": false, "Pkg": false, "D": true, "K": false },
+      { "id": "IE07", "base": "schematic", "edit": "query ID changed (declaration and its one reader)", "patch": [{ "op": "replace", "path": "/nodes/0/id", "value": "q.other" }, { "op": "replace", "path": "/nodes/1/expr/evidenceValue/ref", "value": "q.other" }], "query": "q.other", "L": false, "Pkg": false, "D": true, "K": false },
+      { "id": "IE08", "base": "schematic", "edit": "clinical criterion changed: establishes Affirmed -> Indeterminate", "patch": [{ "op": "replace", "path": "/nodes/0/contract/establishes/eq/1/enum", "value": "AssertionValue.Indeterminate" }], "L": false, "Pkg": false, "D": false, "K": false },
+      { "id": "IE09", "base": "schematic", "edit": "encounter scope: same encounter -> any encounter in that episode", "patch": [{ "op": "replace", "path": "/nodes/0/contract/admissible/encounter", "value": { "anyInEpisode": true } }], "L": false, "Pkg": false, "D": false, "K": false, "keyMembers": ["contractDigest", "episode", "query", "subject"] },
+      { "id": "IE10", "base": "schematic", "edit": "declaration order: p.demo and f.demo swapped", "patch": [{ "op": "move", "from": "/nodes/2", "path": "/nodes/1" }], "L": false, "Pkg": false, "D": true, "K": true },
+      { "id": "IE11", "base": "schematic", "edit": "sources order reversed", "patch": [{ "op": "replace", "path": "/nodes/0/contract/retrieve/sources", "value": ["s2", "s1"] }], "L": false, "Pkg": false, "D": true, "K": true },
+      { "id": "IE12", "base": "schematic", "edit": "assertion kinds order reversed", "patch": [{ "op": "replace", "path": "/nodes/0/contract/admissible/assertionKind/in", "value": ["PatientReport", "ClinicianDocumented"] }], "L": false, "Pkg": false, "D": true, "K": true },
+      { "id": "IE13", "base": "schematic", "edit": "all() operands of f.demo status reversed", "patch": [{ "op": "replace", "path": "/nodes/2/status", "value": { "all": [{ "ref": "p.demo" }, { "ref": "applicability" }] } }], "L": false, "Pkg": false, "D": true, "K": true },
+      { "id": "IE14", "base": "schematic", "edit": "empty cites written on f.demo (JSON-only spelling, V-2)", "patch": [{ "op": "add", "path": "/nodes/2/cites", "value": [] }], "L": false, "LN": true, "Pkg": true, "D": true, "K": true },
+      { "id": "IE15", "base": "schematic", "edit": "value-set ID renamed (key and pin)", "patch": [{ "op": "move", "from": "/valueSets/demo-vs~1item-x@1", "path": "/valueSets/demo-vs~1renamed@1" }, { "op": "replace", "path": "/nodes/0/contract/retrieve/valueSet", "value": "demo-vs/renamed@1" }], "L": false, "Pkg": false, "D": false, "K": false },
+      { "id": "IE16", "base": "schematic", "edit": "the one code written twice", "patch": [{ "op": "add", "path": "/valueSets/demo-vs~1item-x@1/expansion/-", "value": { "system": "demo-cs", "code": "item-x" } }], "L": false, "Pkg": false, "D": true, "K": true },
+      { "id": "IE17", "base": "C", "edit": "assessment question wording changed", "patch": [{ "op": "replace", "path": "/nodes/0/assessment/prompt", "value": "Edited question?" }], "L": false, "Pkg": false, "D": true, "K": true, "Desc": false },
+      { "id": "IE18", "base": "C", "edit": "Education action text changed", "patch": [{ "op": "replace", "path": "/nodes/2/action/text", "value": "Edited action text" }], "L": false, "Pkg": false, "D": true, "K": true, "Desc": true },
+      { "id": "IE19", "base": "C", "edit": "query rationale changed", "patch": [{ "op": "replace", "path": "/nodes/0/rationale", "value": "Edited." }], "L": false, "Pkg": true, "D": true, "K": true, "Desc": true }
+    ]
+  },
+
+  "spans": {
+    "about": "Worked source maps. text: exact source text of a single-line span. first: text from the start column to the end of the start line; last: text from column 1 of the end line to the end column.",
+    "schematic": { "file": "N/A-schematic-finding.ppl", "entries": [
+      { "pointer": "", "span": "1:1-58:11", "first": "language ppl-1", "last": "end finding" },
+      { "pointer": "/ppl", "span": "1:1-9:40", "first": "language ppl-1", "last": "  + \"must not be used for patient care.\"" },
+      { "pointer": "/ppl/languageVersion", "span": "1:10-1:14", "text": "ppl-1" },
+      { "pointer": "/ppl/capabilityProfileVersion", "span": "2:14-2:24", "text": "ppl-core-v0" },
+      { "pointer": "/ppl/sourceStatus", "span": "6:3-9:40", "first": "\"Proposed source syntax, not a finalized schema. NONCLINICAL SCHEMATIC COMPANION to \"", "last": "  + \"must not be used for patient care.\"" },
+      { "pointer": "/package", "span": "11:1-14:11", "first": "package schematic.demo-finding", "last": "end package" },
+      { "pointer": "/package/id", "span": "11:9-11:30", "text": "schematic.demo-finding" },
+      { "pointer": "/package/state", "span": "12:9-12:15", "text": "\"Draft\"" },
+      { "pointer": "/package/nonclinical", "span": "13:15-13:17", "text": "yes" },
+      { "pointer": "/valueSets/demo-vs~1item-x@1", "span": "16:1-19:13", "first": "value set demo-vs/item-x@1", "last": "end value set" },
+      { "pointer": "/valueSets/demo-vs~1item-x@1/coveredSystems", "span": "17:23-17:31", "text": "\"demo-cs\"" },
+      { "pointer": "/valueSets/demo-vs~1item-x@1/expansion/0", "span": "18:18-18:40", "text": "\"item-x\" from \"demo-cs\"" },
+      { "pointer": "/valueSets/demo-vs~1item-x@1/expansion/0/code", "span": "18:18-18:25", "text": "\"item-x\"" },
+      { "pointer": "/valueSets/demo-vs~1item-x@1/expansion/0/system", "span": "18:32-18:40", "text": "\"demo-cs\"" },
+      { "pointer": "/applicability", "span": "21:1-26:17", "first": "program scope applicability", "last": "end program scope" },
+      { "pointer": "/applicability/id", "span": "21:15-21:27", "text": "applicability" },
+      { "pointer": "/applicability/kind", "span": "21:1-21:13", "text": "program scope" },
+      { "pointer": "/applicability/expr", "span": "22:14-22:19", "text": "always" },
+      { "pointer": "/applicability/expr/all", "span": "22:14-22:19", "text": "always" },
+      { "pointer": "/applicability/rationale", "span": "24:5-25:52", "first": "\"Schematic assumption, written explicitly: unconditional scope (the empty conjunction \"", "last": "    + \"is True). Not a clinical applicability rule.\"" },
+      { "pointer": "/nodes/0", "span": "28:1-49:18", "first": "evidence query q.demo", "last": "end evidence query" },
+      { "pointer": "/nodes/0/id", "span": "28:16-28:21", "text": "q.demo" },
+      { "pointer": "/nodes/0/kind", "span": "28:1-28:14", "text": "evidence query" },
+      { "pointer": "/nodes/0/subject", "span": "29:3-29:17", "text": "subject patient" },
+      { "pointer": "/nodes/0/output", "span": "30:3-30:30", "text": "result yes, no or unresolved" },
+      { "pointer": "/nodes/0/contract", "span": "31:3-43:42", "first": "records demo-model/DemoAssessment@0.1", "last": "  establishes and refutes must not overlap" },
+      { "pointer": "/nodes/0/contract/retrieve", "span": "31:3-33:39", "first": "records demo-model/DemoAssessment@0.1", "last": "  concept in value set demo-vs/item-x@1" },
+      { "pointer": "/nodes/0/contract/retrieve/type", "span": "31:11-31:39", "text": "demo-model/DemoAssessment@0.1" },
+      { "pointer": "/nodes/0/contract/retrieve/sources", "span": "32:11-32:20", "text": "\"s1\", \"s2\"" },
+      { "pointer": "/nodes/0/contract/retrieve/sources/1", "span": "32:17-32:20", "text": "\"s2\"" },
+      { "pointer": "/nodes/0/contract/retrieve/valueSet", "span": "33:24-33:39", "text": "demo-vs/item-x@1" },
+      { "pointer": "/nodes/0/contract/corrections", "span": "34:3-34:48", "text": "corrections by demo-policy/same-source-amend@1" },
+      { "pointer": "/nodes/0/contract/corrections/authority", "span": "34:18-34:48", "text": "demo-policy/same-source-amend@1" },
+      { "pointer": "/nodes/0/contract/admissible", "span": "35:3-39:11", "first": "admit records only when", "last": "  end admit" },
+      { "pointer": "/nodes/0/contract/admissible/episode", "span": "36:5-36:35", "text": "same episode as this evaluation" },
+      { "pointer": "/nodes/0/contract/admissible/episode/eq/1/ref", "span": "36:5-36:35", "text": "same episode as this evaluation" },
+      { "pointer": "/nodes/0/contract/admissible/encounter", "span": "37:5-37:37", "text": "same encounter as this evaluation" },
+      { "pointer": "/nodes/0/contract/admissible/assertionKind", "span": "38:5-38:63", "text": "assertion kind is one of ClinicianDocumented, PatientReport" },
+      { "pointer": "/nodes/0/contract/admissible/assertionKind/in", "span": "38:30-38:63", "text": "ClinicianDocumented, PatientReport" },
+      { "pointer": "/nodes/0/contract/admissible/assertionKind/in/1", "span": "38:51-38:63", "text": "PatientReport" },
+      { "pointer": "/nodes/0/contract/policy", "span": "40:10-40:30", "text": "explicit-assertion-v0" },
+      { "pointer": "/nodes/0/contract/establishes", "span": "41:20-41:40", "text": "assertion is Affirmed" },
+      { "pointer": "/nodes/0/contract/establishes/eq/0/field/1", "span": "41:20-41:31", "text": "assertion is" },
+      { "pointer": "/nodes/0/contract/establishes/eq/1/enum", "span": "41:33-41:40", "text": "Affirmed" },
+      { "pointer": "/nodes/0/contract/refutes", "span": "42:16-42:34", "text": "assertion is Denied" },
+      { "pointer": "/nodes/0/contract/obligations/0/disjoint/1", "span": "43:3-43:42", "text": "establishes and refutes must not overlap" },
+      { "pointer": "/nodes/0/rationale", "span": "45:5-48:15", "first": "\"The contract of conformance/explicit-assertion-v0/query/q.demo.json, verbatim: \"", "last": "    + \"Denied.\"" },
+      { "pointer": "/nodes/1", "span": "51:1-53:13", "first": "predicate p.demo", "last": "end predicate" },
+      { "pointer": "/nodes/1/expr", "span": "52:14-52:37", "text": "evidence value of q.demo" },
+      { "pointer": "/nodes/1/expr/evidenceValue/ref", "span": "52:32-52:37", "text": "q.demo" },
+      { "pointer": "/nodes/2", "span": "55:1-58:11", "first": "finding f.demo", "last": "end finding" },
+      { "pointer": "/nodes/2/status", "span": "56:15-56:40", "text": "all(applicability, p.demo)" },
+      { "pointer": "/nodes/2/status/all/1/ref", "span": "56:34-56:39", "text": "p.demo" },
+      { "pointer": "/nodes/2/label", "span": "57:9-57:70", "text": "\"Schematic finding: demonstration item affirmed (nonclinical)\"" }
+    ] },
+    "gerd": { "file": "N/B-gerd-dysphagia-holes.ppl", "entries": [
+      { "pointer": "/package/id", "span": "10:9-10:50", "text": "gerd-pregnancy.alarm.progressive-dysphagia" },
+      { "pointer": "/package", "span": "10:1-12:11", "first": "package gerd-pregnancy.alarm.progressive-dysphagia", "last": "end package" },
+      { "pointer": "/references/0", "span": "14:1-20:13", "first": "reference src.gerd.l85-86", "last": "end reference" },
+      { "pointer": "/references/0/id", "span": "14:11-14:25", "text": "src.gerd.l85-86" },
+      { "pointer": "/references/0/kind", "span": "14:1-14:9", "text": "reference" },
+      { "pointer": "/references/0/file", "span": "15:8-15:50", "text": "\"../corpus/GERD-Pregnancy-Care-Pathway.txt\"" },
+      { "pointer": "/references/0/sha256", "span": "16:10-16:75", "text": "\"937859b9b22f672e4d212cdd99b188f1e1d12b6cd4217459155d2c34a8f67032\"" },
+      { "pointer": "/references/0/lines", "span": "17:9-17:16", "text": "85 to 86" },
+      { "pointer": "/references/0/lines/1", "span": "17:15-17:16", "text": "86" },
+      { "pointer": "/references/0/quote/85", "span": "18:3-18:64", "text": "quote line 85 \"ALARM SYMPTOMS REQUIRING IMMEDIATE EVALUATION:\"" },
+      { "pointer": "/references/0/quote/86", "span": "19:3-19:78", "text": "quote line 86 \"• Progressive dysphagia (particularly solids before liquids)\"" },
+      { "pointer": "/applicability", "span": "22:1-28:17", "first": "program scope applicability", "last": "end program scope" },
+      { "pointer": "/applicability/expr", "span": "23:14-27:15", "first": "undecided H-SCOPE", "last": "  end undecided" },
+      { "pointer": "/applicability/expr/hole", "span": "23:14-27:15", "first": "undecided H-SCOPE", "last": "  end undecided" },
+      { "pointer": "/applicability/expr/hole/id", "span": "23:24-23:30", "text": "H-SCOPE" },
+      { "pointer": "/applicability/expr/hole/type", "span": "23:14-27:15", "first": "undecided H-SCOPE", "last": "  end undecided" },
+      { "pointer": "/applicability/expr/hole/explains", "span": "25:7-26:32", "first": "\"Population and encounter scope in which this alarm applies (interpretation draft A1, \"", "last": "      + \"A2; Q14). Not decided.\"" },
+      { "pointer": "/nodes/0", "span": "30:1-40:18", "first": "evidence query q.pd", "last": "end evidence query" },
+      { "pointer": "/nodes/0/contract", "span": "33:12-38:15", "first": "undecided H-EVIDENCE", "last": "  end undecided" },
+      { "pointer": "/nodes/0/contract/hole", "span": "33:12-38:15", "first": "undecided H-EVIDENCE", "last": "  end undecided" },
+      { "pointer": "/nodes/0/contract/hole/id", "span": "33:22-33:31", "text": "H-EVIDENCE" },
+      { "pointer": "/nodes/0/contract/hole/explains", "span": "35:7-37:57", "first": "\"What establishes presence or explicit absence of progressive dysphagia for this \"", "last": "      + \"conflicts resolve (Q1-Q7; A2, A3). Not decided.\"" },
+      { "pointer": "/nodes/0/cites", "span": "39:9-39:23", "text": "src.gerd.l85-86" },
+      { "pointer": "/nodes/0/cites/0", "span": "39:9-39:23", "text": "src.gerd.l85-86" },
+      { "pointer": "/nodes/1", "span": "42:1-45:13", "first": "predicate p.alarm", "last": "end predicate" },
+      { "pointer": "/nodes/1/expr", "span": "43:14-43:35", "text": "evidence value of q.pd" },
+      { "pointer": "/nodes/1/cites/0", "span": "44:9-44:23", "text": "src.gerd.l85-86" },
+      { "pointer": "/nodes/2", "span": "47:1-57:11", "first": "finding f.alarm", "last": "end finding" },
+      { "pointer": "/nodes/2/status", "span": "48:15-48:41", "text": "all(applicability, p.alarm)" },
+      { "pointer": "/nodes/2/label", "span": "49:9-49:68", "text": "\"Progressive dysphagia (particularly solids before liquids)\"" },
+      { "pointer": "/nodes/2/heading", "span": "50:11-50:57", "text": "\"ALARM SYMPTOMS REQUIRING IMMEDIATE EVALUATION\"" },
+      { "pointer": "/nodes/2/urgency", "span": "51:11-55:15", "first": "undecided H-URGENCY", "last": "  end undecided" },
+      { "pointer": "/nodes/2/urgency/hole", "span": "51:11-55:15", "first": "undecided H-URGENCY", "last": "  end undecided" },
+      { "pointer": "/nodes/2/urgency/hole/id", "span": "51:21-51:29", "text": "H-URGENCY" },
+      { "pointer": "/nodes/2/urgency/hole/explains", "span": "53:7-54:71", "first": "\"Display or finalization effect of this finding, and what 'immediate' means (Q11-Q13). \"", "last": "      + \"Not equated with 'urgent' (lines 376, 449; Q12). Not decided.\"" },
+      { "pointer": "/nodes/2/cites/0", "span": "56:9-56:23", "text": "src.gerd.l85-86" }
+    ] },
+    "gerdDiagnostics": {
+      "about": "CP3's three diagnostics re-located through the gerd entries, in presentation order (span start, then compiler order).",
+      "expect": [
+        { "code": "UNRESOLVED_AUTHORING_HOLE", "location": "/applicability/expr/hole", "hole": "H-SCOPE", "span": "23:14-27:15", "mapped": true },
+        { "code": "UNRESOLVED_AUTHORING_HOLE", "location": "/nodes/0/contract/hole", "hole": "H-EVIDENCE", "span": "33:12-38:15", "mapped": true },
+        { "code": "UNRESOLVED_AUTHORING_HOLE", "location": "/nodes/2/urgency/hole", "hole": "H-URGENCY", "span": "51:11-55:15", "mapped": true }
+      ]
+    },
+    "fallback": {
+      "about": "Unmapped-pointer rule on the gerd map (source-map section 5.7). A pointer absent from the map is reported at the nearest enclosing declaration-level block, flagged unmapped; the nearest mapped ancestor is also reported.",
+      "expect": [
+        { "location": "/nodes/2/urgency/hole/cites", "mapped": false, "nearestMappedAncestor": "/nodes/2/urgency/hole", "span": "47:1-57:11" },
+        { "location": "/package/version", "mapped": false, "nearestMappedAncestor": "/package", "span": "10:1-12:11" },
+        { "location": "/nodes/7", "mapped": false, "nearestMappedAncestor": "/nodes", "span": "1:1-57:11" }
+      ]
+    },
+    "positionVariants": {
+      "about": "Byte-level variants of N/A-schematic-finding.ppl, checking the position convention. utf16End is the inclusive end column counted in UTF-16 code units.",
+      "expect": [
+        { "id": "W1", "variant": "one UTF-8 BOM prepended", "pointer": "/package/id", "span": "11:9-11:30", "text": "schematic.demo-finding" },
+        { "id": "W1b", "variant": "one UTF-8 BOM prepended", "pointer": "/ppl/languageVersion", "span": "1:10-1:14", "text": "ppl-1" },
+        { "id": "W2", "variant": "every LF replaced by CRLF", "pointer": "/nodes/2/label", "span": "57:9-57:70", "text": "\"Schematic finding: demonstration item affirmed (nonclinical)\"" },
+        { "id": "W2b", "variant": "every LF replaced by CRLF", "pointer": "/ppl/sourceStatus", "span": "6:3-9:40", "first": "\"Proposed source syntax, not a finalized schema. NONCLINICAL SCHEMATIC COMPANION to \"", "last": "  + \"must not be used for patient care.\"" },
+        { "id": "W3", "variant": "the two spaces before 'label' on line 57 replaced by one TAB", "pointer": "/nodes/2/label", "span": "57:8-57:69", "text": "\"Schematic finding: demonstration item affirmed (nonclinical)\"" },
+        { "id": "W4", "variant": "U+1F600 and a space inserted after the opening quote of the label on line 57 (the lowered label gains the same two characters)", "pointer": "/nodes/2/label", "span": "57:9-57:72", "utf16End": 73, "text": "\"\ud83d\ude00 Schematic finding: demonstration item affirmed (nonclinical)\"" },
+        { "id": "W5", "variant": "on line 32, \"s2\" written as \"\\u{73}2\" (same lowered value \"s2\")", "pointer": "/nodes/0/contract/retrieve/sources/1", "span": "32:17-32:25", "text": "\"\\u{73}2\"" }
+      ]
+    }
+  },
+
+  "negativeControls": [
+    { "id": "NC1", "what": "span check on the schematic entries with every start and end column shifted +1", "expect": "every single-line text check fails (count = number of schematic entries with 'text')" },
+    { "id": "NC2", "what": "gerdDiagnostics with the H-SCOPE and H-URGENCY spans swapped", "expect": "both swapped entries fail the excerpt check ('undecided <hole id>' at the span start)" },
+    { "id": "NC3", "what": "canonical comparison of L/schematic.lowered.json with sources reversed against P/schematic", "expect": "not equal; first difference at /nodes/0/contract/retrieve/sources/0" },
+    { "id": "NC4", "what": "canonical comparison of L/schematic.lowered.json with a trailing space added to the label", "expect": "not equal; first difference at /nodes/2/label" },
+    { "id": "NC5", "what": "L/schematic.lowered.json without /package/nonclinical", "expect": "canonical comparison not equal; normal compiled package canonically EQUAL to the historical one (so package equality alone cannot replace check A)" },
+    { "id": "NC6", "what": "FR5 with prerequisites removed, under the N1 normalization", "expect": "still not equal to the counterpart (N1 never equates a missing group with []); compiling C with /nodes/2/prerequisites removed gives SOURCE_INVALID at /nodes/2" },
+    { "id": "NC7", "what": "L/gerd.lowered.json with the H-URGENCY hole type written as Decision (a lowering that ignored the position)", "expect": "canonical comparison not equal at /nodes/2/urgency/hole/type; normal compilation TYPE_MISMATCH at /nodes/2/urgency/hole, wellFormed false" }
+  ],
+
+  "coverage": { "productions": 41, "expect": "the lowering table (artifact section 3) has exactly one row per production of grammar.ebnf SYNTAX, and no other" },
+
+  "normalization": {
+    "N1": "absent /references == [] ; absent /valueSets == {} ; absent cites (declaration, action, hole) == []. Applied to BOTH sides before RFC 8785 comparison, and only these three. Justified at compile.ts:144-145, 738, 790-792 (the compiled package is identical either way, check C confirms per program)."
+  }
+}
