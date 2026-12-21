@@ -1,0 +1,773 @@
+# AV-A1 — Authoring principles and representative examples
+
+Executor: Claude Opus 5.5 execution session, 2026-12-21, worktree features/feat-ppl-av-a1 (not the reviewer)
+Status: in-review
+Branch: feat/ppl-authoring-validation-workstream
+Base commit: ea30a9c898fb008150186cf14ca594782d7f098d
+Expectations commit: 4e6baef838b31eb41bbc008e438f74be56812fd5
+
+**Every piece of native text in this artifact is illustrative and non-final.** No tool reads it. The grammar is AV-A2a's work and its spelling is the owner's decision (D-AV-02, `open`). A JSON counterpart that compiles shows that the *JSON* is a supported program. It does not show that the text beside it means the same thing.
+
+**Contents:** [Summary](#executive-summary) · [Given → produced](#given--produced) · [Principles](#1-principles) · [Mental model](#2-the-authors-mental-model) · [Examples](#3-representative-examples) · [Fidelity](#4-semantic-fidelity-review) · [Coverage](#5-construct-coverage) · [Design questions](#6-design-questions) · [Readability](#7-what-a-physician-should-eventually-evaluate) · [Limitations](#8-limitations-found) · [Claims and controls](#claims-by-evidence-class) · [Verification](#verification)
+
+## Executive summary
+
+- **14 principles** for native PPL (§ 1), each with a counterexample. For 12 of them the counterexample has a JSON form that the compiler rejects today, and the real diagnostic is shown. Two (readability, author-facing diagnostics) have no compiler diagnostic, and the table says so.
+- **A 21-concept glossary** (§ 2), built around one distinction: an *unfinished rule* is the author's to settle; *missing patient information* is a normal result of a finished rule.
+- **Seven paired examples** (§ 3). Five are byte-for-byte copies of accepted programs. Two are small schematic derivations, needed for constructs the others do not show.
+- **All committed predictions held on the first run:** 4 programs compile, 3 are refused only for their holes and preview correctly, 14 counterexamples are rejected with the predicted code and location, and 4 author mistakes compile silently, as predicted.
+- **No new semantic was needed**, so the stop condition does not apply. The slice did find six places where a mistake or a loss passes the compiler unnoticed (§ 8). The most important is that a Finding that forgets to read `applicability` compiles cleanly.
+- **Nothing is approved here.** D-AV-01 is `proposed` and D-AV-02 is `open`. Recommendations in § 6 are proposals for A2a and A2b.
+
+## Given → produced
+
+- **Given:** the repository at the claim base, AV-A0's inventory, the first-program contract (P1–P8), the Recommendation contract (R1), the R6 and R9 companions and Stage A §§ 2.2–2.3.
+- **Produced:** this file and `AV-A1/examples/` (7 `*.ppl.txt`, 7 `*.json`), plus the AV-A1 tracker row and history.
+- **Not produced:** grammar, reserved words, parser, new capability, test-case format, UI, usability findings.
+
+The candidate texts were drafted with a throwaway script so that spelling stays uniform across examples. The script is not committed and is not a parser or a proposed formatter.
+
+## Authority and decisions
+
+| Relied on | For |
+|---|---|
+| OD-1, OD-2, OD-4, OD-6, OD-9 | Native text for physicians; accepted semantics kept |
+| R-SEM-3, R-SEM-4, R-SEM-5, R-SEM-7, R-SEM-8 | No unsupported construct, no default, located diagnostics, declared version, holes never complete |
+| P1–P8 ([first-program contract](../../first-program-implementation-contract.md) § 9, approved 2026-10-05) | Expressions, `ctx.`, Finding, references, holes, codes, preview |
+| D-R1-1..7 ([R1](../../provider-assessment-loop/artifacts/R1.md)) | Recommendation components, explicit empty groups, applicability binding |
+| D-R7-1..4 (**provisional**, [R7](../../provider-assessment-loop/artifacts/R7.md)) | The episode-only rule in example D |
+
+New decisions proposed: none. D-AV-01 and D-AV-02 are not changed or assumed.
+
+## 1. Principles
+
+"Diagnostic" is what the compiler reports today for the JSON form of the counterexample, in both normal and preview mode. The IDs (N1 …) name the checks in the [script](#verification-script). A location is a JSON Pointer; `""` is the whole program.
+
+### 1.1 Executable meaning is explicit
+
+- **Why it matters to the author.** What the program does is what the page says. Nothing acts on the patient's record that the author cannot point to.
+- **Prevents.** Reading silence as a rule: "no population stated, so it applies to everyone", or "not affirmed, so denied".
+- **Example.** `applicability applicability` / `holds when all()` states unconditional scope on purpose. Refutation is written separately from establishment.
+- **Counterexample.** A program with no applicability. **Diagnostic (N1):** `SOURCE_INVALID` at `""`, *missing required property 'applicability'*, plus `UNDEFINED_REFERENCE` at `/nodes/2/status/all/0/ref`, because the Finding reads it. A second one: `establishes` and `refutes` both on `Affirmed`. **Diagnostic (N1b):** `EXCLUSIVE_BRANCH_OVERLAP` at `/nodes/0/contract/obligations/0`.
+- **Preserves.** P2 (an empty `all` is authored, never a default); evidence-query contract §§ 3.3–3.4 (failing the positive criterion is not a negative).
+
+### 1.2 One way to write each construct
+
+- **Why.** Two authors writing the same rule produce the same text, and a reader learns one form.
+- **Prevents.** Treating a stylistic variant as a different rule, or a different rule as a variant.
+- **Example.** `holds when evidence value of q.demo` is the only way to turn evidence into a yes/no/unknown decision.
+- **Counterexample.** Skipping that step: `status when all(applicability, q.demo)`. **Diagnostic (N2):** `TYPE_MISMATCH` at `/nodes/2/status/all/1`, *all requires Decision operands, found Evidence&lt;Boolean&gt;*.
+- **Limit.** The compiler does not enforce this principle in general. `all(x)` and `x` both compile (X2). A2a decides whether the text offers both ([Q3](#6-design-questions)).
+- **Preserves.** P1.
+
+### 1.3 Declarations have stable, author-chosen IDs
+
+- **Why.** Results, citations and saved questions refer to `q.demo`. The author must find the same rule under the same name next month.
+- **Prevents.** Confusing two rules with one name, and identity that shifts when a rule is moved or its wording edited.
+- **Example.** `predicate p.demo`. Moving it in the file changes nothing.
+- **Counterexample.** Two declarations named `p.demo`. **Diagnostic (N3):** `INVALID_DECLARATION_ID` at `/nodes/1/id` and `/nodes/3/id`.
+- **Limit.** A consistent rename compiles silently (U3). For an evidence query it also changes the Need key, because the key names the query.
+- **Preserves.** P3 (`ctx.` reserved); D-R1-2 (editing text or citations does not change a declaration's identity).
+
+### 1.4 Dependencies are written references, except the one the compiler defines
+
+- **Why.** An author can trace a conclusion to everything it depends on by following names.
+- **Prevents.** Hidden influence, and rules that silently read a misspelt name.
+- **Example.** `status when all(applicability, p.demo)`.
+- **Counterexample.** `status when all(applicability, p.dmeo)`. **Diagnostic (N4):** `UNDEFINED_REFERENCE` at `/nodes/2/status/all/1/ref`.
+- **The exception.** Every Recommendation is bound to the program's applicability by the compiler (D-R1-7). The author does not write it, and candidate text should not pretend they did. **A Finding has no such binding**: its author must write `applicability`, and forgetting it compiles silently (U1). See [L1](#8-limitations-found).
+- **Preserves.** P5; D-R1-7.
+
+### 1.5 Undecided parts are visible, typed holes
+
+- **Why.** The author can save honest work in progress. Anyone can see what is still undecided and what kind of answer is needed.
+- **Prevents.** A blank, a "TODO" or a guess being taken for a rule.
+- **Example.** `holds when undecided H-SCOPE : Decision` with `explains "Population and encounter scope …"`.
+- **Counterexample.** A hole that does not say what is undecided. **Diagnostic (N5):** `SOURCE_INVALID` at `/applicability/expr/hole`, *missing required property 'explains'*.
+- **Preserves.** P6, P8. A program with holes is refused by normal compilation and is always `Blocked` in preview.
+
+### 1.6 No invented clinical defaults
+
+- **Why.** Only the author makes clinical decisions, including the decision that nothing is required.
+- **Prevents.** An omitted exclusion list being read as "nothing excludes this patient".
+- **Example.** `exclusions none` is a statement. `exclusions undecided H-EDU-EXCLUSIONS : Decision` is an open question. They are never interchangeable.
+- **Counterexample.** A Recommendation with no `exclusions` line. **Diagnostic (N6):** `SOURCE_INVALID` at `/nodes/2`, *missing required property 'exclusions'*.
+- **Preserves.** R-SEM-4; D-R1-1; Stage A § 6.2.
+
+### 1.7 Readable without JSON expertise
+
+- **Why.** The author is a physician (OD-2). Brackets and pointers are not part of their reasoning.
+- **Prevents.** Errors of punctuation, and authors who need an intermediary to say what the rule means.
+- **Example.** `record.assertionKind is one of ClinicianDocumented, PatientReport`.
+- **Counterexample.** The same rule as `"assertionKind": {"in": ["ClinicianDocumented", "PatientReport"]}` inside a native file.
+- **Diagnostic.** None. This is a style principle; the JSON is valid today. No usability claim is made: nobody has tested this text (§ 7).
+- **Preserves.** The words still name exactly the authored rule. Readability never removes a mandatory part.
+
+### 1.8 Diagnostics speak the author's language
+
+- **Why.** An author who cannot find the problem cannot fix it, and will ask someone else to (OD-9).
+- **Prevents.** Fixing the wrong line, or treating an unfinished rule as a mistake.
+- **Example (wish, not behavior).** "Line 41, recommendation r.gerd.small-frequent-meals: say which exclusions apply, or write `exclusions none`. [SOURCE_INVALID]"
+- **Counterexample (today's real message, N6).** `SOURCE_INVALID` at `/nodes/2`, *missing required property 'exclusions'*.
+- **Diagnostic.** None can exist: this principle is about the diagnostics themselves. The stable code stays the compared value, and the wording is separate (P7).
+- **Preserves.** P7; R-SEM-5.
+
+### 1.9 The file declares its language and capability versions
+
+- **Why.** A rule keeps the meaning it had when it was written.
+- **Prevents.** An old file being reinterpreted under newer rules.
+- **Example.** `language ppl-1` and `capabilities ppl-core-v0` at the top of every file.
+- **Counterexample.** `language ppl-2`. **Diagnostic (N9):** `SOURCE_INVALID` at `/ppl/languageVersion`, *unsupported language version (ppl-1 only)*.
+- **Preserves.** R-SEM-7. Both versions are part of the query contract digest ([`identity.ts:117-118`](../../../../../../libs/pathway-language/src/identity.ts)).
+
+### 1.10 Unsupported means rejected
+
+- **Why.** The author learns at once that the language cannot say something, and does not find out from a wrong result.
+- **Prevents.** A clause that is accepted and then ignored.
+- **Example.** Alternatives and urgency cannot be authored today, so candidate text has no form for them other than an urgency hole.
+- **Counterexample.** `status when any(applicability, p.demo)`. **Diagnostic (N10):** `UNSUPPORTED_CONSTRUCT` at `/nodes/2/status`. Also `urgency "immediate"`. **Diagnostic (N10b):** `UNSUPPORTED_CONSTRUCT` at `/nodes/2/urgency`, *urgency is supported only as a typed hole*.
+- **Preserves.** R-SEM-3; Stage A § 2.2.
+
+### 1.11 Authored rules are separate from patient data
+
+- **Why.** One program is reviewed once and used for many patients.
+- **Prevents.** A rule tuned to, or containing, one patient's record.
+- **Example.** The query names *kinds* of records. Records, the current episode and the current encounter arrive at evaluation.
+- **Counterexample.** A program that carries a `records` list. **Diagnostic (N11):** `UNKNOWN_EXECUTABLE_PROPERTY` at `/records`.
+- **Preserves.** First-program contract § 6 (compilation versus evaluation); evidence-query contract §§ 1.4–1.6.
+
+### 1.12 Evidence, interpretation, Findings and Recommendations stay separate
+
+- **Why.** "What was documented", "what it means", "what we report" and "what we propose" are four different clinical judgments, reviewed separately.
+- **Prevents.** An action that depends on how a finding is worded, or a finding treated as an order.
+- **Example.** `evidence query` → `predicate` → either `finding` or `recommendation`, each reading the predicate.
+- **Counterexample.** `indicated when f.demo`. **Diagnostic (N12):** `UNSUPPORTED_CONSTRUCT` at `/nodes/5/indication/ref`, *a Finding ('f.demo') is not referenceable in this subset*.
+- **Preserves.** P4; D-R1-2.
+
+### 1.13 Uncertainty has one consistent form
+
+- **Why.** "Unknown" always means unknown, with its reason, wherever it appears.
+- **Prevents.** Missing information becoming "no".
+- **Example.** `holds when evidence value of q.demo` gives true, false, or unknown with a cause. No extra clause exists.
+- **Counterexample.** `holds when evidence value of q.demo, or false if missing`, in JSON `"ifMissing": false` beside `evidenceValue`. **Diagnostic (N13):** `UNKNOWN_EXECUTABLE_PROPERTY` at `/nodes/1/expr/ifMissing`.
+- **Preserves.** Evidence-query contract § 4 (complete coverage with no record is `Unresolved{Missing}`, never false); Kleene `all` (P2).
+
+### 1.14 Sources stay attached
+
+- **Why.** A reviewer can go from a rule to the exact passage it came from.
+- **Prevents.** A rule whose origin cannot be checked, and a citation mistaken for clinical support.
+- **Example.** `evidence reference src.gerd.l85-86` with file, SHA-256, line range and quoted lines; then `cites src.gerd.l85-86`.
+- **Counterexample.** `cites src.gerd.l85-87`, which is not declared. **Diagnostic (N14):** `UNDEFINED_REFERENCE` at `/nodes/0/cites/0`.
+- **Limit.** The compiler checks that a cited reference exists. It does not open the file or compare the quote, and a program with every citation removed compiles silently (U2).
+- **Preserves.** P5 (citations are non-executable); Stage A § 5.
+
+## 2. The author's mental model
+
+### 2.1 How the pieces fit
+
+```text
+ AUTHOR WRITES (once, reviewed)                         ARRIVES AT EVALUATION (per patient)
+ source passage ..cited by.. any declaration            records, current episode and encounter,
+ value set ---> evidence query --> predicate            statements of what each source covered
+                    |                |  |
+   provider assessment (a question)  |  +--> finding          (what the pathway establishes)
+                                     +-----> recommendation   (indication, prerequisites, exclusions, safety)
+ applicability --(written by the author)--> finding
+ applicability --(bound by the compiler)--> recommendation
+```
+
+A program asks *evidence queries* of the record. *Predicates* turn the answers into decisions. *Findings* report what is established, and *Recommendations* propose an action for a clinician to review.
+
+### 2.2 Unfinished rule or missing patient information?
+
+| | Unfinished rule (authoring hole) | Missing patient information |
+|---|---|---|
+| What is unknown | What the author means | What is true of this patient |
+| Who can settle it | The author, by editing the program | New or corrected evidence |
+| When it shows | At compile time, for every patient | At evaluation, for this patient |
+| What the author sees | `UNRESOLVED_AUTHORING_HOLE`; in preview, a marker naming the hole | The program compiles; the result is unknown with a cause, such as `Missing` |
+| Is the program finished | No. It is `Blocked` | Yes. This is a correct result |
+| Can a provider's answer settle it | **Never** | Sometimes, as new evidence that is then evaluated |
+| Example | B: `undecided H-EVIDENCE` | A, evaluated with no matching record |
+
+Both can occur together: a preview can show a marker in one place and `Unknown(Missing)` in another (PPL-08b shows the same with `Conflicting`). A marker is never converted into an unknown, and a hole never generates a question to a provider.
+
+### 2.3 Glossary
+
+"Unavailable" means what happens when the information the concept needs is not there.
+
+| Concept | The author supplies | The engine determines | May refer to | When information is unavailable | Limits today |
+|---|---|---|---|---|---|
+| **Program and package** | Versions, a package ID, a state, an optional nonclinical label | Whether the program compiles, and the dependency order | Everything declared inside it; no other package | Omitted package or version: error | `state`, `nonclinical` and the source status are checked for type only and not carried into the compiled program. Compiling is not clinical approval |
+| **Applicability** | For whom the whole program applies: a decision, or a hole | True, false or unknown for this patient | Predicates | Unknown applicability makes a Finding that reads it unknown, unless another part is already false. A Recommendation becomes unresolved unless something else decides it | Cannot read a query directly. Must be read explicitly by each Finding |
+| **Evidence query** | One yes/no question of the record, and the full contract for answering it | Known true, known false, or unresolved with causes | A value set; the current episode and encounter | Unresolved with its causes. Never false because nothing was found | One answer type (yes/no), one subject (the patient), one policy |
+| **Record model** | The name of a published record type | Which records are well formed | Nothing | A missing field gives `Missing`; a malformed one gives `Invalid` | One fictional model, `demo-model/DemoAssessment@0.1` |
+| **Evidence sources** | The finite list of sources to read | Whether each was completely covered | Source IDs only | A source not covered gives `InsufficientEvidence`; a failed retrieval gives `Unavailable` | IDs are free text. A misspelt source is not detected at compile time |
+| **Value set** | A pinned ID, its codes, and the code systems it covers | Whether a record's code is in the set, by exact match | Nothing | A code from a system not covered gives `Unavailable`, not "no match" | Written out in full in the program. No terminology server, hierarchy or synonyms |
+| **Establishing and refuting evidence** | Two separate criteria: what counts as yes and what counts as no | Which records support, refute or say nothing | The record's `assertion` | A record that meets neither criterion adds nothing | One form: `assertion` equals one of three values. The two may not overlap |
+| **Admissibility** | Which records may count: episode, encounter and kind of assertion | Whether each candidate is admissible | The current episode and encounter | If the only evidence is inadmissible: unresolved with `Inadmissible` | Exactly three rules, all mandatory. No time window |
+| **Episode and encounter scope** | Same episode always; then same encounter, or any encounter | Whether each record matches | `ctx.episode`, `ctx.encounter` | An unknown current encounter leaves a same-encounter query unresolved. An any-encounter query does not read it | Any-encounter scope has no "latest wins": disagreeing visits are `Conflicting` (D-R7-4, provisional) |
+| **Predicate** | A decision over evidence or other predicates | True, false or unknown with causes | Queries (through *evidence value of*), predicates, applicability | Unknown, with the query's causes | `all` only. No authored "any" or "not" |
+| **Finding** | A decision-valued status, a label, optional heading and citations | The status | Predicates and applicability | Unknown status, with causes | Nothing may refer to it. Urgency can only be a hole. It is not an order |
+| **Recommendation** | An action, indication, prerequisites, exclusions, safety and review requirement | One of not applicable, withheld, unresolved, proposed, with a reason | Predicates and applicability | Unresolved, unless a known part already decides | One kind, `Education`, with fixed text. Nothing may refer to it. Always needs clinician review |
+| **Indication** | Who the action is for | The effective indication: applicability **and** the authored part | Predicates and applicability | Unknown indication cannot be proposed | No diagnosis derivation or treatment history (R1-G1), so "first-line" cannot be expressed |
+| **Prerequisites** | What must all hold first, or explicitly none | True only if every one holds; none is true | Same | Unknown never counts as met | A known-false prerequisite gives not applicable |
+| **Exclusions** | What rules the action out, or explicitly none | True if **any one** holds; none is false | Same | Unknown is never treated as cleared | The "any" is built in. The author lists conditions and does not write "any" |
+| **Safety declaration** | One named policy statement, or a hole | Nothing: no check is run | One policy name | Omitted: error | Only `nonclinical-no-safety-checks@0`. It says no checks are declared. It is **not** clearance |
+| **Provider assessment descriptor** | The exact question, and what each answer records | Whether a request may be issued and an answer accepted | Its own query (it is written inside it) | See § 2.4 | One answer type; one code in the value set; `ClinicianDocumented` must be admissible. No holes inside it |
+| **Source reference and citation** | File, digest, lines and quote; then which declarations cite it | That a cited reference exists | Reference IDs | An undeclared citation is an error | Never affects a result. Quote and file are not checked by the compiler |
+| **Authoring hole** | An ID, the expected type, and what is undecided | Which outputs it leaves undetermined | References, as its own citations | Normal compilation refuses; preview marks | Whole positions only: not one item in a list, not inside an assessment |
+| **Patient-level uncertainty** | Nothing | Unknown, with causes: `Missing`, `Conflicting`, `Unavailable`, `Invalid`, `Inadmissible`, `InsufficientEvidence` | — | — | Causes are explanatory. They select no remedy |
+| **Need for additional evidence** | Nothing | For one finished query: none, evidence needed, or deferred because the episode or encounter is unknown | — | Deferred, not guessed | Experimental and per query. None exists for a Recommendation, and nothing tracks a Need to completion |
+
+### 2.4 From an unresolved query to a provider's answer
+
+An unresolved query does **not** automatically become a question. All of these must be true ([B1](../../provider-assessment-loop/artifacts/B1.md) § 3): the program has no holes; someone explicitly selects that query; it is unresolved; its episode, and its encounter if the rule uses one, are known; and the author wrote an assessment for it. Several queries may be unresolved, and none is chosen for the user.
+
+An answer does **not** set a Finding or approve a Recommendation. An accepted answer becomes a new clinician-documented record in the answer source `s-assess`. The whole program is then evaluated again, with the same admissibility, coverage and conflict rules. If the chart says the opposite, the result is `Conflicting`, not the provider's latest word.
+
+## 3. Representative examples
+
+### 3.1 Labels and outcomes
+
+| | Example (text · JSON) | Status label | Source, blob pinned at the claim base | Normal compile: expected = observed | Preview: expected = observed |
+|---|---|---|---|---|---|
+| **A** | [text](AV-A1/examples/A-schematic-finding.ppl.txt) · [json](AV-A1/examples/A-schematic-finding.json) | schematic, nonclinical | [`programs/schematic-demo-finding.ppl.json`](../../programs/schematic-demo-finding.ppl.json) `a468d3f3` | Compiled, 0 diagnostics | 0 markers |
+| **B** | [text](AV-A1/examples/B-gerd-dysphagia-holes.ppl.txt) · [json](AV-A1/examples/B-gerd-dysphagia-holes.json) | source-grounded, incomplete | [`programs/gerd-progressive-dysphagia.ppl.json`](../../programs/gerd-progressive-dysphagia.ppl.json) `306ec75c` | Refused: 3 × `UNRESOLVED_AUTHORING_HOLE`, well formed | 5 markers, 3 holes |
+| **C** | [text](AV-A1/examples/C-gerd-education.ppl.txt) · [json](AV-A1/examples/C-gerd-education.json) | synthetic companion, nonclinical | [`R6/gerd-education.companion.ppl.json`](../../provider-assessment-loop/artifacts/R6/gerd-education.companion.ppl.json) `4220d46f` | Compiled, 0 diagnostics | 0 markers |
+| **D** | [text](AV-A1/examples/D-gerd-education-episode-scope.ppl.txt) · [json](AV-A1/examples/D-gerd-education-episode-scope.json) | synthetic companion, nonclinical | [`R9/gerd-education.episode-only.ppl.json`](../../provider-assessment-loop/artifacts/R9/gerd-education.episode-only.ppl.json) `9f720885` | Compiled, 0 diagnostics | 0 markers |
+| **E** | [text](AV-A1/examples/E-gerd-education-holes.ppl.txt) · [json](AV-A1/examples/E-gerd-education-holes.json) | source-grounded, incomplete | [`R1/gerd-education.sketch.ppl.json`](../../provider-assessment-loop/artifacts/R1/gerd-education.sketch.ppl.json) `9817a3bd` | Refused: 5 × `UNRESOLVED_AUTHORING_HOLE`, well formed | 6 markers, 5 holes |
+| **F** | [text](AV-A1/examples/F-schematic-queries-and-groups.ppl.txt) · [json](AV-A1/examples/F-schematic-queries-and-groups.json) | schematic derivation, nonclinical | [`PPL-07a`](../../programs/examples/PPL-07a.json) `a0c0f86b` plus `r.demo` shaped as in [R1](../../provider-assessment-loop/artifacts/R1.md) § 6.3 | Compiled, 0 diagnostics | 0 markers |
+| **G** | [text](AV-A1/examples/G-schematic-criterion-hole.ppl.txt) · [json](AV-A1/examples/G-schematic-criterion-hole.json) | schematic, nonclinical, incomplete | [`PPL-08a`](../../programs/examples/PPL-08a.json) `f394589d` over A's source | Refused: 1 × `UNRESOLVED_AUTHORING_HOLE`, well formed | 3 markers, 1 hole |
+
+- Every preview is a `PreviewPackage` with publication `Blocked`, including those with no holes.
+- A to E are byte-identical to their sources. G equals the PPL-08a program. F is new: its package ID and source status are relabelled so it cannot be mistaken for PPL-07a.
+- Copies keep the source's relative `file` paths, which resolve from the *original* directory. See [Q6](#6-design-questions).
+- The labels answer gap G08 for these files only. They are descriptions, not a taxonomy or a format.
+
+### 3.2 A — a complete program
+
+**Purpose.** Shows the shortest complete chain: evidence query, predicate, Finding. It has no clinical meaning.
+
+```text
+language ppl-1
+capabilities ppl-core-v0
+source status "…"
+
+package schematic.demo-finding
+  state Draft
+  nonclinical true
+
+value set demo-vs/item-x@1
+  covers code systems demo-cs
+  includes code item-x from demo-cs
+
+applicability applicability
+  holds when all()
+  rationale "…"
+
+evidence query q.demo
+  subject patient
+  output Evidence<Boolean>
+  records demo-model/DemoAssessment@0.1
+  sources s1, s2
+  about value set demo-vs/item-x@1
+  corrections by demo-policy/same-source-amend@1
+  admit only when
+    record.episode is ctx.episode
+    record.encounter is ctx.encounter
+    record.assertionKind is one of ClinicianDocumented, PatientReport
+  policy explicit-assertion-v0
+  establishes when record.assertion is AssertionValue.Affirmed
+  refutes when record.assertion is AssertionValue.Denied
+  require establishes and refutes never overlap
+  rationale "…"
+
+predicate p.demo
+  holds when evidence value of q.demo
+
+finding f.demo
+  status when all(applicability, p.demo)
+  label "Schematic finding: demonstration item affirmed (nonclinical)"
+```
+
+(`"…"` shortens long prose here only. The file has it in full.)
+
+| JSON | Native candidate | Choice made for illustration |
+|---|---|---|
+| `/ppl` | `language`, `capabilities`, `source status` | Three header lines, not one |
+| `/package` | `package <id>` with `state`, `nonclinical` | `true` is written, not implied by the word |
+| `/valueSets/<id>` | `value set <id>`, `covers code systems`, `includes code … from …` | Codes written out in the program |
+| `/applicability` | `applicability <id>`, `holds when` | Repeats the ID, so nothing is defaulted |
+| `/nodes/0/contract/retrieve` | `records`, `sources`, `about value set` | `retrieve` is not a word the author sees |
+| `…/corrections/authority` | `corrections by` | |
+| `…/admissible` | `admit only when` and three lines | `record.` replaces the JSON variable `c` |
+| `…/policy` | `policy` | |
+| `…/establishes`, `…/refutes` | `establishes when`, `refutes when` | `is` for `eq` |
+| `…/obligations` | `require establishes and refutes never overlap` | Kept, though only one value is legal |
+| `/nodes/1/expr` | `holds when evidence value of` | |
+| `/nodes/2/status`, `label` | `status when all(…)`, `label` | |
+
+**Undecided:** whether fixed lines such as `subject patient` may be left out ([Q12](#6-design-questions)); whether `applicability` needs an ID.
+
+### 3.3 B — a source-grounded program with holes
+
+**Purpose.** Shows how an author keeps a real source passage and admits what is not yet decided. No clinical question is answered.
+
+```text
+applicability applicability
+  holds when undecided H-SCOPE : Decision
+    explains "Population and encounter scope in which this alarm applies (…). Not decided."
+
+evidence query q.pd
+  subject patient
+  output Evidence<Boolean>
+  contract undecided H-EVIDENCE : EvidenceSelectionContract<Boolean>
+    explains "What establishes presence or explicit absence of progressive dysphagia for this alarm, …"
+  cites src.gerd.l85-86
+```
+
+| JSON | Native candidate | Choice made for illustration |
+|---|---|---|
+| `/references/0` | `evidence reference <id>`, `file`, `sha256`, `lines 85 to 86`, `quote line 85 "…"` | One line per quoted line, with its number |
+| `…/hole` (id, type, explains) | `undecided <ID> : <type>` then `explains "…"` | The word `undecided`; the type keeps its exact name |
+| `/nodes/0/contract/hole` | `contract undecided …` | `contract` appears only when the whole contract is a hole |
+| `/nodes/2/heading`, `urgency` | `heading "…"`, `urgency undecided …` | Urgency has no other form |
+| `cites` | `cites <id>` | Last line of the declaration |
+
+**Outcome.** Refused at `/applicability/expr/hole`, `/nodes/0/contract/hole` and `/nodes/2/urgency/hole`. In preview: `applicability` [H-SCOPE], `q.pd` and `p.alarm` [H-EVIDENCE], `f.alarm.status` [H-EVIDENCE, H-SCOPE], `f.alarm.urgency` [H-URGENCY]. The label and heading stay visible.
+
+**Undecided:** whether physicians should see type names such as `EvidenceSelectionContract<Boolean>` ([Q7](#6-design-questions)).
+
+### 3.4 C — a complete Education Recommendation
+
+**Purpose.** Shows every Recommendation part, a provider assessment and two citations. Its conditions are trial assumptions listed in [R6/mapping.md](../../provider-assessment-loop/artifacts/R6/mapping.md), not clinical rules.
+
+```text
+recommendation r.gerd.small-frequent-meals
+  action Education
+    text "Eat smaller, more frequent meals (4-6 small meals vs 3 large meals)"
+    cites src.gerd.l104-110
+  indicated when p.gerd.clinician-reported
+  prerequisites none
+  exclusions none
+  safety policy nonclinical-no-safety-checks@0
+  review clinician_required
+```
+
+| JSON | Native candidate | Choice made for illustration |
+|---|---|---|
+| `/nodes/2/action` | `action Education` with `text` and its own `cites` | The action's citation stays separate from the declaration's |
+| `/nodes/2/indication` | `indicated when` | Applicability is not shown, because the compiler adds it (D-R1-7) |
+| `/nodes/2/prerequisites: []`, `exclusions: []` | `none` | An explicit word for an explicit empty list |
+| `/nodes/2/safety/policy`, `review` | `safety policy …`, `review clinician_required` | Exact policy name kept, because it says *no* checks |
+| `/nodes/0/assessment` | `provider assessment` with `prompt`, `answer type`, `answer affirmed means …`, `answer denied means …` | The mapping is written out, though only one is legal |
+
+**Undecided:** how the text shows that applicability also applies ([Q4](#6-design-questions)); how a long prompt is written without changing it ([Q5](#6-design-questions)).
+
+### 3.5 D — episode scope
+
+**Purpose.** Shows the only difference between "this visit" and "any visit in this episode". D's text differs from C's by one rule:
+
+```diff
+-    record.encounter is ctx.encounter
++    record.encounter is not checked (any encounter in the episode)
+```
+
+- **JSON.** `/nodes/0/contract/admissible/encounter` is `{"anyInEpisode": true}`. Everything else, including the package ID, equals C.
+- **Illustrative choice.** "Not checked" is the literal meaning: neither the record's nor the current encounter is read (evidence-query contract § 2.4). The words in brackets are the JSON member's name in English. They are slightly narrower than the rule, because a record with *no* encounter is admitted too.
+- **Kept mismatch.** The prompt still says "In this pregnancy episode **and encounter**", and the rationale says both rules are required. [R9/mapping.md](../../provider-assessment-loop/artifacts/R9/mapping.md) § 2 kept this on purpose, and so does this copy. The compiler does not compare wording with rules ([L5](#8-limitations-found)).
+- **Undecided:** the spelling of the rule. It is provisional (D-R7-1).
+
+### 3.6 E, F and G — constructs the first four do not show
+
+| Example | Why it is needed | Correspondence and choices | Undecided |
+|---|---|---|---|
+| **E** | Holes in every Recommendation component. The accepted source model for C | `indicated when undecided …`, `prerequisites undecided …`, `exclusions undecided …`, `safety undecided … : SafetyRequirement`. Its source status predates implementation and still says "not compilable"; it is kept verbatim although the program now previews | How `none` and `undecided` are kept visually distinct |
+| **F** | Two queries; nonempty prerequisites and exclusions; an indication of `all()` | `prerequisites p.alt`, `exclusions p.demo`. Commas separate several items. The text does not say that *every* prerequisite must hold but *any* exclusion suffices | Whether the text should say so ([Q4](#6-design-questions)) |
+| **G** | One criterion undecided while the rest of the contract is complete; two Findings | `establishes when undecided H-ALT-EST : Decision`. The other lines stay, including the no-overlap line, which cannot be proved until the hole is filled | None beyond Q7 |
+
+F's Recommendation excludes on the same predicate it could be indicated by. It is a compile example with no clinical meaning.
+
+## 4. Semantic fidelity review
+
+**Method.** Each text was compared with its JSON member by member. The script adds a weak mechanical check: every authored value occurs in the text at least as often as in the JSON; prose occurs as a whole quoted string; and the count of `none` equals the count of empty groups. The check does not read position or meaning. Swapping the two criteria in A passes it (control F6), so the manual comparison, and the reviewer's, remain necessary.
+
+| Item | A | B | C | D | E | F | G | Where it could be lost |
+|---|---|---|---|---|---|---|---|---|
+| Package identity | yes | yes | yes | yes | yes | yes | yes | C and D share one package ID, as their sources do |
+| Declaration identity | yes | yes | yes | yes | yes | yes | yes | |
+| Language and capability versions | yes | yes | yes | yes | yes | yes | yes | |
+| Applicability dependencies | written | written | compiler-bound | compiler-bound | compiler-bound | both | written | The text of C to F does not show the binding |
+| Query contract, record type, sources | yes | hole | yes | yes | — | yes | yes | |
+| Pinned value set: ID, codes, covered systems | yes | — | yes | yes | — | yes | yes | `covers code systems` looks optional and is not: it separates "not in the set" from "cannot tell" |
+| Episode and encounter rules | yes | hole | yes | yes, by one line | — | yes | yes | A shorthand such as "this visit" would hide two rules |
+| Assertion kinds | yes | hole | yes | yes | — | yes, differing | yes | |
+| Establishing and refuting criteria | yes | hole | yes | yes | — | yes | one hole | "Refutes otherwise" would be wrong |
+| Recommendation components | — | — | yes | yes | holes | yes | — | |
+| Empty or unresolved groups | — | — | `none` | `none` | `undecided` | listed | — | |
+| Assessment prompt and answers | — | — | verbatim | verbatim | — | — | — | Any reflowed space changes the descriptor digest |
+| Citations | — | yes | yes, two levels | yes | yes | — | — | |
+| Hole ID, type, explanation | — | yes | — | — | yes | — | yes | |
+| Wording and precision | yes | yes | yes | yes | yes | yes | yes | `(4-6 small meals vs 3 large meals)`, bullets and quotation marks kept |
+
+(— means the construct is absent from the source program.)
+
+### 4.1 What the author must write, and what the compiler derives
+
+| Mandatory in the source (an omission is an error) | Mandatory, but only one value is legal today | Derived by the compiler (never written) |
+|---|---|---|
+| Versions; package ID and state; applicability; every ID and kind; sources; value-set ID, codes and covered systems; the encounter rule; assertion kinds; both criteria; Finding status and label; action text; indication; prerequisites; exclusions; hole ID, type and explanation | `language`, `capabilities`; `subject patient`; `output Evidence<Boolean>`; record type; correction authority; policy; episode rule; `disjoint` obligation; `Education`; safety policy; `clinician_required`; `ReportedAssertion` and its two answers | Dependency edges and order; Recommendation → applicability; the effective indication; "every" for prerequisites and "any" for exclusions; markers; digests |
+
+The middle column is where shorthand is tempting. Leaving these lines out would be lossless only while each has one value. When a second value arrives, an omitted line would become a hidden default. The candidates therefore write all of them, at the cost of longer text ([Q12](#6-design-questions)).
+
+### 4.2 Text that affects identity
+
+| Edit | Need key | Contract digest | Descriptor digest |
+|---|---|---|---|
+| Package ID or query ID | changes | same | same |
+| Version, record type, sources, value-set ID, codes or covered systems, any contract rule | changes, through the digest | changes | same |
+| Order of sources, codes or assertion kinds | same | same | same |
+| Prompt wording, including one space | same | same | changes |
+| Label, heading, rationale, citation, declaration order | same | same | same |
+
+Source: [`identity.ts:86-127`](../../../../../../libs/pathway-language/src/identity.ts), B1-P2 and D-R1-2. This was read, not run. No fingerprint exists for the whole program (gap G04), so editing a Recommendation's text changes no digest.
+
+## 5. Construct coverage
+
+Every construct the compiler accepts has a disposition. "Line" is in [`compile.ts`](../../../../../../libs/pathway-language/src/compile/compile.ts) at the claim base. The candidate form is illustrative.
+
+| Construct | Line or contract | Example | JSON location (in that example) | Candidate form | Open question | Owner |
+|---|---|---|---|---|---|---|
+| Language and capability version | 716-723 | all | `/ppl/*Version` | `language`, `capabilities` | Q9 | A2a |
+| Source status | 722 | all | `/ppl/sourceStatus` | `source status "…"` | Q9 | A2a |
+| Package: ID, state, nonclinical | 724-732 | all | `/package` | `package`, `state`, `nonclinical` | Q1 | A2a |
+| Evidence reference | 828-845 | B | `/references/0` | `evidence reference` | Q6 | A2a |
+| Value set | 734-756 | A | `/valueSets/demo-vs~1item-x@1` | `value set` | Q8 | A2a |
+| Applicability | 767-776 | A | `/applicability` | `applicability <id>` | Q2 | A2a |
+| Evidence query: subject, output | 864-872 | A | `/nodes/0` | `subject`, `output` | Q12 | A2a |
+| Record type, sources, value-set pin | 380-396 | A | `/nodes/0/contract/retrieve` | `records`, `sources`, `about value set` | Q8 | A2a |
+| Correction authority | 403 | A | `/nodes/0/contract/corrections` | `corrections by` | Q12 | A2a |
+| Episode rule | 424 | A | `…/admissible/episode` | `record.episode is ctx.episode` | Q10 | A2a |
+| Encounter rule: same encounter | 428 | A | `…/admissible/encounter` | `record.encounter is ctx.encounter` | Q10 | A2a |
+| Encounter rule: any in episode | 428; D-R7-1 | D | `…/admissible/encounter` | `record.encounter is not checked (…)` | Q10 | A2a |
+| Assertion kinds | 434 | A, F | `…/admissible/assertionKind` | `is one of …` | Q10 | A2a |
+| Policy | 409 | A | `…/policy` | `policy` | Q12 | A2a |
+| Establishing and refuting criteria | 304-350 | A | `…/establishes`, `…/refutes` | `establishes when`, `refutes when` | Q3 | A2a |
+| Disjointness obligation | 456-475 | A | `…/obligations` | `require … never overlap` | Q12 | A2a |
+| Provider assessment | 515-585; B1-P1 | C | `/nodes/0/assessment` | `provider assessment` | Q5 | A2a |
+| Several queries | first-program § 8 | F | `/nodes/0`, `/nodes/1` | Repeated declarations | none | A2a |
+| Predicate | 858-863 | A | `/nodes/1` | `predicate`, `holds when` | Q2 | A2a |
+| Expression `ref` | 201-227 | A | `/nodes/2/status/all/0` | The bare ID | Q2 | A2a |
+| Expression `evidenceValue` | 229-241 | A | `/nodes/1/expr` | `evidence value of` | Q3 | A2a |
+| Expression `all`, with operands | 242-258 | A | `/nodes/2/status` | `all(a, b)` | Q3 | A2a |
+| Expression `all`, empty | P2 | A, F | `/applicability/expr` | `all()` | Q3 | A2a |
+| `all` nested, or a predicate reading a predicate | 242-258 | none | — | Same forms | Q3 | A2a |
+| Finding: status, label, heading | 919-939 | A, B | `/nodes/2` | `finding` | Q1 | A2a |
+| Finding: urgency hole | 923-932 | B | `/nodes/2/urgency` | `urgency undecided` | Q7 | A2a |
+| Recommendation: action | 596-618 | C | `/nodes/2/action` | `action Education` | Q1 | A2a |
+| Recommendation: indication | 901 | C, F | `/nodes/2/indication` | `indicated when` | Q4 | A2a |
+| Groups: empty | 622-643 | C | `/nodes/2/exclusions` | `none` | Q4 | A2a |
+| Groups: nonempty | 622-643 | F | `/nodes/5/prerequisites`, `/exclusions` | Comma-separated list | Q4 | A2a |
+| Safety policy, review | 645-660, 905-908 | C | `/nodes/2/safety`, `/review` | `safety policy`, `review` | Q12 | A2a |
+| Hole: applicability | 861 | B, E | `/applicability/expr/hole` | `undecided … : Decision` | Q7 | A2a |
+| Hole: whole contract | 878-882 | B | `/nodes/0/contract/hole` | `contract undecided` | Q7 | A2a |
+| Hole: criterion | 317-320 | G | `/nodes/1/contract/establishes/hole` | `establishes when undecided` | Q7 | A2a |
+| Holes: indication, prerequisites, exclusions, safety | 901-904 | E | `/nodes/0/<part>/hole` | `<part> undecided` | Q7 | A2a |
+| Hole's own `cites` | 162-181 | none (checked by X4) | `…/hole/cites` | `cites` under the hole | Q7 | A2a |
+| `cites` on a declaration or action | 144-160 | B, C | `/nodes/0/cites` | `cites` | Q6 | A2a |
+| Rationale | 857 | A, C | `/applicability/rationale` | `rationale "…"` | Q5 | A2a |
+| Diagnostics and locations | `compile/types.ts:11-30` | N1–N14 | — | Not program text | Q11 | A2b |
+| Normal and preview compilation | 1066-1108 | A–G | — | Requested outside the file | Q11 | A2b |
+| Identity-bearing text | `identity.ts:86-127` | C, D | — | § 4.2 | Q13 | A2b |
+
+**Two constructs have no worked example:** nested `all` (including one predicate reading another) and a hole's own `cites`. No accepted program uses either, and neither needs a new form. **Constructs with no candidate form, because the compiler rejects them:** `any`, `not`, `DerivedValue`, `Choice`, `Need`, `Group`, any action other than Education, urgency values, library calls, and all time or recency rules.
+
+## 6. Design questions
+
+Each recommendation is a **proposal for the owning slice**. None is approved, and none anticipates D-AV-01 or D-AV-02.
+
+| # | Question | Raised by | Proposal for consideration | Owner |
+|---|---|---|---|---|
+| Q1 | **Declaration spelling and boundaries.** What starts and ends a declaration? Is indentation meaningful, or only a layout habit? | All. The candidates only *look* indentation-based | Meaning should not depend on invisible characters. If indentation is not significant, each part needs an unmistakable first word | A2a |
+| Q2 | **Identifiers and references.** Which characters may an ID contain? How is `src.gerd.l85-86` told from a subtraction, or an ID from a keyword? Does applicability need an authored ID? | B (hyphens and dots); A (`applicability applicability`); X3 (another ID compiles) | Keep existing IDs unchanged. Decide the applicability ID explicitly, because a fixed one would reject programs that compile today. Note that the compiler accepts IDs containing spaces | A2a |
+| Q3 | **Expression grouping.** `all(a, b)` or `a and b`? Is `all(a)` allowed as well as `a`? Is `all()` clear to a physician? | A, F, X2 | Function form with parentheses: no precedence rule is needed. If `all()` gets a word such as "always", it must stay an authored statement | A2a |
+| Q4 | **Groups and the applicability binding.** Should the text say that every prerequisite must hold, that any one exclusion suffices, and that applicability also applies? | C, F | Say it in the fixed wording, not in an author-written operator. Show the binding in tooling, or in a fixed phrase that is not a reference | A2a |
+| Q5 | **Strings, quoting and assessment wording.** How is a long prompt or rationale written over several lines? What are the escapes? | C: the prompt is 287 characters on one line, and its spaces affect a digest | Exact strings only, with no silent trimming or reflow. If a multi-line form is offered, define its value to the character | A2a |
+| Q6 | **Citation attachment.** Where does a citation go? What is `file` relative to? Must the author type a 64-character digest? | B, C (the action and the declaration cite separately); copied files whose paths no longer resolve | Keep both citation levels distinct. Fix the path base. Let a tool compute and check the digest, but keep it in the text | A2a |
+| Q7 | **Hole notation.** Is `undecided` clear? Must the author write the type, when the position already fixes it? | B, E, G | Keep the ID and explanation mandatory. If the type may be omitted in text, lowering must fill it from the position and nowhere else, so that a *wrong* type still fails | A2a |
+| Q8 | **Value-set authoring.** Must every code be typed in the program? Is one unquoted token enough for `demo-vs/item-x@1`? | A, C | Keep ID, codes and covered systems visible in the file, since all three are in the contract digest. Import is a separate capability and is not proposed | A2a |
+| Q9 | **Version header.** One line or two? What marks a file as native PPL? Is the source status prose, a comment or a field? | All; gap G09 | Header first, before anything else can be misread. Keep the source status as text, not a comment, or its content is lost | A2a |
+| Q10 | **Scope rules.** Are `record.` and `ctx.` acceptable to a physician? How is "any visit in this episode" worded without promising recency? | A, D | Three separate, always-present lines. Avoid "current" and "latest", which the engine cannot honor | A2a |
+| Q11 | **Diagnostic positions.** Where does an error about something *missing* point? Which span does a pointer to a parent get? How are two diagnostics with one cause shown? | N1 (two diagnostics, one cause; pointer `""`); N6 (`/nodes/2`, not the missing line) | Point a missing part at the declaration's first line and name the part. Keep the code. Never suppress the second diagnostic | A2b |
+| Q12 | **Fixed lines.** May lines with a single legal value be omitted? | A; § 4.1 | Write them all until the owner decides. An omission would need a rule tied to the capability version | A2a, A2b |
+| Q13 | **Preservation of identity-bearing text.** How is it shown that lowering keeps every value in § 4.2? What happens to comments, blank lines and member order? | § 4.2, C and D | Canonical JSON equality with the source, plus digest equality. Comments and layout never reach a digest | A2b |
+
+## 7. What a physician should eventually evaluate
+
+No person has read these texts. No usability result exists, and none is implied. The questions below are for later author slices (AV-C1, AV-D3, AV-D4).
+
+- **Restating.** After reading C, can the author say in their own words who would get the advice, and what would stop it?
+- **Noticing.** Can they find the one difference between C and D, and say what it changes at the next visit?
+- **Unfinished or missing.** Shown B, and separately an unknown result from A, can they say which one is theirs to fix?
+- **None or undecided.** Do they read `exclusions none` as their own statement, not as "nobody has looked"?
+- **Every or any.** Do they correctly predict what two prerequisites do, and what two exclusions do?
+- **Safety wording.** Does `safety policy nonclinical-no-safety-checks@0` read as "no checks were declared", or as "safe"?
+- **Terms.** Which words need explaining: *predicate*, *admit*, *refutes*, *output*, `Evidence<Boolean>`, `ctx`?
+- **Repair.** Given a diagnostic, can they correct the text without help?
+- **Length.** Do the fixed lines help them, or hide the lines that matter?
+
+## 8. Limitations found
+
+No example needed a semantic the evaluator lacks. These are existing behaviors that the examples exposed. **L1 to L6 are observed; none is changed here.**
+
+| # | Limitation | Evidence | Consequence for authors | Suggested owner |
+|---|---|---|---|---|
+| L1 | A Finding that does not read `applicability` compiles with no diagnostic, while a Recommendation is bound automatically | U1; P5; D-R1-7 | Two similar-looking declarations behave differently. An author can report a Finding outside the program's scope without noticing | A2a (wording), C1 (guide). A warning would be a new capability: A6 |
+| L2 | Removing every citation, or the nonclinical label, compiles with no diagnostic | U2, U4 | Compiling the lowered JSON cannot prove that nothing was lost | A2b (equivalence rule) |
+| L3 | `state`, `nonclinical`, `sourceStatus` and rationales are not in the compiled package | `compile/types.ts` (`CompiledProgram`) | Comparing compiled packages would miss their loss. Compare the lowered source | A2b |
+| L4 | An assessment compiles on a query whose sources omit the answer source `s-assess` | X1; [B2b](../../provider-assessment-loop/artifacts/B2b.md) § 1 (answers are written only there) | The author can write a question whose accepted answer lies outside the query's evidence. Read from the contract; the loop was not run | A2a (wording), C1; A6 if a check is wanted |
+| L5 | Wording is never compared with rules | D's prompt says "and encounter"; R9 mapping § 2 | A prompt can promise a scope the rule does not have | C1 (guide) |
+| L6 | Free-text identifiers are not checked against anything | `sources` accepts any distinct strings (`compile.ts:387-391`) | A misspelt source is found only at evaluation, as insufficient evidence | A2a, C1 |
+
+Known limits that the examples inherit: one record model, one policy, one action kind, no clock, no recency (G15); no diagnosis derivation or treatment history (R1-G1), so C's "first-line" stays a quotation; episode-only scope is provisional. The library README still contradicts itself on episode-only support (G10). This artifact follows `:34` and `:377`.
+
+## Claims by evidence class
+
+| Claim | Evidence class (SPEC § 5) | Label | Evidence |
+|---|---|---|---|
+| A, C, D and F compile; B, E and G are refused only for their holes and preview with the expected markers | Compiler observation | [code] | Script, run at the submission tree |
+| N1–N14 give the stated code and location in both modes | Compiler observation | [code] | Script |
+| U1–U4 and X1–X4 are accepted | Compiler observation | [code] | Script |
+| A–E are byte-identical to accepted programs; F and G derive as stated | File comparison | [code] | Script |
+| The candidate texts keep every authored part | Manual comparison plus a weak mechanical check | [proposed] | § 4. **Not** proof of equivalence |
+| Identity table in § 4.2 | Reading of code and contracts, not run | [code], [contract] | `identity.ts:86-127` |
+| The glossary matches accepted semantics | Reading of contracts | [contract] | Evidence-query contract §§ 1–4; first-program contract; R1; B1; R7 |
+| The texts are readable by a physician | None | [unknown] | No human evidence |
+| Principles, forms and recommendations | Proposal | [proposed] | §§ 1, 3, 6 |
+
+## Acceptance accounting
+
+| Case / requirement | Expected | Evidence | Status |
+|---|---|---|---|
+| AVC-P02: only constructs accepted at `ppl-core-v0` | No diagnostic other than expected holes | § 3.1, script | pass |
+| AVC-P02: every example has a compiling JSON counterpart, result recorded | 7 pairs | Script: pairing, normal and preview checks | pass (B, E and G compile in preview, the mode they are labelled for) |
+| AVC-P02: no time, choice, `any`/`not` or second record model | None used | Same; § 5 list of absent forms | pass |
+| R-SEM-4: no default through convenience | Every omission is an error or a hole | §§ 1.1, 1.6, 4.1 | pass for the candidates; A2a must keep it |
+| 14 principles, each with a counterexample | 14 | § 1 | pass: 12 with a real diagnostic, 2 stated as having none |
+| Glossary concepts | 21 | § 2.3 | pass |
+| Coverage disposition for every construct | No row without one | § 5 | pass; two constructs without a worked example are named |
+| Questions assigned to A2a or A2b | 11 assigned topics | § 6, Q1–Q13 | pass |
+
+## Controls and faults
+
+The prompt marks fault injection as not applicable. Seven quick edits, made on a scratch copy, tested whether the script can fail at all.
+
+| Control or fault | Expected observation | Observed | Reverted and re-passed? |
+|---|---|---|---|
+| F1: drop `exclusions none` from C's text | Text check fails | Failed: 1 explicit empty group, not 2 | yes |
+| F2: truncate the value-set pin in A's query | Text check fails | **Passed at first.** A rationale that mentions the pin masked the loss. The check was then changed to count outside quoted prose, and it failed as it should | yes |
+| F3: drop the encounter line from D's text | Text check fails | Failed | yes |
+| F4: change the hole ID in G's JSON | Compile, preview, text and derivation checks fail | 4 failed | yes |
+| F5: drop the exclusion's reference in F's text | Text check fails | Failed | yes |
+| F6: swap both criteria values in A's text | **Not detected**: position is not checked | Passed, as stated in § 4 | yes |
+| F7: write `Denied` in both criteria of A's text | Text check fails | Failed | yes |
+
+## Expected outcomes (committed before execution)
+
+Written before any file under `examples/`, or any counterexample edit, was compiled in this slice.
+
+**What was already known.** AV-A0 observed and recorded the outcomes of the source programs of examples A to E, and `programs/examples/PPL-08a.json` records the expected compile and preview blocks of G. Those rows are regression expectations, not blind predictions. **Fresh predictions** (hand-derived by reading `compile.ts`, not run): example F, every counterexample N1 to N14, and every undetected edit U1 to U4.
+
+| Example | Normal compile | Preview compile |
+|---|---|---|
+| A | Compiled, 0 diagnostics | PreviewPackage, 0 markers, Blocked |
+| B | CompileFailure, wellFormed, 3 × `UNRESOLVED_AUTHORING_HOLE` | PreviewPackage, 5 markers |
+| C, D | Compiled, 0 diagnostics | PreviewPackage, 0 markers |
+| E | CompileFailure, wellFormed, 5 × `UNRESOLVED_AUTHORING_HOLE` | PreviewPackage, 6 markers |
+| F | Compiled, 0 diagnostics, 8 dependency edges | PreviewPackage, 0 markers |
+| G | CompileFailure, wellFormed, 1 × `UNRESOLVED_AUTHORING_HOLE` | PreviewPackage, 3 markers |
+
+The exact pointers, hole IDs, edges, markers and diagnostics are the `EXPECT`, `N` and `SILENT` constants below. Everything in `N` is expected to fail identically in normal and preview mode with `wellFormed: false`. Everything in `SILENT` is expected to compile, which shows a mistake that the language does not catch today.
+
+## Verification
+
+Tools: Node v20.20.0, npm 10.8.2, Python 3.12.3. CI uses Node 22 and 24 (G19).
+
+| Command (from the repository root) | Result |
+|---|---|
+| `npm ci --prefix libs/pathway-language`, then `npm run build --prefix libs/pathway-language` | Both succeeded; outputs untracked |
+| The script below, first run, at `4e6baef` | 47 checks, all passed, exit 0 |
+| The script below, final version | 51 checks, all passed, exit 0 |
+| `python3 docs/superpowers/records/pathway-language/authoring-validation/check-pack.py` | PASS |
+| `… check-pack.py --base ea30a9c898fb008150186cf14ca594782d7f098d` | PASS |
+| `git diff --check`; `bash .github/scripts/ppl-whitespace.sh` | No errors |
+
+**Not run:** the Jest suite, fixture validators and CI (specification-only slice, no code changed); any evaluation of the examples; any parsing of the native text, because no parser exists.
+
+**Changes to the script after the expectations commit.** The expectation constants (`EXPECT`, `N`, `SILENT`) are unchanged. Two things changed after the first run had passed: the text check was strengthened (control F2), and four exploratory checks were added (X1–X4). The exploratory checks are observations, not predictions.
+
+## Verification script
+
+From the repository root, with `libs/pathway-language` built:
+
+```bash
+awk '/^```js av-a1-verify/{f=1;next} /^```/{f=0} f' docs/superpowers/records/pathway-language/authoring-validation/artifacts/AV-A1.md | node -
+```
+
+```js av-a1-verify
+// Run from the repository root of any checkout that has libs/pathway-language built.
+const fs = require('fs'), path = require('path'), assert = require('assert');
+const root = process.cwd();
+const { experimentalCompile, experimentalCompilePreview } = require(path.join(root, 'libs/pathway-language/dist/index.js'));
+const PL = path.join(root, 'docs/superpowers/records/pathway-language');
+const EX = path.join(PL, 'authoring-validation/artifacts/AV-A1/examples');
+const read = (p) => fs.readFileSync(p, 'utf8'), json = (p) => JSON.parse(read(p));
+const S = 'schematic', APP = 'applicability', Q = 'q.gerd.clinician-reported', PR = 'p.gerd.clinician-reported', R = 'r.gerd.small-frequent-meals';
+const PAL = 'provider-assessment-loop/artifacts/';
+// EXPECTATIONS (hand-written; committed before the first compile of these files).
+// holes: [id, pointer]. edges: reader>read. markers: output:[holes]. src: byte-identical source.
+const EDU = [`${PR}>${Q}`, `${R}>${APP}`, `${R}>${PR}`];
+const ALL5 = 'H-EDU-EXCLUSIONS,H-EDU-INDICATION,H-EDU-PREREQUISITES,H-EDU-SAFETY,H-SCOPE';
+const EXPECT = {
+  'A-schematic-finding': { src: 'programs/schematic-demo-finding.ppl.json', holes: [], edges: ['f.demo>applicability', 'f.demo>p.demo', 'p.demo>q.demo'], markers: [] },
+  'B-gerd-dysphagia-holes': { src: 'programs/gerd-progressive-dysphagia.ppl.json',
+    holes: [['H-SCOPE', '/applicability/expr/hole'], ['H-EVIDENCE', '/nodes/0/contract/hole'], ['H-URGENCY', '/nodes/2/urgency/hole']],
+    edges: ['f.alarm>applicability', 'f.alarm>p.alarm', 'p.alarm>q.pd'],
+    markers: ['applicability:H-SCOPE', 'f.alarm.status:H-EVIDENCE,H-SCOPE', 'f.alarm.urgency:H-URGENCY', 'p.alarm:H-EVIDENCE', 'q.pd:H-EVIDENCE'] },
+  'C-gerd-education': { src: PAL + 'R6/gerd-education.companion.ppl.json', holes: [], edges: EDU, markers: [] },
+  'D-gerd-education-episode-scope': { src: PAL + 'R9/gerd-education.episode-only.ppl.json', holes: [], edges: EDU, markers: [] },
+  'E-gerd-education-holes': { src: PAL + 'R1/gerd-education.sketch.ppl.json',
+    holes: [['H-SCOPE', '/applicability/expr/hole'], ['H-EDU-INDICATION', '/nodes/0/indication/hole'], ['H-EDU-PREREQUISITES', '/nodes/0/prerequisites/hole'], ['H-EDU-EXCLUSIONS', '/nodes/0/exclusions/hole'], ['H-EDU-SAFETY', '/nodes/0/safety/hole']],
+    edges: [`${R}>${APP}`],
+    markers: ['applicability:H-SCOPE', `${R}.indication:H-EDU-INDICATION,H-SCOPE`, `${R}.prerequisites:H-EDU-PREREQUISITES`, `${R}.exclusions:H-EDU-EXCLUSIONS`,
+      `${R}.baseEligibility:H-EDU-EXCLUSIONS,H-EDU-INDICATION,H-EDU-PREREQUISITES,H-SCOPE`, `${R}.disposition:${ALL5}`] },
+  'F-schematic-queries-and-groups': { holes: [], markers: [],
+    edges: ['f.demo>applicability', 'f.demo>p.alt', 'f.demo>p.demo', 'p.alt>q.alt', 'p.demo>q.demo', 'r.demo>applicability', 'r.demo>p.alt', 'r.demo>p.demo'] },
+  'G-schematic-criterion-hole': { holes: [['H-ALT-EST', '/nodes/1/contract/establishes/hole']],
+    edges: ['f.both>applicability', 'f.both>p.alt', 'f.both>p.demo', 'f.demo>applicability', 'f.demo>p.demo', 'p.alt>q.alt', 'p.demo>q.demo'],
+    markers: ['f.both.status:H-ALT-EST', 'p.alt:H-ALT-EST', 'q.alt:H-ALT-EST'] },
+};
+// Counterexamples: [id, base example, edit, expected diagnostics "CODE pointer"]. Same result expected in both modes.
+const N = [
+  ['N1', 'A', (d) => { delete d.applicability; }, ['SOURCE_INVALID ', 'UNDEFINED_REFERENCE /nodes/2/status/all/0/ref']],
+  ['N1b', 'A', (d) => { d.nodes[0].contract.refutes.eq[1].enum = 'AssertionValue.Affirmed'; }, ['EXCLUSIVE_BRANCH_OVERLAP /nodes/0/contract/obligations/0']],
+  ['N2', 'A', (d) => { d.nodes[2].status.all[1] = { ref: 'q.demo' }; }, ['TYPE_MISMATCH /nodes/2/status/all/1']],
+  ['N3', 'A', (d) => { d.nodes.push(structuredClone(d.nodes[1])); }, ['INVALID_DECLARATION_ID /nodes/1/id', 'INVALID_DECLARATION_ID /nodes/3/id']],
+  ['N4', 'A', (d) => { d.nodes[2].status.all[1].ref = 'p.dmeo'; }, ['UNDEFINED_REFERENCE /nodes/2/status/all/1/ref']],
+  ['N5', 'B', (d) => { delete d.applicability.expr.hole.explains; }, ['SOURCE_INVALID /applicability/expr/hole']],
+  ['N6', 'C', (d) => { delete d.nodes[2].exclusions; }, ['SOURCE_INVALID /nodes/2']],
+  ['N9', 'A', (d) => { d.ppl.languageVersion = 'ppl-2'; }, ['SOURCE_INVALID /ppl/languageVersion']],
+  ['N10', 'A', (d) => { d.nodes[2].status = { any: d.nodes[2].status.all }; }, ['UNSUPPORTED_CONSTRUCT /nodes/2/status']],
+  ['N10b', 'A', (d) => { d.nodes[2].urgency = 'immediate'; }, ['UNSUPPORTED_CONSTRUCT /nodes/2/urgency']],
+  ['N11', 'A', (d) => { d.records = [{ patient: 'fictional P1', assertion: 'Affirmed' }]; }, ['UNKNOWN_EXECUTABLE_PROPERTY /records']],
+  ['N12', 'F', (d) => { d.nodes[5].indication = { ref: 'f.demo' }; }, ['UNSUPPORTED_CONSTRUCT /nodes/5/indication/ref']],
+  ['N13', 'A', (d) => { d.nodes[1].expr.ifMissing = false; }, ['UNKNOWN_EXECUTABLE_PROPERTY /nodes/1/expr/ifMissing']],
+  ['N14', 'B', (d) => { d.nodes[0].cites = ['src.gerd.l85-87']; }, ['UNDEFINED_REFERENCE /nodes/0/cites/0']],
+];
+// Edits the compiler does NOT catch: a clean compile is the expected (and instructive) result.
+const SILENT = [
+  ['U1', 'A', 'a Finding that does not read applicability', (d) => { d.nodes[2].status = { ref: 'p.demo' }; }],
+  ['U2', 'C', 'every citation and reference removed', (d) => { delete d.references; for (const n of d.nodes) { delete n.cites; if (n.action) delete n.action.cites; } }],
+  ['U3', 'A', 'a declaration renamed consistently', (d) => { d.nodes[1].id = 'p.other'; d.nodes[2].status.all[1].ref = 'p.other'; }],
+  ['U4', 'C', 'the nonclinical label removed', (d) => { delete d.package.nonclinical; }],
+];
+let bad = 0;
+const check = (name, f) => { try { const note = f(); console.log(`ok   ${name}${note ? '  ' + note : ''}`); } catch (e) { bad++; console.log(`FAIL ${name}\n     ${String(e.message).split('\n').slice(0, 12).join('\n     ')}`); } };
+const sorted = (a) => [...a].sort();
+const diags = (r) => sorted(r.diagnostics.map((x) => `${x.code} ${x.location}`));
+const edges = (r) => sorted(r.dependencyEdges.map((e) => `${e.reader}>${e.read}`));
+const file = (l) => Object.keys(EXPECT).find((k) => k.startsWith(l + '-'));
+
+check('pairing: 7 names, each with .json and .ppl.txt, nothing else', () => {
+  assert.deepStrictEqual(fs.readdirSync(EX).sort(), Object.keys(EXPECT).flatMap((k) => [`${k}.json`, `${k}.ppl.txt`]).sort());
+});
+for (const [name, x] of Object.entries(EXPECT)) {
+  const src = json(path.join(EX, name + '.json'));
+  if (x.src) check(`${name}: byte-identical to ${x.src}`, () => assert.ok(fs.readFileSync(path.join(EX, name + '.json')).equals(fs.readFileSync(path.join(PL, x.src)))));
+  check(`${name}: normal compile`, () => {
+    const r = experimentalCompile(src);
+    assert.deepStrictEqual(diags(r), sorted(x.holes.map(([, p]) => `UNRESOLVED_AUTHORING_HOLE ${p}`)));
+    assert.deepStrictEqual(sorted(r.diagnostics.map((d) => d.hole)), sorted(x.holes.map(([h]) => h)));
+    assert.strictEqual(r.outcome, x.holes.length ? 'CompileFailure' : 'Compiled');
+    assert.strictEqual(r.wellFormed, true);
+    assert.deepStrictEqual(edges(r.package ?? r), sorted(x.edges));
+    return `${r.outcome}, ${r.diagnostics.length} diagnostic(s), wellFormed ${r.wellFormed}`;
+  });
+  check(`${name}: preview compile`, () => {
+    const r = experimentalCompilePreview(src);
+    assert.strictEqual(r.outcome, 'PreviewPackage');
+    assert.strictEqual(r.package.publication, 'Blocked');
+    assert.deepStrictEqual(sorted(r.package.markers.map((m) => `${m.output}:${sorted(m.holes)}`)), sorted(x.markers));
+    // The authored hole text survives: ID, type and explanation.
+    const authored = []; JSON.stringify(src, (k, v) => { if (k === 'hole') authored.push(`${v.id}|${v.type}|${v.explains}`); return v; });
+    assert.deepStrictEqual(sorted(r.package.holes.map((h) => `${h.id}|${h.type}|${h.explains}`)), sorted(authored));
+    return `${r.outcome}, ${r.package.markers.length} marker(s), ${r.package.holes.length} hole(s), publication ${r.package.publication}`;
+  });
+  // Weak information-loss check: each authored value occurs in the text at least as often as in the JSON.
+  // Prose must occur as a whole quoted string; everything else is counted outside quoted strings, so a
+  // rationale that happens to mention an identifier cannot mask its loss.
+  // It does not check position or meaning, and it is not a parser.
+  check(`${name}: every authored value appears in the candidate text`, () => {
+    const text = read(path.join(EX, name + '.ppl.txt')).split('\n').filter((l) => !l.startsWith('--')).join('\n');
+    const bare = text.replace(/"(?:\\.|[^"\\])*"/g, '""'), PROSE = ['sourceStatus', 'rationale', 'explains', 'prompt', 'label', 'heading', 'text', 'file', 'quote'];
+    const need = new Map(); let none = 0;
+    const want = (s) => need.set(s, (need.get(s) ?? 0) + 1);
+    (function walk(v, k) {
+      if (Array.isArray(v)) { if (k === 'field') return want('record.' + v[1]); if (k === 'prerequisites' || k === 'exclusions') none += v.length === 0; v.forEach((e) => walk(e, k)); }
+      else if (v && typeof v === 'object') for (const [kk, e] of Object.entries(v)) { if (k === 'quote') { want('quote line ' + kk); walk(e, k); continue; } if (k === 'valueSets') want(kk); if (k === 'answers') want('answer ' + kk); walk(e, kk); }
+      else if (k === 'anyInEpisode') want('record.encounter is not checked');
+      else if (k === 'kind') want({ Predicate: '\npredicate |\napplicability ', EvidenceQuery: '\nevidence query ', Finding: '\nfinding ', Recommendation: '\nrecommendation ', EvidenceReference: '\nevidence reference ', Education: 'action Education' }[v]);
+      else if (PROSE.includes(k)) want(`"${String(v).replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`);
+      else want(String(v));
+    })(src, '');
+    const count = (s) => s.split('|\n').reduce((t, one, i) => t + bare.split(i ? '\n' + one : one).length - 1, 0);
+    for (const [s, n] of need) { const c = s.startsWith('\n') ? count(s) : (s.startsWith('"') ? text : bare).split(s).length - 1; assert.ok(c >= n, `${JSON.stringify(s)}: ${n} in JSON, ${c} in text`); }
+    assert.strictEqual((text.match(/^  (prerequisites|exclusions) none$/gm) ?? []).length, none, 'explicit empty groups');
+    return `${need.size} distinct values, ${none} explicit empty group(s)`;
+  });
+}
+check('F is PPL-07a plus r.demo, relabelled', () => {
+  const d = json(path.join(EX, file('F') + '.json')), base = json(path.join(PL, EXPECT[file('A')].src));
+  base.nodes = json(path.join(PL, 'programs/examples/PPL-07a.json')).program.patch[0].value;
+  assert.deepStrictEqual(d.nodes.slice(0, 5), base.nodes);
+  assert.deepStrictEqual({ ...d, nodes: 0, package: { ...d.package, id: 0 }, ppl: { ...d.ppl, sourceStatus: 0 } }, { ...base, nodes: 0, package: { ...base.package, id: 0 }, ppl: { ...base.ppl, sourceStatus: 0 } });
+});
+check('G is the PPL-08a program exactly', () => {
+  const base = json(path.join(PL, EXPECT[file('A')].src));
+  base.nodes = json(path.join(PL, 'programs/examples/PPL-08a.json')).program.patch[0].value;
+  assert.deepStrictEqual(json(path.join(EX, file('G') + '.json')), base);
+});
+for (const [id, l, edit, want] of N) check(`${id} (on ${l}): rejected`, () => {
+  const d = json(path.join(EX, file(l) + '.json')); edit(d);
+  for (const f of [experimentalCompile, experimentalCompilePreview]) { const r = f(d); assert.strictEqual(r.outcome, 'CompileFailure'); assert.strictEqual(r.wellFormed, false); assert.deepStrictEqual(diags(r), sorted(want)); }
+  return experimentalCompile(d).diagnostics.map((x) => `${x.code} at ${JSON.stringify(x.location)}: ${x.message}`).join(' | ');
+});
+for (const [id, l, what, edit] of SILENT) check(`${id} (on ${l}): ${what}: compiles with no diagnostic`, () => {
+  const d = json(path.join(EX, file(l) + '.json')); edit(d);
+  assert.strictEqual(experimentalCompile(d).outcome, 'Compiled');
+});
+// EXPLORATORY, added after the committed expectations and the first run: not predictions.
+const X = [
+  ['X1', 'A', 'an assessment on a query whose sources omit s-assess compiles', (d) => { d.nodes[0].assessment = json(path.join(EX, file('C') + '.json')).nodes[0].assessment; }],
+  ['X2', 'A', 'all(one operand) and the bare operand both compile: two spellings of one rule', (d) => { d.nodes[1].expr = { all: [d.nodes[1].expr] }; }],
+  ['X3', 'A', 'applicability may carry another ID', (d) => { d.applicability.id = 'scope'; d.nodes[2].status.all[0].ref = 'scope'; }],
+];
+for (const [id, l, what, edit] of X) check(`${id} (on ${l}): ${what}`, () => {
+  const d = json(path.join(EX, file(l) + '.json')); edit(d);
+  assert.strictEqual(experimentalCompile(d).outcome, 'Compiled');
+});
+check('X4 (on B): a hole may carry its own cites', () => {
+  const d = json(path.join(EX, file('B') + '.json')); d.nodes[0].contract.hole.cites = ['src.gerd.l85-86'];
+  assert.deepStrictEqual(experimentalCompilePreview(d).package.holes.find((h) => h.id === 'H-EVIDENCE').cites, ['src.gerd.l85-86']);
+});
+console.log(bad ? `${bad} check(s) FAILED` : 'all checks passed');
+process.exitCode = bad ? 1 : 0;
+```
+
+## Remaining work and handoff
+
+- **Gaps in this slice:** none known. The candidate texts are untested with people and unproven as equivalent, by design.
+- **Open decisions:** D-AV-01 (`proposed`) and D-AV-02 (`open`), unchanged.
+- **For the reviewer to challenge:** whether examples F and G are necessary; whether `record.encounter is not checked` is the honest wording; whether the applicability asymmetry (L1) belongs in A2a, C1 or A6; whether writing every fixed line (Q12) is right for a physician; the manual fidelity table in § 4.
+- **Next action:** `REVIEW AV-A1`, by a different session. AV-A2a stays queued until AV-A1 is accepted.

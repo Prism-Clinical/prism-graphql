@@ -41,7 +41,7 @@ OD-7 is direction, not authorization: no slice here acts on it.
 | D-AV-02 | Author-facing syntax, reserved words and language-version header | open | Owner | AV-A2a | accept: AV-B1a; start: AV-B1b, AV-B1c, AV-C1 |
 | D-AV-03 | Case, prediction and binding formats | proposed | Owner | AV-A3 | start: AV-B5 |
 | D-AV-04 | Execution boundary for the testing page | proposed | Owner | AV-A5a | start: AV-C2a |
-| D-AV-05 | Access control and exposure of the testing page | open | Owner | AV-A5a | start: AV-C2b; accept: AV-C5 |
+| D-AV-05 | Access control and exposure of the testing page | proposed | Owner | AV-A5a | start: AV-C2b; accept: AV-C5 |
 | D-AV-06 | Retention of submissions and reports | open | Owner | AV-A5b | accept: AV-C4 |
 | D-AV-07 | Trial participants, second reviewer and unseen-plan selection | open | Owner | AV-D1 | start: AV-D2 |
 | D-AV-08 | Comparison policy v1 | proposed | Owner | AV-A4 | start: AV-B7 |
@@ -110,3 +110,7 @@ Append dated entries. Never edit an earlier one.
 
 - 2026-12-20: OD-1…OD-10 recorded as approved owner direction. D-AV-01…10 recorded as `proposed` or `open`. None approved.
 - 2026-12-20: Planning Repair 1 (review da8ada12). D-AV-02 gates changed to `accept: AV-B1a; start: AV-B1b, AV-B1c, AV-C1` (O1); D-AV-03 renamed "Case, prediction and binding formats" with logical guarantees fixed in SPEC (F1). No status changed; nothing approved.
+- 2026-12-21: AV-A5a evaluated D-AV-04 and D-AV-05 ([artifact § 9](artifacts/AV-A5a.md#9-decision-proposals)). Both are `proposed`; neither is approved. Each can be approved, changed or rejected without the other.
+  - **D-AV-04 (stays `proposed`; new proposal text, for the owner).** Server actions in the existing admin dashboard, using a version-pinned package of `libs/pathway-language` built from one recorded commit, execute each program in a separate short-lived process that receives only the program, the synthetic cases and the execution configuration. pathway-service, the gateway and the database are not involved. This replaces the GraphQL operations in the earlier D-AV-04 text above as the recommendation; those remain a recorded alternative (option A), with a separate service (C) and a CLI plus static viewer (D). Known gap: no hard network block and an incomplete memory limit for the executor.
+  - **D-AV-05 (`open` → `proposed`).** For the initial author trial: local only, on one prepared non-live machine, bound to loopback, off by default, under conditions P1–P7 of artifact § 6.2. Alternatives: a verified network restriction on a non-live host; waiting for verified application authentication. Any wider access needs a new owner decision and, separately, deployment authorization.
+  - Gates are unchanged: D-AV-04 `start: AV-C2a`; D-AV-05 `start: AV-C2b`, `accept: AV-C5`.

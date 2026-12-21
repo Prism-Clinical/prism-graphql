@@ -1,0 +1,272 @@
+{
+  "ppl": {
+    "languageVersion": "ppl-1",
+    "capabilityProfileVersion": "ppl-core-v0",
+    "sourceStatus": "AV-A1 NONCLINICAL SCHEMATIC DERIVATION, for construct coverage only. The two-query schematic program of PPL-07a plus one fixed Education Recommendation shaped like r.demo in R1 section 6.3, with one prerequisite and one exclusion. It encodes no clinical meaning and must not be used for patient care."
+  },
+  "package": {
+    "id": "schematic.av-a1.groups",
+    "state": "Draft",
+    "nonclinical": true
+  },
+  "valueSets": {
+    "demo-vs/item-x@1": {
+      "expansion": [
+        {
+          "system": "demo-cs",
+          "code": "item-x"
+        }
+      ],
+      "coveredSystems": [
+        "demo-cs"
+      ]
+    }
+  },
+  "applicability": {
+    "id": "applicability",
+    "kind": "Predicate",
+    "expr": {
+      "all": []
+    },
+    "rationale": "Schematic assumption, written explicitly: unconditional scope (the empty conjunction is True). Not a clinical applicability rule."
+  },
+  "nodes": [
+    {
+      "id": "q.demo",
+      "kind": "EvidenceQuery",
+      "subject": "patient",
+      "output": "Evidence<Boolean>",
+      "contract": {
+        "retrieve": {
+          "type": "demo-model/DemoAssessment@0.1",
+          "sources": [
+            "s1",
+            "s2"
+          ],
+          "valueSet": "demo-vs/item-x@1"
+        },
+        "corrections": {
+          "authority": "demo-policy/same-source-amend@1"
+        },
+        "admissible": {
+          "episode": {
+            "eq": [
+              {
+                "field": [
+                  "c",
+                  "episode"
+                ]
+              },
+              {
+                "ref": "ctx.episode"
+              }
+            ]
+          },
+          "encounter": {
+            "eq": [
+              {
+                "field": [
+                  "c",
+                  "encounter"
+                ]
+              },
+              {
+                "ref": "ctx.encounter"
+              }
+            ]
+          },
+          "assertionKind": {
+            "in": [
+              "ClinicianDocumented",
+              "PatientReport"
+            ]
+          }
+        },
+        "policy": "explicit-assertion-v0",
+        "establishes": {
+          "eq": [
+            {
+              "field": [
+                "c",
+                "assertion"
+              ]
+            },
+            {
+              "enum": "AssertionValue.Affirmed"
+            }
+          ]
+        },
+        "refutes": {
+          "eq": [
+            {
+              "field": [
+                "c",
+                "assertion"
+              ]
+            },
+            {
+              "enum": "AssertionValue.Denied"
+            }
+          ]
+        },
+        "obligations": [
+          {
+            "disjoint": [
+              "establishes",
+              "refutes"
+            ]
+          }
+        ]
+      },
+      "rationale": "The contract of conformance/explicit-assertion-v0/query/q.demo.json, verbatim: fictional DemoAssessment records, value set demo-vs/item-x@1, policy explicit-assertion-v0, establishes = assertion == Affirmed, refutes = assertion == Denied."
+    },
+    {
+      "id": "q.alt",
+      "kind": "EvidenceQuery",
+      "subject": "patient",
+      "output": "Evidence<Boolean>",
+      "contract": {
+        "retrieve": {
+          "type": "demo-model/DemoAssessment@0.1",
+          "sources": [
+            "s1"
+          ],
+          "valueSet": "demo-vs/item-x@1"
+        },
+        "corrections": {
+          "authority": "demo-policy/same-source-amend@1"
+        },
+        "admissible": {
+          "episode": {
+            "eq": [
+              {
+                "field": [
+                  "c",
+                  "episode"
+                ]
+              },
+              {
+                "ref": "ctx.episode"
+              }
+            ]
+          },
+          "encounter": {
+            "eq": [
+              {
+                "field": [
+                  "c",
+                  "encounter"
+                ]
+              },
+              {
+                "ref": "ctx.encounter"
+              }
+            ]
+          },
+          "assertionKind": {
+            "in": [
+              "ClinicianDocumented"
+            ]
+          }
+        },
+        "policy": "explicit-assertion-v0",
+        "establishes": {
+          "eq": [
+            {
+              "field": [
+                "c",
+                "assertion"
+              ]
+            },
+            {
+              "enum": "AssertionValue.Affirmed"
+            }
+          ]
+        },
+        "refutes": {
+          "eq": [
+            {
+              "field": [
+                "c",
+                "assertion"
+              ]
+            },
+            {
+              "enum": "AssertionValue.Denied"
+            }
+          ]
+        },
+        "obligations": [
+          {
+            "disjoint": [
+              "establishes",
+              "refutes"
+            ]
+          }
+        ]
+      },
+      "rationale": "Schematic second query (nonclinical): the q.demo contract with sources [s1] only and assertionKind in [ClinicianDocumented] only; same value-set pin, correction authority and criteria."
+    },
+    {
+      "id": "p.demo",
+      "kind": "Predicate",
+      "expr": {
+        "evidenceValue": {
+          "ref": "q.demo"
+        }
+      }
+    },
+    {
+      "id": "p.alt",
+      "kind": "Predicate",
+      "expr": {
+        "evidenceValue": {
+          "ref": "q.alt"
+        }
+      }
+    },
+    {
+      "id": "f.demo",
+      "kind": "Finding",
+      "status": {
+        "all": [
+          {
+            "ref": "applicability"
+          },
+          {
+            "ref": "p.demo"
+          },
+          {
+            "ref": "p.alt"
+          }
+        ]
+      },
+      "label": "Schematic finding: demonstration item affirmed (nonclinical)"
+    },
+    {
+      "id": "r.demo",
+      "kind": "Recommendation",
+      "action": {
+        "kind": "Education",
+        "text": "Synthetic education action: NOT clinical advice"
+      },
+      "indication": {
+        "all": []
+      },
+      "prerequisites": [
+        {
+          "ref": "p.alt"
+        }
+      ],
+      "exclusions": [
+        {
+          "ref": "p.demo"
+        }
+      ],
+      "safety": {
+        "policy": "nonclinical-no-safety-checks@0"
+      },
+      "review": "clinician_required"
+    }
+  ]
+}
