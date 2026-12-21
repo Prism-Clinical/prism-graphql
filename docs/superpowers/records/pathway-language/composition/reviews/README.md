@@ -71,3 +71,5 @@ Independent review records under [REVIEW.md](../REVIEW.md): `PLAN.md` for the pl
 [K1b PLAN repair 5 re-review](K1b/PLAN.md) — 2026-12-21, changes-requested at 5854d61, R3–R4.
 
 [K1b PLAN repair 6 re-review](K1b/PLAN.md) — 2026-12-21, accepted at a16a07f. K1b.7 subdivided and K1b.7a ready.
+
+[K1b.7a review](K1b/K1b.7a.md) — 2026-12-21, changes-requested at 91596970, F1–F5 and optional O1.
