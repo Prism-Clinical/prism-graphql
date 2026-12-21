@@ -46,3 +46,30 @@ Prompt positive and negative controls, verification and reproducible handoff. AV
 Repair AV-A0 only under EXECUTE §7. No new owner decision. Successors remain queued.
 
 Verdict: changes-requested
+
+## Re-review 1
+
+Reviewer: Codex independent AV review session
+Reviewer kind: agent
+Target: 5fab5a25469c94041b4c5e93ca29820e1d7ba8e9
+Claim base: adca6bbf0f74c9351f4a261feb3d50e3917e96d4
+
+2026-12-21. All four blocking findings and both clarifications are resolved. The eight repair paths are authorized. The two expectations files match their commits 14ebe59 and 4bd1fbd. The original controls and previous review were unchanged at submission. The recorded D1 correction distinguishes a historical capture in the AV pack from an actual external consumer.
+
+- F1 resolved. The census reconciles 15 files to nine IDs (six pairs and three singletons), 10 normal successes, five refusals with 17 hole diagnostics and 15 preview successes. The program inventory and G17 distinguish Jest consumption of the R6 GERD program from the historical harness.
+- F2 resolved. I grouped expected dictionaries by sorted key set directly from git ls-files. EA has five shapes among 169 fixtures, CAN one among 12 and PPL two among 16. The comparison inventory distinguishes mechanical checks, engine assertions and untested fields. For example fixture-runner.ts:854 counts evaluation obligations without comparing their contents. Preview separately checks absence of Needs at lines 1032–1040. Carry G20 into A3/A4.
+- F3 resolved. Recounted 90 unique S rows, 87 confirmed, two differing and one unobserved. S45 correctly qualifies the broad ID exclusion because identity.ts:122 retains the value-set ID. S60 includes assessment exit 4. S90 separates unobserved live state from code inspection. The digest table correctly distinguishes the response envelope from the bare payload hash in assessment.ts:308–310. Gateway forwarding stays open for A5a. Composition is a dated observation, with neither external gate satisfied.
+- F4 resolved. A fresh full clone with spaces in the path began without dist. From /, node <absolute-path>/repair-1/av-a0-repro.cjs --print-types built and passed 59/59 with no history skips. Git status remained clean. No private executor paths were needed.
+- O1 and O2 resolved. JSON lowering remains proposed. The baseline is locked before authorship and binding occurs before execution. The TypeScript inventory includes the 233 names and reconciles the 68 runtime exports.
+
+### O3 — optional — macOS negative-control setup
+
+On stock macOS, bash repair-1/negative-controls.sh returned 1. Fourteen of 15 controls matched. At line 39 BSD sed interprets the substitution following -i as a backup suffix. N1a therefore ran on the unchanged nine-ID inventory and returned 0. In the disposable clone I repeated the same substitution with sed -i.bak, verified the file actually stated 11, and reran the helper from / with --no-build. It exited 1 on exactly the expected inventory check. Restoring the file gave 59/59. Use a portable substitution and check the mutation succeeded when next touching the driver. This concerns only the additional fault setup. All required portable discovery checks passed unmodified and the negative behavior was independently demonstrated.
+
+### Verification and handoff
+
+Node 24.4.1, npm 11.4.2, Python 3.10.5. Fresh clone with fetched main 6a7be52. npm ci --prefix libs/pathway-language --offline, helper build, npm run typecheck --prefix libs/pathway-language and npm test --prefix libs/pathway-language -- --runInBand passed (1939/1939, 45 suites). Offline installation gives no current online audit evidence. programs/check.py passed (2 programs, 16 examples, 10 corpus files), validate.py passed (181 fixtures, 156 cases, 12 canonical checks deferred). check-pack.py default in the clone and --base adca6bbf in the review checkout passed. --next identified REVIEW AV-A0. git diff --check and repository whitespace passed (635 files). No live system, human trial, admin build or clinical validation.
+
+Discovery only. No architectural proposal approved. AV-A1, AV-A3 and AV-A5a satisfy their start gates. No successor executed.
+
+Verdict: accepted
