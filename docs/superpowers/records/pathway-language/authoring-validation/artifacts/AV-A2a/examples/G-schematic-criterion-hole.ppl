@@ -1,0 +1,92 @@
+language ppl-1
+capabilities ppl-core-v0
+# Proposed syntax (AV-A2a, D-AV-02), not approved. No PPL parser exists; nothing has compiled this text.
+# JSON counterpart: ../../AV-A1/examples/G-schematic-criterion-hole.json
+source status
+  "Proposed source syntax, not a finalized schema. NONCLINICAL SCHEMATIC COMPANION to "
+  + "the GERD program: it exercises the same constructs end to end with the fictional "
+  + "demo-model@0.1. It is not a translation of GERD, encodes no clinical meaning, and "
+  + "must not be used for patient care."
+
+package schematic.demo-finding
+  state "Draft"
+  nonclinical yes
+end package
+
+value set demo-vs/item-x@1
+  covers code systems "demo-cs"
+  contains codes "item-x" from "demo-cs"
+end value set
+
+program scope applicability
+  holds when always
+  rationale
+    "Schematic assumption, written explicitly: unconditional scope (the empty conjunction "
+    + "is True). Not a clinical applicability rule."
+end program scope
+
+evidence query q.demo
+  subject patient
+  result yes, no or unresolved
+  records demo-model/DemoAssessment@0.1
+  sources "s1", "s2"
+  concept in value set demo-vs/item-x@1
+  corrections by demo-policy/same-source-amend@1
+  admit records only when
+    same episode as this evaluation
+    same encounter as this evaluation
+    assertion kind is one of ClinicianDocumented, PatientReport
+  end admit
+  policy explicit-assertion-v0
+  establishes when assertion is Affirmed
+  refutes when assertion is Denied
+  establishes and refutes must not overlap
+  rationale
+    "The contract of conformance/explicit-assertion-v0/query/q.demo.json, verbatim: "
+    + "fictional DemoAssessment records, value set demo-vs/item-x@1, policy "
+    + "explicit-assertion-v0, establishes = assertion == Affirmed, refutes = assertion == "
+    + "Denied."
+end evidence query
+
+evidence query q.alt
+  subject patient
+  result yes, no or unresolved
+  records demo-model/DemoAssessment@0.1
+  sources "s1", "s2"
+  concept in value set demo-vs/item-x@1
+  corrections by demo-policy/same-source-amend@1
+  admit records only when
+    same episode as this evaluation
+    same encounter as this evaluation
+    assertion kind is one of ClinicianDocumented, PatientReport
+  end admit
+  policy explicit-assertion-v0
+  establishes when undecided H-ALT-EST
+    explains
+      "Schematic criterion hole: q.alt's establishes criterion is deliberately left "
+      + "undecided (nonclinical)."
+  end undecided
+  refutes when assertion is Denied
+  establishes and refutes must not overlap
+  rationale
+    "Schematic second query (nonclinical): the q.demo contract with its establishes "
+    + "criterion replaced by an authoring hole; refutes stays complete."
+end evidence query
+
+predicate p.demo
+  holds when evidence value of q.demo
+end predicate
+
+predicate p.alt
+  holds when evidence value of q.alt
+end predicate
+
+finding f.demo
+  status when all(applicability, p.demo)
+  label "Schematic finding: demonstration item affirmed (nonclinical)"
+end finding
+
+finding f.both
+  status when all(applicability, p.demo, p.alt)
+  label "Schematic finding: both demonstration queries (nonclinical)"
+end finding

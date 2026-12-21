@@ -1,0 +1,76 @@
+language ppl-1
+capabilities ppl-core-v0
+# Proposed syntax (AV-A2a, D-AV-02), not approved. No PPL parser exists; nothing has compiled this text.
+# JSON counterpart: ../../AV-A1/examples/E-gerd-education-holes.json
+source status
+  "R1 PROPOSED syntax sketch (awaiting owner decisions D-R1-1..7). Not compilable by the "
+  + "current compiler: Recommendation is outside the implemented subset. Every hole is an "
+  + "undecided clinical question; no clinical question is answered and nothing here states "
+  + "that this education action is safe or indicated for any patient."
+
+package gerd-pregnancy.education.small-frequent-meals
+  state "Draft"
+end package
+
+reference src.gerd.l104-110
+  file "../../../corpus/GERD-Pregnancy-Care-Pathway.txt"
+  sha256 "937859b9b22f672e4d212cdd99b188f1e1d12b6cd4217459155d2c34a8f67032"
+  lines 104 to 110
+  quote line 104 "FIRST-LINE: LIFESTYLE AND DIETARY MODIFICATIONS (Grade B-C Evidence)"
+  quote line 106 "Dietary Recommendations:"
+  quote line 107
+    "• Avoid fatty/fried foods, spicy foods, citrus, tomatoes, chocolate, peppermint, "
+    + "caffeine"
+  quote line 108 "• Eliminate alcohol consumption"
+  quote line 109 "• Eat smaller, more frequent meals (4-6 small meals vs 3 large meals)"
+  quote line 110 "• Avoid eating within 3 hours of bedtime (critical modification)"
+end reference
+
+program scope applicability
+  holds when undecided H-SCOPE
+    explains
+      "Population and encounter scope in which this pathway proposes new recommendations "
+      + "(the existing GERD H-SCOPE question; Q14). Not decided."
+  end undecided
+end program scope
+
+recommendation r.gerd.small-frequent-meals
+  action Education
+    text "Eat smaller, more frequent meals (4-6 small meals vs 3 large meals)"
+    action cites src.gerd.l104-110
+  end action
+  indicated in program scope when undecided H-EDU-INDICATION
+    explains
+      "Who the first-line dietary modification at line 109 is for: which GERD diagnosis or "
+      + "symptom evidence (CLINICAL DIAGNOSIS, lines 68-100), in what episode/encounter scope, "
+      + "and whether \"FIRST-LINE\" in a stepped-care approach (lines 101-104) implies a "
+      + "treatment-history condition. The current query subset cannot express diagnosis or "
+      + "treatment history (gap R1-G1). Not decided."
+  end undecided
+  prerequisites undecided H-EDU-PREREQUISITES
+    explains
+      "Whether anything must already hold or be completed before this action is proposed. "
+      + "The passage (lines 104-110) states no prerequisite; whether that means none is "
+      + "required is not yet reviewed. Not decided."
+  end undecided
+  exclusions undecided H-EDU-EXCLUSIONS
+    explains
+      "Whether any patient condition or concurrent plan excludes this advice (the passage "
+      + "states none; for example, whether a separately prescribed meal schedule takes "
+      + "precedence). Not decided."
+  end undecided
+  safety undecided H-EDU-SAFETY
+    explains
+      "Which safety checks, from an approved, versioned safety-policy artifact (Stage A "
+      + "§8.1), this education action requires for the intended use. No such policy exists. "
+      + "Not decided; education is not presumed exempt."
+  end undecided
+  review clinician_required
+  cites src.gerd.l104-110
+  rationale
+    "The prerequisite group is a hole, not [], because the passage stating none has not "
+    + "been reviewed as \"none required\". Explicit empty groups are reserved for "
+    + "intentional authored statements, such as the schematic engineering programs. Evidence "
+    + "grade (line 104, \"Grade B-C\") is retained only in the citation; it is not an "
+    + "executable field."
+end recommendation
