@@ -1161,3 +1161,133 @@ Inherited from Repair 5 and its independent re-review at 5854d61, **not rerun**:
 ### W7. Re-review handoff
 
 > Re-review K1b subdivision planning repair 6 (documentation-only repair of re-review R3 and R4 at cf22a389) under composition/K1b/REVIEW.md §6 and README §8.1. Target: the submission commit on feat/ppl-composition-workstream; claim base cf22a3891aead648980e97b5449b9b29374ed204 (claim 82241ad). Check README §8.1.3 and §8.1.4 case 6 against PROTOCOL §§8.1, 9, 10 and 16.4, that repair5/EXPECTATIONS.md and every executable file are byte-identical, and `--scope PLAN <base> <target>`. Challenge W6 item 1. On acceptance set K1b.7 `subdivided` and promote K1b.7a; do not execute it. Append the verdict to reviews/K1b/PLAN.md.
+
+## Repair 7 — 2026-12-21 (cross-part ledger identifier expansion and identifier-capacity assessment)
+
+This repairs the planning defect confirmed by the [K1b.7b blocker review](../../reviews/K1b/K1b.7b.md) (F1) at `050b2b1442b93ffd2379fb099aa2a9a7bbc8f93f`, for which PLAN was [reopened](../../reviews/K1b/PLAN.md) at `d1893cf1`. Context:
+- Pre-claim SHA `d1893cf1724d554aa3b7fee631fe5fff3a849e3f`: clean tree, local = origin, PLAN changes-requested with `reopened`, no row in progress, `check-batches.py` 0 errors, `--next` "repair PLAN", `check-pack.py` 0 errors, method lock intact, K1b.7a digest `db3a7cae61552c7985c3bc1989be86fa24b9d6aff673d1f18c76c13814a57f0e` equal to the parts ledger. Claim `cdd56658`.
+- **Authority.** Owner approval 2026-12-21, verbatim: "Great, I approve R1 with your refinements." Recorded as [D-K1b-3](../../DECISIONS.md#4-raised-decisions). It authorizes: ledger IDs beyond two digits; one canonical decimal spelling per identifier; every existing ledger ID and relationship preserved; exactly one recorded row per cross-part relation retained; an assessment of record, group and ledger capacity for K1b.7b–7e. It does **not** authorize: combining relationships in one row, exempting a relation type, any r3 change, any change to record or group ID formats, reallocating record blocks, renumbering accepted records, changing accepted requirements or resuming K1b.7b. The capacity assessment below is analytical; every option in it waits for a separate owner decision.
+- Sections X1–X9 are the **expectations**, committed before any change to `check-batches.py`, README or the self-test, and not edited afterwards. Results and deviations follow in later sections.
+
+### X1. Reproduction of the confirmed blocker (before any change)
+
+Reproduced independently at the claim, from the immutable K1b.7b expectations at `0fadafb9` and the accepted K1b.7a records at `d1893cf1`, without the withdrawn draft (`K1b/repair7/reproduce-blocker.py`, committed with the results).
+
+| Quantity | Method | Blocker figure | Reproduced |
+|---|---|---|---|
+| cross-part triples | `k1b7b-relations`: split on `|`, expand whitespace-separated origins × targets, keep targets starting `HDP-R` | 161 | 161, all distinct |
+| by type | the same | depends-on 155, refines 5, restates 1 | 155 / 5 / 1 |
+| targets in accepted K1b.7a | each target against the 85 records at `d1893cf1` | all exist | 0 missing |
+| inherited recorded obligations | `k1b7b-ledger` rows with status `recorded` | 7 (XD-7a-03, 05–10) | 7, every triple in the 161 |
+| new recorded rows | 161 − 7 | 154 (E.9 predicted 155, disclosed deviation) | 154 |
+| reading-dependent | A3/D1 records (9) × {R003, R120} + E507 × {R095, R123, R124} + E432d × R120 | 22 | 18 + 3 + 1 = 22 |
+| unsupported | E443d/E444d → R120; E403/E418 → R109 | 4 | 4 |
+| open (gated K1b.7d) | E.9 item 4 bullets, the last bullet holding five pairs | 17 | 12 + 5 = 17 |
+| new rows | sum | 197 | 197 |
+| cumulative rows | 31 inherited + 197 | 228 | 228 |
+
+**Reviewer's temporary-copy control**, rerun on a scratch clone at `d1893cf1` (`K1b/repair7/dup-rows.py`): the first inherited row of the K1b.7b ledger duplicated 197 times as `XD-7b-01`…`XD-7b-197` (From part `K1b.7b`, Source lines `383`, Anchor `—`). `python3 -I K1b/check-batches.py --partial K1b.7b`:
+
+| Copy | Exit | Errors |
+|---|---|---|
+| untouched | 1 | 2: `records: accepted checker: E-COVER … coverage ends at 382, file has 1678 lines` and `records: coverage does not end exactly at line 550 …` |
+| 197 rows added | 1 | the same 2, plus exactly 98 `xd: XD-7b-nnn has a malformed id or originating part 'K1b.7b'`, nnn = 100…197 |
+
+The two coverage errors come from the absent K1b.7b records (coverage ends at 382, the K1b.7a state) and are not identifier diagnostics. They stay separate in every run below. The unrepaired grammar `XD-7[a-e]-\d{2}` also accepts `XD-7a-00` and non-ASCII decimal digits (`XD-7a-١٢`, `XD-7a-0１`), shown with Python `re` at the claim.
+
+### X2. Identifier grammar (expected)
+
+One full-string match, ASCII only, with the originating part checked as before:
+
+`XD-7` part `-` suffix, where part is one of `a`–`e` and equals `From part` (`K1b.7` + part), and suffix is `0[1-9]` or `[1-9][0-9]+` (character classes, never `\d`).
+
+- 1–9 are written with exactly one leading zero (`01`–`09`); 10 and above with none. Each number has exactly one spelling, so string equality is number equality and the existing duplicate check needs no numeric conversion.
+- No upper bound: no ceiling at 99, 999 or any other width. No `int()` or `float()` conversion of the suffix.
+- No ordering, contiguity or sequence rule is introduced. IDs are never sorted for validation.
+- The earlier-part change ID `C-7x-nn` and every record (`HDP-Rnnn`) and group (`HDP-Gnn`) format are **unchanged** (not authorized).
+
+### X3. Acceptance and rejection matrix (self-test `repair7 G…` controls)
+
+Each case renames one existing synthetic row (`XD-7a-01` in the K1b.7a and K1b.7b artifacts for part-a forms; `XD-7b-01`, the recorded row, for part-b forms) in the fixture of lifecycle state 21 (K1b.7a accepted, K1b.7b in review). An accepted ID gives 0 errors and `--next` "review K1b.7b". A rejected ID gives the error `xd: <id> has a malformed id or originating part '<From part>'` (substring match).
+
+| Accepted | Rejected |
+|---|---|
+| `XD-7a-01`, `XD-7a-09`, `XD-7a-10`, `XD-7a-99`, `XD-7b-100`, `XD-7b-197`, `XD-7c-999`, `XD-7d-1000`, `XD-7e-10001` (the c/d/e forms in their own parts' tables, X5) | `XD-7a-00`, `XD-7a-0`, `XD-7a-1`, `XD-7a-001`, `XD-7a-010`, `XD-7a-099`, `XD-7b-0100`, `XD-7b-000197`, `XD-7b--100`, `XD-7b-+100`, `XD-7b-100.0`, `XD-7b-1e2`, `XD-7f-100`, `XD-7B-100` |
+| | non-ASCII digits: `XD-7b-١٠٠` (Arabic-Indic), `XD-7b-１００` (fullwidth), `XD-7b-१००` (Devanagari); mixed `XD-7b-1٠0`, `XD-7b-10０` |
+| | whitespace inside the code span: `` ` XD-7b-100` ``, `` `XD-7b-100 ` `` (the cell is stripped outside the backticks, as before) |
+| | empty suffix `XD-7b-`; embedded separators and extra suffixes `XD-7b-1-00`, `XD-7b-100-1`, `XD-7b-100a`, `XD-7b-1_00`, `XD7b-100` |
+| | wrong originating part: `XD-7c-100` and `XD-7a-100` in a `From part` `K1b.7b` row |
+
+### X4. Compatibility and semantics (self-test `repair7 P…` and `repair7 N…` controls)
+
+| Control | Fixture | Expected |
+|---|---|---|
+| P01 | state 21, `XD-7b-01` → `XD-7b-100` | 0 errors; `--partial K1b.7b` passes (extent 550) |
+| P02 | state 21, `XD-7b-01` → `XD-7b-10001` | 0 errors |
+| P03 | state 25 (7a–7d accepted, 7e in review): `XD-7b-01` → `XD-7b-100` in 7b–7e, `XD-7d-01` → `XD-7d-1000` in 7d–7e, beside two-digit `XD-7a-01`/`XD-7a-02` | 0 errors; `--next` "review K1b.7e" (mixed widths carried forward across four parts) |
+| P04 | state 3c (7c submits declared changes C-7c-01/02 bound to `XD-7a-01`): `XD-7a-01` → `XD-7a-100` in every table and in both change rows' XD cell | 0 errors (earlier-part change resolved through a three-digit ledger ID; K1b.7a digest unchanged) |
+| P05 | state 0 (7a in review): forward citation `XD-7a-02` → `XD-7a-102`, open | 0 errors; `--partial K1b.7a` passes (the one excused E-EXCLUDED still matched) |
+| P06 | state 21: `XD-7a-02` → `XD-7a-102`, citation-verified | 0 errors |
+| P07 | state 21: new row `XD-7b-150` `reading-dependent` with a rationale | 0 errors |
+| P08 | state 21: unsupported rows `XD-7b-09`, `-10`, `-99`, `-100`, `-101`, `-999`, `-1000`, `-10001` beside `XD-7b-01` | 0 errors (all widths in one table) |
+| P09 | state 21: K1b.7a table gains `XD-7a-03`…`XD-7a-31` (unsupported), carried into K1b.7b, which adds `XD-7b-02`…`XD-7b-197` (unsupported): 31 inherited + 197 new = 228 rows | 0 errors |
+| N01 | P01 plus a second row `XD-7b-100` | `dependency ID XD-7b-100 appears 2 times` |
+| N02 | P01 plus `XD-7b-101` recording the same triple | `['XD-7b-100', 'XD-7b-101'] record the same relation HDP-R230 depends-on HDP-R001` |
+| N03 | P01 plus an alias row `XD-7b-0100` | `XD-7b-0100 has a malformed id` |
+| N04 | P03 with `XD-7b-100` dropped from K1b.7d | `['XD-7b-100'] in artifacts/K1b/K1b.7c.md are missing from artifacts/K1b/K1b.7d.md` |
+| N05 | P03 with `XD-7b-100`'s Evidence changed in 7c–7e | `XD-7b-100 changes its identity field 'Evidence'` |
+| N06 | P01 with R230's relation to R001 removed after the digest | `XD-7b-100 is recorded but HDP-R230 has no depends-on relation to HDP-R001` |
+| N07 | P01 with the `XD-7b-100` row dropped | `cross-part relation HDP-R230 depends-on HDP-R001 (K1b.7b -> K1b.7a) has no recorded row` |
+| N08 | P04 with both change rows citing `XD-7a-101` (absent) | `C-7c-01: XD-7a-101 is not a recorded relation obligation` |
+| N09 | P09 with one row renamed `XD-7b-0150` | `XD-7b-0150 has a malformed id` |
+| N10 | P09 with `XD-7b-150` duplicated | `dependency ID XD-7b-150 appears 2 times` |
+| N11 | state 0: forward citation `XD-7a-02` → `XD-7b-102` (From part K1b.7a) | `XD-7b-102 has a malformed id or originating part 'K1b.7a'` |
+
+Every existing self-test control, lifecycle state and sequence keeps its expected outcome unchanged; no assertion is removed or weakened. Expected totals: the 443 existing self-test controls plus the new `repair7` controls; `--lifecycle` 27/27.
+
+### X5. Carry-forward, duplicates, aliases and lifecycle (expected behaviour)
+
+- Carry-forward identity is keyed by the exact ID string, as before. Because each number has one spelling, an alias (`XD-7b-0100` for `XD-7b-100`) can never satisfy carry-forward or escape the duplicate check: it is rejected as malformed, and the canonical row it shadows still has to be present.
+- Duplicates stay counted per table (never hidden by a set). Duplicate recorded triples stay rejected whatever the IDs' widths.
+- `XD-7c-999`, `XD-7d-1000` and `XD-7e-10001` are exercised in their own parts' tables by the scale runs (X8), where each part adds rows.
+- Lifecycle: no state, transition, dispatch or gate changes. PLAN stays reopened until independent re-acceptance; K1b.7b stays changes-requested; nothing is claimable during the repair (`--next` "continue PLAN" while claimed, "review PLAN" after submission).
+
+### X6. Fault-injection plan (`K1b/repair7/faults.py`)
+
+Each fault patches an isolated temporary copy of `check-batches.py` (composition/ and corpus/ copied). Then the named control runs alone through `--self-test <name>`. A fault counts as detected only if the run exits 1, the intended control prints `FAIL`, and no traceback, syntax error or fixture-setup failure occurs. The unpatched copy must pass the same control (positive control before and after). Runs under `-I` and `-I -O`.
+
+| Fault | Mutation | Intended failing control |
+|---|---|---|
+| F01 | restore `XD-7[a-e]-\d{2}` | P01 |
+| F02 | accept `00` | G rejects `XD-7a-00` |
+| F03 | accept `001` | G rejects `XD-7a-001` |
+| F04 | accept `0100` | G rejects `XD-7b-0100` |
+| F05 | Unicode decimal digits (`\d` classes) | G rejects `XD-7b-١٠٠` |
+| F06 | mixed digits (ASCII first digit, `\d` after) | G rejects `XD-7b-1٠0` |
+| F07 | originating part not compared | G rejects `XD-7c-100` in a K1b.7b row |
+| F08 | duplicate IDs ignored | N01 |
+| F09 | an inherited row may disappear | N04 |
+| F10 | identity fields not compared | N05 |
+| F11 | recorded triple not required in the file | N06 |
+| F12 | cross-part relation without a row not reported | N07 |
+| F13 | duplicate recorded triples accepted | N02 |
+| F14 | a change row citing a three-digit XD ID not resolved | P04 |
+
+### X7. Scope and protected inputs (expected)
+
+- `--scope PLAN d1893cf1724d554aa3b7fee631fe5fff3a849e3f HEAD`: 0 errors. Files changed: `K1b/README.md` (§8.1.4 ID rule; §8.1.3 format-limits sentence), `K1b/check-batches.py` (the ID test and the new controls), `K1b/TRACKER.md` (PLAN row, log), `K1b/repair7/` (reproduction, fault and capacity scripts), this file, and `DECISIONS.md` (D-K1b-3, and any capacity decision raised by X9).
+- Byte-identical to the pre-claim SHA: the method-lock files, `artifacts/K1`, `artifacts/K1a`, every records file, `artifacts/K1b/K1b.*.md` (K1b.7a and K1b.7b included), every review, the corpus, `CASES.md`, the parent `TRACKER.md`, `K1b/repair4`, `K1b/repair5`, the prompts, EXECUTE, REVIEW and ARTIFACT-TEMPLATE (their `XD-7x-01`/`-02` examples remain valid; `XD-7y-nn` there is a placeholder, and the definition is in README §8.1.4).
+- K1b.7a digest stays `db3a7cae…`. All 31 `XD-7a-01`…`XD-7a-31` rows stay byte-identical in the K1b.7a and K1b.7b artifacts. On the real pack: `check-batches.py` 0 errors, and `--partial K1b.7b` exactly the two coverage errors of X1. The reviewer's 197-row control gives those two errors and no `xd:` error.
+
+### X8. Ledger scale (observation, not an acceptance requirement)
+
+`K1b/repair7/scale.py` builds disposable fixtures with the checker's own builders. They add synthetic records (the existing neutral planning-test record) and real `depends-on` relations, so recorded rows are matched against the file. Expected for clean ledgers of 99, 100, 199 (197 new + 2), 228, 500, 1000 and 2000 rows, including a multi-part ledger carried through K1b.7b–7e with every part adding rows (`XD-7c-999`, `XD-7d-1000` and `XD-7e-10001` among them): 0 errors. With one injected fault each (duplicate ID, duplicate triple, malformed alias, dropped carried row, changed identity), exactly that fault's message, and none from a clean neighbour. Runtime and peak memory (`tracemalloc`) are reported as observations.
+
+### X9. Capacity assessment method (analytical)
+
+- Record IDs, per part: the allocated block, IDs consumed historically (every ID ever committed), retired IDs (consumed, now absent), the high-water mark, never-assigned interior positions, and **IDs available under the current rules**. Under the current rules, fresh IDs only, no reuse, IDs increasing in file order (`check-records.py` E-ID) and renumbering inside the own block, availability is block end − high-water mark. A never-assigned interior position serves only an insertion at exactly that point.
+- Repair cost model (simulation): inserting m records after position k of n consecutively numbered records consumes (n − k) + m fresh IDs; a withdrawal consumes none.
+- Measured inputs: K1b.7a at `9159697`, `f7815a7b` and `635fa049`; the accepted earlier files; the K1b.7b expectations counts (108 records, 21 groups, as a draft). Projections use the D-K1b-2 assessment (records per content line 0.50–0.65) and the K1b.7b draft density, and are labelled as projections.
+- Groups: the high-water mark, retired IDs and density per record from the accepted files, projected cumulatively against `HDP-G99`.
+- Ledger: an analytical bound per part (the new grammar has no ceiling) plus the X8 observations.
+- Options A–D (request §10) with their effects; the smallest sufficient change identified; no option implemented. A likely near-term exhaustion is raised as a pending owner decision under DECISIONS §4.
