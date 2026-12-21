@@ -13,7 +13,7 @@ The only status list for this workstream. Baseline `6a7be52c51899d0399cdef2a0675
 | AV-PLAN | [Planning package](README.md) | planning | — | — | accepted | [artifact](artifacts/AV-PLAN.md), [review](reviews/AV-PLAN.md) |
 | AV-A0 | [Capability inventory and architectural boundaries](prompts/AV-A0.md) | discovery | AV-PLAN | — | accepted | [artifact](artifacts/AV-A0.md), [review](reviews/AV-A0.md) |
 | AV-A1 | [Authoring principles and representative examples](prompts/AV-A1.md) | specification | AV-A0 | — | accepted | [artifact](artifacts/AV-A1.md) |
-| AV-A2a | [Lexical and grammar specification](prompts/AV-A2a.md) | specification | AV-A1 | — | ready | — |
+| AV-A2a | [Lexical and grammar specification](prompts/AV-A2a.md) | specification | AV-A1 | — | in-progress | — |
 | AV-A2b | [Lowering, source-map and diagnostic specification](prompts/AV-A2b.md) | specification | AV-A2a | — | queued | — |
 | AV-A3 | [Synthetic case and expected-outcome contracts](prompts/AV-A3.md) | specification | AV-A0 | — | changes-requested | [artifact](artifacts/AV-A3.md) |
 | AV-A4 | [Execution and comparison specification](prompts/AV-A4.md) | specification | AV-A3 | — | queued | — |
@@ -131,3 +131,4 @@ Format: `- YYYY-MM-DD <ID>: <from> → <to> — <note>`. Append only.
 - 2026-12-21 AV-A1: in-review → accepted — F1 resolved at bf3cb349.
 - 2026-12-21 AV-A2a: queued → ready — AV-A1 accepted.
 - 2026-12-21 AV-A3: in-review → changes-requested — 818bd238 R1 and R2, ordering evidence.
+- 2026-12-21 AV-A2a: ready → in-progress — claimed on feat/ppl-authoring-validation-workstream at 681aa3f2ada2cecdd4739458c1c789831faadd3a
