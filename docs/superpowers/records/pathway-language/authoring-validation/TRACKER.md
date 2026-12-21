@@ -11,7 +11,7 @@ The only status list for this workstream. Baseline `6a7be52c51899d0399cdef2a0675
 | ID | Slice | Kind | Requires | External gates | State | Evidence |
 |---|---|---|---|---|---|---|
 | AV-PLAN | [Planning package](README.md) | planning | — | — | accepted | [artifact](artifacts/AV-PLAN.md), [review](reviews/AV-PLAN.md) |
-| AV-A0 | [Capability inventory and architectural boundaries](prompts/AV-A0.md) | discovery | AV-PLAN | — | in-progress | [artifact](artifacts/AV-A0.md), [review](reviews/AV-A0.md) |
+| AV-A0 | [Capability inventory and architectural boundaries](prompts/AV-A0.md) | discovery | AV-PLAN | — | in-review | [artifact](artifacts/AV-A0.md), [review](reviews/AV-A0.md) |
 | AV-A1 | [Authoring principles and representative examples](prompts/AV-A1.md) | specification | AV-A0 | — | queued | — |
 | AV-A2a | [Lexical and grammar specification](prompts/AV-A2a.md) | specification | AV-A1 | — | queued | — |
 | AV-A2b | [Lowering, source-map and diagnostic specification](prompts/AV-A2b.md) | specification | AV-A2a | — | queued | — |
@@ -110,3 +110,4 @@ Format: `- YYYY-MM-DD <ID>: <from> → <to> — <note>`. Append only.
 - 2026-12-20 AV-A0: in-progress → in-review — inventory submitted (SPEC § 1: 46 facts, 45 confirmed, 1 differs, 0 not found; controls PC-a…c, NC-a…b matched expectations 14ebe59; suite 1939/1939); awaiting independent review
 - 2026-12-20 AV-A0: in-review → changes-requested — independent review at 0146ae5, F1–F4. Successors remain queued.
 - 2026-12-21 AV-A0: changes-requested → in-progress — repair 1 claimed for review adca6bbf (F1–F4, O1–O2) on feat/ppl-authoring-validation-workstream at adca6bbf0f74c9351f4a261feb3d50e3917e96d4
+- 2026-12-21 AV-A0: in-progress → in-review — repair 1 submitted for review adca6bbf (F1–F4, O1–O2): 9 package IDs, 8 expected shapes, SPEC § 1 at fact level (90 facts: 87 confirmed, 2 differ, 1 not found), portable reproduction script 59/59 from a clean checkout, negative controls 15/15 as predicted (expectations 4bd1fbd); suite 1939/1939
