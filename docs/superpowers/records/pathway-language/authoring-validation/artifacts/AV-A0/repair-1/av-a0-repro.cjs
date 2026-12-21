@@ -73,7 +73,9 @@ const USAGE = {
   'source-preview.ppl.json': ['CLI_SAMPLE', 'DOC', 'HARNESS', 'JEST', 'RECORD'],
   'synthetic.ppl.json': ['CLI_SAMPLE', 'DOC', 'HARNESS', 'JEST', 'RECORD'],
   'schematic-preview.ppl.json': ['CLI_SAMPLE', 'DOC', 'JEST'],
-  'schematic.ppl.json': ['CLI_SAMPLE', 'DOC', 'JEST', 'RECORD'],
+  // Repair 1 deviation D1: the 4bd1fbd lock had RECORD here, from AV-A0's own controls/PC-c.out (the
+  // reproduction one-off failed to exclude the AV pack). Corrected after the first run; see AV-A0.md § Repair 1.
+  'schematic.ppl.json': ['CLI_SAMPLE', 'DOC', 'JEST'],
 };
 const INDIRECT = [
   ['programs/*.ppl.json', 'CHECK_PY', 'docs/superpowers/records/pathway-language/programs/check.py:160-161 (os.listdir of programs/)'],
