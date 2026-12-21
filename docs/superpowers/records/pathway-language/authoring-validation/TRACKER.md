@@ -17,7 +17,7 @@ The only status list for this workstream. Baseline `6a7be52c51899d0399cdef2a0675
 | AV-A2b | [Lowering, source-map and diagnostic specification](prompts/AV-A2b.md) | specification | AV-A2a | — | queued | — |
 | AV-A3 | [Synthetic case and expected-outcome contracts](prompts/AV-A3.md) | specification | AV-A0 | — | ready | — |
 | AV-A4 | [Execution and comparison specification](prompts/AV-A4.md) | specification | AV-A3 | — | queued | — |
-| AV-A5a | [Integration boundary and safeguards](prompts/AV-A5a.md) | specification | AV-A0 | — | in-progress | — |
+| AV-A5a | [Integration boundary and safeguards](prompts/AV-A5a.md) | specification | AV-A0 | — | in-review | [artifact](artifacts/AV-A5a.md) |
 | AV-A5b | [Testing experience specification](prompts/AV-A5b.md) | specification | AV-A4, AV-A5a | — | queued | — |
 | AV-A6 | [Reconciliation with the K1c capability matrix](prompts/AV-A6.md) | specification | AV-A2b, AV-A4 | EXT-K1C (start) | queued | — |
 | AV-B1a | [Lexer and source positions](prompts/AV-B1a.md) | implementation | AV-A2a | — | queued | — |
@@ -116,3 +116,4 @@ Format: `- YYYY-MM-DD <ID>: <from> → <to> — <note>`. Append only.
 - 2026-12-21 AV-A3: queued → ready — AV-A0 accepted, start gates satisfied.
 - 2026-12-21 AV-A5a: queued → ready — AV-A0 accepted, start gates satisfied.
 - 2026-12-21 AV-A5a: ready → in-progress — claimed on feat/ppl-authoring-validation-workstream at ea30a9c898fb008150186cf14ca594782d7f098d
+- 2026-12-21 AV-A5a: in-progress → in-review — boundary and safeguards submitted (four options against every SPEC § 7 safeguard, AVC-P05; X2 resolved for the repository's Node gateway); D-AV-04 and D-AV-05 proposed, neither approved; awaiting independent review
