@@ -77,3 +77,5 @@ Independent review records under [REVIEW.md](../REVIEW.md): `PLAN.md` for the pl
 [K1b.7a re-review 1](K1b/K1b.7a.md) — 2026-12-21, changes-requested at f7815a7b, R1–R3.
 
 [K1b.7a re-review 2](K1b/K1b.7a.md) — 2026-12-21, provisionally accepted at 635fa049, R1–R3 resolved.
+
+[K1b.7b blocker review](K1b/K1b.7b.md) — 2026-12-21, blocker confirmed at 050b2b14. [PLAN reopened](K1b/PLAN.md) for ledger ID capacity.

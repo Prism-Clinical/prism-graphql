@@ -221,3 +221,9 @@ Batch and three-file scope checks passed. Dispatch was review PLAN. Rebuilt all 
 No blocking findings. The five ranges cover 1–1678 once under D-K1b-2. Prompts, ID blocks, cumulative file, digest protection, partial validation and final reconciliation gates stand. No earlier acceptance is invalidated. Set K1b.7 subdivided and only K1b.7a ready. K1b.8 requires all parts and final source acceptance. K1c stays gated. No extraction performed.
 
 **Verdict — accepted**
+
+## Reopening · 2026-12-21 · Cross-part ledger capacity
+
+[Independent K1b.7b blocker review](K1b.7b.md) at 050b2b1442b93ffd2379fb099aa2a9a7bbc8f93f confirms the two-digit ledger format cannot encode 154 proposed new recorded obligations. The checker rejects rows 100–197. Repair the planning format and its checks while preserving the accepted IDs, earlier digests and individual relations. No batch is active. K1b.7b is changes-requested, K1b.7a remains provisionally accepted, K1b.7 stays subdivided and later parts stay queued.
+
+**Verdict — reopened** Reason: [K1b.7b F1](K1b.7b.md) demonstrates an ID capacity defect in README §8.1.4 and check-batches.py:967.
