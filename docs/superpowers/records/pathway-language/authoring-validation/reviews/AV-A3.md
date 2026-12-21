@@ -88,3 +88,55 @@ Require equivalent results for all three. Compare decoded program identity acros
 Python 3.10.5, jsonschema 4.26.0, Node 24.12.0. check-formats.py check 124/124, check --stage-1 70/70, cross 103/103. repair-1/check-repair.py matrix 56/56 and faults passed with clean recovery. All six probe-outcomes.cjs modes passed (worked-1, worked-2, outcomes, fingerprints, pre-q0, values). Package build, git diff --check, ppl-whitespace.sh and check-pack.py --base 52adc30d passed. The default pack check initially found a stale local origin/main and passed after fetching main. No package suite, human test or clinical review. D-AV-03 remains proposed. Keep AV-A4 queued.
 
 Verdict: changes-requested
+
+## Re-review 2
+
+Reviewer: Codex independent AV review session
+Reviewer kind: agent
+Target: 43f639a77f73117eb3a7172a8b0fc4e3b4d60e95
+Claim base: b97eae7cc4cdc974f4801f83cad014166ef65a13
+
+2026-12-21. Target in-review on the fetched branch, merged at 6da668b783d4850b5acc7cdaf4fc61aae908e317 with identical AV-A3 outputs. Claim 28c30393, predictions 1a8e1cf7 before helper changes. Reviewed the scope against the claim base and the resulting merge. A2a and its D-AV-02 proposal are separate. The original worked materials and Repair 1 files are unchanged.
+
+R1 resolved. Replayed the first snippet from Re-review 1. Both invalid revisions return unverified with NO-GIT and PROGRAM-FINGERPRINT. R2 resolved. The three earlier-file variants all return unverified with PROGRAM-BEFORE-LOCK and Q0-NOT-FIRST. The prior case-separation controls still pass. O1 remains a separate owner question. Two additional program-identity counterexamples follow.
+
+### Shared reproduction
+
+From artifacts/AV-A3 run the following with Python 3.10.5. It uses the submitted builders, real temporary Git commits, matching fingerprints, valid chain and the unchanged worked disclosures.
+
+~~~python
+import runpy
+globals().update(runpy.run_path('repair-1/check-repair.py'))
+for name in [42, 1.75, 'demo', '42', '\ud800']:
+    d = json.loads(PROGRAM_1)
+    d['package']['id'] = name
+    data = json.dumps(d).encode()
+    folder, c, g = repo([(None, ADD), (None, {'program.json': data})])
+    h = chain([edit(LOCK, commit=c[0], path='p.json'),
+               edit(Q0, commit=c[1], path='program.json',
+                    fingerprint=cf.digest_bytes(cf.PROGRAM, data))])
+    assert not cf.structural(cf.root(), cf.root()['$defs']['history'], h)
+    cf.in_document(h)
+    facts = cf.check_history(h, built('worked')[1], folder)
+    print(repr(name), repr(cf.package_id(data)), cf.independence(facts, AUTHOR, FACILITATOR))
+~~~
+
+### R3 — blocking — Numeric JSON package IDs earn verified independence
+
+SPEC §6.10 and AVC-C28/C31, artifact Repair 2 supported program form, check-formats.py decoded and package_id (409–435). The numeric 42 and 1.75 become strings through parse_int=str and parse_float=str. Both produce verified with no reasons. The Node compiler rejects these package IDs with SOURCE_INVALID, while the string "42" is legitimate. The helper requires actual string identity even though it does not perform full compilation.
+
+Keep number tokens distinct from strings, retaining the long-number control. Require unverified or a documented refusal with zero original credit for invalid program evidence. Test integer, decimal, exponential and quoted controls at Q0, on later revisions and in historical classification. Include them in the independent Node comparison.
+
+### R4 — blocking — Escaped unpaired surrogate aborts history verification
+
+Same rule and reproduction. The final ID is represented by an ASCII JSON escape. The helper accepts the decoded ID, then scan at check-formats.py:532–535 attempts UTF-8 encoding and raises UnicodeEncodeError. This does not produce a defined refusal or independence status. The compiler's package-name check alone does not reject it.
+
+Handle an unrepresentable search identity explicitly before scanning. Return a controlled refusal or unverified with a reason. Do not silently substitute a replacement character. Cover both unpaired surrogate directions and legitimate supplementary characters in escaped and literal forms. Document any narrower evidence constraint and preserve matching for ordinary strings.
+
+### Verification
+
+Checked both the submission and merged tip with check-pack.py and git diff --check. Explicit claim bases also pass on the merge. Python 3.10.5, Node 24.12.0 and jsonschema 4.26.0 on the unchanged merged work products. check-formats.py check 124/124, check --stage-1 70/70, cross 103/103. All six probe-outcomes.cjs modes passed. Repair 1 matrix 56/56. Repair 2 matrix 66/66 including the documented additional reasons on E03 and G04, --submitted 66/66 as recorded. Git failures 68/68 in this checkout, matching the clean-clone count. Identity 25/26 agree with the Node check, the documented exception being duplicate names. The new counterexamples fall outside those samples.
+
+Both check-repair.py faults and check-repair-2.py faults passed including clean recovery. I treat these as sensitivity evidence. The 66-row matrix was committed before repair. The expectation notes also name planned faults, but the detailed fault harness and Git failure runs came with the repair. No full library suite, native authoring or physician testing. D-AV-03 remains proposed and AV-A4 queued.
+
+Verdict: changes-requested
