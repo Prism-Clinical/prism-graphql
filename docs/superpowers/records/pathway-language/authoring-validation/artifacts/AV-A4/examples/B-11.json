@@ -1,0 +1,112 @@
+{
+  "formatVersion": "ppl-av-binding/1",
+  "bindingId": "b-11",
+  "revision": 1,
+  "predecessor": null,
+  "change": {
+    "kind": "initial",
+    "reason": "First binding, before any run."
+  },
+  "source": {
+    "attachment": {
+      "scheme": "ppl-av-source-bytes/1",
+      "sha256": "c93803ec8648052a7265ffceefa303e5bbb4144dddfd5fa0569b3ad071ec3831"
+    },
+    "manifest": {
+      "scheme": "ppl-av-source-manifest/1",
+      "sha256": "5d0498fd1896f54e227aca9b83b434fa530885fe558e54b5adb10cad342e0d75"
+    }
+  },
+  "cases": {
+    "collection": {
+      "scheme": "ppl-av-case-collection/1",
+      "sha256": "f568e0c63abf620434515020b5750b56db1afcb2f94fdb4e711654c75fe0cc56"
+    },
+    "items": [
+      {
+        "caseId": "unfinished-rule-normal",
+        "fingerprint": {
+          "scheme": "ppl-av-case-input/1",
+          "sha256": "dcfad962acaf55d6912e00998560c84d8613c93160ec338399213c84511bf3c1"
+        }
+      },
+      {
+        "caseId": "unfinished-rule-preview",
+        "fingerprint": {
+          "scheme": "ppl-av-case-input/1",
+          "sha256": "1851ebdfa3aa2c07cb9177d19a13f67c2204707f1bf74a6b69e7f60e6730c4bd"
+        }
+      }
+    ]
+  },
+  "program": {
+    "packageId": "schematic.demo-finding-preview",
+    "revision": 1,
+    "fingerprint": {
+      "scheme": "ppl-av-program-bytes/1",
+      "sha256": "01bf2097469acbf37728a9cb8a6ede9f35f7af9c03d628523be1309e372506a0"
+    }
+  },
+  "configuration": {
+    "scheme": "ppl-av-configuration/1",
+    "sha256": "37d422e3c6005f55678395b50abe8e468966561a987ca3e62819f44c7edf5d83"
+  },
+  "tracks": {
+    "original": {
+      "baseline": {
+        "scheme": "ppl-av-predictions/1",
+        "sha256": "eee5844e57d74e45e1f957161c915c40edbd9bb2449187c8b6ea0b185d398c03"
+      }
+    },
+    "revised": null
+  },
+  "targets": [
+    {
+      "targetId": "f.demo",
+      "outcome": "bound",
+      "method": "direct",
+      "declarationId": "f.demo"
+    },
+    {
+      "targetId": "applicability",
+      "outcome": "bound",
+      "method": "direct",
+      "declarationId": "applicability"
+    },
+    {
+      "targetId": "case:compile",
+      "outcome": "case-level"
+    },
+    {
+      "targetId": "f.both",
+      "outcome": "bound",
+      "method": "direct",
+      "declarationId": "f.both"
+    },
+    {
+      "targetId": "p.alt",
+      "outcome": "bound",
+      "method": "direct",
+      "declarationId": "p.alt"
+    },
+    {
+      "targetId": "p.demo",
+      "outcome": "bound",
+      "method": "direct",
+      "declarationId": "p.demo"
+    },
+    {
+      "targetId": "q.alt",
+      "outcome": "bound",
+      "method": "direct",
+      "declarationId": "q.alt"
+    },
+    {
+      "targetId": "q.demo",
+      "outcome": "bound",
+      "method": "direct",
+      "declarationId": "q.demo"
+    }
+  ],
+  "approvedBy": "fictional-author-a4"
+}

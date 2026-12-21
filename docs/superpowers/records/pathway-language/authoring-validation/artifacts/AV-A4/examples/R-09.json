@@ -1,0 +1,70 @@
+{
+  "formatVersion": "ppl-av-comparison-report/1",
+  "policy": "ppl-av-comparison-policy/1",
+  "track": "original",
+  "inputs": {
+    "binding": {
+      "scheme": "ppl-av-binding/1",
+      "sha256": "002842e270e13826003edf7414cf7427f3eccd8d23070632363ebf3a26d60078"
+    },
+    "predictions": [
+      {
+        "scheme": "ppl-av-predictions/1",
+        "sha256": "d14b10590b97ff0e1754d2b911d522bb6c4eedf68fca1e3f801c09fbed5a291f"
+      }
+    ],
+    "actualResults": {
+      "scheme": "ppl-av-actual-results/1",
+      "sha256": "6690548cc3746bd2365afaedabf1a7a64b2b059bec88e0ea60915474af54def6"
+    },
+    "execution": {
+      "scheme": "ppl-av-execution/1",
+      "sha256": "417c01a0b1e28c802fc2238a63a5fb41d16b4bca8e9c0312c11a649d3820b72c"
+    }
+  },
+  "submission": {
+    "verdict": "invalid-submission",
+    "reasons": [
+      "MAPPING-DUPLICATE"
+    ],
+    "cases": {
+      "passed": 0,
+      "mismatch": 0,
+      "incomplete": 0,
+      "failed-execution": 0,
+      "invalid-submission": 1,
+      "incompatible": 0
+    }
+  },
+  "cases": [
+    {
+      "caseId": "all-met",
+      "verdict": "invalid-submission",
+      "reasons": [
+        "MAPPING-DUPLICATE"
+      ],
+      "class": null,
+      "items": [
+        {
+          "targetId": "leaflet",
+          "declarationId": null,
+          "kind": "recommendation",
+          "scope": "exact",
+          "from": "baseline",
+          "status": "not-compared",
+          "fields": []
+        },
+        {
+          "targetId": "r.walking-leaflet",
+          "declarationId": null,
+          "kind": "recommendation",
+          "scope": "disposition-only",
+          "from": "baseline",
+          "status": "not-compared",
+          "fields": []
+        }
+      ],
+      "untested": []
+    }
+  ]
+}

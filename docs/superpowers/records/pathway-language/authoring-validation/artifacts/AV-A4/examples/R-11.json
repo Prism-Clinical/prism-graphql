@@ -1,0 +1,289 @@
+{
+  "formatVersion": "ppl-av-comparison-report/1",
+  "policy": "ppl-av-comparison-policy/1",
+  "track": "original",
+  "inputs": {
+    "binding": {
+      "scheme": "ppl-av-binding/1",
+      "sha256": "5202f356dd1d8dee072dc7142e5f6a2fa0f2c4d089948a02edfc38739e57ba16"
+    },
+    "predictions": [
+      {
+        "scheme": "ppl-av-predictions/1",
+        "sha256": "eee5844e57d74e45e1f957161c915c40edbd9bb2449187c8b6ea0b185d398c03"
+      }
+    ],
+    "actualResults": {
+      "scheme": "ppl-av-actual-results/1",
+      "sha256": "6eae126692fb9fc66b59d45d21d1a5c0acccfa977abce65239f1da5d8a8c9d14"
+    },
+    "execution": {
+      "scheme": "ppl-av-execution/1",
+      "sha256": "cff155c6f61c0f3ca512a3dfbcd60bf341d9706915f216849349828b8a1983fd"
+    }
+  },
+  "submission": {
+    "verdict": "invalid-submission",
+    "reasons": [
+      "AUTHORING-INCOMPLETE",
+      "PROGRAM-REFUSED"
+    ],
+    "cases": {
+      "passed": 0,
+      "mismatch": 0,
+      "incomplete": 1,
+      "failed-execution": 0,
+      "invalid-submission": 1,
+      "incompatible": 0
+    }
+  },
+  "cases": [
+    {
+      "caseId": "unfinished-rule-normal",
+      "verdict": "invalid-submission",
+      "reasons": [
+        "AUTHORING-INCOMPLETE",
+        "PROGRAM-REFUSED"
+      ],
+      "class": "not-compiled",
+      "items": [
+        {
+          "targetId": "f.demo",
+          "declarationId": "f.demo",
+          "kind": "finding",
+          "scope": "exact",
+          "from": "baseline",
+          "status": "not-evaluated",
+          "fields": []
+        }
+      ],
+      "untested": [
+        {
+          "output": "case:compile",
+          "kind": "compile",
+          "reason": "CASE-LEVEL-IMPLIED",
+          "fields": [
+            {
+              "path": "/codes",
+              "class": "untested",
+              "reason": "CASE-LEVEL-IMPLIED",
+              "expected": null,
+              "actual": [
+                "UNRESOLVED_AUTHORING_HOLE"
+              ]
+            },
+            {
+              "path": "/outcome",
+              "class": "untested",
+              "reason": "CASE-LEVEL-IMPLIED",
+              "expected": null,
+              "actual": "CompileFailure"
+            }
+          ]
+        },
+        {
+          "output": "case:execution",
+          "kind": "execution",
+          "reason": "CASE-LEVEL-IMPLIED",
+          "fields": [
+            {
+              "path": "/class",
+              "class": "untested",
+              "reason": "CASE-LEVEL-IMPLIED",
+              "expected": null,
+              "actual": "not-compiled"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "unfinished-rule-preview",
+      "verdict": "incomplete",
+      "reasons": [
+        "AUTHORING-INCOMPLETE"
+      ],
+      "class": "evaluated",
+      "items": [
+        {
+          "targetId": "applicability",
+          "declarationId": "applicability",
+          "kind": "predicate",
+          "scope": "exact",
+          "from": "baseline",
+          "status": "matched",
+          "fields": [
+            {
+              "path": "/decision/value",
+              "class": "matched",
+              "reason": null,
+              "expected": "True",
+              "actual": "True"
+            }
+          ]
+        },
+        {
+          "targetId": "case:compile",
+          "declarationId": null,
+          "kind": "compile",
+          "scope": "exact",
+          "from": "baseline",
+          "status": "matched",
+          "fields": [
+            {
+              "path": "/codes",
+              "class": "matched",
+              "reason": null,
+              "expected": [],
+              "actual": []
+            },
+            {
+              "path": "/outcome",
+              "class": "matched",
+              "reason": null,
+              "expected": "PreviewPackage",
+              "actual": "PreviewPackage"
+            }
+          ]
+        },
+        {
+          "targetId": "f.both",
+          "declarationId": "f.both",
+          "kind": "finding",
+          "scope": "exact",
+          "from": "baseline",
+          "status": "matched",
+          "fields": [
+            {
+              "path": "/status/marker/holes",
+              "class": "matched",
+              "reason": null,
+              "expected": [
+                "H-ALT-EST"
+              ],
+              "actual": [
+                "H-ALT-EST"
+              ]
+            }
+          ]
+        },
+        {
+          "targetId": "f.demo",
+          "declarationId": "f.demo",
+          "kind": "finding",
+          "scope": "exact",
+          "from": "baseline",
+          "status": "matched",
+          "fields": [
+            {
+              "path": "/status/value",
+              "class": "matched",
+              "reason": null,
+              "expected": "False",
+              "actual": "False"
+            }
+          ]
+        },
+        {
+          "targetId": "p.alt",
+          "declarationId": "p.alt",
+          "kind": "predicate",
+          "scope": "exact",
+          "from": "baseline",
+          "status": "matched",
+          "fields": [
+            {
+              "path": "/marker/holes",
+              "class": "matched",
+              "reason": null,
+              "expected": [
+                "H-ALT-EST"
+              ],
+              "actual": [
+                "H-ALT-EST"
+              ]
+            }
+          ]
+        },
+        {
+          "targetId": "p.demo",
+          "declarationId": "p.demo",
+          "kind": "predicate",
+          "scope": "exact",
+          "from": "baseline",
+          "status": "matched",
+          "fields": [
+            {
+              "path": "/decision/value",
+              "class": "matched",
+              "reason": null,
+              "expected": "False",
+              "actual": "False"
+            }
+          ]
+        },
+        {
+          "targetId": "q.alt",
+          "declarationId": "q.alt",
+          "kind": "query",
+          "scope": "exact",
+          "from": "baseline",
+          "status": "matched",
+          "fields": [
+            {
+              "path": "/marker/holes",
+              "class": "matched",
+              "reason": null,
+              "expected": [
+                "H-ALT-EST"
+              ],
+              "actual": [
+                "H-ALT-EST"
+              ]
+            }
+          ]
+        },
+        {
+          "targetId": "q.demo",
+          "declarationId": "q.demo",
+          "kind": "query",
+          "scope": "evidence-only",
+          "from": "baseline",
+          "status": "matched",
+          "fields": [
+            {
+              "path": "/evidence/status",
+              "class": "matched",
+              "reason": null,
+              "expected": "Known",
+              "actual": "Known"
+            },
+            {
+              "path": "/evidence/value",
+              "class": "matched",
+              "reason": null,
+              "expected": false,
+              "actual": false
+            }
+          ]
+        }
+      ],
+      "untested": [
+        {
+          "output": "case:execution",
+          "kind": "execution",
+          "reason": "CASE-LEVEL-IMPLIED",
+          "fields": [
+            {
+              "path": "/class",
+              "class": "untested",
+              "reason": "CASE-LEVEL-IMPLIED",
+              "expected": null,
+              "actual": "evaluated"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

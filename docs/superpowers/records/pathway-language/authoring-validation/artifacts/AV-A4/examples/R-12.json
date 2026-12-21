@@ -1,0 +1,381 @@
+{
+  "formatVersion": "ppl-av-comparison-report/1",
+  "policy": "ppl-av-comparison-policy/1",
+  "track": "original",
+  "inputs": {
+    "binding": {
+      "scheme": "ppl-av-binding/1",
+      "sha256": "6d661bd404818bdfb49da6edf54ea18e073bde08cb1a4de7c37edb8f234bc67c"
+    },
+    "predictions": [
+      {
+        "scheme": "ppl-av-predictions/1",
+        "sha256": "bddfba962991e6286f774e11876d7e0ed0f45a34df9b779cefc1c7bb9037d7be"
+      }
+    ],
+    "actualResults": {
+      "scheme": "ppl-av-actual-results/1",
+      "sha256": "55bdcec96f8b947829321e718774f4969c703f53d9d114300c7b6d933c3b3acb"
+    },
+    "execution": {
+      "scheme": "ppl-av-execution/1",
+      "sha256": "f603b34e22feaa54125f8ae79d344b931637f99a26c6feb386f6f31c804c5997"
+    }
+  },
+  "submission": {
+    "verdict": "incompatible",
+    "reasons": [
+      "CASE-STALE",
+      "COLLECTION-DIFFERS",
+      "INVALID-CASE",
+      "NO-EXPECTATIONS"
+    ],
+    "cases": {
+      "passed": 1,
+      "mismatch": 0,
+      "incomplete": 0,
+      "failed-execution": 0,
+      "invalid-submission": 1,
+      "incompatible": 1
+    }
+  },
+  "cases": [
+    {
+      "caseId": "all-met",
+      "verdict": "passed",
+      "reasons": [],
+      "class": "evaluated",
+      "items": [
+        {
+          "targetId": "applicability",
+          "declarationId": "applicability",
+          "kind": "predicate",
+          "scope": "exact",
+          "from": "baseline",
+          "status": "matched",
+          "fields": [
+            {
+              "path": "/decision/value",
+              "class": "matched",
+              "reason": null,
+              "expected": "True",
+              "actual": "True"
+            }
+          ]
+        },
+        {
+          "targetId": "f.veltry-step",
+          "declarationId": "f.veltry-step",
+          "kind": "finding",
+          "scope": "exact",
+          "from": "baseline",
+          "status": "matched",
+          "fields": [
+            {
+              "path": "/status/value",
+              "class": "matched",
+              "reason": null,
+              "expected": "True",
+              "actual": "True"
+            }
+          ]
+        },
+        {
+          "targetId": "p.paper-rash",
+          "declarationId": "p.paper-rash",
+          "kind": "predicate",
+          "scope": "exact",
+          "from": "baseline",
+          "status": "matched",
+          "fields": [
+            {
+              "path": "/decision/value",
+              "class": "matched",
+              "reason": null,
+              "expected": "False",
+              "actual": "False"
+            }
+          ]
+        },
+        {
+          "targetId": "p.reading-check",
+          "declarationId": "p.reading-check",
+          "kind": "predicate",
+          "scope": "exact",
+          "from": "baseline",
+          "status": "matched",
+          "fields": [
+            {
+              "path": "/decision/value",
+              "class": "matched",
+              "reason": null,
+              "expected": "True",
+              "actual": "True"
+            }
+          ]
+        },
+        {
+          "targetId": "p.veltry-step",
+          "declarationId": "p.veltry-step",
+          "kind": "predicate",
+          "scope": "exact",
+          "from": "baseline",
+          "status": "matched",
+          "fields": [
+            {
+              "path": "/decision/value",
+              "class": "matched",
+              "reason": null,
+              "expected": "True",
+              "actual": "True"
+            }
+          ]
+        },
+        {
+          "targetId": "q.paper-rash",
+          "declarationId": "q.paper-rash",
+          "kind": "query",
+          "scope": "exact",
+          "from": "baseline",
+          "status": "matched",
+          "fields": [
+            {
+              "path": "/evidence/status",
+              "class": "matched",
+              "reason": null,
+              "expected": "Known",
+              "actual": "Known"
+            },
+            {
+              "path": "/evidence/value",
+              "class": "matched",
+              "reason": null,
+              "expected": false,
+              "actual": false
+            },
+            {
+              "path": "/need/kind",
+              "class": "matched",
+              "reason": null,
+              "expected": "none",
+              "actual": "none"
+            }
+          ]
+        },
+        {
+          "targetId": "q.reading-check",
+          "declarationId": "q.reading-check",
+          "kind": "query",
+          "scope": "exact",
+          "from": "baseline",
+          "status": "matched",
+          "fields": [
+            {
+              "path": "/evidence/status",
+              "class": "matched",
+              "reason": null,
+              "expected": "Known",
+              "actual": "Known"
+            },
+            {
+              "path": "/evidence/value",
+              "class": "matched",
+              "reason": null,
+              "expected": true,
+              "actual": true
+            },
+            {
+              "path": "/need/kind",
+              "class": "matched",
+              "reason": null,
+              "expected": "none",
+              "actual": "none"
+            }
+          ]
+        },
+        {
+          "targetId": "q.veltry-step",
+          "declarationId": "q.veltry-step",
+          "kind": "query",
+          "scope": "exact",
+          "from": "baseline",
+          "status": "matched",
+          "fields": [
+            {
+              "path": "/evidence/status",
+              "class": "matched",
+              "reason": null,
+              "expected": "Known",
+              "actual": "Known"
+            },
+            {
+              "path": "/evidence/value",
+              "class": "matched",
+              "reason": null,
+              "expected": true,
+              "actual": true
+            },
+            {
+              "path": "/need/kind",
+              "class": "matched",
+              "reason": null,
+              "expected": "none",
+              "actual": "none"
+            }
+          ]
+        },
+        {
+          "targetId": "r.walking-leaflet",
+          "declarationId": "r.walking-leaflet",
+          "kind": "recommendation",
+          "scope": "exact",
+          "from": "baseline",
+          "status": "matched",
+          "fields": [
+            {
+              "path": "/disposition/qualifications",
+              "class": "matched",
+              "reason": null,
+              "expected": [],
+              "actual": []
+            },
+            {
+              "path": "/disposition/reason",
+              "class": "matched",
+              "reason": null,
+              "expected": "ELIGIBLE",
+              "actual": "ELIGIBLE"
+            },
+            {
+              "path": "/disposition/value",
+              "class": "matched",
+              "reason": null,
+              "expected": "Proposed",
+              "actual": "Proposed"
+            },
+            {
+              "path": "/unresolvedComponents",
+              "class": "matched",
+              "reason": null,
+              "expected": [],
+              "actual": []
+            }
+          ]
+        }
+      ],
+      "untested": [
+        {
+          "output": "case:compile",
+          "kind": "compile",
+          "reason": "CASE-LEVEL-IMPLIED",
+          "fields": [
+            {
+              "path": "/codes",
+              "class": "untested",
+              "reason": "CASE-LEVEL-IMPLIED",
+              "expected": null,
+              "actual": []
+            },
+            {
+              "path": "/outcome",
+              "class": "untested",
+              "reason": "CASE-LEVEL-IMPLIED",
+              "expected": null,
+              "actual": "Compiled"
+            }
+          ]
+        },
+        {
+          "output": "case:execution",
+          "kind": "execution",
+          "reason": "CASE-LEVEL-IMPLIED",
+          "fields": [
+            {
+              "path": "/class",
+              "class": "untested",
+              "reason": "CASE-LEVEL-IMPLIED",
+              "expected": null,
+              "actual": "evaluated"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "snapshot-incomplete",
+      "verdict": "invalid-submission",
+      "reasons": [
+        "INVALID-CASE",
+        "NO-EXPECTATIONS"
+      ],
+      "class": "invalid-case",
+      "items": [],
+      "untested": [
+        {
+          "output": "case:compile",
+          "kind": "compile",
+          "reason": "CASE-LEVEL-IMPLIED",
+          "fields": [
+            {
+              "path": "/codes",
+              "class": "untested",
+              "reason": "CASE-LEVEL-IMPLIED",
+              "expected": null,
+              "actual": []
+            },
+            {
+              "path": "/outcome",
+              "class": "untested",
+              "reason": "CASE-LEVEL-IMPLIED",
+              "expected": null,
+              "actual": "Compiled"
+            }
+          ]
+        },
+        {
+          "output": "case:execution",
+          "kind": "execution",
+          "reason": "CASE-LEVEL-IMPLIED",
+          "fields": [
+            {
+              "path": "/class",
+              "class": "untested",
+              "reason": "CASE-LEVEL-IMPLIED",
+              "expected": null,
+              "actual": "invalid-case"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "visit-malformed",
+      "verdict": "incompatible",
+      "reasons": [
+        "CASE-STALE"
+      ],
+      "class": null,
+      "items": [
+        {
+          "targetId": "case:execution",
+          "declarationId": null,
+          "kind": "execution",
+          "scope": "exact",
+          "from": "baseline",
+          "status": "not-compared",
+          "fields": []
+        },
+        {
+          "targetId": "f.veltry-step",
+          "declarationId": null,
+          "kind": "finding",
+          "scope": "exact",
+          "from": "baseline",
+          "status": "not-compared",
+          "fields": []
+        }
+      ],
+      "untested": []
+    }
+  ]
+}

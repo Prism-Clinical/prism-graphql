@@ -1,0 +1,159 @@
+{
+  "formatVersion": "ppl-av-predictions/1",
+  "commitmentId": "a4-ex11",
+  "designation": "baseline",
+  "predecessor": null,
+  "author": "fictional-author-a4",
+  "provenance": "author-before-execution",
+  "source": {
+    "file": "../../AV-A3/outcomes/authoring/source-manifest.json",
+    "fingerprint": {
+      "scheme": "ppl-av-source-manifest/1",
+      "sha256": "5d0498fd1896f54e227aca9b83b434fa530885fe558e54b5adb10cad342e0d75"
+    }
+  },
+  "cases": {
+    "file": "cases-H.json",
+    "fingerprint": {
+      "scheme": "ppl-av-case-collection/1",
+      "sha256": "f568e0c63abf620434515020b5750b56db1afcb2f94fdb4e711654c75fe0cc56"
+    }
+  },
+  "expectations": [
+    {
+      "caseId": "unfinished-rule-normal",
+      "targetId": "f.demo",
+      "kind": "finding",
+      "expected": {
+        "status": {
+          "value": "False"
+        }
+      },
+      "cites": [
+        "item"
+      ],
+      "rationale": "Written by hand from the plan before any run (fictional dry run)."
+    },
+    {
+      "caseId": "unfinished-rule-preview",
+      "targetId": "applicability",
+      "kind": "predicate",
+      "expected": {
+        "decision": {
+          "value": "True"
+        }
+      },
+      "cites": [
+        "item"
+      ],
+      "rationale": "Written by hand from the plan before any run (fictional dry run)."
+    },
+    {
+      "caseId": "unfinished-rule-preview",
+      "targetId": "case:compile",
+      "kind": "compile",
+      "expected": {
+        "outcome": "PreviewPackage",
+        "codes": []
+      },
+      "cites": [
+        "undecided"
+      ],
+      "rationale": "Written by hand from the plan before any run (fictional dry run)."
+    },
+    {
+      "caseId": "unfinished-rule-preview",
+      "targetId": "f.both",
+      "kind": "finding",
+      "expected": {
+        "status": {
+          "marker": {
+            "holes": [
+              "H-ALT-EST"
+            ]
+          }
+        }
+      },
+      "cites": [
+        "undecided"
+      ],
+      "rationale": "Written by hand from the plan before any run (fictional dry run)."
+    },
+    {
+      "caseId": "unfinished-rule-preview",
+      "targetId": "f.demo",
+      "kind": "finding",
+      "expected": {
+        "status": {
+          "value": "False"
+        }
+      },
+      "cites": [
+        "item"
+      ],
+      "rationale": "Written by hand from the plan before any run (fictional dry run)."
+    },
+    {
+      "caseId": "unfinished-rule-preview",
+      "targetId": "p.alt",
+      "kind": "predicate",
+      "expected": {
+        "marker": {
+          "holes": [
+            "H-ALT-EST"
+          ]
+        }
+      },
+      "cites": [
+        "undecided"
+      ],
+      "rationale": "Written by hand from the plan before any run (fictional dry run)."
+    },
+    {
+      "caseId": "unfinished-rule-preview",
+      "targetId": "p.demo",
+      "kind": "predicate",
+      "expected": {
+        "decision": {
+          "value": "False"
+        }
+      },
+      "cites": [
+        "item"
+      ],
+      "rationale": "Written by hand from the plan before any run (fictional dry run)."
+    },
+    {
+      "caseId": "unfinished-rule-preview",
+      "targetId": "q.alt",
+      "kind": "query",
+      "expected": {
+        "marker": {
+          "holes": [
+            "H-ALT-EST"
+          ]
+        }
+      },
+      "cites": [
+        "undecided"
+      ],
+      "rationale": "Written by hand from the plan before any run (fictional dry run)."
+    },
+    {
+      "caseId": "unfinished-rule-preview",
+      "targetId": "q.demo",
+      "kind": "query",
+      "scope": "evidence-only",
+      "expected": {
+        "evidence": {
+          "status": "Known",
+          "value": false
+        }
+      },
+      "cites": [
+        "item"
+      ],
+      "rationale": "Written by hand from the plan before any run (fictional dry run)."
+    }
+  ]
+}

@@ -1,0 +1,319 @@
+{
+  "formatVersion": "ppl-av-comparison-report/1",
+  "policy": "ppl-av-comparison-policy/1",
+  "track": "original",
+  "inputs": {
+    "binding": {
+      "scheme": "ppl-av-binding/1",
+      "sha256": "565906dbff384c661dbba5247c207235c060b2bc82c02cc631eaa2275f4b7b90"
+    },
+    "predictions": [
+      {
+        "scheme": "ppl-av-predictions/1",
+        "sha256": "347108e0f9985b541424dfe23e9a7930f92bf8d2ec369ea397fcd6457ca13184"
+      }
+    ],
+    "actualResults": {
+      "scheme": "ppl-av-actual-results/1",
+      "sha256": "05298551d81201c408e8d652adb802247cfccd899c4bf4daf1a12ba6d7cbe908"
+    },
+    "execution": {
+      "scheme": "ppl-av-execution/1",
+      "sha256": "60136a6bf83db3d4a24b7328b76594d506c12384132ca019ce72292dc47ac5b9"
+    }
+  },
+  "submission": {
+    "verdict": "passed",
+    "reasons": [],
+    "cases": {
+      "passed": 2,
+      "mismatch": 0,
+      "incomplete": 0,
+      "failed-execution": 0,
+      "invalid-submission": 0,
+      "incompatible": 0
+    }
+  },
+  "cases": [
+    {
+      "caseId": "established",
+      "verdict": "passed",
+      "reasons": [],
+      "class": "evaluated",
+      "items": [
+        {
+          "targetId": "applicability",
+          "declarationId": "applicability",
+          "kind": "predicate",
+          "scope": "exact",
+          "from": "baseline",
+          "status": "matched",
+          "fields": [
+            {
+              "path": "/decision/value",
+              "class": "matched",
+              "reason": null,
+              "expected": "True",
+              "actual": "True"
+            }
+          ]
+        },
+        {
+          "targetId": "f.demo",
+          "declarationId": "f.demo",
+          "kind": "finding",
+          "scope": "exact",
+          "from": "baseline",
+          "status": "matched",
+          "fields": [
+            {
+              "path": "/status/value",
+              "class": "matched",
+              "reason": null,
+              "expected": "True",
+              "actual": "True"
+            }
+          ]
+        },
+        {
+          "targetId": "p.demo",
+          "declarationId": "p.demo",
+          "kind": "predicate",
+          "scope": "exact",
+          "from": "baseline",
+          "status": "matched",
+          "fields": [
+            {
+              "path": "/decision/value",
+              "class": "matched",
+              "reason": null,
+              "expected": "True",
+              "actual": "True"
+            }
+          ]
+        },
+        {
+          "targetId": "q.demo",
+          "declarationId": "q.demo",
+          "kind": "query",
+          "scope": "exact",
+          "from": "baseline",
+          "status": "matched",
+          "fields": [
+            {
+              "path": "/evidence/status",
+              "class": "matched",
+              "reason": null,
+              "expected": "Known",
+              "actual": "Known"
+            },
+            {
+              "path": "/evidence/value",
+              "class": "matched",
+              "reason": null,
+              "expected": true,
+              "actual": true
+            },
+            {
+              "path": "/need/kind",
+              "class": "matched",
+              "reason": null,
+              "expected": "none",
+              "actual": "none"
+            }
+          ]
+        }
+      ],
+      "untested": [
+        {
+          "output": "case:compile",
+          "kind": "compile",
+          "reason": "CASE-LEVEL-IMPLIED",
+          "fields": [
+            {
+              "path": "/codes",
+              "class": "untested",
+              "reason": "CASE-LEVEL-IMPLIED",
+              "expected": null,
+              "actual": []
+            },
+            {
+              "path": "/outcome",
+              "class": "untested",
+              "reason": "CASE-LEVEL-IMPLIED",
+              "expected": null,
+              "actual": "Compiled"
+            }
+          ]
+        },
+        {
+          "output": "case:execution",
+          "kind": "execution",
+          "reason": "CASE-LEVEL-IMPLIED",
+          "fields": [
+            {
+              "path": "/class",
+              "class": "untested",
+              "reason": "CASE-LEVEL-IMPLIED",
+              "expected": null,
+              "actual": "evaluated"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "missing",
+      "verdict": "passed",
+      "reasons": [],
+      "class": "evaluated",
+      "items": [
+        {
+          "targetId": "applicability",
+          "declarationId": "applicability",
+          "kind": "predicate",
+          "scope": "exact",
+          "from": "baseline",
+          "status": "matched",
+          "fields": [
+            {
+              "path": "/decision/value",
+              "class": "matched",
+              "reason": null,
+              "expected": "True",
+              "actual": "True"
+            }
+          ]
+        },
+        {
+          "targetId": "f.demo",
+          "declarationId": "f.demo",
+          "kind": "finding",
+          "scope": "exact",
+          "from": "baseline",
+          "status": "matched",
+          "fields": [
+            {
+              "path": "/status/causes",
+              "class": "matched",
+              "reason": null,
+              "expected": [
+                "Missing"
+              ],
+              "actual": [
+                "Missing"
+              ]
+            },
+            {
+              "path": "/status/value",
+              "class": "matched",
+              "reason": null,
+              "expected": "Unknown",
+              "actual": "Unknown"
+            }
+          ]
+        },
+        {
+          "targetId": "p.demo",
+          "declarationId": "p.demo",
+          "kind": "predicate",
+          "scope": "exact",
+          "from": "baseline",
+          "status": "matched",
+          "fields": [
+            {
+              "path": "/decision/causes",
+              "class": "matched",
+              "reason": null,
+              "expected": [
+                "Missing"
+              ],
+              "actual": [
+                "Missing"
+              ]
+            },
+            {
+              "path": "/decision/value",
+              "class": "matched",
+              "reason": null,
+              "expected": "Unknown",
+              "actual": "Unknown"
+            }
+          ]
+        },
+        {
+          "targetId": "q.demo",
+          "declarationId": "q.demo",
+          "kind": "query",
+          "scope": "exact",
+          "from": "baseline",
+          "status": "matched",
+          "fields": [
+            {
+              "path": "/evidence/causes",
+              "class": "matched",
+              "reason": null,
+              "expected": [
+                "Missing"
+              ],
+              "actual": [
+                "Missing"
+              ]
+            },
+            {
+              "path": "/evidence/status",
+              "class": "matched",
+              "reason": null,
+              "expected": "Unresolved",
+              "actual": "Unresolved"
+            },
+            {
+              "path": "/need/kind",
+              "class": "matched",
+              "reason": null,
+              "expected": "evidence",
+              "actual": "evidence"
+            }
+          ]
+        }
+      ],
+      "untested": [
+        {
+          "output": "case:compile",
+          "kind": "compile",
+          "reason": "CASE-LEVEL-IMPLIED",
+          "fields": [
+            {
+              "path": "/codes",
+              "class": "untested",
+              "reason": "CASE-LEVEL-IMPLIED",
+              "expected": null,
+              "actual": []
+            },
+            {
+              "path": "/outcome",
+              "class": "untested",
+              "reason": "CASE-LEVEL-IMPLIED",
+              "expected": null,
+              "actual": "Compiled"
+            }
+          ]
+        },
+        {
+          "output": "case:execution",
+          "kind": "execution",
+          "reason": "CASE-LEVEL-IMPLIED",
+          "fields": [
+            {
+              "path": "/class",
+              "class": "untested",
+              "reason": "CASE-LEVEL-IMPLIED",
+              "expected": null,
+              "actual": "evaluated"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

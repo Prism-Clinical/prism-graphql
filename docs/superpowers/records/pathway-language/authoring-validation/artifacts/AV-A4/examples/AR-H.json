@@ -1,0 +1,198 @@
+{
+  "formatVersion": "ppl-av-actual-results/1",
+  "execution": {
+    "executor": "ppl-av-executor/1",
+    "fingerprint": {
+      "scheme": "ppl-av-execution/1",
+      "sha256": "cff155c6f61c0f3ca512a3dfbcd60bf341d9706915f216849349828b8a1983fd"
+    },
+    "program": {
+      "format": "ppl-json",
+      "fingerprint": {
+        "scheme": "ppl-av-program-bytes/1",
+        "sha256": "01bf2097469acbf37728a9cb8a6ede9f35f7af9c03d628523be1309e372506a0"
+      },
+      "lowered": null,
+      "packageId": "schematic.demo-finding-preview"
+    },
+    "configuration": {
+      "scheme": "ppl-av-configuration/1",
+      "sha256": "37d422e3c6005f55678395b50abe8e468966561a987ca3e62819f44c7edf5d83"
+    },
+    "cases": {
+      "scheme": "ppl-av-case-collection/1",
+      "sha256": "f568e0c63abf620434515020b5750b56db1afcb2f94fdb4e711654c75fe0cc56"
+    },
+    "engine": {
+      "compiler": {
+        "package": "@prism/pathway-language",
+        "version": "0.0.0-experimental",
+        "gitSha": "6a7be52c51899d0399cdef2a0675f2d4e94e76ee"
+      },
+      "evaluator": {
+        "package": "@prism/pathway-language",
+        "version": "0.0.0-experimental",
+        "gitSha": "6a7be52c51899d0399cdef2a0675f2d4e94e76ee"
+      }
+    }
+  },
+  "run": {
+    "status": "completed",
+    "reasons": []
+  },
+  "compile": [
+    {
+      "mode": "normal",
+      "outcome": "CompileFailure",
+      "diagnostics": [
+        {
+          "code": "UNRESOLVED_AUTHORING_HOLE",
+          "location": "/nodes/1/contract/establishes/hole",
+          "hole": "H-ALT-EST"
+        }
+      ],
+      "declarations": [],
+      "holes": [
+        "H-ALT-EST"
+      ]
+    },
+    {
+      "mode": "preview",
+      "outcome": "PreviewPackage",
+      "diagnostics": [],
+      "declarations": [
+        {
+          "id": "applicability",
+          "kind": "Predicate"
+        },
+        {
+          "id": "f.both",
+          "kind": "Finding"
+        },
+        {
+          "id": "f.demo",
+          "kind": "Finding"
+        },
+        {
+          "id": "p.alt",
+          "kind": "Predicate"
+        },
+        {
+          "id": "p.demo",
+          "kind": "Predicate"
+        },
+        {
+          "id": "q.alt",
+          "kind": "EvidenceQuery"
+        },
+        {
+          "id": "q.demo",
+          "kind": "EvidenceQuery"
+        }
+      ],
+      "holes": [
+        "H-ALT-EST"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "caseId": "unfinished-rule-normal",
+      "fingerprint": {
+        "scheme": "ppl-av-case-input/1",
+        "sha256": "dcfad962acaf55d6912e00998560c84d8613c93160ec338399213c84511bf3c1"
+      },
+      "compileMode": "normal",
+      "class": "not-compiled",
+      "reasons": [
+        "COMPILE-FAILED"
+      ],
+      "outputs": []
+    },
+    {
+      "caseId": "unfinished-rule-preview",
+      "fingerprint": {
+        "scheme": "ppl-av-case-input/1",
+        "sha256": "1851ebdfa3aa2c07cb9177d19a13f67c2204707f1bf74a6b69e7f60e6730c4bd"
+      },
+      "compileMode": "preview",
+      "class": "evaluated",
+      "reasons": [],
+      "outputs": [
+        {
+          "declarationId": "applicability",
+          "kind": "predicate",
+          "value": {
+            "decision": {
+              "value": "True"
+            }
+          }
+        },
+        {
+          "declarationId": "f.both",
+          "kind": "finding",
+          "value": {
+            "status": {
+              "marker": {
+                "holes": [
+                  "H-ALT-EST"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "declarationId": "f.demo",
+          "kind": "finding",
+          "value": {
+            "status": {
+              "value": "False"
+            }
+          }
+        },
+        {
+          "declarationId": "p.alt",
+          "kind": "predicate",
+          "value": {
+            "marker": {
+              "holes": [
+                "H-ALT-EST"
+              ]
+            }
+          }
+        },
+        {
+          "declarationId": "p.demo",
+          "kind": "predicate",
+          "value": {
+            "decision": {
+              "value": "False"
+            }
+          }
+        },
+        {
+          "declarationId": "q.alt",
+          "kind": "query",
+          "value": {
+            "marker": {
+              "holes": [
+                "H-ALT-EST"
+              ]
+            }
+          }
+        },
+        {
+          "declarationId": "q.demo",
+          "kind": "query",
+          "value": {
+            "evidence": {
+              "status": "Known",
+              "value": false
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "engineRecord": null
+}

@@ -1,0 +1,30 @@
+{
+  "formatVersion": "ppl-av-configuration/1",
+  "compiler": {
+    "package": "@prism/pathway-language",
+    "version": "0.0.0-experimental",
+    "gitSha": "6a7be52c51899d0399cdef2a0675f2d4e94e76ee"
+  },
+  "evaluator": {
+    "package": "@prism/pathway-language",
+    "version": "0.0.0-experimental",
+    "gitSha": "6a7be52c51899d0399cdef2a0675f2d4e94e76ee"
+  },
+  "languageVersion": "ppl-1",
+  "capabilityProfileVersion": "ppl-core-v0",
+  "compileModes": [
+    "normal",
+    "preview"
+  ],
+  "limits": {
+    "maxCases": null,
+    "maxCaseInputBytes": null,
+    "caseTimeoutMs": null,
+    "totalTimeoutMs": null,
+    "maxMemoryMiB": null
+  },
+  "reportOnly": {
+    "label": "AV-A4 worked examples, normal and preview",
+    "notes": "Every limit is null (not set)."
+  }
+}
