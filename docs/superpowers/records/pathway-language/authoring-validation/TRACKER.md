@@ -13,7 +13,7 @@ The only status list for this workstream. Baseline `6a7be52c51899d0399cdef2a0675
 | AV-PLAN | [Planning package](README.md) | planning | — | — | accepted | [artifact](artifacts/AV-PLAN.md), [review](reviews/AV-PLAN.md) |
 | AV-A0 | [Capability inventory and architectural boundaries](prompts/AV-A0.md) | discovery | AV-PLAN | — | accepted | [artifact](artifacts/AV-A0.md), [review](reviews/AV-A0.md) |
 | AV-A1 | [Authoring principles and representative examples](prompts/AV-A1.md) | specification | AV-A0 | — | accepted | [artifact](artifacts/AV-A1.md) |
-| AV-A2a | [Lexical and grammar specification](prompts/AV-A2a.md) | specification | AV-A1 | — | in-progress | [artifact](artifacts/AV-A2a.md) |
+| AV-A2a | [Lexical and grammar specification](prompts/AV-A2a.md) | specification | AV-A1 | — | in-review | [artifact](artifacts/AV-A2a.md) |
 | AV-A2b | [Lowering, source-map and diagnostic specification](prompts/AV-A2b.md) | specification | AV-A2a | — | queued | — |
 | AV-A3 | [Synthetic case and expected-outcome contracts](prompts/AV-A3.md) | specification | AV-A0 | — | in-review | [artifact](artifacts/AV-A3.md) |
 | AV-A4 | [Execution and comparison specification](prompts/AV-A4.md) | specification | AV-A3 | — | queued | — |
@@ -139,4 +139,5 @@ Format: `- YYYY-MM-DD <ID>: <from> → <to> — <note>`. Append only.
 - 2026-12-21 AV-A3: in-review → changes-requested — 43f639a7 R3–R4 program identity validation.
 - 2026-12-21 AV-A3: changes-requested → in-progress — repair 3 claimed for re-review 50d708c3 (R3, R4) on feat/ppl-authoring-validation-workstream at 50d708c3d4b0bc5ebcd1f57f439513e00a6f8fdd
 - 2026-12-21 AV-A2a: changes-requested → in-progress — repair 1 claimed for review 50d708c3 (F1, O1, O2) on feat/ppl-authoring-validation-workstream at 50d708c3d4b0bc5ebcd1f57f439513e00a6f8fdd
+- 2026-12-21 AV-A2a: in-progress → in-review — repair 1 submitted for review 50d708c3 (F1, O1, O2): L8 compares typed tokens (lexical 36/36, string sweep 1428/1428, name sweep 940/940); explicit-stack checker (wide and deep 21/21, differential 2175/2175); contract-hole and Need-identity wording corrected (compiler 11/11, native 4/4, identity 11/11 + 4/4); faults 24/24; regression 41 productions, 9/9, 20/20, 76/76, 64/64; expectations 978fa52d01d735b077169df082e3e27e5c5529ce; D-AV-02 proposed, not approved
 - 2026-12-21 AV-A3: in-progress → in-review — repair 3 submitted for re-review 50d708c3 (R3, R4) on feat/ppl-authoring-validation-workstream: JSON numbers kept as Number tokens (numeric package IDs are not programs, "42" still is), unpaired-surrogate IDs give unverified PACKAGE-ID-UNSEARCHABLE before any search, blank = JavaScript White_Space; matrix 106/106 as predicted on the first run, Node differential 93 + 2 by design, faults 15/15; Repair 1 and 2 evidence unchanged (124/124, 70/70, 103/103, 56/56, 66/66, faults 10/10 + 11/11); expectations fb7ca766327843624818913b471208d729c412b8; D-AV-03 proposed, not approved
