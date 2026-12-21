@@ -35,3 +35,22 @@ In §§8, 10 and 11 row 36 distinguish an explicit contract with a criterion hol
 check-pack.py and git diff --check passed at the target and on the merged files. Replayed §14 scripts from the merged checkout, Node 24.12.0 and Python 3.10.5. The table covers the core declaration and expression families including H and I. Obtained 41 reachable productions, no LL(1) conflicts, nine derivable examples, 20 accepted variants, 76 expected rejections, 13 caught faults, 64 compiler predictions, O1–O8 and 24 surveyed programs. The compiler observations concern JSON. No native parser or physician testing took place. Keep AV-A2b and AV-B1a queued.
 
 Verdict: changes-requested
+
+## Re-review 1
+
+Reviewer: Codex independent AV review session
+Reviewer kind: agent
+Target: dfc0e1a7526521251cec93d74d8d857927723177
+Claim base: 50d708c3d4b0bc5ebcd1f57f439513e00a6f8fdd
+
+2026-12-21. Claim ff73b98e, expectations 978fa52d before the repair. Verified in-review at target, three authorized paths, unchanged expectations and identical A2a work products at merged 4843c8c0156527d9eb0a28edcc7fa3c2836e28bc. Reviewed the construct table amendments against compile.ts, identity.ts and the proposal. No change to grammar.ebnf, original examples, decisions or compiler.
+
+- F1 resolved. Independently ran the minimal example above with predicate, reference and recommendation as package state strings. Each gives L8 in the original and parses in the replacement. The phrase, predecessor and exception tests now all require word tokens. The reserved-name controls still reject.
+- O1 resolved. My 8,528-byte, 1,200-operand example reproduces RecursionError before and succeeds after. Nesting 17 levels still gives N1. Explicit stacks cover both parsing and depth counting.
+- O2 resolved. The table and prose distinguish an explicit contract with a criterion hole from a whole-contract hole, including the preview assessment boundary. The runtime key includes the query identity, digest, subject, episode and only the consulted encounter.
+
+Python 3.10.5, Node 24.12.0. Ran check-pack.py --base 50d708c3 in a clean target clone and on the merged branch, plus default pack and git diff --check. All passed. Ran the Repair 1 reproduction block on the identical merged files. r1-run.py with and without ORIGINAL=1 reproduced the predictions. AVC-L11 has 41 reachable productions, zero LL(1) conflicts, 9/9 examples, 20/20 accepted variants, 76/76 rejections, 36/36 lexical, 21/21 width/depth, 4/4 native, 1,428/1,428 strings and 940/940 names. r1-differential.py agreed on 2,175/2,175. r1-compile-check.cjs 75/75, r1-identity.cjs 11/11 plus 4/4 relations. r1-faults.py caught 24/24 including the token and recursion reversions. Original faults.py 13/13. observe.cjs and survey.py reproduced O1–O8 and 24 program files.
+
+No remaining blocking finding. This accepts specification evidence only. No shipped parser, full library rerun or physician validation. D-AV-02 remains proposed. AV-A2b may start, and AV-B1a may start provisionally under its acceptance gate.
+
+Verdict: accepted

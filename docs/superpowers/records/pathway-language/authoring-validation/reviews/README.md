@@ -41,3 +41,7 @@ Re-reviews append a dated `## Re-review N` section that ends with its own `Verdi
 - 2026-12-21 [AV-A2a](AV-A2a.md) — changes-requested at a906dc27. F1 quoted keywords.
 
 - 2026-12-21 [AV-A3 re-review 2](AV-A3.md) — changes-requested at 43f639a7. R3–R4 package identity.
+
+- 2026-12-21 [AV-A2a re-review 1](AV-A2a.md) — accepted at dfc0e1a7.
+
+- 2026-12-21 [AV-A3 re-review 3](AV-A3.md) — accepted at 7076728a.

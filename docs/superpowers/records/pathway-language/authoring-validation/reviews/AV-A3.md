@@ -140,3 +140,26 @@ Checked both the submission and merged tip with check-pack.py and git diff --che
 Both check-repair.py faults and check-repair-2.py faults passed including clean recovery. I treat these as sensitivity evidence. The 66-row matrix was committed before repair. The expectation notes also name planned faults, but the detailed fault harness and Git failure runs came with the repair. No full library suite, native authoring or physician testing. D-AV-03 remains proposed and AV-A4 queued.
 
 Verdict: changes-requested
+
+## Re-review 3
+
+Reviewer: Codex independent AV review session
+Reviewer kind: agent
+Target: 7076728aadf0dcc9ee07a3942b9cc7cd3d58dc22
+Claim base: 50d708c3d4b0bc5ebcd1f57f439513e00a6f8fdd
+
+2026-12-21. Target in-review on the fetched branch. Claim 58b39464, predictions fb7ca766 before the checker change. The Repair 3 tests, fault targets and matrix are identical to the expectations commit. Reviewed the changed paths against the base. The parallel A2a files came through 4284ad21. A3 changes are confined to the tracker, artifact, helper and repair-3 evidence. A3 outputs match merged 4843c8c0156527d9eb0a28edcc7fa3c2836e28bc. Worked history, prior repair directories, SPEC, decisions and compiler unchanged.
+
+### Findings
+
+- R3 resolved. Replayed the exact shared reproduction above. JSON numbers 42 and 1.75 yield unverified Q0-NOT-PROGRAM. The strings "42" and "demo" verify with complete evidence. The decoder keeps numbers distinct from identifiers without converting to floats or bounded integers. Numeric 42 is an invalid package identifier. It cannot establish the identity of the string "42".
+- R4 resolved. The same snippet with the escaped high surrogate now yields unverified PACKAGE-ID-UNSEARCHABLE before UTF-8 encoding. This separate reason is appropriate because the evidence search requires a representable ID even where the compiler accepts the string. Checked scalar handling, exact whitespace membership, the scan filter and fallback against the contrast cases. Neither missing evidence nor an invalid ID earns original credit.
+- Earlier R1 and R2 remain resolved in the regression matrices. Keep O1 as an owner decision on terminology for a post-lock, pre-authoring change. Such a revision cannot replace the original score.
+
+### Checks and limits
+
+Python 3.10.5 and Node 24.12.0. check-pack.py --base 50d708c3 passed in a clean target clone and on the merged branch. Default pack and git diff --check passed. On the identical merged work products check-formats.py check 124/124, check --stage-1 70/70, cross 103/103, all six probe-outcomes.cjs modes passed. Repair 1 matrix 56/56, Repair 2 matrix 66/66 including the previously documented deviations, identity 25/26 with the duplicate-name exception, git-failures 68/68 in this checkout. Repair 3 matrix and matrix --submitted both 106/106 against their respective predictions. Differential 93/95 exact, with duplicate member names and invalid UTF-8 deliberately excluded from proof. No other differences.
+
+Reran faults for all three repairs. All 10, 11 and 15 controls respectively caught the deliberate changes and recovered on clean inputs. No remaining blocking finding. Verification covers recorded history available in the clone. It cannot establish undisclosed work, renamed plans or truthful participation. Native PPL needs its own evidence support before the trial. No library suite or physician testing. D-AV-03 remains proposed. AV-A4 may start.
+
+Verdict: accepted
