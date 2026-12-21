@@ -1,0 +1,10 @@
+{
+  "formatVersion": "ppl-av-independence/1",
+  "role": "author",
+  "baseline": {"scheme": "ppl-av-predictions/1", "sha256": "aa7a3b0dab53f7564babadddc7ea0e5eee6db480d00b3d485b1861b8bf0e4b64"},
+  "beforeLock": {"declarationWritten": false, "programDraftCreated": true, "conditionTranslated": false, "existingProgramEdited": false, "compilerRun": false},
+  "resultsSeenBeforeLock": false,
+  "assistance": "None (fictional statement). I had tried a draft at home the week before.",
+  "priorExposure": "Read the published guide and its examples (fictional statement).",
+  "signedBy": "fictional-physician-1"
+}

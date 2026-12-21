@@ -1,0 +1,8 @@
+{
+  "formatVersion": "ppl-av-independence/1",
+  "role": "facilitator",
+  "baseline": {"scheme": "ppl-av-predictions/1", "sha256": "aa7a3b0dab53f7564babadddc7ea0e5eee6db480d00b3d485b1861b8bf0e4b64"},
+  "lockBeforeProgramWork": "not-observed",
+  "notes": "Fictional statement. I joined after the lock.",
+  "signedBy": "fictional-facilitator-1"
+}
