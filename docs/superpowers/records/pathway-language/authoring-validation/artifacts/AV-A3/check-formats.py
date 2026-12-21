@@ -432,6 +432,7 @@ def main(argv):
         def go():
             d = parse(path)
             v, c = d["formatVersion"], load_context(folder)
+            c.update({k: parse(os.path.join(folder, f)) for k, f in row.get("overrides", {}).items()})
             if v == "ppl-av-source-manifest/1":
                 check_manifest(d, os.path.dirname(path))
             if v == "ppl-av-predictions/1":
@@ -473,6 +474,9 @@ def main(argv):
     relabelled = {**cases, "cases": [{**c, "description": "x"} for c in cases["cases"]]}
     prop("a changed case description changes no fingerprint", collection_fp(relabelled) == collection_fp(cases))
     prop("a changed case input changes its fingerprint", case_fp({**cases["cases"][0], "compileMode": "preview"}) != case_fp(cases["cases"][0]))
+    if not stage1:
+        first, third = (parse(os.path.join(HERE, "worked", f))["cases"]["items"] for f in ("binding-2.json", "variants/binding-3.case-correction.json"))
+        prop("a case correction changes only the corrected case's fingerprint in the binding", [x["caseId"] for x, y in zip(first, third) if x != y] == ["step-denied"])
     combined = strict(json.dumps({"sourceManifest": worked["source-manifest"], "cases": cases, "predictions": base}))
     prop("splitting a combined file gives the separately computed fingerprints", [fingerprint(combined[k]) for k in ("sourceManifest", "cases", "predictions")]
          == [fingerprint(worked["source-manifest"]), fingerprint(cases), fingerprint(base)])

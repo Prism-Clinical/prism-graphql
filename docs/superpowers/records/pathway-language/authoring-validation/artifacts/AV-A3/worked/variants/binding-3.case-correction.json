@@ -1,0 +1,84 @@
+{
+  "formatVersion": "ppl-av-binding/1",
+  "bindingId": "veltry",
+  "revision": 3,
+  "predecessor": {
+    "bindingId": "veltry",
+    "revision": 2,
+    "fingerprint": {"scheme": "ppl-av-binding/1", "sha256": "79b35c4a889f82d5bc6327f73d98fac7b98be795362461005d025a1149d031b9"}
+  },
+  "change": {"kind": "case-correction", "reason": "Case step-denied lacked the diary entry. All other cases are unchanged."},
+  "source": {
+    "attachment": {"scheme": "ppl-av-source-bytes/1", "sha256": "9443946def1d5b3f58e0d73383ab52e84e5b72d95c1a81501fac8d4f8a63ab15"},
+    "manifest": {"scheme": "ppl-av-source-manifest/1", "sha256": "31d3c05ca1e84f661309ac2b6fd5bf19cf880b6d3278cb51ef64ce896c64daff"}
+  },
+  "cases": {
+    "collection": {"scheme": "ppl-av-case-collection/1", "sha256": "c52704677915c4df67dbdf0852d95f6bd3464ed08c046655690b7c01b0a49d99"},
+    "items": [
+      {
+        "caseId": "all-met",
+        "fingerprint": {"scheme": "ppl-av-case-input/1", "sha256": "e988b8a71050291d83eaadd0c83555fedb1ec5e1ee6e02da0c94119e8727cbdf"}
+      },
+      {
+        "caseId": "rash-other-visit",
+        "fingerprint": {"scheme": "ppl-av-case-input/1", "sha256": "1fe31c26f091351b098567866b5871450dd2bf8d66aa2c15a29174664481bcd7"}
+      },
+      {
+        "caseId": "rash-present",
+        "fingerprint": {"scheme": "ppl-av-case-input/1", "sha256": "2ecf01dacab08cf043198363946ec92a2a247b91dc5d72a71860ead50b47d2a7"}
+      },
+      {
+        "caseId": "reading-check-missing",
+        "fingerprint": {"scheme": "ppl-av-case-input/1", "sha256": "3d18e550f70a12626ef5c244744edd0cecfd7c552729d827bf7a69e94fcb41a8"}
+      },
+      {
+        "caseId": "reading-check-not-done",
+        "fingerprint": {"scheme": "ppl-av-case-input/1", "sha256": "fe9e5806e8b8c61c5f149d6ab41bd297d57c53dca2e012912ff65ceec5bf2f52"}
+      },
+      {
+        "caseId": "step-answered",
+        "fingerprint": {"scheme": "ppl-av-case-input/1", "sha256": "829808c9cd0fa4e06ce2133d7f9e3a61993b336d837d0400095fb477779415b7"}
+      },
+      {
+        "caseId": "step-denied",
+        "fingerprint": {"scheme": "ppl-av-case-input/1", "sha256": "b2dc5a8490133dca447c52a72a0177417831d6b0d845edf83d629a2be6bd4b29"}
+      },
+      {
+        "caseId": "step-not-recorded",
+        "fingerprint": {"scheme": "ppl-av-case-input/1", "sha256": "f7b45927493711bd32d0d0a6a48916064b3ad9c3a8ec1206adcce66445659bd5"}
+      }
+    ]
+  },
+  "program": {
+    "packageId": "fictional.veltry-step-education",
+    "revision": 2,
+    "fingerprint": {"scheme": "ppl-av-program-bytes/1", "sha256": "2a6f9b683e64689f54eeedf5a6b7987304a6586cce4a8b1a400a8a331390e832"}
+  },
+  "configuration": {"scheme": "ppl-av-configuration/1", "sha256": "bf7ccf908c32c7c11274105f6ea3b0ad7c1404cb6f32f7065f97187a7bee9f67"},
+  "tracks": {
+    "original": {"baseline": {"scheme": "ppl-av-predictions/1", "sha256": "aa7a3b0dab53f7564babadddc7ea0e5eee6db480d00b3d485b1861b8bf0e4b64"}},
+    "revised": {
+      "revisions": [
+        {"scheme": "ppl-av-prediction-revision/1", "sha256": "dba4596b54624f15810f4859c45db8194876db857650697b7d4d376a598c370d"},
+        {"scheme": "ppl-av-prediction-revision/1", "sha256": "f602162274f641308bdc72f698fa7759bde9585499784c18ec53ef1e02609b62"},
+        {"scheme": "ppl-av-prediction-revision/1", "sha256": "4abe5a433ec4d65026824f6c871afdb33ddca7ce4f54d96e019576a305d1a2e3"}
+      ]
+    }
+  },
+  "targets": [
+    {"targetId": "f.veltry-step", "outcome": "bound", "method": "direct", "declarationId": "f.veltry-step"},
+    {
+      "targetId": "leaflet",
+      "outcome": "bound",
+      "method": "explicit",
+      "declarationId": "r.walking-leaflet",
+      "mappedBy": "fictional-physician-1",
+      "reason": "I called the leaflet recommendation r.walking-leaflet in the program."
+    },
+    {"targetId": "f.reading-check-done", "outcome": "missing target", "reason": "The program has no such Finding."},
+    {"targetId": "repeat-reading-check", "outcome": "unsupported comparison", "reason": "No outcome kind can hold a due date."},
+    {"targetId": "q.reading-check", "outcome": "bound", "method": "direct", "declarationId": "q.reading-check"},
+    {"targetId": "q.veltry-step", "outcome": "bound", "method": "direct", "declarationId": "q.veltry-step"}
+  ],
+  "approvedBy": "fictional-physician-1"
+}

@@ -18,6 +18,9 @@ ok   visit-unknown/q.veltry-step: same
 ok   snapshot-incomplete/case:execution: same
 ok   visit-malformed/case:execution: same
 ok   answer-not-offered/case:execution: same
+# outcomes/predictions.predicate.json
+ok   step-corrected/p.veltry-step: same
+ok   step-conflicting/p.veltry-step: same
 # outcomes/authoring/predictions.json
 ok   unfinished-rule-preview/case:compile: same
 ok   unfinished-rule-preview/f.demo: same

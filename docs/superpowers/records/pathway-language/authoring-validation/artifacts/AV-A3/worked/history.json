@@ -1,0 +1,211 @@
+{
+  "formatVersion": "ppl-av-history/1",
+  "entries": [
+    {
+      "seq": 1,
+      "event": "draft-saved",
+      "subject": {
+        "id": "veltry-draft-1",
+        "fingerprint": {"scheme": "ppl-av-predictions/1", "sha256": "714d6a0ed659e7a3a9506f6b5ccf125435874975485d600bb7f351ab543172cf"}
+      },
+      "note": "First draft.",
+      "recordedBy": "fictional-facilitator-1",
+      "evidence": {
+        "type": "git-commit",
+        "commit": "d0dd3ded92f6305fc75b038cb6dd35d39e12c18f",
+        "path": "docs/superpowers/records/pathway-language/authoring-validation/artifacts/AV-A3/worked/predictions.draft-1.json"
+      },
+      "previousEntry": null
+    },
+    {
+      "seq": 2,
+      "event": "draft-saved",
+      "subject": {
+        "id": "veltry-draft-2",
+        "fingerprint": {"scheme": "ppl-av-predictions/1", "sha256": "0faa32b7979ff8f9904150d203008694a8470aab5d6b9afe668c513a40532cf8"}
+      },
+      "note": "Second draft.",
+      "recordedBy": "fictional-facilitator-1",
+      "evidence": {
+        "type": "git-commit",
+        "commit": "d0dd3ded92f6305fc75b038cb6dd35d39e12c18f",
+        "path": "docs/superpowers/records/pathway-language/authoring-validation/artifacts/AV-A3/worked/predictions.draft-2.json"
+      },
+      "previousEntry": {"scheme": "ppl-av-history-entry/1", "sha256": "c5dbc860c1be565d8e04a9a91f48690303e41d8da92c6221676f8307ade6c4f6"}
+    },
+    {
+      "seq": 3,
+      "event": "baseline-locked",
+      "subject": {
+        "id": "veltry-baseline",
+        "fingerprint": {"scheme": "ppl-av-predictions/1", "sha256": "aa7a3b0dab53f7564babadddc7ea0e5eee6db480d00b3d485b1861b8bf0e4b64"}
+      },
+      "note": "The author designated this as the baseline.",
+      "recordedBy": "fictional-facilitator-1",
+      "evidence": {
+        "type": "git-commit",
+        "commit": "d0dd3ded92f6305fc75b038cb6dd35d39e12c18f",
+        "path": "docs/superpowers/records/pathway-language/authoring-validation/artifacts/AV-A3/worked/predictions.baseline.json"
+      },
+      "previousEntry": {"scheme": "ppl-av-history-entry/1", "sha256": "dcaa456ff9e8ef2d1c6a2629878adc48a00d2874d96270c885e3c00396d0c797"}
+    },
+    {
+      "seq": 4,
+      "event": "authorship-started",
+      "subject": {
+        "id": "program-1",
+        "fingerprint": {"scheme": "ppl-av-program-bytes/1", "sha256": "10925398fc5a692a08f6617d03ab2629081dc6289e2597c0ae8918a654f7a595"}
+      },
+      "note": "First declaration written.",
+      "recordedBy": "fictional-facilitator-1",
+      "evidence": {
+        "type": "git-commit",
+        "commit": "1472a96ac83996d150af55aea85e48ee624db7a7",
+        "path": "docs/superpowers/records/pathway-language/authoring-validation/artifacts/AV-A3/worked/program-1.json"
+      },
+      "previousEntry": {"scheme": "ppl-av-history-entry/1", "sha256": "9a08e1748a35f34174919fe373e5d2c5b58f62f4874728bd366856d178dcc5aa"}
+    },
+    {
+      "seq": 5,
+      "event": "prediction-revised",
+      "subject": {
+        "id": "veltry-rev-1",
+        "fingerprint": {"scheme": "ppl-av-prediction-revision/1", "sha256": "dba4596b54624f15810f4859c45db8194876db857650697b7d4d376a598c370d"}
+      },
+      "note": "Category B.",
+      "recordedBy": "fictional-facilitator-1",
+      "evidence": {
+        "type": "git-commit",
+        "commit": "da27b4d9d7a7bbc474f8bdb4f6985b7ce741b5f3",
+        "path": "docs/superpowers/records/pathway-language/authoring-validation/artifacts/AV-A3/worked/revision-b1.json"
+      },
+      "previousEntry": {"scheme": "ppl-av-history-entry/1", "sha256": "65e7c6d9ec9cc602c0c3a26a40ce583c1d563924786a41f862ad8907f272b720"}
+    },
+    {
+      "seq": 6,
+      "event": "binding-made",
+      "subject": {"id": "veltry/1", "fingerprint": {"scheme": "ppl-av-binding/1", "sha256": "ec095ebc3b87521a6a066065f50fe140d33da4c7d481139d1ae9fe8c40b9e6b4"}},
+      "note": "First binding.",
+      "recordedBy": "fictional-facilitator-1",
+      "evidence": {
+        "type": "git-commit",
+        "commit": "da27b4d9d7a7bbc474f8bdb4f6985b7ce741b5f3",
+        "path": "docs/superpowers/records/pathway-language/authoring-validation/artifacts/AV-A3/worked/binding-1.json"
+      },
+      "previousEntry": {"scheme": "ppl-av-history-entry/1", "sha256": "805d80c4d30c5868f0efb2a4ec36b272fc80d59fc2651bf5a6b8fee2faea4fae"}
+    },
+    {
+      "seq": 7,
+      "event": "executed",
+      "subject": {"id": "run-1", "fingerprint": null},
+      "note": "First run.",
+      "recordedBy": "fictional-facilitator-1",
+      "evidence": {
+        "type": "git-commit",
+        "commit": "fe01d36ec373e7c2c862f121004fcffca80b2f12",
+        "path": "docs/superpowers/records/pathway-language/authoring-validation/artifacts/AV-A3/worked/run-1.txt"
+      },
+      "previousEntry": {"scheme": "ppl-av-history-entry/1", "sha256": "1fbd1edf3e3be1f33b5989a31ca9f28fa344c5a146e1dc339b3467f95882f114"}
+    },
+    {
+      "seq": 8,
+      "event": "results-observed",
+      "subject": {"id": "run-1", "fingerprint": null},
+      "note": "The author read the results of run 1.",
+      "recordedBy": "fictional-facilitator-1",
+      "evidence": {
+        "type": "git-commit",
+        "commit": "fe01d36ec373e7c2c862f121004fcffca80b2f12",
+        "path": "docs/superpowers/records/pathway-language/authoring-validation/artifacts/AV-A3/worked/run-1.txt"
+      },
+      "previousEntry": {"scheme": "ppl-av-history-entry/1", "sha256": "a4ae941d1890d5eb54da87282826a69ed4c34eb89bd81ba17c3967042fb13ef8"}
+    },
+    {
+      "seq": 9,
+      "event": "prediction-revised",
+      "subject": {
+        "id": "veltry-rev-2",
+        "fingerprint": {"scheme": "ppl-av-prediction-revision/1", "sha256": "f602162274f641308bdc72f698fa7759bde9585499784c18ec53ef1e02609b62"}
+      },
+      "note": "Category C, expectation correction.",
+      "recordedBy": "fictional-facilitator-1",
+      "evidence": {
+        "type": "git-commit",
+        "commit": "7f52e28a2ebf566161217d047aeab99fdd8c05ec",
+        "path": "docs/superpowers/records/pathway-language/authoring-validation/artifacts/AV-A3/worked/revision-c1.json"
+      },
+      "previousEntry": {"scheme": "ppl-av-history-entry/1", "sha256": "0a18b468bc3981d01cde92ec5bf1ab50cce0b3cebcde65ee53f0ad6313a184f8"}
+    },
+    {
+      "seq": 10,
+      "event": "prediction-revised",
+      "subject": {
+        "id": "veltry-rev-3",
+        "fingerprint": {"scheme": "ppl-av-prediction-revision/1", "sha256": "4abe5a433ec4d65026824f6c871afdb33ddca7ce4f54d96e019576a305d1a2e3"}
+      },
+      "note": "Category C, changed interpretation, one withdrawal.",
+      "recordedBy": "fictional-facilitator-1",
+      "evidence": {
+        "type": "git-commit",
+        "commit": "7f52e28a2ebf566161217d047aeab99fdd8c05ec",
+        "path": "docs/superpowers/records/pathway-language/authoring-validation/artifacts/AV-A3/worked/revision-c2.json"
+      },
+      "previousEntry": {"scheme": "ppl-av-history-entry/1", "sha256": "89865731ee7e2d70c99e188a90146e5951a3ff5958311d2fe0bc2b7c526eb03d"}
+    },
+    {
+      "seq": 11,
+      "event": "program-revised",
+      "subject": {
+        "id": "program-2",
+        "fingerprint": {"scheme": "ppl-av-program-bytes/1", "sha256": "2a6f9b683e64689f54eeedf5a6b7987304a6586cce4a8b1a400a8a331390e832"}
+      },
+      "note": "Paper-rash exclusion added.",
+      "recordedBy": "fictional-facilitator-1",
+      "evidence": {
+        "type": "git-commit",
+        "commit": "7f52e28a2ebf566161217d047aeab99fdd8c05ec",
+        "path": "docs/superpowers/records/pathway-language/authoring-validation/artifacts/AV-A3/worked/program-2.json"
+      },
+      "previousEntry": {"scheme": "ppl-av-history-entry/1", "sha256": "a4c803255bea4fc6539aa673644c8264223f859c1d4e31d0f8c11cc4b732f668"}
+    },
+    {
+      "seq": 12,
+      "event": "binding-made",
+      "subject": {"id": "veltry/2", "fingerprint": {"scheme": "ppl-av-binding/1", "sha256": "79b35c4a889f82d5bc6327f73d98fac7b98be795362461005d025a1149d031b9"}},
+      "note": "Second binding.",
+      "recordedBy": "fictional-facilitator-1",
+      "evidence": {
+        "type": "git-commit",
+        "commit": "7f52e28a2ebf566161217d047aeab99fdd8c05ec",
+        "path": "docs/superpowers/records/pathway-language/authoring-validation/artifacts/AV-A3/worked/binding-2.json"
+      },
+      "previousEntry": {"scheme": "ppl-av-history-entry/1", "sha256": "84552fd97bda97fa926579d66d82718d03c30f6d5a88c58a6c24e4cd3e29ffe1"}
+    },
+    {
+      "seq": 13,
+      "event": "executed",
+      "subject": {"id": "run-2", "fingerprint": null},
+      "note": "Second run.",
+      "recordedBy": "fictional-facilitator-1",
+      "evidence": {
+        "type": "git-commit",
+        "commit": "0a8d65e4c469d0dc5c80c096691bd0c7d5d05d32",
+        "path": "docs/superpowers/records/pathway-language/authoring-validation/artifacts/AV-A3/worked/run-2.txt"
+      },
+      "previousEntry": {"scheme": "ppl-av-history-entry/1", "sha256": "98b7f2c20343bc4a4449f0c00f2431d3b582d50cfa0e74d797f6b045dbe51264"}
+    },
+    {
+      "seq": 14,
+      "event": "results-observed",
+      "subject": {"id": "run-2", "fingerprint": null},
+      "note": "The author read the results of run 2.",
+      "recordedBy": "fictional-facilitator-1",
+      "evidence": {
+        "type": "git-commit",
+        "commit": "0a8d65e4c469d0dc5c80c096691bd0c7d5d05d32",
+        "path": "docs/superpowers/records/pathway-language/authoring-validation/artifacts/AV-A3/worked/run-2.txt"
+      },
+      "previousEntry": {"scheme": "ppl-av-history-entry/1", "sha256": "93090be556956b55ca9fbe0e1b300c6ea1e2ba5157952634efed4bb75ef9b885"}
+    }
+  ]
+}

@@ -18,7 +18,66 @@
     {"file": "invalid/context/configuration.json"},
     {"file": "invalid/context/binding.json", "program": "libs/pathway-language/try/programs/schematic.ppl.json"},
     {"file": "invalid/context/revision-b.json"},
-    {"file": "invalid/context/history.json", "documents": ["invalid/context/predictions.baseline.json", "invalid/context/revision-b.json"]}
+    {"file": "invalid/context/history.json", "documents": ["invalid/context/predictions.baseline.json", "invalid/context/revision-b.json"]},
+    {"file": "outcomes/predictions.predicate.json", "stage1": true},
+    {"file": "worked/configuration.json"},
+    {"file": "worked/revision-b1.json"},
+    {"file": "worked/revision-c1.json"},
+    {"file": "worked/revision-c2.json"},
+    {"file": "worked/binding-1.json", "program": "program-1.json", "revisions": ["revision-b1.json"]},
+    {"file": "worked/binding-2.json", "program": "program-2.json", "revisions": ["revision-b1.json", "revision-c1.json", "revision-c2.json"]},
+    {"file": "worked/author-disclosure.json"},
+    {"file": "worked/facilitator-record.json"},
+    {"file": "worked/independence/author-disclosure.earlier-draft.json"},
+    {"file": "worked/independence/facilitator-record.not-observed.json"},
+    {
+      "file": "worked/history.json",
+      "documents": [
+        "worked/predictions.draft-1.json",
+        "worked/predictions.draft-2.json",
+        "worked/predictions.baseline.json",
+        "worked/revision-b1.json",
+        "worked/revision-c1.json",
+        "worked/revision-c2.json",
+        "worked/binding-1.json",
+        "worked/binding-2.json"
+      ],
+      "independence": [
+        {"author": "worked/author-disclosure.json", "facilitator": "worked/facilitator-record.json", "status": "verified"},
+        {"author": "worked/author-disclosure.json", "facilitator": null, "status": "verified"},
+        {
+          "author": "worked/independence/author-disclosure.earlier-draft.json",
+          "facilitator": "worked/facilitator-record.json",
+          "status": "not-independent"
+        },
+        {"author": "worked/author-disclosure.json", "facilitator": "worked/independence/facilitator-record.not-observed.json", "status": "unverified"},
+        {"author": null, "facilitator": "worked/facilitator-record.json", "status": "unverified"}
+      ]
+    },
+    {
+      "file": "worked/independence/history.ledger-only.json",
+      "documents": [
+        "worked/predictions.draft-1.json",
+        "worked/predictions.draft-2.json",
+        "worked/predictions.baseline.json",
+        "worked/revision-b1.json",
+        "worked/revision-c1.json",
+        "worked/revision-c2.json",
+        "worked/binding-1.json",
+        "worked/binding-2.json"
+      ],
+      "independence": [{"author": "worked/author-disclosure.json", "facilitator": "worked/facilitator-record.json", "status": "unverified"}]
+    },
+    {"file": "worked/variants/cases.case-correction.json", "context": "worked"},
+    {
+      "file": "worked/variants/binding-3.case-correction.json",
+      "context": "worked",
+      "program": "program-2.json",
+      "revisions": ["revision-b1.json", "revision-c1.json", "revision-c2.json"],
+      "overrides": {"cases": "variants/cases.case-correction.json"}
+    },
+    {"file": "worked/variants/mapping-1.json", "context": "invalid/context", "program": "libs/pathway-language/try/programs/schematic.ppl.json"},
+    {"file": "worked/variants/mapping-2.json", "context": "invalid/context", "program": "libs/pathway-language/try/programs/schematic.ppl.json"}
   ],
   "invalid": [
     {

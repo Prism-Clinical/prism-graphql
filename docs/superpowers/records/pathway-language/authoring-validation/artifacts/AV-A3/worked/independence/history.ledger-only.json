@@ -1,0 +1,155 @@
+{
+  "formatVersion": "ppl-av-history/1",
+  "entries": [
+    {
+      "seq": 1,
+      "event": "draft-saved",
+      "subject": {
+        "id": "veltry-draft-1",
+        "fingerprint": {"scheme": "ppl-av-predictions/1", "sha256": "714d6a0ed659e7a3a9506f6b5ccf125435874975485d600bb7f351ab543172cf"}
+      },
+      "note": "First draft.",
+      "recordedBy": "fictional-facilitator-1",
+      "evidence": {"type": "ledger-only"},
+      "previousEntry": null
+    },
+    {
+      "seq": 2,
+      "event": "draft-saved",
+      "subject": {
+        "id": "veltry-draft-2",
+        "fingerprint": {"scheme": "ppl-av-predictions/1", "sha256": "0faa32b7979ff8f9904150d203008694a8470aab5d6b9afe668c513a40532cf8"}
+      },
+      "note": "Second draft.",
+      "recordedBy": "fictional-facilitator-1",
+      "evidence": {"type": "ledger-only"},
+      "previousEntry": {"scheme": "ppl-av-history-entry/1", "sha256": "00491198706543bf32ebba84d402c61a59615749160527f5b9e0f36ab70cacb0"}
+    },
+    {
+      "seq": 3,
+      "event": "baseline-locked",
+      "subject": {
+        "id": "veltry-baseline",
+        "fingerprint": {"scheme": "ppl-av-predictions/1", "sha256": "aa7a3b0dab53f7564babadddc7ea0e5eee6db480d00b3d485b1861b8bf0e4b64"}
+      },
+      "note": "The author designated this as the baseline.",
+      "recordedBy": "fictional-facilitator-1",
+      "evidence": {"type": "ledger-only"},
+      "previousEntry": {"scheme": "ppl-av-history-entry/1", "sha256": "9d862640455faac937ce4593f6f0414b49d90c32f37286ecbc46165476eaa6dd"}
+    },
+    {
+      "seq": 4,
+      "event": "authorship-started",
+      "subject": {
+        "id": "program-1",
+        "fingerprint": {"scheme": "ppl-av-program-bytes/1", "sha256": "10925398fc5a692a08f6617d03ab2629081dc6289e2597c0ae8918a654f7a595"}
+      },
+      "note": "First declaration written.",
+      "recordedBy": "fictional-facilitator-1",
+      "evidence": {"type": "ledger-only"},
+      "previousEntry": {"scheme": "ppl-av-history-entry/1", "sha256": "6019841191b4c4e03d51e92b5aa8668b9fe4726ea9f9b4322c396e2bcf340587"}
+    },
+    {
+      "seq": 5,
+      "event": "prediction-revised",
+      "subject": {
+        "id": "veltry-rev-1",
+        "fingerprint": {"scheme": "ppl-av-prediction-revision/1", "sha256": "dba4596b54624f15810f4859c45db8194876db857650697b7d4d376a598c370d"}
+      },
+      "note": "Category B.",
+      "recordedBy": "fictional-facilitator-1",
+      "evidence": {"type": "ledger-only"},
+      "previousEntry": {"scheme": "ppl-av-history-entry/1", "sha256": "8a41a6fad07f9af0058215771f08ec12b465b2e47b378b3172a573e613089eb0"}
+    },
+    {
+      "seq": 6,
+      "event": "binding-made",
+      "subject": {"id": "veltry/1", "fingerprint": {"scheme": "ppl-av-binding/1", "sha256": "ec095ebc3b87521a6a066065f50fe140d33da4c7d481139d1ae9fe8c40b9e6b4"}},
+      "note": "First binding.",
+      "recordedBy": "fictional-facilitator-1",
+      "evidence": {"type": "ledger-only"},
+      "previousEntry": {"scheme": "ppl-av-history-entry/1", "sha256": "f56f97ec937d4ea7b56de0349992200f861da0e347f8e6a804c8feed4dae8a56"}
+    },
+    {
+      "seq": 7,
+      "event": "executed",
+      "subject": {"id": "run-1", "fingerprint": null},
+      "note": "First run.",
+      "recordedBy": "fictional-facilitator-1",
+      "evidence": {"type": "ledger-only"},
+      "previousEntry": {"scheme": "ppl-av-history-entry/1", "sha256": "fe8ab2bee2b9c4ed7c064dcf52844ee12fc7c80681bc03cdbf21fdaa221bffbb"}
+    },
+    {
+      "seq": 8,
+      "event": "results-observed",
+      "subject": {"id": "run-1", "fingerprint": null},
+      "note": "The author read the results of run 1.",
+      "recordedBy": "fictional-facilitator-1",
+      "evidence": {"type": "ledger-only"},
+      "previousEntry": {"scheme": "ppl-av-history-entry/1", "sha256": "b9a436ae3c69573f58c8de86eac39ddef0a6f18068f817ab4dfd894c02897f92"}
+    },
+    {
+      "seq": 9,
+      "event": "prediction-revised",
+      "subject": {
+        "id": "veltry-rev-2",
+        "fingerprint": {"scheme": "ppl-av-prediction-revision/1", "sha256": "f602162274f641308bdc72f698fa7759bde9585499784c18ec53ef1e02609b62"}
+      },
+      "note": "Category C, expectation correction.",
+      "recordedBy": "fictional-facilitator-1",
+      "evidence": {"type": "ledger-only"},
+      "previousEntry": {"scheme": "ppl-av-history-entry/1", "sha256": "b7c9ae3603b4142f42fdb012d1b0e5a79f08b7c379a0f503ac068459e08c3323"}
+    },
+    {
+      "seq": 10,
+      "event": "prediction-revised",
+      "subject": {
+        "id": "veltry-rev-3",
+        "fingerprint": {"scheme": "ppl-av-prediction-revision/1", "sha256": "4abe5a433ec4d65026824f6c871afdb33ddca7ce4f54d96e019576a305d1a2e3"}
+      },
+      "note": "Category C, changed interpretation, one withdrawal.",
+      "recordedBy": "fictional-facilitator-1",
+      "evidence": {"type": "ledger-only"},
+      "previousEntry": {"scheme": "ppl-av-history-entry/1", "sha256": "b7b07c325fc693d67cc765b0a37d7973d7c3a84313e17f7b78307fa359e9c138"}
+    },
+    {
+      "seq": 11,
+      "event": "program-revised",
+      "subject": {
+        "id": "program-2",
+        "fingerprint": {"scheme": "ppl-av-program-bytes/1", "sha256": "2a6f9b683e64689f54eeedf5a6b7987304a6586cce4a8b1a400a8a331390e832"}
+      },
+      "note": "Paper-rash exclusion added.",
+      "recordedBy": "fictional-facilitator-1",
+      "evidence": {"type": "ledger-only"},
+      "previousEntry": {"scheme": "ppl-av-history-entry/1", "sha256": "d12f2d581e5a1c557a0e9654b90e2e0f6157a08ecf20f47ab483c44f516cc424"}
+    },
+    {
+      "seq": 12,
+      "event": "binding-made",
+      "subject": {"id": "veltry/2", "fingerprint": {"scheme": "ppl-av-binding/1", "sha256": "79b35c4a889f82d5bc6327f73d98fac7b98be795362461005d025a1149d031b9"}},
+      "note": "Second binding.",
+      "recordedBy": "fictional-facilitator-1",
+      "evidence": {"type": "ledger-only"},
+      "previousEntry": {"scheme": "ppl-av-history-entry/1", "sha256": "a4ece506b5f47569edc6fb762b2f0577cbfb05043ced18e72e874c67f6085972"}
+    },
+    {
+      "seq": 13,
+      "event": "executed",
+      "subject": {"id": "run-2", "fingerprint": null},
+      "note": "Second run.",
+      "recordedBy": "fictional-facilitator-1",
+      "evidence": {"type": "ledger-only"},
+      "previousEntry": {"scheme": "ppl-av-history-entry/1", "sha256": "b239a1b5726156d65e827c3d3489ec8746d161f8412f7a61d2dcc0c27eb8d6fa"}
+    },
+    {
+      "seq": 14,
+      "event": "results-observed",
+      "subject": {"id": "run-2", "fingerprint": null},
+      "note": "The author read the results of run 2.",
+      "recordedBy": "fictional-facilitator-1",
+      "evidence": {"type": "ledger-only"},
+      "previousEntry": {"scheme": "ppl-av-history-entry/1", "sha256": "edf236383bb276f44c2854df5bc59ac419730f31dec84f8213e10b0f17849045"}
+    }
+  ]
+}
