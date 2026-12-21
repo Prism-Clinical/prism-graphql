@@ -1,0 +1,28 @@
+{
+  "formatVersion": "ppl-av-prediction-revision/1",
+  "revisionId": "glim-p2",
+  "predecessor": {"id": "glim-p1", "fingerprint": {"scheme": "ppl-av-predictions/1", "sha256": "2959617b01bfdbf42c49a91746e0455e30a2fb83f4bdd9d1672b098c0d2af2ed"}},
+  "category": "B",
+  "reasonKind": "expectation-correction",
+  "reason": "Changed after the lock and before any program existed. Line 5 says a missing answer is not known; I had read it as a no. Category B is provisional for this interval (AV-A3 Repair 1, O1).",
+  "author": "fictional-physician-2",
+  "provenance": "author-before-execution",
+  "appliesTo": {
+    "program": null,
+    "cases": {"scheme": "ppl-av-case-collection/1", "sha256": "3aa8b825bee8800ede61fd596ea7fd4ed27350510d0066d352756150478ee6b7"},
+    "binding": null
+  },
+  "resultsObserved": false,
+  "originalEligible": false,
+  "expectations": [
+    {
+      "caseId": "nod-not-recorded",
+      "targetId": "f.glim-nod",
+      "kind": "finding",
+      "expected": {"status": {"value": "Unknown", "causes": ["Missing"]}},
+      "cites": ["not-known"],
+      "rationale": "Nobody recorded an answer, so it is not known."
+    }
+  ],
+  "withdrawals": []
+}
