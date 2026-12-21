@@ -978,6 +978,8 @@ Derived from PROTOCOL §7.17 and §8.1 and the locked checker; the same table is
 | `restates`, `refines`, `exception-to` | origin | none | — | origin earlier: write only | recorded row; target in the declaring part |
 | `about` | omission | none | — | never cross-part | — |
 
+> **Superseded in part by [Repair 6](#repair-6--2026-12-21-re-review-r3-and-r4-of-repair-5) (R4).** The `about` row is wrong: an omission is a record and its `about` relation may cross parts. The grouped `restates`/`refines`/`exception-to` row is also superseded: `restates` and `refines` always run from the later record to the earlier one. README §8.1.3 holds the current table.
+
 ### V4. Controls (rows of EXPECTATIONS.md; every row gave its pre-committed outcome)
 
 Each R1/R2 control runs the ordinary check and `--partial` of the submitting part. Each clean case also checks that K1b.7a's acceptance digest equals its historical ledger value. Each O1 control runs the fixture's checker as a subprocess and checks the exit code, the exact stdout and stderr.
@@ -1065,7 +1067,7 @@ Immutable inputs against `137f8985`: `git diff` is empty for `artifacts/K1`, `ar
 
 1. **Pattern semantics come from the accepted checker.** The endpoint table is read from `check-records.py` literals, and attribution uses its `structure requires` diagnostics. If a later method revision moved those literals, `locked_endpoint_rules()` would fail loudly (KeyError) rather than guess.
 2. **Definition of "new".** Run A removes every relation between the record and *any part later than the record's own part*, not only the declaring part. A pattern first derived by an earlier later part is therefore still "new" relative to the record's acceptance, and one declaration (the first) covers it. A second declaration in a later part is rejected as `declared twice` (E2E-7). *Judgment to challenge:* whether the baseline should instead be the record's state before the declaring part.
-3. **Reading-dependent participation patterns.** If an earlier target has an absent reading (r3 §9), its participation pattern belongs in `readingDependentPatterns`. That field is not an authorized earlier-part change, so the earlier part is reopened (README §8.1.3). No synthetic case exercises it. *Judgment to challenge:* reopening rather than a third authorized field.
+3. **Reading-dependent participation patterns.** If an earlier target has an absent reading (r3 §9), its participation pattern belongs in `readingDependentPatterns`. That field is not an authorized earlier-part change, so the earlier part is reopened (README §8.1.3). No synthetic case exercises it. *Judgment to challenge:* reopening rather than a third authorized field. **Superseded by [Repair 6](#repair-6--2026-12-21-re-review-r3-and-r4-of-repair-5) (R3):** r3 forbids the relation itself, so there is no pattern to add and no reopening for it.
 4. **Withholding scope.** `--digest` withholds on any `identity:`, `changes:` or `updates:` error in the file, including one declared by another part. A `preserve:` mismatch does not withhold, so a part can be re-digested during its own repair.
 5. **Runtime.** Each pattern declaration costs three accepted-checker runs; `--self-test` and `--lifecycle` take longer (V8).
 6. **Unchanged from Repair 4:** G99 ceiling; later parts being written at a reopening are protected from their own submission; snapshot checks cannot order claims; updates cover retargeting only; compat 7/10.
@@ -1075,3 +1077,87 @@ No owner decision is required.
 ### V10. Re-review handoff
 
 > Re-review K1b subdivision planning repair 5 (repair of re-review R1, R2 and O1 at 137f8985) under composition/K1b/REVIEW.md §6 and README §8.1. Target: the submission commit on feat/ppl-composition-workstream; claim base 137f8985cb1d3579c51a762826cac7a6c5734f89 (claim 0e739d9; expectations c39316e, committed before implementation). Reproduce V1 with K1b/repair5/reproduce-unrepaired.py on an extracted 0e739d9 copy; run `check-batches.py --self-test` (443) under -I and -I -O, `--lifecycle` (27), `--scope PLAN <base> <target>`, K1b/repair5/faults.py (24/24) and K1b/repair4/faults.py (22/22). Challenge V9 items 2 and 3. On acceptance set K1b.7 `subdivided` and promote K1b.7a; do not execute it. Append the verdict to reviews/K1b/PLAN.md.
+
+## Repair 6 — 2026-12-21 (re-review R3 and R4 of repair 5)
+
+Documentation-only repair after the independent re-review at `cf22a3891aead648980e97b5449b9b29374ed204` ([review](../../reviews/K1b/PLAN.md), changes-requested at 5854d61). R1, R2 and O1 are resolved there and are not reopened here.
+- Claimed at `82241adfc07b09fef175a341b117e3b97e649b98`. Pre-claim SHA `cf22a3891aead648980e97b5449b9b29374ed204`: clean tree, local = origin, PLAN changes-requested, `--next` "repair PLAN", K1b.1–K1b.6 accepted, K1b.7 `changes-requested`, K1b.7a–e and K1b.8 queued, method lock unchanged, no HDP records file.
+- Unchanged: every Python and JavaScript file, the r3 method and its lock, Repair 4 and 5 predictions, scripts and captured results, records, corpus, reviews, D-K1b-2, boundaries, ID blocks and gates.
+
+### W1. Verification of the findings before editing
+
+The unchanged checkers were run on disposable fixture copies with temporary commands; no script or test was committed.
+
+| Finding | Evidence | Result |
+|---|---|---|
+| R3 | PROTOCOL §9 and §16.4; `check-records.py` 927–935 | a record absent under some reading carries no relation, and no relation of any type, `about` included, targets it |
+| R3 | accepted self-test controls r3 14a (relation from) and 14b (relation to) | both `E-REF` |
+| R3 | lifecycle 21 fixture, R001 with an `absent` reading; R230 `alternative-to` R001 stored, pattern added to R001's `readingDependentPatterns` (what the old guidance led to) | rejected: `E-REF` on the relation, and `preserve: K1b.7a` |
+| R3 | same fixture; nothing stored, XD-7b-01 `reading-dependent` with a rationale | `--partial K1b.7b` and the ordinary check: 0 errors; 7a digest equals its ledger value, so no reopening |
+| R4 | PROTOCOL §8.1 (`about`: omission → record) and §10 ("An omission is a record …") | omissions are records; no part-boundary exception |
+| R4 | reviewer's example, lifecycle 21: R230 `unstated-clinical`, `unspecified`, null cue, `missing-source-information`, "The source does not state a synthetic detail.", `about` R001; XD-7b-01 Relation `about` | `--partial K1b.7b` 0 errors; after refreshing only the 7b digest, the ordinary check 0 errors; no pattern required on R001; 7a digest unchanged |
+| R4 | opposite direction, K1b.7c submitted: earlier omission R001 `about` later R340, C-7c-01 declares the relation write only, XD-7a-01 Relation `about` | `--partial K1b.7c` and the ordinary check 0 errors; 7a digest equals its ledger value; no derived pattern |
+
+These show mechanical eligibility only. In extraction, the source must support each link.
+
+### W2. Dispositions
+
+**R3 — fixed (README §8.1.3, §8.1.4 case 6).** The reopening instruction is removed. A record absent under any reading stores no relation and is never a target. A possible link gets a `reading-dependent` ledger row with a rationale naming the ambiguity and reading, and is also described in the current part's own ambiguity where that is the ambiguous record. No relation, no participation pattern and no reopening follow. A table separates a record that exists under every reading with different conditions, a record absent under a reading, a relation that holds only under some readings, and an actual extraction defect (still `defect` and reopening). A short synthetic contrast is included. `readingDependentPatterns` is still not an earlier-part change.
+
+**R4 — fixed (README §8.1.3).** `about` runs from the omission to the concerned record and may cross parts under the ordinary ledger rules. A later omission stores it itself; an earlier omission is completed by a declared relation write. It derives no pattern, and `missing-source-information` comes from the omission's own provenance. An omission never supplies the missing content. `restates`, `refines`, `exception-to` and `about` now have separate rows with their PROTOCOL §8.1 directions. The earlier-origin procedure cannot apply to `restates` or `refines`, whose origin is always the later record.
+
+### W3. Corrected prediction and superseded statements
+
+- **Prediction (preserved, wrong).** [`K1b/repair5/EXPECTATIONS.md`](../../K1b/repair5/EXPECTATIONS.md) line 22, committed at `c39316e`, says of `about`: "never cross-part (omissions are not records)". Both halves are wrong. An omission is a record (PROTOCOL §10), and `about` to a record of another part is valid. No Repair 5 control tested this row, so no Repair 5 result depended on it. The checker already handled it correctly (W1). The file is not edited.
+- **Superseded in this artifact**, marked in place with the original text kept: the Repair 5 V3 rows for `about` and for `restates`/`refines`/`exception-to`, and V9 item 3. The V10 request to challenge V9 item 3 is closed by R3.
+
+### W4. Consistency audit
+
+Searched for absent readings, reading-dependent relations and patterns, reopening, omissions, `about`, cross-part relations and direction.
+
+| File | Result |
+|---|---|
+| `K1b/README.md` | the two contradictions above, and case 6 extended to match; no other conflict |
+| `K1b/EXECUTE.md` (L2, L9, §9.4a, §9.7) | consistent: participation patterns are tied to a relation the part's record *holds*; relation writes to a `recorded` origin row; the reopening stop applies only when a change outside §8.1.3 is needed. No change |
+| `K1b/REVIEW.md` (§4, §7) | consistent: refers to the README rules and endpoint table. No change |
+| `K1b/ARTIFACT-TEMPLATE.md` | consistent: `reading-dependent` is an allowed status and `about` a listed relation. No change |
+| `K1b/prompts/K1b.7.md`, `K1b.7a.md`–`K1b.7e.md` | consistent: relations follow the PROTOCOL r3 direction, and the prompts defer to README §8.1.3. No change |
+| this artifact | the three statements marked in W3; Repair 3's T4 text is consistent |
+
+An executor finds each answer in README §8.1.3–§8.1.4:
+
+| Question | Answer |
+|---|---|
+| when to record a relation | the source supports it under every reading and both records exist under every reading |
+| when to describe instead | either record is absent under a reading, or the relation holds only under some readings: `reading-dependent` row |
+| when an earlier part needs an addition | the earlier record is the origin of a recorded relation (write, plus any pattern), or the target of a recorded participation relation (pattern only) |
+| when an earlier part is reopened | only for a real defect in its extraction |
+| how an omission crosses parts | an omission record with `about` to the concerned record; one `recorded` row; no pattern on the target |
+
+### W5. Verification
+
+Rerun in this repair, on a clean `git archive` checkout (1689 files) of candidate `9fe3baf`, which differs from the submission only in this section's results:
+
+| Check | Result |
+|---|---|
+| `check-batches.py`; `--next` | 0 errors; review PLAN (after submission) |
+| `check-batches.py --self-test` (`-I`) | 443/443 |
+| `check-batches.py --lifecycle` states | 27/27, nested self-test 427 controls in each. Each state ran in its own process through the unchanged `lifecycle_run`, five at a time, instead of one serial `--lifecycle` command |
+| `--scope PLAN cf22a3891aead648980e97b5449b9b29374ed204 <submission>` | 0 errors, 3 files (candidate `9fe3baf`; re-run on the submission commit) |
+| `check-pack.py` (links and anchors); `--self-test` | 0 errors; all controls passed |
+| `check-records.py --corpus-hashes`; the seven records files; `--self-test` | pass; each of the seven pass; 180/180 (including r3 14a and 14b) |
+| K1a `semantic-controls`, `faults`, `uti-recovery`, `logic_oracle`, `oracle-faults` | each exit 0. `compat.py` 7/10 and `compat-controls.py` 16/17, RESULT fail: the known historical discrepancy, output identical to Repair 5 |
+| `check-protected.js` | 450 protected files, 0 problems |
+| `git diff --check`; `ppl-whitespace.sh` | clean; PASS (re-run on the submission commit) |
+| byte identity against the pre-claim SHA | `git diff` is empty for every `*.py` and `*.js` file, `artifacts/K1`, `artifacts/K1a`, `K1b/repair4`, `K1b/repair5`, `reviews/`, the corpus, `CASES.md`, `DECISIONS.md`, the parent `TRACKER.md` and `artifacts/K1b/K1b.*.md`. Only `K1b/README.md`, `K1b/TRACKER.md` (PLAN row and log) and this file changed |
+
+Inherited from Repair 5 and its independent re-review at 5854d61, **not rerun**: `--self-test` under `-I -O` (443/443), Repair 5 faults 24/24 and Repair 4 faults 22/22. The files that produce them are byte-identical.
+
+### W6. Limitations and judgment for review
+
+1. **Where a link to an earlier absent record is described.** r3 asks for the description in the ambiguity. When the ambiguous record is in an accepted earlier part, its text is protected, so the description goes in the `reading-dependent` row's Rationale and cites that ambiguity. *Judgment to challenge:* that this satisfies PROTOCOL §16.4 without reopening the earlier part.
+2. The limitations of Repair 5 (V9 items 1, 2, 4–6) are unchanged. No owner decision is required.
+
+### W7. Re-review handoff
+
+> Re-review K1b subdivision planning repair 6 (documentation-only repair of re-review R3 and R4 at cf22a389) under composition/K1b/REVIEW.md §6 and README §8.1. Target: the submission commit on feat/ppl-composition-workstream; claim base cf22a3891aead648980e97b5449b9b29374ed204 (claim 82241ad). Check README §8.1.3 and §8.1.4 case 6 against PROTOCOL §§8.1, 9, 10 and 16.4, that repair5/EXPECTATIONS.md and every executable file are byte-identical, and `--scope PLAN <base> <target>`. Challenge W6 item 1. On acceptance set K1b.7 `subdivided` and promote K1b.7a; do not execute it. Append the verdict to reviews/K1b/PLAN.md.
