@@ -1,0 +1,1924 @@
+{
+ "note": "AV-A2a Repair 1 expectations (review 50d708c3: F1, O1, O2). Written before the repaired checker existed and before any predicted (non-reproduced) case ran. \"expect\" is the repaired checker or the unchanged compiler; \"original\" is the original appendix gcheck.py. Bases A-I are the examples; MIN is the reviewer's minimal program and MIND the same with state \"Draft\". C-ASSESSMENT in a patch is the assessment member of the AV-A1 C counterpart.",
+ "bases": {
+  "MIN": "language ppl-1\ncapabilities ppl-core-v0\npackage demo state \"predicate\" end package\nprogram scope s holds when always end program scope\n",
+  "MIND": "language ppl-1\ncapabilities ppl-core-v0\npackage demo state \"Draft\" end package\nprogram scope s holds when always end program scope\n"
+ },
+ "lexical": [
+  {
+   "id": "LX01a",
+   "base": "A",
+   "edits": [
+    {
+     "find": "\"Draft\"",
+     "replace": "\"predicate\""
+    }
+   ],
+   "expect": "derivable",
+   "original": [
+    "L",
+    "L8"
+   ],
+   "why": "Review F1: package state \"predicate\""
+  },
+  {
+   "id": "LX01b",
+   "base": "A",
+   "edits": [
+    {
+     "find": "\"Draft\"",
+     "replace": "\"reference\""
+    }
+   ],
+   "expect": "derivable",
+   "original": [
+    "L",
+    "L8"
+   ],
+   "why": "Review F1: package state \"reference\""
+  },
+  {
+   "id": "LX01c",
+   "base": "A",
+   "edits": [
+    {
+     "find": "\"Draft\"",
+     "replace": "\"recommendation\""
+    }
+   ],
+   "expect": "derivable",
+   "original": [
+    "L",
+    "L8"
+   ],
+   "why": "Review F1: package state \"recommendation\""
+  },
+  {
+   "id": "LX01d",
+   "base": "A",
+   "edits": [
+    {
+     "find": "\"Draft\"",
+     "replace": "\"always\""
+    }
+   ],
+   "expect": "derivable",
+   "original": "derivable",
+   "why": "Review F1: package state \"always\" (not a name-introducing word; passed before the repair too)"
+  },
+  {
+   "id": "LX02",
+   "base": "MIN",
+   "edits": [],
+   "expect": "derivable",
+   "original": [
+    "L",
+    "L8"
+   ],
+   "why": "Review F1: the reviewer's minimal program"
+  },
+  {
+   "id": "LX03",
+   "base": "A",
+   "edits": [
+    {
+     "find": "\"Draft\"",
+     "replace": "\"\\u{70}redicate\""
+    }
+   ],
+   "expect": "derivable",
+   "original": [
+    "L",
+    "L8"
+   ],
+   "why": "Escaped keyword: the STRING value is \"predicate\""
+  },
+  {
+   "id": "LX04",
+   "base": "A",
+   "edits": [
+    {
+     "find": "label \"Schematic finding: demonstration item affirmed (nonclinical)\"",
+     "replace": "label \"\\u{66}inding\""
+    }
+   ],
+   "expect": "derivable",
+   "original": [
+    "L",
+    "L8"
+   ],
+   "why": "Escaped keyword in a finding label, followed by end finding"
+  },
+  {
+   "id": "LX05a",
+   "base": "A",
+   "edits": [
+    {
+     "find": "label \"Schematic finding: demonstration item affirmed (nonclinical)\"",
+     "replace": "label \"pre\" + \"dicate\""
+    }
+   ],
+   "expect": "derivable",
+   "original": "derivable",
+   "why": "A keyword split across concatenated strings"
+  },
+  {
+   "id": "LX05b",
+   "base": "A",
+   "edits": [
+    {
+     "find": "label \"Schematic finding: demonstration item affirmed (nonclinical)\"",
+     "replace": "label \"predicate\" + \" policy\""
+    }
+   ],
+   "expect": "derivable",
+   "original": "derivable",
+   "why": "A keyword string followed by punctuation, not a word"
+  },
+  {
+   "id": "LX06",
+   "base": "A",
+   "edits": [
+    {
+     "find": "\nfinding f.demo\n",
+     "replace": "\n# predicate policy\n# end finding\n# program scope when\n# undecided cites\nfinding f.demo\n"
+    }
+   ],
+   "expect": "derivable",
+   "original": "derivable",
+   "why": "Comments with declaration-opening phrases"
+  },
+  {
+   "id": "LX07",
+   "base": "A",
+   "edits": [
+    {
+     "find": "+ \"Denied.\"",
+     "replace": "+ \"predicate\""
+    }
+   ],
+   "expect": "derivable",
+   "original": [
+    "L",
+    "L8"
+   ],
+   "why": "A valid declaration (end evidence query, then predicate p.demo) after a keyword-like string"
+  },
+  {
+   "id": "LX08a",
+   "base": "A",
+   "edits": [
+    {
+     "find": "finding f.demo",
+     "replace": "finding always"
+    }
+   ],
+   "expect": [
+    "L",
+    "L8"
+   ],
+   "original": [
+    "L",
+    "L8"
+   ],
+   "why": "Reserved word as a finding identifier"
+  },
+  {
+   "id": "LX08b",
+   "base": "A",
+   "edits": [
+    {
+     "find": "\nvalue set demo-vs/item-x@1\n",
+     "replace": "\nvalue set end\n"
+    }
+   ],
+   "expect": [
+    "L",
+    "L8"
+   ],
+   "original": [
+    "L",
+    "L8"
+   ],
+   "why": "Reserved word end as a value-set identifier"
+  },
+  {
+   "id": "LX08c",
+   "base": "A",
+   "edits": [
+    {
+     "find": "program scope applicability",
+     "replace": "program scope none"
+    }
+   ],
+   "expect": [
+    "L",
+    "L8"
+   ],
+   "original": [
+    "L",
+    "L8"
+   ],
+   "why": "Reserved word as the program-scope identifier"
+  },
+  {
+   "id": "LX08d",
+   "base": "B",
+   "edits": [
+    {
+     "find": "undecided H-URGENCY",
+     "replace": "undecided always"
+    }
+   ],
+   "expect": [
+    "L",
+    "L8"
+   ],
+   "original": [
+    "L",
+    "L8"
+   ],
+   "why": "Reserved word as a hole identifier"
+  },
+  {
+   "id": "LX08e",
+   "base": "C",
+   "edits": [
+    {
+     "find": "recommendation r.gerd.small-frequent-meals",
+     "replace": "recommendation exclusions"
+    }
+   ],
+   "expect": [
+    "L",
+    "L8"
+   ],
+   "original": [
+    "L",
+    "L8"
+   ],
+   "why": "Reserved word as a recommendation identifier"
+  },
+  {
+   "id": "LX08f",
+   "base": "B",
+   "edits": [
+    {
+     "find": "reference src.gerd.l85-86",
+     "replace": "reference quote"
+    }
+   ],
+   "expect": [
+    "L",
+    "L8"
+   ],
+   "original": [
+    "L",
+    "L8"
+   ],
+   "why": "Reserved word as a reference identifier"
+  },
+  {
+   "id": "LX08g",
+   "base": "A",
+   "edits": [
+    {
+     "find": "package schematic.demo-finding",
+     "replace": "package state"
+    }
+   ],
+   "expect": [
+    "L",
+    "L8"
+   ],
+   "original": [
+    "L",
+    "L8"
+   ],
+   "why": "Reserved word as the package identifier"
+  },
+  {
+   "id": "LX08h",
+   "base": "A",
+   "edits": [
+    {
+     "find": "evidence query q.demo",
+     "replace": "evidence query result"
+    }
+   ],
+   "expect": [
+    "L",
+    "L8"
+   ],
+   "original": [
+    "L",
+    "L8"
+   ],
+   "why": "Reserved word as a query identifier"
+  },
+  {
+   "id": "LX09a",
+   "base": "A",
+   "edits": [
+    {
+     "find": "status when all(applicability, p.demo)",
+     "replace": "status when all(applicability, policy)"
+    }
+   ],
+   "expect": [
+    "G",
+    "condition"
+   ],
+   "original": [
+    "G",
+    "condition"
+   ],
+   "why": "Reserved word as a group operand (not after an introducing phrase)"
+  },
+  {
+   "id": "LX09b",
+   "base": "C",
+   "edits": [
+    {
+     "find": "action cites src.gerd.l104-110",
+     "replace": "action cites policy"
+    }
+   ],
+   "expect": [
+    "G",
+    "name-list"
+   ],
+   "original": [
+    "G",
+    "name-list"
+   ],
+   "why": "Reserved word as a cited name"
+  },
+  {
+   "id": "LX09c",
+   "base": "A",
+   "edits": [
+    {
+     "find": "concept in value set demo-vs/item-x@1",
+     "replace": "concept in value set none"
+    }
+   ],
+   "expect": [
+    "L",
+    "L8"
+   ],
+   "original": [
+    "L",
+    "L8"
+   ],
+   "why": "Reserved word after the phrase value set inside a contract (a name position)"
+  },
+  {
+   "id": "LX09d",
+   "base": "A",
+   "edits": [
+    {
+     "find": "evidence value of q.demo",
+     "replace": "evidence value of policy"
+    }
+   ],
+   "expect": [
+    "L",
+    "L8"
+   ],
+   "original": [
+    "L",
+    "L8"
+   ],
+   "why": "Reserved word as the query named by evidence value of"
+  },
+  {
+   "id": "LX09e",
+   "base": "C",
+   "edits": [
+    {
+     "find": "indicated in program scope when p.gerd.clinician-reported",
+     "replace": "indicated in program scope when policy"
+    }
+   ],
+   "expect": [
+    "G",
+    "indication"
+   ],
+   "original": [
+    "G",
+    "indication"
+   ],
+   "why": "Reserved word as an indication condition"
+  },
+  {
+   "id": "LX09f",
+   "base": "A",
+   "edits": [
+    {
+     "find": "holds when evidence value of q.demo",
+     "replace": "holds when policy"
+    }
+   ],
+   "expect": [
+    "G",
+    "evidence-condition"
+   ],
+   "original": [
+    "G",
+    "evidence-condition"
+   ],
+   "why": "Reserved word as a predicate condition"
+  },
+  {
+   "id": "LX10a",
+   "base": "A",
+   "edits": [
+    {
+     "find": "finding f.demo",
+     "replace": "finding predicate.x"
+    }
+   ],
+   "expect": "derivable",
+   "original": "derivable",
+   "why": "Identifier starting with a keyword"
+  },
+  {
+   "id": "LX10b",
+   "base": "A",
+   "edits": [
+    {
+     "find": "predicate p.demo",
+     "replace": "predicate p.predicate"
+    }
+   ],
+   "expect": "derivable",
+   "original": "derivable",
+   "why": "Identifier ending with a keyword"
+  },
+  {
+   "id": "LX10c",
+   "base": "A",
+   "edits": [
+    {
+     "find": "evidence query q.demo",
+     "replace": "evidence query Policy"
+    }
+   ],
+   "expect": "derivable",
+   "original": "derivable",
+   "why": "Capitalized keyword is a NAME (case-sensitive)"
+  },
+  {
+   "id": "LX10d",
+   "base": "A",
+   "edits": [
+    {
+     "find": "\nvalue set demo-vs/item-x@1\n",
+     "replace": "\nvalue set value-set\n"
+    }
+   ],
+   "expect": "derivable",
+   "original": "derivable",
+   "why": "Hyphenated keywords form one NAME"
+  },
+  {
+   "id": "LX10e",
+   "base": "A",
+   "edits": [
+    {
+     "find": "finding f.demo",
+     "replace": "finding endx"
+    }
+   ],
+   "expect": "derivable",
+   "original": "derivable",
+   "why": "Keyword prefix"
+  },
+  {
+   "id": "LX10f",
+   "base": "A",
+   "edits": [
+    {
+     "find": "program scope applicability",
+     "replace": "program scope end.scope"
+    }
+   ],
+   "expect": "derivable",
+   "original": "derivable",
+   "why": "Dotted name starting with end"
+  },
+  {
+   "id": "LX11a",
+   "base": "A",
+   "edits": [
+    {
+     "find": "label \"Schematic finding: demonstration item affirmed (nonclinical)\"",
+     "replace": "label \"end\""
+    }
+   ],
+   "expect": "derivable",
+   "original": "derivable",
+   "why": "A label \"end\" before the real end finding"
+  },
+  {
+   "id": "LX11b",
+   "base": "A",
+   "edits": [
+    {
+     "find": "label \"Schematic finding: demonstration item affirmed (nonclinical)\"",
+     "replace": "label \"end finding\""
+    }
+   ],
+   "expect": "derivable",
+   "original": "derivable",
+   "why": "A label \"end finding\" before the real end finding"
+  },
+  {
+   "id": "LX12",
+   "base": "A",
+   "edits": [
+    {
+     "find": "+ \"must not be used for patient care.\"",
+     "replace": "+ \"end\""
+    },
+    {
+     "find": "package schematic.demo-finding",
+     "replace": "package policy"
+    }
+   ],
+   "expect": [
+    "L",
+    "L8"
+   ],
+   "original": [
+    "G",
+    "package"
+   ],
+   "why": "A string \"end\" must not suppress L8 for the real package keyword followed by a reserved word"
+  },
+  {
+   "id": "LX13",
+   "base": "A",
+   "edits": [
+    {
+     "find": "label \"Schematic finding: demonstration item affirmed (nonclinical)\"",
+     "replace": "label \"in\" program scope always"
+    }
+   ],
+   "expect": [
+    "L",
+    "L8"
+   ],
+   "original": [
+    "G",
+    "finding"
+   ],
+   "why": "A string \"in\" must not suppress L8 for a real program scope followed by a reserved word"
+  },
+  {
+   "id": "LX14",
+   "base": "A",
+   "edits": [
+    {
+     "find": "label \"Schematic finding: demonstration item affirmed (nonclinical)\"",
+     "replace": "label \"undecided\"\n  cites src.x"
+    }
+   ],
+   "expect": "derivable",
+   "original": "derivable",
+   "why": "A string \"undecided\" directly before a real cites clause"
+  }
+ ],
+ "sweeps": {
+  "values": {
+   "reservedWords": "every reserved word read from grammar.ebnf (94)",
+   "phrases": [
+    "value set",
+    "program scope",
+    "evidence query",
+    "evidence value of",
+    "end package",
+    "in program scope",
+    "undecided cites",
+    "predicate policy"
+   ]
+  },
+  "strings": {
+   "positions": [
+    {
+     "id": "st",
+     "base": "A",
+     "find": "state \"Draft\"",
+     "replace": "state \"%s\"",
+     "nextWord": "nonclinical",
+     "position": "package state"
+    },
+    {
+     "id": "ss",
+     "base": "A",
+     "find": "+ \"must not be used for patient care.\"",
+     "replace": "+ \"%s\"",
+     "nextWord": "package",
+     "position": "source status, last part"
+    },
+    {
+     "id": "lb",
+     "base": "A",
+     "find": "label \"Schematic finding: demonstration item affirmed (nonclinical)\"",
+     "replace": "label \"%s\"",
+     "nextWord": "end",
+     "position": "finding label"
+    },
+    {
+     "id": "hd",
+     "base": "B",
+     "find": "heading \"ALARM SYMPTOMS REQUIRING IMMEDIATE EVALUATION\"",
+     "replace": "heading \"%s\"",
+     "nextWord": "urgency",
+     "position": "finding heading"
+    },
+    {
+     "id": "ac",
+     "base": "C",
+     "find": "text \"Eat smaller, more frequent meals (4-6 small meals vs 3 large meals)\"",
+     "replace": "text \"%s\"",
+     "nextWord": "action",
+     "position": "recommendation action text"
+    },
+    {
+     "id": "pr",
+     "base": "C",
+     "find": "+ \"approve, order or deliver any education.\"",
+     "replace": "+ \"%s\"",
+     "nextWord": "answer",
+     "position": "assessment prompt, last part"
+    },
+    {
+     "id": "ra",
+     "base": "A",
+     "find": "+ \"is True). Not a clinical applicability rule.\"",
+     "replace": "+ \"%s\"",
+     "nextWord": "end",
+     "position": "program-scope rationale, last part"
+    },
+    {
+     "id": "he",
+     "base": "B",
+     "find": "+ \"Not equated with 'urgent' (lines 376, 449; Q12). Not decided.\"",
+     "replace": "+ \"%s\"",
+     "nextWord": "end",
+     "position": "hole explanation, before end undecided"
+    },
+    {
+     "id": "hc",
+     "base": "I",
+     "find": "+ \"A2; Q14). Not decided.\"",
+     "replace": "+ \"%s\"",
+     "nextWord": "undecided",
+     "position": "hole explanation, before undecided cites"
+    },
+    {
+     "id": "qt",
+     "base": "B",
+     "find": "quote line 86 \"• Progressive dysphagia (particularly solids before liquids)\"",
+     "replace": "quote line 86 \"%s\"",
+     "nextWord": "end",
+     "position": "citation text (quoted source line)"
+    },
+    {
+     "id": "so",
+     "base": "A",
+     "find": "sources \"s1\", \"s2\"",
+     "replace": "sources \"s1\", \"%s\"",
+     "nextWord": "concept",
+     "position": "source in a source list"
+    },
+    {
+     "id": "cd",
+     "base": "A",
+     "find": "codes \"item-x\" from \"demo-cs\"",
+     "replace": "codes \"%s\" from \"demo-cs\"",
+     "nextWord": "from",
+     "position": "code"
+    },
+    {
+     "id": "cs",
+     "base": "A",
+     "find": "covers code systems \"demo-cs\"",
+     "replace": "covers code systems \"%s\"",
+     "nextWord": "contains",
+     "position": "covered code system"
+    },
+    {
+     "id": "fi",
+     "base": "B",
+     "find": "file \"../corpus/GERD-Pregnancy-Care-Pathway.txt\"",
+     "replace": "file \"%s\"",
+     "nextWord": "sha256",
+     "position": "reference file"
+    }
+   ],
+   "case": "S-<position>-<value, spaces as _>",
+   "expect": "derivable",
+   "original": {
+    "rule": "L8 exactly when the value is one of the single-word introducing phrases and the next token is a word other than cites; every next word here is a word and none is cites",
+    "introducing": [
+     "package",
+     "reference",
+     "predicate",
+     "finding",
+     "recommendation",
+     "undecided"
+    ],
+    "outcome": [
+     "L",
+     "L8"
+    ],
+    "otherwise": "derivable",
+    "count": 84
+   }
+  },
+  "names": {
+   "positions": [
+    {
+     "id": "pk",
+     "base": "A",
+     "find": "package schematic.demo-finding",
+     "replace": "package %s"
+    },
+    {
+     "id": "rf",
+     "base": "B",
+     "find": "reference src.gerd.l85-86",
+     "replace": "reference %s"
+    },
+    {
+     "id": "vs",
+     "base": "A",
+     "find": "\nvalue set demo-vs/item-x@1\n",
+     "replace": "\nvalue set %s\n"
+    },
+    {
+     "id": "ps",
+     "base": "A",
+     "find": "program scope applicability",
+     "replace": "program scope %s"
+    },
+    {
+     "id": "eq",
+     "base": "A",
+     "find": "evidence query q.demo",
+     "replace": "evidence query %s"
+    },
+    {
+     "id": "pd",
+     "base": "A",
+     "find": "predicate p.demo",
+     "replace": "predicate %s"
+    },
+    {
+     "id": "fd",
+     "base": "A",
+     "find": "finding f.demo",
+     "replace": "finding %s"
+    },
+    {
+     "id": "rc",
+     "base": "C",
+     "find": "recommendation r.gerd.small-frequent-meals",
+     "replace": "recommendation %s"
+    },
+    {
+     "id": "ud",
+     "base": "B",
+     "find": "undecided H-URGENCY",
+     "replace": "undecided %s"
+    },
+    {
+     "id": "ev",
+     "base": "A",
+     "find": "evidence value of q.demo",
+     "replace": "evidence value of %s"
+    }
+   ],
+   "case": "N-<position>-<reserved word>",
+   "expect": [
+    "L",
+    "L8"
+   ],
+   "exceptions": {
+    "N-ud-cites": [
+     "G",
+     "hole"
+    ]
+   },
+   "original": "same as expect"
+  }
+ },
+ "wide": [
+  {
+   "id": "W01",
+   "base": "MIND",
+   "edits": [],
+   "expect": "derivable",
+   "original": "derivable",
+   "why": "Small valid control (the minimal program, state \"Draft\")"
+  },
+  {
+   "id": "W02",
+   "base": "MIND",
+   "edits": [
+    {
+     "find": "holds when always",
+     "replace": "holds when all(%s)",
+     "repeat": {
+      "n": 1200,
+      "unit": "always",
+      "sep": ","
+     }
+    }
+   ],
+   "expect": "derivable",
+   "original": "RecursionError",
+   "why": "Review O1: 1,200 operands in one all group (8,528 bytes without the final line feed, as reviewed)",
+   "bytes": 8529,
+   "depth": 1
+  },
+  {
+   "id": "W03",
+   "base": "MIND",
+   "edits": [
+    {
+     "find": "holds when always",
+     "replace": "holds when all(%s,,always)",
+     "repeat": {
+      "n": 1198,
+      "unit": "always",
+      "sep": ","
+     }
+    }
+   ],
+   "expect": [
+    "G",
+    "condition"
+   ],
+   "original": "RecursionError",
+   "why": "Wide group with an empty operand near the end",
+   "depth": 1
+  },
+  {
+   "id": "W04",
+   "base": "F",
+   "edits": [
+    {
+     "find": "prerequisites every one of p.alt",
+     "replace": "prerequisites every one of %s",
+     "repeat": {
+      "n": 1200,
+      "unit": "p.alt",
+      "sep": ", "
+     }
+    }
+   ],
+   "expect": "derivable",
+   "original": "RecursionError",
+   "why": "Long condition list (1,200 group members)"
+  },
+  {
+   "id": "W05",
+   "base": "C",
+   "edits": [
+    {
+     "find": "action cites src.gerd.l104-110",
+     "replace": "action cites %s",
+     "repeat": {
+      "n": 1200,
+      "unit": "src.x{i}",
+      "sep": ", "
+     }
+    }
+   ],
+   "expect": "derivable",
+   "original": "RecursionError",
+   "why": "Long name list (1,200 cited names)"
+  },
+  {
+   "id": "W06",
+   "base": "A",
+   "edits": [
+    {
+     "find": "sources \"s1\", \"s2\"",
+     "replace": "sources %s",
+     "repeat": {
+      "n": 1200,
+      "unit": "\"s{i}\"",
+      "sep": ", "
+     }
+    }
+   ],
+   "expect": "derivable",
+   "original": "RecursionError",
+   "why": "Long source list"
+  },
+  {
+   "id": "W07",
+   "base": "A",
+   "edits": [
+    {
+     "find": "codes \"item-x\" from \"demo-cs\"",
+     "replace": "codes %s",
+     "repeat": {
+      "n": 1200,
+      "unit": "\"c{i}\" from \"demo-cs\"",
+      "sep": ", "
+     }
+    }
+   ],
+   "expect": "derivable",
+   "original": "RecursionError",
+   "why": "Long code list"
+  },
+  {
+   "id": "W08",
+   "base": "A",
+   "edits": [
+    {
+     "find": "end finding\n",
+     "replace": "end finding\n%s",
+     "repeat": {
+      "n": 1200,
+      "unit": "\npredicate p.r{i}\n  holds when always\nend predicate\n",
+      "sep": ""
+     }
+    }
+   ],
+   "expect": "derivable",
+   "original": "RecursionError",
+   "why": "1,200 repeated declarations"
+  },
+  {
+   "id": "W09",
+   "base": "A",
+   "edits": [
+    {
+     "find": "label \"Schematic finding: demonstration item affirmed (nonclinical)\"",
+     "replace": "label %s",
+     "repeat": {
+      "n": 1200,
+      "unit": "\"a\"",
+      "sep": " + "
+     }
+    }
+   ],
+   "expect": "derivable",
+   "original": "RecursionError",
+   "why": "Long string concatenation (1,200 parts)"
+  },
+  {
+   "id": "W10",
+   "base": "A",
+   "edits": [
+    {
+     "find": "assertion kind is one of ClinicianDocumented, PatientReport",
+     "replace": "assertion kind is one of %s",
+     "repeat": {
+      "n": 1200,
+      "unit": "ClinicianDocumented",
+      "sep": ", "
+     }
+    }
+   ],
+   "expect": "derivable",
+   "original": "RecursionError",
+   "why": "Long assertion-kind list"
+  },
+  {
+   "id": "W11",
+   "base": "B",
+   "edits": [
+    {
+     "find": "  quote line 86 \"",
+     "replace": "%s  quote line 86 \"",
+     "repeat": {
+      "n": 1200,
+      "unit": "  quote line 10{i} \"q\"\n",
+      "sep": ""
+     }
+    }
+   ],
+   "expect": "derivable",
+   "original": "RecursionError",
+   "why": "1,200 quoted lines in one reference (distinct numbers, N3)"
+  },
+  {
+   "id": "W12",
+   "base": "A",
+   "edits": [
+    {
+     "find": "end value set\n",
+     "replace": "end value set\n%s",
+     "repeat": {
+      "n": 1200,
+      "unit": "\nvalue set vs{i}\n  covers no code systems\n  contains no codes\nend value set\n",
+      "sep": ""
+     }
+    }
+   ],
+   "expect": "derivable",
+   "original": "RecursionError",
+   "why": "1,200 value sets (distinct IDs, N2)"
+  },
+  {
+   "id": "W13",
+   "base": "C",
+   "edits": [
+    {
+     "find": "action cites src.gerd.l104-110",
+     "replace": "action cites %s, policy, src.last",
+     "repeat": {
+      "n": 1198,
+      "unit": "src.x{i}",
+      "sep": ", "
+     }
+    }
+   ],
+   "expect": [
+    "G",
+    "name-list"
+   ],
+   "original": "RecursionError",
+   "why": "Wide name list with a reserved word near the end"
+  },
+  {
+   "id": "W14",
+   "base": "A",
+   "edits": [
+    {
+     "find": "sources \"s1\", \"s2\"",
+     "replace": "sources %s, s9, \"s-last\"",
+     "repeat": {
+      "n": 1198,
+      "unit": "\"s{i}\"",
+      "sep": ", "
+     }
+    }
+   ],
+   "expect": [
+    "G",
+    "string-list"
+   ],
+   "original": "RecursionError",
+   "why": "Wide source list with an unquoted element near the end"
+  },
+  {
+   "id": "W15",
+   "base": "A",
+   "edits": [
+    {
+     "find": "end finding\n",
+     "replace": "end finding\n%s\npredicate p.bad\n  holds when end predicate\n",
+     "repeat": {
+      "n": 1199,
+      "unit": "\npredicate p.r{i}\n  holds when always\nend predicate\n",
+      "sep": ""
+     }
+    }
+   ],
+   "expect": [
+    "G",
+    "evidence-condition"
+   ],
+   "original": "RecursionError",
+   "why": "1,200 declarations, the last one malformed"
+  },
+  {
+   "id": "W16",
+   "base": "A",
+   "edits": [
+    {
+     "find": "status when all(applicability, p.demo)",
+     "replace": "status when all(all(all(all(all(all(all(all(all(all(all(all(all(all(all(all(applicability, p.demo))))))))))))))))"
+    }
+   ],
+   "expect": "derivable",
+   "original": "derivable",
+   "why": "Valid expression at the nesting limit (16 groups)",
+   "depth": 16
+  },
+  {
+   "id": "W17",
+   "base": "A",
+   "edits": [
+    {
+     "find": "status when all(applicability, p.demo)",
+     "replace": "status when all(all(all(all(all(all(all(all(all(all(all(all(all(all(all(all(all(applicability, p.demo)))))))))))))))))"
+    }
+   ],
+   "expect": [
+    "N",
+    "N1"
+   ],
+   "original": [
+    "N",
+    "N1"
+   ],
+   "why": "One group beyond the nesting limit",
+   "depth": 17
+  },
+  {
+   "id": "W18",
+   "base": "A",
+   "edits": [
+    {
+     "find": "status when all(applicability, p.demo)",
+     "replace": "status when %sall(applicability, p.demo))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))",
+     "repeat": {
+      "n": 19999,
+      "unit": "all(",
+      "sep": ""
+     }
+    }
+   ],
+   "expect": [
+    "N",
+    "N1"
+   ],
+   "original": "RecursionError",
+   "why": "20,000 nested groups, otherwise valid: rejected by N1, not by a crash",
+   "depth": 20000
+  },
+  {
+   "id": "W19",
+   "base": "MIND",
+   "edits": [
+    {
+     "find": "holds when always",
+     "replace": "holds when all(%s)",
+     "repeat": {
+      "n": 18000,
+      "unit": "always",
+      "sep": ","
+     }
+    }
+   ],
+   "expect": "derivable",
+   "original": "RecursionError",
+   "why": "Wide valid file at exactly the byte limit",
+   "transform": "pad-to-131072",
+   "bytes": 131072,
+   "depth": 1
+  },
+  {
+   "id": "W20",
+   "base": "MIND",
+   "edits": [
+    {
+     "find": "holds when always",
+     "replace": "holds when all(%s)",
+     "repeat": {
+      "n": 18000,
+      "unit": "always",
+      "sep": ","
+     }
+    }
+   ],
+   "expect": [
+    "E",
+    "E1"
+   ],
+   "original": [
+    "E",
+    "E1"
+   ],
+   "why": "The same, one byte beyond the limit",
+   "transform": "pad-to-131073",
+   "bytes": 131073
+  },
+  {
+   "id": "W21",
+   "base": "A",
+   "edits": [
+    {
+     "find": "status when all(applicability, p.demo)",
+     "replace": "status when %sall(applicability, p.demo))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))",
+     "repeat": {
+      "n": 19999,
+      "unit": "all(",
+      "sep": ""
+     }
+    },
+    {
+     "find": "label \"Schematic finding: demonstration item affirmed (nonclinical)\"\n",
+     "replace": ""
+    }
+   ],
+   "expect": [
+    "G",
+    "finding"
+   ],
+   "original": "RecursionError",
+   "why": "Deep nesting followed by a grammar error: G precedes N, so G is reported",
+   "depth": 20000
+  }
+ ],
+ "counts": {
+  "stringSweep": 1428,
+  "nameSweep": 940,
+  "lexical": 36,
+  "wide": 21,
+  "compiler": 11,
+  "native": 4,
+  "identity": 11,
+  "identityRelations": 4
+ },
+ "regression": {
+  "grammar": "productions 41, reachable 41, undefined [], unreachable [], LL(1) conflicts 0, reserved words 94, fixed names 14",
+  "examples": "9/9 derivable",
+  "accepted": "20/20",
+  "rejected": "76/76",
+  "compilerPredictions": "64/64",
+  "correspondence": "citations, values and shapes the same for all 9",
+  "observations": "O1-O8 as originally reported",
+  "survey": "program files 24; names 47, outside NAME []; states [Draft]; other differences []",
+  "originalFaults": "13/13 with the original scripts, and 13/13 when retargeted to the Repair 1 scripts"
+ },
+ "compiler": [
+  {
+   "id": "XF1",
+   "base": "A",
+   "patch": [
+    [
+     "/package/state",
+     "predicate"
+    ]
+   ],
+   "normal": "ok",
+   "preview": "ok",
+   "status": "reproduced",
+   "why": "F1 JSON counterpart: package state \"predicate\" is an ordinary string"
+  },
+  {
+   "id": "XF2",
+   "base": "A",
+   "patch": [
+    [
+     "/package/state",
+     "reference"
+    ]
+   ],
+   "normal": "ok",
+   "preview": "ok",
+   "status": "reproduced",
+   "why": "F1 JSON counterpart"
+  },
+  {
+   "id": "XF3",
+   "base": "A",
+   "patch": [
+    [
+     "/package/state",
+     "recommendation"
+    ]
+   ],
+   "normal": "ok",
+   "preview": "ok",
+   "status": "reproduced",
+   "why": "F1 JSON counterpart"
+  },
+  {
+   "id": "XF4",
+   "base": "A",
+   "patch": [
+    [
+     "/package/state",
+     "always"
+    ]
+   ],
+   "normal": "ok",
+   "preview": "ok",
+   "status": "reproduced",
+   "why": "F1 JSON counterpart"
+  },
+  {
+   "id": "X01",
+   "base": "G",
+   "patch": [
+    [
+     "/nodes/1/assessment",
+     "C-ASSESSMENT"
+    ]
+   ],
+   "normal": [
+    "UNRESOLVED_AUTHORING_HOLE"
+   ],
+   "preview": "ok",
+   "status": "reproduced",
+   "why": "Review O2: C's assessment on G's q.alt, an explicit contract with a criterion hole"
+  },
+  {
+   "id": "X02",
+   "base": "B",
+   "patch": [
+    [
+     "/nodes/0/assessment",
+     "C-ASSESSMENT"
+    ]
+   ],
+   "normal": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "preview": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "status": "reproduced",
+   "why": "Whole-contract hole: value set and admissibility undetermined (K23 with C's prompt)"
+  },
+  {
+   "id": "X03",
+   "base": "G",
+   "patch": [
+    [
+     "/nodes/1/assessment",
+     "C-ASSESSMENT"
+    ],
+    [
+     "/valueSets/demo-vs~1item-x@1/expansion",
+     [
+      {
+       "system": "demo-cs",
+       "code": "item-x"
+      },
+      {
+       "system": "demo-cs",
+       "code": "item-y"
+      }
+     ]
+    ]
+   ],
+   "normal": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "preview": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "status": "predicted",
+   "why": "Criterion hole, but a value set with two codes: the cardinality constraint still applies"
+  },
+  {
+   "id": "X04",
+   "base": "G",
+   "patch": [
+    [
+     "/nodes/1/assessment",
+     "C-ASSESSMENT"
+    ],
+    [
+     "/nodes/1/contract/admissible/assertionKind",
+     {
+      "in": [
+       "PatientReport"
+      ]
+     }
+    ]
+   ],
+   "normal": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "preview": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "status": "predicted",
+   "why": "Criterion hole, but ClinicianDocumented not admitted: the admissibility constraint still applies"
+  },
+  {
+   "id": "X05",
+   "base": "G",
+   "patch": [
+    [
+     "/nodes/1/assessment",
+     "C-ASSESSMENT"
+    ],
+    [
+     "/nodes/1/contract/refutes",
+     {
+      "hole": {
+       "id": "H-ALT-REF",
+       "type": "Decision",
+       "explains": "Schematic criterion hole (nonclinical)."
+      }
+     }
+    ]
+   ],
+   "normal": [
+    "UNRESOLVED_AUTHORING_HOLE",
+    "UNRESOLVED_AUTHORING_HOLE"
+   ],
+   "preview": "ok",
+   "status": "predicted",
+   "why": "Both criteria holes: still an explicit contract, the assessment is accepted in preview"
+  },
+  {
+   "id": "X06",
+   "base": "A",
+   "patch": [
+    [
+     "/nodes/0/assessment",
+     "C-ASSESSMENT"
+    ]
+   ],
+   "normal": "ok",
+   "preview": "ok",
+   "status": "predicted",
+   "why": "Complete contract with an assessment"
+  },
+  {
+   "id": "X07",
+   "base": "G",
+   "patch": [
+    [
+     "/nodes/1/assessment",
+     {
+      "prompt": "",
+      "answerType": "ReportedAssertion",
+      "answers": {
+       "affirmed": {
+        "enum": "AssertionValue.Affirmed"
+       },
+       "denied": {
+        "enum": "AssertionValue.Denied"
+       }
+      }
+     }
+    ]
+   ],
+   "normal": [
+    "SOURCE_INVALID"
+   ],
+   "preview": [
+    "SOURCE_INVALID"
+   ],
+   "status": "predicted",
+   "why": "The descriptor itself is still validated in preview: a blank prompt"
+  }
+ ],
+ "native": [
+  {
+   "id": "XG1",
+   "base": "G",
+   "edits": [
+    {
+     "find": "  establishes and refutes must not overlap\n  rationale\n    \"Schematic second query",
+     "replace": "  establishes and refutes must not overlap\n  provider assessment\n    prompt \"x\"\n    answer type ReportedAssertion\n    answer affirmed means Affirmed\n    answer denied means Denied\n  end provider assessment\n  rationale\n    \"Schematic second query"
+    }
+   ],
+   "expect": "derivable",
+   "original": "derivable",
+   "why": "Native counterpart of X01: the grammar already permits an assessment after an explicit contract with a criterion hole"
+  },
+  {
+   "id": "XG2",
+   "base": "G",
+   "edits": [
+    {
+     "find": "  refutes when assertion is Denied\n  establishes and refutes must not overlap\n  rationale\n    \"Schematic second query",
+     "replace": "  refutes when undecided H-ALT-REF\n    explains \"Schematic criterion hole (nonclinical).\"\n  end undecided\n  establishes and refutes must not overlap\n  provider assessment\n    prompt \"x\"\n    answer type ReportedAssertion\n    answer affirmed means Affirmed\n    answer denied means Denied\n  end provider assessment\n  rationale\n    \"Schematic second query"
+    }
+   ],
+   "expect": "derivable",
+   "original": "derivable",
+   "why": "Both criteria holes and an assessment"
+  },
+  {
+   "id": "XG3",
+   "base": "B",
+   "edits": [
+    {
+     "find": "  cites src.gerd.l85-86\nend evidence query",
+     "replace": "  provider assessment\n    prompt \"x\"\n    answer type ReportedAssertion\n    answer affirmed means Affirmed\n    answer denied means Denied\n  end provider assessment\n  cites src.gerd.l85-86\nend evidence query"
+    }
+   ],
+   "expect": [
+    "G",
+    "evidence-query"
+   ],
+   "original": [
+    "G",
+    "evidence-query"
+   ],
+   "why": "Whole-contract hole with an assessment (as G29)"
+  },
+  {
+   "id": "XG4",
+   "base": "A",
+   "edits": [
+    {
+     "find": "  establishes and refutes must not overlap\n  rationale",
+     "replace": "  establishes and refutes must not overlap\n  provider assessment\n    prompt \"x\"\n    answer type ReportedAssertion\n    answer affirmed means Affirmed\n    answer denied means Denied\n  end provider assessment\n  rationale"
+    }
+   ],
+   "expect": "derivable",
+   "original": "derivable",
+   "why": "Complete contract with an assessment"
+  }
+ ],
+ "identity": [
+  {
+   "id": "ID01",
+   "program": "C",
+   "mode": "normal",
+   "query": "q.gerd.clinician-reported",
+   "episode": {
+    "known": "E1"
+   },
+   "encounter": {
+    "known": "N1"
+   },
+   "expect": {
+    "keyMembers": [
+     "contractDigest",
+     "encounter",
+     "episode",
+     "query",
+     "subject"
+    ],
+    "query": {
+     "package": "trial.r6.gerd.education-companion",
+     "id": "q.gerd.clinician-reported"
+    },
+    "subject": "P1",
+    "episode": "E1",
+    "encounter": "N1",
+    "digestScheme": "ppl-query-contract-digest/0"
+   },
+   "why": "Same-encounter contract: five members"
+  },
+  {
+   "id": "ID02",
+   "program": "D",
+   "mode": "normal",
+   "query": "q.gerd.clinician-reported",
+   "episode": {
+    "known": "E1"
+   },
+   "encounter": {
+    "known": "N1"
+   },
+   "expect": {
+    "keyMembers": [
+     "contractDigest",
+     "episode",
+     "query",
+     "subject"
+    ],
+    "query": {
+     "package": "trial.r6.gerd.education-companion",
+     "id": "q.gerd.clinician-reported"
+    },
+    "subject": "P1",
+    "episode": "E1"
+   },
+   "why": "Episode-only contract: no encounter member, even though a known encounter was supplied"
+  },
+  {
+   "id": "ID03",
+   "program": "D",
+   "mode": "normal",
+   "query": "q.gerd.clinician-reported",
+   "episode": {
+    "known": "E1"
+   },
+   "encounter": {
+    "unknown": [
+     "Missing"
+    ]
+   },
+   "expect": {
+    "keyMembers": [
+     "contractDigest",
+     "episode",
+     "query",
+     "subject"
+    ]
+   },
+   "why": "Episode-only: an unknown encounter is not consulted"
+  },
+  {
+   "id": "ID04",
+   "program": "C",
+   "mode": "normal",
+   "query": "q.gerd.clinician-reported",
+   "episode": {
+    "known": "E1"
+   },
+   "encounter": {
+    "unknown": [
+     "Missing"
+    ]
+   },
+   "expect": {
+    "unresolvedBindings": [
+     "encounter"
+    ]
+   },
+   "why": "Same-encounter: an unknown encounter leaves the key unresolved"
+  },
+  {
+   "id": "ID05",
+   "program": "C",
+   "mode": "normal",
+   "query": "q.gerd.clinician-reported",
+   "episode": {
+    "unknown": [
+     "Missing"
+    ]
+   },
+   "encounter": {
+    "unknown": [
+     "Missing"
+    ]
+   },
+   "expect": {
+    "unresolvedBindings": [
+     "episode",
+     "encounter"
+    ]
+   },
+   "why": "Both unknown, episode first"
+  },
+  {
+   "id": "ID06",
+   "program": "D",
+   "mode": "normal",
+   "query": "q.gerd.clinician-reported",
+   "episode": {
+    "unknown": [
+     "Missing"
+    ]
+   },
+   "encounter": {
+    "unknown": [
+     "Missing"
+    ]
+   },
+   "expect": {
+    "unresolvedBindings": [
+     "episode"
+    ]
+   },
+   "why": "Episode-only: only the episode can be unresolved"
+  },
+  {
+   "id": "ID07",
+   "program": "G",
+   "mode": "preview",
+   "query": "q.alt",
+   "episode": {
+    "known": "E1"
+   },
+   "encounter": {
+    "known": "N1"
+   },
+   "expect": {
+    "noContractIdentity": {
+     "holes": [
+      "H-ALT-EST"
+     ]
+    }
+   },
+   "why": "Criterion hole: no contract identity"
+  },
+  {
+   "id": "ID08",
+   "program": "X01",
+   "mode": "preview",
+   "query": "q.alt",
+   "episode": {
+    "known": "E1"
+   },
+   "encounter": {
+    "known": "N1"
+   },
+   "expect": {
+    "noContractIdentity": {
+     "holes": [
+      "H-ALT-EST"
+     ]
+    }
+   },
+   "why": "Criterion hole with an assessment: still no contract identity"
+  },
+  {
+   "id": "ID09",
+   "program": "X05",
+   "mode": "preview",
+   "query": "q.alt",
+   "episode": {
+    "known": "E1"
+   },
+   "encounter": {
+    "known": "N1"
+   },
+   "expect": {
+    "noContractIdentity": {
+     "holes": [
+      "H-ALT-EST",
+      "H-ALT-REF"
+     ]
+    }
+   },
+   "why": "Both criteria holes, establishes first"
+  },
+  {
+   "id": "ID10",
+   "program": "B",
+   "mode": "preview",
+   "query": "q.pd",
+   "episode": {
+    "known": "E1"
+   },
+   "encounter": {
+    "known": "N1"
+   },
+   "expect": {
+    "noContractIdentity": {
+     "holes": [
+      "H-EVIDENCE"
+     ]
+    }
+   },
+   "why": "Whole-contract hole: no contract identity"
+  },
+  {
+   "id": "ID11",
+   "program": "G",
+   "mode": "preview",
+   "query": "q.demo",
+   "episode": {
+    "known": "E1"
+   },
+   "encounter": {
+    "known": "N1"
+   },
+   "expect": {
+    "keyMembers": [
+     "contractDigest",
+     "encounter",
+     "episode",
+     "query",
+     "subject"
+    ]
+   },
+   "why": "A complete query in a preview package has a key"
+  }
+ ],
+ "identityRelations": [
+  {
+   "id": "IR1",
+   "a": "C",
+   "b": "D",
+   "expect": {
+    "contractDigestEqual": false
+   },
+   "why": "The encounter rule is in the digest projection"
+  },
+  {
+   "id": "IR2",
+   "a": "C",
+   "b": "C-package-renamed",
+   "expect": {
+    "contractDigestEqual": true,
+    "queryEqual": false,
+    "packageEqual": false
+   },
+   "why": "The package ID is in the key, not in the digest"
+  },
+  {
+   "id": "IR3",
+   "a": "C",
+   "b": "C-query-renamed",
+   "expect": {
+    "contractDigestEqual": true,
+    "queryEqual": false,
+    "packageEqual": true
+   },
+   "why": "The query declaration ID is in the key, not in the digest"
+  },
+  {
+   "id": "IR4",
+   "a": "C",
+   "b": "C-prompt-changed",
+   "expect": {
+    "needKeyEqual": true,
+    "descriptorDigestEqual": false
+   },
+   "why": "The assessment descriptor is not in the Need identity; its own digest changes"
+  }
+ ],
+ "faults": [
+  {
+   "id": "RF01",
+   "what": "checker: value-only keyword comparison restored",
+   "mismatches": {
+    "exact": [
+     "LX01a",
+     "LX01b",
+     "LX01c",
+     "LX02",
+     "LX03",
+     "LX04",
+     "LX07",
+     "LX12",
+     "LX13"
+    ],
+    "strings": {
+     "values": [
+      "package",
+      "reference",
+      "predicate",
+      "finding",
+      "recommendation",
+      "undecided"
+     ],
+     "count": 84
+    },
+    "names": 0
+   }
+  },
+  {
+   "id": "RF02",
+   "what": "checker: the \"in program scope\" exception removed",
+   "signals": [
+    "example C \\('L', 'L8'\\)",
+    "example F \\('L', 'L8'\\)"
+   ]
+  },
+  {
+   "id": "RF03",
+   "what": "checker: the \"end\" exception removed",
+   "signals": [
+    "example A \\('L', 'L8'\\)"
+   ]
+  },
+  {
+   "id": "RF04",
+   "what": "checker: the \"undecided cites\" exception removed",
+   "signals": [
+    "example I \\('L', 'L8'\\)"
+   ]
+  },
+  {
+   "id": "RF05",
+   "what": "checker: L8 never raised (a reserved word allowed as an identifier)",
+   "signals": [
+    "L03 MISMATCH",
+    "LX08a MISMATCH",
+    "sweep names as predicted 1/940"
+   ]
+  },
+  {
+   "id": "RF06",
+   "what": "checker: a STRING whose value is a reserved word lexed as that word",
+   "signals": [
+    "LX01d MISMATCH",
+    "sweep strings as predicted 112/1428"
+   ]
+  },
+  {
+   "id": "RF07",
+   "what": "checker: recursive repetition restored (the original parser)",
+   "signals": [
+    "W02 MISMATCH want derivable got RecursionError"
+   ]
+  },
+  {
+   "id": "RF08",
+   "what": "checker: recursive nesting-depth count restored",
+   "signals": [
+    "W18 MISMATCH want \\('N', 'N1'\\) got RecursionError"
+   ]
+  },
+  {
+   "id": "RF09",
+   "what": "expectations: X01 (criterion hole) predicted as a whole-contract hole",
+   "signals": [
+    "X01 MISMATCH"
+   ]
+  },
+  {
+   "id": "RF10",
+   "what": "grammar: an assessment allowed after a whole-contract hole",
+   "signals": [
+    "XG3 MISMATCH",
+    "G29 MISMATCH"
+   ]
+  },
+  {
+   "id": "RF11",
+   "what": "expectations: the episode-only key (ID02) lists encounter",
+   "signals": [
+    "ID02 MISMATCH"
+   ]
+  }
+ ]
+}
