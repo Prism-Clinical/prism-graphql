@@ -1,0 +1,11 @@
+{
+  "formatVersion": "ppl-av-independence/2",
+  "role": "author",
+  "baseline": {"scheme": "ppl-av-predictions/1", "sha256": "2959617b01bfdbf42c49a91746e0455e30a2fb83f4bdd9d1672b098c0d2af2ed"},
+  "beforeLock": {"declarationWritten": false, "programDraftCreated": false, "conditionTranslated": false, "existingProgramEdited": false, "compilerRun": false},
+  "resultsSeenBeforeLock": false,
+  "facilitatorPresent": "no",
+  "assistance": "None (fictional statement).",
+  "priorExposure": "Read the published guide and its examples (fictional statement).",
+  "signedBy": "fictional-physician-2"
+}

@@ -5,6 +5,7 @@ Status: in-review
 Branch: feat/ppl-authoring-validation-workstream
 Base commit: 4524c7cc2901bcb0ba9fcadd4e28c031847e5278
 Expectations commit: d0dd3ded92f6305fc75b038cb6dd35d39e12c18f
+Repair 1: base 52adc30deeeaf941ac0d58fe00aa96a93337096d, expectations eae1838161e95eb628fe176884b2a73d8c91570b
 
 ## Summary for the owner
 
@@ -12,7 +13,7 @@ Five file formats let a physician write a source plan, synthetic patients and ex
 
 - The physician writes two things by hand: the patients and the expected outcomes, with a reason and a source reference for each. A tool calculates every fingerprint.
 - The first set of predictions is locked and never replaced. Later changes are separate files, labelled by whether they came before or after the first result.
-- Files, not a promise, keep expectations away from the engine. The case file has no place for an expected answer, and a file containing one is refused.
+- Files, not a promise, keep expectations away from the engine. The case file has no place for a structured expected answer, and a file containing one is refused. (True only since [Repair 1](#repair-1--review-52adc30d-f1-f2-o1-2026-12-21): the submitted schema had such places. Free text is not searched for hints.)
 - Every outcome the pack requires can be read from the engine as it is today. One class, an engine crash, is a report category and cannot be predicted.
 - One decision is proposed for you: D-AV-03, the physical formats (§ 12). It gates AV-B5, not this review.
 
@@ -29,7 +30,8 @@ The worked example is an **agent dry run** with an invented plan. It shows that 
 | [AV-A3/schemas.json](AV-A3/schemas.json) | Proposed structure of all formats (JSON Schema 2020-12) |
 | [AV-A3/worked/](AV-A3/worked/) | Complete submission: source, manifest, cases, drafts, baseline, revisions, programs, bindings, history, disclosures |
 | [AV-A3/outcomes/](AV-A3/outcomes/) | One example per remaining outcome class, and what the engine returned |
-| [AV-A3/invalid/](AV-A3/invalid/) | 36 invalid documents over a small valid context |
+| [AV-A3/invalid/](AV-A3/invalid/) | 57 invalid documents over a small valid context (36 submitted, 21 from Repair 1) |
+| [AV-A3/repair-1/](AV-A3/repair-1/) | Repair 1: expectations, positive controls, independence matrix, fault checks, second worked chronology |
 | [AV-A3/examples.json](AV-A3/examples.json) | Which documents must be accepted, and the exact refusal of each invalid one |
 | [AV-A3/check-formats.py](AV-A3/check-formats.py), [AV-A3/probe-outcomes.cjs](AV-A3/probe-outcomes.cjs) | Evidence helpers |
 | [AV-A3/expectations.md](AV-A3/expectations.md) | Predictions committed before validation and execution |
@@ -68,7 +70,7 @@ Proposed: **D-AV-03** (status `proposed`; gates the start of AV-B5). The unrevie
 |---|---|
 | Serialization | Strict JSON, UTF-8. A repeated member name refuses the file |
 | Version | `formatVersion`, `ppl-av-<format>/<n>`. An unknown version is refused. Any change of meaning or members is a new `<n>`; old files are never rewritten |
-| Unknown fields | Refused at every level, including inside records and snapshot statements. The one open part is a record's **values**, which stay lenient so that a malformed value can be tested (§ 4) |
+| Unknown fields | Refused at every level, including inside records and snapshot statements. Where the evaluator reads one **value**, any plain JSON value, an empty object or an empty list may stand, so that a malformed value can be tested (§ 3.2). No other object or list may. *(Corrected by Repair 1. The submission left values fully open.)* |
 | Author-chosen IDs | Start with a letter; letters, digits, `.`, `_`, `-`, `:`. Never a list position. A 64-digit hexadecimal run is refused, because it is a generated ID |
 | Fingerprint | `{"scheme": S, "sha256": H}` |
 | Fingerprint of a JSON document | `H = SHA-256(RFC 8785({"scheme": S, "content": P}))`. `P` is the whole document unless § 3 says otherwise. `S` is the `formatVersion` |
@@ -130,13 +132,15 @@ Exact members and types: `$defs` in [schemas.json](AV-A3/schemas.json). Optional
 
 | Situation | Result | Example |
 |---|---|---|
-| Unknown member, duplicate or positional ID, wrong version | The **file** is refused before any case runs | `case-with-clock` |
+| Unknown member, an object or list with content where one value belongs, duplicate or positional ID, wrong version | The **file** is refused before any case runs | `case-with-clock`, `case-assertion-expectation` |
 | A required input list is absent, or has the wrong type | That **case** is `invalid-case`; the others run | `snapshot-incomplete` |
 | Complete, but the engine refuses the context or snapshot | That case is `configuration-error` | `visit-malformed` |
-| Complete, but a clinical value is unreadable | Not an error: normal evaluation gives Unknown {Invalid} | `step-malformed-answer` |
+| Complete, but a clinical value is unreadable | Not an error: normal evaluation gives Unknown {Invalid} | `step-malformed-answer`; more in [cases.malformed-values.json](AV-A3/repair-1/cases.malformed-values.json) |
+
+**What a value position admits** (Repair 1): text, an integer, `true`, `false`, `null`, `{}` or `[]`. `sources`, `permissions` and `unknown` are lists of such values. The positions are listed in [Repair 1](#repair-1--review-52adc30d-f1-f2-o1-2026-12-21).
 
 - **Fingerprints.** *Case input* (`ppl-av-case-input/1`): `compileMode`, `input`, `assessment`. **Excluded:** `caseId` and `description`. *Collection* (`ppl-av-case-collection/1`): format version and the (case ID, case input fingerprint) pairs sorted by ID. Reordering changes nothing. Renaming a case changes the collection, not the case input.
-- **Valid:** [cases.json](AV-A3/worked/cases.json). **Invalid:** N1–N3, N11, N18.
+- **Valid:** [cases.json](AV-A3/worked/cases.json). **Invalid:** N1–N3, N11, N18, N27.
 
 ### 3.3 Prediction commitment (stage 1): `ppl-av-predictions/1`
 
@@ -218,6 +222,7 @@ Metadata that arises after the lock is kept out of the commitment, so the commit
 | `ppl-av-prediction-revision/1` | A category B or C change | `revisionId`, `predecessor`, `category`, `reasonKind`, `reason`, `provenance`, `appliesTo` {program, cases, binding}, `resultsObserved`, `originalEligible` (always `false`), `expectations`, `withdrawals` |
 | `ppl-av-history/1` | Append-only list of events; each entry holds the fingerprint of the one before | `seq`, `event`, `subject`, `note`, `recordedBy`, `evidence`, `previousEntry` |
 | `ppl-av-independence/1` | Author disclosure or facilitator record | author: five yes/no answers matching the Q₀ list, results seen, assistance, prior exposure; facilitator: whether the lock came before program work (`yes`, `no`, `not-observed`) |
+| `ppl-av-independence/2` (Repair 1) | Author disclosure that also states whether a facilitator took part | Version 1 plus `facilitatorPresent` (`yes`, `no`, `unknown`). The facilitator record stays at version 1 |
 
 ## 4. Expected-outcome vocabulary
 
@@ -252,14 +257,14 @@ This slice defines no comparison algorithm, verdict or score.
 
 ## 5. Keeping expectations away from the engine
 
-1. **No place for one.** In `cases` every object is closed. Schema excerpt (`$defs/case`):
+1. **No place for one.** In `cases` every object is closed and every value position holds a plain value or an empty container (Repair 1; the submission closed only the objects). Schema excerpt (`$defs/case`):
 
    ```json
    {"additionalProperties": false, "required": ["caseId", "compileMode", "input"],
     "properties": {"caseId": {}, "description": {}, "compileMode": {}, "input": {}, "assessment": {}}}
    ```
 
-   `expected` beside the input is refused at `/cases/0/expected`, and inside a record at `/cases/0/input/records/0/expected` (N3).
+   `expected` beside the input is refused at `/cases/0/expected`, and inside a record at `/cases/0/input/records/0/expected` (N3). As the content of a value, `{"expected": …}` or any other non-empty object or list is refused at that value, for example `/cases/0/input/records/0/assertion` (N27).
 2. **What the executor receives.** Program bytes, configuration, and per case `caseId`, `compileMode`, `input`, `assessment`. It never receives `description`, which is free text and could state the answer.
 3. **A combined convenience file** is allowed only as an importer input: `{"sourceManifest": …, "cases": …, "predictions": …}`. The importer, before anything runs: (a) reads it strictly; (b) takes the three members as three documents and refuses any other member; (c) validates each on its own; (d) computes each fingerprint; (e) stores three files; (f) passes only `cases` on. The parts have the same fingerprints as if written separately (checked; § 10). The combined form is never locked, bound or executed.
 
@@ -316,20 +321,22 @@ All revised items agree with run 2, and the original record does not move. The b
 
 Binding 3 and the mapping pair illustrate formats and were not executed.
 
-A change **after the lock but before Q₀** is not named in SPEC § 6.10. These formats place it in category B, because the baseline is already fixed (see *Judgments to challenge*).
+A change **after the lock but before Q₀** has no category in SPEC § 6.10, whose category B starts at Q₀. These formats write it as category B **provisionally**. That is a proposal, not an approved extension. It never replaces the baseline and never counts as original, whatever name it gets. Example and open question: Repair 1, O1.
 
 ### 6.3 Independence evidence
 
 | Evidence | Status given | Why |
 |---|---|---|
-| Git order + clean disclosure + facilitator `yes` | `verified` | Everything agrees |
-| Same, no facilitator present | `verified` | SPEC requires the record only where a facilitator was present |
+| Lock and first program both recorded, in that git order, + clean disclosure + facilitator `yes` | `verified` | Everything agrees |
+| Same, and the author states (version 2) that no facilitator took part | `verified` | SPEC requires the record only where a facilitator was present |
+| Same, but nothing says whether a facilitator took part | `unverified` | *Corrected by Repair 1; the submission said `verified`.* A missing document is not proof of absence |
+| Lock recorded, no program recorded yet | `unverified` | *Added by Repair 1; the submission returned `verified`.* The lock is valid, but nothing is ordered against it |
 | Disclosure: a draft program existed earlier | `not-independent` | The disclosure outweighs correct git order |
 | Facilitator `not-observed` | `unverified` | Incomplete |
 | No author disclosure | `unverified` | Incomplete |
 | History without git evidence | `unverified` | A file its own holder can rewrite proves no order |
 
-**Limits.** Git orders what was recorded. It cannot show a draft kept elsewhere, and a branch owner can rewrite unpublished commits, so the lock should be pushed. The history chain detects a partial edit, not a complete rewrite. The checker tests that the *first recorded program path* is absent at the lock; it does not search the repository for other programs of the same source. A reviewer must. Names in disclosures are statements, not authentication.
+**Limits.** Git orders what was recorded. It cannot show a draft kept elsewhere, and a branch owner can rewrite unpublished commits, so the lock should be pushed. The history chain detects a partial edit, not a complete rewrite. The checker looks for every recorded program (its path, its bytes and its package ID in JSON files) before the lock and before Q₀. It cannot recognize a program for the same source under another package ID, or in native syntax. A reviewer must examine the repository for that. *(Repair 1; the submission checked one path.)* The complete decision table is in Repair 1. Names in disclosures are statements, not authentication.
 
 `verified` in the table is the format's result for fictional statements. **This dry run is not independent:** one agent wrote the plan, predictions and programs, and planned the disagreements.
 
@@ -387,7 +394,7 @@ Added beyond that table: a mapping to a declaration of another kind (`X-KIND`), 
 
 ## 9. Invalid documents
 
-Most are an accepted document from [invalid/context](AV-A3/invalid/context/) with the one fault named; the history documents are short sequences over the same accepted documents, and `prediction-duplicate-member` is a fragment. All 36 refusals were predicted, with stage, code and location, before the first check.
+Most are an accepted document from [invalid/context](AV-A3/invalid/context/) with the one fault named; the history documents are short sequences over the same accepted documents, and `prediction-duplicate-member` is a fragment. All 36 submitted refusals were predicted, with stage, code and location, before the first check; so were the 21 of Repair 1 (N27).
 
 | ID | Document(s) in `invalid/` | Rule violated | Stage |
 |---|---|---|---|
@@ -417,6 +424,7 @@ Most are an accepted document from [invalid/context](AV-A3/invalid/context/) wit
 | N24 | `binding-stale-program` | Bound program is the given one | cross-document |
 | N25 | `history-rewritten-entry` | History is append-only | in-document |
 | N26 | `history-timestamp-as-evidence` | A timestamp is not ordering evidence | structural |
+| N27 | 21 documents of Repair 1: `case-…-expectation`, `case-records-as-prediction`, `case-context-with-binding`, `configuration-limit-expectation` | No structured prediction content at any position the executor reads | structural |
 
 **What these do not show.** N15 catches a document that *says* it was generated. An author who copies results and writes `author-before-execution` is not caught by any schema; only history, disclosure and facilitator records bear on that. N14 likewise depends on the history being recorded truthfully.
 
@@ -474,9 +482,9 @@ Fictional: "veltry step", its leaflet and the clinic do not exist.
 | Existing results contain every required target | E2 | [code] | `probe-outcomes.cjs outcomes`, `worked-1`, `worked-2` |
 | Fields named in G20 are never compared | E2, by A0 | [code] | [AV-A0.md](AV-A0.md) G20; not re-measured |
 | The schemas accept and refuse as specified | E2 for these examples | [proposed] | `check-formats.py check` |
-| The checker's structural verdicts are not peculiar to it | E2 | [code] | `jsonschema` 4.10.3 agrees on 71/71 |
+| The checker's structural verdicts are not peculiar to it | E2 | [code] | `jsonschema` 4.10.3 agreed on 71/71; since Repair 1, 4.10.3 and 4.26.0 agree on 103/103 |
 | Fingerprint rule matches the library's canonicalization | E2, six documents | [code] | `probe-outcomes.cjs fingerprints` |
-| Formats preserve SPEC § 6.10 | E1 | [contract] | § 6, N12–N15 |
+| Formats preserve SPEC § 6.10 | E1 | [contract] | § 6, N12–N15; [matrix.json](AV-A3/repair-1/matrix.json) 56/56 (Repair 1) |
 | A physician can use the formats | E5 | [unknown] | None. Not claimed |
 
 ## 12. Owner decision D-AV-03 (proposed)
@@ -507,9 +515,9 @@ Fictional: "veltry step", its leaflet and the clinic do not exist.
 
 | Case | Expected | Evidence | Status |
 |---|---|---|---|
-| AVC-P03 | Every § 6.4 class has a worked example; an expectation cannot be put in the case file | §§ 5, 7; N3 | pass. Engine defect is illustrated, not observed |
-| AVC-C01 | Commitment valid and fingerprinted with nothing program-derived present or required | § 3.3; baseline committed at `d0dd3de`, program at `1472a96`; `check --stage-1` 39/39; N6, N7 | pass |
-| AVC-C31 | Formats express § 6.10 in full, with an example per category | § 6; `worked/` | pass |
+| AVC-P03 | Every § 6.4 class has a worked example; an expectation cannot be put in the case file | §§ 5, 7; N3, N27; sweep of all 147 positions (Repair 1) | pass for structured content, after Repair 1; the submission failed this (F1). Free text is not examined. Engine defect is illustrated, not observed |
+| AVC-C01 | Commitment valid and fingerprinted with nothing program-derived present or required | § 3.3; baseline committed at `d0dd3de`, program at `1472a96`; `check --stage-1` 70/70 (39/39 submitted), also with every program, binding, history and result file deleted; N6, N7 | pass |
+| AVC-C31 | Formats express § 6.10 in full, with an example per category | § 6; `worked/`; `repair-1/matrix.json` | pass for the formats, after Repair 1; the submitted independence rule was wrong (F2). The interval between lock and Q₀ has a provisional category and needs an owner answer (O1) |
 
 ## Controls and faults
 
@@ -524,6 +532,8 @@ Fault injection does not apply to a specification slice. Invalid documents are t
 ## Verification
 
 Node v20.20.0. From the repository root, with `P=docs/superpowers/records/pathway-language/authoring-validation`:
+
+The counts below are those of the submission. Current counts are in Repair 1.
 
 ```bash
 npm ci --prefix libs/pathway-language && npm run build --prefix libs/pathway-language
@@ -558,13 +568,268 @@ git diff --check
 
 **Judgments to challenge**
 
-1. A change after the lock and before Q₀ is placed in category B, although SPEC § 6.10 does not name it.
+1. A change after the lock and before Q₀ is placed in category B, although SPEC § 6.10 does not name it. (Provisional; see Repair 1, O1.)
 2. Engine defect cannot be an expected value, although § 6.4 lists it as an outcome class.
 3. Evidence and Need are one target.
 4. `description` is outside the case fingerprint, so its wording can change after the lock without the fingerprint showing it (git still does).
 5. Closing the member names inside records means a misspelled member refuses the file; it cannot be tested as malformed evidence.
 6. Kind mismatch is refused, which § 6.8 does not list.
-7. With no facilitator present, `verified` is possible on disclosure and git alone (read from § 6.10).
+7. With no facilitator present, `verified` is possible on disclosure and git alone (read from § 6.10). Since Repair 1 the absence must be stated.
 8. Whether two evidence helpers fit the "No code" exclusion.
 
 **Next:** independent review of AV-A3. D-AV-03 needs the owner before AV-B5 starts. AV-A4 was not started.
+
+## Repair 1 — review 52adc30d (F1, F2, O1), 2026-12-21
+
+Base `52adc30deeeaf941ac0d58fe00aa96a93337096d`, claim `603034222838c061b8296cb25a7189d3736604e2`, expectations `eae1838161e95eb628fe176884b2a73d8c91570b` ([expectations.md](AV-A3/repair-1/expectations.md)). Both findings were correct and are repaired.
+
+**For the owner, in short**
+
+- An expected answer could be hidden inside a patient record's value. It is now refused at every position the engine reads.
+- "Independent" could be reported with no program in the record, or with the facilitator's paper in place of the author's. Now every piece of evidence must be present, name the right baseline and come from the right person. Otherwise the predictions earn no original credit.
+- The author must now say whether a facilitator took part. Silence no longer means "nobody".
+- One question for you: what to call a prediction changed after the lock but before any program exists (O1, below). It earns no original credit in any case.
+
+### Reproduction, before any change
+
+Submitted files, Python 3.12.3, `jsonschema` 4.10.3:
+
+| Finding | Input | Submitted result | Cause |
+|---|---|---|---|
+| F1 | `worked/cases.json`, `cases[0].input.records[0].assertion` = `{"expected":{"value":"True"}}` | Accepted by the checker and by `jsonschema` | `schemas.json` `$defs/record`: `"assertion": {}` |
+| F2 A | `worked/history.json` entries 1–3, supplied disclosure and facilitator record | `verified`, with `q0` null | `check-formats.py` `check_history`: `git_ok = True` first, tested only `if lock and q0` |
+| F2 B | Full history, `facilitator-record.json` in both positions | `verified` | `independence`: `author not in said` tests membership in a list, not a role |
+
+**Root causes.** F1: the schema closed objects by naming members, but said nothing about values, or about the other JSON type (a list where an object belongs, an object where a list belongs). F2: the function looked for evidence *against* independence and returned `verified` when it found none. Missing evidence therefore passed.
+
+**Found in the audit, same classes:**
+
+- F1: 93 positions admitted an arbitrary object, list or both, not one.
+- F2: the submitted checker differs from the prediction in 25 of 56 matrix rows. In 23 it says `verified`. In 2 (author disclosure in the facilitator position) it crashes.
+- One of those rows was listed as correct in `examples.json` and § 6.3: no facilitator document, no statement about it, `verified`. That expectation is corrected.
+- § 3.2 said that a list of the wrong type makes a case `invalid-case`. `completeInput` did not check the type. It does now.
+
+### F1: corrected structure
+
+**Rule.** Where the evaluator reads one value, a case may hold text, an integer, `true`, `false`, `null`, `{}` or `[]`. `{}` and `[]` stand for "wrong container" and hold no data. Every other object has a fixed member list and every other list a fixed item rule. The rule does not depend on the word `expected`.
+
+| Family (under `cases[]`) | Submitted | Evaluator reads | Malformed forms still possible | Now |
+|---|---|---|---|---|
+| `caseId`, `description`, `compileMode` | Closed | Not read, except the mode | — | Unchanged. `description` stays outside the executor input and the fingerprint |
+| `input.snapshot` | Open | Text | Any plain value, `{}`, `[]` | value |
+| `input.context`, `.subject` | List form open; `subject` open | Object; text | Any plain value, `{}`, `[]` | closed members, else value |
+| `context.episode`, `.encounter` | Open | `{known: text}` or `{unknown: [causes]}` | Both or neither member, wrong value, unknown cause, plain value; for the visit also `{"visit": text}` | closed members, else value |
+| `records`, `retractions`, `coverage`, `failures`, `rejectedItems` | Object form open | List | Any plain value, `{}` (`invalid-case`) | list of closed items, else value |
+| Record `key`, `supersedes`; retraction `key`, `target` | List form and every member value open | `source`, `localId`, `revision`: text | Missing member, any plain value | closed members holding values, else value |
+| `concept` | Same | `system`, `code`: text | Same | Same |
+| `author` | Same; `permissions` open | `actor`; `permissions`: list of text | Same; a non-text permission | Same; `permissions` a list of values |
+| `provenance` | Same | Kept, not interpreted | Same | Same |
+| `revision`, `recordType`, `subject`, `episode`, `encounter`, `assertion`, `assertionKind`, retraction `id` | Open | Text | Any plain value, `{}`, `[]` | value |
+| Statement `appliesTo` | Open | `{snapshot: text}` | Missing or non-text snapshot, plain value | closed `{snapshot}`, else value |
+| Statement `sources` | Open | Non-empty list of text | Empty list, non-text entry, plain value | list of values |
+| Other statement members (`id`, `status`, `attestedBy`, `attempt`, `outcome`, `reason`, …) | Open | Text | Any plain value, `{}`, `[]` | value |
+| `assessment`: `query`, IDs, `answer`, `actor`, `grants[]` | Closed | Text | Any text | Unchanged |
+| `assessment.nextSnapshot` statements | Open (same definitions) | As above | As above | As above |
+| Configuration | Closed | Pins and limits | — | Unchanged |
+
+The rule belongs to stage 1 (structural), so JSON Schema enforces it. Three neighbouring rules do not: `invalid-case` is a separate check per case (`completeInput`, applied by the importer); `configuration-error` and patient-level `Invalid` are the engine's.
+
+| Kind | Example | Result |
+|---|---|---|
+| A. Invalid file structure | `assertion: {"expected": …}` | File refused |
+| B. Invalid case input | `records: "none"` | That case is `invalid-case`; the others run |
+| C. Malformed clinical value | `assertion: 7`, `{}`, `[]`, `"perhaps"` | Evaluated; Unknown {Invalid} |
+| D. Ordinary value | `assertion: "Denied"` | Evaluated |
+
+**No evaluator behaviour is lost.** `probe-outcomes.cjs values` puts `{"expected":{"value":"True"}}` and then an admitted malformed value at each of 528 positions in five kinds of input. The engine's class, outputs and causes are equal every time; 376 of these replacements change the result, so the comparison is not empty. No legitimate malformed value conflicts with the separation, so there is no specification question here. Existing fixtures use only plain values (numbers, null, booleans) at these positions.
+
+**One concession for the reviewer.** `outcomes/cases.json` (kept) writes the visit as `{"visit": "N1"}` to obtain a configuration error. `visit` is therefore admitted by name, with text only. Every other name is refused.
+
+**New examples.** 21 refused documents (N27), covering each item of the assignment: nested in `assertion`, `concept`, `key`, `provenance`, `author`, a list of permissions, a retraction, coverage (two), a failure, a rejected item, an actor, a grant, the next snapshot; a differently named object; a pair list; a list as context; a prediction in place of the records; a binding reference in the context; a prediction in a configuration limit. The submitted schema accepted 18; the actor, grant and configuration documents were already refused and are controls. Accepted: [cases.all-members.json](AV-A3/repair-1/cases.all-members.json), using all 147 admitted positions, and [cases.malformed-values.json](AV-A3/repair-1/cases.malformed-values.json).
+
+**Sweep.** The checker puts five kinds of prediction content at every position of the all-members file and two unknown members into every object: 1439 documents, all refused by the checker and by `jsonschema`. It also walks the schema itself and finds no open position; the all-members file is shown to use every position, so none escapes the sweep.
+
+**Differences between the two implementations.** None in the verdicts. They differ in reach: `jsonschema` gives accept or refuse; the exact location and keyword are compared only by the checker. Repeated members, fractional numbers and lone surrogates are refused by the strict reader before any schema, so `jsonschema` cannot show those.
+
+### F2: decision table
+
+`Q₀ evidence` means: an `authorship-started` entry whose fingerprint is of program bytes, whose git file has those bytes and is a PPL program.
+
+| Status | Exact condition |
+|---|---|
+| (history refused) | More than one baseline (`H-SECOND-BASELINE`); lock after any program, binding or run entry (`H-LATE-BASELINE`); lock not matching the baseline (`H-LOCK-MISMATCH`); a draft after the lock (`H-LATE-DRAFT`); a wrong category (`H-CATEGORY`); a revision or binding naming a program not recorded before it (`H-PROGRAM-UNRECORDED`); a binding to another baseline (`H-BINDING-BASELINE`); evidence whose commit is missing or unreachable, or whose file or bytes do not match (`H-GIT`). No status, no credit |
+| `not-independent` | An author disclosure or facilitator record **for this baseline** states earlier drafting, translation, editing or compiling, results seen, or program work before the lock. Outweighs everything below |
+| `verified` | All of: 1. one lock of this baseline; 2. Q₀ evidence; 3. the lock commit strictly before the Q₀ commit in git; 4. no recorded program (path, bytes, package ID) before the lock, none before Q₀; 5. an author disclosure: right role, this baseline, signed by the baseline's author, nothing adverse; 6. **either** a facilitator record (right role, this baseline, another signer, `yes`) that the author does not contradict, **or** the author's statement that none took part, with no entry up to Q₀ recorded by anyone else; 7. every binding entry supplied |
+| `unverified` | Anything else. The checker lists every reason |
+
+| Facilitator | Shown by | Result |
+|---|---|---|
+| None took part | Author disclosure version 2, `facilitatorPresent: no` | Condition 6 met |
+| Took part, valid record | The record itself | Condition 6 met |
+| Took part, record missing | `facilitatorPresent: yes`, no record | `unverified` |
+| Not known | `unknown`, or a version 1 disclosure without a record | `unverified` |
+
+Kept apart, as the assignment asks: a **valid commitment** needs no program and no history. A **valid lock** needs a history. **Verified** also needs the program. The lock alone is valid and `unverified`, and becomes `verified` only when the later evidence exists.
+
+**From SPEC § 6.10:** the three statuses, conditions 1, 3, 4 and 5, the facilitator record where one was present, disclosure outweighing git, no timestamps, and the first execution record as an ordering point. **Read into it by this repair:** that an empty set of recorded programs orders nothing; that a facilitator's absence must be stated; that a signer must match; that someone else's entry contradicts "no facilitator"; that an adverse statement counts wherever it was filed; that an execution record alone ends category B.
+
+**What a person must still examine.** `verified` means *on the recorded evidence*. The software cannot see:
+
+1. a program for this source in git under another package ID, or in native syntax (row M25 shows the software answering `verified` for this);
+2. drafts, translations or runs that were never recorded;
+3. whether free text (`assistance`, `priorExposure`, `notes`) admits earlier work;
+4. whether a signer is who the record says, or tells the truth.
+
+A reviewer of a real submission must search the repository for 1, read 3, and record the result. The checker prints this condition next to every `verified`. No check here establishes that a real physician worked independently.
+
+### F2: regression matrix
+
+Inputs are built from the unchanged worked files by [check-repair.py](AV-A3/repair-1/check-repair.py); rows about git order use a temporary repository. Credit is the number of baseline items that may count. *Submitted* is what the original checker answers. All 56 predictions held.
+
+| ID | Input history and evidence | Baseline | Author disclosure | Facilitator | History: predicted | Status (reason): predicted | Credit | Observed | Submitted |
+|---|---|---|---|---|---|---|---|---|---|
+| M01 | Complete history, matching evidence | worked | clean, v1 | record: yes | valid | verified | 17/17 | verified | same |
+| M02 | Complete history, author states that no facilitator took part | worked | clean, v2: facilitator no | no record | valid | verified | 17/17 | verified | same |
+| M03 | Lock alone, before any program | worked | clean, v1 | record: yes | valid | unverified (NO-Q0) | 0/17 | unverified NO-Q0 | verified |
+| M04 | Worked history cut after baseline-locked (reviewer F2 A) | worked | clean, v1 | record: yes | valid | unverified (NO-Q0) | 0/17 | unverified NO-Q0 | verified |
+| M05a | Q0 entry without a fingerprint | worked | clean, v1 | record: yes | valid | unverified (Q0-NOT-PROGRAM) | 0/17 | unverified Q0-NOT-PROGRAM | verified |
+| M05b | Q0 entry points at the predictions | worked | clean, v1 | record: yes | valid | unverified (Q0-NOT-PROGRAM) | 0/17 | unverified Q0-NOT-PROGRAM | same |
+| M05c | Q0 entry points at the plan text, fingerprinted as a program | worked | clean, v1 | record: yes | valid | unverified (Q0-NOT-PROGRAM) | 0/17 | unverified Q0-NOT-PROGRAM | same |
+| M05d | Q0 entry left out while a revision names program 1 | worked | clean, v1 | record: yes | refused `H-PROGRAM-UNRECORDED` | — | 0/17 | refused `H-PROGRAM-UNRECORDED` | verified |
+| M05e | Q0 entry left out, only the binding and runs kept | worked | clean, v1 | record: yes | refused `H-PROGRAM-UNRECORDED` | — | 0/17 | refused `H-PROGRAM-UNRECORDED` | verified |
+| M06 | No author disclosure | worked | **none** | record: yes | valid | unverified (NO-AUTHOR) | 0/17 | unverified NO-AUTHOR | same |
+| M07 | Facilitator record in both positions (reviewer F2 B) | worked | *facilitator record* | record: yes | valid | unverified (AUTHOR-ROLE) | 0/17 | unverified AUTHOR-ROLE, FACILITATOR-IDENTITY | verified |
+| M08 | Author disclosure in both positions | worked | clean, v1 | *author disclosure* | valid | unverified (FACILITATOR-ROLE) | 0/17 | unverified FACILITATOR-ROLE | crash (KeyError 'lockBeforeProgramWork') |
+| M09a | Author disclosure names another baseline | worked | names another baseline | record: yes | valid | unverified (AUTHOR-BASELINE) | 0/17 | unverified AUTHOR-BASELINE | same |
+| M09b | Facilitator record names another baseline | worked | clean, v1 | record names another baseline | valid | unverified (FACILITATOR-BASELINE) | 0/17 | unverified FACILITATOR-BASELINE | same |
+| M09c | Lock entry has a wrong fingerprint | wrong at the lock | clean, v1 | record: yes | refused `H-LOCK-MISMATCH` | — | 0/17 | refused `H-LOCK-MISMATCH` | same |
+| M10a | The two records are swapped | worked | *facilitator record* | *author disclosure* | valid | unverified (AUTHOR-ROLE) | 0/17 | unverified AUTHOR-ROLE, FACILITATOR-ROLE | crash (KeyError 'lockBeforeProgramWork') |
+| M10b | Disclosure signed by someone other than the baseline author | worked | signed by another person | record: yes | valid | unverified (AUTHOR-IDENTITY) | 0/17 | unverified AUTHOR-IDENTITY | verified |
+| M10c | Facilitator record signed by the author | worked | clean, v1 | record signed by the author | valid | unverified (FACILITATOR-IDENTITY) | 0/17 | unverified FACILITATOR-IDENTITY | verified |
+| M11 | Author says a facilitator took part; no record | worked | clean, v2: facilitator yes | no record | valid | unverified (FACILITATOR-RECORD-MISSING) | 0/17 | unverified FACILITATOR-RECORD-MISSING | verified |
+| M12a | Nothing says whether a facilitator took part | worked | clean, v1 | no record | valid | unverified (PARTICIPATION-UNKNOWN) | 0/17 | unverified PARTICIPATION-UNKNOWN | verified |
+| M12b | Author does not know whether one took part | worked | clean, v2: facilitator unknown | no record | valid | unverified (PARTICIPATION-UNKNOWN) | 0/17 | unverified PARTICIPATION-UNKNOWN | verified |
+| M12c | Author says none took part, but a record exists | worked | clean, v2: facilitator no | record: yes | valid | unverified (PARTICIPATION-CONTRADICTED) | 0/17 | unverified PARTICIPATION-CONTRADICTED | verified |
+| M12d | Author says none took part, but someone else recorded the lock | worked | clean, v2: facilitator no | no record | valid | unverified (PARTICIPATION-CONTRADICTED) | 0/17 | unverified PARTICIPATION-CONTRADICTED | verified |
+| M12e | Author says one took part, and a valid record exists | worked | clean, v2: facilitator yes | record: yes | valid | verified | 17/17 | verified | same |
+| M13a | Earlier program draft disclosed | worked | earlier draft | record: yes | valid | not-independent (DISCLOSED) | 0/17 | not-independent DISCLOSED | same |
+| M13b | Earlier translation of a condition disclosed | worked | earlier translation | record: yes | valid | not-independent (DISCLOSED) | 0/17 | not-independent DISCLOSED | same |
+| M13c | Earlier compiler run disclosed | worked | earlier compiler run | record: yes | valid | not-independent (DISCLOSED) | 0/17 | not-independent DISCLOSED | same |
+| M13d | Earlier draft disclosed and Q0 also missing | worked | earlier draft | record: yes | valid | not-independent (DISCLOSED) | 0/17 | not-independent DISCLOSED | same |
+| M14 | Results seen before the lock disclosed | worked | results seen | record: yes | valid | not-independent (DISCLOSED) | 0/17 | not-independent DISCLOSED | same |
+| M15a | Facilitator says program work came first; git looks right | worked | clean, v1 | record: no | valid | not-independent (DISCLOSED) | 0/17 | not-independent DISCLOSED | same |
+| M15b | Facilitator did not observe the order | worked | clean, v1 | record: not observed | valid | unverified (FACILITATOR-NOT-OBSERVED) | 0/17 | unverified FACILITATOR-NOT-OBSERVED | same |
+| M15c | Facilitator says yes; git shows the program first | worked | clean, v1 | record: yes | valid | unverified (ORDER) | 0/17 | unverified ORDER, PROGRAM-BEFORE-LOCK | same |
+| M16a | No git evidence | worked | clean, v1 | record: yes | valid | unverified (NO-GIT) | 0/17 | unverified NO-GIT | same |
+| M16b | Lock and program in the same commit | worked | clean, v1 | record: yes | valid | unverified (ORDER) | 0/17 | unverified ORDER, PROGRAM-BEFORE-LOCK | same |
+| M16c | Lock and program on unrelated branches | worked | clean, v1 | record: yes | valid | unverified (ORDER) | 0/17 | unverified ORDER | same |
+| M16d | Commit does not exist | worked | clean, v1 | record: yes | refused `H-GIT` | — | 0/17 | refused `H-GIT` | same |
+| M16e | Commit exists but is not reachable from the submitted head | worked | clean, v1 | record: yes | refused `H-GIT` | — | 0/17 | refused `H-GIT` | verified |
+| M16f | Evidence names the wrong file | worked | clean, v1 | record: yes | refused `H-GIT` | — | 0/17 | refused `H-GIT` | same |
+| M16g | Program bytes differ from the recorded fingerprint | worked | clean, v1 | record: yes | refused `H-GIT` | — | 0/17 | refused `H-GIT` | same |
+| M16h | The same program already existed at another path | worked | clean, v1 | record: yes | valid | unverified (PROGRAM-BEFORE-LOCK) | 0/17 | unverified PROGRAM-BEFORE-LOCK, Q0-NOT-FIRST | verified |
+| M16i | The program existed before the lock and was deleted | worked | clean, v1 | record: yes | valid | unverified (PROGRAM-BEFORE-LOCK) | 0/17 | unverified PROGRAM-BEFORE-LOCK, Q0-NOT-FIRST | verified |
+| M16j | An earlier revision of the same package was committed before the lock | worked | clean, v1 | record: yes | valid | unverified (PROGRAM-BEFORE-LOCK) | 0/17 | unverified PROGRAM-BEFORE-LOCK, Q0-NOT-FIRST | verified |
+| M16k | Program 2 presented as the first program | worked | clean, v1 | record: yes | valid | unverified (Q0-NOT-FIRST) | 0/17 | unverified Q0-NOT-FIRST | verified |
+| M17 | Prediction revised after authorship started (category B) | worked | clean, v1 | record: yes | valid | verified | 17/17 | verified | same |
+| M18a | Predictions revised after results (category C) | worked | clean, v1 | record: yes | valid | verified | 17/17 | verified | same |
+| M18b | Category B claimed after an execution, before the results entry | worked | clean, v1 | record: yes | refused `H-CATEGORY` | — | 0/17 | refused `H-CATEGORY` | verified |
+| M19a | Revision between lock and Q0 (O1) | P1 of `pre-q0/` | clean, v2: facilitator no | no record | valid | verified | 2/2 | verified | same |
+| M19b | Revision before Q0 that names a program | P1 of `pre-q0/` | clean, v2: facilitator no | no record | refused `H-PROGRAM-UNRECORDED` | — | 0/2 | refused `H-PROGRAM-UNRECORDED` | verified |
+| M20a | Second baseline | two locked | clean, v1 | record: yes | refused `H-SECOND-BASELINE` | — | 0/17 | refused `H-SECOND-BASELINE` | same |
+| M20b | Lock after authorship | worked | clean, v1 | record: yes | refused `H-LATE-BASELINE` | — | 0/17 | refused `H-LATE-BASELINE` | same |
+| M20c | Lock after an execution, authorship never recorded | worked | clean, v1 | record: yes | refused `H-LATE-BASELINE` | — | 0/17 | refused `H-LATE-BASELINE` | verified |
+| M21 | Draft saved after the lock | worked | clean, v1 | record: yes | refused `H-LATE-DRAFT` | — | 0/17 | refused `H-LATE-DRAFT` | verified |
+| M22 | Binding names another baseline | worked; binding differs | clean, v1 | record: yes | refused `H-BINDING-BASELINE` | — | 0/17 | refused `H-BINDING-BASELINE` | verified |
+| M23 | Bad order, then a correct later program | worked | clean, v1 | record: yes | valid | unverified (ORDER) | 0/17 | unverified ORDER, PROGRAM-BEFORE-LOCK | same |
+| M24 | No lock entry | none locked | clean, v1 | record: yes | valid | unverified (NO-LOCK) | 0/17 | unverified NO-LOCK, AUTHOR-BASELINE, AUTHOR-IDENTITY, FACILITATOR-BASELINE | same |
+| M25 | BOUNDARY: an earlier program for the source, committed under another package name and never listed | worked | clean, v1 | record: yes | valid | verified | 17/17 | verified | same |
+
+M13d: explicit adverse evidence decides, although Q₀ is also missing. M23: a later correct program repairs nothing. M17, M18a and M19a: the baseline keeps its status, and the revision items earn nothing in every row (`originalEligible` can only be `false`).
+
+### O1: revision after the lock, before authorship
+
+SPEC § 6.10 starts category B at Q₀ and ends drafts at the lock. It gives the interval between them no name. The formats write such a change as category B, **provisionally**; the history check lists it separately (`betweenLockAndQ0`). This is a proposal and does not extend SPEC.
+
+Worked example, fictional plan, real commits ([pre-q0/](AV-A3/repair-1/pre-q0/)):
+
+| # | Event | Document | Commit |
+|---|---|---|---|
+| 1 | P1 designated and locked | `predictions.baseline.json` | `eae1838` |
+| 2 | P2 written; names no program and no binding | `revision-p2.json` | `eddc3fe` |
+| 3 | PPL authorship starts (Q₀) | `program.json` | `8faf063` |
+| 4 | Program bound | `binding.json` | `106039c` |
+| 5–6 | Run, results read (X₀) | `run.txt` | `a929511` |
+
+| Item | P1 = original | P2 | Actual | Original record | Revised record |
+|---|---|---|---|---|---|
+| `nod-affirmed/f.glim-nod` | True | — | True | same | — |
+| `nod-not-recorded/f.glim-nod` | False | Unknown {Missing} | Unknown {Missing} | **different** | same |
+
+The original is P1 before and after. Its record has two items, one same and one different. P2 is kept with its own ID, predecessor and reason, and is right, but it is not one of the two items. P2 cannot improve the result because the binding's original track holds the baseline fingerprint, `originalEligible` can only be `false`, and nothing in any format replaces a locked baseline. A revision before Q₀ that names a program is refused (M19b).
+
+**Open question for the owner or the reviewer (not a new decision entry).** Should SPEC § 6.10 name this interval? Options: (a) widen category B to "after the lock, before X₀"; (b) add a category of its own; (c) leave it unnamed and keep the provisional label. Recommendation: (a), with the interval shown. No option changes any count, so the repair does not depend on the answer. It would matter to the wording of AV-A4 reports and AV-B9 records.
+
+### Format versions and compatibility
+
+| Change | Kind | Version |
+|---|---|---|
+| Value positions closed; `invalid-case` checks list types | Structural. No member added, removed or given another meaning; no accepted meaning changes | `ppl-av-cases/1` kept. Every accepted example stays accepted with the same fingerprint. A file that used the hole is now refused; none was tracked |
+| Whether a facilitator took part | New member, new meaning | New version `ppl-av-independence/2`, as § 2 requires. Version 1 files stay valid and unchanged; on this point they say nothing |
+| Independence and history rules | Semantic, in the rule, not in a file | No format change. No history file was changed |
+
+No historical document was migrated or rewritten. The one changed expectation in `examples.json` is about the rule, not a document.
+
+### Historical evidence
+
+Compared with `b03f4cb`: every file under `worked/`, `outcomes/` and the 36 submitted `invalid/` documents with their context are byte-identical, as is `expectations.md`. The chronology `d0dd3de` → `1472a96` → `da27b4d` → `fe01d36` → `7f52e28` → `0a8d65e` is still valid and `verified` with its own two records. Changed: `schemas.json`, `check-formats.py`, `examples.json` (rows added; one expectation corrected), `probe-outcomes.cjs` (two modes added).
+
+### Verification
+
+Python 3.12.3, Node v20.20.0, git history complete. `P` as above; library built with `npm ci` and `npm run build`.
+
+| Command (`A=$P/artifacts/AV-A3`) | Submitted | Now |
+|---|---|---|
+| `python3 $A/check-formats.py check` | 85/85 | 124/124 |
+| `python3 $A/check-formats.py check --stage-1` | 39/39 | 70/70 |
+| `python3 $A/check-formats.py cross`, `jsonschema` 4.10.3 and 4.26.0 | 71/71 | 103/103 with both |
+| `python3 $A/repair-1/check-repair.py matrix` | 31/56 (`--submitted`) | 56/56 |
+| `python3 $A/repair-1/check-repair.py faults` | — | 10/10 detected, clean run passes |
+| `node $A/probe-outcomes.cjs worked-1`, `worked-2`, `outcomes`, `fingerprints` | As predicted | As predicted, output identical |
+| `node $A/probe-outcomes.cjs pre-q0`, `values` | — | As predicted |
+
+All 85 submitted checks are among the 124; 84 have the same expectation.
+
+**Fault checks.** Each puts one submitted behaviour back, alone and in memory:
+
+| Fault | Checks that fail |
+|---|---|
+| Values open again | 16 of the N27 documents, the schema walk, the sweep, the reviewer's example |
+| Only the member name `expected` refused | The same 19, so a rule about that name would not be enough |
+| Missing Q₀ accepted | M03, M04 become `verified` |
+| Author position: role and signers not checked | M07, M10c become `verified`; M10a loses its reason |
+| Facilitator position: role not checked | M08 becomes `verified` |
+| Absent facilitator document read as "none" | M11, M12a, M12b become `verified`; the corrected row of `examples.json` |
+| Author's baseline not checked | M09a becomes `verified` |
+| Commit order not checked | M16c becomes `verified`; M15c, M16b, M23 lose the reason |
+| Results counted only from the results entry | M18b accepted as category B |
+| Unrecorded program accepted | M05d, M05e, M19b no longer refused |
+
+**Predictions.** All held on the first run of the repaired checker; none was edited. Additions not in the expectations: the counts of the `values` probe, M10a's second reason, and grouping the author role with the signer check in one fault, because the signer check alone also stops M07. Two corrections to the new evidence itself, before submission: the first form of the second fault was not a valid schema change and was rewritten; the `values` probe first used one input with every kind of problem at once (156 positions, all equal), which could hide an effect, and now uses five separate inputs.
+
+**Not run:** the library's test suite, typecheck and lint (no library file changed); anything by a physician.
+
+**What this does not show.** Passing structure checks says nothing about clinical correctness, about the evaluator being right, or about a person having worked independently. All people, plans and statements here are fictional, written by an agent.
+
+### Remaining limitations and decisions
+
+1. Text can hint at an answer (`"assertion": "Affirmed, expect Proposed"`, or a telling ID). Not detected, by scope.
+2. The checker's program recognition covers the JSON form only. A native program gives `unverified` here; AV-B9 needs its own rule.
+3. Q₀ must be a recorded program file. An author who truthfully records an earlier uncommitted start, without a file, gets `unverified`.
+4. A lock in an append-only store other than git gives `unverified`. SPEC allows such a store; D-AV-03 has not chosen one.
+5. `H-GIT` also refuses a commit that is not reachable from the checked-out head, so the check must run on the branch that holds the evidence.
+6. D-AV-03 stays **proposed**, unchanged. The O1 question above is open.
+
+**Judgments to challenge:** the six readings listed under the decision table; keeping `ppl-av-cases/1`; admitting `visit`; refusing (not only `unverified`) a draft after the lock and an unrecorded program; row M25 as a documented boundary.
+
+**Next:** independent re-review of AV-A3. AV-A4 was not started.

@@ -167,18 +167,82 @@ def root():
     return ROOT
 
 
+def def_name(v):
+    """ppl-av-<name>/1 is $defs/<name>; a later version n is $defs/<name>-<n>."""
+    name, n = v[len("ppl-av-"):].rsplit("/", 1)
+    return name if n == "1" else f"{name}-{n}"
+
+
 def parse(path):
     with open(path, encoding="utf-8") as f:
         d = strict(f.read())
     v = d.get("formatVersion") if isinstance(d, dict) else None
-    name = str(v).rsplit("/", 1)[0].replace("ppl-av-", "")
     if v not in root()["x-formats"]:
         raise Refused("structural", "F-VERSION", "/formatVersion")
-    found = structural(root(), root()["$defs"][name], d)
+    found = structural(root(), root()["$defs"][def_name(v)], d)
     if found:
         at, kw = found[0]
         raise Refused("structural", "F-SCHEMA", f"{at or '/'} {kw}")
     in_document(d)
+    return d
+
+
+def positions(schema):
+    """Repair 1 (F1): every position reachable from a schema, and those that admit an arbitrary object or list."""
+    every, opened = set(), []
+
+    def limited(s, t, at):
+        """Does s limit what an instance of type t may hold? Visits the members it then admits."""
+        if "$ref" in s and limited(root()["$defs"][s["$ref"].rsplit("/", 1)[1]], t, at):
+            return True
+        kinds = [s["type"]] if isinstance(s.get("type"), str) else s.get("type", [t])
+        if t not in kinds or "const" in s or "enum" in s:
+            return True
+        if t == "object" and s.get("additionalProperties") is False:
+            for k, x in s.get("properties", {}).items():
+                visit(x, f"{at}/{k}")
+            return True
+        if t == "array" and "items" in s:
+            visit(s["items"], at + "/*")
+            return True
+        if list(s.get("if", {})) == ["type"]:
+            c = s["if"]["type"]
+            return limited(s.get("then" if t in ([c] if isinstance(c, str) else c) else "else", {}), t, at)
+        return any([limited(x, t, at) for x in s.get("allOf", [])])
+
+    def visit(s, at):
+        every.add(at)
+        opened.extend(f"{at} {t}" for t in ("object", "array") if not limited(s, t, at))
+    visit(schema, "")
+    return every, opened
+
+
+def nodes(v, path=()):
+    yield path, v
+    for k, x in v.items() if isinstance(v, dict) else enumerate(v) if isinstance(v, list) else ():
+        yield from nodes(x, (*path, k))
+
+
+SMUGGLED = [{"expected": {"value": "True"}}, {"clinicNote": "Proposed"}, [{"leaflet": "Proposed"}], [["leaflet", "Proposed"]],
+            {"scheme": "ppl-av-binding/1", "sha256": "0" * 64}]
+
+
+def smuggle(doc):
+    """Every document that differs from doc by structured prediction content at one position."""
+    for path, v in nodes(doc):
+        for new in SMUGGLED if path else ():
+            yield path, put(doc, path, new)
+        if isinstance(v, dict):
+            yield (*path, "expected"), put(doc, (*path, "expected"), "True")
+            yield (*path, "clinicNote"), put(doc, (*path, "clinicNote"), {"leaflet": "Proposed"})
+
+
+def put(doc, path, new):
+    """A copy of doc with new at path; shares what it does not change."""
+    if not path:
+        return new
+    d = dict(doc) if isinstance(doc, dict) else list(doc)
+    d[path[0]] = put(d[path[0]], path[1:], new) if len(path) > 1 else new
     return d
 
 
@@ -313,27 +377,89 @@ def check_binding(b, manifest, cases, baseline, revisions, program_bytes, config
 
 # ---------- history stage
 
+PROGRAM = "ppl-av-program-bytes/1"
+AFTER_Q0 = ("authorship-started", "program-revised", "binding-made", "executed", "results-observed")  # none can precede a program
+
+
+def git(folder, *args):
+    return subprocess.run(["git", "-C", folder, *args], capture_output=True)
+
+
+def package_id(data):
+    """The package ID if the bytes are a PPL program in the JSON input form, else None.
+    ponytail: JSON programs only; a native .ppl file gives None, so its order stays unproven here (AV-B9)."""
+    try:
+        d = json.loads(data)
+        return d["package"]["id"] if "languageVersion" in d["ppl"] else None
+    except (ValueError, KeyError, TypeError):
+        return None
+
+
+def ordering(h, lock, q0, git_root):
+    """Repair 1 (F2): reasons why the record does not show the lock before every recorded program. Empty = shown."""
+    if not lock:
+        return ["NO-LOCK"]
+    if not q0:
+        return ["NO-Q0"]
+    out = set()
+    if any(e["event"] in AFTER_Q0 for e in h["entries"][:q0["seq"] - 1]):
+        out.add("Q0-NOT-FIRST")
+    programs = [e for e in h["entries"] if (e["subject"]["fingerprint"] or {}).get("scheme") == PROGRAM]
+    if q0 not in programs:
+        out.add("Q0-NOT-PROGRAM")
+    if not git_root or any(e["evidence"]["type"] != "git-commit" for e in [lock, q0, *programs]):
+        return sorted(out | {"NO-GIT"})
+    lc, qc = lock["evidence"]["commit"], q0["evidence"]["commit"]
+
+    def ancestor(a, b):
+        return git(git_root, "merge-base", "--is-ancestor", a, b).returncode == 0
+
+    def touched(up_to, *what):
+        """Did any commit reachable from up_to add or remove this? A git failure counts as yes."""
+        r = git(git_root, "log", "-1", "--format=%H", *up_to, *what)
+        return bool(r.returncode or r.stdout.strip())
+    if lc == qc or not ancestor(lc, qc):
+        out.add("ORDER")
+    parents = git(git_root, "rev-parse", qc + "^@").stdout.decode().split()
+    for e in programs:
+        c, p = e["evidence"]["commit"], e["evidence"]["path"]
+        name = package_id(git(git_root, "show", f"{c}:{p}").stdout)
+        if name is None:
+            out.add("Q0-NOT-PROGRAM" if e is q0 else "NOT-A-PROGRAM")
+            continue
+        blob = git(git_root, "rev-parse", f"{c}:{p}").stdout.decode().strip()
+        same = [["--", p], [f"--find-object={blob}"], [f'-S"{name}"', "--", "*.json"]]
+        if any(touched([lc], *s) for s in same):
+            out.add("PROGRAM-BEFORE-LOCK")
+        if not ancestor(qc, c) or parents and any(touched(parents, *s) for s in same):
+            out.add("Q0-NOT-FIRST")
+    return sorted(out)
+
+
 def check_history(h, docs, git_root=None):
-    """docs: {fingerprint sha256: parsed document}. Returns facts used for the independence status."""
+    """docs: {fingerprint sha256: parsed document}. Refuses an invalid history. Returns what the record shows, for `independence`."""
     def refuse(code, at=""):
         raise Refused("history", code, str(at))
-    lock = q0 = x0 = None
-    git_ok = True
-    commits = {}
+    lock = q0 = x0 = baseline = None
+    problems, between, programs = [], [], set()
     for e in h["entries"]:
         ev, s, d = e["event"], e["subject"], docs.get((e["subject"]["fingerprint"] or {}).get("sha256"))
         if ev == "baseline-locked":
             if lock:
                 refuse("H-SECOND-BASELINE", e["seq"])
-            if q0:
+            if any(x["event"] in AFTER_Q0 for x in h["entries"][:e["seq"] - 1]):
                 refuse("H-LATE-BASELINE", e["seq"])
             if d is None or d.get("designation") != "baseline":
                 refuse("H-LOCK-MISMATCH", e["seq"])
-            lock = e
+            lock, baseline = e, d
+        if ev == "draft-saved" and lock:
+            refuse("H-LATE-DRAFT", e["seq"])
         if ev == "authorship-started":
             q0 = q0 or e
-        if ev == "results-observed":
-            x0 = x0 or e
+        if ev in ("executed", "results-observed"):
+            x0 = x0 or e  # results are accessible from the first execution record
+        if (s["fingerprint"] or {}).get("scheme") == PROGRAM:
+            programs.add(s["fingerprint"]["sha256"])
         if ev == "prediction-revised":
             if d is None:
                 refuse("H-DOCUMENT", e["seq"])
@@ -343,35 +469,68 @@ def check_history(h, docs, git_root=None):
                 refuse("H-PREDECESSOR", d["revisionId"])
             if d["category"] != ("C" if x0 else "B"):
                 refuse("H-CATEGORY", d["revisionId"])
+            if d["appliesTo"]["program"] and d["appliesTo"]["program"]["fingerprint"]["sha256"] not in programs:
+                refuse("H-PROGRAM-UNRECORDED", d["revisionId"])
+            if not q0:
+                between.append(d["revisionId"])
+        if ev == "binding-made":
+            if d is None:
+                problems.append("BINDING-NOT-SUPPLIED")
+            elif d["program"]["fingerprint"]["sha256"] not in programs:
+                refuse("H-PROGRAM-UNRECORDED", s["id"])
+            elif not lock or d["tracks"]["original"]["baseline"] != lock["subject"]["fingerprint"]:
+                refuse("H-BINDING-BASELINE", s["id"])
         if e["evidence"]["type"] == "git-commit" and git_root:
             c, p = e["evidence"]["commit"], e["evidence"]["path"]
-            r = subprocess.run(["git", "-C", git_root, "show", f"{c}:{p}"], capture_output=True)
-            if r.returncode:
+            r = git(git_root, "show", f"{c}:{p}")
+            if r.returncode or git(git_root, "merge-base", "--is-ancestor", c, "HEAD").returncode:
                 refuse("H-GIT", e["seq"])
             if s["fingerprint"]:
                 got = digest_bytes(s["fingerprint"]["scheme"], r.stdout) if s["fingerprint"]["scheme"].endswith("-bytes/1") else fingerprint(strict(r.stdout.decode()))
                 if got != s["fingerprint"]:
                     refuse("H-GIT", e["seq"])
-            commits[ev] = commits.get(ev, (c, p))
-    if lock and q0:
-        if "baseline-locked" in commits and "authorship-started" in commits and git_root:
-            (l, _), (q, qp) = commits["baseline-locked"], commits["authorship-started"]
-            before = subprocess.run(["git", "-C", git_root, "merge-base", "--is-ancestor", l, q]).returncode == 0 and l != q
-            absent = subprocess.run(["git", "-C", git_root, "cat-file", "-e", f"{l}:{qp}"], capture_output=True).returncode != 0
-            git_ok = before and absent
+    return {"lock": lock, "baseline": baseline, "q0": q0, "x0": x0, "problems": problems + ordering(h, lock, q0, git_root),
+            "betweenLockAndQ0": between, "recordedBy": {e["recordedBy"] for e in h["entries"][:q0["seq"] if q0 else None]}}
+
+
+def independence(facts, author, facilitator):
+    """SPEC § 6.10 status, with every reason, from recorded evidence. Statements are taken as recorded, never
+    authenticated; `verified` means on the recorded evidence, after which a person still examines the repository."""
+    lock = facts["lock"] and facts["lock"]["subject"]["fingerprint"]
+    for x in (author, facilitator):  # an adverse statement about this baseline counts wherever it was filed
+        if x and x["baseline"] == lock and (
+                x["lockBeforeProgramWork"] == "no" if x["role"] == "facilitator" else True in x["beforeLock"].values() or x["resultsSeenBeforeLock"]):
+            return "not-independent", ["DISCLOSED"]
+    out = list(facts["problems"])
+    said = "unknown"
+    if author is None:
+        out.append("NO-AUTHOR")
+    elif author["role"] != "author":
+        out.append("AUTHOR-ROLE")
+    else:
+        said = author.get("facilitatorPresent", "unknown")
+        if author["baseline"] != lock:
+            out.append("AUTHOR-BASELINE")
+        if not facts["baseline"] or author["signedBy"] != facts["baseline"]["author"]:
+            out.append("AUTHOR-IDENTITY")
+    if facilitator is None:
+        if said == "no":
+            if facts["recordedBy"] != {author["signedBy"]}:
+                out.append("PARTICIPATION-CONTRADICTED")
         else:
-            git_ok = False
-    return {"lock": lock, "q0": q0, "x0": x0, "git": bool(lock and git_ok)}
-
-
-def independence(facts, baseline_fp, author, facilitator):
-    """SPEC § 6.10 status from recorded evidence. Statements are taken as recorded, never authenticated."""
-    said = [x for x in (author, facilitator) if x and x["baseline"] == baseline_fp]
-    if any((x["role"] == "author" and (True in x["beforeLock"].values() or x["resultsSeenBeforeLock"])) or (x["role"] == "facilitator" and x["lockBeforeProgramWork"] == "no") for x in said):
-        return "not-independent"
-    if not facts["git"] or author not in said or (facilitator is not None and (facilitator not in said or facilitator["lockBeforeProgramWork"] != "yes")):
-        return "unverified"
-    return "verified"
+            out.append("FACILITATOR-RECORD-MISSING" if said == "yes" else "PARTICIPATION-UNKNOWN")
+    elif facilitator["role"] != "facilitator":
+        out.append("FACILITATOR-ROLE")
+    else:
+        if said == "no":
+            out.append("PARTICIPATION-CONTRADICTED")
+        if facilitator["baseline"] != lock:
+            out.append("FACILITATOR-BASELINE")
+        if author and facilitator["signedBy"] == author["signedBy"]:
+            out.append("FACILITATOR-IDENTITY")
+        if facilitator["lockBeforeProgramWork"] != "yes":
+            out.append("FACILITATOR-NOT-OBSERVED")
+    return ("unverified", out) if out else ("verified", [])
 
 
 # ---------- runner
@@ -412,13 +571,18 @@ def main(argv):
             with open(os.path.join(HERE, row["file"]), encoding="utf-8") as f:
                 d = json.load(f)
             v = d.get("formatVersion", "")
-            name = v.rsplit("/", 1)[0].replace("ppl-av-", "")
             if v not in root()["x-formats"]:
                 continue
+            name = def_name(v)
             theirs = not jsonschema.Draft202012Validator({**root()["$defs"][name], "$defs": root()["$defs"]}).is_valid(d)
             ours = bool(structural(root(), root()["$defs"][name], d))
             results.append(theirs == ours)
             print(f"{'ok  ' if theirs == ours else 'FAIL'} {row['file']}: structurally {'refused' if theirs else 'accepted'} by both" if theirs == ours else f"FAIL {row['file']}")
+        with open(os.path.join(HERE, "repair-1/cases.all-members.json"), encoding="utf-8") as f:
+            swept = [d for _, d in smuggle(json.load(f))]
+        theirs = jsonschema.Draft202012Validator({**root()["$defs"]["cases"], "$defs": root()["$defs"]})
+        results.append(not any(theirs.is_valid(d) for d in swept))
+        print(f"{'ok  ' if results[-1] else 'FAIL'} sweep: {len(swept)} documents with prediction content at one position, all refused by jsonschema")
         print(f"cross: {sum(results)}/{len(results)} structural verdicts agree with jsonschema")
         return 0 if all(results) else 1
 
@@ -451,9 +615,10 @@ def main(argv):
                 facts = check_history(d, docs, repo)
                 for s in row.get("independence", []):
                     a, b = (parse(os.path.join(HERE, s[k])) if s[k] else None for k in ("author", "facilitator"))
-                    got = independence(facts, facts["lock"]["subject"]["fingerprint"], a, b)
+                    got, why = independence(facts, a, b)
                     results.append(got == s["status"])
-                    print(f"{'ok  ' if got == s['status'] else 'FAIL'} {row['file']} + {s['author']} + {s['facilitator']}: independence {got}")
+                    why = why or ["(on the recorded evidence; a person must still examine the repository and the free text)"]
+                    print(f"{'ok  ' if got == s['status'] else 'FAIL'} {row['file']} + {s['author']} + {s['facilitator']}: independence {got} {' '.join(why)}")
         return go
 
     for kind in ("valid", "invalid"):
@@ -481,6 +646,22 @@ def main(argv):
     prop("splitting a combined file gives the separately computed fingerprints", [fingerprint(combined[k]) for k in ("sourceManifest", "cases", "predictions")]
          == [fingerprint(worked["source-manifest"]), fingerprint(cases), fingerprint(base)])
     prop("the cases half of a split contains no expected value", not any(w in canonical(combined["cases"]) for w in ('"expected"', '"expectations"', '"rationale"')))
+    # Repair 1 (F1): no structured prediction content anywhere in a case.
+    every, opened = positions(root()["$defs"]["cases"])
+    opened += positions(root()["$defs"]["configuration"])[1]
+    prop(f"no position in a case or configuration admits an arbitrary object or list ({len(opened)} open{': ' + ', '.join(opened) if opened else ''})", not opened)
+    full = parse(os.path.join(HERE, "repair-1/cases.all-members.json"))
+    used = {"".join("/*" if isinstance(k, int) else f"/{k}" for k in p) for p, _ in nodes(full)}
+    prop(f"the all-members example uses every admitted position ({len(every)}; unused: {sorted(every - used)})", used == every)
+    swept = [("/" + "/".join(map(str, p)), structural(root(), root()["$defs"]["cases"], d)) for p, d in smuggle(full)]
+    prop(f"prediction content at any one position is refused ({len(swept)} documents; accepted: {[p for p, f in swept if not f]})", all(f for _, f in swept))
+    prop("the reviewer's F1 example is refused in the worked cases", structural(root(), root()["$defs"]["cases"], put(
+        cases, ("cases", 0, "input", "records", 0, "assertion"), {"expected": {"value": "True"}})) == [("/cases/0/input/records/0/assertion", "enum")])
+    other = put(base, ("expectations", 0, "rationale"), "Changed.")
+    run_inputs = [{k: c[k] for k in ("caseId", "compileMode", "input", "assessment") if k in c} for c in cases["cases"]]
+    prop("changing only the expectations changes their fingerprint and no execution input", fingerprint(other) != fingerprint(base)
+         and other["cases"]["fingerprint"] == collection_fp(cases) == collection_fp({**cases, "cases": run_inputs}))
+    prop("what the executor receives has no description", not any("description" in c for c in run_inputs))
     for row in plan["caseInputs"] if not stage1 else []:
         doc = parse(os.path.join(HERE, row["file"]))
         bad = sorted(c["caseId"] for c in doc["cases"] if structural(root(), root()["$defs"]["completeInput"], c["input"]))

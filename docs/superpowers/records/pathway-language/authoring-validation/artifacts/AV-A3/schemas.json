@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$comment": "AV-A3 proposed formats (D-AV-03 proposed, not approved). A document is validated against $defs/<name>, name = formatVersion without 'ppl-av-' and '/1'. These schemas state structure only: chronology, authorship and cross-document agreement are other stages (artifacts/AV-A3.md § 3).",
+  "$comment": "AV-A3 proposed formats (D-AV-03 proposed, not approved). A document is validated against $defs/<name>, name = formatVersion without 'ppl-av-' and '/1'; for '/2' the name ends in '-2'. These schemas state structure only: chronology, authorship and cross-document agreement are other stages (artifacts/AV-A3.md § 3).",
   "x-formats": [
     "ppl-av-source-manifest/1",
     "ppl-av-cases/1",
@@ -9,7 +9,8 @@
     "ppl-av-binding/1",
     "ppl-av-configuration/1",
     "ppl-av-history/1",
-    "ppl-av-independence/1"
+    "ppl-av-independence/1",
+    "ppl-av-independence/2"
   ],
   "$defs": {
     "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
@@ -445,78 +446,152 @@
         }
       ]
     },
+    "value": {
+      "$comment": "A position where the evaluator reads one value. Any plain JSON value may stand here, so that a malformed value can be tested. An empty object or list stands for the wrong container and holds no data. No other object or list is admitted, whatever its member names.",
+      "if": {"type": ["object", "array"]},
+      "then": {"enum": [{}, []]}
+    },
+    "valueList": {"if": {"type": "array"}, "then": {"items": {"$ref": "#/$defs/value"}}, "else": {"$ref": "#/$defs/value"}},
+    "recordKey": {
+      "if": {"type": "object"},
+      "then": {"additionalProperties": false, "properties": {"source": {"$ref": "#/$defs/value"}, "localId": {"$ref": "#/$defs/value"}}},
+      "else": {"$ref": "#/$defs/value"}
+    },
+    "revisionRef": {
+      "if": {"type": "object"},
+      "then": {"additionalProperties": false, "properties": {"source": {"$ref": "#/$defs/value"}, "localId": {"$ref": "#/$defs/value"}, "revision": {"$ref": "#/$defs/value"}}},
+      "else": {"$ref": "#/$defs/value"}
+    },
+    "concept": {
+      "if": {"type": "object"},
+      "then": {"additionalProperties": false, "properties": {"system": {"$ref": "#/$defs/value"}, "code": {"$ref": "#/$defs/value"}}},
+      "else": {"$ref": "#/$defs/value"}
+    },
+    "recordAuthor": {
+      "if": {"type": "object"},
+      "then": {"additionalProperties": false, "properties": {"actor": {"$ref": "#/$defs/value"}, "permissions": {"$ref": "#/$defs/valueList"}}},
+      "else": {"$ref": "#/$defs/value"}
+    },
+    "recordProvenance": {
+      "if": {"type": "object"},
+      "then": {"additionalProperties": false, "properties": {"acquisition": {"$ref": "#/$defs/value"}, "sourceRecordRef": {"$ref": "#/$defs/value"}}},
+      "else": {"$ref": "#/$defs/value"}
+    },
+    "appliesTo": {
+      "if": {"type": "object"},
+      "then": {"additionalProperties": false, "properties": {"snapshot": {"$ref": "#/$defs/value"}}},
+      "else": {"$ref": "#/$defs/value"}
+    },
+    "episodeContext": {
+      "if": {"type": "object"},
+      "then": {"additionalProperties": false, "properties": {"known": {"$ref": "#/$defs/value"}, "unknown": {"$ref": "#/$defs/valueList"}}},
+      "else": {"$ref": "#/$defs/value"}
+    },
+    "encounterContext": {
+      "$comment": "visit is the one admitted misnamed member. It keeps the configuration-error example visit-malformed. Every other name is refused.",
+      "if": {"type": "object"},
+      "then": {"additionalProperties": false, "properties": {"known": {"$ref": "#/$defs/value"}, "unknown": {"$ref": "#/$defs/valueList"}, "visit": {"type": "string"}}},
+      "else": {"$ref": "#/$defs/value"}
+    },
     "record": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "key": {"if": {"type": "object"}, "then": {"additionalProperties": false, "properties": {"source": {}, "localId": {}}}},
-        "revision": {},
-        "recordType": {},
-        "subject": {},
-        "supersedes": {"if": {"type": "object"}, "then": {"additionalProperties": false, "properties": {"source": {}, "localId": {}, "revision": {}}}},
-        "episode": {},
-        "encounter": {},
-        "concept": {"if": {"type": "object"}, "then": {"additionalProperties": false, "properties": {"system": {}, "code": {}}}},
-        "assertion": {},
-        "assertionKind": {},
-        "author": {"if": {"type": "object"}, "then": {"additionalProperties": false, "properties": {"actor": {}, "permissions": {}}}},
-        "provenance": {"if": {"type": "object"}, "then": {"additionalProperties": false, "properties": {"acquisition": {}, "sourceRecordRef": {}}}}
+        "key": {"$ref": "#/$defs/recordKey"},
+        "revision": {"$ref": "#/$defs/value"},
+        "recordType": {"$ref": "#/$defs/value"},
+        "subject": {"$ref": "#/$defs/value"},
+        "supersedes": {"$ref": "#/$defs/revisionRef"},
+        "episode": {"$ref": "#/$defs/value"},
+        "encounter": {"$ref": "#/$defs/value"},
+        "concept": {"$ref": "#/$defs/concept"},
+        "assertion": {"$ref": "#/$defs/value"},
+        "assertionKind": {"$ref": "#/$defs/value"},
+        "author": {"$ref": "#/$defs/recordAuthor"},
+        "provenance": {"$ref": "#/$defs/recordProvenance"}
       }
     },
     "retraction": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "id": {},
-        "key": {"if": {"type": "object"}, "then": {"additionalProperties": false, "properties": {"source": {}, "localId": {}}}},
-        "target": {"if": {"type": "object"}, "then": {"additionalProperties": false, "properties": {"source": {}, "localId": {}, "revision": {}}}},
-        "author": {"if": {"type": "object"}, "then": {"additionalProperties": false, "properties": {"actor": {}, "permissions": {}}}},
-        "provenance": {"if": {"type": "object"}, "then": {"additionalProperties": false, "properties": {"acquisition": {}, "sourceRecordRef": {}}}}
+        "id": {"$ref": "#/$defs/value"},
+        "key": {"$ref": "#/$defs/recordKey"},
+        "target": {"$ref": "#/$defs/revisionRef"},
+        "author": {"$ref": "#/$defs/recordAuthor"},
+        "provenance": {"$ref": "#/$defs/recordProvenance"}
       }
     },
     "coverageStatement": {
       "type": "object",
       "additionalProperties": false,
-      "properties": {"id": {}, "appliesTo": {}, "recordType": {}, "subject": {}, "sources": {}, "status": {}, "attestedBy": {}}
+      "properties": {
+        "id": {"$ref": "#/$defs/value"},
+        "appliesTo": {"$ref": "#/$defs/appliesTo"},
+        "recordType": {"$ref": "#/$defs/value"},
+        "subject": {"$ref": "#/$defs/value"},
+        "sources": {"$ref": "#/$defs/valueList"},
+        "status": {"$ref": "#/$defs/value"},
+        "attestedBy": {"$ref": "#/$defs/value"}
+      }
     },
     "failureStatement": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "id": {},
-        "attempt": {},
-        "appliesTo": {},
-        "outcome": {},
-        "recordType": {},
-        "subject": {},
-        "sources": {},
-        "valueSet": {},
-        "episode": {},
-        "encounter": {}
+        "id": {"$ref": "#/$defs/value"},
+        "attempt": {"$ref": "#/$defs/value"},
+        "appliesTo": {"$ref": "#/$defs/appliesTo"},
+        "outcome": {"$ref": "#/$defs/value"},
+        "recordType": {"$ref": "#/$defs/value"},
+        "subject": {"$ref": "#/$defs/value"},
+        "sources": {"$ref": "#/$defs/valueList"},
+        "valueSet": {"$ref": "#/$defs/value"},
+        "episode": {"$ref": "#/$defs/value"},
+        "encounter": {"$ref": "#/$defs/value"}
       }
     },
     "rejectedItemStatement": {
       "type": "object",
       "additionalProperties": false,
-      "properties": {"id": {}, "appliesTo": {}, "reason": {}, "recordType": {}, "subject": {}, "sources": {}}
+      "properties": {
+        "id": {"$ref": "#/$defs/value"},
+        "appliesTo": {"$ref": "#/$defs/appliesTo"},
+        "reason": {"$ref": "#/$defs/value"},
+        "recordType": {"$ref": "#/$defs/value"},
+        "subject": {"$ref": "#/$defs/value"},
+        "sources": {"$ref": "#/$defs/valueList"}
+      }
+    },
+    "caseContext": {
+      "if": {"type": "object"},
+      "then": {"additionalProperties": false, "properties": {"subject": {"$ref": "#/$defs/value"}, "episode": {"$ref": "#/$defs/episodeContext"}, "encounter": {"$ref": "#/$defs/encounterContext"}}},
+      "else": {"$ref": "#/$defs/value"}
     },
     "caseInput": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "snapshot": {},
-        "context": {"if": {"type": "object"}, "then": {"additionalProperties": false, "properties": {"subject": {}, "episode": {}, "encounter": {}}}},
-        "records": {"if": {"type": "array"}, "then": {"items": {"$ref": "#/$defs/record"}}},
-        "retractions": {"if": {"type": "array"}, "then": {"items": {"$ref": "#/$defs/retraction"}}},
-        "coverage": {"if": {"type": "array"}, "then": {"items": {"$ref": "#/$defs/coverageStatement"}}},
-        "failures": {"if": {"type": "array"}, "then": {"items": {"$ref": "#/$defs/failureStatement"}}},
-        "rejectedItems": {"if": {"type": "array"}, "then": {"items": {"$ref": "#/$defs/rejectedItemStatement"}}}
+        "snapshot": {"$ref": "#/$defs/value"},
+        "context": {"$ref": "#/$defs/caseContext"},
+        "records": {"if": {"type": "array"}, "then": {"items": {"$ref": "#/$defs/record"}}, "else": {"$ref": "#/$defs/value"}},
+        "retractions": {"if": {"type": "array"}, "then": {"items": {"$ref": "#/$defs/retraction"}}, "else": {"$ref": "#/$defs/value"}},
+        "coverage": {"if": {"type": "array"}, "then": {"items": {"$ref": "#/$defs/coverageStatement"}}, "else": {"$ref": "#/$defs/value"}},
+        "failures": {"if": {"type": "array"}, "then": {"items": {"$ref": "#/$defs/failureStatement"}}, "else": {"$ref": "#/$defs/value"}},
+        "rejectedItems": {"if": {"type": "array"}, "then": {"items": {"$ref": "#/$defs/rejectedItemStatement"}}, "else": {"$ref": "#/$defs/value"}}
       }
     },
     "completeInput": {
       "type": "object",
       "required": ["snapshot", "context", "records", "retractions", "coverage", "failures", "rejectedItems"],
-      "properties": {"context": {"type": "object", "required": ["subject", "episode", "encounter"]}}
+      "properties": {
+        "context": {"type": "object", "required": ["subject", "episode", "encounter"]},
+        "records": {"type": "array"},
+        "retractions": {"type": "array"},
+        "coverage": {"type": "array"},
+        "failures": {"type": "array"},
+        "rejectedItems": {"type": "array"}
+      }
     },
     "case": {
       "type": "object",
@@ -1165,6 +1240,50 @@
           "signedBy": {"type": "string", "minLength": 1},
           "recordedAt": {"type": "string", "minLength": 1}
         }
+      }
+    },
+    "independence-2": {
+      "$comment": "Repair 1 (F2). The author disclosure of version 1 plus facilitatorPresent. The facilitator record stays at version 1.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "formatVersion",
+        "role",
+        "baseline",
+        "beforeLock",
+        "resultsSeenBeforeLock",
+        "facilitatorPresent",
+        "assistance",
+        "priorExposure",
+        "signedBy"
+      ],
+      "properties": {
+        "formatVersion": {"const": "ppl-av-independence/2"},
+        "role": {"const": "author"},
+        "baseline": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["scheme", "sha256"],
+          "properties": {"scheme": {"const": "ppl-av-predictions/1"}, "sha256": {"$ref": "#/$defs/sha256"}}
+        },
+        "beforeLock": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["declarationWritten", "programDraftCreated", "conditionTranslated", "existingProgramEdited", "compilerRun"],
+          "properties": {
+            "declarationWritten": {"type": "boolean"},
+            "programDraftCreated": {"type": "boolean"},
+            "conditionTranslated": {"type": "boolean"},
+            "existingProgramEdited": {"type": "boolean"},
+            "compilerRun": {"type": "boolean"}
+          }
+        },
+        "resultsSeenBeforeLock": {"type": "boolean"},
+        "facilitatorPresent": {"enum": ["yes", "no", "unknown"]},
+        "assistance": {"type": "string", "minLength": 1},
+        "priorExposure": {"type": "string", "minLength": 1},
+        "signedBy": {"type": "string", "minLength": 1},
+        "recordedAt": {"type": "string", "minLength": 1}
       }
     }
   }

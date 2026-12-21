@@ -101,6 +101,48 @@ if (what === 'fingerprints') {
     if (!ok) bad += 1;
     console.log(`${ok ? 'ok  ' : 'FAIL'} ${path.relative(__dirname, f)} ${mine}`);
   }
+} else if (what === 'values') {
+  // Repair 1 (F1): (1) malformed values the format still admits, and what the engine makes of them;
+  // (2) the engine gives the same result for prediction content at a value position as for an admitted malformed value.
+  const p = here('worked/program-2.json');
+  const cases = new Map(read(here('repair-1/cases.malformed-values.json')).cases.map((c) => [c.caseId, c]));
+  const line = (ok, s) => { if (!ok) bad += 1; console.log(`${ok ? 'ok  ' : 'FAIL'} ${s}`); };
+  for (const [id, c] of cases) {
+    const r = evaluate(c, p, `values-${id}`);
+    const q = r.cls === 'evaluated' ? r.execution.outputs['q.veltry-step'].evidence : null;
+    const seen = q ? `evaluated, q.veltry-step ${q.status}${q.causes ? ` [${q.causes}]` : ''}` : r.cls;
+    if (id === 'records-not-a-list') { console.log(`     ${id}: refused as invalid-case before execution (check-formats.py); the engine itself would say ${seen}`); continue; }
+    const want = ['episode-context-empty', 'unknown-reason-number'].includes(id) ? 'configuration-error' : id.startsWith('coverage-') ? /^evaluated/ : 'evaluated, q.veltry-step Unresolved [Invalid]';
+    line(want instanceof RegExp ? want.test(seen) : seen === want, `${id}: ${seen}`);
+  }
+  const base = read(here('worked/cases.json')).cases[0].input;
+  const statement = { id: 'x1', appliesTo: { snapshot: 'snap-1' }, recordType: 'demo-model/DemoAssessment@0.1', subject: 'fictional-patient-a', sources: ['clinic-chart'] };
+  const step = base.records[0];
+  const amend = { actor: 'fictional-clinician-1', permissions: ['demo.permission.amend-record'] };
+  const target = { ...step.key, revision: '1' };
+  // One family at a time, so that one kind of problem cannot hide the effect of another.
+  const families = [base, { ...base, records: [...base.records, { ...step, revision: '2', assertion: 'Denied', author: amend, supersedes: target }] },
+    { ...base, retractions: [{ id: 'x1', key: step.key, target, author: amend, provenance: step.provenance }] },
+    { ...base, failures: [{ ...statement, attempt: 'a1', outcome: 'Failed', valueSet: 'v', episode: 'E1', encounter: 'N1' }] }, { ...base, rejectedItems: [{ ...statement, reason: 'unreadable' }] }];
+  const X = { expected: { value: 'True' } };
+  const set = (v, [k, ...rest], x) => { const c = Array.isArray(v) ? [...v] : { ...v }; c[k] = rest.length ? set(v[k], rest, x) : x; return c; };
+  const walk = (v, at = []) => (v && typeof v === 'object' ? Object.entries(v).flatMap(([k, x]) => [[...at, k], ...walk(x, [...at, k])]) : []);
+  // Digests of received content are trace identity, not a result; everything else is compared.
+  const outcome = (input, n) => { const r = evaluate({ input, compileMode: 'normal' }, p, n); return text([r.cls, r.execution && Object.entries(r.execution.outputs).map(([id, o]) => [id, o.status, o.decision, o.disposition, o.unresolvedComponents, o.evidence && [o.evidence.status, o.evidence.value, o.evidence.causes]])]); };
+  let n = 0;
+  const differ = [];
+  let moved = 0;
+  for (const full of families) {
+    const plain = outcome(full, 'p');
+    for (const at of walk(full)) {
+      const inList = /^[0-9]+$/.test(at.at(-1));
+      n += 1;
+      const got = outcome(set(full, at, X), 'x');
+      if (got !== plain) moved += 1;
+      if (got !== outcome(set(full, at, inList ? 7 : {}), 'y')) differ.push(at.join('/'));
+    }
+  }
+  line(differ.length === 0, `${n} positions: prediction content gives the same result as an admitted malformed value (${moved} of them change the undisturbed result)${differ.length ? `; differs at ${differ.join(', ')}` : ''}`);
 } else {
   for (const g of RUNS[what]) {
     const cases = new Map(read(here(`${g.dir}/cases.json`)).cases.map((c) => [c.caseId, c]));

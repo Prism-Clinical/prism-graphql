@@ -1,0 +1,92 @@
+{
+  "formatVersion": "ppl-av-history/1",
+  "entries": [
+    {
+      "seq": 1,
+      "event": "baseline-locked",
+      "subject": {
+        "id": "glim-p1",
+        "fingerprint": {"scheme": "ppl-av-predictions/1", "sha256": "2959617b01bfdbf42c49a91746e0455e30a2fb83f4bdd9d1672b098c0d2af2ed"}
+      },
+      "note": "P1 designated and locked.",
+      "recordedBy": "fictional-physician-2",
+      "evidence": {
+        "type": "git-commit",
+        "commit": "eae1838161e95eb628fe176884b2a73d8c91570b",
+        "path": "docs/superpowers/records/pathway-language/authoring-validation/artifacts/AV-A3/repair-1/pre-q0/predictions.baseline.json"
+      },
+      "previousEntry": null
+    },
+    {
+      "seq": 2,
+      "event": "prediction-revised",
+      "subject": {
+        "id": "glim-p2",
+        "fingerprint": {"scheme": "ppl-av-prediction-revision/1", "sha256": "53c18f7557ac3bc2cd0d205bbdf2fcf75d2734901c35d23cffdcd2709b423b32"}
+      },
+      "note": "P2: after the lock, before authorship. Category B is provisional for this interval.",
+      "recordedBy": "fictional-physician-2",
+      "evidence": {
+        "type": "git-commit",
+        "commit": "eddc3fe48258b07581020bdb196b761b9956d9b1",
+        "path": "docs/superpowers/records/pathway-language/authoring-validation/artifacts/AV-A3/repair-1/pre-q0/revision-p2.json"
+      },
+      "previousEntry": {"scheme": "ppl-av-history-entry/1", "sha256": "b3905885e479d5e85920cf9d274ef17e5243f9f5c7fd2c5c9273dccbf1489eb8"}
+    },
+    {
+      "seq": 3,
+      "event": "authorship-started",
+      "subject": {
+        "id": "program-1",
+        "fingerprint": {"scheme": "ppl-av-program-bytes/1", "sha256": "f85fadee75b26328e83b77ae108bae1f57a17f3777da40932ef834c605f1493a"}
+      },
+      "note": "First declaration written.",
+      "recordedBy": "fictional-physician-2",
+      "evidence": {
+        "type": "git-commit",
+        "commit": "8faf063433914e82362890d0ddb58e5cbe5799ff",
+        "path": "docs/superpowers/records/pathway-language/authoring-validation/artifacts/AV-A3/repair-1/pre-q0/program.json"
+      },
+      "previousEntry": {"scheme": "ppl-av-history-entry/1", "sha256": "a011c1c6a6e53ec8c2b86cd67062e92a2e73bbea8b324f3b668a4968aa05a8d0"}
+    },
+    {
+      "seq": 4,
+      "event": "binding-made",
+      "subject": {"id": "glim/1", "fingerprint": {"scheme": "ppl-av-binding/1", "sha256": "887b763346707a41032a78e2504ed5037cc3d39db431ba9bede01b51507a0bec"}},
+      "note": "First binding.",
+      "recordedBy": "fictional-physician-2",
+      "evidence": {
+        "type": "git-commit",
+        "commit": "106039c22680d34d9361105be8e5736021a44af7",
+        "path": "docs/superpowers/records/pathway-language/authoring-validation/artifacts/AV-A3/repair-1/pre-q0/binding.json"
+      },
+      "previousEntry": {"scheme": "ppl-av-history-entry/1", "sha256": "f4f794a0fe2b6d643e4e306484068d5678932aa9f455020e0f369fd425d3e03e"}
+    },
+    {
+      "seq": 5,
+      "event": "executed",
+      "subject": {"id": "run-1", "fingerprint": null},
+      "note": "First run.",
+      "recordedBy": "fictional-physician-2",
+      "evidence": {
+        "type": "git-commit",
+        "commit": "a92951183004a585bb58c6a459fe05c47592fae6",
+        "path": "docs/superpowers/records/pathway-language/authoring-validation/artifacts/AV-A3/repair-1/pre-q0/run.txt"
+      },
+      "previousEntry": {"scheme": "ppl-av-history-entry/1", "sha256": "9e90dfbd05fc59bf0d594b3e2523480a8059eb2e238b88d7af7613a5fdc0bd7d"}
+    },
+    {
+      "seq": 6,
+      "event": "results-observed",
+      "subject": {"id": "run-1", "fingerprint": null},
+      "note": "The author read the results.",
+      "recordedBy": "fictional-physician-2",
+      "evidence": {
+        "type": "git-commit",
+        "commit": "a92951183004a585bb58c6a459fe05c47592fae6",
+        "path": "docs/superpowers/records/pathway-language/authoring-validation/artifacts/AV-A3/repair-1/pre-q0/run.txt"
+      },
+      "previousEntry": {"scheme": "ppl-av-history-entry/1", "sha256": "ab87ed4bd24e313ebd39f7cd21bed2e39ca441a531b177b753bc00fb09e04d56"}
+    }
+  ]
+}
