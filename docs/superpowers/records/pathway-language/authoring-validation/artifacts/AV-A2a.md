@@ -1334,3 +1334,58 @@ for f in fs:
 bad = sorted(n for n in names if not NAME.match(n) and not n.startswith('ctx.'))
 print('program files %d; names %d, outside NAME %s; states %s; other differences %s' % (len(fs), len(names), bad, sorted(states), odd))
 ```
+
+## Repair 1 (2026-12-21)
+
+Executor: Claude Opus 5.5 execution session, worktree features/feat-ppl-av-a1 (not the reviewer). Review: `50d708c3d4b0bc5ebcd1f57f439513e00a6f8fdd` (F1 blocking; O1, O2 optional). Pre-claim SHA and claim base: `50d708c3d4b0bc5ebcd1f57f439513e00a6f8fdd`. Claim commit: `ff73b98e64d92158ae637c2ac31b07286bfc5039` (pushed through merge `d87aaf31`, which kept the concurrent AV-A3 claim line).
+
+Everything above this section is the original submission and stays as submitted, including its appendix scripts. Where Repair 1 corrects a statement above, the correction is in this section and the earlier text carries a pointer to it. The current verifier is the `av-a2a-r1-*` set in the Repair 1 appendix; the original `av-a2a-*` scripts stay for replaying the original evidence.
+
+### R1.1 Reproductions before any change
+
+Run on the claim base with the original appendix scripts extracted as in section 14.4 (Python 3.12.3, Node v20.20.0, the existing `libs/pathway-language/dist`).
+
+**Baseline.** `run.py`: grammar 41 productions, 41 reachable, undefined [], unreachable [], 0 LL(1) conflicts, 94 reserved words, 14 fixed names; examples 9/9; accepted 20/20; rejected 76/76; citations, values and shapes the same for all 9. `faults.py` 13/13. `compile-check.cjs` 64/64. `observe.cjs` O1–O8 as in section 13. `survey.py`: 24 files, 47 names, none outside NAME, states `['Draft']`, no other differences.
+
+**F1** (original `gcheck.check`):
+
+| Input | Original checker |
+|---|---|
+| A unchanged | derivable |
+| A, `state "predicate"` | `('L', 'L8')` |
+| A, `state "reference"` | `('L', 'L8')` |
+| A, `state "recommendation"` | `('L', 'L8')` |
+| A, `state "always"` | derivable (`always` does not introduce a name) |
+| The reviewer's minimal program | `('L', 'L8')` |
+
+The JSON counterparts (A with `package.state` set to each of the four words) compile in normal and preview compilation (`experimentalCompile`, `experimentalCompilePreview`). Root cause: the L8 loop in `gcheck.py` (appendix, the `for idx, t in enumerate(out)` loop) compared the values of the tokens before a reserved word with the phrase words, without their kinds. A STRING whose value equals `predicate` therefore acted as the keyword. The same value-only comparison was used for the `end` exception, the `in program scope` exception and the `undecided cites` exception; it only checked the kind of the word after the phrase.
+
+**O1.** The reviewer's program (minimal program, `state "Draft"`, `always` replaced by `all(` + 1,200 `always` joined by `,` + `)`): 8,529 bytes with the final line feed (8,528 without, the reviewer's count), one `all(` group (depth 1), so within E1 and N1. The original checker raises `RecursionError` (Python's default limit 1,000). Width 986 passes, 987 fails. Root cause: the LL(1) table desugars every `*` and `+` into a right-recursive nonterminal and `parse` is recursive descent, so call depth grows by one per repeated element; `native()` also counts nesting recursively.
+
+**O2** (real compiler entry points, JSON counterparts):
+
+| Input | Normal | Preview |
+|---|---|---|
+| C unchanged (complete contract + assessment) | Compiled | PreviewPackage |
+| G with C's assessment added to `q.alt` (explicit contract, `establishes` is hole `H-ALT-EST`) | `UNRESOLVED_AUTHORING_HOLE` (`H-ALT-EST`) only | PreviewPackage, no diagnostics |
+| B with C's assessment added to `q.pd` (whole-contract hole) | `UNSUPPORTED_CONSTRUCT` | `UNSUPPORTED_CONSTRUCT` |
+
+The native text of the second row (G with a `provider assessment` block after `q.alt`'s `establishes and refutes must not overlap`) is derivable with the original checker: the grammar already allows it (`evidence-query ::= … ( contract assessment? | 'contract' hole )`, and `contract` contains `criterion`, which may be a hole). Code read: `compile.ts:572-584` (`assessmentConstraints`: only `contract.kind === 'hole'` is refused; a criterion-holed contract still has its value set and admissibility, which are checked), `compile.ts:884-889` (the constraints run for any compiled contract, in both modes), `compile.ts:1066-1080` (normal compilation then reports each remaining hole), `compile.ts:586-591` (`contractHoles`). Need-key construction: `identity.ts:199-219`; the key is `{query: {package, id}, contractDigest, subject, episode, encounter}` (`identity.ts:36-43`), and for an episode-only contract `encounter` is absent (`identity.ts:51-56, 211, 218`).
+
+### R1.2 Expectations (committed before the repaired checker exists)
+
+All predictions are in [`AV-A2a/examples/expectations-r1.json`](AV-A2a/examples/expectations-r1.json), committed in this commit. `expect` is the outcome of the repaired checker (or of the unchanged compiler); `original` is the outcome of the original `gcheck.py` on the same input. Cases marked `reproduced` were already observed in R1.1 and are not blind predictions. Nothing in `expectations.json`, the grammar or the examples changes.
+
+| Group | Cases | Handwritten or generated | Prediction |
+|---|---|---|---|
+| Lexical (F1) | LX01a–LX14, 36 cases | handwritten | Keyword-like STRING values (plain, escaped, split, before a valid declaration, `"end"`, `"in"`, `"undecided"`) are derivable; comments with declaration phrases are derivable; reserved words in name positions are L8; reserved words in other reference positions are G errors (blamed production stated); names containing keywords are derivable. LX12/LX13: a STRING `"end"` or `"in"` must not suppress L8 for a real phrase (repaired L8; original G) |
+| String sweep (F1) | 14 STRING positions × (94 reserved words + 8 phrases) = 1,428 | generated | All derivable. Original: L8 for exactly the 6 single-word introducing words × 14 positions = 84 |
+| Name sweep (F1) | 10 name-introducing positions × 94 reserved words = 940 | generated | All L8, except `undecided cites` → `('G', 'hole')`. Original: the same |
+| Wide and deep (O1) | W01–W21 | handwritten, lists generated | All within E1. Valid wide inputs derivable; malformed ones rejected by the predicted production; 16 groups derivable, 17 and 20,000 groups N1; a 20,000-deep expression followed by a missing `label` is `('G', 'finding')` (G precedes N); 131,072 bytes derivable, 131,073 E1. Original: `RecursionError` on every case wider or deeper than about 990 |
+| Compiler (O2, F1 contrast) | XF1–XF4, X01–X07 | handwritten | F1 JSON states compile. Criterion-holed explicit contract + assessment: normal `UNRESOLVED_AUTHORING_HOLE` only, preview accepted (X01, X05); whole-contract hole + assessment: `UNSUPPORTED_CONSTRUCT` in both (X02); the cardinality, admissibility and descriptor checks still apply to a criterion-holed contract (X03, X04, X07) |
+| Native contract cases (O2) | XG1–XG4 | handwritten | Assessment after a criterion-holed contract derivable (XG1, XG2); after a whole-contract hole `('G', 'evidence-query')` (XG3) |
+| Need identity (O2) | ID01–ID11, IR1–IR4 | handwritten | Same-encounter key: members `contractDigest, encounter, episode, query, subject`; episode-only key: `contractDigest, episode, query, subject`, also when the encounter is unknown; holed contracts (criterion or whole) give `noContractIdentity` with their holes; package and query IDs are in the key but not in the digest; the assessment prompt changes the descriptor digest, not the Need key |
+| Faults | RF01–RF11, plus the 13 original faults retargeted | handwritten | Each with its intended failing cases (`faults` in the JSON); RF01 with the exact mismatch set |
+| Regression | — | — | 41 / 0 / 0 / 0; 9/9; 20/20; 76/76; 64/64; O1–O8; survey unchanged; original faults 13/13 |
+
+Design intended for the repair, stated before implementing it: (1) L8 compares typed tokens: a phrase word, `end`, `in` and `cites` match only a reserved-word token; (2) the parser processes repetition and nesting with an explicit stack, so neither width nor depth uses Python recursion, and `native()` counts depth iteratively; the grammar, E1, N1, phase order and blame rule are unchanged; (3) the O2 corrections are wording only, in sections 8, 10, 11 and 14, cited to `compile.ts` and `identity.ts`.
