@@ -1,0 +1,122 @@
+/* PPL ppl-1 at capability profile ppl-core-v0. PROPOSED (D-AV-02), not approved. AV-A2a.
+   The normative rules that EBNF cannot express are in ../AV-A2a.md section 6 (E, V, L, N, C rules).
+
+   Notation (W3C style):
+     name ::= ...     production          a b      sequence
+     a | b            alternatives        ( ... )  grouping
+     a?  a*  a+       optional, zero or more, one or more
+     'w1 w2'          in SYNTAX: the word tokens w1 then w2, with any whitespace or comments between
+     UPPERCASE        a token class, defined in LEXICAL
+     [..] [^..] #xN   in LEXICAL only: character classes and code points
+
+   Three kinds of quoted word in SYNTAX:
+     punctuation      '(' ')' ',' '+'
+     reserved word    matches [a-z][a-z0-9]* ; may never be used as a NAME
+     fixed name       every other quoted word (it has a capital or one of . _ - / @); a NAME token
+                      with exactly this spelling is required here. It is not reserved elsewhere. */
+
+/* ===== LEXICAL ===== */
+
+WHITESPACE ::= ( #x20 | #x9 | #xA | #xD#xA )+
+COMMENT    ::= '#' ( #x9 | VISIBLE )*
+NAME       ::= [A-Za-z] [A-Za-z0-9]* ( [._/@-] [A-Za-z0-9]+ )*
+INTEGER    ::= [1-9] [0-9]*
+STRING     ::= '"' ( [^"\] | ESCAPE )* '"'       /* [^"\] is further limited to VISIBLE: rule L3 */
+ESCAPE     ::= '\"' | '\\' | '\n' | '\t' | '\u{' HEX+ '}'                         /* rules L4, L5 */
+HEX        ::= [0-9A-Fa-f]
+VISIBLE    ::= [^#x0-#x1F#x7F-#xA0#xAD#x61C#x1680#x180E#x2000-#x200F#x2028-#x202F#x205F-#x206F#x3000#xFEFF#xFFF9-#xFFFF#xE0000-#xE007F]
+PUNCTUATION ::= '(' | ')' | ',' | '+'
+
+/* ===== SYNTAX ===== */
+
+program        ::= header package reference* value-set* program-scope declaration*
+
+header         ::= 'language' 'ppl-1' 'capabilities' 'ppl-core-v0' source-status?
+source-status  ::= 'source status' text
+
+package        ::= 'package' NAME 'state' STRING nonclinical? 'end package'
+nonclinical    ::= 'nonclinical' ( 'yes' | 'no' )
+
+reference      ::= 'reference' NAME 'file' STRING 'sha256' STRING
+                   'lines' INTEGER 'to' INTEGER quoted-line* 'end reference'
+quoted-line    ::= 'quote line' INTEGER text
+
+value-set      ::= 'value set' NAME covered-systems codes 'end value set'
+covered-systems ::= 'covers' ( 'no code systems' | 'code systems' string-list )
+codes          ::= 'contains' ( 'no codes' | 'codes' code ( ',' code )* )
+code           ::= STRING 'from' STRING
+
+program-scope  ::= 'program scope' NAME 'holds when' ( condition | hole )
+                   cites? rationale? 'end program scope'
+
+declaration    ::= evidence-query | predicate | finding | recommendation
+
+/* ----- evidence query ----- */
+
+evidence-query ::= 'evidence query' NAME 'subject patient' 'result yes' ',' 'no or unresolved'
+                   ( contract assessment? | 'contract' hole )
+                   cites? rationale? 'end evidence query'
+
+contract       ::= 'records' 'demo-model/DemoAssessment@0.1'
+                   'sources' string-list
+                   'concept in value set' NAME
+                   'corrections by' 'demo-policy/same-source-amend@1'
+                   admission
+                   'policy' 'explicit-assertion-v0'
+                   'establishes when' criterion
+                   'refutes when' criterion
+                   'establishes and refutes must not overlap'
+
+admission      ::= 'admit records only when'
+                   'same episode as this evaluation'
+                   encounter-rule
+                   'assertion kind is' ( 'none' | 'one of' kind ( ',' kind )* )
+                   'end admit'
+encounter-rule ::= 'same encounter as this evaluation' | 'any encounter in that episode'
+kind           ::= 'ClinicianDocumented' | 'PatientReport'
+
+criterion      ::= 'assertion is' ( 'Affirmed' | 'Denied' | 'Indeterminate' ) | hole
+
+assessment     ::= 'provider assessment' 'prompt' text
+                   'answer type' 'ReportedAssertion'
+                   'answer affirmed means' 'Affirmed'
+                   'answer denied means' 'Denied'
+                   'end provider assessment'
+
+/* ----- predicate, finding, recommendation ----- */
+
+predicate      ::= 'predicate' NAME 'holds when' evidence-condition
+                   cites? rationale? 'end predicate'
+
+finding        ::= 'finding' NAME 'status when' condition 'label' text heading? urgency?
+                   cites? rationale? 'end finding'
+heading        ::= 'heading' text
+urgency        ::= 'urgency' hole
+
+recommendation ::= 'recommendation' NAME action indication prerequisites exclusions safety
+                   'review' 'clinician_required'
+                   cites? rationale? 'end recommendation'
+action         ::= 'action' 'Education' 'text' text action-cites? 'end action'
+action-cites   ::= 'action cites' name-list
+indication     ::= 'indicated in program scope when' ( condition | hole )
+prerequisites  ::= 'prerequisites' ( 'none' | 'every one of' condition-list | hole )
+exclusions     ::= 'exclusions' ( 'none' | 'any one of' condition-list | hole )
+safety         ::= 'safety' ( 'policy' 'nonclinical-no-safety-checks@0' | hole )
+
+/* ----- expressions: the first form is legal everywhere, the second only in a predicate ----- */
+
+condition      ::= NAME | 'always' | 'all' '(' condition-list ')'
+condition-list ::= condition ( ',' condition )*
+
+evidence-condition ::= NAME | 'always' | 'evidence value of' NAME
+                     | 'all' '(' evidence-condition ( ',' evidence-condition )* ')'
+
+/* ----- shared parts ----- */
+
+hole           ::= 'undecided' NAME 'explains' text undecided-cites? 'end undecided'
+undecided-cites ::= 'undecided cites' name-list
+cites          ::= 'cites' name-list
+rationale      ::= 'rationale' text
+name-list      ::= NAME ( ',' NAME )*
+string-list    ::= STRING ( ',' STRING )*
+text           ::= STRING ( '+' STRING )*

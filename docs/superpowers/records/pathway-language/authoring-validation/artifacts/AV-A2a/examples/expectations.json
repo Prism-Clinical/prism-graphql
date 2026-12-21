@@ -1,0 +1,2252 @@
+{
+ "note": "AV-A2a predictions. Phases in order E (encoding), V (version header), L (lexical), G (grammar), N (native structure), C (compiler on the lowered JSON); only the first failing phase and its first (leftmost) rule are predicted. For G the predicted name is the production blamed under this rule: the input is read left to right by the LL(1) table of grammar.ebnf; an optional or repeated part that cannot start with the next token is skipped; the first symbol that must match and cannot is blamed: a named nonterminal blames itself, a word, punctuation or token blames the named production that contains it. Written before any derivability check or compiler run. accepted/rejected: edits (each \"find\" occurs exactly once in the base example) and the predicted phase and rule or production. compiler: patches of the AV-A1 JSON counterpart and the predicted diagnostic codes.",
+ "accepted": [
+  {
+   "id": "P01",
+   "base": "F",
+   "transform": "collapse-whitespace",
+   "edits": [],
+   "sameTokensAs": "F",
+   "why": "Layout carries no meaning: every run of whitespace after the two header lines and comments becomes one space"
+  },
+  {
+   "id": "P02",
+   "base": "H",
+   "transform": "strip-indentation",
+   "edits": [],
+   "sameTokensAs": "H",
+   "why": "Same, for nested all"
+  },
+  {
+   "id": "P03",
+   "base": "I",
+   "transform": "strip-indentation",
+   "edits": [],
+   "sameTokensAs": "I",
+   "why": "Same, for the citation of a hole"
+  },
+  {
+   "id": "P04",
+   "base": "A",
+   "transform": "crlf",
+   "edits": [],
+   "sameTokensAs": "A",
+   "why": "CRLF line endings"
+  },
+  {
+   "id": "P05",
+   "base": "A",
+   "transform": "bom",
+   "edits": [],
+   "sameTokensAs": "A",
+   "why": "One leading byte-order mark"
+  },
+  {
+   "id": "P06",
+   "base": "A",
+   "transform": "no-final-newline",
+   "edits": [],
+   "sameTokensAs": "A",
+   "why": "End of file without a final line break"
+  },
+  {
+   "id": "P07",
+   "base": "A",
+   "transform": "pad-to-131072",
+   "edits": [],
+   "sameTokensAs": "A",
+   "why": "Exactly the maximum size"
+  },
+  {
+   "id": "P10",
+   "base": "A",
+   "edits": [
+    {
+     "find": "all(applicability, p.demo)",
+     "replace": "all(p.demo)"
+    }
+   ],
+   "why": "A single operand in all is legal and is not rewritten"
+  },
+  {
+   "id": "P11",
+   "base": "D",
+   "edits": [
+    {
+     "find": "any encounter in that episode",
+     "replace": "same encounter as this evaluation"
+    }
+   ],
+   "why": "The other encounter rule"
+  },
+  {
+   "id": "P12",
+   "base": "A",
+   "edits": [
+    {
+     "find": "refutes when assertion is Denied",
+     "replace": "refutes when assertion is Indeterminate"
+    }
+   ],
+   "why": "Indeterminate is a legal criterion value"
+  },
+  {
+   "id": "P13",
+   "base": "A",
+   "edits": [
+    {
+     "find": "predicate p.demo",
+     "replace": "predicate all.none"
+    },
+    {
+     "find": "all(applicability, p.demo)",
+     "replace": "all(Always, all.none)"
+    }
+   ],
+   "why": "Names that contain keywords as parts, or differ in case, are ordinary names"
+  },
+  {
+   "id": "P14",
+   "base": "A",
+   "edits": [
+    {
+     "find": "\"Schematic finding: demonstration item affirmed (nonclinical)\"",
+     "replace": "\"end finding # cites none \\\"always\\\" \\\\ \\u{2014}\""
+    }
+   ],
+   "why": "Keyword-like and comment-like text inside a string is only text"
+  },
+  {
+   "id": "P15",
+   "base": "A",
+   "edits": [
+    {
+     "find": "\"Schematic finding: demonstration item affirmed (nonclinical)\"",
+     "replace": "\"Schematic finding: \"+\"demonstration item affirmed\"\n + \" (nonclinical)\""
+    }
+   ],
+   "why": "Joined text: exactly the characters written, no space added"
+  },
+  {
+   "id": "P16",
+   "base": "A",
+   "edits": [
+    {
+     "find": "assertion kind is one of ClinicianDocumented, PatientReport",
+     "replace": "assertion kind is none"
+    },
+    {
+     "find": "covers code systems \"demo-cs\"",
+     "replace": "covers no code systems"
+    },
+    {
+     "find": "contains codes \"item-x\" from \"demo-cs\"",
+     "replace": "contains no codes"
+    }
+   ],
+   "why": "Explicit empty lists of the compiler: no kinds, no codes, no code systems"
+  },
+  {
+   "id": "P17",
+   "base": "A",
+   "edits": [
+    {
+     "find": "nonclinical yes",
+     "replace": "nonclinical no"
+    }
+   ],
+   "why": "nonclinical may state no"
+  },
+  {
+   "id": "P18",
+   "base": "F",
+   "edits": [
+    {
+     "find": "prerequisites every one of p.alt",
+     "replace": "prerequisites every one of p.alt, all(p.demo, always)"
+    }
+   ],
+   "why": "Several members in one group, one of them grouped"
+  },
+  {
+   "id": "P19",
+   "base": "F",
+   "edits": [
+    {
+     "find": "exclusions any one of p.demo",
+     "replace": "exclusions undecided H-X explains \"Not decided.\" end undecided"
+    }
+   ],
+   "why": "Unfinished group in place of an explicit one"
+  },
+  {
+   "id": "P20",
+   "base": "F",
+   "edits": [
+    {
+     "find": "exclusions any one of p.demo",
+     "replace": "exclusions none"
+    }
+   ],
+   "why": "Explicitly empty group"
+  },
+  {
+   "id": "P21",
+   "base": "A",
+   "edits": [
+    {
+     "find": "status when all(applicability, p.demo)",
+     "replace": "status when # both must hold\n all( # scope\n applicability, p.demo )"
+    }
+   ],
+   "why": "Comment between any two tokens, alone or after whitespace"
+  },
+  {
+   "id": "P22",
+   "base": "A",
+   "edits": [
+    {
+     "find": "status when all(applicability, p.demo)",
+     "replace": "status when all(all(all(all(all(all(all(all(all(all(all(all(all(all(all(all(p.demo))))))))))))))))"
+    }
+   ],
+   "why": "Sixteen nested all groups, the maximum"
+  }
+ ],
+ "rejected": [
+  {
+   "id": "E01",
+   "base": "A",
+   "transform": "pad-to-131073",
+   "edits": [],
+   "phase": "E",
+   "at": "E1",
+   "why": "One byte over the maximum size"
+  },
+  {
+   "id": "E02",
+   "base": "A",
+   "transform": "byte-FF-in-label",
+   "edits": [],
+   "phase": "E",
+   "at": "E2",
+   "why": "Not UTF-8"
+  },
+  {
+   "id": "E03",
+   "base": "A",
+   "transform": "two-boms",
+   "edits": [],
+   "phase": "V",
+   "at": "V1",
+   "why": "Only one byte-order mark is skipped; a second is a character before the header"
+  },
+  {
+   "id": "V01",
+   "base": "A",
+   "edits": [
+    {
+     "find": "language ppl-1\n",
+     "replace": ""
+    }
+   ],
+   "phase": "V",
+   "at": "V1",
+   "why": "No version header"
+  },
+  {
+   "id": "V02",
+   "base": "A",
+   "edits": [
+    {
+     "find": "language ppl-1\n",
+     "replace": "language ppl-2\n"
+    }
+   ],
+   "phase": "V",
+   "at": "V2",
+   "why": "A later language version is refused, not guessed"
+  },
+  {
+   "id": "V03",
+   "base": "A",
+   "edits": [
+    {
+     "find": "capabilities ppl-core-v0\n",
+     "replace": ""
+    }
+   ],
+   "phase": "V",
+   "at": "V3",
+   "why": "No capability profile"
+  },
+  {
+   "id": "V04",
+   "base": "A",
+   "edits": [
+    {
+     "find": "capabilities ppl-core-v0\n",
+     "replace": "capabilities ppl-core-v1\n"
+    }
+   ],
+   "phase": "V",
+   "at": "V4",
+   "why": "Unsupported capability profile"
+  },
+  {
+   "id": "V05",
+   "base": "A",
+   "edits": [
+    {
+     "find": "language ppl-1\n",
+     "replace": "# my plan\nlanguage ppl-1\n"
+    }
+   ],
+   "phase": "V",
+   "at": "V1",
+   "why": "Nothing may come before the header, not even a comment"
+  },
+  {
+   "id": "V06",
+   "base": "A",
+   "edits": [
+    {
+     "find": "language ppl-1\n",
+     "replace": "Language ppl-1\n"
+    }
+   ],
+   "phase": "V",
+   "at": "V1",
+   "why": "Keywords are case-sensitive"
+  },
+  {
+   "id": "L01",
+   "base": "A",
+   "edits": [
+    {
+     "find": "predicate p.demo",
+     "replace": "predicate p.d\u00e9mo"
+    }
+   ],
+   "phase": "L",
+   "at": "L1",
+   "why": "A letter outside A-Z in a name"
+  },
+  {
+   "id": "L02",
+   "base": "A",
+   "edits": [
+    {
+     "find": "predicate p.demo",
+     "replace": "predicate p.demo."
+    }
+   ],
+   "phase": "L",
+   "at": "L1",
+   "why": "A name may not end in a separator"
+  },
+  {
+   "id": "L03",
+   "base": "A",
+   "edits": [
+    {
+     "find": "predicate p.demo",
+     "replace": "predicate policy"
+    }
+   ],
+   "phase": "L",
+   "at": "L8",
+   "why": "Reserved word used as an identifier"
+  },
+  {
+   "id": "L04",
+   "base": "A",
+   "edits": [
+    {
+     "find": "\"Schematic finding:",
+     "replace": "\"C:\\q Schematic finding:"
+    }
+   ],
+   "phase": "L",
+   "at": "L4",
+   "why": "Unknown escape"
+  },
+  {
+   "id": "L05",
+   "base": "A",
+   "edits": [
+    {
+     "find": "affirmed (nonclinical)\"",
+     "replace": "affirmed (nonclinical)"
+    }
+   ],
+   "phase": "L",
+   "at": "L6",
+   "why": "String not closed on its line"
+  },
+  {
+   "id": "L06",
+   "base": "A",
+   "edits": [
+    {
+     "find": "label \"Schematic finding: demonstration item affirmed (nonclinical)\"",
+     "replace": "label \u201cSchematic finding\u201d"
+    }
+   ],
+   "phase": "L",
+   "at": "L1",
+   "why": "Typographic quotation marks do not delimit a string"
+  },
+  {
+   "id": "L07",
+   "base": "A",
+   "edits": [
+    {
+     "find": "\"Schematic finding:",
+     "replace": "\"Schematic\u200b finding:"
+    }
+   ],
+   "phase": "L",
+   "at": "L3",
+   "why": "An invisible character must be written as an escape"
+  },
+  {
+   "id": "L08",
+   "base": "A",
+   "edits": [
+    {
+     "find": "\"Schematic finding:",
+     "replace": "\"\\u{D800}Schematic finding:"
+    }
+   ],
+   "phase": "L",
+   "at": "L5",
+   "why": "An escape may not name half a surrogate pair"
+  },
+  {
+   "id": "L09",
+   "base": "A",
+   "edits": [
+    {
+     "find": "holds when evidence value of q.demo",
+     "replace": "holds when evidence value of q.demo#2"
+    }
+   ],
+   "phase": "L",
+   "at": "L7",
+   "why": "A # glued to a name is refused, so it cannot silently cut an identifier"
+  },
+  {
+   "id": "L10",
+   "base": "A",
+   "edits": [
+    {
+     "find": "label \"Schematic",
+     "replace": "label\"Schematic"
+    }
+   ],
+   "phase": "L",
+   "at": "L7",
+   "why": "Two tokens need whitespace between them"
+  },
+  {
+   "id": "L11",
+   "base": "A",
+   "transform": "lone-cr",
+   "edits": [],
+   "phase": "L",
+   "at": "L2",
+   "why": "A carriage return without a line feed"
+  },
+  {
+   "id": "L12",
+   "base": "B",
+   "edits": [
+    {
+     "find": "lines 85 to 86",
+     "replace": "lines 085 to 86"
+    }
+   ],
+   "phase": "L",
+   "at": "L1",
+   "why": "A line number has no leading zero"
+  },
+  {
+   "id": "L13",
+   "base": "B",
+   "edits": [
+    {
+     "find": "lines 85 to 86",
+     "replace": "lines 85-86"
+    }
+   ],
+   "phase": "L",
+   "at": "L1",
+   "why": "No decimal, sign or range notation: only plain line numbers exist"
+  },
+  {
+   "id": "G01",
+   "base": "C",
+   "edits": [
+    {
+     "find": "  exclusions none\n",
+     "replace": ""
+    }
+   ],
+   "phase": "G",
+   "at": "exclusions",
+   "why": "Missing required member: silence never means none"
+  },
+  {
+   "id": "G02",
+   "base": "C",
+   "edits": [
+    {
+     "find": "prerequisites none",
+     "replace": "prerequisites"
+    }
+   ],
+   "phase": "G",
+   "at": "prerequisites",
+   "why": "A group with nothing after its word is neither none nor undecided"
+  },
+  {
+   "id": "G03",
+   "base": "A",
+   "edits": [
+    {
+     "find": "all(applicability, p.demo)",
+     "replace": "all()"
+    }
+   ],
+   "phase": "G",
+   "at": "condition-list",
+   "why": "all() is not a way to say always, so deleting an operand cannot widen a rule"
+  },
+  {
+   "id": "G04",
+   "base": "A",
+   "edits": [
+    {
+     "find": "all(applicability, p.demo)",
+     "replace": "all(applicability, p.demo, )"
+    }
+   ],
+   "phase": "G",
+   "at": "condition",
+   "why": "Trailing comma"
+  },
+  {
+   "id": "G05",
+   "base": "A",
+   "edits": [
+    {
+     "find": "all(applicability, p.demo)",
+     "replace": "applicability and p.demo"
+    }
+   ],
+   "phase": "G",
+   "at": "finding",
+   "why": "No infix and: grouping would need precedence"
+  },
+  {
+   "id": "G06",
+   "base": "A",
+   "edits": [
+    {
+     "find": "all(applicability, p.demo)",
+     "replace": "any(applicability, p.demo)"
+    }
+   ],
+   "phase": "G",
+   "at": "condition",
+   "why": "No any: the compiler rejects alternatives"
+  },
+  {
+   "id": "G07",
+   "base": "A",
+   "edits": [
+    {
+     "find": "all(applicability, p.demo)",
+     "replace": "not p.demo"
+    }
+   ],
+   "phase": "G",
+   "at": "condition",
+   "why": "No not"
+  },
+  {
+   "id": "G08",
+   "base": "A",
+   "edits": [
+    {
+     "find": "all(applicability, p.demo)",
+     "replace": "all(applicability p.demo)"
+    }
+   ],
+   "phase": "G",
+   "at": "condition",
+   "why": "A forgotten comma does not become a guess"
+  },
+  {
+   "id": "G09",
+   "base": "H",
+   "edits": [
+    {
+     "find": "      evidence value of q.alt\n    )\n",
+     "replace": "      evidence value of q.alt\n"
+    }
+   ],
+   "phase": "G",
+   "at": "evidence-condition",
+   "why": "Unclosed inner group"
+  },
+  {
+   "id": "G10",
+   "base": "A",
+   "edits": [
+    {
+     "find": "all(applicability, p.demo)",
+     "replace": "all(applicability, evidence value of q.demo)"
+    }
+   ],
+   "phase": "G",
+   "at": "condition",
+   "why": "evidence value of belongs in a predicate, not in a finding"
+  },
+  {
+   "id": "G11",
+   "base": "A",
+   "edits": [
+    {
+     "find": "status when all(applicability, p.demo)",
+     "replace": "status when undecided H-1 explains \"x\" end undecided"
+    }
+   ],
+   "phase": "G",
+   "at": "condition",
+   "why": "A hole cannot be a finding status"
+  },
+  {
+   "id": "G12",
+   "base": "E",
+   "edits": [
+    {
+     "find": "prerequisites undecided H-EDU-PREREQUISITES",
+     "replace": "prerequisites every one of undecided H-EDU-PREREQUISITES"
+    }
+   ],
+   "phase": "G",
+   "at": "condition-list",
+   "why": "A hole cannot replace one member of a group"
+  },
+  {
+   "id": "G13",
+   "base": "A",
+   "edits": [
+    {
+     "find": "holds when evidence value of q.demo",
+     "replace": "holds when undecided H-1 explains \"x\" end undecided"
+    }
+   ],
+   "phase": "G",
+   "at": "evidence-condition",
+   "why": "A hole cannot be a predicate condition (only the program scope)"
+  },
+  {
+   "id": "G14",
+   "base": "B",
+   "edits": [
+    {
+     "find": "urgency undecided H-URGENCY",
+     "replace": "urgency \"immediate\""
+    }
+   ],
+   "phase": "G",
+   "at": "hole",
+   "why": "Urgency has no values, only a hole"
+  },
+  {
+   "id": "G15",
+   "base": "I",
+   "edits": [
+    {
+     "find": "    undecided cites src",
+     "replace": "    cites src"
+    }
+   ],
+   "phase": "G",
+   "at": "hole",
+   "why": "The citation of the declaration, written inside the hole"
+  },
+  {
+   "id": "G16",
+   "base": "I",
+   "edits": [
+    {
+     "find": "    undecided cites src.gerd.l85-86\n  end undecided\n",
+     "replace": "  end undecided\n  undecided cites src.gerd.l85-86\n"
+    }
+   ],
+   "phase": "G",
+   "at": "program-scope",
+   "why": "The citation of the hole, moved outside it"
+  },
+  {
+   "id": "G17",
+   "base": "B",
+   "edits": [
+    {
+     "find": "  cites src.gerd.l85-86\nend predicate\n",
+     "replace": "end predicate\ncites src.gerd.l85-86\n"
+    }
+   ],
+   "phase": "G",
+   "at": "program",
+   "why": "A citation between declarations has no owner"
+  },
+  {
+   "id": "G18",
+   "base": "C",
+   "edits": [
+    {
+     "find": "    action cites src",
+     "replace": "    cites src"
+    }
+   ],
+   "phase": "G",
+   "at": "action",
+   "why": "The citation of the recommendation, written inside the action"
+  },
+  {
+   "id": "G19",
+   "base": "A",
+   "edits": [
+    {
+     "find": "end finding",
+     "replace": "end predicate"
+    }
+   ],
+   "phase": "G",
+   "at": "finding",
+   "why": "A block closed with the wrong word"
+  },
+  {
+   "id": "G20",
+   "base": "A",
+   "edits": [
+    {
+     "find": "\nend finding\n",
+     "replace": "\n"
+    }
+   ],
+   "phase": "G",
+   "at": "finding",
+   "why": "A block never closed"
+  },
+  {
+   "id": "G21",
+   "base": "C",
+   "edits": [
+    {
+     "find": "action Education",
+     "replace": "action Medication"
+    }
+   ],
+   "phase": "G",
+   "at": "action",
+   "why": "An action kind outside the profile"
+  },
+  {
+   "id": "G22",
+   "base": "A",
+   "edits": [
+    {
+     "find": "finding f.demo",
+     "replace": "choice c.demo"
+    }
+   ],
+   "phase": "G",
+   "at": "program",
+   "why": "An unsupported declaration kind"
+  },
+  {
+   "id": "G23",
+   "base": "A",
+   "edits": [
+    {
+     "find": "    assertion kind is",
+     "replace": "    within 14 days\n    assertion kind is"
+    }
+   ],
+   "phase": "G",
+   "at": "admission",
+   "why": "No time window: the compiler has no clock"
+  },
+  {
+   "id": "G24",
+   "base": "A",
+   "edits": [
+    {
+     "find": "    same encounter as this evaluation\n",
+     "replace": ""
+    }
+   ],
+   "phase": "G",
+   "at": "encounter-rule",
+   "why": "Leaving out the encounter rule does not mean any encounter"
+  },
+  {
+   "id": "G25",
+   "base": "A",
+   "edits": [
+    {
+     "find": "refutes when assertion is Denied",
+     "replace": "refutes otherwise"
+    }
+   ],
+   "phase": "G",
+   "at": "contract",
+   "why": "Refuting is never the leftover of establishing"
+  },
+  {
+   "id": "G26",
+   "base": "F",
+   "edits": [
+    {
+     "find": "prerequisites every one of p.alt",
+     "replace": "prerequisites any one of p.alt"
+    }
+   ],
+   "phase": "G",
+   "at": "prerequisites",
+   "why": "Prerequisites cannot be alternatives"
+  },
+  {
+   "id": "G27",
+   "base": "C",
+   "edits": [
+    {
+     "find": "answer denied means Denied",
+     "replace": "answer denied means Indeterminate"
+    }
+   ],
+   "phase": "G",
+   "at": "assessment",
+   "why": "Answer meanings are fixed"
+  },
+  {
+   "id": "G28",
+   "base": "C",
+   "edits": [
+    {
+     "find": "    answer type ReportedAssertion\n",
+     "replace": ""
+    }
+   ],
+   "phase": "G",
+   "at": "assessment",
+   "why": "Missing required member of an assessment"
+  },
+  {
+   "id": "G29",
+   "base": "B",
+   "edits": [
+    {
+     "find": "  cites src.gerd.l85-86\nend evidence query",
+     "replace": "  provider assessment\n    prompt \"x\"\n    answer type ReportedAssertion\n    answer affirmed means Affirmed\n    answer denied means Denied\n  end provider assessment\nend evidence query"
+    }
+   ],
+   "phase": "G",
+   "at": "evidence-query",
+   "why": "An assessment needs an authored contract, not a hole"
+  },
+  {
+   "id": "G30",
+   "base": "A",
+   "edits": [
+    {
+     "find": "program scope applicability\n  holds when always\n  rationale\n    \"Schematic assumption, written explicitly: unconditional scope (the empty conjunction \"\n    + \"is True). Not a clinical applicability rule.\"\nend program scope\n",
+     "replace": ""
+    }
+   ],
+   "phase": "G",
+   "at": "program-scope",
+   "why": "No program scope: silence is not everyone"
+  },
+  {
+   "id": "G31",
+   "base": "A",
+   "edits": [
+    {
+     "find": "demo-model/DemoAssessment@0.1",
+     "replace": "demo-model/LabResult@0.1"
+    }
+   ],
+   "phase": "G",
+   "at": "contract",
+   "why": "A record model the profile does not have"
+  },
+  {
+   "id": "G32",
+   "base": "A",
+   "edits": [
+    {
+     "find": "  label \"Schematic",
+     "replace": "  exclusions none\n  label \"Schematic"
+    }
+   ],
+   "phase": "G",
+   "at": "finding",
+   "why": "A clause of another declaration kind"
+  },
+  {
+   "id": "G33",
+   "base": "A",
+   "edits": [
+    {
+     "find": "  label \"Schematic finding: demonstration item affirmed (nonclinical)\"\n",
+     "replace": "  label \"one\"\n  label \"two\"\n"
+    }
+   ],
+   "phase": "G",
+   "at": "finding",
+   "why": "The same clause twice"
+  },
+  {
+   "id": "G34",
+   "base": "E",
+   "edits": [
+    {
+     "find": "  prerequisites undecided H-EDU-PREREQUISITES\n    explains\n",
+     "replace": "  prerequisites undecided H-EDU-PREREQUISITES\n"
+    }
+   ],
+   "phase": "G",
+   "at": "hole",
+   "why": "A hole must say what is undecided"
+  },
+  {
+   "id": "G35",
+   "base": "B",
+   "edits": [
+    {
+     "find": "holds when undecided H-SCOPE",
+     "replace": "holds when undecided H-SCOPE contract"
+    }
+   ],
+   "phase": "G",
+   "at": "hole",
+   "why": "The type is fixed by the position and is not written"
+  },
+  {
+   "id": "G36",
+   "base": "A",
+   "edits": [
+    {
+     "find": "ClinicianDocumented, PatientReport",
+     "replace": "ClinicianDocumented, FamilyReport"
+    }
+   ],
+   "phase": "G",
+   "at": "kind",
+   "why": "An assertion kind the record model does not have"
+  },
+  {
+   "id": "G37",
+   "base": "C",
+   "edits": [
+    {
+     "find": "  review clinician_required\n",
+     "replace": ""
+    }
+   ],
+   "phase": "G",
+   "at": "recommendation",
+   "why": "Missing required review"
+  },
+  {
+   "id": "N01",
+   "base": "A",
+   "edits": [
+    {
+     "find": "status when all(applicability, p.demo)",
+     "replace": "status when all(all(all(all(all(all(all(all(all(all(all(all(all(all(all(all(all(p.demo)))))))))))))))))"
+    }
+   ],
+   "phase": "N",
+   "at": "N1",
+   "why": "Seventeen nested all groups"
+  },
+  {
+   "id": "N02",
+   "base": "A",
+   "edits": [
+    {
+     "find": "program scope applicability",
+     "replace": "value set demo-vs/item-x@1\n covers no code systems\n contains no codes\nend value set\nprogram scope applicability"
+    }
+   ],
+   "phase": "N",
+   "at": "N2",
+   "why": "Two value sets with one ID"
+  },
+  {
+   "id": "N03",
+   "base": "B",
+   "edits": [
+    {
+     "find": "  quote line 86",
+     "replace": "  quote line 85"
+    }
+   ],
+   "phase": "N",
+   "at": "N3",
+   "why": "One source line quoted twice"
+  },
+  {
+   "id": "C01",
+   "base": "A",
+   "edits": [
+    {
+     "find": "all(applicability, p.demo)",
+     "replace": "all(applicability, p.dmeo)"
+    }
+   ],
+   "phase": "C",
+   "at": "derivable",
+   "patch": [
+    [
+     "/nodes/2/status/all/1/ref",
+     "p.dmeo"
+    ]
+   ],
+   "codes": [
+    "UNDEFINED_REFERENCE"
+   ],
+   "why": "A name nobody declared"
+  },
+  {
+   "id": "C02",
+   "base": "A",
+   "edits": [
+    {
+     "find": "all(applicability, p.demo)",
+     "replace": "all(applicability, ctx.episode)"
+    }
+   ],
+   "phase": "C",
+   "at": "derivable",
+   "patch": [
+    [
+     "/nodes/2/status/all/1/ref",
+     "ctx.episode"
+    ]
+   ],
+   "codes": [
+    "UNSUPPORTED_CONTEXT_REFERENCE"
+   ],
+   "why": "The reserved ctx. prefix in an expression"
+  },
+  {
+   "id": "C03",
+   "base": "A",
+   "edits": [
+    {
+     "find": "finding f.demo",
+     "replace": "finding ctx.demo"
+    }
+   ],
+   "phase": "C",
+   "at": "derivable",
+   "patch": [
+    [
+     "/nodes/2/id",
+     "ctx.demo"
+    ]
+   ],
+   "codes": [
+    "INVALID_DECLARATION_ID"
+   ],
+   "why": "The reserved ctx. prefix as a declared ID"
+  },
+  {
+   "id": "C04",
+   "base": "F",
+   "edits": [
+    {
+     "find": "predicate p.alt",
+     "replace": "predicate p.demo"
+    },
+    {
+     "find": "all(applicability, p.demo, p.alt)",
+     "replace": "all(applicability, p.demo)"
+    },
+    {
+     "find": "prerequisites every one of p.alt",
+     "replace": "prerequisites none"
+    }
+   ],
+   "phase": "C",
+   "at": "derivable",
+   "patch": [
+    [
+     "/nodes/3/id",
+     "p.demo"
+    ],
+    [
+     "/nodes/4/status/all",
+     [
+      {
+       "ref": "applicability"
+      },
+      {
+       "ref": "p.demo"
+      }
+     ]
+    ],
+    [
+     "/nodes/5/prerequisites",
+     []
+    ]
+   ],
+   "codes": [
+    "INVALID_DECLARATION_ID",
+    "INVALID_DECLARATION_ID"
+   ],
+   "why": "Two declarations with one ID"
+  },
+  {
+   "id": "C05",
+   "base": "A",
+   "edits": [
+    {
+     "find": "all(applicability, p.demo)",
+     "replace": "all(applicability, q.demo)"
+    }
+   ],
+   "phase": "C",
+   "at": "derivable",
+   "patch": [
+    [
+     "/nodes/2/status/all/1/ref",
+     "q.demo"
+    ]
+   ],
+   "codes": [
+    "TYPE_MISMATCH"
+   ],
+   "why": "A query used as if it were a decision"
+  },
+  {
+   "id": "C06",
+   "base": "F",
+   "edits": [
+    {
+     "find": "prerequisites every one of p.alt",
+     "replace": "prerequisites every one of f.demo"
+    }
+   ],
+   "phase": "C",
+   "at": "derivable",
+   "patch": [
+    [
+     "/nodes/5/prerequisites/0/ref",
+     "f.demo"
+    ]
+   ],
+   "codes": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "why": "A recommendation cannot depend on a finding"
+  },
+  {
+   "id": "C07",
+   "base": "A",
+   "edits": [
+    {
+     "find": "refutes when assertion is Denied",
+     "replace": "refutes when assertion is Affirmed"
+    }
+   ],
+   "phase": "C",
+   "at": "derivable",
+   "patch": [
+    [
+     "/nodes/0/contract/refutes/eq/1/enum",
+     "AssertionValue.Affirmed"
+    ]
+   ],
+   "codes": [
+    "EXCLUSIVE_BRANCH_OVERLAP"
+   ],
+   "why": "One value both establishes and refutes"
+  },
+  {
+   "id": "C08",
+   "base": "F",
+   "edits": [
+    {
+     "find": "holds when evidence value of q.demo",
+     "replace": "holds when p.alt"
+    },
+    {
+     "find": "holds when evidence value of q.alt",
+     "replace": "holds when p.demo"
+    }
+   ],
+   "phase": "C",
+   "at": "derivable",
+   "patch": [
+    [
+     "/nodes/2/expr",
+     {
+      "ref": "p.alt"
+     }
+    ],
+    [
+     "/nodes/3/expr",
+     {
+      "ref": "p.demo"
+     }
+    ]
+   ],
+   "codes": [
+    "CYCLIC_EXECUTION_DEPENDENCY"
+   ],
+   "why": "Two predicates that read each other"
+  },
+  {
+   "id": "C09",
+   "base": "B",
+   "edits": [
+    {
+     "find": "  cites src.gerd.l85-86\nend predicate",
+     "replace": "  cites src.gerd.l85-87\nend predicate"
+    }
+   ],
+   "phase": "C",
+   "at": "derivable",
+   "patch": [
+    [
+     "/nodes/1/cites/0",
+     "src.gerd.l85-87"
+    ]
+   ],
+   "codes": [
+    "UNDEFINED_REFERENCE"
+   ],
+   "why": "A citation of an undeclared reference"
+  },
+  {
+   "id": "C10",
+   "base": "C",
+   "edits": [
+    {
+     "find": "one of ClinicianDocumented",
+     "replace": "one of PatientReport"
+    }
+   ],
+   "phase": "C",
+   "at": "derivable",
+   "patch": [
+    [
+     "/nodes/0/contract/admissible/assertionKind/in/0",
+     "PatientReport"
+    ]
+   ],
+   "codes": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "why": "An assessment whose query does not admit clinician documentation"
+  },
+  {
+   "id": "C11",
+   "base": "A",
+   "edits": [
+    {
+     "find": "sources \"s1\", \"s2\"",
+     "replace": "sources \"s1\", \"s1\""
+    }
+   ],
+   "phase": "C",
+   "at": "derivable",
+   "patch": [
+    [
+     "/nodes/0/contract/retrieve/sources/1",
+     "s1"
+    ]
+   ],
+   "codes": [
+    "SOURCE_INVALID"
+   ],
+   "why": "A source listed twice"
+  },
+  {
+   "id": "C12",
+   "base": "B",
+   "edits": [
+    {
+     "find": "lines 85 to 86",
+     "replace": "lines 86 to 85"
+    }
+   ],
+   "phase": "C",
+   "at": "derivable",
+   "patch": [
+    [
+     "/references/0/lines",
+     [
+      86,
+      85
+     ]
+    ]
+   ],
+   "codes": [
+    "SOURCE_INVALID"
+   ],
+   "why": "A line range that runs backwards"
+  },
+  {
+   "id": "C13",
+   "base": "A",
+   "edits": [
+    {
+     "find": "concept in value set demo-vs/item-x@1",
+     "replace": "concept in value set demo-vs/item-y@1"
+    }
+   ],
+   "phase": "C",
+   "at": "derivable",
+   "patch": [
+    [
+     "/nodes/0/contract/retrieve/valueSet",
+     "demo-vs/item-y@1"
+    ]
+   ],
+   "codes": [
+    "UNDEFINED_REFERENCE"
+   ],
+   "why": "A query that names no declared value set"
+  },
+  {
+   "id": "C14",
+   "base": "G",
+   "edits": [],
+   "phase": "C",
+   "at": "derivable",
+   "patch": [],
+   "codes": [
+    "UNRESOLVED_AUTHORING_HOLE"
+   ],
+   "why": "Finished text around an unfinished criterion: normal compilation refuses the hole"
+  }
+ ],
+ "compiler": [
+  {
+   "id": "K01",
+   "base": "F",
+   "patch": [
+    [
+     "/nodes/5/exclusions",
+     "__remove__"
+    ]
+   ],
+   "normal": [
+    "SOURCE_INVALID"
+   ],
+   "preview": [
+    "SOURCE_INVALID"
+   ],
+   "why": "Omitted group"
+  },
+  {
+   "id": "K02",
+   "base": "F",
+   "patch": [
+    [
+     "/nodes/5/exclusions",
+     []
+    ]
+   ],
+   "normal": "ok",
+   "preview": "ok",
+   "why": "Explicitly empty group"
+  },
+  {
+   "id": "K03",
+   "base": "F",
+   "patch": [
+    [
+     "/nodes/5/exclusions",
+     {
+      "hole": {
+       "id": "H-X",
+       "type": "Decision",
+       "explains": "Not decided."
+      }
+     }
+    ]
+   ],
+   "normal": [
+    "UNRESOLVED_AUTHORING_HOLE"
+   ],
+   "preview": "ok",
+   "why": "Unfinished group"
+  },
+  {
+   "id": "K04",
+   "base": "F",
+   "patch": [
+    [
+     "/nodes/5/exclusions",
+     null
+    ]
+   ],
+   "normal": [
+    "SOURCE_INVALID"
+   ],
+   "preview": [
+    "SOURCE_INVALID"
+   ],
+   "why": "A null group"
+  },
+  {
+   "id": "K05",
+   "base": "F",
+   "patch": [
+    [
+     "/nodes/5/exclusions",
+     [
+      {
+       "hole": {
+        "id": "H-X",
+        "type": "Decision",
+        "explains": "Not decided."
+       }
+      }
+     ]
+    ]
+   ],
+   "normal": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "preview": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "why": "A hole as one member of a group"
+  },
+  {
+   "id": "K06",
+   "base": "A",
+   "patch": [
+    [
+     "/applicability/expr",
+     "__remove__"
+    ]
+   ],
+   "normal": [
+    "SOURCE_INVALID"
+   ],
+   "preview": [
+    "SOURCE_INVALID"
+   ],
+   "why": "Omitted program scope condition"
+  },
+  {
+   "id": "K07",
+   "base": "A",
+   "patch": [
+    [
+     "/nodes/2/status",
+     {
+      "all": [
+       {
+        "ref": "p.demo"
+       }
+      ]
+     }
+    ]
+   ],
+   "normal": "ok",
+   "preview": "ok",
+   "why": "all with one operand"
+  },
+  {
+   "id": "K08",
+   "base": "A",
+   "patch": [
+    [
+     "/nodes/0/contract/admissible/assertionKind",
+     {
+      "in": []
+     }
+    ]
+   ],
+   "normal": "ok",
+   "preview": "ok",
+   "why": "No assertion kind admitted"
+  },
+  {
+   "id": "K09",
+   "base": "A",
+   "patch": [
+    [
+     "/valueSets/demo-vs~1item-x@1",
+     {
+      "expansion": [],
+      "coveredSystems": []
+     }
+    ]
+   ],
+   "normal": "ok",
+   "preview": "ok",
+   "why": "Empty value set"
+  },
+  {
+   "id": "K10",
+   "base": "A",
+   "patch": [
+    [
+     "/nodes/0/contract/admissible/assertionKind",
+     {
+      "in": [
+       "PatientReport",
+       "PatientReport"
+      ]
+     }
+    ]
+   ],
+   "normal": "ok",
+   "preview": "ok",
+   "why": "The same kind twice"
+  },
+  {
+   "id": "K11",
+   "base": "A",
+   "patch": [
+    [
+     "/nodes/2/cites",
+     []
+    ]
+   ],
+   "normal": "ok",
+   "preview": "ok",
+   "why": "Empty citation list"
+  },
+  {
+   "id": "K12",
+   "base": "A",
+   "patch": [
+    [
+     "/references",
+     []
+    ]
+   ],
+   "normal": "ok",
+   "preview": "ok",
+   "why": "Empty reference list"
+  },
+  {
+   "id": "K13",
+   "base": "A",
+   "patch": [
+    [
+     "/nodes/0/contract/obligations",
+     [
+      {
+       "disjoint": [
+        "refutes",
+        "establishes"
+       ]
+      },
+      {
+       "disjoint": [
+        "establishes",
+        "refutes"
+       ]
+      }
+     ]
+    ]
+   ],
+   "normal": "ok",
+   "preview": "ok",
+   "why": "Obligation reversed and repeated"
+  },
+  {
+   "id": "K14",
+   "base": "A",
+   "patch": [
+    [
+     "/nodes/0/contract/retrieve/sources",
+     []
+    ]
+   ],
+   "normal": [
+    "SOURCE_INVALID"
+   ],
+   "preview": [
+    "SOURCE_INVALID"
+   ],
+   "why": "No sources"
+  },
+  {
+   "id": "K15",
+   "base": "A",
+   "patch": [
+    [
+     "/nodes/2/id",
+     "f demo \u00e9"
+    ]
+   ],
+   "normal": "ok",
+   "preview": "ok",
+   "why": "An ID with spaces and an accented letter"
+  },
+  {
+   "id": "K16",
+   "base": "B",
+   "patch": [
+    [
+     "/applicability/expr/hole/id",
+     "p.alarm"
+    ],
+    [
+     "/nodes/0/contract/hole/id",
+     "ctx.x"
+    ]
+   ],
+   "normal": [
+    "UNRESOLVED_AUTHORING_HOLE",
+    "UNRESOLVED_AUTHORING_HOLE",
+    "UNRESOLVED_AUTHORING_HOLE"
+   ],
+   "preview": "ok",
+   "why": "A hole ID equal to a declaration ID, and one starting with ctx."
+  },
+  {
+   "id": "K17",
+   "base": "A",
+   "patch": [
+    [
+     "/package/id",
+     "ctx.demo"
+    ]
+   ],
+   "normal": "ok",
+   "preview": "ok",
+   "why": "A package ID starting with ctx."
+  },
+  {
+   "id": "K18",
+   "base": "A",
+   "patch": [
+    [
+     "/package/nonclinical",
+     false
+    ],
+    [
+     "/nodes/2/label",
+     ""
+    ],
+    [
+     "/package/state",
+     ""
+    ]
+   ],
+   "normal": "ok",
+   "preview": "ok",
+   "why": "nonclinical false; empty label and state"
+  },
+  {
+   "id": "K19",
+   "base": "A",
+   "patch": [
+    [
+     "/nodes",
+     []
+    ]
+   ],
+   "normal": "ok",
+   "preview": "ok",
+   "why": "No declarations after the program scope"
+  },
+  {
+   "id": "K20",
+   "base": "B",
+   "patch": [
+    [
+     "/applicability/expr/hole/type",
+     "UrgencyRequirement"
+    ]
+   ],
+   "normal": [
+    "TYPE_MISMATCH"
+   ],
+   "preview": [
+    "TYPE_MISMATCH"
+   ],
+   "why": "A hole type that differs from its position"
+  },
+  {
+   "id": "K21",
+   "base": "A",
+   "patch": [
+    [
+     "/nodes/2/label",
+     "\ud800"
+    ]
+   ],
+   "normal": "ok",
+   "preview": "ok",
+   "why": "A label with half a surrogate pair"
+  },
+  {
+   "id": "K22",
+   "base": "B",
+   "patch": [
+    [
+     "/references/0/quote",
+     {}
+    ]
+   ],
+   "normal": [
+    "UNRESOLVED_AUTHORING_HOLE",
+    "UNRESOLVED_AUTHORING_HOLE",
+    "UNRESOLVED_AUTHORING_HOLE"
+   ],
+   "preview": "ok",
+   "why": "A reference with no quoted line"
+  },
+  {
+   "id": "K23",
+   "base": "B",
+   "patch": [
+    [
+     "/nodes/0/assessment",
+     {
+      "prompt": "x",
+      "answerType": "ReportedAssertion",
+      "answers": {
+       "affirmed": {
+        "enum": "AssertionValue.Affirmed"
+       },
+       "denied": {
+        "enum": "AssertionValue.Denied"
+       }
+      }
+     }
+    ]
+   ],
+   "normal": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "preview": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "why": "An assessment on a query whose whole contract is a hole"
+  },
+  {
+   "id": "K24",
+   "base": "A",
+   "patch": [
+    [
+     "/nodes/0/contract/establishes/eq/1/enum",
+     "AssertionValue.Indeterminate"
+    ]
+   ],
+   "normal": "ok",
+   "preview": "ok",
+   "why": "Indeterminate as a criterion"
+  },
+  {
+   "id": "U01",
+   "base": "A",
+   "patch": [
+    [
+     "/nodes/2/status",
+     {
+      "any": [
+       {
+        "ref": "p.demo"
+       }
+      ]
+     }
+    ]
+   ],
+   "normal": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "preview": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "why": "any"
+  },
+  {
+   "id": "U02",
+   "base": "A",
+   "patch": [
+    [
+     "/nodes/2/status",
+     {
+      "not": {
+       "ref": "p.demo"
+      }
+     }
+    ]
+   ],
+   "normal": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "preview": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "why": "not"
+  },
+  {
+   "id": "U03",
+   "base": "A",
+   "patch": [
+    [
+     "/nodes/2/status",
+     {
+      "call": "x"
+     }
+    ]
+   ],
+   "normal": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "preview": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "why": "call"
+  },
+  {
+   "id": "U04",
+   "base": "A",
+   "patch": [
+    [
+     "/nodes/2/status",
+     {
+      "eq": []
+     }
+    ]
+   ],
+   "normal": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "preview": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "why": "eq as a program expression"
+  },
+  {
+   "id": "U05",
+   "base": "A",
+   "patch": [
+    [
+     "/nodes/2/status",
+     {
+      "in": []
+     }
+    ]
+   ],
+   "normal": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "preview": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "why": "in as a program expression"
+  },
+  {
+   "id": "U06",
+   "base": "A",
+   "patch": [
+    [
+     "/nodes/2/status",
+     {
+      "field": [
+       "c",
+       "x"
+      ]
+     }
+    ]
+   ],
+   "normal": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "preview": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "why": "field as a program expression"
+  },
+  {
+   "id": "U07",
+   "base": "A",
+   "patch": [
+    [
+     "/nodes/2/status",
+     {
+      "enum": "AssertionValue.Affirmed"
+     }
+    ]
+   ],
+   "normal": [
+    "TYPE_MISMATCH"
+   ],
+   "preview": [
+    "TYPE_MISMATCH"
+   ],
+   "why": "enum as a program expression"
+  },
+  {
+   "id": "U08",
+   "base": "A",
+   "patch": [
+    [
+     "/nodes/2/kind",
+     "DerivedValue"
+    ]
+   ],
+   "normal": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "preview": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "why": "declaration kind DerivedValue"
+  },
+  {
+   "id": "U09",
+   "base": "A",
+   "patch": [
+    [
+     "/nodes/2/kind",
+     "Choice"
+    ]
+   ],
+   "normal": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "preview": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "why": "declaration kind Choice"
+  },
+  {
+   "id": "U10",
+   "base": "A",
+   "patch": [
+    [
+     "/nodes/2/kind",
+     "Need"
+    ]
+   ],
+   "normal": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "preview": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "why": "declaration kind Need"
+  },
+  {
+   "id": "U11",
+   "base": "A",
+   "patch": [
+    [
+     "/nodes/2/kind",
+     "Group"
+    ]
+   ],
+   "normal": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "preview": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "why": "declaration kind Group"
+  },
+  {
+   "id": "U12",
+   "base": "C",
+   "patch": [
+    [
+     "/nodes/2/action/kind",
+     "Medication"
+    ]
+   ],
+   "normal": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "preview": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "why": "another action kind"
+  },
+  {
+   "id": "U13",
+   "base": "A",
+   "patch": [
+    [
+     "/nodes/2/urgency",
+     "immediate"
+    ]
+   ],
+   "normal": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "preview": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "why": "an urgency value"
+  },
+  {
+   "id": "U14",
+   "base": "C",
+   "patch": [
+    [
+     "/nodes/2/safety/policy",
+     "checks@1"
+    ]
+   ],
+   "normal": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "preview": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "why": "another safety policy"
+  },
+  {
+   "id": "U15",
+   "base": "C",
+   "patch": [
+    [
+     "/nodes/2/review",
+     "none"
+    ]
+   ],
+   "normal": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "preview": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "why": "another review requirement"
+  },
+  {
+   "id": "U16",
+   "base": "A",
+   "patch": [
+    [
+     "/nodes/0/contract/policy",
+     "latest-v0"
+    ]
+   ],
+   "normal": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "preview": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "why": "another evidence policy"
+  },
+  {
+   "id": "U17",
+   "base": "A",
+   "patch": [
+    [
+     "/nodes/0/contract/retrieve/type",
+     "demo-model/LabResult@0.1"
+    ]
+   ],
+   "normal": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "preview": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "why": "another record model"
+  },
+  {
+   "id": "U18",
+   "base": "A",
+   "patch": [
+    [
+     "/nodes/0/contract/corrections/authority",
+     "x@1"
+    ]
+   ],
+   "normal": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "preview": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "why": "another correction authority"
+  },
+  {
+   "id": "U19",
+   "base": "A",
+   "patch": [
+    [
+     "/nodes/0/contract/admissible/recency",
+     {
+      "days": 14
+     }
+    ]
+   ],
+   "normal": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "preview": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "why": "another admissibility rule"
+  },
+  {
+   "id": "U20",
+   "base": "A",
+   "patch": [
+    [
+     "/nodes/0/contract/admissible/episode",
+     {
+      "anyInEpisode": true
+     }
+    ]
+   ],
+   "normal": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "preview": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "why": "another episode rule"
+  },
+  {
+   "id": "U21",
+   "base": "A",
+   "patch": [
+    [
+     "/nodes/0/contract/establishes",
+     {
+      "eq": [
+       {
+        "field": [
+         "c",
+         "author"
+        ]
+       },
+       {
+        "enum": "AssertionValue.Affirmed"
+       }
+      ]
+     }
+    ]
+   ],
+   "normal": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "preview": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "why": "a criterion on another field"
+  },
+  {
+   "id": "U22",
+   "base": "A",
+   "patch": [
+    [
+     "/nodes/0/contract/obligations",
+     [
+      {
+       "covers": [
+        "establishes"
+       ]
+      }
+     ]
+    ]
+   ],
+   "normal": [
+    "UNSUPPORTED_CONSTRUCT",
+    "SOURCE_INVALID"
+   ],
+   "preview": [
+    "UNSUPPORTED_CONSTRUCT",
+    "SOURCE_INVALID"
+   ],
+   "why": "another obligation"
+  },
+  {
+   "id": "U23",
+   "base": "A",
+   "patch": [
+    [
+     "/nodes/0/output",
+     "Evidence<Quantity>"
+    ]
+   ],
+   "normal": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "preview": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "why": "another result type"
+  },
+  {
+   "id": "U24",
+   "base": "A",
+   "patch": [
+    [
+     "/nodes/0/subject",
+     "household"
+    ]
+   ],
+   "normal": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "preview": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "why": "another subject"
+  },
+  {
+   "id": "U25",
+   "base": "C",
+   "patch": [
+    [
+     "/nodes/0/assessment/answerType",
+     "YesNo"
+    ]
+   ],
+   "normal": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "preview": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "why": "another answer type"
+  },
+  {
+   "id": "U26",
+   "base": "C",
+   "patch": [
+    [
+     "/nodes/0/assessment/answers/denied/enum",
+     "AssertionValue.Indeterminate"
+    ]
+   ],
+   "normal": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "preview": [
+    "UNSUPPORTED_CONSTRUCT"
+   ],
+   "why": "another answer meaning"
+  }
+ ]
+}

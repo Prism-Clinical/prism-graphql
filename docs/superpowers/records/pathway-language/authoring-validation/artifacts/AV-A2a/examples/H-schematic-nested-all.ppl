@@ -1,0 +1,99 @@
+language ppl-1
+capabilities ppl-core-v0
+# Proposed syntax (AV-A2a, D-AV-02), not approved. No PPL parser exists; nothing has compiled this text.
+# JSON counterpart: ../../AV-A1/examples/H-schematic-nested-all.json
+source status
+  "AV-A1 NONCLINICAL SCHEMATIC DERIVATION, for construct coverage only. Example F with "
+  + "one change: predicate p.alt also reads predicate p.demo, through a nested all. It "
+  + "encodes no clinical meaning and must not be used for patient care."
+
+package schematic.av-a1.nested-all
+  state "Draft"
+  nonclinical yes
+end package
+
+value set demo-vs/item-x@1
+  covers code systems "demo-cs"
+  contains codes "item-x" from "demo-cs"
+end value set
+
+program scope applicability
+  holds when always
+  rationale
+    "Schematic assumption, written explicitly: unconditional scope (the empty conjunction "
+    + "is True). Not a clinical applicability rule."
+end program scope
+
+evidence query q.demo
+  subject patient
+  result yes, no or unresolved
+  records demo-model/DemoAssessment@0.1
+  sources "s1", "s2"
+  concept in value set demo-vs/item-x@1
+  corrections by demo-policy/same-source-amend@1
+  admit records only when
+    same episode as this evaluation
+    same encounter as this evaluation
+    assertion kind is one of ClinicianDocumented, PatientReport
+  end admit
+  policy explicit-assertion-v0
+  establishes when assertion is Affirmed
+  refutes when assertion is Denied
+  establishes and refutes must not overlap
+  rationale
+    "The contract of conformance/explicit-assertion-v0/query/q.demo.json, verbatim: "
+    + "fictional DemoAssessment records, value set demo-vs/item-x@1, policy "
+    + "explicit-assertion-v0, establishes = assertion == Affirmed, refutes = assertion == "
+    + "Denied."
+end evidence query
+
+evidence query q.alt
+  subject patient
+  result yes, no or unresolved
+  records demo-model/DemoAssessment@0.1
+  sources "s1"
+  concept in value set demo-vs/item-x@1
+  corrections by demo-policy/same-source-amend@1
+  admit records only when
+    same episode as this evaluation
+    same encounter as this evaluation
+    assertion kind is one of ClinicianDocumented
+  end admit
+  policy explicit-assertion-v0
+  establishes when assertion is Affirmed
+  refutes when assertion is Denied
+  establishes and refutes must not overlap
+  rationale
+    "Schematic second query (nonclinical): the q.demo contract with sources [s1] only and "
+    + "assertionKind in [ClinicianDocumented] only; same value-set pin, correction authority "
+    + "and criteria."
+end evidence query
+
+predicate p.demo
+  holds when evidence value of q.demo
+end predicate
+
+predicate p.alt
+  holds when all(
+    p.demo,
+    all(
+      evidence value of q.alt
+    )
+  )
+end predicate
+
+finding f.demo
+  status when all(applicability, p.demo, p.alt)
+  label "Schematic finding: demonstration item affirmed (nonclinical)"
+end finding
+
+recommendation r.demo
+  action Education
+    text "Synthetic education action: NOT clinical advice"
+  end action
+  indicated in program scope when always
+  prerequisites every one of p.alt
+  exclusions any one of p.demo
+  safety policy nonclinical-no-safety-checks@0
+  review clinician_required
+end recommendation
