@@ -63,6 +63,9 @@ XD_IDENTITY = ["From part", "Kind", "Source lines", "Anchor condition", "Cited l
 KIND_STATUS = {"relation": {"open", "recorded", "unsupported", "reading-dependent", "defect"},
                "forward-citation": {"open", "citation-verified", "defect"}}
 XD_STATUS = set().union(*KIND_STATUS.values())
+# repair 7 (D-K1b-3): canonical positive ASCII decimal suffix, 01-09 then 10 upward, one spelling per number,
+# no ceiling; [0-9] (never \d) so non-ASCII digits are rejected; the part letter must match From part
+XD_ID = re.compile(r"XD-7([a-e])-(?:0[1-9]|[1-9][0-9]+)")
 CHANGE_COLS = ["Change", "XD", "Record", "Field", "Added value"]
 UPDATE_COLS = ["Change", "Record", "Relation", "Old target", "New target"]
 DOC_SCHEMA, DOC_PROTOCOL = "k1-records/3", "PROTOCOL.md r3"     # document identity of the cumulative K1b.7 file
@@ -964,7 +967,8 @@ def hdp_context(v, submitting=None):
     recorded = {}
     for xid, (p, row) in current.items():
         kind, status = row["Kind"], row["Status"]
-        if not re.fullmatch(r"XD-7[a-e]-\d{2}", xid) or row["From part"] != "K1b." + xid[3:5]:
+        m = XD_ID.fullmatch(xid)
+        if not m or row["From part"] != "K1b.7" + m.group(1):
             E.append(f"xd: {xid} has a malformed id or originating part {row['From part']!r}")
         if kind not in KIND_STATUS:
             E.append(f"xd: {xid} kind {kind!r} not in {sorted(KIND_STATUS)}")
@@ -2806,7 +2810,7 @@ def repair4_controls():
     return C
 
 
-def run_repair4(C):
+def run_repair4(C, label="repair4"):
     ok = True
     for name, st, rvs, ex, err, nxt, part, perr, extent in C:
         def f(st=st, rvs=rvs, ex=ex, err=err, nxt=nxt, part=part, extent=extent):
@@ -2818,7 +2822,7 @@ def run_repair4(C):
                     good, det = g2, f"{det}; {d2}"
                 return good, det
             return in_fixture_with(st, rvs, ex, inside)
-        ok &= run_control(f"repair4 {name}", f)
+        ok &= run_control(f"{label} {name}", f)
     return ok
 
 
@@ -3469,6 +3473,113 @@ class FixtureError(Exception):
     """A synthetic fixture could not be built as specified (never counted as a detection)."""
 
 
+# ---------- PLAN repair 7 (D-K1b-3): canonical cross-part ledger IDs (artifacts/K1b/PLAN.md X3-X5) ----------
+def xd_unsup(xid, part, n=None, **kw):
+    """A synthetic unsupported relation row discovered by part (no stored relation, so no record is needed)."""
+    k = PARTS.index(part)
+    r = {"ID": xid, "From part": part, "Kind": "relation", "Source lines": str(part_rows(None)[part]["lines"][0]),
+         "Anchor record": "—", "Expected target": "synthetic", "Relation": "depends-on",
+         "Evidence": f"synthetic evidence {xid if n is None else n}", "Status": "unsupported",
+         "Rationale": "synthetic: examined and not supported", "Gate": PARTS[k]}
+    r.update({c.replace("_", " "): v for c, v in kw.items()})
+    return r
+
+
+def xd_rows(parts_, specs):
+    """Append the given row dicts to the cross-part ledger of each listed part (one rewrite per artifact)."""
+    return [edit_table(artifact_path(p), "Cross-part dependencies",
+                       lambda rows: rows + [[dict({c: "—" for c in XD_COLS}, **s)[c] for c in XD_COLS] for s in specs])
+            for p in parts_]
+
+
+def repair7_controls():
+    """Tuples for run_repair4 (name, states, reviews, extras, err, next, part, partial error, extent)."""
+    C = []
+
+    def add(name, st, ex=None, err=None, nxt=None, rvs=None, part=None, extent=None):
+        C.append((name, st, rvs if rvs is not None else prv(st), dict(AGG_EX, **(ex or {})), err, nxt, part, None,
+                  extent))
+    s0, s21, s3c, s25 = parts(0, "in-review"), parts(1, "in-review"), parts(2, "in-review"), parts(4, "in-review")
+    ren = lambda ps, old, new: xd_hook(ps, old, ID=new)
+    A, B = ["K1b.7a", "K1b.7b"], ["K1b.7b"]
+    mal = lambda x, fp="K1b.7b": f"xd: {x} has a malformed id or originating part '{fp}'"
+    # ---- G: the identifier grammar (X3)
+    for x in ("XD-7a-01", "XD-7a-09", "XD-7a-10", "XD-7a-99"):
+        add(f"G accepts {x}", s21, {"after": ren(A, "XD-7a-01", x) if x != "XD-7a-01" else []}, nxt="review K1b.7b")
+    for x in ("XD-7b-100", "XD-7b-197"):
+        add(f"G accepts {x}", s21, {"after": ren(B, "XD-7b-01", x)}, nxt="review K1b.7b")
+    add("G accepts XD-7c-999 (K1b.7c row carried to 7e)", s25,
+        {"after": xd_rows(PARTS[2:], [xd_unsup("XD-7c-999", "K1b.7c")])}, nxt="review K1b.7e")
+    add("G accepts XD-7d-1000", s25, {"after": ren(PARTS[3:], "XD-7d-01", "XD-7d-1000")}, nxt="review K1b.7e")
+    add("G accepts XD-7e-10001", s25, {"after": xd_rows(["K1b.7e"], [xd_unsup("XD-7e-10001", "K1b.7e")])},
+        nxt="review K1b.7e")
+    for x in ("XD-7a-00", "XD-7a-0", "XD-7a-1", "XD-7a-001", "XD-7a-010", "XD-7a-099"):
+        add(f"G rejects {x}", s21, {"after": ren(A, "XD-7a-01", x)}, err=mal(x, "K1b.7a"))
+    bad_b = ["XD-7b-0100", "XD-7b-000197", "XD-7b--100", "XD-7b-+100", "XD-7b-100.0", "XD-7b-1e2", "XD-7f-100",
+             "XD-7B-100", "XD-7b-\u0661\u0660\u0660", "XD-7b-\uff11\uff10\uff10", "XD-7b-\u0967\u0966\u0966",
+             "XD-7b-1\u06600", "XD-7b-10\uff10", "XD-7b-", "XD-7b-1-00", "XD-7b-100-1", "XD-7b-100a", "XD-7b-1_00",
+             "XD7b-100"]
+    for x in bad_b:
+        add(f"G rejects {x}", s21, {"after": ren(B, "XD-7b-01", x)}, err=mal(x))
+    for cell, x in (("` XD-7b-100`", " XD-7b-100"), ("`XD-7b-100 `", "XD-7b-100 ")):
+        add(f"G rejects whitespace inside the code span {cell}", s21, {"after": ren(B, "XD-7b-01", cell)},
+            err=mal(x))
+    add("G rejects XD-7c-100 in a K1b.7b row", s21, {"after": ren(B, "XD-7b-01", "XD-7c-100")}, err=mal("XD-7c-100"))
+    add("G rejects XD-7a-100 in a K1b.7b row", s21, {"after": ren(B, "XD-7b-01", "XD-7a-100")}, err=mal("XD-7a-100"))
+    # ---- P: compatibility (X4)
+    p01 = ren(B, "XD-7b-01", "XD-7b-100")
+    add("P01 XD-7b-100 recorded in K1b.7b", s21, {"after": p01}, nxt="review K1b.7b", part="K1b.7b", extent=550)
+    add("P02 XD-7b-10001 recorded in K1b.7b", s21, {"after": ren(B, "XD-7b-01", "XD-7b-10001")}, nxt="review K1b.7b")
+    p03 = ren(PARTS[1:], "XD-7b-01", "XD-7b-100") + ren(PARTS[3:], "XD-7d-01", "XD-7d-1000")
+    add("P03 mixed widths carried forward K1b.7b-K1b.7e", s25, {"after": p03}, nxt="review K1b.7e")
+    a100 = [r[:1] + ["XD-7a-100"] + r[2:] for r in (C701, C702)]
+    p04 = ren(PARTS[:3], "XD-7a-01", "XD-7a-100") + [table_rows("K1b.7c", CH_HEAD, a100)]
+    add("P04 earlier-part change citing XD-7a-100", s3c, {"after": p04}, nxt="review K1b.7c")
+    add("P05 open forward citation XD-7a-102", s0, {"after": ren(["K1b.7a"], "XD-7a-02", "XD-7a-102")},
+        nxt="review K1b.7a", part="K1b.7a", extent=382)
+    add("P06 verified forward citation XD-7a-102", s21, {"after": ren(A, "XD-7a-02", "XD-7a-102")},
+        nxt="review K1b.7b")
+    add("P07 reading-dependent XD-7b-150", s21, {"after": xd_rows(B, [xd_unsup(
+        "XD-7b-150", "K1b.7b", Status="reading-dependent", Rationale="synthetic: holds under reading A only")])},
+        nxt="review K1b.7b")
+    add("P08 widths 01-10001 in one table", s21, {"after": xd_rows(B, [xd_unsup(f"XD-7b-{n}", "K1b.7b") for n in (
+        "09", "10", "99", "100", "101", "999", "1000", "10001")])}, nxt="review K1b.7b")
+    inh = [xd_unsup(f"XD-7a-{n:02d}", "K1b.7a", Status="open", Rationale="—", Gate="K1b.7e") for n in range(3, 32)]
+    new = [xd_unsup(f"XD-7b-{n:02d}", "K1b.7b") for n in range(2, 198)]
+    p09 = xd_rows(["K1b.7a"], inh) + xd_rows(B, inh + new)
+    add("P09 228-row ledger (31 inherited + 197 new)", s21, {"after": p09}, nxt="review K1b.7b")
+    # ---- N: semantics preserved with longer IDs (X4)
+    add("N01 duplicate XD-7b-100", s21, {"after": p01 + xd_hook(B, "XD-7b-100", new_id="XD-7b-100")},
+        err="xd: artifacts/K1b/K1b.7b.md: dependency ID XD-7b-100 appears 2 times")
+    add("N02 duplicate recorded triple XD-7b-100/XD-7b-101", s21,
+        {"after": p01 + xd_hook(B, "XD-7b-100", new_id="XD-7b-101")},
+        err="xd: ['XD-7b-100', 'XD-7b-101'] record the same relation HDP-R230 depends-on HDP-R001")
+    add("N03 alias XD-7b-0100 beside XD-7b-100", s21, {"after": p01 + xd_hook(B, "XD-7b-100", new_id="XD-7b-0100")},
+        err="xd: XD-7b-0100 has a malformed id")
+    add("N04 inherited XD-7b-100 dropped from K1b.7d", s25,
+        {"after": p03 + xd_hook(["K1b.7d"], "XD-7b-100", drop=True)},
+        err="xd: ['XD-7b-100'] in artifacts/K1b/K1b.7c.md are missing from artifacts/K1b/K1b.7d.md")
+    add("N05 identity of carried XD-7b-100 changed", s25,
+        {"after": p03 + xd_hook(PARTS[2:], "XD-7b-100", Evidence="rewritten evidence")},
+        err="xd: XD-7b-100 changes its identity field 'Evidence'")
+    add("N06 relation of recorded XD-7b-100 lost from the file", s21,
+        {"after": p01 + [hdp_edit(lambda d: rec(d, "HDP-R230")["relations"].clear())]},
+        err="xd: XD-7b-100 is recorded but HDP-R230 has no depends-on relation to HDP-R001")
+    add("N07 cross-part relation without its XD-7b-100 row", s21,
+        {"after": p01 + xd_hook(B, "XD-7b-100", drop=True)},
+        err="xd: cross-part relation HDP-R230 depends-on HDP-R001 (K1b.7b -> K1b.7a) has no recorded row")
+    add("N08 earlier-part change citing an absent XD-7a-101", s3c, {"after": p04[:-1] + [table_rows(
+        "K1b.7c", CH_HEAD, [r[:1] + ["XD-7a-101"] + r[2:] for r in (C701, C702)])]},
+        err="changes: artifacts/K1b/K1b.7c.md C-7c-01: XD-7a-101 is not a recorded relation obligation")
+    add("N09 one malformed ID among 228 rows", s21, {"after": p09 + xd_hook(B, "XD-7b-150", ID="XD-7b-0150")},
+        err="xd: XD-7b-0150 has a malformed id")
+    add("N10 duplicate ID among 228 rows", s21, {"after": p09 + xd_hook(B, "XD-7b-150", new_id="XD-7b-150")},
+        err="xd: artifacts/K1b/K1b.7b.md: dependency ID XD-7b-150 appears 2 times")
+    add("N11 forward citation renamed into another part's namespace", s0,
+        {"after": ren(["K1b.7a"], "XD-7a-02", "XD-7b-102")}, err=mal("XD-7b-102", "K1b.7a"))
+    return C
+
+
 def run_control(name, fn):
     try:
         ok, detail = fn()
@@ -3544,6 +3655,8 @@ def _self_test():
     for name, fn in repair5_controls():
         ok &= run_control(name, fn)
     ok &= e2e5_run()    # steps depend on earlier steps' recorded digests: filter with 'repair5 E2E' to run them all
+    # PLAN repair 7 (D-K1b-3): canonical cross-part ledger IDs, artifacts/K1b/PLAN.md X3-X5
+    ok &= run_repair4(repair7_controls(), "repair7")
     print("self-test:", "all controls passed" if ok else "FAILED")
     return ok
 

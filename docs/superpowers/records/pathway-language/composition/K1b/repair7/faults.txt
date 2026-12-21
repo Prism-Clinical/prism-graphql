@@ -1,0 +1,141 @@
+PASS: fault [-I] F01 restore the two-digit grammar
+    intended control: repair7 P01
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair7 P01 XD-7b-100 recorded in K1b.7b -> errors ["xd: XD-7b-100 has a malformed id or originating part 'K1b.7b'"], next 'review K1b.7b' (expected 'review K1b.7b'), claimable [] (at most one)
+    restored: exit 0, positive control passes
+PASS: fault [-I -O] F01 restore the two-digit grammar
+    intended control: repair7 P01
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair7 P01 XD-7b-100 recorded in K1b.7b -> errors ["xd: XD-7b-100 has a malformed id or originating part 'K1b.7b'"], next 'review K1b.7b' (expected 'review K1b.7b'), claimable [] (at most one)
+    restored: exit 0, positive control passes
+PASS: fault [-I] F02 accept 00
+    intended control: repair7 G rejects XD-7a-00
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair7 G rejects XD-7a-00 -> expected 'xd: XD-7a-00 has a malformed id or originating part 'K1b.7a'', got no error
+    restored: exit 0, positive control passes
+PASS: fault [-I -O] F02 accept 00
+    intended control: repair7 G rejects XD-7a-00
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair7 G rejects XD-7a-00 -> expected 'xd: XD-7a-00 has a malformed id or originating part 'K1b.7a'', got no error
+    restored: exit 0, positive control passes
+PASS: fault [-I] F03 accept 001
+    intended control: repair7 G rejects XD-7a-001
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair7 G rejects XD-7a-001 -> expected 'xd: XD-7a-001 has a malformed id or originating part 'K1b.7a'', got no error
+    restored: exit 0, positive control passes
+PASS: fault [-I -O] F03 accept 001
+    intended control: repair7 G rejects XD-7a-001
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair7 G rejects XD-7a-001 -> expected 'xd: XD-7a-001 has a malformed id or originating part 'K1b.7a'', got no error
+    restored: exit 0, positive control passes
+PASS: fault [-I] F04 accept 0100
+    intended control: repair7 G rejects XD-7b-0100
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair7 G rejects XD-7b-0100 -> expected 'xd: XD-7b-0100 has a malformed id or originating part 'K1b.7b'', got no error
+    restored: exit 0, positive control passes
+PASS: fault [-I -O] F04 accept 0100
+    intended control: repair7 G rejects XD-7b-0100
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair7 G rejects XD-7b-0100 -> expected 'xd: XD-7b-0100 has a malformed id or originating part 'K1b.7b'', got no error
+    restored: exit 0, positive control passes
+PASS: fault [-I] F05 accept Unicode decimal digits
+    intended control: repair7 G rejects XD-7b-١٠٠
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair7 G rejects XD-7b-١٠٠ -> expected 'xd: XD-7b-١٠٠ has a malformed id or originating part 'K1b.7b'', got no error
+    restored: exit 0, positive control passes
+PASS: fault [-I -O] F05 accept Unicode decimal digits
+    intended control: repair7 G rejects XD-7b-١٠٠
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair7 G rejects XD-7b-١٠٠ -> expected 'xd: XD-7b-١٠٠ has a malformed id or originating part 'K1b.7b'', got no error
+    restored: exit 0, positive control passes
+PASS: fault [-I] F06 accept mixed ASCII and non-ASCII digits
+    intended control: repair7 G rejects XD-7b-1٠0
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair7 G rejects XD-7b-1٠0 -> expected 'xd: XD-7b-1٠0 has a malformed id or originating part 'K1b.7b'', got no error
+    restored: exit 0, positive control passes
+PASS: fault [-I -O] F06 accept mixed ASCII and non-ASCII digits
+    intended control: repair7 G rejects XD-7b-1٠0
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair7 G rejects XD-7b-1٠0 -> expected 'xd: XD-7b-1٠0 has a malformed id or originating part 'K1b.7b'', got no error
+    restored: exit 0, positive control passes
+PASS: fault [-I] F07 accept an invalid originating part
+    intended control: repair7 G rejects XD-7c-100 in a K1b.7b row
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair7 G rejects XD-7c-100 in a K1b.7b row -> expected 'xd: XD-7c-100 has a malformed id or originating part 'K1b.7b'', got no error
+    restored: exit 0, positive control passes
+PASS: fault [-I -O] F07 accept an invalid originating part
+    intended control: repair7 G rejects XD-7c-100 in a K1b.7b row
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair7 G rejects XD-7c-100 in a K1b.7b row -> expected 'xd: XD-7c-100 has a malformed id or originating part 'K1b.7b'', got no error
+    restored: exit 0, positive control passes
+PASS: fault [-I] F08 ignore duplicate ledger IDs
+    intended control: repair7 N01
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair7 N01 duplicate XD-7b-100 -> expected 'xd: artifacts/K1b/K1b.7b.md: dependency ID XD-7b-100 appears 2 times', got no error
+    restored: exit 0, positive control passes
+PASS: fault [-I -O] F08 ignore duplicate ledger IDs
+    intended control: repair7 N01
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair7 N01 duplicate XD-7b-100 -> expected 'xd: artifacts/K1b/K1b.7b.md: dependency ID XD-7b-100 appears 2 times', got no error
+    restored: exit 0, positive control passes
+PASS: fault [-I] F09 allow an inherited three-digit row to disappear
+    intended control: repair7 N04
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair7 N04 inherited XD-7b-100 dropped from K1b.7d -> expected 'xd: ['XD-7b-100'] in artifacts/K1b/K1b.7c.md are missing from artifacts/K1b/K1b.7d.md', got no error
+    restored: exit 0, positive control passes
+PASS: fault [-I -O] F09 allow an inherited three-digit row to disappear
+    intended control: repair7 N04
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair7 N04 inherited XD-7b-100 dropped from K1b.7d -> expected 'xd: ['XD-7b-100'] in artifacts/K1b/K1b.7c.md are missing from artifacts/K1b/K1b.7d.md', got no error
+    restored: exit 0, positive control passes
+PASS: fault [-I] F10 ignore a changed identity of a carried-forward row
+    intended control: repair7 N05
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair7 N05 identity of carried XD-7b-100 changed -> expected 'xd: XD-7b-100 changes its identity field 'Evidence'', got no error
+    restored: exit 0, positive control passes
+PASS: fault [-I -O] F10 ignore a changed identity of a carried-forward row
+    intended control: repair7 N05
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair7 N05 identity of carried XD-7b-100 changed -> expected 'xd: XD-7b-100 changes its identity field 'Evidence'', got no error
+    restored: exit 0, positive control passes
+PASS: fault [-I] F11 lose a recorded relationship (triple not required in the file)
+    intended control: repair7 N06
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair7 N06 relation of recorded XD-7b-100 lost from the file -> expected 'xd: XD-7b-100 is recorded but HDP-R230 has no depends-on relation to HDP-R001', got ['preserve: K1b.7b (in-review) region SHA-256 41850d12f650… != ledger 6f877
+    restored: exit 0, positive control passes
+PASS: fault [-I -O] F11 lose a recorded relationship (triple not required in the file)
+    intended control: repair7 N06
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair7 N06 relation of recorded XD-7b-100 lost from the file -> expected 'xd: XD-7b-100 is recorded but HDP-R230 has no depends-on relation to HDP-R001', got ['preserve: K1b.7b (in-review) region SHA-256 41850d12f650… != ledger 6f877
+    restored: exit 0, positive control passes
+PASS: fault [-I] F12 omitted cross-part relation not reported
+    intended control: repair7 N07
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair7 N07 cross-part relation without its XD-7b-100 row -> expected 'xd: cross-part relation HDP-R230 depends-on HDP-R001 (K1b.7b -> K1b.7a) has no recorded row', got no error
+    restored: exit 0, positive control passes
+PASS: fault [-I -O] F12 omitted cross-part relation not reported
+    intended control: repair7 N07
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair7 N07 cross-part relation without its XD-7b-100 row -> expected 'xd: cross-part relation HDP-R230 depends-on HDP-R001 (K1b.7b -> K1b.7a) has no recorded row', got no error
+    restored: exit 0, positive control passes
+PASS: fault [-I] F13 accept duplicate relationship triples
+    intended control: repair7 N02
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair7 N02 duplicate recorded triple XD-7b-100/XD-7b-101 -> expected 'xd: ['XD-7b-100', 'XD-7b-101'] record the same relation HDP-R230 depends-on HDP-R001', got no error
+    restored: exit 0, positive control passes
+PASS: fault [-I -O] F13 accept duplicate relationship triples
+    intended control: repair7 N02
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair7 N02 duplicate recorded triple XD-7b-100/XD-7b-101 -> expected 'xd: ['XD-7b-100', 'XD-7b-101'] record the same relation HDP-R230 depends-on HDP-R001', got no error
+    restored: exit 0, positive control passes
+PASS: fault [-I] F14 an earlier-part change citing a three-digit ledger ID is not recognized
+    intended control: repair7 P04
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair7 P04 earlier-part change citing XD-7a-100 -> errors ['changes: artifacts/K1b/K1b.7c.md C-7c-01: XD-7a-100 is not a recorded relation obligation', 'changes: artifacts/K1b/K1b.7c.md C-7c-02: XD-7a-100 is not a recorded relation o
+    restored: exit 0, positive control passes
+PASS: fault [-I -O] F14 an earlier-part change citing a three-digit ledger ID is not recognized
+    intended control: repair7 P04
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair7 P04 earlier-part change citing XD-7a-100 -> errors ['changes: artifacts/K1b/K1b.7c.md C-7c-01: XD-7a-100 is not a recorded relation obligation', 'changes: artifacts/K1b/K1b.7c.md C-7c-02: XD-7a-100 is not a recorded relation o
+    restored: exit 0, positive control passes
+faults (repair 7): 28/28 runs detected, with clean positive controls before and after

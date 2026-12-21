@@ -295,7 +295,7 @@ There is exactly one records file, `artifacts/K1/records/hypertensive-disorders-
   - the record carries exactly one such relation to the new target and none to the old one.
 
   The affected later part is then revalidated (§8.1.7).
-- **Format limits.** The pinned checker fixes record IDs at three digits (`HDP-R999` at most) and group IDs at two (`HDP-G99` at most) for the whole file. The blocks hold 1.37–1.9 times each part's projected upper record count ([assessment](../artifacts/K1b/K1b.7.md) §2.3). A part that would overflow its block stops with a blocked submission naming a planning defect (PLAN repair). A part that would need `HDP-G100` stops with a method-limitation blocker (§7), because the group format belongs to the locked method. No part may work around either limit.
+- **Format limits.** The pinned checker fixes record IDs at three digits (`HDP-R999` at most) and group IDs at two (`HDP-G99` at most) for the whole file. The blocks hold 1.37–1.9 times each part's projected upper record count ([assessment](../artifacts/K1b/K1b.7.md) §2.3). A part that would overflow its block stops with a blocked submission naming a planning defect (PLAN repair). A part that would need `HDP-G100` stops with a method-limitation blocker (§7), because the group format belongs to the locked method. No part may work around either limit. Cross-part ledger IDs (§8.1.4) have no format limit since repair 7.
 - **Never.** Placeholder requirements, fake coverage, dummy conditions or fictional future records to satisfy a check. An earlier part is never covered or represented by a later one.
 
 #### 8.1.4 Cross-part dependency ledger
@@ -305,7 +305,7 @@ Every part artifact contains a `## Cross-part dependencies` table with the colum
 | ID | From part | Kind | Source lines | Anchor record | Anchor condition | Cited lines | Expected target | Relation | Evidence | Why not final | Status | Origin record | Target record | Rationale | Gate |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 
-- **IDs** are `XD-7x-nn`, where x is the part that discovered the obligation (`From part`). They are stable for the life of the source, unique within every table, and never reused for another obligation.
+- **IDs** are `XD-7x-n`, where x is the part that discovered the obligation (`From part`) and n is a positive ASCII decimal number with one spelling: `01`–`09` with exactly one leading zero, then `10` upward with none (`XD-7b-99`, `XD-7b-100`, `XD-7b-1000`; never `XD-7b-1`, `XD-7b-001`, `XD-7b-0100` or non-ASCII digits). There is no upper bound, and IDs need not be contiguous or ordered. They are stable for the life of the source, unique within every table, and never reused for another obligation. Every ID written before repair 7 (`XD-7a-01`–`XD-7a-31`) is already canonical and stays byte-identical ([D-K1b-3](../DECISIONS.md#4-raised-decisions)).
 - **Kind** is `relation` (a relation between records of different parts) or `forward-citation` (a condition whose cited lines lie in a later part).
 - **The discovering part is not the semantic origin.** `Anchor record` is the record where the obligation was found. `Origin record` and `Target record` are the relation's actual endpoints once it is recorded, in the direction PROTOCOL r3 gives. They may differ from the anchor; for example, a candidate found on R001 may be resolved as R340 depends-on R001.
 - **Relation** is a PROTOCOL r3 relation type (no new vocabulary); `—` for a forward citation.

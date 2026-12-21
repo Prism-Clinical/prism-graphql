@@ -1291,3 +1291,173 @@ Each fault patches an isolated temporary copy of `check-batches.py` (composition
 - Groups: the high-water mark, retired IDs and density per record from the accepted files, projected cumulatively against `HDP-G99`.
 - Ledger: an analytical bound per part (the new grammar has no ceiling) plus the X8 observations.
 - Options A–D (request §10) with their effects; the smallest sufficient change identified; no option implemented. A likely near-term exhaustion is raised as a pending owner decision under DECISIONS §4.
+
+### X10. Results: implementation (after the expectations commit `9a526832`)
+
+| File | Change |
+|---|---|
+| `K1b/check-batches.py` | `XD_ID = re.compile(r"XD-7([a-e])-(?:0[1-9]|[1-9][0-9]+)")`, used with `fullmatch` in the ledger loop; the originating part is compared as `"K1b.7" + m.group(1)` (it was `xid[3:5]`). Nothing else in the checking path changed. Test code: `xd_unsup`, `xd_rows`, `repair7_controls()` (58 controls); `run_repair4` takes a label so the new controls print as `repair7 …`; one line wires them into `_self_test` after the Repair 5 suites |
+| `K1b/README.md` | §8.1.4 **IDs**: the canonical grammar, no upper bound, no ordering rule, the existing 31 IDs canonical and unchanged; §8.1.3 **Format limits**: one sentence saying ledger IDs have no format limit since repair 7 |
+| `K1b/repair7/` | `reproduce-blocker.py`, `dup-rows.py` (X1); `faults.py` and its output `faults.txt` (X6); `scale.py` and `scale.txt` (X8); `capacity.py` and `capacity.txt` (X9) |
+| `DECISIONS.md` §4 | D-K1b-3 (approved, verbatim) at the expectations commit; D-K1b-4 (pending, X15) |
+| `K1b/TRACKER.md` | PLAN row and dated log only |
+
+**Audit of every place the ID format is assumed.** Each place below was checked, and only the first two changed.
+- **Changed:** `check-batches.py` line 967 (the only ledger-ID test) and README §8.1.4.
+- **Unchanged, with the reason:**
+  - The ledger parser (`ledger_rows`, `code`): it still strips outer whitespace, then backticks, so whitespace inside a code span stays in the value and is rejected.
+  - Duplicate detection (exact strings, counted per table): with one spelling per number, string equality is number equality.
+  - Carry-forward identity and anchors: keyed by the exact ID string.
+  - Earlier-part change binding (`current.get(c["XD"])`): any canonical ID resolves (P04), and an absent one is reported (N08).
+  - Forward citations: keyed by row, not by ID width (P05, P06, N11).
+  - Later-reference updates: they carry record IDs, not XD IDs.
+  - Lifecycle, sequence, e2e and Repair 4/5 fixtures: they use `XD-7a-01`, `-02`, `XD-7b-01`, `XD-7c-01`, `XD-7d-01`, all still canonical.
+  - `sorted()` of IDs appears only in error-message text, never in validation.
+  - ARTIFACT-TEMPLATE, EXECUTE, REVIEW and the prompts: they define no grammar. Their `XD-7x-01`/`-02` examples stay valid, and `XD-7y-nn` in the template is a placeholder.
+- **Not changed and not authorized:** the earlier-part change ID `C-7x-nn` (`\d{2}`, line 1006) keeps the old grammar, which also admits `00` and non-ASCII digits (X15).
+
+### X11. Results: boundaries, compatibility and semantics
+
+`--self-test repair7`: **58/58**, every outcome as pre-committed in X3–X4. The groups:
+- G accepts: 9 IDs (`XD-7a-01`, `-09`, `-10`, `-99`, `XD-7b-100`, `-197`, `XD-7c-999`, `XD-7d-1000`, `XD-7e-10001`).
+- G rejects: 29 IDs, every rejected form in X3, each with `xd: <id> has a malformed id or originating part '<part>'`.
+- P01–P09 (P01 and P05 also pass `--partial` with extents 550 and 382).
+- N01–N11, each with its exact message.
+
+Whole suite: **501/501** (`-I`), the 443 earlier controls unchanged plus 58. No earlier control, assertion or expected message was changed or removed.
+
+Real pack after the change:
+- `check-batches.py`: 0 errors. `--next`: "continue PLAN (active claim)".
+- `--digest K1b.7a`: `db3a7cae61552c7985c3bc1989be86fa24b9d6aff673d1f18c76c13814a57f0e`.
+- `--partial K1b.7b`: exactly the two coverage errors of X1, and no `xd:` error.
+- The reviewer's 197-row temporary copy (X1), rerun with the repaired checker, gives the same two coverage errors and **no** malformed-ID error. The original identifier failure is gone, and no other diagnostic changed.
+
+### X12. Results: fault injection
+
+`python3 -I K1b/repair7/faults.py docs/superpowers/records/pathway-language`: **28/28** runs (14 faults × `-I` and `-I -O`). Each fault was detected by its intended control's own assertion (exit 1, a `FAIL: <control> ` line), with no crash line. The same control passed on the unpatched copy both before and after. Full output: `K1b/repair7/faults.txt`.
+
+| Fault | Intended control | Failure observed |
+|---|---|---|
+| F01 two-digit grammar | P01 | `xd: XD-7b-100 has a malformed id` |
+| F02 `00` / F03 `001` / F04 `0100` | G rejects `XD-7a-00` / `XD-7a-001` / `XD-7b-0100` | expected malformed-ID error, got none |
+| F05 Unicode digits / F06 mixed digits | G rejects `XD-7b-١٠٠` / `XD-7b-1٠0` | the same |
+| F07 originating part not compared | G rejects `XD-7c-100` in a K1b.7b row | the same |
+| F08 duplicate IDs ignored | N01 | `appears 2 times` missing |
+| F09 inherited row may disappear | N04 | carry-forward error missing |
+| F10 identity not compared | N05 | identity error missing |
+| F11 triple not required | N06 | `is recorded but … has no depends-on` missing (only the unrelated `preserve:` remained, which the control does not credit) |
+| F12 omitted relation not reported | N07 | `has no recorded row` missing |
+| F13 duplicate triples accepted | N02 | `record the same relation` missing |
+| F14 three-digit XD in a change row not resolved | P04 | `C-7c-01: XD-7a-100 is not a recorded relation obligation` |
+
+### X13. Results: ledger scale (observation)
+
+`python3 -I K1b/repair7/scale.py`, output `K1b/repair7/scale.txt`. Every recorded row is matched against a real relation in the synthetic file. Times are for one `check()` call; peak is Python `tracemalloc` (the accepted checker's subprocess is not included).
+
+| Ledger | Recorded | Errors | Time | Peak |
+|---|---|---|---|---|
+| K1b.7b table 99 rows (+2 in K1b.7a) | 76 | 0 | 0.13 s | 1.2 MiB |
+| 100 | 77 | 0 | 0.13 s | 1.2 MiB |
+| 199 (197 new + 2 inherited) | 154 | 0 | 0.16 s | 1.6 MiB |
+| 228 | 177 | 0 | 0.17 s | 1.7 MiB |
+| 500 | 390 | 0 | 0.24 s | 2.6 MiB |
+| 1000 | 780 | 0 | 0.31 s | 3.9 MiB |
+| 2000 | 1562 | 0 | 0.51 s | 7.1 MiB |
+| multi-part, K1b.7b–7e (228 carried through 7e; 7c +400 incl. `XD-7c-999`; 7d +700 incl. `XD-7d-1000`; 7e +200 incl. `XD-7e-10001`), 3714 rows in all tables | 177 | 0 | 0.91 s | 9.9 MiB |
+
+Faults on the 1000-row and multi-part ledgers each gave exactly the expected messages and nothing from clean rows:
+- duplicate ID;
+- duplicate recorded triple;
+- malformed alias;
+- a recorded row retargeted, which gives its two messages: the mismatch, and the omitted relation;
+- a carried row dropped from 7d;
+- a carried identity changed in 7d.
+
+Growth is roughly linear in this range, and the per-table `count()` loops are quadratic in principle. This is a scalability observation, not an acceptance requirement.
+
+### X14. Results: identifier capacity (analytical; `K1b/repair7/capacity.py`, output `capacity.txt`)
+
+Labels: **M** measured from the repository; **S** simulated with the repair cost model of X9; **P** projected. Projections use records per "other content" line, the basis of the D-K1b-2 assessment (K1b.7 artifact §2.3): low 0.50 and mid 0.65 (the calibration), high 0.956 (the K1b.7b draft, 108/113). Projections are estimates, not certainty.
+
+**Record IDs.** The parts ledger agrees with the request figures (M):
+
+| Part | Lines | Projected records (D-K1b-2) | Block | Slots | Active / projected | Highest used / projected | Retired | Never-assigned interior | Available under current rules | Risk | Recommended action |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| K1b.7a | 1–382 | 123–160 | R001–R229 | 229 | 85 active (M) | R184 (M) | 90: R004–R093 (M) | 9: R122, R125–R127, R175–R177, R179, R180 (M) | 45: R185–R229 | moderate: an early insertion in a repair needs up to 85 fresh IDs | none now; covered by D-K1b-4 |
+| K1b.7b | 383–550 | 56–73 | R230–R339 | 110 | 108 draft (P, not accepted) | R337 (P) | 0 | 0 | 2 | **high**: any insertion before the last record overflows (S) | decide D-K1b-4 before K1b.7b resumes |
+| K1b.7c | 551–983 | 148–192 | R340–R609 | 270 | 148 / 193 / 283 (P) | R487 / R532 / R622 (P) | 0 | 0 | 122 / 77 / **−13** | high: the high scenario overflows at first extraction; mid overflows on one mid-block insertion (S) | D-K1b-4 |
+| K1b.7d | 984–1428 | 174–226 | R610–R919 | 310 | 175 / 227 / 334 (P) | R784 / R836 / R943 (P) | 0 | 0 | 135 / 83 / **−24** | high: as K1b.7c | D-K1b-4 |
+| K1b.7e | 1429–1678 | 33–42 | R920–R999 | 80 | 33 / 43 / 64 (P) | R952 / R962 / R983 (P) | 0 | 0 | 47 / 37 / 16 | moderate: mid overflows on an insertion at 20% (S) | D-K1b-4 |
+
+Distinctions for K1b.7a (M):
+- 85 active records;
+- 175 IDs consumed historically: R001–R093 at `9159697`, then R094–R184 less the nine never-assigned positions at `f7815a7b`, unchanged at `635fa049`;
+- 90 retired;
+- high-water R184;
+- 45 IDs available above it.
+
+The nine interior positions serve only an insertion at exactly that point, because `check-records.py` E-ID requires IDs to increase in file order and README §8.1.3 forbids reuse. Remaining capacity is therefore block end minus high-water, not slots minus active records.
+
+**K1b.7a repair history (M).** It was submitted with 93 records (R001–R093, 16 groups). Repair 1 withdrew 9 records and added 1 new record (R094, line 15). Because R094 was inserted after R003, the 81 surviving records after it were renumbered to fresh IDs (R095–R184, with the nine withdrawn records' places left unassigned), and R004–R093 were retired. The crosswalk is K1b.7a §17.6. That gives 85 active, 91 fresh IDs for one repair (0.98 × the initial count) and 45 left. Groups went from 16 to 14 active (G07 and G14 retired), with high-water G16. Repair 2 changed the verifier only. This is the "early insertion" pattern below, and it is common: 4 of the 7 accepted files renumbered, ending at 1.43–2.16 × their active count (GDM 1.43, UTSURG 1.48, THY 1.95, HDP 2.16; M).
+
+**Repair simulations (S).** "fits, k left" or "overflow +k":
+
+| Scenario | K1b.7b (108) | K1b.7c low / mid / high | K1b.7d low / mid / high | K1b.7e low / mid / high |
+|---|---|---|---|---|
+| original extraction | 2 left | 122 / 77 / **+13** | 135 / 83 / **+24** | 47 / 37 / 16 |
+| +1 record at the end | 1 left | 121 / 76 / +14 | 134 / 82 / +25 | 46 / 36 / 15 |
+| +1 record in the middle | **+53** | 47 / **+21** / +156 | 46 / **+32** / +192 | 29 / 14 / **+17** |
+| +3 records, first at 20% | **+88** | 0 / +81 / +243 | **+8** / +102 / +295 | 17 / **+1** / +39 |
+| early insertion after record 3 (K1b.7a pattern) | **+104** | **+24** / +114 / +294 | **+38** / +142 / +356 | 16 / **+4** / +46 |
+| K1b.7a-scale repair (0.98 n fresh) | **+104** | **+23** / +112 / +290 | **+37** / +140 / +351 | 14 / **+6** / +47 |
+
+The K1b.7b draft's two spare IDs suffice only for an addition after its last record. Any insertion or split anywhere else, as in the K1b.7a, K1b.2, K1b.6 and K1b.1 repairs, overflows the block and forces a blocked submission. Across K1b.7b–7e the projected initial demand is 464 / 571 / 789 IDs against the 770 in R230–R999 (P), so even reallocating every unexecuted ID cannot absorb the high scenario or a K1b.7a-scale repair in K1b.7c or K1b.7d.
+
+**Group IDs.** Measured high-water: G16 after K1b.7a, G37 after the K1b.7b draft (21 groups, P). Measured density 0.15–0.23 groups per record (median 0.19). Projections pair low / mid / high records with 0.15 / 0.19 / 0.23 (P):
+
+| Scenario | After K1b.7c | After K1b.7d | After K1b.7e | With K1b.7a's repair consumption (16 per 14) | G100 first needed |
+|---|---|---|---|---|---|
+| low | G60 | G87 | G92 | G100 | after repairs, late in the source |
+| mid | G74 | **G118** | G127 | G140 | about 57% through K1b.7d (near line 1236, §7 postpartum) |
+| high | **G103** | G180 | G195 | G218 | about 94% through K1b.7c (near line 957, §5) |
+
+`HDP-G99` is likely to be inadequate. This rests on the measured densities and is not a certainty. Some HDP structures raise group demand: the large laboratory and monitoring lists of §3, the three escalation sequences of §4.3, the magnesium hold/stop and toxicity branches of §5, and the delivery-criteria lists and postpartum windows of §§6–7. The coding tables of §8 lower it. Reaching G100 is a method-limitation blocker (README §8.1.3, §7). It stops the part, reopens K1a, and pauses every batch until the method repair is accepted.
+
+**Ledger IDs.** With repair 7 there is no format ceiling. Projected new rows, at 1.82 per record as in the K1b.7b draft (P): K1b.7c 270–517, K1b.7d 320–610, K1b.7e 61–117. That is up to about 1470 cumulative rows, inside the observed 2000-row and 3714-row scale runs (X13). The two-digit `C-7x-nn` change ID (not authorized here) holds 99 declared earlier-part changes per part. K1b.7a and K1b.7b needed 0, so the risk is low, but it is noted in D-K1b-4.
+
+**Earliest plausible exhaustion.** In order of likelihood:
+1. **Records, K1b.7b's first substantive repair.** Any record inserted or split before its last record overflows (+53 to +104). Every batch so far needed at least one repair round. This is plausible in the next review cycle, not certain.
+2. **Records, K1b.7c's first extraction** under the high density (+13).
+3. **Groups, late in K1b.7c (high) or in K1b.7d (mid).**
+
+### X15. Recovery options for other capacity risks (analysis; none implemented) and the decision raised
+
+| | A. Keep blocks; act on overflow | B. Reallocate unexecuted blocks | C. Widen record and group formats (methodology) | D. Change allocation or repair strategy |
+|---|---|---|---|---|
+| Problem addressed | none in advance | K1b.7b's 2-ID headroom, by moving the unexecuted K1b.7c–7e blocks up | the R999 and G99 ceilings themselves | renumbering pressure (D1: sparse initial numbering; D2: allow a repair to renumber its part from the block start, reusing retired IDs) |
+| Concrete proposal | as now | within R230–R999, e.g. 7b R230–R379 (150), 7c R380–R659 (280), 7d R660–R949 (290), 7e R950–R999 (50) | canonical `HDP-R` suffix `00[1-9]`, `0[1-9][0-9]` or `[1-9][0-9]{2,}` (R001–R999 unchanged, then R1000 upward) and `HDP-G` suffix `0[1-9]` or `[1-9][0-9]+` (G01–G99 unchanged, then G100 upward); with it the B allocation 7b R230–R599 (370), 7c R600–R1399 (800), 7d R1400–R2299 (900), 7e R2300–R2599 (300), R2600 upward unallocated | D1: number with gaps (e.g. every third ID); D2: dense renumbering with a crosswalk |
+| Capacity before → after | 770 IDs for 7b–7e, G99 | 770 → 770, redistributed; G99 unchanged | 770 → 2370 allocated (each block ≥ 1.98 × its high projection, the K1b.7a consumption ratio); groups unbounded | D1: none gained (needs C's space); D2: consumption falls to the active count |
+| Accepted records | none changed | none (K1b.7a block unchanged) | none: every accepted record and group ID already matches the canonical widened grammar (checked on all eight files) | D2 would let one ID name different records in different versions |
+| Checks and digests | unchanged | parts ledger, prompts K1b.7b–7e and README §8.1.1 updated; digests unchanged (blocks are not in the digest) | `check-records.py` (ID and group patterns), schema text, K1a self-test fixtures, method-lock hashes; pack ID regexes in `check-batches.py` (`id_block`, identity, block tests) and fixtures. Digests unchanged **if** the `k1-records/3` and `PROTOCOL.md r3` labels stay. A label bump changes the document identity, so K1b.7a's digest would be re-recorded after an identity-only revalidation | README §8.1.3 renumbering rule; D2 weakens crosswalk and evidence traceability |
+| Future repairs | each overflow is a blocked submission and a PLAN or K1a repair cycle, possibly after the extraction work is done (as for K1b.7b) | 7b gains 40 IDs, still short of an early-insertion repair (≈106); 7c gains 10 while 7d and 7e lose 20 and 30, and the high scenario still overflows 7c and 7d | absorbs a K1b.7a-scale repair in every part in the high scenario | D2: repairs fit if the block holds the active count plus insertions |
+| Amendments | none | PLAN repair (block reallocation is outside D-K1b-3) | K1a methodology repair (README §7: K1a reopened, independently re-reviewed, lock updated) plus a PLAN repair | PLAN repair (D2) or C first (D1) |
+| Migration | none | none (no records in 7b–7e) | none for records if labels stay; the K1a reviewer confirms that every accepted file still passes | D2: crosswalks for every repair |
+| Risks | repeated mid-part stops; G100 reopens K1a mid-source | insufficient under the high scenario | a method change, so K1b pauses while K1a is under repair; regex errors are mitigated by rerunning all eight files and the K1a self-test | D2: ID ambiguity across versions; D1 alone infeasible within R999 |
+| Owner decision | yes (implicit default) | yes | yes | yes |
+
+**Smallest sufficient change.**
+- B alone cannot meet the high projection (789 > 770) or a K1b.7a-scale repair in K1b.7c or K1b.7d.
+- D does not add space.
+- G99 needs C under the mid or high projection.
+- The smallest change that removes all three risks is **C with the B allocation**, decided once, before K1b.7b resumes. Block reallocation is cheapest while K1b.7b–7e have no records, and K1b.7b's block can grow only while K1b.7c's is empty.
+- If the owner prefers to defer the methodology question, the minimal interim step is B alone. It buys K1b.7b about 40 IDs and leaves G99 and the high scenario open.
+
+Raised as **D-K1b-4 (pending)** in DECISIONS §4. It blocks nothing now. If it is not decided, K1b.7b resumes under the current blocks (option A), and any overflow follows README §8.1.3. Nothing in this table is implemented. No unused ID of the accepted K1b.7a block is treated as available for reassignment.
+
+### X16. Deviations from the expectations (X1–X9, unchanged)
+
+1. **Extra coverage.** X3 put the accepted `XD-7c-999`, `XD-7d-1000` and `XD-7e-10001` in the scale runs only. They are also self-test controls (`G accepts …`, state 25). The scale runs include them as predicted.
+2. **Totals.** X4 gave "443 + the new controls". The figure is 501 = 443 + 58.
+3. **Fault script.** The first `faults.py` run reported 12/28: its outcome matcher required `<control> -> ` exactly, so controls with descriptive names (P01, N01, …) never matched. This was a defect in the script, not the checker. The fix matches `<control> ` (name then a space, so `XD-7a-00` cannot match `XD-7a-001`). No fault or control changed. Result: 28/28.
+4. **Scale fixtures.** The first trial placed the extra synthetic records on one source line, and the accepted checker correctly reported `E-DUPCITE`. The fixture now gives each record its own non-blank line. Two fault cases expect two messages, each caused by the fault: a retargeted recorded row also leaves its relation without a row; the identity change is applied in 7d only, so it is reported once. X8 said "exactly that fault's message"; the observed messages are exactly the fault's.
+5. **Files.** Besides X7's list, `K1b/repair7/faults.txt`, `scale.txt` and `capacity.txt` record outputs, and DECISIONS also gains D-K1b-4.
