@@ -15,7 +15,7 @@ The only status list for this workstream. Baseline `6a7be52c51899d0399cdef2a0675
 | AV-A1 | [Authoring principles and representative examples](prompts/AV-A1.md) | specification | AV-A0 | — | in-review | [artifact](artifacts/AV-A1.md) |
 | AV-A2a | [Lexical and grammar specification](prompts/AV-A2a.md) | specification | AV-A1 | — | queued | — |
 | AV-A2b | [Lowering, source-map and diagnostic specification](prompts/AV-A2b.md) | specification | AV-A2a | — | queued | — |
-| AV-A3 | [Synthetic case and expected-outcome contracts](prompts/AV-A3.md) | specification | AV-A0 | — | in-progress | — |
+| AV-A3 | [Synthetic case and expected-outcome contracts](prompts/AV-A3.md) | specification | AV-A0 | — | in-review | [artifact](artifacts/AV-A3.md) |
 | AV-A4 | [Execution and comparison specification](prompts/AV-A4.md) | specification | AV-A3 | — | queued | — |
 | AV-A5a | [Integration boundary and safeguards](prompts/AV-A5a.md) | specification | AV-A0 | — | in-review | [artifact](artifacts/AV-A5a.md) |
 | AV-A5b | [Testing experience specification](prompts/AV-A5b.md) | specification | AV-A4, AV-A5a | — | queued | — |
@@ -120,3 +120,4 @@ Format: `- YYYY-MM-DD <ID>: <from> → <to> — <note>`. Append only.
 - 2026-12-21 AV-A1: ready → in-progress — claimed on feat/ppl-authoring-validation-workstream at ea30a9c898fb008150186cf14ca594782d7f098d
 - 2026-12-21 AV-A5a: in-progress → in-review — boundary and safeguards submitted (four options against every SPEC § 7 safeguard, AVC-P05; X2 resolved for the repository's Node gateway); D-AV-04 and D-AV-05 proposed, neither approved; awaiting independent review
 - 2026-12-21 AV-A1: in-progress → in-review — 14 principles, 21 concepts, 7 example pairs; expectations 4e6baef; script 51/51 (committed predictions held on the first run, 47/47)
+- 2026-12-21 AV-A3: in-progress → in-review — five formats and supporting records submitted (AVC-P03, AVC-C01, AVC-C31); expectations d0dd3ded92f6305fc75b038cb6dd35d39e12c18f; examples 85/85, 36 invalid documents refused as predicted; engine defect illustrated only; D-AV-03 proposed, not approved; awaiting independent review
