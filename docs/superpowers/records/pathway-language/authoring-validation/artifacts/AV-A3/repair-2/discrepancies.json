@@ -1,0 +1,13 @@
+{
+  "$comment": "Rows where the repaired checker differs from matrix.json, found on its first run. matrix.json is kept as committed in 1a8e1cf7; each difference is explained here and accepted only if the observation is exactly this.",
+  "rows": {
+    "E03": {
+      "observed": "unverified NOT-A-PROGRAM+PROGRAM-FINGERPRINT+Q0-NOT-FIRST",
+      "why": "The prediction listed one reason. The entry's evidence is the baseline file in the lock commit d0dd3ded: those bytes are not a program (NOT-A-PROGRAM), and a program-revised entry whose commit is not at or after Q0's is out of order (Q0-NOT-FIRST, rule of expectations.md section 2). Both are correct under the committed rules; the prediction was incomplete. Status and credit as predicted."
+    },
+    "G04": {
+      "observed": "unverified ORDER+PROGRAM-NOT-AFTER-LOCK+Q0-NOT-FIRST",
+      "why": "`git replace --graft` writes a new commit (the program's tree with the lock as parent) and a ref refs/replace/<id> to it. The checker ignores the replacement when ordering, but it reads every ref, so it also finds that commit: a copy of the program in a commit that is not Q0's descendant. Q0-NOT-FIRST is therefore real evidence in the repository, not an error. The grafts-file row G05, which writes no commit, gives exactly the prediction. Status and credit as predicted."
+    }
+  }
+}

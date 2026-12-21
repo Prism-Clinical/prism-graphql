@@ -378,61 +378,243 @@ def check_binding(b, manifest, cases, baseline, revisions, program_bytes, config
 # ---------- history stage
 
 PROGRAM = "ppl-av-program-bytes/1"
+PROGRAM_EVENTS = ("authorship-started", "program-revised")  # Repair 2 (R1): program events by name, whatever their fingerprint
 AFTER_Q0 = ("authorship-started", "program-revised", "binding-made", "executed", "results-observed")  # none can precede a program
+# Repair 2 (R2): git as committed. Inherited GIT_* variables could point elsewhere; replace refs and grafts could invent ancestry.
+GIT_ENV = {**{k: v for k, v in os.environ.items() if not k.startswith("GIT_")},
+           "GIT_NO_REPLACE_OBJECTS": "1", "GIT_GRAFT_FILE": os.devnull, "GIT_LITERAL_PATHSPECS": "1"}
 
 
-def git(folder, *args):
-    return subprocess.run(["git", "-C", folder, *args], capture_output=True)
+class Incomplete(Exception):
+    """Repair 2 (R2): a git inspection failed, or cannot show that it covered what it must."""
+
+
+def git(folder, *args, stdin=None):
+    try:
+        return subprocess.run(["git", "-C", folder, *args], input=stdin, capture_output=True, env=GIT_ENV)
+    except OSError as e:
+        return subprocess.CompletedProcess(args, 127, b"", str(e).encode())
+
+
+def read(folder, *args, stdin=None):
+    r = git(folder, *args, stdin=stdin)
+    if r.returncode:
+        raise Incomplete(f"git {args[0]}: {r.stderr.decode(errors='replace').strip()}")
+    return r.stdout
+
+
+NOT_JSON = object()
+
+
+def decoded(data):
+    """The JSON value of bytes in the form the PPL runner reads (UTF-8 text, then JSON.parse; a byte-order mark is refused by both).
+    Duplicate member names, which JSON.parse resolves silently, and NaN or Infinity, which it refuses, give NOT_JSON.
+    Numbers stay text, so no length limit applies."""
+    def pairs(ps):
+        if len({k for k, _ in ps}) < len(ps):
+            raise ValueError("duplicate member name")
+        return dict(ps)
+
+    def bad(x):
+        raise ValueError(x)
+    try:
+        return json.loads(data.decode("utf-8"), object_pairs_hook=pairs, parse_int=str, parse_float=str, parse_constant=bad)
+    except (ValueError, RecursionError):
+        return NOT_JSON
+
+
+def is_program(v):
+    return isinstance(v, dict) and isinstance(v.get("ppl"), dict) and "languageVersion" in v["ppl"] and isinstance(v.get("package"), dict)
 
 
 def package_id(data):
-    """The package ID if the bytes are a PPL program in the JSON input form, else None.
-    ponytail: JSON programs only; a native .ppl file gives None, so its order stays unproven here (AV-B9)."""
-    try:
-        d = json.loads(data)
-        return d["package"]["id"] if "languageVersion" in d["ppl"] else None
-    except (ValueError, KeyError, TypeError):
-        return None
+    """The package ID if the bytes are a PPL program in the supported JSON input form, else None. The ID is the decoded string,
+    exactly (the compiler's `identifier`: a string with a non-space character). ponytail: JSON programs only; a native .ppl file
+    gives None, so its order stays unproven here (AV-B9)."""
+    v = decoded(data)
+    i = v["package"].get("id") if is_program(v) else None
+    return i if isinstance(i, str) and i and not i.isspace() else None
 
 
-def ordering(h, lock, q0, git_root):
-    """Repair 1 (F2): reasons why the record does not show the lock before every recorded program. Empty = shown."""
+ESCAPE = re.compile(r"\\(u[0-9a-fA-F]{4}|.)", re.S)
+SHORT = {"b": "\b", "f": "\f", "n": "\n", "r": "\r", "t": "\t"}
+
+
+def names(t, ids):
+    """Does text, after JSON-style unescaping, name one of the IDs as a package: a `package` member and an `id` member with the ID?"""
+    t = ESCAPE.sub(lambda m: chr(int(m[1][1:], 16)) if len(m[1]) == 5 else SHORT.get(m[1], m[1]), t)
+    t = t.encode("utf-16", "surrogatepass").decode("utf-16", "replace")
+    return bool(re.search(r"\bpackage\b[\"']?\s*[:=]", t)) and any(
+        re.search(r"\bid\b[\"']?\s*[:=]\s*[\"']?" + re.escape(i) + r"(?![\w.-])", t) for i in ids)
+
+
+def classify(data, ids):
+    """Repair 2 (R2). "program": the JSON holds, at any depth, a PPL program whose package ID is one of ids. "unresolved": it names one
+    of them as a package but cannot be read as such a program (broken, other encoding, byte-order mark, duplicate names, no ppl
+    header, inside text). None: unrelated, including unreadable files that do not name the ID."""
+    v = decoded(data)
+    if v is NOT_JSON:
+        try:
+            t = data.decode(json.detect_encoding(data), "replace")
+        except LookupError:
+            t = data.decode("utf-8", "replace")
+        return "unresolved" if names(t, ids) else None
+    out, todo = None, [v]
+    while todo:
+        x = todo.pop()
+        if isinstance(x, dict):
+            p = x.get("package")
+            if isinstance(p, dict) and isinstance(p.get("id"), str) and p["id"] in ids:
+                if is_program(x):
+                    return "program"
+                out = "unresolved"
+            todo.extend(x.values())
+        elif isinstance(x, list):
+            todo.extend(x)
+        elif isinstance(x, str) and names(x, ids):
+            out = "unresolved"
+    return out
+
+
+def history_graph(folder):
+    """{commit: parents} for every commit reachable from HEAD or any ref. Shallow or missing history is incomplete."""
+    if read(folder, "rev-parse", "--is-shallow-repository").strip() != b"false":
+        raise Incomplete("shallow clone")
+    graph = {}
+    for line in read(folder, "rev-list", "--parents", "--all", "HEAD").decode().splitlines():
+        c, *ps = line.split()
+        graph[c] = ps
+    if not graph or any(p not in graph for ps in graph.values() for p in ps):
+        raise Incomplete("a parent commit is missing")
+    return graph
+
+
+def closure(graph, c, down):
+    """c and its descendants (down) or ancestors."""
+    links = {}
+    for x, ps in graph.items():
+        for p in ps:
+            links.setdefault(p, []).append(x) if down else links.setdefault(x, []).append(p)
+    out, todo = set(), [c]
+    while todo:
+        x = todo.pop()
+        if x not in out:
+            out.add(x)
+            todo.extend(links.get(x, []))
+    return out
+
+
+def objects(folder, commits):
+    """{object: first path} for every tree and blob in these commits (deleted, renamed and merge-only content included)."""
+    if not commits:
+        return {}
+    out = {}
+    for line in read(folder, "rev-list", "--objects", "--stdin", stdin="\n".join(sorted(commits)).encode() + b"\n").decode(errors="replace").splitlines():
+        oid, _, path = line.partition(" ")
+        if oid not in commits:
+            out.setdefault(oid, path)
+    return out
+
+
+SEEN = {}  # (repository, blob, ids): kind. Per repository, because each repository must show that it can read the object.
+
+
+def scan(folder, oids, ids):
+    """{blob: kind} for every blob that is a program or unresolved. Every object must be read, or Incomplete."""
+    want = [o for o in oids if (folder, o, ids) not in SEEN]
+    if want:
+        check = read(folder, "cat-file", "--batch-check", stdin="\n".join(want).encode() + b"\n").decode().splitlines()
+        if len(check) != len(want) or any(len(x.split()) != 3 or x.split()[0] != o for x, o in zip(check, want)):
+            raise Incomplete("an object is missing")
+        blobs = [o for o, x in zip(want, check) if x.split()[1] == "blob"]
+        for o in set(want) - set(blobs):
+            SEEN[(folder, o, ids)] = None
+        needles = [i.encode() for i in ids] + [b"\\", b"\0", b"\xff\xfe", b"\xfe\xff"]
+        for k in range(0, len(blobs), 500):
+            part = blobs[k:k + 500]
+            raw, at = read(folder, "cat-file", "--batch", stdin="\n".join(part).encode() + b"\n"), 0
+            for o in part:
+                end = raw.find(b"\n", at)
+                got, kind, size = (raw[at:end].decode(errors="replace").split() + ["", ""])[:3]
+                if end < 0 or got != o or kind != "blob" or not size.isdigit() or raw[end + 1 + int(size):end + 2 + int(size)] != b"\n":
+                    raise Incomplete("an object could not be read")
+                data = raw[end + 1:end + 1 + int(size)]
+                at = end + 2 + int(size)
+                SEEN[(folder, o, ids)] = classify(data, ids) if any(n in data for n in needles) else None
+            if at != len(raw):
+                raise Incomplete("unexpected output")
+    return {o: SEEN[(folder, o, ids)] for o in oids if SEEN[(folder, o, ids)]}
+
+
+def ordering(h, lock, q0, git_root, earlier=None):
+    """Reasons why the record does not show the lock before every recorded program. Empty = shown. Repair 1 (F2); Repair 2:
+    every program event is checked (R1), and earlier content is found by decoded package ID in every commit (R2).
+    `earlier` receives (reason, blob, path) for a person to examine."""
     if not lock:
         return ["NO-LOCK"]
     if not q0:
         return ["NO-Q0"]
-    out = set()
-    if any(e["event"] in AFTER_Q0 for e in h["entries"][:q0["seq"] - 1]):
+    out, es = set(), h["entries"]
+    programs = [e for e in es if e["event"] in PROGRAM_EVENTS or (e["subject"]["fingerprint"] or {}).get("scheme") == PROGRAM]
+    if any(e["event"] in AFTER_Q0 for e in es[:q0["seq"] - 1]) or any(e["seq"] < q0["seq"] for e in programs):
         out.add("Q0-NOT-FIRST")
-    programs = [e for e in h["entries"] if (e["subject"]["fingerprint"] or {}).get("scheme") == PROGRAM]
-    if q0 not in programs:
-        out.add("Q0-NOT-PROGRAM")
-    if not git_root or any(e["evidence"]["type"] != "git-commit" for e in [lock, q0, *programs]):
-        return sorted(out | {"NO-GIT"})
+    for e in programs:
+        if (e["subject"]["fingerprint"] or {}).get("scheme") != PROGRAM:
+            out.add("Q0-NOT-PROGRAM" if e is q0 else "PROGRAM-FINGERPRINT")
+    if not git_root or any(e["evidence"]["type"] != "git-commit" for e in [lock, *programs]):
+        out.add("NO-GIT")
+        if not git_root or "git-commit" not in (lock["evidence"]["type"], q0["evidence"]["type"]) or lock["evidence"]["type"] != q0["evidence"]["type"]:
+            return sorted(out)
     lc, qc = lock["evidence"]["commit"], q0["evidence"]["commit"]
 
     def ancestor(a, b):
         return git(git_root, "merge-base", "--is-ancestor", a, b).returncode == 0
-
-    def touched(up_to, *what):
-        """Did any commit reachable from up_to add or remove this? A git failure counts as yes."""
-        r = git(git_root, "log", "-1", "--format=%H", *up_to, *what)
-        return bool(r.returncode or r.stdout.strip())
     if lc == qc or not ancestor(lc, qc):
         out.add("ORDER")
-    parents = git(git_root, "rev-parse", qc + "^@").stdout.decode().split()
-    for e in programs:
-        c, p = e["evidence"]["commit"], e["evidence"]["path"]
-        name = package_id(git(git_root, "show", f"{c}:{p}").stdout)
-        if name is None:
-            out.add("Q0-NOT-PROGRAM" if e is q0 else "NOT-A-PROGRAM")
-            continue
-        blob = git(git_root, "rev-parse", f"{c}:{p}").stdout.decode().strip()
-        same = [["--", p], [f"--find-object={blob}"], [f'-S"{name}"', "--", "*.json"]]
-        if any(touched([lc], *s) for s in same):
-            out.add("PROGRAM-BEFORE-LOCK")
-        if not ancestor(qc, c) or parents and any(touched(parents, *s) for s in same):
-            out.add("Q0-NOT-FIRST")
+    try:
+        graph = history_graph(git_root)
+        if lc not in graph or qc not in graph:
+            raise Incomplete("evidence commit not in the history")
+        from_q0, past_lock = closure(graph, qc, True), closure(graph, lc, False)
+        not_after_lock = set(graph) - (closure(graph, lc, True) - {lc})
+        not_from_q0 = set(graph) - from_q0
+        ids, own, recognized = set(), set(), []
+        for e in es:
+            if e["evidence"]["type"] != "git-commit" or not (e in programs or e["event"] in AFTER_Q0):
+                continue
+            c, p = e["evidence"]["commit"], e["evidence"]["path"]
+            if c not in from_q0:
+                out.add("Q0-NOT-FIRST")
+            if e in programs:
+                name = package_id(read(git_root, "cat-file", "blob", f"{c}:{p}"))
+                if name is None:
+                    out.add("Q0-NOT-PROGRAM" if e is q0 else "NOT-A-PROGRAM")
+                    continue
+                ids.add(name)
+                own.add(read(git_root, "rev-parse", f"{c}:{p}").decode().strip())
+                recognized.append(p)
+        if ids:
+            ids = tuple(sorted(ids))
+            sets = {"lock": objects(git_root, past_lock), "not-after-lock": objects(git_root, not_after_lock), "q0": objects(git_root, not_from_q0)}
+            everything = {**sets["not-after-lock"], **sets["q0"]}
+            kinds = {**scan(git_root, everything, ids), **{o: "program" for o in own if o in everything}}  # exact bytes, as in Repair 1
+            for where, reason in (("lock", "PROGRAM-BEFORE-LOCK"), ("not-after-lock", "PROGRAM-NOT-AFTER-LOCK"), ("q0", "Q0-NOT-FIRST")):
+                for o in sets[where]:
+                    if kinds.get(o) == "program" and (where != "not-after-lock" or o not in sets["lock"]):
+                        out.add(reason)
+                        earlier is not None and earlier.append((reason, o, everything[o]))
+            for o, kind in kinds.items():
+                if kind == "unresolved":
+                    out.add("UNRESOLVED-CONTENT")
+                    earlier is not None and earlier.append(("UNRESOLVED-CONTENT", o, everything[o]))
+        if not out & {"PROGRAM-BEFORE-LOCK", "PROGRAM-NOT-AFTER-LOCK", "Q0-NOT-FIRST", "UNRESOLVED-CONTENT"}:
+            commits = "\n".join(sorted(not_after_lock | not_from_q0)).encode() + b"\n"
+            for p in recognized:  # the path of a recognized program; an unrecognized artifact already has its reason
+                if read(git_root, "rev-list", "--full-history", "--stdin", "--", p, stdin=commits).strip():
+                    out.add("PATH-USED-BEFORE")  # Repair 1's path check: the file existed earlier, holding something not recognized
+    except Incomplete as x:
+        out.add("GIT-INCOMPLETE")
+        earlier is not None and earlier.append(("GIT-INCOMPLETE", None, str(x)))
     return sorted(out)
 
 
@@ -441,7 +623,7 @@ def check_history(h, docs, git_root=None):
     def refuse(code, at=""):
         raise Refused("history", code, str(at))
     lock = q0 = x0 = baseline = None
-    problems, between, programs = [], [], set()
+    problems, between, programs, earlier = [], [], set(), []
     for e in h["entries"]:
         ev, s, d = e["event"], e["subject"], docs.get((e["subject"]["fingerprint"] or {}).get("sha256"))
         if ev == "baseline-locked":
@@ -482,14 +664,17 @@ def check_history(h, docs, git_root=None):
                 refuse("H-BINDING-BASELINE", s["id"])
         if e["evidence"]["type"] == "git-commit" and git_root:
             c, p = e["evidence"]["commit"], e["evidence"]["path"]
-            r = git(git_root, "show", f"{c}:{p}")
+            r = git(git_root, "cat-file", "blob", f"{c}:{p}")  # Repair 2: the committed bytes, never a textconv or a tree listing
             if r.returncode or git(git_root, "merge-base", "--is-ancestor", c, "HEAD").returncode:
                 refuse("H-GIT", e["seq"])
             if s["fingerprint"]:
-                got = digest_bytes(s["fingerprint"]["scheme"], r.stdout) if s["fingerprint"]["scheme"].endswith("-bytes/1") else fingerprint(strict(r.stdout.decode()))
+                try:
+                    got = digest_bytes(s["fingerprint"]["scheme"], r.stdout) if s["fingerprint"]["scheme"].endswith("-bytes/1") else fingerprint(strict(r.stdout.decode()))
+                except (Refused, KeyError, TypeError, AttributeError, ValueError):
+                    got = None  # Repair 2: content that cannot be fingerprinted under its scheme does not match it
                 if got != s["fingerprint"]:
                     refuse("H-GIT", e["seq"])
-    return {"lock": lock, "baseline": baseline, "q0": q0, "x0": x0, "problems": problems + ordering(h, lock, q0, git_root),
+    return {"lock": lock, "baseline": baseline, "q0": q0, "x0": x0, "problems": problems + ordering(h, lock, q0, git_root, earlier), "earlier": earlier,
             "betweenLockAndQ0": between, "recordedBy": {e["recordedBy"] for e in h["entries"][:q0["seq"] if q0 else None]}}
 
 

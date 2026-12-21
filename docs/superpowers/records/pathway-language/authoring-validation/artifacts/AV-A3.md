@@ -6,6 +6,7 @@ Branch: feat/ppl-authoring-validation-workstream
 Base commit: 4524c7cc2901bcb0ba9fcadd4e28c031847e5278
 Expectations commit: d0dd3ded92f6305fc75b038cb6dd35d39e12c18f
 Repair 1: base 52adc30deeeaf941ac0d58fe00aa96a93337096d, expectations eae1838161e95eb628fe176884b2a73d8c91570b
+Repair 2: pre-claim b97eae7cc4cdc974f4801f83cad014166ef65a13, claim 28c303939d7fba2e48fb3e48a1a66e6e891337b0, expectations 1a8e1cf7
 
 ## Summary for the owner
 
@@ -833,5 +834,284 @@ All 85 submitted checks are among the 124; 84 have the same expectation.
 6. D-AV-03 stays **proposed**, unchanged. The O1 question above is open.
 
 **Judgments to challenge:** the six readings listed under the decision table; keeping `ppl-av-cases/1`; admitting `visit`; refusing (not only `unverified`) a draft after the lock and an unrecorded program; row M25 as a documented boundary.
+
+**Next:** independent re-review of AV-A3. AV-A4 was not started.
+
+## Repair 2 — re-review 681aa3f2 (R1, R2), 2026-12-21
+
+Pre-claim `b97eae7cc4cdc974f4801f83cad014166ef65a13`, claim `28c303939d7fba2e48fb3e48a1a66e6e891337b0`, expectations `1a8e1cf7` ([repair-2/expectations.md](AV-A3/repair-2/expectations.md), [matrix.json](AV-A3/repair-2/matrix.json)). Both findings were correct and are repaired. F1 stays resolved; nothing about case inputs changed.
+
+**For the owner, in short**
+
+- "Independent" could still be reported when a later program change was written down without any proof. Now every program entry must be proven, or the predictions earn no original credit.
+- An earlier copy of the same program escaped notice if it was saved as `.txt` or spelt with an escape code. The checker now reads every earlier file in the repository and compares the package name the compiler would read. Copies that it cannot read but that name the package also block `verified`, for a person to look at.
+- Nothing here needs a decision from you. The question from Repair 1 (what to call a change between the lock and the first program) is still open.
+
+### Reproduction, before any change
+
+On a disposable clone of `681aa3f2` with the reviewer's `verify` function (details and commands in [expectations.md § 1](AV-A3/repair-2/expectations.md)):
+
+| Finding | Input | Repair 1 result | Required |
+|---|---|---|---|
+| R1 | Worked entries 1–4, then `program-revised`, fingerprint `null`, `ledger-only` | `verified` | Not `verified` |
+| R1 | Same with the baseline's fingerprint | `verified` | Not `verified` |
+| R1 control | Same with program 2's fingerprint | `unverified NO-GIT` | Unchanged |
+| R2 control | `prior.json` (program 1 as `revision 0.`), lock, `program.json` | `unverified PROGRAM-BEFORE-LOCK Q0-NOT-FIRST` | Unchanged |
+| R2 | Same bytes as `prior.txt` | `verified` | As the control |
+| R2 | `prior.json` with `fictional\u002eveltry-step-education` | `verified` | As the control |
+
+The three R2 files were read back from git (`git cat-file`): the bytes are as written, the decoded package ID is `fictional.veltry-step-education` in all three, and the literal ID is absent from the escaped one. Each history is `start → A prior.* → A p.json → A program.json`.
+
+**Root causes.** R1: `ordering` selected program entries by their fingerprint scheme. An entry with no fingerprint or another scheme was not a program to it, so its missing evidence was never asked for. R2: the earlier-program search was `git log -S'"<ID>"' -- '*.json'`, plus path and blob searches. It looked for the ID's spelling, not its meaning, and only in files named `*.json`.
+
+**Same shape found in the audit** (rows of the matrix, all `verified` on the submission): a null fingerprint with real git evidence (E06); the baseline file offered as a program (E03); a program fingerprinted as `ppl-av-source-bytes/1`, since any `-bytes/1` scheme hashed the file (E04); a second `authorship-started` with nothing (E12); a draft entry holding the program before the lock (E20); a run committed before the lock (E21). For git: a file deleted before the lock (H11), or added and deleted on a branch merged before it, which `git log`'s history simplification skips (H14); the lock commit itself holding the program (H13); branches cut before the lock (H16, H17) or beside Q₀ (H18); unrecorded work between lock and Q₀ (H19); every unreadable draft (L01–L08); a Q₀ file the PPL runner cannot read (L09); a shallow clone, a missing or damaged object (G01–G03); a `git replace` ref or grafts file inventing the order (G04, G05). One row crashed with `KeyError` (E05): fingerprint failures were not caught. `git show` also ran textconv filters and listed directories as if they were files.
+
+### R1: evidence for every program event
+
+A **program event** is an entry whose event is `authorship-started` or `program-revised`, or whose fingerprint has the program scheme, whatever its event name. It is found by these properties, never by a correct fingerprint alone, and it is never dropped. For each one, `verified` needs:
+
+| Requirement | Otherwise |
+|---|---|
+| Fingerprint scheme `ppl-av-program-bytes/1` | `PROGRAM-FINGERPRINT` (`Q0-NOT-PROGRAM` for Q₀) |
+| Git evidence | `NO-GIT` |
+| Commit reachable from the submitted head, file present, bytes equal to the fingerprint, content fingerprintable under its scheme | History refused, `H-GIT` (as before; a fingerprint failure now refuses instead of crashing) |
+| Bytes are a PPL program in the supported form (below) | `NOT-A-PROGRAM` (`Q0-NOT-PROGRAM`) |
+| Entry after Q₀ in the record, commit Q₀'s or a descendant | `Q0-NOT-FIRST` |
+
+The same commit rule applies to every `binding-made`, `executed` or `results-observed` entry with git evidence. A ledger-only binding or run is still not refused: it names a program that must itself be a proven program event (H-PROGRAM-UNRECORDED), so it adds no unproven program.
+
+**Supported program form**, the form `try:ppl` reads (`readFileSync` UTF-8, `JSON.parse`): UTF-8 without a byte-order mark, valid JSON, a `ppl` object with `languageVersion`, and a `package.id` string with a non-space character (the compiler's `identifier`). Identity is the decoded string, compared exactly; escapes decode as JSON decodes them; case and every character are kept; nothing else is normalized. Duplicate member names, which `JSON.parse` resolves to the last, are not accepted as proof (see the identity control below).
+
+### R2: historical identity search
+
+1. **History.** Every commit reachable from `HEAD` or from any ref, with its parents (`git rev-list --parents --all HEAD`). A shallow repository, or a parent that is not in the list, is incomplete. Replace refs and grafts are switched off (`GIT_NO_REPLACE_OBJECTS`, `GIT_GRAFT_FILE`); inherited `GIT_*` variables are removed; pathspecs are literal.
+2. **Content.** Every blob in the tree of every commit that is not a strict descendant of the lock, and of every commit that is not Q₀ or a descendant (`git rev-list --objects`, `git cat-file --batch-check`, then `--batch`). Whole trees are read, so deleted, moved, renamed and merge-only content is covered without relying on `git log`'s diffs or its history simplification. Every requested object must come back.
+3. **Classification** against the package IDs of the recorded program events:
+   - *program*: valid JSON (UTF-8, no duplicate names) holding, at any depth, an object with a `ppl` object and `package.id` equal to one of the IDs;
+   - *unresolved*: otherwise names one of the IDs as a package: an object with that `package.id` but no `ppl` header, or text, a JSON string, or JSON in another encoding or with a byte-order mark or duplicate names, which after JSON unescaping has a `package` member and an `id` member with the ID;
+   - *unrelated*: everything else, including prose that mentions the ID, JSON holding it under other names, and binary, broken or non-UTF-8 files that do not name it.
+
+   For speed, a blob is classified only if it contains the ID's UTF-8 bytes, a backslash, a NUL byte or a UTF-16 byte-order mark. Each form that the classification can read contains at least one of these.
+4. **Reasons.** A program in the lock commit or an ancestor → `PROGRAM-BEFORE-LOCK`. In a commit that is neither ancestor nor descendant of the lock → `PROGRAM-NOT-AFTER-LOCK` (new). In any commit that is not Q₀ or a descendant → `Q0-NOT-FIRST`. Any unresolved blob in those commits → `UNRESOLVED-CONTENT` (new). Any failed git operation, short answer, missing object, shallow clone or missing parent → `GIT-INCOMPLETE` (new). Repair 1's exact-bytes check is kept: a blob identical to a recorded program is a program. Repair 1's path check is kept as `PATH-USED-BEFORE` (new name) for the path of a recognized program, reported when no reason above already explains the history. It is not an identity claim: the file may have held anything.
+5. Each reason gives `unverified`, not a refused history: it is missing or contradicting evidence (SPEC § 6.10), not an invalid record. The checker also returns `earlier`: each reason with the blob and a path, for the person who must look.
+
+**A blob that names the package but cannot be decoded** is `unresolved`: `unverified`, never `verified`, and never counted as proof of earlier authorship. It may be an earlier draft of this program, which SPEC § 6.10 counts as authorship, and the checker cannot tell. Treating it as unrelated would turn "could not read" into evidence of independence. Treating it as a program would assert authorship that nobody showed. Unreadable files that do not name the package cannot be tied to it and are ignored, so unrelated binary or broken files never block a history (row N06). The complete worked history still verifies.
+
+### Revised independence decision table
+
+Replaces condition 4 and adds to condition 2 of the Repair 1 table. Other conditions unchanged.
+
+| Status | Exact condition |
+|---|---|
+| (history refused) | As in Repair 1. `H-GIT` now also covers a fingerprint that cannot be computed for the file and a path that is a directory |
+| `not-independent` | As in Repair 1. Still outweighs everything below (row E23) |
+| `verified` | All of: 1. one lock of this baseline; 2. Q₀ evidence, and **every program event** proven as in the R1 table; 3. the lock commit strictly before Q₀'s; 4. **the complete reachable history read, with no program of a recorded package ID, and nothing unresolved, in any commit not after the lock or not from Q₀**, and no run, binding or program commit before Q₀'s; 5–7 as in Repair 1 |
+| `unverified` | Anything else, with every reason |
+
+Original credit (every baseline item) needs `verified`. In every unverified or refused row of the matrix it is 0 of 17.
+
+### Positive and negative controls
+
+[repair-2/matrix.json](AV-A3/repair-2/matrix.json), 66 rows, run by `check-repair-2.py matrix` through the unchanged reviewer path (`check_history`, then `independence` with the worked disclosure and facilitator record unless the row says otherwise). Every row compares the complete set of reasons. In the temporary repositories, a separate search checks every commit not after the lock, one file at a time, with plain `git show` and `json.loads`. It shares no code with the checker and must agree with the program reasons.
+
+Positive controls that hold: lock only, `unverified NO-Q0` (E18); valid later revisions, a repeated complete `authorship-started`, two revisions (E13–E15); the worked history (Repair 1 M01, M02, M12e, M17, M18a, M19a); a clean repository (H01); a program changed after the lock, recorded (H20) or not (H21); another package, another case, a longer ID, prose, unrelated JSON, unreadable unrelated files (N01–N06). The adverse disclosure still decides (E23). The commitment is still valid with no program (`matrix` first line of Repair 1; `check --stage-1`).
+
+### Before-and-after independence matrix
+
+| Row | Control | Case | Repair 1 submission | Now | Original credit now |
+|---|---|---|---|---|---|
+| E01 | 1 | Later revision without a fingerprint (reviewer R1) | verified | unverified NO-GIT PROGRAM-FINGERPRINT | 0/17 |
+| E02 | 2 | Later revision with the baseline's fingerprint (reviewer R1) | verified | unverified NO-GIT PROGRAM-FINGERPRINT | 0/17 |
+| E03 | 2 | Later revision whose evidence really is the baseline file | verified | unverified NOT-A-PROGRAM PROGRAM-FINGERPRINT Q0-NOT-FIRST (†) | 0/17 |
+| E04 | 3 | Program 2 fingerprinted as source bytes | verified | unverified PROGRAM-FINGERPRINT | 0/17 |
+| E05 | 2 | Baseline fingerprint on the file of program 2 | crash (`KeyError`) | H-GIT | 0/17 |
+| E06 | 1 | No fingerprint, although commit and path are given | verified | unverified PROGRAM-FINGERPRINT | 0/17 |
+| E07 | 4 | Later revision recorded in the ledger only | unverified NO-GIT | unverified NO-GIT | 0/17 |
+| E08 | 5 | Later revision with the wrong bytes | H-GIT | H-GIT | 0/17 |
+| E09 | 6 | Later revision with a missing path | H-GIT | H-GIT | 0/17 |
+| E10 | 7 | Later revision in an unreachable commit | H-GIT | H-GIT · search: none | 0/17 |
+| E11 | 5 | Later revision whose bytes are not a program | unverified NOT-A-PROGRAM | unverified NOT-A-PROGRAM | 0/17 |
+| E12 | 8 | Second authorship-started without evidence | verified | unverified NO-GIT PROGRAM-FINGERPRINT | 0/17 |
+| E13 | 8 | Second authorship-started with complete evidence | verified | verified | 17/17 |
+| E14 | 9 | Valid later revision | verified | verified | 17/17 |
+| E15 | 9 | Two valid later revisions | verified | verified | 17/17 |
+| E16 | 10 | Complete worked history, then an unsupported revision | verified | unverified NO-GIT PROGRAM-FINGERPRINT | 0/17 |
+| E17 | 11 | Unsupported revision between two valid ones | verified | unverified NO-GIT PROGRAM-FINGERPRINT | 0/17 |
+| E18 | 12 | Valid lock, nothing after it | unverified NO-Q0 | unverified NO-Q0 | 0/17 |
+| E19 | — | Program named only under another event name, ledger-only | unverified NO-GIT | unverified NO-GIT | 0/17 |
+| E20 | — | Program recorded as a draft before the lock entry | verified | unverified Q0-NOT-FIRST | 0/17 |
+| E21 | — | Run committed before the lock | verified | unverified Q0-NOT-FIRST · search: none | 0/17 |
+| E22 | — | No repository supplied | unverified NO-GIT | unverified NO-GIT | 0/17 |
+| E23 | 1 | Unsupported revision and an adverse disclosure | not-independent DISCLOSED | not-independent DISCLOSED | 0/17 |
+| E24 | 1 | Unsupported revision, author states no facilitator took part | unverified PARTICIPATION-CONTRADICTED | unverified NO-GIT PROGRAM-FINGERPRINT PARTICIPATION-CONTRADICTED | 0/17 |
+| H01 | 25 | No earlier program | verified | verified · search: none | 17/17 |
+| H02 | 13 | Earlier program in prior.json (reviewer control) | unverified PROGRAM-BEFORE-LOCK Q0-NOT-FIRST | unverified PROGRAM-BEFORE-LOCK Q0-NOT-FIRST · search: found | 0/17 |
+| H03 | 14 | Same bytes in prior.txt (reviewer R2) | verified | unverified PROGRAM-BEFORE-LOCK Q0-NOT-FIRST · search: found | 0/17 |
+| H04 | 15 | Same bytes, no extension | verified | unverified PROGRAM-BEFORE-LOCK Q0-NOT-FIRST · search: found | 0/17 |
+| H05 | 16 | Package ID written with \u002e (reviewer R2) | verified | unverified PROGRAM-BEFORE-LOCK Q0-NOT-FIRST · search: found | 0/17 |
+| H06 | 16 | Member names escaped too | verified | unverified PROGRAM-BEFORE-LOCK Q0-NOT-FIRST · search: found | 0/17 |
+| H07 | 17 | Other whitespace, member order and line ends | verified | unverified PROGRAM-BEFORE-LOCK Q0-NOT-FIRST · search: found | 0/17 |
+| H08 | 18 | Other path and other content, same ID | verified | unverified PROGRAM-BEFORE-LOCK Q0-NOT-FIRST · search: found | 0/17 |
+| H09 | 17 | A 5,000-digit number in the program | verified | unverified PROGRAM-BEFORE-LOCK Q0-NOT-FIRST · search: found | 0/17 |
+| H10 | 18 | Program inside a larger JSON file | unverified PROGRAM-BEFORE-LOCK Q0-NOT-FIRST | unverified PROGRAM-BEFORE-LOCK Q0-NOT-FIRST · search: found | 0/17 |
+| H11 | 19 | Earlier program deleted before the lock | verified | unverified PROGRAM-BEFORE-LOCK Q0-NOT-FIRST · search: found | 0/17 |
+| H12 | 20 | Earlier program moved before the lock | unverified PROGRAM-BEFORE-LOCK Q0-NOT-FIRST | unverified PROGRAM-BEFORE-LOCK Q0-NOT-FIRST · search: found | 0/17 |
+| H13 | — | Earlier program in the lock commit itself | verified | unverified PROGRAM-BEFORE-LOCK Q0-NOT-FIRST · search: found | 0/17 |
+| H14 | 21 | Added and deleted on a branch, merged before the lock | verified | unverified PROGRAM-BEFORE-LOCK Q0-NOT-FIRST · search: found | 0/17 |
+| H15 | 21 | Exists only in the content of a merge commit | unverified PROGRAM-BEFORE-LOCK Q0-NOT-FIRST | unverified PROGRAM-BEFORE-LOCK Q0-NOT-FIRST · search: found | 0/17 |
+| H16 | 21 | Branch cut before the lock, merged after Q0 | verified | unverified PROGRAM-NOT-AFTER-LOCK Q0-NOT-FIRST · search: found | 0/17 |
+| H17 | 21 | Branch cut before the lock, never merged | verified | unverified PROGRAM-NOT-AFTER-LOCK Q0-NOT-FIRST · search: found | 0/17 |
+| H18 | 21 | Branch cut after the lock, beside Q0 | verified | unverified Q0-NOT-FIRST · search: none | 0/17 |
+| H19 | — | Unrecorded program between lock and Q0 | verified | unverified Q0-NOT-FIRST · search: none | 0/17 |
+| H20 | — | Program changed after the lock and recorded | verified | verified · search: none | 17/17 |
+| H21 | — | Program changed after Q0, change not recorded | verified | verified · search: none | 17/17 |
+| N01 | 22 | Earlier program of another package | verified | verified · search: none | 17/17 |
+| N02 | 22 | ID differs only in capital letters | verified | verified · search: none | 17/17 |
+| N03 | 22 | ID is this ID plus a suffix | verified | verified · search: none | 17/17 |
+| N04 | 23 | Prose that names the package ID | verified | verified · search: none | 17/17 |
+| N05 | 24 | JSON that contains the ID but is not a program | unverified PROGRAM-BEFORE-LOCK Q0-NOT-FIRST | verified · search: none | 17/17 |
+| N06 | — | Binary, broken, empty, very deep and Latin-1 files | verified | verified · search: none | 17/17 |
+| N07 | — | The program's path held something else before the lock | unverified PROGRAM-BEFORE-LOCK Q0-NOT-FIRST | unverified PATH-USED-BEFORE · search: none | 0/17 |
+| L01 | — | First half of an earlier program | verified | unverified UNRESOLVED-CONTENT · search: none | 0/17 |
+| L02 | — | Same, with an escaped ID | verified | unverified UNRESOLVED-CONTENT · search: none | 0/17 |
+| L03 | — | Earlier program saved as UTF-16 | verified | unverified UNRESOLVED-CONTENT · search: none | 0/17 |
+| L04 | — | Earlier program with a byte-order mark | verified | unverified UNRESOLVED-CONTENT · search: none | 0/17 |
+| L05 | — | Earlier program with two id members | verified | unverified UNRESOLVED-CONTENT · search: found | 0/17 |
+| L06 | — | package object with this ID, no ppl header | verified | unverified UNRESOLVED-CONTENT · search: none | 0/17 |
+| L07 | — | Complete program inside a Markdown file | verified | unverified UNRESOLVED-CONTENT · search: none | 0/17 |
+| L08 | — | Complete program as text inside a JSON log | verified | unverified UNRESOLVED-CONTENT · search: none | 0/17 |
+| L09 | — | Q0 file starts with a byte-order mark | verified | unverified Q0-NOT-PROGRAM · search: none | 0/17 |
+| G01 | 26 | Shallow clone that cuts the earlier program away | verified | unverified GIT-INCOMPLETE | 0/17 |
+| G02 | 26 | Object of the earlier program missing | verified | unverified GIT-INCOMPLETE | 0/17 |
+| G03 | 26 | Object of the earlier program damaged | verified | unverified GIT-INCOMPLETE | 0/17 |
+| G04 | 26 | Order pretended with git replace | verified | unverified ORDER PROGRAM-NOT-AFTER-LOCK Q0-NOT-FIRST (†) | 0/17 |
+| G05 | 26 | Order pretended with a grafts file | verified | unverified ORDER PROGRAM-NOT-AFTER-LOCK | 0/17 |
+
+(†) differs from the committed prediction; recorded in [discrepancies.json](AV-A3/repair-2/discrepancies.json), below. "search" is the separate search's answer. E-rows in the worked repository have no separate search. Row titles and constructions are in `matrix.json`.
+
+### Differences from the expectations
+
+The expectations commit was not edited. On the first run of the repaired checker:
+
+| Where | Predicted | Observed | Explanation |
+|---|---|---|---|
+| E03 | `PROGRAM-FINGERPRINT` | also `NOT-A-PROGRAM`, `Q0-NOT-FIRST` | The entry points at the baseline file in the lock commit: not a program, and before Q₀. Both reasons follow from the committed rules. Status and credit as predicted |
+| G04 | `ORDER`, `PROGRAM-NOT-AFTER-LOCK` | also `Q0-NOT-FIRST` | `git replace --graft` writes a real commit holding the program, with a ref. The checker ignores the replacement for ordering, but it reads every ref, so it finds that commit, which is not after Q₀. G05 (grafts file, no commit) is exactly as predicted |
+| Fault "missing ordering evidence" | E01, E07 and the `NO-GIT` rows become `verified` | E07, E19, E22 become `verified`; E01, E02, E12, E16, E17 stay `unverified` on `PROGRAM-FINGERPRINT` | Those rows have two independent reasons. The fault removes one |
+| Fault "decoded identity not compared" | N01–N03 not `verified` | N03 and every worked-repository row become `unverified`; N01 and N02 stay `verified` | The fast pre-filter skips blobs without the ID's bytes or a backslash. So a program of another name is never compared, and the fault only shows where the ID's bytes occur. This is the intended invariant, shown through N03 and the worked repository, which holds other PPL programs before the lock |
+| Fault "deleted content ignored" | H11, H14 | H11, H14 and also H15–H18 | The faulty version reads only the lock's and Q₀'s parents' trees. The first version of this fault also listed H19, which the committed expectations did not name; H19's file is not deleted, so it was removed from the fault's intended rows before the final run |
+
+Found while running against the committed predictions, and fixed in the checker, not in the predictions: (1) the path check first ran for unrecognized artifacts too, giving E11 an extra `PATH-USED-BEFORE`; it now covers only recognized programs, whose path is meaningful; (2) the content cache was keyed by object ID only, so a damaged object (G03) was not re-read in a repository where it was damaged; it is now kept per repository; (3) reading `cat-file` output was quadratic (95 s); it is now linear (14 s).
+
+**Earlier expectations affected.** No file of Repair 1 or the submission changed. One Repair 1 row reports one more reason: M16c (lock and program on unrelated branches) gives `unverified ORDER PROGRAM-NOT-AFTER-LOCK`, where Repair 1 gave `ORDER`. Its predicted reason is still present and its status is unchanged, so `repair-1 matrix` is 56/56. All other 55 rows give exactly Repair 1's full result (compared row by row with the `818bd238` checker). In `repair-1 faults`, "commit order not checked" no longer makes M16c `verified`; M16c instead loses `ORDER`, which still fails the row. M15c, M16b and M23 fail as before.
+
+### Regression and fault results
+
+Python 3.12.3, git 2.43.0, Node v20.20.0, `jsonschema` 4.10.3. Library built with `npm ci --offline --ignore-scripts` and `npm run build` (not committed).
+
+| Command (`A=$P/artifacts/AV-A3`) | Repair 1 | Now |
+|---|---|---|
+| `python3 $A/check-formats.py check` | 124/124 | 124/124 |
+| `python3 $A/check-formats.py check --stage-1` | 70/70 | 70/70 |
+| `python3 $A/check-formats.py cross` | 103/103, sweep 1,439 | 103/103, sweep 1,439 |
+| `python3 $A/repair-1/check-repair.py matrix` | 56/56 | 56/56 |
+| `python3 $A/repair-1/check-repair.py faults` | 10/10, clean | 10/10, clean |
+| `node $A/probe-outcomes.cjs` `worked-1`, `worked-2`, `outcomes`, `fingerprints`, `pre-q0`, `values` | as predicted | as predicted |
+| `python3 $A/repair-2/check-repair-2.py matrix` | — | 66/66 (64 as predicted, 2 as recorded) |
+| `python3 $A/repair-2/check-repair-2.py matrix --submitted` | 66/66 recorded; 38 false `verified`, 1 crash | — |
+| `python3 $A/repair-2/check-repair-2.py git-failures` | — | 70/70 runs not `verified` (68/68 in the clean clone) |
+| `python3 $A/repair-2/check-repair-2.py identity` | — | 26 samples: 25 equal to `JSON.parse`, 1 differs by design |
+| `python3 $A/repair-2/check-repair-2.py faults` | — | 11/11 detected, clean run passes |
+
+**git-failures.** In the worked history (55 git calls in this worktree, 53 in the clean clone, which has fewer refs) and H01 (15 calls), each call is made to fail alone (exit 128, no output). Every run is `H-GIT`, `ORDER` or `GIT-INCOMPLETE`; none is `verified`. Not tested: git exiting 0 with incomplete output. Only `cat-file` answers are counted against the request.
+
+**identity.** Package IDs of the 26 program-like samples (the two worked programs, the earlier program, its escaped form and every single-file row) agree with Node's `JSON.parse` of the UTF-8 text, under the compiler's `identifier` test. The one difference is by design: with two `id` members, `JSON.parse` takes the last; the helper refuses to read the file as a program, and the file is `unresolved` (L05).
+
+**Faults.** Each puts one defect back, alone, in memory, and must make its intended rows read as given. Every fault changed the source text (asserted), and all ran.
+
+| Fault | Invariant weakened | Intended rows observed |
+|---|---|---|
+| Fingerprint-only event selection | Program events found by event name | E01, E02, E12 `verified` (also E04, E06, E16, E17) |
+| Later revisions not checked | Every program event checked | E01, E06, E16, E17 `verified` |
+| Any `-bytes/1` scheme accepted | Program scheme required | E04 `verified` |
+| Missing ordering evidence read as verified | No git evidence = unshown order | E07, E19 `verified` (also E22) |
+| `*.json` only | Content read whatever the file name | H03, H04 `verified` (and 14 more rows: H, L and G03) |
+| Literal ID only | Every JSON spelling read | H05, H06, L03 `verified` (also L02) |
+| Decoded identity not compared | Same decoded ID only | N03 `unverified PROGRAM-BEFORE-LOCK` (and every worked-repository row) |
+| Deleted content ignored | Every earlier commit's tree read | H11, H14 `verified` (also H15–H18) |
+| Failed git inspection ignored | Failure is never "nothing found" | G01, G02, G03 `verified` |
+| Package text read as authorship | Naming is not a package | N04, N05 `unverified UNRESOLVED-CONTENT` (also N03) |
+| Replace refs and grafts honoured | Ancestry as committed | G05 `verified` (G04 changes) |
+
+Clean run after the faults: 66/66. Repair 1's ten faults are still detected (above).
+
+### Reproduction commands
+
+From the repository root (`P=docs/superpowers/records/pathway-language/authoring-validation`, `A=$P/artifacts/AV-A3`), full history, `jsonschema` for `cross` only, Node for the probes and `identity`:
+
+~~~sh
+python3 $A/check-formats.py check
+python3 $A/check-formats.py check --stage-1
+python3 $A/check-formats.py cross
+python3 $A/repair-1/check-repair.py matrix
+python3 $A/repair-1/check-repair.py faults            # about 4 minutes
+python3 $A/repair-2/check-repair-2.py matrix          # about 15 seconds
+python3 $A/repair-2/check-repair-2.py matrix --submitted
+python3 $A/repair-2/check-repair-2.py git-failures    # about 1 minute
+python3 $A/repair-2/check-repair-2.py identity
+python3 $A/repair-2/check-repair-2.py faults          # about 2 minutes
+npm ci --offline --ignore-scripts --prefix libs/pathway-language && npm run build --prefix libs/pathway-language
+for m in worked-1 worked-2 outcomes fingerprints pre-q0 values; do node $A/probe-outcomes.cjs $m; done
+python3 $P/check-pack.py && python3 $P/check-pack.py --base 28c303939d7fba2e48fb3e48a1a66e6e891337b0
+git diff --check; bash .github/scripts/ppl-whitespace.sh
+~~~
+
+The reviewer's two snippets in `reviews/AV-A3.md` now print `unverified NO-GIT PROGRAM-FINGERPRINT` twice (R1) and `unverified PROGRAM-BEFORE-LOCK Q0-NOT-FIRST` three times (R2): rows E01, E02, H02, H03, H05.
+
+### Historical evidence
+
+Unchanged, byte for byte, since `818bd238`: every file under `worked/` (history, predictions, programs, records), `outcomes/`, `invalid/`, `repair-1/`, plus `examples.json`, `schemas.json` and `expectations.md`. The worked chronology `d0dd3de` → `1472a96` → `da27b4d` → `fe01d36` → `7f52e28` → `0a8d65e` is still valid and `verified` with its own records. Changed: `check-formats.py` (ordering, git reading, H-GIT fingerprint failure) and this file. Added: `repair-2/`.
+
+### Remaining limitations
+
+1. **Not detectable, by scope** (unchanged): drafts never committed; untruthful disclosures or records; the same plan under another package ID (row M25 is still `verified`, now with H-row companions N01–N03); authorship outside the repository; native PPL, which no helper here can read (a native Q₀ gives `Q0-NOT-PROGRAM`).
+2. **What the repository holds.** The search reads every ref the clone has. A branch only on another remote or in another clone is not seen. More refs can only add reasons, never remove one.
+3. **Content not read:** submodules, Git LFS pointers, compressed or archived files, encodings other than UTF-8, UTF-16 and UTF-32, and program-like text that does not have both a `package` and an `id` member with the ID. Examples: JavaScript or YAML written differently, or `"package": "<ID>"` as a plain string. Such content is `unrelated`.
+4. **The unresolved pattern is a heuristic.** It errs towards `unverified`. A note that shows a `package` and `id` pair blocks `verified` until a person looks.
+5. **Git that exits 0 with incomplete output** is detected only for `cat-file` answers and parent lists, not for a short `rev-list --objects` listing.
+6. **Order among later revisions** is not checked: each must be at or after Q₀, but two revisions in reverse git order still verify. The lock precedes both.
+7. **Ledger-only bindings and runs** are not refused or counted against: the program they name must itself be a proven program event.
+8. Repair 1's limits 3–5 stand: Q₀ must be a recorded file, a non-git lock store gives `unverified`, and evidence must be reachable from the checked-out head.
+
+### What a person must still examine
+
+`verified` still means *on the recorded evidence*. It is not proof that a real physician worked independently. For a real submission, a person must:
+
+1. read every item of `earlier` that the checker returns for an `unverified` history, and decide what each `UNRESOLVED-CONTENT`, `PATH-USED-BEFORE` or `PROGRAM-NOT-AFTER-LOCK` file was;
+2. search the repository for the plan under another package ID or in native syntax (M25, N01);
+3. check branches, remotes and clones the checker could not see, and content in submodules, LFS or archives;
+4. read the free text of the disclosure and facilitator record, and confirm who signed them;
+5. record the result. Nothing here replaces the author's and facilitator's statements.
+
+### Outstanding decisions
+
+- D-AV-03 stays **proposed**, unchanged. Not approved or widened.
+- The pre-Q₀ revision category (Repair 1, O1) stays open for the owner, unchanged.
+- No new decision is needed. The new reasons all give `unverified`, the existing status for missing or contradicting evidence. No refusal or `not-independent` rule was added.
+
+### Judgments for the reviewer to challenge
+
+1. Unreadable content that names the package gives `unverified` (not ignored, not a refusal, not `not-independent`).
+2. All refs are read, not only the submitted head's history. A branch unrelated to the lock that holds the program gives `PROGRAM-NOT-AFTER-LOCK`, even if never merged (H17).
+3. Duplicate member names are not accepted as proof of a program, although `JSON.parse` accepts them.
+4. A Q₀ file with a byte-order mark is not a program (`Q0-NOT-PROGRAM`), because the PPL runner refuses it.
+5. The path check is kept under a new name, `PATH-USED-BEFORE`, only for recognized programs, and only where no stronger reason exists.
+6. The E03 and G04 explanations in `discrepancies.json`.
+7. The pre-filter in note 3 of the R2 rules: it makes the "decoded identity" fault visible only where the ID's bytes occur.
+8. A program-scheme fingerprint on another event name (for example `cases-revised`) makes that entry a program event (E19).
+
+**Clean checkout.** A new full-history clone (`git clone --no-local`) of this branch at the expectations commit `1a8e1cf7`, with this submission's files copied over and committed in that scratch clone (`baf516c2`, not pushed), gave: `check` 124/124, `check --stage-1` 70/70, `cross` 103/103 (sweep 1,439), Repair 1 `matrix` 56/56 and `faults` 10/10 clean, Repair 2 `matrix` 66/66, `matrix --submitted` 66/66, `git-failures` 68/68, `identity` 26 (25 + 1 by design), `faults` 11/11 clean, all six probes as predicted after `npm ci --offline --ignore-scripts` and the build. It also gave `check-pack.py` PASS (after fetching `main`, whose clone copy was stale) and `--base 28c303939d7fba2e48fb3e48a1a66e6e891337b0` PASS, `git diff --check` clean, and `ppl-whitespace.sh` PASS. That clone's AV-A3 files differ from the pushed submission only in this paragraph. The concurrent AV-A2a commits (`d6b57180`, `a906dc27`) were merged afterwards and touch no AV-A3 file.
+
+**Not run:** the library's test suite, typecheck and lint (no library file changed); anything by a physician.
 
 **Next:** independent re-review of AV-A3. AV-A4 was not started.

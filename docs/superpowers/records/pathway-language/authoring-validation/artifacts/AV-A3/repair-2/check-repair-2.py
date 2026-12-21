@@ -17,6 +17,7 @@ globals().update({k: R1[k] for k in ("cf", "chain", "edit", "ledger", "load", "t
                                      "REPO", "WORKED", "FP", "BASELINE", "AV3", "P1", "P2", "PROGRAM_1", "EARLIER")})
 SUBMITTED = "818bd238f416adcc6fd81fbc011d21454a162d7a"
 ID = json.loads(PROGRAM_1)["package"]["id"]
+DIFFERENT = doc("repair-2", "discrepancies.json")["rows"]
 
 
 # ---------- throwaway repositories
@@ -257,6 +258,8 @@ def matrix(m, submitted=False, show=True):
             seen += f"; separate search: {'found' if found else 'none'}"
         if submitted:
             ok = seen == row["submitted"]
+        elif not ok and DIFFERENT.get(row["id"], {}).get("observed") == seen and credit == 0 == (want["originalCredit"] != "none"):
+            ok, seen = True, seen + " (differs from the prediction as recorded in discrepancies.json)"
         if not ok:
             bad[row["id"]] = seen
         if show:
@@ -265,9 +268,120 @@ def matrix(m, submitted=False, show=True):
     return bad
 
 
+def git_failures():
+    """Make each git call of a verified check fail alone (exit 128, no output). No run may stay verified."""
+    good, runs = True, []
+    for name in ("worked", "clean"):
+        h, folder = built(name) if name == "clean" else (chain(W), REPO)
+        m = load(text("check-formats.py"))
+        real, calls = m.git, []
+
+        def counting(*a, **k):
+            calls.append(a[1:3])
+            return real(*a, **k)
+        m.git = counting
+        assert m.independence(m.check_history(h, R1["built"]("worked")[1], folder), R1["AUTHOR"], R1["FACILITATOR"]) == ("verified", [])
+        for i in range(len(calls)):
+            m = load(text("check-formats.py"))
+            seen = [0]
+
+            def failing(*a, **k):
+                seen[0] += 1
+                return subprocess.CompletedProcess(a, 128, b"", b"injected") if seen[0] == i + 1 else real(*a, **k)
+            m.git = failing
+            try:
+                got = " ".join(m.independence(m.check_history(h, R1["built"]("worked")[1], folder), R1["AUTHOR"], R1["FACILITATOR"])[1]) or "verified"
+            except m.Refused as e:
+                got = "refused " + e.finding[1]
+            good = good and got != "verified"
+            print(f"{'ok  ' if got != 'verified' else 'FAIL'} {name} call {i + 1}/{len(calls)} git {' '.join(calls[i])}: {got}")
+            runs.append(got != "verified")
+    print(f"git-failures: {sum(runs)}/{len(runs)} runs with one failed git call are not verified")
+    return good
+
+
+def identity():
+    """Package IDs from the helper against Node's JSON.parse of the UTF-8 text, for every program-like sample of the matrix."""
+    samples = {"program-1": PROGRAM_1, "program-2": P2, "earlier": EARLIER, "escaped": ESCAPED}
+    for name, make in HISTORIES.items():
+        if make.__qualname__ == "prior.<locals>.<lambda>":
+            samples[name] = make.__closure__[0].cell_contents  # prior(data, path): the earlier file's bytes
+    folder = tempfile.mkdtemp()
+    for k, v in samples.items():
+        with open(os.path.join(folder, k), "wb") as f:
+            f.write(v)
+    js = ("const fs=require('fs');for(const f of fs.readdirSync(process.argv[1]).sort()){let id=null;try{const v=JSON.parse(fs.readFileSync(process.argv[1]+'/'+f,'utf8'));"
+          "if(v&&typeof v.ppl==='object'&&v.ppl&&'languageVersion' in v.ppl&&v.package&&typeof v.package.id==='string'&&/\\P{White_Space}/u.test(v.package.id))id=v.package.id}catch(e){}console.log(JSON.stringify([f,id]))}")
+    node = dict(json.loads(x) for x in subprocess.run(["node", "-e", js, folder], capture_output=True, text=True, check=True).stdout.splitlines())
+    expected = {"duplicate-id": "JSON.parse keeps the last id member; the helper refuses duplicate names"}
+    good = True
+    for k in sorted(samples):
+        mine = cf.package_id(samples[k])
+        ok = (mine == node[k]) != (k in expected)
+        good = good and ok
+        print(f"{'ok  ' if ok else 'FAIL'} {k}: helper {mine!r}, JSON.parse {node[k]!r}" + (f" (differs by design: {expected[k]})" if k in expected else ""))
+    print(f"identity: {len(samples)} samples, {sum(cf.package_id(v) == node[k] for k, v in samples.items())} agree with JSON.parse, {len(expected)} differ by design")
+    return good
+
+
+# (name, invariant weakened, rows that must fail and how each must then read, (repaired text, faulty text)...)
+FAULTS = [
+    ("fingerprint-only event selection", "program events are selected by event name, not only by a program fingerprint", {"E01": "verified", "E02": "verified", "E12": "verified"},
+     ('programs = [e for e in es if e["event"] in PROGRAM_EVENTS or (e["subject"]["fingerprint"] or {}).get("scheme") == PROGRAM]',
+      'programs = [e for e in es if (e["subject"]["fingerprint"] or {}).get("scheme") == PROGRAM]')),
+    ("later revisions not checked", "every program event is checked, not only Q0", {"E01": "verified", "E06": "verified", "E16": "verified", "E17": "verified"},
+     ('    for e in programs:\n        if (e["subject"]["fingerprint"] or {}).get("scheme") != PROGRAM:',
+      '    programs = [q0]\n    for e in programs:\n        if (e["subject"]["fingerprint"] or {}).get("scheme") != PROGRAM:')),
+    ("any -bytes scheme accepted", "a program event needs the program scheme", {"E04": "verified"},
+     ('        if (e["subject"]["fingerprint"] or {}).get("scheme") != PROGRAM:',
+      '        if not ((e["subject"]["fingerprint"] or {}).get("scheme") or "").endswith("-bytes/1"):')),
+    ("missing ordering evidence read as verified", "a program event without git evidence leaves the order unshown", {"E07": "verified", "E19": "verified"},
+     ('        out.add("NO-GIT")\n        if not git_root', '        pass\n        if not git_root')),
+    ("*.json only", "earlier content is read whatever its file name", {"H03": "verified", "H04": "verified"},
+     ("kinds = {**scan(git_root, everything, ids),", "kinds = {**scan(git_root, {o: x for o, x in everything.items() if x.endswith('.json')}, ids),")),
+    ("literal package ID only", "a file is read if it could name the ID in any JSON spelling", {"H05": "verified", "H06": "verified", "L03": "verified"},
+     ('needles = [i.encode() for i in ids] + [b"\\\\", b"\\0", b"\\xff\\xfe", b"\\xfe\\xff"]', "needles = [i.encode() for i in ids]")),
+    ("decoded identity not compared", "only a program with the same decoded package ID counts", {"N03": "unverified PROGRAM-BEFORE-LOCK+Q0-NOT-FIRST"},
+     ('if isinstance(p, dict) and isinstance(p.get("id"), str) and p["id"] in ids:', 'if isinstance(p, dict) and isinstance(p.get("id"), str):')),
+    ("deleted content ignored", "every blob of every earlier commit is read, not only the trees at the lock and before Q0",
+     {"H11": "verified", "H14": "verified"},
+     ('"rev-list", "--objects", "--stdin"', '"rev-list", "--objects", "--no-walk", "--stdin"'),
+     ('sets = {"lock": objects(git_root, past_lock), "not-after-lock": objects(git_root, not_after_lock), "q0": objects(git_root, not_from_q0)}',
+      'sets = {"lock": objects(git_root, {lc}), "not-after-lock": objects(git_root, {lc}), "q0": objects(git_root, set(graph[qc]))}')),
+    ("failed git inspection ignored", "a git failure or incomplete history is never read as nothing found", {"G01": "verified", "G02": "verified", "G03": "verified"},
+     ('        out.add("GIT-INCOMPLETE")', '        pass')),
+    ("package text read as authorship", "naming the ID is not a package; only package and id members are", {"N04": "unverified UNRESOLVED-CONTENT", "N05": "unverified UNRESOLVED-CONTENT"},
+     ('    return bool(re.search(r"\\bpackage\\b', '    return any(i in t for i in ids) or bool(re.search(r"\\bpackage\\b')),
+    ("replace refs and grafts honoured", "git ancestry is read as committed", {"G05": "verified"},
+     ('"GIT_NO_REPLACE_OBJECTS": "1", "GIT_GRAFT_FILE": os.devnull, ', "")),
+]
+
+
+def faults():
+    good = True
+    clean = text("check-formats.py")
+    for name, invariant, rows, *changes in FAULTS:
+        source = clean
+        for new, old in changes:
+            assert source.count(new) == 1, (name, new)
+            source = source.replace(new, old)
+        assert source != clean
+        bad = matrix(load(source, text("schemas.json")), show=False)
+        hit = all(bad.get(r, "").split(";")[0] == want for r, want in rows.items())
+        good = good and hit
+        print(f"{'ok  ' if hit else 'FAIL'} {name} ({invariant})\n       intended: {'; '.join(f'{r} {w}' for r, w in rows.items())}"
+              f"\n       rows that fail ({len(bad)}): {'; '.join(f'{k} {v}' for k, v in bad.items()) or 'none'}")
+    ok = not matrix(load(clean, text("schemas.json")), show=False)
+    print(f"{'ok  ' if ok else 'FAIL'} without a fault every row passes again")
+    return good and ok
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     with tempfile.TemporaryDirectory(prefix="av-a3-r2-") as tempfile.tempdir:
+        modes = {"git-failures": git_failures, "identity": identity, "faults": faults}
+        if args and args[0] in modes:
+            sys.exit(0 if modes[args[0]]() else 1)
         if args[:1] != ["matrix"]:
             sys.exit(__doc__)
         module, old = cf, "--submitted" in args
@@ -275,5 +389,5 @@ if __name__ == "__main__":
             module = load(*(subprocess.run(["git", "-C", REPO, "show", f"{SUBMITTED}:{os.path.relpath(AV3, REPO)}/{f}"], capture_output=True,
                                            text=True, check=True).stdout for f in ("check-formats.py", "schemas.json")))
         failed, total = matrix(module, old), len(doc("repair-2", "matrix.json")["rows"])
-        print(f"matrix: {total - len(failed)}/{total} as {'recorded for the Repair 1 submission' if old else 'predicted'}")
+        print(f"matrix: {total - len(failed)}/{total} as {'recorded for the Repair 1 submission' if old else 'predicted or recorded'}")
         sys.exit(1 if failed else 0)
