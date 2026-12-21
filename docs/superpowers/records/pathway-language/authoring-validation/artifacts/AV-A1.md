@@ -1073,6 +1073,10 @@ The expectations and the unrun script were committed at `779abb8993bc9fe33b4bd30
 | Original script, before any change, after a clean `npm ci` and build | 51 passed, exit 0 |
 | Extended script, first run, at `81b140d` | **91 passed, 0 failed. No prediction missed** |
 | Extended script, final | 91 passed, exit 0 |
+| Clean clone of the pushed branch at `fd77ac8ba8b776cc07de94a46e5000c4a9d4763f`, full history, `npm ci` and build | 91 passed, exit 0; output identical to the worktree run |
+| `check-pack.py --base 52adc30d…`, `git diff --check`, `ppl-whitespace.sh`; relative links and anchors of this file | Pass; 71 links, 0 broken |
+
+**Not run:** the Jest suite, fixture validators and CI. No library code changed.
 
 One change followed the first run: a fault now counts as detected only when a check fails by *assertion*. Before, any exception counted, so a defect in the check itself could have looked like a detection. All results stayed the same.
 
