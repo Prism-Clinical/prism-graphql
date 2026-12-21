@@ -27,3 +27,9 @@ Re-reviews append a dated `## Re-review N` section that ends with its own `Verdi
 - 2026-12-20 [AV-A0](AV-A0.md) — changes-requested at 0146ae5, F1–F4.
 
 - 2026-12-21 [AV-A0 re-review 1](AV-A0.md) — accepted at 5fab5a2. AV-A1, AV-A3 and AV-A5a ready.
+
+- 2026-12-21 [AV-A1](AV-A1.md) — changes-requested at 48b25c7. F1 worked examples for two coverage rows.
+
+- 2026-12-21 [AV-A3](AV-A3.md) — changes-requested at b03f4cb. F1 case separation and F2 independence evidence.
+
+- 2026-12-21 [AV-A5a](AV-A5a.md) — accepted at 6281dcd. options analysis accepted, D-AV-04 and D-AV-05 remain proposed.
