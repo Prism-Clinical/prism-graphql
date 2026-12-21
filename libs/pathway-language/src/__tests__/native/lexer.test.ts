@@ -955,13 +955,15 @@ describe('AV-B1a lexer: wide inputs, determinism and purity', () => {
     expect(r.tokens.filter((t) => t.value === 'always').length).toBe(1200);
   });
 
-  it('18,000 operands at exactly the limit (W19): 36,019 tokens', () => {
+  it('18,000 operands at exactly the limit (W19): 36,020 tokens', () => {
     const c = X1.wide.find((w) => w.id === 'W19')!;
     const b = build(c)!;
     expect(b.length).toBe(MAX_SOURCE_BYTES);
     const r = lex(b);
     expectClean(r);
-    expect(r.tokens.length).toBe(36019);
+    // Predicted 36,019 at the expectations commit b4c8fad: an arithmetic slip in the hand count. Recounted
+    // by hand: 19 MIND tokens - always + all ( ) + 18,000 operands + 17,999 commas = 36,020 (AV-B1a.md §7.1).
+    expect(r.tokens.length).toBe(36020);
   });
 
   it('20,000 nested groups and a 130,000-character string lex without recursion', () => {

@@ -1,11 +1,11 @@
 # AV-B1a — Lexer and source positions
 
 Executor: Claude Opus 5.5 implementation session, 2026-12-21, worktree features/feat-ppl-av-b1a (not the reviewer)
-Status: in-progress (expectations committed; no lexer code exists yet)
+Status: in-review
 Branch: feat/ppl-av-b1a
 Base commit: e5627e689b7c7fbca57fece2d603156027d18954
 Claim commit: 4db4a683feca3959c46b29d6d4d68b1c06c2a011
-Expectations commit: this commit (cited by SHA in the submission section once it exists)
+Expectations commit: b4c8fad07be013963f722b8707f2950e286c0f23
 
 Provisional on: D-AV-02
 
@@ -73,7 +73,7 @@ const RESERVED_WORDS: ReadonlySet<string>   // the 94 words of AV-A2a § 5.4
 3. *Version and profile words.* "No whitespace" is read with AV-A2a's own WHITESPACE (space, tab, LF, CR of CRLF); a lone CR after the word is therefore not part of it and makes the line fail V1/V3. U+00A0 is not whitespace in AV-A2a, so `language ppl-1<NBSP>` has the version word `ppl-1<NBSP>` and fails V2 (the checker's Python `\S` would give V1).
 4. *L3 versus L6 inside an unterminated string:* the scanner meets the invisible character first, so L3 is reported (same as the checker).
 
-## 4. Expectations (this commit, before any lexer code)
+## 4. Expectations (committed at `b4c8fad0`, before any lexer code)
 
 All in `libs/pathway-language/src/__tests__/native/lexer.test.ts` (61 tests). Sources:
 
@@ -138,3 +138,272 @@ Each fault is applied alone to the new `lexer.ts`, must compile, must make every
 ### 4.2 Expected regression outcome
 
 `npm test --prefix libs/pathway-language`: 46 suites, 2,000 tests (1,939 existing + 61 new), all passing; no existing test, fixture, source file, manifest or export changed. `npm run typecheck` and `npm run build` exit 0. `check-pack.py` PASS.
+
+## 5. Given → produced
+
+| Given (authorized inputs) | Produced (authorized outputs) |
+|---|---|
+| Accepted AV-A2a (artifact incl. Repair 1, `grammar.ebnf`, nine examples, `expectations.json`, `expectations-r1.json`); repository at the claim base `e5627e68` | `libs/pathway-language/src/native/lexer.ts` (new) |
+| `libs/pathway-language/package.json`, `tsconfig.json`, existing test conventions (`src/__tests__/*.test.ts`, ts-jest) | `libs/pathway-language/src/native/span.ts` (new; position types only) |
+| | `libs/pathway-language/src/__tests__/native/lexer.test.ts` (new; 61 tests) |
+| | `artifacts/AV-B1a.md` (this file); AV-B1a tracker row and history lines |
+
+Not produced, by exclusion: parser, lowering, source map, any export from `src/index.ts`, any change to an existing file under `libs/`, any dependency.
+
+## 6. Authority and decisions
+
+- **Relied on:** AV-A2a (accepted at `e5627e68`) §§ 3–5 and Repair 1 R1.3 (L8 by token kind); SPEC R-SEM-5 (spans on diagnostics) and R-SEM-7 (version header: V1–V4 are enforced here; AVC-L08 stays B1c's); EXECUTE § 4 item 2 (provisional engineering under an `accept`-gated decision).
+- **Provisional on: D-AV-02** (`proposed`). Not approved; nothing here settles a spelling, a limit or the column unit.
+- **No new decision proposed.** The diagnostic-span convention (§ 3) and the four readings (§ 3, items 1–4) are stated for review and for AV-A2b; they change no accepted or rejected text and no rule code except in the three reading cases, all of which are rejections either way. If the reviewer or AV-A2b judges any of them a material ambiguity, it is raised as an AV-A2a clarification and this slice goes to `awaiting-decision` for that point.
+
+## 7. Result
+
+`lexNative(source: Uint8Array, file: string): LexResult` (§ 2) implements, in order:
+
+1. **E1** `source.length > 131072` → E1, before decoding (the BOM counts).
+2. **E2** own RFC 3629 decoder (`decodeUtf8`): overlong forms, encoded surrogates, values above U+10FFFF, stray or missing continuation bytes and truncated sequences give E2 at the first invalid sequence. **E3** one leading U+FEFF is dropped and occupies no column; a second one is the first character of line 1 (V1).
+3. **V1–V4** line 1 and line 2 checked before tokenizing; both are then tokenized as ordinary tokens (`language` RESERVED, `ppl-1` NAME, …).
+4. **L1–L7, L9** one left-to-right scan over Unicode scalar values (an array of code points; no UTF-16 index is ever used as a column). Strings stop at LF, CRLF or end of file (L6); a lone CR anywhere is L2; escapes `\" \\ \n \t \u{1–6 hex}` only (L4, L5); raw characters outside VISIBLE in strings and comments are L3 (tab allowed in comments); NAME per `[A-Za-z][A-Za-z0-9]*([._/@-][A-Za-z0-9]+)*`; INTEGER `[1-9][0-9]*`, at most 15 digits (L9); `0`, a leading zero or any other character is L1; L7 between two non-punctuation tokens and before every `#`.
+5. **Reserved words** a NAME spelled exactly as one of the 94 words is a RESERVED token; fixed names stay NAME.
+6. **L8** after the whole file has tokenized, over typed tokens only: every phrase word and the `end`, `in` and `cites` of the exceptions must be RESERVED tokens (`isWord`), so a STRING, comment, NAME or INTEGER never forms or suppresses a phrase.
+
+No recursion anywhere; every loop is linear in the input. A 131,072-byte input (W19) lexes in about 60 ms.
+
+**Positive and negative contrast (from the tests):** `package demo state "predicate" end package` → STRING `predicate`, no diagnostic; `package predicate` → L8 at (3,9)–(3,17); and `"end" package policy` → L8 at `policy` (the string does not exempt it), whereas `end package reference r` is clean.
+
+### 7.1 Discrepancy between prediction and observation
+
+One. `18,000 operands at exactly the limit (W19)` was predicted as 36,019 tokens at `b4c8fad0`; the first run observed 36,020. Recount by hand: 19 MIND tokens − `always` + `all ( )` + 18,000 operands + 17,999 commas = 36,020 (the W02 count, 2,420, uses the same formula and passed). An independent Python regular-expression count of the same text also gives 36,020. The prediction was an arithmetic slip, not a lexer defect; the test now expects 36,020 with a comment keeping the original value, and its title changed from "…36,019 tokens" to "…36,020 tokens" (FA6's intended list uses the new title). No other expectation changed between `b4c8fad0` and the submission (`git diff b4c8fad0 -- …/lexer.test.ts` shows only this edit).
+
+## 8. Requirement-to-test mapping (AV-A2a lexical rules)
+
+| AV-A2a rule | Tests (titles abbreviated) | Failing counterpart |
+|---|---|---|
+| E1 size ≤ 131,072 bytes incl. BOM, before decoding | size: limit −1 / = / +1; size counts bytes incl. BOM, not characters or UTF-16 units; multibyte around the boundary; oversize input; A2a E01, P07, W19, W20 | FA6 |
+| E2 RFC 3629 | invalid UTF-8 (AVC-L07); invalid UTF-8 forms (20 byte forms, 8 valid boundaries); truncated inputs; phase order; A2a E02 | FA7 |
+| E3 one BOM skipped, no column | CRLF/BOM identical spans; every example token (BOM variant); A2a P05, E03 (two BOMs → V1) | FA12 |
+| V1–V4 header | version header: V1–V4 (17 inputs); phase order; truncated inputs; A2a V01–V06 | FA10 (duplication), spans checked exactly |
+| L1 token characters only | invalid character (AVC-L07); adjacent invalid characters; names; integers (`0`, `085`, `85-86`, `1.5`, `-1`); A2a L01, L02, L06, L12, L13 | FA1, FA10 |
+| L2 CR only in CRLF | line endings: lone CR is L2 everywhere; A2a L11 | FA5 (CRLF accounting) |
+| L3 VISIBLE in strings/comments, tab in comments only | raw invisible characters (26 excluded, 16 just-outside values); A2a L07 | FA3 (column), FA10 |
+| L4 escape set | invalid escapes: L4 (11 inputs); A2a L04 | FA8a |
+| L5 `\u{1–6 hex}` ≤ U+10FFFF, not surrogate | incomplete and invalid `\u` escapes (14 inputs); valid boundaries in "escapes decode exactly"; A2a L08 | FA8b |
+| L6 string closes on its line | unterminated string (AVC-L07); truncated inputs; A2a L05 | FA10 |
+| L7 separation | separation: L7; joined text; comment and string interactions; A2a L09, L10 | FA13 |
+| L8 reserved word as a name, by token kind (Repair 1) | reserved word as identifier (AVC-L07); each of the 10 phrases; documented exceptions; STRING/comment/NAME/INTEGER never a phrase (LX12/LX13 pattern); LX01–LX14; name sweep 940; string sweep 1,428 | FA2, FA4, FA9, FA11 |
+| L9 ≤ 15 digits | integers: L9 | (control only; no dedicated fault) |
+| § 5.1 token classes, § 5.4 reserved (94), § 5.5 fixed names (14) | RESERVED_WORDS = § 5.4 and = grammar.ebnf; every reserved word / capitalized NAME; fixed names; keyword-like substrings; examples' kind sequences | FA2, FA4 |
+| § 5.3 values exact, no normalization | escapes decode exactly; combining characters; joined text | FA8a, FA8b |
+| § 5.6 positions | MIND exact spans; CRLF/mixed/BOM/no final newline; tabs; blank lines and comments; supplementary; combining; escaped vs literal; escaped quotes; beginning and end of file; repeated whitespace; example A and B hand spans; every example token reproduces its source text | FA1, FA3, FA5, FA12 |
+| § 5.2 "first violation", one report | multiple independent errors; phase order | FA10 |
+| Positive control (prompt): every example, zero diagnostics, kinds snapshot | every example tokenizes with zero diagnostics; token kinds equal the independent prediction | FA2 |
+| Wide inputs (R1.4) | W01–W21; W02 2,420 tokens; W19 36,020 tokens; 20,000 nested groups; 130,000-character string | FA6 (W19) |
+| Purity, determinism | same input, same result, input not mutated; lexer.ts has no module dependency but ./span | — (inspection-backed) |
+
+## 9. Claims by evidence class
+
+| Claim | Evidence class (SPEC § 5) | Label | Evidence |
+|---|---|---|---|
+| The lexer implements AV-A2a E1–E3, V1–V4, L1–L9 as written | E1 (specification conformance of an implementation), by test | [code] + [proposed] (the grammar is D-AV-02, proposed) | 61 tests; 14/14 faults |
+| Positions are scalar-value columns per § 5.6 | E1 | [code]; [proposed] unit | position tests; FA1, FA3, FA5, FA12 |
+| Diagnostic spans follow § 3 of this artifact | — | [proposed] (A2b owns the model) | exact span assertions |
+| No existing behavior changed | regression | [code] | 1,939 → 2,000 tests, 45 → 46 suites; no existing file changed |
+| Any author can use these diagnostics | E5 | [unknown] | Not tested; no person has read a diagnostic |
+
+## 10. Acceptance accounting
+
+| Case / requirement | Expected | Evidence | Status |
+|---|---|---|---|
+| AVC-L07 unterminated string | L6 with exact line/column | `unterminated string: L6 …` (5 inputs), A2a L05 (57,9)–(57,69) | pass (FA10 shows the exact-single-diagnostic check fails when broken) |
+| AVC-L07 invalid character | L1 with exact position | `invalid character: L1 …` (9 inputs), A2a L01/L02/L06/L12/L13 | pass (FA1, FA10) |
+| AVC-L07 reserved word as identifier | L8 at the word | `reserved word used as identifier …`, 10 phrases, 940 sweep | pass (FA2, FA9) |
+| AVC-L07 non-UTF-8 input | E2 with exact position | `invalid UTF-8 …` (5), `invalid UTF-8 forms` (20) | pass (FA7) |
+| AVC-L07 oversize at the configured limit | E1 at 131,073; 131,072 accepted | `size: …`, `oversize input …`, W19/W20, P07/E01 | pass (FA6) |
+| Required work 1 tokenize per A2a | all token classes, invalid characters rejected | § 8 | pass |
+| Required work 2 spans (file, start/end line and column) | per § 5.6 | § 8 positions row; `span.file` asserted on every example token | pass; column unit [proposed] |
+| Required work 3 diagnostics with spans; size before tokenizing | A2a codes, exact spans | § 3 convention, all negative tests | pass for codes; spans per a [proposed] convention |
+| Required work 4 pure, deterministic | no I/O, same output | determinism test; module-dependency test; code inspection (no globals) | pass |
+| Positive control | 9/9 examples, 0 diagnostics, kinds | two example tests | pass |
+| Negative controls (prompt § 9 list) | each with code and location | § 8 | pass |
+| Repair 1 lessons (prompt § 8) | quoted keywords STRING; comments inert; substrings NAME; real misuse L8; phrase by token kind; exceptions valid; 1,200 operands and near-limit inputs | § 8 L8 row; W01–W21 | pass |
+| Fault injection: the two mandatory faults | off-by-one column; keyword as identifier | FA1, FA2 | pass |
+| Node 22 and 24 | applicable package verification | not available on this host | **not done** (only Node v20.20.0 is installed) |
+
+## 11. Controls and faults
+
+Runner: `av-b1a-faults.py` (appendix), one fault at a time on `src/native/lexer.ts`, each edit applied exactly once, suite run with `--json`; caught only if the suite compiled and ran all 61 tests with no runtime error and every intended test failed; file restored and its SHA-256 compared with the original (the file was not yet committed, so byte identity was checked by hash instead of `git diff --quiet`).
+
+| Control or fault | Expected observation | Observed | Reverted and re-passed? |
+|---|---|---|---|
+| Clean control before | 61/61 | 61/61, 0 runtime errors | — |
+| FA1 `pos` adds 1 to every column | 4 intended fail | caught; 49 tests failed | restored (hash equal) |
+| FA2 `policy` removed from the reserved list | 6 intended | caught; 12 failed | yes |
+| FA3 supplementary character in a string advances 2 columns | 4 intended | caught; 5 failed (also `unterminated string`, whose `😀😀` input moves) | yes |
+| FA4 STRING with a reserved value becomes RESERVED | 3 intended | caught; 4 failed | yes |
+| FA5 CR of CRLF consumed alone and counted as a line | 3 intended | caught; 3 failed | yes |
+| FA6 `>=` limit | 6 intended | caught; exactly the 6 | yes |
+| FA7 overlong check removed (`cp < min`) | 2 intended | caught; exactly the 2 | yes |
+| FA8a `\r` accepted | 1 intended | caught; exactly 1 | yes |
+| FA8b `\u{…}` up to 8 digits | 1 intended | caught; exactly 1 | yes |
+| FA9 L8 never reported | 6 intended | caught; 8 failed | yes |
+| FA10 diagnostic duplicated | 6 intended | caught; 32 failed | yes |
+| FA11 `end` exception by value (the AV-A2a F1 bug) | 2 intended | caught; exactly the 2 | yes |
+| FA12 skipped BOM occupies a column | 2 intended | caught; exactly the 2 | yes |
+| FA13 L7 removed (tokens and comments) | 5 intended | caught; exactly the 5 | yes |
+| Clean control after | 61/61 | 61/61, 0 runtime errors | — |
+
+**Result: 14/14 caught, 0 survivors.** Each failure message was inspected for the intended reason (spot checks recorded in the run log: e.g. FA2 the reserved list lacks `policy`; FA6 a diagnostic where `[]` was expected; FA8a no L4 where 17 were expected; FA11 no L8 for `"end" package policy`).
+
+**Differential observation (not an expectation, made after the implementation).** The AV-A2a repaired appendix checker's `lex()` (`av-a2a-r1-gcheck.py`, extracted from the accepted artifact) and this lexer were run on 141,577 inputs: every byte prefix and every single-line deletion of the nine examples (30,950 inputs, rule identical for all), and 11 insertions (`"`, `\`, CR, `#`, byte FF, tab, `0`, U+00A0, `\u{D800}`, `\q`, U+200B) at every third byte offset. Same rule: 133,585. Different: 7,992, every one in a category stated in § 3 before the lexer existed: lone CR inside a string (checker L6, here L2) 4,785; a quote glued to the preceding token whose string then does not close (checker L6, here L7 at the quote) 3,153; U+00A0 inside a header word (checker V1/V3, here V2/V4) 54. No other kind of difference occurred.
+
+## 12. Verification
+
+Node v20.20.0, npm 10.8.2, TypeScript 5.9.3, Jest 29.7.0, Python 3.12.3. From the repository root of the worktree:
+
+| Command | Result |
+|---|---|
+| `npm ci --prefix libs/pathway-language` | ok; `package.json`, `package-lock.json` unchanged (sha256) |
+| `npm run typecheck --prefix libs/pathway-language` | exit 0 (3.9 s) |
+| `npm run build --prefix libs/pathway-language` | exit 0 (2.3 s); emits `dist/native/{lexer,span}.*` (ignored) |
+| `npm test --prefix libs/pathway-language -- native/lexer` | 1 suite, 61/61 passed (about 5 s) |
+| `npm test --prefix libs/pathway-language` | **46 suites, 2,000 tests, all passed** (10.2 s); before: 45 suites, 1,939 tests |
+| fault runner | 14/14 caught; clean control 61/61 before and after |
+| differential vs AV-A2a checker | 141,577 inputs; 7,992 differences, all in the three stated readings |
+| `check-pack.py` | PASS (recorded in the submission commit) |
+| `check-pack.py --base e5627e689b7c7fbca57fece2d603156027d18954` | recorded in the submission commit |
+| `git diff --check`, `.github/scripts/ppl-whitespace.sh` (from the repository root) | recorded in the submission commit |
+| Node 22 / Node 24 | **not performed**: not installed on this host, and installing another runtime is outside this slice |
+
+Scope: `git diff --name-status e5627e68 HEAD` lists exactly `TRACKER.md` (M), `artifacts/AV-B1a.md` (A), `src/__tests__/native/lexer.test.ts` (A), `src/native/lexer.ts` (A), `src/native/span.ts` (A). `src/index.ts`, every existing source, test, fixture and program file, the manifests and CI are unchanged; no dependency was added. The new suite is picked up by the package's existing `testRegex` (46 suites).
+
+## 13. Remaining work and handoff
+
+- **Open decision:** D-AV-02 `proposed`, not approved. This slice cannot be accepted before it is approved.
+- **For AV-A2b (concurrent):** the column unit is isolated in `span.ts` and the lexer's column counter. The diagnostic-span convention in § 3 (five ◆ points: E1 point, E2 position, empty or absent header line, L7 point) and readings 1–3 are the inputs A2b may confirm or revise. Codes are AV-A2a rule IDs; A2b may wrap them in its native diagnostic model.
+- **For the parser (B1b/B1c):** tokens are typed (`kind` and `value` separate); compare kinds, never values alone. There is no end-of-input token: a parser needs its own end position (for example, the last token's end) until A2b specifies one. INTEGER values are digit strings (≤ 15 digits, exact as JSON numbers). Lexing never recurses, and W01–W21 already pass at the lexical level.
+- **Limitations:** only one diagnostic per file (AV-A2a reports the first violation); Node 22/24 not run; diagnostic spans are a proposal; the example kind sequences come from an executor-written oracle (independent of the lexer, but by the same executor).
+- **Next action:** independent review of AV-B1a (`check-pack.py --next`). B1b and B1c do not start before AV-B1a is accepted and D-AV-02 approved.
+
+## Appendix: verification scripts
+
+Extract with the AV-A2a § 14.4 extraction loop, using the prefix `av-b1a-` instead of `av-a2a-`. Run from the repository root: `python3 av-b1a-faults.py libs/pathway-language <empty dir>`; for the differential, extract the AV-A2a appendix scripts first (set `R1_GCHECK` to the extracted `r1-gcheck.py`), build the package, then `python3 -I av-b1a-differential.py <AV-A2a dir> cases.json` and `node av-b1a-differential.cjs libs/pathway-language cases.json <AV-A2a dir>/examples`.
+
+```python av-b1a-faults.py
+"""AV-B1a fault runner. Each fault edits src/native/lexer.ts in place (every edit must apply exactly once),
+runs the lexer suite with --json, and counts as caught only if the suite compiled and ran all 61 tests
+(no runtime/compile error) and every intended test failed. The file is restored byte-identically
+(sha256) and a clean run is made before the first and after the last fault."""
+import hashlib, json, os, subprocess, sys
+L = sys.argv[1]; OUT = sys.argv[2]
+F = os.path.join(L, 'src/native/lexer.ts')
+ORIG = open(F, 'rb').read(); H0 = hashlib.sha256(ORIG).hexdigest()
+FAULTS = [
+ ('FA1', [("const pos = (line: number, column: number): Position => ({ line, column });", "const pos = (line: number, column: number): Position => ({ line, column: column + 1 });")],
+  ['MIND: every token with exact kind, value and span', 'expectations.json: E, V and L cases have the exact predicted span', 'example A: hand-derived tokens and spans', 'every example token: single line, span width equals its scalar count, text reproduces source']),
+ ('FA2', [("patient policy predicate", "patient predicate")],
+  ['RESERVED_WORDS is exactly the 94 words of AV-A2a §5.4', 'RESERVED_WORDS equals the lower-case words of grammar.ebnf SYNTAX', 'every reserved word lexes as RESERVED, and its capitalized form as NAME', 'a reserved word after each name-introducing phrase is L8 at the reserved word', 'reserved word used as identifier: L8 at the word', 'token kinds equal the independent prediction']),
+ ('FA3', [("        if (!visible(d)) return fail('L3', line, cc);\n        value.push(d);\n        j++;\n        cc++;", "        if (!visible(d)) return fail('L3', line, cc);\n        value.push(d);\n        j++;\n        cc += d > 0xffff ? 2 : 1;")],
+  ['supplementary characters occupy one column each', 'escaped versus literal characters: span covers the written escape', 'invalid UTF-8 forms', 'raw invisible characters in strings and comments: L3']),
+ ('FA4', [("      push('STRING', i, j, col, cc - 1, text(value, 0, value.length));", "      const v = text(value, 0, value.length);\n      push(RESERVED_WORDS.has(v) ? 'RESERVED' : 'STRING', i, j, col, cc - 1, v);")],
+  ['quoted reserved words and phrases stay STRING tokens (Repair 1 F1)', 'expectations-r1.json: LX01–LX14 lexical cases', 'expectations-r1.json: string sweep 1,428 cases stay STRING without diagnostics']),
+ ('FA5', [("      i += 2;\n      line++;", "      i += 1;\n      line++;")],
+  ['CRLF, mixed line endings, BOM and a missing final newline give identical spans', 'every example token: single line, span width equals its scalar count, text reproduces source', 'repeated whitespace and line endings']),
+ ('FA6', [("if (source.length > MAX_SOURCE_BYTES)", "if (source.length >= MAX_SOURCE_BYTES)")],
+  ['size: limit minus one, exactly the limit, limit plus one', 'size counts bytes including the BOM, not characters or UTF-16 units', 'multibyte characters around the size boundary', 'expectations.json: accepted P-cases lex without diagnostics, same tokens as their base where stated', 'expectations-r1.json: W01–W21 wide and deep inputs', '18,000 operands at exactly the limit (W19): 36,020 tokens']),
+ ('FA7', [("if (cp < min || cp > 0x10ffff", "if (cp > 0x10ffff")],
+  ['invalid UTF-8 forms', 'invalid UTF-8: E2 at the first byte of the first invalid sequence']),
+ ('FA8a', [("else if (e === 0x74) value.push(TAB);", "else if (e === 0x74) value.push(TAB);\n          else if (e === 0x72) value.push(CR);")],
+  ['invalid escapes: L4']),
+ ('FA8b', [("digits >= 1 && digits <= 6", "digits >= 1 && digits <= 8")],
+  ['incomplete and invalid \\u escapes: L5']),
+ ('FA9', [("      return new Failure('L8', t.span.start, t.span.end);", "      continue;")],
+  ['a reserved word after each name-introducing phrase is L8 at the reserved word', 'reserved word used as identifier: L8 at the word', 'a STRING, comment, NAME or INTEGER never forms a phrase or an exception (LX12, LX13 pattern)', 'expectations.json: rejected cases give the predicted lexical rule or none', 'expectations-r1.json: LX01–LX14 lexical cases', 'expectations-r1.json: name sweep 940 cases, L8 at the reserved word except undecided cites']),
+ ('FA10', [("return { tokens: [], diagnostics: [diagnostic] };", "return { tokens: [], diagnostics: [diagnostic, diagnostic] };")],
+  ['unterminated string: L6 from the opening quote to the end of its line', 'invalid character: L1 at the character', 'oversize input: E1 before decoding', 'version header: V1–V4', 'expectations.json: rejected cases give the predicted lexical rule or none', 'expectations.json: E, V and L cases have the exact predicted span']),
+ ('FA11', [("      if (isWord(prev, 'end')) continue;", "      if (prev !== undefined && prev.value === 'end') continue;")],
+  ['a STRING, comment, NAME or INTEGER never forms a phrase or an exception (LX12, LX13 pattern)', 'expectations-r1.json: LX01–LX14 lexical cases']),
+ ('FA12', [("  let col = 1;\n  let sep = true;", "  let col = 1 + skip;\n  let sep = true;")],
+  ['CRLF, mixed line endings, BOM and a missing final newline give identical spans', 'every example token: single line, span width equals its scalar count, text reproduces source']),
+ ('FA13', [("      if (!sep) return fail('L7', line, col);\n", ""), ("    if (!sep && !afterPunct) return fail('L7', line, col);\n", "")],
+  ['separation: L7', 'joined text stays separate STRING and + tokens (P15)', 'comment and string delimiter interactions', 'expectations.json: rejected cases give the predicted lexical rule or none', 'expectations.json: E, V and L cases have the exact predicted span']),
+]
+def run(tag):
+    j = os.path.join(OUT, f'{tag}.json')
+    p = subprocess.run(['npm', 'test', '--prefix', L, '--', 'native/lexer', '--json', '--outputFile=' + j], capture_output=True, text=True)
+    r = json.load(open(j))
+    tr = r['testResults'][0]
+    res = {a['title']: a['status'] for a in tr['assertionResults']}
+    return r, tr, res, p.stdout + p.stderr
+def clean(tag):
+    r, tr, res, _ = run(tag)
+    ok = r['numTotalTests'] == 61 and r['numPassedTests'] == 61 and r['numRuntimeErrorTestSuites'] == 0
+    print(f'{tag}: {r["numPassedTests"]}/{r["numTotalTests"]} passed, runtime errors {r["numRuntimeErrorTestSuites"]} -> {"clean" if ok else "NOT CLEAN"}')
+    return ok
+assert clean('control-before')
+caught = 0
+for fid, edits, intended in FAULTS:
+    s = ORIG.decode()
+    for a, b in edits:
+        assert s.count(a) == 1, (fid, 'edit applies', s.count(a))
+        s = s.replace(a, b)
+    open(F, 'w').write(s)
+    try:
+        r, tr, res, out = run(fid)
+    finally:
+        open(F, 'wb').write(ORIG)
+    restored = hashlib.sha256(open(F, 'rb').read()).hexdigest() == H0
+    ran = r['numTotalTests'] == 61 and r['numRuntimeErrorTestSuites'] == 0 and len(res) == 61
+    unknown = [t for t in intended if t not in res]
+    missed = [t for t in intended if res.get(t) != 'failed']
+    failing = sorted(t for t, st in res.items() if st == 'failed')
+    ok = ran and not unknown and not missed and restored
+    caught += ok
+    print(f'{fid}: {"CAUGHT" if ok else "NOT CAUGHT"}; compiled and ran 61: {ran}; intended {len(intended)} all failed: {not missed}{" missed " + str(missed) if missed else ""}{" unknown " + str(unknown) if unknown else ""}; restored byte-identical: {restored}')
+    print(f'   failing ({len(failing)}): ' + ' | '.join(failing))
+    if not ran: print(out[-1500:])
+assert clean('control-after')
+print(f'faults caught {caught}/{len(FAULTS)}')
+```
+
+```python av-b1a-differential.py
+# Differential observation (not an expectation): AV-A2a r1-gcheck.py lex() versus the AV-B1a lexer.
+import sys, os, json
+D, OUT = sys.argv[1], sys.argv[2]
+sys.argv = ['x', D]
+exec(open(os.environ.get('R1_GCHECK', 'r1-gcheck.py')).read())
+INS = [b'"', b'\\', b'\r', b'#', b'\xff', b'\t', b'0', b'\xc2\xa0', b'\\u{D800}', b'\\q', b'\xe2\x80\x8b']
+res = []
+def rule(b):
+    try: lex(b); return 'none'
+    except Reject as e: return e.rule
+for f in sorted(os.listdir(os.path.join(D, 'examples'))):
+    if not f.endswith('.ppl'): continue
+    b = open(os.path.join(D, 'examples', f), 'rb').read()
+    for k in range(len(b) + 1): res.append([f, 'prefix', k, 0, rule(b[:k])])
+    lines = b.split(b'\n')
+    for k in range(len(lines)): res.append([f, 'delline', k, 0, rule(b'\n'.join(lines[:k] + lines[k+1:]))])
+    for k in range(0, len(b), 3):
+        for x, ins in enumerate(INS): res.append([f, 'ins', k, x, rule(b[:k] + ins + b[k:])])
+json.dump({'ins': [i.decode('latin1') for i in INS], 'cases': res}, open(OUT, 'w'))
+print(len(res))
+```
+
+```js av-b1a-differential.cjs
+const fs = require('fs'), path = require('path');
+const { lexNative } = require(process.argv[2] + '/dist/native/lexer.js');
+const { ins, cases } = JSON.parse(fs.readFileSync(process.argv[3], 'utf8'));
+const INS = ins.map((s) => Buffer.from(s, 'latin1'));
+const ex = {}; const tally = {}; let same = 0;
+for (const [f, op, k, x, want] of cases) {
+  const b = ex[f] || (ex[f] = fs.readFileSync(path.join(process.argv[4], f)));
+  let v;
+  if (op === 'prefix') v = b.subarray(0, k);
+  else if (op === 'delline') { const s = b.toString('latin1').split('\n'); s.splice(k, 1); v = Buffer.from(s.join('\n'), 'latin1'); }
+  else v = Buffer.concat([b.subarray(0, k), INS[x], b.subarray(k)]);
+  const r = lexNative(v, f);
+  const got = r.diagnostics.length ? r.diagnostics[0].code : 'none';
+  if (got === want) same++; else { const key = `${want}->${got}`; (tally[key] = tally[key] || []).push(`${f}:${op}:${k}:${x}`); }
+}
+console.log('inputs', cases.length, 'same rule', same, 'different', cases.length - same);
+for (const [k, v] of Object.entries(tally)) console.log(k, v.length, v.slice(0, 3).join(' | '));
+```
