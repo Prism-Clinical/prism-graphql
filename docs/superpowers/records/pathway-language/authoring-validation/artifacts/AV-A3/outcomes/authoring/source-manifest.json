@@ -1,0 +1,11 @@
+{
+  "formatVersion": "ppl-av-source-manifest/1",
+  "attachment": {
+    "fileName": "demo-source.txt",
+    "mediaType": "text/plain",
+    "fingerprint": {"scheme": "ppl-av-source-bytes/1", "sha256": "c93803ec8648052a7265ffceefa303e5bbb4144dddfd5fa0569b3ad071ec3831"}
+  },
+  "author": "fictional-author-2",
+  "date": "2026-12-21",
+  "citations": [{"citationId": "item", "locator": {"kind": "lines", "value": "1"}}, {"citationId": "undecided", "locator": {"kind": "lines", "value": "2"}}]
+}

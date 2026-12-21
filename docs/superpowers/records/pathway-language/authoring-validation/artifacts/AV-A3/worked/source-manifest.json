@@ -1,0 +1,49 @@
+{
+  "formatVersion": "ppl-av-source-manifest/1",
+  "attachment": {
+    "fileName": "veltry-plan.txt",
+    "mediaType": "text/plain",
+    "fingerprint": {"scheme": "ppl-av-source-bytes/1", "sha256": "9443946def1d5b3f58e0d73383ab52e84e5b72d95c1a81501fac8d4f8a63ab15"}
+  },
+  "author": "fictional-physician-1",
+  "date": "2026-12-21",
+  "citations": [
+    {
+      "citationId": "has-step",
+      "locator": {"kind": "lines", "value": "5"},
+      "quote": "A patient has \"veltry step\" when a clinician has documented it, or the patient reports it, in the current visit."
+    },
+    {
+      "citationId": "denied",
+      "locator": {"kind": "lines", "value": "6"},
+      "quote": "If it was asked about and denied in the current visit, the patient does not have it."
+    },
+    {
+      "citationId": "not-known",
+      "locator": {"kind": "lines", "value": "7"},
+      "quote": "If nobody has recorded an answer in the current visit, it is not known. Do not treat a missing answer as \"no\"."
+    },
+    {"citationId": "other-visit", "locator": {"kind": "lines", "value": "8"}, "quote": "Records from another visit do not count."},
+    {
+      "citationId": "give-leaflet",
+      "locator": {"kind": "lines", "value": "11-12"},
+      "quote": "Give the Veltry walking leaflet to a patient who has veltry step, when the patient's reading check is documented as done in the current visit."
+    },
+    {
+      "citationId": "paper-rash",
+      "locator": {"kind": "lines", "value": "13"},
+      "quote": "Do not give the leaflet when a paper rash is documented for the patient."
+    },
+    {
+      "citationId": "not-recorded",
+      "locator": {"kind": "lines", "value": "14"},
+      "quote": "If the reading check or the paper rash has not been recorded, do not decide yet."
+    },
+    {
+      "citationId": "ask",
+      "locator": {"kind": "lines", "value": "17"},
+      "quote": "When veltry step is not known, ask the clinician: \"Does the patient have veltry step today?\""
+    },
+    {"citationId": "follow-up", "locator": {"kind": "lines", "value": "20"}, "quote": "Repeat the reading check after 14 days."}
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "formatVersion": "ppl-av-predictions/1",
+  "commitmentId": "authoring-outcomes",
+  "designation": "draft",
+  "predecessor": null,
+  "author": "fictional-author-2",
+  "provenance": "author-before-execution",
+  "source": {
+    "file": "source-manifest.json",
+    "fingerprint": {"scheme": "ppl-av-source-manifest/1", "sha256": "5d0498fd1896f54e227aca9b83b434fa530885fe558e54b5adb10cad342e0d75"}
+  },
+  "cases": {
+    "file": "cases.json",
+    "fingerprint": {"scheme": "ppl-av-case-collection/1", "sha256": "ab7249d8222a590c626f1e086546544a3ce22ce5ca0ca472126b2bab30ab8be7"}
+  },
+  "expectations": [
+    {
+      "caseId": "unfinished-rule-preview",
+      "targetId": "case:compile",
+      "kind": "compile",
+      "expected": {"outcome": "PreviewPackage", "codes": []},
+      "cites": ["undecided"],
+      "rationale": "An unfinished rule can be previewed."
+    },
+    {
+      "caseId": "unfinished-rule-preview",
+      "targetId": "f.demo",
+      "kind": "finding",
+      "expected": {"status": {"value": "False"}},
+      "cites": ["item"],
+      "rationale": "Does not depend on the unfinished rule."
+    },
+    {
+      "caseId": "unfinished-rule-preview",
+      "targetId": "f.both",
+      "kind": "finding",
+      "expected": {"status": {"marker": {"holes": ["H-ALT-EST"]}}},
+      "cites": ["undecided"],
+      "rationale": "Depends on the unfinished rule: marked, not unknown."
+    },
+    {
+      "caseId": "unfinished-rule-preview",
+      "targetId": "q.alt",
+      "kind": "query",
+      "expected": {"marker": {"holes": ["H-ALT-EST"]}},
+      "cites": ["undecided"],
+      "rationale": "The unfinished rule itself."
+    },
+    {
+      "caseId": "unfinished-rule-normal",
+      "targetId": "case:compile",
+      "kind": "compile",
+      "expected": {"outcome": "CompileFailure", "codes": ["UNRESOLVED_AUTHORING_HOLE"]},
+      "cites": ["undecided"],
+      "rationale": "An unfinished program is refused outside preview."
+    },
+    {
+      "caseId": "refused-program",
+      "targetId": "case:compile",
+      "kind": "compile",
+      "expected": {"outcome": "CompileFailure", "codes": ["UNSUPPORTED_CONSTRUCT"]},
+      "cites": [],
+      "rationale": "The construct is not supported."
+    }
+  ]
+}

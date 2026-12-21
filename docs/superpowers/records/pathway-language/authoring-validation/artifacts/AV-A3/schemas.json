@@ -1,0 +1,1171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "AV-A3 proposed formats (D-AV-03 proposed, not approved). A document is validated against $defs/<name>, name = formatVersion without 'ppl-av-' and '/1'. These schemas state structure only: chronology, authorship and cross-document agreement are other stages (artifacts/AV-A3.md § 3).",
+  "x-formats": [
+    "ppl-av-source-manifest/1",
+    "ppl-av-cases/1",
+    "ppl-av-predictions/1",
+    "ppl-av-prediction-revision/1",
+    "ppl-av-binding/1",
+    "ppl-av-configuration/1",
+    "ppl-av-history/1",
+    "ppl-av-independence/1"
+  ],
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "caseId": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9._-]*$",
+      "maxLength": 128,
+      "not": {"$ref": "#/$defs/generatedId"},
+      "description": "Author-assigned; never an index, pointer or generated digest."
+    },
+    "targetId": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9._:-]*$",
+      "maxLength": 128,
+      "allOf": [{"not": {"pattern": "^ctx\\."}}, {"not": {"$ref": "#/$defs/generatedId"}}],
+      "description": "The name the author intends to give a declaration, or case:compile / case:execution."
+    },
+    "generatedId": {"type": "string", "pattern": "[0-9a-f]{64}"},
+    "citationId": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9._-]*$", "maxLength": 128},
+    "recordId": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9._-]*$", "maxLength": 128, "not": {"$ref": "#/$defs/generatedId"}},
+    "causes": {
+      "type": "array",
+      "items": {"enum": ["Missing", "Conflicting", "Unavailable", "Invalid", "Inadmissible", "InsufficientEvidence"]},
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value"],
+      "properties": {"value": {"enum": ["True", "False", "Unknown"]}, "causes": {"$ref": "#/$defs/causes"}},
+      "if": {"properties": {"value": {"const": "Unknown"}}},
+      "then": {"required": ["causes"]},
+      "else": {"not": {"required": ["causes"]}}
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {"status": {"enum": ["Known", "Unresolved"]}, "value": {"type": "boolean"}, "causes": {"$ref": "#/$defs/causes"}},
+      "if": {"properties": {"status": {"const": "Known"}}},
+      "then": {"required": ["value"], "not": {"required": ["causes"]}},
+      "else": {"required": ["causes"], "not": {"required": ["value"]}}
+    },
+    "need": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": {"enum": ["none", "evidence", "deferred"]},
+        "unresolvedBindings": {"type": "array", "items": {"enum": ["episode", "encounter"]}, "minItems": 1, "uniqueItems": true}
+      },
+      "if": {"properties": {"kind": {"const": "deferred"}}},
+      "then": {"required": ["unresolvedBindings"]},
+      "else": {"not": {"required": ["unresolvedBindings"]}}
+    },
+    "marker": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["marker"],
+      "properties": {
+        "marker": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["holes"],
+          "properties": {"holes": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1, "uniqueItems": true}}
+        }
+      }
+    },
+    "expectation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["caseId", "targetId", "kind", "cites", "rationale"],
+      "properties": {
+        "caseId": {"$ref": "#/$defs/caseId"},
+        "targetId": {"$ref": "#/$defs/targetId"},
+        "kind": {"enum": ["compile", "execution", "finding", "predicate", "query", "recommendation", "unsupported"]},
+        "scope": {"enum": ["exact", "value-only", "evidence-only", "need-only", "disposition-and-reason", "disposition-only", "outcome-only"]},
+        "expected": {"type": "object"},
+        "described": {"type": "string", "minLength": 1},
+        "cites": {"type": "array", "items": {"$ref": "#/$defs/citationId"}, "uniqueItems": true},
+        "rationale": {"type": "string", "minLength": 1}
+      },
+      "allOf": [
+        {
+          "if": {"required": ["kind", "scope"], "properties": {"kind": {"const": "compile"}}},
+          "then": {"properties": {"scope": {"enum": ["exact", "outcome-only"]}}}
+        },
+        {
+          "if": {"required": ["kind", "scope"], "properties": {"kind": {"const": "execution"}}},
+          "then": {"properties": {"scope": {"enum": ["exact"]}}}
+        },
+        {
+          "if": {"required": ["kind", "scope"], "properties": {"kind": {"const": "predicate"}}},
+          "then": {"properties": {"scope": {"enum": ["exact", "value-only"]}}}
+        },
+        {
+          "if": {"required": ["kind", "scope"], "properties": {"kind": {"const": "finding"}}},
+          "then": {"properties": {"scope": {"enum": ["exact", "value-only"]}}}
+        },
+        {
+          "if": {"required": ["kind", "scope"], "properties": {"kind": {"const": "query"}}},
+          "then": {"properties": {"scope": {"enum": ["exact", "evidence-only", "need-only"]}}}
+        },
+        {
+          "if": {"required": ["kind", "scope"], "properties": {"kind": {"const": "recommendation"}}},
+          "then": {"properties": {"scope": {"enum": ["exact", "disposition-and-reason", "disposition-only"]}}}
+        },
+        {
+          "if": {
+            "required": ["kind"],
+            "properties": {"kind": {"const": "compile"}},
+            "not": {"required": ["scope"], "properties": {"scope": {"not": {"const": "exact"}}}}
+          },
+          "then": {
+            "required": ["expected"],
+            "properties": {
+              "expected": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["outcome", "codes"],
+                "properties": {
+                  "outcome": {"enum": ["Compiled", "CompileFailure", "PreviewPackage"]},
+                  "codes": {
+                    "type": "array",
+                    "items": {
+                      "enum": [
+                        "SOURCE_INVALID",
+                        "UNKNOWN_EXECUTABLE_PROPERTY",
+                        "INVALID_DECLARATION_ID",
+                        "UNDEFINED_REFERENCE",
+                        "TYPE_MISMATCH",
+                        "UNSUPPORTED_CONTEXT_REFERENCE",
+                        "UNSUPPORTED_CONSTRUCT",
+                        "CYCLIC_EXECUTION_DEPENDENCY",
+                        "EXCLUSIVE_BRANCH_OVERLAP",
+                        "UNSUPPORTED_PROOF_FRAGMENT",
+                        "UNRESOLVED_AUTHORING_HOLE"
+                      ]
+                    },
+                    "uniqueItems": true
+                  }
+                },
+                "if": {"properties": {"outcome": {"const": "CompileFailure"}}},
+                "then": {"properties": {"codes": {"type": "array", "minItems": 1}}},
+                "else": {"properties": {"codes": {"const": []}}}
+              }
+            }
+          }
+        },
+        {
+          "if": {"required": ["kind", "scope"], "properties": {"kind": {"const": "compile"}, "scope": {"const": "outcome-only"}}},
+          "then": {
+            "required": ["expected"],
+            "properties": {
+              "expected": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["outcome"],
+                "properties": {"outcome": {"enum": ["Compiled", "CompileFailure", "PreviewPackage"]}}
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": ["kind"],
+            "properties": {"kind": {"const": "execution"}},
+            "not": {"required": ["scope"], "properties": {"scope": {"not": {"const": "exact"}}}}
+          },
+          "then": {
+            "required": ["expected"],
+            "properties": {
+              "expected": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["class"],
+                "properties": {"class": {"enum": ["evaluated", "response-not-recorded", "invalid-case", "configuration-error"]}}
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": ["kind"],
+            "properties": {"kind": {"const": "finding"}},
+            "not": {"required": ["scope"], "properties": {"scope": {"not": {"const": "exact"}}}}
+          },
+          "then": {
+            "required": ["expected"],
+            "properties": {
+              "expected": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["status"],
+                "properties": {
+                  "status": {"if": {"type": "object", "required": ["marker"]}, "then": {"$ref": "#/$defs/marker"}, "else": {"$ref": "#/$defs/decision"}},
+                  "urgency": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["marker"],
+                    "properties": {
+                      "marker": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": ["holes"],
+                        "properties": {"holes": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1, "uniqueItems": true}}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {"required": ["kind", "scope"], "properties": {"kind": {"const": "finding"}, "scope": {"const": "value-only"}}},
+          "then": {
+            "required": ["expected"],
+            "properties": {
+              "expected": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["status"],
+                "properties": {
+                  "status": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["value"],
+                    "properties": {"value": {"enum": ["True", "False", "Unknown"]}}
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": ["kind"],
+            "properties": {"kind": {"const": "predicate"}},
+            "not": {"required": ["scope"], "properties": {"scope": {"not": {"const": "exact"}}}}
+          },
+          "then": {
+            "required": ["expected"],
+            "properties": {
+              "expected": {
+                "if": {"type": "object", "required": ["marker"]},
+                "then": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["marker"],
+                  "properties": {
+                    "marker": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["holes"],
+                      "properties": {"holes": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1, "uniqueItems": true}}
+                    }
+                  }
+                },
+                "else": {"type": "object", "additionalProperties": false, "required": ["decision"], "properties": {"decision": {"$ref": "#/$defs/decision"}}}
+              }
+            }
+          }
+        },
+        {
+          "if": {"required": ["kind", "scope"], "properties": {"kind": {"const": "predicate"}, "scope": {"const": "value-only"}}},
+          "then": {
+            "required": ["expected"],
+            "properties": {
+              "expected": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["decision"],
+                "properties": {
+                  "decision": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["value"],
+                    "properties": {"value": {"enum": ["True", "False", "Unknown"]}}
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": ["kind"],
+            "properties": {"kind": {"const": "query"}},
+            "not": {"required": ["scope"], "properties": {"scope": {"not": {"const": "exact"}}}}
+          },
+          "then": {
+            "required": ["expected"],
+            "properties": {
+              "expected": {
+                "if": {"type": "object", "required": ["marker"]},
+                "then": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["marker"],
+                  "properties": {
+                    "marker": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["holes"],
+                      "properties": {"holes": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1, "uniqueItems": true}}
+                    }
+                  }
+                },
+                "else": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["evidence", "need"],
+                  "properties": {"evidence": {"$ref": "#/$defs/evidence"}, "need": {"$ref": "#/$defs/need"}}
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {"required": ["kind", "scope"], "properties": {"kind": {"const": "query"}, "scope": {"const": "evidence-only"}}},
+          "then": {
+            "required": ["expected"],
+            "properties": {
+              "expected": {"type": "object", "additionalProperties": false, "required": ["evidence"], "properties": {"evidence": {"$ref": "#/$defs/evidence"}}}
+            }
+          }
+        },
+        {
+          "if": {"required": ["kind", "scope"], "properties": {"kind": {"const": "query"}, "scope": {"const": "need-only"}}},
+          "then": {
+            "required": ["expected"],
+            "properties": {"expected": {"type": "object", "additionalProperties": false, "required": ["need"], "properties": {"need": {"$ref": "#/$defs/need"}}}}
+          }
+        },
+        {
+          "if": {
+            "required": ["kind"],
+            "properties": {"kind": {"const": "recommendation"}},
+            "not": {"required": ["scope"], "properties": {"scope": {"not": {"const": "exact"}}}}
+          },
+          "then": {
+            "required": ["expected"],
+            "properties": {
+              "expected": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["disposition", "unresolvedComponents"],
+                "properties": {
+                  "disposition": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["value", "reason", "qualifications"],
+                    "properties": {
+                      "value": {"enum": ["NotApplicable", "Withheld", "Unresolved", "Proposed"]},
+                      "reason": {"enum": ["NOT_INDICATED", "EXCLUSION_ESTABLISHED", "PREREQUISITE_UNSATISFIED", "ELIGIBILITY_UNRESOLVED", "ELIGIBLE"]},
+                      "qualifications": {"type": "array", "items": {"const": "INDICATION_UNRESOLVED"}, "uniqueItems": true}
+                    }
+                  },
+                  "unresolvedComponents": {"type": "array", "items": {"enum": ["indication", "prerequisites", "exclusions"]}, "uniqueItems": true}
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {"required": ["kind", "scope"], "properties": {"kind": {"const": "recommendation"}, "scope": {"const": "disposition-and-reason"}}},
+          "then": {
+            "required": ["expected"],
+            "properties": {
+              "expected": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["disposition"],
+                "properties": {
+                  "disposition": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["value", "reason"],
+                    "properties": {
+                      "value": {"enum": ["NotApplicable", "Withheld", "Unresolved", "Proposed"]},
+                      "reason": {"enum": ["NOT_INDICATED", "EXCLUSION_ESTABLISHED", "PREREQUISITE_UNSATISFIED", "ELIGIBILITY_UNRESOLVED", "ELIGIBLE"]}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {"required": ["kind", "scope"], "properties": {"kind": {"const": "recommendation"}, "scope": {"const": "disposition-only"}}},
+          "then": {
+            "required": ["expected"],
+            "properties": {
+              "expected": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["disposition"],
+                "properties": {
+                  "disposition": {
+                    "if": {"type": "object", "required": ["marker"]},
+                    "then": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["marker"],
+                      "properties": {
+                        "marker": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": ["holes"],
+                          "properties": {"holes": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1, "uniqueItems": true}}
+                        }
+                      }
+                    },
+                    "else": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["value"],
+                      "properties": {"value": {"enum": ["NotApplicable", "Withheld", "Unresolved", "Proposed"]}}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {"properties": {"kind": {"const": "unsupported"}}},
+          "then": {"required": ["described"], "allOf": [{"not": {"required": ["expected"]}}, {"not": {"required": ["scope"]}}]},
+          "else": {"not": {"required": ["described"]}}
+        }
+      ]
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "key": {"if": {"type": "object"}, "then": {"additionalProperties": false, "properties": {"source": {}, "localId": {}}}},
+        "revision": {},
+        "recordType": {},
+        "subject": {},
+        "supersedes": {"if": {"type": "object"}, "then": {"additionalProperties": false, "properties": {"source": {}, "localId": {}, "revision": {}}}},
+        "episode": {},
+        "encounter": {},
+        "concept": {"if": {"type": "object"}, "then": {"additionalProperties": false, "properties": {"system": {}, "code": {}}}},
+        "assertion": {},
+        "assertionKind": {},
+        "author": {"if": {"type": "object"}, "then": {"additionalProperties": false, "properties": {"actor": {}, "permissions": {}}}},
+        "provenance": {"if": {"type": "object"}, "then": {"additionalProperties": false, "properties": {"acquisition": {}, "sourceRecordRef": {}}}}
+      }
+    },
+    "retraction": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {},
+        "key": {"if": {"type": "object"}, "then": {"additionalProperties": false, "properties": {"source": {}, "localId": {}}}},
+        "target": {"if": {"type": "object"}, "then": {"additionalProperties": false, "properties": {"source": {}, "localId": {}, "revision": {}}}},
+        "author": {"if": {"type": "object"}, "then": {"additionalProperties": false, "properties": {"actor": {}, "permissions": {}}}},
+        "provenance": {"if": {"type": "object"}, "then": {"additionalProperties": false, "properties": {"acquisition": {}, "sourceRecordRef": {}}}}
+      }
+    },
+    "coverageStatement": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {"id": {}, "appliesTo": {}, "recordType": {}, "subject": {}, "sources": {}, "status": {}, "attestedBy": {}}
+    },
+    "failureStatement": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {},
+        "attempt": {},
+        "appliesTo": {},
+        "outcome": {},
+        "recordType": {},
+        "subject": {},
+        "sources": {},
+        "valueSet": {},
+        "episode": {},
+        "encounter": {}
+      }
+    },
+    "rejectedItemStatement": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {"id": {}, "appliesTo": {}, "reason": {}, "recordType": {}, "subject": {}, "sources": {}}
+    },
+    "caseInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "snapshot": {},
+        "context": {"if": {"type": "object"}, "then": {"additionalProperties": false, "properties": {"subject": {}, "episode": {}, "encounter": {}}}},
+        "records": {"if": {"type": "array"}, "then": {"items": {"$ref": "#/$defs/record"}}},
+        "retractions": {"if": {"type": "array"}, "then": {"items": {"$ref": "#/$defs/retraction"}}},
+        "coverage": {"if": {"type": "array"}, "then": {"items": {"$ref": "#/$defs/coverageStatement"}}},
+        "failures": {"if": {"type": "array"}, "then": {"items": {"$ref": "#/$defs/failureStatement"}}},
+        "rejectedItems": {"if": {"type": "array"}, "then": {"items": {"$ref": "#/$defs/rejectedItemStatement"}}}
+      }
+    },
+    "completeInput": {
+      "type": "object",
+      "required": ["snapshot", "context", "records", "retractions", "coverage", "failures", "rejectedItems"],
+      "properties": {"context": {"type": "object", "required": ["subject", "episode", "encounter"]}}
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["caseId", "compileMode", "input"],
+      "properties": {
+        "caseId": {"$ref": "#/$defs/caseId"},
+        "description": {"type": "string", "minLength": 1},
+        "compileMode": {"enum": ["normal", "preview"]},
+        "input": {"$ref": "#/$defs/caseInput"},
+        "assessment": {"$ref": "#/$defs/assessment"}
+      },
+      "if": {"required": ["assessment"]},
+      "then": {"properties": {"compileMode": {"const": "normal"}}}
+    },
+    "assessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["query", "requestId", "responseId", "answer", "actor", "nextSnapshot"],
+      "properties": {
+        "query": {"$ref": "#/$defs/targetId"},
+        "requestId": {"type": "string", "minLength": 1},
+        "responseId": {"type": "string", "minLength": 1},
+        "answer": {"type": "string", "minLength": 1},
+        "actor": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["actorId", "grants"],
+          "properties": {
+            "actorId": {"type": "string", "minLength": 1},
+            "grants": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["action", "subject"],
+                "properties": {"action": {"type": "string", "minLength": 1}, "subject": {"type": "string", "minLength": 1}}
+              }
+            }
+          }
+        },
+        "nextSnapshot": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["snapshot", "coverage", "failures", "rejectedItems"],
+          "properties": {
+            "snapshot": {"type": "string", "minLength": 1},
+            "coverage": {"type": "array", "items": {"$ref": "#/$defs/coverageStatement"}},
+            "failures": {"type": "array", "items": {"$ref": "#/$defs/failureStatement"}},
+            "rejectedItems": {"type": "array", "items": {"$ref": "#/$defs/rejectedItemStatement"}}
+          }
+        }
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["targetId", "outcome"],
+      "properties": {
+        "targetId": {"$ref": "#/$defs/targetId"},
+        "outcome": {"enum": ["bound", "missing target", "case-level", "unsupported comparison"]},
+        "method": {"enum": ["direct", "explicit"]},
+        "declarationId": {"type": "string", "minLength": 1},
+        "mappedBy": {"type": "string", "minLength": 1},
+        "reason": {"type": "string", "minLength": 1}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"outcome": {"const": "bound"}}},
+          "then": {"required": ["method", "declarationId"]},
+          "else": {"allOf": [{"not": {"required": ["method"]}}, {"not": {"required": ["declarationId"]}}, {"not": {"required": ["mappedBy"]}}]}
+        },
+        {
+          "if": {"required": ["method"], "properties": {"method": {"const": "explicit"}}},
+          "then": {"required": ["mappedBy", "reason"]},
+          "else": {"not": {"required": ["mappedBy"]}}
+        }
+      ]
+    },
+    "source-manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["formatVersion", "attachment", "author", "date", "citations"],
+      "properties": {
+        "formatVersion": {"const": "ppl-av-source-manifest/1"},
+        "attachment": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["fileName", "mediaType", "fingerprint"],
+          "properties": {
+            "fileName": {"type": "string", "minLength": 1},
+            "mediaType": {"type": "string", "pattern": "^[a-z]+/[A-Za-z0-9.+-]+$"},
+            "fingerprint": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["scheme", "sha256"],
+              "properties": {"scheme": {"const": "ppl-av-source-bytes/1"}, "sha256": {"$ref": "#/$defs/sha256"}}
+            }
+          }
+        },
+        "author": {"type": "string", "minLength": 1},
+        "date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+        "citations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["citationId", "locator"],
+            "properties": {
+              "citationId": {"$ref": "#/$defs/citationId"},
+              "locator": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["kind", "value"],
+                "properties": {"kind": {"enum": ["lines", "page", "section", "whole"]}, "value": {"type": "string", "minLength": 1}}
+              },
+              "quote": {"type": "string", "minLength": 1}
+            }
+          }
+        }
+      }
+    },
+    "cases": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["formatVersion", "syntheticData", "cases"],
+      "properties": {
+        "formatVersion": {"const": "ppl-av-cases/1"},
+        "syntheticData": {"const": true},
+        "cases": {"type": "array", "items": {"$ref": "#/$defs/case"}, "minItems": 1}
+      }
+    },
+    "predictions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["formatVersion", "commitmentId", "designation", "predecessor", "author", "provenance", "source", "cases", "expectations"],
+      "properties": {
+        "formatVersion": {"const": "ppl-av-predictions/1"},
+        "commitmentId": {"$ref": "#/$defs/recordId"},
+        "designation": {"enum": ["draft", "baseline"]},
+        "predecessor": {
+          "if": {"type": "null"},
+          "then": {},
+          "else": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["commitmentId", "fingerprint"],
+            "properties": {
+              "commitmentId": {"$ref": "#/$defs/recordId"},
+              "fingerprint": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["scheme", "sha256"],
+                "properties": {"scheme": {"const": "ppl-av-predictions/1"}, "sha256": {"$ref": "#/$defs/sha256"}}
+              }
+            }
+          }
+        },
+        "author": {"type": "string", "minLength": 1},
+        "provenance": {"enum": ["author-before-execution", "generated-from-actual"]},
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["file"],
+          "properties": {
+            "file": {"type": "string", "minLength": 1},
+            "fingerprint": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["scheme", "sha256"],
+              "properties": {"scheme": {"const": "ppl-av-source-manifest/1"}, "sha256": {"$ref": "#/$defs/sha256"}}
+            }
+          }
+        },
+        "cases": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["file"],
+          "properties": {
+            "file": {"type": "string", "minLength": 1},
+            "fingerprint": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["scheme", "sha256"],
+              "properties": {"scheme": {"const": "ppl-av-case-collection/1"}, "sha256": {"$ref": "#/$defs/sha256"}}
+            }
+          }
+        },
+        "expectations": {"type": "array", "items": {"$ref": "#/$defs/expectation"}, "minItems": 1}
+      },
+      "if": {"properties": {"designation": {"const": "baseline"}}},
+      "then": {
+        "properties": {"provenance": {"const": "author-before-execution"}, "source": {"required": ["fingerprint"]}, "cases": {"required": ["fingerprint"]}}
+      }
+    },
+    "prediction-revision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "formatVersion",
+        "revisionId",
+        "predecessor",
+        "category",
+        "reasonKind",
+        "reason",
+        "author",
+        "provenance",
+        "appliesTo",
+        "resultsObserved",
+        "originalEligible",
+        "expectations",
+        "withdrawals"
+      ],
+      "properties": {
+        "formatVersion": {"const": "ppl-av-prediction-revision/1"},
+        "revisionId": {"$ref": "#/$defs/recordId"},
+        "predecessor": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "fingerprint"],
+          "properties": {
+            "id": {"$ref": "#/$defs/recordId"},
+            "fingerprint": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["scheme", "sha256"],
+              "properties": {"scheme": {"enum": ["ppl-av-predictions/1", "ppl-av-prediction-revision/1"]}, "sha256": {"$ref": "#/$defs/sha256"}}
+            }
+          }
+        },
+        "category": {"enum": ["B", "C"]},
+        "reasonKind": {"enum": ["expectation-correction", "changed-interpretation", "withdrawal"]},
+        "reason": {"type": "string", "minLength": 1},
+        "author": {"type": "string", "minLength": 1},
+        "provenance": {"enum": ["author-before-execution", "author-after-results"]},
+        "appliesTo": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["program", "cases", "binding"],
+          "properties": {
+            "program": {
+              "if": {"type": "null"},
+              "then": {},
+              "else": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["revision", "fingerprint"],
+                "properties": {
+                  "revision": {"type": "integer", "minimum": 1},
+                  "fingerprint": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["scheme", "sha256"],
+                    "properties": {"scheme": {"const": "ppl-av-program-bytes/1"}, "sha256": {"$ref": "#/$defs/sha256"}}
+                  }
+                }
+              }
+            },
+            "cases": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["scheme", "sha256"],
+              "properties": {"scheme": {"const": "ppl-av-case-collection/1"}, "sha256": {"$ref": "#/$defs/sha256"}}
+            },
+            "binding": {
+              "if": {"type": "null"},
+              "then": {},
+              "else": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["bindingId", "revision", "fingerprint"],
+                "properties": {
+                  "bindingId": {"$ref": "#/$defs/recordId"},
+                  "revision": {"type": "integer", "minimum": 1},
+                  "fingerprint": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["scheme", "sha256"],
+                    "properties": {"scheme": {"const": "ppl-av-binding/1"}, "sha256": {"$ref": "#/$defs/sha256"}}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "resultsObserved": {"type": "boolean"},
+        "originalEligible": {"const": false},
+        "expectations": {"type": "array", "items": {"$ref": "#/$defs/expectation"}},
+        "withdrawals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["caseId", "targetId", "reason"],
+            "properties": {"caseId": {"$ref": "#/$defs/caseId"}, "targetId": {"$ref": "#/$defs/targetId"}, "reason": {"type": "string", "minLength": 1}}
+          }
+        }
+      },
+      "if": {"properties": {"category": {"const": "C"}}},
+      "then": {"properties": {"resultsObserved": {"const": true}, "provenance": {"const": "author-after-results"}}},
+      "else": {"properties": {"resultsObserved": {"const": false}, "provenance": {"const": "author-before-execution"}}}
+    },
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "formatVersion",
+        "bindingId",
+        "revision",
+        "predecessor",
+        "change",
+        "source",
+        "cases",
+        "program",
+        "configuration",
+        "tracks",
+        "targets",
+        "approvedBy"
+      ],
+      "properties": {
+        "formatVersion": {"const": "ppl-av-binding/1"},
+        "bindingId": {"$ref": "#/$defs/recordId"},
+        "revision": {"type": "integer", "minimum": 1},
+        "predecessor": {
+          "if": {"type": "null"},
+          "then": {},
+          "else": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["bindingId", "revision", "fingerprint"],
+            "properties": {
+              "bindingId": {"$ref": "#/$defs/recordId"},
+              "revision": {"type": "integer", "minimum": 1},
+              "fingerprint": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["scheme", "sha256"],
+                "properties": {"scheme": {"const": "ppl-av-binding/1"}, "sha256": {"$ref": "#/$defs/sha256"}}
+              }
+            }
+          }
+        },
+        "change": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "reason"],
+          "properties": {
+            "kind": {
+              "enum": ["initial", "source-revision", "case-correction", "prediction-revision", "program-correction", "mapping-change", "configuration-change"]
+            },
+            "reason": {"type": "string", "minLength": 1}
+          }
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["attachment", "manifest"],
+          "properties": {
+            "attachment": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["scheme", "sha256"],
+              "properties": {"scheme": {"const": "ppl-av-source-bytes/1"}, "sha256": {"$ref": "#/$defs/sha256"}}
+            },
+            "manifest": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["scheme", "sha256"],
+              "properties": {"scheme": {"const": "ppl-av-source-manifest/1"}, "sha256": {"$ref": "#/$defs/sha256"}}
+            }
+          }
+        },
+        "cases": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["collection", "items"],
+          "properties": {
+            "collection": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["scheme", "sha256"],
+              "properties": {"scheme": {"const": "ppl-av-case-collection/1"}, "sha256": {"$ref": "#/$defs/sha256"}}
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["caseId", "fingerprint"],
+                "properties": {
+                  "caseId": {"$ref": "#/$defs/caseId"},
+                  "fingerprint": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["scheme", "sha256"],
+                    "properties": {"scheme": {"const": "ppl-av-case-input/1"}, "sha256": {"$ref": "#/$defs/sha256"}}
+                  }
+                }
+              },
+              "minItems": 1
+            }
+          }
+        },
+        "program": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["packageId", "revision", "fingerprint"],
+          "properties": {
+            "packageId": {"type": "string", "minLength": 1},
+            "revision": {"type": "integer", "minimum": 1},
+            "fingerprint": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["scheme", "sha256"],
+              "properties": {"scheme": {"const": "ppl-av-program-bytes/1"}, "sha256": {"$ref": "#/$defs/sha256"}}
+            }
+          }
+        },
+        "configuration": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["scheme", "sha256"],
+          "properties": {"scheme": {"const": "ppl-av-configuration/1"}, "sha256": {"$ref": "#/$defs/sha256"}}
+        },
+        "tracks": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["original", "revised"],
+          "properties": {
+            "original": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["baseline"],
+              "properties": {
+                "baseline": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["scheme", "sha256"],
+                  "properties": {"scheme": {"const": "ppl-av-predictions/1"}, "sha256": {"$ref": "#/$defs/sha256"}}
+                }
+              }
+            },
+            "revised": {
+              "if": {"type": "null"},
+              "then": {},
+              "else": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["revisions"],
+                "properties": {
+                  "revisions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["scheme", "sha256"],
+                      "properties": {"scheme": {"const": "ppl-av-prediction-revision/1"}, "sha256": {"$ref": "#/$defs/sha256"}}
+                    },
+                    "minItems": 1,
+                    "uniqueItems": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "targets": {"type": "array", "items": {"$ref": "#/$defs/target"}, "minItems": 1},
+        "approvedBy": {"type": "string", "minLength": 1}
+      },
+      "if": {"properties": {"revision": {"const": 1}}},
+      "then": {"properties": {"predecessor": {"type": "null"}, "change": {"properties": {"kind": {"const": "initial"}}}}},
+      "else": {"properties": {"predecessor": {"type": "object"}, "change": {"properties": {"kind": {"not": {"const": "initial"}}}}}}
+    },
+    "configuration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["formatVersion", "compiler", "evaluator", "languageVersion", "capabilityProfileVersion", "compileModes", "limits"],
+      "properties": {
+        "formatVersion": {"const": "ppl-av-configuration/1"},
+        "compiler": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["package", "version", "gitSha"],
+          "properties": {"package": {"const": "@prism/pathway-language"}, "version": {"type": "string", "minLength": 1}, "gitSha": {"$ref": "#/$defs/commit"}}
+        },
+        "evaluator": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["package", "version", "gitSha"],
+          "properties": {"package": {"const": "@prism/pathway-language"}, "version": {"type": "string", "minLength": 1}, "gitSha": {"$ref": "#/$defs/commit"}}
+        },
+        "languageVersion": {"const": "ppl-1"},
+        "capabilityProfileVersion": {"const": "ppl-core-v0"},
+        "compileModes": {"type": "array", "items": {"enum": ["normal", "preview"]}, "minItems": 1, "uniqueItems": true},
+        "limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["maxCases", "maxCaseInputBytes", "caseTimeoutMs", "totalTimeoutMs", "maxMemoryMiB"],
+          "properties": {
+            "maxCases": {"if": {"type": "null"}, "then": {}, "else": {"type": "integer", "minimum": 1}},
+            "maxCaseInputBytes": {"if": {"type": "null"}, "then": {}, "else": {"type": "integer", "minimum": 1}},
+            "caseTimeoutMs": {"if": {"type": "null"}, "then": {}, "else": {"type": "integer", "minimum": 1}},
+            "totalTimeoutMs": {"if": {"type": "null"}, "then": {}, "else": {"type": "integer", "minimum": 1}},
+            "maxMemoryMiB": {"if": {"type": "null"}, "then": {}, "else": {"type": "integer", "minimum": 1}}
+          }
+        },
+        "reportOnly": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {"label": {"type": "string", "minLength": 1}, "preparedBy": {"type": "string", "minLength": 1}, "notes": {"type": "string", "minLength": 1}}
+        }
+      }
+    },
+    "history": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["formatVersion", "entries"],
+      "properties": {
+        "formatVersion": {"const": "ppl-av-history/1"},
+        "entries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["seq", "event", "subject", "note", "recordedBy", "evidence", "previousEntry"],
+            "properties": {
+              "seq": {"type": "integer", "minimum": 1},
+              "event": {
+                "enum": [
+                  "draft-saved",
+                  "baseline-locked",
+                  "authorship-started",
+                  "program-revised",
+                  "prediction-revised",
+                  "cases-revised",
+                  "source-revised",
+                  "configuration-revised",
+                  "binding-made",
+                  "executed",
+                  "results-observed"
+                ]
+              },
+              "subject": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "fingerprint"],
+                "properties": {
+                  "id": {"type": "string", "minLength": 1},
+                  "fingerprint": {
+                    "if": {"type": "null"},
+                    "then": {},
+                    "else": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["scheme", "sha256"],
+                      "properties": {"scheme": {"type": "string", "pattern": "^ppl-av-[a-z-]+/1$"}, "sha256": {"$ref": "#/$defs/sha256"}}
+                    }
+                  }
+                }
+              },
+              "note": {"type": "string", "minLength": 1},
+              "recordedBy": {"type": "string", "minLength": 1},
+              "recordedAt": {"type": "string", "minLength": 1},
+              "evidence": {
+                "type": "object",
+                "required": ["type"],
+                "properties": {"type": {"enum": ["git-commit", "ledger-only"]}},
+                "if": {"properties": {"type": {"const": "git-commit"}}},
+                "then": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["type", "commit", "path"],
+                  "properties": {"type": {"const": "git-commit"}, "commit": {"$ref": "#/$defs/commit"}, "path": {"type": "string", "minLength": 1}}
+                },
+                "else": {"type": "object", "additionalProperties": false, "required": ["type"], "properties": {"type": {}}}
+              },
+              "previousEntry": {
+                "if": {"type": "null"},
+                "then": {},
+                "else": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["scheme", "sha256"],
+                  "properties": {"scheme": {"const": "ppl-av-history-entry/1"}, "sha256": {"$ref": "#/$defs/sha256"}}
+                }
+              }
+            }
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "independence": {
+      "type": "object",
+      "required": ["formatVersion", "role", "baseline", "signedBy"],
+      "properties": {"formatVersion": {"const": "ppl-av-independence/1"}, "role": {"enum": ["author", "facilitator"]}},
+      "if": {"properties": {"role": {"const": "author"}}},
+      "then": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["formatVersion", "role", "baseline", "beforeLock", "resultsSeenBeforeLock", "assistance", "priorExposure", "signedBy"],
+        "properties": {
+          "formatVersion": {},
+          "role": {},
+          "baseline": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["scheme", "sha256"],
+            "properties": {"scheme": {"const": "ppl-av-predictions/1"}, "sha256": {"$ref": "#/$defs/sha256"}}
+          },
+          "beforeLock": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["declarationWritten", "programDraftCreated", "conditionTranslated", "existingProgramEdited", "compilerRun"],
+            "properties": {
+              "declarationWritten": {"type": "boolean"},
+              "programDraftCreated": {"type": "boolean"},
+              "conditionTranslated": {"type": "boolean"},
+              "existingProgramEdited": {"type": "boolean"},
+              "compilerRun": {"type": "boolean"}
+            }
+          },
+          "resultsSeenBeforeLock": {"type": "boolean"},
+          "assistance": {"type": "string", "minLength": 1},
+          "priorExposure": {"type": "string", "minLength": 1},
+          "signedBy": {"type": "string", "minLength": 1},
+          "recordedAt": {"type": "string", "minLength": 1}
+        }
+      },
+      "else": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["formatVersion", "role", "baseline", "lockBeforeProgramWork", "notes", "signedBy"],
+        "properties": {
+          "formatVersion": {},
+          "role": {},
+          "baseline": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["scheme", "sha256"],
+            "properties": {"scheme": {"const": "ppl-av-predictions/1"}, "sha256": {"$ref": "#/$defs/sha256"}}
+          },
+          "lockBeforeProgramWork": {"enum": ["yes", "no", "not-observed"]},
+          "notes": {"type": "string", "minLength": 1},
+          "signedBy": {"type": "string", "minLength": 1},
+          "recordedAt": {"type": "string", "minLength": 1}
+        }
+      }
+    }
+  }
+}

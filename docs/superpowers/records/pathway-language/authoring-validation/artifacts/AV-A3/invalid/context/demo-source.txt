@@ -1,0 +1,2 @@
+FICTIONAL. The demonstration item is present when a clinician affirms it and absent when denied.
+The rule for the alternative reading is not decided yet.

@@ -1,0 +1,170 @@
+{
+  "formatVersion": "ppl-av-predictions/1",
+  "commitmentId": "outcome-vocabulary",
+  "designation": "draft",
+  "predecessor": null,
+  "author": "fictional-physician-1",
+  "provenance": "author-before-execution",
+  "source": {
+    "file": "source-manifest.json",
+    "fingerprint": {"scheme": "ppl-av-source-manifest/1", "sha256": "48772cd9fb99a10ce1754bdb092aeac119373d35291b8c2412638670b811490c"}
+  },
+  "cases": {
+    "file": "cases.json",
+    "fingerprint": {"scheme": "ppl-av-case-collection/1", "sha256": "266ac362114b4579fca14f192f15ce9866a410b71ff6b550751478cf92a4746e"}
+  },
+  "expectations": [
+    {
+      "caseId": "step-conflicting",
+      "targetId": "f.veltry-step",
+      "kind": "finding",
+      "expected": {"status": {"value": "Unknown", "causes": ["Conflicting"]}},
+      "cites": ["has-step"],
+      "rationale": "Two usable answers disagree."
+    },
+    {
+      "caseId": "step-conflicting",
+      "targetId": "q.veltry-step",
+      "kind": "query",
+      "expected": {"evidence": {"status": "Unresolved", "causes": ["Conflicting"]}, "need": {"kind": "evidence"}},
+      "cites": ["has-step"],
+      "rationale": "Two usable answers disagree."
+    },
+    {
+      "caseId": "step-source-failed",
+      "targetId": "f.veltry-step",
+      "kind": "finding",
+      "expected": {"status": {"value": "Unknown", "causes": ["Unavailable"]}},
+      "cites": ["has-step"],
+      "rationale": "A source that could hold an answer could not be read."
+    },
+    {
+      "caseId": "step-source-failed",
+      "targetId": "q.veltry-step",
+      "kind": "query",
+      "expected": {"evidence": {"status": "Unresolved", "causes": ["Unavailable"]}, "need": {"kind": "evidence"}},
+      "cites": ["has-step"],
+      "rationale": "A source that could hold an answer could not be read."
+    },
+    {
+      "caseId": "step-malformed-answer",
+      "targetId": "f.veltry-step",
+      "kind": "finding",
+      "expected": {"status": {"value": "Unknown", "causes": ["Invalid"]}},
+      "cites": ["has-step"],
+      "rationale": "The recorded value cannot be read as an answer."
+    },
+    {
+      "caseId": "step-malformed-answer",
+      "targetId": "q.veltry-step",
+      "kind": "query",
+      "expected": {"evidence": {"status": "Unresolved", "causes": ["Invalid"]}, "need": {"kind": "evidence"}},
+      "cites": ["has-step"],
+      "rationale": "The recorded value cannot be read as an answer."
+    },
+    {
+      "caseId": "step-other-visit",
+      "targetId": "f.veltry-step",
+      "kind": "finding",
+      "expected": {"status": {"value": "Unknown", "causes": ["Inadmissible"]}},
+      "cites": ["has-step"],
+      "rationale": "There is a record, but it may not be used for this visit."
+    },
+    {
+      "caseId": "step-other-visit",
+      "targetId": "q.veltry-step",
+      "kind": "query",
+      "expected": {"evidence": {"status": "Unresolved", "causes": ["Inadmissible"]}, "need": {"kind": "evidence"}},
+      "cites": ["has-step"],
+      "rationale": "There is a record, but it may not be used for this visit."
+    },
+    {
+      "caseId": "step-indeterminate",
+      "targetId": "f.veltry-step",
+      "kind": "finding",
+      "expected": {"status": {"value": "Unknown", "causes": ["InsufficientEvidence"]}},
+      "cites": ["has-step"],
+      "rationale": "There is a usable record that settles nothing."
+    },
+    {
+      "caseId": "step-indeterminate",
+      "targetId": "q.veltry-step",
+      "kind": "query",
+      "expected": {"evidence": {"status": "Unresolved", "causes": ["InsufficientEvidence"]}, "need": {"kind": "evidence"}},
+      "cites": ["has-step"],
+      "rationale": "There is a usable record that settles nothing."
+    },
+    {
+      "caseId": "step-corrected",
+      "targetId": "f.veltry-step",
+      "kind": "finding",
+      "expected": {"status": {"value": "False"}},
+      "cites": ["denied"],
+      "rationale": "The correction replaces the first answer."
+    },
+    {
+      "caseId": "step-corrected",
+      "targetId": "q.veltry-step",
+      "kind": "query",
+      "expected": {"evidence": {"status": "Known", "value": false}, "need": {"kind": "none"}},
+      "cites": ["has-step"],
+      "rationale": "Known, so nothing is asked."
+    },
+    {
+      "caseId": "step-retracted",
+      "targetId": "f.veltry-step",
+      "kind": "finding",
+      "expected": {"status": {"value": "Unknown", "causes": ["Missing"]}},
+      "cites": ["has-step"],
+      "rationale": "After the retraction nothing is recorded."
+    },
+    {
+      "caseId": "step-retracted",
+      "targetId": "q.veltry-step",
+      "kind": "query",
+      "expected": {"evidence": {"status": "Unresolved", "causes": ["Missing"]}, "need": {"kind": "evidence"}},
+      "cites": ["has-step"],
+      "rationale": "After the retraction nothing is recorded."
+    },
+    {
+      "caseId": "visit-unknown",
+      "targetId": "f.veltry-step",
+      "kind": "finding",
+      "expected": {"status": {"value": "Unknown", "causes": ["Missing"]}},
+      "cites": ["other-visit"],
+      "rationale": "I cannot tell which records belong to the current visit."
+    },
+    {
+      "caseId": "visit-unknown",
+      "targetId": "q.veltry-step",
+      "kind": "query",
+      "expected": {"evidence": {"status": "Unresolved", "causes": ["Missing"]}, "need": {"kind": "deferred", "unresolvedBindings": ["encounter"]}},
+      "cites": ["has-step"],
+      "rationale": "The question must wait until the visit is known."
+    },
+    {
+      "caseId": "snapshot-incomplete",
+      "targetId": "case:execution",
+      "kind": "execution",
+      "expected": {"class": "invalid-case"},
+      "cites": [],
+      "rationale": "A required list is missing, so the case must not run."
+    },
+    {
+      "caseId": "visit-malformed",
+      "targetId": "case:execution",
+      "kind": "execution",
+      "expected": {"class": "configuration-error"},
+      "cites": [],
+      "rationale": "The engine must refuse a visit it cannot read."
+    },
+    {
+      "caseId": "answer-not-offered",
+      "targetId": "case:execution",
+      "kind": "execution",
+      "expected": {"class": "response-not-recorded"},
+      "cites": [],
+      "rationale": "An answer that was not offered is never recorded."
+    }
+  ]
+}

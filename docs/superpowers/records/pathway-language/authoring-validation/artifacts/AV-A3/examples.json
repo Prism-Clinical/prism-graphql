@@ -1,0 +1,261 @@
+{
+  "$comment": "Read by check-formats.py. expect = the predicted '<stage> <code> <location>'. rule = the negative-control ID in artifacts/AV-A3.md § 9.",
+  "valid": [
+    {"file": "worked/source-manifest.json", "stage1": true},
+    {"file": "worked/cases.json", "stage1": true},
+    {"file": "worked/predictions.draft-1.json", "stage1": true},
+    {"file": "worked/predictions.draft-2.json", "stage1": true},
+    {"file": "worked/predictions.baseline.json", "stage1": true},
+    {"file": "outcomes/source-manifest.json", "stage1": true},
+    {"file": "outcomes/cases.json", "stage1": true},
+    {"file": "outcomes/predictions.json", "stage1": true},
+    {"file": "outcomes/authoring/source-manifest.json", "stage1": true},
+    {"file": "outcomes/authoring/cases.json", "stage1": true},
+    {"file": "outcomes/authoring/predictions.json", "stage1": true},
+    {"file": "invalid/context/source-manifest.json", "stage1": true},
+    {"file": "invalid/context/cases.json", "stage1": true},
+    {"file": "invalid/context/predictions.baseline.json", "stage1": true},
+    {"file": "invalid/context/configuration.json"},
+    {"file": "invalid/context/binding.json", "program": "libs/pathway-language/try/programs/schematic.ppl.json"},
+    {"file": "invalid/context/revision-b.json"},
+    {"file": "invalid/context/history.json", "documents": ["invalid/context/predictions.baseline.json", "invalid/context/revision-b.json"]}
+  ],
+  "invalid": [
+    {
+      "file": "invalid/case-duplicate-id.json",
+      "expect": "in-document F-DUP-CASE demo-affirmed",
+      "rule": "N1",
+      "context": "invalid/context",
+      "stage1": true
+    },
+    {
+      "file": "invalid/case-positional-id.json",
+      "expect": "structural F-SCHEMA /cases/0/caseId type",
+      "rule": "N2",
+      "context": "invalid/context",
+      "stage1": true
+    },
+    {
+      "file": "invalid/case-with-expectation.json",
+      "expect": "structural F-SCHEMA /cases/0/expected additionalProperties",
+      "rule": "N3",
+      "context": "invalid/context",
+      "stage1": true
+    },
+    {
+      "file": "invalid/case-record-with-expectation.json",
+      "expect": "structural F-SCHEMA /cases/0/input/records/0/expected additionalProperties",
+      "rule": "N3",
+      "context": "invalid/context",
+      "stage1": true
+    },
+    {
+      "file": "invalid/case-with-clock.json",
+      "expect": "structural F-SCHEMA /cases/0/input/clock additionalProperties",
+      "rule": "N11",
+      "context": "invalid/context",
+      "stage1": true
+    },
+    {
+      "file": "invalid/case-not-declared-synthetic.json",
+      "expect": "structural F-SCHEMA / required",
+      "rule": "N18",
+      "context": "invalid/context",
+      "stage1": true
+    },
+    {
+      "file": "invalid/prediction-by-index.json",
+      "expect": "structural F-SCHEMA /expectations/0/caseId pattern",
+      "rule": "N2",
+      "context": "invalid/context",
+      "stage1": true
+    },
+    {
+      "file": "invalid/prediction-unknown-kind.json",
+      "expect": "structural F-SCHEMA /expectations/0/kind enum",
+      "rule": "N4",
+      "context": "invalid/context",
+      "stage1": true
+    },
+    {
+      "file": "invalid/prediction-without-provenance.json",
+      "expect": "structural F-SCHEMA / required",
+      "rule": "N5",
+      "context": "invalid/context",
+      "stage1": true
+    },
+    {
+      "file": "invalid/prediction-with-program-fingerprint.json",
+      "expect": "structural F-SCHEMA /program additionalProperties",
+      "rule": "N6",
+      "context": "invalid/context",
+      "stage1": true
+    },
+    {
+      "file": "invalid/prediction-with-actual-result.json",
+      "expect": "structural F-SCHEMA /expectations/0/actual additionalProperties",
+      "rule": "N7",
+      "context": "invalid/context",
+      "stage1": true
+    },
+    {
+      "file": "invalid/prediction-with-generated-id.json",
+      "expect": "structural F-SCHEMA /expectations/0/targetId not",
+      "rule": "N7",
+      "context": "invalid/context",
+      "stage1": true
+    },
+    {
+      "file": "invalid/prediction-duplicate-target.json",
+      "expect": "in-document F-DUP-TARGET demo-affirmed/f.demo",
+      "rule": "N10",
+      "context": "invalid/context",
+      "stage1": true
+    },
+    {
+      "file": "invalid/prediction-causes-under-value-only.json",
+      "expect": "structural F-SCHEMA /expectations/0/expected/status/causes additionalProperties",
+      "rule": "N19",
+      "context": "invalid/context",
+      "stage1": true
+    },
+    {
+      "file": "invalid/prediction-of-engine-defect.json",
+      "expect": "structural F-SCHEMA /expectations/2/expected/class enum",
+      "rule": "N20",
+      "context": "invalid/context",
+      "stage1": true
+    },
+    {
+      "file": "invalid/prediction-unknown-case.json",
+      "expect": "cross-document X-CASE-UNKNOWN demo-afirmed",
+      "rule": "N16",
+      "context": "invalid/context",
+      "stage1": true
+    },
+    {
+      "file": "invalid/prediction-need-in-preview.json",
+      "expect": "cross-document X-NEED-PREVIEW demo-query",
+      "rule": "N17",
+      "context": "invalid/context",
+      "stage1": true
+    },
+    {
+      "file": "invalid/prediction-duplicate-member.json",
+      "expect": "structural F-JSON duplicate member provenance",
+      "rule": "N21",
+      "context": "invalid/context",
+      "stage1": true
+    },
+    {
+      "file": "invalid/baseline-generated-from-actual.json",
+      "expect": "structural F-SCHEMA /provenance const",
+      "rule": "N15",
+      "context": "invalid/context",
+      "stage1": true
+    },
+    {
+      "file": "invalid/configuration-naming-expectations.json",
+      "expect": "structural F-SCHEMA /expectationsFile additionalProperties",
+      "rule": "N11",
+      "context": "invalid/context"
+    },
+    {
+      "file": "invalid/binding-with-expected-value.json",
+      "expect": "structural F-SCHEMA /targets/0/expected additionalProperties",
+      "rule": "N8",
+      "context": "invalid/context"
+    },
+    {
+      "file": "invalid/binding-to-altered-prediction.json",
+      "expect": "cross-document X-PREDICTION-ALTERED original",
+      "rule": "N8",
+      "context": "invalid/context",
+      "program": "libs/pathway-language/try/programs/schematic.ppl.json"
+    },
+    {
+      "file": "invalid/binding-similarity-mapping.json",
+      "expect": "structural F-SCHEMA /targets/1/method enum",
+      "rule": "N9",
+      "context": "invalid/context"
+    },
+    {"file": "invalid/binding-label-as-direct.json", "expect": "in-document F-DIRECT demo-query", "rule": "N9", "context": "invalid/context"},
+    {"file": "invalid/binding-ambiguous-target.json", "expect": "in-document F-MAP-AMBIGUOUS demo-query", "rule": "N22", "context": "invalid/context"},
+    {
+      "file": "invalid/binding-two-targets-one-declaration.json",
+      "expect": "in-document F-MAP-DUPLICATE f.demo",
+      "rule": "N22",
+      "context": "invalid/context"
+    },
+    {
+      "file": "invalid/binding-dropped-target.json",
+      "expect": "cross-document X-TARGET-SET demo-query",
+      "rule": "N23",
+      "context": "invalid/context",
+      "program": "libs/pathway-language/try/programs/schematic.ppl.json"
+    },
+    {
+      "file": "invalid/binding-stale-program.json",
+      "expect": "cross-document X-PROGRAM-STALE",
+      "rule": "N24",
+      "context": "invalid/context",
+      "program": "libs/pathway-language/try/programs/schematic.ppl.json"
+    },
+    {
+      "file": "invalid/revision-claims-original.json",
+      "expect": "structural F-SCHEMA /originalEligible const",
+      "rule": "N14",
+      "context": "invalid/context"
+    },
+    {
+      "file": "invalid/history-second-baseline.json",
+      "expect": "history H-SECOND-BASELINE 3",
+      "rule": "N13",
+      "context": "invalid/context",
+      "documents": ["invalid/context/predictions.baseline.json", "invalid/context/second-baseline.json"]
+    },
+    {
+      "file": "invalid/history-late-baseline.json",
+      "expect": "history H-LATE-BASELINE 3",
+      "rule": "N14",
+      "context": "invalid/context",
+      "documents": ["invalid/context/predictions.baseline.json"]
+    },
+    {
+      "file": "invalid/history-invalid-predecessor.json",
+      "expect": "history H-PREDECESSOR demo-rev-orphan",
+      "rule": "N12",
+      "context": "invalid/context",
+      "documents": ["invalid/context/predictions.baseline.json", "invalid/context/revision-orphan.json"]
+    },
+    {
+      "file": "invalid/history-category-understated.json",
+      "expect": "history H-CATEGORY demo-rev-b",
+      "rule": "N14",
+      "context": "invalid/context",
+      "documents": ["invalid/context/predictions.baseline.json", "invalid/context/revision-b.json"]
+    },
+    {
+      "file": "invalid/history-baseline-edited-after-lock.json",
+      "expect": "history H-LOCK-MISMATCH 1",
+      "rule": "N13",
+      "context": "invalid/context",
+      "documents": ["invalid/context/predictions.baseline.json"]
+    },
+    {
+      "file": "invalid/history-rewritten-entry.json",
+      "expect": "in-document F-CHAIN 3",
+      "rule": "N25",
+      "context": "invalid/context",
+      "documents": ["invalid/context/predictions.baseline.json"]
+    },
+    {
+      "file": "invalid/history-timestamp-as-evidence.json",
+      "expect": "structural F-SCHEMA /entries/0/evidence/type enum",
+      "rule": "N26",
+      "context": "invalid/context",
+      "documents": ["invalid/context/predictions.baseline.json"]
+    }
+  ],
+  "caseInputs": [{"file": "worked/cases.json", "invalidCase": []}, {"file": "outcomes/cases.json", "invalidCase": ["snapshot-incomplete"]}]
+}

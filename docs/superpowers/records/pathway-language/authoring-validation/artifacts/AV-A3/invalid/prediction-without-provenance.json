@@ -1,0 +1,34 @@
+{
+  "formatVersion": "ppl-av-predictions/1",
+  "commitmentId": "demo-baseline",
+  "designation": "baseline",
+  "predecessor": null,
+  "author": "fictional-author-2",
+  "source": {
+    "file": "source-manifest.json",
+    "fingerprint": {"scheme": "ppl-av-source-manifest/1", "sha256": "5d0498fd1896f54e227aca9b83b434fa530885fe558e54b5adb10cad342e0d75"}
+  },
+  "cases": {
+    "file": "cases.json",
+    "fingerprint": {"scheme": "ppl-av-case-collection/1", "sha256": "0efed84895a880bea8a8c080b87d46d6fcd01f0e1e440c4870d4a0bc30b5dbf7"}
+  },
+  "expectations": [
+    {
+      "caseId": "demo-affirmed",
+      "targetId": "f.demo",
+      "kind": "finding",
+      "expected": {"status": {"value": "True"}},
+      "cites": ["item"],
+      "rationale": "Affirmed."
+    },
+    {
+      "caseId": "demo-affirmed",
+      "targetId": "demo-query",
+      "kind": "query",
+      "scope": "evidence-only",
+      "expected": {"evidence": {"status": "Known", "value": true}},
+      "cites": ["item"],
+      "rationale": "Affirmed."
+    }
+  ]
+}

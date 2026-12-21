@@ -1,0 +1,158 @@
+{
+  "formatVersion": "ppl-av-predictions/1",
+  "commitmentId": "veltry-baseline",
+  "designation": "baseline",
+  "predecessor": {
+    "commitmentId": "veltry-draft-2",
+    "fingerprint": {"scheme": "ppl-av-predictions/1", "sha256": "0faa32b7979ff8f9904150d203008694a8470aab5d6b9afe668c513a40532cf8"}
+  },
+  "author": "fictional-physician-1",
+  "provenance": "author-before-execution",
+  "source": {
+    "file": "source-manifest.json",
+    "fingerprint": {"scheme": "ppl-av-source-manifest/1", "sha256": "31d3c05ca1e84f661309ac2b6fd5bf19cf880b6d3278cb51ef64ce896c64daff"}
+  },
+  "cases": {
+    "file": "cases.json",
+    "fingerprint": {"scheme": "ppl-av-case-collection/1", "sha256": "1319534d25d6c21fb308457c7d536d37ef33f163d8b0a0d39e1846995deab5e3"}
+  },
+  "expectations": [
+    {
+      "caseId": "all-met",
+      "targetId": "f.veltry-step",
+      "kind": "finding",
+      "expected": {"status": {"value": "True"}},
+      "cites": ["has-step"],
+      "rationale": "The clinician documented it in this visit."
+    },
+    {
+      "caseId": "all-met",
+      "targetId": "leaflet",
+      "kind": "recommendation",
+      "expected": {"disposition": {"value": "Proposed", "reason": "ELIGIBLE", "qualifications": []}, "unresolvedComponents": []},
+      "cites": ["give-leaflet", "paper-rash"],
+      "rationale": "Has the finding, reading check done, no paper rash."
+    },
+    {
+      "caseId": "all-met",
+      "targetId": "f.reading-check-done",
+      "kind": "finding",
+      "scope": "value-only",
+      "expected": {"status": {"value": "True"}},
+      "cites": ["give-leaflet"],
+      "rationale": "I expect to be able to see 'reading check done' as its own finding."
+    },
+    {
+      "caseId": "all-met",
+      "targetId": "repeat-reading-check",
+      "kind": "unsupported",
+      "described": "A repeat reading check is due 14 days after the first one.",
+      "cites": ["follow-up"],
+      "rationale": "The plan asks for it. I cannot see a way to state a due date in the outcome list."
+    },
+    {
+      "caseId": "step-denied",
+      "targetId": "f.veltry-step",
+      "kind": "finding",
+      "expected": {"status": {"value": "False"}},
+      "cites": ["denied"],
+      "rationale": "Asked and denied means the patient does not have it."
+    },
+    {
+      "caseId": "step-denied",
+      "targetId": "leaflet",
+      "kind": "recommendation",
+      "expected": {"disposition": {"value": "NotApplicable", "reason": "NOT_INDICATED", "qualifications": []}, "unresolvedComponents": []},
+      "cites": ["give-leaflet"],
+      "rationale": "The leaflet is only for patients who have veltry step."
+    },
+    {
+      "caseId": "rash-present",
+      "targetId": "f.veltry-step",
+      "kind": "finding",
+      "expected": {"status": {"value": "True"}},
+      "cites": ["has-step"],
+      "rationale": "The rash does not change the finding."
+    },
+    {
+      "caseId": "rash-present",
+      "targetId": "leaflet",
+      "kind": "recommendation",
+      "expected": {"disposition": {"value": "Withheld", "reason": "EXCLUSION_ESTABLISHED", "qualifications": []}, "unresolvedComponents": []},
+      "cites": ["paper-rash"],
+      "rationale": "Paper rash is documented, so do not give the leaflet."
+    },
+    {
+      "caseId": "rash-other-visit",
+      "targetId": "leaflet",
+      "kind": "recommendation",
+      "expected": {"disposition": {"value": "Unresolved", "reason": "ELIGIBILITY_UNRESOLVED", "qualifications": []}, "unresolvedComponents": ["exclusions"]},
+      "cites": ["other-visit", "not-recorded"],
+      "rationale": "I read line 8 as covering every record, so a rash from another visit does not count and the rash is not recorded yet."
+    },
+    {
+      "caseId": "reading-check-missing",
+      "targetId": "leaflet",
+      "kind": "recommendation",
+      "expected": {"disposition": {"value": "Unresolved", "reason": "ELIGIBILITY_UNRESOLVED", "qualifications": []}, "unresolvedComponents": ["prerequisites"]},
+      "cites": ["not-recorded"],
+      "rationale": "Not recorded: do not decide yet."
+    },
+    {
+      "caseId": "reading-check-missing",
+      "targetId": "q.reading-check",
+      "kind": "query",
+      "expected": {"evidence": {"status": "Unresolved", "causes": ["Missing"]}, "need": {"kind": "evidence"}},
+      "cites": ["not-recorded"],
+      "rationale": "The reading check is the missing piece of information."
+    },
+    {
+      "caseId": "reading-check-not-done",
+      "targetId": "leaflet",
+      "kind": "recommendation",
+      "expected": {"disposition": {"value": "Withheld", "reason": "EXCLUSION_ESTABLISHED", "qualifications": []}, "unresolvedComponents": []},
+      "cites": ["give-leaflet"],
+      "rationale": "The check was not done, so the leaflet is withheld."
+    },
+    {
+      "caseId": "step-not-recorded",
+      "targetId": "f.veltry-step",
+      "kind": "finding",
+      "expected": {"status": {"value": "Unknown", "causes": ["Missing"]}},
+      "cites": ["not-known"],
+      "rationale": "A missing answer is not a no."
+    },
+    {
+      "caseId": "step-not-recorded",
+      "targetId": "leaflet",
+      "kind": "recommendation",
+      "expected": {"disposition": {"value": "Unresolved", "reason": "ELIGIBILITY_UNRESOLVED", "qualifications": []}, "unresolvedComponents": ["indication"]},
+      "cites": ["not-known"],
+      "rationale": "Without the finding I cannot decide on the leaflet."
+    },
+    {
+      "caseId": "step-not-recorded",
+      "targetId": "q.veltry-step",
+      "kind": "query",
+      "expected": {"evidence": {"status": "Unresolved", "causes": ["InsufficientEvidence"]}, "need": {"kind": "evidence"}},
+      "cites": ["not-known", "ask"],
+      "rationale": "There is not enough information, and the clinician should be asked."
+    },
+    {
+      "caseId": "step-answered",
+      "targetId": "f.veltry-step",
+      "kind": "finding",
+      "expected": {"status": {"value": "True"}},
+      "cites": ["ask", "has-step"],
+      "rationale": "The clinician answered yes in this visit."
+    },
+    {
+      "caseId": "step-answered",
+      "targetId": "leaflet",
+      "kind": "recommendation",
+      "expected": {"disposition": {"value": "Proposed", "reason": "ELIGIBLE", "qualifications": []}, "unresolvedComponents": []},
+      "cites": ["give-leaflet"],
+      "rationale": "After the answer everything needed is known."
+    }
+  ]
+}

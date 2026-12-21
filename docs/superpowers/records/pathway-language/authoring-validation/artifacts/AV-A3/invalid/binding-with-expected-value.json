@@ -1,0 +1,46 @@
+{
+  "formatVersion": "ppl-av-binding/1",
+  "bindingId": "demo",
+  "revision": 1,
+  "predecessor": null,
+  "change": {"kind": "initial", "reason": "First binding."},
+  "source": {
+    "attachment": {"scheme": "ppl-av-source-bytes/1", "sha256": "c93803ec8648052a7265ffceefa303e5bbb4144dddfd5fa0569b3ad071ec3831"},
+    "manifest": {"scheme": "ppl-av-source-manifest/1", "sha256": "5d0498fd1896f54e227aca9b83b434fa530885fe558e54b5adb10cad342e0d75"}
+  },
+  "cases": {
+    "collection": {"scheme": "ppl-av-case-collection/1", "sha256": "0efed84895a880bea8a8c080b87d46d6fcd01f0e1e440c4870d4a0bc30b5dbf7"},
+    "items": [
+      {
+        "caseId": "demo-affirmed",
+        "fingerprint": {"scheme": "ppl-av-case-input/1", "sha256": "7873538d1107a1732467bd731429d48162cd787881efb2b3adc5e9a1a2a1c052"}
+      },
+      {
+        "caseId": "demo-preview",
+        "fingerprint": {"scheme": "ppl-av-case-input/1", "sha256": "64005d305caa15ecca7f96da9e90377b1fa27905cabf9ecb488f1b87e2786420"}
+      }
+    ]
+  },
+  "program": {
+    "packageId": "schematic.demo-finding",
+    "revision": 1,
+    "fingerprint": {"scheme": "ppl-av-program-bytes/1", "sha256": "a87eb4956bd0b2092bb3f0d744e81744f2ba3e846762b55b1cb2237f990fe015"}
+  },
+  "configuration": {"scheme": "ppl-av-configuration/1", "sha256": "37d422e3c6005f55678395b50abe8e468966561a987ca3e62819f44c7edf5d83"},
+  "tracks": {
+    "original": {"baseline": {"scheme": "ppl-av-predictions/1", "sha256": "cf6732b8db24132bc53ba5236cac733a9e69a7c534374218cffa3b7701858703"}},
+    "revised": null
+  },
+  "targets": [
+    {"targetId": "f.demo", "outcome": "bound", "method": "direct", "declarationId": "f.demo", "expected": {"status": {"value": "False"}}},
+    {
+      "targetId": "demo-query",
+      "outcome": "bound",
+      "method": "explicit",
+      "declarationId": "q.demo",
+      "mappedBy": "fictional-author-2",
+      "reason": "I named the query q.demo in the program."
+    }
+  ],
+  "approvedBy": "fictional-author-2"
+}

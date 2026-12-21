@@ -1,0 +1,17 @@
+{
+  "formatVersion": "ppl-av-history/1",
+  "entries": [
+    {
+      "seq": 1,
+      "event": "baseline-locked",
+      "subject": {
+        "id": "demo-baseline",
+        "fingerprint": {"scheme": "ppl-av-predictions/1", "sha256": "9be241b7aa2d48ede17c6141b35a5876c72315565dd3f2f92aea8cdc5a334753"}
+      },
+      "note": "Lock of a different content.",
+      "recordedBy": "fictional-facilitator-1",
+      "evidence": {"type": "ledger-only"},
+      "previousEntry": null
+    }
+  ]
+}

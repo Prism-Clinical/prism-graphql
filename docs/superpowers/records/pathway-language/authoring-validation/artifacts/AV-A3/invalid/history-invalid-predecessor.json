@@ -1,0 +1,38 @@
+{
+  "formatVersion": "ppl-av-history/1",
+  "entries": [
+    {
+      "seq": 1,
+      "event": "baseline-locked",
+      "subject": {
+        "id": "demo-baseline",
+        "fingerprint": {"scheme": "ppl-av-predictions/1", "sha256": "cf6732b8db24132bc53ba5236cac733a9e69a7c534374218cffa3b7701858703"}
+      },
+      "note": "Baseline locked.",
+      "recordedBy": "fictional-facilitator-1",
+      "evidence": {"type": "ledger-only"},
+      "previousEntry": null
+    },
+    {
+      "seq": 2,
+      "event": "authorship-started",
+      "subject": {"id": "program", "fingerprint": null},
+      "note": "First declaration written.",
+      "recordedBy": "fictional-facilitator-1",
+      "evidence": {"type": "ledger-only"},
+      "previousEntry": {"scheme": "ppl-av-history-entry/1", "sha256": "e8b1a95a1c5c7044cf6ce3395209980d259a84f170ac818ccb6ff73a915106ef"}
+    },
+    {
+      "seq": 3,
+      "event": "prediction-revised",
+      "subject": {
+        "id": "demo-rev-orphan",
+        "fingerprint": {"scheme": "ppl-av-prediction-revision/1", "sha256": "d4d1d70ef4ca6339d0dd30552a008046588f44b70f7b813cc500014e4c1e8fdb"}
+      },
+      "note": "Unknown predecessor.",
+      "recordedBy": "fictional-facilitator-1",
+      "evidence": {"type": "ledger-only"},
+      "previousEntry": {"scheme": "ppl-av-history-entry/1", "sha256": "f47beb7f87cd4788dcaba514341f1d27136d3cde90a6d11b87a6419ac72e0948"}
+    }
+  ]
+}

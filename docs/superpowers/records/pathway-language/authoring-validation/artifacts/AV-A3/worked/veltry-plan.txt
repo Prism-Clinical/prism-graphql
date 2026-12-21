@@ -1,0 +1,20 @@
+FICTIONAL CARE PLAN. INVENTED CONDITION AND CLINIC. NOT FOR PATIENT CARE.
+Veltry step education plan
+
+1. Finding
+A patient has "veltry step" when a clinician has documented it, or the patient reports it, in the current visit.
+If it was asked about and denied in the current visit, the patient does not have it.
+If nobody has recorded an answer in the current visit, it is not known. Do not treat a missing answer as "no".
+Records from another visit do not count.
+
+2. Education
+Give the Veltry walking leaflet to a patient who has veltry step,
+when the patient's reading check is documented as done in the current visit.
+Do not give the leaflet when a paper rash is documented for the patient.
+If the reading check or the paper rash has not been recorded, do not decide yet.
+
+3. Asking the provider
+When veltry step is not known, ask the clinician: "Does the patient have veltry step today?"
+
+4. Follow-up
+Repeat the reading check after 14 days.
