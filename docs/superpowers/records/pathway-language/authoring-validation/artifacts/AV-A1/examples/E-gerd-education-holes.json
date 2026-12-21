@@ -1,0 +1,88 @@
+{
+  "ppl": {
+    "languageVersion": "ppl-1",
+    "capabilityProfileVersion": "ppl-core-v0",
+    "sourceStatus": "R1 PROPOSED syntax sketch (awaiting owner decisions D-R1-1..7). Not compilable by the current compiler: Recommendation is outside the implemented subset. Every hole is an undecided clinical question; no clinical question is answered and nothing here states that this education action is safe or indicated for any patient."
+  },
+  "package": {
+    "id": "gerd-pregnancy.education.small-frequent-meals",
+    "state": "Draft"
+  },
+  "references": [
+    {
+      "id": "src.gerd.l104-110",
+      "kind": "EvidenceReference",
+      "file": "../../../corpus/GERD-Pregnancy-Care-Pathway.txt",
+      "sha256": "937859b9b22f672e4d212cdd99b188f1e1d12b6cd4217459155d2c34a8f67032",
+      "lines": [
+        104,
+        110
+      ],
+      "quote": {
+        "104": "FIRST-LINE: LIFESTYLE AND DIETARY MODIFICATIONS (Grade B-C Evidence)",
+        "106": "Dietary Recommendations:",
+        "107": "• Avoid fatty/fried foods, spicy foods, citrus, tomatoes, chocolate, peppermint, caffeine",
+        "108": "• Eliminate alcohol consumption",
+        "109": "• Eat smaller, more frequent meals (4-6 small meals vs 3 large meals)",
+        "110": "• Avoid eating within 3 hours of bedtime (critical modification)"
+      }
+    }
+  ],
+  "applicability": {
+    "id": "applicability",
+    "kind": "Predicate",
+    "expr": {
+      "hole": {
+        "id": "H-SCOPE",
+        "type": "Decision",
+        "explains": "Population and encounter scope in which this pathway proposes new recommendations (the existing GERD H-SCOPE question; Q14). Not decided."
+      }
+    }
+  },
+  "nodes": [
+    {
+      "id": "r.gerd.small-frequent-meals",
+      "kind": "Recommendation",
+      "action": {
+        "kind": "Education",
+        "text": "Eat smaller, more frequent meals (4-6 small meals vs 3 large meals)",
+        "cites": [
+          "src.gerd.l104-110"
+        ]
+      },
+      "indication": {
+        "hole": {
+          "id": "H-EDU-INDICATION",
+          "type": "Decision",
+          "explains": "Who the first-line dietary modification at line 109 is for: which GERD diagnosis or symptom evidence (CLINICAL DIAGNOSIS, lines 68-100), in what episode/encounter scope, and whether \"FIRST-LINE\" in a stepped-care approach (lines 101-104) implies a treatment-history condition. The current query subset cannot express diagnosis or treatment history (gap R1-G1). Not decided."
+        }
+      },
+      "prerequisites": {
+        "hole": {
+          "id": "H-EDU-PREREQUISITES",
+          "type": "Decision",
+          "explains": "Whether anything must already hold or be completed before this action is proposed. The passage (lines 104-110) states no prerequisite; whether that means none is required is not yet reviewed. Not decided."
+        }
+      },
+      "exclusions": {
+        "hole": {
+          "id": "H-EDU-EXCLUSIONS",
+          "type": "Decision",
+          "explains": "Whether any patient condition or concurrent plan excludes this advice (the passage states none; for example, whether a separately prescribed meal schedule takes precedence). Not decided."
+        }
+      },
+      "safety": {
+        "hole": {
+          "id": "H-EDU-SAFETY",
+          "type": "SafetyRequirement",
+          "explains": "Which safety checks, from an approved, versioned safety-policy artifact (Stage A §8.1), this education action requires for the intended use. No such policy exists. Not decided; education is not presumed exempt."
+        }
+      },
+      "review": "clinician_required",
+      "rationale": "The prerequisite group is a hole, not [], because the passage stating none has not been reviewed as \"none required\". Explicit empty groups are reserved for intentional authored statements, such as the schematic engineering programs. Evidence grade (line 104, \"Grade B-C\") is retained only in the citation; it is not an executable field.",
+      "cites": [
+        "src.gerd.l104-110"
+      ]
+    }
+  ]
+}
