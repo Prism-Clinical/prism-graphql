@@ -170,3 +170,52 @@ E-COVER hypertensive-disorders-pregnancy-care-pathway.json.coverage: coverage en
 Clean checkout, Python 3.10.5, §17.16 --faults under -I and -I -O gave identical output. All 109 submitted faults triggered their intended reports including same-count controls. The 43 weakening runs are qualified by R3. Full-file validation and --controls await 7e. No package suite, clinical review or complete second extraction. No owner decision requested. Keep K1b.7b queued.
 
 **Verdict — changes-requested**
+
+## Re-review 2 · 2026-12-21
+
+Reviewed 635fa049bf621527e8f8747beb765e0e84d45ef5 against abe03be04559e3dfd1919ce99048216ef719ab98. Independent review by Codex. Claim aba87ac, expectations d8845a4, submission 635fa049 in Git order. Inspected [artifact §18](../../artifacts/K1b/K1b.7a.md), batch tracker, pinned HDP source, records, prior findings and part requirements. Scope passed for two paths. Compared both f7815a7 and d8845a4 artifact bytes as exact prefixes. No change to records, ledger, earlier expectations, crosswalk or method. Git order alone does not establish push timing.
+
+### Repair findings
+
+- R1 resolved. Independently edited one field per scratch file and passed it to the extracted verifier via --records. R117 c6 mg → Mg and R120 c18 mL → ML failed QUANTITY, R153 statement mg → Mg failed WORDING and ASSOCIATION, and the mg → g control still failed. All exited 3. The new unit inventory checks source occurrences.
+- R2 resolved. I exchanged just the statement values in R108 and R109 separately. Both exited 3 with ASSOCIATION on the first misplaced threshold. The 38 ordered rows check owner and quantity against both statement and citation. All 114 value swaps and 129 condition and 91 statement unit-case edits detected. This is a lexical check with an explicit scope.
+- R3 resolved. I reran R170 c1 ≥3 → >3 outside the isolation harness. Full verifier exit 3, QUANTITY and RESIDUE masked exit 3, adding NUMBER to that mask exit 0. The pair checker verifies the switch line, inputs, exact reports and clean controls. All 45 pairs passed, 28 naturally exclusive and 17 requiring shared masks. Negative harness controls rejected.
+
+### Sample and source checks
+
+~~~
+python3 -I docs/superpowers/records/pathway-language/composition/K1b/check-batches.py --part-sample K1b.7a 635fa049bf621527e8f8747beb765e0e84d45ef5
+sample seed 635fa049bf621527e8f8747beb765e0e84d45ef5 from hypertensive-disorders-pregnancy-care-pathway.json lines 1-382 (85 records)
+records: HDP-R102, HDP-R129, HDP-R136, HDP-R143, HDP-R149, HDP-R154, HDP-R159, HDP-R164, HDP-R168, HDP-R170
+analyzed segments (source-to-record): [[75, 83], [156, 163], [223, 224]]
+excluded segments: [[219, 222], [369, 373]]
+~~~
+
+| Record | Source comparison |
+|---|---|
+| R102 | Pass, 43, seated and rest interval. |
+| R129 | Pass, 183–186, negative guard retains alternate cause readings. |
+| R136 | Pass, 232, differential retains possibility qualifier. |
+| R143 | Pass, 280 onward, count and listed factors retained. |
+| R149 | Pass, 306–307, strict interval and anchor. |
+| R154 | Pass, 333, initiation distinct from optimal timing. |
+| R159 | Pass, 335, uncoated option. |
+| R164 | Pass, 345, prescribing branch with alternative visible. |
+| R168 | Pass, 350–352, bleeding qualifier and examples retained. |
+| R170 | Pass, 356, strong consideration retains judgment. |
+
+75–83 passes via R113–115 including reclassification. 156–163 passes via R123–124 including the nested alternatives. 223–224 passes via R132. Exclusions 219–222 are codes and 369–373 describes markers without a directive. Additional checks 164–174 and 322–330 remain background. Boundary terminology and monitoring at 12–15 and restrictions and standard approach at 381 remain covered. Carried forward the prior targeted review of all unchanged exclusions, ambiguities, interpretations, omissions, other patterns, conflicts and cross-part links by exact record and ledger identity. No later updates. All 31 open rows remain for b/c/d/e (9/9/9/4).
+
+### Reproduction and limits
+
+Clean target, §18.10 extracted to temporary storage, --faults under python3 -I and -I -O passed with identical output. 109 earlier faults and 25 new faults caught. The additional detections are disclosed. 1,147/1,147 truth targets, 3,314 logic edits and 1,964 text edits reproduced. Invalid input is separate from baseline failure. The 34 shared-error survivors remain a limitation when both the expectation and extraction contain the same mistake.
+
+85 records, 228 conditions, 14 groups, 80 edges and 27 ambiguities unchanged. Ten corpus hashes, seven accepted files, 180/180 checker self-tests, K1a semantic controls, batch and pack checks, 450 protected files, whitespace and diff checks passed. Acceptance digest db3a7cae61552c7985c3bc1989be86fa24b9d6aff673d1f18c76c13814a57f0e matches the ledger. Partial check at 382 produced only the permitted diagnostic.
+
+~~~
+E-COVER hypertensive-disorders-pregnancy-care-pathway.json.coverage: coverage ends at 382, file has 1678 lines
+~~~
+
+No new blocking finding or owner decision. Provisional part acceptance only. Full checker and --controls await 7e. No second extraction, clinical review or library suite. K1b.7b ready. Retain §18.11 as guidance for future parts.
+
+**Verdict — accepted**

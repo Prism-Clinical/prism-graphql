@@ -75,3 +75,5 @@ Independent review records under [REVIEW.md](../REVIEW.md): `PLAN.md` for the pl
 [K1b.7a review](K1b/K1b.7a.md) — 2026-12-21, changes-requested at 91596970, F1–F5 and optional O1.
 
 [K1b.7a re-review 1](K1b/K1b.7a.md) — 2026-12-21, changes-requested at f7815a7b, R1–R3.
+
+[K1b.7a re-review 2](K1b/K1b.7a.md) — 2026-12-21, provisionally accepted at 635fa049, R1–R3 resolved.
