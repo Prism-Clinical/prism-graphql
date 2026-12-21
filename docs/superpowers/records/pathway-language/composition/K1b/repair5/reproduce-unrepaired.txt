@@ -1,0 +1,85 @@
+== baselines (unmutated fixtures)
+[lifecycle 21 = parts(1, in-review): ordinary check]
+    expected: 0 errors, exit 0
+    actual:   exit 0; 1 matching line(s)
+      check-batches: 0 error(s)
+[parts(2, in-review): ordinary check]
+    expected: 0 errors, exit 0
+    actual:   exit 0; 1 matching line(s)
+      check-batches: 0 error(s)
+== R1: participation-derived pattern on an earlier TARGET record (lifecycle 21, partial K1b.7b)
+[R1-A alternative-to: R230 alternative-to R001, R230 carries alternative-recommendations, R001 not changed]
+    expected: rejected by the accepted checker: E-PATTERN structure requires 'alternative-recommendations' on R001
+    actual:   exit 1; 4 matching line(s)
+      partial K1b.7b: extracted extent lines 1-550 of 1678 (accepted checker diagnostics classified; this is not a full K1a checker pass)
+      accepted checker: E-COVER hypertensive-disorders-pregnancy-care-pathway.json.coverage: coverage ends at 550, file has 1678 lines
+      accepted checker: E-PATTERN hypertensive-disorders-pregnancy-care-pathway.json.requirements[0].patterns: structure requires 'alternative-recommendations'
+      ERROR: records: accepted checker: E-PATTERN hypertensive-disorders-pregnancy-care-pathway.json.requirements[0].patterns: structure requires 'alternative-recommendations'
+[R1-B alternative-to: + alternative-recommendations on R001 declared as C-7b-01 against XD-7b-01]
+    expected: accepted (exit 0): the exact participation pattern on the earlier target is authorized and K1b.7a's historical digest still matches after stripping it
+    actual:   exit 1; 4 matching line(s)
+      partial K1b.7b: extracted extent lines 1-550 of 1678 (accepted checker diagnostics classified; this is not a full K1a checker pass)
+      accepted checker: E-COVER hypertensive-disorders-pregnancy-care-pathway.json.coverage: coverage ends at 550, file has 1678 lines
+      ERROR: changes: artifacts/K1b/K1b.7b.md C-7b-01: XD-7b-01 records HDP-R230 alternative-to HDP-R001: its relation does not belong on HDP-R001
+      ERROR: preserve: K1b.7a (accepted) region SHA-256 dc12e448b605… != ledger 94120de19d4e… (content changed without an authorized declaration or reopening: stale provisional acceptance)
+[R1-B alternative-to: ordinary check of the same fixture]
+    expected: 0 errors, exit 0
+    actual:   exit 1; 2 matching line(s)
+      ERROR: changes: artifacts/K1b/K1b.7b.md C-7b-01: XD-7b-01 records HDP-R230 alternative-to HDP-R001: its relation does not belong on HDP-R001
+      ERROR: preserve: K1b.7a (accepted) region SHA-256 dc12e448b605… != ledger 94120de19d4e… (content changed without an authorized declaration or reopening: stale provisional acceptance)
+[R1-A conflicts-with: R230 conflicts-with R001, R230 carries conflicting-recommendations, R001 not changed]
+    expected: rejected by the accepted checker: E-PATTERN structure requires 'conflicting-recommendations' on R001
+    actual:   exit 1; 4 matching line(s)
+      partial K1b.7b: extracted extent lines 1-550 of 1678 (accepted checker diagnostics classified; this is not a full K1a checker pass)
+      accepted checker: E-COVER hypertensive-disorders-pregnancy-care-pathway.json.coverage: coverage ends at 550, file has 1678 lines
+      accepted checker: E-PATTERN hypertensive-disorders-pregnancy-care-pathway.json.requirements[0].patterns: structure requires 'conflicting-recommendations'
+      ERROR: records: accepted checker: E-PATTERN hypertensive-disorders-pregnancy-care-pathway.json.requirements[0].patterns: structure requires 'conflicting-recommendations'
+[R1-B conflicts-with: + conflicting-recommendations on R001 declared as C-7b-01 against XD-7b-01]
+    expected: accepted (exit 0): the exact participation pattern on the earlier target is authorized and K1b.7a's historical digest still matches after stripping it
+    actual:   exit 1; 4 matching line(s)
+      partial K1b.7b: extracted extent lines 1-550 of 1678 (accepted checker diagnostics classified; this is not a full K1a checker pass)
+      accepted checker: E-COVER hypertensive-disorders-pregnancy-care-pathway.json.coverage: coverage ends at 550, file has 1678 lines
+      ERROR: changes: artifacts/K1b/K1b.7b.md C-7b-01: XD-7b-01 records HDP-R230 conflicts-with HDP-R001: its relation does not belong on HDP-R001
+      ERROR: preserve: K1b.7a (accepted) region SHA-256 6e78635be752… != ledger 94120de19d4e… (content changed without an authorized declaration or reopening: stale provisional acceptance)
+[R1-B conflicts-with: ordinary check of the same fixture]
+    expected: 0 errors, exit 0
+    actual:   exit 1; 2 matching line(s)
+      ERROR: changes: artifacts/K1b/K1b.7b.md C-7b-01: XD-7b-01 records HDP-R230 conflicts-with HDP-R001: its relation does not belong on HDP-R001
+      ERROR: preserve: K1b.7a (accepted) region SHA-256 6e78635be752… != ledger 94120de19d4e… (content changed without an authorized declaration or reopening: stale provisional acceptance)
+[R1-A shares-evidence-with: R230 shares-evidence-with R001, R230 carries shared-evidence, R001 not changed]
+    expected: rejected by the accepted checker: E-PATTERN structure requires 'shared-evidence' on R001
+    actual:   exit 1; 4 matching line(s)
+      partial K1b.7b: extracted extent lines 1-550 of 1678 (accepted checker diagnostics classified; this is not a full K1a checker pass)
+      accepted checker: E-COVER hypertensive-disorders-pregnancy-care-pathway.json.coverage: coverage ends at 550, file has 1678 lines
+      accepted checker: E-PATTERN hypertensive-disorders-pregnancy-care-pathway.json.requirements[0].patterns: structure requires 'shared-evidence'
+      ERROR: records: accepted checker: E-PATTERN hypertensive-disorders-pregnancy-care-pathway.json.requirements[0].patterns: structure requires 'shared-evidence'
+[R1-B shares-evidence-with: + shared-evidence on R001 declared as C-7b-01 against XD-7b-01]
+    expected: accepted (exit 0): the exact participation pattern on the earlier target is authorized and K1b.7a's historical digest still matches after stripping it
+    actual:   exit 1; 4 matching line(s)
+      partial K1b.7b: extracted extent lines 1-550 of 1678 (accepted checker diagnostics classified; this is not a full K1a checker pass)
+      accepted checker: E-COVER hypertensive-disorders-pregnancy-care-pathway.json.coverage: coverage ends at 550, file has 1678 lines
+      ERROR: changes: artifacts/K1b/K1b.7b.md C-7b-01: XD-7b-01 records HDP-R230 shares-evidence-with HDP-R001: its relation does not belong on HDP-R001
+      ERROR: preserve: K1b.7a (accepted) region SHA-256 9c78ebf6df2d… != ledger 94120de19d4e… (content changed without an authorized declaration or reopening: stale provisional acceptance)
+[R1-B shares-evidence-with: ordinary check of the same fixture]
+    expected: 0 errors, exit 0
+    actual:   exit 1; 2 matching line(s)
+      ERROR: changes: artifacts/K1b/K1b.7b.md C-7b-01: XD-7b-01 records HDP-R230 shares-evidence-with HDP-R001: its relation does not belong on HDP-R001
+      ERROR: preserve: K1b.7a (accepted) region SHA-256 9c78ebf6df2d… != ledger 94120de19d4e… (content changed without an authorized declaration or reopening: stale provisional acceptance)
+== R2: a derived pattern cites the wrong obligation on the same record (parts(2, in-review))
+[R2 partial K1b.7c: C-7c-02 (dependent-decisions) cites XD-7c-01 (R001 refines R341)]
+    expected: rejected: refines derives no dependent-decisions; only XD-7a-01's depends-on does (wrong obligation)
+    actual:   exit 0; 1 matching line(s)
+      partial: 0 error(s)
+[R2 ordinary check: C-7c-02 (dependent-decisions) cites XD-7c-01 (R001 refines R341)]
+    expected: rejected: refines derives no dependent-decisions; only XD-7a-01's depends-on does (wrong obligation)
+    actual:   exit 0; 1 matching line(s)
+      check-batches: 0 error(s)
+== O1: --digest on an identity error (lifecycle 21, schema k1-records/2)
+[O1 --partial K1b.7b]
+    expected: exit 1 with the identity error
+    actual:   exit 1; 2 matching line(s)
+      ERROR: identity: schema is 'k1-records/2', expected 'k1-records/3' (README §8.1.3: k1-records/3, PROTOCOL.md r3, prefix HDP and the pinned source)
+      partial: 2 error(s)
+[O1 --digest K1b.7b]
+    expected: exit nonzero, ERROR: identity on stderr, no digest on stdout
+    actual:   exit 0; stdout 'c1ea3ca95bc8fe0807698263d609aac7b36e149a077b2e878317795f619f11de'; stderr "ERROR: identity: schema is 'k1-records/2', expected 'k1-records/3' (README §8.1.3: k1-records/3, PROTOCOL.md r3, prefix HDP and the pinned source)"
