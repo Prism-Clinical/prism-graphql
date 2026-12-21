@@ -1,6 +1,6 @@
 # K1b.7a — Diagnostic criteria, classification, risk assessment and prophylaxis (lines 1–382 of `hypertensive-disorders-pregnancy-care-pathway.txt`)
 
-Status: in-progress. Batch: K1b.7a (part of the subdivided source K1b.7). Source: `hypertensive-disorders-pregnancy-care-pathway.txt`, SHA-256 `43c31b56a4eaddd99e98852d9f7c78a99425ef8e8ad7c405d3ccfff87fdd807e`. Prefix: `HDP`, IDs `HDP-R001`–`HDP-R229`. Records: `artifacts/K1/records/hypertensive-disorders-pregnancy-care-pathway.json`.
+Status requested: in-review. Batch: K1b.7a (part of the subdivided source K1b.7). Source: `hypertensive-disorders-pregnancy-care-pathway.txt`, SHA-256 `43c31b56a4eaddd99e98852d9f7c78a99425ef8e8ad7c405d3ccfff87fdd807e`. Prefix: `HDP`, IDs `HDP-R001`–`HDP-R229`. Records: `artifacts/K1/records/hypertensive-disorders-pregnancy-care-pathway.json`.
 Base commit: `fb01ccc9aa98ce0f2b194d1e7e618b967a32ff3e`. Claim commit: `6b88d30bfad81606c0b3049806298f54dde1bedc`. Date: 2026-12-21. Method: PROTOCOL.md r3, `k1-records/3`, method-lock hashes verified.
 
 ## Expectations
@@ -253,6 +253,35 @@ Rows are opened after extraction, once their anchor records exist.
 
 | ID | From part | Kind | Source lines | Anchor record | Anchor condition | Cited lines | Expected target | Relation | Evidence | Why not final | Status | Origin record | Target record | Rationale | Gate |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| XD-7a-01 | K1b.7a | relation | 223 | HDP-R041 | — | — | K1b.7e, line 1484 | refines | 223 directs 'Also code underlying chronic hypertension with O10.xx series'; 1484 repeats the coding instruction with 'Must' | the later record does not exist; its modality differs ('Must') | open | — | — | — | K1b.7e |
+| XD-7a-02 | K1b.7a | relation | 83 | HDP-R024 | — | — | K1b.7d, lines 1210 and 1274 | refines | 83 'if persistent beyond 12 weeks, reclassified as chronic hypertension'; 1210 and 1274 state the same reclassification for BP elevated >12 weeks postpartum | the later records do not exist; 1210 and 1274 name BP, not gestational hypertension | open | — | — | — | K1b.7d |
+| XD-7a-03 | K1b.7a | relation | 44 | HDP-R012 | — | — | K1b.7b, line 416 | refines | 44 lists back supported, feet flat, arm at heart level; 416 'Proper technique' repeats these for home measurement | home measurement by the patient may be a different action; examine with 43 | open | — | — | — | K1b.7b |
+| XD-7a-04 | K1b.7a | relation | 101–103 | HDP-R026 | — | — | K1b.7b, lines 463, 469 and 474–475 | refines | 101-103 give the ratio, 24-hour and dipstick criteria; 463, 469 and 474-475 give the same tests, and 475 adds 'requires confirmation' for the dipstick | the later records do not exist; whether they restate a criterion or a test result is not examined | open | — | — | — | K1b.7b |
+| XD-7a-05 | K1b.7a | relation | 123–149 | HDP-R029 | — | — | K1b.7b, lines 430–444 | refines | 126-149 list the severe features; 430, 436, 443 and 444 call platelet, creatinine, AST and ALT thresholds a 'severe feature' | the later records do not exist | open | — | — | — | K1b.7b |
+| XD-7a-06 | K1b.7a | relation | 159–162 | HDP-R033 | — | — | K1b.7b, lines 450 and 507 | refines | 160 gives LDH ≥600 IU/L as a HELLP criterion; 450 calls it a 'diagnostic criterion' and 507 names it with HELLP | the later records do not exist; 507 is a delivery indication, possibly depends-on | open | — | — | — | K1b.7b |
+| XD-7a-07 | K1b.7a | relation | 60 | HDP-R020 | — | — | K1b.7b, lines 395–398 | depends-on | 60 defines chronic hypertension; 395 heads a visit schedule 'Chronic Hypertension (Well-Controlled)' | the later records do not exist; the edge belongs on them | open | — | — | — | K1b.7b |
+| XD-7a-08 | K1b.7a | relation | 76 | HDP-R022 | — | — | K1b.7b, lines 400–404, 485–488 and 516–520 | depends-on | 76 defines gestational hypertension; 400, 485 and 516 head schedules for it | the later records do not exist; the edges belong on them | open | — | — | — | K1b.7b |
+| XD-7a-09 | K1b.7a | relation | 93 | HDP-R025 | — | — | K1b.7b, lines 400–404, 490–493 and 516–520 | depends-on | 93 defines preeclampsia without severe features; 400, 490 and 516 head schedules for it | the later records do not exist; the edges belong on them | open | — | — | — | K1b.7b |
+| XD-7a-10 | K1b.7a | relation | 121 | HDP-R028 | — | — | K1b.7b, lines 406–410, 495–498 and 522–527 | depends-on | 121 defines preeclampsia with severe features; 406, 495 and 522 head schedules for it | the later records do not exist; the edges belong on them | open | — | — | — | K1b.7b |
+| XD-7a-11 | K1b.7a | relation | 50 | HDP-R018 | — | — | K1b.7c, lines 570–575 and 668–673 | depends-on | 50 defines severe-range BP; 570 and 668 direct treatment of 'severe-range BP' | the later records restate their own threshold (≥160/110, with a slash); whether they read the definition is not examined | open | — | — | — | K1b.7c |
+| XD-7a-12 | K1b.7a | relation | 50 | HDP-R019 | — | — | K1b.7c, lines 668 and 673 | conflicts-with | 50 'single measurement sufficient for treatment initiation'; 668 'sustained for 15 minutes requires immediate treatment' and 673 'repeat after 15 minutes' | possible conflict only: sufficiency for initiation and a required repeat may be compatible | open | — | — | — | K1b.7c |
+| XD-7a-13 | K1b.7a | relation | 60 | HDP-R020 | — | — | K1b.7c, lines 565–568 and 816 | depends-on | 60 defines chronic hypertension; 565 directs its treatment and 816 excludes it from magnesium | the later records do not exist; the edges belong on them | open | — | — | — | K1b.7c |
+| XD-7a-14 | K1b.7a | relation | 76 | HDP-R022 | — | — | K1b.7c, lines 560 and 815 | depends-on | 76 defines gestational hypertension; 560 and 815 name it in treatment rules | the later records do not exist; the edges belong on them | open | — | — | — | K1b.7c |
+| XD-7a-15 | K1b.7a | relation | 93 | HDP-R025 | — | — | K1b.7c, lines 561, 811 and 817 | depends-on | 93 defines preeclampsia without severe features; 561 and 811 name it in treatment rules, 817 says 'Mild preeclampsia' | the later records do not exist; 'Mild preeclampsia' is a different term | open | — | — | — | K1b.7c |
+| XD-7a-16 | K1b.7a | relation | 121 | HDP-R028 | — | — | K1b.7c, line 806 | depends-on | 121 defines preeclampsia with severe features; 806 makes it a magnesium indication | the later record does not exist; the edge belongs on it | open | — | — | — | K1b.7c |
+| XD-7a-17 | K1b.7a | relation | 157 | HDP-R032 | — | — | K1b.7c, line 808 | depends-on | 157 defines HELLP syndrome; 808 makes it a magnesium indication | the later record does not exist; the edge belongs on it | open | — | — | — | K1b.7c |
+| XD-7a-18 | K1b.7a | relation | 181 | HDP-R037 | — | — | K1b.7c, lines 807 and 981–982 | depends-on | 181 defines eclampsia; 807 makes it a magnesium indication and 982 a delivery indication | the later records do not exist; the edges belong on them | open | — | — | — | K1b.7c |
+| XD-7a-19 | K1b.7a | relation | 76 | HDP-R022 | — | — | K1b.7d, lines 992–996 | depends-on | 76 defines gestational hypertension; 992 heads its delivery timing | the later records do not exist; the edges belong on them | open | — | — | — | K1b.7d |
+| XD-7a-20 | K1b.7a | relation | 93 | HDP-R025 | — | — | K1b.7d, lines 998–1002 | depends-on | 93 defines preeclampsia without severe features; 998 heads its delivery timing | the later records do not exist; the edges belong on them | open | — | — | — | K1b.7d |
+| XD-7a-21 | K1b.7a | relation | 121 | HDP-R028 | — | — | K1b.7d, lines 1004–1009 and 1013–1014 | depends-on | 121 defines preeclampsia with severe features; 1004 and 1013 head its delivery timing | the later records do not exist; the edges belong on them | open | — | — | — | K1b.7d |
+| XD-7a-22 | K1b.7a | relation | 157 | HDP-R032 | — | — | K1b.7d, lines 1069–1072 | depends-on | 157 defines HELLP syndrome; 1069 heads its delivery timing | the later records do not exist; the edges belong on them | open | — | — | — | K1b.7d |
+| XD-7a-23 | K1b.7a | relation | 181 | HDP-R037 | — | — | K1b.7d, lines 1074–1079 | depends-on | 181 defines eclampsia; 1074 heads its delivery timing | the later records do not exist; the edges belong on them | open | — | — | — | K1b.7d |
+| XD-7a-24 | K1b.7a | relation | 50 | HDP-R018 | — | — | K1b.7d, line 1125 | depends-on | 50 defines severe-range BP; 1125 'Treat severe-range BP (≥160/110) immediately' | the later record restates its own threshold; whether it reads the definition is not examined | open | — | — | — | K1b.7d |
+| XD-7a-25 | K1b.7a | relation | 332 | HDP-R062 | — | — | K1b.7d, lines 1398–1399 | refines | 332-334 give 81 mg daily, after 12 weeks, until delivery; 1398-1399 give 81 mg daily starting 12-16 weeks, until delivery | the later records do not exist; they concern a future pregnancy | open | — | — | — | K1b.7d |
+| XD-7a-26 | K1b.7a | relation | 248–250 | HDP-R051 | — | — | K1b.7d, line 1400 | refines | 248-250 make prior preeclampsia qualify for aspirin prophylaxis; 1400 'MANDATORY for all women with prior preeclampsia' | eligibility and a mandate may be different actions | open | — | — | — | K1b.7d |
+| XD-7a-27 | K1b.7a | relation | 244 | HDP-R050 | — | — | K1b.7e, line 1664 | refines | 244 universal risk assessment at the first prenatal visit; 1664 'should be screened … by 12 weeks' gestation' | the later record does not exist; compare with 342 (end of first trimester) | open | — | — | — | K1b.7e |
+| XD-7a-28 | K1b.7a | relation | 248–280 | HDP-R052 | — | — | K1b.7e, line 1664 | refines | 248 and 280 state 'Any ONE' and '≥2'; 1664 'high-risk factors or multiple moderate-risk factors should receive low-dose aspirin' | the later record does not exist; it recommends the treatment, so it may depend on the eligibility records instead | open | — | — | — | K1b.7e |
+| XD-7a-29 | K1b.7a | relation | 50 | HDP-R018 | — | — | K1b.7e, line 1666 | depends-on | 50 defines severe-range BP; 1666 requires urgent treatment at ≥160/110 mmHg | the later record states its own threshold; whether it reads the definition is not examined | open | — | — | — | K1b.7e |
 
 ## Earlier-part changes
 
@@ -263,3 +292,1575 @@ Rows are opened after extraction, once their anchor records exist.
 
 | Change | Record | Relation | Old target | New target |
 |---|---|---|---|---|
+
+## 1. Reviewer navigation
+
+Range: lines 1–382 of 1678, the diagnostic and risk-assessment part of the source. Three dense regions: the definitions and criteria of the disorders (49–215, records R017–R040), the risk factors (244–317, R050–R061) and the aspirin protocol (332–358, R062–R082). The rest is measurement technique (R007–R016), the differential (R042–R049) and emerging screening (R083–R093).
+
+Most likely to be wrong, and why:
+
+1. **R029 (123–149, severe features):** 30 conditions and 16 readings, crossing four independent questions.
+2. **R023 (78–83) and R026 (95–111):** slash pairs inside conditions; R023's list has no connective, R026's exclusions are negated.
+3. **R040 (201–215):** a population condition over three `OR` branches, one of which is an unconnected pair.
+4. **R051, R052 and R053–R060:** `≥2` is one verbatim prerequisite, not logic, and each factor is its own record.
+5. **The relation set (89 edges):** 62 are `depends-on` from a named category to the records that define it.
+
+The glossary at 13–18 and the later definitions state several terms twice in different words. Both are recorded and joined by `refines`, never `restates`, because each later text adds or changes a condition.
+
+## 2. Coverage inventory
+
+| Lines | Disposition | Reason (excluded) | Note | Records |
+|---|---|---|---|---|
+| 1–4 | excluded | title-metadata | title | — |
+| 5–11 | excluded | background | epidemiology; line 10 narrates how outcomes improved through three interventions and directs nothing | — |
+| 12–19 | analyzed | — | — | R001–R006 |
+| 20–28 | excluded | terminology-reference | SNOMED CT codes | — |
+| 29–51 | analyzed | — | — | R007–R019 |
+| 52–56 | excluded | terminology-reference | LOINC codes | — |
+| 57–66 | analyzed | — | — | R020–R021 |
+| 67–72 | excluded | terminology-reference | ICD-10-CM codes | — |
+| 73–74 | excluded | background | frequency and comparative risk | — |
+| 75–83 | analyzed | — | — | R022–R024 |
+| 84–86 | excluded | background | progression statistics | — |
+| 87–91 | excluded | terminology-reference | ICD-10-CM codes | — |
+| 92–114 | analyzed | — | — | R025–R027 |
+| 115–119 | excluded | terminology-reference | ICD-10-CM codes | — |
+| 120–150 | analyzed | — | — | R028–R031 |
+| 151–155 | excluded | terminology-reference | ICD-10-CM codes | — |
+| 156–163 | analyzed | — | — | R032–R033 |
+| 164–169 | excluded | background | frequencies, timing of presentation and mortality figures | — |
+| 170–174 | analyzed | — | — | R034–R036 |
+| 175–179 | excluded | terminology-reference | ICD-10-CM codes | — |
+| 180–187 | analyzed | — | — | R037–R038 |
+| 188–192 | excluded | background | timing statistics | — |
+| 193–197 | excluded | terminology-reference | ICD-10-CM codes | — |
+| 198–216 | analyzed | — | — | R039–R040 |
+| 217–218 | excluded | background | frequency and comparative outcomes | — |
+| 219–222 | excluded | terminology-reference | ICD-10-CM codes; the coding directive at 223 is analyzed | — |
+| 223–224 | analyzed | — | — | R041 |
+| 225–237 | analyzed | — | — | R042–R049 |
+| 238–321 | analyzed | — | — | R050–R061 |
+| 322–330 | excluded | rationale-evidence | USPSTF 2021 review results and safety findings | — |
+| 331–337 | analyzed | — | — | R062–R069 |
+| 338–340 | excluded | terminology-reference | RxNorm and CPT codes | — |
+| 341–359 | analyzed | — | — | R070–R082 |
+| 360–382 | analyzed | — | — | R083–R093 |
+
+Totals: 292 analyzed + 90 excluded = 382 lines = 382, each line exactly once. Lines 383–1678 are not extracted.
+
+**Analyzed lines without a record.** Structural headings and lead-ins: 12, 29–31, 33, 35, 37, 42, 57, 59, 75, 92, 120, 156, 170, 180, 198, 225, 227, 238–240, 242, 246, 320, 331, 341, 349, 355, 360, 364, 370, 374. Several of these carry an inherited condition or a cue and are cited that way. Text read and not a requirement: 278 (statistic), 318 (a note on what race represents), 367, 368, 379 (codes), 372 ("May have role in further risk stratification": a possibility without an action).
+
+**Excluded passages reread for embedded directives.** Every excluded line was searched for directive words (verifier code `DIRECTIVE`) and read. Four lines contain one: 8, 166 and 189 ("can": possibility or frequency), and 10 ("treatment", in a sentence reporting how outcomes improved). None directs an action. The directive hidden in the code list, line 223, is recorded (R041).
+
+## 3. Counts
+
+`check-records.py` prints no summary while coverage ends before the file does, so its output is given in §13 and the counts below are computed from the records file. The table repeats the format of earlier batches.
+
+| Measure | Value |
+|---|---|
+| Records / distinct (not restating) | 93 / 93 |
+| Conditions (in every reading / in some readings only) | 241 (209 / 32) |
+| Condition roles | indication 181, exclusion 45, judgment 10, prerequisite 4, earlier-action 1 |
+| Modalities | definitional 45, instructed 18, permitted 15, required 4, recommended 4, discouraged 4, prohibited 2, descriptive 1 |
+| Record provenance | explicit 83, interpretation 10 |
+| Condition provenance | explicit 235, interpretation 6 |
+| Groups / grouped records / records with `modalitySource` | 16 / 73 / 32 |
+| Ambiguities / structural / absent readings / unconditional readings | 29 / 17 / 0 / 0 |
+| Relations | 89 |
+| Omission records (`unstated-clinical`) | 0 |
+| Cumulative over the source | the same: this is the first part. IDs used R001–R093 of R001–R229; groups G01–G16 |
+
+| Pattern | Definitive records | Reading-dependent records |
+|---|---|---|
+| repeated-assessment | 4 | 0 |
+| shared-evidence | 0 | 0 |
+| conditional-follow-up | 0 | 0 |
+| multiple-indications | 19 | 5 |
+| alternative-recommendations | 6 | 0 |
+| conjunctions-alternatives | 43 | 3 |
+| exclusions-contraindications | 18 | 0 |
+| required-prerequisites | 3 | 0 |
+| completion-of-earlier-actions | 1 | 0 |
+| temporal-conditions | 44 | 0 |
+| dependent-decisions | 27 | 0 |
+| mixed-evidence-scope | 4 | 0 |
+| conflicting-recommendations | 0 | 0 |
+| provider-judgment | 10 | 0 |
+| missing-source-information | 0 | 0 |
+| other | 8 | 0 |
+
+`other` is `procedure-specification` on all 8 records. The reading-dependent column is not added to the definitive one.
+
+## 4. Ambiguities and competing readings
+
+Structural ambiguities decide a record's logic. The others change no logic.
+
+| Record | Lines | Kind | Structural? | Open point | Readings (logic) | Patterns that differ |
+|---|---|---|---|---|---|---|
+| R002 | 14 | qualifier-scope | yes | 'after 20 weeks' follows the second of two findings joined by 'or' (§5.1 rule 3): it may govern the whole description or only the end-organ dysfunction. | 'after 20 weeks' governs the whole description: `c1 and (c2 or c3) and c4`; 'after 20 weeks' governs end-organ dysfunction only: `c1 and (c2 or (c3 and c4))` | — |
+| R004 | 16 | enumeration | yes | 'Hemolysis, Elevated Liver enzymes, Low Platelets' lists three findings without a connective (§6.4). Lines 157 and 159 state the connective for their own statements, not for this one. | the listed findings together: `c1 and c2 and c3`; any listed finding: `c1 or c2 or c3` | multiple-indications, conjunctions-alternatives |
+| R008 | 39 | reference | no | The three equipment bullets (38-40) are listed without a connective, and the last two name different device types. The words leave open whether an automated device and a manual device are alternatives or are both part of the required equipment. No condition changes; under the first reading this record would be an alternative to the other device records, which is described here and not recorded as a relation. | automated and manual devices are alternatives; each bullet is an equipment requirement of its own | — |
+| R009 | 40 | reference | no | The three equipment bullets (38-40) are listed without a connective, and the last two name different device types. The words leave open whether an automated device and a manual device are alternatives or are both part of the required equipment. No condition changes; under the first reading this record would be an alternative to the other device records, which is described here and not recorded as a relation. | automated and manual devices are alternatives; each bullet is an equipment requirement of its own | — |
+| R009 | 40 | qualifier-scope | no | 'calibrated within past 6 months' follows the second of two device types joined by 'or'; whether it also governs the mercury device is open. It is an equipment specification, not a condition, so the readings change no condition. | the calibration requirement governs both device types; the calibration requirement governs aneroid devices only | — |
+| R010 | 40 | reference | no | The three equipment bullets (38-40) are listed without a connective, and the last two name different device types. The words leave open whether an automated device and a manual device are alternatives or are both part of the required equipment. No condition changes; under the first reading this record would be an alternative to the other device records, which is described here and not recorded as a relation. | automated and manual devices are alternatives; each bullet is an equipment requirement of its own | — |
+| R017 | 49 | qualifier-scope | yes | 'on two occasions' follows the second of two values joined by 'OR' (§5.1 rule 3). | 'on two occasions' governs both values: `(c1 or c2) and c3`; 'on two occasions' governs the diastolic value only: `c1 or (c2 and c3)` | — |
+| R020 | 60 | qualifier-scope | yes | 'persisting >12 weeks postpartum' follows two onsets joined by 'OR' (§5.1 rule 3). | persistence governs both onsets: `(c1 or c2) and c3`; persistence governs onset before 20 weeks only: `c1 or (c2 and c3)` | — |
+| R021 | 62–65 | connective | yes | '≥140/90 mmHg' joins systolic and diastolic pressure with a slash, which admits either connective (§6.4). Lines 49 and 50 write 'OR' for their own statements, which does not settle this one. | '/' read as 'or': `(c1 or c2) and (c3 or c4) and not (c5 and c6)`; '/' read as 'and': `(c1 and c2) and (c3 or c4) and not (c5 and c6)` | — |
+| R023 | 78–83 | enumeration | yes | The criteria are listed without a connective or a count (contrast lines 95 and 123), and '≥140/90' joins two values with a slash. The two open points are crossed in this one structural ambiguity. | list: all items together; '/' as 'or': `((c1 or c2) and c3) and c4 and (not c5 or not c6) and not c7 and c8`; list: all items together; '/' as 'and': `((c1 and c2) and c3) and c4 and (not c5 or not c6) and not c7 and c8`; list: any listed item; '/' as 'or': `((c1 or c2) and c3) or c4 or (not c5 or not c6) or not c7 or c8`; list: any listed item; '/' as 'and': `((c1 and c2) and c3) or c4 or (not c5 or not c6) or not c7 or c8` | multiple-indications |
+| R026 | 95–111 | connective | yes | 'ALL of the following required' settles the list. Three slashes join two values each: '≥140/90' (98), '≥160/110' (106) and 'AST/ALT' (109). Each admits either connective (§6.4) and each is read independently; the 'and'/'or' names how the two raised values combine before 'No' negates them at 106 and 109. | 8 readings, in the records file and hand-written in §16 (`C` table) | — |
+| R027 | 113 | reference | yes | 'end-organ dysfunction (…, or neurologic symptoms)' names a category with a parenthetical list; the words leave open whether the category or its listed items decide. | the category end-organ dysfunction, with the items as examples: `c1 and c2 and not c8`; the listed items as the criteria: `c1 and (c3 or c4 or c5 or c6 or c7) and not c8` | multiple-indications |
+| R029 | 123–149 | qualifier-scope | yes | 'ANY ONE constitutes severe features' settles 'or' across the criteria. Four open points are crossed in this one structural ambiguity: the qualifier after the second of two values joined by 'OR' (126); whether 'Persistent despite antihypertensive therapy' (128), which has no subject, is a criterion of its own or qualifies the severe blood pressure of line 126; the three hemolysis findings listed without a connective (132); and whether the symptom category or its parenthetical list decides (147). | 16 readings, in the records file and hand-written in §16 (`C` table) | — |
+| R030 | 127 | reference | no | 'minutes apart' does not say whether an interval shorter than the 'at least 15 minutes apart' of line 126 is meant. No condition changes. Under the first reading this permission departs from the interval of the line 126 criterion; that possible exception is described here and not recorded. | any interval of minutes, including less than 15; an interval of minutes that still meets line 126 | — |
+| R034 | 171 | enumeration | yes | Three values are listed without a connective, and 'AST/ALT' joins two tests with a slash. The two open points are crossed in this one structural ambiguity. | list: all values together; 'AST/ALT' as 'or': `c1 and (c2 and (c3 or c4) and c5)`; list: all values together; 'AST/ALT' as 'and': `c1 and (c2 and (c3 and c4) and c5)`; list: any listed value; 'AST/ALT' as 'or': `c1 and (c2 or (c3 or c4) or c5)`; list: any listed value; 'AST/ALT' as 'and': `c1 and (c2 or (c3 and c4) or c5)` | multiple-indications |
+| R035 | 172 | reference | no | Whether the range '50,000-100,000' includes its endpoints is not settled. The neighbouring class shares the values 50,000 (Class 1) and 100,000 (Class 3), so at that value the classes overlap under the inclusive reading only; no conflict is recorded. The condition keeps the words in both readings. | endpoints included; endpoints not both included | — |
+| R036 | 173 | reference | no | Whether the range '100,000-150,000' includes its endpoints is not settled. The neighbouring class shares the value 100,000 (Class 2), so at that value the classes overlap under the inclusive reading only; no conflict is recorded. The condition keeps the words in both readings. | endpoints included; endpoints not both included | — |
+| R037 | 181 | qualifier-scope | yes | 'New-onset' precedes two separate nouns joined by 'or' (§5.1 rule 3). | 'New-onset' governs seizures and coma: `c1 and (c2 or c3) and c4 and not c5`; 'New-onset' governs seizures only: `((c1 and c2) or c3) and c4 and not c5` | — |
+| R038 | 183–186 | enumeration | yes | The criteria are listed without a connective or a count, and '(epilepsy, metabolic disorder, intracranial pathology)' may give examples of the category or its whole content. The two open points are crossed in this one structural ambiguity. | list: all items together; the category other identifiable cause: `c1 and c2 and not c3`; list: all items together; the listed causes: `c1 and c2 and not (c4 or c5 or c6)`; list: any listed item; the category other identifiable cause: `c1 or c2 or not c3`; list: any listed item; the listed causes: `c1 or c2 or not (c4 or c5 or c6)` | multiple-indications, conjunctions-alternatives |
+| R040 | 201–215 | enumeration | yes | 'OR' (206, 212) settles the three branches. Two open points inside them are crossed in this one structural ambiguity: lines 209-210 list two items without a connective, and line 215 refers to 'any severe feature as defined above' but lists five, fewer than lines 123-149. | lines 209-210 either item; line 215 any severe feature as defined above: `c1 and ((c2 and c3 and not c4) or ((c5 and c6) or c7) or c8)`; lines 209-210 either item; line 215 the listed severe features: `c1 and ((c2 and c3 and not c4) or ((c5 and c6) or c7) or (c9 or c10 or c11 or c12 or c13))`; lines 209-210 both items; line 215 any severe feature as defined above: `c1 and ((c2 and c3 and not c4) or ((c5 and c6) and c7) or c8)`; lines 209-210 both items; line 215 the listed severe features: `c1 and ((c2 and c3 and not c4) or ((c5 and c6) and c7) or (c9 or c10 or c11 or c12 or c13))` | — |
+| R051 | 248–277 | reference | yes | 'Any ONE' settles 'or' across the factors. Two factors name a category followed by listed criteria or diseases (270-271, 275-277); the words leave open whether the category or its listed content decides. | chronic kidney disease as the category; autoimmune disease as the category: `c1 or c2 or (c3 or c4) or (c5 and not c6) or c7 or c10`; chronic kidney disease as the category; autoimmune disease as the two named diseases: `c1 or c2 or (c3 or c4) or (c5 and not c6) or c7 or (c11 or c12)`; chronic kidney disease by its two criteria; autoimmune disease as the category: `c1 or c2 or (c3 or c4) or (c5 and not c6) or (c8 or c9) or c10`; chronic kidney disease by its two criteria; autoimmune disease as the two named diseases: `c1 or c2 or (c3 or c4) or (c5 and not c6) or (c8 or c9) or (c11 or c12)` | — |
+| R052 | 280–316 | reference | no | The text does not say what counts as one factor when a numbered item names several (items 5 and 8). The count is one verbatim condition, so no condition changes. | a numbered item counts once; each named factor counts | — |
+| R057 | 300–303 | enumeration | yes | The outcomes at 301-303 are listed without a connective (only stillbirth and abruption are joined by 'or'). | any listed outcome: `c1 or c2 or (c3 or c4)`; the listed outcomes together: `c1 and c2 and (c3 or c4)` | conjunctions-alternatives |
+| R066 | 334 | modality | no | 'typically stopped' may direct the stop or report usual practice; it also places the stop at onset of labor, before the 'delivery' named in the same line. No condition changes. | an instruction to stop at the named event; a report of usual practice under the instruction to continue until delivery | — |
+| R072 | 344 | reference | no | 'qualifying' repeats the word of line 248 and also fits the ≥2 rule of line 280. Whether it includes patients for whom aspirin is only considered (317, 356) is not said. | patients who meet line 248 or line 280; also patients for whom aspirin is considered | — |
+| R077 | 350–352 | enumeration | yes | The contraindications are listed without a connective, and '(hemophilia, severe thrombocytopenia)' may give examples or the whole content of 'bleeding disorder'. The two open points are crossed in this one structural ambiguity. | any listed item; bleeding disorder as the category: `(c1 or c2) or (c3 and c4) or c5`; any listed item; the two listed bleeding disorders: `(c1 or c2) or (c3 and c4) or (c6 or c7)`; the listed items together; bleeding disorder as the category: `(c1 or c2) and (c3 and c4) and c5`; the listed items together; the two listed bleeding disorders: `(c1 or c2) and (c3 and c4) and (c6 or c7)` | — |
+| R078 | 353 | qualifier-scope | yes | 'therapeutic-dose' precedes two separate nouns joined by 'or' (§5.1 rule 3). | 'therapeutic-dose' governs heparin and warfarin: `c1 and (c2 or c3)`; 'therapeutic-dose' governs heparin only: `(c1 and c2) or c3` | — |
+| R079 | 356 | reference | no | The text does not say what counts as one factor when a numbered item names several (items 5 and 8). The count is one verbatim condition, so no condition changes. | a numbered item counts once; each named factor counts | — |
+| R090 | 378 | modality | no | 'Currently used …, not for screening' may report present use or restrict it. No condition changes. | a report of current use; a restriction: not to be used for screening | — |
+
+**Reading order of the large ones.** R026 crosses the slash at 98 × 106 × 109, each `or` then `and` (8). R029 crosses four questions (16): the occasions and rest qualifier governs both values or only the diastolic one; line 128 is a separate criterion or a qualifier of 126; the three signs at 132 are any or all; at 147 the category or its listed items decide.
+
+**No reading removes a record or all its conditions.** Each structural ambiguity was tested for `absent` and `unconditional`. Every reading keeps at least one condition, and R035, R036 and R042–R049 also inherit a heading or lead-in condition, so an unconditional reading is excluded there (r3).
+
+## 5. Repeated and refined requirements
+
+No record restates another. The twenty `refines` edges:
+
+| Record | Relation | Target | What is added or changed |
+|---|---|---|---|
+| R021 (62) | refines | R020 | thresholds ≥140/90, the etiologies, and the white-coat exclusion |
+| R022 (76) | refines | R001 | normalization by 12 weeks postpartum; 'signs of' |
+| R023 (78) | refines | R022 | thresholds, two occasions, interval, proteinuria limits |
+| R024 (83) | refines | R020 | the case found by persistence beyond 12 weeks |
+| R026 (95) | refines | R025 | the measurable criteria behind each term |
+| R028 (121) | refines | R027 | the single-criterion rule |
+| R029 (123) | refines | R003 | the list of findings |
+| R030 (127) | refines | R015 | two readings, minutes apart, to expedite treatment |
+| R032 (157) | refines | R004 | the connective 'and' and 'characterized by' |
+| R033 (159) | refines | R032 | thresholds for each of the three |
+| R037 (181) | refines | R005 | grand mal seizures or coma; other causes excluded |
+| R038 (183) | refines | R037 | tonic-clonic; no other identifiable cause |
+| R039 (199) | refines | R006 | 'development of preeclampsia', 'pre-existing' |
+| R040 (201) | refines | R039 | the three ways it is recognized |
+| R064 (333) | refines | R063 | the preferred limit for the same initiation |
+| R066 (334) | refines | R065 | the usual stopping point for the same course |
+| R070 (342) | refines | R050 | the latest time for the same assessment |
+| R073 (345) | refines | R062 | dose of the same regimen, as a prescription |
+| R074 (345) | refines | R062 | the same regimen, over the counter |
+| R091 (381) | refines | R083 | the research exception and the purpose |
+
+## 6. Shared conditions and relationships
+
+| Group | Members | Shared citations |
+|---|---|---|
+| G01 | R001, R002, R003, R004, R005, R006 | — |
+| G02 | R007, R008, R009, R010 | — |
+| G03 | R011, R012, R013, R014, R015, R016 | — |
+| G04 | R018, R019 | — |
+| G05 | R023, R024 | — |
+| G06 | R029, R030, R031 | — |
+| G07 | R034, R035, R036 | 156 “HELLP SYNDROME” |
+| G08 | R042, R043, R044, R045, R046, R047, R048, R049 | 227 “When evaluating suspected HDP”; 227 “consider” |
+| G09 | R052, R053, R054, R055, R056, R057, R058, R059, R060, R061 | — |
+| G10 | R062, R063, R064, R065, R066, R067, R068, R069 | — |
+| G11 | R070, R071, R072, R073, R074, R075, R076 | — |
+| G12 | R077, R078 | — |
+| G13 | R079, R080, R081, R082 | — |
+| G14 | R084, R085 | — |
+| G15 | R087, R088, R089, R090 | — |
+| G16 | R091, R092 | 381 “outside research settings”; 381 “for determining aspirin initiation” |
+
+**Inherited guard polarity.** The three groups with shared citations inherit positive indications (156 HELLP syndrome; 227 evaluating suspected HDP) and, at 381, one exclusion (research settings) that every member negates, with one shared exclusion naming the use. A `discouraged` record's exclusion is written positively for what is discouraged and negated for what lifts it: `not c1 and c2`. The negated exclusions elsewhere are R001, R014, R021, R022, R023, R025, R026, R027, R037, R038, R040 (none before 20 weeks) and R051 (gestational diabetes). Positive exclusions occur only in prohibited or discouraged records: R077, R078, R082, R083, R091, R092.
+
+| Relation | Edges |
+|---|---|
+| alternative-to (3) | R010→R009; R068→R067; R074→R073 |
+| exception-to (4) | R015→R014; R061→R052; R077→R062; R078→R062 |
+| depends-on (62) | R001→R017; R002→R017; R005→R002; R006→R002, R020, R021; R014→R018; R015→R018; R019→R018; R020→R017; R022→R017; R023→R029; R024→R001, R022, R023; R025→R017, R029; R027→R017; R028→R002, R029; R034→R004, R032, R033; R035→R004, R032, R033; R036→R004, R032, R033; R037→R002; R038→R002; R039→R002, R020, R021; R040→R020, R021, R003, R029; R041→R006, R039, R040; R051→R020, R021; R052→R053, R054, R055, R056, R057, R058, R059, R060; R061→R060; R072→R051, R052; R079→R053, R054, R055, R056, R057, R058, R059, R060 |
+| refines (20) | §5 |
+| restates, follows, shares-evidence-with, conflicts-with, about | none |
+
+**Examined and not recorded.**
+
+- **Conflict:** 46, 126 and 127 give three intervals (4 hours, 15 minutes, "minutes"). They serve different purposes or are reconciled by the exception at 46, so no reading makes them incompatible actions with certainty. Class 3 (platelets 100,000–150,000) cannot be reached under the HELLP criterion at 162 (<100,000): an inconsistency between definitions, reported in §10, not incompatible actions.
+- **Order:** steps 1–6 (342–347) are numbered, and the text states no entry condition between them. No `follows` or `depends-on` is recorded between steps.
+- **357 "decline aspirin":** a patient's choice, not an earlier action that the source directs, so no `follows`.
+- **280 → 317:** R061 is an exception to the count, not evidence that factor 8 satisfies it.
+
+## 7. Missing-information contribution (K-014)
+
+| Record / condition | Surrounding text (lines, excerpt) | What the source does not state |
+|---|---|---|
+| none | — | no omission record is made in this range |
+
+Three gaps were examined and are not omissions under the method, because another line gives an outcome: a creatinine of exactly 1.1 mg/dL and transaminases of exactly 2× the limit (108/109 against 135/140; the definition at 93 still classifies the patient), and severe-range pressure without proteinuria (82 against 76). No missing content is proposed.
+
+## 8. Self-review and audits
+
+**Pass A (source → records).** Lines 1–382 were reread in order against the records. Every analyzed line is cited by a record, listed in §2 as without a record, or blank. **Pass B (records → source).** Each of the 93 statements and its logic was read back against its cited lines. **Pass C** covered the high-risk constructs below. **Pass D** covered all 89 relations and 29 ledger rows.
+
+Corrections made before submission:
+
+| When | Correction |
+|---|---|
+| First read-back | R063's citation was narrowed to the initiation clause of 333, so that it no longer covers the "optimally" clause that belongs to R064 |
+| First read-back | R066's ambiguity kind changed from `reference` to `modality`: the open point is whether "typically stopped" instructs or reports |
+| First read-back | R015 gained a note on the 15-minute interval at 126 |
+| Pass D | ledger row XD-7a-04 cited line 470, a caveat; the 24-hour threshold is at 469 |
+
+Passes A–C, repeated in full after these changes, found nothing further. The verifier's clean baseline found no error in the records on its first run. Its one failure was in the verifier: an unreviewed "can" in excluded line 8.
+
+**PROTOCOL §13 questions.**
+
+1. **Reproducible?** Yes, from the text and the protocol. Where the text leaves a choice there is an ambiguity entry (29).
+2. **Interpretations labelled?** Yes: 10 records and 6 conditions (§10, last item).
+3. **Requirements dropped?** No. Line 372 is a possibility without an action; line 10 narrates.
+4. **Restatements linked, splits grouped?** No restatement exists. Every split instruction is grouped (R009/R010, R014/R015, R018/R019, R023/R024, R063–R068, R073/R074, R081/R082, R091–R092). R093 is a separate sentence with its own subject.
+5. **Omission proposes content?** There is none.
+6. **Scope or temporal flag inferred?** Flags follow the words. "after 20 weeks" is `current-episode`; "before pregnancy" is `before-current-episode`; "suspected HDP" is `point-of-care`.
+7. **New `other` label?** No; `procedure-specification` is used in accepted batches.
+8. **Unstated connective?** No. Lists without one, and slashes in conditions, are structural ambiguities. "or" and "OR" are read as inclusive throughout; no exclusivity is added.
+9. **Splits keep shared conditions?** Yes (`GROUP` check).
+10. **Condition only to carry a cue?** No; 32 records use `modalitySource` instead.
+11. **Reference event added?** No event is added as explicit. The two anchors supplied by reading ("before the measurement" in R013, "postpartum" in R024) are marked `interpretation`.
+
+**EXECUTE §9.2 audits.**
+
+- **A, statement neutrality:** the 17 structurally ambiguous records and the 12 non-structural entries were reread. Slash pairs, unconnected lists and trailing qualifiers keep the source's words in the statement.
+- **B, inherited applicability and polarity:** headings that define a term are not conditions of the definition. They are conditions of statements about patients who have the disorder (R024, R034–R036, R041). Polarity is listed in §6.
+- **C, necessary and sufficient:** "only if quantitative methods unavailable" (103) and "≥2 required" (280) are prerequisites. "Any ONE qualifies" (248) is an indication. "ALL … required" (95) and "all three required" (159) are conjunctions.
+- **D, modality:** "Consider" and "strong consideration" are permitted with judgment. "relative contraindication" is discouraged. "Currently used … not for screening" is descriptive. "acceptable" is permitted. "typically" and "optimally" stay in the statements.
+- **E, relationships:** §5 and §6; every edge was tested against its two texts and none is based on vocabulary alone.
+- **F, repeated assessment:** exactly R014, R015, R030, R076. "On two occasions" at 49, 79, 98 and 126 is a criterion, not an instruction to repeat. 244 and 342 are one assessment. 336 is dosing.
+- **G, excluded passages:** §2.
+- **H, omissions:** §7.
+
+## 9. Case contribution
+
+| Case | Contribution of this part | Evidence |
+|---|---|---|
+| K-012 | lines 1–382 covered once each; citations checked. The whole-file claim belongs to K1b.7e | §2, §13 |
+| K-013 | one provenance class per record and condition; no interpretation labelled explicit; no inferred clinical rule | §3, §8 |
+| K-014 | none | §7 |
+
+## 10. Findings and methodological limitations
+
+**Source findings (reported; nothing corrected).**
+
+1. **Unreachable class.** 173 puts class 3 at 100,000–150,000/μL, while 162 requires <100,000 for HELLP. Classes 1 and 2 also share the endpoint 50,000, and classes 2 and 3 share 100,000.
+2. **Boundary mismatch.** Creatinine <1.1 excludes and >1.1 includes, so exactly 1.1 meets neither (108, 140; the same for 2× at 109, 135).
+3. **"or" in a negative threshold.** 81 calls either "<0.3" or "<300 mg" no proteinuria, while 101–102 call either raised value proteinuria. A patient with discordant tests meets both.
+4. **Severe pressure without proteinuria.** 76 classifies it as gestational hypertension; 82 excludes it.
+5. **Confirmation intervals.** 46, 126 and 127 differ (§6).
+6. **Aspirin with one factor.** 317 allows aspirin for factor 8 alone, and 280 requires two.
+
+**Method observations (no blocker).**
+
+- **M-a.** A k-of-n count is one verbatim condition (accepted GDM precedent), so the records cannot compute it from the eight factors. The link is the `depends-on` edges.
+- **M-b.** Criteria headings, "Terminology", "qualifies", "reclassified", "concerning", "suggests", "FDA-approved" and similar are cues outside the §4 table. E.1 item 10 lists them. "Definition", "Criteria" and "Classification" are read as `is defined as`; for the less usual words the record's notes give the closest synonym.
+- **M-c.** The partial diagnostic of the accepted checker hides its summary, so counts are computed separately (§3).
+
+**Judgments to challenge.**
+
+| # | Records | Lines | Judgment |
+|---|---|---|---|
+| 1 | — | 10 | excluded as a narration, although it names three interventions |
+| 2 | R001–R006 | 13–18 | the glossary is recorded, not excluded as terminology |
+| 3 | R029 | 123–149 | 16 readings; 128 may be a separate criterion |
+| 4 | R023, R026 | 79, 98, 106, 109 | the slash is open even in "≥140/90 mmHg" |
+| 5 | R052 | 280 | "required" as a prerequisite: two factors are necessary, and the text does not say sufficient |
+| 6 | R053–R060 | 282–314 | one record per factor, definitional by interpretation |
+| 7 | R042–R049 | 229–236 | listed findings are descriptions, not triggers |
+| 8 | R077, R078 → R062 | 350–353 | the exception targets the dose record only, not each step or eligibility rule |
+| 9 | R084–R086, R088, R089 | 365–377 | "associated with", "predictive of", "suggests" recorded as definitional interpretation rules |
+| 10 | R081 | 358 | "NOT substitutes" recorded as definitional |
+| 11 | R069 | 336 | the bedtime clause stays in the statement and is not its own record |
+| 12 | R051 | 261 | chronic hypertension is recorded by its two stated forms |
+| 13 | the `depends-on` edges to R017, R020/R021 and R029 | — | every record that defines the named category is a producer |
+
+**Interpretations.** Records R018, R052 and R053–R060: a definitional cue read across from 49 and 246. Conditions: R013 c1, c2 ("prior" to the measurement); R024 c1, c2 (the heading as subject; "beyond 12 weeks" as postpartum); R061 c1, c2 ("this single moderate risk factor" as the two named in 314).
+
+**Limitations.** Mechanical checks establish that citations, structure and derived patterns are right. The verifier establishes agreement with expected meanings that the same analyst wrote. Neither proves clinical or interpretive accuracy; the independent review does that.
+
+## 11. Verification
+
+| Check | Command | Result |
+|---|---|---|
+| Corpus hashes | `check-records.py --corpus-hashes` | `RESULT: pass (0 problems)` |
+| Checker self-test | `check-records.py --self-test` | `self-test: 180/180 controls behaved as intended` |
+| Oracle and method controls | `artifacts/K1a/semantic-controls.py` | RESULT: pass |
+| Seven accepted records files | `check-records.py <file>` each | each `RESULT: pass (0 problems)`; none modified |
+| Partial validation | `check-batches.py --partial K1b.7a` | `partial: 0 error(s)`; verbatim in §13 |
+| Digest | `check-batches.py --digest K1b.7a` | §13 |
+| Batch pack | `check-batches.py`, `--self-test` | `0 error(s)`; `self-test: all controls passed` |
+| Composition pack | `check-pack.py`, `--self-test` | 0 errors; all controls passed |
+| Protected files | `node artifacts/K0/check-protected.js` | 450 protected files; 0 problems |
+| Whitespace | `git diff --check`; `.github/scripts/ppl-whitespace.sh` | clean; pass |
+| Semantic verifier | §16, `python3 -I` and `python3 -I -O`, `--faults` | pass in both modes with identical output (§15) |
+| Clean checkout | §16 extracted from an archive of the candidate commit | pass, same output |
+| Expectations | section compared with commit `0231b06` | byte-identical |
+| Method lock | PROTOCOL.md, records.schema.md, check-records.py | unchanged from the base commit |
+
+**Not run, with reason.** `check-batches.py --controls` and a full `check-records.py` pass need a complete file and belong to K1b.7e. The batch `--lifecycle` suite tests the planning machinery, which this part does not change. No Node package suite applies: documentation only.
+
+## 12. Handoff
+
+Independent review of K1b.7a under K1b/REVIEW.md. The aggregate K1b.7 stays `subdivided`; K1b.7b–e and K1b.8 stay queued.
+
+## 13. Partial validation and acceptance digest (§P4)
+
+`check-batches.py --partial K1b.7a`, verbatim:
+
+```
+partial K1b.7a: extracted extent lines 1-382 of 1678 (accepted checker diagnostics classified; this is not a full K1a checker pass)
+accepted checker: E-COVER hypertensive-disorders-pregnancy-care-pathway.json.coverage: coverage ends at 382, file has 1678 lines
+partial: 0 error(s)
+```
+
+`check-records.py` on the same file, verbatim (exit 1):
+
+```
+E-COVER hypertensive-disorders-pregnancy-care-pathway.json.coverage: coverage ends at 382, file has 1678 lines
+RESULT: fail (1 problems)
+```
+
+That `E-COVER` line is the only diagnostic, and it is the one permitted for an unfinished cumulative file. **This is not a checker pass.**
+
+| Performed by | Checks |
+|---|---|
+| Accepted checker | schema, hashes, excerpts, cues, roles, logic syntax, derived patterns, groups, relation targets |
+| `check-batches.py` | part boundary, ID block, ledger schema, permitted diagnostics, digest |
+| Semantic verifier (§16) | the meanings listed in §15 |
+| Human review | the judgments in §10 and the truth of the expected values |
+| Deferred to K1b.7e | coverage to line 1678, `--controls`, source-wide reconciliation, resolution of the ledger |
+
+Acceptance digest (`--digest K1b.7a`): `b72d36987100710548a1582ef8241e1eb9e67e36dec0c542657d1528c21da2ae`
+
+**Ledger summary.** 29 rows, all `relation`, all open; no `forward-citation`, because no condition of this range cites a later line. By destination: K1b.7b 8, K1b.7c 8, K1b.7d 9, K1b.7e 4. By candidate type: depends-on 18, refines 10, conflicts-with 1. A candidate type is a proposal for the part that extracts the later line, not a recorded relation.
+
+## 14. Prediction deviations (§P5)
+
+Expectations were committed at `0231b06b18ac0df025959b88bdc20e536d92534a`. All 36 truth-case groups (C1–C36; the verifier adds sub-cases and C37), the numeric inventory, the 17 structural ambiguities, the group list and every pattern membership predicted there hold. The differences:
+
+| # | Predicted | Actual | Evidence and explanation |
+|---|---|---|---|
+| 1 | 19 `refines` (E.7) | 20 | R026→R025 was missed: 95–111 give the criteria for the term defined at 93, exactly as 79 does for 76 |
+| 2 | 88 relations in all (sum of E.7; the expectations commit message) | 89 | follows from 1 |
+| 3 | contraindications cited at 349–352 | R077 cites 350–352; line 349 is its `modalitySource` | 349 is a heading that carries the cue; PROTOCOL §4 cites it separately |
+| 4 | chronic hypertension as one condition of the high-risk list | two: "Pre-existing" and "diagnosed <20 weeks" | 261 joins them with "or"; one condition would hide a stated threshold |
+| 5 | "typically stopped" (E.4) without a kind | kind `modality` | the open point is whether the words instruct |
+| 6 | ledger candidates of E.9 | four additions and one exact line: 44↔416, 50↔1125, 50↔1666, 60↔395–398; 101–103 also ↔469 | later lines were read only to locate the shared term or action |
+| 7 | 1397–1400 | 1398–1399 for the dose, 1400 for the mandate | 1397 is a heading; the two statements may take different relations |
+| 8 | 32 coverage segments (the commit message only) | 34 | a miscount in the message; the table E.2 lists 34 |
+
+The K1b.7 assessment projected 123–160 records and this part has 93, as E.3 predicted: a criteria list that defines one term is one record.
+
+## 15. Semantic verification results
+
+Clean baseline, verbatim:
+
+```
+baseline: 93 anchors, 241 conditions, 120 expected readings/expressions, 93 truth cases (Boolean); 106 numeric boundary checks, 58 unit/time-anchor checks, 13 action timings, 60 statement checks (text); 89 relations, 16 groups, 29 ambiguities, 29 ledger rows; 0 failure(s)
+```
+
+- **Boolean:** 93 hand-written situations giving 395 absolute values over all readings, evaluated by the accepted `logic_oracle.py`. Every reading's structure is also compared, in order, with a hand-written expression.
+- **Numeric:** 106 values below, at and above the stated limits, compared with the comparator parsed from the condition's text.
+- **Text only:** 58 units and time anchors, 13 action timings, 60 statement phrases. These test wording, not meaning.
+- **Sequence:** step order 342–347, and no invented gate between steps.
+- **Location:** records are found by cited lines, excerpt prefix and order in the file, never by the statement or condition words under test.
+
+Exit codes: 0 pass; 2 invalid input (tested with a missing and an unparsable file); 3 failed clean baseline; 4 failed fault or weakening control.
+
+**Faults.** 59 semantic (checker-admissible), 5 mechanical/structural, 5 ledger/declaration caught; 0 problem(s); clean control after the faults: 0 failure(s). The clean control passes before and after. "Checker-admissible" means that the unchanged accepted checker reports only the permitted `E-COVER`. Mechanical/structural controls are those that the accepted checker also rejects.
+
+Diagnostics use the neutral names of E.3. Names and IDs: E13 R001, E14 R002, E15 R003, E16 R004, E17 R005, E18 R006, E38 R007, E39 R008, E40a R009, E40b R010, E43 R011, E44 R012, E45 R013, E46a R014, E46b R015, E47 R016, E49 R017, E50a R018, E50b R019, E60 R020, E63 R021, E76 R022, E79 R023, E83b R024, E93 R025, E95 R026, E113 R027, E121 R028, E123 R029, E127 R030, E131b R031, E157 R032, E159 R033, E171 R034, E172 R035, E173 R036, E181 R037, E183 R038, E199 R039, E201 R040, E223 R041, E229 R042, E230 R043, E231 R044, E232 R045, E233 R046, E234 R047, E235 R048, E236 R049, E244 R050, E248 R051, E280 R052, E282 R053, E286 R054, E291 R055, E296 R056, E300 R057, E306 R058, E310 R059, E314 R060, E317 R061, E332 R062, E333a R063, E333b R064, E334a R065, E334b R066, E335a R067, E335b R068, E336 R069, E342 R070, E343 R071, E344 R072, E345a R073, E345b R074, E346 R075, E347 R076, E350 R077, E353 R078, E356 R079, E357 R080, E358a R081, E358b R082, E362 R083, E365 R084, E366 R085, E371 R086, E375 R087, E376 R088, E377 R089, E378 R090, E381a R091, E381b R092, E381c R093.
+
+| Fault | Category | Accepted checker | Failing assertion and diagnostic |
+|---|---|---|---|
+| F01 | dropped record | checker-admissible | `LOCATE` E131b 131-131 'progressive': 0 records, expected 1 |
+| F02 | extra record | checker-admissible | `EXTRA` HDP-R094 [381, 381] matches no expected statement |
+| F03 | wrong excerpt | checker reports E-EXCERPT | `EXCERPT` HDP-R017: 'Hypertension Definition: Systolic BP ≥130 mmHg' is not at 49-49 |
+| F04 | wrong condition line | checker-admissible | `CONDITION` E317.blk: ('indication', 315, 'unspecified', False, 'interpretation') 'Black', expected ('indication', 314, 'unspecified', False, 'interpretation') 'B |
+| F05 | guard polarity inverted | checker-admissible | `TRUTH` C5a E46a [sr]: T, expected F |
+| F06 | polarity: white coat exclusion dropped to one part | checker-admissible | `TRUTH` C9d E63 [S D bp wc]: FF, expected TT |
+| F07 | modality: instruction made a report | checker-admissible | `MODALITY` E334b@334: descriptive/None, expected instructed/None |
+| F08 | modality: consideration made a recommendation | checker-admissible | `MODALITY` E356@356: recommended/consideration, expected permitted/consideration |
+| F09 | modality: relative contraindication made a prohibition | checker-admissible | `MODALITY` E353@353: prohibited/relative contraindication, expected discouraged/relative contraindication |
+| F10 | inherited condition dropped | checker-admissible | `CONDITION` E172: 1 conditions, expected 2 |
+| F11 | ambiguity reading chosen (E49) | checker-admissible | `AMBIGUITY` missing [('E49', 'qualifier-scope', 'S')] unexpected [] |
+| F12 | ambiguity reading chosen (slash E63) | checker-admissible | `AMBIGUITY` missing [('E63', 'connective', 'S')] unexpected [] |
+| F13 | one reading lost (E123) | checker-admissible | `LOGIC` E123: 15 reading(s) differ from the 16 expected, first at 5 |
+| F14 | necessary condition made sufficient | checker-admissible | `CONDITION` E95.nq: ('indication', 103, 'unspecified', False, 'explicit') 'quantitative methods unavailable', expected ('prerequisite', 103, 'unspecified', False, |
+| F15 | comparator: ≥140 to >140 | checker-admissible | `NUMBER` E49.S at 140: False, expected True ('systolic BP >140 mmHg') |
+| F16 | comparator: <100,000 to ≤100,000 | checker-admissible | `NUMBER` E123.plt at 100000: True, expected False ('platelets ≤100,000/μL') |
+| F17 | threshold: 1.1 to 1.2 | checker-admissible | `NUMBER` E123.cr at 1.2: False, expected True ('serum creatinine >1.2 mg/dL') |
+| F18 | threshold: BMI 30 to 35 | checker-admissible | `NUMBER` E286.pre at 30: False, expected True ('BMI ≥35 kg/m² pre-pregnancy') |
+| F19 | unit: IU/L to U/mL | checker-admissible | `UNIT` E159.ldh: 'IU/L' not in 'LDH ≥600 U/mL' |
+| F20 | unit: mg/dL dropped | checker-admissible | `UNIT` E159.bil: 'mg/dL' not in 'indirect bilirubin >1.2' |
+| F21 | time anchor: after to before 20 weeks | checker-admissible | `UNIT` E93.w20: 'after 20 weeks' not in 'before 20 weeks' |
+| F22 | time anchor: postpartum dropped | checker-admissible | `UNIT` E60.per: 'weeks postpartum' not in 'persisting >12 weeks' |
+| F23 | interval: 15 to 5 minutes | checker-admissible | `NUMBER` E123.two at 14: True, expected False ('on two occasions at least 5 minutes apart') |
+| F24 | action interval changed | checker-admissible | `TIMING` E46a@46: action timing 'at least 4 hours apart' stated as 'at least 6 hours apart', expected 'at least 4 hours apart' |
+| F25 | asserted quantity: 81 mg to 100 mg | checker-admissible | `STATED` E332: the statement says '100', the cited text does not |
+| F26 | asserted timing: 12 to 10 weeks | checker-admissible | `STATED` E333a: the statement says '10', the cited text does not |
+| F27 | AND/OR swap in settled logic | checker-admissible | `TRUTH` C23b E159 [sch alt plt]: F, expected T |
+| F28 | AND/OR swap in one reading | checker-admissible | `LOGIC` E201: 4 reading(s) differ from the 4 expected, first at 0 |
+| F29 | risk count ≥2 to ≥3 | checker-admissible | `NUMBER` E280.n at 2: False, expected True ('≥3 moderate-risk factors (of the numbered factors 1-8 at lines 282-316)') |
+| F30 | risk count ≥3 to ≥2 | checker-admissible | `NUMBER` E356.n at 2: True, expected False ('≥2 moderate risk factors') |
+| F31 | risk count: necessary count made sufficient | checker-admissible | `CONDITION` E280.n: ('indication', 280, 'unspecified', False, 'explicit') '≥2', expected ('prerequisite', 280, 'unspecified', False, 'explicit') '≥2' |
+| F32 | artificial exclusivity: 'alone' as absence of others | checker-admissible | `STATEMENT` E317: must keep 'even with this single moderate risk factor alone' |
+| F33 | artificial conflict between classes | checker-admissible | `RELATION` conflicts-with: missing [] unexpected [('E172', 'E171')] |
+| F34 | sequence: steps 2 and 5 swapped | checker-admissible | `SEQUENCE` step E343 does not say 'document risk' |
+| F35 | sequence: gate invented between steps | checker-admissible | `SEQUENCE` E347 follows another step: the source states no such gate |
+| F36 | relation dropped | checker-admissible | `RELATION` refines: missing [('E79', 'E76')] unexpected [] |
+| F37 | relation reversed | checker-admissible | `RELATION` exception-to: missing [('E317', 'E280')] unexpected [('E280', 'E317')] |
+| F38 | relation retargeted | checker-admissible | `RELATION` depends-on: missing [('E121', 'E123')] unexpected [('E121', 'E15')] |
+| F39 | same count: refines member replaced | checker-admissible | `RELATION` refines: missing [('E342', 'E244')] unexpected [('E343', 'E244')] |
+| F40 | same count: exception target replaced | checker-admissible | `RELATION` exception-to: missing [('E353', 'E332')] unexpected [('E353', 'E345a')] |
+| F41 | same count: alternative pair replaced | checker-admissible | `RELATION` alternative-to: missing [('E335b', 'E335a')] unexpected [('E333b', 'E333a')] |
+| F42 | same count: repeated-assessment member replaced | checker-admissible | `PATTERN` repeated-assessment: missing [E347] unexpected [E342] |
+| F43 | same count: procedure-specification member replaced | checker-admissible | `PATTERN` other: missing [E47] unexpected [E336] |
+| F44 | same count: dependent decision replaced | checker-admissible | `PATTERN` dependent-decisions: missing [E46a] unexpected [E127] |
+| F45 | excluded line hides a directive | checker-admissible | `DIRECTIVE` excluded line 223 holds unreviewed directive words ['Also code']: - (Also code underlying chronic hypertension with O10.xx series) |
+| F46 | invented unconditional reading | checker reports E-PATTERN | `EXISTENCE` E16: no absent or unconditional reading is stated by the source |
+| F47 | invented omission | checker-admissible | `OMISSION` omission records: missing [] unexpected [E343] |
+| F48 | interpretation labelled explicit | checker-admissible | `INTERPRETATION` interpreted records: missing [E50a] unexpected [] |
+| F49 | group membership changed | checker-admissible | `GROUP` HDP-G11: missing [E347] unexpected [] |
+| F50 | judgment dropped | checker-admissible | `CONDITION` E356: 1 conditions, expected 2 |
+| F51 | eligibility made a recommendation | checker-admissible | `STATEMENT` E248: must keep 'qualifies for aspirin prophylaxis' |
+| F52 | descriptive use made a recommendation | checker-admissible | `MODALITY` E378@378: instructed/None, expected descriptive/None |
+| F53 | action replaced: coding target | checker-admissible | `STATEMENT` E223: must keep 'also code the underlying chronic hypertension with the O10.xx series' |
+| F54 | alternatives merged: formulation | checker-admissible | `STATEMENT` E335b: must keep 'uncoated formulation acceptable' and not say 'enteric' |
+| F55 | record beyond the ID block | checker-admissible | `BOUND` HDP-R230 lies outside HDP-R001..R229 or lines 1-382: 381 |
+| F56 | interpreted anchor made explicit | checker-admissible | `CONDITION` E45.caf: ('prerequisite', 45, 'unspecified', True, 'explicit') 'No caffeine', expected ('prerequisite', 45, 'unspecified', True, 'interpretation') 'No |
+| F57 | cue source moved | checker-admissible | `CUESOURCE` E50a@50: cue source differs from line 49 |
+| F58 | section changed | checker-admissible | `SECTION` E127@127: section line 123, expected 125 |
+| F59 | scope of evidence changed | checker-admissible | `CONDITION` E76.w20: ('indication', 76, 'unspecified', True, 'explicit') 'after 20 weeks' gestation', expected ('indication', 76, 'current-episode', True, 'explic |
+| F60 | mapping: cited range shortened | checker-admissible | `MAP` analyzed lines without a record: missing [] unexpected [162] |
+| F61 | relation to a later part | checker reports E-REF | `CROSSPART` HDP-R041 refines HDP-R920: relation to a later part |
+| F62 | reading-dependent pattern made certain | checker reports E-PATTERN | `READINGPATTERN` multiple-indications: missing [E113] unexpected [] |
+| F63 | condition excerpt altered | checker reports E-EXCERPT | `EXCERPT` HDP-R088: 'Ratio <83' is not at 376-376 |
+| F64 | coverage reason changed | checker-admissible | `COVER` coverage differs: missing [((5, 11), 'background')] unexpected [((5, 11), 'rationale-evidence')] |
+| L1 | ledger row dropped | records unchanged | `LEDGER` row ids: missing [XD-7a-12] unexpected [] |
+| L2 | ledger row retargeted | records unchanged | `LEDGER` XD-7a-01: ['K1b.7a', 'relation', '223', 'HDP-R041', '—', '—', 'K1b.7e, line 1400', 'refines'] ['open', '—', '—'] K1b.7e, expected ['K1b.7a', 'relation |
+| L3 | ledger row misclassified | records unchanged | `LEDGER` XD-7a-05: ['K1b.7a', 'relation', '123–149', 'HDP-R029', '—', '—', 'K1b.7b, lines 430–444', 'refines'] ['recorded', '—', '—'] K1b.7b, expected ['K1b.7a |
+| L4 | ledger anchor replaced | records unchanged | `LEDGER` XD-7a-16: ['K1b.7a', 'relation', '121', 'HDP-R025', '—', '—', 'K1b.7c, line 806', 'depends-on'] ['open', '—', '—'] K1b.7c, expected ['K1b.7a', 'relati |
+| L5 | undeclared earlier-part change | records unchanged | `DECLARED` 'Earlier-part changes' must be an empty table |
+
+**Weakening.** For each code below, its assertion was disabled in a temporary copy of the verifier's source, and the matching fault then escaped (exit 4, `MISSED`): `LOCATE` (F01), `EXTRA` (F02), `CONDITION` (F14), `TRUTH` (F27), `LOGIC` (F13), `MODALITY` (F08), `AMBIGUITY` (F11), `NUMBER` (F15), `UNIT` (F19), `TIMING` (F24), `STATED` (F25), `STATEMENT` (F32), `SEQUENCE` (F34), `RELATION` (F39), `PATTERN` (F42), `DIRECTIVE` (F45), `MAP` (F60), `OMISSION` (F47), `INTERPRETATION` (F48), `GROUP` (F49), `EXISTENCE` (F46), `BOUND` (F55), `CUESOURCE` (F57), `SECTION` (F58), `CROSSPART` (F61), `READINGPATTERN` (F62), `EXCERPT` (F63), `COVER` (F64), `LEDGER` (L1), `DECLARED` (L5). Result: 30/30.
+
+**Categories that do not apply.**
+
+- *Lost absent or unconditional reading:* the range has none. F46 tests the opposite, an invented one.
+- *Predecessor gate removed:* the source states no gate between the steps. F35 tests the opposite, an invented gate.
+- *Earlier-part change misapplied:* this is the first part. L5 tests an undeclared row.
+
+## 16. Verifier
+
+Run from the repository root. `K` is `docs/superpowers/records/pathway-language/composition`.
+
+```
+awk '/^```python k1b7a-verify$/{f=1;next} /^```$/{f=0} f' $K/artifacts/K1b/K1b.7a.md > "$TMP/k1b7a_verify.py"
+python3 -I "$TMP/k1b7a_verify.py" $K --faults
+python3 -I -O "$TMP/k1b7a_verify.py" $K --faults
+```
+
+```python k1b7a-verify
+# K1b.7a semantic verification (hypertensive disorders, lines 1-382, HDP). Self-contained: needs only the repository.
+# usage (from the repository root): python3 -I k1b7a_verify.py K [--faults] [--records PATH] [--artifact PATH] [--fault-ids ID,...]
+#   K = docs/superpowers/records/pathway-language/composition
+# exit: 0 pass | 2 invalid input (missing/unparsable file, wrong hash) | 3 clean baseline fails | 4 a fault or weakening control fails
+# Records are located by cited lines, excerpt prefix and order in the file, never by statement or condition text.
+# Expected values are hand-written from the source and artifact section "Expectations"; no assert, no eval.
+import copy, hashlib, importlib.util, json, os, re, subprocess, sys, tempfile
+sys.dont_write_bytecode = True
+def opt(n, d):
+    return sys.argv[sys.argv.index(n) + 1] if n in sys.argv else d
+def die(code, msg):
+    print(msg); sys.exit(code)
+if len(sys.argv) < 2: die(2, "INVALID INPUT: usage: k1b7a_verify.py K [--faults]")
+K = sys.argv[1]
+NAME = "hypertensive-disorders-pregnancy-care-pathway"
+RECORDS = opt("--records", os.path.join(K, "artifacts", "K1", "records", NAME + ".json"))
+ARTIFACT = opt("--artifact", os.path.join(K, "artifacts", "K1b", "K1b.7a.md"))
+CHECKER = os.path.join(K, "artifacts", "K1", "check-records.py")
+SOURCE = os.path.join(K, "..", "corpus", NAME + ".txt")
+SHA = "43c31b56a4eaddd99e98852d9f7c78a99425ef8e8ad7c405d3ccfff87fdd807e"
+END, IDS = 382, 229
+try:
+    raw = open(SOURCE, "rb").read()
+    if hashlib.sha256(raw).hexdigest() != SHA: die(2, "INVALID INPUT: source hash differs")
+    LINES = [x.rstrip("\r") for x in raw.decode("utf-8-sig").split("\n")]
+    DOC = json.load(open(RECORDS, encoding="utf-8"))
+    ART = open(ARTIFACT, encoding="utf-8").read()
+    sp = importlib.util.spec_from_file_location("logic_oracle", os.path.join(K, "artifacts", "K1a", "logic_oracle.py"))
+    O = importlib.util.module_from_spec(sp); sp.loader.exec_module(O)
+    if not os.path.isfile(CHECKER): die(2, "INVALID INPUT: checker missing")
+    # The whole file may hold later parts; only this part's records and coverage are verified.
+    if not isinstance(DOC["requirements"], list) or not isinstance(DOC["coverage"], list): raise ValueError("shape")
+except (OSError, ValueError, KeyError, UnicodeDecodeError) as e:
+    die(2, f"INVALID INPUT: {e}")
+norm = lambda s: " ".join(s.split())
+W = lambda s: set(s.split())
+
+# ---- 1. Anchors: name -> first line, last line, excerpt prefix, order among records with that citation, section line, modality, cue
+A = {}
+for row in """
+E13|13|13|- Gestational|0|12|definitional|Terminology
+E14|14|14|- Preeclampsia|0|12|definitional|Terminology
+E15|15|15|- Severe|0|12|definitional|Terminology
+E16|16|16|- HELLP|0|12|definitional|Terminology
+E17|17|17|- Eclampsia|0|12|definitional|Terminology
+E18|18|18|- Superimposed|0|12|definitional|Terminology
+E38|38|38|- Appropriately|0|37|required|Requirements
+E39|39|39|- Automated|0|37|required|Requirements
+E40a|40|40|- Mercury|0|37|required|Requirements
+E40b|40|40|- Mercury|1|37|required|Requirements
+E43|43|43|- Patient|0|42|instructed|
+E44|44|44|- Back|0|42|instructed|
+E45|45|45|- No caffeine|0|42|instructed|
+E46a|46|46|Two measurements|0|42|instructed|
+E46b|46|46|severe-range|0|42|permitted|can
+E47|47|47|- Use|0|42|instructed|
+E49|49|49|Hypertension Definition|0|42|definitional|Definition
+E50a|50|50|Severe-range BP|0|42|definitional|Definition
+E50b|50|50|single measurement|0|42|definitional|sufficient
+E60|60|60|Definition|0|59|definitional|Definition
+E63|62|65|Diagnostic Criteria|0|62|definitional|Criteria
+E76|76|76|Definition|0|75|definitional|Definition
+E79|78|83|Diagnostic Criteria|0|78|definitional|Criteria
+E83b|83|83|if persistent|0|78|definitional|reclassified
+E93|93|93|Definition|0|92|definitional|Definition
+E95|95|111|Diagnostic Criteria|0|95|definitional|Criteria
+E113|113|113|If hypertension|0|105|definitional|constitutes
+E121|121|121|Definition|0|120|definitional|Definition
+E123|123|149|Diagnostic Criteria|0|123|definitional|constitutes
+E127|127|127|- Can be|0|125|permitted|Can
+E131b|131|131|progressive|0|130|definitional|concerning
+E157|157|157|Definition|0|156|definitional|Definition
+E159|159|162|Diagnostic Criteria|0|159|definitional|Criteria
+E171|171|171|- Class 1|0|170|definitional|Classification
+E172|172|172|- Class 2|0|170|definitional|Classification
+E173|173|173|- Class 3|0|170|definitional|Classification
+E181|181|181|Definition|0|180|definitional|Definition
+E183|183|186|Diagnostic Criteria|0|183|definitional|Criteria
+E199|199|199|Definition|0|198|definitional|Definition
+E201|201|215|Diagnostic Criteria|0|201|definitional|Criteria
+E223|223|223|Also code|0|219|instructed|
+E229|229|229|- Acute fatty|0|225|permitted|consider
+E230|230|230|- Thrombotic|0|225|permitted|consider
+E231|231|231|- Hemolytic|0|225|permitted|consider
+E232|232|232|- Systemic|0|225|permitted|consider
+E233|233|233|- Acute exacerbation|0|225|permitted|consider
+E234|234|234|- Pheochromocytoma|0|225|permitted|consider
+E235|235|235|- Nephrolithiasis|0|225|permitted|consider
+E236|236|236|- Gastroenteritis|0|225|permitted|consider
+E244|244|244|All pregnant|0|242|recommended|should
+E248|248|277|HIGH-RISK FACTORS|0|248|definitional|qualifies
+E280|280|316|MODERATE-RISK FACTORS|0|280|definitional|Classification
+E282|282|283|1.|0|280|definitional|Classification
+E286|286|287|2.|0|280|definitional|Classification
+E291|291|292|3.|0|280|definitional|Classification
+E296|296|297|4.|0|280|definitional|Classification
+E300|300|303|5.|0|280|definitional|Classification
+E306|306|307|6.|0|280|definitional|Classification
+E310|310|311|7.|0|280|definitional|Classification
+E314|314|314|8.|0|280|definitional|Classification
+E317|317|317|- Consider|0|280|permitted|Consider
+E332|332|332|- Dose|0|331|instructed|
+E333a|333|333|Timing to initiate|0|331|instructed|
+E333b|333|333|optimally|0|331|recommended|optimally
+E334a|334|334|Continue until|0|331|instructed|
+E334b|334|334|typically|0|331|instructed|
+E335a|335|335|- Formulation|0|331|permitted|acceptable
+E335b|335|335|- Formulation|1|331|permitted|acceptable
+E336|336|336|- Patient counseling|0|331|instructed|
+E342|342|342|1.|0|341|instructed|
+E343|343|343|2.|0|341|instructed|
+E344|344|344|3.|0|341|instructed|
+E345a|345|345|4.|0|341|instructed|
+E345b|345|345|4.|1|341|instructed|
+E346|346|346|5.|0|341|instructed|
+E347|347|347|6.|0|341|instructed|
+E350|350|352|- Known|0|349|prohibited|Contraindications
+E353|353|353|- Concurrent|0|349|discouraged|relative contraindication
+E356|356|356|Patients with|0|355|permitted|consideration
+E357|357|357|- Patients who|0|355|recommended|should
+E358a|358|358|Non-aspirin|0|355|definitional|are NOT
+E358b|358|358|contraindicated|0|355|prohibited|contraindicated
+E362|362|362|First-Trimester|0|362|discouraged|Not Currently Recommended
+E365|365|365|- Pregnancy-associated|0|364|definitional|associated with
+E366|366|366|- Placental|0|364|definitional|predictive of
+E371|371|371|- Uterine|0|370|definitional|suggests
+E375|375|375|- FDA-approved|0|374|permitted|FDA-approved
+E376|376|376|Ratio <38|0|374|definitional|unlikely
+E377|377|377|- Ratio ≥38|0|374|definitional|Increased risk
+E378|378|378|- Currently|0|374|descriptive|
+E381a|381|381|First-trimester|0|374|discouraged|not recommended
+E381b|381|381|First-trimester|1|374|discouraged|not recommended
+E381c|381|381|Clinical risk factors|0|374|recommended|standard approach
+""".strip().split("\n"):
+    n, a, b, x, k, s, m, q = row.split("|"); A[n] = (int(a), int(b), x, int(k), int(s), m, q or None)
+
+# ---- 2. Conditions and logic. "key role line flags words": I/P/X/E/J; flags t temporal, c current, b before-current, p point-of-care,
+# i interpretation. The words are the source words the condition must cite. Then one expected expression per reading.
+C = {}
+def spec(n, conds, *logic):
+    out = []
+    for r in [x for x in conds.strip().split("\n") if x.strip()]:
+        k, role, ln, fl, w = r.strip().split(" ", 4); out.append((k, role, int(ln), fl.strip("-"), w))
+    C[n] = (out, list(logic))
+spec("E13", "ht I 13 - New-onset hypertension\nw20 I 13 tc after 20 weeks\npu X 13 - proteinuria\need X 13 - end-organ dysfunction", "ht and w20 and not (pu or eed)")
+spec("E14", "ht I 14 - Hypertension\npu I 14 - proteinuria\need I 14 - end-organ dysfunction\nw20 I 14 tc after 20 weeks", "ht and (pu or eed) and w20", "ht and (pu or (eed and w20))")
+spec("E15", "cl I 15 - clinical\nlab I 15 - laboratory findings\nhi I 15 - high-risk disease", "(cl or lab) and hi")
+spec("E16", "h I 16 - Hemolysis\ne I 16 - Elevated Liver enzymes\np I 16 - Low Platelets", "h and e and p", "h or e or p")
+spec("E17", "s I 17 - New-onset seizures\npe I 17 - setting of preeclampsia", "s and pe")
+spec("E18", "f I 18 - New preeclampsia features developing\nch I 18 - chronic hypertension", "f and ch")
+spec("E45", "caf P 45 ti No caffeine\ntob P 45 ti tobacco use for 30 minutes prior", "not (caf or tob)")
+spec("E46a", "sr X 46 - severe-range BP", "not sr")
+spec("E46b", "sr I 46 - severe-range BP", "sr")
+spec("E49", "S I 49 - Systolic BP ≥140 mmHg\nD I 49 - diastolic BP ≥90 mmHg\ntwo I 49 - on two occasions", "(S or D) and two", "S or (D and two)")
+spec("E50a", "S I 50 - Systolic ≥160 mmHg\nD I 50 - diastolic ≥110 mmHg", "S or D")
+spec("E50b", "sr I 50 - Severe-range BP\none I 50 - single measurement", "sr and one")
+spec("E60", "bp I 60 tb diagnosed before pregnancy\nb20 I 60 tc before 20 weeks' gestation\nper I 60 t persisting >12 weeks postpartum", "(bp or b20) and per", "bp or (b20 and per)")
+spec("E63", "S I 63 - ≥140\nD I 63 - /90 mmHg\nbp I 63 tb before pregnancy\nb20 I 63 tc <20 weeks\nwc X 65 - elevated in clinic\nhm X 65 - normal on home monitoring",
+     "(S or D) and (bp or b20) and not (wc and hm)", "(S and D) and (bp or b20) and not (wc and hm)")
+spec("E76", "ht I 76 - New-onset hypertension\nw20 I 76 tc after 20 weeks' gestation\npu X 76 - proteinuria\need X 76 - signs of end-organ dysfunction\nres I 76 t normalization of BP by 12 weeks postpartum", "ht and w20 and not (pu or eed) and res")
+spec("E79", "S I 79 - ≥140\nD I 79 - /90 mmHg\ntwo I 79 t on two occasions ≥4 hours apart\nw20 I 80 tc after 20 weeks' gestation\nr X 81 - ratio <0.3\nu X 81 - <300 mg in 24-hour collection\nsev X 82 - features of severe disease\nres I 83 t Resolution by 12 weeks postpartum",
+     "((S or D) and two) and w20 and (not r or not u) and not sev and res", "((S and D) and two) and w20 and (not r or not u) and not sev and res",
+     "((S or D) and two) or w20 or (not r or not u) or not sev or res", "((S and D) and two) or w20 or (not r or not u) or not sev or res")
+spec("E83b", "gh I 75 i GESTATIONAL HYPERTENSION\nper I 83 ti persistent beyond 12 weeks", "gh and per")
+spec("E93", "ht I 93 - New-onset hypertension\nw20 I 93 tc after 20 weeks\npu I 93 - proteinuria\nsev X 93 - criteria for severe disease", "ht and w20 and pu and not sev")
+E95 = "(S {0} D) and two and w20 and (r or u or (dip and nq)) and not (S2 {1} D2) and not plt and not ren and not (ast {2} alt) and not ed and not (ha or vis or ruq)"
+spec("E95", """S I 98 - ≥140
+D I 98 - /90 mmHg
+two I 98 t on two occasions at least 4 hours apart
+w20 I 98 tc after 20 weeks' gestation
+r I 101 - ratio ≥0.3
+u I 102 - 24-hour urine protein ≥300 mg
+dip I 103 - dipstick 2+ or greater
+nq P 103 - quantitative methods unavailable
+S2 X 106 - ≥160
+D2 X 106 - /110 mmHg
+plt X 107 - platelets ≥100,000/μL
+ren X 108 - creatinine <1.1 mg/dL
+ast X 109 - AST
+alt X 109 - ALT <2× upper limit normal
+ed X 110 - pulmonary edema
+ha X 111 - severe headache
+vis X 111 - visual disturbances
+ruq X 111 - RUQ pain""", *[E95.format(a, b, c) for a in ("or", "and") for b in ("or", "and") for c in ("or", "and")])
+spec("E113", """ht I 113 - hypertension is present
+eed I 113 - end-organ dysfunction
+plt I 113 - thrombocytopenia
+ren I 113 - renal insufficiency
+liv I 113 - elevated liver enzymes
+ed I 113 - pulmonary edema
+neu I 113 - neurologic symptoms
+pu X 113 - WITHOUT proteinuria""", "ht and eed and not pu", "ht and (plt or ren or liv or ed or neu) and not pu")
+spec("E121", "pe I 121 - Preeclampsia\nsev I 121 - criterion indicating severe disease\nmat I 121 - significant maternal risk", "pe and (sev or mat)")
+E123 = []
+for q in ("((S or D) and two and rest)", "(S or (D and two and rest))"):
+    for own in (True, False):
+        for m in ("or", "and"):
+            for s in ("(new and per and (cer or vis))", "(new and per and (ha or sco or cb or ams or clo))"):
+                b = f"{q} or (pers and tx)" if own else f"({q} and pers and tx)"
+                E123.append(f"{b} or plt or (ldh {m} sch {m} bil) or trans or (pain and unr) or (hem or rup) or (cr or dbl) or olig or ed or {s} or str or pres")
+spec("E123", """S I 126 - Systolic BP ≥160 mmHg
+D I 126 - diastolic BP ≥110 mmHg
+two I 126 t on two occasions at least 15 minutes apart
+rest I 126 - while at rest
+pers I 128 t Persistent
+tx E 128 - antihypertensive therapy
+plt I 131 - Platelets <100,000/μL
+ldh I 132 - elevated LDH
+sch I 132 - schistocytes on blood smear
+bil I 132 - elevated indirect bilirubin
+trans I 135 - transaminases >2× upper limit of normal
+pain I 136 t Severe persistent right upper quadrant or epigastric pain
+unr I 136 - unresponsive to medication
+hem I 137 - Subcapsular liver hematoma
+rup I 137 - rupture
+cr I 140 - creatinine >1.1 mg/dL
+dbl I 140 - doubling of baseline serum creatinine
+olig I 141 - Oliguria <500 mL in 24 hours
+ed I 144 - Pulmonary edema
+new I 147 - New-onset
+per I 147 t persistent
+cer I 147 - cerebral
+vis I 147 - visual symptoms
+ha I 147 - severe headache
+sco I 147 - visual scotomata
+cb I 147 - cortical blindness
+ams I 147 - altered mental status
+clo I 147 - hyperreflexia with clonus
+str I 148 - Stroke
+pres I 149 - (PRES)""", *E123)
+spec("E127", "sbp I 125 - Severe Blood Pressure", "sbp")
+spec("E131b", "dec I 131 t progressive decline", "dec")
+spec("E157", "h I 157 - Hemolysis\ne I 157 - Elevated Liver enzymes\np I 157 - Low Platelets", "h and e and p")
+spec("E159", "ldh I 160 - LDH ≥600 IU/L\nsch I 160 - schistocytes on peripheral smear\nbil I 160 - indirect bilirubin >1.2 mg/dL\nast I 161 - AST\nalt I 161 - ALT >2× upper limit of normal\nplt I 162 - Platelet count <100,000/μL", "(ldh or sch or bil) and (ast or alt) and plt")
+spec("E171", "hellp I 156 - HELLP SYNDROME\nplt I 171 - ≤50,000/μL\nast I 171 - AST\nalt I 171 - ALT >70 IU/L\nldh I 171 - LDH >600 IU/L",
+     "hellp and (plt and (ast or alt) and ldh)", "hellp and (plt and (ast and alt) and ldh)", "hellp and (plt or (ast or alt) or ldh)", "hellp and (plt or (ast and alt) or ldh)")
+spec("E172", "hellp I 156 - HELLP SYNDROME\nplt I 172 - 50,000-100,000/μL", "hellp and plt")
+spec("E173", "hellp I 156 - HELLP SYNDROME\nplt I 173 - 100,000-150,000/μL", "hellp and plt")
+spec("E181", "new I 181 - New-onset\nsz I 181 - grand mal seizures\ncoma I 181 - coma\npe I 181 - preeclampsia\noth X 181 - cannot be attributed to other causes",
+     "new and (sz or coma) and pe and not oth", "((new and sz) or coma) and pe and not oth")
+spec("E183", "sz I 184 - Generalized tonic-clonic seizures\npe I 185 - setting of preeclampsia\noth X 186 - No other identifiable cause\nepi X 186 - epilepsy\nmet X 186 - metabolic disorder\nic X 186 - intracranial pathology",
+     "sz and pe and not oth", "sz and pe and not (epi or met or ic)", "sz or pe or not oth", "sz or pe or not (epi or met or ic)")
+spec("E199", "pe I 199 - Development of preeclampsia\nch I 199 - chronic hypertension", "pe and ch")
+E201 = "ch and ((r and w20 and not base) or ((sud and wc) {0} esc) or {1})"
+spec("E201", """ch I 201 - chronic hypertension
+r I 204 - ratio ≥0.3
+w20 I 203 tc after 20 weeks
+base X 204 tc none was present before 20 weeks
+sud I 209 t Sudden increase in BP
+wc I 209 t previously well-controlled
+esc I 210 - escalating antihypertensive therapy
+any I 215 - Any severe feature as defined above
+plt I 215 - thrombocytopenia
+liv I 215 - elevated liver enzymes
+ren I 215 - renal insufficiency
+ed I 215 - pulmonary edema
+neu I 215 - neurologic symptoms""", *[E201.format(m, s) for m in ("or", "and") for s in ("any", "(plt or liv or ren or ed or neu)")])
+spec("E223", "sip I 198 - SUPERIMPOSED PREECLAMPSIA", "sip")
+for i in range(229, 237): spec(f"E{i}", "ev I 227 tp evaluating suspected HDP\nj J 227 - consider", "ev and j")
+spec("E244", "pt I 244 - pregnant patients", "pt")
+E248 = "hpe or mult or (chp or ch20) or (dm and not gdm) or {0} or {1}"
+spec("E248", """hpe I 250 - History of preeclampsia
+mult I 255 - Multifetal gestation
+chp I 260 t Pre-existing
+ch20 I 261 tc diagnosed <20 weeks
+dm I 265 b Pregestational diabetes mellitus (Type 1 or Type 2)
+gdm X 266 c gestational diabetes diagnosed in current pregnancy
+ckd I 270 - Chronic kidney disease
+cr I 271 - creatinine >1.1 mg/dL
+ren I 271 - known renal disease
+ai I 275 - Autoimmune disease
+sle I 276 - (SLE)
+aps I 277 - (APS)""", *[E248.format(k, a) for k in ("ckd", "(cr or ren)") for a in ("ai", "(sle or aps)")])
+spec("E280", "n P 280 - ≥2", "n")
+spec("E282", "np I 282 - Nulliparity - First pregnancy", "np")
+spec("E286", "pre I 287 tb Pre-pregnancy\nft I 287 tc first-trimester BMI ≥30 kg/m²", "pre or ft")
+spec("E291", "fh I 292 - Mother or sister", "fh")
+spec("E296", "age I 297 t ≥35 years at delivery", "age")
+spec("E300", "lbw I 301 b Low birth weight infant (<5th percentile)\nsga I 302 b (SGA) infant\nsb I 303 b Stillbirth\nab I 303 b placental abruption", "lbw or sga or (sb or ab)", "lbw and sga and (sb or ab)")
+spec("E306", "ipi I 307 tb >10 years since last pregnancy", "ipi")
+spec("E310", "ivf I 310 - (IVF) conception", "ivf")
+spec("E314", "blk I 314 - Black race\nses I 314 - socioeconomic disadvantage", "blk or ses")
+spec("E317", "blk I 314 i Black race\nses I 314 i socioeconomic disadvantage\nj J 317 - Consider", "(blk or ses) and j")
+spec("E334b", "lab I 334 tp onset of labor\ncs I 334 tp time of scheduled cesarean", "lab or cs")
+spec("E344", "q I 344 - qualifying patients", "q")
+E350 = "(al or hs) {0} (pud and bl) {0} {1}"
+spec("E350", """al X 350 - aspirin allergy
+hs X 350 - hypersensitivity
+pud X 351 - Active peptic ulcer disease
+bl X 351 t recent bleeding
+bd X 352 - Bleeding disorder
+hemo X 352 - hemophilia
+tcp X 352 - severe thrombocytopenia""", *[E350.format(m, s) for m in ("or", "and") for s in ("bd", "(hemo or tcp)")])
+spec("E353", "th X 353 - therapeutic-dose\nhep X 353 - heparin\nwar X 353 - warfarin", "th and (hep or war)", "(th and hep) or war")
+spec("E356", "n I 356 - ≥3 moderate risk factors\nj J 356 - consideration", "n and j")
+spec("E357", "dec I 357 - decline aspirin", "dec")
+spec("E358b", "w20 X 358 tp after 20 weeks", "w20")
+spec("E362", "rou X 362 - Routine Clinical Use", "rou")
+spec("E365", "low I 365 - (<0.4 MoM)", "low")
+spec("E366", "low I 366 tc Low first-trimester levels", "low")
+spec("E371", "wk I 371 tp at 11-14 weeks\npi I 371 - Elevated pulsatility index\nno I 371 - bilateral notching", "wk and (pi or no)")
+spec("E375", "sy I 375 - symptomatic patients\nwk I 375 tp 23-35 weeks", "sy and wk")
+spec("E376", "r I 376 - Ratio <38", "r")
+spec("E377", "r I 377 - Ratio ≥38", "r")
+spec("E378", "hos I 378 - hospitalized patients", "hos")
+for n in ("E381a", "E381b"): spec(n, "rs X 381 - research settings\nasa X 381 - for determining aspirin initiation", "not rs and asa")
+for n in A: C.setdefault(n, ([], []))
+
+# ---- 3. Truth cases: id, anchor, the findings that are true (all others false), expected value per reading (hand-written).
+B95 = "S D two w20 "
+TRUTH = [x.split("|") for x in f"""
+C1a|E13|ht w20|T
+C1b|E13|ht w20 eed|F
+C2|E14|ht pu|FT
+C3|E16|h|FT
+C4a|E45|tob|F
+C4b|E45||T
+C5a|E46a|sr|F
+C5b|E46a||T
+C6a|E49|S|FT
+C6b|E49|D|FF
+C6c|E49|D two|TT
+C6d|E49|two|FF
+C7a|E50a||F
+C7b|E50a|S|T
+C7c|E50a|D|T
+C7d|E50a|S D|T
+C8a|E60|bp|FT
+C8b|E60|b20|FF
+C8c|E60|b20 per|TT
+C9a|E63|S bp|TF
+C9b|E63|S D bp|TT
+C9c|E63|S D bp wc hm|FF
+C9d|E63|S D bp wc|TT
+C10|E76|ht w20|F
+C10b|E76|ht w20 res|T
+C11a|E79|S two w20 res|TFTT
+C11b|E79|S D two w20 res|TTTT
+C11c|E79|S D two w20 res sev|FFTT
+C11d|E79|S D two w20 res r u|FFTT
+C11e|E79|S D two w20 res r|TTTT
+C12a|E95|{B95}dip|FFFFFFFF
+C12b|E95|{B95}dip nq|TTTTTTTT
+C13|E95|{B95}r S2|FFTTFFTT
+C14|E95|{B95}r ast|FTFTFTFT
+C15|E95|S two w20 r|TTTTFFFF
+C15b|E95|{B95}r vis|FFFFFFFF
+C16a|E113|ht eed plt|TT
+C16b|E113|ht eed plt pu|FF
+C16c|E113|ht eed|TF
+C17|E121|sev|F
+C17b|E121|pe mat|T
+C18a|E123|S|FFFFFFFFTTTTFFFF
+C18b|E123|D|FFFFFFFFFFFFFFFF
+C18c|E123|D two rest pers tx|TTTTTTTTTTTTTTTT
+C18d|E123|D two rest|TTTTFFFFTTTTFFFF
+C19|E123|sch|TTFFTTFFTTFFTTFF
+C20|E123|pers tx|TTTTFFFFTTTTFFFF
+C21|E123|new per vis|TFTFTFTFTFTFTFTF
+C21b|E123|new vis cb|FFFFFFFFFFFFFFFF
+C22a|E123|ed|TTTTTTTTTTTTTTTT
+C22b|E123||FFFFFFFFFFFFFFFF
+C22c|E123|pain|FFFFFFFFFFFFFFFF
+C23a|E159|ldh plt|F
+C23b|E159|sch alt plt|T
+C23c|E159|ldh sch bil ast alt|F
+C24a|E171|hellp plt|FFTT
+C24b|E171|hellp plt ast ldh|TFTT
+C24c|E171|plt ast alt ldh|FFFF
+C24d|E173|plt|F
+C25a|E181|coma pe|FT
+C25b|E181|new coma pe|TT
+C25c|E181|new sz pe oth|FF
+C26|E183|sz pe oth|FTTT
+C27|E201|ch sud wc|TTFF
+C27b|E201|ch sud wc esc|TTTT
+C28a|E201|ch r w20 base|FFFF
+C28b|E201|r w20 sud wc esc any plt|FFFF
+C28c|E201|ch r w20|TTTT
+C29|E201|ch any|TFTF
+C30a|E248|gdm|FFFF
+C30b|E248|dm|TTTT
+C30c|E248|cr|FFTT
+C30d|E248|aps|FTFT
+C30e|E248||FFFF
+C31|E300|sga|TF
+C32a|E317|ses j|T
+C32b|E317|ses|F
+C33a|E350|pud|FFFF
+C33b|E350|al|TTFF
+C33c|E350|bd hemo|TTFF
+C33d|E350|bd|TFFF
+C34a|E353|war|FT
+C34b|E353|hep|FF
+C34c|E353|th war|TT
+C35a|E371|wk no|T
+C35b|E371|no|F
+C36a|E381a|rs asa|F
+C36b|E381a|asa|T
+C36c|E381b|rs asa|F
+C36d|E381b|asa|T
+C37a|E375|sy|F
+C37b|E334b|lab|T
+C37c|E356|n|F
+""".strip().split("\n")]
+
+# ---- 4. Numeric boundaries: anchor, condition key, value, does the value lie in the range the condition states.
+NUM = [x.split("|") for x in """
+E49|S|139|F
+E49|S|140|T
+E49|D|89|F
+E49|D|90|T
+E50a|S|159|F
+E50a|S|160|T
+E50a|D|109|F
+E50a|D|110|T
+E63|S|140|T
+E63|D|90|T
+E63|b20|20|F
+E63|b20|19|T
+E60|per|12|F
+E60|per|13|T
+E79|S|139|F
+E79|S|140|T
+E79|D|90|T
+E79|two|3|F
+E79|two|4|T
+E79|r|0.3|F
+E79|r|0.29|T
+E79|u|300|F
+E79|u|299|T
+E95|S|140|T
+E95|D|89|F
+E95|two|4|T
+E95|two|3|F
+E95|r|0.3|T
+E95|r|0.29|F
+E95|u|300|T
+E95|u|299|F
+E95|S2|160|T
+E95|S2|159|F
+E95|D2|110|T
+E95|D2|109|F
+E95|plt|100000|T
+E95|plt|99999|F
+E95|ren|1.1|F
+E95|ren|1.0|T
+E95|ast|2|F
+E95|alt|2|F
+E123|S|160|T
+E123|S|159|F
+E123|D|110|T
+E123|two|14|F
+E123|two|15|T
+E123|plt|100000|F
+E123|plt|99999|T
+E123|trans|2|F
+E123|trans|2.1|T
+E123|cr|1.1|F
+E123|cr|1.2|T
+E123|olig|500|F
+E123|olig|499|T
+E159|ldh|600|T
+E159|ldh|599|F
+E159|bil|1.2|F
+E159|bil|1.3|T
+E159|ast|2|F
+E159|alt|2|F
+E159|plt|100000|F
+E171|plt|50000|T
+E171|plt|50001|F
+E171|ast|70|F
+E171|alt|71|T
+E171|ldh|600|F
+E171|ldh|601|T
+E172|plt|75000|T
+E172|plt|49999|F
+E172|plt|100001|F
+E173|plt|125000|T
+E173|plt|99999|F
+E173|plt|150001|F
+E201|r|0.3|T
+E201|r|0.29|F
+E248|ch20|20|F
+E248|cr|1.1|F
+E248|cr|1.2|T
+E280|n|1|F
+E280|n|2|T
+E280|n|3|T
+E286|pre|29.9|F
+E286|pre|30|T
+E286|ft|30|T
+E296|age|34|F
+E296|age|35|T
+E300|lbw|5|F
+E300|lbw|4|T
+E306|ipi|10|F
+E306|ipi|11|T
+E356|n|2|F
+E356|n|3|T
+E365|low|0.4|F
+E365|low|0.39|T
+E371|wk|10|F
+E371|wk|11|T
+E371|wk|14|T
+E371|wk|15|F
+E375|wk|22|F
+E375|wk|23|T
+E375|wk|35|T
+E375|wk|36|F
+E376|r|38|F
+E376|r|37|T
+E377|r|38|T
+E377|r|37|F
+""".strip().split("\n")]
+# Units and time anchors each condition text must state (anchor, key, words).
+UNIT = [x.split("|") for x in """
+E49|S|mmHg
+E49|D|mmHg
+E50a|S|mmHg
+E50a|D|mmHg
+E63|S|mmHg
+E79|two|two occasions ≥4 hours apart
+E79|u|24-hour
+E79|u|mg
+E95|two|two occasions at least 4 hours apart
+E95|u|24-hour
+E95|u|mg
+E95|plt|/μL
+E95|ren|mg/dL
+E95|ast|upper limit normal
+E123|two|two occasions at least 15 minutes apart
+E123|cr|mg/dL
+E123|dbl|baseline
+E123|olig|mL in 24 hours
+E123|plt|/μL
+E159|ldh|IU/L
+E159|bil|mg/dL
+E159|plt|/μL
+E171|ast|IU/L
+E171|alt|IU/L
+E171|ldh|IU/L
+E171|plt|/μL
+E172|plt|/μL
+E173|plt|/μL
+E286|pre|kg/m²
+E286|ft|kg/m²
+E365|low|MoM
+E13|w20|after 20 weeks
+E14|w20|after 20 weeks
+E76|w20|after 20 weeks
+E93|w20|after 20 weeks
+E79|w20|after 20 weeks
+E95|w20|after 20 weeks
+E201|w20|after 20 weeks
+E358b|w20|after 20 weeks
+E201|base|before 20 weeks
+E60|bp|before pregnancy
+E60|b20|before 20 weeks
+E60|per|weeks postpartum
+E63|bp|before pregnancy
+E63|b20|weeks
+E76|res|by 12 weeks postpartum
+E79|res|by 12 weeks postpartum
+E83b|per|beyond 12 weeks postpartum
+E45|caf|within 30 minutes before the measurement
+E45|tob|within 30 minutes before the measurement
+E286|pre|pre-pregnancy
+E286|ft|first trimester
+E296|age|at delivery
+E306|ipi|since last pregnancy
+E334b|lab|onset of labor
+E334b|cs|scheduled cesarean
+E371|wk|weeks
+E375|wk|weeks
+""".strip().split("\n")]
+# Action timing: exactly these records, with exactly these words.
+TIMING = dict(x.split("|") for x in """
+E46a|at least 4 hours apart
+E46b|within minutes
+E127|two readings minutes apart
+E244|at the first prenatal visit (ideally 8-12 weeks' gestation)
+E332|once daily
+E333a|After 12 weeks' gestation
+E333b|optimally before 16 weeks
+E334a|until delivery
+E336|at consistent time daily
+E342|by end of first trimester
+E345a|daily
+E345b|daily
+E347|at each prenatal visit
+""".strip().split("\n"))
+# Words each statement must keep (quantities of the action, qualifiers, action identity) and must not contain.
+KEEP = [x.split("|") for x in """
+E38|≥80% of upper arm circumference|
+E39|automated devices validated for pregnancy and preeclampsia|mercury
+E40a|equipment: mercury|
+E40b|equipment: aneroid devices calibrated within past 6 months|
+E43|seated after a 10-minute rest|
+E44|back supported, feet flat on floor, arm at heart level|
+E45|no caffeine or tobacco use for 30 minutes prior|
+E46a|two measurements at least 4 hours apart for diagnosis|
+E46b|can be confirmed within minutes|
+E47|phase V (disappearance of sound) for the diastolic|
+E50b|sufficient for treatment initiation|
+E63|not include "white coat hypertension"|
+E63|primary (essential) or secondary|
+E95|only if quantitative methods unavailable|
+E113|WITH severe features|
+E123|any one constitutes|
+E127|can be confirmed with two readings minutes apart to expedite treatment|
+E131b|concerning even if the count is >100,000|severe feature
+E159|all three required|
+E171|Class 1 (severe)|
+E172|Class 2 (moderate)|
+E173|Class 3 (mild)|
+E223|also code the underlying chronic hypertension with the O10.xx series|
+E244|comprehensive risk assessment for preeclampsia|
+E248|qualifies for aspirin prophylaxis|
+E280|≥2 required for aspirin prophylaxis|qualif
+E317|even with this single moderate risk factor alone|
+E332|81 mg once daily|
+E333a|initiate aspirin after 12 weeks|16 weeks
+E333b|optimally before 16 weeks|
+E334a|continue aspirin until delivery|
+E334b|typically stopped|must
+E335a|enteric-coated formulation acceptable|uncoated
+E335b|uncoated formulation acceptable|enteric
+E336|patient counseling|
+E342|complete risk assessment|
+E343|document risk factors|
+E344|counsel qualifying patients on benefits and minimal risks|
+E345a|prescribe aspirin 81 mg daily|
+E345b|recommend over-the-counter aspirin 81 mg daily|
+E346|document aspirin initiation in the medication list and problem list|
+E347|verify compliance|
+E350|contraindicated with|absolute
+E353|relative contraindication|
+E353|therapeutic-dose heparin or warfarin|
+E356|strong consideration|
+E357|discussion documented|
+E358a|not substitutes|
+E358b|non-aspirin nsaids are contraindicated after 20 weeks|
+E362|not currently recommended for routine clinical use|
+E365|associated with increased preeclampsia risk|
+E366|predictive of early-onset preeclampsia|
+E371|suggests abnormal placentation|
+E375|short-term prediction|
+E376|unlikely in next 1 week|
+E377|increased risk of preeclampsia|
+E378|currently used for risk stratification in hospitalized patients, not for screening|recommended
+E381a|screening with biomarkers is not recommended outside research settings|
+E381b|screening with uterine artery doppler is not recommended outside research settings|
+E381c|clinical risk factors remain the standard approach|
+""".strip().split("\n")]
+
+# ---- 5. Exact memberships.
+MFS = "E282 E286 E291 E296 E300 E306 E310 E314"
+DDX = "E229 E230 E231 E232 E233 E234 E235 E236"
+PAT = {
+ "repeated-assessment": W("E46a E46b E127 E347"),
+ "other": W("E38 E39 E40a E40b E43 E44 E45 E47"),
+ "provider-judgment": W(DDX + " E317 E356"),
+ "required-prerequisites": W("E45 E95 E280"),
+ "completion-of-earlier-actions": W("E123"),
+ "alternative-recommendations": W("E40a E40b E335a E335b E345a E345b"),
+ "mixed-evidence-scope": W("E60 E63 E248 E286"),
+ "multiple-indications": W("E14 E15 E49 E50a E60 E63 E95 E121 E123 E159 E181 E201 E248 E286 E300 E314 E317 E334b E371"),
+ "conjunctions-alternatives": W("E13 E14 E15 E17 E18 E45 E49 E50b E60 E63 E76 E79 E83b E93 E95 E113 E121 E123 E157 E159 E171 E172 E173 E181 E199 E201 E248 E317 E350 E353 E356 E371 E375 E381a E381b " + DDX),
+ "exclusions-contraindications": W("E13 E46a E63 E76 E79 E93 E95 E113 E181 E183 E201 E248 E350 E353 E358b E362 E381a E381b"),
+ "dependent-decisions": W("E13 E14 E17 E18 E46a E46b E50b E60 E76 E79 E83b E93 E113 E121 E171 E172 E173 E181 E183 E199 E201 E223 E248 E280 E317 E344 E356"),
+ "temporal-conditions": W("E13 E14 E45 E46a E46b E60 E63 E76 E79 E83b E93 E95 E123 E127 E131b E201 E244 E248 E286 E296 E306 E332 E333a E333b E334a E334b E336 E342 E345a E345b E347 E350 E358b E366 E371 E375 " + DDX),
+ "shared-evidence": set(), "conditional-follow-up": set(), "conflicting-recommendations": set(), "missing-source-information": set(),
+}
+RDP = {"multiple-indications": W("E16 E79 E113 E171 E183"), "conjunctions-alternatives": W("E16 E183 E300")}
+P2 = lambda s: [tuple(x.split(">")) for x in s.split()]
+REL = {
+ "refines": P2("E63>E60 E76>E13 E79>E76 E83b>E60 E95>E93 E121>E113 E123>E15 E127>E46b E157>E16 E159>E157 E181>E17 E183>E181 E199>E18 E201>E199 E333b>E333a E334b>E334a E342>E244 E345a>E332 E345b>E332 E381a>E362"),
+ "alternative-to": P2("E40b>E40a E335b>E335a E345b>E345a"),
+ "exception-to": P2("E46b>E46a E317>E280 E350>E332 E353>E332"),
+ "depends-on": P2("E13>E49 E14>E49 E60>E49 E76>E49 E93>E49 E113>E49 E46a>E50a E46b>E50a E50b>E50a E17>E14 E18>E14 E121>E14 E181>E14 E183>E14 E199>E14 "
+                  "E18>E60 E18>E63 E199>E60 E199>E63 E201>E60 E201>E63 E248>E60 E248>E63 E79>E123 E93>E123 E121>E123 E201>E123 E201>E15 E83b>E13 E83b>E76 E83b>E79 "
+                  "E171>E16 E171>E157 E171>E159 E172>E16 E172>E157 E172>E159 E173>E16 E173>E157 E173>E159 E223>E18 E223>E199 E223>E201 E317>E314 E344>E248 E344>E280 "
+                  + " ".join(f"{a}>{m}" for a in ("E280", "E356") for m in MFS.split())),
+ "restates": [], "follows": [], "shares-evidence-with": [], "conflicts-with": [], "about": [],
+}
+GROUPS = [W(x) for x in ("E13 E14 E15 E16 E17 E18", "E38 E39 E40a E40b", "E43 E44 E45 E46a E46b E47", "E50a E50b", "E79 E83b", "E123 E127 E131b", "E171 E172 E173", DDX,
+                         "E280 E317 " + MFS, "E332 E333a E333b E334a E334b E335a E335b E336", "E342 E343 E344 E345a E345b E346 E347", "E350 E353", "E356 E357 E358a E358b", "E365 E366",
+                         "E375 E376 E377 E378", "E381a E381b")]
+SHARED = {6: [(156, "HELLP SYNDROME")], 7: [(227, "When evaluating suspected HDP"), (227, "consider")], 15: [(381, "outside research settings"), (381, "for determining aspirin initiation")]}
+AMB = sorted(tuple(x.split(":")) for x in """E14:qualifier-scope:S E16:enumeration:S E49:qualifier-scope:S E60:qualifier-scope:S E63:connective:S E79:enumeration:S E95:connective:S
+ E113:reference:S E123:qualifier-scope:S E171:enumeration:S E181:qualifier-scope:S E183:enumeration:S E201:enumeration:S E248:reference:S E300:enumeration:S E350:enumeration:S E353:qualifier-scope:S
+ E39:reference:N E40a:reference:N E40a:qualifier-scope:N E40b:reference:N E127:reference:N E172:reference:N E173:reference:N E280:reference:N E356:reference:N E344:reference:N E334b:modality:N E378:modality:N""".split())
+INTERP = W("E50a E280 " + MFS)
+MSRC = {**{f"E{i}": 12 for i in range(13, 19)}, **{n: 37 for n in ("E38", "E39", "E40a", "E40b")}, "E50a": 49, "E171": 170, "E172": 170, "E173": 170,
+        **{f"E{i}": 227 for i in range(229, 237)}, **{n: 246 for n in ["E280"] + MFS.split()}, "E350": 349}
+COV = """1-4 title-metadata;5-11 background;12-19;20-28 terminology-reference;29-51;52-56 terminology-reference;57-66;67-72 terminology-reference;73-74 background;75-83;84-86 background;
+87-91 terminology-reference;92-114;115-119 terminology-reference;120-150;151-155 terminology-reference;156-163;164-169 background;170-174;175-179 terminology-reference;180-187;188-192 background;
+193-197 terminology-reference;198-216;217-218 background;219-222 terminology-reference;223-224;225-237;238-321;322-330 rationale-evidence;331-337;338-340 terminology-reference;341-359;360-382"""
+COV = [((int(x.split()[0].split("-")[0]), int(x.split()[0].split("-")[1])), (x.split() + [None])[1]) for x in COV.replace("\n", "").split(";")]
+# Directive words found by scanning every excluded line; each hit was read and is not a directive.
+DIRECTIVE = re.compile(r"\b(should|must|recommend\w*|consider|avoid|contraindicat\w*|do not|requir\w*|ensure|also code|prescribe|obtain|monitor\w*|initiated?|treatment|may|can)\b", re.I)
+EXCL_HITS = {8: "complications that can arise", 10: "narrates the three interventions that improved outcomes", 166: "timing frequencies", 189: "timing frequency"}
+# Analyzed text lines outside every record's citation: headings/labels, or read and not a requirement.
+UNMAPPED = W("29 30 31 238 239 240 12 33 35 37 42 57 59 75 92 120 156 170 180 198 225 227 242 246 320 331 341 349 355 360 364 370 374") | W("278 318 367 368 372 379")
+
+# ---- 6. Cross-part ledger: id, source lines, anchor, relation, target part, target lines (the gate is the target part).
+LEDGER = [x.split("|") for x in """
+01|223|E223|refines|K1b.7e|1484
+02|83|E83b|refines|K1b.7d|1210 and 1274
+03|44|E44|refines|K1b.7b|416
+04|101–103|E95|refines|K1b.7b|463, 469 and 474–475
+05|123–149|E123|refines|K1b.7b|430–444
+06|159–162|E159|refines|K1b.7b|450 and 507
+07|60|E60|depends-on|K1b.7b|395–398
+08|76|E76|depends-on|K1b.7b|400–404, 485–488 and 516–520
+09|93|E93|depends-on|K1b.7b|400–404, 490–493 and 516–520
+10|121|E121|depends-on|K1b.7b|406–410, 495–498 and 522–527
+11|50|E50a|depends-on|K1b.7c|570–575 and 668–673
+12|50|E50b|conflicts-with|K1b.7c|668 and 673
+13|60|E60|depends-on|K1b.7c|565–568 and 816
+14|76|E76|depends-on|K1b.7c|560 and 815
+15|93|E93|depends-on|K1b.7c|561, 811 and 817
+16|121|E121|depends-on|K1b.7c|806
+17|157|E157|depends-on|K1b.7c|808
+18|181|E181|depends-on|K1b.7c|807 and 981–982
+19|76|E76|depends-on|K1b.7d|992–996
+20|93|E93|depends-on|K1b.7d|998–1002
+21|121|E121|depends-on|K1b.7d|1004–1009 and 1013–1014
+22|157|E157|depends-on|K1b.7d|1069–1072
+23|181|E181|depends-on|K1b.7d|1074–1079
+24|50|E50a|depends-on|K1b.7d|1125
+25|332|E332|refines|K1b.7d|1398–1399
+26|248–250|E248|refines|K1b.7d|1400
+27|244|E244|refines|K1b.7e|1664
+28|248–280|E280|refines|K1b.7e|1664
+29|50|E50a|depends-on|K1b.7e|1666
+""".strip().split("\n")]
+
+ROLE = {"I": "indication", "P": "prerequisite", "X": "exclusion", "E": "earlier-action", "J": "judgment"}
+SCOPE = {"c": "current-episode", "b": "before-current-episode", "p": "point-of-care"}
+
+def table(text, word):
+    m = re.search(r"^## [^\n]*" + word + r"[^\n]*\n(.*?)(?=^## |\Z)", text, re.S | re.M)
+    rows = [[c.strip() for c in l.strip().strip("|").split("|")] for l in (m.group(1) if m else "").split("\n") if l.startswith("|")]
+    return rows[2:] if len(rows) >= 2 else None
+
+def holds(text, value):
+    """Does value lie in the range the condition text states? None when the text states no comparator."""
+    t = text.replace(",", "").split("(of '")[0]
+    m = re.search(r"at least (\d+) (?:hours|minutes)", t)
+    if m: return value >= float(m.group(1))
+    m = re.search(r"([≥≤<>])\s*(\d+(?:\.\d+)?)", t)
+    if m:
+        x = float(m.group(2)); return {"≥": value >= x, "≤": value <= x, "<": value < x, ">": value > x}[m.group(1)]
+    m = re.search(r"\b(\d+)-(\d+)(?=\s*(?:weeks|/μL))", t)
+    return float(m.group(1)) <= value <= float(m.group(2)) if m else None
+
+def verify(doc, art=ART):
+    """Every violated expectation as (code, message)."""
+    F = []
+    def fail(code, msg): F.append((code, msg))
+    def skip(code, msg): pass  # used only by the weakening controls
+    recs = [r for r in doc["requirements"] if int(r["id"][-3:]) <= IDS or r["source"]["lines"][0] <= END]
+    # boundary
+    for r in recs:
+        ends = [r["source"]["lines"][1]] + [c["source"]["lines"][1] for c in r["conditions"]]
+        if int(r["id"][-3:]) > IDS or max(ends) > END: fail("BOUND", f"{r['id']} lies outside HDP-R001..R{IDS} or lines 1-{END}: {max(ends)}")
+    # locate
+    N, used = {}, set()
+    for n, (a, b, x, k, *_) in A.items():
+        hit = [r for r in recs if r["source"]["lines"] == [a, b] and r["source"]["excerpt"].startswith(x)]
+        want = 1 + max(v[3] for v in A.values() if v[:3] == (a, b, x))
+        if len(hit) != want: fail("LOCATE", f"{n} {a}-{b} '{x}': {len(hit)} records, expected {want}")
+        if k < len(hit): N[n] = hit[k]; used.add(id(hit[k]))
+    for r in recs:
+        if id(r) not in used: fail("EXTRA", f"{r['id']} {r['source']['lines']} matches no expected statement")
+    inv = {r["id"]: n for n, r in N.items()}
+    who = lambda s: " ".join(sorted(s))
+    def diff(code, what, want, got):
+        if want != got: fail(code, f"{what}: missing [{who(map(str, want - got))}] unexpected [{who(map(str, got - want))}]")
+    # excerpts, coverage, line mapping
+    for r in recs:
+        for c in [r["source"]] + [k["source"] for k in r["conditions"]]:
+            a, b = c["lines"]
+            if norm(c["excerpt"]) not in norm(" ".join(LINES[a - 1:b])): fail("EXCERPT", f"{r['id']}: '{c['excerpt'][:50]}' is not at {a}-{b}")
+    cov = [((s["lines"][0], s["lines"][1]), s.get("reason")) for s in doc["coverage"] if s["lines"][0] <= END]
+    if cov != COV: fail("COVER", f"coverage differs: missing {[c for c in COV if c not in cov]} unexpected {[c for c in cov if c not in COV]}")
+    exc = {i for (a, b), why in cov if why for i in range(a, b + 1)}
+    for i in sorted(exc):
+        hits = DIRECTIVE.findall(LINES[i - 1])
+        if hits and i not in EXCL_HITS: fail("DIRECTIVE", f"excluded line {i} holds unreviewed directive words {hits}: {LINES[i - 1][:70]}")
+    mapped = {i for r in recs for i in range(r["source"]["lines"][0], r["source"]["lines"][1] + 1)}
+    un = {str(i) for i in range(1, END + 1) if LINES[i - 1].strip() and i not in exc and i not in mapped}
+    diff("MAP", "analyzed lines without a record", UNMAPPED, un)
+    # record fields
+    for n, r in N.items():
+        a, b, x, k, sec, mod, cue = A[n]
+        if (r["modality"], r["modalityCue"]) != (mod, cue): fail("MODALITY", f"{n}@{a}: {r['modality']}/{r['modalityCue']}, expected {mod}/{cue}")
+        if r["section"]["line"] != sec: fail("SECTION", f"{n}@{a}: section line {r['section']['line']}, expected {sec}")
+        if (r["modalitySource"]["lines"][0] if "modalitySource" in r else None) != MSRC.get(n): fail("CUESOURCE", f"{n}@{a}: cue source differs from line {MSRC.get(n)}")
+        got = r["actionTiming"]["source"]["excerpt"] if "actionTiming" in r else None
+        if got != TIMING.get(n) or (got and r["actionTiming"]["text"] != got): fail("TIMING", f"{n}@{a}: action timing {got!r} stated as {r['actionTiming']['text'] if got else None!r}, expected {TIMING.get(n)!r}")
+    for n, w, no in KEEP:
+        s = N[n]["statement"].lower() if n in N else ""
+        if n in N and (w.lower() not in s or (no and no.lower() in s)): fail("STATEMENT", f"{n}: must keep '{w}'" + (f" and not say '{no}'" if no else ""))
+    # conditions: role, flags, provenance, citation; keyed by line and cited words
+    keyed = {}
+    for n, r in N.items():
+        want, _ = C[n]; got = r["conditions"]; m = {}
+        if len(want) != len(got): fail("CONDITION", f"{n}: {len(got)} conditions, expected {len(want)}")
+        for (key, role, ln, fl, w), c in zip(want, got):
+            m[c["id"]] = key
+            g = (c["role"], c["source"]["lines"][0], c["scope"], c["temporal"], c["provenance"])
+            e = (ROLE[role], ln, next((SCOPE[f] for f in fl if f in SCOPE), "unspecified"), "t" in fl, "interpretation" if "i" in fl else "explicit")
+            if g != e or w not in c["source"]["excerpt"]: fail("CONDITION", f"{n}.{key}: {g} '{c['source']['excerpt'][:40]}', expected {e} '{w}'")
+        keyed[n] = (m, {m[c["id"]]: c for c in got if c["id"] in m})
+    # logic: every reading in order, structure compared by the accepted oracle's parser; then absolute truth cases
+    trees = {}
+    for n, r in N.items():
+        m = keyed[n][0]; st = [a for a in r.get("ambiguities", []) if any(len(x) > 1 for x in a["readings"])]
+        rd = st[0]["readings"] if st else [{"logic": r["logic"]} if "logic" in r else ({"logic": r["conditions"][0]["id"]} if r["conditions"] else {})]
+        if any("absent" in x or "unconditional" in x for x in rd): fail("EXISTENCE", f"{n}: no absent or unconditional reading is stated by the source")
+        try: t = [O.rename(O.parse(x["logic"]), m) if "logic" in x else None for x in rd]
+        except O.OracleError as e: t = None; fail("LOGIC", f"{n}: {e}")
+        if t is None: continue
+        t = [x for x in t if x is not None]; trees[n] = t
+        want = [O.parse(x) for x in C[n][1]]
+        if t != want: fail("LOGIC", f"{n}: {len(t)} reading(s) differ from the {len(want)} expected, first at {next((i for i, (p, q) in enumerate(zip(t, want)) if p != q), 'count')}")
+    for cid, n, on, want in TRUTH:
+        if n not in trees: continue
+        env = {k: False for k in keyed[n][1]}; env.update({k: True for k in on.split()})
+        try: got = "".join("T" if O.evaluate(t, env) else "F" for t in trees[n])
+        except KeyError as e: got = f"unknown finding {e}"
+        if got != want: fail("TRUTH", f"{cid} {n} [{on}]: {got}, expected {want}")
+    # numbers, units, time anchors
+    for n, k, v, want in NUM:
+        c = keyed.get(n, ({}, {}))[1].get(k); got = holds(c["text"], float(v)) if c else None
+        if got is not (want == "T"): fail("NUMBER", f"{n}.{k} at {v}: {got}, expected {want == 'T'} ('{c['text'] if c else None}')")
+    for n, k, w in UNIT:
+        c = keyed.get(n, ({}, {}))[1].get(k)
+        if not c or w not in c["text"]: fail("UNIT", f"{n}.{k}: '{w}' not in '{c['text'] if c else None}'")
+    for n, r in N.items():  # every number stated by a record occurs in the text it cites
+        src = norm(" ".join([r["source"]["excerpt"]] + [c["source"]["excerpt"] for c in r["conditions"]] + [LINES[c["source"]["lines"][0] - 1] for c in r["conditions"]]))
+        for t in re.findall(r"[≥≤<>]?\d[\d,.]*\d|[≥≤<>]\d", r["statement"]):
+            if t not in src: fail("STATED", f"{n}: the statement says '{t}', the cited text does not")
+    # patterns, relations, groups, ambiguities, provenance
+    for p, want in PAT.items(): diff("PATTERN", p, want, {inv.get(r["id"], r["id"]) for r in recs if p in r["patterns"]})
+    for p in PAT: diff("READINGPATTERN", p, RDP.get(p, set()), {inv.get(r["id"], r["id"]) for r in recs if p in r.get("readingDependentPatterns", [])})
+    own = {r["id"] for r in recs}
+    for t, want in REL.items():
+        got = [(inv.get(r["id"], r["id"]), inv.get(x["target"], x["target"])) for r in recs for x in r["relations"] if x["type"] == t and x["target"] in own]
+        if len(got) != len(set(got)): fail("RELATION", f"{t}: duplicate edge")
+        diff("RELATION", t, set(want), set(got))
+    for r in recs:
+        for x in r["relations"]:
+            if x["target"] not in own: fail("CROSSPART", f"{r['id']} {x['type']} {x['target']}: relation to a later part")
+    gr = {}
+    for r in recs:
+        if "group" in r: gr.setdefault(r["group"], set()).add(inv.get(r["id"], r["id"]))
+    for i, want in enumerate(GROUPS):
+        gid = f"HDP-G{i + 1:02d}"; diff("GROUP", gid, want, gr.get(gid, set()))
+        sh = [(s["lines"][0], s["excerpt"]) for g in doc["groups"] if g["id"] == gid for s in g["shared"]]
+        if sh != SHARED.get(i, []): fail("GROUP", f"{gid} shared: {sh}, expected {SHARED.get(i, [])}")
+    amb = sorted((inv.get(r["id"], r["id"]), a["kind"], "S" if any(len(x) > 1 for x in a["readings"]) else "N") for r in recs for a in r.get("ambiguities", []))
+    if amb != AMB: fail("AMBIGUITY", f"missing {[x for x in AMB if x not in amb]} unexpected {[x for x in amb if x not in AMB]}")
+    diff("INTERPRETATION", "interpreted records", INTERP, {inv.get(r["id"], r["id"]) for r in recs if r["provenance"] == "interpretation"})
+    diff("OMISSION", "omission records", set(), {inv.get(r["id"], r["id"]) for r in recs if r["provenance"] == "unstated-clinical"})
+    # sequence: the numbered steps and the aspirin windows keep the source order; no step gates another
+    seq = "E342 E343 E344 E345a E345b E346 E347".split()
+    words = ["complete risk", "document risk", "counsel", "prescribe", "recommend", "document aspirin", "verify"]
+    for i, (n, w) in enumerate(zip(seq, words)):
+        if n in N and (not N[n]["statement"].lower().startswith(w) or not N[n]["source"]["excerpt"].startswith(f"{[1, 2, 3, 4, 4, 5, 6][i]}.")): fail("SEQUENCE", f"step {n} does not say '{w}'")
+    steps = {N[n]["id"] for n in seq if n in N}
+    for n in seq:
+        for x in N[n]["relations"] if n in N else []:
+            if x["target"] in steps and x["type"] in ("depends-on", "follows"): fail("SEQUENCE", f"{n} {x['type']} another step: the source states no such gate")
+    # ledger and earlier-part changes
+    rows = table(art, "Cross-part dependencies")
+    if rows is None: fail("LEDGER", "cross-part table missing")
+    else:
+        got = {r[0]: r for r in rows}
+        if len(got) != len(rows): fail("LEDGER", "duplicate row")
+        diff("LEDGER", "row ids", {f"XD-7a-{x[0]}" for x in LEDGER}, set(got))
+        for i, ln, n, rel, part, tl in LEDGER:
+            r = got.get(f"XD-7a-{i}")
+            if not r: continue
+            want = ["K1b.7a", "relation", ln, N[n]["id"] if n in N else "?", "—", "—", f"{part}, lines {tl}" if re.search(r"\D", tl) else f"{part}, line {tl}", rel]
+            if r[1:9] != want or r[11:14] != ["open", "—", "—"] or r[15] != part: fail("LEDGER", f"XD-7a-{i}: {r[1:9]} {r[11:14]} {r[15]}, expected {want} open {part}")
+            if not r[9] or not r[10] or r[10] == "—": fail("LEDGER", f"XD-7a-{i}: evidence or reason missing")
+    for w in ("Earlier-part changes", "Later-reference updates"):
+        if table(art, w) != []: fail("DECLARED", f"'{w}' must be an empty table")
+    return F
+
+def checker(doc):
+    """Problems of the unchanged accepted checker other than the permitted end-of-coverage diagnostic."""
+    fd, p = tempfile.mkstemp(suffix=".json"); os.close(fd)
+    try:
+        json.dump(doc, open(p, "w", encoding="utf-8"), ensure_ascii=False)
+        out = subprocess.run([sys.executable, "-I", CHECKER, p], capture_output=True, text=True).stdout
+    finally: os.unlink(p)
+    ok = "coverage ends at 382, file has 1678 lines"
+    return [l for l in out.split("\n") if l.startswith("E-") and ok not in l] + ([] if "RESULT" in out else ["checker crashed"])
+
+base = verify(DOC)
+for c, m in base: print(f"FAIL {c}: {m}")
+extra = checker(DOC)
+for m in extra: print("CHECKER", m)
+nconds = sum(len(v[0]) for v in C.values())
+print(f"baseline: {len(A)} anchors, {nconds} conditions, {sum(len(v[1]) for v in C.values())} expected readings/expressions, {len(TRUTH)} truth cases (Boolean); "
+      f"{len(NUM)} numeric boundary checks, {len(UNIT)} unit/time-anchor checks, {len(TIMING)} action timings, {len(KEEP)} statement checks (text); "
+      f"{sum(map(len, REL.values()))} relations, {len(GROUPS)} groups, {len(AMB)} ambiguities, {len(LEDGER)} ledger rows; {len(base) + len(extra)} failure(s)")
+if base or extra: die(3, "RESULT: BASELINE FAILED")
+if "--faults" not in sys.argv: die(0, "RESULT: PASS (semantic baseline; this is not a K1a checker pass)")
+
+# ---- 7. Faults: id, category, intended code, mutation. S = the checker still accepts the file (semantic); M = mechanical/structural control.
+inv0 = {}
+for n, (a, b, x, k, *_) in A.items(): inv0[n] = [r["id"] for r in DOC["requirements"] if r["source"]["lines"] == [a, b] and r["source"]["excerpt"].startswith(x)][k]
+def g(d, n): return next(r for r in d["requirements"] if r["id"] == inv0[n])
+def cond(d, n, key): return g(d, n)["conditions"][[c[0] for c in C[n][0]].index(key)]
+def setc(n, key, **kw): return lambda d: cond(d, n, key).update(kw)
+def sub(n, key, a, b):
+    def f(d): c = cond(d, n, key); c["text"] = c["text"].replace(a, b)
+    return f
+def stm(n, a, b):
+    def f(d): r = g(d, n); r["statement"] = r["statement"].replace(a, b)
+    return f
+def field(n, **kw): return lambda d: g(d, n).update(kw)
+def readings(n, a, b, only=None):
+    def f(d):
+        for i, x in enumerate(next(z for z in g(d, n)["ambiguities"] if "logic" in z["readings"][0])["readings"]):
+            if only is None or i in only: x["logic"] = x["logic"].replace(a, b)
+    return f
+def droprel(d, n, t, m): r = g(d, n); r["relations"] = [x for x in r["relations"] if (x["type"], x["target"]) != (t, inv0[m])]
+def addrel(d, n, t, m): g(d, n)["relations"].append({"type": t, "target": inv0[m]})
+def pat(d, n, p, on):
+    r = g(d, n); r["patterns"] = [x for x in r["patterns"] if x != p] + ([p] if on else [])
+def many(*fs):
+    def f(d):
+        for x in fs: x(d)
+    return f
+def dropred(d, n):
+    i = inv0[n]; d["requirements"] = [r for r in d["requirements"] if r["id"] != i]
+    for r in d["requirements"]: r["relations"] = [x for x in r["relations"] if x["target"] != i]
+def dropreading(n, i):
+    def f(d): del next(z for z in g(d, n)["ambiguities"] if "logic" in z["readings"][0])["readings"][i]
+    return f
+def choose(n, i):
+    def f(d):
+        r = g(d, n); z = next(z for z in r["ambiguities"] if "logic" in z["readings"][0]); r["logic"] = z["readings"][i]["logic"]; r["ambiguities"].remove(z)
+        if not r["ambiguities"]: del r["ambiguities"]
+        r.pop("readingDependentPatterns", None)
+    return f
+def extra_record(d):
+    r = copy.deepcopy(g(d, "E343")); r.update(id="HDP-R094", statement="Follow the ACOG position.", source=dict(r["source"], lines=[381, 381], excerpt="ACOG Position"), section={"line": 374, "heading": LINES[373]}); r.pop("group")
+    d["requirements"].append(r)
+def hide(d):
+    i = [s["lines"] for s in d["coverage"]].index([219, 222]); d["coverage"][i]["lines"] = [219, 224]; del d["coverage"][i + 1]; dropred(d, "E223")
+def swapsteps(d):
+    a, b = g(d, "E343"), g(d, "E346"); a["statement"], b["statement"] = b["statement"], a["statement"]
+def gate(d): addrel(d, "E347", "follows", "E346"); pat(d, "E347", "conditional-follow-up", True)
+def beyond(d): g(d, "E381c").update(id="HDP-R230")
+def absent(n, i):
+    def f(d):
+        z = next(z for z in g(d, n)["ambiguities"] if "logic" in z["readings"][0]); z["readings"][i].pop("logic"); z["readings"][i]["unconditional"] = True
+        z["kind"] = "reference"
+    return f
+def permission(d):  # 'only if' becomes a sufficient indication
+    cond(d, "E95", "nq")["role"] = "indication"; pat(d, "E95", "required-prerequisites", False)
+def edge(n, t, m):
+    def f(d): droprel(d, n, t, m)
+    return f
+def reversed_edge(d):
+    droprel(d, "E317", "exception-to", "E280"); addrel(d, "E280", "exception-to", "E317")
+def polarity(d): g(d, "E46a").pop("logic"); cond(d, "E46a", "sr")["role"] = "indication"; pat(d, "E46a", "exclusions-contraindications", False)
+def nocond(d):  # the HELLP heading condition of class 2 is lost with its shared citation
+    r = g(d, "E172"); r["conditions"] = [dict(r["conditions"][1], id="c1")]; r.pop("logic"); pat(d, "E172", "conjunctions-alternatives", False)
+    r["ambiguities"][0]["conditions"] = ["c1"]; next(x for x in d["groups"] if x["id"] == r["group"])["shared"] = []
+def row(i, a, b): return lambda t: re.sub(rf"^\| XD-7a-{i} .*$", lambda m: m.group(0).replace(a, b), t, flags=re.M)
+FAULTS = [
+ ("F01", "dropped record", "LOCATE", "S", lambda d: dropred(d, "E131b")),
+ ("F02", "extra record", "EXTRA", "S", extra_record),
+ ("F03", "wrong excerpt", "EXCERPT", "M", lambda d: g(d, "E49")["source"].update(excerpt="Hypertension Definition: Systolic BP ≥130 mmHg")),
+ ("F04", "wrong condition line", "CONDITION", "S", lambda d: cond(d, "E317", "blk")["source"].update(lines=[315, 315], excerpt="Black")),
+ ("F05", "guard polarity inverted", "TRUTH", "S", polarity),
+ ("F06", "polarity: white coat exclusion dropped to one part", "TRUTH", "S", readings("E63", "not (c5 and c6)", "not (c5 or c6)")),
+ ("F07", "modality: instruction made a report", "MODALITY", "S", field("E334b", modality="descriptive")),
+ ("F08", "modality: consideration made a recommendation", "MODALITY", "S", field("E356", modality="recommended")),
+ ("F09", "modality: relative contraindication made a prohibition", "MODALITY", "S", field("E353", modality="prohibited")),
+ ("F10", "inherited condition dropped", "CONDITION", "S", nocond),
+ ("F11", "ambiguity reading chosen (E49)", "AMBIGUITY", "S", choose("E49", 0)),
+ ("F12", "ambiguity reading chosen (slash E63)", "AMBIGUITY", "S", choose("E63", 0)),
+ ("F13", "one reading lost (E123)", "LOGIC", "S", dropreading("E123", 5)),
+ ("F14", "necessary condition made sufficient", "CONDITION", "S", permission),
+ ("F15", "comparator: ≥140 to >140", "NUMBER", "S", sub("E49", "S", "≥140", ">140")),
+ ("F16", "comparator: <100,000 to ≤100,000", "NUMBER", "S", sub("E123", "plt", "<100,000", "≤100,000")),
+ ("F17", "threshold: 1.1 to 1.2", "NUMBER", "S", sub("E123", "cr", "1.1", "1.2")),
+ ("F18", "threshold: BMI 30 to 35", "NUMBER", "S", sub("E286", "pre", "30", "35")),
+ ("F19", "unit: IU/L to U/mL", "UNIT", "S", sub("E159", "ldh", "IU/L", "U/mL")),
+ ("F20", "unit: mg/dL dropped", "UNIT", "S", sub("E159", "bil", " mg/dL", "")),
+ ("F21", "time anchor: after to before 20 weeks", "UNIT", "S", sub("E93", "w20", "after", "before")),
+ ("F22", "time anchor: postpartum dropped", "UNIT", "S", sub("E60", "per", " postpartum", "")),
+ ("F23", "interval: 15 to 5 minutes", "NUMBER", "S", sub("E123", "two", "15 minutes", "5 minutes")),
+ ("F24", "action interval changed", "TIMING", "S", lambda d: g(d, "E46a")["actionTiming"].update(text="at least 6 hours apart")),
+ ("F25", "asserted quantity: 81 mg to 100 mg", "STATED", "S", stm("E332", "81 mg", "100 mg")),
+ ("F26", "asserted timing: 12 to 10 weeks", "STATED", "S", stm("E333a", "12 weeks", "10 weeks")),
+ ("F27", "AND/OR swap in settled logic", "TRUTH", "S", field("E159", logic="(c1 and c2 and c3) and (c4 or c5) and c6")),
+ ("F28", "AND/OR swap in one reading", "LOGIC", "S", readings("E201", "or c8)", "or (c8 and c9))", only=[0])),
+ ("F29", "risk count ≥2 to ≥3", "NUMBER", "S", sub("E280", "n", "≥2", "≥3")),
+ ("F30", "risk count ≥3 to ≥2", "NUMBER", "S", sub("E356", "n", "≥3", "≥2")),
+ ("F31", "risk count: necessary count made sufficient", "CONDITION", "S", many(setc("E280", "n", role="indication"), lambda d: pat(d, "E280", "required-prerequisites", False))),
+ ("F32", "artificial exclusivity: 'alone' as absence of others", "STATEMENT", "S", stm("E317", "even with this single moderate risk factor alone", "only when this is the single moderate risk factor")),
+ ("F33", "artificial conflict between classes", "RELATION", "S", many(lambda d: addrel(d, "E172", "conflicts-with", "E171"), lambda d: pat(d, "E172", "conflicting-recommendations", True), lambda d: pat(d, "E171", "conflicting-recommendations", True))),
+ ("F34", "sequence: steps 2 and 5 swapped", "SEQUENCE", "S", swapsteps),
+ ("F35", "sequence: gate invented between steps", "SEQUENCE", "S", gate),
+ ("F36", "relation dropped", "RELATION", "S", edge("E79", "refines", "E76")),
+ ("F37", "relation reversed", "RELATION", "S", reversed_edge),
+ ("F38", "relation retargeted", "RELATION", "S", many(edge("E121", "depends-on", "E123"), lambda d: addrel(d, "E121", "depends-on", "E15"))),
+ ("F39", "same count: refines member replaced", "RELATION", "S", many(edge("E342", "refines", "E244"), lambda d: addrel(d, "E343", "refines", "E244"))),
+ ("F40", "same count: exception target replaced", "RELATION", "S", many(edge("E353", "exception-to", "E332"), lambda d: addrel(d, "E353", "exception-to", "E345a"))),
+ ("F41", "same count: alternative pair replaced", "RELATION", "S", many(edge("E335b", "alternative-to", "E335a"), lambda d: addrel(d, "E333b", "alternative-to", "E333a"), lambda d: [pat(d, x, "alternative-recommendations", x[:4] == "E333") for x in ("E335a", "E335b", "E333a", "E333b")])),
+ ("F42", "same count: repeated-assessment member replaced", "PATTERN", "S", many(lambda d: pat(d, "E347", "repeated-assessment", False), lambda d: pat(d, "E342", "repeated-assessment", True))),
+ ("F43", "same count: procedure-specification member replaced", "PATTERN", "S", many(lambda d: g(d, "E336").update(other=g(d, "E47").pop("other")), lambda d: pat(d, "E47", "other", False), lambda d: pat(d, "E336", "other", True))),
+ ("F44", "same count: dependent decision replaced", "PATTERN", "S", many(edge("E46a", "depends-on", "E50a"), lambda d: pat(d, "E46a", "dependent-decisions", False), lambda d: addrel(d, "E127", "depends-on", "E50a"), lambda d: pat(d, "E127", "dependent-decisions", True))),
+ ("F45", "excluded line hides a directive", "DIRECTIVE", "S", hide),
+ ("F46", "invented unconditional reading", "EXISTENCE", "M", absent("E16", 1)),
+ ("F47", "invented omission", "OMISSION", "S", lambda d: g(d, "E343").update(provenance="unstated-clinical", modality="unspecified", patterns=["missing-source-information"])),
+ ("F48", "interpretation labelled explicit", "INTERPRETATION", "S", field("E50a", provenance="explicit")),
+ ("F49", "group membership changed", "GROUP", "S", lambda d: g(d, "E347").pop("group")),
+ ("F50", "judgment dropped", "CONDITION", "S", many(lambda d: g(d, "E356")["conditions"].pop(), lambda d: g(d, "E356").pop("logic"), lambda d: pat(d, "E356", "provider-judgment", False), lambda d: pat(d, "E356", "conjunctions-alternatives", False))),
+ ("F51", "eligibility made a recommendation", "STATEMENT", "S", stm("E248", "qualifies for", "requires")),
+ ("F52", "descriptive use made a recommendation", "MODALITY", "S", field("E378", modality="instructed")),
+ ("F53", "action replaced: coding target", "STATEMENT", "S", stm("E223", "underlying chronic hypertension", "superimposed preeclampsia")),
+ ("F54", "alternatives merged: formulation", "STATEMENT", "S", stm("E335b", "uncoated", "enteric-coated")),
+ ("F55", "record beyond the ID block", "BOUND", "S", beyond),
+ ("F56", "interpreted anchor made explicit", "CONDITION", "S", setc("E45", "caf", provenance="explicit")),
+ ("F57", "cue source moved", "CUESOURCE", "S", lambda d: g(d, "E50a").pop("modalitySource") and g(d, "E50a").update(modalitySource={"lines": [60, 60], "excerpt": "Definition"})),
+ ("F58", "section changed", "SECTION", "S", lambda d: g(d, "E127").update(section={"line": 123, "heading": norm(LINES[122])})),
+ ("F59", "scope of evidence changed", "CONDITION", "S", setc("E76", "w20", scope="unspecified")),
+ ("F60", "mapping: cited range shortened", "MAP", "S", lambda d: g(d, "E159")["source"].update(lines=[159, 161], excerpt=norm(" ".join(LINES[158:161])))),
+ ("F61", "relation to a later part", "CROSSPART", "M", lambda d: g(d, "E223")["relations"].append({"type": "refines", "target": "HDP-R920"})),
+ ("F62", "reading-dependent pattern made certain", "READINGPATTERN", "M", lambda d: (g(d, "E113").pop("readingDependentPatterns"), pat(d, "E113", "multiple-indications", True))),
+ ("F63", "condition excerpt altered", "EXCERPT", "M", lambda d: cond(d, "E376", "r")["source"].update(excerpt="Ratio <83")),
+ ("F64", "coverage reason changed", "COVER", "S", lambda d: d["coverage"][1].update(reason="rationale-evidence")),
+ ("L1", "ledger row dropped", "LEDGER", "A", lambda t: re.sub(r"^\| XD-7a-12 .*\n", "", t, flags=re.M)),
+ ("L2", "ledger row retargeted", "LEDGER", "A", row("01", "K1b.7e, line 1484", "K1b.7e, line 1400")),
+ ("L3", "ledger row misclassified", "LEDGER", "A", row("05", "| open |", "| recorded |")),
+ ("L4", "ledger anchor replaced", "LEDGER", "A", row("16", inv0["E121"], inv0["E93"])),
+ ("L5", "undeclared earlier-part change", "DECLARED", "A", lambda t: t.replace("| Change | XD | Record | Field | Added value |\n|---|---|---|---|---|\n", "| Change | XD | Record | Field | Added value |\n|---|---|---|---|---|\n| C-7a-01 | XD-7a-01 | HDP-R001 | patterns | `other` |\n")),
+]
+only = opt("--fault-ids", None); only = only.split(",") if only else None
+bad = 0; tally = {"S": 0, "M": 0, "A": 0}
+for fid, what, code, kind, mut in FAULTS:
+    if only and fid not in only: continue
+    if kind == "A":
+        t = mut(ART); changed = t != ART; probs = verify(DOC, t); adm = "records unchanged"
+    else:
+        d = copy.deepcopy(DOC); mut(d); changed = d != DOC; probs = verify(d); ck = checker(d) if not only else []
+        adm = "checker-admissible" if not ck else "checker reports " + "/".join(sorted({x.split()[0] for x in ck}))
+        if kind == "S" and ck: bad += 1; print(f"NOT ADMISSIBLE {fid}: {ck[:3]}")
+        if kind == "M" and not ck and not only: bad += 1; print(f"MISLABELLED {fid}: the checker accepts it")
+    hit = [m for c, m in probs if c == code]
+    if not changed or not hit: bad += 1; print(f"MISSED {fid} [{what}] changed={changed} expected {code}, got {sorted({c for c, _ in probs})}")
+    else: tally[kind] += 1; print(f"caught {fid} [{what}] {adm}; {code}: {hit[0][:150]}")
+again = verify(DOC)
+print(f"faults: {tally['S']} semantic (checker-admissible), {tally['M']} mechanical/structural, {tally['A']} ledger/declaration caught; {bad} problem(s); clean control after the faults: {len(again)} failure(s)")
+if bad or again: die(4, "RESULT: FAULT CONTROL FAILED")
+if only: die(0, "RESULT: PASS (selected faults)")
+
+# ---- 8. Weakening: the assertion of one code is disabled in a temporary copy of this source; its fault must then escape.
+me = open(__file__, encoding="utf-8").read(); HEAD, TAIL = me.split("# ---- 7. " + "Faults", 1)
+WEAK = [("LOCATE", "F01"), ("EXTRA", "F02"), ("CONDITION", "F14"), ("TRUTH", "F27"), ("LOGIC", "F13"), ("MODALITY", "F08"), ("AMBIGUITY", "F11"), ("NUMBER", "F15"), ("UNIT", "F19"), ("TIMING", "F24"), ("STATED", "F25"),
+        ("STATEMENT", "F32"), ("SEQUENCE", "F34"), ("RELATION", "F39"), ("PATTERN", "F42"), ("DIRECTIVE", "F45"), ("MAP", "F60"), ("OMISSION", "F47"), ("INTERPRETATION", "F48"), ("GROUP", "F49"), ("EXISTENCE", "F46"), ("BOUND", "F55"),
+        ("CUESOURCE", "F57"), ("SECTION", "F58"), ("CROSSPART", "F61"), ("READINGPATTERN", "F62"), ("EXCERPT", "F63"), ("COVER", "F64"), ("LEDGER", "L1"), ("DECLARED", "L5")]
+wbad = 0
+for code, fid in WEAK:
+    q = '"' + code + '",'; new = HEAD.replace("fail(" + q, "skip(" + q).replace("diff(" + q, "(lambda *z: None)(" + q); n = HEAD.count("fail(" + q) + HEAD.count("diff(" + q)
+    fd, p = tempfile.mkstemp(suffix=".py"); os.close(fd)
+    try:
+        open(p, "w", encoding="utf-8").write(new + "# ---- 7. " + "Faults" + TAIL)
+        flags = ["-I"] + (["-O"] if sys.flags.optimize else [])
+        out = subprocess.run([sys.executable, *flags, p, K, "--faults", "--fault-ids", fid, "--records", RECORDS, "--artifact", ARTIFACT], capture_output=True, text=True)
+    finally: os.unlink(p)
+    ok = n > 0 and out.returncode == 4 and f"MISSED {fid} " in out.stdout
+    if not ok: wbad += 1
+    print(f"weakened {code} ({n} site(s)): {fid} {'escapes as intended' if ok else 'DOES NOT ESCAPE ' + out.stdout[-200:] + out.stderr[-200:]}")
+print(f"weakening controls: {len(WEAK) - wbad}/{len(WEAK)}")
+die(4 if wbad else 0, "RESULT: WEAKENING CONTROL FAILED" if wbad else "RESULT: PASS (semantic verifier, faults and weakening controls; this is not a K1a checker pass)")
+```
