@@ -14,7 +14,7 @@ The only status list for this workstream. Baseline `6a7be52c51899d0399cdef2a0675
 | AV-A0 | [Capability inventory and architectural boundaries](prompts/AV-A0.md) | discovery | AV-PLAN | — | accepted | [artifact](artifacts/AV-A0.md), [review](reviews/AV-A0.md) |
 | AV-A1 | [Authoring principles and representative examples](prompts/AV-A1.md) | specification | AV-A0 | — | accepted | [artifact](artifacts/AV-A1.md) |
 | AV-A2a | [Lexical and grammar specification](prompts/AV-A2a.md) | specification | AV-A1 | — | accepted | [artifact](artifacts/AV-A2a.md) |
-| AV-A2b | [Lowering, source-map and diagnostic specification](prompts/AV-A2b.md) | specification | AV-A2a | — | ready | — |
+| AV-A2b | [Lowering, source-map and diagnostic specification](prompts/AV-A2b.md) | specification | AV-A2a | — | in-progress | — |
 | AV-A3 | [Synthetic case and expected-outcome contracts](prompts/AV-A3.md) | specification | AV-A0 | — | accepted | [artifact](artifacts/AV-A3.md) |
 | AV-A4 | [Execution and comparison specification](prompts/AV-A4.md) | specification | AV-A3 | — | ready | — |
 | AV-A5a | [Integration boundary and safeguards](prompts/AV-A5a.md) | specification | AV-A0 | — | accepted | [artifact](artifacts/AV-A5a.md) |
@@ -146,3 +146,4 @@ Format: `- YYYY-MM-DD <ID>: <from> → <to> — <note>`. Append only.
 - 2026-12-21 AV-B1a: queued → ready — AV-A2a accepted. Provisional on D-AV-02.
 - 2026-12-21 AV-A3: in-review → accepted — 7076728a independent re-review 3 passed.
 - 2026-12-21 AV-A4: queued → ready — AV-A3 accepted.
+- 2026-12-21 AV-A2b: ready → in-progress — claimed on feat/ppl-authoring-validation-workstream at e5627e689b7c7fbca57fece2d603156027d18954
