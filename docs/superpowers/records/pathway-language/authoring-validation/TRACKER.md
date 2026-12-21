@@ -15,7 +15,7 @@ The only status list for this workstream. Baseline `6a7be52c51899d0399cdef2a0675
 | AV-A1 | [Authoring principles and representative examples](prompts/AV-A1.md) | specification | AV-A0 | — | in-progress | [artifact](artifacts/AV-A1.md) |
 | AV-A2a | [Lexical and grammar specification](prompts/AV-A2a.md) | specification | AV-A1 | — | queued | — |
 | AV-A2b | [Lowering, source-map and diagnostic specification](prompts/AV-A2b.md) | specification | AV-A2a | — | queued | — |
-| AV-A3 | [Synthetic case and expected-outcome contracts](prompts/AV-A3.md) | specification | AV-A0 | — | changes-requested | [artifact](artifacts/AV-A3.md) |
+| AV-A3 | [Synthetic case and expected-outcome contracts](prompts/AV-A3.md) | specification | AV-A0 | — | in-progress | [artifact](artifacts/AV-A3.md) |
 | AV-A4 | [Execution and comparison specification](prompts/AV-A4.md) | specification | AV-A3 | — | queued | — |
 | AV-A5a | [Integration boundary and safeguards](prompts/AV-A5a.md) | specification | AV-A0 | — | accepted | [artifact](artifacts/AV-A5a.md) |
 | AV-A5b | [Testing experience specification](prompts/AV-A5b.md) | specification | AV-A4, AV-A5a | — | queued | — |
@@ -125,3 +125,4 @@ Format: `- YYYY-MM-DD <ID>: <from> → <to> — <note>`. Append only.
 - 2026-12-21 AV-A3: in-review → changes-requested — F1 case separation and F2 independence evidence.
 - 2026-12-21 AV-A5a: in-review → accepted — options analysis accepted, D-AV-04 and D-AV-05 remain proposed.
 - 2026-12-21 AV-A1: changes-requested → in-progress — repair 1 claimed for review 52adc30d (F1) on feat/ppl-authoring-validation-workstream at 52adc30deeeaf941ac0d58fe00aa96a93337096d
+- 2026-12-21 AV-A3: changes-requested → in-progress — repair 1 claimed for review 52adc30d (F1, F2, O1) on feat/ppl-authoring-validation-workstream at 52adc30deeeaf941ac0d58fe00aa96a93337096d
