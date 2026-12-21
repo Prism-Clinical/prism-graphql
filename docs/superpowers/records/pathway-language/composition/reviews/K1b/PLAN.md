@@ -167,3 +167,35 @@ In lifecycle 21 change only schema to k1-records/2. --partial K1b.7b exits 1 cor
 Reproduced U1 on a git archive of 5e7fd6a. At 3061134 the ordinary checker, PLAN scope (15 files), --next (review PLAN), --self-test under -I and -I -O (387 controls), --lifecycle (27 states), repair4/faults.py (22/22 detected and restored), check-pack.py and self-test in the full checkout, 450 protected inputs, git diff --check and repository whitespace (657 files) passed. Also checked all 27 dispatch states directly and ran the independent synthetic probes above. No clinical extraction or runtime testing. The G99 escalation and protection of later parts from submission onward remain as documented. No owner decision needed. Repair PLAN only, preserve prior acceptance history and keep all five parts queued.
 
 **Verdict — changes-requested**
+
+## 2026-12-21 — D-K1b-2 amendment, independent re-review of repair 5
+
+Target 5854d61916d9bb886df5fbd0f13c6ff28c9088be. Claim base 137f8985cb1d3579c51a762826cac7a6c5734f89. The expectations committed at c39316e0 precede the implementation and remain unchanged. Reviewed the 17-file repair under REVIEW §6, including README §8.1, prompts, tracker, checker, fault controls and planning evidence.
+
+### Prior findings resolved
+
+- R1. On the three independent lifecycle 21 variants from the last review, omitting the target pattern still gives E-PATTERN. Declaring the correct one now passes partial and ordinary validation with the original 7a digest intact.
+- R2. Replayed C-7c-02 against the refines edge instead of depends-on on R001. Both checks now reject the borrowed XD-7c-01 with the intended wrong-obligation diagnostic. Comparing with the original part and then the specific cited relation preserves legitimate redundant support.
+- O1. On the r2-header probe, --digest K1b.7b exits 1, reports identity on stderr and leaves stdout empty. The earlier repair 4 resolutions stand.
+
+### R3 — blocking — An absent reading forbids the relation itself
+
+K1b/README.md:274 and artifacts/K1b/PLAN.md:1068 direct reopening to add a reading-dependent participation pattern. PROTOCOL.md §§9 and 16.4 (lines 438 and 546) forbid all stored relations to or from a record absent in any reading. The locked checker enforces both directions at check-records.py:927–935. I reran its r3 14a and 14b cases. Both produce E-REF even before deciding how to authorize a pattern.
+
+Use the existing reading-dependent ledger disposition and describe the possible link in the ambiguity. No stored edge or participation pattern follows from that possible link. Reopen only for a real defect in earlier evidence, not automatically to add a forbidden relation. Keep the field allowlist and locked r3 unchanged.
+
+### R4 — blocking — The table rules out a valid omission link
+
+K1b/README.md:272 and artifacts/K1b/PLAN.md:979 say about is never cross-part. The historical prediction at repair5/EXPECTATIONS.md:22 says omissions are not records. PROTOCOL.md §§8.1 and 10 explicitly define omission records and their about links where a corresponding record exists. There is no part-boundary exception.
+
+Independent structural control: in lifecycle 21 make R230 an unstated-clinical omission with unspecified modality, null cue, missing-source-information and the statement "The source does not state a synthetic detail." Replace its depends-on R001 with about R001 and set XD-7b-01 Relation to about. partial_check passes and the ordinary check passes after refreshing only 7b's digest. No participation pattern is due on R001. This tests mechanical eligibility only. The actual source must support each link.
+
+Correct the guidance for supported cross-part omission links using the ordinary directed ledger rule. No derived pattern is due from about itself. Preserve the prediction file and record this as a corrected prediction in the planning artifact. In the same table distinguish later-to-earlier restates and refines from exception-to so no earlier-origin shortcut overrides §8.1 direction.
+
+### Checks and next action
+
+Python 3.10.5. Replayed the unrepaired script against an archive of 0e739d9. At the target, batch checks and PLAN scope passed, --next was review PLAN, and self-tests passed 443/443 under both -I and -I -O. Ran lifecycle_run in parallel by state with unchanged fixture checks and nested subprocesses. All 27 passed with 427 nested controls each. Repair 4 and 5 fault suites detected and restored 22/22 and 24/24 respectively. Pack checks and self-test, 10 corpus hashes, seven existing records files, 180/180 locked checker controls, 450 protected inputs, diff and repository whitespace passed. No clinical extraction, runtime suite or new compat run.
+
+Both corrections concern planning guidance. Use the existing locked-checker evidence and synthetic examples. No new checker behavior, methodology amendment, owner decision or wider test framework required. Keep the approved ranges, six prior batch acceptances and all queues unchanged. Next action is repair PLAN.
+
+**Verdict — changes-requested**
