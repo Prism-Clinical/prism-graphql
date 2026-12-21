@@ -1115,3 +1115,217 @@ Unchanged, byte for byte, since `818bd238`: every file under `worked/` (history,
 **Not run:** the library's test suite, typecheck and lint (no library file changed); anything by a physician.
 
 **Next:** independent re-review of AV-A3. AV-A4 was not started.
+
+## Repair 3 — re-review 50d708c3 (R3, R4), 2026-12-21
+
+Pre-claim `50d708c3d4b0bc5ebcd1f57f439513e00a6f8fdd`, claim `58b39464aa383729a66ac13a297ccccce5c92ca0`, expectations `fb7ca766327843624818913b471208d729c412b8` ([repair-3/expectations.md](AV-A3/repair-3/expectations.md), [matrix.json](AV-A3/repair-3/matrix.json), [check-repair-3.py](AV-A3/repair-3/check-repair-3.py)), committed before `check-formats.py` changed. Both findings were correct and are repaired. R1, R2 and F1 stay resolved.
+
+**For the owner, in short**
+
+- A program whose package name was written as a number (`42`, not `"42"`) could earn "independent", although the compiler refuses such a program. The checker now keeps numbers and text apart, as the compiler does. A numeric name proves nothing and gives no original credit. A name such as `"42"` written as text is still a valid name.
+- A package name containing a broken Unicode character (possible through an escape code) made the checker stop with an error instead of giving an answer. Such a name now gives "unverified", with a reason saying the history could not be searched for it. The compiler accepts such names; this is a limit of the evidence checker only.
+- Nothing here needs a decision from you. The pre-Q₀ revision question (Repair 1, O1) is still open, and D-AV-03 is still proposed.
+
+### Reproduction, before any change
+
+Python 3.12.3, git 2.43.0, Node v20.20.0, the unchanged checker (byte-identical to `43f639a7`). The reviewer's shared snippet, unchanged, through `check-repair-3.py reviewer --submitted`:
+
+| Package ID | `package_id` | Repair 2 result |
+|---|---|---|
+| `42` | `'42'` | `verified` |
+| `1.75` | `'1.75'` | `verified` |
+| `"demo"` | `'demo'` | `verified` |
+| `"42"` | `'42'` | `verified` |
+| `"\ud800"` | `'\ud800'` | `UnicodeEncodeError` in `scan` (`needles = [i.encode() for i in ids]`) |
+
+Each run passes the structural and chain checks, `check_history`'s fingerprint and git checks (`H-GIT` not raised), the lock-before-Q₀ order, program identification and, except for the surrogate, the full-history scan and `independence`. Node, read directly: `JSON.parse` gives `number` for `42`, `0`, `-12`, `1.75`, `1e3`, `-1e-3` and long integers, and `string` for every quoted form. The library's `experimentalCompile` refuses every non-string package ID with `SOURCE_INVALID` at `/package/id`, and compiles `"42"`, `"0"`, `"-12"`, `"1.75"`, `"1e3"`, `"true"` and every unpaired-surrogate ID.
+
+**Root causes.** R3: `decoded` used `parse_int=str, parse_float=str` (Repair 2, to avoid converting very long numbers), so a JSON number became a Python string that `package_id` accepted. R4: `package_id` returned any decoded string; an escape can decode to an unpaired surrogate, which `scan` then encoded as UTF-8.
+
+**Same shape found in the audit** (rows of `matrix.json`, column `submitted`): earlier programs whose ID is a JSON number counted as programs of the string ID (T51–T57, T61, T63) and a header-less package object with number `42` as unresolved (T64); the text fallback turned an escaped unpaired surrogate into U+FFFD, matching an ID that really holds U+FFFD (U40); the pre-filter skipped invalid UTF-8 that the fallback would read as such an ID (U42); `str.isspace` called U+001C–U+001F blank, which the compiler does not (A05, A06, A11). Every row with an unpaired surrogate in a searched ID crashed (U01–U08, U21–U24, U43).
+
+### R3: JSON types are kept
+
+`decoded` now gives every JSON number as a `Number` holding its token text. It is not a string, never becomes `int` or `float` and never equals anything else, so long numbers need no limit and nothing is compared as a float. Booleans and `null` were already Python `True`, `False`, `None`. Duplicate member names, NaN, Infinity and malformed JSON still give `NOT_JSON`. Nothing tests whether a string "looks numeric": the distinction is the JSON type.
+
+| Consumer | Behaviour now |
+|---|---|
+| `package_id` (Q₀ and every later program event) | only a `str` is an identity; a number, boolean, null, array or object is not a program: `Q0-NOT-PROGRAM` / `NOT-A-PROGRAM`, as the compiler refuses it |
+| `classify` (earlier and nested programs) | `p["id"] in ids` with `ids` all strings: a numeric ID never matches `"42"`. A program or package object with number `42` is unrelated (T51–T58, T61, T63, T64); with string `"42"` it is a program (T59, T60, T62) or unresolved without a header (T65) |
+| Text fallback `names` (unreadable files) | unchanged: it does not know JSON types, so unquoted `"id": 42` in unreadable text names `"42"` (T67). It can only give `UNRESOLVED-CONTENT`, never `program` or `verified` |
+| Fingerprints (`strict`, `canonical`, `digest_bytes`), `check_binding` | do not use `decoded`; unchanged |
+
+### R4: Unicode policy
+
+- **Identity is the decoded string, exactly.** Escapes are decoded as JSON decodes them (an escaped pair is the same character as the literal one; `\u00e9`, `\u00E9` and `é` are the same). Case, U+0000, line feeds, U+200B, U+FFFD and every other character are kept. Composed and decomposed forms are different identities. Nothing is normalized.
+- **An ID with an unpaired surrogate** (high D800–DBFF or low DC00–DFFF; Python joins valid escaped pairs, so any left is unpaired) is `UNSEARCHABLE`. `package_id` decides this before the ID can enter `ids`, the cache key, the pre-filter or the scan. `ordering` gives such a program event the new reason **`PACKAGE-ID-UNSEARCHABLE`**: `unverified`, no original credit, and that ID is not searched (other recorded IDs still are). Nothing is replaced, deleted or normalized, and the compiler is not said to refuse it.
+- **Text fallback.** Escapes in unreadable text are decoded with `surrogatepass` both ways, so an escaped unpaired surrogate stays unpaired and never matches a real U+FFFD (U39, U40). Raw bytes that are not UTF-8 are still read with replacement, as `readFileSync(…, 'utf8')` reads them; such a file may name an ID holding a real U+FFFD and is then `unresolved` (U42).
+- **Pre-filter.** When a searched ID contains U+FFFD, a blob that is not valid UTF-8 is classified even without the ID's bytes (U42). Otherwise unchanged.
+- **Diagnostics.** Reasons are ASCII codes; no error path encodes an ID; the harness prints titles and IDs with `ascii()` or backslash escapes.
+
+### Identity recognition boundaries
+
+| Package ID | Compiler (observed) | Helper | Reason given |
+|---|---|---|---|
+| number, boolean, null, array, object | `SOURCE_INVALID` | not a program | `Q0-NOT-PROGRAM` / `NOT-A-PROGRAM` |
+| empty, or only JavaScript `White_Space` | `SOURCE_INVALID` | not a program | same |
+| string with an unpaired surrogate | compiles | `UNSEARCHABLE` | `PACKAGE-ID-UNSEARCHABLE` (helper limit) |
+| file with duplicate member names | compiles, last wins | not accepted as proof (Repair 2 policy) | `Q0-NOT-PROGRAM` / `NOT-A-PROGRAM` = "not accepted as proof" |
+| file that is not valid UTF-8 | compiles what the runner substitutes | not a program (Repair 2 supported form) | same |
+| any other string | compiles | the exact string | — |
+
+The last two rows are where the helper is narrower than the compiler and its reason code does not mean the compiler refuses. Blank now means JavaScript's `White_Space` (25 code points, `WHITE_SPACE`), the set the compiler's `identifier` uses, instead of `str.isspace` (which adds U+001C–U+001F).
+
+### Expected and observed
+
+`check-repair-3.py matrix`: **106/106 as predicted on the first run**, no difference from the expectations commit. `matrix --submitted`: 106/106 as recorded for `43f639a7`.
+
+| Group | Rows | Repair 2 | Now |
+|---|---|---|---|
+| T01–T07 Q₀ ID a JSON number (42, 0, −12, 1.75, 1e3, −1e−3, 5,000 digits) | 7 | `verified` | `unverified Q0-NOT-PROGRAM`, 0/17 |
+| T08–T14 Q₀ ID true, false, null, [], ["42"], {}, {"id":"42"} | 7 | `unverified Q0-NOT-PROGRAM` | same |
+| T15–T23 Q₀ ID "42", "0", "-12", "1.75", "1e3", "true", "demo", dotted, "café-plan" | 9 | `verified` | `verified`, 17/17 |
+| T31–T35 later revision, numeric ID | 5 | `verified` | `unverified NOT-A-PROGRAM` |
+| T36–T39 later revision, true, null, [], object | 4 | `unverified NOT-A-PROGRAM` | same |
+| T40–T43 later revision, "42", "1.75", "1e3", "true" | 4 | `verified` | `verified` |
+| T51–T57 earlier program with a JSON number, Q₀ the same text as a string | 7 | `unverified PROGRAM-BEFORE-LOCK Q0-NOT-FIRST` | `verified` (different identity) |
+| T58 earlier `true`, Q₀ `"true"` | 1 | `verified` | `verified` |
+| T59, T60, T62 earlier or nested program with the same string | 3 | `PROGRAM-BEFORE-LOCK Q0-NOT-FIRST` | same |
+| T61, T63 nested program with a number | 2 | `PROGRAM-BEFORE-LOCK Q0-NOT-FIRST` | `verified` |
+| T64 / T65 header-less package object, number / string | 2 | `UNRESOLVED-CONTENT` / same | `verified` / `UNRESOLVED-CONTENT` |
+| T66 unrelated data file | 1 | `verified` | `verified` |
+| T67, T68 unreadable half, number / string | 2 | `UNRESOLVED-CONTENT` | same |
+| T69 Q₀ `42`, earlier program `"42"` | 1 | `PROGRAM-BEFORE-LOCK Q0-NOT-FIRST` | `unverified Q0-NOT-PROGRAM` |
+| U01–U08 Q₀ ID with unpaired surrogates (high, low, two high, two low, reversed, prefix + high, low + suffix, pair + high) | 8 | crash `UnicodeEncodeError` | `unverified PACKAGE-ID-UNSEARCHABLE` |
+| U09–U17 Q₀ ASCII, é, 😀 literal and as escaped pair, mixed 𝒫, U+FFFD literal and escaped, decomposed é, escaped café | 9 | `verified` | `verified` |
+| U21–U24 later revision with unpaired surrogates | 4 | crash | `unverified PACKAGE-ID-UNSEARCHABLE` |
+| U25–U27 later revision, 😀 literal and escaped, U+FFFD | 3 | `verified` | `verified` |
+| U31–U35, U38, U45 earlier program, same ID in another spelling (escaped pair, literal, nested, `\u00e9`, upper-case hex, escaped U+FFFD, `\u002e`) | 7 | `PROGRAM-BEFORE-LOCK Q0-NOT-FIRST` | same |
+| U36, U37 composed versus decomposed | 2 | `verified` | `verified` |
+| U39 earlier program with an escaped unpaired surrogate where Q₀ has U+FFFD | 1 | `verified` | `verified` |
+| U40 same, unreadable half | 1 | `UNRESOLVED-CONTENT` | `verified` |
+| U41 unreadable half with a real U+FFFD | 1 | `UNRESOLVED-CONTENT` | same |
+| U42 earlier program with byte FF where Q₀ has U+FFFD | 1 | `verified` (skipped by the pre-filter) | `UNRESOLVED-CONTENT` |
+| U43 Q₀ with an unpaired surrogate, earlier program with U+FFFD | 1 | crash | `unverified PACKAGE-ID-UNSEARCHABLE` |
+| U44 earlier program whose ID is Q₀'s plus an unpaired surrogate | 1 | `verified` | `verified` |
+| A01–A04 empty, space, tab/LF/U+3000, U+0085 | 4 | `Q0-NOT-PROGRAM` | same |
+| A05, A06 U+001F, U+001C | 2 | `Q0-NOT-PROGRAM` | `verified` |
+| A07–A09 U+200B, U+0000, escaped line feed | 3 | `verified` | `verified` |
+| A10 two `id` members | 1 | `Q0-NOT-PROGRAM` | same (policy) |
+| A11 Q₀ U+001F, earlier program U+001F | 1 | `Q0-NOT-PROGRAM` | `PROGRAM-BEFORE-LOCK Q0-NOT-FIRST` |
+| A12 `DEMO` versus `demo` | 1 | `verified` | `verified` |
+
+Every row also asserts, through the checker's own functions, the decoded JSON type of the varied token, the kind returned by `package_id`, and the classification of the earlier file. Original credit is 17/17 exactly on the `verified` rows and 0/17 elsewhere; no baseline, revision or binding changed.
+
+The reviewer's snippet now prints (`check-repair-3.py reviewer`):
+
+```
+42 None ('unverified', ['Q0-NOT-PROGRAM'])
+1.75 None ('unverified', ['Q0-NOT-PROGRAM'])
+'demo' 'demo' ('verified', [])
+'42' '42' ('verified', [])
+'\ud800' UNSEARCHABLE ('unverified', ['PACKAGE-ID-UNSEARCHABLE'])
+```
+
+### Node differential comparison
+
+`check-repair-3.py differential` writes every distinct program file of the matrix (95), reads each in Node with `readFileSync(…, 'utf8')` and `JSON.parse`, and compiles it with `experimentalCompile` from the built library. **93 agree** on all of: same JSON type of `package.id`; `package_id` is `None` exactly when the compiler refuses `/package/id`; identical UTF-16 code units of the ID (unpaired surrogates included); `UNSEARCHABLE` exactly when Node's ID has an unpaired surrogate. **2 differ by design**: A10 (duplicate names; `JSON.parse` keeps the last, the helper does not accept it as proof) and U42's earlier file (invalid UTF-8; Node substitutes U+FFFD, the helper does not read it as a program). 0 others. The compiler's verdict equals the matrix's `compiler` column on all 72 rows that have one. `WHITE_SPACE` equals JavaScript's 25 `White_Space` code points over all of U+0000–U+10FFFF; `isspace` differs at U+001C–U+001F. Repair 2's `identity` mode still gives 26 samples, 25 equal, 1 by design.
+
+### Faults
+
+`check-repair-3.py faults`: 15 faults, each alone, in memory, on a copy of the repaired source. Each mutation applied exactly once (asserted) and the source changed. A fault counts only when every intended row reads exactly as intended; a crash counts only where the intended result is the crash itself. All 15 detected; afterwards the unchanged checker passes all 106 rows.
+
+| Fault | Intended rows, all observed | Other rows that failed |
+|---|---|---|
+| `parse_int=str` restored | T01–T03, T07, T31, T32, T35 `verified`; T51–T53, T57, T61, T69 `PROGRAM-BEFORE-LOCK`; T64 `UNRESOLVED-CONTENT` | T66 (status unchanged, decoded type `string`) |
+| `parse_float=str` restored | T04–T06, T33, T34 `verified`; T54–T56, T63 `PROGRAM-BEFORE-LOCK` | none |
+| numeric IDs accepted as strings | T01–T07, T31–T35 `verified`; T69 `PROGRAM-BEFORE-LOCK` | none |
+| numeric-looking string IDs rejected | T15–T20, T59 `Q0-NOT-PROGRAM`; T40–T43 `NOT-A-PROGRAM` | T51–T58, T60–T68 (their Q₀ IDs are numeric-looking strings) |
+| representability check skipped | U01–U08, U21–U24, U43 `crash (UnicodeEncodeError)` (the original R4) | none |
+| unpaired high surrogate allowed | U01, U03, U06, U08, U21, U24, U43 crash | none (U05 still caught by its low surrogate) |
+| unpaired low surrogate allowed | U02, U04, U07, U22 crash | none |
+| malformed identity replaced with U+FFFD | U01–U08, U21–U24 `verified`; U43 `PROGRAM-BEFORE-LOCK` | none |
+| supplementary characters rejected | U11–U13, U25, U26, U31–U33 `PACKAGE-ID-UNSEARCHABLE` | none |
+| NFC normalization | U37 `PROGRAM-BEFORE-LOCK` | none |
+| later revision identity skipped | T31–T39, U21–U24 `verified` | none |
+| unsearchable identity not reported | U01–U08, U21–U24, U43 `verified` | none |
+| Python whitespace restored | A05, A06, A11 `Q0-NOT-PROGRAM` | none |
+| lossy escape decoding in the fallback | U40 `UNRESOLVED-CONTENT` | none |
+| invalid UTF-8 skipped by the pre-filter | U42 `verified` | none |
+
+**Masking by the pre-filter.** Last round's "decoded identity" fault was hidden on two rows by the speed pre-filter. Here every intended historical row holds the searched ID's bytes or a backslash, so the pre-filter cannot hide it, except U42, whose file has neither; the new invalid-UTF-8 condition is what reaches it, and its own fault (last row) shows that U42 is then lost. No intended row was masked. The three "only a crash" faults detect by the original exception; every other fault detects by a controlled status.
+
+### Regression
+
+Python 3.12.3, git 2.43.0, Node v20.20.0, `jsonschema` 4.10.3, library built with `npm run build` (not committed; `dist/` and `node_modules/` are ignored).
+
+| Command (`A=$P/artifacts/AV-A3`) | Repair 2 | Now |
+|---|---|---|
+| `check-formats.py check` | 124/124 | 124/124 |
+| `check-formats.py check --stage-1` | 70/70 | 70/70 |
+| `check-formats.py cross` | 103/103, sweep 1,439 | 103/103, sweep 1,439 |
+| `repair-1/check-repair.py matrix` / `--submitted` | 56/56 / 31/56 recorded | 56/56 / 31/56 recorded |
+| `repair-1/check-repair.py faults` | 10/10, clean | 10/10, clean |
+| `repair-2/check-repair-2.py matrix` | 66/66 (E03, G04 as recorded) | 66/66 (E03, G04 as recorded) |
+| `repair-2/check-repair-2.py matrix --submitted` | 66/66 | 66/66 |
+| `repair-2/check-repair-2.py git-failures` | 70/70 not `verified` here (68 in a clean clone) | 70/70 here (55 worked + 15 H01 calls), 68/68 in the clean clone (53 + 15) |
+| `repair-2/check-repair-2.py identity` | 26: 25 + 1 by design | same |
+| `repair-2/check-repair-2.py faults` | 11/11, clean | 11/11, clean |
+| `probe-outcomes.cjs` six modes | as predicted | as predicted |
+| `repair-3/check-repair-3.py matrix` / `--submitted` | — | 106/106 / 106/106 recorded |
+| `repair-3/check-repair-3.py reviewer` | — | as above |
+| `repair-3/check-repair-3.py differential` | — | 95: 93 + 2 by design |
+| `repair-3/check-repair-3.py faults` | — | 15/15, clean |
+
+No earlier prediction or control was adjusted. The git-call count depends on the refs of the checkout (the history graph reads every ref); no call count changed with this repair.
+
+### Reproduction commands
+
+From the repository root (`P=docs/superpowers/records/pathway-language/authoring-validation`, `A=$P/artifacts/AV-A3`), full history:
+
+~~~sh
+python3 $A/check-formats.py check; python3 $A/check-formats.py check --stage-1; python3 $A/check-formats.py cross
+python3 $A/repair-1/check-repair.py matrix; python3 $A/repair-1/check-repair.py faults        # about 4 minutes
+python3 $A/repair-2/check-repair-2.py matrix; python3 $A/repair-2/check-repair-2.py matrix --submitted
+python3 $A/repair-2/check-repair-2.py git-failures; python3 $A/repair-2/check-repair-2.py identity; python3 $A/repair-2/check-repair-2.py faults
+npm ci --offline --ignore-scripts --prefix libs/pathway-language && npm run build --prefix libs/pathway-language
+python3 $A/repair-3/check-repair-3.py matrix; python3 $A/repair-3/check-repair-3.py matrix --submitted
+python3 $A/repair-3/check-repair-3.py reviewer; python3 $A/repair-3/check-repair-3.py reviewer --submitted
+python3 $A/repair-3/check-repair-3.py differential; python3 $A/repair-3/check-repair-3.py faults
+for m in worked-1 worked-2 outcomes fingerprints pre-q0 values; do node $A/probe-outcomes.cjs $m; done
+python3 $P/check-pack.py && python3 $P/check-pack.py --base 50d708c3d4b0bc5ebcd1f57f439513e00a6f8fdd
+git diff --check; bash .github/scripts/ppl-whitespace.sh
+~~~
+
+### Historical evidence
+
+Unchanged since the pre-claim `50d708c3`, compared with `git diff --quiet`: every file under `worked/`, `outcomes/`, `invalid/`, `repair-1/`, `repair-2/`, plus `examples.json`, `schemas.json`, `expectations.md`, `probe-outcomes.cjs`, every review record, `SPEC.md`, `DECISIONS.md`, `CASES.md` and `libs/`. The files of `worked/`, `outcomes/`, `invalid/`, `repair-1/`, `examples.json`, `schemas.json` and `expectations.md` are also unchanged since `818bd238`. `repair-3/` is unchanged since the expectations commit. Changed: `check-formats.py` (`Number`, `UNSEARCHABLE`, `WHITE_SPACE`, `scalar`, `utf8`, `package_id`, the fallback's escape decoding, the pre-filter, one reason in `ordering`), this file and the AV-A3 tracker row. The worked chronology is still `verified` with its own records.
+
+### Remaining limitations
+
+1. **Git evidence cannot prove**, unchanged: the absence of unpublished or uncommitted work; that a disclosure or record is true; earlier authorship under an unrelated package name (M25, N01–N03); history beyond the refs of the local repository; native PPL identity, which no helper here reads.
+2. **Narrower than the compiler** (table above): an ID with an unpaired surrogate gives `PACKAGE-ID-UNSEARCHABLE`; duplicate member names and invalid UTF-8 keep Repair 2's "not accepted as proof". None of these can give `verified`.
+3. **The text fallback ignores JSON types** in unreadable files (T67): an unquoted number there names the string ID and gives `UNRESOLVED-CONTENT`, never more.
+4. **Different identities are different.** An earlier program under the number `42`, the decomposed form, other case or other whitespace is not the same package as `"42"`, the composed form, and so on. A person may judge it the same plan, as with M25.
+5. Repair 2's limitations 2–8 stand.
+
+### Outstanding decisions
+
+- D-AV-03 stays **proposed**, unchanged.
+- The pre-Q₀ revision category (Repair 1, O1) stays open for the owner, unchanged.
+- No new decision. `PACKAGE-ID-UNSEARCHABLE` is an `unverified` reason, the existing status for evidence that cannot be shown.
+
+### Judgments for the reviewer to challenge
+
+1. A numeric package ID at Q₀ or in a revision is "not a program" (`Q0-NOT-PROGRAM` / `NOT-A-PROGRAM`), matching the compiler's refusal, rather than a new reason.
+2. An unpaired-surrogate ID gets its own reason (`PACKAGE-ID-UNSEARCHABLE`) instead of `Q0-NOT-PROGRAM`, because the compiler accepts it.
+3. An earlier program or package object whose ID is the JSON number `42` is unrelated to `"42"` (not unresolved), like an ID in other case (N02).
+4. The text fallback still lets an unquoted number name a string ID (T67).
+5. Invalid UTF-8 is read with replacement in the fallback, so it can name an ID with a real U+FFFD (U42 `unresolved`), while an escaped unpaired surrogate cannot (U40 `verified`).
+6. `WHITE_SPACE` is a fixed list taken from Node 20's `\p{White_Space}`; a future Unicode change to that property would need the list updated (the differential check would show it).
+
+**Clean checkout.** A new full-history clone (`git clone --no-local`, not shallow) of this branch at `4284ad21` (the expectations commit merged with the concurrent AV-A2a claim and expectations), with this submission's three changed files copied over and committed in that scratch clone (`fccca79d`, not pushed), the library installed with `npm ci --offline --ignore-scripts` and built: `check` 124/124, `check --stage-1` 70/70, `cross` 103/103 (sweep 1,439), Repair 1 `matrix` 56/56 and `faults` 10/10 clean, Repair 2 `matrix` 66/66, `matrix --submitted` 66/66, `git-failures` 68/68, `identity` 26 (25 + 1 by design), `faults` 11/11 clean, Repair 3 `matrix` 106/106, `matrix --submitted` 106/106, `reviewer` as above, `differential` 95 (93 + 2 by design), `faults` 15/15 clean, all six probes as predicted, `check-pack.py` PASS, `--base 50d708c3d4b0bc5ebcd1f57f439513e00a6f8fdd` PASS, `git diff --check` clean and `ppl-whitespace.sh` PASS. That clone's files differ from this submission only in this paragraph, the two after it, and the clean-clone count in the regression table's git-failures cell.
+
+**Not run:** the library's test suite, typecheck and lint (no library file changed); `repair-1 matrix --submitted` and `reviewer --submitted` in the clean clone (both run in this worktree: 31/56 as recorded, and the original crash); anything by a physician.
+
+**Next:** independent re-review of AV-A3. AV-A4 and AV-B5 were not started.

@@ -406,10 +406,32 @@ def read(folder, *args, stdin=None):
 NOT_JSON = object()
 
 
+class Number:
+    """Repair 3 (R3): a JSON number, kept as its token text. Not a string and never converted, so it never equals a string ID,
+    any length works and nothing is compared as a float."""
+    __slots__ = ("token",)
+
+    def __init__(self, token):
+        self.token = token
+
+    def __repr__(self):
+        return f"Number({self.token})"
+
+
+class _Unsearchable:
+    def __repr__(self):
+        return "UNSEARCHABLE"
+
+
+UNSEARCHABLE = _Unsearchable()  # Repair 3 (R4): a package ID the compiler accepts but that is not Unicode text
+# Repair 3: JavaScript's White_Space, which the compiler's `identifier` (/\P{White_Space}/u) uses. str.isspace adds U+001C-U+001F.
+WHITE_SPACE = frozenset(map(chr, (*range(9, 14), 32, 0x85, 0xA0, 0x1680, *range(0x2000, 0x200B), 0x2028, 0x2029, 0x202F, 0x205F, 0x3000)))
+
+
 def decoded(data):
     """The JSON value of bytes in the form the PPL runner reads (UTF-8 text, then JSON.parse; a byte-order mark is refused by both).
     Duplicate member names, which JSON.parse resolves silently, and NaN or Infinity, which it refuses, give NOT_JSON.
-    Numbers stay text, so no length limit applies."""
+    Numbers are Number tokens (Repair 3), never strings, so no length limit applies and their JSON type is kept."""
     def pairs(ps):
         if len({k for k, _ in ps}) < len(ps):
             raise ValueError("duplicate member name")
@@ -418,7 +440,7 @@ def decoded(data):
     def bad(x):
         raise ValueError(x)
     try:
-        return json.loads(data.decode("utf-8"), object_pairs_hook=pairs, parse_int=str, parse_float=str, parse_constant=bad)
+        return json.loads(data.decode("utf-8"), object_pairs_hook=pairs, parse_int=Number, parse_float=Number, parse_constant=bad)
     except (ValueError, RecursionError):
         return NOT_JSON
 
@@ -427,13 +449,23 @@ def is_program(v):
     return isinstance(v, dict) and isinstance(v.get("ppl"), dict) and "languageVersion" in v["ppl"] and isinstance(v.get("package"), dict)
 
 
+def scalar(s):
+    """Repair 3 (R4): Unicode text, no surrogate code point. Python's json joins an escaped pair into one character, so a
+    surrogate left in a decoded string is unpaired: high (D800-DBFF) or low (DC00-DFFF)."""
+    return not any(0xD800 <= ord(c) <= 0xDBFF or 0xDC00 <= ord(c) <= 0xDFFF for c in s)
+
+
 def package_id(data):
     """The package ID if the bytes are a PPL program in the supported JSON input form, else None. The ID is the decoded string,
-    exactly (the compiler's `identifier`: a string with a non-space character). ponytail: JSON programs only; a native .ppl file
-    gives None, so its order stays unproven here (AV-B9)."""
+    exactly (the compiler's `identifier`: a string, not a JSON number or any other type, with a character outside White_Space).
+    UNSEARCHABLE (Repair 3, R4): the compiler accepts the ID, but it holds an unpaired surrogate, so it cannot be written as
+    UTF-8 and the history cannot be searched for it. Nothing is replaced or normalized. ponytail: JSON programs only; a native
+    .ppl file gives None, so its order stays unproven here (AV-B9)."""
     v = decoded(data)
     i = v["package"].get("id") if is_program(v) else None
-    return i if isinstance(i, str) and i and not i.isspace() else None
+    if not isinstance(i, str) or all(c in WHITE_SPACE for c in i):
+        return None
+    return i if scalar(i) else UNSEARCHABLE
 
 
 ESCAPE = re.compile(r"\\(u[0-9a-fA-F]{4}|.)", re.S)
@@ -443,7 +475,7 @@ SHORT = {"b": "\b", "f": "\f", "n": "\n", "r": "\r", "t": "\t"}
 def names(t, ids):
     """Does text, after JSON-style unescaping, name one of the IDs as a package: a `package` member and an `id` member with the ID?"""
     t = ESCAPE.sub(lambda m: chr(int(m[1][1:], 16)) if len(m[1]) == 5 else SHORT.get(m[1], m[1]), t)
-    t = t.encode("utf-16", "surrogatepass").decode("utf-16", "replace")
+    t = t.encode("utf-16", "surrogatepass").decode("utf-16", "surrogatepass")  # Repair 3: pairs joined; an unpaired one stays, never U+FFFD
     return bool(re.search(r"\bpackage\b[\"']?\s*[:=]", t)) and any(
         re.search(r"\bid\b[\"']?\s*[:=]\s*[\"']?" + re.escape(i) + r"(?![\w.-])", t) for i in ids)
 
@@ -516,6 +548,14 @@ def objects(folder, commits):
     return out
 
 
+def utf8(data):
+    try:
+        data.decode("utf-8")
+        return True
+    except UnicodeDecodeError:
+        return False
+
+
 SEEN = {}  # (repository, blob, ids): kind. Per repository, because each repository must show that it can read the object.
 
 
@@ -530,6 +570,7 @@ def scan(folder, oids, ids):
         for o in set(want) - set(blobs):
             SEEN[(folder, o, ids)] = None
         needles = [i.encode() for i in ids] + [b"\\", b"\0", b"\xff\xfe", b"\xfe\xff"]
+        lossy = any("\ufffd" in i for i in ids)  # Repair 3: invalid UTF-8, read with replacement as the runner does, can spell U+FFFD
         for k in range(0, len(blobs), 500):
             part = blobs[k:k + 500]
             raw, at = read(folder, "cat-file", "--batch", stdin="\n".join(part).encode() + b"\n"), 0
@@ -540,7 +581,7 @@ def scan(folder, oids, ids):
                     raise Incomplete("an object could not be read")
                 data = raw[end + 1:end + 1 + int(size)]
                 at = end + 2 + int(size)
-                SEEN[(folder, o, ids)] = classify(data, ids) if any(n in data for n in needles) else None
+                SEEN[(folder, o, ids)] = classify(data, ids) if any(n in data for n in needles) or lossy and not utf8(data) else None
             if at != len(raw):
                 raise Incomplete("unexpected output")
     return {o: SEEN[(folder, o, ids)] for o in oids if SEEN[(folder, o, ids)]}
@@ -589,6 +630,9 @@ def ordering(h, lock, q0, git_root, earlier=None):
                 name = package_id(read(git_root, "cat-file", "blob", f"{c}:{p}"))
                 if name is None:
                     out.add("Q0-NOT-PROGRAM" if e is q0 else "NOT-A-PROGRAM")
+                    continue
+                if name is UNSEARCHABLE:  # Repair 3 (R4): never searched, cached or encoded; the order stays unshown
+                    out.add("PACKAGE-ID-UNSEARCHABLE")
                     continue
                 ids.add(name)
                 own.add(read(git_root, "rev-parse", f"{c}:{p}").decode().strip())
