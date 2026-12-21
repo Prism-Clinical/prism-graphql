@@ -800,6 +800,8 @@ Python 3.12.3, Node v20.20.0, git history complete. `P` as above; library built 
 
 All 85 submitted checks are among the 124; 84 have the same expectation.
 
+**Clean checkout.** A new full-history clone of the pushed branch at `c41a0a67c322c22ad6287cc132b8a433a458a891` gave every result in the *Now* column, plus: `check-pack.py` PASS (default base, and `--base 52adc30deeeaf941ac0d58fe00aa96a93337096d`), `git diff --check` clean, `.github/scripts/ppl-whitespace.sh` PASS (782 files). In a copy of this folder with every program, binding, configuration, revision, history, disclosure and result file deleted, `check --stage-1` still gives 70/70.
+
 **Fault checks.** Each puts one submitted behaviour back, alone and in memory:
 
 | Fault | Checks that fail |
