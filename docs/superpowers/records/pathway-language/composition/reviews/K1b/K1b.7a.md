@@ -99,3 +99,74 @@ excluded segments: [[5, 11], [20, 28]]
 Repair this part under the locked method, retain original expectations and explain deltas, refresh the digest and return for independent re-review. K1b.7b stays queued.
 
 **Verdict — changes-requested**
+
+## Re-review 1 · 2026-12-21
+
+Reviewed f7815a7bedcc51713bd910da7c2c4aaf193896bd against 603acb30c48b1e65f1ec78dcd834c8fb5a8bded6. Claim 41a476a7, expectations e63f64a9, submission f7815a7b. Git shows this order and §17.2 remains identical. I cannot establish push timing from Git history alone. Inspected the three changed paths (HDP records, [artifact](../../artifacts/K1b/K1b.7a.md) and batch tracker), pinned source, r3 protocol, original records and reviews, subdivision and execution requirements.
+
+**Disposition.** F1–F4 and O1 resolved. F5's original probes now work, but verification still misses unit and value-assignment changes. The additional controls below concern the verifier and its evidence. I found no reason to renumber or change the repaired extraction.
+
+### R1 · Blocking · Unit symbols lose case
+
+K1b EXECUTE §9.4 item 6, artifact §17.16 find, meaning, tokens and inventory matching. Extract the repair verifier as in §17.14. In separate disposable copies of the submitted JSON change only one field per run. Keep source excerpts unchanged. Run python3 -I k1b7a_r1.py docs/superpowers/records/pathway-language/composition --records COPY.json.
+
+| Field | Edit | Actual |
+|---|---|---|
+| R117 c6 text, line 102 | mg → Mg | exit 0 |
+| R120 c18 text, line 141 | mL → ML | exit 0 |
+| R153 statement, line 332 | mg → Mg | exit 0 |
+| R117 c6 text, control | mg → g | exit 3 |
+
+Case is part of a unit symbol. The text matcher lowercases both sides. Require exact source unit spelling in quantities, including statements and inventory grounding. Retain appropriate prose matching. Add these controls and verify that a case-only unit change is detected while the original passes. No conversion or clinical inference is needed.
+
+### R2 · Blocking · A statement can reverse which measurement owns a threshold
+
+Same command, EXECUTE §9.4 item 6 and artifact §§17.9, 17.16 WORDING and STATED. Change only R108.statement by swapping 140 and 90 at line 49. Separately swap 160 and 110 in R109.statement at line 50. Both return exit 0 with zero failures. The conditions still attach each limit to the correct measurement. The statement now says the opposite. The word counts and the presence of each number somewhere in the citation do not test the pairing.
+
+Verify each material quantity with its owning phrase, comparator and unit in the statement. A separately reviewed ordered phrase inventory is sufficient. Apply to analogous multi-quantity statements and include both mutations as checker-admissible faults. Preserve the distinction between reviewed wording and predictions.
+
+### R3 · Blocking · Weakening evidence falls short of the part rule
+
+EXECUTE §9.4 item 9 requires a disabled assertion to let its intended fault pass. Artifact §§17.11, 17.15 and 17.16 report disappearance of a code, including when the fault still fails. Only 25 of 43 codes have an isolated fault. I reproduced V8 by changing R170 c1 from ≥3 to >3 and running the command above with OFF = set() and then OFF = {"NUMBER"} in a temporary script. Both exit 3. NUMBER disappears, while QUANTITY and RESIDUE still catch the edit. The existing test accurately reports this overlap but labels the control successful.
+
+Retain the overlapping checks. For the other 18 codes demonstrate an isolated positive/negative pair. Where overlap is inherent, use a disposable test of the relevant assertion in isolation or hold the other reporting checks fixed and masked in both runs. Show the target enabled catches the mutation, disabling only that target lets it pass in that isolated experiment, and restoring the full verifier catches it again. Report full-run overlap separately. Do not weaken the delivered verifier or change the agreed planning rule.
+
+### Source and evidence checks
+
+~~~
+python3 -I docs/superpowers/records/pathway-language/composition/K1b/check-batches.py --part-sample K1b.7a f7815a7bedcc51713bd910da7c2c4aaf193896bd
+sample seed f7815a7bedcc51713bd910da7c2c4aaf193896bd from hypertensive-disorders-pregnancy-care-pathway.json lines 1-382 (85 records)
+records: HDP-R094, HDP-R102, HDP-R103, HDP-R111, HDP-R116, HDP-R129, HDP-R137, HDP-R150, HDP-R170, HDP-R184
+analyzed segments (source-to-record): [[223, 224], [331, 337], [374, 375]]
+excluded segments: [[170, 174], [322, 330]]
+~~~
+
+| Sample | Result |
+|---|---|
+| R094, 15 | Pass. Separate required monitoring record with both attachments. Repetition is the analyst's reading of ongoing monitoring, without adding a schedule. |
+| R102, 43 | Pass. Seated position and rest interval preserved. |
+| R103, 44 | Pass. Three positioning details retained. |
+| R111, 60 | Pass. Persistence qualifier has both scopes. |
+| R116, 93 | Pass. Severe criteria remain negated. |
+| R129, 183–186 | Pass. The negative guard covers each of the three alternatives under both list readings. |
+| R137, 233 | Pass. Suspected HDP evaluation and judgment retained. |
+| R150, 310–311 | Pass. Transfer variants kept within IVF conception. |
+| R170, 356 | Pass. The count alone cannot replace judgment. |
+| R184, 381 | Pass. Standard approach kept apart from the two screening restrictions. |
+
+- 223–224 maps to R132, the additional coding instruction. 331–337 maps to R153–160 for dose, initiation, optimal timing, continuation, typical stopping, two formulations and counseling. 374–375 maps to R178 with symptomatic population and time window.
+- Excluded 170–174 has no identified use of a Tennessee class elsewhere in the source. 322–330 reports evidence. Checked the other excluded segments including 164–169, 219–222, 364–366, 369–373 and 376–377. The coding action at 223 remains. The screening and use restrictions survived withdrawal of the six unsupported records. F3 resolved, including the three analogous class withdrawals.
+- Boundaries 12–18 and 360–382 preserve the embedded action and distinguish restrictions from predictive background. F1 resolved. F2 resolved at R120, R129, R142 and R168. R148 now includes a category reading. The colon at 132 introduces the listed observations and “Any severe feature” at 215 supports the disjunction. R172 preserves the stated restriction on substitution.
+- Reviewed all 17 structural cases (002, 094, 095, 108, 111, 112, 114, 117, 118, 120, 128, 129, 131, 142, 148, 168, 169). Checked the six interpreted conditions in R104, R115 and R152 and the procedure labels R098–104 and R107. No omission or definitive conflict identified. O1 resolved in §17.3 on printed limits and qualified statements.
+- F4 resolved. R003, R116, R143 and R170 now have isolating contrasts. Both interpreter modes reproduce 401 cases, 125 readings and 1,147/1,147 targets, 1,964 generated text edits and 3,314 expression changes. The 34 shared-error exceptions are disclosed. These counts measure agreement with the analyst's expectations.
+- Independently ran the six surviving original F5 mutations against the public verifier and a platelet limit change at R124 c6. All exited 3. V4 now uses withdrawn text as a fixture only. The remaining misses are R1 and R2 above.
+- Recomputed the 93-entry crosswalk and compared the exact directed relation sets after mapping. All 80 surviving edges match. The 31 open ledger rows gate 9/9/9/4 to b/c/d/e. The new rows at 50 and 15 are candidates for later inspection, without asserted forward edges. No earlier-part change or later-reference update. My first review's 7/8/10/4 gate breakdown was incorrect. The original 29 split 8/8/9/4.
+- The submitted totals agree at 85 records, 228 conditions, 14 groups and 27 ambiguities. Scope passed for three paths. Method lock, ten hashes, seven earlier files, checker self-test 180/180, batch and pack checks, 450 protected files, diff and whitespace checks passed. Region digest db3a7cae61552c7985c3bc1989be86fa24b9d6aff673d1f18c76c13814a57f0e. Partial extent 382 had only the permitted diagnostic below.
+
+~~~
+E-COVER hypertensive-disorders-pregnancy-care-pathway.json.coverage: coverage ends at 382, file has 1678 lines
+~~~
+
+Clean checkout, Python 3.10.5, §17.16 --faults under -I and -I -O gave identical output. All 109 submitted faults triggered their intended reports including same-count controls. The 43 weakening runs are qualified by R3. Full-file validation and --controls await 7e. No package suite, clinical review or complete second extraction. No owner decision requested. Keep K1b.7b queued.
+
+**Verdict — changes-requested**
