@@ -160,7 +160,9 @@
     170,
     174
    ],
-   "disposition": "analyzed"
+   "disposition": "excluded",
+   "reason": "background",
+   "note": "Tennessee classes: a severity grading that no line of the source uses to decide or act"
   },
   {
    "lines": [
@@ -277,6 +279,72 @@
   {
    "lines": [
     360,
+    363
+   ],
+   "disposition": "analyzed"
+  },
+  {
+   "lines": [
+    364,
+    366
+   ],
+   "disposition": "excluded",
+   "reason": "background",
+   "note": "associations of serum markers with risk; no requirement uses these results"
+  },
+  {
+   "lines": [
+    367,
+    368
+   ],
+   "disposition": "excluded",
+   "reason": "terminology-reference",
+   "note": "LOINC codes"
+  },
+  {
+   "lines": [
+    369,
+    373
+   ],
+   "disposition": "excluded",
+   "reason": "background",
+   "note": "a Doppler finding and a possible role; no requirement uses them"
+  },
+  {
+   "lines": [
+    374,
+    375
+   ],
+   "disposition": "analyzed"
+  },
+  {
+   "lines": [
+    376,
+    377
+   ],
+   "disposition": "excluded",
+   "reason": "background",
+   "note": "what a ratio predicts; no requirement uses the value 38"
+  },
+  {
+   "lines": [
+    378,
+    378
+   ],
+   "disposition": "analyzed"
+  },
+  {
+   "lines": [
+    379,
+    380
+   ],
+   "disposition": "excluded",
+   "reason": "terminology-reference",
+   "note": "LOINC code"
+  },
+  {
+   "lines": [
+    381,
     382
    ],
    "disposition": "analyzed"
@@ -306,18 +374,6 @@
   {
    "id": "HDP-G06",
    "shared": []
-  },
-  {
-   "id": "HDP-G07",
-   "shared": [
-    {
-     "lines": [
-      156,
-      156
-     ],
-     "excerpt": "HELLP SYNDROME"
-    }
-   ]
   },
   {
    "id": "HDP-G08",
@@ -356,10 +412,6 @@
   },
   {
    "id": "HDP-G13",
-   "shared": []
-  },
-  {
-   "id": "HDP-G14",
    "shared": []
   },
   {
@@ -485,7 +537,7 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "HDP-R017"
+     "target": "HDP-R108"
     }
    ],
    "group": "HDP-G01",
@@ -588,7 +640,7 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "HDP-R017"
+     "target": "HDP-R108"
     }
    ],
    "group": "HDP-G01",
@@ -692,10 +744,107 @@
    ],
    "relations": [],
    "group": "HDP-G01",
-   "notes": "'requiring intensive monitoring' describes the disease inside the definition; it directs no monitoring action, schedule or subject and is kept in the statement only. The findings are listed at 123-149."
+   "notes": "The definition only. The action in the same line, 'requiring intensive monitoring', is its own record in this group. The findings are listed at 123-149."
   },
   {
-   "id": "HDP-R004",
+   "id": "HDP-R094",
+   "section": {
+    "line": 12,
+    "heading": "Key Clinical Terminology:"
+   },
+   "source": {
+    "file": "hypertensive-disorders-pregnancy-care-pathway.txt",
+    "sha256": "43c31b56a4eaddd99e98852d9f7c78a99425ef8e8ad7c405d3ccfff87fdd807e",
+    "lines": [
+     15,
+     15
+    ],
+    "excerpt": "Specific clinical or laboratory findings indicating high-risk disease requiring intensive monitoring"
+   },
+   "statement": "Severe features: intensive monitoring is required ('Specific clinical or laboratory findings indicating high-risk disease requiring intensive monitoring').",
+   "modality": "required",
+   "modalityCue": "requiring",
+   "provenance": "explicit",
+   "conditions": [
+    {
+     "id": "c1",
+     "text": "specific clinical findings",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       15,
+       15
+      ],
+      "excerpt": "Specific clinical"
+     }
+    },
+    {
+     "id": "c2",
+     "text": "specific laboratory findings",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       15,
+       15
+      ],
+      "excerpt": "laboratory findings"
+     }
+    },
+    {
+     "id": "c3",
+     "text": "high-risk disease",
+     "role": "indication",
+     "scope": "unspecified",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       15,
+       15
+      ],
+      "excerpt": "high-risk disease"
+     }
+    }
+   ],
+   "patterns": [
+    "repeated-assessment"
+   ],
+   "readingDependentPatterns": [
+    "multiple-indications",
+    "conjunctions-alternatives"
+   ],
+   "relations": [],
+   "group": "HDP-G01",
+   "ambiguities": [
+    {
+     "kind": "qualifier-scope",
+     "description": "'requiring intensive monitoring' follows two nouns, 'findings' and 'high-risk disease' (§5.1 rule 3). It may say that the disease requires the monitoring, or that the findings that indicate it do.",
+     "readings": [
+      {
+       "text": "the disease requires intensive monitoring",
+       "logic": "c3"
+      },
+      {
+       "text": "the findings that indicate high-risk disease require intensive monitoring",
+       "logic": "(c1 or c2) and c3"
+      }
+     ],
+     "conditions": [
+      "c1",
+      "c2"
+     ]
+    }
+   ],
+   "notes": "An action inside a definition (PROTOCOL §5.1). The line states no frequency, duration, method or threshold, and none is added. Monitoring continues over time, so the assessment is repeated. The conditions are the line's own words, so the record consumes no other record's result."
+  },
+  {
+   "id": "HDP-R095",
    "section": {
     "line": 12,
     "heading": "Key Clinical Terminology:"
@@ -793,7 +942,7 @@
    "notes": "'a severe variant of preeclampsia' names the genus; it is not stated as a condition of the definition."
   },
   {
-   "id": "HDP-R005",
+   "id": "HDP-R096",
    "section": {
     "line": 12,
     "heading": "Key Clinical Terminology:"
@@ -864,7 +1013,7 @@
    "group": "HDP-G01"
   },
   {
-   "id": "HDP-R006",
+   "id": "HDP-R097",
    "section": {
     "line": 12,
     "heading": "Key Clinical Terminology:"
@@ -933,17 +1082,17 @@
     },
     {
      "type": "depends-on",
-     "target": "HDP-R020"
+     "target": "HDP-R111"
     },
     {
      "type": "depends-on",
-     "target": "HDP-R021"
+     "target": "HDP-R112"
     }
    ],
    "group": "HDP-G01"
   },
   {
-   "id": "HDP-R007",
+   "id": "HDP-R098",
    "section": {
     "line": 37,
     "heading": "Equipment Requirements:"
@@ -983,7 +1132,7 @@
    "notes": "Cue 'Requirements' from the label (closest §4 cue 'required'; reported). Equipment parameters are action content (§2), not patient conditions."
   },
   {
-   "id": "HDP-R008",
+   "id": "HDP-R099",
    "section": {
     "line": 37,
     "heading": "Equipment Requirements:"
@@ -1037,7 +1186,7 @@
    "notes": "'(many devices underestimate BP in preeclampsia)' is the rationale."
   },
   {
-   "id": "HDP-R009",
+   "id": "HDP-R100",
    "section": {
     "line": 37,
     "heading": "Equipment Requirements:"
@@ -1103,7 +1252,7 @@
    ]
   },
   {
-   "id": "HDP-R010",
+   "id": "HDP-R101",
    "section": {
     "line": 37,
     "heading": "Equipment Requirements:"
@@ -1142,7 +1291,7 @@
    "relations": [
     {
      "type": "alternative-to",
-     "target": "HDP-R009",
+     "target": "HDP-R100",
      "note": "'or' between the two device types"
     }
    ],
@@ -1163,7 +1312,7 @@
    ]
   },
   {
-   "id": "HDP-R011",
+   "id": "HDP-R102",
    "section": {
     "line": 42,
     "heading": "Measurement Technique:"
@@ -1196,7 +1345,7 @@
    "notes": "The lead-in 'Proper technique includes:' (35) states practice: instructed, no cue. The rest period is internal to the technique (§6.5), so it is not action timing."
   },
   {
-   "id": "HDP-R012",
+   "id": "HDP-R103",
    "section": {
     "line": 42,
     "heading": "Measurement Technique:"
@@ -1228,7 +1377,7 @@
    "group": "HDP-G03"
   },
   {
-   "id": "HDP-R013",
+   "id": "HDP-R104",
    "section": {
     "line": 42,
     "heading": "Measurement Technique:"
@@ -1296,7 +1445,7 @@
    "notes": "An item of 'Proper technique includes': the absence of use is necessary for a proper measurement and is not a reason to measure, so the two uses are negated prerequisites. It is neither a waiver ('no X' as not-required) nor a prohibition. 'prior' names no event; the measurement is the only candidate, so the anchor is interpreted."
   },
   {
-   "id": "HDP-R014",
+   "id": "HDP-R105",
    "section": {
     "line": 42,
     "heading": "Measurement Technique:"
@@ -1351,13 +1500,13 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "HDP-R018"
+     "target": "HDP-R109"
     }
    ],
    "group": "HDP-G03"
   },
   {
-   "id": "HDP-R015",
+   "id": "HDP-R106",
    "section": {
     "line": 42,
     "heading": "Measurement Technique:"
@@ -1410,19 +1559,19 @@
    "relations": [
     {
      "type": "exception-to",
-     "target": "HDP-R014",
+     "target": "HDP-R105",
      "note": "the parenthetical 'except'"
     },
     {
      "type": "depends-on",
-     "target": "HDP-R018"
+     "target": "HDP-R109"
     }
    ],
    "group": "HDP-G03",
    "notes": "'within minutes' names no starting event; the words are kept. Line 126 states 'at least 15 minutes apart' for its own criterion; see the ambiguity on the record of line 127."
   },
   {
-   "id": "HDP-R016",
+   "id": "HDP-R107",
    "section": {
     "line": 42,
     "heading": "Measurement Technique:"
@@ -1454,7 +1603,7 @@
    "group": "HDP-G03"
   },
   {
-   "id": "HDP-R017",
+   "id": "HDP-R108",
    "section": {
     "line": 42,
     "heading": "Measurement Technique:"
@@ -1546,7 +1695,7 @@
    "notes": "The definition states two occasions without an interval; line 46 gives one for diagnosis."
   },
   {
-   "id": "HDP-R018",
+   "id": "HDP-R109",
    "section": {
     "line": 42,
     "heading": "Measurement Technique:"
@@ -1612,7 +1761,7 @@
    "notes": "Line 50 has the form of the definition directly above it but no cue of its own; the cue is carried by position, so the record is an interpretation."
   },
   {
-   "id": "HDP-R019",
+   "id": "HDP-R110",
    "section": {
     "line": 42,
     "heading": "Measurement Technique:"
@@ -1670,14 +1819,14 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "HDP-R018"
+     "target": "HDP-R109"
     }
    ],
    "group": "HDP-G04",
    "notes": "Cue 'sufficient' (not in the §4 table; closest 'valid'; reported). An adequacy rule for the evidence; it does not itself direct treatment."
   },
   {
-   "id": "HDP-R020",
+   "id": "HDP-R111",
    "section": {
     "line": 59,
     "heading": "CHRONIC HYPERTENSION (Pre-existing or Early-Onset)"
@@ -1752,7 +1901,7 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "HDP-R017"
+     "target": "HDP-R108"
     }
    ],
    "ambiguities": [
@@ -1776,7 +1925,7 @@
    ]
   },
   {
-   "id": "HDP-R021",
+   "id": "HDP-R112",
    "section": {
     "line": 62,
     "heading": "Diagnostic Criteria:"
@@ -1896,7 +2045,7 @@
    "relations": [
     {
      "type": "refines",
-     "target": "HDP-R020",
+     "target": "HDP-R111",
      "note": "the same category, with a BP threshold and the white coat exclusion"
     }
    ],
@@ -1923,7 +2072,7 @@
    "notes": "Line 64 states that either cause belongs to the category, so it adds no condition. The parenthetical at 65 defines the excluded finding; its two parts are joined by 'but'."
   },
   {
-   "id": "HDP-R022",
+   "id": "HDP-R113",
    "section": {
     "line": 75,
     "heading": "GESTATIONAL HYPERTENSION"
@@ -2033,13 +2182,13 @@
     },
     {
      "type": "depends-on",
-     "target": "HDP-R017"
+     "target": "HDP-R108"
     }
    ],
    "notes": "The last element can be known only postpartum; the text states it as part of the definition."
   },
   {
-   "id": "HDP-R023",
+   "id": "HDP-R114",
    "section": {
     "line": 78,
     "heading": "Diagnostic Criteria:"
@@ -2191,12 +2340,12 @@
    "relations": [
     {
      "type": "refines",
-     "target": "HDP-R022",
+     "target": "HDP-R113",
      "note": "thresholds, interval and tests for the same category"
     },
     {
      "type": "depends-on",
-     "target": "HDP-R029"
+     "target": "HDP-R120"
     }
    ],
    "group": "HDP-G05",
@@ -2227,7 +2376,7 @@
    "notes": "Line 81 writes the absent state with 'or': either stated value satisfies it literally. Lines 101-102 also join the present state with 'OR', so a patient with discordant tests satisfies both wordings; reported, not resolved."
   },
   {
-   "id": "HDP-R024",
+   "id": "HDP-R115",
    "section": {
     "line": 78,
     "heading": "Diagnostic Criteria:"
@@ -2286,7 +2435,7 @@
    "relations": [
     {
      "type": "refines",
-     "target": "HDP-R020",
+     "target": "HDP-R111",
      "note": "a second, retrospective route to the same category"
     },
     {
@@ -2295,18 +2444,18 @@
     },
     {
      "type": "depends-on",
-     "target": "HDP-R022"
+     "target": "HDP-R113"
     },
     {
      "type": "depends-on",
-     "target": "HDP-R023"
+     "target": "HDP-R114"
     }
    ],
    "group": "HDP-G05",
    "notes": "Cue 'reclassified' (closest 'is considered'; reported). The parenthetical names neither its subject nor the anchor of '12 weeks'; the heading and 'by 12 weeks postpartum' in the same line are the only candidates."
   },
   {
-   "id": "HDP-R025",
+   "id": "HDP-R116",
    "section": {
     "line": 92,
     "heading": "PREECLAMPSIA WITHOUT SEVERE FEATURES"
@@ -2396,17 +2545,17 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "HDP-R017"
+     "target": "HDP-R108"
     },
     {
      "type": "depends-on",
-     "target": "HDP-R029"
+     "target": "HDP-R120"
     }
    ],
    "notes": "A subtype with its own full definition: no refines to the general term of line 14."
   },
   {
-   "id": "HDP-R026",
+   "id": "HDP-R117",
    "section": {
     "line": 95,
     "heading": "Diagnostic Criteria (ALL of the following required):"
@@ -2706,7 +2855,7 @@
    "relations": [
     {
      "type": "refines",
-     "target": "HDP-R025",
+     "target": "HDP-R116",
      "note": "thresholds and tests for the same category"
     }
    ],
@@ -2761,7 +2910,7 @@
    "notes": "'only if quantitative methods unavailable' follows the dipstick inside its own bullet and governs that test only: a prerequisite. Creatinine exactly 1.1 mg/dL satisfies neither this list ('<1.1') nor line 140 ('>1.1'), and transaminases exactly 2× the limit satisfy neither 109 nor 135; line 93 still classifies such a patient, so this is a reported discrepancy, not an omission."
   },
   {
-   "id": "HDP-R027",
+   "id": "HDP-R118",
    "section": {
     "line": 105,
     "heading": "WITHOUT Severe Features:"
@@ -2912,7 +3061,7 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "HDP-R017"
+     "target": "HDP-R108"
     }
    ],
    "ambiguities": [
@@ -2942,7 +3091,7 @@
    "notes": "The note states no gestational age, unlike lines 14, 93 and 98; none is added. The 'since …' clause is the rationale."
   },
   {
-   "id": "HDP-R028",
+   "id": "HDP-R119",
    "section": {
     "line": 120,
     "heading": "PREECLAMPSIA WITH SEVERE FEATURES"
@@ -3016,7 +3165,7 @@
    "relations": [
     {
      "type": "refines",
-     "target": "HDP-R027",
+     "target": "HDP-R118",
      "note": "the general rule for the same category"
     },
     {
@@ -3025,12 +3174,12 @@
     },
     {
      "type": "depends-on",
-     "target": "HDP-R029"
+     "target": "HDP-R120"
     }
    ]
   },
   {
-   "id": "HDP-R029",
+   "id": "HDP-R120",
    "section": {
     "line": 123,
     "heading": "Diagnostic Criteria (ANY ONE constitutes severe features):"
@@ -3517,79 +3666,111 @@
    "ambiguities": [
     {
      "kind": "qualifier-scope",
-     "description": "'ANY ONE constitutes severe features' settles 'or' across the criteria. Four open points are crossed in this one structural ambiguity: the qualifier after the second of two values joined by 'OR' (126); whether 'Persistent despite antihypertensive therapy' (128), which has no subject, is a criterion of its own or qualifies the severe blood pressure of line 126; the three hemolysis findings listed without a connective (132); and whether the symptom category or its parenthetical list decides (147).",
+     "description": "'ANY ONE constitutes severe features' settles 'or' across the criteria. Four open points are crossed in this one structural ambiguity: the qualifier after the second of two values joined by 'OR' (126); whether 'Persistent despite antihypertensive therapy' (128), which has no subject, is a criterion of its own or qualifies the severe blood pressure of line 126; the three hemolysis findings listed without a connective (132); and whether the symptom category or its parenthetical list decides, the list having no connective of its own (147). The 'or' of 'cerebral or visual symptoms' joins the two kinds of symptom, not the five examples.",
      "readings": [
       {
        "text": "line 126 qualifier governs both values; line 128 a criterion of its own; line 132 any listed finding; line 147 the symptom category",
        "logic": "((c1 or c2) and c3 and c4) or (c5 and c6) or c7 or (c8 or c9 or c10) or c11 or (c12 and c13) or (c14 or c15) or (c16 or c17) or c18 or c19 or (c20 and c21 and (c22 or c23)) or c29 or c30"
       },
       {
-       "text": "line 126 qualifier governs both values; line 128 a criterion of its own; line 132 any listed finding; line 147 the listed symptoms",
+       "text": "line 126 qualifier governs both values; line 128 a criterion of its own; line 132 any listed finding; line 147 any listed symptom",
        "logic": "((c1 or c2) and c3 and c4) or (c5 and c6) or c7 or (c8 or c9 or c10) or c11 or (c12 and c13) or (c14 or c15) or (c16 or c17) or c18 or c19 or (c20 and c21 and (c24 or c25 or c26 or c27 or c28)) or c29 or c30"
+      },
+      {
+       "text": "line 126 qualifier governs both values; line 128 a criterion of its own; line 132 any listed finding; line 147 the listed symptoms together",
+       "logic": "((c1 or c2) and c3 and c4) or (c5 and c6) or c7 or (c8 or c9 or c10) or c11 or (c12 and c13) or (c14 or c15) or (c16 or c17) or c18 or c19 or (c20 and c21 and (c24 and c25 and c26 and c27 and c28)) or c29 or c30"
       },
       {
        "text": "line 126 qualifier governs both values; line 128 a criterion of its own; line 132 the listed findings together; line 147 the symptom category",
        "logic": "((c1 or c2) and c3 and c4) or (c5 and c6) or c7 or (c8 and c9 and c10) or c11 or (c12 and c13) or (c14 or c15) or (c16 or c17) or c18 or c19 or (c20 and c21 and (c22 or c23)) or c29 or c30"
       },
       {
-       "text": "line 126 qualifier governs both values; line 128 a criterion of its own; line 132 the listed findings together; line 147 the listed symptoms",
+       "text": "line 126 qualifier governs both values; line 128 a criterion of its own; line 132 the listed findings together; line 147 any listed symptom",
        "logic": "((c1 or c2) and c3 and c4) or (c5 and c6) or c7 or (c8 and c9 and c10) or c11 or (c12 and c13) or (c14 or c15) or (c16 or c17) or c18 or c19 or (c20 and c21 and (c24 or c25 or c26 or c27 or c28)) or c29 or c30"
+      },
+      {
+       "text": "line 126 qualifier governs both values; line 128 a criterion of its own; line 132 the listed findings together; line 147 the listed symptoms together",
+       "logic": "((c1 or c2) and c3 and c4) or (c5 and c6) or c7 or (c8 and c9 and c10) or c11 or (c12 and c13) or (c14 or c15) or (c16 or c17) or c18 or c19 or (c20 and c21 and (c24 and c25 and c26 and c27 and c28)) or c29 or c30"
       },
       {
        "text": "line 126 qualifier governs both values; line 128 a qualifier of the line 126 criterion; line 132 any listed finding; line 147 the symptom category",
        "logic": "(((c1 or c2) and c3 and c4) and c5 and c6) or c7 or (c8 or c9 or c10) or c11 or (c12 and c13) or (c14 or c15) or (c16 or c17) or c18 or c19 or (c20 and c21 and (c22 or c23)) or c29 or c30"
       },
       {
-       "text": "line 126 qualifier governs both values; line 128 a qualifier of the line 126 criterion; line 132 any listed finding; line 147 the listed symptoms",
+       "text": "line 126 qualifier governs both values; line 128 a qualifier of the line 126 criterion; line 132 any listed finding; line 147 any listed symptom",
        "logic": "(((c1 or c2) and c3 and c4) and c5 and c6) or c7 or (c8 or c9 or c10) or c11 or (c12 and c13) or (c14 or c15) or (c16 or c17) or c18 or c19 or (c20 and c21 and (c24 or c25 or c26 or c27 or c28)) or c29 or c30"
+      },
+      {
+       "text": "line 126 qualifier governs both values; line 128 a qualifier of the line 126 criterion; line 132 any listed finding; line 147 the listed symptoms together",
+       "logic": "(((c1 or c2) and c3 and c4) and c5 and c6) or c7 or (c8 or c9 or c10) or c11 or (c12 and c13) or (c14 or c15) or (c16 or c17) or c18 or c19 or (c20 and c21 and (c24 and c25 and c26 and c27 and c28)) or c29 or c30"
       },
       {
        "text": "line 126 qualifier governs both values; line 128 a qualifier of the line 126 criterion; line 132 the listed findings together; line 147 the symptom category",
        "logic": "(((c1 or c2) and c3 and c4) and c5 and c6) or c7 or (c8 and c9 and c10) or c11 or (c12 and c13) or (c14 or c15) or (c16 or c17) or c18 or c19 or (c20 and c21 and (c22 or c23)) or c29 or c30"
       },
       {
-       "text": "line 126 qualifier governs both values; line 128 a qualifier of the line 126 criterion; line 132 the listed findings together; line 147 the listed symptoms",
+       "text": "line 126 qualifier governs both values; line 128 a qualifier of the line 126 criterion; line 132 the listed findings together; line 147 any listed symptom",
        "logic": "(((c1 or c2) and c3 and c4) and c5 and c6) or c7 or (c8 and c9 and c10) or c11 or (c12 and c13) or (c14 or c15) or (c16 or c17) or c18 or c19 or (c20 and c21 and (c24 or c25 or c26 or c27 or c28)) or c29 or c30"
+      },
+      {
+       "text": "line 126 qualifier governs both values; line 128 a qualifier of the line 126 criterion; line 132 the listed findings together; line 147 the listed symptoms together",
+       "logic": "(((c1 or c2) and c3 and c4) and c5 and c6) or c7 or (c8 and c9 and c10) or c11 or (c12 and c13) or (c14 or c15) or (c16 or c17) or c18 or c19 or (c20 and c21 and (c24 and c25 and c26 and c27 and c28)) or c29 or c30"
       },
       {
        "text": "line 126 qualifier governs the diastolic value only; line 128 a criterion of its own; line 132 any listed finding; line 147 the symptom category",
        "logic": "(c1 or (c2 and c3 and c4)) or (c5 and c6) or c7 or (c8 or c9 or c10) or c11 or (c12 and c13) or (c14 or c15) or (c16 or c17) or c18 or c19 or (c20 and c21 and (c22 or c23)) or c29 or c30"
       },
       {
-       "text": "line 126 qualifier governs the diastolic value only; line 128 a criterion of its own; line 132 any listed finding; line 147 the listed symptoms",
+       "text": "line 126 qualifier governs the diastolic value only; line 128 a criterion of its own; line 132 any listed finding; line 147 any listed symptom",
        "logic": "(c1 or (c2 and c3 and c4)) or (c5 and c6) or c7 or (c8 or c9 or c10) or c11 or (c12 and c13) or (c14 or c15) or (c16 or c17) or c18 or c19 or (c20 and c21 and (c24 or c25 or c26 or c27 or c28)) or c29 or c30"
+      },
+      {
+       "text": "line 126 qualifier governs the diastolic value only; line 128 a criterion of its own; line 132 any listed finding; line 147 the listed symptoms together",
+       "logic": "(c1 or (c2 and c3 and c4)) or (c5 and c6) or c7 or (c8 or c9 or c10) or c11 or (c12 and c13) or (c14 or c15) or (c16 or c17) or c18 or c19 or (c20 and c21 and (c24 and c25 and c26 and c27 and c28)) or c29 or c30"
       },
       {
        "text": "line 126 qualifier governs the diastolic value only; line 128 a criterion of its own; line 132 the listed findings together; line 147 the symptom category",
        "logic": "(c1 or (c2 and c3 and c4)) or (c5 and c6) or c7 or (c8 and c9 and c10) or c11 or (c12 and c13) or (c14 or c15) or (c16 or c17) or c18 or c19 or (c20 and c21 and (c22 or c23)) or c29 or c30"
       },
       {
-       "text": "line 126 qualifier governs the diastolic value only; line 128 a criterion of its own; line 132 the listed findings together; line 147 the listed symptoms",
+       "text": "line 126 qualifier governs the diastolic value only; line 128 a criterion of its own; line 132 the listed findings together; line 147 any listed symptom",
        "logic": "(c1 or (c2 and c3 and c4)) or (c5 and c6) or c7 or (c8 and c9 and c10) or c11 or (c12 and c13) or (c14 or c15) or (c16 or c17) or c18 or c19 or (c20 and c21 and (c24 or c25 or c26 or c27 or c28)) or c29 or c30"
+      },
+      {
+       "text": "line 126 qualifier governs the diastolic value only; line 128 a criterion of its own; line 132 the listed findings together; line 147 the listed symptoms together",
+       "logic": "(c1 or (c2 and c3 and c4)) or (c5 and c6) or c7 or (c8 and c9 and c10) or c11 or (c12 and c13) or (c14 or c15) or (c16 or c17) or c18 or c19 or (c20 and c21 and (c24 and c25 and c26 and c27 and c28)) or c29 or c30"
       },
       {
        "text": "line 126 qualifier governs the diastolic value only; line 128 a qualifier of the line 126 criterion; line 132 any listed finding; line 147 the symptom category",
        "logic": "((c1 or (c2 and c3 and c4)) and c5 and c6) or c7 or (c8 or c9 or c10) or c11 or (c12 and c13) or (c14 or c15) or (c16 or c17) or c18 or c19 or (c20 and c21 and (c22 or c23)) or c29 or c30"
       },
       {
-       "text": "line 126 qualifier governs the diastolic value only; line 128 a qualifier of the line 126 criterion; line 132 any listed finding; line 147 the listed symptoms",
+       "text": "line 126 qualifier governs the diastolic value only; line 128 a qualifier of the line 126 criterion; line 132 any listed finding; line 147 any listed symptom",
        "logic": "((c1 or (c2 and c3 and c4)) and c5 and c6) or c7 or (c8 or c9 or c10) or c11 or (c12 and c13) or (c14 or c15) or (c16 or c17) or c18 or c19 or (c20 and c21 and (c24 or c25 or c26 or c27 or c28)) or c29 or c30"
+      },
+      {
+       "text": "line 126 qualifier governs the diastolic value only; line 128 a qualifier of the line 126 criterion; line 132 any listed finding; line 147 the listed symptoms together",
+       "logic": "((c1 or (c2 and c3 and c4)) and c5 and c6) or c7 or (c8 or c9 or c10) or c11 or (c12 and c13) or (c14 or c15) or (c16 or c17) or c18 or c19 or (c20 and c21 and (c24 and c25 and c26 and c27 and c28)) or c29 or c30"
       },
       {
        "text": "line 126 qualifier governs the diastolic value only; line 128 a qualifier of the line 126 criterion; line 132 the listed findings together; line 147 the symptom category",
        "logic": "((c1 or (c2 and c3 and c4)) and c5 and c6) or c7 or (c8 and c9 and c10) or c11 or (c12 and c13) or (c14 or c15) or (c16 or c17) or c18 or c19 or (c20 and c21 and (c22 or c23)) or c29 or c30"
       },
       {
-       "text": "line 126 qualifier governs the diastolic value only; line 128 a qualifier of the line 126 criterion; line 132 the listed findings together; line 147 the listed symptoms",
+       "text": "line 126 qualifier governs the diastolic value only; line 128 a qualifier of the line 126 criterion; line 132 the listed findings together; line 147 any listed symptom",
        "logic": "((c1 or (c2 and c3 and c4)) and c5 and c6) or c7 or (c8 and c9 and c10) or c11 or (c12 and c13) or (c14 or c15) or (c16 or c17) or c18 or c19 or (c20 and c21 and (c24 or c25 or c26 or c27 or c28)) or c29 or c30"
+      },
+      {
+       "text": "line 126 qualifier governs the diastolic value only; line 128 a qualifier of the line 126 criterion; line 132 the listed findings together; line 147 the listed symptoms together",
+       "logic": "((c1 or (c2 and c3 and c4)) and c5 and c6) or c7 or (c8 and c9 and c10) or c11 or (c12 and c13) or (c14 or c15) or (c16 or c17) or c18 or c19 or (c20 and c21 and (c24 and c25 and c26 and c27 and c28)) or c29 or c30"
       }
      ]
     }
    ],
-   "notes": "Line 127 is not a criterion but a permitted way to confirm one (own record). '(less commonly used criterion)' at 141 does not remove the criterion. 'New-onset, persistent' and 'right upper quadrant or epigastric' precede one shared head noun and govern both words."
+   "notes": "Line 127 is not a criterion but a permitted way to confirm one (own record). '(progressive decline is concerning even if >100,000)' at 131 comments on the platelet criterion and states no result that another requirement uses. '(less commonly used criterion)' at 141 does not remove the criterion. 'New-onset, persistent' and 'right upper quadrant or epigastric' precede one shared head noun and govern both words."
   },
   {
-   "id": "HDP-R030",
+   "id": "HDP-R121",
    "section": {
     "line": 125,
     "heading": "Severe Blood Pressure:"
@@ -3641,7 +3822,7 @@
    "relations": [
     {
      "type": "refines",
-     "target": "HDP-R015",
+     "target": "HDP-R106",
      "note": "adds that the confirmation is two readings minutes apart"
     }
    ],
@@ -3662,50 +3843,7 @@
    ]
   },
   {
-   "id": "HDP-R031",
-   "section": {
-    "line": 130,
-    "heading": "Hematologic Abnormalities:"
-   },
-   "source": {
-    "file": "hypertensive-disorders-pregnancy-care-pathway.txt",
-    "sha256": "43c31b56a4eaddd99e98852d9f7c78a99425ef8e8ad7c405d3ccfff87fdd807e",
-    "lines": [
-     131,
-     131
-    ],
-    "excerpt": "progressive decline is concerning even if >100,000"
-   },
-   "statement": "A progressive decline in platelets is concerning even if the count is >100,000/μL.",
-   "modality": "definitional",
-   "modalityCue": "concerning",
-   "provenance": "explicit",
-   "conditions": [
-    {
-     "id": "c1",
-     "text": "progressive decline (in platelets)",
-     "role": "indication",
-     "scope": "unspecified",
-     "temporal": true,
-     "provenance": "explicit",
-     "source": {
-      "lines": [
-       131,
-       131
-      ],
-      "excerpt": "progressive decline"
-     }
-    }
-   ],
-   "patterns": [
-    "temporal-conditions"
-   ],
-   "relations": [],
-   "group": "HDP-G06",
-   "notes": "Cue 'concerning' (not in the §4 table; closest 'indicates'; reported). 'even if >100,000' extends the rule and is not a restriction. The text does not make the decline a severe feature."
-  },
-  {
-   "id": "HDP-R032",
+   "id": "HDP-R123",
    "section": {
     "line": 156,
     "heading": "HELLP SYNDROME"
@@ -3777,13 +3915,13 @@
    "relations": [
     {
      "type": "refines",
-     "target": "HDP-R004",
+     "target": "HDP-R095",
      "note": "states the connective 'and'"
     }
    ]
   },
   {
-   "id": "HDP-R033",
+   "id": "HDP-R124",
    "section": {
     "line": 159,
     "heading": "Diagnostic Criteria (all three required):"
@@ -3901,364 +4039,14 @@
    "relations": [
     {
      "type": "refines",
-     "target": "HDP-R032",
+     "target": "HDP-R123",
      "note": "tests and thresholds for the same category"
     }
    ],
    "notes": "'(typically >70 U/L)' describes usual values and is not a second threshold."
   },
   {
-   "id": "HDP-R034",
-   "section": {
-    "line": 170,
-    "heading": "Classification (Tennessee System):"
-   },
-   "source": {
-    "file": "hypertensive-disorders-pregnancy-care-pathway.txt",
-    "sha256": "43c31b56a4eaddd99e98852d9f7c78a99425ef8e8ad7c405d3ccfff87fdd807e",
-    "lines": [
-     171,
-     171
-    ],
-    "excerpt": "- Class 1 (severe): Platelets ≤50,000/μL, AST/ALT >70 IU/L, LDH >600 IU/L"
-   },
-   "statement": "HELLP Tennessee System Class 1 (severe): platelets ≤50,000/μL, AST/ALT >70 IU/L, LDH >600 IU/L.",
-   "modality": "definitional",
-   "modalityCue": "Classification",
-   "modalitySource": {
-    "lines": [
-     170,
-     170
-    ],
-    "excerpt": "Classification (Tennessee System):"
-   },
-   "provenance": "explicit",
-   "conditions": [
-    {
-     "id": "c1",
-     "text": "HELLP syndrome",
-     "role": "indication",
-     "scope": "unspecified",
-     "temporal": false,
-     "provenance": "explicit",
-     "source": {
-      "lines": [
-       156,
-       156
-      ],
-      "excerpt": "HELLP SYNDROME"
-     }
-    },
-    {
-     "id": "c2",
-     "text": "platelets ≤50,000/μL",
-     "role": "indication",
-     "scope": "unspecified",
-     "temporal": false,
-     "provenance": "explicit",
-     "source": {
-      "lines": [
-       171,
-       171
-      ],
-      "excerpt": "Platelets ≤50,000/μL"
-     }
-    },
-    {
-     "id": "c3",
-     "text": "AST >70 IU/L (of 'AST/ALT')",
-     "role": "indication",
-     "scope": "unspecified",
-     "temporal": false,
-     "provenance": "explicit",
-     "source": {
-      "lines": [
-       171,
-       171
-      ],
-      "excerpt": "AST"
-     }
-    },
-    {
-     "id": "c4",
-     "text": "ALT >70 IU/L (of 'AST/ALT')",
-     "role": "indication",
-     "scope": "unspecified",
-     "temporal": false,
-     "provenance": "explicit",
-     "source": {
-      "lines": [
-       171,
-       171
-      ],
-      "excerpt": "ALT >70 IU/L"
-     }
-    },
-    {
-     "id": "c5",
-     "text": "LDH >600 IU/L",
-     "role": "indication",
-     "scope": "unspecified",
-     "temporal": false,
-     "provenance": "explicit",
-     "source": {
-      "lines": [
-       171,
-       171
-      ],
-      "excerpt": "LDH >600 IU/L"
-     }
-    }
-   ],
-   "patterns": [
-    "conjunctions-alternatives",
-    "dependent-decisions"
-   ],
-   "readingDependentPatterns": [
-    "multiple-indications"
-   ],
-   "relations": [
-    {
-     "type": "depends-on",
-     "target": "HDP-R004"
-    },
-    {
-     "type": "depends-on",
-     "target": "HDP-R032"
-    },
-    {
-     "type": "depends-on",
-     "target": "HDP-R033"
-    }
-   ],
-   "group": "HDP-G07",
-   "ambiguities": [
-    {
-     "kind": "enumeration",
-     "description": "Three values are listed without a connective, and 'AST/ALT' joins two tests with a slash. The two open points are crossed in this one structural ambiguity.",
-     "readings": [
-      {
-       "text": "list: all values together; 'AST/ALT' as 'or'",
-       "logic": "c1 and (c2 and (c3 or c4) and c5)"
-      },
-      {
-       "text": "list: all values together; 'AST/ALT' as 'and'",
-       "logic": "c1 and (c2 and (c3 and c4) and c5)"
-      },
-      {
-       "text": "list: any listed value; 'AST/ALT' as 'or'",
-       "logic": "c1 and (c2 or (c3 or c4) or c5)"
-      },
-      {
-       "text": "list: any listed value; 'AST/ALT' as 'and'",
-       "logic": "c1 and (c2 or (c3 and c4) or c5)"
-      }
-     ],
-     "conditions": [
-      "c2",
-      "c3",
-      "c4",
-      "c5"
-     ]
-    }
-   ],
-   "notes": "LDH exactly 600 meets the criterion at 160 ('≥600') but not this value ('>600')."
-  },
-  {
-   "id": "HDP-R035",
-   "section": {
-    "line": 170,
-    "heading": "Classification (Tennessee System):"
-   },
-   "source": {
-    "file": "hypertensive-disorders-pregnancy-care-pathway.txt",
-    "sha256": "43c31b56a4eaddd99e98852d9f7c78a99425ef8e8ad7c405d3ccfff87fdd807e",
-    "lines": [
-     172,
-     172
-    ],
-    "excerpt": "- Class 2 (moderate): Platelets 50,000-100,000/μL"
-   },
-   "statement": "HELLP Tennessee System Class 2 (moderate): platelets 50,000-100,000/μL.",
-   "modality": "definitional",
-   "modalityCue": "Classification",
-   "modalitySource": {
-    "lines": [
-     170,
-     170
-    ],
-    "excerpt": "Classification (Tennessee System):"
-   },
-   "provenance": "explicit",
-   "conditions": [
-    {
-     "id": "c1",
-     "text": "HELLP syndrome",
-     "role": "indication",
-     "scope": "unspecified",
-     "temporal": false,
-     "provenance": "explicit",
-     "source": {
-      "lines": [
-       156,
-       156
-      ],
-      "excerpt": "HELLP SYNDROME"
-     }
-    },
-    {
-     "id": "c2",
-     "text": "platelets 50,000-100,000/μL",
-     "role": "indication",
-     "scope": "unspecified",
-     "temporal": false,
-     "provenance": "explicit",
-     "source": {
-      "lines": [
-       172,
-       172
-      ],
-      "excerpt": "Platelets 50,000-100,000/μL"
-     }
-    }
-   ],
-   "logic": "c1 and c2",
-   "patterns": [
-    "conjunctions-alternatives",
-    "dependent-decisions"
-   ],
-   "relations": [
-    {
-     "type": "depends-on",
-     "target": "HDP-R004"
-    },
-    {
-     "type": "depends-on",
-     "target": "HDP-R032"
-    },
-    {
-     "type": "depends-on",
-     "target": "HDP-R033"
-    }
-   ],
-   "group": "HDP-G07",
-   "ambiguities": [
-    {
-     "kind": "reference",
-     "description": "Whether the range '50,000-100,000' includes its endpoints is not settled. The neighbouring class shares the values 50,000 (Class 1) and 100,000 (Class 3), so at that value the classes overlap under the inclusive reading only; no conflict is recorded. The condition keeps the words in both readings.",
-     "readings": [
-      {
-       "text": "endpoints included"
-      },
-      {
-       "text": "endpoints not both included"
-      }
-     ],
-     "conditions": [
-      "c2"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "HDP-R036",
-   "section": {
-    "line": 170,
-    "heading": "Classification (Tennessee System):"
-   },
-   "source": {
-    "file": "hypertensive-disorders-pregnancy-care-pathway.txt",
-    "sha256": "43c31b56a4eaddd99e98852d9f7c78a99425ef8e8ad7c405d3ccfff87fdd807e",
-    "lines": [
-     173,
-     173
-    ],
-    "excerpt": "- Class 3 (mild): Platelets 100,000-150,000/μL"
-   },
-   "statement": "HELLP Tennessee System Class 3 (mild): platelets 100,000-150,000/μL.",
-   "modality": "definitional",
-   "modalityCue": "Classification",
-   "modalitySource": {
-    "lines": [
-     170,
-     170
-    ],
-    "excerpt": "Classification (Tennessee System):"
-   },
-   "provenance": "explicit",
-   "conditions": [
-    {
-     "id": "c1",
-     "text": "HELLP syndrome",
-     "role": "indication",
-     "scope": "unspecified",
-     "temporal": false,
-     "provenance": "explicit",
-     "source": {
-      "lines": [
-       156,
-       156
-      ],
-      "excerpt": "HELLP SYNDROME"
-     }
-    },
-    {
-     "id": "c2",
-     "text": "platelets 100,000-150,000/μL",
-     "role": "indication",
-     "scope": "unspecified",
-     "temporal": false,
-     "provenance": "explicit",
-     "source": {
-      "lines": [
-       173,
-       173
-      ],
-      "excerpt": "Platelets 100,000-150,000/μL"
-     }
-    }
-   ],
-   "logic": "c1 and c2",
-   "patterns": [
-    "conjunctions-alternatives",
-    "dependent-decisions"
-   ],
-   "relations": [
-    {
-     "type": "depends-on",
-     "target": "HDP-R004"
-    },
-    {
-     "type": "depends-on",
-     "target": "HDP-R032"
-    },
-    {
-     "type": "depends-on",
-     "target": "HDP-R033"
-    }
-   ],
-   "group": "HDP-G07",
-   "ambiguities": [
-    {
-     "kind": "reference",
-     "description": "Whether the range '100,000-150,000' includes its endpoints is not settled. The neighbouring class shares the value 100,000 (Class 2), so at that value the classes overlap under the inclusive reading only; no conflict is recorded. The condition keeps the words in both readings.",
-     "readings": [
-      {
-       "text": "endpoints included"
-      },
-      {
-       "text": "endpoints not both included"
-      }
-     ],
-     "conditions": [
-      "c2"
-     ]
-    }
-   ],
-   "notes": "The criterion at 162 requires platelets <100,000/μL for HELLP syndrome, so under that criterion no patient reaches this class. The class is conditioned on HELLP syndrome and prescribes nothing incompatible; reported as a source tension, not as a conflict."
-  },
-  {
-   "id": "HDP-R037",
+   "id": "HDP-R128",
    "section": {
     "line": 180,
     "heading": "ECLAMPSIA"
@@ -4362,7 +4150,7 @@
    "relations": [
     {
      "type": "refines",
-     "target": "HDP-R005",
+     "target": "HDP-R096",
      "note": "adds coma and the absence of other causes"
     },
     {
@@ -4391,7 +4179,7 @@
    ]
   },
   {
-   "id": "HDP-R038",
+   "id": "HDP-R129",
    "section": {
     "line": 183,
     "heading": "Diagnostic Criteria:"
@@ -4512,7 +4300,7 @@
    "relations": [
     {
      "type": "refines",
-     "target": "HDP-R037",
+     "target": "HDP-R128",
      "note": "the same category as a criteria list"
     },
     {
@@ -4523,23 +4311,31 @@
    "ambiguities": [
     {
      "kind": "enumeration",
-     "description": "The criteria are listed without a connective or a count, and '(epilepsy, metabolic disorder, intracranial pathology)' may give examples of the category or its whole content. The two open points are crossed in this one structural ambiguity.",
+     "description": "The criteria are listed without a connective or a count, and '(epilepsy, metabolic disorder, intracranial pathology)' may give examples of the category or its whole content, and joins its items by commas only. The open points are crossed under the negation 'No' in this one structural ambiguity.",
      "readings": [
       {
        "text": "list: all items together; the category other identifiable cause",
        "logic": "c1 and c2 and not c3"
       },
       {
-       "text": "list: all items together; the listed causes",
+       "text": "list: all items together; any listed cause",
        "logic": "c1 and c2 and not (c4 or c5 or c6)"
+      },
+      {
+       "text": "list: all items together; the listed causes together",
+       "logic": "c1 and c2 and not (c4 and c5 and c6)"
       },
       {
        "text": "list: any listed item; the category other identifiable cause",
        "logic": "c1 or c2 or not c3"
       },
       {
-       "text": "list: any listed item; the listed causes",
+       "text": "list: any listed item; any listed cause",
        "logic": "c1 or c2 or not (c4 or c5 or c6)"
+      },
+      {
+       "text": "list: any listed item; the listed causes together",
+       "logic": "c1 or c2 or not (c4 and c5 and c6)"
       }
      ]
     }
@@ -4547,7 +4343,7 @@
    "notes": "'(may occur without prior diagnosis)' says the preeclampsia need not have been diagnosed earlier; it adds no condition."
   },
   {
-   "id": "HDP-R039",
+   "id": "HDP-R130",
    "section": {
     "line": 198,
     "heading": "SUPERIMPOSED PREECLAMPSIA"
@@ -4605,7 +4401,7 @@
    "relations": [
     {
      "type": "refines",
-     "target": "HDP-R006",
+     "target": "HDP-R097",
      "note": "the same category, naming preeclampsia itself"
     },
     {
@@ -4614,16 +4410,16 @@
     },
     {
      "type": "depends-on",
-     "target": "HDP-R020"
+     "target": "HDP-R111"
     },
     {
      "type": "depends-on",
-     "target": "HDP-R021"
+     "target": "HDP-R112"
     }
    ]
   },
   {
-   "id": "HDP-R040",
+   "id": "HDP-R131",
    "section": {
     "line": 201,
     "heading": "Diagnostic Criteria (in patient with chronic hypertension):"
@@ -4848,16 +4644,16 @@
    "relations": [
     {
      "type": "refines",
-     "target": "HDP-R039",
+     "target": "HDP-R130",
      "note": "criteria for the same category"
     },
     {
      "type": "depends-on",
-     "target": "HDP-R020"
+     "target": "HDP-R111"
     },
     {
      "type": "depends-on",
-     "target": "HDP-R021"
+     "target": "HDP-R112"
     },
     {
      "type": "depends-on",
@@ -4865,7 +4661,7 @@
     },
     {
      "type": "depends-on",
-     "target": "HDP-R029"
+     "target": "HDP-R120"
     }
    ],
    "ambiguities": [
@@ -4894,7 +4690,7 @@
    ]
   },
   {
-   "id": "HDP-R041",
+   "id": "HDP-R132",
    "section": {
     "line": 219,
     "heading": "ICD-10-CM Codes:"
@@ -4935,21 +4731,21 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "HDP-R006"
+     "target": "HDP-R097"
     },
     {
      "type": "depends-on",
-     "target": "HDP-R039"
+     "target": "HDP-R130"
     },
     {
      "type": "depends-on",
-     "target": "HDP-R040"
+     "target": "HDP-R131"
     }
    ],
    "notes": "A directive inside a code list (K1b.6 lesson): the codes of lines 219-222 are terminology, this line directs an additional coding action."
   },
   {
-   "id": "HDP-R042",
+   "id": "HDP-R133",
    "section": {
     "line": 225,
     "heading": "1.3 DIFFERENTIAL DIAGNOSIS CONSIDERATIONS"
@@ -5017,7 +4813,7 @@
    "notes": "The text after the colon describes the diagnosis; it is not stated as a trigger for considering it."
   },
   {
-   "id": "HDP-R043",
+   "id": "HDP-R134",
    "section": {
     "line": 225,
     "heading": "1.3 DIFFERENTIAL DIAGNOSIS CONSIDERATIONS"
@@ -5085,7 +4881,7 @@
    "notes": "The text after the colon describes the diagnosis; it is not stated as a trigger for considering it."
   },
   {
-   "id": "HDP-R044",
+   "id": "HDP-R135",
    "section": {
     "line": 225,
     "heading": "1.3 DIFFERENTIAL DIAGNOSIS CONSIDERATIONS"
@@ -5153,7 +4949,7 @@
    "notes": "The text after the colon describes the diagnosis; it is not stated as a trigger for considering it."
   },
   {
-   "id": "HDP-R045",
+   "id": "HDP-R136",
    "section": {
     "line": 225,
     "heading": "1.3 DIFFERENTIAL DIAGNOSIS CONSIDERATIONS"
@@ -5221,7 +5017,7 @@
    "notes": "The text after the colon describes the diagnosis; it is not stated as a trigger for considering it."
   },
   {
-   "id": "HDP-R046",
+   "id": "HDP-R137",
    "section": {
     "line": 225,
     "heading": "1.3 DIFFERENTIAL DIAGNOSIS CONSIDERATIONS"
@@ -5289,7 +5085,7 @@
    "notes": "The text after the colon describes the diagnosis; it is not stated as a trigger for considering it."
   },
   {
-   "id": "HDP-R047",
+   "id": "HDP-R138",
    "section": {
     "line": 225,
     "heading": "1.3 DIFFERENTIAL DIAGNOSIS CONSIDERATIONS"
@@ -5357,7 +5153,7 @@
    "notes": "The text after the colon describes the diagnosis; it is not stated as a trigger for considering it."
   },
   {
-   "id": "HDP-R048",
+   "id": "HDP-R139",
    "section": {
     "line": 225,
     "heading": "1.3 DIFFERENTIAL DIAGNOSIS CONSIDERATIONS"
@@ -5425,7 +5221,7 @@
    "notes": "The text after the colon describes the diagnosis; it is not stated as a trigger for considering it. One list entry with one shared description; the entry's 'or' names two diagnoses to consider, not alternatives of which one suffices."
   },
   {
-   "id": "HDP-R049",
+   "id": "HDP-R140",
    "section": {
     "line": 225,
     "heading": "1.3 DIFFERENTIAL DIAGNOSIS CONSIDERATIONS"
@@ -5493,7 +5289,7 @@
    "notes": "The text after the colon describes the diagnosis; it is not stated as a trigger for considering it. One list entry with one shared description; the entry's 'or' names two diagnoses to consider, not alternatives of which one suffices."
   },
   {
-   "id": "HDP-R050",
+   "id": "HDP-R141",
    "section": {
     "line": 242,
     "heading": "2.1 UNIVERSAL RISK STRATIFICATION"
@@ -5545,7 +5341,7 @@
    "notes": "The second sentence states the goal and announces the prophylaxis; it directs nothing."
   },
   {
-   "id": "HDP-R051",
+   "id": "HDP-R142",
    "section": {
     "line": 248,
     "heading": "HIGH-RISK FACTORS (Any ONE qualifies for aspirin prophylaxis):"
@@ -5756,33 +5552,41 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "HDP-R020"
+     "target": "HDP-R111"
     },
     {
      "type": "depends-on",
-     "target": "HDP-R021"
+     "target": "HDP-R112"
     }
    ],
    "ambiguities": [
     {
      "kind": "reference",
-     "description": "'Any ONE' settles 'or' across the factors. Two factors name a category followed by listed criteria or diseases (270-271, 275-277); the words leave open whether the category or its listed content decides.",
+     "description": "'Any ONE' settles 'or' across the factors. Two factors name a category followed by listed criteria or diseases (270-271, 275-277); the words leave open whether the category or its listed content decides. 271 joins its two criteria with 'or'; 276 and 277 list two diseases without a connective, and 'Any ONE' joins the numbered factors, not these sub-items.",
      "readings": [
       {
        "text": "chronic kidney disease as the category; autoimmune disease as the category",
        "logic": "c1 or c2 or (c3 or c4) or (c5 and not c6) or c7 or c10"
       },
       {
-       "text": "chronic kidney disease as the category; autoimmune disease as the two named diseases",
+       "text": "chronic kidney disease as the category; autoimmune disease as either named disease",
        "logic": "c1 or c2 or (c3 or c4) or (c5 and not c6) or c7 or (c11 or c12)"
+      },
+      {
+       "text": "chronic kidney disease as the category; autoimmune disease as both named diseases together",
+       "logic": "c1 or c2 or (c3 or c4) or (c5 and not c6) or c7 or (c11 and c12)"
       },
       {
        "text": "chronic kidney disease by its two criteria; autoimmune disease as the category",
        "logic": "c1 or c2 or (c3 or c4) or (c5 and not c6) or (c8 or c9) or c10"
       },
       {
-       "text": "chronic kidney disease by its two criteria; autoimmune disease as the two named diseases",
+       "text": "chronic kidney disease by its two criteria; autoimmune disease as either named disease",
        "logic": "c1 or c2 or (c3 or c4) or (c5 and not c6) or (c8 or c9) or (c11 or c12)"
+      },
+      {
+       "text": "chronic kidney disease by its two criteria; autoimmune disease as both named diseases together",
+       "logic": "c1 or c2 or (c3 or c4) or (c5 and not c6) or (c8 or c9) or (c11 and c12)"
       }
      ],
      "conditions": [
@@ -5798,7 +5602,7 @@
    "notes": "Cue 'qualifies' (closest 'constitutes'; reported): eligibility, not a recommendation or a prescription. 'Especially if associated with adverse outcome' (251) emphasises the first factor and changes no outcome. Examples at 272 and risk figures and codes are not criteria."
   },
   {
-   "id": "HDP-R052",
+   "id": "HDP-R143",
    "section": {
     "line": 280,
     "heading": "MODERATE-RISK FACTORS (≥2 required for aspirin prophylaxis):"
@@ -5847,35 +5651,35 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "HDP-R053"
+     "target": "HDP-R144"
     },
     {
      "type": "depends-on",
-     "target": "HDP-R054"
+     "target": "HDP-R145"
     },
     {
      "type": "depends-on",
-     "target": "HDP-R055"
+     "target": "HDP-R146"
     },
     {
      "type": "depends-on",
-     "target": "HDP-R056"
+     "target": "HDP-R147"
     },
     {
      "type": "depends-on",
-     "target": "HDP-R057"
+     "target": "HDP-R148"
     },
     {
      "type": "depends-on",
-     "target": "HDP-R058"
+     "target": "HDP-R149"
     },
     {
      "type": "depends-on",
-     "target": "HDP-R059"
+     "target": "HDP-R150"
     },
     {
      "type": "depends-on",
-     "target": "HDP-R060"
+     "target": "HDP-R151"
     }
    ],
    "group": "HDP-G09",
@@ -5899,7 +5703,7 @@
    "notes": "'required' states that the count is necessary; the text does not say, as line 248 does, that it is enough, so the count is a prerequisite. 'required' is not used as the cue because no action is required. A k-of-n count cannot be written with and/or/not using each condition once, so it stays one condition (accepted GDM M3). The definitional cue is carried by position from line 246, across the high-risk list: interpretation."
   },
   {
-   "id": "HDP-R053",
+   "id": "HDP-R144",
    "section": {
     "line": 280,
     "heading": "MODERATE-RISK FACTORS (≥2 required for aspirin prophylaxis):"
@@ -5947,7 +5751,7 @@
    "notes": "The definitional cue is carried by position from line 246, across the high-risk list: interpretation."
   },
   {
-   "id": "HDP-R054",
+   "id": "HDP-R145",
    "section": {
     "line": 280,
     "heading": "MODERATE-RISK FACTORS (≥2 required for aspirin prophylaxis):"
@@ -6015,7 +5819,7 @@
    "notes": "The definitional cue is carried by position from line 246, across the high-risk list: interpretation."
   },
   {
-   "id": "HDP-R055",
+   "id": "HDP-R146",
    "section": {
     "line": 280,
     "heading": "MODERATE-RISK FACTORS (≥2 required for aspirin prophylaxis):"
@@ -6063,7 +5867,7 @@
    "notes": "The definitional cue is carried by position from line 246, across the high-risk list: interpretation."
   },
   {
-   "id": "HDP-R056",
+   "id": "HDP-R147",
    "section": {
     "line": 280,
     "heading": "MODERATE-RISK FACTORS (≥2 required for aspirin prophylaxis):"
@@ -6113,7 +5917,7 @@
    "notes": "The definitional cue is carried by position from line 246, across the high-risk list: interpretation."
   },
   {
-   "id": "HDP-R057",
+   "id": "HDP-R148",
    "section": {
     "line": 280,
     "heading": "MODERATE-RISK FACTORS (≥2 required for aspirin prophylaxis):"
@@ -6198,12 +6002,26 @@
       ],
       "excerpt": "placental abruption in prior pregnancy"
      }
+    },
+    {
+     "id": "c5",
+     "text": "prior adverse pregnancy outcome",
+     "role": "indication",
+     "scope": "before-current-episode",
+     "temporal": false,
+     "provenance": "explicit",
+     "source": {
+      "lines": [
+       300,
+       300
+      ],
+      "excerpt": "Prior adverse pregnancy outcome"
+     }
     }
    ],
-   "patterns": [
-    "multiple-indications"
-   ],
+   "patterns": [],
    "readingDependentPatterns": [
+    "multiple-indications",
     "conjunctions-alternatives"
    ],
    "relations": [],
@@ -6211,7 +6029,7 @@
    "ambiguities": [
     {
      "kind": "enumeration",
-     "description": "The outcomes at 301-303 are listed without a connective (only stillbirth and abruption are joined by 'or').",
+     "description": "The outcomes at 301-303 are listed without a connective (only stillbirth and abruption are joined by 'or'), beneath a category that may itself decide. The two open points are crossed in this one structural ambiguity.",
      "readings": [
       {
        "text": "any listed outcome",
@@ -6220,6 +6038,10 @@
       {
        "text": "the listed outcomes together",
        "logic": "c1 and c2 and (c3 or c4)"
+      },
+      {
+       "text": "the category prior adverse pregnancy outcome",
+       "logic": "c5"
       }
      ]
     }
@@ -6227,7 +6049,7 @@
    "notes": "The label 'Prior adverse pregnancy outcome' places every item before the current pregnancy. The definitional cue is carried by position from line 246, across the high-risk list: interpretation."
   },
   {
-   "id": "HDP-R058",
+   "id": "HDP-R149",
    "section": {
     "line": 280,
     "heading": "MODERATE-RISK FACTORS (≥2 required for aspirin prophylaxis):"
@@ -6277,7 +6099,7 @@
    "notes": "The definitional cue is carried by position from line 246, across the high-risk list: interpretation."
   },
   {
-   "id": "HDP-R059",
+   "id": "HDP-R150",
    "section": {
     "line": 280,
     "heading": "MODERATE-RISK FACTORS (≥2 required for aspirin prophylaxis):"
@@ -6325,7 +6147,7 @@
    "notes": "The definitional cue is carried by position from line 246, across the high-risk list: interpretation."
   },
   {
-   "id": "HDP-R060",
+   "id": "HDP-R151",
    "section": {
     "line": 280,
     "heading": "MODERATE-RISK FACTORS (≥2 required for aspirin prophylaxis):"
@@ -6391,7 +6213,7 @@
    "notes": "Lines 315-316 give risk figures; line 318 states that race is a social construct and that disparities reflect systemic racism and healthcare access. The definitional cue is carried by position from line 246, across the high-risk list: interpretation."
   },
   {
-   "id": "HDP-R061",
+   "id": "HDP-R152",
    "section": {
     "line": 280,
     "heading": "MODERATE-RISK FACTORS (≥2 required for aspirin prophylaxis):"
@@ -6466,19 +6288,19 @@
    "relations": [
     {
      "type": "exception-to",
-     "target": "HDP-R052",
+     "target": "HDP-R143",
      "note": "one factor instead of ≥2"
     },
     {
      "type": "depends-on",
-     "target": "HDP-R060"
+     "target": "HDP-R151"
     }
    ],
    "group": "HDP-G09",
    "notes": "'this single moderate risk factor' refers to numbered factor 8, the entry it stands in: the only candidate. 'even with … alone' extends the consideration to that case; it does not require the absence of other factors."
   },
   {
-   "id": "HDP-R062",
+   "id": "HDP-R153",
    "section": {
     "line": 331,
     "heading": "Aspirin Prescription Details:"
@@ -6515,7 +6337,7 @@
    "notes": "The line states no condition: who receives aspirin is stated at 248-317."
   },
   {
-   "id": "HDP-R063",
+   "id": "HDP-R154",
    "section": {
     "line": 331,
     "heading": "Aspirin Prescription Details:"
@@ -6551,7 +6373,7 @@
    "group": "HDP-G10"
   },
   {
-   "id": "HDP-R064",
+   "id": "HDP-R155",
    "section": {
     "line": 331,
     "heading": "Aspirin Prescription Details:"
@@ -6586,7 +6408,7 @@
    "relations": [
     {
      "type": "refines",
-     "target": "HDP-R063",
+     "target": "HDP-R154",
      "note": "adds the preferred upper bound"
     }
    ],
@@ -6594,7 +6416,7 @@
    "notes": "Cue 'optimally' (closest 'preferred'; reported). A preference, not a limit after which aspirin is withheld."
   },
   {
-   "id": "HDP-R065",
+   "id": "HDP-R156",
    "section": {
     "line": 331,
     "heading": "Aspirin Prescription Details:"
@@ -6630,7 +6452,7 @@
    "group": "HDP-G10"
   },
   {
-   "id": "HDP-R066",
+   "id": "HDP-R157",
    "section": {
     "line": 331,
     "heading": "Aspirin Prescription Details:"
@@ -6688,7 +6510,7 @@
    "relations": [
     {
      "type": "refines",
-     "target": "HDP-R065",
+     "target": "HDP-R156",
      "note": "names the event at which it is stopped"
     }
    ],
@@ -6710,7 +6532,7 @@
    "notes": "A statement of practice: instructed, without upgrading 'typically'."
   },
   {
-   "id": "HDP-R067",
+   "id": "HDP-R158",
    "section": {
     "line": 331,
     "heading": "Aspirin Prescription Details:"
@@ -6736,7 +6558,7 @@
    "group": "HDP-G10"
   },
   {
-   "id": "HDP-R068",
+   "id": "HDP-R159",
    "section": {
     "line": 331,
     "heading": "Aspirin Prescription Details:"
@@ -6761,14 +6583,14 @@
    "relations": [
     {
      "type": "alternative-to",
-     "target": "HDP-R067",
+     "target": "HDP-R158",
      "note": "'enteric-coated or uncoated'"
     }
    ],
    "group": "HDP-G10"
   },
   {
-   "id": "HDP-R069",
+   "id": "HDP-R160",
    "section": {
     "line": 331,
     "heading": "Aspirin Prescription Details:"
@@ -6805,7 +6627,7 @@
    "notes": "'may optimize' states a possible effect, not a permission; it is kept in the statement. The action is the counseling."
   },
   {
-   "id": "HDP-R070",
+   "id": "HDP-R161",
    "section": {
     "line": 341,
     "heading": "Clinical Implementation:"
@@ -6840,14 +6662,14 @@
    "relations": [
     {
      "type": "refines",
-     "target": "HDP-R050",
+     "target": "HDP-R141",
      "note": "the same assessment with an outer time limit"
     }
    ],
    "group": "HDP-G11"
   },
   {
-   "id": "HDP-R071",
+   "id": "HDP-R162",
    "section": {
     "line": 341,
     "heading": "Clinical Implementation:"
@@ -6871,7 +6693,7 @@
    "group": "HDP-G11"
   },
   {
-   "id": "HDP-R072",
+   "id": "HDP-R163",
    "section": {
     "line": 341,
     "heading": "Clinical Implementation:"
@@ -6912,11 +6734,11 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "HDP-R051"
+     "target": "HDP-R142"
     },
     {
      "type": "depends-on",
-     "target": "HDP-R052"
+     "target": "HDP-R143"
     }
    ],
    "group": "HDP-G11",
@@ -6939,7 +6761,7 @@
    ]
   },
   {
-   "id": "HDP-R073",
+   "id": "HDP-R164",
    "section": {
     "line": 341,
     "heading": "Clinical Implementation:"
@@ -6975,7 +6797,7 @@
    "relations": [
     {
      "type": "refines",
-     "target": "HDP-R062",
+     "target": "HDP-R153",
      "note": "who acts: a prescription"
     }
    ],
@@ -6983,7 +6805,7 @@
    "notes": "The step names no population; 'qualifying patients' is stated in step 3 only and is not inherited (§5.3)."
   },
   {
-   "id": "HDP-R074",
+   "id": "HDP-R165",
    "section": {
     "line": 341,
     "heading": "Clinical Implementation:"
@@ -7019,12 +6841,12 @@
    "relations": [
     {
      "type": "alternative-to",
-     "target": "HDP-R073",
+     "target": "HDP-R164",
      "note": "'Prescribe or recommend'"
     },
     {
      "type": "refines",
-     "target": "HDP-R062",
+     "target": "HDP-R153",
      "note": "who acts: an over-the-counter recommendation"
     }
    ],
@@ -7032,7 +6854,7 @@
    "notes": "'recommend' is the action of the step (an imperative), not a modality cue. The step names no population (§5.3)."
   },
   {
-   "id": "HDP-R075",
+   "id": "HDP-R166",
    "section": {
     "line": 341,
     "heading": "Clinical Implementation:"
@@ -7056,7 +6878,7 @@
    "group": "HDP-G11"
   },
   {
-   "id": "HDP-R076",
+   "id": "HDP-R167",
    "section": {
     "line": 341,
     "heading": "Clinical Implementation:"
@@ -7093,7 +6915,7 @@
    "group": "HDP-G11"
   },
   {
-   "id": "HDP-R077",
+   "id": "HDP-R168",
    "section": {
     "line": 349,
     "heading": "Contraindications to Aspirin (rare in pregnancy):"
@@ -7233,30 +7055,38 @@
    "relations": [
     {
      "type": "exception-to",
-     "target": "HDP-R062"
+     "target": "HDP-R153"
     }
    ],
    "group": "HDP-G12",
    "ambiguities": [
     {
      "kind": "enumeration",
-     "description": "The contraindications are listed without a connective, and '(hemophilia, severe thrombocytopenia)' may give examples or the whole content of 'bleeding disorder'. The two open points are crossed in this one structural ambiguity.",
+     "description": "The contraindications are listed without a connective, and '(hemophilia, severe thrombocytopenia)' may give examples or the whole content of 'bleeding disorder', and joins its two items by a comma only. The open points are crossed in this one structural ambiguity.",
      "readings": [
       {
        "text": "any listed item; bleeding disorder as the category",
        "logic": "(c1 or c2) or (c3 and c4) or c5"
       },
       {
-       "text": "any listed item; the two listed bleeding disorders",
+       "text": "any listed item; either listed bleeding disorder",
        "logic": "(c1 or c2) or (c3 and c4) or (c6 or c7)"
+      },
+      {
+       "text": "any listed item; both listed bleeding disorders together",
+       "logic": "(c1 or c2) or (c3 and c4) or (c6 and c7)"
       },
       {
        "text": "the listed items together; bleeding disorder as the category",
        "logic": "(c1 or c2) and (c3 and c4) and c5"
       },
       {
-       "text": "the listed items together; the two listed bleeding disorders",
+       "text": "the listed items together; either listed bleeding disorder",
        "logic": "(c1 or c2) and (c3 and c4) and (c6 or c7)"
+      },
+      {
+       "text": "the listed items together; both listed bleeding disorders together",
+       "logic": "(c1 or c2) and (c3 and c4) and (c6 and c7)"
       }
      ]
     }
@@ -7264,7 +7094,7 @@
    "notes": "'(rare in pregnancy)' is a frequency. The text calls only the item at 353 relative; it does not call these absolute."
   },
   {
-   "id": "HDP-R078",
+   "id": "HDP-R169",
    "section": {
     "line": 349,
     "heading": "Contraindications to Aspirin (rare in pregnancy):"
@@ -7336,7 +7166,7 @@
    "relations": [
     {
      "type": "exception-to",
-     "target": "HDP-R062"
+     "target": "HDP-R153"
     }
    ],
    "group": "HDP-G12",
@@ -7362,7 +7192,7 @@
    "notes": "A relative contraindication is recorded as discouraged (accepted UTSURG treatment), not as a prohibition."
   },
   {
-   "id": "HDP-R079",
+   "id": "HDP-R170",
    "section": {
     "line": 355,
     "heading": "Special Populations:"
@@ -7421,35 +7251,35 @@
    "relations": [
     {
      "type": "depends-on",
-     "target": "HDP-R053"
+     "target": "HDP-R144"
     },
     {
      "type": "depends-on",
-     "target": "HDP-R054"
+     "target": "HDP-R145"
     },
     {
      "type": "depends-on",
-     "target": "HDP-R055"
+     "target": "HDP-R146"
     },
     {
      "type": "depends-on",
-     "target": "HDP-R056"
+     "target": "HDP-R147"
     },
     {
      "type": "depends-on",
-     "target": "HDP-R057"
+     "target": "HDP-R148"
     },
     {
      "type": "depends-on",
-     "target": "HDP-R058"
+     "target": "HDP-R149"
     },
     {
      "type": "depends-on",
-     "target": "HDP-R059"
+     "target": "HDP-R150"
     },
     {
      "type": "depends-on",
-     "target": "HDP-R060"
+     "target": "HDP-R151"
     }
    ],
    "group": "HDP-G13",
@@ -7473,7 +7303,7 @@
    "notes": "Cue 'consideration' (closest 'consider'; reported); 'strong' stays in the statement and does not raise the modality. Line 280 already names ≥2 factors for aspirin prophylaxis; the weaker wording here is compatible with it."
   },
   {
-   "id": "HDP-R080",
+   "id": "HDP-R171",
    "section": {
     "line": 355,
     "heading": "Special Populations:"
@@ -7514,7 +7344,7 @@
    "notes": "The action is the documentation. 'shared decision-making' is the content documented, not a delegation of this decision. The text names no earlier step that was declined, so no follows is recorded."
   },
   {
-   "id": "HDP-R081",
+   "id": "HDP-R172",
    "section": {
     "line": 355,
     "heading": "Special Populations:"
@@ -7538,7 +7368,7 @@
    "group": "HDP-G13"
   },
   {
-   "id": "HDP-R082",
+   "id": "HDP-R173",
    "section": {
     "line": 355,
     "heading": "Special Populations:"
@@ -7582,7 +7412,7 @@
    "notes": "'due to oligohydramnios and premature ductus arteriosus closure' is the rationale."
   },
   {
-   "id": "HDP-R083",
+   "id": "HDP-R174",
    "section": {
     "line": 362,
     "heading": "First-Trimester Biomarker Screening (Not Currently Recommended for Routine Clinical Use):"
@@ -7624,166 +7454,7 @@
    "notes": "A directive in a heading. The label's scope ends at line 364, so the findings below do not inherit it (§5.3)."
   },
   {
-   "id": "HDP-R084",
-   "section": {
-    "line": 364,
-    "heading": "Serum Biomarkers:"
-   },
-   "source": {
-    "file": "hypertensive-disorders-pregnancy-care-pathway.txt",
-    "sha256": "43c31b56a4eaddd99e98852d9f7c78a99425ef8e8ad7c405d3ccfff87fdd807e",
-    "lines": [
-     365,
-     365
-    ],
-    "excerpt": "- Pregnancy-associated plasma protein A (PAPP-A): Low levels (<0.4 MoM) associated with increased preeclampsia risk"
-   },
-   "statement": "Low pregnancy-associated plasma protein A (PAPP-A) levels (<0.4 MoM) are associated with increased preeclampsia risk.",
-   "modality": "definitional",
-   "modalityCue": "associated with",
-   "provenance": "explicit",
-   "conditions": [
-    {
-     "id": "c1",
-     "text": "low PAPP-A level (<0.4 MoM)",
-     "role": "indication",
-     "scope": "unspecified",
-     "temporal": false,
-     "provenance": "explicit",
-     "source": {
-      "lines": [
-       365,
-       365
-      ],
-      "excerpt": "Low levels (<0.4 MoM)"
-     }
-    }
-   ],
-   "patterns": [],
-   "relations": [],
-   "group": "HDP-G14",
-   "notes": "Cue 'associated with' (closest 'indicates'; reported). It says what a result means and directs no test or treatment."
-  },
-  {
-   "id": "HDP-R085",
-   "section": {
-    "line": 364,
-    "heading": "Serum Biomarkers:"
-   },
-   "source": {
-    "file": "hypertensive-disorders-pregnancy-care-pathway.txt",
-    "sha256": "43c31b56a4eaddd99e98852d9f7c78a99425ef8e8ad7c405d3ccfff87fdd807e",
-    "lines": [
-     366,
-     366
-    ],
-    "excerpt": "- Placental growth factor (PlGF): Low first-trimester levels predictive of early-onset preeclampsia"
-   },
-   "statement": "Low first-trimester placental growth factor (PlGF) levels are predictive of early-onset preeclampsia.",
-   "modality": "definitional",
-   "modalityCue": "predictive of",
-   "provenance": "explicit",
-   "conditions": [
-    {
-     "id": "c1",
-     "text": "low first-trimester PlGF level",
-     "role": "indication",
-     "scope": "current-episode",
-     "temporal": true,
-     "provenance": "explicit",
-     "source": {
-      "lines": [
-       366,
-       366
-      ],
-      "excerpt": "Low first-trimester levels"
-     }
-    }
-   ],
-   "patterns": [
-    "temporal-conditions"
-   ],
-   "relations": [],
-   "group": "HDP-G14",
-   "notes": "Cue 'predictive of' (closest 'indicates'; reported). No threshold is stated for 'low'."
-  },
-  {
-   "id": "HDP-R086",
-   "section": {
-    "line": 370,
-    "heading": "Ultrasound Markers:"
-   },
-   "source": {
-    "file": "hypertensive-disorders-pregnancy-care-pathway.txt",
-    "sha256": "43c31b56a4eaddd99e98852d9f7c78a99425ef8e8ad7c405d3ccfff87fdd807e",
-    "lines": [
-     371,
-     371
-    ],
-    "excerpt": "- Uterine artery Doppler at 11-14 weeks: Elevated pulsatility index or bilateral notching suggests abnormal placentation"
-   },
-   "statement": "Uterine artery Doppler at 11-14 weeks: elevated pulsatility index or bilateral notching suggests abnormal placentation.",
-   "modality": "definitional",
-   "modalityCue": "suggests",
-   "provenance": "explicit",
-   "conditions": [
-    {
-     "id": "c1",
-     "text": "uterine artery Doppler at 11-14 weeks",
-     "role": "indication",
-     "scope": "point-of-care",
-     "temporal": true,
-     "provenance": "explicit",
-     "source": {
-      "lines": [
-       371,
-       371
-      ],
-      "excerpt": "at 11-14 weeks"
-     }
-    },
-    {
-     "id": "c2",
-     "text": "elevated pulsatility index",
-     "role": "indication",
-     "scope": "unspecified",
-     "temporal": false,
-     "provenance": "explicit",
-     "source": {
-      "lines": [
-       371,
-       371
-      ],
-      "excerpt": "Elevated pulsatility index"
-     }
-    },
-    {
-     "id": "c3",
-     "text": "bilateral notching",
-     "role": "indication",
-     "scope": "unspecified",
-     "temporal": false,
-     "provenance": "explicit",
-     "source": {
-      "lines": [
-       371,
-       371
-      ],
-      "excerpt": "bilateral notching"
-     }
-    }
-   ],
-   "logic": "c1 and (c2 or c3)",
-   "patterns": [
-    "multiple-indications",
-    "conjunctions-alternatives",
-    "temporal-conditions"
-   ],
-   "relations": [],
-   "notes": "Cue 'suggests' (closest 'indicates'; reported). It does not direct the examination. Line 372 ('May have role in further risk stratification') states a possibility without a patient-level condition: no record."
-  },
-  {
-   "id": "HDP-R087",
+   "id": "HDP-R178",
    "section": {
     "line": 374,
     "heading": "Angiogenic Factor Ratio (sFlt-1/PlGF):"
@@ -7840,92 +7511,10 @@
    ],
    "relations": [],
    "group": "HDP-G15",
-   "notes": "Cue 'FDA-approved' (closest 'acceptable'; reported): an approval permits the use and does not recommend it. The slash in 'sFlt-1/PlGF' is the name of a ratio."
+   "notes": "Cue 'FDA-approved' (closest 'acceptable'; reported): an approval permits the use and does not recommend it. The slash in 'sFlt-1/PlGF' is the name of a ratio. Whether exactly 23 and 35 weeks are included is not stated; the words are kept."
   },
   {
-   "id": "HDP-R088",
-   "section": {
-    "line": 374,
-    "heading": "Angiogenic Factor Ratio (sFlt-1/PlGF):"
-   },
-   "source": {
-    "file": "hypertensive-disorders-pregnancy-care-pathway.txt",
-    "sha256": "43c31b56a4eaddd99e98852d9f7c78a99425ef8e8ad7c405d3ccfff87fdd807e",
-    "lines": [
-     376,
-     376
-    ],
-    "excerpt": "Ratio <38: Preeclampsia unlikely in next 1 week"
-   },
-   "statement": "sFlt-1/PlGF ratio <38: preeclampsia unlikely in next 1 week.",
-   "modality": "definitional",
-   "modalityCue": "unlikely",
-   "provenance": "explicit",
-   "conditions": [
-    {
-     "id": "c1",
-     "text": "sFlt-1/PlGF ratio <38",
-     "role": "indication",
-     "scope": "unspecified",
-     "temporal": false,
-     "provenance": "explicit",
-     "source": {
-      "lines": [
-       376,
-       376
-      ],
-      "excerpt": "Ratio <38"
-     }
-    }
-   ],
-   "patterns": [],
-   "relations": [],
-   "group": "HDP-G15",
-   "notes": "Cue 'unlikely' (closest 'indicates'; reported). '(99.3% NPV)' is evidence."
-  },
-  {
-   "id": "HDP-R089",
-   "section": {
-    "line": 374,
-    "heading": "Angiogenic Factor Ratio (sFlt-1/PlGF):"
-   },
-   "source": {
-    "file": "hypertensive-disorders-pregnancy-care-pathway.txt",
-    "sha256": "43c31b56a4eaddd99e98852d9f7c78a99425ef8e8ad7c405d3ccfff87fdd807e",
-    "lines": [
-     377,
-     377
-    ],
-    "excerpt": "- Ratio ≥38: Increased risk of preeclampsia"
-   },
-   "statement": "sFlt-1/PlGF ratio ≥38: increased risk of preeclampsia.",
-   "modality": "definitional",
-   "modalityCue": "Increased risk",
-   "provenance": "explicit",
-   "conditions": [
-    {
-     "id": "c1",
-     "text": "sFlt-1/PlGF ratio ≥38",
-     "role": "indication",
-     "scope": "unspecified",
-     "temporal": false,
-     "provenance": "explicit",
-     "source": {
-      "lines": [
-       377,
-       377
-      ],
-      "excerpt": "Ratio ≥38"
-     }
-    }
-   ],
-   "patterns": [],
-   "relations": [],
-   "group": "HDP-G15",
-   "notes": "Cue 'Increased risk' (closest 'indicates'; reported)."
-  },
-  {
-   "id": "HDP-R090",
+   "id": "HDP-R181",
    "section": {
     "line": 374,
     "heading": "Angiogenic Factor Ratio (sFlt-1/PlGF):"
@@ -7980,7 +7569,7 @@
    "notes": "Neither recommended nor prohibited in words, so it is recorded as descriptive."
   },
   {
-   "id": "HDP-R091",
+   "id": "HDP-R182",
    "section": {
     "line": 374,
     "heading": "Angiogenic Factor Ratio (sFlt-1/PlGF):"
@@ -8038,14 +7627,14 @@
    "relations": [
     {
      "type": "refines",
-     "target": "HDP-R083",
+     "target": "HDP-R174",
      "note": "adds the research exception and the purpose"
     }
    ],
    "group": "HDP-G16"
   },
   {
-   "id": "HDP-R092",
+   "id": "HDP-R183",
    "section": {
     "line": 374,
     "heading": "Angiogenic Factor Ratio (sFlt-1/PlGF):"
@@ -8104,7 +7693,7 @@
    "group": "HDP-G16"
   },
   {
-   "id": "HDP-R093",
+   "id": "HDP-R184",
    "section": {
     "line": 374,
     "heading": "Angiogenic Factor Ratio (sFlt-1/PlGF):"
