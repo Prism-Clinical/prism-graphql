@@ -1,0 +1,12 @@
+{
+  "about": "AV-A2b verifier faults, predicted before any of them ran. Each fault edits a temporary copy (of the hand-lowered files, the expectations or one verifier script extracted from artifacts/AV-A2b.md); the real files are never changed. 'fails' lists the check IDs that must fail; every other check must still pass. A fault counts only if its edit applied (the faults script asserts the edit target occurs exactly once).",
+  "faults": [
+    { "id": "VF1", "target": "AV-A2b/schematic.lowered.json", "edit": "\"enum\": \"AssertionValue.Affirmed\" -> \"enum\": \"AssertionValue.Indeterminate\"", "script": "verify", "fails": ["CQ1", "CP1", "CP2", "CP5", "NC3", "NC4", "NC5"], "why": "NC3-NC5 compare edits of the lowered value with the historical program, so the injected difference reaches them too" },
+    { "id": "VF2", "target": "AV-A2b/gerd.lowered.json", "edit": "the cites member of p.alarm removed", "script": "verify", "fails": ["CQ2", "CP4", "NC7"], "why": "CP3 still passes: a normal-mode refusal carries diagnostics and dependency edges, not cites; NC7 now meets /nodes/1/cites first" },
+    { "id": "VF3", "target": "AV-A2b/expectations.json", "edit": "schematic /package/id span 11:9-11:30 -> 11:9-11:29", "script": "spans", "fails": ["SM-S /package/id"] },
+    { "id": "VF4", "target": "verify.cjs", "edit": "N1 also fills an absent prerequisites group with []", "script": "verify", "fails": ["NC6"] },
+    { "id": "VF5", "target": "spans.py", "edit": "the BOM is kept as a character (occupies a column)", "script": "spans", "fails": ["PV W1b"], "why": "a BOM shifts line 1 only; W1 is on line 11" },
+    { "id": "VF6", "target": "spans.py", "edit": "CR of CRLF kept on the line", "script": "spans", "fails": ["PV W2b"] },
+    { "id": "VF7", "target": "spans.py", "edit": "unmapped fallback reports the nearest mapped ancestor's own span instead of the enclosing declaration-level block", "script": "spans", "fails": ["FB /nodes/2/urgency/hole/cites"] }
+  ]
+}

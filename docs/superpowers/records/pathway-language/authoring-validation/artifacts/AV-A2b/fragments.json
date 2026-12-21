@@ -1,0 +1,113 @@
+{
+  "about": "AV-A2b hand-lowered fragments of the accepted AV-A2a native examples. Each entry: the native file and line range (AV-A2a/examples), the AV-A1 JSON counterpart and the JSON Pointer the lowering rule predicts, and the value derived by hand from the native text with the AV-A2b lowering table. Specification evidence only: no PPL parser or lowering exists.",
+  "fragments": [
+    {
+      "id": "FR1",
+      "what": "explicit contract whose establishes criterion is a hole (criterion hole, hole type Decision)",
+      "native": "G-schematic-criterion-hole.ppl:54-70",
+      "counterpart": "G-schematic-criterion-hole.json",
+      "pointer": "/nodes/1/contract",
+      "value": {
+        "retrieve": { "type": "demo-model/DemoAssessment@0.1", "sources": ["s1", "s2"], "valueSet": "demo-vs/item-x@1" },
+        "corrections": { "authority": "demo-policy/same-source-amend@1" },
+        "admissible": {
+          "episode": { "eq": [{ "field": ["c", "episode"] }, { "ref": "ctx.episode" }] },
+          "encounter": { "eq": [{ "field": ["c", "encounter"] }, { "ref": "ctx.encounter" }] },
+          "assertionKind": { "in": ["ClinicianDocumented", "PatientReport"] }
+        },
+        "policy": "explicit-assertion-v0",
+        "establishes": { "hole": { "id": "H-ALT-EST", "type": "Decision", "explains": "Schematic criterion hole: q.alt's establishes criterion is deliberately left undecided (nonclinical)." } },
+        "refutes": { "eq": [{ "field": ["c", "assertion"] }, { "enum": "AssertionValue.Denied" }] },
+        "obligations": [{ "disjoint": ["establishes", "refutes"] }]
+      }
+    },
+    {
+      "id": "FR2",
+      "what": "episode-only encounter rule",
+      "native": "D-gerd-education-episode-scope.ppl:66",
+      "counterpart": "D-gerd-education-episode-scope.json",
+      "pointer": "/nodes/0/contract/admissible/encounter",
+      "value": { "anyInEpisode": true }
+    },
+    {
+      "id": "FR3",
+      "what": "same-encounter rule",
+      "native": "C-gerd-education.ppl:66",
+      "counterpart": "C-gerd-education.json",
+      "pointer": "/nodes/0/contract/admissible/encounter",
+      "value": { "eq": [{ "field": ["c", "encounter"] }, { "ref": "ctx.encounter" }] }
+    },
+    {
+      "id": "FR4",
+      "what": "provider assessment (prompt joined from four STRING parts)",
+      "native": "C-gerd-education.ppl:73-82",
+      "counterpart": "C-gerd-education.json",
+      "pointer": "/nodes/0/assessment",
+      "value": {
+        "prompt": "R6 TRIAL, NONCLINICAL: In this pregnancy episode and encounter, does the clinician report a clinical diagnosis of GERD for this patient? Your answer is recorded as a clinician-documented assertion; the engine does not diagnose. Answering does not approve, order or deliver any education.",
+        "answerType": "ReportedAssertion",
+        "answers": { "affirmed": { "enum": "AssertionValue.Affirmed" }, "denied": { "enum": "AssertionValue.Denied" } }
+      }
+    },
+    {
+      "id": "FR5",
+      "what": "Education recommendation with action citation, explicit empty groups (none) and the safety policy",
+      "native": "C-gerd-education.ppl:99-117",
+      "counterpart": "C-gerd-education.json",
+      "pointer": "/nodes/2",
+      "value": {
+        "id": "r.gerd.small-frequent-meals",
+        "kind": "Recommendation",
+        "action": { "kind": "Education", "text": "Eat smaller, more frequent meals (4-6 small meals vs 3 large meals)", "cites": ["src.gerd.l104-110"] },
+        "indication": { "ref": "p.gerd.clinician-reported" },
+        "prerequisites": [],
+        "exclusions": [],
+        "safety": { "policy": "nonclinical-no-safety-checks@0" },
+        "review": "clinician_required",
+        "cites": ["src.gerd.l104-110"],
+        "rationale": "Action text and citation are the source's (unchanged from the R1 sketch). Indication = A-IND. A-PRE / A-EXC: the empty groups are an intentional trial assumption of none; the source's silence does not prove none (the sketch keeps H-EDU-PREREQUISITES / H-EDU-EXCLUSIONS). A-SAFE: nonclinical-no-safety-checks@0 is a trial setting (D-R1-3), not a clinical exemption or a safety assessment (the sketch keeps H-EDU-SAFETY)."
+      }
+    },
+    {
+      "id": "FR6",
+      "what": "quoted line joined from two STRING parts",
+      "native": "C-gerd-education.ppl:25-27",
+      "counterpart": "C-gerd-education.json",
+      "pointer": "/references/0/quote/107",
+      "value": "• Avoid fatty/fried foods, spicy foods, citrus, tomatoes, chocolate, peppermint, caffeine"
+    },
+    {
+      "id": "FR7",
+      "what": "indication hole whose explanation contains the escape \\\" (hole type Decision)",
+      "native": "E-gerd-education-holes.ppl:42-49",
+      "counterpart": "E-gerd-education-holes.json",
+      "pointer": "/nodes/0/indication",
+      "value": { "hole": { "id": "H-EDU-INDICATION", "type": "Decision", "explains": "Who the first-line dietary modification at line 109 is for: which GERD diagnosis or symptom evidence (CLINICAL DIAGNOSIS, lines 68-100), in what episode/encounter scope, and whether \"FIRST-LINE\" in a stepped-care approach (lines 101-104) implies a treatment-history condition. The current query subset cannot express diagnosis or treatment history (gap R1-G1). Not decided." } }
+    },
+    {
+      "id": "FR8",
+      "what": "safety hole (hole type SafetyRequirement)",
+      "native": "E-gerd-education-holes.ppl:62-67",
+      "counterpart": "E-gerd-education-holes.json",
+      "pointer": "/nodes/0/safety",
+      "value": { "hole": { "id": "H-EDU-SAFETY", "type": "SafetyRequirement", "explains": "Which safety checks, from an approved, versioned safety-policy artifact (Stage A §8.1), this education action requires for the intended use. No such policy exists. Not decided; education is not presumed exempt." } }
+    },
+    {
+      "id": "FR9",
+      "what": "recommendation with non-empty groups, always indication, action without citation",
+      "native": "F-schematic-queries-and-groups.ppl:86-95",
+      "counterpart": "F-schematic-queries-and-groups.json",
+      "pointer": "/nodes/5",
+      "value": {
+        "id": "r.demo",
+        "kind": "Recommendation",
+        "action": { "kind": "Education", "text": "Synthetic education action: NOT clinical advice" },
+        "indication": { "all": [] },
+        "prerequisites": [{ "ref": "p.alt" }],
+        "exclusions": [{ "ref": "p.demo" }],
+        "safety": { "policy": "nonclinical-no-safety-checks@0" },
+        "review": "clinician_required"
+      }
+    }
+  ]
+}
