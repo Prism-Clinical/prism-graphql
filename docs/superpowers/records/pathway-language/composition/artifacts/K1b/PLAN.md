@@ -923,3 +923,155 @@ No owner decision is required. Items 1 and 2 are decisions for the reviewer.
 ### U11. Re-review handoff
 
 > Re-review K1b subdivision planning repair 4 (repair of review F1–F5 at 22ae2055) under docs/superpowers/records/pathway-language/composition/K1b/REVIEW.md §6 and README §8.1. Target: the submission commit on feat/ppl-composition-workstream; claim base 22ae205553ed647b70653a49fcae3d2e432ef050 (claim 5e7fd6a). Reproduce U1 with K1b/repair4/reproduce-unrepaired.py on an extracted 5e7fd6a copy, `check-batches.py --self-test` (387) under -I and -I -O, `--lifecycle` (27), `--scope PLAN <base> <target>`, and K1b/repair4/faults.py (22/22). On acceptance set K1b.7 `subdivided` and promote K1b.7a; do not execute it. Append the verdict to reviews/K1b/PLAN.md.
+
+## Repair 5 — 2026-12-21 (re-review R1, R2 and O1 of repair 4)
+
+This repairs the K1b.7 subdivision verification machinery after the independent re-review at `137f8985cb1d3579c51a762826cac7a6c5734f89` ([review](../../reviews/K1b/PLAN.md), changes-requested at 3061134: R1, R2 blocking; O1 optional). Context:
+- Claimed at `0e739d91fccbcce3be3e7f97267276815268b285`. Pre-claim SHA `137f8985cb1d3579c51a762826cac7a6c5734f89`: clean tree, local = origin, PLAN changes-requested, `--next` "repair PLAN", K1b.1–K1b.6 accepted, K1b.7 `changes-requested` with K1b.7a–e queued, K1b.8 queued, K1c queued at top level, method lock intact, no HDP records file.
+- Expectations and reproductions committed **before** any implementation change, at `c39316e004ab3e76562d76c852b8afea60eb0f7c` (`K1b/repair5/EXPECTATIONS.md`, `reproduce-unrepaired.py`, `reproduce-unrepaired.txt`). Nothing in that commit was edited afterwards.
+- Unchanged: D-K1b-2 and its five boundaries and ID blocks, the G99 ceiling, the aggregate and consolidation gates, the K1a r3 method (PROTOCOL, schema, `check-records.py`), all records, the corpus, K1b.1–K1b.6, every review file, the parent Composition tracker, engine code and the Authoring/Testing workstream. No extraction; no part claimed.
+
+### V1. Reproduction on the unrepaired checker (before implementation)
+
+`python3 -I K1b/repair5/reproduce-unrepaired.py <git archive of 0e739d9>/…/K1b/check-batches.py`. The claim-commit checker is byte-identical to the reviewed 3061134 (same SHA-256). Fixtures are built by that checker's own builders; each check runs the checker copy placed inside the fixture as a subprocess; accepted parts keep their historical ledger digest. Full output: `K1b/repair5/reproduce-unrepaired.txt`.
+
+| Case | Expected | Unrepaired behaviour |
+|---|---|---|
+| baselines L21 (lifecycle 21) and P2 (`parts(2, "in-review")`) | 0 errors | 0 errors, exit 0 |
+| R1-A ×3: R230 `alternative-to` / `conflicts-with` / `shares-evidence-with` R001, R001 unchanged | accepted checker E-PATTERN on R001 | exit 1: `E-PATTERN … requirements[0].patterns: structure requires 'alternative-recommendations'` (resp. `conflicting-recommendations`, `shared-evidence`) |
+| R1-B ×3: the pattern added to R001 and declared C-7b-01 against XD-7b-01 | accepted; K1b.7a digest still the ledger value | exit 1 in `--partial K1b.7b` and the ordinary check: `C-7b-01: XD-7b-01 records HDP-R230 alternative-to HDP-R001: its relation does not belong on HDP-R001` plus `preserve: K1b.7a` |
+| R2: R001 refines R341 (XD-7c-01, C-7c-03); C-7c-02 (`dependent-decisions`) re-pointed at XD-7c-01 | rejected (refines derives no pattern) | `--partial K1b.7c` exit 0; ordinary check exit 0 |
+| O1: schema `k1-records/2`, `--partial K1b.7b` | exit 1 | exit 1, `identity: schema` |
+| O1: same, `--digest K1b.7b` | exit ≠ 0, no digest on stdout | exit 0; stdout `c1ea3ca9…`; stderr `ERROR: identity: schema …` |
+
+All three findings reproduced as reported. The reproduction script stays unchanged; run against the repaired checker its R1 cases pass, and its R2 step stops because the repaired `--digest` withholds the value for the borrowed obligation (O1 working). The repaired behaviour is covered by the controls in V4.
+
+### V2. Findings and dispositions
+
+**R1 — participation-derived pattern on an earlier target. Disposition: fixed.**
+- *Defect.* The authorization rule required the changed record to be the XD relation's origin for a pattern as well as for a relation write. r3 derives `alternative-recommendations`, `conflicting-recommendations` and `shared-evidence` on both endpoints (PROTOCOL §7.17; `check-records.py` `part`, lines 1009–1016, `derive`, 1061–1068), so a correct earlier target could neither omit the pattern (E-PATTERN) nor declare it.
+- *Repair.* Relation writes and pattern additions are authorized separately (README §8.1.3). A relation write stays origin-only, with the exact type, target and optional note. A pattern addition is allowed on any endpoint where r3 derives it. The changed record must be an endpoint of the cited recorded triple, and the declaring part must hold the other endpoint. Which relations derive on both endpoints is read from the locked checker's `part` / `src_of` dictionaries with `ast` (`locked_endpoint_rules()`), so `check-batches.py` holds no pattern semantics of its own. A pattern on the target of `depends-on` or `follows` is rejected (`derives no pattern on its target`). The relation is never reversed. No earlier part is reopened for a correct new participation pattern; its acceptance digest is reproduced by removing exactly the authorized addition.
+
+**R2 — a pattern could cite the wrong obligation. Disposition: fixed.**
+- *Defect.* The proof removed all declared relation additions on the record together, so it showed that *some* addition derived the pattern, not the cited one.
+- *Repair.* Exact attribution uses three runs of the unchanged accepted checker on the file with the declared pattern removed from the record:
+  - A: without every relation between the record and a part later than its own;
+  - B: A plus only the cited XD relation, at whichever endpoint stores it;
+  - C: the full file.
+
+  The pattern must be not required in A (else `an existing value declared as new`), required in B (else `wrong obligation`) and required in C (else `unrelated or incorrect pattern`). It must also be present exactly once and declared once. Redundant relations deriving one pattern remain valid with one declaration. Removing a single relation from the final file is not the test.
+
+**O1 — authoritative `--digest`. Disposition: implemented.**
+- `--digest <part>` prints the `identity:`, `changes:` and `updates:` errors on stderr, prints no digest, adds `digest: withheld for <part> (n error(s))` and exits 1. It never compares the part's own ledger value, so a first or repaired digest is computed before it is entered: there is no circular dependency. `--raw` is unchanged and diagnostic, and the acceptance-digest algorithm is unchanged.
+
+### V3. Relationship and endpoint authorization matrix
+
+Derived from PROTOCOL §7.17 and §8.1 and the locked checker; the same table is in README §8.1.3 and `K1b/repair5/EXPECTATIONS.md`.
+
+| Relation | Stored on | Pattern | Derived on | Earlier-part change needed | XD row that may authorize it |
+|---|---|---|---|---|---|
+| `depends-on` | origin | `dependent-decisions` | origin only | origin earlier: relation write + pattern | recorded row; target in the declaring part |
+| `follows` | origin | `conditional-follow-up` | origin only | origin earlier: relation write + pattern | the same |
+| `alternative-to` | origin | `alternative-recommendations` | both | origin earlier: write + pattern on origin; target earlier: pattern on target only | recorded row; other endpoint in the declaring part |
+| `conflicts-with` | one endpoint, once | `conflicting-recommendations` | both | as `alternative-to` | the same |
+| `shares-evidence-with` | one endpoint, once | `shared-evidence` | both | as `alternative-to` | the same |
+| `restates`, `refines`, `exception-to` | origin | none | — | origin earlier: write only | recorded row; target in the declaring part |
+| `about` | omission | none | — | never cross-part | — |
+
+### V4. Controls (rows of EXPECTATIONS.md; every row gave its pre-committed outcome)
+
+Each R1/R2 control runs the ordinary check and `--partial` of the submitting part. Each clean case also checks that K1b.7a's acceptance digest equals its historical ledger value. Each O1 control runs the fixture's checker as a subprocess and checks the exit code, the exact stdout and stderr.
+
+| Group | Controls | Outcome |
+|---|---|---|
+| R1 (earlier targets) | R1-1…R1-16: the three participation relations pass; earlier origin passes; missing, wrong, analyst, origin-only and existing patterns; wrong record, wrong declaring part, reversed row, relation write on the target and an unrelated edit all fail with their tagged reason; `--digest K1b.7a` equals the historical ledger value | 16/16 |
+| R2 (attribution) | R2-1…R2-17 including the a/b variants of 13 and 14: one relation; redundant relations; two patterns; refines and depends-on mis-attributions; unrelated relation; borrowed on the same record, another record and another part; existing pattern; duplicate declaration; note; relation and declaration order permuted (valid and borrowed); two participation relations on one target; combined R1/R2 valid and swapped | 19/19 |
+| O1 (`--digest`) | O1-1…O1-12: valid; schema; protocol; prefix with IDs rewritten consistently; source file; source hash; invalid change; invalid attribution; invalid update; earlier repair with later content; initial submission before its first ledger value; `--raw` | 12/12 |
+| Repair 5 end-to-end | E2E-1…E2E-9 (V5) | 9/9 |
+
+The combined R1/R2 cases (R2-16, R2-17, E2E-3/4) use one earlier record, R001, that is the origin of R001 `depends-on` R340 (relation write and `dependent-decisions`) and the target of R341 `alternative-to` (or `conflicts-with`) R001 (pattern only). With the obligations correct they pass. With the XD cells of the two pattern declarations swapped, both declarations fail `wrong obligation`.
+
+### V5. End-to-end synthetic lifecycle (executable: `repair5 E2E` controls; no HDP extraction data)
+
+| Step | State | Content | Result |
+|---|---|---|---|
+| 1 | K1b.7a in review | R001, forward citation open | pass; `--partial K1b.7a` extent 382; digest recorded |
+| 2 | 7a accepted, 7b in review | R230 `alternative-to` R001; `alternative-recommendations` on R230 and, declared C-7b-01, on R001 | pass; `--partial K1b.7b` extent 550 (accepted checker: extent E-COVER only); 7a historical digest validates |
+| 3 | 7c in review | R341 `conflicts-with` R001 (XD-7c-01, C-7c-03) beside R001 `depends-on` R340 (C-7c-01/02) | pass; extent 983; 7a and 7b historical digests validate |
+| 4 | same | XD cells of C-7c-02 and C-7c-03 swapped | `wrong obligation` |
+| 5 | same | restored | pass; digests validate |
+| 6 | 7d in review | R610 `alternative-to` R001; pattern already on R001; nothing declared | pass; extent 1428 |
+| 7 | same | redundant C-7d-01 for the existing pattern | `the same addition is declared twice` |
+| 8 | 7e in review | final reconciliation | pass; extent 1678; accepted checker on the whole file: 0 diagnostics |
+| 9 | aggregate accepted | — | pass; `--next` claim K1b.8; only K1b.8 claimable |
+
+The Repair 4 end-to-end lifecycle (18 steps, 6 skip variants) is unchanged and passes. It covers reopened earlier parts, later-reference updates, immutable obligation identity, forward citations and their verification, duplicate obligations, optional notes, final reconciliation, premature aggregate acceptance and K1b.8 eligibility.
+
+### V6. Changed existing assertions
+
+`--self-test` grows from 387 to 443 controls (+56 `repair5`: R1 16, R2 19, O1 12, E2E 9); none removed. Four existing controls changed their expected message. Each still rejects the same input, now with the exact reason:
+
+| Control | Old expected message | New expected message | Why the contract is preserved or strengthened |
+|---|---|---|---|
+| repair4 F3 wrong record | `XD-7a-01 records HDP-R001 depends-on HDP-R340: its relation does not belong on HDP-R002` | `HDP-R002 is not an endpoint of XD-7a-01's HDP-R001 depends-on HDP-R340` | R002 is neither endpoint; the endpoint test now runs before the origin-only relation-write test |
+| repair4 F3 borrowed dependency ID (review reproduction) | `XD-7b-01 records HDP-R230 depends-on HDP-R001` | `HDP-R001 is the target of XD-7b-01's depends-on, which derives no pattern on its target` | R001 is the target of an origin-only relation: no pattern can be authorized there (the analyst check would also reject it) |
+| repair4 F3 borrowed dependency ID in the final state | same as above | same as above | same |
+| repair4 F3 wrong declaring part | `K1b.7d is not the part of XD-7a-01's target` | `K1b.7d is not the part of XD-7a-01's other endpoint HDP-R340 and may not complete it` | either endpoint may now be the earlier one; the rule is the other endpoint |
+
+Two Repair 4 fault definitions were retargeted to the code that now carries the same safeguard, with the same intended controls: fault 5 (origin binding) from `if cw(row["Origin record"]) != rid` to `if rid not in (o, t)`, and fault 6 (unrelated patterns) from `if not derived_now:` to `if not required(full):`.
+
+### V7. Fault injection
+
+Command: `python3 -I K1b/repair5/faults.py docs/superpowers/records/pathway-language` (same harness as Repair 4: isolated copy of `composition/` + `corpus/`, the copy compiles, the intended control must report FAIL through its own assertion with no Traceback, unexpected exception or fixture-setup error, then the unmodified copy must pass it; under `-I` and `-I -O`). Result: **24/24 runs detected and restored**. The Repair 4 suite: **22/22**.
+
+| Fault | Broken | Detecting control | Actual failure (both modes) |
+|---|---|---|---|
+| F01 | origin-only rule restored for patterns | R1-1 | valid target pattern rejected `its relation does not belong on HDP-R001` |
+| F02 | any target pattern accepted (no endpoint proof) | R1-6 | `(unrelated or incorrect pattern)` missing |
+| F03 | origin-only pattern permitted on a target | R1-10 | `derives no pattern on its target` missing |
+| F04 | exact attribution run (B) removed | R2-4 | `(wrong obligation` missing; no error at all |
+| F05 | collective-only proof (B built from the full file) | R2-17 | `(wrong obligation` missing; no error |
+| F06 | naive rule: removing the cited relation alone must remove the pattern | R2-2 | valid redundant case rejected `wrong obligation` |
+| F07 | before-additions run (A) removed | R2-10 | `(an existing value declared as new)` missing; no error |
+| F08 | attribution skipped when the record has several declarations | R2-7 | `(wrong obligation` missing; no error |
+| F09 | unauthorized pattern stripped before digest comparison | R1-10 | `preserve: K1b.7a … region SHA-256` missing |
+| F10 | `--digest` exits 0 on an identity error | O1-2 | exit 0 |
+| F11 | `--digest` prints the digest despite the error | O1-2 | stdout `c1ea3ca9…` |
+| F12 | `--digest` withheld while the ledger value is not yet written | O1-11 | exit 1, `ledger digest not yet recorded` |
+
+### V8. Verification
+
+| Check | Result |
+|---|---|
+| `check-records.py --corpus-hashes` | pass (0 problems) |
+| `check-records.py` on the seven accepted records files | each pass (0 problems) |
+| `check-records.py --self-test` | 180/180 |
+| K1a `semantic-controls`, `faults`, `uti-recovery`, `logic_oracle`, `oracle-faults` | each exit 0 |
+| K1a `compat.py` with the `33036ef9` base checker | known historical discrepancy, not modified: 7/10, RESULT fail; `compat-controls.py` 16/17 (control 1, same reason). Identical to Repair 4 |
+| `check-batches.py` | 0 errors |
+| `--next` | review PLAN (after submission) |
+| `--self-test` | 443/443 under `-I`; 443/443 under `-I -O`; per-control verdicts identical |
+| `--lifecycle` | 27/27 states passed (complete run with nested self-test in each generated pack: 427 controls passed in each; 4082 s on the clean checkout) |
+| `--scope PLAN 137f8985cb1d3579c51a762826cac7a6c5734f89 <submission>` | 17 files, 0 errors (checked on candidate `5a498f6` and re-run on the submission commit) |
+| faults | Repair 5 24/24; Repair 4 22/22 |
+| `check-pack.py`; `--self-test` | 0 errors; all controls passed |
+| `check-protected.js` | 450 protected files, 0 problems |
+| `git diff --check`; `ppl-whitespace.sh` | clean; PASS |
+| Clean, complete repository checkout | candidate commit `5a498f6` (tree `c8551b18`, identical to the submission except these four result cells) extracted with `git archive` into an empty directory, 1689 files: `--self-test` 443/443 under `-I` and `-I -O` (verdicts identical); `--lifecycle` 27/27; faults 24/24 and 22/22; records/corpus/K1a/check-pack/check-protected results as above; compat 7/10 and 16/17 as above |
+
+Immutable inputs against `137f8985`: `git diff` is empty for `artifacts/K1`, `artifacts/K1a`, the corpus, `CASES.md`, `reviews/`, `DECISIONS.md`, the parent `TRACKER.md`, `artifacts/K1b/K1b.1–6.md` and `artifacts/K1b/K1b.7.md`. The K1b.7 parts ledger rows (boundaries, blocks, digests `—`) and the method-lock table are unchanged. Every changed path is under `composition/K1b/` or is `composition/artifacts/K1b/PLAN.md`.
+
+### V9. Limitations and judgments for review
+
+1. **Pattern semantics come from the accepted checker.** The endpoint table is read from `check-records.py` literals, and attribution uses its `structure requires` diagnostics. If a later method revision moved those literals, `locked_endpoint_rules()` would fail loudly (KeyError) rather than guess.
+2. **Definition of "new".** Run A removes every relation between the record and *any part later than the record's own part*, not only the declaring part. A pattern first derived by an earlier later part is therefore still "new" relative to the record's acceptance, and one declaration (the first) covers it. A second declaration in a later part is rejected as `declared twice` (E2E-7). *Judgment to challenge:* whether the baseline should instead be the record's state before the declaring part.
+3. **Reading-dependent participation patterns.** If an earlier target has an absent reading (r3 §9), its participation pattern belongs in `readingDependentPatterns`. That field is not an authorized earlier-part change, so the earlier part is reopened (README §8.1.3). No synthetic case exercises it. *Judgment to challenge:* reopening rather than a third authorized field.
+4. **Withholding scope.** `--digest` withholds on any `identity:`, `changes:` or `updates:` error in the file, including one declared by another part. A `preserve:` mismatch does not withhold, so a part can be re-digested during its own repair.
+5. **Runtime.** Each pattern declaration costs three accepted-checker runs; `--self-test` and `--lifecycle` take longer (V8).
+6. **Unchanged from Repair 4:** G99 ceiling; later parts being written at a reopening are protected from their own submission; snapshot checks cannot order claims; updates cover retargeting only; compat 7/10.
+
+No owner decision is required.
+
+### V10. Re-review handoff
+
+> Re-review K1b subdivision planning repair 5 (repair of re-review R1, R2 and O1 at 137f8985) under composition/K1b/REVIEW.md §6 and README §8.1. Target: the submission commit on feat/ppl-composition-workstream; claim base 137f8985cb1d3579c51a762826cac7a6c5734f89 (claim 0e739d9; expectations c39316e, committed before implementation). Reproduce V1 with K1b/repair5/reproduce-unrepaired.py on an extracted 0e739d9 copy; run `check-batches.py --self-test` (443) under -I and -I -O, `--lifecycle` (27), `--scope PLAN <base> <target>`, K1b/repair5/faults.py (24/24) and K1b/repair4/faults.py (22/22). Challenge V9 items 2 and 3. On acceptance set K1b.7 `subdivided` and promote K1b.7a; do not execute it. Append the verdict to reviews/K1b/PLAN.md.

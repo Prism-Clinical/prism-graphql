@@ -24,10 +24,10 @@ FAULTS = [
      [('                if r[col] != f[1][col]:', '                if False:')],
      "repair4 F2 reused ID with unrelated evidence"),
     ("remove exact change authorization (origin binding)",
-     [('if cw(row["Origin record"]) != rid', 'if False')],
+     [('if rid not in (o, t)', 'if False')],    # repair 5 moved the origin binding to the endpoint check
      "repair4 F3 wrong record"),
     ("permit unrelated patterns",
-     [('        if not derived_now:', '        if False:')],
+     [('        if not required(full):', '        if False:')],    # repair 5: was "if not derived_now:"
      "repair4 F3 unrelated derived pattern"),
     ("remove header enforcement",
      [('        if have.get(k) != want[k]:', '        if False:')],

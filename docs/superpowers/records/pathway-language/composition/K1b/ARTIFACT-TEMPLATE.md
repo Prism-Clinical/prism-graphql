@@ -116,7 +116,7 @@ The level-2 heading must contain `Earlier-part changes`. Keep the table even whe
 
 | Change | XD | Record | Field | Added value |
 |---|---|---|---|---|
-| C-7x-01 | XD-7y-nn (a recorded relation row whose origin is the record and whose target is in this part) | HDP-R… (an earlier part's record) | relations / patterns | `<the exact JSON value added: {"type": …, "target": …} (optional "note"), or a derived pattern name>` |
+| C-7x-01 | XD-7y-nn (the recorded relation row whose relation derives this value: the record is its origin for a relation write; for a pattern, an endpoint where r3 derives it, README §8.1.3; its other endpoint is in this part) | HDP-R… (an earlier part's record) | relations / patterns | `<the exact JSON value added: {"type": …, "target": …} (optional "note"), or a derived pattern name>` |
 
 ### §P3a Later-reference updates
 

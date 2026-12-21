@@ -164,10 +164,10 @@ Record the verdict in `reviews/K1b/PLAN.md`: append a new dated round and preser
      - every relation between this part's records and another part's records has exactly one `recorded` row matching its origin, type and target; no two rows record one relation;
      - every row gated to this part has a source-grounded disposition, and every forward citation into this part's lines is `citation-verified` or a `defect`;
      - no dependency rests on shared terminology alone.
-   - **Earlier-part changes:** each row is bound to one exact obligation (README §8.1.3 exact change authorization): the XD row is a recorded relation whose origin is the changed record and whose target is in the declaring part; a relation value equals that relation; a pattern is one the accepted checker derives from it and did not derive before. Confirm the earlier part's acceptance digest equals its ledger value. Anything else is a defect that requires reopening that part, never acceptance.
+   - **Earlier-part changes:** each row is bound to one exact obligation (README §8.1.3 exact change authorization): the changed record is an endpoint of the recorded XD relation and the declaring part holds the other endpoint; a relation value is written only on the origin and equals that relation; a pattern is one r3 derives on that endpoint (README §8.1.3 endpoint table), not derived before the later relations, derived by the cited relation alone and still required by the full file (`wrong obligation` otherwise). Confirm the earlier part's acceptance digest equals its ledger value. Anything else is a defect that requires reopening that part, never acceptance.
    - **Later-reference updates (repairs):** each retargets a later relation from a retired ID of this part to its replacement, and nothing else in a later region changed (every later digest matches its baseline or pre-update view).
    - **Document identity:** `identity:` reports nothing (k1-records/3, PROTOCOL.md r3, HDP, the pinned source).
-   - **Acceptance digest:** recompute it with `--digest <part>` at the target; it equals the ledger value. Never accept a `--raw` value.
+   - **Acceptance digest:** recompute it with `--digest <part>` at the target; it exits 0 and equals the ledger value. An exit of 1 (withheld digest) is a defect. Never accept a `--raw` value.
    - **Semantic verifier:**
      - reproduce it from a clean checkout under `python3 -I` and `python3 -I -O`;
      - confirm every fault fails at its intended assertion on a checker-valid mutation;

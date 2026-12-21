@@ -24,8 +24,9 @@ usage: check-batches.py                  check the real pack: inventory, prompts
                                          declared changes, forward citations and the classified accepted checker
                                          (README §8.1.5); with the extent at line 1678 the full checker, no waiver
        check-batches.py --digest PART [--raw]
-                                         PART's acceptance digest, the ledger value (README §8.1.3); --raw prints
-                                         the diagnostic digest of the unmodified region, never a ledger value
+                                         PART's acceptance digest, the ledger value (README §8.1.3); withheld with
+                                         exit 1 on an identity, change or update error; --raw prints the
+                                         diagnostic digest of the unmodified region, never a ledger value
 Exit: 0 pass, 1 fail, 2 usage or I/O error.
 """
 import ast, hashlib, json, os, random, re, shutil, subprocess, sys, tempfile, traceback
@@ -703,8 +704,21 @@ def parts_checks(v):
     return E if E else hdp_checks(v)
 
 
+def locked_endpoint_rules():
+    """(participation relations, origin-only relations): the keys of the pinned accepted checker's `part` and
+    `src_of` dicts, read without running it. A participation relation derives its pattern on both endpoints, an
+    origin-only one on its origin; every other relation derives no pattern (PROTOCOL.md §7.17)."""
+    got = {}
+    for node in ast.walk(ast.parse(read(PACK, "artifacts", "K1", "check-records.py"))):
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.value, ast.Dict) and \
+                getattr(node.targets[0], "id", None) in ("part", "src_of"):
+            got[node.targets[0].id] = {ast.literal_eval(k) for k in node.value.keys}
+    return got["part"], got["src_of"]
+
+
 ALL_PATTERNS, ANALYST = locked_patterns()
 DERIVED_PATTERNS = ALL_PATTERNS - ANALYST
+PARTICIPATION, ORIGIN_ONLY = locked_endpoint_rules()
 
 
 def doc_header(d):
@@ -986,6 +1000,8 @@ def hdp_context(v, submitting=None):
     for p, c, val in changes:
         cid, rid, field = c["Change"], c["Record"], c["Field"]
         tp, row = rec_part.get(rid), current.get(c["XD"], (None, {}))[1]
+        o, typ, t = cw(row.get("Origin record")), row.get("Relation"), cw(row.get("Target record"))
+        other = t if rid == o else o
         vkey = (rid, field, canon(val))
         why = (f"change id is not C-7{p[-1]}-nn of its declaring part" if not re.fullmatch(rf"C-7{p[-1]}-\d{{2}}", cid)
                else "duplicate change id" if cid in seen_c
@@ -995,10 +1011,14 @@ def hdp_context(v, submitting=None):
                else f"{rid} is not a record of an earlier part" if tp is None or pidx(tp) >= pidx(p)
                else f"{c['XD']} is not a recorded relation obligation" if row.get("Kind") != "relation"
                     or row.get("Status") != "recorded"
-               else f"{c['XD']} records {cw(row['Origin record'])} {row['Relation']} {cw(row['Target record'])}: "
-                    f"its relation does not belong on {rid}" if cw(row["Origin record"]) != rid
-               else f"{p} is not the part of {c['XD']}'s target {cw(row['Target record'])} and may not complete it"
-                    if rec_part.get(cw(row["Target record"])) != p else None)
+               else f"{rid} is not an endpoint of {c['XD']}'s {o} {typ} {t}" if rid not in (o, t)
+               else f"{c['XD']} records {o} {typ} {t}: its relation does not belong on {rid} (a relation is written "
+                    "only on its origin)" if field == "relations" and rid != o
+               else f"{p} is not the part of {c['XD']}'s other endpoint {other} and may not complete it"
+                    if rec_part.get(other) != p
+               else f"{rid} is the target of {c['XD']}'s {typ}, which derives no pattern on its target (only "
+                    f"{', '.join(sorted(PARTICIPATION))} derive their pattern on both endpoints)"
+                    if rid != o and typ not in PARTICIPATION else None)
         if why is None and field == "relations":
             ok = isinstance(val, dict) and set(val) <= {"type", "target", "note"} and \
                 val.get("type") == row["Relation"] and val.get("target") == cw(row["Target record"]) and \
@@ -1011,8 +1031,8 @@ def hdp_context(v, submitting=None):
             if val not in DERIVED_PATTERNS:
                 why = f"{json.dumps(val)} is not a derived pattern (analyst-assigned or unknown patterns are never " \
                       "added through a relation)"
-            elif val not in (by_id.get(rid, {}).get("patterns") or []):
-                why = "the declared pattern is not present on the record (no absent addition)"
+            elif (by_id.get(rid, {}).get("patterns") or []).count(val) != 1:
+                why = "the declared pattern is not present exactly once on the record (no absent addition)"
         seen_c.add(cid)
         seen_v.add(vkey)
         if why:
@@ -1022,7 +1042,7 @@ def hdp_context(v, submitting=None):
             rel_decl.setdefault(rid, []).append((c["XD"], val))
             ctx["strip"][tp].append((rid, field, val))
         else:
-            pat_decl.append((p, cid, rid, val, c["XD"], tp))
+            pat_decl.append((p, cid, rid, val, c["XD"], tp, (o, typ, t)))
     diags = None
 
     def run_pinned():
@@ -1031,26 +1051,42 @@ def hdp_context(v, submitting=None):
             diags = pinned_run_doc(v["root"], d, v["corpus"])
         return diags
     idx = {r.get("id"): i for i, r in enumerate(d.get("requirements", [])) if isinstance(r, dict)}
-    for p, cid, rid, pat, xid, tp in pat_decl:
-        mine = [val for x, val in rel_decl.get(rid, [])]
-        if xid not in [x for x, _ in rel_decl.get(rid, [])]:
+    # exact attribution (README §8.1.3): the unchanged accepted checker decides, on three documents with the
+    # declared pattern removed from its record: the full file (still required), the file without every relation
+    # between the record and a later part (not yet required) and that file with only the cited relation restored
+    # (required again). Redundant relations deriving the same pattern stay valid; a borrowed obligation does not.
+    later_than = lambda x, part: rec_part.get(x) is not None and pidx(rec_part[x]) > pidx(part)
+    for p, cid, rid, pat, xid, tp, (o, typ, t) in pat_decl:
+        if rid == o and xid not in [x for x, _ in rel_decl.get(rid, [])]:
             E.append(f"changes: {artifact_path(p)} {cid}: pattern {pat!r} is declared against {xid}, which adds no "
                      f"relation to {rid} (a derived pattern rides on the relation that derives it)")
             continue
+        stored = [x for x in by_id[o].get("relations", []) if isinstance(x, dict) and x.get("type") == typ
+                  and x.get("target") == t]
+        if len(stored) != 1:
+            E.append(f"changes: {artifact_path(p)} {cid}: {xid}'s {o} {typ} {t} is not present exactly once in the file")
+            continue
         need = f"requirements[{idx[rid]}].patterns: structure requires '{pat}'"
-        without_pat = json.loads(json.dumps(d))
-        without_pat["requirements"][idx[rid]]["patterns"].remove(pat)
-        without_rel = json.loads(json.dumps(without_pat))
-        for val in mine:
-            without_rel["requirements"][idx[rid]]["relations"].remove(val)
-        derived_now = any(need in l for l in pinned_run_doc(v["root"], without_pat, v["corpus"]))
-        derived_before = any(need in l for l in pinned_run_doc(v["root"], without_rel, v["corpus"]))
-        if not derived_now:
+        full = json.loads(json.dumps(d))
+        full["requirements"][idx[rid]]["patterns"].remove(pat)
+        before = json.loads(json.dumps(full))
+        for r in before["requirements"]:
+            if isinstance(r, dict) and isinstance(r.get("relations"), list):
+                r["relations"] = [x for x in r["relations"] if not isinstance(x, dict) or not (
+                    (r.get("id") == rid and later_than(x.get("target"), tp))
+                    or (x.get("target") == rid and later_than(r.get("id"), tp)))]
+        cited = json.loads(json.dumps(before))
+        cited["requirements"][idx[o]]["relations"].append(stored[0])
+        required = lambda doc: any(need in l for l in pinned_run_doc(v["root"], doc, v["corpus"]))
+        if not required(full):
             E.append(f"changes: {artifact_path(p)} {cid}: the accepted checker does not derive {pat!r} on {rid} from "
                      "its structure (unrelated or incorrect pattern)")
-        elif derived_before:
-            E.append(f"changes: {artifact_path(p)} {cid}: {pat!r} is already derived on {rid} without the declared "
-                     "relation (an existing value declared as new)")
+        elif required(before):
+            E.append(f"changes: {artifact_path(p)} {cid}: {pat!r} is already derived on {rid} without its relations "
+                     f"to later parts (an existing value declared as new)")
+        elif not required(cited):
+            E.append(f"changes: {artifact_path(p)} {cid}: {xid}'s {o} {typ} {t} does not by itself derive {pat!r} on "
+                     f"{rid} (wrong obligation: a pattern cites the relation that derives it)")
         else:
             ctx["strip"][tp].append((rid, "patterns", pat))
     # ---- forward citations (F5)
@@ -2626,8 +2662,8 @@ def repair4_controls():
                            table_rows("K1b.7c", CH_HEAD, [cn, C702])]}, nxt="review K1b.7c")
     add("F3 wrong record", s3c, {"after": [table_rows("K1b.7c", CH_HEAD, [
         ["C-7c-01", "XD-7a-01", "HDP-R002", "relations", C701[4]], C702])]},
-        err="changes: artifacts/K1b/K1b.7c.md C-7c-01: XD-7a-01 records HDP-R001 depends-on HDP-R340: its relation "
-            "does not belong on HDP-R002")
+        err="changes: artifacts/K1b/K1b.7c.md C-7c-01: HDP-R002 is not an endpoint of XD-7a-01's HDP-R001 depends-on "
+            "HDP-R340")   # repair 5: was "its relation does not belong on HDP-R002" (same rejection, exact reason)
     add("F3 wrong target", s3c, {"after": [table_rows("K1b.7c", CH_HEAD, [
         C701[:4] + ['`{"type": "depends-on", "target": "HDP-R341"}`'], C702])]},
         err="changes: artifacts/K1b/K1b.7c.md C-7c-01: the added relation")
@@ -2649,16 +2685,19 @@ def repair4_controls():
         {"before_digest": [hdp_edit(lambda d: rec(d, "HDP-R001")["patterns"].append("repeated-assessment"))],
          "after": [table_rows("K1b.7b", CH_HEAD, [["C-7b-01", "XD-7b-01", "HDP-R001", "patterns",
                                                    '`"repeated-assessment"`']])]},
-        err="changes: artifacts/K1b/K1b.7b.md C-7b-01: XD-7b-01 records HDP-R230 depends-on HDP-R001")
+        err="changes: artifacts/K1b/K1b.7b.md C-7b-01: HDP-R001 is the target of XD-7b-01's depends-on, which derives "
+            "no pattern on its target")   # repair 5: was "XD-7b-01 records HDP-R230 depends-on HDP-R001" (target path)
     add("F3 borrowed dependency ID in the final state", s25,
         {"before_digest": [hdp_edit(lambda d: rec(d, "HDP-R001")["patterns"].append("repeated-assessment"))],
          "after": [table_rows("K1b.7b", CH_HEAD, [["C-7b-01", "XD-7b-01", "HDP-R001", "patterns",
                                                    '`"repeated-assessment"`']])]},
-        err="changes: artifacts/K1b/K1b.7b.md C-7b-01: XD-7b-01 records HDP-R230 depends-on HDP-R001")
+        err="changes: artifacts/K1b/K1b.7b.md C-7b-01: HDP-R001 is the target of XD-7b-01's depends-on, which derives "
+            "no pattern on its target")   # repair 5: was "XD-7b-01 records HDP-R230 depends-on HDP-R001" (target path)
     add("F3 wrong declaring part", parts(3, "in-review"), {"after": [
         table_rows("K1b.7c", CH_HEAD, []),
         table_rows("K1b.7d", CH_HEAD, [["C-7d-01"] + C701[1:], ["C-7d-02"] + C702[1:]])]},
-        err="changes: artifacts/K1b/K1b.7d.md C-7d-01: K1b.7d is not the part of XD-7a-01's target")
+        err="changes: artifacts/K1b/K1b.7d.md C-7d-01: K1b.7d is not the part of XD-7a-01's other endpoint HDP-R340 "
+            "and may not complete it")   # repair 5: was "...XD-7a-01's target" (either endpoint may be the earlier one)
     add("F3 duplicate change ID", s3c, {"after": [table_rows("K1b.7c", CH_HEAD, [C701, C702, C701])]},
         err="changes: artifacts/K1b/K1b.7c.md C-7c-01: duplicate change id")
     add("F3 nonexistent addition", s3c,
@@ -3087,6 +3126,345 @@ def e2e_negatives():
     return C
 
 
+# ---------- PLAN repair 5 (re-review R1, R2, O1): rows of K1b/repair5/EXPECTATIONS.md ----------
+
+L21, P2 = parts(1, "in-review"), parts(2, "in-review")
+R5_PHRASE = {"pinned": "records: accepted checker: E-PATTERN", "not-endpoint": "is not an endpoint of",
+             "origin-only": "derives no pattern on its target", "wrong-part": "may not complete it",
+             "write-on-target": "its relation does not belong on", "wrong-obligation": "(wrong obligation",
+             "existing": "(an existing value declared as new)", "not-derived": "(unrelated or incorrect pattern)",
+             "analyst": "is not a derived pattern", "twice": "the same addition is declared twice",
+             "reversed": "or reversed", "digest": "preserve: K1b.7a (accepted) region SHA-256"}
+
+
+def chg(part, *rows, fn=None):
+    """Append rows (cid, xid, record, field, value) to part's Earlier-part changes table, or rewrite it with fn."""
+    return edit_table(artifact_path(part), CH_HEAD, fn or (lambda rs: rs + [
+        [c, x, r, f, f"`{json.dumps(val)}`"] for c, x, r, f, val in rows]))
+
+
+def swap_xd(part, a, b):
+    """Swap the XD cells of change rows a and b."""
+    def fn(rs):
+        xa, xb = (next(r[1] for r in rs if r[0] == k) for k in (a, b))
+        for r in rs:
+            r[1] = xb if r[0] == a else xa if r[0] == b else r[1]
+        return rs
+    return chg(part, fn=fn)
+
+
+def xd_new(parts_, xid, typ, o, t, anchor, line):
+    row = {"ID": xid, "From part": "K1b." + xid[3:5], "Kind": "relation", "Source lines": str(line),
+           "Anchor record": anchor, "Expected target": "synthetic", "Relation": typ, "Evidence": "synthetic evidence",
+           "Status": "recorded", "Origin record": o, "Target record": t, "Rationale": "synthetic", "Gate": "K1b." + xid[3:5]}
+    return xd_hook(parts_, None, add=row)
+
+
+def rel(o, typ, t, pat=None, note=None):
+    """Store o typ t on o (with o's own derived pattern pat, once)."""
+    return add_rel(o, t, typ, pat, note)
+
+
+def pat_on(rid, pat):
+    return hdp_edit(lambda d: rec(d, rid)["patterns"].append(pat))
+
+
+def T(typ, pat, parts_=("K1b.7b",)):
+    """R230's only relation becomes typ R001 (with its own pattern pat); XD-7b-01 records it."""
+    def fn(d):
+        rec(d, "HDP-R230").update(relations=[D("HDP-R001", typ)], patterns=[pat])
+    return [hdp_edit(fn)] + xd_hook(parts_, "XD-7b-01", Relation=typ)
+
+
+def T_full(typ, pat):
+    return T(typ, pat) + [pat_on("HDP-R001", pat), chg("K1b.7b", ("C-7b-01", "XD-7b-01", "HDP-R001", "patterns", pat))]
+
+
+ALT, CONF, SHR = (("alternative-to", "alternative-recommendations"), ("conflicts-with", "conflicting-recommendations"),
+                  ("shares-evidence-with", "shared-evidence"))
+
+
+def r5_case(st, sub, after=(), before=(), want=(), digest_eq=None):
+    """Build st; before_digest hooks shape the historical content, after hooks the submission (the submitting part's
+    own digest is then rewritten, as its executor does with --digest). Ordinary check and --partial sub must both
+    be clean (want empty) or both report every tagged phrase; digest_eq: that part's acceptance digest must equal
+    its historical ledger value."""
+    def fn(dst):
+        errs = check(dst)
+        E, _, _ = partial_check(dst, sub)
+        phrases = [R5_PHRASE[w] for w in want]
+        if phrases:
+            miss = [f"check: {w}" for w in phrases if not any(w in e for e in errs)] + \
+                   [f"--partial {sub}: {w}" for w in phrases if not any(w in e for e in E)]
+            good, det = not miss, (f"rejected as {list(want)}: {[e for e in errs if any(w in e for w in phrases)][:2]}"
+                                   if not miss else f"missing {miss}; got {errs[:3]}")
+        else:
+            good, det = not errs and not E, "check and --partial clean" if not errs and not E else \
+                f"check {errs[:2]}; --partial {E[:2]}"
+        if good and digest_eq:
+            led, got = ledger_digest(dst, digest_eq), digest_value(dst, digest_eq)
+            good = led == got
+            det += f"; {digest_eq} digest {'= historical ledger' if good else f'{got[:12]}… != ledger {led[:12]}…'}"
+        return good, det
+    ex = dict(AGG_EX, before_digest=list(before), after=list(after) + [lambda dst: fill_digests(dst, [sub])])
+    return lambda: in_fixture_with(st, prv(st), ex, fn)
+
+
+def cli(dst, *a):
+    return subprocess.run([sys.executable, "-I", os.path.join(dst, "K1b", "check-batches.py"), *a],
+                          capture_output=True, text=True)
+
+
+def o1_case(st, args, phrase=None, after=(), rvs=None, ex=None, ledger_eq=False):
+    """Run the fixture's own checker with args as a subprocess. phrase None: exit 0, stdout exactly one 64-hex line,
+    empty stderr (ledger_eq: equal to the part's ledger digest). Else: exit 1, empty stdout, phrase and the
+    withheld notice on stderr."""
+    def fn(dst):
+        r = cli(dst, *args)
+        if phrase is None:
+            good = r.returncode == 0 and re.fullmatch(r"[0-9a-f]{64}\n", r.stdout) is not None and r.stderr == ""
+            if good and ledger_eq:
+                good = r.stdout.strip() == ledger_digest(dst, args[1])
+        else:
+            good = r.returncode == 1 and r.stdout == "" and phrase in r.stderr and "digest: withheld" in r.stderr
+        return good, f"exit {r.returncode}; stdout {r.stdout.strip()[:16]!r}; stderr {r.stderr.strip()[:140]!r}"
+    e = dict(ex or AGG_EX)
+    e["after"] = e.get("after", []) + list(after)
+    return lambda: in_fixture_with(st, rvs or prv(st), e, fn)
+
+
+def repair5_controls():
+    C = []
+    add = lambda name, fn: C.append((f"repair5 {name}", fn))
+    S7b, S7c = "K1b.7b", "K1b.7c"
+    # ---- R1: participation-derived patterns on an earlier target
+    for n, (typ, pat) in enumerate((ALT, CONF, SHR), 1):
+        add(f"R1-{n} {typ}: pattern on the earlier target R001 declared", r5_case(L21, S7b, T_full(typ, pat),
+                                                                               digest_eq="K1b.7a"))
+    add("R1-4 earlier-origin relation and pattern (P2)", r5_case(P2, S7c, digest_eq="K1b.7a"))
+    add("R1-5 target pattern missing", r5_case(L21, S7b, T(*ALT), want=["pinned"]))
+    add("R1-6 wrong target pattern", r5_case(L21, S7b, T(*ALT) + [
+        pat_on("HDP-R001", CONF[1]), chg(S7b, ("C-7b-01", "XD-7b-01", "HDP-R001", "patterns", CONF[1]))],
+        want=["not-derived"]))
+    add("R1-7 wrong earlier record", r5_case(L21, S7b, T(*ALT) + [
+        pat_on("HDP-R002", ALT[1]), chg(S7b, ("C-7b-01", "XD-7b-01", "HDP-R002", "patterns", ALT[1]))],
+        want=["not-endpoint"]))
+    add("R1-8 wrong declaring part", r5_case(P2, S7c, [
+        pat_on("HDP-R001", ALT[1]), chg(S7c, ("C-7c-03", "XD-7b-01", "HDP-R001", "patterns", ALT[1]))],
+        before=T(*ALT, parts_=(S7b, S7c)), want=["wrong-part"]))
+    add("R1-9 reversed obligation", r5_case(L21, S7b, T_full(*ALT) + xd_hook(
+        [S7b], "XD-7b-01", Origin_record="HDP-R001", Target_record="HDP-R230"), want=["reversed"]))
+    add("R1-10 origin-only pattern on the target", r5_case(L21, S7b, [
+        pat_on("HDP-R001", "dependent-decisions"),
+        chg(S7b, ("C-7b-01", "XD-7b-01", "HDP-R001", "patterns", "dependent-decisions"))],
+        want=["origin-only", "digest"]))
+    add("R1-11 analyst pattern on the target", r5_case(L21, S7b, T_full(*ALT) + [
+        pat_on("HDP-R001", "repeated-assessment"),
+        chg(S7b, ("C-7b-02", "XD-7b-01", "HDP-R001", "patterns", "repeated-assessment"))], want=["analyst"]))
+    intra = [rel("HDP-R002", "alternative-to", "HDP-R001", ALT[1]), pat_on("HDP-R001", ALT[1])]
+    add("R1-12 existing target pattern declared as new", r5_case(L21, S7b, T(*ALT) + [
+        chg(S7b, ("C-7b-01", "XD-7b-01", "HDP-R001", "patterns", ALT[1]))], before=intra, want=["existing"]))
+    add("R1-13 existing target pattern, nothing declared", r5_case(L21, S7b, T(*ALT), before=intra,
+                                                                    digest_eq="K1b.7a"))
+    add("R1-14 unrelated edit of the earlier target", r5_case(L21, S7b, T_full(*ALT) + [
+        hdp_edit(lambda d: rec(d, "HDP-R001").update(statement="edited"))], want=["digest"]))
+    add("R1-15 --digest K1b.7a equals the historical ledger value", o1_case(
+        L21, ["--digest", "K1b.7a"], after=T_full(*ALT) + [lambda dst: fill_digests(dst, [S7b])], ledger_eq=True))
+    add("R1-16 relation write declared on the target", r5_case(L21, S7b, T_full(*ALT) + [
+        chg(S7b, ("C-7b-02", "XD-7b-01", "HDP-R001", "relations", D("HDP-R230", "alternative-to")))],
+        want=["write-on-target"]))
+    # ---- R2: exact attribution (P2: C-7c-01 R001 depends-on R340, C-7c-02 dependent-decisions, both XD-7a-01)
+    dep341 = [rel("HDP-R001", "depends-on", "HDP-R341")] + xd_new([S7c], "XD-7c-01", "depends-on", "HDP-R001",
+                                                                   "HDP-R341", "HDP-R341", 552) + [
+        chg(S7c, ("C-7c-03", "XD-7c-01", "HDP-R001", "relations", D("HDP-R341")))]
+    ref341 = [rel("HDP-R001", "refines", "HDP-R341")] + xd_new([S7c], "XD-7c-01", "refines", "HDP-R001",
+                                                                "HDP-R341", "HDP-R341", 552) + [
+        chg(S7c, ("C-7c-03", "XD-7c-01", "HDP-R001", "relations", D("HDP-R341", "refines")))]
+    fol341 = [rel("HDP-R001", "follows", "HDP-R341", "conditional-follow-up")] + xd_new(
+        [S7c], "XD-7c-01", "follows", "HDP-R001", "HDP-R341", "HDP-R341", 552) + [
+        chg(S7c, ("C-7c-03", "XD-7c-01", "HDP-R001", "relations", D("HDP-R341", "follows")))]
+    borrow = chg(S7c, fn=lambda rs: [r[:1] + ["XD-7c-01"] + r[2:] if r[0] == "C-7c-02" else r for r in rs])
+    reverse_rels = hdp_edit(lambda d: rec(d, "HDP-R001")["relations"].reverse())
+    reverse_rows = chg(S7c, fn=lambda rs: rs[::-1])
+    add("R2-1 one relation, one pattern (P2)", r5_case(P2, S7c, digest_eq="K1b.7a"))
+    add("R2-2 two relations derive one pattern, one declaration", r5_case(P2, S7c, dep341, digest_eq="K1b.7a"))
+    add("R2-3 two relations, two patterns, each with its obligation", r5_case(P2, S7c, fol341 + [
+        chg(S7c, ("C-7c-04", "XD-7c-01", "HDP-R001", "patterns", "conditional-follow-up"))], digest_eq="K1b.7a"))
+    add("R2-4 dependent-decisions attributed to refines (re-review counterexample)",
+        r5_case(P2, S7c, ref341 + [borrow], want=["wrong-obligation"]))
+    add("R2-5 conditional-follow-up attributed to depends-on", r5_case(P2, S7c, fol341 + [
+        chg(S7c, ("C-7c-04", "XD-7a-01", "HDP-R001", "patterns", "conditional-follow-up"))],
+        want=["wrong-obligation"]))
+    add("R2-6 participation pattern attributed to an unrelated relation", r5_case(L21, S7b, T(*ALT) + [
+        pat_on("HDP-R001", ALT[1]), rel("HDP-R001", "refines", "HDP-R231")] + xd_new(
+        [S7b], "XD-7b-02", "refines", "HDP-R001", "HDP-R231", "HDP-R231", 384) + [
+        chg(S7b, ("C-7b-01", "XD-7b-02", "HDP-R001", "patterns", ALT[1]),
+            ("C-7b-02", "XD-7b-02", "HDP-R001", "relations", D("HDP-R231", "refines")))], want=["wrong-obligation"]))
+    two = T(*ALT) + [pat_on("HDP-R001", ALT[1]), pat_on("HDP-R001", CONF[1]),
+                     rel("HDP-R231", "conflicts-with", "HDP-R001", CONF[1])] + xd_new(
+        [S7b], "XD-7b-02", "conflicts-with", "HDP-R231", "HDP-R001", "HDP-R231", 384) + [
+        chg(S7b, ("C-7b-01", "XD-7b-01", "HDP-R001", "patterns", ALT[1]),
+            ("C-7b-02", "XD-7b-02", "HDP-R001", "patterns", CONF[1]))]
+    add("R2-7 borrowed obligation on the same record (two target relations, XD cells swapped)",
+        r5_case(L21, S7b, two + [swap_xd(S7b, "C-7b-01", "C-7b-02")], want=["wrong-obligation"]))
+    add("R2-8 borrowed obligation of another record", r5_case(P2, S7c, [
+        rel("HDP-R002", "depends-on", "HDP-R341", "dependent-decisions")] + xd_new(
+        [S7c], "XD-7c-01", "depends-on", "HDP-R002", "HDP-R341", "HDP-R341", 552) + [
+        chg(S7c, ("C-7c-03", "XD-7c-01", "HDP-R002", "relations", D("HDP-R341")),
+            ("C-7c-04", "XD-7c-01", "HDP-R002", "patterns", "dependent-decisions")), borrow], want=["not-endpoint"]))
+    add("R2-9 borrowed obligation of another part", r5_case(P2, S7c, [chg(S7c, fn=lambda rs: [
+        r[:1] + ["XD-7b-01"] + r[2:] if r[0] == "C-7c-02" else r for r in rs])], want=["wrong-part"]))
+    add("R2-10 existing pattern redeclared as new", r5_case(P2, S7c, before=[rel("HDP-R001", "depends-on",
+                                                                              "HDP-R002")], want=["existing"]))
+    add("R2-11 duplicate pattern declaration", r5_case(P2, S7c, [
+        chg(S7c, ("C-7c-03", "XD-7a-01", "HDP-R001", "patterns", "dependent-decisions"))], want=["twice"]))
+    add("R2-12 relation with an optional note", r5_case(P2, S7c, [
+        hdp_edit(lambda d: rec(d, "HDP-R001")["relations"][0].update(note="optional analyst note")),
+        chg(S7c, fn=lambda rs: [r[:4] + ['`{"type": "depends-on", "target": "HDP-R340", "note": "optional analyst '
+                                         'note"}`'] if r[0] == "C-7c-01" else r for r in rs])], digest_eq="K1b.7a"))
+    add("R2-13a relation order permuted (valid)", r5_case(P2, S7c, dep341 + [reverse_rels], digest_eq="K1b.7a"))
+    add("R2-13b relation order permuted (borrowed)", r5_case(P2, S7c, ref341 + [borrow, reverse_rels],
+                                                             want=["wrong-obligation"]))
+    add("R2-14a declaration order permuted (valid)", r5_case(P2, S7c, dep341 + [reverse_rows], digest_eq="K1b.7a"))
+    add("R2-14b declaration order permuted (borrowed)", r5_case(P2, S7c, ref341 + [borrow, reverse_rows],
+                                                                want=["wrong-obligation"]))
+    add("R2-15 two participation relations on one earlier target, correct obligations",
+        r5_case(L21, S7b, two, digest_eq="K1b.7a"))
+    comb = [rel("HDP-R341", "alternative-to", "HDP-R001", ALT[1]), pat_on("HDP-R001", ALT[1])] + xd_new(
+        [S7c], "XD-7c-01", "alternative-to", "HDP-R341", "HDP-R001", "HDP-R341", 552) + [
+        chg(S7c, ("C-7c-03", "XD-7c-01", "HDP-R001", "patterns", ALT[1]))]
+    add("R2-16 combined: R001 target of one relation and origin of another", r5_case(P2, S7c, comb,
+                                                                                     digest_eq="K1b.7a"))
+    add("R2-17 combined with the obligations swapped", r5_case(P2, S7c, comb + [swap_xd(S7c, "C-7c-02", "C-7c-03")],
+                                                               want=["wrong-obligation"]))
+    # ---- O1: authoritative --digest (subprocess exit code, stdout, stderr)
+    def doc(fn):
+        return [hdp_edit(fn)]
+
+    def xxx(d):
+        new = json.loads(json.dumps(d).replace('"HDP-', '"XXX-'))
+        d.clear()
+        d.update(new, idPrefix="XXX")
+    add("O1-1 valid --digest equals the ledger", o1_case(L21, ["--digest", S7b], ledger_eq=True))
+    for n, (lbl, fn, ph) in enumerate((
+            ("schema k1-records/2", lambda d: d.update(schema="k1-records/2"), "ERROR: identity: schema"),
+            ("protocol r2", lambda d: d.update(protocol="PROTOCOL.md r2"), "ERROR: identity: protocol"),
+            ("prefix XXX, IDs rewritten consistently", xxx, "ERROR: identity: idPrefix"),
+            ("source file", lambda d: d["source"].update(file="other.txt"), "ERROR: identity: source"),
+            ("source hash", lambda d: d["source"].update(sha256="0" * 64), "ERROR: identity: source")), 2):
+        add(f"O1-{n} {lbl}: digest withheld", o1_case(L21, ["--digest", S7b], ph, doc(fn)))
+    add("O1-7 invalid authorized change: digest withheld", o1_case(P2, ["--digest", "K1b.7a"], "ERROR: changes:", [
+        chg(S7c, fn=lambda rs: [r[:3] + ["statement"] + r[4:] if r[0] == "C-7c-02" else r for r in rs])]))
+    add("O1-8 invalid attribution: digest withheld", o1_case(P2, ["--digest", "K1b.7a"], "(wrong obligation",
+                                                             ref341 + [borrow]))
+    s24 = parts(3, "in-review", K1b_7b="changes-requested")
+    rv24 = prv(s24, K1b_7b=["accepted", "reopened"])
+    add("O1-9 invalid later-reference update: digest withheld", o1_case(
+        s24, ["--digest", S7b], "ERROR: updates:", [table_rows(S7b, UP_HEAD, [
+            ["U-7b-01", "HDP-R610", "depends-on", "HDP-R231", "HDP-R231"]])], rvs=rv24, ex=R4_TOK24))
+    add("O1-10 earlier repair with later content retained", o1_case(s24, ["--digest", S7b], rvs=rv24, ex=R4_TOK24))
+    s0 = parts(0, "in-progress")
+    add("O1-11 initial submission before its first ledger digest", o1_case(
+        s0, ["--digest", "K1b.7a"], ex=dict(AGG_EX, partial=["K1b.7a"])))
+    add("O1-12 --raw stays diagnostic on an identity error", o1_case(
+        L21, ["--digest", S7b, "--raw"], after=doc(lambda d: d.update(schema="k1-records/2"))))
+    return C
+
+
+def e2e5_content(borrow=False, redundant=False):
+    """Before-digest hook of the repair 5 lifecycle: K1b.7b turns R230's relation into alternative-to R001 and
+    declares alternative-recommendations on R001 (C-7b-01); K1b.7c adds R341 conflicts-with R001 (XD-7c-01) and
+    declares conflicting-recommendations on R001 (C-7c-03) beside the builder's C-7c-01/02; K1b.7d adds R610
+    alternative-to R001 (XD-7d-02) with no declaration, the pattern being present already."""
+    def content(dst):
+        path = os.path.join(dst, HDPREC)
+        if not os.path.exists(path):
+            return
+        d = json.load(open(path, encoding="utf-8"))
+        ids = {r["id"]: r for r in d["requirements"]}
+        present = [p for p in PARTS if os.path.exists(os.path.join(dst, artifact_path(p)))]
+        hooks = []
+        if "HDP-R230" in ids:
+            ids["HDP-R230"].update(relations=[D("HDP-R001", "alternative-to")], patterns=[ALT[1]])
+            ids["HDP-R001"]["patterns"].append(ALT[1])
+            hooks += xd_hook(present[1:], "XD-7b-01", Relation="alternative-to")
+            hooks.append(chg("K1b.7b", ("C-7b-01", "XD-7b-01", "HDP-R001", "patterns", ALT[1])))
+        if "HDP-R341" in ids:
+            ids["HDP-R341"].update(relations=[D("HDP-R001", "conflicts-with")], patterns=[CONF[1]])
+            ids["HDP-R001"]["patterns"].append(CONF[1])
+            hooks += xd_new(present[2:], "XD-7c-01", "conflicts-with", "HDP-R341", "HDP-R001", "HDP-R341", 552)
+            hooks.append(chg("K1b.7c", ("C-7c-03", "XD-7c-01", "HDP-R001", "patterns", CONF[1])))
+            if borrow:
+                hooks.append(swap_xd("K1b.7c", "C-7c-02", "C-7c-03"))
+        if "HDP-R610" in ids:
+            ids["HDP-R610"]["relations"].append(D("HDP-R001", "alternative-to"))
+            ids["HDP-R610"]["patterns"].append(ALT[1])
+            hooks += xd_new(present[3:], "XD-7d-02", "alternative-to", "HDP-R610", "HDP-R001", "HDP-R610", 984)
+            if redundant:
+                hooks.append(chg("K1b.7d", ("C-7d-01", "XD-7d-02", "HDP-R001", "patterns", ALT[1])))
+        json.dump(d, open(path, "w", encoding="utf-8"), ensure_ascii=False)
+        for h in hooks:
+            h(dst)
+    return content
+
+
+def e2e5_steps():
+    """(label, states, reviews, content kwargs, parts whose historical digest is pinned, expected next or ERR:tag,
+    partial part, partial extent)."""
+    fin = upto(7, "ready")
+    return [
+        ("1 K1b.7a submitted", parts(0, "in-review"), {}, [], "review K1b.7a", "K1b.7a", 382),
+        ("2 K1b.7a accepted; K1b.7b adds R230 alternative-to R001 and declares the pattern on R001",
+         parts(1, "in-review"), {}, ["K1b.7a"], "review K1b.7b", "K1b.7b", 550),
+        ("3 K1b.7c adds R341 conflicts-with R001 beside R001 depends-on R340", parts(2, "in-review"), {},
+         ["K1b.7a", "K1b.7b"], "review K1b.7c", "K1b.7c", 983),
+        ("4 borrowed attribution in K1b.7c (XD cells swapped)", parts(2, "in-review"), {"borrow": True},
+         ["K1b.7a", "K1b.7b"], "ERR:wrong-obligation", None, None),
+        ("5 restored", parts(2, "in-review"), {}, ["K1b.7a", "K1b.7b"], "review K1b.7c", "K1b.7c", 983),
+        ("6 K1b.7d adds R610 alternative-to R001, pattern already present, nothing declared", parts(3, "in-review"),
+         {}, ["K1b.7a", "K1b.7b", "K1b.7c"], "review K1b.7d", "K1b.7d", 1428),
+        ("7 K1b.7d redundantly declares the existing pattern", parts(3, "in-review"), {"redundant": True},
+         ["K1b.7a", "K1b.7b", "K1b.7c"], "ERR:twice", None, None),
+        ("8 K1b.7e final reconciliation", parts(4, "in-review"), {}, ["K1b.7a", "K1b.7b", "K1b.7c", "K1b.7d"],
+         "review K1b.7e", "K1b.7e", 1678),
+        ("9 aggregate accepted: K1b.8 eligible", fin, {}, PARTS[:4], "claim K1b.8", None, None),
+    ], fin
+
+
+def e2e5_run():
+    ok, H = True, {}
+    steps, fin = e2e5_steps()
+    for label, st, kw, pinned, want, pp, ext in steps:
+        def f(st=st, kw=kw, pinned=pinned, want=want, pp=pp, ext=ext):
+            rvs = prv(fin, K1b_7=["blocker confirmed", "accepted"]) if st is fin else prv(st)
+            ex = dict(AGG_EX, before_digest=[e2e5_content(**kw)], after=[set_digest(p, H[p]) for p in pinned])
+
+            def inside(dst):
+                errs, v = check(dst), load(dst)
+                if want.startswith("ERR:"):
+                    return expect(errs, R5_PHRASE[want[4:]])
+                good, det = valid(errs, v, want)
+                notes = [det, f"historical digests of {pinned} still validate"]
+                if good and pp:
+                    g, d2 = partial_ok(pp, ext)(dst)
+                    good &= g
+                    notes.append(d2)
+                if good and ext == 1678:
+                    diags = pinned_run_doc(PACK, v["hdp"], os.path.join(os.path.dirname(PACK), "corpus"))
+                    good &= not diags
+                    notes.append(f"accepted checker on the whole file: {len(diags)} diagnostic(s)")
+                if good and st is fin:
+                    good &= claimable(v) == ["K1b.8"]
+                    notes.append(f"claimable {claimable(v)}")
+                for p in PARTS:
+                    if re.fullmatch(r"[0-9a-f]{64}", v["parts"][p]["digest"]) and p not in H:
+                        H[p] = v["parts"][p]["digest"]
+                return good, "; ".join(notes)
+            return in_fixture_with(st, rvs, ex, inside)
+        ok &= run_control(f"repair5 E2E-{label}", f)
+    return ok
+
+
 class FixtureError(Exception):
     """A synthetic fixture could not be built as specified (never counted as a detection)."""
 
@@ -3162,6 +3540,10 @@ def _self_test():
     for name, st, rvs, ex, want in e2e_negatives():
         ok &= run_control(f"e2e skip {name}", lambda st=st, rvs=rvs, ex=ex, want=want:
                           expect(in_fixture(st, rvs, ex)[0], want))
+    # PLAN repair 5 (re-review R1, R2, O1): K1b/repair5/EXPECTATIONS.md rows and the repair 5 lifecycle
+    for name, fn in repair5_controls():
+        ok &= run_control(name, fn)
+    ok &= e2e5_run()    # steps depend on earlier steps' recorded digests: filter with 'repair5 E2E' to run them all
     print("self-test:", "all controls passed" if ok else "FAILED")
     return ok
 
@@ -3350,10 +3732,15 @@ def digest_cli(part, raw):
         return 0
     errs, ctx = hdp_context(v)
     dg, probs = acceptance_digest(v["hdp"], rng, ctx["strip"][part])
-    for x in probs + [e for e in errs if e.startswith(("changes:", "updates:", "identity:"))]:
+    bad = probs + [e for e in errs if e.startswith(("changes:", "updates:", "identity:"))]
+    for x in bad:
         print("ERROR:", x, file=sys.stderr)
+    if bad:
+        print(f"digest: withheld for {part} ({len(bad)} error(s)); --raw is diagnostic only and never recorded",
+              file=sys.stderr)
+        return 1
     print(dg)
-    return 1 if probs else 0
+    return 0
 
 
 def main(argv):
