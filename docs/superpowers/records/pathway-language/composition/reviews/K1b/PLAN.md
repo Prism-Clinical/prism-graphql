@@ -199,3 +199,25 @@ Python 3.10.5. Replayed the unrepaired script against an archive of 0e739d9. At 
 Both corrections concern planning guidance. Use the existing locked-checker evidence and synthetic examples. No new checker behavior, methodology amendment, owner decision or wider test framework required. Keep the approved ranges, six prior batch acceptances and all queues unchanged. Next action is repair PLAN.
 
 **Verdict — changes-requested**
+
+## 2026-12-21 — Independent re-review of PLAN repair 6
+
+Target a16a07f84c48711e4ebc957c19d127c89c817cae, claim 82241adf, base cf22a3891aead648980e97b5449b9b29374ed204. Reviewed under K1b/REVIEW §6. Only the batch README, PLAN artifact and PLAN tracker history changed. The locked method, predictions, implementation, decision and completed batch evidence are intact.
+
+### R3 resolved
+
+README §§8.1.3–4 now prohibit stored edges in either direction when a reading makes an endpoint absent. The possible link has no derived participation pattern. In a disposable lifecycle 21 copy I gave R001 a qualifier reading with c1 and another with absence. With that ambiguity in the earlier baseline, describing R230's possible dependency in XD-7b-01 as reading-dependent passed partial and ordinary checks. Putting the edge back produced E-REF on the target. The locked controls also cover the reverse direction.
+
+For an already accepted ambiguity I accept recording the later discovery in the ledger rationale, naming the reading and ambiguity. This preserves the accepted record. The ambiguity itself must already be accurate under PROTOCOL §§9 and 16.4. A missing or incorrect extraction still needs the defect and reopening procedure. Current-part ambiguities must describe the link where applicable.
+
+### R4 resolved
+
+Replayed the R230 omission about R001 with XD-7b-01 changed to about. Partial validation passed and ordinary validation passed after refreshing only the 7b digest. R001 needed no pattern. The omission supplies its own missing-source-information pattern. The corrected directions for about, exception-to, restates and refines match PROTOCOL §8.1. Repair 5's incorrect prediction remains available with a clear superseding explanation.
+
+### Verification and disposition
+
+Batch and three-file scope checks passed. Dispatch was review PLAN. Rebuilt all 27 lifecycle states and checked ordinary validation and exact dispatch in each. Ran the batch self-test once at the target, pack checks and self-test, 10 corpus hashes, seven record files, locked checker self-test (180/180), 450 protected inputs, diff and repository whitespace. All passed. For nested self-tests in every state I relied on the submitted run and the previous independent run of the unchanged checker. I did not rerun historical compatibility scripts (reported 7/10 and 16/17 against outdated inventory and UTI format), runtime or clinical tests.
+
+No blocking findings. The five ranges cover 1–1678 once under D-K1b-2. Prompts, ID blocks, cumulative file, digest protection, partial validation and final reconciliation gates stand. No earlier acceptance is invalidated. Set K1b.7 subdivided and only K1b.7a ready. K1b.8 requires all parts and final source acceptance. K1c stays gated. No extraction performed.
+
+**Verdict — accepted**
