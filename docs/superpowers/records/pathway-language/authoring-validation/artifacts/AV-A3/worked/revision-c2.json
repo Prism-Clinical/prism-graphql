@@ -1,0 +1,35 @@
+{
+  "formatVersion": "ppl-av-prediction-revision/1",
+  "revisionId": "veltry-rev-3",
+  "predecessor": {
+    "id": "veltry-rev-2",
+    "fingerprint": {"scheme": "ppl-av-prediction-revision/1", "sha256": "f602162274f641308bdc72f698fa7759bde9585499784c18ec53ef1e02609b62"}
+  },
+  "category": "C",
+  "reasonKind": "changed-interpretation",
+  "reason": "On re-reading, line 8 is about the finding only. Line 13 has no visit limit, so a rash from another visit counts.",
+  "author": "fictional-physician-1",
+  "provenance": "author-after-results",
+  "appliesTo": {
+    "program": {"revision": 1, "fingerprint": {"scheme": "ppl-av-program-bytes/1", "sha256": "10925398fc5a692a08f6617d03ab2629081dc6289e2597c0ae8918a654f7a595"}},
+    "cases": {"scheme": "ppl-av-case-collection/1", "sha256": "1319534d25d6c21fb308457c7d536d37ef33f163d8b0a0d39e1846995deab5e3"},
+    "binding": {
+      "bindingId": "veltry",
+      "revision": 1,
+      "fingerprint": {"scheme": "ppl-av-binding/1", "sha256": "ec095ebc3b87521a6a066065f50fe140d33da4c7d481139d1ae9fe8c40b9e6b4"}
+    }
+  },
+  "resultsObserved": true,
+  "originalEligible": false,
+  "expectations": [
+    {
+      "caseId": "rash-other-visit",
+      "targetId": "leaflet",
+      "kind": "recommendation",
+      "expected": {"disposition": {"value": "Withheld", "reason": "EXCLUSION_ESTABLISHED", "qualifications": []}, "unresolvedComponents": []},
+      "cites": ["paper-rash"],
+      "rationale": "A documented paper rash counts whatever the visit."
+    }
+  ],
+  "withdrawals": [{"caseId": "all-met", "targetId": "repeat-reading-check", "reason": "I withdraw this from the revised set. It stays in the original."}]
+}

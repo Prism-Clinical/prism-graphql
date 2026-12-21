@@ -1,0 +1,35 @@
+{
+  "formatVersion": "ppl-av-prediction-revision/1",
+  "revisionId": "veltry-rev-2",
+  "predecessor": {
+    "id": "veltry-rev-1",
+    "fingerprint": {"scheme": "ppl-av-prediction-revision/1", "sha256": "dba4596b54624f15810f4859c45db8194876db857650697b7d4d376a598c370d"}
+  },
+  "category": "C",
+  "reasonKind": "expectation-correction",
+  "reason": "I picked the wrong cause. Nothing was recorded, so the cause is Missing.",
+  "author": "fictional-physician-1",
+  "provenance": "author-after-results",
+  "appliesTo": {
+    "program": {"revision": 1, "fingerprint": {"scheme": "ppl-av-program-bytes/1", "sha256": "10925398fc5a692a08f6617d03ab2629081dc6289e2597c0ae8918a654f7a595"}},
+    "cases": {"scheme": "ppl-av-case-collection/1", "sha256": "1319534d25d6c21fb308457c7d536d37ef33f163d8b0a0d39e1846995deab5e3"},
+    "binding": {
+      "bindingId": "veltry",
+      "revision": 1,
+      "fingerprint": {"scheme": "ppl-av-binding/1", "sha256": "ec095ebc3b87521a6a066065f50fe140d33da4c7d481139d1ae9fe8c40b9e6b4"}
+    }
+  },
+  "resultsObserved": true,
+  "originalEligible": false,
+  "expectations": [
+    {
+      "caseId": "step-not-recorded",
+      "targetId": "q.veltry-step",
+      "kind": "query",
+      "expected": {"evidence": {"status": "Unresolved", "causes": ["Missing"]}, "need": {"kind": "evidence"}},
+      "cites": ["not-known", "ask"],
+      "rationale": "Nothing was recorded, and the clinician should be asked."
+    }
+  ],
+  "withdrawals": []
+}

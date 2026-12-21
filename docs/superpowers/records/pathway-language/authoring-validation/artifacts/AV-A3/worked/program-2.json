@@ -1,0 +1,113 @@
+{
+  "ppl": {
+    "languageVersion": "ppl-1",
+    "capabilityProfileVersion": "ppl-core-v0",
+    "sourceStatus": "AV-A3 FICTIONAL EXAMPLE, NONCLINICAL, revision 2. JSON compiler input, because native syntax does not exist yet. Adds the paper-rash exclusion for the whole episode."
+  },
+  "package": {"id": "fictional.veltry-step-education", "state": "Draft", "nonclinical": true},
+  "references": [
+    {
+      "id": "src.leaflet",
+      "kind": "EvidenceReference",
+      "file": "veltry-plan.txt",
+      "sha256": "9443946def1d5b3f58e0d73383ab52e84e5b72d95c1a81501fac8d4f8a63ab15",
+      "lines": [11, 14],
+      "quote": {
+        "11": "Give the Veltry walking leaflet to a patient who has veltry step,",
+        "12": "when the patient's reading check is documented as done in the current visit.",
+        "13": "Do not give the leaflet when a paper rash is documented for the patient.",
+        "14": "If the reading check or the paper rash has not been recorded, do not decide yet."
+      }
+    }
+  ],
+  "valueSets": {
+    "fictional-vs/veltry-step@1": {"expansion": [{"system": "fictional-cs", "code": "veltry-step"}], "coveredSystems": ["fictional-cs"]},
+    "fictional-vs/reading-check-done@1": {"expansion": [{"system": "fictional-cs", "code": "reading-check-done"}], "coveredSystems": ["fictional-cs"]},
+    "fictional-vs/paper-rash@1": {"expansion": [{"system": "fictional-cs", "code": "paper-rash"}], "coveredSystems": ["fictional-cs"]}
+  },
+  "applicability": {"id": "applicability", "kind": "Predicate", "expr": {"all": []}, "rationale": "The fictional plan states no further scope."},
+  "nodes": [
+    {
+      "id": "q.veltry-step",
+      "kind": "EvidenceQuery",
+      "subject": "patient",
+      "output": "Evidence<Boolean>",
+      "contract": {
+        "retrieve": {"type": "demo-model/DemoAssessment@0.1", "sources": ["clinic-chart", "patient-diary", "s-assess"], "valueSet": "fictional-vs/veltry-step@1"},
+        "corrections": {"authority": "demo-policy/same-source-amend@1"},
+        "admissible": {
+          "episode": {"eq": [{"field": ["c", "episode"]}, {"ref": "ctx.episode"}]},
+          "encounter": {"eq": [{"field": ["c", "encounter"]}, {"ref": "ctx.encounter"}]},
+          "assertionKind": {"in": ["ClinicianDocumented", "PatientReport"]}
+        },
+        "policy": "explicit-assertion-v0",
+        "establishes": {"eq": [{"field": ["c", "assertion"]}, {"enum": "AssertionValue.Affirmed"}]},
+        "refutes": {"eq": [{"field": ["c", "assertion"]}, {"enum": "AssertionValue.Denied"}]},
+        "obligations": [{"disjoint": ["establishes", "refutes"]}]
+      },
+      "assessment": {
+        "prompt": "Does the patient have veltry step today?",
+        "answerType": "ReportedAssertion",
+        "answers": {"affirmed": {"enum": "AssertionValue.Affirmed"}, "denied": {"enum": "AssertionValue.Denied"}}
+      }
+    },
+    {
+      "id": "q.reading-check",
+      "kind": "EvidenceQuery",
+      "subject": "patient",
+      "output": "Evidence<Boolean>",
+      "contract": {
+        "retrieve": {"type": "demo-model/DemoAssessment@0.1", "sources": ["clinic-chart"], "valueSet": "fictional-vs/reading-check-done@1"},
+        "corrections": {"authority": "demo-policy/same-source-amend@1"},
+        "admissible": {
+          "episode": {"eq": [{"field": ["c", "episode"]}, {"ref": "ctx.episode"}]},
+          "encounter": {"eq": [{"field": ["c", "encounter"]}, {"ref": "ctx.encounter"}]},
+          "assertionKind": {"in": ["ClinicianDocumented"]}
+        },
+        "policy": "explicit-assertion-v0",
+        "establishes": {"eq": [{"field": ["c", "assertion"]}, {"enum": "AssertionValue.Affirmed"}]},
+        "refutes": {"eq": [{"field": ["c", "assertion"]}, {"enum": "AssertionValue.Denied"}]},
+        "obligations": [{"disjoint": ["establishes", "refutes"]}]
+      }
+    },
+    {
+      "id": "q.paper-rash",
+      "kind": "EvidenceQuery",
+      "subject": "patient",
+      "output": "Evidence<Boolean>",
+      "contract": {
+        "retrieve": {"type": "demo-model/DemoAssessment@0.1", "sources": ["clinic-chart"], "valueSet": "fictional-vs/paper-rash@1"},
+        "corrections": {"authority": "demo-policy/same-source-amend@1"},
+        "admissible": {
+          "episode": {"eq": [{"field": ["c", "episode"]}, {"ref": "ctx.episode"}]},
+          "encounter": {"anyInEpisode": true},
+          "assertionKind": {"in": ["ClinicianDocumented"]}
+        },
+        "policy": "explicit-assertion-v0",
+        "establishes": {"eq": [{"field": ["c", "assertion"]}, {"enum": "AssertionValue.Affirmed"}]},
+        "refutes": {"eq": [{"field": ["c", "assertion"]}, {"enum": "AssertionValue.Denied"}]},
+        "obligations": [{"disjoint": ["establishes", "refutes"]}]
+      }
+    },
+    {"id": "p.veltry-step", "kind": "Predicate", "expr": {"evidenceValue": {"ref": "q.veltry-step"}}},
+    {"id": "p.reading-check", "kind": "Predicate", "expr": {"evidenceValue": {"ref": "q.reading-check"}}},
+    {"id": "p.paper-rash", "kind": "Predicate", "expr": {"evidenceValue": {"ref": "q.paper-rash"}}},
+    {
+      "id": "f.veltry-step",
+      "kind": "Finding",
+      "status": {"all": [{"ref": "applicability"}, {"ref": "p.veltry-step"}]},
+      "label": "Veltry step (fictional)"
+    },
+    {
+      "id": "r.walking-leaflet",
+      "kind": "Recommendation",
+      "action": {"kind": "Education", "text": "Give the Veltry walking leaflet", "cites": ["src.leaflet"]},
+      "indication": {"ref": "p.veltry-step"},
+      "prerequisites": [{"ref": "p.reading-check"}],
+      "exclusions": [{"ref": "p.paper-rash"}],
+      "safety": {"policy": "nonclinical-no-safety-checks@0"},
+      "review": "clinician_required",
+      "cites": ["src.leaflet"]
+    }
+  ]
+}
