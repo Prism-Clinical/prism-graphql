@@ -4409,3 +4409,1648 @@ E378|374|sFlt-1/PlGF
   - a pair that removes an unintended code;
   - a run on invalid input.
 - **Predictions.** Unproven 0. Naturally exclusive at least 27: the 25 from Repair 1 plus ASSOCIATION and UNITS, with S8b expected to add STATEMENT. The rest are isolated-demonstrated. Faults, sweeps and old denominators stay as in §17.11, with the new faults reported as a separate added set.
+
+### 18.3 Design
+
+The verifier code is the only thing that changed. Records, expectations, ledger and digest are unchanged; §18.9 has the byte comparisons.
+
+**R1. Case-sensitive unit symbols.** Part I gains `UNIT` and `units()`.
+
+- **How units are found.** The pattern is built from the forms listed in the `k1b7a-r2-units` block. It finds a unit in any case, including the micro sign `µ` standing in for `μ`, and returns the symbol exactly as written.
+- **`find`.** It still matches prose case-insensitively, at word boundaries. It accepts a match only when the unit symbols in the matched span equal those in the phrase, character for character. The same `find` serves:
+  - condition meaning (QUANTITY, RESIDUE);
+  - inventory grounding (INVENTORY);
+  - the new statement associations.
+- **`tokens`** keeps the case of any token that holds a unit symbol and lowercases everything else. WORDING, OMITTED and the copied-error sweep therefore see `Mg` ≠ `mg` but `Hypertension` = `hypertension`.
+- **Wording table.** None of the 75 reviewed wording rows needed a change. Their unit tokens are already in source case.
+- **What is not normalized.** No units are converted, and no Unicode normalization is applied. `kg/m²` is not equated with `kg/m2`, nor `/μL` with `/µL`.
+- **New check UNITS.** It recomputes every unit occurrence in lines 1–382 of the pinned source and compares it with the frozen inventory. That keeps the unit list itself source-derived.
+- **Hash protection.** The source hash, the §17.2 hash and the new §18.2 hash (`FROZEN2`) are separate checks. Each exits 2 on its own.
+
+**R2. Statement associations.** `association(items, text)` walks the ordered chain of a `k1b7a-r2-statements` row through a statement.
+
+- **The rule.** Each owner must follow the previous item. Its value must follow the owner with no digit in between, so the value is the first quantity after its owner. Comparators and units are part of the value phrase.
+- **What it fails on.** It fails when the statement swaps thresholds between measurements or swaps the measurement words. It also fails on swapped comparators, exchanged values between anchors, a moved or omitted unit, or a change of owner. A correct number elsewhere in the statement cannot satisfy it.
+- **New check ASSOCIATION.** Every row must hold in its statement, and every statement with a digit must have a row.
+- **Grounding.** The same chain must hold in the cited source lines (INVENTORY). So the rows are source-derived and not copied from the records.
+- **Relation to the conditions.** The structured conditions are not used to build the rows. They stay a separate check.
+
+**R3. Isolated pairs.** The Repair 1 weakening control is still present. It shows a code disappearing, and its output is now labelled as the Repair 1 rule. Section III.4 is added.
+
+- **Choosing the fault.** For each code in the inventory, the harness picks the aimed fault with the fewest other detecting codes. The inventory is generated from the verifier's own `fail()`/`diff()` calls and must equal the set of codes with faults. Call the other detecting codes O.
+- **The pair.** The harness writes two disposable copies of the file. Each differs from the delivered verifier only on the `OFF =` line:
+  - copy 1 sets `OFF = O`;
+  - copy 2 sets `OFF = O ∪ {code}`.
+- **Running it.** Each copy runs as its own process with `--faults --isolate FID` on the same input paths. It prints its own OFF set, the SHA-256 of its inputs, its clean result and the fault's result.
+- **What a disabled code does.** It still runs its assertion, but its `fail()` records nothing. The control is not a filter applied to a finished message list.
+- **What `judge` accepts.** Only:
+  - both copies differ from the delivered file at most on the OFF line, and copy 2 does differ;
+  - both processes exit 0 with exactly one result;
+  - both report the same input hash as the delivered run;
+  - the OFF sets are exactly O and O ∪ {code};
+  - both clean runs report nothing;
+  - copy 1 reports exactly `[code]` and copy 2 nothing;
+  - the delivered verifier, with OFF empty, reports the code for the same fault.
+- **What never counts as detection.** Exit 2, a crash, a missing result or a different input.
+- **Harness self-controls.** Each must be rejected:
+  - a target left enabled, by reported OFF set and by a real run;
+  - an unintended code removed as well;
+  - invalid input;
+  - another line of the verifier changed. In that copy, `fail()` records nothing, so only the one-line rule rejects it.
+- **The delivered verifier** keeps `OFF = set()` and every overlap. Nothing in it is suppressed.
+
+### 18.4 Unit coverage (R1)
+
+| Item | Count |
+|---|---|
+| Unit forms in lines 1–382 (source inventory) | 9: `mmHg`, `mg`, `mg/dL`, `mL`, `/μL`, `IU/L`, `U/L`, `kg/m²`, `MoM` |
+| Source occurrences in the inventory | 32 occurrences on 26 lines: 11 `mmHg`, 4 `mg`, 4 `mg/dL`, 1 `mL`, 6 `/μL`, 3 `IU/L`, 1 `U/L`, 1 `kg/m²`, 1 `MoM` |
+| Conditions with a unit / occurrences | 27 / 35 (`mmHg` 22, `mg/dL` 4, `/μL` 3, `mg` 2, `kg/m²` 2, `mL` 1, `IU/L` 1) |
+| Statements with a unit / occurrences | 12 / 28 (`mmHg` 10, `mg` 7, `mg/dL` 4, `/μL` 3, `mL` 1, `IU/L` 1, `U/L` 1, `kg/m²` 1) |
+| Unit-case sweep, conditions (each occurrence in each other case: upper, lower, swapped, first letter swapped, micro sign) | 129/129 caught |
+| Unit-case sweep, statements (association or reviewed wording changes) | 91/91 caught |
+| Named unit controls (U1–U14, U18) | 15/15 caught |
+| Negative controls (U15–U17) | 3/3 pass |
+| Unsupported normalizations | none. No unit conversion, no Unicode or superscript folding. `MoM` (line 365) is in excluded background and has no record |
+
+### 18.5 Statement association coverage (R2)
+
+- **Coverage.** There are 38 rows, one per statement with a digit (38/38), with 74 items: 72 owner–value pairs and 2 single phrases (`sFlt-1/PlGF`). 26 values carry a unit.
+- **Grounding.** All 38 rows hold in their cited source lines, and all 38 hold in the submitted statements.
+- **Value-exchange sweep.** Every two different values of one statement were exchanged, with owners and words left in place: 114/114 caught.
+- **The reviewer's cases.**
+  - R108 (E49): ≥90 systolic / ≥140 diastolic exits 3 with ASSOCIATION `'≥140 mmHg' is not the first quantity after 'systolic BP'`.
+  - R109 (E50a): exits 3 with ASSOCIATION.
+- **Analogous controls.** A1–A9 and U9–U12 are all caught. A7 is a labelled synthetic fixture, because no statement in lines 1–382 states both a dose and a duration.
+- **Ambiguities.** Slash values stay whole, so no open ambiguity gains a preferred reading.
+- **What is source-derived and what is reviewed.**
+  - Source-derived, and checked against the pinned source by the verifier: the unit inventory, and the owner and value phrases of each row.
+  - Reviewed wording controls: the choice of chain items, for example `no thrombocytopenia (platelets` as the owner so that a change of owner is seen, and the predicted codes in §18.2.
+
+### 18.6 Results against the committed predictions
+
+All 25 added faults were caught by their intended code with `changed=true`, and the 3 negative controls passed. Codes from the full verifier:
+
+| Id | Predicted | Observed | Deviation |
+|---|---|---|---|
+| U1, U2, U5, U6, U7 | QUANTITY | QUANTITY | — |
+| U3, U9, U12 | ASSOCIATION, WORDING | same | — |
+| U4 | QUANTITY, RESIDUE | same | — |
+| U8 | QUANTITY | QUANTITY, RESIDUE | the micro-sign word is left over after the missing quantity part, and its lowercase form differs from the part's, so RESIDUE also reports it |
+| U10 | ASSOCIATION, WORDING | + STATEMENT | the reviewed statement check for E332 keeps `81 mg` |
+| U11, A1, A2, A3, A6, A7, A8, A9 | ASSOCIATION | ASSOCIATION | — |
+| U13 | QUANTITY | + CONCEPT | `sub` replaced both `mmHg` in the condition text, including the source pointer `(of '≥140/90 mmHg')`. That pointer is a `g` part reported as CONCEPT |
+| U14 | INVENTORY, OMITTED | same | — |
+| U18 | UNITS | same | — |
+| A4 | ASSOCIATION, STATED, WORDING | same | — |
+| A5 | ASSOCIATION, STATED | + WORDING | `>12` becomes `>20`, a new token |
+| S8b | STATEMENT | STATEMENT | — (STATEMENT is now naturally exclusive) |
+| U15, U16, U17 | pass | pass, checker accepts | — |
+
+The four deviations add codes; none loses the intended code. The reviewer's reproductions with the repaired verifier, one field changed per copy:
+
+| Id | Before (§17.16) | After (§18.10) |
+|---|---|---|
+| R1a R117 c6 `Mg` | exit 0 | exit 3 QUANTITY |
+| R1b R120 c18 `ML` | exit 0 | exit 3 QUANTITY |
+| R1c R153 statement `Mg` | exit 0 | exit 3 ASSOCIATION, WORDING |
+| R1-ctl `g` | exit 3 QUANTITY, RESIDUE | exit 3 QUANTITY, RESIDUE |
+| R2a R108 statement 140↔90 | exit 0 | exit 3 ASSOCIATION |
+| R2b R109 statement 160↔110 | exit 0 | exit 3 ASSOCIATION |
+| R3 V8, delivered verifier | exit 3 NUMBER, QUANTITY, RESIDUE | unchanged (overlap retained). Isolated pair below: NUMBER on → `[NUMBER]`, off → passes |
+
+### 18.7 Isolated pairs (R3)
+
+- **Setup.** The code inventory is generated from the final verifier's `fail()`/`diff()` calls. It has 45 codes, the 43 of Repair 1 plus ASSOCIATION and UNITS, and it equals the set of codes with faults.
+- **Reading the table.** "Exit 0" in the on/off columns means the isolated process delivered a result; the codes show the outcome. "Restored full" is the delivered verifier (`OFF = set()`) on the same fault.
+- **Overlap reporting.** Full-run overlap is reported separately in the "Other detecting codes" column.
+
+| Code | Fault | Expected | Full-verifier detection | Other detecting codes | Isolation method | Isolated clean | Target on | Target off | Restored full |
+|---|---|---|---|---|---|---|---|---|---|
+| AMBIGUITY | N11 slash reading chosen | AMBIGUITY fails | AMBIGUITY/LOGIC/TRUTH | LOGIC/TRUTH | others masked in both runs | pass | AMBIGUITY (exit 0) | passes (exit 0) | AMBIGUITY/LOGIC/TRUTH (ok) |
+| ASSOCIATION | U11 unit moved to another quantity: E159 statement IU/L and U/L exchanged | ASSOCIATION fails | ASSOCIATION | — | naturally exclusive | pass | ASSOCIATION (exit 0) | passes (exit 0) | ASSOCIATION (ok) |
+| BOUND | S13 record beyond the ID block | BOUND fails | BOUND | — | naturally exclusive | pass | BOUND (exit 0) | passes (exit 0) | BOUND (ok) |
+| CLASSIFY | P10 necessary condition made sufficient (dipstick) | CLASSIFY fails | CLASSIFY/CONDITION/PATTERN | CONDITION/PATTERN | others masked in both runs | pass | CLASSIFY (exit 0) | passes (exit 0) | CLASSIFY/CONDITION/PATTERN (ok) |
+| CONCEPT | P6 concept replaced: liver to renal | CONCEPT fails | CONCEPT/RESIDUE | RESIDUE | others masked in both runs | pass | CONCEPT (exit 0) | passes (exit 0) | CONCEPT/RESIDUE (ok) |
+| CONDITION | S3 wrong condition line | CONDITION fails | CONDITION | — | naturally exclusive | pass | CONDITION (exit 0) | passes (exit 0) | CONDITION (ok) |
+| COVER | S17 coverage reason changed | COVER fails | COVER | — | naturally exclusive | pass | COVER (exit 0) | passes (exit 0) | COVER (ok) |
+| COVERAGE | C1 only the positive case of E356 left | COVERAGE fails | COVERAGE | — | naturally exclusive | pass | COVERAGE (exit 0) | passes (exit 0) | COVERAGE (ok) |
+| CROSSPART | G10 relation to a later part | CROSSPART fails | CROSSPART | — | naturally exclusive | pass | CROSSPART (exit 0) | passes (exit 0) | CROSSPART (ok) |
+| CUE | C8 cue disposition of line 15 removed | CUE fails | CUE | — | naturally exclusive | pass | CUE (exit 0) | passes (exit 0) | CUE (ok) |
+| CUESOURCE | S14 cue source moved | CUESOURCE fails | CUESOURCE | — | naturally exclusive | pass | CUESOURCE (exit 0) | passes (exit 0) | CUESOURCE (ok) |
+| DECLARED | L5 undeclared earlier-part change | DECLARED fails | DECLARED | — | naturally exclusive | pass | DECLARED (exit 0) | passes (exit 0) | DECLARED (ok) |
+| DIRECTIVE | D5 excluded line hides a directive | DIRECTIVE fails | COVER/CUE/DIRECTIVE/ELIGIBLE/LEDGER/LOCATE/PATTERN/RELATION | COVER/CUE/ELIGIBLE/LEDGER/LOCATE/PATTERN/RELATION | others masked in both runs | pass | DIRECTIVE (exit 0) | passes (exit 0) | COVER/CUE/DIRECTIVE/ELIGIBLE/LEDGER/LOCATE/PATTERN/RELATION (ok) |
+| ELIGIBLE | R1 background promoted: PAPP-A association | ELIGIBLE fails | COVER/ELIGIBLE/EXTRA | COVER/EXTRA | others masked in both runs | pass | ELIGIBLE (exit 0) | passes (exit 0) | COVER/ELIGIBLE/EXTRA (ok) |
+| EXCERPT | S2 wrong record excerpt | EXCERPT fails | EXCERPT/WORDING | WORDING | others masked in both runs | pass | EXCERPT (exit 0) | passes (exit 0) | EXCERPT/WORDING (ok) |
+| EXISTENCE | S18 invented unconditional reading | EXISTENCE fails | AMBIGUITY/EXISTENCE/LOGIC/TRUTH | AMBIGUITY/LOGIC/TRUTH | others masked in both runs | pass | EXISTENCE (exit 0) | passes (exit 0) | AMBIGUITY/EXISTENCE/LOGIC/TRUTH (ok) |
+| EXTRA | S1 extra record | EXTRA fails | EXTRA | — | naturally exclusive | pass | EXTRA (exit 0) | passes (exit 0) | EXTRA (ok) |
+| GROUP | G9 group membership changed | GROUP fails | GROUP | — | naturally exclusive | pass | GROUP (exit 0) | passes (exit 0) | GROUP (ok) |
+| INTERPRETATION | S20 interpretation labelled explicit | INTERPRETATION fails | INTERPRETATION | — | naturally exclusive | pass | INTERPRETATION (exit 0) | passes (exit 0) | INTERPRETATION (ok) |
+| INVENTORY | C7 inventory part not in the source | INVENTORY fails | INVENTORY | — | naturally exclusive | pass | INVENTORY (exit 0) | passes (exit 0) | INVENTORY (ok) |
+| LEDGER | L1 ledger row dropped | LEDGER fails | LEDGER | — | naturally exclusive | pass | LEDGER (exit 0) | passes (exit 0) | LEDGER (ok) |
+| LOCATE | R7 separately stated restriction removed | LOCATE fails | CUE/ELIGIBLE/GROUP/LOCATE | CUE/ELIGIBLE/GROUP | others masked in both runs | pass | LOCATE (exit 0) | passes (exit 0) | CUE/ELIGIBLE/GROUP/LOCATE (ok) |
+| LOGIC | N1 inner question collapsed: bleeding disorders together lost | LOGIC fails | LOGIC/READTEXT/TRUTH | READTEXT/TRUTH | others masked in both runs | pass | LOGIC (exit 0) | passes (exit 0) | LOGIC/READTEXT/TRUTH (ok) |
+| MAP | S16 cited range shortened | MAP fails | CUE/ELIGIBLE/EXTRA/LEDGER/LOCATE/MAP/PATTERN/RELATION | CUE/ELIGIBLE/EXTRA/LEDGER/LOCATE/PATTERN/RELATION | others masked in both runs | pass | MAP (exit 0) | passes (exit 0) | CUE/ELIGIBLE/EXTRA/LEDGER/LOCATE/MAP/PATTERN/RELATION (ok) |
+| MODALITY | D3 embedded action's modality weakened | MODALITY fails | MODALITY | — | naturally exclusive | pass | MODALITY (exit 0) | passes (exit 0) | MODALITY (ok) |
+| NUMBER | V8 reviewer control: ≥3 to >3 | NUMBER fails | NUMBER/QUANTITY/RESIDUE | QUANTITY/RESIDUE | others masked in both runs | pass | NUMBER (exit 0) | passes (exit 0) | NUMBER/QUANTITY/RESIDUE (ok) |
+| OMISSION | S19 invented omission | OMISSION fails | MODALITY/OMISSION/PATTERN | MODALITY/PATTERN | others masked in both runs | pass | OMISSION (exit 0) | passes (exit 0) | MODALITY/OMISSION/PATTERN (ok) |
+| OMITTED | C10 omission copied into the expectations: 'active' dropped from record and inventory | OMITTED fails | OMITTED | — | naturally exclusive | pass | OMITTED (exit 0) | passes (exit 0) | OMITTED (ok) |
+| PATTERN | G7 same count: repeated-assessment member replaced | PATTERN fails | PATTERN | — | naturally exclusive | pass | PATTERN (exit 0) | passes (exit 0) | PATTERN (ok) |
+| QUALIFIER | P1 qualifier dropped: subcapsular | QUALIFIER fails | QUALIFIER | — | naturally exclusive | pass | QUALIFIER (exit 0) | passes (exit 0) | QUALIFIER (ok) |
+| QUANTITY | Q6 unit mg/dL dropped | QUANTITY fails | QUANTITY | — | naturally exclusive | pass | QUANTITY (exit 0) | passes (exit 0) | QUANTITY (ok) |
+| READINGPATTERN | G11 reading-dependent pattern made certain | READINGPATTERN fails | PATTERN/READINGPATTERN | PATTERN | others masked in both runs | pass | READINGPATTERN (exit 0) | passes (exit 0) | PATTERN/READINGPATTERN (ok) |
+| READTEXT | N10 labels of two readings exchanged | READTEXT fails | READTEXT | — | naturally exclusive | pass | READTEXT (exit 0) | passes (exit 0) | READTEXT (ok) |
+| RELATION | G1 relation dropped | RELATION fails | RELATION | — | naturally exclusive | pass | RELATION (exit 0) | passes (exit 0) | RELATION (ok) |
+| RESIDUE | P4 'not' inserted before a finding | RESIDUE fails | RESIDUE | — | naturally exclusive | pass | RESIDUE (exit 0) | passes (exit 0) | RESIDUE (ok) |
+| SECTION | S15 section changed | SECTION fails | SECTION | — | naturally exclusive | pass | SECTION (exit 0) | passes (exit 0) | SECTION (ok) |
+| SEQUENCE | S11 steps 2 and 5 swapped | SEQUENCE fails | SEQUENCE/STATEMENT/WORDING | STATEMENT/WORDING | others masked in both runs | pass | SEQUENCE (exit 0) | passes (exit 0) | SEQUENCE/STATEMENT/WORDING (ok) |
+| SIGN | P8 exclusion made an indication | SIGN fails | CONDITION/LOGIC/PATTERN/SIGN/TRUTH | CONDITION/LOGIC/PATTERN/TRUTH | others masked in both runs | pass | SIGN (exit 0) | passes (exit 0) | CONDITION/LOGIC/PATTERN/SIGN/TRUTH (ok) |
+| STATED | S6 dose 81 mg to 100 mg | STATED fails | ASSOCIATION/STATED/STATEMENT/WORDING | ASSOCIATION/STATEMENT/WORDING | others masked in both runs | pass | STATED (exit 0) | passes (exit 0) | ASSOCIATION/STATED/STATEMENT/WORDING (ok) |
+| STATEMENT | S8b same multiset: E248 qualifies for to for qualifies | STATEMENT fails | STATEMENT | — | naturally exclusive | pass | STATEMENT (exit 0) | passes (exit 0) | STATEMENT (ok) |
+| TIME | T2 time anchor postpartum dropped | TIME fails | TIME | — | naturally exclusive | pass | TIME (exit 0) | passes (exit 0) | TIME (ok) |
+| TIMING | T8 action interval changed | TIMING fails | TIMING | — | naturally exclusive | pass | TIMING (exit 0) | passes (exit 0) | TIMING (ok) |
+| TRUTH | N3 outer readings kept, inner connective changed | TRUTH fails | LOGIC/TRUTH | LOGIC | others masked in both runs | pass | TRUTH (exit 0) | passes (exit 0) | LOGIC/TRUTH (ok) |
+| UNITS | U18 unit inventory loses one IU/L occurrence | UNITS fails | UNITS | — | naturally exclusive | pass | UNITS (exit 0) | passes (exit 0) | UNITS (ok) |
+| WORDING | D2 invented monitoring frequency | WORDING fails | WORDING | — | naturally exclusive | pass | WORDING (exit 0) | passes (exit 0) | WORDING (ok) |
+
+| Totals | Count |
+|---|---|
+| Naturally exclusive (an aimed fault only this code detects; pair = plain weakening) | 28 |
+| Isolated-demonstrated (others masked identically in both runs) | 17 |
+| Unproven | 0 |
+| Total | 45 |
+
+- **Codes newly naturally exclusive.** STATEMENT now has one, S8b, from a same-multiset reorder, alongside the two new codes ASSOCIATION and UNITS.
+- **Codes without a naturally exclusive fault.** These 17 are isolated-demonstrated: AMBIGUITY, CLASSIFY, CONCEPT, DIRECTIVE, ELIGIBLE, EXCERPT, EXISTENCE, LOCATE, LOGIC, MAP, NUMBER, OMISSION, READINGPATTERN, SEQUENCE, SIGN, STATED and TRUTH.
+  - No checker-admissible mutation was found that violates them alone. Every such change of a record also breaks another stated property. For example, a changed comparator changes both the boundary truth (NUMBER) and the typed quantity text (QUANTITY).
+  - This is a finding of the search, not a proof that no isolating mutation exists.
+  - This matches the 18 overlapping codes listed in the Repair 1 output, less STATEMENT.
+
+**Harness self-controls.** All were run on AMBIGUITY, N11, with O = LOGIC/TRUTH, and all were rejected:
+
+| Self-control | How it is constructed | Result |
+|---|---|---|
+| Target left enabled (reported OFF set doctored) | target-on result relabelled as target-off | rejected |
+| Target left enabled, real run | copy with `OFF = O` used as the off run | rejected |
+| An unintended code removed as well | `OFF = O ∪ {AMBIGUITY, other}` | rejected |
+| Invalid input | target-off copy run on a missing records file (exit 2) | rejected |
+| Another line of the verifier changed | target-off copy whose `fail()` records nothing | rejected by the one-line rule |
+
+**Negative control of the whole harness.** In a disposable copy, the NUMBER assertion appends its finding directly instead of going through `fail()`, so OFF cannot disable it.
+
+- The isolation reports `ISOLATION INVENTORY MISMATCH`, and NUMBER is `NOT DEMONSTRATED`: on `[NUMBER]`, off still `[NUMBER]`.
+- The totals become 28 + 16 + 1 unproven, and the run exits 4.
+
+### 18.8 Regression and exit codes
+
+**Original set (Repair 1 denominators, not revised).** The output is identical to §17.16 for the counts and sweeps below.
+
+| Count | Result |
+|---|---|
+| Records | 85 |
+| Conditions | 228 |
+| Groups | 14 |
+| Relations | 80 |
+| Ambiguities | 27 |
+| Ledger rows | 31 |
+| Expressions | 63 |
+| Readings | 125 |
+| Distinct cases | 401 |
+| Isolating targets | 1,147/1,147 |
+| Expected values | 2,479 |
+| Logic sweep | 3,314/3,314 |
+| Text sweep | 1,964/1,964 |
+| Copied-error sweep | unchanged: 34 would pass, disclosed in §17.11 |
+| Repair 1 faults | 109/109 caught |
+| Repair 1 weakening rule | 45 codes, 0 problems |
+
+The only change to an old fault's full code set: S6 (dose 81 → 100 mg) now also reports ASSOCIATION.
+
+**Added set (Repair 2).**
+
+| Control | Result |
+|---|---|
+| Added faults | 25/25 |
+| Negative controls | 3/3 pass |
+| Unit-case sweeps | 129/129 and 91/91 |
+| Value-exchange sweep | 114/114 |
+| Isolated pairs | 45/45, 0 unproven |
+| Harness self-controls | 5/5 rejected |
+
+Fault kinds over both sets:
+
+| Kind | Count |
+|---|---|
+| Semantic, checker accepts | 110 |
+| Also reported by the checker | 4 |
+| Ledger | 5 |
+| Expectation removed | 10 |
+| Fixture | 2 |
+| Copied into both records and expectations | 3 |
+
+**Modes.** `python3 -I` and `python3 -I -O`, both with `--faults`, give byte-identical output and exit 0.
+
+**Exit-code controls (repaired verifier):**
+
+| Control | Exit | Last line |
+|---|---|---|
+| Clean records | 0 | RESULT: PASS (semantic baseline …) |
+| Missing records file | 2 | INVALID INPUT: FileNotFoundError … |
+| Unparsable records | 2 | INVALID INPUT: JSONDecodeError … |
+| §18.2 block changed (one `IU/L` occurrence removed) | 2 | INVALID INPUT: the repair 2 expectations were changed |
+| Baseline fails (U1 applied to the records) | 3 | RESULT: BASELINE FAILED |
+| Fault control fails (copy with `OFF = {"UNITS"}`) | 4 | RESULT: FAULT CONTROL FAILED |
+| Isolation fails (NUMBER bypasses `fail()`) | 4 | RESULT: WEAKENING CONTROL FAILED |
+
+**What the counts measure.**
+
+- The counts measure agreement between the records and expectations that were written independently from the source and committed first.
+- A shared misreading in both would pass. The copied-error sweeps (34 disclosed survivors) and U14/C9/C10 show where such a copy is still caught.
+- Mutation sensitivity is shown for the operators listed. Universal semantic correctness is not claimed.
+- Lexical association proves that each stated value sits next to its owner in source order. It does not prove that the sentence means what the source means.
+
+### 18.9 Validation, scope and immutability
+
+Pre-claim `abe03be04559e3dfd1919ce99048216ef719ab98`, claim `aba87ac`, Repair 2 expectations `d8845a4`. The submission commit is the one that adds this paragraph. Every result below was produced on a commit object with the same tree before submission, and was rechecked afterwards.
+
+**Extracting the current verifier.** Run from the repository root. The guard rejects an empty file, the Repair 1 verifier, and a duplicated or missing fence:
+
+```text
+A=docs/superpowers/records/pathway-language/composition/artifacts/K1b/K1b.7a.md
+test "$(grep -c '^```python k1b7a-verify-r2$' $A)" = 1 || echo "WRONG ARTIFACT"
+awk '/^```python k1b7a-verify-r2$/{f=1;next} /^```$/{f=0} f' $A > k1b7a_r2.py
+test -s k1b7a_r2.py && head -1 k1b7a_r2.py | grep -q '^# K1b.7a repair 2 ' || echo "WRONG EXTRACTION"
+python3 -I k1b7a_r2.py docs/superpowers/records/pathway-language/composition --faults
+python3 -I -O k1b7a_r2.py docs/superpowers/records/pathway-language/composition --faults
+```
+
+Reproductions run from the extracted verifier:
+
+- **R1 and R2 cases.** Each changes one field of a copy of the records, then runs `python3 -I k1b7a_r2.py K --records COPY.json`.
+- **Isolated pairs.** `--faults` runs them all. A single fault is reported with `--faults --fault-ids ID`.
+
+| Check | Result |
+|---|---|
+| `check-records.py --corpus-hashes` | pass: 10/10 hashes, method lock unchanged |
+| `check-records.py --self-test` | 180/180 controls |
+| Seven accepted record files, unchanged checker | 7/7 pass (0 problems) |
+| `check-batches.py` | 0 errors |
+| `check-batches.py --partial K1b.7a` | extent 1–382 of 1,678; the only checker diagnostic is the permitted E-COVER; partial 0 errors (not a full checker pass) |
+| `check-batches.py --digest K1b.7a` | `db3a7cae61552c7985c3bc1989be86fa24b9d6aff673d1f18c76c13814a57f0e` (unchanged) |
+| `check-batches.py --scope K1b.7a abe03be… <submission>` | 2 files changed, 0 errors |
+| `check-batches.py --next` | `review K1b.7a` |
+| `check-pack.py` | 0 errors |
+| `check-protected.js` | 450 protected files, 0 problems |
+| `ppl-whitespace.sh` | pass |
+| `git diff --check abe03be… <submission>` | clean |
+| `semantic-controls.py` (K1a) | pass |
+| Clean export (`git archive` of the submission tree), verifier extracted with the commands above | fence found once, extraction non-empty, starts with the Repair 2 header, byte-identical to the built verifier (1,275 lines). `--faults` exit 0 in `-I` and `-I -O` with identical output (280 lines). The §17.16 Repair 1 verifier is extracted unchanged and still passes its baseline on this artifact |
+
+The only diagnostic from `--partial` is the permitted one, quoted verbatim. This is not a full checker pass:
+
+```text
+E-COVER hypertensive-disorders-pregnancy-care-pathway.json.coverage: coverage ends at 382, file has 1678 lines
+```
+
+**Immutability against `f7815a7`.**
+
+| Item | Evidence |
+|---|---|
+| Records JSON (85 records, 228 conditions, 80 relations, 14 groups, 27 ambiguities) | `git diff --quiet f7815a7 <submission> -- artifacts/K1/records`: identical (no record file changed) |
+| Artifact §§1–17 (original expectations `0231b06`, Repair 1 expectations §17.2 `e63f64a`, cross-part ledger, crosswalk §17.6, Repair 1 verifier §17.16) | the artifact at `f7815a7` (324,511 bytes) is a byte prefix of the submitted artifact. Repair 2 only appends §18. The §17.2 hash `3ed7f8be…` and the §16/§17.16 verifiers are unchanged |
+| Review file and review index | `git diff --quiet abe03be… <submission> -- reviews`: unchanged |
+| Region digest | `db3a7cae…` before and after; parts ledger row unchanged |
+| Files changed `abe03be…` → submission | `artifacts/K1b/K1b.7a.md` (append only) and `K1b/TRACKER.md` (K1b.7a row and two dated history entries) |
+
+### 18.10 Verifier (current)
+
+This is the current verifier. Extract it with the §18.9 commands; the fence name `k1b7a-verify-r2` occurs once. The Repair 1 verifier in §17.16 and the original verifier in §16 are kept as history.
+
+```python k1b7a-verify-r2
+# K1b.7a repair 2 semantic verification (hypertensive disorders, lines 1-382, HDP). Needs only the repository.
+# Repair 2 adds case-sensitive unit symbols (R1), statement associations (R2) and isolated weakening pairs (R3) to the repair 1 verifier.
+# usage (from the repository root): python3 -I k1b7a_r2.py K [--faults] [--records PATH] [--artifact PATH] [--source PATH] [--fault-ids ID,...] [--isolate ID]
+#   K = docs/superpowers/records/pathway-language/composition
+# exit: 0 pass | 2 invalid input (missing/unparsable file, wrong source hash, changed expectations) | 3 clean baseline fails | 4 a fault, sweep or weakening control fails
+# Part I is general and names no disease. Part II holds this source's expectations; most are read from the frozen blocks of artifact section 17.2.
+# Records are located by cited lines, excerpt prefix and order, conditions by position; never by the words a check verifies. No assert, no eval.
+import collections, concurrent.futures, copy, hashlib, importlib.util, itertools, json, os, re, subprocess, sys, tempfile
+sys.dont_write_bytecode = True
+OFF = set()  # assertion codes disabled by the weakening controls; empty in the delivered verifier
+def opt(n, d):
+    return sys.argv[sys.argv.index(n) + 1] if n in sys.argv else d
+def die(code, msg):
+    print(msg); sys.exit(code)
+if len(sys.argv) < 2: die(2, "INVALID INPUT: usage: k1b7a_r2.py K [--faults]")
+K = sys.argv[1]
+NAME = "hypertensive-disorders-pregnancy-care-pathway"
+RECORDS = opt("--records", os.path.join(K, "artifacts", "K1", "records", NAME + ".json"))
+ARTIFACT = opt("--artifact", os.path.join(K, "artifacts", "K1b", "K1b.7a.md"))
+SOURCE = opt("--source", os.path.join(K, "..", "corpus", NAME + ".txt"))
+CHECKER = os.path.join(K, "artifacts", "K1", "check-records.py")
+SHA = "43c31b56a4eaddd99e98852d9f7c78a99425ef8e8ad7c405d3ccfff87fdd807e"
+FROZEN = "3ed7f8be16174af6253bcb1a96a626958d0b9e96ccd505357f06cc031dd2a936"  # SHA-256 of the frozen blocks, as committed before the records changed
+BLOCKS = ("eligible", "rejected", "cues", "expressions", "truth", "conditions", "numbers")
+FROZEN2 = "b9495c389bc453853618c6b2024e6be7d9298d12e6487996ebe3d2ed04a7dd84"  # SHA-256 of the repair 2 blocks (artifact section 18.2), committed before the verifier changed
+BLOCKS2 = ("units", "statements")
+END, IDS = 382, 229
+def frozen(art, tag="r1", blocks=BLOCKS):
+    out = {}
+    for b in blocks:
+        m = re.search(rf"^```text k1b7a-{tag}-{b}\n(.*?)\n```$", art, re.S | re.M)
+        if not m: raise ValueError(f"expectation block {b} missing")
+        out[b] = m.group(1)
+    return out
+try:
+    raw = open(SOURCE, "rb").read()
+    if hashlib.sha256(raw).hexdigest() != SHA: die(2, "INVALID INPUT: source hash differs")
+    LINES = [x.rstrip("\r") for x in raw.decode("utf-8-sig").split("\n")]
+    DOC = json.load(open(RECORDS, encoding="utf-8"))
+    if not isinstance(DOC["requirements"], list) or not isinstance(DOC["coverage"], list): raise ValueError("shape")
+    ART = open(ARTIFACT, encoding="utf-8").read()
+    BLOCK = frozen(ART)
+    if hashlib.sha256("\n".join(BLOCK[b] for b in BLOCKS).encode()).hexdigest() != FROZEN: die(2, "INVALID INPUT: the frozen expectations were changed")
+    BLOCK2 = frozen(ART, "r2", BLOCKS2)
+    if hashlib.sha256("\n".join(BLOCK2[b] for b in BLOCKS2).encode()).hexdigest() != FROZEN2: die(2, "INVALID INPUT: the repair 2 expectations were changed")
+    BLOCK.update(BLOCK2)
+    sp = importlib.util.spec_from_file_location("logic_oracle", os.path.join(K, "artifacts", "K1a", "logic_oracle.py"))
+    O = importlib.util.module_from_spec(sp); sp.loader.exec_module(O)
+    if not os.path.isfile(CHECKER): die(2, "INVALID INPUT: checker missing")
+except (OSError, ValueError, KeyError, TypeError) as e:
+    die(2, f"INVALID INPUT: {type(e).__name__}: {e}")
+norm = lambda s: " ".join(s.split())
+W = lambda s: set(s.split())
+
+# ======== Part I. General checking functions (no disease, threshold or record named here) ========
+
+# ---- I.1 Expressions: a template and its open questions give one tree per reading, in product order.
+def rows(text): return [l.split("|") for l in text.split("\n")]
+def flat(t):
+    """(a and (b and c)) and (a and b and c) are the same expression."""
+    if t[0] == "var": return t
+    if t[0] == "not": return ("not", flat(t[1]))
+    out = []
+    for x in map(flat, t[1]): out += x[1] if x[0] == t[0] else [x]
+    return (t[0], out)
+def expressions(text):
+    """name -> (question sizes, trees, phrases each reading's text must contain)"""
+    out = {}
+    for n, t, *qs in rows(text):
+        qs = [[x.split("=", 1) for x in q.split(" / ")] for q in qs]; trees, words = [], []
+        for pick in itertools.product(*qs):
+            v = [x[1] for x in pick]
+            s = f"({v[0]} and {v[1][1:]})" + t[6:].format(*v) if len(v) > 1 and v[1].startswith("+") else t.format(*v)
+            trees.append(flat(O.parse(s))); words.append([x[0] for x in pick])
+        out[n] = ([len(q) for q in qs], trees, words)
+    return out
+
+# ---- I.2 Truth cases: "findings present | value | -x:value +y:value"; a value is one letter, one per reading, or "AB:..." per open question.
+def expand(v, sizes):
+    total = 1
+    for s in sizes: total *= s
+    if len(v) == 1: return v * total
+    if ":" not in v: return v if len(v) == total else None
+    qs, vals = v.split(":"); ix = ["ABCD".index(c) for c in qs]; out = ""
+    for pick in itertools.product(*map(range, sizes)):
+        i = 0
+        for j in ix: i = i * sizes[j] + pick[j]
+        out += vals[i]
+    return out
+def cases(text, exprs):
+    """name -> {findings present: expected value per reading}"""
+    out = {}
+    for n, on, v, *more in rows(text):
+        base = frozenset(on.split()); got = out.setdefault(n, {}); got[base] = expand(v, exprs[n][0])
+        for step in (more[0].split() if more else []):
+            k, w = step[1:].split(":", 1); got[base ^ {k}] = expand(w, exprs[n][0])
+    return out
+def coverage(exprs, table):
+    """Gaps in the truth table. A target is one finding in one reading: two cases must differ in that finding only and in the expected value.
+    Every reading also needs a true and a false case, and every two readings a case that tells them apart."""
+    gaps, targets, met = [], 0, 0
+    for n, (_, trees, _) in exprs.items():
+        cs = table.get(n, {})
+        if not cs: gaps.append(f"{n}: no truth case")
+        for i, t in enumerate(trees):
+            for k in sorted(O.variables(t)):
+                targets += 1
+                if any(s ^ {k} in cs and cs[s][i] != cs[s ^ {k}][i] for s in cs): met += 1
+                else: gaps.append(f"{n} reading {i + 1}: no isolating pair for {k}")
+            for w in "TF":
+                if not any(c[i] == w for c in cs.values()): gaps.append(f"{n} reading {i + 1}: no case expected {w}")
+        for i, j in itertools.combinations(range(len(trees)), 2):
+            if not any(c[i] != c[j] for c in cs.values()): gaps.append(f"{n}: no case separates readings {i + 1} and {j + 1}")
+    return gaps, targets, met
+def signs(t, neg=False):
+    """finding -> the set of signs ('+', '-') it has in the tree"""
+    if t[0] == "var": return {t[1]: {"-" if neg else "+"}}
+    out = {}
+    for x in ([t[1]] if t[0] == "not" else t[1]):
+        for k, v in signs(x, neg != (t[0] == "not")).items(): out.setdefault(k, set()).update(v)
+    return out
+
+# ---- I.3 Condition meaning: every word of a condition is accounted for by a typed part; nothing may be missing, extra or reordered.
+TYPES = {"c": "CONCEPT", "j": "CONCEPT", "g": "CONCEPT", "q": "QUANTITY", "a": "QUANTITY", "t": "TIME", "i": "TIME", "m": "QUALIFIER"}
+def parts(meaning):
+    out = []
+    for p in meaning.split(" ; "):
+        typ, body = p[0], p[2:]; txt, _, src = body.partition("~")
+        m = re.match(r"(\d+):(.*)", src); out.append((typ, txt, int(m.group(1)) if m else None, (m.group(2) if m else src) or txt))
+    return out
+UNIT = re.compile("(?<![A-Za-zμµ/])(?:" + "|".join(sorted(map(re.escape, (l.split("|")[0] for l in BLOCK["units"].split("\n"))), key=len, reverse=True)) + ")(?![A-Za-z/])", re.I)
+def units(s):
+    """unit symbols as written: the pattern finds them in any case (and finds the micro sign for μ), the comparison is exact"""
+    return [m.group(0) for m in UNIT.finditer(s)]
+def find(phrase, text):
+    """prose words match in any case; unit symbols must have the same case (and code points) as the phrase"""
+    left = r"(?<![\w.])" if re.match(r"\w", phrase) else ""; right = r"(?!\w)" if re.search(r"\w$", phrase) else ""; want = units(phrase)
+    return next((m for m in re.finditer(left + re.escape(phrase.lower()) + right, text.lower()) if units(text[m.start():m.end()]) == want), None)
+def values(items, text):
+    """(start, end) of every value of the chain in text, or None when the chain does not hold"""
+    pos, out = 0, []
+    for item in items.split(" ; "):
+        for j, ph in enumerate(item.split(" => ")):
+            m = find(ph, text[pos:])
+            if not m or (j and re.search(r"\d", text[pos:pos + m.start()])): return None
+            if j: out.append((pos + m.start(), pos + m.end()))
+            pos += m.end()
+    return out
+def association(items, text):
+    """None, or why the ordered chain 'owner => value ; ...' does not hold in text: each owner after the previous item,
+    its value after it with no other number in between (so a correct number elsewhere cannot satisfy it)."""
+    pos = 0
+    for item in items.split(" ; "):
+        for j, ph in enumerate(item.split(" => ")):
+            m = find(ph, text[pos:])
+            if not m: return f"'{ph}' does not follow '{text[:pos][-30:]}'"
+            if j and re.search(r"\d", text[pos:pos + m.start()]): return f"'{ph}' is not the first quantity after '{item.split(' => ')[0]}'"
+            pos += m.end()
+    return None
+def meaning(text, expected):
+    """[(code, message)] for one condition text against its typed parts."""
+    out, rest, where, gone = [], text, {}, set()
+    for typ, txt, *_ in sorted(expected, key=lambda p: -len(p[1])):
+        m = find(txt, rest)
+        if not m: out.append((TYPES[typ], f"'{txt}' is not in '{text}'")); gone |= set(txt.lower().split()); continue
+        where.setdefault(txt, []).append(m.start()); rest = rest[:m.start()] + "\0" * (m.end() - m.start()) + rest[m.end():]
+    left = [w for w in rest.replace("\0", " ").split() if w.lower() not in gone]  # what is left of a missing part is reported once, by its own code
+    if left: out.append(("RESIDUE", f"unaccounted words {left} in '{text}'"))
+    if not out:
+        pos = [min(where[txt]) for _, txt, *_ in expected]
+        if pos != sorted(pos): out.append(("RESIDUE", f"the parts of '{text}' are not in the expected order"))
+    return out
+def omitted(excerpt, expected):
+    """Words of the cited excerpt that no part of the inventory claims: an omission copied into the inventory shows up here."""
+    return show(tokens(excerpt) - tokens(" ".join(p[3] for p in expected)))
+def holds(text, value):
+    """Does value lie in the stated range? True/False, 'O' where the words leave the point open, None when no limit is stated."""
+    t = text.replace(",", "").split("(of '")[0]
+    num = r"(\d+(?:\.\d+)?)"
+    for pat, f in ((rf"at least {num} (?:hours|minutes)", lambda x: value >= x), (rf"([≥≤<>])\s*{num}", None), (rf"{num}\+ or greater", lambda x: value >= x), (rf"\bafter {num} weeks", lambda x: "O" if value == x else value > x),
+                   (rf"\bbefore {num} weeks", lambda x: value < x), (rf"\bby {num} weeks", lambda x: value <= x), (rf"\bbeyond {num} weeks", lambda x: value > x), (rf"\bwithin {num} minutes", lambda x: value <= x)):
+        m = re.search(pat, t)
+        if m and f: return f(float(m.group(1)))
+        if m: x = float(m.group(2)); return {"≥": value >= x, "≤": value <= x, "<": value < x, ">": value > x}[m.group(1)]
+    m = re.search(rf"\b{num}-{num} weeks", t)
+    if m: lo, hi = float(m.group(1)), float(m.group(2)); return "O" if value in (lo, hi) else lo < value < hi
+    return None
+
+# ---- I.4 Statements: words added to or dropped from the cited text, as multisets.
+def tokens(s): return collections.Counter(y for y in ((x if UNIT.search(x) else x.lower()) for x in (w.strip(".,;:()\"'“”") for w in s.replace("’", "'").split())) if y and y != "-")
+def wording(statement, source):
+    a, b = tokens(statement), tokens(source); return a - b, b - a
+def show(counter): return " ".join(sorted(counter.elements()))
+
+# ---- I.5 Words that can carry a directive (PROTOCOL section 4 cues, near synonyms, imperative verbs).
+CUEWORD = re.compile(r"\b(must|requir\w*|needs?|mandatory|should|recommend\w*|prefer\w*|first-line|gold standard|ensure|priorit\w+|reserve\w*|may|can|cannot|acceptable|reasonable|allow\w*|consider\w*|appropriate\w*|discourage\w*|avoid|never|not|no|contraindicat\w*|unacceptable|inappropriate|defined|definition|constitutes?|means?|indicat\w*|valid\w*|provides?|determin\w*|override|qualif\w*|sufficient|optimally|proper|standard|only|monitor\w*|obtain|continue|stop\w*|discontinue|initiat\w*|code|confirm\w*|document\w*|counsel\w*|verify|prescribe|take|use|used|treat\w*|complete|identify)\b", re.I)
+
+# ---- I.6 Mutation operators for the sweeps: each yields (operator, changed text).
+UNITS = {"mmHg": "kPa", "mg/dL": "g/L", "/μL": "/mL", "IU/L": "U/mL", "weeks": "days", "hours": "minutes", "minutes": "hours", "kg/m²": "lb/in²", "years": "months", " mg": " g", " mL": " L", "×": "%", "percentile": "decile", "24-hour": "24-minute"}
+SWAPS = {"≥": ">", "≤": "<", "<": "≤", ">": "≥", "at least": "at most", "or greater": "or less", "after": "before", "before": "after", "by": "after", "beyond": "within", "within": "beyond", "in 24": "after 24", "at delivery": "at conception", "postpartum": "of gestation", "since": "until", "onset": "end"}
+ANTONYMS = {"unavailable": "available", "unresponsive": "responsive", "elevated": "normal", "normal": "elevated", "present": "absent", "with": "without", "low": "high", "known": "suspected", "active": "inactive", "recent": "remote", "sudden": "gradual", "severe": "mild", "new": "old",
+            "new-onset": "long-standing", "pre-existing": "new", "previously": "currently", "current": "previous", "prior": "current", "persistent": "transient", "persisting": "resolving", "at rest": "walking", "declines": "accepts", "hospitalized": "ambulatory", "symptomatic": "asymptomatic", "systolic": "diastolic", "diastolic": "systolic", "increase": "decrease", "altered": "unaltered", "pregestational": "gestational", "concurrent": "past", "first": "second"}
+def bump(m): return f"{float(m.group(0)) + 0.1:.1f}" if "." in m.group(0) else f"{int(m.group(0).replace(',', '')) + 1:,}"
+def mutations(text):
+    for m in re.finditer(r"\d[\d,]*(?:\.\d+)?", text): yield "number changed by one step", text[:m.start()] + bump(m) + text[m.end():]
+    for op, table in (("unit replaced", UNITS), ("comparator or time anchor replaced", SWAPS), ("qualifier reversed", ANTONYMS)):
+        for a, b in table.items():
+            for m in re.finditer((r"(?<![\w-])" if a[0].isalnum() else "") + re.escape(a) + (r"(?![\w-])" if a[-1].isalnum() else ""), text): yield op, text[:m.start()] + b + text[m.end():]
+    ws = text.split(" ")
+    for i in range(len(ws)):
+        if len(ws) > 1: yield "word dropped", " ".join(ws[:i] + ws[i + 1:])
+        yield "'not' inserted", " ".join(ws[:i] + ["not"] + ws[i:])
+def tree_mutations(t):
+    """Trees that differ from t by one operator swap, one added or removed negation, or one dropped operand."""
+    if t[0] == "not": yield t[1]
+    else: yield ("not", t)
+    if t[0] in ("and", "or"):
+        yield ("or" if t[0] == "and" else "and", t[1])
+        for i, x in enumerate(t[1]):
+            rest = t[1][:i] + t[1][i + 1:]
+            yield rest[0] if len(rest) == 1 else (t[0], rest)
+            for y in tree_mutations(x): yield (t[0], t[1][:i] + [y] + t[1][i + 1:])
+    if t[0] == "not":
+        for y in tree_mutations(t[1]): yield ("not", y)
+def table(text, word):
+    m = re.search(r"^## [^\n]*" + word + r"[^\n]*\n(.*?)(?=^## |\Z)", text, re.S | re.M)
+    rs = [[c.strip() for c in l.strip().strip("|").split("|")] for l in (m.group(1) if m else "").split("\n") if l.startswith("|")]
+    return rs[2:] if len(rs) >= 2 else None
+
+# ======== Part II. Expectations for this source ========
+
+# ---- II.1 Anchors: name -> first line, last line, excerpt prefix, order among records with that citation, section line, modality, cue
+A = {}
+for row in """
+E13|13|13|- Gestational|0|12|definitional|Terminology
+E14|14|14|- Preeclampsia|0|12|definitional|Terminology
+E15|15|15|- Severe|0|12|definitional|Terminology
+E15b|15|15|Specific clinical|0|12|required|requiring
+E16|16|16|- HELLP|0|12|definitional|Terminology
+E17|17|17|- Eclampsia|0|12|definitional|Terminology
+E18|18|18|- Superimposed|0|12|definitional|Terminology
+E38|38|38|- Appropriately|0|37|required|Requirements
+E39|39|39|- Automated|0|37|required|Requirements
+E40a|40|40|- Mercury|0|37|required|Requirements
+E40b|40|40|- Mercury|1|37|required|Requirements
+E43|43|43|- Patient|0|42|instructed|
+E44|44|44|- Back|0|42|instructed|
+E45|45|45|- No caffeine|0|42|instructed|
+E46a|46|46|Two measurements|0|42|instructed|
+E46b|46|46|severe-range|0|42|permitted|can
+E47|47|47|- Use|0|42|instructed|
+E49|49|49|Hypertension Definition|0|42|definitional|Definition
+E50a|50|50|Severe-range BP|0|42|definitional|Definition
+E50b|50|50|single measurement|0|42|definitional|sufficient
+E60|60|60|Definition|0|59|definitional|Definition
+E63|62|65|Diagnostic Criteria|0|62|definitional|Criteria
+E76|76|76|Definition|0|75|definitional|Definition
+E79|78|83|Diagnostic Criteria|0|78|definitional|Criteria
+E83b|83|83|if persistent|0|78|definitional|reclassified
+E93|93|93|Definition|0|92|definitional|Definition
+E95|95|111|Diagnostic Criteria|0|95|definitional|Criteria
+E113|113|113|If hypertension|0|105|definitional|constitutes
+E121|121|121|Definition|0|120|definitional|Definition
+E123|123|149|Diagnostic Criteria|0|123|definitional|constitutes
+E127|127|127|- Can be|0|125|permitted|Can
+E157|157|157|Definition|0|156|definitional|Definition
+E159|159|162|Diagnostic Criteria|0|159|definitional|Criteria
+E181|181|181|Definition|0|180|definitional|Definition
+E183|183|186|Diagnostic Criteria|0|183|definitional|Criteria
+E199|199|199|Definition|0|198|definitional|Definition
+E201|201|215|Diagnostic Criteria|0|201|definitional|Criteria
+E223|223|223|Also code|0|219|instructed|
+E229|229|229|- Acute fatty|0|225|permitted|consider
+E230|230|230|- Thrombotic|0|225|permitted|consider
+E231|231|231|- Hemolytic|0|225|permitted|consider
+E232|232|232|- Systemic|0|225|permitted|consider
+E233|233|233|- Acute exacerbation|0|225|permitted|consider
+E234|234|234|- Pheochromocytoma|0|225|permitted|consider
+E235|235|235|- Nephrolithiasis|0|225|permitted|consider
+E236|236|236|- Gastroenteritis|0|225|permitted|consider
+E244|244|244|All pregnant|0|242|recommended|should
+E248|248|277|HIGH-RISK FACTORS|0|248|definitional|qualifies
+E280|280|316|MODERATE-RISK FACTORS|0|280|definitional|Classification
+E282|282|283|1.|0|280|definitional|Classification
+E286|286|287|2.|0|280|definitional|Classification
+E291|291|292|3.|0|280|definitional|Classification
+E296|296|297|4.|0|280|definitional|Classification
+E300|300|303|5.|0|280|definitional|Classification
+E306|306|307|6.|0|280|definitional|Classification
+E310|310|311|7.|0|280|definitional|Classification
+E314|314|314|8.|0|280|definitional|Classification
+E317|317|317|- Consider|0|280|permitted|Consider
+E332|332|332|- Dose|0|331|instructed|
+E333a|333|333|Timing to initiate|0|331|instructed|
+E333b|333|333|optimally|0|331|recommended|optimally
+E334a|334|334|Continue until|0|331|instructed|
+E334b|334|334|typically|0|331|instructed|
+E335a|335|335|- Formulation|0|331|permitted|acceptable
+E335b|335|335|- Formulation|1|331|permitted|acceptable
+E336|336|336|- Patient counseling|0|331|instructed|
+E342|342|342|1.|0|341|instructed|
+E343|343|343|2.|0|341|instructed|
+E344|344|344|3.|0|341|instructed|
+E345a|345|345|4.|0|341|instructed|
+E345b|345|345|4.|1|341|instructed|
+E346|346|346|5.|0|341|instructed|
+E347|347|347|6.|0|341|instructed|
+E350|350|352|- Known|0|349|prohibited|Contraindications
+E353|353|353|- Concurrent|0|349|discouraged|relative contraindication
+E356|356|356|Patients with|0|355|permitted|consideration
+E357|357|357|- Patients who|0|355|recommended|should
+E358a|358|358|Non-aspirin|0|355|definitional|are NOT
+E358b|358|358|contraindicated|0|355|prohibited|contraindicated
+E362|362|362|First-Trimester|0|362|discouraged|Not Currently Recommended
+E375|375|375|- FDA-approved|0|374|permitted|FDA-approved
+E378|378|378|- Currently|0|374|descriptive|
+E381a|381|381|First-trimester|0|374|discouraged|not recommended
+E381b|381|381|First-trimester|1|374|discouraged|not recommended
+E381c|381|381|Clinical risk factors|0|374|recommended|standard approach
+""".strip().split("\n"):
+    n, a, b, x, k, s, m, q = row.split("|"); A[n] = (int(a), int(b), x, int(k), int(s), m, q or None)
+
+# ---- II.2 The frozen blocks (section 17.2)
+SPEC = dict(BLOCK)
+# Corrections to the frozen blocks, declared one by one (section 17.10): these inventory rows use the singular of a word the source prints in the plural.
+CORRECTIONS = [x.split("|") for x in """
+E244.pt|c pregnant patient|c pregnant patient~pregnant patients
+E344.q|c patient ;|c patient~patients ;
+E375.sy|; c patient|; c patient~patients
+E378.hos|; c patient|; c patient~patients
+E381a.rs|c setting|c setting~settings
+E381b.rs|c setting|c setting~settings
+""".strip().split("\n")]
+for cid, old, new in CORRECTIONS:
+    L = SPEC["conditions"].split("\n"); hit = [i for i, l in enumerate(L) if l.startswith(cid + "|") and l.count(old) == 1]
+    if len(hit) != 1: die(2, f"INVALID INPUT: correction {cid} does not apply")
+    L[hit[0]] = L[hit[0]].replace(old, new); SPEC["conditions"] = "\n".join(L)
+
+# ---- II.3 Necessary conditions: meeting one never reads as permission. record | findings | oracle class in every reading
+NECESSARY = [x.split("|") for x in """
+E280|n|met
+E280||unmet
+E45||met
+E45|tob|unmet
+E95|S D two w20 dip nq|met
+E95|S D two w20 dip|unmet
+E95|nq|out-of-scope
+E248|hpe|applies
+E356|n|out-of-scope
+E356|j|out-of-scope
+E356|n j|applies
+E317|j|out-of-scope
+""".strip().split("\n")]
+# Action timing: exactly these records, with exactly these words.
+TIMING = dict(x.split("|") for x in """
+E46a|at least 4 hours apart
+E46b|within minutes
+E127|two readings minutes apart
+E244|at the first prenatal visit (ideally 8-12 weeks' gestation)
+E332|once daily
+E333a|After 12 weeks' gestation
+E333b|optimally before 16 weeks
+E334a|until delivery
+E336|at consistent time daily
+E342|by end of first trimester
+E345a|daily
+E345b|daily
+E347|at each prenatal visit
+""".strip().split("\n"))
+# Words each statement must keep and must not contain.
+KEEP = [x.split("|") for x in """
+E15b|intensive monitoring is required|every
+E38|≥80% of upper arm circumference|
+E39|automated devices validated for pregnancy and preeclampsia|mercury
+E40a|equipment: mercury|
+E40b|equipment: aneroid devices calibrated within past 6 months|
+E43|seated after a 10-minute rest|
+E44|back supported, feet flat on floor, arm at heart level|
+E45|no caffeine or tobacco use for 30 minutes prior|
+E46a|two measurements at least 4 hours apart for diagnosis|
+E46b|can be confirmed within minutes|
+E47|phase V (disappearance of sound) for the diastolic|
+E50b|sufficient for treatment initiation|
+E63|not include "white coat hypertension"|
+E63|primary (essential) or secondary|
+E95|only if quantitative methods unavailable|
+E113|WITH severe features|
+E123|any one constitutes|
+E127|can be confirmed with two readings minutes apart to expedite treatment|
+E159|all three required|
+E223|also code the underlying chronic hypertension with the O10.xx series|
+E244|comprehensive risk assessment for preeclampsia|
+E248|qualifies for aspirin prophylaxis|
+E280|≥2 required for aspirin prophylaxis|qualif
+E317|even with this single moderate risk factor alone|
+E332|81 mg once daily|
+E333a|initiate aspirin after 12 weeks|16 weeks
+E333b|optimally before 16 weeks|
+E334a|continue aspirin until delivery|
+E334b|typically stopped|must
+E335a|enteric-coated formulation acceptable|uncoated
+E335b|uncoated formulation acceptable|enteric
+E336|patient counseling|
+E342|complete risk assessment|
+E343|document risk factors|
+E344|counsel qualifying patients on benefits and minimal risks|
+E345a|prescribe aspirin 81 mg daily|
+E345b|recommend over-the-counter aspirin 81 mg daily|
+E346|document aspirin initiation in the medication list and problem list|
+E347|verify compliance|
+E350|contraindicated with|absolute
+E353|relative contraindication|
+E353|therapeutic-dose heparin or warfarin|
+E356|strong consideration|
+E357|discussion documented|
+E358a|not substitutes|
+E358b|non-aspirin nsaids are contraindicated after 20 weeks|
+E362|not currently recommended for routine clinical use|
+E375|short-term prediction|
+E378|currently used for risk stratification in hospitalized patients, not for screening|recommended
+E381a|screening with biomarkers is not recommended outside research settings|
+E381b|screening with uterine artery doppler is not recommended outside research settings|
+E381c|clinical risk factors remain the standard approach|
+""".strip().split("\n")]
+# Statement wording against the cited text: record | words added | words dropped. Reviewed one by one (section 17.9), not predicted.
+WORDS = {n: (a, d) for n, a, d in (x.split("|") for x in """
+E15b|features intensive is monitoring required severe|
+E38|blood equipment measurement pressure|
+E39|blood equipment measurement pressure|bp devices in many preeclampsia underestimate
+E40a|as blood equipment measurement mercury offered pressure sphygmomanometers|
+E40b|aneroid as blood devices equipment measurement offered pressure|
+E43|a measurement technique|
+E44|measurement technique|
+E45|measurement technique|
+E46a|for take|be can confirmed minutes within
+E47|measurement technique the|of
+E50b|a bp for is severe-range|
+E60|chronic hypertension|definition
+E63|chronic hypertension|
+E76|gestational hypertension|definition
+E79|gestational hypertension|
+E83b|gestational hypertension is is postpartum that|if
+E93|features preeclampsia severe without|definition
+E95|features preeclampsia severe without|2889-4 34366-5 blood loinc loinc pressure
+E113||are end-organ features if is manifestations severe since themselves these this
+E121|features preeclampsia severe with|definition
+E123|features|>100,000 abnormalities apart be blood can clinical commonly concerning confirmed criterion decline diagnosis dysfunction dysfunction emergent even expedite hematologic hepatic if is less minutes neurologic or pressure progressive pulmonary radiographic rare readings renal to treatment two used with
+E127|blood pressure severe|
+E157|hellp syndrome|definition
+E159|hellp syndrome|2532-0 loinc
+E181|eclampsia|definition
+E183|eclampsia|
+E199|preeclampsia superimposed|definition
+E201|preeclampsia superimposed|
+E223|for hypertension pre-eclampsia pre-existing the the with|
+E229|alternative consider described diagnosis evaluating hdp suspected the when with|
+E230|alternative consider described diagnosis evaluating hdp suspected the when with|
+E231|alternative consider described diagnosis evaluating hdp suspected the when with|
+E232|alternative consider described diagnosis evaluating hdp suspected the when with|
+E233|alternative consider described diagnosis evaluating hdp suspected the when with|
+E234|alternative consider described diagnosis evaluating hdp suspected the when with|
+E235|alternative consider described diagnosis evaluating hdp suspected the when with|
+E236|alternative consider described diagnosis evaluating hdp suspected the when with|
+E248|including|1 1 15-25% 15-65% 161765003 16356006 2 2 2-3× 3 38341003 4 44054006 46635009 5 55464009 6 69153001 709044004 <34 abruption adverse age and approximately aps associated at chronic ct ct ct ct ct ct ct ct death delivery depending diabetic diagnosis disease disease disorder does especially fetal gestational glomerulonephritis higher-order history hypertensive if in include includes iugr kidney kidney multiple multiples nephropathy of of on or outcome placental polycystic pre-eclampsia preeclampsia pregnancies pregnancy pregnancy preterm prior recurrence risk risk risk severity singleton sle snomed snomed snomed snomed snomed snomed snomed snomed superimposed triplets twins type type weeks with
+E280||1 1.2 1.5-2× 1.9 2 2-3× 2.5 3 3.2 30-34.9 35-39 39156-5 4 5 6 60% 7 8 <5th >10 abruption age and approximately approximately associated at baseline birth black bmi bmi bmi bmi conception decreases delivery doubles dysfunction eclampsia embryo first first-trimester for fresh frozen genetic have higher higher history immune in includes income increased increases increases independently infant infant kg/m² last loinc low lower maternal may may mother new of of of of or or or or partner percentile placental placental pre-pregnancy predisposition preeclampsia preeclampsia pregnancies pregnancy pregnancy pregnancy prior progressively reflect relate resetting risk risk risk risk risk risk risk risk rr rr rr rr sga since sister small-for-gestational-age spontaneous stillbirth subsequent suggests to tolerance transfer underlying unless weight with with with with women years years ≥30 ≥35 ≥35 ≥40
+E282|factor moderate-risk|1
+E286|factor moderate-risk|2
+E291|factor moderate-risk|3
+E296|factor moderate-risk|4
+E300|factor moderate-risk|5
+E306|factor moderate-risk|6
+E310|factor moderate-risk|7
+E314|factor moderate-risk|8
+E317|black disadvantage or race socioeconomic|
+E332|aspirin|
+E333a|aspirin|avoid complications concern early for pregnancy theoretical timing to to
+E333b|aspirin initiate|
+E334a|aspirin|
+E334b|aspirin is|
+E335a|aspirin formulation|formulations or uncoated
+E335b|aspirin formulation|enteric-coated formulations or
+E336|a aspirin|
+E342||1
+E343|the|2
+E344||3
+E345a|81 as aspirin daily mg offered prescribe|4
+E345b|81 as aspirin daily mg offered over-the-counter recommend|4
+E346|the|5
+E347||6
+E350|aspirin contraindicated is with|
+E353|a aspirin is to|
+E356||approaching category have high-risk risk
+E357|the|
+E358a|aspirin for|
+E358b|are non-aspirin nsaids|
+E362|is|
+E375|is ratio sflt-1/plgf the|
+E378|is ratio sflt-1/plgf the|
+E381a|acog position|artery doppler or uterine
+E381b|acog position|biomarkers or
+E381c|acog position|
+""".strip().split("\n"))}
+
+# Words of a condition's citation that its inventory row leaves out: connecting words, the word that gives the sign, a value or heading held by a sibling condition. Reviewed one by one.
+OMIT = dict(x.split("|") for x in """
+E13.pu|without
+E14.pu|with
+E17.pe|in of setting the
+E18.ch|in patients with
+E45.caf|no
+E63.S|≥140
+E63.D|/90
+E76.pu|without
+E79.S|≥140
+E79.D|/90
+E79.u|in
+E79.sev|no
+E83b.per|if
+E93.pu|with
+E93.sev|without
+E95.S|≥140
+E95.D|/90
+E95.S2|no ≥160
+E95.D2|/110
+E95.ast|enzymes liver no
+E95.ed|no
+E95.ha|no
+E113.ht|if is present
+E113.eed|with
+E113.pu|without
+E121.pe|with
+E181.pe|a in patient with
+E183.pe|in of setting
+E201.ch|in patient with
+E201.base|where
+E229.ev|when
+E230.ev|when
+E231.ev|when
+E232.ev|when
+E233.ev|when
+E234.ev|when
+E235.ev|when
+E236.ev|when
+E244.pt|all
+E310.ivf|fertilization in includes vitro
+E334b.lab|with
+E334b.cs|at of time
+E353.hep|therapeutic-dose
+E378.hos|in
+E381a.rs|outside
+E381b.rs|outside
+""".strip().split("\n"))
+
+# ---- II.4 Exact memberships
+MFS = "E282 E286 E291 E296 E300 E306 E310 E314"
+DDX = "E229 E230 E231 E232 E233 E234 E235 E236"
+PAT = {
+ "repeated-assessment": W("E15b E46a E46b E127 E347"),
+ "other": W("E38 E39 E40a E40b E43 E44 E45 E47"),
+ "provider-judgment": W(DDX + " E317 E356"),
+ "required-prerequisites": W("E45 E95 E280"),
+ "completion-of-earlier-actions": W("E123"),
+ "alternative-recommendations": W("E40a E40b E335a E335b E345a E345b"),
+ "mixed-evidence-scope": W("E60 E63 E248 E286"),
+ "multiple-indications": W("E14 E15 E49 E50a E60 E63 E95 E121 E123 E159 E181 E201 E248 E286 E314 E317 E334b"),
+ "conjunctions-alternatives": W("E13 E14 E15 E17 E18 E45 E49 E50b E60 E63 E76 E79 E83b E93 E95 E113 E121 E123 E157 E159 E181 E199 E201 E248 E317 E350 E353 E356 E375 E381a E381b " + DDX),
+ "exclusions-contraindications": W("E13 E46a E63 E76 E79 E93 E95 E113 E181 E183 E201 E248 E350 E353 E358b E362 E381a E381b"),
+ "dependent-decisions": W("E13 E14 E17 E18 E46a E46b E50b E60 E76 E79 E83b E93 E113 E121 E181 E183 E199 E201 E223 E248 E280 E317 E344 E356"),
+ "temporal-conditions": W("E13 E14 E45 E46a E46b E60 E63 E76 E79 E83b E93 E95 E123 E127 E201 E244 E248 E286 E296 E306 E332 E333a E333b E334a E334b E336 E342 E345a E345b E347 E350 E358b E375 " + DDX),
+ "shared-evidence": set(), "conditional-follow-up": set(), "conflicting-recommendations": set(), "missing-source-information": set(),
+}
+RDP = {"multiple-indications": W("E15b E16 E79 E113 E183 E300"), "conjunctions-alternatives": W("E15b E16 E183 E300")}
+P2 = lambda s: [tuple(x.split(">")) for x in s.split()]
+REL = {
+ "refines": P2("E63>E60 E76>E13 E79>E76 E83b>E60 E95>E93 E121>E113 E123>E15 E127>E46b E157>E16 E159>E157 E181>E17 E183>E181 E199>E18 E201>E199 E333b>E333a E334b>E334a E342>E244 E345a>E332 E345b>E332 E381a>E362"),
+ "alternative-to": P2("E40b>E40a E335b>E335a E345b>E345a"),
+ "exception-to": P2("E46b>E46a E317>E280 E350>E332 E353>E332"),
+ "depends-on": P2("E13>E49 E14>E49 E60>E49 E76>E49 E93>E49 E113>E49 E46a>E50a E46b>E50a E50b>E50a E17>E14 E18>E14 E121>E14 E181>E14 E183>E14 E199>E14 "
+                  "E18>E60 E18>E63 E199>E60 E199>E63 E201>E60 E201>E63 E248>E60 E248>E63 E79>E123 E93>E123 E121>E123 E201>E123 E201>E15 E83b>E13 E83b>E76 E83b>E79 "
+                  "E223>E18 E223>E199 E223>E201 E317>E314 E344>E248 E344>E280 " + " ".join(f"{a}>{m}" for a in ("E280", "E356") for m in MFS.split())),
+ "restates": [], "follows": [], "shares-evidence-with": [], "conflicts-with": [], "about": [],
+}
+GROUPS = {1: W("E13 E14 E15 E15b E16 E17 E18"), 2: W("E38 E39 E40a E40b"), 3: W("E43 E44 E45 E46a E46b E47"), 4: W("E50a E50b"), 5: W("E79 E83b"), 6: W("E123 E127"), 8: W(DDX), 9: W("E280 E317 " + MFS),
+          10: W("E332 E333a E333b E334a E334b E335a E335b E336"), 11: W("E342 E343 E344 E345a E345b E346 E347"), 12: W("E350 E353"), 13: W("E356 E357 E358a E358b"), 15: W("E375 E378"), 16: W("E381a E381b")}
+SHARED = {8: [(227, "When evaluating suspected HDP"), (227, "consider")], 16: [(381, "outside research settings"), (381, "for determining aspirin initiation")]}
+AMB = sorted(tuple(x.split(":")) for x in """E14:qualifier-scope:S E15b:qualifier-scope:S E16:enumeration:S E49:qualifier-scope:S E60:qualifier-scope:S E63:connective:S E79:enumeration:S E95:connective:S
+ E113:reference:S E123:qualifier-scope:S E181:qualifier-scope:S E183:enumeration:S E201:enumeration:S E248:reference:S E300:enumeration:S E350:enumeration:S E353:qualifier-scope:S
+ E39:reference:N E40a:reference:N E40a:qualifier-scope:N E40b:reference:N E127:reference:N E280:reference:N E356:reference:N E344:reference:N E334b:modality:N E378:modality:N""".split())
+INTERP = W("E50a E280 " + MFS)
+MSRC = {**{f"E{i}": 12 for i in range(13, 19)}, **{n: 37 for n in ("E38", "E39", "E40a", "E40b")}, "E50a": 49, **{f"E{i}": 227 for i in range(229, 237)}, **{n: 246 for n in ["E280"] + MFS.split()}, "E350": 349}
+COV = """1-4 title-metadata;5-11 background;12-19;20-28 terminology-reference;29-51;52-56 terminology-reference;57-66;67-72 terminology-reference;73-74 background;75-83;84-86 background;
+87-91 terminology-reference;92-114;115-119 terminology-reference;120-150;151-155 terminology-reference;156-163;164-169 background;170-174 background;175-179 terminology-reference;180-187;188-192 background;
+193-197 terminology-reference;198-216;217-218 background;219-222 terminology-reference;223-224;225-237;238-321;322-330 rationale-evidence;331-337;338-340 terminology-reference;341-359;
+360-363;364-366 background;367-368 terminology-reference;369-373 background;374-375;376-377 background;378-378;379-380 terminology-reference;381-382"""
+COV = [((int(x.split()[0].split("-")[0]), int(x.split()[0].split("-")[1])), (x.split() + [None])[1]) for x in COV.replace("\n", "").split(";")]
+# Directive words on excluded lines; each was read and directs nothing.
+DIRECTIVE = re.compile(r"\b(should|must|recommend\w*|consider|avoid|contraindicat\w*|do not|requir\w*|ensure|also code|prescribe|obtain|monitor\w*|initiated?|treatment|may|can)\b", re.I)
+EXCL_HITS = {8: "complications that can arise", 10: "narrates the three interventions that improved outcomes", 166: "timing frequencies", 189: "timing frequency", 372: "a possible role"}
+UNMAPPED = W("29 30 31 238 239 240 12 33 35 37 42 57 59 75 92 120 156 180 198 225 227 242 246 320 331 341 349 355 360 374") | W("278 318")
+
+# ---- II.5 Cross-part ledger: id, source lines, anchor, relation, target part, target lines (the gate is the target part).
+LEDGER = [x.split("|") for x in """
+01|223|E223|refines|K1b.7e|1484
+02|83|E83b|refines|K1b.7d|1210 and 1274
+03|44|E44|refines|K1b.7b|416
+04|101–103|E95|refines|K1b.7b|463, 469 and 474–475
+05|123–149|E123|refines|K1b.7b|430–444
+06|159–162|E159|refines|K1b.7b|450 and 507
+07|60|E60|depends-on|K1b.7b|395–398
+08|76|E76|depends-on|K1b.7b|400–404, 485–488 and 516–520
+09|93|E93|depends-on|K1b.7b|400–404, 490–493 and 516–520
+10|121|E121|depends-on|K1b.7b|406–410, 495–498 and 522–527
+11|50|E50a|depends-on|K1b.7c|570–575 and 668–673
+12|50|E50b|conflicts-with|K1b.7c|668 and 673
+13|60|E60|depends-on|K1b.7c|565–568 and 816
+14|76|E76|depends-on|K1b.7c|560 and 815
+15|93|E93|depends-on|K1b.7c|561, 811 and 817
+16|121|E121|depends-on|K1b.7c|806
+17|157|E157|depends-on|K1b.7c|808
+18|181|E181|depends-on|K1b.7c|807 and 981–982
+19|76|E76|depends-on|K1b.7d|992–996
+20|93|E93|depends-on|K1b.7d|998–1002
+21|121|E121|depends-on|K1b.7d|1004–1009 and 1013–1014
+22|157|E157|depends-on|K1b.7d|1069–1072
+23|181|E181|depends-on|K1b.7d|1074–1079
+24|50|E50a|depends-on|K1b.7d|1125
+25|332|E332|refines|K1b.7d|1398–1399
+26|248–250|E248|refines|K1b.7d|1400
+27|244|E244|refines|K1b.7e|1664
+28|248–280|E280|refines|K1b.7e|1664
+29|50|E50a|depends-on|K1b.7e|1666
+30|50|E50b|depends-on|K1b.7c|570–573
+31|15|E15b|refines|K1b.7b|406–410
+""".strip().split("\n")]
+ROLE = {"I": "indication", "P": "prerequisite", "X": "exclusion", "E": "earlier-action", "J": "judgment"}
+SCOPE = {"c": "current-episode", "b": "before-current-episode", "p": "point-of-care"}
+
+def verify(doc, art=ART, spec=None):
+    """Every violated expectation as (code, message)."""
+    F = []; spec = spec or SPEC
+    def fail(code, msg):
+        if code not in OFF: F.append((code, msg))
+    recs = [r for r in doc["requirements"] if int(r["id"][-3:]) <= IDS or r["source"]["lines"][0] <= END]
+    EXPR = expressions(spec["expressions"]); CASES = cases(spec["truth"], EXPR); INV = collections.OrderedDict()
+    for cid, role, sign, ln, fl, w, mean in rows(spec["conditions"]):
+        n, k = cid.split("."); INV.setdefault(n, collections.OrderedDict())[k] = (role, sign, int(ln), fl, w, parts(mean))
+    NUM = {r[0]: [x.split(":") for x in r[1].split()] for r in rows(spec["numbers"])}
+    # ids and lines stay inside this part
+    for r in recs:
+        ends = [r["source"]["lines"][1]] + [c["source"]["lines"][1] for c in r["conditions"]]
+        if int(r["id"][-3:]) > IDS or max(ends) > END: fail("BOUND", f"{r['id']} lies outside HDP-R001..R{IDS} or lines 1-{END}: {max(ends)}")
+    # locate every record
+    N, used = {}, set()
+    for n, (a, b, x, k, *_) in A.items():
+        hit = [r for r in recs if r["source"]["lines"] == [a, b] and r["source"]["excerpt"].startswith(x)]
+        want = 1 + max(v[3] for v in A.values() if v[:3] == (a, b, x))
+        if len(hit) != want: fail("LOCATE", f"{n} {a}-{b} '{x}': {len(hit)} records, expected {want}")
+        if k < len(hit): N[n] = hit[k]; used.add(id(hit[k]))
+    for r in recs:
+        if id(r) not in used: fail("EXTRA", f"{r['id']} {r['source']['lines']} matches no expected statement")
+    inv = {r["id"]: n for n, r in N.items()}; nm = lambda i: inv.get(i, i)
+    who = lambda s: " ".join(sorted(map(str, s)))
+    def diff(code, what, want, got):
+        if want != got: fail(code, f"{what}: missing [{who(want - got)}] unexpected [{who(got - want)}]")
+    # excerpts, coverage, line mapping
+    for r in recs:
+        for c in [r["source"]] + [k["source"] for k in r["conditions"]]:
+            a, b = c["lines"]
+            if norm(c["excerpt"]) not in norm(" ".join(LINES[a - 1:b])): fail("EXCERPT", f"{r['id']}: '{c['excerpt'][:50]}' is not at {a}-{b}")
+    cov = [((s["lines"][0], s["lines"][1]), s.get("reason")) for s in doc["coverage"] if s["lines"][0] <= END]
+    if cov != COV: fail("COVER", f"coverage differs: missing {[c for c in COV if c not in cov]} unexpected {[c for c in cov if c not in COV]}")
+    exc = {i for (a, b), why in cov if why for i in range(a, b + 1)}
+    for i in sorted(exc):
+        hits = DIRECTIVE.findall(LINES[i - 1])
+        if hits and i not in EXCL_HITS: fail("DIRECTIVE", f"excluded line {i} holds unreviewed directive words {hits}: {LINES[i - 1][:70]}")
+    mapped = {i for r in recs for i in range(r["source"]["lines"][0], r["source"]["lines"][1] + 1)}
+    diff("MAP", "analyzed lines without a record", UNMAPPED, {str(i) for i in range(1, END + 1) if LINES[i - 1].strip() and i not in exc and i not in mapped})
+    # every directive or cue word on every line is carried by a named record or has a reviewed reason
+    said = {}
+    for ln, words, by in rows(spec["cues"]):
+        said.setdefault(int(ln), []).extend(words.split())
+        if by.startswith("=") and not (by[1:] in N and N[by[1:]]["source"]["lines"][0] <= int(ln) <= N[by[1:]]["source"]["lines"][1]): fail("CUE", f"line {ln} '{words}': its record {by[1:]} is missing")
+    for i in range(1, END + 1):
+        hits = sorted({x.lower() for x in CUEWORD.findall(LINES[i - 1])})
+        if hits != sorted(set(said.get(i, []))): fail("CUE", f"line {i}: cue words {hits}, reviewed {sorted(set(said.get(i, [])))}")
+    # record fields
+    for n, r in N.items():
+        a, b, x, k, sec, mod, cue = A[n]
+        if (r["modality"], r["modalityCue"]) != (mod, cue): fail("MODALITY", f"{n}@{a}: {r['modality']}/{r['modalityCue']}, expected {mod}/{cue}")
+        if r["section"]["line"] != sec: fail("SECTION", f"{n}@{a}: section line {r['section']['line']}, expected {sec}")
+        if (r["modalitySource"]["lines"][0] if "modalitySource" in r else None) != MSRC.get(n): fail("CUESOURCE", f"{n}@{a}: cue source differs from line {MSRC.get(n)}")
+        got = r["actionTiming"]["source"]["excerpt"] if "actionTiming" in r else None
+        if got != TIMING.get(n) or (got and r["actionTiming"]["text"] != got): fail("TIMING", f"{n}@{a}: action timing {got!r} stated as {r['actionTiming']['text'] if got else None!r}, expected {TIMING.get(n)!r}")
+        src = " ".join([r["source"]["excerpt"]] + [c["source"]["excerpt"] for c in r["conditions"]]); plus, minus = map(show, wording(r["statement"], r["source"]["excerpt"]))
+        if (plus, minus) != WORDS.get(n, ("", "")): fail("WORDING", f"{n}: words added [{plus}] dropped [{minus}], reviewed [{']['.join(WORDS.get(n, ('', '')))}]")
+        full = norm(src + " " + " ".join(LINES[c["source"]["lines"][0] - 1] for c in r["conditions"]))
+        for t in re.findall(r"[≥≤<>]?\d[\d,.]*\d|[≥≤<>]\d", r["statement"]):
+            if t not in full: fail("STATED", f"{n}: the statement says '{t}', the cited text does not")
+    seen = {}
+    for i in range(1, END + 1):
+        for u in units(LINES[i - 1]): seen.setdefault(u, []).append(str(i))
+    got = "\n".join(f"{u}|{' '.join(v)}" for u, v in seen.items())
+    if got != spec["units"]: fail("UNITS", f"unit occurrences in lines 1-{END} differ from the inventory: {got.replace(chr(10), '; ')[:200]}")
+    rowsA = {r[0]: r for r in rows(spec["statements"])}
+    for n, r in N.items():
+        if re.search(r"\d", r["statement"]) and n not in rowsA: fail("ASSOCIATION", f"{n}: a statement with a quantity has no association row")
+    for n, ln, items in rowsA.values():
+        why = association(items, N[n]["statement"]) if n in N else None
+        if why: fail("ASSOCIATION", f"{n}: {why}")
+        why = association(items, " ".join(LINES[int(x) - 1] for x in ln.split()))
+        if why: fail("INVENTORY", f"{n} association row: {why} in source lines {ln}")
+    for n, w, no in KEEP:
+        s = N[n]["statement"].lower() if n in N else ""
+        if n in N and (w.lower() not in s or (no and no.lower() in s)): fail("STATEMENT", f"{n}: must keep '{w}'" + (f" and not say '{no}'" if no else ""))
+    # conditions: role, line, flags, citation; then every part of the meaning
+    keyed = {}
+    for n, r in N.items():
+        want, got, m = INV.get(n, {}), r["conditions"], {}
+        if len(want) != len(got): fail("CONDITION", f"{n}: {len(got)} conditions, expected {len(want)}")
+        for (key, (role, sign, ln, fl, w, mean)), c in zip(want.items(), got):
+            m[c["id"]] = key
+            g = (c["role"], c["source"]["lines"][0], c["scope"], c["temporal"], c["provenance"])
+            e = (ROLE[role], ln, next((SCOPE[f] for f in fl if f in SCOPE), "unspecified"), "t" in fl, "interpretation" if "i" in fl else "explicit")
+            if g != e or w not in c["source"]["excerpt"]: fail("CONDITION", f"{n}.{key}: {g} '{c['source']['excerpt'][:40]}', expected {e} '{w}'")
+            for code, msg in meaning(c["text"], mean): fail(code, f"{n}.{key}: {msg}")
+            left = omitted(c["source"]["excerpt"], mean)
+            if left != OMIT.get(f"{n}.{key}", ""): fail("OMITTED", f"{n}.{key}: the inventory leaves out [{left}] of the cited words, reviewed [{OMIT.get(f'{n}.{key}', '')}]")
+            for v, x in NUM.get(f"{n}.{key}", []):
+                h = holds(c["text"], float(v)); h = {True: "T", False: "F"}.get(h, h)
+                if h != x: fail("NUMBER", f"{n}.{key} at {v}: {h}, expected {x} ('{c['text']}')")
+        keyed[n] = (m, {m[c["id"]]: c for c in got if c["id"] in m})
+    for n, ks in INV.items():  # the inventory itself is grounded in the source, and its quantities have boundary values
+        for k, (role, sign, ln, fl, w, mean) in ks.items():
+            for typ, txt, at, src in mean:
+                if typ not in "ig" and not find(src, LINES[(at or ln) - 1]): fail("INVENTORY", f"{n}.{k}: '{src}' is not in source line {at or ln}")
+            if any(t == "q" and re.search(r"[≥≤<>]\s*\d|\d\+", x) for t, x, *_ in mean) and f"{n}.{k}" not in NUM: fail("COVERAGE", f"{n}.{k}: a stated limit without boundary values")
+    # logic: structure against the frozen expressions, label against logic, signs, hand-written truth, oracle class
+    trees = {}; frames = {}
+    for n, r in N.items():
+        m = keyed[n][0]; st = [a for a in r.get("ambiguities", []) if any(len(x) > 1 for x in a["readings"])]
+        rd = st[0]["readings"] if st else [{"logic": r["logic"]} if "logic" in r else ({"logic": r["conditions"][0]["id"]} if r["conditions"] else {})]
+        if any("absent" in x or "unconditional" in x for x in rd): fail("EXISTENCE", f"{n}: the source states no absent or unconditional reading")
+        try: t = [flat(O.rename(O.parse(x["logic"]), m)) for x in rd if "logic" in x]
+        except O.OracleError as e: fail("LOGIC", f"{n}: {e}"); continue
+        if n not in EXPR:
+            if t: fail("COVERAGE", f"{n}: conditions without an expected expression")
+            continue
+        sizes, want, words = EXPR[n]; trees[n] = t; frames[n] = {c["id"]: c for c in r["conditions"]}
+        if t != want: fail("LOGIC", f"{n}: {len(t)} reading(s) differ from the {len(want)} expected, first at {next((i + 1 for i, (p, q) in enumerate(zip(t, want)) if p != q), 'count')}")
+        if st:
+            opts = [sorted({w[i] for w in words}) for i in range(len(sizes))]
+            for i, (x, w) in enumerate(zip(rd, words)):
+                s = x.get("text", "").lower()
+                if any(p.lower() not in s or any(q.lower() in s and q.lower() not in p.lower() for q in opts[j] if q != p) for j, p in enumerate(w)): fail("READTEXT", f"{n} reading {i + 1}: '{s}' does not state {w}")
+        for i, x in enumerate(t):
+            for k, s in signs(x).items():
+                e = INV.get(n, {}).get(k)
+                if e and s != {e[1]}: fail("SIGN", f"{n} reading {i + 1}: {k} has sign {who(s)}, expected {e[1]}")
+    for n, cs in CASES.items():
+        if n not in trees: continue
+        for on, want in cs.items():
+            try: got = "".join("T" if O.evaluate(t, {k: k in on for k in keyed[n][1]}) else "F" for t in trees[n])
+            except KeyError as e: got = f"unknown finding {e}"
+            if got != want: fail("TRUTH", f"{n} [{' '.join(sorted(on))}]: {got}, expected {want}")
+    gaps, *_ = coverage(EXPR, CASES)
+    for x in gaps: fail("COVERAGE", x)
+    for n, on, want in NECESSARY:
+        if n not in trees: continue
+        roles = {k: c["role"] for k, c in keyed[n][1].items()}
+        try: got = {O.classify(t, roles, {k: k in on.split() for k in roles}) for t in trees[n]}
+        except KeyError as e: got = {f"unknown finding {e}"}
+        if got != {want}: fail("CLASSIFY", f"{n} [{on}]: {who(got)}, expected {want}")
+    # eligibility: every definition kept has a concrete use of its result, and every link named here exists
+    elig = {r[0]: r for r in rows(spec["eligible"])}
+    diff("ELIGIBLE", "definitional records against the eligibility table", set(elig), {nm(r["id"]) for r in recs if r["modality"] == "definitional"})
+    rel = {(nm(r["id"]), x["type"], nm(x["target"])) for r in recs for x in r["relations"]}
+    led = {x[0]: x for x in LEDGER}
+    for n, kind, link, *_ in elig.values():
+        ok = {"direct": (link, "depends-on", n) in rel, "term": bool({(link, "refines", n), (n, "refines", link)} & rel) and elig.get(link, [0, ""])[1] in ("direct", "term", "later"), "later": led.get(link, [0, 0, 0])[2] == n, "restriction": True}[kind]
+        if not ok: fail("ELIGIBLE", f"{n}: no {kind} use through {link}")
+    drop = [tuple(map(int, (r[0] + "-" + r[0]).split("-")[:2])) for r in rows(spec["rejected"])]
+    for r in recs:
+        a, b = r["source"]["lines"]
+        if any(x <= a and b <= y for x, y in drop): fail("ELIGIBLE", f"{r['id']}: line {a} was judged to state no requirement")
+    # patterns, relations, groups, ambiguities, provenance
+    for p, want in PAT.items(): diff("PATTERN", p, want, {nm(r["id"]) for r in recs if p in r["patterns"]})
+    for p in PAT: diff("READINGPATTERN", p, RDP.get(p, set()), {nm(r["id"]) for r in recs if p in r.get("readingDependentPatterns", [])})
+    own = {r["id"] for r in recs}
+    for t, want in REL.items():
+        got = [(nm(r["id"]), nm(x["target"])) for r in recs for x in r["relations"] if x["type"] == t and x["target"] in own]
+        if len(got) != len(set(got)): fail("RELATION", f"{t}: duplicate edge")
+        diff("RELATION", t, set(want), set(got))
+    for r in recs:
+        for x in r["relations"]:
+            if x["target"] not in own: fail("CROSSPART", f"{r['id']} {x['type']} {x['target']}: relation to a record outside this part")
+    gr = {}
+    for r in recs:
+        if "group" in r: gr.setdefault(r["group"], set()).add(nm(r["id"]))
+    diff("GROUP", "group ids", {f"HDP-G{i:02d}" for i in GROUPS}, {x["id"] for x in doc["groups"]})
+    for i, want in GROUPS.items():
+        gid = f"HDP-G{i:02d}"; diff("GROUP", gid, want, gr.get(gid, set()))
+        sh = [(s["lines"][0], s["excerpt"]) for x in doc["groups"] if x["id"] == gid for s in x["shared"]]
+        if sh != SHARED.get(i, []): fail("GROUP", f"{gid} shared: {sh}, expected {SHARED.get(i, [])}")
+    amb = sorted((nm(r["id"]), a["kind"], "S" if any(len(x) > 1 for x in a["readings"]) else "N") for r in recs for a in r.get("ambiguities", []))
+    if amb != AMB: fail("AMBIGUITY", f"missing {[x for x in AMB if x not in amb]} unexpected {[x for x in amb if x not in AMB]}")
+    diff("INTERPRETATION", "interpreted records", INTERP, {nm(r["id"]) for r in recs if r["provenance"] == "interpretation"})
+    diff("OMISSION", "omission records", set(), {nm(r["id"]) for r in recs if r["provenance"] == "unstated-clinical"})
+    # the numbered steps keep the source order, and no step gates another
+    seq = "E342 E343 E344 E345a E345b E346 E347".split(); words = ["complete risk", "document risk", "counsel", "prescribe", "recommend", "document aspirin", "verify"]
+    for i, (n, w) in enumerate(zip(seq, words)):
+        if n in N and (not N[n]["statement"].lower().startswith(w) or not N[n]["source"]["excerpt"].startswith(f"{[1, 2, 3, 4, 4, 5, 6][i]}.")): fail("SEQUENCE", f"step {n} does not say '{w}'")
+    steps = {N[n]["id"] for n in seq if n in N}
+    for n in seq:
+        for x in N[n]["relations"] if n in N else []:
+            if x["target"] in steps and x["type"] in ("depends-on", "follows"): fail("SEQUENCE", f"{n} {x['type']} another step: the source states no such gate")
+    # cross-part ledger and declared changes
+    rs = table(art, "Cross-part dependencies")
+    if rs is None: fail("LEDGER", "cross-part table missing")
+    else:
+        got = {r[0]: r for r in rs}
+        if len(got) != len(rs): fail("LEDGER", "duplicate row")
+        diff("LEDGER", "row ids", {f"XD-7a-{x[0]}" for x in LEDGER}, set(got))
+        for i, ln, n, rl, part, tl in LEDGER:
+            r = got.get(f"XD-7a-{i}")
+            if not r: continue
+            want = ["K1b.7a", "relation", ln, N[n]["id"] if n in N else "?", "—", "—", f"{part}, line{'s' if re.search(r'[^0-9]', tl) else ''} {tl}", rl]
+            if r[1:9] != want or r[11:14] != ["open", "—", "—"] or r[15] != part: fail("LEDGER", f"XD-7a-{i}: {r[1:9]} {r[11:14]} {r[15]}, expected {want} open {part}")
+            if not r[9] or r[10] in ("", "—"): fail("LEDGER", f"XD-7a-{i}: evidence or reason missing")
+    for w in ("Earlier-part changes", "Later-reference updates"):
+        if table(art, w) != []: fail("DECLARED", f"'{w}' must be an empty table")
+    return F
+
+def checker(doc):
+    """Problems of the unchanged accepted checker other than the permitted end-of-coverage diagnostic."""
+    fd, p = tempfile.mkstemp(suffix=".json"); os.close(fd)
+    try:
+        json.dump(doc, open(p, "w", encoding="utf-8"), ensure_ascii=False)
+        out = subprocess.run([sys.executable, "-I", CHECKER, p], capture_output=True, text=True).stdout
+    finally: os.unlink(p)
+    ok = "coverage ends at 382, file has 1678 lines"
+    return [l for l in out.split("\n") if l.startswith("E-") and ok not in l] + ([] if "RESULT" in out else ["checker crashed"])
+
+try: base = verify(DOC)
+except (KeyError, TypeError, ValueError, IndexError, AttributeError) as e: die(2, f"INVALID INPUT: malformed record: {type(e).__name__}: {e}")
+for c, m in base: print(f"FAIL {c}: {m}")
+extra = checker(DOC)
+for m in extra: print("CHECKER", m)
+EX = expressions(SPEC["expressions"]); CS = cases(SPEC["truth"], EX); gaps, targets, met = coverage(EX, CS)
+IV = [r for r in rows(SPEC["conditions"])]; PT = collections.Counter(p[0] for r in IV for p in parts(r[6])); NM = rows(SPEC["numbers"])
+print(f"baseline: {len(A)} records, {len(IV)} conditions; {len(base) + len(extra)} failure(s)")
+print(f"truth (Boolean): {len(EX)} expressions, {sum(len(e[1]) for e in EX.values())} readings, {met}/{targets} isolating targets, {sum(map(len, CS.values()))} distinct cases, {sum(len(v) for c in CS.values() for v in c.values())} expected values, {len(gaps)} gap(s)")
+print(f"condition meaning (text): {sum(PT.values())} typed parts = " + ", ".join(f"{k} {PT[c]}" for c, k in (("c", "concepts"), ("q", "quantities"), ("a", "absent-state values"), ("t", "time parts"), ("m", "qualifiers"), ("j", "judgments"), ("i", "interpreted words"), ("g", "source pointers"))))
+print(f"numeric boundaries: {len(NM)} conditions, {sum(len(r[1].split()) for r in NM)} values, {sum(x.endswith(':O') for r in NM for x in r[1].split())} left open by the source")
+print(f"other: {len(TIMING)} action timings, {len(KEEP)} statement checks, {len(WORDS)} wording rows, {len(rows(SPEC['eligible']))} eligible definitions, {len(rows(SPEC['cues']))} cue dispositions, {sum(map(len, REL.values()))} relations, {len(GROUPS)} groups, {len(AMB)} ambiguities, {len(LEDGER)} ledger rows")
+if base or extra: die(3, "RESULT: BASELINE FAILED")
+if "--faults" not in sys.argv: die(0, "RESULT: PASS (semantic baseline; this is not a K1a checker pass)")
+
+# ======== Part III. Controls ========
+# ---- III.1 Faults: id, category, intended code, kind, mutation. S: the accepted checker still accepts the file. M: the checker reports it too.
+# B: the same error in the record and in the expectations. A: artifact ledger. E: an expectation is removed. X: a fixture for a record that no longer exists.
+KEYS = {}
+for r in IV: KEYS.setdefault(r[0].split(".")[0], []).append(r[0].split(".")[1])
+inv0 = {n: [r["id"] for r in DOC["requirements"] if r["source"]["lines"] == [a, b] and r["source"]["excerpt"].startswith(x)][k] for n, (a, b, x, k, *_) in A.items()}
+def g(d, n): return next(r for r in d["requirements"] if r["id"] == inv0[n])
+def cond(d, n, key): return g(d, n)["conditions"][KEYS[n].index(key)]
+def setc(n, key, **kw): return lambda d: cond(d, n, key).update(kw)
+def sub(n, key, a, b):
+    def f(d): c = cond(d, n, key); c["text"] = c["text"].replace(a, b)
+    return f
+def stm(n, a, b):
+    def f(d): r = g(d, n); r["statement"] = r["statement"].replace(a, b)
+    return f
+def field(n, **kw): return lambda d: g(d, n).update(kw)
+def struct(d, n): return next(z for z in g(d, n)["ambiguities"] if "logic" in z["readings"][0])
+def readings(n, a, b, only=None):
+    def f(d):
+        for i, x in enumerate(struct(d, n)["readings"]):
+            if only is None or i in only: x["logic"] = x["logic"].replace(a, b)
+    return f
+def edge(n, t, m):
+    def f(d): r = g(d, n); r["relations"] = [x for x in r["relations"] if (x["type"], x["target"]) != (t, inv0[m])]
+    return f
+def add(n, t, m): return lambda d: g(d, n)["relations"].append({"type": t, "target": inv0[m]})
+def pat(n, p, on):
+    def f(d): r = g(d, n); r["patterns"] = [x for x in r["patterns"] if x != p] + ([p] if on else [])
+    return f
+def many(*fs):
+    def f(d):
+        for x in fs: x(d)
+    return f
+def dropred(*ns):
+    def f(d):
+        ids = {inv0[n] for n in ns}; d["requirements"] = [r for r in d["requirements"] if r["id"] not in ids]
+        for r in d["requirements"]: r["relations"] = [x for x in r["relations"] if x["target"] not in ids]
+    return f
+def keep(n, idx):  # keep only these readings, in this order
+    def f(d): z = struct(d, n); z["readings"] = [z["readings"][i] for i in idx]
+    return f
+def choose(n, i):
+    def f(d):
+        r = g(d, n); z = struct(d, n); r["logic"] = z["readings"][i]["logic"]; r["ambiguities"].remove(z)
+        if not r["ambiguities"]: del r["ambiguities"]
+        r.pop("readingDependentPatterns", None)
+    return f
+def logic(n, a, b):
+    def f(d): r = g(d, n); r["logic"] = r["logic"].replace(a, b)
+    return f
+def ungroup(*ns):  # the group left behind has fewer than two members
+    def f(d):
+        i = g(d, ns[0])["group"]; [g(d, n).pop("group") for n in ns]; d["groups"] = [x for x in d["groups"] if x["id"] != i]
+    return f
+def background(line, words, rid, text, head, group=None):  # a background line becomes a definition; its coverage segment is split
+    def f(d):
+        r = copy.deepcopy(g(d, "E375")); r.update(id=rid, statement=text, modality="definitional", modalityCue=words, source=dict(r["source"], lines=[line, line], excerpt=LINES[line - 1].strip()), section={"line": head, "heading": norm(LINES[head - 1])}, conditions=[], relations=[], patterns=[])
+        for k in ("group", "logic", "notes", "ambiguities", "actionTiming", "readingDependentPatterns", "modalitySource"): r.pop(k, None)
+        if group: r["group"] = group
+        d["requirements"].append(r); d["requirements"].sort(key=lambda q: (q["source"]["lines"][0], q["id"]))
+        i = next(i for i, s in enumerate(d["coverage"]) if s["lines"][0] <= line <= s["lines"][1]); s = d["coverage"][i]; a, b = s["lines"]; new = []
+        if a < line: new.append(dict(s, lines=[a, line - 1]))
+        new.append({"lines": [line, line], "disposition": "analyzed"})
+        if line < b: new.append(dict(s, lines=[line + 1, b]))
+        d["coverage"][i:i + 1] = new
+    return f
+def extra_record(d):
+    r = copy.deepcopy(g(d, "E343")); r.update(id="HDP-R185", statement="Follow the ACOG position.", source=dict(r["source"], lines=[381, 381], excerpt="ACOG Position"), section={"line": 374, "heading": LINES[373]}); r.pop("group"); d["requirements"].append(r)
+def hide(d):
+    i = [s["lines"] for s in d["coverage"]].index([219, 222]); d["coverage"][i]["lines"] = [219, 224]; del d["coverage"][i + 1]; dropred("E223")(d)
+def swapsteps(d): a, b = g(d, "E343"), g(d, "E346"); a["statement"], b["statement"] = b["statement"], a["statement"]
+def absent(n, i):
+    def f(d): z = struct(d, n); z["readings"][i].pop("logic"); z["readings"][i]["unconditional"] = True; z["kind"] = "reference"
+    return f
+def relabel(n, i, j):
+    def f(d): z = struct(d, n)["readings"]; z[i]["text"], z[j]["text"] = z[j]["text"], z[i]["text"]
+    return f
+def row(i, a, b): return lambda t: re.sub(rf"^\| XD-7a-{i} .*$", lambda m: m.group(0).replace(a, b), t, flags=re.M)
+def without(block, start): return lambda s: s.update({block: "\n".join(l for l in s[block].split("\n") if not l.startswith(start))})
+def cut(block, a, b=""): return lambda s: s.update({block: s[block].replace(a, b, 1)})
+def both(n, k, a, b, part=None):  # the same error in the record and in the expectations
+    def f(d, s):
+        sub(n, k, a, b)(d); L = s["conditions"].split("\n"); i = next(i for i, l in enumerate(L) if l.startswith(f"{n}.{k}|")); h, m = L[i].rsplit("|", 1)
+        L[i] = h + "|" + (m.replace(part, "") if part else m.replace(a, b)); s["conditions"] = "\n".join(L)
+    return f
+def stm1(n, a, b):
+    def f(d): r = g(d, n); r["statement"] = r["statement"].replace(a, b, 1)
+    return f
+def swap(n, a, b):  # exchange two phrases of a statement
+    def f(d): r = g(d, n); r["statement"] = r["statement"].replace(a, "\0").replace(b, a).replace("\0", b)
+    return f
+S_, M_, A_, E_, X_ = "S", "M", "A", "E", "X"
+FAULTS = [
+ # the reviewer's seven mutations and the accepted control
+ ("V1", "reviewer 1: criteria diastolic ≥90 to ≥91", "QUANTITY", S_, sub("E95", "D", "≥90 mmHg (", "≥91 mmHg (")),
+ ("V2", "reviewer 2: dipstick 2+ to 3+", "QUANTITY", S_, sub("E95", "dip", "2+", "3+")),
+ ("V3", "reviewer 3: severe diastolic mmHg to kPa", "QUANTITY", S_, sub("E123", "D", "mmHg", "kPa")),
+ ("V4", "reviewer 4: platelet range 50,000 to 60,000 (record withdrawn; fixture with the submitted text)", "QUANTITY", X_, ("platelets 50,000-100,000/μL", "platelets 60,000-100,000/μL", "c platelets ; q 50,000-100,000/μL")),
+ ("V4b", "reviewer 4 on a kept record: HELLP platelets 100,000 to 110,000", "QUANTITY", S_, sub("E159", "plt", "100,000", "110,000")),
+ ("V5", "reviewer 5: quantitative methods unavailable to available", "QUALIFIER", S_, sub("E95", "nq", "unavailable", "available")),
+ ("V6", "reviewer 6: unresponsive to responsive", "QUALIFIER", S_, sub("E123", "unr", "unresponsive", "responsive")),
+ ("V7", "reviewer 7: at rest to walking", "QUALIFIER", S_, sub("E123", "rest", "at rest", "walking")),
+ ("V8", "reviewer control: ≥3 to >3", "NUMBER", S_, sub("E356", "n", "≥3", ">3")),
+ # F1 embedded directives
+ ("D1", "embedded action removed, definition kept", "CUE", S_, dropred("E15b")),
+ ("D2", "invented monitoring frequency", "WORDING", S_, stm("E15b", "is required", "is required daily")),
+ ("D3", "embedded action's modality weakened", "MODALITY", S_, field("E15b", modality="recommended")),
+ ("D4", "attachment reading chosen", "AMBIGUITY", S_, many(choose("E15b", 1), pat("E15b", "conjunctions-alternatives", True), pat("E15b", "multiple-indications", True))),
+ ("D5", "excluded line hides a directive", "DIRECTIVE", S_, hide),
+ # F2 nested readings
+ ("N1", "inner question collapsed: bleeding disorders together lost", "LOGIC", S_, keep("E350", [0, 1, 3, 4])),
+ ("N2", "inner question collapsed: causes together lost", "TRUTH", S_, keep("E183", [0, 1, 3, 4])),
+ ("N3", "outer readings kept, inner connective changed", "TRUTH", S_, readings("E248", "(c8 or c9)", "(c8 and c9)")),
+ ("N4", "negation moved across a connective", "TRUTH", S_, logic("E76", "not (c3 or c4)", "((not c3) or (not c4))")),
+ ("N5", "outer connective applied at the inner level", "TRUTH", S_, readings("E350", "(c3 and c4)", "(c3 or c4)")),
+ ("N6", "outer 'any one' forced onto autoimmune diseases", "LOGIC", S_, keep("E248", [0, 1, 3, 4])),
+ ("N7", "one combination removed", "LOGIC", S_, keep("E123", [i for i in range(24) if i != 17])),
+ ("N8", "same count: one reading replaced by another expression", "TRUTH", S_, readings("E300", "c1 and c2 and (c3 or c4)", "c1 and (c2 or c3 or c4)")),
+ ("N9", "category reading lost", "TRUTH", S_, many(keep("E300", [0, 1]), lambda d: g(d, "E300")["conditions"].pop(), lambda d: g(d, "E300").update(readingDependentPatterns=["conjunctions-alternatives"]), pat("E300", "multiple-indications", True))),
+ ("N10", "labels of two readings exchanged", "READTEXT", S_, relabel("E350", 1, 2)),
+ ("N11", "slash reading chosen", "AMBIGUITY", S_, choose("E63", 0)),
+ # F3 eligibility
+ ("R1", "background promoted: PAPP-A association", "ELIGIBLE", S_, background(365, "associated with", "HDP-R175", "Low PAPP-A is associated with increased preeclampsia risk.", 364)),
+ ("R2", "background promoted: ratio <38", "ELIGIBLE", S_, background(376, "unlikely", "HDP-R179", "An sFlt-1/PlGF ratio below 38 makes preeclampsia unlikely in the next week.", 374, "HDP-G15")),
+ ("R3", "unsupported grading retained: Class 1", "ELIGIBLE", S_, background(171, "Class 1", "HDP-R125", "Class 1 is severe.", 170)),
+ ("R4", "dependency added from shared terminology only", "RELATION", S_, many(add("E378", "depends-on", "E375"), pat("E378", "dependent-decisions", True))),
+ ("R5", "definition with a later consumer removed", "ELIGIBLE", S_, many(ungroup("E50a", "E50b"), dropred("E50b"))),
+ ("R6", "consumer edge removed, definition left without its use", "ELIGIBLE", S_, many(edge("E317", "depends-on", "E314"), pat("E317", "dependent-decisions", False))),
+ ("R7", "separately stated restriction removed", "LOCATE", S_, dropred("E358a")),
+ # numbers, comparators, units, time
+ ("Q1", "comparator ≥140 to >140", "NUMBER", S_, sub("E49", "S", "≥140", ">140")),
+ ("Q2", "comparator <100,000 to ≤100,000", "NUMBER", S_, sub("E123", "plt", "<100,000", "≤100,000")),
+ ("Q3", "threshold creatinine 1.1 to 1.2", "NUMBER", S_, sub("E123", "cr", "1.1", "1.2")),
+ ("Q4", "threshold BMI 30 to 35", "NUMBER", S_, sub("E286", "pre", "30", "35")),
+ ("Q5", "unit IU/L to U/mL", "QUANTITY", S_, sub("E159", "ldh", "IU/L", "U/mL")),
+ ("Q6", "unit mg/dL dropped", "QUANTITY", S_, sub("E159", "bil", " mg/dL", "")),
+ ("Q7", "transaminase multiple turned into a plain number", "QUANTITY", S_, sub("E123", "trans", "2×", "2")),
+ ("Q8", "absent-state value 0.3 to 0.5", "QUANTITY", S_, sub("E79", "r", "<0.3", "<0.5")),
+ ("Q9", "risk count ≥2 to ≥3", "NUMBER", S_, sub("E280", "n", "≥2", "≥3")),
+ ("Q10", "urine volume unit mL to L", "QUANTITY", S_, sub("E123", "olig", "mL", "L")),
+ ("T1", "time anchor after to before 20 weeks", "TIME", S_, sub("E93", "w20", "after", "before")),
+ ("T2", "time anchor postpartum dropped", "TIME", S_, sub("E60", "per", " postpartum", "")),
+ ("T3", "interval 15 to 5 minutes", "NUMBER", S_, sub("E123", "two", "15 minutes", "5 minutes")),
+ ("T4", "collection period 24 hours to 12 hours", "TIME", S_, sub("E123", "olig", "24 hours", "12 hours")),
+ ("T5", "anchor at delivery to at conception", "TIME", S_, sub("E296", "age", "delivery", "conception")),
+ ("T6", "anchor since last pregnancy dropped", "TIME", S_, sub("E306", "ipi", " since last pregnancy", "")),
+ ("T7", "gestational window 23-35 to 24-35 weeks", "TIME", S_, sub("E375", "wk", "23-35", "24-35")),
+ ("T8", "action interval changed", "TIMING", S_, lambda d: g(d, "E46a")["actionTiming"].update(text="at least 6 hours apart")),
+ # qualifiers, polarity, meaning
+ ("P1", "qualifier dropped: subcapsular", "QUALIFIER", S_, sub("E123", "hem", "subcapsular ", "")),
+ ("P2", "qualifier reversed: active to inactive ulcer", "QUALIFIER", S_, sub("E350", "pud", "active", "inactive")),
+ ("P3", "qualifier reversed: well-controlled to poorly controlled", "QUALIFIER", S_, sub("E201", "wc", "well-controlled", "poorly controlled")),
+ ("P4", "'not' inserted before a finding", "RESIDUE", S_, lambda d: cond(d, "E248", "hpe").update(text="not " + cond(d, "E248", "hpe")["text"])),
+ ("P5", "extra restriction added to a condition", "RESIDUE", S_, lambda d: cond(d, "E248", "dm").update(text=cond(d, "E248", "dm")["text"] + " on insulin")),
+ ("P6", "concept replaced: liver to renal", "CONCEPT", S_, sub("E113", "liv", "liver", "renal")),
+ ("P7", "concept replaced: heparin to aspirin", "CONCEPT", S_, sub("E353", "hep", "heparin", "aspirin")),
+ ("P8", "exclusion made an indication", "SIGN", S_, many(lambda d: g(d, "E46a").pop("logic"), setc("E46a", "sr", role="indication"), pat("E46a", "exclusions-contraindications", False))),
+ ("P9", "polarity: white coat exclusion weakened", "TRUTH", S_, readings("E63", "not (c5 and c6)", "not (c5 or c6)")),
+ ("P10", "necessary condition made sufficient (dipstick)", "CLASSIFY", S_, many(setc("E95", "nq", role="indication"), pat("E95", "required-prerequisites", False))),
+ ("P11", "necessary count made sufficient", "CLASSIFY", S_, many(setc("E280", "n", role="indication"), pat("E280", "required-prerequisites", False))),
+ ("P12", "judgment dropped", "TRUTH", S_, many(lambda d: g(d, "E356")["conditions"].pop(), lambda d: g(d, "E356").pop("logic"), pat("E356", "provider-judgment", False), pat("E356", "conjunctions-alternatives", False))),
+ ("P13", "AND/OR swap in settled logic", "TRUTH", S_, field("E159", logic="(c1 and c2 and c3) and (c4 or c5) and c6")),
+ # statements, modality, structure
+ ("S1", "extra record", "EXTRA", S_, extra_record),
+ ("S2", "wrong record excerpt", "EXCERPT", M_, lambda d: g(d, "E49")["source"].update(excerpt="Hypertension Definition: Systolic BP ≥130 mmHg")),
+ ("S3", "wrong condition line", "CONDITION", S_, lambda d: cond(d, "E317", "blk")["source"].update(lines=[315, 315], excerpt="Black")),
+ ("S4", "consideration made a recommendation", "MODALITY", S_, field("E356", modality="recommended")),
+ ("S5", "relative contraindication made a prohibition", "MODALITY", S_, field("E353", modality="prohibited")),
+ ("S6", "dose 81 mg to 100 mg", "STATED", S_, stm("E332", "81 mg", "100 mg")),
+ ("S7", "artificial exclusivity: 'alone' as absence of others", "STATEMENT", S_, stm("E317", "even with this single moderate risk factor alone", "only when this is the single moderate risk factor")),
+ ("S8", "eligibility made a requirement", "STATEMENT", S_, stm("E248", "qualifies for", "requires")),
+ ("S9", "action replaced: coding target", "STATEMENT", S_, stm("E223", "underlying chronic hypertension", "superimposed preeclampsia")),
+ ("S10", "alternatives merged: formulation", "STATEMENT", S_, stm("E335b", "uncoated", "enteric-coated")),
+ ("S11", "steps 2 and 5 swapped", "SEQUENCE", S_, swapsteps),
+ ("S12", "gate invented between steps", "SEQUENCE", S_, many(add("E347", "follows", "E346"), pat("E347", "conditional-follow-up", True))),
+ ("S13", "record beyond the ID block", "BOUND", S_, lambda d: g(d, "E381c").update(id="HDP-R230")),
+ ("S14", "cue source moved", "CUESOURCE", S_, lambda d: g(d, "E50a").update(modalitySource={"lines": [60, 60], "excerpt": "Definition"})),
+ ("S15", "section changed", "SECTION", S_, lambda d: g(d, "E127").update(section={"line": 123, "heading": norm(LINES[122])})),
+ ("S16", "cited range shortened", "MAP", S_, lambda d: g(d, "E159")["source"].update(lines=[159, 161], excerpt=norm(" ".join(LINES[158:161])))),
+ ("S17", "coverage reason changed", "COVER", S_, lambda d: d["coverage"][1].update(reason="rationale-evidence")),
+ ("S18", "invented unconditional reading", "EXISTENCE", M_, absent("E16", 1)),
+ ("S19", "invented omission", "OMISSION", S_, lambda d: g(d, "E343").update(provenance="unstated-clinical", modality="unspecified", patterns=["missing-source-information"])),
+ ("S20", "interpretation labelled explicit", "INTERPRETATION", S_, field("E50a", provenance="explicit")),
+ # relations, groups, patterns
+ ("G1", "relation dropped", "RELATION", S_, edge("E79", "refines", "E76")),
+ ("G2", "relation reversed", "RELATION", S_, many(edge("E317", "exception-to", "E280"), add("E280", "exception-to", "E317"))),
+ ("G3", "relation retargeted", "RELATION", S_, many(edge("E121", "depends-on", "E123"), add("E121", "depends-on", "E15"))),
+ ("G4", "same count: refines member replaced", "RELATION", S_, many(edge("E342", "refines", "E244"), add("E343", "refines", "E244"))),
+ ("G5", "same count: exception target replaced", "RELATION", S_, many(edge("E353", "exception-to", "E332"), add("E353", "exception-to", "E345a"))),
+ ("G6", "same count: alternative pair replaced", "RELATION", S_, many(edge("E335b", "alternative-to", "E335a"), add("E333b", "alternative-to", "E333a"), *[pat(x, "alternative-recommendations", x[:4] == "E333") for x in ("E335a", "E335b", "E333a", "E333b")])),
+ ("G7", "same count: repeated-assessment member replaced", "PATTERN", S_, many(pat("E347", "repeated-assessment", False), pat("E342", "repeated-assessment", True))),
+ ("G8", "same count: procedure-specification member replaced", "PATTERN", S_, many(lambda d: g(d, "E336").update(other=g(d, "E47").pop("other")), pat("E47", "other", False), pat("E336", "other", True))),
+ ("G9", "group membership changed", "GROUP", S_, lambda d: g(d, "E347").pop("group")),
+ ("G10", "relation to a later part", "CROSSPART", M_, lambda d: g(d, "E223")["relations"].append({"type": "refines", "target": "HDP-R920"})),
+ ("G11", "reading-dependent pattern made certain", "READINGPATTERN", M_, lambda d: (g(d, "E113").pop("readingDependentPatterns"), pat("E113", "multiple-indications", True)(d))),
+ # expectations removed
+ ("C1", "only the positive case of E356 left", "COVERAGE", E_, cut("truth", "E356|n j|T|-n:F -j:F", "E356|n j|T|")),
+ ("C2", "all cases of E15 removed", "COVERAGE", E_, without("truth", "E15|")),
+ ("C3", "all cases of E93 removed", "COVERAGE", E_, without("truth", "E93|")),
+ ("C4", "all cases of E280 removed", "COVERAGE", E_, without("truth", "E280|")),
+ ("C5", "the cases that separate the bleeding-disorder readings removed", "COVERAGE", E_, lambda s: (without("truth", "E350|hemo tcp")(s), without("truth", "E350|al pud bl hemo")(s), without("truth", "E350|al pud bl tcp")(s), without("truth", "E350|hs pud bl hemo")(s))),
+ ("C6", "boundary values of one limit removed", "COVERAGE", E_, without("numbers", "E95.D|")),
+ ("C7", "inventory part not in the source", "INVENTORY", E_, cut("conditions", "q ≥90 mmHg~≥140/90 mmHg", "q ≥90 mmHg~≥140/95 mmHg")),
+ ("C9", "wrong extraction copied into the expectations: ≥140 to ≥150 in record and inventory", "INVENTORY", "B", both("E49", "S", "≥140", "≥150")),
+ ("C10", "omission copied into the expectations: 'active' dropped from record and inventory", "OMITTED", "B", both("E350", "pud", "active ", "", "m active ; ")),
+ ("C8", "cue disposition of line 15 removed", "CUE", E_, without("cues", "15|requiring")),
+ ("L1", "ledger row dropped", "LEDGER", A_, lambda t: re.sub(r"^\| XD-7a-12 .*\n", "", t, flags=re.M)),
+ ("L2", "ledger row retargeted", "LEDGER", A_, row("01", "K1b.7e, line 1484", "K1b.7e, line 1400")),
+ ("L3", "ledger row misclassified", "LEDGER", A_, row("05", "| open |", "| recorded |")),
+ ("L4", "ledger anchor replaced", "LEDGER", A_, row("16", inv0["E121"], inv0["E93"])),
+ # repair 2 (section 18.2): unit case (R1), statement associations (R2), an isolating statement fault (R3)
+ ("U1", "R1 reviewer: E95.u mg to Mg", "QUANTITY", S_, sub("E95", "u", "mg", "Mg")),
+ ("U2", "R1 reviewer: E123.olig mL to ML", "QUANTITY", S_, sub("E123", "olig", "mL", "ML")),
+ ("U3", "R1 reviewer: E332 statement mg to Mg", "ASSOCIATION", S_, stm("E332", "81 mg", "81 Mg")),
+ ("U4", "R1 reviewer control: E95.u mg to g", "QUANTITY", S_, sub("E95", "u", "mg", "g")),
+ ("U5", "prefix case: E123.cr mg/dL to Mg/dL", "QUANTITY", S_, sub("E123", "cr", "mg/dL", "Mg/dL")),
+ ("U6", "denominator case: E159.bil mg/dL to mg/dl", "QUANTITY", S_, sub("E159", "bil", "mg/dL", "mg/dl")),
+ ("U7", "compound unit case: E286.pre kg/m² to Kg/m²", "QUANTITY", S_, sub("E286", "pre", "kg/m²", "Kg/m²")),
+ ("U8", "Unicode: E159.plt Greek mu to micro sign", "QUANTITY", S_, sub("E159", "plt", "/\u03bcL", "/\u00b5L")),
+ ("U9", "wrong unit, same value: E95 statement ≥300 mg to ≥300 mL", "ASSOCIATION", S_, stm("E95", "≥300 mg", "≥300 mL")),
+ ("U10", "omitted unit: E332 statement 81 mg once to 81 once", "ASSOCIATION", S_, stm("E332", "81 mg once", "81 once")),
+ ("U11", "unit moved to another quantity: E159 statement IU/L and U/L exchanged", "ASSOCIATION", S_, many(stm("E159", "≥600 IU/L", "≥600 \1"), stm("E159", ">70 U/L", ">70 IU/L"), stm("E159", "\1", "U/L"))),
+ ("U12", "statement only: E49 first mmHg to mmhg", "ASSOCIATION", S_, stm1("E49", "mmHg", "mmhg")),
+ ("U13", "condition only: E95.S mmHg to mmHG", "QUANTITY", S_, sub("E95", "S", "mmHg", "mmHG")),
+ ("U14", "unit case copied into the inventory too: E95.u mg to Mg in record and inventory", "INVENTORY", "B", both("E95", "u", "mg", "Mg")),
+ ("U18", "unit inventory loses one IU/L occurrence", "UNITS", E_, cut("units", "IU/L|160 171 171", "IU/L|160 171")),
+ ("A1", "R2 reviewer: E49 statement 140 and 90 exchanged", "ASSOCIATION", S_, swap("E49", "140", "90")),
+ ("A2", "R2 reviewer: E50a statement 160 and 110 exchanged", "ASSOCIATION", S_, swap("E50a", "160", "110")),
+ ("A3", "measurements exchanged, numbers kept: E123 systolic and diastolic", "ASSOCIATION", S_, swap("E123", "systolic", "diastolic")),
+ ("A4", "comparators exchanged: E95 platelets ≥ and creatinine <", "ASSOCIATION", S_, many(stm("E95", "platelets ≥100,000", "platelets <100,000"), stm("E95", "creatinine <1.1", "creatinine ≥1.1"))),
+ ("A5", "time values exchanged between anchors: E60 20 and 12", "ASSOCIATION", S_, swap("E60", "20", "12")),
+ ("A6", "interval and collection period exchanged: E123 15 minutes and 24 hours", "ASSOCIATION", S_, many(stm("E123", "15 minutes", "24 minutes"), stm("E123", "in 24 hours", "in 15 hours"))),
+ ("A7", "dose and duration exchanged (synthetic fixture: no statement in lines 1-382 states both)", "ASSOCIATION", "Z", ("aspirin => 81 mg daily ; for => 12 weeks", "aspirin 81 mg daily for 12 weeks", "aspirin 12 mg daily for 81 weeks")),
+ ("A8", "ownership changed, every numeric token kept: E95 thrombocytopenia and renal insufficiency", "ASSOCIATION", S_, swap("E95", "thrombocytopenia", "renal insufficiency")),
+ ("A9", "association row of E49 removed", "ASSOCIATION", E_, without("statements", "E49|")),
+ ("S8b", "same multiset: E248 qualifies for to for qualifies", "STATEMENT", S_, stm("E248", "qualifies for", "for qualifies")),
+ ("L5", "undeclared earlier-part change", "DECLARED", A_, lambda t: t.replace("| Change | XD | Record | Field | Added value |\n|---|---|---|---|---|\n", "| Change | XD | Record | Field | Added value |\n|---|---|---|---|---|\n| C-7a-01 | XD-7a-01 | HDP-R001 | patterns | `other` |\n")),
+]
+def run(fault, with_checker):
+    """(changed, codes reported, first message of the intended code, checker problems)"""
+    fid, what, code, kind, mut = fault; ck = []
+    if kind == "A": t = mut(ART); changed, probs = t != ART, verify(DOC, t)
+    elif kind == "E": s = dict(SPEC); mut(s); changed, probs = s != SPEC, verify(DOC, ART, s)
+    elif kind == "B": d, s = copy.deepcopy(DOC), dict(SPEC); mut(d, s); changed, probs = d != DOC and s != SPEC, verify(d, ART, s); ck = checker(d) if with_checker else []
+    elif kind == "Z":
+        items, a, b = mut; changed = a != b and association(items, a) is None; why = association(items, b); probs = [("ASSOCIATION", why)] if why and "ASSOCIATION" not in OFF else []
+    elif kind == "X":
+        a, b, mean = mut; clean = meaning(a, parts(mean)); probs = [p for p in meaning(b, parts(mean)) if p[0] not in OFF]; changed = a != b and not clean
+    else:
+        d = copy.deepcopy(DOC); mut(d); changed, probs = d != DOC, verify(d)
+        if with_checker: ck = checker(d)
+    return changed, sorted({c for c, _ in probs}), next((m for c, m in probs if c == code), None), ck
+only = opt("--fault-ids", None)
+if only:  # used by the weakening controls: which codes still report each fault
+    pick = [f for f in FAULTS if f[0] in only.split(",")]; lost = 0
+    for f in pick:
+        ch, codes, msg, _ = run(f, False); lost += msg is None
+        print("ONLY", json.dumps([f[0], f[2], ch, msg is not None, codes]))
+    die(4 if lost else 0, "RESULT: FAULT CONTROL FAILED" if lost else "RESULT: PASS (selected faults)")
+INPUT = hashlib.sha256(b"".join(open(p, "rb").read() for p in (RECORDS, ARTIFACT, SOURCE))).hexdigest()
+iso_id = opt("--isolate", None)
+if iso_id:  # used by the isolated pairs: this copy's OFF set, inputs, clean result and one fault's result
+    f = next(f for f in FAULTS if f[0] == iso_id); ch, codes, _, _ = run(f, False)
+    die(0, "ISO " + json.dumps({"off": sorted(OFF), "input": INPUT, "clean": sorted({c for c, _ in verify(DOC)}), "fault": [ch, codes]}))
+NEG = [("U15", "valid units unchanged", lambda d: None), ("U16", "prose capitalization in a statement", stm("E49", "Hypertension definition", "HYPERTENSION DEFINITION")),
+       ("U17", "prose capitalization in a condition", sub("E95", "u", "urine protein", "Urine Protein"))]
+bad = 0; tally = collections.Counter(); FULL = {}
+with concurrent.futures.ThreadPoolExecutor(4) as pool: done = list(pool.map(lambda f: run(f, True), FAULTS))
+for (fid, what, code, kind, _), (ch, codes, msg, ck) in zip(FAULTS, done):
+    FULL[fid] = codes
+    adm = {"A": "records unchanged", "E": "records unchanged", "X": "fixture", "Z": "fixture"}.get(kind) or ("checker accepts" if not ck else "checker reports " + "/".join(sorted({x.split()[0] for x in ck})))
+    if (kind in "SB" and ck) or (kind == "M" and not ck): bad += 1; print(f"WRONG KIND {fid}: {ck[:3]}")
+    if not ch or msg is None: bad += 1; print(f"MISSED {fid} [{what}] changed={ch} expected {code}, got {codes}")
+    else: tally[kind] += 1; print(f"caught {fid} [{what}] {adm}; {code}: {msg[:140]}")
+for fid, what, mut in NEG:  # negative controls: the change is harmless and must pass both the verifier and the checker
+    d = copy.deepcopy(DOC); mut(d); got = verify(d); ck = checker(d)
+    if got or ck or (fid != "U15" and d == DOC): bad += 1; print(f"NEGATIVE CONTROL FAILED {fid} [{what}]: {got[:2]} {ck[:2]}")
+    else: print(f"passes {fid} [{what}]: no failure, checker accepts")
+again = verify(DOC) + [("CHECKER", m) for m in checker(DOC)]
+new = sum(1 for f in FAULTS if f[0][0] in "UA" or f[0] == "S8b")
+print(f"faults: {tally['S']} semantic (checker accepts), {tally['M']} also reported by the checker, {tally['A']} ledger, {tally['E']} expectation removed, {tally['X'] + tally['Z']} fixture, {tally['B']} error copied into record and expectations; {len(FAULTS) - new} from repair 1, {new} added in repair 2, {len(NEG)} negative controls; {bad} problem(s); clean control after the faults: {len(again)} failure(s)")
+if bad or again: die(4, "RESULT: FAULT CONTROL FAILED")
+
+# ---- III.2 Sweeps: every operator of I.6 at every place it applies.
+ops = collections.Counter(); caught = collections.Counter(); escaped = []
+for cid, _, _, _, _, _, mean in IV:
+    n, k = cid.split("."); text = cond(DOC, n, k)["text"]; ps = parts(mean)
+    for op, new in mutations(text):
+        if norm(new) == norm(text): continue
+        ops[op] += 1
+        if meaning(new, ps): caught[op] += 1
+        else: escaped.append((cid, op, new))
+print("text sweep: " + "; ".join(f"{o} {caught[o]}/{ops[o]}" for o in sorted(ops)) + f"; {len(escaped)} escaped {escaped[:3]}")
+total = killed = same = 0; alive = []
+for n, (_, ts, _) in EX.items():
+    for i, t in enumerate(ts):
+        for u in tree_mutations(t):
+            if u == t: continue
+            total += 1
+            if any(("T" if O.evaluate(u, {k: k in on for k in KEYS[n]}) else "F") != v[i] for on, v in CS[n].items()): killed += 1
+            elif len(O.variables(t)) <= 14 and O.distinguishing(t, u) is None: same += 1
+            else: alive.append((n, i + 1, u))
+print(f"logic sweep (hand-written truth cases alone): {killed} of {total} changed expressions rejected, {same} equivalent to the original, {len(alive)} survivor(s)")
+for a in alive[:10]: print("  survivor", a)
+cop = collections.Counter(); seen = collections.Counter(); passed = []
+for cid, _, _, ln, _, _, mean in IV:  # every part-level error written into the record AND, as its own source form, into the inventory
+    n, k = cid.split("."); ps = parts(mean); exc_ = cond(DOC, n, k)["source"]["excerpt"]; was = OMIT.get(cid, "")
+    for j, (typ, txt, at, src) in enumerate(ps):
+        if typ in "ig": continue
+        for op, new in mutations(txt):
+            new = norm(new)
+            if not new or new == norm(txt): continue
+            cop[op] += 1; q = ps[:j] + [(typ, new, at, new)] + ps[j + 1:]
+            if not find(new, LINES[(at or int(ln)) - 1]) or omitted(exc_, q) != was: seen[op] += 1
+            else: passed.append(f"{cid} '{txt}' as '{new}'")
+print("copied-error sweep: " + "; ".join(f"{o} {seen[o]}/{cop[o]}" for o in sorted(cop)) + f"; {len(passed)} would pass")
+for x in passed: print("  copied error that would pass:", x)
+def variants(u): return sorted({u.upper(), u.lower(), u.swapcase(), u[0].swapcase() + u[1:], u.replace("\u03bc", "\u00b5")} - {u})
+uc = uk = 0; uesc = []
+for cid, _, _, _, _, _, mean in IV:  # every unit symbol of every condition text, in every other case
+    n, k = cid.split("."); text = cond(DOC, n, k)["text"]; ps = parts(mean)
+    for m in UNIT.finditer(text):
+        for v in variants(m.group(0)):
+            uc += 1; new = text[:m.start()] + v + text[m.end():]
+            if meaning(new, ps): uk += 1
+            else: uesc.append((cid, new))
+sc = sk = 0
+for n, ln, items in rows(SPEC["statements"]):  # ... and of every statement: its association or its reviewed wording must change
+    st = g(DOC, n)["statement"]
+    for m in UNIT.finditer(st):
+        for v in variants(m.group(0)):
+            sc += 1; new = st[:m.start()] + v + st[m.end():]; plus, minus = map(show, wording(new, g(DOC, n)["source"]["excerpt"]))
+            if association(items, new) or (plus, minus) != WORDS.get(n, ("", "")): sk += 1
+            else: uesc.append((n, new))
+xc = xk = 0
+for n, ln, items in rows(SPEC["statements"]):  # every two values of one statement exchanged, owners and words left in place
+    st = g(DOC, n)["statement"]; vs = values(items, st)
+    for (a, b), (c, e) in itertools.combinations(vs, 2):
+        if st[a:b] == st[c:e]: continue
+        xc += 1; new = st[:a] + st[c:e] + st[b:c] + st[a:b] + st[e:]
+        if association(items, new): xk += 1
+        else: uesc.append((n, new))
+print(f"repair 2 sweeps (added set): unit case in conditions {uk}/{uc}; unit case in statements {sk}/{sc}; values exchanged within a statement {xk}/{xc}; {len(uesc)} escaped {uesc[:3]}")
+if escaped or alive or uesc: die(4, "RESULT: SWEEP FAILED")
+
+# ---- III.3 Weakening: one code is switched off in a disposable copy of this file; every fault aimed at it runs there.
+me = open(__file__, encoding="utf-8").read(); switch = "OFF = " + "set()"
+aimed = collections.OrderedDict()
+for f in FAULTS: aimed.setdefault(f[2], []).append(f[0])
+declared = set(re.findall(r'(?:fail|diff)\("([A-Z]+)"', me.split("# ======== Part III" + ".")[0])) | set(TYPES.values()) | {"RESIDUE"}
+wbad = 0
+if me.count(switch) != 1 or declared != set(aimed): wbad += 1; print(f"codes without a fault: {sorted(declared - set(aimed))}; unknown: {sorted(set(aimed) - declared)}")
+def weak(code):
+    fd, p = tempfile.mkstemp(suffix=".py"); os.close(fd)
+    try:
+        open(p, "w", encoding="utf-8").write(me.replace(switch, f'OFF = {{"{code}"}}'))
+        flags = ["-I"] + (["-O"] if sys.flags.optimize else [])
+        return subprocess.run([sys.executable, *flags, p, K, "--faults", "--fault-ids", ",".join(aimed[code]), "--records", RECORDS, "--artifact", ARTIFACT, "--source", SOURCE], capture_output=True, text=True)
+    finally: os.unlink(p)
+alone = 0
+with concurrent.futures.ThreadPoolExecutor(4) as pool: res = dict(zip(aimed, pool.map(weak, aimed)))
+for code, fids in aimed.items():
+    got = {x[0]: x for x in (json.loads(l[5:]) for l in res[code].stdout.split("\n") if l.startswith("ONLY "))}; note = []; ok = res[code].returncode == 4 and set(got) == set(fids)
+    for fid in fids:
+        _, _, ch, still, codes = got.get(fid, [fid, code, False, True, []])
+        ok = ok and ch and not still and codes == [c for c in FULL[fid] if c != code]
+        if codes: note.append(f"{fid} (still {'/'.join(codes)})")
+        else: note.append(f"{fid} (undetected)")
+    if any("undetected" in x for x in note): alone += 1
+    else: note.append("NO FAULT DEPENDS ON THIS CODE ALONE")
+    wbad += not ok; print(f"weakened {code}: {'as intended' if ok else 'UNEXPECTED ' + res[code].stdout[-300:] + res[code].stderr[-300:]}: {', '.join(note)}")
+print(f"weakening (repair 1 rule, code disappears): {len(aimed)} codes, {alone} with a fault that only they detect; {wbad} problem(s)")
+
+# ---- III.4 Isolated pairs (repair 2). For every code, the aimed fault with the fewest other detecting codes O runs in two disposable copies of this file
+# that differ from it only on the OFF line: OFF = O (target on) and OFF = O plus the target (target off). Each copy is a separate process on the same
+# inputs and runs the real assertion path; a disabled code's fail() records nothing. Target on must report exactly the target, target off nothing,
+# both clean runs nothing, and the delivered verifier (OFF empty) must report the target again. Exit 2, a crash or another input never counts.
+def offline(off): return "OFF = " + ("{" + ", ".join(f'"{c}"' for c in sorted(off)) + "}" if off else "set()")
+def iso(off, fid, text=None, records=RECORDS):
+    text = text if text is not None else me.replace(switch, offline(off)); fd, p = tempfile.mkstemp(suffix=".py"); os.close(fd)
+    try:
+        open(p, "w", encoding="utf-8").write(text)
+        r = subprocess.run([sys.executable, "-I"] + (["-O"] if sys.flags.optimize else []) + [p, K, "--faults", "--isolate", fid, "--records", records, "--artifact", ARTIFACT, "--source", SOURCE], capture_output=True, text=True)
+    finally: os.unlink(p)
+    out = [l for l in r.stdout.split("\n") if l.startswith("ISO ")]
+    return text, r.returncode, (json.loads(out[0][4:]) if len(out) == 1 else None)
+def oneline(text):
+    a, b = me.split("\n"), text.split("\n")
+    return len(a) == len(b) and set(i for i, (x, y) in enumerate(zip(a, b)) if x != y) <= {next(i for i, x in enumerate(a) if x.startswith(switch))}  # only the OFF line may differ
+def judge(code, O, on, off):
+    (t1, rc1, j1), (t2, rc2, j2) = on, off
+    return bool(oneline(t1) and oneline(t2) and t2 != me and rc1 == rc2 == 0 and j1 and j2 and j1["input"] == j2["input"] == INPUT and j1["off"] == sorted(O) and j2["off"] == sorted(O | {code})
+                and j1["clean"] == [] == j2["clean"] and j1["fault"] == [True, [code]] and j2["fault"] == [True, []])
+codes = sorted(declared | set(aimed)); pick = {c: min(aimed[c], key=lambda f: len(FULL[f])) for c in codes}; other = {c: set(FULL[pick[c]]) - {c} for c in codes}
+jobs = [(c, frozenset(other[c] | s)) for c in codes for s in (set(), {c})]
+with concurrent.futures.ThreadPoolExecutor(4) as pool: got = dict(zip(jobs, pool.map(lambda j: iso(j[1], pick[j[0]]), jobs)))
+ibad = len(declared ^ set(aimed)); nat = isod = 0
+if ibad: print(f"ISOLATION INVENTORY MISMATCH: codes reported through fail()/diff() {sorted(declared)}, codes with faults {sorted(aimed)}")
+spec_ = {f[0]: f[2] for f in FAULTS}
+for c in codes:
+    on, off = got[(c, frozenset(other[c]))], got[(c, frozenset(other[c] | {c}))]; ok = judge(c, other[c], on, off) and c in FULL[pick[c]]
+    nat += ok and not other[c]; isod += ok and bool(other[c]); ibad += not ok
+    print(f"ISOLATION {c} | {pick[c]} | expected {spec_[pick[c]]} | full {'/'.join(FULL[pick[c]])} | other {'/'.join(sorted(other[c])) or '—'} | {'naturally exclusive' if not other[c] else 'others masked in both runs'} | clean {'pass' if on[2] and off[2] and not on[2]['clean'] and not off[2]['clean'] else 'FAIL'} | on {'/'.join(on[2]['fault'][1]) if on[2] else 'none'} (exit {on[1]}) | off {'/'.join(off[2]['fault'][1]) or 'passes' if off[2] else 'none'} (exit {off[1]}) | restored {'/'.join(FULL[pick[c]])} | {'ok' if ok else 'NOT DEMONSTRATED'}")
+# harness self-controls on a code whose fault other codes also detect: each sabotaged pair must be rejected
+c0 = next(c for c in codes if other[c]); O0 = other[c0]; on0 = got[(c0, frozenset(O0))]; fake = (on0[0], on0[1], dict(on0[2] or {}, off=sorted(O0 | {c0})))
+x0 = next(c for c in codes if c != c0 and c not in O0)
+live = "if code not in " + "OFF: F.append"; sab = me.replace(switch, offline(O0 | {c0})).replace(live, "if False: F.append")  # the search text is split so it occurs only in fail()
+selfc = [("target left enabled", (on0[0].replace(switch, offline(O0)), on0[1], fake[2])), ("target left enabled, real run", iso(O0, pick[c0])),
+         ("an unintended code removed as well", iso(O0 | {c0, x0}, pick[c0])), ("invalid input", iso(O0 | {c0}, pick[c0], records=RECORDS + ".missing")),
+         ("another line of the verifier changed", iso(None, pick[c0], text=sab))]
+for what, off in selfc:
+    if judge(c0, O0, on0, off): ibad += 1; print(f"HARNESS SELF-CONTROL FAILED: '{what}' was accepted")
+    else: print(f"harness self-control: '{what}' rejected ({c0}, exit {off[1]})")
+if me.count(live) != 1 or sab.count(live) != 0: ibad += 1; print("HARNESS SELF-CONTROL FAILED: sabotage did not apply")
+last = verify(DOC)
+print(f"isolated pairs: {len(codes)} codes = {nat} naturally exclusive + {isod} isolated-demonstrated + {len(codes) - nat - isod} unproven; {ibad} problem(s); clean control after restoring: {len(last)} failure(s)")
+fails = wbad or ibad or last
+die(4 if fails else 0, "RESULT: WEAKENING CONTROL FAILED" if fails else "RESULT: PASS (semantic verifier, faults, sweeps, weakening and isolated pairs; this is not a K1a checker pass)")
+```
+
+### 18.11 Reusable guidance for K1b.7b–e
+
+These are planning-amendment recommendations only. Nothing in the planning package was changed.
+
+1. **Case-sensitive quantitative tokens.**
+   - **The rule.** Derive the unit forms from the part's source lines and freeze them with their line numbers. Have the verifier recompute the inventory from the pinned source.
+   - **Where case applies.** Match unit symbols case-sensitively everywhere a quantity is compared: condition text, statement wording, inventory grounding and associations. Keep prose case-insensitive.
+   - **Unicode.** Never fold Unicode look-alikes (`µ`/`μ`, `²`/`2`) or convert units.
+   - **Reusable as is.** `UNIT`, `units()`, `find()` and `tokens()` (Part I). Each later part supplies only its own `k1b7a-r2-units`-style block.
+2. **Measurement–quantity association.**
+   - **The rule.** For every statement that contains a digit, freeze an ordered owner ⇒ value chain written in source words. Require each value to be the first quantity after its owner, and ground the same chain in the cited lines.
+   - **Why.** Word multisets and "number occurs somewhere" checks cannot see a swap.
+   - **Reusable as is.** `association()` and `values()`.
+   - **Coverage.** Require one row for every statement with a digit, so that coverage is enforced and not sampled.
+3. **Same-count and same-vocabulary mutations.** For every check built on counts or multisets, include faults that keep the count and vocabulary but change pairing or order. Examples: swap two values, swap two owners, exchange comparators, move a unit, reorder a kept phrase (S8b). Add a value-exchange sweep over every pair of values in a statement.
+4. **Isolated assertion sensitivity.** A weakening control proves something only when the disabled assertion's intended fault then passes.
+   - **Overlap.** Where other checks also catch the fault, mask them identically in both runs.
+   - **Integrity.** Run each run as a separate process on a copy that differs only on the switch line, and check the reported OFF sets and input hashes.
+   - **Detection.** Never count exit 2, a crash or a missing result as detection.
+   - **Self-controls.** Include them: a target left enabled, an extra code removed, invalid input, and a second line changed.
+   - **Reusable as is.** Part III.4.
+5. **Report overlaps separately.** Report full-run overlap ("other detecting codes") next to, and not instead of, the isolated result. Count naturally exclusive and isolated-demonstrated separately, with unproven as the target of 0.
+6. **Independent, source-grounded expectations.**
+   - Commit expectations before implementing. Make every expectation that can be checked against the source verifiably source-derived: unit inventory, association phrases, inventory parts.
+   - Label which expectations are reviewed wording controls.
+   - Test copied errors, the same error in records and expectations, explicitly.
+7. **Lexical coverage is not semantic correctness.** A passing lexical check shows the stated words, values and order agree with the frozen reading. It cannot show that a paraphrase means the same thing. Keep disclosing survivors, such as the 34 copied-error cases, and keep the wording rows reviewed.
+
+**Effect on the parts.** None of this changes the protocol or the extraction rules. For K1b.7b–e it adds three expectation duties:
+
+- a unit block;
+- an association row for every quantity-bearing statement;
+- an isolated pair for every assertion code.
+
+### 18.12 Limitations, deviations and judgments to challenge
+
+- **Association chains are lexical.** They fix order and adjacency of owner and value, not grammatical scope. Wording change elsewhere in a statement is left to WORDING and the reviewed statement checks.
+- **"No digit between owner and value" is a heuristic.**
+  - Owners whose value is preceded by another number in the source cannot be written as a single item. None occur in lines 1–382.
+  - The rule is checked against every source row.
+- **Unit forms are limited to this part.** The unit inventory lists the forms of this part only. A later part with new forms needs its own block. `%`, `×`, `weeks` and `hours` keep prose matching by judgment, since case carries no meaning there.
+- **A7 is synthetic.** It is labelled. No statement in lines 1–382 states a dose together with a duration.
+- **Four prediction deviations** add codes (§18.6). None removes the intended code.
+- **Isolation and overlap.** Masking O shows the target's own sensitivity on the chosen fault. It does not show that the overlapping codes are redundant, and they are kept.
+- **Isolation uses one fault per code.** For each code, the fault with the fewest other detecting codes is used. All other faults keep the Repair 1 disappearance evidence.
+- **Not done here.**
+  - Full-file validation and `--controls` await K1b.7e.
+  - No package suite, clinical review or second extraction was performed.
+  - No owner decision is requested.
+- **No extraction defect was found.** The records, ledger and digest are unchanged.
