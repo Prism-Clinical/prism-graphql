@@ -1864,3 +1864,733 @@ for code, fid in WEAK:
 print(f"weakening controls: {len(WEAK) - wbad}/{len(WEAK)}")
 die(4 if wbad else 0, "RESULT: WEAKENING CONTROL FAILED" if wbad else "RESULT: PASS (semantic verifier, faults and weakening controls; this is not a K1a checker pass)")
 ```
+
+## 17. Repair 1 (2026-12-21)
+
+Repair of review F1–F5 and O1 ([review](../../reviews/K1b/K1b.7a.md)) at base `603acb30c48b1e65f1ec78dcd834c8fb5a8bded6`, claim `41a476a7970b5ec3a29beaeec4ae354ad3dab0d0`. Sections 1–16 are the original submission's and keep its record IDs; the `## Cross-part dependencies` table is the live ledger and carries the repaired IDs.
+
+### 17.1 Findings reproduced
+
+On an unchanged copy of submission `9159697`. The accepted checker reports nothing beyond the permitted end-of-coverage line for any of them, and the original verifier (§16) passes with exit 0.
+
+| Finding | Source, original record | Rule | Found | Required | Counterexample |
+|---|---|---|---|---|---|
+| F1 | 15, R003 | PROTOCOL §§2, 4, 5.1 | the only record citing 15 is the definition; its note dismisses "requiring intensive monitoring" | a second record with modality `required`, cue "requiring" | a patient with the described high-risk disease has no monitoring requirement |
+| F2 | 352, R077 | §§5.2, 6.4, 9 | listed disorders always `c6 or c7` | also the two together | hemophilia alone: `F T F F`; no reading in which the listed disorders decide and one alone does not suffice |
+| F2 | 186, R038 | the same | `not (c4 or c5 or c6)` | also `not (c4 and c5 and c6)` | seizures, preeclampsia and epilepsy only: `T F T T`; the first `T` is the category reading, so no listed-together reading exists |
+| F2 | 147, R029 | the same | the five manifestations always `or` | also the five together | new-onset persistent severe headache alone satisfies every listed reading |
+| F2 | 275–277, R051 | the same | `c11 or c12` | also `c11 and c12` | SLE alone satisfies every listed reading |
+| F3 | 365, 366, 371, R084–R086 | §§2, 4 | associations recorded as definitions | a concrete consumer, or no record | no line of the source uses any of these results |
+| F3 | 131, 376, 377, R031, R088, R089 | the same | the same | the same test | as above (17.2, eligibility) |
+| F4 | 15, 93, 280, 356 | EXECUTE §9.4 item 5 | Boolean cases: E15 0, E93 0, E280 0, E356 1 (judgment absent) | a positive and an isolating negative case for each | — |
+
+F5 (EXECUTE §9.4 items 5–6): each mutation was applied to its own copy of the original records file and changed exactly one condition text.
+
+| Mutation | Text before → after | Accepted checker | Original verifier |
+|---|---|---|---|
+| R026 c2 | `diastolic ≥90 mmHg …` → `≥91` | nothing new | exit 0 |
+| R026 c7 | `urine dipstick 2+ or greater` → `3+` | nothing new | exit 0 |
+| R029 c2 | `diastolic BP ≥110 mmHg` → `kPa` | nothing new | exit 0 |
+| R035 c2 | `platelets 50,000-100,000/μL` → `60,000-` | nothing new | exit 0 |
+| R026 c8 | `quantitative methods unavailable` → `available` | nothing new | exit 0 |
+| R029 c13 | `unresponsive to medication` → `responsive` | nothing new | exit 0 |
+| R029 c4 | `while at rest` → `while walking` | nothing new | exit 0 |
+| control R079 c1 | `≥3` → `>3` | nothing new | exit 3, `NUMBER` |
+
+**Underlying classes of error.** (1) An action inside a definition was judged by the sentence's main purpose, not clause by clause. (2) "Category or examples" was treated as the whole question about a parenthetical list, so the list's own connective was never asked about. (3) A cue-like word was taken as enough for a requirement. (4) Truth cases were chosen by interest, with no inventory of what must be covered. (5) Condition texts were checked only where a check had been thought of, with no accounting for the rest of the text.
+
+### 17.2 Repair expectations
+
+Written from source lines 1–382 before any repaired record exists. Immutable after its commit. The original expectations (top of this file, commit `0231b06`) are unchanged; where the two differ, the original was wrong and the reason is given here. Names are the neutral ones of E.3. New: `E15b` (15) and the condition `E300.cat`.
+
+**Changed records.**
+
+| Exp. | Lines | Expected |
+|---|---|---|
+| E15 | 15 | unchanged definition; its note no longer dismisses the action |
+| E15b | 15 | **new.** Intensive monitoring, `required`, cue "requiring", in the group of 13–18. "requiring" follows two nouns ("findings" and "high-risk disease"), so one `qualifier-scope` ambiguity: the disease requires it (`hi`) ‖ the findings that indicate it require it (`(cl or lab) and hi`). `repeated-assessment` (monitoring continues over time). No frequency, duration, method or threshold, because the source gives none. No omission: the source does not leave a branch without an outcome. No `depends-on`: its conditions are the words of its own line |
+| E123 | 123–149 | 24 readings: the last question becomes category ‖ any listed symptom ‖ the listed symptoms together |
+| E183 | 183–186 | 6 readings: category ‖ any listed cause ‖ the listed causes together, each under the negation that "No" states |
+| E248 | 248–277 | 6 readings: SLE/APS category ‖ either ‖ both together. "Any ONE" (248) joins the numbered factors only |
+| E350 | 350–352 | 6 readings: category ‖ either ‖ both together |
+| E300 | 300–303 | 3 readings (analogous case, not named by the review): any ‖ together ‖ the category "Prior adverse pregnancy outcome". Its form, a numbered category with an unconnected list beneath, is that of 275–277 |
+| E131b, E171, E172, E173, E365, E366, E371, E376, E377 | 131, 171–173, 365, 366, 371, 376, 377 | **no record** (eligibility below) |
+
+**Lists examined and left as they are.** 16 has both readings. 113 and 111 state "or". 132, 160: a label with a colon introduces the criterion's content; 132 has both list readings and 160 states "OR". 171: no longer a requirement. 209–210 has both readings. 215: "Any severe feature … (…)": "Any" itself governs the listed features, so the list is settled as "any one"; only whether features outside the list count is open. 79–83, 184–186 and 350–352 have both outer readings. 255–256, 301–303 ("Stillbirth or placental abruption"), 350, 353 state "or". 271 states "or" between its two criteria. 272 names examples of a category and adds no criterion. 64 names causes and adds no condition. 229–236 describe diagnoses and are not conditions. 251 emphasises. Slashes (63, 79, 98, 106, 109) keep both readings.
+
+**Expected totals.** 85 records (93 + 1 − 9); 228 conditions (241 + 4 − 17); 14 groups (G07 and G14 have no members left); 80 relations (89 − 9 `depends-on` of the classes): depends-on 53, refines 20, exception-to 4, alternative-to 3; 27 ambiguities (17 structural, 10 not); no absent or unconditional reading; no omission. `repeated-assessment` 5. `multiple-indications` 17 definitive, 6 reading-dependent (E15b, E16, E79, E113, E183, E300). `conjunctions-alternatives` 39 and 4 (E15b, E16, E183, E300). `dependent-decisions` 24, `temporal-conditions` 41, others unchanged.
+
+**Coverage.** 170–174 excluded, `background`. 360–382 becomes 360–363 analyzed, 364–366 `background`, 367–368 `terminology-reference`, 369–373 `background`, 374–375 analyzed, 376–377 `background`, 378 analyzed, 379–380 `terminology-reference`, 381–382 analyzed. 273 analyzed and 109 excluded lines.
+
+**IDs.** R001–R003 keep their IDs. E15b takes the first unused ID, R094. Records must follow source order, so every later record gets a fresh ID: old Rn becomes R(n + 91). The nine removed records have no successor, and their places stay unused.
+
+**Ledger.** The 29 rows keep their identity; anchors follow the crosswalk. Two new rows: XD-7a-30, line 50 (E50b) `depends-on` candidate for K1b.7c lines 570–573, the consumer of the sufficiency rule; XD-7a-31, line 15 (E15b) `refines` candidate for K1b.7b lines 406–410, which give monitoring intervals for preeclampsia with severe features.
+
+**O1.** Findings 1, 4 and 6 of §10 are to be restated: shared printed limits are not proven overlap; 76 also requires the absence of end-organ signs; 317 says "consider".
+
+#### Eligibility of every definitional record
+
+A definition is kept only with a concrete use of its result: `direct` (a record of this part has a `depends-on` edge to it), `term` (it states the same term as the named record, which is used), `later` (ledger row, with the consuming lines) or `restriction` (it restricts an action itself). Columns: record, kind, link, using lines, how the result is used.
+
+```text k1b7a-r1-eligible
+E13|direct|E83b|83|the reclassified patient is one who has gestational hypertension
+E14|direct|E17|17, 121, 181, 185, 199|eclampsia, severe preeclampsia and superimposed preeclampsia each require preeclampsia
+E15|direct|E201|215|'any severe feature as defined above' decides superimposed preeclampsia
+E16|term|E157|157, then 808 and 1069|first statement of the term HELLP syndrome that the later treatment and delivery rules name
+E17|term|E181|181, then 807 and 1074|first statement of the term eclampsia that the later magnesium and delivery rules name
+E18|direct|E223|223|the coding instruction applies to superimposed preeclampsia
+E49|direct|E13|13, 14, 60, 76, 93, 113|each disorder definition requires hypertension
+E50a|direct|E46a|46|severe-range BP decides whether the 4-hour repeat applies
+E50b|later|30|570-573|the source directs treatment of confirmed severe-range BP; this rule says what measurement suffices to start it
+E60|direct|E18|18, 199, 201, 260|the category chronic hypertension decides superimposed preeclampsia and the high-risk factor
+E63|direct|E18|18, 199, 201, 260|the measurable form of the same category
+E76|direct|E83b|83, then 560 and 992|reclassification, treatment and delivery rules name gestational hypertension
+E79|direct|E83b|83|the reclassified patient met these criteria
+E83b|term|E60|83, then 565|assigns the category chronic hypertension that the treatment rule names
+E93|later|09|400, 490, 516|monitoring schedules apply to preeclampsia without severe features
+E95|term|E93|95, then 400|the measurable form of the category at 93
+E113|term|E121|113, then 406|assigns the category preeclampsia with severe features
+E121|later|10|406, 495, 522|monitoring schedules apply to preeclampsia with severe features
+E123|direct|E79|82, 93, 121, 215|each names severe features or severe disease as a criterion
+E157|later|17|808|magnesium is mandatory for HELLP syndrome
+E159|term|E157|159, then 808|the measurable form of the category at 157
+E181|later|18|807|magnesium is mandatory for eclampsia
+E183|term|E181|183, then 807|the measurable form of the category at 181
+E199|direct|E223|223|the coding instruction applies to superimposed preeclampsia
+E201|direct|E223|223|the coding instruction applies to superimposed preeclampsia
+E248|direct|E344|344|'qualifying patients' are counseled
+E280|direct|E344|344|'qualifying patients' are counseled
+E282|direct|E280|280, 356|counted in the number of moderate-risk factors
+E286|direct|E280|280, 356|counted in the number of moderate-risk factors
+E291|direct|E280|280, 356|counted in the number of moderate-risk factors
+E296|direct|E280|280, 356|counted in the number of moderate-risk factors
+E300|direct|E280|280, 356|counted in the number of moderate-risk factors
+E306|direct|E280|280, 356|counted in the number of moderate-risk factors
+E310|direct|E280|280, 356|counted in the number of moderate-risk factors
+E314|direct|E317|317|the factor whose single presence allows aspirin to be considered
+E358a|restriction|-|332, 345|says that another drug does not satisfy the aspirin instruction: a restriction on that action, not a finding that needs a consumer
+```
+
+Not eligible. Columns: line, statement, why.
+
+```text k1b7a-r1-rejected
+131|progressive decline … concerning|a comment on the criterion. 500-504 direct delivery on their own statements of falling platelets and use no "concerning" result
+171-173|Tennessee classes 1-3|no line of the source uses a class to decide or act: 382 lines read here, and a search of 383-1678 finds neither "Tennessee" nor "Class 1/2/3"
+365|low PAPP-A|association with risk. 381 decides about the screening as a whole and uses no PAPP-A result
+366|low PlGF|prediction. As 365
+371|Doppler finding|"suggests" a mechanism. 381 decides about the examination and uses no finding; later Doppler rules (520, 527, 546) concern the umbilical artery
+376|ratio <38|prediction (NPV). 375 and 378 state who the test is used for; neither reads the value 38
+377|ratio ≥38|risk statement. As 376
+```
+
+#### Directive and cue words, all 382 lines
+
+Every occurrence of a §4 cue word, a synonym used here or an imperative verb. `=E…` names the record that carries it; other text says why it directs nothing.
+
+```text k1b7a-r1-cues
+8|appropriate can|outcome sentence: what happens without management
+10|initiated treatment recommendations provide|narrates the interventions that improved outcomes and what the document integrates
+15|indicating|=E15
+15|requiring monitoring|=E15b
+35|proper|lead-in of the technique list, inherited by 43-47
+37|requirements|label that carries the cue of 38-40
+38|appropriately|=E38
+39|validated|=E39
+45|no use|=E45
+46|can confirmed|=E46b
+47|use|=E47
+49|definition|=E49
+50|sufficient treatment initiation|=E50b
+52|documentation|title of a code list
+60|definition|=E60
+63|documented|=E63
+64|may|either cause belongs to the category: a possibility that adds no condition
+65|not monitoring|=E63
+76|definition|=E76
+81|no|=E79
+82|no|=E79
+93|definition|=E93
+95|required|=E95
+103|only|=E95
+106|no|=E95
+107|no|=E95
+108|no|=E95
+109|no|=E95
+110|no|=E95
+111|no|=E95
+113|constitutes|=E113
+121|definition indicating|=E121
+123|constitutes|=E123
+127|can confirmed treatment|=E127
+141|used|remark on how often the criterion is used; the criterion stays in E123
+157|definition|=E157
+159|required|=E159
+166|can|timing frequencies
+181|definition cannot|=E181
+185|may|the preeclampsia need not have been diagnosed earlier: adds no condition
+186|no|=E183
+189|can|timing frequency
+199|definition|=E199
+210|need|=E201
+215|defined|=E201
+223|code|=E223
+225|considerations|section title
+227|consider|lead-in inherited by 229-236
+232|may|describes the alternative diagnosis
+233|may|describes the alternative diagnosis
+236|may|describes the alternative diagnosis
+244|should|=E244
+244|identify initiated|goal of the assessment; the aspirin instruction is at 333
+246|recommendations|title of the factor lists
+248|qualifies|=E248
+266|not|=E248
+280|required|=E280
+304|may|explains the factor
+308|may|explains the factor
+317|consider|=E317
+329|no|trial safety result
+333|initiate|=E333a
+333|avoid|rationale of the start time
+333|optimally|=E333b
+334|discontinue stopped|=E334b
+334|continue|=E334a
+335|standard acceptable|=E335a
+336|counseling take|=E336
+336|may|possible effect of bedtime dosing, kept in the statement
+338|code|code line
+339|counseling code|code line
+342|complete|=E342
+343|document|=E343
+344|counsel qualifying|=E344
+345|prescribe|=E345a
+345|recommend|=E345b
+346|document initiation|=E346
+347|verify|=E347
+349|contraindications|label that carries the cue of 350-352
+353|contraindication|=E353
+356|consideration|=E356
+357|should documented|=E357
+358|not|=E358a
+358|contraindicated|=E358b
+362|not recommended use|=E362
+372|may|possibility, not a permission; names no patient-level condition
+378|used not|=E378
+381|not recommended determining initiation|=E381a
+381|standard|=E381c
+```
+
+#### Expressions and readings
+
+Columns: record, template, then one column per open question (`phrase=text / …`). Readings are the product of the questions, in order. In E123 a second-question value starting with `+` is conjoined with the first.
+
+```text k1b7a-r1-expressions
+E13|ht and w20 and not (pu or eed)
+E14|{0}|whole description=ht and (pu or eed) and w20 / end-organ dysfunction only=ht and (pu or (eed and w20))
+E15|(cl or lab) and hi
+E15b|{0}|the disease=hi / the findings=(cl or lab) and hi
+E16|h {0} e {0} p|together=and / any listed=or
+E17|s and pe
+E18|f and ch
+E45|not (caf or tob)
+E46a|not sr
+E46b|sr
+E49|{0}|both values=(S or D) and two / diastolic value only=S or (D and two)
+E50a|S or D
+E50b|sr and one
+E60|{0}|both onsets=(bp or b20) and per / onset before 20 weeks only=bp or (b20 and per)
+E63|(S {0} D) and (bp or b20) and not (wc and hm)|'/' read as 'or'=or / '/' read as 'and'=and
+E76|ht and w20 and not (pu or eed) and res
+E79|((S {1} D) and two) {0} w20 {0} (not r or not u) {0} not sev {0} res|all items together=and / any listed item=or|'/' as 'or'=or / '/' as 'and'=and
+E83b|gh and per
+E93|ht and w20 and pu and not sev
+E95|(S {0} D) and two and w20 and (r or u or (dip and nq)) and not (S2 {1} D2) and not plt and not ren and not (ast {2} alt) and not ed and not (ha or vis or ruq)|line 98 '/' as 'or'=or / line 98 '/' as 'and'=and|line 106 '/' as 'or'=or / line 106 '/' as 'and'=and|line 109 '/' as 'or'=or / line 109 '/' as 'and'=and
+E113|{0}|category=ht and eed and not pu / the listed items as the criteria=ht and (plt or ren or liv or ed or neu) and not pu
+E121|pe and (sev or mat)
+E123|{0}{1} or plt or (ldh {2} sch {2} bil) or trans or (pain and unr) or (hem or rup) or (cr or dbl) or olig or ed or (new and per and {3}) or str or pres|both values=((S or D) and two and rest) / diastolic value only=(S or (D and two and rest))|criterion of its own= or (pers and tx) / qualifier of the line 126 criterion=+(pers and tx)|any listed finding=or / the listed findings together=and|the symptom category=(cer or vis) / any listed symptom=(ha or sco or cb or ams or clo) / the listed symptoms together=(ha and sco and cb and ams and clo)
+E127|sbp
+E157|h and e and p
+E159|(ldh or sch or bil) and (ast or alt) and plt
+E181|{0}|seizures and coma=new and (sz or coma) and pe and not oth / seizures only=((new and sz) or coma) and pe and not oth
+E183|sz {0} pe {0} {1}|all items together=and / any listed item=or|the category=not oth / any listed cause=not (epi or met or ic) / the listed causes together=not (epi and met and ic)
+E199|pe and ch
+E201|ch and ((r and w20 and not base) or ((sud and wc) {0} esc) or {1})|either item=or / both items=and|any severe feature=any / the listed severe features=(plt or liv or ren or ed or neu)
+E223|sip
+E229|ev and j
+E230|ev and j
+E231|ev and j
+E232|ev and j
+E233|ev and j
+E234|ev and j
+E235|ev and j
+E236|ev and j
+E244|pt
+E248|hpe or mult or (chp or ch20) or (dm and not gdm) or {0} or {1}|chronic kidney disease as the category=ckd / chronic kidney disease by its two criteria=(cr or ren)|autoimmune disease as the category=ai / either named disease=(sle or aps) / both named diseases together=(sle and aps)
+E280|n
+E282|np
+E286|pre or ft
+E291|fh
+E296|age
+E300|{0}|any listed outcome=lbw or sga or (sb or ab) / the listed outcomes together=lbw and sga and (sb or ab) / the category=cat
+E306|ipi
+E310|ivf
+E314|blk or ses
+E317|(blk or ses) and j
+E334b|lab or cs
+E344|q
+E350|(al or hs) {0} (pud and bl) {0} {1}|any listed item=or / the listed items together=and|the category=bd / either listed bleeding disorder=(hemo or tcp) / both listed bleeding disorders together=(hemo and tcp)
+E353|{0}|heparin and warfarin=th and (hep or war) / heparin only=(th and hep) or war
+E356|n and j
+E357|dec
+E358b|w20
+E362|rou
+E375|sy and wk
+E378|hos
+E381a|not rs and asa
+E381b|not rs and asa
+```
+
+#### Truth cases
+
+Columns: record, findings present, expected value, then single-finding changes (`-x` removed, `+x` added) each with its own expected value. A value is one letter for every reading, one letter per reading, or `A:…` for the open questions named (A first). Each value was written from the source reading, not computed.
+
+```text k1b7a-r1-truth
+E13|ht w20|T|-ht:F -w20:F +pu:F +eed:F
+E14|ht pu w20|T|-ht:F -pu:F -w20:FT
+E14|ht eed w20|T|-eed:F -w20:F
+E15|cl hi|T|-cl:F -hi:F
+E15|lab hi|T|-lab:F
+E15b||F|+hi:TF +cl:F +lab:F
+E15b|cl hi|T|-cl:TF -hi:F
+E15b|lab hi|T|-lab:TF
+E16|h e p|T|-h:FT -e:FT -p:FT
+E16||F|+h:FT +e:FT +p:FT
+E17|s pe|T|-s:F -pe:F
+E18|f ch|T|-f:F -ch:F
+E45||T|+caf:F +tob:F
+E46a||T|+sr:F
+E46b|sr|T|-sr:F
+E49|S two|T|-S:F -two:FT
+E49|D two|T|-D:F -two:F
+E50a||F|+S:T +D:T
+E50a|S D|T|
+E50b|sr one|T|-sr:F -one:F
+E60|bp per|T|-bp:F -per:FT
+E60|b20 per|T|-b20:F -per:F
+E63|S D bp|T|-S:TF -D:TF -bp:F
+E63|S bp|TF|-S:F
+E63|D bp|TF|-D:F
+E63|S D b20|T|-b20:F
+E63|S D bp wc|T|+hm:F
+E63|S D bp hm|T|+wc:F
+E76|ht w20 res|T|-ht:F -w20:F -res:F +pu:F +eed:F
+E79|S D two w20 res|T|-S:TFTT -D:TFTT -two:FFTT -w20:FFTT -res:FFTT +sev:FFTT
+E79|S two w20 res|TFTT|-S:FFTT
+E79|D two w20 res|TFTT|-D:FFTT
+E79|S D two w20 res r|T|+u:FFTT
+E79|S D two w20 res u|T|+r:FFTT
+E79|r u sev|F|+w20:FFTT +res:FFTT -sev:FFTT -r:FFTT -u:FFTT
+E79|r u sev S two|FFTF|-S:F -two:F
+E79|r u sev D two|FFTF|-D:F
+E79|r u sev S D two|FFTT|-S:FFTF -D:FFTF -two:F
+E83b|gh per|T|-gh:F -per:F
+E93|ht w20 pu|T|-ht:F -w20:F -pu:F +sev:F
+E95|S D two w20 r|T|-S:A:TF -D:A:TF -two:F -w20:F -r:F +S2:B:FT +D2:B:FT +plt:F +ren:F +ast:C:FT +alt:C:FT +ed:F +ha:F +vis:F +ruq:F
+E95|S two w20 r|A:TF|-S:F
+E95|D two w20 r|A:TF|-D:F
+E95|S D two w20 u|T|-u:F
+E95|S D two w20 dip nq|T|-dip:F -nq:F
+E95|S D two w20 r D2|B:FT|+S2:F
+E95|S D two w20 r S2|B:FT|+D2:F
+E95|S D two w20 r ast|C:FT|+alt:F
+E95|S D two w20 r alt|C:FT|+ast:F
+E113|ht eed|TF|-ht:F -eed:F +plt:T +ren:T +liv:T +ed:T +neu:T
+E113|ht eed plt|T|+pu:F
+E113|ht plt|FT|-ht:F -plt:F +pu:F
+E121|pe sev|T|-pe:F -sev:F
+E121|pe mat|T|-mat:F
+E123||F|+S:AB:FFTF +plt:T +trans:T +hem:T +rup:T +cr:T +dbl:T +olig:T +ed:T +str:T +pres:T +ldh:C:TF +sch:C:TF +bil:C:TF
+E123|S two rest|AB:TFTF|-S:F -two:AB:FFTF -rest:AB:FFTF
+E123|D two rest|AB:TFTF|-D:F -two:F -rest:F
+E123|S two rest pers tx|T|-S:B:TF -two:AB:TFTT -rest:AB:TFTT -pers:B:TF -tx:B:TF
+E123|D two rest pers tx|T|-D:B:TF -two:B:TF -rest:B:TF
+E123|pers tx|B:TF|-pers:F -tx:F
+E123|ldh sch bil|T|-ldh:C:TF -sch:C:TF -bil:C:TF
+E123|pain unr|T|-pain:F -unr:F
+E123|new per cer|D:TFF|-new:F -per:F -cer:F
+E123|new per vis|D:TFF|-vis:F
+E123|new per ha|D:FTF|-new:F -per:F -ha:F
+E123|new per|F|+sco:D:FTF +cb:D:FTF +ams:D:FTF +clo:D:FTF
+E123|new per ha sco cb ams clo|D:FTT|-new:F -per:F -ha:D:FTF -sco:D:FTF -cb:D:FTF -ams:D:FTF -clo:D:FTF
+E127|sbp|T|-sbp:F
+E157|h e p|T|-h:F -e:F -p:F
+E159|ldh ast plt|T|-ldh:F -ast:F -plt:F
+E159|sch alt plt|T|-sch:F -alt:F
+E159|bil ast plt|T|-bil:F
+E159|ldh sch bil ast alt|F|
+E181|new sz pe|T|-new:F -sz:F -pe:F +oth:F
+E181|new coma pe|T|-coma:F -new:FT
+E183|sz pe|T|-sz:A:FT -pe:A:FT +oth:FTTTTT +epi:TFTTTT +met:TFTTTT +ic:TFTTTT
+E183|sz pe epi met ic|TFFTTT|-epi:TFTTTT -met:TFTTTT -ic:TFTTTT
+E183|oth epi met ic|F|+sz:A:FT +pe:A:FT -oth:FFFTFF -epi:FFFFFT -met:FFFFFT -ic:FFFFFT
+E183|oth epi|FFFFFT|-epi:FFFFTT
+E183|oth met|FFFFFT|-met:FFFFTT
+E183|oth ic|FFFFFT|-ic:FFFFTT
+E199|pe ch|T|-pe:F -ch:F
+E201|ch r w20|T|-ch:F -r:F -w20:F +base:F
+E201|ch sud wc|A:TF|-sud:F -wc:F +esc:T
+E201|ch sud wc esc|T|-ch:F -sud:A:TF -wc:A:TF
+E201|ch esc|A:TF|-esc:F
+E201|ch|F|+any:B:TF +plt:B:FT +liv:B:FT +ren:B:FT +ed:B:FT +neu:B:FT
+E223|sip|T|-sip:F
+E229|ev j|T|-ev:F -j:F
+E230|ev j|T|-ev:F -j:F
+E231|ev j|T|-ev:F -j:F
+E232|ev j|T|-ev:F -j:F
+E233|ev j|T|-ev:F -j:F
+E234|ev j|T|-ev:F -j:F
+E235|ev j|T|-ev:F -j:F
+E236|ev j|T|-ev:F -j:F
+E244|pt|T|-pt:F
+E248||F|+hpe:T +mult:T +chp:T +ch20:T +dm:T +gdm:F +ckd:A:TF +cr:A:FT +ren:A:FT +ai:B:TFF +sle:B:FTF +aps:B:FTF
+E248|dm|T|+gdm:F
+E248|sle aps|B:FTT|-sle:B:FTF -aps:B:FTF
+E280|n|T|-n:F
+E282|np|T|-np:F
+E286||F|+pre:T +ft:T
+E291|fh|T|-fh:F
+E296|age|T|-age:F
+E300||F|+lbw:TFF +sga:TFF +sb:TFF +ab:TFF +cat:FFT
+E300|lbw sga sb|TTF|-lbw:TFF -sga:TFF -sb:TFF
+E300|lbw sga ab|TTF|-ab:TFF
+E306|ipi|T|-ipi:F
+E310|ivf|T|-ivf:F
+E314||F|+blk:T +ses:T
+E317|blk j|T|-blk:F -j:F
+E317|ses j|T|-ses:F
+E334b||F|+lab:T +cs:T
+E344|q|T|-q:F
+E350||F|+al:A:TF +hs:A:TF +bd:TFFFFF +hemo:FTFFFF +tcp:FTFFFF
+E350|pud bl|A:TF|-pud:F -bl:F
+E350|hemo tcp|FTTFFF|-hemo:FTFFFF -tcp:FTFFFF
+E350|al pud bl bd|TTTTFF|-al:TTTFFF -pud:TTTFFF -bl:TTTFFF -bd:TTTFFF
+E350|hs pud bl bd|TTTTFF|-hs:TTTFFF
+E350|al pud bl hemo|TTTFTF|-hemo:TTTFFF
+E350|al pud bl tcp|TTTFTF|-tcp:TTTFFF
+E350|al pud bl hemo tcp|TTTFTT|-al:TTTFFF -pud:TTTFFF -bl:TTTFFF -hemo:TTTFTF -tcp:TTTFTF
+E350|hs pud bl hemo tcp|TTTFTT|-hs:TTTFFF
+E353|th hep|T|-th:F -hep:F
+E353|th war|T|-th:FT -war:F
+E356|n j|T|-n:F -j:F
+E357|dec|T|-dec:F
+E358b|w20|T|-w20:F
+E362|rou|T|-rou:F
+E375|sy wk|T|-sy:F -wk:F
+E378|hos|T|-hos:F
+E381a|asa|T|-asa:F +rs:F
+E381b|asa|T|-asa:F +rs:F
+```
+
+#### Condition inventory
+
+Columns: condition, role (I indication, P prerequisite, X exclusion, E earlier-action, J judgment), expected sign in the logic, line, flags (t temporal, c current episode, b before it, p point of care, i interpretation), words the citation must contain, meaning. The meaning is every part of the condition: `c` concept, `q` quantity with comparator and unit, `a` the absent state as the source prints it, `t` time, anchor or repetition, `m` material qualifier, `j` judgment, `i` words supplied by reading, `g` a pointer to the source's own words. `x~y` gives the source form `y` where it differs from `x`, with `line:` in front when it stands on another line. A dimension not listed for a condition is expected to be absent from it.
+
+```text k1b7a-r1-conditions
+E13.ht|I|+|13|-|New-onset hypertension|m new-onset ; c hypertension
+E13.w20|I|+|13|tc|after 20 weeks|t after 20 weeks
+E13.pu|X|-|13|-|proteinuria|c proteinuria
+E13.eed|X|-|13|-|end-organ dysfunction|c end-organ dysfunction
+E14.ht|I|+|14|-|Hypertension|c hypertension
+E14.pu|I|+|14|-|proteinuria|c proteinuria
+E14.eed|I|+|14|-|end-organ dysfunction|c end-organ dysfunction
+E14.w20|I|+|14|tc|after 20 weeks|t after 20 weeks
+E15.cl|I|+|15|-|clinical|m specific ; c clinical ; c findings
+E15.lab|I|+|15|-|laboratory findings|m specific ; c laboratory findings
+E15.hi|I|+|15|-|high-risk disease|c the findings indicate~findings indicating ; m high-risk ; c disease
+E15b.cl|I|+|15|-|clinical|m specific ; c clinical ; c findings
+E15b.lab|I|+|15|-|laboratory findings|m specific ; c laboratory findings
+E15b.hi|I|+|15|-|high-risk disease|m high-risk ; c disease
+E16.h|I|+|16|-|Hemolysis|c hemolysis
+E16.e|I|+|16|-|Elevated Liver enzymes|m elevated ; c liver enzymes
+E16.p|I|+|16|-|Low Platelets|m low ; c platelets
+E17.s|I|+|17|-|New-onset seizures|m new-onset ; c seizures
+E17.pe|I|+|17|-|setting of preeclampsia|c preeclampsia
+E18.f|I|+|18|-|New preeclampsia features developing|m new ; c preeclampsia features ; m developing
+E18.ch|I|+|18|-|chronic hypertension|c chronic hypertension
+E45.caf|P|-|45|ti|No caffeine|c caffeine ; c use ; t within 30 minutes~for 30 minutes prior ; i before the measurement
+E45.tob|P|-|45|ti|tobacco use for 30 minutes prior|c tobacco ; c use ; t within 30 minutes~for 30 minutes prior ; i before the measurement
+E46a.sr|X|-|46|-|severe-range BP|m severe-range ; c BP
+E46b.sr|I|+|46|-|severe-range BP|m severe-range ; c BP
+E49.S|I|+|49|-|Systolic BP ≥140 mmHg|c systolic BP ; q ≥140 mmHg
+E49.D|I|+|49|-|diastolic BP ≥90 mmHg|c diastolic BP ; q ≥90 mmHg
+E49.two|I|+|49|-|on two occasions|t on two occasions
+E50a.S|I|+|50|-|Systolic ≥160 mmHg|c systolic ; q ≥160 mmHg
+E50a.D|I|+|50|-|diastolic ≥110 mmHg|c diastolic ; q ≥110 mmHg
+E50b.sr|I|+|50|-|Severe-range BP|m severe-range ; c BP
+E50b.one|I|+|50|-|single measurement|m a single~single ; c measurement
+E60.bp|I|+|60|tb|diagnosed before pregnancy|c hypertension diagnosed ; t before pregnancy
+E60.b20|I|+|60|tc|before 20 weeks' gestation|c hypertension diagnosed ; t before 20 weeks' gestation
+E60.per|I|+|60|t|persisting >12 weeks postpartum|m persisting ; t >12 weeks postpartum
+E63.S|I|+|63|-|≥140|c systolic~BP ; q ≥140 mmHg~≥140/90 mmHg ; g (of '≥140/90 mmHg')
+E63.D|I|+|63|-|/90 mmHg|c diastolic~BP ; q ≥90 mmHg~≥140/90 mmHg ; g (of '≥140/90 mmHg')
+E63.bp|I|+|63|tb|before pregnancy|c documented ; t before pregnancy
+E63.b20|I|+|63|tc|<20 weeks|c documented ; t <20 weeks
+E63.wc|X|-|65|-|elevated in clinic|c BP~hypertension ; m elevated in clinic ; g ('white coat hypertension', first part)
+E63.hm|X|-|65|-|normal on home monitoring|c BP~hypertension ; m normal on home monitoring ; g ('white coat hypertension', second part)
+E76.ht|I|+|76|-|New-onset hypertension|m new-onset ; c hypertension
+E76.w20|I|+|76|tc|after 20 weeks' gestation|t after 20 weeks' gestation
+E76.pu|X|-|76|-|proteinuria|c proteinuria
+E76.eed|X|-|76|-|signs of end-organ dysfunction|m signs of ; c end-organ dysfunction
+E76.res|I|+|76|t|normalization of BP by 12 weeks postpartum|m normalization of ; c BP ; t by 12 weeks postpartum
+E79.S|I|+|79|-|≥140|c systolic~BP ; q ≥140 mmHg~≥140/90 mmHg ; g (of '≥140/90 mmHg')
+E79.D|I|+|79|-|/90 mmHg|c diastolic~BP ; q ≥90 mmHg~≥140/90 mmHg ; g (of '≥140/90 mmHg')
+E79.two|I|+|79|t|on two occasions ≥4 hours apart|t on two occasions ; t ≥4 hours apart
+E79.w20|I|+|80|tc|after 20 weeks' gestation|c onset ; t after 20 weeks' gestation
+E79.r|X|-|81|-|ratio <0.3|c proteinuria ; c by urine protein/creatinine ratio~urine protein/creatinine ratio ; a (its absence is stated as ratio <0.3)~no proteinuria (urine protein/creatinine ratio <0.3
+E79.u|X|-|81|-|<300 mg in 24-hour collection|c proteinuria ; t by 24-hour collection~24-hour collection ; a (its absence is stated as <300 mg)~<300 mg
+E79.sev|X|-|82|-|features of severe disease|c features of ; m severe ; c disease
+E79.res|I|+|83|t|Resolution by 12 weeks postpartum|m resolution ; t by 12 weeks postpartum
+E83b.gh|I|+|75|i|GESTATIONAL HYPERTENSION|c gestational hypertension
+E83b.per|I|+|83|ti|persistent beyond 12 weeks|m persistent ; t beyond 12 weeks ; i postpartum
+E93.ht|I|+|93|-|New-onset hypertension|m new-onset ; c hypertension
+E93.w20|I|+|93|tc|after 20 weeks|t after 20 weeks
+E93.pu|I|+|93|-|proteinuria|c proteinuria
+E93.sev|X|-|93|-|criteria for severe disease|c criteria for ; m severe ; c disease
+E95.S|I|+|98|-|≥140|c systolic~BP ; q ≥140 mmHg~≥140/90 mmHg ; g (of '≥140/90 mmHg')
+E95.D|I|+|98|-|/90 mmHg|c diastolic~BP ; q ≥90 mmHg~≥140/90 mmHg ; g (of '≥140/90 mmHg')
+E95.two|I|+|98|t|on two occasions at least 4 hours apart|t on two occasions ; t at least 4 hours apart
+E95.w20|I|+|98|tc|after 20 weeks' gestation|t after 20 weeks' gestation
+E95.r|I|+|101|-|ratio ≥0.3|c urine protein/creatinine ratio ; q ≥0.3
+E95.u|I|+|102|-|24-hour urine protein ≥300 mg|t 24-hour ; c urine protein ; q ≥300 mg
+E95.dip|I|+|103|-|dipstick 2+ or greater|c urine dipstick ; q 2+ or greater
+E95.nq|P|+|103|-|quantitative methods unavailable|c quantitative methods ; m unavailable
+E95.S2|X|-|106|-|≥160|c systolic~BP ; q ≥160 mmHg~≥160/110 mmHg ; g (of '≥160/110 mmHg')
+E95.D2|X|-|106|-|/110 mmHg|c diastolic~BP ; q ≥110 mmHg~≥160/110 mmHg ; g (of '≥160/110 mmHg')
+E95.plt|X|-|107|-|platelets ≥100,000/μL|c thrombocytopenia ; a (its absence is stated as platelets ≥100,000/μL)~no thrombocytopenia (platelets ≥100,000/μL)
+E95.ren|X|-|108|-|creatinine <1.1 mg/dL|c renal insufficiency ; a (its absence is stated as creatinine <1.1 mg/dL)~no renal insufficiency (creatinine <1.1 mg/dL)
+E95.ast|X|-|109|-|AST|m elevated ; c AST ; a (its absence is stated as <2× upper limit normal)~<2× upper limit normal
+E95.alt|X|-|109|-|ALT <2× upper limit normal|m elevated ; c ALT ; a (its absence is stated as <2× upper limit normal)~<2× upper limit normal
+E95.ed|X|-|110|-|pulmonary edema|c pulmonary edema
+E95.ha|X|-|111|-|severe headache|m severe ; c headache
+E95.vis|X|-|111|-|visual disturbances|c visual disturbances
+E95.ruq|X|-|111|-|RUQ pain|c RUQ pain
+E113.ht|I|+|113|-|hypertension is present|c hypertension
+E113.eed|I|+|113|-|end-organ dysfunction|c end-organ dysfunction
+E113.plt|I|+|113|-|thrombocytopenia|c thrombocytopenia
+E113.ren|I|+|113|-|renal insufficiency|c renal insufficiency
+E113.liv|I|+|113|-|elevated liver enzymes|m elevated ; c liver enzymes
+E113.ed|I|+|113|-|pulmonary edema|c pulmonary edema
+E113.neu|I|+|113|-|neurologic symptoms|c neurologic symptoms
+E113.pu|X|-|113|-|WITHOUT proteinuria|c proteinuria
+E121.pe|I|+|121|-|Preeclampsia|c preeclampsia
+E121.sev|I|+|121|-|criterion indicating severe disease|m a criterion~any single criterion ; c indicating ; m severe ; c disease
+E121.mat|I|+|121|-|significant maternal risk|m a criterion~any single criterion ; c indicating ; m significant ; c maternal risk
+E123.S|I|+|126|-|Systolic BP ≥160 mmHg|c systolic BP ; q ≥160 mmHg
+E123.D|I|+|126|-|diastolic BP ≥110 mmHg|c diastolic BP ; q ≥110 mmHg
+E123.two|I|+|126|t|on two occasions at least 15 minutes apart|t on two occasions ; t at least 15 minutes apart
+E123.rest|I|+|126|-|while at rest|m while at rest
+E123.pers|I|+|128|t|Persistent|m persistent ; g (severe blood pressure)
+E123.tx|E|+|128|-|antihypertensive therapy|c antihypertensive therapy ; m given~despite
+E123.plt|I|+|131|-|Platelets <100,000/μL|c platelets ; q <100,000/μL
+E123.ldh|I|+|132|-|elevated LDH|m elevated ; c LDH
+E123.sch|I|+|132|-|schistocytes on blood smear|c schistocytes on blood smear
+E123.bil|I|+|132|-|elevated indirect bilirubin|m elevated ; m indirect ; c bilirubin
+E123.trans|I|+|135|-|transaminases >2× upper limit of normal|c serum transaminases ; q >2× upper limit of normal
+E123.pain|I|+|136|t|Severe persistent right upper quadrant or epigastric pain|m severe ; m persistent ; c right upper quadrant or epigastric pain
+E123.unr|I|+|136|-|unresponsive to medication|m unresponsive to medication
+E123.hem|I|+|137|-|Subcapsular liver hematoma|m subcapsular ; c liver hematoma
+E123.rup|I|+|137|-|rupture|m subcapsular ; c liver ; c rupture
+E123.cr|I|+|140|-|creatinine >1.1 mg/dL|c serum creatinine ; q >1.1 mg/dL
+E123.dbl|I|+|140|-|doubling of baseline serum creatinine|q doubling of baseline ; c serum creatinine
+E123.olig|I|+|141|-|Oliguria <500 mL in 24 hours|c oliguria ; q <500 mL ; t in 24 hours
+E123.ed|I|+|144|-|Pulmonary edema|c pulmonary edema
+E123.new|I|+|147|-|New-onset|m new-onset
+E123.per|I|+|147|t|persistent|m persistent
+E123.cer|I|+|147|-|cerebral|c cerebral ; c symptoms
+E123.vis|I|+|147|-|visual symptoms|c visual symptoms
+E123.ha|I|+|147|-|severe headache|m severe ; c headache
+E123.sco|I|+|147|-|visual scotomata|c visual scotomata
+E123.cb|I|+|147|-|cortical blindness|c cortical blindness
+E123.ams|I|+|147|-|altered mental status|m altered ; c mental status
+E123.clo|I|+|147|-|hyperreflexia with clonus|c hyperreflexia ; m with clonus
+E123.str|I|+|148|-|Stroke|c stroke
+E123.pres|I|+|149|-|(PRES)|c posterior reversible encephalopathy syndrome (PRES)
+E127.sbp|I|+|125|-|Severe Blood Pressure|m severe ; c blood pressure
+E157.h|I|+|157|-|Hemolysis|c hemolysis
+E157.e|I|+|157|-|Elevated Liver enzymes|m elevated ; c liver enzymes
+E157.p|I|+|157|-|Low Platelets|m low ; c platelets
+E159.ldh|I|+|160|-|LDH ≥600 IU/L|c LDH ; q ≥600 IU/L
+E159.sch|I|+|160|-|schistocytes on peripheral smear|c schistocytes on peripheral smear
+E159.bil|I|+|160|-|indirect bilirubin >1.2 mg/dL|m indirect ; c bilirubin ; q >1.2 mg/dL
+E159.ast|I|+|161|-|AST|c AST ; q >2× upper limit of normal
+E159.alt|I|+|161|-|ALT >2× upper limit of normal|c ALT ; q >2× upper limit of normal
+E159.plt|I|+|162|-|Platelet count <100,000/μL|c platelet count ; q <100,000/μL
+E181.new|I|+|181|-|New-onset|m new-onset
+E181.sz|I|+|181|-|grand mal seizures|c grand mal seizures
+E181.coma|I|+|181|-|coma|c coma
+E181.pe|I|+|181|-|preeclampsia|c preeclampsia
+E181.oth|X|-|181|-|cannot be attributed to other causes|m attributable to~cannot be attributed to ; m other ; c causes
+E183.sz|I|+|184|-|Generalized tonic-clonic seizures|m generalized ; c tonic-clonic seizures
+E183.pe|I|+|185|-|setting of preeclampsia|c preeclampsia
+E183.oth|X|-|186|-|No other identifiable cause|m another~no other ; m identifiable ; c cause
+E183.epi|X|-|186|-|epilepsy|c epilepsy
+E183.met|X|-|186|-|metabolic disorder|c metabolic disorder
+E183.ic|X|-|186|-|intracranial pathology|c intracranial pathology
+E199.pe|I|+|199|-|Development of preeclampsia|m development of ; c preeclampsia
+E199.ch|I|+|199|-|chronic hypertension|m pre-existing ; c chronic hypertension
+E201.ch|I|+|201|-|chronic hypertension|c chronic hypertension
+E201.r|I|+|204|-|ratio ≥0.3|c protein/creatinine ratio ; q ≥0.3
+E201.w20|I|+|203|tc|after 20 weeks|t after 20 weeks
+E201.base|X|-|204|tc|none was present before 20 weeks|c proteinuria~protein ; m present~none was present ; t before 20 weeks
+E201.sud|I|+|209|t|Sudden increase in BP|m sudden ; m increase in ; c BP
+E201.wc|I|+|209|t|previously well-controlled|c BP ; t previously ; m well-controlled
+E201.esc|I|+|210|-|escalating antihypertensive therapy|m need for ; m escalating ; c antihypertensive therapy
+E201.any|I|+|215|-|Any severe feature as defined above|m any severe ; c feature as defined above
+E201.plt|I|+|215|-|thrombocytopenia|c thrombocytopenia
+E201.liv|I|+|215|-|elevated liver enzymes|m elevated ; c liver enzymes
+E201.ren|I|+|215|-|renal insufficiency|c renal insufficiency
+E201.ed|I|+|215|-|pulmonary edema|c pulmonary edema
+E201.neu|I|+|215|-|neurologic symptoms|c neurologic symptoms
+E223.sip|I|+|198|-|SUPERIMPOSED PREECLAMPSIA|c superimposed preeclampsia
+E229.ev|I|+|227|tp|evaluating suspected HDP|c evaluating ; m suspected ; c HDP
+E229.j|J|+|227|-|consider|j clinician judgment ('consider')~consider
+E230.ev|I|+|227|tp|evaluating suspected HDP|c evaluating ; m suspected ; c HDP
+E230.j|J|+|227|-|consider|j clinician judgment ('consider')~consider
+E231.ev|I|+|227|tp|evaluating suspected HDP|c evaluating ; m suspected ; c HDP
+E231.j|J|+|227|-|consider|j clinician judgment ('consider')~consider
+E232.ev|I|+|227|tp|evaluating suspected HDP|c evaluating ; m suspected ; c HDP
+E232.j|J|+|227|-|consider|j clinician judgment ('consider')~consider
+E233.ev|I|+|227|tp|evaluating suspected HDP|c evaluating ; m suspected ; c HDP
+E233.j|J|+|227|-|consider|j clinician judgment ('consider')~consider
+E234.ev|I|+|227|tp|evaluating suspected HDP|c evaluating ; m suspected ; c HDP
+E234.j|J|+|227|-|consider|j clinician judgment ('consider')~consider
+E235.ev|I|+|227|tp|evaluating suspected HDP|c evaluating ; m suspected ; c HDP
+E235.j|J|+|227|-|consider|j clinician judgment ('consider')~consider
+E236.ev|I|+|227|tp|evaluating suspected HDP|c evaluating ; m suspected ; c HDP
+E236.j|J|+|227|-|consider|j clinician judgment ('consider')~consider
+E244.pt|I|+|244|-|pregnant patients|c pregnant patient
+E248.hpe|I|+|250|-|History of preeclampsia|m history of ; c preeclampsia
+E248.mult|I|+|255|-|Multifetal gestation|c multifetal gestation ; m (twins, triplets, or higher-order multiples)~256:twins, triplets, or higher-order multiples
+E248.chp|I|+|260|t|Pre-existing|c chronic hypertension ; g , ; t pre-existing~261:pre-existing
+E248.ch20|I|+|261|tc|diagnosed <20 weeks|c chronic hypertension~260:chronic hypertension ; g , ; c diagnosed ; t <20 weeks
+E248.dm|I|+|265|b|Pregestational diabetes mellitus (Type 1 or Type 2)|t pregestational ; c diabetes mellitus ; m (type 1 or type 2)
+E248.gdm|X|-|266|c|gestational diabetes diagnosed in current pregnancy|c gestational diabetes ; c diagnosed ; t in current pregnancy
+E248.ckd|I|+|270|-|Chronic kidney disease|c chronic kidney disease
+E248.cr|I|+|271|-|creatinine >1.1 mg/dL|m baseline ; c creatinine ; q >1.1 mg/dL
+E248.ren|I|+|271|-|known renal disease|m known ; c renal disease
+E248.ai|I|+|275|-|Autoimmune disease|c autoimmune disease
+E248.sle|I|+|276|-|(SLE)|c systemic lupus erythematosus (SLE)
+E248.aps|I|+|277|-|(APS)|c antiphospholipid syndrome (APS)
+E280.n|P|+|280|-|≥2|q ≥2 ; c moderate-risk factors ; g (of the numbered factors 1-8 at lines 282-316)
+E282.np|I|+|282|-|Nulliparity - First pregnancy|c nulliparity ; m (first pregnancy)~283:first pregnancy
+E286.pre|I|+|287|tb|Pre-pregnancy|c BMI ; q ≥30 kg/m² ; t pre-pregnancy
+E286.ft|I|+|287|tc|first-trimester BMI ≥30 kg/m²|c BMI ; q ≥30 kg/m² ; t in the first trimester~first-trimester
+E291.fh|I|+|292|-|Mother or sister|m mother or sister ; c with history of preeclampsia
+E296.age|I|+|297|t|≥35 years at delivery|c maternal age~296:maternal age ; q ≥35 years ; t at delivery
+E300.lbw|I|+|301|b|Low birth weight infant (<5th percentile)|m low ; c birth weight infant ; q (<5th percentile)
+E300.sga|I|+|302|b|(SGA) infant|m small-for-gestational-age (SGA) ; c infant
+E300.sb|I|+|303|b|Stillbirth|c stillbirth ; t in prior pregnancy
+E300.ab|I|+|303|b|placental abruption|c placental abruption ; t in prior pregnancy
+E300.cat|I|+|300|b|Prior adverse pregnancy outcome|t prior ; m adverse ; c pregnancy outcome
+E306.ipi|I|+|307|tb|>10 years since last pregnancy|q >10 years ; t since last pregnancy
+E310.ivf|I|+|310|-|(IVF) conception|c IVF~(IVF) ; c conception ; m (fresh or frozen embryo transfer)~311:fresh or frozen embryo transfer
+E314.blk|I|+|314|-|Black race|c Black race
+E314.ses|I|+|314|-|socioeconomic disadvantage|c socioeconomic disadvantage
+E317.blk|I|+|314|i|Black race|c Black race
+E317.ses|I|+|314|i|socioeconomic disadvantage|c socioeconomic disadvantage
+E317.j|J|+|317|-|Consider|j clinician judgment ('Consider')~Consider
+E334b.lab|I|+|334|tp|onset of labor|t onset of ; c labor
+E334b.cs|I|+|334|tp|time of scheduled cesarean|m scheduled ; c cesarean
+E344.q|I|+|344|-|qualifying patients|m qualifying ; c patient ; c (for aspirin)~aspirin
+E350.al|X|+|350|-|aspirin allergy|m known ; c aspirin ; c allergy
+E350.hs|X|+|350|-|hypersensitivity|m known ; c aspirin ; c hypersensitivity
+E350.pud|X|+|351|-|Active peptic ulcer disease|m active ; c peptic ulcer disease
+E350.bl|X|+|351|t|recent bleeding|t recent ; c bleeding
+E350.bd|X|+|352|-|Bleeding disorder|c bleeding disorder
+E350.hemo|X|+|352|-|hemophilia|c hemophilia
+E350.tcp|X|+|352|-|severe thrombocytopenia|m severe ; c thrombocytopenia
+E353.th|X|+|353|-|therapeutic-dose|m therapeutic dose~therapeutic-dose
+E353.hep|X|+|353|-|heparin|m concurrent ; c anticoagulation with ; c heparin
+E353.war|X|+|353|-|warfarin|m concurrent ; c anticoagulation with ; c warfarin
+E356.n|I|+|356|-|≥3 moderate risk factors|q ≥3 ; c moderate risk factors
+E356.j|J|+|356|-|consideration|j clinician judgment ('strong consideration')~strong consideration
+E357.dec|I|+|357|-|decline aspirin|c the patient~patients who ; m declines~decline ; c aspirin
+E358b.w20|X|+|358|tp|after 20 weeks|t after 20 weeks
+E362.rou|X|+|362|-|Routine Clinical Use|c use ; g for ; m routine ; c clinical ; g purposes
+E375.sy|I|+|375|-|symptomatic patients|m symptomatic ; c patient
+E375.wk|I|+|375|tp|23-35 weeks|t 23-35 weeks
+E378.hos|I|+|378|-|hospitalized patients|m hospitalized ; c patient
+E381a.rs|X|-|381|-|research settings|m research ; c setting
+E381a.asa|X|+|381|-|for determining aspirin initiation|c use for~for ; c determining aspirin initiation
+E381b.rs|X|-|381|-|research settings|m research ; c setting
+E381b.asa|X|+|381|-|for determining aspirin initiation|c use for~for ; c determining aspirin initiation
+```
+
+#### Numeric boundaries
+
+Each value below, at and above a stated limit: `T` inside, `F` outside, `O` the source does not say (exactly 20 weeks for "after 20 weeks"; the ends of "23-35 weeks").
+
+```text k1b7a-r1-numbers
+E13.w20|19:F 20:O 21:T
+E14.w20|19:F 20:O 21:T
+E45.caf|29:T 30:T 31:F
+E45.tob|29:T 30:T 31:F
+E49.S|139:F 140:T 141:T
+E49.D|89:F 90:T 91:T
+E50a.S|159:F 160:T 161:T
+E50a.D|109:F 110:T 111:T
+E60.b20|19:T 20:F 21:F
+E60.per|11:F 12:F 13:T
+E63.S|139:F 140:T 141:T
+E63.D|89:F 90:T 91:T
+E63.b20|19:T 20:F 21:F
+E76.w20|19:F 20:O 21:T
+E76.res|11:T 12:T 13:F
+E79.S|139:F 140:T 141:T
+E79.D|89:F 90:T 91:T
+E79.two|3:F 4:T 5:T
+E79.w20|19:F 20:O 21:T
+E79.r|0.29:T 0.3:F 0.31:F
+E79.u|299:T 300:F 301:F
+E79.res|11:T 12:T 13:F
+E83b.per|11:F 12:F 13:T
+E93.w20|19:F 20:O 21:T
+E95.S|139:F 140:T 141:T
+E95.D|89:F 90:T 91:T
+E95.two|3:F 4:T 5:T
+E95.w20|19:F 20:O 21:T
+E95.r|0.29:F 0.3:T 0.31:T
+E95.u|299:F 300:T 301:T
+E95.dip|1:F 2:T 3:T
+E95.S2|159:F 160:T 161:T
+E95.D2|109:F 110:T 111:T
+E95.plt|99999:F 100000:T 100001:T
+E95.ren|1.0:T 1.1:F 1.2:F
+E95.ast|1.9:T 2:F 2.1:F
+E95.alt|1.9:T 2:F 2.1:F
+E123.S|159:F 160:T 161:T
+E123.D|109:F 110:T 111:T
+E123.two|14:F 15:T 16:T
+E123.plt|99999:T 100000:F 100001:F
+E123.trans|1.9:F 2:F 2.1:T
+E123.cr|1.0:F 1.1:F 1.2:T
+E123.olig|499:T 500:F 501:F
+E159.ldh|599:F 600:T 601:T
+E159.bil|1.1:F 1.2:F 1.3:T
+E159.ast|1.9:F 2:F 2.1:T
+E159.alt|1.9:F 2:F 2.1:T
+E159.plt|99999:T 100000:F 100001:F
+E201.r|0.29:F 0.3:T 0.31:T
+E201.w20|19:F 20:O 21:T
+E201.base|19:T 20:F 21:F
+E248.ch20|19:T 20:F 21:F
+E248.cr|1.0:F 1.1:F 1.2:T
+E280.n|1:F 2:T 3:T
+E286.pre|29.9:F 30:T 30.1:T
+E286.ft|29.9:F 30:T 30.1:T
+E296.age|34:F 35:T 36:T
+E300.lbw|4:T 5:F 6:F
+E306.ipi|9:F 10:F 11:T
+E356.n|2:F 3:T 4:T
+E358b.w20|19:F 20:O 21:T
+E375.wk|22:F 23:O 30:T 35:O 36:F
+```
