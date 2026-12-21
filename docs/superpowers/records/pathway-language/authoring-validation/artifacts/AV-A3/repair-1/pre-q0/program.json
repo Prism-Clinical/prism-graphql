@@ -1,0 +1,33 @@
+{
+  "ppl": {
+    "languageVersion": "ppl-1",
+    "capabilityProfileVersion": "ppl-core-v0",
+    "sourceStatus": "AV-A3 REPAIR 1 FICTIONAL EXAMPLE, NONCLINICAL. JSON compiler input, because native syntax does not exist yet."
+  },
+  "package": {"id": "fictional.glim-nod-check", "state": "Draft", "nonclinical": true},
+  "valueSets": {"fictional-vs/glim-nod@1": {"expansion": [{"system": "fictional-cs", "code": "glim-nod"}], "coveredSystems": ["fictional-cs"]}},
+  "applicability": {"id": "applicability", "kind": "Predicate", "expr": {"all": []}, "rationale": "The fictional plan states no further scope."},
+  "nodes": [
+    {
+      "id": "q.glim-nod",
+      "kind": "EvidenceQuery",
+      "subject": "patient",
+      "output": "Evidence<Boolean>",
+      "contract": {
+        "retrieve": {"type": "demo-model/DemoAssessment@0.1", "sources": ["clinic-chart"], "valueSet": "fictional-vs/glim-nod@1"},
+        "corrections": {"authority": "demo-policy/same-source-amend@1"},
+        "admissible": {
+          "episode": {"eq": [{"field": ["c", "episode"]}, {"ref": "ctx.episode"}]},
+          "encounter": {"eq": [{"field": ["c", "encounter"]}, {"ref": "ctx.encounter"}]},
+          "assertionKind": {"in": ["ClinicianDocumented"]}
+        },
+        "policy": "explicit-assertion-v0",
+        "establishes": {"eq": [{"field": ["c", "assertion"]}, {"enum": "AssertionValue.Affirmed"}]},
+        "refutes": {"eq": [{"field": ["c", "assertion"]}, {"enum": "AssertionValue.Denied"}]},
+        "obligations": [{"disjoint": ["establishes", "refutes"]}]
+      }
+    },
+    {"id": "p.glim-nod", "kind": "Predicate", "expr": {"evidenceValue": {"ref": "q.glim-nod"}}},
+    {"id": "f.glim-nod", "kind": "Finding", "status": {"all": [{"ref": "applicability"}, {"ref": "p.glim-nod"}]}, "label": "Glim nod (fictional)"}
+  ]
+}
