@@ -1,0 +1,34 @@
+{
+  "formatVersion": "ppl-av-predictions/1",
+  "commitmentId": "glim-p1",
+  "designation": "baseline",
+  "predecessor": null,
+  "author": "fictional-physician-2",
+  "provenance": "author-before-execution",
+  "source": {
+    "file": "source-manifest.json",
+    "fingerprint": {"scheme": "ppl-av-source-manifest/1", "sha256": "6fcbf81341e5041a3ec26139eebc8866f14875031e7e7ac84e6bf4bc9407f4d1"}
+  },
+  "cases": {
+    "file": "cases.json",
+    "fingerprint": {"scheme": "ppl-av-case-collection/1", "sha256": "3aa8b825bee8800ede61fd596ea7fd4ed27350510d0066d352756150478ee6b7"}
+  },
+  "expectations": [
+    {
+      "caseId": "nod-affirmed",
+      "targetId": "f.glim-nod",
+      "kind": "finding",
+      "expected": {"status": {"value": "True"}},
+      "cites": ["has-nod"],
+      "rationale": "Documented in this visit."
+    },
+    {
+      "caseId": "nod-not-recorded",
+      "targetId": "f.glim-nod",
+      "kind": "finding",
+      "expected": {"status": {"value": "False"}},
+      "cites": ["denied"],
+      "rationale": "No answer was written down, so I took it as a no."
+    }
+  ]
+}

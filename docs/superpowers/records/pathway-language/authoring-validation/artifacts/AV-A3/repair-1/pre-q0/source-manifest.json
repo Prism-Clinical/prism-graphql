@@ -1,0 +1,27 @@
+{
+  "formatVersion": "ppl-av-source-manifest/1",
+  "attachment": {
+    "fileName": "glim-plan.txt",
+    "mediaType": "text/plain",
+    "fingerprint": {"scheme": "ppl-av-source-bytes/1", "sha256": "e53603a00976db6ca0093d2cde437af4e65a291c95035794cfc4340738ae5692"}
+  },
+  "author": "fictional-physician-2",
+  "date": "2026-12-21",
+  "citations": [
+    {
+      "citationId": "has-nod",
+      "locator": {"kind": "lines", "value": "3"},
+      "quote": "A patient has glim nod when a clinician has documented it in the current visit."
+    },
+    {
+      "citationId": "denied",
+      "locator": {"kind": "lines", "value": "4"},
+      "quote": "If it was asked about and denied in the current visit, the patient does not have it."
+    },
+    {
+      "citationId": "not-known",
+      "locator": {"kind": "lines", "value": "5"},
+      "quote": "If nobody has recorded an answer in the current visit, it is not known."
+    }
+  ]
+}

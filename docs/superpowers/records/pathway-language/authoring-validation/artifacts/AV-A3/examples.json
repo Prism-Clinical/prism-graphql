@@ -44,7 +44,7 @@
       ],
       "independence": [
         {"author": "worked/author-disclosure.json", "facilitator": "worked/facilitator-record.json", "status": "verified"},
-        {"author": "worked/author-disclosure.json", "facilitator": null, "status": "verified"},
+        {"author": "worked/author-disclosure.json", "facilitator": null, "status": "unverified"},
         {
           "author": "worked/independence/author-disclosure.earlier-draft.json",
           "facilitator": "worked/facilitator-record.json",
@@ -67,6 +67,20 @@
         "worked/binding-2.json"
       ],
       "independence": [{"author": "worked/author-disclosure.json", "facilitator": "worked/facilitator-record.json", "status": "unverified"}]
+    },
+    {"file": "repair-1/cases.all-members.json", "stage1": true},
+    {"file": "repair-1/cases.malformed-values.json", "stage1": true},
+    {"file": "repair-1/pre-q0/source-manifest.json", "stage1": true},
+    {"file": "repair-1/pre-q0/cases.json", "stage1": true},
+    {"file": "repair-1/pre-q0/predictions.baseline.json", "stage1": true},
+    {"file": "repair-1/pre-q0/revision-p2.json"},
+    {"file": "repair-1/pre-q0/configuration.json"},
+    {"file": "repair-1/pre-q0/binding.json", "program": "program.json", "revisions": ["revision-p2.json"]},
+    {"file": "repair-1/pre-q0/author-disclosure.json"},
+    {
+      "file": "repair-1/pre-q0/history.json",
+      "documents": ["repair-1/pre-q0/predictions.baseline.json", "repair-1/pre-q0/revision-p2.json", "repair-1/pre-q0/binding.json"],
+      "independence": [{"author": "repair-1/pre-q0/author-disclosure.json", "facilitator": null, "status": "verified"}]
     },
     {"file": "worked/variants/cases.case-correction.json", "context": "worked"},
     {
@@ -314,7 +328,28 @@
       "rule": "N26",
       "context": "invalid/context",
       "documents": ["invalid/context/predictions.baseline.json"]
-    }
+    },
+    {"file": "invalid/case-assertion-expectation.json", "expect": "structural F-SCHEMA /cases/0/input/records/0/assertion enum", "rule": "N27", "context": "invalid/context", "stage1": true},
+    {"file": "invalid/case-snapshot-expectation.json", "expect": "structural F-SCHEMA /cases/0/input/snapshot enum", "rule": "N27", "context": "invalid/context", "stage1": true},
+    {"file": "invalid/case-concept-code-expectation.json", "expect": "structural F-SCHEMA /cases/0/input/records/0/concept/code enum", "rule": "N27", "context": "invalid/context", "stage1": true},
+    {"file": "invalid/case-key-list-expectation.json", "expect": "structural F-SCHEMA /cases/0/input/records/0/key enum", "rule": "N27", "context": "invalid/context", "stage1": true},
+    {"file": "invalid/case-provenance-expectation.json", "expect": "structural F-SCHEMA /cases/0/input/records/0/provenance/acquisition enum", "rule": "N27", "context": "invalid/context", "stage1": true},
+    {"file": "invalid/case-author-expectation.json", "expect": "structural F-SCHEMA /cases/0/input/records/0/author/actor enum", "rule": "N27", "context": "invalid/context", "stage1": true},
+    {"file": "invalid/case-permission-list-expectation.json", "expect": "structural F-SCHEMA /cases/0/input/records/0/author/permissions/1 enum", "rule": "N27", "context": "invalid/context", "stage1": true},
+    {"file": "invalid/case-retraction-expectation.json", "expect": "structural F-SCHEMA /cases/0/input/retractions/0/target/revision enum", "rule": "N27", "context": "invalid/context", "stage1": true},
+    {"file": "invalid/case-coverage-scope-expectation.json", "expect": "structural F-SCHEMA /cases/0/input/coverage/0/appliesTo/expected additionalProperties", "rule": "N27", "context": "invalid/context", "stage1": true},
+    {"file": "invalid/case-coverage-source-expectation.json", "expect": "structural F-SCHEMA /cases/0/input/coverage/0/sources/1 enum", "rule": "N27", "context": "invalid/context", "stage1": true},
+    {"file": "invalid/case-failure-expectation.json", "expect": "structural F-SCHEMA /cases/0/input/failures/0/outcome enum", "rule": "N27", "context": "invalid/context", "stage1": true},
+    {"file": "invalid/case-rejected-item-expectation.json", "expect": "structural F-SCHEMA /cases/0/input/rejectedItems/0/reason enum", "rule": "N27", "context": "invalid/context", "stage1": true},
+    {"file": "invalid/case-actor-expectation.json", "expect": "structural F-SCHEMA /cases/0/assessment/actor/actorId type", "rule": "N27", "context": "invalid/context", "stage1": true},
+    {"file": "invalid/case-grant-expectation.json", "expect": "structural F-SCHEMA /cases/0/assessment/actor/grants/0/expected additionalProperties", "rule": "N27", "context": "invalid/context", "stage1": true},
+    {"file": "invalid/case-next-snapshot-expectation.json", "expect": "structural F-SCHEMA /cases/0/assessment/nextSnapshot/coverage/0/status enum", "rule": "N27", "context": "invalid/context", "stage1": true},
+    {"file": "invalid/case-renamed-expectation.json", "expect": "structural F-SCHEMA /cases/0/input/records/0/episode enum", "rule": "N27", "context": "invalid/context", "stage1": true},
+    {"file": "invalid/case-pair-list-expectation.json", "expect": "structural F-SCHEMA /cases/0/input/records/0/assertion enum", "rule": "N27", "context": "invalid/context", "stage1": true},
+    {"file": "invalid/case-context-list-expectation.json", "expect": "structural F-SCHEMA /cases/0/input/context enum", "rule": "N27", "context": "invalid/context", "stage1": true},
+    {"file": "invalid/case-records-as-prediction.json", "expect": "structural F-SCHEMA /cases/0/input/records enum", "rule": "N27", "context": "invalid/context", "stage1": true},
+    {"file": "invalid/case-context-with-binding.json", "expect": "structural F-SCHEMA /cases/0/input/context/episode/binding additionalProperties", "rule": "N27", "context": "invalid/context", "stage1": true},
+    {"file": "invalid/configuration-limit-expectation.json", "expect": "structural F-SCHEMA /limits/maxCases type", "rule": "N27", "context": "invalid/context"}
   ],
-  "caseInputs": [{"file": "worked/cases.json", "invalidCase": []}, {"file": "outcomes/cases.json", "invalidCase": ["snapshot-incomplete"]}]
+  "caseInputs": [{"file": "worked/cases.json", "invalidCase": []}, {"file": "outcomes/cases.json", "invalidCase": ["snapshot-incomplete"]}, {"file": "repair-1/cases.malformed-values.json", "invalidCase": ["records-not-a-list"]}]
 }

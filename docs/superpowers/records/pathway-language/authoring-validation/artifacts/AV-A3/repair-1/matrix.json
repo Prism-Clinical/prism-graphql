@@ -1,0 +1,509 @@
+{
+  "$comment": "AV-A3 Repair 1. Predicted independence results, committed before the repaired checker existed. history = builder name in check-repair.py; author and facilitator = record variants; reason = one of the reasons that must be reported.",
+  "rows": [
+    {
+      "id": "M01",
+      "title": "Complete history, matching evidence",
+      "history": "worked",
+      "author": "clean",
+      "facilitator": "clean",
+      "expect": {"history": "valid", "status": "verified", "reason": null, "originalCredit": "every baseline item"},
+      "why": "Every requirement is met by recorded evidence."
+    },
+    {
+      "id": "M02",
+      "title": "Complete history, author states that no facilitator took part",
+      "history": "worked-recorded-by-author",
+      "author": "v2-no",
+      "facilitator": null,
+      "expect": {"history": "valid", "status": "verified", "reason": null, "originalCredit": "every baseline item"},
+      "why": "SPEC 6.10 needs the record only where a facilitator was present. The absence is stated, not inferred."
+    },
+    {
+      "id": "M03",
+      "title": "Lock alone, before any program",
+      "history": "lock-only",
+      "author": "clean",
+      "facilitator": "clean",
+      "expect": {"history": "valid", "status": "unverified", "reason": "NO-Q0", "originalCredit": "none"},
+      "why": "The commitment is valid at stage 1. Nothing to order it against yet."
+    },
+    {
+      "id": "M04",
+      "title": "Worked history cut after baseline-locked (reviewer F2 A)",
+      "history": "first-3",
+      "author": "clean",
+      "facilitator": "clean",
+      "expect": {"history": "valid", "status": "unverified", "reason": "NO-Q0", "originalCredit": "none"},
+      "why": "No program evidence."
+    },
+    {
+      "id": "M05a",
+      "title": "Q0 entry without a fingerprint",
+      "history": "q0-null",
+      "author": "clean",
+      "facilitator": "clean",
+      "expect": {"history": "valid", "status": "unverified", "reason": "Q0-NOT-PROGRAM", "originalCredit": "none"},
+      "why": "Nothing identifies the program."
+    },
+    {
+      "id": "M05b",
+      "title": "Q0 entry points at the predictions",
+      "history": "q0-predictions",
+      "author": "clean",
+      "facilitator": "clean",
+      "expect": {"history": "valid", "status": "unverified", "reason": "Q0-NOT-PROGRAM", "originalCredit": "none"},
+      "why": "Wrong kind of document."
+    },
+    {
+      "id": "M05c",
+      "title": "Q0 entry points at the plan text, fingerprinted as a program",
+      "history": "q0-plan-text",
+      "author": "clean",
+      "facilitator": "clean",
+      "expect": {"history": "valid", "status": "unverified", "reason": "Q0-NOT-PROGRAM", "originalCredit": "none"},
+      "why": "The bytes are not a PPL program."
+    },
+    {
+      "id": "M05d",
+      "title": "Q0 entry left out while a revision names program 1",
+      "history": "q0-omitted",
+      "author": "clean",
+      "facilitator": "clean",
+      "expect": {"history": "H-PROGRAM-UNRECORDED", "status": null, "reason": null, "originalCredit": "none"},
+      "why": "A revision cites a program the history never recorded."
+    },
+    {
+      "id": "M05e",
+      "title": "Q0 entry left out, only the binding and runs kept",
+      "history": "q0-omitted-binding",
+      "author": "clean",
+      "facilitator": "clean",
+      "expect": {"history": "H-PROGRAM-UNRECORDED", "status": null, "reason": null, "originalCredit": "none"},
+      "why": "A binding cites a program the history never recorded."
+    },
+    {
+      "id": "M06",
+      "title": "No author disclosure",
+      "history": "worked",
+      "author": null,
+      "facilitator": "clean",
+      "expect": {"history": "valid", "status": "unverified", "reason": "NO-AUTHOR", "originalCredit": "none"},
+      "why": ""
+    },
+    {
+      "id": "M07",
+      "title": "Facilitator record in both positions (reviewer F2 B)",
+      "history": "worked",
+      "author": "facilitator:clean",
+      "facilitator": "clean",
+      "expect": {"history": "valid", "status": "unverified", "reason": "AUTHOR-ROLE", "originalCredit": "none"},
+      "why": ""
+    },
+    {
+      "id": "M08",
+      "title": "Author disclosure in both positions",
+      "history": "worked",
+      "author": "clean",
+      "facilitator": "author:clean",
+      "expect": {"history": "valid", "status": "unverified", "reason": "FACILITATOR-ROLE", "originalCredit": "none"},
+      "why": ""
+    },
+    {
+      "id": "M09a",
+      "title": "Author disclosure names another baseline",
+      "history": "worked",
+      "author": "other-baseline",
+      "facilitator": "clean",
+      "expect": {"history": "valid", "status": "unverified", "reason": "AUTHOR-BASELINE", "originalCredit": "none"},
+      "why": ""
+    },
+    {
+      "id": "M09b",
+      "title": "Facilitator record names another baseline",
+      "history": "worked",
+      "author": "clean",
+      "facilitator": "other-baseline",
+      "expect": {"history": "valid", "status": "unverified", "reason": "FACILITATOR-BASELINE", "originalCredit": "none"},
+      "why": ""
+    },
+    {
+      "id": "M09c",
+      "title": "Lock entry has a wrong fingerprint",
+      "history": "lock-wrong-fingerprint",
+      "author": "clean",
+      "facilitator": "clean",
+      "expect": {"history": "H-LOCK-MISMATCH", "status": null, "reason": null, "originalCredit": "none"},
+      "why": ""
+    },
+    {
+      "id": "M10a",
+      "title": "The two records are swapped",
+      "history": "worked",
+      "author": "facilitator:clean",
+      "facilitator": "author:clean",
+      "expect": {"history": "valid", "status": "unverified", "reason": "AUTHOR-ROLE", "originalCredit": "none"},
+      "why": ""
+    },
+    {
+      "id": "M10b",
+      "title": "Disclosure signed by someone other than the baseline author",
+      "history": "worked",
+      "author": "other-signer",
+      "facilitator": "clean",
+      "expect": {"history": "valid", "status": "unverified", "reason": "AUTHOR-IDENTITY", "originalCredit": "none"},
+      "why": ""
+    },
+    {
+      "id": "M10c",
+      "title": "Facilitator record signed by the author",
+      "history": "worked",
+      "author": "clean",
+      "facilitator": "signed-by-author",
+      "expect": {"history": "valid", "status": "unverified", "reason": "FACILITATOR-IDENTITY", "originalCredit": "none"},
+      "why": ""
+    },
+    {
+      "id": "M11",
+      "title": "Author says a facilitator took part; no record",
+      "history": "worked",
+      "author": "v2-yes",
+      "facilitator": null,
+      "expect": {"history": "valid", "status": "unverified", "reason": "FACILITATOR-RECORD-MISSING", "originalCredit": "none"},
+      "why": ""
+    },
+    {
+      "id": "M12a",
+      "title": "Nothing says whether a facilitator took part",
+      "history": "worked",
+      "author": "clean",
+      "facilitator": null,
+      "expect": {"history": "valid", "status": "unverified", "reason": "PARTICIPATION-UNKNOWN", "originalCredit": "none"},
+      "why": "The submission called this verified. A missing document is not proof of absence."
+    },
+    {
+      "id": "M12b",
+      "title": "Author does not know whether one took part",
+      "history": "worked",
+      "author": "v2-unknown",
+      "facilitator": null,
+      "expect": {"history": "valid", "status": "unverified", "reason": "PARTICIPATION-UNKNOWN", "originalCredit": "none"},
+      "why": ""
+    },
+    {
+      "id": "M12c",
+      "title": "Author says none took part, but a record exists",
+      "history": "worked",
+      "author": "v2-no",
+      "facilitator": "clean",
+      "expect": {"history": "valid", "status": "unverified", "reason": "PARTICIPATION-CONTRADICTED", "originalCredit": "none"},
+      "why": ""
+    },
+    {
+      "id": "M12d",
+      "title": "Author says none took part, but someone else recorded the lock",
+      "history": "worked",
+      "author": "v2-no",
+      "facilitator": null,
+      "expect": {"history": "valid", "status": "unverified", "reason": "PARTICIPATION-CONTRADICTED", "originalCredit": "none"},
+      "why": ""
+    },
+    {
+      "id": "M12e",
+      "title": "Author says one took part, and a valid record exists",
+      "history": "worked",
+      "author": "v2-yes",
+      "facilitator": "clean",
+      "expect": {"history": "valid", "status": "verified", "reason": null, "originalCredit": "every baseline item"},
+      "why": ""
+    },
+    {
+      "id": "M13a",
+      "title": "Earlier program draft disclosed",
+      "history": "worked",
+      "author": "programDraftCreated",
+      "facilitator": "clean",
+      "expect": {"history": "valid", "status": "not-independent", "reason": "DISCLOSED", "originalCredit": "none"},
+      "why": ""
+    },
+    {
+      "id": "M13b",
+      "title": "Earlier translation of a condition disclosed",
+      "history": "worked",
+      "author": "conditionTranslated",
+      "facilitator": "clean",
+      "expect": {"history": "valid", "status": "not-independent", "reason": "DISCLOSED", "originalCredit": "none"},
+      "why": ""
+    },
+    {
+      "id": "M13c",
+      "title": "Earlier compiler run disclosed",
+      "history": "worked",
+      "author": "compilerRun",
+      "facilitator": "clean",
+      "expect": {"history": "valid", "status": "not-independent", "reason": "DISCLOSED", "originalCredit": "none"},
+      "why": ""
+    },
+    {
+      "id": "M13d",
+      "title": "Earlier draft disclosed and Q0 also missing",
+      "history": "first-3",
+      "author": "programDraftCreated",
+      "facilitator": "clean",
+      "expect": {"history": "valid", "status": "not-independent", "reason": "DISCLOSED", "originalCredit": "none"},
+      "why": "Explicit adverse evidence outweighs a gap. No credit either way."
+    },
+    {
+      "id": "M14",
+      "title": "Results seen before the lock disclosed",
+      "history": "worked",
+      "author": "resultsSeen",
+      "facilitator": "clean",
+      "expect": {"history": "valid", "status": "not-independent", "reason": "DISCLOSED", "originalCredit": "none"},
+      "why": ""
+    },
+    {
+      "id": "M15a",
+      "title": "Facilitator says program work came first; git looks right",
+      "history": "worked",
+      "author": "clean",
+      "facilitator": "no",
+      "expect": {"history": "valid", "status": "not-independent", "reason": "DISCLOSED", "originalCredit": "none"},
+      "why": "SPEC 6.10: even if git order looks correct."
+    },
+    {
+      "id": "M15b",
+      "title": "Facilitator did not observe the order",
+      "history": "worked",
+      "author": "clean",
+      "facilitator": "not-observed",
+      "expect": {"history": "valid", "status": "unverified", "reason": "FACILITATOR-NOT-OBSERVED", "originalCredit": "none"},
+      "why": ""
+    },
+    {
+      "id": "M15c",
+      "title": "Facilitator says yes; git shows the program first",
+      "history": "git-program-first",
+      "author": "clean",
+      "facilitator": "clean",
+      "expect": {"history": "valid", "status": "unverified", "reason": "ORDER", "originalCredit": "none"},
+      "why": ""
+    },
+    {
+      "id": "M16a",
+      "title": "No git evidence",
+      "history": "ledger-only",
+      "author": "clean",
+      "facilitator": "clean",
+      "expect": {"history": "valid", "status": "unverified", "reason": "NO-GIT", "originalCredit": "none"},
+      "why": ""
+    },
+    {
+      "id": "M16b",
+      "title": "Lock and program in the same commit",
+      "history": "git-same-commit",
+      "author": "clean",
+      "facilitator": "clean",
+      "expect": {"history": "valid", "status": "unverified", "reason": "ORDER", "originalCredit": "none"},
+      "why": ""
+    },
+    {
+      "id": "M16c",
+      "title": "Lock and program on unrelated branches",
+      "history": "git-diverged",
+      "author": "clean",
+      "facilitator": "clean",
+      "expect": {"history": "valid", "status": "unverified", "reason": "ORDER", "originalCredit": "none"},
+      "why": ""
+    },
+    {
+      "id": "M16d",
+      "title": "Commit does not exist",
+      "history": "git-no-commit",
+      "author": "clean",
+      "facilitator": "clean",
+      "expect": {"history": "H-GIT", "status": null, "reason": null, "originalCredit": "none"},
+      "why": ""
+    },
+    {
+      "id": "M16e",
+      "title": "Commit exists but is not reachable from the submitted head",
+      "history": "git-unreachable",
+      "author": "clean",
+      "facilitator": "clean",
+      "expect": {"history": "H-GIT", "status": null, "reason": null, "originalCredit": "none"},
+      "why": ""
+    },
+    {
+      "id": "M16f",
+      "title": "Evidence names the wrong file",
+      "history": "git-wrong-path",
+      "author": "clean",
+      "facilitator": "clean",
+      "expect": {"history": "H-GIT", "status": null, "reason": null, "originalCredit": "none"},
+      "why": ""
+    },
+    {
+      "id": "M16g",
+      "title": "Program bytes differ from the recorded fingerprint",
+      "history": "git-program-bytes",
+      "author": "clean",
+      "facilitator": "clean",
+      "expect": {"history": "H-GIT", "status": null, "reason": null, "originalCredit": "none"},
+      "why": ""
+    },
+    {
+      "id": "M16h",
+      "title": "The same program already existed at another path",
+      "history": "git-copy-before-lock",
+      "author": "clean",
+      "facilitator": "clean",
+      "expect": {"history": "valid", "status": "unverified", "reason": "PROGRAM-BEFORE-LOCK", "originalCredit": "none"},
+      "why": ""
+    },
+    {
+      "id": "M16i",
+      "title": "The program existed before the lock and was deleted",
+      "history": "git-deleted-before-lock",
+      "author": "clean",
+      "facilitator": "clean",
+      "expect": {"history": "valid", "status": "unverified", "reason": "PROGRAM-BEFORE-LOCK", "originalCredit": "none"},
+      "why": ""
+    },
+    {
+      "id": "M16j",
+      "title": "An earlier revision of the same package was committed before the lock",
+      "history": "git-package-before-lock",
+      "author": "clean",
+      "facilitator": "clean",
+      "expect": {"history": "valid", "status": "unverified", "reason": "PROGRAM-BEFORE-LOCK", "originalCredit": "none"},
+      "why": ""
+    },
+    {
+      "id": "M16k",
+      "title": "Program 2 presented as the first program",
+      "history": "q0-program-2",
+      "author": "clean",
+      "facilitator": "clean",
+      "expect": {"history": "valid", "status": "unverified", "reason": "Q0-NOT-FIRST", "originalCredit": "none"},
+      "why": ""
+    },
+    {
+      "id": "M17",
+      "title": "Prediction revised after authorship started (category B)",
+      "history": "first-5",
+      "author": "clean",
+      "facilitator": "clean",
+      "expect": {"history": "valid", "status": "verified", "reason": null, "originalCredit": "every baseline item"},
+      "why": "The baseline keeps its status. The revision earns nothing."
+    },
+    {
+      "id": "M18a",
+      "title": "Predictions revised after results (category C)",
+      "history": "first-10",
+      "author": "clean",
+      "facilitator": "clean",
+      "expect": {"history": "valid", "status": "verified", "reason": null, "originalCredit": "every baseline item"},
+      "why": "The baseline keeps its status. The revisions earn nothing."
+    },
+    {
+      "id": "M18b",
+      "title": "Category B claimed after an execution, before the results entry",
+      "history": "b-after-executed",
+      "author": "clean",
+      "facilitator": "clean",
+      "expect": {"history": "H-CATEGORY", "status": null, "reason": null, "originalCredit": "none"},
+      "why": "Results were accessible from the first execution record."
+    },
+    {
+      "id": "M19a",
+      "title": "Revision between lock and Q0 (O1)",
+      "history": "pre-q0",
+      "author": "pre-q0",
+      "facilitator": null,
+      "expect": {"history": "valid", "status": "verified", "reason": null, "originalCredit": "every baseline item"},
+      "why": "The baseline keeps its status. The revision earns nothing and is flagged."
+    },
+    {
+      "id": "M19b",
+      "title": "Revision before Q0 that names a program",
+      "history": "pre-q0-names-program",
+      "author": "pre-q0",
+      "facilitator": null,
+      "expect": {"history": "H-PROGRAM-UNRECORDED", "status": null, "reason": null, "originalCredit": "none"},
+      "why": ""
+    },
+    {
+      "id": "M20a",
+      "title": "Second baseline",
+      "history": "second-lock",
+      "author": "clean",
+      "facilitator": "clean",
+      "expect": {"history": "H-SECOND-BASELINE", "status": null, "reason": null, "originalCredit": "none"},
+      "why": ""
+    },
+    {
+      "id": "M20b",
+      "title": "Lock after authorship",
+      "history": "lock-after-q0",
+      "author": "clean",
+      "facilitator": "clean",
+      "expect": {"history": "H-LATE-BASELINE", "status": null, "reason": null, "originalCredit": "none"},
+      "why": ""
+    },
+    {
+      "id": "M20c",
+      "title": "Lock after an execution, authorship never recorded",
+      "history": "lock-after-run",
+      "author": "clean",
+      "facilitator": "clean",
+      "expect": {"history": "H-LATE-BASELINE", "status": null, "reason": null, "originalCredit": "none"},
+      "why": ""
+    },
+    {
+      "id": "M21",
+      "title": "Draft saved after the lock",
+      "history": "draft-after-lock",
+      "author": "clean",
+      "facilitator": "clean",
+      "expect": {"history": "H-LATE-DRAFT", "status": null, "reason": null, "originalCredit": "none"},
+      "why": "A draft is saved before the lock. A later change is a revision."
+    },
+    {
+      "id": "M22",
+      "title": "Binding names another baseline",
+      "history": "binding-other-baseline",
+      "author": "clean",
+      "facilitator": "clean",
+      "expect": {"history": "H-BINDING-BASELINE", "status": null, "reason": null, "originalCredit": "none"},
+      "why": ""
+    },
+    {
+      "id": "M23",
+      "title": "Bad order, then a correct later program",
+      "history": "git-same-commit-then-program-2",
+      "author": "clean",
+      "facilitator": "clean",
+      "expect": {"history": "valid", "status": "unverified", "reason": "ORDER", "originalCredit": "none"},
+      "why": "A later valid program repairs nothing."
+    },
+    {
+      "id": "M24",
+      "title": "No lock entry",
+      "history": "no-lock",
+      "author": "clean",
+      "facilitator": "clean",
+      "expect": {"history": "valid", "status": "unverified", "reason": "NO-LOCK", "originalCredit": "none"},
+      "why": ""
+    },
+    {
+      "id": "M25",
+      "title": "BOUNDARY: an earlier program for the source, committed under another package name and never listed",
+      "history": "git-hidden-program",
+      "author": "clean",
+      "facilitator": "clean",
+      "expect": {"history": "valid", "status": "verified", "reason": null, "originalCredit": "every baseline item"},
+      "why": "Software cannot see this. Manual examination is required (artifact Repair 1). verified means: on the recorded evidence."
+    }
+  ]
+}

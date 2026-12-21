@@ -1,0 +1,1061 @@
+{
+  "formatVersion": "ppl-av-cases/1",
+  "syntheticData": true,
+  "cases": [
+    {
+      "caseId": "answer-number",
+      "description": "Fictional. The recorded answer is a number.",
+      "compileMode": "normal",
+      "input": {
+        "snapshot": "snap-1",
+        "context": {"subject": "fictional-patient-a", "episode": {"known": "E1"}, "encounter": {"known": "N1"}},
+        "records": [
+          {
+            "key": {"source": "clinic-chart", "localId": "step-1"},
+            "revision": "1",
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "episode": "E1",
+            "encounter": "N1",
+            "concept": {"system": "fictional-cs", "code": "veltry-step"},
+            "assertion": 7,
+            "assertionKind": "ClinicianDocumented",
+            "author": {"actor": "fictional-clinician-1", "permissions": []},
+            "provenance": {"acquisition": "a0", "sourceRecordRef": "clinic-chart:step-1:1"}
+          },
+          {
+            "key": {"source": "clinic-chart", "localId": "reading-1"},
+            "revision": "1",
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "episode": "E1",
+            "encounter": "N1",
+            "concept": {"system": "fictional-cs", "code": "reading-check-done"},
+            "assertion": "Affirmed",
+            "assertionKind": "ClinicianDocumented",
+            "author": {"actor": "fictional-clinician-1", "permissions": []},
+            "provenance": {"acquisition": "a0", "sourceRecordRef": "clinic-chart:reading-1:1"}
+          },
+          {
+            "key": {"source": "clinic-chart", "localId": "rash-1"},
+            "revision": "1",
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "episode": "E1",
+            "encounter": "N1",
+            "concept": {"system": "fictional-cs", "code": "paper-rash"},
+            "assertion": "Denied",
+            "assertionKind": "ClinicianDocumented",
+            "author": {"actor": "fictional-clinician-1", "permissions": []},
+            "provenance": {"acquisition": "a0", "sourceRecordRef": "clinic-chart:rash-1:1"}
+          }
+        ],
+        "retractions": [],
+        "coverage": [
+          {
+            "id": "cov-chart",
+            "appliesTo": {"snapshot": "snap-1"},
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "sources": ["clinic-chart", "patient-diary"],
+            "status": "Complete",
+            "attestedBy": "fictional-adapter@1"
+          },
+          {
+            "id": "cov-assess",
+            "appliesTo": {"snapshot": "snap-1"},
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "sources": ["s-assess"],
+            "status": "Complete",
+            "attestedBy": "assessment-harness@1"
+          }
+        ],
+        "failures": [],
+        "rejectedItems": []
+      }
+    },
+    {
+      "caseId": "answer-true",
+      "description": "Fictional. The recorded answer is a truth value, not a word.",
+      "compileMode": "normal",
+      "input": {
+        "snapshot": "snap-1",
+        "context": {"subject": "fictional-patient-a", "episode": {"known": "E1"}, "encounter": {"known": "N1"}},
+        "records": [
+          {
+            "key": {"source": "clinic-chart", "localId": "step-1"},
+            "revision": "1",
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "episode": "E1",
+            "encounter": "N1",
+            "concept": {"system": "fictional-cs", "code": "veltry-step"},
+            "assertion": true,
+            "assertionKind": "ClinicianDocumented",
+            "author": {"actor": "fictional-clinician-1", "permissions": []},
+            "provenance": {"acquisition": "a0", "sourceRecordRef": "clinic-chart:step-1:1"}
+          },
+          {
+            "key": {"source": "clinic-chart", "localId": "reading-1"},
+            "revision": "1",
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "episode": "E1",
+            "encounter": "N1",
+            "concept": {"system": "fictional-cs", "code": "reading-check-done"},
+            "assertion": "Affirmed",
+            "assertionKind": "ClinicianDocumented",
+            "author": {"actor": "fictional-clinician-1", "permissions": []},
+            "provenance": {"acquisition": "a0", "sourceRecordRef": "clinic-chart:reading-1:1"}
+          },
+          {
+            "key": {"source": "clinic-chart", "localId": "rash-1"},
+            "revision": "1",
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "episode": "E1",
+            "encounter": "N1",
+            "concept": {"system": "fictional-cs", "code": "paper-rash"},
+            "assertion": "Denied",
+            "assertionKind": "ClinicianDocumented",
+            "author": {"actor": "fictional-clinician-1", "permissions": []},
+            "provenance": {"acquisition": "a0", "sourceRecordRef": "clinic-chart:rash-1:1"}
+          }
+        ],
+        "retractions": [],
+        "coverage": [
+          {
+            "id": "cov-chart",
+            "appliesTo": {"snapshot": "snap-1"},
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "sources": ["clinic-chart", "patient-diary"],
+            "status": "Complete",
+            "attestedBy": "fictional-adapter@1"
+          },
+          {
+            "id": "cov-assess",
+            "appliesTo": {"snapshot": "snap-1"},
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "sources": ["s-assess"],
+            "status": "Complete",
+            "attestedBy": "assessment-harness@1"
+          }
+        ],
+        "failures": [],
+        "rejectedItems": []
+      }
+    },
+    {
+      "caseId": "answer-null",
+      "description": "Fictional. The recorded answer is null.",
+      "compileMode": "normal",
+      "input": {
+        "snapshot": "snap-1",
+        "context": {"subject": "fictional-patient-a", "episode": {"known": "E1"}, "encounter": {"known": "N1"}},
+        "records": [
+          {
+            "key": {"source": "clinic-chart", "localId": "step-1"},
+            "revision": "1",
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "episode": "E1",
+            "encounter": "N1",
+            "concept": {"system": "fictional-cs", "code": "veltry-step"},
+            "assertion": null,
+            "assertionKind": "ClinicianDocumented",
+            "author": {"actor": "fictional-clinician-1", "permissions": []},
+            "provenance": {"acquisition": "a0", "sourceRecordRef": "clinic-chart:step-1:1"}
+          },
+          {
+            "key": {"source": "clinic-chart", "localId": "reading-1"},
+            "revision": "1",
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "episode": "E1",
+            "encounter": "N1",
+            "concept": {"system": "fictional-cs", "code": "reading-check-done"},
+            "assertion": "Affirmed",
+            "assertionKind": "ClinicianDocumented",
+            "author": {"actor": "fictional-clinician-1", "permissions": []},
+            "provenance": {"acquisition": "a0", "sourceRecordRef": "clinic-chart:reading-1:1"}
+          },
+          {
+            "key": {"source": "clinic-chart", "localId": "rash-1"},
+            "revision": "1",
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "episode": "E1",
+            "encounter": "N1",
+            "concept": {"system": "fictional-cs", "code": "paper-rash"},
+            "assertion": "Denied",
+            "assertionKind": "ClinicianDocumented",
+            "author": {"actor": "fictional-clinician-1", "permissions": []},
+            "provenance": {"acquisition": "a0", "sourceRecordRef": "clinic-chart:rash-1:1"}
+          }
+        ],
+        "retractions": [],
+        "coverage": [
+          {
+            "id": "cov-chart",
+            "appliesTo": {"snapshot": "snap-1"},
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "sources": ["clinic-chart", "patient-diary"],
+            "status": "Complete",
+            "attestedBy": "fictional-adapter@1"
+          },
+          {
+            "id": "cov-assess",
+            "appliesTo": {"snapshot": "snap-1"},
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "sources": ["s-assess"],
+            "status": "Complete",
+            "attestedBy": "assessment-harness@1"
+          }
+        ],
+        "failures": [],
+        "rejectedItems": []
+      }
+    },
+    {
+      "caseId": "answer-empty-object",
+      "description": "Fictional. The recorded answer is an empty object.",
+      "compileMode": "normal",
+      "input": {
+        "snapshot": "snap-1",
+        "context": {"subject": "fictional-patient-a", "episode": {"known": "E1"}, "encounter": {"known": "N1"}},
+        "records": [
+          {
+            "key": {"source": "clinic-chart", "localId": "step-1"},
+            "revision": "1",
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "episode": "E1",
+            "encounter": "N1",
+            "concept": {"system": "fictional-cs", "code": "veltry-step"},
+            "assertion": {},
+            "assertionKind": "ClinicianDocumented",
+            "author": {"actor": "fictional-clinician-1", "permissions": []},
+            "provenance": {"acquisition": "a0", "sourceRecordRef": "clinic-chart:step-1:1"}
+          },
+          {
+            "key": {"source": "clinic-chart", "localId": "reading-1"},
+            "revision": "1",
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "episode": "E1",
+            "encounter": "N1",
+            "concept": {"system": "fictional-cs", "code": "reading-check-done"},
+            "assertion": "Affirmed",
+            "assertionKind": "ClinicianDocumented",
+            "author": {"actor": "fictional-clinician-1", "permissions": []},
+            "provenance": {"acquisition": "a0", "sourceRecordRef": "clinic-chart:reading-1:1"}
+          },
+          {
+            "key": {"source": "clinic-chart", "localId": "rash-1"},
+            "revision": "1",
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "episode": "E1",
+            "encounter": "N1",
+            "concept": {"system": "fictional-cs", "code": "paper-rash"},
+            "assertion": "Denied",
+            "assertionKind": "ClinicianDocumented",
+            "author": {"actor": "fictional-clinician-1", "permissions": []},
+            "provenance": {"acquisition": "a0", "sourceRecordRef": "clinic-chart:rash-1:1"}
+          }
+        ],
+        "retractions": [],
+        "coverage": [
+          {
+            "id": "cov-chart",
+            "appliesTo": {"snapshot": "snap-1"},
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "sources": ["clinic-chart", "patient-diary"],
+            "status": "Complete",
+            "attestedBy": "fictional-adapter@1"
+          },
+          {
+            "id": "cov-assess",
+            "appliesTo": {"snapshot": "snap-1"},
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "sources": ["s-assess"],
+            "status": "Complete",
+            "attestedBy": "assessment-harness@1"
+          }
+        ],
+        "failures": [],
+        "rejectedItems": []
+      }
+    },
+    {
+      "caseId": "answer-empty-list",
+      "description": "Fictional. The recorded answer is an empty list.",
+      "compileMode": "normal",
+      "input": {
+        "snapshot": "snap-1",
+        "context": {"subject": "fictional-patient-a", "episode": {"known": "E1"}, "encounter": {"known": "N1"}},
+        "records": [
+          {
+            "key": {"source": "clinic-chart", "localId": "step-1"},
+            "revision": "1",
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "episode": "E1",
+            "encounter": "N1",
+            "concept": {"system": "fictional-cs", "code": "veltry-step"},
+            "assertion": [],
+            "assertionKind": "ClinicianDocumented",
+            "author": {"actor": "fictional-clinician-1", "permissions": []},
+            "provenance": {"acquisition": "a0", "sourceRecordRef": "clinic-chart:step-1:1"}
+          },
+          {
+            "key": {"source": "clinic-chart", "localId": "reading-1"},
+            "revision": "1",
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "episode": "E1",
+            "encounter": "N1",
+            "concept": {"system": "fictional-cs", "code": "reading-check-done"},
+            "assertion": "Affirmed",
+            "assertionKind": "ClinicianDocumented",
+            "author": {"actor": "fictional-clinician-1", "permissions": []},
+            "provenance": {"acquisition": "a0", "sourceRecordRef": "clinic-chart:reading-1:1"}
+          },
+          {
+            "key": {"source": "clinic-chart", "localId": "rash-1"},
+            "revision": "1",
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "episode": "E1",
+            "encounter": "N1",
+            "concept": {"system": "fictional-cs", "code": "paper-rash"},
+            "assertion": "Denied",
+            "assertionKind": "ClinicianDocumented",
+            "author": {"actor": "fictional-clinician-1", "permissions": []},
+            "provenance": {"acquisition": "a0", "sourceRecordRef": "clinic-chart:rash-1:1"}
+          }
+        ],
+        "retractions": [],
+        "coverage": [
+          {
+            "id": "cov-chart",
+            "appliesTo": {"snapshot": "snap-1"},
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "sources": ["clinic-chart", "patient-diary"],
+            "status": "Complete",
+            "attestedBy": "fictional-adapter@1"
+          },
+          {
+            "id": "cov-assess",
+            "appliesTo": {"snapshot": "snap-1"},
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "sources": ["s-assess"],
+            "status": "Complete",
+            "attestedBy": "assessment-harness@1"
+          }
+        ],
+        "failures": [],
+        "rejectedItems": []
+      }
+    },
+    {
+      "caseId": "code-number",
+      "description": "Fictional. The concept code is a number.",
+      "compileMode": "normal",
+      "input": {
+        "snapshot": "snap-1",
+        "context": {"subject": "fictional-patient-a", "episode": {"known": "E1"}, "encounter": {"known": "N1"}},
+        "records": [
+          {
+            "key": {"source": "clinic-chart", "localId": "step-1"},
+            "revision": "1",
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "episode": "E1",
+            "encounter": "N1",
+            "concept": {"system": "fictional-cs", "code": 12},
+            "assertion": "Affirmed",
+            "assertionKind": "ClinicianDocumented",
+            "author": {"actor": "fictional-clinician-1", "permissions": []},
+            "provenance": {"acquisition": "a0", "sourceRecordRef": "clinic-chart:step-1:1"}
+          },
+          {
+            "key": {"source": "clinic-chart", "localId": "reading-1"},
+            "revision": "1",
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "episode": "E1",
+            "encounter": "N1",
+            "concept": {"system": "fictional-cs", "code": "reading-check-done"},
+            "assertion": "Affirmed",
+            "assertionKind": "ClinicianDocumented",
+            "author": {"actor": "fictional-clinician-1", "permissions": []},
+            "provenance": {"acquisition": "a0", "sourceRecordRef": "clinic-chart:reading-1:1"}
+          },
+          {
+            "key": {"source": "clinic-chart", "localId": "rash-1"},
+            "revision": "1",
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "episode": "E1",
+            "encounter": "N1",
+            "concept": {"system": "fictional-cs", "code": "paper-rash"},
+            "assertion": "Denied",
+            "assertionKind": "ClinicianDocumented",
+            "author": {"actor": "fictional-clinician-1", "permissions": []},
+            "provenance": {"acquisition": "a0", "sourceRecordRef": "clinic-chart:rash-1:1"}
+          }
+        ],
+        "retractions": [],
+        "coverage": [
+          {
+            "id": "cov-chart",
+            "appliesTo": {"snapshot": "snap-1"},
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "sources": ["clinic-chart", "patient-diary"],
+            "status": "Complete",
+            "attestedBy": "fictional-adapter@1"
+          },
+          {
+            "id": "cov-assess",
+            "appliesTo": {"snapshot": "snap-1"},
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "sources": ["s-assess"],
+            "status": "Complete",
+            "attestedBy": "assessment-harness@1"
+          }
+        ],
+        "failures": [],
+        "rejectedItems": []
+      }
+    },
+    {
+      "caseId": "episode-number",
+      "description": "Fictional. The episode on the record is a number.",
+      "compileMode": "normal",
+      "input": {
+        "snapshot": "snap-1",
+        "context": {"subject": "fictional-patient-a", "episode": {"known": "E1"}, "encounter": {"known": "N1"}},
+        "records": [
+          {
+            "key": {"source": "clinic-chart", "localId": "step-1"},
+            "revision": "1",
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "episode": 7,
+            "encounter": "N1",
+            "concept": {"system": "fictional-cs", "code": "veltry-step"},
+            "assertion": "Affirmed",
+            "assertionKind": "ClinicianDocumented",
+            "author": {"actor": "fictional-clinician-1", "permissions": []},
+            "provenance": {"acquisition": "a0", "sourceRecordRef": "clinic-chart:step-1:1"}
+          },
+          {
+            "key": {"source": "clinic-chart", "localId": "reading-1"},
+            "revision": "1",
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "episode": "E1",
+            "encounter": "N1",
+            "concept": {"system": "fictional-cs", "code": "reading-check-done"},
+            "assertion": "Affirmed",
+            "assertionKind": "ClinicianDocumented",
+            "author": {"actor": "fictional-clinician-1", "permissions": []},
+            "provenance": {"acquisition": "a0", "sourceRecordRef": "clinic-chart:reading-1:1"}
+          },
+          {
+            "key": {"source": "clinic-chart", "localId": "rash-1"},
+            "revision": "1",
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "episode": "E1",
+            "encounter": "N1",
+            "concept": {"system": "fictional-cs", "code": "paper-rash"},
+            "assertion": "Denied",
+            "assertionKind": "ClinicianDocumented",
+            "author": {"actor": "fictional-clinician-1", "permissions": []},
+            "provenance": {"acquisition": "a0", "sourceRecordRef": "clinic-chart:rash-1:1"}
+          }
+        ],
+        "retractions": [],
+        "coverage": [
+          {
+            "id": "cov-chart",
+            "appliesTo": {"snapshot": "snap-1"},
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "sources": ["clinic-chart", "patient-diary"],
+            "status": "Complete",
+            "attestedBy": "fictional-adapter@1"
+          },
+          {
+            "id": "cov-assess",
+            "appliesTo": {"snapshot": "snap-1"},
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "sources": ["s-assess"],
+            "status": "Complete",
+            "attestedBy": "assessment-harness@1"
+          }
+        ],
+        "failures": [],
+        "rejectedItems": []
+      }
+    },
+    {
+      "caseId": "visit-empty-object",
+      "description": "Fictional. The visit on the record is an empty object.",
+      "compileMode": "normal",
+      "input": {
+        "snapshot": "snap-1",
+        "context": {"subject": "fictional-patient-a", "episode": {"known": "E1"}, "encounter": {"known": "N1"}},
+        "records": [
+          {
+            "key": {"source": "clinic-chart", "localId": "step-1"},
+            "revision": "1",
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "episode": "E1",
+            "encounter": {},
+            "concept": {"system": "fictional-cs", "code": "veltry-step"},
+            "assertion": "Affirmed",
+            "assertionKind": "ClinicianDocumented",
+            "author": {"actor": "fictional-clinician-1", "permissions": []},
+            "provenance": {"acquisition": "a0", "sourceRecordRef": "clinic-chart:step-1:1"}
+          },
+          {
+            "key": {"source": "clinic-chart", "localId": "reading-1"},
+            "revision": "1",
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "episode": "E1",
+            "encounter": "N1",
+            "concept": {"system": "fictional-cs", "code": "reading-check-done"},
+            "assertion": "Affirmed",
+            "assertionKind": "ClinicianDocumented",
+            "author": {"actor": "fictional-clinician-1", "permissions": []},
+            "provenance": {"acquisition": "a0", "sourceRecordRef": "clinic-chart:reading-1:1"}
+          },
+          {
+            "key": {"source": "clinic-chart", "localId": "rash-1"},
+            "revision": "1",
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "episode": "E1",
+            "encounter": "N1",
+            "concept": {"system": "fictional-cs", "code": "paper-rash"},
+            "assertion": "Denied",
+            "assertionKind": "ClinicianDocumented",
+            "author": {"actor": "fictional-clinician-1", "permissions": []},
+            "provenance": {"acquisition": "a0", "sourceRecordRef": "clinic-chart:rash-1:1"}
+          }
+        ],
+        "retractions": [],
+        "coverage": [
+          {
+            "id": "cov-chart",
+            "appliesTo": {"snapshot": "snap-1"},
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "sources": ["clinic-chart", "patient-diary"],
+            "status": "Complete",
+            "attestedBy": "fictional-adapter@1"
+          },
+          {
+            "id": "cov-assess",
+            "appliesTo": {"snapshot": "snap-1"},
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "sources": ["s-assess"],
+            "status": "Complete",
+            "attestedBy": "assessment-harness@1"
+          }
+        ],
+        "failures": [],
+        "rejectedItems": []
+      }
+    },
+    {
+      "caseId": "kind-number",
+      "description": "Fictional. The kind of statement is a number.",
+      "compileMode": "normal",
+      "input": {
+        "snapshot": "snap-1",
+        "context": {"subject": "fictional-patient-a", "episode": {"known": "E1"}, "encounter": {"known": "N1"}},
+        "records": [
+          {
+            "key": {"source": "clinic-chart", "localId": "step-1"},
+            "revision": "1",
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "episode": "E1",
+            "encounter": "N1",
+            "concept": {"system": "fictional-cs", "code": "veltry-step"},
+            "assertion": "Affirmed",
+            "assertionKind": 7,
+            "author": {"actor": "fictional-clinician-1", "permissions": []},
+            "provenance": {"acquisition": "a0", "sourceRecordRef": "clinic-chart:step-1:1"}
+          },
+          {
+            "key": {"source": "clinic-chart", "localId": "reading-1"},
+            "revision": "1",
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "episode": "E1",
+            "encounter": "N1",
+            "concept": {"system": "fictional-cs", "code": "reading-check-done"},
+            "assertion": "Affirmed",
+            "assertionKind": "ClinicianDocumented",
+            "author": {"actor": "fictional-clinician-1", "permissions": []},
+            "provenance": {"acquisition": "a0", "sourceRecordRef": "clinic-chart:reading-1:1"}
+          },
+          {
+            "key": {"source": "clinic-chart", "localId": "rash-1"},
+            "revision": "1",
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "episode": "E1",
+            "encounter": "N1",
+            "concept": {"system": "fictional-cs", "code": "paper-rash"},
+            "assertion": "Denied",
+            "assertionKind": "ClinicianDocumented",
+            "author": {"actor": "fictional-clinician-1", "permissions": []},
+            "provenance": {"acquisition": "a0", "sourceRecordRef": "clinic-chart:rash-1:1"}
+          }
+        ],
+        "retractions": [],
+        "coverage": [
+          {
+            "id": "cov-chart",
+            "appliesTo": {"snapshot": "snap-1"},
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "sources": ["clinic-chart", "patient-diary"],
+            "status": "Complete",
+            "attestedBy": "fictional-adapter@1"
+          },
+          {
+            "id": "cov-assess",
+            "appliesTo": {"snapshot": "snap-1"},
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "sources": ["s-assess"],
+            "status": "Complete",
+            "attestedBy": "assessment-harness@1"
+          }
+        ],
+        "failures": [],
+        "rejectedItems": []
+      }
+    },
+    {
+      "caseId": "concept-text",
+      "description": "Fictional. The concept is plain text.",
+      "compileMode": "normal",
+      "input": {
+        "snapshot": "snap-1",
+        "context": {"subject": "fictional-patient-a", "episode": {"known": "E1"}, "encounter": {"known": "N1"}},
+        "records": [
+          {
+            "key": {"source": "clinic-chart", "localId": "step-1"},
+            "revision": "1",
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "episode": "E1",
+            "encounter": "N1",
+            "concept": "veltry step",
+            "assertion": "Affirmed",
+            "assertionKind": "ClinicianDocumented",
+            "author": {"actor": "fictional-clinician-1", "permissions": []},
+            "provenance": {"acquisition": "a0", "sourceRecordRef": "clinic-chart:step-1:1"}
+          },
+          {
+            "key": {"source": "clinic-chart", "localId": "reading-1"},
+            "revision": "1",
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "episode": "E1",
+            "encounter": "N1",
+            "concept": {"system": "fictional-cs", "code": "reading-check-done"},
+            "assertion": "Affirmed",
+            "assertionKind": "ClinicianDocumented",
+            "author": {"actor": "fictional-clinician-1", "permissions": []},
+            "provenance": {"acquisition": "a0", "sourceRecordRef": "clinic-chart:reading-1:1"}
+          },
+          {
+            "key": {"source": "clinic-chart", "localId": "rash-1"},
+            "revision": "1",
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "episode": "E1",
+            "encounter": "N1",
+            "concept": {"system": "fictional-cs", "code": "paper-rash"},
+            "assertion": "Denied",
+            "assertionKind": "ClinicianDocumented",
+            "author": {"actor": "fictional-clinician-1", "permissions": []},
+            "provenance": {"acquisition": "a0", "sourceRecordRef": "clinic-chart:rash-1:1"}
+          }
+        ],
+        "retractions": [],
+        "coverage": [
+          {
+            "id": "cov-chart",
+            "appliesTo": {"snapshot": "snap-1"},
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "sources": ["clinic-chart", "patient-diary"],
+            "status": "Complete",
+            "attestedBy": "fictional-adapter@1"
+          },
+          {
+            "id": "cov-assess",
+            "appliesTo": {"snapshot": "snap-1"},
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "sources": ["s-assess"],
+            "status": "Complete",
+            "attestedBy": "assessment-harness@1"
+          }
+        ],
+        "failures": [],
+        "rejectedItems": []
+      }
+    },
+    {
+      "caseId": "coverage-status-number",
+      "description": "Fictional. A coverage status is a number.",
+      "compileMode": "normal",
+      "input": {
+        "snapshot": "snap-1",
+        "context": {"subject": "fictional-patient-a", "episode": {"known": "E1"}, "encounter": {"known": "N1"}},
+        "records": [
+          {
+            "key": {"source": "clinic-chart", "localId": "step-1"},
+            "revision": "1",
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "episode": "E1",
+            "encounter": "N1",
+            "concept": {"system": "fictional-cs", "code": "veltry-step"},
+            "assertion": "Affirmed",
+            "assertionKind": "ClinicianDocumented",
+            "author": {"actor": "fictional-clinician-1", "permissions": []},
+            "provenance": {"acquisition": "a0", "sourceRecordRef": "clinic-chart:step-1:1"}
+          },
+          {
+            "key": {"source": "clinic-chart", "localId": "reading-1"},
+            "revision": "1",
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "episode": "E1",
+            "encounter": "N1",
+            "concept": {"system": "fictional-cs", "code": "reading-check-done"},
+            "assertion": "Affirmed",
+            "assertionKind": "ClinicianDocumented",
+            "author": {"actor": "fictional-clinician-1", "permissions": []},
+            "provenance": {"acquisition": "a0", "sourceRecordRef": "clinic-chart:reading-1:1"}
+          },
+          {
+            "key": {"source": "clinic-chart", "localId": "rash-1"},
+            "revision": "1",
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "episode": "E1",
+            "encounter": "N1",
+            "concept": {"system": "fictional-cs", "code": "paper-rash"},
+            "assertion": "Denied",
+            "assertionKind": "ClinicianDocumented",
+            "author": {"actor": "fictional-clinician-1", "permissions": []},
+            "provenance": {"acquisition": "a0", "sourceRecordRef": "clinic-chart:rash-1:1"}
+          }
+        ],
+        "retractions": [],
+        "coverage": [
+          {
+            "id": "cov-chart",
+            "appliesTo": {"snapshot": "snap-1"},
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "sources": ["clinic-chart", "patient-diary"],
+            "status": 3,
+            "attestedBy": "fictional-adapter@1"
+          },
+          {
+            "id": "cov-assess",
+            "appliesTo": {"snapshot": "snap-1"},
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "sources": ["s-assess"],
+            "status": "Complete",
+            "attestedBy": "assessment-harness@1"
+          }
+        ],
+        "failures": [],
+        "rejectedItems": []
+      }
+    },
+    {
+      "caseId": "coverage-sources-text",
+      "description": "Fictional. The coverage sources are text, not a list.",
+      "compileMode": "normal",
+      "input": {
+        "snapshot": "snap-1",
+        "context": {"subject": "fictional-patient-a", "episode": {"known": "E1"}, "encounter": {"known": "N1"}},
+        "records": [
+          {
+            "key": {"source": "clinic-chart", "localId": "step-1"},
+            "revision": "1",
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "episode": "E1",
+            "encounter": "N1",
+            "concept": {"system": "fictional-cs", "code": "veltry-step"},
+            "assertion": "Affirmed",
+            "assertionKind": "ClinicianDocumented",
+            "author": {"actor": "fictional-clinician-1", "permissions": []},
+            "provenance": {"acquisition": "a0", "sourceRecordRef": "clinic-chart:step-1:1"}
+          },
+          {
+            "key": {"source": "clinic-chart", "localId": "reading-1"},
+            "revision": "1",
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "episode": "E1",
+            "encounter": "N1",
+            "concept": {"system": "fictional-cs", "code": "reading-check-done"},
+            "assertion": "Affirmed",
+            "assertionKind": "ClinicianDocumented",
+            "author": {"actor": "fictional-clinician-1", "permissions": []},
+            "provenance": {"acquisition": "a0", "sourceRecordRef": "clinic-chart:reading-1:1"}
+          },
+          {
+            "key": {"source": "clinic-chart", "localId": "rash-1"},
+            "revision": "1",
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "episode": "E1",
+            "encounter": "N1",
+            "concept": {"system": "fictional-cs", "code": "paper-rash"},
+            "assertion": "Denied",
+            "assertionKind": "ClinicianDocumented",
+            "author": {"actor": "fictional-clinician-1", "permissions": []},
+            "provenance": {"acquisition": "a0", "sourceRecordRef": "clinic-chart:rash-1:1"}
+          }
+        ],
+        "retractions": [],
+        "coverage": [
+          {
+            "id": "cov-chart",
+            "appliesTo": {"snapshot": "snap-1"},
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "sources": "clinic-chart",
+            "status": "Complete",
+            "attestedBy": "fictional-adapter@1"
+          },
+          {
+            "id": "cov-assess",
+            "appliesTo": {"snapshot": "snap-1"},
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "sources": ["s-assess"],
+            "status": "Complete",
+            "attestedBy": "assessment-harness@1"
+          }
+        ],
+        "failures": [],
+        "rejectedItems": []
+      }
+    },
+    {
+      "caseId": "episode-context-empty",
+      "description": "Fictional. The visit context names no episode.",
+      "compileMode": "normal",
+      "input": {
+        "snapshot": "snap-1",
+        "context": {"subject": "fictional-patient-a", "episode": {}, "encounter": {"known": "N1"}},
+        "records": [
+          {
+            "key": {"source": "clinic-chart", "localId": "step-1"},
+            "revision": "1",
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "episode": "E1",
+            "encounter": "N1",
+            "concept": {"system": "fictional-cs", "code": "veltry-step"},
+            "assertion": "Affirmed",
+            "assertionKind": "ClinicianDocumented",
+            "author": {"actor": "fictional-clinician-1", "permissions": []},
+            "provenance": {"acquisition": "a0", "sourceRecordRef": "clinic-chart:step-1:1"}
+          },
+          {
+            "key": {"source": "clinic-chart", "localId": "reading-1"},
+            "revision": "1",
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "episode": "E1",
+            "encounter": "N1",
+            "concept": {"system": "fictional-cs", "code": "reading-check-done"},
+            "assertion": "Affirmed",
+            "assertionKind": "ClinicianDocumented",
+            "author": {"actor": "fictional-clinician-1", "permissions": []},
+            "provenance": {"acquisition": "a0", "sourceRecordRef": "clinic-chart:reading-1:1"}
+          },
+          {
+            "key": {"source": "clinic-chart", "localId": "rash-1"},
+            "revision": "1",
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "episode": "E1",
+            "encounter": "N1",
+            "concept": {"system": "fictional-cs", "code": "paper-rash"},
+            "assertion": "Denied",
+            "assertionKind": "ClinicianDocumented",
+            "author": {"actor": "fictional-clinician-1", "permissions": []},
+            "provenance": {"acquisition": "a0", "sourceRecordRef": "clinic-chart:rash-1:1"}
+          }
+        ],
+        "retractions": [],
+        "coverage": [
+          {
+            "id": "cov-chart",
+            "appliesTo": {"snapshot": "snap-1"},
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "sources": ["clinic-chart", "patient-diary"],
+            "status": "Complete",
+            "attestedBy": "fictional-adapter@1"
+          },
+          {
+            "id": "cov-assess",
+            "appliesTo": {"snapshot": "snap-1"},
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "sources": ["s-assess"],
+            "status": "Complete",
+            "attestedBy": "assessment-harness@1"
+          }
+        ],
+        "failures": [],
+        "rejectedItems": []
+      }
+    },
+    {
+      "caseId": "unknown-reason-number",
+      "description": "Fictional. The reason for an unknown visit is a number.",
+      "compileMode": "normal",
+      "input": {
+        "snapshot": "snap-1",
+        "context": {"subject": "fictional-patient-a", "episode": {"known": "E1"}, "encounter": {"unknown": [5]}},
+        "records": [
+          {
+            "key": {"source": "clinic-chart", "localId": "step-1"},
+            "revision": "1",
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "episode": "E1",
+            "encounter": "N1",
+            "concept": {"system": "fictional-cs", "code": "veltry-step"},
+            "assertion": "Affirmed",
+            "assertionKind": "ClinicianDocumented",
+            "author": {"actor": "fictional-clinician-1", "permissions": []},
+            "provenance": {"acquisition": "a0", "sourceRecordRef": "clinic-chart:step-1:1"}
+          },
+          {
+            "key": {"source": "clinic-chart", "localId": "reading-1"},
+            "revision": "1",
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "episode": "E1",
+            "encounter": "N1",
+            "concept": {"system": "fictional-cs", "code": "reading-check-done"},
+            "assertion": "Affirmed",
+            "assertionKind": "ClinicianDocumented",
+            "author": {"actor": "fictional-clinician-1", "permissions": []},
+            "provenance": {"acquisition": "a0", "sourceRecordRef": "clinic-chart:reading-1:1"}
+          },
+          {
+            "key": {"source": "clinic-chart", "localId": "rash-1"},
+            "revision": "1",
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "episode": "E1",
+            "encounter": "N1",
+            "concept": {"system": "fictional-cs", "code": "paper-rash"},
+            "assertion": "Denied",
+            "assertionKind": "ClinicianDocumented",
+            "author": {"actor": "fictional-clinician-1", "permissions": []},
+            "provenance": {"acquisition": "a0", "sourceRecordRef": "clinic-chart:rash-1:1"}
+          }
+        ],
+        "retractions": [],
+        "coverage": [
+          {
+            "id": "cov-chart",
+            "appliesTo": {"snapshot": "snap-1"},
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "sources": ["clinic-chart", "patient-diary"],
+            "status": "Complete",
+            "attestedBy": "fictional-adapter@1"
+          },
+          {
+            "id": "cov-assess",
+            "appliesTo": {"snapshot": "snap-1"},
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "sources": ["s-assess"],
+            "status": "Complete",
+            "attestedBy": "assessment-harness@1"
+          }
+        ],
+        "failures": [],
+        "rejectedItems": []
+      }
+    },
+    {
+      "caseId": "records-not-a-list",
+      "description": "Fictional. The record list is text.",
+      "compileMode": "normal",
+      "input": {
+        "snapshot": "snap-1",
+        "context": {"subject": "fictional-patient-a", "episode": {"known": "E1"}, "encounter": {"known": "N1"}},
+        "records": "none",
+        "retractions": [],
+        "coverage": [
+          {
+            "id": "cov-chart",
+            "appliesTo": {"snapshot": "snap-1"},
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "sources": ["clinic-chart", "patient-diary"],
+            "status": "Complete",
+            "attestedBy": "fictional-adapter@1"
+          },
+          {
+            "id": "cov-assess",
+            "appliesTo": {"snapshot": "snap-1"},
+            "recordType": "demo-model/DemoAssessment@0.1",
+            "subject": "fictional-patient-a",
+            "sources": ["s-assess"],
+            "status": "Complete",
+            "attestedBy": "assessment-harness@1"
+          }
+        ],
+        "failures": [],
+        "rejectedItems": []
+      }
+    }
+  ]
+}

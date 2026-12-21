@@ -1,0 +1,5 @@
+Fictional plan. "Glim nod" does not exist. Not clinical.
+
+1. A patient has glim nod when a clinician has documented it in the current visit.
+2. If it was asked about and denied in the current visit, the patient does not have it.
+3. If nobody has recorded an answer in the current visit, it is not known.
