@@ -1,0 +1,36 @@
+{
+  "formatVersion": "ppl-av-binding/1",
+  "bindingId": "glim",
+  "revision": 1,
+  "predecessor": null,
+  "change": {"kind": "initial", "reason": "First binding, before any run."},
+  "source": {
+    "attachment": {"scheme": "ppl-av-source-bytes/1", "sha256": "e53603a00976db6ca0093d2cde437af4e65a291c95035794cfc4340738ae5692"},
+    "manifest": {"scheme": "ppl-av-source-manifest/1", "sha256": "6fcbf81341e5041a3ec26139eebc8866f14875031e7e7ac84e6bf4bc9407f4d1"}
+  },
+  "cases": {
+    "collection": {"scheme": "ppl-av-case-collection/1", "sha256": "3aa8b825bee8800ede61fd596ea7fd4ed27350510d0066d352756150478ee6b7"},
+    "items": [
+      {
+        "caseId": "nod-affirmed",
+        "fingerprint": {"scheme": "ppl-av-case-input/1", "sha256": "9fb1cac9d415314e8d4a32924e6cbf42b26c150723a45d6a896fadda646ddb49"}
+      },
+      {
+        "caseId": "nod-not-recorded",
+        "fingerprint": {"scheme": "ppl-av-case-input/1", "sha256": "782f3fb1b1c16cc8404a94dc136161896cf17c67829d3449cf783614a01fa4ef"}
+      }
+    ]
+  },
+  "program": {
+    "packageId": "fictional.glim-nod-check",
+    "revision": 1,
+    "fingerprint": {"scheme": "ppl-av-program-bytes/1", "sha256": "f85fadee75b26328e83b77ae108bae1f57a17f3777da40932ef834c605f1493a"}
+  },
+  "configuration": {"scheme": "ppl-av-configuration/1", "sha256": "bf7ccf908c32c7c11274105f6ea3b0ad7c1404cb6f32f7065f97187a7bee9f67"},
+  "tracks": {
+    "original": {"baseline": {"scheme": "ppl-av-predictions/1", "sha256": "2959617b01bfdbf42c49a91746e0455e30a2fb83f4bdd9d1672b098c0d2af2ed"}},
+    "revised": {"revisions": [{"scheme": "ppl-av-prediction-revision/1", "sha256": "53c18f7557ac3bc2cd0d205bbdf2fcf75d2734901c35d23cffdcd2709b423b32"}]}
+  },
+  "targets": [{"targetId": "f.glim-nod", "outcome": "bound", "method": "direct", "declarationId": "f.glim-nod"}],
+  "approvedBy": "fictional-physician-2"
+}
