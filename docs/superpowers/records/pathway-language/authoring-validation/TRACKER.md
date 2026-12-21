@@ -15,7 +15,7 @@ The only status list for this workstream. Baseline `6a7be52c51899d0399cdef2a0675
 | AV-A1 | [Authoring principles and representative examples](prompts/AV-A1.md) | specification | AV-A0 | — | accepted | [artifact](artifacts/AV-A1.md) |
 | AV-A2a | [Lexical and grammar specification](prompts/AV-A2a.md) | specification | AV-A1 | — | changes-requested | [artifact](artifacts/AV-A2a.md) |
 | AV-A2b | [Lowering, source-map and diagnostic specification](prompts/AV-A2b.md) | specification | AV-A2a | — | queued | — |
-| AV-A3 | [Synthetic case and expected-outcome contracts](prompts/AV-A3.md) | specification | AV-A0 | — | changes-requested | [artifact](artifacts/AV-A3.md) |
+| AV-A3 | [Synthetic case and expected-outcome contracts](prompts/AV-A3.md) | specification | AV-A0 | — | in-progress | [artifact](artifacts/AV-A3.md) |
 | AV-A4 | [Execution and comparison specification](prompts/AV-A4.md) | specification | AV-A3 | — | queued | — |
 | AV-A5a | [Integration boundary and safeguards](prompts/AV-A5a.md) | specification | AV-A0 | — | accepted | [artifact](artifacts/AV-A5a.md) |
 | AV-A5b | [Testing experience specification](prompts/AV-A5b.md) | specification | AV-A4, AV-A5a | — | queued | — |
@@ -137,3 +137,4 @@ Format: `- YYYY-MM-DD <ID>: <from> → <to> — <note>`. Append only.
 - 2026-12-21 AV-A3: in-progress → in-review — repair 2 submitted for re-review 681aa3f2 (R1, R2): every program event must be proven; earlier programs found by decoded package ID in every blob of every commit not after the lock or Q0, unreadable look-alikes and git failures give unverified; matrix 66/66 (64 predicted, 2 recorded discrepancies), Repair 1 matrix 56/56, checks 124/124, 70/70, 103/103, faults 11/11 + 10/10; expectations 1a8e1cf7; D-AV-03 proposed, not approved
 - 2026-12-21 AV-A2a: in-review → changes-requested — a906dc27 F1 quoted keyword values.
 - 2026-12-21 AV-A3: in-review → changes-requested — 43f639a7 R3–R4 program identity validation.
+- 2026-12-21 AV-A3: changes-requested → in-progress — repair 3 claimed for re-review 50d708c3 (R3, R4) on feat/ppl-authoring-validation-workstream at 50d708c3d4b0bc5ebcd1f57f439513e00a6f8fdd
