@@ -14,7 +14,7 @@ The only status list for this workstream. Baseline `6a7be52c51899d0399cdef2a0675
 | AV-A0 | [Capability inventory and architectural boundaries](prompts/AV-A0.md) | discovery | AV-PLAN | — | accepted | [artifact](artifacts/AV-A0.md), [review](reviews/AV-A0.md) |
 | AV-A1 | [Authoring principles and representative examples](prompts/AV-A1.md) | specification | AV-A0 | — | accepted | [artifact](artifacts/AV-A1.md) |
 | AV-A2a | [Lexical and grammar specification](prompts/AV-A2a.md) | specification | AV-A1 | — | accepted | [artifact](artifacts/AV-A2a.md) |
-| AV-A2b | [Lowering, source-map and diagnostic specification](prompts/AV-A2b.md) | specification | AV-A2a | — | in-progress | [artifact](artifacts/AV-A2b.md) |
+| AV-A2b | [Lowering, source-map and diagnostic specification](prompts/AV-A2b.md) | specification | AV-A2a | — | in-review | [artifact](artifacts/AV-A2b.md) |
 | AV-A3 | [Synthetic case and expected-outcome contracts](prompts/AV-A3.md) | specification | AV-A0 | — | accepted | [artifact](artifacts/AV-A3.md) |
 | AV-A4 | [Execution and comparison specification](prompts/AV-A4.md) | specification | AV-A3 | — | in-progress | [artifact](artifacts/AV-A4.md) |
 | AV-A5a | [Integration boundary and safeguards](prompts/AV-A5a.md) | specification | AV-A0 | — | accepted | [artifact](artifacts/AV-A5a.md) |
@@ -154,3 +154,4 @@ Format: `- YYYY-MM-DD <ID>: <from> → <to> — <note>`. Append only.
 - 2026-12-21 AV-A4: in-review → changes-requested — 7fc0ac80 F1–F3 output fields, refused runs and scoring precedence.
 - 2026-12-22 AV-A2b: changes-requested → in-progress — repair 1 claimed for review c6298cdc (F1) on feat/ppl-authoring-validation-workstream at c6298cdcc375ed0f89cce85ab3a5668227cd8b32
 - 2026-12-22 AV-A4: changes-requested → in-progress — repair 1 claimed for review c6298cdc (F1–F3, O1–O2) on feat/ppl-authoring-validation-workstream at 63f6225c6eb3b599c09600dd13f1dc9b18758810
+- 2026-12-22 AV-A2b: in-progress → in-review — repair 1 submitted for review c6298cdc (F1): diagnostic locations are chars / point (insertion, eof, invalid-bytes) / file by explicit kind; raw B1a span → native table; offset-based UTF-16 editor ranges; 31 cases (locations 94/94, with the 58e36610 lexer 125/125, RAW 31/31), faults LF1–LF9 as predicted; original verify 47/47, spans 107/107, VF1–VF7 unchanged; expectations 5834edb374c2081035629fc00e7607894346d941; D-AV-01 stays proposed.
