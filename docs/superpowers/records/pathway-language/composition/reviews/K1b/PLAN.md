@@ -227,3 +227,27 @@ No blocking findings. The five ranges cover 1–1678 once under D-K1b-2. Prompts
 [Independent K1b.7b blocker review](K1b.7b.md) at 050b2b1442b93ffd2379fb099aa2a9a7bbc8f93f confirms the two-digit ledger format cannot encode 154 proposed new recorded obligations. The checker rejects rows 100–197. Repair the planning format and its checks while preserving the accepted IDs, earlier digests and individual relations. No batch is active. K1b.7b is changes-requested, K1b.7a remains provisionally accepted, K1b.7 stays subdivided and later parts stay queued.
 
 **Verdict — reopened** Reason: [K1b.7b F1](K1b.7b.md) demonstrates an ID capacity defect in README §8.1.4 and check-batches.py:967.
+
+## 2026-12-22 — Independent re-review of PLAN repair 7
+
+Target 8e713482905073ef8a3fecc508bce4510ac063f1, base d1893cf1724d554aa3b7fee631fe5fff3a849e3f. Claim cdd56658, expectations 9a526832 (X1–X9 preserved), candidate 0a856772. Reviewed the 13 paths under K1b/REVIEW §6 against D-K1b-3. Only the PLAN row and log changed in the batch tracker. Earlier PLAN findings remain resolved.
+
+### K1b.7b F1 — planning defect resolved
+
+The new XD suffix accepts exactly 01–09 and positive ASCII decimals from 10 upward. Full matching enforces the originating part without imposing contiguity or converting arbitrarily long suffixes to integers. Inventory, prompts, decision boundaries, method lock, record/group formats, blocks, source coverage, individual relationship checks, earlier-part obligations, aggregation and K1c gates remain unchanged.
+
+Recomputed 161 distinct links less seven inherited recorded rows, then 154 + 22 + 4 + 17 = 197 new rows (228 cumulative). In a disposable copy I ran the same 197-row control against both checkers. Base had 98 malformed IDs plus two coverage errors. Target had only those same two coverage errors. The real partial check still stops at 382 instead of 550 as expected before extraction. No acceptance of K1b.7b is implied. K1b.7a's digest remains db3a7cae61552c7985c3bc1989be86fa24b9d6aff673d1f18c76c13814a57f0e.
+
+### Capacity and optional clarification
+
+Reproduced capacity.txt byte-for-byte. K1b.7b's draft uses 108 of 110 slots. X14 slightly overstates the risk. One insertion immediately before the last record fits exactly: issue R338 and move the former R337 to R339, retiring R337. In the consecutive-ID model, insertion before two or more surviving records overflows. The midpoint shortfall of 53 and early shortfall of 104 stand. The K1b.7a repair advanced the high-water mark by 91 but assigned 82 fresh IDs, with nine gaps. Use the high-water figure for capacity. These distinctions do not change the decision or the approved ledger repair.
+
+D-K1b-4 remains pending and does not gate this re-acceptance. Recommend option C with its expanded ranges before resuming extraction. The high estimate needs 789 of 770 available record slots, and the middle group estimate reaches G127. These are projections. Preserve all accepted IDs, numeric ordering, retirement and crosswalk rules. Test R999/R1000 and G99/G100 across all consumers. The separate change-ID syntax remains unchanged. No methodology change or reallocation authorized here.
+
+### Verification and disposition
+
+Batch validation, dispatch, scope, 501 self-test controls, 28 fault runs with positive controls, scale through 3,714 rows, pack checks and self-test, corpus hashes, 180 locked checker controls, seven complete record files, 450 protected inputs and diff checks passed. Rebuilt all 27 lifecycle states independently and checked ordinary validation and exact dispatch in each. For nested self-tests per state I relied on the submitted lifecycle run. Historical compatibility scripts, runtime and clinical testing were not repeated.
+
+No blocking findings. No accepted batch invalidated. Under §6 rule 11, K1b.7 remains subdivided, K1b.7a provisionally accepted and K1b.7b changes-requested, eligible for repair. No batch promoted, resumed or executed.
+
+**Verdict — accepted**
