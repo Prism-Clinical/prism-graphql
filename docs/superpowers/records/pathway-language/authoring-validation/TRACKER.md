@@ -16,7 +16,7 @@ The only status list for this workstream. Baseline `6a7be52c51899d0399cdef2a0675
 | AV-A2a | [Lexical and grammar specification](prompts/AV-A2a.md) | specification | AV-A1 | — | accepted | [artifact](artifacts/AV-A2a.md) |
 | AV-A2b | [Lowering, source-map and diagnostic specification](prompts/AV-A2b.md) | specification | AV-A2a | — | accepted | [artifact](artifacts/AV-A2b.md) |
 | AV-A3 | [Synthetic case and expected-outcome contracts](prompts/AV-A3.md) | specification | AV-A0 | — | accepted | [artifact](artifacts/AV-A3.md) |
-| AV-A4 | [Execution and comparison specification](prompts/AV-A4.md) | specification | AV-A3 | — | changes-requested | [artifact](artifacts/AV-A4.md) |
+| AV-A4 | [Execution and comparison specification](prompts/AV-A4.md) | specification | AV-A3 | — | in-progress | [artifact](artifacts/AV-A4.md) |
 | AV-A5a | [Integration boundary and safeguards](prompts/AV-A5a.md) | specification | AV-A0 | — | accepted | [artifact](artifacts/AV-A5a.md) |
 | AV-A5b | [Testing experience specification](prompts/AV-A5b.md) | specification | AV-A4, AV-A5a | — | queued | — |
 | AV-A6 | [Reconciliation with the K1c capability matrix](prompts/AV-A6.md) | specification | AV-A2b, AV-A4 | EXT-K1C (start) | queued | — |
@@ -158,3 +158,4 @@ Format: `- YYYY-MM-DD <ID>: <from> → <to> — <note>`. Append only.
 - 2026-12-22 AV-A4: in-progress → in-review — repair 1 submitted for review c6298cdc (F1–F3, O1–O2): output inventory from the engine types (2220 positions, 7 Recommendation members classified; 0 violations over 45 real runs, 11 injections found at the exact path); actual-results/2 with separate authored and compiled package IDs, independent C4 checks keeping every reason (reviewer counterexample → failed-execution ENGINE-IDENTITY-MISMATCH); one primary outcome per item, owner rulings Q1/Q2 applied (retry view never replaces the original); lowered deferred to AV-B10; exit tables; check-a4-r1 76/76 (61 checks, 12/12 faults), check-a4 11/11; expectations 28e2381b60ddffcf96474ad02d05869f82e27b29; D-AV-08 stays proposed; SPEC §6.10 amendment routed, not applied.
 - 2026-12-22 AV-A2b: in-review → accepted — 11e0d07c independent re-review 1. F1 resolved.
 - 2026-12-22 AV-A4: in-review → changes-requested — 66f0a625 independent re-review 1. R1 retry baseline and R2 attempt attribution.
+- 2026-12-22 AV-A4: changes-requested → in-progress — repair 2 claimed for re-review 36254975 (R1, R2) on feat/ppl-authoring-validation-workstream at 36254975ae7c84b6db5108a246e30625bb67fe3e
