@@ -1187,7 +1187,7 @@ The 18 self-test controls alone miss F06, F08, F12, F20 and F22; the 140-control
 | K1a `semantic-controls`, `faults`, `uti-recovery`, `oracle-faults` | each RESULT pass, exit 0; `logic_oracle.py` exit 0 (library self-check, no output) |
 | `compat.py` with the `33036ef9` base checker | 7/10, RESULT fail; output identical at the base and after the repair (only the printed checker and record paths differ) |
 | `compat-controls.py` | 16/17 (control 1), identical at the base and after the repair |
-| `check-batches.py`; `--next`; `--digest K1b.7a` | 0 errors; "continue K1a (active claim)" (candidate); digest unchanged |
+| `check-batches.py`; `--next`; `--digest K1b.7a`; `--partial K1b.7a` | 0 errors; "continue K1a (active claim)" (candidate), "review K1a" (submission); digest unchanged; `--partial` exit 1 with its two established errors (extent 1–550), output byte-identical to the base |
 | `check-batches.py --self-test` | all controls passed (K1b files unchanged) |
 | `check-pack.py`, `--self-test` | the known derived-parent finding ("more than one slice in-progress: K1a, K1b") while K1a is in progress, as at the previous K1a claim `283d83a`; re-run at submission |
 | `artifacts/K0/check-protected.js` | 450 protected files, 0 problems |
@@ -1255,3 +1255,24 @@ Required:
 - Should more of the 140 controls be embedded in the checker self-test?
 
 **Owner decisions:** none required. **Tracker:** K1a in-review at submission. K1b.7a stays accepted (provisional), K1b.7b changes-requested and PLAN accepted; no batch started. **Next handoff:** independent K1a re-review at top level. That review updates the method lock (§12.8) and names any affected batch; then the separate PLAN repair (§12.9) comes before K1b.7b resumes.
+
+### 12.11 Clean-checkout verification
+
+A fresh clone of candidate `67ed003d1e7e158fd0f7806b1bd48c695d3d4cd7` (clean tree), Python 3.12.3, Node v20.20.0. Base trees came from `git archive` of `4681191e` and `33036ef9`.
+
+| Check | Result |
+|---|---|
+| `check-records.py --self-test`, normal and `-O` | 198/198; 198/198 |
+| `check-records.py --corpus-hashes` | pass (0 problems) |
+| `id-controls.py`, normal and `-O` | 140/140; 140/140 |
+| `id-compat.py <base> <clean>` | 8/8 |
+| `id-faults.py` (normal; `-O` run on the worktree with the byte-identical checker, 22/22) | 22/22, positive campaign 140/140 before and after, checker byte-identical |
+| `id-reproduce.py` (after) | all six cases exit 0 (R1000, G100 and the widened tail accepted) |
+| K1a `semantic-controls`, `faults`, `uti-recovery`, `logic_oracle`, `oracle-faults` | each exit 0 |
+| `compat.py` / `compat-controls.py` with the `33036ef9` checker | 7/10 / 16/17, RESULT fail: identical to the base (§12.6) |
+| `check-batches.py`; `--next`; `--digest K1b.7a`; `--partial K1b.7a`; `--self-test` | 0 errors; "continue K1a (active claim)"; `db3a7cae…7f0e`; exit 1, its two established errors (identical to the base); all controls passed |
+| `check-pack.py` | the known derived-parent finding (candidate, K1a in progress); rerun on the submission |
+| `artifacts/K0/check-protected.js` | 450 protected files, 0 problems |
+| `ppl-whitespace.sh` (clone root); `git diff --check 4681191e HEAD` | PASS; clean |
+
+Submission state (re-run on the submission commit): K1a in-review; `--next` "review K1a (top-level)"; `check-pack.py` 0 errors and `--self-test` passed. K1b.7a accepted (provisional), K1b.7b changes-requested, PLAN accepted, K1b.7 subdivided, K1b.7c–e and K1b.8 queued; no batch ready or in progress.
