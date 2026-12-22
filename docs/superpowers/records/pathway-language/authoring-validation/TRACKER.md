@@ -14,7 +14,7 @@ The only status list for this workstream. Baseline `6a7be52c51899d0399cdef2a0675
 | AV-A0 | [Capability inventory and architectural boundaries](prompts/AV-A0.md) | discovery | AV-PLAN | — | accepted | [artifact](artifacts/AV-A0.md), [review](reviews/AV-A0.md) |
 | AV-A1 | [Authoring principles and representative examples](prompts/AV-A1.md) | specification | AV-A0 | — | accepted | [artifact](artifacts/AV-A1.md) |
 | AV-A2a | [Lexical and grammar specification](prompts/AV-A2a.md) | specification | AV-A1 | — | accepted | [artifact](artifacts/AV-A2a.md) |
-| AV-A2b | [Lowering, source-map and diagnostic specification](prompts/AV-A2b.md) | specification | AV-A2a | — | changes-requested | [artifact](artifacts/AV-A2b.md) |
+| AV-A2b | [Lowering, source-map and diagnostic specification](prompts/AV-A2b.md) | specification | AV-A2a | — | in-progress | [artifact](artifacts/AV-A2b.md) |
 | AV-A3 | [Synthetic case and expected-outcome contracts](prompts/AV-A3.md) | specification | AV-A0 | — | accepted | [artifact](artifacts/AV-A3.md) |
 | AV-A4 | [Execution and comparison specification](prompts/AV-A4.md) | specification | AV-A3 | — | changes-requested | [artifact](artifacts/AV-A4.md) |
 | AV-A5a | [Integration boundary and safeguards](prompts/AV-A5a.md) | specification | AV-A0 | — | accepted | [artifact](artifacts/AV-A5a.md) |
@@ -152,3 +152,4 @@ Format: `- YYYY-MM-DD <ID>: <from> → <to> — <note>`. Append only.
 - 2026-12-21 AV-A4: in-progress → in-review — submitted (expectations 12fb5c626b4b018f7debf7e30edf0956dd9a1571); D-AV-08 proposed, not approved.
 - 2026-12-21 AV-A2b: in-review → changes-requested — 6c3294dd F1 diagnostic spans.
 - 2026-12-21 AV-A4: in-review → changes-requested — 7fc0ac80 F1–F3 output fields, refused runs and scoring precedence.
+- 2026-12-22 AV-A2b: changes-requested → in-progress — repair 1 claimed for review c6298cdc (F1) on feat/ppl-authoring-validation-workstream at c6298cdcc375ed0f89cce85ab3a5668227cd8b32
