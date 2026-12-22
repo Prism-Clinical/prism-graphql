@@ -1,0 +1,41 @@
+PASS Chronic_Hypertension_Pregnancy_Care_Pathway.json
+  bytes identical: True (sha256 545b9dca8ec2f0cc8ea59772ed618cd0f7bed314fa101d4636d48f2cdda3d84d)
+  inventory: {"schema": "k1-records/3", "records": 243, "distinct": 243, "conditions": 508, "groups": 40, "ambiguities": 55, "structural": 34, "absent": 5, "omissions": 8, "relations": {"about": 17, "alternative-to": 15, "conflicts-with": 2, "depends-on": 320, "follows": 12, "refines": 99}, "patterns": 571, "reading-dependent": 29, "first/last id": ["CHTN-R001", "CHTN-R244"], "ids": "e4e7f39d12cd5be1", "group ids": "5b70f94b4e329d95", "relation inventory": "3f76263eb6c8a0a2", "memberships": "b75474f4ab95a82f"}
+  base vs new checker: exit 0/0, stdout identical: True; RESULT: pass (0 problems)
+  widened copy (283 ids mapped): new checker output identical after mapping: True; base checker on the copy: exit 1, 243 E-ID, 172 E-GROUP
+PASS GBS-Pregnancy-Care-Plan.json
+  bytes identical: True (sha256 26f4fbe54602519c8f3629a839109a5e9b4d32e4a94e1f49e0dd49c997854e96)
+  inventory: {"schema": "k1-records/2", "records": 95, "distinct": 93, "conditions": 197, "groups": 20, "ambiguities": 14, "structural": 10, "absent": 0, "omissions": 2, "relations": {"about": 2, "alternative-to": 6, "depends-on": 13, "exception-to": 4, "follows": 14, "refines": 30, "restates": 2, "shares-evidence-with": 1}, "patterns": 225, "reading-dependent": 11, "first/last id": ["GBS-R001", "GBS-R096"], "ids": "6dd642debc3e12b9", "group ids": "054b30846f7cd20a", "relation inventory": "9c323105b78e8d4c", "memberships": "15daf612d22b3a1f"}
+  base vs new checker: exit 0/0, stdout identical: True; RESULT: pass (0 problems)
+  widened copy (115 ids mapped): new checker output identical after mapping: True; base checker on the copy: exit 1, 95 E-ID, 73 E-GROUP
+PASS GERD-Pregnancy-Care-Pathway.json
+  bytes identical: True (sha256 2e1b49831f517dfd107c5a10cf5a9d94644824498e8325bd24d08bf186c6beaf)
+  inventory: {"schema": "k1-records/3", "records": 165, "distinct": 153, "conditions": 153, "groups": 24, "ambiguities": 20, "structural": 6, "absent": 0, "omissions": 3, "relations": {"about": 3, "alternative-to": 13, "depends-on": 2, "follows": 13, "refines": 19, "restates": 12, "shares-evidence-with": 1}, "patterns": 185, "reading-dependent": 7, "first/last id": ["GERD-R001", "GERD-R165"], "ids": "c83699bf37db377a", "group ids": "787a092996b358fb", "relation inventory": "b536c9efcb604c6c", "memberships": "fab2e4971d65109e"}
+  base vs new checker: exit 0/0, stdout identical: True; RESULT: pass (0 problems)
+  widened copy (189 ids mapped): new checker output identical after mapping: True; base checker on the copy: exit 1, 165 E-ID, 110 E-GROUP
+PASS UTI_Pregnancy_Care_Pathway.json
+  bytes identical: True (sha256 5819ded45139ebf16a70720b3dae6e1a9ea883f5311f410419edbd0a50e5d482)
+  inventory: {"schema": "k1-records/3", "records": 149, "distinct": 149, "conditions": 262, "groups": 34, "ambiguities": 34, "structural": 20, "absent": 1, "omissions": 2, "relations": {"about": 2, "alternative-to": 13, "depends-on": 107, "exception-to": 6, "follows": 8, "refines": 58, "shares-evidence-with": 9}, "patterns": 323, "reading-dependent": 19, "first/last id": ["UTI-R001", "UTI-R149"], "ids": "5558a19a5e7c39c3", "group ids": "711a3b2769b39a84", "relation inventory": "cb746aa7927e619c", "memberships": "4495d18351abf84e"}
+  base vs new checker: exit 0/0, stdout identical: True; RESULT: pass (0 problems)
+  widened copy (183 ids mapped): new checker output identical after mapping: True; base checker on the copy: exit 1, 149 E-ID, 151 E-GROUP
+PASS gestational-diabetes-care-plan.json
+  bytes identical: True (sha256 7041a5f230c8d0b8c1337a2ab4b6d839dc6339c11c24ec9af18bcfbedf47fe34)
+  inventory: {"schema": "k1-records/2", "records": 155, "distinct": 139, "conditions": 278, "groups": 35, "ambiguities": 35, "structural": 12, "absent": 0, "omissions": 6, "relations": {"about": 22, "alternative-to": 9, "depends-on": 202, "exception-to": 1, "follows": 6, "refines": 99, "restates": 17, "shares-evidence-with": 9}, "patterns": 410, "reading-dependent": 10, "first/last id": ["GDM-R001", "GDM-R221"], "ids": "0d8a1200f28c410e", "group ids": "2ded14bfc45804ec", "relation inventory": "8959127aacea09d0", "memberships": "2f0b906617c67d52"}
+  base vs new checker: exit 0/0, stdout identical: True; RESULT: pass (0 problems)
+  widened copy (190 ids mapped): new checker output identical after mapping: True; base checker on the copy: exit 1, 155 E-ID, 144 E-GROUP
+PASS hypertensive-disorders-pregnancy-care-pathway.json
+  bytes identical: True (sha256 13923b1a186442e8f3d2a4c55e7a6f3428310b12d196e29e795087d631c710e4)
+  inventory: {"schema": "k1-records/3", "records": 85, "distinct": 85, "conditions": 228, "groups": 14, "ambiguities": 27, "structural": 17, "absent": 0, "omissions": 0, "relations": {"alternative-to": 3, "depends-on": 53, "exception-to": 4, "refines": 20}, "patterns": 176, "reading-dependent": 10, "first/last id": ["HDP-R001", "HDP-R184"], "ids": "e67b76dbc8ac1c3d", "group ids": "e948670ca1d61624", "relation inventory": "1000e9eaed95ffad", "memberships": "ed57ba361ae84e9e"}
+  base vs new checker: exit 1/1, stdout identical: True; E-COVER hypertensive-disorders-pregnancy-care-pathway.json.coverage: coverage ends at 382, file has 1678 lines | RESULT: fail (1 problems)
+  widened copy (99 ids mapped): new checker output identical after mapping: True; base checker on the copy: exit 1, 85 E-ID, 80 E-GROUP
+PASS hyperthyroidism-pregnancy-structured.json
+  bytes identical: True (sha256 9cbe26fb2119f02c0b259fb975c7b4c5b7a29ebeb7fe5fecc4a72692e8639660)
+  inventory: {"schema": "k1-records/2", "records": 132, "distinct": 125, "conditions": 165, "groups": 25, "ambiguities": 15, "structural": 7, "absent": 0, "omissions": 3, "relations": {"about": 14, "alternative-to": 1, "conflicts-with": 3, "depends-on": 6, "follows": 2, "refines": 75, "restates": 7}, "patterns": 180, "reading-dependent": 9, "first/last id": ["THY-R001", "THY-R258"], "ids": "f850ae758eb53b55", "group ids": "d2a29a8f49e40fe6", "relation inventory": "3e6b6c8b423a1d9c", "memberships": "e5019d059d1491fa"}
+  base vs new checker: exit 0/0, stdout identical: True; RESULT: pass (0 problems)
+  widened copy (157 ids mapped): new checker output identical after mapping: True; base checker on the copy: exit 1, 132 E-ID, 89 E-GROUP
+PASS pregnancy-prior-uterine-surgery-care-pathway.json
+  bytes identical: True (sha256 83d67213854cf468e8aa31867adbab11e0c704a1ed30e490a549b0a9f398497c)
+  inventory: {"schema": "k1-records/3", "records": 294, "distinct": 292, "conditions": 525, "groups": 55, "ambiguities": 132, "structural": 24, "absent": 4, "omissions": 6, "relations": {"about": 8, "alternative-to": 6, "depends-on": 4, "exception-to": 2, "follows": 8, "refines": 32, "restates": 2}, "patterns": 472, "reading-dependent": 31, "first/last id": ["UTSURG-R001", "UTSURG-R434"], "ids": "ff87a18e9db08fce", "group ids": "a9e4cbbb51b00205", "relation inventory": "00836d5fa101cf51", "memberships": "35a93f755ff4649a"}
+  base vs new checker: exit 0/0, stdout identical: True; RESULT: pass (0 problems)
+  widened copy (349 ids mapped): new checker output identical after mapping: True; base checker on the copy: exit 1, 294 E-ID, 295 E-GROUP
+id-compat: 8/8 files compatible

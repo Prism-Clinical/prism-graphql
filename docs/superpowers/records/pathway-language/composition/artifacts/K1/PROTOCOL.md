@@ -1,6 +1,6 @@
 # K1 structural-analysis protocol
 
-**Revision:** r3 (K1a method repair, 2026-12-17). r1 was written alongside the GBS pilot (§14 lists the refinements the pilot caused). r2 repaired the four findings of the [K1a review](../../reviews/K1a.md) and its scope clarification (§15); the pilot was reassessed in full under r2 (record format `k1-records/2`). r3 repairs the two limitations confirmed by the K1b.3 blocker review: a requirement that exists under one reading only, and necessary versus sufficient conditions (§16; record format `k1-records/3`). **Status:** r3 proposed, awaiting independent re-review. **Compatibility:** records declaring `k1-records/2` keep r2 meaning and are validated by r2 rules; the r3 rules marked "(r3)" apply to `k1-records/3` records only (§16.6). **Applies to:** K1b extraction and K1c synthesis. Record format: [records.schema.md](records.schema.md). Checker: [check-records.py](check-records.py).
+**Revision:** r3 (K1a method repair, 2026-12-17). r1 was written alongside the GBS pilot (§14 lists the refinements the pilot caused). r2 repaired the four findings of the [K1a review](../../reviews/K1a.md) and its scope clarification (§15); the pilot was reassessed in full under r2 (record format `k1-records/2`). r3 repairs the two limitations confirmed by the K1b.3 blocker review: a requirement that exists under one reading only, and necessary versus sufficient conditions (§16; record format `k1-records/3`). **Status:** r3 accepted (`164c31b`); identifier capacity amendment (§17, [D-K1b-4](../../DECISIONS.md#4-raised-decisions), 2026-12-22) proposed, awaiting independent re-review. **Compatibility:** records declaring `k1-records/2` keep r2 meaning and are validated by r2 rules; the r3 rules marked "(r3)" apply to `k1-records/3` records only (§16.6). The identifier grammar (§17) is shared by both formats. **Applies to:** K1b extraction and K1c synthesis. Record format: [records.schema.md](records.schema.md). Checker: [check-records.py](check-records.py).
 
 This protocol describes **what a care-plan source requires**, structurally. It does not ask whether the Pathway Language (PPL) can express it; that is K1c (matrix) and K3 (mapping). Do not drop, merge or reshape a requirement because the language cannot express it today. Do not complete, correct or clinically interpret the source.
 
@@ -400,7 +400,7 @@ Record every occurrence (traceability), but link later occurrences: `restates` w
 
 ### 8.3 Groups
 
-Records split from one sentence, list or table share `group` (`<PREFIX>-Gnn`). Each group is **declared** at document level with `shared`: the citations of the conditions that govern the whole construct (§5.1). The list is empty when nothing is shared, e.g. a heading that supplies only a cue. Every member, except an omission record (which describes a gap and carries no guard), must carry a condition with each shared citation, and that condition must hold in every reading. An omission record that cites the same text as the record it concerns joins that record's group. Group members' citations form one contiguous block, apart from lines excluded by coverage. Relations inside a group (alternatives, follow-ups) are still recorded explicitly; the group records only common origin. K1c can count by group to avoid inflating a pattern by splitting.
+Records split from one sentence, list or table share `group` (`<PREFIX>-Gnn`, two or more digits, §17). Each group is **declared** at document level with `shared`: the citations of the conditions that govern the whole construct (§5.1). The list is empty when nothing is shared, e.g. a heading that supplies only a cue. Every member, except an omission record (which describes a gap and carries no guard), must carry a condition with each shared citation, and that condition must hold in every reading. An omission record that cites the same text as the record it concerns joins that record's group. Group members' citations form one contiguous block, apart from lines excluded by coverage. Relations inside a group (alternatives, follow-ups) are still recorded explicitly; the group records only common origin. K1c can count by group to avoid inflating a pattern by splitting.
 
 ## 9. Ambiguity
 
@@ -564,4 +564,39 @@ A record whose logic holds states what its modality says, and its prerequisites 
 
 ### 16.6 Compatibility
 
-`k1-records/2` records keep r2 meaning: the checker validates them by r2 rules (existence markers are unknown fields; polarity and cue rules do not apply), and their summaries are unchanged. They are not reinterpreted. Migration of an accepted record to `k1-records/3` is a new extraction decision for the re-accepting reviewer (README §7 rule 9); the K1a artifact lists the candidates.
+`k1-records/2` records keep r2 meaning: the checker validates them by r2 rules (existence markers are unknown fields; polarity and cue rules do not apply), and their summaries are unchanged. They are not reinterpreted. Migration of an accepted record to `k1-records/3` is a new extraction decision for the re-accepting reviewer (README §7 rule 9); the K1a artifact lists the candidates. (Amendment §17: the identifier grammar is shared by both formats; it is not an r2/r3 semantic difference.)
+
+## 17. Identifier capacity amendment (2026-12-22, D-K1b-4)
+
+[D-K1b-4](../../DECISIONS.md#4-raised-decisions) (Option C, items 1–5) and the [K1a reopening](../../reviews/K1a.md) remove the fixed widths that limited a source to 999 record IDs and 99 group IDs. This is a grammar extension of identifiers only: no field, reading, role, pattern, relation or coverage rule changes, and no existing ID changes.
+
+### 17.1 Grammar
+
+One rule for every `idPrefix` and for both record formats (`k1-records/2` and `/3`):
+
+| Identifier | Form | Numeric suffix (canonical) |
+|---|---|---|
+| record | `<idPrefix>-R<n>` | `00[1-9]`, `0[1-9][0-9]` or `[1-9][0-9]{2,}`: at least three digits, zero-padded to three, never more padding |
+| group | `<idPrefix>-G<n>` | `0[1-9]` or `[1-9][0-9]+`: at least two digits, zero-padded to two, never more padding |
+
+- Valid: R001, R009, R010, R099, R100, R999, R1000, R1001, R9999, R10000, R100000; G01, G09, G10, G99, G100, G101, G999, G1000, G10000.
+- Not valid: R0, R00, R000, R1, R01, R0001, R0999, R01000; G0, G00, G1, G001, G099, G0100; any sign, space, decimal point, exponent, trailing character or non-ASCII digit; another prefix or kind.
+- The value is positive and has exactly one spelling, so two different strings never name the same number. There is no upper bound and no contiguity requirement. Retired IDs are still never reused (records.schema.md §4).
+- An ID is an exact string. It is never normalized, truncated or aliased: validation, reporting, relations and group membership use the string as written.
+
+### 17.2 Order
+
+Record IDs still increase in file order (gaps allowed). Order is numeric: a longer canonical suffix is larger, and equal widths compare digit by digit (R998 < R999 < R1000 < R1001; R9999 < R10000). The checker compares (width, digits) and never converts an ID to an integer, so there is no digit limit and long IDs cannot raise an exception. Groups have no order requirement.
+
+### 17.3 Capacity
+
+The grammar is unbounded. Physical limits (memory, file size) remain and are not a method rule. Block allocations for the remaining K1b.7 parts and the earlier-part change-ID convention (D-K1b-4 items 6–7) belong to a separate K1b PLAN repair.
+
+### 17.4 Compatibility and version
+
+The labels `r3` and `k1-records/3` are kept:
+- every accepted record file is byte-identical and its checker output is unchanged ([amendment evidence](../K1a/id-expectations.md));
+- no field meaning changes;
+- every accepted ID is already canonical.
+
+The amendment only newly rejects R000, G00 and non-ASCII digits, which the `\d` class used to accept and which no accepted file contains. A new label would force migration of accepted files and of the K1b.7a acceptance digest without changing any meaning. Precedent: r3 repair round 2 changed checker behaviour under the same label. `k1-records/2` documents keep every r2 rule; only the identifier grammar is shared (§16.6).

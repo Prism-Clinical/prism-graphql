@@ -1058,3 +1058,200 @@ python3 -I $K/artifacts/K1a/compat-controls.py "$BC" --compat "$A/$K/artifacts/K
 - **Planning checker.** The `check-pack.py` derived-parent active-claim issue is unchanged and outside scope.
 
 No owner decision is required. **Tracker:** K1a in-review. **Next handoff:** independent K1a re-review. K1b.3 remains blocked.
+
+## 12. Identifier capacity amendment (2026-12-22): D-K1b-4 items 1–5
+
+**Scope.** This is a bounded method repair under EXECUTE §9, for the [K1a reopening](../reviews/K1a.md) at `091ea545`, recorded in `4681191e`, following approved [D-K1b-4](../DECISIONS.md#4-raised-decisions) (Option C with refinements). Owner: "Great, I approve D-K1b-4 Option C with your refinements." It covers items 1–5: record IDs past R999, group IDs past G99, no fixed upper bound, and preserving every accepted ID, record, relation, citation and historical reference. Items 6–7 (K1b.7b–7e block reallocation, earlier-part change IDs) are left to the separate K1b PLAN repair (§12.9). No extraction was resumed and no clinical interpretation was changed.
+
+Not changed:
+- the record files, including the GBS pilot;
+- the corpus and its classification;
+- reviews and batch artifacts;
+- the method-lock table, K1b/TRACKER, the K1b checker, prompts and the PLAN artifact;
+- earlier K1a evidence and expectations files.
+
+**SHAs.** Pre-claim `4681191e32e9ee913f88f9f212aae7c18f9cede8`. Claim `c09bae4c`. Expectations `6b244864` ([id-expectations.md](K1a/id-expectations.md), [id-expectations.json](K1a/id-expectations.json) sha256 `93bd1ab3…f524`, unchanged since). Candidate: the implementation commit. Submission: the commit setting K1a in-review (§12.10).
+
+### 12.1 Reproduction (before)
+
+[id-expectations.md §1](K1a/id-expectations.md#1-reproduction-at-4681191e) (`K1a/id-reproduce.py`, on disposable copies of the hyperthyroidism file):
+- R999 and G99 are accepted.
+- R1000 gives exactly `E-ID … expected THY-Rnnn`.
+- G100 gives `E-GROUP … expected THY-Gnn` plus two undeclared-member errors.
+- A tail renumbered to R1000–R1005 gives six `E-ID`, while its `refines` edges still resolve and the rejected IDs drop out of the order check and derivation. That is the inconsistency between declarations and references.
+
+On the base, `id-controls` scores 90/140 and every widened copy of the eight files is rejected. The base also accepts `NEU-R` + three Arabic-Indic digits, `NEU-G00` and `NEU-G` + two Arabic-Indic digits: latent `\d` defects, unused by any accepted file. The PLAN capacity figures reproduce (`capacity.txt` byte-identical). The K1b.7b insertion wording follows the independent PLAN review's clarification: one insertion immediately before the last record still fits.
+
+### 12.2 Implementation
+
+| File | Change |
+|---|---|
+| `artifacts/K1/check-records.py` | `REC_NUM` = `(?:00[1-9]|0[1-9][0-9]|[1-9][0-9]{2,})`, `GRP_NUM` = `(?:0[1-9]|[1-9][0-9]+)` and `id_key(rid)` = `(len(suffix), suffix)` defined once. They are used by the record-ID check, the group-ID check and the order check (filter and key). No `int()` on IDs. `_run_cli` passes `-O` to the child when optimized. Self-test: `_id_controls()` adds 18 controls (198 in all); the 180 existing controls are untouched |
+| `artifacts/K1/PROTOCOL.md` | status line; §8.3 group form; §16.6 note; new §17 (grammar, order, capacity, compatibility and version) |
+| `artifacts/K1/records.schema.md` | amendment change list; §3 and §4 `id` rules |
+| `artifacts/K1a/id-*.py`, `id-expectations.*` | evidence (expectations commit) and `id-faults.py` |
+
+Diagnostic codes and messages are unchanged (`E-ID … expected <P>-Rnnn`, `E-GROUP … expected <P>-Gnn`, with "nnn/nn" defined as at least three/two digits); no new code. Duplicate detection, reference resolution, group membership, `restates` direction, absent-reading relation rules and pattern derivation already use the exact string, so they needed no change. Python's `int()` digit limit (4300) is not reached because no ID is converted, and `sys.set_int_max_str_digits` is not touched. Malformed values give the existing controlled diagnostics, never a traceback (RT/GT controls, 5001-digit invalid forms).
+
+**Version.** Labels `r3` and `k1-records/3` kept (PROTOCOL §17.4):
+- every accepted file is byte-identical with identical output;
+- no field meaning changes;
+- every accepted ID is canonical;
+- the only newly rejected spellings (R000, G00, non-ASCII digits) occur nowhere.
+
+A new label would force migration of the accepted files and of the K1b.7a digest without changing any meaning. The r3 round 2 repair set the precedent of changing behaviour under the same label. **One grammar for both formats** (`/2` and `/3`): the grammar is not an r2/r3 semantic difference, and a per-version branch would keep the `\d` defects for `/2`. *Judgment for review.*
+
+### 12.3 Boundary and negative controls (`K1a/id-controls.py`, 140)
+
+| Run | Result |
+|---|---|
+| repaired checker, normal | 140/140 as expected (exact multiset of code, path and message; exit; RESULT; no traceback) |
+| repaired checker, `python3 -O` (children inherit `-O`) | 140/140 |
+| base checker | 90/140; the 50 misses are exactly the controls marked "differs from the baseline" |
+
+The categories and expectations are those of [id-expectations.md §5](K1a/id-expectations.md#5-control-expectations-id-controlspy-140-controls):
+- record accept 11 (R001/R009/R010 in the fixture; R099 … R100000; 60 and 5001 digits), reject 33, prefix/kind 13, non-string 5;
+- group accept 11, reject 25, prefix/kind 7, non-string 5;
+- identity 2, ordering 8, group 6, relation 7, equivalence 2;
+- `k1-records/2` 5.
+
+Checker self-test: **198/198** normally and under `-O` (180 existing + 18 `ids` controls mirroring the same expected pairs).
+
+### 12.4 Compatibility of existing records (`K1a/id-compat.py BASE NEW`)
+
+8/8, normally and under `-O`. For each file:
+- the bytes are identical, with SHA-256 as in id-expectations §6;
+- the base and repaired checkers print byte-identical output with the same exit;
+- the JSON inventory is identical (records, distinct records, conditions, groups, ambiguities, structural ambiguities, absent readings, omissions, relation counts, pattern counts, and digests of IDs, relations and memberships);
+- a widened copy (R(n) → R(n+1000), G(m) → G(m+100), every reference included) gives exactly the original output;
+- the base checker rejects that copy.
+
+| File | Format | Records / groups | Result (both checkers) | Widened copy: base checker |
+|---|---|---|---|---|
+| GBS (pilot) | /2 | 95 / 20 | pass | 95 E-ID, 73 E-GROUP |
+| THY | /2 | 132 / 25 | pass | 132 E-ID, 89 E-GROUP |
+| GDM | /2 | 155 / 35 | pass | 155 E-ID, 144 E-GROUP |
+| UTI | /3 | 149 / 34 | pass | 149 E-ID, 151 E-GROUP |
+| GERD | /3 | 165 / 24 | pass | 165 E-ID, 110 E-GROUP |
+| CHTN | /3 | 243 / 40 | pass | 243 E-ID, 172 E-GROUP |
+| UTSURG | /3 | 294 / 55 | pass | 294 E-ID, 295 E-GROUP |
+| HDP (K1b.7a, partial) | /3 | 85 / 14 | exactly `E-COVER … coverage ends at 382, file has 1678 lines` | 85 E-ID, 80 E-GROUP |
+
+`check-batches.py --digest K1b.7a` is `db3a7cae61552c7985c3bc1989be86fa24b9d6aff673d1f18c76c13814a57f0e` (unchanged). All 1565 accepted record and group IDs are canonical. **No accepted batch is affected; none needs reopening for semantic correction.** That determination belongs to the re-accepting reviewer (K1b README §7 rule 9).
+
+**Structural equivalence.** Controls X24 (the whole r3 fixture widened) and X25 (the same with an injected relation error), and id-compat (4) on all eight real files, show:
+- identical diagnostics, derived patterns, relation resolution, group behaviour and ambiguity behaviour under the explicit ID mapping;
+- that widening changes nothing in the meaning of an extracted care plan.
+
+### 12.5 Fault injection (`K1a/id-faults.py`)
+
+22/22 detected by their intended controls, normally and under `-O`. Each fault:
+- was applied to an isolated copy at the checker's directory depth, then compiled;
+- needed the `id-controls` run to complete;
+- had every named control fail.
+
+The positive campaign passed 140/140 before and after, and the working checker stayed byte-identical (sha256 `5581e22b…7df5`). F19 (`int()` restored) is detected as a traceback (ValueError, digit limit) in the 5001-digit controls, the one case designed to catch an exception.
+
+| Fault | Intended control(s) | Controls failing in all | Checker self-test on the copy |
+|---|---|---|---|
+| F01 record ceiling | RA-1000 | 27 | 188/198 |
+| F02 group ceiling | GA-100 | 17 | 196/198 |
+| F03 R000 | RR02 | 2 | 197/198 |
+| F04 G00 | GR01 | 1 | 197/198 |
+| F05 leading zeros | RR08–RR10 | 4 | 197/198 |
+| F06 under-width | RR03, RR05 | 2 | 198/198 |
+| F07 Unicode digits | RR14 | 7 | 196/198 |
+| F08 mixed digits | RR18 | 2 | 198/198 |
+| F09 lexical compare | X05, X06 | 13 | 194/198 |
+| F10 skip ≥4 digits in order | X05, X08 | 4 | 195/198 |
+| F11 widened duplicate record | X01 | 1 | 197/198 |
+| F12 widened duplicate group | X02 | 1 | 198/198 |
+| F13 relation across widths rejected | X13 | 6 | 196/198 |
+| F14 unknown widened target | X17 | 2 | 197/198 |
+| F15 mixed-width groups rejected | X19 | 15 | 196/198 |
+| F16 undeclared widened group | X20 | 27 | 196/198 |
+| F17 truncated key | X08 | 1 | 197/198 |
+| F18 normalized record ID | RR10 | 4 | 197/198 |
+| F19 `int()` key | RA-(5001d) | 3 (traceback) | 196/198 |
+| F20 any prefix | RP00 | 4 | 198/198 |
+| F21 widened ID dropped from participation | X14 | 4 | 196/198 |
+| F22 group reference normalized | X22 | 5 | 198/198 |
+
+The 18 self-test controls alone miss F06, F08, F12, F20 and F22; the 140-control battery is the detection evidence (noted for the reviewer).
+
+### 12.6 Other verification
+
+| Check | Result |
+|---|---|
+| `check-records.py --corpus-hashes` | pass (0 problems) |
+| K1a `semantic-controls`, `faults`, `uti-recovery`, `oracle-faults` | each RESULT pass, exit 0; `logic_oracle.py` exit 0 (library self-check, no output) |
+| `compat.py` with the `33036ef9` base checker | 7/10, RESULT fail; output identical at the base and after the repair (only the printed checker and record paths differ) |
+| `compat-controls.py` | 16/17 (control 1), identical at the base and after the repair |
+| `check-batches.py`; `--next`; `--digest K1b.7a` | 0 errors; "continue K1a (active claim)" (candidate); digest unchanged |
+| `check-batches.py --self-test` | all controls passed (K1b files unchanged) |
+| `check-pack.py`, `--self-test` | the known derived-parent finding ("more than one slice in-progress: K1a, K1b") while K1a is in progress, as at the previous K1a claim `283d83a`; re-run at submission |
+| `artifacts/K0/check-protected.js` | 450 protected files, 0 problems |
+| `ppl-whitespace.sh` (repository root), `git diff --check` | clean |
+
+**Historical compatibility discrepancy, investigated.** `compat.py` was written for the four record sets of the r3 repair, and its three failing checks come from later accepted work, not from identifiers:
+1. inventory: eight files instead of four, after K1b.4–K1b.7a;
+2. UTI `/2`: UTI was migrated to `/3` in K1b.3 repair 3, and the pre-r3 checker rejects it;
+3. the UTI `/3` dry-run negative: R135/R136 were repaired in K1b.3 repair 3.
+
+`compat-controls.py` control 1 inherits failure 1. Both outputs are identical on the base tree and on the repair, so the discrepancy is unchanged and unrelated. The historical expectations are not edited.
+
+### 12.7 Consumer inventory
+
+[id-expectations.md §9](K1a/id-expectations.md#9-consumer-inventory) (classes A–E): unchanged by implementation. Class A items are done: the three checker sites, `_run_cli`, PROTOCOL and the schema.
+
+### 12.8 Proposed method-lock update (not applied; reviewer only, K1b README §7 rule 8)
+
+| File | Pinned | Proposed | Changed | Reason |
+|---|---|---|---|---|
+| `artifacts/K1/PROTOCOL.md` | `6475f3ff2d80e3661aa7aa4156da0c6638a75b25dafc70e9d3aeb2ba48fddb08` | `18e68933c45112fe5404053ce92ba918a91a267bdd02c0878c2941b262d0da3c` | yes | §17 grammar, §8.3, §16.6, status |
+| `artifacts/K1/records.schema.md` | `d49223ff0d596b8aa3ba7c387e751d003a1fb2ef8b7d8502114898b6c3f1b2b5` | `102a52412fb4a640ff1341238e5d8f0030aa5f93c9f313a47c94e03b3e89ae48` | yes | ID rules, change list |
+| `artifacts/K1/check-records.py` | `0bb496b4c266e46d67c8bb1ca18b5004e9087adc2486e278ffbc451fa4163af6` | `5581e22b4b281890be58991fcdf0725545c8f201f0c03ff7a33674bb63137df5` | yes | canonical grammar, `id_key`, 18 self-test controls, `-O` pass-through |
+| `artifacts/K1/corpus-classification.json` | `3b767911…849c` | same | no | — |
+| `artifacts/K1/records/GBS-Pregnancy-Care-Plan.json` | `26f4fbe5…4e96` | same | no | pilot unchanged |
+
+### 12.9 Requirements for the separate K1b PLAN repair (D-K1b-4 items 6–7; not implemented)
+
+Until that repair is accepted, the K1b layer still rejects widened IDs: `check-records.py` accepting HDP-R1000 does not mean K1b supports it. The checks that keep the old widths are in `K1b/check-batches.py`:
+- `id_block` (`R(\d{3})` ranges, l. 187);
+- record identity (`-R\d{3}`, l. 899);
+- group identity (`-G\d{2}`, l. 906);
+- part membership by block (ll. 920, 1184);
+- change rebinding (l. 952);
+- change IDs `C-7x-\d{2}` (≈ l. 1006; this also admits `00` and non-ASCII digits).
+
+Required:
+1. **Allocations.** K1b.7a R001–R229 (unchanged); K1b.7b R230–R599; K1b.7c R600–R1399; K1b.7d R1400–R2299; K1b.7e R2300–R2599; R2600 upward unallocated. Update the K1b/TRACKER parts ledger, K1b README §8.1 and prompts K1b.7b–7e.
+2. **Block parsing.** Use the canonical `REC_NUM` grammar on both ends of a range, compare by (width, digits) or exact integers of bounded width, and require low ≤ high and non-overlapping, consecutive blocks.
+3. **Identity.** Use the K1a grammar (`-R{REC_NUM}`, `-G{GRP_NUM}`) with the pinned prefix, and never `\d`.
+4. **Part membership and partial validation.** Bucket by canonical numeric value; the R999/R1000 and R2299/R2300 boundaries need controls. Never use the last three characters: the K1b.7a verifier's `int(id[-3:])` (artifact K1b.7a ll. 1547, 1551, 3746) would read R1100 as 100 and must not be reused on a widened file.
+5. **Change IDs.** `C-7x-01` … `C-7x-99`, then `C-7x-100` upward: `(?:0[1-9]|[1-9][0-9]+)`, ASCII only, part letter matching, the XD convention of PLAN repair 7.
+6. **Prompts and README.** Replace `Rnnn`/`Gnn` wording and three-digit examples with the canonical rule.
+7. **Scope checking.** Keep the K1a method files outside K1b scopes; the lock is updated only by the K1a re-acceptance.
+8. **Lifecycle fixtures.** Exercise the new blocks, including a part crossing R999/R1000 and G99/G100.
+9. **Compatibility and scale.** Rerun K1b.7a's `--partial`/`--digest` (digest unchanged); widened synthetic records in K1b.7b–7e blocks; scale near R2599.
+10. **Digest protection.** K1b.7a's region digest must stay `db3a7cae…7f0e`, since no K1b.7a record or ID changes.
+
+### 12.10 Deviations, limitations and review questions
+
+**Deviations from the expectations (none in results):**
+1. The `id-faults.py` harness was written after the expectations commit, against the committed fault table, with anchors taken from the implementation.
+2. Its first run placed copies directly in a temporary directory. The checker then failed at import (`HERE.parents[2]`, the r3 round 2 lesson), and every fault "failed" with zero controls run. Copies now sit at the checker's depth, and a run that never reaches the control summary cannot count as detection.
+3. `check-protected.js` is at `artifacts/K0/`, not `.github/scripts/`.
+
+**Limitations:**
+- Physical limits (memory, file size) are not tested beyond 5001-digit IDs.
+- The `/2` grammar change is deliberate, and its effect is shown only on fixtures and the three `/2` files.
+- K1b support for widened IDs awaits the PLAN repair (§12.9).
+- Lifecycle controls of `check-batches.py` were not rerun: no K1b file changed and `--self-test` passes.
+
+**Review questions:**
+- Is one grammar for both formats acceptable?
+- Is keeping the `r3`/`k1-records/3` labels acceptable?
+- Should more of the 140 controls be embedded in the checker self-test?
+
+**Owner decisions:** none required. **Tracker:** K1a in-review at submission. K1b.7a stays accepted (provisional), K1b.7b changes-requested and PLAN accepted; no batch started. **Next handoff:** independent K1a re-review at top level. That review updates the method lock (§12.8) and names any affected batch; then the separate PLAN repair (§12.9) comes before K1b.7b resumes.

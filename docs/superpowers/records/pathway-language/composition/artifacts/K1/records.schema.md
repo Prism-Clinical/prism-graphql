@@ -11,6 +11,11 @@ Format of `records/<source>.json`, one file per care-plan source. Meaning of eve
 - Types are checked before any value is hashed, iterated, compared, indexed or used across records.
 - A record with a shape error (`E-TYPE`, `E-FIELD`) is reported and kept out of pattern derivation, so no derivation runs on malformed data.
 
+**Identifier capacity amendment (PROTOCOL r3 §17, D-K1b-4, 2026-12-22; both `/2` and `/3`):**
+- record IDs `<idPrefix>-Rnnn` and group IDs `<idPrefix>-Gnn` take a canonical positive ASCII decimal suffix of **at least** three (records) or two (groups) digits, with no upper bound (§3, §4);
+- order is numeric across widths (R999 < R1000); no integer conversion;
+- R000, G00, extra leading zeros and non-ASCII digits are `E-ID` / `E-GROUP` (codes and messages unchanged).
+
 **Changes from `k1-records/2` (K1a method repair, PROTOCOL r3 §16):**
 - `schema` may be `"k1-records/3"`; `"k1-records/2"` documents are validated by the `/2` rules, unchanged (the reading fields below are unknown fields there, and the rules marked "(r3)" do not apply);
 - (r3) reading fields `absent` and `unconditional` (§4.1);
@@ -51,7 +56,7 @@ Format of `records/<source>.json`, one file per care-plan source. Meaning of eve
 
 | Field | Type | Rule |
 |---|---|---|
-| `id` | string | `<idPrefix>-Gnn`, unique |
+| `id` | string | `<idPrefix>-Gnn`: `nn` is `0[1-9]` or `[1-9][0-9]+` (two or more ASCII digits, one spelling per number, no upper bound; PROTOCOL §17); unique |
 | `shared` | list of citations | conditions governing the whole split construct (PROTOCOL §5.1); every member except an omission record has a condition with exactly this citation (lines and normalized excerpt), and it is referenced by every reading in which the requirement exists (r3: absent readings excepted); may be empty |
 | `note` | string | optional, non-blank |
 
@@ -63,7 +68,7 @@ A record's `group` must name a declared group. Each declared group has two or mo
 
 | Field | Type | Req. | Rule |
 |---|---|---|---|
-| `id` | string | yes | `<idPrefix>-Rnnn`, unique, increasing in file order (gaps allowed: retired ids are not reused) |
+| `id` | string | yes | `<idPrefix>-Rnnn`: `nnn` is `00[1-9]`, `0[1-9][0-9]` or `[1-9][0-9]{2,}` (three or more ASCII digits, one spelling per number, no upper bound; PROTOCOL §17); unique, increasing numerically in file order (R999 < R1000; gaps allowed: retired ids are not reused) |
 | `section` | `{line, heading}` | yes | `line` integer; `heading` string equal to line `line` (whitespace-normalized); `line` ≤ the record's first cited line |
 | `source` | `{file, sha256, lines, excerpt}` | yes | file and hash equal the document source; citation rules §7; every cited line lies in an analyzed segment |
 | `statement` | string | yes | non-blank neutral restatement (PROTOCOL §2) |

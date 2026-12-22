@@ -79,6 +79,17 @@ EXCLUSION_REASONS = {"title-metadata", "background", "rationale-evidence",
 SHAPE_CODES = {"E-TYPE", "E-FIELD"}
 KEBAB = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 COND_ID = re.compile(r"^c[1-9][0-9]*$")
+# Identifier capacity amendment (D-K1b-4; PROTOCOL r3 §17), both record formats: canonical positive
+# ASCII decimal suffixes, records at least three digits, groups at least two, one spelling per number,
+# no upper bound. [0-9], never \d, so non-ASCII digits are rejected.
+REC_NUM = r"(?:00[1-9]|0[1-9][0-9]|[1-9][0-9]{2,})"
+GRP_NUM = r"(?:0[1-9]|[1-9][0-9]+)"
+
+
+def id_key(rid):
+    """Numeric order of a canonical record ID without int() (no digit limit): width, then digits."""
+    s = rid.rsplit("-R", 1)[1]
+    return (len(s), s)
 
 DOC_REQ = {"schema", "protocol", "source", "idPrefix", "coverage", "groups", "requirements"}
 REC_REQ = {"id", "section", "source", "statement", "modality", "modalityCue",
@@ -422,7 +433,7 @@ class Checker:
             if not self.fields(g, gp, {"id", "shared"}, {"note"}):
                 continue
             gid = g.get("id")
-            if not (isinstance(gid, str) and prefix and re.fullmatch(rf"{prefix}-G\d{{2}}", gid)):
+            if not (isinstance(gid, str) and prefix and re.fullmatch(rf"{prefix}-G{GRP_NUM}", gid)):
                 self.err("E-GROUP", f"{gp}.id", f"expected {prefix}-Gnn")
                 continue
             if gid in out:
@@ -453,7 +464,7 @@ class Checker:
         if not self.fields(r, p, REC_REQ, REC_OPT, nullable={"modalityCue"}):
             return info
         rid = r.get("id")
-        if isinstance(rid, str) and prefix and re.fullmatch(rf"{prefix}-R\d{{3}}", rid):
+        if isinstance(rid, str) and prefix and re.fullmatch(rf"{prefix}-R{REC_NUM}", rid):
             info["id"] = rid
         else:
             self.err("E-TYPE" if not isinstance(rid, str) else "E-ID", f"{p}.id", f"expected {prefix}-Rnnn")
@@ -906,8 +917,8 @@ class Checker:
             if st < prev:
                 self.err("E-ID", f"{p}.requirements[{i}]", "records must follow source order")
             prev = max(prev, st)
-        nums = [int(x.rsplit("R", 1)[1]) for x in ids if re.fullmatch(r"[A-Z0-9]+-R\d{3}", x)]
-        if nums != sorted(nums):
+        keys = [id_key(x) for x in ids if re.fullmatch(rf"[A-Z0-9]+-R{REC_NUM}", x)]
+        if keys != sorted(keys):
             self.err("E-ID", f"{p}.requirements", "ids must increase in file order")
         # analyzed segments must each start at least one record
         for i, disp, (a, b) in segments:
@@ -1869,6 +1880,70 @@ def _legacy_controls():
     ]
 
 
+def _id_controls():
+    """Identifier capacity amendment (D-K1b-4, PROTOCOL r3 §17). Each entry mirrors the control of the same
+    name in artifacts/K1a/id-controls.py with its committed expected (code, path) pairs; empty = pass.
+    (name, format '3' | '2', expected pairs, mutate(doc))."""
+    R, P3, P2 = "requirements", DP3, DP
+    long0, long1 = "1" + "0" * 5000, "1" + "0" * 4999 + "1"  # beyond the default 4300-digit int() limit
+
+    def ren(m):
+        def walk(v):
+            if isinstance(v, dict):
+                return {k: walk(x) for k, x in v.items()}
+            if isinstance(v, list):
+                return [walk(x) for x in v]
+            return m.get(v, v) if isinstance(v, str) else v
+        return lambda d: d.update(walk(d))
+
+    def last(v):
+        return lambda d: d[R][26].__setitem__("id", v)
+
+    def seq(*fs):
+        return lambda d: [f(d) for f in fs] and None
+
+    def rel(i, t, tgt):
+        return lambda d: d[R][i]["relations"].append({"type": t, "target": tgt})
+
+    def pat(i, x):
+        return lambda d: d[R][i].__setitem__("patterns", sorted(set(d[R][i]["patterns"]) | {x}))
+    w = ren({"NEU-R026": "NEU-R999", "NEU-R027": "NEU-R1000"})
+    grp = lambda v: {("E-GROUP", f"{DOC3_NAME}.groups[2].id"), ("E-GROUP", f"{P3}[25].group"),
+                     ("E-GROUP", f"{P3}[26].group")}
+    alt = "alternative-recommendations"
+    return [
+        ("RA-1000(4d): NEU-R1000 accepted", "3", set(), last("NEU-R1000")),
+        ("RA-(5001d): 5001-digit record id accepted", "3", set(), last("NEU-R" + long0)),
+        ("RR02 '000': NEU-R000 rejected", "3", {("E-ID", f"{P3}[26].id")}, last("NEU-R000")),
+        ("RR09 '0999': extra leading zero rejected", "3", {("E-ID", f"{P3}[26].id")}, last("NEU-R0999")),
+        ("RR14: Arabic-Indic digits rejected", "3", {("E-ID", f"{P3}[26].id")}, last("NEU-R\u0660\u0662\u0668")),
+        ("GA-100(3d): NEU-G100 accepted", "3", set(), ren({"NEU-G03": "NEU-G100"})),
+        ("GR01 '00': NEU-G00 rejected", "3", grp("NEU-G00"), ren({"NEU-G03": "NEU-G00"})),
+        ("GR06 '0100': extra leading zero rejected", "3", grp("NEU-G0100"), ren({"NEU-G03": "NEU-G0100"})),
+        ("X01 duplicate widened record id", "3", {("E-ID", f"{P3}[26].id")},
+         ren({"NEU-R026": "NEU-R1000", "NEU-R027": "NEU-R1000"})),
+        ("X05 R1000 then R999 (lexical order would hide it)", "3", {("E-ID", f"{DOC3_NAME}.requirements")},
+         ren({"NEU-R026": "NEU-R1000", "NEU-R027": "NEU-R999"})),
+        ("X06 R999 then R1000 (lexical order would reject it)", "3", set(), w),
+        ("X08 5001-digit ids out of order", "3", {("E-ID", f"{DOC3_NAME}.requirements")},
+         ren({"NEU-R026": "NEU-R" + long1, "NEU-R027": "NEU-R" + long0})),
+        ("X14 alternative-to across R999/R1000", "3", set(),
+         seq(w, rel(26, "alternative-to", "NEU-R999"), pat(25, alt), pat(26, alt))),
+        ("X16 alternative-to across R999/R1000 without its pattern", "3",
+         {("E-PATTERN", f"{P3}[25].patterns"), ("E-PATTERN", f"{P3}[26].patterns")},
+         seq(w, rel(26, "alternative-to", "NEU-R999"))),
+        ("X17 unknown widened relation target", "3", {("E-REF", f"{P3}[26].relations[0].target")},
+         seq(ren({"NEU-R027": "NEU-R1000"}), rel(26, "refines", "NEU-R1001"))),
+        ("X20 member names an undeclared widened group", "3",
+         {("E-DUPCITE", f"{P3}[26]"), ("E-GROUP", "NEU-G100"), ("E-GROUP", f"{P3}[26].group")},
+         seq(ren({"NEU-G03": "NEU-G100"}), lambda d: d[R][26].__setitem__("group", "NEU-G101"))),
+        ("L01 r2: DEMO-R1000 accepted (one grammar for both formats)", "2", set(),
+         ren({"DEMO-R016": "DEMO-R1000"})),
+        ("L05 r2: non-ASCII digits rejected", "2", {("E-ID", f"{P2}[15].id")},
+         ren({"DEMO-R016": "DEMO-R\u0660\u0661\u0667"})),
+    ]
+
+
 POSITIVE_VARIANTS = [
     # legitimate edge cases that must be accepted
     ("empty conditions, no logic, empty relations", lambda d, sha, root: None),
@@ -1887,7 +1962,8 @@ POSITIVE_VARIANTS = [
 
 
 def _run_cli(root, doc_path):
-    return subprocess.run([sys.executable, "-I", str(Path(__file__).resolve()), "--corpus", str(root),
+    return subprocess.run([sys.executable, "-I", *(["-O"] * sys.flags.optimize), str(Path(__file__).resolve()),
+                           "--corpus", str(root),
                            "--classification", str(root / "class.json"), str(doc_path)],
                           capture_output=True, text=True)
 
@@ -1975,6 +2051,17 @@ def self_test():
             ok = "Traceback" not in p.stderr and (p.returncode == 0 and "RESULT: pass" in p.stdout if passes
                                                   else p.returncode == 1 and got == want)
             verdict(name, ok, "" if ok else f"exit {p.returncode}, got {sorted(got)}\n{p.stdout}")
+        for name, fmt, want_pairs, mut in _id_controls():
+            p = run3(mut) if fmt == "3" else run(lambda d, sha, root, m=mut: m(d))
+            pairs = _parse(p.stdout)
+            n = len(re.findall(r"^E-[A-Z-]+ ", p.stdout, re.M))
+            ok = "Traceback" not in p.stderr and (
+                p.returncode == 1 and "RESULT: fail" in p.stdout and pairs == want_pairs and n == len(want_pairs)
+                if want_pairs else p.returncode == 0 and "RESULT: pass (0 problems)" in p.stdout)
+            detail = f"-> expected {sorted(want_pairs) if want_pairs else 'pass'}"
+            if not ok:
+                detail += f"; exit {p.returncode}, got {sorted(pairs)}" + (" TRACEBACK" if "Traceback" in p.stderr else "")
+            verdict(f"ids {name}", ok, detail)
         # classification mode on the synthetic corpus
         _demo_corpus(root)
         ck = Checker(root, root / "class.json")

@@ -1,0 +1,80 @@
+positive campaign before (normal): id-controls: 140/140 controls as expected
+PASS F01 (record suffix capped at three digits): intended ['RA-1000('] failed: ['RA-1000(']; 27 control(s) failed in all; checker self-test on the copy: self-test: 188/198 controls behaved as intended (10 ids control(s) failed)
+      FAIL RA-1000(4d) [record accept] exit 1; got [['E-ID', 'doc3.json.requirements[26].id', 'expected NEU-Rnnn']]; want []
+      FAIL RA-1001(4d) [record accept] exit 1; got [['E-ID', 'doc3.json.requirements[26].id', 'expected NEU-Rnnn']]; want []
+      FAIL RA-9999(4d) [record accept] exit 1; got [['E-ID', 'doc3.json.requirements[26].id', 'expected NEU-Rnnn']]; want []
+PASS F02 (group suffix capped at two digits): intended ['GA-100('] failed: ['GA-100(']; 17 control(s) failed in all; checker self-test on the copy: self-test: 196/198 controls behaved as intended (2 ids control(s) failed)
+      FAIL GA-100(3d) [group accept] exit 1; got [['E-GROUP', 'doc3.json.groups[2].id', 'expected NEU-Gnn'], ['E-GROUP', 'doc3.json.requirements[25].group',
+      FAIL GA-101(3d) [group accept] exit 1; got [['E-GROUP', 'doc3.json.groups[2].id', 'expected NEU-Gnn'], ['E-GROUP', 'doc3.json.requirements[25].group',
+      FAIL GA-999(3d) [group accept] exit 1; got [['E-GROUP', 'doc3.json.groups[2].id', 'expected NEU-Gnn'], ['E-GROUP', 'doc3.json.requirements[25].group',
+PASS F03 (000 accepted): intended ['RR02 '] failed: ['RR02 ']; 2 control(s) failed in all; checker self-test on the copy: self-test: 197/198 controls behaved as intended (1 ids control(s) failed)
+      FAIL RR02 '000' [record reject] exit 1; got [['E-ID', 'doc3.json.requirements', 'ids must increase in file order']]; want [['E-ID', 'doc3.json.require
+      FAIL L04 r2: DEMO-R000 is not an identifier [k1-records/2] exit 1; got [['E-ID', 'doc.json.requirements', 'ids must increase in file order']]; want [[
+PASS F04 (00 accepted (groups)): intended ['GR01 '] failed: ['GR01 ']; 1 control(s) failed in all; checker self-test on the copy: self-test: 197/198 controls behaved as intended (1 ids control(s) failed)
+      FAIL GR01 '00' [group reject] exit 0; got []; want [['E-GROUP', 'doc3.json.groups[2].id', 'expected NEU-Gnn'], ['E-GROUP', 'doc3.json.requirements[25]
+PASS F05 (extra leading zeros accepted): intended ['RR08 ', 'RR09 ', 'RR10 '] failed: ['RR08 ', 'RR09 ', 'RR10 ']; 4 control(s) failed in all; checker self-test on the copy: self-test: 197/198 controls behaved as intended (1 ids control(s) failed)
+      FAIL RR08 '0100' [record reject] exit 0; got []; want [['E-ID', 'doc3.json.requirements[26].id', 'expected NEU-Rnnn']]
+      FAIL RR09 '0999' [record reject] exit 0; got []; want [['E-ID', 'doc3.json.requirements[26].id', 'expected NEU-Rnnn']]
+      FAIL RR10 '01000' [record reject] exit 0; got []; want [['E-ID', 'doc3.json.requirements[26].id', 'expected NEU-Rnnn']]
+PASS F06 (under-width records accepted): intended ['RR03 ', 'RR05 '] failed: ['RR03 ', 'RR05 ']; 2 control(s) failed in all; checker self-test on the copy: self-test: 198/198 controls behaved as intended (0 ids control(s) failed)
+      FAIL RR03 '1' [record reject] exit 1; got [['E-ID', 'doc3.json.requirements', 'ids must increase in file order']]; want [['E-ID', 'doc3.json.requireme
+      FAIL RR05 '28' [record reject] exit 1; got [['E-ID', 'doc3.json.requirements', 'ids must increase in file order']]; want [['E-ID', 'doc3.json.requirem
+PASS F07 (any Unicode digit accepted): intended ['RR14 '] failed: ['RR14 ']; 7 control(s) failed in all; checker self-test on the copy: self-test: 196/198 controls behaved as intended (2 ids control(s) failed)
+      FAIL RR14 '٠٢٨' [record reject] exit 0; got []; want [['E-ID', 'doc3.json.requirements[26].id', 'expected NEU-Rnnn']]
+      FAIL RR15 '0٢8' [record reject] exit 0; got []; want [['E-ID', 'doc3.json.requirements[26].id', 'expected NEU-Rnnn']]
+      FAIL RR16 '١٠٠٠' [record reject] exit 0; got []; want [['E-ID', 'doc3.json.requirements[26].id', 'expected NEU-Rnnn']]
+PASS F08 (non-ASCII digits after an ASCII leading digit): intended ['RR18 '] failed: ['RR18 ']; 2 control(s) failed in all; checker self-test on the copy: self-test: 198/198 controls behaved as intended (0 ids control(s) failed)
+      FAIL RR18 '1٠٠٠' [record reject] exit 0; got []; want [['E-ID', 'doc3.json.requirements[26].id', 'expected NEU-Rnnn']]
+      FAIL RR19 '10०00' [record reject] exit 0; got []; want [['E-ID', 'doc3.json.requirements[26].id', 'expected NEU-Rnnn']]
+PASS F09 (IDs compared as plain strings): intended ['X05 ', 'X06 '] failed: ['X05 ', 'X06 ']; 13 control(s) failed in all; checker self-test on the copy: self-test: 194/198 controls behaved as intended (4 ids control(s) failed)
+      FAIL X03 order R998 < R999 < R1000 [ordering] exit 1; got [['E-ID', 'doc3.json.requirements', 'ids must increase in file order']]; want []
+      FAIL X04 order R9999 < R10000 [ordering] exit 1; got [['E-ID', 'doc3.json.requirements', 'ids must increase in file order']]; want []
+      FAIL X05 lexical order hides wrong numeric order (R1000 then R999) [ordering] exit 0; got []; want [['E-ID', 'doc3.json.requirements', 'ids must incre
+PASS F10 (order check skips IDs of four or more digits): intended ['X05 ', 'X08 '] failed: ['X05 ', 'X08 ']; 4 control(s) failed in all; checker self-test on the copy: self-test: 195/198 controls behaved as intended (3 ids control(s) failed)
+      FAIL RR02 '000' [record reject] exit 1; got [['E-ID', 'doc3.json.requirements', 'ids must increase in file order'], ['E-ID', 'doc3.json.requirements[2
+      FAIL X05 lexical order hides wrong numeric order (R1000 then R999) [ordering] exit 0; got []; want [['E-ID', 'doc3.json.requirements', 'ids must incre
+      FAIL X08 long ids out of order (5001 digits) [ordering] exit 0; got []; want [['E-ID', 'doc3.json.requirements', 'ids must increase in file order']]
+PASS F11 (duplicate check skips widened record IDs): intended ['X01 '] failed: ['X01 ']; 1 control(s) failed in all; checker self-test on the copy: self-test: 197/198 controls behaved as intended (1 ids control(s) failed)
+      FAIL X01 duplicate widened record id [identity] exit 0; got []; want [['E-ID', 'doc3.json.requirements[26].id', "duplicate id 'NEU-R1000'"]]
+PASS F12 (duplicate check skips widened group IDs): intended ['X02 '] failed: ['X02 ']; 1 control(s) failed in all; checker self-test on the copy: self-test: 198/198 controls behaved as intended (0 ids control(s) failed)
+      FAIL X02 duplicate widened group id [identity] exit 0; got []; want [['E-GROUP', 'doc3.json.groups[3].id', "duplicate group 'NEU-G100'"]]
+PASS F13 (relation rejected when endpoint widths differ): intended ['X13 '] failed: ['X13 ']; 6 control(s) failed in all; checker self-test on the copy: self-test: 196/198 controls behaved as intended (2 ids control(s) failed)
+      FAIL X13 refines across R999/R1000 [relation] exit 1; got [['E-REF', 'doc3.json.requirements[26].relations[0].target', "unknown record 'NEU-R999'"]];
+      FAIL X14 alternative-to across R999/R1000 (participation patterns) [relation] exit 1; got [['E-REF', 'doc3.json.requirements[26].relations[0].target',
+      FAIL X15 depends-on across R999/R1000 (dependent-decisions) [relation] exit 1; got [['E-REF', 'doc3.json.requirements[26].relations[0].target', "unkno
+PASS F14 (unknown widened target accepted): intended ['X17 '] failed: ['X17 ']; 2 control(s) failed in all; checker self-test on the copy: self-test: 197/198 controls behaved as intended (1 ids control(s) failed)
+      FAIL X17 unknown widened relation target [relation] exit 0; got []; want [['E-REF', 'doc3.json.requirements[26].relations[0].target', "unknown record
+      FAIL X18 alias target NEU-R0999 is not NEU-R999 (no normalization) [relation] exit 0; got []; want [['E-REF', 'doc3.json.requirements[26].relations[0]
+PASS F15 (mixed-width group sets reject the wider references): intended ['X19 '] failed: ['X19 ']; 15 control(s) failed in all; checker self-test on the copy: self-test: 196/198 controls behaved as intended (2 ids control(s) failed)
+      FAIL GA-100(3d) [group accept] exit 1; got [['E-GROUP', 'NEU-G100', 'a group needs two or more records'], ['E-GROUP', 'doc3.json.requirements[25].grou
+      FAIL GA-101(3d) [group accept] exit 1; got [['E-GROUP', 'NEU-G101', 'a group needs two or more records'], ['E-GROUP', 'doc3.json.requirements[25].grou
+      FAIL GA-999(3d) [group accept] exit 1; got [['E-GROUP', 'NEU-G999', 'a group needs two or more records'], ['E-GROUP', 'doc3.json.requirements[25].grou
+PASS F16 (undeclared widened group accepted): intended ['X20 '] failed: ['X20 ']; 27 control(s) failed in all; checker self-test on the copy: self-test: 196/198 controls behaved as intended (2 ids control(s) failed)
+      FAIL GR03 '001' [group reject] exit 1; got [['E-GROUP', 'doc3.json.groups[2].id', 'expected NEU-Gnn']]; want [['E-GROUP', 'doc3.json.groups[2].id', 'e
+      FAIL GR04 '010' [group reject] exit 1; got [['E-GROUP', 'doc3.json.groups[2].id', 'expected NEU-Gnn']]; want [['E-GROUP', 'doc3.json.groups[2].id', 'e
+      FAIL GR05 '099' [group reject] exit 1; got [['E-GROUP', 'doc3.json.groups[2].id', 'expected NEU-Gnn']]; want [['E-GROUP', 'doc3.json.groups[2].id', 'e
+PASS F17 (order key truncated to three digits): intended ['X08 '] failed: ['X08 ']; 1 control(s) failed in all; checker self-test on the copy: self-test: 197/198 controls behaved as intended (1 ids control(s) failed)
+      FAIL X08 long ids out of order (5001 digits) [ordering] exit 0; got []; want [['E-ID', 'doc3.json.requirements', 'ids must increase in file order']]
+PASS F18 (record ID normalized before the format check): intended ['RR10 '] failed: ['RR10 ']; 4 control(s) failed in all; checker self-test on the copy: self-test: 197/198 controls behaved as intended (1 ids control(s) failed)
+      FAIL RR08 '0100' [record reject] exit 0; got []; want [['E-ID', 'doc3.json.requirements[26].id', 'expected NEU-Rnnn']]
+      FAIL RR09 '0999' [record reject] exit 0; got []; want [['E-ID', 'doc3.json.requirements[26].id', 'expected NEU-Rnnn']]
+      FAIL RR10 '01000' [record reject] exit 0; got []; want [['E-ID', 'doc3.json.requirements[26].id', 'expected NEU-Rnnn']]
+PASS F19 (order key restored to int()): intended ['RA-100000000000…(5001d)'] failed: ['RA-100000000000…(5001d)']; 3 control(s) failed in all, 3 with traceback; checker self-test on the copy: self-test: 196/198 controls behaved as intended (2 ids control(s) failed)
+      FAIL RA-100000000000…(5001d) [record accept] exit 1; got []; want [] TRACEBACK
+      FAIL X07 long ids in order (5001 digits) [ordering] exit 1; got []; want [] TRACEBACK
+      FAIL X08 long ids out of order (5001 digits) [ordering] exit 1; got []; want [['E-ID', 'doc3.json.requirements', 'ids must increase in file order']] T
+PASS F20 (record check accepts any prefix): intended ['RP00 '] failed: ['RP00 ']; 4 control(s) failed in all; checker self-test on the copy: self-test: 198/198 controls behaved as intended (0 ids control(s) failed)
+      FAIL RP00 'GBS-R1000' [record prefix/kind] exit 0; got []; want [['E-ID', 'doc3.json.requirements[26].id', 'expected NEU-Rnnn']]
+      FAIL RP01 'NE-R1000' [record prefix/kind] exit 0; got []; want [['E-ID', 'doc3.json.requirements[26].id', 'expected NEU-Rnnn']]
+      FAIL RP02 'NEUX-R1000' [record prefix/kind] exit 0; got []; want [['E-ID', 'doc3.json.requirements[26].id', 'expected NEU-Rnnn']]
+PASS F21 (widened IDs dropped from relation participation): intended ['X14 '] failed: ['X14 ']; 4 control(s) failed in all; checker self-test on the copy: self-test: 196/198 controls behaved as intended (2 ids control(s) failed)
+      FAIL X14 alternative-to across R999/R1000 (participation patterns) [relation] exit 1; got [['E-PATTERN', 'doc3.json.requirements[25].patterns', "'alte
+      FAIL X16 alternative-to without the participation pattern (widened) [relation] exit 0; got []; want [['E-PATTERN', 'doc3.json.requirements[25].pattern
+      FAIL X25 whole fixture widened with an injected relation error [equivalence] exit 0; got []; want [['E-PATTERN', 'doc3.json.requirements[25].patterns'
+PASS F22 (group reference normalized before lookup): intended ['X22 '] failed: ['X22 ']; 5 control(s) failed in all; checker self-test on the copy: self-test: 198/198 controls behaved as intended (0 ids control(s) failed)
+      FAIL GR04 '010' [group reject] exit 1; got [['E-GROUP', 'doc3.json.groups[2].id', 'expected NEU-Gnn'], ['E-GROUP', 'doc3.json.requirements[25].group',
+      FAIL GR05 '099' [group reject] exit 1; got [['E-GROUP', 'doc3.json.groups[2].id', 'expected NEU-Gnn'], ['E-GROUP', 'doc3.json.requirements[25].group',
+      FAIL GR06 '0100' [group reject] exit 1; got [['E-GROUP', 'doc3.json.groups[2].id', 'expected NEU-Gnn'], ['E-GROUP', 'doc3.json.requirements[25].group'
+positive campaign after (normal): id-controls: 140/140 controls as expected
+working checker byte-identical: True (5581e22b4b281890be58991fcdf0725545c8f201f0c03ff7a33674bb63137df5)
+id-faults (normal): 22/22 faults detected by their intended controls
