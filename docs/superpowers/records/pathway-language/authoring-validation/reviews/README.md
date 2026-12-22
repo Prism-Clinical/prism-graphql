@@ -47,3 +47,5 @@ Re-reviews append a dated `## Re-review N` section that ends with its own `Verdi
 - 2026-12-21 [AV-A3 re-review 3](AV-A3.md) — accepted at 7076728a.
 - 2026-12-21 [AV-A2b](AV-A2b.md) — changes-requested at 6c3294dd. F1 diagnostic spans.
 - 2026-12-21 [AV-A4](AV-A4.md) — changes-requested at 7fc0ac80. F1–F3 output fields, refused runs and scoring precedence.
+- 2026-12-22 [AV-A2b re-review 1](AV-A2b.md) — accepted at 11e0d07c. F1 resolved.
+- 2026-12-22 [AV-A4 re-review 1](AV-A4.md) — changes-requested at 66f0a625. R1 retry baseline and R2 attempt attribution.
