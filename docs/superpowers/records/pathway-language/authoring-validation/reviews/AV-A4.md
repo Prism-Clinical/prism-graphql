@@ -85,3 +85,68 @@ The last print above returns retry-1. That attempt still failed for missing, so 
 Both counterexamples are in the reference accounting, before implementation. Keep the original evidence and the approved Q1/Q2 rules.
 
 Verdict: changes-requested
+
+## Re-review 2
+
+Reviewer: Codex independent AV review session
+Reviewer kind: agent
+Target: 8ad6ef331c096ca590ca662c870ca05752209f35
+Claim base: 36254975ae7c84b6db5108a246e30625bb67fe3e
+
+2026-12-22. Fetched the in-review target. Claim fd2924f8, expectations 771af3c7 before submission. The 39 paths are confined to A4 and its tracker. The expectations and example documents were unchanged after the expectations commit. No previous review, checker, decision, or SPEC was edited. On Node 24.12.0, two independent runs of repair-2/check-a4-r2.py gave byte-identical output, 85/85 including all 18 faults, six prerequisites and the final clean control. Pack, explicit scope and diff checks passed. No Node 22, native integration or human trial.
+
+- R1 resolved for the original counterexample. Reran both reproduction scripts. The preserved checker prints 7/8 then 8/8. Repair 2 keeps 7/8 and refuses the other comparison with RETRY-BASELINE-DIFFERS and RETRY-BINDING-DIFFERS. Execution inputs still exclude predictions.
+- R2 resolved for the original counterexample. Previously retry-1 got credit. The repaired view lists both admitted attempts, only retry-2 contributing and all four recovered items supplied by retry-2. AC-2c's changed reason follows the declared/report distinction.
+- F1–F3 and O1–O2 from the initial review stay resolved. Preserve Q1/Q2. Carry the comparison-identity clarification into the separate §6.10 amendment.
+
+### Reproduction for the following findings
+
+Run from the pack root. The first control uses the submitted comparator and two existing refusal examples. No engine or committed data changes are needed.
+
+~~~python
+import runpy, copy
+m = runpy.run_path('artifacts/AV-A4/repair-2/check-a4-r2.py')
+build, account = m['build_case'], m['account']
+base, keys, o, (r,) = build('R2-01')
+def show(original, retries):
+    result = account(base, keys, original, retries)
+    v = result['retry']
+    print(result['refused'], v and (v['measure']['score'], v['contributing'], v['items']['missing/applicability']['primary']))
+scenarios, cs = m['r1'].scenarios()
+for name in ('ID-10b','ID-01'):
+    b,p,d = scenarios[name]
+    rep = m['ca'].compare(b,p,d,None,cs)
+    bad = dict(r, report=rep, execution=rep['inputs']['execution'], actualResults=rep['inputs']['actualResults'])
+    show(o,[bad, dict(r,attemptId='final',sequence=2)])
+for name in ('R2-05','R2-06'):
+    v = account(*build(name))['retry']
+    print(name,v['measure'],len(v['conflicts']),len(v['inconsistent']))
+bad = copy.deepcopy(o)
+del bad['actualResults'], bad['report']['inputs']['actualResults']
+show(bad,[r])
+empty = copy.deepcopy(r)
+empty['actualResults'] = empty['report']['inputs']['actualResults'] = dict(scheme='',sha256='')
+show(o,[empty])
+show(o,[r,r])
+show(o,[r,copy.deepcopy(r)])
+~~~
+
+### R3 — blocking — An unevaluated retry consumes the recovery slot
+
+§S3 and Q2. Both ID-10b (refused, not-compared) and ID-01 (invalid-case, not-evaluated) produce 4/8, credit a1 and classify missing/applicability as invalid. The subsequent successful attempt cannot fill those items. has_result() at line 162 tests only the primary category. An invalid or incompatible primary does not prove that an observation occurred. Require actual item evaluation for recovery and disagreement detection. Preserve the refusal and its reasons. With only the unevaluated retry, no affected item has a supplier or score. With the valid final retry it alone supplies those four items. Cover expected compile outcomes separately so genuine observations remain eligible.
+
+### R4 — blocking — Conflicting evaluated results can claim a perfect score
+
+§S3, J-R2-1, SPEC §6.9 and R-TEST-8. The submitted R2-05 and R2-06 each return complete, claimed true, 8/8 alongside one conflict or one inconsistency. An evaluated result that changes on identical inputs is an engine defect. Keep first-supplier evidence and the original measure immutable. Mark the affected retry assessment as unreliable with explicit defect evidence and withhold its claimed score. A failed attempt followed by its first real observation is still normal recovery. Contrast these with agreement, including when identical primaries conceal different field values. Preserve earlier predictions and explicitly record this correction to the proposed reporting behavior.
+
+### R5 — blocking — Missing or malformed attempt evidence passes or crashes
+
+§S2 requires declared fingerprints and a self-consistent original. Deleting actualResults on both sides of the original produces 8/8 with missing original provenance. An empty scheme and empty digest on both sides of the retry also yield 8/8. validate_original compares two absent values as equal and is_fp accepts any two strings. Check required members, supported schemes and digest syntax before comparison. An invalid original must give ORIGINAL-INVALID and no measure. Malformed retries must be refused without disturbing valid siblings. Separately, show(o,[dict(r,retryOf=[])]) throws TypeError and show(o,[dict(r,report='bad')]) throws AttributeError. Test these JSON shapes and missing nested identity fields. This requires structural validation only, not authentication.
+
+### R6 — blocking — Duplicate detection depends on object identity
+
+§S2 and R2-10. The last two calls represent the same serialized history. Reusing one object twice admits both entries and yields 8/8. Copying the second entry refuses both as ATTEMPT-ID-DUPLICATE and produces no view. The admission scan excludes every occurrence sharing the current Python object via 'x is not r'. Exclude only the current position. Check equivalent direct, deep-copied and JSON round-tripped histories, keeping distinct-ID and conflicting-ID controls.
+
+D-AV-08 remains proposed. No later slice released.
+
+Verdict: changes-requested
