@@ -66,6 +66,38 @@ XD_STATUS = set().union(*KIND_STATUS.values())
 # repair 7 (D-K1b-3): canonical positive ASCII decimal suffix, 01-09 then 10 upward, one spelling per number,
 # no ceiling; [0-9] (never \d) so non-ASCII digits are rejected; the part letter must match From part
 XD_ID = re.compile(r"XD-7([a-e])-(?:0[1-9]|[1-9][0-9]+)")
+# Canonical ASCII suffixes (D-K1b-4; K1a PROTOCOL r3 section 17): records R001-R999 then R1000 upward, groups and
+# earlier-part change IDs 01-99 then 100 upward. [0-9] is ASCII only; nothing is normalized.
+REC_NUM = r"(?:00[1-9]|0[1-9][0-9]|[1-9][0-9]{2,})"
+GRP_NUM = r"(?:0[1-9]|[1-9][0-9]+)"
+CHG_NUM = GRP_NUM
+
+
+def id_key(digits):
+    """Order of canonical suffixes: digit count, then digits. No int(), so no integer digit limit applies."""
+    return (len(digits), digits)
+
+
+def rec_key(rid, prefix=r"[A-Z0-9]+"):
+    """id_key of a canonical record ID, or None (non-canonical IDs own no position in any block)."""
+    m = re.fullmatch(rf"{prefix}-R({REC_NUM})", rid) if isinstance(rid, str) else None
+    return id_key(m.group(1)) if m else None
+
+
+def in_block(block, rid):
+    k = rec_key(rid)
+    return bool(block and k and block[0] <= k <= block[1])
+
+
+def succ(digits):
+    """The next canonical suffix of the same kind (fixture numbering): '009' -> '010', '999' -> '1000'."""
+    d, i = list(digits), len(digits) - 1
+    while i >= 0 and d[i] == "9":
+        d[i], i = "0", i - 1
+    if i < 0:
+        return "1" + "".join(d)
+    d[i] = chr(ord(d[i]) + 1)
+    return "".join(d)
 CHANGE_COLS = ["Change", "XD", "Record", "Field", "Added value"]
 UPDATE_COLS = ["Change", "Record", "Relation", "Old target", "New target"]
 DOC_SCHEMA, DOC_PROTOCOL = "k1-records/3", "PROTOCOL.md r3"     # document identity of the cumulative K1b.7 file
@@ -183,9 +215,9 @@ def span(text):
 
 
 def id_block(text):
-    """'HDP-R001–HDP-R229' -> (1, 229); None if malformed."""
-    m = re.fullmatch(r"[A-Z0-9]+-R(\d{3})\s*[–-]\s*[A-Z0-9]+-R(\d{3})", code(text))
-    return (int(m.group(1)), int(m.group(2))) if m else None
+    """'HDP-R001–HDP-R229' -> ((3, '001'), (3, '229')): id_key of both canonical ends; None if malformed."""
+    m = re.fullmatch(rf"[A-Z0-9]+-R({REC_NUM})\s*[–-]\s*[A-Z0-9]+-R({REC_NUM})", code(text))
+    return (id_key(m.group(1)), id_key(m.group(2))) if m else None
 
 
 def recpaths(inv):
@@ -685,7 +717,7 @@ def parts_shape(v):
             if not (1 < a < len(lines) and re.fullmatch(r"=+", lines[a - 1].strip())
                     and lines[a].startswith("SECTION ") and not lines[a - 2].strip()):
                 E.append(f"parts: {p} does not start at the opening rule of a top-level section banner (line {a})")
-    prev = 0
+    prev = (0, "")
     for p in PARTS:
         b = L[p]["block"]
         if not b or b[0] > b[1] or b[0] <= prev or not L[p]["raw"][2].strip("`").startswith(f"{src.get('prefix')}-R"):
@@ -896,15 +928,17 @@ def hdp_context(v, submitting=None):
     pre = want["idPrefix"]
     reqs = [r for r in d.get("requirements", []) if isinstance(r, dict)]
     for r in reqs:
-        if not re.fullmatch(rf"{re.escape(str(pre))}-R\d{{3}}", str(r.get("id"))):
-            E.append(f"identity: record id {r.get('id')!r} does not use the pinned prefix {pre}")
+        if not re.fullmatch(rf"{re.escape(str(pre))}-R{REC_NUM}", str(r.get("id"))):
+            E.append(f"identity: record id {r.get('id')!r} does not use the pinned prefix {pre} with a canonical "
+                     "record number (R001-R999, then R1000 upward)")
         s = r.get("source") if isinstance(r.get("source"), dict) else {}
         if s.get("file") != want["source"]["file"] or s.get("sha256") != want["source"]["sha256"]:
             E.append(f"identity: record {r.get('id')} cites {s.get('file')!r} / {str(s.get('sha256'))[:12]}…, not the "
                      "pinned source")
     for g in d.get("groups", []):
-        if not re.fullmatch(rf"{re.escape(str(pre))}-G\d{{2}}", str(g.get("id") if isinstance(g, dict) else g)):
-            E.append(f"identity: group id {g.get('id') if isinstance(g, dict) else g!r} does not use the pinned prefix")
+        if not re.fullmatch(rf"{re.escape(str(pre))}-G{GRP_NUM}", str(g.get("id") if isinstance(g, dict) else g)):
+            E.append(f"identity: group id {g.get('id') if isinstance(g, dict) else g!r} does not use the pinned prefix "
+                     "with a canonical group number (G01-G99, then G100 upward)")
     # ---- records, coverage, groups against the extent
     rec_part, by_id, seen = {}, {}, {}
     for r in reqs:
@@ -917,8 +951,7 @@ def hdp_context(v, submitting=None):
             continue
         if not content(p):
             E.append(f"hdp: {rid} cites lines of {p}, which is {st.get(p)} (no records beyond the extracted extent)")
-        m = re.fullmatch(r"[A-Z0-9]+-R(\d{3})", str(rid))
-        if m and not (L[p]["block"][0] <= int(m.group(1)) <= L[p]["block"][1]):
+        if rec_key(rid) and not in_block(L[p]["block"], rid):
             E.append(f"hdp: {rid} lies in {p} but outside its record block {L[p]['raw'][2]}")
         key = (tuple(ls), (r.get("source") or {}).get("excerpt"), r.get("statement"))
         if key in seen:
@@ -949,10 +982,9 @@ def hdp_context(v, submitting=None):
         rid, typ, old, new = u["Record"], u["Relation"], u["Old target"], u["New target"]
         rp = rec_part.get(rid)
         blk = L[p]["block"]
-        om = re.fullmatch(r"[A-Z0-9]+-R(\d{3})", old)
         why = ("the record is not in a later part" if rp is None or pidx(rp) <= pidx(p) else
                "the old target is still present (only a retired ID is updated)" if old in by_id else
-               f"the old target is not an ID of {p}'s block" if not om or not blk[0] <= int(om.group(1)) <= blk[1] else
+               f"the old target is not an ID of {p}'s block" if not in_block(blk, old) else
                f"the new target is not a record of {p}" if rec_part.get(new) != p else
                f"{rid} does not carry exactly one {typ} relation to {new}" if edge_count.get((rid, typ, new)) != 1 else
                f"{rid} still points at the retired {old}" if (rid, typ, old) in edge_count else
@@ -1007,7 +1039,8 @@ def hdp_context(v, submitting=None):
         o, typ, t = cw(row.get("Origin record")), row.get("Relation"), cw(row.get("Target record"))
         other = t if rid == o else o
         vkey = (rid, field, canon(val))
-        why = (f"change id is not C-7{p[-1]}-nn of its declaring part" if not re.fullmatch(rf"C-7{p[-1]}-\d{{2}}", cid)
+        why = (f"change id is not C-7{p[-1]}- with a canonical number of its declaring part (01-99, then 100 upward)"
+               if not re.fullmatch(rf"C-7{p[-1]}-{CHG_NUM}", cid)
                else "duplicate change id" if cid in seen_c
                else "the same addition is declared twice" if vkey in seen_v
                else f"field {field!r} (only relations or patterns may be added to an earlier part; anything else "
@@ -1181,9 +1214,7 @@ def hdp_context(v, submitting=None):
 
 
 def part_of_id(L, rid):
-    m = re.fullmatch(r"[A-Z0-9]+-R(\d{3})", str(rid))
-    return next((p for p in PARTS if m and L[p]["block"] and L[p]["block"][0] <= int(m.group(1)) <= L[p]["block"][1]),
-                None)
+    return next((p for p in PARTS if in_block(L[p]["block"], rid)), None)
 
 
 def hdp_checks(v):
@@ -1251,6 +1282,17 @@ def scope_errors(d):
     if kind != "planning":
         for r in sorted(set(d.get("ledger", [])) - {i}):
             E.append(f"scope: {i} ({kind}) changes the K1b.7 parts ledger row of {r}")
+    else:
+        # PLAN repair 8: a planning amendment may reallocate unexecuted parts' Record IDs, never a source boundary
+        # or the row of a part that already carries a region SHA-256 (README section 6.1)
+        for r, (old, new) in sorted(d.get("ledger_rows", {}).items()):
+            if not old or not new or old == new:
+                continue
+            if old[1] != new[1]:
+                E.append(f"scope: {i} ({kind}) changes the source lines of {r} in the K1b.7 parts ledger")
+            if code(old[3]) not in ("—", ""):
+                E.append(f"scope: {i} ({kind}) changes the K1b.7 parts ledger row of {r}, which carries a region "
+                         "SHA-256")
     if d["state"] == "in-review":
         for p in required:
             if p not in d["present"]:
@@ -1288,7 +1330,9 @@ def scope_cli(i, base, target):
                       "inventory": t_old.get("## Source inventory") != t_new.get("## Source inventory"),
                       "recpath": recpaths(inv),
                       "state": row.get("state"), "blocked": BLOCKER_TOKEN in row.get("evidence", ""),
-                      "ledger": [r for r in set(old_l) | set(new_l) if old_l.get(r, {}).get("raw") != new_l.get(r, {}).get("raw")]})
+                      "ledger": [r for r in set(old_l) | set(new_l) if old_l.get(r, {}).get("raw") != new_l.get(r, {}).get("raw")],
+                      "ledger_rows": {r: (old_l.get(r, {}).get("raw"), new_l.get(r, {}).get("raw"))
+                                      for r in set(old_l) | set(new_l)}})
     print(f"scope {i} ({work_type(i)}) {base}..{target}: {len(changed)} file(s) changed")
     for e in E:
         print("ERROR:", e)
@@ -1363,19 +1407,19 @@ def synth_hdp(data, led, declared, src, lines):
     and two records per part at its first two structural lines, IDs at the start of its block. It carries:
     - R001 (K1b.7a): condition c1 citing line 384 (forward citation XD-7a-02 until K1b.7b covers it);
     - R230 (K1b.7b) depends-on R001 with its derived pattern (XD-7b-01, recorded by K1b.7b);
-    - R610 (K1b.7d) depends-on R231 with its derived pattern (XD-7d-01, recorded by K1b.7d);
-    - when declared and K1b.7c has data, R001 depends-on R340 plus dependent-decisions on R001, declared by K1b.7c
+    - R1400 (K1b.7d, its block's first ID) depends-on R231 with its derived pattern (XD-7d-01, recorded by K1b.7d);
+    - when declared and K1b.7c has data, R001 depends-on R600 (K1b.7c's first ID) plus dependent-decisions on R001, declared by K1b.7c
       as earlier-part changes completing XD-7a-01 (README §8.1.4 case 2)."""
     cov, reqs, first = [], [], {}
     for p in PARTS:
         if p not in data:
             continue
         a, b = led[p]["lines"]
-        lo = led[p]["block"][0]
+        lo = led[p]["block"][0][1]
         cov.append({"lines": [a, b], "disposition": "analyzed"})
-        first[p] = f"{src['prefix']}-R{lo:03d}"
+        first[p] = f"{src['prefix']}-R{lo}"
         for k in range(2):
-            reqs.append(synth_record(src, lines, f"{src['prefix']}-R{lo + k:03d}", a + k))
+            reqs.append(synth_record(src, lines, f"{src['prefix']}-R{lo if k == 0 else succ(lo)}", a + k))
     by = {r["id"]: r for r in reqs}
     pre = src["prefix"]
     if "K1b.7a" in first:
@@ -1384,10 +1428,10 @@ def synth_hdp(data, led, declared, src, lines):
         by[f"{pre}-R230"]["relations"].append({"type": "depends-on", "target": f"{pre}-R001"})
         by[f"{pre}-R230"]["patterns"].append("dependent-decisions")
     if "K1b.7b" in first and "K1b.7d" in first:
-        by[f"{pre}-R610"]["relations"].append({"type": "depends-on", "target": f"{pre}-R231"})
-        by[f"{pre}-R610"]["patterns"].append("dependent-decisions")
+        by[first["K1b.7d"]]["relations"].append({"type": "depends-on", "target": f"{pre}-R231"})
+        by[first["K1b.7d"]]["patterns"].append("dependent-decisions")
     if declared and "K1b.7a" in first and "K1b.7c" in first:
-        by[f"{pre}-R001"]["relations"].append({"type": "depends-on", "target": f"{pre}-R340"})
+        by[f"{pre}-R001"]["relations"].append({"type": "depends-on", "target": first["K1b.7c"]})
         by[f"{pre}-R001"]["patterns"].append("dependent-decisions")
     doc = {"schema": DOC_SCHEMA, "protocol": DOC_PROTOCOL, "idPrefix": pre,
            "source": {"file": src["file"], "sha256": src["sha"]}, "coverage": cov, "groups": [], "requirements": reqs}
@@ -1407,7 +1451,7 @@ def part_artifact(p, data, declared):
             "Anchor record": "HDP-R001", "Expected target": "a later definition", "Relation": "depends-on",
             "Evidence": "synthetic evidence", "Why not final": "—" if res7c else "target not yet extracted",
             "Status": "recorded" if res7c else ("unsupported" if p == PARTS[-1] else "open"),
-            "Origin record": "HDP-R001" if res7c else "—", "Target record": "HDP-R340" if res7c else "—",
+            "Origin record": "HDP-R001" if res7c else "—", "Target record": "HDP-R600" if res7c else "—",
             "Rationale": "synthetic: completed by K1b.7c" if res7c else (
                 "synthetic: no later producer" if p == PARTS[-1] else "—"),
             "Gate": "K1b.7c" if declared else "K1b.7e"}))
@@ -1429,14 +1473,14 @@ def part_artifact(p, data, declared):
     if has("K1b.7d") and has("K1b.7b"):
         rows.append(dict({c: "—" for c in XD_COLS}, **{
             "ID": "XD-7d-01", "From part": "K1b.7d", "Kind": "relation", "Source lines": "984",
-            "Anchor record": "HDP-R610", "Expected target": "K1b.7b", "Relation": "depends-on",
-            "Evidence": "synthetic evidence", "Status": "recorded", "Origin record": "HDP-R610",
+            "Anchor record": "HDP-R1400", "Expected target": "K1b.7b", "Relation": "depends-on",
+            "Evidence": "synthetic evidence", "Status": "recorded", "Origin record": "HDP-R1400",
             "Target record": "HDP-R231", "Rationale": "synthetic", "Gate": "K1b.7d"}))
     tab = lambda cols, rs: "| " + " | ".join(cols) + " |\n|" + "---|" * len(cols) + "\n" + "".join(
         "| " + " | ".join(r[c] if isinstance(r, dict) else r[i] for i, c in enumerate(cols)) + " |\n" for r in rs)
     ch = []
     if declared and p == "K1b.7c" and has("K1b.7a") and has("K1b.7c"):
-        ch = [["C-7c-01", "XD-7a-01", "HDP-R001", "relations", '`{"type": "depends-on", "target": "HDP-R340"}`'],
+        ch = [["C-7c-01", "XD-7a-01", "HDP-R001", "relations", '`{"type": "depends-on", "target": "HDP-R600"}`'],
               ["C-7c-02", "XD-7a-01", "HDP-R001", "patterns", '`"dependent-decisions"`']]
     rec_sec = "\n## Source-wide reconciliation\n\nsynthetic\n" if p == PARTS[-1] else ""
     return (f"# {p} (synthetic)\n\n## Cross-part dependencies\n\n{tab(XD_COLS, rows)}\n"
@@ -1737,12 +1781,12 @@ def part_controls():
         {"after": [text_edit(T, "| K1b.7a | 1–382 |", "| K1b.7a | 1–390 |"),
                    text_edit(T, "| K1b.7b | 383–550 |", "| K1b.7b | 391–550 |")]}, err="parts:")
     add("P record-ID blocks out of order", p3, None,
-        {"after": [text_edit(T, "`HDP-R610–HDP-R919`", "`HDP-R300–HDP-R919`")]}, err="parts:")
+        {"after": [text_edit(T, "`HDP-R1400–HDP-R2299`", "`HDP-R300–HDP-R2299`")]}, err="parts:")
     add("P accepted part without a region SHA-256", p3, None,
         {"after": [lambda dst: _blank_digest(dst, "K1b.7b")]}, err="parts:")
     # cumulative file
     add("P records beyond the authorized boundary (record in queued K1b.7e)", p3, None,
-        {"after": [hdp_edit(lambda d: d["requirements"].append(dict(rec(d, "HDP-R001"), id="HDP-R920",
+        {"after": [hdp_edit(lambda d: d["requirements"].append(dict(rec(d, "HDP-R001"), id="HDP-R2300",
                                                                          source={"lines": [1500, 1500], "excerpt": "x"})))]},
         err="hdp:")
     add("P record outside its part's ID block", p3, None,
@@ -1758,7 +1802,7 @@ def part_controls():
         {"after": [lambda dst: _blank_digest(dst, "K1b.7a", "0" * 64)]}, err="preserve:")
     add("P undeclared earlier-part addition (relation added to K1b.7a without a change row)", p3, None,
         {"no_declared_change": True,
-         "after": [hdp_edit(lambda d: rec(d, "HDP-R001")["relations"].append({"type": "refines", "target": "HDP-R340"}))]},
+         "after": [hdp_edit(lambda d: rec(d, "HDP-R001")["relations"].append({"type": "refines", "target": "HDP-R600"}))]},
         err="preserve: K1b.7a")
     add("P declared change edits a field other than relations or patterns", p3, None,
         {"after": [text_edit("artifacts/K1b/K1b.7c.md", "| relations |", "| statement |")]}, err="changes:")
@@ -2192,8 +2236,8 @@ def planning_controls():
         ("part prompt range disagrees with the ledger",
          {"after": [text_edit("K1b/prompts/K1b.7b.md", "- **Lines:** 383–550", "- **Lines:** 383–551")]}, "Lines"),
         ("part prompt record block disagrees with the ledger",
-         {"after": [text_edit("K1b/prompts/K1b.7d.md", "- **Record IDs:** `HDP-R610–HDP-R919`",
-                              "- **Record IDs:** `HDP-R611–HDP-R919`")]},
+         {"after": [text_edit("K1b/prompts/K1b.7d.md", "- **Record IDs:** `HDP-R1400–HDP-R2299`",
+                              "- **Record IDs:** `HDP-R1401–HDP-R2299`")]},
          "Record IDs"),
         ("part prompt names the superseded method",
          {"after": [text_edit("K1b/prompts/K1b.7a.md", "- **Method:** PROTOCOL.md r3, `k1-records/3`",
@@ -2490,7 +2534,7 @@ def rename(old, new, refs=()):
 R4_TOK24 = {"tokens": {"PLAN": "reopened", "K1b.7b": "reopened"}}
 CH_HEAD = "Earlier-part changes"
 UP_HEAD = "Later-reference updates"
-C701 = ["C-7c-01", "XD-7a-01", "HDP-R001", "relations", '`{"type": "depends-on", "target": "HDP-R340"}`']
+C701 = ["C-7c-01", "XD-7a-01", "HDP-R001", "relations", '`{"type": "depends-on", "target": "HDP-R600"}`']
 C702 = ["C-7c-02", "XD-7a-01", "HDP-R001", "patterns", '`"dependent-decisions"`']
 
 
@@ -2536,17 +2580,17 @@ def repair4_controls():
     add("F1 earlier repair edits its own region with later parts unchanged", s24, rvs=rv24,
         ex=dict(R4_TOK24, after=[hdp_edit(lambda d: rec(d, "HDP-R231").update(statement="repaired statement"))]),
         nxt="repair K1b.7b", part="K1b.7b", extent=1428)
-    upd = [["U-7b-01", "HDP-R610", "depends-on", "HDP-R231", "HDP-R232"]]
+    upd = [["U-7b-01", "HDP-R1400", "depends-on", "HDP-R231", "HDP-R232"]]
     add("F1 later reference needing revalidation, pending while the repair is open", s24, rvs=rv24,
-        ex=dict(R4_TOK24, after=[rename("HDP-R231", "HDP-R232", [("HDP-R610", "depends-on")]),
+        ex=dict(R4_TOK24, after=[rename("HDP-R231", "HDP-R232", [("HDP-R1400", "depends-on")]),
                                  table_rows("K1b.7b", UP_HEAD, upd)]),
         nxt="repair K1b.7b", part="K1b.7b", extent=1428)
     add("F1 later reference changed without a declared update", s24, rvs=rv24,
-        ex=dict(R4_TOK24, after=[rename("HDP-R231", "HDP-R232", [("HDP-R610", "depends-on")])]),
+        ex=dict(R4_TOK24, after=[rename("HDP-R231", "HDP-R232", [("HDP-R1400", "depends-on")])]),
         err="preserve: K1b.7d (in-review) region SHA-256")
     s_re = parts(3, "in-review")
     rvre = prv(s_re, K1b_7b=["accepted", "reopened", "accepted"])
-    reup = [rename("HDP-R231", "HDP-R232", [("HDP-R610", "depends-on")]), table_rows("K1b.7b", UP_HEAD, upd)]
+    reup = [rename("HDP-R231", "HDP-R232", [("HDP-R1400", "depends-on")]), table_rows("K1b.7b", UP_HEAD, upd)]
     add("F1 later reference update after the repair is re-accepted: affected part not yet revalidated", s_re,
         rvs=rvre, ex={"before_digest": reup, "after": [pre_update_digest("K1b.7d")]},
         err="preserve: K1b.7d is in-review with a reference updated by the accepted repair of ['K1b.7b']")
@@ -2558,15 +2602,15 @@ def repair4_controls():
         rvre, **{"K1b.7d": ["changes-requested"]}), ex={"before_digest": reup}, nxt="review K1b.7d",
         part="K1b.7d", extent=1428)
     add("F1 unauthorized edit of a later condition during an earlier repair", s24, rvs=rv24,
-        ex=dict(R4_TOK24, after=[hdp_edit(lambda d: rec(d, "HDP-R340")["conditions"].append(
+        ex=dict(R4_TOK24, after=[hdp_edit(lambda d: rec(d, "HDP-R600")["conditions"].append(
             {"id": "c9", "text": "x", "role": "indication", "scope": "unspecified", "temporal": False,
              "provenance": "explicit", "source": {"lines": [552, 552], "excerpt": "SECTION 4"}}))]),
         err="preserve: K1b.7c (accepted) region SHA-256")
     add("F1 deletion of a later record during an earlier repair", s24, rvs=rv24,
-        ex=dict(R4_TOK24, after=[hdp_edit(lambda d: d["requirements"].remove(rec(d, "HDP-R611")))]),
+        ex=dict(R4_TOK24, after=[hdp_edit(lambda d: d["requirements"].remove(rec(d, "HDP-R1401")))]),
         err="preserve: K1b.7d (in-review) region SHA-256")
     add("F1 later ID changed during an earlier repair", s24, rvs=rv24,
-        ex=dict(R4_TOK24, after=[rename("HDP-R611", "HDP-R612")]), err="preserve: K1b.7d (in-review) region SHA-256")
+        ex=dict(R4_TOK24, after=[rename("HDP-R1401", "HDP-R1402")]), err="preserve: K1b.7d (in-review) region SHA-256")
     add("F1 later part without a protected baseline during an earlier repair", s24, rvs=rv24,
         ex=dict(R4_TOK24, after=[set_digest("K1b.7c", "—")]), err="parts: K1b.7c is accepted but its ledger row has no region SHA-256")
     add("F1 later part's partial validation does not stand for its acceptance", parts(1, "in-progress"),
@@ -2626,8 +2670,8 @@ def repair4_controls():
         err="xd: XD-7a-01 changes its identity field 'Source lines'")
     add("F2 legitimate resolution of an unknown target (XD-7a-01 recorded by K1b.7c)", s25, nxt="review K1b.7e")
     add("F2 resolution in the opposite direction from the candidate", s25,
-        {"no_declared_change": True, "before_digest": [add_rel("HDP-R340", "HDP-R001")],
-         "after": xd_hook(PARTS[2:], "XD-7a-01", Status="recorded", Origin_record="HDP-R340",
+        {"no_declared_change": True, "before_digest": [add_rel("HDP-R600", "HDP-R001")],
+         "after": xd_hook(PARTS[2:], "XD-7a-01", Status="recorded", Origin_record="HDP-R600",
                           Target_record="HDP-R001", Rationale="resolved: K1b.7c depends on R001",
                           **{"Why not final": "—"})},
         nxt="review K1b.7e")
@@ -2647,33 +2691,33 @@ def repair4_controls():
         {"before_digest": [add_rel("HDP-R001", "HDP-R002")]},
         err="changes: artifacts/K1b/K1b.7c.md C-7c-02: 'dependent-decisions' is already derived on HDP-R001")
     xd7c = {"ID": "XD-7c-01", "From part": "K1b.7c", "Kind": "relation", "Source lines": "552",
-            "Anchor record": "HDP-R341", "Relation": "depends-on", "Evidence": "e", "Status": "recorded",
-            "Origin record": "HDP-R001", "Target record": "HDP-R341", "Rationale": "r", "Gate": "K1b.7c"}
-    c703 = ["C-7c-03", "XD-7c-01", "HDP-R001", "relations", '`{"type": "depends-on", "target": "HDP-R341"}`']
+            "Anchor record": "HDP-R601", "Relation": "depends-on", "Evidence": "e", "Status": "recorded",
+            "Origin record": "HDP-R001", "Target record": "HDP-R601", "Rationale": "r", "Gate": "K1b.7c"}
+    c703 = ["C-7c-03", "XD-7c-01", "HDP-R001", "relations", '`{"type": "depends-on", "target": "HDP-R601"}`']
     add("F3 two new relations producing one derived pattern", s3c,
-        {"before_digest": [add_rel("HDP-R001", "HDP-R341")] + xd_hook(["K1b.7c"], None, add=xd7c)
+        {"before_digest": [add_rel("HDP-R001", "HDP-R601")] + xd_hook(["K1b.7c"], None, add=xd7c)
          + [table_rows("K1b.7c", CH_HEAD, [C701, C702, c703])]},
         nxt="review K1b.7c")
     add("F3 the derived pattern declared twice", s3c,
-        {"before_digest": [add_rel("HDP-R001", "HDP-R341")],
+        {"before_digest": [add_rel("HDP-R001", "HDP-R601")],
          "after": xd_hook(["K1b.7c"], None, add=xd7c) + [table_rows("K1b.7c", CH_HEAD, [
              C701, C702, c703, ["C-7c-04", "XD-7c-01", "HDP-R001", "patterns", '`"dependent-decisions"`']])]},
         err="changes: artifacts/K1b/K1b.7c.md C-7c-04: the same addition is declared twice")
     cn = ["C-7c-01", "XD-7a-01", "HDP-R001", "relations",
-          '`{"type": "depends-on", "target": "HDP-R340", "note": "n"}`']
+          '`{"type": "depends-on", "target": "HDP-R600", "note": "n"}`']
     add("F3 note on the new relation", s3c,
         {"before_digest": [hdp_edit(lambda d: rec(d, "HDP-R001")["relations"][0].update(note="n")),
                            table_rows("K1b.7c", CH_HEAD, [cn, C702])]}, nxt="review K1b.7c")
     add("F3 wrong record", s3c, {"after": [table_rows("K1b.7c", CH_HEAD, [
         ["C-7c-01", "XD-7a-01", "HDP-R002", "relations", C701[4]], C702])]},
         err="changes: artifacts/K1b/K1b.7c.md C-7c-01: HDP-R002 is not an endpoint of XD-7a-01's HDP-R001 depends-on "
-            "HDP-R340")   # repair 5: was "its relation does not belong on HDP-R002" (same rejection, exact reason)
+            "HDP-R600")   # repair 5: was "its relation does not belong on HDP-R002" (same rejection, exact reason)
     add("F3 wrong target", s3c, {"after": [table_rows("K1b.7c", CH_HEAD, [
-        C701[:4] + ['`{"type": "depends-on", "target": "HDP-R341"}`'], C702])]},
+        C701[:4] + ['`{"type": "depends-on", "target": "HDP-R601"}`'], C702])]},
         err="changes: artifacts/K1b/K1b.7c.md C-7c-01: the added relation")
     add("F3 wrong direction (change on the later record)", s3c, {"after": [table_rows("K1b.7c", CH_HEAD, [
-        ["C-7c-01", "XD-7a-01", "HDP-R340", "relations", '`{"type": "depends-on", "target": "HDP-R001"}`'], C702])]},
-        err="changes: artifacts/K1b/K1b.7c.md C-7c-01: HDP-R340 is not a record of an earlier part")
+        ["C-7c-01", "XD-7a-01", "HDP-R600", "relations", '`{"type": "depends-on", "target": "HDP-R001"}`'], C702])]},
+        err="changes: artifacts/K1b/K1b.7c.md C-7c-01: HDP-R600 is not a record of an earlier part")
     for nm, pat, want in (("unrelated derived pattern", "conditional-follow-up",
                            "C-7c-03: the accepted checker does not derive 'conditional-follow-up'"),
                           ("analyst pattern", "repeated-assessment",
@@ -2700,7 +2744,7 @@ def repair4_controls():
     add("F3 wrong declaring part", parts(3, "in-review"), {"after": [
         table_rows("K1b.7c", CH_HEAD, []),
         table_rows("K1b.7d", CH_HEAD, [["C-7d-01"] + C701[1:], ["C-7d-02"] + C702[1:]])]},
-        err="changes: artifacts/K1b/K1b.7d.md C-7d-01: K1b.7d is not the part of XD-7a-01's other endpoint HDP-R340 "
+        err="changes: artifacts/K1b/K1b.7d.md C-7d-01: K1b.7d is not the part of XD-7a-01's other endpoint HDP-R600 "
             "and may not complete it")   # repair 5: was "...XD-7a-01's target" (either endpoint may be the earlier one)
     add("F3 duplicate change ID", s3c, {"after": [table_rows("K1b.7c", CH_HEAD, [C701, C702, C701])]},
         err="changes: artifacts/K1b/K1b.7c.md C-7c-01: duplicate change id")
@@ -2915,9 +2959,9 @@ def e2e_content(repaired):
         ids = {r["id"]: r for r in d["requirements"]}
         if ids.get("HDP-R230", {}).get("relations"):
             ids["HDP-R230"]["relations"][0]["note"] = "optional analyst note"
-        if "HDP-R341" in ids and "HDP-R231" in ids:
-            ids["HDP-R341"]["relations"].append({"type": "depends-on", "target": "HDP-R231"})
-            ids["HDP-R341"]["patterns"].append("dependent-decisions")
+        if "HDP-R601" in ids and "HDP-R231" in ids:
+            ids["HDP-R601"]["relations"].append({"type": "depends-on", "target": "HDP-R231"})
+            ids["HDP-R601"]["patterns"].append("dependent-decisions")
         if repaired and "HDP-R231" in ids:
             ids["HDP-R231"]["id"] = "HDP-R232"
             for r in d["requirements"]:
@@ -2926,15 +2970,15 @@ def e2e_content(repaired):
                         x["target"] = "HDP-R232"
         json.dump(d, open(path, "w", encoding="utf-8"), ensure_ascii=False)
         row = {"ID": "XD-7c-01", "From part": "K1b.7c", "Kind": "relation", "Source lines": "552",
-               "Anchor record": "HDP-R341", "Expected target": "K1b.7b", "Relation": "depends-on", "Evidence": "e",
-               "Status": "recorded", "Origin record": "HDP-R341", "Target record": "HDP-R231", "Rationale": "r",
+               "Anchor record": "HDP-R601", "Expected target": "K1b.7b", "Relation": "depends-on", "Evidence": "e",
+               "Status": "recorded", "Origin record": "HDP-R601", "Target record": "HDP-R231", "Rationale": "r",
                "Gate": "K1b.7c"}
         for p in PARTS[2:]:
-            if os.path.exists(os.path.join(dst, artifact_path(p))) and "HDP-R341" in ids:
+            if os.path.exists(os.path.join(dst, artifact_path(p))) and "HDP-R601" in ids:
                 for h in xd_hook([p], None, add=row):
                     h(dst)
-        if repaired and os.path.exists(os.path.join(dst, artifact_path("K1b.7b"))) and "HDP-R341" in ids:
-            table_rows("K1b.7b", UP_HEAD, [["U-7b-01", "HDP-R341", "depends-on", "HDP-R231", "HDP-R232"]])(dst)
+        if repaired and os.path.exists(os.path.join(dst, artifact_path("K1b.7b"))) and "HDP-R601" in ids:
+            table_rows("K1b.7b", UP_HEAD, [["U-7b-01", "HDP-R601", "depends-on", "HDP-R231", "HDP-R232"]])(dst)
     return content
 
 
@@ -3278,15 +3322,15 @@ def repair5_controls():
         chg(S7b, ("C-7b-02", "XD-7b-01", "HDP-R001", "relations", D("HDP-R230", "alternative-to")))],
         want=["write-on-target"]))
     # ---- R2: exact attribution (P2: C-7c-01 R001 depends-on R340, C-7c-02 dependent-decisions, both XD-7a-01)
-    dep341 = [rel("HDP-R001", "depends-on", "HDP-R341")] + xd_new([S7c], "XD-7c-01", "depends-on", "HDP-R001",
-                                                                   "HDP-R341", "HDP-R341", 552) + [
-        chg(S7c, ("C-7c-03", "XD-7c-01", "HDP-R001", "relations", D("HDP-R341")))]
-    ref341 = [rel("HDP-R001", "refines", "HDP-R341")] + xd_new([S7c], "XD-7c-01", "refines", "HDP-R001",
-                                                                "HDP-R341", "HDP-R341", 552) + [
-        chg(S7c, ("C-7c-03", "XD-7c-01", "HDP-R001", "relations", D("HDP-R341", "refines")))]
-    fol341 = [rel("HDP-R001", "follows", "HDP-R341", "conditional-follow-up")] + xd_new(
-        [S7c], "XD-7c-01", "follows", "HDP-R001", "HDP-R341", "HDP-R341", 552) + [
-        chg(S7c, ("C-7c-03", "XD-7c-01", "HDP-R001", "relations", D("HDP-R341", "follows")))]
+    dep341 = [rel("HDP-R001", "depends-on", "HDP-R601")] + xd_new([S7c], "XD-7c-01", "depends-on", "HDP-R001",
+                                                                   "HDP-R601", "HDP-R601", 552) + [
+        chg(S7c, ("C-7c-03", "XD-7c-01", "HDP-R001", "relations", D("HDP-R601")))]
+    ref341 = [rel("HDP-R001", "refines", "HDP-R601")] + xd_new([S7c], "XD-7c-01", "refines", "HDP-R001",
+                                                                "HDP-R601", "HDP-R601", 552) + [
+        chg(S7c, ("C-7c-03", "XD-7c-01", "HDP-R001", "relations", D("HDP-R601", "refines")))]
+    fol341 = [rel("HDP-R001", "follows", "HDP-R601", "conditional-follow-up")] + xd_new(
+        [S7c], "XD-7c-01", "follows", "HDP-R001", "HDP-R601", "HDP-R601", 552) + [
+        chg(S7c, ("C-7c-03", "XD-7c-01", "HDP-R001", "relations", D("HDP-R601", "follows")))]
     borrow = chg(S7c, fn=lambda rs: [r[:1] + ["XD-7c-01"] + r[2:] if r[0] == "C-7c-02" else r for r in rs])
     reverse_rels = hdp_edit(lambda d: rec(d, "HDP-R001")["relations"].reverse())
     reverse_rows = chg(S7c, fn=lambda rs: rs[::-1])
@@ -3312,9 +3356,9 @@ def repair5_controls():
     add("R2-7 borrowed obligation on the same record (two target relations, XD cells swapped)",
         r5_case(L21, S7b, two + [swap_xd(S7b, "C-7b-01", "C-7b-02")], want=["wrong-obligation"]))
     add("R2-8 borrowed obligation of another record", r5_case(P2, S7c, [
-        rel("HDP-R002", "depends-on", "HDP-R341", "dependent-decisions")] + xd_new(
-        [S7c], "XD-7c-01", "depends-on", "HDP-R002", "HDP-R341", "HDP-R341", 552) + [
-        chg(S7c, ("C-7c-03", "XD-7c-01", "HDP-R002", "relations", D("HDP-R341")),
+        rel("HDP-R002", "depends-on", "HDP-R601", "dependent-decisions")] + xd_new(
+        [S7c], "XD-7c-01", "depends-on", "HDP-R002", "HDP-R601", "HDP-R601", 552) + [
+        chg(S7c, ("C-7c-03", "XD-7c-01", "HDP-R002", "relations", D("HDP-R601")),
             ("C-7c-04", "XD-7c-01", "HDP-R002", "patterns", "dependent-decisions")), borrow], want=["not-endpoint"]))
     add("R2-9 borrowed obligation of another part", r5_case(P2, S7c, [chg(S7c, fn=lambda rs: [
         r[:1] + ["XD-7b-01"] + r[2:] if r[0] == "C-7c-02" else r for r in rs])], want=["wrong-part"]))
@@ -3324,7 +3368,7 @@ def repair5_controls():
         chg(S7c, ("C-7c-03", "XD-7a-01", "HDP-R001", "patterns", "dependent-decisions"))], want=["twice"]))
     add("R2-12 relation with an optional note", r5_case(P2, S7c, [
         hdp_edit(lambda d: rec(d, "HDP-R001")["relations"][0].update(note="optional analyst note")),
-        chg(S7c, fn=lambda rs: [r[:4] + ['`{"type": "depends-on", "target": "HDP-R340", "note": "optional analyst '
+        chg(S7c, fn=lambda rs: [r[:4] + ['`{"type": "depends-on", "target": "HDP-R600", "note": "optional analyst '
                                          'note"}`'] if r[0] == "C-7c-01" else r for r in rs])], digest_eq="K1b.7a"))
     add("R2-13a relation order permuted (valid)", r5_case(P2, S7c, dep341 + [reverse_rels], digest_eq="K1b.7a"))
     add("R2-13b relation order permuted (borrowed)", r5_case(P2, S7c, ref341 + [borrow, reverse_rels],
@@ -3334,8 +3378,8 @@ def repair5_controls():
                                                                 want=["wrong-obligation"]))
     add("R2-15 two participation relations on one earlier target, correct obligations",
         r5_case(L21, S7b, two, digest_eq="K1b.7a"))
-    comb = [rel("HDP-R341", "alternative-to", "HDP-R001", ALT[1]), pat_on("HDP-R001", ALT[1])] + xd_new(
-        [S7c], "XD-7c-01", "alternative-to", "HDP-R341", "HDP-R001", "HDP-R341", 552) + [
+    comb = [rel("HDP-R601", "alternative-to", "HDP-R001", ALT[1]), pat_on("HDP-R001", ALT[1])] + xd_new(
+        [S7c], "XD-7c-01", "alternative-to", "HDP-R601", "HDP-R001", "HDP-R601", 552) + [
         chg(S7c, ("C-7c-03", "XD-7c-01", "HDP-R001", "patterns", ALT[1]))]
     add("R2-16 combined: R001 target of one relation and origin of another", r5_case(P2, S7c, comb,
                                                                                      digest_eq="K1b.7a"))
@@ -3365,7 +3409,7 @@ def repair5_controls():
     rv24 = prv(s24, K1b_7b=["accepted", "reopened"])
     add("O1-9 invalid later-reference update: digest withheld", o1_case(
         s24, ["--digest", S7b], "ERROR: updates:", [table_rows(S7b, UP_HEAD, [
-            ["U-7b-01", "HDP-R610", "depends-on", "HDP-R231", "HDP-R231"]])], rvs=rv24, ex=R4_TOK24))
+            ["U-7b-01", "HDP-R1400", "depends-on", "HDP-R231", "HDP-R231"]])], rvs=rv24, ex=R4_TOK24))
     add("O1-10 earlier repair with later content retained", o1_case(s24, ["--digest", S7b], rvs=rv24, ex=R4_TOK24))
     s0 = parts(0, "in-progress")
     add("O1-11 initial submission before its first ledger digest", o1_case(
@@ -3393,17 +3437,17 @@ def e2e5_content(borrow=False, redundant=False):
             ids["HDP-R001"]["patterns"].append(ALT[1])
             hooks += xd_hook(present[1:], "XD-7b-01", Relation="alternative-to")
             hooks.append(chg("K1b.7b", ("C-7b-01", "XD-7b-01", "HDP-R001", "patterns", ALT[1])))
-        if "HDP-R341" in ids:
-            ids["HDP-R341"].update(relations=[D("HDP-R001", "conflicts-with")], patterns=[CONF[1]])
+        if "HDP-R601" in ids:
+            ids["HDP-R601"].update(relations=[D("HDP-R001", "conflicts-with")], patterns=[CONF[1]])
             ids["HDP-R001"]["patterns"].append(CONF[1])
-            hooks += xd_new(present[2:], "XD-7c-01", "conflicts-with", "HDP-R341", "HDP-R001", "HDP-R341", 552)
+            hooks += xd_new(present[2:], "XD-7c-01", "conflicts-with", "HDP-R601", "HDP-R001", "HDP-R601", 552)
             hooks.append(chg("K1b.7c", ("C-7c-03", "XD-7c-01", "HDP-R001", "patterns", CONF[1])))
             if borrow:
                 hooks.append(swap_xd("K1b.7c", "C-7c-02", "C-7c-03"))
-        if "HDP-R610" in ids:
-            ids["HDP-R610"]["relations"].append(D("HDP-R001", "alternative-to"))
-            ids["HDP-R610"]["patterns"].append(ALT[1])
-            hooks += xd_new(present[3:], "XD-7d-02", "alternative-to", "HDP-R610", "HDP-R001", "HDP-R610", 984)
+        if "HDP-R1400" in ids:
+            ids["HDP-R1400"]["relations"].append(D("HDP-R001", "alternative-to"))
+            ids["HDP-R1400"]["patterns"].append(ALT[1])
+            hooks += xd_new(present[3:], "XD-7d-02", "alternative-to", "HDP-R1400", "HDP-R001", "HDP-R1400", 984)
             if redundant:
                 hooks.append(chg("K1b.7d", ("C-7d-01", "XD-7d-02", "HDP-R001", "patterns", ALT[1])))
         json.dump(d, open(path, "w", encoding="utf-8"), ensure_ascii=False)
@@ -3580,6 +3624,266 @@ def repair7_controls():
     return C
 
 
+# ---------- PLAN repair 8 (D-K1b-4 items 6-7): widened record, group and change IDs (K1b/repair8/EXPECTATIONS.md) ----------
+
+R8_BIG = "1" + "0" * 5000                       # a 5,001-digit canonical suffix
+R8_REC_OK = ["001", "009", "010", "099", "100", "229", "230", "599", "600", "999", "1000", "1100", "1399", "1400",
+             "2299", "2300", "2599", "2600", "10000", R8_BIG]
+R8_REC_BAD = ["HDP-R000", "HDP-R00", "HDP-R0", "HDP-R1", "HDP-R01", "HDP-R99", "HDP-R0001", "HDP-R0100", "HDP-R0999",
+              "HDP-R01000", "HDP-R-1", "HDP-R+100", "HDP-R1e3", "HDP-R100.0", "HDP-R1_000", "HDP-R100a", " HDP-R100",
+              "HDP-R100 ", "HDP-R100\n", "HDP-R\u0661\u0662\u0663", "HDP-R\uff11\uff12\uff13", "HDP-R\u0967\u0966\u0966",
+              "HDP-R1\u06600", "HDP-R10\uff10", "hdp-R100", "HDP-r100", "HPD-R100", "HDP-R", "HDP-RR100",
+              "HDP-R0" + R8_BIG]
+R8_GRP_OK = ["01", "09", "10", "99", "100", "999", "1000", R8_BIG]
+R8_GRP_BAD = ["HDP-G00", "HDP-G0", "HDP-G1", "HDP-G001", "HDP-G010", "HDP-G099", "HDP-G0100", "HDP-G\u0661\u0660",
+              "HDP-G1\u0660", "HDP-g10", "HDP-G-1"]
+R8_CHG_OK = ["01", "09", "10", "99", "100", "999", "1000", R8_BIG]
+R8_CHG_BAD = ["C-7c-00", "C-7c-0", "C-7c-1", "C-7c-001", "C-7c-010", "C-7c-0100", "C-7c-\u0661\u0660\u0660",
+              "C-7c-1\u06600", "C-7C-100", "c-7c-100", "C-7c-+100", "C-7c-100a", " C-7c-100", "C-7c-100 ", "C-7d-100"]
+R8_OWNER = [("229", "K1b.7a"), ("230", "K1b.7b"), ("599", "K1b.7b"), ("600", "K1b.7c"), ("999", "K1b.7c"),
+            ("1000", "K1b.7c"), ("1100", "K1b.7c"), ("1229", "K1b.7c"), ("1399", "K1b.7c"), ("2001", "K1b.7d"), ("1400", "K1b.7d"), ("2299", "K1b.7d"),
+            ("2300", "K1b.7e"), ("2599", "K1b.7e"), ("2600", None), ("10000", None), (R8_BIG, None), ("0999", None),
+            ("0600", None), ("000", None), ("\u0661\u0662\u0663", None)]
+R8_TABLE = [("K1b.7a", "1–382", "`HDP-R001–HDP-R229`"), ("K1b.7b", "383–550", "`HDP-R230–HDP-R599`"),
+            ("K1b.7c", "551–983", "`HDP-R600–HDP-R1399`"), ("K1b.7d", "984–1428", "`HDP-R1400–HDP-R2299`"),
+            ("K1b.7e", "1429–1678", "`HDP-R2300–HDP-R2599`")]
+R8_DIGEST_7A = "db3a7cae61552c7985c3bc1989be86fa24b9d6aff673d1f18c76c13814a57f0e"
+
+
+def r8_label(x):
+    x = x.replace(R8_BIG, "1(5000 zeros)")
+    return ascii(x)[1:-1] if not x.isascii() or x != x.strip() or "\n" in x else x
+
+
+def repair8_units():
+    """(name, fn) unit controls on the repaired grammar, ordering and ownership (EXPECTATIONS.md A-C)."""
+    U = []
+    rec_ok = lambda x: bool(re.fullmatch(rf"HDP-R{REC_NUM}", x)) and rec_key(x, "HDP") is not None
+    for d in R8_REC_OK:
+        U.append((f"unit record accepts HDP-R{r8_label(d)}", lambda d=d: (rec_ok("HDP-R" + d), "")))
+    for x in R8_REC_BAD:
+        U.append((f"unit record rejects {r8_label(x)}", lambda x=x: (not rec_ok(x) and rec_key(x, "HDP") is None, "")))
+    grp_ok = lambda x: bool(re.fullmatch(rf"HDP-G{GRP_NUM}", x))
+    for d in R8_GRP_OK:
+        U.append((f"unit group accepts HDP-G{r8_label(d)}", lambda d=d: (grp_ok("HDP-G" + d), "")))
+    for x in R8_GRP_BAD:
+        U.append((f"unit group rejects {r8_label(x)}", lambda x=x: (not grp_ok(x), "")))
+    chg_ok = lambda x: bool(re.fullmatch(rf"C-7c-{CHG_NUM}", x))
+    for d in R8_CHG_OK:
+        U.append((f"unit change accepts C-7c-{r8_label(d)}", lambda d=d: (chg_ok("C-7c-" + d), "")))
+    for x in R8_CHG_BAD:
+        U.append((f"unit change rejects {r8_label(x)}", lambda x=x: (not chg_ok(x), "")))
+
+    def order():
+        want = [f"HDP-R{d}" for d in R8_REC_OK]
+        rng, bad = random.Random(8), []
+        for _ in range(10):
+            got = want[:]
+            rng.shuffle(got)
+            got.sort(key=rec_key)
+            if got != want:
+                bad.append([r8_label(x) for x in got[:4]])
+        g = sorted(["HDP-G1000", "HDP-G99", "HDP-G10", "HDP-G999", "HDP-G100", "HDP-G09"],
+                   key=lambda x: id_key(x.split("-G")[1]))
+        c = sorted(["C-7c-1000", "C-7c-99", "C-7c-10", "C-7c-999", "C-7c-100", "C-7c-09"],
+                   key=lambda x: id_key(x.split("-", 2)[2]))
+        ok = not bad and g == ["HDP-G09", "HDP-G10", "HDP-G99", "HDP-G100", "HDP-G999", "HDP-G1000"] and \
+            c == ["C-7c-09", "C-7c-10", "C-7c-99", "C-7c-100", "C-7c-999", "C-7c-1000"]
+        return ok, "" if ok else f"orders {bad[:1]} {g} {c}"
+    U.append(("unit order across widths (10 seeded shuffles; groups; change IDs)", order))
+
+    led = lambda: parts_ledger(read(PACK, "K1b", "TRACKER.md"))[0]
+    for d, want in R8_OWNER:
+        U.append((f"unit owner HDP-R{r8_label(d)} -> {want}", lambda d=d, want=want: (
+            lambda got: (got == want, f"got {got}"))(part_of_id(led(), "HDP-R" + d))))
+
+    def limit():
+        old = sys.get_int_max_str_digits() if hasattr(sys, "get_int_max_str_digits") else None
+        try:
+            if old is not None:
+                sys.set_int_max_str_digits(640)
+            a, b = "HDP-R" + R8_BIG, "HDP-R" + R8_BIG[:-1] + "1"
+            got = (part_of_id(led(), a), rec_key(a) < rec_key(b), in_block((rec_key(a), rec_key(b)), b))
+        except ValueError as e:
+            return False, f"ValueError (an int() conversion hit the digit limit): {str(e)[:80]}"
+        finally:
+            if old is not None:
+                sys.set_int_max_str_digits(old)
+        return got == (None, True, True), f"got {got}"
+    U.append(("unit int-limit: 5,001-digit ownership and order under int_max_str_digits 640", limit))
+    for cell, want in (("`HDP-R600–HDP-R1399`", ((3, "600"), (4, "1399"))), ("`HDP-R2300-HDP-R2599`",
+                       ((4, "2300"), (4, "2599"))), ("`HDP-R001–HDP-R229`", ((3, "001"), (3, "229")))):
+        U.append((f"unit block parses {cell}", lambda cell=cell, want=want: (
+            lambda got: (got == want, f"got {got}"))(id_block(cell))))
+    for cell in ("`HDP-R0600–HDP-R1399`", "`HDP-R600–HDP-R01399`", "`HDP-R000–HDP-R229`",
+                 "`HDP-R\uff16\uff10\uff10–HDP-R1399`", "`HDP-R600–HDP-R1\u0663\u0669\u0669`", "`HDP-R600`",
+                 "`HDP-R600–`"):
+        U.append((f"unit block rejects {r8_label(cell)}", lambda cell=cell: (id_block(cell) is None, "")))
+
+    def real_table():
+        L = led()
+        got = [(p, L[p]["raw"][1], L[p]["raw"][2]) for p in PARTS]
+        ok = got == R8_TABLE and L["K1b.7a"]["digest"] == R8_DIGEST_7A
+        return ok, "" if ok else f"ledger {got} digest {L['K1b.7a']['digest'][:12]}"
+    U.append(("C01 real ledger is the approved allocation; K1b.7a digest cell unchanged", real_table))
+    U.append(("C02 --digest K1b.7a on the real pack is unchanged", lambda: (
+        lambda g: (g == R8_DIGEST_7A, g))(digest_value(PACK, "K1b.7a"))))
+    return U
+
+
+def repair8_scope():
+    """(name, d, want) scope controls for the narrowed planning ledger rule (EXPECTATIONS.md F)."""
+    hdp = "artifacts/K1/records/hypertensive-disorders-pregnancy-care-pathway.json"
+    rp = {AGG: hdp, **{q: hdp for q in PARTS}}
+    row = {p: [p, ln, blk, R8_DIGEST_7A if p == "K1b.7a" else "—"] for p, ln, blk in R8_TABLE}
+
+    def D(item, rows, moved=None):
+        return {"item": item, "changed": ["K1b/TRACKER.md", "K1b/check-batches.py", "artifacts/K1b/PLAN.md"],
+                "present": {"artifacts/K1b/PLAN.md"}, "rows": [item] if moved is None else moved, "top": [],
+                "lock": False, "inventory": False, "recpath": rp, "state": "in-review", "blocked": False,
+                "ledger": list(rows), "struct": [], "ledger_rows": dict(rows)}
+    ok4 = {p: ([p, row[p][1], blk_old, "—"], row[p]) for p, blk_old in (
+        ("K1b.7b", "`HDP-R230–HDP-R339`"), ("K1b.7c", "`HDP-R340–HDP-R609`"), ("K1b.7d", "`HDP-R610–HDP-R919`"),
+        ("K1b.7e", "`HDP-R920–HDP-R999`"))}
+    return [
+        ("planning reallocates the four unexecuted blocks", D("PLAN", ok4), None),
+        ("planning changes the K1b.7a block (row with a region SHA-256)",
+         D("PLAN", {"K1b.7a": (row["K1b.7a"], ["K1b.7a", "1–382", "`HDP-R001–HDP-R199`", R8_DIGEST_7A])}),
+         "scope: PLAN (planning) changes the K1b.7 parts ledger row of K1b.7a, which carries a region SHA-256"),
+        ("planning changes the K1b.7a digest cell",
+         D("PLAN", {"K1b.7a": (row["K1b.7a"], ["K1b.7a", "1–382", "`HDP-R001–HDP-R229`", "0" * 64])}),
+         "which carries a region SHA-256"),
+        ("planning changes a part's source lines (K1b.7c Lines cell)",
+         D("PLAN", {"K1b.7c": (row["K1b.7c"], ["K1b.7c", "551–990", row["K1b.7c"][2], "—"])}),
+         "scope: PLAN (planning) changes the source lines of K1b.7c in the K1b.7 parts ledger"),
+        ("planning changes another batch row's state while reallocating", D("PLAN", ok4, moved=["PLAN", "K1b.7b"]),
+         "scope: PLAN (planning) changes batch tracker row K1b.7b"),
+        ("extraction part K1b.7b changes K1b.7c's block",
+         D("K1b.7b", {"K1b.7c": (row["K1b.7c"], row["K1b.7c"][:2] + ["`HDP-R600–HDP-R1499`", "—"])}),
+         "scope: K1b.7b (extraction) changes the K1b.7 parts ledger row of K1b.7c"),
+    ]
+
+
+def repair8_controls():
+    """(name, fn) pack controls on synthetic fixture packs (EXPECTATIONS.md D). Fixture parts start at their block's
+    first ID: R001, R230, R600, R1400, R2300."""
+    C = []
+    T = "K1b/TRACKER.md"
+    s21, s3c, s25 = parts(1, "in-review"), parts(2, "in-review"), parts(4, "in-review")
+    s24 = parts(3, "in-review", K1b_7b="changes-requested")
+    rv24 = prv(s24, K1b_7b=["accepted", "reopened"])
+    nxt = {id(s21): "review K1b.7b", id(s3c): "review K1b.7c", id(s25): "review K1b.7e"}
+
+    def pack(name, st, ex, judge, rvs=None):
+        def fn():
+            return in_fixture_with(st, rvs if rvs is not None else prv(st), dict(AGG_EX, **ex),
+                                   lambda dst: judge(check(dst), load(dst), dst))
+        C.append((name, fn))
+
+    def ok_next(st, part=None, extent=None):
+        def judge(errs, v, dst):
+            good, det = valid(errs, v, nxt[id(st)])
+            if good and part:
+                g2, d2 = partial_ok(part, extent)(dst)
+                good, det = g2, f"{det}; {d2}"
+            return good, det
+        return judge
+
+    def err(want, absent=None):
+        def judge(errs, v, dst):
+            good, det = expect(errs, want)
+            if good and absent and any(absent in e for e in errs):
+                return False, f"unexpected '{absent}' in {[e for e in errs if absent in e][:1]}"
+            return good, det
+        return judge
+    rn = rename
+    # ---- P: positive boundaries
+    pack("P01 K1b.7b record at its block end R599", s21, {"before_digest": [rn("HDP-R231", "HDP-R599")]}, ok_next(s21))
+    pack("P02 K1b.7c record R1000", s3c, {"before_digest": [rn("HDP-R601", "HDP-R1000")]}, ok_next(s3c))
+    pack("P03 K1b.7c record R1100", s3c, {"before_digest": [rn("HDP-R601", "HDP-R1100")]}, ok_next(s3c))
+    pack("P04 K1b.7c record at its block end R1399", s3c, {"before_digest": [rn("HDP-R601", "HDP-R1399")]},
+         ok_next(s3c))
+    pack("P05 K1b.7c record R999 before the width change", s3c, {"before_digest": [rn("HDP-R601", "HDP-R999")]},
+         ok_next(s3c))
+    pack("P06 K1b.7d record at its block end R2299", s25, {"before_digest": [rn("HDP-R1401", "HDP-R2299")]},
+         ok_next(s25))
+    pack("P07 K1b.7e record at its block end R2599", s25, {"before_digest": [rn("HDP-R2301", "HDP-R2599")]},
+         ok_next(s25))
+    pack("P08 mixed widths across all five parts (R1100, R2000, R2599)", s25, {"before_digest": [
+        rn("HDP-R601", "HDP-R1100"), rn("HDP-R1401", "HDP-R2000"), rn("HDP-R2301", "HDP-R2599")]}, ok_next(s25))
+    pack("P09 --partial K1b.7c with records R600 and R1399", s3c, {"before_digest": [rn("HDP-R601", "HDP-R1399")]},
+         ok_next(s3c, "K1b.7c", 983))
+
+    def widen_origin(d):
+        rec(d, "HDP-R1400")["id"], rec(d, "HDP-R1401")["id"] = "HDP-R1999", "HDP-R2000"
+    pack("P10 cross-part join with a widened origin (XD-7d-01 R1999 depends-on R231)", s25,
+         {"before_digest": [hdp_edit(widen_origin)],
+          "after": xd_hook(PARTS[3:], "XD-7d-01", Anchor_record="HDP-R1999", Origin_record="HDP-R1999")}, ok_next(s25))
+
+    def groups(pairs):
+        def fn(d):
+            for gid, members in pairs:
+                d["groups"].append({"id": gid, "shared": []})
+                for m in members:
+                    rec(d, m)["group"] = gid
+        return hdp_edit(fn)
+    pack("P11 groups G99 (K1b.7b) and G100 (K1b.7c)", s3c, {"before_digest": [groups(
+        [("HDP-G99", ["HDP-R230", "HDP-R231"]), ("HDP-G100", ["HDP-R600", "HDP-R601"])])]}, ok_next(s3c))
+    pack("P11b groups G999 (K1b.7b) and G1000 (K1b.7c)", s3c, {"before_digest": [groups(
+        [("HDP-G999", ["HDP-R230", "HDP-R231"]), ("HDP-G1000", ["HDP-R600", "HDP-R601"])])]}, ok_next(s3c))
+    ids = lambda a, b: [table_rows("K1b.7c", CH_HEAD, [[a] + C701[1:], [b] + C702[1:]])]
+    for a, b in (("C-7c-100", "C-7c-101"), ("C-7c-99", "C-7c-100"), ("C-7c-1000", "C-7c-1001"),
+                 ("C-7c-09", "C-7c-10")):
+        pack(f"P12 earlier-part changes {a} and {b}", s3c, {"after": ids(a, b)}, ok_next(s3c))
+    upd = lambda old: [rename("HDP-R231", "HDP-R599", [("HDP-R1400", "depends-on")]),
+                       table_rows("K1b.7b", UP_HEAD, [["U-7b-01", "HDP-R1400", "depends-on", old, "HDP-R599"]])]
+    pack("P13 later-reference update: K1b.7b retires R231 as R599 (block end), R1400 follows", s24,
+         dict(R4_TOK24, after=upd("HDP-R231")), lambda e, v, d: valid(e, v, "repair K1b.7b"), rvs=rv24)
+    # ---- N: negatives
+    for tag, st, old, new, p in (("N01", s3c, "HDP-R601", "HDP-R1400", "K1b.7c"),
+                                 ("N02", s25, "HDP-R2301", "HDP-R2600", "K1b.7e"),
+                                 ("N03", s21, "HDP-R231", "HDP-R600", "K1b.7b"),
+                                 ("N04", s3c, "HDP-R601", "HDP-R599", "K1b.7c")):
+        pack(f"{tag} {p} record {new} outside its block", st, {"before_digest": [rn(old, new)]},
+             err(f"hdp: {new} lies in {p} but outside its record block"))
+    for bad in ("HDP-R0601", "HDP-R01399", "HDP-R000", "HDP-R\u0661\u0664\u0660\u0661"):
+        pack(f"N05 K1b.7c record id {r8_label(bad)} is not canonical", s3c, {"before_digest": [rn("HDP-R601", bad)]},
+             err(f"identity: record id {bad!r} does not use the pinned prefix HDP", absent="outside its record block"))
+    for bad in ("HDP-G0100", "HDP-G00", "HDP-G\u0661\u0660\u0660"):
+        pack(f"N06 group id {r8_label(bad)} is not canonical", s3c,
+             {"before_digest": [groups([(bad, ["HDP-R600", "HDP-R601"])])]}, err("identity: group id"))
+    for bad in ("C-7c-00", "C-7c-0100", "C-7c-\u0661\u0660\u0660", "C-7d-100"):
+        pack(f"N07 change id {r8_label(bad)} declared by K1b.7c", s3c, {"after": ids(bad, "C-7c-101")},
+             err(f"changes: artifacts/K1b/K1b.7c.md {bad}: change id is not"))
+    pack("N08 duplicate change id C-7c-100", s3c, {"after": ids("C-7c-100", "C-7c-100")},
+         err("changes: artifacts/K1b/K1b.7c.md C-7c-100: duplicate change id"))
+    pack("N09 update retiring HDP-R1231 (K1b.7c's block) in K1b.7b's table", s24,
+         dict(R4_TOK24, after=upd("HDP-R1231")),
+         err("updates: artifacts/K1b/K1b.7b.md U-7b-01: the old target is not an ID of K1b.7b's block"), rvs=rv24)
+    pack("N10 recorded XD row naming an absent HDP-R1999", s21,
+         {"after": xd_hook(["K1b.7b"], "XD-7b-01", Origin_record="HDP-R1999")},
+         err("xd: XD-7b-01 is recorded but HDP-R1999 is not a record in the file"))
+    pack("N11 accepted K1b.7a record R002 renamed R1002", s21, {"after": [rn("HDP-R002", "HDP-R1002")]},
+         lambda e, v, d: (lambda a, b: (a[0] and b[0], f"{a[1]}; {b[1]}"))(
+             expect(e, "preserve: K1b.7a"), expect(e, "hdp: HDP-R1002 lies in K1b.7a but outside its record block")))
+    for p, old, new in (("K1b.7c", "`HDP-R600–HDP-R1399`", "`HDP-R599–HDP-R1399`"),
+                        ("K1b.7d", "`HDP-R1400–HDP-R2299`", "`HDP-R300–HDP-R2299`"),
+                        ("K1b.7c", "`HDP-R600–HDP-R1399`", "`HDP-R1399–HDP-R600`"),
+                        ("K1b.7c", "`HDP-R600–HDP-R1399`", "`HDP-R0600–HDP-R1399`"),
+                        ("K1b.7c", "`HDP-R600–HDP-R1399`", "`HDP-R600–HDP-R01399`"),
+                        ("K1b.7a", "`HDP-R001–HDP-R229`", "`HDP-R000–HDP-R229`"),
+                        ("K1b.7d", "`HDP-R1400–HDP-R2299`", "`HDP-R1400–HDP-R2\u0662\u0669\u0669`"),
+                        ("K1b.7e", "`HDP-R2300–HDP-R2599`", "`XXX-R2300–XXX-R2599`")):
+        pack(f"N12 ledger block {p} {r8_label(new.replace('–', '..'))}", s3c, {"after": [text_edit(T, old, new)]},
+             err(f"parts: {p} record block"))
+    pack("N12b gap before K1b.7e (R2400-R2599) stays accepted, as before repair 8", s25,
+         {"after": [text_edit(T, "`HDP-R2300–HDP-R2599`", "`HDP-R2400–HDP-R2599`"),
+                    text_edit("K1b/prompts/K1b.7e.md", "- **Record IDs:** `HDP-R2300–HDP-R2599`",
+                              "- **Record IDs:** `HDP-R2400–HDP-R2599`")],
+          "before_digest": [rn("HDP-R2300", "HDP-R2400"), rn("HDP-R2301", "HDP-R2401")]}, ok_next(s25))
+    return C
+
+
 def run_control(name, fn):
     try:
         ok, detail = fn()
@@ -3657,6 +3961,14 @@ def _self_test():
     ok &= e2e5_run()    # steps depend on earlier steps' recorded digests: filter with 'repair5 E2E' to run them all
     # PLAN repair 7 (D-K1b-3): canonical cross-part ledger IDs, artifacts/K1b/PLAN.md X3-X5
     ok &= run_repair4(repair7_controls(), "repair7")
+    # PLAN repair 8 (D-K1b-4 items 6-7): K1b/repair8/EXPECTATIONS.md A-F
+    for name, fn in repair8_units():
+        ok &= run_control(f"repair8 {name}", fn)
+    for name, d, want in repair8_scope():
+        ok &= run_control(f"repair8 scope {name}", lambda d=d, want=want:
+                          (lambda e: (not e, e[:2] or "") if want is None else expect(e, want))(scope_errors(d)))
+    for name, fn in repair8_controls():
+        ok &= run_control(f"repair8 {name}", fn)
     print("self-test:", "all controls passed" if ok else "FAILED")
     return ok
 

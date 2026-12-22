@@ -8,7 +8,7 @@ Follow [K1b/EXECUTE.md](../EXECUTE.md) (including §9, the K1b.7 parts) and Comp
 - **Source:** `hypertensive-disorders-pregnancy-care-pathway.txt`
 - **SHA-256:** `43c31b56a4eaddd99e98852d9f7c78a99425ef8e8ad7c405d3ccfff87fdd807e`
 - **Lines:** 383–550
-- **Record IDs:** `HDP-R230–HDP-R339`
+- **Record IDs:** `HDP-R230–HDP-R599`
 - **Prefix:** `HDP`
 - **Records:** `artifacts/K1/records/hypertensive-disorders-pregnancy-care-pathway.json`
 - **Artifact:** `artifacts/K1b/K1b.7b.md`
@@ -32,7 +32,7 @@ The source above (read lines 383–550 in full; read other lines of the same sou
 
 ## Authorized outputs
 
-1. The cumulative records file: append this part's coverage, groups and records after the earlier parts', IDs from `HDP-R230–HDP-R339`, group IDs continuing sequentially. Earlier parts' content changes only by the declared additions of README §8.1.3, each bound to one exact obligation; during a repair of this part, later parts' content changes only by declared later-reference updates (§8.1.7).
+1. The cumulative records file: append this part's coverage, groups and records after the earlier parts', IDs from `HDP-R230–HDP-R599`, group IDs continuing sequentially. Earlier parts' content changes only by the declared additions of README §8.1.3, each bound to one exact obligation; during a repair of this part, later parts' content changes only by declared later-reference updates (§8.1.7).
 2. `artifacts/K1b/K1b.7b.md` from the [template](../ARTIFACT-TEMPLATE.md), including the part sections (§P1–§P5).
 3. This part's row and dated log entries in the [batch tracker](../TRACKER.md), and this part's `Region SHA-256` in the K1b.7 parts ledger.
 4. A `D-K1b-n` row only if genuinely required (EXECUTE §7).
@@ -126,8 +126,8 @@ Only the outputs above (`--scope K1b.7b`). Never change:
 ## Stop conditions
 
 EXECUTE §7, plus README §8.1.3:
-- an overflow of `HDP-R230–HDP-R339` stops with a planning blocker;
-- a need for `HDP-G100` stops with a method-limitation blocker.
+- an overflow of `HDP-R230–HDP-R599` stops with a planning blocker;
+- record and group IDs are canonical (README §8.1.3 *Identifiers and capacity*): `HDP-G100` and IDs beyond `HDP-R999` are valid, not a stop condition. A verifier compares IDs by digit count and then digits, never by a fixed-width slice.
 
 A defect in an earlier part that prevents faithful extraction follows README §8.1.4 case 7. No placeholder records, fake coverage or private semantics.
 

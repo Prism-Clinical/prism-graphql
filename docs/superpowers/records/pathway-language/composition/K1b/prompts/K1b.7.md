@@ -25,10 +25,10 @@ Batch of parent slice [K1b](../../prompts/K1b.md) ([batch pack](../README.md)). 
 | Part | Lines | Record IDs | Prompt |
 |---|---|---|---|
 | K1b.7a | 1–382 | `HDP-R001`–`HDP-R229` | [K1b.7a](K1b.7a.md) |
-| K1b.7b | 383–550 | `HDP-R230`–`HDP-R339` | [K1b.7b](K1b.7b.md) |
-| K1b.7c | 551–983 | `HDP-R340`–`HDP-R609` | [K1b.7c](K1b.7c.md) |
-| K1b.7d | 984–1428 | `HDP-R610`–`HDP-R919` | [K1b.7d](K1b.7d.md) |
-| K1b.7e | 1429–1678 | `HDP-R920`–`HDP-R999` | [K1b.7e](K1b.7e.md) |
+| K1b.7b | 383–550 | `HDP-R230`–`HDP-R599` | [K1b.7b](K1b.7b.md) |
+| K1b.7c | 551–983 | `HDP-R600`–`HDP-R1399` | [K1b.7c](K1b.7c.md) |
+| K1b.7d | 984–1428 | `HDP-R1400`–`HDP-R2299` | [K1b.7d](K1b.7d.md) |
+| K1b.7e | 1429–1678 | `HDP-R2300`–`HDP-R2599` | [K1b.7e](K1b.7e.md) |
 
 The [K1b.7 parts](../TRACKER.md#k1b7-parts) ledger is authoritative. There is one cumulative records file, a cross-part dependency ledger carried in every part artifact, and acceptance digests (document identity plus region, with exactly authorized earlier-part additions removed) that preserve each part's accepted content (README §8.1.3–§8.1.5).
 

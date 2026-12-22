@@ -1,0 +1,45 @@
+corpus Chronic_Hypertension_Pregnancy_Care_Pathway.txt: match
+corpus GBS-Pregnancy-Care-Plan.docx.txt: match
+corpus GERD-Pregnancy-Care-Pathway.txt: match
+corpus UTI_Pregnancy_Care_Pathway.txt: match
+corpus gestational-diabetes-care-plan.txt: match
+corpus hypertensive-disorders-pregnancy-care-pathway.txt: match
+corpus hyperthyroidism-pregnancy-structured.txt: match
+corpus pregnancy-prior-uterine-surgery-care-pathway.txt: match
+corpus temporal-logic-in-prism-node-pathway.txt: match
+corpus time-acuity-reading-of-data.txt: match
+corpus hashes: 10/10 match the manifest
+pin artifacts/K1/PROTOCOL.md: match
+pin artifacts/K1/records.schema.md: match
+pin artifacts/K1/check-records.py: match
+pin artifacts/K1/corpus-classification.json: match
+pin artifacts/K1/records/GBS-Pregnancy-Care-Plan.json: match
+check-records Chronic_Hypertension_Pregnancy_Care_Pathway.json: exit 0; RESULT: pass (0 problems)
+check-records GBS-Pregnancy-Care-Plan.json: exit 0; RESULT: pass (0 problems)
+check-records GERD-Pregnancy-Care-Pathway.json: exit 0; RESULT: pass (0 problems)
+check-records UTI_Pregnancy_Care_Pathway.json: exit 0; RESULT: pass (0 problems)
+check-records gestational-diabetes-care-plan.json: exit 0; RESULT: pass (0 problems)
+check-records hypertensive-disorders-pregnancy-care-pathway.json: exit 1; RESULT: fail (1 problems)
+check-records hyperthyroidism-pregnancy-structured.json: exit 0; RESULT: pass (0 problems)
+check-records pregnancy-prior-uterine-surgery-care-pathway.json: exit 0; RESULT: pass (0 problems)
+check-records --self-test: exit 0; self-test: 198/198 controls behaved as intended
+K1a id-controls: exit 0; id-controls: 140/140 controls as expected
+--- check-batches (plain): exit 0
+check-batches: 0 error(s)
+--- check-batches --next: exit 0
+continue PLAN (active claim)
+--- check-batches --digest K1b.7a: exit 0
+db3a7cae61552c7985c3bc1989be86fa24b9d6aff673d1f18c76c13814a57f0e
+--- check-batches --partial K1b.7a: exit 1
+partial K1b.7a: extracted extent lines 1-550 of 1678 (accepted checker diagnostics classified; this is not a full K1a checker pass)
+accepted checker: E-COVER hypertensive-disorders-pregnancy-care-pathway.json.coverage: coverage ends at 382, file has 1678 lines
+ERROR: records: accepted checker: E-COVER hypertensive-disorders-pregnancy-care-pathway.json.coverage: coverage ends at 382, file has 1678 lines
+ERROR: records: coverage does not end exactly at line 550, the end of the extracted extent (expected the single E-COVER 'coverage ends at 550, file has 1678 lines')
+partial: 2 error(s)
+--- check-batches --partial K1b.7b: exit 1
+partial K1b.7b: extracted extent lines 1-550 of 1678 (accepted checker diagnostics classified; this is not a full K1a checker pass)
+accepted checker: E-COVER hypertensive-disorders-pregnancy-care-pathway.json.coverage: coverage ends at 382, file has 1678 lines
+ERROR: records: accepted checker: E-COVER hypertensive-disorders-pregnancy-care-pathway.json.coverage: coverage ends at 382, file has 1678 lines
+ERROR: records: coverage does not end exactly at line 550, the end of the extracted extent (expected the single E-COVER 'coverage ends at 550, file has 1678 lines')
+partial: 2 error(s)
+check-pack: exit 0; check-pack: 0 error(s)

@@ -38,10 +38,10 @@ The subdivision of K1b.7 approved by owner decision [D-K1b-2](../DECISIONS.md#4-
 | Part | Lines | Record IDs | Region SHA-256 |
 |---|---|---|---|
 | K1b.7a | 1–382 | `HDP-R001–HDP-R229` | `db3a7cae61552c7985c3bc1989be86fa24b9d6aff673d1f18c76c13814a57f0e` |
-| K1b.7b | 383–550 | `HDP-R230–HDP-R339` | — |
-| K1b.7c | 551–983 | `HDP-R340–HDP-R609` | — |
-| K1b.7d | 984–1428 | `HDP-R610–HDP-R919` | — |
-| K1b.7e | 1429–1678 | `HDP-R920–HDP-R999` | — |
+| K1b.7b | 383–550 | `HDP-R230–HDP-R599` | — |
+| K1b.7c | 551–983 | `HDP-R600–HDP-R1399` | — |
+| K1b.7d | 984–1428 | `HDP-R1400–HDP-R2299` | — |
+| K1b.7e | 1429–1678 | `HDP-R2300–HDP-R2599` | — |
 
 ## Batches
 

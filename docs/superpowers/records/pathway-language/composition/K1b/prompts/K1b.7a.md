@@ -129,7 +129,7 @@ Only the outputs above (`--scope K1b.7a`). Never change:
 
 EXECUTE §7, plus README §8.1.3:
 - an overflow of `HDP-R001–HDP-R229` stops with a planning blocker;
-- a need for `HDP-G100` stops with a method-limitation blocker.
+- record and group IDs are canonical (README §8.1.3 *Identifiers and capacity*): `HDP-G100` and IDs beyond `HDP-R999` are valid, not a stop condition. A verifier compares IDs by digit count and then digits, never by a fixed-width slice.
 
 A defect in an earlier part that prevents faithful extraction follows README §8.1.4 case 7. No placeholder records, fake coverage or private semantics.
 

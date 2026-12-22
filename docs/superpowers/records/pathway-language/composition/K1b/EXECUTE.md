@@ -201,7 +201,7 @@ The remaining §6 rows apply unchanged: corpus hashes, the seven accepted record
 ### 9.7 Stop conditions (in addition to §7)
 
 - The part's record block would overflow: blocked submission naming a planning defect (`Recovery:` PLAN repair).
-- `HDP-G100` would be needed: blocked submission naming a method limitation (README §7).
+- A record ID outside the part's block, or a non-canonical record, group or change ID: correct it before submission (README §8.1.3). `HDP-G100` and IDs beyond `HDP-R999` are valid under D-K1b-4 and are not a stop condition (PLAN repair 8).
 - A defect in an earlier part prevents faithful extraction: blocked submission whose `Affects` names that part (README §8.1.4 case 7).
 - Any change to an earlier part outside README §8.1.3 would be needed: stop; that part needs reopening by a reviewer.
 - During a repair, a later part would need anything other than a declared later-reference update: stop; that later part needs reopening by a reviewer.
