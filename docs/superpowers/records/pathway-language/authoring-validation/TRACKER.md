@@ -20,7 +20,7 @@ The only status list for this workstream. Baseline `6a7be52c51899d0399cdef2a0675
 | AV-A5a | [Integration boundary and safeguards](prompts/AV-A5a.md) | specification | AV-A0 | — | accepted | [artifact](artifacts/AV-A5a.md) |
 | AV-A5b | [Testing experience specification](prompts/AV-A5b.md) | specification | AV-A4, AV-A5a | — | queued | — |
 | AV-A6 | [Reconciliation with the K1c capability matrix](prompts/AV-A6.md) | specification | AV-A2b, AV-A4 | EXT-K1C (start) | queued | — |
-| AV-B1a | [Lexer and source positions](prompts/AV-B1a.md) | implementation | AV-A2a | — | in-review | [artifact](artifacts/AV-B1a.md) |
+| AV-B1a | [Lexer and source positions](prompts/AV-B1a.md) | implementation | AV-A2a | — | awaiting-decision | [artifact](artifacts/AV-B1a.md) |
 | AV-B1b | [Expression parser](prompts/AV-B1b.md) | implementation | AV-B1a | — | queued | — |
 | AV-B1c | [Declaration and program parser](prompts/AV-B1c.md) | implementation | AV-B1b | — | queued | — |
 | AV-B2 | [Lowering into the compiler input](prompts/AV-B2.md) | implementation | AV-B1c, AV-A2b | — | queued | — |
@@ -151,3 +151,4 @@ Format: `- YYYY-MM-DD <ID>: <from> → <to> — <note>`. Append only.
 - 2026-12-21 AV-B1a: in-review → changes-requested — 49bb98e4 F1 mutable reserved words.
 - 2026-12-22 AV-B1a: changes-requested → in-progress — repair 1 claimed for review 58e36610a2709e104740e7b289a9b0afde6fb727 (F1 mutable reserved words) on feat/ppl-av-b1a at 58e36610a2709e104740e7b289a9b0afde6fb727. Provisional on D-AV-02.
 - 2026-12-22 AV-B1a: in-progress → in-review — repair 1 submitted for review 58e36610 (F1): recognition reads a module-private Set and a private size limit; RESERVED_WORDS is a frozen array; exports are never read by the lexer (also repairs m.MAX_SOURCE_BYTES reassignment); 17 new tests (78) incl. 11 compiled-module consumer tests, predictions 2562d924520f2ece2ffc6f2213c9c3dd6eeb0dfd all met (9 failed before, 78/78 after); faults 22/22 (14 original + 8 new); package 46 suites / 2,017 tests; behavior snapshot 161,700 inputs identical; Node 22/24 not run; Provisional on: D-AV-02 (proposed, not approved); awaiting independent re-review
+- 2026-12-22 AV-B1a: in-review → awaiting-decision — cf30b42d independent re-review 1. F1 resolved, D-AV-02 required.

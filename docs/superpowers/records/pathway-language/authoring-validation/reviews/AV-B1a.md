@@ -30,3 +30,20 @@ The three reported precedence differences all reject. I support the prose-based 
 Node 24.12.0. npm ci --offline, npm run typecheck, npm run build and npm test -- --runInBand on the fresh baseline yielded 1,939 tests in 45 suites. Rebuilt at target, focused native/lexer 61/61 and full 2,000/2,000 in 46 suites. Replayed the embedded fault runner in the isolated clone, all 14 caught, clean after restoration. Pack, explicit --base e5627e68 and git diff --check passed. No Node 22 rerun or human test. No parser, lowering or index changes. No syntax approval granted. After repair, acceptance still requires D-AV-02.
 
 Verdict: changes-requested
+
+## Re-review 1
+
+Reviewer: Codex independent AV review session
+Reviewer kind: agent
+Target: cf30b42d86c39f4b93d52c5f8c2d60f7a0e5ec0e
+Claim base: 58e36610a2709e104740e7b289a9b0afde6fb727
+
+2026-12-22. Verified in-review. Claim f4b84a46, expectations 2562d924. The four changed paths are authorized. The test file is unchanged since expectations.
+
+**F1 resolved.** Recognition and the byte limit now use private values. In the built module, deleting policy throws TypeError on the frozen array. After catching it and replacing both exports, identical inputs still produced L8 and E1. The inspection array is internal to this module's consumers. No package index change. The lone CR, missing separator and header whitespace contrasts are pinned. The A2b diagnostic harness passed 125/125 against this build.
+
+Node 24.12.0. Typecheck and build passed, 2,017/2,017 tests in 46 suites. Extracted Appendix R1.B and reran all 22 faults in the isolated checkout. All caught with 78/78 controls before and after and source restored. Pack and whitespace checks passed. No Node 22 or human trial.
+
+No technical blocker remains. D-AV-02 is still proposed. EXECUTE §4 and DECISIONS require owner syntax approval before acceptance. No parser work released.
+
+Verdict: awaiting-decision
