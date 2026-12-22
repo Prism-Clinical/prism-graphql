@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 """AV-A4 evidence helper: checks A1-A6 of expectations.md §5. Written AFTER the expectations commit.
 
+Repair 1 (2026-12-22, review c6298cdc F2) changed `compare()` in place, after repair-1/expected.json was committed:
+actual-results /2 (authored and compiled package identities separate; /1 read through a fixed upgrade), independent
+C4 identity checks that never compare a null identity and keep every reason, run refusal and failure reasons, failed
+runs (completed cases compared; the others NOT-RUN), and absent compile records. Faults FC, FD, FE, FL are read by
+repair-1/check-a4-r1.py; HITS counts how often each fault branch ran. Everything else is unchanged.
+
 It is not the executor (AV-B6), the comparator (AV-B7) or the report step. `compare()` below is a reference
 re-implementation of comparison policy v1 (AV-A4.md §7), used only to check that the hand-written reports
 follow from the written rules. Its output was never used to write an expected value.
@@ -22,7 +28,12 @@ spec = importlib.util.spec_from_file_location("a3", os.path.join(A3, "check-form
 a3 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(a3)
 
-FAULT = None  # set by A6
+FAULT = None  # set by A6, and by repair-1/check-a4-r1.py
+HITS = {}
+
+
+def hit(k):
+    HITS[k] = HITS.get(k, 0) + 1
 results = []
 
 
@@ -55,15 +66,27 @@ SCOPES = {  # in-scope path prefixes; None = everything (exact)
     "disposition-only": ["/disposition/value", "/disposition/marker"],
 }
 RANK = [  # first group = highest precedence (AV-A4.md §7.3)
-    ("invalid-submission", {"GENERATED-FROM-ACTUAL", "PREDICTIONS-INVALID", "BINDING-INVALID", "MAPPING-DUPLICATE", "MAPPING-AMBIGUOUS", "PREDICTION-ALTERED"}),
+    ("invalid-submission", {"GENERATED-FROM-ACTUAL", "PREDICTIONS-INVALID", "BINDING-INVALID", "MAPPING-DUPLICATE", "MAPPING-AMBIGUOUS", "PREDICTION-ALTERED",
+                            "BINDING-PACKAGE-MISMATCH"}),
     ("incompatible", {"PROGRAM-STALE", "CONFIGURATION-STALE", "CASE-STALE", "CASE-UNBOUND", "COLLECTION-DIFFERS", "ACTUAL-FORMAT-UNKNOWN"}),
-    ("invalid-submission", {"INVALID-CASE", "CONFIGURATION-ERROR", "RESPONSE-NOT-RECORDED", "PROGRAM-REFUSED"}),
-    ("failed-execution", {"ENGINE-DEFECT", "LIMIT-EXCEEDED", "NOT-RUN", "MISSING-CASE-RESULT", "ACTUAL-RESULTS-INVALID", "ENGINE-IDENTITY-MISMATCH"}),
+    ("invalid-submission", {"INVALID-CASE", "CONFIGURATION-ERROR", "RESPONSE-NOT-RECORDED", "PROGRAM-REFUSED",
+                            "CONFIGURATION-INVALID", "CASES-INVALID", "LIMIT-MAX-CASES"}),
+    ("failed-execution", {"ENGINE-DEFECT", "LIMIT-EXCEEDED", "NOT-RUN", "MISSING-CASE-RESULT", "ACTUAL-RESULTS-INVALID", "ENGINE-IDENTITY-MISMATCH",
+                          "COMPILED-PACKAGE-CONFLICT", "PROGRAM-FORMAT-UNSUPPORTED", "LIMIT-TOTAL-TIME", "EXECUTOR-TERMINATED"}),
     ("mismatch", {"MISMATCHED", "MISSING-OUTPUT", "MISSING-TARGET"}),
     ("incomplete", {"UNSUPPORTED", "UNTESTED-OUTPUT", "AUTHORING-INCOMPLETE", "NO-EXPECTATIONS", "RECOMMENDATION-NOT-EXPECTED", "NO-CASES"}),
 ]
 VERDICTS = ("passed", "mismatch", "incomplete", "failed-execution", "invalid-submission", "incompatible")
 CASE_LEVEL = {"compile": "case:compile", "execution": "case:execution"}
+
+
+def rank_of(code):
+    """1-based rank group of a reason code (AV-A4.md §7.3); 7 for a code in no group."""
+    return next((i + 1 for i, (_, codes) in enumerate(RANK) if code in codes), 7)
+
+
+RUN_REASONS = {"CONFIGURATION-INVALID", "CASES-INVALID", "LIMIT-MAX-CASES",  # rank 3: the submitted inputs
+               "ENGINE-IDENTITY-MISMATCH", "PROGRAM-FORMAT-UNSUPPORTED", "LIMIT-TOTAL-TIME", "EXECUTOR-TERMINATED"}  # rank 4: outside the author
 
 
 def verdict(reasons):
@@ -126,8 +149,75 @@ def not_compared(e):
 
 
 def refused_all(case_ids, items, code):
-    return [{"caseId": c, "verdict": verdict([code]), "reasons": [code], "class": None,
+    codes = sorted(set([code] if isinstance(code, str) else code), key=cu)
+    return [{"caseId": c, "verdict": verdict(codes), "reasons": codes, "class": None,
              "items": [not_compared(e) for e in sorted(items.get(c, []), key=lambda e: cu(e["targetId"]))], "untested": []} for c in case_ids]
+
+
+def upgrade(actual_doc):
+    """Reads ppl-av-actual-results/1 as /2 (Repair 1): authoredPackageId := program.packageId; a compile record's
+    packageId := program.packageId when it compiled, else null. Returns None for an unknown format."""
+    fv = actual_doc.get("formatVersion")
+    if fv == "ppl-av-actual-results/2":
+        return actual_doc
+    if fv != "ppl-av-actual-results/1":
+        return None
+    d = copy.deepcopy(actual_doc)
+    d["formatVersion"] = "ppl-av-actual-results/2"
+    prog = d["execution"]["program"]
+    pid = prog.pop("packageId")
+    prog["authoredPackageId"] = pid
+    for c in d["compile"]:
+        c["packageId"] = pid if c["outcome"] in ("Compiled", "PreviewPackage") else None
+    return d
+
+
+def structure_errors(doc):
+    """C2' (Repair 1): /2 rules a schema cannot state. `lowered` is null until AV-B10 (O1); a compile record carries a
+    package ID exactly when it produced a package."""
+    errs = []
+    if doc["execution"]["program"].get("lowered") is not None:
+        if FAULT == "FL":
+            hit("FL")
+        else:
+            errs.append("/execution/program/lowered")
+    for i, c in enumerate(doc["compile"]):
+        if (c.get("packageId") is not None) != (c["outcome"] in ("Compiled", "PreviewPackage")):
+            errs.append(f"/compile/{i}/packageId")
+    return errs
+
+
+def run_level(binding, ex, compile_records, run):
+    """C4 (Repair 1): independent identity checks plus the run's own refusal or failure reasons; every reason is kept.
+    Byte identity first: package identities are compared only when the bytes are the bound bytes, and null is never
+    compared."""
+    reasons = []
+    same_bytes = binding["program"]["fingerprint"] == ex["program"]["fingerprint"]
+    if FAULT == "FD" and not same_bytes:
+        hit("FD")
+        same_bytes = True
+    if not same_bytes:
+        reasons.append("PROGRAM-STALE")
+    else:
+        bound, authored = binding["program"]["packageId"], ex["program"]["authoredPackageId"]
+        if authored is not None and authored != bound:
+            reasons.append("BINDING-PACKAGE-MISMATCH")
+        ref = authored if authored is not None else bound
+        compiled = [c["packageId"] for c in compile_records if c["packageId"] is not None]
+        if any(pid != ref for pid in compiled):
+            reasons.append("COMPILED-PACKAGE-CONFLICT")
+        if FAULT == "FC" and not compiled:
+            hit("FC")
+            reasons.append("PROGRAM-STALE")
+    if binding["configuration"] != ex["configuration"]:
+        reasons.append("CONFIGURATION-STALE")
+    if run["status"] == "refused":
+        reasons.extend(r for r in run["reasons"] if r in RUN_REASONS)
+    reasons = sorted(set(reasons), key=cu)
+    if FAULT == "FE" and len(reasons) > 1:
+        hit("FE")
+        reasons = [min(reasons, key=rank_of)]
+    return reasons
 
 
 def compare(binding, predictions, actual_doc, manifest, cases_doc):
@@ -161,29 +251,43 @@ def compare(binding, predictions, actual_doc, manifest, cases_doc):
         return finish(refused_all(bound_ids, by_case, code))
     if binding["tracks"]["original"]["baseline"] != a3.fingerprint(predictions):
         return finish(refused_all(bound_ids, by_case, "PREDICTION-ALTERED"))
-    # C4: run-level compatibility
-    ex = actual_doc["execution"]
-    for code, ok in (("PROGRAM-STALE", binding["program"]["fingerprint"] == ex["program"]["fingerprint"] and binding["program"]["packageId"] == ex["program"]["packageId"]),
-                     ("CONFIGURATION-STALE", binding["configuration"] == ex["configuration"])):
-        if not ok:
-            return finish(refused_all(bound_ids, by_case, code))
+    # C2': the actual-results document (Repair 1)
+    doc = upgrade(actual_doc)
+    if doc is None:
+        return finish(refused_all(bound_ids, by_case, "ACTUAL-FORMAT-UNKNOWN"))
+    if structure_errors(doc):
+        return finish(refused_all(bound_ids, by_case, "ACTUAL-RESULTS-INVALID"))
+    # C4: run-level compatibility (Repair 1: independent checks, every reason kept)
+    ex = doc["execution"]
+    run = doc.get("run", {"status": "completed", "reasons": []})
+    run_reasons = run_level(binding, ex, doc["compile"], run)
+    if run_reasons:
+        return finish(refused_all(bound_ids, by_case, run_reasons))
     extra = [] if binding["cases"]["collection"] == ex["cases"] else ["COLLECTION-DIFFERS"]
-    compiled = {c["mode"]: c for c in actual_doc["compile"]}
+    failed = sorted((r for r in run["reasons"] if r in RUN_REASONS), key=cu) if run["status"] == "failed" else None
+    compiled = {c["mode"]: c for c in doc["compile"]}
     targets = {t["targetId"]: t for t in binding["targets"]}
     bound_fp = {r["caseId"]: r["fingerprint"] for r in binding["cases"]["items"]}
-    actual_cases = {c["caseId"]: c for c in actual_doc["cases"]}
+    actual_cases = {c["caseId"]: c for c in doc["cases"]}
     out, rec_bound = [], set()
     for cid in bound_ids:
         items_in = sorted(by_case.get(cid, []), key=lambda e: cu(e["targetId"]))
         ac = actual_cases.get(cid)
+        if failed is not None and (ac is None or ac["class"] == "not-run"):
+            # a failed run: the case was not evaluated, for the run's reasons (Repair 1)
+            r = sorted(set(failed) | {"NOT-RUN"} | (set() if items_in else {"NO-EXPECTATIONS"}), key=cu)
+            out.append({"caseId": cid, "verdict": verdict(r), "reasons": r, "class": ac["class"] if ac else None,
+                        "items": [dict(not_compared(e), status="not-evaluated") for e in items_in], "untested": []})
+            continue
         if ac is None:
             out.append({"caseId": cid, "verdict": verdict(["MISSING-CASE-RESULT"]), "reasons": ["MISSING-CASE-RESULT"], "class": None, "items": [not_compared(e) for e in items_in], "untested": []})
             continue
         if ac["fingerprint"] != bound_fp[cid]:
             out.append({"caseId": cid, "verdict": verdict(["CASE-STALE"]), "reasons": ["CASE-STALE"], "class": None, "items": [not_compared(e) for e in items_in], "untested": []})
             continue
-        comp = compiled[ac["compileMode"]]
-        case_value = {"compile": {"outcome": comp["outcome"], "codes": sorted({d["code"] for d in comp["diagnostics"]}, key=cu)}, "execution": {"class": ac["class"]}}
+        comp = compiled.get(ac["compileMode"])  # absent when the mode was never compiled (Repair 1)
+        case_value = {"compile": {"outcome": comp["outcome"], "codes": sorted({d["code"] for d in comp["diagnostics"]}, key=cu)} if comp else None,
+                      "execution": {"class": ac["class"]}}
         outputs = {o["declarationId"]: o for o in ac["outputs"]}
         reasons, items = set(), []
         # case-level items first: they decide whether a non-evaluation was expected
@@ -192,7 +296,7 @@ def compare(binding, predictions, actual_doc, manifest, cases_doc):
             if e["kind"] in CASE_LEVEL:
                 fs = fields(e["expected"], case_value[e["kind"]], scope_of(e))
                 level[e["kind"]] = all(f["class"] != "mismatched" for f in fs)
-        failure_expected = (level.get("execution") and ac["class"] != "evaluated") or (level.get("compile") and comp["outcome"] in ("CompileFailure", "SourceUnreadable"))
+        failure_expected = (level.get("execution") and ac["class"] != "evaluated") or (level.get("compile") and comp is not None and comp["outcome"] in ("CompileFailure", "SourceUnreadable"))
         for e in items_in:
             t = targets[e["targetId"]]
             item = {"targetId": e["targetId"], "declarationId": t.get("declarationId"), "kind": e["kind"], "scope": scope_of(e), "from": "baseline"}
@@ -228,7 +332,7 @@ def compare(binding, predictions, actual_doc, manifest, cases_doc):
             items.append(item)
         unt = []
         for kind in ("compile", "execution"):
-            if kind not in level:
+            if kind not in level and case_value[kind] is not None:
                 unt.append(untested(CASE_LEVEL[kind], kind, "CASE-LEVEL-IMPLIED", case_value[kind]))
         if ac["class"] == "evaluated":
             have = {t["declarationId"] for e in items_in for t in [targets[e["targetId"]]] if t.get("declarationId")}
@@ -245,13 +349,13 @@ def compare(binding, predictions, actual_doc, manifest, cases_doc):
             reasons.add("PROGRAM-REFUSED")
         if cls in ("engine-defect", "limit-exceeded", "not-run"):
             reasons.add({"engine-defect": "ENGINE-DEFECT", "limit-exceeded": "LIMIT-EXCEEDED", "not-run": "NOT-RUN"}[cls])
-        if comp["holes"] and not (FAULT == "K5" and ac["compileMode"] == "preview"):
+        if comp and comp["holes"] and not (FAULT == "K5" and ac["compileMode"] == "preview"):
             reasons.add("AUTHORING-INCOMPLETE")
         if not items_in:
             reasons.add("NO-EXPECTATIONS")
         r = sorted(reasons, key=cu)
         out.append({"caseId": cid, "verdict": verdict(r), "reasons": r, "class": cls, "items": items, "untested": unt})
-    recs = {d["id"] for c in actual_doc["compile"] for d in c["declarations"] if d["kind"] == "Recommendation"}
+    recs = {d["id"] for c in doc["compile"] for d in c["declarations"] if d["kind"] == "Recommendation"}
     if recs - rec_bound:
         extra.append("RECOMMENDATION-NOT-EXPECTED")
     return finish(out, extra)

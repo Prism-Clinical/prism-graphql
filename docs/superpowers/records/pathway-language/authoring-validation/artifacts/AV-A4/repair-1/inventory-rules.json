@@ -1,0 +1,432 @@
+{
+ "formatVersion": "ppl-av-output-inventory-rules/1",
+ "note": "Hand-written. Each position of output-inventory.json takes the class of the longest matching prefix (whole segments) among the rules whose root glob matches.",
+ "rules": [
+  {
+   "root": "compile_*",
+   "prefix": "",
+   "class": "excluded",
+   "why": "Container; the executor reads outcome and diagnostics (AV-A4 §5.3)"
+  },
+  {
+   "root": "compile_*",
+   "prefix": "/outcome",
+   "class": "compared",
+   "why": "Compile record outcome; compared through case:compile items"
+  },
+  {
+   "root": "compile_*",
+   "prefix": "/wellFormed",
+   "class": "excluded",
+   "why": "Derivable from the diagnostics; not in the expectation vocabulary"
+  },
+  {
+   "root": "compile_*",
+   "prefix": "/diagnostics",
+   "class": "retained",
+   "why": "Compile record diagnostics {code, location, hole}; only the code set is compared"
+  },
+  {
+   "root": "compile_*",
+   "prefix": "/diagnostics/[]/code",
+   "class": "compared",
+   "why": "Compared as the case:compile `codes` set"
+  },
+  {
+   "root": "compile_*",
+   "prefix": "/diagnostics/[]/message",
+   "class": "excluded",
+   "why": "Display text; never compared or stored in actual results (§5.3)"
+  },
+  {
+   "root": "compile_*",
+   "prefix": "/dependencyEdges",
+   "class": "retained",
+   "why": "Engine record only"
+  },
+  {
+   "root": "compile_*",
+   "prefix": "/package",
+   "class": "opaque",
+   "why": "Engine object passed back as execution input; never serialized"
+  },
+  {
+   "root": "execution_*",
+   "prefix": "",
+   "class": "retained",
+   "why": "The whole result is kept verbatim in the engine record (§5.10)"
+  },
+  {
+   "root": "execution_*",
+   "prefix": "/outcome",
+   "class": "excluded",
+   "why": "Discriminator"
+  },
+  {
+   "root": "execution_*",
+   "prefix": "/mode",
+   "class": "excluded",
+   "why": "Discriminator"
+  },
+  {
+   "root": "execution_*",
+   "prefix": "/scope",
+   "class": "excluded",
+   "why": "Discriminator: one-query or multi-query"
+  },
+  {
+   "root": "execution_*",
+   "prefix": "/experimental",
+   "class": "excluded",
+   "why": "Version tag; a new value is a new contract and fails the literal check"
+  },
+  {
+   "root": "execution_*",
+   "prefix": "/outputs",
+   "class": "delegated",
+   "why": "Per declaration: checked against output_<mode>_<kind>"
+  },
+  {
+   "root": "execution_*",
+   "prefix": "/findingAttributes",
+   "class": "excluded",
+   "why": "Display: label, heading, cites (§5.6)"
+  },
+  {
+   "root": "execution_*",
+   "prefix": "/packageId",
+   "class": "retained",
+   "why": "Identity; equals the compiled package ID"
+  },
+  {
+   "root": "execution_*",
+   "prefix": "/snapshot",
+   "class": "retained",
+   "why": "Identity of the snapshot read"
+  },
+  {
+   "root": "execution_*",
+   "prefix": "/trace",
+   "class": "retained",
+   "why": "Program trace (display text and evidence)"
+  },
+  {
+   "root": "execution_*",
+   "prefix": "/query",
+   "class": "retained",
+   "why": "Query identity"
+  },
+  {
+   "root": "execution_*",
+   "prefix": "/queries",
+   "class": "retained",
+   "why": "Query identities"
+  },
+  {
+   "root": "execution_*",
+   "prefix": "/queryEvidence",
+   "class": "retained",
+   "why": "S6 evidence, provenance and trace; checked against queryNeed (NEED-EVIDENCE-INCONSISTENT)"
+  },
+  {
+   "root": "execution_*",
+   "prefix": "/queryEvidenceResults",
+   "class": "retained",
+   "why": "Per-query S6 evidence, provenance and trace"
+  },
+  {
+   "root": "execution_*",
+   "prefix": "/notRun",
+   "class": "capability",
+   "why": "Stages and features this engine did not run"
+  },
+  {
+   "root": "execution_preview",
+   "prefix": "/publication",
+   "class": "capability",
+   "why": "Preview publication is blocked"
+  },
+  {
+   "root": "execution_preview",
+   "prefix": "/markers",
+   "class": "retained",
+   "why": "The compiler's static markers; output markers are compared per output"
+  },
+  {
+   "root": "execution_preview",
+   "prefix": "/inspectable",
+   "class": "excluded",
+   "why": "Static display attributes"
+  },
+  {
+   "root": "execution_preview",
+   "prefix": "/remainingScope",
+   "class": "capability",
+   "why": "States the unimplemented remainder"
+  },
+  {
+   "root": "execution_preview",
+   "prefix": "/queryAuthoring",
+   "class": "excluded",
+   "why": "Discriminator; authoring incompleteness comes from the compile record holes (§7.3)"
+  },
+  {
+   "root": "execution_preview",
+   "prefix": "/snapshotStatements",
+   "class": "capability",
+   "why": "Whether S6 read the snapshot statements"
+  },
+  {
+   "root": "execution_preview",
+   "prefix": "/stagesRun",
+   "class": "capability",
+   "why": "Stages the preview query ran"
+  },
+  {
+   "root": "execution_preview",
+   "prefix": "/previewQuery",
+   "class": "retained",
+   "why": "Partial preview evidence"
+  },
+  {
+   "root": "execution_preview",
+   "prefix": "/queryPreviewResults",
+   "class": "retained",
+   "why": "Per-query preview results"
+  },
+  {
+   "root": "need",
+   "prefix": "",
+   "class": "retained",
+   "why": "Kept in the engine record"
+  },
+  {
+   "root": "need",
+   "prefix": "/experimental",
+   "class": "excluded",
+   "why": "Version tag"
+  },
+  {
+   "root": "need",
+   "prefix": "/query",
+   "class": "retained",
+   "why": "Query identity"
+  },
+  {
+   "root": "need",
+   "prefix": "/snapshot",
+   "class": "retained",
+   "why": "Snapshot identity"
+  },
+  {
+   "root": "need",
+   "prefix": "/queryEvidence",
+   "class": "retained",
+   "why": "Must equal the execution's evidence (NEED-EVIDENCE-INCONSISTENT)"
+  },
+  {
+   "root": "need",
+   "prefix": "/need",
+   "class": "retained",
+   "why": "Need key and causes are retained"
+  },
+  {
+   "root": "need",
+   "prefix": "/need/kind",
+   "class": "compared",
+   "why": "Projected as need.kind"
+  },
+  {
+   "root": "need",
+   "prefix": "/need/unresolvedBindings",
+   "class": "compared",
+   "why": "Projected as need.unresolvedBindings"
+  },
+  {
+   "root": "need",
+   "prefix": "/notImplemented",
+   "class": "capability",
+   "why": "Obligations, lifecycle, fulfilment, program materiality, acquisition"
+  },
+  {
+   "root": "output_*",
+   "prefix": "",
+   "class": "compared",
+   "why": "The output is the comparison target"
+  },
+  {
+   "root": "output_*_predicate",
+   "prefix": "/supportingEvidenceIds",
+   "class": "retained",
+   "why": "Evidence IDs (§5.6)"
+  },
+  {
+   "root": "output_*_finding",
+   "prefix": "/supportingEvidenceIds",
+   "class": "retained",
+   "why": "Evidence IDs (§5.6)"
+  },
+  {
+   "root": "output_*_predicate",
+   "prefix": "/candidateEvidenceIds",
+   "class": "retained",
+   "why": "Evidence IDs (§5.6)"
+  },
+  {
+   "root": "output_*_finding",
+   "prefix": "/candidateEvidenceIds",
+   "class": "retained",
+   "why": "Evidence IDs (§5.6)"
+  },
+  {
+   "root": "output_*_predicate",
+   "prefix": "/decision",
+   "class": "compared",
+   "why": "Decision value"
+  },
+  {
+   "root": "output_preview_predicate",
+   "prefix": "/marker",
+   "class": "compared",
+   "why": "Authoring marker"
+  },
+  {
+   "root": "output_*_finding",
+   "prefix": "/status",
+   "class": "compared",
+   "why": "Finding status, value or marker"
+  },
+  {
+   "root": "output_*_finding",
+   "prefix": "/urgency",
+   "class": "compared",
+   "why": "Urgency marker"
+  },
+  {
+   "root": "output_*_query",
+   "prefix": "/evidence",
+   "class": "compared",
+   "why": "Evidence status, value or causes"
+  },
+  {
+   "root": "output_*_query",
+   "prefix": "/evidence/supportingEvidenceIds",
+   "class": "retained",
+   "why": "Evidence IDs and provenance (§5.6)"
+  },
+  {
+   "root": "output_*_query",
+   "prefix": "/evidence/candidateEvidenceIds",
+   "class": "retained",
+   "why": "Evidence IDs and provenance (§5.6)"
+  },
+  {
+   "root": "output_*_query",
+   "prefix": "/evidence/provenance",
+   "class": "retained",
+   "why": "Evidence IDs and provenance (§5.6)"
+  },
+  {
+   "root": "output_*_query",
+   "prefix": "/origin",
+   "class": "excluded",
+   "why": "Constant discriminator 'computed'"
+  },
+  {
+   "root": "output_preview_query",
+   "prefix": "/marker",
+   "class": "compared",
+   "why": "Authoring marker"
+  },
+  {
+   "root": "output_preview_query",
+   "prefix": "/stagesRun",
+   "class": "capability",
+   "why": "Stages the holed query ran"
+  },
+  {
+   "root": "output_*_recommendation",
+   "prefix": "/disposition",
+   "class": "compared",
+   "why": "Disposition value, reason, qualifications (or marker in preview)"
+  },
+  {
+   "root": "output_*_recommendation",
+   "prefix": "/unresolvedComponents",
+   "class": "compared",
+   "why": "Compared as a set"
+  },
+  {
+   "root": "output_*_recommendation",
+   "prefix": "/identity",
+   "class": "retained",
+   "why": "Declaration identity, never a proposal identity"
+  },
+  {
+   "root": "output_*_recommendation",
+   "prefix": "/action",
+   "class": "excluded",
+   "why": "Display text and citations"
+  },
+  {
+   "root": "output_*_recommendation",
+   "prefix": "/applicability",
+   "class": "retained",
+   "why": "Component decision behind the disposition; not in the AV-A3 vocabulary"
+  },
+  {
+   "root": "output_*_recommendation",
+   "prefix": "/indicationLocal",
+   "class": "retained",
+   "why": "Component decision behind the disposition; not in the AV-A3 vocabulary"
+  },
+  {
+   "root": "output_*_recommendation",
+   "prefix": "/indication",
+   "class": "retained",
+   "why": "Component decision behind the disposition; not in the AV-A3 vocabulary"
+  },
+  {
+   "root": "output_*_recommendation",
+   "prefix": "/prerequisites",
+   "class": "retained",
+   "why": "Component decision behind the disposition; not in the AV-A3 vocabulary"
+  },
+  {
+   "root": "output_*_recommendation",
+   "prefix": "/exclusions",
+   "class": "retained",
+   "why": "Component decision behind the disposition; not in the AV-A3 vocabulary"
+  },
+  {
+   "root": "output_*_recommendation",
+   "prefix": "/baseEligibility",
+   "class": "retained",
+   "why": "Component decision behind the disposition; not in the AV-A3 vocabulary"
+  },
+  {
+   "root": "output_*_recommendation",
+   "prefix": "/selection",
+   "class": "capability",
+   "why": "Fixed value stating an unsupported capability"
+  },
+  {
+   "root": "output_*_recommendation",
+   "prefix": "/safety",
+   "class": "capability",
+   "why": "Fixed value stating an unsupported capability"
+  },
+  {
+   "root": "output_*_recommendation",
+   "prefix": "/reviewRequirement",
+   "class": "capability",
+   "why": "Fixed value stating an unsupported capability"
+  },
+  {
+   "root": "output_*_recommendation",
+   "prefix": "/finalization",
+   "class": "capability",
+   "why": "Fixed value stating an unsupported capability"
+  }
+ ]
+}

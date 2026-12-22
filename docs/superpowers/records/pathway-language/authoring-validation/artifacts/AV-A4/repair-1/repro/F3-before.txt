@@ -1,0 +1,17 @@
+R-03 established/applicability: case reasons [] item matched -> ['match']
+R-03 established/f.demo: case reasons [] item matched -> ['match']
+R-03 established/p.demo: case reasons [] item matched -> ['match']
+R-03 established/q.demo: case reasons [] item matched -> ['match']
+R-03 missing/applicability: case reasons ['ENGINE-DEFECT'] item not-evaluated -> ['failed', 'not-evaluated']  <-- OVERLAP
+R-03 missing/f.demo: case reasons ['ENGINE-DEFECT'] item not-evaluated -> ['failed', 'not-evaluated']  <-- OVERLAP
+R-03 missing/p.demo: case reasons ['ENGINE-DEFECT'] item not-evaluated -> ['failed', 'not-evaluated']  <-- OVERLAP
+R-03 missing/q.demo: case reasons ['ENGINE-DEFECT'] item not-evaluated -> ['failed', 'not-evaluated']  <-- OVERLAP
+R-11 unfinished-rule-normal/f.demo: case reasons ['AUTHORING-INCOMPLETE', 'PROGRAM-REFUSED'] item not-evaluated -> ['not-evaluated', 'invalid']  <-- OVERLAP
+R-11 unfinished-rule-preview/applicability: case reasons ['AUTHORING-INCOMPLETE'] item matched -> ['match']
+R-11 unfinished-rule-preview/case:compile: case reasons ['AUTHORING-INCOMPLETE'] item matched -> ['match']
+R-11 unfinished-rule-preview/f.both: case reasons ['AUTHORING-INCOMPLETE'] item matched -> ['match']
+R-11 unfinished-rule-preview/f.demo: case reasons ['AUTHORING-INCOMPLETE'] item matched -> ['match']
+R-11 unfinished-rule-preview/p.alt: case reasons ['AUTHORING-INCOMPLETE'] item matched -> ['match']
+R-11 unfinished-rule-preview/p.demo: case reasons ['AUTHORING-INCOMPLETE'] item matched -> ['match']
+R-11 unfinished-rule-preview/q.alt: case reasons ['AUTHORING-INCOMPLETE'] item matched -> ['match']
+R-11 unfinished-rule-preview/q.demo: case reasons ['AUTHORING-INCOMPLETE'] item matched -> ['match']

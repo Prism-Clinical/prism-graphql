@@ -5,6 +5,7 @@ Status: in-review
 Branch: feat/ppl-authoring-validation-workstream
 Base commit: cf76f4acedc5f3e3c084b1ac5046265c22b097e4 (the pre-claim head; the claim is 59a64ae99524873214e5f1a2cdae9c9f77fa10f3)
 Expectations commit: 12fb5c626b4b018f7debf7e30edf0956dd9a1571 (pushed before any engine probe, comparison or accounting run)
+Repair 1 (2026-12-22, review c6298cdc): see [§ Repair 1](#repair-1) at the end. Where it changes a rule, it governs; superseded passages are listed in its § R10.
 
 This is a specification. **No executor, comparator, report step or submission pipeline exists.** `check-a4.py` holds a small reference re-implementation of the comparison rules. It exists only so the hand-written reports can be checked against the written rules; it is not AV-B7. Every example uses fictional people and synthetic data. No physician wrote, checked or validated anything here.
 
@@ -739,3 +740,457 @@ Not run:
 - **Q3.** D-AV-08 itself.
 
 **Handoff.** AV-A4 is `in-review`. The next action is an independent review of AV-A4. Successor slices (AV-B6, AV-B7, AV-B9, AV-A5b, AV-A6, AV-D1) are not started.
+
+## Repair 1
+
+Date: 2026-12-22. Review: `c6298cdc` (changes-requested: F1–F3, O1–O2) of submission `7fc0ac80`. Executor: AV-A4 Repair 1 execution agent (Claude Code subagent session), not the reviewer.
+
+| Commit | SHA |
+|---|---|
+| Pre-claim head (AV-A2b's repair claim, fast-forwarded from `c6298cdc`) | `63f6225c6eb3b599c09600dd13f1dc9b18758810` |
+| Claim (TRACKER `changes-requested → in-progress`) | `c811332c3bd0d0c8137c785a3d9b0294c1097456` |
+| Expectations: `repair-1/expectations.md`, `repair-1/expected.json`, `repair-1/build-r1.py`, `repair-1/examples/` (committed before any repaired check, probe, inventory or accounting existed) | `28e2381b60ddffcf96474ad02d05869f82e27b29` |
+| Merge of concurrent AV-A2b commits (normal merge; TRACKER lines from both sides kept) | `202d71d51a548c5d01b143418c209a945b508e03` |
+| Submission | the commit that adds this section (its SHA is in the TRACKER history line's commit and the hand-off) |
+
+Everything above `## Repair 1` is the original submission and is kept as written, including §16's observations and the original faults K1–K8. Where this section changes a rule, this section governs. The superseded passages are listed in §R10.
+
+**Owner decisions recorded here (approved by the owner on 2026-12-22 and passed to this repair in its task; scope exactly as below, nothing wider):**
+- **Q1.** A prediction changed after the lock and before program authoring begins is a category B revision. The original locked prediction, the original baseline denominator and the original score are preserved. The revision is recorded separately with its chronology. A revised prediction is never promoted to the original baseline.
+- **Q2.** When the first execution fails for reasons outside the author's control, the affected measure is not-evaluated. The failed execution and all its evidence are preserved. A documented retry is permitted, and the original attempt is distinguished from later attempts. Selective retries cannot improve the recorded original result. An engine defect, infrastructure failure or host limit is never attributed to the author. A successful retry never silently replaces the original execution.
+
+These rulings answer the two open questions of D-AV-08 (§20 Q1, Q2). D-AV-08 itself stays `proposed`. Q3 (D-AV-08 as a whole) is unchanged.
+
+### R1. Reproductions before any change
+
+All on Node v20.20.0 and Python 3.12.3, against the submitted files at the pre-claim head. Scripts and their recorded outputs are in `AV-A4/repair-1/repro/`.
+
+| Finding | Reproduction | Observed before | File |
+|---|---|---|---|
+| F1 | `probe-keys.cjs`: program-2 over cases-M; prints the members of each engine output object at the point §5.6 projects it | Recommendation `r.walking-leaflet` has 14 members: `identity, action, applicability, indicationLocal, indication, prerequisites, exclusions, baseEligibility, unresolvedComponents, selection, safety, disposition, reviewRequirement, finalization`. §5.6 lists 7. The other 7 (`applicability`, `indicationLocal`, `indication`, `prerequisites`, `exclusions`, `baseEligibility`, `selection`) are in neither column, so a literal §5.6 executor marks every case with a Recommendation `engine-defect` | `F1-keys-before.txt` |
+| F2 | `f2.py`: B-01, P-01, AR-S with `packageId` null, `compile` and `cases` `[]`, `run` refused `ENGINE-IDENTITY-MISMATCH` (the reviewer's counterexample); and a normal-only EX-10 (preview record and case removed, `packageId` null) | Both: every case `incompatible` `[PROGRAM-STALE]`. The refusal reason is lost, and an executor that never compiled is reported as a stale program | `F2-before.txt` |
+| F3 | `f3.py`: applies each row of §9.1 literally to R-03 and R-11 | R-03 `missing/*` (4 items) meet both `failed` and `not-evaluated`; R-11 `unfinished-rule-normal/f.demo` meets both `not-evaluated` and `invalid`. Counting is therefore order-dependent | `F3-before.txt` |
+
+After the repair (same scripts, repaired `check-a4.py`; `f3-after.py` uses the repaired accounting):
+- **F2**: the counterexample is `failed-execution [ENGINE-IDENTITY-MISMATCH]` for both cases (`F2-after.txt`). The ad-hoc normal-only variant now reports the unfinished normal case `incomplete [AUTHORING-INCOMPLETE]` and the removed but still bound preview case `MISSING-CASE-RESULT`. Neither is reported as stale. The proper normal-only EX-10 is ID-03 (§R3), built from B-10n/P-10n/AR-Hn.
+- **F3**: every R-03 and R-11 item has exactly one primary outcome: R-03 4 `match` and 4 `not-evaluated (external)`, status `partial`, no score; R-11 `unfinished-rule-normal/f.demo` `invalid (author)` and 8 `match`, `8/9` (`F3-after.txt`).
+
+### R2. F1: the output inventory
+
+**Rule.** The executor validates every engine result against a committed inventory before it projects anything. The inventory replaces the two columns of §5.6. The projection itself (§5.6 "Projected value") is unchanged.
+
+**How the inventory is made.** `repair-1/inventory-build.cjs` derives every position of the engine's result types from the TypeScript sources, using the TypeScript compiler bundled with `libs/pathway-language` (5.9.3). It reads types only and runs no engine code. A hand-written rule file, `repair-1/inventory-rules.json` (71 rules, each with a reason), gives each position exactly one class: the longest whole-segment path prefix among the rules whose root matches. The result is `repair-1/output-inventory.json`. Every position must get exactly one class, and every rule must be used (`ruleErrors: []`).
+- **Roots.**
+  - `execution_normal` (RawExecutionResult, both scopes) and `execution_preview` (RawPreviewResult: one-query Incomplete/Complete and multi-query).
+  - `need` (QueryNeedResult) and `compile_normal` / `compile_preview`.
+  - One root per declaration kind and mode for `outputs/*`, `output_{normal,preview}_{predicate,finding,query,recommendation}`.
+- **Per-kind preview unions.** They are written by hand. The type checker proves both directions of assignability against the engine's own `RawProgramOutput` and `RawPreviewOutput`, with 0 diagnostics (G2). The negative control G9 drops the preview Finding member and gets 1 diagnostic.
+- **Shapes.**
+  - Object variants are `{required, optional}`.
+  - Literal sets.
+  - Template literals become patterns, e.g. ``FieldAbsent:${string}``.
+  - Tuples and lists.
+  - `JsonValue` becomes `json`.
+  - `/package` is `opaque`. It is the compiled package object, passed back as execution input and never serialized.
+
+**Classes.**
+
+| Class | Meaning | Examples |
+|---|---|---|
+| `compared` | Projected into the actual result and compared (§7) | Finding `status`, `urgency`; predicate `decision`/`marker`; query `evidence` status/value/causes; Need `kind`, `unresolvedBindings`; Recommendation `disposition`, `unresolvedComponents`; compile `outcome`, diagnostic `code` |
+| `retained` | Kept verbatim in the engine record (§5.10), never compared | evidence-ID lists, provenance, traces, identities, the Recommendation's component decisions, compile diagnostics and dependency edges |
+| `excluded` | Intentionally not scored, not projected | discriminators (`outcome`, `mode`, `scope`, `queryAuthoring`), version tags (`experimental`), display (`findingAttributes`, `action`, diagnostic `message`, `inspectable`), query `origin` |
+| `capability` | A fixed value that states an unsupported or unimplemented capability; a new value fails the literal check | Recommendation `selection`, `safety`, `reviewRequirement`, `finalization`; `notRun`; preview `publication`, `remainingScope`, `snapshotStatements`, `stagesRun`; Need `notImplemented` |
+| `delegated` | `/outputs`, `/outputs/*`: each output is checked against the root of its declaration's kind in the case's mode | — |
+| `opaque` | Not inspected | compile `/package` |
+| *(unknown)* | Not in the inventory: an **engine defect** | — |
+
+**The Recommendation, completely (review F1).**
+
+| Member | Class | Reason |
+|---|---|---|
+| `disposition`, `unresolvedComponents` | compared | The AV-A3 expectation vocabulary for a Recommendation |
+| `applicability`, `indicationLocal`, `indication`, `prerequisites`, `exclusions`, `baseEligibility` | retained | Component decisions behind the disposition; not in AV-A3's vocabulary, so not a target. Kept in the engine record for the author's view |
+| `selection`, `safety`, `reviewRequirement`, `finalization` | capability | Fixed values stating unsupported selection, safety, review and finalization |
+| `identity` | retained | Declaration identity, never a proposal identity |
+| `action` | excluded | Display text and citations |
+
+The same holds in preview mode. Comparing any retained member would need a new AV-A3 expectation vocabulary and a new policy version.
+
+**Inventory by root** (classes of all 2220 positions, from `output-inventory.json`):
+
+| Root | Positions | compared | retained | excluded | capability | delegated | opaque |
+|---|---|---|---|---|---|---|---|
+| `compile_normal` | 16 | 2 | 10 | 3 | 0 | 0 | 1 |
+| `compile_preview` | 16 | 2 | 10 | 3 | 0 | 0 | 1 |
+| `execution_normal` | 527 | 0 | 513 | 10 | 2 | 2 | 0 |
+| `execution_preview` | 968 | 0 | 946 | 13 | 7 | 2 | 0 |
+| `need` | 270 | 3 | 264 | 1 | 2 | 0 | 0 |
+| `output_normal_finding` | 23 | 9 | 14 | 0 | 0 | 0 | 0 |
+| `output_normal_predicate` | 19 | 5 | 14 | 0 | 0 | 0 | 0 |
+| `output_normal_query` | 31 | 6 | 24 | 1 | 0 | 0 | 0 |
+| `output_normal_recommendation` | 121 | 8 | 102 | 5 | 6 | 0 | 0 |
+| `output_preview_finding` | 26 | 12 | 14 | 0 | 0 | 0 | 0 |
+| `output_preview_predicate` | 22 | 8 | 14 | 0 | 0 | 0 | 0 |
+| `output_preview_query` | 36 | 9 | 24 | 1 | 2 | 0 | 0 |
+| `output_preview_recommendation` | 145 | 11 | 120 | 5 | 9 | 0 | 0 |
+
+**Validation before projection.** The validator walks the raw result, which is kept unchanged; the projection is a separate value.
+- Every object must match one variant of its position exactly: required members present, nothing outside required ∪ optional. Unknown members are ignored when matching a variant and reported separately.
+- Arrays must match a list or tuple shape. Leaves must match a type, literal or pattern.
+- Violation codes, with RFC 6901 paths from the root of the result checked:
+  - `UNKNOWN-ENGINE-MEMBER:<path>`;
+  - `SHAPE-MISMATCH:<path>` (known members, no variant fits);
+  - `VALUE-NOT-IN-INVENTORY:<path>`.
+- Need results are reported under `/needs/<query>`.
+- Any violation makes the case `engine-defect`, with the violation codes as its reasons (they belong to rank 4 through `ENGINE-DEFECT`), and no output of that case is projected.
+- Unknown-member detection is not weakened: a member unknown at its position is a defect even when the same name is known elsewhere.
+
+**Evidence (checks G1–G9, all as predicted).**
+- **G1**: the inventory regenerates byte-equal.
+- **G2/G9**: 0 diagnostics; the control has 1.
+- **G3**: 2220 positions, one class each; the 18 predicted Recommendation classes hold.
+- **G4**: real engine output, 0 violations. The corpus:
+  - AR-S, AR-M, AR-V, AR-H and AR-Hn;
+  - 16 `programs/examples` (normal and preview from their raw input, plus queryNeed for every query);
+  - `try/gerd` synthetic (normal) and source-preview (preview) over 9 scenarios.
+
+  That is 45 runs, 44 results, 214 outputs including 2 normal Recommendations, and 28 Need results. 1 engine configuration error was counted, not treated as a violation.
+- **G5**: for every validated output, the projection holds exactly the `compared` leaves (0 differences).
+- **G6**: the projection equals the hand-written AR-S, AR-M, AR-V, AR-H and AR-Hn.
+- **G7**: eleven injections at different depths, each detected at exactly the predicted path, with an unmutated control giving no violation:
+
+| Injection | Result mutated | Observed |
+|---|---|---|
+| INJ-01 | AR-M execution, top level | `UNKNOWN-ENGINE-MEMBER:/extra` |
+| INJ-02 | Recommendation output | `UNKNOWN-ENGINE-MEMBER:/outputs/r.walking-leaflet/extra` |
+| INJ-03 | Recommendation `disposition` | `UNKNOWN-ENGINE-MEMBER:/outputs/r.walking-leaflet/disposition/extra` |
+| INJ-04 | Recommendation component decision | `UNKNOWN-ENGINE-MEMBER:/outputs/r.walking-leaflet/applicability/decision/extra` |
+| INJ-05 | Query evidence result | `UNKNOWN-ENGINE-MEMBER:/queryEvidenceResults/0/extra` |
+| INJ-06 | Need result | `UNKNOWN-ENGINE-MEMBER:/need/extra` |
+| INJ-07 | AR-H preview marker | `UNKNOWN-ENGINE-MEMBER:/markers/0/extra` |
+| INJ-08 | Preview Finding marker | `UNKNOWN-ENGINE-MEMBER:/outputs/f.both/status/marker/extra` |
+| INJ-09 | `finalization` = `"Finalized"` | `VALUE-NOT-IN-INVENTORY:/outputs/r.walking-leaflet/finalization` |
+| INJ-10 | `selection` deleted | `SHAPE-MISMATCH:/outputs/r.walking-leaflet` |
+| INJ-11 | Compile diagnostic | `UNKNOWN-ENGINE-MEMBER:/diagnostics/0/extra` |
+
+**G8 coverage (information, not pass/fail).** 1193 of 2220 positions were observed in the corpus. Unobserved, by root:
+- `execution_preview` 504; `execution_normal` 195; `need` 99;
+- `output_preview_recommendation` 145 (no preview Recommendation exists in any committed program); `output_normal_recommendation` 59;
+- 24 elsewhere.
+
+Unobserved positions are still checked whenever they occur, because the inventory comes from the types, not from observation. The preview Recommendation shape is therefore validated from types and the assignability proof only.
+
+### R3. F2: identities, refusals and failed runs
+
+**What each identity is, when it exists and when it can be trusted.**
+
+| Identity | Where | Available | Trustworthy for |
+|---|---|---|---|
+| Submitted program bytes and `program.fingerprint` (`ppl-av-program-bytes/1`) | executor input; binding `program.fingerprint`; `execution.program.fingerprint` | Always, including refused runs (the caller holds the bytes) | Whether these are the bound bytes. Compared first and alone |
+| Authored package ID (`package.id` in the JSON source) | binding `program.packageId` (AV-A3 P2 `check_binding`); `execution.program.authoredPackageId` (new) | When the bytes parse as JSON with a string `package.id`; otherwise null | Only when the bytes are the bound bytes |
+| Compiled package ID | `compile[].packageId` (new) | Only when that mode produced a package (`Compiled`, `PreviewPackage`); null otherwise, including refused runs | Only when the bytes are the bound bytes; null is "not compiled", never "different" |
+| Configuration | binding `configuration`; `execution.configuration` | Always | Configuration identity |
+| Engine identity and compatibility | configuration `compiler`/`evaluator` pins, checked at E2 | Always; a mismatch refuses the run before compiling | A refusal is external (rank 4), not a stale program |
+| Lowered program | `execution.program.lowered` | Never in v1: null until AV-B10 (§R8) | — |
+
+**Format `ppl-av-actual-results/2`** (replaces §5.7's `program` member; everything else as `/1`):
+
+```
+"program": { "format", "fingerprint", "lowered": null, "authoredPackageId": string | null }
+"compile": [ { "mode", "outcome", "diagnostics", "declarations", "holes", "packageId": string | null } ]
+```
+
+- `/1` documents are read through a fixed upgrade: `authoredPackageId := program.packageId`; `compile[i].packageId := program.packageId` when that record's outcome is `Compiled` or `PreviewPackage`, otherwise null.
+- `/1` cannot distinguish an authored ID from a compiled one. The upgrade is exact for every committed `/1` document, because each was produced from one JSON source whose `package.id` is the compiled ID.
+- C2′ adds two structural rules: `lowered` must be null, and a compile record has a non-null `packageId` exactly when it produced a package. A violation gives `ACTUAL-RESULTS-INVALID` (rank 4).
+
+**Repaired C4 and C4′ (one step; every reason kept; replaces §6.2 C4, C4′).**
+
+| Check | Condition | Reason | Rank |
+|---|---|---|---|
+| C4a | Binding program fingerprint ≠ `execution.program.fingerprint` | `PROGRAM-STALE` | 2 |
+| C4b | Only if C4a holds: `authoredPackageId` non-null and ≠ binding `packageId` | `BINDING-PACKAGE-MISMATCH` (the binding contradicts its own bytes) | 1 |
+| C4c | Only if C4a holds: a non-null compiled `packageId` ≠ `authoredPackageId` (or ≠ binding `packageId` when the authored ID is null) | `COMPILED-PACKAGE-CONFLICT` (the engine compiled a different package from the bound bytes) | 4 |
+| C4d | Binding configuration ≠ `execution.configuration` | `CONFIGURATION-STALE` | 2 |
+| C4e | `run.status = refused`: its reasons, one-to-one | `CONFIGURATION-INVALID`, `CASES-INVALID`, `LIMIT-MAX-CASES` (rank 3); `ENGINE-IDENTITY-MISMATCH`, `PROGRAM-FORMAT-UNSUPPORTED` (rank 4) | 3 / 4 |
+
+- **Null is never compared.** A missing package identity is "not compiled", never "stale".
+- **All reasons are reported.** If any C4 reason exists, every bound case gets all of them, with its items `not-compared` and `class` null. The verdict is the highest rank present (§7.3 order unchanged).
+
+**Failed runs** (`run.status = failed`, reasons `LIMIT-TOTAL-TIME` or `EXECUTOR-TERMINATED`, rank 4):
+- Cases with a completed record are compared normally.
+- A bound case whose record has class `not-run`, or which has no record, gets `NOT-RUN` plus the run's reasons, with its items `not-evaluated`.
+- `MISSING-CASE-RESULT` remains for completed runs only.
+
+**Absent compile records.** A case whose mode has no compile record has no compile value: no `case:compile` CASE-LEVEL-IMPLIED entry is written, and `AUTHORING-INCOMPLETE` is not inferred. This is the reviewer's counterexample shape, in which nothing compiled.
+
+**§7.3 rank table, repaired.** Additions in bold; nothing removed or moved.
+
+| Rank | Verdict | Reason codes |
+|---|---|---|
+| 1 | `invalid-submission` | `GENERATED-FROM-ACTUAL`, `PREDICTIONS-INVALID`, `BINDING-INVALID`, `MAPPING-DUPLICATE`, `MAPPING-AMBIGUOUS`, `PREDICTION-ALTERED`, **`BINDING-PACKAGE-MISMATCH`** |
+| 2 | `incompatible` | `PROGRAM-STALE`, `CONFIGURATION-STALE`, `SOURCE-STALE`, `CASE-STALE`, `CASE-UNBOUND`, `COLLECTION-DIFFERS`, `ACTUAL-FORMAT-UNKNOWN` |
+| 3 | `invalid-submission` | `INVALID-CASE`, `CONFIGURATION-ERROR`, `RESPONSE-NOT-RECORDED`, `PROGRAM-REFUSED`, `CASES-INVALID`, `CONFIGURATION-INVALID`, **`LIMIT-MAX-CASES`** |
+| 4 | `failed-execution` | `ENGINE-DEFECT`, `LIMIT-EXCEEDED`, `NOT-RUN`, `MISSING-CASE-RESULT`, `ACTUAL-RESULTS-INVALID`, `ENGINE-IDENTITY-MISMATCH`, **`COMPILED-PACKAGE-CONFLICT`, `PROGRAM-FORMAT-UNSUPPORTED`, `LIMIT-TOTAL-TIME`, `EXECUTOR-TERMINATED`** |
+| 5–7 | unchanged | unchanged |
+
+**Contrasting cases** (constructed in memory by `check-a4-r1.py`; every one matched its committed prediction, H2):
+
+| ID | Situation | Submission verdict [reasons] | Items |
+|---|---|---|---|
+| ID-01 | Completed run, nothing compiled, every case `invalid-case` | invalid-submission [INVALID-CASE] | not-evaluated |
+| ID-02a | **Reviewer counterexample**: `/1`, `packageId` null, `compile` and `cases` `[]`, refused ENGINE-IDENTITY-MISMATCH | failed-execution [ENGINE-IDENTITY-MISMATCH] | not-compared |
+| ID-02b | Same, `/2`, authored ID present | failed-execution [ENGINE-IDENTITY-MISMATCH] | not-compared |
+| ID-03 | **Normal-only EX-10**: expected compile failure (B-10n, P-10n, AR-Hn) | incomplete [AUTHORING-INCOMPLETE] | case:compile matched |
+| ID-04 | Normal-only EX-11: unexpected compile failure | invalid-submission [AUTHORING-INCOMPLETE, PROGRAM-REFUSED] | f.demo not-evaluated |
+| ID-05 | EX-10 as `/2` | incomplete [AUTHORING-INCOMPLETE], as R-10 | matched |
+| ID-06 | Preview also fails (TYPE_MISMATCH, no holes) | invalid-submission [AUTHORING-INCOMPLETE, MISMATCHED, PROGRAM-REFUSED] (normal case incomplete; preview case invalid-submission [MISMATCHED, PROGRAM-REFUSED]) | case:compile mismatched; 7 not-evaluated |
+| ID-07 | Stale bytes (B-07) | incompatible [PROGRAM-STALE], as R-07 | not-compared |
+| ID-08 | Compiled package ID differs from the authored one | failed-execution [COMPILED-PACKAGE-CONFLICT] | not-compared |
+| ID-08b | Binding package ID differs from the authored one | invalid-submission [BINDING-PACKAGE-MISMATCH] | not-compared |
+| ID-09 | Configuration differs | incompatible [CONFIGURATION-STALE] | not-compared |
+| ID-10 | Failed run, LIMIT-TOTAL-TIME; `missing` not run | failed-execution [LIMIT-TOTAL-TIME, NOT-RUN]; `established` passed | 4 matched, 4 not-evaluated |
+| ID-10b | Refused, LIMIT-MAX-CASES | invalid-submission [LIMIT-MAX-CASES] | not-compared |
+| ID-10c | Failed, EXECUTOR-TERMINATED, no case records | failed-execution [EXECUTOR-TERMINATED, NOT-RUN] | not-evaluated |
+| ID-11 | Stale bytes **and** refused ENGINE-IDENTITY-MISMATCH | incompatible [ENGINE-IDENTITY-MISMATCH, PROGRAM-STALE]: both kept, the verdict follows rank | not-compared |
+
+Precedence is deterministic because reasons are a set, sorted by UTF-16 code units, and the verdict depends only on the highest rank present (J3 proves this for accounting). The 12 original reports are byte-identical under the repaired comparator (R0), and K1–K8 still behave as recorded in §16 (`check-a4.py`: 11/11).
+
+### R4. Normal-only inputs
+
+`repair-1/build-r1.py` assembles them from AV-A3 documents. They are checked with AV-A3's checker, and `--check` gives 5/5 valid with files equal.
+- `cases-Hn.json`: `unfinished-rule-normal` only.
+- `P-10n.json`: `case:compile` CompileFailure expected.
+- `P-11n.json`: an `f.demo` item.
+- `B-10n.json` and `B-11n.json`: schematic-preview, worked configuration (normal only).
+- `AR-Hn.json`: hand-written `/2`. Its projection equals the engine's (G6-AR-Hn).
+
+### R5. F3: deterministic accounting (replaces §9.1; amends §9.2)
+
+**One primary outcome per baseline item.** For each baseline item `(baseline fingerprint, caseId, targetId)` in the measured run, the primary outcome is the **first** applicable row:
+
+| # | Primary | Applies when | Attribution | Counts in numerator |
+|---|---|---|---|---|
+| 1 | `case-withdrawn` | The item's case was withdrawn from C before the measured run | process | no |
+| 2 | `case-revised` | The item's case fingerprint changed (SPEC §6.9) before the measured run | process | no |
+| 3 | `invalid` | The case has a rank 1 or rank 3 reason | author | no |
+| 4 | `incompatible` | The case has a rank 2 reason | process | no |
+| 5 | `unsupported` | Item status `unsupported` | capability | no |
+| 6 | `missing-target` | Item status `missing-target` | author | no |
+| 7 | `not-evaluated` | Item status `not-evaluated` or `not-compared` and the case has a rank 4 reason (outside the author's control) | **external** | no |
+| 8 | `missing-output` | Item status `missing-output` | author | no |
+| 9 | `mismatch` | Item status `mismatched` | author | no |
+| 10 | `match` | Item status `matched` | none | **yes** |
+
+- A not-evaluated item without any rank 1–4 reason cannot occur: the reference raises it as a defect.
+- Reasons that belong to no case but decide validity or compatibility (ranks 1–2, e.g. `COLLECTION-DIFFERS`) apply to every item.
+- Each item also keeps:
+  - `itemStatus` (the report's status);
+  - `caseReasons` (every case reason, sorted);
+  - `annotations`: events after the measured run, such as a later case withdrawal or a revised-track withdrawal. These never change the primary.
+
+**Overlaps resolved.** In each pair the first applies:
+- withdrawn or revised versus everything else;
+- invalid versus not-evaluated (R-11's unexpected compile failure is the author's);
+- incompatible versus not-evaluated (ID-11: stale bytes outrank an engine refusal, as in §7.3);
+- external failure versus mismatch: a not-evaluated item is never a mismatch;
+- a matched item in a case that also has `MISMATCHED` or `AUTHORING-INCOMPLETE` stays `match` (rank 5–6 reasons do not decide items).
+
+The submitted §9.1 row "matched in a rank 1–4 case does not count" survives as rows 3, 4 and 7.
+
+**Measure record** (every measure, including retry views and measure 3):
+- `denominator`: fixed by the baseline. Every baseline item is counted, whatever happened.
+- `counts`: all ten primaries, zeros included. They sum to the denominator.
+- `numerator`: `counts.match`, or null when the baseline's independence is not `verified`.
+- `status`:
+  - `complete`: no item is not-evaluated;
+  - `partial`: some are;
+  - `not-evaluated`: all are;
+  - `empty`: denominator 0.
+- `score`: `"n/d"` only when the status is `complete` and the numerator is not null; otherwise null. **No score is computable** for `partial`, `not-evaluated`, `empty`, or unverified independence.
+- `claimed`: true for measures 1 and 2 when independence is verified; false for measure 3.
+
+**Owner decision Q2: failed first execution, documented retry.**
+- Measure 1 is still the first execution of the first bound program (fixation, §9.2). Its items affected by an external failure are `not-evaluated` (external). Its status is then `partial` or `not-evaluated` and it has no score.
+- The failed attempt, its actual results and its report are preserved unchanged.
+- A retry is a separate attempt record `{id, report, execution fingerprint, retryOf}`. It is admissible only if:
+  - the original has at least one `not-evaluated` item (otherwise `RETRY-NOT-PERMITTED`); and
+  - its execution fingerprint equals the original's (otherwise `RETRY-INPUTS-DIFFER`): same bytes, configuration, cases and engine pins.
+- An admissible retry produces a separate **retry view**. Only the original's `not-evaluated` items are filled, each from the first admissible retry that evaluated it.
+- Items the original evaluated keep their original outcome in the retry view. A retry that disagrees with them is listed in `inconsistent`, never adopted.
+- The original record never changes (J4). A selective retry therefore cannot improve anything the original did evaluate, and cannot replace the original. Attribution stays external.
+
+**Owner decision Q1: change after the lock and before authorship.**
+- Revision category is decided by time:
+  - before the lock: a draft, not a revision;
+  - at or after the lock and before Q₀: **B**, chronology `after-lock-before-authorship`;
+  - at or after Q₀ and before X₀: **B**, `after-authorship-before-execution`;
+  - at or after X₀: **C**, `after-execution`.
+- Category B items are in the revised track and measure 3 only. The baseline denominator, the original item and its measure-1 outcome are unchanged (J5).
+
+**Worked accounting** (all observed equal to `expected.json`, J1):
+
+| AC | Situation | Result |
+|---|---|---|
+| AC-1 | R-03 (engine defect in `missing`) | 4 match, 4 not-evaluated (external, ENGINE-DEFECT); `partial`; numerator 4; score null |
+| AC-2 | AC-1 plus a documented retry a2 = R-01, same execution fingerprint `60136a6b…` | Original unchanged (as AC-1). Retry view 8 match, `complete`, `8/8` |
+| AC-2b | As AC-2, but the original's `established/f.demo` mismatched | Original 3 match, 1 mismatch, 4 not-evaluated. Retry view `7/8`: the original mismatch is kept (listed `inconsistent`), not replaced by the retry's match |
+| AC-2c | Retry with AR-M's execution fingerprint | Refused `RETRY-INPUTS-DIFFER`; original as AC-1 |
+| AC-2d | Original R-01 complete; a retry anyway | Refused `RETRY-NOT-PERMITTED`; `8/8` |
+| AC-3 | R-11 (unfinished rule, normal) | `unfinished-rule-normal/f.demo` invalid (author; [AUTHORING-INCOMPLETE, PROGRAM-REFUSED]); 8 match; `8/9` |
+| AC-4 | SPEC §6.10 k1/k2 with P3 made after the lock and before Q₀ (P3q) | P3q category B, `after-lock-before-authorship`. Measure 1 `1/2` (k1 mismatch, k2 match); measure 3 `1/1` |
+| AC-5 | AV-A3 worked chronology | m1 `11/17` (11 match, 4 mismatch, 1 missing-target, 1 unsupported); m2 `12/17`; m3 run 1 `1/1`; run 2 `3/3`, with `all-met/repeat-reading-check` listed as withdrawn |
+| AC-6 | AC-5 with case `rash-other-visit` withdrawn after run 1 and before run 2 | m1 unchanged `11/17`, with annotations `case-withdrawn-after-measured-run` and `expectation-withdrawn-in-revised-track:veltry-rev-3`. m2 `12/17` with 1 `case-withdrawn` (denominator unchanged). m3 run 2 `2/3` |
+| AC-7 | ID-10 (partial run, LIMIT-TOTAL-TIME) | 4 match, 4 not-evaluated [LIMIT-TOTAL-TIME, NOT-RUN]; `partial`; score null |
+| AC-8 | ID-02a (refused, ENGINE-IDENTITY-MISMATCH) | 8 not-evaluated (external); status `not-evaluated`; numerator 0; **no score** |
+| AC-9 | ID-11 (stale and refused) | 8 incompatible (process); `complete`; `0/8` |
+
+**Properties shown:**
+- **J2**: order invariance for items, cases and items within cases, under reversal and rotation; 6/6.
+- **J3**: order invariance for reasons; 3/3.
+- **J4**: a retry cannot change the original; 2/2.
+- **J5**: a revision cannot change measures 1–2; 2/2.
+- **J6**: every baseline key is counted exactly once, and the item count equals the denominator; 21/21 measures.
+- **J7**: totals reconcile and the numerator equals the match count; 21/21.
+- **J8**: every externally unevaluated item is `not-evaluated`/`external`; 28/28.
+
+**The seven situations the task names:**
+
+| Situation | Primary outcome of each affected item | Status and score |
+|---|---|---|
+| R-03 missing | not-evaluated, external (ENGINE-DEFECT) | partial; none |
+| R-11 unfinished-rule-normal | invalid, author (PROGRAM-REFUSED) | complete; 8/9 |
+| Change after lock, before authorship | Original item unchanged; revision is category B, measure 3 only | as without it (AC-4) |
+| Change after execution | Original item unchanged; revision is category C, measure 3 only | as without it (AC-5: c1, c2) |
+| Withdrawn prediction (revised track) | Original item unchanged, with an annotation; the revision item is listed as withdrawn and not scored in measure 3 | AC-5/AC-6 |
+| External failure, then retry | Original not-evaluated (external); retry view fills only those items | original partial, no score; retry view separate (AC-2) |
+| Partial run | Completed cases scored; the rest not-evaluated, external | partial; none (AC-7) |
+
+### R6. SPEC amendment (written, not applied; routed)
+
+Owner decision Q1 changes SPEC §6.10's category B row. Normative SPEC text is outside this slice's authorization, so the exact amendment is given here for a separate procedure: AV-PLAN reopening or a planning repair under EXECUTE §7.1 state G, by the reviewer or owner. SPEC.md is not changed by this repair.
+
+> SPEC §6.10, category table, row B. Replace "Created or changed at or after Q₀ and before X₀" with: "Created or changed after the baseline lock and before X₀, including before Q₀ (owner decision Q1, 2026-12-22). The baseline item it changes keeps its original value, denominator and score; the revision is recorded with its chronology (`after-lock-before-authorship` or `after-authorship-before-execution`) and is never promoted to the baseline."
+>
+> SPEC §6.10, Measures, add after "Measure 1 …": "If the first execution of the first bound program fails, in whole or in part, for a reason outside the author's control (engine defect, infrastructure failure, host limit), the affected items are `not-evaluated` and attributed to no one, and measure 1 has no score. The failed execution is preserved. A documented retry with identical execution inputs may be recorded as a separate attempt; it fills only the not-evaluated items in a separate view, never changes the original record, and never counts as the original result (owner decision Q2, 2026-12-22)."
+
+The row text "Post-authorship, pre-execution revision (category B)" in SPEC's lifecycle table (line 207) would need the same widening.
+
+### R7. O2: exit tables
+
+The try-ppl runner's exit codes (§3 F1: 0, 1, 2, 3, 70) are not redefined. The commands below are the AV-B6, AV-B7 and AV-B9 command-line forms; their codes are disjoint from the runner's except 0 and 70.
+
+**Comparison and submission commands (AV-B7 report, AV-B9 pipeline).** The exit code is a function of the submission verdict only, and the submission verdict follows §7.3's precedence over all case reasons. A mixed submission therefore exits by its strongest reason: one passed case and one failed-execution case exit 12; ID-06 (incomplete and invalid-submission cases) exits 13.
+
+| Verdict | Exit |
+|---|---|
+| passed | 0 |
+| mismatch | 10 |
+| incomplete | 11 |
+| failed-execution | 12 |
+| invalid-submission | 13 |
+| incompatible | 14 |
+| usage error (no report) | 64 |
+| internal error (no report) | 70 |
+
+The human summary line is `verdict: <verdict> (exit <n>)`. It must agree with the report, and O2-3 parses it back for all 12 reports. Observed for R-01…R-12: 0, 10, 12, 13, 11, 11, 14, 13, 13, 11, 13, 14.
+
+**Executor command (AV-B6).** The first matching row decides the exit:
+
+| # | Condition | Exit | Document |
+|---|---|---|---|
+| 1 | Usage error, or a fifth input (`EXECUTOR-INPUT-UNKNOWN`) | 64 | none |
+| 2 | Internal error before a document exists | 70 | none |
+| 3 | Run refused for an input reason (`CONFIGURATION-INVALID`, `CASES-INVALID`, `LIMIT-MAX-CASES`) | 23 | yes |
+| 4 | Run refused or failed for an external reason (`ENGINE-IDENTITY-MISMATCH`, `PROGRAM-FORMAT-UNSUPPORTED`, `LIMIT-TOTAL-TIME`, `EXECUTOR-TERMINATED`) | 24 | yes |
+| 5 | Run completed, with at least one `engine-defect`, `limit-exceeded` or `not-run` case | 22 | yes |
+| 6 | Otherwise. This includes `invalid-case`, `configuration-error`, `not-compiled` and `response-not-recorded` cases: they are properties of the inputs, which the comparator judges | 0 | yes |
+
+Observed: AR-S, AR-M, AR-V, AR-H, AR-Hn and ID-01 exit 0; AR-F 22; ID-02b 24; ID-10 24; ID-10b 23; ID-10c 24 (O2-2).
+
+### R8. O1: `program.lowered` is deferred
+
+`lowered` is deferred to **AV-B10** (Native test-execution convergence). It is not specified here.
+- **Gate:** D-AV-01 approved, plus AV-A2b and AV-B2 accepted, before AV-B10 may define the scheme and content.
+- **Until then:**
+  - `lowered` must be null; a non-null value is `ACTUAL-RESULTS-INVALID` (C2′; check O1-1);
+  - `ppl-native` input is refused with `PROGRAM-FORMAT-UNSUPPORTED` (rank 4, external; executor exit 24);
+  - the submitted-source identity (`program.fingerprint` over the submitted bytes) stays the only program identity in the execution fingerprint.
+- The §5.9 sentence "For native programs, the lowered program's fingerprint is recorded in `program.lowered`" is superseded.
+- Nothing here verifies native lowering.
+
+### R9. Faults and regressions
+
+`repair-1/check-a4-r1.py` (written after the expectations commit) prints `check-a4-r1: 76/76 as predicted`: 61/61 checks, 12/12 faults and 3/3 prerequisites. The prerequisites are `check-a4.py` 11/11, `build-examples.py --check` and `build-r1.py --check`.
+- Each fault is a switch read by one branch, which counts its hits.
+- A fault counts as detected only if its branch ran and the failing checks equal the intended set exactly; no other check may fail.
+- FA and FB act in `probe-r1.cjs` (environment `A4R1_FAULT`); FC, FD, FE and FL in `check-a4.py`'s `compare()`; FF–FK in the accounting and exit functions.
+
+| Fault (task wording) | Mutation | Branch hits | Failing checks (= intended) |
+|---|---|---|---|
+| FA drop Recommendation fields | Inventory without the seven members | 218 | G4, G6-AR-M, G6-AR-V, G7-INJ-01…05, -09, -10 |
+| FB ignore unknown members | Validator skips unknown members | 9 | G7-INJ-01…08, -11 (INJ-09, -10 still detected) |
+| FC null package identity as stale | No compiled identity → PROGRAM-STALE | 7 | H2-ID-01, -02a, -02b, -03, -04, -06, -10b, J1-AC-8 |
+| FD accept stale bytes | C4 ignores a changed fingerprint | 3 | R0 (R-07), H2-ID-07, H2-ID-11, J1-AC-9 |
+| FE lose refusal reasons | Keep only the highest-ranked run reason | 1 | H2-ID-11, J1-AC-9 |
+| FF double-count an item | Count an item once per case reason | 40 | J1-AC-3, -7, -9, J6, J7 |
+| FG external failure as author failure | Externally unevaluated → mismatch (author) | 56 | J1-AC-1, -2, -2b, -2c, -7, -8, J8 |
+| FH retry replaces original | Latest admissible retry becomes the measured record | 2 | J1-AC-2, -2b, J4 |
+| FI revision promoted to baseline | Measures 1–2 use the latest revision | 9 | J1-AC-4, -5, -6, J5 |
+| FJ reason-order dependence | Primary from the first rank 1–4 reason in list order | 92 | J1-AC-9, J3 |
+| FK wrong aggregate exit | `incomplete` exits 0 | 7 | O2-1, O2-3 |
+| FL (O1) non-null `lowered` accepted | C2′ lowered rule skipped | 1 | O1-1 |
+
+**Discrepancies and tool defects** (no prediction or criterion was edited after observation):
+- **D-R1.** `expectations.md` §1.3 says the score exists "only when status is `complete` and the measure is claimed". `expected.json`, written in the same commit, gives measure 3 (`claimed: false`) the scores `1/1`, `3/3` and `2/3`. The checks compare with `expected.json`, so the implementation computes a score whenever the status is complete and the numerator is not null, and §R5 states that rule. The prose in `expectations.md` was wrong; it is left as committed.
+- **D-R2 (tool defect, before the first complete run).** The first `probe-r1.cjs` run reported 423 violations. The `/outputs` delegation looked up each output's members as if they were declaration IDs. The probe was fixed to delegate each output object to its kind's root. No prediction or inventory changed, and the corrected run gave the predicted 0.
+- **D-R3 (tool defect).** The repaired `upgrade()` in `check-a4.py` first left `formatVersion` at `/1`, so a twice-upgraded document failed. Fixed before any check result was read.
+
+**Regressions.**
+- `build-examples.py --check`: 27/27, exit 0.
+- `check-a4.py`: 11/11. A2 projections are equal, A4 gives 12/12 reports byte-equal, and A5 measures are unchanged.
+- K1–K8: 8/8, with the same failing sets and deviations D1–D2 as §16.
+- The original worked history and predictions are untouched: no AV-A3 file and no committed AV-A4 example, report or expectation changed. `git diff --stat` from the claim, restricted to files that existed at the claim, lists only this artifact, `check-a4.py`, TRACKER.md and DECISIONS.md, plus AV-A2b's concurrent files arriving through the merge.
+
+### R10. Superseded passages
+
+| Passage | Superseded by |
+|---|---|
+| §5.2 E2 failure (an engine refusal later read as stale) and §5.7 `program.packageId` | §R3: `/2`, `authoredPackageId`, `compile[].packageId` |
+| §5.6 second column and the "No silent drop" paragraph's mechanism | §R2 inventory (the projection is unchanged) |
+| §5.9 sentence on `program.lowered` | §R8 |
+| §5.11 row "Classes … UNKNOWN-ENGINE-MEMBER" | add: AV-B6 validates against `output-inventory.json` and reproduces G7's injections |
+| §6.2 C4, C4′ and C5's `MISSING-CASE-RESULT` scope | §R3 |
+| §7.3 rank table | §R3 (additions only) |
+| §9.1 accounting statuses | §R5 primary-outcome precedence |
+| §9.2 "Open product rule (owner question Q2)" | §R5 (owner decision Q2) |
+| §13 bullet "measure 1 fixed at the literal first execution" | Still fixed at the first execution. Its externally unevaluated items are `not-evaluated`, with a separate retry view (Q2). D8-F is still not adopted |
+| §20 owner questions Q1, Q2 | Answered (above); Q3 open |
+
+### R11. Limitations and downstream requirements
+
+**Limitations:**
+- Only Node v20.20.0 is installed. Node 22 and 24 were not run; `npx node@22` is denied in this environment.
+- The inventory checks each position independently. It does not check correlations between a variant and values elsewhere, for example that a Recommendation's `disposition.value` agrees with `unresolvedComponents`. Those are engine semantics, covered by the library's own tests.
+- 1027 positions were never observed in real output (G8), including every preview Recommendation position. They are validated from the types only.
+- `/1` documents cannot separate an authored ID from a compiled one. The upgrade is exact only for single-source JSON runs, which is every committed document.
+- The accounting and exit tables are reference implementations in a checker, not AV-B6, AV-B7 or AV-B9.
+- No physician reviewed anything. All data is synthetic and fictional.
+
+**Downstream requirements:**
+- **AV-B6.**
+  - Emit `ppl-av-actual-results/2`.
+  - Generate or load `output-inventory.json` for the pinned engine, and fail closed on any violation (`engine-defect`).
+  - Record `authoredPackageId` and per-record `packageId`.
+  - Keep `lowered` null.
+  - Implement the executor exit table (§R7).
+  - Re-derive the inventory whenever the engine pin changes; a changed inventory is a new executor version.
+- **AV-B7.**
+  - Implement §R3 (independent C4 and every reason kept), failed-run handling and the comparison exit table.
+  - Read `/1` only through the stated upgrade.
+- **AV-B9 / measure records.**
+  - Implement §R5: primary outcomes, attempt records, the retry rules (`RETRY-NOT-PERMITTED`, `RETRY-INPUTS-DIFFER`, `inconsistent`) and Q1 categorization.
+  - Never overwrite an attempt.
+- **AV-B10.** Define `program.lowered` under the gate in §R8.
+- **SPEC.** Apply §R6 through the routed procedure before AV-B9 relies on the Q1 category rule.

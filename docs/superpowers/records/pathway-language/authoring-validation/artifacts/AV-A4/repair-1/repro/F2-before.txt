@@ -1,0 +1,6 @@
+submission incompatible ['PROGRAM-STALE']
+  established incompatible ['PROGRAM-STALE']
+  missing incompatible ['PROGRAM-STALE']
+EX-10 normal-only submission incompatible ['PROGRAM-STALE']
+  unfinished-rule-normal incompatible ['PROGRAM-STALE']
+  unfinished-rule-preview incompatible ['PROGRAM-STALE']
