@@ -1,0 +1,97 @@
+{
+  "formatVersion": "ppl-av-binding/1",
+  "bindingId": "b-w2",
+  "revision": 1,
+  "predecessor": null,
+  "change": {
+    "kind": "initial",
+    "reason": "First binding, before any run."
+  },
+  "source": {
+    "attachment": {
+      "scheme": "ppl-av-source-bytes/1",
+      "sha256": "c93803ec8648052a7265ffceefa303e5bbb4144dddfd5fa0569b3ad071ec3831"
+    },
+    "manifest": {
+      "scheme": "ppl-av-source-manifest/1",
+      "sha256": "5d0498fd1896f54e227aca9b83b434fa530885fe558e54b5adb10cad342e0d75"
+    }
+  },
+  "cases": {
+    "collection": {
+      "scheme": "ppl-av-case-collection/1",
+      "sha256": "afac9b8d82be00921ae21749bf899753d85b31f88ad0e3a4a17e6c180309f332"
+    },
+    "items": [
+      {
+        "caseId": "visit-1",
+        "fingerprint": {
+          "scheme": "ppl-av-case-input/1",
+          "sha256": "7873538d1107a1732467bd731429d48162cd787881efb2b3adc5e9a1a2a1c052"
+        }
+      },
+      {
+        "caseId": "visit-2",
+        "fingerprint": {
+          "scheme": "ppl-av-case-input/1",
+          "sha256": "83830089475f7291a099af9f10790168c690021a5bc03cd584b89ee2a5a55853"
+        }
+      },
+      {
+        "caseId": "visit-3",
+        "fingerprint": {
+          "scheme": "ppl-av-case-input/1",
+          "sha256": "7873538d1107a1732467bd731429d48162cd787881efb2b3adc5e9a1a2a1c052"
+        }
+      }
+    ]
+  },
+  "program": {
+    "packageId": "schematic.demo-finding",
+    "revision": 1,
+    "fingerprint": {
+      "scheme": "ppl-av-program-bytes/1",
+      "sha256": "a87eb4956bd0b2092bb3f0d744e81744f2ba3e846762b55b1cb2237f990fe015"
+    }
+  },
+  "configuration": {
+    "scheme": "ppl-av-configuration/1",
+    "sha256": "bf7ccf908c32c7c11274105f6ea3b0ad7c1404cb6f32f7065f97187a7bee9f67"
+  },
+  "tracks": {
+    "original": {
+      "baseline": {
+        "scheme": "ppl-av-predictions/1",
+        "sha256": "20a51b4f43ce2135dabd093edbc732a731b150563606ff253ead6bf7e2b1c3ea"
+      }
+    },
+    "revised": null
+  },
+  "targets": [
+    {
+      "targetId": "applicability",
+      "outcome": "bound",
+      "method": "direct",
+      "declarationId": "applicability"
+    },
+    {
+      "targetId": "f.demo",
+      "outcome": "bound",
+      "method": "direct",
+      "declarationId": "f.demo"
+    },
+    {
+      "targetId": "p.demo",
+      "outcome": "bound",
+      "method": "direct",
+      "declarationId": "p.demo"
+    },
+    {
+      "targetId": "q.demo",
+      "outcome": "bound",
+      "method": "direct",
+      "declarationId": "q.demo"
+    }
+  ],
+  "approvedBy": "fictional-author-a4"
+}

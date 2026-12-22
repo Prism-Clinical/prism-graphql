@@ -1,0 +1,15 @@
+R1-x1 retry report relabelled track=revised, policy=/2:
+  admitted: True score 8/8 refused []
+R1-x2 attempt declares the original execution fingerprint, but its report is of another execution (AR-M, B-02/P-02 report R-02 inputs):
+  report execution 417c01a0b1e2 declared 60136a6bf83d -> admitted: True score 8/8
+R2-x1 three retries: a2 fails, a3 fails, a4 succeeds:
+  view attempt label: a2 score 8/8 (a4 supplied every recovered item)
+R2-x2 retryOf ignored: retryOf names an unknown attempt / itself / missing:
+  retryOf='no-such-attempt': admitted True refused []
+  retryOf='a2': admitted True refused []
+  retryOf=None: admitted True refused []
+R2-x3 duplicate attempt IDs admitted:
+  view attempt a2 score 8/8 refused []
+R2-x4 input order decides recovery: two retries disagree on missing/f.demo (second observation constructed):
+  order a2,a3: score 8/8 label a2 missing/f.demo match
+  order a3,a2: score 7/8 label a3 missing/f.demo mismatch

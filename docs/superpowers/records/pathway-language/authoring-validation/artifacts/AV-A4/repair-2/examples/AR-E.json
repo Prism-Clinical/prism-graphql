@@ -1,0 +1,184 @@
+{
+  "formatVersion": "ppl-av-actual-results/1",
+  "execution": {
+    "executor": "ppl-av-executor/1",
+    "fingerprint": {
+      "scheme": "ppl-av-execution/1",
+      "sha256": "888a711410345fb8a2f0a85296d9b457f6415f3dbcb1da8fc03600f405979981"
+    },
+    "program": {
+      "format": "ppl-json",
+      "fingerprint": {
+        "scheme": "ppl-av-program-bytes/1",
+        "sha256": "a87eb4956bd0b2092bb3f0d744e81744f2ba3e846762b55b1cb2237f990fe015"
+      },
+      "lowered": null,
+      "packageId": "schematic.demo-finding"
+    },
+    "configuration": {
+      "scheme": "ppl-av-configuration/1",
+      "sha256": "bf7ccf908c32c7c11274105f6ea3b0ad7c1404cb6f32f7065f97187a7bee9f67"
+    },
+    "cases": {
+      "scheme": "ppl-av-case-collection/1",
+      "sha256": "dd9c5eed194c448cc6dd320f8a793a0996f93ede44ff3d9b290b934902cac56a"
+    },
+    "engine": {
+      "compiler": {
+        "package": "@prism/pathway-language",
+        "version": "0.0.0-experimental",
+        "gitSha": "1111111111111111111111111111111111111111"
+      },
+      "evaluator": {
+        "package": "@prism/pathway-language",
+        "version": "0.0.0-experimental",
+        "gitSha": "1111111111111111111111111111111111111111"
+      }
+    }
+  },
+  "run": {
+    "status": "completed",
+    "reasons": []
+  },
+  "compile": [
+    {
+      "mode": "normal",
+      "outcome": "Compiled",
+      "diagnostics": [],
+      "declarations": [
+        {
+          "id": "applicability",
+          "kind": "Predicate"
+        },
+        {
+          "id": "f.demo",
+          "kind": "Finding"
+        },
+        {
+          "id": "p.demo",
+          "kind": "Predicate"
+        },
+        {
+          "id": "q.demo",
+          "kind": "EvidenceQuery"
+        }
+      ],
+      "holes": []
+    }
+  ],
+  "cases": [
+    {
+      "caseId": "established",
+      "fingerprint": {
+        "scheme": "ppl-av-case-input/1",
+        "sha256": "7873538d1107a1732467bd731429d48162cd787881efb2b3adc5e9a1a2a1c052"
+      },
+      "compileMode": "normal",
+      "class": "evaluated",
+      "reasons": [],
+      "outputs": [
+        {
+          "declarationId": "applicability",
+          "kind": "predicate",
+          "value": {
+            "decision": {
+              "value": "True"
+            }
+          }
+        },
+        {
+          "declarationId": "f.demo",
+          "kind": "finding",
+          "value": {
+            "status": {
+              "value": "True"
+            }
+          }
+        },
+        {
+          "declarationId": "p.demo",
+          "kind": "predicate",
+          "value": {
+            "decision": {
+              "value": "True"
+            }
+          }
+        },
+        {
+          "declarationId": "q.demo",
+          "kind": "query",
+          "value": {
+            "evidence": {
+              "status": "Known",
+              "value": true
+            },
+            "need": {
+              "kind": "none"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "caseId": "missing",
+      "fingerprint": {
+        "scheme": "ppl-av-case-input/1",
+        "sha256": "83830089475f7291a099af9f10790168c690021a5bc03cd584b89ee2a5a55853"
+      },
+      "compileMode": "normal",
+      "class": "evaluated",
+      "reasons": [],
+      "outputs": [
+        {
+          "declarationId": "applicability",
+          "kind": "predicate",
+          "value": {
+            "decision": {
+              "value": "True"
+            }
+          }
+        },
+        {
+          "declarationId": "f.demo",
+          "kind": "finding",
+          "value": {
+            "status": {
+              "value": "Unknown",
+              "causes": [
+                "Missing"
+              ]
+            }
+          }
+        },
+        {
+          "declarationId": "p.demo",
+          "kind": "predicate",
+          "value": {
+            "decision": {
+              "value": "Unknown",
+              "causes": [
+                "Missing"
+              ]
+            }
+          }
+        },
+        {
+          "declarationId": "q.demo",
+          "kind": "query",
+          "value": {
+            "evidence": {
+              "status": "Unresolved",
+              "causes": [
+                "Missing"
+              ]
+            },
+            "need": {
+              "kind": "evidence"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "engineRecord": null
+}

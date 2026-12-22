@@ -1,0 +1,4019 @@
+{
+ "about": "AV-A4 Repair 2 expectations; hand-derived; written before the repaired accounting existed. See expectations.md.",
+ "reports": {
+  "R-01": {
+   "committed": "R-01"
+  },
+  "R-02": {
+   "committed": "R-02"
+  },
+  "R-03": {
+   "committed": "R-03"
+  },
+  "RFe": {
+   "compare": [
+    "B-01",
+    "P-01",
+    "AR-Fe"
+   ]
+  },
+  "RF2": {
+   "compare": [
+    "B-01",
+    "P-01",
+    "AR-F2"
+   ]
+  },
+  "RSx": {
+   "compare": [
+    "B-01",
+    "P-01",
+    "AR-Sx"
+   ]
+  },
+  "RSy": {
+   "compare": [
+    "B-01",
+    "P-01",
+    "AR-Sy"
+   ]
+  },
+  "RID10": {
+   "compare": [
+    "B-01",
+    "P-01",
+    "ID-10"
+   ]
+  },
+  "RX-F": {
+   "compare": [
+    "B-01x",
+    "P-01x",
+    "AR-F"
+   ]
+  },
+  "RX-S": {
+   "compare": [
+    "B-01x",
+    "P-01x",
+    "AR-S"
+   ]
+  },
+  "RR-S": {
+   "compare": [
+    "B-01r",
+    "P-01r",
+    "AR-S"
+   ]
+  },
+  "RB-S": {
+   "compare": [
+    "B-01b",
+    "P-01",
+    "AR-S"
+   ]
+  },
+  "RM-S": {
+   "compare": [
+    "B-01m",
+    "P-01",
+    "AR-S"
+   ]
+  },
+  "RP": {
+   "compare": [
+    "B-01",
+    "P-01",
+    "AR-P"
+   ]
+  },
+  "RC": {
+   "compare": [
+    "B-01",
+    "P-01",
+    "AR-C"
+   ]
+  },
+  "RK": {
+   "compare": [
+    "B-01",
+    "P-01",
+    "AR-K"
+   ]
+  },
+  "RE": {
+   "compare": [
+    "B-01",
+    "P-01",
+    "AR-E"
+   ]
+  },
+  "R-01-pred": {
+   "edit": "R-01",
+   "ops": [
+    [
+     "set",
+     "/inputs/predictions",
+     [
+      {
+       "fp": "P-01r"
+      }
+     ]
+    ]
+   ]
+  },
+  "R-01-map": {
+   "edit": "R-01",
+   "ops": [
+    [
+     "item",
+     "established",
+     "p.demo",
+     "declarationId",
+     "applicability"
+    ],
+    [
+     "item",
+     "missing",
+     "p.demo",
+     "declarationId",
+     "applicability"
+    ]
+   ]
+  },
+  "R-01-rev": {
+   "edit": "R-01",
+   "ops": [
+    [
+     "set",
+     "/track",
+     "revised"
+    ],
+    [
+     "set",
+     "/inputs/predictions",
+     [
+      {
+       "fp": "P-01"
+      },
+      {
+       "revision": "rev-1"
+      }
+     ]
+    ],
+    [
+     "item",
+     "missing",
+     "applicability",
+     "from",
+     "rev-1"
+    ]
+   ]
+  },
+  "R-01-track": {
+   "edit": "R-01",
+   "ops": [
+    [
+     "set",
+     "/track",
+     "revised"
+    ]
+   ]
+  },
+  "R-01-policy": {
+   "edit": "R-01",
+   "ops": [
+    [
+     "set",
+     "/policy",
+     "ppl-av-comparison-policy/2"
+    ]
+   ]
+  },
+  "R-01-nobinding": {
+   "edit": "R-01",
+   "ops": [
+    [
+     "del",
+     "/inputs/binding"
+    ]
+   ]
+  },
+  "RW0": {
+   "compare": [
+    "B-W",
+    "P-W",
+    "AR-W0"
+   ]
+  },
+  "RW1": {
+   "compare": [
+    "B-W",
+    "P-W",
+    "AR-W1"
+   ]
+  },
+  "RW2": {
+   "compare": [
+    "B-W",
+    "P-W",
+    "AR-W2"
+   ]
+  },
+  "RW3": {
+   "compare": [
+    "B-W",
+    "P-W",
+    "AR-W3"
+   ]
+  },
+  "RW4": {
+   "compare": [
+    "B-W2",
+    "P-W2",
+    "AR-W2"
+   ]
+  }
+ },
+ "reportStatuses": {
+  "RFe": {
+   "established": {
+    "applicability": "not-evaluated",
+    "f.demo": "not-evaluated",
+    "p.demo": "not-evaluated",
+    "q.demo": "not-evaluated"
+   },
+   "missing": {
+    "applicability": "matched",
+    "f.demo": "matched",
+    "p.demo": "matched",
+    "q.demo": "matched"
+   }
+  },
+  "RF2": {
+   "established": {
+    "applicability": "not-evaluated",
+    "f.demo": "not-evaluated",
+    "p.demo": "not-evaluated",
+    "q.demo": "not-evaluated"
+   },
+   "missing": {
+    "applicability": "not-evaluated",
+    "f.demo": "not-evaluated",
+    "p.demo": "not-evaluated",
+    "q.demo": "not-evaluated"
+   }
+  },
+  "RSx": {
+   "established": {
+    "applicability": "matched",
+    "f.demo": "matched",
+    "p.demo": "matched",
+    "q.demo": "matched"
+   },
+   "missing": {
+    "applicability": "matched",
+    "f.demo": "mismatched",
+    "p.demo": "matched",
+    "q.demo": "matched"
+   }
+  },
+  "RSy": {
+   "established": {
+    "applicability": "matched",
+    "f.demo": "mismatched",
+    "p.demo": "matched",
+    "q.demo": "matched"
+   },
+   "missing": {
+    "applicability": "matched",
+    "f.demo": "matched",
+    "p.demo": "matched",
+    "q.demo": "matched"
+   }
+  },
+  "RID10": {
+   "established": {
+    "applicability": "matched",
+    "f.demo": "matched",
+    "p.demo": "matched",
+    "q.demo": "matched"
+   },
+   "missing": {
+    "applicability": "not-evaluated",
+    "f.demo": "not-evaluated",
+    "p.demo": "not-evaluated",
+    "q.demo": "not-evaluated"
+   }
+  },
+  "RX-F": {
+   "established": {
+    "applicability": "matched",
+    "f.demo": "matched",
+    "p.demo": "matched",
+    "q.demo": "matched"
+   },
+   "missing": {
+    "applicability": "not-evaluated",
+    "f.demo": "not-evaluated",
+    "p.demo": "not-evaluated",
+    "q.demo": "not-evaluated"
+   }
+  },
+  "RX-S": {
+   "established": {
+    "applicability": "matched",
+    "f.demo": "matched",
+    "p.demo": "matched",
+    "q.demo": "matched"
+   },
+   "missing": {
+    "applicability": "mismatched",
+    "f.demo": "matched",
+    "p.demo": "matched",
+    "q.demo": "matched"
+   }
+  },
+  "RR-S": {
+   "established": {
+    "applicability": "matched",
+    "f.demo": "matched",
+    "p.demo": "matched",
+    "q.demo": "matched"
+   },
+   "missing": {
+    "applicability": "matched",
+    "f.demo": "matched",
+    "p.demo": "matched",
+    "q.demo": "matched"
+   }
+  },
+  "RB-S": {
+   "established": {
+    "applicability": "matched",
+    "f.demo": "matched",
+    "p.demo": "matched",
+    "q.demo": "matched"
+   },
+   "missing": {
+    "applicability": "matched",
+    "f.demo": "matched",
+    "p.demo": "matched",
+    "q.demo": "matched"
+   }
+  },
+  "RM-S": {
+   "established": {
+    "applicability": "matched",
+    "f.demo": "matched",
+    "p.demo": "matched",
+    "q.demo": "matched"
+   },
+   "missing": {
+    "applicability": "mismatched",
+    "f.demo": "matched",
+    "p.demo": "mismatched",
+    "q.demo": "matched"
+   }
+  },
+  "RP": {
+   "established": {
+    "applicability": "not-compared",
+    "f.demo": "not-compared",
+    "p.demo": "not-compared",
+    "q.demo": "not-compared"
+   },
+   "missing": {
+    "applicability": "not-compared",
+    "f.demo": "not-compared",
+    "p.demo": "not-compared",
+    "q.demo": "not-compared"
+   }
+  },
+  "RC": {
+   "established": {
+    "applicability": "matched",
+    "f.demo": "matched",
+    "p.demo": "matched",
+    "q.demo": "matched"
+   },
+   "missing": {
+    "applicability": "not-compared",
+    "f.demo": "not-compared",
+    "p.demo": "not-compared",
+    "q.demo": "not-compared"
+   }
+  },
+  "RK": {
+   "established": {
+    "applicability": "not-compared",
+    "f.demo": "not-compared",
+    "p.demo": "not-compared",
+    "q.demo": "not-compared"
+   },
+   "missing": {
+    "applicability": "not-compared",
+    "f.demo": "not-compared",
+    "p.demo": "not-compared",
+    "q.demo": "not-compared"
+   }
+  },
+  "RE": {
+   "established": {
+    "applicability": "matched",
+    "f.demo": "matched",
+    "p.demo": "matched",
+    "q.demo": "matched"
+   },
+   "missing": {
+    "applicability": "matched",
+    "f.demo": "matched",
+    "p.demo": "matched",
+    "q.demo": "matched"
+   }
+  },
+  "RW0": {
+   "visit-1": {
+    "applicability": "matched",
+    "f.demo": "mismatched",
+    "p.demo": "matched",
+    "q.demo": "matched"
+   },
+   "visit-2": {
+    "applicability": "not-evaluated",
+    "f.demo": "not-evaluated",
+    "p.demo": "not-evaluated",
+    "q.demo": "not-evaluated"
+   },
+   "visit-3": {
+    "applicability": "not-evaluated",
+    "f.demo": "not-evaluated",
+    "p.demo": "not-evaluated",
+    "q.demo": "not-evaluated"
+   }
+  },
+  "RW1": {
+   "visit-1": {
+    "applicability": "matched",
+    "f.demo": "mismatched",
+    "p.demo": "matched",
+    "q.demo": "matched"
+   },
+   "visit-2": {
+    "applicability": "matched",
+    "f.demo": "matched",
+    "p.demo": "matched",
+    "q.demo": "matched"
+   },
+   "visit-3": {
+    "applicability": "not-evaluated",
+    "f.demo": "not-evaluated",
+    "p.demo": "not-evaluated",
+    "q.demo": "not-evaluated"
+   }
+  },
+  "RW2": {
+   "visit-1": {
+    "applicability": "matched",
+    "f.demo": "mismatched",
+    "p.demo": "matched",
+    "q.demo": "matched"
+   },
+   "visit-2": {
+    "applicability": "not-evaluated",
+    "f.demo": "not-evaluated",
+    "p.demo": "not-evaluated",
+    "q.demo": "not-evaluated"
+   },
+   "visit-3": {
+    "applicability": "matched",
+    "f.demo": "matched",
+    "p.demo": "mismatched",
+    "q.demo": "matched"
+   }
+  },
+  "RW3": {
+   "visit-1": {
+    "applicability": "matched",
+    "f.demo": "mismatched",
+    "p.demo": "matched",
+    "q.demo": "matched"
+   },
+   "visit-2": {
+    "applicability": "matched",
+    "f.demo": "mismatched",
+    "p.demo": "matched",
+    "q.demo": "matched"
+   },
+   "visit-3": {
+    "applicability": "matched",
+    "f.demo": "matched",
+    "p.demo": "mismatched",
+    "q.demo": "matched"
+   }
+  },
+  "RW4": {
+   "visit-1": {
+    "applicability": "matched",
+    "f.demo": "mismatched",
+    "p.demo": "matched",
+    "q.demo": "matched"
+   },
+   "visit-2": {
+    "applicability": "not-evaluated",
+    "f.demo": "not-evaluated",
+    "p.demo": "not-evaluated",
+    "q.demo": "not-evaluated"
+   },
+   "visit-3": {
+    "applicability": "matched",
+    "f.demo": "matched",
+    "p.demo": "matched",
+    "q.demo": "matched"
+   }
+  }
+ },
+ "cases": {
+  "R1-01": {
+   "note": "identical execution and comparison identities",
+   "baseline": "P-01",
+   "original": {
+    "attemptId": "a0",
+    "sequence": 0,
+    "report": "R-03"
+   },
+   "retries": [
+    {
+     "attemptId": "a1",
+     "sequence": 1,
+     "retryOf": "a0",
+     "report": "R-01"
+    }
+   ],
+   "expect": {
+    "original": {
+     "denominator": 8,
+     "status": "partial",
+     "numerator": 4,
+     "score": null,
+     "counts": {
+      "match": 4,
+      "not-evaluated": 4
+     }
+    },
+    "refused": [],
+    "retry": {
+     "measure": {
+      "denominator": 8,
+      "status": "complete",
+      "numerator": 8,
+      "score": "8/8",
+      "counts": {
+       "match": 8
+      }
+     },
+     "admitted": [
+      "a1"
+     ],
+     "contributing": [
+      "a1"
+     ],
+     "items": {
+      "established/applicability": {
+       "primary": "match",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "established/f.demo": {
+       "primary": "match",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "established/p.demo": {
+       "primary": "match",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "established/q.demo": {
+       "primary": "match",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "missing/applicability": {
+       "primary": "match",
+       "attempt": "a1",
+       "recovered": true
+      },
+      "missing/f.demo": {
+       "primary": "match",
+       "attempt": "a1",
+       "recovered": true
+      },
+      "missing/p.demo": {
+       "primary": "match",
+       "attempt": "a1",
+       "recovered": true
+      },
+      "missing/q.demo": {
+       "primary": "match",
+       "attempt": "a1",
+       "recovered": true
+      }
+     },
+     "inconsistent": [],
+     "conflicts": []
+    }
+   }
+  },
+  "R1-02": {
+   "note": "identical execution; a different locked prediction fingerprint (rationale only) and its binding",
+   "baseline": "P-01",
+   "original": {
+    "attemptId": "a0",
+    "sequence": 0,
+    "report": "R-03"
+   },
+   "retries": [
+    {
+     "attemptId": "a1",
+     "sequence": 1,
+     "retryOf": "a0",
+     "report": "RR-S"
+    }
+   ],
+   "expect": {
+    "original": {
+     "denominator": 8,
+     "status": "partial",
+     "numerator": 4,
+     "score": null,
+     "counts": {
+      "match": 4,
+      "not-evaluated": 4
+     }
+    },
+    "refused": [
+     {
+      "attemptId": "a1",
+      "sequence": 1,
+      "reasons": [
+       "RETRY-BASELINE-DIFFERS",
+       "RETRY-BINDING-DIFFERS"
+      ]
+     }
+    ],
+    "retry": null
+   }
+  },
+  "R1-02b": {
+   "note": "constructed: report claims the original binding but a different prediction fingerprint",
+   "baseline": "P-01",
+   "original": {
+    "attemptId": "a0",
+    "sequence": 0,
+    "report": "R-03"
+   },
+   "retries": [
+    {
+     "attemptId": "a1",
+     "sequence": 1,
+     "retryOf": "a0",
+     "report": "R-01-pred"
+    }
+   ],
+   "expect": {
+    "original": {
+     "denominator": 8,
+     "status": "partial",
+     "numerator": 4,
+     "score": null,
+     "counts": {
+      "match": 4,
+      "not-evaluated": 4
+     }
+    },
+    "refused": [
+     {
+      "attemptId": "a1",
+      "sequence": 1,
+      "reasons": [
+       "RETRY-BASELINE-DIFFERS"
+      ]
+     }
+    ],
+    "retry": null
+   }
+  },
+  "R1-03": {
+   "note": "identical execution; a different binding, same baseline",
+   "baseline": "P-01",
+   "original": {
+    "attemptId": "a0",
+    "sequence": 0,
+    "report": "R-03"
+   },
+   "retries": [
+    {
+     "attemptId": "a1",
+     "sequence": 1,
+     "retryOf": "a0",
+     "report": "RB-S"
+    }
+   ],
+   "expect": {
+    "original": {
+     "denominator": 8,
+     "status": "partial",
+     "numerator": 4,
+     "score": null,
+     "counts": {
+      "match": 4,
+      "not-evaluated": 4
+     }
+    },
+    "refused": [
+     {
+      "attemptId": "a1",
+      "sequence": 1,
+      "reasons": [
+       "RETRY-BINDING-DIFFERS"
+      ]
+     }
+    ],
+    "retry": null
+   }
+  },
+  "R1-04": {
+   "note": "identical execution; applicability and p.demo mapped to each other's declaration",
+   "baseline": "P-01",
+   "original": {
+    "attemptId": "a0",
+    "sequence": 0,
+    "report": "R-03"
+   },
+   "retries": [
+    {
+     "attemptId": "a1",
+     "sequence": 1,
+     "retryOf": "a0",
+     "report": "RM-S"
+    }
+   ],
+   "expect": {
+    "original": {
+     "denominator": 8,
+     "status": "partial",
+     "numerator": 4,
+     "score": null,
+     "counts": {
+      "match": 4,
+      "not-evaluated": 4
+     }
+    },
+    "refused": [
+     {
+      "attemptId": "a1",
+      "sequence": 1,
+      "reasons": [
+       "RETRY-BINDING-DIFFERS",
+       "RETRY-MAPPING-DIFFERS"
+      ]
+     }
+    ],
+    "retry": null
+   }
+  },
+  "R1-04b": {
+   "note": "constructed: report claims the original binding; its p.demo items name another declaration",
+   "baseline": "P-01",
+   "original": {
+    "attemptId": "a0",
+    "sequence": 0,
+    "report": "R-03"
+   },
+   "retries": [
+    {
+     "attemptId": "a1",
+     "sequence": 1,
+     "retryOf": "a0",
+     "report": "R-01-map"
+    }
+   ],
+   "expect": {
+    "original": {
+     "denominator": 8,
+     "status": "partial",
+     "numerator": 4,
+     "score": null,
+     "counts": {
+      "match": 4,
+      "not-evaluated": 4
+     }
+    },
+    "refused": [
+     {
+      "attemptId": "a1",
+      "sequence": 1,
+      "reasons": [
+       "RETRY-MAPPING-DIFFERS"
+      ]
+     }
+    ],
+    "retry": null
+   }
+  },
+  "R1-05": {
+   "note": "constructed revised-track report: track revised, baseline plus a revision, one item from the revision",
+   "baseline": "P-01",
+   "original": {
+    "attemptId": "a0",
+    "sequence": 0,
+    "report": "R-03"
+   },
+   "retries": [
+    {
+     "attemptId": "a1",
+     "sequence": 1,
+     "retryOf": "a0",
+     "report": "R-01-rev"
+    }
+   ],
+   "expect": {
+    "original": {
+     "denominator": 8,
+     "status": "partial",
+     "numerator": 4,
+     "score": null,
+     "counts": {
+      "match": 4,
+      "not-evaluated": 4
+     }
+    },
+    "refused": [
+     {
+      "attemptId": "a1",
+      "sequence": 1,
+      "reasons": [
+       "RETRY-BASELINE-DIFFERS",
+       "RETRY-MAPPING-DIFFERS",
+       "RETRY-TRACK-DIFFERS"
+      ]
+     }
+    ],
+    "retry": null
+   }
+  },
+  "R1-05b": {
+   "note": "constructed: only the track relabelled",
+   "baseline": "P-01",
+   "original": {
+    "attemptId": "a0",
+    "sequence": 0,
+    "report": "R-03"
+   },
+   "retries": [
+    {
+     "attemptId": "a1",
+     "sequence": 1,
+     "retryOf": "a0",
+     "report": "R-01-track"
+    }
+   ],
+   "expect": {
+    "original": {
+     "denominator": 8,
+     "status": "partial",
+     "numerator": 4,
+     "score": null,
+     "counts": {
+      "match": 4,
+      "not-evaluated": 4
+     }
+    },
+    "refused": [
+     {
+      "attemptId": "a1",
+      "sequence": 1,
+      "reasons": [
+       "RETRY-TRACK-DIFFERS"
+      ]
+     }
+    ],
+    "retry": null
+   }
+  },
+  "R1-06": {
+   "note": "constructed: policy /2",
+   "baseline": "P-01",
+   "original": {
+    "attemptId": "a0",
+    "sequence": 0,
+    "report": "R-03"
+   },
+   "retries": [
+    {
+     "attemptId": "a1",
+     "sequence": 1,
+     "retryOf": "a0",
+     "report": "R-01-policy"
+    }
+   ],
+   "expect": {
+    "original": {
+     "denominator": 8,
+     "status": "partial",
+     "numerator": 4,
+     "score": null,
+     "counts": {
+      "match": 4,
+      "not-evaluated": 4
+     }
+    },
+    "refused": [
+     {
+      "attemptId": "a1",
+      "sequence": 1,
+      "reasons": [
+       "RETRY-POLICY-DIFFERS"
+      ]
+     }
+    ],
+    "retry": null
+   }
+  },
+  "R1-07": {
+   "note": "changed program bytes",
+   "baseline": "P-01",
+   "original": {
+    "attemptId": "a0",
+    "sequence": 0,
+    "report": "R-03"
+   },
+   "retries": [
+    {
+     "attemptId": "a1",
+     "sequence": 1,
+     "retryOf": "a0",
+     "report": "RP"
+    }
+   ],
+   "expect": {
+    "original": {
+     "denominator": 8,
+     "status": "partial",
+     "numerator": 4,
+     "score": null,
+     "counts": {
+      "match": 4,
+      "not-evaluated": 4
+     }
+    },
+    "refused": [
+     {
+      "attemptId": "a1",
+      "sequence": 1,
+      "reasons": [
+       "RETRY-INPUTS-DIFFER"
+      ]
+     }
+    ],
+    "retry": null
+   }
+  },
+  "R1-08": {
+   "note": "changed case input",
+   "baseline": "P-01",
+   "original": {
+    "attemptId": "a0",
+    "sequence": 0,
+    "report": "R-03"
+   },
+   "retries": [
+    {
+     "attemptId": "a1",
+     "sequence": 1,
+     "retryOf": "a0",
+     "report": "RC"
+    }
+   ],
+   "expect": {
+    "original": {
+     "denominator": 8,
+     "status": "partial",
+     "numerator": 4,
+     "score": null,
+     "counts": {
+      "match": 4,
+      "not-evaluated": 4
+     }
+    },
+    "refused": [
+     {
+      "attemptId": "a1",
+      "sequence": 1,
+      "reasons": [
+       "RETRY-INPUTS-DIFFER"
+      ]
+     }
+    ],
+    "retry": null
+   }
+  },
+  "R1-09": {
+   "note": "changed configuration",
+   "baseline": "P-01",
+   "original": {
+    "attemptId": "a0",
+    "sequence": 0,
+    "report": "R-03"
+   },
+   "retries": [
+    {
+     "attemptId": "a1",
+     "sequence": 1,
+     "retryOf": "a0",
+     "report": "RK"
+    }
+   ],
+   "expect": {
+    "original": {
+     "denominator": 8,
+     "status": "partial",
+     "numerator": 4,
+     "score": null,
+     "counts": {
+      "match": 4,
+      "not-evaluated": 4
+     }
+    },
+    "refused": [
+     {
+      "attemptId": "a1",
+      "sequence": 1,
+      "reasons": [
+       "RETRY-INPUTS-DIFFER"
+      ]
+     }
+    ],
+    "retry": null
+   }
+  },
+  "R1-10": {
+   "note": "changed engine identity; every item matched",
+   "baseline": "P-01",
+   "original": {
+    "attemptId": "a0",
+    "sequence": 0,
+    "report": "R-03"
+   },
+   "retries": [
+    {
+     "attemptId": "a1",
+     "sequence": 1,
+     "retryOf": "a0",
+     "report": "RE"
+    }
+   ],
+   "expect": {
+    "original": {
+     "denominator": 8,
+     "status": "partial",
+     "numerator": 4,
+     "score": null,
+     "counts": {
+      "match": 4,
+      "not-evaluated": 4
+     }
+    },
+    "refused": [
+     {
+      "attemptId": "a1",
+      "sequence": 1,
+      "reasons": [
+       "RETRY-INPUTS-DIFFER"
+      ]
+     }
+    ],
+    "retry": null
+   }
+  },
+  "R1-11": {
+   "note": "attempt declares the original execution fingerprint; its report is of another execution",
+   "baseline": "P-01",
+   "original": {
+    "attemptId": "a0",
+    "sequence": 0,
+    "report": "R-03"
+   },
+   "retries": [
+    {
+     "attemptId": "a1",
+     "sequence": 1,
+     "retryOf": "a0",
+     "report": "RE",
+     "execution": {
+      "executionOf": "R-03"
+     }
+    }
+   ],
+   "expect": {
+    "original": {
+     "denominator": 8,
+     "status": "partial",
+     "numerator": 4,
+     "score": null,
+     "counts": {
+      "match": 4,
+      "not-evaluated": 4
+     }
+    },
+    "refused": [
+     {
+      "attemptId": "a1",
+      "sequence": 1,
+      "reasons": [
+       "ATTEMPT-REPORT-CONTRADICTS",
+       "RETRY-INPUTS-DIFFER"
+      ]
+     }
+    ],
+    "retry": null
+   }
+  },
+  "R1-11b": {
+   "note": "attempt declares AR-S's actual results; its report is of AR-F",
+   "baseline": "P-01",
+   "original": {
+    "attemptId": "a0",
+    "sequence": 0,
+    "report": "R-03"
+   },
+   "retries": [
+    {
+     "attemptId": "a1",
+     "sequence": 1,
+     "retryOf": "a0",
+     "report": "R-03",
+     "actualResults": {
+      "actualResultsOf": "R-01"
+     }
+    }
+   ],
+   "expect": {
+    "original": {
+     "denominator": 8,
+     "status": "partial",
+     "numerator": 4,
+     "score": null,
+     "counts": {
+      "match": 4,
+      "not-evaluated": 4
+     }
+    },
+    "refused": [
+     {
+      "attemptId": "a1",
+      "sequence": 1,
+      "reasons": [
+       "ATTEMPT-REPORT-CONTRADICTS"
+      ]
+     }
+    ],
+    "retry": null
+   }
+  },
+  "R1-11c": {
+   "note": "the original's declared execution contradicts its report",
+   "baseline": "P-01",
+   "original": {
+    "attemptId": "a0",
+    "sequence": 0,
+    "report": "R-03",
+    "execution": {
+     "executionOf": "R-02"
+    }
+   },
+   "retries": [
+    {
+     "attemptId": "a1",
+     "sequence": 1,
+     "retryOf": "a0",
+     "report": "R-01"
+    }
+   ],
+   "expect": {
+    "raises": "ORIGINAL-INVALID"
+   }
+  },
+  "R1-12": {
+   "note": "report without its binding identity",
+   "baseline": "P-01",
+   "original": {
+    "attemptId": "a0",
+    "sequence": 0,
+    "report": "R-03"
+   },
+   "retries": [
+    {
+     "attemptId": "a1",
+     "sequence": 1,
+     "retryOf": "a0",
+     "report": "R-01-nobinding"
+    }
+   ],
+   "expect": {
+    "original": {
+     "denominator": 8,
+     "status": "partial",
+     "numerator": 4,
+     "score": null,
+     "counts": {
+      "match": 4,
+      "not-evaluated": 4
+     }
+    },
+    "refused": [
+     {
+      "attemptId": "a1",
+      "sequence": 1,
+      "reasons": [
+       "RETRY-REPORT-INVALID"
+      ]
+     }
+    ],
+    "retry": null
+   }
+  },
+  "R1-13": {
+   "note": "re-review 1 counterexample: a different prediction would improve the retry score (8/8)",
+   "baseline": "P-01x",
+   "original": {
+    "attemptId": "a0",
+    "sequence": 0,
+    "report": "RX-F"
+   },
+   "retries": [
+    {
+     "attemptId": "a1",
+     "sequence": 1,
+     "retryOf": "a0",
+     "report": "R-01"
+    }
+   ],
+   "expect": {
+    "original": {
+     "denominator": 8,
+     "status": "partial",
+     "numerator": 4,
+     "score": null,
+     "counts": {
+      "match": 4,
+      "not-evaluated": 4
+     }
+    },
+    "refused": [
+     {
+      "attemptId": "a1",
+      "sequence": 1,
+      "reasons": [
+       "RETRY-BASELINE-DIFFERS",
+       "RETRY-BINDING-DIFFERS"
+      ]
+     }
+    ],
+    "retry": null
+   }
+  },
+  "R1-14": {
+   "note": "a different prediction that would worsen the retry score (7/8)",
+   "baseline": "P-01",
+   "original": {
+    "attemptId": "a0",
+    "sequence": 0,
+    "report": "R-03"
+   },
+   "retries": [
+    {
+     "attemptId": "a1",
+     "sequence": 1,
+     "retryOf": "a0",
+     "report": "RX-S"
+    }
+   ],
+   "expect": {
+    "original": {
+     "denominator": 8,
+     "status": "partial",
+     "numerator": 4,
+     "score": null,
+     "counts": {
+      "match": 4,
+      "not-evaluated": 4
+     }
+    },
+    "refused": [
+     {
+      "attemptId": "a1",
+      "sequence": 1,
+      "reasons": [
+       "RETRY-BASELINE-DIFFERS",
+       "RETRY-BINDING-DIFFERS"
+      ]
+     }
+    ],
+    "retry": null
+   }
+  },
+  "R1-15": {
+   "note": "unchanged baseline; genuine external failure (ID-10, LIMIT-TOTAL-TIME); valid successful retry",
+   "baseline": "P-01",
+   "original": {
+    "attemptId": "a0",
+    "sequence": 0,
+    "report": "RID10"
+   },
+   "retries": [
+    {
+     "attemptId": "a1",
+     "sequence": 1,
+     "retryOf": "a0",
+     "report": "R-01"
+    }
+   ],
+   "expect": {
+    "original": {
+     "denominator": 8,
+     "status": "partial",
+     "numerator": 4,
+     "score": null,
+     "counts": {
+      "match": 4,
+      "not-evaluated": 4
+     }
+    },
+    "refused": [],
+    "retry": {
+     "measure": {
+      "denominator": 8,
+      "status": "complete",
+      "numerator": 8,
+      "score": "8/8",
+      "counts": {
+       "match": 8
+      }
+     },
+     "admitted": [
+      "a1"
+     ],
+     "contributing": [
+      "a1"
+     ],
+     "items": {
+      "established/applicability": {
+       "primary": "match",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "established/f.demo": {
+       "primary": "match",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "established/p.demo": {
+       "primary": "match",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "established/q.demo": {
+       "primary": "match",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "missing/applicability": {
+       "primary": "match",
+       "attempt": "a1",
+       "recovered": true
+      },
+      "missing/f.demo": {
+       "primary": "match",
+       "attempt": "a1",
+       "recovered": true
+      },
+      "missing/p.demo": {
+       "primary": "match",
+       "attempt": "a1",
+       "recovered": true
+      },
+      "missing/q.demo": {
+       "primary": "match",
+       "attempt": "a1",
+       "recovered": true
+      }
+     },
+     "inconsistent": [],
+     "conflicts": []
+    }
+   }
+  },
+  "REV-1": {
+   "note": "reviewer: retry with the locked prediction baseline: 7/8",
+   "baseline": "P-01x",
+   "original": {
+    "attemptId": "orig",
+    "sequence": 0,
+    "report": "RX-F"
+   },
+   "retries": [
+    {
+     "attemptId": "next",
+     "sequence": 1,
+     "retryOf": "orig",
+     "report": "RX-S"
+    }
+   ],
+   "expect": {
+    "original": {
+     "denominator": 8,
+     "status": "partial",
+     "numerator": 4,
+     "score": null,
+     "counts": {
+      "match": 4,
+      "not-evaluated": 4
+     }
+    },
+    "refused": [],
+    "retry": {
+     "measure": {
+      "denominator": 8,
+      "status": "complete",
+      "numerator": 7,
+      "score": "7/8",
+      "counts": {
+       "match": 7,
+       "mismatch": 1
+      }
+     },
+     "admitted": [
+      "next"
+     ],
+     "contributing": [
+      "next"
+     ],
+     "items": {
+      "established/applicability": {
+       "primary": "match",
+       "attempt": "orig",
+       "recovered": false
+      },
+      "established/f.demo": {
+       "primary": "match",
+       "attempt": "orig",
+       "recovered": false
+      },
+      "established/p.demo": {
+       "primary": "match",
+       "attempt": "orig",
+       "recovered": false
+      },
+      "established/q.demo": {
+       "primary": "match",
+       "attempt": "orig",
+       "recovered": false
+      },
+      "missing/applicability": {
+       "primary": "mismatch",
+       "attempt": "next",
+       "recovered": true
+      },
+      "missing/f.demo": {
+       "primary": "match",
+       "attempt": "next",
+       "recovered": true
+      },
+      "missing/p.demo": {
+       "primary": "match",
+       "attempt": "next",
+       "recovered": true
+      },
+      "missing/q.demo": {
+       "primary": "match",
+       "attempt": "next",
+       "recovered": true
+      }
+     },
+     "inconsistent": [],
+     "conflicts": []
+    }
+   }
+  },
+  "REV-2": {
+   "note": "reviewer: retry compared with different predictions: was 8/8, now refused",
+   "baseline": "P-01x",
+   "original": {
+    "attemptId": "orig",
+    "sequence": 0,
+    "report": "RX-F"
+   },
+   "retries": [
+    {
+     "attemptId": "next",
+     "sequence": 1,
+     "retryOf": "orig",
+     "report": "R-01"
+    }
+   ],
+   "expect": {
+    "original": {
+     "denominator": 8,
+     "status": "partial",
+     "numerator": 4,
+     "score": null,
+     "counts": {
+      "match": 4,
+      "not-evaluated": 4
+     }
+    },
+    "refused": [
+     {
+      "attemptId": "next",
+      "sequence": 1,
+      "reasons": [
+       "RETRY-BASELINE-DIFFERS",
+       "RETRY-BINDING-DIFFERS"
+      ]
+     }
+    ],
+    "retry": null
+   }
+  },
+  "REV-3": {
+   "note": "reviewer: retry-1 failed again, retry-2 supplied every recovered item",
+   "baseline": "P-01x",
+   "original": {
+    "attemptId": "orig",
+    "sequence": 0,
+    "report": "RX-F"
+   },
+   "retries": [
+    {
+     "attemptId": "retry-1",
+     "sequence": 1,
+     "retryOf": "orig",
+     "report": "RX-F"
+    },
+    {
+     "attemptId": "retry-2",
+     "sequence": 2,
+     "retryOf": "orig",
+     "report": "RX-S"
+    }
+   ],
+   "expect": {
+    "original": {
+     "denominator": 8,
+     "status": "partial",
+     "numerator": 4,
+     "score": null,
+     "counts": {
+      "match": 4,
+      "not-evaluated": 4
+     }
+    },
+    "refused": [],
+    "retry": {
+     "measure": {
+      "denominator": 8,
+      "status": "complete",
+      "numerator": 7,
+      "score": "7/8",
+      "counts": {
+       "match": 7,
+       "mismatch": 1
+      }
+     },
+     "admitted": [
+      "retry-1",
+      "retry-2"
+     ],
+     "contributing": [
+      "retry-2"
+     ],
+     "items": {
+      "established/applicability": {
+       "primary": "match",
+       "attempt": "orig",
+       "recovered": false
+      },
+      "established/f.demo": {
+       "primary": "match",
+       "attempt": "orig",
+       "recovered": false
+      },
+      "established/p.demo": {
+       "primary": "match",
+       "attempt": "orig",
+       "recovered": false
+      },
+      "established/q.demo": {
+       "primary": "match",
+       "attempt": "orig",
+       "recovered": false
+      },
+      "missing/applicability": {
+       "primary": "mismatch",
+       "attempt": "retry-2",
+       "recovered": true
+      },
+      "missing/f.demo": {
+       "primary": "match",
+       "attempt": "retry-2",
+       "recovered": true
+      },
+      "missing/p.demo": {
+       "primary": "match",
+       "attempt": "retry-2",
+       "recovered": true
+      },
+      "missing/q.demo": {
+       "primary": "match",
+       "attempt": "retry-2",
+       "recovered": true
+      }
+     },
+     "inconsistent": [],
+     "conflicts": []
+    }
+   }
+  },
+  "REV-4": {
+   "note": "both reviewer comparisons in one history: the different-prediction one cannot improve the view",
+   "baseline": "P-01x",
+   "original": {
+    "attemptId": "orig",
+    "sequence": 0,
+    "report": "RX-F"
+   },
+   "retries": [
+    {
+     "attemptId": "next",
+     "sequence": 1,
+     "retryOf": "orig",
+     "report": "RX-S"
+    },
+    {
+     "attemptId": "next2",
+     "sequence": 2,
+     "retryOf": "orig",
+     "report": "R-01"
+    }
+   ],
+   "expect": {
+    "original": {
+     "denominator": 8,
+     "status": "partial",
+     "numerator": 4,
+     "score": null,
+     "counts": {
+      "match": 4,
+      "not-evaluated": 4
+     }
+    },
+    "refused": [
+     {
+      "attemptId": "next2",
+      "sequence": 2,
+      "reasons": [
+       "RETRY-BASELINE-DIFFERS",
+       "RETRY-BINDING-DIFFERS"
+      ]
+     }
+    ],
+    "retry": {
+     "measure": {
+      "denominator": 8,
+      "status": "complete",
+      "numerator": 7,
+      "score": "7/8",
+      "counts": {
+       "match": 7,
+       "mismatch": 1
+      }
+     },
+     "admitted": [
+      "next"
+     ],
+     "contributing": [
+      "next"
+     ],
+     "items": {
+      "established/applicability": {
+       "primary": "match",
+       "attempt": "orig",
+       "recovered": false
+      },
+      "established/f.demo": {
+       "primary": "match",
+       "attempt": "orig",
+       "recovered": false
+      },
+      "established/p.demo": {
+       "primary": "match",
+       "attempt": "orig",
+       "recovered": false
+      },
+      "established/q.demo": {
+       "primary": "match",
+       "attempt": "orig",
+       "recovered": false
+      },
+      "missing/applicability": {
+       "primary": "mismatch",
+       "attempt": "next",
+       "recovered": true
+      },
+      "missing/f.demo": {
+       "primary": "match",
+       "attempt": "next",
+       "recovered": true
+      },
+      "missing/p.demo": {
+       "primary": "match",
+       "attempt": "next",
+       "recovered": true
+      },
+      "missing/q.demo": {
+       "primary": "match",
+       "attempt": "next",
+       "recovered": true
+      }
+     },
+     "inconsistent": [],
+     "conflicts": []
+    }
+   }
+  },
+  "REV-4r": {
+   "note": "as REV-4 with the different-prediction comparison first",
+   "baseline": "P-01x",
+   "original": {
+    "attemptId": "orig",
+    "sequence": 0,
+    "report": "RX-F"
+   },
+   "retries": [
+    {
+     "attemptId": "next2",
+     "sequence": 1,
+     "retryOf": "orig",
+     "report": "R-01"
+    },
+    {
+     "attemptId": "next",
+     "sequence": 2,
+     "retryOf": "orig",
+     "report": "RX-S"
+    }
+   ],
+   "expect": {
+    "original": {
+     "denominator": 8,
+     "status": "partial",
+     "numerator": 4,
+     "score": null,
+     "counts": {
+      "match": 4,
+      "not-evaluated": 4
+     }
+    },
+    "refused": [
+     {
+      "attemptId": "next2",
+      "sequence": 1,
+      "reasons": [
+       "RETRY-BASELINE-DIFFERS",
+       "RETRY-BINDING-DIFFERS"
+      ]
+     }
+    ],
+    "retry": {
+     "measure": {
+      "denominator": 8,
+      "status": "complete",
+      "numerator": 7,
+      "score": "7/8",
+      "counts": {
+       "match": 7,
+       "mismatch": 1
+      }
+     },
+     "admitted": [
+      "next"
+     ],
+     "contributing": [
+      "next"
+     ],
+     "items": {
+      "established/applicability": {
+       "primary": "match",
+       "attempt": "orig",
+       "recovered": false
+      },
+      "established/f.demo": {
+       "primary": "match",
+       "attempt": "orig",
+       "recovered": false
+      },
+      "established/p.demo": {
+       "primary": "match",
+       "attempt": "orig",
+       "recovered": false
+      },
+      "established/q.demo": {
+       "primary": "match",
+       "attempt": "orig",
+       "recovered": false
+      },
+      "missing/applicability": {
+       "primary": "mismatch",
+       "attempt": "next",
+       "recovered": true
+      },
+      "missing/f.demo": {
+       "primary": "match",
+       "attempt": "next",
+       "recovered": true
+      },
+      "missing/p.demo": {
+       "primary": "match",
+       "attempt": "next",
+       "recovered": true
+      },
+      "missing/q.demo": {
+       "primary": "match",
+       "attempt": "next",
+       "recovered": true
+      }
+     },
+     "inconsistent": [],
+     "conflicts": []
+    }
+   }
+  },
+  "R2-01": {
+   "note": "one failed original, one successful retry",
+   "baseline": "P-01",
+   "original": {
+    "attemptId": "a0",
+    "sequence": 0,
+    "report": "R-03"
+   },
+   "retries": [
+    {
+     "attemptId": "a1",
+     "sequence": 1,
+     "retryOf": "a0",
+     "report": "R-01"
+    }
+   ],
+   "expect": {
+    "original": {
+     "denominator": 8,
+     "status": "partial",
+     "numerator": 4,
+     "score": null,
+     "counts": {
+      "match": 4,
+      "not-evaluated": 4
+     }
+    },
+    "refused": [],
+    "retry": {
+     "measure": {
+      "denominator": 8,
+      "status": "complete",
+      "numerator": 8,
+      "score": "8/8",
+      "counts": {
+       "match": 8
+      }
+     },
+     "admitted": [
+      "a1"
+     ],
+     "contributing": [
+      "a1"
+     ],
+     "items": {
+      "established/applicability": {
+       "primary": "match",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "established/f.demo": {
+       "primary": "match",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "established/p.demo": {
+       "primary": "match",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "established/q.demo": {
+       "primary": "match",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "missing/applicability": {
+       "primary": "match",
+       "attempt": "a1",
+       "recovered": true
+      },
+      "missing/f.demo": {
+       "primary": "match",
+       "attempt": "a1",
+       "recovered": true
+      },
+      "missing/p.demo": {
+       "primary": "match",
+       "attempt": "a1",
+       "recovered": true
+      },
+      "missing/q.demo": {
+       "primary": "match",
+       "attempt": "a1",
+       "recovered": true
+      }
+     },
+     "inconsistent": [],
+     "conflicts": []
+    }
+   }
+  },
+  "R2-02": {
+   "note": "failed retry, then a successful retry",
+   "baseline": "P-01",
+   "original": {
+    "attemptId": "a0",
+    "sequence": 0,
+    "report": "R-03"
+   },
+   "retries": [
+    {
+     "attemptId": "a1",
+     "sequence": 1,
+     "retryOf": "a0",
+     "report": "R-03"
+    },
+    {
+     "attemptId": "a2",
+     "sequence": 2,
+     "retryOf": "a0",
+     "report": "R-01"
+    }
+   ],
+   "expect": {
+    "original": {
+     "denominator": 8,
+     "status": "partial",
+     "numerator": 4,
+     "score": null,
+     "counts": {
+      "match": 4,
+      "not-evaluated": 4
+     }
+    },
+    "refused": [],
+    "retry": {
+     "measure": {
+      "denominator": 8,
+      "status": "complete",
+      "numerator": 8,
+      "score": "8/8",
+      "counts": {
+       "match": 8
+      }
+     },
+     "admitted": [
+      "a1",
+      "a2"
+     ],
+     "contributing": [
+      "a2"
+     ],
+     "items": {
+      "established/applicability": {
+       "primary": "match",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "established/f.demo": {
+       "primary": "match",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "established/p.demo": {
+       "primary": "match",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "established/q.demo": {
+       "primary": "match",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "missing/applicability": {
+       "primary": "match",
+       "attempt": "a2",
+       "recovered": true
+      },
+      "missing/f.demo": {
+       "primary": "match",
+       "attempt": "a2",
+       "recovered": true
+      },
+      "missing/p.demo": {
+       "primary": "match",
+       "attempt": "a2",
+       "recovered": true
+      },
+      "missing/q.demo": {
+       "primary": "match",
+       "attempt": "a2",
+       "recovered": true
+      }
+     },
+     "inconsistent": [],
+     "conflicts": []
+    }
+   }
+  },
+  "R2-03": {
+   "note": "two retries recover different items",
+   "baseline": "P-01",
+   "original": {
+    "attemptId": "a0",
+    "sequence": 0,
+    "report": "RF2"
+   },
+   "retries": [
+    {
+     "attemptId": "a1",
+     "sequence": 1,
+     "retryOf": "a0",
+     "report": "R-03"
+    },
+    {
+     "attemptId": "a2",
+     "sequence": 2,
+     "retryOf": "a0",
+     "report": "RFe"
+    }
+   ],
+   "expect": {
+    "original": {
+     "denominator": 8,
+     "status": "not-evaluated",
+     "numerator": 0,
+     "score": null,
+     "counts": {
+      "not-evaluated": 8
+     }
+    },
+    "refused": [],
+    "retry": {
+     "measure": {
+      "denominator": 8,
+      "status": "complete",
+      "numerator": 8,
+      "score": "8/8",
+      "counts": {
+       "match": 8
+      }
+     },
+     "admitted": [
+      "a1",
+      "a2"
+     ],
+     "contributing": [
+      "a1",
+      "a2"
+     ],
+     "items": {
+      "established/applicability": {
+       "primary": "match",
+       "attempt": "a1",
+       "recovered": true
+      },
+      "established/f.demo": {
+       "primary": "match",
+       "attempt": "a1",
+       "recovered": true
+      },
+      "established/p.demo": {
+       "primary": "match",
+       "attempt": "a1",
+       "recovered": true
+      },
+      "established/q.demo": {
+       "primary": "match",
+       "attempt": "a1",
+       "recovered": true
+      },
+      "missing/applicability": {
+       "primary": "match",
+       "attempt": "a2",
+       "recovered": true
+      },
+      "missing/f.demo": {
+       "primary": "match",
+       "attempt": "a2",
+       "recovered": true
+      },
+      "missing/p.demo": {
+       "primary": "match",
+       "attempt": "a2",
+       "recovered": true
+      },
+      "missing/q.demo": {
+       "primary": "match",
+       "attempt": "a2",
+       "recovered": true
+      }
+     },
+     "inconsistent": [],
+     "conflicts": []
+    }
+   }
+  },
+  "R2-04": {
+   "note": "a partial retry, then another partial retry",
+   "baseline": "P-01",
+   "original": {
+    "attemptId": "a0",
+    "sequence": 0,
+    "report": "RF2"
+   },
+   "retries": [
+    {
+     "attemptId": "a1",
+     "sequence": 1,
+     "retryOf": "a0",
+     "report": "RFe"
+    },
+    {
+     "attemptId": "a2",
+     "sequence": 2,
+     "retryOf": "a0",
+     "report": "RFe"
+    }
+   ],
+   "expect": {
+    "original": {
+     "denominator": 8,
+     "status": "not-evaluated",
+     "numerator": 0,
+     "score": null,
+     "counts": {
+      "not-evaluated": 8
+     }
+    },
+    "refused": [],
+    "retry": {
+     "measure": {
+      "denominator": 8,
+      "status": "partial",
+      "numerator": 4,
+      "score": null,
+      "counts": {
+       "match": 4,
+       "not-evaluated": 4
+      }
+     },
+     "admitted": [
+      "a1",
+      "a2"
+     ],
+     "contributing": [
+      "a1"
+     ],
+     "items": {
+      "established/applicability": {
+       "primary": "not-evaluated",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "established/f.demo": {
+       "primary": "not-evaluated",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "established/p.demo": {
+       "primary": "not-evaluated",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "established/q.demo": {
+       "primary": "not-evaluated",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "missing/applicability": {
+       "primary": "match",
+       "attempt": "a1",
+       "recovered": true
+      },
+      "missing/f.demo": {
+       "primary": "match",
+       "attempt": "a1",
+       "recovered": true
+      },
+      "missing/p.demo": {
+       "primary": "match",
+       "attempt": "a1",
+       "recovered": true
+      },
+      "missing/q.demo": {
+       "primary": "match",
+       "attempt": "a1",
+       "recovered": true
+      }
+     },
+     "inconsistent": [],
+     "conflicts": []
+    }
+   }
+  },
+  "R2-05": {
+   "note": "a later retry disagrees with an already recovered result",
+   "baseline": "P-01",
+   "original": {
+    "attemptId": "a0",
+    "sequence": 0,
+    "report": "R-03"
+   },
+   "retries": [
+    {
+     "attemptId": "a1",
+     "sequence": 1,
+     "retryOf": "a0",
+     "report": "R-01"
+    },
+    {
+     "attemptId": "a2",
+     "sequence": 2,
+     "retryOf": "a0",
+     "report": "RSx"
+    }
+   ],
+   "expect": {
+    "original": {
+     "denominator": 8,
+     "status": "partial",
+     "numerator": 4,
+     "score": null,
+     "counts": {
+      "match": 4,
+      "not-evaluated": 4
+     }
+    },
+    "refused": [],
+    "retry": {
+     "measure": {
+      "denominator": 8,
+      "status": "complete",
+      "numerator": 8,
+      "score": "8/8",
+      "counts": {
+       "match": 8
+      }
+     },
+     "admitted": [
+      "a1",
+      "a2"
+     ],
+     "contributing": [
+      "a1"
+     ],
+     "items": {
+      "established/applicability": {
+       "primary": "match",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "established/f.demo": {
+       "primary": "match",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "established/p.demo": {
+       "primary": "match",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "established/q.demo": {
+       "primary": "match",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "missing/applicability": {
+       "primary": "match",
+       "attempt": "a1",
+       "recovered": true
+      },
+      "missing/f.demo": {
+       "primary": "match",
+       "attempt": "a1",
+       "recovered": true
+      },
+      "missing/p.demo": {
+       "primary": "match",
+       "attempt": "a1",
+       "recovered": true
+      },
+      "missing/q.demo": {
+       "primary": "match",
+       "attempt": "a1",
+       "recovered": true
+      }
+     },
+     "inconsistent": [],
+     "conflicts": [
+      {
+       "key": "missing/f.demo",
+       "credited": "a1",
+       "attempt": "a2",
+       "creditedPrimary": "match",
+       "observedPrimary": "mismatch"
+      }
+     ]
+    }
+   }
+  },
+  "R2-05r": {
+   "note": "the first recovery is unfavourable; a later favourable result cannot replace it",
+   "baseline": "P-01",
+   "original": {
+    "attemptId": "a0",
+    "sequence": 0,
+    "report": "R-03"
+   },
+   "retries": [
+    {
+     "attemptId": "a1",
+     "sequence": 1,
+     "retryOf": "a0",
+     "report": "RSx"
+    },
+    {
+     "attemptId": "a2",
+     "sequence": 2,
+     "retryOf": "a0",
+     "report": "R-01"
+    }
+   ],
+   "expect": {
+    "original": {
+     "denominator": 8,
+     "status": "partial",
+     "numerator": 4,
+     "score": null,
+     "counts": {
+      "match": 4,
+      "not-evaluated": 4
+     }
+    },
+    "refused": [],
+    "retry": {
+     "measure": {
+      "denominator": 8,
+      "status": "complete",
+      "numerator": 7,
+      "score": "7/8",
+      "counts": {
+       "match": 7,
+       "mismatch": 1
+      }
+     },
+     "admitted": [
+      "a1",
+      "a2"
+     ],
+     "contributing": [
+      "a1"
+     ],
+     "items": {
+      "established/applicability": {
+       "primary": "match",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "established/f.demo": {
+       "primary": "match",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "established/p.demo": {
+       "primary": "match",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "established/q.demo": {
+       "primary": "match",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "missing/applicability": {
+       "primary": "match",
+       "attempt": "a1",
+       "recovered": true
+      },
+      "missing/f.demo": {
+       "primary": "mismatch",
+       "attempt": "a1",
+       "recovered": true
+      },
+      "missing/p.demo": {
+       "primary": "match",
+       "attempt": "a1",
+       "recovered": true
+      },
+      "missing/q.demo": {
+       "primary": "match",
+       "attempt": "a1",
+       "recovered": true
+      }
+     },
+     "inconsistent": [],
+     "conflicts": [
+      {
+       "key": "missing/f.demo",
+       "credited": "a1",
+       "attempt": "a2",
+       "creditedPrimary": "mismatch",
+       "observedPrimary": "match"
+      }
+     ]
+    }
+   }
+  },
+  "R2-06": {
+   "note": "a retry disagrees with an originally evaluated result",
+   "baseline": "P-01",
+   "original": {
+    "attemptId": "a0",
+    "sequence": 0,
+    "report": "R-03"
+   },
+   "retries": [
+    {
+     "attemptId": "a1",
+     "sequence": 1,
+     "retryOf": "a0",
+     "report": "RSy"
+    }
+   ],
+   "expect": {
+    "original": {
+     "denominator": 8,
+     "status": "partial",
+     "numerator": 4,
+     "score": null,
+     "counts": {
+      "match": 4,
+      "not-evaluated": 4
+     }
+    },
+    "refused": [],
+    "retry": {
+     "measure": {
+      "denominator": 8,
+      "status": "complete",
+      "numerator": 8,
+      "score": "8/8",
+      "counts": {
+       "match": 8
+      }
+     },
+     "admitted": [
+      "a1"
+     ],
+     "contributing": [
+      "a1"
+     ],
+     "items": {
+      "established/applicability": {
+       "primary": "match",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "established/f.demo": {
+       "primary": "match",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "established/p.demo": {
+       "primary": "match",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "established/q.demo": {
+       "primary": "match",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "missing/applicability": {
+       "primary": "match",
+       "attempt": "a1",
+       "recovered": true
+      },
+      "missing/f.demo": {
+       "primary": "match",
+       "attempt": "a1",
+       "recovered": true
+      },
+      "missing/p.demo": {
+       "primary": "match",
+       "attempt": "a1",
+       "recovered": true
+      },
+      "missing/q.demo": {
+       "primary": "match",
+       "attempt": "a1",
+       "recovered": true
+      }
+     },
+     "inconsistent": [
+      {
+       "key": "established/f.demo",
+       "attempt": "a1",
+       "original": "match",
+       "observed": "mismatch"
+      }
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  "R2-07": {
+   "note": "retryOf names a retry, not the original",
+   "baseline": "P-01",
+   "original": {
+    "attemptId": "a0",
+    "sequence": 0,
+    "report": "R-03"
+   },
+   "retries": [
+    {
+     "attemptId": "a1",
+     "sequence": 1,
+     "retryOf": "a0",
+     "report": "R-03"
+    },
+    {
+     "attemptId": "a2",
+     "sequence": 2,
+     "retryOf": "a1",
+     "report": "R-01"
+    }
+   ],
+   "expect": {
+    "original": {
+     "denominator": 8,
+     "status": "partial",
+     "numerator": 4,
+     "score": null,
+     "counts": {
+      "match": 4,
+      "not-evaluated": 4
+     }
+    },
+    "refused": [
+     {
+      "attemptId": "a2",
+      "sequence": 2,
+      "reasons": [
+       "RETRY-LINK-INVALID"
+      ]
+     }
+    ],
+    "retry": {
+     "measure": {
+      "denominator": 8,
+      "status": "partial",
+      "numerator": 4,
+      "score": null,
+      "counts": {
+       "match": 4,
+       "not-evaluated": 4
+      }
+     },
+     "admitted": [
+      "a1"
+     ],
+     "contributing": [],
+     "items": {
+      "established/applicability": {
+       "primary": "match",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "established/f.demo": {
+       "primary": "match",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "established/p.demo": {
+       "primary": "match",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "established/q.demo": {
+       "primary": "match",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "missing/applicability": {
+       "primary": "not-evaluated",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "missing/f.demo": {
+       "primary": "not-evaluated",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "missing/p.demo": {
+       "primary": "not-evaluated",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "missing/q.demo": {
+       "primary": "not-evaluated",
+       "attempt": "a0",
+       "recovered": false
+      }
+     },
+     "inconsistent": [],
+     "conflicts": []
+    }
+   }
+  },
+  "R2-08": {
+   "note": "no retryOf",
+   "baseline": "P-01",
+   "original": {
+    "attemptId": "a0",
+    "sequence": 0,
+    "report": "R-03"
+   },
+   "retries": [
+    {
+     "attemptId": "a1",
+     "sequence": 1,
+     "retryOf": null,
+     "report": "R-01"
+    }
+   ],
+   "expect": {
+    "original": {
+     "denominator": 8,
+     "status": "partial",
+     "numerator": 4,
+     "score": null,
+     "counts": {
+      "match": 4,
+      "not-evaluated": 4
+     }
+    },
+    "refused": [
+     {
+      "attemptId": "a1",
+      "sequence": 1,
+      "reasons": [
+       "RETRY-LINK-MISSING"
+      ]
+     }
+    ],
+    "retry": null
+   }
+  },
+  "R2-09": {
+   "note": "retryOf names no known attempt",
+   "baseline": "P-01",
+   "original": {
+    "attemptId": "a0",
+    "sequence": 0,
+    "report": "R-03"
+   },
+   "retries": [
+    {
+     "attemptId": "a1",
+     "sequence": 1,
+     "retryOf": "a9",
+     "report": "R-01"
+    }
+   ],
+   "expect": {
+    "original": {
+     "denominator": 8,
+     "status": "partial",
+     "numerator": 4,
+     "score": null,
+     "counts": {
+      "match": 4,
+      "not-evaluated": 4
+     }
+    },
+    "refused": [
+     {
+      "attemptId": "a1",
+      "sequence": 1,
+      "reasons": [
+       "RETRY-ORIGINAL-UNKNOWN"
+      ]
+     }
+    ],
+    "retry": null
+   }
+  },
+  "R2-10": {
+   "note": "the same attempt record twice",
+   "baseline": "P-01",
+   "original": {
+    "attemptId": "a0",
+    "sequence": 0,
+    "report": "R-03"
+   },
+   "retries": [
+    {
+     "attemptId": "a1",
+     "sequence": 1,
+     "retryOf": "a0",
+     "report": "R-01"
+    },
+    {
+     "attemptId": "a1",
+     "sequence": 1,
+     "retryOf": "a0",
+     "report": "R-01"
+    }
+   ],
+   "expect": {
+    "original": {
+     "denominator": 8,
+     "status": "partial",
+     "numerator": 4,
+     "score": null,
+     "counts": {
+      "match": 4,
+      "not-evaluated": 4
+     }
+    },
+    "refused": [
+     {
+      "attemptId": "a1",
+      "sequence": 1,
+      "reasons": [
+       "ATTEMPT-ID-DUPLICATE"
+      ]
+     },
+     {
+      "attemptId": "a1",
+      "sequence": 1,
+      "reasons": [
+       "ATTEMPT-ID-DUPLICATE"
+      ]
+     }
+    ],
+    "retry": null
+   }
+  },
+  "R2-11": {
+   "note": "two different attempts with the same ID",
+   "baseline": "P-01",
+   "original": {
+    "attemptId": "a0",
+    "sequence": 0,
+    "report": "R-03"
+   },
+   "retries": [
+    {
+     "attemptId": "a1",
+     "sequence": 1,
+     "retryOf": "a0",
+     "report": "R-03"
+    },
+    {
+     "attemptId": "a1",
+     "sequence": 2,
+     "retryOf": "a0",
+     "report": "R-01"
+    }
+   ],
+   "expect": {
+    "original": {
+     "denominator": 8,
+     "status": "partial",
+     "numerator": 4,
+     "score": null,
+     "counts": {
+      "match": 4,
+      "not-evaluated": 4
+     }
+    },
+    "refused": [
+     {
+      "attemptId": "a1",
+      "sequence": 1,
+      "reasons": [
+       "ATTEMPT-ID-CONFLICT"
+      ]
+     },
+     {
+      "attemptId": "a1",
+      "sequence": 2,
+      "reasons": [
+       "ATTEMPT-ID-CONFLICT"
+      ]
+     }
+    ],
+    "retry": null
+   }
+  },
+  "R2-11b": {
+   "note": "a retry reusing the original's ID",
+   "baseline": "P-01",
+   "original": {
+    "attemptId": "a0",
+    "sequence": 0,
+    "report": "R-03"
+   },
+   "retries": [
+    {
+     "attemptId": "a0",
+     "sequence": 1,
+     "retryOf": "a0",
+     "report": "R-01"
+    }
+   ],
+   "expect": {
+    "original": {
+     "denominator": 8,
+     "status": "partial",
+     "numerator": 4,
+     "score": null,
+     "counts": {
+      "match": 4,
+      "not-evaluated": 4
+     }
+    },
+    "refused": [
+     {
+      "attemptId": "a0",
+      "sequence": 1,
+      "reasons": [
+       "ATTEMPT-ID-CONFLICT",
+       "RETRY-SELF-REFERENCE"
+      ]
+     }
+    ],
+    "retry": null
+   }
+  },
+  "R2-12": {
+   "note": "an attempt referencing itself",
+   "baseline": "P-01",
+   "original": {
+    "attemptId": "a0",
+    "sequence": 0,
+    "report": "R-03"
+   },
+   "retries": [
+    {
+     "attemptId": "a1",
+     "sequence": 1,
+     "retryOf": "a1",
+     "report": "R-01"
+    }
+   ],
+   "expect": {
+    "original": {
+     "denominator": 8,
+     "status": "partial",
+     "numerator": 4,
+     "score": null,
+     "counts": {
+      "match": 4,
+      "not-evaluated": 4
+     }
+    },
+    "refused": [
+     {
+      "attemptId": "a1",
+      "sequence": 1,
+      "reasons": [
+       "RETRY-SELF-REFERENCE"
+      ]
+     }
+    ],
+    "retry": null
+   }
+  },
+  "R2-13": {
+   "note": "a cycle between two retries",
+   "baseline": "P-01",
+   "original": {
+    "attemptId": "a0",
+    "sequence": 0,
+    "report": "R-03"
+   },
+   "retries": [
+    {
+     "attemptId": "a1",
+     "sequence": 1,
+     "retryOf": "a2",
+     "report": "R-01"
+    },
+    {
+     "attemptId": "a2",
+     "sequence": 2,
+     "retryOf": "a1",
+     "report": "R-01"
+    }
+   ],
+   "expect": {
+    "original": {
+     "denominator": 8,
+     "status": "partial",
+     "numerator": 4,
+     "score": null,
+     "counts": {
+      "match": 4,
+      "not-evaluated": 4
+     }
+    },
+    "refused": [
+     {
+      "attemptId": "a1",
+      "sequence": 1,
+      "reasons": [
+       "RETRY-LINK-INVALID"
+      ]
+     },
+     {
+      "attemptId": "a2",
+      "sequence": 2,
+      "reasons": [
+       "RETRY-LINK-INVALID"
+      ]
+     }
+    ],
+    "retry": null
+   }
+  },
+  "R2-14": {
+   "note": "retry of another evaluation (EX-02) submitted against this original",
+   "baseline": "P-01",
+   "original": {
+    "attemptId": "a0",
+    "sequence": 0,
+    "report": "R-03"
+   },
+   "retries": [
+    {
+     "attemptId": "a1",
+     "sequence": 1,
+     "retryOf": "a0",
+     "report": "R-02"
+    }
+   ],
+   "expect": {
+    "original": {
+     "denominator": 8,
+     "status": "partial",
+     "numerator": 4,
+     "score": null,
+     "counts": {
+      "match": 4,
+      "not-evaluated": 4
+     }
+    },
+    "refused": [
+     {
+      "attemptId": "a1",
+      "sequence": 1,
+      "reasons": [
+       "RETRY-BASELINE-DIFFERS",
+       "RETRY-BINDING-DIFFERS",
+       "RETRY-INPUTS-DIFFER",
+       "RETRY-REPORT-INVALID"
+      ]
+     }
+    ],
+    "retry": null
+   }
+  },
+  "R2-15": {
+   "note": "R2-05 with the retries given in the other input order",
+   "baseline": "P-01",
+   "original": {
+    "attemptId": "a0",
+    "sequence": 0,
+    "report": "R-03"
+   },
+   "retries": [
+    {
+     "attemptId": "a2",
+     "sequence": 2,
+     "retryOf": "a0",
+     "report": "RSx"
+    },
+    {
+     "attemptId": "a1",
+     "sequence": 1,
+     "retryOf": "a0",
+     "report": "R-01"
+    }
+   ],
+   "expect": {
+    "original": {
+     "denominator": 8,
+     "status": "partial",
+     "numerator": 4,
+     "score": null,
+     "counts": {
+      "match": 4,
+      "not-evaluated": 4
+     }
+    },
+    "refused": [],
+    "retry": {
+     "measure": {
+      "denominator": 8,
+      "status": "complete",
+      "numerator": 8,
+      "score": "8/8",
+      "counts": {
+       "match": 8
+      }
+     },
+     "admitted": [
+      "a1",
+      "a2"
+     ],
+     "contributing": [
+      "a1"
+     ],
+     "items": {
+      "established/applicability": {
+       "primary": "match",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "established/f.demo": {
+       "primary": "match",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "established/p.demo": {
+       "primary": "match",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "established/q.demo": {
+       "primary": "match",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "missing/applicability": {
+       "primary": "match",
+       "attempt": "a1",
+       "recovered": true
+      },
+      "missing/f.demo": {
+       "primary": "match",
+       "attempt": "a1",
+       "recovered": true
+      },
+      "missing/p.demo": {
+       "primary": "match",
+       "attempt": "a1",
+       "recovered": true
+      },
+      "missing/q.demo": {
+       "primary": "match",
+       "attempt": "a1",
+       "recovered": true
+      }
+     },
+     "inconsistent": [],
+     "conflicts": [
+      {
+       "key": "missing/f.demo",
+       "credited": "a1",
+       "attempt": "a2",
+       "creditedPrimary": "match",
+       "observedPrimary": "mismatch"
+      }
+     ]
+    }
+   }
+  },
+  "R2-16": {
+   "note": "a refused retry, then a valid retry",
+   "baseline": "P-01",
+   "original": {
+    "attemptId": "a0",
+    "sequence": 0,
+    "report": "R-03"
+   },
+   "retries": [
+    {
+     "attemptId": "a1",
+     "sequence": 1,
+     "retryOf": "a0",
+     "report": "RR-S"
+    },
+    {
+     "attemptId": "a2",
+     "sequence": 2,
+     "retryOf": "a0",
+     "report": "R-01"
+    }
+   ],
+   "expect": {
+    "original": {
+     "denominator": 8,
+     "status": "partial",
+     "numerator": 4,
+     "score": null,
+     "counts": {
+      "match": 4,
+      "not-evaluated": 4
+     }
+    },
+    "refused": [
+     {
+      "attemptId": "a1",
+      "sequence": 1,
+      "reasons": [
+       "RETRY-BASELINE-DIFFERS",
+       "RETRY-BINDING-DIFFERS"
+      ]
+     }
+    ],
+    "retry": {
+     "measure": {
+      "denominator": 8,
+      "status": "complete",
+      "numerator": 8,
+      "score": "8/8",
+      "counts": {
+       "match": 8
+      }
+     },
+     "admitted": [
+      "a2"
+     ],
+     "contributing": [
+      "a2"
+     ],
+     "items": {
+      "established/applicability": {
+       "primary": "match",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "established/f.demo": {
+       "primary": "match",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "established/p.demo": {
+       "primary": "match",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "established/q.demo": {
+       "primary": "match",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "missing/applicability": {
+       "primary": "match",
+       "attempt": "a2",
+       "recovered": true
+      },
+      "missing/f.demo": {
+       "primary": "match",
+       "attempt": "a2",
+       "recovered": true
+      },
+      "missing/p.demo": {
+       "primary": "match",
+       "attempt": "a2",
+       "recovered": true
+      },
+      "missing/q.demo": {
+       "primary": "match",
+       "attempt": "a2",
+       "recovered": true
+      }
+     },
+     "inconsistent": [],
+     "conflicts": []
+    }
+   }
+  },
+  "R2-17": {
+   "note": "every retry fails",
+   "baseline": "P-01",
+   "original": {
+    "attemptId": "a0",
+    "sequence": 0,
+    "report": "R-03"
+   },
+   "retries": [
+    {
+     "attemptId": "a1",
+     "sequence": 1,
+     "retryOf": "a0",
+     "report": "R-03"
+    },
+    {
+     "attemptId": "a2",
+     "sequence": 2,
+     "retryOf": "a0",
+     "report": "RID10"
+    }
+   ],
+   "expect": {
+    "original": {
+     "denominator": 8,
+     "status": "partial",
+     "numerator": 4,
+     "score": null,
+     "counts": {
+      "match": 4,
+      "not-evaluated": 4
+     }
+    },
+    "refused": [],
+    "retry": {
+     "measure": {
+      "denominator": 8,
+      "status": "partial",
+      "numerator": 4,
+      "score": null,
+      "counts": {
+       "match": 4,
+       "not-evaluated": 4
+      }
+     },
+     "admitted": [
+      "a1",
+      "a2"
+     ],
+     "contributing": [],
+     "items": {
+      "established/applicability": {
+       "primary": "match",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "established/f.demo": {
+       "primary": "match",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "established/p.demo": {
+       "primary": "match",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "established/q.demo": {
+       "primary": "match",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "missing/applicability": {
+       "primary": "not-evaluated",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "missing/f.demo": {
+       "primary": "not-evaluated",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "missing/p.demo": {
+       "primary": "not-evaluated",
+       "attempt": "a0",
+       "recovered": false
+      },
+      "missing/q.demo": {
+       "primary": "not-evaluated",
+       "attempt": "a0",
+       "recovered": false
+      }
+     },
+     "inconsistent": [],
+     "conflicts": []
+    }
+   }
+  },
+  "R2-18": {
+   "note": "the original has no externally unevaluated item",
+   "baseline": "P-01",
+   "original": {
+    "attemptId": "a0",
+    "sequence": 0,
+    "report": "R-01"
+   },
+   "retries": [
+    {
+     "attemptId": "a1",
+     "sequence": 1,
+     "retryOf": "a0",
+     "report": "R-01"
+    }
+   ],
+   "expect": {
+    "original": {
+     "denominator": 8,
+     "status": "complete",
+     "numerator": 8,
+     "score": "8/8",
+     "counts": {
+      "match": 8
+     }
+    },
+    "refused": [
+     {
+      "attemptId": "a1",
+      "sequence": 1,
+      "reasons": [
+       "RETRY-NOT-PERMITTED"
+      ]
+     }
+    ],
+    "retry": null
+   }
+  },
+  "R2-19": {
+   "note": "an attempt record with an unknown member",
+   "baseline": "P-01",
+   "original": {
+    "attemptId": "a0",
+    "sequence": 0,
+    "report": "R-03"
+   },
+   "retries": [
+    {
+     "attemptId": "a1",
+     "sequence": 1,
+     "retryOf": "a0",
+     "report": "R-01",
+     "score": "8/8"
+    }
+   ],
+   "expect": {
+    "original": {
+     "denominator": 8,
+     "status": "partial",
+     "numerator": 4,
+     "score": null,
+     "counts": {
+      "match": 4,
+      "not-evaluated": 4
+     }
+    },
+    "refused": [
+     {
+      "attemptId": "a1",
+      "sequence": 1,
+      "reasons": [
+       "ATTEMPT-RECORD-INVALID"
+      ]
+     }
+    ],
+    "retry": null
+   }
+  },
+  "R2-20": {
+   "note": "two attempts with the same sequence",
+   "baseline": "P-01",
+   "original": {
+    "attemptId": "a0",
+    "sequence": 0,
+    "report": "R-03"
+   },
+   "retries": [
+    {
+     "attemptId": "a1",
+     "sequence": 1,
+     "retryOf": "a0",
+     "report": "R-03"
+    },
+    {
+     "attemptId": "a2",
+     "sequence": 1,
+     "retryOf": "a0",
+     "report": "R-01"
+    }
+   ],
+   "expect": {
+    "original": {
+     "denominator": 8,
+     "status": "partial",
+     "numerator": 4,
+     "score": null,
+     "counts": {
+      "match": 4,
+      "not-evaluated": 4
+     }
+    },
+    "refused": [
+     {
+      "attemptId": "a1",
+      "sequence": 1,
+      "reasons": [
+       "ATTEMPT-SEQUENCE-DUPLICATE"
+      ]
+     },
+     {
+      "attemptId": "a2",
+      "sequence": 1,
+      "reasons": [
+       "ATTEMPT-SEQUENCE-DUPLICATE"
+      ]
+     }
+    ],
+    "retry": null
+   }
+  },
+  "R2-21": {
+   "note": "a retry not after the original",
+   "baseline": "P-01",
+   "original": {
+    "attemptId": "a0",
+    "sequence": 0,
+    "report": "R-03"
+   },
+   "retries": [
+    {
+     "attemptId": "a1",
+     "sequence": 0,
+     "retryOf": "a0",
+     "report": "R-01"
+    }
+   ],
+   "expect": {
+    "original": {
+     "denominator": 8,
+     "status": "partial",
+     "numerator": 4,
+     "score": null,
+     "counts": {
+      "match": 4,
+      "not-evaluated": 4
+     }
+    },
+    "refused": [
+     {
+      "attemptId": "a1",
+      "sequence": 0,
+      "reasons": [
+       "ATTEMPT-SEQUENCE-INVALID"
+      ]
+     }
+    ],
+    "retry": null
+   }
+  },
+  "R2-22": {
+   "note": "an attempt without a report",
+   "baseline": "P-01",
+   "original": {
+    "attemptId": "a0",
+    "sequence": 0,
+    "report": "R-03"
+   },
+   "retries": [
+    {
+     "attemptId": "a1",
+     "sequence": 1,
+     "retryOf": "a0",
+     "report": null,
+     "execution": {
+      "executionOf": "R-01"
+     },
+     "actualResults": {
+      "actualResultsOf": "R-01"
+     }
+    }
+   ],
+   "expect": {
+    "original": {
+     "denominator": 8,
+     "status": "partial",
+     "numerator": 4,
+     "score": null,
+     "counts": {
+      "match": 4,
+      "not-evaluated": 4
+     }
+    },
+    "refused": [
+     {
+      "attemptId": "a1",
+      "sequence": 1,
+      "reasons": [
+       "ATTEMPT-REPORT-MISSING"
+      ]
+     }
+    ],
+    "retry": null
+   }
+  },
+  "W": {
+   "note": "worked example: three visits, one original, four later attempts",
+   "baseline": "P-W",
+   "original": {
+    "attemptId": "w0",
+    "sequence": 0,
+    "report": "RW0"
+   },
+   "retries": [
+    {
+     "attemptId": "w1",
+     "sequence": 1,
+     "retryOf": "w0",
+     "report": "RW1"
+    },
+    {
+     "attemptId": "w2",
+     "sequence": 2,
+     "retryOf": "w0",
+     "report": "RW2"
+    },
+    {
+     "attemptId": "w3",
+     "sequence": 3,
+     "retryOf": "w0",
+     "report": "RW3"
+    },
+    {
+     "attemptId": "w4",
+     "sequence": 4,
+     "retryOf": "w0",
+     "report": "RW4"
+    }
+   ],
+   "expect": {
+    "original": {
+     "denominator": 12,
+     "status": "partial",
+     "numerator": 3,
+     "score": null,
+     "counts": {
+      "match": 3,
+      "mismatch": 1,
+      "not-evaluated": 8
+     }
+    },
+    "refused": [
+     {
+      "attemptId": "w4",
+      "sequence": 4,
+      "reasons": [
+       "RETRY-BASELINE-DIFFERS",
+       "RETRY-BINDING-DIFFERS"
+      ]
+     }
+    ],
+    "retry": {
+     "measure": {
+      "denominator": 12,
+      "status": "complete",
+      "numerator": 10,
+      "score": "10/12",
+      "counts": {
+       "match": 10,
+       "mismatch": 2
+      }
+     },
+     "admitted": [
+      "w1",
+      "w2",
+      "w3"
+     ],
+     "contributing": [
+      "w1",
+      "w2"
+     ],
+     "items": {
+      "visit-1/applicability": {
+       "primary": "match",
+       "attempt": "w0",
+       "recovered": false
+      },
+      "visit-1/p.demo": {
+       "primary": "match",
+       "attempt": "w0",
+       "recovered": false
+      },
+      "visit-1/q.demo": {
+       "primary": "match",
+       "attempt": "w0",
+       "recovered": false
+      },
+      "visit-1/f.demo": {
+       "primary": "mismatch",
+       "attempt": "w0",
+       "recovered": false
+      },
+      "visit-2/applicability": {
+       "primary": "match",
+       "attempt": "w1",
+       "recovered": true
+      },
+      "visit-2/f.demo": {
+       "primary": "match",
+       "attempt": "w1",
+       "recovered": true
+      },
+      "visit-2/p.demo": {
+       "primary": "match",
+       "attempt": "w1",
+       "recovered": true
+      },
+      "visit-2/q.demo": {
+       "primary": "match",
+       "attempt": "w1",
+       "recovered": true
+      },
+      "visit-3/applicability": {
+       "primary": "match",
+       "attempt": "w2",
+       "recovered": true
+      },
+      "visit-3/f.demo": {
+       "primary": "match",
+       "attempt": "w2",
+       "recovered": true
+      },
+      "visit-3/q.demo": {
+       "primary": "match",
+       "attempt": "w2",
+       "recovered": true
+      },
+      "visit-3/p.demo": {
+       "primary": "mismatch",
+       "attempt": "w2",
+       "recovered": true
+      }
+     },
+     "inconsistent": [],
+     "conflicts": [
+      {
+       "key": "visit-2/f.demo",
+       "credited": "w1",
+       "attempt": "w3",
+       "creditedPrimary": "match",
+       "observedPrimary": "mismatch"
+      }
+     ]
+    }
+   }
+  }
+ },
+ "checks": [
+  "REV-INPUTS",
+  "RPT",
+  "W-ENGINE",
+  "R1-01",
+  "R1-02",
+  "R1-02b",
+  "R1-03",
+  "R1-04",
+  "R1-04b",
+  "R1-05",
+  "R1-05b",
+  "R1-06",
+  "R1-07",
+  "R1-08",
+  "R1-09",
+  "R1-10",
+  "R1-11",
+  "R1-11b",
+  "R1-11c",
+  "R1-12",
+  "R1-13",
+  "R1-14",
+  "R1-15",
+  "REV-1",
+  "REV-2",
+  "REV-3",
+  "REV-4",
+  "REV-4r",
+  "R2-01",
+  "R2-02",
+  "R2-03",
+  "R2-04",
+  "R2-05",
+  "R2-05r",
+  "R2-06",
+  "R2-07",
+  "R2-08",
+  "R2-09",
+  "R2-10",
+  "R2-11",
+  "R2-11b",
+  "R2-12",
+  "R2-13",
+  "R2-14",
+  "R2-15",
+  "R2-16",
+  "R2-17",
+  "R2-18",
+  "R2-19",
+  "R2-20",
+  "R2-21",
+  "R2-22",
+  "W",
+  "P-ORDER",
+  "P-LABEL",
+  "P-PROV",
+  "P-RECON",
+  "P-ORIG",
+  "P-RETAIN",
+  "P-DET"
+ ],
+ "faults": {
+  "F01": {
+   "mutation": "Admission compares the execution fingerprint only (policy, track, binding, baseline and mapping checks off)",
+   "failing": [
+    "R1-02",
+    "R1-02b",
+    "R1-03",
+    "R1-04",
+    "R1-04b",
+    "R1-05",
+    "R1-05b",
+    "R1-06",
+    "R1-13",
+    "R1-14",
+    "REV-2",
+    "REV-4",
+    "REV-4r",
+    "R2-14",
+    "R2-16",
+    "W"
+   ]
+  },
+  "F02": {
+   "mutation": "Prediction-baseline identity ignored",
+   "failing": [
+    "R1-02",
+    "R1-02b",
+    "R1-05",
+    "R1-13",
+    "R1-14",
+    "REV-2",
+    "REV-4",
+    "REV-4r",
+    "R2-14",
+    "R2-16",
+    "W"
+   ]
+  },
+  "F03": {
+   "mutation": "Binding identity ignored",
+   "failing": [
+    "R1-02",
+    "R1-03",
+    "R1-04",
+    "R1-13",
+    "R1-14",
+    "REV-2",
+    "REV-4",
+    "REV-4r",
+    "R2-14",
+    "R2-16",
+    "W"
+   ]
+  },
+  "F04": {
+   "mutation": "Target-mapping identity ignored",
+   "failing": [
+    "R1-04",
+    "R1-04b",
+    "R1-05"
+   ]
+  },
+  "F05": {
+   "mutation": "A revised-track report accepted as an original-baseline retry",
+   "failing": [
+    "R1-05",
+    "R1-05b"
+   ]
+  },
+  "F06": {
+   "mutation": "The attempt's declared execution fingerprint trusted despite its report (no contradiction check; INPUTS-DIFFER on the declared value)",
+   "failing": [
+    "R1-11",
+    "R1-11b"
+   ]
+  },
+  "F07": {
+   "mutation": "retryOf ignored",
+   "failing": [
+    "R2-07",
+    "R2-08",
+    "R2-09",
+    "R2-11b",
+    "R2-12",
+    "R2-13"
+   ]
+  },
+  "F08": {
+   "mutation": "Duplicate attempt IDs accepted",
+   "failing": [
+    "R2-10",
+    "R2-11",
+    "R2-11b"
+   ]
+  },
+  "F09": {
+   "mutation": "Every recovered item attributed to the first admitted retry",
+   "failing": [
+    "REV-3",
+    "R2-02",
+    "R2-03",
+    "W",
+    "P-PROV"
+   ]
+  },
+  "F10": {
+   "mutation": "Every recovered item attributed to the latest admitted retry",
+   "failing": [
+    "R2-03",
+    "R2-04",
+    "R2-05",
+    "R2-05r",
+    "R2-15",
+    "W",
+    "P-PROV"
+   ]
+  },
+  "F11": {
+   "mutation": "A later favourable (match) result replaces the first eligible recovered result",
+   "failing": [
+    "R2-05r",
+    "P-PROV"
+   ]
+  },
+  "F12": {
+   "mutation": "A retry overwrites an originally evaluated item it disagrees with (first such retry; not flagged as recovered)",
+   "failing": [
+    "R2-06",
+    "P-PROV",
+    "P-RECON"
+   ]
+  },
+  "F13": {
+   "mutation": "Refused retries are fill candidates as well (the admitted list itself is unchanged)",
+   "failing": [
+    "R1-02",
+    "R1-02b",
+    "R1-03",
+    "R1-04",
+    "R1-04b",
+    "R1-05",
+    "R1-05b",
+    "R1-06",
+    "R1-07",
+    "R1-08",
+    "R1-09",
+    "R1-10",
+    "R1-11",
+    "R1-11b",
+    "R1-12",
+    "R1-13",
+    "R1-14",
+    "REV-2",
+    "REV-4",
+    "REV-4r",
+    "R2-07",
+    "R2-08",
+    "R2-09",
+    "R2-10",
+    "R2-11",
+    "R2-11b",
+    "R2-12",
+    "R2-13",
+    "R2-14",
+    "R2-16",
+    "R2-18",
+    "R2-19",
+    "R2-20",
+    "R2-21",
+    "R2-22",
+    "W",
+    "P-PROV"
+   ]
+  },
+  "F14": {
+   "mutation": "Admitted retries processed in input order instead of sequence order",
+   "failing": [
+    "R2-15",
+    "P-ORDER",
+    "P-PROV"
+   ]
+  },
+  "F15": {
+   "mutation": "Conflicting and inconsistent observations dropped",
+   "failing": [
+    "R2-05",
+    "R2-05r",
+    "R2-06",
+    "R2-15",
+    "W"
+   ]
+  },
+  "F16": {
+   "mutation": "The original measure replaced by the retry view's measure",
+   "failing": [
+    "R1-01",
+    "R1-15",
+    "REV-1",
+    "REV-3",
+    "REV-4",
+    "REV-4r",
+    "R2-01",
+    "R2-02",
+    "R2-03",
+    "R2-04",
+    "R2-05",
+    "R2-05r",
+    "R2-06",
+    "R2-15",
+    "R2-16",
+    "W",
+    "P-ORIG"
+   ]
+  },
+  "F17": {
+   "mutation": "Each recovered item counted twice in the retry view's counts",
+   "failing": [
+    "R1-01",
+    "R1-15",
+    "REV-1",
+    "REV-3",
+    "REV-4",
+    "REV-4r",
+    "R2-01",
+    "R2-02",
+    "R2-03",
+    "R2-04",
+    "R2-05",
+    "R2-05r",
+    "R2-06",
+    "R2-15",
+    "R2-16",
+    "W",
+    "P-RECON"
+   ]
+  },
+  "F18": {
+   "mutation": "Recovered items carry the original's report fingerprint",
+   "failing": [
+    "P-PROV"
+   ]
+  }
+ },
+ "propertyCases": {
+  "P-ORDER": [
+   "REV-3",
+   "REV-4",
+   "REV-4r",
+   "R2-02",
+   "R2-03",
+   "R2-04",
+   "R2-05",
+   "R2-05r",
+   "R2-07",
+   "R2-10",
+   "R2-11",
+   "R2-13",
+   "R2-15",
+   "R2-16",
+   "R2-17",
+   "R2-20",
+   "W"
+  ]
+ }
+}

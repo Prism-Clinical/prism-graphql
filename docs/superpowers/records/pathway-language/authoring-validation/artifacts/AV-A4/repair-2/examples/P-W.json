@@ -1,0 +1,215 @@
+{
+  "formatVersion": "ppl-av-predictions/1",
+  "commitmentId": "a4-r2-w",
+  "designation": "baseline",
+  "predecessor": null,
+  "author": "fictional-author-a4",
+  "provenance": "author-before-execution",
+  "source": {
+    "file": "../../../AV-A3/outcomes/authoring/source-manifest.json",
+    "fingerprint": {
+      "scheme": "ppl-av-source-manifest/1",
+      "sha256": "5d0498fd1896f54e227aca9b83b434fa530885fe558e54b5adb10cad342e0d75"
+    }
+  },
+  "cases": {
+    "file": "cases-W.json",
+    "fingerprint": {
+      "scheme": "ppl-av-case-collection/1",
+      "sha256": "afac9b8d82be00921ae21749bf899753d85b31f88ad0e3a4a17e6c180309f332"
+    }
+  },
+  "expectations": [
+    {
+      "caseId": "visit-1",
+      "targetId": "applicability",
+      "kind": "predicate",
+      "expected": {
+        "decision": {
+          "value": "True"
+        }
+      },
+      "cites": [
+        "item"
+      ],
+      "rationale": "Written by hand from the plan before any run (fictional dry run)."
+    },
+    {
+      "caseId": "visit-1",
+      "targetId": "f.demo",
+      "kind": "finding",
+      "expected": {
+        "status": {
+          "value": "False"
+        }
+      },
+      "cites": [
+        "item"
+      ],
+      "rationale": "Written by hand from the plan before any run (fictional dry run)."
+    },
+    {
+      "caseId": "visit-1",
+      "targetId": "p.demo",
+      "kind": "predicate",
+      "expected": {
+        "decision": {
+          "value": "True"
+        }
+      },
+      "cites": [
+        "item"
+      ],
+      "rationale": "Written by hand from the plan before any run (fictional dry run)."
+    },
+    {
+      "caseId": "visit-1",
+      "targetId": "q.demo",
+      "kind": "query",
+      "expected": {
+        "evidence": {
+          "status": "Known",
+          "value": true
+        },
+        "need": {
+          "kind": "none"
+        }
+      },
+      "cites": [
+        "item"
+      ],
+      "rationale": "Written by hand from the plan before any run (fictional dry run)."
+    },
+    {
+      "caseId": "visit-2",
+      "targetId": "applicability",
+      "kind": "predicate",
+      "expected": {
+        "decision": {
+          "value": "True"
+        }
+      },
+      "cites": [
+        "item"
+      ],
+      "rationale": "Written by hand from the plan before any run (fictional dry run)."
+    },
+    {
+      "caseId": "visit-2",
+      "targetId": "f.demo",
+      "kind": "finding",
+      "expected": {
+        "status": {
+          "value": "Unknown",
+          "causes": [
+            "Missing"
+          ]
+        }
+      },
+      "cites": [
+        "item"
+      ],
+      "rationale": "Written by hand from the plan before any run (fictional dry run)."
+    },
+    {
+      "caseId": "visit-2",
+      "targetId": "p.demo",
+      "kind": "predicate",
+      "expected": {
+        "decision": {
+          "value": "Unknown",
+          "causes": [
+            "Missing"
+          ]
+        }
+      },
+      "cites": [
+        "item"
+      ],
+      "rationale": "Written by hand from the plan before any run (fictional dry run)."
+    },
+    {
+      "caseId": "visit-2",
+      "targetId": "q.demo",
+      "kind": "query",
+      "expected": {
+        "evidence": {
+          "status": "Unresolved",
+          "causes": [
+            "Missing"
+          ]
+        },
+        "need": {
+          "kind": "evidence"
+        }
+      },
+      "cites": [
+        "item"
+      ],
+      "rationale": "Written by hand from the plan before any run (fictional dry run)."
+    },
+    {
+      "caseId": "visit-3",
+      "targetId": "applicability",
+      "kind": "predicate",
+      "expected": {
+        "decision": {
+          "value": "True"
+        }
+      },
+      "cites": [
+        "item"
+      ],
+      "rationale": "Written by hand from the plan before any run (fictional dry run)."
+    },
+    {
+      "caseId": "visit-3",
+      "targetId": "f.demo",
+      "kind": "finding",
+      "expected": {
+        "status": {
+          "value": "True"
+        }
+      },
+      "cites": [
+        "item"
+      ],
+      "rationale": "Written by hand from the plan before any run (fictional dry run)."
+    },
+    {
+      "caseId": "visit-3",
+      "targetId": "p.demo",
+      "kind": "predicate",
+      "expected": {
+        "decision": {
+          "value": "Unknown",
+          "causes": [
+            "Missing"
+          ]
+        }
+      },
+      "cites": [
+        "item"
+      ],
+      "rationale": "Written by hand from the plan before any run (fictional dry run)."
+    },
+    {
+      "caseId": "visit-3",
+      "targetId": "q.demo",
+      "kind": "query",
+      "expected": {
+        "evidence": {
+          "status": "Known",
+          "value": true
+        },
+        "need": {
+          "kind": "none"
+        }
+      },
+      "cites": [
+        "item"
+      ],
+      "rationale": "Written by hand from the plan before any run (fictional dry run)."
+    }
+  ]
+}
