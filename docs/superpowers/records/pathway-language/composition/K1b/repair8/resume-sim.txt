@@ -1,0 +1,22 @@
+PASS: checker on the accepted copy: exit 0, check-batches: 0 error(s)
+PASS: --next after simulated acceptance: 'repair K1b.7b'
+PASS: artifacts/K1b/K1b.7b.md: SHA-256 985d43fde086… equal to the real tree; '## Blocker' and the k1b7b expectation blocks present
+PASS: K1b.7b row state 'changes-requested' (blocker confirmed, eligible for repair)
+PASS: --digest K1b.7a db3a7cae61552c79…
+PASS: owner of HDP-R230: K1b.7b
+PASS: owner of HDP-R599: K1b.7b
+PASS: owner of HDP-R600: K1b.7c
+PASS: owner of HDP-R1399: K1b.7c
+PASS: owner of HDP-R1400: K1b.7d
+PASS: owner of HDP-R2299: K1b.7d
+PASS: owner of HDP-R2300: K1b.7e
+PASS: owner of HDP-R2599: K1b.7e
+PASS: owner of HDP-R2600: None
+PASS: K1b.7b prompt names HDP-R230–HDP-R599
+PASS: claim of K1b.7c before K1b.7b is accepted is rejected: ['ERROR: serial: K1b.7c is in-progress but earlier batch K1b.7b (changes-requested) has not been accepted']
+PASS: claim of K1b.7d before K1b.7b is accepted is rejected: ['ERROR: serial: K1b.7d is in-progress but earlier batch K1b.7b (changes-requested) has not been accepted']
+PASS: claim of K1b.7e before K1b.7b is accepted is rejected: ['ERROR: serial: K1b.7e is in-progress but earlier batch K1b.7b (changes-requested) has not been accepted']
+PASS: claim of K1b.8 before K1b.7b is accepted is rejected: ['ERROR: serial: K1b.8 is in-progress but earlier batch K1b.7b (changes-requested) has not been accepted']
+PASS: claiming K1b.7b itself is valid: next 'continue K1b.7b (active claim)'
+PASS: real reviews/ unchanged (no simulated verdict outside the copy)
+resume simulation: all checks passed

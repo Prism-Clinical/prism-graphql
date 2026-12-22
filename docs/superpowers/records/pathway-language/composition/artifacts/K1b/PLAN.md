@@ -1509,3 +1509,211 @@ State checks on the real pack:
 > - `--scope PLAN <base> <target>`.
 >
 > Decide whether D-K1b-4 must precede K1b.7b's resumption. On re-acceptance, name any invalidated accepted batch (none is expected), and leave K1b.7b changes-requested so dispatch gives "repair K1b.7b". Append the verdict to reviews/K1b/PLAN.md.
+
+## Repair 8 — 2026-12-22 (D-K1b-4 items 6–7: widened allocations and identifier consumers)
+
+Owner decision [D-K1b-4](../../DECISIONS.md#4-raised-decisions) Option C (approved 2026-12-22) has two parts. Items 1–5 are the K1a identifier amendment, accepted at `5c7f4209` with the method lock updated. Items 6–7 are this planning repair, opened by the [reopening](../../reviews/K1b/PLAN.md) at `0f014d47`. Pre-claim head: `0f014d475afd0361b4bf4afc96f6db0a3db0a249`. Claim: `0e7f4f08`. Expectations: `4aac8c3f` ([`K1b/repair8/EXPECTATIONS.md`](../../K1b/repair8/EXPECTATIONS.md), unchanged since). No extraction was performed, and K1b.7b was not resumed.
+
+### Y1. Reproduction of the fixed-width limits (before any change)
+
+[`K1b/repair8/reproduce-limits.py`](../../K1b/repair8/reproduce-limits.py) runs the pre-claim checker, taken from git at `0f014d47`, on a disposable copy. Its output is [`reproduce-limits.txt`](../../K1b/repair8/reproduce-limits.txt):
+
+| # | Limit | Observation on the base checker |
+|---|---|---|
+| L1 | ledger block parser `R(\d{3})` (base line 187) | `HDP-R600–HDP-R1399`, `HDP-R1400–HDP-R2299` and `HDP-R2300–HDP-R2599` parse as `None`. `HDP-R230–HDP-R599` parses |
+| L2 | the real checker on the approved ledger and prompts | 3 errors: `parts: K1b.7c/7d/7e record block … is malformed, has the wrong prefix or does not follow the previous block` |
+| L3 | records-file identity `-R\d{3}` / `-G\d{2}` (base 899, 906) | rejects R1000, R1100, R2599 and G100. Accepts **R000**, **G00** and Arabic-Indic digits (latent; no such ID exists in any file) |
+| L4 | block membership and part ownership (base 920, 952, 1184) | `part_of_id` returns `None` for R600, R1000, R1100 and R2300. A widened ID was simply not matched, so the block check was skipped for it |
+| L5 | change ID `C-7x-\d{2}` (base 1010) | rejects C-7c-100 and C-7c-1000. Accepts **C-7c-00** and non-ASCII digits (as D-K1b-4 recorded) |
+| L6 | fixture builder `f"{lo:03d}"` (base 1374–1378) | lifecycle fixture 21 fails on the widened ledger |
+| L7 | plain string order | `['HDP-R1000', 'HDP-R230', 'HDP-R999']` |
+| L8 | the accepted K1b.7a verifier `int(r["id"][-3:]) <= IDS` (3 occurrences in [`K1b.7a.md`](K1b.7a.md)) | counts HDP-R1100, HDP-R2001 and HDP-R1229 inside R001–R229 |
+
+### Y2. Requirement-to-change mapping
+
+| D-K1b-4 / reopening requirement | Change | Evidence |
+|---|---|---|
+| item 6: 7b R230–R599, 7c R600–R1399, 7d R1400–R2299, 7e R2300–R2599; R2600+ unallocated; 7a unchanged | four `Record IDs` cells of the parts ledger ([TRACKER](../../K1b/TRACKER.md#k1b7-parts)); prompt `Record IDs` fields and overflow lines of K1b.7b–7e; [K1b.7 prompt](../../K1b/prompts/K1b.7.md) table; README §8.1 table | `repair8 C01`; `unit owner …` (21); `resume-sim.py` |
+| canonical widened record IDs (R1000+), aliases rejected | `REC_NUM`, `rec_key`, `in_block`; `id_block`; records-file identity; block membership; update membership; `part_of_id` | `unit record …` (50); P01–P10; N01–N05, N11 |
+| canonical widened group IDs (G100+) | `GRP_NUM` in records-file identity | `unit group …` (19); P11, P11b; N06 |
+| item 7: `C-7x-01`…`C-7x-99`, then `C-7x-100` upward, one spelling | `CHG_NUM` with the declaring part's letter | `unit change …` (23); P12 (4); N07 (4), N08 |
+| numeric order by digit count, then digits; no `int()`, no slice | `id_key` (`(len, digits)`); `succ` for fixture numbering | `unit order`; `unit int-limit` (limit 640, 5,001 digits) |
+| syntactically valid but outside block = allocation error | unchanged message `hdp: <id> lies in <part> but outside its record block`, now reached for widened IDs | N01–N04, N11 |
+| test boundary references, change links, earlier-part protection, partial validation, consolidation, dispatch | new controls; existing controls with the moved fixture IDs | P09 (`--partial K1b.7c`), P10, P13, N09–N11; lifecycle 27; `resume-sim.py` |
+| the approved allocation-cell amendment, with unauthorized edits still failing | planning scope: a row's `Lines` cell and any cell of a row with a region SHA-256 are frozen | `repair8 scope …` (6); F15, F16 |
+| obsolete "G100 = method blocker" instructions | README §8.1.3 *Identifiers and capacity*; `Change` rule; §6.1 planning "Never"; [EXECUTE](../../K1b/EXECUTE.md) §9.7; stop conditions of the K1b.7a–7e prompts | text |
+| historical K1b.7a verifier not copied | unchanged artifact; README §8.1.3 names the defect and the replacement (Y5) | L8; `unit owner HDP-R1100/R1229/R2001` |
+
+### Y3. Identifier-consumer audit (complete)
+
+The audit is a search of `K1b/` and `artifacts/K1b/` for `\d{`, `int(`, `[-3:]`, `:03d`, `:02d`, `R999`, `G99`, `C-7x-nn`, block literals, `sort`/`sorted` and `key=`, followed by a read of every hit. Line numbers are those at the base.
+
+| Location (base) | Consumer | Assumption | Disposition |
+|---|---|---|---|
+| `check-batches.py` 187 `id_block` | allocation-table parsing | `R(\d{3})`, `int()` | canonical `REC_NUM`, returns `id_key` tuples |
+| 690–696 `parts_shape` | block order and overlap | integers, `prev = 0` | tuple order, `prev = (0, "")`. Message unchanged |
+| 899 | records-file record identity | `\d{3}` (admitted R000 and Unicode) | `REC_NUM`. The message keeps its prefix and adds the canonical-number clause |
+| 906 | records-file group identity | `\d{2}` (admitted G00 and Unicode) | `GRP_NUM`. Message prefix kept |
+| 920–921 | record inside its part's block | `\d{3}` + `int()`; widened IDs skipped | `rec_key`/`in_block` |
+| 952–955 | later-reference update: retired old target in the repairing part's block | as above | `in_block` |
+| 1010 (the reopening's "1006") | earlier-part change ID | `\d{2}` (admitted 00 and Unicode) | `CHG_NUM` with the declaring part's letter. Message names the grammar |
+| 1157, 1183–1185 `part_of_id` | part ownership of a retired target (protected-region revalidation) | `\d{3}` + `int()` | `in_block` |
+| 1374–1378 `synth_hdp` | synthetic fixture numbering | `lo:03d`, `lo + k` | the block's first digit string and `succ` |
+| 1431–1434 `synth_hdp` | synthetic relations | literal `R610`, `R340` | the parts' computed first IDs |
+| controls (73 literals) | synthetic record IDs of moved blocks | R340/341/610/611/612/919/920 | remapped to R600/601/1400/1401/1402/2299/2300. Control **labels** keep the historical IDs, because the repair 5 fault harness selects controls by label |
+| 68 `XD_ID` | cross-part ledger IDs | none (Repair 7) | unchanged |
+| 802 | accepted-checker diagnostics | `int()` on array indices and line numbers | not an ID. Unchanged |
+| digest (`region`, `acceptance_digest`) | protected regions | selects by source lines and string record IDs | no width assumption. K1b.7a digest unchanged |
+| cross-part joins (`current`, `recorded`, `edge_count`, `cw`) | XD ⇄ file | exact string equality | no width assumption. P10 and N10 exercise widened IDs |
+| consolidation and K1b.8 gating | dispatch | none on IDs | lifecycle states 26–27; `resume-sim.py` |
+| `sample` (`--part-sample`) | review sampling | shuffles positions, not IDs | none |
+| README §8.1 table, §8.1.3 format limits and change rule; EXECUTE §9.7; prompts K1b.7, 7a–7e | instructions | "three digits", "`HDP-G100` stops with a method-limitation blocker", `C-7x-nn`, old blocks | rewritten |
+| `ARTIFACT-TEMPLATE.md` (`C-7x-01`, `XD-7y-nn` example row) | example | example only | unchanged. The rule lives in README |
+| `K1b/repair4`, `repair5`, `repair7` helpers | historical evidence | old fixture IDs in labels and texts | unchanged. Their campaigns still pass (Y8) |
+| `artifacts/K1b/K1b.7a.md` verifier blocks (3 × `int(r["id"][-3:])`) | historical K1b.7a verification | last three digits | **unchanged** (accepted evidence). Not reusable: Y5 |
+| `artifacts/K1b/K1b.7b.md` | frozen K1b.7b expectations and blocker | blocks `HDP-R230`–`HDP-R339` in prose; draft IDs R230–R337 | unchanged. Reconciliation is in Y9 |
+
+No other fixed-width consumer exists in the K1b planning layer. The accepted checker (`check-records.py`, K1a §17) already uses the same grammar, and its E-ID file-order check uses `id_key`.
+
+### Y4. Capacity (updated)
+
+Blocks after this repair, with the D-K1b-2 projections and the Repair 7 X14 scenarios. P = projected; M = measured.
+
+| Part | Block | Slots | Projected records low / mid / high (P) | Slack at first extraction, high (P) | K1b.7a-scale repair at high (needs about 0.98 n fresh IDs) |
+|---|---|---|---|---|---|
+| K1b.7a | R001–R229 | 229 | — (85 active, high-water R184, M) | 45 above the high-water mark (M) | unchanged |
+| K1b.7b | R230–R599 | 370 | 108 draft (P) | 262 | fits (108 + 106 = 214 ≤ 370) |
+| K1b.7c | R600–R1399 | 800 | 148 / 193 / 283 | 517 | fits (283 + 277 = 560) |
+| K1b.7d | R1400–R2299 | 900 | 175 / 227 / 334 | 566 | fits (334 + 327 = 661) |
+| K1b.7e | R2300–R2599 | 300 | 33 / 43 / 64 | 236 | fits (64 + 63 = 127) |
+
+R2600 upward (unbounded) is held in reserve, owned by no part. Groups have no ceiling: the projected highest group is G218, from X14's high scenario with repairs. Change IDs have no ceiling, and neither do ledger IDs (Repair 7). Every Repair 7 X14 overflow scenario, including the K1b.7a-pattern early insertion at the high density, now fits.
+
+### Y5. Replacement for the K1b.7a verifier's suffix slice
+
+Never write `int(rid[-3:])` or `rid[-3:]` for an ID test in a later part's verifier. Use the checker's tested functions, or this equivalent (same grammar as K1a §17):
+
+```python
+REC_NUM = r"(?:00[1-9]|0[1-9][0-9]|[1-9][0-9]{2,})"
+def rec_key(rid, prefix="HDP"):
+    m = re.fullmatch(rf"{prefix}-R({REC_NUM})", rid) if isinstance(rid, str) else None
+    return (len(m.group(1)), m.group(1)) if m else None          # None = not canonical: an error, never normalized
+def in_block(lo, hi, rid):                                       # lo, hi: block ends, e.g. "HDP-R600", "HDP-R1399"
+    k = rec_key(rid)
+    return k is not None and rec_key(lo) <= k <= rec_key(hi)
+```
+
+It is tested as `check-batches.py` `rec_key`/`in_block` by `repair8 unit owner …` (HDP-R1100 → K1b.7c, HDP-R1229 → K1b.7c, HDP-R2001 → K1b.7d), `unit int-limit` and fault F12, which reintroduces the last-three-digits slice and is detected. The K1b.7a verifier blocks are accepted evidence for K1b.7a alone. That file contains no ID at or above R230, so the slice never misfired on accepted data. They remain unchanged.
+
+### Y6. Expected and observed results
+
+| Expectation (EXPECTATIONS.md) | Observed |
+|---|---|
+| A grammar | `unit record accepts` 20/20, `rejects` 30/30; `unit group` 8 + 11; `unit change` 8 + 15 |
+| B order, no `int()`, no slice | `unit order` passes (10 seeded shuffles, groups, change IDs); `unit int-limit` passes under limit 640 |
+| C allocation and ownership | C01 and C02 pass; 21 ownership units (14 owned, 7 none); 3 block parses, 7 block rejects |
+| D P01–P13 | 17 positive pack controls pass (P11 has two variants, P12 four) |
+| D N01–N12 | 27 negative pack controls pass with the expected message; N12b (gap) is valid as expected |
+| D N13 | the existing `repair7 P09` (31 + 197 = 228 rows) passes unchanged |
+| E compatibility | `compat.py` output byte-identical to `compat-base.txt` (Y8) |
+| F scope | 6 scope controls pass; `--scope PLAN 0f014d47… HEAD` 0 errors |
+| G faults | 20 faults × 2 interpreters = 40/40 detected (Y7) |
+| H simulation | 21/21 checks pass (Y9) |
+
+**Discrepancies from the frozen expectations.** None in an expected outcome. Implementation-level corrections made while writing controls:
+
+1. Three of my first control drafts were wrong, not the checker:
+   - `HPD-R100` was tested against the any-prefix `rec_key`. The pinned-prefix check is the one that rejects it, so the unit now passes the `HDP` prefix.
+   - P10 renamed R1400 to R1999 without moving R1401, which breaks the accepted checker's file order. R1401 now becomes R2000.
+   - N12b's gap fixture also needs the part prompt's `Record IDs` field changed.
+2. F10's planned mutation `return digits` crashed the real-pack check before the control ran (a str/tuple comparison), which does not count as detection. The mutation is now `return (0, digits)`, which gives the same plain string order without a type error.
+3. F18 and F19 named N12 controls whose labels contained the en dash, which `r8_label` escapes. N12 labels now use `..`.
+4. Ownership units for R1229 and R2001 (expectation B, reproduced in L8) were added after the first full run. The repair 8 count is therefore 178, not 176.
+5. **Lifecycle failure in the first candidate.** The clean-checkout `--lifecycle` of candidate `d30630ab` failed 27/27. In every state, the nested self-test failed only `repair8 C01` and `C02`. Those controls read the pack under test, which in `--lifecycle` is a generated fixture with its own ledger (no digest in states 1–10, a fixture digest from state 11). Candidate 2, `ad2f9ae9`, adds the fixture test that `partial_controls` already uses: accepted UTI/GERD records stub or absent. With it, C01/C02 report one "skipped" control in a fixture pack and still run in the real pack, which keeps the real-pack count at 679. No other lifecycle assertion failed in `d30630ab`. All results in Y7–Y8 are from a clean clone of `ad2f9ae9`.
+6. **Repair 7 fault harness anchors.** The unchanged `K1b/repair7/faults.py` stops before injecting: "target occurs 2 times". `GRP_NUM` now spells the canonical group suffix that four of its mutation anchors searched for, so those anchors also match the new helper. [`K1b/repair8/repair7-faults-rerun.py`](../../K1b/repair8/repair7-faults-rerun.py) executes that harness unchanged, with only those four anchors qualified so each occurs once: F02 and F03 by the `XD-7([a-e])-` prefix, F04 and F06 by their `")` suffix. The mutations and expected detections are unchanged. The historical harness file is kept unchanged.
+
+### Y7. Fault injection (`K1b/repair8/faults.py`, output `faults.txt`)
+
+All 20 planned faults F01–F20 (EXPECTATIONS G) were detected under `-I` and `-I -O`: 40/40. Each failed its named control by that control's own assertion, with no traceback, syntax error or fixture-setup failure. The unpatched copy passed the same control before and after every fault.
+
+| Fault | Intended control | Result |
+|---|---|---|
+| F01 three-digit ledger parser | unit block parses `HDP-R600–HDP-R1399` | detected |
+| F02 R000 | unit record rejects HDP-R000 | detected |
+| F03 R0999 | unit record rejects HDP-R0999 | detected |
+| F04 Unicode digits | unit record rejects HDP-R١٢٣ | detected |
+| F05 G00 | unit group rejects HDP-G00 | detected |
+| F06 two-digit group identity | P11 | detected |
+| F07 two-digit change ID | P12 C-7c-100 | detected |
+| F08 C-7c-00 | unit change rejects C-7c-00 | detected |
+| F09 change ID ignores part | N07 C-7d-100 | detected |
+| F10 plain string order | unit order | detected |
+| F11 `int()` comparison | unit int-limit | detected |
+| F12 last-three-digit ownership | unit owner HDP-R1100 | detected |
+| F13 block membership removed | N01 | detected |
+| F14 three-digit record identity | P03 | detected |
+| F15 frozen ledger-row scope rule removed | scope K1b.7a block | detected |
+| F16 source-lines scope rule removed | scope Lines cell | detected |
+| F17 update target by last three digits | N09 | detected |
+| F18 overlap accepted | N12 overlap | detected |
+| F19 alias block end accepted | N12 `HDP-R0600..` | detected |
+| F20 duplicate change IDs accepted | N08 | detected |
+
+### Y8. Compatibility and full verification
+
+| Check | Result |
+|---|---|
+| `check-batches.py` (real pack) | 0 errors; `--next` `continue PLAN (active claim)` before submission, `review PLAN` after |
+| `--self-test` | 679/679 under `python3 -I` and `-I -O` (501 pre-existing + 178 repair 8) |
+| `--lifecycle` (27 states) | 27/27 under `-I` and `-I -O`; each state's nested self-test passes with 662 controls (generated fixture packs skip the real-pack-only controls, C01/C02 as one entry; Y6 discrepancy 5) |
+| `--scope PLAN 0f014d475afd0361b4bf4afc96f6db0a3db0a249 <submission>` | 0 errors |
+| K1b.7a digest | `--digest K1b.7a` `db3a7cae61552c7985c3bc1989be86fa24b9d6aff673d1f18c76c13814a57f0e` (unchanged; ledger cell unchanged) |
+| `compat.py` (corpus 10/10, pins 5/5, seven complete records files pass, HDP file only `E-COVER` at 382, `check-records --self-test` 198/198, K1a id-controls 140/140, check-batches, `--digest`/`--partial` K1b.7a and K1b.7b, check-pack) | byte-identical to [`compat-base.txt`](../../K1b/repair8/compat-base.txt) ([`compat-after.txt`](../../K1b/repair8/compat-after.txt)) |
+| `--partial K1b.7b` | unchanged: the two coverage errors through line 550 (extraction ends at 382); not suppressed |
+| prior fault campaigns | repair 4: 22/22; repair 5: 24/24; repair 7: 28/28 via [`repair7-faults-rerun.py`](../../K1b/repair8/repair7-faults-rerun.py) (output `repair7-faults-rerun.txt`; Y6 discrepancy 6) |
+| `check-pack.py`, `--self-test` | 0 errors; self-test passes |
+| K0 protected inputs | `check-protected.js --root`: 450 protected files, 0 problems |
+| whitespace (`ppl-whitespace.sh`), `git diff --check` | PASS on all tracked files; `git diff --check 0f014d47… <submission>` clean |
+| clean checkout of the candidate | every row of this table, plus `compat.py`, `reproduce-limits.py` (identical to `reproduce-limits.txt`) and `resume-sim.py`, rerun from a fresh clone of candidate 2 `ad2f9ae9839ad4aba257b5b59318ebeefc1ade8b` |
+| environment | Python 3.12.3 (`int_info.default_max_str_digits` 4300, in force; no other Python installed); git 2.43.0; Node v20.20.0 (not used by these checks) |
+
+The historical K1a compatibility limits (`artifacts/K1a/compat.py` 7/10, `compat-controls.py` 16/17, caused by later batches; K1a §12) are separate from this repair and were not rerun. They exercise only `check-records.py` and the records files. This repair changes neither, and all five pinned hashes match (`compat-after.txt`).
+
+### Y9. Restart procedure for K1b.7b (after independent acceptance)
+
+[`K1b/repair8/resume-sim.py`](../../K1b/repair8/resume-sim.py) (output `resume-sim.txt`) simulates the acceptance in a disposable copy only: 21/21 checks. It shows:
+- `--next` = `repair K1b.7b`;
+- `artifacts/K1b/K1b.7b.md` byte-identical (its `## Blocker` and expectation blocks present);
+- the K1b.7b row still `changes-requested`;
+- `--digest K1b.7a` unchanged;
+- R230 and R599 → K1b.7b, the other blocks → 7c–7e, R2600 → none;
+- claims of K1b.7c, 7d, 7e and K1b.8 rejected (`serial:`);
+- a claim of K1b.7b valid;
+- the real `reviews/` untouched.
+
+The future K1b.7b repair agent:
+1. Claims K1b.7b in repair mode (README §6 rule 10) after the reviewer's acceptance of PLAN.
+2. Keeps every committed K1b.7b expectation (`0fadafb9`, artifact E.1–E.7) and the blocker section unchanged, as history.
+3. Records one supplementary expectation, in its repair section and before extraction: the block is now `HDP-R230–HDP-R599` (370 IDs) per PLAN repair 8. The 108 draft IDs R230–R337 remain valid and in block, so no committed record expectation changes. The artifact's capacity observation ("110 IDs, 2 unused") is superseded by "370 IDs, 262 unused before any repair". The 161 cross-part relations and 228-row ledger are allowed by Repair 7 and unaffected.
+4. Uses `rec_key`/`in_block` or Y5 for any ID test in its verifier, never the K1b.7a slice.
+5. Does not reuse any retired K1b.7a ID, and keeps K1b.7a's region byte-identical, so its digest is unchanged.
+
+### Y10. Limitations and items for independent review
+
+1. **Gap rule unchanged.** The checker still accepts a gap between blocks, as before. The approved table is pinned by `repair8 C01`, not by a generic contiguity rule, because the decision authorized no new allocation policy. *Judgment to challenge:* whether a contiguity rule is wanted.
+2. **Scope narrowing.** The new planning rule freezes `Lines` cells and rows that carry a region SHA-256, and it applies to every future PLAN repair. A later owner decision that moves a source boundary would need the reviewer to confirm a scope exception. *Judgment to challenge:* whether this is narrower than needed or too broad.
+3. **Generic prefix in `rec_key`.** `rec_key` keeps the old `[A-Z0-9]+` prefix for ownership, as the base did. The pinned-prefix identity check rejects a wrong prefix separately.
+4. **Group continuity** ("the next unused number") remains a README rule with no checker enforcement, as before.
+5. **K1b.7a prompt.** Its obsolete G100 stop line was updated. That prompt governs only a future reopening of K1b.7a.
+6. **Control labels** of earlier repairs keep historical IDs (R340, R341, R610), while their fixtures use the moved IDs.
+7. **Only Python 3.12.3** is installed. The default-integer-limit requirement is met by that interpreter (limit 4300 in force), and the unit control tightens the limit to 640.
+8. No owner decision is raised. D-K1b-4 is fully implemented by K1a (items 1–5) and this repair (items 6–7). No self-acceptance; K1b.7b is not resumed.
+
+### Y11. Re-review handoff
+
+> Re-review K1b PLAN repair 8 (D-K1b-4 items 6–7) under composition/K1b/REVIEW.md §6. Target: the submission commit on feat/ppl-composition-workstream. Pre-claim 0f014d475afd0361b4bf4afc96f6db0a3db0a249, claim 0e7f4f08, expectations 4aac8c3f (unchanged), candidate ad2f9ae9 (first candidate d30630ab; Y6 discrepancy 5). Rerun:
+> - `check-batches.py --self-test repair8` (178) and `--self-test` (679);
+> - `K1b/repair8/faults.py` (40/40), `reproduce-limits.py`, `compat.py` (diff against `compat-base.txt`) and `resume-sim.py`;
+> - `--scope PLAN <pre-claim> <target>`.
+>
+> Confirm the allocation table, the K1b.7a digest and the Y3 audit. On acceptance, leave K1b.7b changes-requested so dispatch gives "repair K1b.7b". Append the verdict to reviews/K1b/PLAN.md.
