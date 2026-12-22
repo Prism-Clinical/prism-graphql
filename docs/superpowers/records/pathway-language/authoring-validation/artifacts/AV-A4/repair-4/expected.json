@@ -1,0 +1,6281 @@
+{
+ "about": "AV-A4 Repair 4 hand-typed expectations (expectations.md). Written before account4.py existed.",
+ "checks": [
+  "R7-01",
+  "R7-02",
+  "R7-03",
+  "R7-04",
+  "R7-05",
+  "R7-06",
+  "R7-07",
+  "R7-08",
+  "R7-09",
+  "R7-10",
+  "R7-11",
+  "R7-12",
+  "R7-13",
+  "R7-14",
+  "R7-15",
+  "R7-16",
+  "R7-17",
+  "R7-18",
+  "R7-19",
+  "R7-20",
+  "R7-21",
+  "R8-01",
+  "R8-02",
+  "R8-03",
+  "R8-04",
+  "R8-05",
+  "R8-06",
+  "R8-07",
+  "R8-08",
+  "R8-09",
+  "R8-10",
+  "R8-11",
+  "R8-12",
+  "R8-13",
+  "R8-14",
+  "R8-15",
+  "R8-16",
+  "R8-17",
+  "R8-18",
+  "R8-19",
+  "R8-20",
+  "R8-21",
+  "R8-22",
+  "R8-23",
+  "R8-24",
+  "R8-25",
+  "R8-26",
+  "R8-27",
+  "R8-28",
+  "R8-29",
+  "R8-30",
+  "R8-31",
+  "R8-32",
+  "R8-33",
+  "R9-01",
+  "R9-02",
+  "R9-03",
+  "R9-04",
+  "R9-05",
+  "R9-06",
+  "R9-07",
+  "R9-08",
+  "R9-09",
+  "R9-10",
+  "R9-11",
+  "R9-12",
+  "R9-13",
+  "R9-14",
+  "R9-15",
+  "R9-P1",
+  "R9-P2",
+  "R9-P3",
+  "R9-P4",
+  "R9-P5",
+  "R9-P6",
+  "TYPEEQ",
+  "TYPEEQ-ORIG",
+  "TYPEEQ-M",
+  "MSET",
+  "SUBST-RETRY",
+  "SUBST-ORIGINAL",
+  "MULTI",
+  "EQUIV-DIFF",
+  "MEMBER-ORDER",
+  "COPIES",
+  "PERMUTE",
+  "REPEAT",
+  "ORIG-FIXED",
+  "DIAG-SAFE",
+  "IDENT",
+  "AUDIT4",
+  "R3-REG",
+  "NOMUTATE",
+  "NO-EXCEPTION",
+  "HIST-R3"
+ ],
+ "cases": {
+  "R7-01": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 3,
+    "score": null,
+    "counts": {
+     "match": 3,
+     "not-evaluated": 3
+    }
+   },
+   "refused": [],
+   "retry": {
+    "admitted": [
+     "y1",
+     "y2"
+    ],
+    "contributing": [
+     "y1"
+    ],
+    "attempts": [
+     [
+      "y1",
+      3,
+      6
+     ],
+     [
+      "y2",
+      0,
+      6
+     ]
+    ],
+    "items": {
+     "c1/f": [
+      "match",
+      "y0",
+      false
+     ],
+     "c1/q": [
+      "match",
+      "y0",
+      false
+     ],
+     "c1/r": [
+      "match",
+      "y0",
+      false
+     ],
+     "c2/f": [
+      "match",
+      "y1",
+      true
+     ],
+     "c2/q": [
+      "match",
+      "y1",
+      true
+     ],
+     "c2/r": [
+      "match",
+      "y1",
+      true
+     ]
+    },
+    "conflicts": [
+     [
+      "c2/f",
+      "y1",
+      "y2",
+      [
+       "/urgency"
+      ]
+     ]
+    ],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 6,
+     "counts": {
+      "match": 6
+     },
+     "diagnosticScore": "6/6",
+     "score": null,
+     "withheld": [
+      "EVALUATED-RESULT-CONFLICT"
+     ],
+     "claimed": false
+    }
+   }
+  },
+  "R7-02": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 3,
+    "score": null,
+    "counts": {
+     "match": 3,
+     "not-evaluated": 3
+    }
+   },
+   "refused": [],
+   "retry": {
+    "admitted": [
+     "y1",
+     "y2"
+    ],
+    "contributing": [
+     "y1"
+    ],
+    "attempts": [
+     [
+      "y1",
+      3,
+      6
+     ],
+     [
+      "y2",
+      0,
+      6
+     ]
+    ],
+    "items": {
+     "c1/f": [
+      "match",
+      "y0",
+      false
+     ],
+     "c1/q": [
+      "match",
+      "y0",
+      false
+     ],
+     "c1/r": [
+      "match",
+      "y0",
+      false
+     ],
+     "c2/f": [
+      "match",
+      "y1",
+      true
+     ],
+     "c2/q": [
+      "match",
+      "y1",
+      true
+     ],
+     "c2/r": [
+      "match",
+      "y1",
+      true
+     ]
+    },
+    "conflicts": [
+     [
+      "c2/f",
+      "y1",
+      "y2",
+      [
+       "/urgency"
+      ]
+     ]
+    ],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 6,
+     "counts": {
+      "match": 6
+     },
+     "diagnosticScore": "6/6",
+     "score": null,
+     "withheld": [
+      "EVALUATED-RESULT-CONFLICT"
+     ],
+     "claimed": false
+    }
+   }
+  },
+  "R7-03": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 3,
+    "score": null,
+    "counts": {
+     "match": 3,
+     "not-evaluated": 3
+    }
+   },
+   "refused": [],
+   "retry": {
+    "admitted": [
+     "y1",
+     "y2"
+    ],
+    "contributing": [
+     "y1"
+    ],
+    "attempts": [
+     [
+      "y1",
+      3,
+      6
+     ],
+     [
+      "y2",
+      0,
+      6
+     ]
+    ],
+    "items": {
+     "c1/f": [
+      "match",
+      "y0",
+      false
+     ],
+     "c1/q": [
+      "match",
+      "y0",
+      false
+     ],
+     "c1/r": [
+      "match",
+      "y0",
+      false
+     ],
+     "c2/f": [
+      "match",
+      "y1",
+      true
+     ],
+     "c2/q": [
+      "match",
+      "y1",
+      true
+     ],
+     "c2/r": [
+      "match",
+      "y1",
+      true
+     ]
+    },
+    "conflicts": [
+     [
+      "c2/f",
+      "y1",
+      "y2",
+      [
+       "/urgency"
+      ]
+     ]
+    ],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 6,
+     "counts": {
+      "match": 6
+     },
+     "diagnosticScore": "6/6",
+     "score": null,
+     "withheld": [
+      "EVALUATED-RESULT-CONFLICT"
+     ],
+     "claimed": false
+    }
+   }
+  },
+  "R7-04": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 3,
+    "score": null,
+    "counts": {
+     "match": 3,
+     "not-evaluated": 3
+    }
+   },
+   "refused": [],
+   "retry": {
+    "admitted": [
+     "y1",
+     "y2"
+    ],
+    "contributing": [
+     "y1"
+    ],
+    "attempts": [
+     [
+      "y1",
+      3,
+      6
+     ],
+     [
+      "y2",
+      0,
+      6
+     ]
+    ],
+    "items": {
+     "c1/f": [
+      "match",
+      "y0",
+      false
+     ],
+     "c1/q": [
+      "match",
+      "y0",
+      false
+     ],
+     "c1/r": [
+      "match",
+      "y0",
+      false
+     ],
+     "c2/f": [
+      "match",
+      "y1",
+      true
+     ],
+     "c2/q": [
+      "match",
+      "y1",
+      true
+     ],
+     "c2/r": [
+      "match",
+      "y1",
+      true
+     ]
+    },
+    "conflicts": [
+     [
+      "c2/f",
+      "y1",
+      "y2",
+      [
+       "/urgency"
+      ]
+     ]
+    ],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 6,
+     "counts": {
+      "match": 6
+     },
+     "diagnosticScore": "6/6",
+     "score": null,
+     "withheld": [
+      "EVALUATED-RESULT-CONFLICT"
+     ],
+     "claimed": false
+    }
+   }
+  },
+  "R7-05": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 3,
+    "score": null,
+    "counts": {
+     "match": 3,
+     "not-evaluated": 3
+    }
+   },
+   "refused": [],
+   "retry": {
+    "admitted": [
+     "y1",
+     "y2"
+    ],
+    "contributing": [
+     "y1"
+    ],
+    "attempts": [
+     [
+      "y1",
+      3,
+      6
+     ],
+     [
+      "y2",
+      0,
+      6
+     ]
+    ],
+    "items": {
+     "c1/f": [
+      "match",
+      "y0",
+      false
+     ],
+     "c1/q": [
+      "match",
+      "y0",
+      false
+     ],
+     "c1/r": [
+      "match",
+      "y0",
+      false
+     ],
+     "c2/f": [
+      "match",
+      "y1",
+      true
+     ],
+     "c2/q": [
+      "match",
+      "y1",
+      true
+     ],
+     "c2/r": [
+      "match",
+      "y1",
+      true
+     ]
+    },
+    "conflicts": [
+     [
+      "c2/f",
+      "y1",
+      "y2",
+      [
+       "/urgency"
+      ]
+     ]
+    ],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 6,
+     "counts": {
+      "match": 6
+     },
+     "diagnosticScore": "6/6",
+     "score": null,
+     "withheld": [
+      "EVALUATED-RESULT-CONFLICT"
+     ],
+     "claimed": false
+    }
+   }
+  },
+  "R7-06": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 3,
+    "score": null,
+    "counts": {
+     "match": 3,
+     "not-evaluated": 3
+    }
+   },
+   "refused": [],
+   "retry": {
+    "admitted": [
+     "y1",
+     "y2"
+    ],
+    "contributing": [
+     "y1"
+    ],
+    "attempts": [
+     [
+      "y1",
+      3,
+      6
+     ],
+     [
+      "y2",
+      0,
+      6
+     ]
+    ],
+    "items": {
+     "c1/f": [
+      "match",
+      "y0",
+      false
+     ],
+     "c1/q": [
+      "match",
+      "y0",
+      false
+     ],
+     "c1/r": [
+      "match",
+      "y0",
+      false
+     ],
+     "c2/f": [
+      "match",
+      "y1",
+      true
+     ],
+     "c2/q": [
+      "match",
+      "y1",
+      true
+     ],
+     "c2/r": [
+      "match",
+      "y1",
+      true
+     ]
+    },
+    "conflicts": [
+     [
+      "c2/f",
+      "y1",
+      "y2",
+      [
+       "/urgency"
+      ]
+     ]
+    ],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 6,
+     "counts": {
+      "match": 6
+     },
+     "diagnosticScore": "6/6",
+     "score": null,
+     "withheld": [
+      "EVALUATED-RESULT-CONFLICT"
+     ],
+     "claimed": false
+    }
+   }
+  },
+  "R7-07": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 3,
+    "score": null,
+    "counts": {
+     "match": 3,
+     "not-evaluated": 3
+    }
+   },
+   "refused": [],
+   "retry": {
+    "admitted": [
+     "y1",
+     "y2"
+    ],
+    "contributing": [
+     "y1"
+    ],
+    "attempts": [
+     [
+      "y1",
+      3,
+      6
+     ],
+     [
+      "y2",
+      0,
+      6
+     ]
+    ],
+    "items": {
+     "c1/f": [
+      "match",
+      "y0",
+      false
+     ],
+     "c1/q": [
+      "match",
+      "y0",
+      false
+     ],
+     "c1/r": [
+      "match",
+      "y0",
+      false
+     ],
+     "c2/f": [
+      "match",
+      "y1",
+      true
+     ],
+     "c2/q": [
+      "match",
+      "y1",
+      true
+     ],
+     "c2/r": [
+      "match",
+      "y1",
+      true
+     ]
+    },
+    "conflicts": [
+     [
+      "c2/f",
+      "y1",
+      "y2",
+      [
+       "/urgency"
+      ]
+     ]
+    ],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 6,
+     "counts": {
+      "match": 6
+     },
+     "diagnosticScore": "6/6",
+     "score": null,
+     "withheld": [
+      "EVALUATED-RESULT-CONFLICT"
+     ],
+     "claimed": false
+    }
+   }
+  },
+  "R7-08": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 3,
+    "score": null,
+    "counts": {
+     "match": 3,
+     "not-evaluated": 3
+    }
+   },
+   "refused": [],
+   "retry": {
+    "admitted": [
+     "y1",
+     "y2"
+    ],
+    "contributing": [
+     "y1"
+    ],
+    "attempts": [
+     [
+      "y1",
+      3,
+      6
+     ],
+     [
+      "y2",
+      0,
+      6
+     ]
+    ],
+    "items": {
+     "c1/f": [
+      "match",
+      "y0",
+      false
+     ],
+     "c1/q": [
+      "match",
+      "y0",
+      false
+     ],
+     "c1/r": [
+      "match",
+      "y0",
+      false
+     ],
+     "c2/f": [
+      "match",
+      "y1",
+      true
+     ],
+     "c2/q": [
+      "match",
+      "y1",
+      true
+     ],
+     "c2/r": [
+      "match",
+      "y1",
+      true
+     ]
+    },
+    "conflicts": [],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 6,
+     "counts": {
+      "match": 6
+     },
+     "diagnosticScore": "6/6",
+     "score": "6/6",
+     "withheld": [],
+     "claimed": true
+    }
+   }
+  },
+  "R7-09": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 3,
+    "score": null,
+    "counts": {
+     "match": 3,
+     "not-evaluated": 3
+    }
+   },
+   "refused": [],
+   "retry": {
+    "admitted": [
+     "y1",
+     "y2"
+    ],
+    "contributing": [
+     "y1"
+    ],
+    "attempts": [
+     [
+      "y1",
+      3,
+      6
+     ],
+     [
+      "y2",
+      0,
+      6
+     ]
+    ],
+    "items": {
+     "c1/f": [
+      "match",
+      "y0",
+      false
+     ],
+     "c1/q": [
+      "match",
+      "y0",
+      false
+     ],
+     "c1/r": [
+      "match",
+      "y0",
+      false
+     ],
+     "c2/f": [
+      "match",
+      "y1",
+      true
+     ],
+     "c2/q": [
+      "match",
+      "y1",
+      true
+     ],
+     "c2/r": [
+      "match",
+      "y1",
+      true
+     ]
+    },
+    "conflicts": [
+     [
+      "c2/f",
+      "y1",
+      "y2",
+      [
+       "/urgency"
+      ]
+     ]
+    ],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 6,
+     "counts": {
+      "match": 6
+     },
+     "diagnosticScore": "6/6",
+     "score": null,
+     "withheld": [
+      "EVALUATED-RESULT-CONFLICT"
+     ],
+     "claimed": false
+    }
+   }
+  },
+  "R7-10": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 3,
+    "score": null,
+    "counts": {
+     "match": 3,
+     "not-evaluated": 3
+    }
+   },
+   "refused": [],
+   "retry": {
+    "admitted": [
+     "y1",
+     "y2"
+    ],
+    "contributing": [
+     "y1"
+    ],
+    "attempts": [
+     [
+      "y1",
+      3,
+      6
+     ],
+     [
+      "y2",
+      0,
+      6
+     ]
+    ],
+    "items": {
+     "c1/f": [
+      "match",
+      "y0",
+      false
+     ],
+     "c1/q": [
+      "match",
+      "y0",
+      false
+     ],
+     "c1/r": [
+      "match",
+      "y0",
+      false
+     ],
+     "c2/f": [
+      "match",
+      "y1",
+      true
+     ],
+     "c2/q": [
+      "match",
+      "y1",
+      true
+     ],
+     "c2/r": [
+      "match",
+      "y1",
+      true
+     ]
+    },
+    "conflicts": [],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 6,
+     "counts": {
+      "match": 6
+     },
+     "diagnosticScore": "6/6",
+     "score": "6/6",
+     "withheld": [],
+     "claimed": true
+    }
+   }
+  },
+  "R7-11": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 3,
+    "score": null,
+    "counts": {
+     "match": 3,
+     "not-evaluated": 3
+    }
+   },
+   "refused": [],
+   "retry": {
+    "admitted": [
+     "y1",
+     "y2"
+    ],
+    "contributing": [
+     "y1"
+    ],
+    "attempts": [
+     [
+      "y1",
+      3,
+      6
+     ],
+     [
+      "y2",
+      0,
+      6
+     ]
+    ],
+    "items": {
+     "c1/f": [
+      "match",
+      "y0",
+      false
+     ],
+     "c1/q": [
+      "match",
+      "y0",
+      false
+     ],
+     "c1/r": [
+      "match",
+      "y0",
+      false
+     ],
+     "c2/f": [
+      "match",
+      "y1",
+      true
+     ],
+     "c2/q": [
+      "match",
+      "y1",
+      true
+     ],
+     "c2/r": [
+      "match",
+      "y1",
+      true
+     ]
+    },
+    "conflicts": [
+     [
+      "c2/f",
+      "y1",
+      "y2",
+      [
+       "/urgency"
+      ]
+     ]
+    ],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 6,
+     "counts": {
+      "match": 6
+     },
+     "diagnosticScore": "6/6",
+     "score": null,
+     "withheld": [
+      "EVALUATED-RESULT-CONFLICT"
+     ],
+     "claimed": false
+    }
+   }
+  },
+  "R7-12": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 3,
+    "score": null,
+    "counts": {
+     "match": 3,
+     "not-evaluated": 3
+    }
+   },
+   "refused": [],
+   "retry": {
+    "admitted": [
+     "y1",
+     "y2"
+    ],
+    "contributing": [
+     "y1"
+    ],
+    "attempts": [
+     [
+      "y1",
+      3,
+      6
+     ],
+     [
+      "y2",
+      0,
+      6
+     ]
+    ],
+    "items": {
+     "c1/f": [
+      "match",
+      "y0",
+      false
+     ],
+     "c1/q": [
+      "match",
+      "y0",
+      false
+     ],
+     "c1/r": [
+      "match",
+      "y0",
+      false
+     ],
+     "c2/f": [
+      "match",
+      "y1",
+      true
+     ],
+     "c2/q": [
+      "match",
+      "y1",
+      true
+     ],
+     "c2/r": [
+      "match",
+      "y1",
+      true
+     ]
+    },
+    "conflicts": [],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 6,
+     "counts": {
+      "match": 6
+     },
+     "diagnosticScore": "6/6",
+     "score": "6/6",
+     "withheld": [],
+     "claimed": true
+    }
+   }
+  },
+  "R7-13": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 3,
+    "score": null,
+    "counts": {
+     "match": 3,
+     "not-evaluated": 3
+    }
+   },
+   "refused": [],
+   "retry": {
+    "admitted": [
+     "y1",
+     "y2"
+    ],
+    "contributing": [
+     "y1"
+    ],
+    "attempts": [
+     [
+      "y1",
+      3,
+      6
+     ],
+     [
+      "y2",
+      0,
+      6
+     ]
+    ],
+    "items": {
+     "c1/f": [
+      "match",
+      "y0",
+      false
+     ],
+     "c1/q": [
+      "match",
+      "y0",
+      false
+     ],
+     "c1/r": [
+      "match",
+      "y0",
+      false
+     ],
+     "c2/f": [
+      "match",
+      "y1",
+      true
+     ],
+     "c2/q": [
+      "match",
+      "y1",
+      true
+     ],
+     "c2/r": [
+      "match",
+      "y1",
+      true
+     ]
+    },
+    "conflicts": [],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 6,
+     "counts": {
+      "match": 6
+     },
+     "diagnosticScore": "6/6",
+     "score": "6/6",
+     "withheld": [],
+     "claimed": true
+    }
+   }
+  },
+  "R7-14": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 3,
+    "score": null,
+    "counts": {
+     "match": 3,
+     "not-evaluated": 3
+    }
+   },
+   "refused": [],
+   "retry": {
+    "admitted": [
+     "y1",
+     "y2"
+    ],
+    "contributing": [
+     "y1"
+    ],
+    "attempts": [
+     [
+      "y1",
+      3,
+      6
+     ],
+     [
+      "y2",
+      0,
+      6
+     ]
+    ],
+    "items": {
+     "c1/f": [
+      "match",
+      "y0",
+      false
+     ],
+     "c1/q": [
+      "match",
+      "y0",
+      false
+     ],
+     "c1/r": [
+      "match",
+      "y0",
+      false
+     ],
+     "c2/f": [
+      "match",
+      "y1",
+      true
+     ],
+     "c2/q": [
+      "match",
+      "y1",
+      true
+     ],
+     "c2/r": [
+      "match",
+      "y1",
+      true
+     ]
+    },
+    "conflicts": [
+     [
+      "c2/q",
+      "y1",
+      "y2",
+      [
+       "/evidence/causes"
+      ]
+     ]
+    ],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 6,
+     "counts": {
+      "match": 6
+     },
+     "diagnosticScore": "6/6",
+     "score": null,
+     "withheld": [
+      "EVALUATED-RESULT-CONFLICT"
+     ],
+     "claimed": false
+    }
+   }
+  },
+  "R7-15": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 3,
+    "score": null,
+    "counts": {
+     "match": 3,
+     "not-evaluated": 3
+    }
+   },
+   "refused": [],
+   "retry": {
+    "admitted": [
+     "y1",
+     "y2"
+    ],
+    "contributing": [
+     "y1"
+    ],
+    "attempts": [
+     [
+      "y1",
+      3,
+      6
+     ],
+     [
+      "y2",
+      0,
+      6
+     ]
+    ],
+    "items": {
+     "c1/f": [
+      "match",
+      "y0",
+      false
+     ],
+     "c1/q": [
+      "match",
+      "y0",
+      false
+     ],
+     "c1/r": [
+      "match",
+      "y0",
+      false
+     ],
+     "c2/f": [
+      "match",
+      "y1",
+      true
+     ],
+     "c2/q": [
+      "match",
+      "y1",
+      true
+     ],
+     "c2/r": [
+      "match",
+      "y1",
+      true
+     ]
+    },
+    "conflicts": [
+     [
+      "c2/q",
+      "y1",
+      "y2",
+      [
+       "/evidence/causes"
+      ]
+     ]
+    ],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 6,
+     "counts": {
+      "match": 6
+     },
+     "diagnosticScore": "6/6",
+     "score": null,
+     "withheld": [
+      "EVALUATED-RESULT-CONFLICT"
+     ],
+     "claimed": false
+    }
+   }
+  },
+  "R7-16": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 3,
+    "score": null,
+    "counts": {
+     "match": 3,
+     "not-evaluated": 3
+    }
+   },
+   "refused": [],
+   "retry": {
+    "admitted": [
+     "y1",
+     "y2"
+    ],
+    "contributing": [
+     "y1"
+    ],
+    "attempts": [
+     [
+      "y1",
+      3,
+      6
+     ],
+     [
+      "y2",
+      0,
+      6
+     ]
+    ],
+    "items": {
+     "c1/f": [
+      "match",
+      "y0",
+      false
+     ],
+     "c1/q": [
+      "match",
+      "y0",
+      false
+     ],
+     "c1/r": [
+      "match",
+      "y0",
+      false
+     ],
+     "c2/f": [
+      "match",
+      "y1",
+      true
+     ],
+     "c2/q": [
+      "match",
+      "y1",
+      true
+     ],
+     "c2/r": [
+      "match",
+      "y1",
+      true
+     ]
+    },
+    "conflicts": [],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 6,
+     "counts": {
+      "match": 6
+     },
+     "diagnosticScore": "6/6",
+     "score": "6/6",
+     "withheld": [],
+     "claimed": true
+    }
+   }
+  },
+  "R7-17": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 3,
+    "score": null,
+    "counts": {
+     "match": 3,
+     "not-evaluated": 3
+    }
+   },
+   "refused": [],
+   "retry": {
+    "admitted": [
+     "y1",
+     "y2",
+     "y3"
+    ],
+    "contributing": [
+     "y1"
+    ],
+    "attempts": [
+     [
+      "y1",
+      3,
+      6
+     ],
+     [
+      "y2",
+      0,
+      6
+     ],
+     [
+      "y3",
+      0,
+      6
+     ]
+    ],
+    "items": {
+     "c1/f": [
+      "match",
+      "y0",
+      false
+     ],
+     "c1/q": [
+      "match",
+      "y0",
+      false
+     ],
+     "c1/r": [
+      "match",
+      "y0",
+      false
+     ],
+     "c2/f": [
+      "match",
+      "y1",
+      true
+     ],
+     "c2/q": [
+      "match",
+      "y1",
+      true
+     ],
+     "c2/r": [
+      "match",
+      "y1",
+      true
+     ]
+    },
+    "conflicts": [
+     [
+      "c2/f",
+      "y1",
+      "y2",
+      [
+       "/urgency"
+      ]
+     ]
+    ],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 6,
+     "counts": {
+      "match": 6
+     },
+     "diagnosticScore": "6/6",
+     "score": null,
+     "withheld": [
+      "EVALUATED-RESULT-CONFLICT"
+     ],
+     "claimed": false
+    }
+   }
+  },
+  "R7-18": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 3,
+    "score": null,
+    "counts": {
+     "match": 3,
+     "not-evaluated": 3
+    }
+   },
+   "refused": [],
+   "retry": {
+    "admitted": [
+     "y1"
+    ],
+    "contributing": [
+     "y1"
+    ],
+    "attempts": [
+     [
+      "y1",
+      3,
+      6
+     ]
+    ],
+    "items": {
+     "c1/f": [
+      "match",
+      "y0",
+      false
+     ],
+     "c1/q": [
+      "match",
+      "y0",
+      false
+     ],
+     "c1/r": [
+      "match",
+      "y0",
+      false
+     ],
+     "c2/f": [
+      "match",
+      "y1",
+      true
+     ],
+     "c2/q": [
+      "match",
+      "y1",
+      true
+     ],
+     "c2/r": [
+      "match",
+      "y1",
+      true
+     ]
+    },
+    "conflicts": [],
+    "inconsistent": [
+     [
+      "c1/f",
+      "y1",
+      [
+       "/urgency"
+      ]
+     ]
+    ],
+    "measure": {
+     "status": "complete",
+     "numerator": 6,
+     "counts": {
+      "match": 6
+     },
+     "diagnosticScore": "6/6",
+     "score": null,
+     "withheld": [
+      "ORIGINAL-RESULT-INCONSISTENT"
+     ],
+     "claimed": false
+    }
+   }
+  },
+  "R7-19": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 3,
+    "score": null,
+    "counts": {
+     "match": 3,
+     "not-evaluated": 3
+    }
+   },
+   "refused": [],
+   "retry": {
+    "admitted": [
+     "y1"
+    ],
+    "contributing": [
+     "y1"
+    ],
+    "attempts": [
+     [
+      "y1",
+      3,
+      6
+     ]
+    ],
+    "items": {
+     "c1/f": [
+      "match",
+      "y0",
+      false
+     ],
+     "c1/q": [
+      "match",
+      "y0",
+      false
+     ],
+     "c1/r": [
+      "match",
+      "y0",
+      false
+     ],
+     "c2/f": [
+      "match",
+      "y1",
+      true
+     ],
+     "c2/q": [
+      "match",
+      "y1",
+      true
+     ],
+     "c2/r": [
+      "match",
+      "y1",
+      true
+     ]
+    },
+    "conflicts": [],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 6,
+     "counts": {
+      "match": 6
+     },
+     "diagnosticScore": "6/6",
+     "score": "6/6",
+     "withheld": [],
+     "claimed": true
+    }
+   }
+  },
+  "R7-20": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 3,
+    "score": null,
+    "counts": {
+     "match": 3,
+     "not-evaluated": 3
+    }
+   },
+   "refused": [
+    [
+     "y2",
+     2,
+     [
+      "RETRY-REPORT-INVALID"
+     ]
+    ]
+   ],
+   "retry": {
+    "admitted": [
+     "y1"
+    ],
+    "contributing": [
+     "y1"
+    ],
+    "attempts": [
+     [
+      "y1",
+      3,
+      6
+     ]
+    ],
+    "items": {
+     "c1/f": [
+      "match",
+      "y0",
+      false
+     ],
+     "c1/q": [
+      "match",
+      "y0",
+      false
+     ],
+     "c1/r": [
+      "match",
+      "y0",
+      false
+     ],
+     "c2/f": [
+      "match",
+      "y1",
+      true
+     ],
+     "c2/q": [
+      "match",
+      "y1",
+      true
+     ],
+     "c2/r": [
+      "match",
+      "y1",
+      true
+     ]
+    },
+    "conflicts": [],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 6,
+     "counts": {
+      "match": 6
+     },
+     "diagnosticScore": "6/6",
+     "score": "6/6",
+     "withheld": [],
+     "claimed": true
+    }
+   }
+  },
+  "R7-21": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 3,
+    "score": null,
+    "counts": {
+     "match": 3,
+     "not-evaluated": 3
+    }
+   },
+   "refused": [],
+   "retry": {
+    "admitted": [
+     "y1",
+     "y2"
+    ],
+    "contributing": [
+     "y1"
+    ],
+    "attempts": [
+     [
+      "y1",
+      3,
+      6
+     ],
+     [
+      "y2",
+      0,
+      6
+     ]
+    ],
+    "items": {
+     "c1/f": [
+      "match",
+      "y0",
+      false
+     ],
+     "c1/q": [
+      "match",
+      "y0",
+      false
+     ],
+     "c1/r": [
+      "match",
+      "y0",
+      false
+     ],
+     "c2/f": [
+      "match",
+      "y1",
+      true
+     ],
+     "c2/q": [
+      "match",
+      "y1",
+      true
+     ],
+     "c2/r": [
+      "match",
+      "y1",
+      true
+     ]
+    },
+    "conflicts": [
+     [
+      "c2/f",
+      "y1",
+      "y2",
+      [
+       "/status/value"
+      ]
+     ]
+    ],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 6,
+     "counts": {
+      "match": 6
+     },
+     "diagnosticScore": "6/6",
+     "score": null,
+     "withheld": [
+      "EVALUATED-RESULT-CONFLICT"
+     ],
+     "claimed": false
+    }
+   }
+  },
+  "R8-01": {
+   "outcome": "ORIGINAL-INVALID",
+   "original": null,
+   "refused": [],
+   "retry": null
+  },
+  "R8-02": {
+   "outcome": "ORIGINAL-INVALID",
+   "original": null,
+   "refused": [],
+   "retry": null
+  },
+  "R8-03": {
+   "outcome": "ORIGINAL-INVALID",
+   "original": null,
+   "refused": [],
+   "retry": null
+  },
+  "R8-04": {
+   "outcome": "ORIGINAL-INVALID",
+   "original": null,
+   "refused": [],
+   "retry": null
+  },
+  "R8-05": {
+   "outcome": "ORIGINAL-INVALID",
+   "original": null,
+   "refused": [],
+   "retry": null
+  },
+  "R8-06": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 4,
+    "score": null,
+    "counts": {
+     "match": 4,
+     "not-evaluated": 4
+    }
+   },
+   "refused": [
+    [
+     "bad",
+     2,
+     [
+      "RETRY-REPORT-INVALID"
+     ]
+    ]
+   ],
+   "retry": {
+    "admitted": [
+     "a1"
+    ],
+    "contributing": [
+     "a1"
+    ],
+    "attempts": [
+     [
+      "a1",
+      4,
+      8
+     ]
+    ],
+    "items": {
+     "established/applicability": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/f.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/p.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/q.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "missing/applicability": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/f.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/p.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/q.demo": [
+      "match",
+      "a1",
+      true
+     ]
+    },
+    "conflicts": [],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 8,
+     "counts": {
+      "match": 8
+     },
+     "diagnosticScore": "8/8",
+     "score": "8/8",
+     "withheld": [],
+     "claimed": true
+    }
+   }
+  },
+  "R8-07": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 4,
+    "score": null,
+    "counts": {
+     "match": 4,
+     "not-evaluated": 4
+    }
+   },
+   "refused": [
+    [
+     "bad",
+     2,
+     [
+      "RETRY-REPORT-INVALID"
+     ]
+    ]
+   ],
+   "retry": {
+    "admitted": [
+     "a1"
+    ],
+    "contributing": [
+     "a1"
+    ],
+    "attempts": [
+     [
+      "a1",
+      4,
+      8
+     ]
+    ],
+    "items": {
+     "established/applicability": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/f.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/p.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/q.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "missing/applicability": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/f.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/p.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/q.demo": [
+      "match",
+      "a1",
+      true
+     ]
+    },
+    "conflicts": [],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 8,
+     "counts": {
+      "match": 8
+     },
+     "diagnosticScore": "8/8",
+     "score": "8/8",
+     "withheld": [],
+     "claimed": true
+    }
+   }
+  },
+  "R8-08": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 4,
+    "score": null,
+    "counts": {
+     "match": 4,
+     "not-evaluated": 4
+    }
+   },
+   "refused": [
+    [
+     "bad",
+     2,
+     [
+      "RETRY-REPORT-INVALID"
+     ]
+    ]
+   ],
+   "retry": {
+    "admitted": [
+     "a1"
+    ],
+    "contributing": [
+     "a1"
+    ],
+    "attempts": [
+     [
+      "a1",
+      4,
+      8
+     ]
+    ],
+    "items": {
+     "established/applicability": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/f.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/p.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/q.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "missing/applicability": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/f.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/p.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/q.demo": [
+      "match",
+      "a1",
+      true
+     ]
+    },
+    "conflicts": [],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 8,
+     "counts": {
+      "match": 8
+     },
+     "diagnosticScore": "8/8",
+     "score": "8/8",
+     "withheld": [],
+     "claimed": true
+    }
+   }
+  },
+  "R8-09": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 4,
+    "score": null,
+    "counts": {
+     "match": 4,
+     "not-evaluated": 4
+    }
+   },
+   "refused": [
+    [
+     "bad",
+     2,
+     [
+      "RETRY-REPORT-INVALID"
+     ]
+    ]
+   ],
+   "retry": {
+    "admitted": [
+     "a1"
+    ],
+    "contributing": [
+     "a1"
+    ],
+    "attempts": [
+     [
+      "a1",
+      4,
+      8
+     ]
+    ],
+    "items": {
+     "established/applicability": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/f.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/p.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/q.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "missing/applicability": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/f.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/p.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/q.demo": [
+      "match",
+      "a1",
+      true
+     ]
+    },
+    "conflicts": [],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 8,
+     "counts": {
+      "match": 8
+     },
+     "diagnosticScore": "8/8",
+     "score": "8/8",
+     "withheld": [],
+     "claimed": true
+    }
+   }
+  },
+  "R8-10": {
+   "outcome": "ORIGINAL-INVALID",
+   "original": null,
+   "refused": [],
+   "retry": null
+  },
+  "R8-11": {
+   "outcome": "ORIGINAL-INVALID",
+   "original": null,
+   "refused": [],
+   "retry": null
+  },
+  "R8-12": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 4,
+    "score": null,
+    "counts": {
+     "match": 4,
+     "not-evaluated": 4
+    }
+   },
+   "refused": [],
+   "retry": {
+    "admitted": [
+     "a1"
+    ],
+    "contributing": [
+     "a1"
+    ],
+    "attempts": [
+     [
+      "a1",
+      4,
+      8
+     ]
+    ],
+    "items": {
+     "established/applicability": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/f.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/p.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/q.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "missing/applicability": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/f.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/p.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/q.demo": [
+      "match",
+      "a1",
+      true
+     ]
+    },
+    "conflicts": [],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 8,
+     "counts": {
+      "match": 8
+     },
+     "diagnosticScore": "8/8",
+     "score": "8/8",
+     "withheld": [],
+     "claimed": true
+    }
+   }
+  },
+  "R8-13": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 4,
+    "score": null,
+    "counts": {
+     "match": 4,
+     "not-evaluated": 4
+    }
+   },
+   "refused": [],
+   "retry": {
+    "admitted": [
+     "a1"
+    ],
+    "contributing": [
+     "a1"
+    ],
+    "attempts": [
+     [
+      "a1",
+      4,
+      8
+     ]
+    ],
+    "items": {
+     "established/applicability": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/f.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/p.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/q.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "missing/applicability": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/f.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/p.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/q.demo": [
+      "match",
+      "a1",
+      true
+     ]
+    },
+    "conflicts": [],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 8,
+     "counts": {
+      "match": 8
+     },
+     "diagnosticScore": "8/8",
+     "score": "8/8",
+     "withheld": [],
+     "claimed": true
+    }
+   }
+  },
+  "R8-14": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 4,
+    "score": null,
+    "counts": {
+     "match": 4,
+     "not-evaluated": 4
+    }
+   },
+   "refused": [],
+   "retry": {
+    "admitted": [
+     "a1"
+    ],
+    "contributing": [
+     "a1"
+    ],
+    "attempts": [
+     [
+      "a1",
+      4,
+      8
+     ]
+    ],
+    "items": {
+     "established/applicability": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/f.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/p.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/q.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "missing/applicability": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/f.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/p.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/q.demo": [
+      "match",
+      "a1",
+      true
+     ]
+    },
+    "conflicts": [],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 8,
+     "counts": {
+      "match": 8
+     },
+     "diagnosticScore": "8/8",
+     "score": "8/8",
+     "withheld": [],
+     "claimed": true
+    }
+   }
+  },
+  "R8-15": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 4,
+    "score": null,
+    "counts": {
+     "match": 4,
+     "not-evaluated": 4
+    }
+   },
+   "refused": [],
+   "retry": {
+    "admitted": [
+     "a1"
+    ],
+    "contributing": [
+     "a1"
+    ],
+    "attempts": [
+     [
+      "a1",
+      4,
+      8
+     ]
+    ],
+    "items": {
+     "established/applicability": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/f.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/p.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/q.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "missing/applicability": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/f.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/p.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/q.demo": [
+      "match",
+      "a1",
+      true
+     ]
+    },
+    "conflicts": [],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 8,
+     "counts": {
+      "match": 8
+     },
+     "diagnosticScore": "8/8",
+     "score": "8/8",
+     "withheld": [],
+     "claimed": true
+    }
+   }
+  },
+  "R8-16": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 4,
+    "score": null,
+    "counts": {
+     "match": 4,
+     "not-evaluated": 4
+    }
+   },
+   "refused": [
+    [
+     "bad",
+     2,
+     [
+      "RETRY-REPORT-INVALID"
+     ]
+    ]
+   ],
+   "retry": {
+    "admitted": [
+     "a1"
+    ],
+    "contributing": [
+     "a1"
+    ],
+    "attempts": [
+     [
+      "a1",
+      4,
+      8
+     ]
+    ],
+    "items": {
+     "established/applicability": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/f.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/p.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/q.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "missing/applicability": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/f.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/p.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/q.demo": [
+      "match",
+      "a1",
+      true
+     ]
+    },
+    "conflicts": [],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 8,
+     "counts": {
+      "match": 8
+     },
+     "diagnosticScore": "8/8",
+     "score": "8/8",
+     "withheld": [],
+     "claimed": true
+    }
+   }
+  },
+  "R8-17": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 4,
+    "score": null,
+    "counts": {
+     "match": 4,
+     "not-evaluated": 4
+    }
+   },
+   "refused": [
+    [
+     "bad",
+     2,
+     [
+      "RETRY-REPORT-INVALID"
+     ]
+    ]
+   ],
+   "retry": {
+    "admitted": [
+     "a1"
+    ],
+    "contributing": [
+     "a1"
+    ],
+    "attempts": [
+     [
+      "a1",
+      4,
+      8
+     ]
+    ],
+    "items": {
+     "established/applicability": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/f.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/p.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/q.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "missing/applicability": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/f.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/p.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/q.demo": [
+      "match",
+      "a1",
+      true
+     ]
+    },
+    "conflicts": [],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 8,
+     "counts": {
+      "match": 8
+     },
+     "diagnosticScore": "8/8",
+     "score": "8/8",
+     "withheld": [],
+     "claimed": true
+    }
+   }
+  },
+  "R8-18": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 4,
+    "score": null,
+    "counts": {
+     "match": 4,
+     "not-evaluated": 4
+    }
+   },
+   "refused": [
+    [
+     "bad",
+     2,
+     [
+      "RETRY-REPORT-INVALID"
+     ]
+    ]
+   ],
+   "retry": {
+    "admitted": [
+     "a1"
+    ],
+    "contributing": [
+     "a1"
+    ],
+    "attempts": [
+     [
+      "a1",
+      4,
+      8
+     ]
+    ],
+    "items": {
+     "established/applicability": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/f.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/p.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/q.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "missing/applicability": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/f.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/p.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/q.demo": [
+      "match",
+      "a1",
+      true
+     ]
+    },
+    "conflicts": [],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 8,
+     "counts": {
+      "match": 8
+     },
+     "diagnosticScore": "8/8",
+     "score": "8/8",
+     "withheld": [],
+     "claimed": true
+    }
+   }
+  },
+  "R8-19": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 4,
+    "score": null,
+    "counts": {
+     "match": 4,
+     "not-evaluated": 4
+    }
+   },
+   "refused": [
+    [
+     "bad",
+     2,
+     [
+      "RETRY-REPORT-INVALID"
+     ]
+    ]
+   ],
+   "retry": {
+    "admitted": [
+     "a1"
+    ],
+    "contributing": [
+     "a1"
+    ],
+    "attempts": [
+     [
+      "a1",
+      4,
+      8
+     ]
+    ],
+    "items": {
+     "established/applicability": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/f.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/p.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/q.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "missing/applicability": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/f.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/p.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/q.demo": [
+      "match",
+      "a1",
+      true
+     ]
+    },
+    "conflicts": [],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 8,
+     "counts": {
+      "match": 8
+     },
+     "diagnosticScore": "8/8",
+     "score": "8/8",
+     "withheld": [],
+     "claimed": true
+    }
+   }
+  },
+  "R8-20": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 4,
+    "score": null,
+    "counts": {
+     "match": 4,
+     "not-evaluated": 4
+    }
+   },
+   "refused": [],
+   "retry": {
+    "admitted": [
+     "a1"
+    ],
+    "contributing": [
+     "a1"
+    ],
+    "attempts": [
+     [
+      "a1",
+      4,
+      8
+     ]
+    ],
+    "items": {
+     "established/applicability": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/f.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/p.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/q.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "missing/applicability": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/f.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/p.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/q.demo": [
+      "match",
+      "a1",
+      true
+     ]
+    },
+    "conflicts": [],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 8,
+     "counts": {
+      "match": 8
+     },
+     "diagnosticScore": "8/8",
+     "score": "8/8",
+     "withheld": [],
+     "claimed": true
+    }
+   }
+  },
+  "R8-21": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 4,
+    "score": null,
+    "counts": {
+     "match": 4,
+     "not-evaluated": 4
+    }
+   },
+   "refused": [],
+   "retry": {
+    "admitted": [
+     "a1"
+    ],
+    "contributing": [
+     "a1"
+    ],
+    "attempts": [
+     [
+      "a1",
+      4,
+      8
+     ]
+    ],
+    "items": {
+     "established/applicability": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/f.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/p.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/q.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "missing/applicability": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/f.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/p.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/q.demo": [
+      "match",
+      "a1",
+      true
+     ]
+    },
+    "conflicts": [],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 8,
+     "counts": {
+      "match": 8
+     },
+     "diagnosticScore": "8/8",
+     "score": "8/8",
+     "withheld": [],
+     "claimed": true
+    }
+   }
+  },
+  "R8-22": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 4,
+    "score": null,
+    "counts": {
+     "match": 4,
+     "not-evaluated": 4
+    }
+   },
+   "refused": [],
+   "retry": {
+    "admitted": [
+     "a1"
+    ],
+    "contributing": [
+     "a1"
+    ],
+    "attempts": [
+     [
+      "a1",
+      4,
+      8
+     ]
+    ],
+    "items": {
+     "established/applicability": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/f.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/p.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/q.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "missing/applicability": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/f.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/p.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/q.demo": [
+      "match",
+      "a1",
+      true
+     ]
+    },
+    "conflicts": [],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 8,
+     "counts": {
+      "match": 8
+     },
+     "diagnosticScore": "8/8",
+     "score": "8/8",
+     "withheld": [],
+     "claimed": true
+    }
+   }
+  },
+  "R8-23": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 4,
+    "score": null,
+    "counts": {
+     "match": 4,
+     "not-evaluated": 4
+    }
+   },
+   "refused": [],
+   "retry": {
+    "admitted": [
+     "a1"
+    ],
+    "contributing": [
+     "a1"
+    ],
+    "attempts": [
+     [
+      "a1",
+      4,
+      8
+     ]
+    ],
+    "items": {
+     "established/applicability": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/f.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/p.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/q.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "missing/applicability": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/f.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/p.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/q.demo": [
+      "match",
+      "a1",
+      true
+     ]
+    },
+    "conflicts": [],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 8,
+     "counts": {
+      "match": 8
+     },
+     "diagnosticScore": "8/8",
+     "score": "8/8",
+     "withheld": [],
+     "claimed": true
+    }
+   }
+  },
+  "R8-24": {
+   "outcome": "ORIGINAL-INVALID",
+   "original": null,
+   "refused": [],
+   "retry": null
+  },
+  "R8-25": {
+   "outcome": "ACCOUNTING-INPUT-INVALID",
+   "original": null,
+   "refused": [],
+   "retry": null
+  },
+  "R8-26": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 4,
+    "score": null,
+    "counts": {
+     "match": 4,
+     "not-evaluated": 4
+    }
+   },
+   "refused": [
+    [
+     "bad",
+     2,
+     [
+      "ATTEMPT-RECORD-INVALID"
+     ]
+    ]
+   ],
+   "retry": {
+    "admitted": [
+     "a1"
+    ],
+    "contributing": [
+     "a1"
+    ],
+    "attempts": [
+     [
+      "a1",
+      4,
+      8
+     ]
+    ],
+    "items": {
+     "established/applicability": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/f.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/p.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/q.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "missing/applicability": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/f.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/p.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/q.demo": [
+      "match",
+      "a1",
+      true
+     ]
+    },
+    "conflicts": [],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 8,
+     "counts": {
+      "match": 8
+     },
+     "diagnosticScore": "8/8",
+     "score": "8/8",
+     "withheld": [],
+     "claimed": true
+    }
+   }
+  },
+  "R8-27": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 4,
+    "score": null,
+    "counts": {
+     "match": 4,
+     "not-evaluated": 4
+    }
+   },
+   "refused": [
+    [
+     "bad",
+     2,
+     [
+      "RETRY-REPORT-INVALID"
+     ]
+    ]
+   ],
+   "retry": {
+    "admitted": [
+     "a1"
+    ],
+    "contributing": [
+     "a1"
+    ],
+    "attempts": [
+     [
+      "a1",
+      4,
+      8
+     ]
+    ],
+    "items": {
+     "established/applicability": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/f.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/p.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/q.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "missing/applicability": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/f.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/p.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/q.demo": [
+      "match",
+      "a1",
+      true
+     ]
+    },
+    "conflicts": [],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 8,
+     "counts": {
+      "match": 8
+     },
+     "diagnosticScore": "8/8",
+     "score": "8/8",
+     "withheld": [],
+     "claimed": true
+    }
+   }
+  },
+  "R8-28": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 4,
+    "score": null,
+    "counts": {
+     "match": 4,
+     "not-evaluated": 4
+    }
+   },
+   "refused": [
+    [
+     "bad",
+     null,
+     [
+      "ATTEMPT-RECORD-INVALID",
+      "ATTEMPT-SEQUENCE-INVALID"
+     ]
+    ]
+   ],
+   "retry": {
+    "admitted": [
+     "a1"
+    ],
+    "contributing": [
+     "a1"
+    ],
+    "attempts": [
+     [
+      "a1",
+      4,
+      8
+     ]
+    ],
+    "items": {
+     "established/applicability": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/f.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/p.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/q.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "missing/applicability": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/f.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/p.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/q.demo": [
+      "match",
+      "a1",
+      true
+     ]
+    },
+    "conflicts": [],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 8,
+     "counts": {
+      "match": 8
+     },
+     "diagnosticScore": "8/8",
+     "score": "8/8",
+     "withheld": [],
+     "claimed": true
+    }
+   }
+  },
+  "R8-29": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 4,
+    "score": null,
+    "counts": {
+     "match": 4,
+     "not-evaluated": 4
+    }
+   },
+   "refused": [
+    [
+     "bad",
+     null,
+     [
+      "ATTEMPT-SEQUENCE-INVALID"
+     ]
+    ]
+   ],
+   "retry": {
+    "admitted": [
+     "a1"
+    ],
+    "contributing": [
+     "a1"
+    ],
+    "attempts": [
+     [
+      "a1",
+      4,
+      8
+     ]
+    ],
+    "items": {
+     "established/applicability": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/f.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/p.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/q.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "missing/applicability": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/f.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/p.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/q.demo": [
+      "match",
+      "a1",
+      true
+     ]
+    },
+    "conflicts": [],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 8,
+     "counts": {
+      "match": 8
+     },
+     "diagnosticScore": "8/8",
+     "score": "8/8",
+     "withheld": [],
+     "claimed": true
+    }
+   }
+  },
+  "R8-30": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 4,
+    "score": null,
+    "counts": {
+     "match": 4,
+     "not-evaluated": 4
+    }
+   },
+   "refused": [
+    [
+     "bad",
+     2,
+     [
+      "ATTEMPT-RECORD-INVALID"
+     ]
+    ]
+   ],
+   "retry": {
+    "admitted": [
+     "a1"
+    ],
+    "contributing": [
+     "a1"
+    ],
+    "attempts": [
+     [
+      "a1",
+      4,
+      8
+     ]
+    ],
+    "items": {
+     "established/applicability": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/f.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/p.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/q.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "missing/applicability": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/f.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/p.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/q.demo": [
+      "match",
+      "a1",
+      true
+     ]
+    },
+    "conflicts": [],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 8,
+     "counts": {
+      "match": 8
+     },
+     "diagnosticScore": "8/8",
+     "score": "8/8",
+     "withheld": [],
+     "claimed": true
+    }
+   }
+  },
+  "R8-31": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 4,
+    "score": null,
+    "counts": {
+     "match": 4,
+     "not-evaluated": 4
+    }
+   },
+   "refused": [
+    [
+     "bad",
+     2,
+     [
+      "RETRY-REPORT-INVALID"
+     ]
+    ]
+   ],
+   "retry": {
+    "admitted": [
+     "a1"
+    ],
+    "contributing": [
+     "a1"
+    ],
+    "attempts": [
+     [
+      "a1",
+      4,
+      8
+     ]
+    ],
+    "items": {
+     "established/applicability": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/f.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/p.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/q.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "missing/applicability": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/f.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/p.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/q.demo": [
+      "match",
+      "a1",
+      true
+     ]
+    },
+    "conflicts": [],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 8,
+     "counts": {
+      "match": 8
+     },
+     "diagnosticScore": "8/8",
+     "score": "8/8",
+     "withheld": [],
+     "claimed": true
+    }
+   }
+  },
+  "R8-32": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 4,
+    "score": null,
+    "counts": {
+     "match": 4,
+     "not-evaluated": 4
+    }
+   },
+   "refused": [],
+   "retry": {
+    "admitted": [
+     "a1"
+    ],
+    "contributing": [
+     "a1"
+    ],
+    "attempts": [
+     [
+      "a1",
+      4,
+      8
+     ]
+    ],
+    "items": {
+     "established/applicability": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/f.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/p.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/q.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "missing/applicability": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/f.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/p.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/q.demo": [
+      "match",
+      "a1",
+      true
+     ]
+    },
+    "conflicts": [],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 8,
+     "counts": {
+      "match": 8
+     },
+     "diagnosticScore": "8/8",
+     "score": "8/8",
+     "withheld": [],
+     "claimed": true
+    }
+   }
+  },
+  "R8-33": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 4,
+    "score": null,
+    "counts": {
+     "match": 4,
+     "not-evaluated": 4
+    }
+   },
+   "refused": [
+    [
+     "a1",
+     1,
+     [
+      "ATTEMPT-ID-DUPLICATE"
+     ]
+    ],
+    [
+     "a1",
+     1,
+     [
+      "ATTEMPT-ID-DUPLICATE"
+     ]
+    ]
+   ],
+   "retry": null
+  },
+  "R9-01": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 4,
+    "score": null,
+    "counts": {
+     "match": 4,
+     "not-evaluated": 4
+    }
+   },
+   "refused": [
+    [
+     "bad",
+     2,
+     [
+      "RETRY-REPORT-INVALID"
+     ]
+    ]
+   ],
+   "retry": {
+    "admitted": [
+     "a1"
+    ],
+    "contributing": [
+     "a1"
+    ],
+    "attempts": [
+     [
+      "a1",
+      4,
+      8
+     ]
+    ],
+    "items": {
+     "established/applicability": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/f.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/p.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/q.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "missing/applicability": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/f.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/p.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/q.demo": [
+      "match",
+      "a1",
+      true
+     ]
+    },
+    "conflicts": [],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 8,
+     "counts": {
+      "match": 8
+     },
+     "diagnosticScore": "8/8",
+     "score": "8/8",
+     "withheld": [],
+     "claimed": true
+    }
+   }
+  },
+  "R9-02": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 4,
+    "score": null,
+    "counts": {
+     "match": 4,
+     "not-evaluated": 4
+    }
+   },
+   "refused": [
+    [
+     "bad",
+     2,
+     [
+      "RETRY-REPORT-INVALID"
+     ]
+    ]
+   ],
+   "retry": {
+    "admitted": [
+     "a1"
+    ],
+    "contributing": [
+     "a1"
+    ],
+    "attempts": [
+     [
+      "a1",
+      4,
+      8
+     ]
+    ],
+    "items": {
+     "established/applicability": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/f.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/p.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/q.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "missing/applicability": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/f.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/p.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/q.demo": [
+      "match",
+      "a1",
+      true
+     ]
+    },
+    "conflicts": [],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 8,
+     "counts": {
+      "match": 8
+     },
+     "diagnosticScore": "8/8",
+     "score": "8/8",
+     "withheld": [],
+     "claimed": true
+    }
+   }
+  },
+  "R9-03": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 4,
+    "score": null,
+    "counts": {
+     "match": 4,
+     "not-evaluated": 4
+    }
+   },
+   "refused": [
+    [
+     "bad",
+     2,
+     [
+      "RETRY-REPORT-INVALID"
+     ]
+    ]
+   ],
+   "retry": {
+    "admitted": [
+     "a1"
+    ],
+    "contributing": [
+     "a1"
+    ],
+    "attempts": [
+     [
+      "a1",
+      4,
+      8
+     ]
+    ],
+    "items": {
+     "established/applicability": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/f.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/p.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/q.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "missing/applicability": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/f.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/p.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/q.demo": [
+      "match",
+      "a1",
+      true
+     ]
+    },
+    "conflicts": [],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 8,
+     "counts": {
+      "match": 8
+     },
+     "diagnosticScore": "8/8",
+     "score": "8/8",
+     "withheld": [],
+     "claimed": true
+    }
+   }
+  },
+  "R9-04": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 4,
+    "score": null,
+    "counts": {
+     "match": 4,
+     "not-evaluated": 4
+    }
+   },
+   "refused": [
+    [
+     "bad",
+     2,
+     [
+      "RETRY-REPORT-INVALID"
+     ]
+    ]
+   ],
+   "retry": {
+    "admitted": [
+     "a1"
+    ],
+    "contributing": [
+     "a1"
+    ],
+    "attempts": [
+     [
+      "a1",
+      4,
+      8
+     ]
+    ],
+    "items": {
+     "established/applicability": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/f.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/p.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/q.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "missing/applicability": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/f.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/p.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/q.demo": [
+      "match",
+      "a1",
+      true
+     ]
+    },
+    "conflicts": [],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 8,
+     "counts": {
+      "match": 8
+     },
+     "diagnosticScore": "8/8",
+     "score": "8/8",
+     "withheld": [],
+     "claimed": true
+    }
+   }
+  },
+  "R9-05": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 4,
+    "score": null,
+    "counts": {
+     "match": 4,
+     "not-evaluated": 4
+    }
+   },
+   "refused": [
+    [
+     "bad",
+     2,
+     [
+      "RETRY-REPORT-INVALID"
+     ]
+    ]
+   ],
+   "retry": {
+    "admitted": [
+     "a1"
+    ],
+    "contributing": [
+     "a1"
+    ],
+    "attempts": [
+     [
+      "a1",
+      4,
+      8
+     ]
+    ],
+    "items": {
+     "established/applicability": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/f.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/p.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/q.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "missing/applicability": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/f.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/p.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/q.demo": [
+      "match",
+      "a1",
+      true
+     ]
+    },
+    "conflicts": [],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 8,
+     "counts": {
+      "match": 8
+     },
+     "diagnosticScore": "8/8",
+     "score": "8/8",
+     "withheld": [],
+     "claimed": true
+    }
+   }
+  },
+  "R9-06": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 4,
+    "score": null,
+    "counts": {
+     "match": 4,
+     "not-evaluated": 4
+    }
+   },
+   "refused": [
+    [
+     "bad",
+     2,
+     [
+      "ATTEMPT-RECORD-INVALID"
+     ]
+    ]
+   ],
+   "retry": {
+    "admitted": [
+     "a1"
+    ],
+    "contributing": [
+     "a1"
+    ],
+    "attempts": [
+     [
+      "a1",
+      4,
+      8
+     ]
+    ],
+    "items": {
+     "established/applicability": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/f.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/p.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/q.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "missing/applicability": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/f.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/p.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/q.demo": [
+      "match",
+      "a1",
+      true
+     ]
+    },
+    "conflicts": [],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 8,
+     "counts": {
+      "match": 8
+     },
+     "diagnosticScore": "8/8",
+     "score": "8/8",
+     "withheld": [],
+     "claimed": true
+    }
+   }
+  },
+  "R9-07": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 4,
+    "score": null,
+    "counts": {
+     "match": 4,
+     "not-evaluated": 4
+    }
+   },
+   "refused": [
+    [
+     "a\ud800",
+     2,
+     [
+      "ATTEMPT-RECORD-INVALID"
+     ]
+    ]
+   ],
+   "retry": {
+    "admitted": [
+     "a1"
+    ],
+    "contributing": [
+     "a1"
+    ],
+    "attempts": [
+     [
+      "a1",
+      4,
+      8
+     ]
+    ],
+    "items": {
+     "established/applicability": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/f.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/p.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/q.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "missing/applicability": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/f.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/p.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/q.demo": [
+      "match",
+      "a1",
+      true
+     ]
+    },
+    "conflicts": [],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 8,
+     "counts": {
+      "match": 8
+     },
+     "diagnosticScore": "8/8",
+     "score": "8/8",
+     "withheld": [],
+     "claimed": true
+    }
+   }
+  },
+  "R9-08": {
+   "outcome": "ORIGINAL-INVALID",
+   "original": null,
+   "refused": [],
+   "retry": null
+  },
+  "R9-09": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 4,
+    "score": null,
+    "counts": {
+     "match": 4,
+     "not-evaluated": 4
+    }
+   },
+   "refused": [
+    [
+     "bad",
+     2,
+     [
+      "ATTEMPT-RECORD-INVALID"
+     ]
+    ]
+   ],
+   "retry": {
+    "admitted": [
+     "a1"
+    ],
+    "contributing": [
+     "a1"
+    ],
+    "attempts": [
+     [
+      "a1",
+      4,
+      8
+     ]
+    ],
+    "items": {
+     "established/applicability": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/f.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/p.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/q.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "missing/applicability": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/f.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/p.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/q.demo": [
+      "match",
+      "a1",
+      true
+     ]
+    },
+    "conflicts": [],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 8,
+     "counts": {
+      "match": 8
+     },
+     "diagnosticScore": "8/8",
+     "score": "8/8",
+     "withheld": [],
+     "claimed": true
+    }
+   }
+  },
+  "R9-10": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 4,
+    "score": null,
+    "counts": {
+     "match": 4,
+     "not-evaluated": 4
+    }
+   },
+   "refused": [
+    [
+     "bad",
+     2,
+     [
+      "RETRY-REPORT-INVALID"
+     ]
+    ]
+   ],
+   "retry": {
+    "admitted": [
+     "a1"
+    ],
+    "contributing": [
+     "a1"
+    ],
+    "attempts": [
+     [
+      "a1",
+      4,
+      8
+     ]
+    ],
+    "items": {
+     "established/applicability": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/f.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/p.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/q.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "missing/applicability": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/f.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/p.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/q.demo": [
+      "match",
+      "a1",
+      true
+     ]
+    },
+    "conflicts": [],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 8,
+     "counts": {
+      "match": 8
+     },
+     "diagnosticScore": "8/8",
+     "score": "8/8",
+     "withheld": [],
+     "claimed": true
+    }
+   }
+  },
+  "R9-11": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 4,
+    "score": null,
+    "counts": {
+     "match": 4,
+     "not-evaluated": 4
+    }
+   },
+   "refused": [
+    [
+     "bad",
+     2,
+     [
+      "RETRY-REPORT-INVALID"
+     ]
+    ]
+   ],
+   "retry": {
+    "admitted": [
+     "a1"
+    ],
+    "contributing": [
+     "a1"
+    ],
+    "attempts": [
+     [
+      "a1",
+      4,
+      8
+     ]
+    ],
+    "items": {
+     "established/applicability": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/f.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/p.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/q.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "missing/applicability": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/f.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/p.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/q.demo": [
+      "match",
+      "a1",
+      true
+     ]
+    },
+    "conflicts": [],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 8,
+     "counts": {
+      "match": 8
+     },
+     "diagnosticScore": "8/8",
+     "score": "8/8",
+     "withheld": [],
+     "claimed": true
+    }
+   }
+  },
+  "R9-12": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 4,
+    "score": null,
+    "counts": {
+     "match": 4,
+     "not-evaluated": 4
+    }
+   },
+   "refused": [
+    [
+     "bad",
+     2,
+     [
+      "RETRY-REPORT-INVALID"
+     ]
+    ],
+    [
+     "bad2",
+     3,
+     [
+      "RETRY-REPORT-INVALID"
+     ]
+    ]
+   ],
+   "retry": {
+    "admitted": [
+     "a1"
+    ],
+    "contributing": [
+     "a1"
+    ],
+    "attempts": [
+     [
+      "a1",
+      4,
+      8
+     ]
+    ],
+    "items": {
+     "established/applicability": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/f.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/p.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/q.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "missing/applicability": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/f.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/p.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/q.demo": [
+      "match",
+      "a1",
+      true
+     ]
+    },
+    "conflicts": [],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 8,
+     "counts": {
+      "match": 8
+     },
+     "diagnosticScore": "8/8",
+     "score": "8/8",
+     "withheld": [],
+     "claimed": true
+    }
+   }
+  },
+  "R9-13": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 4,
+    "score": null,
+    "counts": {
+     "match": 4,
+     "not-evaluated": 4
+    }
+   },
+   "refused": [
+    [
+     "b0",
+     1,
+     [
+      "RETRY-REPORT-INVALID"
+     ]
+    ]
+   ],
+   "retry": {
+    "admitted": [
+     "a1"
+    ],
+    "contributing": [
+     "a1"
+    ],
+    "attempts": [
+     [
+      "a1",
+      4,
+      8
+     ]
+    ],
+    "items": {
+     "established/applicability": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/f.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/p.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/q.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "missing/applicability": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/f.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/p.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/q.demo": [
+      "match",
+      "a1",
+      true
+     ]
+    },
+    "conflicts": [],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 8,
+     "counts": {
+      "match": 8
+     },
+     "diagnosticScore": "8/8",
+     "score": "8/8",
+     "withheld": [],
+     "claimed": true
+    }
+   }
+  },
+  "R9-14": {
+   "outcome": "ORIGINAL-INVALID",
+   "original": null,
+   "refused": [],
+   "retry": null
+  },
+  "R9-15": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 4,
+    "score": null,
+    "counts": {
+     "match": 4,
+     "not-evaluated": 4
+    }
+   },
+   "refused": [
+    [
+     "bad",
+     2,
+     [
+      "RETRY-REPORT-INVALID"
+     ]
+    ]
+   ],
+   "retry": {
+    "admitted": [
+     "a1"
+    ],
+    "contributing": [
+     "a1"
+    ],
+    "attempts": [
+     [
+      "a1",
+      4,
+      8
+     ]
+    ],
+    "items": {
+     "established/applicability": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/f.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/p.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/q.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "missing/applicability": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/f.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/p.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/q.demo": [
+      "match",
+      "a1",
+      true
+     ]
+    },
+    "conflicts": [],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 8,
+     "counts": {
+      "match": 8
+     },
+     "diagnosticScore": "8/8",
+     "score": "8/8",
+     "withheld": [],
+     "claimed": true
+    }
+   }
+  },
+  "R9-P1": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 4,
+    "score": null,
+    "counts": {
+     "match": 4,
+     "not-evaluated": 4
+    }
+   },
+   "refused": [],
+   "retry": {
+    "admitted": [
+     "a1"
+    ],
+    "contributing": [
+     "a1"
+    ],
+    "attempts": [
+     [
+      "a1",
+      4,
+      8
+     ]
+    ],
+    "items": {
+     "established/applicability": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/f.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/p.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/q.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "missing/applicability": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/f.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/p.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/q.demo": [
+      "match",
+      "a1",
+      true
+     ]
+    },
+    "conflicts": [],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 8,
+     "counts": {
+      "match": 8
+     },
+     "diagnosticScore": "8/8",
+     "score": "8/8",
+     "withheld": [],
+     "claimed": true
+    }
+   }
+  },
+  "R9-P2": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 4,
+    "score": null,
+    "counts": {
+     "match": 4,
+     "not-evaluated": 4
+    }
+   },
+   "refused": [],
+   "retry": {
+    "admitted": [
+     "a1"
+    ],
+    "contributing": [
+     "a1"
+    ],
+    "attempts": [
+     [
+      "a1",
+      4,
+      8
+     ]
+    ],
+    "items": {
+     "established/applicability": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/f.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/p.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/q.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "missing/applicability": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/f.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/p.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/q.demo": [
+      "match",
+      "a1",
+      true
+     ]
+    },
+    "conflicts": [],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 8,
+     "counts": {
+      "match": 8
+     },
+     "diagnosticScore": "8/8",
+     "score": "8/8",
+     "withheld": [],
+     "claimed": true
+    }
+   }
+  },
+  "R9-P3": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 3,
+    "score": null,
+    "counts": {
+     "match": 3,
+     "not-evaluated": 3
+    }
+   },
+   "refused": [],
+   "retry": {
+    "admitted": [
+     "y1",
+     "y2"
+    ],
+    "contributing": [
+     "y1"
+    ],
+    "attempts": [
+     [
+      "y1",
+      3,
+      6
+     ],
+     [
+      "y2",
+      0,
+      6
+     ]
+    ],
+    "items": {
+     "c1/f": [
+      "match",
+      "y0",
+      false
+     ],
+     "c1/q": [
+      "match",
+      "y0",
+      false
+     ],
+     "c1/r": [
+      "match",
+      "y0",
+      false
+     ],
+     "c2/f": [
+      "match",
+      "y1",
+      true
+     ],
+     "c2/q": [
+      "match",
+      "y1",
+      true
+     ],
+     "c2/r": [
+      "match",
+      "y1",
+      true
+     ]
+    },
+    "conflicts": [
+     [
+      "c2/f",
+      "y1",
+      "y2",
+      [
+       "/urgency"
+      ]
+     ]
+    ],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 6,
+     "counts": {
+      "match": 6
+     },
+     "diagnosticScore": "6/6",
+     "score": null,
+     "withheld": [
+      "EVALUATED-RESULT-CONFLICT"
+     ],
+     "claimed": false
+    }
+   }
+  },
+  "R9-P4": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 3,
+    "score": null,
+    "counts": {
+     "match": 3,
+     "not-evaluated": 3
+    }
+   },
+   "refused": [],
+   "retry": {
+    "admitted": [
+     "y1",
+     "y2"
+    ],
+    "contributing": [
+     "y1"
+    ],
+    "attempts": [
+     [
+      "y1",
+      3,
+      6
+     ],
+     [
+      "y2",
+      0,
+      6
+     ]
+    ],
+    "items": {
+     "c1/f": [
+      "match",
+      "y0",
+      false
+     ],
+     "c1/q": [
+      "match",
+      "y0",
+      false
+     ],
+     "c1/r": [
+      "match",
+      "y0",
+      false
+     ],
+     "c2/f": [
+      "match",
+      "y1",
+      true
+     ],
+     "c2/q": [
+      "match",
+      "y1",
+      true
+     ],
+     "c2/r": [
+      "match",
+      "y1",
+      true
+     ]
+    },
+    "conflicts": [],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 6,
+     "counts": {
+      "match": 6
+     },
+     "diagnosticScore": "6/6",
+     "score": "6/6",
+     "withheld": [],
+     "claimed": true
+    }
+   }
+  },
+  "R9-P5": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 4,
+    "score": null,
+    "counts": {
+     "match": 4,
+     "not-evaluated": 4
+    }
+   },
+   "refused": [],
+   "retry": {
+    "admitted": [
+     "a1"
+    ],
+    "contributing": [
+     "a1"
+    ],
+    "attempts": [
+     [
+      "a1",
+      4,
+      8
+     ]
+    ],
+    "items": {
+     "established/applicability": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/f.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/p.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/q.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "missing/applicability": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/f.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/p.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/q.demo": [
+      "match",
+      "a1",
+      true
+     ]
+    },
+    "conflicts": [],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 8,
+     "counts": {
+      "match": 8
+     },
+     "diagnosticScore": "8/8",
+     "score": "8/8",
+     "withheld": [],
+     "claimed": true
+    }
+   }
+  },
+  "R9-P6": {
+   "outcome": "ASSESSED",
+   "original": {
+    "status": "partial",
+    "numerator": 4,
+    "score": null,
+    "counts": {
+     "match": 4,
+     "not-evaluated": 4
+    }
+   },
+   "refused": [],
+   "retry": {
+    "admitted": [
+     "a1"
+    ],
+    "contributing": [
+     "a1"
+    ],
+    "attempts": [
+     [
+      "a1",
+      4,
+      8
+     ]
+    ],
+    "items": {
+     "established/applicability": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/f.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/p.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "established/q.demo": [
+      "match",
+      "a0",
+      false
+     ],
+     "missing/applicability": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/f.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/p.demo": [
+      "match",
+      "a1",
+      true
+     ],
+     "missing/q.demo": [
+      "match",
+      "a1",
+      true
+     ]
+    },
+    "conflicts": [],
+    "inconsistent": [],
+    "measure": {
+     "status": "complete",
+     "numerator": 8,
+     "counts": {
+      "match": 8
+     },
+     "diagnosticScore": "8/8",
+     "score": "8/8",
+     "withheld": [],
+     "claimed": true
+    }
+   }
+  }
+ },
+ "controls": {
+  "R7-01": "negative",
+  "R7-02": "negative",
+  "R7-03": "negative",
+  "R7-04": "negative",
+  "R7-05": "negative",
+  "R7-06": "negative",
+  "R7-07": "negative",
+  "R7-08": "positive",
+  "R7-09": "negative",
+  "R7-10": "positive",
+  "R7-11": "negative",
+  "R7-12": "positive",
+  "R7-13": "positive",
+  "R7-14": "negative",
+  "R7-15": "negative",
+  "R7-16": "positive",
+  "R7-17": "negative",
+  "R7-18": "negative",
+  "R7-19": "positive",
+  "R7-20": "negative",
+  "R7-21": "negative",
+  "R8-01": "negative",
+  "R8-02": "negative",
+  "R8-03": "negative",
+  "R8-04": "negative",
+  "R8-05": "negative",
+  "R8-06": "negative",
+  "R8-07": "negative",
+  "R8-08": "negative",
+  "R8-09": "negative",
+  "R8-10": "negative",
+  "R8-11": "negative",
+  "R8-12": "positive",
+  "R8-13": "positive",
+  "R8-14": "positive",
+  "R8-15": "positive",
+  "R8-16": "negative",
+  "R8-17": "negative",
+  "R8-18": "negative",
+  "R8-19": "negative",
+  "R8-20": "positive",
+  "R8-21": "positive",
+  "R8-22": "positive",
+  "R8-23": "positive",
+  "R8-24": "negative",
+  "R8-25": "negative",
+  "R8-26": "negative",
+  "R8-27": "negative",
+  "R8-28": "negative",
+  "R8-29": "negative",
+  "R8-30": "negative",
+  "R8-31": "negative",
+  "R8-32": "positive",
+  "R8-33": "negative",
+  "R9-01": "negative",
+  "R9-02": "negative",
+  "R9-03": "negative",
+  "R9-04": "negative",
+  "R9-05": "negative",
+  "R9-06": "negative",
+  "R9-07": "negative",
+  "R9-08": "negative",
+  "R9-09": "negative",
+  "R9-10": "negative",
+  "R9-11": "negative",
+  "R9-12": "negative",
+  "R9-13": "negative",
+  "R9-14": "negative",
+  "R9-15": "negative",
+  "R9-P1": "positive",
+  "R9-P2": "positive",
+  "R9-P3": "negative",
+  "R9-P4": "positive",
+  "R9-P5": "positive",
+  "R9-P6": "positive"
+ },
+ "diagnostics": {
+  "R7-20": [
+   [
+    "located",
+    "/report/cases/1/items/1/fields/0"
+   ]
+  ],
+  "R8-01": [
+   [
+    "exact",
+    "/report/cases/0/items/0/scope"
+   ]
+  ],
+  "R8-02": [
+   [
+    "exact",
+    "/report/cases/0/items/0/scope"
+   ]
+  ],
+  "R8-03": [
+   [
+    "exact",
+    "/report/cases/0/items/0/from"
+   ]
+  ],
+  "R8-04": [
+   [
+    "exact",
+    "/report/cases/0/items/0/from"
+   ]
+  ],
+  "R8-05": [
+   [
+    "exact",
+    "/report/cases/1/class"
+   ]
+  ],
+  "R8-06": [
+   [
+    "exact",
+    "/report/cases/0/items/0/scope"
+   ]
+  ],
+  "R8-07": [
+   [
+    "exact",
+    "/report/cases/0/items/0/from"
+   ]
+  ],
+  "R8-08": [
+   [
+    "exact",
+    "/report/cases/1/class"
+   ]
+  ],
+  "R8-09": [
+   [
+    "exact",
+    "/report/cases/0/items/0/declarationId"
+   ]
+  ],
+  "R8-10": [
+   [
+    "exact",
+    "/report/cases/0/items/0/declarationId"
+   ]
+  ],
+  "R8-11": [
+   [
+    "exact",
+    "/report/cases/1/items/0/declarationId"
+   ]
+  ],
+  "R8-16": [
+   [
+    "exact",
+    "/report/cases/1/items/0/fields/0/reason"
+   ]
+  ],
+  "R8-17": [
+   [
+    "exact",
+    "/report/cases/0/untested"
+   ]
+  ],
+  "R8-18": [
+   [
+    "exact",
+    "/report/cases/1/items/0/fields/0/actual"
+   ]
+  ],
+  "R8-19": [
+   [
+    "exact",
+    "/report/cases/0/untested/0/fields/0/expected"
+   ]
+  ],
+  "R8-24": [
+   [
+    "exact",
+    "/report/cases/0/items/0/declarationId"
+   ]
+  ],
+  "R8-25": [
+   [
+    "exact",
+    "/baseline/scheme"
+   ]
+  ],
+  "R8-26": [
+   [
+    "exact",
+    "/execution/scheme"
+   ]
+  ],
+  "R8-27": [
+   [
+    "exact",
+    "/report/inputs/predictions/0/scheme"
+   ]
+  ],
+  "R8-28": [
+   [
+    "exact",
+    "/sequence"
+   ]
+  ],
+  "R8-29": [
+   [
+    "exact",
+    "/sequence"
+   ]
+  ],
+  "R8-30": [
+   [
+    "exact",
+    "/retryOf"
+   ]
+  ],
+  "R8-31": [
+   [
+    "located",
+    "/report/cases/0/reasons/0"
+   ]
+  ],
+  "R9-01": [
+   [
+    "located",
+    "/report/cases/0/items/0/fields/0/expected"
+   ]
+  ],
+  "R9-02": [
+   [
+    "located",
+    "/report/cases/1/items/0/fields/0/expected"
+   ]
+  ],
+  "R9-03": [
+   [
+    "located",
+    "/report/cases/1/items/0/fields/0/expected"
+   ]
+  ],
+  "R9-04": [
+   [
+    "located",
+    "/report/cases/1/items/0/fields/0/expected"
+   ]
+  ],
+  "R9-05": [
+   [
+    "exact",
+    "/report"
+   ]
+  ],
+  "R9-06": [
+   [
+    "exact",
+    "/label"
+   ]
+  ],
+  "R9-07": [
+   [
+    "exact",
+    "/attemptId"
+   ]
+  ],
+  "R9-08": [
+   [
+    "located",
+    "/report/cases/0/items/0/fields/0/expected"
+   ]
+  ],
+  "R9-09": [
+   [
+    "exact",
+    ""
+   ]
+  ],
+  "R9-10": [
+   [
+    "exact",
+    "/report/cases/0/untested/0/reason"
+   ]
+  ],
+  "R9-11": [
+   [
+    "located",
+    "/report/cases/1/items/0/fields/0/expected"
+   ],
+   [
+    "exact",
+    "/report/cases/1/items/1/status"
+   ]
+  ],
+  "R9-13": [
+   [
+    "located",
+    "/report/cases/1/items/0/fields/0/expected"
+   ]
+  ],
+  "R9-14": [
+   [
+    "exact",
+    "/label"
+   ]
+  ],
+  "R9-15": [
+   [
+    "exact",
+    "/report/cases/1/items/0/fields/0/path"
+   ]
+  ]
+ },
+ "notes": {
+  "R7-01": "re-review 3: true vs 1 on c2/f /urgency",
+  "R7-02": "re-review 3: false vs 0",
+  "R7-03": "re-review 3: [true] vs [1]",
+  "R7-04": "re-review 3 control: true vs false",
+  "R7-05": "\"true\" vs true",
+  "R7-06": "1 vs \"1\"",
+  "R7-07": "null vs \"routine\" (null differs from a present value)",
+  "R7-08": "object member order is insignificant",
+  "R7-09": "ordinary array order is significant",
+  "R7-10": "genuine equality control: true vs true",
+  "R7-11": "nested object/array: true vs 1 two levels down",
+  "R7-12": "nested equality control",
+  "R7-13": "declared multiset: order insignificant",
+  "R7-14": "declared multiset: multiplicity significant",
+  "R7-15": "declared multiset: element type significant ([true] vs [1])",
+  "R7-16": "declared multiset: [1, true] vs [true, 1] equal",
+  "R7-17": "a later agreeing observation (y3 = y1) does not erase the conflict",
+  "R7-18": "type-only difference from an originally evaluated item",
+  "R7-19": "original-evaluated control: true vs true",
+  "R7-20": "a matched field whose expected [true] and actual [1] differ only by type is malformed",
+  "R7-21": "matched field value \"True\" vs true",
+  "R8-01": "re-review 3: scope \"<absent>\" on both, no retry",
+  "R8-02": "re-review 3: scope \"<absent>\" on both, with the retry",
+  "R8-03": "re-review 3: from \"<absent>\" on both, no retry",
+  "R8-04": "re-review 3: from \"<absent>\" on both, with the retry",
+  "R8-05": "re-review 3: original missing-case class \"<absent>\"",
+  "R8-06": "retry scope \"<absent>\", valid sibling",
+  "R8-07": "retry from \"<absent>\"",
+  "R8-08": "retry class \"<absent>\"",
+  "R8-09": "retry declarationId \"<absent>\"",
+  "R8-10": "original declarationId \"<absent>\" (observed item)",
+  "R8-11": "original declarationId \"<absent>\" (unevaluated item; null would be valid)",
+  "R8-12": "label \"<absent>\" is free text",
+  "R8-13": "untested output and reason \"<absent>\" are free text",
+  "R8-14": "field values \"<absent>\" (expected = actual) are legitimate text",
+  "R8-15": "field reason \"<absent>\" is free text",
+  "R8-16": "field reason member missing (null would be valid)",
+  "R8-17": "case untested member missing",
+  "R8-18": "matched field actual missing",
+  "R8-19": "untested field expected missing (null would be valid)",
+  "R8-20": "empty-string free text",
+  "R8-21": "untested values false, 0 and empty string are present values",
+  "R8-22": "original: class null in the engine-defect case (valid; only unevaluated items)",
+  "R8-23": "original: declarationId null on an unevaluated item (valid)",
+  "R8-24": "two equally invalid declarationId \"<absent>\" cannot validate one another",
+  "R8-25": "baseline scheme \"<absent>\"",
+  "R8-26": "declared execution scheme \"<absent>\"",
+  "R8-27": "report predictions scheme \"<absent>\"",
+  "R8-28": "sequence missing",
+  "R8-29": "sequence null",
+  "R8-30": "retryOf \"<absent>\"",
+  "R8-31": "case reason code \"<absent>\"",
+  "R8-32": "marker-like free text (\"!str:x\", \"None\")",
+  "R8-33": "two occurrences differing only in member order are duplicates",
+  "R9-01": "re-review 3: lone high surrogate, valid sibling kept",
+  "R9-02": "lone low surrogate in a recovered item",
+  "R9-03": "lone surrogate in a nested member name",
+  "R9-04": "lone surrogate deep in a nested value",
+  "R9-05": "lone surrogate as a report member name",
+  "R9-06": "lone surrogate in the label",
+  "R9-07": "lone surrogate in the attemptId (echoed exactly)",
+  "R9-08": "lone surrogate in the original",
+  "R9-09": "lone surrogate as an envelope member name",
+  "R9-10": "lone surrogate in an untested reason",
+  "R9-11": "lone surrogate together with an unknown status",
+  "R9-12": "two malformed retries and one valid retry",
+  "R9-13": "the malformed retry comes first by sequence",
+  "R9-14": "lone surrogate in the original label",
+  "R9-15": "lone surrogate in a field path",
+  "R9-P1": "a valid surrogate pair (escaped in JSON) is one supplementary character",
+  "R9-P2": "accented characters",
+  "R9-P3": "composed vs decomposed: distinct strings are never normalized",
+  "R9-P4": "the same decomposed string is equal",
+  "R9-P5": "a supplementary character as a nested member name",
+  "R9-P6": "supplementary and accented characters in the label"
+ },
+ "faults": {
+  "G01": {
+   "R7-01": "wrong",
+   "R7-02": "wrong",
+   "R7-03": "wrong",
+   "R7-11": "wrong",
+   "R7-15": "wrong",
+   "R7-18": "wrong",
+   "TYPEEQ": "wrong",
+   "TYPEEQ-ORIG": "wrong",
+   "TYPEEQ-M": "wrong",
+   "MSET": "wrong",
+   "EQUIV-DIFF": "wrong"
+  },
+  "G02": {
+   "R7-03": "wrong",
+   "R7-11": "wrong",
+   "R7-15": "wrong",
+   "TYPEEQ": "wrong",
+   "TYPEEQ-ORIG": "wrong",
+   "TYPEEQ-M": "wrong",
+   "MSET": "wrong",
+   "EQUIV-DIFF": "wrong"
+  },
+  "G03": {
+   "R7-01": "wrong",
+   "R7-02": "wrong",
+   "R7-03": "wrong",
+   "R7-11": "wrong",
+   "R7-15": "wrong",
+   "R7-18": "wrong",
+   "TYPEEQ": "wrong",
+   "TYPEEQ-ORIG": "wrong",
+   "TYPEEQ-M": "wrong",
+   "MSET": "wrong",
+   "EQUIV-DIFF": "wrong"
+  },
+  "G04": {
+   "R7-15": "wrong",
+   "R7-20": "wrong",
+   "MSET": "wrong",
+   "EQUIV-DIFF": "wrong"
+  },
+  "G05": {
+   "R7-14": "wrong",
+   "MSET": "wrong",
+   "EQUIV-DIFF": "wrong"
+  },
+  "G06": {
+   "R8-01": "wrong",
+   "R8-02": "wrong",
+   "R8-06": "wrong",
+   "SUBST-RETRY": "wrong",
+   "SUBST-ORIGINAL": "wrong",
+   "MULTI": "wrong"
+  },
+  "G07": {
+   "R8-03": "wrong",
+   "R8-04": "wrong",
+   "R8-07": "wrong",
+   "SUBST-RETRY": "wrong",
+   "SUBST-ORIGINAL": "wrong",
+   "MULTI": "wrong"
+  },
+  "G08": {
+   "R8-05": "wrong",
+   "SUBST-ORIGINAL": "wrong"
+  },
+  "G09": {
+   "R8-17": "wrong",
+   "R8-19": "wrong",
+   "SUBST-RETRY": "wrong",
+   "SUBST-ORIGINAL": "wrong"
+  },
+  "G10": {
+   "R8-16": "wrong",
+   "R8-19": "wrong",
+   "SUBST-RETRY": "wrong",
+   "SUBST-ORIGINAL": "wrong"
+  },
+  "G11": {
+   "R7-02": "wrong",
+   "R8-21": "wrong",
+   "TYPEEQ": "wrong",
+   "TYPEEQ-ORIG": "wrong",
+   "TYPEEQ-M": "wrong",
+   "SUBST-RETRY": "wrong",
+   "SUBST-ORIGINAL": "wrong",
+   "R3-REG": "wrong"
+  },
+  "G12": {
+   "R9-01": "UnicodeEncodeError",
+   "R9-06": "wrong",
+   "R9-10": "wrong",
+   "MULTI": "wrong",
+   "SUBST-RETRY": "UnicodeEncodeError",
+   "NO-EXCEPTION": "wrong"
+  },
+  "G13": {
+   "R9-03": "UnicodeEncodeError",
+   "NO-EXCEPTION": "wrong"
+  },
+  "G14": {
+   "R9-01": "wrong",
+   "R9-02": "wrong",
+   "IDENT": "wrong",
+   "MULTI": "wrong",
+   "SUBST-RETRY": "wrong"
+  },
+  "G15": {
+   "R9-01": "wrong",
+   "R9-02": "wrong",
+   "R9-06": "wrong",
+   "IDENT": "wrong",
+   "MULTI": "wrong",
+   "SUBST-RETRY": "wrong"
+  },
+  "G16": {
+   "R9-01": "wrong",
+   "R9-02": "wrong",
+   "R9-12": "wrong",
+   "MULTI": "wrong",
+   "SUBST-RETRY": "wrong"
+  },
+  "G17": {
+   "R8-06": "wrong",
+   "R8-31": "wrong",
+   "MULTI": "wrong",
+   "SUBST-RETRY": "wrong"
+  },
+  "G18": {
+   "R7-01": "wrong",
+   "R7-02": "wrong",
+   "R7-03": "wrong",
+   "R7-11": "wrong",
+   "R7-15": "wrong",
+   "R7-18": "wrong",
+   "TYPEEQ": "wrong",
+   "TYPEEQ-ORIG": "wrong",
+   "TYPEEQ-M": "wrong",
+   "MSET": "wrong"
+  },
+  "G19": {
+   "R7-04": "wrong",
+   "R8-12": "wrong",
+   "R9-01": "wrong",
+   "TYPEEQ": "wrong",
+   "MULTI": "wrong",
+   "R3-REG": "wrong"
+  },
+  "G20": {
+   "NOMUTATE": "wrong"
+  },
+  "G21": {
+   "DIAG-SAFE": "wrong"
+  },
+  "G22": {
+   "R8-33": "wrong"
+  },
+  "G23": {
+   "PERMUTE": "wrong"
+  }
+ },
+ "historicalR3": {
+  "exit": 1,
+  "reference": "artifacts/AV-A4/repair-3/runs/run-final.txt",
+  "summary": "check-a4-r3: 148/152 as predicted (110/110 checks, 29/33 faults, 8/8 prerequisites, clean rerun 1/1)",
+  "failing": [
+   "F14",
+   "F17",
+   "F18",
+   "F24"
+  ],
+  "timing": "\\d+\\.\\d s"
+ }
+}

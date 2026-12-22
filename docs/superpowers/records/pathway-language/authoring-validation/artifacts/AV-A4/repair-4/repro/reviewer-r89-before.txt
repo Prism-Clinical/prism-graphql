@@ -1,0 +1,5 @@
+ASSESSED 8/8
+ASSESSED 8/8
+8/8
+exit 1
+last stderr line: UnicodeEncodeError: 'utf-8' codec can't encode character '\ud800' in position 117: surrogates not allowed

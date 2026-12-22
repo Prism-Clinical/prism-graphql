@@ -1,0 +1,76 @@
+R7-01: DIFFERS: ASSESSED; refused []; score 6/6 withheld [] conflicts [] inconsistent []
+R7-02: DIFFERS: ASSESSED; refused []; score 6/6 withheld [] conflicts [] inconsistent []
+R7-03: DIFFERS: ASSESSED; refused []; score 6/6 withheld [] conflicts [] inconsistent []
+R7-04: as expected
+R7-05: as expected
+R7-06: as expected
+R7-07: as expected
+R7-08: as expected
+R7-09: as expected
+R7-10: as expected
+R7-11: DIFFERS: ASSESSED; refused []; score 6/6 withheld [] conflicts [] inconsistent []
+R7-12: as expected
+R7-13: as expected
+R7-14: as expected
+R7-15: DIFFERS: ASSESSED; refused []; score 6/6 withheld [] conflicts [] inconsistent []
+R7-16: as expected
+R7-17: DIFFERS: ASSESSED; refused []; score 6/6 withheld [] conflicts [] inconsistent []
+R7-18: DIFFERS: ASSESSED; refused []; score 6/6 withheld [] conflicts [] inconsistent []
+R7-19: as expected
+R7-20: as expected
+R7-21: as expected
+R8-01: DIFFERS: ASSESSED; refused []; no view
+R8-02: DIFFERS: ASSESSED; refused []; score 8/8 withheld [] conflicts [] inconsistent []
+R8-03: DIFFERS: ASSESSED; refused []; no view
+R8-04: DIFFERS: ASSESSED; refused []; score 8/8 withheld [] conflicts [] inconsistent []
+R8-05: DIFFERS: ASSESSED; refused []; score 8/8 withheld [] conflicts [] inconsistent []
+R8-06: DIFFERS: ASSESSED; refused [("'bad'", ['RETRY-MAPPING-DIFFERS'])]; score 8/8 withheld [] conflicts [] inconsistent []
+R8-07: DIFFERS: ASSESSED; refused [("'bad'", ['RETRY-MAPPING-DIFFERS'])]; score 8/8 withheld [] conflicts [] inconsistent []
+R8-08: as expected
+R8-09: DIFFERS: ASSESSED; refused [("'bad'", ['RETRY-MAPPING-DIFFERS'])]; score 8/8 withheld [] conflicts [] inconsistent []
+R8-10: DIFFERS: ASSESSED; refused [("'a1'", ['RETRY-MAPPING-DIFFERS'])]; no view
+R8-11: DIFFERS: ASSESSED; refused [("'a1'", ['RETRY-MAPPING-DIFFERS'])]; no view
+R8-12: as expected
+R8-13: as expected
+R8-14: as expected
+R8-15: as expected
+R8-16: as expected
+R8-17: as expected
+R8-18: as expected
+R8-19: as expected
+R8-20: as expected
+R8-21: as expected
+R8-22: as expected
+R8-23: as expected
+R8-24: DIFFERS: ASSESSED; refused []; score 8/8 withheld [] conflicts [] inconsistent []
+R8-25: as expected
+R8-26: as expected
+R8-27: as expected
+R8-28: as expected
+R8-29: as expected
+R8-30: as expected
+R8-31: as expected
+R8-32: as expected
+R8-33: as expected
+R9-01: DIFFERS: raised UnicodeEncodeError
+R9-02: DIFFERS: raised UnicodeEncodeError
+R9-03: DIFFERS: raised UnicodeEncodeError
+R9-04: DIFFERS: raised UnicodeEncodeError
+R9-05: as expected
+R9-06: DIFFERS: ASSESSED; refused []; score 8/8 withheld [] conflicts [] inconsistent []
+R9-07: as expected
+R9-08: DIFFERS: raised UnicodeEncodeError
+R9-09: as expected
+R9-10: DIFFERS: ASSESSED; refused []; score 8/8 withheld [] conflicts [] inconsistent []
+R9-11: as expected
+R9-12: DIFFERS: raised UnicodeEncodeError
+R9-13: DIFFERS: raised UnicodeEncodeError
+R9-14: DIFFERS: ASSESSED; refused []; score 8/8 withheld [] conflicts [] inconsistent []
+R9-15: DIFFERS: raised UnicodeEncodeError
+R9-P1: as expected
+R9-P2: as expected
+R9-P3: as expected
+R9-P4: as expected
+R9-P5: as expected
+R9-P6: as expected
+named-before: 46/75 already as expected under Repair 3
