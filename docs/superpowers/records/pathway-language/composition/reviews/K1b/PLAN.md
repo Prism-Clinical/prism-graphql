@@ -251,3 +251,13 @@ Batch validation, dispatch, scope, 501 self-test controls, 28 fault runs with po
 No blocking findings. No accepted batch invalidated. Under §6 rule 11, K1b.7 remains subdivided, K1b.7a provisionally accepted and K1b.7b changes-requested, eligible for repair. No batch promoted, resumed or executed.
 
 **Verdict — accepted**
+
+## 2026-12-22 — Reopening for D-K1b-4 items 6–7
+
+The [owner decision](../../DECISIONS.md#4-raised-decisions) authorizes a separate planning amendment after the [K1a identifier amendment](../K1a.md). The review of 9da91fe98da73ecb901a89aaf74c92d8f236af93 confirms the method can now represent R1000 and G100. The planning layer still assumes fixed widths and K1b.7b's prompt still specifies R230–R339. Repair 7's accepted XD ledger rule stands.
+
+Amend only the remaining allocations and their consumers, including the earlier-part change IDs. Leave K1b.7a R001–R229 and its acceptance digest intact. Use K1b.7b R230–R599, 7c R600–R1399, 7d R1400–R2299, 7e R2300–R2599, with R2600 onward unallocated. Require canonical positive ASCII change IDs from C-7x-01 through C-7x-99, then C-7x-100 upward. Test boundary references and ordering, block ownership, change links, earlier-part protection, partial validation, consolidation and dispatch. Do not use the historical K1b.7a verifier's last-three-digit shortcut for widened files.
+
+Under K1b README §6 rule 11 no batch is active or ready. K1b.7b remains changes-requested with the earlier blocker evidence intact. K1b.7a remains provisionally accepted, K1b.7 subdivided, and later parts and K1b.8 queued. No extraction or PLAN implementation in this review.
+
+**Verdict — reopened** Reason: approved D-K1b-4 items 6–7 require new block allocations and compatible planning checks before K1b.7b resumes.

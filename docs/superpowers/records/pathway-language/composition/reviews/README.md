@@ -85,3 +85,5 @@ Independent review records under [REVIEW.md](../REVIEW.md): `PLAN.md` for the pl
 [K1a identifier capacity reopening](K1a.md) — 2026-12-22, changes requested at 091ea545 under approved D-K1b-4 Option C.
 
 [K1a identifier capacity re-review](K1a.md) — 2026-12-22, accepted at 9da91fe9. Updated method lock.
+
+[K1b PLAN reopened](K1b/PLAN.md) — 2026-12-22, approved D-K1b-4 allocations and change IDs, items 6–7.
