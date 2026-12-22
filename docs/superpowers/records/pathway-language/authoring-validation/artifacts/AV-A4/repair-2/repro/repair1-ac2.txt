@@ -1,0 +1,4 @@
+AC-2 original None partial | refused [] | view ('8/8', 'inconsistent', [])
+AC-2b original None partial | refused [] | view ('7/8', 'inconsistent', ['established/f.demo'])
+AC-2c original None partial | refused [('a2', ['ATTEMPT-REPORT-CONTRADICTS'])] | view None
+AC-2d original 8/8 complete | refused [('a2', ['RETRY-NOT-PERMITTED'])] | view None

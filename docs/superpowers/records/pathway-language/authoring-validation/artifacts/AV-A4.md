@@ -6,6 +6,7 @@ Branch: feat/ppl-authoring-validation-workstream
 Base commit: cf76f4acedc5f3e3c084b1ac5046265c22b097e4 (the pre-claim head; the claim is 59a64ae99524873214e5f1a2cdae9c9f77fa10f3)
 Expectations commit: 12fb5c626b4b018f7debf7e30edf0956dd9a1571 (pushed before any engine probe, comparison or accounting run)
 Repair 1 (2026-12-22, review c6298cdc): see [§ Repair 1](#repair-1) at the end. Where it changes a rule, it governs; superseded passages are listed in its § R10.
+Repair 2 (2026-12-22, re-review 1 at 36254975): see [§ Repair 2](#repair-2) after Repair 1. Where it changes a rule, it governs; superseded passages are listed in its § S9.
 
 This is a specification. **No executor, comparator, report step or submission pipeline exists.** `check-a4.py` holds a small reference re-implementation of the comparison rules. It exists only so the hand-written reports can be checked against the written rules; it is not AV-B7. Every example uses fictional people and synthetic data. No physician wrote, checked or validated anything here.
 
@@ -1194,3 +1195,221 @@ Observed: AR-S, AR-M, AR-V, AR-H, AR-Hn and ID-01 exit 0; AR-F 22; ID-02b 24; ID
   - Never overwrite an attempt.
 - **AV-B10.** Define `program.lowered` under the gate in §R8.
 - **SPEC.** Apply §R6 through the routed procedure before AV-B9 relies on the Q1 category rule.
+
+## Repair 2
+
+Date: 2026-12-22. Review: independent re-review 1 (commit `36254975`, changes-requested: **R1** a retry can use a different prediction baseline; **R2** multiple retries lose the identity of the supplying attempt) of Repair 1 submission `66f0a625`. Executor: AV-A4 Repair 2 execution agent (Claude Code subagent session), not the reviewer.
+
+| Commit | SHA |
+|---|---|
+| Pre-claim head (= the review commit) | `36254975ae7c84b6db5108a246e30625bb67fe3e` |
+| Claim (TRACKER `changes-requested → in-progress`) | `fd2924f809ba87a3fbfc5b7b4533c6ce6d85113e` |
+| Expectations: `repair-2/expectations.md`, `expected.json`, `write-expected.py`, `build-r2.py`, `examples/`, `repro/` (committed before any repaired admission, provenance or accounting code existed) | `771af3c7a809982d56ec20a9bee420c7f57a945c` |
+| Submission | the commit that adds this section |
+
+Everything above `## Repair 2`, including Repair 1, its rulings, its examples and its checker, is kept as written. Where this section changes a rule, this section governs; § S9 lists what it supersedes. Owner decisions Q1 and Q2 are applied exactly as recorded in § Repair 1 and are not reopened or widened. D-AV-08 stays `proposed`. No owner decision is raised by this repair (§ S10).
+
+This is a specification and reference-verification repair. No executor, comparator, report step, submission pipeline or UI is implemented. `repair-2/check-a4-r2.py` holds a reference implementation of the retry accounting, only to check the written rules against hand-derived expectations.
+
+### S1. Reproductions before any change
+
+Node v20.20.0, Python 3.12.3, against the unmodified Repair 1 files at `36254975`. Scripts and outputs are in `AV-A4/repair-2/repro/`.
+
+| Run | Observed before | Mechanism |
+|---|---|---|
+| The review's script, verbatim (`reviewer-repro.py`) | `7/8`, `8/8`, `retry-1` (`reviewer-before.txt`), exactly as the review reports | **R1:** `account()` admits a retry when `attempt["execution"] == attempts[0]["execution"]` (`repair-1/check-a4-r1.py:135`). The execution fingerprint excludes predictions by design (§5.9), so a report compared against any binding or prediction set passes. **R2:** the view is labelled `admissible[0]["id"]` (`:150`) and filled with `next(...)` over the list (`:148`), which keeps only the primary outcome, never the supplier |
+| `extra-repro.py` R1-x1 | report relabelled `track: revised`, `policy: /2`: admitted, 8/8 | `policy` and `track` are never read |
+| R1-x2 | attempt declares the original execution fingerprint, its report is of AR-M: admitted, 8/8 | the declared `execution` is never compared with `report.inputs.execution` |
+| R2-x1 | three retries, only the third succeeds: view labelled with the first | as R2 |
+| R2-x2 | `retryOf` unknown, self or null: admitted | `retryOf` is never read |
+| R2-x3 | duplicate attempt IDs: admitted | no uniqueness rule |
+| R2-x4 | swapping two admissible retries: 8/8 vs 7/8 | order = list position |
+
+Both defects are in the reference accounting only; the original measure was never affected (the review says so too).
+
+### S2. Corrected retry admission rules (R1)
+
+**Approach.** Of the two approaches the task names, the repair takes **(1): verify that the retry report was produced against the exact original comparison baseline and binding.** Reasons:
+- it uses only identities that already exist (binding, predictions and execution fingerprints, policy ID, track). Nothing enters the executor or the execution fingerprint, so the independence boundary of §5.1, §5.9 and §12 is untouched;
+- the measure record is already read from reports (§9.2, §R5). Requiring the retry's report to carry the original's comparison identity adds no trust assumption beyond the one already placed on the original's report;
+- nothing is lost by refusing: the retry's actual results are preserved, and the pipeline can compare them against the original binding (P5, a deterministic step) and append that as a new attempt, which then yields exactly what the original baseline yields.
+
+Approach (2), recomparing inside the accounting, would make the measure step depend on the comparator and the prediction documents. AV-B9 may add it as defence in depth (§S10).
+
+**Attempt record** (stored in the append-only submission history, P7):
+
+| Member | Content |
+|---|---|
+| `attemptId` | Non-empty string; the attempt's identity; unique within the evaluation's history |
+| `sequence` | Integer; the record's position in the append-only history, assigned when it is appended; the only ordering key |
+| `retryOf` | `null` for the original; for a retry, the original's `attemptId`. A retry is never a retry of a retry |
+| `execution`, `actualResults` | Declared fingerprints |
+| `report` | The comparison report |
+| `label` | Optional display text; never read |
+
+**The original** is the attempt the measure-1 record designates (P3), passed explicitly, never found by position. It must be self-consistent (`retryOf` null, integer `sequence`, a report, declared fingerprints equal to the report's `inputs`, `track: original`, `inputs.predictions = [baseline]`, every baseline key exactly once), or no measure is produced: `ORIGINAL-INVALID`, a defect in the history, raised (R1-11c). The original never changes.
+
+**Identities** (expectations.md §1.3 has the full table):
+- *Checked directly:* `retryOf` = original ID; `report.inputs.execution` = the original's; declared `execution` and `actualResults` = the report's; `report.policy` = the original's; `report.track` = `original`; `report.inputs.binding` = the original's; `report.inputs.predictions` = `[baseline]`; per baseline key, the retry item's `kind`, `scope`, `from`, and `declarationId` when both items carry one, equal the original item's.
+- *Established by existing fingerprints:* program bytes and format, configuration, case collection and every case identity, engine pins and executor version (all by `ppl-av-execution/1`); bound program and package ID, configuration, cases, target IDs and mappings, source, baseline reference (all by `ppl-av-binding/1`); prediction content (by `ppl-av-predictions/1`).
+- *Derived:* the baseline item keys `(baseline fingerprint, caseId, targetId)`; the report must contain each exactly once.
+- No new fingerprint is introduced.
+
+**Declared identity versus attached report.** If the declared `execution` or `actualResults` differs from the report's `inputs`, the retry is refused with `ATTEMPT-REPORT-CONTRADICTS`, and the execution comparison uses the report's value, never the declaration (R1-11, R1-11b). For the original, the same contradiction is `ORIGINAL-INVALID`.
+
+**Admission.** Every check runs independently and every failing check adds its reason (sorted by UTF-16 code units). A retry is admitted only with no reason:
+
+| Reason | When |
+|---|---|
+| `ATTEMPT-RECORD-INVALID` | Unknown member; empty or non-string `attemptId`; `execution` or `actualResults` not a fingerprint |
+| `ATTEMPT-ID-DUPLICATE` / `ATTEMPT-ID-CONFLICT` | Another record (including the original) has the same ID; identical records / differing records. Every such retry record is refused |
+| `ATTEMPT-SEQUENCE-INVALID` / `ATTEMPT-SEQUENCE-DUPLICATE` | `sequence` not an integer greater than the original's / shared with a retry of another ID |
+| `RETRY-LINK-MISSING`, `RETRY-SELF-REFERENCE`, `RETRY-ORIGINAL-UNKNOWN`, `RETRY-LINK-INVALID` | `retryOf` null or absent; names itself; names no attempt of this history; names a retry (chains, cycles) |
+| `RETRY-NOT-PERMITTED` | The original has no externally not-evaluated item (Repair 1) |
+| `ATTEMPT-REPORT-MISSING` | No report |
+| `ATTEMPT-REPORT-CONTRADICTS` | Declared identity differs from the report's |
+| `RETRY-INPUTS-DIFFER` | `report.inputs.execution` differs from the original's (Repair 1 code, now read from the report) |
+| `RETRY-POLICY-DIFFERS`, `RETRY-TRACK-DIFFERS`, `RETRY-BINDING-DIFFERS`, `RETRY-BASELINE-DIFFERS`, `RETRY-MAPPING-DIFFERS` | The comparison identity differs, as checked directly above |
+| `RETRY-REPORT-INVALID` | A required identity member is absent or null, or the report does not hold every baseline key exactly once |
+
+A retry with changed predictions therefore never contributes credit to the original baseline's retry view: its report carries another `inputs.predictions` (and, through `tracks.original.baseline`, another binding).
+
+### S3. Corrected per-item provenance rules (R2)
+
+- **Ordering:** admitted retries by `sequence` only. Input order, `attemptId`, `label`, timestamps and file order are never read. Refused records are listed by sequence (non-integers last), then ID, then reasons.
+- **A retry view** exists when at least one retry is admitted. It has no single attempt identity and no execution identity of its own; it lists `admitted` and `contributing` (admitted retries that supplied at least one item), both by sequence.
+- **An item the original evaluated** keeps the original's record and names the original attempt. An admitted retry with a different result for it is listed in `inconsistent`, never adopted.
+- **An item externally not evaluated in the original** (Q2: the only items a retry may fill) is supplied by the **first** admitted retry, by sequence, that has a result for it; `recovered: true`. A later admitted retry with a different result is listed in `conflicts`, never adopted: later outcomes cannot overwrite a recovered result. With no result from any retry, the original's `not-evaluated` record stays.
+- An observation is `(primary, item status, item fields)`. A retry that did not evaluate an item is never credited for it and never conflicts with it.
+- **Every view item** names its supplying attempt's `attemptId`, `sequence`, report fingerprint and `actualResults` fingerprint, and carries `primary`, `attribution` and `recovered`.
+- **Refused records** are retained with ID, sequence and every reason. Nothing is dropped.
+- Conflicts and inconsistencies do not withhold the view's score (as Repair 1 AC-2b). Under SPEC §6.9 a re-run with identical inputs must be byte-identical, so any entry there is engine-defect evidence (judgment J-R2-1, §S10).
+
+### S4. Worked example (reader-facing; synthetic, fictional)
+
+A clinical author locks predictions for three visits (`P-W`, 12 items). Two predictions are wrong: visit-1 `f.demo` (predicted False) and visit-3 `p.demo` (predicted Unknown{Missing}). The original w0 evaluates visit-1 only; an engine defect stops visits 2 and 3. Retry w1 recovers visit-2 and hits a time limit on visit-3. Retry w2 recovers visit-3 and fails visit-2 again. Retry w3 evaluates everything but returns a different visit-2 `f.demo` value. Attempt w4 compares w2's results against a changed prediction document `P-W2`, in which visit-3 `p.demo` was changed to True after the author saw w2.
+
+| Item | Locked prediction | w0 observed | w0 status | w1 | w2 | w3 | Credited from | Retry view | Excluded or conflicting |
+|---|---|---|---|---|---|---|---|---|---|
+| visit-1 applicability | True | True | match | match | match | match | w0 | match | — |
+| visit-1 f.demo | False | True | **mismatch** (author) | mismatch | mismatch | mismatch | w0 | mismatch | — |
+| visit-1 p.demo | True | True | match | match | match | match | w0 | match | — |
+| visit-1 q.demo | Known true, no need | same | match | match | match | match | w0 | match | — |
+| visit-2 applicability | True | — | not-evaluated (external) | match | not-evaluated | match | w1 | match | — |
+| visit-2 f.demo | Unknown{Missing} | — | not-evaluated (external) | match | not-evaluated | mismatch | w1 | match | w3 disagrees: listed in `conflicts`, not credited |
+| visit-2 p.demo | Unknown{Missing} | — | not-evaluated (external) | match | not-evaluated | match | w1 | match | — |
+| visit-2 q.demo | Unresolved{Missing}, evidence need | — | not-evaluated (external) | match | not-evaluated | match | w1 | match | — |
+| visit-3 applicability | True | — | not-evaluated (external) | not-evaluated | match | match | w2 | match | — |
+| visit-3 f.demo | True | — | not-evaluated (external) | not-evaluated | match | match | w2 | match | — |
+| visit-3 p.demo | Unknown{Missing} | — | not-evaluated (external) | not-evaluated | **mismatch** (actual True) | mismatch | w2 | mismatch | w4 (prediction changed afterwards) refused: `RETRY-BASELINE-DIFFERS`, `RETRY-BINDING-DIFFERS` |
+| visit-3 q.demo | Known true, no need | — | not-evaluated (external) | not-evaluated | match | match | w2 | match | — |
+
+- **Original assessment (w0): no score.** 3 match, 1 mismatch, 8 not evaluated because of a system failure. Those 8 are not the author's errors and are attributed to no one. The original record never changes.
+- **Retry view: 10/12**, complete, shown separately and labelled as a retry view. Admitted w1, w2, w3; contributing w1 (visit-2) and w2 (visit-3); w3 supplied nothing, and its disagreement is kept; w4 is refused and kept.
+- The author's two wrong predictions stay wrong in both. A prediction changed after seeing a result (w4) cannot improve either.
+
+Observed exactly as predicted (check `W`). The visit records the engine can produce were compared with the engine's own output (W-ENGINE: 8 evaluated case records equal; the constructed w3 value differs, as it must). This is reference evidence, not human validation.
+
+### S5. Reviewer reproductions after
+
+| Run | Before | After |
+|---|---|---|
+| Review's construction through Repair 2's `account()` (`repro/reviewer-after.py`; it differs from the review's script only in calling Repair 2's `account()` with the baseline and original explicit, and in giving each record `attemptId`, `sequence` and `actualResults`) | `7/8`, `8/8`, `retry-1` | `7/8`; `no retry view; refused next: RETRY-BASELINE-DIFFERS, RETRY-BINDING-DIFFERS`; `admitted ['retry-1', 'retry-2'] contributing ['retry-2'] score 7/8`, every recovered item supplied by `retry-2` (`reviewer-after.txt`) |
+| Review's script, verbatim | `7/8`, `8/8`, `retry-1` | unchanged, because it calls Repair 1's `account()`, which is kept as committed evidence and superseded (§S9) |
+| Permanent regressions | — | REV-1 (7/8), REV-2 (refused), REV-3 (retry-2 supplies), REV-4 and REV-4r (both comparisons in one history, either order: 7/8, never 8/8), R1-13 |
+| `extra-repro.py` equivalents | admitted / wrong label / order-dependent | R1-x1 → R1-05b, R1-06 refused; R1-x2 → R1-11 refused; R2-x1 → R2-02 (`a2` supplies); R2-x2 → R2-07, R2-08, R2-09, R2-12 refused; R2-x3 → R2-10, R2-11 refused; R2-x4 → R2-15 and P-ORDER: order-independent |
+
+### S6. Regression results
+
+`python3 -B artifacts/AV-A4/repair-2/check-a4-r2.py` (written after the expectations commit) prints **`check-a4-r2: 85/85 as predicted (60/60 checks, 18/18 faults, 6/6 prerequisites, clean rerun 1/1)`**. Every prediction held on the first complete run. Case results are in expectations.md §3 (rendered from `expected.json`); observed equal for all 50:
+
+| Group | Cases | Result |
+|---|---|---|
+| R1 admission | R1-01 … R1-15 with 02b, 04b, 05b, 11b, 11c (20) | R1-01, R1-15 admitted (8/8). R1-02 `BASELINE`+`BINDING`; 02b `BASELINE`; 03 `BINDING`; 04 `BINDING`+`MAPPING`; 04b `MAPPING`; 05 `BASELINE`+`MAPPING`+`TRACK`; 05b `TRACK`; 06 `POLICY`; 07–10 `INPUTS-DIFFER` (R1-10: every item matched, refused anyway: engine identity); 11 `CONTRADICTS`+`INPUTS-DIFFER`; 11b `CONTRADICTS`; 11c raises `ORIGINAL-INVALID`; 12 `REPORT-INVALID`; 13 (would improve to 8/8) and 14 (would worsen to 7/8) `BASELINE`+`BINDING` |
+| Reviewer regressions | REV-1, -2, -3, -4, -4r | as §S5 |
+| R2 provenance | R2-01 … R2-18 with 05r, 11b, plus R2-19 … R2-22 (24) | R2-02 a2 supplies; R2-03 a1 supplies `established`, a2 `missing`; R2-04 partial, no score, a1 supplies; R2-05 first recovery kept, 1 conflict; R2-05r unfavourable first recovery kept (7/8), later favourable listed; R2-06 original kept, 1 inconsistent; R2-07 `LINK-INVALID`, view from a1 recovers nothing; R2-08 `LINK-MISSING`; R2-09 `ORIGINAL-UNKNOWN`; R2-10 both `ID-DUPLICATE`; R2-11 both `ID-CONFLICT`; R2-11b `ID-CONFLICT`+`SELF-REFERENCE`; R2-12 `SELF-REFERENCE`; R2-13 both `LINK-INVALID`; R2-14 `BASELINE`+`BINDING`+`INPUTS-DIFFER`+`REPORT-INVALID`; R2-15 = R2-05; R2-16 a2 supplies; R2-17 partial, contributing none; R2-18 `NOT-PERMITTED`, original 8/8; R2-19 `RECORD-INVALID`; R2-20 `SEQUENCE-DUPLICATE`; R2-21 `SEQUENCE-INVALID`; R2-22 `REPORT-MISSING` |
+| Worked example | W | §S4 |
+| Inputs | REV-INPUTS, RPT, W-ENGINE | the reviewer's `b`, `p` equal `B-01x`, `P-01x` byte for byte; 19 comparator reports' item statuses as predicted; engine projection as above |
+| Properties | P-ORDER, P-LABEL, P-PROV, P-RECON, P-ORIG, P-RETAIN, P-DET | 17 cases under every permutation and 49 with reversed report order identical; shared labels change nothing; 148 view items in 18 views traced to supplier, report and actual results; 18 views reconcile; 49 originals unchanged by later attempts; every record admitted or refused once; repeated processing identical |
+
+**Semantic audit** (task list, each with its evidence): (1) correct-looking fingerprint with a contradictory report: R1-11, R1-11b, R1-02b, R1-04b; (2) another binding or baseline: R1-02 … R1-05, R1-13, R1-14, R2-14; (3) labels never substitute for identity: P-LABEL, `label` never read; (4) reordering: P-ORDER, R2-15; (5) conflicting histories: R2-10, R2-11, R2-11b, R2-13, R2-20 (no credit); (6) missing report or evidence: R2-22, R1-12, R2-14; (7) repeated processing: P-DET; (8) revision or withdrawal cannot change the original: P-ORIG, F16, and Repair 1 J4/J5; (9) one recovery never recovers another item: P-PROV (per key, the supplier's own report must hold that result), R2-03; (10) the view reconciles to its evidence: P-RECON, P-PROV. No unrelated defect was found.
+
+### S7. Faults: planned versus observed
+
+All 18 failing sets were predicted in expectations.md §6 before the checker existed. Each fault is a switch in `check-a4-r2.py` read by the branch it names; the branch counts a hit only when the defective behaviour differs from the correct one. Detected = hits > 0 and failing checks exactly equal to the prediction. The clean run passed before the faults and again after them (identical output).
+
+| Fault | Hits | Predicted = observed failing checks |
+|---|---|---|
+| F01 execution fingerprint only | 200 | R1-02, 02b, 03, 04, 04b, 05, 05b, 06, 13, 14, REV-2, REV-4, REV-4r, R2-14, R2-16, W |
+| F02 ignore baseline identity | 85 | R1-02, 02b, 05, 13, 14, REV-2, REV-4, REV-4r, R2-14, R2-16, W |
+| F03 ignore binding identity | 85 | R1-02, 03, 04, 13, 14, REV-2, REV-4, REV-4r, R2-14, R2-16, W |
+| F04 ignore mapping identity | 15 | R1-04, 04b, 05 |
+| F05 accept a revised report | 10 | R1-05, 05b |
+| F06 trust the declared execution | 15 | R1-11, 11b |
+| F07 ignore retryOf | 41 | R2-07, 08, 09, 11b, 12, 13 |
+| F08 accept duplicate IDs | 33 | R2-10, 11, 11b |
+| F09 attribute to the first retry | 200 | REV-3, R2-02, R2-03, W, P-PROV |
+| F10 attribute to the latest retry | 372 | R2-03, 04, 05, 05r, 15, W, P-PROV |
+| F11 later favourable result replaces the first recovery | 7 | R2-05r, P-PROV |
+| F12 retry overwrites an original result | 5 | R2-06, P-PROV, P-RECON |
+| F13 inadmissible retry included in the score | 220 | every case with a refused record (36) and P-PROV |
+| F14 input order decides recovery | 14 | R2-15, P-ORDER, P-PROV |
+| F15 drop conflicting observations | 55 | R2-05, 05r, 06, 15, W |
+| F16 original score changed after a retry | 124 | the 16 cases whose view recovers an item, and P-ORIG |
+| F17 count a recovered item twice | 640 | the same 16 cases, and P-RECON |
+| F18 lose the supplying report's identity | 640 | P-PROV |
+
+**Discrepancies and tool defects** (no prediction or criterion edited after observation):
+- **D-R2-1 (tool defect, after the first complete run).** The first run printed every prerequisite, check and fault as predicted (84 lines `ok`), then crashed in the final "clean run after the faults" comparison: it passed check tuples to the RFC 8785 canonicalizer, which accepts only JSON values. The comparison was changed to `json.dumps` of the same values. No prediction, check or fault changed; the second run gave 85/85 with the same 84 lines byte-identical.
+
+### S8. Original and Repair 1 results preserved
+
+Run as prerequisites by `check-a4-r2.py`, and separately:
+- `build-examples.py --check`: 27/27, files equal, exit 0.
+- `check-a4.py`: `11/11 as predicted` (A2 engine projections, 12/12 reports, measures 11/17, 12/17, 1/1, 3/3, K1–K8).
+- `repair-1/build-r1.py --check`: valid, files equal.
+- `repair-1/check-a4-r1.py`: `76/76 as predicted (61/61 checks, 12/12 faults, 3/3 prerequisites)`: the output inventory (G1–G9), the F2 identity scenarios (H2), deterministic precedence (J1–J8) and the 12 Repair 1 faults still hold.
+- `check-a4.py` and `check-a4-r1.py` are **unedited**; Repair 1's `account()` is superseded, not changed. No committed example, report, expectation or AV-A3 file changed. Repair 1's retry examples through Repair 2's `account()` (`repro/repair1-ac2.py`, output `repair1-ac2.txt`; same reports and declared fingerprints, each record given `attemptId`, `sequence`, `retryOf`, `actualResults`): AC-2 admitted, 8/8; AC-2b admitted, 7/8 with `established/f.demo` inconsistent; AC-2d refused `RETRY-NOT-PERMITTED`. These are as in Repair 1.
+  - **AC-2c changes reason, intentionally.** Repair 1 built it by declaring AR-M's execution fingerprint on an attempt whose report is R-01 (AR-S's execution). Repair 1 refused it `RETRY-INPUTS-DIFFER` because it trusted the declaration. Repair 2 reads the execution from the report, which equals the original's, and refuses the attempt `ATTEMPT-REPORT-CONTRADICTS`. It is still refused and the original is unchanged. Repair 1's `expected.json` and its checker are left as committed (they test Repair 1's `account()`, which still passes 76/76); Repair 2's own cases for a genuinely different execution are R1-07 … R1-10, and for a contradicting declaration R1-11 and R1-11b.
+
+### S9. Superseded passages
+
+| Passage | Superseded by |
+|---|---|
+| § R5, retry bullet "admissible only if … its execution fingerprint equals the original's" | § S2: execution identity and comparison identity, every reason kept |
+| § R5, "each from the first admissible retry that evaluated it" and the attempt record `{id, report, execution fingerprint, retryOf}` | § S2 attempt record; § S3 per-item provenance |
+| `repair-1/check-a4-r1.py` `account()` | `repair-2/check-a4-r2.py` `account()` (the Repair 1 function is kept as evidence) |
+| § R11 downstream bullet for AV-B9 (retry rules) | § S10 |
+
+### S10. Limitations, decisions, downstream implications
+
+**Limitations:**
+- The retry report is trusted to have been produced from the inputs it names, to the same extent as the original's report. A forged report is caught only where its body shows the contradiction (keys, mapping fields, declared identities). Authentication, signing and persistence are out of scope.
+- A mapping change inside a report whose items are not compared (`declarationId` null) is caught by the binding fingerprint, not by the item cross-check.
+- Several actual-results documents are constructed (engine defects, limits and a nondeterministic value cannot be produced on demand); only evaluated records were compared with the engine.
+- Only Node v20.20.0 is installed; Node 22 and 24 were not run (`npx node@22` is denied by policy here).
+- **SPEC §R6 amendment.** Preserved exactly. One gap found, reported here and not changed: its sentence "A documented retry with identical execution inputs may be recorded as a separate attempt" names only the execution identity. Suggested addition for the routed procedure: "… and whose report was produced against the original binding, baseline, track and comparison policy". This is not a conflict with Q2; it narrows what counts as the documented retry.
+
+**Judgment for the reviewer:** J-R2-1: conflicts and inconsistencies are listed but do not withhold the retry view's score (Repair 1's AC-2b already did this). The alternative, no score while a conflict exists, would follow SPEC §6.9's "a difference is an engine defect" more strictly.
+
+**New owner decisions:** none. Every new rule is identity, ordering or bookkeeping within Q2 as approved; fail-closed duplicate handling refuses records and never changes a score.
+
+**Downstream implications:**
+- **AV-B6:** no change. The executor gains no input; predictions, bindings and reports still never reach it; `ppl-av-execution/1` is unchanged. Each actual-results document keeps its fingerprint, which the attempt record cites.
+- **AV-B7:** every report must carry non-null `policy`, `track`, `inputs.binding`, `inputs.predictions`, `inputs.execution` and `inputs.actualResults`, and per item `kind`, `scope`, `from` and `declarationId` (null only when not compared), with every bound baseline key exactly once. An original-track comparison of a retry uses the original binding and baseline.
+- **AV-B9:** store attempt records as §S2 (assign `sequence` when appending, `retryOf` = the original's ID); refuse to write an original that would be `ORIGINAL-INVALID`; implement the admission table and every reason; build retry views with per-item supplier (`attemptId`, `sequence`, report and actual-results fingerprints), `admitted`, `contributing`, `inconsistent`, `conflicts`, and the refused list; never overwrite an attempt or the original measure; optionally recompare stored actual results against the original baseline as defence in depth. Its tests should reuse `repair-2/expected.json` cases and faults F01–F18.
+
+**Confirmations:** the original baseline, its fixed denominator and the original measure are unchanged by every case (P-ORIG; F16 detected); Q1 and Q2 are applied as approved and not widened; D-AV-08 stays `proposed`; no review file was edited.
+
+### S11. Verification
+
+| Command (Node v20.20.0, Python 3.12.3) | Result |
+|---|---|
+| `python3 -B artifacts/AV-A4/repair-2/check-a4-r2.py` | `check-a4-r2: 85/85 as predicted` (twice; check lines byte-identical between runs) |
+| prerequisites inside it | as § S8 |
+| `python3 -B artifacts/AV-A4/repair-2/build-r2.py --check`, `write-expected.py --check` | valid and equal |
+| `check-pack.py`, `check-pack.py --base 36254975ae7c84b6db5108a246e30625bb67fe3e`, `check-pack.py --next` | see the submission commit body |
+| `git diff --check`; `.github/scripts/ppl-whitespace.sh` | see the submission commit body |
+| Fresh clone at the submission | see the submission commit body |
+
+Not run: Node 22 and 24 (not installed); any package test suite (no code changed).

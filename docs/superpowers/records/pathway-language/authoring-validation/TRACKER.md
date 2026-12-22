@@ -16,7 +16,7 @@ The only status list for this workstream. Baseline `6a7be52c51899d0399cdef2a0675
 | AV-A2a | [Lexical and grammar specification](prompts/AV-A2a.md) | specification | AV-A1 | — | accepted | [artifact](artifacts/AV-A2a.md) |
 | AV-A2b | [Lowering, source-map and diagnostic specification](prompts/AV-A2b.md) | specification | AV-A2a | — | accepted | [artifact](artifacts/AV-A2b.md) |
 | AV-A3 | [Synthetic case and expected-outcome contracts](prompts/AV-A3.md) | specification | AV-A0 | — | accepted | [artifact](artifacts/AV-A3.md) |
-| AV-A4 | [Execution and comparison specification](prompts/AV-A4.md) | specification | AV-A3 | — | in-progress | [artifact](artifacts/AV-A4.md) |
+| AV-A4 | [Execution and comparison specification](prompts/AV-A4.md) | specification | AV-A3 | — | in-review | [artifact](artifacts/AV-A4.md) |
 | AV-A5a | [Integration boundary and safeguards](prompts/AV-A5a.md) | specification | AV-A0 | — | accepted | [artifact](artifacts/AV-A5a.md) |
 | AV-A5b | [Testing experience specification](prompts/AV-A5b.md) | specification | AV-A4, AV-A5a | — | queued | — |
 | AV-A6 | [Reconciliation with the K1c capability matrix](prompts/AV-A6.md) | specification | AV-A2b, AV-A4 | EXT-K1C (start) | queued | — |
@@ -159,3 +159,4 @@ Format: `- YYYY-MM-DD <ID>: <from> → <to> — <note>`. Append only.
 - 2026-12-22 AV-A2b: in-review → accepted — 11e0d07c independent re-review 1. F1 resolved.
 - 2026-12-22 AV-A4: in-review → changes-requested — 66f0a625 independent re-review 1. R1 retry baseline and R2 attempt attribution.
 - 2026-12-22 AV-A4: changes-requested → in-progress — repair 2 claimed for re-review 36254975 (R1, R2) on feat/ppl-authoring-validation-workstream at 36254975ae7c84b6db5108a246e30625bb67fe3e
+- 2026-12-22 AV-A4: in-progress → in-review — repair 2 submitted for re-review 36254975 (R1, R2): retry admission binds the original execution and comparison identities (policy, track, binding, baseline, item mapping; declared identity checked against the report), attempt records with explicit original, append sequence and retryOf, per-item supplying attempt and report, first eligible recovery kept, inconsistent/conflicts listed, refused records retained; reviewer counterexample now refused (7/8 stays, 8/8 gone; retry-2 named as supplier); check-a4-r2 85/85 (60 checks incl. 50 cases, 18/18 faults, 6/6 prerequisites incl. check-a4 11/11 and check-a4-r1 76/76); expectations 771af3c7a809982d56ec20a9bee420c7f57a945c; no owner decision raised; D-AV-08 stays proposed.
