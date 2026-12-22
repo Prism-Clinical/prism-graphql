@@ -81,3 +81,5 @@ Independent review records under [REVIEW.md](../REVIEW.md): `PLAN.md` for the pl
 [K1b.7b blocker review](K1b/K1b.7b.md) — 2026-12-21, blocker confirmed at 050b2b14. [PLAN reopened](K1b/PLAN.md) for ledger ID capacity.
 
 [K1b PLAN re-review 7](K1b/PLAN.md) — 2026-12-22, accepted at 8e713482. Ledger capacity resolved. D-K1b-4 pending.
+
+[K1a identifier capacity reopening](K1a.md) — 2026-12-22, changes requested at 091ea545 under approved D-K1b-4 Option C.

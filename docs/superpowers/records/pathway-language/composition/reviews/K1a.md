@@ -144,3 +144,15 @@ No new blocking finding or owner decision. The oracle requires explicit parenthe
 Batch checks, lifecycle, pack and both self-tests passed on the submission. Protected inputs (450), repository whitespace and diff checks passed.
 
 **Verdict — accepted**
+
+## 2026-12-22 — Method reopening for identifier capacity
+
+**Verdict — changes-requested**
+
+Reviewed `091ea54531df07665c27643745b671dda11f4805` under Composition REVIEW §6 and K1b README §7. [D-K1b-4](../DECISIONS.md#4-raised-decisions) approves Option C with refinements following the [PLAN repair 7 capacity review](K1b/PLAN.md). The fixed widths in the accepted K1a method cannot represent the approved range. This reopens only identifier representation and validation under K-011. Earlier acceptance, K-010 and pilot evidence stand as history.
+
+**Independent reproduction.** On separate scratch copies of the hyperthyroidism file I replaced the exact last record ID THY-R258 or last group ID THY-G25 and its references. The locked checker accepted R999 and G99. R1000 produced E-ID at requirements[131].id. G100 produced E-GROUP at groups[24].id and two consequent membership errors at requirements[73] and [74]. The numeric-order filter also skips widened records. These format limits are present today regardless of projected demand. No defect in the clinical extraction is inferred.
+
+**K1a repair only (items 1–5).** Amend protocol, schema and validator consistently across supported prefixes. Use unique positive ASCII decimal spellings, minimum three record digits and two group digits, without a fixed upper width. Preserve numeric ordering across width boundaries, exact references, group membership, retirement and existing validation semantics. Check long suffixes without unsafe integer conversion. Revalidate all seven complete files and the partial HDP evidence against the accepted baseline, including the K1b.7a digest. Preserve accepted IDs, records and history.
+
+**Handoff.** No ready dependent needs demotion. K1b's parent status is derived. No batch is active. K1b.7b stays changes-requested and K1b.7a provisionally accepted. The executor leaves the lock untouched. At K1a re-acceptance the reviewer updates the lock and determines whether any batch requires reopening. PLAN remains accepted pending a separate amendment for items 6–7 (allocations and earlier-part change IDs) before K1b.7b resumes. No batch work is claimed here.
