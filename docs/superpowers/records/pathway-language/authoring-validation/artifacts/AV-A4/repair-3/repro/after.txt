@@ -1,0 +1,30 @@
+--- reviewer block (re-review 2), same inputs
+ID-10b: original partial score None; refused []; view complete score 8/8 diagnostic 8/8 withheld [] claimed True attempts [('a1', 0, 0), ('final', 4, 8)] missing/applicability match from final inconsistent [] conflicts []
+ID-01: original partial score None; refused []; view complete score 8/8 diagnostic 8/8 withheld [] claimed True attempts [('a1', 0, 0), ('final', 4, 8)] missing/applicability match from final inconsistent [] conflicts []
+R2-05: original partial score None; refused []; view complete score None diagnostic 8/8 withheld ['EVALUATED-RESULT-CONFLICT'] claimed False attempts [('a1', 4, 8), ('a2', 0, 8)] missing/applicability match from a1 inconsistent [] conflicts [('missing/f.demo', 'a1', 'a2', ['#status', '/status/causes'])]
+R2-06: original partial score None; refused []; view complete score None diagnostic 8/8 withheld ['ORIGINAL-RESULT-INCONSISTENT'] claimed False attempts [('a1', 4, 8)] missing/applicability match from a1 inconsistent [('established/f.demo', 'a1', ['#status', '/status/value'])] conflicts []
+original without actualResults (both sides): ORIGINAL-INVALID ['/actualResults: missing', '/report/inputs/actualResults: missing']
+empty fingerprints (both sides): original partial score None; refused [('a1', ['ATTEMPT-RECORD-INVALID', 'RETRY-REPORT-INVALID'])]; no view
+[r, r]: original partial score None; refused [('a1', ['ATTEMPT-ID-DUPLICATE']), ('a1', ['ATTEMPT-ID-DUPLICATE'])]; no view
+[r, deepcopy(r)]: original partial score None; refused [('a1', ['ATTEMPT-ID-DUPLICATE']), ('a1', ['ATTEMPT-ID-DUPLICATE'])]; no view
+--- extra reproductions, same inputs
+R3-x1 configuration refusal then valid retry: original partial score None; refused []; view complete score 8/8 diagnostic 8/8 withheld [] claimed True attempts [('a1', 0, 0), ('final', 4, 8)] missing/applicability match from final inconsistent [] conflicts []
+R3-x2 ID-01 alone: original partial score None; refused []; view partial score None diagnostic None withheld [] claimed True attempts [('a1', 0, 0)] missing/applicability not-evaluated from a0 inconsistent [] conflicts []
+R4-x1 two mismatches, different values: original partial score None; refused []; view complete score None diagnostic 7/8 withheld ['EVALUATED-RESULT-CONFLICT'] claimed False attempts [('a1', 4, 8), ('a2', 0, 8)] missing/applicability match from a1 inconsistent [] conflicts [('missing/f.demo', 'a1', 'a2', ['/status/causes'])]
+R5-x1 retryOf {}: original partial score None; refused [('a1', ['ATTEMPT-RECORD-INVALID'])]; no view
+R5-x2 retryOf []: original partial score None; refused [('a1', ['ATTEMPT-RECORD-INVALID'])]; no view
+R5-x3 report "bad": original partial score None; refused [('a1', ['RETRY-REPORT-INVALID'])]; no view
+R5-x4 report []: original partial score None; refused [('a1', ['RETRY-REPORT-INVALID'])]; no view
+R5-x5 original without binding identity: ORIGINAL-INVALID ['/report/inputs/binding: missing']
+R5-x6 original without policy: ORIGINAL-INVALID ['/report/policy: missing']
+R5-x7 item status bogus: original partial score None; refused [('a1', ['RETRY-REPORT-INVALID'])]; no view
+R5-x8 case reasons a string: original partial score None; refused [('a1', ['RETRY-REPORT-INVALID'])]; no view
+R5-x9 whitespace attemptId: original partial score None; refused [('   ', ['ATTEMPT-RECORD-INVALID'])]; no view
+R5-x10 matched items with no field evidence: original partial score None; refused [('a1', ['RETRY-REPORT-INVALID'])]; no view
+R5-x11 execution fingerprint with the binding scheme on both sides: original partial score None; refused [('a1', ['ATTEMPT-RECORD-INVALID', 'RETRY-REPORT-INVALID'])]; no view
+R5-x12 case without caseId: original partial score None; refused [('a1', ['RETRY-REPORT-INVALID'])]; no view
+R6-x1 [r, r] shared: original partial score None; refused [('a1', ['ATTEMPT-ID-DUPLICATE']), ('a1', ['ATTEMPT-ID-DUPLICATE'])]; no view
+R6-x2 the same history after JSON round trip: original partial score None; refused [('a1', ['ATTEMPT-ID-DUPLICATE']), ('a1', ['ATTEMPT-ID-DUPLICATE'])]; no view
+R6-x3 [r, r, r] shared: original partial score None; refused [('a1', ['ATTEMPT-ID-DUPLICATE']), ('a1', ['ATTEMPT-ID-DUPLICATE']), ('a1', ['ATTEMPT-ID-DUPLICATE'])]; no view
+D-R3-1 Repair 3 primary of a case:execution item mismatched in an engine-defect case: not-evaluated
+D-R3-1 Repair 3 primary of a case:compile item matched in an engine-defect case: not-evaluated

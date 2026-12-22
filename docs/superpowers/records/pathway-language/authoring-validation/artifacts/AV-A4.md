@@ -1413,3 +1413,361 @@ Run as prerequisites by `check-a4-r2.py`, and separately:
 | Fresh clone at the submission | see the submission commit body |
 
 Not run: Node 22 and 24 (not installed); any package test suite (no code changed).
+
+## Repair 3
+
+Date: 2026-12-22. Review: independent re-review 2 (commit `0d1a57af`, changes-requested) of Repair 2 submission `8ad6ef33`. Its four blocking findings:
+- **R3:** an unevaluated retry uses up the recovery slot.
+- **R4:** conflicting evaluated results can still claim a perfect score.
+- **R5:** missing or malformed attempt evidence passes validation or crashes the checker.
+- **R6:** duplicate detection depends on in-memory object identity.
+
+The review also made a determination, **J-R2-1**: contradictory evaluated observations from identical execution inputs are evidence of an engine defect, and the affected retry assessment withholds its claimed score.
+
+Executor: AV-A4 Repair 3 execution agent (a Claude Code subagent session). It is not the reviewer.
+
+| Commit | SHA |
+|---|---|
+| Pre-claim head (= the review commit) | `0d1a57af9d1749a81a34e238f359ee6e66b8e8a6` |
+| Claim (TRACKER `changes-requested → in-progress`) | `be25f798c34dac31fcc6f0edec06f771cf5b687d` |
+| Expectations, committed before `account3.py` or `check-a4-r3.py` existed: `repair-3/expectations.md`, `expected.json`, `write-expected.py`, `world.py`, `oracle.py`, `repro/` (before outputs) | `0e285042af6fa68b93929ea3336c2ab17cf482c3` |
+| Candidate: `account3.py`, `check-a4-r3.py`, `repro/after-repro.py` and `after.txt`, `runs/`, this section | the commit that adds this section (SHA in the submission commit body and TRACKER history) |
+| Submission: TRACKER `in-progress → in-review` and the fresh-clone result in §T17 | the commit after the candidate |
+
+Everything above `## Repair 3` stays as written, including Repair 1, Repair 2 and their checkers. Where this section changes a rule, this section governs; §T12 lists what it supersedes. The owner decisions are applied exactly as recorded in § Repair 1 R5 and are not widened:
+- **Q1:** a prediction revised before authoring is a category B revision.
+- **Q2:** an external failure leaves items not evaluated and attributed to no one. Documented retries are kept in a separate view and never improve the original.
+
+J-R2-1 is applied as determined. D-AV-08 stays `proposed`. No owner decision is raised by this repair (§T15).
+
+This is a specification and reference-verification repair. No executor, comparator, submission pipeline, report step or UI is implemented. `repair-3/account3.py` is a reference implementation of the retry accounting. `repair-3/check-a4-r3.py` is the **normative Repair 3 verification suite**. `check-a4.py`, `repair-1/check-a4-r1.py` and `repair-2/check-a4-r2.py` are unedited and still reproduce their historical results.
+
+### T0. The recovery rules in plain words
+
+The rules below are for a reader who has not seen the implementation.
+
+1. **The original run is fixed.** The first comparison against the locked predictions is the original assessment. Nothing that happens later changes it: not its items, not its denominator, not its score. Items the original could not evaluate because of a system problem (engine defect, host limit, interrupted run) are "not evaluated". They are nobody's fault, and while any exist the original has no score.
+2. **A retry is a separate attempt.** It must re-run the *identical* execution inputs and be compared against the *same* binding, locked predictions, track and policy. Its attempt record must be complete and well formed, and it carries its own identifier, its place in the append order and a link to the original. Anything else is refused. The refusal is kept with its reasons and counts for nothing.
+3. **Only a genuine evaluation can fill a gap.** A retry fills an item only if it actually evaluated that item: the item's case finished and was compared, with no refusal, invalidity, incompatibility or system failure. A retry that failed, was refused, or was invalid for the item supplies nothing for that item. It does not use up the item's chance of recovery, and it never appears as a contradiction. A later genuine evaluation can still fill the item.
+4. **The first genuine evaluation counts.** If several retries genuinely evaluate the same item, the earliest one in append order is credited, whether it is favourable or not. The latest, best or most frequent result is never chosen instead.
+5. **Disagreement means the engine is not deterministic, and the retry score is withheld.** Identical inputs must give identical results. Suppose a later genuine evaluation differs from the credited one in any compared detail: status, case class, value, reason, cause list, disposition, need, or a field outside the prediction's scope. That is a conflict, and it is evidence of an engine defect. The same holds when a retry differs from an item the original itself evaluated: that is an inconsistency. When either exists, the retry view keeps all its evidence (the first credited result, every disagreeing observation, the attempts, the reports and the differing fields) and shows its counts only as diagnostics. It claims **no score**.
+6. **Malformed evidence is refused, never interpreted.** Missing or malformed identifiers, sequence numbers, links, fingerprints or report contents are refused with a precise reason and location. If the original itself is malformed, there is no assessment at all (`ORIGINAL-INVALID`), not a guess. Nothing in the input can crash the accounting.
+7. **Two copies of the same record are the same record.** Duplicates and conflicts are decided from the records' content, never from how they happen to be held in memory. Copying, sharing or re-reading a history gives the same answer.
+
+### T1. Reproductions of R3–R6, before and after
+
+Python 3.12.3 and Node v20.20.0. The scripts and outputs are in `AV-A4/repair-3/repro/`. Run them from the pack folder:
+- `reviewer-repro.py` is re-review 2's block, verbatim, run against unmodified Repair 2. Its output is `reviewer-before.txt` and is identical to the review's.
+- `extra-repro.py` gives `extra-repro-before.txt`.
+- `after-repro.py` builds the **same inputs** with the same Repair 2 helpers and runs them through `account3.py`. Its output is `after.txt`.
+
+| Finding | Input | Before (Repair 2) | After (Repair 3) |
+|---|---|---|---|
+| R3 | ID-10b then a valid retry `final` | `4/8`, contributing `a1`, the item `invalid` | complete `8/8`; `final` supplies all four `missing` items; `a1` admitted with 0 eligible observations, visible in `attempts`; original unchanged (partial, no score) |
+| R3 | ID-01 then `final` | the same | the same as ID-10b |
+| R3 | configuration refusal then `final` (R3-x1) | `4/8`, and `final`'s genuine results listed as 4 conflicts | `8/8` from `final`; no conflict |
+| R3 | ID-01 alone (R3-x2) | 4 inconsistencies invented from unevaluated items | nothing recovered; partial, no score; no inconsistency |
+| R4 | R2-05 (later retry disagrees on a recovered item) | complete `8/8`, claimed true, 1 conflict | conflict `missing/f.demo` (`#status`, `/status/causes`); score `null`, withheld `EVALUATED-RESULT-CONFLICT`, claimed false, diagnostic `8/8` |
+| R4 | R2-06 (retry disagrees with an originally evaluated item) | complete `8/8`, claimed true | inconsistent `established/f.demo`; score `null`, withheld `ORIGINAL-RESULT-INCONSISTENT` |
+| R4 | two mismatches with different values (R4-x1) | `7/8` claimed | conflict (`/status/causes`); score `null`; diagnostic `7/8` |
+| R5 | original without `actualResults` on both sides | `8/8` | `ORIGINAL-INVALID` (`/actualResults: missing`, `/report/inputs/actualResults: missing`) |
+| R5 | empty scheme and digest on both sides | `8/8` | refused `ATTEMPT-RECORD-INVALID`, `RETRY-REPORT-INVALID`; no view |
+| R5 | `retryOf` `{}` / `[]`; report `"bad"` / `[]` | TypeError / AttributeError | refused `ATTEMPT-RECORD-INVALID` / `RETRY-REPORT-INVALID` |
+| R5 | original without binding / policy | original accepted, retry refused | `ORIGINAL-INVALID` |
+| R5 | item status `bogus` | KeyError | refused `RETRY-REPORT-INVALID` |
+| R5 | case reasons a string; matched items without field evidence; whitespace `attemptId`; execution fingerprint with the binding scheme; case without `caseId` | accepted / 8/8 + invented inconsistencies / admitted / `INPUTS-DIFFER` only / (not run before) | each refused (`RETRY-REPORT-INVALID`, `ATTEMPT-RECORD-INVALID`) |
+| R6 | `[r, r]` (one object twice) | `8/8`, contributing `a1` | both occurrences `ATTEMPT-ID-DUPLICATE`; no view |
+| R6 | `[r, deepcopy(r)]`, JSON round trip, `[r, r, r]` | refused / refused / `8/8` | identical to `[r, r]` (three occurrences for `[r, r, r]`) |
+| D-R3-1 | `case:execution` mismatched in an engine-defect case; `case:compile` matched in one | `mismatch` (author); `match` | `not-evaluated` (external), both |
+
+The permanent regressions are R3-01 … R3-15, R4-01 … R4-15 (with R4-13b, R4-NORM), R5-01 … R5-32, R6-01 … R6-12, D1-01, PRED-01, Z-01, Z-02 and K-01, in `expected.json` (§T6).
+
+### T2. Observation eligibility (R3)
+
+The full table, with all ten columns for the twenty situations, is `repair-3/expectations.md` §3. It was committed before the implementation and is normative here. The rule:
+
+> An attempt's report supplies an **eligible observation** of a baseline item only when three conditions all hold. (a) The attempt is the original or an admitted retry. (b) The item's case carries no reason of rank 1–4, including submission-only reasons of rank 1–2. (c) The item status is `matched`, `mismatched`, `missing-output`, `missing-target` or `unsupported`, with the field evidence of §T4. A status name alone never decides eligibility.
+
+| Situation | Item status | Eligible (recovery and conflict) | Primary | Attribution |
+|---|---|---|---|---|
+| matched / mismatched / missing output in an evaluated case | matched / mismatched / missing-output | yes | match / mismatch / missing-output | none / author / author |
+| missing target; unsupported | missing-target; unsupported | yes (binding-determined; never not-evaluated in the original) | missing-target; unsupported | author; capability |
+| expected compilation refusal (case `not-compiled`, compile item matched, no rank 1–4 reason) | matched (case:compile), missing-output | yes | by status | by status |
+| preview with authoring holes (`AUTHORING-INCOMPLETE`, rank 6) | matched / mismatched | yes | by status | by status |
+| not evaluated (engine defect, host limit, interrupted, engine refusal) | not-evaluated / not-compared, **and any item of that case** | no | not-evaluated | external |
+| not compared, invalid case, invalid submission, configuration refusal or error, unexpected compilation refusal | not-evaluated / not-compared | no | invalid | author |
+| incompatible binding, stale program, case or configuration | not-compared | no | incompatible | process |
+| partial execution | per case, by the rows above | per case | per case | per case |
+
+**Primary amendment (D-R3-1).** An item whose case has a rank-4 reason and no rank 1–3 reason is `not-evaluated`/`external` whatever its status. The exceptions are `unsupported` and `missing-target`, which are binding-determined. Repair 1 R5 gave a case-level `case:execution` item mismatched in an engine-defect case `mismatch`/`author`, and a matched `case:compile` item `match`. That attributes an engine defect to the author, against Q2. This is the only primary that changes: PRIMARY-AUDIT compares Repair 3 with Repair 1 over the 340 items of 43 valid evidence reports, and exactly one item differs (R-03c `missing/case:execution`). **J-R3-1, for the reviewer:** this is applied as a reading of Q2 at case granularity. The alternative is item-level treatment of case-level items, which would keep Repair 1's rows 7–10.
+
+**Recovery.** An item that was externally not evaluated in the original is supplied by the first admitted retry, by `sequence`, that holds an eligible observation of it. An admitted retry without one stays visible in `admitted` and in `attempts` (`supplied 0`, with its eligible count and its ineligibility reasons). It never occupies the slot.
+
+### T3. Equivalence, conflicts and score withholding (R4, J-R2-1)
+
+**Equivalent observations.** Two observations of one item are equivalent iff three things are equal: the item `status`, the case `class`, and every field `{path, class, reason, expected, actual}` keyed by `path`.
+- The only accepted normalizations are list order (fields, items, cases, reasons) and the six members declared as sets in §7.1 (`causes`, `holes`, `unresolvedComponents`, `qualifications`, `codes`, `unresolvedBindings`), which are compared as multisets.
+- There is no string, case, Unicode or number normalization.
+- Primary category, case verdict and labels never decide equivalence.
+- Different truth values, dispositions, Recommendation reasons, unresolved components, evidence causes, Need outcomes, and out-of-scope field values are all differences (R4-06, R4-07, R4-08, Z-02). `differences` lists `#status`, `#class` and each differing field path.
+
+| # | Situation | Effect |
+|---|---|---|
+| 1 | first genuine recovery after an external failure | credited; not a conflict (R3-03 … R3-06, R4-04, R4-05) |
+| 2 | consistent repeat | nothing recorded (R4-03, R4-12, R4-NORM, R3-13) |
+| 3 | conflict with an originally evaluated item | `inconsistent`; original kept; withheld `ORIGINAL-RESULT-INCONSISTENT` (R4-02, R4-10) |
+| 4 | conflict with a recovered item | `conflicts`; first credited kept; withheld `EVALUATED-RESULT-CONFLICT` (R4-01, R4-06 … R4-09, R4-13b, R4-14, R4-15, R3-14) |
+| 5 | further external failure | not an observation; nothing recorded (R3-12, R4-12) |
+| 6 | inadmissible attempt | refused; never observed; never a conflict (R4-11, R5 follow-ups) |
+| 7 | input revision (a genuinely different evaluation) | refused by identity (`RETRY-INPUTS-DIFFER`, `RETRY-BASELINE-DIFFERS`, `RETRY-BINDING-DIFFERS`); not a conflict (PRED-01, R4-15 w4) |
+
+**Withholding.** A view with any conflict or inconsistency is reported as follows:
+- `score` is `null` and `claimed` is `false`.
+- `withheld` names the applicable codes, and `engineDefectEvidence` is `true`.
+- `numerator`, `counts` and `diagnosticScore` (the arithmetic `n/d` when complete) stay visible, labelled diagnostic.
+- The denominator is fixed.
+
+The original measure is never withheld or changed. A later agreeing observation does not lift a conflict (R4-09). Diagnostic counts are never a claimable score.
+
+### T4. Attempt validation and required identity (R5)
+
+The structural boundary is applied identically to the original and to every retry, before admission, observation collection or scoring. Its full text is `repair-3/expectations.md` §2.2–2.4:
+- **Envelope.** Closed members. `attemptId` matches the AV-A3 targetId pattern (≤ 128). `sequence` is a non-negative JSON integer (not `true`, not `2.0`). `retryOf` is `null` only for the original and otherwise an identifier (`null` → `RETRY-LINK-MISSING`). `label` is an optional string and is never read.
+- **Fingerprints.** Exactly `{scheme, sha256}`, with a 64-character lower-case hex digest and a scheme supported for that role. They are validated before any comparison, so two absent or malformed fingerprints are never compared.
+- **Report.** Closed members at every level. Supported format and policy. Known track, statuses, kinds, scopes, classes and reason codes. Distinct case and target identifiers. Verdicts and submission counts consistent with the reasons. Status and field evidence consistent (an unevaluated item has no fields and a rank 1–4 reason; a matched item has a matched field whose expected equals actual; and so on). No non-integer numbers in field values. Every baseline key exactly once, and nothing else.
+- **The original.** It must pass the same checks with `retryOf` `null`, track `original`, predictions exactly the locked baseline, and declared fingerprints equal to its report's. Otherwise the outcome is `ORIGINAL-INVALID`, with record-rooted JSON-pointer diagnostics and no measure. An invalid baseline, invalid keys or a non-array retry list gives `ACCOUNTING-INPUT-INVALID`.
+- **Retry admission.** Every reason is kept. Structural codes come first (`ATTEMPT-RECORD-INVALID`, `ATTEMPT-SEQUENCE-INVALID`, `ATTEMPT-REPORT-MISSING`, `RETRY-REPORT-INVALID`). They are followed by integrity, link, permission and identity codes (`ATTEMPT-REPORT-CONTRADICTS`, `RETRY-INPUTS-DIFFER`, `-POLICY-`, `-TRACK-`, `-BINDING-`, `-BASELINE-`, `-MAPPING-DIFFERS`). Identity codes are evaluated only on validated values.
+- **No exception.** No JSON-compatible input raises. NO-EXCEPTION holds over every call of the clean run (34 562 calls).
+- **Trusted-input boundary.** A report that passes these checks is trusted to have been produced by the comparator from the inputs it names. Authentication, signing, persistence, and proof against a deliberately forged but internally consistent report are out of scope.
+
+### T5. Duplicates and sequence consistency (R6)
+
+Admission works over record **positions**, never object references:
+- **ID groups.** Another occurrence (a different position, the original included) has the same valid `attemptId`. If every occurrence is identical after removing `label`, the code is `ATTEMPT-ID-DUPLICATE`; otherwise it is `ATTEMPT-ID-CONFLICT`. Every such retry occurrence is refused. The original is never refused.
+- **Sequence.** `ATTEMPT-SEQUENCE-DUPLICATE` applies when another retry occurrence with a different identifier has the same valid sequence, which must be greater than the original's.
+- **Ordering.** Admitted retries are ordered by `sequence`. Refused records are ordered by sequence, then canonical identifier, reasons and record.
+- **Keys.** Internally keys are `(caseId, targetId)` pairs. The display key `caseId/targetId` is unambiguous because both identifiers are validated against patterns without `/`.
+- **Audit.** AUDIT-IDENTITY parses `account3.py`. It finds no `is`/`is not` comparison except with `None`, booleans or a type, and no `id()`, outside the inert `if FAULT == …` fault-switch branches. Those branches are excluded because F21 must contain the identity comparison it injects. Input records are never mutated (NOMUTATE). No dictionary indexed by identifier overwrites an occurrence: F22 injects exactly that and is detected.
+- **Equivalence.** R6-01 … R6-04 (shared, independently built, deep copy, JSON round trip) give one identical full output (R6-EQUIV). INV-04 and INV-05 extend this to 1 154 histories.
+
+### T6. Hand-authored cases and regression results
+
+`python3 -B artifacts/AV-A4/repair-3/check-a4-r3.py` runs every check against `expected.json` (81 named cases, typed by hand before the implementation existed). On the submitted files all 110 checks hold, on the first and on the final clean run. Case expectations are in `repair-3/expectations.md` §7; observed equal for all 81:
+- **R3-01 … R3-15:** recovery only from genuine observations; failures, refusals, invalid and incompatible items never occupy the slot.
+- **R4-01 … R4-15, R4-13b, R4-NORM:** the seven situations of §T3.
+- **R5-01 … R5-32:** the original controlled outcomes, each malformed retry refused with its codes and followed by a valid recovery, and malformed-only histories with no view.
+- **R6-01 … R6-12:** duplicates and conflicts by content.
+- **Audit additions:** D1-01, PRED-01, Z-01/Z-02 (`false`, `0`, `""`, `[]`), K-01 (keys that collide under concatenation).
+
+**Repair 2 regressions (R2-REG).** Repair 2's 50 cases were run through Repair 3 and compared with Repair 2's own `expected.json`. 43 are unchanged. The 7 intentional differences were predicted in the expectations commit:
+- R1-06: `RETRY-REPORT-INVALID` instead of `RETRY-POLICY-DIFFERS`, because an unsupported policy is structural.
+- R1-11c: the controlled outcome `ORIGINAL-INVALID` instead of a raised error.
+- R2-05, R2-05r, R2-06, R2-15 and W: the view's score is `null`, withheld (J-R2-1). The counts are unchanged.
+
+**Original, Repair 1 and Repair 2 regressions.** These run as prerequisites, unchanged:
+
+| Command | Result |
+|---|---|
+| `build-examples.py --check` | exit 0, files equal |
+| `check-a4.py` | `check-a4: 11/11 as predicted` |
+| `repair-1/build-r1.py --check` | exit 0 |
+| `repair-1/check-a4-r1.py` | `check-a4-r1: 76/76 as predicted (61/61 checks, 12/12 faults, 3/3 prerequisites)` |
+| `repair-2/build-r2.py --check`, `repair-2/write-expected.py --check` | exit 0, equal |
+| `repair-2/check-a4-r2.py` | `check-a4-r2: 85/85 as predicted (60/60 checks, 18/18 faults, 6/6 prerequisites, clean rerun 1/1)` (historical Repair 2 behaviour, unchanged) |
+| `repair-3/write-expected.py --check` | `expected.json equal` |
+
+Further checks of the evidence itself:
+- **REAL-VALID.** 45 evidence reports were checked. All are structurally valid except the two constructed to be invalid (`R-01-nobinding`, `R-01-policy`).
+- **PRIMARY-AUDIT.** One difference from Repair 1 over 340 items (§T2).
+- **REPORTS3.** The comparator's verdicts for the eight new comparator-made reports are as predicted.
+
+### T7. Systematic audit and generated-history counts
+
+The four kinds of evidence are kept separate:
+- **Hand-authored:** 81 named cases, plus 50 Repair 2 cases.
+- **Generated:** the matrix and the malformed catalogue, checked against the oracle and the code table.
+- **Metamorphic:** INV-01 … INV-18.
+- **Faults:** §T10.
+
+The oracle (`oracle.py`) and generator (`world.py`) were committed with the expectations and never import `account3.py`.
+
+| Generated set | Count | Composition |
+|---|---|---|
+| Matrix histories (world M) | 14 964 | 4 original states × (1 + 15 + 225 + 3 375) histories of 0–3 retries = 14 464 exhaustive, plus 500 distinct seeded four-retry histories (`random.Random(20261222)`). By length: 4 / 60 / 900 / 13 500 / 500 |
+| — oracle outcomes | 11 208 `ASSESSED`, 3 756 `ORIGINAL-INVALID` | the assessed ones: 5 303 no view, 4 428 with a claimable score, 1 121 withheld for inconsistency, 356 withheld for conflict |
+| — MATRIX check | 14 964 / 14 964 equal to the oracle | |
+| Fault subset | 964 | every history of ≤ 2 retries |
+| Malformed catalogue | 576 entries | 55 record-rooted pointers × applicable variants |
+| — MALFORMED-RETRY | 565 histories | 6 entries leave the value unchanged and 5 are structurally valid (label absent, empty or whitespace; field reason empty or whitespace), so both groups are excluded; each refused exactly as `oracle.retry_codes`, with a located diagnostic, then a valid retry recovers `4/4` |
+| — MALFORMED-ORIGINAL | 563 histories | 6 unchanged; 7 valid for an original (the five above, plus `sequence` 1 and another binding fingerprint); each `ORIGINAL-INVALID` with a located diagnostic |
+| — INV-18 | 565 | each malformed retry alone produces no view |
+| Invariance population | 1 154 histories | 71 named `ASSESSED` cases, 723 matrix histories of ≤ 2 retries, 360 four-retry histories (originals not `IV`). INV-07 applies to 406 (views with a contributor), INV-08 to 362 (no conflict yet), INV-12/13 to 571 (with a view) |
+| Implementation calls in one clean run | 34 562 | NOMUTATE 0 mutated; NO-EXCEPTION 0 raised |
+
+The shapes covered are: original only; one to four retries; recovery of different items by different retries (VP1/VP2); mixed valid and invalid; several conflicts; duplicate and conflicting records; permuted order; and different memory representations. Exclusions are listed in §T14.
+
+### T8. Additional defects discovered during the audit
+
+The audit found these defects in the Repair 2 reference, beyond R3–R6. Each is reproduced in `repro/` and fixed here:
+- **D-R3-1.** Repair 1's precedence gives case-level items in a rank-4 case `mismatch`/`author` or `match`, which attributes an engine defect to the author. Fixed in §T2 (D1-01, F31, PRIMARY-AUDIT).
+- **D-R3-2.** Repair 2 keyed items by the concatenated string `caseId/targetId` without validating identifiers, so a `/` in an identifier could collide two keys. Repair 3 uses pair keys and validated identifiers (K-01, INV-17, F32).
+- **D-R3-3.** Repair 2 invented inconsistencies from items the retry never evaluated (ID-01 alone: 4 entries; matched items without field evidence: 4 entries). Repair 3 compares only eligible observations.
+- **D-R3-4.** An unknown item status raised `KeyError`. Repair 3 refuses it (R5-16).
+- **D-R3-5.** Case reasons given as a string were iterated character by character and accepted. Repair 3 refuses them (R5-20).
+- **D-R3-6.** An original without binding or policy was accepted, and the *retry* was refused instead. Repair 3 gives `ORIGINAL-INVALID` (R5-03, R5-04).
+- **D-R3-7.** Matched items with no field evidence, or a matched field whose actual differs from its expected value, were accepted. Repair 3 refuses them (R5-17, R5-31).
+- **D-R3-8.** A wrong-role scheme (an execution fingerprint with the binding scheme) and a whitespace `attemptId` were accepted. Repair 3 refuses both (R5-19, R5-21).
+- **D-R3-9.** `label` took part in the duplicate comparison, contradicting Repair 2's own rule that labels are never read. Two records differing only in label became a CONFLICT. Repair 3 classifies them as DUPLICATE (R6-10, F33).
+- **D-R3-10.** Matched items inside an engine-defect case passed. Repair 3 refuses an observed item in a case that was not evaluated (R5-32).
+
+Defects found in Repair 3's own first draft by its own checks, before submission:
+- **First draft, enumeration crash.** Enumeration membership tests on a list or object value raised `TypeError` (unhashable). MALFORMED-RETRY and MALFORMED-ORIGINAL found this on their first trial. Fixed by a membership helper that never hashes a non-string.
+- **First draft, diagnostic location.** Cross-member inconsistencies (cases versus submission counts; a class versus its items; a missing baseline item) were reported at only one of the two locations. The located-diagnostic rule found this. Both locations are now reported.
+
+### T9. Invariance results
+
+All 18 hold on the clean run, over the populations of §T7:
+
+| Check | Result |
+|---|---|
+| INV-01 permutations (all for ≤ 3 retries, 6 seeded for 4+) | 1 154 / 1 154 identical full output |
+| INV-02 reversed reason lists; INV-03 reversed case, item and field lists | 1 154 identical projection, each |
+| INV-04 deep copies and maximally shared subtrees; INV-05 JSON round trip | 1 154 identical full output, each |
+| INV-06 a fresh malformed retry adds exactly one refused entry; one reusing an admitted ID refuses both | 1 154 |
+| INV-07 a copy of a contributing supplier changes no credit and adds no conflict | 406 |
+| INV-08 a differing observation of a recovered item adds exactly that conflict, keeps every supplier and withholds the score | 362 |
+| INV-09 an inserted external failure changes no supplier, conflict or measure | 1 154 |
+| INV-10 a changed-prediction attempt is refused and changes nothing else | 1 154 |
+| INV-11 the original measure is independent of the history | 1 154 |
+| INV-12 every supplier is the lowest-sequence admitted retry with an eligible observation (re-derived by the checker); INV-13 nothing refused is named | 571 each |
+| INV-14 items = baseline keys once, counts sum to the denominator; INV-15 repeated processing identical | 1 154 each |
+| INV-16 `false`, `0`, `""`, `[]` survive; INV-17 colliding keys stay distinct; INV-18 malformed-only histories give no view | as stated |
+
+### T10. Faults: planned versus observed
+
+Every fault and its intended failing checks were committed in the expectations (§8) before `account3.py` existed. A fault counts as **detected as predicted** only when four things hold:
+- it hit;
+- every intended check failed;
+- none failed by an uncaught exception (except F19 and F20, which had to fail by `TypeError` and `AttributeError` respectively, and did);
+- the clean run passed before and after.
+
+Each fault runs in its own process over the named cases, R2-REG, the 964-history subset, both catalogues and every invariance check. Extra failing checks are counted, not held against a fault.
+
+| Fault | Hits | Intended failing checks | Observed | Extra failing |
+|---|---|---|---|---|
+| F01 `primary != not-evaluated` is the sole recovery test | 981 | R3-01, R3-03, R3-04, R3-05, MATRIX | detected as predicted | 23 |
+| F02 an invalid-submission (rank 1/3) item is a genuine observation | 569 | R3-01, R3-03, R3-05, MATRIX | detected as predicted | 23 |
+| F03 an incompatible (rank 2) item is a genuine observation | 2048 | R3-15, MATRIX | detected as predicted | 15 |
+| F04 the first admitted retry fills each slot whether or not it observed the item | 605 | R3-04, R3-06, MATRIX | detected as predicted | 29 |
+| F05 an expected compilation failure (non-evaluated class) is not a genuine observation | 13 | R3-10 | detected as predicted | 1 |
+| F06 a later favourable (match) result replaces the first eligible result | 77 | R4-13b, MATRIX | detected as predicted | 4 |
+| F07 the view is scored despite a conflict | 569 | R4-01, R4-06, R4-07, R4-08, R4-15, R3-14, MATRIX, INV-08 | detected as predicted | 8 |
+| F08 the view is scored despite an original-result inconsistency | 824 | R4-02, MATRIX | detected as predicted | 2 |
+| F09 conflicts compare primary categories only | 120 | R4-06, R4-07, R4-08, MATRIX | detected as predicted | 1 |
+| F10 conflicts ignore field values (status, class and paths only) | 135 | R4-06, R4-07, R4-08, MATRIX | detected as predicted | 1 |
+| F11 conflicting observations are discarded from the evidence (withholding kept) | 591 | R4-01, R4-15, MATRIX | detected as predicted | 13 |
+| F12 an externally unevaluated later observation counts as a contradictory evaluation | 982 | R3-12, R4-12, MATRIX | detected as predicted | 5 |
+| F13 two absent fingerprints are accepted as equal (absence not flagged when both sides lack it) | 2 | R5-01, R5-02 | detected as predicted | 0 |
+| F14 an empty fingerprint (empty scheme and digest) is accepted | 72 | R5-06, R5-24, MALFORMED-RETRY | NOT as predicted: R5-06, R5-24 failed; MALFORMED-RETRY passed (D-R3-P1) | 1 |
+| F15 an unsupported or wrong-role scheme is accepted | 86 | MALFORMED-RETRY, MALFORMED-ORIGINAL | detected as predicted | 1 |
+| F16 a malformed digest is accepted | 71 | R5-22, MALFORMED-RETRY, MALFORMED-ORIGINAL | detected as predicted | 1 |
+| F17 original-report validation skipped (only the declared identity and baseline checks of Repair 2 kept) | 767 | R5-03, R5-04, R5-05, MALFORMED-ORIGINAL | NOT as predicted: R5-03, R5-04, MALFORMED-ORIGINAL failed; R5-05 passed (D-R3-P2) | 0 |
+| F18 retry-report validation skipped (only identity presence and coverage of Repair 2 kept) | 899 | R5-11, R5-16, MALFORMED-RETRY | NOT as predicted: R5-16, MALFORMED-RETRY failed; R5-11 passed (D-R3-P3) | 25 |
+| F19 a malformed `retryOf` reaches a set lookup | 17 | R5-07, R5-08, NO-EXCEPTION | detected as predicted | 19 |
+| F20 a non-object report reaches `.get` | 10 | R5-09, NO-EXCEPTION | detected as predicted | 20 |
+| F21 duplicate scans skip occurrences by object identity (`is not`) | 195 | R6-01, R6-05, R6-EQUIV, INV-04 | detected as predicted | 6 |
+| F22 records are indexed in a dict by attemptId; earlier same-ID occurrences are silently overwritten | 840 | R6-06, R6-07 | detected as predicted | 25 |
+| F23 two attempts with the same sequence are accepted | 1204 | R6-08, MATRIX | detected as predicted | 2 |
+| F24 input order instead of sequence decides recovery | 203 | R4-13, R6-12, INV-01 | NOT as predicted: R4-13, INV-01 failed; R6-12 passed (D-R3-P4) | 1 |
+| F25 a recovered item omits its supplying attempt | 12660 | R3-04, INV-12 | detected as predicted | 59 |
+| F26 the original measure is replaced by the view's after a retry | 4661 | R3-04, INV-11, MATRIX | detected as predicted | 56 |
+| F27 a retry with altered prediction identity is admitted (baseline check off) | 843 | PRED-01, INV-10, R2-REG | detected as predicted | 3 |
+| F28 a recovered item is counted twice | 13359 | R3-04, INV-14, MATRIX | detected as predicted | 57 |
+| F29 validation changes a caller-owned input (sorts a report's cases in place and drops `label`) | 39939 | NOMUTATE | detected as predicted | 4 |
+| F30 an invalid original still produces measures (validation failures ignored) | 802 | R5-01, MALFORMED-ORIGINAL | detected as predicted | 6 |
+| F31 D-R3-1 reverted: Repair 1 precedence for items of a rank-4 case | 18 | D1-01, PRIMARY-AUDIT | detected as predicted | 0 |
+| F32 internal keys are `caseId + "." + targetId` | 364426 | K-01, INV-17 | detected as predicted | 2 |
+| F33 `label` takes part in the duplicate/conflict classification | 52 | R6-10 | detected as predicted | 0 |
+
+**Result: 29/33 faults exactly as predicted.** The other 4 are prediction errors. Each of those faults is still detected by its other intended checks. No prediction, check or criterion was edited after observation:
+- **D-R3-P1 (F14).** F14 accepts a fingerprint whose scheme *and* digest are both empty, as described. The catalogue mutates one member at a time and has no variant that empties both, so MALFORMED-RETRY cannot see it. R5-06 and R5-24 detect it.
+- **D-R3-P2 (F17).** Repair 2's original checks, which F17 keeps, already compare `inputs.predictions` with the baseline, so an original without predictions (R5-05) is still refused under F17. R5-03, R5-04 and MALFORMED-ORIGINAL detect F17.
+- **D-R3-P3 (F18).** Repair 2's coverage check, which F18 keeps, already refuses `cases: {}` (R5-11): no baseline item is found. R5-16 and MALFORMED-RETRY detect F18.
+- **D-R3-P4 (F24).** R6-12 has only one admitted retry; the two `a1` records are refused as conflicting. Input order therefore cannot matter there. R4-13 and INV-01 detect F24.
+
+**Tool corrections during development.** The first complete run (`runs/run-1.txt`) passed 110/110 checks and 25/33 faults. Eight fault lines failed there. Four of them are the prediction errors above. The other four were defects in the fault switches or the checker, corrected before the final run:
+- F32's switch counted no hits.
+- F06's switch indexed the wrong key.
+- F13, F17 and F30 let an unvalidated original through but then crashed downstream instead of producing the faulty score. The switches now read such reports leniently, so the defect shows as a wrong outcome rather than an exception. F18 was given the same treatment.
+- The checker's INV-08 and INV-12 raised `StopIteration` when a supplier was missing (F25). They now report the missing supplier.
+
+F14's switch was briefly broadened during development and then returned to its committed description before the final run. No check or prediction changed. The clean results were identical before and after these corrections.
+
+### T11. The worked example (Repair 2 §S4) under Repair 3
+
+The inputs are unchanged: synthetic, fictional, three visits, 12 items (case R4-15 = Repair 2 W).
+- **Original assessment (w0): no score.** 3 match, 1 mismatch (visit-1 `f.demo`, author), 8 not evaluated (external). This is unchanged from Repair 2.
+- **Retry view: score withheld.** Supply and admission are as before: w1 supplies visit-2 and w2 supplies visit-3; w3 is admitted but supplies nothing; w4 is refused (`RETRY-BASELINE-DIFFERS`, `RETRY-BINDING-DIFFERS`). The difference is w3: it genuinely evaluated visit-2 `f.demo` and disagrees with w1's credited observation (`#status`, `/status/causes`). Under J-R2-1 that is engine-defect evidence. The view reports `score: null`, `claimed: false`, `withheld: [EVALUATED-RESULT-CONFLICT]`, with the diagnostic count **10/12** (10 match, 2 mismatch) kept visible.
+- **10/12 is no longer a claimed result.** Repair 2 reported it as one. It is now historical and diagnostic only.
+
+### T12. Superseded passages
+
+| Passage | Superseded by |
+|---|---|
+| § R5 precedence rows 7–10, for items of a case with a rank-4 reason | §T2 D-R3-1 (all such items `not-evaluated`/`external`, except `unsupported` and `missing-target`) |
+| § S3 "first eligible recovery": eligibility read from the primary outcome (`has_result`) | §T2: a genuine evaluated observation only |
+| § S3 / § S10 J-R2-1: conflicts and inconsistencies listed but the view still scored | §T3: the view's score is withheld; diagnostic counts only |
+| § S2 admission: absent values compared as equal; record shape checks only | §T4: structural validation of envelope, fingerprints and report before any comparison; `ORIGINAL-INVALID` / `ACCOUNTING-INPUT-INVALID` as controlled outcomes |
+| § S2 duplicate scan over object references (`x is not r`); `label` part of the duplicate comparison | §T5: positions; `label` excluded |
+| § S2 R1-06: policy `/2` refused `RETRY-POLICY-DIFFERS` | §T4: an unsupported policy is structural (`RETRY-REPORT-INVALID`) |
+| `repair-2/check-a4-r2.py` `account()` | `repair-3/account3.py` `account()` (the Repair 2 function is kept as evidence) |
+| § S10 downstream bullets for AV-B7 and AV-B9 | §T16 |
+
+### T13. SPEC §6.10 amendment: additional wording (not applied; routed)
+
+Repair 1 R6's proposed amendment is preserved exactly, and Repair 2 §S10's suggested narrowing is kept as history. For the same separate planning procedure, Repair 3 proposes replacing the amendment's retry sentence with the following:
+
+> "A documented retry may be recorded as a separate attempt when its execution inputs are identical to the original execution (same `ppl-av-execution/1` identity) and its comparison report was produced against the original binding, locked baseline, track and comparison policy. It fills, in a separate view, only the items the original left not evaluated because of an external failure, and only from a genuine evaluated observation: an attempt whose item was refused, invalid, incompatible or not evaluated supplies nothing and does not prevent a later attempt from supplying it. The first genuine observation by append order is credited. Under §6.9 a different evaluated observation of the same item from identical inputs is evidence of an engine defect: every such observation is preserved, the first credited one and the original record are kept, and the retry view's score is withheld while the conflict stands. The retry view never changes the original record and never counts as the original result."
+
+This wording covers five points: original execution identity, original comparison identity, recovery from genuine observations only, conflict handling, and score withholding where determinism is compromised. SPEC.md is not edited.
+
+### T14. Remaining limitations
+
+- **Trusted reports.** A structurally valid report is trusted to come from the comparator over the inputs it names. A forged but internally consistent report, authentication, signing and persistence are out of scope (§T4).
+- **Bounded matrix.** The systematic matrix is bounded. It covers every history of 0–3 retries over 15 retry states and 4 original states, plus 500 sampled four-retry histories, in one synthetic two-case world. Longer histories are not enumerated, because every rule is local to pairs of records. The malformed catalogue mutates one member at a time, at the first case, item and field; combined defects are covered only by the named cases.
+- **Oracle scope.** The independent oracle decides matrix outcomes from abstract symbols. The equivalence rule of §T3 is therefore exercised by named cases (R4-06, R4-07, R4-08, R4-NORM, Z-02) and by INV-02, INV-03 and INV-08, not by the oracle.
+- **Constructed documents.** Several reports are constructed edits (`world.edited`), because engine defects, limits and nondeterministic values cannot be produced on demand. The comparator made the new failed-run reports (`REPORTS3`).
+- **Environments.** Only Node v20.20.0 is installed. Node 22 and Node 24 were not run (`npx node@22` is denied by policy here).
+- **Normative status.** `account3.py` is a reference, not AV-B9. The normative rules are this section and `repair-3/expectations.md` §§2–4.
+
+### T15. Owner decisions
+
+None required. Every change applies Q2 or J-R2-1, or is validation, identity or bookkeeping. **J-R3-1** (§T2, case-level D-R3-1) is offered to the reviewer as a judgment. If the reviewer reads Q2 as item-level, it becomes an owner question with two alternatives: (A) as implemented, all items of a rank-4 case not evaluated, which is recommended; (B) Repair 1 rows 7–10 kept for case-level items. D-AV-08 stays `proposed`. No other decision proposal is made.
+
+### T16. Downstream requirements
+
+- **AV-B6 (executor):** no change. The executor gains no input. Predictions, bindings and reports never reach it, and `ppl-av-execution/1` is unchanged. Determinism matters more after this repair: under J-R2-1, any difference between two runs of identical inputs withholds a retry score. AV-B6 tests should run identical inputs twice and require byte-identical actual results.
+- **AV-B7 (comparator and report):**
+  - Every report must pass §T4's structural rules: closed members; supported format and policy; known enumerations and codes; distinct identifiers matching the AV-A3 patterns; verdicts and submission counts consistent with the reasons; and status-to-field-evidence consistency (an unevaluated item has no fields; a matched field has expected equal to actual under §7.1 equality; a mismatched field has them different).
+  - No non-integer numbers may appear in field values.
+  - Every item of a case with a rank-4 reason (other than `unsupported` and `missing-target`) is reported so that the accounting reads it as not evaluated (D-R3-1). AV-B7 may keep the item status, but must not report an engine-defect case as evaluated.
+- **AV-B9 (submission and attempt records):**
+  - Validate attempt records and reports at the §T4 boundary before storing or admitting them, and refuse to write an original that would be `ORIGINAL-INVALID`.
+  - Decide duplicates over stored content and positions, excluding `label` (§T5).
+  - Build retry views with recovery from eligible observations only (§T2); equivalence, conflicts, inconsistencies and score withholding (§T3); per-item supplier (attempt, sequence, report and actual-results fingerprints); and the `attempts` list with eligible counts and ineligibility reasons.
+  - Never show a diagnostic score as a claimed score.
+  - Its tests should reuse `repair-3/expected.json` (81 named cases), the matrix with `oracle.py`, the malformed catalogue, INV-01 … INV-18 and faults F01–F33.
+
+### T17. Verification
+
+| Command (Node v20.20.0, Python 3.12.3) | Result |
+|---|---|
+| `python3 -B artifacts/AV-A4/repair-3/check-a4-r3.py` (from the pack folder) | `check-a4-r3: 148/152 as predicted (110/110 checks, 29/33 faults, 8/8 prerequisites, clean rerun 1/1)`, exit 1. The 4 misses are the prediction errors D-R3-P1 … P4 (§T10); every check holds. Output: `repair-3/runs/run-final.txt` (5 min 45 s on 8 processes) |
+| `python3 -B -O …/check-a4-r3.py` (asserts stripped) | identical output apart from the `optimize` flag and timings (`runs/run-final-O.txt`); the checker uses no `assert` |
+| First complete run (before the tool corrections of §T10) | `runs/run-1.txt`: 110/110 checks, 25/33 faults; check lines identical to the final run |
+| Prerequisites (original, Repair 1, Repair 2) | as §T6 |
+| `repro/reviewer-repro.py` (re-review 2's block, verbatim) | unchanged output (it calls Repair 2's `account()`, kept as evidence); `repro/after-repro.py` → `after.txt` (§T1) |
+| `check-pack.py`; `--base be25f798c34dac31fcc6f0edec06f771cf5b687d`; `--next`; `git diff --check`; `.github/scripts/ppl-whitespace.sh` | at the candidate: `check-pack: PASS` (375 paths against origin/main); `check-pack: PASS` (17 paths since the claim base); `--next` prints `EXECUTE AV-B1a` (AV-A4 is not offered while in progress or in review); `git diff --check` clean; `PASS: no whitespace errors` |
+| Fresh clone of the candidate from the remote, `npm ci --offline --ignore-scripts` and build of `libs/pathway-language`, then the checker and prerequisites | CLEANCLONE |
+
+Not run: Node 22 and Node 24 (not installed; `npx node@22` denied by policy). No package test suite was run, because no package code changed.

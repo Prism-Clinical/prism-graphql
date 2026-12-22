@@ -1,0 +1,164 @@
+node v20.20.0; python 3.12.3; optimize 0
+ok   prerequisite build-examples.py: exit 0; AR-V 55bdcec96f8b947829321e718774f4969c703f53d9d114300c7b6d933c3b3acb execution f603b34e22feaa54125f8ae79d344b931637f99a26c6feb386f6f31c804c5997
+ok   prerequisite check-a4.py: exit 0; check-a4: 11/11 as predicted
+ok   prerequisite repair-1/build-r1.py: exit 0; P-11n dd1a68e82ea0f5e714b355e0a5417ec988cb9c1e09107a1b03c5f16f066c6174
+ok   prerequisite repair-1/check-a4-r1.py: exit 0; check-a4-r1: 76/76 as predicted (61/61 checks, 12/12 faults, 3/3 prerequisites)
+ok   prerequisite repair-2/build-r2.py: exit 0; P-W2 20a51b4f43ce2135dabd093edbc732a731b150563606ff253ead6bf7e2b1c3ea
+ok   prerequisite repair-2/write-expected.py: exit 0; expected.json equal to this table: True
+ok   prerequisite repair-2/check-a4-r2.py: exit 0; check-a4-r2: 85/85 as predicted (60/60 checks, 18/18 faults, 6/6 prerequisites, clean rerun 1/1)
+ok   prerequisite repair-3/write-expected.py: exit 0; write-expected: expected.json equal
+ok   REAL-VALID: 45 reports; invalid ['R-01-nobinding', 'R-01-policy']
+ok   PRIMARY-AUDIT: 340 items of 43 reports; differences [['R-03c', 'missing', 'case:execution', 'mismatch', 'not-evaluated']]
+ok   REPORTS3: {"CFG": "invalid-submission", "ID-10b": "invalid-submission", "ID-01": "invalid-submission", "ID-02a": "failed-execution", "ID-03": "incomplete", "ID-04": "invalid-submission", "Hn10-fail": "failed-execution", "Hn11-fail": "failed-execution"}
+ok   AUDIT-IDENTITY: no object-identity use outside fault switches
+ok   R3-01: refused []; view partial score None diagnostic None withheld []
+ok   R3-02: refused []; view partial score None diagnostic None withheld []
+ok   R3-03: refused []; view complete score 8/8 diagnostic 8/8 withheld []
+ok   R3-04: refused []; view complete score 8/8 diagnostic 8/8 withheld []
+ok   R3-05: refused []; view complete score 8/8 diagnostic 8/8 withheld []
+ok   R3-06: refused []; view complete score 8/8 diagnostic 8/8 withheld []
+ok   R3-07: refused []; view complete score 7/8 diagnostic 7/8 withheld []
+ok   R3-08: refused []; view complete score 8/8 diagnostic 8/8 withheld []
+ok   R3-09: refused []; view partial score None diagnostic None withheld []
+ok   R3-10: refused []; view complete score 1/1 diagnostic 1/1 withheld []
+ok   R3-11: refused []; view not-evaluated score None diagnostic None withheld []
+ok   R3-12: refused []; view complete score 8/8 diagnostic 8/8 withheld []
+ok   R3-13: refused []; view complete score 8/8 diagnostic 8/8 withheld []
+ok   R3-14: refused []; view complete score None diagnostic 8/8 withheld ['EVALUATED-RESULT-CONFLICT']
+ok   R3-15: refused []; view complete score 8/8 diagnostic 8/8 withheld []
+ok   R4-01: refused []; view complete score None diagnostic 8/8 withheld ['EVALUATED-RESULT-CONFLICT']
+ok   R4-02: refused []; view complete score None diagnostic 8/8 withheld ['ORIGINAL-RESULT-INCONSISTENT']
+ok   R4-03: refused []; view complete score 8/8 diagnostic 8/8 withheld []
+ok   R4-04: refused []; view complete score 8/8 diagnostic 8/8 withheld []
+ok   R4-05: refused []; view complete score 7/8 diagnostic 7/8 withheld []
+ok   R4-06: refused []; view complete score None diagnostic 7/8 withheld ['EVALUATED-RESULT-CONFLICT']
+ok   R4-07: refused []; view complete score None diagnostic 6/6 withheld ['EVALUATED-RESULT-CONFLICT']
+ok   R4-08: refused []; view complete score None diagnostic 6/6 withheld ['EVALUATED-RESULT-CONFLICT']
+ok   R4-NORM: refused []; view complete score 6/6 diagnostic 6/6 withheld []
+ok   R4-09: refused []; view complete score None diagnostic 8/8 withheld ['EVALUATED-RESULT-CONFLICT']
+ok   R4-10: refused []; view complete score None diagnostic 8/8 withheld ['EVALUATED-RESULT-CONFLICT', 'ORIGINAL-RESULT-INCONSISTENT']
+ok   R4-11: refused [('a2', ['RETRY-BINDING-DIFFERS'])]; view complete score 8/8 diagnostic 8/8 withheld []
+ok   R4-12: refused []; view complete score 8/8 diagnostic 8/8 withheld []
+ok   R4-13: refused []; view complete score None diagnostic 8/8 withheld ['EVALUATED-RESULT-CONFLICT']
+ok   R4-13b: refused []; view complete score None diagnostic 7/8 withheld ['EVALUATED-RESULT-CONFLICT']
+ok   R4-14: refused []; view partial score None diagnostic None withheld ['EVALUATED-RESULT-CONFLICT']
+ok   R4-15: refused [('w4', ['RETRY-BASELINE-DIFFERS', 'RETRY-BINDING-DIFFERS'])]; view complete score None diagnostic 10/12 withheld ['EVALUATED-RESULT-CONFLICT']
+ok   R5-01: outcome ORIGINAL-INVALID
+ok   R5-02: outcome ORIGINAL-INVALID
+ok   R5-03: outcome ORIGINAL-INVALID
+ok   R5-04: outcome ORIGINAL-INVALID
+ok   R5-05: outcome ORIGINAL-INVALID
+ok   R5-25: outcome ORIGINAL-INVALID
+ok   R5-26: outcome ORIGINAL-INVALID
+ok   R5-27: outcome ACCOUNTING-INPUT-INVALID
+ok   R5-28: outcome ACCOUNTING-INPUT-INVALID
+ok   R5-29: outcome ACCOUNTING-INPUT-INVALID
+ok   R5-06: refused [('a1', ['ATTEMPT-RECORD-INVALID', 'RETRY-REPORT-INVALID'])]; view complete score 8/8 diagnostic 8/8 withheld []
+ok   R5-07: refused [('a1', ['ATTEMPT-RECORD-INVALID'])]; view complete score 8/8 diagnostic 8/8 withheld []
+ok   R5-08: refused [('a1', ['ATTEMPT-RECORD-INVALID'])]; view complete score 8/8 diagnostic 8/8 withheld []
+ok   R5-09: refused [('a1', ['RETRY-REPORT-INVALID'])]; view complete score 8/8 diagnostic 8/8 withheld []
+ok   R5-10: refused [('a1', ['ATTEMPT-REPORT-MISSING'])]; view complete score 8/8 diagnostic 8/8 withheld []
+ok   R5-11: refused [('a1', ['RETRY-REPORT-INVALID'])]; view complete score 8/8 diagnostic 8/8 withheld []
+ok   R5-12: refused [('a1', ['RETRY-REPORT-INVALID'])]; view complete score 8/8 diagnostic 8/8 withheld []
+ok   R5-13: refused [('a1', ['RETRY-REPORT-INVALID'])]; view complete score 8/8 diagnostic 8/8 withheld []
+ok   R5-14: refused [('a1', ['RETRY-REPORT-INVALID'])]; view complete score 8/8 diagnostic 8/8 withheld []
+ok   R5-15: refused [('a1', ['RETRY-REPORT-INVALID'])]; view complete score 8/8 diagnostic 8/8 withheld []
+ok   R5-16: refused [('a1', ['RETRY-REPORT-INVALID'])]; view complete score 8/8 diagnostic 8/8 withheld []
+ok   R5-17: refused [('a1', ['RETRY-REPORT-INVALID'])]; view complete score 8/8 diagnostic 8/8 withheld []
+ok   R5-18: refused [('a1', ['ATTEMPT-SEQUENCE-INVALID'])]; view complete score 8/8 diagnostic 8/8 withheld []
+ok   R5-19: refused [('   ', ['ATTEMPT-RECORD-INVALID'])]; view complete score 8/8 diagnostic 8/8 withheld []
+ok   R5-20: refused [('a1', ['RETRY-REPORT-INVALID'])]; view complete score 8/8 diagnostic 8/8 withheld []
+ok   R5-21: refused [('a1', ['ATTEMPT-RECORD-INVALID', 'RETRY-REPORT-INVALID'])]; view complete score 8/8 diagnostic 8/8 withheld []
+ok   R5-22: refused [('a1', ['ATTEMPT-RECORD-INVALID'])]; view complete score 8/8 diagnostic 8/8 withheld []
+ok   R5-31: refused [('a1', ['RETRY-REPORT-INVALID'])]; view complete score 8/8 diagnostic 8/8 withheld []
+ok   R5-32: refused [('a1', ['RETRY-REPORT-INVALID'])]; view complete score 8/8 diagnostic 8/8 withheld []
+ok   R5-23: refused [('a1', ['RETRY-REPORT-INVALID'])]; no view
+ok   R5-24: refused [('a1', ['ATTEMPT-RECORD-INVALID', 'RETRY-REPORT-INVALID'])]; no view
+ok   R5-30: refused [(None, ['ATTEMPT-RECORD-INVALID'])]; view complete score 8/8 diagnostic 8/8 withheld []
+ok   R6-01: refused [('a1', ['ATTEMPT-ID-DUPLICATE']), ('a1', ['ATTEMPT-ID-DUPLICATE'])]; no view
+ok   R6-02: refused [('a1', ['ATTEMPT-ID-DUPLICATE']), ('a1', ['ATTEMPT-ID-DUPLICATE'])]; no view
+ok   R6-03: refused [('a1', ['ATTEMPT-ID-DUPLICATE']), ('a1', ['ATTEMPT-ID-DUPLICATE'])]; no view
+ok   R6-04: refused [('a1', ['ATTEMPT-ID-DUPLICATE']), ('a1', ['ATTEMPT-ID-DUPLICATE'])]; no view
+ok   R6-05: refused [('a1', ['ATTEMPT-ID-DUPLICATE']), ('a1', ['ATTEMPT-ID-DUPLICATE']), ('a1', ['ATTEMPT-ID-DUPLICATE'])]; no view
+ok   R6-06: refused [('a1', ['ATTEMPT-ID-CONFLICT']), ('a1', ['ATTEMPT-ID-CONFLICT'])]; no view
+ok   R6-07: refused [('a1', ['ATTEMPT-ID-CONFLICT']), ('a1', ['ATTEMPT-ID-CONFLICT'])]; no view
+ok   R6-08: refused [('a1', ['ATTEMPT-SEQUENCE-DUPLICATE']), ('a2', ['ATTEMPT-SEQUENCE-DUPLICATE'])]; no view
+ok   R6-09: refused [('a0', ['ATTEMPT-ID-CONFLICT', 'RETRY-SELF-REFERENCE'])]; no view
+ok   R6-10: refused [('a1', ['ATTEMPT-ID-DUPLICATE']), ('a1', ['ATTEMPT-ID-DUPLICATE'])]; no view
+ok   R6-11: refused [('a1', ['ATTEMPT-ID-DUPLICATE']), ('a1', ['ATTEMPT-ID-DUPLICATE'])]; view complete score 8/8 diagnostic 8/8 withheld []
+ok   R6-12: refused [('a1', ['ATTEMPT-ID-CONFLICT']), ('a1', ['ATTEMPT-ID-CONFLICT'])]; view complete score 8/8 diagnostic 8/8 withheld []
+ok   D1-01: refused []; view complete score 9/9 diagnostic 9/9 withheld []
+ok   PRED-01: refused [('a1', ['RETRY-BASELINE-DIFFERS', 'RETRY-BINDING-DIFFERS'])]; no view
+ok   Z-01: refused []; view complete score 2/2 diagnostic 2/2 withheld []
+ok   Z-02: refused []; view complete score None diagnostic 2/2 withheld ['EVALUATED-RESULT-CONFLICT']
+ok   K-01: refused []; view complete score 1/2 diagnostic 1/2 withheld []
+ok   R6-EQUIV: 1 distinct full outputs over R6-01..R6-04
+ok   R2-REG: 50 Repair 2 cases; 7 intentional differences
+ok   MATRIX: 14964 histories equal the oracle
+ok   MALFORMED-RETRY: 565 malformed retries refused as predicted, each followed by a valid recovery
+ok   MALFORMED-ORIGINAL: 563 malformed originals give ORIGINAL-INVALID
+ok   INV-01: 1154 histories
+ok   INV-02: 1154 histories
+ok   INV-03: 1154 histories
+ok   INV-04: 1154 histories
+ok   INV-05: 1154 histories
+ok   INV-06: 1154 histories
+ok   INV-07: 406 histories
+ok   INV-08: 362 histories
+ok   INV-09: 1154 histories
+ok   INV-10: 1154 histories
+ok   INV-11: 1154 histories
+ok   INV-12: 571 histories
+ok   INV-13: 571 histories
+ok   INV-14: 1154 histories
+ok   INV-15: 1154 histories
+ok   INV-16: Z-01/Z-02 as expected; credited c2/q values ['""', '0', '[]', 'false']
+ok   INV-17: K-01 keys distinct
+ok   INV-18: R5-23, R5-24 and 565 malformed-only histories: no view
+ok   NOMUTATE: 34562 calls; inputs changed in 0
+ok   NO-EXCEPTION: 34562 calls; none raised
+     clean run: 34562 calls, 70.7 s; hits on the clean run {}
+ok   fault F01: hits 981; intended 5/5 failing; extra failing ['R3-02', 'R3-06', 'R3-07', 'R3-08', 'R3-11', 'R3-13', 'R3-14', 'R3-15', 'INV-01', 'INV-02', 'INV-03', 'INV-04', 'INV-05', 'INV-06', 'INV-07', 'INV-08', 'INV-09', 'INV-10', 'INV-11', 'INV-12', 'INV-13', 'INV-14', 'INV-15']
+ok   fault F02: hits 569; intended 4/4 failing; extra failing ['R3-02', 'R3-04', 'R3-06', 'R3-07', 'R3-08', 'R3-11', 'R3-13', 'R3-14', 'INV-01', 'INV-02', 'INV-03', 'INV-04', 'INV-05', 'INV-06', 'INV-07', 'INV-08', 'INV-09', 'INV-10', 'INV-11', 'INV-12', 'INV-13', 'INV-14', 'INV-15']
+ok   fault F03: hits 2048; intended 2/2 failing; extra failing ['INV-01', 'INV-02', 'INV-03', 'INV-04', 'INV-05', 'INV-06', 'INV-07', 'INV-08', 'INV-09', 'INV-10', 'INV-11', 'INV-12', 'INV-13', 'INV-14', 'INV-15']
+ok   fault F04: hits 605; intended 3/3 failing; extra failing ['R3-01', 'R3-02', 'R3-03', 'R3-05', 'R3-07', 'R3-08', 'R3-09', 'R3-11', 'R3-15', 'R4-04', 'R4-05', 'R4-14', 'R4-15', 'R2-REG', 'INV-01', 'INV-02', 'INV-03', 'INV-04', 'INV-05', 'INV-06', 'INV-07', 'INV-08', 'INV-09', 'INV-10', 'INV-11', 'INV-12', 'INV-13', 'INV-14', 'INV-15']
+ok   fault F05: hits 13; intended 1/1 failing; extra failing ['INV-12']
+ok   fault F06: hits 10; intended 2/2 failing; extra failing ['R2-REG', 'INV-01', 'INV-02', 'INV-03', 'INV-04', 'INV-05', 'INV-06', 'INV-07', 'INV-08', 'INV-09', 'INV-10', 'INV-11', 'INV-12', 'INV-13', 'INV-14', 'INV-15', 'NO-EXCEPTION']
+ok   fault F07: hits 569; intended 8/8 failing; extra failing ['R4-09', 'R4-10', 'R4-13', 'R4-13b', 'R4-14', 'Z-02', 'R2-REG', 'INV-16']
+ok   fault F08: hits 824; intended 2/2 failing; extra failing ['R4-10', 'R2-REG']
+ok   fault F09: hits 120; intended 4/4 failing; extra failing ['INV-08']
+ok   fault F10: hits 135; intended 4/4 failing; extra failing ['INV-08']
+ok   fault F11: hits 591; intended 3/3 failing; extra failing ['R3-14', 'R4-06', 'R4-07', 'R4-08', 'R4-09', 'R4-10', 'R4-13', 'R4-13b', 'R4-14', 'Z-02', 'R2-REG', 'INV-08', 'INV-16']
+ok   fault F12: hits 982; intended 3/3 failing; extra failing ['R3-08', 'R4-15', 'R2-REG', 'INV-07', 'INV-08']
+FAIL fault F13: hits 2; intended 2/2 failing; extra failing ['NO-EXCEPTION']
+      R5-01 failed by exception ['KeyError']; R5-02 failed by exception ['KeyError']
+FAIL fault F14: hits 72; intended 3/3 failing NOT ALL; extra failing ['INV-18']
+      intended checks passed: ['MALFORMED-RETRY']
+ok   fault F15: hits 86; intended 2/2 failing; extra failing ['R5-21']
+ok   fault F16: hits 71; intended 3/3 failing; extra failing ['R5-29']
+FAIL fault F17: hits 767; intended 4/4 failing NOT ALL; extra failing ['NO-EXCEPTION']
+      intended checks passed: ['R5-05']; R5-03 failed by exception ['KeyError']; R5-04 failed by exception ['KeyError']; MALFORMED-ORIGINAL failed by exception ['AttributeError', 'KeyError', 'TypeError']
+FAIL fault F18: hits 533; intended 3/3 failing NOT ALL; extra failing ['R5-06', 'R5-17', 'R5-20', 'R5-21', 'R5-31', 'R5-32', 'R5-24', 'R2-REG', 'MATRIX', 'INV-01', 'INV-02', 'INV-03', 'INV-04', 'INV-05', 'INV-06', 'INV-07', 'INV-08', 'INV-09', 'INV-10', 'INV-11', 'INV-12', 'INV-13', 'INV-14', 'INV-15', 'INV-16', 'INV-17', 'INV-18', 'NO-EXCEPTION']
+      intended checks passed: ['R5-11']; MALFORMED-RETRY failed by exception ['AttributeError', 'KeyError', 'TypeError']
+ok   fault F19: hits 17; intended 3/3 failing; extra failing ['MALFORMED-RETRY', 'INV-01', 'INV-02', 'INV-03', 'INV-04', 'INV-05', 'INV-06', 'INV-07', 'INV-08', 'INV-09', 'INV-10', 'INV-11', 'INV-12', 'INV-13', 'INV-14', 'INV-15', 'INV-16', 'INV-17', 'INV-18']; exceptions TypeError
+ok   fault F20: hits 10; intended 2/2 failing; extra failing ['R5-23', 'MALFORMED-RETRY', 'INV-01', 'INV-02', 'INV-03', 'INV-04', 'INV-05', 'INV-06', 'INV-07', 'INV-08', 'INV-09', 'INV-10', 'INV-11', 'INV-12', 'INV-13', 'INV-14', 'INV-15', 'INV-16', 'INV-17', 'INV-18']; exceptions AttributeError
+ok   fault F21: hits 195; intended 4/4 failing; extra failing ['R6-11', 'INV-02', 'INV-03', 'INV-05', 'INV-06', 'INV-09']
+ok   fault F22: hits 840; intended 2/2 failing; extra failing ['R6-01', 'R6-02', 'R6-03', 'R6-04', 'R6-05', 'R6-10', 'R6-11', 'R6-12', 'R2-REG', 'MATRIX', 'INV-01', 'INV-02', 'INV-03', 'INV-04', 'INV-05', 'INV-06', 'INV-07', 'INV-08', 'INV-09', 'INV-10', 'INV-11', 'INV-12', 'INV-13', 'INV-14', 'INV-15']
+ok   fault F23: hits 1204; intended 2/2 failing; extra failing ['R2-REG', 'INV-01']
+FAIL fault F24: hits 203; intended 3/3 failing NOT ALL; extra failing ['R2-REG']
+      intended checks passed: ['R6-12']
+FAIL fault F25: hits 2036; intended 2/2 failing; extra failing ['R3-03', 'R3-05', 'R3-06', 'R3-07', 'R3-08', 'R3-10', 'R3-12', 'R3-13', 'R3-14', 'R3-15', 'R4-01', 'R4-02', 'R4-03', 'R4-04', 'R4-05', 'R4-06', 'R4-07', 'R4-08', 'R4-NORM', 'R4-09', 'R4-10', 'R4-11', 'R4-12', 'R4-13', 'R4-13b', 'R4-14', 'R4-15', 'R5-06', 'R5-07', 'R5-08', 'R5-09', 'R5-10', 'R5-11', 'R5-12', 'R5-13', 'R5-14', 'R5-15', 'R5-16', 'R5-17', 'R5-18', 'R5-19', 'R5-20', 'R5-21', 'R5-22', 'R5-31', 'R5-32', 'R5-30', 'R6-11', 'R6-12', 'D1-01', 'Z-01', 'Z-02', 'K-01', 'R2-REG', 'MATRIX', 'INV-01', 'INV-02', 'INV-03', 'INV-04', 'INV-05', 'INV-06', 'INV-07', 'INV-08', 'INV-09', 'INV-10', 'INV-11', 'INV-13', 'INV-14', 'INV-15', 'INV-16', 'INV-17']
+      INV-12 failed by exception ['StopIteration']
+ok   fault F26: hits 4661; intended 3/3 failing; extra failing ['R3-03', 'R3-05', 'R3-06', 'R3-07', 'R3-08', 'R3-10', 'R3-12', 'R3-13', 'R3-14', 'R3-15', 'R4-01', 'R4-02', 'R4-03', 'R4-04', 'R4-05', 'R4-06', 'R4-07', 'R4-08', 'R4-NORM', 'R4-09', 'R4-10', 'R4-11', 'R4-12', 'R4-13', 'R4-13b', 'R4-14', 'R4-15', 'R5-06', 'R5-07', 'R5-08', 'R5-09', 'R5-10', 'R5-11', 'R5-12', 'R5-13', 'R5-14', 'R5-15', 'R5-16', 'R5-17', 'R5-18', 'R5-19', 'R5-20', 'R5-21', 'R5-22', 'R5-31', 'R5-32', 'R5-30', 'R6-11', 'R6-12', 'D1-01', 'Z-01', 'Z-02', 'K-01', 'R2-REG', 'INV-16', 'INV-17']
+ok   fault F27: hits 843; intended 3/3 failing; extra failing ['R4-15', 'MALFORMED-RETRY', 'INV-18']
+ok   fault F28: hits 13359; intended 3/3 failing; extra failing ['R3-03', 'R3-05', 'R3-06', 'R3-07', 'R3-08', 'R3-10', 'R3-12', 'R3-13', 'R3-14', 'R3-15', 'R4-01', 'R4-02', 'R4-03', 'R4-04', 'R4-05', 'R4-06', 'R4-07', 'R4-08', 'R4-NORM', 'R4-09', 'R4-10', 'R4-11', 'R4-12', 'R4-13', 'R4-13b', 'R4-14', 'R4-15', 'R5-06', 'R5-07', 'R5-08', 'R5-09', 'R5-10', 'R5-11', 'R5-12', 'R5-13', 'R5-14', 'R5-15', 'R5-16', 'R5-17', 'R5-18', 'R5-19', 'R5-20', 'R5-21', 'R5-22', 'R5-31', 'R5-32', 'R5-30', 'R6-11', 'R6-12', 'D1-01', 'Z-01', 'Z-02', 'K-01', 'R2-REG', 'MALFORMED-RETRY', 'INV-16', 'INV-17']
+ok   fault F29: hits 39939; intended 1/1 failing; extra failing ['MALFORMED-RETRY', 'MALFORMED-ORIGINAL', 'INV-04', 'INV-18']
+FAIL fault F30: hits 802; intended 2/2 failing; extra failing ['R5-02', 'R5-03', 'R5-04', 'R5-05', 'R2-REG', 'MATRIX', 'NO-EXCEPTION']
+      R5-01 failed by exception ['KeyError']; MALFORMED-ORIGINAL failed by exception ['AttributeError', 'KeyError', 'TypeError']
+ok   fault F31: hits 18; intended 2/2 failing; extra failing []
+FAIL fault F32: hits 0; intended 2/2 failing; extra failing ['INV-03', 'INV-08']
+      no hit
+ok   fault F33: hits 52; intended 1/1 failing; extra failing []
+     fault campaign: 33 faults, 134.6 s
+ok   clean run after the faults: identical to the first
+check-a4-r3: 144/152 as predicted (110/110 checks, 25/33 faults, 8/8 prerequisites, clean rerun 1/1)
