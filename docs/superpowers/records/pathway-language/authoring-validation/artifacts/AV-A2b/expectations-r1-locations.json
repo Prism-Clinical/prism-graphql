@@ -1,0 +1,1318 @@
+{
+ "format": "av-a2b-r1-locations/1",
+ "note": "Hand-derived from AV-B1a lexer.ts at 58e36610 (raw) and the Repair 1 rules (native, editor) before any verifier or mapper existed. Editor = [startLine, startCharacter, endLine, endCharacter], 0-based lines, UTF-16 characters, exclusive end; lines break at LF, CRLF and lone CR.",
+ "lexerSource": {
+  "commit": "58e36610a2709e104740e7b289a9b0afde6fb727",
+  "lexer.ts sha256": "997732ee692e492f6d957a29e8d0c0c1990c334bfd09b832fb7b72cb69c63748",
+  "span.ts sha256": "75699a68b729e667e97b8ecfc40ca8268128f7a98a5c3bfbbf90434ba1573671"
+ },
+ "cases": [
+  {
+   "id": "C01",
+   "what": "reviewer example: literal U+200B in a comment (L3)",
+   "src": {
+    "text": "language ppl-1\ncapabilities ppl-core-v0\n# \u200b"
+   },
+   "raw": {
+    "code": "L3",
+    "start": [
+     3,
+     3
+    ],
+    "end": [
+     3,
+     3
+    ]
+   },
+   "native": {
+    "kind": "chars",
+    "start": [
+     3,
+     3
+    ],
+    "end": [
+     3,
+     3
+    ]
+   },
+   "editor": [
+    2,
+    2,
+    2,
+    3
+   ],
+   "context": "comment"
+  },
+  {
+   "id": "C02",
+   "what": "reviewer example: only the language line and LF (V3, line 2 empty and last)",
+   "src": {
+    "text": "language ppl-1\n"
+   },
+   "raw": {
+    "code": "V3",
+    "start": [
+     2,
+     1
+    ],
+    "end": [
+     2,
+     1
+    ]
+   },
+   "native": {
+    "kind": "point",
+    "at": [
+     2,
+     1
+    ],
+    "reason": "eof"
+   },
+   "editor": [
+    1,
+    0,
+    1,
+    0
+   ],
+   "context": "none"
+  },
+  {
+   "id": "C03",
+   "what": "reviewer example: 131073 bytes (E1)",
+   "src": {
+    "fill": [
+     32,
+     131073
+    ]
+   },
+   "raw": {
+    "code": "E1",
+    "start": [
+     1,
+     1
+    ],
+    "end": [
+     1,
+     1
+    ]
+   },
+   "native": {
+    "kind": "file"
+   },
+   "editor": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "context": "none",
+   "fileLevel": true
+  },
+  {
+   "id": "C04",
+   "what": "language line without LF: raw names line 2, which does not exist (V3)",
+   "src": {
+    "text": "language ppl-1"
+   },
+   "raw": {
+    "code": "V3",
+    "start": [
+     2,
+     1
+    ],
+    "end": [
+     2,
+     1
+    ]
+   },
+   "native": {
+    "kind": "point",
+    "at": [
+     1,
+     15
+    ],
+    "reason": "eof"
+   },
+   "editor": [
+    0,
+    14,
+    0,
+    14
+   ],
+   "context": "none"
+  },
+  {
+   "id": "C05",
+   "what": "empty file (V1)",
+   "src": {
+    "text": ""
+   },
+   "raw": {
+    "code": "V1",
+    "start": [
+     1,
+     1
+    ],
+    "end": [
+     1,
+     1
+    ]
+   },
+   "native": {
+    "kind": "point",
+    "at": [
+     1,
+     1
+    ],
+    "reason": "eof"
+   },
+   "editor": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "context": "none"
+  },
+  {
+   "id": "C06",
+   "what": "line 1 is one character: same raw span as C05, one actual character (V1)",
+   "src": {
+    "text": "x\ncapabilities ppl-core-v0\n"
+   },
+   "raw": {
+    "code": "V1",
+    "start": [
+     1,
+     1
+    ],
+    "end": [
+     1,
+     1
+    ]
+   },
+   "native": {
+    "kind": "chars",
+    "start": [
+     1,
+     1
+    ],
+    "end": [
+     1,
+     1
+    ]
+   },
+   "editor": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "context": "token"
+  },
+  {
+   "id": "C07",
+   "what": "line 2 empty, more lines follow (V3 insertion point)",
+   "src": {
+    "text": "language ppl-1\n\nx\n"
+   },
+   "raw": {
+    "code": "V3",
+    "start": [
+     2,
+     1
+    ],
+    "end": [
+     2,
+     1
+    ]
+   },
+   "native": {
+    "kind": "point",
+    "at": [
+     2,
+     1
+    ],
+    "reason": "insertion"
+   },
+   "editor": [
+    1,
+    0,
+    1,
+    0
+   ],
+   "context": "none"
+  },
+  {
+   "id": "C08",
+   "what": "line 2 is the keyword alone (V3, whole line)",
+   "src": {
+    "text": "language ppl-1\ncapabilities\n"
+   },
+   "raw": {
+    "code": "V3",
+    "start": [
+     2,
+     1
+    ],
+    "end": [
+     2,
+     12
+    ]
+   },
+   "native": {
+    "kind": "chars",
+    "start": [
+     2,
+     1
+    ],
+    "end": [
+     2,
+     12
+    ]
+   },
+   "editor": [
+    1,
+    0,
+    1,
+    12
+   ],
+   "context": "token"
+  },
+  {
+   "id": "C09",
+   "what": "NBSP between keyword and version (V1, whole line)",
+   "src": {
+    "text": "language\u00a0ppl-1\ncapabilities ppl-core-v0\n"
+   },
+   "raw": {
+    "code": "V1",
+    "start": [
+     1,
+     1
+    ],
+    "end": [
+     1,
+     14
+    ]
+   },
+   "native": {
+    "kind": "chars",
+    "start": [
+     1,
+     1
+    ],
+    "end": [
+     1,
+     14
+    ]
+   },
+   "editor": [
+    0,
+    0,
+    0,
+    14
+   ],
+   "context": "token"
+  },
+  {
+   "id": "C10",
+   "what": "NBSP after the version is part of the word (V2)",
+   "src": {
+    "text": "language ppl-1\u00a0\ncapabilities ppl-core-v0\n"
+   },
+   "raw": {
+    "code": "V2",
+    "start": [
+     1,
+     10
+    ],
+    "end": [
+     1,
+     15
+    ]
+   },
+   "native": {
+    "kind": "chars",
+    "start": [
+     1,
+     10
+    ],
+    "end": [
+     1,
+     15
+    ]
+   },
+   "editor": [
+    0,
+    9,
+    0,
+    15
+   ],
+   "context": "token"
+  },
+  {
+   "id": "C11",
+   "what": "NBSP where whitespace belongs (L1)",
+   "src": {
+    "text": "language ppl-1\ncapabilities ppl-core-v0\npackage\u00a0x\n"
+   },
+   "raw": {
+    "code": "L1",
+    "start": [
+     3,
+     8
+    ],
+    "end": [
+     3,
+     8
+    ]
+   },
+   "native": {
+    "kind": "chars",
+    "start": [
+     3,
+     8
+    ],
+    "end": [
+     3,
+     8
+    ]
+   },
+   "editor": [
+    2,
+    7,
+    2,
+    8
+   ],
+   "context": "between-tokens"
+  },
+  {
+   "id": "C12",
+   "what": "lone CR between tokens (L2); editors break the line there",
+   "src": {
+    "text": "language ppl-1\ncapabilities ppl-core-v0\npackage\rx\n"
+   },
+   "raw": {
+    "code": "L2",
+    "start": [
+     3,
+     8
+    ],
+    "end": [
+     3,
+     8
+    ]
+   },
+   "native": {
+    "kind": "chars",
+    "start": [
+     3,
+     8
+    ],
+    "end": [
+     3,
+     8
+    ]
+   },
+   "editor": [
+    2,
+    7,
+    3,
+    0
+   ],
+   "context": "between-tokens"
+  },
+  {
+   "id": "C13",
+   "what": "U+1F600 outside strings (L1), supplementary",
+   "src": {
+    "text": "language ppl-1\ncapabilities ppl-core-v0\nlabel \ud83d\ude00\n"
+   },
+   "raw": {
+    "code": "L1",
+    "start": [
+     3,
+     7
+    ],
+    "end": [
+     3,
+     7
+    ]
+   },
+   "native": {
+    "kind": "chars",
+    "start": [
+     3,
+     7
+    ],
+    "end": [
+     3,
+     7
+    ]
+   },
+   "editor": [
+    2,
+    6,
+    2,
+    8
+   ],
+   "context": "between-tokens"
+  },
+  {
+   "id": "C14",
+   "what": "U+E0001 after U+1F600 in a comment (L3), both supplementary",
+   "src": {
+    "text": "language ppl-1\ncapabilities ppl-core-v0\n# \ud83d\ude00\udb40\udc01\n"
+   },
+   "raw": {
+    "code": "L3",
+    "start": [
+     3,
+     4
+    ],
+    "end": [
+     3,
+     4
+    ]
+   },
+   "native": {
+    "kind": "chars",
+    "start": [
+     3,
+     4
+    ],
+    "end": [
+     3,
+     4
+    ]
+   },
+   "editor": [
+    2,
+    4,
+    2,
+    6
+   ],
+   "context": "comment"
+  },
+  {
+   "id": "C15",
+   "what": "U+200B after U+1F600 in a string (L3)",
+   "src": {
+    "text": "language ppl-1\ncapabilities ppl-core-v0\nlabel \"\ud83d\ude00\u200b\"\n"
+   },
+   "raw": {
+    "code": "L3",
+    "start": [
+     3,
+     9
+    ],
+    "end": [
+     3,
+     9
+    ]
+   },
+   "native": {
+    "kind": "chars",
+    "start": [
+     3,
+     9
+    ],
+    "end": [
+     3,
+     9
+    ]
+   },
+   "editor": [
+    2,
+    9,
+    2,
+    10
+   ],
+   "context": "string"
+  },
+  {
+   "id": "C16",
+   "what": "unknown escape \\q (L4)",
+   "src": {
+    "text": "language ppl-1\ncapabilities ppl-core-v0\nlabel \"\\q\"\n"
+   },
+   "raw": {
+    "code": "L4",
+    "start": [
+     3,
+     8
+    ],
+    "end": [
+     3,
+     9
+    ]
+   },
+   "native": {
+    "kind": "chars",
+    "start": [
+     3,
+     8
+    ],
+    "end": [
+     3,
+     9
+    ]
+   },
+   "editor": [
+    2,
+    7,
+    2,
+    9
+   ],
+   "context": "string"
+  },
+  {
+   "id": "C17",
+   "what": "backslash as the last byte of the file (L4)",
+   "src": {
+    "text": "language ppl-1\ncapabilities ppl-core-v0\nlabel \"\\"
+   },
+   "raw": {
+    "code": "L4",
+    "start": [
+     3,
+     8
+    ],
+    "end": [
+     3,
+     8
+    ]
+   },
+   "native": {
+    "kind": "chars",
+    "start": [
+     3,
+     8
+    ],
+    "end": [
+     3,
+     8
+    ]
+   },
+   "editor": [
+    2,
+    7,
+    2,
+    8
+   ],
+   "context": "string"
+  },
+  {
+   "id": "C18",
+   "what": "incomplete \\u{12 at line end (L5)",
+   "src": {
+    "text": "language ppl-1\ncapabilities ppl-core-v0\nlabel \"\\u{12\n"
+   },
+   "raw": {
+    "code": "L5",
+    "start": [
+     3,
+     8
+    ],
+    "end": [
+     3,
+     12
+    ]
+   },
+   "native": {
+    "kind": "chars",
+    "start": [
+     3,
+     8
+    ],
+    "end": [
+     3,
+     12
+    ]
+   },
+   "editor": [
+    2,
+    7,
+    2,
+    12
+   ],
+   "context": "string"
+  },
+  {
+   "id": "C19",
+   "what": "\\u{110000} above U+10FFFF (L5)",
+   "src": {
+    "text": "language ppl-1\ncapabilities ppl-core-v0\nlabel \"\\u{110000}\"\n"
+   },
+   "raw": {
+    "code": "L5",
+    "start": [
+     3,
+     8
+    ],
+    "end": [
+     3,
+     17
+    ]
+   },
+   "native": {
+    "kind": "chars",
+    "start": [
+     3,
+     8
+    ],
+    "end": [
+     3,
+     17
+    ]
+   },
+   "editor": [
+    2,
+    7,
+    2,
+    17
+   ],
+   "context": "string"
+  },
+  {
+   "id": "C20",
+   "what": "string unclosed at end of file, ends with U+1F600 (L6)",
+   "src": {
+    "text": "language ppl-1\ncapabilities ppl-core-v0\nlabel \"a\ud83d\ude00"
+   },
+   "raw": {
+    "code": "L6",
+    "start": [
+     3,
+     7
+    ],
+    "end": [
+     3,
+     9
+    ]
+   },
+   "native": {
+    "kind": "chars",
+    "start": [
+     3,
+     7
+    ],
+    "end": [
+     3,
+     9
+    ]
+   },
+   "editor": [
+    2,
+    6,
+    2,
+    10
+   ],
+   "context": "string"
+  },
+  {
+   "id": "C21",
+   "what": "first missing separator: NAME glued to a STRING (L7)",
+   "src": {
+    "text": "language ppl-1\ncapabilities ppl-core-v0\nlabel \"a\"b\n"
+   },
+   "raw": {
+    "code": "L7",
+    "start": [
+     3,
+     10
+    ],
+    "end": [
+     3,
+     10
+    ]
+   },
+   "native": {
+    "kind": "chars",
+    "start": [
+     3,
+     10
+    ],
+    "end": [
+     3,
+     10
+    ]
+   },
+   "editor": [
+    2,
+    9,
+    2,
+    10
+   ],
+   "context": "token"
+  },
+  {
+   "id": "C22",
+   "what": "missing separator before # (L7)",
+   "src": {
+    "text": "language ppl-1\ncapabilities ppl-core-v0\nx#\n"
+   },
+   "raw": {
+    "code": "L7",
+    "start": [
+     3,
+     2
+    ],
+    "end": [
+     3,
+     2
+    ]
+   },
+   "native": {
+    "kind": "chars",
+    "start": [
+     3,
+     2
+    ],
+    "end": [
+     3,
+     2
+    ]
+   },
+   "editor": [
+    2,
+    1,
+    2,
+    2
+   ],
+   "context": "comment"
+  },
+  {
+   "id": "C23",
+   "what": "16-digit integer (L9)",
+   "src": {
+    "text": "language ppl-1\ncapabilities ppl-core-v0\nlines 1234567890123456\n"
+   },
+   "raw": {
+    "code": "L9",
+    "start": [
+     3,
+     7
+    ],
+    "end": [
+     3,
+     22
+    ]
+   },
+   "native": {
+    "kind": "chars",
+    "start": [
+     3,
+     7
+    ],
+    "end": [
+     3,
+     22
+    ]
+   },
+   "editor": [
+    2,
+    6,
+    2,
+    22
+   ],
+   "context": "token"
+  },
+  {
+   "id": "C24",
+   "what": "reserved word as a name (L8)",
+   "src": {
+    "text": "language ppl-1\ncapabilities ppl-core-v0\npredicate policy\n"
+   },
+   "raw": {
+    "code": "L8",
+    "start": [
+     3,
+     11
+    ],
+    "end": [
+     3,
+     16
+    ]
+   },
+   "native": {
+    "kind": "chars",
+    "start": [
+     3,
+     11
+    ],
+    "end": [
+     3,
+     16
+    ]
+   },
+   "editor": [
+    2,
+    10,
+    2,
+    16
+   ],
+   "context": "token"
+  },
+  {
+   "id": "C25",
+   "what": "byte FF after \"label \" (E2)",
+   "src": {
+    "hex": "6c616e67756167652070706c2d310a6361706162696c69746965732070706c2d636f72652d76300a6c6162656c20ff0a"
+   },
+   "raw": {
+    "code": "E2",
+    "start": [
+     3,
+     7
+    ],
+    "end": [
+     3,
+     7
+    ]
+   },
+   "native": {
+    "kind": "point",
+    "at": [
+     3,
+     7
+    ],
+    "reason": "invalid-bytes"
+   },
+   "editor": [
+    2,
+    6,
+    2,
+    6
+   ],
+   "context": "none"
+  },
+  {
+   "id": "C26",
+   "what": "BOM, U+1F600, then overlong C0 80 (E2)",
+   "src": {
+    "hex": "efbbbf6c616e67756167652070706c2d310a6361706162696c69746965732070706c2d636f72652d76300a2320f09f9880c080"
+   },
+   "raw": {
+    "code": "E2",
+    "start": [
+     3,
+     4
+    ],
+    "end": [
+     3,
+     4
+    ]
+   },
+   "native": {
+    "kind": "point",
+    "at": [
+     3,
+     4
+    ],
+    "reason": "invalid-bytes"
+   },
+   "editor": [
+    2,
+    4,
+    2,
+    4
+   ],
+   "context": "none"
+  },
+  {
+   "id": "C27",
+   "what": "byte FF after a lone CR (E2); editors break the line at the CR",
+   "src": {
+    "hex": "6c616e67756167652070706c2d310dff"
+   },
+   "raw": {
+    "code": "E2",
+    "start": [
+     1,
+     16
+    ],
+    "end": [
+     1,
+     16
+    ]
+   },
+   "native": {
+    "kind": "point",
+    "at": [
+     1,
+     16
+    ],
+    "reason": "invalid-bytes"
+   },
+   "editor": [
+    1,
+    0,
+    1,
+    0
+   ],
+   "context": "none"
+  },
+  {
+   "id": "C28",
+   "what": "byte FF as the first byte (E2)",
+   "src": {
+    "hex": "ff"
+   },
+   "raw": {
+    "code": "E2",
+    "start": [
+     1,
+     1
+    ],
+    "end": [
+     1,
+     1
+    ]
+   },
+   "native": {
+    "kind": "point",
+    "at": [
+     1,
+     1
+    ],
+    "reason": "invalid-bytes"
+   },
+   "editor": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "context": "none"
+  },
+  {
+   "id": "G1",
+   "what": "parser: EOF where `state` is required (B1c report, not the lexer)",
+   "src": {
+    "text": "language ppl-1\ncapabilities ppl-core-v0\npackage x\n"
+   },
+   "raw": {
+    "code": "G",
+    "eof": true
+   },
+   "native": {
+    "kind": "point",
+    "at": [
+     4,
+     1
+    ],
+    "reason": "eof"
+   },
+   "editor": [
+    3,
+    0,
+    3,
+    0
+   ],
+   "context": "none"
+  },
+  {
+   "id": "G2",
+   "what": "parser: EOF without final LF",
+   "src": {
+    "text": "language ppl-1\ncapabilities ppl-core-v0\npackage x"
+   },
+   "raw": {
+    "code": "G",
+    "eof": true
+   },
+   "native": {
+    "kind": "point",
+    "at": [
+     3,
+     10
+    ],
+    "reason": "eof"
+   },
+   "editor": [
+    2,
+    9,
+    2,
+    9
+   ],
+   "context": "none"
+  },
+  {
+   "id": "G3",
+   "what": "parser: blamed token where `state` is required",
+   "src": {
+    "text": "language ppl-1\ncapabilities ppl-core-v0\npackage x x\n"
+   },
+   "raw": {
+    "code": "G",
+    "start": [
+     3,
+     11
+    ],
+    "end": [
+     3,
+     11
+    ]
+   },
+   "native": {
+    "kind": "chars",
+    "start": [
+     3,
+     11
+    ],
+    "end": [
+     3,
+     11
+    ]
+   },
+   "editor": [
+    2,
+    10,
+    2,
+    11
+   ],
+   "context": "token"
+  }
+ ],
+ "old": {
+  "rule": "submitted P4/P7/P8 conversion: raw inclusive end + 1, no kind",
+  "inventsCharacter": [
+   "C02",
+   "C04",
+   "C05",
+   "C07",
+   "C25",
+   "C26",
+   "C27",
+   "C28"
+  ]
+ },
+ "control": {
+  "checksWithoutLexer": 94,
+  "checksWithLexer": 125
+ },
+ "faults": [
+  {
+   "id": "LF1",
+   "edit": "chars(): start equal to end returns an insertion point (one-character span converted to a point)",
+   "fails": [
+    "N C01",
+    "N C06",
+    "N C11",
+    "N C12",
+    "N C13",
+    "N C14",
+    "N C15",
+    "N C17",
+    "N C21",
+    "N C22",
+    "N G3",
+    "R C01",
+    "R C06",
+    "R C11",
+    "R C12",
+    "R C13",
+    "R C14",
+    "R C15",
+    "R C17",
+    "R C21",
+    "R C22",
+    "R G3"
+   ],
+   "count": 22
+  },
+  {
+   "id": "LF2",
+   "edit": "point(): returns a one-character span at the point (point expanded to one character)",
+   "fails": [
+    "N C02",
+    "N C04",
+    "N C05",
+    "N C07",
+    "N C25",
+    "N C26",
+    "N C27",
+    "N C28",
+    "N G1",
+    "N G2",
+    "R C02",
+    "R C04",
+    "R C05",
+    "R C07",
+    "R C25",
+    "R C26",
+    "R C27",
+    "R C28",
+    "R G1",
+    "R G2",
+    "X C02",
+    "X C04",
+    "X C05",
+    "X C07",
+    "X C25",
+    "X C26",
+    "X C27",
+    "X C28",
+    "X G1",
+    "X G2"
+   ],
+   "count": 30
+  },
+  {
+   "id": "LF3",
+   "edit": "editor range of a span ends at the last character, not after it (endpoint shifted by one)",
+   "fails": [
+    "R C01",
+    "R C06",
+    "R C08",
+    "R C09",
+    "R C10",
+    "R C11",
+    "R C12",
+    "R C13",
+    "R C14",
+    "R C15",
+    "R C16",
+    "R C17",
+    "R C18",
+    "R C19",
+    "R C20",
+    "R C21",
+    "R C22",
+    "R C23",
+    "R C24",
+    "R G3",
+    "X C01",
+    "X C06",
+    "X C08",
+    "X C09",
+    "X C10",
+    "X C11",
+    "X C12",
+    "X C13",
+    "X C14",
+    "X C15",
+    "X C16",
+    "X C17",
+    "X C18",
+    "X C19",
+    "X C20",
+    "X C21",
+    "X C22",
+    "X C23",
+    "X C24",
+    "X G3"
+   ],
+   "count": 40
+  },
+  {
+   "id": "LF4",
+   "edit": "token-only lookup: a diagnostic outside a token or string is dropped (comment and whitespace diagnostics lost)",
+   "fails": [
+    "N C01",
+    "N C11",
+    "N C12",
+    "N C13",
+    "N C14",
+    "N C22",
+    "R C01",
+    "R C11",
+    "R C12",
+    "R C13",
+    "R C14",
+    "R C22",
+    "X C01",
+    "X C11",
+    "X C12",
+    "X C13",
+    "X C14",
+    "X C22"
+   ],
+   "count": 18
+  },
+  {
+   "id": "LF5",
+   "edit": "empty or missing header line placed at the end of the previous line",
+   "fails": [
+    "N C02",
+    "N C07",
+    "R C02",
+    "R C07"
+   ],
+   "count": 4
+  },
+  {
+   "id": "LF6",
+   "edit": "every scalar counted as one UTF-16 unit",
+   "fails": [
+    "R C13",
+    "R C14",
+    "R C15",
+    "R C20",
+    "R C26",
+    "X C13",
+    "X C14",
+    "X C15",
+    "X C20"
+   ],
+   "count": 9
+  },
+  {
+   "id": "LF7",
+   "edit": "L4 and L5 reported file-level (invalid escape given no location)",
+   "fails": [
+    "N C16",
+    "N C17",
+    "N C18",
+    "N C19",
+    "R C16",
+    "R C17",
+    "R C18",
+    "R C19",
+    "X C16",
+    "X C17",
+    "X C18",
+    "X C19"
+   ],
+   "count": 12
+  },
+  {
+   "id": "LF8",
+   "edit": "editor range of an EOF point extends one character",
+   "fails": [
+    "R C02",
+    "R C04",
+    "R C05",
+    "R G1",
+    "R G2",
+    "X C02",
+    "X C04",
+    "X C05",
+    "X G1",
+    "X G2"
+   ],
+   "count": 10
+  },
+  {
+   "id": "LF9",
+   "edit": "E2 reported as a one-character span (malformed offset treated as a decoded character)",
+   "fails": [
+    "N C25",
+    "N C26",
+    "N C27",
+    "N C28",
+    "R C25",
+    "R C26",
+    "R C27",
+    "R C28",
+    "X C25",
+    "X C26",
+    "X C27",
+    "X C28"
+   ],
+   "count": 12
+  }
+ ]
+}
