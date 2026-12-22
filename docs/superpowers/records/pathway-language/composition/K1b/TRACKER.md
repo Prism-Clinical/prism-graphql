@@ -4,13 +4,13 @@ The only status list for the K1b batches, and the single source for the batch in
 
 ## Method lock
 
-The accepted K1a method (r3 accepted at `164c31b`, [review](../reviews/K1a.md)). Every batch uses these files unchanged; `check-batches.py` compares their SHA-256. Only an accepted K1a repair may change them, and its acceptance updates this table ([README §7](README.md#7-methodology-defects)).
+The accepted K1a method (r3 accepted at `164c31b`, identifier amendment accepted at `9da91fe9`, [review](../reviews/K1a.md)). Every batch uses these files unchanged; `check-batches.py` compares their SHA-256. Only an accepted K1a repair may change them, and its acceptance updates this table ([README §7](README.md#7-methodology-defects)).
 
 | File | SHA-256 |
 |---|---|
-| `artifacts/K1/PROTOCOL.md` | `6475f3ff2d80e3661aa7aa4156da0c6638a75b25dafc70e9d3aeb2ba48fddb08` |
-| `artifacts/K1/records.schema.md` | `d49223ff0d596b8aa3ba7c387e751d003a1fb2ef8b7d8502114898b6c3f1b2b5` |
-| `artifacts/K1/check-records.py` | `0bb496b4c266e46d67c8bb1ca18b5004e9087adc2486e278ffbc451fa4163af6` |
+| `artifacts/K1/PROTOCOL.md` | `18e68933c45112fe5404053ce92ba918a91a267bdd02c0878c2941b262d0da3c` |
+| `artifacts/K1/records.schema.md` | `102a52412fb4a640ff1341238e5d8f0030aa5f93c9f313a47c94e03b3e89ae48` |
+| `artifacts/K1/check-records.py` | `5581e22b4b281890be58991fcdf0725545c8f201f0c03ff7a33674bb63137df5` |
 | `artifacts/K1/corpus-classification.json` | `3b767911992d470de018cdb8ae0b4f9b02ef0096a1040453f912aead50b2849c` |
 | `artifacts/K1/records/GBS-Pregnancy-Care-Plan.json` | `26f4fbe54602519c8f3629a839109a5e9b4d32e4a94e1f49e0dd49c997854e96` |
 
@@ -245,3 +245,5 @@ States and transitions are the Composition ones ([tracker](../TRACKER.md#allowed
 2026-12-21. **PLAN repair 7 submitted**: in-progress → in-review (`reopened` kept). Claim `cdd56658`; expectations `9a526832` (X1–X9, unchanged); candidate `0a856772`. `check-batches.py` accepts canonical `XD-7x-` suffixes (`01`–`09`, then `10` upward; ASCII; no ceiling; part letter = From part); README §8.1.4 and §8.1.3 updated; every existing ID byte-identical. Self-test 501/501 (`-I`, `-I -O`), lifecycle 27/27, faults 28/28; the reviewer's 197-row control now gives only the two K1b.7b coverage errors; K1b.7a digest `db3a7cae…` unchanged. Capacity assessment ([X14–X15](../artifacts/K1b/PLAN.md#x14-results-identifier-capacity-analytical-k1brepair7capacitypy-output-capacitytxt)) raises [D-K1b-4](../DECISIONS.md#4-raised-decisions) (pending, non-blocking). K1b.7a accepted (provisional); K1b.7b changes-requested (blocker confirmed, unchanged); K1b.7 subdivided; K1b.7c–e and K1b.8 queued.
 
 2026-12-22. **PLAN repair 7 accepted** at 8e713482, in-review → accepted. [Independent re-review](../reviews/K1b/PLAN.md) confirms D-K1b-3 resolves the ledger capacity defect. No earlier acceptance invalidated. K1b.7b stays changes-requested, eligible for repair. D-K1b-4 pending. No batch started.
+
+2026-12-22. **K1a identifier amendment accepted** at `9da91fe9`. [Independent review](../reviews/K1a.md) updated three method-lock hashes under §7 rule 8. No accepted evidence invalidated.

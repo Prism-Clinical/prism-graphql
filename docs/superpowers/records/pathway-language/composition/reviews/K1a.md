@@ -156,3 +156,23 @@ Reviewed `091ea54531df07665c27643745b671dda11f4805` under Composition REVIEW §6
 **K1a repair only (items 1–5).** Amend protocol, schema and validator consistently across supported prefixes. Use unique positive ASCII decimal spellings, minimum three record digits and two group digits, without a fixed upper width. Preserve numeric ordering across width boundaries, exact references, group membership, retirement and existing validation semantics. Check long suffixes without unsafe integer conversion. Revalidate all seven complete files and the partial HDP evidence against the accepted baseline, including the K1b.7a digest. Preserve accepted IDs, records and history.
 
 **Handoff.** No ready dependent needs demotion. K1b's parent status is derived. No batch is active. K1b.7b stays changes-requested and K1b.7a provisionally accepted. The executor leaves the lock untouched. At K1a re-acceptance the reviewer updates the lock and determines whether any batch requires reopening. PLAN remains accepted pending a separate amendment for items 6–7 (allocations and earlier-part change IDs) before K1b.7b resumes. No batch work is claimed here.
+
+## 2026-12-22 — Independent re-review of the identifier amendment
+
+Target `9da91fe98da73ecb901a89aaf74c92d8f236af93`, base `4681191e32e9ee913f88f9f212aae7c18f9cede8`. Claim c09bae4c, expectations 6b244864 before candidate 67ed003d. Reviewed the 13 paths under Composition REVIEW §§2–6 against D-K1b-4 items 1–5. Expectations unchanged. No earlier reviews, accepted records, K1b or external paths changed in the submission.
+
+**Capacity finding resolved.** PROTOCOL §17 and the schema specify canonical positive ASCII decimal suffixes with minimum widths three and two. The checker validates the whole ID and orders record suffixes by width then digits. The common grammar is appropriate for /2 and /3. No semantic or structural migration is required. Keeping r3 and k1-records/3 is appropriate for this amendment. Zero and non-ASCII spellings previously admitted by the old patterns are excluded. None occur in accepted data.
+
+**Independent evidence.** Ran id-compat.py against an archive of the base. All eight files were byte-identical with identical checker results and equivalent widened copies. Seven complete files passed. The HDP file still has only the known E-COVER at 382. The partial dispatcher still expects the 550 boundary while K1b.7b is stopped. Its two coverage messages are expected. K1b.7a digest remains db3a7cae61552c7985c3bc1989be86fa24b9d6aff673d1f18c76c13814a57f0e.
+
+On disposable THY copies I remapped declarations and references across both width boundaries, reversed group order, swapped R999/R1000, exercised 12,001-digit record and group IDs, and tried a mixed digit and a padded group. All 12 checks in normal and optimized Python behaved as intended. The submitted six reproductions pass. No extraction was reinterpreted.
+
+**Checks.** 198/198 checker controls in both modes, 140/140 identifier controls, corpus hashes, semantic controls, original faults, UTI recovery, logic oracle and oracle faults passed. Batch controls 501/501. Rebuilt all 27 lifecycle states against a scratch copy with proposed lock and checked validation and dispatch in each, without nested self-tests per state. Pack checks, pack self-test, 450 protected files and diff checks passed. Historical compat.py and compat-controls.py remain 7/10 and 16/17 on both trees, identical after removing checkout paths. The old four-file inventory and UTI expectations predate the current corpus state.
+
+**Optional portability note.** Python 3.10.5 caught 21/22 faults. F19 restores int() and that interpreter has no integer-string digit cap, so the faulty version also handles 5,001 digits. The submitted expectation explicitly uses Python 3.12 with a 4,300-digit limit. On 3.12.11 I selected F19 from the submitted harness and reproduced its intended failure. Keep the 140-control suite alongside the embedded tests, since five faults require it. For future runs, state the digit-limit prerequisite in the fault runner and distinguish an unsupported environment from successful detection.
+
+The 3.12.11 F19 rerun passed in both normal and optimized modes with 140/140 clean controls before and after. I did not repeat the other 21 mutations in optimized mode or run engine or clinical tests.
+
+No blocking findings. Updated only the three changed lock hashes after verifying all five against disk and §12.8. GBS, K1b.1–6 and K1b.7a are unaffected and retain their prior acceptance states. K1b.7b remains changes-requested. D-K1b-4 items 6–7 require a separate PLAN reopening before resumption.
+
+**Verdict — accepted**
