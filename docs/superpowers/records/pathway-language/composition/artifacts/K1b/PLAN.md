@@ -1717,3 +1717,210 @@ The future K1b.7b repair agent:
 > - `--scope PLAN <pre-claim> <target>`.
 >
 > Confirm the allocation table, the K1b.7a digest and the Y3 audit. On acceptance, leave K1b.7b changes-requested so dispatch gives "repair K1b.7b". Append the verdict to reviews/K1b/PLAN.md.
+
+## Repair 9 — 2026-12-22 (Repair 8 review F1–F2: block-endpoint prefixes and planning digest writes)
+
+A narrow validation repair of the two blocking findings of the [independent Repair 8 review](../../reviews/K1b/PLAN.md) (ae18b8ef). The approved D-K1b-4 design is preserved exactly: the five allocations, the source boundaries, canonical widened identifiers, the gap and group-continuity rules, cross-part rules, all evidence, all earlier expectations, and the K1a methodology and lock. No owner decision is raised. K1b.7b is not resumed.
+
+### Z1. Baseline and claim
+
+| | |
+|---|---|
+| Pre-claim | `ae18b8efd1983c1bdf4395e0ac20156083ca5d32` (review, changes-requested; clean tree; local = remote) |
+| States at claim | K1a accepted (lock matching; check-records self-test 198/198, id-controls 140/140); PLAN changes-requested (`reopened` history kept); K1b.7a accepted (provisional); K1b.7b changes-requested; K1b.7c–e and K1b.8 queued; nothing ready or in progress; `--next` `repair PLAN`; check-batches and check-pack 0 errors |
+| Claim | `6347cc9f` |
+| Frozen expectations | `a7856e7f` ([`K1b/repair9/EXPECTATIONS.md`](../../K1b/repair9/EXPECTATIONS.md) A–J, with `reproduce-findings.py` and `reproduce-before.txt`), committed before the checker changed |
+| Candidate | `8bc1d9f3` |
+
+### Z2. Reproductions, before and after
+
+[`reproduce-findings.py`](../../K1b/repair9/reproduce-findings.py) `<repository> <commit>` clones the commit into a temporary directory and mutates only the clone. Outputs: [`reproduce-before.txt`](../../K1b/repair9/reproduce-before.txt) at `b4a0f322`, and [`reproduce-after.txt`](../../K1b/repair9/reproduce-after.txt) at the candidate.
+
+| Case | Mechanism | b4a0f322 | candidate |
+|---|---|---|---|
+| F1a `HDP-R230–XYZ-R599` in tracker **and** prompt | ordinary parts check | exit 0, 0 errors | exit 1: `parts: K1b.7b record block '`HDP-R230–XYZ-R599`' is malformed or does not use the inventory prefix HDP at both ends …` |
+| F1b same | C01 table pin | exit 1 (pin only) | exit 1 (unchanged) |
+| F1c tracker only | prompt consistency | exit 1, only the prompts error | exit 1, prompts error **and** parts error |
+| F2 K1b.7b digest `—` → 64 zeros, committed | `--scope PLAN 0f014d47 HEAD` | exit 0 | exit 1: `changes the region SHA-256 cell of K1b.7b in the K1b.7 parts ledger ('—' -> '000…'; planning never writes, replaces or erases region digests)` |
+| F2 same | check, C01, C02 | exits 0, 0, 0 | exits 0, 0, 0 (expected: one tree cannot show who wrote a digest, so `--scope` is the enforcement point the review asked for) |
+
+In the after run, the F2 scope range `0f014d47..HEAD` also contains the reviewer's own commit ae18b8ef, so it reports `reviews/K1b/PLAN.md` and `reviews/README.md` as well. Against the real pre-claim, `--scope PLAN ae18b8ef… HEAD` gives 0 errors.
+
+### Z3. Root causes and corrections
+
+**F1.**
+- Root cause: `id_block` matched `[A-Z0-9]+-R…` at both ends and discarded both prefixes, and `parts_shape` tested only the lower end with `startswith`.
+- Correction: `id_block(text, prefix)` requires the same pattern at both ends, and `load()` passes `re.escape(<inventory prefix of K1b.7>)`, so the inventory is the source of truth. A block with a wrong, lowercase, mixed-case, missing or extended prefix at either end parses to `None`, so no consumer (ownership, membership, update checks) can derive a position from its suffix.
+- `parts_shape` reports a malformed block and an order or overlap problem separately; both begin `parts: <part> record block`. The `startswith` test is removed, leaving one validation boundary.
+- Unchanged: both separators, whitespace, canonical suffixes, widths beyond R999, `id_key` order, overlap and gap behavior. The default pattern remains for raw-cell callers only.
+
+**F2.**
+- Root cause: the planning branch of `scope_errors` reported a changed ledger row only when its base digest was non-empty. It skipped rows missing on either side. The ordinary check's `queued`/`ready` digest guard does not cover a `changes-requested` part.
+- Correction: the `Record IDs` cell is the only cell planning may change (README §6.1). For every existing row, the digest cell is compared as text whatever its base value. A changed digest gives `changes the region SHA-256 cell of <part> …`. A removed row gives `removes the K1b.7 parts ledger row of <part>`. A new row carrying a digest gives `adds the K1b.7 parts ledger row of <part> with a region SHA-256`. The Lines rule and the frozen-row rule are byte-identical.
+- Each rule has its own message, so a combined change reports every violated rule. Extraction and consolidation scope are unchanged.
+- README §6.1's planning "Never" cell now states the same rule in one clause: "a region SHA-256 cell even when empty, or an existing row; a new row never carries a region SHA-256".
+
+### Z4. Focused related-defect audit
+
+| Class | Path | Finding |
+|---|---|---|
+| F1: prefix discarded / first endpoint only | `id_block`, `parts_ledger`, `parts_shape` | F1, fixed |
+| F1: ownership by suffix alone | later-reference update old target (`in_block` with the generic prefix) | **A1, repaired** (README §8.1.7: a retired ID is a record ID): `XYZ-R231` was accepted as a retired K1b.7b ID. The update check now requires the inventory prefix (Q13). The existing membership line is unchanged |
+| F1 | records-file membership | none: wrong-prefix record IDs are rejected by the pinned identity check |
+| F1 | `part_of_id` | none after F1: applied to records (pinned identity) and validated update targets |
+| F1 | XD rows | none: resolved through the records, not suffixes |
+| F1: matching prompt treated as proof | prompt consistency | a raw-text comparison, not grammar validation. It is no longer the only mechanism (Q01–Q10 report no prompts error, Q14 both) |
+| F2: evidence protected only when populated | planning digest cell | F2, fixed |
+| F2: row restructuring bypass | planning, existing row removed, renamed, malformed or table heading renamed | **A2, repaired** (S10, G10a–d) |
+| F2: empty field acquires content | planning, new row with a digest | **A3, repaired** (S11, G23n); creation with `—` stays valid (S23, G23, real Repair 3 history) |
+| F2: one field checked, another overlooked | planning row cells | the `Part` cell is the key (A2/A3), and Lines, digest and frozen rows are each checked |
+| F2: bypass by an unrelated valid change | batch rows, Composition rows, lock, inventory | none: whole state/evidence or whole table compared |
+| observation (not changed) | extraction may change any cell of its own ledger row (README §6.1) | an extraction changing its own Lines or block is still rejected by the ordinary check through prompt consistency and the partition, and it may not edit prompts. No accepted rule is violated, so this is documented only |
+
+### Z5. Requirement-to-control traceability
+
+| Requirement | Controls |
+|---|---|
+| both endpoints validated independently | units 1–2, Q01, Q02; faults F01, F02 |
+| exact case-sensitive inventory prefix | units 3–10 and the literal `H.P` pair; Q03–Q10; C03; faults F03, F04, F05 |
+| canonical suffix, widths beyond R999, R999/R1000 | units `HDP-R600–HDP-R1399`, `HDP-R998–HDP-R1001`, 9; Q09; Repair 8 units unchanged |
+| both separators, whitespace | units (hyphen, spaces); Q11, Q12 |
+| order, overlap, gap preserved | Repair 8 N12 / N12b unchanged; F18 of the Repair 8 rerun |
+| parts error with identical malformed metadata | Q01–Q10 (`no prompt error` asserted); reviewer case Q01 and reproduce-after F1a |
+| ownership not via suffix | A1 / Q13 / F13; `parts_ledger` unit |
+| digest cell compared regardless of base | S01–S05, G01–G05; F06, F07, F09 |
+| digest + allocation, + documentation, + boundary, + other batch | S06–S09, G06–G09; F08, F12 |
+| row removal / restructuring | S10a–b, G10a–d; F14 |
+| creation preserved, creation with digest rejected | S23, G23, real Repair 3 history; S11, G23n; F11, F15 |
+| extraction and repair digest writes preserved | S24, S25, G24, G25, real K1b.7a history (3 cases); F10 |
+| other parts / consolidation still rejected | S26, S27, G26, G27 |
+| changes-requested part | G01 (K1b.7b is changes-requested); F09 detected only by the real `--scope` path |
+| real `--scope` over git | G01–G27 (temporary repositories) and `scope-git.py` (real history) |
+
+### Z6. Expected and observed
+
+| Expectation | Observed |
+|---|---|
+| A reproductions | as frozen (Z2) |
+| C F1 units 29, Q01–Q14, C03 | all pass |
+| D audit: A1 is a defect | confirmed: Q13 fails with the A1 fix reverted (F13) |
+| E direct scope S01–S27 (20), git G01–G27 (22) | all pass; the parts chosen at run time are E = K1b.7b and A = K1b.7a |
+| E.3 real history 5/5 | 5/5 under `-I` and `-I -O` ([`scope-git.txt`](../../K1b/repair9/scope-git.txt)) |
+| F audit: A2 and A3 are defects | confirmed (F14, F15) |
+| H 86 new controls, self-test 765, fixture self-test 727 | PASS: 765/765 under `-I` and `-I -O` (679 earlier + 86 Repair 9); the nested fixture self-test in every lifecycle state passes 727/727 |
+| H lifecycle 27/27 | PASS: 27/27 states under `-I` and `-I -O` |
+| I restart simulation | 17/17 (Z10) |
+| J faults 32/32, no detection outside the predicted families | PASS: 32/32 runs (F01–F16 under `-I` and `-I -O`) detected by the intended control, clean before and after; 176 additional detections, all inside the predicted families (output `faults.txt`) |
+
+**Discrepancies.** No expected outcome differed. Implementation-level corrections:
+1. G06 and G08 first failed at fixture setup: a second edit of the same ledger row looked the row up by its original text. Rows are now found by part name within the ledger section. This happened before the first full run and was a control defect, not a checker defect.
+2. `resume-sim.py` first copied only `composition/` and `corpus/`, so `check-pack` failed on links into sibling directories. The K1c check then "passed" on a broken-link error rather than a K1c error. The simulation now copies the whole `pathway-language` directory. It records `check-pack`'s errors on the untouched copy as a baseline: five links that leave `pathway-language` for repository specs and libraries, broken in any partial copy. It then requires that acceptance adds no error and that K1c adds an error naming K1c. Its tree-untouched check now compares `reviews/` and both trackers, not uncommitted work in progress.
+3. EXPECTATIONS H expected `--scope PLAN <pre-claim> HEAD`; with the review's `0f014d47` base the range includes the reviewer's commit (Z2).
+
+### Z7. Fault sensitivity ([`faults.py`](../../K1b/repair9/faults.py), output [`faults.txt`](../../K1b/repair9/faults.txt))
+
+Each fault runs on a disposable copy, under `-I` and `-I -O`:
+1. Clean: `--self-test repair9`, plus intended controls outside it, exits 0.
+2. Mutated: every FAIL line is recorded as an actual detector. The fault counts only when every intended control fails by its own assertion, with no traceback, fixture failure, unexpected exception or syntax error in the output.
+3. Restored: the clean run passes again.
+
+| Fault | Intended | Detected (each mode) |
+|---|---|---|
+| F01 lower endpoint only | unit `HDP-R230..XYZ-R599`, Q01 | yes; 12 detectors |
+| F02 upper endpoint only | unit `XYZ-R230..HDP-R599`, Q02 | yes; 4 |
+| F03 ends agree, inventory ignored | unit `XYZ-R230..XYZ-R599`, Q03 | yes; 4 |
+| F04 case-insensitive | unit `hdp-…`, Q05 | yes; 6 |
+| F05 prompt agreement only | Q01–Q03 | yes; 8 (Q14 still passes) |
+| F06 F2 rule = Repair 8 (F2 fix reverted) | S01, G01 | yes; 26 |
+| F07 creation allowed when empty | S01–S03, G01 | yes; 14 |
+| F08 digest with allocation change | S06, G06 | yes; 2 |
+| F09 changes-requested omitted | G01 | yes; 11 (all G; S01 still passes, as predicted) |
+| F10 all digest writes prohibited | S24, S25, G24, G25 | yes; 4 |
+| F11 creation impossible | S23, G23 | yes; 4 |
+| F12 boundary rule removed | Repair 8 Lines control, S08, G08 | yes; 3 |
+| F13 A1 reverted | Q13 | yes; 1 |
+| F14 A2 reverted | S10a, G10a | yes; 6 |
+| F15 A3 reverted | S11, G23n | yes; 2 |
+| F16 F1 fix reverted | unit `HDP-R230..XYZ-R599`, Q01 | yes; 17 |
+
+Prediction accuracy: 32/32 as predicted. Every additional detection is in the predicted family: the F1 units and Q controls for F01–F05 and F16, the S/G controls for the F2 faults, and Q13 alone for F13. F06 and F16 show that reverting either fix alone fails new controls.
+
+### Z8. Historical compatibility
+
+| Item | Result |
+|---|---|
+| `K1b/repair8/` | byte-identical (0 changed files since the pre-claim) |
+| Repair 8 faults | the unchanged harness stops at F01 (`target occurs 0 times`), as predicted. [`repair8-faults-rerun.py`](../../K1b/repair9/repair8-faults-rerun.py) adapts only F01's and F19's anchor `[A-Z0-9]+-R` → `(?:{prefix})-R` (output `repair8-faults-rerun.txt`): 40/40 on Python 3.12.3. Python 3.10 lacks the integer digit limit and would miss F11 (the reviewer's 38/40); that environment was not used here |
+| Repair 7 faults (via `repair8/repair7-faults-rerun.py`) | PASS: 28/28 |
+| Repair 4 / Repair 5 faults | PASS: 22/22 (Repair 4) and 24/24 (Repair 5) |
+| `repair8/compat.py` | byte-identical to `compat-base.txt`: corpus 10/10, pins 5/5, the seven records files, HDP `E-COVER` at 382, check-records self-test 198/198, K1a id-controls 140/140, check-pack, `--digest`/`--partial` |
+| `repair8/reproduce-limits.py` | identical to `reproduce-limits.txt` |
+| `repair8/resume-sim.py` | 21/21 |
+| K1a self-test / id-controls (direct) | 198/198, 140/140 |
+
+### Z9. Lifecycle, scope and full verification (clean clone of the candidate)
+
+| Check | Result |
+|---|---|
+| `check-batches.py` | 0 errors; `--next` `continue PLAN (active claim)` before submission, `review PLAN` after |
+| `--self-test` | PASS: 765/765 under `-I` and `-I -O` (679 earlier + 86 Repair 9); the nested fixture self-test in every lifecycle state passes 727/727 |
+| `--lifecycle` (27 states) | PASS: 27/27 states under `-I` and `-I -O` |
+| `--scope PLAN ae18b8efd1983c1bdf4395e0ac20156083ca5d32 <target>` | 0 errors (candidate: 10 files) |
+| `check-pack.py`, `--self-test` | 0 errors; passes |
+| K0 `check-protected.js --root` | 450 files, 0 problems |
+| whitespace (`ppl-whitespace.sh`), `git diff --check ae18b8ef… <target>` | PASS; `git diff --check` clean |
+| environment | Python 3.12.3 (`default_max_str_digits` 4300, in force; the only Python installed); git 2.43.0; Node v20.20.0 |
+
+### Z10. K1b.7a digest and the K1b.7b restart simulation
+
+`--digest K1b.7a` is `db3a7cae61552c7985c3bc1989be86fa24b9d6aff673d1f18c76c13814a57f0e`, and its ledger cell is unchanged.
+
+[`resume-sim.py`](../../K1b/repair9/resume-sim.py) (output [`resume-sim.txt`](../../K1b/repair9/resume-sim.txt)) passes 17/17. It runs the unchanged Repair 8 simulation (21/21), then accepts PLAN in its own disposable copy and checks:
+- `check-batches` 0 errors and `--next` `repair K1b.7b`;
+- `check-pack` adds no error;
+- K1b.7a accepted with digest `db3a7cae…`; K1b.7b changes-requested;
+- K1b.7b's block parses with the inventory prefix to R230–R599;
+- `artifacts/K1b/K1b.7b.md` is byte-identical to its blocker submission `050b2b14`;
+- `--partial K1b.7b` keeps the two coverage errors through line 550;
+- K1b.7c, 7d, 7e and K1b.8 in progress, and K1b.8 ready, are rejected;
+- the top-level K1c in progress is rejected by `check-pack` (`more than one slice in-progress: ['K1b', 'K1c']`);
+- K1b.7b claimed in repair mode is valid (`continue K1b.7b (active claim)`);
+- the real `reviews/` and trackers are untouched.
+
+The K1b.7b repair agent follows Repair 8 Y9 unchanged.
+
+### Z11. Limitations and reviewer judgments
+
+1. **Enforcement point for F2.** A planning-written digest is rejected by `--scope PLAN`, which the reviewer reruns. The ordinary check cannot tell who wrote a digest in a single tree, so it still accepts a digest on a changes-requested part (that is legitimate after a reopening). *Judgment:* whether that matches the review's intent.
+2. **Strict digest-cell text.** `—` → empty is also a cell change, which planning has no reason to make.
+3. **G controls follow the real ledger.** They pick the first empty-digest part and the first part with a digest at run time, so K1b.7b's later digest does not break them. When no part has an empty digest, the empty-digest cases report "not applicable". They are skipped in generated fixture packs, as C01–C03 are.
+4. **Repair 8 C01** still pins today's table and the K1b.7a digest, unchanged. A future reopening of K1b.7a will need it updated, as before.
+5. **Extraction's own row** may change any of its cells under README §6.1. Other checks cover it (Z4); no rule was added.
+6. **Python 3.12.3 only.** The Repair 8 F11 probe needs the integer digit limit; Python 3.10.5 detects 38/40 (reviewer).
+7. No owner decision, methodology change or allocation policy. No self-acceptance; K1b.7b is not resumed.
+
+### Z12. Reproduction commands and re-review handoff
+
+From the composition directory of a clone at the submission:
+
+```
+python3 -I K1b/check-batches.py; python3 -I K1b/check-batches.py --next
+python3 -I K1b/check-batches.py --self-test repair9        # 86 controls
+python3 -I K1b/check-batches.py --self-test                # 765
+python3 -I K1b/check-batches.py --scope PLAN ae18b8efd1983c1bdf4395e0ac20156083ca5d32 HEAD
+python3 -I K1b/repair9/reproduce-findings.py ../../../../.. b4a0f3228d133176f2907bd66464e220702bf389
+python3 -I K1b/repair9/reproduce-findings.py ../../../../.. <submission>
+python3 -I K1b/repair9/scope-git.py
+python3 -I K1b/repair9/faults.py ..                        # 32/32 (Python 3.12)
+python3 -I K1b/repair9/repair8-faults-rerun.py ..          # 40/40 (Python 3.12)
+python3 -I K1b/repair9/resume-sim.py ..
+python3 -I K1b/repair8/compat.py .. | diff K1b/repair8/compat-base.txt -
+```
+
+> Re-review K1b PLAN repair 9 (Repair 8 review F1–F2) under composition/K1b/REVIEW.md §6. Target: the submission commit on feat/ppl-composition-workstream. Pre-claim ae18b8efd1983c1bdf4395e0ac20156083ca5d32, claim 6347cc9f, expectations a7856e7f (unchanged), candidate 8bc1d9f3. Confirm:
+> - F1 and F2 against the reproductions (Z2);
+> - the audit (Z4);
+> - the allocations and the K1b.7a digest unchanged;
+> - `--scope PLAN <pre-claim> <target>`.
+>
+> On acceptance, leave K1b.7b changes-requested so dispatch gives "repair K1b.7b". Append the verdict to reviews/K1b/PLAN.md.

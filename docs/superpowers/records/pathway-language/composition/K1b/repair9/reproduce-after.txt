@@ -1,0 +1,30 @@
+reproduce-findings at 8bc1d9f393ec
+F1a both tracker ledger and K1b.7b prompt edited (matching metadata): ordinary check
+  $ python3 -I K1b/check-batches.py    -> exit 1
+    ERROR: parts: K1b.7b record block '`HDP-R230–XYZ-R599`' is malformed or does not use the inventory prefix HDP at both ends ('<prefix>-R<n>–<prefix>-R<n>', canonical ASCII numbers)
+    check-batches: 1 error(s)
+F1b same edit: the C01 allocation pin (self-test of the real pack)
+  $ python3 -I K1b/check-batches.py --self-test C01 real   -> exit 1
+    FAIL: repair8 C01 real ledger is the approved allocation; K1b.7a digest cell unchanged -> ledger [('K1b.7a', '1–382', '`HDP-R001–HDP-R229`'), ('K1b.7b', '383–550', '`HDP-R230–XYZ-R599`'), ('K1b.7c', '551–983', '`HDP-R600–HDP-R1399`'), ('K1b.7d', '984–1428', '`HDP-R1400–HDP-R2299`'), ('K1b.7e', '1429–1678', '`HDP-R2300–HDP-R2599`')] digest db3a7cae6155
+    self-test: FAILED
+F1c tracker ledger edited alone (prompt keeps HDP-R599): ordinary check
+  $ python3 -I K1b/check-batches.py    -> exit 1
+    ERROR: prompts/K1b.7b: Record IDs '`HDP-R230–HDP-R599`' != '`HDP-R230–XYZ-R599`'
+    ERROR: parts: K1b.7b record block '`HDP-R230–XYZ-R599`' is malformed or does not use the inventory prefix HDP at both ends ('<prefix>-R<n>–<prefix>-R<n>', canonical ASCII numbers)
+    check-batches: 2 error(s)
+F2 K1b.7b ledger digest cell '—' -> 64 zeros, committed locally
+  $ python3 -I K1b/check-batches.py --scope PLAN 0f014d47 HEAD   -> exit 1
+    scope PLAN (planning) 0f014d47..HEAD: 32 file(s) changed
+    ERROR: scope: PLAN (planning) changes review record reviews/K1b/PLAN.md (reviewer only)
+    ERROR: scope: PLAN (planning) changes review record reviews/README.md (reviewer only)
+    ERROR: scope: PLAN (planning) changes the region SHA-256 cell of K1b.7b in the K1b.7 parts ledger ('—' -> '0000000000000000000000000000000000000000000000000000000000000000'; planning never writes, replaces or erases region digests)
+    scope: 3 error(s)
+  $ python3 -I K1b/check-batches.py    -> exit 0
+    check-batches: 0 error(s)
+  $ python3 -I K1b/check-batches.py --self-test C01 real   -> exit 0
+    PASS: repair8 C01 real ledger is the approved allocation; K1b.7a digest cell unchanged
+    self-test: all controls passed
+  $ python3 -I K1b/check-batches.py --self-test C02 --digest   -> exit 0
+    PASS: repair8 C02 --digest K1b.7a on the real pack is unchanged -> db3a7cae61552c7985c3bc1989be86fa24b9d6aff673d1f18c76c13814a57f0e
+    self-test: all controls passed
+summary: F1a ordinary exit 1, F1b C01 exit 1, F1c one-sided exit 1; F2 scope/check/C01/C02 exits [1, 0, 0, 0]

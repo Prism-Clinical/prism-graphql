@@ -1,0 +1,6 @@
+PASS: K1b.7a extraction writes its region SHA-256: --scope K1b.7a 6b88d30~1 9159697 -> exit 0, scope: 0 error(s)
+PASS: K1b.7a repair 1 replaces it (b72d3698... -> db3a7cae...): --scope K1b.7a 41a476a~1 f7815a7b -> exit 0, scope: 0 error(s)
+PASS: K1b.7a repair 2 (verifier only, digest unchanged): --scope K1b.7a aba87ac~1 635fa04 -> exit 0, scope: 0 error(s)
+PASS: PLAN repair 3 creates the K1b.7 parts table (digests —): --scope PLAN f2d19d4 f6bcdb4 -> exit 0, scope: 0 error(s)
+PASS: PLAN repair 8 reallocates the four unexecuted blocks: --scope PLAN 0f014d47 b4a0f322 -> exit 0, scope: 0 error(s)
+scope history (repair 9): all cases passed

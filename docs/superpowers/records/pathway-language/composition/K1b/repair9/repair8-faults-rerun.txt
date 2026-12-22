@@ -1,0 +1,203 @@
+anchor adapted: F01 ledger block parser back to three digits: '-R({REC_NUM})\\s*[–-]\\s*(?:{prefix})-R({REC_NUM})"'
+anchor adapted: F19 alias block ends accepted (one leading zero): '-R({REC_NUM})\\s*[–-]\\s*(?:{prefix})-R({REC_NUM})"'
+PASS: fault [-I] F01 ledger block parser back to three digits
+    intended control: repair8 unit block parses `HDP-R600–HDP-R1399`
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair8 unit block parses `HDP-R600–HDP-R1399` -> got None
+    restored: exit 0, positive control passes
+PASS: fault [-I -O] F01 ledger block parser back to three digits
+    intended control: repair8 unit block parses `HDP-R600–HDP-R1399`
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair8 unit block parses `HDP-R600–HDP-R1399` -> got None
+    restored: exit 0, positive control passes
+PASS: fault [-I] F02 record suffix admits 000
+    intended control: repair8 unit record rejects HDP-R000
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair8 unit record rejects HDP-R000
+    restored: exit 0, positive control passes
+PASS: fault [-I -O] F02 record suffix admits 000
+    intended control: repair8 unit record rejects HDP-R000
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair8 unit record rejects HDP-R000
+    restored: exit 0, positive control passes
+PASS: fault [-I] F03 record suffix admits one leading zero on widened IDs
+    intended control: repair8 unit record rejects HDP-R0999
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair8 unit record rejects HDP-R0999
+    restored: exit 0, positive control passes
+PASS: fault [-I -O] F03 record suffix admits one leading zero on widened IDs
+    intended control: repair8 unit record rejects HDP-R0999
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair8 unit record rejects HDP-R0999
+    restored: exit 0, positive control passes
+PASS: fault [-I] F04 record suffix uses Unicode decimal digits
+    intended control: repair8 unit record rejects HDP-R\u0661\u0662\u0663
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair8 unit record rejects HDP-R\u0661\u0662\u0663
+    restored: exit 0, positive control passes
+PASS: fault [-I -O] F04 record suffix uses Unicode decimal digits
+    intended control: repair8 unit record rejects HDP-R\u0661\u0662\u0663
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair8 unit record rejects HDP-R\u0661\u0662\u0663
+    restored: exit 0, positive control passes
+PASS: fault [-I] F05 group suffix admits 00
+    intended control: repair8 unit group rejects HDP-G00
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair8 unit group rejects HDP-G00
+    restored: exit 0, positive control passes
+PASS: fault [-I -O] F05 group suffix admits 00
+    intended control: repair8 unit group rejects HDP-G00
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair8 unit group rejects HDP-G00
+    restored: exit 0, positive control passes
+PASS: fault [-I] F06 records-file group identity back to two digits
+    intended control: repair8 P11 groups G99 (K1b.7b) and G100 (K1b.7c)
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair8 P11 groups G99 (K1b.7b) and G100 (K1b.7c) -> errors ["identity: group id 'HDP-G100' does not use the pinned prefix with a canonical group number (G01-G99, then G100 upward)"], next 'review K1b.7c' (expected 'review K1b.7c'), c
+    restored: exit 0, positive control passes
+PASS: fault [-I -O] F06 records-file group identity back to two digits
+    intended control: repair8 P11 groups G99 (K1b.7b) and G100 (K1b.7c)
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair8 P11 groups G99 (K1b.7b) and G100 (K1b.7c) -> errors ["identity: group id 'HDP-G100' does not use the pinned prefix with a canonical group number (G01-G99, then G100 upward)"], next 'review K1b.7c' (expected 'review K1b.7c'), c
+    restored: exit 0, positive control passes
+PASS: fault [-I] F07 change ID back to two digits
+    intended control: repair8 P12 earlier-part changes C-7c-100 and C-7c-101
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair8 P12 earlier-part changes C-7c-100 and C-7c-101 -> errors ['changes: artifacts/K1b/K1b.7c.md C-7c-100: change id is not C-7c- with a canonical number of its declaring part (01-99, then 100 upward)', 'changes: artifacts/K1b/K1b.
+    restored: exit 0, positive control passes
+PASS: fault [-I -O] F07 change ID back to two digits
+    intended control: repair8 P12 earlier-part changes C-7c-100 and C-7c-101
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair8 P12 earlier-part changes C-7c-100 and C-7c-101 -> errors ['changes: artifacts/K1b/K1b.7c.md C-7c-100: change id is not C-7c- with a canonical number of its declaring part (01-99, then 100 upward)', 'changes: artifacts/K1b/K1b.
+    restored: exit 0, positive control passes
+PASS: fault [-I] F08 change suffix admits 00
+    intended control: repair8 unit change rejects C-7c-00
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair8 unit change rejects C-7c-00
+    restored: exit 0, positive control passes
+PASS: fault [-I -O] F08 change suffix admits 00
+    intended control: repair8 unit change rejects C-7c-00
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair8 unit change rejects C-7c-00
+    restored: exit 0, positive control passes
+PASS: fault [-I] F09 change ID ignores the declaring part
+    intended control: repair8 N07 change id C-7d-100 declared by K1b.7c
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair8 N07 change id C-7d-100 declared by K1b.7c -> expected 'changes: artifacts/K1b/K1b.7c.md C-7d-100: change id is not', got no error
+    restored: exit 0, positive control passes
+PASS: fault [-I -O] F09 change ID ignores the declaring part
+    intended control: repair8 N07 change id C-7d-100 declared by K1b.7c
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair8 N07 change id C-7d-100 declared by K1b.7c -> expected 'changes: artifacts/K1b/K1b.7c.md C-7d-100: change id is not', got no error
+    restored: exit 0, positive control passes
+PASS: fault [-I] F10 ordering by plain string (digit count dropped)
+    intended control: repair8 unit order across widths (10 seeded shuffles; groups; change IDs)
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair8 unit order across widths (10 seeded shuffles; groups; change IDs) -> orders [['HDP-R001', 'HDP-R009', 'HDP-R010', 'HDP-R099']] ['HDP-G09', 'HDP-G10', 'HDP-G100', 'HDP-G1000', 'HDP-G99', 'HDP-G999'] ['C-7c-09', 'C-7c-10', 'C-7c
+    restored: exit 0, positive control passes
+PASS: fault [-I -O] F10 ordering by plain string (digit count dropped)
+    intended control: repair8 unit order across widths (10 seeded shuffles; groups; change IDs)
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair8 unit order across widths (10 seeded shuffles; groups; change IDs) -> orders [['HDP-R001', 'HDP-R009', 'HDP-R010', 'HDP-R099']] ['HDP-G09', 'HDP-G10', 'HDP-G100', 'HDP-G1000', 'HDP-G99', 'HDP-G999'] ['C-7c-09', 'C-7c-10', 'C-7c
+    restored: exit 0, positive control passes
+PASS: fault [-I] F11 comparison through int()
+    intended control: repair8 unit int-limit: 5,001-digit ownership and order under int_max_str_digits 640
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair8 unit int-limit: 5,001-digit ownership and order under int_max_str_digits 640 -> ValueError (an int() conversion hit the digit limit): Exceeds the limit (640 digits) for integer string conversion: value has 5001 dig
+    restored: exit 0, positive control passes
+PASS: fault [-I -O] F11 comparison through int()
+    intended control: repair8 unit int-limit: 5,001-digit ownership and order under int_max_str_digits 640
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair8 unit int-limit: 5,001-digit ownership and order under int_max_str_digits 640 -> ValueError (an int() conversion hit the digit limit): Exceeds the limit (640 digits) for integer string conversion: value has 5001 dig
+    restored: exit 0, positive control passes
+PASS: fault [-I] F12 ownership by the last three digits
+    intended control: repair8 unit owner HDP-R1100 -> K1b.7c
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair8 unit owner HDP-R1100 -> K1b.7c -> got K1b.7a
+    restored: exit 0, positive control passes
+PASS: fault [-I -O] F12 ownership by the last three digits
+    intended control: repair8 unit owner HDP-R1100 -> K1b.7c
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair8 unit owner HDP-R1100 -> K1b.7c -> got K1b.7a
+    restored: exit 0, positive control passes
+PASS: fault [-I] F13 records-file block membership check removed
+    intended control: repair8 N01 K1b.7c record HDP-R1400 outside its block
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair8 N01 K1b.7c record HDP-R1400 outside its block -> expected 'hdp: HDP-R1400 lies in K1b.7c but outside its record block', got no error
+    restored: exit 0, positive control passes
+PASS: fault [-I -O] F13 records-file block membership check removed
+    intended control: repair8 N01 K1b.7c record HDP-R1400 outside its block
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair8 N01 K1b.7c record HDP-R1400 outside its block -> expected 'hdp: HDP-R1400 lies in K1b.7c but outside its record block', got no error
+    restored: exit 0, positive control passes
+PASS: fault [-I] F14 records-file record identity back to three digits
+    intended control: repair8 P03 K1b.7c record R1100
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair8 P03 K1b.7c record R1100 -> errors ["identity: record id 'HDP-R1100' does not use the pinned prefix HDP with a canonical record number (R001-R999, then R1000 upward)"], next 'review K1b.7c' (expected 'review K1b.7c'), claimable
+    restored: exit 0, positive control passes
+PASS: fault [-I -O] F14 records-file record identity back to three digits
+    intended control: repair8 P03 K1b.7c record R1100
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair8 P03 K1b.7c record R1100 -> errors ["identity: record id 'HDP-R1100' does not use the pinned prefix HDP with a canonical record number (R001-R999, then R1000 upward)"], next 'review K1b.7c' (expected 'review K1b.7c'), claimable
+    restored: exit 0, positive control passes
+PASS: fault [-I] F15 planning scope: frozen ledger-row rule removed
+    intended control: repair8 scope planning changes the K1b.7a block (row with a region SHA-256)
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair8 scope planning changes the K1b.7a block (row with a region SHA-256) -> expected 'scope: PLAN (planning) changes the K1b.7 parts ledger row of K1b.7a, which carries a region SHA-256', got no error
+    restored: exit 0, positive control passes
+PASS: fault [-I -O] F15 planning scope: frozen ledger-row rule removed
+    intended control: repair8 scope planning changes the K1b.7a block (row with a region SHA-256)
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair8 scope planning changes the K1b.7a block (row with a region SHA-256) -> expected 'scope: PLAN (planning) changes the K1b.7 parts ledger row of K1b.7a, which carries a region SHA-256', got no error
+    restored: exit 0, positive control passes
+PASS: fault [-I] F16 planning scope: source-lines rule removed
+    intended control: repair8 scope planning changes a part's source lines (K1b.7c Lines cell)
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair8 scope planning changes a part's source lines (K1b.7c Lines cell) -> expected 'scope: PLAN (planning) changes the source lines of K1b.7c in the K1b.7 parts ledger', got no error
+    restored: exit 0, positive control passes
+PASS: fault [-I -O] F16 planning scope: source-lines rule removed
+    intended control: repair8 scope planning changes a part's source lines (K1b.7c Lines cell)
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair8 scope planning changes a part's source lines (K1b.7c Lines cell) -> expected 'scope: PLAN (planning) changes the source lines of K1b.7c in the K1b.7 parts ledger', got no error
+    restored: exit 0, positive control passes
+PASS: fault [-I] F17 later-reference old target judged by its last three digits
+    intended control: repair8 N09 update retiring HDP-R1231 (K1b.7c's block) in K1b.7b's table
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair8 N09 update retiring HDP-R1231 (K1b.7c's block) in K1b.7b's table -> expected 'updates: artifacts/K1b/K1b.7b.md U-7b-01: the old target is not an ID of K1b.7b's block', got ['xd: XD-7d-01 is recorded but HDP-R231 is not a recor
+    restored: exit 0, positive control passes
+PASS: fault [-I -O] F17 later-reference old target judged by its last three digits
+    intended control: repair8 N09 update retiring HDP-R1231 (K1b.7c's block) in K1b.7b's table
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair8 N09 update retiring HDP-R1231 (K1b.7c's block) in K1b.7b's table -> expected 'updates: artifacts/K1b/K1b.7b.md U-7b-01: the old target is not an ID of K1b.7b's block', got ['xd: XD-7d-01 is recorded but HDP-R231 is not a recor
+    restored: exit 0, positive control passes
+PASS: fault [-I] F18 overlapping blocks accepted (start equal to the previous end)
+    intended control: repair8 N12 ledger block K1b.7c `HDP-R599..HDP-R1399`
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair8 N12 ledger block K1b.7c `HDP-R599..HDP-R1399` -> expected 'parts: K1b.7c record block', got ["prompts/K1b.7c: Record IDs '`HDP-R600–HDP-R1399`' != '`HDP-R599–HDP-R1399`'"]
+    restored: exit 0, positive control passes
+PASS: fault [-I -O] F18 overlapping blocks accepted (start equal to the previous end)
+    intended control: repair8 N12 ledger block K1b.7c `HDP-R599..HDP-R1399`
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair8 N12 ledger block K1b.7c `HDP-R599..HDP-R1399` -> expected 'parts: K1b.7c record block', got ["prompts/K1b.7c: Record IDs '`HDP-R600–HDP-R1399`' != '`HDP-R599–HDP-R1399`'"]
+    restored: exit 0, positive control passes
+PASS: fault [-I] F19 alias block ends accepted (one leading zero)
+    intended control: repair8 N12 ledger block K1b.7c `HDP-R0600..HDP-R1399`
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair8 N12 ledger block K1b.7c `HDP-R0600..HDP-R1399` -> expected 'parts: K1b.7c record block', got ["prompts/K1b.7c: Record IDs '`HDP-R600–HDP-R1399`' != '`HDP-R0600–HDP-R1399`'", 'hdp: HDP-R600 lies in K1b.7c but outside its record
+    restored: exit 0, positive control passes
+PASS: fault [-I -O] F19 alias block ends accepted (one leading zero)
+    intended control: repair8 N12 ledger block K1b.7c `HDP-R0600..HDP-R1399`
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair8 N12 ledger block K1b.7c `HDP-R0600..HDP-R1399` -> expected 'parts: K1b.7c record block', got ["prompts/K1b.7c: Record IDs '`HDP-R600–HDP-R1399`' != '`HDP-R0600–HDP-R1399`'", 'hdp: HDP-R600 lies in K1b.7c but outside its record
+    restored: exit 0, positive control passes
+PASS: fault [-I] F20 duplicate change IDs accepted
+    intended control: repair8 N08 duplicate change id C-7c-100
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair8 N08 duplicate change id C-7c-100 -> expected 'changes: artifacts/K1b/K1b.7c.md C-7c-100: duplicate change id', got no error
+    restored: exit 0, positive control passes
+PASS: fault [-I -O] F20 duplicate change IDs accepted
+    intended control: repair8 N08 duplicate change id C-7c-100
+    before: exit 0, positive control passes
+    with fault: exit 1, FAIL: repair8 N08 duplicate change id C-7c-100 -> expected 'changes: artifacts/K1b/K1b.7c.md C-7c-100: duplicate change id', got no error
+    restored: exit 0, positive control passes
+faults (repair 8, rerun by repair 9): 40/40 runs detected, with clean positive controls before and after

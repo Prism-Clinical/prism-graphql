@@ -1,0 +1,215 @@
+PASS: fault [-I] F01 only the lower endpoint's prefix is checked
+    mutation: 'rf"(?:{prefix})-R({REC_NUM})\\s*[–-]\\s*(?:{prefix})-R({REC_NUM})"' -> 'rf"(?:{prefix})-R({REC_NUM})\\s*[–-]\\s*[A-Z0-9]+-R({REC_NUM})"'
+    clean: exit [0], intended controls pass
+    intended: ['repair9 unit F1 block rejects `HDP-R230..XYZ-R599`', 'repair9 Q01 F1 reviewer case:']
+    actual detectors (12): ['repair9 unit F1 block accepts `H.P-R230..H.P-R599`', 'repair9 unit F1 block rejects `HDP-R230..XYZ-R599`', 'repair9 unit F1 block rejects `HDP-R230..HDPX-R599`', 'repair9 unit F1 block rejects `HDP-R600..XYZ-R1399`', 'repair9 unit F1 block rejects `HDP-R1400..HDQ-R2299`', 'repair9 unit F1 block rejects `HDP-R2300..HDQ-R2599`', 'repair9 unit F1 parts_ledger with the inventory prefix: K1b.7b `HDP-R230..XYZ-R599` None, the other four parsed', 'repair9 Q01 F1 reviewer case: K1b.7b `HDP-R230..XYZ-R599` in ledger and prompt (parts error, no prompt error)', 'repair9 Q08 K1b.7c `HDP-R600..HDPX-R1399` in ledger and prompt (parts error, no prompt error)', 'repair9 Q09 K1b.7c `HDP-R600..XYZ-R1399` in ledger and prompt (parts error, no prompt error)', 'repair9 Q10 K1b.7e `HDP-R2300..HDQ-R2599` in ledger and prompt (parts error, no prompt error)', 'repair9 Q14 K1b.7b `HDP-R230..XYZ-R599` in the tracker only: prompt and parts errors']
+    discrepancy (detected but not intended): ['repair9 unit F1 block accepts `H.P-R230..H.P-R599`', 'repair9 unit F1 block rejects `HDP-R230..HDPX-R599`', 'repair9 unit F1 block rejects `HDP-R600..XYZ-R1399`', 'repair9 unit F1 block rejects `HDP-R1400..HDQ-R2299`', 'repair9 unit F1 block rejects `HDP-R2300..HDQ-R2599`', 'repair9 unit F1 parts_ledger with the inventory prefix: K1b.7b `HDP-R230..XYZ-R599` None, the other four parsed', 'repair9 Q08 K1b.7c `HDP-R600..HDPX-R1399` in ledger and prompt (parts error, no prompt error)', 'repair9 Q09 K1b.7c `HDP-R600..XYZ-R1399` in ledger and prompt (parts error, no prompt error)', 'repair9 Q10 K1b.7e `HDP-R2300..HDQ-R2599` in ledger and prompt (parts error, no prompt error)', 'repair9 Q14 K1b.7b `HDP-R230..XYZ-R599` in the tracker only: prompt and parts errors']
+    restored: exit [0], intended controls pass
+PASS: fault [-I -O] F01 only the lower endpoint's prefix is checked
+    mutation: 'rf"(?:{prefix})-R({REC_NUM})\\s*[–-]\\s*(?:{prefix})-R({REC_NUM})"' -> 'rf"(?:{prefix})-R({REC_NUM})\\s*[–-]\\s*[A-Z0-9]+-R({REC_NUM})"'
+    clean: exit [0], intended controls pass
+    intended: ['repair9 unit F1 block rejects `HDP-R230..XYZ-R599`', 'repair9 Q01 F1 reviewer case:']
+    actual detectors (12): ['repair9 unit F1 block accepts `H.P-R230..H.P-R599`', 'repair9 unit F1 block rejects `HDP-R230..XYZ-R599`', 'repair9 unit F1 block rejects `HDP-R230..HDPX-R599`', 'repair9 unit F1 block rejects `HDP-R600..XYZ-R1399`', 'repair9 unit F1 block rejects `HDP-R1400..HDQ-R2299`', 'repair9 unit F1 block rejects `HDP-R2300..HDQ-R2599`', 'repair9 unit F1 parts_ledger with the inventory prefix: K1b.7b `HDP-R230..XYZ-R599` None, the other four parsed', 'repair9 Q01 F1 reviewer case: K1b.7b `HDP-R230..XYZ-R599` in ledger and prompt (parts error, no prompt error)', 'repair9 Q08 K1b.7c `HDP-R600..HDPX-R1399` in ledger and prompt (parts error, no prompt error)', 'repair9 Q09 K1b.7c `HDP-R600..XYZ-R1399` in ledger and prompt (parts error, no prompt error)', 'repair9 Q10 K1b.7e `HDP-R2300..HDQ-R2599` in ledger and prompt (parts error, no prompt error)', 'repair9 Q14 K1b.7b `HDP-R230..XYZ-R599` in the tracker only: prompt and parts errors']
+    discrepancy (detected but not intended): ['repair9 unit F1 block accepts `H.P-R230..H.P-R599`', 'repair9 unit F1 block rejects `HDP-R230..HDPX-R599`', 'repair9 unit F1 block rejects `HDP-R600..XYZ-R1399`', 'repair9 unit F1 block rejects `HDP-R1400..HDQ-R2299`', 'repair9 unit F1 block rejects `HDP-R2300..HDQ-R2599`', 'repair9 unit F1 parts_ledger with the inventory prefix: K1b.7b `HDP-R230..XYZ-R599` None, the other four parsed', 'repair9 Q08 K1b.7c `HDP-R600..HDPX-R1399` in ledger and prompt (parts error, no prompt error)', 'repair9 Q09 K1b.7c `HDP-R600..XYZ-R1399` in ledger and prompt (parts error, no prompt error)', 'repair9 Q10 K1b.7e `HDP-R2300..HDQ-R2599` in ledger and prompt (parts error, no prompt error)', 'repair9 Q14 K1b.7b `HDP-R230..XYZ-R599` in the tracker only: prompt and parts errors']
+    restored: exit [0], intended controls pass
+PASS: fault [-I] F02 only the upper endpoint's prefix is checked
+    mutation: 'rf"(?:{prefix})-R({REC_NUM})\\s*[–-]\\s*(?:{prefix})-R({REC_NUM})"' -> 'rf"[A-Z0-9]+-R({REC_NUM})\\s*[–-]\\s*(?:{prefix})-R({REC_NUM})"'
+    clean: exit [0], intended controls pass
+    intended: ['repair9 unit F1 block rejects `XYZ-R230..HDP-R599`', 'repair9 Q02 ']
+    actual detectors (4): ['repair9 unit F1 block accepts `H.P-R230..H.P-R599`', 'repair9 unit F1 block rejects `XYZ-R230..HDP-R599`', 'repair9 unit F1 block rejects `XHDP-R230..HDP-R599`', 'repair9 Q02 K1b.7b `XYZ-R230..HDP-R599` in ledger and prompt (parts error, no prompt error)']
+    discrepancy (detected but not intended): ['repair9 unit F1 block accepts `H.P-R230..H.P-R599`', 'repair9 unit F1 block rejects `XHDP-R230..HDP-R599`']
+    restored: exit [0], intended controls pass
+PASS: fault [-I -O] F02 only the upper endpoint's prefix is checked
+    mutation: 'rf"(?:{prefix})-R({REC_NUM})\\s*[–-]\\s*(?:{prefix})-R({REC_NUM})"' -> 'rf"[A-Z0-9]+-R({REC_NUM})\\s*[–-]\\s*(?:{prefix})-R({REC_NUM})"'
+    clean: exit [0], intended controls pass
+    intended: ['repair9 unit F1 block rejects `XYZ-R230..HDP-R599`', 'repair9 Q02 ']
+    actual detectors (4): ['repair9 unit F1 block accepts `H.P-R230..H.P-R599`', 'repair9 unit F1 block rejects `XYZ-R230..HDP-R599`', 'repair9 unit F1 block rejects `XHDP-R230..HDP-R599`', 'repair9 Q02 K1b.7b `XYZ-R230..HDP-R599` in ledger and prompt (parts error, no prompt error)']
+    discrepancy (detected but not intended): ['repair9 unit F1 block accepts `H.P-R230..H.P-R599`', 'repair9 unit F1 block rejects `XHDP-R230..HDP-R599`']
+    restored: exit [0], intended controls pass
+PASS: fault [-I] F03 both ends must agree, inventory prefix ignored
+    mutation: 'rf"(?:{prefix})-R({REC_NUM})\\s*[–-]\\s*(?:{prefix})-R({REC_NUM})"' -> 'rf"(?P<p>[A-Z0-9]+)-R({REC_NUM})\\s*[–-]\\s*(?P=p)-R({REC_NUM})"'; 'return (id_key(m.group(1)), id_key(m.group(2))) if m else None\n\n\ndef r' -> 'return (id_key(m.group(2)), id_key(m.group(3))) if m else None\n\n\ndef r'
+    clean: exit [0], intended controls pass
+    intended: ['repair9 unit F1 block rejects `XYZ-R230..XYZ-R599`', 'repair9 Q03 ']
+    actual detectors (4): ['repair9 unit F1 block accepts `H.P-R230..H.P-R599`', 'repair9 unit F1 block rejects `XYZ-R230..XYZ-R599`', 'repair9 unit F1 block rejects `HXP-R230..HXP-R599` (prefix H.P is literal)', 'repair9 Q03 K1b.7b `XYZ-R230..XYZ-R599` in ledger and prompt (parts error, no prompt error)']
+    discrepancy (detected but not intended): ['repair9 unit F1 block accepts `H.P-R230..H.P-R599`', 'repair9 unit F1 block rejects `HXP-R230..HXP-R599` (prefix H.P is literal)']
+    restored: exit [0], intended controls pass
+PASS: fault [-I -O] F03 both ends must agree, inventory prefix ignored
+    mutation: 'rf"(?:{prefix})-R({REC_NUM})\\s*[–-]\\s*(?:{prefix})-R({REC_NUM})"' -> 'rf"(?P<p>[A-Z0-9]+)-R({REC_NUM})\\s*[–-]\\s*(?P=p)-R({REC_NUM})"'; 'return (id_key(m.group(1)), id_key(m.group(2))) if m else None\n\n\ndef r' -> 'return (id_key(m.group(2)), id_key(m.group(3))) if m else None\n\n\ndef r'
+    clean: exit [0], intended controls pass
+    intended: ['repair9 unit F1 block rejects `XYZ-R230..XYZ-R599`', 'repair9 Q03 ']
+    actual detectors (4): ['repair9 unit F1 block accepts `H.P-R230..H.P-R599`', 'repair9 unit F1 block rejects `XYZ-R230..XYZ-R599`', 'repair9 unit F1 block rejects `HXP-R230..HXP-R599` (prefix H.P is literal)', 'repair9 Q03 K1b.7b `XYZ-R230..XYZ-R599` in ledger and prompt (parts error, no prompt error)']
+    discrepancy (detected but not intended): ['repair9 unit F1 block accepts `H.P-R230..H.P-R599`', 'repair9 unit F1 block rejects `HXP-R230..HXP-R599` (prefix H.P is literal)']
+    restored: exit [0], intended controls pass
+PASS: fault [-I] F04 prefixes compared case-insensitively
+    mutation: '(?:{prefix})-R({REC_NUM})", code(text))' -> '(?:{prefix})-R({REC_NUM})", code(text), re.I)'
+    clean: exit [0], intended controls pass
+    intended: ['repair9 unit F1 block rejects `hdp-R230..hdp-R599`', 'repair9 Q05 ']
+    actual detectors (6): ['repair9 unit F1 block rejects `hdp-R230..hdp-R599`', 'repair9 unit F1 block rejects `HDP-R230..hdp-R599`', 'repair9 unit F1 block rejects `Hdp-R230..HDP-R599`', 'repair9 unit F1 block rejects `HDP-R230..HdP-R599`', 'repair9 Q05 K1b.7c `hdp-R600..hdp-R1399` in ledger and prompt (parts error, no prompt error)', 'repair9 Q06 K1b.7c `HDP-R600..Hdp-R1399` in ledger and prompt (parts error, no prompt error)']
+    discrepancy (detected but not intended): ['repair9 unit F1 block rejects `HDP-R230..hdp-R599`', 'repair9 unit F1 block rejects `Hdp-R230..HDP-R599`', 'repair9 unit F1 block rejects `HDP-R230..HdP-R599`', 'repair9 Q06 K1b.7c `HDP-R600..Hdp-R1399` in ledger and prompt (parts error, no prompt error)']
+    restored: exit [0], intended controls pass
+PASS: fault [-I -O] F04 prefixes compared case-insensitively
+    mutation: '(?:{prefix})-R({REC_NUM})", code(text))' -> '(?:{prefix})-R({REC_NUM})", code(text), re.I)'
+    clean: exit [0], intended controls pass
+    intended: ['repair9 unit F1 block rejects `hdp-R230..hdp-R599`', 'repair9 Q05 ']
+    actual detectors (6): ['repair9 unit F1 block rejects `hdp-R230..hdp-R599`', 'repair9 unit F1 block rejects `HDP-R230..hdp-R599`', 'repair9 unit F1 block rejects `Hdp-R230..HDP-R599`', 'repair9 unit F1 block rejects `HDP-R230..HdP-R599`', 'repair9 Q05 K1b.7c `hdp-R600..hdp-R1399` in ledger and prompt (parts error, no prompt error)', 'repair9 Q06 K1b.7c `HDP-R600..Hdp-R1399` in ledger and prompt (parts error, no prompt error)']
+    discrepancy (detected but not intended): ['repair9 unit F1 block rejects `HDP-R230..hdp-R599`', 'repair9 unit F1 block rejects `Hdp-R230..HDP-R599`', 'repair9 unit F1 block rejects `HDP-R230..HdP-R599`', 'repair9 Q06 K1b.7c `HDP-R600..Hdp-R1399` in ledger and prompt (parts error, no prompt error)']
+    restored: exit [0], intended controls pass
+PASS: fault [-I] F05 the parts check relies on prompt agreement only (ledger parsed without the inventory prefix)
+    mutation: 'parts_ledger(text, re.escape(pre) if pre else "(?!)")' -> 'parts_ledger(text)'
+    clean: exit [0], intended controls pass
+    intended: ['repair9 Q01 F1 reviewer case:', 'repair9 Q02 ', 'repair9 Q03 ']
+    actual detectors (8): ['repair9 Q01 F1 reviewer case: K1b.7b `HDP-R230..XYZ-R599` in ledger and prompt (parts error, no prompt error)', 'repair9 Q02 K1b.7b `XYZ-R230..HDP-R599` in ledger and prompt (parts error, no prompt error)', 'repair9 Q03 K1b.7b `XYZ-R230..XYZ-R599` in ledger and prompt (parts error, no prompt error)', 'repair9 Q04 K1b.7c `XYZ-R600..ABC-R1399` in ledger and prompt (parts error, no prompt error)', 'repair9 Q08 K1b.7c `HDP-R600..HDPX-R1399` in ledger and prompt (parts error, no prompt error)', 'repair9 Q09 K1b.7c `HDP-R600..XYZ-R1399` in ledger and prompt (parts error, no prompt error)', 'repair9 Q10 K1b.7e `HDP-R2300..HDQ-R2599` in ledger and prompt (parts error, no prompt error)', 'repair9 Q14 K1b.7b `HDP-R230..XYZ-R599` in the tracker only: prompt and parts errors']
+    discrepancy (detected but not intended): ['repair9 Q04 K1b.7c `XYZ-R600..ABC-R1399` in ledger and prompt (parts error, no prompt error)', 'repair9 Q08 K1b.7c `HDP-R600..HDPX-R1399` in ledger and prompt (parts error, no prompt error)', 'repair9 Q09 K1b.7c `HDP-R600..XYZ-R1399` in ledger and prompt (parts error, no prompt error)', 'repair9 Q10 K1b.7e `HDP-R2300..HDQ-R2599` in ledger and prompt (parts error, no prompt error)', 'repair9 Q14 K1b.7b `HDP-R230..XYZ-R599` in the tracker only: prompt and parts errors']
+    restored: exit [0], intended controls pass
+PASS: fault [-I -O] F05 the parts check relies on prompt agreement only (ledger parsed without the inventory prefix)
+    mutation: 'parts_ledger(text, re.escape(pre) if pre else "(?!)")' -> 'parts_ledger(text)'
+    clean: exit [0], intended controls pass
+    intended: ['repair9 Q01 F1 reviewer case:', 'repair9 Q02 ', 'repair9 Q03 ']
+    actual detectors (8): ['repair9 Q01 F1 reviewer case: K1b.7b `HDP-R230..XYZ-R599` in ledger and prompt (parts error, no prompt error)', 'repair9 Q02 K1b.7b `XYZ-R230..HDP-R599` in ledger and prompt (parts error, no prompt error)', 'repair9 Q03 K1b.7b `XYZ-R230..XYZ-R599` in ledger and prompt (parts error, no prompt error)', 'repair9 Q04 K1b.7c `XYZ-R600..ABC-R1399` in ledger and prompt (parts error, no prompt error)', 'repair9 Q08 K1b.7c `HDP-R600..HDPX-R1399` in ledger and prompt (parts error, no prompt error)', 'repair9 Q09 K1b.7c `HDP-R600..XYZ-R1399` in ledger and prompt (parts error, no prompt error)', 'repair9 Q10 K1b.7e `HDP-R2300..HDQ-R2599` in ledger and prompt (parts error, no prompt error)', 'repair9 Q14 K1b.7b `HDP-R230..XYZ-R599` in the tracker only: prompt and parts errors']
+    discrepancy (detected but not intended): ['repair9 Q04 K1b.7c `XYZ-R600..ABC-R1399` in ledger and prompt (parts error, no prompt error)', 'repair9 Q08 K1b.7c `HDP-R600..HDPX-R1399` in ledger and prompt (parts error, no prompt error)', 'repair9 Q09 K1b.7c `HDP-R600..XYZ-R1399` in ledger and prompt (parts error, no prompt error)', 'repair9 Q10 K1b.7e `HDP-R2300..HDQ-R2599` in ledger and prompt (parts error, no prompt error)', 'repair9 Q14 K1b.7b `HDP-R230..XYZ-R599` in the tracker only: prompt and parts errors']
+    restored: exit [0], intended controls pass
+PASS: fault [-I] F06 planning digest rule restored to its Repair 8 behavior
+    mutation: 'if old == new:\n                continue\n            if not old:' -> 'if not old or not new or old == new:\n                continue\n        '; 'if not new:\n                E.append(f"scope: {i} ({kind}) removes' -> 'if False:\n                E.append(f"scope: {i} ({kind}) removes'; 'if code(old[3]) != code(new[3]):' -> 'if False:'
+    clean: exit [0], intended controls pass
+    intended: ['repair9 scope S01 ', 'repair9 G01 ']
+    actual detectors (26): ['repair9 scope S01 F2 reviewer case: K1b.7b empty digest', 'repair9 scope S02 K1b.7b empty digest', 'repair9 scope S03 K1b.7b empty digest', 'repair9 scope S04 K1b.7a accepted digest changed', 'repair9 scope S05 K1b.7a accepted digest removed', 'repair9 scope S06 K1b.7c block reallocated and digest added', 'repair9 scope S07 K1b.7b digest added with a PLAN documentation change', 'repair9 scope S08 K1b.7c Lines and digest changed', 'repair9 scope S09 digest added and another batch row (K1b.7c) moved', 'repair9 scope S10a K1b.7b ledger row removed', 'repair9 scope S10b K1b.7a ledger row removed', 'repair9 scope S11 new ledger row carrying a digest', 'repair9 G01 F2 reviewer case: first empty-digest part', 'repair9 G02 first empty-digest part', 'repair9 G03 first empty-digest part', 'repair9 G04 accepted digest changed', 'repair9 G05 accepted digest removed', 'repair9 G06 block reallocated and digest added on the first empty-digest part', 'repair9 G07 digest added with a PLAN documentation change', 'repair9 G08 Lines and digest changed on the first empty-digest part', "repair9 G09 digest added and K1b.8's evidence changed", 'repair9 G10a ledger row of the first empty-digest part deleted', 'repair9 G10b ledger row renamed K1b.7x', 'repair9 G10c ledger row given an extra cell', 'repair9 G10d ledger heading renamed', 'repair9 G23n table created with an existing digest']
+    discrepancy (detected but not intended): ['repair9 scope S02 K1b.7b empty digest', 'repair9 scope S03 K1b.7b empty digest', 'repair9 scope S04 K1b.7a accepted digest changed', 'repair9 scope S05 K1b.7a accepted digest removed', 'repair9 scope S06 K1b.7c block reallocated and digest added', 'repair9 scope S07 K1b.7b digest added with a PLAN documentation change', 'repair9 scope S08 K1b.7c Lines and digest changed', 'repair9 scope S09 digest added and another batch row (K1b.7c) moved', 'repair9 scope S10a K1b.7b ledger row removed', 'repair9 scope S10b K1b.7a ledger row removed', 'repair9 scope S11 new ledger row carrying a digest', 'repair9 G02 first empty-digest part', 'repair9 G03 first empty-digest part', 'repair9 G04 accepted digest changed', 'repair9 G05 accepted digest removed', 'repair9 G06 block reallocated and digest added on the first empty-digest part', 'repair9 G07 digest added with a PLAN documentation change', 'repair9 G08 Lines and digest changed on the first empty-digest part', "repair9 G09 digest added and K1b.8's evidence changed", 'repair9 G10a ledger row of the first empty-digest part deleted', 'repair9 G10b ledger row renamed K1b.7x', 'repair9 G10c ledger row given an extra cell', 'repair9 G10d ledger heading renamed', 'repair9 G23n table created with an existing digest']
+    restored: exit [0], intended controls pass
+PASS: fault [-I -O] F06 planning digest rule restored to its Repair 8 behavior
+    mutation: 'if old == new:\n                continue\n            if not old:' -> 'if not old or not new or old == new:\n                continue\n        '; 'if not new:\n                E.append(f"scope: {i} ({kind}) removes' -> 'if False:\n                E.append(f"scope: {i} ({kind}) removes'; 'if code(old[3]) != code(new[3]):' -> 'if False:'
+    clean: exit [0], intended controls pass
+    intended: ['repair9 scope S01 ', 'repair9 G01 ']
+    actual detectors (26): ['repair9 scope S01 F2 reviewer case: K1b.7b empty digest', 'repair9 scope S02 K1b.7b empty digest', 'repair9 scope S03 K1b.7b empty digest', 'repair9 scope S04 K1b.7a accepted digest changed', 'repair9 scope S05 K1b.7a accepted digest removed', 'repair9 scope S06 K1b.7c block reallocated and digest added', 'repair9 scope S07 K1b.7b digest added with a PLAN documentation change', 'repair9 scope S08 K1b.7c Lines and digest changed', 'repair9 scope S09 digest added and another batch row (K1b.7c) moved', 'repair9 scope S10a K1b.7b ledger row removed', 'repair9 scope S10b K1b.7a ledger row removed', 'repair9 scope S11 new ledger row carrying a digest', 'repair9 G01 F2 reviewer case: first empty-digest part', 'repair9 G02 first empty-digest part', 'repair9 G03 first empty-digest part', 'repair9 G04 accepted digest changed', 'repair9 G05 accepted digest removed', 'repair9 G06 block reallocated and digest added on the first empty-digest part', 'repair9 G07 digest added with a PLAN documentation change', 'repair9 G08 Lines and digest changed on the first empty-digest part', "repair9 G09 digest added and K1b.8's evidence changed", 'repair9 G10a ledger row of the first empty-digest part deleted', 'repair9 G10b ledger row renamed K1b.7x', 'repair9 G10c ledger row given an extra cell', 'repair9 G10d ledger heading renamed', 'repair9 G23n table created with an existing digest']
+    discrepancy (detected but not intended): ['repair9 scope S02 K1b.7b empty digest', 'repair9 scope S03 K1b.7b empty digest', 'repair9 scope S04 K1b.7a accepted digest changed', 'repair9 scope S05 K1b.7a accepted digest removed', 'repair9 scope S06 K1b.7c block reallocated and digest added', 'repair9 scope S07 K1b.7b digest added with a PLAN documentation change', 'repair9 scope S08 K1b.7c Lines and digest changed', 'repair9 scope S09 digest added and another batch row (K1b.7c) moved', 'repair9 scope S10a K1b.7b ledger row removed', 'repair9 scope S10b K1b.7a ledger row removed', 'repair9 scope S11 new ledger row carrying a digest', 'repair9 G02 first empty-digest part', 'repair9 G03 first empty-digest part', 'repair9 G04 accepted digest changed', 'repair9 G05 accepted digest removed', 'repair9 G06 block reallocated and digest added on the first empty-digest part', 'repair9 G07 digest added with a PLAN documentation change', 'repair9 G08 Lines and digest changed on the first empty-digest part', "repair9 G09 digest added and K1b.8's evidence changed", 'repair9 G10a ledger row of the first empty-digest part deleted', 'repair9 G10b ledger row renamed K1b.7x', 'repair9 G10c ledger row given an extra cell', 'repair9 G10d ledger heading renamed', 'repair9 G23n table created with an existing digest']
+    restored: exit [0], intended controls pass
+PASS: fault [-I] F07 digest creation allowed when the base cell is empty
+    mutation: 'if code(old[3]) != code(new[3]):' -> 'if code(old[3]) not in ("—", "") and code(old[3]) != code(new[3]):'
+    clean: exit [0], intended controls pass
+    intended: ['repair9 scope S01 ', 'repair9 scope S02 ', 'repair9 scope S03 ', 'repair9 G01 ']
+    actual detectors (14): ['repair9 scope S01 F2 reviewer case: K1b.7b empty digest', 'repair9 scope S02 K1b.7b empty digest', 'repair9 scope S03 K1b.7b empty digest', 'repair9 scope S06 K1b.7c block reallocated and digest added', 'repair9 scope S07 K1b.7b digest added with a PLAN documentation change', 'repair9 scope S08 K1b.7c Lines and digest changed', 'repair9 scope S09 digest added and another batch row (K1b.7c) moved', 'repair9 G01 F2 reviewer case: first empty-digest part', 'repair9 G02 first empty-digest part', 'repair9 G03 first empty-digest part', 'repair9 G06 block reallocated and digest added on the first empty-digest part', 'repair9 G07 digest added with a PLAN documentation change', 'repair9 G08 Lines and digest changed on the first empty-digest part', "repair9 G09 digest added and K1b.8's evidence changed"]
+    discrepancy (detected but not intended): ['repair9 scope S06 K1b.7c block reallocated and digest added', 'repair9 scope S07 K1b.7b digest added with a PLAN documentation change', 'repair9 scope S08 K1b.7c Lines and digest changed', 'repair9 scope S09 digest added and another batch row (K1b.7c) moved', 'repair9 G02 first empty-digest part', 'repair9 G03 first empty-digest part', 'repair9 G06 block reallocated and digest added on the first empty-digest part', 'repair9 G07 digest added with a PLAN documentation change', 'repair9 G08 Lines and digest changed on the first empty-digest part', "repair9 G09 digest added and K1b.8's evidence changed"]
+    restored: exit [0], intended controls pass
+PASS: fault [-I -O] F07 digest creation allowed when the base cell is empty
+    mutation: 'if code(old[3]) != code(new[3]):' -> 'if code(old[3]) not in ("—", "") and code(old[3]) != code(new[3]):'
+    clean: exit [0], intended controls pass
+    intended: ['repair9 scope S01 ', 'repair9 scope S02 ', 'repair9 scope S03 ', 'repair9 G01 ']
+    actual detectors (14): ['repair9 scope S01 F2 reviewer case: K1b.7b empty digest', 'repair9 scope S02 K1b.7b empty digest', 'repair9 scope S03 K1b.7b empty digest', 'repair9 scope S06 K1b.7c block reallocated and digest added', 'repair9 scope S07 K1b.7b digest added with a PLAN documentation change', 'repair9 scope S08 K1b.7c Lines and digest changed', 'repair9 scope S09 digest added and another batch row (K1b.7c) moved', 'repair9 G01 F2 reviewer case: first empty-digest part', 'repair9 G02 first empty-digest part', 'repair9 G03 first empty-digest part', 'repair9 G06 block reallocated and digest added on the first empty-digest part', 'repair9 G07 digest added with a PLAN documentation change', 'repair9 G08 Lines and digest changed on the first empty-digest part', "repair9 G09 digest added and K1b.8's evidence changed"]
+    discrepancy (detected but not intended): ['repair9 scope S06 K1b.7c block reallocated and digest added', 'repair9 scope S07 K1b.7b digest added with a PLAN documentation change', 'repair9 scope S08 K1b.7c Lines and digest changed', 'repair9 scope S09 digest added and another batch row (K1b.7c) moved', 'repair9 G02 first empty-digest part', 'repair9 G03 first empty-digest part', 'repair9 G06 block reallocated and digest added on the first empty-digest part', 'repair9 G07 digest added with a PLAN documentation change', 'repair9 G08 Lines and digest changed on the first empty-digest part', "repair9 G09 digest added and K1b.8's evidence changed"]
+    restored: exit [0], intended controls pass
+PASS: fault [-I] F08 digest change permitted alongside an allocation change
+    mutation: 'if code(old[3]) != code(new[3]):' -> 'if code(old[3]) != code(new[3]) and old[2] == new[2]:'
+    clean: exit [0], intended controls pass
+    intended: ['repair9 scope S06 ', 'repair9 G06 ']
+    actual detectors (2): ['repair9 scope S06 K1b.7c block reallocated and digest added', 'repair9 G06 block reallocated and digest added on the first empty-digest part']
+    restored: exit [0], intended controls pass
+PASS: fault [-I -O] F08 digest change permitted alongside an allocation change
+    mutation: 'if code(old[3]) != code(new[3]):' -> 'if code(old[3]) != code(new[3]) and old[2] == new[2]:'
+    clean: exit [0], intended controls pass
+    intended: ['repair9 scope S06 ', 'repair9 G06 ']
+    actual detectors (2): ['repair9 scope S06 K1b.7c block reallocated and digest added', 'repair9 G06 block reallocated and digest added on the first empty-digest part']
+    restored: exit [0], intended controls pass
+PASS: fault [-I] F09 digest protection omits parts that are changes-requested (scope_cli drops their rows)
+    mutation: 'for r in set(old_l) | set(new_l)}})' -> 'for r in set(old_l) | set(new_l) if (new_r.get(r) or {}).get("state") '
+    clean: exit [0], intended controls pass
+    intended: ['repair9 G01 ']
+    actual detectors (11): ['repair9 G01 F2 reviewer case: first empty-digest part', 'repair9 G02 first empty-digest part', 'repair9 G03 first empty-digest part', 'repair9 G06 block reallocated and digest added on the first empty-digest part', 'repair9 G07 digest added with a PLAN documentation change', 'repair9 G08 Lines and digest changed on the first empty-digest part', "repair9 G09 digest added and K1b.8's evidence changed", 'repair9 G10a ledger row of the first empty-digest part deleted', 'repair9 G10b ledger row renamed K1b.7x', 'repair9 G10c ledger row given an extra cell', 'repair9 G10d ledger heading renamed']
+    discrepancy (detected but not intended): ['repair9 G02 first empty-digest part', 'repair9 G03 first empty-digest part', 'repair9 G06 block reallocated and digest added on the first empty-digest part', 'repair9 G07 digest added with a PLAN documentation change', 'repair9 G08 Lines and digest changed on the first empty-digest part', "repair9 G09 digest added and K1b.8's evidence changed", 'repair9 G10a ledger row of the first empty-digest part deleted', 'repair9 G10b ledger row renamed K1b.7x', 'repair9 G10c ledger row given an extra cell', 'repair9 G10d ledger heading renamed']
+    restored: exit [0], intended controls pass
+PASS: fault [-I -O] F09 digest protection omits parts that are changes-requested (scope_cli drops their rows)
+    mutation: 'for r in set(old_l) | set(new_l)}})' -> 'for r in set(old_l) | set(new_l) if (new_r.get(r) or {}).get("state") '
+    clean: exit [0], intended controls pass
+    intended: ['repair9 G01 ']
+    actual detectors (11): ['repair9 G01 F2 reviewer case: first empty-digest part', 'repair9 G02 first empty-digest part', 'repair9 G03 first empty-digest part', 'repair9 G06 block reallocated and digest added on the first empty-digest part', 'repair9 G07 digest added with a PLAN documentation change', 'repair9 G08 Lines and digest changed on the first empty-digest part', "repair9 G09 digest added and K1b.8's evidence changed", 'repair9 G10a ledger row of the first empty-digest part deleted', 'repair9 G10b ledger row renamed K1b.7x', 'repair9 G10c ledger row given an extra cell', 'repair9 G10d ledger heading renamed']
+    discrepancy (detected but not intended): ['repair9 G02 first empty-digest part', 'repair9 G03 first empty-digest part', 'repair9 G06 block reallocated and digest added on the first empty-digest part', 'repair9 G07 digest added with a PLAN documentation change', 'repair9 G08 Lines and digest changed on the first empty-digest part', "repair9 G09 digest added and K1b.8's evidence changed", 'repair9 G10a ledger row of the first empty-digest part deleted', 'repair9 G10b ledger row renamed K1b.7x', 'repair9 G10c ledger row given an extra cell', 'repair9 G10d ledger heading renamed']
+    restored: exit [0], intended controls pass
+PASS: fault [-I] F10 every digest write prohibited, including an extraction's own row
+    mutation: 'for r in sorted(set(d.get("ledger", [])) - {i}):' -> 'for r in sorted(set(d.get("ledger", []))):'
+    clean: exit [0], intended controls pass
+    intended: ['repair9 scope S24 ', 'repair9 scope S25 ', 'repair9 G24 ', 'repair9 G25 ']
+    actual detectors (4): ['repair9 scope S24 extraction K1b.7b writes its own digest', 'repair9 scope S25 extraction repair K1b.7b replaces its own digest', 'repair9 G24 extraction writes its own digest (first empty-digest part)', 'repair9 G25 extraction repair replaces its own digest']
+    restored: exit [0], intended controls pass
+PASS: fault [-I -O] F10 every digest write prohibited, including an extraction's own row
+    mutation: 'for r in sorted(set(d.get("ledger", [])) - {i}):' -> 'for r in sorted(set(d.get("ledger", []))):'
+    clean: exit [0], intended controls pass
+    intended: ['repair9 scope S24 ', 'repair9 scope S25 ', 'repair9 G24 ', 'repair9 G25 ']
+    actual detectors (4): ['repair9 scope S24 extraction K1b.7b writes its own digest', 'repair9 scope S25 extraction repair K1b.7b replaces its own digest', 'repair9 G24 extraction writes its own digest (first empty-digest part)', 'repair9 G25 extraction repair replaces its own digest']
+    restored: exit [0], intended controls pass
+PASS: fault [-I] F11 initial subdivision-table creation impossible (every new row reported)
+    mutation: 'if new and code(new[3]) not in ("—", ""):' -> 'if new:'
+    clean: exit [0], intended controls pass
+    intended: ['repair9 scope S23 ', 'repair9 G23 ']
+    actual detectors (4): ['repair9 scope S23 initial table creation (five new rows, digests —)', 'repair9 G10b ledger row renamed K1b.7x', 'repair9 G23 initial table creation, digests —', 'repair9 G23n table created with an existing digest']
+    discrepancy (detected but not intended): ['repair9 G10b ledger row renamed K1b.7x', 'repair9 G23n table created with an existing digest']
+    restored: exit [0], intended controls pass
+PASS: fault [-I -O] F11 initial subdivision-table creation impossible (every new row reported)
+    mutation: 'if new and code(new[3]) not in ("—", ""):' -> 'if new:'
+    clean: exit [0], intended controls pass
+    intended: ['repair9 scope S23 ', 'repair9 G23 ']
+    actual detectors (4): ['repair9 scope S23 initial table creation (five new rows, digests —)', 'repair9 G10b ledger row renamed K1b.7x', 'repair9 G23 initial table creation, digests —', 'repair9 G23n table created with an existing digest']
+    discrepancy (detected but not intended): ['repair9 G10b ledger row renamed K1b.7x', 'repair9 G23n table created with an existing digest']
+    restored: exit [0], intended controls pass
+PASS: fault [-I] F12 source-boundary protection removed
+    mutation: 'if old[1] != new[1]:' -> 'if False:'
+    clean: exit [0, 0], intended controls pass
+    intended: ["repair8 scope planning changes a part's source lines (K1b.7c Lines cell)", 'repair9 scope S08 ', 'repair9 G08 ']
+    actual detectors (3): ['repair9 scope S08 K1b.7c Lines and digest changed', 'repair9 G08 Lines and digest changed on the first empty-digest part', "repair8 scope planning changes a part's source lines (K1b.7c Lines cell)"]
+    restored: exit [0, 0], intended controls pass
+PASS: fault [-I -O] F12 source-boundary protection removed
+    mutation: 'if old[1] != new[1]:' -> 'if False:'
+    clean: exit [0, 0], intended controls pass
+    intended: ["repair8 scope planning changes a part's source lines (K1b.7c Lines cell)", 'repair9 scope S08 ', 'repair9 G08 ']
+    actual detectors (3): ['repair9 scope S08 K1b.7c Lines and digest changed', 'repair9 G08 Lines and digest changed on the first empty-digest part', "repair8 scope planning changes a part's source lines (K1b.7c Lines cell)"]
+    restored: exit [0, 0], intended controls pass
+PASS: fault [-I] F13 update old-target prefix check removed (audit A1 reverted)
+    mutation: 'if not rec_key(old, re.escape(str(src.get("prefix")))) else' -> 'if False else'
+    clean: exit [0], intended controls pass
+    intended: ['repair9 Q13 ']
+    actual detectors (1): ["repair9 Q13 audit A1: update retiring XYZ-R231 (suffix in K1b.7b's block, wrong prefix)"]
+    restored: exit [0], intended controls pass
+PASS: fault [-I -O] F13 update old-target prefix check removed (audit A1 reverted)
+    mutation: 'if not rec_key(old, re.escape(str(src.get("prefix")))) else' -> 'if False else'
+    clean: exit [0], intended controls pass
+    intended: ['repair9 Q13 ']
+    actual detectors (1): ["repair9 Q13 audit A1: update retiring XYZ-R231 (suffix in K1b.7b's block, wrong prefix)"]
+    restored: exit [0], intended controls pass
+PASS: fault [-I] F14 ledger row removal allowed (audit A2 reverted)
+    mutation: 'if not new:\n                E.append(f"scope: {i} ({kind}) removes' -> 'if not new:\n                continue\n                E.append(f"scope:'
+    clean: exit [0], intended controls pass
+    intended: ['repair9 scope S10a ', 'repair9 G10a ']
+    actual detectors (6): ['repair9 scope S10a K1b.7b ledger row removed', 'repair9 scope S10b K1b.7a ledger row removed', 'repair9 G10a ledger row of the first empty-digest part deleted', 'repair9 G10b ledger row renamed K1b.7x', 'repair9 G10c ledger row given an extra cell', 'repair9 G10d ledger heading renamed']
+    discrepancy (detected but not intended): ['repair9 scope S10b K1b.7a ledger row removed', 'repair9 G10b ledger row renamed K1b.7x', 'repair9 G10c ledger row given an extra cell', 'repair9 G10d ledger heading renamed']
+    restored: exit [0], intended controls pass
+PASS: fault [-I -O] F14 ledger row removal allowed (audit A2 reverted)
+    mutation: 'if not new:\n                E.append(f"scope: {i} ({kind}) removes' -> 'if not new:\n                continue\n                E.append(f"scope:'
+    clean: exit [0], intended controls pass
+    intended: ['repair9 scope S10a ', 'repair9 G10a ']
+    actual detectors (6): ['repair9 scope S10a K1b.7b ledger row removed', 'repair9 scope S10b K1b.7a ledger row removed', 'repair9 G10a ledger row of the first empty-digest part deleted', 'repair9 G10b ledger row renamed K1b.7x', 'repair9 G10c ledger row given an extra cell', 'repair9 G10d ledger heading renamed']
+    discrepancy (detected but not intended): ['repair9 scope S10b K1b.7a ledger row removed', 'repair9 G10b ledger row renamed K1b.7x', 'repair9 G10c ledger row given an extra cell', 'repair9 G10d ledger heading renamed']
+    restored: exit [0], intended controls pass
+PASS: fault [-I] F15 new ledger row with a digest allowed (audit A3 reverted)
+    mutation: 'if new and code(new[3]) not in ("—", ""):' -> 'if False:'
+    clean: exit [0], intended controls pass
+    intended: ['repair9 scope S11 ', 'repair9 G23n ']
+    actual detectors (2): ['repair9 scope S11 new ledger row carrying a digest', 'repair9 G23n table created with an existing digest']
+    restored: exit [0], intended controls pass
+PASS: fault [-I -O] F15 new ledger row with a digest allowed (audit A3 reverted)
+    mutation: 'if new and code(new[3]) not in ("—", ""):' -> 'if False:'
+    clean: exit [0], intended controls pass
+    intended: ['repair9 scope S11 ', 'repair9 G23n ']
+    actual detectors (2): ['repair9 scope S11 new ledger row carrying a digest', 'repair9 G23n table created with an existing digest']
+    restored: exit [0], intended controls pass
+PASS: fault [-I] F16 F1 fix reverted (Repair 8 parser and lower-end prefix test)
+    mutation: 'rf"(?:{prefix})-R({REC_NUM})\\s*[–-]\\s*(?:{prefix})-R({REC_NUM})"' -> 'rf"[A-Z0-9]+-R({REC_NUM})\\s*[–-]\\s*[A-Z0-9]+-R({REC_NUM})"'; 'if not b:' -> 'if not b or not L[p]["raw"][2].strip("`").startswith(f"{src.get(\'prefi'
+    clean: exit [0], intended controls pass
+    intended: ['repair9 unit F1 block rejects `HDP-R230..XYZ-R599`', 'repair9 Q01 F1 reviewer case:']
+    actual detectors (17): ['repair9 unit F1 block accepts `H.P-R230..H.P-R599`', 'repair9 unit F1 block rejects `XYZ-R230..HDP-R599`', 'repair9 unit F1 block rejects `HDP-R230..XYZ-R599`', 'repair9 unit F1 block rejects `XYZ-R230..XYZ-R599`', 'repair9 unit F1 block rejects `XYZ-R230..ABC-R599`', 'repair9 unit F1 block rejects `HDP-R230..HDPX-R599`', 'repair9 unit F1 block rejects `XHDP-R230..HDP-R599`', 'repair9 unit F1 block rejects `HDP-R600..XYZ-R1399`', 'repair9 unit F1 block rejects `HDP-R1400..HDQ-R2299`', 'repair9 unit F1 block rejects `HDP-R2300..HDQ-R2599`', 'repair9 unit F1 block rejects `HXP-R230..HXP-R599` (prefix H.P is literal)', 'repair9 unit F1 parts_ledger with the inventory prefix: K1b.7b `HDP-R230..XYZ-R599` None, the other four parsed', 'repair9 Q01 F1 reviewer case: K1b.7b `HDP-R230..XYZ-R599` in ledger and prompt (parts error, no prompt error)', 'repair9 Q08 K1b.7c `HDP-R600..HDPX-R1399` in ledger and prompt (parts error, no prompt error)', 'repair9 Q09 K1b.7c `HDP-R600..XYZ-R1399` in ledger and prompt (parts error, no prompt error)', 'repair9 Q10 K1b.7e `HDP-R2300..HDQ-R2599` in ledger and prompt (parts error, no prompt error)', 'repair9 Q14 K1b.7b `HDP-R230..XYZ-R599` in the tracker only: prompt and parts errors']
+    discrepancy (detected but not intended): ['repair9 unit F1 block accepts `H.P-R230..H.P-R599`', 'repair9 unit F1 block rejects `XYZ-R230..HDP-R599`', 'repair9 unit F1 block rejects `XYZ-R230..XYZ-R599`', 'repair9 unit F1 block rejects `XYZ-R230..ABC-R599`', 'repair9 unit F1 block rejects `HDP-R230..HDPX-R599`', 'repair9 unit F1 block rejects `XHDP-R230..HDP-R599`', 'repair9 unit F1 block rejects `HDP-R600..XYZ-R1399`', 'repair9 unit F1 block rejects `HDP-R1400..HDQ-R2299`', 'repair9 unit F1 block rejects `HDP-R2300..HDQ-R2599`', 'repair9 unit F1 block rejects `HXP-R230..HXP-R599` (prefix H.P is literal)', 'repair9 unit F1 parts_ledger with the inventory prefix: K1b.7b `HDP-R230..XYZ-R599` None, the other four parsed', 'repair9 Q08 K1b.7c `HDP-R600..HDPX-R1399` in ledger and prompt (parts error, no prompt error)', 'repair9 Q09 K1b.7c `HDP-R600..XYZ-R1399` in ledger and prompt (parts error, no prompt error)', 'repair9 Q10 K1b.7e `HDP-R2300..HDQ-R2599` in ledger and prompt (parts error, no prompt error)', 'repair9 Q14 K1b.7b `HDP-R230..XYZ-R599` in the tracker only: prompt and parts errors']
+    restored: exit [0], intended controls pass
+PASS: fault [-I -O] F16 F1 fix reverted (Repair 8 parser and lower-end prefix test)
+    mutation: 'rf"(?:{prefix})-R({REC_NUM})\\s*[–-]\\s*(?:{prefix})-R({REC_NUM})"' -> 'rf"[A-Z0-9]+-R({REC_NUM})\\s*[–-]\\s*[A-Z0-9]+-R({REC_NUM})"'; 'if not b:' -> 'if not b or not L[p]["raw"][2].strip("`").startswith(f"{src.get(\'prefi'
+    clean: exit [0], intended controls pass
+    intended: ['repair9 unit F1 block rejects `HDP-R230..XYZ-R599`', 'repair9 Q01 F1 reviewer case:']
+    actual detectors (17): ['repair9 unit F1 block accepts `H.P-R230..H.P-R599`', 'repair9 unit F1 block rejects `XYZ-R230..HDP-R599`', 'repair9 unit F1 block rejects `HDP-R230..XYZ-R599`', 'repair9 unit F1 block rejects `XYZ-R230..XYZ-R599`', 'repair9 unit F1 block rejects `XYZ-R230..ABC-R599`', 'repair9 unit F1 block rejects `HDP-R230..HDPX-R599`', 'repair9 unit F1 block rejects `XHDP-R230..HDP-R599`', 'repair9 unit F1 block rejects `HDP-R600..XYZ-R1399`', 'repair9 unit F1 block rejects `HDP-R1400..HDQ-R2299`', 'repair9 unit F1 block rejects `HDP-R2300..HDQ-R2599`', 'repair9 unit F1 block rejects `HXP-R230..HXP-R599` (prefix H.P is literal)', 'repair9 unit F1 parts_ledger with the inventory prefix: K1b.7b `HDP-R230..XYZ-R599` None, the other four parsed', 'repair9 Q01 F1 reviewer case: K1b.7b `HDP-R230..XYZ-R599` in ledger and prompt (parts error, no prompt error)', 'repair9 Q08 K1b.7c `HDP-R600..HDPX-R1399` in ledger and prompt (parts error, no prompt error)', 'repair9 Q09 K1b.7c `HDP-R600..XYZ-R1399` in ledger and prompt (parts error, no prompt error)', 'repair9 Q10 K1b.7e `HDP-R2300..HDQ-R2599` in ledger and prompt (parts error, no prompt error)', 'repair9 Q14 K1b.7b `HDP-R230..XYZ-R599` in the tracker only: prompt and parts errors']
+    discrepancy (detected but not intended): ['repair9 unit F1 block accepts `H.P-R230..H.P-R599`', 'repair9 unit F1 block rejects `XYZ-R230..HDP-R599`', 'repair9 unit F1 block rejects `XYZ-R230..XYZ-R599`', 'repair9 unit F1 block rejects `XYZ-R230..ABC-R599`', 'repair9 unit F1 block rejects `HDP-R230..HDPX-R599`', 'repair9 unit F1 block rejects `XHDP-R230..HDP-R599`', 'repair9 unit F1 block rejects `HDP-R600..XYZ-R1399`', 'repair9 unit F1 block rejects `HDP-R1400..HDQ-R2299`', 'repair9 unit F1 block rejects `HDP-R2300..HDQ-R2599`', 'repair9 unit F1 block rejects `HXP-R230..HXP-R599` (prefix H.P is literal)', 'repair9 unit F1 parts_ledger with the inventory prefix: K1b.7b `HDP-R230..XYZ-R599` None, the other four parsed', 'repair9 Q08 K1b.7c `HDP-R600..HDPX-R1399` in ledger and prompt (parts error, no prompt error)', 'repair9 Q09 K1b.7c `HDP-R600..XYZ-R1399` in ledger and prompt (parts error, no prompt error)', 'repair9 Q10 K1b.7e `HDP-R2300..HDQ-R2599` in ledger and prompt (parts error, no prompt error)', 'repair9 Q14 K1b.7b `HDP-R230..XYZ-R599` in the tracker only: prompt and parts errors']
+    restored: exit [0], intended controls pass
+faults (repair 9): 32/32 runs detected, with clean positive controls before and after; 176 additional detections outside the intended controls
