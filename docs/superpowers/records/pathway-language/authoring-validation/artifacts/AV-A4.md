@@ -2095,3 +2095,15 @@ python3 -B artifacts/AV-A4/repair-3/check-a4-r3.py          # historical: 148/15
 | Fresh clone of the candidate from the remote, `npm ci --offline --ignore-scripts` and build of `libs/pathway-language`, then the checker | performed after the candidate is pushed; the result is in the submission commit body and in §U16 |
 
 Not run: Node 22 and Node 24 (not installed; `npx node@22` is denied by policy). No package test suite was run, because no package code changed.
+
+### U16. Fresh-clone reproduction (submission)
+
+- **Clone.** `Prism-Clinical/prism-graphql` was cloned from GitHub into a new scratch folder and checked out at candidate `7c679caf5e4d1b3c3d482eb70821a22c5a091a31`.
+- **Build.** `npm ci --offline --ignore-scripts --prefix libs/pathway-language` exited 0, and `npm run build` exited 0.
+- **Checker.** `python3 -B artifacts/AV-A4/repair-4/check-a4-r4.py` was run from the clone's pack folder: `check-a4-r4: 117/119 as predicted (94/95 checks, 22/23 faults, clean rerun 1/1); not as predicted: ['SUBST-RETRY', 'G09']`, exit 1. Every line is identical to `runs/run-final.txt` apart from timings.
+  - This is the fourth complete run with unchanged code.
+  - HIST-R3 inside it ran the clone's `repair-3/check-a4-r3.py` and its prerequisites against the clone's build: exit 1, `148/152`, failing faults F14, F17, F18 and F24 only.
+- **Other scripts.** `write-expected.py --check` gives `expected.json equal`.
+  - `reviewer-r7.py`, `reviewer-r7-after.py`, `reviewer-r89-after.py`, `named-before.py`, `named-after.py` and `extra-repro.py` (both modules): outputs identical to the committed files.
+  - `reviewer-r89-after-verbatim.py`: identical apart from absolute paths in the traceback.
+  - `reviewer-r89.py`: the same `UnicodeEncodeError` (exit 1).
