@@ -529,6 +529,111 @@ The raw representation is unchanged by this repair: `span = { file, start: {line
 
 **Raw versus public.** These are raw inclusive spans. A public representation that converts by "end column + 1" would highlight a non-existent character for V1/V3 on an empty or absent line, E2 and E1. AV-A2b owns the public diagnostic and point representation (review of AV-A2b at `c6298cdc`, F1); this repair adds no point flag and changes no span. **Integration requirement for AV-A2b:** map raw spans by code: E1 → file-level; E2 → zero-width point at the given position; V1/V3 with start = end at column 1 on an empty or absent line → zero-width point; every other code → the inclusive character range as given (for L7 the one character that lacks its separator).
 
+### R1.7 Result (after the expectations commit `2562d924520f2ece2ffc6f2213c9c3dd6eeb0dfd`)
+
+**Pre-repair run of the committed expectations** (lexer.ts still as reviewed): lexer suite 78 tests, 69 passed, 9 failed, exactly the nine predicted in R1.3 (C1, C2, C3, C4, C9, C10, C11, T1, T2); C5–C8 and P1–P4 passed. Failure reasons inspected: C1 and C3 show B with no L8 and `policy` a NAME; C2 shows D with L8; C4, C9, C10 show the replaced limit (E1 at 1:1) and the replaced Set. Full package on the same tree: 46 suites, 2,017 tests, 2,008 passed, 9 failed (the same nine).
+
+**Implementation** (`src/native/lexer.ts`, the only library change):
+
+```ts
+const LIMIT = 131072;
+export const MAX_SOURCE_BYTES = LIMIT;
+const WORDS: readonly string[] = Object.freeze(( … the 94 words, unchanged … ).split(' '));
+const RESERVED: ReadonlySet<string> = new Set(WORDS);   // private, built once, never exposed
+export const RESERVED_WORDS: readonly string[] = WORDS; // frozen, for inspection
+```
+
+and the three readers changed to the private values: `source.length > LIMIT`, the E1 message `${LIMIT}`, `RESERVED.has(t)`. The compiled module now contains `const LIMIT = 131072; exports.MAX_SOURCE_BYTES = LIMIT;`, `exports.RESERVED_WORDS = WORDS;`, `if (source.length > LIMIT)` and `RESERVED.has(t)`; no `exports.` read remains in the lexer body.
+
+**Why consumer mutation cannot affect recognition.** Recognition reads only `RESERVED` and `LIMIT`, which are module-scope bindings that no export, return value or callback ever references, so no caller can obtain them. `RESERVED_WORDS` is a frozen array: `push`, `splice`, `sort`, `length = 0` and index writes throw (`TypeError`) or do nothing; it is not a Set, so `Set.prototype.delete/add/clear.call(inv, …)` throw `TypeError`. Even a caller that replaces the export property (`m.RESERVED_WORDS = …`, `Object.defineProperty`, `m.MAX_SOURCE_BYTES = …`) changes only what that property shows, because the lexer never reads its own exports. The word list itself is shared between the frozen array and the private Set only at construction; the Set is a copy.
+
+**Reviewer's reproduction after the repair** (fresh `npm run build`, from `libs/pathway-language`): the first line prints `[ 'L8' ]`; the second statement `m.RESERVED_WORDS.delete('policy')` now throws `TypeError: m.RESERVED_WORDS.delete is not a function`, so the script stops there. The same script with each mutation wrapped in `try` (`delete`, `Set.prototype.delete.call`, `splice`, each `TypeError`), followed by `m.RESERVED_WORDS = new Set(); m.MAX_SOURCE_BYTES = 3`, prints `[ 'L8' ]` then `[ 'L8' ]`.
+
+**Behavior unchanged.** Snapshot after the repair (R1.A, same 161,700 inputs): SHA-256 `0081525784e5cbed0fbc9f98a6019228b973a947fb83c66e52e851a3eb48d183`, per-case file byte-identical to the one taken before (`cmp`), same first-diagnostic tally. No diagnostic code, span, message, token kind or value changed; the only behavioral change is the determinism repair. The one API change is the type of `RESERVED_WORDS` (`ReadonlySet<string>` → `readonly string[]`, same 94 words in the same order); it is not exported from `src/index.ts`, and the only user, this test file, spreads it.
+
+**Predictions vs observations.** All 17 new tests pass after the repair (78/78) and failed or passed before it exactly as predicted; package 46 suites / 2,017 tests as predicted; snapshot identical as predicted. No discrepancy.
+
+### R1.8 Equivalent-state audit (lexer.ts and span.ts)
+
+| Item | Reachable by a caller? | Can it affect a later call? | Action |
+|---|---|---|---|
+| `RESERVED_WORDS` (was the live lookup Set) | yes, exported | **was yes** (F1) | now a frozen array; lookup is the private `RESERVED` |
+| `MAX_SOURCE_BYTES` (was read as `exports.MAX_SOURCE_BYTES`) | yes, exported, writable property | **was yes** (`m.MAX_SOURCE_BYTES = 3` → E1 on every file) | **repaired**: the check and message read the private `LIMIT` |
+| `lexNative` | yes, exported | no: it keeps no state between calls; the lexer never calls itself through `exports` | none. A caller can replace `m.lexNative` on the shared CommonJS module object, which every other user of that object then sees; that is a property of CommonJS module objects, not lexer state, and is outside this slice's scope (reported, not changed) |
+| `MESSAGES`, `INTRO`, `INVISIBLE`, character constants, `Failure` | no, module-private | no: read only; never returned (a diagnostic copies the message string) | none |
+| Tokens, spans, diagnostics returned | yes | no: built fresh in every call (`pos()` makes new objects; the L8 span objects come from that call's own token list) | none |
+| Input bytes | yes | no: only read (original test "input bytes not mutated") | none |
+| `span.ts` | types only; compiles to an empty module | no | none |
+
+**Unrelated observation (not repaired):** like any JavaScript code, the lexer uses built-ins (`Set.prototype.has`, `String.fromCodePoint`, array methods). A caller that patches those globals changes every library in the process; that is not exported lexer state and no requirement covers it.
+
+### R1.9 Fault results
+
+Runner `av-b1a-r1-faults.py` (appendix R1.B): each fault edits the repaired `lexer.ts`, must pass `tsc --noEmit -p tsconfig.json`, the lexer suite must run all 78 tests with no suite error and no `BUILD FAILED`, and every intended test must fail; the file is restored and its SHA-256 compared (`8b9c55a703245809eba3e73c68c0a74106ab57ee3a624c0b2cca61580e030d64`, the committed repaired file). Clean control before and after: 78/78.
+
+| Fault | Intended | Observed | Extra failures and why |
+|---|---|---|---|
+| FA1 off-by-one column | 4 | caught, 65 failed | every exact span |
+| FA2 `policy` not reserved | 6 | caught, 25 failed | also T2 (93 words), C1–C11 and T1 (B no longer gives L8), and the other L8 tests |
+| FA3 supplementary = 2 columns | 4 | caught, 6 failed | also `unterminated string`, P4 |
+| FA4 STRING with reserved value → RESERVED (anchor now `RESERVED.has(v)`) | 3 | caught, 4 failed | also `a STRING, comment, NAME or INTEGER never forms a phrase…` (a quoted phrase word becomes RESERVED) |
+| FA5 CR of CRLF counted alone | 3 | caught, 4 failed | also P1 (`x␍␊y`) |
+| FA6 `>=` limit (anchor now `LIMIT`) | 6 | caught, exactly 6 | — |
+| FA7 overlong accepted | 2 | caught, exactly 2 | — |
+| FA8a `\r` accepted | 1 | caught, exactly 1 | — |
+| FA8b `\u{…}` up to 8 digits | 1 | caught, exactly 1 | — |
+| FA9 L8 never reported | 6 | caught, 19 failed | every test expecting B's L8 |
+| FA10 diagnostic duplicated | 6 | caught, 47 failed | every single-diagnostic assertion |
+| FA11 `end` exception by value | 2 | caught, exactly 2 | — |
+| FA12 BOM occupies a column | 2 | caught, exactly 2 | — |
+| FA13 L7 removed | 5 | caught, 6 failed | also P2 |
+| FB1 original live exported Set | 9 | caught, exactly the 9 | — |
+| FB2 `Object.freeze` on the live Set only | 9 | caught, exactly the 9 | — (freezing a Set leaves `delete`, `add`, `clear` working) |
+| FB3 deletion allowed (`add`, `clear` overridden to throw) | 6 | caught, 8 failed | also C2, C3: own-property overrides are bypassed by `Set.prototype.add/clear.call`, which the ADD and CLEAR sets include |
+| FB4 addition allowed (`delete`, `clear` overridden) | 6 | caught, 8 failed | also C1, C3, by `Set.prototype.delete/clear.call` |
+| FB5 unfrozen exported array is the lookup | 9 | caught, exactly the 9 | — |
+| FB6 `policy` becomes NAME after the first call | 3 | caught, 22 failed | every test that lexes `policy` after another call |
+| FB7 lookup reads the exported (frozen) binding | 5 | caught, exactly the 5 | — (replacement reaches it, mutation does not) |
+| FB8 size check reads the exported binding | 5 | caught, exactly the 5 | — |
+
+**Result: 22/22 caught (14 original + 8 new), every fault type-checks, every file restored byte-identical.** Failure reasons spot-checked: FB6 C6 shows the second B without L8; FB8 C4 shows E1 at 1:1 for B; FB3 C1 shows B without L8; FB7 C4 shows `language` lexed as NAME after `m.RESERVED_WORDS = ['demo']`.
+
+### R1.10 Verification
+
+Node v20.20.0, npm 10.8.2, TypeScript 5.9.3, Jest 29.7.0, Python 3.12.3. From the worktree root, after the repair:
+
+| Command | Result |
+|---|---|
+| `npm ci --prefix libs/pathway-language --no-audit --no-fund` | 281 packages; `package.json`, `package-lock.json` unchanged (sha256) |
+| `npm run typecheck --prefix libs/pathway-language` | exit 0 (3.7 s) |
+| `npm run build --prefix libs/pathway-language` | exit 0 (2.2 s) |
+| `npm test --prefix libs/pathway-language -- native/lexer` | 1 suite, **78/78** (7.7 s) |
+| `npm test --prefix libs/pathway-language -- --ci --json` | **46 suites, 2,017 tests, all passed** (12.0 s); before this repair 46 / 2,000 |
+| `node .github/scripts/ppl-test-inventory.cjs` on that JSON | `PPL tests: 2017/2017 passed … 46/46 suites; 46 test files on disk, all executed` |
+| fault runner R1.B | 22/22 caught; clean 78/78 before and after |
+| behavior snapshot R1.A | 161,700 inputs, identical to before |
+| reviewer's reproduction (compiled `dist`) | R1.7 |
+| `conformance/explicit-assertion-v0/validate.py` and `--self-test` | exit 0, exit 0 |
+| `programs/check.py` | OK: 2 programs, 16 examples, 10 corpus files unchanged |
+| `provider-assessment-loop/artifacts/R1/check.js` | OK |
+| `.github/scripts/ppl-ci-helpers.test.cjs` | 49/49 |
+| `.github/scripts/ppl-audit.cjs` | PASS, no high or critical production advisories |
+| `merge-readiness/artifacts/M1/canonical-crosscheck.cjs` | **not run**: it requires Node ≥ 22 (`FAIL: Node 20.20.0 does not satisfy engines.node >=22`); unaffected by this change |
+| `bash .github/scripts/ppl-whitespace.sh`, `git diff --check` | PASS, clean |
+| `check-pack.py` (default, merge-base with origin/main `6a7be52c`) | PASS |
+| `check-pack.py --base e5627e689b7c7fbca57fece2d603156027d18954` (slice claim base) | PASS (7 paths: the 5 original ones plus the review record and its index line) |
+| `check-pack.py --base f4b84a46963d06d6bca32c1fae4d18ff13637fec` (repair claim) | PASS |
+| Node 22 / Node 24 | **not performed**: only Node 20 is installed; installing another runtime is refused by host policy |
+
+**Scope.** `git diff --name-status 58e36610a2709e104740e7b289a9b0afde6fb727 <submission>`: `TRACKER.md` (M, AV-B1a row and history only), `artifacts/AV-B1a.md` (M, appended), `src/__tests__/native/lexer.test.ts` (M), `src/native/lexer.ts` (M). `span.ts`, `src/index.ts`, the parser, lowering, evaluator, fixtures, corpus, UI, CI, manifests, the grammar, accepted artifacts and review files are unchanged; nothing from the specification branch was merged.
+
+### R1.11 Handoff
+
+- **For AV-A2b:** R1.5 pins the three precedence contrasts; R1.6 lists the raw representation (inclusive ends, no point flag) and the mapping the public model needs (E1 file-level; E2 and V1/V3 on an empty or absent line are positions, not characters). This repair changes no span and adds no point form; if A2b's repair chooses another mapping, the lexer change belongs to a later slice.
+- **For B1b/B1c:** `RESERVED_WORDS` is now `readonly string[]` (use `includes`, or better the token `kind`; never re-classify words).
+- **Open decision:** D-AV-02 `proposed`, not approved. Provisional on D-AV-02; this slice cannot be accepted before the owner approves it.
+- **Next action:** independent re-review of AV-B1a Repair 1.
+
 ### Appendix R1.A: behavior snapshot (`snapshot.cjs`)
 
 Run: `node snapshot.cjs libs/pathway-language docs/superpowers/records/pathway-language/authoring-validation/artifacts/AV-A2a/examples <out.txt>` after `npm run build`.
@@ -554,4 +659,132 @@ for (const f of fs.readdirSync(ex).filter((f) => f.endsWith('.ppl')).sort()) {
 fs.writeFileSync(process.argv[4], lines.join('\n') + '\n');
 console.log('inputs', n, 'sha256 of all results', H.digest('hex'));
 console.log(JSON.stringify(tally));
+```
+
+### Appendix R1.B: fault runner (`faults-r1.py`)
+
+Run from the worktree root: `python3 av-b1a-r1-faults.py libs/pathway-language <empty dir>`.
+
+```python av-b1a-r1-faults.py
+"""AV-B1a Repair 1 fault runner. Each fault edits src/native/lexer.ts in place (every edit must apply exactly
+once), must type-check (tsc --noEmit -p tsconfig.json), and then the lexer suite runs with --json. A fault is
+caught only if it type-checks, the suite ran all 78 tests with no suite error, no failure message contains
+BUILD FAILED (the compiled-module tests built the faulty source), and every intended test failed. The file is
+restored byte-identically (sha256) and a clean run is made before the first and after the last fault.
+usage: python3 faults-r1.py libs/pathway-language <empty dir>"""
+import hashlib, json, os, subprocess, sys
+L = sys.argv[1]; OUT = sys.argv[2]; N = 78
+F = os.path.join(L, 'src/native/lexer.ts')
+ORIG = open(F, 'rb').read(); H0 = hashlib.sha256(ORIG).hexdigest()
+TSC = os.path.join(L, 'node_modules/typescript/bin/tsc')
+C = {i: t for i, t in enumerate([None,
+ 'compiled: removing a reserved word does not change recognition',
+ 'compiled: adding an ordinary identifier does not change recognition',
+ 'compiled: clearing the exposed inventory does not change recognition',
+ 'compiled: replacing or modifying exported values does not change behavior',
+ 'compiled: mutating a detached inventory copy does not change recognition',
+ 'compiled: repeated lexing of identical input gives identical results',
+ 'compiled: interleaved lexing of unrelated inputs gives each its own result',
+ 'compiled: lexing after a failed call is unaffected',
+ 'compiled: mutation attempts before and after the first call',
+ 'compiled: multiple consumers of one loaded module',
+ 'compiled: every reserved word and representative ordinary identifiers after all mutation attempts'])}
+T1 = 'TypeScript import: mutation attempts through RESERVED_WORDS do not change recognition'
+T2 = 'RESERVED_WORDS is a frozen array of the 94 words (implementation-specific)'
+A = ("const RESERVED: ReadonlySet<string> = new Set(WORDS);\n"
+     "/** AV-A2a §5.4: the 94 reserved words (the lower-case words of grammar.ebnf SYNTAX), for inspection; frozen. */\n"
+     "export const RESERVED_WORDS: readonly string[] = WORDS;")
+LK = "push(RESERVED.has(t) ? 'RESERVED' : 'NAME'"
+LEX = "export function lexNative(source: Uint8Array, file: string): LexResult {\n"
+FAULTS = [
+ # ---- original 14 (AV-B1a §4.1 / §11), FA4 and FA6 anchors renamed by Repair 1
+ ('FA1', [("const pos = (line: number, column: number): Position => ({ line, column });", "const pos = (line: number, column: number): Position => ({ line, column: column + 1 });")],
+  ['MIND: every token with exact kind, value and span', 'expectations.json: E, V and L cases have the exact predicted span', 'example A: hand-derived tokens and spans', 'every example token: single line, span width equals its scalar count, text reproduces source']),
+ ('FA2', [("patient policy predicate", "patient predicate")],
+  ['RESERVED_WORDS is exactly the 94 words of AV-A2a §5.4', 'RESERVED_WORDS equals the lower-case words of grammar.ebnf SYNTAX', 'every reserved word lexes as RESERVED, and its capitalized form as NAME', 'a reserved word after each name-introducing phrase is L8 at the reserved word', 'reserved word used as identifier: L8 at the word', 'token kinds equal the independent prediction']),
+ ('FA3', [("        if (!visible(d)) return fail('L3', line, cc);\n        value.push(d);\n        j++;\n        cc++;", "        if (!visible(d)) return fail('L3', line, cc);\n        value.push(d);\n        j++;\n        cc += d > 0xffff ? 2 : 1;")],
+  ['supplementary characters occupy one column each', 'escaped versus literal characters: span covers the written escape', 'invalid UTF-8 forms', 'raw invisible characters in strings and comments: L3']),
+ ('FA4', [("      push('STRING', i, j, col, cc - 1, text(value, 0, value.length));", "      const v = text(value, 0, value.length);\n      push(RESERVED.has(v) ? 'RESERVED' : 'STRING', i, j, col, cc - 1, v);")],
+  ['quoted reserved words and phrases stay STRING tokens (Repair 1 F1)', 'expectations-r1.json: LX01–LX14 lexical cases', 'expectations-r1.json: string sweep 1,428 cases stay STRING without diagnostics']),
+ ('FA5', [("      i += 2;\n      line++;", "      i += 1;\n      line++;")],
+  ['CRLF, mixed line endings, BOM and a missing final newline give identical spans', 'every example token: single line, span width equals its scalar count, text reproduces source', 'repeated whitespace and line endings']),
+ ('FA6', [("if (source.length > LIMIT)", "if (source.length >= LIMIT)")],
+  ['size: limit minus one, exactly the limit, limit plus one', 'size counts bytes including the BOM, not characters or UTF-16 units', 'multibyte characters around the size boundary', 'expectations.json: accepted P-cases lex without diagnostics, same tokens as their base where stated', 'expectations-r1.json: W01–W21 wide and deep inputs', '18,000 operands at exactly the limit (W19): 36,020 tokens']),
+ ('FA7', [("if (cp < min || cp > 0x10ffff", "if (cp > 0x10ffff")],
+  ['invalid UTF-8 forms', 'invalid UTF-8: E2 at the first byte of the first invalid sequence']),
+ ('FA8a', [("else if (e === 0x74) value.push(TAB);", "else if (e === 0x74) value.push(TAB);\n          else if (e === 0x72) value.push(CR);")],
+  ['invalid escapes: L4']),
+ ('FA8b', [("digits >= 1 && digits <= 6", "digits >= 1 && digits <= 8")],
+  ['incomplete and invalid \\u escapes: L5']),
+ ('FA9', [("      return new Failure('L8', t.span.start, t.span.end);", "      continue;")],
+  ['a reserved word after each name-introducing phrase is L8 at the reserved word', 'reserved word used as identifier: L8 at the word', 'a STRING, comment, NAME or INTEGER never forms a phrase or an exception (LX12, LX13 pattern)', 'expectations.json: rejected cases give the predicted lexical rule or none', 'expectations-r1.json: LX01–LX14 lexical cases', 'expectations-r1.json: name sweep 940 cases, L8 at the reserved word except undecided cites']),
+ ('FA10', [("return { tokens: [], diagnostics: [diagnostic] };", "return { tokens: [], diagnostics: [diagnostic, diagnostic] };")],
+  ['unterminated string: L6 from the opening quote to the end of its line', 'invalid character: L1 at the character', 'oversize input: E1 before decoding', 'version header: V1–V4', 'expectations.json: rejected cases give the predicted lexical rule or none', 'expectations.json: E, V and L cases have the exact predicted span']),
+ ('FA11', [("      if (isWord(prev, 'end')) continue;", "      if (prev !== undefined && prev.value === 'end') continue;")],
+  ['a STRING, comment, NAME or INTEGER never forms a phrase or an exception (LX12, LX13 pattern)', 'expectations-r1.json: LX01–LX14 lexical cases']),
+ ('FA12', [("  let col = 1;\n  let sep = true;", "  let col = 1 + skip;\n  let sep = true;")],
+  ['CRLF, mixed line endings, BOM and a missing final newline give identical spans', 'every example token: single line, span width equals its scalar count, text reproduces source']),
+ ('FA13', [("      if (!sep) return fail('L7', line, col);\n", ""), ("    if (!sep && !afterPunct) return fail('L7', line, col);\n", "")],
+  ['separation: L7', 'joined text stays separate STRING and + tokens (P15)', 'comment and string delimiter interactions', 'expectations.json: rejected cases give the predicted lexical rule or none', 'expectations.json: E, V and L cases have the exact predicted span']),
+ # ---- Repair 1 faults (AV-B1a.md R1.4)
+ ('FB1', [(A, "export const RESERVED_WORDS: ReadonlySet<string> = new Set(WORDS);"), (LK, "push(RESERVED_WORDS.has(t) ? 'RESERVED' : 'NAME'")],
+  [C[1], C[2], C[3], C[4], C[9], C[10], C[11], T1, T2]),
+ ('FB2', [(A, "export const RESERVED_WORDS: ReadonlySet<string> = Object.freeze(new Set(WORDS));"), (LK, "push(RESERVED_WORDS.has(t) ? 'RESERVED' : 'NAME'")],
+  [C[1], C[2], C[3], C[4], C[9], C[10], C[11], T1, T2]),
+ ('FB3', [(A, "const RESERVED = new Set(WORDS);\nObject.assign(RESERVED, { add() { throw new TypeError('read-only'); }, clear() { throw new TypeError('read-only'); } });\nexport const RESERVED_WORDS: ReadonlySet<string> = RESERVED;")],
+  [C[1], C[9], C[10], C[11], T1, T2]),
+ ('FB4', [(A, "const RESERVED = new Set(WORDS);\nObject.assign(RESERVED, { delete() { throw new TypeError('read-only'); }, clear() { throw new TypeError('read-only'); } });\nexport const RESERVED_WORDS: ReadonlySet<string> = RESERVED;")],
+  [C[2], C[9], C[10], C[11], T1, T2]),
+ ('FB5', [(A, "export const RESERVED_WORDS: string[] = [...WORDS];"), (LK, "push(RESERVED_WORDS.includes(t) ? 'RESERVED' : 'NAME'")],
+  [C[1], C[2], C[3], C[4], C[9], C[10], C[11], T1, T2]),
+ ('FB6', [(LK, "push(RESERVED.has(t) && !(calls > 1 && t === 'policy') ? 'RESERVED' : 'NAME'"), (LEX, "let calls = 0;\n" + LEX + "  calls++;\n")],
+  [C[6], C[7], C[8]]),
+ ('FB7', [(LK, "push(RESERVED_WORDS.includes(t) ? 'RESERVED' : 'NAME'")],
+  [C[4], C[9], C[10], C[11], T1]),
+ ('FB8', [("if (source.length > LIMIT)", "if (source.length > MAX_SOURCE_BYTES)")],
+  [C[4], C[9], C[10], C[11], T1]),
+]
+ONLY = sys.argv[3].split(',') if len(sys.argv) > 3 else None
+def run(tag):
+    j = os.path.join(OUT, f'{tag}.json')
+    p = subprocess.run(['npm', 'test', '--prefix', L, '--', 'native/lexer', '--json', '--outputFile=' + j], capture_output=True, text=True)
+    r = json.load(open(j))
+    tr = r['testResults'][0]
+    res = {a['title']: a['status'] for a in tr['assertionResults']}
+    build_failed = any('BUILD FAILED' in m for a in tr['assertionResults'] for m in a['failureMessages'])
+    return r, res, build_failed, p.stdout + p.stderr
+def clean(tag):
+    r, res, bf, _ = run(tag)
+    ok = r['numTotalTests'] == N and r['numPassedTests'] == N and r['numRuntimeErrorTestSuites'] == 0 and not bf
+    print(f'{tag}: {r["numPassedTests"]}/{r["numTotalTests"]} passed, suite errors {r["numRuntimeErrorTestSuites"]} -> {"clean" if ok else "NOT CLEAN"}', flush=True)
+    return ok
+assert clean('control-before')
+caught = 0; total = 0
+for fid, edits, intended in FAULTS:
+    if ONLY and fid not in ONLY: continue
+    total += 1
+    s = ORIG.decode()
+    for a, b in edits:
+        assert s.count(a) == 1, (fid, 'edit applies', s.count(a))
+        s = s.replace(a, b)
+    open(F, 'w').write(s)
+    try:
+        tc = subprocess.run(['node', TSC, '--noEmit', '-p', os.path.join(L, 'tsconfig.json')], capture_output=True, text=True)
+        r, res, bf, out = run(fid)
+    finally:
+        open(F, 'wb').write(ORIG)
+    restored = hashlib.sha256(open(F, 'rb').read()).hexdigest() == H0
+    compiled = tc.returncode == 0
+    ran = r['numTotalTests'] == N and r['numRuntimeErrorTestSuites'] == 0 and len(res) == N and not bf
+    unknown = [t for t in intended if t not in res]
+    missed = [t for t in intended if res.get(t) != 'failed']
+    failing = sorted(t for t, st in res.items() if st == 'failed')
+    ok = compiled and ran and not unknown and not missed and restored
+    caught += ok
+    print(f'{fid}: {"CAUGHT" if ok else "NOT CAUGHT"}; type-checks: {compiled}; ran {N}, built: {ran}; intended {len(intended)} all failed: {not missed}{" missed " + str(missed) if missed else ""}{" unknown " + str(unknown) if unknown else ""}; restored byte-identical: {restored}', flush=True)
+    print(f'   failing ({len(failing)}): ' + ' | '.join(failing), flush=True)
+    if not compiled: print(tc.stdout[-1500:])
+    if not ran: print(out[-1500:])
+assert clean('control-after')
+print(f'faults caught {caught}/{total}')
 ```

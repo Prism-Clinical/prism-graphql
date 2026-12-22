@@ -14,11 +14,14 @@ import type { Position, Span } from './span';
 
 export type { Position, Span } from './span';
 
-/** AV-A2a E1: at most this many bytes, counted on the raw input including any byte-order mark. */
-export const MAX_SOURCE_BYTES = 131072;
+// Repair 1 (review 58e36610, F1): the lexer reads only module-private values. A CommonJS caller can
+// reassign or mutate what it imports; that changes what it sees, never what the lexer does.
 
-/** AV-A2a §5.4: the 94 reserved words (the lower-case words of grammar.ebnf SYNTAX). */
-export const RESERVED_WORDS: ReadonlySet<string> = new Set(
+/** AV-A2a E1: at most this many bytes, counted on the raw input including any byte-order mark. */
+const LIMIT = 131072;
+export const MAX_SOURCE_BYTES = LIMIT;
+
+const WORDS: readonly string[] = Object.freeze(
   (
     'action admit affirmed all always and answer any as assertion assessment by capabilities cites code codes ' +
     'concept contains contract corrections covers denied encounter end episode establishes evaluation every ' +
@@ -29,6 +32,10 @@ export const RESERVED_WORDS: ReadonlySet<string> = new Set(
     'unresolved urgency value when yes'
   ).split(' '),
 );
+/** Recognition set; private, built once, never exposed. */
+const RESERVED: ReadonlySet<string> = new Set(WORDS);
+/** AV-A2a §5.4: the 94 reserved words (the lower-case words of grammar.ebnf SYNTAX), for inspection; frozen. */
+export const RESERVED_WORDS: readonly string[] = WORDS;
 
 export type TokenKind = 'RESERVED' | 'NAME' | 'INTEGER' | 'STRING' | 'PUNCTUATION';
 
@@ -56,7 +63,7 @@ export interface LexResult {
 }
 
 const MESSAGES: Record<LexCode, string> = {
-  E1: `file exceeds ${MAX_SOURCE_BYTES} bytes`,
+  E1: `file exceeds ${LIMIT} bytes`,
   E2: 'file is not valid UTF-8',
   V1: 'line 1 must be `language` followed by a version',
   V2: 'unsupported language version (expected ppl-1)',
@@ -183,7 +190,7 @@ function headerLine(cps: readonly number[], lineNo: number, start: number, end: 
 
 function lex(source: Uint8Array, file: string): Token[] | Failure {
   // E1, before decoding
-  if (source.length > MAX_SOURCE_BYTES) return fail('E1', 1, 1);
+  if (source.length > LIMIT) return fail('E1', 1, 1);
   // E2, E3
   const decoded = decodeUtf8(source);
   const skip = decoded.cps[0] === BOM ? 1 : 0;
@@ -320,7 +327,7 @@ function lex(source: Uint8Array, file: string): Token[] | Failure {
         cc++;
       }
       const t = text(cps, i, j);
-      push(RESERVED_WORDS.has(t) ? 'RESERVED' : 'NAME', i, j, col, cc - 1);
+      push(RESERVED.has(t) ? 'RESERVED' : 'NAME', i, j, col, cc - 1);
     } else {
       while (isDigit(cps[j])) {
         j++;
