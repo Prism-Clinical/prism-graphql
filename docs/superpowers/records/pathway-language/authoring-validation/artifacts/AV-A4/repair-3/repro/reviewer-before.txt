@@ -1,0 +1,8 @@
+[] ('4/8', ['a1'], 'invalid')
+[] ('4/8', ['a1'], 'invalid')
+R2-05 {'denominator': 8, 'counts': {'case-withdrawn': 0, 'case-revised': 0, 'invalid': 0, 'incompatible': 0, 'unsupported': 0, 'missing-target': 0, 'not-evaluated': 0, 'missing-output': 0, 'mismatch': 0, 'match': 8}, 'numerator': 8, 'status': 'complete', 'score': '8/8', 'claimed': True} 1 0
+R2-06 {'denominator': 8, 'counts': {'case-withdrawn': 0, 'case-revised': 0, 'invalid': 0, 'incompatible': 0, 'unsupported': 0, 'missing-target': 0, 'not-evaluated': 0, 'missing-output': 0, 'mismatch': 0, 'match': 8}, 'numerator': 8, 'status': 'complete', 'score': '8/8', 'claimed': True} 0 1
+[] ('8/8', ['a1'], 'match')
+[] ('8/8', ['a1'], 'match')
+[] ('8/8', ['a1'], 'match')
+[{'attemptId': 'a1', 'sequence': 1, 'reasons': ['ATTEMPT-ID-DUPLICATE']}, {'attemptId': 'a1', 'sequence': 1, 'reasons': ['ATTEMPT-ID-DUPLICATE']}] None

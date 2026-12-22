@@ -1,0 +1,21 @@
+R3-x1 configuration refusal then valid retry: refused []; view complete score 4/8 claimed True contributing ['a1'] missing/applicability invalid inconsistent [('established/applicability', 'a1', 'invalid'), ('established/f.demo', 'a1', 'invalid'), ('established/p.demo', 'a1', 'invalid'), ('established/q.demo', 'a1', 'invalid')] conflicts [('missing/applicability', 'final'), ('missing/f.demo', 'final'), ('missing/p.demo', 'final'), ('missing/q.demo', 'final')]
+R3-x2 ID-01 alone: inconsistencies invented from unevaluated items: refused []; view complete score 4/8 claimed True contributing ['a1'] missing/applicability invalid inconsistent [('established/applicability', 'a1', 'invalid'), ('established/f.demo', 'a1', 'invalid'), ('established/p.demo', 'a1', 'invalid'), ('established/q.demo', 'a1', 'invalid')] conflicts []
+R4-x RSx missing/f.demo fields mismatched [{'path': '/status/causes', 'class': 'mismatched', 'reason': None, 'expected': ['Missing'], 'actual': ['Conflicting']}, {'path': '/status/value', 'class': 'matched', 'reason': None, 'expected': 'Unknown', 'actual': 'Unknown'}]
+R4-x1 two mismatches, different values: refused []; view complete score 7/8 claimed True contributing ['a1'] missing/applicability match inconsistent [] conflicts [('missing/f.demo', 'a2')]
+R5-x1 retryOf {}: TypeError: unhashable type: 'dict'
+R5-x2 retryOf []: TypeError: unhashable type: 'list'
+R5-x3 report "bad": AttributeError: 'str' object has no attribute 'get'
+R5-x4 report []: AttributeError: 'list' object has no attribute 'get'
+R5-x5 original without binding identity: refused [('a1', ['RETRY-BINDING-DIFFERS'])]; no view
+R5-x6 original without policy: refused [('a1', ['RETRY-POLICY-DIFFERS'])]; no view
+R5-x7 item status bogus: KeyError: 'bogus'
+R5-x8 case reasons a string: refused []; view complete score 8/8 claimed True contributing ['a1'] missing/applicability match inconsistent [] conflicts []
+R5-x9 whitespace attemptId: refused []; view complete score 8/8 claimed True contributing ['   '] missing/applicability match inconsistent [] conflicts []
+R5-x10 matched items with no field evidence: refused []; view complete score 8/8 claimed True contributing ['a1'] missing/applicability match inconsistent [('established/applicability', 'a1', 'match'), ('established/f.demo', 'a1', 'match'), ('established/p.demo', 'a1', 'match'), ('established/q.demo', 'a1', 'match')] conflicts []
+R5-x11 execution fingerprint with the binding scheme on both sides: refused [('a1', ['RETRY-INPUTS-DIFFER'])]; no view
+R5-x12 case without caseId: refused [('a1', ['RETRY-REPORT-INVALID'])]; no view
+R6-x1 [r, r] shared: refused []; view complete score 8/8 claimed True contributing ['a1'] missing/applicability match inconsistent [] conflicts []
+R6-x2 the same history after JSON round trip: refused [('a1', ['ATTEMPT-ID-DUPLICATE']), ('a1', ['ATTEMPT-ID-DUPLICATE'])]; no view
+R6-x3 [r, r, r] shared: refused []; view complete score 8/8 claimed True contributing ['a1'] missing/applicability match inconsistent [] conflicts []
+D-R3-1 primary of a case:execution item mismatched in an engine-defect case: {'primary': 'mismatch', 'attribution': 'author', 'itemStatus': 'mismatched', 'caseReasons': ['ENGINE-DEFECT', 'MISMATCHED']}
+D-R3-1 primary of a case:compile item matched in an engine-defect case: {'primary': 'match', 'attribution': 'none', 'itemStatus': 'matched', 'caseReasons': ['ENGINE-DEFECT']}
