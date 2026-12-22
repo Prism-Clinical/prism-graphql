@@ -1,0 +1,65 @@
+{
+  "formatVersion": "ppl-av-binding/1",
+  "bindingId": "b-11n",
+  "revision": 1,
+  "predecessor": null,
+  "change": {
+    "kind": "initial",
+    "reason": "First binding, before any run."
+  },
+  "source": {
+    "attachment": {
+      "scheme": "ppl-av-source-bytes/1",
+      "sha256": "c93803ec8648052a7265ffceefa303e5bbb4144dddfd5fa0569b3ad071ec3831"
+    },
+    "manifest": {
+      "scheme": "ppl-av-source-manifest/1",
+      "sha256": "5d0498fd1896f54e227aca9b83b434fa530885fe558e54b5adb10cad342e0d75"
+    }
+  },
+  "cases": {
+    "collection": {
+      "scheme": "ppl-av-case-collection/1",
+      "sha256": "506efb897840cc5db5a70f0c241208898091df93d75d2d04aacac3c2e9b6549f"
+    },
+    "items": [
+      {
+        "caseId": "unfinished-rule-normal",
+        "fingerprint": {
+          "scheme": "ppl-av-case-input/1",
+          "sha256": "dcfad962acaf55d6912e00998560c84d8613c93160ec338399213c84511bf3c1"
+        }
+      }
+    ]
+  },
+  "program": {
+    "packageId": "schematic.demo-finding-preview",
+    "revision": 1,
+    "fingerprint": {
+      "scheme": "ppl-av-program-bytes/1",
+      "sha256": "01bf2097469acbf37728a9cb8a6ede9f35f7af9c03d628523be1309e372506a0"
+    }
+  },
+  "configuration": {
+    "scheme": "ppl-av-configuration/1",
+    "sha256": "bf7ccf908c32c7c11274105f6ea3b0ad7c1404cb6f32f7065f97187a7bee9f67"
+  },
+  "tracks": {
+    "original": {
+      "baseline": {
+        "scheme": "ppl-av-predictions/1",
+        "sha256": "dd1a68e82ea0f5e714b355e0a5417ec988cb9c1e09107a1b03c5f16f066c6174"
+      }
+    },
+    "revised": null
+  },
+  "targets": [
+    {
+      "targetId": "f.demo",
+      "outcome": "bound",
+      "method": "direct",
+      "declarationId": "f.demo"
+    }
+  ],
+  "approvedBy": "fictional-author-a4"
+}

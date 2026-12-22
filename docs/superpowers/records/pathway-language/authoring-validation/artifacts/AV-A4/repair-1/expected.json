@@ -1,0 +1,1932 @@
+{
+ "formatVersion": "av-a4-repair-1-expected/1",
+ "written": "2026-12-22, by hand, before check-a4-r1.py, probe-r1.cjs and the inventory existed",
+ "checks": [
+  "R0",
+  "G1",
+  "G2",
+  "G3",
+  "G4",
+  "G5",
+  "G6-AR-S",
+  "G6-AR-M",
+  "G6-AR-V",
+  "G6-AR-H",
+  "G6-AR-Hn",
+  "G7-INJ-01",
+  "G7-INJ-02",
+  "G7-INJ-03",
+  "G7-INJ-04",
+  "G7-INJ-05",
+  "G7-INJ-06",
+  "G7-INJ-07",
+  "G7-INJ-08",
+  "G7-INJ-09",
+  "G7-INJ-10",
+  "G7-INJ-11",
+  "G9",
+  "H2-ID-01",
+  "H2-ID-02a",
+  "H2-ID-02b",
+  "H2-ID-03",
+  "H2-ID-04",
+  "H2-ID-05",
+  "H2-ID-06",
+  "H2-ID-07",
+  "H2-ID-08",
+  "H2-ID-08b",
+  "H2-ID-09",
+  "H2-ID-10",
+  "H2-ID-10b",
+  "H2-ID-10c",
+  "H2-ID-11",
+  "J1-AC-1",
+  "J1-AC-2",
+  "J1-AC-2b",
+  "J1-AC-2c",
+  "J1-AC-2d",
+  "J1-AC-3",
+  "J1-AC-4",
+  "J1-AC-5",
+  "J1-AC-6",
+  "J1-AC-7",
+  "J1-AC-8",
+  "J1-AC-9",
+  "J2",
+  "J3",
+  "J4",
+  "J5",
+  "J6",
+  "J7",
+  "J8",
+  "O1-1",
+  "O2-1",
+  "O2-2",
+  "O2-3"
+ ],
+ "identity": {
+  "ID-01": {
+   "submission": {
+    "verdict": "invalid-submission",
+    "reasons": [
+     "INVALID-CASE"
+    ]
+   },
+   "cases": {
+    "established": {
+     "verdict": "invalid-submission",
+     "reasons": [
+      "INVALID-CASE"
+     ],
+     "items": {
+      "applicability": "not-evaluated",
+      "f.demo": "not-evaluated",
+      "p.demo": "not-evaluated",
+      "q.demo": "not-evaluated"
+     }
+    },
+    "missing": {
+     "verdict": "invalid-submission",
+     "reasons": [
+      "INVALID-CASE"
+     ],
+     "items": {
+      "applicability": "not-evaluated",
+      "f.demo": "not-evaluated",
+      "p.demo": "not-evaluated",
+      "q.demo": "not-evaluated"
+     }
+    }
+   }
+  },
+  "ID-02a": {
+   "submission": {
+    "verdict": "failed-execution",
+    "reasons": [
+     "ENGINE-IDENTITY-MISMATCH"
+    ]
+   },
+   "cases": {
+    "established": {
+     "verdict": "failed-execution",
+     "reasons": [
+      "ENGINE-IDENTITY-MISMATCH"
+     ],
+     "items": {
+      "applicability": "not-compared",
+      "f.demo": "not-compared",
+      "p.demo": "not-compared",
+      "q.demo": "not-compared"
+     }
+    },
+    "missing": {
+     "verdict": "failed-execution",
+     "reasons": [
+      "ENGINE-IDENTITY-MISMATCH"
+     ],
+     "items": {
+      "applicability": "not-compared",
+      "f.demo": "not-compared",
+      "p.demo": "not-compared",
+      "q.demo": "not-compared"
+     }
+    }
+   }
+  },
+  "ID-02b": {
+   "submission": {
+    "verdict": "failed-execution",
+    "reasons": [
+     "ENGINE-IDENTITY-MISMATCH"
+    ]
+   },
+   "cases": {
+    "established": {
+     "verdict": "failed-execution",
+     "reasons": [
+      "ENGINE-IDENTITY-MISMATCH"
+     ],
+     "items": {
+      "applicability": "not-compared",
+      "f.demo": "not-compared",
+      "p.demo": "not-compared",
+      "q.demo": "not-compared"
+     }
+    },
+    "missing": {
+     "verdict": "failed-execution",
+     "reasons": [
+      "ENGINE-IDENTITY-MISMATCH"
+     ],
+     "items": {
+      "applicability": "not-compared",
+      "f.demo": "not-compared",
+      "p.demo": "not-compared",
+      "q.demo": "not-compared"
+     }
+    }
+   }
+  },
+  "ID-03": {
+   "submission": {
+    "verdict": "incomplete",
+    "reasons": [
+     "AUTHORING-INCOMPLETE"
+    ]
+   },
+   "cases": {
+    "unfinished-rule-normal": {
+     "verdict": "incomplete",
+     "reasons": [
+      "AUTHORING-INCOMPLETE"
+     ],
+     "items": {
+      "case:compile": "matched"
+     }
+    }
+   }
+  },
+  "ID-04": {
+   "submission": {
+    "verdict": "invalid-submission",
+    "reasons": [
+     "AUTHORING-INCOMPLETE",
+     "PROGRAM-REFUSED"
+    ]
+   },
+   "cases": {
+    "unfinished-rule-normal": {
+     "verdict": "invalid-submission",
+     "reasons": [
+      "AUTHORING-INCOMPLETE",
+      "PROGRAM-REFUSED"
+     ],
+     "items": {
+      "f.demo": "not-evaluated"
+     }
+    }
+   }
+  },
+  "ID-05": {
+   "submission": {
+    "verdict": "incomplete",
+    "reasons": [
+     "AUTHORING-INCOMPLETE"
+    ]
+   },
+   "cases": {
+    "unfinished-rule-normal": {
+     "verdict": "incomplete",
+     "reasons": [
+      "AUTHORING-INCOMPLETE"
+     ],
+     "items": {
+      "case:compile": "matched"
+     }
+    },
+    "unfinished-rule-preview": {
+     "verdict": "incomplete",
+     "reasons": [
+      "AUTHORING-INCOMPLETE"
+     ],
+     "items": {
+      "applicability": "matched",
+      "case:compile": "matched",
+      "f.both": "matched",
+      "f.demo": "matched",
+      "p.alt": "matched",
+      "p.demo": "matched",
+      "q.alt": "matched",
+      "q.demo": "matched"
+     }
+    }
+   }
+  },
+  "ID-06": {
+   "submission": {
+    "verdict": "invalid-submission",
+    "reasons": [
+     "AUTHORING-INCOMPLETE",
+     "MISMATCHED",
+     "PROGRAM-REFUSED"
+    ]
+   },
+   "cases": {
+    "unfinished-rule-normal": {
+     "verdict": "incomplete",
+     "reasons": [
+      "AUTHORING-INCOMPLETE"
+     ],
+     "items": {
+      "case:compile": "matched"
+     }
+    },
+    "unfinished-rule-preview": {
+     "verdict": "invalid-submission",
+     "reasons": [
+      "MISMATCHED",
+      "PROGRAM-REFUSED"
+     ],
+     "items": {
+      "applicability": "not-evaluated",
+      "f.both": "not-evaluated",
+      "f.demo": "not-evaluated",
+      "p.alt": "not-evaluated",
+      "p.demo": "not-evaluated",
+      "q.alt": "not-evaluated",
+      "q.demo": "not-evaluated",
+      "case:compile": "mismatched"
+     }
+    }
+   }
+  },
+  "ID-07": {
+   "submission": {
+    "verdict": "incompatible",
+    "reasons": [
+     "PROGRAM-STALE"
+    ]
+   },
+   "cases": {
+    "established": {
+     "verdict": "incompatible",
+     "reasons": [
+      "PROGRAM-STALE"
+     ],
+     "items": {
+      "applicability": "not-compared",
+      "f.demo": "not-compared",
+      "p.demo": "not-compared",
+      "q.demo": "not-compared"
+     }
+    },
+    "missing": {
+     "verdict": "incompatible",
+     "reasons": [
+      "PROGRAM-STALE"
+     ],
+     "items": {
+      "applicability": "not-compared",
+      "f.demo": "not-compared",
+      "p.demo": "not-compared",
+      "q.demo": "not-compared"
+     }
+    }
+   }
+  },
+  "ID-08": {
+   "submission": {
+    "verdict": "failed-execution",
+    "reasons": [
+     "COMPILED-PACKAGE-CONFLICT"
+    ]
+   },
+   "cases": {
+    "established": {
+     "verdict": "failed-execution",
+     "reasons": [
+      "COMPILED-PACKAGE-CONFLICT"
+     ],
+     "items": {
+      "applicability": "not-compared",
+      "f.demo": "not-compared",
+      "p.demo": "not-compared",
+      "q.demo": "not-compared"
+     }
+    },
+    "missing": {
+     "verdict": "failed-execution",
+     "reasons": [
+      "COMPILED-PACKAGE-CONFLICT"
+     ],
+     "items": {
+      "applicability": "not-compared",
+      "f.demo": "not-compared",
+      "p.demo": "not-compared",
+      "q.demo": "not-compared"
+     }
+    }
+   }
+  },
+  "ID-08b": {
+   "submission": {
+    "verdict": "invalid-submission",
+    "reasons": [
+     "BINDING-PACKAGE-MISMATCH"
+    ]
+   },
+   "cases": {
+    "established": {
+     "verdict": "invalid-submission",
+     "reasons": [
+      "BINDING-PACKAGE-MISMATCH"
+     ],
+     "items": {
+      "applicability": "not-compared",
+      "f.demo": "not-compared",
+      "p.demo": "not-compared",
+      "q.demo": "not-compared"
+     }
+    },
+    "missing": {
+     "verdict": "invalid-submission",
+     "reasons": [
+      "BINDING-PACKAGE-MISMATCH"
+     ],
+     "items": {
+      "applicability": "not-compared",
+      "f.demo": "not-compared",
+      "p.demo": "not-compared",
+      "q.demo": "not-compared"
+     }
+    }
+   }
+  },
+  "ID-09": {
+   "submission": {
+    "verdict": "incompatible",
+    "reasons": [
+     "CONFIGURATION-STALE"
+    ]
+   },
+   "cases": {
+    "established": {
+     "verdict": "incompatible",
+     "reasons": [
+      "CONFIGURATION-STALE"
+     ],
+     "items": {
+      "applicability": "not-compared",
+      "f.demo": "not-compared",
+      "p.demo": "not-compared",
+      "q.demo": "not-compared"
+     }
+    },
+    "missing": {
+     "verdict": "incompatible",
+     "reasons": [
+      "CONFIGURATION-STALE"
+     ],
+     "items": {
+      "applicability": "not-compared",
+      "f.demo": "not-compared",
+      "p.demo": "not-compared",
+      "q.demo": "not-compared"
+     }
+    }
+   }
+  },
+  "ID-10": {
+   "submission": {
+    "verdict": "failed-execution",
+    "reasons": [
+     "LIMIT-TOTAL-TIME",
+     "NOT-RUN"
+    ]
+   },
+   "cases": {
+    "established": {
+     "verdict": "passed",
+     "reasons": [],
+     "items": {
+      "applicability": "matched",
+      "f.demo": "matched",
+      "p.demo": "matched",
+      "q.demo": "matched"
+     }
+    },
+    "missing": {
+     "verdict": "failed-execution",
+     "reasons": [
+      "LIMIT-TOTAL-TIME",
+      "NOT-RUN"
+     ],
+     "items": {
+      "applicability": "not-evaluated",
+      "f.demo": "not-evaluated",
+      "p.demo": "not-evaluated",
+      "q.demo": "not-evaluated"
+     }
+    }
+   }
+  },
+  "ID-10b": {
+   "submission": {
+    "verdict": "invalid-submission",
+    "reasons": [
+     "LIMIT-MAX-CASES"
+    ]
+   },
+   "cases": {
+    "established": {
+     "verdict": "invalid-submission",
+     "reasons": [
+      "LIMIT-MAX-CASES"
+     ],
+     "items": {
+      "applicability": "not-compared",
+      "f.demo": "not-compared",
+      "p.demo": "not-compared",
+      "q.demo": "not-compared"
+     }
+    },
+    "missing": {
+     "verdict": "invalid-submission",
+     "reasons": [
+      "LIMIT-MAX-CASES"
+     ],
+     "items": {
+      "applicability": "not-compared",
+      "f.demo": "not-compared",
+      "p.demo": "not-compared",
+      "q.demo": "not-compared"
+     }
+    }
+   }
+  },
+  "ID-10c": {
+   "submission": {
+    "verdict": "failed-execution",
+    "reasons": [
+     "EXECUTOR-TERMINATED",
+     "NOT-RUN"
+    ]
+   },
+   "cases": {
+    "established": {
+     "verdict": "failed-execution",
+     "reasons": [
+      "EXECUTOR-TERMINATED",
+      "NOT-RUN"
+     ],
+     "items": {
+      "applicability": "not-evaluated",
+      "f.demo": "not-evaluated",
+      "p.demo": "not-evaluated",
+      "q.demo": "not-evaluated"
+     }
+    },
+    "missing": {
+     "verdict": "failed-execution",
+     "reasons": [
+      "EXECUTOR-TERMINATED",
+      "NOT-RUN"
+     ],
+     "items": {
+      "applicability": "not-evaluated",
+      "f.demo": "not-evaluated",
+      "p.demo": "not-evaluated",
+      "q.demo": "not-evaluated"
+     }
+    }
+   }
+  },
+  "ID-11": {
+   "submission": {
+    "verdict": "incompatible",
+    "reasons": [
+     "ENGINE-IDENTITY-MISMATCH",
+     "PROGRAM-STALE"
+    ]
+   },
+   "cases": {
+    "established": {
+     "verdict": "incompatible",
+     "reasons": [
+      "ENGINE-IDENTITY-MISMATCH",
+      "PROGRAM-STALE"
+     ],
+     "items": {
+      "applicability": "not-compared",
+      "f.demo": "not-compared",
+      "p.demo": "not-compared",
+      "q.demo": "not-compared"
+     }
+    },
+    "missing": {
+     "verdict": "incompatible",
+     "reasons": [
+      "ENGINE-IDENTITY-MISMATCH",
+      "PROGRAM-STALE"
+     ],
+     "items": {
+      "applicability": "not-compared",
+      "f.demo": "not-compared",
+      "p.demo": "not-compared",
+      "q.demo": "not-compared"
+     }
+    }
+   }
+  },
+  "O1-1": {
+   "submission": {
+    "verdict": "failed-execution",
+    "reasons": [
+     "ACTUAL-RESULTS-INVALID"
+    ]
+   },
+   "cases": {
+    "established": {
+     "verdict": "failed-execution",
+     "reasons": [
+      "ACTUAL-RESULTS-INVALID"
+     ],
+     "items": {
+      "applicability": "not-compared",
+      "f.demo": "not-compared",
+      "p.demo": "not-compared",
+      "q.demo": "not-compared"
+     }
+    },
+    "missing": {
+     "verdict": "failed-execution",
+     "reasons": [
+      "ACTUAL-RESULTS-INVALID"
+     ],
+     "items": {
+      "applicability": "not-compared",
+      "f.demo": "not-compared",
+      "p.demo": "not-compared",
+      "q.demo": "not-compared"
+     }
+    }
+   }
+  }
+ },
+ "accounting": {
+  "AC-1": {
+   "measure": {
+    "denominator": 8,
+    "counts": {
+     "case-withdrawn": 0,
+     "case-revised": 0,
+     "invalid": 0,
+     "incompatible": 0,
+     "unsupported": 0,
+     "missing-target": 0,
+     "not-evaluated": 4,
+     "missing-output": 0,
+     "mismatch": 0,
+     "match": 4
+    },
+    "numerator": 4,
+    "status": "partial",
+    "score": null,
+    "claimed": true
+   },
+   "items": {
+    "established/applicability": {
+     "primary": "match",
+     "attribution": "none",
+     "itemStatus": "matched",
+     "caseReasons": []
+    },
+    "established/f.demo": {
+     "primary": "match",
+     "attribution": "none",
+     "itemStatus": "matched",
+     "caseReasons": []
+    },
+    "established/p.demo": {
+     "primary": "match",
+     "attribution": "none",
+     "itemStatus": "matched",
+     "caseReasons": []
+    },
+    "established/q.demo": {
+     "primary": "match",
+     "attribution": "none",
+     "itemStatus": "matched",
+     "caseReasons": []
+    },
+    "missing/applicability": {
+     "primary": "not-evaluated",
+     "attribution": "external",
+     "itemStatus": "not-evaluated",
+     "caseReasons": [
+      "ENGINE-DEFECT"
+     ]
+    },
+    "missing/f.demo": {
+     "primary": "not-evaluated",
+     "attribution": "external",
+     "itemStatus": "not-evaluated",
+     "caseReasons": [
+      "ENGINE-DEFECT"
+     ]
+    },
+    "missing/p.demo": {
+     "primary": "not-evaluated",
+     "attribution": "external",
+     "itemStatus": "not-evaluated",
+     "caseReasons": [
+      "ENGINE-DEFECT"
+     ]
+    },
+    "missing/q.demo": {
+     "primary": "not-evaluated",
+     "attribution": "external",
+     "itemStatus": "not-evaluated",
+     "caseReasons": [
+      "ENGINE-DEFECT"
+     ]
+    }
+   },
+   "retry": null,
+   "refusedRetries": []
+  },
+  "AC-2": {
+   "measure": {
+    "denominator": 8,
+    "counts": {
+     "case-withdrawn": 0,
+     "case-revised": 0,
+     "invalid": 0,
+     "incompatible": 0,
+     "unsupported": 0,
+     "missing-target": 0,
+     "not-evaluated": 4,
+     "missing-output": 0,
+     "mismatch": 0,
+     "match": 4
+    },
+    "numerator": 4,
+    "status": "partial",
+    "score": null,
+    "claimed": true
+   },
+   "items": {
+    "established/applicability": {
+     "primary": "match",
+     "attribution": "none",
+     "itemStatus": "matched",
+     "caseReasons": []
+    },
+    "established/f.demo": {
+     "primary": "match",
+     "attribution": "none",
+     "itemStatus": "matched",
+     "caseReasons": []
+    },
+    "established/p.demo": {
+     "primary": "match",
+     "attribution": "none",
+     "itemStatus": "matched",
+     "caseReasons": []
+    },
+    "established/q.demo": {
+     "primary": "match",
+     "attribution": "none",
+     "itemStatus": "matched",
+     "caseReasons": []
+    },
+    "missing/applicability": {
+     "primary": "not-evaluated",
+     "attribution": "external",
+     "itemStatus": "not-evaluated",
+     "caseReasons": [
+      "ENGINE-DEFECT"
+     ]
+    },
+    "missing/f.demo": {
+     "primary": "not-evaluated",
+     "attribution": "external",
+     "itemStatus": "not-evaluated",
+     "caseReasons": [
+      "ENGINE-DEFECT"
+     ]
+    },
+    "missing/p.demo": {
+     "primary": "not-evaluated",
+     "attribution": "external",
+     "itemStatus": "not-evaluated",
+     "caseReasons": [
+      "ENGINE-DEFECT"
+     ]
+    },
+    "missing/q.demo": {
+     "primary": "not-evaluated",
+     "attribution": "external",
+     "itemStatus": "not-evaluated",
+     "caseReasons": [
+      "ENGINE-DEFECT"
+     ]
+    }
+   },
+   "retry": {
+    "attempt": "a2",
+    "measure": {
+     "denominator": 8,
+     "counts": {
+      "case-withdrawn": 0,
+      "case-revised": 0,
+      "invalid": 0,
+      "incompatible": 0,
+      "unsupported": 0,
+      "missing-target": 0,
+      "not-evaluated": 0,
+      "missing-output": 0,
+      "mismatch": 0,
+      "match": 8
+     },
+     "numerator": 8,
+     "status": "complete",
+     "score": "8/8",
+     "claimed": true
+    },
+    "items": {
+     "established/applicability": "match",
+     "established/f.demo": "match",
+     "established/p.demo": "match",
+     "established/q.demo": "match",
+     "missing/applicability": "match",
+     "missing/f.demo": "match",
+     "missing/p.demo": "match",
+     "missing/q.demo": "match"
+    }
+   },
+   "refusedRetries": []
+  },
+  "AC-2b": {
+   "measure": {
+    "denominator": 8,
+    "counts": {
+     "case-withdrawn": 0,
+     "case-revised": 0,
+     "invalid": 0,
+     "incompatible": 0,
+     "unsupported": 0,
+     "missing-target": 0,
+     "not-evaluated": 4,
+     "missing-output": 0,
+     "mismatch": 1,
+     "match": 3
+    },
+    "numerator": 3,
+    "status": "partial",
+    "score": null,
+    "claimed": true
+   },
+   "items": {
+    "established/applicability": {
+     "primary": "match",
+     "attribution": "none",
+     "itemStatus": "matched",
+     "caseReasons": [
+      "MISMATCHED"
+     ]
+    },
+    "established/f.demo": {
+     "primary": "mismatch",
+     "attribution": "author",
+     "itemStatus": "mismatched",
+     "caseReasons": [
+      "MISMATCHED"
+     ]
+    },
+    "established/p.demo": {
+     "primary": "match",
+     "attribution": "none",
+     "itemStatus": "matched",
+     "caseReasons": [
+      "MISMATCHED"
+     ]
+    },
+    "established/q.demo": {
+     "primary": "match",
+     "attribution": "none",
+     "itemStatus": "matched",
+     "caseReasons": [
+      "MISMATCHED"
+     ]
+    },
+    "missing/applicability": {
+     "primary": "not-evaluated",
+     "attribution": "external",
+     "itemStatus": "not-evaluated",
+     "caseReasons": [
+      "ENGINE-DEFECT"
+     ]
+    },
+    "missing/f.demo": {
+     "primary": "not-evaluated",
+     "attribution": "external",
+     "itemStatus": "not-evaluated",
+     "caseReasons": [
+      "ENGINE-DEFECT"
+     ]
+    },
+    "missing/p.demo": {
+     "primary": "not-evaluated",
+     "attribution": "external",
+     "itemStatus": "not-evaluated",
+     "caseReasons": [
+      "ENGINE-DEFECT"
+     ]
+    },
+    "missing/q.demo": {
+     "primary": "not-evaluated",
+     "attribution": "external",
+     "itemStatus": "not-evaluated",
+     "caseReasons": [
+      "ENGINE-DEFECT"
+     ]
+    }
+   },
+   "retry": {
+    "attempt": "a2",
+    "measure": {
+     "denominator": 8,
+     "counts": {
+      "case-withdrawn": 0,
+      "case-revised": 0,
+      "invalid": 0,
+      "incompatible": 0,
+      "unsupported": 0,
+      "missing-target": 0,
+      "not-evaluated": 0,
+      "missing-output": 0,
+      "mismatch": 1,
+      "match": 7
+     },
+     "numerator": 7,
+     "status": "complete",
+     "score": "7/8",
+     "claimed": true
+    },
+    "items": {
+     "established/applicability": "match",
+     "established/f.demo": "mismatch",
+     "established/p.demo": "match",
+     "established/q.demo": "match",
+     "missing/applicability": "match",
+     "missing/f.demo": "match",
+     "missing/p.demo": "match",
+     "missing/q.demo": "match"
+    }
+   },
+   "refusedRetries": []
+  },
+  "AC-2c": {
+   "measure": {
+    "denominator": 8,
+    "counts": {
+     "case-withdrawn": 0,
+     "case-revised": 0,
+     "invalid": 0,
+     "incompatible": 0,
+     "unsupported": 0,
+     "missing-target": 0,
+     "not-evaluated": 4,
+     "missing-output": 0,
+     "mismatch": 0,
+     "match": 4
+    },
+    "numerator": 4,
+    "status": "partial",
+    "score": null,
+    "claimed": true
+   },
+   "items": {
+    "established/applicability": {
+     "primary": "match",
+     "attribution": "none",
+     "itemStatus": "matched",
+     "caseReasons": []
+    },
+    "established/f.demo": {
+     "primary": "match",
+     "attribution": "none",
+     "itemStatus": "matched",
+     "caseReasons": []
+    },
+    "established/p.demo": {
+     "primary": "match",
+     "attribution": "none",
+     "itemStatus": "matched",
+     "caseReasons": []
+    },
+    "established/q.demo": {
+     "primary": "match",
+     "attribution": "none",
+     "itemStatus": "matched",
+     "caseReasons": []
+    },
+    "missing/applicability": {
+     "primary": "not-evaluated",
+     "attribution": "external",
+     "itemStatus": "not-evaluated",
+     "caseReasons": [
+      "ENGINE-DEFECT"
+     ]
+    },
+    "missing/f.demo": {
+     "primary": "not-evaluated",
+     "attribution": "external",
+     "itemStatus": "not-evaluated",
+     "caseReasons": [
+      "ENGINE-DEFECT"
+     ]
+    },
+    "missing/p.demo": {
+     "primary": "not-evaluated",
+     "attribution": "external",
+     "itemStatus": "not-evaluated",
+     "caseReasons": [
+      "ENGINE-DEFECT"
+     ]
+    },
+    "missing/q.demo": {
+     "primary": "not-evaluated",
+     "attribution": "external",
+     "itemStatus": "not-evaluated",
+     "caseReasons": [
+      "ENGINE-DEFECT"
+     ]
+    }
+   },
+   "retry": null,
+   "refusedRetries": [
+    {
+     "attempt": "a2",
+     "reason": "RETRY-INPUTS-DIFFER"
+    }
+   ]
+  },
+  "AC-2d": {
+   "measure": {
+    "denominator": 8,
+    "counts": {
+     "case-withdrawn": 0,
+     "case-revised": 0,
+     "invalid": 0,
+     "incompatible": 0,
+     "unsupported": 0,
+     "missing-target": 0,
+     "not-evaluated": 0,
+     "missing-output": 0,
+     "mismatch": 0,
+     "match": 8
+    },
+    "numerator": 8,
+    "status": "complete",
+    "score": "8/8",
+    "claimed": true
+   },
+   "items": {
+    "established/applicability": {
+     "primary": "match",
+     "attribution": "none",
+     "itemStatus": "matched",
+     "caseReasons": []
+    },
+    "established/f.demo": {
+     "primary": "match",
+     "attribution": "none",
+     "itemStatus": "matched",
+     "caseReasons": []
+    },
+    "established/p.demo": {
+     "primary": "match",
+     "attribution": "none",
+     "itemStatus": "matched",
+     "caseReasons": []
+    },
+    "established/q.demo": {
+     "primary": "match",
+     "attribution": "none",
+     "itemStatus": "matched",
+     "caseReasons": []
+    },
+    "missing/applicability": {
+     "primary": "match",
+     "attribution": "none",
+     "itemStatus": "matched",
+     "caseReasons": []
+    },
+    "missing/f.demo": {
+     "primary": "match",
+     "attribution": "none",
+     "itemStatus": "matched",
+     "caseReasons": []
+    },
+    "missing/p.demo": {
+     "primary": "match",
+     "attribution": "none",
+     "itemStatus": "matched",
+     "caseReasons": []
+    },
+    "missing/q.demo": {
+     "primary": "match",
+     "attribution": "none",
+     "itemStatus": "matched",
+     "caseReasons": []
+    }
+   },
+   "retry": null,
+   "refusedRetries": [
+    {
+     "attempt": "a2",
+     "reason": "RETRY-NOT-PERMITTED"
+    }
+   ]
+  },
+  "AC-3": {
+   "measure": {
+    "denominator": 9,
+    "counts": {
+     "case-withdrawn": 0,
+     "case-revised": 0,
+     "invalid": 1,
+     "incompatible": 0,
+     "unsupported": 0,
+     "missing-target": 0,
+     "not-evaluated": 0,
+     "missing-output": 0,
+     "mismatch": 0,
+     "match": 8
+    },
+    "numerator": 8,
+    "status": "complete",
+    "score": "8/9",
+    "claimed": true
+   },
+   "items": {
+    "unfinished-rule-normal/f.demo": {
+     "primary": "invalid",
+     "attribution": "author",
+     "itemStatus": "not-evaluated",
+     "caseReasons": [
+      "AUTHORING-INCOMPLETE",
+      "PROGRAM-REFUSED"
+     ]
+    },
+    "unfinished-rule-preview/applicability": {
+     "primary": "match",
+     "attribution": "none",
+     "itemStatus": "matched",
+     "caseReasons": [
+      "AUTHORING-INCOMPLETE"
+     ]
+    },
+    "unfinished-rule-preview/case:compile": {
+     "primary": "match",
+     "attribution": "none",
+     "itemStatus": "matched",
+     "caseReasons": [
+      "AUTHORING-INCOMPLETE"
+     ]
+    },
+    "unfinished-rule-preview/f.both": {
+     "primary": "match",
+     "attribution": "none",
+     "itemStatus": "matched",
+     "caseReasons": [
+      "AUTHORING-INCOMPLETE"
+     ]
+    },
+    "unfinished-rule-preview/f.demo": {
+     "primary": "match",
+     "attribution": "none",
+     "itemStatus": "matched",
+     "caseReasons": [
+      "AUTHORING-INCOMPLETE"
+     ]
+    },
+    "unfinished-rule-preview/p.alt": {
+     "primary": "match",
+     "attribution": "none",
+     "itemStatus": "matched",
+     "caseReasons": [
+      "AUTHORING-INCOMPLETE"
+     ]
+    },
+    "unfinished-rule-preview/p.demo": {
+     "primary": "match",
+     "attribution": "none",
+     "itemStatus": "matched",
+     "caseReasons": [
+      "AUTHORING-INCOMPLETE"
+     ]
+    },
+    "unfinished-rule-preview/q.alt": {
+     "primary": "match",
+     "attribution": "none",
+     "itemStatus": "matched",
+     "caseReasons": [
+      "AUTHORING-INCOMPLETE"
+     ]
+    },
+    "unfinished-rule-preview/q.demo": {
+     "primary": "match",
+     "attribution": "none",
+     "itemStatus": "matched",
+     "caseReasons": [
+      "AUTHORING-INCOMPLETE"
+     ]
+    }
+   },
+   "retry": null,
+   "refusedRetries": []
+  },
+  "AC-4": {
+   "m1": {
+    "measure": {
+     "denominator": 2,
+     "counts": {
+      "case-withdrawn": 0,
+      "case-revised": 0,
+      "invalid": 0,
+      "incompatible": 0,
+      "unsupported": 0,
+      "missing-target": 0,
+      "not-evaluated": 0,
+      "missing-output": 0,
+      "mismatch": 1,
+      "match": 1
+     },
+     "numerator": 1,
+     "status": "complete",
+     "score": "1/2",
+     "claimed": true
+    },
+    "items": {
+     "k1/finding:storm-risk": "mismatch",
+     "k2/finding:storm-risk": "match"
+    }
+   },
+   "m3": {
+    "measure": {
+     "denominator": 1,
+     "counts": {
+      "case-withdrawn": 0,
+      "case-revised": 0,
+      "invalid": 0,
+      "incompatible": 0,
+      "unsupported": 0,
+      "missing-target": 0,
+      "not-evaluated": 0,
+      "missing-output": 0,
+      "mismatch": 0,
+      "match": 1
+     },
+     "numerator": 1,
+     "status": "complete",
+     "score": "1/1",
+     "claimed": false
+    },
+    "items": {
+     "k1/finding:storm-risk": "match"
+    },
+    "withdrawn": []
+   },
+   "revisions": [
+    {
+     "id": "P3q",
+     "category": "B",
+     "chronology": "after-lock-before-authorship",
+     "authority": "owner decision Q1 (AV-A4 Repair 1)"
+    }
+   ]
+  },
+  "AC-5": {
+   "m1": {
+    "measure": {
+     "denominator": 17,
+     "counts": {
+      "case-withdrawn": 0,
+      "case-revised": 0,
+      "invalid": 0,
+      "incompatible": 0,
+      "unsupported": 1,
+      "missing-target": 1,
+      "not-evaluated": 0,
+      "missing-output": 0,
+      "mismatch": 4,
+      "match": 11
+     },
+     "numerator": 11,
+     "status": "complete",
+     "score": "11/17",
+     "claimed": true
+    },
+    "items": {
+     "all-met/f.veltry-step": "match",
+     "all-met/leaflet": "match",
+     "step-denied/f.veltry-step": "match",
+     "step-denied/leaflet": "match",
+     "rash-present/f.veltry-step": "match",
+     "reading-check-missing/leaflet": "match",
+     "reading-check-missing/q.reading-check": "match",
+     "step-not-recorded/f.veltry-step": "match",
+     "step-not-recorded/leaflet": "match",
+     "step-answered/f.veltry-step": "match",
+     "step-answered/leaflet": "match",
+     "rash-present/leaflet": "mismatch",
+     "rash-other-visit/leaflet": "mismatch",
+     "reading-check-not-done/leaflet": "mismatch",
+     "step-not-recorded/q.veltry-step": "mismatch",
+     "all-met/f.reading-check-done": "missing-target",
+     "all-met/repeat-reading-check": "unsupported"
+    }
+   },
+   "m2": {
+    "measure": {
+     "denominator": 17,
+     "counts": {
+      "case-withdrawn": 0,
+      "case-revised": 0,
+      "invalid": 0,
+      "incompatible": 0,
+      "unsupported": 1,
+      "missing-target": 1,
+      "not-evaluated": 0,
+      "missing-output": 0,
+      "mismatch": 3,
+      "match": 12
+     },
+     "numerator": 12,
+     "status": "complete",
+     "score": "12/17",
+     "claimed": true
+    },
+    "items": {
+     "all-met/f.veltry-step": "match",
+     "all-met/leaflet": "match",
+     "step-denied/f.veltry-step": "match",
+     "step-denied/leaflet": "match",
+     "rash-present/f.veltry-step": "match",
+     "reading-check-missing/leaflet": "match",
+     "reading-check-missing/q.reading-check": "match",
+     "step-not-recorded/f.veltry-step": "match",
+     "step-not-recorded/leaflet": "match",
+     "step-answered/f.veltry-step": "match",
+     "step-answered/leaflet": "match",
+     "rash-present/leaflet": "match",
+     "rash-other-visit/leaflet": "mismatch",
+     "reading-check-not-done/leaflet": "mismatch",
+     "step-not-recorded/q.veltry-step": "mismatch",
+     "all-met/f.reading-check-done": "missing-target",
+     "all-met/repeat-reading-check": "unsupported"
+    }
+   },
+   "m3-run1": {
+    "measure": {
+     "denominator": 1,
+     "counts": {
+      "case-withdrawn": 0,
+      "case-revised": 0,
+      "invalid": 0,
+      "incompatible": 0,
+      "unsupported": 0,
+      "missing-target": 0,
+      "not-evaluated": 0,
+      "missing-output": 0,
+      "mismatch": 0,
+      "match": 1
+     },
+     "numerator": 1,
+     "status": "complete",
+     "score": "1/1",
+     "claimed": false
+    },
+    "items": {
+     "reading-check-not-done/leaflet": "match"
+    },
+    "withdrawn": []
+   },
+   "m3-run2": {
+    "measure": {
+     "denominator": 3,
+     "counts": {
+      "case-withdrawn": 0,
+      "case-revised": 0,
+      "invalid": 0,
+      "incompatible": 0,
+      "unsupported": 0,
+      "missing-target": 0,
+      "not-evaluated": 0,
+      "missing-output": 0,
+      "mismatch": 0,
+      "match": 3
+     },
+     "numerator": 3,
+     "status": "complete",
+     "score": "3/3",
+     "claimed": false
+    },
+    "items": {
+     "reading-check-not-done/leaflet": "match",
+     "step-not-recorded/q.veltry-step": "match",
+     "rash-other-visit/leaflet": "match"
+    },
+    "withdrawn": [
+     "all-met/repeat-reading-check"
+    ]
+   }
+  },
+  "AC-6": {
+   "m1": {
+    "measure": {
+     "denominator": 17,
+     "counts": {
+      "case-withdrawn": 0,
+      "case-revised": 0,
+      "invalid": 0,
+      "incompatible": 0,
+      "unsupported": 1,
+      "missing-target": 1,
+      "not-evaluated": 0,
+      "missing-output": 0,
+      "mismatch": 4,
+      "match": 11
+     },
+     "numerator": 11,
+     "status": "complete",
+     "score": "11/17",
+     "claimed": true
+    },
+    "items": {
+     "all-met/f.veltry-step": "match",
+     "all-met/leaflet": "match",
+     "step-denied/f.veltry-step": "match",
+     "step-denied/leaflet": "match",
+     "rash-present/f.veltry-step": "match",
+     "reading-check-missing/leaflet": "match",
+     "reading-check-missing/q.reading-check": "match",
+     "step-not-recorded/f.veltry-step": "match",
+     "step-not-recorded/leaflet": "match",
+     "step-answered/f.veltry-step": "match",
+     "step-answered/leaflet": "match",
+     "rash-present/leaflet": "mismatch",
+     "rash-other-visit/leaflet": "mismatch",
+     "reading-check-not-done/leaflet": "mismatch",
+     "step-not-recorded/q.veltry-step": "mismatch",
+     "all-met/f.reading-check-done": "missing-target",
+     "all-met/repeat-reading-check": "unsupported"
+    },
+    "annotations": {
+     "rash-other-visit/leaflet": [
+      "case-withdrawn-after-measured-run"
+     ],
+     "all-met/repeat-reading-check": [
+      "expectation-withdrawn-in-revised-track:veltry-rev-3"
+     ]
+    }
+   },
+   "m2": {
+    "measure": {
+     "denominator": 17,
+     "counts": {
+      "case-withdrawn": 1,
+      "case-revised": 0,
+      "invalid": 0,
+      "incompatible": 0,
+      "unsupported": 1,
+      "missing-target": 1,
+      "not-evaluated": 0,
+      "missing-output": 0,
+      "mismatch": 2,
+      "match": 12
+     },
+     "numerator": 12,
+     "status": "complete",
+     "score": "12/17",
+     "claimed": true
+    },
+    "items": {
+     "all-met/f.veltry-step": "match",
+     "all-met/leaflet": "match",
+     "step-denied/f.veltry-step": "match",
+     "step-denied/leaflet": "match",
+     "rash-present/f.veltry-step": "match",
+     "reading-check-missing/leaflet": "match",
+     "reading-check-missing/q.reading-check": "match",
+     "step-not-recorded/f.veltry-step": "match",
+     "step-not-recorded/leaflet": "match",
+     "step-answered/f.veltry-step": "match",
+     "step-answered/leaflet": "match",
+     "rash-present/leaflet": "match",
+     "rash-other-visit/leaflet": "case-withdrawn",
+     "reading-check-not-done/leaflet": "mismatch",
+     "step-not-recorded/q.veltry-step": "mismatch",
+     "all-met/f.reading-check-done": "missing-target",
+     "all-met/repeat-reading-check": "unsupported"
+    }
+   },
+   "m3-run2": {
+    "measure": {
+     "denominator": 3,
+     "counts": {
+      "case-withdrawn": 1,
+      "case-revised": 0,
+      "invalid": 0,
+      "incompatible": 0,
+      "unsupported": 0,
+      "missing-target": 0,
+      "not-evaluated": 0,
+      "missing-output": 0,
+      "mismatch": 0,
+      "match": 2
+     },
+     "numerator": 2,
+     "status": "complete",
+     "score": "2/3",
+     "claimed": false
+    },
+    "items": {
+     "reading-check-not-done/leaflet": "match",
+     "step-not-recorded/q.veltry-step": "match",
+     "rash-other-visit/leaflet": "case-withdrawn"
+    },
+    "withdrawn": [
+     "all-met/repeat-reading-check"
+    ]
+   }
+  },
+  "AC-7": {
+   "measure": {
+    "denominator": 8,
+    "counts": {
+     "case-withdrawn": 0,
+     "case-revised": 0,
+     "invalid": 0,
+     "incompatible": 0,
+     "unsupported": 0,
+     "missing-target": 0,
+     "not-evaluated": 4,
+     "missing-output": 0,
+     "mismatch": 0,
+     "match": 4
+    },
+    "numerator": 4,
+    "status": "partial",
+    "score": null,
+    "claimed": true
+   },
+   "items": {
+    "established/applicability": {
+     "primary": "match",
+     "attribution": "none",
+     "itemStatus": "matched",
+     "caseReasons": []
+    },
+    "established/f.demo": {
+     "primary": "match",
+     "attribution": "none",
+     "itemStatus": "matched",
+     "caseReasons": []
+    },
+    "established/p.demo": {
+     "primary": "match",
+     "attribution": "none",
+     "itemStatus": "matched",
+     "caseReasons": []
+    },
+    "established/q.demo": {
+     "primary": "match",
+     "attribution": "none",
+     "itemStatus": "matched",
+     "caseReasons": []
+    },
+    "missing/applicability": {
+     "primary": "not-evaluated",
+     "attribution": "external",
+     "itemStatus": "not-evaluated",
+     "caseReasons": [
+      "LIMIT-TOTAL-TIME",
+      "NOT-RUN"
+     ]
+    },
+    "missing/f.demo": {
+     "primary": "not-evaluated",
+     "attribution": "external",
+     "itemStatus": "not-evaluated",
+     "caseReasons": [
+      "LIMIT-TOTAL-TIME",
+      "NOT-RUN"
+     ]
+    },
+    "missing/p.demo": {
+     "primary": "not-evaluated",
+     "attribution": "external",
+     "itemStatus": "not-evaluated",
+     "caseReasons": [
+      "LIMIT-TOTAL-TIME",
+      "NOT-RUN"
+     ]
+    },
+    "missing/q.demo": {
+     "primary": "not-evaluated",
+     "attribution": "external",
+     "itemStatus": "not-evaluated",
+     "caseReasons": [
+      "LIMIT-TOTAL-TIME",
+      "NOT-RUN"
+     ]
+    }
+   },
+   "retry": null,
+   "refusedRetries": []
+  },
+  "AC-8": {
+   "measure": {
+    "denominator": 8,
+    "counts": {
+     "case-withdrawn": 0,
+     "case-revised": 0,
+     "invalid": 0,
+     "incompatible": 0,
+     "unsupported": 0,
+     "missing-target": 0,
+     "not-evaluated": 8,
+     "missing-output": 0,
+     "mismatch": 0,
+     "match": 0
+    },
+    "numerator": 0,
+    "status": "not-evaluated",
+    "score": null,
+    "claimed": true
+   },
+   "items": {
+    "established/applicability": {
+     "primary": "not-evaluated",
+     "attribution": "external",
+     "itemStatus": "not-compared",
+     "caseReasons": [
+      "ENGINE-IDENTITY-MISMATCH"
+     ]
+    },
+    "established/f.demo": {
+     "primary": "not-evaluated",
+     "attribution": "external",
+     "itemStatus": "not-compared",
+     "caseReasons": [
+      "ENGINE-IDENTITY-MISMATCH"
+     ]
+    },
+    "established/p.demo": {
+     "primary": "not-evaluated",
+     "attribution": "external",
+     "itemStatus": "not-compared",
+     "caseReasons": [
+      "ENGINE-IDENTITY-MISMATCH"
+     ]
+    },
+    "established/q.demo": {
+     "primary": "not-evaluated",
+     "attribution": "external",
+     "itemStatus": "not-compared",
+     "caseReasons": [
+      "ENGINE-IDENTITY-MISMATCH"
+     ]
+    },
+    "missing/applicability": {
+     "primary": "not-evaluated",
+     "attribution": "external",
+     "itemStatus": "not-compared",
+     "caseReasons": [
+      "ENGINE-IDENTITY-MISMATCH"
+     ]
+    },
+    "missing/f.demo": {
+     "primary": "not-evaluated",
+     "attribution": "external",
+     "itemStatus": "not-compared",
+     "caseReasons": [
+      "ENGINE-IDENTITY-MISMATCH"
+     ]
+    },
+    "missing/p.demo": {
+     "primary": "not-evaluated",
+     "attribution": "external",
+     "itemStatus": "not-compared",
+     "caseReasons": [
+      "ENGINE-IDENTITY-MISMATCH"
+     ]
+    },
+    "missing/q.demo": {
+     "primary": "not-evaluated",
+     "attribution": "external",
+     "itemStatus": "not-compared",
+     "caseReasons": [
+      "ENGINE-IDENTITY-MISMATCH"
+     ]
+    }
+   },
+   "retry": null,
+   "refusedRetries": []
+  },
+  "AC-9": {
+   "measure": {
+    "denominator": 8,
+    "counts": {
+     "case-withdrawn": 0,
+     "case-revised": 0,
+     "invalid": 0,
+     "incompatible": 8,
+     "unsupported": 0,
+     "missing-target": 0,
+     "not-evaluated": 0,
+     "missing-output": 0,
+     "mismatch": 0,
+     "match": 0
+    },
+    "numerator": 0,
+    "status": "complete",
+    "score": "0/8",
+    "claimed": true
+   },
+   "items": {
+    "established/applicability": {
+     "primary": "incompatible",
+     "attribution": "process",
+     "itemStatus": "not-compared",
+     "caseReasons": [
+      "ENGINE-IDENTITY-MISMATCH",
+      "PROGRAM-STALE"
+     ]
+    },
+    "established/f.demo": {
+     "primary": "incompatible",
+     "attribution": "process",
+     "itemStatus": "not-compared",
+     "caseReasons": [
+      "ENGINE-IDENTITY-MISMATCH",
+      "PROGRAM-STALE"
+     ]
+    },
+    "established/p.demo": {
+     "primary": "incompatible",
+     "attribution": "process",
+     "itemStatus": "not-compared",
+     "caseReasons": [
+      "ENGINE-IDENTITY-MISMATCH",
+      "PROGRAM-STALE"
+     ]
+    },
+    "established/q.demo": {
+     "primary": "incompatible",
+     "attribution": "process",
+     "itemStatus": "not-compared",
+     "caseReasons": [
+      "ENGINE-IDENTITY-MISMATCH",
+      "PROGRAM-STALE"
+     ]
+    },
+    "missing/applicability": {
+     "primary": "incompatible",
+     "attribution": "process",
+     "itemStatus": "not-compared",
+     "caseReasons": [
+      "ENGINE-IDENTITY-MISMATCH",
+      "PROGRAM-STALE"
+     ]
+    },
+    "missing/f.demo": {
+     "primary": "incompatible",
+     "attribution": "process",
+     "itemStatus": "not-compared",
+     "caseReasons": [
+      "ENGINE-IDENTITY-MISMATCH",
+      "PROGRAM-STALE"
+     ]
+    },
+    "missing/p.demo": {
+     "primary": "incompatible",
+     "attribution": "process",
+     "itemStatus": "not-compared",
+     "caseReasons": [
+      "ENGINE-IDENTITY-MISMATCH",
+      "PROGRAM-STALE"
+     ]
+    },
+    "missing/q.demo": {
+     "primary": "incompatible",
+     "attribution": "process",
+     "itemStatus": "not-compared",
+     "caseReasons": [
+      "ENGINE-IDENTITY-MISMATCH",
+      "PROGRAM-STALE"
+     ]
+    }
+   },
+   "retry": null,
+   "refusedRetries": []
+  }
+ },
+ "exitsComparisonTable": {
+  "passed": 0,
+  "mismatch": 10,
+  "incomplete": 11,
+  "failed-execution": 12,
+  "invalid-submission": 13,
+  "incompatible": 14
+ },
+ "exitsReports": {
+  "R-01": 0,
+  "R-02": 10,
+  "R-03": 12,
+  "R-04": 13,
+  "R-05": 11,
+  "R-06": 11,
+  "R-07": 14,
+  "R-08": 13,
+  "R-09": 13,
+  "R-10": 11,
+  "R-11": 13,
+  "R-12": 14
+ },
+ "exitsExecutor": {
+  "AR-S": 0,
+  "AR-M": 0,
+  "AR-V": 0,
+  "AR-H": 0,
+  "AR-F": 22,
+  "AR-Hn": 0,
+  "ID-01": 0,
+  "ID-02b": 24,
+  "ID-10": 24,
+  "ID-10b": 23,
+  "ID-10c": 24
+ },
+ "injections": {
+  "INJ-01": [
+   "UNKNOWN-ENGINE-MEMBER:/extra"
+  ],
+  "INJ-02": [
+   "UNKNOWN-ENGINE-MEMBER:/outputs/r.walking-leaflet/extra"
+  ],
+  "INJ-03": [
+   "UNKNOWN-ENGINE-MEMBER:/outputs/r.walking-leaflet/disposition/extra"
+  ],
+  "INJ-04": [
+   "UNKNOWN-ENGINE-MEMBER:/outputs/r.walking-leaflet/applicability/decision/extra"
+  ],
+  "INJ-05": [
+   "UNKNOWN-ENGINE-MEMBER:/queryEvidenceResults/0/extra"
+  ],
+  "INJ-06": [
+   "UNKNOWN-ENGINE-MEMBER:/need/extra"
+  ],
+  "INJ-07": [
+   "UNKNOWN-ENGINE-MEMBER:/markers/0/extra"
+  ],
+  "INJ-08": [
+   "UNKNOWN-ENGINE-MEMBER:/outputs/f.both/status/marker/extra"
+  ],
+  "INJ-09": [
+   "VALUE-NOT-IN-INVENTORY:/outputs/r.walking-leaflet/finalization"
+  ],
+  "INJ-10": [
+   "SHAPE-MISMATCH:/outputs/r.walking-leaflet"
+  ],
+  "INJ-11": [
+   "UNKNOWN-ENGINE-MEMBER:/diagnostics/0/extra"
+  ]
+ },
+ "inventoryClasses": {
+  "output_normal_recommendation /applicability": "retained",
+  "output_normal_recommendation /indicationLocal": "retained",
+  "output_normal_recommendation /indication": "retained",
+  "output_normal_recommendation /prerequisites": "retained",
+  "output_normal_recommendation /exclusions": "retained",
+  "output_normal_recommendation /baseEligibility": "retained",
+  "output_preview_recommendation /applicability": "retained",
+  "output_preview_recommendation /indicationLocal": "retained",
+  "output_preview_recommendation /indication": "retained",
+  "output_preview_recommendation /prerequisites": "retained",
+  "output_preview_recommendation /exclusions": "retained",
+  "output_preview_recommendation /baseEligibility": "retained",
+  "output_normal_recommendation /selection": "capability",
+  "output_preview_recommendation /selection": "capability",
+  "output_normal_recommendation /disposition": "compared",
+  "output_normal_recommendation /unresolvedComponents": "compared",
+  "output_preview_recommendation /disposition": "compared",
+  "output_preview_recommendation /unresolvedComponents": "compared"
+ },
+ "faults": {
+  "FA": [
+   "G4",
+   "G6-AR-M",
+   "G6-AR-V",
+   "G7-INJ-01",
+   "G7-INJ-02",
+   "G7-INJ-03",
+   "G7-INJ-04",
+   "G7-INJ-05",
+   "G7-INJ-09",
+   "G7-INJ-10"
+  ],
+  "FB": [
+   "G7-INJ-01",
+   "G7-INJ-02",
+   "G7-INJ-03",
+   "G7-INJ-04",
+   "G7-INJ-05",
+   "G7-INJ-06",
+   "G7-INJ-07",
+   "G7-INJ-08",
+   "G7-INJ-11"
+  ],
+  "FC": [
+   "H2-ID-01",
+   "H2-ID-02a",
+   "H2-ID-02b",
+   "H2-ID-03",
+   "H2-ID-04",
+   "H2-ID-06",
+   "H2-ID-10b",
+   "J1-AC-8"
+  ],
+  "FD": [
+   "R0",
+   "H2-ID-07",
+   "H2-ID-11",
+   "J1-AC-9"
+  ],
+  "FE": [
+   "H2-ID-11",
+   "J1-AC-9"
+  ],
+  "FF": [
+   "J1-AC-3",
+   "J1-AC-7",
+   "J1-AC-9",
+   "J6",
+   "J7"
+  ],
+  "FG": [
+   "J1-AC-1",
+   "J1-AC-2",
+   "J1-AC-2b",
+   "J1-AC-2c",
+   "J1-AC-7",
+   "J1-AC-8",
+   "J8"
+  ],
+  "FH": [
+   "J1-AC-2",
+   "J1-AC-2b",
+   "J4"
+  ],
+  "FI": [
+   "J1-AC-4",
+   "J1-AC-5",
+   "J1-AC-6",
+   "J5"
+  ],
+  "FJ": [
+   "J1-AC-9",
+   "J3"
+  ],
+  "FK": [
+   "O2-1",
+   "O2-3"
+  ],
+  "FL": [
+   "O1-1"
+  ]
+ }
+}

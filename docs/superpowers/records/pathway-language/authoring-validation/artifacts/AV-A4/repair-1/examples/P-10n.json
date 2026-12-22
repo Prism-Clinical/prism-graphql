@@ -1,0 +1,39 @@
+{
+  "formatVersion": "ppl-av-predictions/1",
+  "commitmentId": "a4-r1-ex10n",
+  "designation": "baseline",
+  "predecessor": null,
+  "author": "fictional-author-a4",
+  "provenance": "author-before-execution",
+  "source": {
+    "file": "../../../AV-A3/outcomes/authoring/source-manifest.json",
+    "fingerprint": {
+      "scheme": "ppl-av-source-manifest/1",
+      "sha256": "5d0498fd1896f54e227aca9b83b434fa530885fe558e54b5adb10cad342e0d75"
+    }
+  },
+  "cases": {
+    "file": "cases-Hn.json",
+    "fingerprint": {
+      "scheme": "ppl-av-case-collection/1",
+      "sha256": "506efb897840cc5db5a70f0c241208898091df93d75d2d04aacac3c2e9b6549f"
+    }
+  },
+  "expectations": [
+    {
+      "caseId": "unfinished-rule-normal",
+      "targetId": "case:compile",
+      "kind": "compile",
+      "expected": {
+        "outcome": "CompileFailure",
+        "codes": [
+          "UNRESOLVED_AUTHORING_HOLE"
+        ]
+      },
+      "cites": [
+        "undecided"
+      ],
+      "rationale": "Written by hand from the plan before any run (fictional dry run)."
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "formatVersion": "ppl-av-actual-results/2",
+  "execution": {
+    "executor": "ppl-av-executor/1",
+    "fingerprint": {
+      "scheme": "ppl-av-execution/1",
+      "sha256": "19a5b5b583cc5b2000df7fe35568947cbc3919937482e701f784d8e61aa3b8c5"
+    },
+    "program": {
+      "format": "ppl-json",
+      "fingerprint": {
+        "scheme": "ppl-av-program-bytes/1",
+        "sha256": "01bf2097469acbf37728a9cb8a6ede9f35f7af9c03d628523be1309e372506a0"
+      },
+      "lowered": null,
+      "authoredPackageId": "schematic.demo-finding-preview"
+    },
+    "configuration": {
+      "scheme": "ppl-av-configuration/1",
+      "sha256": "bf7ccf908c32c7c11274105f6ea3b0ad7c1404cb6f32f7065f97187a7bee9f67"
+    },
+    "cases": {
+      "scheme": "ppl-av-case-collection/1",
+      "sha256": "506efb897840cc5db5a70f0c241208898091df93d75d2d04aacac3c2e9b6549f"
+    },
+    "engine": {
+      "compiler": {
+        "package": "@prism/pathway-language",
+        "version": "0.0.0-experimental",
+        "gitSha": "6a7be52c51899d0399cdef2a0675f2d4e94e76ee"
+      },
+      "evaluator": {
+        "package": "@prism/pathway-language",
+        "version": "0.0.0-experimental",
+        "gitSha": "6a7be52c51899d0399cdef2a0675f2d4e94e76ee"
+      }
+    }
+  },
+  "run": {
+    "status": "completed",
+    "reasons": []
+  },
+  "compile": [
+    {
+      "mode": "normal",
+      "outcome": "CompileFailure",
+      "diagnostics": [
+        {
+          "code": "UNRESOLVED_AUTHORING_HOLE",
+          "location": "/nodes/1/contract/establishes/hole",
+          "hole": "H-ALT-EST"
+        }
+      ],
+      "declarations": [],
+      "holes": [
+        "H-ALT-EST"
+      ],
+      "packageId": null
+    }
+  ],
+  "cases": [
+    {
+      "caseId": "unfinished-rule-normal",
+      "fingerprint": {
+        "scheme": "ppl-av-case-input/1",
+        "sha256": "dcfad962acaf55d6912e00998560c84d8613c93160ec338399213c84511bf3c1"
+      },
+      "compileMode": "normal",
+      "class": "not-compiled",
+      "reasons": [
+        "COMPILE-FAILED"
+      ],
+      "outputs": []
+    }
+  ],
+  "engineRecord": null
+}
