@@ -1,0 +1,5 @@
+scope ('ORIGINAL-INVALID', 'no view', []) ('ORIGINAL-INVALID', 'no view', [])
+from ('ORIGINAL-INVALID', 'no view', []) ('ORIGINAL-INVALID', 'no view', [])
+class ('ORIGINAL-INVALID', 'no view', [])
+surrogate ('ASSESSED', '8/8', [('bad', ['RETRY-REPORT-INVALID'])]) ['/report/cases/0/items/0/fields/0/actual: string not UTF-8 encodable (unpaired surrogate)', '/report/cases/0/items/0/fields/0/expected: string not UTF-8 encodable (unpaired surrogate)']
+exit 0

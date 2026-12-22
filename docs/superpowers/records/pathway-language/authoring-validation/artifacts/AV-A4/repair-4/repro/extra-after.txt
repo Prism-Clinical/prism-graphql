@@ -1,0 +1,17 @@
+X7a matched /status/value 1 vs true: ASSESSED; refused []; score None withheld ['EVALUATED-RESULT-CONFLICT'] conflicts [('c2/f', ['/status/value'])] inconsistent []; non-encodable diagnostics 0
+X7b multiset /evidence/causes [1] vs [true]: ASSESSED; refused []; score None withheld ['EVALUATED-RESULT-CONFLICT'] conflicts [('c2/q', ['/evidence/causes'])] inconsistent []; non-encodable diagnostics 0
+X7c original /urgency true vs retry 1: ASSESSED; refused []; score None withheld ['ORIGINAL-RESULT-INCONSISTENT'] conflicts [] inconsistent [('c1/f', ['/urgency'])]; non-encodable diagnostics 0
+X7d nested {"a":[0]} vs {"a":[false]}: ASSESSED; refused []; score None withheld ['EVALUATED-RESULT-CONFLICT'] conflicts [('c2/f', ['/urgency'])] inconsistent []; non-encodable diagnostics 0
+X7e conflict on /status/value plus a type-only /urgency difference: ASSESSED; refused []; score None withheld ['EVALUATED-RESULT-CONFLICT'] conflicts [('c2/f', ['#status', '/status/value', '/urgency'])] inconsistent []; non-encodable diagnostics 0
+X8a declarationId "<absent>" on both: ORIGINAL-INVALID; refused []; no view; non-encodable diagnostics 0
+X8b declarationId "<absent>" on the retry only, valid sibling: ASSESSED; refused [('bad', ['RETRY-REPORT-INVALID'])]; score 8/8 withheld [] conflicts [] inconsistent []; non-encodable diagnostics 0
+X8c scope "<absent>" on the original only, no retry: ORIGINAL-INVALID; refused []; no view; non-encodable diagnostics 0
+X8d from "<absent>" on the retry only, valid sibling: ASSESSED; refused [('bad', ['RETRY-REPORT-INVALID'])]; score 8/8 withheld [] conflicts [] inconsistent []; non-encodable diagnostics 0
+X8e class "<absent>" on the retry missing case, valid sibling: ASSESSED; refused [('bad', ['RETRY-REPORT-INVALID'])]; score 8/8 withheld [] conflicts [] inconsistent []; non-encodable diagnostics 0
+X8f declarationId "<absent>" on an unevaluated original item: ORIGINAL-INVALID; refused []; no view; non-encodable diagnostics 0
+X9a lone low surrogate in a recovered item, valid sibling first: ASSESSED; refused [('bad', ['RETRY-REPORT-INVALID'])]; score 8/8 withheld [] conflicts [] inconsistent []; non-encodable diagnostics 0
+X9b lone surrogate in the retry label only: ASSESSED; refused [('a1', ['ATTEMPT-RECORD-INVALID'])]; no view; non-encodable diagnostics 0
+X9c lone surrogate in a nested member name, valid sibling: ASSESSED; refused [('bad', ['RETRY-REPORT-INVALID'])]; score 8/8 withheld [] conflicts [] inconsistent []; non-encodable diagnostics 0
+X9d lone surrogate as an unknown envelope member name, valid sibling: ASSESSED; refused [('bad', ['ATTEMPT-RECORD-INVALID'])]; score 8/8 withheld [] conflicts [] inconsistent []; non-encodable diagnostics 0
+X9e lone surrogate in the original, no retry: ORIGINAL-INVALID; refused []; no view; non-encodable diagnostics 0
+X9f lone surrogate in the original, with the valid retry: ORIGINAL-INVALID; refused []; no view; non-encodable diagnostics 0

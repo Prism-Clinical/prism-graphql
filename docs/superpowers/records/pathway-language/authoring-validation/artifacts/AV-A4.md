@@ -1771,3 +1771,327 @@ None required. Every change applies Q2 or J-R2-1, or is validation, identity or 
 | Fresh clone of the candidate from the remote, `npm ci --offline --ignore-scripts` and build of `libs/pathway-language`, then the checker and prerequisites | clone of `Prism-Clinical/prism-graphql` from GitHub at candidate `8fdce06bcc138546f8b9e58ecae76679ae3993ee`; `npm ci --offline --ignore-scripts` exit 0; `npm run build` exit 0; `check-a4-r3.py --lib <clone>/libs/pathway-language`: `check-a4-r3: 148/152 as predicted (110/110 checks, 29/33 faults, 8/8 prerequisites, clean rerun 1/1)`, every line identical to `runs/run-final.txt` apart from timings; `reviewer-repro.py`, `extra-repro.py` and `after-repro.py` outputs identical to the committed files |
 
 Not run: Node 22 and Node 24 (not installed; `npx node@22` denied by policy). No package test suite was run, because no package code changed.
+
+## Repair 4
+
+Date: 2026-12-22. Review: independent re-review 3 (commit `3ef6c57c`, changes-requested) of Repair 3 submission `26a89664`. Its three blocking findings:
+- **R7:** JSON `true` and `1` (and `false` and `0`) are equal across attempts, so type-only conflicts can claim a perfect score.
+- **R8:** a submitted `"<absent>"` string bypasses required checks for `scope`, `from` and case `class`.
+- **R9:** an unpaired surrogate in one retry crashes accounting, so a valid sibling is lost.
+
+Executor: AV-A4 Repair 4 execution agent (a Claude Code subagent session). It is not the reviewer.
+
+| Commit | SHA |
+|---|---|
+| Pre-claim head (= the review commit) | `3ef6c57cd3e0bcf0a903721f8f58fd57dfebc922` |
+| Claim (TRACKER `changes-requested → in-progress`) | `b629f791ee36c2f58055ee94f24a6ae9286c9e36` |
+| Expectations, committed before `account4.py` or `check-a4-r4.py` existed: `repair-4/expectations.md`, `expected.json`, `write-expected.py`, `cases4.py`, `oracle4.py`, `repro/` (before scripts and outputs) | `01e167f8a12fa0a7d68442335f6f13e8d988ce63` |
+| Candidate: `account4.py`, `check-a4-r4.py`, `repro/` after scripts and outputs, `runs/`, this section | the commit that adds this section (SHA in the submission commit body and TRACKER history) |
+| Submission: TRACKER `in-progress → in-review` and the fresh-clone result in §U15 | the commit after the candidate |
+
+Everything above `## Repair 4` stays as written. That includes the original worked histories and predictions, Repairs 1–3, their checkers, the Repair 3 frozen expectations and the recorded deviations D-R3-P1…P4. Where this section changes a rule, this section governs. It changes only the three points of §U4–§U5. Every other rule of § Repair 3 holds unchanged.
+
+These judgments are settled by re-review 3 and preserved exactly:
+- The R3–R6 counterexamples are resolved.
+- D-R3-P1…P4 are accepted prediction errors.
+- All 33 Repair 3 faults were detected.
+- **J-R3-1** is consistent with approved Q2. When an external execution failure controls a case, its items are not evaluated for author accuracy. Their diagnostic evidence is kept, and recovery happens only through a separate eligible retry. The binding-determined `unsupported` and `missing-target` exceptions and the rank 1–3 precedence are kept.
+
+Owner decisions Q1/Q2 are applied as recorded. D-AV-08 stays `proposed`. The SPEC §6.10 planning amendment stays deferred and is not implemented. No new scoring policy, clinical interpretation, numeric tolerance or normalization rule is introduced. All data are synthetic and fictional.
+
+This is a specification and reference-verification repair:
+- `repair-4/account4.py` is the reference retry accounting. It is `repair-3/account3.py` with the corrections below; `account3.py` is unedited.
+- `repair-4/check-a4-r4.py` is the **normative Repair 4 verification suite**.
+- `check-a4.py` and the Repair 1–3 checkers are unedited and still reproduce their historical results (§U11).
+
+### U0. The rules in plain words
+
+- Two attempts agree on an item only when every compared value has the same JSON type and value. A boolean never equals a number, and a string never equals either. Object member order never matters. Array order matters, except in the declared multiset members, where only the elements and their counts matter. Whenever two attempts disagree, the difference report names every differing part. "Equivalent" means exactly "no differences".
+- Whether a member exists is decided by looking for it, never by its value. A present value is always checked against its contract. `"<absent>"` is ordinary text: valid where free text is allowed, and invalid where a vocabulary value is required.
+- Every string and member name in an attempt record must be valid Unicode text (no unpaired surrogate), as AV-A3 already requires for strict JSON. A record that breaks this rule is refused with a diagnostic that names where. It is refused before anything compares, hashes or scores it, and the other retries are processed as usual. Nothing is repaired, replaced or normalized.
+
+### U1. Reproductions of R7–R9, before and after
+
+Run from the pack folder. "Before" is the unmodified `repair-3/account3.py`; "after" is `repair-4/account4.py`. Every input is built by the same code.
+
+| Reproduction | Before (account3) | After (account4) |
+|---|---|---|
+| Re-review 3 R7 block (`repro/reviewer-r7.py`, verbatim; after: `reviewer-r7-after.py`, module path only) | `(True, 1) 6/6 []`, `(False, 0) 6/6 []`, `([True], [1]) 6/6 []`; control `(True, False) None ['EVALUATED-RESULT-CONFLICT']` | all four `None ['EVALUATED-RESULT-CONFLICT']` (`reviewer-r7-after.txt`) |
+| Re-review 3 R8 block: scope / from `"<absent>"` on both records, without and with the retry; original missing-case class `"<absent>"` | `ASSESSED 8/8`, `ASSESSED 8/8`, `8/8` | `ORIGINAL-INVALID`, no view, for all five calls (`reviewer-r89-after.txt`). The verbatim block stops with `TypeError` at its first print, because it indexes the retry view of an `ORIGINAL-INVALID` result (`reviewer-r89-after-verbatim.txt`). `reviewer-r89-after.py` prints outcome, score and refusals instead |
+| Re-review 3 R9 block: lone high surrogate in `bad`, valid sibling `r` | raises `UnicodeEncodeError` (exit 1) | `ASSESSED`, `bad` refused `RETRY-REPORT-INVALID` with diagnostics at `…/fields/0/expected` and `…/actual` (`string not UTF-8 encodable (unpaired surrogate)`); the sibling is admitted and claims `8/8` |
+| Independent variants (`repro/extra-repro.py`; after: same script with `account4.py`) | see `extra-before.txt` and expectations §0 | `extra-after.txt`: X7a–X7d conflict or inconsistency withheld; X7e reports `['#status', '/status/value', '/urgency']`; X8a, X8c, X8f `ORIGINAL-INVALID`; X8b, X8d, X8e refused `RETRY-REPORT-INVALID` with the sibling at `8/8`; X9a, X9c, X9d refused (structural code, sibling `8/8`, 0 non-encodable diagnostics); X9b refused `ATTEMPT-RECORD-INVALID`; X9e, X9f `ORIGINAL-INVALID` |
+| Every named Repair 4 case (`repro/named-before.py`; after: `named-after.py`) | 46/75 as expected; the 29 R7/R8/R9 defects differ | 75/75 as expected |
+
+### U2. Root cause and correction for each finding
+
+**R7.**
+- **Root cause.** `observation_value`/`equivalent`/`differences` (account3 lines 643–685) compared Python dictionaries with `==`/`!=`. Python treats `True == 1`, `False == 0` and `[True] == [1]` as true. Declared multisets were sorted, but the sorted lists were also compared with `==`.
+- **Root cause, report side.** `differences` was the same comparison, so a type-only difference was also missing from the report. In X7e, `/urgency` was missing next to a genuine `/status/value` conflict.
+- **Correction.** One function, `jeq(a, b)`, compares canonical JSON text (`scanon`, `json.dumps(sort_keys=True, ensure_ascii=False)`). It distinguishes every JSON type and ignores member order. A declared multiset compares the sorted canonical texts of its elements. `differences` checks every field member (`class`, `reason`, `expected`, `actual`) with `jeq`, or with the multiset rule at a multiset path. It also checks status and class, and it decides presence by membership. `equivalent(a, b)` is defined as `differences(a, b) == []`.
+- **Scope of `jeq`.** It now decides every comparison of JSON values in the accounting: matched/mismatched field consistency, fingerprints, retry identity (execution, policy, binding, predictions), mapping (`kind`, `scope`, `from`, `declarationId`), `formatVersion` and `policy` (§U3).
+
+**R8.**
+- **Root cause.** `item.get("scope", "<absent>")`, `.get("from", …)`, `.get("declarationId", …)` and `case.get("class", …)` used the in-band marker `"<absent>"` for "missing", then skipped validation when the value equalled the marker. The missing case was already reported by the closed-member check, so a present `"<absent>"` was neither missing nor validated.
+- **Correction.** Each of the four checks now runs when the member is present (`if "scope" in item:`), against the present value.
+- **Fingerprint reads.** The same pattern in the fingerprint `scheme`/`sha256` reads only changed the diagnostic text (`missing` instead of `unsupported`) and never accepted an invalid value. It is corrected the same way.
+- **Absent class.** An invalid or absent case class is passed to the item checks as "no class". No marker remains anywhere in the accounting, and AUDIT4 forbids the constant.
+
+**R9.**
+- **Root cause.** No rule refused strings that are not Unicode scalar sequences. Three operations then failed on them:
+  - `sfp()` caught the AV-A3 fingerprint failure, and its fallback encoded the same text again (the reviewer's crash).
+  - The matched-field check called `a3.canonical`, which sorts member names with a strict UTF-16 encoder (X9c crashed inside validation).
+  - Unknown member names were interpolated raw into diagnostics (X9d).
+- **Correction.** `unicode_diagnostics` is an iterative scan of the whole record (any depth) that runs first in `validate_record` (§U5). A violation refuses the record (`RETRY-REPORT-INVALID` inside `report`, `ATTEMPT-RECORD-INVALID` elsewhere; `ORIGINAL-INVALID` for the original). The report is then not admitted, so it is never compared, hashed or scored. `sfp` is the AV-A3 fingerprint with no fallback. The matched-field check uses `jeq`, which never encodes. A non-encodable name is reported at its containing object and never written into a diagnostic.
+
+### U3. Broader accounting-boundary audit
+
+Every comparison, presence test and operation on submitted data in `account3.py` was classified. Each site found is corrected in `account4.py` as shown; the generated sets of §U7 are the bounded check.
+
+**Class A: host-language equality versus JSON equality.**
+
+| Site (account3) | Status before | account4 |
+|---|---|---|
+| `observation_value`/`equivalent`/`differences` | **exploitable** (R7; X7a–X7e) | `jeq`/multiset rule per field member; `equivalent` = no differences |
+| `norm_value` + `==` for declared multisets | **exploitable** (X7b) | sorted canonical texts |
+| `same_value` (matched/mismatched field check), via `a3.canonical` | type-correct, but **crashes** on non-encodable names (class C) | `jeq`, never encodes |
+| declared vs report fingerprints; retry `execution`, `binding`, `predictions == [baseline]`; original `predictions` | latent: values are validated fingerprints (strings only), so Python equality equalled JSON equality | `jeq` |
+| `policy`, `formatVersion` (`rep.get(...) != "…"`) | latent: a non-string never equals the string | `jeq` |
+| mapping `kind`/`scope`/`from`/`declarationId` (`ri.get(x) != oi.get(x)`) | latent after validation | `jeq` on present (validated) members |
+| duplicate identity `scanon(record minus label)` | correct (canonical, member order ignored) | unchanged; G22 shows the order dependence it prevents |
+| sequence-duplicate and id comparisons | correct: validated JSON integers (`type(v) is int`, booleans excluded) and identifiers | unchanged |
+| verdict/count comparisons in report validation | correct: after membership / `is_int` checks | unchanged |
+
+**Class B: an internal marker colliding with submitted data.**
+
+| Site | Status before | account4 |
+|---|---|---|
+| `scope`, `from`, case `class` (`.get(…, "<absent>")`) | **exploitable** (R8) | membership |
+| `declarationId` | **exploitable** (X8a, X8f: an invalid original eliminated a valid retry) | membership |
+| fingerprint `scheme`/`sha256` | diagnostic text only (still refused) | membership |
+| `g()` helper returning `None` for a missing member in retry identity | latent: both sides validated present | direct indexing of validated members |
+| refused-entry echo `r.get("attemptId")`, `r.get("sequence")` | `null` for both missing and present-`null` | unchanged (Repair 3 projection); the diagnostics distinguish them (R8-28/R8-29); limitation §U13 |
+| Repair 3 fault-only helpers (`r2_coverage`, `observations_lenient`, `LENIENT`) | used only under Repair 3 switches | removed with the Repair 3 switches (G17 has its own lenient reader) |
+
+**Class C: data reaching an operation that cannot process it.**
+
+| Site | Status before | account4 |
+|---|---|---|
+| `sfp` / `a3.fingerprint` and the fallback `hashlib.sha256(scanon(rep).encode())` | **crash** (R9) | validation first; no fallback |
+| `a3.canonical` member-name sort (strict UTF-16) in `same_value` | **crash** in validation (X9c) | `jeq` |
+| unknown member names in diagnostics (`closed`, envelope, `check_fp`) | **non-encodable diagnostic** (X9d) | `unknown_member()`: reported at the containing object |
+| label, untested text, field paths, identifiers with lone surrogates | admitted silently (X9b) or refused only by accident | refused by the Unicode rule |
+| `cu()` sort keys (`utf-16-be`, `surrogatepass`) | lossless, never raises | unchanged (AUDIT4 permits only `surrogatepass`) |
+| `scanon` (`json.dumps(…, ensure_ascii=False)`) | never encodes | unchanged |
+| deep nesting | `jsonable`/`vocab_value` bounded at 64 levels; `repr` for deeper values | unchanged; the Unicode scan is iterative. A 100-deep value is in every SUBST position. A 5 000-deep field value was also checked by hand (refused, no exception) |
+
+Bounded generation (all from `cases4.py`, expectations from `oracle4.py`):
+- TYPEEQ 900, TYPEEQ-ORIG 900, TYPEEQ-M 841, MSET 361 (class A).
+- SUBST-RETRY 6 390 and SUBST-ORIGINAL 5 122 histories: every member at every level × 24 values plus 3 added names, no-ops skipped (classes B and C).
+- MULTI 1 685 (class C with siblings).
+- EQUIV-DIFF 2 102 white-box pairs.
+
+### U4. JSON equality and difference-reporting rules
+
+As expectations.md §2.1, implemented exactly:
+- **Equality.** Two values are equal if and only if they have the same JSON type and value. Integers are compared exactly; an integral float is not an approved number and is refused by validation. Strings are compared as code-point sequences, with no normalization, trimming or case folding. Arrays are compared in order. Objects are compared by member set and values, ignoring member order. `null` differs from every present value, and a missing member differs from a present one.
+- **Declared multisets.** These are the last path segments `causes`, `holes`, `unresolvedComponents`, `qualifications`, `codes` and `unresolvedBindings`, when both sides are arrays. They are equal if and only if the elements pair one-to-one under JSON equality. Each element is compared whole.
+- **Difference report.** `differences(a, b)` lists `#status`, then `#class`, then every field path (UTF-16 order) that is present on only one side or whose `class`, `reason`, `expected` or `actual` differ. A conflict with a recovered item withholds `EVALUATED-RESULT-CONFLICT`; an inconsistency with an originally evaluated item withholds `ORIGINAL-RESULT-INCONSISTENT`. Diagnostic counts are kept, and the original measure never changes (Repair 3 §T3, J-R2-1).
+- **Equivalence.** `equivalent(a, b)` is `differences(a, b) == []` by definition. EQUIV-DIFF checks the two against the oracle on 2 102 pairs.
+
+### U5. Validation and Unicode handling rules
+
+As expectations.md §2.2–§2.4:
+- **Membership.** Every member is checked when present and reported `missing` when required and absent. Present `null`, `false`, `0`, `""`, `[]` and `{}` keep their meaning. `"<absent>"`, `"<missing>"`, `"!str:x"` and `"None"` are ordinary strings. Two equally invalid values never validate each other, because identity comparisons run only on validated values.
+- **Unicode.** Every string value and member name at every depth must contain no unpaired surrogate. This is AV-A3 `strict()`'s `F-JSON` rule.
+  - Codes: a violation inside `report` gives `RETRY-REPORT-INVALID`; anywhere else gives `ATTEMPT-RECORD-INVALID`; in the original it gives `ORIGINAL-INVALID`.
+  - Diagnostic for a value: `<pointer>: string not UTF-8 encodable (unpaired surrogate)`.
+  - Diagnostic for a name: `<pointer of the containing object>: member name not UTF-8 encodable (unpaired surrogate)`. An unknown non-encodable name is also reported as `<object>: unknown member (member name not UTF-8 encodable …)`.
+  - Order: the rule runs before observation, hashing and scoring. Other structural diagnostics of the same record are still reported (R9-11).
+  - There is no fallback, substitute identity, replacement character, removal or normalization. Valid supplementary and accented characters, and composed or decomposed forms, are kept and compared exactly.
+- **Output.** Every diagnostic is UTF-8 encodable (DIAG-SAFE over every call). Echoed `attemptId`/`sequence` values are copied exactly, so the output round-trips through JSON exactly.
+
+### U6. Requirement-to-check mapping
+
+| Requirement (owner prompt; expectations) | Checks |
+|---|---|
+| R7 reviewer counterexamples and control | R7-01…R7-04 |
+| R7 related cases (types, null, member/array order, nesting, multisets, later agreement, original inconsistency, malformed matched field) | R7-05…R7-21, R9-P3, R9-P4, TYPEEQ, TYPEEQ-ORIG, TYPEEQ-M, MSET |
+| equivalence and difference report always agree | EQUIV-DIFF; every conflict/inconsistency `differences` compared in the named and generated projections |
+| R8 reviewer counterexamples | R8-01…R8-05 |
+| R8 related cases (retry-only and original-only sentinels, declarationId, fingerprints, sequence, retryOf, reason codes, missing members, legitimate `"<absent>"` text, falsy values) | R8-06…R8-33, SUBST-RETRY, SUBST-ORIGINAL |
+| R9 reviewer counterexample | R9-01 |
+| R9 related cases (low/high/embedded surrogates; names, nested names, deep values, label, attemptId, untested text, field path; multiple malformed retries; malformed first by sequence; malformed original; valid pairs and characters) | R9-02…R9-15, R9-P1…R9-P6, MULTI, SUBST-* |
+| no exception for any supported input | NO-EXCEPTION (every call) |
+| controlled diagnostics, no lossy identity | DIAG-SAFE, IDENT, AUDIT4 |
+| caller data not mutated | NOMUTATE (every call) |
+| reordering, serialization, repetition | MEMBER-ORDER, COPIES, PERMUTE, REPEAT |
+| original never changes | ORIG-FIXED; every named projection's `original` |
+| Repair 3 behaviour preserved | R3-REG (109/109 with account4) |
+| historical Repair 3 result and its four accepted misses | HIST-R3 |
+| no host identity, sentinel or lossy conversion in the accounting | AUDIT4 |
+
+### U7. Frozen expectations and observed results
+
+The expectations commit `01e167f8` holds 75 named cases (20 positive controls, 55 negative controls), 7 generated sets, 12 properties, HIST-R3 and 23 fault predictions. `check-a4-r4.py` compares observations with these files and never writes them.
+
+Observed (`runs/run-final.txt`): **94/95 checks as predicted**:
+- 75/75 named cases, each with the predicted projection and diagnostic location.
+- TYPEEQ 900/900, TYPEEQ-ORIG 900/900, TYPEEQ-M 841/841, MSET 361/361.
+- SUBST-ORIGINAL 5 122/5 122 (29 no-ops skipped).
+- MULTI 1 685/1 685.
+- EQUIV-DIFF 2 102/2 102.
+- MEMBER-ORDER, COPIES, PERMUTE, REPEAT and ORIG-FIXED: 75/75 each.
+- DIAG-SAFE, NOMUTATE and NO-EXCEPTION over 17 220 calls.
+- IDENT over 75 views.
+- AUDIT4 clean.
+- R3-REG 109/109 (34 562 calls).
+- HIST-R3 as recorded.
+
+The one check not as predicted is **SUBST-RETRY: 6 385/6 390**. The 5 histories are the prediction error D-R4-P1 (§U10).
+
+### U8. Accounting invariants and their controls
+
+| # | Invariant | Result | Positive controls | Negative controls | Fault controls (detected) |
+|---|---|---|---|---|---|
+| I1 | different JSON types never equated | holds | R7-08, R7-10, R7-12; 32 equal TYPEEQ pairs | R7-01…R7-07, R7-11, R7-21; 868 unequal TYPEEQ pairs | G01, G02, G18 |
+| I2 | equivalence agrees with the differences | holds | EQUIV-DIFF equal pairs | EQUIV-DIFF unequal pairs | G03 |
+| I3 | member reordering never changes an outcome | holds | MEMBER-ORDER, R7-08, R8-33 | — | G22 |
+| I4 | ordinary array order significant | holds | R7-12 | R7-09 | G01 |
+| I5 | multisets: order insignificant, multiplicity and type significant | holds | R7-13, R7-16; 23 equal MSET pairs | R7-14, R7-15, R7-20; 338 unequal | G04, G05 |
+| I6 | missing members not supplied by sentinels | holds | R8-12…R8-15, R8-20, R8-32 | R8-01…R8-11, R8-24…R8-27, R8-30, R8-31 | G06, G07, G08 |
+| I7 | invalid originals never claim | holds | R8-22, R8-23 | R8-01…R8-05, R8-10, R8-11, R8-24, R9-08, R9-14; 4 721 SUBST-ORIGINAL | G06–G11 |
+| I8 | invalid retries never supply or conflict | holds (SUBST-RETRY's 5 deviations are refused with one extra code, §U10) | R9-P1, R9-P2, R9-P5, R9-P6 | R8-06…R8-09, R9-01…R9-15; MULTI | G14, G15, G17 |
+| I9 | a malformed retry cannot eliminate a valid sibling | holds | MULTI (a1 supplies whenever present) | R9-01, R9-12, R9-13 | G16 |
+| I10 | genuine conflicts/inconsistencies always withhold | holds | R7-10, R7-19 | R7-01…R7-21 | G18 |
+| I11 | a later agreement does not erase a conflict | holds | — | R7-17 | (extra failure under G01, G03, G18) |
+| I12 | the original never changes | holds | ORIG-FIXED | — | G19 (charged to the author: R3-REG, TYPEEQ, MULTI) |
+| I13 | direct, deep-copied, shared and JSON round-tripped histories agree | holds | COPIES | — | G22 (extra) |
+| I14 | no supported JSON input raises | holds | NO-EXCEPTION | — | G12, G13 |
+| I15 | repeated runs deterministic | holds | REPEAT; two complete runs identical apart from timings (§U15) | — | — (limitation §U13) |
+| I16 | caller data never mutated | holds | NOMUTATE | — | G20 |
+| I17 | malformed Unicode causes no lossy identity and no unsafe diagnostic | holds | IDENT, DIAG-SAFE, R9-P1…R9-P6 | R9-01…R9-15 | G14, G15, G21 |
+
+### U9. Deliberate faults
+
+Each fault is a switch in `account4.py` that runs in its own process.
+- **Detected** means the switch hit and at least one check failed.
+- **As predicted** additionally requires all of these:
+  - every predicted check failed in the predicted mode (`wrong` = at least one non-exception wrong outcome, beyond the clean run's own failures; or the named exception);
+  - no other switch hit;
+  - the clean run after the campaign is identical to the first.
+
+Setup errors, compilation errors and unrelated exceptions never count as `wrong`.
+
+| Fault | Hits | Detected | Predicted checks failing | As predicted | Extra failing checks |
+|---|---|---|---|---|---|
+| G01 Python `==` in equivalence and differences | 196 | yes | 11/11 | yes | R7-17 |
+| G02 containers compared with `==` | 113 | yes | 8/8 | yes | — |
+| G03 differences with `!=`, equivalence correct | 166 | yes | 11/11 | yes | R7-17 |
+| G04 multiset ignores type | 75 | yes | 4/4 | yes | — |
+| G05 multiset ignores multiplicity | 62 | yes | 3/3 | yes | — |
+| G06 `scope` sentinel | 402 | yes | 6/6 | yes | — |
+| G07 `from` sentinel | 402 | yes | 6/6 | yes | — |
+| G08 case `class` sentinel | 365 | yes | 2/2 | yes | — |
+| G09 missing members not reported | 691 | yes | 4/4 failing | **no** (D-R4-P2) | R8-16, R8-18, MEMBER-ORDER, COPIES, PERMUTE, REPEAT, ORIG-FIXED, R3-REG, NO-EXCEPTION |
+| G10 missing field member read as null | 138 | yes | 4/4 | yes | R8-18, R3-REG |
+| G11 `false`/`0` counted as missing | 785 | yes | 8/8 | yes | R7-04 |
+| G12 string values not Unicode-checked | 3 384 | yes | 6/6 (R9-01, SUBST-RETRY by `UnicodeEncodeError`) | yes | 14 (R9-02, -04, -08, -11…-15, SUBST-ORIGINAL, MEMBER-ORDER, COPIES, PERMUTE, REPEAT, ORIG-FIXED) |
+| G13 member names not Unicode-checked | 1 274 | yes | 2/2 (R9-03 by `UnicodeEncodeError`) | yes | R9-12, SUBST-RETRY, SUBST-ORIGINAL, MULTI, MEMBER-ORDER, COPIES, PERMUTE, REPEAT, ORIG-FIXED |
+| G14 unchecked values + substitute fingerprint | 5 966 | yes | 5/5 | yes | 10 (R9-04, -06, -08, -10…-15 subset, SUBST-ORIGINAL) |
+| G15 U+FFFD replacement | 3 759 | yes | 6/6 | yes | 13 (R9-03…R9-15 subset, SUBST-ORIGINAL) |
+| G16 malformed sibling suppresses the view | 2 616 | yes | 5/5 | yes | 10 (R9-03…R9-15 subset) |
+| G17 RRI-only retry admitted | 8 799 | yes | 4/4 | yes | 26 (R7-20, R8-07…R8-27 subset, R9-01…R9-15 subset, properties, R3-REG, NO-EXCEPTION) |
+| G18 type-only conflict does not withhold | 136 | yes | 10/10 | yes | R7-17 |
+| G19 rank-4 items charged to the author | 89 179 | yes | 6/6 | yes | 66 (nearly every view-producing check) |
+| G20 caller's original mutated after the result | 30 907 | yes | 1/1 | yes | MEMBER-ORDER, COPIES, PERMUTE, IDENT, R3-REG |
+| G21 raw non-encodable name in a diagnostic | 1 310 | yes | 1/1 | yes | — |
+| G22 member order decides duplicate identity | 22 | yes | 1/1 | yes | COPIES |
+| G23 admitted retries in input order | 223 | yes | 1/1 | yes | R3-REG |
+
+**Fault detection: 23/23. Prediction accuracy: 22/23.** The clean run after the campaign was identical to the first. Full lines, including the complete extra-failure lists: `runs/run-final.txt`.
+
+### U10. Prediction deviations (recorded; expectations not edited)
+
+- **D-R4-P1: SUBST-RETRY, 5 of 6 390 histories.** The value at `/sequence` of the retry was replaced by `"\ud800"`, `"\udc00"`, `"x\udbffy"`, `{"\ud800": 0}` or `["\udfff"]`. Observed: refused `[ATTEMPT-RECORD-INVALID, ATTEMPT-SEQUENCE-INVALID]`, with the sibling supplying at `8/8`. The oracle predicted `[ATTEMPT-SEQUENCE-INVALID]` only.
+  - **Why the oracle missed.** The oracle's `/sequence` rule covered only the sequence contract and did not apply the Unicode rule of expectations §2.3 at that position. §2.3 states that a violation anywhere in the envelope outside `report` is `ATTEMPT-RECORD-INVALID`, so the observed codes are the written rule applied to a value that breaks both contracts.
+  - **Unaffected.** The outcome, the sibling's recovery, the location and the score match the prediction. Only the refusal's code list has one more code.
+- **D-R4-P2: G09 on R8-19.** G09 (missing members not reported) was detected, and R8-17, SUBST-RETRY and SUBST-ORIGINAL failed with wrong outcomes as predicted. R8-19 (untested field without `expected`) failed only by `KeyError`.
+  - **Why the prediction missed.** It assumed account3's order, where `expected` is read only for matched, mismatched and unsupported fields. `account4.validate_fields` reads both values before testing the class, so the missing member raises instead of passing.
+  - **Not adjusted.** The implementation was not changed to fit the prediction; the behaviour difference exists only under the fault switch.
+
+No other check or fault differed from its prediction.
+
+### U11. Historical compatibility
+
+- **HIST-R3.** `repair-3/check-a4-r3.py` runs unchanged as a subprocess. It exits 1, and its 160 output lines equal `repair-3/runs/run-final.txt` apart from timings.
+  - The failing lines are exactly faults F14, F17, F18 and F24 (D-R3-P1…P4), and no check fails.
+  - Summary: `check-a4-r3: 148/152 as predicted (110/110 checks, 29/33 faults, 8/8 prerequisites, clean rerun 1/1)`.
+  - Its prerequisites reproduce `check-a4.py` 11/11, Repair 1 76/76 (12 faults) and Repair 2 85/85 (18 faults).
+  - HIST-R3 accepts the nonzero exit only with this exact content. Any other failing line, count or output line is reported as a new failure.
+- **R3-REG.** The Repair 3 suite runs unchanged with its accounting bound to `account4.py`: 109/109 checks (AUDIT-IDENTITY parses `account3.py` and is replaced by AUDIT4). This includes its named R3–R6 cases, the generated matrix, the malformed-record catalogue and INV-01…INV-18.
+- **Unchanged files.** Original, Repair 1, Repair 2 and Repair 3 evidence and the AV-A3 accepted formats are byte-identical (`git diff 3ef6c57c -- artifacts ':(exclude)artifacts/AV-A4/repair-4' ':(exclude)artifacts/AV-A4.md'` is empty, and `git diff 3ef6c57c -- artifacts/AV-A4.md` adds lines only: this section).
+
+### U12. Additional defects found and repaired
+
+| # | Defect (account3) | Found by | Repair |
+|---|---|---|---|
+| A1 | a type-only difference from an originally evaluated item was not an inconsistency | X7c | §U2 R7 |
+| A2 | a genuine conflict's difference report omitted type-only parts | X7e | §U2 R7 |
+| A3 | a retry-only sentinel was refused as `RETRY-MAPPING-DIFFERS`, not as structurally invalid | X8b, X8d | §U2 R8 |
+| A4 | `declarationId` `"<absent>"` on an unevaluated original item was accepted, and the valid retry was refused | X8f | §U2 R8 |
+| A5 | fingerprint `scheme`/`sha256` `"<absent>"` reported as `missing` | audit (class B) | membership |
+| A6 | a lone surrogate in a label or untested text was admitted | X9b | Unicode rule |
+| A7 | a lone surrogate in a nested member name crashed validation (`a3.canonical`) | X9c | `jeq` in the field check |
+| A8 | non-encodable member names written into diagnostics | X9d | `unknown_member()` |
+| A9 | (found after the expectations commit, by the first `--quick` run) removing the required reason of a classed case (`engine-defect` without `ENGINE-DEFECT`) was diagnosed only at `…/class`, so the refusal was not located at the removed reason | SUBST-ORIGINAL location requirement | a second diagnostic `…/reasons: ENGINE-DEFECT required by class engine-defect is absent` |
+| A10 | (checker, same run) AUDIT4 flagged the U+FFFD constant in the G15 helper outside its fault branch | AUDIT4 | the constant moved into the `if FAULT == "G15"` branch |
+
+Both post-expectation corrections (A9, A10) were made before the first complete run (`runs/run-1.txt`). Neither changes a prediction, an expectation file or an oracle.
+
+### U13. Remaining limitations and reviewer judgments
+
+- **Bounded generation.** Generated sets are bounded and single-position (SUBST mutates one place at a time). Combined defects are covered only by named cases and MULTI.
+- **Determinism across processes.** REPEAT compares runs within one process. Determinism across processes is shown by the two complete runs (§U15). No fault targets REPEAT.
+- **Echoed nulls.** A refused record's echoed `attemptId`/`sequence` is `null` both for a missing member and for a present `null` (Repair 3 projection, unchanged). The diagnostics distinguish them.
+- **Deep nesting.** Inputs nested beyond Python's own `repr` limits were not tested beyond 5 000 levels. Such inputs cannot come from the standard JSON parser.
+- **Unchanged outputs.** Unknown member names that are valid Unicode are still written raw in diagnostics (Repair 3 behaviour), and member names containing `/` or `~` are not escaped in diagnostic pointers (Repair 3 convention).
+- **J-R4-1 (for the reviewer).** A non-encodable value at an envelope position that has its own code (for example `/sequence`) receives both codes (§U10 D-R4-P1). This follows the written rule; the reviewer may judge whether one code should dominate.
+- **J-R4-2 (for the reviewer).** The Unicode rule applies to attempt records and the baseline only. `keys` are validated as AV-A3 identifiers (ASCII), so they cannot carry surrogates.
+- **Unavailable runtimes.** Node 22 and Node 24 are not installed. Only Node v20.20.0 was available; `npx node@22` is denied by policy.
+
+No owner decision is raised. D-AV-08 stays `proposed`.
+
+### U14. Reproduction commands
+
+From the pack folder (`docs/superpowers/records/pathway-language/authoring-validation`):
+
+```
+python3 -B artifacts/AV-A4/repair-4/write-expected.py --check
+python3 -B artifacts/AV-A4/repair-4/check-a4-r4.py          # about 25 min on 8 processes; includes HIST-R3
+python3 -B -O artifacts/AV-A4/repair-4/check-a4-r4.py
+python3 -B artifacts/AV-A4/repair-4/check-a4-r4.py --quick  # development mode only
+python3 -B artifacts/AV-A4/repair-4/repro/reviewer-r7.py            # before
+python3 -B artifacts/AV-A4/repair-4/repro/reviewer-r7-after.py
+python3 -B artifacts/AV-A4/repair-4/repro/reviewer-r89.py           # before (raises)
+python3 -B artifacts/AV-A4/repair-4/repro/reviewer-r89-after.py
+python3 -B artifacts/AV-A4/repair-4/repro/reviewer-r89-after-verbatim.py
+python3 -B artifacts/AV-A4/repair-4/repro/extra-repro.py [artifacts/AV-A4/repair-4/account4.py]
+python3 -B artifacts/AV-A4/repair-4/repro/named-before.py
+python3 -B artifacts/AV-A4/repair-4/repro/named-after.py
+python3 -B artifacts/AV-A4/repair-3/check-a4-r3.py          # historical: 148/152, exit 1
+```
+
+### U15. Verification
+
+| Command (Node v20.20.0, Python 3.12.3, 8 processes on a shared host) | Result |
+|---|---|
+| `python3 -B artifacts/AV-A4/repair-4/check-a4-r4.py` (from the pack folder) | `check-a4-r4: 117/119 as predicted (94/95 checks, 22/23 faults, clean rerun 1/1); not as predicted: ['SUBST-RETRY', 'G09']`, exit 1. The two misses are the recorded prediction errors D-R4-P1 and D-R4-P2 (§U10). Fault detection 23/23; HIST-R3 as recorded. Output: `repair-4/runs/run-final.txt` (clean run 193 s, fault campaign 593 s) |
+| `python3 -B -O …/check-a4-r4.py` (asserts stripped) | `runs/run-final-O.txt`: identical to `run-final.txt` apart from the `optimize` flag and timings; neither `account4.py` nor the checker uses `assert` (AUDIT4) |
+| Determinism | three complete runs with unchanged code (`runs/run-1.txt`, `run-final.txt`, `run-final-O.txt`): every line identical apart from timings `NN.N s` and the `optimize` flag |
+| `repair-4/write-expected.py --check` | `write-expected: expected.json equal` |
+| `repro/` before and after scripts | outputs as committed (§U1) |
+| `repair-3/check-a4-r3.py` (historical) | run inside HIST-R3: exit 1, `148/152`, the four accepted misses only, every line equal to `repair-3/runs/run-final.txt` apart from timings |
+| `check-pack.py`; `--base b629f791ee36c2f58055ee94f24a6ae9286c9e36`; `--next`; `git diff --check`; `.github/scripts/ppl-whitespace.sh` | at the candidate: `check-pack: PASS` (402 paths against origin/main); `check-pack: PASS` (28 paths since the claim base); `--next` prints `EXECUTE AV-B1a` (AV-A4 is not offered while in progress); `git diff --check` clean; `PASS: no whitespace errors`. At the submission: see the submission commit body and the TRACKER line |
+| Fresh clone of the candidate from the remote, `npm ci --offline --ignore-scripts` and build of `libs/pathway-language`, then the checker | performed after the candidate is pushed; the result is in the submission commit body and in §U16 |
+
+Not run: Node 22 and Node 24 (not installed; `npx node@22` is denied by policy). No package test suite was run, because no package code changed.

@@ -1,0 +1,124 @@
+node v20.20.0; python 3.12.3; optimize 0
+ok   R7-01: refused []; score None diagnostic 6/6 withheld ['EVALUATED-RESULT-CONFLICT'] conflicts [['/urgency']] inconsistent []
+ok   R7-02: refused []; score None diagnostic 6/6 withheld ['EVALUATED-RESULT-CONFLICT'] conflicts [['/urgency']] inconsistent []
+ok   R7-03: refused []; score None diagnostic 6/6 withheld ['EVALUATED-RESULT-CONFLICT'] conflicts [['/urgency']] inconsistent []
+ok   R7-04: refused []; score None diagnostic 6/6 withheld ['EVALUATED-RESULT-CONFLICT'] conflicts [['/urgency']] inconsistent []
+ok   R7-05: refused []; score None diagnostic 6/6 withheld ['EVALUATED-RESULT-CONFLICT'] conflicts [['/urgency']] inconsistent []
+ok   R7-06: refused []; score None diagnostic 6/6 withheld ['EVALUATED-RESULT-CONFLICT'] conflicts [['/urgency']] inconsistent []
+ok   R7-07: refused []; score None diagnostic 6/6 withheld ['EVALUATED-RESULT-CONFLICT'] conflicts [['/urgency']] inconsistent []
+ok   R7-08: refused []; score 6/6 diagnostic 6/6 withheld [] conflicts [] inconsistent []
+ok   R7-09: refused []; score None diagnostic 6/6 withheld ['EVALUATED-RESULT-CONFLICT'] conflicts [['/urgency']] inconsistent []
+ok   R7-10: refused []; score 6/6 diagnostic 6/6 withheld [] conflicts [] inconsistent []
+ok   R7-11: refused []; score None diagnostic 6/6 withheld ['EVALUATED-RESULT-CONFLICT'] conflicts [['/urgency']] inconsistent []
+ok   R7-12: refused []; score 6/6 diagnostic 6/6 withheld [] conflicts [] inconsistent []
+ok   R7-13: refused []; score 6/6 diagnostic 6/6 withheld [] conflicts [] inconsistent []
+ok   R7-14: refused []; score None diagnostic 6/6 withheld ['EVALUATED-RESULT-CONFLICT'] conflicts [['/evidence/causes']] inconsistent []
+ok   R7-15: refused []; score None diagnostic 6/6 withheld ['EVALUATED-RESULT-CONFLICT'] conflicts [['/evidence/causes']] inconsistent []
+ok   R7-16: refused []; score 6/6 diagnostic 6/6 withheld [] conflicts [] inconsistent []
+ok   R7-17: refused []; score None diagnostic 6/6 withheld ['EVALUATED-RESULT-CONFLICT'] conflicts [['/urgency']] inconsistent []
+ok   R7-18: refused []; score None diagnostic 6/6 withheld ['ORIGINAL-RESULT-INCONSISTENT'] conflicts [] inconsistent [['/urgency']]
+ok   R7-19: refused []; score 6/6 diagnostic 6/6 withheld [] conflicts [] inconsistent []
+ok   R7-20: refused [('y2', ['RETRY-REPORT-INVALID'])]; score 6/6 diagnostic 6/6 withheld [] conflicts [] inconsistent []
+ok   R7-21: refused []; score None diagnostic 6/6 withheld ['EVALUATED-RESULT-CONFLICT'] conflicts [['/status/value']] inconsistent []
+ok   R8-01: outcome ORIGINAL-INVALID
+ok   R8-02: outcome ORIGINAL-INVALID
+ok   R8-03: outcome ORIGINAL-INVALID
+ok   R8-04: outcome ORIGINAL-INVALID
+ok   R8-05: outcome ORIGINAL-INVALID
+ok   R8-06: refused [('bad', ['RETRY-REPORT-INVALID'])]; score 8/8 diagnostic 8/8 withheld [] conflicts [] inconsistent []
+ok   R8-07: refused [('bad', ['RETRY-REPORT-INVALID'])]; score 8/8 diagnostic 8/8 withheld [] conflicts [] inconsistent []
+ok   R8-08: refused [('bad', ['RETRY-REPORT-INVALID'])]; score 8/8 diagnostic 8/8 withheld [] conflicts [] inconsistent []
+ok   R8-09: refused [('bad', ['RETRY-REPORT-INVALID'])]; score 8/8 diagnostic 8/8 withheld [] conflicts [] inconsistent []
+ok   R8-10: outcome ORIGINAL-INVALID
+ok   R8-11: outcome ORIGINAL-INVALID
+ok   R8-12: refused []; score 8/8 diagnostic 8/8 withheld [] conflicts [] inconsistent []
+ok   R8-13: refused []; score 8/8 diagnostic 8/8 withheld [] conflicts [] inconsistent []
+ok   R8-14: refused []; score 8/8 diagnostic 8/8 withheld [] conflicts [] inconsistent []
+ok   R8-15: refused []; score 8/8 diagnostic 8/8 withheld [] conflicts [] inconsistent []
+ok   R8-16: refused [('bad', ['RETRY-REPORT-INVALID'])]; score 8/8 diagnostic 8/8 withheld [] conflicts [] inconsistent []
+ok   R8-17: refused [('bad', ['RETRY-REPORT-INVALID'])]; score 8/8 diagnostic 8/8 withheld [] conflicts [] inconsistent []
+ok   R8-18: refused [('bad', ['RETRY-REPORT-INVALID'])]; score 8/8 diagnostic 8/8 withheld [] conflicts [] inconsistent []
+ok   R8-19: refused [('bad', ['RETRY-REPORT-INVALID'])]; score 8/8 diagnostic 8/8 withheld [] conflicts [] inconsistent []
+ok   R8-20: refused []; score 8/8 diagnostic 8/8 withheld [] conflicts [] inconsistent []
+ok   R8-21: refused []; score 8/8 diagnostic 8/8 withheld [] conflicts [] inconsistent []
+ok   R8-22: refused []; score 8/8 diagnostic 8/8 withheld [] conflicts [] inconsistent []
+ok   R8-23: refused []; score 8/8 diagnostic 8/8 withheld [] conflicts [] inconsistent []
+ok   R8-24: outcome ORIGINAL-INVALID
+ok   R8-25: outcome ACCOUNTING-INPUT-INVALID
+ok   R8-26: refused [('bad', ['ATTEMPT-RECORD-INVALID'])]; score 8/8 diagnostic 8/8 withheld [] conflicts [] inconsistent []
+ok   R8-27: refused [('bad', ['RETRY-REPORT-INVALID'])]; score 8/8 diagnostic 8/8 withheld [] conflicts [] inconsistent []
+ok   R8-28: refused [('bad', ['ATTEMPT-RECORD-INVALID', 'ATTEMPT-SEQUENCE-INVALID'])]; score 8/8 diagnostic 8/8 withheld [] conflicts [] inconsistent []
+ok   R8-29: refused [('bad', ['ATTEMPT-SEQUENCE-INVALID'])]; score 8/8 diagnostic 8/8 withheld [] conflicts [] inconsistent []
+ok   R8-30: refused [('bad', ['ATTEMPT-RECORD-INVALID'])]; score 8/8 diagnostic 8/8 withheld [] conflicts [] inconsistent []
+ok   R8-31: refused [('bad', ['RETRY-REPORT-INVALID'])]; score 8/8 diagnostic 8/8 withheld [] conflicts [] inconsistent []
+ok   R8-32: refused []; score 8/8 diagnostic 8/8 withheld [] conflicts [] inconsistent []
+ok   R8-33: refused [('a1', ['ATTEMPT-ID-DUPLICATE']), ('a1', ['ATTEMPT-ID-DUPLICATE'])]; no view
+ok   R9-01: refused [('bad', ['RETRY-REPORT-INVALID'])]; score 8/8 diagnostic 8/8 withheld [] conflicts [] inconsistent []
+ok   R9-02: refused [('bad', ['RETRY-REPORT-INVALID'])]; score 8/8 diagnostic 8/8 withheld [] conflicts [] inconsistent []
+ok   R9-03: refused [('bad', ['RETRY-REPORT-INVALID'])]; score 8/8 diagnostic 8/8 withheld [] conflicts [] inconsistent []
+ok   R9-04: refused [('bad', ['RETRY-REPORT-INVALID'])]; score 8/8 diagnostic 8/8 withheld [] conflicts [] inconsistent []
+ok   R9-05: refused [('bad', ['RETRY-REPORT-INVALID'])]; score 8/8 diagnostic 8/8 withheld [] conflicts [] inconsistent []
+ok   R9-06: refused [('bad', ['ATTEMPT-RECORD-INVALID'])]; score 8/8 diagnostic 8/8 withheld [] conflicts [] inconsistent []
+ok   R9-07: refused [('a\ud800', ['ATTEMPT-RECORD-INVALID'])]; score 8/8 diagnostic 8/8 withheld [] conflicts [] inconsistent []
+ok   R9-08: outcome ORIGINAL-INVALID
+ok   R9-09: refused [('bad', ['ATTEMPT-RECORD-INVALID'])]; score 8/8 diagnostic 8/8 withheld [] conflicts [] inconsistent []
+ok   R9-10: refused [('bad', ['RETRY-REPORT-INVALID'])]; score 8/8 diagnostic 8/8 withheld [] conflicts [] inconsistent []
+ok   R9-11: refused [('bad', ['RETRY-REPORT-INVALID'])]; score 8/8 diagnostic 8/8 withheld [] conflicts [] inconsistent []
+ok   R9-12: refused [('bad', ['RETRY-REPORT-INVALID']), ('bad2', ['RETRY-REPORT-INVALID'])]; score 8/8 diagnostic 8/8 withheld [] conflicts [] inconsistent []
+ok   R9-13: refused [('b0', ['RETRY-REPORT-INVALID'])]; score 8/8 diagnostic 8/8 withheld [] conflicts [] inconsistent []
+ok   R9-14: outcome ORIGINAL-INVALID
+ok   R9-15: refused [('bad', ['RETRY-REPORT-INVALID'])]; score 8/8 diagnostic 8/8 withheld [] conflicts [] inconsistent []
+ok   R9-P1: refused []; score 8/8 diagnostic 8/8 withheld [] conflicts [] inconsistent []
+ok   R9-P2: refused []; score 8/8 diagnostic 8/8 withheld [] conflicts [] inconsistent []
+ok   R9-P3: refused []; score None diagnostic 6/6 withheld ['EVALUATED-RESULT-CONFLICT'] conflicts [['/urgency']] inconsistent []
+ok   R9-P4: refused []; score 6/6 diagnostic 6/6 withheld [] conflicts [] inconsistent []
+ok   R9-P5: refused []; score 8/8 diagnostic 8/8 withheld [] conflicts [] inconsistent []
+ok   R9-P6: refused []; score 8/8 diagnostic 8/8 withheld [] conflicts [] inconsistent []
+ok   TYPEEQ: 900 histories equal the oracle
+ok   TYPEEQ-ORIG: 900 histories equal the oracle
+ok   TYPEEQ-M: 841 histories equal the oracle
+ok   MSET: 361 histories equal the oracle
+FAIL SUBST-RETRY: 5 wrong + 0 raised of 6390; all: ['\'SUBST-RETRY /sequence lone-high\': got {"outcome": "ASSESSED", "refused": [["a1", "\\ud800", ["ATTEMPT-RECORD-INVALID", "ATTEMPT-SEQUENCE-INVALID"]]], "retry": {"admitted": ["a2"], "contributing": ["a2"], "conflicts": [], "inconsistent": [], "score": "8/8", "withheld": [], "claimed": true}}', '\'SUBST-RETRY /sequence lone-low\': got {"outcome": "ASSESSED", "refused": [["a1", "\\udc00", ["ATTEMPT-RECORD-INVALID", "ATTEMPT-SEQUENCE-INVALID"]]], "retry": {"admitted": ["a2"], "contributing": ["a2"], "conflicts": [], "inconsistent": [], "score": "8/8", "withheld": [], "claimed": true}}', '\'SUBST-RETRY /sequence embedded-lone\': got {"outcome": "ASSESSED", "refused": [["a1", "x\\udbffy", ["ATTEMPT-RECORD-INVALID", "ATTEMPT-SEQUENCE-INVALID"]]], "retry": {"admitted": ["a2"], "contributing": ["a2"], "conflicts": [], "inconsistent": [], "score": "8/8", "withheld": [], "claimed": true}}', '\'SUBST-RETRY /sequence lone-key\': got {"outcome": "ASSESSED", "refused": [["a1", {"\\ud800": 0}, ["ATTEMPT-RECORD-INVALID", "ATTEMPT-SEQUENCE-INVALID"]]], "retry": {"admitted": ["a2"], "contributing": ["a2"], "conflicts": [], "inconsistent": [], "score": "8/8", "withheld": [], "claimed": true}}', '\'SUBST-RETRY /sequence lone-in-array\': got {"outcome": "ASSESSED", "refused": [["a1", ["\\udfff"], ["ATTEMPT-RECORD-INVALID", "ATTEMPT-SEQUENCE-INVALID"]]], "retry": {"admitted": ["a2"], "contributing": ["a2"], "conflicts": [], "inconsistent": [], "score": "8/8", "withheld": [], "claimed": true}}'] (33 no-op substitutions skipped)
+ok   SUBST-ORIGINAL: 5122 histories equal the oracle (29 no-op substitutions skipped)
+ok   MULTI: 1685 histories equal the oracle
+ok   EQUIV-DIFF: 2102 pairs: equivalent = oracle equality and differences = [] exactly when equivalent
+ok   MEMBER-ORDER: 75 named cases
+ok   COPIES: 75 named cases
+ok   PERMUTE: 75 named cases
+ok   REPEAT: 75 named cases
+ok   ORIG-FIXED: 75 named cases
+ok   DIAG-SAFE: 17220 calls; unsafe diagnostics or outputs in 0
+ok   IDENT: 75 calls with views checked; every named fingerprint is the AV-A3 fingerprint
+ok   AUDIT4: no identity use, sentinel, replacement character, lossy error handler, hashlib or assert outside fault switches
+ok   R3-REG: 109/109 Repair 3 checks pass (34562 calls, full)
+ok   NOMUTATE: 17220 calls; inputs changed in 0
+ok   NO-EXCEPTION: 17220 calls; none raised
+     clean run: 17220 calls, 193.4 s; hits on the clean run {}
+ok   fault G01: hits 196; detected yes; predicted 11/11 failing as predicted; extra failing ['R7-17']; 274.2 s
+ok   fault G02: hits 113; detected yes; predicted 8/8 failing as predicted; extra failing []; 271.5 s
+ok   fault G03: hits 166; detected yes; predicted 11/11 failing as predicted; extra failing ['R7-17']; 263.4 s
+ok   fault G04: hits 75; detected yes; predicted 4/4 failing as predicted; extra failing []; 266.9 s
+ok   fault G05: hits 62; detected yes; predicted 3/3 failing as predicted; extra failing []; 273.8 s
+ok   fault G06: hits 402; detected yes; predicted 6/6 failing as predicted; extra failing []; 269.1 s
+ok   fault G07: hits 402; detected yes; predicted 6/6 failing as predicted; extra failing []; 268.6 s
+ok   fault G08: hits 365; detected yes; predicted 2/2 failing as predicted; extra failing []; 265.2 s
+FAIL fault G09: hits 691; detected yes; predicted 4/4 failing as predicted; extra failing ['R8-16', 'R8-18', 'MEMBER-ORDER', 'COPIES', 'PERMUTE', 'REPEAT', 'ORIG-FIXED', 'R3-REG', 'NO-EXCEPTION']; 137.8 s
+      R8-19 failed only by exception ['KeyError']
+ok   fault G10: hits 138; detected yes; predicted 4/4 failing as predicted; extra failing ['R8-18', 'R3-REG']; 178.9 s
+ok   fault G11: hits 785; detected yes; predicted 8/8 failing as predicted; extra failing ['R7-04']; 181.2 s
+ok   fault G12: hits 3384; detected yes; predicted 6/6 failing as predicted; extra failing ['R9-02', 'R9-04', 'R9-08', 'R9-11', 'R9-12', 'R9-13', 'R9-14', 'R9-15', 'SUBST-ORIGINAL', 'MEMBER-ORDER', 'COPIES', 'PERMUTE', 'REPEAT', 'ORIG-FIXED']; 184.0 s
+ok   fault G13: hits 1274; detected yes; predicted 2/2 failing as predicted; extra failing ['R9-12', 'SUBST-RETRY', 'SUBST-ORIGINAL', 'MULTI', 'MEMBER-ORDER', 'COPIES', 'PERMUTE', 'REPEAT', 'ORIG-FIXED']; 174.8 s
+ok   fault G14: hits 5966; detected yes; predicted 5/5 failing as predicted; extra failing ['R9-04', 'R9-06', 'R9-08', 'R9-10', 'R9-11', 'R9-12', 'R9-13', 'R9-14', 'R9-15', 'SUBST-ORIGINAL']; 178.6 s
+ok   fault G15: hits 3759; detected yes; predicted 6/6 failing as predicted; extra failing ['R9-03', 'R9-04', 'R9-05', 'R9-07', 'R9-08', 'R9-09', 'R9-10', 'R9-11', 'R9-12', 'R9-13', 'R9-14', 'R9-15', 'SUBST-ORIGINAL']; 216.2 s
+ok   fault G16: hits 2616; detected yes; predicted 5/5 failing as predicted; extra failing ['R9-03', 'R9-04', 'R9-05', 'R9-06', 'R9-07', 'R9-09', 'R9-10', 'R9-11', 'R9-13', 'R9-15']; 164.3 s
+ok   fault G17: hits 8799; detected yes; predicted 4/4 failing as predicted; extra failing ['R7-20', 'R8-07', 'R8-08', 'R8-09', 'R8-16', 'R8-17', 'R8-18', 'R8-19', 'R8-27', 'R9-01', 'R9-02', 'R9-03', 'R9-04', 'R9-05', 'R9-10', 'R9-11', 'R9-12', 'R9-13', 'R9-15', 'MEMBER-ORDER', 'COPIES', 'PERMUTE', 'REPEAT', 'ORIG-FIXED', 'R3-REG', 'NO-EXCEPTION']; 132.4 s
+ok   fault G18: hits 136; detected yes; predicted 10/10 failing as predicted; extra failing ['R7-17']; 146.9 s
+ok   fault G19: hits 89179; detected yes; predicted 6/6 failing as predicted; extra failing ['R7-01', 'R7-02', 'R7-03', 'R7-05', 'R7-06', 'R7-07', 'R7-08', 'R7-09', 'R7-10', 'R7-11', 'R7-12', 'R7-13', 'R7-14', 'R7-15', 'R7-16', 'R7-17', 'R7-18', 'R7-19', 'R7-20', 'R7-21', 'R8-06', 'R8-07', 'R8-08', 'R8-09', 'R8-13', 'R8-14', 'R8-15', 'R8-16', 'R8-17', 'R8-18', 'R8-19', 'R8-20', 'R8-21', 'R8-22', 'R8-23', 'R8-26', 'R8-27', 'R8-28', 'R8-29', 'R8-30', 'R8-31', 'R8-32', 'R8-33', 'R9-02', 'R9-03', 'R9-04', 'R9-05', 'R9-06', 'R9-07', 'R9-09', 'R9-10', 'R9-11', 'R9-12', 'R9-13', 'R9-15', 'R9-P1', 'R9-P2', 'R9-P3', 'R9-P4', 'R9-P5', 'R9-P6', 'TYPEEQ-ORIG', 'TYPEEQ-M', 'MSET', 'SUBST-RETRY', 'SUBST-ORIGINAL']; 99.3 s
+ok   fault G20: hits 30907; detected yes; predicted 1/1 failing as predicted; extra failing ['MEMBER-ORDER', 'COPIES', 'PERMUTE', 'IDENT', 'R3-REG']; 144.7 s
+ok   fault G21: hits 1310; detected yes; predicted 1/1 failing as predicted; extra failing []; 144.4 s
+ok   fault G22: hits 22; detected yes; predicted 1/1 failing as predicted; extra failing ['COPIES']; 142.9 s
+ok   fault G23: hits 223; detected yes; predicted 1/1 failing as predicted; extra failing ['R3-REG']; 140.7 s
+     fault campaign: 23 faults, 593.4 s; detected 23/23; as predicted 22/23
+ok   clean run after the faults: identical to the first
+ok   HIST-R3: exit 1; 160 lines equal to the recorded run (timings excepted); failing faults ['F14', 'F17', 'F18', 'F24'] only (D-R3-P1..P4); check-a4-r3: 148/152 as predicted (110/110 checks, 29/33 faults, 8/8 prerequisites, clean rerun 1/1)
+check-a4-r4: 117/119 as predicted (94/95 checks, 22/23 faults, clean rerun 1/1); not as predicted: ['SUBST-RETRY', 'G09']

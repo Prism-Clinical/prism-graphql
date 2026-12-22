@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/home/claude/workspace/features/feat-ppl-av-a3/prism-graphql/docs/superpowers/records/pathway-language/authoring-validation/artifacts/AV-A4/repair-4/repro/reviewer-r89-after-verbatim.py", line 11, in <module>
+    print(account(b,k,a,[])['outcome'],account(b,k,a,[t])['retry']['measure']['score'])
+                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+TypeError: 'NoneType' object is not subscriptable
+exit 1
