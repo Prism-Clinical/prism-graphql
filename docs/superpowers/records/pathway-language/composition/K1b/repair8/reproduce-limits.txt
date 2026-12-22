@@ -1,0 +1,40 @@
+base checker: 0f014d475afd0361b4bf4afc96f6db0a3db0a249:composition/K1b/check-batches.py
+[L1] id_block(`HDP-R230–HDP-R599`) -> (230, 599)   (old cell `HDP-R230–HDP-R339` -> (230, 339))
+[L1] id_block(`HDP-R600–HDP-R1399`) -> None   (old cell `HDP-R340–HDP-R609` -> (340, 609))
+[L1] id_block(`HDP-R1400–HDP-R2299`) -> None   (old cell `HDP-R610–HDP-R919` -> (610, 919))
+[L1] id_block(`HDP-R2300–HDP-R2599`) -> None   (old cell `HDP-R920–HDP-R999` -> (920, 999))
+[L2] ERROR: parts: K1b.7c record block '`HDP-R600–HDP-R1399`' is malformed, has the wrong prefix or does not follow the previous block
+[L2] ERROR: parts: K1b.7d record block '`HDP-R1400–HDP-R2299`' is malformed, has the wrong prefix or does not follow the previous block
+[L2] ERROR: parts: K1b.7e record block '`HDP-R2300–HDP-R2599`' is malformed, has the wrong prefix or does not follow the previous block
+[L2] check-batches: 3 error(s)
+[L2] exit 1
+[L3] record identity accepts 'HDP-R999': True
+[L3] record identity accepts 'HDP-R1000': False
+[L3] record identity accepts 'HDP-R1100': False
+[L3] record identity accepts 'HDP-R2599': False
+[L3] record identity accepts 'HDP-R000': True
+[L3] record identity accepts 'HDP-R١٢٣': True
+[L3] group identity accepts 'HDP-G99': True
+[L3] group identity accepts 'HDP-G100': False
+[L3] group identity accepts 'HDP-G00': True
+[L3] group identity accepts 'HDP-G١٢': True
+[L4] part_of_id(HDP-R599) with the approved ledger -> K1b.7b
+[L4] part_of_id(HDP-R600) with the approved ledger -> None
+[L4] part_of_id(HDP-R1000) with the approved ledger -> None
+[L4] part_of_id(HDP-R1100) with the approved ledger -> None
+[L4] part_of_id(HDP-R2300) with the approved ledger -> None
+[L5] change id accepts 'C-7c-01': True
+[L5] change id accepts 'C-7c-99': True
+[L5] change id accepts 'C-7c-100': False
+[L5] change id accepts 'C-7c-1000': False
+[L5] change id accepts 'C-7c-00': True
+[L5] change id accepts 'C-7c-١٢': True
+[L5] change id accepts 'C-7c-0１': True
+[L6] --self-test 'lifecycle 21 ' exit 1: FAIL: lifecycle 21 K1b.7a provisionally accepted, K1b.7b in review -> errors ["parts: K1b.7c record block '`HDP-R600–HDP-R1399`' is malformed, has the wrong prefix or does not follow the previous block", "parts: K1b.7d record block '`HDP-R1400–HDP-R2299`' is malformed, has the wrong prefix or does n
+[L7] sorted(['HDP-R999','HDP-R1000','HDP-R230']) -> ['HDP-R1000', 'HDP-R230', 'HDP-R999']
+[L8] K1b.7a artifact uses 'int(r["id"][-3:]) <= IDS': 3 occurrence(s)
+[L8] HDP-R229: slice '229' -> counted inside HDP-R001..R229: True
+[L8] HDP-R230: slice '230' -> counted inside HDP-R001..R229: False
+[L8] HDP-R1100: slice '100' -> counted inside HDP-R001..R229: True
+[L8] HDP-R2001: slice '001' -> counted inside HDP-R001..R229: True
+[L8] HDP-R1229: slice '229' -> counted inside HDP-R001..R229: True
