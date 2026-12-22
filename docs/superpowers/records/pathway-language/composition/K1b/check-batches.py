@@ -214,9 +214,11 @@ def span(text):
     return (int(m.group(1)), int(m.group(2))) if m else None
 
 
-def id_block(text):
-    """'HDP-R001–HDP-R229' -> ((3, '001'), (3, '229')): id_key of both canonical ends; None if malformed."""
-    m = re.fullmatch(rf"[A-Z0-9]+-R({REC_NUM})\s*[–-]\s*[A-Z0-9]+-R({REC_NUM})", code(text))
+def id_block(text, prefix=r"[A-Z0-9]+"):
+    """'HDP-R001–HDP-R229' -> ((3, '001'), (3, '229')): id_key of both canonical ends; None if malformed. prefix: the
+    pattern BOTH ends must match (PLAN repair 9 F1); load() passes re.escape(<inventory prefix>), so an end with any
+    other prefix gives None and no consumer can place it by its suffix. The default serves raw-cell callers only."""
+    m = re.fullmatch(rf"(?:{prefix})-R({REC_NUM})\s*[–-]\s*(?:{prefix})-R({REC_NUM})", code(text))
     return (id_key(m.group(1)), id_key(m.group(2))) if m else None
 
 
@@ -229,8 +231,8 @@ def recpaths(inv):
     return rp
 
 
-def parts_ledger(text):
-    """The '## K1b.7 parts' table: {part: {lines, block, digest, raw}} plus shape errors."""
+def parts_ledger(text, prefix=r"[A-Z0-9]+"):
+    """The '## K1b.7 parts' table: {part: {lines, block, digest, raw}} plus shape errors. prefix: as id_block."""
     rows, bad = table_named(text, "K1b.7 parts"), []
     out, order = {}, []
     for r in rows or []:
@@ -238,7 +240,7 @@ def parts_ledger(text):
             bad.append(f"parts: ledger row has {len(r)} cells: {r[:1]}")
             continue
         order.append(r[0])
-        out[r[0]] = {"lines": span(r[1]), "block": id_block(r[2]), "digest": code(r[3]), "raw": r}
+        out[r[0]] = {"lines": span(r[1]), "block": id_block(r[2], prefix), "digest": code(r[3]), "raw": r}
     return out, order, bad
 
 
@@ -294,7 +296,10 @@ def load(root):
             t = read(pdir, f)
             v["prompts"][f[:-3]] = {"text": t, "f": fields(t)}
     v["recpath"] = recpaths(v["inv"])
-    v["parts"], v["parts_order"], bad3 = parts_ledger(text)
+    # PLAN repair 9 F1: both ends of every record block carry the inventory prefix of the subdivided source; with no
+    # inventory row nothing parses ((?!) never matches), and parts_shape reports every block
+    pre = next((r["prefix"] for r in v["inv"] if r["batch"] == AGG and r["prefix"]), None)
+    v["parts"], v["parts_order"], bad3 = parts_ledger(text, re.escape(pre) if pre else "(?!)")
     v["shape"] += bad3
     v["art"] = {i: read(root, artifact_path(i)) for i in PARTS if os.path.exists(os.path.join(root, artifact_path(i)))}
     hp = v["recpath"].get(AGG)
@@ -720,9 +725,12 @@ def parts_shape(v):
     prev = (0, "")
     for p in PARTS:
         b = L[p]["block"]
-        if not b or b[0] > b[1] or b[0] <= prev or not L[p]["raw"][2].strip("`").startswith(f"{src.get('prefix')}-R"):
-            E.append(f"parts: {p} record block {L[p]['raw'][2]!r} is malformed, has the wrong prefix or does not "
-                     "follow the previous block")
+        if not b:
+            E.append(f"parts: {p} record block {L[p]['raw'][2]!r} is malformed or does not use the inventory prefix "
+                     f"{src.get('prefix')} at both ends ('<prefix>-R<n>–<prefix>-R<n>', canonical ASCII numbers)")
+        elif b[0] > b[1] or b[0] <= prev:
+            E.append(f"parts: {p} record block {L[p]['raw'][2]!r} does not follow the previous block (reversed, "
+                     "overlapping or out of order)")
         else:
             prev = b[1]
     for p in PARTS:
@@ -984,6 +992,9 @@ def hdp_context(v, submitting=None):
         blk = L[p]["block"]
         why = ("the record is not in a later part" if rp is None or pidx(rp) <= pidx(p) else
                "the old target is still present (only a retired ID is updated)" if old in by_id else
+               # PLAN repair 9 audit A1: a retired ID is a record ID, so it carries the inventory prefix
+               f"the old target {old!r} does not use the inventory prefix {src.get('prefix')}"
+               if not rec_key(old, re.escape(str(src.get("prefix")))) else
                f"the old target is not an ID of {p}'s block" if not in_block(blk, old) else
                f"the new target is not a record of {p}" if rec_part.get(new) != p else
                f"{rid} does not carry exactly one {typ} relation to {new}" if edge_count.get((rid, typ, new)) != 1 else
@@ -1284,10 +1295,25 @@ def scope_errors(d):
             E.append(f"scope: {i} ({kind}) changes the K1b.7 parts ledger row of {r}")
     else:
         # PLAN repair 8: a planning amendment may reallocate unexecuted parts' Record IDs, never a source boundary
-        # or the row of a part that already carries a region SHA-256 (README section 6.1)
+        # or the row of a part that already carries a region SHA-256 (README section 6.1). PLAN repair 9 (F2, audit
+        # A2-A3): the Record IDs cell is the only cell it may change, so an existing row keeps its digest cell even
+        # when empty and is never removed, and a new row (initial creation) never carries a digest
         for r, (old, new) in sorted(d.get("ledger_rows", {}).items()):
-            if not old or not new or old == new:
+            if old == new:
                 continue
+            if not old:
+                if new and code(new[3]) not in ("—", ""):
+                    E.append(f"scope: {i} ({kind}) adds the K1b.7 parts ledger row of {r} with a region SHA-256 "
+                             "(planning never writes region digests)")
+                continue
+            if not new:
+                E.append(f"scope: {i} ({kind}) removes the K1b.7 parts ledger row of {r} (planning may only "
+                         "reallocate record blocks)")
+                continue
+            if code(old[3]) != code(new[3]):
+                E.append(f"scope: {i} ({kind}) changes the region SHA-256 cell of {r} in the K1b.7 parts ledger "
+                         f"({code(old[3])!r} -> {code(new[3])!r}; planning never writes, replaces or erases region "
+                         "digests)")
             if old[1] != new[1]:
                 E.append(f"scope: {i} ({kind}) changes the source lines of {r} in the K1b.7 parts ledger")
             if code(old[3]) not in ("—", ""):
@@ -3892,6 +3918,331 @@ def repair8_controls():
     return C
 
 
+# ---------- PLAN repair 9 (Repair 8 review F1-F2): K1b/repair9/EXPECTATIONS.md C-E ----------
+
+def fixture_pack():
+    """True in a generated fixture pack (--lifecycle): the same test as partial_controls and repair8 C01/C02."""
+    R = os.path.join(PACK, "artifacts", "K1", "records")
+    return any(not os.path.exists(os.path.join(R, n)) or read(R, n).strip() == "{}" for n in
+               ("UTI_Pregnancy_Care_Pathway.json", "GERD-Pregnancy-Care-Pathway.json"))
+
+
+def r9_label(cell):
+    return r8_label(cell.replace("–", ".."))
+
+
+def repair9_units():
+    """(name, fn) F1 grammar units (EXPECTATIONS.md C.1)."""
+    U, H = [], re.escape("HDP")
+    for cell, want, pre in (
+            ("`HDP-R001–HDP-R229`", ((3, "001"), (3, "229")), H), ("`HDP-R230–HDP-R599`", ((3, "230"), (3, "599")), H),
+            ("`HDP-R600–HDP-R1399`", ((3, "600"), (4, "1399")), H),
+            ("`HDP-R1400–HDP-R2299`", ((4, "1400"), (4, "2299")), H),
+            ("`HDP-R2300–HDP-R2599`", ((4, "2300"), (4, "2599")), H),
+            ("`HDP-R998–HDP-R1001`", ((3, "998"), (4, "1001")), H), ("`HDP-R230-HDP-R599`", ((3, "230"), (3, "599")), H),
+            ("`HDP-R230 – HDP-R599`", ((3, "230"), (3, "599")), H),
+            ("`H.P-R230–H.P-R599`", ((3, "230"), (3, "599")), re.escape("H.P"))):
+        U.append((f"unit F1 block accepts {r9_label(cell)}", lambda cell=cell, want=want, pre=pre: (
+            lambda got: (got == want, f"got {got}"))(id_block(cell, pre))))
+    for cell, pre in [(c, H) for c in (
+            "`XYZ-R230–HDP-R599`", "`HDP-R230–XYZ-R599`", "`XYZ-R230–XYZ-R599`", "`XYZ-R230–ABC-R599`",
+            "`hdp-R230–hdp-R599`", "`HDP-R230–hdp-R599`", "`Hdp-R230–HDP-R599`", "`HDP-R230–HdP-R599`",
+            "`HDP-R230–R599`", "`R230–HDP-R599`", "`-R230–HDP-R599`", "`HDP-R230–HDPX-R599`", "`XHDP-R230–HDP-R599`",
+            "`HDP-R230–HDP-HDP-R599`", "`HDP-R600–XYZ-R1399`", "`HDP-R1400–HDQ-R2299`", "`HDP-R2300–HDQ-R2599`")] \
+            + [("`HXP-R230–HXP-R599`", re.escape("H.P"))]:
+        U.append((f"unit F1 block rejects {r9_label(cell)}" + (" (prefix H.P is literal)" if pre != H else ""),
+                  lambda cell=cell, pre=pre: (lambda got: (got is None, f"got {got}"))(id_block(cell, pre))))
+    U.append(("unit F1 default pattern still parses `XYZ-R230..XYZ-R599` (raw-cell callers unchanged)",
+              lambda: (lambda got: (got == ((3, "230"), (3, "599")), f"got {got}"))(id_block("`XYZ-R230–XYZ-R599`"))))
+
+    def pinned():
+        t = "## K1b.7 parts\n\n| Part | Lines | Record IDs | Region SHA-256 |\n|---|---|---|---|\n" + "".join(
+            f"| {p} | {ln} | {blk.replace('HDP-R599', 'XYZ-R599')} | — |\n" for p, ln, blk in R8_TABLE)
+        L = parts_ledger(t, H)[0]
+        got = {p: L[p]["block"] for p in PARTS}
+        ok = got["K1b.7b"] is None and all(got[p] for p in PARTS if p != "K1b.7b")
+        return ok, "" if ok else f"got {got}"
+    U.append(("unit F1 parts_ledger with the inventory prefix: K1b.7b `HDP-R230..XYZ-R599` None, the other four parsed",
+              pinned))
+    return U
+
+
+def repair9_controls():
+    """(name, fn) F1 pack controls on synthetic fixture packs and the real-pack C03 (EXPECTATIONS.md C.2)."""
+    C, T = [], "K1b/TRACKER.md"
+    s3c = parts(2, "in-review")
+    s24 = parts(3, "in-review", K1b_7b="changes-requested")
+    rv24 = prv(s24, K1b_7b=["accepted", "reopened"])
+
+    def pack(name, st, ex, judge, rvs=None):
+        C.append((name, lambda: in_fixture_with(st, rvs if rvs is not None else prv(st), dict(AGG_EX, **ex),
+                                                lambda dst: judge(check(dst), load(dst), dst))))
+
+    def both(p, old, new):
+        return [text_edit(T, old, new), text_edit(f"K1b/prompts/{p}.md", f"- **Record IDs:** {old}",
+                                                  f"- **Record IDs:** {new}")]
+
+    def parts_only(p):
+        def judge(errs, v, dst):
+            good, det = expect(errs, f"parts: {p} record block")
+            stray = [e for e in errs if e.startswith("prompts/")]
+            return (good and not stray), (det if not stray else f"prompt metadata disagrees: {stray[:1]}")
+        return judge
+    B7B, B7C, B7E = "`HDP-R230–HDP-R599`", "`HDP-R600–HDP-R1399`", "`HDP-R2300–HDP-R2599`"
+    for tag, p, old, new in (("Q01 F1 reviewer case:", "K1b.7b", B7B, "`HDP-R230–XYZ-R599`"),
+                             ("Q02", "K1b.7b", B7B, "`XYZ-R230–HDP-R599`"), ("Q03", "K1b.7b", B7B, "`XYZ-R230–XYZ-R599`"),
+                             ("Q04", "K1b.7c", B7C, "`XYZ-R600–ABC-R1399`"), ("Q05", "K1b.7c", B7C, "`hdp-R600–hdp-R1399`"),
+                             ("Q06", "K1b.7c", B7C, "`HDP-R600–Hdp-R1399`"), ("Q07", "K1b.7c", B7C, "`HDP-R600–R1399`"),
+                             ("Q08", "K1b.7c", B7C, "`HDP-R600–HDPX-R1399`"),
+                             ("Q09", "K1b.7c", B7C, "`HDP-R600–XYZ-R1399`"),
+                             ("Q10", "K1b.7e", B7E, "`HDP-R2300–HDQ-R2599`")):
+        pack(f"{tag} {p} {r9_label(new)} in ledger and prompt (parts error, no prompt error)", s3c,
+             {"after": both(p, old, new)}, parts_only(p))
+    for tag, new in (("Q11", "`HDP-R600-HDP-R1399`"), ("Q12", "`HDP-R600 – HDP-R1399`")):
+        pack(f"{tag} K1b.7c {r9_label(new)} in ledger and prompt stays valid", s3c,
+             {"after": both("K1b.7c", B7C, new)}, lambda e, v, d: valid(e, v, "review K1b.7c"))
+    upd = [rename("HDP-R231", "HDP-R599", [("HDP-R1400", "depends-on")]),
+           table_rows("K1b.7b", UP_HEAD, [["U-7b-01", "HDP-R1400", "depends-on", "XYZ-R231", "HDP-R599"]])]
+    pack("Q13 audit A1: update retiring XYZ-R231 (suffix in K1b.7b's block, wrong prefix)", s24,
+         dict(R4_TOK24, after=upd), lambda e, v, d: expect(
+             e, "updates: artifacts/K1b/K1b.7b.md U-7b-01: the old target 'XYZ-R231' does not use the inventory "
+                "prefix HDP"), rvs=rv24)
+    pack("Q14 K1b.7b `HDP-R230..XYZ-R599` in the tracker only: prompt and parts errors", s3c,
+         {"after": [text_edit(T, B7B, "`HDP-R230–XYZ-R599`")]},
+         lambda e, v, d: (lambda a, b: (a[0] and b[0], f"{a[1]}; {b[1]}"))(
+             expect(e, "prompts/K1b.7b: Record IDs"), expect(e, "parts: K1b.7b record block")))
+
+    def real_cells():
+        if fixture_pack():
+            return True, "skipped in a generated fixture pack; run in the real pack"
+        v = load(PACK)
+        got = {p: v["parts"][p]["block"] for p in PARTS}
+        want = {p: id_block(blk, re.escape("HDP")) for p, _, blk in R8_TABLE}
+        return got == want and all(got.values()), f"{got}"
+    C.append(("C03 the five real ledger cells parse with the inventory prefix at both ends", real_cells))
+    return C
+
+
+def repair9_scope():
+    """(name, d, want, only) direct scope_errors controls (EXPECTATIONS.md E.1). want: None = no error, else each
+    listed text must occur; only: no other error."""
+    hdp = "artifacts/K1/records/hypertensive-disorders-pregnancy-care-pathway.json"
+    rp = {AGG: hdp, **{q: hdp for q in PARTS}}
+    row = {p: [p, ln, blk, R8_DIGEST_7A if p == "K1b.7a" else "—"] for p, ln, blk in R8_TABLE}
+    Z, NZ = "0" * 64, hashlib.sha256(b"repair 9").hexdigest()
+    with_dg = lambda p, dg, **c: [c.get("part", p), c.get("lines", row[p][1]), c.get("blk", row[p][2]), dg]
+
+    def D(item, rows, moved=None, changed=None, present=None, state="in-review"):
+        return {"item": item, "changed": changed or ["K1b/TRACKER.md", "artifacts/K1b/PLAN.md"],
+                "present": present or {"artifacts/K1b/PLAN.md"}, "rows": [item] if moved is None else moved, "top": [],
+                "lock": False, "inventory": False, "recpath": rp, "state": state, "blocked": False,
+                "ledger": [r for r, (o, n) in rows.items() if o != n], "struct": [], "ledger_rows": dict(rows)}
+    cell = lambda p: f"changes the region SHA-256 cell of {p} in the K1b.7 parts ledger"
+    frozen = lambda p: f"changes the K1b.7 parts ledger row of {p}, which carries a region SHA-256"
+    ok4 = {p: ([p, row[p][1], blk_old, "—"], row[p]) for p, blk_old in (
+        ("K1b.7b", "`HDP-R230–HDP-R339`"), ("K1b.7c", "`HDP-R340–HDP-R609`"), ("K1b.7d", "`HDP-R610–HDP-R919`"),
+        ("K1b.7e", "`HDP-R920–HDP-R999`"))}
+    ext = dict(changed=[hdp, "artifacts/K1b/K1b.7b.md", "K1b/TRACKER.md"], present={hdp, "artifacts/K1b/K1b.7b.md"})
+    return [
+        ("S01 F2 reviewer case: K1b.7b empty digest -> 64 zeros", D("PLAN", {"K1b.7b": (row["K1b.7b"],
+                                                                                       with_dg("K1b.7b", Z))}),
+         [cell("K1b.7b")], True),
+        ("S02 K1b.7b empty digest -> a valid nonzero SHA-256", D("PLAN", {"K1b.7b": (row["K1b.7b"],
+                                                                                    with_dg("K1b.7b", NZ))}),
+         [cell("K1b.7b")], True),
+        ("S03 K1b.7b empty digest -> K1b.7a's digest", D("PLAN", {"K1b.7b": (row["K1b.7b"],
+                                                                            with_dg("K1b.7b", R8_DIGEST_7A))}),
+         [cell("K1b.7b")], True),
+        ("S04 K1b.7a accepted digest changed", D("PLAN", {"K1b.7a": (row["K1b.7a"], with_dg("K1b.7a", NZ))}),
+         [cell("K1b.7a"), frozen("K1b.7a")], True),
+        ("S05 K1b.7a accepted digest removed", D("PLAN", {"K1b.7a": (row["K1b.7a"], with_dg("K1b.7a", "—"))}),
+         [cell("K1b.7a"), frozen("K1b.7a")], True),
+        ("S06 K1b.7c block reallocated and digest added", D("PLAN", {"K1b.7c": (row["K1b.7c"], with_dg(
+            "K1b.7c", Z, blk="`HDP-R601–HDP-R1399`"))}), [cell("K1b.7c")], True),
+        ("S07 K1b.7b digest added with a PLAN documentation change", D("PLAN", {"K1b.7b": (row["K1b.7b"],
+                                                                                          with_dg("K1b.7b", Z))}),
+         [cell("K1b.7b")], True),
+        ("S08 K1b.7c Lines and digest changed", D("PLAN", {"K1b.7c": (row["K1b.7c"], with_dg(
+            "K1b.7c", Z, lines="551–990"))}), [cell("K1b.7c"), "changes the source lines of K1b.7c"], True),
+        ("S09 digest added and another batch row (K1b.7c) moved", D("PLAN", {"K1b.7b": (row["K1b.7b"], with_dg(
+            "K1b.7b", Z))}, moved=["PLAN", "K1b.7c"]), [cell("K1b.7b"), "changes batch tracker row K1b.7c"], True),
+        ("S10a K1b.7b ledger row removed", D("PLAN", {"K1b.7b": (row["K1b.7b"], None)}),
+         ["removes the K1b.7 parts ledger row of K1b.7b"], True),
+        ("S10b K1b.7a ledger row removed", D("PLAN", {"K1b.7a": (row["K1b.7a"], None)}),
+         ["removes the K1b.7 parts ledger row of K1b.7a"], True),
+        ("S11 new ledger row carrying a digest", D("PLAN", {"K1b.7a": (None, row["K1b.7a"])}),
+         ["adds the K1b.7 parts ledger row of K1b.7a with a region SHA-256"], True),
+        ("S20 the Repair 8 allocation-only amendment", D("PLAN", ok4), None, True),
+        ("S21 K1b.7c block only; K1b.7a digest unchanged", D("PLAN", {"K1b.7c": (row["K1b.7c"], with_dg(
+            "K1b.7c", "—", blk="`HDP-R601–HDP-R1399`")), "K1b.7a": (row["K1b.7a"], row["K1b.7a"])}), None, True),
+        ("S22 documentation only, empty digests unchanged", D("PLAN", {p: (row[p], row[p]) for p in PARTS}), None,
+         True),
+        ("S23 initial table creation (five new rows, digests —)", D("PLAN", {p: (None, with_dg(p, "—"))
+                                                                             for p in PARTS}), None, True),
+        ("S24 extraction K1b.7b writes its own digest", D("K1b.7b", {"K1b.7b": (row["K1b.7b"], with_dg(
+            "K1b.7b", NZ))}, **ext), None, True),
+        ("S25 extraction repair K1b.7b replaces its own digest", D("K1b.7b", {"K1b.7b": (with_dg("K1b.7b", NZ),
+                                                                                         with_dg("K1b.7b", Z))},
+                                                                   **ext), None, True),
+        ("S26 extraction K1b.7b writes K1b.7c's digest", D("K1b.7b", {"K1b.7c": (row["K1b.7c"], with_dg(
+            "K1b.7c", Z))}, **ext), ["scope: K1b.7b (extraction) changes the K1b.7 parts ledger row of K1b.7c"], False),
+        ("S27 consolidation K1b.8 changes K1b.7e's row", D("K1b.8", {"K1b.7e": (row["K1b.7e"], with_dg(
+            "K1b.7e", Z))}, changed=["K1b/TRACKER.md"], state="in-progress"),
+         ["scope: K1b.8 (consolidation) changes the K1b.7 parts ledger row of K1b.7e"], True),
+    ]
+
+
+def scope_judge(errs, want, only):
+    if want is None:
+        return not errs, errs[:2] or ""
+    hits = [expect(errs, w) for w in want]
+    good = all(h[0] for h in hits) and (not only or len(errs) == len(want))
+    return good, "; ".join(h[1] for h in hits) + ("" if good or not only else f" (all errors: {errs})")
+
+
+R9_GIT = {}
+
+
+def r9_git(*a, cwd):
+    return subprocess.run(["git", "-c", "user.name=repair9", "-c", "user.email=repair9@localhost", "-c",
+                           "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", *a], cwd=cwd,
+                          capture_output=True, text=True, env=dict(os.environ, GIT_CONFIG_NOSYSTEM="1"))
+
+
+def r9_scope_case(item, base_edits, target_edits):
+    """This checker's real --scope in a temporary repository holding a copy of the pack: base = pack + base_edits,
+    target = pack + target_edits (both committed on the pack). Returns (exit, errors)."""
+    if "repo" not in R9_GIT:
+        tmp = tempfile.mkdtemp(prefix="r9-git-")
+        R9_GIT["tmp"], R9_GIT["repo"] = tmp, os.path.join(tmp, "repo")
+        shutil.copytree(PACK, os.path.join(R9_GIT["repo"], "composition"), ignore=shutil.ignore_patterns("__pycache__"))
+        for a in (("init", "-q"), ("add", "-A"), ("commit", "-qm", "pack"), ("tag", "pack")):
+            r = r9_git(*a, cwd=R9_GIT["repo"])
+            if r.returncode:
+                raise FixtureError(f"git {a[0]}: {r.stderr.strip()[:200]}")
+    repo, shas = R9_GIT["repo"], []
+    for edits in (base_edits, target_edits):
+        r9_git("checkout", "-qf", "--detach", "pack", cwd=repo)
+        for rel, fn in edits:
+            p = os.path.join(repo, "composition", rel)
+            t = read(p)
+            new = fn(t)
+            if new == t:
+                raise FixtureError(f"fixture: edit of {rel} changed nothing")
+            open(p, "w", encoding="utf-8").write(new)
+        r9_git("add", "-A", cwd=repo)
+        r9_git("commit", "-q", "--allow-empty", "-m", "case", cwd=repo)
+        shas.append(r9_git("rev-parse", "HEAD", cwd=repo).stdout.strip())
+    r9_git("checkout", "-qf", "--detach", "pack", cwd=repo)
+    r = subprocess.run([sys.executable, "-I", *(["-O"] if sys.flags.optimize else []),
+                        os.path.join(repo, "composition", "K1b", "check-batches.py"), "--scope", item, *shas],
+                       capture_output=True, text=True)
+    if "Traceback" in r.stderr:
+        raise FixtureError("scope run crashed: " + r.stderr.strip().splitlines()[-1])
+    return r.returncode, [l[len("ERROR: "):] for l in r.stdout.splitlines() if l.startswith("ERROR: ")]
+
+
+def repair9_git():
+    """(name, fn) real --scope controls over temporary git histories (EXPECTATIONS.md E.2)."""
+    T, Z, NZ = "K1b/TRACKER.md", "0" * 64, hashlib.sha256(b"repair 9").hexdigest()
+    led = parts_ledger(read(PACK, T))[0] if os.path.exists(os.path.join(PACK, T)) else {}
+    E = next((p for p in PARTS if p in led and code(led[p]["raw"][3]) in ("—", "")), None)
+    A = next((p for p in PARTS if p in led and re.fullmatch(r"[0-9a-f]{64}", code(led[p]["raw"][3]))), None)
+
+    def line_of(t, p):
+        sec = t.split("\n## K1b.7 parts", 1)[-1].split("\n## ", 1)[0]
+        hit = [l for l in sec.split("\n") if l.startswith("|") and cells(l)[:1] == [p]]
+        if len(hit) != 1:
+            raise FixtureError(f"fixture: ledger row of {p} occurs {len(hit)} times")
+        return hit[0]
+
+    def cell(p, k, val):
+        def f(t):
+            l = line_of(t, p)
+            c = cells(l)
+            c[k] = val(c[k]) if callable(val) else val
+            return t.replace(l, "| " + " | ".join(c) + " |")
+        return (T, f)
+
+    def batch(item, k, val):
+        def f(t):
+            hit = [l for l in t.split("\n") if l.startswith(f"| {item} | [")]
+            if len(hit) != 1:
+                raise FixtureError(f"fixture: batch row {item} occurs {len(hit)} times")
+            c = cells(hit[0])
+            c[k] = val(c[k]) if callable(val) else val
+            return t.replace(hit[0], "| " + " | ".join(c) + " |")
+        return (T, f)
+    up = lambda blk: re.sub(r"-R([0-9]+)", lambda m: "-R" + succ(m.group(1)), blk, count=1)
+    plan_doc = ("artifacts/K1b/PLAN.md", lambda t: t + "\nRepair 9 git-history control line.\n")
+
+    def drop_ledger(t):
+        a = t.index("\n## K1b.7 parts")
+        b = t.find("\n## ", a + 1)
+        return t[:a] + (t[b:] if b >= 0 else "\n")
+    cell_msg = lambda p: f"changes the region SHA-256 cell of {p} in the K1b.7 parts ledger"
+    rm_msg = lambda p: f"removes the K1b.7 parts ledger row of {p}"
+    G = []
+
+    def case(name, need, item, base, target, want, only=True):
+        def fn():
+            if fixture_pack():
+                return True, "skipped in a generated fixture pack; run in the real pack"
+            if any(x is None for x in need):
+                return True, "not applicable: the real ledger has no such part"
+            it = item() if callable(item) else item
+            rc, errs = r9_scope_case(it, base(), target())
+            good, det = scope_judge(errs, want() if callable(want) else want, only)
+            return good and rc == (0 if want is None else 1), f"[{it}] exit {rc}; {det}"
+        G.append((name, fn))
+    n = lambda: []
+    case("G01 F2 reviewer case: first empty-digest part -> 64 zeros", [E], "PLAN", n,
+         lambda: [cell(E, 3, Z)], lambda: [cell_msg(E)])
+    case("G02 first empty-digest part -> a valid nonzero SHA-256", [E], "PLAN", n, lambda: [cell(E, 3, NZ)],
+         lambda: [cell_msg(E)])
+    case("G03 first empty-digest part -> another part's digest", [E, A], "PLAN", n,
+         lambda: [cell(E, 3, led[A]["raw"][3])], lambda: [cell_msg(E)])
+    case("G04 accepted digest changed", [A], "PLAN", n, lambda: [cell(A, 3, f"`{NZ}`")],
+         lambda: [cell_msg(A), f"changes the K1b.7 parts ledger row of {A}, which carries a region SHA-256"])
+    case("G05 accepted digest removed", [A], "PLAN", n, lambda: [cell(A, 3, "—")],
+         lambda: [cell_msg(A), f"changes the K1b.7 parts ledger row of {A}, which carries a region SHA-256"])
+    case("G06 block reallocated and digest added on the first empty-digest part", [E], "PLAN", n,
+         lambda: [cell(E, 2, up), cell(E, 3, Z)], lambda: [cell_msg(E)])
+    case("G07 digest added with a PLAN documentation change", [E], "PLAN", n, lambda: [cell(E, 3, Z), plan_doc],
+         lambda: [cell_msg(E)])
+    case("G08 Lines and digest changed on the first empty-digest part", [E], "PLAN", n,
+         lambda: [cell(E, 1, lambda c: c + "0"), cell(E, 3, Z)],
+         lambda: [cell_msg(E), f"changes the source lines of {E}"])
+    case("G09 digest added and K1b.8's evidence changed", [E], "PLAN", n,
+         lambda: [cell(E, 3, Z), batch("K1b.8", 4, lambda c: c + " (repair 9 control)")],
+         lambda: [cell_msg(E), "changes batch tracker row K1b.8"])
+    case("G10a ledger row of the first empty-digest part deleted", [E], "PLAN", n,
+         lambda: [(T, lambda t: t.replace(line_of(t, E) + "\n", ""))], lambda: [rm_msg(E)])
+    case("G10b ledger row renamed K1b.7x", [E], "PLAN", n, lambda: [cell(E, 0, "K1b.7x")], lambda: [rm_msg(E)])
+    case("G10c ledger row given an extra cell", [E], "PLAN", n,
+         lambda: [(T, lambda t: t.replace(line_of(t, E), line_of(t, E) + " x |"))], lambda: [rm_msg(E)])
+    case("G10d ledger heading renamed", [E], "PLAN", n,
+         lambda: [(T, lambda t: t.replace("\n## K1b.7 parts", "\n## K1b.7 sections"))],
+         lambda: [rm_msg(p) for p in PARTS])
+    case("G20 allocation-only amendment of every empty-digest part", [E], "PLAN",
+         lambda: [cell(p, 2, up) for p in PARTS if code(led[p]["raw"][3]) in ("—", "")], n, None)
+    case("G21 block only on the first empty-digest part", [E], "PLAN", n, lambda: [cell(E, 2, up)], None)
+    case("G22 PLAN documentation only", [], "PLAN", n, lambda: [plan_doc], None)
+    case("G23 initial table creation, digests —", [], "PLAN", lambda: [(T, drop_ledger)],
+         lambda: [cell(p, 3, "—") for p in PARTS if code(led[p]["raw"][3]) not in ("—", "")], None)
+    case("G23n table created with an existing digest", [A], "PLAN", lambda: [(T, drop_ledger)], n,
+         lambda: [f"adds the K1b.7 parts ledger row of {A} with a region SHA-256"])
+    case("G24 extraction writes its own digest (first empty-digest part)", [E], lambda: E, n,
+         lambda: [batch(E, 3, "in-progress"), cell(E, 3, f"`{NZ}`")], None)
+    case("G25 extraction repair replaces its own digest", [E], lambda: E, lambda: [cell(E, 3, f"`{NZ}`")],
+         lambda: [cell(E, 3, f"`{Z}`")], None)
+    case("G26 extraction changes another part's digest", [E, A], lambda: E, n, lambda: [cell(A, 3, f"`{NZ}`")],
+         lambda: [f"scope: {E} (extraction) changes the K1b.7 parts ledger row of {A}"], False)
+    case("G27 consolidation changes a part's digest", [A], "K1b.8", n, lambda: [cell(A, 3, f"`{NZ}`")],
+         lambda: [f"scope: K1b.8 (consolidation) changes the K1b.7 parts ledger row of {A}"])
+    return G
+
+
 def run_control(name, fn):
     try:
         ok, detail = fn()
@@ -3977,6 +4328,23 @@ def _self_test():
                           (lambda e: (not e, e[:2] or "") if want is None else expect(e, want))(scope_errors(d)))
     for name, fn in repair8_controls():
         ok &= run_control(f"repair8 {name}", fn)
+    # PLAN repair 9 (Repair 8 review F1-F2): K1b/repair9/EXPECTATIONS.md C-E
+    for name, fn in repair9_units() + repair9_controls():
+        ok &= run_control(f"repair9 {name}", fn)
+    for name, d, want, only in repair9_scope():
+        ok &= run_control(f"repair9 scope {name}", lambda d=d, want=want, only=only:
+                          scope_judge(scope_errors(d), want, only))
+    git = repair9_git()
+    if fixture_pack():
+        # the git-history controls describe the real pack's ledger: one entry in a generated fixture pack
+        ok &= run_control("repair9 G01-G27 skipped in a generated fixture pack (stub or absent records); run in the "
+                          "real pack", lambda: (True, "fixture"))
+    else:
+        for name, fn in git:
+            ok &= run_control(f"repair9 {name}", fn)
+    if "tmp" in R9_GIT:
+        shutil.rmtree(R9_GIT.pop("tmp"), ignore_errors=True)
+        R9_GIT.clear()
     print("self-test:", "all controls passed" if ok else "FAILED")
     return ok
 
