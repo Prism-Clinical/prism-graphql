@@ -10,7 +10,9 @@
  *
  * Diagnostic spans follow the provisional convention of AV-B1a.md §3 (A2b owns the final model).
  */
-import { readdirSync, readFileSync } from 'fs';
+import { execFileSync } from 'child_process';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
+import { tmpdir } from 'os';
 import { join } from 'path';
 import {
   lexNative,
@@ -1000,5 +1002,267 @@ describe('AV-B1a lexer: wide inputs, determinism and purity', () => {
     const imports = [...src.matchAll(/(?:import|require)\s*(?:[^'"]*from\s*)?\(?\s*['"]([^'"]+)['"]/g)].map((m) => m[1]);
     expect(imports.every((i) => i === './span')).toBe(true);
     expect(/\b(process|globalThis|Date|Math\.random|fetch|eval)\b/.test(src)).toBe(false);
+  });
+});
+
+// ---------------------------------------------------------------- Repair 1 (review 58e36610, F1)
+//
+// Every expected value below was written by hand before lexer.ts changed (Repair 1 expectations commit,
+// AV-B1a.md "Repair 1"). The consumer tests run the module as a caller would: the package is compiled
+// with the real build configuration (tsconfig.build.json) into a fresh directory, and each scenario runs
+// in its own Node process that require()s the compiled native/lexer.js. They check behavior only, so
+// they hold for any implementation that keeps recognition private; only the last test of the first
+// block is specific to the chosen inventory representation.
+
+const PKG = join(__dirname, '..', '..', '..');
+/** Diagnostic without its message (messages are checked elsewhere). */
+const D = (phase: string, c: string, s: ReturnType<typeof span>) => ({ phase, code: c, span: s });
+const RES = (tokens: unknown[], diagnostics: unknown[] = []) => ({ tokens, diagnostics });
+
+/** Inputs, as bytes, shared by the consumer scenarios. */
+const IN: Record<string, Buffer> = {
+  B: enc(HEAD + 'predicate policy'), // the reviewer's input
+  D: enc(HEAD + 'predicate demo'),
+  E: enc(HEAD + 'state policy'),
+  F: enc(HEAD + 'state "abc'),
+  G: Buffer.concat([enc(HEAD), Buffer.from([0xff])]),
+  BIG: Buffer.alloc(MAX_SOURCE_BYTES + 1, 0x20),
+};
+/** Line 3+k: `<reserved word k> x`; then ordinary identifiers, one per line. */
+const ORDINARY = ['demo', 'Policy', 'POLICY', 'policyx', 'xpolicy', 'p.policy', 'policy-1', 'end.package', 'x1'];
+IN.W = enc(HEAD + RESERVED_94.map((w) => w + ' x').join('\n') + '\n' + ORDINARY.join('\n') + '\n');
+
+/** Expected results, by hand (columns: `predicate` 1–9, a space, then the second word from column 11). */
+const WANT: Record<string, unknown> = {
+  B: RES([], [D('L', 'L8', span(3, 11, 3, 16))]),
+  D: RES([...L12, R('predicate', 3, 1), N('demo', 3, 11)]),
+  E: RES([...L12, R('state', 3, 1), R('policy', 3, 7)]),
+  F: RES([], [D('L', 'L6', span(3, 7, 3, 10))]),
+  G: RES([], [D('E', 'E2', span(3, 1))]),
+  BIG: RES([], [D('E', 'E1', span(1, 1))]),
+  W: RES([
+    ...L12,
+    ...RESERVED_94.flatMap((w, k) => [R(w, 3 + k, 1), N('x', 3 + k, w.length + 2)]),
+    ...ORDINARY.map((w, k) => N(w, 3 + 94 + k, 1)),
+  ]),
+};
+
+/** Mutation attempts. Each line runs on its own; an exception it throws is ignored. `m` is the module, `inv` m.RESERVED_WORDS. */
+const MUT: Record<string, string[]> = {
+  DELETE: [
+    "inv.delete('policy')",
+    "inv.splice(Array.prototype.indexOf.call(inv, 'policy'), 1)",
+    "delete inv[Array.prototype.indexOf.call(inv, 'policy')]",
+    "Set.prototype.delete.call(inv, 'policy')",
+  ],
+  ADD: ["inv.add('demo')", "inv.push('demo')", "inv[inv.length] = 'demo'", "Set.prototype.add.call(inv, 'demo')"],
+  CLEAR: ['inv.clear()', 'inv.length = 0', 'inv.splice(0)', 'Set.prototype.clear.call(inv)'],
+  REPLACE: [
+    "inv[Array.prototype.indexOf.call(inv, 'policy')] = 'demo'",
+    'inv.sort().reverse()',
+    "m.RESERVED_WORDS = new Set(['demo'])",
+    "Object.defineProperty(m, 'RESERVED_WORDS', { value: ['demo'], writable: true, configurable: true })",
+    'm.MAX_SOURCE_BYTES = 3',
+  ],
+  LIMIT_UP: ['m.MAX_SOURCE_BYTES = 1e9'],
+  DETACHED: [
+    'const c = [...inv]; c.length = 0; c.push("demo")',
+    "const s = new Set(inv); s.delete('policy'); s.add('demo'); s.clear()",
+    "Array.from(inv).splice(0)",
+  ],
+};
+MUT.ALL = [...MUT.DELETE!, ...MUT.ADD!, ...MUT.CLEAR!, ...MUT.REPLACE!];
+
+/** One consumer process. Steps: ['lex', input, who] | ['throw', label, who] | ['mutate', set, who]; who is 'a' or 'b'. */
+const RUNNER = `
+const [mod, cfgPath] = process.argv.slice(2);
+const cfg = JSON.parse(require('fs').readFileSync(cfgPath, 'utf8'));
+const who = { a: require(mod), b: require(mod.replace(/\\.js$/, '')) };
+const out = [];
+for (const [op, x, w] of cfg.steps) {
+  const m = who[w];
+  if (op === 'lex') {
+    const r = m.lexNative(Buffer.from(cfg.inputs[x], 'base64'), cfg.file);
+    out.push([x, { tokens: r.tokens, diagnostics: r.diagnostics.map((d) => ({ phase: d.phase, code: d.code, span: d.span })) }]);
+  } else if (op === 'throw') {
+    let threw = false;
+    try { m.lexNative(null, cfg.file); } catch (e) { threw = true; }
+    out.push([x, threw ? 'threw' : 'returned']);
+  } else {
+    for (const code of cfg.mutations[x]) { try { new Function('m', 'inv', code)(m, m.RESERVED_WORDS); } catch (e) {} }
+  }
+}
+process.stdout.write(JSON.stringify({ same: who.a === who.b, out }));
+`;
+
+let BUILD = '';
+const consumer = (steps: [string, string, string?][]) => {
+  const cfg = join(BUILD, `cfg-${Math.random().toString(36).slice(2)}.json`);
+  const inputs = Object.fromEntries(Object.entries(IN).map(([k, v]) => [k, v.toString('base64')]));
+  writeFileSync(cfg, JSON.stringify({ file: FILE, inputs, mutations: MUT, steps: steps.map(([o, x, w]) => [o, x, w ?? 'a']) }));
+  const out = execFileSync(process.execPath, [join(BUILD, 'runner.js'), join(BUILD, 'out', 'native', 'lexer.js'), cfg], {
+    encoding: 'utf8',
+    maxBuffer: 1 << 26,
+  });
+  const r = JSON.parse(out) as { same: boolean; out: [string, unknown][] };
+  expect(r.same).toBe(true);
+  return r.out;
+};
+/** The expected output of a step list: every lex step gives its input's fixed result. */
+const expected = (steps: [string, string, string?][]) =>
+  steps.filter(([o]) => o !== 'mutate').map(([o, x]) => [x, o === 'throw' ? 'threw' : WANT[x]]);
+const check = (steps: [string, string, string?][]) => expect(consumer(steps)).toEqual(expected(steps));
+
+describe('AV-B1a Repair 1: callers cannot change the lexer vocabulary (compiled module)', () => {
+  beforeAll(() => {
+    BUILD = mkdtempSync(join(tmpdir(), 'av-b1a-r1-'));
+    try {
+      execFileSync(process.execPath, [require.resolve('typescript/bin/tsc'), '-p', join(PKG, 'tsconfig.build.json'), '--outDir', join(BUILD, 'out')], {
+        cwd: PKG,
+        encoding: 'utf8',
+      });
+    } catch (e) {
+      throw new Error('BUILD FAILED: ' + String((e as { stdout?: string }).stdout ?? e));
+    }
+    writeFileSync(join(BUILD, 'runner.js'), RUNNER);
+  }, 120000);
+  afterAll(() => {
+    if (BUILD) rmSync(BUILD, { recursive: true, force: true });
+  });
+
+  it('compiled: removing a reserved word does not change recognition', () => {
+    check([['lex', 'B'], ['lex', 'E'], ['mutate', 'DELETE'], ['lex', 'B'], ['lex', 'E']]);
+  });
+
+  it('compiled: adding an ordinary identifier does not change recognition', () => {
+    check([['lex', 'D'], ['mutate', 'ADD'], ['lex', 'D'], ['lex', 'B']]);
+  });
+
+  it('compiled: clearing the exposed inventory does not change recognition', () => {
+    check([['lex', 'E'], ['mutate', 'CLEAR'], ['lex', 'B'], ['lex', 'E'], ['lex', 'D']]);
+  });
+
+  it('compiled: replacing or modifying exported values does not change behavior', () => {
+    check([['lex', 'B'], ['mutate', 'REPLACE'], ['lex', 'B'], ['lex', 'D'], ['lex', 'E'], ['mutate', 'LIMIT_UP'], ['lex', 'BIG']]);
+  });
+
+  it('compiled: mutating a detached inventory copy does not change recognition', () => {
+    check([['mutate', 'DETACHED'], ['lex', 'B'], ['lex', 'D'], ['lex', 'E']]);
+  });
+
+  it('compiled: repeated lexing of identical input gives identical results', () => {
+    check([['lex', 'B'], ['lex', 'B'], ['lex', 'B'], ['lex', 'D'], ['lex', 'D'], ['lex', 'D'], ['lex', 'E'], ['lex', 'E']]);
+  });
+
+  it('compiled: interleaved lexing of unrelated inputs gives each its own result', () => {
+    check([['lex', 'B'], ['lex', 'D'], ['lex', 'G'], ['lex', 'E'], ['lex', 'F'], ['lex', 'B'], ['lex', 'BIG'], ['lex', 'D'], ['lex', 'E']]);
+  });
+
+  it('compiled: lexing after a failed call is unaffected', () => {
+    check([['lex', 'F'], ['lex', 'B'], ['throw', 'null source'], ['lex', 'D'], ['lex', 'G'], ['lex', 'E'], ['lex', 'BIG'], ['lex', 'B']]);
+  });
+
+  it('compiled: mutation attempts before and after the first call', () => {
+    check([['mutate', 'ALL'], ['lex', 'B'], ['lex', 'D'], ['lex', 'E']]);
+    check([['lex', 'B'], ['lex', 'D'], ['lex', 'E'], ['mutate', 'ALL'], ['lex', 'B'], ['lex', 'D'], ['lex', 'E']]);
+  });
+
+  it('compiled: multiple consumers of one loaded module', () => {
+    check([['lex', 'B', 'a'], ['mutate', 'ALL', 'b'], ['lex', 'B', 'a'], ['lex', 'D', 'b'], ['lex', 'E', 'a'], ['mutate', 'ALL', 'a'], ['lex', 'B', 'b']]);
+  });
+
+  it('compiled: every reserved word and representative ordinary identifiers after all mutation attempts', () => {
+    check([['lex', 'W'], ['mutate', 'ALL'], ['mutate', 'DETACHED'], ['lex', 'W']]);
+  });
+
+  it('TypeScript import: mutation attempts through RESERVED_WORDS do not change recognition', () => {
+    jest.isolateModules(() => {
+      const m = require('../../native/lexer') as Record<string, unknown> & { lexNative: typeof lexNative };
+      const run = (k: string) => {
+        const r = m.lexNative(IN[k]!, FILE);
+        return { tokens: r.tokens, diagnostics: r.diagnostics.map(strip) };
+      };
+      expect(run('B')).toEqual(WANT.B);
+      for (const code of MUT.ALL!) {
+        try {
+          new Function('m', 'inv', code)(m, m.RESERVED_WORDS);
+        } catch {
+          // a refused mutation is one acceptable outcome
+        }
+      }
+      for (const k of ['B', 'D', 'E', 'W']) expect(run(k)).toEqual(WANT[k]);
+    });
+  });
+
+  it('RESERVED_WORDS is a frozen array of the 94 words (implementation-specific)', () => {
+    expect(Array.isArray(RESERVED_WORDS)).toBe(true);
+    expect(Object.isFrozen(RESERVED_WORDS)).toBe(true);
+    expect([...RESERVED_WORDS]).toEqual([...RESERVED_94].sort());
+  });
+});
+
+describe('AV-B1a Repair 1: precedence contrasts and raw spans (pinned current behavior)', () => {
+  it('lone CR gives L2, contrasted with CRLF and with an unterminated string', () => {
+    expectOnly(lex(HEAD + 'x\ry\n'), 'L2', span(3, 2));
+    expect(lex(HEAD + 'x\r\ny\n')).toEqual(RES([...L12, N('x', 3, 1), N('y', 4, 1)]));
+    // a lone CR inside a string is L2 at the CR, not L6: the line has not ended (AV-A2a §3, §5.6)
+    expectOnly(lex(HEAD + '"ab\r'), 'L2', span(3, 4));
+    expectOnly(lex(HEAD + '"ab\rc"\n'), 'L2', span(3, 4));
+    // CRLF does end the line: the string is unterminated, L6 to the last character before CRLF
+    expectOnly(lex(HEAD + '"ab\r\n'), 'L6', span(3, 1, 3, 3));
+    // a comment stops at the CR, which is then L2
+    expectOnly(lex(HEAD + '# c\r'), 'L2', span(3, 4));
+    // in the header the V rules are read first: a lone CR after the version word fails line 1's shape
+    expectOnly(lex('language ppl-1\rcapabilities ppl-core-v0\n'), 'V1', span(1, 1, 1, 39));
+  });
+
+  it('missing separator gives L7 at the first missing separator, before errors inside the glued token', () => {
+    expectOnly(lex(HEAD + 'label"x"y'), 'L7', span(3, 6));
+    expectOnly(lex(HEAD + 'label"\\q"'), 'L7', span(3, 6));
+    expectOnly(lex(HEAD + 'label "\\q"'), 'L4', span(3, 8, 3, 9));
+    expectOnly(lex(HEAD + 'label"abc'), 'L7', span(3, 6));
+    expectOnly(lex(HEAD + 'label "abc'), 'L6', span(3, 7, 3, 10));
+    expectOnly(lex(HEAD + 'a"x"$'), 'L7', span(3, 2));
+    expectOnly(lex(HEAD + 'x$"y"'), 'L1', span(3, 2));
+    expectOnly(lex(HEAD + 'a#b'), 'L7', span(3, 2));
+  });
+
+  it('header whitespace: only space and tab separate; NBSP belongs to the word (V2/V4) or breaks the line shape (V1/V3)', () => {
+    const L2OK = '\ncapabilities ppl-core-v0\n';
+    expectOnly(lex('language ppl-1\u00a0' + L2OK), 'V2', span(1, 10, 1, 15));
+    expectOnly(lex('language \u00a0ppl-1' + L2OK), 'V2', span(1, 10, 1, 15));
+    expectOnly(lex('language\u00a0ppl-1' + L2OK), 'V1', span(1, 1, 1, 14));
+    expectOnly(lex('language ppl-1 \u00a0' + L2OK), 'V1', span(1, 1, 1, 16));
+    expectOnly(lex('language ppl-1 x' + L2OK), 'V1', span(1, 1, 1, 16));
+    expectOnly(lex('language ppl-1\ncapabilities ppl-core-v0\u00a0\n'), 'V4', span(2, 14, 2, 25));
+    expectOnly(lex('language ppl-1\ncapabilities\u00a0ppl-core-v0\n'), 'V3', span(2, 1, 2, 24));
+    expect(lex('language\tppl-1\t' + L2OK)).toEqual(RES([R('language', 1, 1), N('ppl-1', 1, 10), R('capabilities', 2, 1), N('ppl-core-v0', 2, 14)]));
+  });
+
+  it('raw inclusive spans: comment character, missing header line, incomplete escape, supplementary character, EOF, E1', () => {
+    // one actual character inside a comment
+    expectOnly(lex(HEAD + '# \u200b'), 'L3', span(3, 3));
+    expectOnly(lex(HEAD + '# \u{1F600}\u200b'), 'L3', span(3, 4));
+    // a missing or empty header line: start = end at column 1 of a line with no character there
+    expectOnly(lex(''), 'V1', span(1, 1));
+    expectOnly(lex('language ppl-1'), 'V3', span(2, 1));
+    expectOnly(lex('language ppl-1\n'), 'V3', span(2, 1));
+    // incomplete escapes at end of file: from the backslash to the last character present
+    expectOnly(lex(HEAD + '"\\'), 'L4', span(3, 2));
+    expectOnly(lex(HEAD + '"\\u'), 'L5', span(3, 2, 3, 3));
+    expectOnly(lex(HEAD + '"\\u{12'), 'L5', span(3, 2, 3, 6));
+    expectOnly(lex(HEAD + '"\\u{12"'), 'L5', span(3, 2, 3, 7));
+    // a supplementary character is one column, as a token character and as an invalid character
+    expect(lex(HEAD + '"\u{1F600}" x')).toEqual(RES([...L12, T('STRING', '"\u{1F600}"', 3, 1, 3, '\u{1F600}'), N('x', 3, 5)]));
+    expectOnly(lex(HEAD + '\u{1F600}'), 'L1', span(3, 1));
+    // unexpected end of file: L6 to the last character; a header-only file has no end-of-input token
+    expectOnly(lex(HEAD + '"abc'), 'L6', span(3, 1, 3, 4));
+    expectOnly(lex(HEAD + '"'), 'L6', span(3, 1));
+    expect(lex('language ppl-1\ncapabilities ppl-core-v0')).toEqual(RES(L12));
+    // invalid bytes: E2 where the first invalid sequence would start (no decoded character exists there)
+    expectOnly(lex(Buffer.concat([enc(HEAD), Buffer.from([0xe2, 0x82])])), 'E2', span(3, 1));
+    expectOnly(lex(Buffer.concat([enc(HEAD + 'ab'), Buffer.from([0xff])])), 'E2', span(3, 3));
+    // E1: file level, reported at 1:1 before decoding
+    expectOnly(lex(Buffer.alloc(MAX_SOURCE_BYTES + 1, 0x61)), 'E1', span(1, 1));
   });
 });

@@ -407,3 +407,151 @@ for (const [f, op, k, x, want] of cases) {
 console.log('inputs', cases.length, 'same rule', same, 'different', cases.length - same);
 for (const [k, v] of Object.entries(tally)) console.log(k, v.length, v.slice(0, 3).join(' | '));
 ```
+
+## Repair 1 (2026-12-22)
+
+Review: `reviews/AV-B1a.md` at `58e36610a2709e104740e7b289a9b0afde6fb727` (verdict `changes-requested`; F1 blocking). Reviewed submission `49bb98e4e03914d6d737a01d22801a8a793c8eb5`. Everything above this heading is the original submission and is kept unchanged. **Provisional on: D-AV-02** (still `proposed`, not approved; this repair approves no syntax).
+
+### R1.1 Preflight and reproduction (before any change)
+
+| Item | Value |
+|---|---|
+| Branch / pre-claim SHA | `feat/ppl-av-b1a` at `58e36610a2709e104740e7b289a9b0afde6fb727` = `origin/feat/ppl-av-b1a`, clean worktree |
+| Tracker at pre-claim | AV-B1a `changes-requested` (history: `in-review → changes-requested — 49bb98e4 F1 mutable reserved words`) |
+| Claim commit | `f4b84a46963d06d6bca32c1fae4d18ff13637fec` (`changes-requested → in-progress`), pushed |
+| Node / npm | v20.20.0 / 10.8.2. Node 22 and 24 are not installed and installing them is refused by host policy: **not performed** |
+
+Reviewer's reproduction, from `libs/pathway-language` after `npm run build` at the pre-claim SHA:
+
+```
+$ node -e "const m = require('./dist/native/lexer'); const b = Buffer.from('language ppl-1\ncapabilities ppl-core-v0\npredicate policy'); console.log(m.lexNative(b, 'f').diagnostics.map(d => d.code)); m.RESERVED_WORDS.delete('policy'); console.log(m.lexNative(b, 'f').diagnostics.map(d => d.code))"
+[ 'L8' ]
+[]
+```
+
+Reproduced exactly. **Equivalent defect found during the audit:** the compiled CommonJS module reads both exported constants through the exports object (`dist/native/lexer.js`: `if (source.length > exports.MAX_SOURCE_BYTES)`, `exports.RESERVED_WORDS.has(t)`), and the export properties are writable (`{ writable: true, enumerable: true, configurable: true }`). So `m.MAX_SOURCE_BYTES = 3` makes the 40-byte header E1, and `m.RESERVED_WORDS = new Set()` disables reserved words, even if the Set itself were immutable. Both are repaired here.
+
+Behavior snapshot taken before the change (for the unchanged-behavior check): `snapshot.cjs` (appendix R1.A) over the nine AV-A2a examples, every byte prefix, every single-line deletion and 13 insertions at every third byte offset: **161,700 inputs, SHA-256 of all results `0081525784e5cbed0fbc9f98a6019228b973a947fb83c66e52e851a3eb48d183`**; first diagnostics: none 53,443; V1 459; V2 198; V3 747; V4 414; L6 15,422; L1 30,906; E2 10,170; L2 9,538; L3 15,401; L7 11,063; L4 8,889; L5 4,862; L8 188.
+
+### R1.2 Planned repair (fixed before lexer.ts changes)
+
+- Recognition uses a **module-private** `Set` that is built once from a frozen word array and never leaves the module.
+- `RESERVED_WORDS` stays exported for inspection, as a **frozen array** (`Object.freeze` on an array does disable `push`, `splice`, `length`, index writes and `sort`). Its type changes from `ReadonlySet<string>` to `readonly string[]`; the lexer is not exported from `src/index.ts`, and the only consumer in the repository is this test file, which spreads it.
+- The size check and the E1 message use a private constant; `MAX_SOURCE_BYTES` stays exported with the same value.
+- Replacing an export (`m.RESERVED_WORDS = …`, `m.MAX_SOURCE_BYTES = …`) therefore changes only what that property shows, never what the lexer does.
+- No new export, no configuration, no comparison supplied by a caller.
+
+### R1.3 Expectations (this commit, before lexer.ts changes)
+
+17 new tests in `src/__tests__/native/lexer.test.ts` (61 → 78). All expected values were written by hand; the columns were rechecked with an independent Python column count (17 spans, all agree). Header columns: `language` 1–8, `ppl-1` 10–14, `capabilities` 2:1–12, `ppl-core-v0` 2:14–24.
+
+Consumer inputs and fixed results (file name `test.ppl`; `HEAD` = the two header lines with LF):
+
+| Input | Text | Expected result, every time, in any order |
+|---|---|---|
+| B | `HEAD` + `predicate policy` (the reviewer's input) | L8 at 3:11–3:16, no tokens |
+| D | `HEAD` + `predicate demo` | header tokens, RESERVED `predicate` 3:1–9, NAME `demo` 3:11–14 |
+| E | `HEAD` + `state policy` | header tokens, RESERVED `state` 3:1–5, RESERVED `policy` 3:7–12 |
+| F | `HEAD` + `state "abc` | L6 at 3:7–3:10 |
+| G | `HEAD` + byte FF | E2 at 3:1 |
+| BIG | 131,073 spaces | E1 at 1:1 |
+| W | `HEAD` + one line `<word> x` per reserved word (94 lines) + 9 ordinary identifiers (`demo Policy POLICY policyx xpolicy p.policy policy-1 end.package x1`), one per line | every reserved word RESERVED at k:1, every `x` NAME, every ordinary identifier NAME; no diagnostic |
+
+Mutation sets (each statement run alone, any exception ignored): DELETE (`delete`, `splice`, `delete inv[i]`, `Set.prototype.delete.call`), ADD (`add`, `push`, index write, `Set.prototype.add.call`), CLEAR (`clear`, `length = 0`, `splice(0)`, `Set.prototype.clear.call`), REPLACE (index overwrite, `sort().reverse()`, `m.RESERVED_WORDS = new Set(['demo'])`, `Object.defineProperty(m, 'RESERVED_WORDS', …)`, `m.MAX_SOURCE_BYTES = 3`), LIMIT_UP (`m.MAX_SOURCE_BYTES = 1e9`), DETACHED (mutate `[...inv]`, `new Set(inv)`, `Array.from(inv)`), ALL = DELETE + ADD + CLEAR + REPLACE.
+
+| # | Test title | Steps (one Node process requiring the freshly compiled `native/lexer.js`) | Prediction on the unrepaired lexer | After repair |
+|---|---|---|---|---|
+| C1 | `compiled: removing a reserved word does not change recognition` | B, E, DELETE, B, E | **fail** (B gives no L8) | pass |
+| C2 | `compiled: adding an ordinary identifier does not change recognition` | D, ADD, D, B | **fail** (D gives L8) | pass |
+| C3 | `compiled: clearing the exposed inventory does not change recognition` | E, CLEAR, B, E, D | **fail** | pass |
+| C4 | `compiled: replacing or modifying exported values does not change behavior` | B, REPLACE, B, D, E, LIMIT_UP, BIG | **fail** (replaced Set is read) | pass |
+| C5 | `compiled: mutating a detached inventory copy does not change recognition` | DETACHED, B, D, E | pass | pass |
+| C6 | `compiled: repeated lexing of identical input gives identical results` | B×3, D×3, E×2 | pass | pass |
+| C7 | `compiled: interleaved lexing of unrelated inputs gives each its own result` | B D G E F B BIG D E | pass | pass |
+| C8 | `compiled: lexing after a failed call is unaffected` | F, B, `lexNative(null)` throws, D, G, E, BIG, B | pass | pass |
+| C9 | `compiled: mutation attempts before and after the first call` | ALL, B, D, E; and in a second process B, D, E, ALL, B, D, E | **fail** | pass |
+| C10 | `compiled: multiple consumers of one loaded module` | two `require` results (asserted identical): a lexes B, b mutates ALL, a lexes B, b lexes D, a lexes E, a mutates ALL, b lexes B | **fail** | pass |
+| C11 | `compiled: every reserved word and representative ordinary identifiers after all mutation attempts` | W, ALL, DETACHED, W | **fail** | pass |
+| T1 | `TypeScript import: mutation attempts through RESERVED_WORDS do not change recognition` | `jest.isolateModules` instance of the TS source: B, ALL, then B, D, E, W | **fail** | pass |
+| T2 | `RESERVED_WORDS is a frozen array of the 94 words (implementation-specific)` | `Array.isArray`, `Object.isFrozen`, equals the 94 words in order | **fail** (a Set) | pass |
+| P1 | `lone CR gives L2, contrasted with CRLF and with an unterminated string` | see R1.5 | pass | pass |
+| P2 | `missing separator gives L7 at the first missing separator, before errors inside the glued token` | see R1.5 | pass | pass |
+| P3 | `header whitespace: only space and tab separate; NBSP belongs to the word (V2/V4) or breaks the line shape (V1/V3)` | see R1.5 | pass | pass |
+| P4 | `raw inclusive spans: comment character, missing header line, incomplete escape, supplementary character, EOF, E1` | see R1.6 | pass | pass |
+
+C1–C11 compile the package with the real `tsconfig.build.json` into a new temporary directory in `beforeAll` (so a stale `dist/` can never make them pass, and a fresh clone needs no prior build); a build failure throws `BUILD FAILED` and fails every C test, which the fault runner treats as "not caught". P1–P4 pin behavior that exists today; they are not expected to fail before the repair.
+
+Predicted package totals after repair: **46 suites, 2,017 tests** (2,000 + 17), all passing; lexer suite 78/78. Predicted behavior snapshot after repair: identical, 161,700 inputs, same SHA-256 (the snapshot prints lex results only, and no recognized word or limit changes).
+
+### R1.4 Fault plan (intended failing tests fixed now)
+
+Each fault edits the repaired `lexer.ts` alone, must pass `tsc --noEmit -p tsconfig.json` (it compiles), must leave the lexer suite running all 78 tests with no suite error and no `BUILD FAILED`, and must make every intended test fail; the file is then restored and checked byte-identical (`git diff --quiet` on the committed file). The exact edit strings are written against the repaired text and recorded in the runner (appendix R1.B, added with the submission); they must implement the descriptions below. The repaired names are `WORDS` (frozen array), `RESERVED` (private Set), `LIMIT` (private constant).
+
+| Fault | Edit | Intended failing tests |
+|---|---|---|
+| FB1 | original live exported Set restored: `export const RESERVED_WORDS: ReadonlySet<string> = new Set(WORDS)` and lookup `RESERVED_WORDS.has(t)` | C1, C2, C3, C4, C9, C10, C11, T1, T2 |
+| FB2 | `Object.freeze` only on the live exported Set (`Object.freeze(new Set(WORDS))`), lookup through it | C1, C2, C3, C4, C9, C10, C11, T1, T2 |
+| FB3 | deletion allowed: the private Set is exported with `add` and `clear` overridden to throw, `delete` working | C1, C9, C10, C11, T1, T2 |
+| FB4 | addition allowed: the private Set is exported with `delete` and `clear` overridden to throw, `add` working | C2, C9, C10, C11, T1, T2 |
+| FB5 | mutable lookup state shared through the exported inventory: `export const RESERVED_WORDS: string[] = [...WORDS]` (not frozen), lookup `RESERVED_WORDS.includes(t)` | C1, C2, C3, C4, C9, C10, C11, T1, T2 |
+| FB6 | classification changes after a prior call: a module-level call counter; from the second call on `policy` lexes as NAME | C6, C7, C8 |
+| FB7 | lookup reads the exported (frozen) binding: `RESERVED_WORDS.includes(t)` | C4, C9, C10, C11, T1 |
+| FB8 | size limit read through the export: `source.length > MAX_SOURCE_BYTES` | C4, C9, C10, C11, T1 |
+
+The 14 original faults FA1–FA13 are rerun with the same intended lists. Two anchors move because the code they edit is renamed by this repair, with the same edit meaning: FA4 `RESERVED_WORDS.has(v)` → `RESERVED.has(v)`; FA6 `source.length > MAX_SOURCE_BYTES` → `source.length > LIMIT` (`>=`). The runner's expected test count changes from 61 to 78.
+
+### R1.5 Precedence contrasts (pinned; AV-A2a provisions)
+
+| Point | AV-A2a provision | Pinned inputs (line 3 after `HEAD` unless stated) → observed raw result |
+|---|---|---|
+| Lone CR → L2 | § 3 "A lone CR is rejected (L2, L11)"; § 5.2 L2 "CR only as part of CRLF"; § 5.6 "A line ends at LF or CRLF"; grammar `WHITESPACE ::= ( #x20 \| #x9 \| #xA \| #xD#xA )+` | `x␍y` → L2 3:2; `x␍␊y` → NAME x 3:1, NAME y 4:1; `"ab␍` → L2 3:4 (not L6); `"ab␍c"` → L2 3:4; `"ab␍␊` → L6 3:1–3:3; `# c␍` → L2 3:4; header `language ppl-1␍capabilities ppl-core-v0` → V1 1:1–1:39 (the V phase is read first, § 4) |
+| Missing separator → L7 at the first one | § 5.2 "The first violation, scanning left to right, is reported"; L7 "Two tokens that are neither punctuation need whitespace or a comment between them. A comment needs whitespace or a line start before its `#`" | `label"x"y` → L7 3:6 (not 3:9); `label"\q"` → L7 3:6 vs `label "\q"` → L4 3:8–3:9; `label"abc` → L7 3:6 vs `label "abc` → L6 3:7–3:10; `a"x"$` → L7 3:2 (not L1 3:5); `x$"y"` → L1 3:2 (the invalid character comes first); `a#b` → L7 3:2 |
+| Header whitespace, V1 vs V2 | § 4 V1 "`language`, then spaces or tabs, then a version word (no whitespace), then optional spaces or tabs"; V2 "The version word is `ppl-1`"; V3/V4 likewise; whitespace is § 5.1 / grammar WHITESPACE (space, tab, LF, CRLF), which excludes U+00A0 | `language ppl-1⍽` → V2 1:10–1:15 (word `ppl-1⍽`); `language ⍽ppl-1` → V2 1:10–1:15; `language⍽ppl-1` → V1 1:1–1:14 (no space or tab after `language`); `language ppl-1 ⍽` → V1 1:1–1:16 (a second word); `language ppl-1 x` → V1 1:1–1:16; `capabilities ppl-core-v0⍽` → V4 2:14–2:25; `capabilities⍽ppl-core-v0` → V3 2:1–2:24; tabs around the word → clean. (⍽ = U+00A0) |
+
+All three are rejections either way; no accepted text depends on them. The original § 3 readings 1–3 already state these; R1.5 pins them as tests. No semantic decision is needed and none is raised.
+
+### R1.6 Raw lexer representation (pinned; for AV-A2b)
+
+The raw representation is unchanged by this repair: `span = { file, start: {line, column}, end: {line, column} }`, lines and columns from 1 in Unicode scalar values, **both ends inclusive**, no point flag. `start = end` therefore means either "this one character" or "this position, where no character is"; the code tells which.
+
+| Case | Input | Raw diagnostic | What start = end denotes |
+|---|---|---|---|
+| Invalid character inside a comment | `HEAD` + `# ` U+200B | L3 3:3–3:3 | the one character (U+200B) |
+| Same after a supplementary character | `HEAD` + `# 😀` U+200B | L3 3:4–3:4 | the one character; 😀 is one column |
+| Missing header line | `language ppl-1` (no LF) | V3 2:1–2:1 | a position: line 2 does not exist |
+| Empty header line | `language ppl-1` LF | V3 2:1–2:1 | a position: line 2 exists and is empty |
+| Empty file | (0 bytes) | V1 1:1–1:1 | a position |
+| Incomplete escape at EOF | `"\` / `"\u` / `"\u{12` / `"\u{12"` | L4 3:2–3:2 / L5 3:2–3:3 / L5 3:2–3:6 / L5 3:2–3:7 | characters from the backslash to the last one present (or the first that cannot continue) |
+| Supplementary character | `"😀" x` / `😀` | STRING 3:1–3:3, NAME x 3:5 / L1 3:1–3:1 | one column per scalar value |
+| Unexpected EOF | `"abc` / `"` / header only, no final LF | L6 3:1–3:4 / L6 3:1–3:1 / 4 tokens, no diagnostic | characters; there is no end-of-input token |
+| Invalid bytes | `HEAD` + E2 82 / `HEAD` + `ab` FF | E2 3:1–3:1 / E2 3:3–3:3 | a position where the first invalid sequence starts; no decoded character exists |
+| E1 oversized source | 131,073 bytes | E1 1:1–1:1 | file level; nothing is decoded |
+
+**Raw versus public.** These are raw inclusive spans. A public representation that converts by "end column + 1" would highlight a non-existent character for V1/V3 on an empty or absent line, E2 and E1. AV-A2b owns the public diagnostic and point representation (review of AV-A2b at `c6298cdc`, F1); this repair adds no point flag and changes no span. **Integration requirement for AV-A2b:** map raw spans by code: E1 → file-level; E2 → zero-width point at the given position; V1/V3 with start = end at column 1 on an empty or absent line → zero-width point; every other code → the inclusive character range as given (for L7 the one character that lacks its separator).
+
+### Appendix R1.A: behavior snapshot (`snapshot.cjs`)
+
+Run: `node snapshot.cjs libs/pathway-language docs/superpowers/records/pathway-language/authoring-validation/artifacts/AV-A2a/examples <out.txt>` after `npm run build`.
+
+```js av-b1a-r1-snapshot.cjs
+// Behavior snapshot of the compiled lexer over the nine AV-A2a examples and derived inputs.
+// usage: node snapshot.cjs <package dir> <examples dir> <out.txt>
+const fs = require('fs'), path = require('path'), crypto = require('crypto');
+const { lexNative } = require(path.resolve(process.argv[2], 'dist/native/lexer.js'));
+const ex = process.argv[3];
+const INS = ['"', '\\', '\r', '#', '\xff', '\t', '0', '\u00a0', '\\u{D800}', '\\q', '\u200b', '\u{1F600}', ' '].map((s) =>
+  s === '\xff' ? Buffer.from([0xff]) : Buffer.from(s, 'utf8'));
+const H = crypto.createHash('sha256'); const lines = []; const tally = {}; let n = 0;
+for (const f of fs.readdirSync(ex).filter((f) => f.endsWith('.ppl')).sort()) {
+  const b = fs.readFileSync(path.join(ex, f));
+  const rec = (op, k, x, v) => { const r = lexNative(v, f); const j = JSON.stringify(r); H.update(j); n++; const c = r.diagnostics.length ? r.diagnostics[0].code : 'none'; tally[c] = (tally[c] || 0) + 1; lines.push(`${f} ${op} ${k} ${x} ${c} ${crypto.createHash('sha256').update(j).digest('hex').slice(0, 16)}`); };
+  rec('full', 0, 0, b);
+  for (let k = 0; k <= b.length; k++) rec('prefix', k, 0, b.subarray(0, k));
+  const ls = b.toString('latin1').split('\n');
+  for (let k = 0; k < ls.length; k++) { const s = ls.slice(); s.splice(k, 1); rec('delline', k, 0, Buffer.from(s.join('\n'), 'latin1')); }
+  for (let k = 0; k < b.length; k += 3) INS.forEach((ins, x) => rec('ins', k, x, Buffer.concat([b.subarray(0, k), ins, b.subarray(k)])));
+}
+fs.writeFileSync(process.argv[4], lines.join('\n') + '\n');
+console.log('inputs', n, 'sha256 of all results', H.digest('hex'));
+console.log(JSON.stringify(tally));
+```
