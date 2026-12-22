@@ -3725,6 +3725,14 @@ def repair8_units():
         got = [(p, L[p]["raw"][1], L[p]["raw"][2]) for p in PARTS]
         ok = got == R8_TABLE and L["K1b.7a"]["digest"] == R8_DIGEST_7A
         return ok, "" if ok else f"ledger {got} digest {L['K1b.7a']['digest'][:12]}"
+    R = os.path.join(PACK, "artifacts", "K1", "records")
+    if any(not os.path.exists(os.path.join(R, n)) or read(R, n).strip() == "{}" for n in
+           ("UTI_Pregnancy_Care_Pathway.json", "GERD-Pregnancy-Care-Pathway.json")):
+        # same test as partial_controls: a generated fixture pack (--lifecycle) holds stub or no accepted records and
+        # its own ledger, so C01/C02 describe the real pack only
+        U.append(("C01/C02 skipped in a generated fixture pack (stub or absent records); run in the real pack",
+                  lambda: (True, "fixture")))
+        return U
     U.append(("C01 real ledger is the approved allocation; K1b.7a digest cell unchanged", real_table))
     U.append(("C02 --digest K1b.7a on the real pack is unchanged", lambda: (
         lambda g: (g == R8_DIGEST_7A, g))(digest_value(PACK, "K1b.7a"))))
