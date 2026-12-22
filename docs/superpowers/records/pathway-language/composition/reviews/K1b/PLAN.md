@@ -261,3 +261,32 @@ Amend only the remaining allocations and their consumers, including the earlier-
 Under K1b README §6 rule 11 no batch is active or ready. K1b.7b remains changes-requested with the earlier blocker evidence intact. K1b.7a remains provisionally accepted, K1b.7 subdivided, and later parts and K1b.8 queued. No extraction or PLAN implementation in this review.
 
 **Verdict — reopened** Reason: approved D-K1b-4 items 6–7 require new block allocations and compatible planning checks before K1b.7b resumes.
+
+## 2026-12-22 — Independent re-review of PLAN repair 8
+
+Reviewed b4a0f3228d133176f2907bd66464e220702bf389 against 0f014d475afd0361b4bf4afc96f6db0a3db0a249. Claim 0e7f4f08, frozen expectations 4aac8c3f unchanged. Candidate 2 ad2f9ae9 is the reviewed checker. The final commit adds evidence and moves PLAN to review. The 23 paths are in scope. The four allocations match D-K1b-4, the line ranges and earlier evidence are unchanged, and no batch was promoted. No objection to preserving the existing gap and group-continuity rules.
+
+### F1 — blocking — Wrong prefix accepted on the upper endpoint
+
+K1b/check-batches.py id_block (217) and parts_checks (723), repair8/EXPECTATIONS.md §C and N12. In a disposable checkout replace HDP-R230–HDP-R599 with HDP-R230–XYZ-R599 in both K1b/TRACKER.md and K1b/prompts/K1b.7b.md. Running python3 -I K1b/check-batches.py gives zero errors. The prompt alone catches a one-sided edit, and C01 catches deviation from today's table, but neither validates the stated grammar. The parser discards both prefixes and the parts check tests only the beginning of the range. Require both endpoints to use the inventory prefix and report a parts error. Test wrong left, wrong right and both wrong with matching prompt metadata, and keep both allowed separators and the R999/R1000 transition.
+
+### F2 — blocking — PLAN can add evidence to an unfinished part
+
+K1b/check-batches.py scope_errors (1287–1296), README §6.1 and D-K1b-4 item 6. Independently of F1, on a clean disposable copy of the submission replace just the final dash in the K1b.7b ledger row with 64 ASCII zeros and commit that one edit locally. From composition run:
+
+    python3 -I K1b/check-batches.py --scope PLAN 0f014d47 HEAD
+    python3 -I K1b/check-batches.py
+    python3 -I K1b/check-batches.py --self-test 'C01 real'
+    python3 -I K1b/check-batches.py --self-test 'C02 --digest'
+
+All pass. K1b.7b is changes-requested so the queued/ready guard does not apply. The planning scope test looks only for an existing digest at the base. A PLAN allocation edit must preserve the digest cell even when previously empty. Reject the unauthorized change in --scope PLAN, both alone and combined with an allocation edit. Keep authorized extraction digest writes and the first creation of the subdivision table working. No false digest exists in the actual submission.
+
+### Verification
+
+Python 3.10.5. Batch check, real dispatch, PLAN scope, 679 controls, pack check and self-test, 450 protected files and diff checks passed. Compatibility matches the saved baseline except for the expected transition from active claim to review. The K1b.7a digest remains db3a7cae61552c7985c3bc1989be86fa24b9d6aff673d1f18c76c13814a57f0e. Disposable acceptance simulation passed 21/21 and selected repair K1b.7b. Independently rebuilt all 27 lifecycle states and verified ordinary checks, exact dispatch and the candidate 2 C01/C02 fixture branch in each. Stopped the longer nested rerun after five completed states. Full nested runs across all states are executor evidence.
+
+Faults reproduced 40/40 on Python 3.12.11. Python 3.10.5 detected 38/40 because it lacks the integer conversion digit cap exercised by F11 in both modes. This is a runtime limitation of that fault probe. No methodology change or new owner decision required.
+
+K1b.7a stays provisionally accepted. K1b.7b remains changes-requested until PLAN is accepted. Preserve the approved allocations, r3 lock, predictions, and all extraction evidence.
+
+**Verdict — changes-requested**
