@@ -1,7 +1,7 @@
 # AV-A2b — Lowering, source-map and diagnostic specification
 
 Executor: Claude Opus 5.5 execution session, 2026-12-21, worktree features/feat-ppl-av-a1 (not the reviewer)
-Status: in-review
+Status: in-review (Repair 1 submitted 2026-12-22 for review c6298cdc; see [Repair 1](#repair-1-2026-12-22))
 Branch: feat/ppl-authoring-validation-workstream
 Base commit: e5627e689b7c7fbca57fece2d603156027d18954
 Claim commit: cf76f4acedc5f3e3c084b1ac5046265c22b097e4
@@ -156,6 +156,8 @@ Notation: `⟦x⟧` is the lowering of `x`; `‹N›` the value of NAME token `N
 
 ### 5.2 Positions (confirms AV-A2a §5.6)
 
+> **Repair 1 (2026-12-22, review c6298cdc F1).** P1–P6 stand for **tokens and authored-construct spans**. For **diagnostics**, P4's "never on whitespace or a comment", P7 and P8 are superseded by [Repair 1 § R1.2–R1.4](#repair-1-2026-12-22): a diagnostic location is a character span, a point (insertion, end of file or invalid bytes) or file-level, told apart by an explicit `kind`, never by start = end. The UTF-16 conversion below is replaced by R1.4 (offset-based, lone CR as editors see it). The text below is kept as submitted.
+
 | Rule | Statement |
 |---|---|
 | P1 | The file is decoded from UTF-8 (E2). One leading U+FEFF is removed before positions are counted; it occupies no line and no column. |
@@ -261,6 +263,8 @@ Position variants (all observed as predicted): a BOM changes no span (W1, W1b); 
 No native code collides with a compiler code (prefix `PPL-`, hyphenated), and no compiler code is added or renamed (prompt exclusion). Native and compiler diagnostics never appear in one result: the compiler runs only after every native phase passes.
 
 ### 6.2 Native diagnostics
+
+> **Repair 1 (2026-12-22).** The native record carries `location` (R1.3) in place of `span`; the "Spans:" sentence below is superseded by the code-by-code table of R1.3. Compiler diagnostics keep `span` (always a character span, from the source map).
 
 Per AV-A2a §6.1, acceptance is decided by the **first failing phase**, and only its **first** diagnostic (scan order, L8 after tokenizing) is normative. Implementations may report more from the same phase; those are labelled non-normative and are not compared (B4, B1 conformance). Spans: token spans for L and V; the blamed token's span (or the end-of-file point, P7) for G; the offending construct (the 17th `all(`, the second value-set NAME, the repeated line number) for N; P8 for E.
 
@@ -999,5 +1003,508 @@ for f in F['faults']:
     ok_all &= ok
     print(f'{"PASS" if ok else "FAIL"} {f["id"]} ({f["edit"]}): failing {got}{"" if not errors else " ERRORS " + errors[:300]}')
 print('faults: ' + ('all as predicted' if ok_all else 'NOT as predicted'))
+sys.exit(0 if ok_all else 1)
+```
+
+## Repair 1 (2026-12-22)
+
+Review: `c6298cdc` ([reviews/AV-A2b.md](../reviews/AV-A2b.md)), F1 blocking: diagnostic spans undefined for errors without tokens. Reviewed submission `6c3294dd`.
+
+| | SHA |
+|---|---|
+| Pre-claim (claim base, clean worktree, equal to the remote head) | `c6298cdcc375ed0f89cce85ab3a5668227cd8b32` |
+| Claim | `63f6225c6eb3b599c09600dd13f1dc9b18758810` |
+| Expectations (locations, contexts, OLD list, fault predictions) | `5834edb374c2081035629fc00e7607894346d941` (pushed with merge `925eb49e`, which brought in AV-A4's concurrent claim) |
+| Submission | the commit that carries this section |
+| AV-B1a lexer read (read-only, never edited) | `58e36610a2709e104740e7b289a9b0afde6fb727`: `lexer.ts` sha256 `997732ee…3748`, `span.ts` sha256 `75699a68…1573` (full values in the expectations file) |
+
+Only F1 is repaired. Everything else in this artifact (lowering table, source map, identity projections, normal and preview, authoring holes, the R-SEM-5 fallback, the equivalence contract, D-AV-01) is unchanged, and the original verifiers were rerun unchanged (R1.8).
+
+### R1.0 Reproduction (before any change)
+
+The AV-B1a `lexer.ts` and `span.ts` at `58e36610` were copied out of git objects and compiled with the worktree's `tsc` 5.9.3 into a scratch folder (Node v20.20.0); nothing in AV-B1a's worktree or branch was used or changed.
+
+| Input | Actual `lexNative` diagnostic | Submitted rule applied | Problem |
+|---|---|---|---|
+| `language ppl-1` LF `capabilities ppl-core-v0` LF `#` space U+200B | `L3` start 3:3, end 3:3, no other field | §6.2 "token spans for L"; P4 "never on a comment" | there is no token; the one valid location (the U+200B, inside a comment) is forbidden by P4 |
+| `language ppl-1` LF | `V3` start 2:1, end 2:1 | §6.2 token span; P7 EOF is "the only zero-width form" | no token, and line 2 is empty: the +1 exclusive conversion gives (1,0)–(1,1), a character that does not exist |
+| 131,073 spaces | `E1` start 1:1, end 1:1 | P8 `point: true` | the raw `Span` has no `point` field; converted with +1 it highlights the first space as if it were the error |
+
+Same raw shape (start = end) for one real character (first row) and for two locations with no character: the representation cannot be told apart from the raw span alone. Reproduced after the repair: R1.7 rows C01–C03, and `RAW C01`–`RAW C03` against the same compiled lexer.
+
+### R1.1 Rules before and after
+
+| Topic | Submitted (§5.2, §6.2) | Repair 1 |
+|---|---|---|
+| Scope of P4 (first to last character, never on whitespace or a comment) | every span | tokens and authored-construct spans only (R1.2) |
+| Diagnostic location | a token span, the EOF point or P8 | one of three kinds, by an explicit `kind` (R1.3) |
+| Zero-width | EOF only, `point: true` | `point` with `reason` `insertion`, `eof` or `invalid-bytes` |
+| File-level | E1 as a point at 1:1 | `kind: "file"`, no position |
+| E2 | "one column wide" at the first invalid byte | zero-width point before the first invalid byte, `invalid-bytes` |
+| Missing or empty header line | token span (none exists) | point: `eof` at the end of the file, `insertion` before later lines |
+| Raw lexer span → native | not stated | code-by-code table, using the decoded document (R1.3) |
+| Editor range | inclusive end + 1 in UTF-16 per line | offset-based, editor line breaks (LF, CRLF, lone CR), UTF-16, exclusive end; points and file-level stay zero-width (R1.4) |
+
+### R1.2 Coordinates
+
+- **Document.** The bytes decode as UTF-8 (E2). One leading U+FEFF is dropped and occupies no position. For a file failing E2 the document is the **valid prefix**: every byte before the first invalid sequence.
+- **Origin and units.** Lines from 1; columns from 1, counted in Unicode scalar values from the line start (tab = 1, a supplementary character = 1). A native line ends at LF; the CR of CRLF belongs to no line and no column; any other CR (a lone CR) is a character of its line (AV-A2a §5.6, P2).
+- **Character position** `l:c`: an existing scalar, `1 ≤ c ≤ length(line l)`. **Boundary position**: `1 ≤ c ≤ length(line l) + 1` on an existing line; it names the gap before character `c` (or after the last character).
+- **End of file** `EOF = (number of lines, length(last line) + 1)`, where the number of lines is the number of LFs + 1. A file ending in LF has an empty last line, so `language ppl-1` LF has EOF 2:1, and `language ppl-1` (no LF) has EOF 1:15.
+- **Which rule applies where.**
+
+| Located thing | Form | Rule |
+|---|---|---|
+| Token (B1a `Token.span`) | character span, inclusive | first to last character of the token; never empty (§5.2 P4–P6, unchanged) |
+| Authored construct (source-map entry, compiler diagnostic span, §5.7 fallback) | character span, inclusive | first character of its first token to last character of its last token; never starts or ends on whitespace or a comment (§5.2 P4–P5, §5.4, unchanged) |
+| Native diagnostic | `Location` (R1.3) | may be inside a comment, a string, whitespace or a malformed token; may be a point or file-level |
+
+### R1.3 Native diagnostic locations
+
+```text
+Location =
+  { kind: "chars", file, start: {line, column}, end: {line, column} }  // inclusive; start and end are existing characters, start ≤ end
+| { kind: "point", file, at: {line, column}, reason: "insertion" | "eof" | "invalid-bytes" }  // a boundary position; covers nothing
+| { kind: "file",  file }                                                // the whole file; no position
+```
+
+The five forms the review asks to distinguish:
+
+| Form | Representation | Example |
+|---|---|---|
+| One actual character | `chars`, start = end, and that position is a character | C01 (U+200B), C06 (`x`), C12 (a lone CR) |
+| Several characters | `chars`, start < end | C08 (`capabilities`), C20 (`"a😀`) |
+| Zero-width insertion point | `point`, `reason: "insertion"`, never at EOF | C07 (empty line 2 before more lines) |
+| End-of-file point | `point`, `reason: "eof"`, `at` = EOF | C02, C04, C05, G1, G2 |
+| No valid decoded character | `point`, `reason: "invalid-bytes"`, `at` = EOF of the valid prefix | C25–C28 |
+| File-level | `file` | C03 (E1) |
+
+`kind` is always present and decides the form. Start = end alone never does: C05 (empty file) and C06 (`x`) have the identical raw span 1:1–1:1 and different native kinds.
+
+**Raw lexer report → native location.** The input is the AV-B1a `LexDiagnostic` (`code`, inclusive `span`, no point flag) plus the decoded document. The raw span is copied unchanged wherever it covers characters; nothing is re-lexed.
+
+| Raw code | Native location |
+|---|---|
+| `E1` | `{kind: "file"}`. The raw 1:1 is not a position: nothing is decoded. |
+| `E2` | `point` at the raw start, `invalid-bytes`. The raw start is the boundary after the last valid character (B1a counts lines by LF and scalar columns over the valid prefix, BOM excluded), i.e. EOF of the valid prefix. No character is highlighted; the invalid bytes have no column. |
+| `V1`, `V3` | if line `raw.start.line` exists and is non-empty: `chars`, the raw span (the whole line, terminator excluded). Otherwise a point: at the raw start if the line exists (it is then empty and the raw start is its column 1), at EOF if it does not exist (raw line 2 when line 1 has no LF, C04); reason `eof` if that position is EOF, else `insertion`. |
+| `V2`, `V4` | `chars`, the raw span (the version or profile word). |
+| `L1`, `L2`, `L3`, `L7` | `chars`, the raw span: the one character (L2: the CR; L7: the first character of the token or `#` that lacks its separator). It may lie in a comment (C01, C14, C22), a string (C15) or where whitespace belongs (C11–C13). |
+| `L4`, `L5`, `L6` | `chars`, the raw span: the characters of the malformed escape or the unclosed string, ending at the last character that exists (C17: a backslash at end of file; C18: line end). |
+| `L8`, `L9` | `chars`, the token. |
+| `PPL-G` (B1c) | `chars`, the blamed token; at end of input, `point` at EOF, `eof` (G1, G2). |
+| `PPL-N1`…`N3` | `chars`, the offending construct (§6.2). |
+
+Native diagnostic record (§6.1 amended): `{source: "native", code, phase, rule, production?, location, message}`. Compared fields: `code`, `rule`, `production`, `location` (all of it, including `kind` and `reason`).
+
+**Presentation order (§6.4 amended):** file-level first; otherwise by the location's position (`start` or `at`), a point before a character span at the same position, then compiler order. Only the first native diagnostic is normative (§6.2), so this matters only for non-normative extras and for mixing with compiler diagnostics in a printer.
+
+**Unchanged:** compiler diagnostics keep `span` (a construct span, always characters) and `mapped`; the unmapped fallback still reports the **enclosing declaration-level block** with `nearestMappedAncestor` carried separately (§5.7, R-SEM-5; AV-B3 must keep the distinction).
+
+### R1.4 Editor conversion
+
+Target: LSP `Range` (0-based line, UTF-16 `character`, exclusive end). Monaco: add 1 to every line and column of the LSP range.
+
+1. Convert a native position to an absolute scalar offset in the document: `offset(l:c) = start(l) + c − 1`, where `start(l)` is the scalar index after the `(l−1)`-th LF.
+2. Convert an offset to an editor position by walking the document with the **editor's** line breaks: LF, CRLF (one break) and a lone CR all end a line; every other scalar adds 1 UTF-16 unit, or 2 above U+FFFF.
+3. `chars`: start = editor(offset(start)); end = editor(offset(end) + 1). `point`: start = end = editor(offset(at)). `file`: (0,0)–(0,0) with `fileLevel: true`, which a printer shows as a file banner, not as a highlight.
+
+Consequences: a range never covers anything the native location does not (`X` checks compare the UTF-16 text inside the editor range with the native characters); a point never widens; an EOF point is always a valid editor position (C02: (1,0) on the empty last line; C04: (0,14) at the end of line 1); a supplementary character is 2 units wide and shifts what follows (C13, C14, C15, C20, C26); a lone CR is a native character but an editor line break, so the L2 range runs from the end of one editor line to the start of the next and covers exactly the CR (C12), and a position after a lone CR is on the next editor line (C27). The submitted rule `inclusive end + 1` per line fails exactly in those last cases and on every point (`OLD` check).
+
+**Malformed encoding.** Editors show invalid bytes in their own way (typically U+FFFD per byte or per sequence). The E2 point is before the first invalid byte, where every editor's text still equals the valid prefix, so the position is the same in every editor; nothing after it is addressed. The byte offset of the first invalid sequence is derivable from the bytes and is not part of the location.
+
+### R1.5 The twelve situations of the repair prompt
+
+| # | Situation | Rule | Cases |
+|---|---|---|---|
+| 1 | Valid token and expression spans | character spans, §5.2 P4–P6 and §5.4 (unchanged) | 90 source-map entries (§5.8), G3 |
+| 2 | Invalid character inside a comment | `chars`, one character in the comment | C01, C14, C22 |
+| 3 | Invalid character inside whitespace | `chars`, the character where whitespace belongs (L1), or the lone CR (L2) | C11, C12, C13 |
+| 4 | Malformed token that never becomes a token | `chars` over its existing characters, quote first | C17, C18, C20 |
+| 5 | Invalid and incomplete escapes | `chars` from the backslash, ending at the last existing character | C16–C19 |
+| 6 | Missing and empty header lines | `chars` for a non-empty wrong line; `point` (`eof` / `insertion`) for an empty or absent one | C02, C04, C05, C06, C07, C08 |
+| 7 | Missing separator, missing required syntax | L7 `chars` at the first character lacking separation; parser: blamed token or EOF point | C21, C22, G1–G3 |
+| 8 | Unexpected EOF | `point` at EOF, `eof` | G1, G2 (and C02, C04, C05) |
+| 9 | Encoding errors, invalid bytes | `point`, `invalid-bytes` | C25–C28 |
+| 10 | File-level errors, E1 | `file` | C03 |
+| 11 | Supplementary characters | one column natively, two UTF-16 units in editors | C13, C14, C15, C20, C26 |
+| 12 | Line and file boundaries | EOF with and without final LF, first byte, last byte, after a lone CR, BOM | C02, C04, C05, C17, C20, C26, C27, C28, G1, G2 |
+
+### R1.6 Integration with AV-B1a and downstream owners
+
+AV-B1a is not changed. Its §3 convention ("◆ point" for E1, E2, empty or absent header lines and L7) is a raw inclusive span with start = end; this repair says what each means natively. All 28 raw spans of R1.7 were predicted from `lexer.ts` and observed exactly (`RAW`, 31/31 including three no-diagnostic parser cases).
+
+| Topic | Expected behaviour (confirmed on the lexer at `58e36610`) |
+|---|---|
+| Lone CR and L2 | not a line end natively: no line increment; L2 is a one-character `chars` span on the CR (C12); in an editor it is the line break (R1.4). A lone CR in line 1 makes that line fail V1 with a span that includes the CR; E2 after a lone CR counts the CR as a column (C27). |
+| First missing separator, L7 | one character, the first character of the token or `#` after the previous token without whitespace (C21, C22). B1a's "point" there is a character, not a zero-width point. |
+| Non-ASCII header whitespace (NBSP) | header whitespace is space and tab only. NBSP between keyword and version: the keyword is not followed by whitespace, V1 on the whole line (C09). NBSP after the version: part of the word, V2 on the word (C10). |
+| Missing header lines, file-level | empty or absent line → point (C02, C04, C05, C07); E1 → file (C03). |
+
+Requirements on later slices (they cannot be met by the raw lexer report alone; none needs a B1a change):
+
+| ID | Requirement | Owner |
+|---|---|---|
+| IR1 | Build native locations by the R1.3 table, with the decoded document at hand: V1/V3 need the line's length to choose `chars` or `point` (C05 and C06 have identical raw spans). Never infer the kind from start = end. | AV-B3 (combines lexical, parse and compiler diagnostics) |
+| IR2 | A raw V3 on a line the file does not have (line 1 without LF) becomes the EOF point (C04). This is the one place the native position differs from the raw one. | AV-B3 |
+| IR3 | The parser reports end of input as such (not a made-up token span), so it maps to the `eof` point. | AV-B1c |
+| IR4 | Editor ranges by R1.4 (editor line breaks, UTF-16, zero-width points, `fileLevel`). | AV-B3 printer, AV-B10 and the UI slices that show diagnostics |
+| IR5 | Re-run `RAW` against the AV-B1a head that is finally accepted (B1a Repair 1 is in progress on its branch; its prompt does not change spans). | AV-B1a re-review or AV-B3 |
+
+No new decision is needed: the location model is this slice's own required work 3 (diagnostic model), and it changes no accepted or rejected text, no rule code and no raw lexer behaviour. D-AV-01 stays `proposed`; D-AV-02 is untouched.
+
+### R1.7 Raw, native and editor locations
+
+All 31 cases are in [`AV-A2b/expectations-r1-locations.json`](AV-A2b/expectations-r1-locations.json) with exact bytes; `H` = `language ppl-1` LF `capabilities ppl-core-v0` LF. Raw spans of C01–C28 are AV-B1a's output; G1–G3 are what the parser (AV-B1c) is required to report (the lexer gives no diagnostic for them, checked). Context = where the location starts (`none`: no character there).
+
+| Case | Situation | Raw (B1a) | Native location | Editor (LSP, 0-based, UTF-16, end exclusive) | Context |
+|---|---|---|---|---|---|
+| C01 | reviewer example: literal U+200B in a comment (L3) | L3 3:3–3:3 | chars 3:3–3:3 | (2,2)–(2,3) | comment |
+| C02 | reviewer example: only the language line and LF (V3, line 2 empty and last) | V3 2:1–2:1 | point 2:1 (eof) | (1,0)–(1,0) | none |
+| C03 | reviewer example: 131073 bytes (E1) | E1 1:1–1:1 | file | (0,0)–(0,0) fileLevel | none |
+| C04 | language line without LF: raw names line 2, which does not exist (V3) | V3 2:1–2:1 | point 1:15 (eof) | (0,14)–(0,14) | none |
+| C05 | empty file (V1) | V1 1:1–1:1 | point 1:1 (eof) | (0,0)–(0,0) | none |
+| C06 | line 1 is one character: same raw span as C05, one actual character (V1) | V1 1:1–1:1 | chars 1:1–1:1 | (0,0)–(0,1) | token |
+| C07 | line 2 empty, more lines follow (V3 insertion point) | V3 2:1–2:1 | point 2:1 (insertion) | (1,0)–(1,0) | none |
+| C08 | line 2 is the keyword alone (V3, whole line) | V3 2:1–2:12 | chars 2:1–2:12 | (1,0)–(1,12) | token |
+| C09 | NBSP between keyword and version (V1, whole line) | V1 1:1–1:14 | chars 1:1–1:14 | (0,0)–(0,14) | token |
+| C10 | NBSP after the version is part of the word (V2) | V2 1:10–1:15 | chars 1:10–1:15 | (0,9)–(0,15) | token |
+| C11 | NBSP where whitespace belongs (L1) | L1 3:8–3:8 | chars 3:8–3:8 | (2,7)–(2,8) | between-tokens |
+| C12 | lone CR between tokens (L2); editors break the line there | L2 3:8–3:8 | chars 3:8–3:8 | (2,7)–(3,0) | between-tokens |
+| C13 | U+1F600 outside strings (L1), supplementary | L1 3:7–3:7 | chars 3:7–3:7 | (2,6)–(2,8) | between-tokens |
+| C14 | U+E0001 after U+1F600 in a comment (L3), both supplementary | L3 3:4–3:4 | chars 3:4–3:4 | (2,4)–(2,6) | comment |
+| C15 | U+200B after U+1F600 in a string (L3) | L3 3:9–3:9 | chars 3:9–3:9 | (2,9)–(2,10) | string |
+| C16 | unknown escape \q (L4) | L4 3:8–3:9 | chars 3:8–3:9 | (2,7)–(2,9) | string |
+| C17 | backslash as the last byte of the file (L4) | L4 3:8–3:8 | chars 3:8–3:8 | (2,7)–(2,8) | string |
+| C18 | incomplete \u{12 at line end (L5) | L5 3:8–3:12 | chars 3:8–3:12 | (2,7)–(2,12) | string |
+| C19 | \u{110000} above U+10FFFF (L5) | L5 3:8–3:17 | chars 3:8–3:17 | (2,7)–(2,17) | string |
+| C20 | string unclosed at end of file, ends with U+1F600 (L6) | L6 3:7–3:9 | chars 3:7–3:9 | (2,6)–(2,10) | string |
+| C21 | first missing separator: NAME glued to a STRING (L7) | L7 3:10–3:10 | chars 3:10–3:10 | (2,9)–(2,10) | token |
+| C22 | missing separator before # (L7) | L7 3:2–3:2 | chars 3:2–3:2 | (2,1)–(2,2) | comment |
+| C23 | 16-digit integer (L9) | L9 3:7–3:22 | chars 3:7–3:22 | (2,6)–(2,22) | token |
+| C24 | reserved word as a name (L8) | L8 3:11–3:16 | chars 3:11–3:16 | (2,10)–(2,16) | token |
+| C25 | byte FF after "label " (E2) | E2 3:7–3:7 | point 3:7 (invalid-bytes) | (2,6)–(2,6) | none |
+| C26 | BOM, U+1F600, then overlong C0 80 (E2) | E2 3:4–3:4 | point 3:4 (invalid-bytes) | (2,4)–(2,4) | none |
+| C27 | byte FF after a lone CR (E2); editors break the line at the CR | E2 1:16–1:16 | point 1:16 (invalid-bytes) | (1,0)–(1,0) | none |
+| C28 | byte FF as the first byte (E2) | E2 1:1–1:1 | point 1:1 (invalid-bytes) | (0,0)–(0,0) | none |
+| G1 | parser: EOF where `state` is required (B1c report, not the lexer) | parser: end of input | point 4:1 (eof) | (3,0)–(3,0) | none |
+| G2 | parser: EOF without final LF | parser: end of input | point 3:10 (eof) | (2,9)–(2,9) | none |
+| G3 | parser: blamed token where `state` is required | parser: blamed token 3:11–3:11 | chars 3:11–3:11 | (2,10)–(2,11) | token |
+
+**The reviewer's three examples, before and after.**
+
+| Example | Raw | Submitted rule → editor | Repair 1 native → editor |
+|---|---|---|---|
+| C01 header, `# ` U+200B | L3 3:3–3:3 | not allowed (P4: in a comment); +1 gives (2,2)–(2,3) | `chars` 3:3–3:3 → (2,2)–(2,3): the U+200B itself |
+| C02 `language ppl-1` LF | V3 2:1–2:1 | (1,0)–(1,1): a character on an empty line, **invented** | `point` 2:1 `eof` → (1,0)–(1,0) |
+| C03 131,073 bytes | E1 1:1–1:1 | (0,0)–(0,1): the first space, shown as if it were the error | `file` → (0,0)–(0,0) `fileLevel` |
+
+`OLD` (computed): the submitted conversion covers a non-existent character in C02, C04, C05, C07 and C25–C28, as predicted; Repair 1 covers none (`X` 31/31).
+
+### R1.8 Verification
+
+Run 2026-12-22 in the isolated worktree `features/feat-ppl-av-a1` (branch head merged with the concurrent AV-A4 claim), Node v20.20.0, Python 3.12.3, `libs/pathway-language/dist` as built for the original submission (nothing tracked changed). From the repository root:
+
+```bash
+D=docs/superpowers/records/pathway-language/authoring-validation/artifacts
+T=$(mktemp -d)
+python3 - "$D/AV-A2b.md" "$T" <<'PY'
+import re, sys
+s = open(sys.argv[1], encoding='utf-8').read()
+blocks = re.findall(r'^```\w+ a2b-r1-(\S+)\n(.*?)^```$', s, re.S | re.M)
+assert sorted(n for n, _ in blocks) == ['location-faults.py', 'locations.cjs'], blocks
+for name, body in blocks:
+    assert body.strip(), name
+    open(f'{sys.argv[2]}/{name}', 'w', encoding='utf-8').write(body)
+PY
+node "$T/locations.cjs" .                      # 94 checks (N, R, X per case, OLD)
+TMPDIR="$T" python3 "$T/location-faults.py" . "$T"      # control + LF1-LF9
+# with the AV-B1a lexer at 58e36610 (RAW checks; compiled outside this branch):
+L=$(mktemp -d); git show 58e36610:libs/pathway-language/src/native/lexer.ts > "$L/lexer.ts"
+git show 58e36610:libs/pathway-language/src/native/span.ts > "$L/span.ts"
+libs/pathway-language/node_modules/.bin/tsc --outDir "$L/out" --module commonjs --target es2022 --strict "$L/lexer.ts" "$L/span.ts"
+node "$T/locations.cjs" . "$L/out/lexer.js"    # 125 checks
+```
+
+The original commands of §10.4 were run unchanged (their extraction still finds exactly the three `av-a2b-` blocks; the Repair 1 blocks are named `a2b-r1-`).
+
+| Command | Result |
+|---|---|
+| `node locations.cjs .` | `locations: 94 passed, 0 failed` |
+| `node locations.cjs . lexer.js` (AV-B1a at `58e36610`) | `locations: 125 passed, 0 failed` (RAW 31/31) |
+| `python3 location-faults.py` (all) | control 94 checks passed; LF1–LF9 PASS; `location faults: all as predicted` |
+| `python3 location-faults.py . DIR LFn`, each fault alone, then the control | each LFn PASS alone; control passes after every one (the fault is applied to a temporary copy; the verifier itself is never edited) |
+| §10.4 `node verify.cjs` | `verify: 47 passed, 0 failed` (CQ, CP, BD, IE, NC3–NC7: historical comparisons) |
+| §10.4 `python3 spans.py` | `spans: 107 passed, 0 failed` (90 span entries, GERD diagnostics and 3 hole excerpts, fallback 3/3, position variants 7/7, NC1, NC2, COV 41/41) |
+| §10.4 `python3 faults.py` | control 154 checks passed; VF1–VF7 PASS; `faults: all as predicted` |
+| `sha256sum` of examples A and B | unchanged (§5.1) |
+| `check-pack.py`, `check-pack.py --base c6298cdc…`, `git diff --check`, `.github/scripts/ppl-whitespace.sh` | recorded in the submission commit |
+
+**Fault results (LF1–LF9), predicted at `5834edb3` and observed exactly on the first run:**
+
+| Fault | Edit (on a temporary copy of `locations.cjs`) | Predicted = observed failing checks |
+|---|---|---|
+| LF1 | one-character span returned as an insertion point | `N`, `R` of the 11 one-character cases C01, C06, C11–C15, C17, C21, C22, G3 (22) |
+| LF2 | point returned as a one-character span | `N`, `R`, `X` of the 10 point cases C02, C04, C05, C07, C25–C28, G1, G2 (30) |
+| LF3 | editor end at the last character, not after it | `R`, `X` of the 20 character-span cases (40) |
+| LF4 | token-only lookup drops a diagnostic outside a token or string | `N`, `R`, `X` of C01, C11–C14, C22 (18) |
+| LF5 | empty or missing header line placed at the end of the previous line | `N`, `R` of C02, C07 (4); C04 unaffected (its line 2 does not exist, both rules give EOF 1:15) |
+| LF6 | every scalar counted as one UTF-16 unit | `R` of C13, C14, C15, C20, C26; `X` of C13, C14, C15, C20 (9); C26 is a point, so no text is covered |
+| LF7 | L4 and L5 reported file-level (no location) | `N`, `R`, `X` of C16–C19 (12) |
+| LF8 | editor range of an EOF point one character wide | `R`, `X` of C02, C04, C05, G1, G2 (10) |
+| LF9 | E2 as a one-character span (malformed offset treated as a decoded character) | `N`, `R`, `X` of C25–C28 (12) |
+
+Prediction discrepancies: none. Harness corrections: none.
+
+Not run: Node 22 and 24 (only Node 20 is installed); the `libs/pathway-language` test suite (no library code changed).
+
+### R1.9 Acceptance accounting for F1
+
+| Review or prompt item | Evidence | Status |
+|---|---|---|
+| Restrict token-endpoint rules to the relevant constructs | R1.2 table; §5.2 note | pass |
+| Spans for malformed tokens, comments, missing/empty lines, escapes, EOF, encoding errors | R1.3 table; R1.5 items 2–9; C01–C28, G1–G2 | pass |
+| Point representation; no start = end inference | R1.3 `kind`/`reason`; C05 vs C06; LF1, LF2 | pass |
+| Editor conversion; supplementary characters; malformed encoding | R1.4; C13–C15, C20, C26; LF3, LF6, LF8, LF9 | pass |
+| Raw lexer codes/spans → native diagnostics | R1.3 table; RAW 31/31 against `58e36610` | pass |
+| Reviewer's examples reproduced exactly (L3 3:3, V3 2:1, E1 1:1) with raw, native and editor | R1.0, R1.7 C01–C03 | pass |
+| Highlighting never invents a character | `X` 31/31; `OLD` shows the submitted rule did (8 cases) | pass |
+| Integration: lone CR/L2, L7, NBSP V1/V2, missing header and file-level | R1.6; C09, C10, C12, C21, C22, C27 | pass |
+| Requirements the lexer cannot meet, with owners | IR1–IR5 | pass; not implemented here |
+| R-SEM-5 fallback distinction kept | §5.7 unchanged; `FB` 3/3, VF7 | pass |
+| Existing behaviour preserved (identity, normal and preview, holes, lowering, semantic diagnostics) | verify 47/47, spans 107/107, VF1–VF7 | pass |
+| Nine required fault detections | LF1–LF9 (mapping in R1.8) | pass |
+| Lexer not changed | no AV-B1a path touched (R1.10) | pass |
+
+### R1.10 Changed files
+
+`artifacts/AV-A2b.md` (status line, two dated notes at §5.2 and §6.2, this section; earlier text unchanged), `artifacts/AV-A2b/expectations-r1-locations.json` (new), `TRACKER.md` (AV-A2b row and two history lines only). No change to AV-A4, AV-B1a, accepted artifacts, reviews, DECISIONS.md, engine code, fixtures, corpus, UI or CI.
+
+### R1.11 Limitations and handoff
+
+- The mapper and editor conversion in `locations.cjs` are a **reference for the rules**, not AV-B3's implementation; G1–G3 stand for parser reports that do not exist yet.
+- Raw spans were observed on the reviewed lexer `58e36610` only; IR5 asks for a rerun on the accepted head.
+- One author: the cases, rules and verifier are by the same executor; `X` and `RAW` are independent of the mapper (JavaScript's own UTF-16 indices and editor line splitting; the real lexer), which limits common-mode error.
+- **Open decisions:** D-AV-01 `proposed` (unchanged, not approved); D-AV-02 `proposed`. **Next:** independent re-review of AV-A2b. No successor started.
+
+### Appendix R1: verifier sources
+
+```javascript a2b-r1-locations.cjs
+// AV-A2b Repair 1 location verifier. Usage: node locations.cjs <repo root> [compiled AV-B1a lexer.js]
+// Reference implementation of the Repair 1 rules (section R1.3-R1.5): raw lexer report -> native
+// location -> editor range. It is not a lexer or parser. With a lexer path it also runs lexNative on
+// every case and requires the predicted raw span (RAW checks). Expected values come from
+// AV-A2b/expectations-r1-locations.json, committed before this script existed.
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const root = path.resolve(process.argv[2] || '.');
+const E = JSON.parse(fs.readFileSync(path.join(root, 'docs/superpowers/records/pathway-language/authoring-validation/artifacts/AV-A2b/expectations-r1-locations.json'), 'utf8'));
+const lexer = process.argv[3] ? require(path.resolve(process.argv[3])) : null;
+let pass = 0, fail = 0;
+const check = (id, ok, detail) => { ok ? pass++ : fail++; console.log(`${ok ? 'PASS' : 'FAIL'} ${id}${detail ? ' | ' + detail : ''}`); };
+const J = (v) => JSON.stringify(v);
+const LF = 0x0a, CR = 0x0d;
+
+// ---- source bytes and the decoded document (R1.2): valid UTF-8 prefix, one leading BOM dropped,
+// native lines end at LF; the CR of CRLF belongs to no line; any other CR is a character.
+function bytesOf(src) {
+  if ('text' in src) return Buffer.from(src.text, 'utf8');
+  if ('hex' in src) return Buffer.from(src.hex, 'hex');
+  return Buffer.alloc(src.fill[1], src.fill[0]);
+}
+function documentOf(bytes) {
+  const s = new TextDecoder('utf-8').decode(bytes); // drops one leading BOM; invalid bytes -> U+FFFD
+  const bad = s.indexOf('\ufffd'); // cases contain no literal U+FFFD (asserted below)
+  const text = bad < 0 ? s : s.slice(0, bad);
+  const cps = Array.from(text, (c) => c.codePointAt(0));
+  const lines = [[]], starts = [0];
+  for (let k = 0; k < cps.length; k++) {
+    if (cps[k] === LF) { lines.push([]); starts.push(k + 1); continue; }
+    if (cps[k] === CR && cps[k + 1] === LF) continue;
+    lines[lines.length - 1].push(cps[k]);
+  }
+  const eof = { line: lines.length, column: lines[lines.length - 1].length + 1 };
+  return { text, cps, lines, starts, eof, valid: bad < 0 };
+}
+const same = (a, b) => a.line === b.line && a.column === b.column;
+const P = (lc) => ({ line: lc[0], column: lc[1] });
+
+// ---- R1.3: native locations
+const chars = (file, start, end) => ({ kind: 'chars', file, start, end });
+const point = (file, at, reason) => ({ kind: 'point', file, at, reason });
+const fileLevel = (file) => ({ kind: 'file', file });
+function toNative(raw, doc) {
+  const f = raw.file;
+  switch (raw.code) {
+    case 'E1': return fileLevel(f);
+    case 'E2': return point(f, raw.start, 'invalid-bytes');
+    case 'V1': case 'V3': {
+      const L = raw.start.line;
+      if (L <= doc.lines.length && doc.lines[L - 1].length > 0) return chars(f, raw.start, raw.end);
+      const at = L > doc.lines.length ? doc.eof : raw.start;
+      return point(f, at, same(at, doc.eof) ? 'eof' : 'insertion');
+    }
+    case 'G': return raw.eof ? point(f, doc.eof, 'eof') : chars(f, raw.start, raw.end);
+    default: return chars(f, raw.start, raw.end); // V2, V4, L1-L9, N1-N3
+  }
+}
+
+// ---- R1.4: editor ranges (0-based lines, UTF-16 characters, exclusive end; editors break lines at LF, CRLF, lone CR)
+const offset = (doc, p) => doc.starts[p.line - 1] + p.column - 1;
+function toEditor(doc, off) {
+  let line = 0, character = 0;
+  for (let k = 0; k < off; k++) {
+    const c = doc.cps[k];
+    if (c === LF) { line++; character = 0; }
+    else if (c === CR) { if (doc.cps[k + 1] !== LF) { line++; character = 0; } }
+    else character += c !== undefined && c > 0xffff ? 2 : 1;
+  }
+  return { line, character };
+}
+function editorRange(doc, loc) {
+  if (!loc) return null;
+  if (loc.kind === 'file') return { start: { line: 0, character: 0 }, end: { line: 0, character: 0 }, fileLevel: true };
+  if (loc.kind === 'point') {
+    const s = toEditor(doc, offset(doc, loc.at));
+    const end = { ...s };
+    return { start: s, end };
+  }
+  return { start: toEditor(doc, offset(doc, loc.start)), end: toEditor(doc, offset(doc, loc.end) + 1) };
+}
+const flat = (r) => (r ? [r.start.line, r.start.character, r.end.line, r.end.character] : null);
+
+// ---- independent checks (X): the location only covers characters that exist
+function classAt(doc, p) {
+  const ln = doc.lines[p.line - 1];
+  if (!ln || p.column < 1 || p.column > ln.length) return 'none';
+  let state = 'out', cls = 'none';
+  for (let k = 0; k < p.column; k++) {
+    const c = String.fromCodePoint(ln[k]);
+    if (state === 'comment') cls = 'comment';
+    else if (state === 'string') { cls = 'string'; if (c === '\\') { if (k + 1 < p.column) { k++; } } else if (c === '"') state = 'out'; }
+    else if (c === '#') { state = 'comment'; cls = 'comment'; }
+    else if (c === '"') { state = 'string'; cls = 'string'; }
+    else cls = /[A-Za-z0-9(),+._\/@-]/.test(c) ? 'token' : 'between-tokens';
+  }
+  return cls;
+}
+const isChar = (doc, p) => p.line >= 1 && p.line <= doc.lines.length && p.column >= 1 && p.column <= doc.lines[p.line - 1].length;
+function invariant(doc, loc, ed, want) {
+  if (!loc || !ed) return 'no location';
+  const at = loc.kind === 'chars' ? loc.start : loc.kind === 'point' ? loc.at : null;
+  if (loc.kind === 'chars' && !(isChar(doc, loc.start) && isChar(doc, loc.end) && offset(doc, loc.start) <= offset(doc, loc.end))) return 'span endpoint is not an existing character';
+  if (loc.kind === 'point') {
+    const ln = doc.lines[loc.at.line - 1];
+    if (!ln || loc.at.column < 1 || loc.at.column > ln.length + 1) return 'point outside the document';
+    if (loc.reason === 'eof' && !same(loc.at, doc.eof)) return 'eof point is not the end of the file';
+    if (loc.reason === 'invalid-bytes' && (doc.valid || !same(loc.at, doc.eof))) return 'invalid-bytes point is not the end of the valid prefix';
+    if (loc.reason === 'insertion' && same(loc.at, doc.eof)) return 'insertion point at end of file must be eof';
+  }
+  // editor side, with JavaScript's own UTF-16 indices and the editor line breaks
+  const eLines = [], eStarts = [];
+  const re = /\r\n|\r|\n/g; let from = 0, m;
+  while ((m = re.exec(doc.text))) { eLines.push(doc.text.slice(from, m.index)); eStarts.push(from); from = m.index + m[0].length; }
+  eLines.push(doc.text.slice(from)); eStarts.push(from);
+  for (const q of [ed.start, ed.end]) if (q.line >= eLines.length || q.character > eLines[q.line].length) return `editor position ${J(q)} outside the document`;
+  const slice = doc.text.slice(eStarts[ed.start.line] + ed.start.character, eStarts[ed.end.line] + ed.end.character);
+  const want16 = loc.kind === 'chars' ? String.fromCodePoint(...doc.cps.slice(offset(doc, loc.start), offset(doc, loc.end) + 1)) : '';
+  if (slice !== want16) return `editor range covers ${J(slice)}, native covers ${J(want16)}`;
+  const cls = at ? classAt(doc, at) : 'none';
+  if (cls !== want) return `context ${cls}, expected ${want}`;
+  return null;
+}
+
+// ---- run every case
+const strip = (l) => (l ? (l.kind === 'chars' ? { kind: l.kind, start: [l.start.line, l.start.column], end: [l.end.line, l.end.column] } : l.kind === 'point' ? { kind: l.kind, at: [l.at.line, l.at.column], reason: l.reason } : { kind: l.kind }) : null);
+for (const c of E.cases) {
+  const bytes = bytesOf(c.src);
+  if ('text' in c.src && c.src.text.includes('\ufffd')) throw new Error(`${c.id}: literal U+FFFD not supported`);
+  const doc = documentOf(bytes);
+  const raw = c.raw.code === 'G'
+    ? { code: 'G', file: 'f', eof: !!c.raw.eof, start: c.raw.start && P(c.raw.start), end: c.raw.end && P(c.raw.end) }
+    : { code: c.raw.code, file: 'f', start: P(c.raw.start), end: P(c.raw.end) };
+  if (lexer) {
+    const got = lexer.lexNative(bytes, 'f').diagnostics.map((d) => ({ code: d.code, start: [d.span.start.line, d.span.start.column], end: [d.span.end.line, d.span.end.column], file: d.span.file }));
+    const want = c.raw.code === 'G' ? [] : [{ code: c.raw.code, start: c.raw.start, end: c.raw.end, file: 'f' }];
+    check(`RAW ${c.id}`, J(got) === J(want), J(got));
+  }
+  let loc, ed;
+  try { loc = toNative(raw, doc); ed = editorRange(doc, loc); } catch (e) { loc = undefined; ed = undefined; console.log(`ERROR ${c.id} ${e.message}`); }
+  const nat = strip(loc);
+  check(`N ${c.id}`, J(nat) === J(c.native) && (!loc || loc.file === 'f'), J(nat));
+  const want = { r: c.editor, fileLevel: !!c.fileLevel };
+  const got = { r: flat(ed), fileLevel: !!(ed && ed.fileLevel) };
+  check(`R ${c.id}`, J(got) === J(want), J(got));
+  const why = invariant(doc, loc, ed, c.context);
+  check(`X ${c.id}`, why === null, why || '');
+}
+
+// ---- OLD: the submitted rule (raw inclusive end + 1, no kind) highlights a character that does not exist
+const invented = E.cases.filter((c) => c.raw.code !== 'G' && !isChar(documentOf(bytesOf(c.src)), P(c.raw.end))).map((c) => c.id);
+check('OLD', J(invented) === J(E.old.inventsCharacter), J(invented));
+console.log(`locations: ${pass} passed, ${fail} failed`);
+process.exit(fail === 0 ? 0 : 1);
+```
+
+```python a2b-r1-location-faults.py
+# AV-A2b Repair 1 location faults. Usage: python3 location-faults.py <repo root> <dir holding locations.cjs> [fault ID ...]
+# Each fault edits a temporary copy of locations.cjs (the edit must occur exactly once), runs it without
+# a lexer, and requires exactly the failing checks predicted in AV-A2b/expectations-r1-locations.json.
+import json, os, re, shutil, subprocess, sys, tempfile
+
+root, sdir = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2])
+only = sys.argv[3:]
+E = json.load(open(os.path.join(root, 'docs/superpowers/records/pathway-language/authoring-validation/artifacts/AV-A2b/expectations-r1-locations.json'), encoding='utf-8'))
+
+EDITS = {
+    'LF1': ("const chars = (file, start, end) => ({ kind: 'chars', file, start, end });",
+            "const chars = (file, start, end) => (same(start, end) ? point(file, start, 'insertion') : { kind: 'chars', file, start, end });"),
+    'LF2': ("const point = (file, at, reason) => ({ kind: 'point', file, at, reason });",
+            "const point = (file, at, reason) => ({ kind: 'chars', file, start: at, end: at });"),
+    'LF3': ("end: toEditor(doc, offset(doc, loc.end) + 1) };", "end: toEditor(doc, offset(doc, loc.end)) };"),
+    'LF4': ("    default: return chars(f, raw.start, raw.end); // V2",
+            "    default: if (!['token', 'string'].includes(classAt(doc, raw.start))) return null; return chars(f, raw.start, raw.end); // V2"),
+    'LF5': ("const at = L > doc.lines.length ? doc.eof : raw.start;",
+            "const at = L > 1 ? { line: L - 1, column: doc.lines[L - 2].length + 1 } : raw.start;"),
+    'LF6': ("else character += c !== undefined && c > 0xffff ? 2 : 1;", "else character += 1;"),
+    'LF7': ("  switch (raw.code) {\n", "  if (raw.code === 'L4' || raw.code === 'L5') return fileLevel(f);\n  switch (raw.code) {\n"),
+    'LF8': ("    const end = { ...s };\n", "    const end = { ...s };\n    if (loc.reason === 'eof') end.character += 1;\n"),
+    'LF9': ("case 'E2': return point(f, raw.start, 'invalid-bytes');", "case 'E2': return chars(f, raw.start, raw.start);"),
+}
+assert sorted(EDITS) == sorted(f['id'] for f in E['faults']), 'fault table and expectations differ'
+
+def run(fault):
+    t = tempfile.mkdtemp(prefix='av-a2b-r1-fault-')
+    src = open(os.path.join(sdir, 'locations.cjs'), encoding='utf-8').read()
+    if fault:
+        old, new = EDITS[fault]
+        assert src.count(old) == 1, f'{fault}: edit target occurs {src.count(old)} times'
+        out = src.replace(old, new)
+        assert out != src
+        src = out
+    p = os.path.join(t, 'locations.cjs')
+    open(p, 'w', encoding='utf-8').write(src)
+    r = subprocess.run(['node', p, root], capture_output=True, text=True)
+    fails = sorted(m.group(1) for m in re.finditer(r'^FAIL (.+?)(?: \| .*)?$', r.stdout, re.M))
+    errors = (r.stderr + ''.join(l + '\n' for l in r.stdout.splitlines() if l.startswith('ERROR'))).strip()
+    passes = len(re.findall(r'^PASS ', r.stdout, re.M))
+    return fails, errors, passes, r.returncode
+
+ok_all = True
+if not only:
+    fails, errors, passes, rc = run(None)
+    ok = not fails and not errors and rc == 0 and passes == E['control']['checksWithoutLexer']
+    ok_all &= ok
+    print(f'{"PASS" if ok else "FAIL"} control (no fault): {passes} checks passed, failures {fails}, errors {errors[:200] or "none"}')
+for f in E['faults']:
+    if only and f['id'] not in only:
+        continue
+    fails, errors, passes, rc = run(f['id'])
+    ok = fails == sorted(f['fails']) and not errors and rc == 1
+    ok_all &= ok
+    extra, missing = sorted(set(fails) - set(f['fails'])), sorted(set(f['fails']) - set(fails))
+    print(f'{"PASS" if ok else "FAIL"} {f["id"]} ({f["edit"]}): {len(fails)} failing (predicted {f["count"]}); unexpected {extra}; missing {missing}{"; ERRORS " + errors[:300] if errors else ""}')
+print('location faults: ' + ('all as predicted' if ok_all else 'NOT as predicted'))
 sys.exit(0 if ok_all else 1)
 ```
