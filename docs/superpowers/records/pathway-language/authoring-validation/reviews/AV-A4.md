@@ -150,3 +150,76 @@ show(o,[r,copy.deepcopy(r)])
 D-AV-08 remains proposed. No later slice released.
 
 Verdict: changes-requested
+
+## Re-review 3
+
+Reviewer: Codex independent AV review session
+Reviewer kind: agent
+Target: 26a8966466fc227ba2353afb9e768b429d067eda
+Claim base: 0d1a57af9d1749a81a34e238f359ee6e66b8e8a6
+
+2026-12-22. Fetched the in-review submission. Claim be25f798 and locked expectations 0e285042 precede candidate 8fdce06b. All 18 paths from git diff --name-only are within the authorized A4 artifact and tracker. The five expectation files were unchanged after lock. No changes to prior evidence, SPEC, decisions, engine or reviews.
+
+### Prior findings and judgment
+
+Replayed repair-3/repro/after-repro.py from the pack directory with python3 -B. Output matches after.txt byte for byte. R3 resolved for the reported refusals followed by recovery (the final retry supplies four out of eight, giving 8/8 with the original unchanged). R4 resolved for the reported disagreements (R2-05 and R2-06 both withhold the score). R5 resolved for the reported missing and malformed identities, malformed links and reports. R6 resolved for duplicate occurrences by position, including alias and serialized copies. R7–R9 below expose further failures under §§T3–T4.
+
+J-R3-1 is consistent with approved Q2. When rank 4 controls, a case-level comparison cannot establish author accuracy for that failed execution. Preserve its diagnostic evidence, charge no author error and allow recovery only as a separate attempt. Preserve the binding-only unsupported and missing-target exceptions and rank 1–3 precedence. This does not approve D-AV-08 or amend SPEC.
+
+### R7 — blocking — JSON booleans and numbers compare equal across attempts
+
+Repair 3 account3.py lines 660–684, §T3 and policy v1. The Python comparison of nested field dictionaries conflates true with 1 and false with 0. Run from the pack directory with python3 -B. The first three rows each give a claimable 6/6 with no withholding. The fourth control gives a null score and EVALUATED-RESULT-CONFLICT. All four should withhold with /urgency identified. Preserve exact JSON type equality recursively in both equivalence and difference reporting, including after multiset ordering.
+
+```python
+import runpy
+root = 'artifacts/AV-A4/repair-3/'
+named = runpy.run_path(root+'world.py')['named']
+account = runpy.run_path(root+'account3.py')['account']
+for pair in [(True,1), (False,0), ([True],[1]), (True,False)]:
+    b,k,o,rs = named('R4-07')
+    for r,v in zip(rs,pair):
+        c = next(c for c in r['report']['cases'] if c['caseId']=='c2')
+        next(f for i in c['items'] for f in i['fields'] if f['path']=='/urgency')['actual'] = v
+    t = account(b,k,o,rs)['retry']
+    print(pair,t['measure']['score'],t['measure']['withheld'])
+```
+
+### R8 — blocking — A supplied string bypasses required vocabulary checks
+
+account3.py lines 271–281 and 374–386, §T4 and expectations §2.2. Literal "<absent>" is a legal JSON string. It bypasses the scope and original-track from checks. Setting it only on the original gives ASSESSED instead of ORIGINAL-INVALID. Setting it on both reports gives 8/8. Setting it only as the original missing case's class also yields 8/8. Check actual membership separately from the value throughout. For a bad retry require controlled refusal and retain a valid sibling.
+
+### R9 — blocking — A malformed retry aborts accounting for a valid sibling
+
+account3.py lines 183–196, 697–702 and 972–983, §T4 no-exception rule. The last call below reaches sfp, whose fallback UTF-8 encoding also fails with UnicodeEncodeError on the unpaired surrogate. The input survives a JSON round trip. Refuse a non-encodable report before observation collection, keeping the valid retry and its 8/8. An invalid original must give ORIGINAL-INVALID. Exercise nested keys and values and avoid lossy replacement.
+
+Shared reproduction for R8 and R9 using the same pack directory.
+
+```python
+import runpy, copy, json
+m = runpy.run_path('artifacts/AV-A4/repair-2/check-a4-r2.py')
+account = runpy.run_path('artifacts/AV-A4/repair-3/account3.py')['account']
+b,k,o,(r,) = m['build_case']('R2-01')
+k = [list(x) for x in k]
+for field in ('scope','from'):
+    a,t = copy.deepcopy((o,r))
+    for x in (a,t):
+        x['report']['cases'][0]['items'][0][field] = '<absent>'
+    print(account(b,k,a,[])['outcome'],account(b,k,a,[t])['retry']['measure']['score'])
+a = copy.deepcopy(o)
+a['report']['cases'][1]['class'] = '<absent>'
+print(account(b,k,a,[r])['retry']['measure']['score'])
+bad = copy.deepcopy(r)
+bad.update(attemptId='bad',sequence=2)
+bad['report']['cases'][0]['items'][0]['fields'][0].update(expected='\ud800',actual='\ud800')
+account(b,k,o,json.loads(json.dumps([r,bad])))
+```
+
+### Checks and prediction audit
+
+Python 3.10.5, Node 24.12.0. git diff --check passed. Local origin/main was stale, so check-pack.py was run with --base 50d708c3 and --base 0d1a57af, both passing. Initial run before dist existed lacked three prerequisites (145/152). After package npm ci --no-audit and npm run -s build, python3 -B artifacts/AV-A4/repair-3/check-a4-r3.py reproduced 148/152, exit 1, with 110/110 checks, 8/8 prerequisites, 29/33 fault predictions and identical clean rerun. Both reviewer snippets above were run. No optimized rerun, package test suite or human trial.
+
+D-R3-P1–P4 accepted as disclosed prediction errors. Each mutation was detected. F14 needs two empty members and the single-member catalogue misses it. F17 retains the prediction baseline guard and F18 retains the coverage guard. F24 has only one admitted retry in R6-12. Preserve those predictions and the failing historical exit. A separate regression check can pin the observed exceptions and reject any drift.
+
+D-AV-08 remains proposed. No successor released.
+
+Verdict: changes-requested
