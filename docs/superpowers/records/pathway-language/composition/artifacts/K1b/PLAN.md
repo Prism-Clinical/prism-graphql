@@ -1461,3 +1461,51 @@ Raised as **D-K1b-4 (pending)** in DECISIONS §4. It blocks nothing now. If it i
 3. **Fault script.** The first `faults.py` run reported 12/28: its outcome matcher required `<control> -> ` exactly, so controls with descriptive names (P01, N01, …) never matched. This was a defect in the script, not the checker. The fix matches `<control> ` (name then a space, so `XD-7a-00` cannot match `XD-7a-001`). No fault or control changed. Result: 28/28.
 4. **Scale fixtures.** The first trial placed the extra synthetic records on one source line, and the accepted checker correctly reported `E-DUPCITE`. The fixture now gives each record its own non-blank line. Two fault cases expect two messages, each caused by the fault: a retargeted recorded row also leaves its relation without a row; the identity change is applied in 7d only, so it is reported once. X8 said "exactly that fault's message"; the observed messages are exactly the fault's.
 5. **Files.** Besides X7's list, `K1b/repair7/faults.txt`, `scale.txt` and `capacity.txt` record outputs, and DECISIONS also gains D-K1b-4.
+
+### X17. Verification
+
+Run on a clean clone of candidate `0a856772fb6039cf0c308eeaa5bedbb4461ba176`, which differs from the submission only in this section, X18–X19 and the tracker PLAN row and log:
+
+| Check | Result |
+|---|---|
+| `check-batches.py`; `--next` | 0 errors; "continue PLAN (active claim)" (candidate), "review PLAN" (submission) |
+| `check-batches.py --self-test` (`-I`; also `-I -O` on the identical worktree checker) | 501/501 (443 + 58 `repair7`); 501/501 |
+| `check-batches.py --lifecycle` states | 27/27. Each state ran in its own process through the unchanged `lifecycle_run`, five at a time, with the nested self-test at 485 controls (427 + 58) |
+| `--scope PLAN d1893cf1724d554aa3b7fee631fe5fff3a849e3f <commit>` | 0 errors, 13 files (candidate); rerun on the submission |
+| `--digest K1b.7a` | `db3a7cae61552c7985c3bc1989be86fa24b9d6aff673d1f18c76c13814a57f0e`, unchanged |
+| `--partial K1b.7b` | exit 1, exactly the two coverage errors of X1 (no records; coverage ends at 382); no `xd:` error |
+| reviewer's 197-row control | original checker: 2 + 98 malformed IDs; repaired: the same 2 only |
+| `K1b/repair7/faults.py` | 28/28 |
+| `K1b/repair7/scale.py` | all observations as expected (timings within 0.15 s of X13) |
+| `K1b/repair7/reproduce-blocker.py`; `capacity.py` | X1 figures; output byte-identical to `capacity.txt` |
+| `check-pack.py`; `--self-test` | 0 errors; all controls passed |
+| `check-records.py --corpus-hashes`; `--self-test`; the seven accepted files | pass; 180/180; each pass. The HDP file fails only its expected E-COVER at 382, the K1b.7a partial state |
+| K1a `semantic-controls`, `faults`, `uti-recovery`, `logic_oracle`, `oracle-faults` | each exit 0 (worktree, byte-identical K1a files). `compat.py` 7/10 and `compat-controls.py` 16/17 (control 1) with the `33036ef9` base checker: the known historical discrepancy, unchanged |
+| `check-protected.js` | 450 protected files, 0 problems |
+| `ppl-whitespace.sh` (from the repository root); `git diff --check d1893cf1 HEAD` | PASS; clean |
+| byte identity against the pre-claim SHA | `git diff` empty for `artifacts/K1`, `artifacts/K1a`, `artifacts/K1b/K1b.7.md`, `K1b.7a.md`, `K1b.7b.md`, `reviews/`, the corpus, `CASES.md`, the parent `TRACKER.md`, `SPEC.md`, the top-level `README`, `EXECUTE` and `REVIEW`, `K1b/repair4`, `K1b/repair5`, `K1b/prompts`, `K1b/EXECUTE.md`, `K1b/REVIEW.md`, `K1b/ARTIFACT-TEMPLATE.md` and `libs/`. The 31 `XD-7a-01`…`XD-7a-31` rows are identical in both part artifacts. The only `*.py` change outside `K1b/repair7/` is `check-batches.py` |
+
+State checks on the real pack:
+- PLAN is in-review with `reopened` kept.
+- K1b.7a is accepted (provisional), and K1b.7b is changes-requested with its confirmed blocker and evidence unchanged.
+- K1b.7 is `subdivided`, K1b.7c–e and K1b.8 are queued, and K1c is queued at top level.
+- No accepted batch is invalidated, and no extraction action is eligible.
+
+### X18. Limitations, assumptions and items for independent review
+
+1. **Not authorized, so not changed:** the `C-7x-nn` change-ID grammar (two digits; it admits `00` and non-ASCII digits), and every record- and group-ID rule. The C-ID question is in D-K1b-4.
+2. **Capacity figures.** Each figure is labelled measured, simulated or projected (X14). The high scenario assumes K1b.7b's draft density, which is not an accepted extraction. The repair model assumes insertions renumber the tail (E-ID plus no reuse) and ignores never-assigned interior positions, which help only exact-position insertions. Group projections pair record and group densities. *Challenge:* whether the high scenario is a reasonable planning case.
+3. **Scale timings** come from one machine and are observations only. Peak memory excludes the accepted checker's subprocess.
+4. **The lifecycle ran state by state in parallel processes**, not as one serial `--lifecycle` command; the code path is the unchanged `lifecycle_run`, as in Repair 6. `-I -O` self-test and K1a controls ran on the worktree with byte-identical files.
+5. **D-K1b-4** is raised as a non-blocking pending decision. *Judgment to challenge:* whether the reviewer considers the K1b.7b repair-headroom risk near-term enough to require the decision before K1b.7b resumes, rather than recommending it.
+6. **No self-acceptance.** K1b.7b is unchanged and was not resumed.
+
+### X19. Re-review handoff
+
+> Re-review K1b PLAN repair 7 (owner-approved R1, D-K1b-3) under composition/K1b/REVIEW.md §6 and README §8.1.4. Target: the submission commit on feat/ppl-composition-workstream; pre-claim d1893cf1724d554aa3b7fee631fe5fff3a849e3f, claim cdd56658, expectations 9a526832 (X1–X9, unchanged), candidate 0a856772. Check:
+> - the X3 grammar against the request's examples, with `--self-test repair7` (58) and `K1b/repair7/faults.py` (28/28);
+> - that only the ledger-ID test changed in the checking path, and every existing ID is byte-identical;
+> - the X1 reproduction, X14 capacity figures and X15 options (`capacity.py`);
+> - `--scope PLAN <base> <target>`.
+>
+> Decide whether D-K1b-4 must precede K1b.7b's resumption. On re-acceptance, name any invalidated accepted batch (none is expected), and leave K1b.7b changes-requested so dispatch gives "repair K1b.7b". Append the verdict to reviews/K1b/PLAN.md.
