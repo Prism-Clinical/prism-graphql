@@ -89,3 +89,5 @@ Independent review records under [REVIEW.md](../REVIEW.md): `PLAN.md` for the pl
 [K1b PLAN reopened](K1b/PLAN.md) — 2026-12-22, approved D-K1b-4 allocations and change IDs, items 6–7.
 
 [K1b PLAN repair 8](K1b/PLAN.md) — 2026-12-22, changes-requested at b4a0f322. Upper endpoint prefix and planning digest scope.
+
+[K1b PLAN repair 9](K1b/PLAN.md) — 2026-12-23, changes-requested at f44065c1. F1–F2 resolved. F3 concerns Git scope through a symlink.

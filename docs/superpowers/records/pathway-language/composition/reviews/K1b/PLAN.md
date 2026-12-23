@@ -290,3 +290,36 @@ Faults reproduced 40/40 on Python 3.12.11. Python 3.10.5 detected 38/40 because 
 K1b.7a stays provisionally accepted. K1b.7b remains changes-requested until PLAN is accepted. Preserve the approved allocations, r3 lock, predictions, and all extraction evidence.
 
 **Verdict — changes-requested**
+
+## 2026-12-23 — Independent re-review of PLAN repair 9
+
+Reviewed f44065c1c3bd7159d4b3c4d40d3fb45e17a44c58 against ae18b8efd1983c1bdf4395e0ac20156083ca5d32. Claim 6347cc9f, expectations a7856e7f unchanged, candidate 8bc1d9f3. The 16 files and the README clarification are within scope. No allocations, source boundaries, extraction evidence, method lock or batch states changed.
+
+**F1 resolved.** In an independent disposable checkout the ordinary checker rejected the wrong upper prefix, wrong lower prefix and both wrong with matching prompt metadata. Each produced the intended parts error. The extra check on retired targets follows the same inventory rule.
+
+**F2 resolved.** In temporary Git history I set the unfinished 7b region cell first to 64 zeros and separately to the accepted 7a digest. Both failed PLAN scope with the specific region-cell diagnostic. All five historical authorized scope cases passed, including initial ledger creation, the allocation amendment and legitimate extraction digest writes.
+
+### F3 — blocking — A symlink in the checkout or temporary directory breaks Git scope verification
+
+K1b/check-batches.py lines 34–35, 1329–1337 and 4112–4142. K1b REVIEW §6 item 8 requires the self-test to pass. Python 3.12.11 on macOS with the default TMPDIR under /var/folders gave 743/765. All 22 new Git-history cases returned scope exit 2. Git resolves /var to /private/var and reports a physical top level. The checker computes the relative path from a logical PACK, producing a path outside the checkout. Git ls-tree exits 128 before scope can judge the edit. A direct invocation through an alias also fails. Reproduce on the submitted checkout from composition:
+
+    d=$(mktemp -d)
+    mkdir "$d/physical"
+    ln -s "$d/physical" "$d/alias"
+    ln -s "$PWD" "$d/pack"
+    TMPDIR="$d/alias" python3.12 -I K1b/check-batches.py --self-test 'repair9 G01'
+    TMPDIR="$(cd "$d/physical" && pwd -P)" python3.12 -I K1b/check-batches.py --self-test 'repair9 G01'
+    python3.12 -I "$d/pack/K1b/check-batches.py" --scope PLAN ae18b8ef f44065c1
+    python3.12 -I K1b/check-batches.py --scope PLAN ae18b8ef f44065c1
+
+Observed self-test fail/pass and direct scope exit 2/0. Both self-tests should pass by observing a real exit 1 digest violation. Both direct commands should report the same 16 files and zero errors. Resolve the pack and Git root consistently at the scope boundary. Cover aliased and physical paths for both permitted and forbidden edits. Keep the path protections and rejection assertions intact. No machine-specific path substitution or requirement to override TMPDIR.
+
+**O1 optional.** Include the scope subprocess stderr when it exits unexpectedly. G01 currently says only that it received no errors, hiding the Git failure.
+
+### Verification and disposition
+
+Ordinary check, dispatch, scope via physical path, pack and pack self-test, 450 protected inputs and diff check passed. The 86 Repair 9 controls passed with TMPDIR=/private/tmp. Stopped the fault campaign after clean controls failed with the default alias, so I did not confirm 32/32. Independently rebuilt the 27 lifecycle states and checked validation and exact dispatch in each. Nested full self-tests and optimized runs are executor evidence. Compatibility matched apart from the expected dispatch change to review PLAN. Restart simulation passed 17/17, including the 7a digest and 7b repair path.
+
+No new owner decision. Preserve the approved allocations and prior findings. No earlier batch invalidated. K1b.7a stays provisionally accepted and K1b.7b stays changes-requested. No extraction started.
+
+**Verdict — changes-requested**
