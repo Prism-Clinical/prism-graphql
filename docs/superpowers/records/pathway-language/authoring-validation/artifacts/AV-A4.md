@@ -2256,4 +2256,8 @@ No package test suite was run, because no package code changed; the pathway-lang
 
 ### V11. Fresh-clone reproduction (submission)
 
-Performed after the candidate is pushed; the result is in the submission commit body.
+- **Clone.** `Prism-Clinical/prism-graphql` was cloned from GitHub into a new scratch folder and checked out at candidate `04483487aebb47c345fed4caa4527755c78fd862`.
+- **Build.** `npm ci --offline --ignore-scripts --prefix libs/pathway-language` exited 0, and `npm run build` exited 0.
+- **Checker.** `python3 -B artifacts/AV-A4/repair-5/check-a4-r5.py --save-hist <scratch>` from the clone's pack folder: `check-a4-r5: 80/80 as predicted (72/72 checks incl. 2 historical, 8/8 faults); not as predicted: []`, exit 0. Every line identical to `runs/run-final.txt` apart from timings (determinism across processes and checkouts; the first complete run in the worktree was also identical apart from timings and the two stripped blanks, §V7).
+  - The fresh Repair 3 and Repair 4 outputs of the clone equal those of the worktree run apart from timings; both accepted as `exact`.
+- **Other scripts.** `reviewer-r4.py`, `reviewer-r4-after.py`, `controls-run.py` (both modules) and `o1-before.py`: outputs identical to the committed files; `controls5.py` self-check passes.
