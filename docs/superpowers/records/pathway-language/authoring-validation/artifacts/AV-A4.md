@@ -2107,3 +2107,153 @@ Not run: Node 22 and Node 24 (not installed; `npx node@22` is denied by policy).
   - `reviewer-r7.py`, `reviewer-r7-after.py`, `reviewer-r89-after.py`, `named-before.py`, `named-after.py` and `extra-repro.py` (both modules): outputs identical to the committed files.
   - `reviewer-r89-after-verbatim.py`: identical apart from absolute paths in the traceback.
   - `reviewer-r89.py`: the same `UnicodeEncodeError` (exit 1).
+
+## Repair 5
+
+Date: 2026-12-23. Review: independent re-review 4 (commit `42ed747b`, changes-requested) of Repair 4 submission `835a93a8`. Its blocking findings and optional improvement:
+- **R10:** reversing the envelope's members changes a duplicate into a conflict when a valid field is nested 57–64 levels.
+- **R11:** handling an already-rejected retry can abort accounting (`RecursionError` in `repr`, `ValueError` from decimal conversion of a huge integer).
+- **R12:** a top-level member named `report/abc` or `report:foo` makes an envelope defect look like a report defect.
+- **O1 (optional):** the historical regression check compared the runtime header literally.
+
+Executor: AV-A4 Repair 5 execution agent (a Claude Code subagent session). It is not the reviewer.
+
+| Commit | SHA |
+|---|---|
+| Pre-claim head (= the review commit) | `42ed747b85259da92141f122efceb159b485d164` |
+| Claim (TRACKER `changes-requested → in-progress`) | `177c6735e8aa91392416eebab4f0d9470977bbe0` |
+| Expectations, committed before `account5.py` or `check-a4-r5.py` existed: `repair-5/expectations.md`, `controls5.py`, `repro/` (before scripts and outputs) | `1e56f1fba18eb948fc641e8555a155d14bc3f205` |
+| Candidate: `account5.py`, `check-a4-r5.py`, `repro/` after outputs, `runs/`, this section | the commit that adds this section (SHA in the submission commit body and TRACKER history) |
+| Submission: TRACKER `in-progress → in-review` and the fresh-clone result in §V11 | the commit after the candidate |
+
+Everything above `## Repair 5` stays as written, including Repairs 1–4, their checkers, frozen expectations and runs, and the recorded deviations D-R3-P1…P4 and D-R4-P1/P2. Where this section changes a rule, this section governs; it changes only duplicate-identity text (§V2 C1) and diagnostic ownership and pointer spelling (§V2 C2). Settled by re-review 4 and preserved: R3–R9 resolved; D-R3-P1…P4, D-R4-P1, D-R4-P2 accepted prediction errors; J-R3-1, J-R4-1, J-R4-2 consistent with the accepted requirements. Q1/Q2 applied as recorded; scoring, recovery, conflict and inconsistency withholding unchanged; the 64-level field-value limit, the JSON vocabulary and the identifier rules unchanged. D-AV-08 stays `proposed`; the SPEC §6.10 planning amendment stays deferred. All data are synthetic.
+
+- `repair-5/account5.py` is the reference accounting: `repair-4/account4.py` (unedited) with the corrections of §V2. The Repair 4 fault switches G01–G23 are kept unchanged so the Repair 4 suite runs against it.
+- `repair-5/check-a4-r5.py` is the **normative Repair 5 verification suite**, including the portable historical comparison (O1).
+
+### V0. The rules in plain words
+
+- Two records with the same attempt ID are duplicates exactly when they are the same JSON value apart from their display label: member order never matters at any depth, array order matters, and `true`, `1` and `"1"` differ. This now holds at every nesting the contract allows.
+- A record that is already refused is never rendered recursively and no integer is converted to a long decimal string; refusal is ordered deterministically and never stops the accounting of other attempts.
+- Whether a Unicode defect belongs to the report or to the envelope is decided by where the value actually sits. A pointer writes `~` as `~0` and `/` as `~1` inside member names.
+
+### V1. Reproductions, before and after
+
+Run from the pack folder, Python 3.12.3. "Before" is `repair-4/account4.py`; "after" is `repair-5/account5.py`.
+
+| Reproduction | Before | After |
+|---|---|---|
+| Re-review 4 block verbatim (`repro/reviewer-r4.py`; after: `reviewer-r4-after.py`, module path only) | R10 depth 56 duplicate ×2 both orders; 57, 63, 64 duplicate as given, **conflict** when the envelope is reversed. R11 5 000-deep: refused, sibling `8/8` (3.12.3; re-review 4 saw `RecursionError` on 3.10.5); `10**5000`: **`ValueError`**. R12 `other`: `ATTEMPT-RECORD-INVALID`; `report/abc`, `report:foo`: **+ `RETRY-REPORT-INVALID`**. 991-deep parser-accepted: conflict ×2 + record-invalid, no view (`reviewer-r4-before.txt`) | all eight R10 lines duplicate ×2; both R11 lines `[['RETRY-REPORT-INVALID']] 8/8`; all three R12 lines `[['ATTEMPT-RECORD-INVALID']] 8/8`; 991-deep unchanged (`reviewer-r4-after.txt`) |
+| 37 focused controls (`repro/controls-run.py <module>`) | 24/37 as expected; the 13 that differ are the defects, incl. **`RecursionError`** at 20 000 levels (3.12.3's `repr` overflows between 5 000 and 20 000) (`controls-before.txt`) | 37/37 (`controls-after.txt`) |
+| O1 (`repro/o1-before.py`): Repair 4's `hist_r3_finish` on the recorded Repair 3 run with only the header changed to `node v24.12.0; python 3.10.5` | `FAIL HIST-R3: output differs … at line 1 (160 vs 160 lines)` (`o1-before.txt`) | the new comparison accepts it as `runtime-only` (H-RUNTIME-R3) and accepts the matching Repair 4 output as the accepted deviation `A-R4-HDR` (H-R4-116) |
+
+**Parser versus accounting.** The 5 000- and 20 000-deep values and `10**5000` are built directly as Python values, not parsed, so the after results show the accounting handling them whatever a JSON parser would accept. The 991-deep case is the only parser-produced one; no parser rejection is counted as accounting evidence. Python 3.10 is not installed, so the reviewer's 3.10.5 `RecursionError` was not rerun; R11-DEEP20000 is the same defect class on 3.12.3.
+
+### V2. Root causes and corrections
+
+**C1 (R10, R11).**
+- **Root cause.** account4 `scanon` used canonical JSON only when `jsonable` found nesting ≤ 64 counted from the **whole** value, else `"!type:" + repr(v)`. Duplicate identity and the refused-entry sort key pass whole records, so a field nested 57–64 levels (valid: the field limit counts from the field value) reached `repr`, which keeps insertion order (R10), recurses (R11 deep) and, below the threshold, `json.dumps` converted every integer to decimal (R11 `10**5000`).
+- **Correction.** `scanon` is one explicit-stack encoder. For JSON values at any depth it yields exactly `json.dumps(v, sort_keys=True, ensure_ascii=False, separators=(",", ":"))` (ENCODER-EQ: 280 values), so every existing comparison and ordering is unchanged. Integers longer than 1 920 bits (decimal < 640 digits, Python's smallest allowed digit limit) are written `!int:x<hex>` (no decimal conversion; no JSON text starts with `!`). Non-finite floats, tuples, sets, non-string-keyed dictionaries and bytes get tagged structural texts; any other non-JSON object gets its type name. `repr` is no longer used (AUDIT5). Recursion and digit limits are untouched; no digest, fingerprint or field limit changed.
+
+**C2 (R12).**
+- **Root cause.** `validate_record` assigned Unicode diagnostics to the report by the rendered prefixes `/report:` and `/report/`, and member names were written unescaped.
+- **Correction.** `unicode_located` carries, on its explicit stack, the top-level member under which each violation lies; the report owns a violation exactly when that member is `report`. `ptok` escapes member names (`~` → `~0`, then `/` → `~1`) in every rendered pointer, including unknown-member diagnostics. Non-encodable member names remain reported at the containing object and never written. Independent rules still add their own codes (R12-SEQ keeps `ATTEMPT-RECORD-INVALID` + `ATTEMPT-SEQUENCE-INVALID`, J-R4-1).
+
+**C3 (O1).** `check-a4-r5.py` runs the unedited Repair 3 and Repair 4 checkers (`python3 -B`, the recorded optimization mode) and compares their output with `repair-3/runs/run-final.txt` and `repair-4/runs/run-final.txt` (§V4). No historical file is edited.
+
+### V3. Focused controls and properties
+
+The 37 controls, their exact expected projections and their reasons are in `controls5.py` and expectations §4. Observed: all 37 as expected, in every run.
+- **R10 (13):** depths 56/57/63/64 as given and with the envelope reversed → duplicate ×2; 60-level objects reversed at every level → duplicate; nested `0`/`1`, `true`/`1` and `[0,1]`/`[1,0]` → conflict ×2; label-only difference → duplicate.
+- **R11 (13):** 5 000-deep, 20 000-deep and `10**5000` malformed retries → refused `RETRY-REPORT-INVALID` at `…/fields/0/actual`, sibling `8/8`; parser-accepted 991-deep → conflict ×2 + `/extra`; malformed member of a conflicting group and two equal malformed records (deep and huge integer, members reversed) → conflict / duplicate + report-invalid, sibling `8/8`; field at 64 admitted `8/8`, at 65 refused (alone: no view; with sibling: `8/8`); 2⁵³−1 and −(2⁵³−1) admitted, 2⁵³ refused.
+- **R12 (11):** `other`, `report/abc`, `report:foo`, `report~foo`, `report~1/x` → `ATTEMPT-RECORD-INVALID` only, pointers `/other`, `/report~1abc`, `/report:foo`, `/report~0foo`, `/report~01~1x`, sibling `8/8`; non-encodable name at the top level → envelope at `""`, inside `report` → report at `/report`; nested report string and report member `x/y` → `RETRY-REPORT-INVALID` at `…/reason` and `/report/x~1y`; invalid sequence → both codes; U+1F600 in label and report admitted `8/8`.
+- **Properties (all 37 controls, 187 calls):** NO-EXCEPTION, NOMUTATE, PERMUTE (every retry order), REPEAT, ORIG-FIXED, DIAG-SAFE all pass. REVIEWER-AFTER (14 lines exact), ENCODER-EQ (280 values), AUDIT5 pass.
+
+### V4. O1: portable historical comparison
+
+`hist_compare` (in `check-a4-r5.py`):
+1. Line 1 must match `node v<x.y.z>; python <x.y.z>; optimize <d>` exactly, name the runtime the harness measured (`node --version`, `platform.python_version()`) and show `optimize 0`. The version values may differ from the reference.
+2. Every other line must equal the reference after the existing timing substitution `\d+\.\d s` only.
+3. Independently: exit code, empty stderr, summary line, the exact set of `FAIL` lines and the fault-line counts (Repair 3: 33 fault lines, each with hits and a failing check, failing F14 F17 F18 F24; Repair 4: 23 `detected yes`, campaign `detected 23/23`, failing `SUBST-RETRY` and `fault G09`).
+4. **Accepted deviation A-R4-HDR** (only when the header versions differ from the reference's `v20.20.0`/`3.12.3`): Repair 4 may show `FAIL HIST-R3: output differs … at line 1 (160 vs 160 lines)` and `116/119 … ['SUBST-RETRY', 'HIST-R3', 'G09']` — the 116/119 of re-review 4. Repair 4's checker does not print the Repair 3 diff, so the substantive Repair 3 lines are covered by the separate Repair 3 comparison of the same run. Any other form is a regression.
+
+Controls on the recorded runs (22, all as expected): accepted — references (`exact`), runtime-only header changes for both (`runtime-only`), the 116/119 form under a different runtime (`A-R4-HDR`), changed timings (`exact`); rejected — the 116/119 form under the reference runtime, a HIST-R3 discrepancy at line 5, `optimize 1` (both), a changed substantive line (both), an additional failing check with its summary (both), exit 0 and 2, missing, malformed, extra-field and wrong-runtime headers, non-empty stderr.
+
+Fresh runs on this host (Node v20.20.0, Python 3.12.3 = the reference runtime): HIST-R3 and HIST-R4 accepted as `exact` (§V6). A runtime different from the reference is exercised only by the recorded-output controls above.
+
+### V5. Faults: planned versus observed
+
+Each fault runs the 37 controls and 22 historical controls in-process; detection requires a hit, exactly the predicted failing controls with the predicted mode, no other switch hit, and an identical clean run afterwards (CLEAN-RERUN).
+
+| Fault | Reintroduced defect | Predicted = observed failing (mode) | Hits |
+|---|---|---|---|
+| F01 | `ident` uses insertion-order `repr` for records nested > 64 | R10-57/63/64-REV, R10-NEST-REV, R11-DUP-SAME (wrong: conflict) | 52 |
+| F02 | `ident` ignores content nested deeper than 16 levels | R10-CONTENT, R10-TRUE1, R10-ARRAY (wrong: duplicate) | 60 |
+| F03 | refused-entry key rendered recursively | R11-DEEP5000, R11-DEEP20000, R11-NEAR, R11-DUP-CONFLICT, R11-DUP-SAME (`RecursionError`) | 5 |
+| F04 | integers always converted to decimal | R11-INT, R11-DUP-SAME-INT (`ValueError`) | 2 |
+| F05 | ownership from rendered prefixes | R12-COLON (wrong: extra `RETRY-REPORT-INVALID`) | 1 |
+| F06 | member names unescaped | R12-SLASH, R12-TILDE, R12-BOTH, R12-NESTED-SLASH (wrong pointer) | 8 |
+| F07 | historical header compared literally | H-RUNTIME-R3, H-RUNTIME-R4, H-R4-116 (wrong: rejected) | 4 |
+| F08 | historical line comparison skipped (counts kept) | H-SUBST-R3, H-SUBST-R4, H-R4-116-LINE5 (wrong: accepted) | 7 |
+
+8/8 detected as predicted. F05 is caught only by `report:foo`, because with C2's escaping `report/abc` no longer renders with a `/report/` prefix (predicted). F01's R11-DUP-SAME failure relies on 3.12.3's `repr` handling 5 000 levels (on 3.10 it would raise instead).
+
+### V6. Regression and historical results
+
+- **R4-REG.** The unedited Repair 4 suite with its accounting bound to `account5.py`: 92/93 checks pass (17 220 calls); the one failure is SUBST-RETRY, with a note byte-identical to `repair-4/runs/run-final.txt` (D-R4-P1, 5 of 6 390); R3-REG inside it 109/109 (34 562 calls). AUDIT4 (parses `account4.py`) and HIST-R3 are excluded; AUDIT5 applies AUDIT4's rules to `account5.py`. The escaping change and the new encoder change no Repair 3 or Repair 4 result.
+- **HIST-R3 / HIST-R4.** Run fresh by `check-a4-r5.py` (unedited checkers, `python3 -B`). Repair 3: exit 1, every line equal to the recorded run apart from timings, `check-a4-r3: 148/152 as predicted (110/110 checks, 29/33 faults, 8/8 prerequisites, clean rerun 1/1)`, 33 fault lines all with hits and a failing check, failing exactly F14 F17 F18 F24 (D-R3-P1…P4). Repair 4: exit 1, every line equal apart from timings, `check-a4-r4: 117/119 as predicted (94/95 checks, 22/23 faults, clean rerun 1/1); not as predicted: ['SUBST-RETRY', 'G09']`, detected 23/23 (D-R4-P1, D-R4-P2). The 116/119 of re-review 4 is the accepted deviation A-R4-HDR, which this host does not produce (same runtime as the reference); its recognition is shown by H-R4-116 and its limits by H-R4-116-SAMEHDR and H-R4-116-LINE5.
+- **Earlier examples.** The original AV-A4 worked examples and the original-versus-revised prediction accounting run inside HIST-R3's prerequisites (`check-a4.py` 11/11, Repair 1 76/76, Repair 2 85/85), unchanged.
+- **Unchanged files.** `git diff 42ed747b -- artifacts ':(exclude)artifacts/AV-A4/repair-5' ':(exclude)artifacts/AV-A4.md'` is empty; `artifacts/AV-A4.md` only gains this section.
+
+### V7. Prediction deviations
+
+None. Every check, control and fault matched its prediction on the first complete run and on the earlier `--quick` development run.
+
+Post-expectation changes to the checker or implementation before the first complete run: none to predictions, controls or expectations. During development, `account5.py` replaced an identity sentinel (`object()` compared with `is`) and an exact-type test by a stack flag and `isinstance`, so that AUDIT5 (AUDIT4's identity rule) holds; and three cosmetic checker edits (a stray `if True`, use of `sys.executable` for the historical children, `re` imported directly). All were made before the first `--quick` run.
+
+**Post-run checker fix (disclosed).** The first complete run (`check-a4-r5: 80/80`, exit 0) and its `-O` companion printed two historical-control notes cut at 300 characters with a trailing blank, which `git diff --check` rejects. `show()` now strips trailing whitespace from each printed line; no check, comparison, prediction or control changed. Those two outputs were not committed (kept in the executor's scratch folder); `runs/run-final.txt` and `runs/run-final-O.txt` are the complete reruns with the fixed checker, and they are identical to the first run line for line apart from the stripped blanks and timings.
+
+### V8. Remaining limitations and judgments
+
+- **Runtimes.** Only Python 3.12.3 and Node v20.20.0 exist on this host; Python 3.10 and Node 22/24 were not exercised (no interpreter downloads). Runtime differences are exercised through the recorded-output controls only.
+- **Optimized mode.** The historical checkers are always run at optimization 0 (their recorded mode). The `-O` run of `check-a4-r5.py` covers the new checks and compares the historical outputs captured by the ordinary run (`--hist-from`).
+- **Non-JSON Python values** other than the tagged kinds are identified by type name only. They are outside the JSON-compatible input contract, every position validates its type, and every member of a duplicate group is refused whether it is called a duplicate or a conflict.
+- **Huge integers.** Integers over 1 920 bits are tagged hexadecimal text. Such values are never valid (the vocabulary limit is 2⁵³−1), so the text only affects identity among refused records and the refused-order tie-break.
+- **J-R5-1 (for the reviewer).** C2 escapes member names in unknown-member diagnostics too (the Repair 4 §U13 "unescaped" limitation is withdrawn); no Repair 3 or 4 expectation changed.
+- **J-R5-2 (for the reviewer).** Fault runs exclude REVIEWER-AFTER, the properties, R4-REG and the historical runs (expectations §6).
+
+No owner decision is raised. D-AV-08 stays `proposed`.
+
+### V9. Reproduction commands
+
+From the pack folder:
+
+```
+python3 -B artifacts/AV-A4/repair-5/check-a4-r5.py                      # about 25 min; runs both historical checkers
+python3 -B artifacts/AV-A4/repair-5/check-a4-r5.py --save-hist DIR      # same, keeps the historical outputs
+python3 -B -O artifacts/AV-A4/repair-5/check-a4-r5.py --hist-from DIR   # optimized; compares the captured outputs
+python3 -B artifacts/AV-A4/repair-5/check-a4-r5.py --quick              # development mode only
+python3 -B artifacts/AV-A4/repair-5/controls5.py
+python3 -B artifacts/AV-A4/repair-5/repro/reviewer-r4.py                # before
+python3 -B artifacts/AV-A4/repair-5/repro/reviewer-r4-after.py
+python3 -B artifacts/AV-A4/repair-5/repro/controls-run.py artifacts/AV-A4/repair-4/account4.py
+python3 -B artifacts/AV-A4/repair-5/repro/controls-run.py artifacts/AV-A4/repair-5/account5.py
+python3 -B artifacts/AV-A4/repair-5/repro/o1-before.py
+```
+
+### V10. Verification
+
+| Command (Node v20.20.0, Python 3.12.3, 8 cores, shared host) | Result |
+|---|---|
+| `python3 -B artifacts/AV-A4/repair-5/check-a4-r5.py --save-hist <scratch>` (pack folder) | `check-a4-r5: 80/80 as predicted (72/72 checks incl. 2 historical, 8/8 faults); not as predicted: []`, exit 0 (`runs/run-final.txt`, 83 lines; clean checks about 520 s with the historical checkers running alongside, about 25 min in all) |
+| `python3 -B -O … --hist-from <scratch>` (asserts stripped; historical outputs from the run above) | exit 0, 80/80; identical to `run-final.txt` apart from the `optimize` flag, timings and `fresh` → `captured` (`runs/run-final-O.txt`) |
+| `--quick` (development, before the complete runs) | 78/78 as predicted, the same control, property, R4-REG and fault lines |
+| `repro/` before and after scripts | as committed (§V1); `controls-run.py` with account4 rerun: identical to `controls-before.txt` |
+| `check-pack.py`; `--base 177c6735e8aa91392416eebab4f0d9470977bbe0`; `--next`; `git diff --check`; `ppl-whitespace.sh` | at the candidate: `check-pack: PASS` (against origin/main); `check-pack: PASS` (since the claim); `--next` prints `EXECUTE AV-B1a` (AV-A4 is not offered while in progress); `git diff --check` clean; `PASS: no whitespace errors`. At the submission: see the submission commit body and the TRACKER line |
+| Python 3.10, Node 22/24 | not installed; not exercised |
+
+No package test suite was run, because no package code changed; the pathway-language build is used by the Repair 3 prerequisites inside HIST-R3.
+
+### V11. Fresh-clone reproduction (submission)
+
+Performed after the candidate is pushed; the result is in the submission commit body.

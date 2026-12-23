@@ -1,0 +1,83 @@
+node v20.20.0; python 3.12.3; optimize 0
+ok   R10-56-SAME: refused [('a1', 1, ['ATTEMPT-ID-DUPLICATE']), ('a1', 1, ['ATTEMPT-ID-DUPLICATE'])]; score None; pointers []
+ok   R10-56-REV: refused [('a1', 1, ['ATTEMPT-ID-DUPLICATE']), ('a1', 1, ['ATTEMPT-ID-DUPLICATE'])]; score None; pointers []
+ok   R10-57-SAME: refused [('a1', 1, ['ATTEMPT-ID-DUPLICATE']), ('a1', 1, ['ATTEMPT-ID-DUPLICATE'])]; score None; pointers []
+ok   R10-57-REV: refused [('a1', 1, ['ATTEMPT-ID-DUPLICATE']), ('a1', 1, ['ATTEMPT-ID-DUPLICATE'])]; score None; pointers []
+ok   R10-63-SAME: refused [('a1', 1, ['ATTEMPT-ID-DUPLICATE']), ('a1', 1, ['ATTEMPT-ID-DUPLICATE'])]; score None; pointers []
+ok   R10-63-REV: refused [('a1', 1, ['ATTEMPT-ID-DUPLICATE']), ('a1', 1, ['ATTEMPT-ID-DUPLICATE'])]; score None; pointers []
+ok   R10-64-SAME: refused [('a1', 1, ['ATTEMPT-ID-DUPLICATE']), ('a1', 1, ['ATTEMPT-ID-DUPLICATE'])]; score None; pointers []
+ok   R10-64-REV: refused [('a1', 1, ['ATTEMPT-ID-DUPLICATE']), ('a1', 1, ['ATTEMPT-ID-DUPLICATE'])]; score None; pointers []
+ok   R10-NEST-REV: refused [('a1', 1, ['ATTEMPT-ID-DUPLICATE']), ('a1', 1, ['ATTEMPT-ID-DUPLICATE'])]; score None; pointers []
+ok   R10-CONTENT: refused [('a1', 1, ['ATTEMPT-ID-CONFLICT']), ('a1', 1, ['ATTEMPT-ID-CONFLICT'])]; score None; pointers []
+ok   R10-TRUE1: refused [('a1', 1, ['ATTEMPT-ID-CONFLICT']), ('a1', 1, ['ATTEMPT-ID-CONFLICT'])]; score None; pointers []
+ok   R10-LABEL: refused [('a1', 1, ['ATTEMPT-ID-DUPLICATE']), ('a1', 1, ['ATTEMPT-ID-DUPLICATE'])]; score None; pointers []
+ok   R10-ARRAY: refused [('a1', 1, ['ATTEMPT-ID-CONFLICT']), ('a1', 1, ['ATTEMPT-ID-CONFLICT'])]; score None; pointers []
+ok   R11-DEEP5000: refused [('bad', 2, ['RETRY-REPORT-INVALID'])]; score 8/8; pointers ['/report/cases/0/items/0/fields/0/actual']
+ok   R11-DEEP20000: refused [('bad', 2, ['RETRY-REPORT-INVALID'])]; score 8/8; pointers ['/report/cases/0/items/0/fields/0/actual']
+ok   R11-INT: refused [('bad', 2, ['RETRY-REPORT-INVALID'])]; score 8/8; pointers ['/report/cases/0/items/0/fields/0/actual']
+ok   R11-NEAR: refused [('a1', 1, ['ATTEMPT-ID-CONFLICT']), ('a1', 2, ['ATTEMPT-ID-CONFLICT', 'ATTEMPT-RECORD-INVALID'])]; score None; pointers ['/extra']
+ok   R11-DUP-CONFLICT: refused [('a1', 1, ['ATTEMPT-ID-CONFLICT']), ('a1', 2, ['ATTEMPT-ID-CONFLICT', 'RETRY-REPORT-INVALID'])]; score None; pointers ['/report/cases/0/items/0/fields/0/actual']
+ok   R11-DUP-SAME: refused [('bad', 2, ['ATTEMPT-ID-DUPLICATE', 'RETRY-REPORT-INVALID']), ('bad', 2, ['ATTEMPT-ID-DUPLICATE', 'RETRY-REPORT-INVALID'])]; score 8/8; pointers ['/report/cases/0/items/0/fields/0/actual']
+ok   R11-DUP-SAME-INT: refused [('bad', 2, ['ATTEMPT-ID-DUPLICATE', 'RETRY-REPORT-INVALID']), ('bad', 2, ['ATTEMPT-ID-DUPLICATE', 'RETRY-REPORT-INVALID'])]; score 8/8; pointers ['/report/cases/0/items/0/fields/0/actual']
+ok   R11-BOUND64: refused []; score 8/8; pointers []
+ok   R11-BOUND65: refused [('a1', 1, ['RETRY-REPORT-INVALID'])]; score None; pointers ['/report/cases/1/items/0/fields/0/actual', '/report/cases/1/items/0/fields/0/expected']
+ok   R11-BOUND65-SIBLING: refused [('bad', 2, ['RETRY-REPORT-INVALID'])]; score 8/8; pointers ['/report/cases/1/items/0/fields/0/actual', '/report/cases/1/items/0/fields/0/expected']
+ok   R11-INT-SAFE: refused []; score 8/8; pointers []
+ok   R11-INT-NEG-SAFE: refused []; score 8/8; pointers []
+ok   R11-INT-UNSAFE: refused [('a1', 1, ['RETRY-REPORT-INVALID'])]; score None; pointers ['/report/cases/1/items/0/fields/0/actual', '/report/cases/1/items/0/fields/0/expected']
+ok   R12-OTHER: refused [('bad', 2, ['ATTEMPT-RECORD-INVALID'])]; score 8/8; pointers ['/other']
+ok   R12-SLASH: refused [('bad', 2, ['ATTEMPT-RECORD-INVALID'])]; score 8/8; pointers ['/report~1abc']
+ok   R12-COLON: refused [('bad', 2, ['ATTEMPT-RECORD-INVALID'])]; score 8/8; pointers ['/report:foo']
+ok   R12-TILDE: refused [('bad', 2, ['ATTEMPT-RECORD-INVALID'])]; score 8/8; pointers ['/report~0foo']
+ok   R12-BOTH: refused [('bad', 2, ['ATTEMPT-RECORD-INVALID'])]; score 8/8; pointers ['/report~01~1x']
+ok   R12-NAME-ENV: refused [('bad', 2, ['ATTEMPT-RECORD-INVALID'])]; score 8/8; pointers ['']
+ok   R12-NAME-REP: refused [('bad', 2, ['RETRY-REPORT-INVALID'])]; score 8/8; pointers ['/report']
+ok   R12-NESTED: refused [('bad', 2, ['RETRY-REPORT-INVALID'])]; score 8/8; pointers ['/report/cases/0/items/0/fields/0/reason']
+ok   R12-NESTED-SLASH: refused [('bad', 2, ['RETRY-REPORT-INVALID'])]; score 8/8; pointers ['/report/x~1y']
+ok   R12-SEQ: refused [('bad', "'\\ud800'", ['ATTEMPT-RECORD-INVALID', 'ATTEMPT-SEQUENCE-INVALID'])]; score 8/8; pointers ['/sequence']
+ok   R12-SUPP: refused []; score 8/8; pointers []
+ok   H-REF-R3: accepted (exact)
+ok   H-REF-R4: accepted (exact)
+ok   H-RUNTIME-R3: accepted (runtime-only)
+ok   H-RUNTIME-R4: accepted (runtime-only)
+ok   H-R4-116: accepted (A-R4-HDR)
+ok   H-R4-116-SAMEHDR: rejected: line 123 differs from the reference (124 vs 124 lines): 'FAIL HIST-R3: output differs from artifacts/AV-A4/repair-3/runs/run-final.txt at line 1 (160 vs 160 '; summary "check-a4-r4: 116/119 as predicted (93/95 checks, 22/23 faults, clean rerun 1/1); not as predicted: ['SUBST-RETRY', 'HIST"; failing
+ok   H-R4-116-LINE5: rejected: line 123 differs from the reference (124 vs 124 lines): 'FAIL HIST-R3: output differs from artifacts/AV-A4/repair-3/runs/run-final.txt at line 5 (160 vs 160 '; summary "check-a4-r4: 116/119 as predicted (93/95 checks, 22/23 faults, clean rerun 1/1); not as predicted: ['SUBST-RETRY', 'HIST"; failing
+ok   H-TIMING-R3: accepted (exact)
+ok   H-TIMING-R4: accepted (exact)
+ok   H-OPT-R3: rejected: optimize 1, expected 0
+ok   H-OPT-R4: rejected: optimize 1, expected 0
+ok   H-SUBST-R3: rejected: line 14 differs from the reference (160 vs 160 lines): 'ok   R3-01: refused []; view partial score None diagnostic None withheld [] (changed)'
+ok   H-SUBST-R4: rejected: line 85 differs from the reference (124 vs 124 lines): 'ok   MEMBER-ORDER: 74 named cases'
+ok   H-EXTRA-FAIL-R3: rejected: line 14 differs from the reference (160 vs 160 lines): 'FAIL R3-01: refused []; view partial score None diagnostic None withheld []'; summary 'check-a4-r3: 147/152 as predicted (109/110 checks, 29/33 faults, 8/8 prerequisites, clean rerun 1/1)'; failing lines ['R3-01', 'fault F14', 'fault F17', 'fau
+ok   H-EXTRA-FAIL-R4: rejected: line 2 differs from the reference (124 vs 124 lines): "FAIL R7-01: refused []; score None diagnostic 6/6 withheld ['EVALUATED-RESULT-CONFLICT'] conflicts ["; summary "check-a4-r4: 116/119 as predicted (93/95 checks, 22/23 faults, clean rerun 1/1); not as predicted: ['R7-01', 'SUBST-RETR"; failing li
+ok   H-EXIT-R3: rejected: exit 0, expected 1
+ok   H-EXIT-R4: rejected: exit 2, expected 1
+ok   H-HDR-MISSING: rejected: missing or malformed runtime header 'ok   prerequisite build-examples.py: exit 0; AR-V 55bdcec96f8b947829321e718774f4'; line 2 differs from the reference (159 vs 160 lines): 'ok   prerequisite check-a4.py: exit 0; check-a4: 11/11 as predicted'
+ok   H-HDR-MALFORMED: rejected: missing or malformed runtime header 'node 20.20.0; python 3.12.3; optimize 0'
+ok   H-HDR-EXTRA: rejected: missing or malformed runtime header 'node v20.20.0; python 3.12.3; optimize 0; extra 1'
+ok   H-HDR-UNEXPECTED: rejected: header names node v24.12.0 python 3.10.5, but the run used node v20.20.0 python 3.12.3
+ok   H-STDERR-R3: rejected: stderr 'Traceback (most recent call last):'
+ok   NO-EXCEPTION: 37 controls (187 calls)
+ok   NOMUTATE: 37 controls (187 calls)
+ok   PERMUTE: 37 controls (187 calls)
+ok   REPEAT: 37 controls (187 calls)
+ok   ORIG-FIXED: 37 controls (187 calls)
+ok   DIAG-SAFE: 37 controls (187 calls)
+ok   REVIEWER-AFTER: 14 lines exactly as expected (exit 0)
+ok   ENCODER-EQ: 280 values: scanon equals json.dumps(sort_keys=True, ensure_ascii=False, separators=(',', ':'))
+ok   AUDIT5: no assert, repr, id, identity use, limit change, broad handler, sentinel, lossy handler or hashlib outside fault code
+ok   R4-REG: 92/93 Repair 4 checks pass (17220 calls); SUBST-RETRY fails with the recorded D-R4-P1 note (5 of 6390); 109/109 Repair 3 checks pass (34562 calls, full)
+     clean checks: 642.3 s
+ok   fault F01: hits 52; failing ['R10-57-REV', 'R10-63-REV', 'R10-64-REV', 'R10-NEST-REV', 'R11-DUP-SAME'] (wrong)
+ok   fault F02: hits 60; failing ['R10-ARRAY', 'R10-CONTENT', 'R10-TRUE1'] (wrong)
+ok   fault F03: hits 5; failing ['R11-DEEP20000', 'R11-DEEP5000', 'R11-DUP-CONFLICT', 'R11-DUP-SAME', 'R11-NEAR'] (RecursionError)
+ok   fault F04: hits 2; failing ['R11-DUP-SAME-INT', 'R11-INT'] (ValueError)
+ok   fault F05: hits 1; failing ['R12-COLON'] (wrong)
+ok   fault F06: hits 8; failing ['R12-BOTH', 'R12-NESTED-SLASH', 'R12-SLASH', 'R12-TILDE'] (wrong)
+ok   fault F07: hits 4; failing ['H-R4-116', 'H-RUNTIME-R3', 'H-RUNTIME-R4'] (wrong)
+ok   fault F08: hits 7; failing ['H-R4-116-LINE5', 'H-SUBST-R3', 'H-SUBST-R4'] (wrong)
+ok   CLEAN-RERUN: control and historical-control results identical to the first clean run after the faults
+ok   HIST-R3: fresh run accepted (exact); header node v20.20.0 python 3.12.3 optimize 0; exit 1; check-a4-r3: 148/152 as predicted (110/110 checks, 29/33 faults, 8/8 prerequisites, clean rerun 1/1)
+ok   HIST-R4: fresh run accepted (exact); header node v20.20.0 python 3.12.3 optimize 0; exit 1; check-a4-r4: 117/119 as predicted (94/95 checks, 22/23 faults, clean rerun 1/1); not as predicted: ['SUBST-RETRY', 'G09']
+check-a4-r5: 80/80 as predicted (72/72 checks incl. 2 historical, 8/8 faults); not as predicted: []
