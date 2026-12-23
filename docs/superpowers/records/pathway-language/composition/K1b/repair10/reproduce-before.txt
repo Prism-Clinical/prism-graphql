@@ -1,0 +1,23 @@
+python 3.12.3 on linux
+alias is a symlink: True; pack is a symlink: True
+
+[TMPDIR=<alias> --self-test 'repair9 G01'] exit 1
+  FAIL: repair9 G01 F2 reviewer case: first empty-digest part -> 64 zeros -> [PLAN] exit 2; expected 'changes the region SHA-256 cell of K1b.7b in the K1b.7 parts ledger', got no error (all errors: [])
+  self-test: FAILED
+
+[TMPDIR=<physical> --self-test 'repair9 G01'] exit 0
+  PASS: repair9 G01 F2 reviewer case: first empty-digest part -> 64 zeros -> [PLAN] exit 1; scope: PLAN (planning) changes the region SHA-256 cell of K1b.7b in the K1b.7 parts ledger ('—' -> '0000000000000000000000000000000000000000000000000000000000000000'; planning never writes, replaces or erases region digests)
+  self-test: all controls passed
+
+[<pack alias>/K1b/check-batches.py --scope PLAN ae18b8ef f44065c1] exit 2
+  error: Command '['git', '-C', '<top>', 'ls-tree', '-r', '--name-only', 'f44065c1', '../../../../../../../r10-repro-*/pack']' returned non-zero exit status 128.
+
+[K1b/check-batches.py --scope PLAN ae18b8ef f44065c1] exit 0
+  scope PLAN (planning) ae18b8ef..f44065c1: 16 file(s) changed
+  scope: 0 error(s)
+
+[git ls-tree f44065c1 <rel>, logical pack (as submitted)] rel='../../../../../../../r10-repro-*/pack' exit 128; 0 paths; stderr: "fatal: ../../../../../../../r10-repro-*/pack: '../../../../../../../r10-repro-*/pack' is outside repository at '<top>'"
+
+[git ls-tree f44065c1 <rel>, physical pack] rel='docs/superpowers/records/pathway-language/composition' exit 0; 142 paths; stderr: ''
+
+summary: selftest_alias exit 1, selftest_physical exit 0, scope_alias exit 2, scope_physical exit 0
