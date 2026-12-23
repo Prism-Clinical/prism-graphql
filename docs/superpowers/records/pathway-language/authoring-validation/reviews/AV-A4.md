@@ -223,3 +223,82 @@ D-R3-P1–P4 accepted as disclosed prediction errors. Each mutation was detected
 D-AV-08 remains proposed. No successor released.
 
 Verdict: changes-requested
+
+## Re-review 4
+
+Reviewer: Codex independent AV review session
+Reviewer kind: agent
+Target: 835a93a896d7b7fbf516a9783b640e4e4a724e37
+Claim base: 3ef6c57cd3e0bcf0a903721f8f58fd57dfebc922
+
+2026-12-22. Fetched the in-review target. Claim b629f791, expectations 01e167f8, candidate 7c679caf and submission 835a93a8 are ordered. All 29 paths are in the A4 artifact, repair-4 directory and tracker. No frozen inputs, oracle or predictions changed after lock. No engine, decision, prior review or SPEC changes.
+
+### Prior findings and judgments
+
+Replayed reviewer-r7-after.py and reviewer-r89-after.py with python3 -B. R7 resolved for all four JSON type contrasts, each with null retry score and EVALUATED-RESULT-CONFLICT. R8 resolved for scope, from and class, each ORIGINAL-INVALID with no view. R9 resolved for the unpaired surrogate in a report field, RETRY-REPORT-INVALID with valid sibling 8/8. The old print expression assumes a retry view exists, so its TypeError on a refused original is in the reproduction script.
+
+J-R4-1 is consistent with collecting all applicable reasons. A malformed sequence with bad Unicode violates both the record and sequence rules. J-R4-2 is sufficient because keys must already satisfy explicit ASCII grammars. This leaves Q2 and D-AV-08 unchanged.
+
+### R10 — blocking — Reordering the envelope changes the duplicate verdict
+
+Repair 4 account4.py lines 43–65 and 894–907, expectations §2.1, I3 and R8-33. A supported field nested 57 levels is accepted, but the enclosing record exceeds the helper's depth 64. scanon switches to insertion-order-sensitive repr. The same two records change from ATTEMPT-ID-DUPLICATE to ATTEMPT-ID-CONFLICT solely by reversing top-level members. Reproduced at 57, 63 and 64 on Python 3.10.5 and 3.12.11. At 56 both are duplicates. Require identical classifications throughout the allowed field depth, preserving actual content differences and excluding the display label.
+
+### R11 — blocking — Sorting or comparing refused attempts can still abort accounting
+
+Same helper and account4.py lines 907 and 979, expectations §2.4, I9 and I14. A 5,000-deep field in a malformed retry alongside a valid attempt raises RecursionError in repr on Python 3.10.5. Python 3.12.11 refuses that field correctly, but a direct integer of 10**5000 there raises ValueError in json.dumps with the default digit cap. Reject the malformed report and preserve the independent sibling's 8/8. Avoid recursively rendering rejected inputs and avoid relying on an unlimited integer-to-string conversion. A parser-accepted reproduction on 3.10.5 is included below. A duplicate group must be refused under its identity rules without an exception.
+
+### R12 — blocking — A member name can misattribute an envelope defect to the report
+
+account4.py lines 189–220 and 577–581, expectations §2.3. A malformed value in an unknown top-level member named report/abc or report:foo produces an extra RETRY-REPORT-INVALID even though the report is unchanged. An otherwise identical member named other yields only ATTEMPT-RECORD-INVALID, the correct result for all three. The code infers location from rendered diagnostic text. Classify by structural location and escape slash and tilde in JSON Pointer tokens. Keep the dual codes for truly independent violations such as an invalid sequence.
+
+### Independent reproductions
+
+Run from the pack root with python3 -B, then Python 3.12 with its default digit cap.
+
+```python
+import copy, json, runpy
+m = runpy.run_path('artifacts/AV-A4/repair-2/check-a4-r2.py')
+account = runpy.run_path('artifacts/AV-A4/repair-4/account4.py')['account']
+b,k,o,(r,) = m['build_case']('R2-01')
+k = [list(x) for x in k]
+def exercise(rs):
+    try:
+        x = account(b,k,o,rs)
+        print([a['reasons'] for a in x['refused']], (x['retry'] or {}).get('measure',{}).get('score'))
+    except Exception as e:
+        print(type(e).__name__, str(e)[:90])
+def nested(n):
+    v = 0
+    for _ in range(n):
+        v = [v]
+    return v
+for n in (56,57,63,64):
+    t = copy.deepcopy(r)
+    v = nested(n)
+    t['report']['cases'][0]['items'][0]['fields'][0].update(expected=v, actual=v)
+    exercise([t,t])
+    exercise([t,dict(reversed(t.items()))])
+for v in (nested(5000),10**5000):
+    t = copy.deepcopy(r)
+    t.update(attemptId='bad',sequence=2)
+    t['report']['cases'][0]['items'][0]['fields'][0]['actual'] = v
+    exercise([r,t])
+for name in ('other','report/abc','report:foo'):
+    t = dict(r,attemptId='bad',sequence=2)
+    t[name] = '\ud800'
+    exercise([r,t])
+# Python 3.10.5 near its default parser limit. Exact cutoff varies with stack depth.
+t = dict(r, sequence=2, extra='deep')
+data = json.loads(json.dumps([r,t]).replace('"deep"','['*991+'0'+']'*991))
+exercise(data)
+```
+
+### Verification and disposition
+
+Python 3.10.5 and Node 24.12.0, python3 -B artifacts/AV-A4/repair-4/check-a4-r4.py exited 1 with **116/119**. Clean rerun identical, 17,220 calls per clean run, 23/23 faults detected and 22/23 detection predictions met. I accept D-R4-P1 (five extra sequence codes as explained above) and D-R4-P2 (G09 caught elsewhere, R8-19 raised KeyError only under injection). Keep both predictions unchanged. Replayed the new examples on Python 3.10.5 and 3.12.11. write-expected.py --check, git diff --check and check-pack.py --base 3ef6c57 and --base 50d708c3 passed. No independent optimized campaign or human trial.
+
+**O1 — optional — Historical runtime metadata.** The extra miss against 117/119 is HIST-R3, which reported a line 1 difference, with all 160 lines present and no other failure category. Comparing the independent Repair 3 log from this same checkout and runtime to the frozen reference with the timing substitution showed only the Node/Python header differed (reference 20.20.0 and 3.12.3). The embedded process did not print the full diff. In the next harness, record versions separately and verify the exact substantive lines, exit, counts and known misses, preserving the optimization flag. Add a negative control for a changed substantive line.
+
+No new owner decision. D-AV-08 remains proposed. No successor released.
+
+Verdict: changes-requested
