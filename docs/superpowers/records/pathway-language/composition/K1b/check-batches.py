@@ -1329,7 +1329,8 @@ def scope_errors(d):
 def scope_cli(i, base, target):
     top = subprocess.run(["git", "-C", PACK, "rev-parse", "--show-toplevel"], capture_output=True, text=True,
                          check=True).stdout.strip()
-    rel = os.path.relpath(PACK, top)
+    # physical paths on both sides: git reports a physical top level, PACK may be reached through a symlink
+    rel = os.path.relpath(os.path.realpath(PACK), os.path.realpath(top))
     git = lambda *a: subprocess.run(["git", "-C", top, *a], capture_output=True, text=True, check=True).stdout
     to_pack = lambda p: p[len(rel) + 1:] if p.startswith(rel + "/") else "../" + p
     changed = [to_pack(p) for p in git("diff", "--name-only", base, target).splitlines()]
@@ -4109,17 +4110,11 @@ def r9_git(*a, cwd):
                           capture_output=True, text=True, env=dict(os.environ, GIT_CONFIG_NOSYSTEM="1"))
 
 
-def r9_scope_case(item, base_edits, target_edits):
+def r9_scope_case(item, base_edits, target_edits, via=None):
     """This checker's real --scope in a temporary repository holding a copy of the pack: base = pack + base_edits,
-    target = pack + target_edits (both committed on the pack). Returns (exit, errors)."""
-    if "repo" not in R9_GIT:
-        tmp = tempfile.mkdtemp(prefix="r9-git-")
-        R9_GIT["tmp"], R9_GIT["repo"] = tmp, os.path.join(tmp, "repo")
-        shutil.copytree(PACK, os.path.join(R9_GIT["repo"], "composition"), ignore=shutil.ignore_patterns("__pycache__"))
-        for a in (("init", "-q"), ("add", "-A"), ("commit", "-qm", "pack"), ("tag", "pack")):
-            r = r9_git(*a, cwd=R9_GIT["repo"])
-            if r.returncode:
-                raise FixtureError(f"git {a[0]}: {r.stderr.strip()[:200]}")
+    target = pack + target_edits (both committed on the pack). via (repair 10) picks the path the copied checker is
+    run through: None (as created), "physical", "alias" or "combined" (r10_checker). Returns (exit, errors, stderr)."""
+    r9_repo()
     repo, shas = R9_GIT["repo"], []
     for edits in (base_edits, target_edits):
         r9_git("checkout", "-qf", "--detach", "pack", cwd=repo)
@@ -4134,16 +4129,60 @@ def r9_scope_case(item, base_edits, target_edits):
         r9_git("commit", "-q", "--allow-empty", "-m", "case", cwd=repo)
         shas.append(r9_git("rev-parse", "HEAD", cwd=repo).stdout.strip())
     r9_git("checkout", "-qf", "--detach", "pack", cwd=repo)
-    r = subprocess.run([sys.executable, "-I", *(["-O"] if sys.flags.optimize else []),
-                        os.path.join(repo, "composition", "K1b", "check-batches.py"), "--scope", item, *shas],
-                       capture_output=True, text=True)
+    return r9_run_scope(item, shas, via)
+
+
+def r9_run_scope(item, revs, via=None):
+    """The copied checker's --scope item revs... in the temporary repository: (exit, errors, stderr)."""
+    r = subprocess.run([sys.executable, "-I", *(["-O"] if sys.flags.optimize else []), r10_checker(via),
+                        "--scope", item, *revs], capture_output=True, text=True)
     if "Traceback" in r.stderr:
         raise FixtureError("scope run crashed: " + r.stderr.strip().splitlines()[-1])
-    return r.returncode, [l[len("ERROR: "):] for l in r.stdout.splitlines() if l.startswith("ERROR: ")]
+    return r.returncode, [l[len("ERROR: "):] for l in r.stdout.splitlines() if l.startswith("ERROR: ")], r.stderr
 
 
-def repair9_git():
-    """(name, fn) real --scope controls over temporary git histories (EXPECTATIONS.md E.2)."""
+def r9_verdict(it, rc, errs, stderr, want, only=True):
+    """Judge one temporary-history scope run. Only exit 0 (no errors) or 1 (errors) is a scope decision; any other
+    exit is a harness or Git failure, reported with the subprocess's stderr and never counted as a rejection."""
+    if rc not in (0, 1):
+        tail = " | ".join(l.strip()[:200] for l in stderr.strip().splitlines()[-3:]) or "(empty)"
+        return False, f"[{it}] harness failure: scope subprocess exited {rc} (expected 0 or 1, so no scope " \
+                      f"decision was made); stderr: {tail}"
+    good, det = scope_judge(errs, want, only)
+    return good and rc == (0 if want is None else 1), f"[{it}] exit {rc}; {det}"
+
+
+def r9_repo():
+    """The temporary repository holding a copy of the pack, tagged "pack" (created once per self-test)."""
+    if "repo" not in R9_GIT:
+        tmp = tempfile.mkdtemp(prefix="r9-git-")
+        R9_GIT["tmp"], R9_GIT["repo"] = tmp, os.path.join(tmp, "repo")
+        shutil.copytree(PACK, os.path.join(R9_GIT["repo"], "composition"), ignore=shutil.ignore_patterns("__pycache__"))
+        for a in (("init", "-q"), ("add", "-A"), ("commit", "-qm", "pack"), ("tag", "pack")):
+            r = r9_git(*a, cwd=R9_GIT["repo"])
+            if r.returncode:
+                raise FixtureError(f"git {a[0]}: {r.stderr.strip()[:200]}")
+    return R9_GIT["repo"]
+
+
+def r10_checker(via=None):
+    """The copied checker's path in the temporary repository, reached physically or through genuine symlinks
+    (repair 10): "alias" = <tmp>/alias/repo/... with <tmp>/alias -> physical <tmp>; "combined" =
+    <tmp>/alias/pack/... with <tmp>/pack -> physical <tmp>/repo/composition (both a directory and a pack alias)."""
+    repo = r9_repo()
+    if via is None:
+        return os.path.join(repo, "composition", "K1b", "check-batches.py")
+    tmp, phys = R9_GIT["tmp"], os.path.realpath(R9_GIT["tmp"])
+    for link, target in (("alias", phys), ("pack", os.path.join(phys, "repo", "composition"))):
+        if not os.path.islink(os.path.join(tmp, link)):
+            os.symlink(target, os.path.join(tmp, link))
+    base = {"physical": os.path.join(phys, "repo", "composition"), "alias": os.path.join(tmp, "alias", "repo",
+            "composition"), "combined": os.path.join(tmp, "alias", "pack")}[via]
+    return os.path.join(base, "K1b", "check-batches.py")
+
+
+def repair9_git(via=None):
+    """(name, fn) real --scope controls over temporary git histories (EXPECTATIONS.md E.2); via: r10_checker."""
     T, Z, NZ = "K1b/TRACKER.md", "0" * 64, hashlib.sha256(b"repair 9").hexdigest()
     led = parts_ledger(read(PACK, T))[0] if os.path.exists(os.path.join(PACK, T)) else {}
     E = next((p for p in PARTS if p in led and code(led[p]["raw"][3]) in ("—", "")), None)
@@ -4191,9 +4230,8 @@ def repair9_git():
             if any(x is None for x in need):
                 return True, "not applicable: the real ledger has no such part"
             it = item() if callable(item) else item
-            rc, errs = r9_scope_case(it, base(), target())
-            good, det = scope_judge(errs, want() if callable(want) else want, only)
-            return good and rc == (0 if want is None else 1), f"[{it}] exit {rc}; {det}"
+            return r9_verdict(it, *r9_scope_case(it, base(), target(), via), want() if callable(want) else want,
+                              only)
         G.append((name, fn))
     n = lambda: []
     case("G01 F2 reviewer case: first empty-digest part -> 64 zeros", [E], "PLAN", n,
@@ -4241,6 +4279,89 @@ def repair9_git():
     case("G27 consolidation changes a part's digest", [A], "K1b.8", n, lambda: [cell(A, 3, f"`{NZ}`")],
          lambda: [f"scope: K1b.8 (consolidation) changes the K1b.7 parts ledger row of {A}"])
     return G
+
+
+R10_RANGE = ("ae18b8efd1983c1bdf4395e0ac20156083ca5d32", "f44065c1c3bd7159d4b3c4d40d3fb45e17a44c58")
+
+
+def repair10_controls():
+    """(name, fn) PLAN repair 10 (Repair 9 review F3 + O1): Git scope through physical paths and genuine symlink
+    aliases (K1b/repair10/EXPECTATIONS.md D)."""
+    G = {via: dict(repair9_git(via)) for via in ("physical", "alias", "combined")}
+    g = lambda via, name: next(fn for n, fn in G[via].items() if n.startswith(name + " "))
+    links = lambda *ls: all(os.path.islink(os.path.join(R9_GIT["tmp"], l)) for l in ls)
+
+    def gated(fn):
+        def run():
+            if fixture_pack():
+                return True, "skipped in a generated fixture pack; run in the real pack"
+            return fn()
+        return run
+
+    def aliased(via, name):
+        def run():
+            ok, det = g(via, name)()
+            real = links("alias") if via == "alias" else links("alias", "pack")
+            return ok and real, det + ("" if real else " (alias is not a symlink)")
+        return run
+
+    def direct(alias):
+        def run():
+            have = all(subprocess.run(["git", "-C", PACK, "cat-file", "-e", c + "^{commit}"],
+                                      capture_output=True).returncode == 0 for c in R10_RANGE)
+            if not have:
+                return True, "not applicable: not a Git checkout holding the Repair 9 submission range"
+            tmp = tempfile.mkdtemp(prefix="r10-pack-")
+            try:
+                os.symlink(os.path.realpath(PACK), os.path.join(tmp, "pack"))
+                outs = []
+                for base in [os.path.realpath(PACK)] + ([os.path.join(tmp, "pack")] if alias else []):
+                    r = subprocess.run([sys.executable, "-I", *(["-O"] if sys.flags.optimize else []),
+                                        os.path.join(base, "K1b", "check-batches.py"), "--scope", "PLAN", *R10_RANGE],
+                                       capture_output=True, text=True)
+                    outs.append((r.returncode, r.stdout, r.stderr))
+                rc, out, err = outs[-1]
+                same = outs[0][:2] == outs[-1][:2]
+                good = rc == 0 and ": 16 file(s) changed" in out and out.rstrip().endswith("scope: 0 error(s)") \
+                    and same and (not alias or os.path.islink(os.path.join(tmp, "pack")))
+                ls = out.strip().splitlines() or [""]
+                tail = (ls[0].split(": ")[-1] + "; " if len(ls) > 1 else "") + ls[-1] + \
+                    ("; stderr: " + err.strip().splitlines()[-1] if err.strip() else "")
+                return good, f"{'symlinked' if alias else 'physical'} checker exit {rc}; {tail}" + \
+                    ("" if not alias else "; output identical to the physical run" if same
+                     else "; output differs from the physical run")
+            finally:
+                shutil.rmtree(tmp, ignore_errors=True)
+        return run
+
+    def out_of_scope():
+        edit = [("CASES.md", lambda t: t + "\nRepair 10 out-of-scope control line.\n")]
+        res = {via: r9_scope_case("PLAN", [], edit, via) for via in ("alias", "physical")}
+        v = {via: r9_verdict("PLAN", *res[via], ["scope: PLAN (planning) may not change CASES.md"]) for via in res}
+        same = res["alias"][:2] == res["physical"][:2]
+        return v["alias"][0] and v["physical"][0] and same and links("alias"), \
+            f"alias {v['alias'][1]}; physical result identical: {same}"
+
+    def git_failure():
+        rc, errs, err = r9_run_scope("PLAN", ["f" * 40, "pack"])
+        ok, det = r9_verdict("PLAN", rc, errs, err, ["changes the region SHA-256 cell"])
+        good = rc == 2 and "fatal:" in err and not ok and "harness failure" in det and "exited 2" in det \
+            and "fatal:" in det
+        return good, f"subprocess exit {rc}; judged {'PASS' if ok else 'FAIL'}: {det[:300]}"
+
+    return [
+        ("P1 physical checker, permitted block reallocation (G21)", gated(g("physical", "G21"))),
+        ("P2 aliased checker (directory symlink), permitted block reallocation (G21)", gated(aliased("alias", "G21"))),
+        ("P3 physical checker, digest written into the empty cell (G01)", gated(g("physical", "G01"))),
+        ("P4 aliased checker (directory symlink), digest written into the empty cell (G01)",
+         gated(aliased("alias", "G01"))),
+        ("P5 real checkout, physical checker, --scope PLAN over the Repair 9 submission", gated(direct(False))),
+        ("P6 real checkout, checker through a symlink to the pack, same range and output", gated(direct(True))),
+        ("P7 combined directory and pack symlinks, digest written into the empty cell (G01)",
+         gated(aliased("combined", "G01"))),
+        ("P8 aliased and physical checkers reject an out-of-scope file (CASES.md)", gated(out_of_scope)),
+        ("P9 unexpected Git failure exposes its stderr and is never a scope rejection", gated(git_failure)),
+    ]
 
 
 def run_control(name, fn):
@@ -4342,6 +4463,9 @@ def _self_test():
     else:
         for name, fn in git:
             ok &= run_control(f"repair9 {name}", fn)
+    # PLAN repair 10 (Repair 9 review F3 + O1): K1b/repair10/EXPECTATIONS.md D
+    for name, fn in repair10_controls():
+        ok &= run_control(f"repair10 {name}", fn)
     if "tmp" in R9_GIT:
         shutil.rmtree(R9_GIT.pop("tmp"), ignore_errors=True)
         R9_GIT.clear()
@@ -4574,6 +4698,8 @@ def main(argv):
         errs = check()
     except (OSError, ValueError, subprocess.CalledProcessError) as e:
         print(f"error: {e}", file=sys.stderr)
+        for l in (getattr(e, "stderr", None) or "").strip().splitlines()[-3:]:
+            print(f"  stderr: {l[:300]}", file=sys.stderr)
         return 2
     for e in errs:
         print("ERROR:", e)
