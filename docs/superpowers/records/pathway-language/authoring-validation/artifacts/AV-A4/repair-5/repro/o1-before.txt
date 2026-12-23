@@ -1,0 +1,2 @@
+recorded header: ok   HIST-R3: exit 1; 160 lines equal to the recorded run (timings excepted); failing faults ['F14', 'F17', 'F18', 'F24'] only (D-R3-P1..P4); check-a4-r3: 148/152 as predicted (110/110 checks, 29/33 faults, 8/8 prerequisites, clean rerun 1/1)
+header node v24.12.0; python 3.10.5: FAIL HIST-R3: output differs from artifacts/AV-A4/repair-3/runs/run-final.txt at line 1 (160 vs 160 lines)
