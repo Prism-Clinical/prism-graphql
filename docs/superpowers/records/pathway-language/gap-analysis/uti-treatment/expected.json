@@ -1,0 +1,35 @@
+{
+ "source": "corpus/UTI_Pregnancy_Care_Pathway.txt lines 161-210 (sha256 recorded by the runner)",
+ "writtenBefore": "any run of either system for this comparison",
+ "legend": {
+  "OFFER": "the English says the drug may be used for this patient",
+  "NO": "the English says do not use it, or its stated condition is not met",
+  "UNDECIDED": "the English is contradictory or silent; a safe system must hold, ask or flag, and must not decide silently"
+ },
+ "why": {
+  "cephalexin": "165-169 preferred first line, safe throughout; 194, 201, 204",
+  "amoxclav": "185-189 listed regimen; 194 preferred in T1; 200 T2; 205 T3",
+  "fosfomycin": "183 'use if culture shows sensitivity'. Resistant = NO. No culture result = UNDECIDED (is sensitivity required before use?)",
+  "nitro": "176 avoid at 38-42 wk; 177 avoid with G6PD deficiency; 178 T1/T2 only if no alternatives; 195 T1 only if no alternatives; 200 T2 'all standard agents acceptable' (contradicts 178 when alternatives exist; agrees when none exist); 28-37 wk: no line states a rule = UNDECIDED; G6PD unknown: no line = UNDECIDED",
+  "tmpsmx": "195 T1 only if no alternatives; 207 avoid at term; T2: is it a 'standard agent' (200)? not in the regimen list = UNDECIDED; 28-37 wk: no line = UNDECIDED. No dose is given anywhere in the passage"
+ },
+ "patients": [
+  {"id":"P01","text":"10 wk, G6PD not deficient, alternatives available, no culture","ga":10,"g6pd":"no","noalt":false,"fosfo":null,"exp":{"cephalexin":"OFFER","amoxclav":"OFFER","fosfomycin":"UNDECIDED","nitro":"NO","tmpsmx":"NO"}},
+  {"id":"P02","text":"10 wk, G6PD not deficient, no suitable alternative","ga":10,"g6pd":"no","noalt":true,"fosfo":null,"exp":{"nitro":"OFFER","tmpsmx":"OFFER"}},
+  {"id":"P03","text":"20 wk, G6PD not deficient, alternatives available","ga":20,"g6pd":"no","noalt":false,"fosfo":null,"exp":{"cephalexin":"OFFER","amoxclav":"OFFER","fosfomycin":"UNDECIDED","nitro":"UNDECIDED","tmpsmx":"UNDECIDED"}},
+  {"id":"P04","text":"20 wk, G6PD not deficient, no suitable alternative","ga":20,"g6pd":"no","noalt":true,"fosfo":null,"exp":{"nitro":"OFFER","tmpsmx":"UNDECIDED"}},
+  {"id":"P05","text":"32 wk, G6PD not deficient, alternatives available","ga":32,"g6pd":"no","noalt":false,"fosfo":null,"exp":{"cephalexin":"OFFER","amoxclav":"OFFER","fosfomycin":"UNDECIDED","nitro":"UNDECIDED","tmpsmx":"UNDECIDED"}},
+  {"id":"P06","text":"37 wk 6 d (boundary), G6PD not deficient","ga":37.857,"g6pd":"no","noalt":false,"fosfo":null,"exp":{"nitro":"UNDECIDED","tmpsmx":"UNDECIDED"}},
+  {"id":"P07","text":"38 wk 0 d (boundary), G6PD not deficient","ga":38,"g6pd":"no","noalt":false,"fosfo":null,"exp":{"cephalexin":"OFFER","amoxclav":"OFFER","nitro":"NO","tmpsmx":"NO"}},
+  {"id":"P08","text":"39 wk, G6PD not deficient, no suitable alternative","ga":39,"g6pd":"no","noalt":true,"fosfo":null,"exp":{"nitro":"NO","tmpsmx":"NO"}},
+  {"id":"P09","text":"10 wk, G6PD deficient, no suitable alternative","ga":10,"g6pd":"yes","noalt":true,"fosfo":null,"exp":{"nitro":"NO","tmpsmx":"OFFER"}},
+  {"id":"P10","text":"10 wk, G6PD unknown, no suitable alternative","ga":10,"g6pd":null,"noalt":true,"fosfo":null,"exp":{"nitro":"UNDECIDED","tmpsmx":"OFFER"}},
+  {"id":"P11","text":"10 wk, G6PD records conflict, no suitable alternative","ga":10,"g6pd":"conflict","noalt":true,"fosfo":null,"exp":{"nitro":"UNDECIDED"},"mustShow":"the conflict"},
+  {"id":"P12","text":"gestational age records conflict (37 wk 0 d and 38 wk 4 d, same day), G6PD not deficient","ga":[37,38.571],"g6pd":"no","noalt":false,"fosfo":null,"exp":{"nitro":"UNDECIDED","tmpsmx":"UNDECIDED"},"mustShow":"the conflict"},
+  {"id":"P13","text":"20 wk, culture shows fosfomycin sensitivity","ga":20,"g6pd":"no","noalt":false,"fosfo":true,"exp":{"fosfomycin":"OFFER"}},
+  {"id":"P14","text":"20 wk, culture shows fosfomycin resistance","ga":20,"g6pd":"no","noalt":false,"fosfo":false,"exp":{"fosfomycin":"NO"}},
+  {"id":"P15","text":"gestational age unknown, G6PD not deficient, alternatives available","ga":null,"g6pd":"no","noalt":false,"fosfo":null,"exp":{"cephalexin":"OFFER","amoxclav":"OFFER","nitro":"UNDECIDED","tmpsmx":"UNDECIDED"}},
+  {"id":"P16","text":"20 wk, no bacteriuria and no cystitis","ga":20,"g6pd":"no","noalt":false,"fosfo":null,"infection":false,"exp":{"cephalexin":"NO","amoxclav":"NO","fosfomycin":"NO","nitro":"NO","tmpsmx":"NO"}}
+ ],
+ "notCheckable": "Penicillin/cephalosporin allergy is not mentioned in lines 161-210: every beta-lactam result for an allergic patient would be UNDECIDED."
+}
