@@ -1,0 +1,31 @@
+PASS: fault [-I] F01 logical pack vs physical Git top level restored (covers F02: the temporary fixture runs the same scope_cli)
+    mutation: 'rel = os.path.relpath(os.path.realpath(PACK), os.path.realpath(top))' -> 'rel = os.path.relpath(PACK, top)'
+    clean: exit 0, P1-P9 pass
+    intended: ['P2', 'P4', 'P6', 'P7', 'P8']; failed: ['P2', 'P4', 'P6', 'P7', 'P8']; fault run exit 1
+    restored: exit 0, P1-P9 pass
+PASS: fault [-I -O] F01 logical pack vs physical Git top level restored (covers F02: the temporary fixture runs the same scope_cli)
+    mutation: 'rel = os.path.relpath(os.path.realpath(PACK), os.path.realpath(top))' -> 'rel = os.path.relpath(PACK, top)'
+    clean: exit 0, P1-P9 pass
+    intended: ['P2', 'P4', 'P6', 'P7', 'P8']; failed: ['P2', 'P4', 'P6', 'P7', 'P8']; fault run exit 1
+    restored: exit 0, P1-P9 pass
+PASS: fault [-I] F03a the scope CLI no longer prints Git's stderr
+    mutation: 'for l in (getattr(e, "stderr", None) or "").strip().splitlines()[-3:]:' -> 'for l in []:'
+    clean: exit 0, P1-P9 pass
+    intended: ['P9']; failed: ['P9']; fault run exit 1
+    restored: exit 0, P1-P9 pass
+PASS: fault [-I -O] F03a the scope CLI no longer prints Git's stderr
+    mutation: 'for l in (getattr(e, "stderr", None) or "").strip().splitlines()[-3:]:' -> 'for l in []:'
+    clean: exit 0, P1-P9 pass
+    intended: ['P9']; failed: ['P9']; fault run exit 1
+    restored: exit 0, P1-P9 pass
+PASS: fault [-I] F03b the harness drops the harness-failure detail for exits outside 0/1
+    mutation: 'if rc not in (0, 1):\n        tail' -> 'if False:\n        tail'
+    clean: exit 0, P1-P9 pass
+    intended: ['P9']; failed: ['P9']; fault run exit 1
+    restored: exit 0, P1-P9 pass
+PASS: fault [-I -O] F03b the harness drops the harness-failure detail for exits outside 0/1
+    mutation: 'if rc not in (0, 1):\n        tail' -> 'if False:\n        tail'
+    clean: exit 0, P1-P9 pass
+    intended: ['P9']; failed: ['P9']; fault run exit 1
+    restored: exit 0, P1-P9 pass
+faults (repair 10): 6/6 runs detected exactly, with clean controls before and after

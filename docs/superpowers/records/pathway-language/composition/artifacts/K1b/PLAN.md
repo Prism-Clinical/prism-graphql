@@ -1924,3 +1924,176 @@ python3 -I K1b/repair8/compat.py .. | diff K1b/repair8/compat-base.txt -
 > - `--scope PLAN <pre-claim> <target>`.
 >
 > On acceptance, leave K1b.7b changes-requested so dispatch gives "repair K1b.7b". Append the verdict to reviews/K1b/PLAN.md.
+
+## Repair 10 — 2026-12-23 (Repair 9 review F3 + O1: Git scope paths under symlinks)
+
+### R10-1. Baseline and claim
+
+- **Pre-claim:** `2c2f81ac8992450cb58a97fb84b3e6f12d3613c0`, the Repair 9 review (F1–F2 resolved, F3 blocking, O1
+  optional).
+- **Preconditions:**
+  - clean tree, local = remote, no other repair 10 claim;
+  - PLAN changes-requested, K1a accepted, K1b.7a accepted (provisional), K1b.7b changes-requested, K1b.7c–e and
+    K1b.8 queued;
+  - `--next` `repair PLAN`.
+- **Commits:** claim `72076a2a`; expectations
+  [`K1b/repair10/EXPECTATIONS.md`](../../K1b/repair10/EXPECTATIONS.md) at `028d1667`, frozen before any checker
+  change; candidate `19c0f5b8`.
+- **Environment:** Python 3.12.3 on Linux 6.8.0. **macOS is not available.** The macOS `/var` → `/private/var` alias
+  was reproduced with genuine `os.symlink` aliases. No native macOS run is claimed.
+
+### R10-2. F3 reproduction and root cause
+
+[`reproduce-f3.py`](../../K1b/repair10/reproduce-f3.py) runs the reviewer's four commands on genuine symlinks, then
+the underlying Git call. All mutations go to a fresh temporary directory.
+
+| Command | `f44065c1` ([before](../../K1b/repair10/reproduce-before.txt)) | candidate ([after](../../K1b/repair10/reproduce-after.txt)) |
+|---|---|---|
+| `TMPDIR=<alias> --self-test 'repair9 G01'` | FAIL: scope exit 2, "got no error" | PASS: exit 1, region-cell error |
+| `TMPDIR=<physical> --self-test 'repair9 G01'` | PASS: exit 1 | PASS: exit 1 |
+| `<pack symlink>/K1b/check-batches.py --scope PLAN ae18b8ef f44065c1` | exit 2 (`git ls-tree … exit status 128`) | exit 0: 16 files, 0 errors |
+| `K1b/check-batches.py --scope PLAN ae18b8ef f44065c1` | exit 0: 16 files, 0 errors | identical |
+
+**The Git call.** For an aliased pack, `os.path.relpath(<logical pack>, <physical top level>)` is
+`../../…/r10-repro-*/pack`. `git ls-tree` on that path exits 128 with `fatal: … is outside repository`. The
+physical pack path gives `docs/superpowers/records/pathway-language/composition` (142 paths, exit 0).
+
+**Root cause.** `PACK` comes from `os.path.abspath(__file__)`, which keeps symlinks, while
+`git rev-parse --show-toplevel` reports the physical path. `scope_cli` mixed the two. The temporary-history controls
+run the copied checker from under `tempfile.mkdtemp()`, so a symlinked `TMPDIR` (the macOS default) breaks all 22
+G cases.
+
+### R10-3. Correction (F3)
+
+One line in `scope_cli`:
+
+```
+rel = os.path.relpath(os.path.realpath(PACK), os.path.realpath(top))
+```
+
+- The temporary fixture runs the same `scope_cli`, so the one correction also covers it (expectations F02).
+- Unchanged:
+  - the Git commands, the `../` mapping of files outside the pack, every scope rule and the exit codes;
+  - all other `PACK` consumers;
+  - the Git configuration (none is read or written).
+- The fix has no prefix, OS or `TMPDIR` dependency.
+
+### R10-4. Diagnostics (O1)
+
+- **CLI.** A failing Git call in `--scope` prints `error: Command … returned non-zero exit status N.`, followed by
+  at most 3 lines of `  stderr: <git stderr>` (each at most 300 characters). Exit stays 2. Example:
+  `stderr: fatal: bad object ffff…`.
+- **Harness.** The new `r9_verdict` judges every temporary-history run:
+  - exit 0 or 1 is a scope decision, judged by `scope_judge`, with the same detail text as before;
+  - any other exit returns FAIL `harness failure: scope subprocess exited N (expected 0 or 1, so no scope decision
+    was made); stderr: …` (the last 3 lines, each at most 200 characters);
+  - a nonzero exit therefore never counts as a rejection.
+- The output carries no environment or credentials, only the Git command and its stderr.
+
+### R10-5. Controls (`--self-test repair10`, 9 new)
+
+`repair9_git(via)` and `r9_scope_case(…, via)` choose the copied checker's path:
+- `physical`;
+- `alias`: `<tmp>/alias`, a symlink to the physical `<tmp>`;
+- `combined`: `<tmp>/alias/pack`, where `<tmp>/pack` is a symlink to `repo/composition`.
+
+Each alias is checked with `os.path.islink`.
+
+| Control | Observed (candidate, `-I` and `-I -O`) |
+|---|---|
+| P1 physical, G21 permitted reallocation | exit 0, no errors |
+| P2 alias, G21 | exit 0, no errors |
+| P3 physical, G01 digest into the empty cell | exit 1, region-cell error |
+| P4 alias, G01 | exit 1, region-cell error |
+| P5 real checkout, physical, `--scope PLAN ae18b8ef… f44065c1…` | exit 0, 16 files, 0 errors |
+| P6 real checkout, symlink to the pack, same range | exit 0, 16 files, 0 errors, output identical to P5 |
+| P7 combined aliases, G01 | exit 1, region-cell error |
+| P8 `CASES.md` changed under PLAN, alias and physical | both exit 1 `may not change CASES.md`, identical |
+| P9 nonexistent revision | subprocess exit 2, stderr `fatal: bad object …`; judged FAIL `harness failure … exited 2 … fatal:` |
+
+- All P controls are skipped in generated fixture packs, as G is.
+- P5/P6 are "not applicable" without the Repair 9 commits in Git.
+
+### R10-6. Targeted faults ([`faults.py`](../../K1b/repair10/faults.py), output [`faults.txt`](../../K1b/repair10/faults.txt))
+
+The harness runs on a fresh clone of the candidate, under `-I` and `-I -O`. A detection counts only if:
+- exactly the intended P controls fail and the other P controls pass;
+- the run exits 1;
+- no traceback or fixture failure appears;
+- the clean run passes before and after.
+
+| Fault | Mutation | Intended = observed FAIL | Result |
+|---|---|---|---|
+| F01 (covers F02) | `rel = os.path.relpath(PACK, top)` | P2, P4, P6, P7, P8 | detected (`-I`, `-I -O`); P1, P3, P5, P9 pass |
+| F03a | CLI stderr loop removed | P9 | detected (`-I`, `-I -O`); P1–P8 pass |
+| F03b | harness-failure branch disabled | P9 | detected (`-I`, `-I -O`); P1–P8 pass |
+
+### R10-7. Required verification (clean clone of the candidate)
+
+| Check | Result |
+|---|---|
+| `check-batches.py`; `--next` | 0 errors; `continue PLAN (active claim)` before submission, `review PLAN` after |
+| `--self-test` | PASS: 774/774 (765 earlier + 9 Repair 10) under `-I`, `-I -O` and `-I` with a symlinked `TMPDIR`; the nested fixture self-test in every lifecycle state passes 736/736 |
+| `--lifecycle` (27 states) | PASS: 27/27 under `-I` and `-I -O` |
+| Repair 9 G01–G27 (22 controls, inside the self-test) | 22/22 in each self-test run above, including the symlinked `TMPDIR` |
+| `--scope PLAN 2c2f81ac… <target>` | 0 errors (candidate: 6 files) |
+| Repair 9 faults / scope-git / resume-sim | faults 32/32 (176 additional detections, the same as at Repair 9); scope-git 5/5 (`-I`, `-I -O`); resume-sim 17/17 |
+| Repair 8 (rerun), 7, 4, 5 faults | 40/40 (via `repair9/repair8-faults-rerun.py`), 28/28, 22/22, 24/24 |
+| `repair8/compat.py`, `reproduce-limits.py` | byte-identical to `compat-base.txt` and `reproduce-limits.txt` |
+| K1a `check-records.py --self-test`, `id-controls.py` | 198/198, 140/140 |
+| `check-pack.py`, `--self-test` | 0 errors; passes |
+| K0 `check-protected.js --root` | 450 files, 0 problems |
+| `--partial K1b.7b` | the two coverage errors through line 550, unchanged |
+| whitespace (`ppl-whitespace.sh`), `git diff --check 2c2f81ac… <target>` | PASS; `git diff --check` clean |
+| historical `repair4`–`repair9`, `reviews/`, `artifacts/K1b/K1b.7b.md` | unchanged (`K1b.7b.md` identical to its blocker submission `050b2b14`, which includes its frozen expectations) |
+
+### R10-8. K1b.7a digest and restart readiness
+
+`--digest K1b.7a` is `db3a7cae61552c7985c3bc1989be86fa24b9d6aff673d1f18c76c13814a57f0e`, and its ledger cell is
+unchanged.
+
+The Repair 9 [`resume-sim.py`](../../K1b/repair9/resume-sim.py) passes 17/17 on the clean clone. It accepts PLAN in
+a disposable copy and checks:
+- `--next` `repair K1b.7b`;
+- the K1b.7a digest;
+- the K1b.7b block R230–R599;
+- the K1b.7b artifact identical to `050b2b14`;
+- K1b.7c–e and K1b.8 still gated;
+- no extraction or promotion;
+- the real trackers and reviews untouched.
+
+### R10-9. Limitations
+
+1. No native macOS run. The alias is reproduced on Linux with real symlinks, which is the same mechanism as
+   `/var` → `/private/var`.
+2. P5/P6 pin the historical Repair 9 submission range. In a shallow clone without those commits they report "not
+   applicable".
+3. Unrelated observation, left out of scope: other `PACK` consumers (copying, reading) work with either form and
+   were not changed.
+4. No methodology, allocation, digest or scope-rule change. No self-acceptance; K1b.7b is not resumed.
+
+### R10-10. Reproduction commands and re-review handoff
+
+From the composition directory of a clone at the submission:
+
+```
+python3 -I K1b/check-batches.py; python3 -I K1b/check-batches.py --next
+python3 -I K1b/check-batches.py --self-test repair10            # 9 controls (also with -I -O)
+python3 -I K1b/check-batches.py --self-test                     # 774
+d=$(mktemp -d); mkdir "$d/physical"; ln -s "$d/physical" "$d/alias"
+TMPDIR="$d/alias" python3 -I K1b/check-batches.py --self-test   # 774 under a symlinked TMPDIR
+python3 -I K1b/repair10/reproduce-f3.py "$PWD"                  # the review's F3 commands
+python3 -I K1b/repair10/faults.py ../../../../..                # 6/6
+python3 -I K1b/check-batches.py --scope PLAN 2c2f81ac8992450cb58a97fb84b3e6f12d3613c0 HEAD
+```
+
+> Re-review K1b PLAN repair 10 (Repair 9 review F3 + O1) under composition/K1b/REVIEW.md §6. Target: the submission
+> commit on feat/ppl-composition-workstream. Pre-claim 2c2f81ac8992450cb58a97fb84b3e6f12d3613c0, claim 72076a2a,
+> expectations 028d1667 (unchanged), candidate 19c0f5b8. Confirm:
+> - F3 with the review's commands, physical and aliased (R10-2, R10-5);
+> - O1 (R10-4);
+> - the allocations and the K1b.7a digest unchanged;
+> - `--scope PLAN <pre-claim> <target>`.
+>
+> On acceptance, leave K1b.7b changes-requested so dispatch gives "repair K1b.7b". Append the verdict to
+> reviews/K1b/PLAN.md.
