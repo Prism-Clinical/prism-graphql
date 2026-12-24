@@ -1,6 +1,6 @@
 # PPL foundation: text source, CQL logic, no JSON
 
-Date: 2026-12-24. Status: **approved by the owner on 2026-12-24, including the six calls in section 13. Nothing here is built.** Plan: [`2026-12-24-ppl-foundation`](../plans/2026-12-24-ppl-foundation/README.md).
+Date: 2026-12-24. Status: **approved by the owner on 2026-12-24, including the six calls in section 13. Nothing here is built.** Revised the same day after an outside review and slice P0.1 (section 14). Plan: [`2026-12-24-ppl-foundation`](../plans/2026-12-24-ppl-foundation/README.md).
 
 Labels: **Verified** (run, or read in the code at `main` `6a7be52c`), **Judgement** (a design call the owner can change). All examples are synthetic and are not clinical advice.
 
@@ -79,8 +79,11 @@ A format change alone is not enough. A rule that can never apply is accepted tod
 ### 4.2 Typed records
 
 - **R-REC-1** The engine accepts only typed values: record, retraction, coverage statement, failure, rejected item and context.
-- **R-REC-2** Every record field is one of `Present(value)`, `Absent` or `Malformed(text, reason)`. Bad data must still reach the engine, because it has to produce Unknown(Invalid) or Unknown(Missing), never "yes" or "no".
-- **R-REC-3** An unrecognized field is kept as `Unrecognized(name, text)`, with its content in the record's identity, and reported (R-FIX-3). Two records that differ only there stay different, as today.
+- **R-REC-2** Every record field is one of `Present(value)`, `Absent` or `Malformed(kind, text)`. Bad data must still reach the engine, because it has to produce Unknown(Invalid) or Unknown(Missing), never "yes" or "no".
+  - `kind` is a closed list: `null`, `number`, `boolean`, `text` (text where another kind was expected), or `structure`.
+  - A number's `text` is its exact decimal value in one normal form, so 1, 1.0 and 1E0 are the same, and 0 and -0.0 are the same. This keeps today's rules (fixtures CAN-08 to CAN-10). Absent, `null` and a bad string stay three different things (CAN-04).
+- **R-REC-3** An unrecognized field of a **record** is kept as `Unrecognized(name, text)` and reported (R-FIX-3), but is **not** part of the record's identity, as today (CAN-05). Two copies that differ only there are one record. Coverage, failure, rejected-item and retraction-gap statements keep today's rule: same ID with any different content stays separate.
+- **R-REC-5** One builder is the only way to make a record. The caller must state every known field as present, absent or malformed, so nothing is left out by accident. A service that cannot convert a record must pass a rejected item instead of dropping it, which keeps the result unknown.
 - **R-REC-4** These types replace `JsonValue`. No type meaning "any value" may take its place.
 
 ### 4.3 Identity
@@ -202,6 +205,10 @@ recommendation "Smaller meals"
 - **R-LANG-6** `admit encounter any` writes today's episode-only rule.
 - **R-LANG-8** Applicability has a name. Recommendations are bound to it automatically, as today. Findings are not, so they must name it in their condition, as today.
 - **R-LANG-9** Conversion removes only these JSON fields: `package.state` (R-LANG-3), `sourceStatus` (its text moves to the library's `rationale`), an action's own citations where they equal the recommendation's, and fields with one fixed value (`subject`, `output`, `answerType`). Any other field that has no text form is a defect in this specification and must be raised, not dropped.
+- **R-LANG-10** Evidence is read with `.value` only inside a `define`, as today. Elsewhere, name the `define`. The error message says so.
+- **R-LANG-11** Order is free after the `ppl` and `library` lines, both for declarations and for clauses inside one. Commas separate items in a list. `none` writes an empty list, including `kind none`. `rationale` may follow any declaration, and `cites` any except a citation. `version` is optional on `codesystem` and `valueset`, as in CQL.
+- **R-LANG-12** CQL keywords, such as `implies` and `context`, cannot be unquoted names. PPL's own words cannot either. Quoted names are free.
+- **R-LANG-13** An escape that produces invalid Unicode is an error at the escape. This is stricter than today's compiler, which accepts such IDs. No existing program uses one.
 - **R-LANG-7** Source is UTF-8, at most 131,072 bytes, with nesting at most 64 deep. Invisible direction-changing characters are rejected.
 
 ### 5.3 Undecided items
@@ -217,6 +224,9 @@ define "May use in second trimester": undecided "Second-trimester rule"
 An item can also stand for a whole evidence rule: `evidence "Alarm symptom": undecided "Alarm evidence rule"`.
 
 - **R-UND-5** The types are `Boolean` (a condition, or one evidence criterion), `Conditions` (a whole `requires` or `excluded when` list), `Evidence`, `Urgency` and `Safety`. These cover every undecided position the compiler accepts today.
+- **R-UND-7** A whole list is written `requires undecided list "X"` or `excluded when undecided list "X"`. Without `list`, it is one undecided condition. The reader never needs to look up the type.
+- **R-UND-8** One item may be used in several places. It is one decision, reported once.
+- **R-UND-9** `urgency` can only be written as undecided for now, because the engine supports nothing else.
 - **R-UND-6** Evidence with any undecided clause is undecided as a whole and gives no patient value, as today.
 - **R-UND-1** An undecided item can stand anywhere a typed value or clause is allowed, including inside a larger condition. Its type must fit the position.
 - **R-UND-2** Any undecided item blocks publication, even if no patient is affected.
@@ -263,6 +273,17 @@ When PPL adds numbers, units, dates, ranges or counting, it must start from CQL'
 - **The grammar.** Copy the needed rules from `grammar/cql.g4` in `cqframework/clinical_quality_language` (Apache 2.0) at one pinned commit that matches 1.5.3. Keep the licence notice and record what was removed or added. Generate the parser with ANTLR. *(Judgement; the trial confirms it.)*
 - **The official compiler and engine as test references only.** They are development dependencies and never decide a PPL result. The JavaScript compiler is in beta.
 
+### 6.5 Old and new error codes
+
+| Today | New |
+|---|---|
+| `UNDEFINED_REFERENCE`, `TYPE_MISMATCH`, `CYCLIC_EXECUTION_DEPENDENCY`, `EXCLUSIVE_BRANCH_OVERLAP` | Unchanged |
+| `UNRESOLVED_AUTHORING_HOLE` | `UNDECIDED_ITEM` |
+| `INVALID_DECLARATION_ID` | `DUPLICATE_NAME`; for a badly formed name, `SYNTAX_ERROR` |
+| `SOURCE_INVALID` | `MISSING_CLAUSE`, `REPEATED_CLAUSE` or `SYNTAX_ERROR`, whichever fits |
+| `UNKNOWN_EXECUTABLE_PROPERTY`, `UNSUPPORTED_CONSTRUCT` | `CQL_NOT_SUPPORTED` or `CQL_RESERVED` for CQL features, otherwise `SYNTAX_ERROR` or `TYPE_MISMATCH` |
+| `UNSUPPORTED_CONTEXT_REFERENCE`, `UNSUPPORTED_PROOF_FRAGMENT` | None. Text has no way to write these mistakes |
+
 ## 7. What comes from Datalog
 
 - **R-DL-1** Each name has exactly one definition in one namespace, and every reference must resolve.
@@ -288,6 +309,17 @@ These are gaps in behavior that already exists. Each was reproduced on `main` (V
 **Rule**
 
 - `ask … settles …` names which causes an answer may settle: `missing`, `conflicting`, `invalid`, `inadmissible`, `indeterminate`. At least one is required.
+
+| Word | What it covers |
+|---|---|
+| `missing` | No record matches, and coverage is complete |
+| `conflicting` | Records disagree, or versions of one record do |
+| `invalid` | A matching record has a missing or unreadable field |
+| `inadmissible` | Records exist, but from another episode or encounter, or of a kind not admitted |
+| `indeterminate` | A record neither establishes nor refutes. The engine reports this as InsufficientEvidence with reason `NonInformativeSeen` |
+
+InsufficientEvidence caused by coverage is a gap, not `indeterminate`.
+
 - The engine lists the records the question is about, by key, revision and digest, when it asks. The answer carries that list. Those records stop counting toward the value and stay visible as "settled by provider answer".
 - A record that is not on the list, including a changed version of one that is, still counts. If it disagrees with the answer, the result is Unknown(Conflicting) again.
 - An answer settles only records, or their complete absence. It never settles a **gap**: incomplete coverage, a failed source or a rejected item. This matches the rule kept at the end of this section.
@@ -342,19 +374,32 @@ Stage A section 6.5 treats contradictions as reviewable messages. Making the fir
 
 R-UND-2 is unchanged, so publication stays blocked in every row.
 
-**"Matters".** An unknown or undecided item matters to a result if settling it could change that result. Try every true/false combination of the *other* unknown and undecided items. The item matters if, in any combination, setting it to true or false gives a different result from leaving it open.
+**"Matters".** An item is *open* if it is unknown or undecided. A condition is open if its result is not settled yet.
+
+- An open item matters to a condition if there is a path from the item up to that condition on which every condition is open. So X does not matter in `false and X`, and does in `true and X`.
+- For a recommendation, take the first row that fits:
+
+| State | What matters |
+|---|---|
+| Indication is false | Nothing |
+| An exclusion is true | Open items in the indication |
+| Otherwise | Open items in the indication, requirements and exclusions |
+
+- An undecided safety policy matters unless the recommendation is already not applicable or withheld. Undecided urgency affects only the urgency, as today.
+
+This never misses an item that could change the result. In 20,000 random formulas it missed none, and in 721 it listed an extra item (Verified). An extra question is the safer error. It needs no limit on the number of items.
 
 ### R-FIX-6 Questions that cannot matter
 
 **Today:** a question is raised even when the recommendation already does not apply.
 
-**Rule:** ask only if the evidence matters, as defined in R-FIX-5, to a recommendation or finding for this patient. Above 20 open items, ask; an extra question is safer than a missing one.
+**Rule:** ask only if the evidence matters, as defined in R-FIX-5, to a recommendation or finding for this patient.
 
 ### R-FIX-7 Citations that are never checked
 
 **Today:** the compiler does not open cited files.
 
-**Rule:** `compile` takes the cited documents as text, supplied by the caller, and checks the SHA-256, the line range and that each quote appears on its stated line, inside that range. A mismatch is an error. A document that was not supplied gives `CITATION_NOT_CHECKED`, which blocks publication. A recommendation with no citation gives a warning. The check shows that the text exists, not that it supports the rule.
+**Rule:** `compile` takes the cited documents as text, supplied by the caller, and checks the SHA-256, the line range and that each quote appears on its stated line, inside that range. A mismatch is an error. A document that was not supplied gives `CITATION_NOT_CHECKED`, which blocks publication. A finding whose `label` or `heading` does not appear in the lines it quotes gives a warning. Repository checks do this today for the programs under `docs/`. A recommendation with no citation gives a warning. The check shows that the text exists, not that it supports the rule.
 
 ### R-FIX-8 Repeated fields and unclear errors
 
@@ -383,7 +428,7 @@ Each step ends with all checks passing. No step runs both formats longer than ne
 | 6. Behavior fixes | R-FIX-1 to R-FIX-7, one at a time | Each fix's tests pass, and only results that fix intends to change have changed |
 | 7. Documents | Update the README, RFC, contract and plan (section 11) | No current document calls JSON the source |
 
-Steps 1–5 must not change behavior. Step 6 changes it on purpose. Keeping them apart shows whether a changed result came from the conversion or from a fix. R-FIX-8 is delivered by steps 1 and 2, and R-FIX-9 by step 7.
+Steps 1–5 must not change the result of any program that compiles today. They do add forms the engine did not accept: `or`, `not`, and undecided items inside a condition. Step 6 changes it on purpose. Keeping them apart shows whether a changed result came from the conversion or from a fix. R-FIX-8 is delivered by steps 1 and 2, and R-FIX-9 by step 7.
 
 During steps 2–4, a temporary comparison tool may read the old JSON. Step 5 deletes it.
 
@@ -391,7 +436,7 @@ During steps 2–4, a temporary comparison tool may read the old JSON. Step 5 de
 
 | ID | Test | Requirement |
 |---|---|---|
-| T1 | Converted programs and cases match their JSON results, comparing everything except digests, positions and the fields listed in R-LANG-9 | Steps 2, 3 |
+| T1 | Converted programs and cases match their JSON results, comparing outcomes, diagnostic codes (6.5), outputs, causes, supporting records and undecided markers. Traces, positions and the fields listed in R-LANG-9 are not compared. A one-item `all` has no text form and becomes the item itself. Contract digests are compared directly until step 4 | Steps 2, 3 |
 | T2 | `and`, `or`, `not` match an official CQL engine on all combinations of true, false and unknown, nested two deep | R-CQL-4 |
 | T3 | Each rejected or reserved CQL feature gives its named error and position | R-CQL-2 |
 | T4 | A repeated clause, field and name are each rejected, naming both lines | R-LANG-4, R-DL-1, R-CASE-2 |
@@ -405,7 +450,7 @@ During steps 2–4, a temporary comparison tool may read the old JSON. Step 5 de
 | T12 | For each evidence item, used + contributed-to-unknown + set-aside records equals supplied records, in every case | R-FIX-3 |
 | T13 | Denied with Indeterminate, or with a possible Indeterminate, is unknown; Affirmed with Indeterminate is established | R-FIX-4 |
 | T14 | Each row of the R-FIX-5 table; publication stays blocked in all of them | R-FIX-5, R-UND-2 |
-| T15 | No question is raised when no answer could change a result; one is raised when it could, including for `A or not A` with A unknown | R-FIX-6 |
+| T15 | No question is raised when no answer could change a result; one is raised when it could, including for `A or not A` with A unknown. The path rule is compared with trying every combination on random formulas | R-FIX-6 |
 | T16 | Wrong hash, wrong lines, wrong quote and a missing document each give their diagnostic | R-FIX-7 |
 | T17 | The JSON guard fails when a JSON use is planted, and passes on the final tree | R-GUARD-1 |
 
@@ -447,9 +492,25 @@ Approving this document approves these unless you change them:
 
 1. Contradictory recommendations are errors, not warnings (R-FIX-2).
 2. Denied with Indeterminate, or possibly Indeterminate, becomes unknown (R-FIX-4).
-3. A provider answer can settle a conflict, but only for the records it was asked about, and only if the rule allows it. It never makes up for an incomplete or failed source (R-FIX-1).
+3. A provider answer can settle a conflict, but only for the records it was asked about, and only if the rule allows it. It never makes up for an incomplete or failed source (R-FIX-1). **Open question from the review:** may an answer also settle `invalid` records? Today an added answer already resolves missing, inadmissible and indeterminate evidence, but not conflicting or invalid (Verified). Each rule must list what it settles, so nothing is settled by default.
 4. An undecided item no longer shows as the result for patients it cannot affect. It still blocks publication (R-FIX-5).
 5. Identities move to deterministic CBOR (R-ID-1).
 6. JSON stays only in the outside systems and JavaScript tool files listed in 4.5.
 
 R-FIX-1 and R-FIX-4 change how evidence is judged. A clinician should confirm both before any clinical use.
+
+## 14. Changes after review
+
+Made on 2026-12-24, after an outside review and slice P0.1. The approved direction and the six calls are unchanged. The owner has not yet confirmed these changes.
+
+| Change | Why |
+|---|---|
+| Unrecognized record fields leave the record's identity (R-REC-3) | The first version contradicted today's behavior (Verified) |
+| Malformed values have a kind and one normal form (R-REC-2) | Plain text would have split values that are one today |
+| One record builder; no silent dropping (R-REC-5) | Bad data must not vanish before it reaches PPL |
+| Where `.value` may appear, free order, lists, optional versions, keywords, escapes (R-LANG-10 to 13) | Two builders could have chosen differently |
+| Undecided lists, repeated use, urgency (R-UND-7 to 9) | One phrase had two meanings |
+| Table of old and new error codes (6.5) | Conversion needed it |
+| New rule for what "matters" (R-FIX-5) | The first version asked nothing for `(A or B) or (not A or not B)`, so the result stayed stuck |
+| What `settles` words cover (R-FIX-1) | InsufficientEvidence has two different sources |
+| What "same results" compares (T1) | Traces differ where text is simpler |

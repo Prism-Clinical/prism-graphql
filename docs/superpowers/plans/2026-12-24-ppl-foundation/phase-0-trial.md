@@ -6,7 +6,7 @@ Everything lives in `libs/pathway-language/trial/`; paths below are relative to 
 
 If something does not fit, **write it down, do not work around it**. Those notes are the point of the trial.
 
-Every slice ends with one commit and a push. If P0.3, P0.4 and P0.5 run at the same time, each uses its own worktree and branch (`spike/ppl-foundation-trial-p0-3`, and so on), and the coordinator merges them.
+Every slice ends with one commit and a push. If any of P0.2 to P0.6 run at the same time, each uses its own worktree and branch (`spike/ppl-foundation-trial-p0-3`, and so on), and the coordinator merges them.
 
 ---
 
@@ -49,6 +49,7 @@ Keep `-o generated` directly before the grammar name. In other orders the tool c
 
 **Files**
 - Create: `trial/to-today.ts`, `trial/to-today.test.ts`, `trial/examples/schematic.ppl`
+- Modify: `trial/Ppl.g4`, `trial/generated/`, `trial/parse.test.ts`
 
 **Produces:** `toToday(text: string, file: string): object`, which returns the object `experimentalCompile` accepts today. If there are parse errors, it throws one error listing them all.
 
@@ -71,8 +72,10 @@ The target shapes are in `try/programs/schematic.ppl.json`, `try/gerd/*.ppl.json
 | `a and b and c` | `{"all": [a, b, c]}`. Parentheses keep a nested `all` |
 | `or`, `not`, `false` | Throw `not in today's engine` |
 | `undecided "N"` | `hole` with that item's `explains` and `cites`, and the type its position requires |
+| `undecided list "N"` | `hole` in place of the whole group |
 | `recommendation` | `Recommendation` node. The action's citations are the recommendation's |
 
+- [ ] **Step 0: Update the grammar** for spec changes made after P0.1: `undecided list "X"` for a whole list (R-UND-7), and CQL keywords rejected as unquoted names (R-LANG-12), using CQL's own `keywordIdentifier` list. Add one test for each. The P0.1 tests must still pass.
 - [ ] **Step 1: Write `examples/schematic.ppl`,** the text form of `try/programs/schematic.ppl.json`, keeping every ID as a quoted name.
 - [ ] **Step 2: Write the failing test.** Load the built library from `dist`. For the JSON and text forms, assert:
   - Both give outcome `Compiled` from `experimentalCompile`.
@@ -110,12 +113,13 @@ The target shapes are in `try/programs/schematic.ppl.json`, `try/gerd/*.ppl.json
 
 **Files**
 - Create: `trial/examples/uti.ppl`, `trial/uti.test.ts`, `trial/notes/uti.md`
+- Modify: `trial/to-today.ts`, only to fix a mapping mistake, which you record in the notes. If P0.3 fixes the same thing, the coordinator merges them
 
 The JSON draft, 16 synthetic patients and runner are in `docs/superpowers/records/pathway-language/gap-analysis/uti-treatment/`. `run.js` exports `run(source)`, which accepts an object.
 
 - [ ] **Step 1: Write the failing test:** `run(toToday(text)).patients` deeply equals `run(json).patients` for all 16 patients, and both report mode `preview`.
 - [ ] **Step 2: Run it.** Expected: fails, `uti.ppl` missing.
-- [ ] **Step 3: Write `uti.ppl`.** Keep IDs word for word. Do not improve the draft. It matches 41 of 45 expected results today, and that must not change.
+- [ ] **Step 3: Write `uti.ppl`.** Keep IDs word for word. Do not improve the draft. It matches 41 of 45 expected results today, and that must not change. Two findings (`f.ceph`, `f.amox`) are a one-item `all`; write the item itself. Outputs still match, though traces differ.
 - [ ] **Step 4: Run it.** Expected: exit 0.
 - [ ] **Step 5: Write the notes:** as for GERD, plus which of the 13 findings would be shorter with `or` and `not`. Commit and push. `test: trial UTI draft in PPL text`
 
@@ -144,16 +148,57 @@ Exact versions: `@cqframework/cql` 5.9.0, `cql-execution` 3.3.2. Two setup facts
 
 ---
 
-### P0.6: trial report and owner decision
+### P0.6: hard records and one case as text
 
-**Needs:** P0.3, P0.4, P0.5. **R**
+**Needs:** P0.1. Can run beside P0.2 to P0.5. **Spec:** 4.2, 4.4.
+
+Records and cases are the largest and riskiest part of the later work, so the trial tests them too.
 
 **Files**
-- Create, on branch `docs/ppl-gap-analysis`: `docs/superpowers/records/pathway-language/foundation/trial-report.md`
+- Create: `trial/records.ts`, `trial/records.test.ts`, `trial/cases/conflicting.pplcase`, `trial/cases/malformed.pplcase`, `trial/notes/records.md`
+
+**Produces:** `sameRecord(a: TrialRecord, b: TrialRecord): boolean` and `readCase(text: string): TrialCase`. A small hand-written reader for `readCase` is enough; do not extend the grammar.
+
+The sources are `CAN-04`, `CAN-05`, `CAN-08`, `CAN-09` and `CAN-10` in `docs/superpowers/records/pathway-language/conformance/explicit-assertion-v0/fixtures/`, and `try/gerd/scenarios/conflicting.json`.
+
+- [ ] **Step 1: Write the failing test.** With the field states in R-REC-2 and R-REC-3, assert:
+  - Each of the five fixtures gives the same grouping of equal and different records as its `expected.variants`.
+  - `conflicting.pplcase`, read and turned back into today's scenario object, gives outputs deeply equal to the JSON scenario's.
+  - `malformed.pplcase` holds one record with `assertion` malformed as a number and one with it left out. Today's engine gives Unknown for each on its own.
+- [ ] **Step 2: Run it.** Expected: fails, `records.ts` missing.
+- [ ] **Step 3: Write the types, the number normal form, the reader and the two cases.**
+- [ ] **Step 4: Run it.** Expected: exit 0.
+- [ ] **Step 5: Write the notes:** the text form chosen for each malformed kind, how long a full record is as text, and anything the spec leaves open. Commit and push. `test: trial records and cases as text`
+
+---
+
+### P0.7: effect on the other PPL plans
+
+**Needs:** nothing. Can run at any time. **Spec:** section 11.
+
+Other sessions are still building on JSON, so this comes first.
+
+**Files**
+- Create, on new branch `docs/ppl-foundation-effect` based on `origin/docs/ppl-gap-analysis`: `docs/superpowers/records/pathway-language/foundation/effect-on-other-plans.md`
+
+- [ ] **Step 1: Read** the trackers, decisions and unfinished slices of the authoring-validation, composition and provider-assessment work with `git show` on their remote branches. Do not check those branches out.
+- [ ] **Step 2: Write one line per unfinished slice:** keep, change, retire or pause, and why. Start with anything in progress now. List every JSON assumption with file and line.
+- [ ] **Step 3: Check by script** that every slice in the authoring-validation tracker has exactly one line.
+- [ ] **Step 4: Commit, push and stop.** The owner decides what to pause. `docs: effect of the PPL text foundation on other plans`
+
+---
+
+### P0.8: trial report and owner decision
+
+**Needs:** P0.3 to P0.7. P0.7 is on its own branch, `docs/ppl-foundation-effect`. **R**
+
+**Files**
+- Create, on new branch `docs/ppl-foundation-trial-report` based on `origin/docs/ppl-gap-analysis`: `docs/superpowers/records/pathway-language/foundation/trial-report.md`
 
 - [ ] **Step 1: Rerun every trial test** from a clean install, and record the output.
 - [ ] **Step 2: Write the report,** at most two pages:
   - Did GERD and UTI give the same results? Give counts from the test output.
+  - Did the hard records keep today's identity rules?
   - How many grammar rules came from CQL, and how many are new? Count them from `Ppl.g4`.
   - What did not fit? Propose a spec change for each.
   - Which cards in `phases-1-7.md` must change?

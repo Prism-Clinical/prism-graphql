@@ -36,7 +36,7 @@ Slices marked **R** get their own reviewer. The rest are reviewed together at th
 - Anything that looks like CQL means what it means in CQL. Other CQL is rejected, never reinterpreted.
 - Unknown never becomes "no". Unknown always keeps its causes.
 - Any undecided item blocks publication.
-- Phases 1–5 change no behavior. Only phase 6 does.
+- Phases 1–5 change no result of a program that compiles today. Only phase 6 does.
 - No medications, doses, numbers, units or dates.
 - Source limits: UTF-8, at most 131,072 bytes, nesting at most 64.
 - Synthetic patients only. Nothing is clinical advice.
@@ -45,13 +45,15 @@ Slices marked **R** get their own reviewer. The rest are reviewed together at th
 
 - The library is `libs/pathway-language`. Paths in the cards are relative to it unless they start with `docs/` or `.github/`.
 - This host serves live traffic. Never touch pm2, nginx, databases, running services or the main checkouts.
-- Never edit another PPL branch or its worktree.
+- Never edit another PPL branch or its worktree. Only the coordinator changes `docs/ppl-gap-analysis`.
 - Work in your own worktree under `/home/claude/workspace/features/`, created with the `new-feature` skill but with the base branch given here instead of `main`. Use branch `feat/ppl-foundation-<slice>` (such as `feat/ppl-foundation-p1-2`), based on the latest `origin/feat/ppl-foundation`. Trial slices use `spike/ppl-foundation-trial` instead.
 - Run each shell command on its own, with absolute paths, `git -C` and `npm --prefix`. Do not join a directory change to another command.
 - Never force-push, discard work you did not create, or delete folders recursively.
 - Pin exact dependency versions. Add only those named in this plan.
 - Test first: write the listed tests, see them fail for the expected reason, write the least code that passes.
 - The host is often busy. Run only your own test file while working. Run the full suite once at the end: `npm test --prefix libs/pathway-language -- --maxWorkers=2`, then `npm run typecheck --prefix libs/pathway-language`.
+- Any slice may add its codes to `src/text/diagnostic.ts` and its exports to `src/index.ts`, even if the card does not list them. Those files, `Ppl.g4` and its generated output are the usual places for merge conflicts: regenerate, never merge generated files by hand.
+- Do not assert short time limits; this host is busy. Use a 30-second limit only to catch hangs.
 - Existing tests must keep passing. Change one only if your card says so.
 - One commit per slice, prefixed `feat:`, `test:`, `refactor:`, `docs:` or `chore:`. The message states the outcome, checks and results, open points and the next slice. Follow the attribution rules in the workspace `CLAUDE.md`.
 - If the card is wrong or unclear, stop and report. Do not choose a different design.
@@ -71,37 +73,42 @@ Slices marked **R** get their own reviewer. The rest are reviewed together at th
 
 If the trial passes, the coordinator updates the cards from the trial report, creates `feat/ppl-foundation` from `docs/ppl-gap-analysis`, and unlocks phase 1. From phase 1 on, each finished phase gets one pull request to `main`, and the owner approves each merge. Trial code is never merged.
 
+**If a phase fails:** nothing has reached `main`, so its branch can be dropped. Before P5.9 the coordinator tags the commit `ppl-last-json`, because the JSON version is the reference for "same results" and is gone afterwards.
+
 ## Slices and status
 
 Only the coordinator edits this table. States: `ready`, `locked`, `working`, `review`, `done`, `blocked`. Slices whose needs are all `done` can run at the same time if they change different files. Two at once is a sensible limit on this machine.
 
 | Slice | What it delivers | Needs | Review | State |
 |---|---|---|---|---|
-| P0.1 | Grammar that reads the spec's example | — | | ready |
-| P0.2 | Text converted to today's compiler input | P0.1 | | locked |
+| P0.1 | Grammar that reads the spec's example | — | | done |
+| P0.2 | Text converted to today's compiler input | P0.1 | | ready |
 | P0.3 | GERD drafts give the same results | P0.2 | | locked |
 | P0.4 | UTI draft gives the same results | P0.2 | | locked |
 | P0.5 | Comparison with official CQL | P0.2 | | locked |
-| P0.6 | Trial report; owner decides | P0.3, P0.4, P0.5 | R | locked |
-| P1.1 | Grammar and generated parser in the library | P0.6 | | locked |
+| P0.6 | Hard records and one case written as text | P0.1 | | ready |
+| P0.7 | Effect on the other PPL plans | — | | ready |
+| P0.8 | Trial report; owner decides | P0.3, P0.4, P0.5, P0.6, P0.7 | R | locked |
+| P1.1 | Grammar and generated parser in the library | P0.8 | | locked |
 | P1.2 | Size, encoding, hidden-character and nesting checks | P1.1 | | locked |
 | P1.3 | Clear syntax errors; keeps going after one | P1.2 | | locked |
 | P1.4 | Tree: library, codes, citations | P1.3 | | locked |
-| P1.5 | Tree: conditions; named rejection of other CQL | P1.4 | R | locked |
-| P1.6 | Tree: evidence and provider questions | P1.4 | | locked |
-| P1.7 | Tree: rules, findings, recommendations, undecided | P1.5, P1.6 | | locked |
-| P1.8 | Parser survives hostile and random input | P1.7 | | locked |
-| P2.1 | Move the "made by the compiler" registry to its own file | P1.8 | | locked |
+| P1.5 | Tree: conditions | P1.4 | R | locked |
+| P1.6 | Named rejection of other CQL | P1.5 | | locked |
+| P1.7 | Tree: evidence and provider questions | P1.6 | | locked |
+| P1.8 | Tree: rules, findings, recommendations, undecided | P1.7 | | locked |
+| P1.9 | Parser survives hostile and random input | P1.8 | | locked |
+| P2.1 | Move the "made by the compiler" registry to its own file | P1.9 | | locked |
 | P2.2 | Names and references checked | P2.1 | | locked |
 | P2.3 | Engine evaluates `or` and `not` | P2.1 | R | locked |
 | P2.4 | Conditions compiled | P2.2, P2.3 | | locked |
-| P2.5 | Evidence compiled with equal digests | P2.2 | R | locked |
-| P2.6 | Codes, citations, findings, recommendations compiled | P2.4, P2.5 | | locked |
+| P2.5 | Evidence compiled with equal digests | P2.4 | R | locked |
+| P2.6 | Codes, citations, findings, recommendations compiled | P2.5 | | locked |
 | P2.7 | Undecided items and preview | P2.6 | R | locked |
 | P2.8 | `compileText` complete; loops; order never matters | P2.7 | | locked |
-| P2.9 | CQL comparison kept as a separate package | P2.8 | | locked |
-| P2.10 | Temporary converter and comparison tool | P2.8 | | locked |
-| P2.11 | All 15 programs and the UTI draft converted and proven equal | P2.10 | R | locked |
+| P2.9 | Temporary converter and comparison tool | P2.8 | | locked |
+| P2.10 | All 15 programs and the UTI draft converted and proven equal | P2.9 | R | locked |
+| P2.11 | Cross-checks against official CQL, kept as a separate package | P2.10 | | locked |
 | P3.1 | Typed record types | P2.11 | R | locked |
 | P3.2 | Typed engine entry point over the old internals | P3.1 | | locked |
 | P3.3 | Case files: context and records | P3.1 | | locked |
@@ -120,8 +127,7 @@ Only the coordinator edits this table. States: `ready`, `locked`, `working`, `re
 | P3.16 | Assessment statements in text, with a writer | P3.15 | | locked |
 | P3.17 | `try:ppl` reads text programs and cases | P3.5, P3.13 | | locked |
 | P3.18 | Assessment commands use text files | P3.16, P3.17 | | locked |
-| P3.19 | Temporary record bridge removed | P3.18 | | locked |
-| P4.1 | CBOR encoder | P3.19 | R | locked |
+| P4.1 | CBOR encoder | P3.18 | R | locked |
 | P4.2 | Table of what must and must not share an identity | P4.1 | | locked |
 | P4.3 | Contract and question identities | P4.2 | R | locked |
 | P4.4 | Record identities | P4.3 | | locked |
@@ -130,13 +136,15 @@ Only the coordinator edits this table. States: `ready`, `locked`, `working`, `re
 | P5.1 | `quote()` for messages | P4.6 | | locked |
 | P5.2 | Compiler tests moved to text | P4.6 | | locked |
 | P5.3 | Recommendation and question compiler tests moved | P5.2 | | locked |
-| P5.4 | Stage tests moved | P4.6 | | locked |
-| P5.5 | Execution and preview tests moved | P5.4 | | locked |
-| P5.6 | Assessment tests moved | P5.4 | | locked |
-| P5.7 | JSON compiler deleted | P5.1, P5.3, P5.5, P5.6 | R | locked |
-| P5.8 | JSON files, dependency and CI steps removed | P5.7 | | locked |
-| P5.9 | Check that keeps JSON out; owner accepts | P5.8 | R | locked |
-| P6.1 | Every record accounted for | P5.9 | R | locked |
+| P5.4 | Stage tests S1 to S3 moved | P4.6 | | locked |
+| P5.5 | Stage tests S4 to S7 and identity tests moved | P5.4 | | locked |
+| P5.6 | Execution and preview tests moved | P5.5 | | locked |
+| P5.7 | Assessment tests moved | P5.5 | | locked |
+| P5.8 | Old record entry points and bridge removed | P5.3, P5.6, P5.7 | | locked |
+| P5.9 | JSON compiler deleted | P5.1, P5.2, P5.8 | R | locked |
+| P5.10 | JSON files, dependency and CI steps removed | P5.9 | | locked |
+| P5.11 | Check that keeps JSON out; owner accepts | P5.10 | R | locked |
+| P6.1 | Every record accounted for | P5.11 | R | locked |
 | P6.2 | Set-aside records printed | P6.1 | | locked |
 | P6.3 | Policy version 1: "indeterminate" blocks "no" | P6.1 | R | locked |
 | P6.4 | `settles` clause compiled | P6.3 | | locked |
@@ -150,12 +158,11 @@ Only the coordinator edits this table. States: `ready`, `locked`, `working`, `re
 | P6.12 | Recommendations that can never be proposed | P6.8 | R | locked |
 | P6.13 | Evidence that can never match | P6.12 | | locked |
 | P6.14 | Warnings: constant, no effect, unused, limit | P6.13 | | locked |
-| P6.15 | Citations checked against the documents | P6.8 | | locked |
+| P6.15 | Citations checked against the documents | P6.14 | | locked |
 | P6.16 | One list of what blocks publication | P6.10, P6.15 | | locked |
 | P7.1 | Library README | P6.16 | | locked |
 | P7.2 | RFC and contracts | P6.16 | | locked |
-| P7.3 | Effect on the other PPL plans | P6.16 | | locked |
-| P7.4 | Final check of every requirement | P7.1, P7.2, P7.3 | R | locked |
+| P7.3 | Final check of every requirement | P7.1, P7.2 | R | locked |
 
 ## Shared interfaces
 
@@ -211,7 +218,7 @@ function encodeId(value: IdValue): Uint8Array    // deterministic CBOR, RFC 8949
 
 Inputs the spec implies but does not spell out, most likely first. Each has a test in the named slice.
 
-1. A chain such as `"a" and "b" and …` thousands of terms long: a normal result, never a crash (P1.8).
+1. A chain such as `"a" and "b" and …` thousands of terms long: a normal result, never a crash (P1.9).
 2. Thousands of `not not not …` or `((((`: `NESTING_TOO_DEEP`, never a stack overflow (P1.2).
 3. Names that look alike but differ in Unicode form or trailing space: different names, and a clear error when a reference misses (P2.2).
 4. Windows line endings or a leading byte-order mark: the same result, with correct line numbers (P1.2).
