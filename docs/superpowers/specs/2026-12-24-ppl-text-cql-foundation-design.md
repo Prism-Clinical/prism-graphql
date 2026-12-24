@@ -1,6 +1,6 @@
 # PPL foundation: text source, CQL logic, no JSON
 
-Date: 2026-12-24. Status: **draft for owner approval. Nothing here is built.**
+Date: 2026-12-24. Status: **approved by the owner on 2026-12-24, including the six calls in section 13. Nothing here is built.** Plan: [`2026-12-24-ppl-foundation`](../plans/2026-12-24-ppl-foundation/README.md).
 
 Labels: **Verified** (run, or read in the code at `main` `6a7be52c`), **Judgement** (a design call the owner can change). All examples are synthetic and are not clinical advice.
 
