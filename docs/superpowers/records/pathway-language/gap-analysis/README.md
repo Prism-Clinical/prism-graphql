@@ -1,6 +1,6 @@
 # PPL gap analysis: one care plan at a time
 
-For: product owner. Date: 2026-12-23. Status: analysis only; no PPL code was changed.
+For: product owner. Date: 2026-12-23, updated 2026-12-24 (section 5c). Status: analysis only; no PPL code was changed.
 
 Findings are labelled **Verified** (run, or read in the exact code), **Reported** (stated in a document, not confirmed) or **Judgement**. All patients are synthetic. Nothing here is clinical advice.
 
@@ -24,7 +24,7 @@ Findings are labelled **Verified** (run, or read in the exact code), **Reported*
 
 - Is UTI treatment the first target? *Recommended: yes.*
 - Do we replace the decisions that say people, not an AI, write PPL? *Recommended: yes.*
-- Do we pause the human-written text language? *Recommended: yes.*
+- Do we replace the custom text syntax with one that reuses CQL? *Recommended: pause the custom syntax and run a small trial first (section 5c).*
 - Who will review the UTI results clinically? *Recommended: name two people. Nobody is assigned.*
 
 ## 2. Why UTI first
@@ -123,16 +123,59 @@ AV means the authoring-validation plan on `feat/ppl-authoring-validation-workstr
 | P04 | Results stay hidden until the author commits predictions | Major | Keep for system trials, not for normal doctor review | `SPEC.md:81`, `:197` |
 | P05 | The final trial has a physician write PPL alone | Major | Test whether doctors notice wrong behavior | `prompts/AV-D2.md:15`, `prompts/AV-C1.md:15` |
 | P06 | The testing page waits for the text language | Major | Remove the dependency; test slices can use JSON | `TRACKER.md:29`, `:35`, `:37` |
-| P07 | 13 of 35 AV slices mainly serve human-written text; 3 of those are accepted | Major | Pause the unfinished 10, including the lexer | Judgement on fit; counts Verified |
+| P07 | 13 of 35 AV slices mainly serve human-written text; 3 of those are accepted | Major | Pause the unfinished 10, including the lexer | Judgement on fit; counts Verified. Updated by section 5c: pause the custom syntax, not the move to text |
 | P08 | No active work adds clinical features. The Composition study may not change the engine until it ends | Blocker | Start feature work for UTI now | `composition/SPEC.md:220` on `feat/ppl-composition-workstream` |
 | P09 | No clinical reviewer is assigned | Blocker | Name two | Stage A specification, lines 957–959 |
 
 Rules that keep expected results independent of the program still fit your workflow. Keep them.
 
+### 5c. Improvement: reuse CQL for the medical logic (I01)
+
+Added 2026-12-24. Status: **proposed, not approved and not trialled.** It would help close G04, G06, G08 and G24.
+
+**Proposal.** Write PPL as text. Use a limited set of CQL (Clinical Quality Language) for the medical logic, and define our own syntax only for what CQL lacks. JSON stops being the format people or agents write; it can remain as generated output.
+
+**Why.** PPL was designed as a hybrid of CQL-style expressions and restricted Datalog-style rules (RFC, lines 19 and 50–56). JSON was only the *initial* source format. Reusing CQL avoids inventing syntax that already exists, and its reference is a checklist against missing something. Changing now is cheap: `main` holds 15 PPL program files, all examples or trials.
+
+| Layer | Source |
+|---|---|
+| Conditions, medical codes, units, dates | A limited set of CQL, with the same spelling and meaning |
+| Named rules, dependencies, no loops | Datalog's ideas, which PPL already uses. Not its syntax: its "not" treats a missing fact as false |
+| Reasons for unknown, undecided items, recommendations, exclusions | A small Prism layer |
+| Running the rules | PPL's existing engine, not a CQL engine |
+
+**What CQL does well** (Verified with `@cqframework/cql` 5.9.0 and `cql-execution` 3.3.2, both Apache 2.0)
+
+- Its compiler rejected text used as a condition, a number compared with text, repeated definition names, undefined names and circular rules, each with a line number.
+- "Unknown and true" stayed unknown; "unknown and false" was false. PPL does the same.
+- It compared 266 days with 38 weeks correctly, and handled a date range.
+
+**Where CQL alone is not enough** (Verified unless marked)
+
+| Case | CQL result | PPL needs |
+|---|---|---|
+| Is there an alarm symptom, when the chart is empty? | `exists` gives false, so "no alarm" is true | Unknown, because evidence is missing |
+| Why is a value unknown? | One `null`. Reasons stored beside it were lost once a rule used only the value | A reason that travels with the result |
+| Undecided clinical decision | Accepted as a comment; the compiler does not enforce it | Tracked, and blocks publication |
+| A rule that requires P and not P | Accepted silently | Rejected. PPL does not catch contradictory rules today either (G10) |
+| Counting matching items | Duplicates are dropped by default: two matches among true, false, true counted as one | An explicit choice, when counting is added (G18) |
+
+**Rules for the design**
+
+1. Anything that looks like CQL means exactly what it means in CQL.
+2. Unsafe features are rejected, not given a new meaning. Examples: `exists`, `Coalesce` and tests for `null`.
+3. A ledger marks each CQL feature as adopted, left out or rejected, with the reason. The comparison table in `gerd-minimal-language-model.md` section 3.1 is a start.
+
+**Fit with earlier decisions.** The RFC rejected full CQL *plus a separate engine* (line 148). This proposal keeps one engine, so it does not reopen that decision. It would replace the custom syntax proposed in D-AV-02, which is not approved.
+
+**Limits.** The better format does not fix weak checks: G10, G11 and G13 still need compiler or engine work. CQL's JavaScript compiler is in beta. Using only its published grammar avoids that dependency, but we would write more of the type checking ourselves. (Judgement)
+
+**First step: a small trial.** Write the GERD and UTI examples in the hybrid, and convert them to what PPL's compiler accepts today. **Done when:** every example gives exactly the same results as its JSON version, and there is a list of which CQL features were reused, left out or rejected. Decide on adoption after that.
+
 ## 6. Roadmap: get good, then expand
 
 ### Milestone 0: point the plan at UTI
-Replace the conflicting decisions, pause the text language and name reviewers.
+Replace the conflicting decisions, pause the custom text syntax, run the CQL trial (section 5c) and name reviewers.
 **Done when:** P01–P09 are each resolved or accepted in writing.
 
 ### Milestone 1: UTI treatment, end to end
@@ -168,7 +211,7 @@ I have not estimated calendar time; I have no sound basis for one.
 |---|---|---|
 | 1 | First target? | UTI treatment, lines 161–210 |
 | 2 | Replace decisions P01–P03? | Yes |
-| 3 | Pause the text language and lexer? | Yes. The lexer is sound; the workflow does not need it |
+| 3 | Pause the custom text syntax and lexer? | Yes, until the CQL trial in section 5c shows how much can be reused. The lexer is sound, but is built for the custom syntax |
 | 4 | Keep the Composition study running? | Pause new extraction. Use the records that exist |
 | 5 | Who reviews clinically? | Two named people |
 | 6 | May the agent choose when the English is unclear? | No. It asks, and approval waits for the answer |
@@ -202,6 +245,7 @@ Code paths are under `libs/pathway-language/src` on `main`.
 | G09, G10, G12 | Planted mistakes 04, 06, 18 and 19 |
 | G11 | Patients P01 and P16 |
 | G16–G21 | Stage A specification, lines 645–700: planned and deferred features |
+| I01 | Small CQL programs compiled and run on 2026-12-24 with synthetic values. The test scripts are not in this folder. File count: `*.ppl.json` on `main` |
 | Lexer | Read in full, tests passed, and 40,000 random inputs gave no crash or wrong position |
 
 **Files in `uti-treatment/`**
