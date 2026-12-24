@@ -131,9 +131,9 @@ Rules that keep expected results independent of the program still fit your workf
 
 ### 5c. Improvement: reuse CQL for the medical logic (I01)
 
-Added 2026-12-24. Status: **proposed, not approved and not trialled.** It would help close G04, G06, G08 and G24.
+Added 2026-12-24. Status: **proposed, not approved and not trialled.** Full specification: [`2026-12-24-ppl-text-cql-foundation-design.md`](../../../specs/2026-12-24-ppl-text-cql-foundation-design.md). It would help close G04, G06, G08 and G24.
 
-**Proposal.** Write PPL as text. Use a limited set of CQL (Clinical Quality Language) for the medical logic, and define our own syntax only for what CQL lacks. JSON stops being the format people or agents write; it can remain as generated output.
+**Proposal.** Write PPL as text. Use a limited set of CQL (Clinical Quality Language) for the medical logic, and define our own syntax only for what CQL lacks. JSON is removed from every part of PPL.
 
 **Why.** PPL was designed as a hybrid of CQL-style expressions and restricted Datalog-style rules (RFC, lines 19 and 50–56). JSON was only the *initial* source format. Reusing CQL avoids inventing syntax that already exists, and its reference is a checklist against missing something. Changing now is cheap: `main` holds 15 PPL program files, all examples or trials.
 
