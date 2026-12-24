@@ -1,0 +1,51 @@
+ppl 2
+library GerdAdvice version '0.1.0'
+nonclinical
+
+codesystem "Demo": 'demo-cs'
+valueset "Reported GERD codes": 'trial-vs/gerd-reported' version '0'
+valueset "Alarm codes": 'trial-vs/gerd-alarm' version '0'
+
+expansion "Reported GERD codes" covers "Demo" codes { 'gerd-reported' from "Demo" }
+expansion "Alarm codes" covers "Demo" codes { 'dysphagia' from "Demo" }
+
+citation "GERD 104-110"
+  file 'gerd.md' sha256 '<64 hex characters>' lines 104 to 110
+  quote line 104 'Eat smaller, more frequent meals'
+
+evidence "Reported GERD"
+  policy 'explicit-assertion' version '1'
+  records 'demo-model/DemoAssessment' version '0.1'
+  sources 's1', 's2'
+  concept in "Reported GERD codes"
+  corrections 'demo-policy/same-source-amend' version '1'
+  admit episode same, encounter same, kind 'ClinicianDocumented'
+  established when assertion = 'Affirmed'
+  refuted when assertion = 'Denied'
+
+evidence "Alarm symptom"
+  policy 'explicit-assertion' version '1'
+  records 'demo-model/DemoAssessment' version '0.1'
+  sources 's1', 's2', 's-assess'
+  concept in "Alarm codes"
+  corrections 'demo-policy/same-source-amend' version '1'
+  admit episode same, encounter same, kind 'ClinicianDocumented', 'PatientReport'
+  established when assertion = 'Affirmed'
+  refuted when assertion = 'Denied'
+  ask clinician 'Is an alarm symptom present?'
+    answers 'Affirmed', 'Denied'
+    settles missing, conflicting, invalid
+
+applicability "In scope": true
+
+define "Has reported GERD": "Reported GERD".value
+define "Has alarm symptom": "Alarm symptom".value
+
+recommendation "Smaller meals"
+  action education 'Eat smaller, more frequent meals'
+  indicated when "Has reported GERD"
+  requires none
+  excluded when "Has alarm symptom"
+  safety 'nonclinical-no-safety-checks' version '0'
+  review clinician
+  cites "GERD 104-110"
