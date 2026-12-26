@@ -53,3 +53,46 @@ Missing or repeated clauses; `lines 1.5 to 2`; `ppl 7`; `"X".anything`; a citati
 - An error is reported where the parser notices it. For `define "A": "B" and` that is the first word of the **next** line, and the next `define` then gets a false second error. P1.3 must handle this.
 - A missing closing quote takes in the text up to the next quote of that kind, or to the end of the file, because CQL strings may span lines.
 - ANTLR's own messages list every token it expected. They are not plain sentences (R-FIX-8).
+
+## P0.2: conversion to today's compiler input
+
+`toToday` turns `examples/schematic.ppl` into an object deeply equal to `try/programs/schematic.ppl.json`, not only one with the same results. To rebuild, also run `npm run build` for the library, then `node dist/to-today.test.js`.
+
+### Grammar changes (Step 0)
+
+- `undecided list "X"` is a whole undecided list; `undecided "X"` is one undecided condition. This answers point 2 under "does not fit" above.
+- CQL's `keywordIdentifier` rule is copied, so `define implies: true` is now rejected. This closes "The reverse" above.
+- `Ppl.g4` now has 55 rules: 31 from CQL (21 copied as is, 10 reduced) and 24 new. The table above counts P0.1 only.
+
+### Text that today's input cannot hold
+
+| Text | What `toToday` does |
+|---|---|
+| Library `version` | **Drops it**, as the card says. It is the only thing dropped |
+| `codesystem … version` | Refuses it. Today a code carries only a system name |
+| `rationale` or `cites` on a `codesystem`, `valueset`, `expansion` or `citation`; `rationale` on an `undecided` item | Refuses it. Allowed by R-LANG-5 and R-LANG-11 |
+| An `undecided` item that nothing uses | Refuses it. Dropping it would also drop the block on publication (R-UND-2) |
+| `or`, `not`, `false`, `settles`, policy version `1` | Refuses it, as the card says |
+
+### Text that converts, but that today's compiler rejects
+
+Run against the built library:
+
+- `define "X": undecided "Y"`, which is the spec's own example in 5.3.
+- One undecided condition in `requires` or `excluded when`, or inside an `and`.
+- One undecided item used in two places (R-UND-8): `duplicate hole identifier`.
+
+### JSON with no text form
+
+- `ppl.capabilityProfileVersion` (always `ppl-core-v0`) and `contract.obligations` (always the one `disjoint` pair). Both have one fixed value, but R-LANG-9's list of such fields names only `subject`, `output` and `answerType`.
+- An action's citations that differ from the recommendation's. R-LANG-9 covers only the equal case.
+- `nonclinical: false`. Text can only leave the word out.
+
+### Guesses
+
+1. `true` is `{"all": []}` in every condition, not only in `applicability`.
+2. A chain without parentheses is one flat `all`; `a and (b)` is `a and b`.
+3. A `valueset` with no version becomes an ID with no `@`. Today's compiler accepts it.
+4. An unknown escape such as `'\q'` is an error. The copied CQL token accepts it, and the spec does not say what it means.
+5. A `codesystem` or `valueset` that is declared but not used is not reported.
+6. Today's compiler reserves names that begin with `ctx.`. The spec does not mention this, and text does not need it.

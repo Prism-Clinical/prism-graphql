@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from './parse';
+import { RecommendationRequiresContext } from './generated/PplParser';
 
 const spec = readFileSync(join(__dirname, '../examples/spec.ppl'), 'utf8');
 const errorsAfter = (added: string) => parse(spec + added, 'test.ppl').errors;
@@ -58,6 +59,25 @@ assert.equal(shape('not ("A" and "B")'), 'NotExpressionContext');
 // Rejected CQL must not slip through as an unquoted name.
 for (const bad of ['null', '"A" is null', 'Coalesce("A", true)', 'if "A" then "B" else "C"', '"A" xor "B"', '["Condition"]', '1']) {
   assert.ok(errorsAfter(`\ndefine "X": ${bad}\n`).length > 0, `accepted: ${bad}`);
+}
+
+// A whole undecided list and one undecided condition are written differently (R-UND-7).
+const listKind = (list: string) => {
+  const { tree, errors } = parse(`ppl 2\nlibrary T\nrecommendation "R" requires ${list}`, 'list.ppl');
+  assert.deepEqual(errors, []);
+  const clause = tree.statement(0)!.recommendationDeclaration()!.recommendationClause(0)!;
+  assert.ok(clause instanceof RecommendationRequiresContext);
+  return clause.conditionList().constructor.name;
+};
+assert.equal(listKind('undecided list "X"'), 'UndecidedConditionsContext');
+assert.equal(listKind('undecided "X"'), 'SomeConditionsContext');
+assert.equal(listKind('none'), 'NoConditionsContext');
+
+// CQL keywords cannot be unquoted names; quoted, they are free (R-LANG-12).
+for (const word of ['implies', 'context', 'code', 'where']) {
+  const added = (name: string) => `\ndefine ${name}: true\n`;
+  assert.ok(errorsAfter(added(word)).length > 0, `accepted as a name: ${word}`);
+  assert.deepEqual(errorsAfter(added(`"${word}"`)), []);
 }
 
 console.log('parse.test: ok');

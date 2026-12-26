@@ -266,10 +266,11 @@ recommendationClause
     | 'review' 'clinician'                                              #recommendationReview
     ;
 
-// [PPL] A lone undecidedReference may be one Boolean or the whole list; only its declared type tells.
+// [PPL] 'list' marks a whole undecided list, so the parser never needs the declared type (R-UND-7).
 conditionList
-    : 'none'
-    | expression (',' expression)*
+    : 'none'                                #noConditions
+    | 'undecided' 'list' identifier         #undecidedConditions
+    | expression (',' expression)*          #someConditions
     ;
 
 // ---- Copied reserved words -----------------------------------------------------------------
@@ -348,6 +349,63 @@ reservedWord
     | 'without'
     | 'year'
     | 'years'
+    ;
+
+// [CQL] Not used by any rule here. CQL lets these words be some unquoted names; PPL does not
+// (R-LANG-12). Making them tokens is what rejects them.
+keywordIdentifier
+    : 'asc'
+    | 'ascending'
+    | 'by'
+    | 'called'
+    | 'code'
+    | 'codesystem'
+    | 'codesystems'
+    | 'concept'
+    | 'contains'
+    | 'context'
+    | 'date'
+    | 'default'
+    | 'define'
+    | 'desc'
+    | 'descending'
+    | 'display'
+    | 'div'
+    | 'end'
+    | 'ends'
+    | 'except'
+    | 'fluent'
+    | 'function'
+    | 'implies'
+    | 'include'
+    | 'includes'
+    | 'intersect'
+    | 'library'
+    | 'meets'
+    | 'mod'
+    | 'or after'
+    | 'or before'
+    | 'or less'
+    | 'or more'
+    | 'overlaps'
+    | 'parameter'
+    | 'predecessor'
+    | 'private'
+    | 'public'
+    | 'start'
+    | 'starting'
+    | 'starts'
+    | 'successor'
+    | 'time'
+    | 'timezone'
+    | 'timezoneoffset'
+    | 'union'
+    | 'using'
+    | 'valueset'
+    | 'version'
+    | 'where'
+    | 'width'
+    | 'xor'
     ;
 
 // ---- Copied tokens -------------------------------------------------------------------------
