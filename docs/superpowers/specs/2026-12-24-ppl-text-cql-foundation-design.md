@@ -501,7 +501,7 @@ R-FIX-1 and R-FIX-4 change how evidence is judged. A clinician should confirm bo
 
 ## 14. Changes after review
 
-Made on 2026-12-24, after an outside review and slice P0.1. The approved direction and the six calls are unchanged. The owner has not yet confirmed these changes.
+Made on 2026-12-24, after an outside review ([record](../records/pathway-language/gap-analysis/foundation-review-2026-12-24.md)) and slice P0.1. The approved direction and the six calls are unchanged. The owner has not yet confirmed these changes.
 
 | Change | Why |
 |---|---|

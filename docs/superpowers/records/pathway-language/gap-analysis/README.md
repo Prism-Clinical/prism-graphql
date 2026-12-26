@@ -172,6 +172,8 @@ Added 2026-12-24. Status: **proposed, not approved and not trialled.** Full spec
 
 **First step: a small trial.** Write the GERD and UTI examples in the hybrid, and convert them to what PPL's compiler accepts today. **Done when:** every example gives exactly the same results as its JSON version, and there is a list of which CQL features were reused, left out or rejected. Decide on adoption after that.
 
+**Review of the resulting spec and plan.** See [foundation-review-2026-12-24.md](foundation-review-2026-12-24.md): 15 findings, and what the revision did with each.
+
 ## 6. Roadmap: get good, then expand
 
 ### Milestone 0: point the plan at UTI
