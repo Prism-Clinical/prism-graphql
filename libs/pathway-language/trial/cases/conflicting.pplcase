@@ -1,0 +1,34 @@
+// The text form of try/gerd/scenarios/conflicting.json. Fictional and nonclinical.
+case "NONCLINICAL synthetic assessment. From EA-007: Conflicting admissible assertions. Does not establish clinical progressive dysphagia."
+  program "trial.gerd.synthetic-assessment" version '0'
+  subject 'P1' episode 'E1' encounter 'N1'
+  snapshot 'snap-1'
+
+  record Tuple {
+    source: 's1', localId: 'r1', revision: '1',
+    recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1',
+    concept: Tuple { system: 'demo-cs', code: 'item-x' },
+    assertion: 'Affirmed', assertionKind: 'ClinicianDocumented',
+    author: Tuple { actor: 'u1', permissions: { } },
+    provenance: Tuple { acquisition: 'a0', sourceRecordRef: 's1:r1:1' }
+  }
+  record Tuple {
+    source: 's2', localId: 'r2', revision: '1',
+    recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1',
+    concept: Tuple { system: 'demo-cs', code: 'item-x' },
+    assertion: 'Denied', assertionKind: 'ClinicianDocumented',
+    author: Tuple { actor: 'u1', permissions: { } },
+    provenance: Tuple { acquisition: 'a0', sourceRecordRef: 's2:r2:1' }
+  }
+
+  coverage Tuple {
+    id: 'cov-all', snapshot: 'snap-1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1',
+    sources: { 's1', 's2' }, status: 'Complete', attestedBy: 'demo-adapter@1'
+  }
+  coverage Tuple {
+    id: 'cov-assess', snapshot: 'snap-1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1',
+    sources: { 's-assess' }, status: 'Complete', attestedBy: 'assessment-harness@1'
+  }
+
+  expect evidence "q.demo" Unknown because Conflicting
+  expect finding "f.demo" Unknown because Conflicting

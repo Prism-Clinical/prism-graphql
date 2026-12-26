@@ -1,0 +1,27 @@
+// Two bad records. The test runs each on its own. Fictional and nonclinical.
+case "One assertion is a number; one is left out"
+  program "trial.gerd.synthetic-assessment" version '0'
+  subject 'P1' episode 'E1' encounter 'N1'
+  snapshot 'snap-1'
+
+  record Tuple {
+    source: 's1', localId: 'number', revision: '1',
+    recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1',
+    concept: Tuple { system: 'demo-cs', code: 'item-x' },
+    assertion: malformed number '1.0', assertionKind: 'ClinicianDocumented',
+    author: Tuple { actor: 'u1', permissions: { } },
+    provenance: Tuple { acquisition: 'a0', sourceRecordRef: 's1:number:1' }
+  }
+  record Tuple {
+    source: 's1', localId: 'left-out', revision: '1',
+    recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1',
+    concept: Tuple { system: 'demo-cs', code: 'item-x' },
+    assertionKind: 'ClinicianDocumented',
+    author: Tuple { actor: 'u1', permissions: { } },
+    provenance: Tuple { acquisition: 'a0', sourceRecordRef: 's1:left-out:1' }
+  }
+
+  coverage Tuple {
+    id: 'cov-all', snapshot: 'snap-1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1',
+    sources: { 's1', 's2', 's-assess' }, status: 'Complete', attestedBy: 'demo-adapter@1'
+  }
