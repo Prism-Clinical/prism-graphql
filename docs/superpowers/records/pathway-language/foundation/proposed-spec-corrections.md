@@ -2,7 +2,7 @@
 
 2026-12-27. This page proposes. **It changes nothing.** SPEC and PLAN are not edited. The owner decides what goes in.
 
-It collects what the trial found that the spec leaves open or gets wrong, from slices P0.1, P0.2, P0.6 and P0.7. Sections D and E are left open for later findings.
+It collects what the trial found that the spec leaves open or gets wrong, from slices P0.1, P0.2, P0.6 and P0.7, and from the review of those slices (section D). Section E is left open for later findings.
 
 ## How to read this page
 
@@ -43,22 +43,24 @@ A citation is `NAME:line`.
 
 | Kind | Count | Findings |
 |---|---|---|
-| SPEC wrong | 6 | A6, A21, A22, B1, B2, C1 |
+| SPEC wrong | 8 | A6, A21, A22, B1, B2, C1, D1, D3 |
 | PLAN wrong | 1 | B3 |
-| SPEC open | 31 | A2, A7, A8, A10, A11, A12, A13, A14, A15, A17, A18, A19, A23, A25, A26, A27, A28, B4 to B9, C2 to C9 |
+| SPEC open | 36 | A2, A7, A8, A10, A11, A12, A13, A14, A15, A17, A18, A19, A23, A25, A26, A27, A28, B4 to B9, C2 to C9, D2, D4, D5, D6, D7 |
 | Already answered | 10 | A1, A3, A4, A5, A9, A16, A20, A24, C10, C11 |
-| **Total** | **48** | |
+| **Total** | **55** | |
+
+Section D was added after the slice review. D1, D2, D4 and D7 extend B1, A8, A27 and C5; D3 extends A22. They are counted, but they add no new owner decision.
 
 **The owner must decide nine**
 
 | Finding | Question |
 |---|---|
-| B1 | Long numbers: keep today's 64-bit rule, or exact decimals and accept a listed change? |
+| B1, D1 | Long numbers and numbers outside the 64-bit range: keep today's rule, or exact decimals and accept a listed change? |
 | B4 | How is an unreadable list or object kept, without JSON coming back under another name? |
 | C1 | Composition K4 to K7: rewrite for text after phase 3, or run on the old JSON engine as research? |
 | C2 | Does the spec replace OD-3, OD-5, R-PROD-3, D-AV-09 and R-SEM-1? |
 | C3 | The new wording for OD-1, OD-2 and OD-9, which the primary objective reverses |
-| C4 | Pause AV-A4, AV-B1a and C3 now, and retire seven AV slices at P0.8? |
+| C4 | Retire seven AV slices when P0.8 is accepted? (The pause of AV-A4, AV-B1a and C3 is already made: README:91-99) |
 | C6 | May one case file hold both the patient and the expected results? |
 | C7 | May foundation work change the engine before the Composition study ends (OG-K9)? |
 | C8 | Is new research JSON under `docs/` allowed, or only historical JSON? |
@@ -114,6 +116,7 @@ A citation is `NAME:line`.
 - **Proposed wording** (4.4, new rule):
   > **R-CASE-7** Inside `Tuple { … }` a field name may be any word, including a PPL or CQL keyword. R-LANG-12 does not apply to field names.
 - **Cards:** P3.3, P3.4.
+- **See also:** D2, which confirms this with the trial lexer and adds `code` and `sources`.
 
 ### A9. List separators, `none`, free order, where `rationale` and `cites` go
 - **Kind:** Already answered
@@ -178,9 +181,9 @@ A citation is `NAME:line`.
 
 ### A18. `codesystem … version` has no meaning yet
 - **Kind:** SPEC open · **Owner must decide:** No
-- **Problem:** R-LANG-11 allows the version (SPEC:216). Today a code carries only a system name, so the trial refuses it (NOTES:72, Reported). A version that is written but never used looks like a limit and is not one.
+- **Problem:** R-LANG-11 allows the version (SPEC:216). Today a code carries only a system name, so the trial refuses it (NOTES:72), but only when an expansion uses that code system (`trial/to-today.ts:79-81` on the trial branch, Verified). An unused versioned code system converts with no error and vanishes (D4). A version that is written but never used looks like a limit and is not one.
 - **Proposed wording** (add to R-LANG-11):
-  > Until a later specification says how a code system version takes part in matching, `codesystem … version` parses and is then rejected with "not available yet".
+  > Until a later specification says how a code system version takes part in matching, `codesystem … version` parses and is then rejected with "not available yet", whether or not anything uses that code system.
 - **Cards:** P1.4, P2.6.
 
 ### A19. Does `rationale` affect identity?
@@ -211,8 +214,9 @@ A citation is `NAME:line`.
   - `contract.obligations`, always the one `disjoint(establishes, refutes)` pair (LIB:compile/compile.ts:464-484, Verified).
   - `nonclinical: false`, which text writes by leaving the word out (LIB:compile/compile.ts:727, optional member, Verified).
 - **Proposed wording** (R-LANG-9, replace the last list item):
-  > and fields with one fixed value (`subject`, `output`, `answerType`, `ppl.capabilityProfileVersion`, and `contract.obligations`, which is always the one `disjoint` pair). `ppl.languageVersion` becomes the `ppl` line. `nonclinical: false` becomes leaving the word out.
+  > and fields with one fixed value (`subject`, `output`, `answerType`, `ppl.capabilityProfileVersion`, and `contract.obligations`, which is always the one `disjoint` pair). `ppl.languageVersion` becomes the `ppl` line. `nonclinical: false` becomes leaving the word out. A one-item `all` becomes the item itself (T1).
 - **Cards:** P2.9 ("a field with no text form throws", CARDS:110), P2.5.
+- **See also:** D3, which adds the one-item `all` and one more shape.
 
 ### A23. An action whose citations differ from its recommendation's
 - **Kind:** SPEC open · **Owner must decide:** No
@@ -248,6 +252,7 @@ A citation is `NAME:line`.
 - **Proposed wording** (R-FIX-2 table, `UNUSED_DECLARATION` row):
   > No recommendation or finding depends on it. This covers every kind of declaration, including `codesystem`, `valueset`, `expansion` and `citation`.
 - **Cards:** P6.14.
+- **See also:** D4.
 
 ### A28. Names that begin with `ctx.`
 - **Kind:** SPEC open · **Owner must decide:** No
@@ -269,6 +274,7 @@ A citation is `NAME:line`.
   - **Option 2:** keep "exact decimal value", replace "This keeps today's rules" with "This keeps today's rules for every number that 64-bit floating point holds exactly. Numbers that differ only beyond that are one value today and two here", and list it in section 9 as a deliberate change.
   - Why option 1: the field is unreadable either way and the result stays Unknown, so nothing is gained by splitting, and steps 1–5 stay free of changes. When PPL gets real numbers (6.3), that design chooses again.
 - **Cards:** P3.1 (CARDS:130), P3.10, P4.2.
+- **See also:** D1. Numbers outside the 64-bit range make the same point more sharply, and each option needs one more sentence, given there.
 
 ### B2. `malformed '…'` has no kind in the case format
 - **Kind:** SPEC wrong · **Owner must decide:** No
@@ -368,7 +374,7 @@ Section 11 of the spec says "I read the slice lists and decisions, not every sli
 - **Problem:** It covers AV-B1a to B10 and AV-A4 only, and for AV-B5 to B10 says only "check for JSON assumptions" (SPEC:480-481). AV-A5b, A6 and every C and D slice are missing (EFFECT:76). EFFECT gives a verdict for each of the 28 unfinished slices (EFFECT:78-107).
 - **Proposed wording** (section 11, replace the two AV rows at SPEC:480-481):
   > | AV-A4 to AV-D6, unfinished | Slice by slice in `records/pathway-language/foundation/effect-on-other-plans.md`, section 3.1. *[owner: which to pause now, and which to retire when the trial is accepted]* |
-- **Owner:** pausing AV-A4, AV-B1a and C3, and retiring seven slices (EFFECT:29, 31).
+- **Owner:** retiring seven slices when P0.8 is accepted (EFFECT:31). The other half is done: the owner paused AV-A4, AV-B1a and C3 on 2026-12-27 (README:91-99, Verified), so the bracket in the wording above needs only the retire part.
 - **Cards:** P7.2.
 
 ### C5. "The unmerged lexer is reused only if the trial shows it fits"
@@ -376,6 +382,7 @@ Section 11 of the spec says "I read the slice lists and decisions, not every sli
 - **Problem:** SPEC:480. The trial generates its own reader and no later card mentions AV-B1a's (EFFECT:81). Reported.
 - **Proposed wording:** wait for P0.8. If its report agrees, replace the sentence with "The unmerged lexer is not reused; its 131,072-byte limit is kept (R-LANG-7)."
 - **Cards:** none.
+- **See also:** D7: no trial slice tests the fit, and P0.8 does not ask.
 
 ### C6. Expected results and patient data share one file
 - **Kind:** SPEC open · **Owner must decide:** Yes
@@ -420,7 +427,70 @@ Section 11 of the spec says "I read the slice lists and decisions, not every sli
 
 ## D. From the review of the trial slices
 
-Empty. Add findings here as D1, D2 and so on, in the same form.
+Added 2026-12-27, from the review of P0.2, P0.6 and P0.7 (all three passed). The reviewer's facts are **Reported (slice review, verified there by probe)** unless a line says Verified, which means I read it myself at the place cited. `TRIAL` is `libs/pathway-language/trial/` on `origin/spike/ppl-foundation-trial` at `1ae19d21`.
+
+### D1. Numbers outside the 64-bit range
+- **Kind:** SPEC wrong · **Owner must decide:** Yes, with B1 (one decision, not two)
+- **Extends:** B1.
+- **Problem:** Today `1e400` is refused as a "non-finite number" (LIB:s1/payload.ts:126, Verified by reading) and `1e-400` equals `0` (Reported). "Exact decimal value" (SPEC:91) makes both ordinary, distinct values, and the trial test asserts `1e999999999` as a valid normal form (TRIAL:records.test.ts:93, Verified). So "this keeps today's rules" is false here too, and the spec does not say what a number beyond the range is.
+- **Proposed wording.** One more sentence for each option in B1.
+  - **With B1 option 1 (recommended, Judgement):**
+    > A number too large for 64-bit floating point cannot be held as a field value. The service passes a rejected item (R-REC-5), as today, and a case writes a `rejected` statement. A number too small for it is 0.
+  - **With B1 option 2:**
+    > Numbers of any size are held exactly. Today `1e400` is refused and `1e-400` equals 0; both become ordinary values. This is a deliberate change, listed in section 9.
+- **Cards:** P3.1, P3.3 (`malformed number` beyond the range is an error under option 1), P3.10, P4.2.
+
+### D2. Field names inside `Tuple { }` that are keywords
+- **Kind:** SPEC open · **Owner must decide:** No
+- **Extends:** A8. Same gap; this adds evidence.
+- **Problem:** With the real trial lexer, `episode`, `encounter`, `concept`, `code` and `sources` are keyword tokens, and so are `evidence`, `finding`, `case` and `version`. Several are record or coverage field names. The spec's own example writes `episode 'e1' encounter 'n1'` as clauses (SPEC:112) and a full record needs `concept:` as a field. The reviewer lexed both trial case files to confirm it.
+- **Proposed wording:** R-CASE-7 in A8, unchanged: field names may be keywords. The other choice, quoting such names, would make every full record quote `"episode"`, `"encounter"` and `"concept"`; I do not recommend it. (Judgement)
+- **Cards:** P3.3, P3.4 (coverage fields such as `sources`).
+
+### D3. Two more JSON shapes with no text form
+- **Kind:** SPEC wrong · **Owner must decide:** No
+- **Extends:** A22.
+- **Problem:** R-LANG-9 says conversion removes "only these" fields (SPEC:214).
+  - (a) A one-item `{"all": [x]}`. T1 already says it "has no text form and becomes the item itself" (SPEC:446), but R-LANG-9 does not list it. The UTI draft has two (Verified: counted in `gap-analysis/uti-treatment/uti.ppl.json`).
+  - (b) An `assessment` on evidence whose whole contract is undecided. `evidence "X": undecided "Y"` (SPEC:231) has no place for `ask` (G4:183, Verified). The reviewer did not check today's compiler. I did: it rejects that JSON, "an assessment needs an authored query contract" (LIB:compile/compile.ts:574, Verified by reading). So no program that compiles today is lost, but the spec should say it.
+- **Proposed wording:** (a) is now in A22's wording. For (b), add to 5.3 after SPEC:231:
+  > Such evidence takes no `ask`. A question needs a written evidence rule, as today.
+- **Cards:** P2.9 (the one-item `all` must not throw), P2.10, P1.7.
+
+### D4. Unused code declarations, and a versioned code system that vanishes
+- **Kind:** SPEC open · **Owner must decide:** No
+- **Extends:** A27 (severity) and A18 (the version).
+- **Problem:** The spec does not say whether an unused `codesystem`, `valueset` or `expansion` is an error, a warning or silent. In the trial, `codesystem "Z": 'z' version '1'` with nothing using it converts with no error and disappears, because the refusal sits where an expansion looks the system up (TRIAL:to-today.ts:79-81, Verified). NOTES:72 says it is refused, which is true only when it is used.
+- **Proposed wording:** none new. A27's wording makes every unused declaration a warning, `UNUSED_DECLARATION`. A18's wording, now changed, rejects a versioned code system "whether or not anything uses that code system".
+- **Cards:** P6.14, P2.6 (test: an unused versioned code system is still rejected).
+
+### D5. CQL's two-word tokens: `or after`, `or before`, `or less`, `or more`
+- **Kind:** SPEC open · **Owner must decide:** No
+- **Problem:** `"a" or after1` is a syntax error, and so is any unquoted name starting `before`, `less` or `more` after `or`. Those four are single tokens in CQL's keyword list (G4:386-389, Verified) and win the longest match. R-LANG-12 (SPEC:217) speaks of keywords as names, not of names that begin with one.
+- **Proposed wording** (add to R-LANG-12). Keeping the tokens is recommended (Judgement): R-LANG-2 requires each `define` to be valid CQL (SPEC:208), and if PPL dropped the tokens it would accept text that CQL, on the same grammar, should refuse. That last point is from reading the grammar; P0.5 should confirm it with the official tools (see E).
+  > CQL's two-word tokens `or after`, `or before`, `or less` and `or more` are kept. An unquoted name that begins with `after`, `before`, `less` or `more` therefore cannot directly follow `or`. The error says to quote the name.
+- **Cards:** P1.5 (one test), P1.6, P1.3 (the message).
+
+### D6. Escape and source rules are stated for programs only
+- **Kind:** SPEC open · **Owner must decide:** No
+- **Problem:** R-LANG-13 (SPEC:218) and R-LANG-7 (SPEC:219) sit in section 5. Section 4.4 does not say they apply to `.pplcase` text. The two trial readers already differ: the case reader accepts unknown escapes and lone surrogates (TRIAL:records.ts:133, Verified by reading), and `toToday` refuses both.
+- **Proposed wording** (4.4, new rule):
+  > **R-CASE-12** R-LANG-7 and R-LANG-13 apply to case files exactly as to programs: the same size and nesting limits, the same rejected characters and the same escape rules.
+
+  If A26 is accepted, its rule on undefined escapes comes with R-LANG-13.
+- **Cards:** P3.3, P3.16, and P1.2 (`checkSource` runs on case files too).
+
+### D7. Nothing in the trial tests whether AV-B1a's reader fits
+- **Kind:** SPEC open · **Owner must decide:** No
+- **Extends:** C5.
+- **Problem:** Section 11 says the unmerged lexer "is reused only if the trial shows it fits" (SPEC:480). No trial slice tests the fit, and card P0.8's list of questions does not ask (`phase-0-trial.md`, P0.8 step 2, Verified by reading). The condition can never be met or failed as written. AV-B1a is paused until P0.8 (README:97, Verified).
+- **Proposed wording.** Either is enough.
+  - **Recommended (Judgement), a plan change:** add to P0.8 step 2:
+    > Was AV-B1a's reader tried? If no slice tried it, say so and recommend whether to retire it.
+  - **Or state the outcome in section 11 now:** replace the sentence with C5's wording, "The unmerged lexer is not reused; its 131,072-byte limit is kept (R-LANG-7)."
+- **Cards:** P0.8.
+
+Add later findings here as D8, D9 and so on, in the same form.
 
 ---
 
@@ -431,14 +501,14 @@ No findings yet. Add them as E1, E2 and so on. Questions already waiting for the
 | Slice | Question from above |
 |---|---|
 | P0.3, P0.4 | Do the GERD and UTI drafts need any JSON field that A22 or A23 does not list? Does the UTI draft need the forms in A21 that today's compiler rejects? |
-| P0.5 | What do the official CQL tools do with `'\q'` (A26) and with a string that spans lines (A15)? The pinned grammar's header says CQL 1.5 and the spec's baseline is 1.5.3 (SPEC:249; README:256): does any copied rule differ? |
+| P0.5 | What do the official CQL tools do with `'\q'` (A26) and with a string that spans lines (A15)? The pinned grammar's header says CQL 1.5 and the spec's baseline is 1.5.3 (SPEC:249; README:256): does any copied rule differ? Does official CQL also reject `"a" or after1` (D5)? |
 | P0.9 | Do the translating agents trip on `admit` commas (A12), on a missing `none` (A2, A11, B8), or on record length (B9)? |
 
 ---
 
 ## Limits of this page
 
-- **Not run.** I built and ran nothing from the trial. Every "today's engine does X" is from reading the source at the cited line, or is marked Reported.
+- **Not run.** I built and ran nothing from the trial. Section D's probes were run by the slice reviewer, not by me, except where a line says Verified. Every "today's engine does X" is from reading the source at the cited line, or is marked Reported.
 - **Not checked:** the upstream `cql.g4` licence header (A6); how today's engine classes a choice such as `'Maybe'` (B5); whether any declaration's identity includes `rationale` (A19); EFFECT's citations into the authoring-validation and provider-assessment branches, apart from one line of K4 (section C).
 - **Not covered by the trial**, so no findings here: retractions, failures, rejected items, and an unknown episode or encounter in a case (RECORDS:41).
 - **Left out on purpose**, because they are not about SPEC or its cards: how to mark a slice retired in the AV tracker (EFFECT:203), the priority of K1b extraction (EFFECT:36), and the size and rule counts in the notes.
