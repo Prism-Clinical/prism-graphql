@@ -107,8 +107,8 @@ Each card follows the same steps: write the listed tests, see them fail, build, 
 **P2.9 Temporary converter and comparison tool** · T1
 - Files: create `src/__tests__/support/convert/json-to-ppl.ts` and `src/__tests__/support/convert/compare.ts`. First line of each: `TEMPORARY: deleted in P5.9`.
 - Produces: `jsonToPpl(program: object): string` and `compareProgram(json: object, text: string, scenarios: readonly object[]): readonly string[]`, where an empty list means equal.
-- Build: compare exactly what the spec's T1 lists, and contract digests. It keeps running the JSON version until P5.9. A field with no text form throws.
-- Tests: the schematic program round-trips with no differences; changing one admitted kind in the text is reported as a difference; an unknown JSON field throws.
+- Build: compare exactly what the spec's T1 lists, and contract digests. It keeps running the JSON version until P5.9. A field with no text form throws. It also compares the two compiled programs as whole objects, word for word. The only differences allowed are the ones T1 and R-LANG-9 name, and each is written into the comparison by name. The owner required this on 2026-12-27: in the trial, comparing results alone missed 14 planted mistakes in the GERD programs and 10 in the UTI draft, such as a removed question, changed quote wording and a rule pointed at the wrong undecided item, and the whole-object comparison caught every one.
+- Tests: the schematic program round-trips with no differences; changing one admitted kind in the text is reported as a difference; an unknown JSON field throws. Changing a question's wording, removing a question, and changing a quote's wording in the text are each reported as a difference, though no scenario result changes.
 
 **P2.10 Convert the 15 programs and the UTI draft** · T1
 - Files: create `try/programs/*.ppl`, `try/gerd/*.ppl`, and `src/__tests__/programs/*.ppl` for the 11 that live under `docs/` and for the UTI draft in `docs/superpowers/records/pathway-language/gap-analysis/uti-treatment/`.
