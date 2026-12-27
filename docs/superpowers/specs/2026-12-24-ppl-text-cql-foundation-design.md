@@ -136,7 +136,7 @@ The example is shortened; real records name every field they supply.
 ### 4.6 Keeping it out
 
 - **R-GUARD-1** A check in the test suite fails if library source, tests or `try/` contain a `.json` data file, `JSON.parse`, `JSON.stringify`, `JsonValue`, `canonicalize` or a JSON import.
-- **R-GUARD-2** The comparison with official CQL tools (R-CQL-4) lives in its own development package outside the library, because those tools may use JSON internally. The library never imports it.
+- **R-GUARD-2** The comparison with official CQL tools (R-CQL-4) lives in its own development package outside the library, because those tools may use JSON internally. The library never imports it. The owner kept this on 2026-12-27 as the one standing exception to "no JSON": JSON is allowed only inside an outside tool that PPL is compared against, never in anything PPL reads, writes or stores.
 
 ## 5. The language
 
