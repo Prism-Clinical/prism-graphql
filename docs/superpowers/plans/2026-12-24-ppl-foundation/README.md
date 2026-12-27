@@ -107,10 +107,10 @@ Only the coordinator edits this table. States: `ready`, `locked`, `working`, `re
 | Slice | What it delivers | Needs | Review | State |
 |---|---|---|---|---|
 | P0.1 | Grammar that reads the spec's example | — | | done |
-| P0.2 | Text converted to today's compiler input | P0.1 | | review |
-| P0.3 | GERD drafts give the same results | P0.2 | | locked |
-| P0.4 | UTI draft gives the same results | P0.2 | | locked |
-| P0.5 | Comparison with official CQL | P0.2 | | locked |
+| P0.2 | Text converted to today's compiler input | P0.1 | | done |
+| P0.3 | GERD drafts give the same results | P0.2 | | ready |
+| P0.4 | UTI draft gives the same results | P0.2 | | ready |
+| P0.5 | Comparison with official CQL | P0.2 | | ready |
 | P0.6 | Hard records and one case written as text | P0.1 | | review |
 | P0.7 | Effect on the other PPL plans | — | | review |
 | P0.9 | English translated by an agent, checked for meaning, and scored on 16 patients. Runs before P0.8 | P0.2, P0.4 | R | locked |
