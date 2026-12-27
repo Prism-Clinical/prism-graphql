@@ -172,7 +172,7 @@ Only the coordinator edits this table. States: `ready`, `locked`, `working`, `re
 | P5.11 | Check that keeps JSON out; owner accepts | P5.10 | R | locked |
 | P6.1 | Every record accounted for | P5.11 | R | locked |
 | P6.2 | Set-aside records printed | P6.1 | | locked |
-| P6.3 | Policy version 1: "indeterminate" blocks "no" | P6.1 | R | locked |
+| P6.3 | Policy version 1: records that disagree | P6.1 | R | locked |
 | P6.4 | `settles` clause compiled | P6.3 | | locked |
 | P6.5 | Ask only when an answer can settle it | P6.4 | R | locked |
 | P6.6 | Answer carries the records it settles | P6.5 | | locked |

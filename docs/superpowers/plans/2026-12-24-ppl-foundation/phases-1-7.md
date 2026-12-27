@@ -311,10 +311,10 @@ Each slice lists, in its commit message, every existing expected result it chang
 - Build: default output lists each evidence item's records by status and reason. `--full` adds the chain from result to rules, evidence, records and citations.
 - Tests: Denied with Indeterminate prints the Indeterminate record; `--full` for a proposed recommendation names its citation.
 
-**P6.3 Policy version 1: "indeterminate" blocks "no"** · R-FIX-4, T13
+**P6.3 Policy version 1: records that disagree** · R-FIX-4, T13
 - Files: modify `src/text/lower-evidence.ts`, `src/s6/base.ts`, `src/s6/materiality.ts`, `src/compile/types.ts`.
-- Build: `explicit-assertion` version `'1'`. A base "no" with any admitted, current record of class `NonInformative` becomes Unknown(InsufficientEvidence). A possible such record does the same and adds its own causes. Version `'0'` is unchanged.
-- Tests: T13 under version 1, and today's results under version 0; Affirmed with Indeterminate stays yes; a criterion of `refuted when assertion = 'Indeterminate'` can still give "no".
+- Build: `explicit-assertion` version `'1'`. When the admitted, current records for one evidence item fall in more than one class, the result is Unknown(Conflicting) and carries one kind from the closed list in R-FIX-4: `established-refuted`, `established-indeterminate` or `refuted-indeterminate`. The kind is one exported type that the compiler, engine and printed output share. A possible such record does the same and adds its own causes. The result lists the records earliest first. No record is given precedence. Version `'0'` is unchanged.
+- Tests: T13 under version 1, and today's results under version 0; Affirmed with Indeterminate is unknown with kind `established-indeterminate`; two rules that swap established and refuted over the same Denied and Indeterminate records are both unknown; a criterion of `refuted when assertion = 'Indeterminate'` can still give "no".
 
 **P6.4 `settles` compiled** · R-FIX-1
 - Files: modify `src/text/lower-evidence.ts`, `src/identity.ts`, `src/compile/types.ts`.

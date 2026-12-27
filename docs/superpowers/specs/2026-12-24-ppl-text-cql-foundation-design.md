@@ -252,7 +252,7 @@ Baseline: CQL 1.5.3, as the RFC already pins.
 
 - **R-CQL-1** Adopted syntax keeps CQL's spelling, precedence, types and result for every input.
 - **R-CQL-2** A CQL feature outside the subset is rejected with "not supported in PPL" and the reason. It is never given a different meaning.
-- **R-CQL-3** `"Name".value` is the only way to read evidence in a condition. To CQL, evidence is a tuple with a Boolean `value`. The engine carries the causes of unknown alongside it, and authors cannot discard them.
+- **R-CQL-3** `"Name".value` is the only way to read evidence in a condition. To CQL, evidence is a tuple with a Boolean `value`. The engine carries the causes of unknown alongside it, and authors cannot discard them. A `define` must be Boolean: one that names evidence without `.value` is refused with `TYPE_MISMATCH`, as today's compiler does, although official CQL accepts it.
 - **R-CQL-4** Tests compare PPL with an official CQL implementation on true, false and unknown for every adopted operator.
 
 ### 6.2 Ledger for this version
@@ -360,11 +360,30 @@ Stage A section 6.5 treats contradictions as reviewable messages. Making the fir
 
 **Rule:** for each evidence item, every supplied record appears exactly once: **used**, **contributed to unknown** (for example, conflicting or malformed), or **set aside** with a reason. Set-aside reasons include: wrong episode or encounter, kind not admitted, source not declared, code not in the value set, amended, retracted, unauthorized amendment, indeterminate, settled by an answer. Unrecognized fields are listed with their record. The default printed output shows this.
 
-### R-FIX-4 "Indeterminate" ignored beside "Denied"
+### R-FIX-4 Records that disagree
 
-**Today:** an alarm symptom recorded as both Denied and Indeterminate counts as absent, so the recommendation is proposed.
+**Today:** an alarm symptom recorded as both Denied and Indeterminate counts as absent, so the recommendation is proposed. Affirmed with Indeterminate counts as present. Affirmed with Denied is already Unknown(Conflicting).
 
-**Rule:** evidence is refuted only if every admitted current record refutes it. A record that neither establishes nor refutes, such as Indeterminate, makes it Unknown(InsufficientEvidence). So does a record that *might* be such a record, for example because its encounter is unknown; that record's own causes are added. Affirmed with Indeterminate stays established, as today. *(Judgement: "no" is the direction that can remove a safety exclusion.)*
+**Rule** *(decided by the owner on 2026-12-27; it replaces the first version, which made only Denied with Indeterminate unknown)*
+
+- PPL never picks a winner between a patient's records by a rule of its own. No record wins for being newer, and no answer wins for being the cautious one.
+- Records disagree when the admitted current records for one evidence item do not all fall in the same class: establishes, refutes, or neither. The disagreement has exactly one kind from a closed list, so the compiler, the engine and tools can test for it by name:
+
+| Kind | The records include |
+|---|---|
+| `established-refuted` | One that establishes and one that refutes |
+| `established-indeterminate` | One that establishes and one that does neither, and none that refutes |
+| `refuted-indeterminate` | One that refutes and one that does neither, and none that establishes |
+
+- **Default.** Evidence whose records disagree is Unknown(Conflicting) and carries the kind. Nothing that needs it is decided, and it is raised to the provider who is running the care plan for that patient. The result lists every record involved with its class, source and date, earliest first; a record with no usable date is listed last and marked.
+- The kind does not depend on which class a rule calls "established". A rule for "no G6PD deficiency" and a rule for "G6PD deficiency" over the same records are both unknown.
+- A record that *might* be admitted, for example because its encounter is unknown, counts as a possible disagreement: the result is unknown and that record's own causes are added.
+- Records outside the evidence item's episode or encounter are not admitted, so they never disagree with records inside it. A finding from an earlier pregnancy does not conflict with one from this pregnancy when the care plan asks about this one.
+- **The care plan may say otherwise, one evidence item at a time.** It already chooses which assertions establish and which refute. A way to say how a named kind is handled for one item, such as "a later record replaces an earlier indeterminate one", is not designed yet. Until it is, only the default exists.
+- The compiler never refuses a care plan for not saying how disagreement is handled. A care plan that disagrees with itself is a different matter and is an error (R-FIX-2).
+- `settles conflicting` covers all three kinds. `settles indeterminate` covers only evidence whose records all do neither. *(Judgement)*
+
+*(Judgement: this sends more cases to the provider than today, including Affirmed with Indeterminate, which today is a plain yes.)*
 
 ### R-FIX-5 Undecided items that show for every patient
 
@@ -455,7 +474,7 @@ During steps 2–4, a temporary comparison tool may read the old JSON. Step 5 de
 | T10 | Provider answers settle each listed cause; a later disagreeing or changed record reopens the conflict; a gap or unlisted cause raises no question; changing `settles` changes the contract identity | R-FIX-1 |
 | T11 | Each example under R-FIX-2 "Today" gives its code; an undecided item gives no false error; 21 evidence items give `ANALYSIS_LIMIT` | R-FIX-2 |
 | T12 | For each evidence item, used + contributed-to-unknown + set-aside records equals supplied records, in every case | R-FIX-3 |
-| T13 | Denied with Indeterminate, or with a possible Indeterminate, is unknown; Affirmed with Indeterminate is established | R-FIX-4 |
+| T13 | Each kind of disagreement gives Unknown(Conflicting) with that kind, whichever class the rule calls established; a possible disagreeing record does too; records outside the episode or encounter never disagree; the records are listed earliest first; a care plan that says nothing about disagreement still compiles | R-FIX-4 |
 | T14 | Each row of the R-FIX-5 table; publication stays blocked in all of them | R-FIX-5, R-UND-2 |
 | T15 | No question is raised when no answer could change a result; one is raised when it could, including for `A or not A` with A unknown. The path rule is compared with trying every combination on random formulas | R-FIX-6 |
 | T16 | Wrong hash, wrong lines, wrong quote and a missing document each give their diagnostic | R-FIX-7 |
@@ -498,7 +517,7 @@ I read the slice lists and decisions, not every slice in full. Step 7 must searc
 Approving this document approves these unless you change them:
 
 1. Contradictory recommendations are errors, not warnings (R-FIX-2).
-2. Denied with Indeterminate, or possibly Indeterminate, becomes unknown (R-FIX-4).
+2. Records that disagree make the evidence unknown and go to the provider, unless the care plan says otherwise for that item. PPL never picks a winner itself (R-FIX-4). Decided by the owner on 2026-12-27; the first version covered only Denied with Indeterminate.
 3. A provider answer can settle a conflict, but only for the records it was asked about, and only if the rule allows it. It never makes up for an incomplete or failed source (R-FIX-1). **Open question from the review:** may an answer also settle `invalid` records? Today an added answer already resolves missing, inadmissible and indeterminate evidence, but not conflicting or invalid (Verified). Each rule must list what it settles, so nothing is settled by default.
 4. An undecided item no longer shows as the result for patients it cannot affect. It still blocks publication (R-FIX-5).
 5. Identities move to deterministic CBOR (R-ID-1).
@@ -521,5 +540,7 @@ Made on 2026-12-24, after an outside review ([record](../records/pathway-languag
 | New rule for what "matters" (R-FIX-5) | The first version asked nothing for `(A or B) or (not A or not B)`, so the result stayed stuck |
 | What `settles` words cover (R-FIX-1) | InsufficientEvidence has two different sources |
 | What "same results" compares (T1) | Traces differ where text is simpler |
+
+Decided by the owner on 2026-12-27, after the reviews of trial slices P0.3 to P0.5, and so already confirmed: R-FIX-4 is rewritten as "Records that disagree", with T13 and call 2 in section 13 to match; R-CQL-3 says a `define` must be Boolean. The temporary converter stays, and plan card P2.9 now requires a whole-program comparison. The syntax for a care plan to handle one kind of disagreement differently is still to be designed.
 
 Added on 2026-12-27, at the owner's request and separate from the changes above: the primary objective and the new scope wording in section 2, and slice P0.9 in the trial. The example in 5.3 now cites line 199 instead of 200, which was a mistake.
