@@ -1,0 +1,13 @@
+{
+  "name": "ppl-trial-cql",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node check.mjs"
+  },
+  "devDependencies": {
+    "@cqframework/cql": "5.9.0",
+    "cql-execution": "3.3.2"
+  }
+}
