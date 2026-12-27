@@ -62,7 +62,7 @@ Slices marked **R** get their own reviewer. The rest are reviewed together at th
 
 | Phase | Result | Gate at the end |
 |---|---|---|
-| 0. Trial | Evidence that the design fits GERD and UTI | **Owner decides whether to continue** |
+| 0. Trial | Evidence that the design fits GERD and UTI, and that an agent's translation can be made and checked | **Owner decides whether to continue** |
 | 1. Parser | Text becomes a typed tree with exact positions | Phase review |
 | 2. Compiler | Text programs give the same results as JSON ones | Phase review |
 | 3. Records and cases | Typed records; patients and expectations as text | Phase review |
@@ -75,6 +75,31 @@ If the trial passes, the coordinator updates the cards from the trial report, cr
 
 **If a phase fails:** nothing has reached `main`, so its branch can be dropped. Before P5.9 the coordinator tags the commit `ppl-last-json`, because the JSON version is the reference for "same results" and is gone afterwards.
 
+## The primary objective, and what no slice covers
+
+The owner's primary objective is in section 2 of the spec. This table shows how far the slices reach.
+
+| Part of the objective | Covered by | Not covered by any slice |
+|---|---|---|
+| An author writes the plan in English | P6.15 checks that quoted English exists | Taking unclear points back to the author, and recording the answers |
+| An agent translates it | P0.9, once, as a trial | **A translation agent for real use** |
+| The result is executable PPL | P1.1 to P2.11 | Medications, doses, gestational age and other numbers. The plan rules them out, so an agent must turn each one into a yes/no question or text |
+| The meaning is checked independently | P0.9, once, as a trial. P6.12 to P6.14 check logic and P6.15 checks quotes, not meaning | **A meaning check for real use**, and a plain-English view of the rules that a clinician can read |
+| Behavior is evaluated on known patients | P3.3 to P3.7, P3.17 | Example patients on each side of every limit, and expected results confirmed by a clinician |
+| The three are tied together | P6.16 lists what blocks publication | A record of which English, which program, which check and which patients were approved together |
+
+## Paused work in the other PPL plans
+
+The owner paused these on 2026-12-27. Do not review, repair or continue them until the owner lifts the pause. Their branches and trackers were not edited, so the authoring-validation plan's own tool may still offer the first two as next work.
+
+| Work | Decide again at |
+|---|---|
+| AV-A4, test execution and comparison rules | P0.8 |
+| AV-B1a, reader for the old syntax | P0.8 |
+| C3, human review session that edits JSON by hand | P3.18 |
+
+The reasons are in slice P0.7's page, `docs/superpowers/records/pathway-language/foundation/effect-on-other-plans.md` on branch `docs/ppl-foundation-effect`.
+
 ## Slices and status
 
 Only the coordinator edits this table. States: `ready`, `locked`, `working`, `review`, `done`, `blocked`. Slices whose needs are all `done` can run at the same time if they change different files. Two at once is a sensible limit on this machine.
@@ -82,13 +107,14 @@ Only the coordinator edits this table. States: `ready`, `locked`, `working`, `re
 | Slice | What it delivers | Needs | Review | State |
 |---|---|---|---|---|
 | P0.1 | Grammar that reads the spec's example | — | | done |
-| P0.2 | Text converted to today's compiler input | P0.1 | | ready |
+| P0.2 | Text converted to today's compiler input | P0.1 | | review |
 | P0.3 | GERD drafts give the same results | P0.2 | | locked |
 | P0.4 | UTI draft gives the same results | P0.2 | | locked |
 | P0.5 | Comparison with official CQL | P0.2 | | locked |
-| P0.6 | Hard records and one case written as text | P0.1 | | ready |
-| P0.7 | Effect on the other PPL plans | — | | ready |
-| P0.8 | Trial report; owner decides | P0.3, P0.4, P0.5, P0.6, P0.7 | R | locked |
+| P0.6 | Hard records and one case written as text | P0.1 | | review |
+| P0.7 | Effect on the other PPL plans | — | | review |
+| P0.9 | English translated by an agent, checked for meaning, and scored on 16 patients. Runs before P0.8 | P0.2, P0.4 | R | locked |
+| P0.8 | Trial report; owner decides | P0.3, P0.4, P0.5, P0.6, P0.7, P0.9 | R | locked |
 | P1.1 | Grammar and generated parser in the library | P0.8 | | locked |
 | P1.2 | Size, encoding, hidden-character and nesting checks | P1.1 | | locked |
 | P1.3 | Clear syntax errors; keeps going after one | P1.2 | | locked |

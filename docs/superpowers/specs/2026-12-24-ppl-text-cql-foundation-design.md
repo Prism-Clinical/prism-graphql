@@ -24,6 +24,12 @@ A format change alone is not enough. A rule that can never apply is accepted tod
 
 ## 2. Scope
 
+**Primary objective** (owner, 2026-12-26)
+
+> A clinical author can write a care plan in English, have an agent translate it into executable PPL, independently verify that the translation preserves the intended clinical meaning, and evaluate its behavior against known patient scenarios.
+
+This measures the language, the compiler, the translation agent and the testing environment together. This specification covers the language and the compiler. The goals below serve the objective and do not replace it. The trial tries the translation, the meaning check and the patient run once, on one care plan section (slice P0.9). No clinical author takes part in it.
+
 **Goals**
 
 - No JSON in any part of PPL that section 4 lists.
@@ -35,7 +41,8 @@ A format change alone is not enough. A rule that can never apply is accepted tod
 **Not in this specification**
 
 - Medications, doses, numbers, units, dates and repeating schedules. Section 6.3 reserves their CQL spelling so they can be added without changing the design.
-- Who or what writes PPL. The language must be equally strict for every author.
+- Different rules for different authors. The language is judged by what it can express and check, and it is equally strict whether a person or an agent wrote the program. How well an agent translates is a separate question, and it does count: it is measured against the primary objective, never by relaxing a check.
+- The design of the translation agent and of the meaning check. Slice P0.9 tries both. If the trial passes, they need their own specification.
 - Patient-record connections, storage, login and screens.
 - The current live pathway engine and its JSON authoring format in `pathway-service` and `prism-admin-dashboard`. That is a separate system, and PPL does not use it.
 
@@ -216,7 +223,7 @@ recommendation "Smaller meals"
 ```
 undecided "Second-trimester rule": Boolean
   explains 'The source allows it in one line and restricts it in another.'
-  cites "UTI 178", "UTI 200"
+  cites "UTI 178", "UTI 199"
 
 define "May use in second trimester": undecided "Second-trimester rule"
 ```
@@ -419,7 +426,7 @@ Each step ends with all checks passing. No step runs both formats longer than ne
 
 | Step | Work | Done when |
 |---|---|---|
-| 0. Trial | Throwaway. Write the GERD and UTI drafts in this syntax and convert them to today's compiler input | Results match today's; a list shows what CQL supplied and what did not fit. **Owner decides whether to continue** |
+| 0. Trial | Throwaway. Write the GERD and UTI drafts in this syntax and convert them to today's compiler input. Have an agent translate the UTI section, and check its meaning independently | Results match today's; a list shows what CQL supplied and what did not fit; the agent's translation is scored on 16 patients. **Owner decides whether to continue** |
 | 1. Parser | Grammar, typed source tree, positions, error recovery | All section 5 examples parse; malformed input tests pass |
 | 2. Compiler | `compile(text)` produces the typed program; convert the active programs | Every converted program gives the same outcomes as its JSON version |
 | 3. Records and cases | Typed records, `.pplcase`, convert 21 `try/` files, 181 conformance fixtures and the program examples. Probably the largest step | Every existing case has a converted version with the same expected result, except the listed replacements (R-CASE-6) |
@@ -514,3 +521,5 @@ Made on 2026-12-24, after an outside review ([record](../records/pathway-languag
 | New rule for what "matters" (R-FIX-5) | The first version asked nothing for `(A or B) or (not A or not B)`, so the result stayed stuck |
 | What `settles` words cover (R-FIX-1) | InsufficientEvidence has two different sources |
 | What "same results" compares (T1) | Traces differ where text is simpler |
+
+Added on 2026-12-27, at the owner's request and separate from the changes above: the primary objective and the new scope wording in section 2, and slice P0.9 in the trial. The example in 5.3 now cites line 199 instead of 200, which was a mistake.

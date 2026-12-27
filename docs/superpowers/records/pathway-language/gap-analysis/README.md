@@ -1,10 +1,16 @@
 # PPL gap analysis: one care plan at a time
 
-For: product owner. Date: 2026-12-23, updated 2026-12-24 (section 5c). Status: analysis only; no PPL code was changed.
+For: product owner. Date: 2026-12-23, updated 2026-12-24 (section 5c) and 2026-12-27 (primary objective, and decisions already made). Status: analysis only; no PPL code was changed.
 
 Findings are labelled **Verified** (run, or read in the exact code), **Reported** (stated in a document, not confirmed) or **Judgement**. All patients are synthetic. Nothing here is clinical advice.
 
 ## 1. Summary
+
+**Primary objective** (owner, 2026-12-26).
+
+> A clinical author can write a care plan in English, have an agent translate it into executable PPL, independently verify that the translation preserves the intended clinical meaning, and evaluate its behavior against known patient scenarios.
+
+This is the primary measure of success for the language, the compiler, the translation agent and the testing environment together. The text foundation (section 5c) goes ahead alongside it. A part that passes its own tests is not a success if this chain does not work from end to end.
 
 **Strategy.** Make PPL work completely for one care plan section, then the rest of that plan, then a second plan. Add a language feature only when the current section needs it.
 
@@ -14,7 +20,7 @@ Findings are labelled **Verified** (run, or read in the exact code), **Reported*
 
 **The five most important gaps**
 
-1. **No agent turns English into PPL** (G01), and the approved plan rules it out.
+1. **No agent turns English into PPL** (G01). The authoring-validation plan rules it out. The foundation plan now tries one (slice P0.9).
 2. **No view shows a doctor what the plan does** (G02).
 3. **PPL cannot propose a medication** (G03). Drugs and doses are only text, so a dose ten times too high passed unnoticed.
 4. **PPL cannot use gestational age or any number** (G04). Changing "38 weeks" to "36 weeks" changed nothing in the results.
@@ -23,8 +29,8 @@ Findings are labelled **Verified** (run, or read in the exact code), **Reported*
 **Decisions needed from you**
 
 - Is UTI treatment the first target? *Recommended: yes.*
-- Do we replace the decisions that say people, not an AI, write PPL? *Recommended: yes.*
-- Do we replace the custom text syntax with one that reuses CQL? *Recommended: pause the custom syntax and run a small trial first (section 5c).*
+- Do we replace the decisions that say people, not an AI, write PPL? **Answered by the primary objective: yes.** Decisions P01–P03 in the authoring-validation plan still need new wording.
+- Do we replace the custom text syntax with one that reuses CQL? **Answered: the custom syntax is paused and the trial is running (section 5c).**
 - Who will review the UTI results clinically? *Recommended: name two people. Nobody is assigned.*
 
 ## 2. Why UTI first
@@ -58,7 +64,7 @@ I fixed the expected results before running anything: 16 patients and 45 results
 
 **Questions in the English for a doctor to settle**
 
-- **Second-trimester nitrofurantoin:** line 178 says only if no alternatives; line 200 says all standard agents are acceptable.
+- **Second-trimester nitrofurantoin:** line 178 says only if no alternatives; line 199 says all standard agents are acceptable.
 - **Weeks 28–37:** no rule for nitrofurantoin or TMP-SMX.
 - **TMP-SMX:** no dose, and unclear whether it is a "standard agent".
 - **Fosfomycin:** may it be used before the culture result is known?
@@ -84,7 +90,7 @@ The compiler stops structural mistakes. Clinical mistakes reach the doctor's rev
 
 | ID | Needed for | Gap | PPL today | Severity | What to do | Owner |
 |---|---|---|---|---|---|---|
-| G01 | T | No agent turns English into PPL | None; excluded by the plan | Blocker | Build one for UTI treatment. It lists unclear points as questions and marks them undecided | None found |
+| G01 | T | No agent turns English into PPL | None; excluded by the authoring-validation plan | Blocker | Build one for UTI treatment. It lists unclear points as questions and marks them undecided | None found |
 | G02 | T | Doctors cannot see what a plan does | Command-line output only; no screen | Blocker | Generate a plain list of every rule: when it applies, what stops it, what it does. Add results per example patient | None found for the rule list; AV-C2b plans a test page |
 | G03 | T | No medication action or structured dose | Education is the only action type | Major | Add a medication proposal: drug, amount, unit, route, frequency, duration | None active |
 | G04 | T | No gestational age, numbers or units | One yes/no style record type | Major | Add gestational age in weeks and days first; lab values with units for U | None active |
@@ -131,7 +137,7 @@ Rules that keep expected results independent of the program still fit your workf
 
 ### 5c. Improvement: reuse CQL for the medical logic (I01)
 
-Added 2026-12-24. Status: **proposed, not approved and not trialled.** Full specification: [`2026-12-24-ppl-text-cql-foundation-design.md`](../../../specs/2026-12-24-ppl-text-cql-foundation-design.md). It would help close G04, G06, G08 and G24.
+Added 2026-12-24. Status: **approved 2026-12-24; the trial is running.** Full specification: [`2026-12-24-ppl-text-cql-foundation-design.md`](../../../specs/2026-12-24-ppl-text-cql-foundation-design.md). It would help close G04, G06, G08 and G24.
 
 **Proposal.** Write PPL as text. Use a limited set of CQL (Clinical Quality Language) for the medical logic, and define our own syntax only for what CQL lacks. JSON is removed from every part of PPL.
 
@@ -212,8 +218,8 @@ I have not estimated calendar time; I have no sound basis for one.
 | # | Decision | Recommended answer |
 |---|---|---|
 | 1 | First target? | UTI treatment, lines 161–210 |
-| 2 | Replace decisions P01–P03? | Yes |
-| 3 | Pause the custom text syntax and lexer? | Yes, until the CQL trial in section 5c shows how much can be reused. The lexer is sound, but is built for the custom syntax |
+| 2 | Replace decisions P01–P03? | Yes. Answered by the primary objective, 2026-12-26; the new wording is still to be written |
+| 3 | Pause the custom text syntax and lexer? | Paused by the owner, 2026-12-27, until the CQL trial in section 5c shows how much can be reused. The lexer is sound, but is built for the custom syntax |
 | 4 | Keep the Composition study running? | Pause new extraction. Use the records that exist |
 | 5 | Who reviews clinically? | Two named people |
 | 6 | May the agent choose when the English is unclear? | No. It asks, and approval waits for the answer |
