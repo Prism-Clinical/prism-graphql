@@ -1,6 +1,8 @@
 # P0.5: comparison with official CQL
 
-**Result: `check.mjs` exits 1. 22 of 23 checks pass. The one failure is a finding about the spec, so the assertion stays as the card states it.**
+**Result when the slice was written: `check.mjs` exited 1, with 22 of 23 checks passing. The one failure was a finding about the spec.**
+
+**Update, 2026-12-27:** the owner decided that PPL refuses a `define` that names evidence without `.value`, with `TYPE_MISMATCH` (spec R-CQL-3). The check now records that official CQL accepts it, as a known difference. `check.mjs` exits 0 with 23 of 23.
 
 To run: `npm ci` then `npm run check`, both in `trial/cql/`. Versions: `@cqframework/cql` 5.9.0 (compiler), `cql-execution` 3.3.2 (engine). `system-modelinfo.xml` is an unchanged copy from `cqframework/clinical_quality_language` (Apache 2.0), commit `c2b72cf8`, SHA-256 `358032d7…2ae7d6a`.
 

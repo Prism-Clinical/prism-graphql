@@ -49,8 +49,13 @@ for (const define of specDefines) {
   check(`compiles: ${define}`, () => assert.deepEqual(compile([...specHeader, define]).errors, []));
 }
 
+// Official CQL accepts evidence named without `.value`: the define is then a tuple, not a Boolean.
+// The owner decided on 2026-12-27 that PPL refuses it with TYPE_MISMATCH (spec R-CQL-3), as today's
+// compiler does. This check records the known difference; it fails if official CQL starts to refuse it.
+check('official CQL accepts, PPL refuses by its own rule: define "X": "Reported GERD"', () => assert.deepEqual(
+  compile([...specHeader, 'define "X": "Reported GERD"']).errors, []));
+
 for (const define of [
-  'define "X": "Reported GERD"',
   'define "X": not "Reported GERD"',
   'define "X": "Reported GERD" and "Alarm symptom".value',
   'define "X": "Reported GERD" or "Alarm symptom".value',
