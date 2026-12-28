@@ -1,0 +1,347 @@
+ppl 2
+library "uti-pregnancy-antibiotics" version '1'
+nonclinical
+
+codesystem "facts": 'facts'
+
+valueset "scope": 'scope' version '0'
+valueset "first-trimester": 'first-trimester' version '0'
+valueset "second-trimester": 'second-trimester' version '0'
+valueset "third-trimester": 'third-trimester' version '0'
+valueset "term": 'term' version '0'
+valueset "g6pd": 'g6pd' version '0'
+valueset "alternative": 'alternative' version '0'
+valueset "fosfomycin-culture": 'fosfomycin-culture' version '0'
+expansion "scope" covers "facts" codes { 'scope' from "facts" }
+expansion "first-trimester" covers "facts" codes { 'first-trimester' from "facts" }
+expansion "second-trimester" covers "facts" codes { 'second-trimester' from "facts" }
+expansion "third-trimester" covers "facts" codes { 'third-trimester' from "facts" }
+expansion "term" covers "facts" codes { 'term' from "facts" }
+expansion "g6pd" covers "facts" codes { 'g6pd' from "facts" }
+expansion "alternative" covers "facts" codes { 'alternative' from "facts" }
+expansion "fosfomycin-culture" covers "facts" codes { 'fosfomycin-culture' from "facts" }
+
+citation "Line 161"
+  file 'UTI_Pregnancy_Care_Pathway.txt'
+  sha256 'f8b6ed55c0b5100bf2f69db9ce7264fa8b3ffc3375551d947fe9add7d4173188'
+  lines 161 to 161
+  quote line 161 'Treatment of Asymptomatic Bacteriuria and Acute Cystitis'
+citation "Line 163"
+  file 'UTI_Pregnancy_Care_Pathway.txt'
+  sha256 'f8b6ed55c0b5100bf2f69db9ce7264fa8b3ffc3375551d947fe9add7d4173188'
+  lines 163 to 163
+  quote line 163 'First-Line Antibiotic Regimens (Outpatient)'
+citation "Lines 165-169"
+  file 'UTI_Pregnancy_Care_Pathway.txt'
+  sha256 'f8b6ed55c0b5100bf2f69db9ce7264fa8b3ffc3375551d947fe9add7d4173188'
+  lines 165 to 169
+  quote line 165 'Cephalexin (Preferred First-Line)'
+  quote line 166 '- Dose: 250-500 mg PO twice daily (BID)'
+  quote line 167 '- Duration: 5-7 days'
+  quote line 168 '- RxNorm: 309114 (Cephalexin 500mg capsule), 309112 (Cephalexin 250mg capsule)'
+  quote line 169 '- Notes: Safe throughout pregnancy; ACOG first-line empiric choice'
+citation "Lines 171-173"
+  file 'UTI_Pregnancy_Care_Pathway.txt'
+  sha256 'f8b6ed55c0b5100bf2f69db9ce7264fa8b3ffc3375551d947fe9add7d4173188'
+  lines 171 to 173
+  quote line 171 'Nitrofurantoin'
+  quote line 172 '- Dose: 50-100 mg PO 2-4 times daily (BID-QID)'
+  quote line 173 '- Duration: 5-7 days'
+citation "Line 176"
+  file 'UTI_Pregnancy_Care_Pathway.txt'
+  sha256 'f8b6ed55c0b5100bf2f69db9ce7264fa8b3ffc3375551d947fe9add7d4173188'
+  lines 176 to 176
+  quote line 176 '  * Avoid at term (38-42 weeks gestation) - risk of neonatal hemolytic anemia'
+citation "Line 177"
+  file 'UTI_Pregnancy_Care_Pathway.txt'
+  sha256 'f8b6ed55c0b5100bf2f69db9ce7264fa8b3ffc3375551d947fe9add7d4173188'
+  lines 177 to 177
+  quote line 177 '  * Avoid with G6PD deficiency'
+citation "Line 178"
+  file 'UTI_Pregnancy_Care_Pathway.txt'
+  sha256 'f8b6ed55c0b5100bf2f69db9ce7264fa8b3ffc3375551d947fe9add7d4173188'
+  lines 178 to 178
+  quote line 178 '  * Acceptable in first/second trimester only if no alternatives'
+citation "Lines 180-183"
+  file 'UTI_Pregnancy_Care_Pathway.txt'
+  sha256 'f8b6ed55c0b5100bf2f69db9ce7264fa8b3ffc3375551d947fe9add7d4173188'
+  lines 180 to 183
+  quote line 180 'Fosfomycin'
+  quote line 181 '- Dose: 3 grams PO once (single dose)'
+  quote line 182 '- RxNorm: 808917 (Fosfomycin 3g powder sachet)'
+  quote line 183 '- Notes: High compliance; use if culture shows sensitivity; convenient single-dose therapy'
+citation "Lines 185-189"
+  file 'UTI_Pregnancy_Care_Pathway.txt'
+  sha256 'f8b6ed55c0b5100bf2f69db9ce7264fa8b3ffc3375551d947fe9add7d4173188'
+  lines 185 to 189
+  quote line 185 'Amoxicillin-Clavulanate'
+  quote line 186 '- Dose: 500/125 mg PO twice daily (BID) OR 875/125 mg PO BID'
+  quote line 187 '- Duration: 5-7 days'
+  quote line 188 '- RxNorm: 617296 (Amoxicillin-clavulanate 500/125mg), 562508 (Amoxicillin-clavulanate 875/125mg)'
+  quote line 189 '- Notes: Broader spectrum option'
+citation "Lines 193-196"
+  file 'UTI_Pregnancy_Care_Pathway.txt'
+  sha256 'f8b6ed55c0b5100bf2f69db9ce7264fa8b3ffc3375551d947fe9add7d4173188'
+  lines 193 to 196
+  quote line 193 'First Trimester Considerations:'
+  quote line 194 '- Preferred: Cephalexin or Amoxicillin-clavulanate'
+  quote line 195 '- Nitrofurantoin and Trimethoprim-sulfamethoxazole: Use ONLY if no appropriate alternatives exist (per ACOG)'
+  quote line 196 '- Avoid TMP-SMX in first trimester when possible (theoretical neural tube defect risk)'
+citation "Lines 198-200"
+  file 'UTI_Pregnancy_Care_Pathway.txt'
+  sha256 'f8b6ed55c0b5100bf2f69db9ce7264fa8b3ffc3375551d947fe9add7d4173188'
+  lines 198 to 200
+  quote line 198 'Second Trimester:'
+  quote line 199 '- All standard agents acceptable'
+  quote line 200 '- Continue to prefer cephalexin as first-line'
+citation "Lines 202-204"
+  file 'UTI_Pregnancy_Care_Pathway.txt'
+  sha256 'f8b6ed55c0b5100bf2f69db9ce7264fa8b3ffc3375551d947fe9add7d4173188'
+  lines 202 to 204
+  quote line 202 'Third Trimester:'
+  quote line 203 '- Cephalexin: Safe throughout'
+  quote line 204 '- Amoxicillin-clavulanate: Safe throughout'
+citation "Lines 205-207"
+  file 'UTI_Pregnancy_Care_Pathway.txt'
+  sha256 'f8b6ed55c0b5100bf2f69db9ce7264fa8b3ffc3375551d947fe9add7d4173188'
+  lines 205 to 207
+  quote line 205 '- AVOID at term (38-42 weeks):'
+  quote line 206 '  * Nitrofurantoin (neonatal hemolytic anemia risk)'
+  quote line 207 '  * Trimethoprim-sulfamethoxazole (kernicterus risk from bilirubin displacement)'
+
+evidence "Scope"
+  policy 'explicit-assertion' version '0'
+  records 'demo-model/DemoAssessment' version '0.1'
+  sources 's1', 's2'
+  concept in "scope"
+  corrections 'demo-policy/same-source-amend' version '1'
+  admit episode same, encounter any, kind 'ClinicianDocumented'
+  established when assertion = 'Affirmed'
+  refuted when assertion = 'Denied'
+  ask clinician 'Is this person pregnant and being treated as an outpatient for asymptomatic bacteriuria or acute cystitis?'
+    answers 'Affirmed', 'Denied'
+define "Is in scope": "Scope".value
+
+evidence "First trimester"
+  policy 'explicit-assertion' version '0'
+  records 'demo-model/DemoAssessment' version '0.1'
+  sources 's1', 's2'
+  concept in "first-trimester"
+  corrections 'demo-policy/same-source-amend' version '1'
+  admit episode same, encounter any, kind 'ClinicianDocumented'
+  established when assertion = 'Affirmed'
+  refuted when assertion = 'Denied'
+  ask clinician 'Is this person in the first trimester of pregnancy?'
+    answers 'Affirmed', 'Denied'
+define "In first trimester": "First trimester".value
+
+evidence "Second trimester"
+  policy 'explicit-assertion' version '0'
+  records 'demo-model/DemoAssessment' version '0.1'
+  sources 's1', 's2'
+  concept in "second-trimester"
+  corrections 'demo-policy/same-source-amend' version '1'
+  admit episode same, encounter any, kind 'ClinicianDocumented'
+  established when assertion = 'Affirmed'
+  refuted when assertion = 'Denied'
+  ask clinician 'Is this person in the second trimester of pregnancy?'
+    answers 'Affirmed', 'Denied'
+define "In second trimester": "Second trimester".value
+
+evidence "Third trimester"
+  policy 'explicit-assertion' version '0'
+  records 'demo-model/DemoAssessment' version '0.1'
+  sources 's1', 's2'
+  concept in "third-trimester"
+  corrections 'demo-policy/same-source-amend' version '1'
+  admit episode same, encounter any, kind 'ClinicianDocumented'
+  established when assertion = 'Affirmed'
+  refuted when assertion = 'Denied'
+  ask clinician 'Is this person in the third trimester of pregnancy?'
+    answers 'Affirmed', 'Denied'
+define "In third trimester": "Third trimester".value
+
+evidence "Term"
+  policy 'explicit-assertion' version '0'
+  records 'demo-model/DemoAssessment' version '0.1'
+  sources 's1', 's2'
+  concept in "term"
+  corrections 'demo-policy/same-source-amend' version '1'
+  admit episode same, encounter any, kind 'ClinicianDocumented'
+  established when assertion = 'Affirmed'
+  refuted when assertion = 'Denied'
+  ask clinician 'Is this person at term (36-42 weeks gestation)?'
+    answers 'Affirmed', 'Denied'
+define "Is at term": "Term".value
+
+// Same fact, needed as false.
+evidence "Not term"
+  policy 'explicit-assertion' version '0'
+  records 'demo-model/DemoAssessment' version '0.1'
+  sources 's1', 's2'
+  concept in "term"
+  corrections 'demo-policy/same-source-amend' version '1'
+  admit episode same, encounter any, kind 'ClinicianDocumented'
+  established when assertion = 'Denied'
+  refuted when assertion = 'Affirmed'
+  ask clinician 'Is this person at term (36-42 weeks gestation)?'
+    answers 'Affirmed', 'Denied'
+define "Is not at term": "Not term".value
+
+evidence "G6PD deficiency"
+  policy 'explicit-assertion' version '0'
+  records 'demo-model/DemoAssessment' version '0.1'
+  sources 's1', 's2'
+  concept in "g6pd"
+  corrections 'demo-policy/same-source-amend' version '1'
+  admit episode same, encounter any, kind 'ClinicianDocumented'
+  established when assertion = 'Affirmed'
+  refuted when assertion = 'Denied'
+  ask clinician 'Does this person have G6PD deficiency?'
+    answers 'Affirmed', 'Denied'
+define "Has G6PD deficiency": "G6PD deficiency".value
+
+// Same fact, needed as false.
+evidence "Not G6PD deficiency"
+  policy 'explicit-assertion' version '0'
+  records 'demo-model/DemoAssessment' version '0.1'
+  sources 's1', 's2'
+  concept in "g6pd"
+  corrections 'demo-policy/same-source-amend' version '1'
+  admit episode same, encounter any, kind 'ClinicianDocumented'
+  established when assertion = 'Denied'
+  refuted when assertion = 'Affirmed'
+  ask clinician 'Does this person have G6PD deficiency?'
+    answers 'Affirmed', 'Denied'
+define "Has no G6PD deficiency": "Not G6PD deficiency".value
+
+evidence "Alternative"
+  policy 'explicit-assertion' version '0'
+  records 'demo-model/DemoAssessment' version '0.1'
+  sources 's1', 's2'
+  concept in "alternative"
+  corrections 'demo-policy/same-source-amend' version '1'
+  admit episode same, encounter any, kind 'ClinicianDocumented'
+  established when assertion = 'Affirmed'
+  refuted when assertion = 'Denied'
+  ask clinician 'Is there an appropriate alternative to nitrofurantoin and trimethoprim-sulfamethoxazole for this person?'
+    answers 'Affirmed', 'Denied'
+define "Has alternative": "Alternative".value
+
+// Same fact, needed as false.
+evidence "No alternative"
+  policy 'explicit-assertion' version '0'
+  records 'demo-model/DemoAssessment' version '0.1'
+  sources 's1', 's2'
+  concept in "alternative"
+  corrections 'demo-policy/same-source-amend' version '1'
+  admit episode same, encounter any, kind 'ClinicianDocumented'
+  established when assertion = 'Denied'
+  refuted when assertion = 'Affirmed'
+  ask clinician 'Is there an appropriate alternative to nitrofurantoin and trimethoprim-sulfamethoxazole for this person?'
+    answers 'Affirmed', 'Denied'
+define "Has no alternative": "No alternative".value
+
+evidence "Fosfomycin culture"
+  policy 'explicit-assertion' version '0'
+  records 'demo-model/DemoAssessment' version '0.1'
+  sources 's1', 's2'
+  concept in "fosfomycin-culture"
+  corrections 'demo-policy/same-source-amend' version '1'
+  admit episode same, encounter any, kind 'ClinicianDocumented'
+  established when assertion = 'Affirmed'
+  refuted when assertion = 'Denied'
+  ask clinician 'Does a culture show sensitivity to fosfomycin?'
+    answers 'Affirmed', 'Denied'
+define "Culture shows fosfomycin sensitivity": "Fosfomycin culture".value
+
+undecided "Nitro second trimester with alternatives": Evidence
+  explains 'Line 178 allows nitrofurantoin in the second trimester only if there are no alternatives. Line 199 says all standard agents are acceptable in the second trimester.'
+  cites "Line 178", "Lines 198-200"
+evidence "Nitro second trimester rule": undecided "Nitro second trimester with alternatives"
+define "Nitro allowed in second trimester despite alternatives": "Nitro second trimester rule".value
+
+undecided "Nitro third trimester outside term": Evidence
+  explains 'The passage says to avoid nitrofurantoin at 38-42 weeks and gives a rule for the first and second trimesters. It does not say what to do in the third trimester outside 38-42 weeks.'
+  cites "Line 176", "Line 178", "Lines 205-207"
+evidence "Nitro third trimester rule": undecided "Nitro third trimester outside term"
+define "Nitro allowed in third trimester outside term": "Nitro third trimester rule".value
+
+undecided "TMP-SMX second trimester": Evidence
+  explains 'Line 199 says all standard agents are acceptable, but the passage does not say whether trimethoprim-sulfamethoxazole is a standard agent. It is not among the listed first-line regimens.'
+  cites "Lines 198-200"
+evidence "TMP-SMX second trimester rule": undecided "TMP-SMX second trimester"
+define "TMP-SMX allowed in second trimester": "TMP-SMX second trimester rule".value
+
+undecided "TMP-SMX third trimester outside term": Evidence
+  explains 'The passage says to avoid trimethoprim-sulfamethoxazole at 38-42 weeks. It does not say what to do in the third trimester outside 38-42 weeks.'
+  cites "Lines 205-207"
+evidence "TMP-SMX third trimester rule": undecided "TMP-SMX third trimester outside term"
+define "TMP-SMX allowed in third trimester outside term": "TMP-SMX third trimester rule".value
+
+applicability "In scope": "Is in scope"
+
+// Cephalexin
+finding "offer cephalexin": "In scope"
+  label 'Cephalexin (preferred first-line): 250-500 mg PO twice daily for 5-7 days'
+  cites "Line 161", "Line 163", "Lines 165-169", "Lines 193-196", "Lines 198-200", "Lines 202-204"
+
+// Amoxicillin-clavulanate
+finding "offer amoxclav": "In scope"
+  label 'Amoxicillin-clavulanate (broader spectrum option): 500/125 mg or 875/125 mg PO twice daily for 5-7 days'
+  cites "Line 161", "Line 163", "Lines 185-189", "Lines 193-196", "Lines 198-200", "Lines 202-204"
+
+// Fosfomycin
+finding "offer fosfomycin": "In scope" and "Culture shows fosfomycin sensitivity"
+  label 'Fosfomycin, culture shows sensitivity: 3 grams PO once (single dose)'
+  cites "Line 161", "Line 163", "Lines 180-183"
+
+// Nitrofurantoin
+finding "offer nitro first": "In scope" and "In first trimester" and "Has no alternative" and "Has no G6PD deficiency" and "Is not at term"
+  label 'Nitrofurantoin, first trimester, no appropriate alternatives: 50-100 mg PO 2-4 times daily for 5-7 days'
+  cites "Lines 171-173", "Line 176", "Line 177", "Line 178", "Lines 193-196"
+
+finding "offer nitro second": "In scope" and "In second trimester" and "Has no alternative" and "Has no G6PD deficiency" and "Is not at term"
+  label 'Nitrofurantoin, second trimester, no alternatives: 50-100 mg PO 2-4 times daily for 5-7 days'
+  cites "Lines 171-173", "Line 176", "Line 177", "Line 178", "Lines 198-200"
+
+finding "offer nitro second alternatives": "In scope" and "In second trimester" and "Has alternative" and "Has no G6PD deficiency" and "Is not at term" and "Nitro allowed in second trimester despite alternatives"
+  label 'Nitrofurantoin, second trimester, alternatives exist: 50-100 mg PO 2-4 times daily for 5-7 days'
+  cites "Lines 171-173", "Line 176", "Line 177", "Line 178", "Lines 198-200"
+
+finding "offer nitro third": "In scope" and "In third trimester" and "Is not at term" and "Has no G6PD deficiency" and "Nitro allowed in third trimester outside term"
+  label 'Nitrofurantoin, third trimester outside 38-42 weeks: 50-100 mg PO 2-4 times daily for 5-7 days'
+  cites "Lines 171-173", "Line 176", "Line 177", "Line 178", "Lines 205-207"
+
+finding "avoid nitro term": "In scope" and "Is at term"
+  label 'No nitrofurantoin at term (38-42 weeks): risk of neonatal hemolytic anemia'
+  cites "Line 176", "Lines 205-207"
+
+finding "avoid nitro g6pd": "In scope" and "Has G6PD deficiency"
+  label 'No nitrofurantoin with G6PD deficiency'
+  cites "Line 177"
+
+finding "avoid nitro first": "In scope" and "In first trimester" and "Has alternative"
+  label 'No nitrofurantoin in the first trimester when an appropriate alternative exists'
+  cites "Line 178", "Lines 193-196"
+
+// Trimethoprim-sulfamethoxazole
+finding "offer tmpsmx first": "In scope" and "In first trimester" and "Has no alternative" and "Is not at term"
+  label 'Trimethoprim-sulfamethoxazole, first trimester, only because no appropriate alternatives exist (theoretical neural tube defect risk)'
+  cites "Lines 193-196", "Lines 205-207"
+
+finding "offer tmpsmx second": "In scope" and "In second trimester" and "Is not at term" and "TMP-SMX allowed in second trimester"
+  label 'Trimethoprim-sulfamethoxazole, second trimester'
+  cites "Lines 198-200", "Lines 205-207"
+
+finding "offer tmpsmx third": "In scope" and "In third trimester" and "Is not at term" and "TMP-SMX allowed in third trimester outside term"
+  label 'Trimethoprim-sulfamethoxazole, third trimester outside 38-42 weeks'
+  cites "Lines 202-204", "Lines 205-207"
+
+finding "avoid tmpsmx term": "In scope" and "Is at term"
+  label 'No trimethoprim-sulfamethoxazole at term (38-42 weeks): kernicterus risk'
+  cites "Lines 205-207"
+
+finding "avoid tmpsmx first": "In scope" and "In first trimester" and "Has alternative"
+  label 'No trimethoprim-sulfamethoxazole in the first trimester when an appropriate alternative exists'
+  cites "Lines 193-196"
