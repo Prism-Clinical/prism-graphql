@@ -113,8 +113,8 @@ Only the coordinator edits this table. States: `ready`, `locked`, `working`, `re
 | P0.5 | Comparison with official CQL | P0.2 | | done |
 | P0.6 | Hard records and one case written as text | P0.1 | | done |
 | P0.7 | Effect on the other PPL plans | — | | done |
-| P0.9 | English translated by an agent, checked for meaning, and scored on 16 patients. Runs before P0.8 | P0.2, P0.4 | R | ready |
-| P0.8 | Trial report; owner decides | P0.3, P0.4, P0.5, P0.6, P0.7, P0.9 | R | locked |
+| P0.9 | English translated by an agent, checked for meaning, and scored on 16 patients. Runs before P0.8 | P0.2, P0.4 | R | done |
+| P0.8 | Trial report; owner decides | P0.3, P0.4, P0.5, P0.6, P0.7, P0.9 | R | ready |
 | P1.1 | Grammar and generated parser in the library | P0.8 | | locked |
 | P1.2 | Size, encoding, hidden-character and nesting checks | P1.1 | | locked |
 | P1.3 | Clear syntax errors; keeps going after one | P1.2 | | locked |
