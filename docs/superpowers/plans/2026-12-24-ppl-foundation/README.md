@@ -106,7 +106,7 @@ The owner paused these on 2026-12-27. Do not review, repair or continue them unt
 
 | Work | Decide again at |
 |---|---|
-| AV-A4, test execution and comparison rules | P0.8 |
+| AV-A4, test execution and comparison rules | **Still paused: owner, 2026-12-29.** Re-plan it against text after P3.5 |
 | AV-B1a, reader for the old syntax | **Retired by the owner on 2026-12-29.** Do not merge, repair or build on it. Branch `feat/ppl-av-b1a` is kept, unmerged, for reference. Its 131,072-byte limit is already in this plan |
 | C3, human review session that edits JSON by hand | P3.18 |
 
@@ -128,7 +128,7 @@ Only the coordinator edits this table. States: `ready`, `locked`, `working`, `re
 | P0.9 | English translated by an agent, checked for meaning, and scored on 16 patients. Runs before P0.8 | P0.2, P0.4 | R | done |
 | P0.8 | Trial report; owner decides. Owner, 2026-12-29: go forward, on the report's "continue with changes" | P0.3, P0.4, P0.5, P0.6, P0.7, P0.9 | R | done |
 | P0.10 | Second translation trial with a pass mark: two sections, independent translators and checker, clinician-confirmed patients. Card approved by the owner 2026-12-29; runs beside phases 1 and 2. Blocked until the owner names the clinical author, the clinician and three models | P0.8 | R | blocked |
-| P1.1 | Grammar and generated parser in the library | P0.8 | | locked |
+| P1.1 | Grammar and generated parser in the library | P0.8 | | ready |
 | P1.2 | Size, encoding, hidden-character and nesting checks | P1.1 | | locked |
 | P1.3 | Clear syntax errors; keeps going after one | P1.2 | | locked |
 | P1.4 | Tree: library, codes, citations | P1.3 | | locked |
