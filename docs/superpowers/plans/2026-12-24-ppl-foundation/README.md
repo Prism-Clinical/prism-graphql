@@ -115,6 +115,7 @@ Only the coordinator edits this table. States: `ready`, `locked`, `working`, `re
 | P0.7 | Effect on the other PPL plans | — | | done |
 | P0.9 | English translated by an agent, checked for meaning, and scored on 16 patients. Runs before P0.8 | P0.2, P0.4 | R | done |
 | P0.8 | Trial report; owner decides. Owner, 2026-12-29: go forward, on the report's "continue with changes" | P0.3, P0.4, P0.5, P0.6, P0.7, P0.9 | R | done |
+| P0.10 | Second translation trial with a pass mark: two sections, independent translators and checker, clinician-confirmed patients. Card approved by the owner 2026-12-29; runs beside phases 1 and 2. Blocked until the owner names the clinical author, the clinician and three models | P0.8 | R | blocked |
 | P1.1 | Grammar and generated parser in the library | P0.8 | | locked |
 | P1.2 | Size, encoding, hidden-character and nesting checks | P1.1 | | locked |
 | P1.3 | Clear syntax errors; keeps going after one | P1.2 | | locked |
@@ -135,7 +136,7 @@ Only the coordinator edits this table. States: `ready`, `locked`, `working`, `re
 | P2.9 | Temporary converter and comparison tool | P2.8 | | locked |
 | P2.10 | All 15 programs and the UTI draft converted and proven equal | P2.9 | R | locked |
 | P2.11 | Cross-checks against official CQL, kept as a separate package | P2.10 | | locked |
-| P3.1 | Typed record types | P2.11 | R | locked |
+| P3.1 | Typed record types | P2.11, and the owner accepts the P0.10 report | R | locked |
 | P3.2 | Typed engine entry point over the old internals | P3.1 | | locked |
 | P3.3 | Case files: context and records | P3.1 | | locked |
 | P3.4 | Case files: coverage, failures, rejections, retractions | P3.3 | | locked |
