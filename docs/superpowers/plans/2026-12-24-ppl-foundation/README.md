@@ -88,7 +88,7 @@ The owner's primary objective is in section 2 of the spec. This table shows how 
 | Behavior is evaluated on known patients | P3.3 to P3.7, P3.17 | Example patients on each side of every limit, and expected results confirmed by a clinician |
 | The three are tied together | P6.16 lists what blocks publication | A record of which English, which program, which check and which patients were approved together |
 
-**Planned work with no slice yet.** The trial (P0.9) showed that none of these works yet, and no slice in this plan builds them (trial report sections 4 to 6 and 11; findings E11, E12). Each needs its own specification first, as section 2 of the spec says, and then slices here or a named separate plan. Until then nobody states that agent translation or the meaning check is proven.
+**Planned work with no slice yet.** The trial (P0.9) showed that none of these works yet, and no slice in this plan builds them (trial report sections 4 to 6 and 11; findings E11, E12). Section 2 of the spec says the translation agent and the meaning check need their own specification if the trial passes; the trial did not show that they work. The other three have no specification either. Each needs one before it gets slices here or a named separate plan. Until then nobody states that agent translation or the meaning check is proven.
 
 | Missing work | What the trial showed | State |
 |---|---|---|
@@ -189,8 +189,8 @@ Only the coordinator edits this table. States: `ready`, `locked`, `working`, `re
 | P6.5 | Ask only when an answer can settle it | P6.4 | R | locked |
 | P6.6 | Answer carries the records it settles | P6.5 | | locked |
 | P6.7 | Settled records stop counting | P6.6 | R | locked |
-| P6.7a | Per-item disagreement handling: designed and approved by the owner, or recorded as not in version 1. No code. Added 2026-12-29 from the trial report; P6.8 needs it | P6.7 | R | locked |
-| P6.8 | Programs moved to version 1; version 0 removed | P6.7 | | locked |
+| P6.7a | Per-item disagreement handling: designed and approved by the owner, or recorded as not in version 1. No code. Added 2026-12-29 from the trial report | P6.7 | R | locked |
+| P6.8 | Programs moved to version 1; version 0 removed | P6.7a | | locked |
 | P6.9 | One function decides what matters | P6.8 | R | locked |
 | P6.10 | Undecided shown only where it matters | P6.9 | R | locked |
 | P6.11 | Questions asked only where they matter | P6.9 | | locked |
