@@ -107,7 +107,7 @@ The owner paused these on 2026-12-27. Do not review, repair or continue them unt
 | Work | Decide again at |
 |---|---|
 | AV-A4, test execution and comparison rules | P0.8 |
-| AV-B1a, reader for the old syntax | P0.8 |
+| AV-B1a, reader for the old syntax | **Retired by the owner on 2026-12-29.** Do not merge, repair or build on it. Branch `feat/ppl-av-b1a` is kept, unmerged, for reference. Its 131,072-byte limit is already in this plan |
 | C3, human review session that edits JSON by hand | P3.18 |
 
 The reasons are in slice P0.7's page, `docs/superpowers/records/pathway-language/foundation/effect-on-other-plans.md` on branch `docs/ppl-foundation-effect`.
