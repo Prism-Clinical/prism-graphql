@@ -1,0 +1,37 @@
+ppl 2
+library "trial.rules.both-ways" version '0'
+nonclinical
+rationale 'Trial hand case (P0.11). The items have no clinical meaning.'
+
+codesystem "Demo": 'demo-cs'
+
+valueset "A codes": 'trial-vs/a' version '0'
+expansion "A codes" covers "Demo" codes { 'a' from "Demo" }
+evidence "A evidence"
+  policy 'explicit-assertion' version '0'
+  records 'demo-model/DemoAssessment' version '0.1'
+  sources 's1', 's2'
+  concept in "A codes"
+  corrections 'demo-policy/same-source-amend' version '1'
+  admit episode same, encounter same, kind 'ClinicianDocumented'
+  established when assertion = 'Affirmed'
+  refuted when assertion = 'Denied'
+define "A": "A evidence".value
+
+valueset "B codes": 'trial-vs/b' version '0'
+expansion "B codes" covers "Demo" codes { 'b' from "Demo" }
+evidence "B evidence"
+  policy 'explicit-assertion' version '0'
+  records 'demo-model/DemoAssessment' version '0.1'
+  sources 's1', 's2'
+  concept in "B codes"
+  corrections 'demo-policy/same-source-amend' version '1'
+  admit episode same, encounter same, kind 'ClinicianDocumented'
+  established when assertion = 'Affirmed'
+  refuted when assertion = 'Denied'
+define "B": "B evidence".value
+
+applicability "In scope": true
+
+finding "F": ("A" or "B") or (not "A" or not "B")
+  label 'Trial hand case'

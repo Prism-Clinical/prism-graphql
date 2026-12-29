@@ -1,0 +1,24 @@
+ppl 2
+library "trial.rules.or-not" version '0'
+nonclinical
+rationale 'Trial hand case (P0.11). The items have no clinical meaning.'
+
+codesystem "Demo": 'demo-cs'
+
+valueset "X codes": 'trial-vs/x' version '0'
+expansion "X codes" covers "Demo" codes { 'x' from "Demo" }
+evidence "X evidence"
+  policy 'explicit-assertion' version '0'
+  records 'demo-model/DemoAssessment' version '0.1'
+  sources 's1', 's2'
+  concept in "X codes"
+  corrections 'demo-policy/same-source-amend' version '1'
+  admit episode same, encounter same, kind 'ClinicianDocumented'
+  established when assertion = 'Affirmed'
+  refuted when assertion = 'Denied'
+define "X": "X evidence".value
+
+applicability "In scope": true
+
+finding "F": "X" or not "X"
+  label 'Trial hand case'

@@ -1,0 +1,194 @@
+{
+ "affirmed": {
+  "evidence": {
+   "q.demo": {
+    "value": "True",
+    "baseRule": 2
+   }
+  },
+  "findings": {
+   "f.demo": {
+    "value": "True"
+   }
+  }
+ },
+ "conflicting": {
+  "evidence": {
+   "q.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Conflicting"
+    ],
+    "reasons": [
+     {
+      "cause": "Conflicting",
+      "reason": "AssertionConflict",
+      "stage": "S6",
+      "at": "query"
+     }
+    ],
+    "baseRule": 1,
+    "changeByUnresolvedRecords": "Unchanged"
+   }
+  },
+  "findings": {
+   "f.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Conflicting"
+    ]
+   }
+  }
+ },
+ "corrected": {
+  "evidence": {
+   "q.demo": {
+    "value": "True",
+    "baseRule": 2
+   }
+  },
+  "findings": {
+   "f.demo": {
+    "value": "True"
+   }
+  }
+ },
+ "denied": {
+  "evidence": {
+   "q.demo": {
+    "value": "False",
+    "baseRule": 3
+   }
+  },
+  "findings": {
+   "f.demo": {
+    "value": "False"
+   }
+  }
+ },
+ "missing": {
+  "evidence": {
+   "q.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ],
+    "reasons": [
+     {
+      "cause": "Missing",
+      "reason": "NoInDomainRecord",
+      "stage": "S6",
+      "at": "query"
+     }
+    ],
+    "baseRule": 5,
+    "changeByUnresolvedRecords": "Unchanged"
+   }
+  },
+  "findings": {
+   "f.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ]
+   }
+  }
+ },
+ "other-encounter": {
+  "evidence": {
+   "q.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Inadmissible"
+    ],
+    "reasons": [
+     {
+      "cause": "Inadmissible",
+      "reason": "InadmissibleSeen",
+      "stage": "S6",
+      "at": "query"
+     }
+    ],
+    "baseRule": 5,
+    "changeByUnresolvedRecords": "Unchanged"
+   }
+  },
+  "findings": {
+   "f.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Inadmissible"
+    ]
+   }
+  }
+ },
+ "other-episode": {
+  "evidence": {
+   "q.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Inadmissible"
+    ],
+    "reasons": [
+     {
+      "cause": "Inadmissible",
+      "reason": "InadmissibleSeen",
+      "stage": "S6",
+      "at": "query"
+     }
+    ],
+    "baseRule": 5,
+    "changeByUnresolvedRecords": "Unchanged"
+   }
+  },
+  "findings": {
+   "f.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Inadmissible"
+    ]
+   }
+  }
+ },
+ "patient-report": {
+  "evidence": {
+   "q.demo": {
+    "value": "True",
+    "baseRule": 2
+   }
+  },
+  "findings": {
+   "f.demo": {
+    "value": "True"
+   }
+  }
+ },
+ "retracted": {
+  "evidence": {
+   "q.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ],
+    "reasons": [
+     {
+      "cause": "Missing",
+      "reason": "NoInDomainRecord",
+      "stage": "S6",
+      "at": "query"
+     }
+    ],
+    "baseRule": 5,
+    "changeByUnresolvedRecords": "Unchanged"
+   }
+  },
+  "findings": {
+   "f.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ]
+   }
+  }
+ }
+}

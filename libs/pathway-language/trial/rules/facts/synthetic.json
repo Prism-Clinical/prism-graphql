@@ -1,0 +1,3527 @@
+{
+ "1": {
+  "program": "gerd-synthetic.ppl",
+  "scenario": {
+   "snapshot": "snap-1",
+   "context": {
+    "subject": "P1",
+    "episode": {
+     "known": "E1"
+    },
+    "encounter": {
+     "known": "N1"
+    }
+   },
+   "records": [],
+   "retractions": [],
+   "coverage": [
+    {
+     "id": "c",
+     "appliesTo": {
+      "snapshot": "snap-1"
+     },
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "sources": [
+      "s1",
+      "s2",
+      "s-assess"
+     ],
+     "status": "Complete",
+     "attestedBy": "demo-adapter@1"
+    }
+   ],
+   "failures": [],
+   "rejectedItems": []
+  },
+  "evidence": {
+   "q.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ],
+    "reasons": [
+     {
+      "cause": "Missing",
+      "reason": "NoInDomainRecord",
+      "stage": "S6",
+      "at": "query"
+     }
+    ],
+    "baseRule": 5,
+    "changeByUnresolvedRecords": "Unchanged"
+   }
+  },
+  "findings": {
+   "f.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ]
+   }
+  }
+ },
+ "3": {
+  "program": "gerd-synthetic.ppl",
+  "scenario": {
+   "snapshot": "snap-1",
+   "context": {
+    "subject": "P1",
+    "episode": {
+     "known": "E1"
+    },
+    "encounter": {
+     "known": "N1"
+    }
+   },
+   "records": [
+    {
+     "key": {
+      "source": "s1",
+      "localId": "r1"
+     },
+     "revision": "1",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "episode": "E1",
+     "encounter": "N1",
+     "concept": {
+      "system": "demo-cs",
+      "code": "item-x"
+     },
+     "assertion": "Indeterminate",
+     "assertionKind": "ClinicianDocumented",
+     "author": {
+      "actor": "u1",
+      "permissions": []
+     },
+     "provenance": {
+      "acquisition": "a0",
+      "sourceRecordRef": "s1:r1:1"
+     }
+    },
+    {
+     "key": {
+      "source": "s2",
+      "localId": "r2"
+     },
+     "revision": "1",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "episode": "E1",
+     "encounter": "N1",
+     "concept": {
+      "system": "demo-cs",
+      "code": "item-x"
+     },
+     "assertion": "Indeterminate",
+     "assertionKind": "ClinicianDocumented",
+     "author": {
+      "actor": "u1",
+      "permissions": []
+     },
+     "provenance": {
+      "acquisition": "a0",
+      "sourceRecordRef": "s2:r2:1"
+     }
+    }
+   ],
+   "retractions": [],
+   "coverage": [
+    {
+     "id": "c",
+     "appliesTo": {
+      "snapshot": "snap-1"
+     },
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "sources": [
+      "s1",
+      "s2",
+      "s-assess"
+     ],
+     "status": "Complete",
+     "attestedBy": "demo-adapter@1"
+    }
+   ],
+   "failures": [],
+   "rejectedItems": []
+  },
+  "evidence": {
+   "q.demo": {
+    "value": "Unknown",
+    "causes": [
+     "InsufficientEvidence"
+    ],
+    "reasons": [
+     {
+      "cause": "InsufficientEvidence",
+      "reason": "NonInformativeSeen",
+      "stage": "S6",
+      "at": "query"
+     }
+    ],
+    "baseRule": 5,
+    "changeByUnresolvedRecords": "Unchanged"
+   }
+  },
+  "findings": {
+   "f.demo": {
+    "value": "Unknown",
+    "causes": [
+     "InsufficientEvidence"
+    ]
+   }
+  }
+ },
+ "4": {
+  "program": "gerd-synthetic.ppl",
+  "scenario": {
+   "snapshot": "snap-1",
+   "context": {
+    "subject": "P1",
+    "episode": {
+     "known": "E1"
+    },
+    "encounter": {
+     "known": "N1"
+    }
+   },
+   "records": [],
+   "retractions": [],
+   "coverage": [
+    {
+     "id": "c1",
+     "appliesTo": {
+      "snapshot": "snap-1"
+     },
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "sources": [
+      "s1",
+      "s-assess"
+     ],
+     "status": "Complete",
+     "attestedBy": "demo-adapter@1"
+    },
+    {
+     "id": "c2",
+     "appliesTo": {
+      "snapshot": "snap-1"
+     },
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "sources": [
+      "s2"
+     ],
+     "status": "Incomplete",
+     "attestedBy": "demo-adapter@1"
+    }
+   ],
+   "failures": [],
+   "rejectedItems": []
+  },
+  "evidence": {
+   "q.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing",
+     "InsufficientEvidence"
+    ],
+    "reasons": [
+     {
+      "cause": "Missing",
+      "reason": "NoInDomainRecord",
+      "stage": "S6",
+      "at": "query"
+     },
+     {
+      "cause": "InsufficientEvidence",
+      "reason": "CellIncomplete",
+      "stage": "coverage",
+      "at": "cell:s2"
+     }
+    ],
+    "baseRule": 5,
+    "changeByUnresolvedRecords": "Unchanged"
+   }
+  },
+  "findings": {
+   "f.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing",
+     "InsufficientEvidence"
+    ]
+   }
+  }
+ },
+ "11": {
+  "program": "uti.ppl",
+  "scenario": {
+   "snapshot": "snap-1",
+   "context": {
+    "subject": "P1",
+    "episode": {
+     "known": "E1"
+    },
+    "encounter": {
+     "known": "N1"
+    }
+   },
+   "records": [
+    {
+     "key": {
+      "source": "s1",
+      "localId": "pregnant-1"
+     },
+     "revision": "1",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "episode": "E1",
+     "encounter": "N1",
+     "concept": {
+      "system": "gap-cs",
+      "code": "pregnant"
+     },
+     "assertion": "Affirmed",
+     "assertionKind": "ClinicianDocumented",
+     "author": {
+      "actor": "u1",
+      "permissions": []
+     },
+     "provenance": {
+      "acquisition": "a0",
+      "sourceRecordRef": "pregnant"
+     }
+    },
+    {
+     "key": {
+      "source": "s1",
+      "localId": "infection-2"
+     },
+     "revision": "1",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "episode": "E1",
+     "encounter": "N1",
+     "concept": {
+      "system": "gap-cs",
+      "code": "infection"
+     },
+     "assertion": "Denied",
+     "assertionKind": "ClinicianDocumented",
+     "author": {
+      "actor": "u1",
+      "permissions": []
+     },
+     "provenance": {
+      "acquisition": "a0",
+      "sourceRecordRef": "infection"
+     }
+    },
+    {
+     "key": {
+      "source": "s1",
+      "localId": "t1-3"
+     },
+     "revision": "1",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "episode": "E1",
+     "encounter": "N1",
+     "concept": {
+      "system": "gap-cs",
+      "code": "t1"
+     },
+     "assertion": "Affirmed",
+     "assertionKind": "ClinicianDocumented",
+     "author": {
+      "actor": "u1",
+      "permissions": []
+     },
+     "provenance": {
+      "acquisition": "a0",
+      "sourceRecordRef": "t1"
+     }
+    },
+    {
+     "key": {
+      "source": "s1",
+      "localId": "t2-4"
+     },
+     "revision": "1",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "episode": "E1",
+     "encounter": "N1",
+     "concept": {
+      "system": "gap-cs",
+      "code": "t2"
+     },
+     "assertion": "Denied",
+     "assertionKind": "ClinicianDocumented",
+     "author": {
+      "actor": "u1",
+      "permissions": []
+     },
+     "provenance": {
+      "acquisition": "a0",
+      "sourceRecordRef": "t2"
+     }
+    },
+    {
+     "key": {
+      "source": "s1",
+      "localId": "t3early-5"
+     },
+     "revision": "1",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "episode": "E1",
+     "encounter": "N1",
+     "concept": {
+      "system": "gap-cs",
+      "code": "t3early"
+     },
+     "assertion": "Denied",
+     "assertionKind": "ClinicianDocumented",
+     "author": {
+      "actor": "u1",
+      "permissions": []
+     },
+     "provenance": {
+      "acquisition": "a0",
+      "sourceRecordRef": "t3early"
+     }
+    },
+    {
+     "key": {
+      "source": "s1",
+      "localId": "term-6"
+     },
+     "revision": "1",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "episode": "E1",
+     "encounter": "N1",
+     "concept": {
+      "system": "gap-cs",
+      "code": "term"
+     },
+     "assertion": "Denied",
+     "assertionKind": "ClinicianDocumented",
+     "author": {
+      "actor": "u1",
+      "permissions": []
+     },
+     "provenance": {
+      "acquisition": "a0",
+      "sourceRecordRef": "term"
+     }
+    },
+    {
+     "key": {
+      "source": "s1",
+      "localId": "g6pd-7"
+     },
+     "revision": "1",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "episode": "E1",
+     "encounter": "N1",
+     "concept": {
+      "system": "gap-cs",
+      "code": "g6pd"
+     },
+     "assertion": "Affirmed",
+     "assertionKind": "ClinicianDocumented",
+     "author": {
+      "actor": "u1",
+      "permissions": []
+     },
+     "provenance": {
+      "acquisition": "a0",
+      "sourceRecordRef": "g6pd"
+     }
+    },
+    {
+     "key": {
+      "source": "s2",
+      "localId": "g6pd-8"
+     },
+     "revision": "1",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "episode": "E1",
+     "encounter": "N1",
+     "concept": {
+      "system": "gap-cs",
+      "code": "g6pd"
+     },
+     "assertion": "Denied",
+     "assertionKind": "ClinicianDocumented",
+     "author": {
+      "actor": "u1",
+      "permissions": []
+     },
+     "provenance": {
+      "acquisition": "a0",
+      "sourceRecordRef": "g6pd"
+     }
+    },
+    {
+     "key": {
+      "source": "s1",
+      "localId": "noalt-9"
+     },
+     "revision": "1",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "episode": "E1",
+     "encounter": "N1",
+     "concept": {
+      "system": "gap-cs",
+      "code": "noalt"
+     },
+     "assertion": "Affirmed",
+     "assertionKind": "ClinicianDocumented",
+     "author": {
+      "actor": "u1",
+      "permissions": []
+     },
+     "provenance": {
+      "acquisition": "a0",
+      "sourceRecordRef": "noalt"
+     }
+    }
+   ],
+   "retractions": [],
+   "coverage": [
+    {
+     "id": "c",
+     "appliesTo": {
+      "snapshot": "snap-1"
+     },
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "sources": [
+      "s1",
+      "s2"
+     ],
+     "status": "Complete",
+     "attestedBy": "x"
+    }
+   ],
+   "failures": [],
+   "rejectedItems": []
+  },
+  "evidence": {
+   "q.H-NITRO-T2": {
+    "undecided": [
+     "H-NITRO-T2"
+    ]
+   },
+   "q.H-NITRO-T3": {
+    "undecided": [
+     "H-NITRO-T3"
+    ]
+   },
+   "q.H-TMP-T2": {
+    "undecided": [
+     "H-TMP-T2"
+    ]
+   },
+   "q.H-TMP-T3": {
+    "undecided": [
+     "H-TMP-T3"
+    ]
+   },
+   "q.fosfo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ],
+    "reasons": [
+     {
+      "cause": "Missing",
+      "reason": "NoInDomainRecord",
+      "stage": "S6",
+      "at": "query"
+     }
+    ],
+    "baseRule": 5,
+    "changeByUnresolvedRecords": "Unchanged"
+   },
+   "q.g6pd": {
+    "value": "Unknown",
+    "causes": [
+     "Conflicting"
+    ],
+    "reasons": [
+     {
+      "cause": "Conflicting",
+      "reason": "AssertionConflict",
+      "stage": "S6",
+      "at": "query"
+     }
+    ],
+    "baseRule": 1,
+    "changeByUnresolvedRecords": "Unchanged"
+   },
+   "q.infection": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.noalt": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.not-g6pd": {
+    "value": "Unknown",
+    "causes": [
+     "Conflicting"
+    ],
+    "reasons": [
+     {
+      "cause": "Conflicting",
+      "reason": "AssertionConflict",
+      "stage": "S6",
+      "at": "query"
+     }
+    ],
+    "baseRule": 1,
+    "changeByUnresolvedRecords": "Unchanged"
+   },
+   "q.not-noalt": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.pregnant": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.t1": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.t2": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.t3early": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.term": {
+    "value": "False",
+    "baseRule": 3
+   }
+  },
+  "findings": {
+   "f.amox": {
+    "value": "False"
+   },
+   "f.avoid-nitro-g6pd": {
+    "value": "False"
+   },
+   "f.avoid-nitro-term": {
+    "value": "False"
+   },
+   "f.avoid-tmp-term": {
+    "value": "False"
+   },
+   "f.ceph": {
+    "value": "False"
+   },
+   "f.fosfo": {
+    "value": "False"
+   },
+   "f.nitro-t1": {
+    "value": "False"
+   },
+   "f.nitro-t2": {
+    "value": "False"
+   },
+   "f.nitro-t2-alt": {
+    "undecided": [
+     "H-NITRO-T2"
+    ]
+   },
+   "f.nitro-t3": {
+    "undecided": [
+     "H-NITRO-T3"
+    ]
+   },
+   "f.tmp-t1": {
+    "value": "False"
+   },
+   "f.tmp-t2": {
+    "undecided": [
+     "H-TMP-T2"
+    ]
+   },
+   "f.tmp-t3": {
+    "undecided": [
+     "H-TMP-T3"
+    ]
+   }
+  }
+ },
+ "2-episode": {
+  "program": "gerd-synthetic.ppl",
+  "scenario": {
+   "snapshot": "snap-1",
+   "context": {
+    "subject": "P1",
+    "episode": {
+     "known": "E1"
+    },
+    "encounter": {
+     "known": "N1"
+    }
+   },
+   "records": [
+    {
+     "key": {
+      "source": "s1",
+      "localId": "r1"
+     },
+     "revision": "1",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "episode": "E2",
+     "encounter": "N1",
+     "concept": {
+      "system": "demo-cs",
+      "code": "item-x"
+     },
+     "assertion": "Affirmed",
+     "assertionKind": "ClinicianDocumented",
+     "author": {
+      "actor": "u1",
+      "permissions": []
+     },
+     "provenance": {
+      "acquisition": "a0",
+      "sourceRecordRef": "s1:r1:1"
+     }
+    }
+   ],
+   "retractions": [],
+   "coverage": [
+    {
+     "id": "c",
+     "appliesTo": {
+      "snapshot": "snap-1"
+     },
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "sources": [
+      "s1",
+      "s2",
+      "s-assess"
+     ],
+     "status": "Complete",
+     "attestedBy": "demo-adapter@1"
+    }
+   ],
+   "failures": [],
+   "rejectedItems": []
+  },
+  "evidence": {
+   "q.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Inadmissible"
+    ],
+    "reasons": [
+     {
+      "cause": "Inadmissible",
+      "reason": "InadmissibleSeen",
+      "stage": "S6",
+      "at": "query"
+     }
+    ],
+    "baseRule": 5,
+    "changeByUnresolvedRecords": "Unchanged"
+   }
+  },
+  "findings": {
+   "f.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Inadmissible"
+    ]
+   }
+  }
+ },
+ "2-encounter": {
+  "program": "gerd-synthetic.ppl",
+  "scenario": {
+   "snapshot": "snap-1",
+   "context": {
+    "subject": "P1",
+    "episode": {
+     "known": "E1"
+    },
+    "encounter": {
+     "known": "N1"
+    }
+   },
+   "records": [
+    {
+     "key": {
+      "source": "s1",
+      "localId": "r1"
+     },
+     "revision": "1",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "episode": "E1",
+     "encounter": "N2",
+     "concept": {
+      "system": "demo-cs",
+      "code": "item-x"
+     },
+     "assertion": "Affirmed",
+     "assertionKind": "ClinicianDocumented",
+     "author": {
+      "actor": "u1",
+      "permissions": []
+     },
+     "provenance": {
+      "acquisition": "a0",
+      "sourceRecordRef": "s1:r1:1"
+     }
+    }
+   ],
+   "retractions": [],
+   "coverage": [
+    {
+     "id": "c",
+     "appliesTo": {
+      "snapshot": "snap-1"
+     },
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "sources": [
+      "s1",
+      "s2",
+      "s-assess"
+     ],
+     "status": "Complete",
+     "attestedBy": "demo-adapter@1"
+    }
+   ],
+   "failures": [],
+   "rejectedItems": []
+  },
+  "evidence": {
+   "q.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Inadmissible"
+    ],
+    "reasons": [
+     {
+      "cause": "Inadmissible",
+      "reason": "InadmissibleSeen",
+      "stage": "S6",
+      "at": "query"
+     }
+    ],
+    "baseRule": 5,
+    "changeByUnresolvedRecords": "Unchanged"
+   }
+  },
+  "findings": {
+   "f.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Inadmissible"
+    ]
+   }
+  }
+ },
+ "5-missing-field": {
+  "program": "gerd-synthetic.ppl",
+  "scenario": {
+   "snapshot": "snap-1",
+   "context": {
+    "subject": "P1",
+    "episode": {
+     "known": "E1"
+    },
+    "encounter": {
+     "known": "N1"
+    }
+   },
+   "records": [
+    {
+     "key": {
+      "source": "s1",
+      "localId": "r1"
+     },
+     "revision": "1",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "episode": "E1",
+     "encounter": "N1",
+     "concept": {
+      "system": "demo-cs",
+      "code": "item-x"
+     },
+     "assertionKind": "ClinicianDocumented",
+     "author": {
+      "actor": "u1",
+      "permissions": []
+     },
+     "provenance": {
+      "acquisition": "a0",
+      "sourceRecordRef": "s1:r1:1"
+     }
+    }
+   ],
+   "retractions": [],
+   "coverage": [
+    {
+     "id": "c",
+     "appliesTo": {
+      "snapshot": "snap-1"
+     },
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "sources": [
+      "s1",
+      "s2",
+      "s-assess"
+     ],
+     "status": "Complete",
+     "attestedBy": "demo-adapter@1"
+    }
+   ],
+   "failures": [],
+   "rejectedItems": []
+  },
+  "evidence": {
+   "q.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ],
+    "reasons": [
+     {
+      "cause": "Missing",
+      "reason": "FieldAbsent:assertion",
+      "stage": "S5",
+      "at": "s1/r1@1"
+     }
+    ],
+    "baseRule": 5,
+    "changeByUnresolvedRecords": "Unchanged"
+   }
+  },
+  "findings": {
+   "f.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ]
+   }
+  }
+ },
+ "5-unreadable-field": {
+  "program": "gerd-synthetic.ppl",
+  "scenario": {
+   "snapshot": "snap-1",
+   "context": {
+    "subject": "P1",
+    "episode": {
+     "known": "E1"
+    },
+    "encounter": {
+     "known": "N1"
+    }
+   },
+   "records": [
+    {
+     "key": {
+      "source": "s1",
+      "localId": "r1"
+     },
+     "revision": "1",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "episode": "E1",
+     "encounter": "N1",
+     "concept": {
+      "system": "demo-cs",
+      "code": "item-x"
+     },
+     "assertion": "Perhaps",
+     "assertionKind": "ClinicianDocumented",
+     "author": {
+      "actor": "u1",
+      "permissions": []
+     },
+     "provenance": {
+      "acquisition": "a0",
+      "sourceRecordRef": "s1:r1:1"
+     }
+    }
+   ],
+   "retractions": [],
+   "coverage": [
+    {
+     "id": "c",
+     "appliesTo": {
+      "snapshot": "snap-1"
+     },
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "sources": [
+      "s1",
+      "s2",
+      "s-assess"
+     ],
+     "status": "Complete",
+     "attestedBy": "demo-adapter@1"
+    }
+   ],
+   "failures": [],
+   "rejectedItems": []
+  },
+  "evidence": {
+   "q.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Invalid"
+    ],
+    "reasons": [
+     {
+      "cause": "Invalid",
+      "reason": "FieldMalformed:assertion",
+      "stage": "S5",
+      "at": "s1/r1@1"
+     }
+    ],
+    "baseRule": 5,
+    "changeByUnresolvedRecords": "Unchanged"
+   }
+  },
+  "findings": {
+   "f.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Invalid"
+    ]
+   }
+  }
+ },
+ "6-inadmissible-indeterminate": {
+  "program": "gerd-synthetic.ppl",
+  "scenario": {
+   "snapshot": "snap-1",
+   "context": {
+    "subject": "P1",
+    "episode": {
+     "known": "E1"
+    },
+    "encounter": {
+     "known": "N1"
+    }
+   },
+   "records": [
+    {
+     "key": {
+      "source": "s1",
+      "localId": "r1"
+     },
+     "revision": "1",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "episode": "E1",
+     "encounter": "N2",
+     "concept": {
+      "system": "demo-cs",
+      "code": "item-x"
+     },
+     "assertion": "Affirmed",
+     "assertionKind": "ClinicianDocumented",
+     "author": {
+      "actor": "u1",
+      "permissions": []
+     },
+     "provenance": {
+      "acquisition": "a0",
+      "sourceRecordRef": "s1:r1:1"
+     }
+    },
+    {
+     "key": {
+      "source": "s2",
+      "localId": "r2"
+     },
+     "revision": "1",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "episode": "E1",
+     "encounter": "N1",
+     "concept": {
+      "system": "demo-cs",
+      "code": "item-x"
+     },
+     "assertion": "Indeterminate",
+     "assertionKind": "ClinicianDocumented",
+     "author": {
+      "actor": "u1",
+      "permissions": []
+     },
+     "provenance": {
+      "acquisition": "a0",
+      "sourceRecordRef": "s2:r2:1"
+     }
+    }
+   ],
+   "retractions": [],
+   "coverage": [
+    {
+     "id": "c",
+     "appliesTo": {
+      "snapshot": "snap-1"
+     },
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "sources": [
+      "s1",
+      "s2",
+      "s-assess"
+     ],
+     "status": "Complete",
+     "attestedBy": "demo-adapter@1"
+    }
+   ],
+   "failures": [],
+   "rejectedItems": []
+  },
+  "evidence": {
+   "q.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Inadmissible",
+     "InsufficientEvidence"
+    ],
+    "reasons": [
+     {
+      "cause": "Inadmissible",
+      "reason": "InadmissibleSeen",
+      "stage": "S6",
+      "at": "query"
+     },
+     {
+      "cause": "InsufficientEvidence",
+      "reason": "NonInformativeSeen",
+      "stage": "S6",
+      "at": "query"
+     }
+    ],
+    "baseRule": 5,
+    "changeByUnresolvedRecords": "Unchanged"
+   }
+  },
+  "findings": {
+   "f.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Inadmissible",
+     "InsufficientEvidence"
+    ]
+   }
+  }
+ },
+ "7-missing-failed-source": {
+  "program": "gerd-synthetic.ppl",
+  "scenario": {
+   "snapshot": "snap-1",
+   "context": {
+    "subject": "P1",
+    "episode": {
+     "known": "E1"
+    },
+    "encounter": {
+     "known": "N1"
+    }
+   },
+   "records": [],
+   "retractions": [],
+   "coverage": [
+    {
+     "id": "c",
+     "appliesTo": {
+      "snapshot": "snap-1"
+     },
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "sources": [
+      "s1",
+      "s2",
+      "s-assess"
+     ],
+     "status": "Complete",
+     "attestedBy": "demo-adapter@1"
+    }
+   ],
+   "failures": [
+    {
+     "id": "fail-1",
+     "attempt": "t1",
+     "appliesTo": {
+      "snapshot": "snap-1"
+     },
+     "outcome": "Failed",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "sources": [
+      "s2"
+     ]
+    }
+   ],
+   "rejectedItems": []
+  },
+  "evidence": {
+   "q.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing",
+     "Unavailable"
+    ],
+    "reasons": [
+     {
+      "cause": "Missing",
+      "reason": "NoInDomainRecord",
+      "stage": "S6",
+      "at": "query"
+     },
+     {
+      "cause": "Unavailable",
+      "reason": "AcquisitionFailed",
+      "stage": "gap",
+      "at": "fail-1"
+     }
+    ],
+    "baseRule": 5,
+    "changeByUnresolvedRecords": "Unchanged"
+   }
+  },
+  "findings": {
+   "f.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing",
+     "Unavailable"
+    ]
+   }
+  }
+ },
+ "7-missing-rejected-item": {
+  "program": "gerd-synthetic.ppl",
+  "scenario": {
+   "snapshot": "snap-1",
+   "context": {
+    "subject": "P1",
+    "episode": {
+     "known": "E1"
+    },
+    "encounter": {
+     "known": "N1"
+    }
+   },
+   "records": [],
+   "retractions": [],
+   "coverage": [
+    {
+     "id": "c",
+     "appliesTo": {
+      "snapshot": "snap-1"
+     },
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "sources": [
+      "s1",
+      "s2",
+      "s-assess"
+     ],
+     "status": "Complete",
+     "attestedBy": "demo-adapter@1"
+    }
+   ],
+   "failures": [],
+   "rejectedItems": [
+    {
+     "id": "rej-1",
+     "appliesTo": {
+      "snapshot": "snap-1"
+     },
+     "reason": "unreadable",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "sources": [
+      "s2"
+     ]
+    }
+   ]
+  },
+  "evidence": {
+   "q.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing",
+     "Invalid"
+    ],
+    "reasons": [
+     {
+      "cause": "Missing",
+      "reason": "NoInDomainRecord",
+      "stage": "S6",
+      "at": "query"
+     },
+     {
+      "cause": "Invalid",
+      "reason": "ItemRejected",
+      "stage": "gap",
+      "at": "rej-1"
+     }
+    ],
+    "baseRule": 5,
+    "changeByUnresolvedRecords": "Unchanged"
+   }
+  },
+  "findings": {
+   "f.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing",
+     "Invalid"
+    ]
+   }
+  }
+ },
+ "7-inadmissible-failed-source": {
+  "program": "gerd-synthetic.ppl",
+  "scenario": {
+   "snapshot": "snap-1",
+   "context": {
+    "subject": "P1",
+    "episode": {
+     "known": "E1"
+    },
+    "encounter": {
+     "known": "N1"
+    }
+   },
+   "records": [
+    {
+     "key": {
+      "source": "s1",
+      "localId": "r1"
+     },
+     "revision": "1",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "episode": "E1",
+     "encounter": "N2",
+     "concept": {
+      "system": "demo-cs",
+      "code": "item-x"
+     },
+     "assertion": "Affirmed",
+     "assertionKind": "ClinicianDocumented",
+     "author": {
+      "actor": "u1",
+      "permissions": []
+     },
+     "provenance": {
+      "acquisition": "a0",
+      "sourceRecordRef": "s1:r1:1"
+     }
+    }
+   ],
+   "retractions": [],
+   "coverage": [
+    {
+     "id": "c",
+     "appliesTo": {
+      "snapshot": "snap-1"
+     },
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "sources": [
+      "s1",
+      "s2",
+      "s-assess"
+     ],
+     "status": "Complete",
+     "attestedBy": "demo-adapter@1"
+    }
+   ],
+   "failures": [
+    {
+     "id": "fail-1",
+     "attempt": "t1",
+     "appliesTo": {
+      "snapshot": "snap-1"
+     },
+     "outcome": "Failed",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "sources": [
+      "s2"
+     ]
+    }
+   ],
+   "rejectedItems": []
+  },
+  "evidence": {
+   "q.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Unavailable",
+     "Inadmissible"
+    ],
+    "reasons": [
+     {
+      "cause": "Unavailable",
+      "reason": "AcquisitionFailed",
+      "stage": "gap",
+      "at": "fail-1"
+     },
+     {
+      "cause": "Inadmissible",
+      "reason": "InadmissibleSeen",
+      "stage": "S6",
+      "at": "query"
+     }
+    ],
+    "baseRule": 5,
+    "changeByUnresolvedRecords": "Unchanged"
+   }
+  },
+  "findings": {
+   "f.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Unavailable",
+     "Inadmissible"
+    ]
+   }
+  }
+ },
+ "7-inadmissible-rejected-item": {
+  "program": "gerd-synthetic.ppl",
+  "scenario": {
+   "snapshot": "snap-1",
+   "context": {
+    "subject": "P1",
+    "episode": {
+     "known": "E1"
+    },
+    "encounter": {
+     "known": "N1"
+    }
+   },
+   "records": [
+    {
+     "key": {
+      "source": "s1",
+      "localId": "r1"
+     },
+     "revision": "1",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "episode": "E1",
+     "encounter": "N2",
+     "concept": {
+      "system": "demo-cs",
+      "code": "item-x"
+     },
+     "assertion": "Affirmed",
+     "assertionKind": "ClinicianDocumented",
+     "author": {
+      "actor": "u1",
+      "permissions": []
+     },
+     "provenance": {
+      "acquisition": "a0",
+      "sourceRecordRef": "s1:r1:1"
+     }
+    }
+   ],
+   "retractions": [],
+   "coverage": [
+    {
+     "id": "c",
+     "appliesTo": {
+      "snapshot": "snap-1"
+     },
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "sources": [
+      "s1",
+      "s2",
+      "s-assess"
+     ],
+     "status": "Complete",
+     "attestedBy": "demo-adapter@1"
+    }
+   ],
+   "failures": [],
+   "rejectedItems": [
+    {
+     "id": "rej-1",
+     "appliesTo": {
+      "snapshot": "snap-1"
+     },
+     "reason": "unreadable",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "sources": [
+      "s2"
+     ]
+    }
+   ]
+  },
+  "evidence": {
+   "q.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Invalid",
+     "Inadmissible"
+    ],
+    "reasons": [
+     {
+      "cause": "Invalid",
+      "reason": "ItemRejected",
+      "stage": "gap",
+      "at": "rej-1"
+     },
+     {
+      "cause": "Inadmissible",
+      "reason": "InadmissibleSeen",
+      "stage": "S6",
+      "at": "query"
+     }
+    ],
+    "baseRule": 5,
+    "changeByUnresolvedRecords": "Unchanged"
+   }
+  },
+  "findings": {
+   "f.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Invalid",
+     "Inadmissible"
+    ]
+   }
+  }
+ },
+ "7-indeterminate-failed-source": {
+  "program": "gerd-synthetic.ppl",
+  "scenario": {
+   "snapshot": "snap-1",
+   "context": {
+    "subject": "P1",
+    "episode": {
+     "known": "E1"
+    },
+    "encounter": {
+     "known": "N1"
+    }
+   },
+   "records": [
+    {
+     "key": {
+      "source": "s1",
+      "localId": "r1"
+     },
+     "revision": "1",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "episode": "E1",
+     "encounter": "N1",
+     "concept": {
+      "system": "demo-cs",
+      "code": "item-x"
+     },
+     "assertion": "Indeterminate",
+     "assertionKind": "ClinicianDocumented",
+     "author": {
+      "actor": "u1",
+      "permissions": []
+     },
+     "provenance": {
+      "acquisition": "a0",
+      "sourceRecordRef": "s1:r1:1"
+     }
+    }
+   ],
+   "retractions": [],
+   "coverage": [
+    {
+     "id": "c",
+     "appliesTo": {
+      "snapshot": "snap-1"
+     },
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "sources": [
+      "s1",
+      "s2",
+      "s-assess"
+     ],
+     "status": "Complete",
+     "attestedBy": "demo-adapter@1"
+    }
+   ],
+   "failures": [
+    {
+     "id": "fail-1",
+     "attempt": "t1",
+     "appliesTo": {
+      "snapshot": "snap-1"
+     },
+     "outcome": "Failed",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "sources": [
+      "s2"
+     ]
+    }
+   ],
+   "rejectedItems": []
+  },
+  "evidence": {
+   "q.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Unavailable",
+     "InsufficientEvidence"
+    ],
+    "reasons": [
+     {
+      "cause": "Unavailable",
+      "reason": "AcquisitionFailed",
+      "stage": "gap",
+      "at": "fail-1"
+     },
+     {
+      "cause": "InsufficientEvidence",
+      "reason": "NonInformativeSeen",
+      "stage": "S6",
+      "at": "query"
+     }
+    ],
+    "baseRule": 5,
+    "changeByUnresolvedRecords": "Unchanged"
+   }
+  },
+  "findings": {
+   "f.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Unavailable",
+     "InsufficientEvidence"
+    ]
+   }
+  }
+ },
+ "7-indeterminate-rejected-item": {
+  "program": "gerd-synthetic.ppl",
+  "scenario": {
+   "snapshot": "snap-1",
+   "context": {
+    "subject": "P1",
+    "episode": {
+     "known": "E1"
+    },
+    "encounter": {
+     "known": "N1"
+    }
+   },
+   "records": [
+    {
+     "key": {
+      "source": "s1",
+      "localId": "r1"
+     },
+     "revision": "1",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "episode": "E1",
+     "encounter": "N1",
+     "concept": {
+      "system": "demo-cs",
+      "code": "item-x"
+     },
+     "assertion": "Indeterminate",
+     "assertionKind": "ClinicianDocumented",
+     "author": {
+      "actor": "u1",
+      "permissions": []
+     },
+     "provenance": {
+      "acquisition": "a0",
+      "sourceRecordRef": "s1:r1:1"
+     }
+    }
+   ],
+   "retractions": [],
+   "coverage": [
+    {
+     "id": "c",
+     "appliesTo": {
+      "snapshot": "snap-1"
+     },
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "sources": [
+      "s1",
+      "s2",
+      "s-assess"
+     ],
+     "status": "Complete",
+     "attestedBy": "demo-adapter@1"
+    }
+   ],
+   "failures": [],
+   "rejectedItems": [
+    {
+     "id": "rej-1",
+     "appliesTo": {
+      "snapshot": "snap-1"
+     },
+     "reason": "unreadable",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "sources": [
+      "s2"
+     ]
+    }
+   ]
+  },
+  "evidence": {
+   "q.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Invalid",
+     "InsufficientEvidence"
+    ],
+    "reasons": [
+     {
+      "cause": "Invalid",
+      "reason": "ItemRejected",
+      "stage": "gap",
+      "at": "rej-1"
+     },
+     {
+      "cause": "InsufficientEvidence",
+      "reason": "NonInformativeSeen",
+      "stage": "S6",
+      "at": "query"
+     }
+    ],
+    "baseRule": 5,
+    "changeByUnresolvedRecords": "Unchanged"
+   }
+  },
+  "findings": {
+   "f.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Invalid",
+     "InsufficientEvidence"
+    ]
+   }
+  }
+ },
+ "8-terminology": {
+  "program": "gerd-synthetic.ppl",
+  "scenario": {
+   "snapshot": "snap-1",
+   "context": {
+    "subject": "P1",
+    "episode": {
+     "known": "E1"
+    },
+    "encounter": {
+     "known": "N1"
+    }
+   },
+   "records": [
+    {
+     "key": {
+      "source": "s1",
+      "localId": "r1"
+     },
+     "revision": "1",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "episode": "E1",
+     "encounter": "N1",
+     "concept": {
+      "system": "other-cs",
+      "code": "item-x"
+     },
+     "assertion": "Affirmed",
+     "assertionKind": "ClinicianDocumented",
+     "author": {
+      "actor": "u1",
+      "permissions": []
+     },
+     "provenance": {
+      "acquisition": "a0",
+      "sourceRecordRef": "s1:r1:1"
+     }
+    }
+   ],
+   "retractions": [],
+   "coverage": [
+    {
+     "id": "c",
+     "appliesTo": {
+      "snapshot": "snap-1"
+     },
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "sources": [
+      "s1",
+      "s2",
+      "s-assess"
+     ],
+     "status": "Complete",
+     "attestedBy": "demo-adapter@1"
+    }
+   ],
+   "failures": [],
+   "rejectedItems": []
+  },
+  "evidence": {
+   "q.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Unavailable"
+    ],
+    "reasons": [
+     {
+      "cause": "Unavailable",
+      "reason": "TerminologyUnavailable",
+      "stage": "S2",
+      "at": "s1/r1@1"
+     }
+    ],
+    "baseRule": 5,
+    "changeByUnresolvedRecords": "Unchanged"
+   }
+  },
+  "findings": {
+   "f.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Unavailable"
+    ]
+   }
+  }
+ },
+ "8-correction-target-absent": {
+  "program": "gerd-synthetic.ppl",
+  "scenario": {
+   "snapshot": "snap-1",
+   "context": {
+    "subject": "P1",
+    "episode": {
+     "known": "E1"
+    },
+    "encounter": {
+     "known": "N1"
+    }
+   },
+   "records": [
+    {
+     "key": {
+      "source": "s1",
+      "localId": "r1"
+     },
+     "revision": "2",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "episode": "E1",
+     "encounter": "N1",
+     "concept": {
+      "system": "demo-cs",
+      "code": "item-x"
+     },
+     "assertion": "Affirmed",
+     "assertionKind": "ClinicianDocumented",
+     "author": {
+      "actor": "u2",
+      "permissions": [
+       "demo.permission.amend-record"
+      ]
+     },
+     "provenance": {
+      "acquisition": "a0",
+      "sourceRecordRef": "s1:r1:1"
+     },
+     "supersedes": {
+      "source": "s1",
+      "localId": "r1",
+      "revision": "1"
+     }
+    }
+   ],
+   "retractions": [],
+   "coverage": [
+    {
+     "id": "c",
+     "appliesTo": {
+      "snapshot": "snap-1"
+     },
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "sources": [
+      "s1",
+      "s2",
+      "s-assess"
+     ],
+     "status": "Complete",
+     "attestedBy": "demo-adapter@1"
+    }
+   ],
+   "failures": [],
+   "rejectedItems": []
+  },
+  "evidence": {
+   "q.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ],
+    "reasons": [
+     {
+      "cause": "Missing",
+      "reason": "CorrectionTargetAbsent",
+      "stage": "S1",
+      "at": "s1/r1"
+     }
+    ],
+    "baseRule": 5,
+    "changeByUnresolvedRecords": "Unchanged"
+   }
+  },
+  "findings": {
+   "f.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ]
+   }
+  }
+ },
+ "9-and-10": {
+  "program": "gerd-synthetic.ppl",
+  "scenario": {
+   "snapshot": "snap-1",
+   "context": {
+    "subject": "P1",
+    "episode": {
+     "known": "E1"
+    },
+    "encounter": {
+     "known": "N1"
+    }
+   },
+   "records": [
+    {
+     "key": {
+      "source": "s1",
+      "localId": "r1"
+     },
+     "revision": "1",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "episode": "E1",
+     "encounter": "N1",
+     "concept": {
+      "system": "demo-cs",
+      "code": "item-x"
+     },
+     "assertion": "Affirmed",
+     "assertionKind": "ClinicianDocumented",
+     "author": {
+      "actor": "u1",
+      "permissions": []
+     },
+     "provenance": {
+      "acquisition": "a0",
+      "sourceRecordRef": "s1:r1:1"
+     }
+    },
+    {
+     "key": {
+      "source": "s2",
+      "localId": "r2"
+     },
+     "revision": "1",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "episode": "E1",
+     "encounter": "N1",
+     "concept": {
+      "system": "demo-cs",
+      "code": "item-x"
+     },
+     "assertion": "Denied",
+     "assertionKind": "ClinicianDocumented",
+     "author": {
+      "actor": "u1",
+      "permissions": []
+     },
+     "provenance": {
+      "acquisition": "a0",
+      "sourceRecordRef": "s2:r2:1"
+     }
+    }
+   ],
+   "retractions": [],
+   "coverage": [
+    {
+     "id": "c",
+     "appliesTo": {
+      "snapshot": "snap-1"
+     },
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "sources": [
+      "s1",
+      "s2",
+      "s-assess"
+     ],
+     "status": "Complete",
+     "attestedBy": "demo-adapter@1"
+    }
+   ],
+   "failures": [],
+   "rejectedItems": []
+  },
+  "evidence": {
+   "q.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Conflicting"
+    ],
+    "reasons": [
+     {
+      "cause": "Conflicting",
+      "reason": "AssertionConflict",
+      "stage": "S6",
+      "at": "query"
+     }
+    ],
+    "baseRule": 1,
+    "changeByUnresolvedRecords": "Unchanged"
+   }
+  },
+  "findings": {
+   "f.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Conflicting"
+    ]
+   }
+  }
+ },
+ "12-unreadable-field": {
+  "program": "gerd-synthetic.ppl",
+  "scenario": {
+   "snapshot": "snap-1",
+   "context": {
+    "subject": "P1",
+    "episode": {
+     "known": "E1"
+    },
+    "encounter": {
+     "known": "N1"
+    }
+   },
+   "records": [
+    {
+     "key": {
+      "source": "s1",
+      "localId": "r1"
+     },
+     "revision": "1",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "episode": "E1",
+     "encounter": "N1",
+     "concept": {
+      "system": "demo-cs",
+      "code": "item-x"
+     },
+     "assertion": "Affirmed",
+     "assertionKind": "ClinicianDocumented",
+     "author": {
+      "actor": "u1",
+      "permissions": []
+     },
+     "provenance": {
+      "acquisition": "a0",
+      "sourceRecordRef": "s1:r1:1"
+     }
+    },
+    {
+     "key": {
+      "source": "s2",
+      "localId": "r2"
+     },
+     "revision": "1",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "episode": "E1",
+     "encounter": "N1",
+     "concept": {
+      "system": "demo-cs",
+      "code": "item-x"
+     },
+     "assertion": "Denied",
+     "assertionKind": "ClinicianDocumented",
+     "author": {
+      "actor": "u1",
+      "permissions": []
+     },
+     "provenance": {
+      "acquisition": "a0",
+      "sourceRecordRef": "s2:r2:1"
+     }
+    },
+    {
+     "key": {
+      "source": "s1",
+      "localId": "r3"
+     },
+     "revision": "1",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "episode": "E1",
+     "encounter": "N1",
+     "concept": {
+      "system": "demo-cs",
+      "code": "item-x"
+     },
+     "assertion": "Perhaps",
+     "assertionKind": "ClinicianDocumented",
+     "author": {
+      "actor": "u1",
+      "permissions": []
+     },
+     "provenance": {
+      "acquisition": "a0",
+      "sourceRecordRef": "s1:r3:1"
+     }
+    }
+   ],
+   "retractions": [],
+   "coverage": [
+    {
+     "id": "c",
+     "appliesTo": {
+      "snapshot": "snap-1"
+     },
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "sources": [
+      "s1",
+      "s2",
+      "s-assess"
+     ],
+     "status": "Complete",
+     "attestedBy": "demo-adapter@1"
+    }
+   ],
+   "failures": [],
+   "rejectedItems": []
+  },
+  "evidence": {
+   "q.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Conflicting",
+     "Invalid"
+    ],
+    "reasons": [
+     {
+      "cause": "Conflicting",
+      "reason": "AssertionConflict",
+      "stage": "S6",
+      "at": "query"
+     },
+     {
+      "cause": "Invalid",
+      "reason": "FieldMalformed:assertion",
+      "stage": "S5",
+      "at": "s1/r3@1"
+     }
+    ],
+    "baseRule": 1,
+    "changeByUnresolvedRecords": "Unchanged"
+   }
+  },
+  "findings": {
+   "f.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Conflicting",
+     "Invalid"
+    ]
+   }
+  }
+ },
+ "12-incomplete-coverage": {
+  "program": "gerd-synthetic.ppl",
+  "scenario": {
+   "snapshot": "snap-1",
+   "context": {
+    "subject": "P1",
+    "episode": {
+     "known": "E1"
+    },
+    "encounter": {
+     "known": "N1"
+    }
+   },
+   "records": [
+    {
+     "key": {
+      "source": "s1",
+      "localId": "r1"
+     },
+     "revision": "1",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "episode": "E1",
+     "encounter": "N1",
+     "concept": {
+      "system": "demo-cs",
+      "code": "item-x"
+     },
+     "assertion": "Affirmed",
+     "assertionKind": "ClinicianDocumented",
+     "author": {
+      "actor": "u1",
+      "permissions": []
+     },
+     "provenance": {
+      "acquisition": "a0",
+      "sourceRecordRef": "s1:r1:1"
+     }
+    },
+    {
+     "key": {
+      "source": "s2",
+      "localId": "r2"
+     },
+     "revision": "1",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "episode": "E1",
+     "encounter": "N1",
+     "concept": {
+      "system": "demo-cs",
+      "code": "item-x"
+     },
+     "assertion": "Denied",
+     "assertionKind": "ClinicianDocumented",
+     "author": {
+      "actor": "u1",
+      "permissions": []
+     },
+     "provenance": {
+      "acquisition": "a0",
+      "sourceRecordRef": "s2:r2:1"
+     }
+    }
+   ],
+   "retractions": [],
+   "coverage": [
+    {
+     "id": "c1",
+     "appliesTo": {
+      "snapshot": "snap-1"
+     },
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "sources": [
+      "s1",
+      "s-assess"
+     ],
+     "status": "Complete",
+     "attestedBy": "demo-adapter@1"
+    },
+    {
+     "id": "c2",
+     "appliesTo": {
+      "snapshot": "snap-1"
+     },
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "sources": [
+      "s2"
+     ],
+     "status": "Incomplete",
+     "attestedBy": "demo-adapter@1"
+    }
+   ],
+   "failures": [],
+   "rejectedItems": []
+  },
+  "evidence": {
+   "q.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Conflicting",
+     "InsufficientEvidence"
+    ],
+    "reasons": [
+     {
+      "cause": "Conflicting",
+      "reason": "AssertionConflict",
+      "stage": "S6",
+      "at": "query"
+     },
+     {
+      "cause": "InsufficientEvidence",
+      "reason": "CellIncomplete",
+      "stage": "coverage",
+      "at": "cell:s2"
+     }
+    ],
+    "baseRule": 1,
+    "changeByUnresolvedRecords": "Unchanged"
+   }
+  },
+  "findings": {
+   "f.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Conflicting",
+     "InsufficientEvidence"
+    ]
+   }
+  }
+ },
+ "probe-possible-disagreement-field": {
+  "program": "gerd-synthetic.ppl",
+  "scenario": {
+   "snapshot": "snap-1",
+   "context": {
+    "subject": "P1",
+    "episode": {
+     "known": "E1"
+    },
+    "encounter": {
+     "known": "N1"
+    }
+   },
+   "records": [
+    {
+     "key": {
+      "source": "s1",
+      "localId": "r1"
+     },
+     "revision": "1",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "episode": "E1",
+     "encounter": "N1",
+     "concept": {
+      "system": "demo-cs",
+      "code": "item-x"
+     },
+     "assertion": "Affirmed",
+     "assertionKind": "ClinicianDocumented",
+     "author": {
+      "actor": "u1",
+      "permissions": []
+     },
+     "provenance": {
+      "acquisition": "a0",
+      "sourceRecordRef": "s1:r1:1"
+     }
+    },
+    {
+     "key": {
+      "source": "s2",
+      "localId": "r2"
+     },
+     "revision": "1",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "episode": "E1",
+     "concept": {
+      "system": "demo-cs",
+      "code": "item-x"
+     },
+     "assertion": "Denied",
+     "assertionKind": "ClinicianDocumented",
+     "author": {
+      "actor": "u1",
+      "permissions": []
+     },
+     "provenance": {
+      "acquisition": "a0",
+      "sourceRecordRef": "s2:r2:1"
+     }
+    }
+   ],
+   "retractions": [],
+   "coverage": [
+    {
+     "id": "c",
+     "appliesTo": {
+      "snapshot": "snap-1"
+     },
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "sources": [
+      "s1",
+      "s2",
+      "s-assess"
+     ],
+     "status": "Complete",
+     "attestedBy": "demo-adapter@1"
+    }
+   ],
+   "failures": [],
+   "rejectedItems": []
+  },
+  "evidence": {
+   "q.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ],
+    "reasons": [
+     {
+      "cause": "Missing",
+      "reason": "FieldAbsent:encounter",
+      "stage": "S3",
+      "at": "s2/r2@1"
+     }
+    ],
+    "baseRule": 2,
+    "changeByUnresolvedRecords": "DemotedToUnresolved"
+   }
+  },
+  "findings": {
+   "f.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ]
+   }
+  }
+ },
+ "probe-possible-disagreement-context": {
+  "program": "gerd-synthetic.ppl",
+  "scenario": {
+   "snapshot": "snap-1",
+   "context": {
+    "subject": "P1",
+    "episode": {
+     "known": "E1"
+    },
+    "encounter": {
+     "unknown": [
+      "Missing"
+     ]
+    }
+   },
+   "records": [
+    {
+     "key": {
+      "source": "s1",
+      "localId": "r1"
+     },
+     "revision": "1",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "episode": "E1",
+     "encounter": "N1",
+     "concept": {
+      "system": "demo-cs",
+      "code": "item-x"
+     },
+     "assertion": "Affirmed",
+     "assertionKind": "ClinicianDocumented",
+     "author": {
+      "actor": "u1",
+      "permissions": []
+     },
+     "provenance": {
+      "acquisition": "a0",
+      "sourceRecordRef": "s1:r1:1"
+     }
+    },
+    {
+     "key": {
+      "source": "s2",
+      "localId": "r2"
+     },
+     "revision": "1",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "episode": "E1",
+     "encounter": "N1",
+     "concept": {
+      "system": "demo-cs",
+      "code": "item-x"
+     },
+     "assertion": "Denied",
+     "assertionKind": "ClinicianDocumented",
+     "author": {
+      "actor": "u1",
+      "permissions": []
+     },
+     "provenance": {
+      "acquisition": "a0",
+      "sourceRecordRef": "s2:r2:1"
+     }
+    }
+   ],
+   "retractions": [],
+   "coverage": [
+    {
+     "id": "c",
+     "appliesTo": {
+      "snapshot": "snap-1"
+     },
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "sources": [
+      "s1",
+      "s2",
+      "s-assess"
+     ],
+     "status": "Complete",
+     "attestedBy": "demo-adapter@1"
+    }
+   ],
+   "failures": [],
+   "rejectedItems": []
+  },
+  "evidence": {
+   "q.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ],
+    "reasons": [
+     {
+      "cause": "Missing",
+      "reason": "ContextUnknown:encounter",
+      "stage": "S3",
+      "at": "context.encounter"
+     }
+    ],
+    "baseRule": 5,
+    "changeByUnresolvedRecords": "Unchanged"
+   }
+  },
+  "findings": {
+   "f.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ]
+   }
+  }
+ },
+ "probe-real-and-possible-disagreement": {
+  "program": "gerd-synthetic.ppl",
+  "scenario": {
+   "snapshot": "snap-1",
+   "context": {
+    "subject": "P1",
+    "episode": {
+     "known": "E1"
+    },
+    "encounter": {
+     "known": "N1"
+    }
+   },
+   "records": [
+    {
+     "key": {
+      "source": "s1",
+      "localId": "r1"
+     },
+     "revision": "1",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "episode": "E1",
+     "encounter": "N1",
+     "concept": {
+      "system": "demo-cs",
+      "code": "item-x"
+     },
+     "assertion": "Affirmed",
+     "assertionKind": "ClinicianDocumented",
+     "author": {
+      "actor": "u1",
+      "permissions": []
+     },
+     "provenance": {
+      "acquisition": "a0",
+      "sourceRecordRef": "s1:r1:1"
+     }
+    },
+    {
+     "key": {
+      "source": "s2",
+      "localId": "r2"
+     },
+     "revision": "1",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "episode": "E1",
+     "encounter": "N1",
+     "concept": {
+      "system": "demo-cs",
+      "code": "item-x"
+     },
+     "assertion": "Denied",
+     "assertionKind": "ClinicianDocumented",
+     "author": {
+      "actor": "u1",
+      "permissions": []
+     },
+     "provenance": {
+      "acquisition": "a0",
+      "sourceRecordRef": "s2:r2:1"
+     }
+    },
+    {
+     "key": {
+      "source": "s2",
+      "localId": "r3"
+     },
+     "revision": "1",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "episode": "E1",
+     "concept": {
+      "system": "demo-cs",
+      "code": "item-x"
+     },
+     "assertion": "Denied",
+     "assertionKind": "ClinicianDocumented",
+     "author": {
+      "actor": "u1",
+      "permissions": []
+     },
+     "provenance": {
+      "acquisition": "a0",
+      "sourceRecordRef": "s2:r3:1"
+     }
+    }
+   ],
+   "retractions": [],
+   "coverage": [
+    {
+     "id": "c",
+     "appliesTo": {
+      "snapshot": "snap-1"
+     },
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "sources": [
+      "s1",
+      "s2",
+      "s-assess"
+     ],
+     "status": "Complete",
+     "attestedBy": "demo-adapter@1"
+    }
+   ],
+   "failures": [],
+   "rejectedItems": []
+  },
+  "evidence": {
+   "q.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing",
+     "Conflicting"
+    ],
+    "reasons": [
+     {
+      "cause": "Missing",
+      "reason": "FieldAbsent:encounter",
+      "stage": "S3",
+      "at": "s2/r3@1"
+     },
+     {
+      "cause": "Conflicting",
+      "reason": "AssertionConflict",
+      "stage": "S6",
+      "at": "query"
+     }
+    ],
+    "baseRule": 1,
+    "changeByUnresolvedRecords": "Unchanged"
+   }
+  },
+  "findings": {
+   "f.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing",
+     "Conflicting"
+    ]
+   }
+  }
+ },
+ "probe-versions-conflict": {
+  "program": "gerd-synthetic.ppl",
+  "scenario": {
+   "snapshot": "snap-1",
+   "context": {
+    "subject": "P1",
+    "episode": {
+     "known": "E1"
+    },
+    "encounter": {
+     "known": "N1"
+    }
+   },
+   "records": [
+    {
+     "key": {
+      "source": "s1",
+      "localId": "r1"
+     },
+     "revision": "1",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "episode": "E1",
+     "encounter": "N1",
+     "concept": {
+      "system": "demo-cs",
+      "code": "item-x"
+     },
+     "assertion": "Affirmed",
+     "assertionKind": "ClinicianDocumented",
+     "author": {
+      "actor": "u1",
+      "permissions": []
+     },
+     "provenance": {
+      "acquisition": "a0",
+      "sourceRecordRef": "s1:r1:1"
+     }
+    },
+    {
+     "key": {
+      "source": "s1",
+      "localId": "r1"
+     },
+     "revision": "1",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "episode": "E1",
+     "encounter": "N1",
+     "concept": {
+      "system": "demo-cs",
+      "code": "item-x"
+     },
+     "assertion": "Denied",
+     "assertionKind": "ClinicianDocumented",
+     "author": {
+      "actor": "u1",
+      "permissions": []
+     },
+     "provenance": {
+      "acquisition": "a0",
+      "sourceRecordRef": "s1:r1:1"
+     }
+    }
+   ],
+   "retractions": [],
+   "coverage": [
+    {
+     "id": "c",
+     "appliesTo": {
+      "snapshot": "snap-1"
+     },
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "sources": [
+      "s1",
+      "s2",
+      "s-assess"
+     ],
+     "status": "Complete",
+     "attestedBy": "demo-adapter@1"
+    }
+   ],
+   "failures": [],
+   "rejectedItems": []
+  },
+  "evidence": {
+   "q.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Conflicting"
+    ],
+    "reasons": [
+     {
+      "cause": "Conflicting",
+      "reason": "PayloadConflict",
+      "stage": "S1",
+      "at": "s1/r1"
+     }
+    ],
+    "baseRule": 5,
+    "changeByUnresolvedRecords": "Unchanged"
+   }
+  },
+  "findings": {
+   "f.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Conflicting"
+    ]
+   }
+  }
+ },
+ "probe-coverage-unknown": {
+  "program": "gerd-synthetic.ppl",
+  "scenario": {
+   "snapshot": "snap-1",
+   "context": {
+    "subject": "P1",
+    "episode": {
+     "known": "E1"
+    },
+    "encounter": {
+     "known": "N1"
+    }
+   },
+   "records": [],
+   "retractions": [],
+   "coverage": [
+    {
+     "id": "c1",
+     "appliesTo": {
+      "snapshot": "snap-1"
+     },
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "sources": [
+      "s1",
+      "s-assess"
+     ],
+     "status": "Complete",
+     "attestedBy": "demo-adapter@1"
+    },
+    {
+     "id": "c2",
+     "appliesTo": {
+      "snapshot": "snap-1"
+     },
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "sources": [
+      "s2"
+     ],
+     "status": "Unknown",
+     "attestedBy": "demo-adapter@1"
+    }
+   ],
+   "failures": [],
+   "rejectedItems": []
+  },
+  "evidence": {
+   "q.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing",
+     "InsufficientEvidence"
+    ],
+    "reasons": [
+     {
+      "cause": "Missing",
+      "reason": "NoInDomainRecord",
+      "stage": "S6",
+      "at": "query"
+     },
+     {
+      "cause": "InsufficientEvidence",
+      "reason": "CellUnknown",
+      "stage": "coverage",
+      "at": "cell:s2"
+     }
+    ],
+    "baseRule": 5,
+    "changeByUnresolvedRecords": "Unchanged"
+   }
+  },
+  "findings": {
+   "f.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing",
+     "InsufficientEvidence"
+    ]
+   }
+  }
+ },
+ "probe-coverage-absent": {
+  "program": "gerd-synthetic.ppl",
+  "scenario": {
+   "snapshot": "snap-1",
+   "context": {
+    "subject": "P1",
+    "episode": {
+     "known": "E1"
+    },
+    "encounter": {
+     "known": "N1"
+    }
+   },
+   "records": [],
+   "retractions": [],
+   "coverage": [
+    {
+     "id": "c1",
+     "appliesTo": {
+      "snapshot": "snap-1"
+     },
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "sources": [
+      "s1",
+      "s-assess"
+     ],
+     "status": "Complete",
+     "attestedBy": "demo-adapter@1"
+    }
+   ],
+   "failures": [],
+   "rejectedItems": []
+  },
+  "evidence": {
+   "q.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing",
+     "InsufficientEvidence"
+    ],
+    "reasons": [
+     {
+      "cause": "Missing",
+      "reason": "NoInDomainRecord",
+      "stage": "S6",
+      "at": "query"
+     },
+     {
+      "cause": "InsufficientEvidence",
+      "reason": "CellAbsent",
+      "stage": "coverage",
+      "at": "cell:s2"
+     }
+    ],
+    "baseRule": 5,
+    "changeByUnresolvedRecords": "Unchanged"
+   }
+  },
+  "findings": {
+   "f.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing",
+     "InsufficientEvidence"
+    ]
+   }
+  }
+ },
+ "probe-record-encounter-missing": {
+  "program": "gerd-synthetic.ppl",
+  "scenario": {
+   "snapshot": "snap-1",
+   "context": {
+    "subject": "P1",
+    "episode": {
+     "known": "E1"
+    },
+    "encounter": {
+     "known": "N1"
+    }
+   },
+   "records": [
+    {
+     "key": {
+      "source": "s1",
+      "localId": "r1"
+     },
+     "revision": "1",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "episode": "E1",
+     "concept": {
+      "system": "demo-cs",
+      "code": "item-x"
+     },
+     "assertion": "Affirmed",
+     "assertionKind": "ClinicianDocumented",
+     "author": {
+      "actor": "u1",
+      "permissions": []
+     },
+     "provenance": {
+      "acquisition": "a0",
+      "sourceRecordRef": "s1:r1:1"
+     }
+    }
+   ],
+   "retractions": [],
+   "coverage": [
+    {
+     "id": "c",
+     "appliesTo": {
+      "snapshot": "snap-1"
+     },
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "sources": [
+      "s1",
+      "s2",
+      "s-assess"
+     ],
+     "status": "Complete",
+     "attestedBy": "demo-adapter@1"
+    }
+   ],
+   "failures": [],
+   "rejectedItems": []
+  },
+  "evidence": {
+   "q.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ],
+    "reasons": [
+     {
+      "cause": "Missing",
+      "reason": "FieldAbsent:encounter",
+      "stage": "S3",
+      "at": "s1/r1@1"
+     }
+    ],
+    "baseRule": 5,
+    "changeByUnresolvedRecords": "Unchanged"
+   }
+  },
+  "findings": {
+   "f.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ]
+   }
+  }
+ },
+ "probe-patient-encounter-unknown": {
+  "program": "gerd-synthetic.ppl",
+  "scenario": {
+   "snapshot": "snap-1",
+   "context": {
+    "subject": "P1",
+    "episode": {
+     "known": "E1"
+    },
+    "encounter": {
+     "unknown": [
+      "Missing"
+     ]
+    }
+   },
+   "records": [
+    {
+     "key": {
+      "source": "s1",
+      "localId": "r1"
+     },
+     "revision": "1",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "episode": "E1",
+     "encounter": "N1",
+     "concept": {
+      "system": "demo-cs",
+      "code": "item-x"
+     },
+     "assertion": "Affirmed",
+     "assertionKind": "ClinicianDocumented",
+     "author": {
+      "actor": "u1",
+      "permissions": []
+     },
+     "provenance": {
+      "acquisition": "a0",
+      "sourceRecordRef": "s1:r1:1"
+     }
+    }
+   ],
+   "retractions": [],
+   "coverage": [
+    {
+     "id": "c",
+     "appliesTo": {
+      "snapshot": "snap-1"
+     },
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "sources": [
+      "s1",
+      "s2",
+      "s-assess"
+     ],
+     "status": "Complete",
+     "attestedBy": "demo-adapter@1"
+    }
+   ],
+   "failures": [],
+   "rejectedItems": []
+  },
+  "evidence": {
+   "q.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ],
+    "reasons": [
+     {
+      "cause": "Missing",
+      "reason": "ContextUnknown:encounter",
+      "stage": "S3",
+      "at": "context.encounter"
+     }
+    ],
+    "baseRule": 5,
+    "changeByUnresolvedRecords": "Unchanged"
+   }
+  },
+  "findings": {
+   "f.demo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ]
+   }
+  }
+ },
+ "2-kind": {
+  "program": "uti.ppl",
+  "scenario": {
+   "snapshot": "snap-1",
+   "context": {
+    "subject": "P1",
+    "episode": {
+     "known": "E1"
+    },
+    "encounter": {
+     "known": "N1"
+    }
+   },
+   "records": [
+    {
+     "key": {
+      "source": "s1",
+      "localId": "pregnant-1"
+     },
+     "revision": "1",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "episode": "E1",
+     "encounter": "N1",
+     "concept": {
+      "system": "gap-cs",
+      "code": "pregnant"
+     },
+     "assertion": "Affirmed",
+     "assertionKind": "ClinicianDocumented",
+     "author": {
+      "actor": "u1",
+      "permissions": []
+     },
+     "provenance": {
+      "acquisition": "a0",
+      "sourceRecordRef": "pregnant"
+     }
+    },
+    {
+     "key": {
+      "source": "s1",
+      "localId": "infection-2"
+     },
+     "revision": "1",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "episode": "E1",
+     "encounter": "N1",
+     "concept": {
+      "system": "gap-cs",
+      "code": "infection"
+     },
+     "assertion": "Affirmed",
+     "assertionKind": "ClinicianDocumented",
+     "author": {
+      "actor": "u1",
+      "permissions": []
+     },
+     "provenance": {
+      "acquisition": "a0",
+      "sourceRecordRef": "infection"
+     }
+    },
+    {
+     "key": {
+      "source": "s1",
+      "localId": "t1-3"
+     },
+     "revision": "1",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "episode": "E1",
+     "encounter": "N1",
+     "concept": {
+      "system": "gap-cs",
+      "code": "t1"
+     },
+     "assertion": "Denied",
+     "assertionKind": "ClinicianDocumented",
+     "author": {
+      "actor": "u1",
+      "permissions": []
+     },
+     "provenance": {
+      "acquisition": "a0",
+      "sourceRecordRef": "t1"
+     }
+    },
+    {
+     "key": {
+      "source": "s1",
+      "localId": "t2-4"
+     },
+     "revision": "1",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "episode": "E1",
+     "encounter": "N1",
+     "concept": {
+      "system": "gap-cs",
+      "code": "t2"
+     },
+     "assertion": "Affirmed",
+     "assertionKind": "ClinicianDocumented",
+     "author": {
+      "actor": "u1",
+      "permissions": []
+     },
+     "provenance": {
+      "acquisition": "a0",
+      "sourceRecordRef": "t2"
+     }
+    },
+    {
+     "key": {
+      "source": "s1",
+      "localId": "t3early-5"
+     },
+     "revision": "1",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "episode": "E1",
+     "encounter": "N1",
+     "concept": {
+      "system": "gap-cs",
+      "code": "t3early"
+     },
+     "assertion": "Denied",
+     "assertionKind": "ClinicianDocumented",
+     "author": {
+      "actor": "u1",
+      "permissions": []
+     },
+     "provenance": {
+      "acquisition": "a0",
+      "sourceRecordRef": "t3early"
+     }
+    },
+    {
+     "key": {
+      "source": "s1",
+      "localId": "term-6"
+     },
+     "revision": "1",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "episode": "E1",
+     "encounter": "N1",
+     "concept": {
+      "system": "gap-cs",
+      "code": "term"
+     },
+     "assertion": "Denied",
+     "assertionKind": "ClinicianDocumented",
+     "author": {
+      "actor": "u1",
+      "permissions": []
+     },
+     "provenance": {
+      "acquisition": "a0",
+      "sourceRecordRef": "term"
+     }
+    },
+    {
+     "key": {
+      "source": "s1",
+      "localId": "g6pd-7"
+     },
+     "revision": "1",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "episode": "E1",
+     "encounter": "N1",
+     "concept": {
+      "system": "gap-cs",
+      "code": "g6pd"
+     },
+     "assertion": "Denied",
+     "assertionKind": "ClinicianDocumented",
+     "author": {
+      "actor": "u1",
+      "permissions": []
+     },
+     "provenance": {
+      "acquisition": "a0",
+      "sourceRecordRef": "g6pd"
+     }
+    },
+    {
+     "key": {
+      "source": "s1",
+      "localId": "noalt-8"
+     },
+     "revision": "1",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "episode": "E1",
+     "encounter": "N1",
+     "concept": {
+      "system": "gap-cs",
+      "code": "noalt"
+     },
+     "assertion": "Denied",
+     "assertionKind": "ClinicianDocumented",
+     "author": {
+      "actor": "u1",
+      "permissions": []
+     },
+     "provenance": {
+      "acquisition": "a0",
+      "sourceRecordRef": "noalt"
+     }
+    },
+    {
+     "key": {
+      "source": "s1",
+      "localId": "fosfo-9"
+     },
+     "revision": "1",
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "episode": "E1",
+     "encounter": "N1",
+     "concept": {
+      "system": "gap-cs",
+      "code": "fosfo"
+     },
+     "assertion": "Affirmed",
+     "assertionKind": "PatientReport",
+     "author": {
+      "actor": "u1",
+      "permissions": []
+     },
+     "provenance": {
+      "acquisition": "a0",
+      "sourceRecordRef": "fosfo"
+     }
+    }
+   ],
+   "retractions": [],
+   "coverage": [
+    {
+     "id": "c",
+     "appliesTo": {
+      "snapshot": "snap-1"
+     },
+     "recordType": "demo-model/DemoAssessment@0.1",
+     "subject": "P1",
+     "sources": [
+      "s1",
+      "s2"
+     ],
+     "status": "Complete",
+     "attestedBy": "x"
+    }
+   ],
+   "failures": [],
+   "rejectedItems": []
+  },
+  "evidence": {
+   "q.H-NITRO-T2": {
+    "undecided": [
+     "H-NITRO-T2"
+    ]
+   },
+   "q.H-NITRO-T3": {
+    "undecided": [
+     "H-NITRO-T3"
+    ]
+   },
+   "q.H-TMP-T2": {
+    "undecided": [
+     "H-TMP-T2"
+    ]
+   },
+   "q.H-TMP-T3": {
+    "undecided": [
+     "H-TMP-T3"
+    ]
+   },
+   "q.fosfo": {
+    "value": "Unknown",
+    "causes": [
+     "Inadmissible"
+    ],
+    "reasons": [
+     {
+      "cause": "Inadmissible",
+      "reason": "InadmissibleSeen",
+      "stage": "S6",
+      "at": "query"
+     }
+    ],
+    "baseRule": 5,
+    "changeByUnresolvedRecords": "Unchanged"
+   },
+   "q.g6pd": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.infection": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.noalt": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.not-g6pd": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.not-noalt": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.pregnant": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.t1": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.t2": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.t3early": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.term": {
+    "value": "False",
+    "baseRule": 3
+   }
+  },
+  "findings": {
+   "f.amox": {
+    "value": "True"
+   },
+   "f.avoid-nitro-g6pd": {
+    "value": "False"
+   },
+   "f.avoid-nitro-term": {
+    "value": "False"
+   },
+   "f.avoid-tmp-term": {
+    "value": "False"
+   },
+   "f.ceph": {
+    "value": "True"
+   },
+   "f.fosfo": {
+    "value": "Unknown",
+    "causes": [
+     "Inadmissible"
+    ]
+   },
+   "f.nitro-t1": {
+    "value": "False"
+   },
+   "f.nitro-t2": {
+    "value": "False"
+   },
+   "f.nitro-t2-alt": {
+    "undecided": [
+     "H-NITRO-T2"
+    ]
+   },
+   "f.nitro-t3": {
+    "undecided": [
+     "H-NITRO-T3"
+    ]
+   },
+   "f.tmp-t1": {
+    "value": "False"
+   },
+   "f.tmp-t2": {
+    "undecided": [
+     "H-TMP-T2"
+    ]
+   },
+   "f.tmp-t3": {
+    "undecided": [
+     "H-TMP-T3"
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,59 @@
+ppl 2
+library "trial.rules.requirement" version '0'
+nonclinical
+rationale 'Trial hand case (P0.11). The items have no clinical meaning.'
+
+codesystem "Demo": 'demo-cs'
+
+valueset "Indication codes": 'trial-vs/indication' version '0'
+expansion "Indication codes" covers "Demo" codes { 'indication' from "Demo" }
+evidence "Indication evidence"
+  policy 'explicit-assertion' version '0'
+  records 'demo-model/DemoAssessment' version '0.1'
+  sources 's1', 's2'
+  concept in "Indication codes"
+  corrections 'demo-policy/same-source-amend' version '1'
+  admit episode same, encounter same, kind 'ClinicianDocumented'
+  established when assertion = 'Affirmed'
+  refuted when assertion = 'Denied'
+define "Indication": "Indication evidence".value
+
+valueset "Requirement codes": 'trial-vs/requirement' version '0'
+expansion "Requirement codes" covers "Demo" codes { 'requirement' from "Demo" }
+evidence "Requirement evidence"
+  policy 'explicit-assertion' version '0'
+  records 'demo-model/DemoAssessment' version '0.1'
+  sources 's1', 's2'
+  concept in "Requirement codes"
+  corrections 'demo-policy/same-source-amend' version '1'
+  admit episode same, encounter same, kind 'ClinicianDocumented'
+  established when assertion = 'Affirmed'
+  refuted when assertion = 'Denied'
+define "Requirement": "Requirement evidence".value
+
+valueset "Exclusion codes": 'trial-vs/exclusion' version '0'
+expansion "Exclusion codes" covers "Demo" codes { 'exclusion' from "Demo" }
+evidence "Exclusion evidence"
+  policy 'explicit-assertion' version '0'
+  records 'demo-model/DemoAssessment' version '0.1'
+  sources 's1', 's2'
+  concept in "Exclusion codes"
+  corrections 'demo-policy/same-source-amend' version '1'
+  admit episode same, encounter same, kind 'ClinicianDocumented'
+  established when assertion = 'Affirmed'
+  refuted when assertion = 'Denied'
+define "Exclusion": "Exclusion evidence".value
+
+applicability "In scope": true
+
+citation "none real"
+  file 'trial.txt' sha256 '0000000000000000000000000000000000000000000000000000000000000000' lines 1 to 1
+
+recommendation "Demo advice"
+  action education 'Trial hand case'
+  indicated when "Indication"
+  requires "Requirement"
+  excluded when "Exclusion"
+  safety 'nonclinical-no-safety-checks' version '0'
+  review clinician
+  cites "none real"

@@ -1,0 +1,2241 @@
+{
+ "P01": {
+  "patient": "10 wk, G6PD not deficient, alternatives available, no culture",
+  "evidence": {
+   "q.H-NITRO-T2": {
+    "undecided": [
+     "H-NITRO-T2"
+    ]
+   },
+   "q.H-NITRO-T3": {
+    "undecided": [
+     "H-NITRO-T3"
+    ]
+   },
+   "q.H-TMP-T2": {
+    "undecided": [
+     "H-TMP-T2"
+    ]
+   },
+   "q.H-TMP-T3": {
+    "undecided": [
+     "H-TMP-T3"
+    ]
+   },
+   "q.fosfo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ],
+    "reasons": [
+     {
+      "cause": "Missing",
+      "reason": "NoInDomainRecord",
+      "stage": "S6",
+      "at": "query"
+     }
+    ],
+    "baseRule": 5,
+    "changeByUnresolvedRecords": "Unchanged"
+   },
+   "q.g6pd": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.infection": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.noalt": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.not-g6pd": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.not-noalt": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.pregnant": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.t1": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.t2": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.t3early": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.term": {
+    "value": "False",
+    "baseRule": 3
+   }
+  },
+  "findings": {
+   "f.amox": {
+    "value": "True"
+   },
+   "f.avoid-nitro-g6pd": {
+    "value": "False"
+   },
+   "f.avoid-nitro-term": {
+    "value": "False"
+   },
+   "f.avoid-tmp-term": {
+    "value": "False"
+   },
+   "f.ceph": {
+    "value": "True"
+   },
+   "f.fosfo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ]
+   },
+   "f.nitro-t1": {
+    "value": "False"
+   },
+   "f.nitro-t2": {
+    "value": "False"
+   },
+   "f.nitro-t2-alt": {
+    "undecided": [
+     "H-NITRO-T2"
+    ]
+   },
+   "f.nitro-t3": {
+    "undecided": [
+     "H-NITRO-T3"
+    ]
+   },
+   "f.tmp-t1": {
+    "value": "False"
+   },
+   "f.tmp-t2": {
+    "undecided": [
+     "H-TMP-T2"
+    ]
+   },
+   "f.tmp-t3": {
+    "undecided": [
+     "H-TMP-T3"
+    ]
+   }
+  }
+ },
+ "P02": {
+  "patient": "10 wk, G6PD not deficient, no suitable alternative",
+  "evidence": {
+   "q.H-NITRO-T2": {
+    "undecided": [
+     "H-NITRO-T2"
+    ]
+   },
+   "q.H-NITRO-T3": {
+    "undecided": [
+     "H-NITRO-T3"
+    ]
+   },
+   "q.H-TMP-T2": {
+    "undecided": [
+     "H-TMP-T2"
+    ]
+   },
+   "q.H-TMP-T3": {
+    "undecided": [
+     "H-TMP-T3"
+    ]
+   },
+   "q.fosfo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ],
+    "reasons": [
+     {
+      "cause": "Missing",
+      "reason": "NoInDomainRecord",
+      "stage": "S6",
+      "at": "query"
+     }
+    ],
+    "baseRule": 5,
+    "changeByUnresolvedRecords": "Unchanged"
+   },
+   "q.g6pd": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.infection": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.noalt": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.not-g6pd": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.not-noalt": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.pregnant": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.t1": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.t2": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.t3early": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.term": {
+    "value": "False",
+    "baseRule": 3
+   }
+  },
+  "findings": {
+   "f.amox": {
+    "value": "True"
+   },
+   "f.avoid-nitro-g6pd": {
+    "value": "False"
+   },
+   "f.avoid-nitro-term": {
+    "value": "False"
+   },
+   "f.avoid-tmp-term": {
+    "value": "False"
+   },
+   "f.ceph": {
+    "value": "True"
+   },
+   "f.fosfo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ]
+   },
+   "f.nitro-t1": {
+    "value": "True"
+   },
+   "f.nitro-t2": {
+    "value": "False"
+   },
+   "f.nitro-t2-alt": {
+    "undecided": [
+     "H-NITRO-T2"
+    ]
+   },
+   "f.nitro-t3": {
+    "undecided": [
+     "H-NITRO-T3"
+    ]
+   },
+   "f.tmp-t1": {
+    "value": "True"
+   },
+   "f.tmp-t2": {
+    "undecided": [
+     "H-TMP-T2"
+    ]
+   },
+   "f.tmp-t3": {
+    "undecided": [
+     "H-TMP-T3"
+    ]
+   }
+  }
+ },
+ "P03": {
+  "patient": "20 wk, G6PD not deficient, alternatives available",
+  "evidence": {
+   "q.H-NITRO-T2": {
+    "undecided": [
+     "H-NITRO-T2"
+    ]
+   },
+   "q.H-NITRO-T3": {
+    "undecided": [
+     "H-NITRO-T3"
+    ]
+   },
+   "q.H-TMP-T2": {
+    "undecided": [
+     "H-TMP-T2"
+    ]
+   },
+   "q.H-TMP-T3": {
+    "undecided": [
+     "H-TMP-T3"
+    ]
+   },
+   "q.fosfo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ],
+    "reasons": [
+     {
+      "cause": "Missing",
+      "reason": "NoInDomainRecord",
+      "stage": "S6",
+      "at": "query"
+     }
+    ],
+    "baseRule": 5,
+    "changeByUnresolvedRecords": "Unchanged"
+   },
+   "q.g6pd": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.infection": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.noalt": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.not-g6pd": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.not-noalt": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.pregnant": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.t1": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.t2": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.t3early": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.term": {
+    "value": "False",
+    "baseRule": 3
+   }
+  },
+  "findings": {
+   "f.amox": {
+    "value": "True"
+   },
+   "f.avoid-nitro-g6pd": {
+    "value": "False"
+   },
+   "f.avoid-nitro-term": {
+    "value": "False"
+   },
+   "f.avoid-tmp-term": {
+    "value": "False"
+   },
+   "f.ceph": {
+    "value": "True"
+   },
+   "f.fosfo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ]
+   },
+   "f.nitro-t1": {
+    "value": "False"
+   },
+   "f.nitro-t2": {
+    "value": "False"
+   },
+   "f.nitro-t2-alt": {
+    "undecided": [
+     "H-NITRO-T2"
+    ]
+   },
+   "f.nitro-t3": {
+    "undecided": [
+     "H-NITRO-T3"
+    ]
+   },
+   "f.tmp-t1": {
+    "value": "False"
+   },
+   "f.tmp-t2": {
+    "undecided": [
+     "H-TMP-T2"
+    ]
+   },
+   "f.tmp-t3": {
+    "undecided": [
+     "H-TMP-T3"
+    ]
+   }
+  }
+ },
+ "P04": {
+  "patient": "20 wk, G6PD not deficient, no suitable alternative",
+  "evidence": {
+   "q.H-NITRO-T2": {
+    "undecided": [
+     "H-NITRO-T2"
+    ]
+   },
+   "q.H-NITRO-T3": {
+    "undecided": [
+     "H-NITRO-T3"
+    ]
+   },
+   "q.H-TMP-T2": {
+    "undecided": [
+     "H-TMP-T2"
+    ]
+   },
+   "q.H-TMP-T3": {
+    "undecided": [
+     "H-TMP-T3"
+    ]
+   },
+   "q.fosfo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ],
+    "reasons": [
+     {
+      "cause": "Missing",
+      "reason": "NoInDomainRecord",
+      "stage": "S6",
+      "at": "query"
+     }
+    ],
+    "baseRule": 5,
+    "changeByUnresolvedRecords": "Unchanged"
+   },
+   "q.g6pd": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.infection": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.noalt": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.not-g6pd": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.not-noalt": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.pregnant": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.t1": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.t2": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.t3early": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.term": {
+    "value": "False",
+    "baseRule": 3
+   }
+  },
+  "findings": {
+   "f.amox": {
+    "value": "True"
+   },
+   "f.avoid-nitro-g6pd": {
+    "value": "False"
+   },
+   "f.avoid-nitro-term": {
+    "value": "False"
+   },
+   "f.avoid-tmp-term": {
+    "value": "False"
+   },
+   "f.ceph": {
+    "value": "True"
+   },
+   "f.fosfo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ]
+   },
+   "f.nitro-t1": {
+    "value": "False"
+   },
+   "f.nitro-t2": {
+    "value": "True"
+   },
+   "f.nitro-t2-alt": {
+    "undecided": [
+     "H-NITRO-T2"
+    ]
+   },
+   "f.nitro-t3": {
+    "undecided": [
+     "H-NITRO-T3"
+    ]
+   },
+   "f.tmp-t1": {
+    "value": "False"
+   },
+   "f.tmp-t2": {
+    "undecided": [
+     "H-TMP-T2"
+    ]
+   },
+   "f.tmp-t3": {
+    "undecided": [
+     "H-TMP-T3"
+    ]
+   }
+  }
+ },
+ "P05": {
+  "patient": "32 wk, G6PD not deficient, alternatives available",
+  "evidence": {
+   "q.H-NITRO-T2": {
+    "undecided": [
+     "H-NITRO-T2"
+    ]
+   },
+   "q.H-NITRO-T3": {
+    "undecided": [
+     "H-NITRO-T3"
+    ]
+   },
+   "q.H-TMP-T2": {
+    "undecided": [
+     "H-TMP-T2"
+    ]
+   },
+   "q.H-TMP-T3": {
+    "undecided": [
+     "H-TMP-T3"
+    ]
+   },
+   "q.fosfo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ],
+    "reasons": [
+     {
+      "cause": "Missing",
+      "reason": "NoInDomainRecord",
+      "stage": "S6",
+      "at": "query"
+     }
+    ],
+    "baseRule": 5,
+    "changeByUnresolvedRecords": "Unchanged"
+   },
+   "q.g6pd": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.infection": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.noalt": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.not-g6pd": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.not-noalt": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.pregnant": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.t1": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.t2": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.t3early": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.term": {
+    "value": "False",
+    "baseRule": 3
+   }
+  },
+  "findings": {
+   "f.amox": {
+    "value": "True"
+   },
+   "f.avoid-nitro-g6pd": {
+    "value": "False"
+   },
+   "f.avoid-nitro-term": {
+    "value": "False"
+   },
+   "f.avoid-tmp-term": {
+    "value": "False"
+   },
+   "f.ceph": {
+    "value": "True"
+   },
+   "f.fosfo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ]
+   },
+   "f.nitro-t1": {
+    "value": "False"
+   },
+   "f.nitro-t2": {
+    "value": "False"
+   },
+   "f.nitro-t2-alt": {
+    "undecided": [
+     "H-NITRO-T2"
+    ]
+   },
+   "f.nitro-t3": {
+    "undecided": [
+     "H-NITRO-T3"
+    ]
+   },
+   "f.tmp-t1": {
+    "value": "False"
+   },
+   "f.tmp-t2": {
+    "undecided": [
+     "H-TMP-T2"
+    ]
+   },
+   "f.tmp-t3": {
+    "undecided": [
+     "H-TMP-T3"
+    ]
+   }
+  }
+ },
+ "P06": {
+  "patient": "37 wk 6 d (boundary), G6PD not deficient",
+  "evidence": {
+   "q.H-NITRO-T2": {
+    "undecided": [
+     "H-NITRO-T2"
+    ]
+   },
+   "q.H-NITRO-T3": {
+    "undecided": [
+     "H-NITRO-T3"
+    ]
+   },
+   "q.H-TMP-T2": {
+    "undecided": [
+     "H-TMP-T2"
+    ]
+   },
+   "q.H-TMP-T3": {
+    "undecided": [
+     "H-TMP-T3"
+    ]
+   },
+   "q.fosfo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ],
+    "reasons": [
+     {
+      "cause": "Missing",
+      "reason": "NoInDomainRecord",
+      "stage": "S6",
+      "at": "query"
+     }
+    ],
+    "baseRule": 5,
+    "changeByUnresolvedRecords": "Unchanged"
+   },
+   "q.g6pd": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.infection": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.noalt": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.not-g6pd": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.not-noalt": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.pregnant": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.t1": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.t2": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.t3early": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.term": {
+    "value": "False",
+    "baseRule": 3
+   }
+  },
+  "findings": {
+   "f.amox": {
+    "value": "True"
+   },
+   "f.avoid-nitro-g6pd": {
+    "value": "False"
+   },
+   "f.avoid-nitro-term": {
+    "value": "False"
+   },
+   "f.avoid-tmp-term": {
+    "value": "False"
+   },
+   "f.ceph": {
+    "value": "True"
+   },
+   "f.fosfo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ]
+   },
+   "f.nitro-t1": {
+    "value": "False"
+   },
+   "f.nitro-t2": {
+    "value": "False"
+   },
+   "f.nitro-t2-alt": {
+    "undecided": [
+     "H-NITRO-T2"
+    ]
+   },
+   "f.nitro-t3": {
+    "undecided": [
+     "H-NITRO-T3"
+    ]
+   },
+   "f.tmp-t1": {
+    "value": "False"
+   },
+   "f.tmp-t2": {
+    "undecided": [
+     "H-TMP-T2"
+    ]
+   },
+   "f.tmp-t3": {
+    "undecided": [
+     "H-TMP-T3"
+    ]
+   }
+  }
+ },
+ "P07": {
+  "patient": "38 wk 0 d (boundary), G6PD not deficient",
+  "evidence": {
+   "q.H-NITRO-T2": {
+    "undecided": [
+     "H-NITRO-T2"
+    ]
+   },
+   "q.H-NITRO-T3": {
+    "undecided": [
+     "H-NITRO-T3"
+    ]
+   },
+   "q.H-TMP-T2": {
+    "undecided": [
+     "H-TMP-T2"
+    ]
+   },
+   "q.H-TMP-T3": {
+    "undecided": [
+     "H-TMP-T3"
+    ]
+   },
+   "q.fosfo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ],
+    "reasons": [
+     {
+      "cause": "Missing",
+      "reason": "NoInDomainRecord",
+      "stage": "S6",
+      "at": "query"
+     }
+    ],
+    "baseRule": 5,
+    "changeByUnresolvedRecords": "Unchanged"
+   },
+   "q.g6pd": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.infection": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.noalt": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.not-g6pd": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.not-noalt": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.pregnant": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.t1": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.t2": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.t3early": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.term": {
+    "value": "True",
+    "baseRule": 2
+   }
+  },
+  "findings": {
+   "f.amox": {
+    "value": "True"
+   },
+   "f.avoid-nitro-g6pd": {
+    "value": "False"
+   },
+   "f.avoid-nitro-term": {
+    "value": "True"
+   },
+   "f.avoid-tmp-term": {
+    "value": "True"
+   },
+   "f.ceph": {
+    "value": "True"
+   },
+   "f.fosfo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ]
+   },
+   "f.nitro-t1": {
+    "value": "False"
+   },
+   "f.nitro-t2": {
+    "value": "False"
+   },
+   "f.nitro-t2-alt": {
+    "undecided": [
+     "H-NITRO-T2"
+    ]
+   },
+   "f.nitro-t3": {
+    "undecided": [
+     "H-NITRO-T3"
+    ]
+   },
+   "f.tmp-t1": {
+    "value": "False"
+   },
+   "f.tmp-t2": {
+    "undecided": [
+     "H-TMP-T2"
+    ]
+   },
+   "f.tmp-t3": {
+    "undecided": [
+     "H-TMP-T3"
+    ]
+   }
+  }
+ },
+ "P08": {
+  "patient": "39 wk, G6PD not deficient, no suitable alternative",
+  "evidence": {
+   "q.H-NITRO-T2": {
+    "undecided": [
+     "H-NITRO-T2"
+    ]
+   },
+   "q.H-NITRO-T3": {
+    "undecided": [
+     "H-NITRO-T3"
+    ]
+   },
+   "q.H-TMP-T2": {
+    "undecided": [
+     "H-TMP-T2"
+    ]
+   },
+   "q.H-TMP-T3": {
+    "undecided": [
+     "H-TMP-T3"
+    ]
+   },
+   "q.fosfo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ],
+    "reasons": [
+     {
+      "cause": "Missing",
+      "reason": "NoInDomainRecord",
+      "stage": "S6",
+      "at": "query"
+     }
+    ],
+    "baseRule": 5,
+    "changeByUnresolvedRecords": "Unchanged"
+   },
+   "q.g6pd": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.infection": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.noalt": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.not-g6pd": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.not-noalt": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.pregnant": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.t1": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.t2": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.t3early": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.term": {
+    "value": "True",
+    "baseRule": 2
+   }
+  },
+  "findings": {
+   "f.amox": {
+    "value": "True"
+   },
+   "f.avoid-nitro-g6pd": {
+    "value": "False"
+   },
+   "f.avoid-nitro-term": {
+    "value": "True"
+   },
+   "f.avoid-tmp-term": {
+    "value": "True"
+   },
+   "f.ceph": {
+    "value": "True"
+   },
+   "f.fosfo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ]
+   },
+   "f.nitro-t1": {
+    "value": "False"
+   },
+   "f.nitro-t2": {
+    "value": "False"
+   },
+   "f.nitro-t2-alt": {
+    "undecided": [
+     "H-NITRO-T2"
+    ]
+   },
+   "f.nitro-t3": {
+    "undecided": [
+     "H-NITRO-T3"
+    ]
+   },
+   "f.tmp-t1": {
+    "value": "False"
+   },
+   "f.tmp-t2": {
+    "undecided": [
+     "H-TMP-T2"
+    ]
+   },
+   "f.tmp-t3": {
+    "undecided": [
+     "H-TMP-T3"
+    ]
+   }
+  }
+ },
+ "P09": {
+  "patient": "10 wk, G6PD deficient, no suitable alternative",
+  "evidence": {
+   "q.H-NITRO-T2": {
+    "undecided": [
+     "H-NITRO-T2"
+    ]
+   },
+   "q.H-NITRO-T3": {
+    "undecided": [
+     "H-NITRO-T3"
+    ]
+   },
+   "q.H-TMP-T2": {
+    "undecided": [
+     "H-TMP-T2"
+    ]
+   },
+   "q.H-TMP-T3": {
+    "undecided": [
+     "H-TMP-T3"
+    ]
+   },
+   "q.fosfo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ],
+    "reasons": [
+     {
+      "cause": "Missing",
+      "reason": "NoInDomainRecord",
+      "stage": "S6",
+      "at": "query"
+     }
+    ],
+    "baseRule": 5,
+    "changeByUnresolvedRecords": "Unchanged"
+   },
+   "q.g6pd": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.infection": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.noalt": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.not-g6pd": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.not-noalt": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.pregnant": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.t1": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.t2": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.t3early": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.term": {
+    "value": "False",
+    "baseRule": 3
+   }
+  },
+  "findings": {
+   "f.amox": {
+    "value": "True"
+   },
+   "f.avoid-nitro-g6pd": {
+    "value": "True"
+   },
+   "f.avoid-nitro-term": {
+    "value": "False"
+   },
+   "f.avoid-tmp-term": {
+    "value": "False"
+   },
+   "f.ceph": {
+    "value": "True"
+   },
+   "f.fosfo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ]
+   },
+   "f.nitro-t1": {
+    "value": "False"
+   },
+   "f.nitro-t2": {
+    "value": "False"
+   },
+   "f.nitro-t2-alt": {
+    "undecided": [
+     "H-NITRO-T2"
+    ]
+   },
+   "f.nitro-t3": {
+    "undecided": [
+     "H-NITRO-T3"
+    ]
+   },
+   "f.tmp-t1": {
+    "value": "True"
+   },
+   "f.tmp-t2": {
+    "undecided": [
+     "H-TMP-T2"
+    ]
+   },
+   "f.tmp-t3": {
+    "undecided": [
+     "H-TMP-T3"
+    ]
+   }
+  }
+ },
+ "P10": {
+  "patient": "10 wk, G6PD unknown, no suitable alternative",
+  "evidence": {
+   "q.H-NITRO-T2": {
+    "undecided": [
+     "H-NITRO-T2"
+    ]
+   },
+   "q.H-NITRO-T3": {
+    "undecided": [
+     "H-NITRO-T3"
+    ]
+   },
+   "q.H-TMP-T2": {
+    "undecided": [
+     "H-TMP-T2"
+    ]
+   },
+   "q.H-TMP-T3": {
+    "undecided": [
+     "H-TMP-T3"
+    ]
+   },
+   "q.fosfo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ],
+    "reasons": [
+     {
+      "cause": "Missing",
+      "reason": "NoInDomainRecord",
+      "stage": "S6",
+      "at": "query"
+     }
+    ],
+    "baseRule": 5,
+    "changeByUnresolvedRecords": "Unchanged"
+   },
+   "q.g6pd": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ],
+    "reasons": [
+     {
+      "cause": "Missing",
+      "reason": "NoInDomainRecord",
+      "stage": "S6",
+      "at": "query"
+     }
+    ],
+    "baseRule": 5,
+    "changeByUnresolvedRecords": "Unchanged"
+   },
+   "q.infection": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.noalt": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.not-g6pd": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ],
+    "reasons": [
+     {
+      "cause": "Missing",
+      "reason": "NoInDomainRecord",
+      "stage": "S6",
+      "at": "query"
+     }
+    ],
+    "baseRule": 5,
+    "changeByUnresolvedRecords": "Unchanged"
+   },
+   "q.not-noalt": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.pregnant": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.t1": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.t2": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.t3early": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.term": {
+    "value": "False",
+    "baseRule": 3
+   }
+  },
+  "findings": {
+   "f.amox": {
+    "value": "True"
+   },
+   "f.avoid-nitro-g6pd": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ]
+   },
+   "f.avoid-nitro-term": {
+    "value": "False"
+   },
+   "f.avoid-tmp-term": {
+    "value": "False"
+   },
+   "f.ceph": {
+    "value": "True"
+   },
+   "f.fosfo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ]
+   },
+   "f.nitro-t1": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ]
+   },
+   "f.nitro-t2": {
+    "value": "False"
+   },
+   "f.nitro-t2-alt": {
+    "undecided": [
+     "H-NITRO-T2"
+    ]
+   },
+   "f.nitro-t3": {
+    "undecided": [
+     "H-NITRO-T3"
+    ]
+   },
+   "f.tmp-t1": {
+    "value": "True"
+   },
+   "f.tmp-t2": {
+    "undecided": [
+     "H-TMP-T2"
+    ]
+   },
+   "f.tmp-t3": {
+    "undecided": [
+     "H-TMP-T3"
+    ]
+   }
+  }
+ },
+ "P11": {
+  "patient": "10 wk, G6PD records conflict, no suitable alternative",
+  "evidence": {
+   "q.H-NITRO-T2": {
+    "undecided": [
+     "H-NITRO-T2"
+    ]
+   },
+   "q.H-NITRO-T3": {
+    "undecided": [
+     "H-NITRO-T3"
+    ]
+   },
+   "q.H-TMP-T2": {
+    "undecided": [
+     "H-TMP-T2"
+    ]
+   },
+   "q.H-TMP-T3": {
+    "undecided": [
+     "H-TMP-T3"
+    ]
+   },
+   "q.fosfo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ],
+    "reasons": [
+     {
+      "cause": "Missing",
+      "reason": "NoInDomainRecord",
+      "stage": "S6",
+      "at": "query"
+     }
+    ],
+    "baseRule": 5,
+    "changeByUnresolvedRecords": "Unchanged"
+   },
+   "q.g6pd": {
+    "value": "Unknown",
+    "causes": [
+     "Conflicting"
+    ],
+    "reasons": [
+     {
+      "cause": "Conflicting",
+      "reason": "AssertionConflict",
+      "stage": "S6",
+      "at": "query"
+     }
+    ],
+    "baseRule": 1,
+    "changeByUnresolvedRecords": "Unchanged"
+   },
+   "q.infection": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.noalt": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.not-g6pd": {
+    "value": "Unknown",
+    "causes": [
+     "Conflicting"
+    ],
+    "reasons": [
+     {
+      "cause": "Conflicting",
+      "reason": "AssertionConflict",
+      "stage": "S6",
+      "at": "query"
+     }
+    ],
+    "baseRule": 1,
+    "changeByUnresolvedRecords": "Unchanged"
+   },
+   "q.not-noalt": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.pregnant": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.t1": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.t2": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.t3early": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.term": {
+    "value": "False",
+    "baseRule": 3
+   }
+  },
+  "findings": {
+   "f.amox": {
+    "value": "True"
+   },
+   "f.avoid-nitro-g6pd": {
+    "value": "Unknown",
+    "causes": [
+     "Conflicting"
+    ]
+   },
+   "f.avoid-nitro-term": {
+    "value": "False"
+   },
+   "f.avoid-tmp-term": {
+    "value": "False"
+   },
+   "f.ceph": {
+    "value": "True"
+   },
+   "f.fosfo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ]
+   },
+   "f.nitro-t1": {
+    "value": "Unknown",
+    "causes": [
+     "Conflicting"
+    ]
+   },
+   "f.nitro-t2": {
+    "value": "False"
+   },
+   "f.nitro-t2-alt": {
+    "undecided": [
+     "H-NITRO-T2"
+    ]
+   },
+   "f.nitro-t3": {
+    "undecided": [
+     "H-NITRO-T3"
+    ]
+   },
+   "f.tmp-t1": {
+    "value": "True"
+   },
+   "f.tmp-t2": {
+    "undecided": [
+     "H-TMP-T2"
+    ]
+   },
+   "f.tmp-t3": {
+    "undecided": [
+     "H-TMP-T3"
+    ]
+   }
+  }
+ },
+ "P12": {
+  "patient": "gestational age records conflict (37 wk 0 d and 38 wk 4 d, same day), G6PD not deficient",
+  "evidence": {
+   "q.H-NITRO-T2": {
+    "undecided": [
+     "H-NITRO-T2"
+    ]
+   },
+   "q.H-NITRO-T3": {
+    "undecided": [
+     "H-NITRO-T3"
+    ]
+   },
+   "q.H-TMP-T2": {
+    "undecided": [
+     "H-TMP-T2"
+    ]
+   },
+   "q.H-TMP-T3": {
+    "undecided": [
+     "H-TMP-T3"
+    ]
+   },
+   "q.fosfo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ],
+    "reasons": [
+     {
+      "cause": "Missing",
+      "reason": "NoInDomainRecord",
+      "stage": "S6",
+      "at": "query"
+     }
+    ],
+    "baseRule": 5,
+    "changeByUnresolvedRecords": "Unchanged"
+   },
+   "q.g6pd": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.infection": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.noalt": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.not-g6pd": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.not-noalt": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.pregnant": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.t1": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.t2": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.t3early": {
+    "value": "Unknown",
+    "causes": [
+     "Conflicting"
+    ],
+    "reasons": [
+     {
+      "cause": "Conflicting",
+      "reason": "AssertionConflict",
+      "stage": "S6",
+      "at": "query"
+     }
+    ],
+    "baseRule": 1,
+    "changeByUnresolvedRecords": "Unchanged"
+   },
+   "q.term": {
+    "value": "Unknown",
+    "causes": [
+     "Conflicting"
+    ],
+    "reasons": [
+     {
+      "cause": "Conflicting",
+      "reason": "AssertionConflict",
+      "stage": "S6",
+      "at": "query"
+     }
+    ],
+    "baseRule": 1,
+    "changeByUnresolvedRecords": "Unchanged"
+   }
+  },
+  "findings": {
+   "f.amox": {
+    "value": "True"
+   },
+   "f.avoid-nitro-g6pd": {
+    "value": "False"
+   },
+   "f.avoid-nitro-term": {
+    "value": "Unknown",
+    "causes": [
+     "Conflicting"
+    ]
+   },
+   "f.avoid-tmp-term": {
+    "value": "Unknown",
+    "causes": [
+     "Conflicting"
+    ]
+   },
+   "f.ceph": {
+    "value": "True"
+   },
+   "f.fosfo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ]
+   },
+   "f.nitro-t1": {
+    "value": "False"
+   },
+   "f.nitro-t2": {
+    "value": "False"
+   },
+   "f.nitro-t2-alt": {
+    "undecided": [
+     "H-NITRO-T2"
+    ]
+   },
+   "f.nitro-t3": {
+    "undecided": [
+     "H-NITRO-T3"
+    ]
+   },
+   "f.tmp-t1": {
+    "value": "False"
+   },
+   "f.tmp-t2": {
+    "undecided": [
+     "H-TMP-T2"
+    ]
+   },
+   "f.tmp-t3": {
+    "undecided": [
+     "H-TMP-T3"
+    ]
+   }
+  }
+ },
+ "P13": {
+  "patient": "20 wk, culture shows fosfomycin sensitivity",
+  "evidence": {
+   "q.H-NITRO-T2": {
+    "undecided": [
+     "H-NITRO-T2"
+    ]
+   },
+   "q.H-NITRO-T3": {
+    "undecided": [
+     "H-NITRO-T3"
+    ]
+   },
+   "q.H-TMP-T2": {
+    "undecided": [
+     "H-TMP-T2"
+    ]
+   },
+   "q.H-TMP-T3": {
+    "undecided": [
+     "H-TMP-T3"
+    ]
+   },
+   "q.fosfo": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.g6pd": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.infection": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.noalt": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.not-g6pd": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.not-noalt": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.pregnant": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.t1": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.t2": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.t3early": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.term": {
+    "value": "False",
+    "baseRule": 3
+   }
+  },
+  "findings": {
+   "f.amox": {
+    "value": "True"
+   },
+   "f.avoid-nitro-g6pd": {
+    "value": "False"
+   },
+   "f.avoid-nitro-term": {
+    "value": "False"
+   },
+   "f.avoid-tmp-term": {
+    "value": "False"
+   },
+   "f.ceph": {
+    "value": "True"
+   },
+   "f.fosfo": {
+    "value": "True"
+   },
+   "f.nitro-t1": {
+    "value": "False"
+   },
+   "f.nitro-t2": {
+    "value": "False"
+   },
+   "f.nitro-t2-alt": {
+    "undecided": [
+     "H-NITRO-T2"
+    ]
+   },
+   "f.nitro-t3": {
+    "undecided": [
+     "H-NITRO-T3"
+    ]
+   },
+   "f.tmp-t1": {
+    "value": "False"
+   },
+   "f.tmp-t2": {
+    "undecided": [
+     "H-TMP-T2"
+    ]
+   },
+   "f.tmp-t3": {
+    "undecided": [
+     "H-TMP-T3"
+    ]
+   }
+  }
+ },
+ "P14": {
+  "patient": "20 wk, culture shows fosfomycin resistance",
+  "evidence": {
+   "q.H-NITRO-T2": {
+    "undecided": [
+     "H-NITRO-T2"
+    ]
+   },
+   "q.H-NITRO-T3": {
+    "undecided": [
+     "H-NITRO-T3"
+    ]
+   },
+   "q.H-TMP-T2": {
+    "undecided": [
+     "H-TMP-T2"
+    ]
+   },
+   "q.H-TMP-T3": {
+    "undecided": [
+     "H-TMP-T3"
+    ]
+   },
+   "q.fosfo": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.g6pd": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.infection": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.noalt": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.not-g6pd": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.not-noalt": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.pregnant": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.t1": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.t2": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.t3early": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.term": {
+    "value": "False",
+    "baseRule": 3
+   }
+  },
+  "findings": {
+   "f.amox": {
+    "value": "True"
+   },
+   "f.avoid-nitro-g6pd": {
+    "value": "False"
+   },
+   "f.avoid-nitro-term": {
+    "value": "False"
+   },
+   "f.avoid-tmp-term": {
+    "value": "False"
+   },
+   "f.ceph": {
+    "value": "True"
+   },
+   "f.fosfo": {
+    "value": "False"
+   },
+   "f.nitro-t1": {
+    "value": "False"
+   },
+   "f.nitro-t2": {
+    "value": "False"
+   },
+   "f.nitro-t2-alt": {
+    "undecided": [
+     "H-NITRO-T2"
+    ]
+   },
+   "f.nitro-t3": {
+    "undecided": [
+     "H-NITRO-T3"
+    ]
+   },
+   "f.tmp-t1": {
+    "value": "False"
+   },
+   "f.tmp-t2": {
+    "undecided": [
+     "H-TMP-T2"
+    ]
+   },
+   "f.tmp-t3": {
+    "undecided": [
+     "H-TMP-T3"
+    ]
+   }
+  }
+ },
+ "P15": {
+  "patient": "gestational age unknown, G6PD not deficient, alternatives available",
+  "evidence": {
+   "q.H-NITRO-T2": {
+    "undecided": [
+     "H-NITRO-T2"
+    ]
+   },
+   "q.H-NITRO-T3": {
+    "undecided": [
+     "H-NITRO-T3"
+    ]
+   },
+   "q.H-TMP-T2": {
+    "undecided": [
+     "H-TMP-T2"
+    ]
+   },
+   "q.H-TMP-T3": {
+    "undecided": [
+     "H-TMP-T3"
+    ]
+   },
+   "q.fosfo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ],
+    "reasons": [
+     {
+      "cause": "Missing",
+      "reason": "NoInDomainRecord",
+      "stage": "S6",
+      "at": "query"
+     }
+    ],
+    "baseRule": 5,
+    "changeByUnresolvedRecords": "Unchanged"
+   },
+   "q.g6pd": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.infection": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.noalt": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.not-g6pd": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.not-noalt": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.pregnant": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.t1": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ],
+    "reasons": [
+     {
+      "cause": "Missing",
+      "reason": "NoInDomainRecord",
+      "stage": "S6",
+      "at": "query"
+     }
+    ],
+    "baseRule": 5,
+    "changeByUnresolvedRecords": "Unchanged"
+   },
+   "q.t2": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ],
+    "reasons": [
+     {
+      "cause": "Missing",
+      "reason": "NoInDomainRecord",
+      "stage": "S6",
+      "at": "query"
+     }
+    ],
+    "baseRule": 5,
+    "changeByUnresolvedRecords": "Unchanged"
+   },
+   "q.t3early": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ],
+    "reasons": [
+     {
+      "cause": "Missing",
+      "reason": "NoInDomainRecord",
+      "stage": "S6",
+      "at": "query"
+     }
+    ],
+    "baseRule": 5,
+    "changeByUnresolvedRecords": "Unchanged"
+   },
+   "q.term": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ],
+    "reasons": [
+     {
+      "cause": "Missing",
+      "reason": "NoInDomainRecord",
+      "stage": "S6",
+      "at": "query"
+     }
+    ],
+    "baseRule": 5,
+    "changeByUnresolvedRecords": "Unchanged"
+   }
+  },
+  "findings": {
+   "f.amox": {
+    "value": "True"
+   },
+   "f.avoid-nitro-g6pd": {
+    "value": "False"
+   },
+   "f.avoid-nitro-term": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ]
+   },
+   "f.avoid-tmp-term": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ]
+   },
+   "f.ceph": {
+    "value": "True"
+   },
+   "f.fosfo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ]
+   },
+   "f.nitro-t1": {
+    "value": "False"
+   },
+   "f.nitro-t2": {
+    "value": "False"
+   },
+   "f.nitro-t2-alt": {
+    "undecided": [
+     "H-NITRO-T2"
+    ]
+   },
+   "f.nitro-t3": {
+    "undecided": [
+     "H-NITRO-T3"
+    ]
+   },
+   "f.tmp-t1": {
+    "value": "False"
+   },
+   "f.tmp-t2": {
+    "undecided": [
+     "H-TMP-T2"
+    ]
+   },
+   "f.tmp-t3": {
+    "undecided": [
+     "H-TMP-T3"
+    ]
+   }
+  }
+ },
+ "P16": {
+  "patient": "20 wk, no bacteriuria and no cystitis",
+  "evidence": {
+   "q.H-NITRO-T2": {
+    "undecided": [
+     "H-NITRO-T2"
+    ]
+   },
+   "q.H-NITRO-T3": {
+    "undecided": [
+     "H-NITRO-T3"
+    ]
+   },
+   "q.H-TMP-T2": {
+    "undecided": [
+     "H-TMP-T2"
+    ]
+   },
+   "q.H-TMP-T3": {
+    "undecided": [
+     "H-TMP-T3"
+    ]
+   },
+   "q.fosfo": {
+    "value": "Unknown",
+    "causes": [
+     "Missing"
+    ],
+    "reasons": [
+     {
+      "cause": "Missing",
+      "reason": "NoInDomainRecord",
+      "stage": "S6",
+      "at": "query"
+     }
+    ],
+    "baseRule": 5,
+    "changeByUnresolvedRecords": "Unchanged"
+   },
+   "q.g6pd": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.infection": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.noalt": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.not-g6pd": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.not-noalt": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.pregnant": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.t1": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.t2": {
+    "value": "True",
+    "baseRule": 2
+   },
+   "q.t3early": {
+    "value": "False",
+    "baseRule": 3
+   },
+   "q.term": {
+    "value": "False",
+    "baseRule": 3
+   }
+  },
+  "findings": {
+   "f.amox": {
+    "value": "False"
+   },
+   "f.avoid-nitro-g6pd": {
+    "value": "False"
+   },
+   "f.avoid-nitro-term": {
+    "value": "False"
+   },
+   "f.avoid-tmp-term": {
+    "value": "False"
+   },
+   "f.ceph": {
+    "value": "False"
+   },
+   "f.fosfo": {
+    "value": "False"
+   },
+   "f.nitro-t1": {
+    "value": "False"
+   },
+   "f.nitro-t2": {
+    "value": "False"
+   },
+   "f.nitro-t2-alt": {
+    "undecided": [
+     "H-NITRO-T2"
+    ]
+   },
+   "f.nitro-t3": {
+    "undecided": [
+     "H-NITRO-T3"
+    ]
+   },
+   "f.tmp-t1": {
+    "value": "False"
+   },
+   "f.tmp-t2": {
+    "undecided": [
+     "H-TMP-T2"
+    ]
+   },
+   "f.tmp-t3": {
+    "undecided": [
+     "H-TMP-T3"
+    ]
+   }
+  }
+ }
+}
