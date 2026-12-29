@@ -87,10 +87,10 @@ This measures the language, the compiler, the translation agent and the testing 
 
 - **R-REC-1** The engine accepts only typed values: record, retraction, coverage statement, failure, rejected item and context.
 - **R-REC-2** Every record field is one of `Present(value)`, `Absent` or `Malformed(kind, text)`. Bad data must still reach the engine, because it has to produce Unknown(Invalid) or Unknown(Missing), never "yes" or "no".
-  - `kind` is a closed list: `null`, `number`, `boolean`, `text` (text where another kind was expected), or `structure`.
+  - `kind` is a closed list: `null`, `number`, `boolean`, `text` (text that is not allowed there: text where another kind was expected, or a value outside the closed list of choices that the record model gives the field), or `structure`. The list is the record model's, not the evidence rule's: `'Indeterminate'` is an allowed choice even where a rule neither establishes nor refutes on it.
   - A number's `text` is its exact decimal value in one normal form, so 1, 1.0 and 1E0 are the same, and 0 and -0.0 are the same. This keeps today's rules (fixtures CAN-08 to CAN-10). Absent, `null` and a bad string stay three different things (CAN-04).
-- **R-REC-3** An unrecognized field of a **record** is kept as `Unrecognized(name, text)` and reported (R-FIX-3), but is **not** part of the record's identity, as today (CAN-05). Two copies that differ only there are one record. Coverage, failure, rejected-item and retraction-gap statements keep today's rule: same ID with any different content stays separate.
-- **R-REC-5** One builder is the only way to make a record. The caller must state every known field as present, absent or malformed, so nothing is left out by accident. A service that cannot convert a record must pass a rejected item instead of dropping it, which keeps the result unknown.
+- **R-REC-3** An unrecognized field of a **record** is kept as `Unrecognized(name, text)` and reported (R-FIX-3), but is **not** part of the record's identity, as today (CAN-05). Two copies that differ only there are one record. Its `text` uses the normal forms of R-REC-2. No kind is kept, because the field is only reported. Coverage, failure, rejected-item and retraction-gap statements keep today's rule: same ID with any different content stays separate.
+- **R-REC-5** One builder is the only way to make a record. The caller must state every known field as present, absent or malformed, so nothing is left out by accident. A service that cannot convert a record must pass a rejected item instead of dropping it, which keeps the result unknown. A record needs a readable source, local ID and revision. If any is missing or malformed, no record can be built; the service passes a rejected item, and a case writes a `rejected` statement.
 - **R-REC-4** These types replace `JsonValue`. No type meaning "any value" may take its place.
 
 ### 4.3 Identity
@@ -100,7 +100,7 @@ This measures the language, the compiler, the translation agent and the testing 
 - **R-ID-3** Text must be valid Unicode. Lone surrogates are rejected, as today.
 - **R-ID-4** Every digest scheme gets a new name (`…/1`). Old and new digests are never compared. No stored PPL data needs migrating, because no service uses the library.
 - **R-ID-5** Two contracts that share an identity today must share one afterwards, and two that differ must still differ.
-- **R-ID-6** Spacing, comments and declaration order never affect a contract identity.
+- **R-ID-6** Spacing, comments and declaration order never affect a contract identity. Nor does `rationale` text, on the library or any declaration. If the identity table (T9) shows that an identity includes a `rationale` today, R-ID-5 wins and the exception is listed here.
 
 ### 4.4 Case files
 
@@ -117,14 +117,21 @@ case "Alarm status conflicts"
   expect recommendation "Smaller meals" Unresolved
 ```
 
-The example is shortened; real records name every field they supply.
+The example is shortened; real records name every field they supply, and a real case also states its failures, retractions and rejected items (R-CASE-10).
 
-- **R-CASE-1** An omitted field is `Absent`. `malformed '…'` writes a bad value on purpose. Nothing is defaulted.
+- **R-CASE-1** An omitted field is `Absent`. A bad value is written on purpose, with its kind: `malformed null`, `malformed number '1.0'`, `malformed boolean 'true'`, `malformed text 'Maybe'`, `malformed structure '…'`. A value that is not allowed in its field and is written without `malformed` is an error, and so is `malformed` on a value that is allowed. Nothing is defaulted.
 - **R-CASE-2** A repeated field or clause is an error.
 - **R-CASE-3** A case that expects a rule the program does not have is an error, not a pass.
 - **R-CASE-4** Results the case does not mention are listed as "not checked".
 - **R-CASE-5** Context, coverage, retraction, failure, rejected-item and assessment statements must be able to express every existing scenario.
 - **R-CASE-6** Case files check final results. Tests of internal evidence steps, which most of the 181 conformance fixtures are, become typed TypeScript data next to the tests. Convert them with a one-time script and check the counts match. Fixtures that pin JSON bytes are replaced by identity tests (T9), and each replacement is listed.
+- **R-CASE-7** Inside `Tuple { … }` a field name may be any word, including a PPL or CQL keyword. R-LANG-12 does not apply to field names.
+- **R-CASE-8** The `program` line must name the library and version of the program the case runs against. A mismatch is an error, not a pass.
+- **R-CASE-9** A field the record model does not have is written on purpose: `name: unrecognized '…'`. Without `unrecognized`, an unknown field name is an error.
+- **R-CASE-10** A case states its failures, retractions and rejected items, or writes `failures none`, `retractions none` and `rejected none`. Leaving one out is an error.
+- **R-CASE-12** R-LANG-7 and R-LANG-13 apply to case files exactly as to programs: the same size and nesting limits, the same rejected characters and the same escape rules.
+
+The number R-CASE-11 is kept free for the open question of whether one file may hold both patients and expected results (section 14).
 
 ### 4.5 Edges
 
@@ -204,18 +211,20 @@ recommendation "Smaller meals"
 | One definition per name, dependencies, evaluation order, explanations | Datalog's ideas |
 | `ppl`, `nonclinical`, `expansion`, `citation`, `evidence`, `applicability`, `undecided`, `finding`, `recommendation`, `case` | Prism |
 
-- **R-LANG-1** Every Prism statement starts with a word CQL does not use to start a statement, so a reader can tell the two apart.
+- **R-LANG-1** Every Prism statement starts with a word CQL does not use to start a statement, so a reader can tell the two apart. A clause inside a Prism statement may reuse a CQL word. `concept` at the start of a statement is CQL's concept definition and is rejected by R-CQL-2.
 - **R-LANG-2** A PPL file is not a CQL file, and no CQL conformance is claimed. Each `define` expression that contains no `undecided` item must be valid CQL.
 - **R-LANG-3** The author does not write an approval state. Every source file is a draft; approval is recorded outside it. This removes today's `package.state` field, which accepts any text, such as "Drfat".
 - **R-LANG-4** Each clause appears at most once, and a repeat is an error naming both lines. Every clause is required unless this specification calls it optional. `none` says "deliberately empty".
-- **R-LANG-5** Optional clauses are `nonclinical`, `ask`, `cites`, `quote`, and a free-text `rationale` on the library or any declaration. `quote line N '…'` may repeat, once for each line.
+- **R-LANG-5** This is the full list of optional clauses: `nonclinical`; a `rationale` on the library or any declaration; `cites`; `quote`; `ask`; `version` on `codesystem` and `valueset`; `heading` and `urgency` on a finding. `quote line N '…'` may repeat, once for each line. `settles` is not optional: under policy version `'0'` it is an error, and under version `'1'` every `ask` must have it. Every other clause is required, including `version` on `library`.
 - **R-LANG-6** `admit encounter any` writes today's episode-only rule.
 - **R-LANG-8** Applicability has a name. Recommendations are bound to it automatically, as today. Findings are not, so they must name it in their condition, as today.
-- **R-LANG-9** Conversion removes only these JSON fields: `package.state` (R-LANG-3), `sourceStatus` (its text moves to the library's `rationale`), an action's own citations where they equal the recommendation's, and fields with one fixed value (`subject`, `output`, `answerType`). Any other field that has no text form is a defect in this specification and must be raised, not dropped.
+- **R-LANG-9** Conversion removes only these JSON fields: `package.state` (R-LANG-3), `sourceStatus` (its text moves to the library's `rationale`), an action's own citations where they equal the recommendation's, and fields with one fixed value (`subject`, `output`, `answerType`, `ppl.capabilityProfileVersion`, and `contract.obligations`, which is always the one `disjoint` pair). `ppl.languageVersion` becomes the `ppl` line. `nonclinical: false` becomes leaving the word out. A one-item `all` becomes the item itself (T1). Conversion adds one thing JSON lacks: the library `version`. A converted program gets `'0'` unless its history gives a better one. The library version is not part of a contract identity (R-ID-5). A recommendation has one citation list. A JSON program whose action cites something else cannot be converted and is reported; none exists today. Any other field that has no text form is a defect in this specification and must be raised, not dropped.
 - **R-LANG-10** Evidence is read with `.value` only inside a `define`, as today. Elsewhere, name the `define`. The error message says so.
-- **R-LANG-11** Order is free after the `ppl` and `library` lines, both for declarations and for clauses inside one. Commas separate items in a list. `none` writes an empty list, including `kind none`. `rationale` may follow any declaration, and `cites` any except a citation. `version` is optional on `codesystem` and `valueset`, as in CQL.
-- **R-LANG-12** CQL keywords, such as `implies` and `context`, cannot be unquoted names. PPL's own words cannot either. Quoted names are free.
-- **R-LANG-13** An escape that produces invalid Unicode is an error at the escape. This is stricter than today's compiler, which accepts such IDs. No existing program uses one.
+- **R-LANG-11** Order is free after the `ppl` and `library` lines, both for declarations and for clauses inside one. Commas separate items in a list. `none` writes an empty list, including `kind none`. `rationale` may follow any declaration, and `cites` any except a citation. `version` is optional on `codesystem` and `valueset`, as in CQL. `nonclinical` and the library's `rationale` come directly after the `library` line, in that order, before any declaration. Any other `rationale` or `cites` belongs to the declaration it directly follows. An expansion with no codes is written `codes none`. `codes { }` is an error that suggests it. Until a later specification says how a code system version takes part in matching, `codesystem … version` parses and is then rejected with "not available yet", whether or not anything uses that code system. An ID written with a separate `version` must not contain `@`. With no version, the ID is used as written.
+- **R-LANG-12** CQL keywords, such as `implies` and `context`, cannot be unquoted names. The CQL keywords are those of the pinned grammar (6.4), and no other list. PPL's own words cannot either. Quoted names are free.
+- **R-LANG-13** An escape that produces invalid Unicode is an error at the escape. This is stricter than today's compiler, which accepts such IDs. No existing program uses one. An escape that CQL does not define, such as `\q`, is also an error at the escape.
+- **R-LANG-14** The number after `ppl` must be one this compiler supports; otherwise `UNSUPPORTED_LANGUAGE_VERSION`, and nothing else is read. Line numbers are whole numbers of 1 or more, and `lines A to B` needs A ≤ B. Only `.value` may follow a name (R-CQL-3). `cites` on a citation is an error (R-LANG-11).
+- **R-LANG-15** A string or quoted name may not contain a raw line break. Write `\n`. A line that ends inside one gives one error at the opening quote, and reading continues on the next line. This rejects something CQL accepts, which R-CQL-2 allows.
 - **R-LANG-7** Source is UTF-8, at most 131,072 bytes, with nesting at most 64 deep. Invisible direction-changing characters are rejected.
 
 ### 5.3 Undecided items
@@ -228,7 +237,7 @@ undecided "Second-trimester rule": Boolean
 define "May use in second trimester": undecided "Second-trimester rule"
 ```
 
-An item can also stand for a whole evidence rule: `evidence "Alarm symptom": undecided "Alarm evidence rule"`.
+An item can also stand for a whole evidence rule: `evidence "Alarm symptom": undecided "Alarm evidence rule"`. Such evidence takes no `ask`. A question needs a written evidence rule, as today.
 
 - **R-UND-5** The types are `Boolean` (a condition, or one evidence criterion), `Conditions` (a whole `requires` or `excluded when` list), `Evidence`, `Urgency` and `Safety`. These cover every undecided position the compiler accepts today.
 - **R-UND-7** A whole list is written `requires undecided list "X"` or `excluded when undecided list "X"`. Without `list`, it is one undecided condition. The reader never needs to look up the type.
@@ -268,7 +277,7 @@ Baseline: CQL 1.5.3, as the RFC already pins.
 | `null` | Reject | Unknown must have a reason |
 | Retrieve `[Type: "Codes"]` and queries | Reject | Return a list, which cannot tell "not recorded" from "recorded as no". `evidence` replaces them |
 | Tags in comments | No meaning | A comment must never change behavior |
-| `if`, `case`, `xor`, `implies`, functions, `include`, `parameter`, `context`, `using` | Leave out | No current need |
+| `if`, `case`, `xor`, `implies`, functions, `include`, `parameter`, `context`, `using`, `concept` and `code` definitions | Leave out | No current need |
 | Quantities, units, dates, intervals, `Count` | Reserve | See 6.3 |
 
 ### 6.3 Reserved for later
@@ -277,7 +286,7 @@ When PPL adds numbers, units, dates, ranges or counting, it must start from CQL'
 
 ### 6.4 What we reuse
 
-- **The grammar.** Copy the needed rules from `grammar/cql.g4` in `cqframework/clinical_quality_language` (Apache 2.0) at one pinned commit that matches 1.5.3. Keep the licence notice and record what was removed or added. Generate the parser with ANTLR. *(Judgement; the trial confirms it.)*
+- **The grammar.** Copy the needed rules from `grammar/cql.g4` in `cqframework/clinical_quality_language` (Apache 2.0) at one pinned commit that matches 1.5.3. Name its source, tag and commit in the grammar file, include the Apache 2.0 licence text beside it, keep any notice the file itself carries, and record what was removed or added. The trial reports that `cql.g4` carries no notice of its own. Generate the parser with ANTLR. *(Judgement; the trial confirms it.)*
 - **The official compiler and engine as test references only.** They are development dependencies and never decide a PPL result. The JavaScript compiler is in beta.
 
 ### 6.5 Old and new error codes
@@ -286,7 +295,7 @@ When PPL adds numbers, units, dates, ranges or counting, it must start from CQL'
 |---|---|
 | `UNDEFINED_REFERENCE`, `TYPE_MISMATCH`, `CYCLIC_EXECUTION_DEPENDENCY`, `EXCLUSIVE_BRANCH_OVERLAP` | Unchanged |
 | `UNRESOLVED_AUTHORING_HOLE` | `UNDECIDED_ITEM` |
-| `INVALID_DECLARATION_ID` | `DUPLICATE_NAME`; for a badly formed name, `SYNTAX_ERROR` |
+| `INVALID_DECLARATION_ID` | `DUPLICATE_NAME`; for a badly formed name, `SYNTAX_ERROR`. For the reserved `ctx.` prefix: none. Text has no context references, so a quoted name may begin with `ctx.` |
 | `SOURCE_INVALID` | `MISSING_CLAUSE`, `REPEATED_CLAUSE` or `SYNTAX_ERROR`, whichever fits |
 | `UNKNOWN_EXECUTABLE_PROPERTY`, `UNSUPPORTED_CONSTRUCT` | `CQL_NOT_SUPPORTED` or `CQL_RESERVED` for CQL features, otherwise `SYNTAX_ERROR` or `TYPE_MISMATCH` |
 | `UNSUPPORTED_CONTEXT_REFERENCE`, `UNSUPPORTED_PROOF_FRAGMENT` | None. Text has no way to write these mistakes |
@@ -347,7 +356,7 @@ InsufficientEvidence caused by coverage is a gap, not `indeterminate`.
 | `EVIDENCE_NEVER_MATCHES` | Error | Its value set or admitted kinds are empty |
 | `CONDITION_CONSTANT` | Warning | A `define` with evidence in it is always true or always false |
 | `CLAUSE_NO_EFFECT` | Warning | Removing one listed condition never changes the outcome |
-| `UNUSED_DECLARATION` | Warning | No recommendation or finding depends on it |
+| `UNUSED_DECLARATION` | Warning | No recommendation or finding depends on it. This covers every kind of declaration, including `codesystem`, `valueset`, `expansion` and `citation` |
 | `ANALYSIS_LIMIT` | Warning | More than 20 evidence items feed one result, so it was not checked |
 
 **Method.** Try every true/false combination of the evidence items feeding a result. Unknown need not be tried: with `and`, `or` and `not`, filling in an unknown never undoes a settled result, so anything reachable with unknowns is reachable without them. Evidence items with the same contract identity count as one. An undecided item may go either way, so it never causes a false error. An error message names the clauses that conflict.
@@ -376,6 +385,7 @@ Stage A section 6.5 treats contradictions as reviewable messages. Making the fir
 | `refuted-indeterminate` | One that refutes and one that does neither, and none that establishes |
 
 - **Default.** Evidence whose records disagree is Unknown(Conflicting) and carries the kind. Nothing that needs it is decided, and it is raised to the provider who is running the care plan for that patient. The result lists every record involved with its class, source and date, earliest first; a record with no usable date is listed last and marked.
+- **"Raised to the provider"** means this *(wording added 2026-12-29; it awaits the owner's confirmation)*: the patient's result shows the disagreement as an item for the provider, with the evidence name, the kind and the record list above, in the default output. This happens whether or not the evidence has a question. If its `ask` lists `conflicting` in `settles` and no gap exists, the question is also asked, and an answer settles the listed records (R-FIX-1). If not, no question is asked, and the result says that the records disagree and that no answer can settle them under this care plan.
 - The kind does not depend on which class a rule calls "established". A rule for "no G6PD deficiency" and a rule for "G6PD deficiency" over the same records are both unknown.
 - A record that *might* be admitted, for example because its encounter is unknown, counts as a possible disagreement: the result is unknown and that record's own causes are added.
 - Records outside the evidence item's episode or encounter are not admitted, so they never disagree with records inside it. A finding from an earlier pregnancy does not conflict with one from this pregnancy when the care plan asks about this one.
@@ -425,11 +435,11 @@ This never misses an item that could change the result. In 20,000 random formula
 
 **Today:** the compiler does not open cited files.
 
-**Rule:** `compile` takes the cited documents as text, supplied by the caller, and checks the SHA-256, the line range and that each quote appears on its stated line, inside that range. A mismatch is an error. A document that was not supplied gives `CITATION_NOT_CHECKED`, which blocks publication. A finding whose `label` or `heading` does not appear in the lines it quotes gives a warning. Repository checks do this today for the programs under `docs/`. A recommendation with no citation gives a warning. The check shows that the text exists, not that it supports the rule.
+**Rule:** `compile` takes the cited documents as text, supplied by the caller, and checks the SHA-256, the line range and that each quote appears on its stated line, inside that range. A mismatch is an error. A document that was not supplied gives `CITATION_NOT_CHECKED`, which blocks publication. A finding whose `label` or `heading` does not appear in the lines it quotes gives a warning. Repository checks do this today for the programs under `docs/`. A recommendation with no citation gives a warning. A citation's `file` is the name under which the caller supplies the document; it is never read as a path. Line numbers written inside `explains` or `rationale` prose are not checked; a reference that must be checked belongs in `cites`. The check shows that the text exists, not that it supports the rule.
 
 ### R-FIX-8 Repeated fields and unclear errors
 
-Repeats are rejected by R-LANG-4 and R-DL-1. Every diagnostic has a stable code, severity, position, rule name and plain message, and a second position where two lines conflict. After a syntax error, the parser continues at the next statement, so one run reports as many real errors as possible. Bad source never throws.
+Repeats are rejected by R-LANG-4 and R-DL-1. Every diagnostic has a stable code, severity, position, rule name and plain message, and a second position where two lines conflict. After a syntax error, the parser continues at the next statement, so one run reports as many real errors as possible. When a statement ends too early, the error is placed at the end of that statement, not at the start of the next, and the next statement is read normally. Bad source never throws.
 
 ### R-FIX-9 Documentation error
 
@@ -454,7 +464,7 @@ Each step ends with all checks passing. No step runs both formats longer than ne
 | 6. Behavior fixes | R-FIX-1 to R-FIX-7, one at a time | Each fix's tests pass, and only results that fix intends to change have changed |
 | 7. Documents | Update the README, RFC, contract and plan (section 11) | No current document calls JSON the source |
 
-Steps 1–5 must not change the result of any program that compiles today. They do add forms the engine did not accept: `or`, `not`, and undecided items inside a condition. Step 6 changes it on purpose. Keeping them apart shows whether a changed result came from the conversion or from a fix. R-FIX-8 is delivered by steps 1 and 2, and R-FIX-9 by step 7.
+Steps 1–5 must not change the result of any program that compiles today. They do add forms the engine did not accept: `or`, `not`, an undecided item inside a condition or as a whole `define`, and one undecided item used in several places. No JSON result exists to compare these with. Step 6 changes it on purpose. Keeping them apart shows whether a changed result came from the conversion or from a fix. R-FIX-8 is delivered by steps 1 and 2, and R-FIX-9 by step 7.
 
 During steps 2–4, a temporary comparison tool may read the old JSON. Step 5 deletes it.
 
@@ -474,7 +484,7 @@ During steps 2–4, a temporary comparison tool may read the old JSON. Step 5 de
 | T10 | Provider answers settle each listed cause; a later disagreeing or changed record reopens the conflict; a gap or unlisted cause raises no question; changing `settles` changes the contract identity | R-FIX-1 |
 | T11 | Each example under R-FIX-2 "Today" gives its code; an undecided item gives no false error; 21 evidence items give `ANALYSIS_LIMIT` | R-FIX-2 |
 | T12 | For each evidence item, used + contributed-to-unknown + set-aside records equals supplied records, in every case | R-FIX-3 |
-| T13 | Each kind of disagreement gives Unknown(Conflicting) with that kind, whichever class the rule calls established; a possible disagreeing record does too; records outside the episode or encounter never disagree; the records are listed earliest first; a care plan that says nothing about disagreement still compiles | R-FIX-4 |
+| T13 | Each kind of disagreement gives Unknown(Conflicting) with that kind, whichever class the rule calls established; a possible disagreeing record does too; records outside the episode or encounter never disagree; the records are listed earliest first; the disagreement is shown to the provider whether or not a question can be asked; a care plan that says nothing about disagreement still compiles | R-FIX-4 |
 | T14 | Each row of the R-FIX-5 table; publication stays blocked in all of them | R-FIX-5, R-UND-2 |
 | T15 | No question is raised when no answer could change a result; one is raised when it could, including for `A or not A` with A unknown. The path rule is compared with trying every combination on random formulas | R-FIX-6 |
 | T16 | Wrong hash, wrong lines, wrong quote and a missing document each give their diagnostic | R-FIX-7 |
@@ -544,3 +554,25 @@ Made on 2026-12-24, after an outside review ([record](../records/pathway-languag
 Decided by the owner on 2026-12-27, after the reviews of trial slices P0.3 to P0.5, and so already confirmed: R-FIX-4 is rewritten as "Records that disagree", with T13 and call 2 in section 13 to match; R-CQL-3 says a `define` must be Boolean. The temporary converter stays, and plan card P2.9 now requires a whole-program comparison. The syntax for a care plan to handle one kind of disagreement differently is still to be designed.
 
 Added on 2026-12-27, at the owner's request and separate from the changes above: the primary objective and the new scope wording in section 2, and slice P0.9 in the trial. The example in 5.3 now cites line 199 instead of 200, which was a mistake.
+
+Added on 2026-12-29 by the coordinator, after the owner accepted the trial report. These state what the spec already implied, or pick the stricter reading. None is clinical. **The owner has not yet confirmed them.** Each comes from a finding in the trial's proposed corrections (`proposed-spec-corrections.md` on branch `docs/ppl-spec-trial-findings`) or in Appendix B of the trial report.
+
+| Change | Finding |
+|---|---|
+| A choice outside the record model's list is malformed `text` (R-REC-2) | B5; today's engine does this (Verified, `src/s5/criteria.ts:38-45`) |
+| Text of an unrecognized field; a record with an unreadable key cannot be built (R-REC-3, R-REC-5) | B6, B7 |
+| `rationale` never affects an identity, unless T9 shows it does today (R-ID-6) | A19 |
+| The 4.4 example's note names R-CASE-10; malformed kinds in cases; keywords as field names; the `program` line is checked; `unrecognized` and `none` are written on purpose; source and escape rules apply to cases (R-CASE-1, R-CASE-7 to 10, R-CASE-12) | B2, A8, D2, A17, B6, B8, D6 |
+| One list of optional clauses (R-LANG-5); reused CQL words (R-LANG-1, 6.2) | A2, A7 |
+| The full list of fields conversion removes; the converted library version; differing action citations (R-LANG-9) | A22, D3, A17, A23 |
+| Place of `nonclinical` and `rationale`; `codes none`; versioned `codesystem` refused; no `@` in a versioned ID (R-LANG-11) | A10, A11, A18, D4, A25 |
+| Which keyword list; undefined escapes; unsupported `ppl` number, line numbers, `.value` only; no raw line break in a string (R-LANG-12 to 15) | E9, A26, A13, A15 |
+| Undecided evidence takes no `ask` (5.3) | D3 |
+| Licence text beside the grammar (6.4); `ctx.` names (6.5) | A6, A28 |
+| `UNUSED_DECLARATION` covers code declarations (R-FIX-2) | A27, D4 |
+| What "raised to the provider" means, with T13 to match (R-FIX-4) | Trial report section 10 and Appendix C, row P6.8 |
+| `file` is a name, and prose line numbers are not checked (R-FIX-7) | E3, E6 |
+| Where an early-ending statement's error is placed (R-FIX-8) | A14 |
+| The full list of new forms in steps 1–5 (section 9) | A21 |
+
+Not applied, because each is the owner's choice or a new design: long and out-of-range numbers (B1, D1); how an unreadable list or object is kept (B4); one case file for patients and expected results (C6, R-CASE-11); section 11 (C1 to C4, C7, C5, D7) and R-EDGE-4 (C8); CQL's two-word tokens such as `or after` (D5, waits for the official-CQL answer); how a long string is split (E2); a warning for two evidence rules that differ only in direction (E5); a warning for a finding that does not depend on applicability (E13); a rule on question wording (E12); the address of CQL 1.5.3 (E9); the per-item disagreement syntax (R-FIX-4).

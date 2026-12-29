@@ -2,6 +2,10 @@
 
 **Locked** until the owner accepts the trial (P0.8). The coordinator then updates any card the trial report names.
 
+**Updated 2026-12-29** from the trial report, which the owner accepted that day. Sources: the report's Appendix C and Appendix B (E1 to E14), its section 9 (Decision 1 to 4), and the "Cards:" lines of the proposed spec corrections (PSC A1 to D7, in `proposed-spec-corrections.md` on branch `docs/ppl-spec-trial-findings`). Each changed line names its finding in brackets. The cards stay locked until the coordinator unlocks phase 1.
+
+**Open owner decisions.** Where a card says "as the owner decides (open: …)", that choice is not made. Do not pick one. If your slice cannot finish without it, stop and report.
+
 Each card follows the same steps: write the listed tests, see them fail, build, see them pass, run the full suite and typecheck, commit, push, stop. Needs and review marks are in the [README table](README.md#slices-and-status). New test files go in `src/__tests__/`, under a folder matching the source.
 
 ---
@@ -10,52 +14,53 @@ Each card follows the same steps: write the listed tests, see them fail, build, 
 
 **P1.1 Grammar in the library** · Spec 6.4
 - Files: create `src/text/grammar/Ppl.g4`, `src/text/grammar/NOTICE.md`, `src/text/grammar/generated/`, `src/text/span.ts`, `src/text/diagnostic.ts`; modify `package.json` and its lock file, `.github/workflows/ppl-ci.yml`.
-- Build: the trial grammar with the trial's corrections. Copy the trial's `.ppl` examples and the spec example into `src/__tests__/programs/` as test data. `antlr4ng` becomes a dependency and `antlr-ng` a development dependency. Add script `gen:grammar`. Never edit generated files by hand. CI regenerates them and fails if they differ. `NOTICE.md` records the CQL source, commit, licence, and which rules were copied, changed or added.
-- Tests: the spec 5.1 example parses with no errors; regenerating changes no file.
+- Build: the trial grammar with the trial's corrections. Start from its 55 rules: 31 from CQL, 10 of them cut down, and 24 ours (trial report section 7). Copy the trial's `.ppl` examples and the spec example into `src/__tests__/programs/` as test data. `antlr4ng` becomes a dependency and `antlr-ng` a development dependency. Add script `gen:grammar`. Never edit generated files by hand. CI regenerates them and fails if they differ. `NOTICE.md` records the CQL source, tag, commit, licence, and which rules were copied, changed or added. It also carries the full Apache 2.0 licence text, because `cql.g4` is reported to have no notice of its own; keep any notice the file does carry [PSC A6].
+- Tests: the spec 5.1 example parses with no errors; regenerating changes no file; `NOTICE.md` contains the licence text and accounts for every rule that differs from the trial's 55 [PSC A6].
 
 **P1.2 Source checks** · R-LANG-7
 - Files: create `src/text/source.ts`.
-- Produces: `checkSource(sourceText: string, fileName: string): readonly PplDiagnostic[]`, run before parsing. Any error stops the parse.
+- Produces: `checkSource(sourceText: string, fileName: string): readonly PplDiagnostic[]`, run before parsing. Any error stops the parse. It runs on case files exactly as on programs: same limits, same rejected characters (R-CASE-12). P3.3 calls it [PSC D6].
 - Codes: `SOURCE_TOO_LARGE` (over 131,072 UTF-8 bytes), `SOURCE_ENCODING` (lone surrogate), `HIDDEN_CHARACTER` (control and direction-changing characters outside tab and line ends), `NESTING_TOO_DEEP` (more than 64). Depth counts open parentheses and braces plus unbroken runs of `not`, outside strings and comments, in one pass without recursion.
-- Tests: 131,072 bytes passes and 131,073 fails; depth 64 passes and 65 fails, for both `(` and `not`; 40,000 `not`s give one error and no crash; U+202E is rejected at its exact position; a file with Windows line endings, and one with a byte-order mark, give the same positions as the plain file.
+- Tests: 131,072 bytes passes and 131,073 fails; depth 64 passes and 65 fails, for both `(` and `not`; 40,000 `not`s give one error and no crash; U+202E is rejected at its exact position; a file with Windows line endings, and one with a byte-order mark, give the same positions as the plain file; a file named `x.pplcase` gets the same four errors as `x.ppl` [PSC D6].
 
 **P1.3 Syntax errors** · R-FIX-8, T5
 - Files: create `src/text/parse.ts` (errors only; `tree` is `null` in this slice).
-- Build: `SYNTAX_ERROR` diagnostics with a plain message such as "expected a condition after ':'", not the generator's token list. After an error, continue at the next word that starts a statement.
-- Tests: T5 (three errors in three statements give three diagnostics, each on its own line); a missing `)` gives one diagnostic, not one for every later statement; an empty file gives one diagnostic.
+- Build: `SYNTAX_ERROR` diagnostics with a plain message such as "expected a condition after ':'", not the generator's token list. After an error, continue at the next word that starts a statement. When a statement ends too early, place the error at the end of that statement, not on the next line [PSC A14]. A string or quoted name may not contain a raw line break: a line that ends inside one gives one error at the opening quote, which says to write `\n`, and reading continues on the next line (R-LANG-15) [PSC A15]. An unquoted name beginning `after`, `before`, `less` or `more` directly after `or` is a syntax error, because the trial grammar keeps CQL's two-word tokens; the message says to quote the name [PSC D5; the spec wording waits for P2.11's answer, E10].
+- Tests: T5 (three errors in three statements give three diagnostics, each on its own line); a missing `)` gives one diagnostic, not one for every later statement; an empty file gives one diagnostic. `define "A": "B" and` followed by a correct `define` gives one diagnostic, at the end of the first statement, and none for the second [PSC A14]. A missing closing quote gives one error at the opening quote, and an `excluded when` clause three lines later is still read [PSC A15]. `"a" or after1` gives one error that says to quote the name [PSC D5].
 
 **P1.4 Tree: library, codes, citations** · R-LANG-1, R-LANG-4, R-LANG-5, R-LANG-13
 - Files: create `src/text/tree.ts` (node types), `src/text/build-tree.ts`; modify `src/text/parse.ts`.
 - Produces: `buildTree(ctx: ProgramContext, file: string): { tree: ProgramNode; diagnostics: readonly PplDiagnostic[] }`. From here on `parseProgram` returns a tree. Statement kinds not built yet are left out of it until P1.8.
-- Build: nodes for `ppl`, `library`, `nonclinical`, `rationale`, `codesystem`, `valueset`, `expansion`, `citation`. Every node has a `span`. Codes `REPEATED_CLAUSE` (with `related`) and `MISSING_CLAUSE`.
-- Tests: exact node values and spans for the spec example; two `sha256` clauses give `REPEATED_CLAUSE` naming both lines; `ppl 3` gives an unsupported-version error; escapes inside strings match CQL's rules; an escape giving a lone surrogate, such as `'\uD800'`, is an error at the escape.
+- Build: nodes for `ppl`, `library`, `nonclinical`, `rationale`, `codesystem`, `valueset`, `expansion`, `citation`. Every node has a `span`. Codes `REPEATED_CLAUSE` (with `related`), `MISSING_CLAUSE` and `UNSUPPORTED_LANGUAGE_VERSION`.
+- Build: the optional clauses are exactly the list in R-LANG-5, kept as one exported list that P1.7 and P1.8 also use; every other clause is required, including `version` on `library` [PSC A2]. `nonclinical` and the library's `rationale` come directly after the `library` line, in that order; any other `rationale` or `cites` belongs to the declaration it directly follows [PSC A10]. An empty expansion is written `codes none`; `codes { }` is an error that suggests it [PSC A11]. Line numbers are whole numbers of 1 or more, `lines A to B` needs A ≤ B, and `cites` on a citation is an error (R-LANG-14) [PSC A13]. The tree keeps a `codesystem` version; P2.6 refuses it [PSC A18, D4]. An escape CQL does not define, such as `'\q'`, is an error at the escape [PSC A26].
+- Tests: exact node values and spans for the spec example; two `sha256` clauses give `REPEATED_CLAUSE` naming both lines; `ppl 3` gives `UNSUPPORTED_LANGUAGE_VERSION` and no other diagnostic, however bad the rest of the file is [PSC A13]; escapes inside strings match CQL's rules; an escape giving a lone surrogate, such as `'\uD800'`, is an error at the escape, and so is `'\q'` [PSC A26]. `library X` without `version` gives `MISSING_CLAUSE`, and `codesystem` without `version` gives none [PSC A2]. `nonclinical` after a declaration is an error, and a `rationale` after a `valueset` belongs to that value set [PSC A10]. `codes none` gives an empty expansion and `codes { }` an error naming `codes none` [PSC A11]. `lines 1.5 to 2`, `lines 0 to 2`, `lines 5 to 2` and `cites` on a citation are each an error at that clause [PSC A13]. A quoted name with a raw line break is an error at its opening quote [PSC A15].
 
 **P1.5 Tree: conditions** · R-CQL-1, R-UND-4
 - Files: create `src/text/conditions.ts`.
 - Produces: `buildCondition(ctx: ExpressionContext, file: string): ConditionNode`.
 - Build: nodes `literal`, `reference`, `evidenceValue`, `and`, `or`, `not`, `undecided`. A chain of the same operator becomes one node with many parts, built with a loop. Parentheses keep a nested node.
-- Tests: exact nodes and spans for each kind; `not A and B` is `(not A) and B`; `A or B and C` is `A or (B and C)`; a comment containing `@undecided` has no effect.
+- Tests: exact nodes and spans for each kind; `not A and B` is `(not A) and B`; `A or B and C` is `A or (B and C)`; a comment containing `@undecided` has no effect; `"a" or "after1"` gives an `or` node with two references, and `"a" or after1` gives no tree for that statement [PSC D5].
 
 **P1.6 Other CQL rejected by name** · R-CQL-2, R-LANG-12, spec 6.2, 6.3, T3
 - Files: create `src/text/cql-ledger.ts`; modify `src/text/grammar/Ppl.g4` and its generated output.
-- Build: one table of feature, decision and reason, matching the spec's 6.2. The grammar recognizes each rejected form only so the error can name it. Codes: `CQL_NOT_SUPPORTED`, `CQL_RESERVED`.
-- Tests: T3, one per row of 6.2, plus a quantity, a date, an interval and `Count(…)` as reserved; `define implies: true` is rejected and `define "implies": true` is accepted; the spec example still parses.
+- Build: one table of feature, decision and reason, matching the spec's 6.2. The grammar recognizes each rejected form only so the error can name it. Codes: `CQL_NOT_SUPPORTED`, `CQL_RESERVED`. CQL's `concept` and `code` definitions are in the "leave out" row; `concept` as a clause inside `evidence` is still accepted (R-LANG-1) [PSC A7]. The reserved CQL words are the keywords of the pinned grammar and no other list (R-LANG-12) [E9]. `=` is adopted only between a record's choice field and a listed value, so `"A".value = true` is rejected, although official CQL accepts it [E9].
+- Tests: T3, one per row of 6.2, plus a quantity, a date, an interval and `Count(…)` as reserved; `define implies: true` is rejected and `define "implies": true` is accepted; the spec example still parses. A statement that starts with `concept` or `code` gives `CQL_NOT_SUPPORTED` at that word [PSC A7]. `define "B": "A".value = true` gives `CQL_NOT_SUPPORTED` at the `=` [E9]. A script confirms that every keyword in the pinned grammar's keyword rule is rejected as an unquoted name [E9; PSC D5 for the two-word tokens].
 
 **P1.7 Tree: evidence and questions** · spec 5.1, R-LANG-6
 - Files: create `src/text/evidence.ts`.
 - Produces: `buildEvidence(ctx: EvidenceContext, file: string): EvidenceNode`.
-- Build: nodes for every `evidence` clause, `ask`, `settles`, and `evidence "X": undecided "Y"`. Only `=` between a record's choice field and one listed value is accepted in `established when` and `refuted when`.
-- Tests: the spec example's two evidence blocks give exact nodes; `admit encounter any` is accepted; each missing required clause gives `MISSING_CLAUSE`; each repeated clause gives `REPEATED_CLAUSE`; a misspelled choice value is an error at that value.
+- Build: nodes for every `evidence` clause, `ask`, `settles`, and `evidence "X": undecided "Y"`. Only `=` between a record's choice field and one listed value is accepted in `established when` and `refuted when`. Required and optional clauses follow the one list from P1.4 (R-LANG-5). `settles` is read into the tree whenever it is written; whether it is allowed depends on the policy version and is checked in P2.5 and P6.4 [PSC A2]. Undecided evidence takes no `ask` (spec 5.3) [PSC D3]. The commas in `admit` are unchanged [PSC A12: no change proposed].
+- Tests: the spec example's two evidence blocks give exact nodes; `admit encounter any` is accepted; each missing required clause gives `MISSING_CLAUSE`; each repeated clause gives `REPEATED_CLAUSE`; a misspelled choice value is an error at that value; leaving out `ask` gives no error [PSC A2]; `evidence "X": undecided "Y"` followed by `ask` is an error which says a question needs a written evidence rule [PSC D3].
 
 **P1.8 Tree: rules, findings, recommendations, undecided** · spec 5.3, 5.4, R-LANG-8, R-LANG-11, R-UND-1, R-UND-5, R-UND-7, R-UND-9
 - Files: create `src/text/rules.ts`; modify `src/text/build-tree.ts` to include every statement kind.
 - Produces: one builder per statement kind, such as `buildRecommendation(ctx, file): RecommendationNode`.
-- Build: nodes for `applicability`, `define`, `finding`, `recommendation` and `undecided` with its five types. `requires none` differs from a missing `requires`.
-- Tests: the whole spec example gives a full tree; a finding without `label` is an error; leaving out `excluded when` is an error that suggests `excluded when none`; every undecided type parses in its position.
+- Build: nodes for `applicability`, `define`, `finding`, `recommendation` and `undecided` with its five types. `requires none` differs from a missing `requires`. Required and optional clauses follow the one list from P1.4: on a finding, `heading`, `urgency` and `cites` are optional and `label` is required [PSC A2].
+- Tests: the whole spec example gives a full tree; a finding without `label` is an error; leaving out `excluded when` is an error that suggests `excluded when none`; every undecided type parses in its position. One `MISSING_CLAUSE` test for each required clause and one "no error" test for each optional clause, generated from the P1.4 list, so the tests and the list cannot differ [PSC A2].
 
 **P1.9 Robustness** · T6, review focus 1
 - Files: create `src/__tests__/text/robustness.test.ts`; fix only what it finds.
-- Tests: every prefix of the spec example, 2,000 random edits of it and 2,000 random strings (fixed seed) never throw or hang; a chain of 5,000 `and` terms gives one node with 5,000 parts.
+- Tests: every prefix of the spec example, 2,000 random edits of it and 2,000 random strings (fixed seed) never throw or hang; the random strings include ones that end at a line break inside a string or quoted name, and each of those gives exactly one error for that string [PSC A15]; a chain of 5,000 `and` terms gives one node with 5,000 parts.
 
 ---
 
@@ -70,7 +75,7 @@ Each card follows the same steps: write the listed tests, see them fail, build, 
 - Files: create `src/text/names.ts`.
 - Produces: `resolveNames(tree: ProgramNode): { readonly names: NameTable; readonly diagnostics: readonly PplDiagnostic[] }`. All declarations share one namespace.
 - Codes: `DUPLICATE_NAME` (with `related`), `UNDEFINED_REFERENCE`, `TYPE_MISMATCH`.
-- Tests: the same name on a `define` and an `evidence` gives `DUPLICATE_NAME` naming both lines; evidence without `.value` in a condition gives `TYPE_MISMATCH` that suggests `.value`; a citation, value set or recommendation used as a condition gives `TYPE_MISMATCH`; composed and decomposed forms of "é" are different names; `"A "` does not match `"A"`.
+- Tests: the same name on a `define` and an `evidence` gives `DUPLICATE_NAME` naming both lines; evidence without `.value` in a condition gives `TYPE_MISMATCH` that suggests `.value`; a citation, value set or recommendation used as a condition gives `TYPE_MISMATCH`; `"X".other` gives `TYPE_MISMATCH` which says only `.value` may follow a name (R-LANG-14) [PSC A13; the spec names no code, so this one is the planner's choice]; composed and decomposed forms of "é" are different names; `"A "` does not match `"A"`.
 
 **P2.3 Engine evaluates `or` and `not`** · R-DL-5, spec section 7
 - Files: modify `src/compile/types.ts` (`Expr`), `src/execute/execute.ts`, `src/execute/types.ts` (`TraceStep.form`).
@@ -86,13 +91,13 @@ Each card follows the same steps: write the listed tests, see them fail, build, 
 **P2.5 Evidence compiled** · spec 5.1
 - Files: create `src/text/lower-evidence.ts`; modify `src/compile/types.ts`.
 - Produces: `lowerEvidence(node: EvidenceNode, names: NameTable): QueryContract`.
-- Build: `id` and `version` join as `id@version` to match today's identifiers. Replace the `JsonValue` members `admissible.episode`, `admissible.encounter` and `source` with typed members. Keep one adapter for the stages that still read the old shape and mark it `TEMPORARY P5.8`. Policy version `'1'` and `settles` give "not available yet".
-- Tests: for the trial's schematic, GERD and UTI text programs, `experimentalNeedIdentity` gives the same `contractDigest` as the JSON version; `admit encounter any` matches the episode-only program's digest; the same value in `established when` and `refuted when` gives `EXCLUSIVE_BRANCH_OVERLAP`.
+- Build: `id` and `version` join as `id@version` to match today's identifiers. Replace the `JsonValue` members `admissible.episode`, `admissible.encounter` and `source` with typed members. Keep one adapter for the stages that still read the old shape and mark it `TEMPORARY P5.8`. Policy version `'1'` and `settles` give "not available yet". The compiler writes the fields that have one fixed value and no text form: `subject`, `output`, `answerType`, `ppl.capabilityProfileVersion` (`ppl-core-v0`) and `contract.obligations` (the one `disjoint` pair) (R-LANG-9) [PSC A22]. An ID written with a separate `version` must not contain `@`; with no version the ID is used as written [PSC A25]. A `rationale` on evidence is not part of its contract identity [PSC A19].
+- Tests: for the trial's schematic, GERD and UTI text programs, `experimentalNeedIdentity` gives the same `contractDigest` as the JSON version; `admit encounter any` matches the episode-only program's digest; the same value in `established when` and `refuted when` gives `EXCLUSIVE_BRANCH_OVERLAP`; `records 'a@1' version '0.1'` is an error at the ID [PSC A25]; adding or changing a `rationale` leaves `contractDigest` equal [PSC A19]; the compiled contract's `obligations` and `capabilityProfileVersion` equal the JSON version's [PSC A22].
 
 **P2.6 Codes, citations, findings, recommendations** · R-LANG-8, R-LANG-9
 - Files: create `src/text/lower-declarations.ts`.
-- Build: the `CompiledDeclaration`, `CompiledReference` and value-set forms the engine already takes. Recommendations bind applicability automatically; findings do not.
-- Tests: `declarations`, `references` and `valueSets` equal the JSON compiler's for the R6 GERD program, ignoring `location`; a code from an undeclared code system is an error; a finding that does not name applicability gets no such dependency.
+- Build: the `CompiledDeclaration`, `CompiledReference` and value-set forms the engine already takes. Recommendations bind applicability automatically; findings do not. `codesystem … version` is refused with "not available yet", whether or not anything uses that code system (R-LANG-11) [PSC A18, D4]. The `@` rule of P2.5 applies to `valueset` IDs too [PSC A25]. A `rationale` on a code system, value set, expansion, citation or undecided item changes no identity [PSC A19].
+- Tests: `declarations`, `references` and `valueSets` equal the JSON compiler's for the R6 GERD program, ignoring `location`; a code from an undeclared code system is an error; a finding that does not name applicability gets no such dependency; a versioned `codesystem` that nothing uses is still refused [PSC D4]; `valueset "V": 'a@1' version '0'` is an error [PSC A25]; a `rationale` on each of the five kinds leaves every digest equal [PSC A19].
 
 **P2.7 Undecided items and preview** · R-UND-1, R-UND-2, R-UND-3, R-UND-5, R-UND-6, R-UND-8
 - Files: create `src/text/undecided.ts`.
@@ -107,18 +112,18 @@ Each card follows the same steps: write the listed tests, see them fail, build, 
 **P2.9 Temporary converter and comparison tool** · T1
 - Files: create `src/__tests__/support/convert/json-to-ppl.ts` and `src/__tests__/support/convert/compare.ts`. First line of each: `TEMPORARY: deleted in P5.9`.
 - Produces: `jsonToPpl(program: object): string` and `compareProgram(json: object, text: string, scenarios: readonly object[]): readonly string[]`, where an empty list means equal.
-- Build: compare exactly what the spec's T1 lists, and contract digests. It keeps running the JSON version until P5.9. A field with no text form throws. It also compares the two compiled programs as whole objects, word for word. The only differences allowed are the ones T1 and R-LANG-9 name, and each is written into the comparison by name. The owner required this on 2026-12-27: in the trial, comparing results alone missed 14 planted mistakes in the GERD programs and 10 in the UTI draft, such as a removed question, changed quote wording and a rule pointed at the wrong undecided item, and the whole-object comparison caught every one.
-- Tests: the schematic program round-trips with no differences; changing one admitted kind in the text is reported as a difference; an unknown JSON field throws. Changing a question's wording, removing a question, and changing a quote's wording in the text are each reported as a difference, though no scenario result changes.
+- Build: compare exactly what the spec's T1 lists, and contract digests. It keeps running the JSON version until P5.9. A field with no text form throws, except the ones R-LANG-9 lists [PSC A22]. A one-item `all` does not throw: it becomes the item itself, and the comparison names that difference [PSC D3]. A converted program gets library version `'0'` unless its history gives a better one, and the comparison names that addition [PSC A17]. An action whose citations differ from its recommendation's cannot be converted: report it, never drop it [PSC A23]. It also compares the two compiled programs as whole objects, word for word. The only differences allowed are the ones T1 and R-LANG-9 name, and each is written into the comparison by name. The owner required this on 2026-12-27: in the trial, comparing results alone missed 14 planted mistakes in the GERD programs and 10 in the UTI draft, such as a removed question, changed quote wording and a rule pointed at the wrong undecided item, and the whole-object comparison caught every one.
+- Tests: the schematic program round-trips with no differences; changing one admitted kind in the text is reported as a difference; an unknown JSON field throws. Changing a question's wording, removing a question, and changing a quote's wording in the text are each reported as a difference, though no scenario result changes. A one-item `all` converts and compares equal [PSC D3]; `nonclinical: false` converts to leaving the word out [PSC A22]; an action with different citations throws with a message naming the recommendation [PSC A23].
 
 **P2.10 Convert the 15 programs and the UTI draft** · T1
 - Files: create `try/programs/*.ppl`, `try/gerd/*.ppl`, and `src/__tests__/programs/*.ppl` for the 11 that live under `docs/` and for the UTI draft in `docs/superpowers/records/pathway-language/gap-analysis/uti-treatment/`.
-- Build: generate each, then read it and tidy the layout. Leave the JSON files in place.
-- Tests: `compareProgram` is empty for all 16, using every scenario that applies and, for UTI, the 16 patients built by `run.js`; the test fails if the number of programs is not 16. Also check, as the repository scripts do for the originals, that every cited hash and quote matches its document and that each finding's label and heading appear in the quoted lines.
+- Build: generate each, then read it and tidy the layout. Leave the JSON files in place. List the library version given to each program: `'0'`, or the better one its history gives, with the reason [PSC A17]. The UTI draft has two one-item `all`s; both must convert [PSC D3].
+- Tests: `compareProgram` is empty for all 16, using every scenario that applies and, for UTI, the 16 patients built by `run.js`; the test fails if the number of programs is not 16. Also check, as the repository scripts do for the originals, that every cited hash and quote matches its document and that each finding's label and heading appear in the quoted lines. The test also confirms that none of the 16 has an action whose citations differ from its recommendation's [PSC A23].
 
 **P2.11 Cross-check package** · R-CQL-4, R-GUARD-2, T2
 - Files: create `tools/ppl-cross-checks/` at the repository root, starting from the trial's CQL check.
-- Build: its own package and lock file. It imports the built library; the library never imports it. It may use JSON internally. It is run at the end of each phase and whenever the grammar, conditions or encoder change. It is not a required CI step, because it depends on a beta tool.
-- Tests: T2 (every combination of `and`, `or`, `not` over true, false and unknown, nested two deep, matches official CQL); every condition in the converted programs that has no `undecided` compiles in official CQL.
+- Build: its own package and lock file. It imports the built library; the library never imports it. It may use JSON internally. It is run at the end of each phase and whenever the grammar, conditions or encoder change. It is not a required CI step, because it depends on a beta tool. Keep one list of known differences from official CQL. Its first entry: CQL accepts a `define` that names evidence without `.value`, and PPL refuses it with `TYPE_MISMATCH` (R-CQL-3) [E8, Decision 2]. Answer the three questions the trial left open, and write the answers in the commit message [E10]: what official CQL does with `'\q'` [PSC A26], with a string that spans lines [PSC A15], and with `"a" or after1` [PSC D5]. Also say whether any copied rule differs between the pinned grammar (CQL 1.5) and 1.5.3. Each answer that differs from PPL is added to the list. The spec wording for PSC D5 waits for this answer.
+- Tests: T2 (every combination of `and`, `or`, `not` over true, false and unknown, nested two deep, matches official CQL); every condition in the converted programs that has no `undecided` compiles in official CQL; a `define` naming evidence without `.value` compiles in official CQL and fails in PPL, and the test fails if either side changes [E8].
 
 ---
 
@@ -127,45 +132,48 @@ Each card follows the same steps: write the listed tests, see them fail, build, 
 **P3.1 Typed records** · R-REC-1, R-REC-2, R-REC-3, R-REC-4, R-REC-5
 - Files: create `src/record/types.ts`, `src/record/build.ts`.
 - Build: `buildRecord` is the only way to make a record; the engine checks this at run time, as it does for compiled packages. Types: `EvidenceRecord`, `Retraction`, `CoverageStatement`, `AcquisitionFailure`, `RejectedItem`, `EvaluationContext`, `Snapshot`. Each record field in `src/s1/payload.ts` (`REVISION_FIELDS`, `RETRACTION_FIELDS`) is a `Field<T>`, nested ones included. `unrecognized: readonly { name: string; text: string }[]`.
-- Tests: types compile only with known fields; a built value is deeply frozen; two records that differ only in unrecognized text have the same identity, and two coverage statements that do are different; numbers 1, 1.0 and 1E0 are one value; `null`, absent and a bad string are three; a record made without the builder is rejected; leaving a field unstated is a type error.
+- Build: a malformed `Field` has `kind` (`null`, `number`, `boolean`, `text`, `structure`) and `text`, as R-REC-2 and the README's shared interface now say; the old `reason` member is gone [PSC B3]. A choice outside the record model's closed list is malformed with kind `text`, as today's engine treats it [PSC B5]. An unrecognized field's `text` uses the same normal forms and keeps no kind [PSC B6]. A record needs a readable source, local ID and revision: without them `buildRecord` refuses, and the caller passes a `RejectedItem` (R-REC-5) [PSC B7].
+- Open: the normal form of a number that is very long or outside the 64-bit range is as the owner decides (open: long and out-of-range numbers, PSC B1, D1). The `text` of a `structure` is as the owner decides (open: how an unreadable list or object is kept, PSC B4). Do not start this slice until both are decided; the coordinator then adds the chosen rule and its tests here.
+- Tests: types compile only with known fields; a built value is deeply frozen; two records that differ only in unrecognized text have the same identity, and two coverage statements that do are different; numbers 1, 1.0 and 1E0 are one value; `null`, absent and a bad string are three; a record made without the builder is rejected; leaving a field unstated is a type error; a malformed field without `kind` is a type error [PSC B3]; `assertion` of `'Maybe'` can be built only as malformed `text`, and `'Indeterminate'` only as present [PSC B5]; a record with a `null` or missing local ID cannot be built, and the error says to pass a rejected item [PSC B7]. Tests for long numbers, out-of-range numbers and structures: as the owner decides (open: PSC B1, D1, B4).
 
 **P3.2 Typed entry point** · R-REC-1
 - Files: create `src/record/bridge.ts` (`TEMPORARY P5.8`), `src/execute/from-records.ts`; modify `src/index.ts`.
 - Produces: `executeFromRecords(input: { package; context; records; retractions; snapshot })` and `executePreviewFromRecords(…)`, with the same outputs as the raw-record functions.
-- Build: the bridge turns typed values into what S1 reads today: absent becomes a missing member, and malformed becomes the matching JSON kind: null, number, boolean, text or structure.
-- Tests: for all 13 scenarios, results equal the raw-record function's; T8 for each record field in turn (malformed or absent gives Unknown, never yes or no, when the field matters).
+- Build: the bridge turns typed values into what S1 reads today: absent becomes a missing member, and malformed becomes the matching JSON kind, read from the field's `kind`: null, number, boolean, text or structure [PSC B3]. A choice outside the allowed list arrives as malformed `text` and leaves as that text [PSC B5]. How a `structure` is turned back is as the owner decides (open: how an unreadable list or object is kept, PSC B4).
+- Tests: for all 13 scenarios, results equal the raw-record function's; T8 for each record field in turn (malformed or absent gives Unknown, never yes or no, when the field matters), once for each of the five kinds [PSC B3]; `'Maybe'` as malformed `text` gives the same Unknown(Invalid) as the raw-record function gives for `'Maybe'` [PSC B5].
 
 **P3.3 Cases: context and records** · R-CASE-1, R-CASE-2, spec 4.4
 - Files: modify `src/text/grammar/Ppl.g4` (second entry rule `caseFile`); create `src/case/tree.ts`, `src/case/parse.ts`.
-- Build: use the text forms the trial chose for malformed kinds (P0.6). `case`, `program`, `subject`, `episode`, `encounter`, `snapshot`, `record Tuple { … }`, `malformed '…'`. Unknown episode or encounter is written with its cause, as in `episode unknown because Conflicting`.
-- Tests: the spec 4.4 example parses; an omitted field is `absent`; a repeated field gives `REPEATED_CLAUSE` naming both lines; two cases with one name give `DUPLICATE_NAME`; an unknown field name is kept as unrecognized.
+- Build: `case`, `program`, `subject`, `episode`, `encounter`, `snapshot`, `record Tuple { … }`. A bad value is written with its kind: `malformed null`, `malformed number '1.0'`, `malformed boolean 'true'`, `malformed text 'Maybe'`, `malformed structure '…'` (R-CASE-1) [PSC B2]. A value not allowed in its field and written without `malformed` is an error, and so is `malformed` on an allowed value [PSC B2, B5]. Inside `Tuple { … }` a field name may be any word, including a keyword such as `episode`, `encounter`, `kind`, `concept` or `code` (R-CASE-7) [PSC A8, D2]. A field the record model lacks is written `name: unrecognized '…'`; without `unrecognized` it is an error (R-CASE-9) [PSC B6]. The `program` line's library and version are kept in the tree; P3.5 checks them [PSC A17]. `checkSource` (P1.2) and the escape rules of R-LANG-13 apply (R-CASE-12) [PSC D6]. Unknown episode or encounter is written with its cause, as in `episode unknown because Conflicting`.
+- Open: what goes inside `malformed structure '…'` is as the owner decides (open: how an unreadable list or object is kept, PSC B4). Whether `malformed number` beyond the 64-bit range is an error is as the owner decides (open: long and out-of-range numbers, PSC B1, D1). Whether `expect` lines may share the file with the patient is as the owner decides (open: one case file for patients and expected results, PSC C6); this slice reads no `expect` lines either way.
+- Tests: the spec 4.4 example parses; an omitted field is `absent`; a repeated field gives `REPEATED_CLAUSE` naming both lines; two cases with one name give `DUPLICATE_NAME`; an unknown field name without `unrecognized` is an error at the name, and `label: unrecognized 'x'` is kept as unrecognized [PSC B6; this replaces the card's old last test, which said the opposite]. Each of the five malformed kinds parses to that kind; `malformed '…'` with no kind is an error [PSC B2]. `assertion: 'Maybe'` is an error, `assertion: malformed text 'Maybe'` is accepted, and `assertion: malformed text 'Affirmed'` is an error [PSC B5]. A record with fields named `episode`, `encounter`, `kind`, `concept` and `code` parses [PSC A8, D2]. `'\q'` and a lone-surrogate escape are errors, and a case file over 131,072 bytes is refused, as for a program [PSC D6].
 
 **P3.4 Cases: other statements** · R-CASE-5
 - Files: modify the grammar, `src/case/tree.ts`, `src/case/parse.ts`.
-- Build: `retraction`, `coverage`, `failure`, `rejected`, each with the members in `src/s6/gaps.ts` (`FORMATS`) and `src/s1/payload.ts`.
-- Tests: one full example of each; each with a missing member keeps it `absent`; a second statement with the same ID and different content stays separate.
+- Build: `retraction`, `coverage`, `failure`, `rejected`, each with the members in `src/s6/gaps.ts` (`FORMATS`) and `src/s1/payload.ts`. A case states its failures, retractions and rejected items, or writes `failures none`, `retractions none` and `rejected none`; leaving one out is an error (R-CASE-10) [PSC B8]. Member names may be keywords, such as `sources` in a coverage statement (R-CASE-7) [PSC D2]. A record whose source, local ID or revision cannot be read has no `record` form; it is written as a `rejected` statement (R-REC-5) [PSC B7].
+- Tests: one full example of each; each with a missing member keeps it `absent`; a second statement with the same ID and different content stays separate; a case with no `failure` statement and no `failures none` is an error, and the same for retractions and rejected items [PSC B8]; `failures none` beside a `failure` statement is an error [PSC B8]; the spec 4.4 example with the three `none` lines added parses, and without them it is an error [PSC B8]; a coverage statement with `sources` parses [PSC D2]; a `record` with `localId: malformed null` is an error that says to write a `rejected` statement [PSC B7].
 
 **P3.5 Cases: expected results and runner** · R-CASE-3, R-CASE-4
 - Files: create `src/case/run.ts`.
 - Produces: `runCase(node: CaseNode, pkg: CompiledPackage | PreviewPackage): { readonly passed: boolean; readonly differences: readonly CaseDifference[]; readonly notChecked: readonly string[] }`.
-- Build: `expect` for evidence, defines, findings, recommendations and markers; value, causes and supporting records.
-- Tests: a correct case passes; a wrong cause fails and shows both; expecting a rule the program lacks is an error; an unmentioned recommendation is listed in `notChecked`; a case with no `expect` does not pass.
+- Build: `expect` for evidence, defines, findings, recommendations and markers; value, causes and supporting records. The `program` line must name the library and version of the package the case runs against; a mismatch is an error, not a pass (R-CASE-8) [PSC A17].
+- Open: whether one case file may hold both the patient and the expected results is as the owner decides (open: one case file for patients and expected results, PSC C6). If the owner picks one file, the coordinator splits this card's function so that the engine receives only the patient part and `expect` lines are read only by the comparison after the run, and adds a test that changing an `expect` line changes no result. If the owner picks two files, the coordinator rewrites P3.3 to P3.6 to match. Do not start this slice until it is decided.
+- Tests: a correct case passes; a wrong cause fails and shows both; expecting a rule the program lacks is an error; an unmentioned recommendation is listed in `notChecked`; a case with no `expect` does not pass; a case whose `program` line names another library, or another version, is an error and runs nothing [PSC A17].
 
 **P3.6 Convert the 13 trial scenarios and 16 UTI patients** · T1
 - Files: create `try/scenarios/*.pplcase`, `try/gerd/scenarios/*.pplcase` and `src/__tests__/programs/uti.pplcase`; add `scenarioToCase` to the temporary converter.
-- Build: the UTI test also records the gap analysis's 45 expected drug results as typed data, with the 4 known mismatches marked.
-- Build: the UTI test also records the gap analysis's 45 expected drug results as typed data, with the 4 known mismatches marked.
-- Tests: for each, the text case and JSON scenario give equal outputs; the counts are 13 and 16. `notChecked` is empty for every converted case, so no expectation is lost with the JSON.
+- Build: the UTI test also records the gap analysis's 45 expected drug results as typed data, with the 4 known mismatches marked. [The line was written twice; Appendix C.] A comment beside the data says that no clinician has confirmed the 45 (trial report section 6, point 6). The converter writes `failures none`, `retractions none` and `rejected none` wherever the JSON scenario had an empty list (R-CASE-10) [PSC B8].
+- Tests: for each, the text case and JSON scenario give equal outputs; the counts are 13 and 16. `notChecked` is empty for every converted case, so no expectation is lost with the JSON. Every converted case states its failures, retractions and rejected items or the matching `none` [PSC B8].
 
 **P3.7 Convert the 16 program examples** · T1
 - Files: create `src/__tests__/programs/examples/`, holding a `.ppl` and, where the example runs records, a `.pplcase`; modify `src/__tests__/program-examples.test.ts`.
-- Build: apply each JSON patch once, then convert the result. Compile-failure examples expect the code from the spec's 6.5 table and the rule name. If text cannot express an example's mistake, list it with the reason.
+- Build: apply each JSON patch once, then convert the result. Compile-failure examples expect the code from the spec's 6.5 table and the rule name. If text cannot express an example's mistake, list it with the reason. An example that tests the reserved `ctx.` prefix is one of these: text has no context references, so a quoted name may begin with `ctx.` (spec 6.5) [PSC A28].
 - Tests: 16 accounted for, converted or listed; expected results match the originals.
 
 **P3.8 Generator for evidence fixtures** · R-CASE-6
 - Files: create `src/__tests__/support/convert/fixtures-to-ts.ts` (temporary) and `src/__tests__/conformance/*.fixtures.ts` (generated once, then ordinary files), grouped by the stage each fixture tests.
-- Build: typed records and typed expected facts. No text blobs.
-- Tests: 169 fixtures out for 169 in; for each, the number of expected facts matches the original.
+- Build: typed records and typed expected facts. No text blobs. A fixture record whose key cannot be read cannot be built as a record (P3.1); it becomes a rejected item [PSC B7]. If that changes any fixture's expected facts, stop and report: phases 1 to 5 change no result.
+- Tests: 169 fixtures out for 169 in; for each, the number of expected facts matches the original; the count stays 169 with the bad-key fixtures included, and each of those is listed [PSC B7].
 
 **P3.9 Fixture tests use typed data** · R-CASE-6, R-EDGE-4
 - Files: modify `src/__tests__/support/fixture-runner.ts`, `src/__tests__/fixtures.test.ts` and other tests that read fixture files.
@@ -175,7 +183,7 @@ Each card follows the same steps: write the listed tests, see them fail, build, 
 **P3.10 Stage S1 typed** · R-REC-2, R-REC-3, T8
 - Files: modify `src/s1/types.ts`, `src/s1/payload.ts`, `src/s1/resolve.ts`, `src/record/bridge.ts`.
 - Build: S1 reads `EvidenceRecord` and `Retraction`. Digests must not change yet, so build the old digest input from the typed record inside `payload.ts`.
-- Build: the old digest input needs the original value back. The malformed kind and number normal form are enough for this; if a fixture shows otherwise, stop and report.
+- Build: the old digest input needs the original value back. The malformed kind and number normal form are enough for this; if a fixture shows otherwise, stop and report. For very long numbers, numbers outside the 64-bit range and structures, how the original value comes back is as the owner decides (open: long and out-of-range numbers, PSC B1, D1; how an unreadable list or object is kept, PSC B4). A record with an unreadable key reaches S1 as a rejected item, not a record [PSC B7].
 - Tests: fixture results and digests are unchanged; the S1 tests pass with typed input.
 
 **P3.11 Stages S2 and S3 typed**
@@ -185,8 +193,8 @@ Each card follows the same steps: write the listed tests, see them fail, build, 
 
 **P3.12 Stages S4 and S5 typed**
 - Files: modify `src/s4/*`, `src/s5/*` and their tests.
-- Build: S5 reads the choice field as a `Field`: present gives a class, absent gives Missing, malformed gives Invalid. `s5/types.ts` `read` keeps its three states with typed content.
-- Tests: fixture results unchanged; no `JsonValue` left in either folder.
+- Build: S5 reads the choice field as a `Field`: present gives a class, absent gives Missing, malformed gives Invalid, for each of the five kinds [PSC B3]. A choice outside the allowed list is malformed `text`, so it gives Invalid, as today [PSC B5]. `s5/types.ts` `read` keeps its three states with typed content.
+- Tests: fixture results unchanged; no `JsonValue` left in either folder; `'Maybe'`, a wrongly cased `'affirmed'`, `null` and a number in the choice field each give Unknown(Invalid) [PSC B5].
 
 **P3.13 Stage S6 typed**
 - Files: modify `src/s6/*`, `src/bound.ts`, `src/handoff.ts`, `src/preview.ts`, `src/execute/raw.ts` and their tests.
@@ -205,7 +213,8 @@ Each card follows the same steps: write the listed tests, see them fail, build, 
 **P3.16 Assessment statements in text** · R-CASE-5
 - Files: modify the grammar; create `src/case/assessment.ts`, `src/case/write.ts`.
 - Produces: `writeCase(node: CaseNode): string`, plus parse and write for requests, answers, actor and the registry.
-- Tests: parse then write then parse gives an equal tree for every converted case and for each assessment statement, including quotes, backslashes, line breaks and non-English text.
+- Build: the writer uses the forms P3.3 and P3.4 read: the five malformed kinds [PSC B2], `unrecognized` [PSC B6], the `none` statements [PSC B8], and the escape rules of R-LANG-13 [PSC D6]. It never writes a raw line break inside a string (R-LANG-15) [PSC A15]. How it writes a `structure` is as the owner decides (open: how an unreadable list or object is kept, PSC B4).
+- Tests: parse then write then parse gives an equal tree for every converted case and for each assessment statement, including quotes, backslashes, line breaks and non-English text; a case with each malformed kind, an unrecognized field and the three `none` statements round-trips [PSC B2, B6, B8]; everything written passes `checkSource` [PSC D6].
 
 **P3.17 `try:ppl` uses text**
 - Files: modify `src/try/try-ppl.ts`, `src/__tests__/try-ppl.test.ts`, `try/README.md`, `try/gerd/README.md`.
@@ -228,7 +237,7 @@ Each card follows the same steps: write the listed tests, see them fail, build, 
 
 **P4.2 What must share an identity** · R-ID-5, R-ID-6, T9
 - Files: create `src/__tests__/identity/partition.test.ts`.
-- Build: a table of pairs for contracts, questions, records, requests, answers and snapshots, each marked "same" or "different" by **today's** functions. Include reordered sources and codes, duplicate codes, changed kinds, changed episode rule, spacing, comments and declaration order, and the cases from the 12 canonicalization fixtures.
+- Build: a table of pairs for contracts, questions, records, requests, answers and snapshots, each marked "same" or "different" by **today's** functions. Include reordered sources and codes, duplicate codes, changed kinds, changed episode rule, spacing, comments and declaration order, and the cases from the 12 canonicalization fixtures. Include pairs that differ only in library version, and only in a `rationale` on the library or on any declaration: the spec says neither is part of an identity (R-LANG-9, R-ID-6) [PSC A17, A19]. If today's functions say a `rationale` is part of one, R-ID-5 wins: stop and report, so the spec lists the exception [PSC A19]. Pairs of very long and out-of-range numbers are marked as the owner decides (open: long and out-of-range numbers, PSC B1, D1).
 - Tests: the whole table passes before any identity changes; for every field in the contract, question, record, request and answer identities, changing only that field changes the identity.
 
 **P4.3 Contract and question identities** · R-ID-4
@@ -290,7 +299,7 @@ For P5.2 to P5.7:
 
 **P5.11 The guard** · R-GUARD-1, R-EDGE-1, T17
 - Files: create `src/__tests__/no-json.test.ts`.
-- Build: search `src/` and `try/` for `.json` files, `JSON.parse`, `JSON.stringify`, `JsonValue`, `canonicalize` and JSON imports. No allow-list beyond this test file. Also check the public API: no function accepts `unknown`, `any` or `object` as a program or a record. `IdValue` may be imported only inside `src/identity/`, `src/s1/payload.ts` and `src/assessment*.ts`, so it cannot become a new "any value" type.
+- Build: search `src/` and `try/` for `.json` files, `JSON.parse`, `JSON.stringify`, `JsonValue`, `canonicalize` and JSON imports. No allow-list beyond this test file. Also check the public API: no function accepts `unknown`, `any` or `object` as a program or a record. `IdValue` may be imported only inside `src/identity/`, `src/s1/payload.ts` and `src/assessment*.ts`, so it cannot become a new "any value" type. The guard does not search `docs/`. Whether new research JSON may be added there is as the owner decides (open: PSC C8).
 - Tests: T17 (planting each one fails the guard; the clean tree passes).
 - Then stop. The owner accepts the result.
 
@@ -313,18 +322,23 @@ Each slice lists, in its commit message, every existing expected result it chang
 
 **P6.3 Policy version 1: records that disagree** · R-FIX-4, T13
 - Files: modify `src/text/lower-evidence.ts`, `src/s6/base.ts`, `src/s6/materiality.ts`, `src/compile/types.ts`.
-- Build: `explicit-assertion` version `'1'`. When the admitted, current records for one evidence item fall in more than one class, the result is Unknown(Conflicting) and carries one kind from the closed list in R-FIX-4: `established-refuted`, `established-indeterminate` or `refuted-indeterminate`. The kind is one exported type that the compiler, engine and printed output share. A possible such record does the same and adds its own causes. The result lists the records earliest first. No record is given precedence. Version `'0'` is unchanged.
+- Build: `explicit-assertion` version `'1'`. When the admitted, current records for one evidence item fall in more than one class, the result is Unknown(Conflicting) and carries one kind from the closed list in R-FIX-4: `established-refuted`, `established-indeterminate` or `refuted-indeterminate`. The kind is one exported type that the compiler, engine and printed output share. A possible such record does the same and adds its own causes. The result lists the records earliest first. No record is given precedence. Version `'0'` is unchanged. Only this default exists: no per-item syntax for handling a kind differently is built here, and none is designed yet (P6.7a) [Decision 1].
 - Tests: T13 under version 1, and today's results under version 0; Affirmed with Indeterminate is unknown with kind `established-indeterminate`; two rules that swap established and refuted over the same Denied and Indeterminate records are both unknown; a criterion of `refuted when assertion = 'Indeterminate'` can still give "no".
 
 **P6.4 `settles` compiled** · R-FIX-1
 - Files: modify `src/text/lower-evidence.ts`, `src/identity.ts`, `src/compile/types.ts`.
-- Build: causes `missing`, `conflicting`, `invalid`, `inadmissible`, `indeterminate`. Part of the contract identity. Required in `ask` under version 1.
-- Tests: an empty list, a repeat and an unknown cause are errors; changing the list changes the contract identity, and reordering it does not; `settles` under version 0 is an error.
+- Build: causes `missing`, `conflicting`, `invalid`, `inadmissible`, `indeterminate`. Part of the contract identity. Required in `ask` under version 1, as `MISSING_CLAUSE` (R-LANG-5) [PSC A2]. `conflicting` is one word for all three kinds of disagreement; there is no word for a single kind. `indeterminate` covers only evidence whose records all do neither (R-FIX-4) [Decision 1]. `invalid` is compiled, because the spec lists it. Whether a care plan may use it is as the owner decides (open: whether a provider answer may settle an `invalid` record); until then no converted program lists it (P6.8).
+- Tests: an empty list, a repeat and an unknown cause are errors; changing the list changes the contract identity, and reordering it does not; `settles` under version 0 is an error; an `ask` without `settles` under version 1 gives `MISSING_CLAUSE` [PSC A2]; `settles established-refuted`, or any other single kind, is an unknown cause [Decision 1].
 
 **P6.5 Ask only when an answer can settle it** · R-FIX-1, T10
-- Files: modify `src/need.ts`, `src/assessment.ts`.
+- Files: modify `src/need.ts`, `src/assessment.ts`, `src/execute/types.ts`, `src/try/try-ppl.ts`.
 - Build: a question exists only if every current cause is listed in `settles` and no relevant gap exists. Otherwise the result has `cannotAsk` with what must be corrected.
-- Tests: Conflicting with and without `conflicting` listed; an incomplete source gives no question and names the source; an empty chart with complete coverage gives one.
+- Build: records that disagree always reach the provider, question or no question (R-FIX-4, "raised to the provider") [Decision 1; Appendix C, row P6.8]. For every evidence item that is Unknown(Conflicting) under version 1, the patient's result carries a disagreement notice: the evidence name, the kind, and the records from P6.3, earliest first, each with its class, source and date, undated ones last and marked. The default output of `try:ppl` prints it under its own heading. Then one of three things holds:
+  - `settles` lists `conflicting`, every other current cause is listed, and no gap exists: the question is asked, and it carries the same record list.
+  - The evidence has an `ask` that cannot be asked: `cannotAsk` says the records disagree and that no answer can settle them under this care plan, and names any gap.
+  - The evidence has no `ask`: the notice alone, with the same sentence.
+- The notice is never left out because a question is missing, and it never says which record is right. The spec sentence that defines "raised to the provider" was added on 2026-12-29 and awaits the owner's confirmation.
+- Tests: for each of the three kinds, with `conflicting` listed: one question, carrying the records earliest first, and the notice [Decision 1]. For each of the three kinds, with `conflicting` not listed: no question, `cannotAsk` with the sentence above, and the same notice with the same kind and record order. The same for evidence with no `ask`. A record with no usable date is last and marked. The printed default output shows the notice in all nine cases. Remove the notice and these tests fail. Conflicting with a gap gives no question, the notice, and the gap's name. An incomplete source gives no question and names the source; an empty chart with complete coverage gives one.
 
 **P6.6 Answer carries the records it settles** · R-FIX-1
 - Files: modify `src/assessment.ts`, `src/assessment-record.ts`, `src/record/types.ts`, `src/case/assessment.ts`.
@@ -334,12 +348,27 @@ Each slice lists, in its commit message, every existing expected result it chang
 **P6.7 Settled records stop counting** · R-FIX-1, T10, review focus 5
 - Files: modify `src/s4/select.ts`, `src/s6/base.ts`, `src/s6/causes.ts`, `src/account.ts`.
 - Build: a record on an accepted answer's list, with the same digest, is set aside as "settled by provider answer". Everything else counts normally.
-- Tests: T10, one per cause; a later disagreeing record gives Conflicting; a record changed after the question was asked still counts; an answer to one evidence item never settles another.
+- Tests: T10, one per cause, and for `conflicting` one per kind of disagreement [Decision 1]; once the answer is accepted the disagreement notice (P6.5) is gone and the settled records show as "settled by provider answer"; a later disagreeing record gives Conflicting and the notice again; a record changed after the question was asked still counts; an answer to one evidence item never settles another.
 
-**P6.8 Move programs to version 1** · R-FIX-1, R-FIX-4
-- Files: modify every `.ppl` in `try/` and `src/__tests__/programs/`; remove version `'0'` from the compiler and engine.
-- Build: list each case whose expected result changes, with the rule that explains it. Existing questions get `settles missing, inadmissible, indeterminate`, which is what an answer already resolves today. Do not add `conflicting` or `invalid` to any program: that is a clinician's choice.
-- Tests: the full suite; version `'0'` gives an error that names version `'1'`.
+**P6.7a Per-item disagreement: design it, or record that version 1 ships without it** · R-FIX-4 [Decision 1; Appendix C, "New card before P6.8"]
+- Needs: P6.7. P6.8 needs this card.
+- Files: create `docs/superpowers/records/pathway-language/foundation/disagreement-handling.md`. No library code.
+- Build: R-FIX-4 lets a care plan say how one named kind of disagreement is handled for one evidence item, and says that way "is not designed yet". The owner chooses one of two outcomes, and this card records which.
+  - **Design it.** The spec changes first: a proposal for R-FIX-4 and section 5.1, written as a spec change and approved by the owner. A clinician confirms it before any clinical use, as for P6.3 to P6.8. Only then does the coordinator write the cards that build it, and P6.8 waits for them.
+  - **Ship the default only.** The record says that policy version 1 has no per-item handling, that every disagreement is Unknown(Conflicting) and raised to the provider, and who decided and when.
+- This card does not design the syntax and does not pick the outcome.
+- Tests: none to run. The record names the outcome, the owner's decision and its date. Under "ship the default only", the P6.8 test that no program contains a per-item exception is the check.
+- Then stop. The owner decides.
+
+**P6.8 Move programs to version 1** · R-FIX-1, R-FIX-4 [Decision 1; E4, E5; Appendix C, row P6.8]
+- Needs: P6.7a.
+- Files: modify every `.ppl` and `.pplcase` in `try/` and `src/__tests__/programs/`; remove version `'0'` from the compiler and engine.
+- Build: list each case whose expected result changes, with the rule that explains it. The list has its own part for every case that changes because records disagree: Affirmed with Indeterminate, which was a plain yes and is now Unknown(Conflicting) with kind `established-indeterminate`, and Denied with Indeterminate, which was a plain no and is now `refuted-indeterminate`. A change outside these rules is a defect.
+- Build: existing questions get `settles missing, inadmissible, indeterminate`, which is what an answer already resolves today. Do not add `invalid` to any program: as the owner decides (open: whether a provider answer may settle an `invalid` record). Do not add `conflicting` to any existing program either: whether an answer may *settle* a conflict is the care plan author's choice for each item (spec section 13, call 3). The copies of the spec's own examples keep what the spec writes.
+- Build: leaving `conflicting` out does not hide a disagreement. After this slice, records that disagree are Unknown(Conflicting) with their kind, nothing that needs them is decided, and the provider sees the disagreement notice from P6.5 with the records earliest first. Where `conflicting` is not listed, "raised to the provider" means exactly that notice: no question is asked, and the result says the records disagree and that no answer can settle them under this care plan (R-FIX-4; this spec sentence awaits the owner's confirmation).
+- Build: no program gets a per-item exception for any kind of disagreement. None exists unless P6.7a ended in an approved design.
+- Build: list every pair of mirrored rules, such as "G6PD deficiency" and "no G6PD deficiency" over the same records. Under version 1 both are unknown when their records disagree [E4]. Each pair is also the same question asked twice [E5]. Rewriting one as `not` of the other is a recommendation only and is not done here.
+- Tests: the full suite; version `'0'` gives an error that names version `'1'`. For one converted program whose question does not list `conflicting`, and for one evidence item with no `ask`, each of the three kinds of disagreement gives: Unknown(Conflicting) with that kind; every recommendation and finding that needs the evidence not decided; the notice in the result and in the printed default output, records earliest first; no question. A new case covers Denied with Indeterminate, which no trial patient has (trial report section 6, point 5). A search finds no per-item exception in any program. In an isolated copy, remove the notice and confirm these tests fail.
 
 **P6.9 What matters** · R-FIX-5, T15
 - Files: create `src/matters.ts`.
@@ -350,12 +379,12 @@ Each slice lists, in its commit message, every existing expected result it chang
 **P6.10 Undecided only where it matters** · R-FIX-5, R-UND-2, T14
 - Files: modify `src/execute/execute.ts`, `src/recommendation.ts`, `src/execute/types.ts`.
 - Build: the four-row table in R-FIX-5.
-- Tests: T14, one per row, for a finding and a recommendation; the UTI draft should now match all 45 results the gap analysis expected (41 today). P3.6 records those 45 in the UTI test. If any differ, report them and do not adjust the expectation.
+- Tests: T14, one per row, for a finding and a recommendation; the UTI draft should now match all 45 results the gap analysis expected (41 today). P3.6 records those 45 in the UTI test. If any differ, report them and do not adjust the expectation. No clinician has confirmed the 45 expected results (trial report section 6, point 6). "45 of 45" means the engine matches the gap analysis, not that the results are clinically right; say so in the commit message.
 
 **P6.11 Questions only where they matter** · R-FIX-6, T15
 - Files: modify `src/need.ts`, `src/assessment.ts`.
-- Build: also require that the evidence matters to a recommendation or finding.
-- Tests: no question when applicability is false; no question for unused evidence; a question for `A or not A` with A unknown.
+- Build: also require that the evidence matters to a recommendation or finding. The disagreement notice (P6.5) is not a question and this slice does not remove it: a disagreement stays visible even where it does not matter for this patient. The spec does not say which is right, so the safer reading is built; listed for the owner's confirmation with the R-FIX-4 sentence.
+- Tests: no question when applicability is false; no question for unused evidence; a question for `A or not A` with A unknown; records that disagree on evidence that does not matter give no question and still give the notice.
 
 **P6.12 Recommendations that can never be proposed** · R-FIX-2, R-DL-7, T11
 - Files: create `src/text/analyze.ts`; modify `src/text/compile.ts`.
@@ -364,17 +393,19 @@ Each slice lists, in its commit message, every existing expected result it chang
 
 **P6.13 Evidence that can never match** · R-FIX-2, T11
 - Files: modify `src/text/analyze.ts`.
-- Tests: an empty value set and no admitted kind each give `EVIDENCE_NEVER_MATCHES` at that clause; undecided evidence does not.
+- Build: an empty expansion is written `codes none`, the one spelling from P1.4 [PSC A11].
+- Tests: an empty value set (`codes none`) and no admitted kind (`kind none`) each give `EVIDENCE_NEVER_MATCHES` at that clause; undecided evidence does not.
 
 **P6.14 Warnings** · R-FIX-2, T11
 - Files: modify `src/text/analyze.ts`.
-- Build: `CONDITION_CONSTANT`, `CLAUSE_NO_EFFECT`, `UNUSED_DECLARATION`. Warnings never stop compilation.
-- Tests: one positive and one negative each; no converted program gains a warning without a written reason.
+- Build: `CONDITION_CONSTANT`, `CLAUSE_NO_EFFECT`, `UNUSED_DECLARATION`. Warnings never stop compilation. `UNUSED_DECLARATION` covers every kind of declaration, including `codesystem`, `valueset`, `expansion` and `citation` [PSC A27, D4].
+- Waits: a warning for a finding that does not depend on applicability [E13], and a warning for two evidence rules that differ only in direction [E5]. Each is a new rule with no spec wording and no code name. The coordinator adds them here once the owner approves the spec change. Do not build them before that.
+- Tests: one positive and one negative each; an unused `codesystem`, `valueset`, `expansion` and `citation` each give `UNUSED_DECLARATION` [PSC A27]; no converted program gains a warning without a written reason.
 
 **P6.15 Citations checked** · R-FIX-7, T16
 - Files: create `src/text/citations.ts`; modify `src/text/compile.ts`, `src/try/try-ppl.ts`.
-- Build: `compileText(sourceText, fileName, options?: { documents?: ReadonlyMap<string, string> })`; the library still opens no files. Codes `CITATION_HASH`, `CITATION_LINES`, `CITATION_QUOTE` (errors); `CITATION_NOT_CHECKED`, `CITATION_MISSING`, `LABEL_NOT_QUOTED` (warnings). `try:ppl` gains `--documents <folder>`.
-- Tests: T16; a quote that is right except for spacing is still an error; a document with Windows line endings is hashed as given.
+- Build: `compileText(sourceText, fileName, options?: { documents?: ReadonlyMap<string, string> })`; the library still opens no files. Codes `CITATION_HASH`, `CITATION_LINES`, `CITATION_QUOTE` (errors); `CITATION_NOT_CHECKED`, `CITATION_MISSING`, `LABEL_NOT_QUOTED` (warnings). `try:ppl` gains `--documents <folder>`. A citation's `file` is the name under which the caller supplies the document, the key of `documents`; the library never reads it as a path [E3]. Line numbers written inside `explains` or `rationale` prose are not checked; the README says so in P7.1 [E6].
+- Tests: T16; a quote that is right except for spacing is still an error; a document with Windows line endings is hashed as given; a `file` of `'../gerd.md'` matches only a document supplied under exactly that name, and is otherwise `CITATION_NOT_CHECKED` [E3]; a wrong line number inside `explains` prose gives no diagnostic, and the same number in `cites` does [E6].
 
 **P6.16 What blocks publication** · R-UND-2, R-FIX-7
 - Files: create `src/publication.ts`.
@@ -388,12 +419,12 @@ Each slice lists, in its commit message, every existing expected result it chang
 
 **P7.1 Library README** · R-FIX-9, R-EDGE-2
 - Files: `README.md`, `try/README.md`.
-- Build: describe the text language, how to run it, every diagnostic code, current limits, and that stored programs are kept as text. Correct line 495: episode-only admissibility is implemented. Keep "not for patient care".
+- Build: describe the text language, how to run it, every diagnostic code, current limits, and that stored programs are kept as text. Say that line numbers inside prose are not checked and belong in `cites` [E6]. Correct line 495: episode-only admissibility is implemented. Keep "not for patient care".
 - Tests: every command shown runs; every code in `PplCode` is listed, checked by a script.
 
 **P7.2 RFC and contracts** · spec section 11
-- Files: the RFC, the first-program contract, the evidence contract and the Stage A specification under `docs/superpowers/`.
-- Build: a dated note at each replaced passage, pointing to the spec. Do not rewrite history.
+- Files: the RFC, the first-program contract, the evidence contract and the Stage A specification under `docs/superpowers/`; and every place listed in section 4 of `effect-on-other-plans.md` (branch `docs/ppl-foundation-effect`), or a dated note at the top of each plan that names the spec [PSC C9].
+- Build: a dated note at each replaced passage, pointing to the spec. Do not rewrite history. Name every earlier approval the spec replaces. Which ones it replaces is as the owner decides (open: PSC C2, C3, C4): OD-3, OD-5, R-PROD-3, D-AV-09 and R-SEM-1; OD-1, OD-2 and OD-9; and the verdict for each unfinished AV slice. The Composition rows are as the owner decides (open: Composition K4–K7, PSC C1; PSC C7). Do not start this slice until section 11 of the spec carries those decisions.
 - Tests: a script confirms each row of the spec's section 11 table has its note.
 
 **P7.3 Final check**
