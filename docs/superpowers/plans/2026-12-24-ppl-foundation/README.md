@@ -186,7 +186,7 @@ Only the coordinator edits this table. States: `ready`, `locked`, `working`, `re
 | P6.2 | Set-aside records printed | P6.1 | | locked |
 | P6.3 | Policy version 1: records that disagree | P6.1 | R | locked |
 | P6.4 | `settles` clause compiled | P6.3 | | locked |
-| P6.5 | Ask only when an answer can settle it | P6.4 | R | locked |
+| P6.5 | Ask when an answer can settle it; always ask when records disagree | P6.4 | R | locked |
 | P6.6 | Answer carries the records it settles | P6.5 | | locked |
 | P6.7 | Settled records stop counting | P6.6 | R | locked |
 | P6.7a | Per-item disagreement handling: designed and approved by the owner, or recorded as not in version 1. No code. Added 2026-12-29 from the trial report | P6.7 | R | locked |
