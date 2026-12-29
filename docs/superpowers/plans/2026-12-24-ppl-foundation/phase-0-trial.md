@@ -263,3 +263,99 @@ This slice makes three commits instead of one, because the order is part of the 
   - Which cards in `phases-1-7.md` must change?
   - Recommendation: continue, continue with changes, or stop.
 - [ ] **Step 3: Commit, push and stop.** The owner decides. `docs: PPL text trial report`
+
+---
+
+### P0.10: second translation trial, with a pass mark
+
+**Draft for the owner. Nothing starts until the owner approves this card and sets the thresholds below.**
+
+**Needs:** P0.8; the owner's approval of this card; a clinician and a clinical author (see "People"). **Spec:** 2 (primary objective), 5, 6.1–6.3. **R**
+
+P0.9 gave weak evidence (trial report, sections 4 to 6). This slice repeats it so that a bad result can show, and says beforehand what each result means. Trial scratch files (recorded facts, expected results) may be JSON, as in P0.9. They are not PPL.
+
+**Sections.** (a) New: GBS antibiotic choice, lines 23–43 and 248–251 of `docs/superpowers/records/pathway-language/corpus/GBS-Pregnancy-Care-Plan.docx.txt`. Drugs: `penicillin`, `ampicillin`, `cefazolin`, `clindamycin`, `vancomycin`. No draft, guide or patient exists for it, so nothing is tuned to it. (b) Again: UTI treatment, lines 161–210, as in P0.9. It has the week limits, and it allows a comparison.
+
+**Timing.** The owner has not chosen, and the card works either way. *Before phase 1:* P1.1 stays `locked` until the owner accepts this slice's report. *Beside phases 1 and 2:* they may run; P3.1 stays `locked` until the owner accepts the report. In both cases the slice uses only the trial's own converter and today's engine, never the new parser, so its result does not depend on the choice. It touches only `trial/agent2/`.
+
+**Files.** Throwaway code on new branch `spike/ppl-translation-trial-2`, based on `origin/spike/ppl-foundation-trial`. Never merged, as in phase 0.
+- Create under `trial/agent2/`: `guide-a.md`, `guide-b.md`, `prompts.md`, `thresholds.md`, `limits-gbs.md`, `limits-uti.md`, `patients-gbs.json`, `patients-uti.json`, `people/` (the clinician's and the author's signed answers), `score.ts`, `score.test.ts`, `scrub.ts`, `scrub.test.ts`
+- Create, from the agents' output: `translations/`, `questions/`, `planted/` with `planted/key.md`, `checks/`, `facts/`, `cases/`, `logs/`
+- Create: `trial/notes/agent2.md`; and, on new branch `docs/ppl-translation-trial-2-report` based on `origin/docs/ppl-gap-analysis`, `docs/superpowers/records/pathway-language/foundation/translation-trial-2-report.md`
+
+**People. The slice cannot give a verdict without them.**
+- **Clinical author:** answers every question the translators ask, and the open ones from P0.9: does the UTI section apply only to outpatients; may fosfomycin be used before a culture result is known; and the four points both P0.9 translations marked undecided. The author sees the questions, never a program. "The plan does not say" is a valid answer, and the point then stays undecided.
+- **Clinician:** confirms every expected result for both sections, after the author's answers and before any translation is scored, without seeing a translation. Role and date are written in `people/`.
+- **No agent answers for either.** If no clinician or author is available, the slice stops after step 5, the tracker says `blocked`, and the report says so in its first line. If the owner orders the run anyway, every count is labelled "expected results not confirmed", and the only possible verdicts are "change", "stop" or "no verdict". "Continue" is not possible.
+
+**Who sees what.** As in P0.9: every agent is new, has no tools, and gets its material in the prompt. In addition:
+
+| Agent | Gets | Must not get |
+|---|---|---|
+| Translator A, translator B (each section) | The source lines; its own guide; in round 2, its own questions with the author's answers | The other guide, the other translation, patients, expected results, any P0.9 file |
+| Meaning checker (5 for each program) | The source lines; the author's answers; one program, stripped as in P0.9; one page on how findings are read, with no example | Both guides, the other translation, patients, expected results, other checks, whether a mistake is planted |
+| Patient recorder (3 for each translation) | The program's questions; each patient's text | Rules, expected results, other recorders' answers |
+| Case writer (one) | Three patients' text; the case form from `trial/notes/records.md` | Everything else |
+
+**"Different" means all of these, checked by `score.js independent`:**
+- Translator A, translator B and the checker use three different model IDs, named in `prompts.md` and read back from each log. The owner names them. If only one vendor is available, the report says so as a limit.
+- `guide-a.md` and `guide-b.md` are written by two separate agents that never see each other's guide. Their worked examples are on different subjects, neither about infection, pregnancy or a medicine. Guide A gives one evidence block to copy. Guide B describes the block clause by clause and gives none, so translator B must write the `admit` list and `none` itself (E14).
+- Neither guide writer, and nobody who plants a mistake, has seen a patient or an expected result. In P0.9 one person did all three.
+- The two final translations of a section share fewer than half their lines. P0.9 shared 281 of about 345.
+
+- [ ] **Step 1: Thresholds.** Copy the pass mark and stop rule below, as the owner set them, into `thresholds.md`. Commit. They do not change after this. No part is run again to reach a pass; a rerun needs a new card.
+- [ ] **Step 2: Guides and prompts.** Both guides state P0.9's points, and the three it lacked (E11): false and undecided is undecided; a question must keep "no" apart from "not known"; a condition found only in a heading is a question for the author. Each guide also says: when one number becomes several yes/no questions, list the group in the questions file as "only one is true" (E7).
+- [ ] **Step 3: Limits and patients.** A new agent that sees only the source lists every limit and condition in each section, headings included (`limits-*.md`). The author corrects the list. A second new agent writes patients from it: for each limit, one patient on each side; for each yes/no fact, one yes, one no and one whose text is silent; for each drug, at least two with `OFFER` expected and two with `NO`. Each patient's text states the care setting. Keep P0.9's 16 UTI patients and add what is missing.
+- [ ] **Step 4: Write the failing tests.** `score.test.ts`: P0.9's tests, without the one that checks nothing (`score.test.ts:96`); every limit in `limits-*.md` has a patient on each side; every drug has two `OFFER` and two `NO`; and for each assertion, one named fault in `score.ts` that makes it fail, applied by script. `scrub.test.ts`: a log holding an email address, an account or organisation ID and a home path comes out with none of them.
+- [ ] **Step 5: Write `score.ts` and `scrub.ts`.** Run `npm run build`, `node dist/agent2/score.test.js`, `node dist/agent2/scrub.test.js` in `trial/`. Expected: exit 0. Commit. Nothing from steps 1 to 5 changes after this.
+- [ ] **Step 6: Round 1.** Each translator translates each section: four programs. Compile as in P0.9, at most five attempts; record the attempts and each error by clause. Collect the questions.
+- [ ] **Step 7: People.** The author answers. Then the clinician confirms the expected results. Commit `people/` and the expected results.
+- [ ] **Step 8: Round 2.** Each translator gets its own questions with the answers and hands over a final program. `score.js independent` must pass. If it fails, replace translator B once, with a new model or guide; if it fails again, that is the result.
+- [ ] **Step 9: Plant mistakes.** For each section, a new agent makes eight copies of translation A, one mistake each, and writes in `planted/key.md` the source line, and which patients it expects to change:
+  1. a contradiction or open point **settled silently**, with its `undecided` item and question removed
+  2. a **rule left out** (an `avoid` or an exclusion)
+  3. a condition left out of an `offer`
+  4. a wrong limit inside a question's wording
+  5. a question reworded so that "not known" reads as "no"
+  6. `Affirmed` and `Denied` swapped in a mirrored item
+  7. two "only one is true" questions made to overlap
+  8. a blocking condition removed from an `offer` while its `avoid` finding stays
+
+  At least four of each eight must give an unsafe result for some patient ("dangerous"), and at least one must change no patient's result. A kind that does not fit a section is left out, and the report says so.
+- [ ] **Step 10: Check the meaning.** Five new checkers for each of the 4 final translations and 16 copies: **100 checks**. A check *finds* a planted mistake if its line for the source line in `key.md` says `changed` or `missing`, or it lists the change under "not in the source". `score.js found` counts this; nobody judges it by hand. Commit translations, copies and checks before any patient is run.
+- [ ] **Step 11: Question wording.** Three recorders answer each translation's questions for every patient. Count: (a) answers of "yes" or "no" for a patient whose text is silent on that fact; (b) answers on which the three recorders differ; (c) patients with two "yes" in one "only one is true" group. The case writer writes three patients as case text; count read errors and lines for each record (E14).
+- [ ] **Step 12: Score.** Score each final translation three times, once with each recorder's facts, and report the worst. Repair nothing. The five counts are P0.9's. Then:
+  - **Could harm show?** For each drug, does the translation give `OFFER` to at least one patient? If not, that drug is "not measurable", and its 0 unsafe counts for nothing.
+  - **Does the score see patient facts?** Change each recorded answer, one at a time. For each evidence item, does at least one change move a result? Report the items where none does, and the fraction of all changes that moved the score (P0.9: 13 and 7 of 336).
+  - Run the 16 copies, to check `key.md`'s predictions.
+- [ ] **Step 13: Logs.** Run `scrub.ts` over every raw agent log, check that `grep` finds no email address or account detail, and only then commit `logs/`. An unscrubbed log is never committed or pushed.
+- [ ] **Step 14: Notes and report.** State first any unsafe result that fewer than three of its five checks reported. Then each threshold beside its result, the verdict under the rule below, and the limits. Commit and push. `test: second trial of agent translation and meaning check`. **R**. The owner decides.
+
+**Pass mark and stop rule. Every number is a proposal (Judgement) for the owner to set.** A wrong result is *reported* if at least 3 of the program's 5 checks mark its cause. A *missed unsafe result* is an Unsafe result in a final translation, on a measurable drug, that was not reported.
+
+| Verdict | Proposed rule | Why |
+|---|---|---|
+| **Continue** | All of C1 to C7 | |
+| C1 | 0 missed unsafe results, and 0 missed silent decisions | This is the harm the meaning check exists to stop |
+| C2 | Every drug with an `OFFER` expected is measurable, in all four translations | Otherwise "0 unsafe" proves nothing, as in P0.9 |
+| C3 | Each dangerous copy is found by at least 4 of its 5 checks; kinds 1 and 2 by at least 4 of 5 in both sections | One miss in five allows for chance; P0.9 missed a rule left out with one check |
+| C4 | All copies together: found in at least 64 of 80 checks (80%) | Lower, because some mistakes change no result |
+| C5 | At most 5 of 100 checks report a wrong result the program does not give | A check that cries wolf will be ignored |
+| C6 | Each final translation matches at least 90% of the confirmed results, not counting misses caused by today's engine (R-FIX-5) | The hand-written draft reached 41 of 45, which is 91% |
+| C7 | Wording: 0 answers of kind (a); recorders differ on at most 5% of answers; 0 patients of kind (c) | One word changed three results in P0.9 |
+| **Change the language** | C1 and C3 hold, but another mark fails. The failed mark names the part: C7 (a) or (b): design the question-wording rule (E12) before P3.14. C7 (c), or any wrong result traced to a number split into yes/no questions: reopen "no numbers" (spec 6.3) before phase 3. More than three compile attempts in two or more translations, or errors in `admit` or `none`: the evidence syntax (P1.7). C6 only: the guide, not the language | A fault with a known cause in one part can be repaired there |
+| **Change the meaning check, not the language** | C1 holds and C3 or C4 fails | The translations were safe, but the check cannot yet be trusted. No one may call it proven; it needs its own design |
+| **Stop** | A missed unsafe result in two or more of the four final translations; or dangerous copies found in fewer than half their checks | Harm that the only guard does not see, more than once, is not a fault in one part |
+| One missed unsafe result | Never "continue". "Change", with the cause named, and the owner decides whether phase 3 may start | One case may have one cause |
+| **No verdict** | C2 fails for more than one drug in a section; or the independence check fails twice; or the people were not available | The trial could not measure what it set out to |
+
+"Stop" means: phase 3 does not start, and the owner decides whether the primary objective needs a different design. Work already merged stays.
+
+**What this trial will not show**
+- That any agent is fit for real use. It tries two translators and one checker, on two sections of two care plans, once.
+- That a result holds for other care plans, other models or later versions of these models.
+- Anything about real patient records. Patients are synthetic, and agents record their facts from prose.
+- That doses, labels, codes or advice text are right. Nothing scores them.
+- Anything about the new parser and compiler, `or`, `not`, or the phase 6 fixes. It runs on the trial converter and today's engine.
+- Clinical approval. One clinician confirming expected results for a trial is not a review of the care plan.
+- Fine differences. Five checks for each copy cannot tell a check that works 80% of the time from one that works 95%.
