@@ -47,6 +47,7 @@ OD-7 is direction, not authorization: no slice here acts on it.
 | D-AV-08 | Comparison policy v1 | proposed | Owner | AV-A4 | start: AV-B7 |
 | D-AV-09 | Criteria for deprecating, then retiring, JSON program authoring | proposed | Owner | AV-D6 | — |
 | D-AV-10 | Author-facing language scope for the guide and trial after K1c reconciliation | open | Owner | AV-A6 | start: AV-C1; accept: AV-D1 |
+| D-AV-11 | Lift the owner's pause on AV-A4 | open | Owner | AV-A4 | — |
 
 ### D-AV-01 — Lowering target and identity-bearing representation
 
@@ -117,6 +118,10 @@ Who the physician author is; whether a second clinician reviews a sample of sour
 
 A6 maps K1c's capability matrix onto the language. The owner approves which constructs are documented for authors and used in the trial, and which unsupported requirements are recorded as known gaps rather than built.
 
+### D-AV-11 — Owner pause on AV-A4
+
+The owner paused AV-A4 on 2026-12-27 and confirmed the pause on 2026-12-29. While this decision is `open`, AV-A4 is `awaiting-decision`: nobody reviews, repairs, continues or accepts it. Only the owner lifts the pause, by a dated entry in the log below. The foundation plan says to decide again after its slice P3.5 and to re-plan AV-A4 against the text format (`8ec163521936752eafb27eb4dec79cf7788534ca:docs/superpowers/plans/2026-12-24-ppl-foundation/README.md`). When the pause is lifted, the entry says how the work resumes: back to review of Repair 5 as submitted (`awaiting-decision → in-review`), or back to the executor for the re-plan (`awaiting-decision → in-progress`). "Settled by AV-A4" in the table means only that the question belongs to that slice; an agent never approves it. This is separate from D-AV-08, which stays `proposed`.
+
 ## Decision log
 
 Append dated entries. Never edit an earlier one.
@@ -136,3 +141,4 @@ Append dated entries. Never edit an earlier one.
   - **Q2.** When the first execution fails for reasons outside the author's control, the affected measure is not-evaluated. The failed execution and its evidence are preserved. A documented retry with identical execution inputs is permitted as a separate attempt, distinguished from the original. It never improves or replaces the recorded original result. Engine defects, infrastructure failures and host limits are not attributed to the author. Implementation: AV-A4 § R5.
   - Q1 needs a SPEC §6.10 amendment (category B row). Its exact text is in AV-A4 § R6 and is routed to the reviewer or owner for AV-PLAN reopening (EXECUTE §7.1 state G). SPEC.md is unchanged.
 - 2026-12-29: Owner retired AV-B1a (owner's words: "ok yes retire it"; "yes mark it as retired in the tracker"). Meaning: branch `feat/ppl-av-b1a` stays unmerged and is kept for reference; nobody merges, repairs or builds on it. Reason: the PPL text foundation replaces the author-facing syntax that D-AV-02 proposes, so the approval AV-B1a waited on is not expected (`8ec163521936752eafb27eb4dec79cf7788534ca:docs/superpowers/plans/2026-12-24-ppl-foundation/README.md`, section "Paused work in the other PPL plans"; reasons in `docs/superpowers/records/pathway-language/foundation/effect-on-other-plans.md` at the same commit). Recorded in [TRACKER.md](TRACKER.md#current-work) as `ready → queued` behind the new start gate EXT-FOUNDATION ([DEPENDENCIES.md](DEPENDENCIES.md)). No decision status changed here: D-AV-02 stays `proposed` with its gates unchanged, and whether to mark it `superseded` is left to the owner. Nothing approved.
+- 2026-12-29: Owner pause on AV-A4 recorded as D-AV-11 (`open`). The owner paused AV-A4 on 2026-12-27 until the foundation trial report. On 2026-12-29, asked "Keep AV-A4 paused?", the owner said "yep keep that paused", and then "yes please" to marking it paused in this tracker. Paused, not retired: the work is kept and may resume, re-planned against the text format (`8ec163521936752eafb27eb4dec79cf7788534ca:docs/superpowers/plans/2026-12-24-ppl-foundation/README.md`, section "Paused work in the other PPL plans": "Still paused: owner, 2026-12-29. Re-plan it against text after P3.5"; reasons in `docs/superpowers/records/pathway-language/foundation/effect-on-other-plans.md` at the same commit). [TRACKER.md](TRACKER.md#current-work): AV-A4 `in-review → awaiting-decision`. Where the work stood: Repair 5 (re-review 4 findings R10–R12, O1; candidate 04483487aebb47c345fed4caa4527755c78fd862) was submitted at aaf669d3aa7d8d337b98dbe02af13c3a3549373f and was waiting for independent re-review 5, which has not been done. D-AV-08 stays `proposed`. Nothing approved.

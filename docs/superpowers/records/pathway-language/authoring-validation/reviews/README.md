@@ -52,3 +52,4 @@ Re-reviews append a dated `## Re-review N` section that ends with its own `Verdi
 - 2026-12-22 [AV-A4 re-review 2](AV-A4.md) — changes-requested at 8ad6ef33. R3–R6.
 - 2026-12-22 [AV-A4 re-review 3](AV-A4.md) — changes-requested at 26a89664. R7–R9.
 - 2026-12-22 [AV-A4 re-review 4](AV-A4.md) — changes-requested at 835a93a8. R10–R12.
+- 2026-12-29 [AV-A4 owner pause (not a review)](AV-A4.md) — awaiting-decision at aaf669d3. Paused by the owner, D-AV-11; Repair 5 not reviewed.

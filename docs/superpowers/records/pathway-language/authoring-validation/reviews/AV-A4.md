@@ -302,3 +302,13 @@ Python 3.10.5 and Node 24.12.0, python3 -B artifacts/AV-A4/repair-4/check-a4-r4.
 No new owner decision. D-AV-08 remains proposed. No successor released.
 
 Verdict: changes-requested
+
+## Owner pause, 2026-12-29 (not a review)
+
+Reviewer: none. Owner direction recorded by the coordinating session; no review was performed
+Reviewer kind: agent
+Target: aaf669d3aa7d8d337b98dbe02af13c3a3549373f
+
+This entry exists because the tracker move `in-review → awaiting-decision` needs a matching line here. It is not a finding about Repair 5 and says nothing about its quality. The owner paused AV-A4 on 2026-12-27 and confirmed on 2026-12-29 ("yep keep that paused"; "yes please" to marking it in the tracker). Repair 5, submitted at the target above, was waiting for independent re-review 5; that review has not been done. The pause is lifted only by the owner (D-AV-11 in [DECISIONS.md](../DECISIONS.md#d-av-11--owner-pause-on-av-a4)). Re-review 5 by an independent reviewer is still required before any acceptance.
+
+Verdict: awaiting-decision

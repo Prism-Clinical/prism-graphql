@@ -7,7 +7,7 @@ Read [EXECUTE.md](../EXECUTE.md) first. It is part of this prompt.
 - **Requires:** AV-A3
 - **External gates:** none
 - **Decisions gating this slice:** none
-- **Decisions settled here:** D-AV-08
+- **Decisions settled here:** D-AV-08, D-AV-11
 - **Cases owned:** AVC-P04, AVC-C32
 
 ## Objective
