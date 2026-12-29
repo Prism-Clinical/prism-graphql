@@ -339,7 +339,7 @@ InsufficientEvidence caused by coverage is a gap, not `indeterminate`.
 - The engine lists the records the question is about, by key, revision and digest, when it asks. The answer carries that list. Those records stop counting toward the value and stay visible as "settled by provider answer".
 - A record that is not on the list, including a changed version of one that is, still counts. If it disagrees with the answer, the result is Unknown(Conflicting) again.
 - An answer settles only records, or their complete absence. It never settles a **gap**: incomplete coverage, a failed source or a rejected item. This matches the rule kept at the end of this section.
-- If a gap exists, or a current cause is not listed in `settles`, the question is not asked. The result says what must be corrected instead.
+- If a gap exists, or a current cause is not listed in `settles`, the question is not asked. The result says what must be corrected instead. Records that disagree are the exception: R-FIX-4 puts every disagreement to the provider, whatever `settles` lists (owner, 2026-12-29). How that exception meets a gap or another cause on the same evidence is open (R-FIX-4, point d).
 - `settles` is part of the evidence contract's identity, so an answer given under one rule cannot be used under another.
 
 **Needs a new policy.** The current policy, `explicit-assertion-v0`, forbids giving any source precedence (evidence contract section 4 and its list of unsupported features). R-FIX-1 and R-FIX-4 therefore define `explicit-assertion` version `1`. Every `evidence` statement names its policy. Steps 1–5 use version `0`, which rejects `settles`; step 6 adds version `1`, converts the active programs and removes version `0`. This follows Stage A lines 225 and 485, which allow provider precedence only through the query's own contract.
@@ -385,13 +385,27 @@ Stage A section 6.5 treats contradictions as reviewable messages. Making the fir
 | `refuted-indeterminate` | One that refutes and one that does neither, and none that establishes |
 
 - **Default.** Evidence whose records disagree is Unknown(Conflicting) and carries the kind. Nothing that needs it is decided, and it is raised to the provider who is running the care plan for that patient. The result lists every record involved with its class, source and date, earliest first; a record with no usable date is listed last and marked.
-- **"Raised to the provider"** means this *(wording added 2026-12-29; it awaits the owner's confirmation)*: the patient's result shows the disagreement as an item for the provider, with the evidence name, the kind and the record list above, in the default output. This happens whether or not the evidence has a question. If its `ask` lists `conflicting` in `settles`, every other current cause is listed too, and no gap exists, the question is also asked, and an answer settles the listed records (R-FIX-1). If not, no question is asked, and the result says that the records disagree and what must be corrected (R-FIX-1): the gap, or that this care plan lets no answer settle them.
+- **"Raised to the provider"** means this *(decided by the owner on 2026-12-29)*: the disagreement is put to the provider as a decision, and only the provider can settle it. A notice alone is not enough. The owner's words: "when records disagree, the provider is the only one who can make the call to settle the conflict. We aren't just providing a notice, we are letting them decide and then the rest of the care plan can make a recommendation after they have resolved it." And: "the disagreement/conflict should be resolved no matter what, but it may or may not reflect a difference in what is recommended in the care plan. Those two things are not dependent."
+  - For every evidence item whose records disagree, the engine asks the provider a disagreement question. It carries the evidence name, the kind and the record list above.
+  - This is the default for every care plan, converted ones included. It needs no `conflicting` word in `settles`, and it is asked whether or not the evidence has an `ask`.
+  - It is asked whether or not the evidence matters to this patient's result. This is a stated exception to R-FIX-5 and R-FIX-6, for disagreements only. Resolving the disagreement and what the care plan recommends are independent.
+  - Until the provider answers, the evidence stays Unknown(Conflicting) and nothing that needs it is decided. The answer settles the listed records as in R-FIX-1: they stop counting, and stay visible as "settled by provider answer". The care plan then evaluates as usual.
+  - A result that does not depend on the evidence is the same before and after the answer.
+  - The answer holds as R-FIX-1 says: for the listed records only. A record not on the list, including a changed version of one that is, still counts, and if it disagrees the question is asked again.
+  - PPL still never picks a winner, and the question never says which record is right.
+- **Not settled by that decision (open: owner).** Until each is decided, nothing here presumes an answer.
+  - (a) What the provider may answer: only "established" or "refuted", or also "cannot tell", and what happens then.
+  - (b) What the question says, and who it is addressed to, when the evidence has no `ask`.
+  - (c) What `conflicting` in `settles` now means, since a disagreement is always asked. The word stays valid until this is decided.
+  - (d) When the same evidence also has another cause, such as a missing or unreadable record, or a gap: whether the disagreement question is still asked, and whether its answer settles only the disagreement. Whether an answer may settle an `invalid` record stays open as well (section 13, call 3).
+  - (e) Whether the answer should also end at some point that R-FIX-1 does not give, such as the end of the encounter.
+  - (f) Whether the same holds for the other ways evidence becomes Unknown(Conflicting): versions of one record that conflict (R-FIX-1 table), and a record that only *might* be admitted (the "possible disagreement" below).
 - The kind does not depend on which class a rule calls "established". A rule for "no G6PD deficiency" and a rule for "G6PD deficiency" over the same records are both unknown.
 - A record that *might* be admitted, for example because its encounter is unknown, counts as a possible disagreement: the result is unknown and that record's own causes are added.
 - Records outside the evidence item's episode or encounter are not admitted, so they never disagree with records inside it. A finding from an earlier pregnancy does not conflict with one from this pregnancy when the care plan asks about this one.
 - **The care plan may say otherwise, one evidence item at a time.** It already chooses which assertions establish and which refute. A way to say how a named kind is handled for one item, such as "a later record replaces an earlier indeterminate one", is not designed yet. Until it is, only the default exists.
 - The compiler never refuses a care plan for not saying how disagreement is handled. A care plan that disagrees with itself is a different matter and is an error (R-FIX-2).
-- `settles conflicting` covers all three kinds. `settles indeterminate` covers only evidence whose records all do neither. *(Judgement)*
+- `settles conflicting` covers all three kinds. `settles indeterminate` covers only evidence whose records all do neither. *(Judgement)* Since 2026-12-29 a disagreement is asked without the word; what the word then adds is open point (c) above.
 
 *(Judgement: this sends more cases to the provider than today, including Affirmed with Indeterminate, which today is a plain yes.)*
 
@@ -429,7 +443,7 @@ This never misses an item that could change the result. In 20,000 random formula
 
 **Today:** a question is raised even when the recommendation already does not apply.
 
-**Rule:** ask only if the evidence matters, as defined in R-FIX-5, to a recommendation or finding for this patient.
+**Rule:** ask only if the evidence matters, as defined in R-FIX-5, to a recommendation or finding for this patient. The one exception is a disagreement question (R-FIX-4): it is asked whether or not the evidence matters (owner, 2026-12-29).
 
 ### R-FIX-7 Citations that are never checked
 
@@ -481,12 +495,12 @@ During steps 2–4, a temporary comparison tool may read the old JSON. Step 5 de
 | T7 | 300 shuffles of declarations and records give identical results | R-DL-4 |
 | T8 | Every malformed record field gives Unknown, never yes or no | R-REC-2 |
 | T9 | Contracts that share or differ in identity today still do | R-ID-5 |
-| T10 | Provider answers settle each listed cause; a later disagreeing or changed record reopens the conflict; a gap or unlisted cause raises no question; changing `settles` changes the contract identity | R-FIX-1 |
+| T10 | Provider answers settle each listed cause; a later disagreeing or changed record reopens the conflict; a gap or unlisted cause raises no question, except a disagreement (T13); changing `settles` changes the contract identity | R-FIX-1 |
 | T11 | Each example under R-FIX-2 "Today" gives its code; an undecided item gives no false error; 21 evidence items give `ANALYSIS_LIMIT` | R-FIX-2 |
 | T12 | For each evidence item, used + contributed-to-unknown + set-aside records equals supplied records, in every case | R-FIX-3 |
-| T13 | Each kind of disagreement gives Unknown(Conflicting) with that kind, whichever class the rule calls established; a possible disagreeing record does too; records outside the episode or encounter never disagree; the records are listed earliest first; the disagreement is shown to the provider whether or not a question can be asked *(clause added 2026-12-29; it awaits the owner's confirmation)*; a care plan that says nothing about disagreement still compiles | R-FIX-4 |
+| T13 | Each kind of disagreement gives Unknown(Conflicting) with that kind, whichever class the rule calls established; a possible disagreeing record does too; records outside the episode or encounter never disagree; the records are listed earliest first; a care plan that says nothing about disagreement still compiles. Every disagreement is put to the provider as a question: for each kind, with and without an `ask`, with and without `conflicting` in `settles`, and where the evidence does not matter to the patient's result. Until the answer, results that need the evidence are not decided; after it they evaluate as usual; a result that does not depend on the evidence is the same before and after | R-FIX-4 |
 | T14 | Each row of the R-FIX-5 table; publication stays blocked in all of them | R-FIX-5, R-UND-2 |
-| T15 | No question is raised when no answer could change a result; one is raised when it could, including for `A or not A` with A unknown. The path rule is compared with trying every combination on random formulas | R-FIX-6 |
+| T15 | No question is raised when no answer could change a result, except a disagreement question (T13); one is raised when it could, including for `A or not A` with A unknown. The path rule is compared with trying every combination on random formulas | R-FIX-6 |
 | T16 | Wrong hash, wrong lines, wrong quote and a missing document each give their diagnostic | R-FIX-7 |
 | T17 | The JSON guard fails when a JSON use is planted, and passes on the final tree | R-GUARD-1 |
 
@@ -527,8 +541,8 @@ I read the slice lists and decisions, not every slice in full. Step 7 must searc
 Approving this document approves these unless you change them:
 
 1. Contradictory recommendations are errors, not warnings (R-FIX-2).
-2. Records that disagree make the evidence unknown and go to the provider, unless the care plan says otherwise for that item. PPL never picks a winner itself (R-FIX-4). Decided by the owner on 2026-12-27; the first version covered only Denied with Indeterminate.
-3. A provider answer can settle a conflict, but only for the records it was asked about, and only if the rule allows it. It never makes up for an incomplete or failed source (R-FIX-1). **Open question from the review:** may an answer also settle `invalid` records? Today an added answer already resolves missing, inadmissible and indeterminate evidence, but not conflicting or invalid (Verified). Each rule must list what it settles, so nothing is settled by default.
+2. Records that disagree make the evidence unknown and go to the provider, unless the care plan says otherwise for that item. PPL never picks a winner itself (R-FIX-4). Decided by the owner on 2026-12-27; the first version covered only Denied with Indeterminate. Decided further on 2026-12-29: "go to the provider" means the provider is asked to decide, always, and whether or not the evidence matters to what is recommended. A notice alone is not enough.
+3. A provider answer can settle a conflict, but only for the records it was asked about. For causes other than a disagreement, it does so only if the rule allows it; a disagreement is always put to the provider (call 2). It never makes up for an incomplete or failed source (R-FIX-1). **Open question from the review:** may an answer also settle `invalid` records? Today an added answer already resolves missing, inadmissible and indeterminate evidence, but not conflicting or invalid (Verified). Each rule must list what it settles, so nothing but a disagreement is settled by default.
 4. An undecided item no longer shows as the result for patients it cannot affect. It still blocks publication (R-FIX-5).
 5. Identities move to deterministic CBOR (R-ID-1).
 6. JSON stays only in the outside systems and JavaScript tool files listed in 4.5.
@@ -555,7 +569,7 @@ Decided by the owner on 2026-12-27, after the reviews of trial slices P0.3 to P0
 
 Added on 2026-12-27, at the owner's request and separate from the changes above: the primary objective and the new scope wording in section 2, and slice P0.9 in the trial. The example in 5.3 now cites line 199 instead of 200, which was a mistake.
 
-Added on 2026-12-29 by the coordinator, after the owner accepted the trial report. None is clinical. Each comes from a finding in the trial's proposed corrections (`proposed-spec-corrections.md` on branch `docs/ppl-spec-trial-findings`), in Appendix B of the trial report, or in its Appendix C. They are in two groups. The first states what the spec already implied. The second makes choices: each could have gone another way, and each changes what a builder builds. **The owner has confirmed neither group yet.**
+Added on 2026-12-29 by the coordinator, after the owner accepted the trial report. None is clinical. Each comes from a finding in the trial's proposed corrections (`proposed-spec-corrections.md` on branch `docs/ppl-spec-trial-findings`), in Appendix B of the trial report, or in its Appendix C. They are in two groups. The first states what the spec already implied. The second makes choices: each could have gone another way, and each changes what a builder builds. The owner has not yet confirmed group (a). On 2026-12-29 the owner decided rows 1 and 2 of group (b) differently from what was first written here, and confirmed rows 3 to 15.
 
 **(a) Clarifications**
 
@@ -580,24 +594,24 @@ Added on 2026-12-29 by the coordinator, after the owner accepted the trial repor
 | Where an early-ending statement's error is placed (R-FIX-8) | A14 |
 | The full list of new forms in steps 1–5 (section 9) | A21 |
 
-**(b) Design choices, not yet confirmed by the owner**
+**(b) Design choices, decided or confirmed by the owner on 2026-12-29**
 
-| # | Choice | Finding | Impact |
-|---|---|---|---|
-| 1 | "Raised to the provider" is a notice in the result. A question is asked only if the care plan lists `conflicting`, every other current cause is listed, and no gap exists (R-FIX-4, T13) | Trial report Appendix C, row P6.8 | Under a care plan that does not list `conflicting`, the provider sees the disagreement but cannot answer it |
-| 2 | The notice is shown even where the evidence does not matter for the patient (plan card P6.11; the spec is silent) | Same | The provider may see disagreements that change no result |
-| 3 | No raw line break in a string or quoted name (R-LANG-15) | A15 | Refuses text CQL accepts. Until a rule for splitting long strings exists (E2), a long quote must be one line |
-| 4 | `failures none`, `retractions none` and `rejected none` are required (R-CASE-10) | B8 | Every case is three lines longer; a forgotten failure is an error, not a silent "none" |
-| 5 | An unknown field must be written `unrecognized` (R-CASE-9) | B6 | A misspelled field name becomes an error. The plan card tested the opposite |
-| 6 | A record with an unreadable key cannot be built; the service passes a rejected item (R-REC-5) | B7 | Today such a record is a gap with origin S1, kind `UnidentifiedOccurrence` and no dimensions (`src/s1/resolve.ts:174-175`, `src/s6/gaps.ts:422-426`). A rejected item is a different fact, so output facts will differ, and plan card P3.8's stop-and-report guard is expected to fire |
-| 7 | A converted program gets library version `'0'` "unless its history gives a better one" (R-LANG-9) | A17 | "Better" is not defined, so two converters could choose differently |
-| 8 | A case's `program` line must match the program's library and version (R-CASE-8) | A17 | Every case must be edited when a program's version changes |
-| 9 | An empty expansion is `codes none` only; `codes { }` is an error (R-LANG-11) | A11 | The trial grammar's spelling is refused |
-| 10 | `codesystem … version` is always refused for now, even if nothing uses it (R-LANG-11) | A18, D4 | A program that names a code system version cannot compile until a later specification |
-| 11 | `nonclinical` and the library's `rationale` have a fixed place (R-LANG-11) | A10 | An exception to "order is free" |
-| 12 | A wrong `ppl` number stops everything, with the new code `UNSUPPORTED_LANGUAGE_VERSION` (R-LANG-14, 6.5) | A13 | No other error in that file is reported in the same run |
-| 13 | `"X".other` gives `TYPE_MISMATCH` (plan card P2.2) and `"A".value = true` gives `CQL_NOT_SUPPORTED` (plan card P1.6). The spec names neither code | A13, E9 | Two codes chosen by the planner |
-| 14 | An escape CQL does not define, such as `'\q'`, is an error (R-LANG-13) | A26 | Not yet checked against official CQL (E10) |
-| 15 | A quoted name may begin with `ctx.` (6.5) | A28 | Today's compiler reserves that prefix |
+| # | Choice | Finding | Impact | Owner |
+|---|---|---|---|---|
+| 1 | "Raised to the provider" means the provider is asked to decide. Every disagreement is a question the provider can answer, by default, with or without an `ask` and with or without `conflicting` in `settles`. Their answer settles it, and the care plan then evaluates as usual (R-FIX-4, T13). First written here as a notice, with a question only if the care plan listed `conflicting`; the owner rejected that | Trial report Appendix C, row P6.8 | Every disagreement reaches the provider as something they can resolve. Six points stay open (R-FIX-4, a to f) | Decided 2026-12-29 |
+| 2 | The disagreement question is asked whether or not the evidence matters to the patient's result: an exception to R-FIX-5 and R-FIX-6. Resolving it and what the care plan recommends are independent (R-FIX-4, R-FIX-6, T15) | Same | The provider may be asked about a disagreement that changes no recommendation | Decided 2026-12-29 |
+| 3 | No raw line break in a string or quoted name (R-LANG-15) | A15 | Refuses text CQL accepts. Until a rule for splitting long strings exists (E2), a long quote must be one line | Confirmed 2026-12-29 |
+| 4 | `failures none`, `retractions none` and `rejected none` are required (R-CASE-10) | B8 | Every case is three lines longer; a forgotten failure is an error, not a silent "none" | Confirmed 2026-12-29 |
+| 5 | An unknown field must be written `unrecognized` (R-CASE-9) | B6 | A misspelled field name becomes an error. The plan card tested the opposite | Confirmed 2026-12-29 |
+| 6 | A record with an unreadable key cannot be built; the service passes a rejected item (R-REC-5) | B7 | Today such a record is a gap with origin S1, kind `UnidentifiedOccurrence` and no dimensions (`src/s1/resolve.ts:174-175`, `src/s6/gaps.ts:422-426`). A rejected item is a different fact, so output facts will differ, and plan card P3.8's stop-and-report guard is expected to fire | Confirmed 2026-12-29 |
+| 7 | A converted program gets library version `'0'` "unless its history gives a better one" (R-LANG-9) | A17 | "Better" is not defined, so two converters could choose differently | Confirmed 2026-12-29 |
+| 8 | A case's `program` line must match the program's library and version (R-CASE-8) | A17 | Every case must be edited when a program's version changes | Confirmed 2026-12-29 |
+| 9 | An empty expansion is `codes none` only; `codes { }` is an error (R-LANG-11) | A11 | The trial grammar's spelling is refused | Confirmed 2026-12-29 |
+| 10 | `codesystem … version` is always refused for now, even if nothing uses it (R-LANG-11) | A18, D4 | A program that names a code system version cannot compile until a later specification | Confirmed 2026-12-29 |
+| 11 | `nonclinical` and the library's `rationale` have a fixed place (R-LANG-11) | A10 | An exception to "order is free" | Confirmed 2026-12-29 |
+| 12 | A wrong `ppl` number stops everything, with the new code `UNSUPPORTED_LANGUAGE_VERSION` (R-LANG-14, 6.5) | A13 | No other error in that file is reported in the same run | Confirmed 2026-12-29 |
+| 13 | `"X".other` gives `TYPE_MISMATCH` (plan card P2.2) and `"A".value = true` gives `CQL_NOT_SUPPORTED` (plan card P1.6). The spec names neither code | A13, E9 | Two codes chosen by the planner | Confirmed 2026-12-29 |
+| 14 | An escape CQL does not define, such as `'\q'`, is an error (R-LANG-13) | A26 | Not yet checked against official CQL (E10) | Confirmed 2026-12-29 |
+| 15 | A quoted name may begin with `ctx.` (6.5) | A28 | Today's compiler reserves that prefix | Confirmed 2026-12-29 |
 
 Not applied, because each is the owner's choice or a new design: long and out-of-range numbers (B1, D1); how an unreadable list or object is kept (B4); one case file for patients and expected results (C6, R-CASE-11); section 11 (C1 to C4, C7, C5, D7) and R-EDGE-4 (C8); CQL's two-word tokens such as `or after` (D5, waits for the official-CQL answer); how a long string is split (E2); a warning for two evidence rules that differ only in direction (E5); a warning for a finding that does not depend on applicability (E13); a rule on question wording (E12); the address of CQL 1.5.3 (E9); the per-item disagreement syntax (R-FIX-4).
