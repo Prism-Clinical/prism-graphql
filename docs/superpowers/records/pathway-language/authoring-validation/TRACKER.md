@@ -20,7 +20,7 @@ The only status list for this workstream. Baseline `6a7be52c51899d0399cdef2a0675
 | AV-A5a | [Integration boundary and safeguards](prompts/AV-A5a.md) | specification | AV-A0 | — | accepted | [artifact](artifacts/AV-A5a.md) |
 | AV-A5b | [Testing experience specification](prompts/AV-A5b.md) | specification | AV-A4, AV-A5a | — | queued | — |
 | AV-A6 | [Reconciliation with the K1c capability matrix](prompts/AV-A6.md) | specification | AV-A2b, AV-A4 | EXT-K1C (start) | queued | — |
-| AV-B1a | [Lexer and source positions](prompts/AV-B1a.md) | implementation | AV-A2a | — | ready | — |
+| AV-B1a | [Lexer and source positions](prompts/AV-B1a.md) | implementation | AV-A2a | EXT-FOUNDATION (start) | queued | — |
 | AV-B1b | [Expression parser](prompts/AV-B1b.md) | implementation | AV-B1a | — | queued | — |
 | AV-B1c | [Declaration and program parser](prompts/AV-B1c.md) | implementation | AV-B1b | — | queued | — |
 | AV-B2 | [Lowering into the compiler input](prompts/AV-B2.md) | implementation | AV-B1c, AV-A2b | — | queued | — |
@@ -89,6 +89,7 @@ Added by Repair 1 (F3). `accepted` is historical: the slice was accepted once. W
 ## Current work
 
 - Next action: given by `check-pack.py --next`.
+- **AV-B1a is retired by the owner (2026-12-29).** Do not execute, repair, review, merge or build on it. Branch `feat/ppl-av-b1a` is kept, unmerged, for reference. This pack has no `retired` state, so the row is `queued` behind the start gate EXT-FOUNDATION ([DEPENDENCIES.md](DEPENDENCIES.md)), which stays unsatisfied unless the owner reverses the retirement. Reason: the PPL text foundation replaces the syntax decision D-AV-02 that AV-B1a waited on. Record: `8ec163521936752eafb27eb4dec79cf7788534ca:docs/superpowers/plans/2026-12-24-ppl-foundation/README.md`, section "Paused work in the other PPL plans". AV-B1b and every later slice that requires AV-B1a stay `queued`.
 - Blockers recorded at planning: EXT-K1C (A6 start), EXT-K1B8 (D1 acceptance), EXT-ADMIN authorization (C2b start), and D-AV-01…10 not yet approved.
 
 ## History
@@ -169,3 +170,4 @@ Format: `- YYYY-MM-DD <ID>: <from> → <to> — <note>`. Append only.
 - 2026-12-22 AV-A4: in-review → changes-requested — independent re-review 4 at 835a93a8. R7–R9 resolved. R10–R12 cover nested duplicate identity, exceptions while handling rejected data and structural attribution of Unicode errors.
 - 2026-12-23 AV-A4: changes-requested → in-progress — repair 5 claimed for re-review 42ed747b (R10–R12, O1) on feat/ppl-authoring-validation-workstream at 42ed747b85259da92141f122efceb159b485d164
 - 2026-12-23 AV-A4: in-progress → in-review — repair 5 submitted for re-review 42ed747b (R10–R12, O1): duplicate identity by one iterative canonical encoder (exact json.dumps text at any depth, member order ignored at every supported depth, no repr, integers over 1920 bits as tagged hex); rejected input never rendered recursively or converted to long decimals (5000/20000-deep and 10**5000 refused, sibling 8/8); Unicode ownership by structural top-level member, JSON Pointer escaping; portable historical comparison (versions may differ, optimize 0, exact substantive lines, accepted deviation A-R4-HDR for the 116/119 header-only form); check-a4-r5 80/80 as predicted (72/72 checks incl. HIST-R3 148/152 and HIST-R4 117/119 exact, 8/8 faults), -O 80/80, fresh clone identical; expectations 1e56f1fba18eb948fc641e8555a155d14bc3f205, candidate 04483487aebb47c345fed4caa4527755c78fd862; no prediction deviation; no owner decision raised; reviewer judgments J-R5-1, J-R5-2; D-AV-08 stays proposed.
+- 2026-12-29 AV-B1a: ready → queued — retired by the owner on 2026-12-29 ("ok yes retire it"; "yes mark it as retired in the tracker"). Newly recorded start gate EXT-FOUNDATION, unsatisfied. Do not execute, repair, merge or build on it; branch feat/ppl-av-b1a is kept, unmerged, for reference. Record: foundation plan README at 8ec163521936752eafb27eb4dec79cf7788534ca, section "Paused work in the other PPL plans". Recorded on the owner's instruction, not a review verdict.

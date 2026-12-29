@@ -12,6 +12,7 @@ Slice-to-slice prerequisites live in [TRACKER.md](TRACKER.md). This file holds *
 | EXT-K1C | Composition K1c capability matrix (`composition/artifacts/K1c.md`, `artifacts/K1/matrix.md`) | `accepted` in the Composition tracker | unsatisfied | K1c `queued` at `5d8840b:docs/superpowers/records/pathway-language/composition/TRACKER.md` |
 | EXT-K1B8 | Composition K1b.8 consolidated corpus inventory (`composition/artifacts/K1b.md`) | `accepted` | unsatisfied | K1b.8 `queued`; K1b.7 `changes-requested` awaiting the K1b PLAN amendment for approved D-K1b-2 (five parts K1b.7a–e) at `6f21e95:docs/superpowers/records/pathway-language/composition/K1b/TRACKER.md` |
 | EXT-ADMIN | `Prism-Clinical/prism-admin-dashboard` `origin/master` | Repository reachable; owner authorizes changes for C2b | unsatisfied | `bc6ba48779ae711cd423eeeecc24d8f807f0d58c`; authorization not yet given |
+| EXT-FOUNDATION | PPL text foundation plan (`docs/superpowers/plans/2026-12-24-ppl-foundation/README.md` on branch `docs/ppl-gap-analysis`), section "Paused work in the other PPL plans" | The owner reverses the retirement of AV-B1a recorded there | unsatisfied | `8ec163521936752eafb27eb4dec79cf7788534ca:docs/superpowers/plans/2026-12-24-ppl-foundation/README.md`: "AV-B1a, reader for the old syntax", "Retired by the owner on 2026-12-29" |
 
 <a id="ext-admin"></a>**EXT-ADMIN detail.** The admin UI is a separate repository with default branch `master`. It has no tests and no authentication. Its existing Monaco editor (`src/components/editor/JsonEditor.tsx`) and upload server action (`src/app/pathways/actions.ts`) are the reuse candidates. Do not create a replacement frontend if it is unavailable: stop with `awaiting-decision` instead.
 
@@ -75,3 +76,4 @@ There is no blanket K1c dependency: only A6 has a start gate on it.
 ## History
 
 - 2026-12-20: register created. EXT-ENGINE satisfied at `6a7be52`; EXT-K1C, EXT-K1B8 and EXT-ADMIN unsatisfied (evidence above).
+- 2026-12-29: EXT-FOUNDATION added, `unsatisfied`, as a start gate on AV-B1a only. The owner retired AV-B1a on 2026-12-29 (`8ec163521936752eafb27eb4dec79cf7788534ca:docs/superpowers/plans/2026-12-24-ppl-foundation/README.md`). This gate is how the pack records a retirement, because it has no `retired` state: it is not expected to be satisfied. Only a dated owner reversal changes it. No other slice or gate changed.

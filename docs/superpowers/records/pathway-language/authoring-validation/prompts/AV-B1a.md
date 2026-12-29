@@ -5,7 +5,7 @@ Read [EXECUTE.md](../EXECUTE.md) first. It is part of this prompt.
 - **Slice:** AV-B1a
 - **Kind:** implementation
 - **Requires:** AV-A2a
-- **External gates:** none
+- **External gates:** EXT-FOUNDATION (start)
 - **Decisions gating this slice:** D-AV-02 (accept)
 - **Decisions settled here:** none
 - **Cases owned:** AVC-L07
@@ -15,6 +15,8 @@ Read [EXECUTE.md](../EXECUTE.md) first. It is part of this prompt.
 Implement the native PPL lexer exactly as specified in AV-A2a: tokens with exact source spans, and lexical diagnostics.
 
 ## Prerequisites
+
+**Retired by the owner on 2026-12-29. Do not execute this prompt.** See [TRACKER.md § Current work](../TRACKER.md#current-work). The text below is kept as history.
 
 AV-A2a accepted. D-AV-02 may still be open: B1a is the only slice allowed to proceed provisionally, because a lexer over A2a's token set is engineering that does not settle syntax. The artifact must state `Provisional on: D-AV-02`; the slice cannot be *accepted* until D-AV-02 is approved, and B1b/B1c cannot start until B1a is accepted.
 
