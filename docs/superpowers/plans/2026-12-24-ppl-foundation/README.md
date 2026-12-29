@@ -190,7 +190,7 @@ Only the coordinator edits this table. States: `ready`, `locked`, `working`, `re
 | P6.5 | Ask when an answer can settle it; always ask when records disagree | P6.4 | R | locked |
 | P6.6 | Answer carries the records it settles | P6.5 | | locked |
 | P6.7 | Settled records stop counting | P6.6 | R | locked |
-| P6.7a | Per-item disagreement handling: how a care plan writes it, designed and approved by the owner. No code. Added 2026-12-29 from the trial report | P6.7 | R | locked |
+| P6.7a | Per-item disagreement handling: how a care plan writes it, designed and approved by the owner. No code. Added 2026-12-29 from the trial report. Runs beside phase 1 (owner, 2026-12-29), because it shapes the language | P0.8 | R | ready |
 | P6.8 | Programs moved to version 1; version 0 removed | P6.7a | | locked |
 | P6.9 | One function decides what matters | P6.8 | R | locked |
 | P6.10 | Undecided shown only where it matters | P6.9 | R | locked |
