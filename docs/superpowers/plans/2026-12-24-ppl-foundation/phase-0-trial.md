@@ -386,3 +386,92 @@ Two questions for the owner, which the card answers "yes" until the owner says o
 - Anything about the new parser and compiler, `or`, `not`, or the phase 6 fixes. It runs on the trial converter and today's engine.
 - Clinical approval. One clinician confirming expected results for a trial is not a review of the care plan.
 - Fine differences. Five checks for each copy cannot tell a check that works 80% of the time from one that works 95%.
+
+---
+
+### P0.11: early trial of two untested rules: "matters" and `settles`
+
+**Approved by the owner on 2026-12-29,** with the real-text test of `or` added (below). One question stays open; see "Open: owner".
+
+**Needs:** P0.8. **Spec:** R-FIX-1, R-FIX-4, R-FIX-5, R-FIX-6, T10, T13, T15, section 14. **R**
+
+The owner confirmed section 14 on 2026-12-29 and asked for the four untested changes to be tested. Two of them change what a provider is asked, so they are tried here, months before phase 6 builds them (P6.4, P6.5, P6.9 to P6.11). The question: **do these two rules, as the spec writes them, give sensible questions on the real drafts?** The record builder and the error-code table are tested in their own slices, not here. This slice runs beside phase 1 and blocks nothing.
+
+**Not reopened** (owner, 2026-12-27 and 2026-12-29): records that disagree are always put to the provider, whether or not that changes a recommendation; that is the default for a care plan that says nothing. How a care plan handles disagreement otherwise is P6.7a, not this slice. **Not presumed:** R-FIX-4 points a to f and h, and whether an answer may settle an `invalid` record. A case that depends on one is run both ways and both are reported, or left out and listed. The builder never chooses.
+
+**Files.** Throwaway code on new branch `spike/ppl-early-rules-trial`, based on `origin/spike/ppl-foundation-trial`, in its own worktree. Never merged. Two exceptions to the README's working rules, as P0.9 had: its own branch (README:49), and four commits instead of one (README:58), because their order is the evidence.
+- Create under `trial/rules/`: `dump.ts`, `facts/`, `cases-matters.md`, `cases-settles.md`, `prompt.md`, `expected-raw.md`, `expected-matters.md`, `expected-settles.md`, `read.ts`, `matters.ts`, `askable.ts`, `oracle.ts`, `rules.test.ts`, `results/`, `examples/requirement.ppl` (a recommendation with a requirement; `spec.ppl` has `requires none`), `examples/uti-or.ppl` (see "The `or` rewrite"), and one small `examples/*.ppl` for each other hand case
+- Create: `trial/notes/rules.md`. Modify: `trial/tsconfig.json`, only to include `rules/*.ts`
+- Do not change `Ppl.g4`, `to-today.ts`, the drafts or anything under `src/`. The trial grammar already reads `not`, `and`, `or` and `settles` (`Ppl.g4:82-84`, `:213`); only the converter refuses them (`to-today.ts:164`). So no parser work is needed.
+
+**What is built.** `dump.ts` is not rule code: it only runs today's engine and writes down what it gives. The other four are written straight from the spec text and not from the phase 6 cards:
+- `dump.ts`: for each patient and each synthetic case, each evidence item's value, causes and reasons, and each finding's result, written to `facts/`.
+  - UTI runs in preview only, as `run.js` does: `experimentalCompilePreview`, then `experimentalExecutePreviewFromRawRecords`. `gerd-synthetic.ppl` runs with `experimentalCompile` and `experimentalExecuteFromRawRecords`.
+  - `outputs` carries only the cause name. The reason is in the cause attribution (`src/s6/causes.ts:47-58,80`; `src/s6/evidence.ts:52`; `src/execute/raw.ts:263-286,337`). Normal run, one query (GERD): `queryEvidence.trace.attribution[].reason`. Normal run, several queries: `queryEvidenceResults[].trace.attribution[].reason`. Preview run, several queries (UTI): `queryPreviewResults[].queryEvidence.trace.attribution[].reason`, present only where `queryAuthoring` is `'Complete'`. The result's own top-level `trace` is the program trace, a different thing. `NonInformativeSeen` comes from `src/s6/base.ts:202`; `CellIncomplete`, `CellUnknown` and `CellAbsent` from `src/s6/gaps.ts:398`. In a preview run, reasons exist only for evidence whose authoring is complete (`src/execute/raw.ts:378-382`).
+  - Synthetic cases are built here as scenario objects and run through the engine, as `run.js` builds its patients. No cause is typed in by hand.
+  - **Stop and report**, without editing `src/`, if a reason is missing, or if the trace cannot tell a real disagreement from a possible one (open point f).
+- `read.ts`: from the trial's parse tree, each condition as a small tree of `and`, `or`, `not`, names and constants, and each `ask`'s `settles` list.
+- `matters.ts`: `matters(condition, values)` is the path rule in R-FIX-5, following names through `define`s. One more function for the recommendation table, and one for the four-row result table. Three-valued logic as P0.5 checked it.
+- `askable.ts`: `askable(settles, causes)` is R-FIX-1's rule, with R-FIX-4's exception for a disagreement. It returns asked or not asked, and what must be corrected. One table in this file maps each engine cause and reason to one `settles` word, a gap, or "no word". It is written from the R-FIX-1 table. `CellIncomplete` is a gap. `Unavailable` with reason `AcquisitionFailed` (`src/s6/gaps.ts:408`) is a failed source, so a gap; with `TerminologyUnavailable` it has no word. The spec does not name `CellUnknown` or `CellAbsent`: if a case gives one, do not map it; report it.
+- `oracle.ts`: tries every combination, for conditions only. **It is this card's own standard, not the spec's.** An open item is *needed* if giving it true or false changes the three-valued result, for some choice of true, false or still open for the other open items. That is strict for "stuck" and lenient for "useless": B in `(A and B) or (A and not B)` counts as needed, though it helps only after A is answered. So a second count is reported, with the other open items left open. The recommendation table and the four-row table have no oracle; they are checked against the agent, on hand cases only.
+
+**Test set for "matters"** (`cases-matters.md`)
+- Hand cases, each with its items' values: `false and X`; `true and X`; `X or not X`; `(A or B) or (not A or not B)` with both open, the shape the first version got stuck on; an item reached through two `define`s; each row of the recommendation table and an exclusion while a requirement is false, on `examples/requirement.ppl`; each row of the four-row result table.
+- 5,000 random conditions. Generator: seed 20261229, its own small seeded generator and not `Math.random`; two to four items; depth at most 4; `and`, `or` and `not` equally likely; each item true, false or open with equal chance; no constants. Report how many had an open result.
+- The 13 UTI findings on the 16 patients. GERD is not run for "matters": `gerd-synthetic.ppl` has only `f.demo`, one `and`, and `f.alarm` is in `gerd-preview.ppl`, which P0.3 never ran on the scenarios. No draft holds a recommendation, `or` or `not` (Verified).
+- **The `or` rewrite** (owner, 2026-12-29). `examples/uti-or.ppl` is a copy of `uti.ppl` in which the four findings that the trial notes say gain from `or` become two (`trial/notes/uti.md:39-44`, two pairs). `f.nitro-t1` and `f.nitro-t2` become one finding with `("p.t1" or "p.t2")`. `f.avoid-nitro-term` and `f.avoid-nitro-g6pd` become one with `("p.term" or "p.g6pd")`. Nothing else changes: `"p.not-g6pd"` stays as it is, though the notes write `not "p.g6pd"` there, so that only `or` is new. Labels are not scored.
+  - **This rewrite is a translation that no clinician has checked.** It changes no existing draft; `uti.ppl` stays as it is.
+  - Today's engine has no `or`, so the two new findings are evaluated by the trial's own three-valued logic, on the values in `facts/`. They are run through "matters" on the 16 patients, like the other 13 findings.
+  - **It must give the same results as the original.** For every patient, each new finding equals the three-valued `or` of the two findings it replaces, as the engine gave them, and every drug result is unchanged. Test this. Report any difference; do not fix the rewrite or the rule to remove it.
+- Recorded for each case: the result; the open items; which the rule says matter; what the oracle says, both counts.
+- **Two failure kinds, counted by script.** *Stuck:* an open result with nothing listed, or a needed item not listed. *Useless question:* an item listed that the oracle says is not needed. The spec expects no stuck case, and some useless ones in random formulas (721 in 20,000). Useless items in random formulas are counted and do not fail the rule.
+- **The stuck detector is proven first:** with a planted `matters` that returns nothing, the stuck count must be above 0.
+- With the four-row table applied to each UTI finding, and the drug rule copied from `run.js` as `agent/score.ts` copied it (it is one line inside `run`, not exported), the score should be 45 of 45 (41 today), as P6.10 expects. No clinician has confirmed the 45.
+
+**Table for `settles`** (`cases-settles.md`). Rows 1 to 8 are each run with these lists: each word alone; all five; and `missing, inadmissible, indeterminate`. Rows 9 to 12 are run once each. The last column is the card's reading and is not shown to the agent that writes the expectations.
+
+| # | Current causes | Spec says |
+|---|---|---|
+| 1 | No record, coverage complete | Asked if `missing` is listed. Otherwise not asked, and the result names the cause (R-FIX-1) |
+| 2 | Records only from another episode or encounter, or of a kind not admitted | Asked if `inadmissible` is listed |
+| 3 | Every record neither establishes nor refutes | Asked if `indeterminate` is listed |
+| 4 | Coverage incomplete (`CellIncomplete`), no record | Never asked: a gap, not `indeterminate` and not `missing` |
+| 5 | A matching record with a missing or unreadable field | **Open owner point** (may an answer settle `invalid`). Run both ways, report both. Not part of the verdict |
+| 6 | Two of rows 1 to 3 together, each pair the engine can give | Asked only if both words are listed. If the engine gives no pair, say so in the notes |
+| 7 | One of rows 1 to 3, with a failed source or a rejected item | Never asked, whatever is listed |
+| 8 | A cause that the mapping table gives "no word" | Not asked: a current cause that is not listed (R-FIX-1). The notes list each such cause and reason |
+| 9 | Records disagree (Affirmed with Denied), `ask` lists `conflicting` | Asked (R-FIX-4) |
+| 10 | The same, `ask` does not list `conflicting`; and the same with no `ask` | Asked (R-FIX-4, owner 2026-12-29). Only "asked" is recorded: what the question says is open point b |
+| 11 | Records disagree, and the evidence matters to no result | Asked: the stated exception to R-FIX-6 |
+| 12 | Records disagree, with another cause or a gap on the same evidence | **Open point d.** Run both ways, report both. Not part of the verdict |
+
+**The real-patient run.** Both drafts have an `ask` with no `settles`. So the list is given to `askable` in the test: `missing, inadmissible, indeterminate` for every evidence item, which is what P6.8 will give converted programs. A second run with all five words is allowed, and is reported separately. It covers the 16 UTI patients and the nine GERD scenarios on `gerd-synthetic.ppl`. A question is listed once for each evidence item and patient, across all findings and applicability, not once for each finding. Left out, because each waits on an open point or on code this slice does not build: the other two kinds of disagreement (today's engine does not call them conflicts); conflicting versions of one record and a record that only might be admitted (f); what an answer may be and what it then settles (a, e, h).
+
+- [ ] **Step 1: Engine facts and cases.** Run, each on its own: `npm ci --prefix libs/pathway-language`, `npm run build --prefix libs/pathway-language`, `npm ci --prefix libs/pathway-language/trial`. Write `dump.ts`, then `npm run build --prefix libs/pathway-language/trial` and `node libs/pathway-language/trial/dist/rules/dump.js`. Write both case files from `facts/`, and `prompt.md`. Commit. `test: early rules trial, engine facts and cases`
+- [ ] **Step 2: Independent expectations.** The coordinator, not the builder, starts one new agent with no tools, once. Its prompt holds only: the spec text of R-FIX-1, R-FIX-4, R-FIX-5, R-FIX-6, T10, T13 and T15; the hand cases; and the `settles` rows with their lists, without the "Spec says" column. It must not get this card, the phase 6 cards, any trial code or any result. For each case it writes what matters, or asked or not asked, and the spec sentence it relied on, or "the spec does not say". Commit the full prompt, the raw output unedited (`expected-raw.md`), the model's name and the two expected files, before any rule code exists. The coordinator commits all four; the two expected files only copy the raw output, case by case. They do not change after this. `test: early rules trial, expectations`
+- [ ] **Step 3: Write the failing test** `rules.test.ts`: every case gives the expected outcome, except rows 5 and 12, which are recorded and not asserted; the planted `matters` gives a stuck count above 0; the real one gives 0; `read.ts` reads `settles missing, conflicting` and `(A or B) or (not A or not B)` from text; the UTI score is 45; `uti-or.ppl` gives the same results as `uti.ppl` on all 16 patients. Run it. Expected: fails, the rule files are missing.
+- [ ] **Step 4: Write the four pieces and run once.** `npm run build --prefix libs/pathway-language/trial`, then `node libs/pathway-language/trial/dist/rules/rules.test.js`. Write every case's record to `results/`. **Commit this first run before any fix,** whatever it shows. `test: early rules trial, first run`
+- [ ] **Step 5: Mismatches.** A failing assertion is a finding, not a task. **Do not change an expectation, and do not change the code to match one without recording it.** A plain coding mistake may be fixed; the notes list each fix, with the result before and after. Every other mismatch stays in the test output and in the notes, with the spec sentence each side relied on.
+- [ ] **Step 6: Notes.** `notes/rules.md`: stuck and useless counts, both oracle counts; every mismatch; rows run both ways; every engine cause and reason with the word it mapped to; for the real patients, one list of every question asked and every question not asked, with its reason, in plain words for the owner; the limits below. Commit and push. `test: early trial of the "matters" and settles rules`
+- [ ] **Step 7: Stop.** The owner decides. Nothing in the spec or in `phases-1-7.md` changes in this slice.
+
+**What each result means.** For each rule separately. Rows 5 and 12 are left out: they are reported both ways and decide nothing.
+- **No mechanical failure, awaiting the owner:** the agent's expectations, the card's column and the run agree on every case, there is no stuck case, and the UTI score is 45 of 45. Where the agent, the card's column and the code do not all agree, the notes say which side stood alone. This is the most the builder may write. **The builder never writes "holds".** The rule holds only when the owner, and a clinician where needed, have also found no question wrong or useless.
+- **The spec wording must change:** a stuck case; or the agent and the code read one sentence differently; or the agent and the card's column differ while the code matches one of them; or the agent wrote "the spec does not say". The notes name the sentence: for "matters", a bullet or table row under R-FIX-5 "Matters"; for `settles`, a row of the R-FIX-1 word table or one of its bullets. The notes propose no new wording.
+- **Wording or build, undetermined:** the UTI score is not 45 of 45. Reported under "matters", with the patients and drugs that differ.
+- **A question a provider would find wrong or useless:** this is a judgement, and **no agent makes it**. The owner reads the list from step 6, and decides which questions are clinical and need a clinician. The slice only supplies the list, and marks the useless questions the oracle found.
+
+**Open: owner.** Stated here, not chosen. Does a question that helps only after another answer count as useful or as useless? Both counts are reported until this is decided, and no verdict depends on it.
+
+**What this trial will not show**
+- That the phase 6 build is right. It runs trial code beside today's engine, under policy version `0`. P6.9 and P6.5 are still built and tested in full.
+- Much about "matters" on real text. All 13 UTI findings are `and` chains, so the rule only meets `false and X` there, and GERD shows nothing. No draft has `or`, `not` or a recommendation. The only `or` on real text is the rewrite of four UTI findings: a translation no clinician has checked, two `or`s, each inside an `and` chain. It has no `not`.
+- Anything about the safety-policy and urgency sentence of R-FIX-5. It is not tested.
+- Anything new from rows 9 to 11. Only Affirmed with Denied can be produced, so they pass by construction. What the `settles` half can teach is in rows 1 to 8: whether today's causes and reasons map onto the five words.
+- The rest of T10: what an answer settles, a later record reopening a conflict, and the contract identity. No answer is given in this slice.
+- Anything that waits on R-FIX-4 points a to f and h, or on P6.7a.
+- More than two sections of two care plans, on 16 and 9 synthetic patients. Their expected results were confirmed by no clinician.
+- That a question's wording is good. Only whether it is asked.
+- Full independence. The agent that writes expectations reads the same spec text the builder does, and the oracle is the builder's own code.
+
+**Size.** Small: one builder, a few days at most. If it grows past that, stop and report.
