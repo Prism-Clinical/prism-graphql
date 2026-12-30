@@ -2,6 +2,7 @@ import type { ParserRuleContext, TerminalNode, Token } from 'antlr4ng';
 import { buildCondition, limitsIn } from './conditions';
 import type { PplCode, PplDiagnostic } from './diagnostic';
 import { buildEvidence } from './evidence';
+import { buildRoot, buildRootGroup, buildSequence } from './routes';
 import { buildFinding, buildRecommendation, buildRule, buildUndecidedItem } from './rules';
 import {
   CitationFileContext,
@@ -120,7 +121,10 @@ export const CLAUSES: readonly ClauseRule[] = [
   ...rules('reading', 'optional', ['counts from']),
   ...rules('reading', 'optional', ['not within'], true),
   ...rules('event', 'required', ['use']),
+  // A root, step, option or group. Two 'recommend' lines for one recommendation are a repeat (R-SHAPE-5).
   ...rules('node', 'optional', ['stop when', 'recommend'], true),
+  ...rules('stop when', 'optional', ['rationale', 'cites']),
+  ...rules('sequence', 'optional', ['rationale', 'cites']),
 ];
 
 /** Builds the typed tree from a parse that had no syntax error. Never throws on what the parser accepts. */
@@ -339,6 +343,21 @@ export function buildTree(ctx: ProgramContext, file: string): { tree: ProgramNod
     if (finding !== null) {
       declaration = name(finding.identifier()).value;
       return buildFinding(finding, tools);
+    }
+    const root = ctx.rootDeclaration();
+    if (root !== null) {
+      declaration = name(root.identifier()).value;
+      return buildRoot(root, tools);
+    }
+    const group = ctx.rootGroup();
+    if (group !== null) {
+      declaration = name(group.identifier()).value;
+      return buildRootGroup(group, tools);
+    }
+    const sequence = ctx.sequenceDeclaration();
+    if (sequence !== null) {
+      declaration = name(sequence.identifier(0)!).value;
+      return buildSequence(sequence, ctx.annotation(), tools);
     }
     const recommendation = ctx.recommendationDeclaration()!;
     declaration = name(recommendation.identifier()).value;

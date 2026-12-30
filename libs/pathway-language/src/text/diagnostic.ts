@@ -12,7 +12,9 @@ export type PplCode =
   | 'MISSING_CLAUSE'
   | 'LIMIT_NOT_ALONE'
   | 'CQL_NOT_SUPPORTED'
-  | 'CQL_RESERVED';
+  | 'CQL_RESERVED'
+  | 'NOT_AVAILABLE_YET'
+  | 'CHOICE_TOO_FEW_OPTIONS';
 
 export interface PplDiagnostic {
   readonly code: PplCode;

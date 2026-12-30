@@ -39,6 +39,12 @@ const STATEMENT_WORDS = [
   'recommendation',
 ].map(literal);
 const STATEMENT_STARTS = new Set(STATEMENT_WORDS);
+/** Words that begin a statement of the routes, and words that begin something inside a node. */
+const ROUTE_STARTS = ['root', 'group', 'sequence'].map(literal);
+const NODE_WORDS = ['step', 'choice', 'option', 'stop', 'recommend'].map(literal);
+const ROUTE_WORDS = new Set([...ROUTE_STARTS, ...NODE_WORDS]);
+const OPEN_BRACE = literal('{');
+const CLOSE_BRACE = literal('}');
 const UNDECIDED = literal('undecided');
 const COVERS = literal('covers');
 const PPL = literal('ppl');
@@ -80,7 +86,7 @@ function describe(expected: readonly number[]): string {
   if (all([PplParser.IDENTIFIER, PplParser.QUOTEDIDENTIFIER]) && drop(NAMES)) parts.push('a name');
   if (drop([PplParser.STRING])) parts.push('text in single quotes');
   if (drop([PplParser.NUMBER])) parts.push('a number');
-  const newStatement = drop([Token.EOF]) && (drop(STATEMENT_WORDS), drop([UNDECIDED, COVERS]), true);
+  const newStatement = drop([Token.EOF]) && (drop(STATEMENT_WORDS), drop(ROUTE_STARTS), drop([UNDECIDED, COVERS]), true);
   // In alphabetical order, so that the message does not depend on how the generator numbers its tokens.
   parts.push(...[...types].map((type) => PplParser.literalNames[type] ?? 'something else').sort());
   if (newStatement) parts.push('a new statement');
@@ -134,8 +140,37 @@ function parsePiece(tokens: readonly Token[], header: boolean): ProgramContext |
     };
   }
 
-  // Rejected CQL is named, with its reason from the ledger (R-CQL-2).
   const expected = error.getExpectedTokens()?.toArray() ?? [];
+  const expects = (word: string): boolean => expected.includes(literal(word));
+  const written = offending.text ?? '';
+  const next = all[index + 1]?.text;
+  // The loops of the grammar leave only their closing word in `expected`, so where the error is comes from the
+  // piece: its first word, and whether a brace has been opened.
+  const opens = tokens[0]?.text ?? '';
+  const inNode = (opens === 'root' || opens === 'group') && all.slice(0, index).some((token) => token.type === OPEN_BRACE);
+
+  // Forms of the longer care-plan design that are not built yet. The author is told so, at the word.
+  const later =
+    written === 'restate' && inNode
+      ? "'restate' is not available yet. Until it is, give the two facts two names."
+      : (written === 'all' || written === 'any') && next === 'of' && expects('one')
+        ? `'${written} of' is not available yet. A choice is written 'one of'; for options that do not exclude each other, write steps.`
+        : written === 'again' && next === 'when' && opens === 'recommendation'
+          ? "'again when' is not available yet. A recommendation cannot say when it is due again."
+          : null;
+  if (later !== null) return { at, end, message: later, code: 'NOT_AVAILABLE_YET' };
+
+  // A word of the routes in the wrong place: say where it belongs.
+  if (written === 'root' && inNode) {
+    return { at, end, message: "A root belongs at the top level of the program, not inside a root, step, option or choice. Here, write 'step'." };
+  }
+  if (!atEnd && NODE_WORDS.includes(offending.type) && !expected.includes(offending.type)) {
+    const message =
+      written === 'option' ? "An option belongs inside a choice: choice \"Name\" one of { option … }." : `'${written}' belongs inside a root, a step or an option, between its braces.`;
+    return { at, end, message };
+  }
+
+  // Rejected CQL is named, with its reason from the ledger (R-CQL-2).
   const place = { startsCondition: expected.includes(literal('not')) };
   // A word of CQL or of PPL where only a name fits (R-LANG-12).
   if (!atEnd && !place.startsCondition && expected.includes(PplParser.IDENTIFIER) && /^[A-Za-z_]/.test(offending.text ?? '') && !['function', 'fluent'].includes(offending.text!)) {
@@ -217,9 +252,14 @@ export function parseProgram(
   }
 
   // pieces[0] is the header; every other piece is one statement.
+  // Inside the braces of a root or a group, the words of the routes do not begin a statement. Any other statement
+  // word still does, so that a root with a brace left open does not swallow the statements after it.
   const pieces: Token[][] = [[]];
+  let depth = 0;
+  let inRoutes = false;
   tokens.forEach((token, i) => {
     const startsStatement =
+      (ROUTE_WORDS.has(token.type) && !(inRoutes && depth > 0)) ||
       STATEMENT_STARTS.has(token.type) ||
       (token.type === UNDECIDED && isName(tokens[i + 1]) && tokens[i + 2]?.type === COLON) ||
       (token.type === COVERS && tokens[i + 1]?.type === PplParser.STRING) ||
@@ -228,7 +268,13 @@ export function parseProgram(
       // CQL statements PPL leaves out are cut off too, so that each is named and the statement before it is read.
       CQL_STATEMENT_WORDS.has(token.text ?? '') ||
       (token.text === 'concept' && isName(tokens[i + 1]) && tokens[i + 2]?.type === COLON);
-    if (startsStatement) pieces.push([]);
+    if (startsStatement) {
+      pieces.push([]);
+      depth = 0;
+      inRoutes = token.type === ROUTE_STARTS[0] || token.type === ROUTE_STARTS[1];
+    }
+    if (token.type === OPEN_BRACE) depth += 1;
+    if (token.type === CLOSE_BRACE) depth = Math.max(0, depth - 1);
     pieces.at(-1)!.push(token);
   });
 

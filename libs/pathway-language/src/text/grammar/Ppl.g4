@@ -34,6 +34,9 @@ statement
     | findingDeclaration
     | recommendationDeclaration
     | coversDeclaration
+    | rootDeclaration
+    | rootGroup
+    | sequenceDeclaration annotation*
     ;
 
 // ---- Copied definitions --------------------------------------------------------------------
@@ -345,6 +348,37 @@ conditionList
     : 'none'                                #noConditions
     | 'undecided' 'list' identifier         #undecidedConditions
     | expression (',' expression)*          #someConditions
+    ;
+
+// ---- Routes (care-plan shape design, section 6, as cut down by the language improvements design, section 7) ----
+
+// [PPL] Braces mark what is inside a node (R-SHAPE-3). Order inside a node has no meaning (R-SHAPE-4).
+rootDeclaration
+    : 'root' identifier 'when' expression '{' nodeItem* '}'
+    ;
+
+// [PPL] A group at the top level holds roots. It adds no condition (R-SHAPE-10).
+rootGroup
+    : 'group' identifier '{' (rootDeclaration | rootGroup)* '}'
+    ;
+
+// [PPL] 'one of' is the only mode of a choice yet.
+nodeItem
+    : 'step' identifier 'when' expression '{' nodeItem* '}'     #stepItem
+    | 'choice' identifier 'one' 'of' '{' optionDeclaration* '}' #choiceItem
+    | 'group' identifier '{' nodeItem* '}'                      #groupItem
+    | 'stop' 'when' expression annotation*                      #stopItem
+    | 'recommend' identifier                                    #recommendItem
+    ;
+
+// [PPL]
+optionDeclaration
+    : 'option' identifier 'when' expression '{' nodeItem* '}'
+    ;
+
+// [PPL] Names two events (R-SEQ-1).
+sequenceDeclaration
+    : 'sequence' identifier ':' identifier ('after' | 'before') identifier
     ;
 
 // ---- Copied reserved words -----------------------------------------------------------------

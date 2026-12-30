@@ -52,7 +52,9 @@ export type StatementNode =
   | DefineNode
   | UndecidedItemNode
   | FindingNode
-  | RecommendationNode;
+  | RecommendationNode
+  | RouteNode<'root' | 'group'>
+  | SequenceNode;
 
 export interface CodesystemNode {
   readonly kind: 'codesystem';
@@ -407,6 +409,55 @@ export interface RecommendationNode {
     | null;
   /** `review clinician`, or `review clinician with patient` (R-DEC-1). */
   readonly review: { readonly span: Span; readonly withPatient: boolean } | null;
+  readonly rationale: TextNode | null;
+  readonly cites: readonly TextNode[];
+}
+
+export type RouteKind = 'root' | 'step' | 'option' | 'choice' | 'group';
+
+/**
+ * One node of the routes: a `root`, `step`, `option`, `choice` or `group` (care-plan shape design, section 6). All
+ * five have this one shape. The order of what a node holds is kept only for messages (R-SHAPE-4).
+ */
+export interface RouteNode<K extends RouteKind = RouteKind> {
+  readonly kind: K;
+  /** From the first word to the closing brace. */
+  readonly span: Span;
+  readonly name: TextNode;
+  /** The condition after `when`. Null for a choice and a group, which have none. */
+  readonly when: ConditionNode | null;
+  /** Each `stop when` written directly in this node (R-SHAPE-11). */
+  readonly stops: readonly StopNode[];
+  /** Each `recommend` written directly in this node (R-SHAPE-13). */
+  readonly recommends: readonly RecommendNode[];
+  /** A choice holds its options; a group at the top level holds roots and groups; any other node holds steps, choices and groups. */
+  readonly children: readonly RouteNode[];
+}
+
+export type RootNode = RouteNode<'root'>;
+
+/** `stop when <condition>` with its optional `rationale` and `cites`. */
+export interface StopNode {
+  readonly span: Span;
+  readonly condition: ConditionNode;
+  readonly rationale: TextNode | null;
+  readonly cites: readonly TextNode[];
+}
+
+/** `recommend "Recommendation name"`. */
+export interface RecommendNode {
+  readonly span: Span;
+  readonly name: TextNode;
+}
+
+/** `sequence "Name": "Event Q" after "Event P"`, or `before` (R-SEQ-1). `event` is the one written first. */
+export interface SequenceNode {
+  readonly kind: 'sequence';
+  readonly span: Span;
+  readonly name: TextNode;
+  readonly event: TextNode;
+  readonly order: WordNode<'after' | 'before'>;
+  readonly other: TextNode;
   readonly rationale: TextNode | null;
   readonly cites: readonly TextNode[];
 }
