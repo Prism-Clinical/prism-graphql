@@ -51,7 +51,6 @@ This measures the language, the compiler, the translation agent and the testing 
 - JSON survives under another name, such as an untyped tree passed between stages.
 - Syntax that looks like CQL but behaves differently.
 - Unknown becomes "no" anywhere.
-- Two ways of writing PPL are kept for long.
 
 ## 3. Approaches considered
 
