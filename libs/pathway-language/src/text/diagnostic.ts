@@ -1,7 +1,15 @@
 import type { Span } from './span';
 
 /** Closed union of diagnostic codes. Each slice adds the codes it reports. */
-export type PplCode = 'SYNTAX_ERROR' | 'SOURCE_TOO_LARGE' | 'SOURCE_ENCODING' | 'HIDDEN_CHARACTER' | 'NESTING_TOO_DEEP';
+export type PplCode =
+  | 'SOURCE_TOO_LARGE'
+  | 'SOURCE_ENCODING'
+  | 'HIDDEN_CHARACTER'
+  | 'NESTING_TOO_DEEP'
+  | 'SYNTAX_ERROR'
+  | 'UNSUPPORTED_LANGUAGE_VERSION'
+  | 'REPEATED_CLAUSE'
+  | 'MISSING_CLAUSE';
 
 export interface PplDiagnostic {
   readonly code: PplCode;

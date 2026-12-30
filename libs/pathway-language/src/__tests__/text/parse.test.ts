@@ -12,8 +12,10 @@ const errors = (body: string) =>
   parse(HEADER + body).map((d) => `${d.span.start.line - 2}:${d.span.start.column} ${d.message}`);
 
 describe('parseProgram', () => {
-  it.each(readdirSync(programsDir).sort())('reads %s with no diagnostics and, in this slice, no tree', (file) => {
-    expect(parseProgram(readFileSync(join(programsDir, file), 'utf8'), file)).toEqual({ tree: null, diagnostics: [] });
+  it.each(readdirSync(programsDir).sort())('reads %s with no diagnostics and gives a tree', (file) => {
+    const { tree, diagnostics } = parseProgram(readFileSync(join(programsDir, file), 'utf8'), file);
+    expect(diagnostics).toEqual([]);
+    expect(tree).not.toBeNull();
   });
 
   it('T5: three errors in three statements give three diagnostics, each on its own line', () => {
@@ -140,7 +142,7 @@ describe('parseProgram', () => {
       "1:17 Expected a new statement after \"B\", but found \"C\".",
     ]);
     expect(errors('citation "C" page 4')).toEqual([
-      "1:14 Expected 'file', 'sha256', 'lines' or 'quote' after \"C\", but found 'page'.",
+      "1:14 Expected 'file', 'lines', 'quote' or 'sha256' after \"C\", but found 'page'.",
     ]);
     expect(parse('library X')).toMatchObject([{ message: "Expected 'ppl' at the start of the file, but found 'library'." }]);
     expect(parse('ppl 2\ndefine "A": "B"')).toMatchObject([
@@ -180,11 +182,8 @@ describe('parseProgram', () => {
     for (let cut = 0; cut < spec.length; cut += 5) {
       for (const text of [spec.slice(0, cut), `${spec.slice(0, cut)})${spec.slice(cut + 1)}`]) {
         const { tree, diagnostics } = parseProgram(text, 'spec.ppl');
-        expect(tree).toBeNull();
-        for (const d of diagnostics) {
-          expect(d.code).toBe('SYNTAX_ERROR');
-          expect(d.message).not.toMatch(generatorWords);
-        }
+        if (diagnostics.some((d) => d.code === 'SYNTAX_ERROR')) expect(tree).toBeNull();
+        for (const d of diagnostics) expect(d.message).not.toMatch(generatorWords);
       }
     }
   }, 30_000);

@@ -13,7 +13,7 @@
 
 Neither file has a copyright or licence notice of its own, and the source has no `NOTICE` file at that commit. The header of `cql.g4` says CQL version 1.5.
 
-The grammar has 55 rules: 21 copied, 10 copied and changed, and 24 added. The tests check these lists against `Ppl.g4`.
+The grammar has 57 rules: 21 copied, 10 copied and changed, and 26 added. The tests check these lists against `Ppl.g4`.
 
 ## Copied from CQL
 
@@ -71,6 +71,8 @@ All from `cql.g4`.
 | `rationaleClause` |
 | `expansionDeclaration` |
 | `expansionCode` |
+| `coversDeclaration` |
+| `notARule` |
 | `citationDeclaration` |
 | `citationClause` |
 | `evidenceDeclaration` |
@@ -91,10 +93,14 @@ All from `cql.g4`.
 
 ## Changed since the trial
 
-The grammar started as the trial grammar, `libs/pathway-language/trial/Ppl.g4` at commit `3aaa59e4`. List here every rule added, removed or changed since. There are none yet.
+The grammar started as the trial grammar, `libs/pathway-language/trial/Ppl.g4` at commit `3aaa59e4`. List here every rule added, removed or changed since.
 
 | Rule | Change |
 |---|---|
+| `statement` | P1.4: gains `coversDeclaration` |
+| `expansionDeclaration` | P1.4: `codes none` writes an expansion with no codes (R-LANG-11). `codes { }` is still read, so that the error can suggest `codes none` |
+| `coversDeclaration` | P1.4: new. `covers '<file>' lines A to B`, the source lines the program accounts for |
+| `notARule` | P1.4: new. `not a rule lines A to B '<reason>'` inside `covers`. It makes `a` and `rule` words of the language |
 
 ## Licence text
 

@@ -33,6 +33,7 @@ statement
     | undecidedDeclaration
     | findingDeclaration
     | recommendationDeclaration
+    | coversDeclaration
     ;
 
 // ---- Copied definitions --------------------------------------------------------------------
@@ -160,12 +161,22 @@ rationaleClause
 
 // [PPL]
 expansionDeclaration
-    : 'expansion' identifier 'covers' identifier (',' identifier)* 'codes' '{' (expansionCode (',' expansionCode)*)? '}'
+    : 'expansion' identifier 'covers' identifier (',' identifier)* 'codes' ('none' | '{' (expansionCode (',' expansionCode)*)? '}')
     ;
 
 // [PPL]
 expansionCode
     : codeId 'from' identifier
+    ;
+
+// [PPL] The source lines this program accounts for (R-VIEW-2 of the language improvements design).
+coversDeclaration
+    : 'covers' STRING 'lines' NUMBER 'to' NUMBER notARule*
+    ;
+
+// [PPL]
+notARule
+    : 'not' 'a' 'rule' 'lines' NUMBER 'to' NUMBER STRING
     ;
 
 // [PPL]

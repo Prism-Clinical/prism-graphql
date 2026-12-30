@@ -7,11 +7,14 @@ import {
   RecognitionException,
   Token,
 } from 'antlr4ng';
+import { SUPPORTED_LANGUAGE_VERSION, buildTree } from './build-tree';
 import type { PplDiagnostic } from './diagnostic';
 import { PplLexer } from './grammar/generated/PplLexer';
 import { PplParser } from './grammar/generated/PplParser';
+import type { ProgramContext } from './grammar/generated/PplParser';
 import { scanSource } from './source';
 import type { Position } from './span';
+import type { ProgramNode } from './tree';
 
 const literal = (word: string): number => {
   const type = PplParser.literalNames.indexOf(`'${word}'`);
@@ -19,7 +22,10 @@ const literal = (word: string): number => {
   return type;
 };
 
-/** Words that can only begin a statement. `undecided` also begins one, but only before a name and a colon. */
+/**
+ * Words that can only begin a statement. `undecided` also begins one, but only before a name and a colon, and
+ * `covers` only before text in single quotes.
+ */
 const STATEMENT_WORDS = [
   'codesystem',
   'valueset',
@@ -33,6 +39,8 @@ const STATEMENT_WORDS = [
 ].map(literal);
 const STATEMENT_STARTS = new Set(STATEMENT_WORDS);
 const UNDECIDED = literal('undecided');
+const COVERS = literal('covers');
+const PPL = literal('ppl');
 const COLON = literal(':');
 const NAMES = [PplParser.IDENTIFIER, PplParser.QUOTEDIDENTIFIER, PplParser.DELIMITEDIDENTIFIER];
 const CONDITION_STARTS = [literal('not'), literal('('), literal('true'), literal('false'), UNDECIDED, ...NAMES];
@@ -66,8 +74,9 @@ function describe(expected: readonly number[]): string {
   if (all([PplParser.IDENTIFIER, PplParser.QUOTEDIDENTIFIER]) && drop(NAMES)) parts.push('a name');
   if (drop([PplParser.STRING])) parts.push('text in single quotes');
   if (drop([PplParser.NUMBER])) parts.push('a number');
-  const newStatement = drop([Token.EOF]) && (drop(STATEMENT_WORDS), drop([UNDECIDED]), true);
-  for (const type of types) parts.push(PplParser.literalNames[type] ?? 'something else');
+  const newStatement = drop([Token.EOF]) && (drop(STATEMENT_WORDS), drop([UNDECIDED, COVERS]), true);
+  // In alphabetical order, so that the message does not depend on how the generator numbers its tokens.
+  parts.push(...[...types].map((type) => PplParser.literalNames[type] ?? 'something else').sort());
   if (newStatement) parts.push('a new statement');
 
   return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} or ${parts.at(-1)}` : (parts[0] ?? 'something else');
@@ -83,16 +92,20 @@ const lex = (text: string, listener?: BaseErrorListener): Token[] => {
 /** A correct header, put before each statement so that the statement can be parsed on its own as a program. */
 const HEADER = lex('ppl 2 library X');
 
-/** The first syntax error in one statement (or in the header, when `header` is true), or null. */
-function firstError(tokens: readonly Token[], header: boolean): { at: Position; end: Position; message: string } | null {
+type Problem = { at: Position; end: Position; message: string };
+
+/**
+ * Parses one statement, or the header or a whole program when `header` is true. Gives the parse, or its first
+ * syntax error.
+ */
+function parsePiece(tokens: readonly Token[], header: boolean): ProgramContext | Problem {
   const all = header ? [...tokens] : [...HEADER, ...tokens];
   const parser = new PplParser(new CommonTokenStream(new ListTokenSource(all)));
   parser.removeErrorListeners();
   parser.errorHandler = new BailErrorStrategy();
   let error: RecognitionException;
   try {
-    parser.program();
-    return null;
+    return parser.program();
   } catch (thrown) {
     const cause = thrown instanceof RecognitionException ? thrown : (thrown as { cause?: unknown }).cause;
     if (!(cause instanceof RecognitionException) || cause.offendingToken === null) throw thrown;
@@ -123,7 +136,8 @@ function firstError(tokens: readonly Token[], header: boolean): { at: Position; 
 /**
  * Reads a program and reports its syntax errors. It never throws on source text.
  *
- * In this slice `tree` is always null; P1.4 starts to build it.
+ * `tree` is null when the source checks fail, when the `ppl` number is not supported, or when there is any syntax
+ * error. Otherwise it holds the statement kinds built so far, and the diagnostics say which clauses are wrong.
  *
  * The text is cut into the header and the statements, at each word that can only begin a statement, and each
  * piece is parsed on its own. So one mistake gives one diagnostic, the next statement is always read normally,
@@ -132,7 +146,7 @@ function firstError(tokens: readonly Token[], header: boolean): { at: Position; 
 export function parseProgram(
   sourceText: string,
   fileName: string,
-): { readonly tree: null; readonly diagnostics: readonly PplDiagnostic[] } {
+): { readonly tree: ProgramNode | null; readonly diagnostics: readonly PplDiagnostic[] } {
   const scan = scanSource(sourceText, fileName);
   if (scan.diagnostics.length > 0) return { tree: null, diagnostics: scan.diagnostics };
 
@@ -146,7 +160,7 @@ export function parseProgram(
   }
   const text = parts.join('') + sourceText.slice(copied);
 
-  const found: { at: Position; end: Position; message: string }[] = scan.unclosed.map(({ mark, line, column }) => ({
+  const found: Problem[] = scan.unclosed.map(({ mark, line, column }) => ({
     at: { line, column },
     end: { line, column: column + mark.length },
     message:
@@ -155,7 +169,7 @@ export function parseProgram(
         : 'This text is not closed before the end of its line. Text and quoted names must stay on one line; write \\n for a line break.',
   }));
 
-  const badCharacters: { at: Position; end: Position; message: string }[] = [];
+  const badCharacters: Problem[] = [];
   const tokens = lex(
     text,
     new (class extends BaseErrorListener {
@@ -166,6 +180,14 @@ export function parseProgram(
       }
     })(),
   );
+
+  // A number this compiler does not read: report that, and read nothing else (R-LANG-14).
+  const [ppl, number] = tokens;
+  if (ppl?.type === PPL && number?.type === PplParser.NUMBER && number.text !== SUPPORTED_LANGUAGE_VERSION) {
+    const message = `This compiler reads PPL version ${SUPPORTED_LANGUAGE_VERSION}, not ${number.text}. Nothing else in the file was read.`;
+    const span = { file: fileName, start: startOf(number), end: endOf(number) };
+    return { tree: null, diagnostics: [{ code: 'UNSUPPORTED_LANGUAGE_VERSION', severity: 'error', span, rule: null, message }] };
+  }
 
   if (tokens.length === 0 && found.length === 0 && badCharacters.length === 0) {
     found.push({
@@ -179,7 +201,9 @@ export function parseProgram(
   const pieces: Token[][] = [[]];
   tokens.forEach((token, i) => {
     const startsStatement =
-      STATEMENT_STARTS.has(token.type) || (token.type === UNDECIDED && isName(tokens[i + 1]) && tokens[i + 2]?.type === COLON);
+      STATEMENT_STARTS.has(token.type) ||
+      (token.type === UNDECIDED && isName(tokens[i + 1]) && tokens[i + 2]?.type === COLON) ||
+      (token.type === COVERS && tokens[i + 1]?.type === PplParser.STRING);
     if (startsStatement) pieces.push([]);
     pieces.at(-1)!.push(token);
   });
@@ -194,10 +218,19 @@ export function parseProgram(
       first ??= badCharacters[nextBad]!;
       nextBad += 1;
     }
-    const error = firstError(piece, i === 0);
-    if (error !== null && (first === null || before(error.at, first.at))) first = error;
+    const error = parsePiece(piece, i === 0);
+    if ('at' in error && (first === null || before(error.at, first.at))) first = error;
     if (first !== null) found.push(first);
   });
+
+  // Every piece is sound, so the whole is: parse it once more in one go for the tree.
+  const whole = found.length === 0 ? parsePiece(tokens, true) : null;
+  if (whole !== null && 'at' in whole) found.push(whole);
+  if (whole !== null && !('at' in whole)) {
+    const built = buildTree(whole, fileName);
+    const order = (a: PplDiagnostic, b: PplDiagnostic) => (before(a.span.start, b.span.start) ? -1 : before(b.span.start, a.span.start) ? 1 : 0);
+    return { tree: built.tree, diagnostics: [...built.diagnostics].sort(order) };
+  }
 
   found.sort((a, b) => (before(a.at, b.at) ? -1 : before(b.at, a.at) ? 1 : 0));
 
