@@ -13,9 +13,9 @@ A care plan gets one optional clause on an `evidence` item, `use`, which says wh
 | The care plan writes | Meaning |
 |---|---|
 | Nothing, or `use agreed` | Today's default. Records that disagree go to the provider, who settles it |
-| `use latest` | Only the records with the latest date count. An earlier result and a later result are two facts, not a disagreement. Two different results with the same latest date still go to the provider |
+| `use latest` | Only the records with the latest date count. An earlier result and a later result are two facts, not a disagreement. Two different results with the same latest date still go to the provider. The latest record stands whatever it says: a later unclear record makes the fact unknown, even after an earlier "yes", and no disagreement question is asked |
 | `use first` | The mirror of `use latest` |
-| `use latest only when established follows indeterminate` (a list of such pairs) | A later record replaces an earlier one only in the listed cases. Every other difference still goes to the provider |
+| `use latest only when established follows indeterminate` (a list of such pairs) | A later record replaces an earlier one only in the listed cases. Every other difference still goes to the provider. This is the form for a plan that does not want a later unclear record to erase an earlier "yes" |
 
 Four things follow.
 
@@ -51,7 +51,8 @@ Most of "these records should not be compared" is already written by choosing wh
 | `current within <quantity>` | A record older than the limit is set aside as "too old" and cannot disagree (VOCAB R-TIME-5) |
 | `sources`, `admit … kind` | Only the named sources and kinds of record count |
 | `established when`, `refuted when` | The care plan already chooses which assertions establish, which refute, and which do neither |
-| `only one` | Facts of which one can be true (IMPROVE 8.1) |
+
+`only one` (IMPROVE 8.1) is a different thing: it makes two facts disagree, and does not choose records.
 
 What none of them can say is that **order in time** settles a difference between two records that both count. That is the gap this proposal fills.
 
@@ -72,26 +73,28 @@ evidence "Screening culture positive"
 ```
 
 - **R-DIS-1** `use agreed`, `use latest` or `use first` is an optional clause on `evidence`. Leaving it out means `use agreed`, which is the default of SPEC R-FIX-4 unchanged. Written `use agreed` and no clause are the same contract. *(Judgement: on a `reading` or `event` the clause is required, because a number has no safe default. On `evidence` the owner already chose the default, and decided the compiler must not refuse a plan for saying nothing. Decision 2 in section 13.)*
-- **R-DIS-2** `use latest` has the meaning of VOCAB R-READ-4, with the record's class in place of its value. A record's class is establishes, refutes or neither, as SPEC R-FIX-4 defines.
+- **R-DIS-2** `use latest` has the meaning of VOCAB R-READ-4, with the record's class in place of its value. A record's class is establishes, refutes or neither, as SPEC R-FIX-4 defines. In the `only when` list of section 6 these are written `established`, `refuted` and `indeterminate`. That last word names the class "neither". It is not the record value `'Indeterminate'`, which a care plan is free to count as establishing or refuting.
+- **R-DIS-2a** **Later.** Record A is later than record B when A's `observed` date is a later calendar date, or when both are on the same date, both have a time of day, and A's time is later. Two times are compared as instants, using each record's offset from UTC. A record with no time of day is neither earlier nor later than any record on its date. **The latest records** are those that no other record of the item is later than. *(Judgement. VOCAB R-READ-4 says "compared by day" and leaves this open; the same sentence should be added there. Which calendar date a time near midnight belongs to, when offsets differ, is the date written in the record.)*
 
 | Situation under `use latest` | Result |
 |---|---|
-| The records with the latest `observed` date and time all fall in one class | That class decides, as if they were the only records. Earlier records are set aside with the reason "replaced by a later record" |
-| The records with the latest date and time fall in more than one class | Unknown(Conflicting), with the kind from SPEC R-FIX-4 worked out over those records only. The provider is asked, as for any disagreement |
-| An admitted, current record has no usable date | Unknown(Invalid). It might be the latest one, so it is never skipped |
-| Some records have a time of day and others on the same day do not | Compared by day. If their classes differ, Unknown(Conflicting) |
-| The latest record is unreadable | Unknown(Invalid). The item never falls back to an older record |
-| The latest record does neither | The item is as it would be with only that record: unknown, cause `indeterminate`. An `ask` that settles `indeterminate` may ask. No disagreement question is asked, because the plan said the earlier records no longer count |
+| The latest records (R-DIS-2a) all fall in one class | That class decides, as if they were the only records. Earlier records are set aside with the reason "replaced by a later record" |
+| The latest records fall in more than one class | Unknown(Conflicting), with the kind from SPEC R-FIX-4 worked out over those records only. The provider is asked, as for any disagreement |
+| An admitted, current record has no usable date | Unknown(Invalid). It might be the latest one, so it is never skipped. If the dated records also disagree, both causes are present; what is then asked is SPEC R-FIX-4 open point d, and is not presumed here |
+| A record with no time of day shares its date with the latest timed record | Both are latest records (R-DIS-2a). If their classes differ, Unknown(Conflicting) |
+| One of the latest records cannot be read | Unknown(Invalid). The item never falls back to an older record |
+| An earlier record cannot be read, and its date can | It is set aside as replaced, like any earlier record |
+| The latest records all do neither | The item is as it would be with only those records: unknown, cause `indeterminate`. An `ask` that settles `indeterminate` may ask. No disagreement question is asked, because the plan said the earlier records no longer count. This holds even when an earlier record said "yes". A plan that does not want that uses section 6 |
 
 - **R-DIS-3** `use first` is the mirror: only the records with the earliest date and time count.
-- **R-DIS-4** `use` is applied after the clauses that select records. The order is: `sources`, `concept in`, `corrections`, `admit`, `current within`, records settled by a provider answer (SPEC R-FIX-1), then `use`, then the classes. So a record that is too old, from another episode or already settled is never "the latest".
+- **R-DIS-4** **Order.** First the clauses that select records: `sources`, `concept in`, `corrections`, `admit`, `current within`. Each record that is left gets its class. Then `use` sets aside the records that were replaced. Only then do records settled by a provider answer stop counting (SPEC R-FIX-1). So a record that is too old or from another episode is never "the latest". A settled record still is: it goes on replacing the records before it, so a provider's answer never brings an earlier, replaced record back to disagree with it.
 - **R-DIS-5** `use latest` and `use first` on `evidence` need policy version `'1'`, like `settles`. Under version `'0'` any `use` on `evidence` is an error. The clause is part of the evidence contract's identity, as `settles` and `current within` are.
-- **R-DIS-6** Every supplied record still appears exactly once (SPEC R-FIX-3). The new set-aside reason is "replaced by a later record" (or "by an earlier record" under `use first`). VOCAB R-READ-5 does not name a reason for the older measurements of a reading under `use latest`; it should use the same one.
+- **R-DIS-6** Every supplied record still appears exactly once (SPEC R-FIX-3). The new set-aside reason is "replaced by a later record" (under `use first`: "replaced by an earlier record", meaning the earliest one is the one that counts). VOCAB R-READ-5 does not name a reason for the older measurements of a reading under `use latest`; it should use the same one.
 - **R-DIS-7** A record that only *might* be admitted is handled as today: the item is worked out with it and without it, and if the two results differ, the item is unknown and that record's own causes are added. *(Judgement. SPEC R-FIX-4 open point f is not presumed.)*
 
 ## 5. A yes/no result that changes over time
 
-GBS line 53 allows a culture that is negative early, and asks for a repeat at 36 to 37 weeks. If the repeat is positive and both records still count, today's rule treats the two as a disagreement and asks the provider which is right. Neither is wrong. They are two results from two dates.
+GBS line 53 allows a culture that is negative early, and asks for a repeat at 36 to 37 weeks. If the repeat is positive and both records still count, the approved default (policy version `'1'`, SPEC R-FIX-4) treats the two as a disagreement and asks the provider which is right. Neither is wrong. They are two results from two dates.
 
 With `use latest` on that item, as in the example in section 4:
 
@@ -102,7 +105,7 @@ With `use latest` on that item, as in the example in section 4:
 | Positive and negative collected at the same date and time | Unknown(Conflicting), `established-refuted`. The provider is asked |
 | Negative six weeks ago, nothing since | Unknown(Inadmissible), "too old", from `current within`. `use` plays no part |
 
-A care plan that says nothing keeps the default. The provider is asked about the two cultures, and nothing that needs the fact is decided until they answer. So leaving `use` out never gives a wrong recommendation. It gives a question that the care plan could have answered.
+A care plan that says nothing keeps the default. The provider is asked about the two cultures, and nothing that needs the fact is decided until they answer. So with `use` left out, nothing is recommended from this fact until the provider has answered. The cost is a question that the care plan could have answered.
 
 **This should be settled before P1.7 is built**, because P1.7 builds the clauses of `evidence`.
 
@@ -115,8 +118,8 @@ A care plan that says nothing keeps the default. The provider is asked about the
 ```
 
 - **R-DIS-8** After `use latest`, the plan may write `only when` and a list of pairs `<class> follows <class>`. The classes are `established`, `refuted` and `indeterminate`, the words of the kinds in SPEC R-FIX-4. The two classes of a pair must differ, and a pair may appear once.
-- **R-DIS-9** A record is replaced when another record of the item has a strictly later date, a different class, and "later class `follows` this record's class" is on the list. Dates are compared as in R-DIS-2. Replaced records are set aside as in R-DIS-6. The records that are left are judged by the default: one class decides, and more than one is a disagreement that goes to the provider, with its kind worked out over the records that are left.
-- **R-DIS-10** An undated or unreadable record is handled as in R-DIS-2.
+- **R-DIS-9** A record is replaced when another record of the item is later (R-DIS-2a), has a different class, and "later class `follows` this record's class" is on the list. Any later record counts for this, including one that is itself replaced by a third. Replaced records are set aside as in R-DIS-6, and R-DIS-4 gives the order. The records that are left are judged by the default: one class decides, and more than one is a disagreement that goes to the provider, with its kind worked out over the records that are left.
+- **R-DIS-10** An undated record makes the item Unknown(Invalid), as in R-DIS-2. A record that cannot be read has no class, so no pair replaces it and it replaces nothing: wherever it falls in time, the item is Unknown(Invalid). This is stricter than plain `use latest`, which sets an earlier unreadable record aside. *(Judgement: the limited form is the cautious one, and the record may hold the answer.)*
 
 With the line above:
 
@@ -127,18 +130,20 @@ With the line above:
 | Unclear, then yes, then unclear | Unknown(Conflicting). The first record was replaced; the last one was not |
 | Yes, then no | Unknown(Conflicting), `established-refuted`. That pair is not listed |
 
+A second example, for R-DIS-9's "including one that is itself replaced". With `only when established follows indeterminate, refuted follows established`, the records unclear, then yes, then no give Refuted. The "yes" replaced the unclear record, and the "no" then replaced the "yes". The plan did not list `refuted follows indeterminate`, and did not need to.
+
 Three properties, checked on a small model (section 11):
 
-1. Listing all six pairs gives the same result as plain `use latest`, for every set of records tried.
-2. Listing no pair is the default.
-3. Whatever pairs are listed, the limited form never gives an answer that plain `use latest` would not give. It can only ask where `use latest` would have answered. So choosing the limited form is always the more cautious choice.
+1. When every record can be read, listing all six pairs gives the same result as plain `use latest`.
+2. Whatever pairs are listed, the limited form never gives an answer that plain `use latest` would not give. It can only ask, or be unknown, where `use latest` would have answered. So choosing the limited form is always the more cautious choice.
+3. When the latest records disagree, no list of pairs gives an answer.
 
 ## 7. What no clause can do
 
 - **R-DIS-11** No clause names a class as the winner without a date deciding it. There is no "use established" and no "the cautious answer wins". This keeps SPEC R-FIX-4's first rule: a record is never preferred for what it says.
 - **R-DIS-12** No clause stops the question when the records that count still disagree. Two different results at the same latest time always go to the provider.
-- **R-DIS-13** `known` is unchanged (IMPROVE R-KNOWN-3): `conflicting` cannot be listed, so `known` cannot be used to step around a disagreement.
-- **R-DIS-14** Before publication the compiler lists every `evidence`, `reading` and `event` whose `use` is not `agreed`, as "decided by date, without asking the provider". A clinician confirms each one, as for the list in IMPROVE R-KNOWN-5. This is the guard against the known risk that an author writes `latest` where `agreed` was meant (VOCAB section 14).
+- **R-DIS-13** `known` is unchanged (IMPROVE R-KNOWN-3): `conflicting` cannot be listed, so `known` cannot be used to step around a disagreement. One consequence must be seen clearly. Under plain `use latest`, "yes" then "unclear" is not a disagreement but unknown with cause `indeterminate`, and a `known … false when indeterminate` may then act on it, with an earlier "yes" on file. That is what the plan wrote, and R-DIS-14 puts it in front of a clinician.
+- **R-DIS-14** Before publication the compiler lists every `evidence`, `reading` and `event` whose `use` is not `agreed`, as "decided by date, without asking the provider". A clinician confirms each one, as for the list in IMPROVE R-KNOWN-5. This is the guard against the known risk that an author writes `latest` where `agreed` was meant (VOCAB section 14). An item on the list that no clinician has confirmed blocks publication. Where the confirmation is recorded belongs to the clinician-review design, which is not approved yet.
 
 ## 8. What this cannot say yet
 
@@ -148,7 +153,7 @@ Named so that nobody assumes they are covered. Each waits until a care plan need
 |---|---|
 | "Any record that establishes it is enough, whenever it was recorded", where a later "no" must not undo an earlier "yes" | A fourth word after `use`. Not designed. Until then such a pair goes to the provider |
 | Ranking records by source or kind ("tiers"), and packs of such rules per field of medicine | The second design named in SHAPE section 12 |
-| A different handling at one node of a route | `restate`, which is put off. `use` is a clause about which records count, which is what SHAPE open question 1 would let a restatement change |
+| A different handling at one node of a route | `restate`, which is put off. SHAPE open question 1 lets a restatement change only sources, admitted encounters and kinds, and corrections. `use` is not on that list, so it would have to be added when `restate` is designed |
 | `only when` after `use first` | Add it if a plan needs it. The rule would be R-DIS-9 with "earlier" for "later" |
 | Order by anything other than the record's `observed` date | Nothing planned |
 
@@ -168,11 +173,14 @@ Named so that nobody assumes they are covered. Each waits until a care plan need
 |---|---|
 | SPEC R-FIX-4, "The care plan may say otherwise, one evidence item at a time … not designed yet" | Replace with R-DIS-1 to R-DIS-14 |
 | SPEC R-FIX-4, point g | Closed by this design |
-| SPEC R-FIX-4, points a to f and h | Unchanged and not presumed. Point h gains one case: under `use latest`, a record dated after the provider's answer. Until h is decided it is handled as SPEC R-FIX-1 says |
+| SPEC R-FIX-4, first rule, "No record wins for being newer" | Add what VOCAB R-READ-4 already says of itself: by a rule of PPL's own. A care plan may say it, at the item |
+| SPEC R-FIX-4, points a to f and h | Unchanged and not presumed. Point h gains one case: under `use latest`, a record dated after the provider's answer. Until h is decided it is handled as SPEC R-FIX-1 says. Point d gains one: an undated record together with a disagreement |
+| SPEC acceptance test T13 | New rows for `use latest`, `use first` and the limited form |
 | SPEC 5.1 | `use` becomes an optional clause of `evidence`. The example is unchanged |
 | SPEC R-LANG-5 | Add `use` on `evidence` to the optional clauses. It is an error under policy version `'0'` |
 | SPEC R-FIX-3 | New set-aside reason: "replaced by a later record" |
-| VOCAB R-READ-4, R-EVT-4 | No change in meaning. They become the same rule as R-DIS-2 for a third statement kind |
+| VOCAB R-READ-4, R-EVT-4 | No change in meaning. They become the same rule as R-DIS-2 for a third statement kind. Add R-DIS-2a, which settles what "compared by day" means |
+| VOCAB section 14; the clinician's view | R-DIS-14 covers readings and events too. That is new for them, and goes beyond this card. It is decision 4 |
 | VOCAB R-READ-5 | Name the same set-aside reason for older measurements |
 | IMPROVE R-VIEW-4, R-VIEW-5 | Section 12 below |
 
@@ -180,13 +188,13 @@ No new kind of disagreement and no new diagnostic code is needed. `MISSING_CLAUS
 
 ### 10.2 To the parser cards
 
-Another thread is building the parser on `feat/ppl-foundation`. P1.1 to P1.3 are not affected. The cards below are still locked, so they can change before they are built.
+Another thread is building the parser on `feat/ppl-foundation`. P1.1 to P1.3 are already built there (read on that branch, 2026-12-30) and are not affected. The cards below are not built yet, so they can change first. The grammar on that branch has no `use` clause on `evidence`, so P1.7 adds it.
 
 | Card | Change |
 |---|---|
 | P1.4 | In the one list of clauses, `use` is optional on `evidence` and required on `reading` and `event`. So the list must hold a clause's state per statement kind |
-| P1.6 | Add `use`, `agreed`, `latest`, `first`, `only` and `follows` to the script that confirms no PPL word is a CQL keyword. Checked here already: none is (section 11) |
-| **P1.7** | Build the `use` clause for `evidence`: `agreed`, `latest`, `first`, and `latest only when A follows B, …`. Put its builder with the other shared builders for clauses that select records, because P1.8b uses it. Tests: each of the three words gives its node; leaving it out gives no error; a repeat gives `REPEATED_CLAUSE`; `use newest` is an error at the word; `only when` after `agreed` or `first` is an error; `established follows established` and a pair listed twice are errors; the six valid pairs each give their node |
+| P1.6 | Add `use`, `agreed`, `latest`, `first`, `follows`, `established`, `refuted` and `indeterminate` to the script that confirms no PPL word is a CQL keyword (`only` is on its list already). Checked here already: none is (section 11) |
+| **P1.7** | Files: also modify `src/text/grammar/Ppl.g4` and its generated output. Build the `use` clause for `evidence`: `agreed`, `latest`, `first`, and, only if the owner approves decision 3, `latest only when A follows B, …`. Put its builder with the other shared builders for clauses that select records, because P1.8b uses it. Tests: each of the three words gives its node; leaving it out gives no error; a repeat gives `REPEATED_CLAUSE`; `use newest` is an error at the word; `only when` after `agreed` or `first` is an error; `established follows established` and a pair listed twice are errors; the six valid pairs each give their node; an `evidence` that ends in `use latest`, directly followed by an `only one "N": …` statement, gives both nodes and no error, because `only` begins both `only when` and `only one` |
 | P1.8b | Reuse P1.7's `use` builder for `reading` and `event`, where the clause stays required. `only when` on a `reading` or `event` is an error that says classes exist only for `evidence` |
 | P1.8, P1.8a, P1.9 | None |
 
@@ -195,11 +203,14 @@ Another thread is building the parser on `feat/ppl-foundation`. P1.1 to P1.3 are
 | Card | Change |
 |---|---|
 | P2.5 | Phases 1 to 5 use policy version `'0'`. Any `use` on `evidence` is refused there, in the same place and way as `settles` |
+| P4.2, P4.3 | `use` joins the evidence contract's identity. No clause and `use agreed` are one identity; the order of pairs does not matter |
+| P6.1 | The reason type gains "replaced by a later record" and "replaced by an earlier record" |
 | P6.2 | Print the new set-aside reason |
-| P6.3 | Unchanged. It builds the default, which `use agreed` names |
-| P6.5 to P6.7 | Unchanged in rule. The disagreement question lists the records that still disagree; replaced records are shown as set aside |
+| P6.3 | It builds the default, which `use agreed` names. From here policy version `'1'` exists, so this card accepts `use agreed` and refuses `use latest` and `use first` on `evidence` with `NOT_AVAILABLE_YET`, until P6.7b. No form is ever accepted and ignored |
+| P6.5 to P6.7 | Unchanged in rule. The disagreement question, and the list the answer carries (P6.6), hold the records that still disagree; replaced records are shown as set aside. P6.7 follows the order in R-DIS-4 |
+| P6.16 | An item of R-DIS-14 that no clinician has confirmed is on the list of what blocks publication |
 | P6.8 | Its line "no program gets a per-item exception" stays true for converted programs: none gets a `use` clause by conversion |
-| New, P6.7b | `use latest` and `use first` on `evidence`: R-DIS-1 to R-DIS-7, R-DIS-14. Needs P6.7 and P3.1 (records carry `observed`). Review R |
+| New, P6.7b | `use latest` and `use first` on `evidence`: R-DIS-1 to R-DIS-7, R-DIS-14. Needs P6.7 and P3.1 (records carry `observed`). Review R. R-DIS-14 for readings and events is built with their own later slices |
 | New, P6.7c | `only when … follows …`: R-DIS-8 to R-DIS-10. Needs P6.7b. Review R |
 
 ### 10.4 README rows for the coordinator
@@ -208,7 +219,7 @@ Only the plan's coordinator edits the table. These are the rows it would need.
 
 | Slice | What it delivers | Needs | Review | State |
 |---|---|---|---|---|
-| P1.7 | Tree: evidence and provider questions, with the optional `use` clause | P1.6 | | locked |
+| P1.7 | Tree: evidence and provider questions, with the optional `use` clause (only if the owner approves) | P1.6 | | locked |
 | P6.7a | As now. Proposal written 2026-12-30 on `docs/ppl-disagreement-handling`; reviewed; waits for the owner | P0.8 | R | review |
 | P6.7b | `use latest` and `use first` on evidence (only if the owner approves) | P6.7, P3.1 | R | locked |
 | P6.7c | `use latest only when … follows …` (only if the owner approves decision 3) | P6.7b | R | locked |
@@ -216,12 +227,13 @@ Only the plan's coordinator edits the table. These are the rows it would need.
 
 ## 11. Checks made
 
-- **Verified:** the rules of sections 4 and 6 were run on a small model, [`disagreement-handling-check.mjs`](disagreement-handling-check.mjs), over every list of up to four records on three dates, with every subset of the six pairs: 472,320 combinations. The three properties in section 6 held in all of them, and so did the rows of the tables in sections 5 and 6 that depend on date order. It is a model of the rules, not the engine.
-- **Verified:** `use`, `only`, `follows`, `agreed`, `latest` and `first` do not appear as keywords in the pinned CQL grammar (`cql.g4` at commit `c2b72cf8`, SHA-256 `517d9fa7…`, the file the plan pins). `when` does, and PPL already uses it inside clauses, which SPEC R-LANG-1 allows.
+- **Verified:** the date-order rules (R-DIS-2, 2a, 3, 4, 9 and 10) were run on a small model, [`disagreement-handling-check.mjs`](disagreement-handling-check.mjs). It tries every list of up to four readable records, and up to three with unreadable ones, over two dates, with and without a time of day, against every subset of the six pairs: 8,036,736 combinations. The three properties in section 6 held in all of them. It also checks the date-order rows of the tables in sections 4, 5 and 6, that `use first` mirrors `use latest`, and the three cases in which a provider's answer must not bring a replaced record back. It is a model of the rules, not the engine. **Not in the model:** undated records, `current within`, admission, a record that only might be admitted (R-DIS-7), and offsets from UTC.
+- **Reviewed** by a separate agent on 2026-12-30, as the card requires. It found three blocking gaps: a provider's answer brought a replaced record back; "latest" was not defined when only some records on a date have a time; and an unreadable earlier record had no defined result under `only when`. R-DIS-4, R-DIS-2a and R-DIS-10 are the repairs. Its smaller findings are applied throughout. The repairs have not had a second review.
+- **Verified:** `use`, `only`, `follows`, `agreed`, `latest`, `first`, `established`, `refuted` and `indeterminate` do not appear as keywords in the pinned CQL grammar (`cql.g4` at commit `c2b72cf8`, SHA-256 `517d9fa7…`, the file the plan pins). `when` does, and PPL already uses it inside clauses, which SPEC R-LANG-1 allows.
 - **Verified:** GBS line 53 reads "If negative, repeat screening at 36-37 weeks or upon readmission >5 weeks later."
 - **Not checked:** no program with the new clause has been parsed, and nothing was run on the engine. No clinician has read this.
 
-**Tests the building cards would need.** Each row of the tables in sections 4, 5 and 6. Leaving `use` out gives the same results as today for every existing case. The three properties of section 6 on random records with a fixed seed. Changing `use` changes the contract identity; reordering the pairs does not. Every record is accounted for exactly once. In an isolated copy, make `use latest` ignore an undated record and confirm a test fails.
+**Tests the building cards would need.** Each row of the tables in sections 4, 5 and 6. Leaving `use` out, and writing `use agreed`, give the same results as the default for every existing case. A provider's answer to a question about the latest records leaves the earlier, replaced records set aside (the three cases in the model). The three properties of section 6 on random records with a fixed seed. Changing `use` changes the contract identity; reordering the pairs does not. Every record is accounted for exactly once. In an isolated copy, make `use latest` ignore an undated record and confirm a test fails.
 
 ## 12. The clinician's view, and questions for a clinician
 
@@ -230,8 +242,8 @@ Fixed wording to add to IMPROVE R-VIEW-5:
 | Construct | Reading |
 |---|---|
 | `use agreed`, or no clause | "If the records differ, the provider is asked" |
-| `use latest` | "Only the most recent record counts. An earlier, different result is not treated as a disagreement" |
-| `use first` | "Only the earliest record counts" |
+| `use latest` | "Only the most recent record counts. An earlier, different result is not treated as a disagreement. If the most recent record is unclear, the fact is not known" |
+| `use first` | "Only the earliest record counts. A later, different result is not treated as a disagreement" |
 | `only when established follows indeterminate` | "A later 'yes' replaces an earlier unclear record. Any other difference goes to the provider" |
 
 Example patients to add to IMPROVE R-VIEW-4: for each `use latest` on evidence, one patient whose earlier and later records differ, and one with two different records at the same latest time; for each listed pair, one patient in that order and one in the reverse order.
