@@ -13,7 +13,7 @@
 
 Neither file has a copyright or licence notice of its own, and the source has no `NOTICE` file at that commit. The header of `cql.g4` says CQL version 1.5.
 
-The grammar has 57 rules: 21 copied, 10 copied and changed, and 26 added. The tests check these lists against `Ppl.g4`.
+The grammar has 62 rules: 26 copied, 10 copied and changed, and 26 added. The tests check these lists against `Ppl.g4`.
 
 ## Copied from CQL
 
@@ -29,6 +29,11 @@ Same rule text; only spacing and comments differ.
 | `qualifiedIdentifier` | `cql.g4` |
 | `qualifier` | `cql.g4` |
 | `identifier` | `cql.g4` |
+| `intervalSelector` | `cql.g4` |
+| `quantity` | `fhirpath.g4` |
+| `unit` | `fhirpath.g4` |
+| `dateTimePrecision` | `cql.g4` |
+| `pluralDateTimePrecision` | `cql.g4` |
 | `reservedWord` | `cql.g4` |
 | `keywordIdentifier` | `cql.g4` |
 | `IDENTIFIER` | `fhirpath.g4` |
@@ -52,12 +57,12 @@ All from `cql.g4`.
 | `codesystemDefinition` | `accessModifier` |
 | `valuesetDefinition` | `accessModifier`; the `codesystems` list |
 | `expressionDefinition` | `accessModifier` |
-| `expression` | Every alternative except the term, `not`, `and` and `or`; `xor`, which shares an alternative with `or`. **Added:** `undecidedReference`, the one addition to a CQL rule |
+| `expression` | Every alternative except the term, `not`, the four comparisons, `in`, `and` and `or`; `xor`, which shares an alternative with `or`; `contains` and the precision, which share an alternative with `in`. **Added:** `undecidedReference`, the one addition to a CQL rule |
 | `expressionTerm` | Every alternative except the term and `.` invocation |
-| `term` | Every alternative except invocation, literal and parentheses |
+| `term` | Every alternative except invocation, literal, the interval selector and parentheses |
 | `qualifiedInvocation` | `qualifiedFunction` |
 | `invocation` | `function`, `$this`, `$index`, `$total` |
-| `literal` | Every literal except `true` and `false` |
+| `literal` | Every literal except `true`, `false` and the quantity. A number with no unit is read as a quantity with no unit |
 | `referentialIdentifier` | `keywordIdentifier`: CQL keywords cannot be unquoted names (R-LANG-12) |
 
 ## Added by PPL
@@ -100,6 +105,14 @@ The grammar started as the trial grammar, `libs/pathway-language/trial/Ppl.g4` a
 | `statement` | P1.4: gains `coversDeclaration` |
 | `expansionDeclaration` | P1.4: `codes none` writes an expansion with no codes (R-LANG-11). `codes { }` is still read, so that the error can suggest `codes none` |
 | `coversDeclaration` | P1.4: new. `covers '<file>' lines A to B`, the source lines the program accounts for |
+| `expression` | P1.5: gains the comparisons `<`, `<=`, `>`, `>=` and `in`, for limits (clinical vocabulary design 5.4) |
+| `term` | P1.5: gains the interval selector |
+| `literal` | P1.5: gains the quantity |
+| `intervalSelector` | P1.5: new, copied |
+| `quantity` | P1.5: new, copied |
+| `unit` | P1.5: new, copied |
+| `dateTimePrecision` | P1.5: new, copied |
+| `pluralDateTimePrecision` | P1.5: new, copied |
 | `notARule` | P1.4: new. `not a rule lines A to B '<reason>'` inside `covers`. It makes `a` and `rule` words of the language |
 
 ## Licence text

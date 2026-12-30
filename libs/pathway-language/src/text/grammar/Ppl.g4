@@ -80,13 +80,15 @@ expressionDefinition
 
 // ---- Copied expressions --------------------------------------------------------------------
 
-// [CQL, reduced] The order of alternatives is the operator order: not, and, or.
+// [CQL, reduced] The order of alternatives is CQL's operator order: not, comparison, in, and, or.
 expression
-    : expressionTerm                    #termExpression
-    | 'not' expression                  #notExpression
-    | expression 'and' expression       #andExpression
-    | expression 'or' expression        #orExpression
-    | undecidedReference                #undecidedExpression    // [PPL] the one addition; not CQL
+    : expressionTerm                                        #termExpression
+    | 'not' expression                                      #notExpression
+    | expression ('<=' | '<' | '>' | '>=') expression       #inequalityExpression
+    | expression 'in' expression                            #membershipExpression
+    | expression 'and' expression                           #andExpression
+    | expression 'or' expression                            #orExpression
+    | undecidedReference                                    #undecidedExpression    // [PPL] the one addition; not CQL
     ;
 
 // [CQL, reduced]
@@ -99,7 +101,35 @@ expressionTerm
 term
     : invocation            #invocationTerm
     | literal               #literalTerm
+    | intervalSelector      #intervalSelectorTerm
     | '(' expression ')'    #parenthesizedTerm
+    ;
+
+// [CQL]
+intervalSelector
+    : 'Interval' ('['|'(') expression ',' expression (']'|')')
+    ;
+
+// [CQL]
+quantity
+    : NUMBER unit?
+    ;
+
+// [CQL]
+unit
+    : dateTimePrecision
+    | pluralDateTimePrecision
+    | STRING // UCUM syntax for units of measure
+    ;
+
+// [CQL]
+dateTimePrecision
+    : 'year' | 'month' | 'week' | 'day' | 'hour' | 'minute' | 'second' | 'millisecond'
+    ;
+
+// [CQL]
+pluralDateTimePrecision
+    : 'years' | 'months' | 'weeks' | 'days' | 'hours' | 'minutes' | 'seconds' | 'milliseconds'
     ;
 
 // [CQL, reduced]
@@ -115,6 +145,7 @@ invocation
 // [CQL, reduced]
 literal
     : ('true' | 'false')                #booleanLiteral
+    | quantity                          #quantityLiteral
     ;
 
 // [CQL]

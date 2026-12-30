@@ -9,7 +9,8 @@ export type PplCode =
   | 'SYNTAX_ERROR'
   | 'UNSUPPORTED_LANGUAGE_VERSION'
   | 'REPEATED_CLAUSE'
-  | 'MISSING_CLAUSE';
+  | 'MISSING_CLAUSE'
+  | 'LIMIT_NOT_ALONE';
 
 export interface PplDiagnostic {
   readonly code: PplCode;

@@ -1,11 +1,13 @@
 import type { ParserRuleContext, TerminalNode, Token } from 'antlr4ng';
+import { buildCondition, limitsIn } from './conditions';
 import type { PplCode, PplDiagnostic } from './diagnostic';
 import {
   CitationFileContext,
   CitationLinesContext,
   CitationQuoteContext,
   CitationSha256Context,
-  PplParser,
+  ExpressionContext,
+  ExpressionDefinitionContext,
 } from './grammar/generated/PplParser';
 import type {
   AnnotationContext,
@@ -13,9 +15,11 @@ import type {
   ProgramContext,
   StatementContext,
 } from './grammar/generated/PplParser';
-import type { Position, Span } from './span';
+import type { Span } from './span';
+import { decodeText, spanBetween } from './text';
 import type {
   CitationNode,
+  ConditionNode,
   CoversNode,
   ExpansionNode,
   LineRangeNode,
@@ -108,18 +112,6 @@ export const CLAUSES: readonly ClauseRule[] = [
   ...rules('node', 'optional', ['stop when', 'recommend'], true),
 ];
 
-const ESCAPES: Readonly<Record<string, string>> = {
-  "'": "'",
-  '"': '"',
-  '`': '`',
-  '\\': '\\',
-  '/': '/',
-  f: '\f',
-  n: '\n',
-  r: '\r',
-  t: '\t',
-};
-
 /** Builds the typed tree from a parse that had no syntax error. Never throws on what the parser accepts. */
 export function buildTree(ctx: ProgramContext, file: string): { tree: ProgramNode; diagnostics: readonly PplDiagnostic[] } {
   const diagnostics: PplDiagnostic[] = [];
@@ -130,66 +122,39 @@ export function buildTree(ctx: ProgramContext, file: string): { tree: ProgramNod
     diagnostics.push({ code, severity: 'error', span, rule: declaration, message, ...(related === undefined ? {} : { related }) });
   };
 
-  const startOf = (token: Token): Position => ({ line: token.line, column: token.column + 1 });
-  // Every token is on one line (R-LANG-15).
-  const endOf = (token: Token): Position => ({ line: token.line, column: token.column + 1 + [...(token.text ?? '')].length });
-  const between = (first: Token, last: Token): Span => ({ file, start: startOf(first), end: endOf(last) });
+  const between = (first: Token, last: Token): Span => spanBetween(file, first, last);
   const spanOf = (node: ParserRuleContext | TerminalNode): Span =>
     'symbol' in node ? between(node.symbol, node.symbol) : between(node.start!, node.stop!);
   /** The first token of `ctx` with this text; the grammar gives its keywords no accessor. */
   const word = (ctx: ParserRuleContext, text: string): Token | undefined =>
     ctx.children.map((child) => ('symbol' in child ? (child as TerminalNode).symbol : undefined)).find((t) => t?.text === text);
 
-  /** Decodes the escapes of a string or quoted name and reports the bad ones at the escape (R-LANG-13). */
-  const text = (node: TerminalNode): TextNode => {
-    const token = node.symbol;
-    const span = between(token, token);
-    if (token.type === PplParser.IDENTIFIER) return { span, value: token.text! };
-
-    const chars = [...token.text!].slice(1, -1);
-    const bad = (from: number, length: number, message: string): void => {
-      const column = token.column + 2 + from;
-      report('SYNTAX_ERROR', { file, start: { line: token.line, column }, end: { line: token.line, column: column + length } }, message);
-    };
-    /** The UTF-16 unit of a `\uXXXX` escape that starts at `i`, or null. */
-    const unit = (i: number): number | null => {
-      const hex = chars.slice(i + 2, i + 6).join('');
-      return chars[i] === '\\' && chars[i + 1] === 'u' && /^[0-9a-fA-F]{4}$/.test(hex) ? parseInt(hex, 16) : null;
-    };
-
-    let value = '';
-    for (let i = 0; i < chars.length; i += 1) {
-      const next = chars[i + 1];
-      if (chars[i] !== '\\') {
-        value += chars[i];
-        continue;
-      }
-      const escaped = unit(i);
-      if (escaped !== null) {
-        const low = unit(i + 6);
-        if (escaped >= 0xd800 && escaped <= 0xdbff && low !== null && low >= 0xdc00 && low <= 0xdfff) {
-          value += String.fromCharCode(escaped, low);
-          i += 11;
-          continue;
-        }
-        if (escaped >= 0xd800 && escaped <= 0xdfff) {
-          bad(i, 6, `The escape ${chars.slice(i, i + 6).join('')} is half of a character pair, so the text would not be valid Unicode.`);
-        }
-        value += String.fromCharCode(escaped);
-        i += 5;
-      } else if (next !== undefined && next in ESCAPES) {
-        value += ESCAPES[next];
-        i += 1;
-      } else {
-        bad(i, next === undefined ? 1 : 2, `\\${next ?? ''} is not an escape. The escapes are \\' \\" \\\` \\\\ \\/ \\f \\n \\r \\t and \\u with four hex digits.`);
-        value += next ?? '';
-        i += 1;
-      }
-    }
-    return { span, value };
-  };
+  const text = (node: TerminalNode): TextNode => decodeText(node.symbol, file, report);
 
   const name = (ctx: IdentifierContext): TextNode => text((ctx.IDENTIFIER() ?? ctx.QUOTEDIDENTIFIER() ?? ctx.DELIMITEDIDENTIFIER())!);
+
+  /** The conditions directly inside a statement, in source order. No recursion, and none into a condition. */
+  const expressionsIn = (root: ParserRuleContext): ExpressionContext[] => {
+    const found: ExpressionContext[] = [];
+    const todo: ParserRuleContext[] = [root];
+    for (let node = todo.pop(); node !== undefined; node = todo.pop()) {
+      for (const child of [...node.children].reverse()) {
+        if (child instanceof ExpressionContext) found.push(child);
+        else if ('children' in child) todo.push(child as ParserRuleContext);
+      }
+    }
+    return found.reverse();
+  };
+
+  /** Builds one condition and checks that a limit is the whole of a `define` and nothing else (R-LIM-2). */
+  const condition = (ctx: ExpressionContext): ConditionNode => {
+    const node = buildCondition(ctx, file, report);
+    const alone = ctx.parent instanceof ExpressionDefinitionContext && node.kind === 'limit';
+    for (const limit of alone ? [] : limitsIn(node)) {
+      report('LIMIT_NOT_ALONE', limit.span, 'A limit must be the whole condition of a define of its own. Give this limit a name with define, and use that name here.');
+    }
+    return node;
+  };
 
   /** A line number: a whole number of 1 or more (R-LANG-14). */
   const lineNumber = (node: TerminalNode): NumberNode => {
@@ -354,7 +319,13 @@ export function buildTree(ctx: ProgramContext, file: string): { tree: ProgramNod
       return node;
     }
 
-    // Not built yet: evidence, applicability, define, undecided, finding, recommendation.
+    // Not built yet: evidence, applicability, define, undecided, finding, recommendation. Their conditions are
+    // built all the same, so that what is wrong inside one is reported now.
+    const holder = ctx.expressionDefinition() ?? ctx.applicabilityDeclaration() ?? ctx.findingDeclaration() ?? ctx.recommendationDeclaration();
+    if (holder !== null) {
+      declaration = name(holder.identifier()).value;
+      for (const expression of expressionsIn(holder)) condition(expression);
+    }
     return null;
   };
 

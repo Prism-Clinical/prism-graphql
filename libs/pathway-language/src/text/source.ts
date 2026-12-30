@@ -76,7 +76,7 @@ export function scanSource(
   let inside: '' | '//' | '/*' | "'" | '"' | '`' = '';
   let escaped = false;
 
-  // Depth = every open parenthesis or brace, each with the `not`s directly before it, plus the current run of `not`.
+  // Depth = every open parenthesis, brace or square bracket, each with the `not`s directly before it, plus the current run of `not`.
   // That is how deep the parser recurses. `open` never grows past MAX_NESTING + 1 entries.
   const open: number[] = [];
   let openDepth = 0;
@@ -85,7 +85,7 @@ export function scanSource(
   const deeper = (length: number): void => {
     if (openDepth + run > MAX_NESTING) {
       tooDeep = true;
-      report('NESTING_TOO_DEEP', line, column, length, `Parentheses, braces and 'not' are nested more than ${MAX_NESTING} deep.`);
+      report('NESTING_TOO_DEEP', line, column, length, `Parentheses, brackets, braces and 'not' are nested more than ${MAX_NESTING} deep.`);
     }
   };
 
@@ -146,13 +146,13 @@ export function scanSource(
       if (word === 'not') {
         run += 1;
         deeper(word.length);
-      } else if (c === '(' || c === '{') {
+      } else if (c === '(' || c === '{' || c === '[') {
         open.push(run + 1);
         openDepth += run + 1;
         run = 0;
         deeper(1);
       } else {
-        if (c === ')' || c === '}') openDepth -= open.pop() ?? 0;
+        if (c === ')' || c === '}' || c === ']') openDepth -= open.pop() ?? 0;
         run = 0;
       }
       if (word !== undefined) width = word.length;

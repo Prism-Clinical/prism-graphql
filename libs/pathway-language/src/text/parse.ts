@@ -43,7 +43,12 @@ const COVERS = literal('covers');
 const PPL = literal('ppl');
 const COLON = literal(':');
 const NAMES = [PplParser.IDENTIFIER, PplParser.QUOTEDIDENTIFIER, PplParser.DELIMITEDIDENTIFIER];
-const CONDITION_STARTS = [literal('not'), literal('('), literal('true'), literal('false'), UNDECIDED, ...NAMES];
+const CONDITION_STARTS = [
+  ...['not', '(', 'true', 'false', 'Interval'].map(literal),
+  UNDECIDED,
+  PplParser.NUMBER,
+  ...NAMES,
+];
 /** CQL's two-word tokens that swallow the start of an unquoted name after `or` (trial finding D5). */
 const OR_WORDS = new Set(['after', 'before', 'less', 'more'].map((word) => literal(`or ${word}`)));
 

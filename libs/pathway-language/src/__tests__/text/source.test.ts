@@ -56,6 +56,12 @@ describe('checkSource', () => {
       expect(n!.span).toEqual({ file: 'x.ppl', start: at(2, 3 + 64 * 4), end: at(2, 6 + 64 * 4) });
     });
 
+    it('counts the square bracket of an interval', () => {
+      const intervals = (n: number) => `define "A": ${'Interval['.repeat(n)}1${']'.repeat(n)}\n`;
+      expect(codes(intervals(64))).toEqual([]);
+      expect(codes(intervals(65))).toEqual(['NESTING_TOO_DEEP']);
+    });
+
     it('gives one nesting error and no crash for tens of thousands of nots', () => {
       // 40,000 nots cannot fit in 131,072 bytes, so that file is also too large. 30,000 fit.
       expect(codes(`define "A": ${'not '.repeat(30_000)}"B"`)).toEqual(['NESTING_TOO_DEEP']);
