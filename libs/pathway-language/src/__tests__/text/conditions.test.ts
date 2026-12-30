@@ -68,6 +68,26 @@ describe('conditions', () => {
     });
   });
 
+  it('reads the two card examples of precedence', () => {
+    expect(shape('not "A" and "B"')).toEqual({ kind: 'and', parts: [{ kind: 'not', operand: ref('A') }, ref('B')] });
+    expect(shape('"A" or "B" and "C"')).toEqual({ kind: 'or', parts: [ref('A'), { kind: 'and', parts: [ref('B'), ref('C')] }] });
+  });
+
+  it('gives a comment no effect, whatever it holds', () => {
+    expect(shape('"A" /* @undecided "U" */ and "B" // @undecided "V"')).toEqual(shape('"A" and "B"'));
+    const tagged = parseProgram(HEADER + 'define "D": "A" /* @undecided */ and "B" // @undecided "U"\n', 'x.ppl');
+    expect(tagged.diagnostics).toEqual([]);
+    expect(tagged.tree).not.toBeNull();
+  });
+
+  it('reads a quoted name after or, and gives no tree for an unquoted one that begins a two-word token', () => {
+    expect(shape('"a" or "after1"')).toEqual({ kind: 'or', parts: [ref('a'), ref('after1')] });
+    const { tree, diagnostics } = parseProgram(HEADER + 'define "D": "a" or after1\n', 'x.ppl');
+    expect(tree).toBeNull();
+    expect(diagnostics.map((d) => d.code)).toEqual(['SYNTAX_ERROR']);
+    expect(diagnostics[0]!.message).toContain('double quotes');
+  });
+
   it('keeps a nested node for parentheses', () => {
     expect(shape('"A" and ("B" and "C")')).toEqual({ kind: 'and', parts: [ref('A'), { kind: 'and', parts: [ref('B'), ref('C')] }] });
     expect(shape('("A" and "B") and "C"')).toEqual({ kind: 'and', parts: [{ kind: 'and', parts: [ref('A'), ref('B')] }, ref('C')] });
