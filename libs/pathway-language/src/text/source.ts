@@ -9,6 +9,19 @@ const WORD = /[A-Za-z_][A-Za-z0-9_]*/y;
 
 const hex = (unit: number) => `U+${unit.toString(16).toUpperCase().padStart(4, '0')}`;
 
+/** A string, quoted name or block comment that is still open where it has to end. */
+export interface Unclosed {
+  /** The mark that opened it. */
+  readonly mark: "'" | '"' | '`' | '/*';
+  /** Position of that mark. */
+  readonly line: number;
+  readonly column: number;
+  /** Index in the source text where the closing mark is missing: the end of the line, or of the text for a comment. */
+  readonly offset: number;
+  /** True when the text before `offset` ends in a backslash that would escape a closing mark. */
+  readonly escaped: boolean;
+}
+
 /**
  * Checks run on the raw text before parsing (R-LANG-7). Any error stops the parse. Programs and case files get
  * exactly the same checks (R-CASE-12). One pass, no recursion, never throws.
@@ -20,6 +33,19 @@ const hex = (unit: number) => `U+${unit.toString(16).toUpperCase().padStart(4, '
  * are bounded whatever the input.
  */
 export function checkSource(sourceText: string, fileName: string): readonly PplDiagnostic[] {
+  return scanSource(sourceText, fileName).diagnostics;
+}
+
+/**
+ * The scan behind `checkSource`. It also says where strings, quoted names and comments are left open, so that the
+ * parser ends them at exactly the place this scan did (R-LANG-15).
+ */
+export function scanSource(
+  sourceText: string,
+  fileName: string,
+): { readonly diagnostics: readonly PplDiagnostic[]; readonly unclosed: readonly Unclosed[] } {
+  const unclosed: Unclosed[] = [];
+  let opened = { line: 1, column: 1 };
   const diagnostics: PplDiagnostic[] = [];
   const report = (code: PplCode, line: number, column: number, length: number, message: string): void => {
     diagnostics.push({
@@ -63,6 +89,7 @@ export function checkSource(sourceText: string, fileName: string): readonly PplD
     const next = sourceText[i + 1];
 
     if (c === '\n' || (c === '\r' && next === '\n')) {
+      if (inside !== '' && inside !== '//' && inside !== '/*') unclosed.push({ mark: inside, ...opened, offset: i, escaped });
       i += c === '\r' ? 2 : 1;
       line += 1;
       column = 1;
@@ -102,9 +129,11 @@ export function checkSource(sourceText: string, fileName: string): readonly PplD
       else if (c === inside) inside = '';
     } else if (c === '/' && (next === '/' || next === '*')) {
       inside = next === '/' ? '//' : '/*';
+      opened = { line, column };
       width = 2;
     } else if (c === "'" || c === '"' || c === '`') {
       inside = c;
+      opened = { line, column };
       run = 0;
     } else if (c !== ' ' && c !== '\t' && !tooDeep) {
       WORD.lastIndex = i;
@@ -128,5 +157,6 @@ export function checkSource(sourceText: string, fileName: string): readonly PplD
     column += width === 2 && unit >= 0xd800 ? 1 : width;
   }
 
-  return diagnostics;
+  if (inside !== '' && inside !== '//') unclosed.push({ mark: inside, ...opened, offset: end, escaped });
+  return { diagnostics, unclosed };
 }
