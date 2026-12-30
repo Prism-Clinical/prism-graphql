@@ -129,10 +129,10 @@ Only the coordinator edits this table. States: `ready`, `locked`, `working`, `re
 | P0.8 | Trial report; owner decides. Owner, 2026-12-29: go forward, on the report's "continue with changes" | P0.3, P0.4, P0.5, P0.6, P0.7, P0.9 | R | done |
 | P0.10 | Second translation trial with a pass mark: two sections, independent translators and checker, clinician-confirmed patients. Card approved by the owner 2026-12-29; runs beside phases 1 and 2. Blocked until the owner names the clinical author, the clinician and three models | P0.8 | R | blocked |
 | P0.11 | Early trial of two untested rules: what "matters" (R-FIX-5, T15) and what `settles` covers (R-FIX-1, T10). Throwaway code, GERD and UTI drafts, existing patients, plus a rewrite of four UTI findings with `or`. Approved by the owner 2026-12-29. Runs beside phase 1 and blocks nothing. The coordinator starts its expectations agent | P0.8 | R | ready |
-| P1.1 | Grammar and generated parser in the library | P0.8 | | ready |
-| P1.2 | Size, encoding, hidden-character and nesting checks | P1.1 | | locked |
-| P1.3 | Clear syntax errors; keeps going after one | P1.2 | | locked |
-| P1.4 | Tree: library, codes, citations. The hold on P1.4 to P1.8 ended on 2026-12-30, when the owner approved the designs in spec section 15 | P1.3 | | locked |
+| P1.1 | Grammar and generated parser in the library | P0.8 | | review |
+| P1.2 | Size, encoding, hidden-character and nesting checks | P1.1 | | review |
+| P1.3 | Clear syntax errors; keeps going after one | P1.2 | | review |
+| P1.4 | Tree: library, codes, citations. The hold on P1.4 to P1.8 ended on 2026-12-30, when the owner approved the designs in spec section 15 | P1.3 | | ready |
 | P1.5 | Tree: conditions | P1.4 | R | locked |
 | P1.6 | Named rejection of other CQL | P1.5 | | locked |
 | P1.7 | Tree: evidence and provider questions | P1.6 | | locked |
