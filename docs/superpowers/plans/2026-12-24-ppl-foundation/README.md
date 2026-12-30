@@ -133,11 +133,11 @@ Only the coordinator edits this table. States: `ready`, `locked`, `working`, `re
 | P1.2 | Size, encoding, hidden-character and nesting checks | P1.1 | | review |
 | P1.3 | Clear syntax errors; keeps going after one | P1.2 | | review |
 | P1.4 | Tree: library, codes, citations. The hold on P1.4 to P1.8 ended on 2026-12-30, when the owner approved the designs in spec section 15 | P1.3 | | review |
-| P1.5 | Tree: conditions | P1.4 | R | review |
-| P1.6 | Named rejection of other CQL | P1.5 | | locked |
-| P1.7 | Tree: evidence and provider questions, with `use`, `episode any` and `earlier`, hours, and the "too early" clauses | P1.6 | | locked |
-| P1.8 | Tree: rules, findings, recommendations, undecided | P1.7 | | locked |
-| P1.8a | Tree: routes | P1.8 | R | locked |
+| P1.5 | Tree: conditions | P1.4 | R | done |
+| P1.6 | Named rejection of other CQL | P1.5 | | review |
+| P1.7 | Tree: evidence and provider questions, with `use`, `episode any` and `earlier`, hours, and the "too early" clauses | P1.6 | | review |
+| P1.8 | Tree: rules, findings, recommendations, undecided | P1.7 | | review |
+| P1.8a | Tree: routes. `rationale` and `cites` on nodes, approved 2026-12-30, are not built yet | P1.8 | R | done |
 | P1.8b | Tree: readings, events, `known`, `only one`. Waits for the Epic sandbox check, which may change `reaches` | P1.8a | | locked |
 | P1.9 | Parser survives hostile and random input | P1.8b | | locked |
 | P2.1 | Move the "made by the compiler" registry to its own file | P1.9 | | locked |
