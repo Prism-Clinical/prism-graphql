@@ -37,7 +37,7 @@ Slices marked **R** get their own reviewer. The rest are reviewed together at th
 - Unknown never becomes "no". Unknown always keeps its causes.
 - Any undecided item blocks publication.
 - Phases 1–5 change no result of a program that compiles today. Only phase 6 does.
-- No medications, doses, numbers, units or dates.
+- Numbers, units and dates are read by the parser from P1.5 and carried by records from P3.1. No program that uses them compiles until its phase 6 slice. No medications or doses before then.
 - Source limits: UTF-8, at most 131,072 bytes, nesting at most 64.
 - Synthetic patients only. Nothing is clinical advice.
 
@@ -132,12 +132,14 @@ Only the coordinator edits this table. States: `ready`, `locked`, `working`, `re
 | P1.1 | Grammar and generated parser in the library | P0.8 | | ready |
 | P1.2 | Size, encoding, hidden-character and nesting checks | P1.1 | | locked |
 | P1.3 | Clear syntax errors; keeps going after one | P1.2 | | locked |
-| P1.4 | Tree: library, codes, citations. **On hold (owner, 2026-12-30):** P1.4 to P1.8 wait until the care-plan shape design (roots, routes, nodes, shared recommendations) is approved, because it changes what the parser must understand. P1.1 to P1.3 are not affected | P1.3, and the owner approves the care-plan shape design | | blocked |
+| P1.4 | Tree: library, codes, citations. The hold on P1.4 to P1.8 ended on 2026-12-30, when the owner approved the designs in spec section 15 | P1.3 | | locked |
 | P1.5 | Tree: conditions | P1.4 | R | locked |
 | P1.6 | Named rejection of other CQL | P1.5 | | locked |
 | P1.7 | Tree: evidence and provider questions | P1.6 | | locked |
 | P1.8 | Tree: rules, findings, recommendations, undecided | P1.7 | | locked |
-| P1.9 | Parser survives hostile and random input | P1.8 | | locked |
+| P1.8a | Tree: routes | P1.8 | R | locked |
+| P1.8b | Tree: readings, events, `known`, `only one` | P1.8a | | locked |
+| P1.9 | Parser survives hostile and random input | P1.8b | | locked |
 | P2.1 | Move the "made by the compiler" registry to its own file | P1.9 | | locked |
 | P2.2 | Names and references checked | P2.1 | | locked |
 | P2.3 | Engine evaluates `or` and `not` | P2.1 | R | locked |
@@ -145,7 +147,8 @@ Only the coordinator edits this table. States: `ready`, `locked`, `working`, `re
 | P2.5 | Evidence compiled with equal digests | P2.4 | R | locked |
 | P2.6 | Codes, citations, findings, recommendations compiled | P2.5 | | locked |
 | P2.7 | Undecided items and preview | P2.6 | R | locked |
-| P2.8 | `compileText` complete; loops; order never matters | P2.7 | | locked |
+| P2.7a | Routes and overrides become flat rules | P2.3, P2.7 | R | locked |
+| P2.8 | `compileText` complete; loops; order never matters | P2.7a | | locked |
 | P2.9 | Temporary converter and comparison tool | P2.8 | | locked |
 | P2.10 | All 15 programs and the UTI draft converted and proven equal | P2.9 | R | locked |
 | P2.11 | Cross-checks against official CQL, kept as a separate package | P2.10 | | locked |
