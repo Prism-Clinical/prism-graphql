@@ -1,6 +1,6 @@
 # PPL: the shape of a care plan
 
-Date: 2026-12-30. Status: **proposal for the owner to approve. Nothing here is built, and nothing is built from it until it is approved.** It adds to the approved language specification, [`2026-12-24-ppl-text-cql-foundation-design.md`](2026-12-24-ppl-text-cql-foundation-design.md), cited as SPEC with a line number. It does not edit the SPEC, the plan cards or the tracker; section 11 lists what would change.
+Date: 2026-12-30. Status: **approved by the owner on 2026-12-30 in a smaller first version, set out in section 7 of [the improvements design](2026-12-30-ppl-language-improvements-design.md). Nothing here is built.** In: roots, steps, stops, groups, shared recommendations, `one of`. Changed: `sequence` compares two events. Waiting: `restate` (R-SHAPE-14 to 17), `all of`, `any of`, and stage 2 (9.2). It adds to the approved language specification, [`2026-12-24-ppl-text-cql-foundation-design.md`](2026-12-24-ppl-text-cql-foundation-design.md), cited as SPEC with a line number. It does not edit the SPEC, the plan cards or the tracker; section 11 lists what would change.
 
 Research used: [`earlier-engine-research.md`](../records/pathway-language/foundation/earlier-engine-research.md), cited as RES with a line number.
 
@@ -617,6 +617,8 @@ Tiers, packs of rules per field of medicine written in PPL, what a lower-tier re
 - Merging several care plans for one patient.
 
 ## 13. Open questions for the owner
+
+*2026-12-30: questions 1 and 2 wait with `restate`. Questions 3 and 4 are still open and wait with stage 2. Question 5 is done: a section was [tried by hand as routes](../records/pathway-language/foundation/language-improvements-trial-2026-12-30.md).*
 
 1. **What may a restatement change?** *Context:* D4 says only how a fact is worked out. This design allows only which records count: sources, admitted encounters and kinds, and corrections. It does not allow changing what counts as "established". *Impact:* a wider list lets a node read the same records differently, and makes opposite answers on two routes more likely. *Recommendation:* keep the narrow list, and widen it only when a real care plan needs it.
 2. **When two versions of one fact give opposite answers for one patient, what happens?** *Context:* one route counts one set of records and gets "yes"; another counts a different set and gets "no". Each is correct by what the care plan wrote at that node. *Impact:* either (a) each route uses its own answer and the trace marks the difference, or (b) it is treated as a disagreement and the provider is asked before either route goes on. *Recommendation:* (a). The care plan has said, at that node, which records count, and your rule is that the provider is asked when the care plan says nothing. But (b) is the more cautious, and this is your call.

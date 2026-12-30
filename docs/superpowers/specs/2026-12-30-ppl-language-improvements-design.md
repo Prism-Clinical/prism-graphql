@@ -1,6 +1,6 @@
 # PPL language and engine improvements
 
-Date: 2026-12-30. Status: **draft. The owner answered its six open decisions on 2026-12-30, yes to all (section 12). The design as a whole is not yet approved, and nothing here is built.** On this branch the clinical vocabulary draft was revised, and plan cards P1.4 to P1.8 and P3.1 were rewritten as a proposal. No engine code and no approved spec was changed.
+Date: 2026-12-30. Status: **approved by the owner on 2026-12-30, including the six decisions in section 12. Nothing here is built.** On this branch the clinical vocabulary draft was revised, and plan cards P1.4 to P1.8 and P3.1 were rewritten. No engine code was changed.
 
 This turns each improvement recommended after the [design research](../records/pathway-language/foundation/design-research-2026-12-30.md) into rules that could be built. Numbers, dates and time after an event are in the revised [clinical vocabulary draft](2026-12-27-ppl-clinical-vocabulary-design.md) (VOCAB). Everything else is here.
 
@@ -236,7 +236,7 @@ Additions to REVIEW. It stays patients first, in small parts.
 
 ## 10. Effect on the spec and the plan
 
-Proposals only.
+Approved with this design. SPEC section 15 points here; the README table is the coordinator's to change.
 
 | Place | Change |
 |---|---|
@@ -260,7 +260,7 @@ Proposals only.
 | New, in phase 6 or after | `known`; `only one`; readings and events; then medications |
 | P0.10 | None. It tests the flat language, and its sections were not used here |
 
-**Suggested order:** approve the designs; build the parser cards; prove `or`, `not` and "what matters" in the engine; overrides and routes; `known`; readings and events; medications.
+**Suggested order:** build the parser cards; prove `or`, `not` and "what matters" in the engine; overrides and routes; `known`; readings and events; medications.
 
 ## 11. Tests
 
@@ -294,7 +294,7 @@ For each, also undo the rule and confirm the test fails.
 | 5 | If a preferred treatment is stopped by an allergy, the one it replaced stays off unless the plan names it as the alternative | R-OVR-4 |
 | 6 | A plan may act on a missing fact, if it says how, while the question to the provider stays open | R-KNOWN-6 |
 
-**Still needed from the owner:** approval of this design, of VOCAB, and of SHAPE as cut down in section 7. That approval ends the hold on cards P1.4 to P1.8.
+**Approved by the owner on 2026-12-30** ("yes approved"): this design, VOCAB, and SHAPE as cut down in section 7. That ends the hold on cards P1.4 to P1.8. Clinical questions stay open for a clinician.
 
 **From a clinician, not settled here:** the questions the trial raised (TRIAL section 4), a strength scale if one is wanted, and VOCAB section 12.
 

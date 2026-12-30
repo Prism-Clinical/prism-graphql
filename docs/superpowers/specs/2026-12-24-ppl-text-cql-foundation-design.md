@@ -1,6 +1,6 @@
 # PPL foundation: text source, CQL logic, no JSON
 
-Date: 2026-12-24. Status: **approved by the owner on 2026-12-24, including the six calls in section 13. Nothing here is built.** Revised the same day after an outside review and slice P0.1 (section 14). Plan: [`2026-12-24-ppl-foundation`](../plans/2026-12-24-ppl-foundation/README.md).
+Date: 2026-12-24. Status: **approved by the owner on 2026-12-24, including the six calls in section 13. Nothing here is built.** Revised the same day after an outside review and slice P0.1 (section 14). **Extended on 2026-12-30 by three approved designs (section 15), which win where they differ from this text.** Plan: [`2026-12-24-ppl-foundation`](../plans/2026-12-24-ppl-foundation/README.md).
 
 Labels: **Verified** (run, or read in the code at `main` `6a7be52c`), **Judgement** (a design call the owner can change). All examples are synthetic and are not clinical advice.
 
@@ -40,7 +40,7 @@ This measures the language, the compiler, the translation agent and the testing 
 
 **Not in this specification**
 
-- Medications, doses, numbers, units, dates and repeating schedules. Section 6.3 reserves their CQL spelling so they can be added without changing the design.
+- Medications, doses and repeating schedules. Numbers, units and dates were left out here too; since 2026-12-30 they are specified in the clinical vocabulary design (section 15).
 - Different rules for different authors. The language is judged by what it can express and check, and it is equally strict whether a person or an agent wrote the program. How well an agent translates is a separate question, and it does count: it is measured against the primary objective, never by relaxing a check.
 - The design of the translation agent and of the meaning check. Slice P0.9 tries both. If the trial passes, they need their own specification.
 - Patient-record connections, storage, login and screens.
@@ -194,6 +194,8 @@ define "Has alarm symptom": "Alarm symptom".value
 
 recommendation "Smaller meals"
   action education 'Eat smaller, more frequent meals'
+  direction for
+  strength none
   indicated when "Has reported GERD"
   requires none
   excluded when "Has alarm symptom"
@@ -616,3 +618,15 @@ Added on 2026-12-29 by the coordinator, after the owner accepted the trial repor
 | 15 | A quoted name may begin with `ctx.` (6.5) | A28 | Today's compiler reserves that prefix | Confirmed 2026-12-29 |
 
 Not applied, because each is the owner's choice or a new design: long and out-of-range numbers (B1, D1); how an unreadable list or object is kept (B4); one case file for patients and expected results (C6, R-CASE-11); section 11 (C1 to C4, C7, C5, D7) and R-EDGE-4 (C8); CQL's two-word tokens such as `or after` (D5, waits for the official-CQL answer); how a long string is split (E2); a warning for two evidence rules that differ only in direction (E5); a warning for a finding that does not depend on applicability (E13); a rule on question wording (E12); the address of CQL 1.5.3 (E9); the per-item disagreement syntax (R-FIX-4).
+
+## 15. Extended on 2026-12-30
+
+The owner approved three designs on 2026-12-30 ("yes approved"). They extend this specification. The text above is not rewritten line by line; the builder of a slice reads the design its card names.
+
+| Design | Adds or changes here |
+|---|---|
+| [Language and engine improvements](2026-12-30-ppl-language-improvements-design.md) | Its section 10 lists every rule it touches: R-LANG-4 and 5, R-FIX-2 (the method, including the sentence on filling in unknowns), R-FIX-4 (new kinds of disagreement), R-FIX-5, R-FIX-6 and 6.5 |
+| [Clinical vocabulary](2026-12-27-ppl-clinical-vocabulary-design.md) | Its section 8.1 lists every rule it touches. It replaces section 6.3 for quantities, intervals, comparisons and dates, and adds rows to the ledger in 6.2 |
+| [Care-plan shape](2026-12-30-ppl-care-plan-shape-design.md), cut down by section 7 of the first design | Its section 11 lists every rule it touches. `restate`, `all of`, `any of`, plan events and `again when` are not in the first version |
+
+Until a slice gives a new form its effect, the compiler refuses it with `NOT_AVAILABLE_YET`. The example in 5.1 gained `direction for` and `strength none`, so line numbers after 196 are two higher than in documents written earlier.

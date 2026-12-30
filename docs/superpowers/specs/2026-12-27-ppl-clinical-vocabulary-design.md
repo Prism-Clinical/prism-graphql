@@ -1,6 +1,6 @@
 # PPL clinical vocabulary: medications, gestational age, time and allergy checks
 
-Date: 2026-12-27. **Revised 2026-12-30** on branch `docs/ppl-language-improvements`; section 16 lists every change. Status: **draft. Not approved. Nothing here is built.** It extends the text foundation ([`2026-12-24-ppl-text-cql-foundation-design.md`](2026-12-24-ppl-text-cql-foundation-design.md), called SPEC below). The first version placed this work after the foundation's phase 7. This version brings it forward (section 8), which the owner agreed to on 2026-12-30. Its companion is [`2026-12-30-ppl-language-improvements-design.md`](2026-12-30-ppl-language-improvements-design.md), called IMPROVE below. It closes gaps G03, G04, G05 and G07 of the [gap analysis](../records/pathway-language/gap-analysis/README.md) (GAPS).
+Date: 2026-12-27. **Revised 2026-12-30** on branch `docs/ppl-language-improvements`; section 16 lists every change. Status: **approved by the owner on 2026-12-30. Nothing here is built.** It extends the text foundation ([`2026-12-24-ppl-text-cql-foundation-design.md`](2026-12-24-ppl-text-cql-foundation-design.md), called SPEC below). The first version placed this work after the foundation's phase 7. This version brings it forward (section 8), which the owner agreed to on 2026-12-30. Its companion is [`2026-12-30-ppl-language-improvements-design.md`](2026-12-30-ppl-language-improvements-design.md), called IMPROVE below. It closes gaps G03, G04, G05 and G07 of the [gap analysis](../records/pathway-language/gap-analysis/README.md) (GAPS).
 
 Labels: **Verified** (run on 2026-12-27, or on 2026-12-30 where it says so, or read in the cited file), **Reported** (stated elsewhere, not confirmed here), **Judgement** (a design call the owner can change). CQL results marked Verified were run with the compiler `@cqframework/cql` 5.9.0 and the engine `cql-execution` 3.3.2, with the run date set to 2026-12-27. Section 13 lists what could not be checked.
 
@@ -294,7 +294,7 @@ Fosfomycin (UTI:181) is `dose 3 'g'`, `frequency once`, `duration none`.
 
 ## 8. Effect on the foundation
 
-This document edits neither SPEC nor the plan. Each row is a **proposal** for the owner.
+Approved with this design on 2026-12-30. SPEC section 15 points here.
 
 **When (changed 2026-12-30).** The first version put all of this after phase 7. The owner agreed on 2026-12-30 to lift "No medications, doses, numbers, units or dates" in three steps, because a plan with no numbers cannot say most of what a care plan says: of 63 plan lines tried in the design research, 22 needed time or a quantity, and 19 of those could not be written.
 
