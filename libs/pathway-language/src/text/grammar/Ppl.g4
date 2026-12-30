@@ -223,27 +223,51 @@ citationClause
     | 'quote' 'line' NUMBER STRING      #citationQuote
     ;
 
-// [PPL]
+// [PPL] Clauses are also read after the undecided form, so that the error can say why they do not belong.
 evidenceDeclaration
-    : 'evidence' identifier (':' undecidedReference annotation* | (evidenceClause | annotation)+)
+    : 'evidence' identifier (':' undecidedReference)? (evidenceClause | annotation)*
     ;
 
 // [PPL]
 evidenceClause
-    : 'policy' STRING 'version' versionSpecifier                                        #evidencePolicy
-    | 'records' STRING 'version' versionSpecifier                                       #evidenceRecords
-    | 'sources' STRING (',' STRING)*                                                    #evidenceSources
-    | 'concept' 'in' identifier                                                         #evidenceConcept
-    | 'corrections' STRING 'version' versionSpecifier                                   #evidenceCorrections
-    | 'admit' admitRule (',' admitRule)*                                                #evidenceAdmit
-    | 'established' 'when' criterion                                                    #evidenceEstablished
-    | 'refuted' 'when' criterion                                                        #evidenceRefuted
-    | 'ask' 'clinician' STRING 'answers' STRING (',' STRING)* settlesClause?            #evidenceAsk
+    : selectionClause                   #evidenceSelection
+    | 'established' 'when' criterion    #evidenceEstablished
+    | 'refuted' 'when' criterion        #evidenceRefuted
+    ;
+
+// [PPL] The clauses that select records. `reading` and `event` share them (clinical vocabulary design 5.2).
+selectionClause
+    : 'policy' STRING 'version' versionSpecifier                                        #selectPolicy
+    | 'records' STRING 'version' versionSpecifier                                       #selectRecords
+    | 'sources' STRING (',' STRING)*                                                    #selectSources
+    | 'concept' 'in' identifier                                                         #selectConcept
+    | 'corrections' STRING 'version' versionSpecifier                                   #selectCorrections
+    | 'admit' admitRule (',' admitRule)*                                                #selectAdmit
+    | 'current' 'within' quantity                                                       #selectCurrent
+    | 'counts' 'from' quantity 'after' identifier countsWhenMissing?                    #selectCountsFrom
+    | 'not' 'within' quantity 'after' identifier countsWhenMissing?                     #selectNotWithin
+    | 'use' ('agreed' | 'latest' | 'first') ('only' 'when' usePair (',' usePair)*)?     #selectUse
+    | 'ask' 'clinician' STRING 'answers' STRING (',' STRING)* settlesClause?            #selectAsk
+    ;
+
+// [PPL]
+countsWhenMissing
+    : 'counts' 'when' 'missing'
+    ;
+
+// [PPL] A later record of the first class replaces an earlier one of the second (disagreement handling, R-DIS-8).
+usePair
+    : useClass 'follows' useClass
+    ;
+
+// [PPL]
+useClass
+    : 'established' | 'refuted' | 'indeterminate'
     ;
 
 // [PPL]
 admitRule
-    : 'episode' 'same'                              #admitEpisode
+    : 'episode' ('same' | 'any' | 'earlier')        #admitEpisode
     | 'encounter' ('same' | 'any')                  #admitEncounter
     | 'kind' ('none' | STRING (',' STRING)*)        #admitKind
     ;

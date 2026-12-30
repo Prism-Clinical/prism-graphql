@@ -1,6 +1,7 @@
 import type { ParserRuleContext, TerminalNode, Token } from 'antlr4ng';
 import { buildCondition, limitsIn } from './conditions';
 import type { PplCode, PplDiagnostic } from './diagnostic';
+import { buildEvidence } from './evidence';
 import {
   CitationFileContext,
   CitationLinesContext,
@@ -82,8 +83,12 @@ export const CLAUSES: readonly ClauseRule[] = [
   ]),
   // 'use' on evidence is optional to the parser (disagreement handling, R-DIS-1). That it is an error under
   // policy version '0' is the compiler's check (P2.5).
-  ...rules('evidence', 'optional', ['ask', 'use', 'rationale', 'cites']),
+  ...rules('evidence', 'optional', ['ask', 'use', 'current within', 'counts from', 'rationale', 'cites']),
+  // Once for each event (time addendum, R-EARLY-1).
+  ...rules('evidence', 'optional', ['not within'], true),
   ...rules('evidence', 'depends on policy version', ['settles']),
+  // `evidence "X": undecided "Y"` has no clauses of its own (spec 5.3).
+  ...rules('undecided evidence', 'optional', ['rationale', 'cites']),
 
   ...rules('applicability', 'optional', ['rationale', 'cites']),
   ...rules('define', 'optional', ['rationale', 'cites']),
@@ -108,6 +113,8 @@ export const CLAUSES: readonly ClauseRule[] = [
 
   // Statements of later slices. Only the clauses the P1.4 card names are here yet.
   ...rules('reading', 'required', ['use']),
+  ...rules('reading', 'optional', ['counts from']),
+  ...rules('reading', 'optional', ['not within'], true),
   ...rules('event', 'required', ['use']),
   ...rules('node', 'optional', ['stop when', 'recommend'], true),
 ];
@@ -319,7 +326,13 @@ export function buildTree(ctx: ProgramContext, file: string): { tree: ProgramNod
       return node;
     }
 
-    // Not built yet: evidence, applicability, define, undecided, finding, recommendation. Their conditions are
+    const evidence = ctx.evidenceDeclaration();
+    if (evidence !== null) {
+      declaration = name(evidence.identifier()).value;
+      return buildEvidence(evidence, { file, report, check }, annotations);
+    }
+
+    // Not built yet: applicability, define, undecided, finding, recommendation. Their conditions are
     // built all the same, so that what is wrong inside one is reported now.
     const holder = ctx.expressionDefinition() ?? ctx.applicabilityDeclaration() ?? ctx.findingDeclaration() ?? ctx.recommendationDeclaration();
     if (holder !== null) {

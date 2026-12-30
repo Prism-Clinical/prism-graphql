@@ -13,7 +13,7 @@
 
 Neither file has a copyright or licence notice of its own, and the source has no `NOTICE` file at that commit. The header of `cql.g4` says CQL version 1.5.
 
-The grammar has 69 rules: 32 copied, 10 copied and changed, and 27 added. The tests check these lists against `Ppl.g4`.
+The grammar has 73 rules: 32 copied, 10 copied and changed, and 31 added. The tests check these lists against `Ppl.g4`.
 
 ## Copied from CQL
 
@@ -102,6 +102,10 @@ All from `cql.g4`.
 | `recommendationClause` |
 | `conditionList` |
 | `rejectedSymbol` |
+| `selectionClause` |
+| `countsWhenMissing` |
+| `usePair` |
+| `useClass` |
 
 ## Changed since the trial
 
@@ -120,6 +124,13 @@ The grammar started as the trial grammar, `libs/pathway-language/trial/Ppl.g4` a
 | `unit` | P1.5: new, copied |
 | `dateTimePrecision` | P1.5: new, copied |
 | `pluralDateTimePrecision` | P1.5: new, copied |
+| `evidenceDeclaration` | P1.7: clauses are also read after `: undecided "Name"`, and a declaration with no clause is read, so that the error can name what is wrong or missing |
+| `evidenceClause` | P1.7: the clauses that select records moved to `selectionClause` |
+| `selectionClause` | P1.7: new. The record-selecting clauses of `evidence`, plus `current within`, `counts from`, `not within` and `use`. It makes `current`, `counts`, `use`, `agreed`, `latest`, `first`, `follows`, `only` and `earlier` words of the language |
+| `countsWhenMissing` | P1.7: new |
+| `usePair` | P1.7: new |
+| `useClass` | P1.7: new |
+| `admitRule` | P1.7: `episode` also takes `any` and `earlier` |
 | `rejectedSymbol` | P1.6: new. Used by no rule. It makes `!=`, `~`, `!~`, `+`, `-`, `*`, `/` and `^` tokens, so that rejected CQL is named and not reported one character at a time |
 | `DATE` | P1.6: new, copied. Used by no rule: a date in a program is rejected by name |
 | `DATETIME` | P1.6: new, copied. Used by no rule |

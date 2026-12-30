@@ -121,7 +121,7 @@ describe('parseProgram', () => {
     });
 
     it('keeps escaped quotes inside one string', () => {
-      expect(errors("valueset \"V\": 'it\\'s'\nevidence \"E\" sources 'a\\\\', 'b'\ndefine \"a\\\"b\": \"B\"\n")).toEqual([]);
+      expect(errors("valueset \"V\": 'it\\'s'\ncodesystem \"E\": 'a\\\\' rationale 'b'\ndefine \"a\\\"b\": \"B\"\n")).toEqual([]);
     });
   });
 

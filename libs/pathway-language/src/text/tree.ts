@@ -41,7 +41,7 @@ export interface LibraryNode {
   readonly rationale: TextNode | null;
 }
 
-export type StatementNode = CodesystemNode | ValuesetNode | ExpansionNode | CitationNode | CoversNode;
+export type StatementNode = CodesystemNode | ValuesetNode | ExpansionNode | CitationNode | CoversNode | EvidenceNode;
 
 export interface CodesystemNode {
   readonly kind: 'codesystem';
@@ -218,4 +218,101 @@ export interface IntervalNode {
 export interface UnsupportedNode {
   readonly kind: 'unsupported';
   readonly span: Span;
+}
+
+// ---- Evidence (P1.7) -------------------------------------------------------------------------
+
+/** A word of the language as written, such as `same` or `latest`. */
+export interface WordNode<W extends string = string> {
+  readonly span: Span;
+  readonly value: W;
+}
+
+/** `policy`, `records` or `corrections`: an id and its version. */
+export interface VersionedNode {
+  readonly span: Span;
+  readonly id: TextNode;
+  readonly version: TextNode;
+}
+
+/** `admit …`. A rule that is not written is null; `kind none` is an empty list. */
+export interface AdmitNode {
+  readonly span: Span;
+  readonly episode: WordNode<'same' | 'any' | 'earlier'> | null;
+  readonly encounter: WordNode<'same' | 'any'> | null;
+  readonly kinds: { readonly span: Span; readonly values: readonly TextNode[] } | null;
+}
+
+/** `current within 5 weeks`. */
+export interface CurrentWithinNode {
+  readonly span: Span;
+  readonly quantity: QuantityNode;
+}
+
+/** `counts from 5 days after "Event"` or `not within 12 weeks after "Event"` (time addendum, R-EARLY-1). */
+export interface AfterEventNode {
+  readonly span: Span;
+  readonly quantity: QuantityNode;
+  readonly event: TextNode;
+  /** True when the clause ends in `counts when missing`. */
+  readonly countsWhenMissing: boolean;
+}
+
+export type RecordClass = 'established' | 'refuted' | 'indeterminate';
+
+/** `use agreed`, `use latest`, `use first`, or `use latest only when A follows B, …` (R-DIS-1, R-DIS-8). */
+export interface UseNode {
+  readonly span: Span;
+  readonly choice: WordNode<'agreed' | 'latest' | 'first'>;
+  /** Absent without `only when`; never empty. */
+  readonly onlyWhen?: readonly UsePairNode[];
+}
+
+/** `established follows indeterminate`: a later record of class `later` replaces an earlier one of class `earlier`. */
+export interface UsePairNode {
+  readonly span: Span;
+  readonly later: WordNode<RecordClass>;
+  readonly earlier: WordNode<RecordClass>;
+}
+
+/** `ask clinician '…' answers '…', '…'`, with `settles …` whenever it is written. */
+export interface AskNode {
+  readonly span: Span;
+  readonly question: TextNode;
+  readonly answers: readonly TextNode[];
+  readonly settles: { readonly span: Span; readonly causes: readonly WordNode[] } | null;
+}
+
+/** The clauses that select records. `reading` and `event` have them too. A clause that is not written is null. */
+export interface SelectionNode {
+  readonly policy: VersionedNode | null;
+  readonly records: VersionedNode | null;
+  readonly sources: { readonly span: Span; readonly values: readonly TextNode[] } | null;
+  /** The value set after `concept in`. */
+  readonly concept: TextNode | null;
+  readonly corrections: VersionedNode | null;
+  readonly admit: AdmitNode | null;
+  readonly currentWithin: CurrentWithinNode | null;
+  readonly countsFrom: AfterEventNode | null;
+  /** One for each event, in written order. */
+  readonly notWithin: readonly AfterEventNode[];
+  readonly use: UseNode | null;
+  readonly ask: AskNode | null;
+}
+
+/** `established when assertion = 'Affirmed'`, or `established when undecided "Name"`. */
+export type CriterionNode =
+  | { readonly kind: 'equals'; readonly span: Span; readonly field: TextNode; readonly value: TextNode }
+  | { readonly kind: 'undecided'; readonly span: Span; readonly name: TextNode };
+
+export interface EvidenceNode extends SelectionNode {
+  readonly kind: 'evidence';
+  readonly span: Span;
+  readonly name: TextNode;
+  /** `evidence "X": undecided "Y"`: the name after `undecided`. Such evidence has no clauses of its own. */
+  readonly undecided: TextNode | null;
+  readonly established: CriterionNode | null;
+  readonly refuted: CriterionNode | null;
+  readonly rationale: TextNode | null;
+  readonly cites: readonly TextNode[];
 }

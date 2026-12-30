@@ -87,7 +87,7 @@ describe('the CQL ledger (T3)', () => {
   it('says "not supported in PPL" or "reserved", names what was written and gives the reason', () => {
     expect(messages('define "B": exists "A"\n')).toEqual(['\'exists\' is not supported in PPL. It turns an empty chart into "no".']);
     expect(messages('define "A": 5 days\n')).toEqual([
-      'A quantity outside a limit is reserved in PPL for a later version. A quantity is adopted only inside a limit, and only in days, weeks, hours, minutes or a unit in single quotes.',
+      'A quantity outside a limit is reserved in PPL for a later version. A quantity is adopted only inside a limit or a time clause, and only in days, weeks, hours, minutes or a unit in single quotes.',
     ]);
     expect(messages('define "B": "A".value = true\n')).toEqual([
       "'=' here is not supported in PPL. '=' is adopted only between a record's choice field and one of its listed values. Other comparisons have no supported type yet.",

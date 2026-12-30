@@ -223,6 +223,8 @@ export function parseProgram(
       STATEMENT_STARTS.has(token.type) ||
       (token.type === UNDECIDED && isName(tokens[i + 1]) && tokens[i + 2]?.type === COLON) ||
       (token.type === COVERS && tokens[i + 1]?.type === PplParser.STRING) ||
+      // `only one` begins a statement (P1.8b); `only when` continues a `use` clause.
+      (token.text === 'only' && tokens[i + 1]?.text === 'one') ||
       // CQL statements PPL leaves out are cut off too, so that each is named and the statement before it is read.
       CQL_STATEMENT_WORDS.has(token.text ?? '') ||
       (token.text === 'concept' && isName(tokens[i + 1]) && tokens[i + 2]?.type === COLON);

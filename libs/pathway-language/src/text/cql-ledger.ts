@@ -66,7 +66,7 @@ export const CQL_LEDGER = {
   timeQuantity: {
     feature: "Quantity with 'days', 'weeks', 'hours' or 'minutes'",
     decision: 'adopt in part',
-    reason: 'A quantity is adopted only inside a limit, and only in days, weeks, hours, minutes or a unit in single quotes.',
+    reason: 'A quantity is adopted only inside a limit or a time clause, and only in days, weeks, hours, minutes or a unit in single quotes.',
     code: 'CQL_RESERVED',
   },
   ucumQuantity: {

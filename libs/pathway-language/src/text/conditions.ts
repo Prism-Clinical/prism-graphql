@@ -22,6 +22,7 @@ import type {
   IntervalSelectorContext,
   MemberInvocationContext,
   QualifiedMemberInvocationContext,
+  QuantityContext,
   TermContext,
 } from './grammar/generated/PplParser';
 import { refusal } from './cql-ledger';
@@ -42,6 +43,28 @@ function compareDecimals(a: string, b: string): number {
   const width = Math.max(aFraction.length, bFraction.length);
   const [f, g] = [aFraction.padEnd(width, '0'), bFraction.padEnd(width, '0')];
   return f === g ? 0 : f < g ? -1 : 1;
+}
+
+/**
+ * A quantity as written: its number as exact text and its unit. Months and years are refused here, wherever the
+ * quantity stands, and so are seconds and milliseconds (clinical vocabulary design, section 9).
+ */
+export function buildQuantity(ctx: QuantityContext, file: string, report: Report): QuantityNode {
+  const unit = ctx.unit();
+  const quoted: TerminalNode | null = unit?.STRING() ?? null;
+  const word = unit !== null && quoted === null ? unit.start!.text! : '';
+  const unitSpan = unit === null ? null : spanBetween(file, unit.start!, unit.stop!);
+  const row = /^(month|year)s?$/.test(word) ? 'monthsYears' : /^(milli)?seconds?$/.test(word) ? 'timeQuantity' : null;
+  if (row !== null) {
+    const { code, message } = refusal(row, `'${word}'`);
+    report(code, unitSpan!, message);
+  }
+  return {
+    kind: 'quantity',
+    span: spanBetween(file, ctx.start!, ctx.stop!),
+    value: ctx.NUMBER().symbol.text!,
+    unit: unit === null ? null : { span: unitSpan!, value: quoted === null ? word : decodeText(quoted.symbol, file, report).value, quoted: quoted !== null },
+  };
 }
 
 /** Every limit inside a condition, the condition itself included. No recursion. */
@@ -109,20 +132,7 @@ export function buildCondition(ctx: ExpressionContext, file: string, report: Rep
     const term = termOf(e);
     const literal = term instanceof LiteralTermContext ? term.literal() : null;
     if (!(literal instanceof QuantityLiteralContext)) return null;
-    const unit = literal.quantity().unit();
-    const quoted: TerminalNode | null = unit?.STRING() ?? null;
-    const word = unit !== null && quoted === null ? unit.start!.text! : '';
-    if (/^(month|year)s?$/.test(word)) refused(spanOf(unit!), 'monthsYears', `'${word}'`);
-    else if (/^(milli)?seconds?$/.test(word)) refused(spanOf(unit!), 'timeQuantity', `'${word}'`);
-    return {
-      kind: 'quantity',
-      span: spanOf(literal),
-      value: literal.quantity().NUMBER().symbol.text!,
-      unit:
-        unit === null
-          ? null
-          : { span: spanOf(unit), value: quoted === null ? unit.start!.text! : decodeText(quoted.symbol, file, report).value, quoted: quoted !== null },
-    };
+    return buildQuantity(literal.quantity(), file, report);
   };
 
   // A number or unit of any length is legal, so what a message quotes is cut short.

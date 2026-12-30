@@ -45,7 +45,7 @@ describe('the tree of the spec example', () => {
   });
 
   it('holds only the statement kinds built so far, in source order', () => {
-    expect(tree!.statements.map((s) => s.kind)).toEqual(['codesystem', 'valueset', 'valueset', 'expansion', 'expansion', 'citation']);
+    expect(tree!.statements.map((s) => s.kind)).toEqual(['codesystem', 'valueset', 'valueset', 'expansion', 'expansion', 'citation', 'evidence', 'evidence']);
   });
 
   it('has the code system and value sets, with exact spans', () => {
@@ -396,8 +396,11 @@ describe('the clause list', () => {
     const optional = CLAUSES.filter((c) => c.state === 'optional');
     // R-LANG-5: a rationale on the library or any declaration; cites on any declaration except a citation.
     const declarations = ['codesystem', 'valueset', 'expansion', 'citation', 'evidence', 'applicability', 'define', 'undecided', 'finding', 'recommendation'];
-    expect(optional.filter((c) => c.clause === 'rationale').map((c) => c.statement).sort()).toEqual(['library', ...declarations].sort());
-    expect(optional.filter((c) => c.clause === 'cites').map((c) => c.statement).sort()).toEqual(declarations.filter((d) => d !== 'citation').sort());
+    // Undecided evidence is checked as a statement of its own, because it takes no other clause (spec 5.3).
+    expect(optional.filter((c) => c.clause === 'rationale').map((c) => c.statement).sort()).toEqual(['library', 'undecided evidence', ...declarations].sort());
+    expect(optional.filter((c) => c.clause === 'cites').map((c) => c.statement).sort()).toEqual(
+      ['undecided evidence', ...declarations.filter((d) => d !== 'citation')].sort(),
+    );
     expect(optional.filter((c) => c.clause !== 'rationale' && c.clause !== 'cites').map((c) => `${c.statement} / ${c.clause}`).sort()).toEqual(
       [
         // R-LANG-5
@@ -416,6 +419,13 @@ describe('the clause list', () => {
         'node / recommend',
         // Disagreement handling, R-DIS-1
         'evidence / use',
+        // Clinical vocabulary design, R-TIME-5
+        'evidence / current within',
+        // Time addendum, R-EARLY-1
+        'evidence / counts from',
+        'evidence / not within',
+        'reading / counts from',
+        'reading / not within',
       ].sort(),
     );
   });
@@ -426,9 +436,9 @@ describe('the clause list', () => {
     expect(state('recommendation', 'strength')).toEqual(['required']);
   });
 
-  it('lets only quote line, not a rule, stop when and recommend repeat', () => {
+  it('lets only quote line, not a rule, stop when, recommend and not within repeat', () => {
     expect(CLAUSES.filter((c) => c.repeats).map((c) => `${c.statement} / ${c.clause}`).sort()).toEqual(
-      ['citation / quote line', 'covers / not a rule', 'node / recommend', 'node / stop when'].sort(),
+      ['citation / quote line', 'covers / not a rule', 'node / recommend', 'node / stop when', 'evidence / not within', 'reading / not within'].sort(),
     );
   });
 });

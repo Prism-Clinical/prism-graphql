@@ -75,3 +75,19 @@ export function decodeText(token: Token, file: string, report: Report): TextNode
   }
   return { span, value };
 }
+
+/** One clause found in a statement, for the check against the one clause list (R-LANG-4, R-LANG-5). */
+export interface FoundClause {
+  readonly clause: string;
+  readonly span: Span;
+  /** Tells repeats of a repeating clause apart. */
+  readonly key?: string;
+}
+
+/** What build-tree.ts lends to the builders of single statements. */
+export interface TreeTools {
+  readonly file: string;
+  readonly report: Report;
+  /** Reports REPEATED_CLAUSE and MISSING_CLAUSE for the clauses found in one statement. */
+  readonly check: (statement: string, head: Span, found: readonly FoundClause[]) => void;
+}
