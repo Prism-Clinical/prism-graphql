@@ -132,7 +132,7 @@ Only the coordinator edits this table. States: `ready`, `locked`, `working`, `re
 | P1.1 | Grammar and generated parser in the library | P0.8 | | ready |
 | P1.2 | Size, encoding, hidden-character and nesting checks | P1.1 | | locked |
 | P1.3 | Clear syntax errors; keeps going after one | P1.2 | | locked |
-| P1.4 | Tree: library, codes, citations | P1.3 | | locked |
+| P1.4 | Tree: library, codes, citations. **On hold (owner, 2026-12-30):** P1.4 to P1.8 wait until the care-plan shape design (roots, routes, nodes, shared recommendations) is approved, because it changes what the parser must understand. P1.1 to P1.3 are not affected | P1.3, and the owner approves the care-plan shape design | | blocked |
 | P1.5 | Tree: conditions | P1.4 | R | locked |
 | P1.6 | Named rejection of other CQL | P1.5 | | locked |
 | P1.7 | Tree: evidence and provider questions | P1.6 | | locked |
