@@ -3,8 +3,13 @@ import type { PplCode, PplDiagnostic } from './diagnostic';
 export const MAX_SOURCE_BYTES = 131_072;
 export const MAX_NESTING = 64;
 
-/** Control characters and the characters that change text direction. Tab and line ends are let through below. */
-const HIDDEN = /[\p{Cc}\p{Bidi_Control}]/u;
+/**
+ * Control characters, the characters that change text direction, and the zero-width characters (zero-width space,
+ * non-joiner and joiner, word joiner, and a byte-order mark that is not the first character). Tab and line ends are
+ * let through below. The zero-width ones are not on the P1.2 card; they were added on 2026-12-30 because they are
+ * just as invisible.
+ */
+const HIDDEN = /[\p{Cc}\p{Bidi_Control}\u200B-\u200D\u2060\uFEFF]/u;
 const WORD = /[A-Za-z_][A-Za-z0-9_]*/y;
 
 const hex = (unit: number) => `U+${unit.toString(16).toUpperCase().padStart(4, '0')}`;
@@ -112,7 +117,7 @@ export function scanSource(
         line,
         column,
         1,
-        `Hidden character ${hex(unit)} is not allowed. Only tab and line ends may be used as control characters.`,
+        `Hidden character ${hex(unit)} is not allowed.`,
       );
     }
 

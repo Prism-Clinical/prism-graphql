@@ -102,8 +102,8 @@ describe('checkSource', () => {
       ]);
     });
 
-    it.each([0x00, 0x08, 0x0b, 0x0c, 0x1b, 0x7f, 0x85, 0x061c, 0x200e, 0x200f, 0x202a, 0x202d, 0x2066, 0x2069])(
-      'rejects control or direction-changing character %i, also inside strings and comments',
+    it.each([0x00, 0x08, 0x0b, 0x0c, 0x1b, 0x7f, 0x85, 0x061c, 0x200e, 0x200f, 0x202a, 0x202d, 0x2066, 0x2069, 0x200b, 0x200c, 0x200d, 0x2060, 0xfeff])(
+      'rejects control, direction-changing or zero-width character %i, also inside strings and comments',
       (cp) => {
         const c = String.fromCodePoint(cp);
         expect(codes(`a${c}b`)).toEqual(['HIDDEN_CHARACTER']);
@@ -124,6 +124,10 @@ describe('checkSource', () => {
         ]);
       }
     });
+  });
+
+  it('skips one leading byte-order mark and rejects a second', () => {
+    expect(checkSource('\uFEFF\uFEFFa', 'x.ppl').map((d) => [d.code, d.span.start])).toEqual([['HIDDEN_CHARACTER', at(1, 1)]]);
   });
 
   describe('same positions', () => {
