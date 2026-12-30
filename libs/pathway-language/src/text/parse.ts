@@ -104,7 +104,8 @@ const lex = (text: string, listener?: BaseErrorListener): Token[] => {
 /** A correct header, put before each statement so that the statement can be parsed on its own as a program. */
 const HEADER = lex('ppl 2 library X');
 
-type Problem = { at: Position; end: Position; message: string; code?: PplCode };
+/** `stray` marks a closing brace that closes nothing. */
+type Problem = { at: Position; end: Position; message: string; code?: PplCode; stray?: boolean };
 
 /**
  * Parses one statement, or the header or a whole program when `header` is true. Gives the parse, or its first
@@ -170,7 +171,8 @@ function parsePiece(tokens: readonly Token[], header: boolean, following?: Token
     return { at: startOf(following), end: endOf(following), message: rootInside };
   }
   // Where a name fits, the word is reported below as a word of the language.
-  if (!atEnd && NODE_WORDS.includes(offending.type) && !expected.includes(PplParser.IDENTIFIER)) {
+  // Where an opening brace is missing, that is the mistake, and the generic message below names it.
+  if (!atEnd && NODE_WORDS.includes(offending.type) && !expected.includes(PplParser.IDENTIFIER) && !expected.includes(OPEN_BRACE)) {
     const message =
       written === 'option' ? "An option belongs inside a choice: choice \"Name\" one of { option … }." : `'${written}' belongs inside a root, a step or an option, between its braces.`;
     return { at, end, message };
@@ -190,7 +192,7 @@ function parsePiece(tokens: readonly Token[], header: boolean, following?: Token
 
   const where = previous !== undefined ? ` after ${show(previous)}` : header ? ' at the start of the file' : '';
   const found = !atEnd ? `found ${show(offending)}` : header ? 'the header ends here' : 'the statement ends here';
-  return { at, end, message: `Expected ${describe(expected)}${where}, but ${found}.` };
+  return { at, end, message: `Expected ${describe(expected)}${where}, but ${found}.`, stray: offending.type === CLOSE_BRACE };
 }
 
 /**
@@ -318,6 +320,13 @@ export function parseProgram(
   });
 
   // One diagnostic for each piece: its first bad character or its first syntax error, whichever comes first.
+  // A step, choice, option, stop or recommend that begins a piece is outside every root, which is an error. Right
+  // after a piece that is itself broken, it is the rest of that same mistake, most often a missing opening
+  // brace, so it is not reported again. For the same reason a closing brace with nothing to close is not
+  // reported once a piece of the routes is broken: the brace that was to open it is the one already reported.
+  // ponytail: this can hide a second, unrelated stray brace until the first mistake is fixed.
+  let previousBroken = false;
+  let routesBroken = false;
   let nextBad = 0;
   pieces.forEach((piece, i) => {
     if (i === 0 && tokens.length === 0) return;
@@ -328,7 +337,11 @@ export function parseProgram(
       nextBad += 1;
     }
     const error = parsePiece(piece, i === 0, nextStart);
-    if ('at' in error && (first === null || before(error.at, first.at))) first = error;
+    const broken = 'at' in error;
+    const sameMistake = broken && ((previousBroken && NODE_WORDS.includes(piece[0]?.type ?? -1)) || (routesBroken && error.stray === true));
+    previousBroken = broken;
+    routesBroken ||= broken && ROUTE_WORDS.has(piece[0]?.type ?? -1);
+    if (broken && !sameMistake && (first === null || before(error.at, first.at))) first = error;
     if (first !== null) found.push(first);
   });
 

@@ -391,6 +391,79 @@ describe('nodes', () => {
     expect(errors('root "One" when "A" {\nroot "Two" when "B" {\nroot "Three" when "C" { }\n')).toEqual([`SYNTAX_ERROR 2:1 ${ROOT_INSIDE}`, `SYNTAX_ERROR 3:1 ${ROOT_INSIDE}`]);
   });
 
+  it('gives one diagnostic for a missing opening brace, and names the brace', () => {
+    const steps = Array.from({ length: 8 }, (_, i) => `  step "S${i}" when "c${i}" { recommend "R${i}" }\n`).join('');
+    // On the root: every step after it would be at the top level.
+    expect(errors(`root "A" when "x"\n${steps}}\nroot "B" when "y" { }\n`)).toEqual(["SYNTAX_ERROR 1:18 Expected '{' after \"x\", but the statement ends here."]);
+    // On a step: its closing brace then closes the root too early.
+    expect(errors(`root "A" when "x" {\n  step "First" when "c" recommend "R" }\n${steps}}\nroot "B" when {\n}\n`)).toEqual([
+      "SYNTAX_ERROR 2:25 Expected '{' after \"c\", but found 'recommend'.",
+      "SYNTAX_ERROR 12:15 Expected a condition after 'when', but found '{'.",
+    ]);
+    // On an option, on a group inside a node, and after 'one of'.
+    const option = (name: string, brace = '{') => `    option "${name}" when "b" ${brace} recommend "Y" }\n`;
+    expect(errors(`root "A" when "x" {\n  choice "C" one of {\n${option('P', '')}${option('Q')}${option('S')}  }\n}\n`)).toHaveLength(1);
+    expect(errors(`root "A" when "x" {\n  choice "C" one of\n${option('P')}${option('Q')}${option('S')}  }\n}\n`)).toEqual(["SYNTAX_ERROR 3:5 Expected '{' after 'of', but found 'option'."]);
+    expect(errors(`root "A" when "x" {\n  group "G"\n${steps}  }\n}\n`)).toEqual(["SYNTAX_ERROR 3:3 Expected '{' after \"G\", but found 'step'."]);
+    // A step at the top level after a sound root is still its own mistake; what follows it is part of that one.
+    expect(errors('root "A" when "x" { }\nstep "S" when "c" { }\nrecommend "R"\n')).toEqual(["SYNTAX_ERROR 2:1 'step' belongs inside a root, a step or an option, between its braces."]);
+  });
+
+  it('gives exactly one diagnostic when any one brace of the routes program is left out', () => {
+    const braces = [...routes].flatMap((character, i) => (character === '{' || character === '}' ? [i] : []));
+    expect(braces).toHaveLength(24);
+    for (const i of braces) {
+      const { tree, diagnostics } = parseProgram(routes.slice(0, i) + routes.slice(i + 1), 'x.ppl');
+      expect([i, tree, diagnostics.length]).toEqual([i, null, 1]);
+    }
+  });
+
+  it('gives at most one diagnostic when any one token of a program with every kind of node is left out', () => {
+    const program = `${routes}
+group "Labor" {
+  root "G1" when "A" { choice "C" one of { option "P" when "B" { recommend "Y" } option "Q" when "C" { recommend "Z" stop when "F" } } }
+  root "G2" when "A" { group "Inner" { step "S" when "B" { recommend "X" } } }
+}
+sequence "Order": "Q" after "P"
+define "Tail": true
+`;
+    expect(parseProgram(program, 'x.ppl').diagnostics).toEqual([]);
+    // Tokens are found here without the lexer: names, words, and single marks.
+    const tokens = [...program.matchAll(/"[^"\n]*"|'[^'\n]*'|\/\/.*|[A-Za-z0-9.]+|[{}:]/g)].filter((m) => !m[0].startsWith('//'));
+    expect(tokens.length).toBeGreaterThan(150);
+    const counts = tokens.map((m) => {
+      const damaged = program.slice(0, m.index) + ' '.repeat(m[0].length) + program.slice(m.index + m[0].length);
+      const { tree, diagnostics } = parseProgram(damaged, 'x.ppl');
+      // Never both a tree and a diagnostic for a syntax mistake, and never more than one diagnostic.
+      return diagnostics.length > 1 || (diagnostics.length === 1 && tree !== null) ? `${m[0]} at ${m.index}: ${diagnostics.length}` : 'ok';
+    });
+    expect(counts.filter((c) => c !== 'ok')).toEqual([]);
+    // Every brace is needed: leaving one out is always exactly one diagnostic.
+    const braces = tokens.filter((m) => m[0] === '{' || m[0] === '}');
+    expect(braces).toHaveLength(40);
+    for (const m of braces) {
+      expect(parseProgram(program.slice(0, m.index) + program.slice(m.index + 1), 'x.ppl').diagnostics).toHaveLength(1);
+    }
+  });
+
+  it('gives one diagnostic for a root whose name is missing or in single quotes', () => {
+    const inside = '{ recommend "R" step "S" when "y" { } }';
+    expect(errors(`define "D": true\nroot 'A' when "x" ${inside}\n`)).toEqual(["SYNTAX_ERROR 2:6 Expected a name after 'root', but found 'A'."]);
+    expect(errors(`define "D": true\nroot when "x" ${inside}\n`)).toEqual(["SYNTAX_ERROR 2:6 'when' is a word of the language, so it cannot be a name unless it is in double quotes."]);
+    expect(errors(`define "D": true\ngroup { root "A" when "x" ${inside} }\n`)).toEqual(["SYNTAX_ERROR 2:7 Expected a name after 'group', but found '{'."]);
+  });
+
+  it('reports what follows the brace that closes an outer root, and a stop at the top level', () => {
+    // Only what directly follows a broken statement is taken as part of its mistake.
+    expect(parse('root "A" when {\n}\ndefine "D": true\nstep "S" when "c" { }\n').diagnostics.map((d) => [d.rule, d.span.start.line - 2])).toEqual([
+      ['A', 1],
+      ['S', 4],
+    ]);
+    expect(errors('root "A" when "x" { root "B" when "y" { } } 5 5\n').map((e) => e.slice(0, 17))).toEqual(['SYNTAX_ERROR 1:21', 'SYNTAX_ERROR 1:45']);
+    const stop = parse('define "D": true\nstop when "F"\n').diagnostics;
+    expect(stop.map((d) => [d.rule, d.span.start.line, d.message])).toEqual([[null, 4, "'stop' belongs inside a root, a step or an option, between its braces."]]);
+  });
+
   it('gives one diagnostic for an earlier statement written inside a root', () => {
     const body = "root \"R\" when \"A\" {\n  define \"D\": true\n  recommend \"X\"\n}\nroot \"Next\" when \"B\" { }\n";
     expect(parse(body).diagnostics.map((d) => [d.code, d.rule, d.span.start.line - 2])).toEqual([['SYNTAX_ERROR', 'R', 1]]);
