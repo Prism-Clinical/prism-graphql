@@ -128,17 +128,17 @@ Only the coordinator edits this table. States: `ready`, `locked`, `working`, `re
 | P0.9 | English translated by an agent, checked for meaning, and scored on 16 patients. Runs before P0.8 | P0.2, P0.4 | R | done |
 | P0.8 | Trial report; owner decides. Owner, 2026-12-29: go forward, on the report's "continue with changes" | P0.3, P0.4, P0.5, P0.6, P0.7, P0.9 | R | done |
 | P0.10 | Second translation trial with a pass mark: two sections, independent translators and checker, clinician-confirmed patients. Card approved by the owner 2026-12-29; runs beside phases 1 and 2. Blocked until the owner names the clinical author, the clinician and three models | P0.8 | R | blocked |
-| P0.11 | Early trial of two untested rules: what "matters" (R-FIX-5, T15) and what `settles` covers (R-FIX-1, T10). Throwaway code, GERD and UTI drafts, existing patients, plus a rewrite of four UTI findings with `or`. Approved by the owner 2026-12-29. Runs beside phase 1 and blocks nothing. The coordinator starts its expectations agent | P0.8 | R | ready |
-| P1.1 | Grammar and generated parser in the library | P0.8 | | ready |
-| P1.2 | Size, encoding, hidden-character and nesting checks | P1.1 | | locked |
-| P1.3 | Clear syntax errors; keeps going after one | P1.2 | | locked |
-| P1.4 | Tree: library, codes, citations. The hold on P1.4 to P1.8 ended on 2026-12-30, when the owner approved the designs in spec section 15 | P1.3 | | locked |
-| P1.5 | Tree: conditions | P1.4 | R | locked |
-| P1.6 | Named rejection of other CQL | P1.5 | | locked |
-| P1.7 | Tree: evidence and provider questions | P1.6 | | locked |
-| P1.8 | Tree: rules, findings, recommendations, undecided | P1.7 | | locked |
-| P1.8a | Tree: routes | P1.8 | R | locked |
-| P1.8b | Tree: readings, events, `known`, `only one` | P1.8a | | locked |
+| P0.11 | Early trial of two untested rules: what "matters" (R-FIX-5, T15) and what `settles` covers (R-FIX-1, T10). Throwaway code, GERD and UTI drafts, existing patients, plus a rewrite of four UTI findings with `or`. Approved by the owner 2026-12-29. Runs beside phase 1 and blocks nothing. The coordinator starts its expectations agent | P0.8 | R | done |
+| P1.1 | Grammar and generated parser in the library | P0.8 | | review |
+| P1.2 | Size, encoding, hidden-character and nesting checks | P1.1 | | review |
+| P1.3 | Clear syntax errors; keeps going after one | P1.2 | | review |
+| P1.4 | Tree: library, codes, citations. The hold on P1.4 to P1.8 ended on 2026-12-30, when the owner approved the designs in spec section 15 | P1.3 | | review |
+| P1.5 | Tree: conditions | P1.4 | R | done |
+| P1.6 | Named rejection of other CQL | P1.5 | | review |
+| P1.7 | Tree: evidence and provider questions, with `use`, `episode any` and `earlier`, hours, and the "too early" clauses | P1.6 | | review |
+| P1.8 | Tree: rules, findings, recommendations, undecided | P1.7 | | review |
+| P1.8a | Tree: routes. `rationale` and `cites` on nodes, approved 2026-12-30, are not built yet | P1.8 | R | done |
+| P1.8b | Tree: readings, events, `known`, `only one`. Waits for the Epic sandbox check, which may change `reaches` | P1.8a | | locked |
 | P1.9 | Parser survives hostile and random input | P1.8b | | locked |
 | P2.1 | Move the "made by the compiler" registry to its own file | P1.9 | | locked |
 | P2.2 | Names and references checked | P2.1 | | locked |
@@ -194,8 +194,10 @@ Only the coordinator edits this table. States: `ready`, `locked`, `working`, `re
 | P6.5 | Ask when an answer can settle it; always ask when records disagree | P6.4 | R | locked |
 | P6.6 | Answer carries the records it settles | P6.5 | | locked |
 | P6.7 | Settled records stop counting | P6.6 | R | locked |
-| P6.7a | Per-item disagreement handling: how a care plan writes it, designed and approved by the owner. No code. Added 2026-12-29 from the trial report. Runs beside phase 1 (owner, 2026-12-29), because it shapes the language | P0.8 | R | ready |
-| P6.8 | Programs moved to version 1; version 0 removed | P6.7a | | locked |
+| P6.7a | Approved by the owner 2026-12-30. Per-item disagreement handling: how a care plan writes it, designed and approved by the owner. No code. Added 2026-12-29 from the trial report. Runs beside phase 1 (owner, 2026-12-29), because it shapes the language | P0.8 | R | done |
+| P6.7b | `use latest` and `use first` on evidence | P6.7, P3.1 | R | locked |
+| P6.7c | `use latest only when … follows …` | P6.7b | R | locked |
+| P6.8 | Programs moved to version 1; version 0 removed | P6.7a, P6.7c | | locked |
 | P6.9 | One function decides what matters | P6.8 | R | locked |
 | P6.10 | Undecided shown only where it matters | P6.9 | R | locked |
 | P6.11 | Questions asked only where they matter | P6.9 | | locked |
