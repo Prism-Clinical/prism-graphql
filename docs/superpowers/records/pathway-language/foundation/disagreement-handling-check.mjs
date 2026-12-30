@@ -3,7 +3,7 @@
 //
 // A record is { day, time, cls }. `time` is null when the record has a date but no time of day.
 // Classes: E establishes, R refutes, I does neither, X cannot be read (unreadable).
-// Not modelled: undated records, `current within`, admission, records that only might be admitted.
+// Not modelled: undated records, `current within`, admission, records that only might be admitted, offsets from UTC.
 import assert from 'node:assert/strict';
 
 const READABLE = ['E', 'R', 'I'];
