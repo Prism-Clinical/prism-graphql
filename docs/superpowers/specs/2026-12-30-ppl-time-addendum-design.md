@@ -1,9 +1,9 @@
 # PPL time addendum: record age in hours, earlier pregnancies, due dates, and results taken too early
 
-**Status:** draft for the owner, 2026-12-30. Design only. No code and no grammar was changed.
+**Status:** the owner answered yes to all five decisions of section 11 on 2026-12-30. Section 5 may come back to the owner after the Epic sandbox check. A separate review is under way. Design only: no code and no grammar was changed.
 **Branch:** `docs/ppl-time-addendum`, from `docs/ppl-gap-analysis` at `ab4a1f64`.
 **Adds to:** [clinical vocabulary](2026-12-27-ppl-clinical-vocabulary-design.md) (VOCAB), sections 5, 6 and 8, which the owner approved on 2026-12-30.
-**Other short names:** SPEC = [text foundation](2026-12-24-ppl-text-cql-foundation-design.md). IMPROVE = [language improvements](2026-12-30-ppl-language-improvements-design.md). P6.7a = the disagreement proposal on `docs/ppl-disagreement-handling`, which is waiting for the owner. Care plans in `records/pathway-language/corpus/`: GBS, PUS (prior uterine surgery), HDP (hypertensive disorders), CHTN (chronic hypertension).
+**Other short names:** SPEC = [text foundation](2026-12-24-ppl-text-cql-foundation-design.md). IMPROVE = [language improvements](2026-12-30-ppl-language-improvements-design.md). P6.7a = the design for records that disagree, on `docs/ppl-disagreement-handling`, which the owner approved the same day. Care plans in `records/pathway-language/corpus/`: GBS, PUS (prior uterine surgery), HDP (hypertensive disorders), CHTN (chronic hypertension).
 
 Labels: **Verified** (run or read on 2026-12-30), **Reported** (a source says so), **Judgement** (a design call the owner can change). Examples are synthetic and leave out clauses that do not matter to the point. Nothing here is clinical advice, and no clinical question is settled.
 
@@ -21,7 +21,7 @@ The approved time design covers dates, gestational age today, and time since an 
 
 The engine still holds no clinical number. Every quantity above, including the 40 weeks, is written in the care plan.
 
-Section 5 is provisional. A separate check of which dates the Epic sandbox carries is under way, and its result may change that section.
+Section 5 is approved but may still change. A separate check of which dates the Epic sandbox carries is under way, and its result may change that section.
 
 ## 2. What stays as it is
 
@@ -60,7 +60,7 @@ Such a fact reaches PPL in one of two ways, and they need different clauses.
 - **R-HIST-5** `episode earlier` never gives "no". A "no" about one pregnancy says nothing about another, and PPL cannot tell whether every pregnancy is on file. With records but none that establishes, the item is unknown with cause `indeterminate`; with none at all, `missing`. A plan that wants to go on without the history says so with `known … false when missing, indeterminate` (IMPROVE section 5). Or a "no history of" statement made in this pregnancy refutes a second item.
 - **R-HIST-6** `episode any` and `episode earlier` go with `encounter any` only. With `encounter same` they are an error, because no record could match.
 
-R-HIST-4 applies only where the author writes `earlier`. It does not decide the separate open point in P6.7a section 8, "any record that establishes it is enough". P6.7a's `use` clause, if approved, works inside each episode here.
+R-HIST-4 applies only where the author writes `earlier`. It does not decide the separate open point in P6.7a section 8, "any record that establishes it is enough". P6.7a's `use` clause works inside each episode here.
 
 **What this rests on outside PPL.** The service that calls PPL must give each pregnancy its own episode, with a start date. Whether care after the birth belongs to the same episode decides whether a postpartum plan can see the pregnancy's records with `episode same`. This design assumes it does. *(Judgement; question 2 in section 10.)*
 
@@ -75,7 +75,7 @@ R-HIST-4 applies only where the author writes `earlier`. It does not decide the 
 | A. The service turns a due date into a gestational-age record | No change to PPL | The sum happens where neither the clinician nor the result can show it. Each service must get it right. A revised due date needs every derived record rewritten |
 | **B. PPL reads the due date (recommended)** | One sum, tested against CQL and printed in the result. A revision takes effect by itself. Section 6 comes with little more work | A third permitted calculation, beside counting days forward and time since an event |
 
-Option B is a step past what the owner has allowed so far, so it is decision 1 in section 11. The sum itself is the one already approved, counted from the other end. A recorded age and the matching due date gave the same result at every date tried (Verified: model, 100,000 random cases).
+Option B is a step past what the owner has allowed so far, so it was decision 1 in section 11. The sum itself is the one already approved, counted from the other end. A recorded age and the matching due date gave the same result at every date tried (Verified: model, 100,000 random cases).
 
 ### 5.2 The clause
 
@@ -144,9 +144,9 @@ The lithium level takes both: `counts from 5 days after "Dose changed"` and `not
 
 ## 8. Order of the clauses
 
-`sources`, `concept in`, `corrections`, `admit`, `current within`, `counts from`, `not within`, then `use`. A record set aside by one is not looked at by the next. This is R-DIS-4 of P6.7a with two clauses added. If P6.7a is not approved, the order stands for readings and events, where `use` exists already.
+`sources`, `concept in`, `corrections`, `admit`, `current within`, `counts from`, `not within`, then `use`. A record set aside by one is not looked at by the next. This is R-DIS-4 of P6.7a with two clauses added.
 
-P6.7a and this addendum both change card P1.7, in different sentences. Either can be merged first. Neither depends on the other's approval.
+P6.7a and this addendum both change cards P1.7 and P1.8b. The two sets of changes are combined on this branch.
 
 ## 9. What changes elsewhere
 
@@ -195,17 +195,19 @@ No new README row is needed for phases 1 to 3. The list of later slices gains th
 5. When no anti-D injection or dose change is recorded, may the result be trusted, or should the provider be asked?
 6. For PUS:319, is the 72 hours counted from collection, and does it end at the start of surgery or when the plan is run?
 
-## 11. Decisions for the owner
+## 11. Decisions by the owner, 2026-12-30
 
-| # | Decision | Recommendation |
+The owner said yes to all five, as recommended.
+
+| # | Decision | Answer |
 |---|---|---|
-| 1 | PPL may work out gestational age from a due date, with the 40 weeks written in the plan | Yes, but settle it after the sandbox check |
+| 1 | PPL may work out gestational age from a due date, with the 40 weeks written in the plan | Yes. The sandbox findings may bring section 5 back to the owner |
 | 2 | Record age may be limited in hours | Yes |
 | 3 | `admit episode earlier`: different pregnancies are separate facts, one that establishes is enough, and it never gives "no" | Yes |
 | 4 | A plan may say when a result is too early; the provider's own mark on a reading waits | Yes |
 | 5 | Gestational age at the date of an event | Yes. It needs no new kind of sum |
 
-Until these are given, the [TA] lines in the cards must not be built. The one exception is `admit episode any`, which is already approved (VOCAB 8.1, row 10).
+The [TA] lines in the cards may be built once the separate review has passed.
 
 ## 12. Still not covered
 
