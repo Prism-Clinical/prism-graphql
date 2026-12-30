@@ -12,10 +12,10 @@ const D0 = day(2026, 12, 1);
 // If the oldest and newest possible moments give the same answer, that is the answer; otherwise Invalid.
 const possible = (d, run) => [d * DAY - 14 * H, Math.min((d + 1) * DAY + 12 * H - MIN, run)];
 const inHours = (t, n, run) => t + n * H >= run;
-const byRule = (d, n, run) => { const [a, b] = possible(d, run); const x = inHours(a, n, run), y = inHours(b, n, run); return x === y ? x : 'Invalid'; };
+const byRule = (d, n, run) => { if (d > Math.floor(run / DAY)) return 'Invalid'; const [a, b] = possible(d, run); const x = inHours(a, n, run), y = inHours(b, n, run); return x === y ? x : 'Invalid'; };
 let t1 = 0; const seen = { true: 0, false: 0, Invalid: 0 };
 for (let i = 0; i < 4000; i++) {
-  const run = D0 * DAY + rnd(1440) * MIN, d = D0 - rnd(9), n = 1 + rnd(120);
+  const run = D0 * DAY + rnd(1440) * MIN, d = D0 + 2 - rnd(11), n = 1 + rnd(120);
   const all = new Set();
   for (let off = -12 * 60; off <= 14 * 60; off += 60) for (let m = 0; m < 1440; m += 15) {
     const t = d * DAY + (m - off) * MIN; if (t <= run) all.add(inHours(t, n, run));
@@ -72,16 +72,54 @@ console.log(`T5 not within: ${t5} cases agree; looking only at the latest event 
 const doses = [0, 24, 48, 72, 96, 120, 144], level = (t) => t >= 0 + 5 * 24 && notWithin(t, doses, 12);
 assert.deepEqual([level(48 + 12), level(120 + 2), level(120 + 12), level(144 + 12)], [false, false, true, true]);
 
-// T6. History (R-HIST-3 to R-HIST-5). Classes: y establishes, n refutes, u neither.
-const judge = (rs) => { const s = new Set(rs); return s.size === 1 ? [...s][0] : 'conflict'; };
-const earlier = (eps) => { const v = eps.map(judge); return { value: v.includes('y') ? 'yes' : 'unknown', asks: v.includes('conflict') }; };
-let pooledAsks = 0, n6 = 0; const kinds = [];
-for (const len of [1, 2, 3]) for (let i = 0; i < 3 ** len; i++) kinds.push(Array.from({ length: len }, (_, k) => 'ynu'[Math.floor(i / 3 ** k) % 3]));
-for (const a of kinds) for (const b of kinds) {
-  n6++; const r = earlier([a, b]);
-  assert.equal(r.value === 'yes', [a, b].some((e) => e.every((x) => x === 'y')));
-  assert.equal(r.asks, [a, b].some((e) => new Set(e).size > 1));     // a disagreement inside an episode is always asked
-  assert.notEqual(r.value, 'no');
-  if (judge([...a, ...b]) === 'conflict' && !r.asks) pooledAsks++;
+
+// T5b. Unknown times (R-EARLY-4). Same rule text, checked against every pair of moments (all in one offset here).
+const dayForm = (r, evs, q) => { // r and evs: { d, m } with m undefined when no time is recorded
+  let doubt = false;
+  for (const e of evs) {
+    if (r.d === e.d) { if (r.m === undefined || e.m === undefined) doubt = true; else if (r.m >= e.m) return 'too early'; }
+    else if (r.d > e.d && r.d < e.d + q) return 'too early';
+  }
+  return doubt ? 'Invalid' : 'counts';
+};
+const times = (x) => (x.m === undefined ? [0, 1, 2, 3] : [x.m]); // four moments in a day are enough to order two records
+let t5b = 0; const seenB = {};
+for (let i = 0; i < 100000; i++) {
+  const mk = () => ({ d: rnd(12), m: rnd(2) ? rnd(4) : undefined });
+  const r = mk(), evs = Array.from({ length: 1 + rnd(3) }, mk), q = 1 + rnd(5);
+  const verdicts = new Set();
+  const walk = (k, chosen) => {
+    if (k === evs.length) {
+      for (const m of times(r)) verdicts.add(evs.every((e, j) => r.d < e.d || (r.d === e.d && m < chosen[j]) || r.d >= e.d + q) ? 'counts' : 'too early');
+      return;
+    }
+    for (const m of times(evs[k])) walk(k + 1, [...chosen, m]);
+  };
+  walk(0, []);
+  // Four moments include "both at the first moment", so a possible order never goes unseen.
+  const got = dayForm(r, evs, q); seenB[got] = (seenB[got] ?? 0) + 1;
+  if (verdicts.size === 1) assert.ok(got === [...verdicts][0] || got === 'Invalid'); else assert.equal(got, 'Invalid');
+  t5b++;
 }
-console.log(`T6 history: ${n6} pairs of episodes; none gives "no"; pooling the episodes would ask a needless question in ${pooledAsks}`);
+console.log(`T5b same-day order: ${t5b} cases, never an answer while the order is open; ${JSON.stringify(seenB)}`);
+
+// T6. History (R-HIST-4, R-HIST-5). y establishes, n refutes, u neither, x cannot be read. Records in an episode are ordered.
+const judge = (rs, use) => { const c = use === 'latest' ? rs.slice(-1) : rs; if (c.includes('x')) return 'invalid'; const s = new Set(c); return s.size === 1 ? [...s][0] : 'conflicting'; };
+const earlier = (eps, use) => {
+  const v = eps.map((e) => judge(e, use));
+  const causes = new Set(v.filter((k) => k !== 'y').map((k) => (k === 'n' || k === 'u' ? 'indeterminate' : k)));
+  return { value: v.includes('y') ? 'yes' : 'unknown', causes, asks: v.includes('conflicting') };
+};
+const known = (r, list) => (r.value === 'yes' ? true : [...r.causes].every((c) => list.includes(c)) ? false : 'unknown');
+let pooledAsks = 0, n6 = 0; const eps = [];
+for (const len of [1, 2, 3]) for (let i = 0; i < 4 ** len; i++) eps.push(Array.from({ length: len }, (_, k) => 'ynux'[Math.floor(i / 4 ** k) % 4]));
+for (const use of ['agreed', 'latest']) for (const a of eps) for (const b of eps) {
+  n6++; const r = earlier([a, b], use), back = earlier([b, a], use);
+  assert.deepEqual([r.value, [...r.causes].sort(), r.asks], [back.value, [...back.causes].sort(), back.asks]); // no episode is preferred
+  const left = [a, b].map((e) => (use === 'latest' ? e.slice(-1) : e));
+  const open = left.some((e) => e.includes('x') || new Set(e).size > 1);
+  if (r.value !== 'yes' && open) assert.equal(known(r, ['missing', 'indeterminate']), 'unknown'); // never past an open disagreement
+  if (r.value !== 'yes' && !open) assert.equal(known(r, ['missing', 'indeterminate']), false);
+  if (use === 'agreed' && judge([...a, ...b], use) === 'conflicting' && !r.asks) pooledAsks++;
+}
+console.log(`T6 history: ${n6} pairs of episodes; order never matters; \`known\` never passes an open disagreement; pooling would ask a needless question in ${pooledAsks}`);
