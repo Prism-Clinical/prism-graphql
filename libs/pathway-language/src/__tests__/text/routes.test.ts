@@ -454,6 +454,17 @@ define "Tail": true
   });
 
   it('reports what follows the brace that closes an outer root, and a stop at the top level', () => {
+    // A mistake of its own that happens to be found at a closing brace is still reported after a broken root.
+    expect(errors('root "A" when { }\nroot "B" when "y" { recommend }\nroot "C" when "y" { stop when }\n').map((e) => e.slice(0, 17))).toEqual([
+      'SYNTAX_ERROR 1:15',
+      'SYNTAX_ERROR 2:31',
+      'SYNTAX_ERROR 3:31',
+    ]);
+    // A stray brace is hidden only after a broken piece of the routes, so programs without routes are as before.
+    expect(parse('define "D": true and\ndefine "E": true }\n').diagnostics.map((d) => [d.rule, d.span.start.line - 2])).toEqual([
+      ['D', 1],
+      ['E', 2],
+    ]);
     // Only what directly follows a broken statement is taken as part of its mistake.
     expect(parse('root "A" when {\n}\ndefine "D": true\nstep "S" when "c" { }\n').diagnostics.map((d) => [d.rule, d.span.start.line - 2])).toEqual([
       ['A', 1],

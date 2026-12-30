@@ -192,7 +192,9 @@ function parsePiece(tokens: readonly Token[], header: boolean, following?: Token
 
   const where = previous !== undefined ? ` after ${show(previous)}` : header ? ' at the start of the file' : '';
   const found = !atEnd ? `found ${show(offending)}` : header ? 'the header ends here' : 'the statement ends here';
-  return { at, end, message: `Expected ${describe(expected)}${where}, but ${found}.`, stray: offending.type === CLOSE_BRACE };
+  // A closing brace is stray when every brace opened before it in this piece is already closed.
+  const balance = all.slice(0, index).reduce((n, token) => n + (token.type === OPEN_BRACE ? 1 : token.type === CLOSE_BRACE ? -1 : 0), 0);
+  return { at, end, message: `Expected ${describe(expected)}${where}, but ${found}.`, stray: offending.type === CLOSE_BRACE && balance <= 0 };
 }
 
 /**
