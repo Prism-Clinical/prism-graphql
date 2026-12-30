@@ -10,7 +10,9 @@ export type PplCode =
   | 'UNSUPPORTED_LANGUAGE_VERSION'
   | 'REPEATED_CLAUSE'
   | 'MISSING_CLAUSE'
-  | 'LIMIT_NOT_ALONE';
+  | 'LIMIT_NOT_ALONE'
+  | 'CQL_NOT_SUPPORTED'
+  | 'CQL_RESERVED';
 
 export interface PplDiagnostic {
   readonly code: PplCode;

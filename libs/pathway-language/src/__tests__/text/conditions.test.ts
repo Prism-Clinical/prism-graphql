@@ -202,14 +202,16 @@ describe('limits', () => {
       expect(found).toHaveLength(1);
       return `${built.kind}: ${found[0]}`;
     };
-    expect(problem('"R".quantity >= 38')).toBe('limit: SYNTAX_ERROR 17-19 The number 38 needs a unit here, such as 38 weeks.');
-    expect(problem('"R".value >= 38 weeks')).toMatch(/^unsupported: SYNTAX_ERROR 1-22 The left side of a limit/);
-    expect(problem('"R" >= 38 weeks')).toMatch(/^unsupported: SYNTAX_ERROR 1-16 The left side of a limit/);
-    expect(problem('"R".quantity >= "S"')).toMatch(/^unsupported: SYNTAX_ERROR 1-20 The right side of a limit/);
-    expect(problem('"R".quantity in 38 weeks')).toMatch(/^unsupported: SYNTAX_ERROR 1-25 After 'in' comes an interval/);
-    expect(problem('"R".quantity in Interval["A", 2 weeks]')).toMatch(/^unsupported: SYNTAX_ERROR 17-39 Both ends of an interval/);
-    expect(problem('38 weeks')).toMatch(/^unsupported: SYNTAX_ERROR 1-9 A quantity cannot be a condition/);
-    expect(problem('Interval[1 day, 2 days]')).toMatch(/^unsupported: SYNTAX_ERROR 1-24 An interval cannot be a condition/);
+    expect(problem('"R".quantity >= 38')).toBe(
+      'limit: CQL_NOT_SUPPORTED 17-19 The bare number 38 is not supported in PPL. CQL gives unknown for it, without an error. Write the unit, such as 38 weeks.',
+    );
+    expect(problem('"R".value >= 38 weeks')).toMatch(/^unsupported: CQL_RESERVED 1-22 This use of '>=' is reserved/);
+    expect(problem('"R" >= 38 weeks')).toMatch(/^unsupported: CQL_RESERVED 1-16 This use of '>='/);
+    expect(problem('"R".quantity >= "S"')).toMatch(/^unsupported: CQL_RESERVED 1-20 This use of '>='/);
+    expect(problem('"R".quantity in 38 weeks')).toMatch(/^unsupported: CQL_RESERVED 1-25 This use of 'in'/);
+    expect(problem('"R".quantity in Interval["A", 2 weeks]')).toMatch(/^unsupported: CQL_RESERVED 17-39 This interval/);
+    expect(problem('38 weeks')).toMatch(/^unsupported: CQL_RESERVED 1-9 A quantity outside a limit/);
+    expect(problem('Interval[1 day, 2 days]')).toMatch(/^unsupported: CQL_RESERVED 1-24 An interval outside a limit/);
     expect(problem('"A".b.c')).toMatch(/^unsupported: SYNTAX_ERROR 1-8 Only one word/);
   });
 });
@@ -225,7 +227,7 @@ describe('a limit stands alone in a define (R-LIM-2)', () => {
     expect(errors('define "D": "A" or "GA".quantity >= 38 weeks\n')).toEqual(['LIMIT_NOT_ALONE 1:20']);
     expect(errors('define "D": not ("GA".quantity >= 38 weeks)\n')).toEqual(['LIMIT_NOT_ALONE 1:18']);
     // As in CQL, 'not' binds tighter than a comparison, so this compares (not "GA".quantity) with 38 weeks.
-    expect(errors('define "D": not "GA".quantity >= 38 weeks\n')).toEqual(['SYNTAX_ERROR 1:13']);
+    expect(errors('define "D": not "GA".quantity >= 38 weeks\n')).toEqual(['CQL_RESERVED 1:13']);
   });
 
   it('refuses two limits in one define, each at its own place', () => {

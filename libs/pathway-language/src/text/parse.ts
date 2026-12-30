@@ -8,7 +8,8 @@ import {
   Token,
 } from 'antlr4ng';
 import { SUPPORTED_LANGUAGE_VERSION, buildTree } from './build-tree';
-import type { PplDiagnostic } from './diagnostic';
+import { CQL_STATEMENT_WORDS, refusal, refusedAt } from './cql-ledger';
+import type { PplCode, PplDiagnostic } from './diagnostic';
 import { PplLexer } from './grammar/generated/PplLexer';
 import { PplParser } from './grammar/generated/PplParser';
 import type { ProgramContext } from './grammar/generated/PplParser';
@@ -97,7 +98,7 @@ const lex = (text: string, listener?: BaseErrorListener): Token[] => {
 /** A correct header, put before each statement so that the statement can be parsed on its own as a program. */
 const HEADER = lex('ppl 2 library X');
 
-type Problem = { at: Position; end: Position; message: string };
+type Problem = { at: Position; end: Position; message: string; code?: PplCode };
 
 /**
  * Parses one statement, or the header or a whole program when `header` is true. Gives the parse, or its first
@@ -133,9 +134,22 @@ function parsePiece(tokens: readonly Token[], header: boolean): ProgramContext |
     };
   }
 
+  // Rejected CQL is named, with its reason from the ledger (R-CQL-2).
+  const expected = error.getExpectedTokens()?.toArray() ?? [];
+  const place = { startsCondition: expected.includes(literal('not')) };
+  // A word of CQL or of PPL where only a name fits (R-LANG-12).
+  if (!atEnd && !place.startsCondition && expected.includes(PplParser.IDENTIFIER) && /^[A-Za-z_]/.test(offending.text ?? '') && !['function', 'fluent'].includes(offending.text!)) {
+    return { at, end, message: `${show(offending)} is a word of the language, so it cannot be a name unless it is in double quotes.` };
+  }
+  const refused = atEnd ? null : refusedAt(all, index, place);
+  if (refused !== null) {
+    const target = all[refused.at]!;
+    return { at: startOf(target), end: endOf(target), ...refusal(refused.row, refused.what) };
+  }
+
   const where = previous !== undefined ? ` after ${show(previous)}` : header ? ' at the start of the file' : '';
   const found = !atEnd ? `found ${show(offending)}` : header ? 'the header ends here' : 'the statement ends here';
-  return { at, end, message: `Expected ${describe(error.getExpectedTokens()?.toArray() ?? [])}${where}, but ${found}.` };
+  return { at, end, message: `Expected ${describe(expected)}${where}, but ${found}.` };
 }
 
 /**
@@ -208,7 +222,10 @@ export function parseProgram(
     const startsStatement =
       STATEMENT_STARTS.has(token.type) ||
       (token.type === UNDECIDED && isName(tokens[i + 1]) && tokens[i + 2]?.type === COLON) ||
-      (token.type === COVERS && tokens[i + 1]?.type === PplParser.STRING);
+      (token.type === COVERS && tokens[i + 1]?.type === PplParser.STRING) ||
+      // CQL statements PPL leaves out are cut off too, so that each is named and the statement before it is read.
+      CQL_STATEMENT_WORDS.has(token.text ?? '') ||
+      (token.text === 'concept' && isName(tokens[i + 1]) && tokens[i + 2]?.type === COLON);
     if (startsStatement) pieces.push([]);
     pieces.at(-1)!.push(token);
   });
@@ -243,11 +260,11 @@ export function parseProgram(
   // at or before it.
   // ponytail: the name is the raw text between its quotes, escapes not decoded; P1.4's tree has the decoded name.
   let piece = 0;
-  const diagnostics = found.map(({ at, end, message }): PplDiagnostic => {
+  const diagnostics = found.map(({ at, end, message, code }): PplDiagnostic => {
     while (piece + 1 < pieces.length && !before(at, startOf(pieces[piece + 1]![0]!))) piece += 1;
     const name = piece > 0 ? pieces[piece]![1] : undefined;
     const rule = !isName(name) ? null : name!.type === PplParser.IDENTIFIER ? name!.text! : name!.text!.slice(1, -1);
-    return { code: 'SYNTAX_ERROR', severity: 'error', span: { file: fileName, start: at, end }, rule, message };
+    return { code: code ?? 'SYNTAX_ERROR', severity: 'error', span: { file: fileName, start: at, end }, rule, message };
   });
 
   return { tree: null, diagnostics };

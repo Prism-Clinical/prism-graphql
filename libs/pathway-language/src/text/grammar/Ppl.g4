@@ -453,6 +453,14 @@ keywordIdentifier
     | 'xor'
     ;
 
+// ---- Rejected CQL --------------------------------------------------------------------------
+
+// [PPL] Not used by any rule. It makes the symbols of CQL forms that PPL rejects tokens, so that
+// the error can name the form and give the reason from the ledger (cql-ledger.ts).
+rejectedSymbol
+    : '!=' | '~' | '!~' | '+' | '-' | '*' | '/' | '^'
+    ;
+
 // ---- Copied tokens -------------------------------------------------------------------------
 
 // [CQL]
@@ -478,6 +486,36 @@ STRING
 // [CQL]
 NUMBER
     : [0-9]+('.' [0-9]+)?
+    ;
+
+// [CQL] Not used by any rule: a date in a program is rejected by name (cql-ledger.ts).
+DATE
+    : '@' DATEFORMAT
+    ;
+
+// [CQL] Not used by any rule. This is the text in cql.g4, which replaces the one in fhirpath.g4.
+DATETIME
+    : '@' DATEFORMAT 'T' TIMEFORMAT? TIMEZONEOFFSETFORMAT?
+    ;
+
+// [CQL] Not used by any rule.
+TIME
+    : '@' 'T' TIMEFORMAT
+    ;
+
+// [CQL]
+fragment DATEFORMAT
+    : [0-9][0-9][0-9][0-9] ('-'[0-9][0-9] ('-'[0-9][0-9])?)?
+    ;
+
+// [CQL]
+fragment TIMEFORMAT
+    : [0-9][0-9] (':'[0-9][0-9] (':'[0-9][0-9] ('.'[0-9]+)?)?)?
+    ;
+
+// [CQL]
+fragment TIMEZONEOFFSETFORMAT
+    : ('Z' | ('+' | '-') [0-9][0-9]':'[0-9][0-9])
     ;
 
 // [CQL]

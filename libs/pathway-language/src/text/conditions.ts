@@ -24,6 +24,8 @@ import type {
   QualifiedMemberInvocationContext,
   TermContext,
 } from './grammar/generated/PplParser';
+import { refusal } from './cql-ledger';
+import type { LedgerRowName } from './cql-ledger';
 import type { Span } from './span';
 import { decodeText, spanBetween } from './text';
 import type { Report } from './text';
@@ -70,6 +72,13 @@ export function buildCondition(ctx: ExpressionContext, file: string, report: Rep
     return { kind: 'unsupported', span: spanOf(node) };
   };
 
+  /** A CQL form that parses but that PPL refuses, named from the ledger (R-CQL-2). */
+  const refused = (span: Span, row: LedgerRowName, what: string): UnsupportedNode => {
+    const { code, message } = refusal(row, what);
+    report(code, span, message);
+    return { kind: 'unsupported', span };
+  };
+
   /** The term of an expression that is nothing but a term, such as a name, a literal or `( … )`. */
   const termOf = (e: ExpressionContext): TermContext | null => {
     const expressionTerm = e instanceof TermExpressionContext ? e.expressionTerm() : null;
@@ -102,6 +111,9 @@ export function buildCondition(ctx: ExpressionContext, file: string, report: Rep
     if (!(literal instanceof QuantityLiteralContext)) return null;
     const unit = literal.quantity().unit();
     const quoted: TerminalNode | null = unit?.STRING() ?? null;
+    const word = unit !== null && quoted === null ? unit.start!.text! : '';
+    if (/^(month|year)s?$/.test(word)) refused(spanOf(unit!), 'monthsYears', `'${word}'`);
+    else if (/^(milli)?seconds?$/.test(word)) refused(spanOf(unit!), 'timeQuantity', `'${word}'`);
     return {
       kind: 'quantity',
       span: spanOf(literal),
@@ -118,14 +130,14 @@ export function buildCondition(ctx: ExpressionContext, file: string, report: Rep
   const written = (q: QuantityNode): string =>
     `${short(q.value)}${q.unit === null ? '' : q.unit.quoted ? ` '${short(q.unit.value)}'` : ` ${q.unit.value}`}`;
   const needsUnit = (q: QuantityNode): void => {
-    if (q.unit === null) report('SYNTAX_ERROR', q.span, `The number ${short(q.value)} needs a unit here, such as ${short(q.value)} weeks.`);
+    if (q.unit === null) refused(q.span, 'bareNumber', `The bare number ${short(q.value)}`);
   };
 
   const interval = (selector: IntervalSelectorContext): IntervalNode | UnsupportedNode => {
     const low = quantity(inside(selector.expression(0)!));
     const high = quantity(inside(selector.expression(1)!));
     if (low === null || high === null) {
-      return unsupported(selector, 'Both ends of an interval are quantities, such as Interval[38 weeks, 42 weeks].');
+      return refused(spanOf(selector), 'interval', 'This interval');
     }
     needsUnit(low);
     needsUnit(high);
@@ -150,27 +162,33 @@ export function buildCondition(ctx: ExpressionContext, file: string, report: Rep
   };
 
   const limit = (e: InequalityExpressionContext | MembershipExpressionContext): ConditionNode => {
+    const symbol = e.getChild(1)!.getText();
+    const isReading = (side: ExpressionContext) => ['quantity', 'elapsed'].includes(member(side)?.member.value ?? '');
     const left = member(inside(e.expression(0)!));
-    if (left === null || (left.member.value !== 'quantity' && left.member.value !== 'elapsed')) {
-      return unsupported(e, 'The left side of a limit is a reading\'s .quantity or an event\'s .elapsed, such as "Name".quantity >= 38 weeks.');
-    }
     const right = inside(e.expression(1)!);
+    if (left === null || !isReading(inside(e.expression(0)!))) {
+      const number = quantity(inside(e.expression(0)!));
+      if (number !== null && number.unit === null && quantity(right)?.unit != null) {
+        return refused(number.span, 'bareNumber', `The bare number ${short(number.value)}`);
+      }
+      return refused(spanOf(e), symbol === 'in' ? 'interval' : 'inequality', `This use of '${symbol}'`);
+    }
+    if (isReading(right)) return refused(spanOf(e), 'otherQuantity', 'Comparing two readings');
     let value: QuantityNode | IntervalNode | UnsupportedNode;
     if (e instanceof MembershipExpressionContext) {
       const term = termOf(right);
       if (!(term instanceof IntervalSelectorTermContext)) {
-        return unsupported(e, "After 'in' comes an interval, such as Interval[38 weeks, 42 weeks].");
+        return refused(spanOf(e), 'interval', "This use of 'in'");
       }
       value = interval(term.intervalSelector());
     } else {
       const amount = quantity(right);
-      if (amount === null) return unsupported(e, 'The right side of a limit is one quantity, such as 38 weeks.');
+      if (amount === null) return refused(spanOf(e), 'inequality', `This use of '${symbol}'`);
       needsUnit(amount);
       value = amount;
     }
     if (value.kind === 'unsupported') return value;
-    const operator = e instanceof MembershipExpressionContext ? 'in' : (e.getChild(1)!.getText() as '<' | '<=' | '>' | '>=');
-    return { kind: 'limit', span: spanOf(e), name: left.name, reads: left.member.value, operator, value };
+    return { kind: 'limit', span: spanOf(e), name: left.name, reads: left.member.value as 'quantity' | 'elapsed', operator: symbol as LimitNode['operator'], value };
   };
 
   const build = (outer: ExpressionContext): ConditionNode => {
@@ -200,10 +218,10 @@ export function buildCondition(ctx: ExpressionContext, file: string, report: Rep
     if (term instanceof LiteralTermContext) {
       const literal = term.literal();
       if (literal instanceof BooleanLiteralContext) return { kind: 'literal', span, value: literal.start!.text === 'true' };
-      return unsupported(e, 'A quantity cannot be a condition on its own. Compare a reading or an event with it, such as "Name".quantity >= 38 weeks.');
+      return refused(span, 'timeQuantity', 'A quantity outside a limit');
     }
     if (term instanceof IntervalSelectorTermContext) {
-      return unsupported(e, 'An interval cannot be a condition on its own. Write "Name".quantity in Interval[…].');
+      return refused(span, 'interval', 'An interval outside a limit');
     }
     const access = member(e);
     if (access !== null) return { kind: 'evidenceValue', span, ...access };

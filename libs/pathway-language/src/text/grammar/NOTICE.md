@@ -13,7 +13,7 @@
 
 Neither file has a copyright or licence notice of its own, and the source has no `NOTICE` file at that commit. The header of `cql.g4` says CQL version 1.5.
 
-The grammar has 62 rules: 26 copied, 10 copied and changed, and 26 added. The tests check these lists against `Ppl.g4`.
+The grammar has 69 rules: 32 copied, 10 copied and changed, and 27 added. The tests check these lists against `Ppl.g4`.
 
 ## Copied from CQL
 
@@ -47,6 +47,12 @@ Same rule text; only spacing and comments differ.
 | `ESC` | `cql.g4` |
 | `UNICODE` | `fhirpath.g4` |
 | `HEX` | `fhirpath.g4` |
+| `DATE` | `fhirpath.g4` |
+| `DATETIME` | `cql.g4`, whose rule replaces the one in `fhirpath.g4` |
+| `TIME` | `fhirpath.g4` |
+| `DATEFORMAT` | `fhirpath.g4` |
+| `TIMEFORMAT` | `fhirpath.g4` |
+| `TIMEZONEOFFSETFORMAT` | `fhirpath.g4` |
 
 ## Copied from CQL and changed
 
@@ -95,6 +101,7 @@ All from `cql.g4`.
 | `recommendationDeclaration` |
 | `recommendationClause` |
 | `conditionList` |
+| `rejectedSymbol` |
 
 ## Changed since the trial
 
@@ -113,6 +120,13 @@ The grammar started as the trial grammar, `libs/pathway-language/trial/Ppl.g4` a
 | `unit` | P1.5: new, copied |
 | `dateTimePrecision` | P1.5: new, copied |
 | `pluralDateTimePrecision` | P1.5: new, copied |
+| `rejectedSymbol` | P1.6: new. Used by no rule. It makes `!=`, `~`, `!~`, `+`, `-`, `*`, `/` and `^` tokens, so that rejected CQL is named and not reported one character at a time |
+| `DATE` | P1.6: new, copied. Used by no rule: a date in a program is rejected by name |
+| `DATETIME` | P1.6: new, copied. Used by no rule |
+| `TIME` | P1.6: new, copied. Used by no rule |
+| `DATEFORMAT` | P1.6: new, copied |
+| `TIMEFORMAT` | P1.6: new, copied |
+| `TIMEZONEOFFSETFORMAT` | P1.6: new, copied |
 | `notARule` | P1.4: new. `not a rule lines A to B '<reason>'` inside `covers`. It makes `a` and `rule` words of the language |
 
 ## Licence text
