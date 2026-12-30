@@ -1,6 +1,6 @@
 # PPL: how a care plan says what happens when its records disagree
 
-Date: 2026-12-30. Plan card: P6.7a. Status: **proposal. Not approved. Nothing here is built.** The owner's decision goes in section 14.
+Date: 2026-12-30. Plan card: P6.7a. Status: **approved by the owner on 2026-12-30, with all six decisions of section 13 (section 14). Nothing here is built.** A clinician has not confirmed it.
 
 Short names: **SPEC** = [text foundation](../../../specs/2026-12-24-ppl-text-cql-foundation-design.md). **VOCAB** = [clinical vocabulary](../../../specs/2026-12-27-ppl-clinical-vocabulary-design.md). **IMPROVE** = [language and engine improvements](../../../specs/2026-12-30-ppl-language-improvements-design.md). **SHAPE** = [care-plan shape](../../../specs/2026-12-30-ppl-care-plan-shape-design.md). **GBS** = the group B strep care plan in `records/pathway-language/corpus/`.
 
@@ -268,4 +268,18 @@ A clinician confirms the result before any clinical use, as for P6.3 to P6.8. If
 
 ## 14. The owner's decision
 
-Not yet given.
+**Approved on 2026-12-30: yes to all six decisions in section 13.** The six were put to the owner in the project chat, in the order of section 13, each with "yes" recommended. The owner's words: "yes to all needs you questions".
+
+| # | Decided |
+|---|---|
+| 1 | `use agreed`, `use latest` and `use first` apply to yes/no `evidence`, as in section 4 |
+| 2 | On `evidence` the clause is optional, and silence means "ask the provider" |
+| 3 | The limited form, `use latest only when … follows …`, is added, as a second step |
+| 4 | Before publication a clinician confirms every item decided by date without asking the provider |
+| 5 | "Any record that establishes it is enough" and ranking by source or kind wait until a care plan needs one |
+| 6 | R-DIS-2a decides order among records on one date, for evidence, readings and events. This replaces the "compared by day" row of VOCAB R-READ-4 |
+
+What follows from it:
+
+- Cards P1.4, P1.6, P1.7 and P1.8b were updated on this branch on 2026-12-30; their changed lines are marked [DH]. The other card changes in section 10.3, the new cards P6.7b and P6.7c, the spec text in section 10.1 and the README rows in section 10.4 are still to do, by the plan's coordinator.
+- The three questions in section 12 stay open for a clinician. A clinician confirms the design before any clinical use.
