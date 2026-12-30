@@ -33,7 +33,45 @@ Date: 2026-12-30. Branch: `docs/ppl-design-research`. Status: research record, n
 
 A citation such as "HDP L570" means line 570 of that file. All fourteen files, the corpus README and the manifest were read in full.
 
-<!-- SUMMARY-PLACEHOLDER -->
+---
+
+# One-page summary
+
+**The question.** What is the best way to build a system like this, with a language that is flexible, yet type safe, and able to handle sensitive and nuanced clinical instructions?
+
+**The answer** (Judgement).
+
+Build it in three layers. *Facts* that say what was recorded, about whom, when, how, and whether it can be trusted. *Definitions* that work things out from facts, never guess, and say "unknown, because …" when they cannot. *Recommendations*, each written once, that say how strongly, who decides, when, and why — plus explicit statements of which recommendation overrides which. Keep a small fixed core that knows logic, unknown, quantities, time and explanation, and nothing about medicine. Put each field of medicine in a library written in that same language. Let clinicians review a generated plain-English read-back, not the code.
+
+**How the current direction compares.**
+
+- **The foundation is right, and better than the standards it borrows from.** Flat rules that do not depend on order. Unknown that keeps its reasons and can never quietly become "no". Disagreeing records go to the provider. Unclear source text becomes a marked hole that blocks release. The engine remembers nothing and recomputes from records. I reached the same choices independently in Part 1 before reading the design.
+- **The content is missing.** The language cannot say a number, a unit, a date, a gestational age, a dose or a drug. In the care plans those appear on hundreds of lines, in every document, and in every high-risk rule. Of 63 things the care plans need, the approved language can say 11 cleanly, 12 partly, 40 not at all. Of the 22 about time and quantities, 19 are "not at all" and none of the rest involves the language holding a date or a number.
+- **The recommendation is too thin.** "Consider, by shared decision" and "required" look the same. There is no "do not", no timing, and no way to say one recommendation overrides or needs another.
+- **The graph is a good way to write and explain "many reasons, one recommendation". It is not the centre.** Most care-plan content is "classify, then look up the care for that class". The design already compiles the graph to flat rules; that is the right way round.
+- **"Restating" a fact differently inside a route should wait.** It lets one fact have two answers for one patient, and it cannot express the context-dependence the care plans actually have.
+- **The primary objective — English to code, with the meaning checked — has no planned work.** The plan says so itself. The ban on numbers makes it harder: thresholds end up in invented question wording, and one word changed three results in the trial.
+
+**The three most important recommendations**
+
+| # | Recommendation | Confidence |
+|---|---|---|
+| 1 | **Design numbers, units, dates, gestational age, time windows and "valid for" now**, as a small first cut, before the record formats and the graph are built. A threshold can still be answered by the provider; the point is that it is typed, checkable and matched to the source. | **High** that it is needed and that it is the largest gap. **Medium** on how small the first cut can be. |
+| 2 | **Give recommendations strength, a decider, "do / do not", timing, a structured action, and named relations to each other** (overrides, alternative, requires). | **High** for strength and "do not". **Medium** on the exact scale, which a clinician must set. |
+| 3 | **Specify and build the checking of translations**: an inventory of every source sentence, a generated plain-English read-back, numbers and codes matched to the source, test patients written by a different model that never sees the code, and a clinician's signature on the bundle. | **High** that it is required. **Medium** that the proposed parts are sufficient; the first trial showed how easily such checks miss things. |
+
+**Where I disagree with the current direction, and how strongly**
+
+| Point | Strength |
+|---|---|
+| Building about sixty slices before numbers and time are designed | Strong |
+| No strength, decider or "do not" on recommendations | Strong |
+| `restate` | Fairly strong: defer it |
+| Format work (JSON removal, identities) ahead of content | Moderate: an ordering point, not a reversal |
+| Interrupting the provider for disagreements that change nothing | Moderate, and only a clinician can settle it |
+| The graph itself | Mild: keep it small; do not describe it as the plan's memory |
+
+**What this report cannot tell you.** No clinician has checked it. The care plans were taken as given, and they contradict themselves and each other in places listed in Part 1. No code was read. Section 2.10 gives the strongest case against these recommendations; the best of it is that richer guideline languages have been built before and nobody could write in them.
 
 ---
 
@@ -364,4 +402,540 @@ The independent check is therefore three different things that do not share a fa
 - **No general workflow.** Ladders only. Complex parallel-then-join processes are not expressible. Accepted for now.
 - **Leave out of version one:** minute-by-minute emergency protocols (S9) — recommend "start the unit's protocol" and stop; computed doses as orders (Q4) — carry the dose rule as typed, displayed content and compute only for display with the working shown; trend analytics beyond a simple change over an interval (Q6); automatic resolution of conflicts between plans (detect and show only); the newborn as a second full patient; probabilistic risk models; anything that writes an order without a clinician.
 
-<!-- PART-2-PLACEHOLDER -->
+---
+
+# Part 2 — The current direction, tested against Part 1
+
+Written after Part 1 was saved (commit `88f9d51f`). Documents read in full for this part:
+
+| Short name | File | Status it gives itself |
+|---|---|---|
+| SPEC | `docs/superpowers/specs/2026-12-24-ppl-text-cql-foundation-design.md` | Approved 2026-12-24; nothing built |
+| SHAPE | `docs/superpowers/specs/2026-12-30-ppl-care-plan-shape-design.md` | Proposal; not approved; nothing built |
+| RES | `docs/superpowers/records/pathway-language/foundation/earlier-engine-research.md` | Read-only research |
+| TRIAL | `docs/superpowers/records/pathway-language/foundation/trial-report.md` | Trial report, 2026-12-28 |
+| PLAN | `docs/superpowers/plans/2026-12-24-ppl-foundation/README.md` | Plan and tracker |
+
+Not read: the plan's slice cards (`phase-0-trial.md`, `phases-1-7.md`), the library code, the trial branch, the "second design" on tiers and packs (it does not exist yet; SHAPE L602–609 gives only its hooks). So everything below about packs is an assessment of an intention, not of a design.
+
+"Today" below means "in the approved SPEC". "Planned" means named in SHAPE or reserved in SPEC section 6.3. Neither is built in text form (Verified, SPEC L3; SHAPE L3).
+
+## 2.0 The short version of the assessment
+
+**Right, and better than most prior art** (Judgement, on Verified text):
+
+- The flat core: one definition per name, no order dependence, no loops, a derivation for every result (SPEC L305–311). This is the Datalog discipline Part 1 arrived at independently.
+- Unknown: three-valued, always with its reasons, and the CQL features that silently turn unknown into an answer are refused — `exists`, `is null`, `is true`, `Coalesce`, retrieve-as-list (SPEC L275–278). Part 1 said "this is the specific place to depart from CQL". The SPEC had already done it.
+- Record fields are present, absent or malformed, and bad data must reach the engine rather than vanish (SPEC L89, L93). Every record is accounted for as used, contributed-to-unknown or set aside (SPEC L370).
+- `undecided`: a first-class way to say "the source is unclear here", which blocks publication (SPEC L232–250). The SPEC's own example is one of the source conflicts Part 1 found independently (UTI-C L178 against L199).
+- Citations with quotes checked against the source text (SPEC L454).
+- The engine as a pure function with memory as records (SHAPE L478, L498–515), and the earlier-engine lessons (RES L248–259). These match the event-sourcing reading in Part 1.
+- "No hard-coded clinical cases"; evidence handling written in the care plan at the item it concerns (SPEC L403).
+- The honesty of the trial report about its own weak evidence (TRIAL L44, L129).
+
+**Wrong, or at least in the wrong order** (Judgement):
+
+- The language cannot say a number, a unit, a date, a gestational age, a dose or a drug (Verified, SPEC L43; PLAN L40). Part 1 found these in every care plan and at the centre of every high-risk decision. About sixty further slices are planned on the foundation (PLAN L132–206) and none adds them.
+- A recommendation has no strength, no "who decides", no "do not", no timing. "Consider via shared decision-making" and "required" look the same.
+- `restate` (a fact worked out differently depending on where you are in the graph) solves a problem the care plans rarely show and cannot solve the one they show constantly.
+- Effort is going into the format (JSON removal, identities: phases 3–5) before the content the care plans need.
+
+**Missing** (Verified as absent from SPEC, SHAPE and PLAN, except where a line is cited):
+
+- Any way to check the translation that a clinician can read. The plan itself says so (PLAN L87, L97).
+- Any relation *between* recommendations: overrides, alternatives, conflicts, across care plans (named as future work only, SHAPE L611–617).
+- A way for a care plan to say what to do *when something is unknown*, which the care plans do say.
+- Subjects other than the patient (fetus, newborn, facility); site parameters; sensitive attributes.
+
+## 2.1 Question 1 — Can it say what the care plans say?
+
+Key: **Yes** = expressible in the approved SPEC. **Partly** = only by turning it into a yes/no fact that a provider or a record must supply, or only in a degraded form. **Planned** = named in SHAPE or reserved by SPEC 6.3, not designed in detail. **No** = not expressible and not planned anywhere read.
+
+All "Yes/Partly/No" entries are Judgement about Verified text; the line cited is where the relevant rule is.
+
+| ID | Requirement | Today | With planned additions | Comment |
+|---|---|---|---|---|
+| S1 | Classify, then act | Partly | Partly | A class is a Boolean `define` (SPEC L193). Any class defined by a threshold is not computable; it becomes a question. Nothing says two classes are exclusive (TRIAL L184, finding E7). |
+| S2 | Many reasons, one recommendation | Yes | Yes, better | `or` in `indicated when` (SPEC L273); SHAPE makes it explicit and traceable (SHAPE L314–326). No engine has run `or` yet (TRIAL L127). |
+| S3 | Later step depends on earlier step or its result | No | Partly | `sequence` gives before/after only; no "1–2 weeks after" (SHAPE L489–491). Plan events give "already proposed/accepted/declined/done" (SHAPE L498–513). |
+| S4 | Bounded ladders | No | Partly | Loops are ruled out by decision (SHAPE L23). `again when` re-arms one recommendation (SHAPE L513). No count of rounds, no interval, no exit. |
+| S5 | Cross-cutting overrides | Partly | Partly | An exclusion on a recommendation always applies (SHAPE L327). But "always do X regardless" against "do not do X" in another rule is two unrelated recommendations; nothing relates or checks them. |
+| S6 | Several things at once | Yes | Yes | Every rule and every root is evaluated for every patient (SHAPE L246). |
+| S7 | Interaction between care plans | No | No | "Merging several care plans" is named future work (SHAPE L617). |
+| S8 | Phases change the rules | Partly | Partly | Only as yes/no facts ("is postpartum"). |
+| S9 | Minute-by-minute protocols | No | No | Correctly absent (Part 1 would also leave them out). |
+| S10 | Prerequisites and checklists | Partly | Partly | `requires` exists (SPEC L199). Facts about the facility have no home in the record model shown. |
+| S11 | Scores, "at least 2 of" | No | Planned | `Count` is reserved (SPEC L281). Today "2 of 6" would be fifteen pairs joined by `or`. |
+| S12 | Decision tables with overlap rules | No | Partly | `choice … one of` with an overlap warning is the nearest thing (SHAPE L340–346). No gap check. |
+| T1 | Gestational age, windows | **No** | Planned, undesigned | SPEC L43, L285. The trial wrote one gestational age as four yes/no questions (TRIAL L184). |
+| T2 | Trimester, defined consistently | No | — | Nothing to define it with. |
+| T3 | Intervals anchored on events | **No** | No | SHAPE L491 explicitly excludes durations, "within", "now". |
+| T4 | Recurrence with changing rhythm | No | No | Schedules are out (SPEC L43). |
+| T5 | Deadlines | No | No | |
+| T6 | Facts that expire | No | No | The only freshness control is "same episode / same encounter" (SPEC L174). |
+| T7 | Facts not yet valid | No | No | |
+| T8 | Hard and soft window ends | No | No | |
+| T9 | Sustained or separated readings | No | No | "At least N apart" is explicitly excluded (SHAPE L491). |
+| T10 | Labels revised later | Partly | Partly | Recomputing from records each run handles revision well in principle (SHAPE L478). No dates to revise on. |
+| T11 | Order with a minimum gap | No | Partly | `sequence` gives order; no gap. |
+| T12 | Revised dating; pregnancy boundary | Partly | Partly | Episode admission is a real strength (SPEC L174, L407). Dating is absent. |
+| T13 | Totals over a course | No | No | |
+| Q1 | Thresholds with units | **No** | Planned, undesigned | SPEC L43, L281–285. |
+| Q2 | Paired values | No | — | |
+| Q3 | Ranges of different kinds | No | No | No site parameter (`parameter` is left out, SPEC L280); a hedge can be an `undecided` item, which is right. |
+| Q4 | Doses computed from the patient | **No** | No | The action is text (SPEC L197); `medication` is a reserved word with no fields (SHAPE L137). |
+| Q5 | Relative thresholds | No | No | |
+| Q6 | Trends | No | No | |
+| Q7 | Counts over windows | No | Planned (`Count`), no windows | |
+| Q8 | Ceilings and running totals | No | No | |
+| Q9 | Subjective quantities | Partly | Partly | As a provider question. |
+| F1 | History against present; this pregnancy against others | Yes | Yes | `admit episode same, encounter same` or `encounter any` (SPEC L174, L219). How a rule admits an *earlier* episode on purpose is not shown. |
+| F2 | Patient report against clinician record | **Yes** | Yes | `kind 'ClinicianDocumented', 'PatientReport'` per fact (SPEC L184). A genuine strength. |
+| F3 | Unknown as a first-class result | **Yes** | Yes | The strongest part of the design. But see the next row. |
+| F3b | A care-plan rule *for* the unknown case ("when results are unavailable, then …") | **No** | No | No condition can test "is unknown": `is null` is refused (SPEC L276) and nothing replaces it. The only route is a separate provider question "is the result unavailable?". The care plans state such rules (GBS L76; PUS L63; RH L154). |
+| F4 | Negative is not absent | Yes | Yes | Refuting needs a record that refutes (SPEC L176). |
+| F5 | Absence of a record as a trigger | No (by design) | No | Missing with complete coverage is still unknown and goes to a question (SPEC L331). Safe; but "due and not done" reminders will always need a person or a plan event. |
+| F6 | Other subjects | No | No | |
+| F7 | How a fact was obtained | Partly | Planned | Sources and kinds per fact today; "tiers" in the second design. |
+| F8 | Baselines | No | No | |
+| F9 | Diagnosis by exclusion | Partly | Partly | As a provider question, which is the right owner. |
+| F10 | Earlier treatment changes a reading | No | Partly | Would need plan events plus time. |
+| E1 | Plan ranks kinds of evidence | No | Planned | "A care plan may say otherwise, one evidence item at a time … not designed yet" (SPEC L408; PLAN slice P6.7a). |
+| E2 | Clinical risk outranks a negative test | Yes | Yes | Ordinary rule logic. |
+| E3 | Newer replaces older within validity | No | Planned | "No record wins for being newer" by default (SPEC L378). |
+| E4 | A standing fact changes the reading | Partly | Partly | As rule logic over yes/no facts. `restate` cannot do it: it may not change what establishes a fact (SHAPE L274). |
+| E5 | Disagreement goes to a person | **Yes** | Yes | SPEC L387–395. Stronger than the care plans themselves. |
+| D1 | Strength of recommendation | **No** | No | Nothing in SPEC or SHAPE. `urgency` exists only on findings and can only be written as undecided (SPEC L245). |
+| D2 | Contraindication scoped to action, purpose, phase | Partly | Partly | Because an exclusion sits on one recommendation it is naturally scoped (SPEC L200). No absolute/relative distinction. |
+| D3 | Allergy grading | Partly | Partly | As separate yes/no facts. |
+| D4 | Lines of therapy, alternatives | No | Planned | "Alternative if unsuitable" as a future named relation (SHAPE L614). |
+| D5 | Shared decision, patient choice | No | Partly | `Declined` as a plan event (SHAPE L506). No way to mark a recommendation as the patient's decision. |
+| D6 | Hand-off to judgement | Yes | Yes | `ask clinician` (SPEC L187). |
+| D7 | "Do not" recommendations | No | No | Only as the text of an `education` action; nothing knows it is a prohibition. |
+| D8 | Site variation | No | No | |
+| D9 | Sensitive attributes | No | No | |
+| D10 | Reasons travel with the recommendation | **Yes** | Yes | Checked citations and `rationale` (SPEC L164–166, L454). |
+| G | Source ambiguity and self-contradiction | **Yes** | Yes | `undecided` (SPEC L232–250). |
+| G | Conflict between two documents | No | No | |
+| G | Wrong codes in the source | No | No | Codes are typed in by the author or agent (SPEC L157–162); nothing checks them against a terminology. |
+
+**Count** (counted from the "Today" column; the verdicts are Judgement): of 63 rows, 11 are Yes, 12 are Partly, 40 are No. Every Yes is about facts and how they are known, unknown, reasons, source ambiguity, hand-off to a person, or plain rule logic (many reasons for one recommendation; several things at once). Of the 22 rows on time and quantities, 19 are No and 3 are Partly; none of the 3 involves the language holding a date or a number (two are helped by recomputation and episode handling, one is a provider question).
+
+**On the ban on numbers, units, dates and medications.** This is the most important finding of the report.
+
+- *Verified:* the ban is deliberate and the spelling is reserved for later (SPEC L43, L285). The plan repeats it as a global constraint (PLAN L40) and admits the consequence: "an agent must turn each one into a yes/no question or text" (PLAN L86).
+- *Verified:* the trial already showed the cost. 132 of 303 lines of one section were near-identical evidence rules; one gestational age became four questions that nothing keeps consistent (TRIAL L184). Both translations then failed mostly by over-caution (25 of 45, TRIAL L39).
+- *Judgement:* the workaround moves the clinical content out of the checked language and into English question text. A threshold inside a question string cannot be type-checked, cannot be matched mechanically to the source, cannot generate boundary test patients, and cannot be read from the record — the provider must answer it each time. The trial found that one word in a question ("a" or "the") changed three results (TRIAL L47). That fragility is a direct consequence of the ban, not an accident of the trial.
+- *Judgement:* the ban was a reasonable way to shrink a first trial. It is not a reasonable base for sixty slices of construction, because the record types (PLAN slice P3.1), the case-file format (P3.3–P3.5) and the identity encoding ("Numbers are rejected until PPL has numbers", SPEC L99) will all have to be reopened when numbers and dates arrive.
+
+## 2.2 Question 2 — Two sections written in the current design
+
+Both are written in the syntax of SPEC 5.1 and SHAPE section 6. `evidence`, code and citation statements are abbreviated to keep the page readable; each `define` stands on an `evidence` statement like the SPEC's. These are illustrations of what the language can hold. They are not clinical advice and not proposed rules.
+
+### A simple section: alarm symptoms in pregnancy reflux (GERD-C L85–98)
+
+Why simple: a list of findings, any one of which leads to the same action; one pregnancy-specific side rule. No sequence, no drugs.
+
+```
+define "Progressive dysphagia":   "Dysphagia".value
+define "Painful swallowing":      "Odynophagia".value
+define "Weight loss over limit":  "Unintentional weight loss over 5 percent in 6 months".value
+define "GI bleeding":             "Gastrointestinal bleeding".value
+define "Unexplained iron deficiency anemia": "Iron deficiency anemia, unexplained".value
+define "Persistent vomiting":     "Persistent or intractable vomiting".value
+define "Early satiety":           "Early satiety".value
+define "Third trimester":         "In third trimester".value
+define "New reflux symptoms":     "New-onset reflux symptoms".value
+define "Epigastric pain":         "Epigastric pain".value
+
+recommendation "Evaluate alarm symptom"
+  action education 'Alarm symptom present: immediate evaluation'
+  indicated by routes
+  requires none
+  excluded when none
+  safety 'nonclinical-no-safety-checks' version '0'
+  review clinician
+  cites "GERD 85-92"
+
+recommendation "Evaluate for preeclampsia"
+  action education 'Urgent evaluation for preeclampsia/HELLP: blood pressure, urine protein, hepatic function'
+  indicated by routes
+  requires none
+  excluded when none
+  safety 'nonclinical-no-safety-checks' version '0'
+  review clinician
+  cites "GERD 95-98"
+
+root "Alarm symptom" when "Progressive dysphagia" or "Painful swallowing"
+    or "Weight loss over limit" or "GI bleeding" or "Unexplained iron deficiency anemia"
+    or "Persistent vomiting" or "Early satiety" {
+  recommend "Evaluate alarm symptom"
+}
+
+root "Third-trimester epigastric pain" when "Third trimester" and "New reflux symptoms" and "Epigastric pain" {
+  recommend "Evaluate for preeclampsia"
+}
+```
+
+What this shows (Judgement):
+
+- **It fits.** Any-of logic, two independent roots, one recommendation each, citations. Unknown behaves well: if six findings are recorded as absent and one is not recorded, the root is "cannot decide" and names the missing one.
+- **Even here, three things are lost.**
+  1. ">5% in 6 months" is a number and a time window. It becomes the *name* of a yes/no fact. Nothing computes it from two weights; nothing checks the 5 or the 6 against the source.
+  2. "Third trimester" is a yes/no fact. Part 1 found the documents define it two ways (T2). Nothing here can say which.
+  3. "IMMEDIATE" and "urgent" (GERD-C L85, L96) have nowhere to go. Urgency can only be written as undecided (SPEC L245), and recommendations have no strength.
+- **The cross-plan hand-off is text.** "Evaluate for preeclampsia" should start another care plan. Here it is an education string.
+
+### A hard section: who receives antibiotics in labour for group B strep (GBS L13–16, L21–22, L31–41, L76–82, L117–125)
+
+Why hard: five different reasons lead to one action (good for the graph); a test result that expires; a rule for the unknown case; a negative test that does not overrule risk; a "consider via shared decision-making"; a choice of drug by allergy grade and laboratory result; a dose computed from weight.
+
+```
+define "Bacteriuria this pregnancy": "GBS bacteriuria, current pregnancy".value
+define "Previous affected infant":   "Previous infant with invasive GBS disease".value
+define "Screen positive and valid":  "GBS culture positive, collected within 5 weeks".value
+define "Screen negative and valid":  "GBS culture negative, collected within 5 weeks".value
+define "Status unavailable":         "GBS result unavailable at delivery".value      // must be asked
+define "Under 37 weeks":             "Gestational age under 37 weeks".value
+define "Membranes 18 hours":         "Membrane rupture 18 hours or more".value
+define "Fever at threshold":         "Maternal temperature 100.4 F or more".value
+define "Intrapartum NAAT positive":  "Positive intrapartum NAAT".value
+define "Colonised last pregnancy":   "GBS colonization in previous pregnancy".value
+define "Chorioamnionitis":           "Chorioamnionitis".value
+define "No penicillin allergy":      "Penicillin allergy absent".value
+define "Low-risk allergy":           "Penicillin allergy, low risk".value
+define "High-risk allergy":          "Penicillin allergy, high risk".value
+define "Clindamycin susceptible":    "Isolate susceptible to clindamycin, inducible resistance excluded".value
+
+recommendation "Give intrapartum antibiotics"
+  action education 'Intrapartum antibiotic prophylaxis indicated'
+  indicated by routes
+  requires none
+  excluded when none
+  safety 'nonclinical-no-safety-checks' version '0'
+  review clinician
+
+recommendation "Discuss intrapartum antibiotics"
+  action education 'Consider intrapartum antibiotic prophylaxis via shared decision-making'
+  indicated by routes
+  ...
+
+recommendation "Cefazolin regimen"    action education '2 g IV load, then 1 g IV every 8 hours until delivery' ...
+recommendation "Clindamycin regimen"  action education '900 mg IV every 8 hours until delivery' ...
+recommendation "Vancomycin regimen"   action education '20 mg/kg IV every 8 hours, maximum 2 g per dose' ...
+
+root "Automatic" when "Bacteriuria this pregnancy" or "Previous affected infant" {
+  recommend "Give intrapartum antibiotics"
+}
+root "Screen positive" when "Screen positive and valid" {
+  recommend "Give intrapartum antibiotics"
+}
+root "Screen negative" when "Screen negative and valid" {
+  step "Infection develops" when "Chorioamnionitis" { recommend "Give intrapartum antibiotics" }
+}
+root "Status unavailable" when "Status unavailable" {
+  step "Risk factor" when "Under 37 weeks" or "Membranes 18 hours"
+      or "Fever at threshold" or "Intrapartum NAAT positive" {
+    recommend "Give intrapartum antibiotics"
+  }
+  step "Prior colonisation" when "Colonised last pregnancy" {
+    recommend "Discuss intrapartum antibiotics"
+  }
+}
+
+root "Drug choice" when "High-risk allergy" {
+  choice "High-risk drug" one of {
+    option "Susceptible"     when "Clindamycin susceptible"     { recommend "Clindamycin regimen" }
+    option "Not susceptible" when not "Clindamycin susceptible" { recommend "Vancomycin regimen" }
+  }
+}
+root "Drug choice, low risk" when "Low-risk allergy" { recommend "Cefazolin regimen" }
+```
+
+What this shows (Judgement, each point on Verified text):
+
+| # | What the source says | What happened to it |
+|---|---|---|
+| 1 | Five reasons, one action | **Fits well.** This is exactly what SHAPE was designed for, and the trace would list each open route (SHAPE L326). |
+| 2 | Culture "valid if ≤5 weeks old" (GBS L122) | Folded into the *name* of a fact. Someone must answer "was it within 5 weeks?" by hand. The engine cannot notice a culture going stale. The future-anchored version in TA L132 is out of reach. |
+| 3 | "When culture results are unavailable at delivery …" (GBS L76) | Cannot be written as "the culture fact is unknown". It needs a separate provider question. The engine *knows* the culture is unknown and cannot use that knowledge in a rule (row F3b). |
+| 4 | "<37 weeks", "≥18 hours", "≥100.4°F (38°C)" | Three yes/no facts with the number in the name. The unit conversion in the source is not checkable. A patient at 36 weeks 6 days and one at 37 weeks 0 days cannot be generated as test cases. |
+| 5 | "(consider via shared decision-making)" (GBS L81) | A second recommendation whose strength exists only in its English text. To the engine it is the same kind of thing as "Give". Note the source lists it *inside* the "administer IAP if ANY" list (GBS L76–81): a faithful translator should raise that as an `undecided` item, which the language handles well. |
+| 6 | "negative results do not override clinical risk factors" (GBS L22) against "GBS negative → no IAP unless chorioamnionitis develops" (GBS L124) | The example follows L124. Whether a negative screen plus fever in labour leads to antibiotics is a source question the translator must not settle. Again `undecided` is the right tool and exists. |
+| 7 | "GBS negative → no IAP" | A "do not" recommendation cannot be written as such. It is simply the absence of an open route, indistinguishable in the result from "not applicable". |
+| 8 | Drug by allergy grade and susceptibility | The `choice` works. But "unknown susceptibility → vancomycin" (GBS L40) is the unknown-case problem again: `not "Clindamycin susceptible"` is *unknown*, not true, when the test was never done, so neither option opens. The source's rule for the unknown case is lost unless it becomes one more provider question. |
+| 9 | "20 mg/kg … (maximum 2 g per dose)" (GBS L41) | Free text inside `education`. `medication` is refused (SHAPE L137). Nothing checks the unit, the ceiling, or that this is a drug. |
+| 10 | Drug choice applies only if antibiotics are indicated | The drug roots cannot depend on "Give intrapartum antibiotics" being proposed: a node may not read a recommendation's result (SHAPE L139). The author must repeat the five reasons as a `define`, or accept drug advice appearing for a woman who needs no antibiotics. This is the missing prerequisite relation (SHAPE L614). |
+| 11 | The bacteriuria fact comes from another care plan (UTI-C L276–279) | No link between plans. |
+
+Summary of the two examples (Judgement): **the logical skeleton fits, and fits pleasantly. Almost everything a clinician would call the content of the section — the 5 weeks, the 37 weeks, the 18 hours, the temperature, the dose, the "consider" — ends up in strings.**
+
+## 2.3 Question 3 — Is "a graph of routes, compiled to flat rules" the right core model?
+
+**For the graph** (Judgement, with evidence):
+
+- The owner and the authors picture care plans as graphs, and the existing admin tool is built around a graph (Reported, RES L55). A surface people recognise matters.
+- "Many reasons, one recommendation" is the commonest structure in the corpus (S2), and SHAPE's route join states it exactly, independent of order (SHAPE L314). The hard example above shows it fits.
+- The drawn "algorithms" in the documents (GBS L117–125; STREP L294–300) are small forward graphs.
+- Nesting as the only structural relation removes the earlier engine's worst defect class — two parents, first writer wins (RES L169–170; SHAPE L118).
+- A route is a ready-made explanation.
+
+**Against the graph** (Judgement, with evidence):
+
+- Most content in the corpus is "classify, then look up the care for the class" plus calendar items plus cross-cutting rules (Part 1, 1.1 and 1.2 A). Those are tables and independent rules. Written as routes, each becomes a one-step root, which SHAPE allows (SHAPE L30) — so the graph adds nothing for the bulk of the content.
+- The owner's picture says "where the patient has travelled decides what is recommended" (SHAPE L13). The compiled meaning says something different: nothing travels; every node is recomputed from today's facts (SHAPE L478). If a fact that opened an early step is no longer true at a later visit, the whole route closes behind the patient. Real sequences over visits (S3, S4) therefore do not come from the graph at all. They come from plan events and time, which are stage 2 and absent respectively.
+- "Nothing loops back" (SHAPE L23) excludes the ladders (S4) that are the most graph-like content in the corpus.
+- The literature's own analysis found flowchart control flow was not where guideline languages were strong, and pointed to declarative, state-based alternatives (Reported, Part 1, 1.3).
+- A graph gives an agent translator freedom to choose between many equivalent shapes for the same meaning. More freedom means harder verification.
+
+**My view** (Judgement). The current direction gets the important thing right, and it is the coordinator's call, not the owner's picture, that gets it right: **the flat, order-independent rule set is the core model, and the graph is a way of writing and showing some of it** (SHAPE L33, L80). I would keep exactly that, and say it more plainly to the owner:
+
+- The graph is authoring convenience and explanation. It is not memory, and it is not sequence.
+- It should stay as small as it is in SHAPE without `restate` and without `all of` / `any of` (which SHAPE's own writer says decide nothing, SHAPE L144).
+- The next unit of design effort should not go into more graph. It should go into what a node's condition can *say* (numbers, time) and what a recommendation *is* (strength, timing, relations).
+
+So: not wrong, but oversold as the centre, and the wrong place to spend the next month.
+
+## 2.4 Question 4 — "A child inherits its parent's facts and may restate them"
+
+There are two different things under this heading in SHAPE, and they deserve different verdicts.
+
+**Inheriting conditions** — a node is open only if every node before it is (SHAPE L254). *Sound* (Judgement). It is ordinary nesting: the same as nested "if"s, as a stage guarding its tasks in case-management notations, or as a plan's filter conditions applying to its sub-plans in older guideline languages. It compiles to a conjunction and has no surprises.
+
+**Restating a fact** — inside a node, the same fact name is worked out from a different set of records (different sources, admitted encounters or kinds, or correction rules), and that version applies from there inward (SHAPE L272–277).
+
+Precedent (Judgement, general knowledge except where cited): cascading settings, where the nearest level wins — the earlier engine had this for time windows and it worked (Reported, RES L132); "interpretation contexts" in temporal-abstraction research, where the same reading means different things in different clinical contexts (Reported, Part 1, 1.3); and dynamic scoping in programming languages, which was largely abandoned because a name's meaning depended on where you were called from.
+
+Failure modes (Judgement; the first three are acknowledged in SHAPE itself):
+
+1. **One name, two answers, one patient.** SHAPE says so (L310, L622): "counting different records can turn 'yes' into 'no'". A reader, a clinician or a checking agent can no longer know what `"A holds"` means without knowing where it is read.
+2. **Route and exclusion can disagree about the same fact.** A recommendation's own exclusions always use the plan-level version (SHAPE L276). So a route can be open because "A" is yes as restated, while the exclusion on the same recommendation sees "A" as unknown or no at plan level. SHAPE's own sample trace shows the mixed state (SHAPE L300–302).
+3. **Extra questions.** The plan-level version can be in conflict, and so is put to the provider (SPEC L391), even when the only route that reads the fact uses a restated version that is not in conflict. That is a question that cannot change anything.
+4. **The whole-plan checks weaken.** Versions count as separate items, so the 20-item analysis limit arrives sooner and contradictions between versions can be missed (SHAPE L446–447).
+5. **Verification gets harder.** The meaning of a line now depends on its enclosing lines. A line-by-line read-back to a clinician, and line-by-line linkage to the source, both stop being possible for restated facts.
+6. **It does not match the need.** What changes with context in the care plans is *how a reading is interpreted*: the same blood pressure is "do not treat", "treat" or "emergency" by diagnosis (HDP L559–575); the treatment threshold changes after delivery (CHTN L429); reference ranges move with the trimester (THY L141). `restate` is forbidden from changing what establishes a fact (SHAPE L274), so it cannot express any of these. What it *can* change — which sources and encounters count — I did not find varying within one care plan anywhere in the twelve documents. (That is an absence in my reading, not a proof.) And by SHAPE's own test — "if a provider could truthfully give different answers for the two versions, they are two facts" (SHAPE L288) — the cases I can imagine are two facts.
+
+**Verdict** (Judgement, held fairly strongly). Inheritance of conditions: keep. `restate`: defer. Use SHAPE's own listed alternative — a second, separately named fact (SHAPE L290) — until a real care plan shows a case that two named facts cannot handle. Context-dependent *reading* is a real requirement, but it belongs with numbers and time: one definition that names its context explicitly ("severe range, given the diagnosis"), not a scoped change to which records count.
+
+The owner's intent, as I read it, is "do not make me repeat myself down a route". Inherited conditions already deliver that. The principle can be kept without the mechanism.
+
+## 2.5 Question 5 — Type safety: where it is real and where it only looks real
+
+**Real** (Judgement on Verified text):
+
+| Guarantee | Where |
+|---|---|
+| A condition is Boolean; a fact must be read through `.value`; anything else is a type error | SPEC L264 |
+| Unknown cannot be discarded by an author; the operations that would do it are not in the language | SPEC L275–278, L315 |
+| A record field is present, absent or malformed — never "any value" | SPEC L89, L94 |
+| Every clause is required or explicitly `none`; repeats are errors | SPEC L217 |
+| One definition per name; all references resolve; no loops | SPEC L305–307 |
+| A rule that can never fire is a compile-time error | SPEC L351–356 |
+| An unfinished or ambiguous point is a typed hole that blocks publication | SPEC L242–248 |
+| Closed lists for node kinds, modes, action kinds | SHAPE L103, L137 |
+
+This is a careful, strict shell. It is the correct reading of "gradual typing in a safety setting" from Part 1: the hole is visible and blocks release.
+
+**Only apparent** (Judgement):
+
+1. **There is one data type.** Everything is Boolean, or a choice from a short list. A system with one type cannot have a type error about the things that go wrong in medicine: wrong unit, wrong magnitude, wrong date, wrong drug.
+2. **The clinical content sits in strings.** Thresholds are in fact names and question text; doses are in `education` text. Strings are not checked. The trial's "a/the" result (TRIAL L47) is what untyped content looks like.
+3. **Nothing says facts are related.** Four yes/no facts that partition one gestational age can all be "yes" (TRIAL L184).
+4. **Codes are not checked against a terminology.** A value set is whatever the author typed (SPEC L158–162). Part 1 found the source documents assign one code to two concepts and two codes to one drug.
+5. **A planned default is unsafe.** SPEC L285 correctly notes that in CQL comparing 5 mg with 3 cm gives unknown with no error, and leaves it "for decision at that time". That decision should be made now, and the answer should be "compile-time error".
+
+**The three or four features that would buy the most** (Judgement, in order):
+
+1. **Quantities with units, checked by dimension at compile time.** Catches the magnesium unit mix-up and the "500 mg × 3 = 3,000 mg" slip found in the sources (Part 1, Q1 and Q8). Turns every threshold into something that can be matched to the source and used to generate boundary patients.
+2. **Time as types:** instant with precision, duration, window anchored on a named event, validity period on every fact read; gestational age as a field-library definition. Without this none of the thirteen T-rows is reachable.
+3. **Closed classifications and tables:** "exactly one of these classes", with a table from class to care that is checked for gaps and overlaps. Removes the four-questions problem and covers S1 and S12, which are the bulk of the corpus.
+4. **A typed recommendation:** strength, who decides, do or do-not, and a structured action (coded drug, dose as a quantity with a ceiling, route) instead of text. Makes "consider" and "must" different to the machine, and makes doses checkable even if never computed.
+
+A smaller fifth: a way to write the care plan's own rule for the unknown case, explicitly and visibly ("when this is unknown because no result exists, then …"). It must not be a general "is unknown" test — the SPEC is right to refuse that — but a named, traceable clause.
+
+## 2.6 Question 6 — Flexibility without fragmentation: packs and extension
+
+What exists (Verified): a statement of intent. "The language may later be extended per field of medicine" (SHAPE L17). A second design will define "tiers, packs of rules per field of medicine written in PPL, what a lower-tier record may do" (SHAPE L604). Settings will resolve "nearest … then the care plan, then the pack" (SHAPE L607). A setting may never state a fact's answer or change how an exclusion is worked out (SHAPE L608). The language itself is "closed in any one version … open over time: a new kind is a SPEC change with a meaning, a consumer and a test" (SHAPE L658). There is no `include` or library mechanism yet (SPEC L280).
+
+Assessment (Judgement):
+
+- **Right:** packs "written in PPL". That is the single most important property. An extension written in the core language can be read, checked and tested by the core tools. Prior art: the local "Z-segments" of an older health messaging standard were opaque additions and fragmented it; extensions that must be formally defined in the standard's own terms, and "profiles" that only constrain, were the correction (Reported, Part 1, 1.3).
+- **Right:** new language constructs only by a specification change with a meaning, a consumer and a test. That is the "fixed core, slow-moving" rule.
+- **Risky:** packs as carriers of *settings that cascade*. A four-level cascade (pack → plan → root → node) of rules about which records count means the same care-plan text can behave differently under a different pack or pack version, and the reason is not visible in the text. That is action at a distance, and it is how dialects start.
+- **Missing:** what a field actually needs first. From Part 1 (1.2 H) a field needs its clocks and anchors (gestational age, postpartum day), episode boundaries, subjects (fetus, newborn), reference tables, named reading rules, and value sets. Those are *definitions*, not *settings*. None is expressible until time and quantities exist.
+
+What I would recommend (Judgement):
+
+| Question | Recommendation |
+|---|---|
+| What is a pack? | A versioned library of named definitions, written in the core language, that a care plan imports by name and version. Not an ambient layer of settings. |
+| What may it add? | Names: clocks, anchors, classifications, reading rules, reference tables, value sets. |
+| What may it never do? | Add an operator; change what unknown, `and`, `or`, `not` or a core word means; redefine a name from another pack; change a care plan's behaviour without the plan naming what it uses. |
+| Who may add? | A care-plan author: local definitions. A pack: a named clinical lead plus a language maintainer, with its own tests and a release. The core: only on evidence from two unrelated care plans that no pack can express the need. |
+| How checked? | One conformance suite for all packs; globally unique, namespaced names; a care plan is approved against pinned pack versions; a dictionary check that flags two packs defining the same everyday word ("trimester") differently. |
+| When? | After a second field is actually attempted. One field cannot show where the boundary is. The strep plan is in the corpus and is a cheap first test. |
+
+## 2.7 Question 7 — Sensitive and nuanced instructions
+
+How the current design does (Judgement on Verified text):
+
+| Nuance | Current design | Assessment |
+|---|---|---|
+| Uncertainty about the patient | Unknown with reasons; question to the provider; nothing guessed (SPEC L315, L327–345) | Strong. The best part. |
+| Uncertainty in the source text | `undecided`, blocks publication (SPEC L248) | Strong. |
+| Records disagree | Always a decision for the provider; the engine never picks (SPEC L378–395) | Right default. One concern below. |
+| Clinical judgement | `ask clinician`; `review clinician` on every recommendation (SPEC L187, L202) | Adequate. Every recommendation is advisory, which is correct. |
+| Strength of recommendation | Nothing | **Gap.** The most frequent nuance in the corpus (D1). |
+| Shared decision, patient preference | `Declined` as a future plan event (SHAPE L506) | **Gap.** No way to say "this one is the patient's decision", "offer, do not push", or "document the discussion". |
+| "Do not" | Nothing | **Gap.** |
+| Reasons and evidence grade | Checked citation and rationale (SPEC L454) | Good for the reason. No field for the grade. |
+| Sensitive attributes | Nothing | **Gap.** See below. |
+| Institutional choice | Nothing | Gap. |
+
+**One concern about the disagreement rule** (Judgement; a clinician must decide). Every disagreement is asked "whether or not the evidence matters to this patient's result" (SPEC L391), and a record that establishes together with one that is indeterminate now counts as a disagreement (SPEC L384, L412). The SPEC itself notes this "sends more cases to the provider than today" (SPEC L412). The safety literature's main finding is that clinicians override most prompts once there are too many (Reported, Part 1, 1.3). I do not disagree with "only the provider settles a conflict". I do think "interrupt the provider for conflicts that cannot change anything" needs a clinician's eyes and real record data before it is fixed. A middle path that keeps the owner's principle: every disagreement is *recorded and shown* and remains *unsettled until the provider settles it*; it *blocks* only what depends on it; and it *interrupts* only when something depends on it.
+
+**What should never be automated** (Judgement; for clinician confirmation):
+
+1. Placing or changing an order. Output is always a proposal to a named clinician.
+2. Settling a disagreement between records. (Current design agrees.)
+3. Turning missing information into "no". (Current design agrees.)
+4. A computed dose presented as an instruction. At most, shown with its working.
+5. Diagnoses that hold only "if nothing else explains it" (F9).
+6. Any step in a minute-by-minute emergency (S9).
+7. A decision the source gives to the patient: accepting or declining, consent, a trial of labour, future fertility, religious objection to a blood product (D5).
+8. The choice among "any of these is acceptable" options the source leaves open.
+9. The use of race, ethnicity or socioeconomic status as a reason. The sources do list them (HDP L314–318; CHTN L116; UTI-C L128), one with an explicit caution. A translator should carry such a factor only as a marked, clinician-approved item, never silently, and the language should make the marking mandatory.
+10. Resolving a contradiction or hedge in the source. (Current design agrees: `undecided`.)
+
+## 2.8 Question 8 — English → agent → code, with the meaning checked independently
+
+This is the owner's primary objective (SPEC L29). The trial's own verdict is that translation and meaning check are "not yet shown to work" (TRIAL L5), and the plan lists five missing pieces with no slice and no specification: a real translation agent, a real meaning check, a plain-English view a clinician can read, a guard on question wording, and clinician-confirmed patients (PLAN L93–99). I agree with that list (Judgement) and regard it as the most important table in the plan.
+
+Trial facts that bear on language design (Verified in TRIAL at the cited lines):
+
+- Both translations scored 17 and 20 of 45, with 25 over-cautious results each; "0 unsafe" was an artefact of a question nothing could answer (L34–44).
+- One word of question wording changed three results (L47).
+- The meaning check found 3 of 4 easy planted mistakes and none of the translation's real silent decisions (L54–55).
+- Changing a patient answer changed the score in only 13 and 7 of 336 tries (L65).
+- All roles were played by one model (L45, L148).
+
+**Which language properties make verification easier or harder** (Judgement):
+
+| Property | Effect | Current design |
+|---|---|---|
+| Few ways to say one thing | Two translators converge; differences mean something | Good in SPEC. SHAPE adds a second way for everything (flat or routed), plus three choice modes. |
+| No defaults; everything stated or `none` | Omissions are visible | Good (SPEC L217). |
+| A typed hole for "source unclear" | The agent need not guess | Good (SPEC L232). Both trial translations used it on the same four points (TRIAL L46). |
+| Statements linked to source lines, with checked quotes | Coverage can be measured both ways: every rule has a source; every source sentence has a fate | Half there: rules cite sources (SPEC L454). Nothing checks that every source sentence was accounted for — which is how the trial's "avoid at term" rule was lost unnoticed (TRIAL L63). |
+| Numbers as typed values | Can be matched mechanically to the source; generate boundary patients | **Absent.** Numbers live in English strings. |
+| Meaning of a line independent of its position | Line-by-line read-back and review | Flat rules: yes. Nested steps: mostly. `restate`: no. |
+| Facts read from records, not from ad-hoc questions | Results do not depend on phrasing | **Weak** while thresholds must be questions. |
+| A deterministic read-back in controlled English | The clinician reviews the code without reading code; no model in the loop | **Absent**; the plan says so (PLAN L97). |
+| Codes chosen from a terminology, not typed | No invented or copied-wrong codes | Absent. |
+
+The uncomfortable conclusion (Judgement): **the ban on numbers and dates makes the primary objective harder, not easier.** It was meant to keep the language small while translation was proven. But it forces the translating agent to *invent* questions, and invented question wording is exactly what cannot be checked.
+
+What I would build for the meaning check, in order (Judgement; detail in Part 1, 1.4):
+
+1. A sentence inventory of the source, so that omission is measurable.
+2. A deterministic read-back, shown beside the source sentence.
+3. Mechanical matching of every number, unit and code to the linked source lines (possible only once numbers are in the language).
+4. Scenarios written by a second, different model that never sees the code, including one on each side of every threshold; then unknown-injection.
+5. Only then a model as critic, as the last line, not the first.
+6. A clinician signs the read-back, the open questions and the scenarios together, and that bundle is recorded (the plan notes this record does not exist, PLAN L89).
+
+## 2.9 Question 9 — Ranked recommendations
+
+All Judgement. "Evidence" points to Verified or Reported material in this report. Cost is a rough guess by someone who has not read the code.
+
+| Rank | Verb | Recommendation | Reason | Evidence | Cost | If not done |
+|---|---|---|---|---|---|---|
+| **1** | **Change** | **Design quantities, units, dates, gestational age, anchored windows and validity periods now — before the record types (P3.1) and before the shape slices.** Start from CQL's spelling as the SPEC already requires. Make a unit mismatch a compile-time error. Decide the first cut small: compare a measured quantity with a literal threshold; "within / at least d after an anchor"; "valid for d"; gestational age as a library definition. | Every time and quantity row in 2.1 is "No". They are in every care plan and in every high-risk rule. The workaround damages the primary objective. Record types and identities built without them will be reopened. | 2.1; TRIAL L184, L47; SPEC L43, L99, L285; PLAN L86 | A specification of perhaps the SPEC's size, and a trial slice. Delays P1.4–P1.8, which are already on hold. | Sixty slices are built on a language that cannot hold the content. Translation stays over-cautious and wording-fragile. A later retrofit touches records, cases, identities and every converted program. |
+| **2** | **Change** | **Make the recommendation a richer first-class thing:** strength (a short closed scale), who decides (clinician / clinician with patient / information), do or do-not, a timing window with hard or soft close, and a structured action. Add named relations between recommendations: "overrides", "alternative if unsuitable", "requires first". | The most frequent nuance in the corpus has no place to go. Cross-cutting safety rules and drug choice depend on relations that are only future work. | 2.1 rows D1, D4, D5, D7, S5; 2.2 hard example rows 5, 7, 10; SHAPE L611–617; alert-override literature (Reported) | Moderate. Mostly closed lists and checks; no new evaluation machinery except conflict detection. | "Consider" and "must" look alike; decision support that over-states is ignored. Drug advice appears without its indication. |
+| **3** | **Change** | **Specify and build the verification surface before scaling translation:** sentence inventory, deterministic plain-English read-back, source-matched numbers and codes, independent scenario writer with a different model, unknown-injection, signed bundle. Make it a named plan with slices. | It is the primary objective, and the plan lists it as having no slice and no specification. | PLAN L87–99; TRIAL L5, L54–71 | Moderate to large; but the read-back generator is plain code over the compiled program. | The objective cannot be met however good the language is. |
+| 4 | Defer | `restate`. Use two named facts. | 2.4. | SHAPE L288–290, L310 | Saves work. | Little lost; the listed alternative covers known cases. |
+| 5 | Defer | `choice … all of / any of`; mid-route merging; packs as cascading settings. | Decide nothing new (SHAPE L144); action at a distance (2.6). | SHAPE L144; 2.6 | Saves work. | Nothing in the corpus needs them yet. |
+| 6 | Keep | The flat, order-independent, three-valued core with reasons for unknown; the refusal of unknown-hiding CQL features; typed record fields; every record accounted for. | It is the part prior art got wrong and this design gets right. | 2.0; Part 1, 1.3 (CQL, Datalog, production rules) | — | — |
+| 7 | Keep | Engine as a pure function; memory as records read back; plan events. Add the second time axis (when recorded) when dates arrive. | Matches the amendment requirement (TL L46) and the earlier engine's hardest-won lesson. | SHAPE L478–515; RES L139–140 | — | — |
+| 8 | Keep | `undecided`, checked citations, "no hard-coded clinical cases", provider settles conflicts. | 2.7. | SPEC L232–250, L403, L454 | — | — |
+| 9 | Keep, small | The graph as an authoring and explanation surface that compiles to flat rules: roots, steps, stops, shared recommendations, `one of`. | 2.3. | SHAPE L33, L80 | As planned, minus items 4–5. | — |
+| 10 | Change | Give care plans a visible, traceable clause for "when this is unknown, the plan says …". | The care plans state such rules; the engine has the information and cannot use it. | 2.1 row F3b; 2.2 rows 3, 8 | Small, but delicate: it must not become a general escape hatch. | Each such rule becomes an extra provider question. |
+| 11 | Change | Closed classifications ("exactly one of") and tables with gap and overlap checks. | The bulk of the corpus. | 2.1 rows S1, S12; TRIAL L184 | Moderate. | Long, repetitive programs; contradictory answers possible. |
+| 12 | Change | Re-order the plan: phases 3–5 (typed records, case files, identities, JSON removal — about 45 slices, PLAN L152–186) should follow rank 1, not precede it. | They fix the format before the content is known. | PLAN L61–72; SPEC L99 | A re-plan. | Rework. |
+| 13 | Change (clinician first) | Disagreement questions: always record and block what depends on them; interrupt only when something depends on them. | Alert burden. | SPEC L391, L412; 2.7 | Small. | Possible question fatigue. This reverses part of an owner decision, so it needs a clinician's view and data, not this report's say-so. |
+| 14 | Change | Codes come from a terminology lookup and are confirmed; never copied from the source document or typed by an agent. | Source codes are wrong in verifiable ways. | Part 1, section G | Small in the language; needs a terminology source. | Wrong concept silently matched. |
+| 15 | Defer | Cross-plan conflict *resolution*. Do build cross-plan conflict *detection* once two plans exist. | S7 is real and dangerous, but resolution is a clinical act. | Part 1, section G (conflicts between documents) | — | — |
+| 16 | Stop | Treating "numbers as yes/no questions" as anything but a stopgap; quoting "0 unsafe" from the first trial; describing the route graph to the owner as the plan's memory. | Each is misleading. | TRIAL L44; SHAPE L478 | None. | Wrong confidence. |
+| 17 | Stop (leave out) | Minute-by-minute protocols, computed doses as orders, automatic conflict resolution, risk models. | Part 1, 1.4. | — | — | — |
+
+**The three I would act on first: ranks 1, 2 and 3.**
+
+On JSON removal specifically (Judgement, low confidence because I did not read the code): the reasons given for it are real (silent duplicate keys, no line numbers; SPEC L21) and a text source solves them. Removing JSON from records, cases, identities and tools as well is a large cost whose benefit is internal consistency, not expressiveness. It is the owner's decision and I would not reopen it; I would only move it later.
+
+## 2.10 Question 10 — Questions for a clinician, and the case against this report
+
+### Clinical questions the design depends on (listed, not answered)
+
+These need a practising clinician. Several also need the care plans' author.
+
+**About how recommendations should be expressed**
+
+1. How many levels of strength do clinicians actually distinguish in practice, and what should each be called? Should strength follow the source's verb, the evidence grade, or the author's stated intent?
+2. Which recommendations are the patient's decision, and how should the system show an "offer" differently from an "instruction"?
+3. Is a "do not do X" recommendation useful to see, or is it noise unless someone is about to do X?
+4. When a patient or provider declines, when — if ever — should the recommendation come back?
+5. What counts as "given": shown, accepted, or done? (SHAPE asks this too, L623.)
+
+**About unknown and conflicting information**
+
+6. When two records disagree and nothing that is recommended depends on it, should the provider be interrupted, merely shown it, or neither?
+7. Is "a record that says yes plus one that says indeterminate" a disagreement a clinician would want to rule on?
+8. For which kinds of fact may absence from the record be taken as "no" (for example, a reconciled medication list)? Under what completeness condition?
+9. May a patient-reported value ever stand in for a clinician-measured one, and for which decisions?
+10. For how long is each kind of fact valid, and who should set that: the care plan, the field library, or the site?
+
+**About time and numbers**
+
+11. Which single definition of trimester and of "term" should a field library carry, and should care plans be allowed to differ?
+12. When the estimated due date is revised, should earlier recommendations be re-opened, and how should the change be shown?
+13. For windows that close: which are hard ("no benefit after") and which are soft ("still worth doing late")? Can that be stated per recommendation by the author?
+14. Is it acceptable for the system to *display* a computed dose with its working, or should it only display the rule?
+15. For "sustained" or "two readings apart" rules, what should happen when there is only one reading?
+
+**About the source documents (for the author)**
+
+16. Each within-document and between-document conflict listed in Part 1, section G. In particular: the two-prior-cesareans risk tier (PUS L62, L75); sublingual nifedipine (CHTN L235 against HDP L757); the magnesium renal threshold and therapeutic range; one reading or two for severe-range pressure (HDP L50, L126, L668); contraception after hypertension (CHTN L455 against HDP L1419); the group B strep bacteriuria treatment threshold.
+17. Whether "consider via shared decision-making" inside an "administer if ANY" list (GBS L76–81) is a trigger or an option.
+18. Whether a negative screen plus a risk factor arising in labour changes management (GBS L22 against L124).
+19. How race and socioeconomic factors listed as risk factors should be carried, if at all.
+20. The two questions the trial already raised: whether the urinary section applies only to outpatients, and whether one drug may be used before a culture result (TRIAL L85).
+
+**About scope**
+
+21. Which content should the system refuse to handle and hand to a unit protocol (emergencies, titration)?
+22. When two care plans give opposing advice for one patient, who should see it, and when?
+23. What must be true of a hospital (not the patient) before certain recommendations are shown, and where would that information come from?
+
+### The strongest argument against my own recommendations
+
+A fair opponent would say this (Judgement):
+
+1. **"You are asking for the cathedral."** The owner's strategy is deliberate: open architecture, one care plan at a time, do not try to get everything right up front (SHAPE L17). The history in Part 1 is a graveyard of systems that modelled time, intentions, strength and argument beautifully and were too hard to author. Asbru had everything rank 1 and rank 2 ask for, and nobody could write it. A small language that ships beats a rich one that does not.
+2. **"The reservation already protects you."** SPEC 6.3 reserves CQL's spelling for numbers, units and dates precisely so they can be added "without changing the design" (SPEC L43). If that holds, adding them later is cheap and my re-ordering buys nothing. I have not read the code and cannot show that it does not hold.
+3. **"Yes/no questions to the provider are the safe version."** Reading a threshold automatically from a real record means trusting units, assays, timestamps and device quality that the design notes themselves call unreliable (TL L45, L49). A clinician answering "is it 37 weeks or more?" is a human check on every threshold. Automating that reading is where a quiet, serious error could enter. The trial failed by over-caution, not by harm.
+4. **"The foundation was barely proven on the easy case."** The trial showed text can hold today's programs and little more (TRIAL L127–129). Widening the language before the narrow one is solid adds risk on risk.
+5. **"The graph is how the people who must use it think."** A model that authors recognise and will actually write in is worth more than a tidier one they will not.
+6. **"Your evidence is twelve unvalidated documents read by a language model."** The corpus is "not approved clinical guidance" by its own manifest. Requirements drawn from flawed documents may be requirements for flaws. No clinician has confirmed one line of Part 1.
+
+What I concede: points 1 and 6 fully, and point 3 in part. The right response to point 3 is that numbers in the language do not oblige the engine to *read* them from the record: a typed threshold can still be answered by a provider, and then the question text is generated from the typed rule instead of invented by an agent. That keeps the human check and removes the wording problem. The right response to point 1 is to keep rank 1 small — one comparison, one window, one validity period — and prove it on one section before going further. Where I do not concede is point 2: "reserved spelling" protects the grammar, not the record types, case files, identities, question generation and test patients that are about to be built without it.
+
+## 2.11 What was not checked
+
+- **No clinician** reviewed anything here. Every clinical reading is a language model's interpretation.
+- **The care plans' clinical content and codes were not validated.** Conflicts were found by comparing the documents with themselves and each other, not with any guideline.
+- **No code was read or run.** Not the library, the trial branch, the slice cards, or the earlier engine. Statements about them are Reported from RES, TRIAL and PLAN. Cost estimates are guesses.
+- **The second design (tiers and packs) does not exist yet**, so 2.6 assesses an intention.
+- **Prior art:** journal sites refused automated reading, so most literature findings are from search-result summaries (labelled Reported). Only four primary pages were opened. Details of EON and GUIDE, refinement types, effect systems, four-valued logic, workflow-engine behaviour and option types are from general knowledge and were not looked up. Override-rate figures were not traced to the original studies.
+- **Frequencies** in Part 1 are rough counts from reading and one word count, not a systematic coding of the corpus.
+- **The worked examples** in 2.2 were not compiled; no compiler for this syntax exists. They may contain syntax the SPEC would reject.
+- Whether SHAPE's new words clash with CQL keywords, and whether records carry a typed date today — both flagged as unchecked by SHAPE itself (L236, L490) and not checked here either.
