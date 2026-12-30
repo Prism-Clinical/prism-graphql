@@ -1,6 +1,6 @@
 # PPL: the shape of a care plan
 
-Date: 2026-12-30. Status: **approved by the owner on 2026-12-30 in a smaller first version, set out in section 7 of [the improvements design](2026-12-30-ppl-language-improvements-design.md). Nothing here is built.** In: roots, steps, stops, groups, shared recommendations, `one of`. Changed: `sequence` compares two events. Waiting: `restate` (R-SHAPE-14 to 17), `all of`, `any of`, and stage 2 (9.2). It adds to the approved language specification, [`2026-12-24-ppl-text-cql-foundation-design.md`](2026-12-24-ppl-text-cql-foundation-design.md), cited as SPEC with a line number. It does not edit the SPEC, the plan cards or the tracker; section 11 lists what would change.
+Date: 2026-12-30. Status: **approved by the owner on 2026-12-30 in a smaller first version, set out in section 7 of [the improvements design](2026-12-30-ppl-language-improvements-design.md). Nothing here is built.** In: roots, steps, stops, groups, shared recommendations, `one of`. Changed: `sequence` compares two events. Waiting: `restate` (R-SHAPE-14 to 17), `all of`, `any of`, and stage 2 (9.2). **Added later that day:** where `rationale` and `cites` are written on a node (R-SHAPE-5a, approved by the owner). It adds to the approved language specification, [`2026-12-24-ppl-text-cql-foundation-design.md`](2026-12-24-ppl-text-cql-foundation-design.md), cited as SPEC with a line number. It does not edit the SPEC, the plan cards or the tracker; section 11 lists what would change.
 
 Research used: [`earlier-engine-research.md`](../records/pathway-language/foundation/earlier-engine-research.md), cited as RES with a line number.
 
@@ -226,6 +226,7 @@ recommendation "Advice W"
 | `step "Name" when <condition> { … }` | Inside a node | |
 | `choice "Name" one of / all of / any of { option … }` and `option "Name" [when <condition>] { … }` | Inside a node | |
 | `stop when <condition>` | Inside a node; may repeat | Optional `rationale`, `cites` |
+| `rationale '…'` and `cites "Citation"` on a node | Between the node's name and condition and its opening brace | Optional, on `root`, `step`, `option`, `choice` and `group` (R-SHAPE-5a) |
 | `recommend "Recommendation name"` | Inside a node | |
 | `restate "Evidence name"` with clauses | Inside a node | Clauses limited by R-SHAPE-14 |
 | `group "Label" { … }` | Around roots at top level, or around nodes inside a node | |
@@ -238,6 +239,24 @@ recommendation "Advice W"
 - **R-SHAPE-3** Braces mark what is inside a node. They count toward the nesting limit of 64 (SPEC R-LANG-7). Indentation has no meaning.
 - **R-SHAPE-4** Order is free among the things inside one node, and among top-level statements, as in SPEC R-LANG-11. Nesting is structure, not order.
 - **R-SHAPE-5** Each clause appears at most once (SPEC R-LANG-4), except `stop when`, `recommend` and `restate`, which may repeat with different targets. Two `recommend` lines for one recommendation in one node, or two `restate`s of one fact in one node, are `REPEATED_CLAUSE`.
+- **R-SHAPE-5a** *(owner, 2026-12-30)* A node may say why it is there and where it comes from:
+
+```
+step "Status not known" when not "Status is known"
+  cites "Source plan"
+  rationale 'Why this branch exists'
+{
+  stop when "F holds"
+    cites "Another source"
+  recommend "Advice X"
+}
+```
+
+  - Both clauses are written before the opening brace: after the condition on a `root`, `step` or `option`, after `one of` on a `choice`, and after the label on a `group`. This follows SPEC R-LANG-11: an attachment belongs to what it directly follows. Inside the braces they could be mistaken for those of a `stop when`, and the order inside a node would stop being free (R-SHAPE-4).
+  - Each appears at most once on one node, in either order. A second one is `REPEATED_CLAUSE`. `cites` may name several citations, as elsewhere.
+  - A `recommend` line takes neither. It only points to a recommendation, which has its own.
+  - They change no result and no identity (R-SHAPE-30). They are not without effect: the full explanation prints them with their node, and the citation check covers them (SPEC R-FIX-7).
+  - Section 5 also names a code as something a node can carry. It has no syntax in this version.
 
 ## 7. Meaning
 
@@ -394,7 +413,7 @@ For each, also undo the rule and confirm the test fails (SPEC:509).
 | TS10 | The lowered program for each section 6 example equals a hand-written flat program, field by field and on every case | R-SHAPE-27 |
 | TS11 | Every existing flat program compiles to the same compiled program as before this design | R-SHAPE-28 |
 | TS12 | Every result names the author's root, step and clause, never a compiler-made name | R-SHAPE-29 |
-| TS13 | A group, a `rationale` and a `cites` on a node change no result and no contract identity | 5, R-SHAPE-30 |
+| TS13 | A group, a `rationale` and a `cites` on a node change no result and no contract identity. The full explanation prints a node's `rationale` and `cites` with that node, and a wrong hash, line or quote in a citation used only by a node gives its diagnostic | 5, R-SHAPE-5a, R-SHAPE-30 |
 | TS14 | Removing the consumer of any node kind, mode or clause makes a named test fail | Anti-goal 3 |
 
 ## 8. How it compiles to flat rules (D11, coordinator's call)

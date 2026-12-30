@@ -13,6 +13,8 @@
 **Updated 2026-12-30 for card P6.7a** (branch `docs/ppl-disagreement-handling`). The owner approved the design for records that disagree that day, with its six decisions. DIS = [`disagreement-handling.md`](../../records/pathway-language/foundation/disagreement-handling.md). It changes P1.4, P1.6, P1.7, P1.8b, P2.5, P4.2, P6.1 to P6.3, P6.7, P6.8 and P6.16, and adds P6.7b and P6.7c. Each change is a line of its own, marked [DH], so that it can be combined with other changes to the same card.
 
 
+**Added 2026-12-30: sources on nodes** (branch `docs/ppl-node-sources`). The owner approved `rationale` and `cites` on the nodes of a care plan, written before the opening brace (SHAPE R-SHAPE-5a). Lines marked [NS] in P1.8a, P2.7a, P6.2 and P6.15 come from it. The [NS] line in P1.8b only adds tests that keep the two uses of the word `step` apart.
+
 **`NOT_AVAILABLE_YET` [LI].** The spec says "not available yet" without a code. This is that code (IMPROVE section 10). The parser reads a new form into the tree. The compiler refuses it with this code, at the form, until the slice that gives it effect. A form is never accepted and ignored.
 
 Each card follows the same steps: write the listed tests, see them fail, build, see them pass, run the full suite and typecheck, commit, push, stop. Needs and review marks are in the [README table](README.md#slices-and-status). New test files go in `src/__tests__/`, under a folder matching the source.
@@ -87,6 +89,8 @@ Each card follows the same steps: write the listed tests, see them fail, build, 
 - Build: `root "N" when <condition> { … }`, `step`, `stop when`, `recommend "R"`, `choice "N" one of { option … }`, `group "Label" { … }`, and `sequence "N": "Event Q" after "Event P"` (or `before`). Order inside a node is kept only for messages (R-SHAPE-4).
 - Not built: `restate`, `all of`, `any of` and `again when`. Each gives `NOT_AVAILABLE_YET` at the word, so an author who knows the longer design is told, not confused.
 - Tests: the routes program in the [hand trial](../../records/pathway-language/foundation/language-improvements-trial-2026-12-30.md) gives a full tree with exact spans; two `recommend` lines for one recommendation in one node give `REPEATED_CLAUSE`; `when` missing on a root, step or option is an error; a `choice` with one option gives `CHOICE_TOO_FEW_OPTIONS`; a `step` at the top level and a `root` inside a node are errors that say where each belongs; braces 64 deep pass and 65 give `NESTING_TOO_DEEP`; each of the four unbuilt forms gives its code; an error inside one root leaves the next root read.
+- Build [NS]: optional `rationale` and `cites` on `root`, `step`, `option`, `choice` and `group`, a group of roots included, before the opening brace (R-SHAPE-5a). The node type holds them as a declaration does, with spans. Add them to the P1.4 list as optional clauses of each of the five.
+- Tests [NS]: each clause alone, and both in either order, on each of the five kinds give exact nodes; a second `rationale` or `cites` on one node gives `REPEATED_CLAUSE` naming both lines; the example of R-SHAPE-5a gives the step's `cites` to the step and the stop's to the stop; `cites` before `when`, `cites` as the first thing inside the braces, and `cites` after a `recommend` line are each one error; an unclosed node with a `cites` still leaves the next root read.
 
 **P1.8b Tree: readings, events, known, only one** (new) [LI] · VOCAB 5.2, 5.3, 6.2; IMPROVE 5, 8.1
 - Files: create `src/text/measures.ts`; modify the grammar and its generated output, `src/text/build-tree.ts`.
@@ -97,6 +101,7 @@ Each card follows the same steps: write the listed tests, see them fail, build, 
 - Tests: the examples of VOCAB 5.1 and 6.2 and of IMPROVE 5 and 8.1 give exact nodes; leaving out `use`, `unit`, `dated by` or `elapsed` gives `MISSING_CLAUSE`; `advances daily` without `while` is an error; `false when conflicting` and `false when invalid` are each an error which says the provider must settle it or the record must be corrected; `only one` with one name is an error. The examples of TIME 5.2 and 6 give exact nodes; `reaches` without `while` is an error; the short form followed by any clause is an error; `admit episode earlier` on a `reading` and on an `event` is an error at `earlier`, and `episode any` is accepted on both. `reaches` with `advances daily`, and with `value`, are errors, and a repeated `reaches` gives `REPEATED_CLAUSE`. `counts from` and `not within` give exact nodes on a `reading` and are errors on an `event`. The short form gives no `MISSING_CLAUSE` [TA].
 - Build [DH]: `use` on `reading` and `event` is built by P1.7's `use` builder and stays required. `only when` on a `reading` or an `event` is an error which says that classes exist only for `evidence` (DIS R-DIS-8).
 - Tests [DH]: `use latest only when established follows indeterminate` on a `reading`, and on an `event`, is an error at `only`; a `reading` that ends in `use latest`, directly followed by an `only one` statement, gives both nodes and no error.
+- Tests for `step` [NS]: the word begins a route's step only before a name, so on a reading `unit days step 1 day` and `unit 'mm[Hg]' step 1` give exact nodes, on one line and with `step` on a new line. A reading directly followed by a `root` that holds steps gives both, with no error. `unit days` with no `step` part, followed by a `root`, gives one error at the reading, and the root is still read.
 
 **P1.9 Robustness** · T6, review focus 1
 - Files: create `src/__tests__/text/robustness.test.ts`; fix only what it finds.
@@ -154,6 +159,7 @@ Each card follows the same steps: write the listed tests, see them fail, build, 
 - Build: each node becomes one compiler-made rule; `indicated by routes` becomes the `or` of its routes; each `overrides` adds one exclusion to the overridden recommendation, "the overriding one stands", worked out from that one's own written conditions only. Every made rule keeps the author's node, clause and span. Codes: `ROUTE_REACHES_NOTHING`, `RECOMMENDATION_NOT_REACHED`, `RECOMMENDATION_FLAT_AND_ROUTED`, `MERGE_NOT_AT_RECOMMENDATION`, `DUPLICATE_ACTION`, `SIMILAR_ACTION`, `OVERRIDE_LOOP`.
 - Not here: `one of`, which needs a provider's choice, and the checks that try combinations (P6.12 to P6.14).
 - Tests: SHAPE TS1 to TS5, TS10, TS11 and TS12, without the parts about `restate` and `one of`. For overrides: each row of the table in R-OVR-2; a chain of three proposes only the last; a loop lists the chain. For 5,000 random programs, no overridden recommendation is proposed while the overriding one is true or unknown. Undo each rule and confirm its test fails.
+- Build and test [NS]: a node's `rationale` and `cites` are kept with its made rule. Adding, changing or removing either leaves every result and every contract digest equal (the first half of SHAPE TS13).
 
 **P2.8 `compileText` complete** · R-DL-2, R-DL-3, R-DL-4, R-LANG-2, R-LANG-3, T7
 - Files: create `src/text/compile.ts`; modify `src/index.ts` to export `compileText` and `compileTextPreview`.
@@ -378,6 +384,7 @@ Each slice lists, in its commit message, every existing expected result it chang
 - Build: default output lists each evidence item's records by status and reason. `--full` adds the chain from result to rules, evidence, records and citations.
 - Tests: Denied with Indeterminate prints the Indeterminate record; `--full` for a proposed recommendation names its citation.
 - Build [DH]: print those two reasons. Their tests come with P6.7b.
+- Build and test [NS]: `--full` prints a node's `rationale` and citations with that node, in the chain "route, node, rules" (R-SHAPE-29). A program whose only citation is on a step names it.
 
 **P6.3 Policy version 1: records that disagree** · R-FIX-4, T13
 - Files: modify `src/text/lower-evidence.ts`, `src/s6/base.ts`, `src/s6/materiality.ts`, `src/compile/types.ts`.
@@ -479,6 +486,7 @@ Each slice lists, in its commit message, every existing expected result it chang
 - Files: create `src/text/citations.ts`; modify `src/text/compile.ts`, `src/try/try-ppl.ts`.
 - Build: `compileText(sourceText, fileName, options?: { documents?: ReadonlyMap<string, string> })`; the library still opens no files. Codes `CITATION_HASH`, `CITATION_LINES`, `CITATION_QUOTE` (errors); `CITATION_NOT_CHECKED`, `CITATION_MISSING`, `LABEL_NOT_QUOTED` (warnings). `try:ppl` gains `--documents <folder>`. A citation's `file` is the name under which the caller supplies the document, the key of `documents`; the library never reads it as a path [E3]. Line numbers written inside `explains` or `rationale` prose are not checked; the README says so in P7.1 [E6].
 - Tests: T16; a quote that is right except for spacing is still an error; a document with Windows line endings is hashed as given; a `file` of `'../gerd.md'` matches only a document supplied under exactly that name, and is otherwise `CITATION_NOT_CHECKED` [E3]; a wrong line number inside `explains` prose gives no diagnostic, and the same number in `cites` does [E6].
+- Build and test [NS]: a citation named only by a node or by a `stop when` is checked like any other: a wrong hash, a wrong line and a wrong quote each give their code. A node with no `cites` gives no `CITATION_MISSING`, because `cites` on a node is optional. A node's `cites` does not stand in for a recommendation's own: a recommendation with no citation still gets the warning of R-FIX-7. A citation that only a node uses is not `UNUSED_DECLARATION`.
 
 **P6.16 What blocks publication** · R-UND-2, R-FIX-7
 - Files: create `src/publication.ts`.
