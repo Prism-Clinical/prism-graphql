@@ -281,5 +281,5 @@ A clinician confirms the result before any clinical use, as for P6.3 to P6.8. If
 
 What follows from it:
 
-- Cards P1.4, P1.6, P1.7 and P1.8b were updated on this branch on 2026-12-30; their changed lines are marked [DH]. The other card changes in section 10.3, the new cards P6.7b and P6.7c, the spec text in section 10.1 and the README rows in section 10.4 are still to do, by the plan's coordinator.
+- Cards P1.4, P1.6, P1.7 and P1.8b were updated on this branch on 2026-12-30; their changed lines are marked [DH]. The other card changes in section 10.3, the new cards P6.7b and P6.7c, the spec text in section 10.1 and the README rows in section 10.4 were written into the main plan later that day, with the owner's permission.
 - The three questions in section 12 stay open for a clinician. A clinician confirms the design before any clinical use.
