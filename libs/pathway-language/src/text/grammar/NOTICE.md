@@ -137,7 +137,7 @@ The grammar started as the trial grammar, `libs/pathway-language/trial/Ppl.g4` a
 | `useClass` | P1.7: new |
 | `admitRule` | P1.7: `episode` also takes `any` and `earlier` |
 | `recommendationClause` | P1.8: gains `direction`, `strength`, `overrides`, `indicated by routes`, `safety none` and `review clinician with patient`. It makes `direction`, `for`, `against`, `strength`, `routes`, `overrides` and `patient` words of the language |
-| `rootDeclaration` | P1.8a: new. `root "Name" when <condition> { … }` (care-plan shape design, section 6) |
+| `rootDeclaration` | P1.8a: new. `root "Name" when <condition> { … }` (care-plan shape design, section 6). A root, step, option, choice and group take `rationale` and `cites` before the opening brace (owner, 2026-12-30) |
 | `rootGroup` | P1.8a: new. `group "Label" { … }` around roots at the top level |
 | `nodeItem` | P1.8a: new. `step`, `choice … one of`, `group`, `stop when` and `recommend` inside a node |
 | `optionDeclaration` | P1.8a: new |

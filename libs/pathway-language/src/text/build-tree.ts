@@ -123,6 +123,8 @@ export const CLAUSES: readonly ClauseRule[] = [
   ...rules('event', 'required', ['use']),
   // A root, step, option or group. Two 'recommend' lines for one recommendation are a repeat (R-SHAPE-5).
   ...rules('node', 'optional', ['stop when', 'recommend'], true),
+  // On each of the five kinds of node, before the opening brace (R-SHAPE-5a).
+  ...['root', 'step', 'option', 'choice', 'group'].flatMap((kind) => rules(kind, 'optional', ['rationale', 'cites'])),
   ...rules('stop when', 'optional', ['rationale', 'cites']),
   ...rules('sequence', 'optional', ['rationale', 'cites']),
 ];

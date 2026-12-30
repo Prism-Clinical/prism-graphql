@@ -353,27 +353,28 @@ conditionList
 // ---- Routes (care-plan shape design, section 6, as cut down by the language improvements design, section 7) ----
 
 // [PPL] Braces mark what is inside a node (R-SHAPE-3). Order inside a node has no meaning (R-SHAPE-4).
+// A node's own rationale and cites come before its opening brace; they change no result (R-SHAPE-30).
 rootDeclaration
-    : 'root' identifier 'when' expression '{' nodeItem* '}'
+    : 'root' identifier 'when' expression annotation* '{' nodeItem* '}'
     ;
 
 // [PPL] A group at the top level holds roots. It adds no condition (R-SHAPE-10).
 rootGroup
-    : 'group' identifier '{' (rootDeclaration | rootGroup)* '}'
+    : 'group' identifier annotation* '{' (rootDeclaration | rootGroup)* '}'
     ;
 
 // [PPL] 'one of' is the only mode of a choice yet.
 nodeItem
-    : 'step' identifier 'when' expression '{' nodeItem* '}'     #stepItem
-    | 'choice' identifier 'one' 'of' '{' optionDeclaration* '}' #choiceItem
-    | 'group' identifier '{' nodeItem* '}'                      #groupItem
-    | 'stop' 'when' expression annotation*                      #stopItem
-    | 'recommend' identifier                                    #recommendItem
+    : 'step' identifier 'when' expression annotation* '{' nodeItem* '}'     #stepItem
+    | 'choice' identifier 'one' 'of' annotation* '{' optionDeclaration* '}' #choiceItem
+    | 'group' identifier annotation* '{' nodeItem* '}'                      #groupItem
+    | 'stop' 'when' expression annotation*                                  #stopItem
+    | 'recommend' identifier                                                #recommendItem
     ;
 
 // [PPL]
 optionDeclaration
-    : 'option' identifier 'when' expression '{' nodeItem* '}'
+    : 'option' identifier 'when' expression annotation* '{' nodeItem* '}'
     ;
 
 // [PPL] Names two events (R-SEQ-1).

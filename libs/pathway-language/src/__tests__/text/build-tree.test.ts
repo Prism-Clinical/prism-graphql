@@ -395,7 +395,7 @@ describe('the clause list', () => {
   it('has exactly these optional clauses: R-LANG-5, then the later designs [PSC A2]', () => {
     const optional = CLAUSES.filter((c) => c.state === 'optional');
     // R-LANG-5: a rationale on the library or any declaration; cites on any declaration except a citation.
-    const declarations = ['codesystem', 'valueset', 'expansion', 'citation', 'evidence', 'applicability', 'define', 'undecided', 'finding', 'recommendation', 'sequence', 'stop when'];
+    const declarations = ['codesystem', 'valueset', 'expansion', 'citation', 'evidence', 'applicability', 'define', 'undecided', 'finding', 'recommendation', 'sequence', 'stop when', 'root', 'step', 'option', 'choice', 'group'];
     // Undecided evidence is checked as a statement of its own, because it takes no other clause (spec 5.3).
     expect(optional.filter((c) => c.clause === 'rationale').map((c) => c.statement).sort()).toEqual(['library', 'undecided evidence', ...declarations].sort());
     expect(optional.filter((c) => c.clause === 'cites').map((c) => c.statement).sort()).toEqual(

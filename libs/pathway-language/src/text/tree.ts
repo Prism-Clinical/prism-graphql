@@ -426,6 +426,9 @@ export interface RouteNode<K extends RouteKind = RouteKind> {
   readonly name: TextNode;
   /** The condition after `when`. Null for a choice and a group, which have none. */
   readonly when: ConditionNode | null;
+  /** The node's own `rationale` and `cites`, written before its opening brace. They change no result (R-SHAPE-30). */
+  readonly rationale: TextNode | null;
+  readonly cites: readonly TextNode[];
   /** Each `stop when` written directly in this node (R-SHAPE-11). */
   readonly stops: readonly StopNode[];
   /** Each `recommend` written directly in this node (R-SHAPE-13). */

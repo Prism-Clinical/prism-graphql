@@ -14,7 +14,7 @@ const first = <T>(body: string) => parse(body).tree!.statements[0] as unknown as
 /** A node with its spans left out, so that a shape is easy to read. */
 const shape = (node: unknown) => JSON.parse(JSON.stringify(node, (key, value) => (key === 'span' ? undefined : value)));
 const ref = (name: string) => ({ kind: 'reference', name: { value: name } });
-const leaf = { stops: [], recommends: [], children: [] };
+const leaf = { rationale: null, cites: [], stops: [], recommends: [], children: [] };
 const ROOT_INSIDE =
   "This root begins inside the braces of another root, step or option. If a closing '}' is missing before it, add it. A root belongs at the top level of the program; inside a root, step or option, write 'step'.";
 
@@ -143,6 +143,8 @@ describe('the routes program of the hand trial', () => {
         span: { file: 'x.ppl', start: { line: 7, column: 25 }, end: { line: 7, column: 46 } },
         name: { span: { file: 'x.ppl', start: { line: 7, column: 25 }, end: { line: 7, column: 46 } }, value: 'In screening window' },
       },
+      rationale: null,
+      cites: [],
       stops: [
         {
           span: { file: 'x.ppl', start: { line: 8, column: 3 }, end: { line: 8, column: 44 } },
@@ -192,6 +194,8 @@ describe('nodes', () => {
       kind: 'root',
       name: { value: 'R' },
       when: ref('A'),
+      rationale: null,
+      cites: [],
       stops: [
         { condition: { kind: 'or', parts: [ref('F'), ref('G')] }, rationale: { value: 'why' }, cites: [{ value: 'C1' }, { value: 'C2' }] },
         { condition: ref('H'), rationale: null, cites: [] },
@@ -202,6 +206,8 @@ describe('nodes', () => {
           kind: 'group',
           name: { value: 'Part two' },
           when: null,
+          rationale: null,
+          cites: [],
           stops: [],
           recommends: [],
           children: [
@@ -209,6 +215,8 @@ describe('nodes', () => {
               kind: 'choice',
               name: { value: 'C' },
               when: null,
+              rationale: null,
+              cites: [],
               stops: [],
               recommends: [],
               children: [
@@ -233,6 +241,141 @@ describe('nodes', () => {
     expect(group!.children[0]!.children[1]!.span).toMatchObject({ start: { line: 7, column: 7 }, end: { line: 7, column: 76 } });
     // A stop ends at its last cites.
     expect(root.stops[0]!.span).toMatchObject({ start: { line: 10, column: 3 }, end: { line: 12, column: 21 } });
+  });
+
+  it('reads the rationale and cites of each kind of node, before its opening brace, in either order (R-SHAPE-30)', () => {
+    const body = [
+      'group "Top" cites "C0"',
+      "  rationale 'why top'",
+      '{',
+      '  root "R" when "A"',
+      '    cites "C1", "C2"',
+      "    rationale 'why root'",
+      '  {',
+      "    step \"S\" when not \"B\" rationale 'why step' cites \"C3\" { recommend \"X\" }",
+      "    group \"G\" rationale 'why group' { }",
+      '    choice "C" one of cites "C4" {',
+      "      option \"P\" when \"B\" rationale 'why P' { }",
+      '      option "Q" when "C" cites "C5" { }',
+      '    }',
+      "    stop when \"F\" rationale 'why stop'",
+      '  }',
+      '}',
+      '',
+    ].join('\n');
+    expect(errors(body)).toEqual([]);
+    const top = first<RouteNode>(body);
+    const [root] = top.children;
+    const [step, group, choice] = root!.children;
+    const notes = (node: RouteNode) => [node.kind, node.rationale?.value ?? null, node.cites.map((c) => c.value)];
+    expect([top, root!, step!, group!, choice!, ...choice!.children].map(notes)).toEqual([
+      ['group', 'why top', ['C0']],
+      ['root', 'why root', ['C1', 'C2']],
+      ['step', 'why step', ['C3']],
+      ['group', 'why group', []],
+      ['choice', null, ['C4']],
+      ['option', 'why P', []],
+      ['option', null, ['C5']],
+    ]);
+    // The stop keeps its own rationale; it is not the root's.
+    expect(root!.stops[0]!.rationale!.value).toBe('why stop');
+    expect(root!.rationale!.span).toMatchObject({ start: { line: 8, column: 15 }, end: { line: 8, column: 25 } });
+    expect(root!.cites[1]!.span).toMatchObject({ start: { line: 7, column: 17 }, end: { line: 7, column: 21 } });
+    expect(root!.span).toMatchObject({ start: { line: 6, column: 3 }, end: { line: 17, column: 4 } });
+    expect(step!.when!.span).toMatchObject({ start: { line: 10, column: 19 }, end: { line: 10, column: 26 } });
+  });
+
+  const KINDS = {
+    root: (notes: string) => `root "N" when "A" ${notes} { }\n`,
+    step: (notes: string) => `root "R" when "A" { step "N" when "A" ${notes} { } }\n`,
+    option: (notes: string) => `root "R" when "A" { choice "C" one of { option "N" when "A" ${notes} { } option "Q" when "B" { } } }\n`,
+    choice: (notes: string) => `root "R" when "A" { choice "N" one of ${notes} { option "P" when "A" { } option "Q" when "B" { } } }\n`,
+    group: (notes: string) => `root "R" when "A" { group "N" ${notes} { } }\n`,
+    'group of roots': (notes: string) => `group "N" ${notes} { }\n`,
+  };
+  const FORMS: [string, string | null, string[]][] = [
+    ["rationale 'why'", 'why', []],
+    ['cites "C1", "C2"', null, ['C1', 'C2']],
+    ["rationale 'why' cites \"C1\", \"C2\"", 'why', ['C1', 'C2']],
+    ["cites \"C1\", \"C2\" rationale 'why'", 'why', ['C1', 'C2']],
+  ];
+  const cases = Object.entries(KINDS).flatMap(([kind, write]) => FORMS.map(([notes, rationale, cites]) => [kind, notes, write(notes), rationale, cites] as const));
+
+  it.each(cases)('gives a %s with %s its exact nodes [NS]', (kind, notes, body, rationale, cites) => {
+    expect(errors(body)).toEqual([]);
+    const source = HEADER + body;
+    const named = (node: RouteNode): RouteNode | undefined => (node.name.value === 'N' ? node : node.children.map(named).find(Boolean));
+    const node = named(first<RouteNode>(body))!;
+    expect(node.kind).toBe(kind.split(' ')[0]);
+    const at = (needle: string): Span => {
+      const from = find(source, needle, find(source, notes));
+      return spanOf(source, from, from + needle.length);
+    };
+    expect(node.rationale).toEqual(rationale === null ? null : { span: at(`'${rationale}'`), value: rationale });
+    expect(node.cites).toEqual(cites.map((name) => ({ span: at(`"${name}"`), value: name })));
+    // The node runs from its first word to its closing brace, whatever is written before the brace.
+    const start = find(source, `${kind.split(' ')[0]} "N"`);
+    expect(node.span).toEqual(spanOf(source, start, closing(source, start)));
+  });
+
+  it('gives the cites of the R-SHAPE-5a example to the step and to the stop [NS]', () => {
+    const body = [
+      'root "R" when "A" {',
+      '  step "Status not known" when not "Status is known"',
+      '    cites "Source plan"',
+      "    rationale 'Why this branch exists'",
+      '  {',
+      '    stop when "F holds"',
+      '      cites "Another source"',
+      '    recommend "Advice X"',
+      '  }',
+      '}',
+      '',
+    ].join('\n');
+    expect(errors(body)).toEqual([]);
+    const [step] = first<RouteNode>(body).children;
+    expect(shape(step)).toEqual({
+      kind: 'step',
+      name: { value: 'Status not known' },
+      when: { kind: 'not', operand: ref('Status is known') },
+      rationale: { value: 'Why this branch exists' },
+      cites: [{ value: 'Source plan' }],
+      stops: [{ condition: ref('F holds'), rationale: null, cites: [{ value: 'Another source' }] }],
+      recommends: [{ name: { value: 'Advice X' } }],
+      children: [],
+    });
+    expect(step!.cites[0]!.span).toMatchObject({ start: { line: 5, column: 11 }, end: { line: 5, column: 24 } });
+    expect(step!.stops[0]!.cites[0]!.span).toMatchObject({ start: { line: 9, column: 13 }, end: { line: 9, column: 29 } });
+  });
+
+  it('gives one error for cites before when, first inside the braces, and after a recommend line [NS]', () => {
+    expect(errors('root "R" cites "C" when "A" { }\n')).toEqual(["SYNTAX_ERROR 1:10 Expected 'when' after \"R\", but found 'cites'."]);
+    expect(errors('root "R" when "A" { step "S" cites "C" when "B" { } }\n')).toEqual(["SYNTAX_ERROR 1:30 Expected 'when' after \"S\", but found 'cites'."]);
+    expect(errors('root "R" when "A" {\n  cites "C"\n  recommend "X"\n}\nroot "Next" when "B" { }\n')).toEqual(["SYNTAX_ERROR 2:3 Expected '}' after '{', but found 'cites'."]);
+    expect(errors('root "R" when "A" {\n  recommend "X"\n    cites "C"\n  step "S" when "B" { }\n}\nroot "Next" when "B" { }\n')).toEqual([
+      "SYNTAX_ERROR 3:5 Expected '}' after \"X\", but found 'cites'.",
+    ]);
+  });
+
+  it('still reads the next root after an unclosed node with a cites [NS]', () => {
+    const body = 'root "One" when "A"\n  cites "C"\n{\n  step "S" when "B" cites "D" {\n    recommend "X"\n}\nroot "Two" when {\n}\n';
+    expect(parse(body).diagnostics.map((d) => [d.rule, d.span.start.line - 2, d.message.slice(0, 24)])).toEqual([
+      ['Two', 7, 'This root begins inside '],
+      ['Two', 7, 'Expected a condition aft'],
+    ]);
+  });
+
+  it('takes each of rationale and cites once on a node, and none on a recommend line or inside the braces', () => {
+    expect(errors("root \"R\" when \"A\" rationale 'a'\n  rationale 'b'\n{ }\n")).toEqual(["REPEATED_CLAUSE 2:3 'rationale' is written twice for this root. The first is on line 3."]);
+    expect(parse("root \"R\" when \"A\" rationale 'a'\n  rationale 'b'\n{ }\n").diagnostics[0]!.related).toMatchObject({ start: { line: 3, column: 19 }, end: { line: 3, column: 32 } });
+    expect(errors('root "R" when "A" {\n  step "S" when "B" cites "C"\n    cites "D"\n  { }\n}\n')).toEqual(["REPEATED_CLAUSE 3:5 'cites' is written twice for this step. The first is on line 4."]);
+    expect(codes('root "R" when "A" { step "S" when "B" cites "C" cites "D" { } }\n')).toEqual(['REPEATED_CLAUSE']);
+    expect(codes('root "R" when "A" { choice "C" one of cites "C" cites "D" { option "P" when "B" { } option "Q" when "B" { } } }\n')).toEqual(['REPEATED_CLAUSE']);
+    expect(codes('group "G" cites "C" cites "D" { }\n')).toEqual(['REPEATED_CLAUSE']);
+    expect(errors("root \"R\" when \"A\" { recommend \"X\" rationale 'no' }\n")).toEqual(["SYNTAX_ERROR 1:35 Expected '}' after \"X\", but found 'rationale'."]);
+    expect(codes("root \"R\" when \"A\" { rationale 'inside' }\n")).toEqual(['SYNTAX_ERROR']);
+    expect(codes("root \"R\" rationale 'early' when \"A\" { }\n")).toEqual(['SYNTAX_ERROR']);
+    expect(codes("root \"R\" when \"A\" { choice \"C\" rationale 'early' one of { } }\n")).toEqual(['SYNTAX_ERROR']);
   });
 
   it('reads an empty root, and a root that applies whenever the plan does', () => {
