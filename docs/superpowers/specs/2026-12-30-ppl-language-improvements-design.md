@@ -1,12 +1,12 @@
 # PPL language and engine improvements
 
-Date: 2026-12-30. Status: **draft for the owner's review. Not approved. Nothing here is built.** No engine code, existing spec or plan card was changed, except that the clinical vocabulary draft was revised on this branch.
+Date: 2026-12-30. Status: **draft. The owner answered its six open decisions on 2026-12-30, yes to all (section 12). The design as a whole is not yet approved, and nothing here is built.** On this branch the clinical vocabulary draft was revised, and plan cards P1.4 to P1.8 and P3.1 were rewritten as a proposal. No engine code and no approved spec was changed.
 
 This turns each improvement recommended after the [design research](../records/pathway-language/foundation/design-research-2026-12-30.md) into rules that could be built. Numbers, dates and time after an event are in the revised [clinical vocabulary draft](2026-12-27-ppl-clinical-vocabulary-design.md) (VOCAB). Everything else is here.
 
 Other short names: **SPEC** = [text foundation](2026-12-24-ppl-text-cql-foundation-design.md). **SHAPE** = [care-plan shape](2026-12-30-ppl-care-plan-shape-design.md). **REVIEW** = [clinician review](2026-12-27-ppl-clinician-review-design.md). **TRIAL** = [the hand trial and checks](../records/pathway-language/foundation/language-improvements-trial-2026-12-30.md). **GBS**, **UTI** and **CHTN** are the care plans in `records/pathway-language/corpus/`, as in VOCAB.
 
-Labels: **Verified** (run or read on 2026-12-30), **Judgement** (a design call the owner can change), **Assumed** (the owner has not said yes in those words). All examples are synthetic. Nothing here is clinical advice and no clinical question is settled.
+Labels: **Verified** (run or read on 2026-12-30), **Judgement** (a design call the owner can change). All examples are synthetic. Nothing here is clinical advice and no clinical question is settled.
 
 ## 1. Summary
 
@@ -31,13 +31,7 @@ Three things came out of trying the design by hand on the group B strep plan (TR
 
 **Decided by the owner, and kept:** no JSON; unknown never becomes "no"; anything undecided blocks publication; when records disagree the provider is always asked and only the provider settles it; no clinical rule is built into the engine; the plan says how its own records are handled; the graph becomes flat rules.
 
-**Assumed, because the owner has not confirmed each one:**
-
-| # | Assumption | If the answer is no |
-|---|---|---|
-| A1 | The rule "no numbers, units or dates" is lifted now, in the three steps of VOCAB section 8 | VOCAB goes back to after phase 7. Sections 3, 4, 5 and 7 here still work, except the examples that use a limit |
-| A2 | `restate` is put off (section 7) | SHAPE keeps R-SHAPE-14 to 17. Nothing else here changes |
-| A3 | PPL may work out the time since an event, beside the one calculation already allowed | VOCAB 6.2 and R-SEQ-1 are removed |
+**Decided by the owner on 2026-12-30:** the six answers in section 12.
 
 **What would make this a failure**
 
@@ -111,7 +105,7 @@ A recommendation **stands** when the plan applies, its indication and requiremen
 
   An overridden recommendation that does not apply anyway stays `NotApplicable`.
 - **R-OVR-3** A recommendation that is itself overridden still overrides. If C overrides B and B overrides A, and all three stand, only C is proposed. The other reading, that a defeated B stops counting, would bring A back even though B's reason for setting it aside still holds.
-- **R-OVR-4** "Stands" leaves out the safety check. If B stands and is then withheld for an allergy, A does **not** come back. Nothing is offered, and the result says so: "A gives way to B; B is stopped by an allergy". *(Judgement. Falling back to a second choice is a different relation, "alternative if unsuitable", which must be written on purpose. It is left until medications exist.)*
+- **R-OVR-4** "Stands" leaves out the safety check. If B stands and is then withheld for an allergy, A does **not** come back. Nothing is offered, and the result says so: "A gives way to B; B is stopped by an allergy". *(Owner, 2026-12-30. Falling back to a second choice is a different relation, "alternative if unsuitable", which must be written on purpose. It is left until medications exist.)*
 - **R-OVR-5** A chain that leads back to itself is the error `OVERRIDE_LOOP`, listing the chain. If the overriding recommendation stands whenever the other does, the existing `RECOMMENDATION_NEVER_PROPOSED` fires. If the two never stand together, `CLAUSE_NO_EFFECT` does.
 - **R-OVR-6** Use an exclusion when a recommendation would be wrong whatever else is offered. Use `overrides` when it is wrong only because something else applies. The author does not have to copy the other recommendation's conditions, which for one reached by several routes could not even be named.
 - `requires` between recommendations is not added: a shared `define` already says it.
@@ -181,7 +175,7 @@ Proposals against SHAPE. That document was not edited.
 | `root`, `step`, `stop`, shared recommendations, `indicated by routes` | Keep as designed | The group B strep section became routes with no change to them, and gave the same results as the flat form (TRIAL) |
 | `choice … one of` | Keep | It is the only mode with behavior of its own |
 | `all of`, `any of` | Put off | They decide nothing that plain steps do not (SHAPE 5.1, point 2) |
-| `restate` (R-SHAPE-14 to 17) | Put off. **Assumed (A2)** | The largest cost in the design: versions of facts, one question across versions, and open question 2 about opposite answers. No line in the trial section needed it. Until then, two facts with two names. What a node inherits stays: every condition before it |
+| `restate` (R-SHAPE-14 to 17) | Put off (owner, 2026-12-30) | The largest cost in the design: versions of facts, one question across versions, and open question 2 about opposite answers. No line in the trial section needed it. Until then, two facts with two names. What a node inherits stays: every condition before it |
 | `sequence` | Replace with R-SEQ-1 | Once events exist it needs no rule of its own for sets of records |
 | Plan events, `again when` | Keep for stage 2 | "Due again" can then be a limit on an event: `"Last offered".elapsed >= 4 weeks` |
 | `overrides`, `direction`, `known` | Add; they work the same in flat rules and routes | Sections 3 to 5 |
@@ -251,22 +245,22 @@ Proposals only.
 | SPEC R-FIX-2 method | R-CHK-1. The sentence about filling in unknowns gets its exception |
 | SPEC R-FIX-4 | New kinds `values-differ`, `dates-differ`, `only-one` |
 | SPEC R-FIX-5, R-FIX-6 | R-CHK-2 |
-| SPEC 6.5 | New codes: `OPPOSITE_ADVICE`, `OVERRIDE_LOOP`, `STRENGTH_NOT_IN_SOURCE`, `SOURCE_LINE_NOT_USED`, `LIMIT_ENDS_A_RECOMMENDATION` |
+| SPEC 6.5 | New codes: `NOT_AVAILABLE_YET`, `LIMIT_NOT_ALONE`, `OPPOSITE_ADVICE`, `OVERRIDE_LOOP`, `STRENGTH_NOT_IN_SOURCE`, `SOURCE_LINE_NOT_USED`, `LIMIT_ENDS_A_RECOMMENDATION` |
 
 | Card | Change |
 |---|---|
 | P1.1 to P1.3 | None. They can go on now |
-| P1.4 to P1.8 (on hold) | Rewrite once, for the smaller shape and the statements above, instead of twice |
+| P1.4 to P1.8 (on hold) | Rewritten once on this branch, for the smaller shape and the statements above, with new cards P1.8a and P1.8b |
 | P0.11, P2.3 | None. They become more important, and should finish before the graph is built |
 | P3.1 | Every record gets an `observed` date. Quantity and date field types |
 | P6.5, P6.6 | Questions about readings and dates |
 | P6.7a | `use latest` is one way a plan handles its own records. The card should reuse it, or say why not |
 | P6.9, P6.12 | R-CHK-2 and R-CHK-1 |
-| New, in phase 2 | Lowering of routes and overrides |
+| New: P2.7a | Lowering of routes and overrides. Card written on this branch |
 | New, in phase 6 or after | `known`; `only one`; readings and events; then medications |
 | P0.10 | None. It tests the flat language, and its sections were not used here |
 
-**Suggested order:** the owner's answers to section 12; approve the smaller shape; rewrite P1.4 to P1.8 and P3.1 once; prove `or`, `not` and "what matters" in the engine; overrides and routes; `known`; readings and events; medications.
+**Suggested order:** approve the designs; build the parser cards; prove `or`, `not` and "what matters" in the engine; overrides and routes; `known`; readings and events; medications.
 
 ## 11. Tests
 
@@ -287,14 +281,20 @@ For each, also undo the rule and confirm the test fails.
 | I11 | The group B strep section, flat and as routes, gives the results in TRIAL | Section 7 |
 | I12 | A deleted rule leaves its source line reported | R-VIEW-2 |
 
-## 12. Decisions needed
+## 12. Decisions
 
-**From the owner**
+**Answered by the owner on 2026-12-30: "yes to all".** As asked, in order:
 
-1. **Confirm the three assumptions** (section 2: A1, A2, A3). I recommend yes to all three.
-2. **Is a later measurement a disagreement with an earlier one?** The design says no, if the plan writes `use latest`: a blood pressure on Monday and another on Friday are two facts. Two different values at the same time are a disagreement and go to the provider. This is my reading of your decision of 2026-12-29, and I recommend it.
-3. **When the preferred recommendation is stopped by an allergy, should the one it overrides come back by itself?** The design says no (R-OVR-4): the plan must name an alternative on purpose. I recommend no.
-4. **May a plan act on a missing fact while the question is still open?** The design says yes, if the plan says so (R-KNOWN-6), because the source does exactly that in labor. I recommend yes.
+| # | Decision | Where |
+|---|---|---|
+| 1 | Numbers, units and dates are allowed now, instead of after phase 7 | VOCAB section 8 |
+| 2 | `restate` is put off. For now, two separately named facts | Section 7 |
+| 3 | PPL may work out the time since an event | VOCAB 6.2, R-SEQ-1 |
+| 4 | Where the plan says "use the latest", measurements from different days are separate facts, not a disagreement. Different values at the same time still go to the provider | VOCAB R-READ-4 |
+| 5 | If a preferred treatment is stopped by an allergy, the one it replaced stays off unless the plan names it as the alternative | R-OVR-4 |
+| 6 | A plan may act on a missing fact, if it says how, while the question to the provider stays open | R-KNOWN-6 |
+
+**Still needed from the owner:** approval of this design, of VOCAB, and of SHAPE as cut down in section 7. That approval ends the hold on cards P1.4 to P1.8.
 
 **From a clinician, not settled here:** the questions the trial raised (TRIAL section 4), a strength scale if one is wanted, and VOCAB section 12.
 

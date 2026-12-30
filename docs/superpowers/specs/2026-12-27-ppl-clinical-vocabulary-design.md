@@ -1,6 +1,6 @@
 # PPL clinical vocabulary: medications, gestational age, time and allergy checks
 
-Date: 2026-12-27. **Revised 2026-12-30** on branch `docs/ppl-language-improvements`; section 16 lists every change. Status: **draft. Not approved. Nothing here is built.** It extends the text foundation ([`2026-12-24-ppl-text-cql-foundation-design.md`](2026-12-24-ppl-text-cql-foundation-design.md), called SPEC below). The first version placed this work after the foundation's phase 7. This version proposes to bring it forward (section 8), **which assumes the owner's agreement and has not been confirmed in those words**. Its companion is [`2026-12-30-ppl-language-improvements-design.md`](2026-12-30-ppl-language-improvements-design.md), called IMPROVE below. It closes gaps G03, G04, G05 and G07 of the [gap analysis](../records/pathway-language/gap-analysis/README.md) (GAPS).
+Date: 2026-12-27. **Revised 2026-12-30** on branch `docs/ppl-language-improvements`; section 16 lists every change. Status: **draft. Not approved. Nothing here is built.** It extends the text foundation ([`2026-12-24-ppl-text-cql-foundation-design.md`](2026-12-24-ppl-text-cql-foundation-design.md), called SPEC below). The first version placed this work after the foundation's phase 7. This version brings it forward (section 8), which the owner agreed to on 2026-12-30. Its companion is [`2026-12-30-ppl-language-improvements-design.md`](2026-12-30-ppl-language-improvements-design.md), called IMPROVE below. It closes gaps G03, G04, G05 and G07 of the [gap analysis](../records/pathway-language/gap-analysis/README.md) (GAPS).
 
 Labels: **Verified** (run on 2026-12-27, or on 2026-12-30 where it says so, or read in the cited file), **Reported** (stated elsewhere, not confirmed here), **Judgement** (a design call the owner can change). CQL results marked Verified were run with the compiler `@cqframework/cql` 5.9.0 and the engine `cql-execution` 3.3.2, with the run date set to 2026-12-27. Section 13 lists what could not be checked.
 
@@ -27,7 +27,7 @@ These are the owner's answers, relayed by the coordinator. Everything else in th
 | Q2 | Is the allergy check automatic? | Yes, automatic and compulsory. A program with a medication and no allergy policy does not compile |
 | Q3 | What if the allergy check cannot run? | By default the medication is withheld as unresolved |
 | Q4 | Must every rule state a maximum record age? | **No.** The limit is optional, the default is no limit, and the record's date is always shown. (The author had recommended a required clause) |
-| Q5 | May PPL calculate? | One calculation only: gestational age advanced by whole days to the run date. No other arithmetic. **Section 6.2 widens this by one more: the time since an event. Assumed, not confirmed** |
+| Q5 | May PPL calculate? | One calculation only: gestational age advanced by whole days to the run date. No other arithmetic. **Widened by the owner on 2026-12-30 by one more: the time since an event (6.2)** |
 
 Decided by the owner on 2026-12-29 (SPEC R-FIX-4), and applied here in this revision: PPL never picks a winner between records that disagree; the provider is always asked to settle it, whether or not it matters to a recommendation; and how a care plan handles its own records is written in the care plan, at the item it concerns.
 
@@ -106,7 +106,7 @@ define "First trimester": "Gestational age".quantity < 14 weeks
 | Records exist but none is admitted, or all are older than `current within` | Unknown(Inadmissible) |
 | Incomplete coverage, a failed source or a rejected item | Unknown(InsufficientEvidence), a gap, as today |
 
-  PPL never prefers a record for being newer by a rule of its own (SPEC R-FIX-4). `use latest` is different: the care plan says it, at this item, which is where the owner put that choice on 2026-12-29 (SPEC R-FIX-4, point g). *(Judgement: that a later blood pressure does not "disagree" with an earlier one is my reading of that decision. The owner should confirm it.)* If an older record is the one the plan uses because the newer is unreadable, the reading is unknown; it never falls back to the older value.
+  PPL never prefers a record for being newer by a rule of its own (SPEC R-FIX-4). `use latest` is different: the care plan says it, at this item, which is where the owner put that choice on 2026-12-29 (SPEC R-FIX-4, point g). The owner confirmed on 2026-12-30 that measurements from different times are then separate facts, and that different values at the same time still go to the provider. If an older record is the one the plan uses because the newer is unreadable, the reading is unknown; it never falls back to the older value.
 - **R-READ-5** Every supplied record appears exactly once as used, contributed to unknown, or set aside, as R-FIX-3 requires for evidence. New set-aside reason: "too old".
 - **R-READ-6** A comparison with an unknown reading is unknown and carries the reading's causes. CQL gives null for the same input (Verified: `(null as Quantity) >= 38 weeks` is null), so the truth value agrees and PPL adds the reasons.
 - **R-READ-7** `ask` on a reading asks for a quantity in the reading's unit. `settles` works as in R-FIX-1. Whether it may list `invalid` is the owner's open decision.
@@ -124,7 +124,7 @@ define "First trimester": "Gestational age".quantity < 14 weeks
 ### 5.4 Limits
 
 - **R-LIM-1** The operators are `<`, `<=`, `>`, `>=` and `in Interval[…]`. The left side is a reading's `.quantity` or an event's `.elapsed`; the right side is a quantity literal or an interval of two. Nothing else compares quantities: no `=`, no `between`, no comparison of two readings.
-- **R-LIM-2** A `define` that contains a limit contains exactly one comparison and nothing else. It is called a **limit define**. Other conditions combine limit defines by name. So every limit has a name a person chose. *(Judgement, from the owner's "every limit in a named define".)*
+- **R-LIM-2** A `define` that contains a limit contains exactly one comparison and nothing else. It is called a **limit define**. Anything else is the error `LIMIT_NOT_ALONE`. Other conditions combine limit defines by name. So every limit has a name a person chose. *(Judgement, from the owner's "every limit in a named define".)*
 - **R-LIM-3** The literal's unit must convert exactly to the reading's unit, and its value to a whole number of steps. Otherwise the compiler reports `UNIT_MISMATCH`. So CQL's "unknown without an error" for mixed units (SPEC 6.3; Verified: `5 'mg' > 3 'cm'` is null) cannot be reached from a literal. A record with the wrong unit is Unknown(Invalid) under R-READ-4. This settles the first open point in SPEC 6.3.
 - **R-LIM-4** These compile in CQL and are errors in PPL, because CQL's result would mislead (all Verified):
   - a bare number against a quantity: `266 >= 38 weeks` compiles and gives null;
@@ -296,9 +296,9 @@ Fosfomycin (UTI:181) is `dose 3 'g'`, `frequency once`, `duration none`.
 
 This document edits neither SPEC nor the plan. Each row is a **proposal** for the owner.
 
-**When (changed 2026-12-30).** The first version put all of this after phase 7. The proposal now is to lift "No medications, doses, numbers, units or dates" in three steps, because a plan with no numbers cannot say most of what a care plan says: of 63 plan lines tried in the design research, 22 needed time or a quantity, and 19 of those could not be written.
+**When (changed 2026-12-30).** The first version put all of this after phase 7. The owner agreed on 2026-12-30 to lift "No medications, doses, numbers, units or dates" in three steps, because a plan with no numbers cannot say most of what a care plan says: of 63 plan lines tried in the design research, 22 needed time or a quantity, and 19 of those could not be written.
 
-1. **Now, in the cards not yet built.** P3.1 gives every record an `observed` date, a date-valued field and a quantity field. Otherwise the record types are built once without them and again with them.
+1. **Now, in the cards not yet built.** P3.1 gives every record an `observed` date, and defines the date and quantity types that a later record model can use. Otherwise the record types are built once without them and again with them.
 2. **With the parser (P1.4 to P1.8, on hold today).** `reading`, `event`, limits and `current within`. They stay refused with "not available yet" until the engine part exists.
 3. **After phase 6.** The engine part of readings and events, then medications and the allergy check.
 
@@ -507,9 +507,9 @@ For each, also undo the change and confirm the test fails.
 
 | Change | Where | Why |
 |---|---|---|
-| Scheduled in three steps instead of after phase 7 | Section 8 | Assumed yes from the owner; not confirmed in those words |
-| `event` and `.elapsed`, in days and hours | 6.2 | "1-2 weeks after treatment" could not be written. Widens Q5; assumed |
-| `use agreed`, `latest` or `first`, required | R-READ-4, R-EVT-4 | Blood pressure and repeated treatment need it. Author-written, never an engine rule |
+| Scheduled in three steps instead of after phase 7 | Section 8 | Owner, 2026-12-30 |
+| `event` and `.elapsed`, in days and hours | 6.2 | "1-2 weeks after treatment" could not be written. Widens Q5; owner, 2026-12-30 |
+| `use agreed`, `latest` or `first`, required | R-READ-4, R-EVT-4 | Blood pressure and repeated treatment need it. Author-written, never an engine rule. Owner, 2026-12-30 |
 | Differing readings and dates are always put to the provider | R-READ-9, R-EVT-4 | Owner, 2026-12-29 |
 | `advances daily` needs `while` | R-ADV-0 | Closes the open risk after delivery |
 | Two numbers of one measurement | R-READ-8 | Blood pressure |
