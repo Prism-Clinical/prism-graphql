@@ -1,0 +1,658 @@
+[
+ {
+  "patient": "P01",
+  "findings": {
+   "f.nitro-t1-t2": {
+    "rewrite": "F",
+    "orOfEngineResults": "F"
+   },
+   "f.avoid-nitro": {
+    "rewrite": "F",
+    "orOfEngineResults": "F"
+   }
+  },
+  "drugsOriginalToday": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "UNDECIDED",
+   "tmpsmx": "UNDECIDED"
+  },
+  "drugsRewriteToday": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "UNDECIDED",
+   "tmpsmx": "UNDECIDED"
+  },
+  "drugsOriginalTabled": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "NO",
+   "tmpsmx": "NO"
+  },
+  "drugsRewriteTabled": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "NO",
+   "tmpsmx": "NO"
+  }
+ },
+ {
+  "patient": "P02",
+  "findings": {
+   "f.nitro-t1-t2": {
+    "rewrite": "T",
+    "orOfEngineResults": "T"
+   },
+   "f.avoid-nitro": {
+    "rewrite": "F",
+    "orOfEngineResults": "F"
+   }
+  },
+  "drugsOriginalToday": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "OFFER",
+   "tmpsmx": "OFFER"
+  },
+  "drugsRewriteToday": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "OFFER",
+   "tmpsmx": "OFFER"
+  },
+  "drugsOriginalTabled": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "OFFER",
+   "tmpsmx": "OFFER"
+  },
+  "drugsRewriteTabled": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "OFFER",
+   "tmpsmx": "OFFER"
+  }
+ },
+ {
+  "patient": "P03",
+  "findings": {
+   "f.nitro-t1-t2": {
+    "rewrite": "F",
+    "orOfEngineResults": "F"
+   },
+   "f.avoid-nitro": {
+    "rewrite": "F",
+    "orOfEngineResults": "F"
+   }
+  },
+  "drugsOriginalToday": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "UNDECIDED",
+   "tmpsmx": "UNDECIDED"
+  },
+  "drugsRewriteToday": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "UNDECIDED",
+   "tmpsmx": "UNDECIDED"
+  },
+  "drugsOriginalTabled": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "UNDECIDED",
+   "tmpsmx": "UNDECIDED"
+  },
+  "drugsRewriteTabled": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "UNDECIDED",
+   "tmpsmx": "UNDECIDED"
+  }
+ },
+ {
+  "patient": "P04",
+  "findings": {
+   "f.nitro-t1-t2": {
+    "rewrite": "T",
+    "orOfEngineResults": "T"
+   },
+   "f.avoid-nitro": {
+    "rewrite": "F",
+    "orOfEngineResults": "F"
+   }
+  },
+  "drugsOriginalToday": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "OFFER",
+   "tmpsmx": "UNDECIDED"
+  },
+  "drugsRewriteToday": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "OFFER",
+   "tmpsmx": "UNDECIDED"
+  },
+  "drugsOriginalTabled": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "OFFER",
+   "tmpsmx": "UNDECIDED"
+  },
+  "drugsRewriteTabled": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "OFFER",
+   "tmpsmx": "UNDECIDED"
+  }
+ },
+ {
+  "patient": "P05",
+  "findings": {
+   "f.nitro-t1-t2": {
+    "rewrite": "F",
+    "orOfEngineResults": "F"
+   },
+   "f.avoid-nitro": {
+    "rewrite": "F",
+    "orOfEngineResults": "F"
+   }
+  },
+  "drugsOriginalToday": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "UNDECIDED",
+   "tmpsmx": "UNDECIDED"
+  },
+  "drugsRewriteToday": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "UNDECIDED",
+   "tmpsmx": "UNDECIDED"
+  },
+  "drugsOriginalTabled": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "UNDECIDED",
+   "tmpsmx": "UNDECIDED"
+  },
+  "drugsRewriteTabled": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "UNDECIDED",
+   "tmpsmx": "UNDECIDED"
+  }
+ },
+ {
+  "patient": "P06",
+  "findings": {
+   "f.nitro-t1-t2": {
+    "rewrite": "F",
+    "orOfEngineResults": "F"
+   },
+   "f.avoid-nitro": {
+    "rewrite": "F",
+    "orOfEngineResults": "F"
+   }
+  },
+  "drugsOriginalToday": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "UNDECIDED",
+   "tmpsmx": "UNDECIDED"
+  },
+  "drugsRewriteToday": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "UNDECIDED",
+   "tmpsmx": "UNDECIDED"
+  },
+  "drugsOriginalTabled": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "UNDECIDED",
+   "tmpsmx": "UNDECIDED"
+  },
+  "drugsRewriteTabled": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "UNDECIDED",
+   "tmpsmx": "UNDECIDED"
+  }
+ },
+ {
+  "patient": "P07",
+  "findings": {
+   "f.nitro-t1-t2": {
+    "rewrite": "F",
+    "orOfEngineResults": "F"
+   },
+   "f.avoid-nitro": {
+    "rewrite": "T",
+    "orOfEngineResults": "T"
+   }
+  },
+  "drugsOriginalToday": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "NO",
+   "tmpsmx": "NO"
+  },
+  "drugsRewriteToday": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "NO",
+   "tmpsmx": "NO"
+  },
+  "drugsOriginalTabled": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "NO",
+   "tmpsmx": "NO"
+  },
+  "drugsRewriteTabled": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "NO",
+   "tmpsmx": "NO"
+  }
+ },
+ {
+  "patient": "P08",
+  "findings": {
+   "f.nitro-t1-t2": {
+    "rewrite": "F",
+    "orOfEngineResults": "F"
+   },
+   "f.avoid-nitro": {
+    "rewrite": "T",
+    "orOfEngineResults": "T"
+   }
+  },
+  "drugsOriginalToday": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "NO",
+   "tmpsmx": "NO"
+  },
+  "drugsRewriteToday": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "NO",
+   "tmpsmx": "NO"
+  },
+  "drugsOriginalTabled": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "NO",
+   "tmpsmx": "NO"
+  },
+  "drugsRewriteTabled": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "NO",
+   "tmpsmx": "NO"
+  }
+ },
+ {
+  "patient": "P09",
+  "findings": {
+   "f.nitro-t1-t2": {
+    "rewrite": "F",
+    "orOfEngineResults": "F"
+   },
+   "f.avoid-nitro": {
+    "rewrite": "T",
+    "orOfEngineResults": "T"
+   }
+  },
+  "drugsOriginalToday": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "NO",
+   "tmpsmx": "OFFER"
+  },
+  "drugsRewriteToday": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "NO",
+   "tmpsmx": "OFFER"
+  },
+  "drugsOriginalTabled": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "NO",
+   "tmpsmx": "OFFER"
+  },
+  "drugsRewriteTabled": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "NO",
+   "tmpsmx": "OFFER"
+  }
+ },
+ {
+  "patient": "P10",
+  "findings": {
+   "f.nitro-t1-t2": {
+    "rewrite": "open",
+    "orOfEngineResults": "open"
+   },
+   "f.avoid-nitro": {
+    "rewrite": "open",
+    "orOfEngineResults": "open"
+   }
+  },
+  "drugsOriginalToday": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "UNDECIDED",
+   "tmpsmx": "OFFER"
+  },
+  "drugsRewriteToday": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "UNDECIDED",
+   "tmpsmx": "OFFER"
+  },
+  "drugsOriginalTabled": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "UNDECIDED",
+   "tmpsmx": "OFFER"
+  },
+  "drugsRewriteTabled": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "UNDECIDED",
+   "tmpsmx": "OFFER"
+  }
+ },
+ {
+  "patient": "P11",
+  "findings": {
+   "f.nitro-t1-t2": {
+    "rewrite": "open",
+    "orOfEngineResults": "open"
+   },
+   "f.avoid-nitro": {
+    "rewrite": "open",
+    "orOfEngineResults": "open"
+   }
+  },
+  "drugsOriginalToday": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "UNDECIDED",
+   "tmpsmx": "OFFER"
+  },
+  "drugsRewriteToday": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "UNDECIDED",
+   "tmpsmx": "OFFER"
+  },
+  "drugsOriginalTabled": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "UNDECIDED",
+   "tmpsmx": "OFFER"
+  },
+  "drugsRewriteTabled": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "UNDECIDED",
+   "tmpsmx": "OFFER"
+  }
+ },
+ {
+  "patient": "P12",
+  "findings": {
+   "f.nitro-t1-t2": {
+    "rewrite": "F",
+    "orOfEngineResults": "F"
+   },
+   "f.avoid-nitro": {
+    "rewrite": "open",
+    "orOfEngineResults": "open"
+   }
+  },
+  "drugsOriginalToday": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "UNDECIDED",
+   "tmpsmx": "UNDECIDED"
+  },
+  "drugsRewriteToday": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "UNDECIDED",
+   "tmpsmx": "UNDECIDED"
+  },
+  "drugsOriginalTabled": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "UNDECIDED",
+   "tmpsmx": "UNDECIDED"
+  },
+  "drugsRewriteTabled": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "UNDECIDED",
+   "tmpsmx": "UNDECIDED"
+  }
+ },
+ {
+  "patient": "P13",
+  "findings": {
+   "f.nitro-t1-t2": {
+    "rewrite": "F",
+    "orOfEngineResults": "F"
+   },
+   "f.avoid-nitro": {
+    "rewrite": "F",
+    "orOfEngineResults": "F"
+   }
+  },
+  "drugsOriginalToday": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "OFFER",
+   "nitro": "UNDECIDED",
+   "tmpsmx": "UNDECIDED"
+  },
+  "drugsRewriteToday": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "OFFER",
+   "nitro": "UNDECIDED",
+   "tmpsmx": "UNDECIDED"
+  },
+  "drugsOriginalTabled": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "OFFER",
+   "nitro": "UNDECIDED",
+   "tmpsmx": "UNDECIDED"
+  },
+  "drugsRewriteTabled": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "OFFER",
+   "nitro": "UNDECIDED",
+   "tmpsmx": "UNDECIDED"
+  }
+ },
+ {
+  "patient": "P14",
+  "findings": {
+   "f.nitro-t1-t2": {
+    "rewrite": "F",
+    "orOfEngineResults": "F"
+   },
+   "f.avoid-nitro": {
+    "rewrite": "F",
+    "orOfEngineResults": "F"
+   }
+  },
+  "drugsOriginalToday": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "NO",
+   "nitro": "UNDECIDED",
+   "tmpsmx": "UNDECIDED"
+  },
+  "drugsRewriteToday": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "NO",
+   "nitro": "UNDECIDED",
+   "tmpsmx": "UNDECIDED"
+  },
+  "drugsOriginalTabled": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "NO",
+   "nitro": "UNDECIDED",
+   "tmpsmx": "UNDECIDED"
+  },
+  "drugsRewriteTabled": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "NO",
+   "nitro": "UNDECIDED",
+   "tmpsmx": "UNDECIDED"
+  }
+ },
+ {
+  "patient": "P15",
+  "findings": {
+   "f.nitro-t1-t2": {
+    "rewrite": "F",
+    "orOfEngineResults": "F"
+   },
+   "f.avoid-nitro": {
+    "rewrite": "open",
+    "orOfEngineResults": "open"
+   }
+  },
+  "drugsOriginalToday": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "UNDECIDED",
+   "tmpsmx": "UNDECIDED"
+  },
+  "drugsRewriteToday": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "UNDECIDED",
+   "tmpsmx": "UNDECIDED"
+  },
+  "drugsOriginalTabled": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "UNDECIDED",
+   "tmpsmx": "UNDECIDED"
+  },
+  "drugsRewriteTabled": {
+   "cephalexin": "OFFER",
+   "amoxclav": "OFFER",
+   "fosfomycin": "UNDECIDED",
+   "nitro": "UNDECIDED",
+   "tmpsmx": "UNDECIDED"
+  }
+ },
+ {
+  "patient": "P16",
+  "findings": {
+   "f.nitro-t1-t2": {
+    "rewrite": "F",
+    "orOfEngineResults": "F"
+   },
+   "f.avoid-nitro": {
+    "rewrite": "F",
+    "orOfEngineResults": "F"
+   }
+  },
+  "drugsOriginalToday": {
+   "cephalexin": "NO",
+   "amoxclav": "NO",
+   "fosfomycin": "NO",
+   "nitro": "UNDECIDED",
+   "tmpsmx": "UNDECIDED"
+  },
+  "drugsRewriteToday": {
+   "cephalexin": "NO",
+   "amoxclav": "NO",
+   "fosfomycin": "NO",
+   "nitro": "UNDECIDED",
+   "tmpsmx": "UNDECIDED"
+  },
+  "drugsOriginalTabled": {
+   "cephalexin": "NO",
+   "amoxclav": "NO",
+   "fosfomycin": "NO",
+   "nitro": "NO",
+   "tmpsmx": "NO"
+  },
+  "drugsRewriteTabled": {
+   "cephalexin": "NO",
+   "amoxclav": "NO",
+   "fosfomycin": "NO",
+   "nitro": "NO",
+   "tmpsmx": "NO"
+  }
+ }
+]

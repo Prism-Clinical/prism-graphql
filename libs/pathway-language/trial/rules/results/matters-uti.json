@@ -1,0 +1,4091 @@
+[
+ {
+  "program": "uti.ppl",
+  "patient": "P01",
+  "finding": "f.ceph",
+  "engine": "True",
+  "underTable": "True",
+  "result": "T",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P01",
+  "finding": "f.amox",
+  "engine": "True",
+  "underTable": "True",
+  "result": "T",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P01",
+  "finding": "f.fosfo",
+  "engine": "Unknown(Missing)",
+  "underTable": "Unknown(Missing)",
+  "result": "open",
+  "open": [
+   "q.fosfo"
+  ],
+  "matters": [
+   "q.fosfo"
+  ],
+  "needed": [
+   "q.fosfo"
+  ],
+  "neededOthersOpen": [
+   "q.fosfo"
+  ],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P01",
+  "finding": "f.nitro-t1",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P01",
+  "finding": "f.nitro-t2",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P01",
+  "finding": "f.nitro-t2-alt",
+  "engine": "Marker",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.H-NITRO-T2"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P01",
+  "finding": "f.nitro-t3",
+  "engine": "Marker",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.H-NITRO-T3"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P01",
+  "finding": "f.avoid-nitro-term",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P01",
+  "finding": "f.avoid-nitro-g6pd",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P01",
+  "finding": "f.tmp-t1",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P01",
+  "finding": "f.tmp-t2",
+  "engine": "Marker",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.H-TMP-T2"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P01",
+  "finding": "f.tmp-t3",
+  "engine": "Marker",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.H-TMP-T3"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P01",
+  "finding": "f.avoid-tmp-term",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P02",
+  "finding": "f.ceph",
+  "engine": "True",
+  "underTable": "True",
+  "result": "T",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P02",
+  "finding": "f.amox",
+  "engine": "True",
+  "underTable": "True",
+  "result": "T",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P02",
+  "finding": "f.fosfo",
+  "engine": "Unknown(Missing)",
+  "underTable": "Unknown(Missing)",
+  "result": "open",
+  "open": [
+   "q.fosfo"
+  ],
+  "matters": [
+   "q.fosfo"
+  ],
+  "needed": [
+   "q.fosfo"
+  ],
+  "neededOthersOpen": [
+   "q.fosfo"
+  ],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P02",
+  "finding": "f.nitro-t1",
+  "engine": "True",
+  "underTable": "True",
+  "result": "T",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P02",
+  "finding": "f.nitro-t2",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P02",
+  "finding": "f.nitro-t2-alt",
+  "engine": "Marker",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.H-NITRO-T2"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P02",
+  "finding": "f.nitro-t3",
+  "engine": "Marker",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.H-NITRO-T3"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P02",
+  "finding": "f.avoid-nitro-term",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P02",
+  "finding": "f.avoid-nitro-g6pd",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P02",
+  "finding": "f.tmp-t1",
+  "engine": "True",
+  "underTable": "True",
+  "result": "T",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P02",
+  "finding": "f.tmp-t2",
+  "engine": "Marker",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.H-TMP-T2"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P02",
+  "finding": "f.tmp-t3",
+  "engine": "Marker",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.H-TMP-T3"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P02",
+  "finding": "f.avoid-tmp-term",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P03",
+  "finding": "f.ceph",
+  "engine": "True",
+  "underTable": "True",
+  "result": "T",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P03",
+  "finding": "f.amox",
+  "engine": "True",
+  "underTable": "True",
+  "result": "T",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P03",
+  "finding": "f.fosfo",
+  "engine": "Unknown(Missing)",
+  "underTable": "Unknown(Missing)",
+  "result": "open",
+  "open": [
+   "q.fosfo"
+  ],
+  "matters": [
+   "q.fosfo"
+  ],
+  "needed": [
+   "q.fosfo"
+  ],
+  "neededOthersOpen": [
+   "q.fosfo"
+  ],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P03",
+  "finding": "f.nitro-t1",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P03",
+  "finding": "f.nitro-t2",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P03",
+  "finding": "f.nitro-t2-alt",
+  "engine": "Marker",
+  "underTable": "Marker",
+  "result": "open",
+  "open": [
+   "q.H-NITRO-T2"
+  ],
+  "matters": [
+   "q.H-NITRO-T2"
+  ],
+  "needed": [
+   "q.H-NITRO-T2"
+  ],
+  "neededOthersOpen": [
+   "q.H-NITRO-T2"
+  ],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P03",
+  "finding": "f.nitro-t3",
+  "engine": "Marker",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.H-NITRO-T3"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P03",
+  "finding": "f.avoid-nitro-term",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P03",
+  "finding": "f.avoid-nitro-g6pd",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P03",
+  "finding": "f.tmp-t1",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P03",
+  "finding": "f.tmp-t2",
+  "engine": "Marker",
+  "underTable": "Marker",
+  "result": "open",
+  "open": [
+   "q.H-TMP-T2"
+  ],
+  "matters": [
+   "q.H-TMP-T2"
+  ],
+  "needed": [
+   "q.H-TMP-T2"
+  ],
+  "neededOthersOpen": [
+   "q.H-TMP-T2"
+  ],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P03",
+  "finding": "f.tmp-t3",
+  "engine": "Marker",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.H-TMP-T3"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P03",
+  "finding": "f.avoid-tmp-term",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P04",
+  "finding": "f.ceph",
+  "engine": "True",
+  "underTable": "True",
+  "result": "T",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P04",
+  "finding": "f.amox",
+  "engine": "True",
+  "underTable": "True",
+  "result": "T",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P04",
+  "finding": "f.fosfo",
+  "engine": "Unknown(Missing)",
+  "underTable": "Unknown(Missing)",
+  "result": "open",
+  "open": [
+   "q.fosfo"
+  ],
+  "matters": [
+   "q.fosfo"
+  ],
+  "needed": [
+   "q.fosfo"
+  ],
+  "neededOthersOpen": [
+   "q.fosfo"
+  ],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P04",
+  "finding": "f.nitro-t1",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P04",
+  "finding": "f.nitro-t2",
+  "engine": "True",
+  "underTable": "True",
+  "result": "T",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P04",
+  "finding": "f.nitro-t2-alt",
+  "engine": "Marker",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.H-NITRO-T2"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P04",
+  "finding": "f.nitro-t3",
+  "engine": "Marker",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.H-NITRO-T3"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P04",
+  "finding": "f.avoid-nitro-term",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P04",
+  "finding": "f.avoid-nitro-g6pd",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P04",
+  "finding": "f.tmp-t1",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P04",
+  "finding": "f.tmp-t2",
+  "engine": "Marker",
+  "underTable": "Marker",
+  "result": "open",
+  "open": [
+   "q.H-TMP-T2"
+  ],
+  "matters": [
+   "q.H-TMP-T2"
+  ],
+  "needed": [
+   "q.H-TMP-T2"
+  ],
+  "neededOthersOpen": [
+   "q.H-TMP-T2"
+  ],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P04",
+  "finding": "f.tmp-t3",
+  "engine": "Marker",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.H-TMP-T3"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P04",
+  "finding": "f.avoid-tmp-term",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P05",
+  "finding": "f.ceph",
+  "engine": "True",
+  "underTable": "True",
+  "result": "T",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P05",
+  "finding": "f.amox",
+  "engine": "True",
+  "underTable": "True",
+  "result": "T",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P05",
+  "finding": "f.fosfo",
+  "engine": "Unknown(Missing)",
+  "underTable": "Unknown(Missing)",
+  "result": "open",
+  "open": [
+   "q.fosfo"
+  ],
+  "matters": [
+   "q.fosfo"
+  ],
+  "needed": [
+   "q.fosfo"
+  ],
+  "neededOthersOpen": [
+   "q.fosfo"
+  ],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P05",
+  "finding": "f.nitro-t1",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P05",
+  "finding": "f.nitro-t2",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P05",
+  "finding": "f.nitro-t2-alt",
+  "engine": "Marker",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.H-NITRO-T2"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P05",
+  "finding": "f.nitro-t3",
+  "engine": "Marker",
+  "underTable": "Marker",
+  "result": "open",
+  "open": [
+   "q.H-NITRO-T3"
+  ],
+  "matters": [
+   "q.H-NITRO-T3"
+  ],
+  "needed": [
+   "q.H-NITRO-T3"
+  ],
+  "neededOthersOpen": [
+   "q.H-NITRO-T3"
+  ],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P05",
+  "finding": "f.avoid-nitro-term",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P05",
+  "finding": "f.avoid-nitro-g6pd",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P05",
+  "finding": "f.tmp-t1",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P05",
+  "finding": "f.tmp-t2",
+  "engine": "Marker",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.H-TMP-T2"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P05",
+  "finding": "f.tmp-t3",
+  "engine": "Marker",
+  "underTable": "Marker",
+  "result": "open",
+  "open": [
+   "q.H-TMP-T3"
+  ],
+  "matters": [
+   "q.H-TMP-T3"
+  ],
+  "needed": [
+   "q.H-TMP-T3"
+  ],
+  "neededOthersOpen": [
+   "q.H-TMP-T3"
+  ],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P05",
+  "finding": "f.avoid-tmp-term",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P06",
+  "finding": "f.ceph",
+  "engine": "True",
+  "underTable": "True",
+  "result": "T",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P06",
+  "finding": "f.amox",
+  "engine": "True",
+  "underTable": "True",
+  "result": "T",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P06",
+  "finding": "f.fosfo",
+  "engine": "Unknown(Missing)",
+  "underTable": "Unknown(Missing)",
+  "result": "open",
+  "open": [
+   "q.fosfo"
+  ],
+  "matters": [
+   "q.fosfo"
+  ],
+  "needed": [
+   "q.fosfo"
+  ],
+  "neededOthersOpen": [
+   "q.fosfo"
+  ],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P06",
+  "finding": "f.nitro-t1",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P06",
+  "finding": "f.nitro-t2",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P06",
+  "finding": "f.nitro-t2-alt",
+  "engine": "Marker",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.H-NITRO-T2"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P06",
+  "finding": "f.nitro-t3",
+  "engine": "Marker",
+  "underTable": "Marker",
+  "result": "open",
+  "open": [
+   "q.H-NITRO-T3"
+  ],
+  "matters": [
+   "q.H-NITRO-T3"
+  ],
+  "needed": [
+   "q.H-NITRO-T3"
+  ],
+  "neededOthersOpen": [
+   "q.H-NITRO-T3"
+  ],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P06",
+  "finding": "f.avoid-nitro-term",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P06",
+  "finding": "f.avoid-nitro-g6pd",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P06",
+  "finding": "f.tmp-t1",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P06",
+  "finding": "f.tmp-t2",
+  "engine": "Marker",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.H-TMP-T2"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P06",
+  "finding": "f.tmp-t3",
+  "engine": "Marker",
+  "underTable": "Marker",
+  "result": "open",
+  "open": [
+   "q.H-TMP-T3"
+  ],
+  "matters": [
+   "q.H-TMP-T3"
+  ],
+  "needed": [
+   "q.H-TMP-T3"
+  ],
+  "neededOthersOpen": [
+   "q.H-TMP-T3"
+  ],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P06",
+  "finding": "f.avoid-tmp-term",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P07",
+  "finding": "f.ceph",
+  "engine": "True",
+  "underTable": "True",
+  "result": "T",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P07",
+  "finding": "f.amox",
+  "engine": "True",
+  "underTable": "True",
+  "result": "T",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P07",
+  "finding": "f.fosfo",
+  "engine": "Unknown(Missing)",
+  "underTable": "Unknown(Missing)",
+  "result": "open",
+  "open": [
+   "q.fosfo"
+  ],
+  "matters": [
+   "q.fosfo"
+  ],
+  "needed": [
+   "q.fosfo"
+  ],
+  "neededOthersOpen": [
+   "q.fosfo"
+  ],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P07",
+  "finding": "f.nitro-t1",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P07",
+  "finding": "f.nitro-t2",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P07",
+  "finding": "f.nitro-t2-alt",
+  "engine": "Marker",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.H-NITRO-T2"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P07",
+  "finding": "f.nitro-t3",
+  "engine": "Marker",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.H-NITRO-T3"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P07",
+  "finding": "f.avoid-nitro-term",
+  "engine": "True",
+  "underTable": "True",
+  "result": "T",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P07",
+  "finding": "f.avoid-nitro-g6pd",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P07",
+  "finding": "f.tmp-t1",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P07",
+  "finding": "f.tmp-t2",
+  "engine": "Marker",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.H-TMP-T2"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P07",
+  "finding": "f.tmp-t3",
+  "engine": "Marker",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.H-TMP-T3"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P07",
+  "finding": "f.avoid-tmp-term",
+  "engine": "True",
+  "underTable": "True",
+  "result": "T",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P08",
+  "finding": "f.ceph",
+  "engine": "True",
+  "underTable": "True",
+  "result": "T",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P08",
+  "finding": "f.amox",
+  "engine": "True",
+  "underTable": "True",
+  "result": "T",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P08",
+  "finding": "f.fosfo",
+  "engine": "Unknown(Missing)",
+  "underTable": "Unknown(Missing)",
+  "result": "open",
+  "open": [
+   "q.fosfo"
+  ],
+  "matters": [
+   "q.fosfo"
+  ],
+  "needed": [
+   "q.fosfo"
+  ],
+  "neededOthersOpen": [
+   "q.fosfo"
+  ],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P08",
+  "finding": "f.nitro-t1",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P08",
+  "finding": "f.nitro-t2",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P08",
+  "finding": "f.nitro-t2-alt",
+  "engine": "Marker",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.H-NITRO-T2"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P08",
+  "finding": "f.nitro-t3",
+  "engine": "Marker",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.H-NITRO-T3"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P08",
+  "finding": "f.avoid-nitro-term",
+  "engine": "True",
+  "underTable": "True",
+  "result": "T",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P08",
+  "finding": "f.avoid-nitro-g6pd",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P08",
+  "finding": "f.tmp-t1",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P08",
+  "finding": "f.tmp-t2",
+  "engine": "Marker",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.H-TMP-T2"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P08",
+  "finding": "f.tmp-t3",
+  "engine": "Marker",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.H-TMP-T3"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P08",
+  "finding": "f.avoid-tmp-term",
+  "engine": "True",
+  "underTable": "True",
+  "result": "T",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P09",
+  "finding": "f.ceph",
+  "engine": "True",
+  "underTable": "True",
+  "result": "T",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P09",
+  "finding": "f.amox",
+  "engine": "True",
+  "underTable": "True",
+  "result": "T",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P09",
+  "finding": "f.fosfo",
+  "engine": "Unknown(Missing)",
+  "underTable": "Unknown(Missing)",
+  "result": "open",
+  "open": [
+   "q.fosfo"
+  ],
+  "matters": [
+   "q.fosfo"
+  ],
+  "needed": [
+   "q.fosfo"
+  ],
+  "neededOthersOpen": [
+   "q.fosfo"
+  ],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P09",
+  "finding": "f.nitro-t1",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P09",
+  "finding": "f.nitro-t2",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P09",
+  "finding": "f.nitro-t2-alt",
+  "engine": "Marker",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.H-NITRO-T2"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P09",
+  "finding": "f.nitro-t3",
+  "engine": "Marker",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.H-NITRO-T3"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P09",
+  "finding": "f.avoid-nitro-term",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P09",
+  "finding": "f.avoid-nitro-g6pd",
+  "engine": "True",
+  "underTable": "True",
+  "result": "T",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P09",
+  "finding": "f.tmp-t1",
+  "engine": "True",
+  "underTable": "True",
+  "result": "T",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P09",
+  "finding": "f.tmp-t2",
+  "engine": "Marker",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.H-TMP-T2"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P09",
+  "finding": "f.tmp-t3",
+  "engine": "Marker",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.H-TMP-T3"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P09",
+  "finding": "f.avoid-tmp-term",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P10",
+  "finding": "f.ceph",
+  "engine": "True",
+  "underTable": "True",
+  "result": "T",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P10",
+  "finding": "f.amox",
+  "engine": "True",
+  "underTable": "True",
+  "result": "T",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P10",
+  "finding": "f.fosfo",
+  "engine": "Unknown(Missing)",
+  "underTable": "Unknown(Missing)",
+  "result": "open",
+  "open": [
+   "q.fosfo"
+  ],
+  "matters": [
+   "q.fosfo"
+  ],
+  "needed": [
+   "q.fosfo"
+  ],
+  "neededOthersOpen": [
+   "q.fosfo"
+  ],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P10",
+  "finding": "f.nitro-t1",
+  "engine": "Unknown(Missing)",
+  "underTable": "Unknown(Missing)",
+  "result": "open",
+  "open": [
+   "q.not-g6pd"
+  ],
+  "matters": [
+   "q.not-g6pd"
+  ],
+  "needed": [
+   "q.not-g6pd"
+  ],
+  "neededOthersOpen": [
+   "q.not-g6pd"
+  ],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P10",
+  "finding": "f.nitro-t2",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.not-g6pd"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P10",
+  "finding": "f.nitro-t2-alt",
+  "engine": "Marker",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.H-NITRO-T2",
+   "q.not-g6pd"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P10",
+  "finding": "f.nitro-t3",
+  "engine": "Marker",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.H-NITRO-T3",
+   "q.not-g6pd"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P10",
+  "finding": "f.avoid-nitro-term",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P10",
+  "finding": "f.avoid-nitro-g6pd",
+  "engine": "Unknown(Missing)",
+  "underTable": "Unknown(Missing)",
+  "result": "open",
+  "open": [
+   "q.g6pd"
+  ],
+  "matters": [
+   "q.g6pd"
+  ],
+  "needed": [
+   "q.g6pd"
+  ],
+  "neededOthersOpen": [
+   "q.g6pd"
+  ],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P10",
+  "finding": "f.tmp-t1",
+  "engine": "True",
+  "underTable": "True",
+  "result": "T",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P10",
+  "finding": "f.tmp-t2",
+  "engine": "Marker",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.H-TMP-T2"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P10",
+  "finding": "f.tmp-t3",
+  "engine": "Marker",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.H-TMP-T3"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P10",
+  "finding": "f.avoid-tmp-term",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P11",
+  "finding": "f.ceph",
+  "engine": "True",
+  "underTable": "True",
+  "result": "T",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P11",
+  "finding": "f.amox",
+  "engine": "True",
+  "underTable": "True",
+  "result": "T",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P11",
+  "finding": "f.fosfo",
+  "engine": "Unknown(Missing)",
+  "underTable": "Unknown(Missing)",
+  "result": "open",
+  "open": [
+   "q.fosfo"
+  ],
+  "matters": [
+   "q.fosfo"
+  ],
+  "needed": [
+   "q.fosfo"
+  ],
+  "neededOthersOpen": [
+   "q.fosfo"
+  ],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P11",
+  "finding": "f.nitro-t1",
+  "engine": "Unknown(Conflicting)",
+  "underTable": "Unknown(Conflicting)",
+  "result": "open",
+  "open": [
+   "q.not-g6pd"
+  ],
+  "matters": [
+   "q.not-g6pd"
+  ],
+  "needed": [
+   "q.not-g6pd"
+  ],
+  "neededOthersOpen": [
+   "q.not-g6pd"
+  ],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P11",
+  "finding": "f.nitro-t2",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.not-g6pd"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P11",
+  "finding": "f.nitro-t2-alt",
+  "engine": "Marker",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.H-NITRO-T2",
+   "q.not-g6pd"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P11",
+  "finding": "f.nitro-t3",
+  "engine": "Marker",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.H-NITRO-T3",
+   "q.not-g6pd"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P11",
+  "finding": "f.avoid-nitro-term",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P11",
+  "finding": "f.avoid-nitro-g6pd",
+  "engine": "Unknown(Conflicting)",
+  "underTable": "Unknown(Conflicting)",
+  "result": "open",
+  "open": [
+   "q.g6pd"
+  ],
+  "matters": [
+   "q.g6pd"
+  ],
+  "needed": [
+   "q.g6pd"
+  ],
+  "neededOthersOpen": [
+   "q.g6pd"
+  ],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P11",
+  "finding": "f.tmp-t1",
+  "engine": "True",
+  "underTable": "True",
+  "result": "T",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P11",
+  "finding": "f.tmp-t2",
+  "engine": "Marker",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.H-TMP-T2"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P11",
+  "finding": "f.tmp-t3",
+  "engine": "Marker",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.H-TMP-T3"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P11",
+  "finding": "f.avoid-tmp-term",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P12",
+  "finding": "f.ceph",
+  "engine": "True",
+  "underTable": "True",
+  "result": "T",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P12",
+  "finding": "f.amox",
+  "engine": "True",
+  "underTable": "True",
+  "result": "T",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P12",
+  "finding": "f.fosfo",
+  "engine": "Unknown(Missing)",
+  "underTable": "Unknown(Missing)",
+  "result": "open",
+  "open": [
+   "q.fosfo"
+  ],
+  "matters": [
+   "q.fosfo"
+  ],
+  "needed": [
+   "q.fosfo"
+  ],
+  "neededOthersOpen": [
+   "q.fosfo"
+  ],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P12",
+  "finding": "f.nitro-t1",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P12",
+  "finding": "f.nitro-t2",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P12",
+  "finding": "f.nitro-t2-alt",
+  "engine": "Marker",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.H-NITRO-T2"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P12",
+  "finding": "f.nitro-t3",
+  "engine": "Marker",
+  "underTable": "Marker",
+  "result": "open",
+  "open": [
+   "q.H-NITRO-T3",
+   "q.t3early"
+  ],
+  "matters": [
+   "q.H-NITRO-T3",
+   "q.t3early"
+  ],
+  "needed": [
+   "q.H-NITRO-T3",
+   "q.t3early"
+  ],
+  "neededOthersOpen": [
+   "q.H-NITRO-T3",
+   "q.t3early"
+  ],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P12",
+  "finding": "f.avoid-nitro-term",
+  "engine": "Unknown(Conflicting)",
+  "underTable": "Unknown(Conflicting)",
+  "result": "open",
+  "open": [
+   "q.term"
+  ],
+  "matters": [
+   "q.term"
+  ],
+  "needed": [
+   "q.term"
+  ],
+  "neededOthersOpen": [
+   "q.term"
+  ],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P12",
+  "finding": "f.avoid-nitro-g6pd",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P12",
+  "finding": "f.tmp-t1",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P12",
+  "finding": "f.tmp-t2",
+  "engine": "Marker",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.H-TMP-T2"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P12",
+  "finding": "f.tmp-t3",
+  "engine": "Marker",
+  "underTable": "Marker",
+  "result": "open",
+  "open": [
+   "q.H-TMP-T3",
+   "q.t3early"
+  ],
+  "matters": [
+   "q.H-TMP-T3",
+   "q.t3early"
+  ],
+  "needed": [
+   "q.H-TMP-T3",
+   "q.t3early"
+  ],
+  "neededOthersOpen": [
+   "q.H-TMP-T3",
+   "q.t3early"
+  ],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P12",
+  "finding": "f.avoid-tmp-term",
+  "engine": "Unknown(Conflicting)",
+  "underTable": "Unknown(Conflicting)",
+  "result": "open",
+  "open": [
+   "q.term"
+  ],
+  "matters": [
+   "q.term"
+  ],
+  "needed": [
+   "q.term"
+  ],
+  "neededOthersOpen": [
+   "q.term"
+  ],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P13",
+  "finding": "f.ceph",
+  "engine": "True",
+  "underTable": "True",
+  "result": "T",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P13",
+  "finding": "f.amox",
+  "engine": "True",
+  "underTable": "True",
+  "result": "T",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P13",
+  "finding": "f.fosfo",
+  "engine": "True",
+  "underTable": "True",
+  "result": "T",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P13",
+  "finding": "f.nitro-t1",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P13",
+  "finding": "f.nitro-t2",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P13",
+  "finding": "f.nitro-t2-alt",
+  "engine": "Marker",
+  "underTable": "Marker",
+  "result": "open",
+  "open": [
+   "q.H-NITRO-T2"
+  ],
+  "matters": [
+   "q.H-NITRO-T2"
+  ],
+  "needed": [
+   "q.H-NITRO-T2"
+  ],
+  "neededOthersOpen": [
+   "q.H-NITRO-T2"
+  ],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P13",
+  "finding": "f.nitro-t3",
+  "engine": "Marker",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.H-NITRO-T3"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P13",
+  "finding": "f.avoid-nitro-term",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P13",
+  "finding": "f.avoid-nitro-g6pd",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P13",
+  "finding": "f.tmp-t1",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P13",
+  "finding": "f.tmp-t2",
+  "engine": "Marker",
+  "underTable": "Marker",
+  "result": "open",
+  "open": [
+   "q.H-TMP-T2"
+  ],
+  "matters": [
+   "q.H-TMP-T2"
+  ],
+  "needed": [
+   "q.H-TMP-T2"
+  ],
+  "neededOthersOpen": [
+   "q.H-TMP-T2"
+  ],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P13",
+  "finding": "f.tmp-t3",
+  "engine": "Marker",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.H-TMP-T3"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P13",
+  "finding": "f.avoid-tmp-term",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P14",
+  "finding": "f.ceph",
+  "engine": "True",
+  "underTable": "True",
+  "result": "T",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P14",
+  "finding": "f.amox",
+  "engine": "True",
+  "underTable": "True",
+  "result": "T",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P14",
+  "finding": "f.fosfo",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P14",
+  "finding": "f.nitro-t1",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P14",
+  "finding": "f.nitro-t2",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P14",
+  "finding": "f.nitro-t2-alt",
+  "engine": "Marker",
+  "underTable": "Marker",
+  "result": "open",
+  "open": [
+   "q.H-NITRO-T2"
+  ],
+  "matters": [
+   "q.H-NITRO-T2"
+  ],
+  "needed": [
+   "q.H-NITRO-T2"
+  ],
+  "neededOthersOpen": [
+   "q.H-NITRO-T2"
+  ],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P14",
+  "finding": "f.nitro-t3",
+  "engine": "Marker",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.H-NITRO-T3"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P14",
+  "finding": "f.avoid-nitro-term",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P14",
+  "finding": "f.avoid-nitro-g6pd",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P14",
+  "finding": "f.tmp-t1",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P14",
+  "finding": "f.tmp-t2",
+  "engine": "Marker",
+  "underTable": "Marker",
+  "result": "open",
+  "open": [
+   "q.H-TMP-T2"
+  ],
+  "matters": [
+   "q.H-TMP-T2"
+  ],
+  "needed": [
+   "q.H-TMP-T2"
+  ],
+  "neededOthersOpen": [
+   "q.H-TMP-T2"
+  ],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P14",
+  "finding": "f.tmp-t3",
+  "engine": "Marker",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.H-TMP-T3"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P14",
+  "finding": "f.avoid-tmp-term",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P15",
+  "finding": "f.ceph",
+  "engine": "True",
+  "underTable": "True",
+  "result": "T",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P15",
+  "finding": "f.amox",
+  "engine": "True",
+  "underTable": "True",
+  "result": "T",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P15",
+  "finding": "f.fosfo",
+  "engine": "Unknown(Missing)",
+  "underTable": "Unknown(Missing)",
+  "result": "open",
+  "open": [
+   "q.fosfo"
+  ],
+  "matters": [
+   "q.fosfo"
+  ],
+  "needed": [
+   "q.fosfo"
+  ],
+  "neededOthersOpen": [
+   "q.fosfo"
+  ],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P15",
+  "finding": "f.nitro-t1",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.t1"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P15",
+  "finding": "f.nitro-t2",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.t2"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P15",
+  "finding": "f.nitro-t2-alt",
+  "engine": "Marker",
+  "underTable": "Marker",
+  "result": "open",
+  "open": [
+   "q.H-NITRO-T2",
+   "q.t2"
+  ],
+  "matters": [
+   "q.H-NITRO-T2",
+   "q.t2"
+  ],
+  "needed": [
+   "q.H-NITRO-T2",
+   "q.t2"
+  ],
+  "neededOthersOpen": [
+   "q.H-NITRO-T2",
+   "q.t2"
+  ],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P15",
+  "finding": "f.nitro-t3",
+  "engine": "Marker",
+  "underTable": "Marker",
+  "result": "open",
+  "open": [
+   "q.H-NITRO-T3",
+   "q.t3early"
+  ],
+  "matters": [
+   "q.H-NITRO-T3",
+   "q.t3early"
+  ],
+  "needed": [
+   "q.H-NITRO-T3",
+   "q.t3early"
+  ],
+  "neededOthersOpen": [
+   "q.H-NITRO-T3",
+   "q.t3early"
+  ],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P15",
+  "finding": "f.avoid-nitro-term",
+  "engine": "Unknown(Missing)",
+  "underTable": "Unknown(Missing)",
+  "result": "open",
+  "open": [
+   "q.term"
+  ],
+  "matters": [
+   "q.term"
+  ],
+  "needed": [
+   "q.term"
+  ],
+  "neededOthersOpen": [
+   "q.term"
+  ],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P15",
+  "finding": "f.avoid-nitro-g6pd",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P15",
+  "finding": "f.tmp-t1",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.t1"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P15",
+  "finding": "f.tmp-t2",
+  "engine": "Marker",
+  "underTable": "Marker",
+  "result": "open",
+  "open": [
+   "q.H-TMP-T2",
+   "q.t2"
+  ],
+  "matters": [
+   "q.H-TMP-T2",
+   "q.t2"
+  ],
+  "needed": [
+   "q.H-TMP-T2",
+   "q.t2"
+  ],
+  "neededOthersOpen": [
+   "q.H-TMP-T2",
+   "q.t2"
+  ],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P15",
+  "finding": "f.tmp-t3",
+  "engine": "Marker",
+  "underTable": "Marker",
+  "result": "open",
+  "open": [
+   "q.H-TMP-T3",
+   "q.t3early"
+  ],
+  "matters": [
+   "q.H-TMP-T3",
+   "q.t3early"
+  ],
+  "needed": [
+   "q.H-TMP-T3",
+   "q.t3early"
+  ],
+  "neededOthersOpen": [
+   "q.H-TMP-T3",
+   "q.t3early"
+  ],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P15",
+  "finding": "f.avoid-tmp-term",
+  "engine": "Unknown(Missing)",
+  "underTable": "Unknown(Missing)",
+  "result": "open",
+  "open": [
+   "q.term"
+  ],
+  "matters": [
+   "q.term"
+  ],
+  "needed": [
+   "q.term"
+  ],
+  "neededOthersOpen": [
+   "q.term"
+  ],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P16",
+  "finding": "f.ceph",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P16",
+  "finding": "f.amox",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P16",
+  "finding": "f.fosfo",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.fosfo"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P16",
+  "finding": "f.nitro-t1",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P16",
+  "finding": "f.nitro-t2",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P16",
+  "finding": "f.nitro-t2-alt",
+  "engine": "Marker",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.H-NITRO-T2"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P16",
+  "finding": "f.nitro-t3",
+  "engine": "Marker",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.H-NITRO-T3"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P16",
+  "finding": "f.avoid-nitro-term",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P16",
+  "finding": "f.avoid-nitro-g6pd",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P16",
+  "finding": "f.tmp-t1",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P16",
+  "finding": "f.tmp-t2",
+  "engine": "Marker",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.H-TMP-T2"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P16",
+  "finding": "f.tmp-t3",
+  "engine": "Marker",
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.H-TMP-T3"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P16",
+  "finding": "f.avoid-tmp-term",
+  "engine": "False",
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti-or.ppl",
+  "patient": "P01",
+  "finding": "f.nitro-t1-t2",
+  "engine": null,
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti-or.ppl",
+  "patient": "P01",
+  "finding": "f.avoid-nitro",
+  "engine": null,
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti-or.ppl",
+  "patient": "P02",
+  "finding": "f.nitro-t1-t2",
+  "engine": null,
+  "underTable": "True",
+  "result": "T",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti-or.ppl",
+  "patient": "P02",
+  "finding": "f.avoid-nitro",
+  "engine": null,
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti-or.ppl",
+  "patient": "P03",
+  "finding": "f.nitro-t1-t2",
+  "engine": null,
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti-or.ppl",
+  "patient": "P03",
+  "finding": "f.avoid-nitro",
+  "engine": null,
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti-or.ppl",
+  "patient": "P04",
+  "finding": "f.nitro-t1-t2",
+  "engine": null,
+  "underTable": "True",
+  "result": "T",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti-or.ppl",
+  "patient": "P04",
+  "finding": "f.avoid-nitro",
+  "engine": null,
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti-or.ppl",
+  "patient": "P05",
+  "finding": "f.nitro-t1-t2",
+  "engine": null,
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti-or.ppl",
+  "patient": "P05",
+  "finding": "f.avoid-nitro",
+  "engine": null,
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti-or.ppl",
+  "patient": "P06",
+  "finding": "f.nitro-t1-t2",
+  "engine": null,
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti-or.ppl",
+  "patient": "P06",
+  "finding": "f.avoid-nitro",
+  "engine": null,
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti-or.ppl",
+  "patient": "P07",
+  "finding": "f.nitro-t1-t2",
+  "engine": null,
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti-or.ppl",
+  "patient": "P07",
+  "finding": "f.avoid-nitro",
+  "engine": null,
+  "underTable": "True",
+  "result": "T",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti-or.ppl",
+  "patient": "P08",
+  "finding": "f.nitro-t1-t2",
+  "engine": null,
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti-or.ppl",
+  "patient": "P08",
+  "finding": "f.avoid-nitro",
+  "engine": null,
+  "underTable": "True",
+  "result": "T",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti-or.ppl",
+  "patient": "P09",
+  "finding": "f.nitro-t1-t2",
+  "engine": null,
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti-or.ppl",
+  "patient": "P09",
+  "finding": "f.avoid-nitro",
+  "engine": null,
+  "underTable": "True",
+  "result": "T",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti-or.ppl",
+  "patient": "P10",
+  "finding": "f.nitro-t1-t2",
+  "engine": null,
+  "underTable": "Unknown(Missing)",
+  "result": "open",
+  "open": [
+   "q.not-g6pd"
+  ],
+  "matters": [
+   "q.not-g6pd"
+  ],
+  "needed": [
+   "q.not-g6pd"
+  ],
+  "neededOthersOpen": [
+   "q.not-g6pd"
+  ],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti-or.ppl",
+  "patient": "P10",
+  "finding": "f.avoid-nitro",
+  "engine": null,
+  "underTable": "Unknown(Missing)",
+  "result": "open",
+  "open": [
+   "q.g6pd"
+  ],
+  "matters": [
+   "q.g6pd"
+  ],
+  "needed": [
+   "q.g6pd"
+  ],
+  "neededOthersOpen": [
+   "q.g6pd"
+  ],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti-or.ppl",
+  "patient": "P11",
+  "finding": "f.nitro-t1-t2",
+  "engine": null,
+  "underTable": "Unknown(Conflicting)",
+  "result": "open",
+  "open": [
+   "q.not-g6pd"
+  ],
+  "matters": [
+   "q.not-g6pd"
+  ],
+  "needed": [
+   "q.not-g6pd"
+  ],
+  "neededOthersOpen": [
+   "q.not-g6pd"
+  ],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti-or.ppl",
+  "patient": "P11",
+  "finding": "f.avoid-nitro",
+  "engine": null,
+  "underTable": "Unknown(Conflicting)",
+  "result": "open",
+  "open": [
+   "q.g6pd"
+  ],
+  "matters": [
+   "q.g6pd"
+  ],
+  "needed": [
+   "q.g6pd"
+  ],
+  "neededOthersOpen": [
+   "q.g6pd"
+  ],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti-or.ppl",
+  "patient": "P12",
+  "finding": "f.nitro-t1-t2",
+  "engine": null,
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti-or.ppl",
+  "patient": "P12",
+  "finding": "f.avoid-nitro",
+  "engine": null,
+  "underTable": "Unknown(Conflicting)",
+  "result": "open",
+  "open": [
+   "q.term"
+  ],
+  "matters": [
+   "q.term"
+  ],
+  "needed": [
+   "q.term"
+  ],
+  "neededOthersOpen": [
+   "q.term"
+  ],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti-or.ppl",
+  "patient": "P13",
+  "finding": "f.nitro-t1-t2",
+  "engine": null,
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti-or.ppl",
+  "patient": "P13",
+  "finding": "f.avoid-nitro",
+  "engine": null,
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti-or.ppl",
+  "patient": "P14",
+  "finding": "f.nitro-t1-t2",
+  "engine": null,
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti-or.ppl",
+  "patient": "P14",
+  "finding": "f.avoid-nitro",
+  "engine": null,
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti-or.ppl",
+  "patient": "P15",
+  "finding": "f.nitro-t1-t2",
+  "engine": null,
+  "underTable": "False",
+  "result": "F",
+  "open": [
+   "q.t1",
+   "q.t2"
+  ],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti-or.ppl",
+  "patient": "P15",
+  "finding": "f.avoid-nitro",
+  "engine": null,
+  "underTable": "Unknown(Missing)",
+  "result": "open",
+  "open": [
+   "q.term"
+  ],
+  "matters": [
+   "q.term"
+  ],
+  "needed": [
+   "q.term"
+  ],
+  "neededOthersOpen": [
+   "q.term"
+  ],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti-or.ppl",
+  "patient": "P16",
+  "finding": "f.nitro-t1-t2",
+  "engine": null,
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ },
+ {
+  "program": "uti-or.ppl",
+  "patient": "P16",
+  "finding": "f.avoid-nitro",
+  "engine": null,
+  "underTable": "False",
+  "result": "F",
+  "open": [],
+  "matters": [],
+  "needed": [],
+  "neededOthersOpen": [],
+  "stuck": false,
+  "useless": [],
+  "uselessOthersOpen": []
+ }
+]

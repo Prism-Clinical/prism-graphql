@@ -1,0 +1,29 @@
+{
+ "handCases": 13,
+ "random": {
+  "conditions": 5000,
+  "openResult": 1668,
+  "stuck": 0,
+  "stuckWithPlantedRuleThatListsNothing": 1668,
+  "conditionsWithUselessItem": 119,
+  "uselessItems": 124,
+  "conditionsWithUselessItemOthersLeftOpen": 225,
+  "uselessItemsOthersLeftOpen": 272
+ },
+ "stuckWithTheRealRule": 0,
+ "utiScore": {
+  "today": "41 of 45",
+  "withTheFourRowTable": "45 of 45",
+  "differ": []
+ },
+ "utiUseless": {
+  "items": 0,
+  "itemsOthersLeftOpen": 0
+ },
+ "realPatients": {
+  "unknownEvidence": 29,
+  "askedWithThreeWords": 27,
+  "askedWithFiveWords": 27
+ },
+ "failures": []
+}

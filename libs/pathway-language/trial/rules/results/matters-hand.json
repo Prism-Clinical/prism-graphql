@@ -1,0 +1,403 @@
+[
+ {
+  "case": "M1",
+  "program": "false-and.ppl",
+  "values": {
+   "X": "unknown"
+  },
+  "matters": [],
+  "row": null,
+  "agent": {
+   "items": [],
+   "row": null
+  },
+  "oracle": {
+   "result": "F",
+   "open": [
+    "X"
+   ],
+   "matters": [],
+   "needed": [],
+   "neededOthersOpen": [],
+   "stuck": false,
+   "useless": [],
+   "uselessOthersOpen": []
+  }
+ },
+ {
+  "case": "M2",
+  "program": "true-and.ppl",
+  "values": {
+   "X": "unknown"
+  },
+  "matters": [
+   "X"
+  ],
+  "row": null,
+  "agent": {
+   "items": [
+    "X"
+   ],
+   "row": null
+  },
+  "oracle": {
+   "result": "open",
+   "open": [
+    "X"
+   ],
+   "matters": [
+    "X"
+   ],
+   "needed": [
+    "X"
+   ],
+   "neededOthersOpen": [
+    "X"
+   ],
+   "stuck": false,
+   "useless": [],
+   "uselessOthersOpen": []
+  }
+ },
+ {
+  "case": "M3",
+  "program": "or-not.ppl",
+  "values": {
+   "X": "unknown"
+  },
+  "matters": [
+   "X"
+  ],
+  "row": null,
+  "agent": {
+   "items": [
+    "X"
+   ],
+   "row": null
+  },
+  "oracle": {
+   "result": "open",
+   "open": [
+    "X"
+   ],
+   "matters": [
+    "X"
+   ],
+   "needed": [
+    "X"
+   ],
+   "neededOthersOpen": [
+    "X"
+   ],
+   "stuck": false,
+   "useless": [],
+   "uselessOthersOpen": []
+  }
+ },
+ {
+  "case": "M4",
+  "program": "both-ways.ppl",
+  "values": {
+   "A": "unknown",
+   "B": "unknown"
+  },
+  "matters": [
+   "A",
+   "B"
+  ],
+  "row": null,
+  "agent": {
+   "items": [
+    "A",
+    "B"
+   ],
+   "row": null
+  },
+  "oracle": {
+   "result": "open",
+   "open": [
+    "A",
+    "B"
+   ],
+   "matters": [
+    "A",
+    "B"
+   ],
+   "needed": [
+    "A",
+    "B"
+   ],
+   "neededOthersOpen": [
+    "A",
+    "B"
+   ],
+   "stuck": false,
+   "useless": [],
+   "uselessOthersOpen": []
+  }
+ },
+ {
+  "case": "M5",
+  "program": "two-defines.ppl",
+  "values": {
+   "A": "T",
+   "B": "F",
+   "X": "unknown"
+  },
+  "matters": [
+   "X"
+  ],
+  "row": null,
+  "agent": {
+   "items": [
+    "X"
+   ],
+   "row": null
+  },
+  "oracle": {
+   "result": "open",
+   "open": [
+    "X"
+   ],
+   "matters": [
+    "X"
+   ],
+   "needed": [
+    "X"
+   ],
+   "neededOthersOpen": [
+    "X"
+   ],
+   "stuck": false,
+   "useless": [],
+   "uselessOthersOpen": []
+  }
+ },
+ {
+  "case": "M6",
+  "program": "requirement.ppl",
+  "values": {
+   "Indication": "F",
+   "Requirement": "unknown",
+   "Exclusion": "unknown"
+  },
+  "matters": [],
+  "row": null,
+  "agent": {
+   "items": [],
+   "row": null
+  },
+  "oracle": null
+ },
+ {
+  "case": "M7",
+  "program": "requirement.ppl",
+  "values": {
+   "Indication": "unknown",
+   "Requirement": "unknown",
+   "Exclusion": "T"
+  },
+  "matters": [
+   "Indication"
+  ],
+  "row": null,
+  "agent": {
+   "items": [
+    "Indication"
+   ],
+   "row": null
+  },
+  "oracle": null
+ },
+ {
+  "case": "M8",
+  "program": "requirement.ppl",
+  "values": {
+   "Indication": "unknown",
+   "Requirement": "unknown",
+   "Exclusion": "unknown"
+  },
+  "matters": [
+   "Exclusion",
+   "Indication",
+   "Requirement"
+  ],
+  "row": null,
+  "agent": {
+   "items": [
+    "Exclusion",
+    "Indication",
+    "Requirement"
+   ],
+   "row": null
+  },
+  "oracle": null
+ },
+ {
+  "case": "M9",
+  "program": "requirement.ppl",
+  "values": {
+   "Indication": "T",
+   "Requirement": "F",
+   "Exclusion": "unknown"
+  },
+  "matters": [
+   "Exclusion"
+  ],
+  "row": null,
+  "agent": {
+   "items": [
+    "Exclusion"
+   ],
+   "row": null
+  },
+  "oracle": null
+ },
+ {
+  "case": "M10",
+  "program": "result-table.ppl",
+  "values": {
+   "A": "F",
+   "B": "F",
+   "X": "unknown"
+  },
+  "matters": [],
+  "row": "Nothing",
+  "agent": {
+   "items": [],
+   "row": "Nothing"
+  },
+  "oracle": {
+   "result": "F",
+   "open": [
+    "U",
+    "X"
+   ],
+   "matters": [],
+   "needed": [],
+   "neededOthersOpen": [],
+   "stuck": false,
+   "useless": [],
+   "uselessOthersOpen": []
+  }
+ },
+ {
+  "case": "M11",
+  "program": "result-table.ppl",
+  "values": {
+   "A": "T",
+   "B": "F",
+   "X": "unknown"
+  },
+  "matters": [
+   "X"
+  ],
+  "row": "Unknown only",
+  "agent": {
+   "items": [
+    "X"
+   ],
+   "row": "Unknown only"
+  },
+  "oracle": {
+   "result": "open",
+   "open": [
+    "U",
+    "X"
+   ],
+   "matters": [
+    "X"
+   ],
+   "needed": [
+    "X"
+   ],
+   "neededOthersOpen": [
+    "X"
+   ],
+   "stuck": false,
+   "useless": [],
+   "uselessOthersOpen": []
+  }
+ },
+ {
+  "case": "M12",
+  "program": "result-table.ppl",
+  "values": {
+   "A": "F",
+   "B": "T",
+   "X": "unknown"
+  },
+  "matters": [
+   "U"
+  ],
+  "row": "Undecided only",
+  "agent": {
+   "items": [
+    "U"
+   ],
+   "row": "Undecided only"
+  },
+  "oracle": {
+   "result": "open",
+   "open": [
+    "U",
+    "X"
+   ],
+   "matters": [
+    "U"
+   ],
+   "needed": [
+    "U"
+   ],
+   "neededOthersOpen": [
+    "U"
+   ],
+   "stuck": false,
+   "useless": [],
+   "uselessOthersOpen": []
+  }
+ },
+ {
+  "case": "M13",
+  "program": "result-table.ppl",
+  "values": {
+   "A": "T",
+   "B": "T",
+   "X": "unknown"
+  },
+  "matters": [
+   "U",
+   "X"
+  ],
+  "row": "Both",
+  "agent": {
+   "items": [
+    "U",
+    "X"
+   ],
+   "row": "Both"
+  },
+  "oracle": {
+   "result": "open",
+   "open": [
+    "U",
+    "X"
+   ],
+   "matters": [
+    "U",
+    "X"
+   ],
+   "needed": [
+    "U",
+    "X"
+   ],
+   "neededOthersOpen": [
+    "U",
+    "X"
+   ],
+   "stuck": false,
+   "useless": [],
+   "uselessOthersOpen": []
+  }
+ }
+]

@@ -1,0 +1,519 @@
+[
+ {
+  "program": "uti.ppl",
+  "patient": "P01",
+  "about": "10 wk, G6PD not deficient, alternatives available, no culture",
+  "evidence": "q.fosfo",
+  "causes": [
+   {
+    "cause": "Missing",
+    "reason": "NoInDomainRecord"
+   }
+  ],
+  "matters": true,
+  "hasAsk": true,
+  "withThreeWords": "asked",
+  "why": "every current cause is one the question may settle",
+  "withFiveWords": "asked",
+  "whyFive": "every current cause is one the question may settle"
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P02",
+  "about": "10 wk, G6PD not deficient, no suitable alternative",
+  "evidence": "q.fosfo",
+  "causes": [
+   {
+    "cause": "Missing",
+    "reason": "NoInDomainRecord"
+   }
+  ],
+  "matters": true,
+  "hasAsk": true,
+  "withThreeWords": "asked",
+  "why": "every current cause is one the question may settle",
+  "withFiveWords": "asked",
+  "whyFive": "every current cause is one the question may settle"
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P03",
+  "about": "20 wk, G6PD not deficient, alternatives available",
+  "evidence": "q.fosfo",
+  "causes": [
+   {
+    "cause": "Missing",
+    "reason": "NoInDomainRecord"
+   }
+  ],
+  "matters": true,
+  "hasAsk": true,
+  "withThreeWords": "asked",
+  "why": "every current cause is one the question may settle",
+  "withFiveWords": "asked",
+  "whyFive": "every current cause is one the question may settle"
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P04",
+  "about": "20 wk, G6PD not deficient, no suitable alternative",
+  "evidence": "q.fosfo",
+  "causes": [
+   {
+    "cause": "Missing",
+    "reason": "NoInDomainRecord"
+   }
+  ],
+  "matters": true,
+  "hasAsk": true,
+  "withThreeWords": "asked",
+  "why": "every current cause is one the question may settle",
+  "withFiveWords": "asked",
+  "whyFive": "every current cause is one the question may settle"
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P05",
+  "about": "32 wk, G6PD not deficient, alternatives available",
+  "evidence": "q.fosfo",
+  "causes": [
+   {
+    "cause": "Missing",
+    "reason": "NoInDomainRecord"
+   }
+  ],
+  "matters": true,
+  "hasAsk": true,
+  "withThreeWords": "asked",
+  "why": "every current cause is one the question may settle",
+  "withFiveWords": "asked",
+  "whyFive": "every current cause is one the question may settle"
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P06",
+  "about": "37 wk 6 d (boundary), G6PD not deficient",
+  "evidence": "q.fosfo",
+  "causes": [
+   {
+    "cause": "Missing",
+    "reason": "NoInDomainRecord"
+   }
+  ],
+  "matters": true,
+  "hasAsk": true,
+  "withThreeWords": "asked",
+  "why": "every current cause is one the question may settle",
+  "withFiveWords": "asked",
+  "whyFive": "every current cause is one the question may settle"
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P07",
+  "about": "38 wk 0 d (boundary), G6PD not deficient",
+  "evidence": "q.fosfo",
+  "causes": [
+   {
+    "cause": "Missing",
+    "reason": "NoInDomainRecord"
+   }
+  ],
+  "matters": true,
+  "hasAsk": true,
+  "withThreeWords": "asked",
+  "why": "every current cause is one the question may settle",
+  "withFiveWords": "asked",
+  "whyFive": "every current cause is one the question may settle"
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P08",
+  "about": "39 wk, G6PD not deficient, no suitable alternative",
+  "evidence": "q.fosfo",
+  "causes": [
+   {
+    "cause": "Missing",
+    "reason": "NoInDomainRecord"
+   }
+  ],
+  "matters": true,
+  "hasAsk": true,
+  "withThreeWords": "asked",
+  "why": "every current cause is one the question may settle",
+  "withFiveWords": "asked",
+  "whyFive": "every current cause is one the question may settle"
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P09",
+  "about": "10 wk, G6PD deficient, no suitable alternative",
+  "evidence": "q.fosfo",
+  "causes": [
+   {
+    "cause": "Missing",
+    "reason": "NoInDomainRecord"
+   }
+  ],
+  "matters": true,
+  "hasAsk": true,
+  "withThreeWords": "asked",
+  "why": "every current cause is one the question may settle",
+  "withFiveWords": "asked",
+  "whyFive": "every current cause is one the question may settle"
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P10",
+  "about": "10 wk, G6PD unknown, no suitable alternative",
+  "evidence": "q.fosfo",
+  "causes": [
+   {
+    "cause": "Missing",
+    "reason": "NoInDomainRecord"
+   }
+  ],
+  "matters": true,
+  "hasAsk": true,
+  "withThreeWords": "asked",
+  "why": "every current cause is one the question may settle",
+  "withFiveWords": "asked",
+  "whyFive": "every current cause is one the question may settle"
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P10",
+  "about": "10 wk, G6PD unknown, no suitable alternative",
+  "evidence": "q.g6pd",
+  "causes": [
+   {
+    "cause": "Missing",
+    "reason": "NoInDomainRecord"
+   }
+  ],
+  "matters": true,
+  "hasAsk": true,
+  "withThreeWords": "asked",
+  "why": "every current cause is one the question may settle",
+  "withFiveWords": "asked",
+  "whyFive": "every current cause is one the question may settle"
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P10",
+  "about": "10 wk, G6PD unknown, no suitable alternative",
+  "evidence": "q.not-g6pd",
+  "causes": [
+   {
+    "cause": "Missing",
+    "reason": "NoInDomainRecord"
+   }
+  ],
+  "matters": true,
+  "hasAsk": true,
+  "withThreeWords": "asked",
+  "why": "every current cause is one the question may settle",
+  "withFiveWords": "asked",
+  "whyFive": "every current cause is one the question may settle"
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P11",
+  "about": "10 wk, G6PD records conflict, no suitable alternative",
+  "evidence": "q.fosfo",
+  "causes": [
+   {
+    "cause": "Missing",
+    "reason": "NoInDomainRecord"
+   }
+  ],
+  "matters": true,
+  "hasAsk": true,
+  "withThreeWords": "asked",
+  "why": "every current cause is one the question may settle",
+  "withFiveWords": "asked",
+  "whyFive": "every current cause is one the question may settle"
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P11",
+  "about": "10 wk, G6PD records conflict, no suitable alternative",
+  "evidence": "q.g6pd",
+  "causes": [
+   {
+    "cause": "Conflicting",
+    "reason": "AssertionConflict"
+   }
+  ],
+  "matters": true,
+  "hasAsk": true,
+  "withThreeWords": "asked",
+  "why": "the records disagree, and only the provider can settle that",
+  "withFiveWords": "asked",
+  "whyFive": "the records disagree, and only the provider can settle that"
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P11",
+  "about": "10 wk, G6PD records conflict, no suitable alternative",
+  "evidence": "q.not-g6pd",
+  "causes": [
+   {
+    "cause": "Conflicting",
+    "reason": "AssertionConflict"
+   }
+  ],
+  "matters": true,
+  "hasAsk": true,
+  "withThreeWords": "asked",
+  "why": "the records disagree, and only the provider can settle that",
+  "withFiveWords": "asked",
+  "whyFive": "the records disagree, and only the provider can settle that"
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P12",
+  "about": "gestational age records conflict (37 wk 0 d and 38 wk 4 d, same day), G6PD not deficient",
+  "evidence": "q.fosfo",
+  "causes": [
+   {
+    "cause": "Missing",
+    "reason": "NoInDomainRecord"
+   }
+  ],
+  "matters": true,
+  "hasAsk": true,
+  "withThreeWords": "asked",
+  "why": "every current cause is one the question may settle",
+  "withFiveWords": "asked",
+  "whyFive": "every current cause is one the question may settle"
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P12",
+  "about": "gestational age records conflict (37 wk 0 d and 38 wk 4 d, same day), G6PD not deficient",
+  "evidence": "q.t3early",
+  "causes": [
+   {
+    "cause": "Conflicting",
+    "reason": "AssertionConflict"
+   }
+  ],
+  "matters": true,
+  "hasAsk": true,
+  "withThreeWords": "asked",
+  "why": "the records disagree, and only the provider can settle that",
+  "withFiveWords": "asked",
+  "whyFive": "the records disagree, and only the provider can settle that"
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P12",
+  "about": "gestational age records conflict (37 wk 0 d and 38 wk 4 d, same day), G6PD not deficient",
+  "evidence": "q.term",
+  "causes": [
+   {
+    "cause": "Conflicting",
+    "reason": "AssertionConflict"
+   }
+  ],
+  "matters": true,
+  "hasAsk": true,
+  "withThreeWords": "asked",
+  "why": "the records disagree, and only the provider can settle that",
+  "withFiveWords": "asked",
+  "whyFive": "the records disagree, and only the provider can settle that"
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P15",
+  "about": "gestational age unknown, G6PD not deficient, alternatives available",
+  "evidence": "q.fosfo",
+  "causes": [
+   {
+    "cause": "Missing",
+    "reason": "NoInDomainRecord"
+   }
+  ],
+  "matters": true,
+  "hasAsk": true,
+  "withThreeWords": "asked",
+  "why": "every current cause is one the question may settle",
+  "withFiveWords": "asked",
+  "whyFive": "every current cause is one the question may settle"
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P15",
+  "about": "gestational age unknown, G6PD not deficient, alternatives available",
+  "evidence": "q.t1",
+  "causes": [
+   {
+    "cause": "Missing",
+    "reason": "NoInDomainRecord"
+   }
+  ],
+  "matters": false,
+  "hasAsk": true,
+  "withThreeWords": "not asked",
+  "why": "no answer could change a result for this patient",
+  "withFiveWords": "not asked",
+  "whyFive": "no answer could change a result for this patient"
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P15",
+  "about": "gestational age unknown, G6PD not deficient, alternatives available",
+  "evidence": "q.t2",
+  "causes": [
+   {
+    "cause": "Missing",
+    "reason": "NoInDomainRecord"
+   }
+  ],
+  "matters": true,
+  "hasAsk": true,
+  "withThreeWords": "asked",
+  "why": "every current cause is one the question may settle",
+  "withFiveWords": "asked",
+  "whyFive": "every current cause is one the question may settle"
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P15",
+  "about": "gestational age unknown, G6PD not deficient, alternatives available",
+  "evidence": "q.t3early",
+  "causes": [
+   {
+    "cause": "Missing",
+    "reason": "NoInDomainRecord"
+   }
+  ],
+  "matters": true,
+  "hasAsk": true,
+  "withThreeWords": "asked",
+  "why": "every current cause is one the question may settle",
+  "withFiveWords": "asked",
+  "whyFive": "every current cause is one the question may settle"
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P15",
+  "about": "gestational age unknown, G6PD not deficient, alternatives available",
+  "evidence": "q.term",
+  "causes": [
+   {
+    "cause": "Missing",
+    "reason": "NoInDomainRecord"
+   }
+  ],
+  "matters": true,
+  "hasAsk": true,
+  "withThreeWords": "asked",
+  "why": "every current cause is one the question may settle",
+  "withFiveWords": "asked",
+  "whyFive": "every current cause is one the question may settle"
+ },
+ {
+  "program": "uti.ppl",
+  "patient": "P16",
+  "about": "20 wk, no bacteriuria and no cystitis",
+  "evidence": "q.fosfo",
+  "causes": [
+   {
+    "cause": "Missing",
+    "reason": "NoInDomainRecord"
+   }
+  ],
+  "matters": false,
+  "hasAsk": true,
+  "withThreeWords": "not asked",
+  "why": "no answer could change a result for this patient",
+  "withFiveWords": "not asked",
+  "whyFive": "no answer could change a result for this patient"
+ },
+ {
+  "program": "gerd-synthetic.ppl",
+  "patient": "conflicting",
+  "evidence": "q.demo",
+  "causes": [
+   {
+    "cause": "Conflicting",
+    "reason": "AssertionConflict"
+   }
+  ],
+  "matters": true,
+  "hasAsk": true,
+  "withThreeWords": "asked",
+  "why": "the records disagree, and only the provider can settle that",
+  "withFiveWords": "asked",
+  "whyFive": "the records disagree, and only the provider can settle that"
+ },
+ {
+  "program": "gerd-synthetic.ppl",
+  "patient": "missing",
+  "evidence": "q.demo",
+  "causes": [
+   {
+    "cause": "Missing",
+    "reason": "NoInDomainRecord"
+   }
+  ],
+  "matters": true,
+  "hasAsk": true,
+  "withThreeWords": "asked",
+  "why": "every current cause is one the question may settle",
+  "withFiveWords": "asked",
+  "whyFive": "every current cause is one the question may settle"
+ },
+ {
+  "program": "gerd-synthetic.ppl",
+  "patient": "other-encounter",
+  "evidence": "q.demo",
+  "causes": [
+   {
+    "cause": "Inadmissible",
+    "reason": "InadmissibleSeen"
+   }
+  ],
+  "matters": true,
+  "hasAsk": true,
+  "withThreeWords": "asked",
+  "why": "every current cause is one the question may settle",
+  "withFiveWords": "asked",
+  "whyFive": "every current cause is one the question may settle"
+ },
+ {
+  "program": "gerd-synthetic.ppl",
+  "patient": "other-episode",
+  "evidence": "q.demo",
+  "causes": [
+   {
+    "cause": "Inadmissible",
+    "reason": "InadmissibleSeen"
+   }
+  ],
+  "matters": true,
+  "hasAsk": true,
+  "withThreeWords": "asked",
+  "why": "every current cause is one the question may settle",
+  "withFiveWords": "asked",
+  "whyFive": "every current cause is one the question may settle"
+ },
+ {
+  "program": "gerd-synthetic.ppl",
+  "patient": "retracted",
+  "evidence": "q.demo",
+  "causes": [
+   {
+    "cause": "Missing",
+    "reason": "NoInDomainRecord"
+   }
+  ],
+  "matters": true,
+  "hasAsk": true,
+  "withThreeWords": "asked",
+  "why": "every current cause is one the question may settle",
+  "withFiveWords": "asked",
+  "whyFive": "every current cause is one the question may settle"
+ }
+]

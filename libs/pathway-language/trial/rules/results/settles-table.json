@@ -1,0 +1,6450 @@
+[
+ {
+  "case": "S1",
+  "entry": "1",
+  "evidence": "q.demo",
+  "causes": [
+   {
+    "cause": "Missing",
+    "reason": "NoInDomainRecord"
+   }
+  ],
+  "matters": true,
+  "asserted": true,
+  "cells": [
+   {
+    "settles": [
+     "missing"
+    ],
+    "agent": "asked",
+    "rule": "asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "conflicting"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / NoInDomainRecord"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / NoInDomainRecord"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / NoInDomainRecord"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / NoInDomainRecord"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "invalid"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / NoInDomainRecord"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / NoInDomainRecord"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / NoInDomainRecord"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / NoInDomainRecord"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "inadmissible"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / NoInDomainRecord"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / NoInDomainRecord"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / NoInDomainRecord"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / NoInDomainRecord"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "indeterminate"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / NoInDomainRecord"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / NoInDomainRecord"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / NoInDomainRecord"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / NoInDomainRecord"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "missing",
+     "conflicting",
+     "invalid",
+     "inadmissible",
+     "indeterminate"
+    ],
+    "agent": "asked",
+    "rule": "asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "missing",
+     "inadmissible",
+     "indeterminate"
+    ],
+    "agent": "asked",
+    "rule": "asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "case": "S2a",
+  "entry": "2-episode",
+  "evidence": "q.demo",
+  "causes": [
+   {
+    "cause": "Inadmissible",
+    "reason": "InadmissibleSeen"
+   }
+  ],
+  "matters": true,
+  "asserted": true,
+  "cells": [
+   {
+    "settles": [
+     "missing"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "conflicting"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "invalid"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "inadmissible"
+    ],
+    "agent": "asked",
+    "rule": "asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "indeterminate"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "missing",
+     "conflicting",
+     "invalid",
+     "inadmissible",
+     "indeterminate"
+    ],
+    "agent": "asked",
+    "rule": "asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "missing",
+     "inadmissible",
+     "indeterminate"
+    ],
+    "agent": "asked",
+    "rule": "asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "case": "S2b",
+  "entry": "2-encounter",
+  "evidence": "q.demo",
+  "causes": [
+   {
+    "cause": "Inadmissible",
+    "reason": "InadmissibleSeen"
+   }
+  ],
+  "matters": true,
+  "asserted": true,
+  "cells": [
+   {
+    "settles": [
+     "missing"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "conflicting"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "invalid"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "inadmissible"
+    ],
+    "agent": "asked",
+    "rule": "asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "indeterminate"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "missing",
+     "conflicting",
+     "invalid",
+     "inadmissible",
+     "indeterminate"
+    ],
+    "agent": "asked",
+    "rule": "asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "missing",
+     "inadmissible",
+     "indeterminate"
+    ],
+    "agent": "asked",
+    "rule": "asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "case": "S2c",
+  "entry": "2-kind",
+  "evidence": "q.fosfo",
+  "causes": [
+   {
+    "cause": "Inadmissible",
+    "reason": "InadmissibleSeen"
+   }
+  ],
+  "matters": true,
+  "asserted": true,
+  "cells": [
+   {
+    "settles": [
+     "missing"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "conflicting"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "invalid"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "inadmissible"
+    ],
+    "agent": "asked",
+    "rule": "asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "indeterminate"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "missing",
+     "conflicting",
+     "invalid",
+     "inadmissible",
+     "indeterminate"
+    ],
+    "agent": "asked",
+    "rule": "asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "missing",
+     "inadmissible",
+     "indeterminate"
+    ],
+    "agent": "asked",
+    "rule": "asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "case": "S3",
+  "entry": "3",
+  "evidence": "q.demo",
+  "causes": [
+   {
+    "cause": "InsufficientEvidence",
+    "reason": "NonInformativeSeen"
+   }
+  ],
+  "matters": true,
+  "asserted": true,
+  "cells": [
+   {
+    "settles": [
+     "missing"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "InsufficientEvidence / NonInformativeSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "InsufficientEvidence / NonInformativeSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "InsufficientEvidence / NonInformativeSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "InsufficientEvidence / NonInformativeSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "conflicting"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "InsufficientEvidence / NonInformativeSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "InsufficientEvidence / NonInformativeSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "InsufficientEvidence / NonInformativeSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "InsufficientEvidence / NonInformativeSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "invalid"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "InsufficientEvidence / NonInformativeSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "InsufficientEvidence / NonInformativeSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "InsufficientEvidence / NonInformativeSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "InsufficientEvidence / NonInformativeSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "inadmissible"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "InsufficientEvidence / NonInformativeSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "InsufficientEvidence / NonInformativeSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "InsufficientEvidence / NonInformativeSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "InsufficientEvidence / NonInformativeSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "indeterminate"
+    ],
+    "agent": "asked",
+    "rule": "asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "missing",
+     "conflicting",
+     "invalid",
+     "inadmissible",
+     "indeterminate"
+    ],
+    "agent": "asked",
+    "rule": "asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "missing",
+     "inadmissible",
+     "indeterminate"
+    ],
+    "agent": "asked",
+    "rule": "asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "case": "S4",
+  "entry": "4",
+  "evidence": "q.demo",
+  "causes": [
+   {
+    "cause": "Missing",
+    "reason": "NoInDomainRecord"
+   },
+   {
+    "cause": "InsufficientEvidence",
+    "reason": "CellIncomplete"
+   }
+  ],
+  "matters": true,
+  "asserted": true,
+  "cells": [
+   {
+    "settles": [
+     "missing"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "InsufficientEvidence / CellIncomplete"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "InsufficientEvidence / CellIncomplete"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "InsufficientEvidence / CellIncomplete"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "InsufficientEvidence / CellIncomplete"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "conflicting"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "InsufficientEvidence / CellIncomplete"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "InsufficientEvidence / CellIncomplete"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "InsufficientEvidence / CellIncomplete"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "InsufficientEvidence / CellIncomplete"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "invalid"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "InsufficientEvidence / CellIncomplete"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "InsufficientEvidence / CellIncomplete"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "InsufficientEvidence / CellIncomplete"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "InsufficientEvidence / CellIncomplete"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "inadmissible"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "InsufficientEvidence / CellIncomplete"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "InsufficientEvidence / CellIncomplete"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "InsufficientEvidence / CellIncomplete"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "InsufficientEvidence / CellIncomplete"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "indeterminate"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "InsufficientEvidence / CellIncomplete"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "InsufficientEvidence / CellIncomplete"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "InsufficientEvidence / CellIncomplete"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "InsufficientEvidence / CellIncomplete"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "missing",
+     "conflicting",
+     "invalid",
+     "inadmissible",
+     "indeterminate"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "InsufficientEvidence / CellIncomplete"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "InsufficientEvidence / CellIncomplete"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "InsufficientEvidence / CellIncomplete"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "InsufficientEvidence / CellIncomplete"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "missing",
+     "inadmissible",
+     "indeterminate"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "InsufficientEvidence / CellIncomplete"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "InsufficientEvidence / CellIncomplete"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "InsufficientEvidence / CellIncomplete"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "InsufficientEvidence / CellIncomplete"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "case": "S5a",
+  "entry": "5-missing-field",
+  "evidence": "q.demo",
+  "causes": [
+   {
+    "cause": "Missing",
+    "reason": "FieldAbsent:assertion"
+   }
+  ],
+  "matters": true,
+  "asserted": false,
+  "cells": [
+   {
+    "settles": [
+     "missing"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / FieldAbsent:assertion"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / FieldAbsent:assertion"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / FieldAbsent:assertion"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / FieldAbsent:assertion"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "conflicting"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / FieldAbsent:assertion"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / FieldAbsent:assertion"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / FieldAbsent:assertion"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / FieldAbsent:assertion"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "invalid"
+    ],
+    "agent": "the spec does not say",
+    "rule": "depends on an open owner point",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / FieldAbsent:assertion"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / FieldAbsent:assertion"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "inadmissible"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / FieldAbsent:assertion"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / FieldAbsent:assertion"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / FieldAbsent:assertion"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / FieldAbsent:assertion"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "indeterminate"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / FieldAbsent:assertion"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / FieldAbsent:assertion"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / FieldAbsent:assertion"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / FieldAbsent:assertion"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "missing",
+     "conflicting",
+     "invalid",
+     "inadmissible",
+     "indeterminate"
+    ],
+    "agent": "the spec does not say",
+    "rule": "depends on an open owner point",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / FieldAbsent:assertion"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / FieldAbsent:assertion"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "missing",
+     "inadmissible",
+     "indeterminate"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / FieldAbsent:assertion"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / FieldAbsent:assertion"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / FieldAbsent:assertion"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / FieldAbsent:assertion"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "case": "S5b",
+  "entry": "5-unreadable-field",
+  "evidence": "q.demo",
+  "causes": [
+   {
+    "cause": "Invalid",
+    "reason": "FieldMalformed:assertion"
+   }
+  ],
+  "matters": true,
+  "asserted": false,
+  "cells": [
+   {
+    "settles": [
+     "missing"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / FieldMalformed:assertion"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / FieldMalformed:assertion"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / FieldMalformed:assertion"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / FieldMalformed:assertion"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "conflicting"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / FieldMalformed:assertion"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / FieldMalformed:assertion"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / FieldMalformed:assertion"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / FieldMalformed:assertion"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "invalid"
+    ],
+    "agent": "the spec does not say",
+    "rule": "depends on an open owner point",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / FieldMalformed:assertion"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / FieldMalformed:assertion"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "inadmissible"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / FieldMalformed:assertion"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / FieldMalformed:assertion"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / FieldMalformed:assertion"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / FieldMalformed:assertion"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "indeterminate"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / FieldMalformed:assertion"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / FieldMalformed:assertion"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / FieldMalformed:assertion"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / FieldMalformed:assertion"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "missing",
+     "conflicting",
+     "invalid",
+     "inadmissible",
+     "indeterminate"
+    ],
+    "agent": "the spec does not say",
+    "rule": "depends on an open owner point",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / FieldMalformed:assertion"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / FieldMalformed:assertion"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "missing",
+     "inadmissible",
+     "indeterminate"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / FieldMalformed:assertion"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / FieldMalformed:assertion"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / FieldMalformed:assertion"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / FieldMalformed:assertion"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "case": "S6",
+  "entry": "6-inadmissible-indeterminate",
+  "evidence": "q.demo",
+  "causes": [
+   {
+    "cause": "Inadmissible",
+    "reason": "InadmissibleSeen"
+   },
+   {
+    "cause": "InsufficientEvidence",
+    "reason": "NonInformativeSeen"
+   }
+  ],
+  "matters": true,
+  "asserted": true,
+  "cells": [
+   {
+    "settles": [
+     "missing"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen",
+       "InsufficientEvidence / NonInformativeSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen",
+       "InsufficientEvidence / NonInformativeSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen",
+       "InsufficientEvidence / NonInformativeSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen",
+       "InsufficientEvidence / NonInformativeSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "conflicting"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen",
+       "InsufficientEvidence / NonInformativeSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen",
+       "InsufficientEvidence / NonInformativeSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen",
+       "InsufficientEvidence / NonInformativeSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen",
+       "InsufficientEvidence / NonInformativeSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "invalid"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen",
+       "InsufficientEvidence / NonInformativeSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen",
+       "InsufficientEvidence / NonInformativeSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen",
+       "InsufficientEvidence / NonInformativeSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen",
+       "InsufficientEvidence / NonInformativeSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "inadmissible"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "InsufficientEvidence / NonInformativeSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "InsufficientEvidence / NonInformativeSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "InsufficientEvidence / NonInformativeSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "InsufficientEvidence / NonInformativeSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "indeterminate"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Inadmissible / InadmissibleSeen"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "missing",
+     "conflicting",
+     "invalid",
+     "inadmissible",
+     "indeterminate"
+    ],
+    "agent": "asked",
+    "rule": "asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "missing",
+     "inadmissible",
+     "indeterminate"
+    ],
+    "agent": "asked",
+    "rule": "asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": true,
+      "question": "ask",
+      "correct": [],
+      "why": "every current cause is one the question may settle"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "case": "S7a",
+  "entry": "7-missing-failed-source",
+  "evidence": "q.demo",
+  "causes": [
+   {
+    "cause": "Missing",
+    "reason": "NoInDomainRecord"
+   },
+   {
+    "cause": "Unavailable",
+    "reason": "AcquisitionFailed"
+   }
+  ],
+  "matters": true,
+  "asserted": true,
+  "cells": [
+   {
+    "settles": [
+     "missing"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "conflicting"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "invalid"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "inadmissible"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "indeterminate"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "missing",
+     "conflicting",
+     "invalid",
+     "inadmissible",
+     "indeterminate"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "missing",
+     "inadmissible",
+     "indeterminate"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "case": "S7b",
+  "entry": "7-missing-rejected-item",
+  "evidence": "q.demo",
+  "causes": [
+   {
+    "cause": "Missing",
+    "reason": "NoInDomainRecord"
+   },
+   {
+    "cause": "Invalid",
+    "reason": "ItemRejected"
+   }
+  ],
+  "matters": true,
+  "asserted": true,
+  "cells": [
+   {
+    "settles": [
+     "missing"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "conflicting"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "invalid"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "inadmissible"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "indeterminate"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "missing",
+     "conflicting",
+     "invalid",
+     "inadmissible",
+     "indeterminate"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "missing",
+     "inadmissible",
+     "indeterminate"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "case": "S7c",
+  "entry": "7-inadmissible-failed-source",
+  "evidence": "q.demo",
+  "causes": [
+   {
+    "cause": "Unavailable",
+    "reason": "AcquisitionFailed"
+   },
+   {
+    "cause": "Inadmissible",
+    "reason": "InadmissibleSeen"
+   }
+  ],
+  "matters": true,
+  "asserted": true,
+  "cells": [
+   {
+    "settles": [
+     "missing"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "conflicting"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "invalid"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "inadmissible"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "indeterminate"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "missing",
+     "conflicting",
+     "invalid",
+     "inadmissible",
+     "indeterminate"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "missing",
+     "inadmissible",
+     "indeterminate"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "case": "S7d",
+  "entry": "7-inadmissible-rejected-item",
+  "evidence": "q.demo",
+  "causes": [
+   {
+    "cause": "Invalid",
+    "reason": "ItemRejected"
+   },
+   {
+    "cause": "Inadmissible",
+    "reason": "InadmissibleSeen"
+   }
+  ],
+  "matters": true,
+  "asserted": true,
+  "cells": [
+   {
+    "settles": [
+     "missing"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "conflicting"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "invalid"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "inadmissible"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "indeterminate"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "missing",
+     "conflicting",
+     "invalid",
+     "inadmissible",
+     "indeterminate"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "missing",
+     "inadmissible",
+     "indeterminate"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "case": "S7e",
+  "entry": "7-indeterminate-failed-source",
+  "evidence": "q.demo",
+  "causes": [
+   {
+    "cause": "Unavailable",
+    "reason": "AcquisitionFailed"
+   },
+   {
+    "cause": "InsufficientEvidence",
+    "reason": "NonInformativeSeen"
+   }
+  ],
+  "matters": true,
+  "asserted": true,
+  "cells": [
+   {
+    "settles": [
+     "missing"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "conflicting"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "invalid"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "inadmissible"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "indeterminate"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "missing",
+     "conflicting",
+     "invalid",
+     "inadmissible",
+     "indeterminate"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "missing",
+     "inadmissible",
+     "indeterminate"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / AcquisitionFailed"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "case": "S7f",
+  "entry": "7-indeterminate-rejected-item",
+  "evidence": "q.demo",
+  "causes": [
+   {
+    "cause": "Invalid",
+    "reason": "ItemRejected"
+   },
+   {
+    "cause": "InsufficientEvidence",
+    "reason": "NonInformativeSeen"
+   }
+  ],
+  "matters": true,
+  "asserted": true,
+  "cells": [
+   {
+    "settles": [
+     "missing"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "conflicting"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "invalid"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "inadmissible"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "indeterminate"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "missing",
+     "conflicting",
+     "invalid",
+     "inadmissible",
+     "indeterminate"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "missing",
+     "inadmissible",
+     "indeterminate"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / ItemRejected"
+      ],
+      "why": "a gap exists, and an answer never settles a gap"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "case": "S8a",
+  "entry": "8-terminology",
+  "evidence": "q.demo",
+  "causes": [
+   {
+    "cause": "Unavailable",
+    "reason": "TerminologyUnavailable"
+   }
+  ],
+  "matters": true,
+  "asserted": true,
+  "cells": [
+   {
+    "settles": [
+     "missing"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / TerminologyUnavailable"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / TerminologyUnavailable"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / TerminologyUnavailable"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / TerminologyUnavailable"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "conflicting"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / TerminologyUnavailable"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / TerminologyUnavailable"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / TerminologyUnavailable"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / TerminologyUnavailable"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "invalid"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / TerminologyUnavailable"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / TerminologyUnavailable"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / TerminologyUnavailable"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / TerminologyUnavailable"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "inadmissible"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / TerminologyUnavailable"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / TerminologyUnavailable"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / TerminologyUnavailable"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / TerminologyUnavailable"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "indeterminate"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / TerminologyUnavailable"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / TerminologyUnavailable"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / TerminologyUnavailable"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / TerminologyUnavailable"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "missing",
+     "conflicting",
+     "invalid",
+     "inadmissible",
+     "indeterminate"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / TerminologyUnavailable"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / TerminologyUnavailable"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / TerminologyUnavailable"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / TerminologyUnavailable"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "missing",
+     "inadmissible",
+     "indeterminate"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / TerminologyUnavailable"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / TerminologyUnavailable"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / TerminologyUnavailable"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Unavailable / TerminologyUnavailable"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "case": "S8b",
+  "entry": "8-correction-target-absent",
+  "evidence": "q.demo",
+  "causes": [
+   {
+    "cause": "Missing",
+    "reason": "CorrectionTargetAbsent"
+   }
+  ],
+  "matters": true,
+  "asserted": true,
+  "cells": [
+   {
+    "settles": [
+     "missing"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / CorrectionTargetAbsent"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / CorrectionTargetAbsent"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / CorrectionTargetAbsent"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / CorrectionTargetAbsent"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "conflicting"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / CorrectionTargetAbsent"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / CorrectionTargetAbsent"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / CorrectionTargetAbsent"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / CorrectionTargetAbsent"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "invalid"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / CorrectionTargetAbsent"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / CorrectionTargetAbsent"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / CorrectionTargetAbsent"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / CorrectionTargetAbsent"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "inadmissible"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / CorrectionTargetAbsent"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / CorrectionTargetAbsent"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / CorrectionTargetAbsent"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / CorrectionTargetAbsent"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "indeterminate"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / CorrectionTargetAbsent"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / CorrectionTargetAbsent"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / CorrectionTargetAbsent"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / CorrectionTargetAbsent"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "missing",
+     "conflicting",
+     "invalid",
+     "inadmissible",
+     "indeterminate"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / CorrectionTargetAbsent"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / CorrectionTargetAbsent"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / CorrectionTargetAbsent"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / CorrectionTargetAbsent"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   },
+   {
+    "settles": [
+     "missing",
+     "inadmissible",
+     "indeterminate"
+    ],
+    "agent": "not asked",
+    "rule": "not asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / CorrectionTargetAbsent"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / CorrectionTargetAbsent"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / CorrectionTargetAbsent"
+      ],
+      "why": "a current cause is not one the question may settle"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Missing / CorrectionTargetAbsent"
+      ],
+      "why": "a current cause is not one the question may settle"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "case": "S9",
+  "entry": "9-and-10",
+  "evidence": "q.demo",
+  "causes": [
+   {
+    "cause": "Conflicting",
+    "reason": "AssertionConflict"
+   }
+  ],
+  "matters": true,
+  "asserted": true,
+  "cells": [
+   {
+    "settles": [
+     "conflicting"
+    ],
+    "agent": "asked",
+    "rule": "asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": true,
+      "question": "disagreement",
+      "correct": [],
+      "why": "the records disagree, and only the provider can settle that"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": true,
+      "question": "disagreement",
+      "correct": [],
+      "why": "the records disagree, and only the provider can settle that"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": true,
+      "question": "disagreement",
+      "correct": [],
+      "why": "the records disagree, and only the provider can settle that"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": true,
+      "question": "disagreement",
+      "correct": [],
+      "why": "the records disagree, and only the provider can settle that"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "case": "S10a",
+  "entry": "9-and-10",
+  "evidence": "q.demo",
+  "causes": [
+   {
+    "cause": "Conflicting",
+    "reason": "AssertionConflict"
+   }
+  ],
+  "matters": true,
+  "asserted": true,
+  "cells": [
+   {
+    "settles": [
+     "missing",
+     "inadmissible",
+     "indeterminate"
+    ],
+    "agent": "asked",
+    "rule": "asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": true,
+      "question": "disagreement",
+      "correct": [],
+      "why": "the records disagree, and only the provider can settle that"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": true,
+      "question": "disagreement",
+      "correct": [],
+      "why": "the records disagree, and only the provider can settle that"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": true,
+      "question": "disagreement",
+      "correct": [],
+      "why": "the records disagree, and only the provider can settle that"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": true,
+      "question": "disagreement",
+      "correct": [],
+      "why": "the records disagree, and only the provider can settle that"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "case": "S10b",
+  "entry": "9-and-10",
+  "evidence": "q.demo",
+  "causes": [
+   {
+    "cause": "Conflicting",
+    "reason": "AssertionConflict"
+   }
+  ],
+  "matters": true,
+  "asserted": true,
+  "cells": [
+   {
+    "settles": "no ask",
+    "agent": "asked",
+    "rule": "asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": true,
+      "question": "disagreement",
+      "correct": [],
+      "why": "the records disagree, and only the provider can settle that"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": true,
+      "question": "disagreement",
+      "correct": [],
+      "why": "the records disagree, and only the provider can settle that"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": true,
+      "question": "disagreement",
+      "correct": [],
+      "why": "the records disagree, and only the provider can settle that"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": true,
+      "question": "disagreement",
+      "correct": [],
+      "why": "the records disagree, and only the provider can settle that"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "case": "S11",
+  "entry": "11",
+  "evidence": "q.g6pd",
+  "causes": [
+   {
+    "cause": "Conflicting",
+    "reason": "AssertionConflict"
+   }
+  ],
+  "matters": false,
+  "asserted": true,
+  "cells": [
+   {
+    "settles": [
+     "conflicting"
+    ],
+    "agent": "asked",
+    "rule": "asked",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": true,
+      "question": "disagreement",
+      "correct": [],
+      "why": "the records disagree, and only the provider can settle that"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": true,
+      "question": "disagreement",
+      "correct": [],
+      "why": "the records disagree, and only the provider can settle that"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": true,
+      "question": "disagreement",
+      "correct": [],
+      "why": "the records disagree, and only the provider can settle that"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": true,
+      "question": "disagreement",
+      "correct": [],
+      "why": "the records disagree, and only the provider can settle that"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "case": "S12a",
+  "entry": "12-unreadable-field",
+  "evidence": "q.demo",
+  "causes": [
+   {
+    "cause": "Conflicting",
+    "reason": "AssertionConflict"
+   },
+   {
+    "cause": "Invalid",
+    "reason": "FieldMalformed:assertion"
+   }
+  ],
+  "matters": true,
+  "asserted": false,
+  "cells": [
+   {
+    "settles": [
+     "missing",
+     "conflicting",
+     "invalid",
+     "inadmissible",
+     "indeterminate"
+    ],
+    "agent": "the spec does not say",
+    "rule": "depends on an open owner point",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": true,
+      "question": "disagreement",
+      "correct": [
+       "Invalid / FieldMalformed:assertion"
+      ],
+      "why": "the records disagree; another cause is also present (open point d, taken as: still asked)"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / FieldMalformed:assertion"
+      ],
+      "why": "the records disagree, but another cause is also present (open point d, taken as: not asked)"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": true,
+      "question": "disagreement",
+      "correct": [
+       "Invalid / FieldMalformed:assertion"
+      ],
+      "why": "the records disagree; another cause is also present (open point d, taken as: still asked)"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "Invalid / FieldMalformed:assertion"
+      ],
+      "why": "the records disagree, but another cause is also present (open point d, taken as: not asked)"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "case": "S12b",
+  "entry": "12-incomplete-coverage",
+  "evidence": "q.demo",
+  "causes": [
+   {
+    "cause": "Conflicting",
+    "reason": "AssertionConflict"
+   },
+   {
+    "cause": "InsufficientEvidence",
+    "reason": "CellIncomplete"
+   }
+  ],
+  "matters": true,
+  "asserted": false,
+  "cells": [
+   {
+    "settles": [
+     "missing",
+     "conflicting",
+     "invalid",
+     "inadmissible",
+     "indeterminate"
+    ],
+    "agent": "the spec does not say",
+    "rule": "depends on an open owner point",
+    "ways": [
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "asked",
+      "asked": true,
+      "question": "disagreement",
+      "correct": [
+       "InsufficientEvidence / CellIncomplete"
+      ],
+      "why": "the records disagree; another cause is also present (open point d, taken as: still asked)"
+     },
+     {
+      "invalid": "answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "InsufficientEvidence / CellIncomplete"
+      ],
+      "why": "the records disagree, but another cause is also present (open point d, taken as: not asked)"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "asked",
+      "asked": true,
+      "question": "disagreement",
+      "correct": [
+       "InsufficientEvidence / CellIncomplete"
+      ],
+      "why": "the records disagree; another cause is also present (open point d, taken as: still asked)"
+     },
+     {
+      "invalid": "not answerable",
+      "conflictWithOther": "not asked",
+      "asked": false,
+      "question": null,
+      "correct": [
+       "InsufficientEvidence / CellIncomplete"
+      ],
+      "why": "the records disagree, but another cause is also present (open point d, taken as: not asked)"
+     }
+    ]
+   }
+  ]
+ }
+]
