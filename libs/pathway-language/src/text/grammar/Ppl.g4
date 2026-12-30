@@ -325,14 +325,19 @@ recommendationDeclaration
     : 'recommendation' identifier (recommendationClause | annotation)+
     ;
 
-// [PPL]
+// [PPL] Direction, strength, overrides and the second reviewer are from the language improvements design,
+// sections 3 and 4; 'indicated by routes' is from the care-plan shape design.
 recommendationClause
-    : 'action' 'education' STRING                                       #recommendationAction
-    | 'indicated' 'when' expression                                     #recommendationIndicated
-    | 'requires' conditionList                                          #recommendationRequires
-    | 'excluded' 'when' conditionList                                   #recommendationExcluded
-    | 'safety' (STRING 'version' versionSpecifier | undecidedReference) #recommendationSafety
-    | 'review' 'clinician'                                              #recommendationReview
+    : 'action' 'education' STRING                                                   #recommendationAction
+    | 'direction' ('for' | 'against')                                               #recommendationDirection
+    | 'strength' (STRING | 'none')                                                  #recommendationStrength
+    | 'indicated' 'when' expression                                                 #recommendationIndicated
+    | 'indicated' 'by' 'routes'                                                     #recommendationByRoutes
+    | 'requires' conditionList                                                      #recommendationRequires
+    | 'excluded' 'when' conditionList                                               #recommendationExcluded
+    | 'overrides' identifier (',' identifier)*                                      #recommendationOverrides
+    | 'safety' (STRING 'version' versionSpecifier | undecidedReference | 'none')    #recommendationSafety
+    | 'review' 'clinician' ('with' 'patient')?                                      #recommendationReview
     ;
 
 // [PPL] 'list' marks a whole undecided list, so the parser never needs the declared type (R-UND-7).

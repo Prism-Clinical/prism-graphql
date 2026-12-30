@@ -41,11 +41,11 @@ describe('the tree of the spec example', () => {
       nonclinical: { span: span(3, 1, 12) },
       rationale: null,
     });
-    expect(tree!.span).toEqual(lines(1, 1, 51, 23));
+    expect(tree!.span).toEqual(lines(1, 1, 53, 23));
   });
 
-  it('holds only the statement kinds built so far, in source order', () => {
-    expect(tree!.statements.map((s) => s.kind)).toEqual(['codesystem', 'valueset', 'valueset', 'expansion', 'expansion', 'citation', 'evidence', 'evidence']);
+  it('holds every statement, in source order', () => {
+    expect(tree!.statements.map((s) => s.kind)).toEqual(['codesystem', 'valueset', 'valueset', 'expansion', 'expansion', 'citation', 'evidence', 'evidence', 'applicability', 'define', 'define', 'recommendation']);
   });
 
   it('has the code system and value sets, with exact spans', () => {
@@ -366,10 +366,10 @@ describe('parseProgram and the tree', () => {
     expect(parse('citation "C" file \'f\'\n').tree).not.toBeNull();
   });
 
-  it('leaves out statement kinds that are not built yet', () => {
+  it('keeps the statements in the order they were written', () => {
     const { tree, diagnostics } = parse('define "A": "B"\ncodesystem "D": \'d\'\napplicability "In scope": true\n');
     expect(diagnostics).toEqual([]);
-    expect(tree!.statements.map((s) => s.kind)).toEqual(['codesystem']);
+    expect(tree!.statements.map((s) => s.kind)).toEqual(['define', 'codesystem', 'applicability']);
   });
 });
 
@@ -424,6 +424,9 @@ describe('the clause list', () => {
         // Time addendum, R-EARLY-1
         'evidence / counts from',
         'evidence / not within',
+        // Care-plan shape design, R-SHAPE-21: exactly one of the two, which rules.ts checks
+        'recommendation / indicated when',
+        'recommendation / indicated by routes',
         'reading / counts from',
         'reading / not within',
       ].sort(),

@@ -2,7 +2,8 @@ import type { Token } from 'antlr4ng';
 import type { PplCode } from './diagnostic';
 import { PplParser } from './grammar/generated/PplParser';
 import type { Position, Span } from './span';
-import type { TextNode } from './tree';
+import type { AnnotationContext, ExpressionContext } from './grammar/generated/PplParser';
+import type { ConditionNode, TextNode } from './tree';
 
 /** How the tree builders hand over a diagnostic; the caller adds severity and the enclosing declaration. */
 export type Report = (code: PplCode, span: Span, message: string, related?: Span) => void;
@@ -90,4 +91,8 @@ export interface TreeTools {
   readonly report: Report;
   /** Reports REPEATED_CLAUSE and MISSING_CLAUSE for the clauses found in one statement. */
   readonly check: (statement: string, head: Span, found: readonly FoundClause[]) => void;
+  /** Reads the `rationale` and `cites` a statement holds, as nodes and as clauses for `check`. */
+  readonly annotations: (list: readonly AnnotationContext[]) => { clauses: FoundClause[]; rationale: TextNode | null; cites: readonly TextNode[] };
+  /** Builds one condition and reports a limit that does not stand alone (R-LIM-2). */
+  readonly condition: (ctx: ExpressionContext) => ConditionNode;
 }

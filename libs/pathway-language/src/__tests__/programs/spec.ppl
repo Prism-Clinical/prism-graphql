@@ -43,6 +43,8 @@ define "Has alarm symptom": "Alarm symptom".value
 
 recommendation "Smaller meals"
   action education 'Eat smaller, more frequent meals'
+  direction for
+  strength none
   indicated when "Has reported GERD"
   requires none
   excluded when "Has alarm symptom"

@@ -19,7 +19,6 @@ import {
 } from './grammar/generated/PplParser';
 import type {
   AdmitKindContext,
-  AnnotationContext,
   CountsWhenMissingContext,
   CriterionContext,
   EvidenceDeclarationContext,
@@ -48,7 +47,7 @@ import type {
 } from './tree';
 
 /** The small helpers every clause builder needs, bound to one file and one place for diagnostics. */
-function helpers({ file, report }: TreeTools) {
+export function helpers({ file, report }: Pick<TreeTools, 'file' | 'report'>) {
   const spanOf = (node: ParserRuleContext | TerminalNode): Span =>
     'symbol' in node ? spanBetween(file, node.symbol, node.symbol) : spanBetween(file, node.start!, node.stop!);
   const text = (node: TerminalNode): TextNode => decodeText(node.symbol, file, report);
@@ -212,15 +211,11 @@ export function buildSelection(clauses: readonly SelectionClauseContext[], tools
 }
 
 /**
- * Builds one `evidence` statement. `annotations` reads the `rationale` and `cites` that the statement holds.
+ * Builds one `evidence` statement.
  *
  * The tree keeps clauses under fixed names, so the order they were written in does not matter (R-LANG-11).
  */
-export function buildEvidence(
-  ctx: EvidenceDeclarationContext,
-  tools: TreeTools,
-  annotations: (list: readonly AnnotationContext[]) => { clauses: FoundClause[]; rationale: TextNode | null; cites: readonly TextNode[] },
-): EvidenceNode {
+export function buildEvidence(ctx: EvidenceDeclarationContext, tools: TreeTools): EvidenceNode {
   const { spanOf, text, name } = helpers(tools);
   const nameNode = name(ctx.identifier());
   const head = spanBetween(tools.file, ctx.start!, ctx.identifier().stop!);
@@ -248,7 +243,7 @@ export function buildEvidence(
   }
   found.sort((a, b) => a.span.start.line - b.span.start.line || a.span.start.column - b.span.start.column);
 
-  const { clauses, rationale, cites } = annotations(ctx.annotation());
+  const { clauses, rationale, cites } = tools.annotations(ctx.annotation());
   if (undecidedCtx === null) {
     tools.check('evidence', head, [...found, ...clauses]);
   } else {

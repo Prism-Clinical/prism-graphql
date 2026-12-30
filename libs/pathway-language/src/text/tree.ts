@@ -41,7 +41,18 @@ export interface LibraryNode {
   readonly rationale: TextNode | null;
 }
 
-export type StatementNode = CodesystemNode | ValuesetNode | ExpansionNode | CitationNode | CoversNode | EvidenceNode;
+export type StatementNode =
+  | CodesystemNode
+  | ValuesetNode
+  | ExpansionNode
+  | CitationNode
+  | CoversNode
+  | EvidenceNode
+  | ApplicabilityNode
+  | DefineNode
+  | UndecidedItemNode
+  | FindingNode
+  | RecommendationNode;
 
 export interface CodesystemNode {
   readonly kind: 'codesystem';
@@ -313,6 +324,89 @@ export interface EvidenceNode extends SelectionNode {
   readonly undecided: TextNode | null;
   readonly established: CriterionNode | null;
   readonly refuted: CriterionNode | null;
+  readonly rationale: TextNode | null;
+  readonly cites: readonly TextNode[];
+}
+
+// ---- Rules, findings, recommendations, undecided items (P1.8) ---------------------------------
+
+/** `applicability "Name": <condition>` (R-LANG-8). */
+export interface ApplicabilityNode {
+  readonly kind: 'applicability';
+  readonly span: Span;
+  readonly name: TextNode;
+  readonly condition: ConditionNode;
+  readonly rationale: TextNode | null;
+  readonly cites: readonly TextNode[];
+}
+
+/** `define "Name": <condition>`. */
+export interface DefineNode {
+  readonly kind: 'define';
+  readonly span: Span;
+  readonly name: TextNode;
+  readonly condition: ConditionNode;
+  readonly rationale: TextNode | null;
+  readonly cites: readonly TextNode[];
+}
+
+export type UndecidedType = 'Boolean' | 'Conditions' | 'Evidence' | 'Urgency' | 'Safety';
+
+/** `undecided "Name": Type explains '…'` (spec 5.3). */
+export interface UndecidedItemNode {
+  readonly kind: 'undecided';
+  readonly span: Span;
+  readonly name: TextNode;
+  readonly type: WordNode<UndecidedType>;
+  readonly explains: TextNode | null;
+  readonly rationale: TextNode | null;
+  readonly cites: readonly TextNode[];
+}
+
+/** `finding "Name": <condition>` (spec 5.4). */
+export interface FindingNode {
+  readonly kind: 'finding';
+  readonly span: Span;
+  readonly name: TextNode;
+  readonly condition: ConditionNode;
+  readonly label: TextNode | null;
+  readonly heading: TextNode | null;
+  /** The name after `urgency undecided`; urgency has no decided form yet (R-UND-9). */
+  readonly urgency: { readonly span: Span; readonly undecided: TextNode } | null;
+  readonly rationale: TextNode | null;
+  readonly cites: readonly TextNode[];
+}
+
+/** A `requires` or `excluded when` list. `none` is a list that is empty on purpose; a missing clause is null. */
+export type ConditionListNode =
+  | { readonly kind: 'none'; readonly span: Span }
+  | { readonly kind: 'undecidedList'; readonly span: Span; readonly name: TextNode }
+  | { readonly kind: 'conditions'; readonly span: Span; readonly conditions: readonly ConditionNode[] };
+
+export interface RecommendationNode {
+  readonly kind: 'recommendation';
+  readonly span: Span;
+  readonly name: TextNode;
+  readonly action: { readonly span: Span; readonly kind: WordNode<'education'>; readonly text: TextNode } | null;
+  readonly direction: WordNode<'for' | 'against'> | null;
+  /** `words` is null for `strength none`: the source does not say (R-STR-1). */
+  readonly strength: { readonly span: Span; readonly words: TextNode | null } | null;
+  /** `indicated when <condition>` or `indicated by routes`; exactly one (R-SHAPE-21). */
+  readonly indicated:
+    | { readonly kind: 'when'; readonly span: Span; readonly condition: ConditionNode }
+    | { readonly kind: 'routes'; readonly span: Span }
+    | null;
+  readonly requires: ConditionListNode | null;
+  readonly excluded: ConditionListNode | null;
+  /** Null when `overrides` is not written. */
+  readonly overrides: readonly TextNode[] | null;
+  readonly safety:
+    | { readonly kind: 'checks'; readonly span: Span; readonly id: TextNode; readonly version: TextNode }
+    | { readonly kind: 'undecided'; readonly span: Span; readonly name: TextNode }
+    | { readonly kind: 'none'; readonly span: Span }
+    | null;
+  /** `review clinician`, or `review clinician with patient` (R-DEC-1). */
+  readonly review: { readonly span: Span; readonly withPatient: boolean } | null;
   readonly rationale: TextNode | null;
   readonly cites: readonly TextNode[];
 }

@@ -131,6 +131,7 @@ The grammar started as the trial grammar, `libs/pathway-language/trial/Ppl.g4` a
 | `usePair` | P1.7: new |
 | `useClass` | P1.7: new |
 | `admitRule` | P1.7: `episode` also takes `any` and `earlier` |
+| `recommendationClause` | P1.8: gains `direction`, `strength`, `overrides`, `indicated by routes`, `safety none` and `review clinician with patient`. It makes `direction`, `for`, `against`, `strength`, `routes`, `overrides` and `patient` words of the language |
 | `rejectedSymbol` | P1.6: new. Used by no rule. It makes `!=`, `~`, `!~`, `+`, `-`, `*`, `/` and `^` tokens, so that rejected CQL is named and not reported one character at a time |
 | `DATE` | P1.6: new, copied. Used by no rule: a date in a program is rejected by name |
 | `DATETIME` | P1.6: new, copied. Used by no rule |

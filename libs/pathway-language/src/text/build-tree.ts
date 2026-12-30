@@ -2,22 +2,24 @@ import type { ParserRuleContext, TerminalNode, Token } from 'antlr4ng';
 import { buildCondition, limitsIn } from './conditions';
 import type { PplCode, PplDiagnostic } from './diagnostic';
 import { buildEvidence } from './evidence';
+import { buildFinding, buildRecommendation, buildRule, buildUndecidedItem } from './rules';
 import {
   CitationFileContext,
   CitationLinesContext,
   CitationQuoteContext,
   CitationSha256Context,
-  ExpressionContext,
   ExpressionDefinitionContext,
 } from './grammar/generated/PplParser';
 import type {
   AnnotationContext,
+  ExpressionContext,
   IdentifierContext,
   ProgramContext,
   StatementContext,
 } from './grammar/generated/PplParser';
 import type { Span } from './span';
 import { decodeText, spanBetween } from './text';
+import type { TreeTools } from './text';
 import type {
   CitationNode,
   ConditionNode,
@@ -101,7 +103,6 @@ export const CLAUSES: readonly ClauseRule[] = [
 
   ...rules('recommendation', 'required', [
     'action',
-    'indicated when',
     'requires',
     'excluded when',
     'safety',
@@ -110,6 +111,9 @@ export const CLAUSES: readonly ClauseRule[] = [
     'strength',
   ]),
   ...rules('recommendation', 'optional', ['overrides', 'rationale', 'cites']),
+  // Exactly one of the two is required (care-plan shape design, R-SHAPE-21). The list cannot say "one of", so
+  // each is optional here and rules.ts reports a recommendation with neither or with both.
+  ...rules('recommendation', 'optional', ['indicated when', 'indicated by routes']),
 
   // Statements of later slices. Only the clauses the P1.4 card names are here yet.
   ...rules('reading', 'required', ['use']),
@@ -139,19 +143,6 @@ export function buildTree(ctx: ProgramContext, file: string): { tree: ProgramNod
   const text = (node: TerminalNode): TextNode => decodeText(node.symbol, file, report);
 
   const name = (ctx: IdentifierContext): TextNode => text((ctx.IDENTIFIER() ?? ctx.QUOTEDIDENTIFIER() ?? ctx.DELIMITEDIDENTIFIER())!);
-
-  /** The conditions directly inside a statement, in source order. No recursion, and none into a condition. */
-  const expressionsIn = (root: ParserRuleContext): ExpressionContext[] => {
-    const found: ExpressionContext[] = [];
-    const todo: ParserRuleContext[] = [root];
-    for (let node = todo.pop(); node !== undefined; node = todo.pop()) {
-      for (const child of [...node.children].reverse()) {
-        if (child instanceof ExpressionContext) found.push(child);
-        else if ('children' in child) todo.push(child as ParserRuleContext);
-      }
-    }
-    return found.reverse();
-  };
 
   /** Builds one condition and checks that a limit is the whole of a `define` and nothing else (R-LIM-2). */
   const condition = (ctx: ExpressionContext): ConditionNode => {
@@ -209,7 +200,9 @@ export function buildTree(ctx: ProgramContext, file: string): { tree: ProgramNod
     for (const rule of CLAUSES) {
       if (rule.statement !== statement || rule.state !== 'required' || found.some((f) => f.clause === rule.clause)) continue;
       const subject = statement === 'library' ? 'The library' : `This ${statement}`;
-      report('MISSING_CLAUSE', head, `${subject} has no '${rule.clause}' clause.`);
+      // 'none' writes a list that is empty on purpose (R-LANG-4).
+      const hint = rule.clause === 'requires' || rule.clause === 'excluded when' ? ` If there is none, write '${rule.clause} none'.` : '';
+      report('MISSING_CLAUSE', head, `${subject} has no '${rule.clause}' clause.${hint}`);
     }
   };
 
@@ -232,7 +225,7 @@ export function buildTree(ctx: ProgramContext, file: string): { tree: ProgramNod
     return { clauses, rationale, cites: cites ?? [] };
   };
 
-  const statement = (ctx: StatementContext): StatementNode | null => {
+  const statement = (ctx: StatementContext): StatementNode => {
     const span = spanOf(ctx);
     const codesystem = ctx.codesystemDefinition();
     const valueset = ctx.valuesetDefinition();
@@ -329,18 +322,30 @@ export function buildTree(ctx: ProgramContext, file: string): { tree: ProgramNod
     const evidence = ctx.evidenceDeclaration();
     if (evidence !== null) {
       declaration = name(evidence.identifier()).value;
-      return buildEvidence(evidence, { file, report, check }, annotations);
+      return buildEvidence(evidence, tools);
     }
 
-    // Not built yet: applicability, define, undecided, finding, recommendation. Their conditions are
-    // built all the same, so that what is wrong inside one is reported now.
-    const holder = ctx.expressionDefinition() ?? ctx.applicabilityDeclaration() ?? ctx.findingDeclaration() ?? ctx.recommendationDeclaration();
-    if (holder !== null) {
-      declaration = name(holder.identifier()).value;
-      for (const expression of expressionsIn(holder)) condition(expression);
+    const rule = ctx.expressionDefinition() ?? ctx.applicabilityDeclaration();
+    if (rule !== null) {
+      declaration = name(rule.identifier()).value;
+      return buildRule(rule, ctx.annotation(), tools);
     }
-    return null;
+    const undecided = ctx.undecidedDeclaration();
+    if (undecided !== null) {
+      declaration = name(undecided.identifier()).value;
+      return buildUndecidedItem(undecided, tools);
+    }
+    const finding = ctx.findingDeclaration();
+    if (finding !== null) {
+      declaration = name(finding.identifier()).value;
+      return buildFinding(finding, tools);
+    }
+    const recommendation = ctx.recommendationDeclaration()!;
+    declaration = name(recommendation.identifier()).value;
+    return buildRecommendation(recommendation, tools);
   };
+
+  const tools: TreeTools = { file, report, check, annotations, condition };
 
   const libraryCtx = ctx.libraryDefinition();
   const versionCtx = libraryCtx.versionSpecifier();
@@ -363,9 +368,8 @@ export function buildTree(ctx: ProgramContext, file: string): { tree: ProgramNod
 
   const statements: StatementNode[] = [];
   for (const statementCtx of ctx.statement()) {
-    const node = statement(statementCtx);
+    statements.push(statement(statementCtx));
     declaration = null;
-    if (node !== null) statements.push(node);
   }
 
   const last = ctx.statement().at(-1)?.stop ?? libraryEnd;
