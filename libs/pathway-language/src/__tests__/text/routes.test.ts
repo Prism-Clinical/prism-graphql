@@ -15,6 +15,8 @@ const first = <T>(body: string) => parse(body).tree!.statements[0] as unknown as
 const shape = (node: unknown) => JSON.parse(JSON.stringify(node, (key, value) => (key === 'span' ? undefined : value)));
 const ref = (name: string) => ({ kind: 'reference', name: { value: name } });
 const leaf = { stops: [], recommends: [], children: [] };
+const ROOT_INSIDE =
+  "This root begins inside the braces of another root, step or option. If a closing '}' is missing before it, add it. A root belongs at the top level of the program; inside a root, step or option, write 'step'.";
 
 /** Line and column of an offset in `source`. */
 const position = (source: string, offset: number) => {
@@ -294,9 +296,17 @@ describe('nodes', () => {
     expect(parse('root "R" when "A" { }\nstep "S" when "A" { }\n').diagnostics.map((d) => [d.rule, d.span.start.line])).toEqual([['S', 4]]);
     expect(errors('define "D": true\nrecommend "X"\n')).toEqual(["SYNTAX_ERROR 2:1 'recommend' belongs inside a root, a step or an option, between its braces."]);
     expect(errors('root "R" when "A" {\n  root "Inner" when "B" { }\n}\n')).toEqual([
-      "SYNTAX_ERROR 2:3 A root belongs at the top level of the program, not inside a root, step, option or choice. Here, write 'step'.",
+      `SYNTAX_ERROR 2:3 ${ROOT_INSIDE}`,
     ]);
-    expect(errors('root "R" when "A" { step "S" when "B" { root "Inner" when "B" { } } }\n')).toHaveLength(1);
+    // One diagnostic, whatever follows the inner root inside the outer one.
+    expect(errors('root "R" when "A" { step "S" when "B" { root "Inner" when "B" { } } }\n')).toEqual([`SYNTAX_ERROR 1:41 ${ROOT_INSIDE}`]);
+    expect(errors('root "R" when "A" {\n  root "Inner" when "B" { }\n  recommend "X"\n  step "S" when "B" { stop when "F" }\n}\nroot "Next" when {\n}\n')).toEqual([
+      `SYNTAX_ERROR 2:3 ${ROOT_INSIDE}`,
+      "SYNTAX_ERROR 6:18 Expected a condition after 'when', but found '{'.",
+    ]);
+    // Inside a group of roots the parser finds it, with the same words.
+    expect(errors('group "G" {\n  root "R" when "A" {\n    root "Inner" when "B" { }\n  }\n}\n')).toEqual([`SYNTAX_ERROR 3:5 ${ROOT_INSIDE}`]);
+    expect(parse('group "G" {\n  root "R" when "A" {\n    root "Inner" when "B" { }\n  }\n}\n').diagnostics[0]!.rule).toBe('G');
     expect(errors('root "R" when "A" { option "P" when "B" { } }\n')).toEqual(['SYNTAX_ERROR 1:21 An option belongs inside a choice: choice "Name" one of { option … }.']);
     expect(errors('root "R" when "A" { choice "C" one of { step "S" when "B" { } } }\n')).toEqual([
       "SYNTAX_ERROR 1:41 'step' belongs inside a root, a step or an option, between its braces.",
@@ -358,6 +368,57 @@ describe('nodes', () => {
       ['One', 5],
       ['Two', 6],
     ]);
+  });
+
+  it('gives one diagnostic for a step or a choice at the top level, whatever it holds', () => {
+    const step = 'step "Status known" when "K" {\n  step "Positive" when "P" { recommend "Give" }\n  step "Negative" when not "P" { recommend "None" stop when "F" }\n}\n';
+    expect(errors(step)).toEqual(["SYNTAX_ERROR 1:1 'step' belongs inside a root, a step or an option, between its braces."]);
+    expect(errors('choice "C" one of {\n  option "P" when "B" { recommend "Y" }\n  option "Q" when "C" { recommend "Z" }\n}\n')).toEqual([
+      "SYNTAX_ERROR 1:1 'choice' belongs inside a root, a step or an option, between its braces.",
+    ]);
+    // The root after it is read.
+    expect(parse(`${step}root "R" when {\n}\n`).diagnostics.map((d) => [d.rule, d.span.start.line - 2])).toEqual([
+      ['Status known', 1],
+      ['R', 5],
+    ]);
+  });
+
+  it('reads every root after a root whose closing brace is missing', () => {
+    const body = 'root "One" when "A" {\n  recommend "X"\nroot "Two" when "B" { recommend "Y" }\nroot "Three" when {\n}\n';
+    expect(errors(body)).toEqual([`SYNTAX_ERROR 3:1 ${ROOT_INSIDE}`, "SYNTAX_ERROR 4:19 Expected a condition after 'when', but found '{'."]);
+    // The brace missing is an inner one.
+    expect(errors('root "One" when "A" {\n  step "S" when "B" { recommend "X"\n}\nroot "Two" when "B" { recommend "Y" }\ndefine "D": true\n')).toEqual([`SYNTAX_ERROR 4:1 ${ROOT_INSIDE}`]);
+    expect(errors('root "One" when "A" {\nroot "Two" when "B" {\nroot "Three" when "C" { }\n')).toEqual([`SYNTAX_ERROR 2:1 ${ROOT_INSIDE}`, `SYNTAX_ERROR 3:1 ${ROOT_INSIDE}`]);
+  });
+
+  it('gives one diagnostic for an earlier statement written inside a root', () => {
+    const body = "root \"R\" when \"A\" {\n  define \"D\": true\n  recommend \"X\"\n}\nroot \"Next\" when \"B\" { }\n";
+    expect(parse(body).diagnostics.map((d) => [d.code, d.rule, d.span.start.line - 2])).toEqual([['SYNTAX_ERROR', 'R', 1]]);
+    // The brace that closes the root belongs to the root, not to the define.
+    expect(parse('root "R" when "A" {\n  define "D": true\n}\nroot "Next" when "B" { }\n').diagnostics.map((d) => [d.rule, d.span.start.line - 2])).toEqual([['R', 1]]);
+    // What follows an inner root inside the outer one is not read as part of the inner root.
+    expect(errors('root "R" when "A" {\n  root "Inner" when "B" { }\n  cites "C"\n}\n')).toEqual([`SYNTAX_ERROR 2:3 ${ROOT_INSIDE}`]);
+  });
+
+  it('leaves a word of the routes alone where it does not begin anything', () => {
+    // One diagnostic each, worded as for any other word of the language.
+    for (const word of ['step', 'root', 'group', 'sequence', 'stop', 'option', 'choice', 'recommend']) {
+      expect(errors(`define ${word}: true\n`)).toEqual([`SYNTAX_ERROR 1:8 '${word}' is a word of the language, so it cannot be a name unless it is in double quotes.`]);
+    }
+    expect(errors('define "D": true cites step\n')).toHaveLength(1);
+    expect(errors('define "D": step and "B"\n')).toHaveLength(1);
+    expect(errors('}\n')).toEqual(["SYNTAX_ERROR 1:1 Expected a new statement after '1', but found '}'."]);
+    expect(parse('define "D": true\ndefine "E": true }\n').diagnostics.map((d) => d.message)).toEqual(["Expected a new statement after 'true', but found '}'."]);
+  });
+
+  it('names an unbuilt form only where it could have been written', () => {
+    expect(errors('root "R" when "A" restate "F" { }\n')).toEqual(["SYNTAX_ERROR 1:19 Expected '{' after \"A\", but found 'restate'."]);
+    expect(errors('restate "Fact A"\n')).toEqual(["SYNTAX_ERROR 1:1 Expected a new statement after '1', but found 'restate'."]);
+    expect(codes('group "G" { root "R" when "A" { restate "F" } }\n')).toEqual(['NOT_AVAILABLE_YET']);
+    expect(codes('root "R" when "A" { choice "C" all { } }\n')).toEqual(['SYNTAX_ERROR']);
+    expect(codes('define "D": "A" and all of\n')).not.toContain('NOT_AVAILABLE_YET');
+    expect(codes("recommendation \"X\"\n  action education 'x'\n  again \"A\"\n")).toEqual(['SYNTAX_ERROR']);
+    expect(codes('root "R" when "A" { again when "B" }\n')).toEqual(['SYNTAX_ERROR']);
   });
 
   it('reads the statement after a root whose brace is left open', () => {
@@ -428,6 +489,17 @@ describe('sequence (R-SEQ-1)', () => {
     expect(node.span).toMatchObject({ start: { line: 3, column: 1 }, end: { line: 5, column: 12 } });
     expect(node.order.span).toMatchObject({ start: { line: 3, column: 29 }, end: { line: 3, column: 29 + order.length } });
     expect(node.event.span).toMatchObject({ start: { line: 3, column: 19 }, end: { line: 3, column: 28 } });
+  });
+
+  it('begins a statement of its own, and gives its name as the rule of its diagnostics', () => {
+    const { tree, diagnostics } = parse('define "D": true\nsequence "O": "Q" after "P"\nroot "R" when "A" { }\nsequence "O2": "Q" before "P"\n');
+    expect(diagnostics).toEqual([]);
+    expect(tree!.statements.map((s) => s.kind)).toEqual(['define', 'sequence', 'root', 'sequence']);
+    const bad = parse("define \"D\": true\nsequence \"O\": \"Q\" after \"P\" rationale 'a' rationale 'b'\nsequence \"O2\": \"Q\" after\n").diagnostics;
+    expect(bad.map((d) => [d.code, d.rule])).toEqual([
+      ['SYNTAX_ERROR', 'O2'],
+    ]);
+    expect(parse("sequence \"O\": \"Q\" after \"P\" rationale 'a' rationale 'b'\n").diagnostics.map((d) => [d.code, d.rule])).toEqual([['REPEATED_CLAUSE', 'O']]);
   });
 
   it('ends at its last name when nothing follows, and takes no other word', () => {

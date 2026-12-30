@@ -40,7 +40,6 @@ function builders(tools: TreeTools) {
         const { clauses, rationale, cites } = annotations(item.annotation());
         check('stop when', span, clauses);
         stops.push({ span, condition: condition(item.expression()), rationale, cites });
-        found.push({ clause: 'stop when', span });
       } else if (item instanceof RecommendItemContext) {
         const target = name(item.identifier());
         recommends.push({ span, name: target });

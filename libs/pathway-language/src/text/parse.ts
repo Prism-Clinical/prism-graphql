@@ -108,9 +108,9 @@ type Problem = { at: Position; end: Position; message: string; code?: PplCode };
 
 /**
  * Parses one statement, or the header or a whole program when `header` is true. Gives the parse, or its first
- * syntax error.
+ * syntax error. `following` is the first token of the next statement.
  */
-function parsePiece(tokens: readonly Token[], header: boolean): ProgramContext | Problem {
+function parsePiece(tokens: readonly Token[], header: boolean, following?: Token): ProgramContext | Problem {
   const all = header ? [...tokens] : [...HEADER, ...tokens];
   const parser = new PplParser(new CommonTokenStream(new ListTokenSource(all)));
   parser.removeErrorListeners();
@@ -147,7 +147,7 @@ function parsePiece(tokens: readonly Token[], header: boolean): ProgramContext |
   // The loops of the grammar leave only their closing word in `expected`, so where the error is comes from the
   // piece: its first word, and whether a brace has been opened.
   const opens = tokens[0]?.text ?? '';
-  const inNode = (opens === 'root' || opens === 'group') && all.slice(0, index).some((token) => token.type === OPEN_BRACE);
+  const inNode = ROUTE_WORDS.has(tokens[0]?.type ?? -1) && all.slice(0, index).some((token) => token.type === OPEN_BRACE);
 
   // Forms of the longer care-plan design that are not built yet. The author is told so, at the word.
   const later =
@@ -160,11 +160,17 @@ function parsePiece(tokens: readonly Token[], header: boolean): ProgramContext |
           : null;
   if (later !== null) return { at, end, message: later, code: 'NOT_AVAILABLE_YET' };
 
-  // A word of the routes in the wrong place: say where it belongs.
-  if (written === 'root' && inNode) {
-    return { at, end, message: "A root belongs at the top level of the program, not inside a root, step, option or choice. Here, write 'step'." };
+  // A word of the routes in the wrong place: say where it belongs. A root inside a root is reported at that
+  // `root`: by the parser inside a group of roots, and here when the statement was cut there with a brace open.
+  const rootInside =
+    "This root begins inside the braces of another root, step or option. If a closing '}' is missing before it, add it. A root belongs at the top level of the program; inside a root, step or option, write 'step'.";
+  if (written === 'root' && inNode) return { at, end, message: rootInside };
+  const open = tokens.filter((token) => token.type === OPEN_BRACE).length - tokens.filter((token) => token.type === CLOSE_BRACE).length;
+  if (atEnd && open > 0 && following?.text === 'root' && ROUTE_WORDS.has(tokens[0]?.type ?? -1)) {
+    return { at: startOf(following), end: endOf(following), message: rootInside };
   }
-  if (!atEnd && NODE_WORDS.includes(offending.type) && !expected.includes(offending.type)) {
+  // Where a name fits, the word is reported below as a word of the language.
+  if (!atEnd && NODE_WORDS.includes(offending.type) && !expected.includes(PplParser.IDENTIFIER)) {
     const message =
       written === 'option' ? "An option belongs inside a choice: choice \"Name\" one of { option … }." : `'${written}' belongs inside a root, a step or an option, between its braces.`;
     return { at, end, message };
@@ -252,14 +258,32 @@ export function parseProgram(
   }
 
   // pieces[0] is the header; every other piece is one statement.
-  // Inside the braces of a root or a group, the words of the routes do not begin a statement. Any other statement
-  // word still does, so that a root with a brace left open does not swallow the statements after it.
+  // The routes have braces, so cutting follows them. Inside the braces of a piece that began with a word of the
+  // routes, those words do not begin a statement. Two things still do, so that one mistake stays one diagnostic
+  // and what follows is read: an earlier statement word, and `root` inside a root, which is never right and
+  // most often means a closing brace is missing. `carried` counts the braces such a cut leaves open. Their
+  // closing braces, and what else is written before them once the inner root is closed, belong to the
+  // statement that already has its diagnostic, and go to no piece.
+  // A word of the routes begins something only before a name ('stop' before 'when'), so `step 1 day` or a
+  // bare name `step` is left to the statement it is in.
   const pieces: Token[][] = [[]];
   let depth = 0;
+  let carried = 0;
   let inRoutes = false;
+  let skipping = false;
+  let opener: Token | undefined;
+  const begin = (token: Token, routes: boolean): void => {
+    pieces.push([]);
+    carried += depth;
+    depth = 0;
+    inRoutes = routes;
+    skipping = false;
+    opener = token;
+  };
   tokens.forEach((token, i) => {
+    const nested = inRoutes && depth > 0;
+    const routeWord = ROUTE_WORDS.has(token.type) && (token.text === 'stop' ? tokens[i + 1]?.text === 'when' : isName(tokens[i + 1]));
     const startsStatement =
-      (ROUTE_WORDS.has(token.type) && !(inRoutes && depth > 0)) ||
       STATEMENT_STARTS.has(token.type) ||
       (token.type === UNDECIDED && isName(tokens[i + 1]) && tokens[i + 2]?.type === COLON) ||
       (token.type === COVERS && tokens[i + 1]?.type === PplParser.STRING) ||
@@ -269,13 +293,28 @@ export function parseProgram(
       CQL_STATEMENT_WORDS.has(token.text ?? '') ||
       (token.text === 'concept' && isName(tokens[i + 1]) && tokens[i + 2]?.type === COLON);
     if (startsStatement) {
-      pieces.push([]);
-      depth = 0;
-      inRoutes = token.type === ROUTE_STARTS[0] || token.type === ROUTE_STARTS[1];
+      begin(token, false);
+    } else if (routeWord && ROUTE_STARTS.includes(token.type)) {
+      // A group of roots may hold roots; nothing else may.
+      if (!nested || (token.text === 'root' && opener?.text !== 'group')) begin(token, token.text !== 'sequence');
+    } else if (routeWord && !nested) {
+      if (carried > 0) skipping = true;
+      else begin(token, true);
     }
-    if (token.type === OPEN_BRACE) depth += 1;
-    if (token.type === CLOSE_BRACE) depth = Math.max(0, depth - 1);
-    pieces.at(-1)!.push(token);
+
+    if (token.type === OPEN_BRACE && skipping) carried += 1;
+    else if (token.type === OPEN_BRACE) depth += 1;
+    else if (token.type === CLOSE_BRACE && depth > 0) {
+      depth -= 1;
+      if (depth === 0 && inRoutes && carried > 0) skipping = true;
+      pieces.at(-1)!.push(token);
+      return;
+    } else if (token.type === CLOSE_BRACE && carried > 0) {
+      carried -= 1;
+      if (carried === 0) skipping = false;
+      return;
+    }
+    if (!skipping) pieces.at(-1)!.push(token);
   });
 
   // One diagnostic for each piece: its first bad character or its first syntax error, whichever comes first.
@@ -288,7 +327,7 @@ export function parseProgram(
       first ??= badCharacters[nextBad]!;
       nextBad += 1;
     }
-    const error = parsePiece(piece, i === 0);
+    const error = parsePiece(piece, i === 0, nextStart);
     if ('at' in error && (first === null || before(error.at, first.at))) first = error;
     if (first !== null) found.push(first);
   });
