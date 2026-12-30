@@ -1,0 +1,132 @@
+import type { PplCode, PplDiagnostic } from './diagnostic';
+
+export const MAX_SOURCE_BYTES = 131_072;
+export const MAX_NESTING = 64;
+
+/** Control characters and the characters that change text direction. Tab and line ends are let through below. */
+const HIDDEN = /[\p{Cc}\p{Bidi_Control}]/u;
+const WORD = /[A-Za-z_][A-Za-z0-9_]*/y;
+
+const hex = (unit: number) => `U+${unit.toString(16).toUpperCase().padStart(4, '0')}`;
+
+/**
+ * Checks run on the raw text before parsing (R-LANG-7). Any error stops the parse. Programs and case files get
+ * exactly the same checks (R-CASE-12). One pass, no recursion, never throws.
+ *
+ * Positions: a leading byte-order mark is skipped and not counted; `\n` and `\r\n` each end one line; columns
+ * count Unicode characters. A span's `end` is the position just after its last character.
+ *
+ * Only the first 131,072 characters of an oversized file are examined, so the work and the number of diagnostics
+ * are bounded whatever the input.
+ */
+export function checkSource(sourceText: string, fileName: string): readonly PplDiagnostic[] {
+  const diagnostics: PplDiagnostic[] = [];
+  const report = (code: PplCode, line: number, column: number, length: number, message: string): void => {
+    diagnostics.push({
+      code,
+      severity: 'error',
+      span: { file: fileName, start: { line, column }, end: { line, column: column + length } },
+      rule: null,
+      message,
+    });
+  };
+
+  const bytes = Buffer.byteLength(sourceText, 'utf8');
+  if (bytes > MAX_SOURCE_BYTES) {
+    report('SOURCE_TOO_LARGE', 1, 1, 0, `The file is ${bytes} bytes. The limit is ${MAX_SOURCE_BYTES} bytes.`);
+  }
+
+  const end = Math.min(sourceText.length, MAX_SOURCE_BYTES);
+  let i = sourceText.charCodeAt(0) === 0xfeff ? 1 : 0;
+  let line = 1;
+  let column = 1;
+
+  // '' is code; otherwise the opening mark of the comment, string or quoted name being read.
+  let inside: '' | '//' | '/*' | "'" | '"' | '`' = '';
+  let escaped = false;
+
+  // Depth = every open parenthesis or brace, each with the `not`s directly before it, plus the current run of `not`.
+  // That is how deep the parser recurses. `open` never grows past MAX_NESTING + 1 entries.
+  const open: number[] = [];
+  let openDepth = 0;
+  let run = 0;
+  let tooDeep = false;
+  const deeper = (length: number): void => {
+    if (openDepth + run > MAX_NESTING) {
+      tooDeep = true;
+      report('NESTING_TOO_DEEP', line, column, length, `Parentheses, braces and 'not' are nested more than ${MAX_NESTING} deep.`);
+    }
+  };
+
+  while (i < end) {
+    const c = sourceText[i]!;
+    const next = sourceText[i + 1];
+
+    if (c === '\n' || (c === '\r' && next === '\n')) {
+      i += c === '\r' ? 2 : 1;
+      line += 1;
+      column = 1;
+      // A line comment ends here. So does a string or quoted name: it may not hold a raw line break (R-LANG-15),
+      // and reading continues on the next line.
+      if (inside !== '/*') inside = '';
+      escaped = false;
+      continue;
+    }
+
+    const unit = sourceText.charCodeAt(i);
+    let width = 1;
+    if (unit >= 0xd800 && unit <= 0xdbff && next !== undefined && next >= '\uDC00' && next <= '\uDFFF') {
+      width = 2;
+    } else if (unit >= 0xd800 && unit <= 0xdfff) {
+      report('SOURCE_ENCODING', line, column, 1, `${hex(unit)} is half of a character pair, so the file is not valid Unicode text.`);
+    } else if (c !== '\t' && HIDDEN.test(c)) {
+      report(
+        'HIDDEN_CHARACTER',
+        line,
+        column,
+        1,
+        `Hidden character ${hex(unit)} is not allowed. Only tab and line ends may be used as control characters.`,
+      );
+    }
+
+    if (inside === '/*') {
+      if (c === '*' && next === '/') {
+        inside = '';
+        width = 2;
+      }
+    } else if (inside === '//') {
+      // Runs to the end of the line.
+    } else if (inside !== '') {
+      if (escaped) escaped = false;
+      else if (c === '\\') escaped = true;
+      else if (c === inside) inside = '';
+    } else if (c === '/' && (next === '/' || next === '*')) {
+      inside = next === '/' ? '//' : '/*';
+      width = 2;
+    } else if (c === "'" || c === '"' || c === '`') {
+      inside = c;
+      run = 0;
+    } else if (c !== ' ' && c !== '\t' && !tooDeep) {
+      WORD.lastIndex = i;
+      const word = WORD.exec(sourceText)?.[0];
+      if (word === 'not') {
+        run += 1;
+        deeper(word.length);
+      } else if (c === '(' || c === '{') {
+        open.push(run + 1);
+        openDepth += run + 1;
+        run = 0;
+        deeper(1);
+      } else {
+        if (c === ')' || c === '}') openDepth -= open.pop() ?? 0;
+        run = 0;
+      }
+      if (word !== undefined) width = word.length;
+    }
+
+    i += width;
+    column += width === 2 && unit >= 0xd800 ? 1 : width;
+  }
+
+  return diagnostics;
+}
