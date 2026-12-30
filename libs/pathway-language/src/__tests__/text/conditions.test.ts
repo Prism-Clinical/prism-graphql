@@ -175,11 +175,16 @@ describe('limits', () => {
     expect(build('"R".quantity in Interval[38.5 weeks, 38.45 weeks]').found).toHaveLength(1);
     expect(build('"R".quantity in Interval[100 weeks, 99 weeks]').found).toHaveLength(1);
     expect(build("\"R\".quantity in Interval[5 'mg', 4 'mg']").found).toHaveLength(1);
+    // Beyond what a floating-point number can tell apart: the comparison is on the text.
+    expect(build('"R".quantity in Interval[9007199254740993 days, 9007199254740992 days]').found).toHaveLength(1);
+    expect(build('"R".quantity in Interval[0.10000000000000000002 days, 0.10000000000000000001 days]').found).toHaveLength(1);
   });
 
   it('accepts equal ends, a longer number that is smaller, and ends in different words', () => {
     expect(build('"R".quantity in Interval[38 weeks, 38.0 weeks]').found).toEqual([]);
     expect(build('"R".quantity in Interval[9 weeks, 10 weeks]').found).toEqual([]);
+    expect(build('"R".quantity in Interval[7.10 weeks, 7.1 weeks]').found).toEqual([]);
+    expect(build('"R".quantity in Interval[9007199254740992 days, 9007199254740993 days]').found).toEqual([]);
     expect(build('"R".quantity in Interval[038.45 weeks, 38.5 weeks]').found).toEqual([]);
     // Nothing is converted here, so days against weeks is left to the compiler.
     expect(build('"R".quantity in Interval[20 days, 2 weeks]').found).toEqual([]);
@@ -244,6 +249,22 @@ describe('a limit stands alone in a define (R-LIM-2)', () => {
         'A limit must be the whole condition of a define of its own. Give this limit a name with define, and use that name here.',
       ],
     ]);
+  });
+
+  it('refuses a limit in a finding and in the requires and excluded when lists', () => {
+    const finding = 'finding "F": "GA".quantity >= 38 weeks\n  label \'Term\'\n';
+    expect(errors(finding)).toEqual(['LIMIT_NOT_ALONE 1:14']);
+    const withList = (clause: string) => spec.replace(/^ {2}requires none$/m, `  ${clause}`).replace(/^ {2}excluded when none$/m, '  excluded when none');
+    const requires = parseProgram(withList('requires "Has reported GERD", "GA".quantity >= 38 weeks'), 'x.ppl');
+    expect(requires.diagnostics.map((d) => d.code)).toEqual(['LIMIT_NOT_ALONE']);
+    const excluded = parseProgram(spec.replace(/^ {2}excluded when .*$/m, '  excluded when "GA".elapsed < 2 hours, "Has alarm symptom"'), 'x.ppl');
+    expect(excluded.diagnostics.map((d) => d.code)).toEqual(['LIMIT_NOT_ALONE']);
+  });
+
+  it('cuts a very long number short in a message', () => {
+    const long = '9'.repeat(60_000);
+    const [message] = build(`"R".quantity in Interval[${long} days, 1 days]`).found;
+    expect(message!.length).toBeLessThan(300);
   });
 
   it('reports a bad interval through parseProgram, at the interval, with the name of the define', () => {

@@ -113,9 +113,12 @@ export function buildCondition(ctx: ExpressionContext, file: string, report: Rep
     };
   };
 
-  const written = (q: QuantityNode): string => `${q.value}${q.unit === null ? '' : q.unit.quoted ? ` '${q.unit.value}'` : ` ${q.unit.value}`}`;
+  // A number or unit of any length is legal, so what a message quotes is cut short.
+  const short = (text: string): string => ([...text].length > 40 ? `${[...text].slice(0, 40).join('')}…` : text);
+  const written = (q: QuantityNode): string =>
+    `${short(q.value)}${q.unit === null ? '' : q.unit.quoted ? ` '${short(q.unit.value)}'` : ` ${q.unit.value}`}`;
   const needsUnit = (q: QuantityNode): void => {
-    if (q.unit === null) report('SYNTAX_ERROR', q.span, `The number ${q.value} needs a unit here, such as ${q.value} weeks.`);
+    if (q.unit === null) report('SYNTAX_ERROR', q.span, `The number ${short(q.value)} needs a unit here, such as ${short(q.value)} weeks.`);
   };
 
   const interval = (selector: IntervalSelectorContext): IntervalNode | UnsupportedNode => {
