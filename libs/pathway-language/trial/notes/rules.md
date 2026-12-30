@@ -50,7 +50,7 @@ The first run passed every check. **No code or expectation was changed after it*
 |---|---|
 | Open result | 1,668 |
 | Stuck | **0** |
-| Stuck with a planted rule that lists nothing | 1,668, so the detector works |
+| Stuck with a planted rule that lists nothing | 1,668: every open result. This proves the "nothing listed" half of the detector only (see "What the review found") |
 | Useless items, strict count | 124 items in 119 conditions (2.4%) |
 | Useless items, other open items left open | 272 items in 225 conditions (4.5%) |
 
@@ -117,7 +117,7 @@ The agent read S5a as `invalid` although the engine calls it Missing. Under `mis
 
 The list each `ask` was given is `missing, inadmissible, indeterminate`, which is what converted programs will get. A second run with all five words gave the same 29 outcomes (Verified).
 
-29 evidence items are unknown across the 16 UTI patients and nine GERD scenarios. **27 are asked and 2 are not.** The oracle marked none of the 27 as useless.
+29 evidence items are unknown across the 16 UTI patients and nine GERD scenarios. **27 are asked and 2 are not.** The oracle marked none of the 22 UTI questions as useless. The five GERD questions have no oracle record, because GERD is not run for "matters".
 
 **Asked because no record exists (20)**
 
@@ -169,8 +169,22 @@ Each is a place where the spec text could be read another way. None changed a re
 - **Step 2 was started by this session,** which then also built steps 3 to 6. The card has the coordinator start the agent and a builder build. The owner moved the step here on 2026-12-30.
 - **The agent ran from the command line with no tools,** as P0.9 did. Its log shows none available and none used. It could see its folder path, which contains "early-rules-trial".
 - **S8b** stays in row 8, as step 1 added it.
-- **Five commits, not four.** Step 1 and step 2 are separate commits, as the card's step list has them.
+- **Five commits, not four.** The card's four, and one more that corrects these notes after the review. No code, expectation or result changed in it.
+- **The model's name is in the step 2 commit message and here,** not in a file of its own. The run log was not committed.
 - `results/matters-random.jsonl` is 1.1 MB: one line for each random condition.
+
+## What the review found
+
+A separate reviewer reran the test in its own copy, got the same results byte for byte, and tried 43 changes to the code. It found no blocking problem. 32 changes were caught. These limits come from the ones that were not, and they narrow what "no mechanical failure" covers:
+
+1. **"Ask only if the evidence matters" (R-FIX-6) is shown, not tested, for ordinary questions.** Removing that line from `askable.ts` leaves the test green. The only "does not matter" case in the table is S11, a disagreement, which tests the exception. The two "not asked" lines for real patients (P15 first trimester, P16 fosfomycin culture) rest on this line alone. The card's table has no such row.
+2. **"No `ask` and no disagreement: not asked" is not tested.** No case and no real patient has unknown evidence without an `ask`.
+3. **The planted rule proves only half of the stuck detector.** It lists nothing, so every open result counts as stuck without the oracle. The reviewer's own changes show the oracle half does catch faults: a `not` that does not negate gave 257 stuck cases, found only by the oracle.
+4. **Rows 5 and 12 are left out whole,** including ten cells where the agent gave a firm "not asked". Mapping Missing / `FieldAbsent:assertion` to `missing` would contradict the agent on S5a and the test would stay green. This follows the card.
+5. **"What must be corrected" is returned but never checked.** So the test cannot tell "a gap" from "no word": both give "not asked". The mapping table above is the only evidence for those two labels.
+6. **That the card's column agrees with the agent on `settles`** was compared by reading, by the builder and by the reviewer. No check compares them.
+
+Not checked by the reviewer: the step 1 facts were not regenerated, and git cannot show that the failing run of step 3 came before the rule files, because both are in one commit.
 
 ## What this trial does not show
 
