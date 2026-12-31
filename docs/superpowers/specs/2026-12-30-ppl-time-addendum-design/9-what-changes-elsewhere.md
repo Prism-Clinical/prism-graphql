@@ -13,7 +13,7 @@
 | SPEC R-LANG-5 | `counts from`, `not within` and, on a `reading`, `reaches` join the optional clauses |
 | SPEC R-LANG-4 | `not within` may repeat, once for each event |
 | SPEC R-FIX-1 | How a provider's answer meets the new clauses (R-ANS-1 to R-ANS-3) |
-| VOCAB R-TIME-6 | A record with no date is used only if no `counts from`, `not within` or `earlier` needs its date |
+| VOCAB R-TIME-6 | A record with no date is used if no `counts from`, `not within` or `earlier` needs its date, or if every date it could have gives the same outcome (VOCAB R-TIME-8) |
 | VOCAB R-TIME-7 | `counts from`, `not within`, `reaches`, `counts when missing`, the two names in the `at` form and the `episode` word are part of the contract's identity, and so is the contract of the event they name, so an answer given under one rule is not used under another |
 | VOCAB R-READ-9 | On a `reaches` reading, the provider's answer is a due date |
 | VOCAB R-LIM-8 | The segments of a reading made with `at` start below zero |
