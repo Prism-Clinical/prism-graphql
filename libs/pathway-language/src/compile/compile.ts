@@ -5,6 +5,7 @@
  * static part of §7. Pure: no I/O, no clock, no input mutation. Takes an already-parsed JSON value.
  * It evaluates nothing, verifies no citation file and confers no clinical approval.
  */
+import { ENUMS, MODEL_FIELDS, NO_SAFETY_CHECKS, POLICY, RECORD_TYPE } from './catalogue';
 import { compiledKind, detach, register } from './registry';
 import { canonicalJson, isObject, jsonValueProblem } from '../s1/payload';
 import { compareCodePoints, type JsonObject } from '../s1/resolve';
@@ -39,18 +40,7 @@ export { compiledKind, detach };
 
 // ---------- pinned catalogue for this subset (demo-model@0.1, contract §1.2; CANONICALIZATION.md §2)
 
-const RECORD_TYPE = 'demo-model/DemoAssessment@0.1';
-const POLICY = 'explicit-assertion-v0';
-export const ENUMS: ReadonlyMap<string, readonly string[]> = new Map([
-  ['AssertionValue', ['Affirmed', 'Denied', 'Indeterminate']],
-  ['AssertionKind', ['ClinicianDocumented', 'PatientReport']],
-]);
-/** Declared DemoAssessment fields; the enum-typed ones map to their enum. */
-const MODEL_FIELDS: ReadonlyMap<string, string | null> = new Map([
-  ['key', null], ['revision', null], ['recordType', null], ['subject', null], ['supersedes', null],
-  ['episode', null], ['encounter', null], ['concept', null], ['author', null], ['provenance', null],
-  ['assertion', 'AssertionValue'], ['assertionKind', 'AssertionKind'],
-]);
+export { ENUMS };
 const EPISODE_RULE = { eq: [{ field: ['c', 'episode'] }, { ref: 'ctx.episode' }] };
 
 /** Expression forms the language catalogue recognizes; only some are supported in each position. */
@@ -58,8 +48,6 @@ const KNOWN_FORMS = new Set(['ref', 'evidenceValue', 'all', 'any', 'not', 'eq', 
 /** Stage A §5 kinds outside this subset (UNSUPPORTED_CONSTRUCT, not unknown). */
 const KNOWN_KINDS = new Set(['EvidenceQuery', 'Predicate', 'Finding', 'EvidenceReference', 'DerivedValue', 'Recommendation', 'Choice', 'Need', 'Group']);
 const NODE_KINDS = new Set(['EvidenceQuery', 'Predicate', 'Finding', 'Recommendation']);
-/** R1 §2 / D-R1-3: the only declarable safety policy, a nonclinical statement that no checks are declared. */
-const NO_SAFETY_CHECKS = 'nonclinical-no-safety-checks@0';
 
 // ---------- helpers
 
@@ -471,8 +459,8 @@ function explicitContract(
     sources,
     valueSet,
     authorityRule,
-    admissible: { episode: adm && isObject(adm) ? (adm['episode'] as JsonValue) : null, encounter: isObject(adm) ? (adm['encounter'] as JsonValue) : null, assertionKinds },
-    source: c as JsonValue, // detached and frozen with the whole package
+    // Both rules were recognized above (no diagnostic), so each is one of its known forms.
+    admissible: { episode: 'same' as const, encounter: isObject(adm) && canon(adm['encounter']) === EPISODE_ONLY_ENCOUNTER ? ('any' as const) : ('same' as const), assertionKinds },
     location: ptr,
   };
   if (establishes.kind === 'complete' && refutes.kind === 'complete') {

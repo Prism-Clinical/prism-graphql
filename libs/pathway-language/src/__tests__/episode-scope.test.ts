@@ -197,7 +197,8 @@ describe('R8a case 157: only the two encounter forms compile', () => {
     for (const form of [SAME, EO]) {
       const r = c(program(form) as JsonValue) as J;
       expect(['Compiled', 'PreviewPackage']).toContain(r.outcome);
-      expect(r.package.declarations[0].contract.admissible.encounter).toEqual(form);
+      // P2.5: the compiled contract carries the rule as a typed word.
+      expect(r.package.declarations[0].contract.admissible.encounter).toEqual(form === EO ? 'any' : 'same');
     }
   });
 });

@@ -17,7 +17,8 @@ export type PplCode =
   | 'CHOICE_TOO_FEW_OPTIONS'
   | 'DUPLICATE_NAME'
   | 'UNDEFINED_REFERENCE'
-  | 'TYPE_MISMATCH';
+  | 'TYPE_MISMATCH'
+  | 'EXCLUSIVE_BRANCH_OVERLAP';
 
 export interface PplDiagnostic {
   readonly code: PplCode;

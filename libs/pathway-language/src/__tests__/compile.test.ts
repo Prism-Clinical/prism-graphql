@@ -151,7 +151,7 @@ describe('I1 compiler: packages are detached from the source and frozen (review 
     edit(p);
     expect(JSON.stringify(r)).toBe(before);
     const q = r.outcome === 'Compiled' ? r.package.declarations.find((d) => d.id === 'ev') : undefined;
-    expect(q && q.kind === 'EvidenceQuery' && q.contract.kind === 'explicit-assertion-v0' && q.contract.admissible.encounter).toEqual(SAME_ENCOUNTER_RULE);
+    expect(q && q.kind === 'EvidenceQuery' && q.contract.kind === 'explicit-assertion-v0' && q.contract.admissible.encounter).toEqual('same'); // P2.5: a typed word, not the authored JSON
   });
 
   it('editing the source after preview compilation leaves the package unchanged', () => {
@@ -443,9 +443,10 @@ describe('I1 compiler: whole-criterion holes (preview only; evidence-query contr
     if (complete.outcome !== 'Compiled') throw new Error('complete');
     const ev = complete.package.declarations.find((d) => d.id === 'ev');
     if (ev?.kind !== 'EvidenceQuery') throw new Error('ev');
-    const { kind: _k, establishes: _e, refutes: _r, source: _s, ...settings } = ev.contract;
+    // P2.5: the compiled contract no longer carries a copy of the authored JSON.
+    const { kind: _k, establishes: _e, refutes: _r, ...settings } = ev.contract;
     expect(c).toMatchObject(settings);
-    expect(c.source).toEqual(holedAt(...at).nodes[0].contract);
+    expect('source' in c).toBe(false);
     // Hole metadata: identity, declared type, explanation, citations and the pointer to the hole member.
     expect(pkg.holes).toEqual(holes.map((id) => ({ id, type: 'Decision', explains: `undecided: ${id}`, cites: ['ref-1'], location: `${C}/${id === 'H-ESTABLISHES' ? 'establishes' : 'refutes'}/hole` })));
     // The query and its dependents are marked, never Unresolved or False.
@@ -469,7 +470,7 @@ describe('I1 compiler: whole-criterion holes (preview only; evidence-query contr
     if (r.outcome !== 'Compiled') throw new Error('complete');
     const c = r.package.declarations.find((d) => d.id === 'ev')!;
     if (c.kind !== 'EvidenceQuery') throw new Error('ev');
-    expect(Object.keys(c.contract).sort()).toEqual(['admissible', 'authorityRule', 'establishes', 'kind', 'location', 'recordType', 'refutes', 'source', 'sources', 'valueSet']);
+    expect(Object.keys(c.contract).sort()).toEqual(['admissible', 'authorityRule', 'establishes', 'kind', 'location', 'recordType', 'refutes', 'sources', 'valueSet']); // P2.5: no `source` copy
     expect([c.contract.kind, c.contract.establishes, c.contract.refutes]).toEqual(['explicit-assertion-v0', AFFIRMED, DENIED]);
     const v = preview(program());
     expect(queryContract(v)).toEqual(c.contract);

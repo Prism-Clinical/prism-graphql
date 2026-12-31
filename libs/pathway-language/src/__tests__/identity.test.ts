@@ -184,8 +184,8 @@ describe('executable changes: digest and key differ (X7–X12)', () => {
       ['X9/X21 authority rule', BASE, { ...decl, contract: { ...c, authorityRule: 'demo-policy/other@1' } }],
       ['record type', BASE, { ...decl, contract: { ...c, recordType: 'demo-model/DemoAssessment@0.2' } }],
       ['policy', BASE, { ...decl, contract: { ...c, kind: 'explicit-assertion-v1' } }],
-      ['episode rule', BASE, { ...decl, contract: { ...c, admissible: { ...c.admissible, episode: { eq: [{ ref: 'ctx.episode' }, { field: ['c', 'episode'] }] } } } }],
-      ['encounter rule', BASE, { ...decl, contract: { ...c, admissible: { ...c.admissible, encounter: { other: true } } } }],
+      // P2.5: the rules are typed words. The episode rule has one value, so only the encounter rule can vary.
+      ['encounter rule', BASE, { ...decl, contract: { ...c, admissible: { ...c.admissible, encounter: 'any' } } }],
       ['criterion field', BASE, { ...decl, contract: { ...c, establishes: { ...c.establishes, field: 'other' } } }],
       ['criterion enum type', BASE, { ...decl, contract: { ...c, refutes: { ...c.refutes, enumType: 'Other' } } }],
       ['declaration output', BASE, { ...decl, output: 'Evidence<Other>' }],

@@ -11,7 +11,8 @@
  */
 import { createHash } from 'node:crypto';
 import { compiledKind, contractHoles, detach } from './compile/compile';
-import type { CompiledDeclaration, CompiledPackage, CompiledProgram, ExplicitAssertionContract, PreviewPackage } from './compile/types';
+import { legacyAdmissibleRules } from './compile/legacy-rules';
+import type { CompiledDeclaration, CompiledPackage, CompiledProgram, EncounterRule, ExplicitAssertionContract, PreviewPackage } from './compile/types';
 import { capture } from './execute/raw';
 import { canonicalJson, jsonValueProblem } from './s1/payload';
 import type { JsonValue } from './s1/types';
@@ -56,15 +57,11 @@ export interface EpisodeOnlyNeedKey {
 }
 
 /**
- * The episode-only rule's canonical bytes, from a private literal: identity never reads the exported
- * EPISODE_ONLY_ENCOUNTER_RULE, so no caller-visible value can change whether an already-compiled
- * contract requires an encounter (R8a review F1; the compiler and S3 likewise capture bytes once).
+ * True exactly when the compiled contract authors the episode-only encounter rule. The rule is a typed
+ * word of the compiled contract (P2.5), so no caller-visible value can change whether an already-compiled
+ * contract requires an encounter (R8a review F1).
  */
-const EPISODE_ONLY_BYTES = canonicalJson({ anyInEpisode: true });
-
-/** True exactly when the compiled contract authors the episode-only encounter rule. */
-export const isEpisodeOnly = (contract: { readonly admissible: { readonly encounter: JsonValue } }): boolean =>
-  canonicalJson(contract.admissible.encounter) === EPISODE_ONLY_BYTES;
+export const isEpisodeOnly = (contract: { readonly admissible: { readonly encounter: EncounterRule } }): boolean => contract.admissible.encounter === 'any';
 
 /** Runtime identity bindings only: no digest, projection, namespace or authored setting is accepted. */
 export interface NeedIdentityInput {
@@ -122,7 +119,8 @@ export function contractDigestProjection(program: Pick<CompiledProgram, 'languag
       valueSet: { id: c.valueSet, expansion: normalizedExpansion(vs.expansion) as unknown as JsonValue[], coveredSystems: sortedSet(vs.coveredSystems) },
     },
     corrections: { authority: c.authorityRule },
-    admissible: { episode: c.admissible.episode, encounter: c.admissible.encounter, assertionKind: sortedSet(c.admissible.assertionKinds) },
+    // The digest still covers the JSON form of the two rules, so that it equals the digests made before P2.5.
+    admissible: { ...legacyAdmissibleRules(c.admissible), assertionKind: sortedSet(c.admissible.assertionKinds) },
     establishes: criterion(c.establishes),
     refutes: criterion(c.refutes),
   };

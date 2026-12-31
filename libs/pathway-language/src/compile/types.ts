@@ -61,16 +61,20 @@ export interface EnumCriterion {
   readonly location: string;
 }
 
+export type EpisodeRule = 'same';
+export type EncounterRule = 'same' | 'any';
+
 /** Settings shared by the complete and the incomplete explicit-assertion-v0 contract. */
 export interface ExplicitAssertionSettings {
   readonly recordType: string;
   readonly sources: readonly string[];
   readonly valueSet: string;
   readonly authorityRule: string;
-  /** The recognized admissible rules, verbatim (episode: eq(c.f, ctx.f); encounter: that form or {anyInEpisode: true}). */
-  readonly admissible: { readonly episode: JsonValue; readonly encounter: JsonValue; readonly assertionKinds: readonly string[] };
-  /** A frozen copy of the authored contract. */
-  readonly source: JsonValue;
+  /**
+   * Which records count (P2.5). `episode: 'same'` admits records of the evaluation's episode. `encounter: 'same'`
+   * admits those of its encounter, and `'any'` does not consult the encounter (today's episode-only rule).
+   */
+  readonly admissible: { readonly episode: EpisodeRule; readonly encounter: EncounterRule; readonly assertionKinds: readonly string[] };
   readonly location: string;
 }
 
