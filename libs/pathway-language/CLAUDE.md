@@ -38,4 +38,6 @@ The specs, `phases-1-7.md`, `phase-0-trial.md` and `docs/guide.md` are split int
 
 ## Checks
 
-From this folder: `npm ci`, `npm run typecheck`, `npm run build`, `npm test`. The other checks that CI runs are in [`docs/guide/testing-and-ci.md`](docs/guide/testing-and-ci.md).
+Before a commit or a push, use the `verify` skill in [`.claude/skills/verify/`](.claude/skills/verify/SKILL.md). It runs every check CI runs, on Node 22 and 24, and then tries to break the change.
+
+By hand, from this folder: `npm ci`, `npm run typecheck`, `npm run build`, `npm test`. The other checks that CI runs are in [`docs/guide/testing-and-ci.md`](docs/guide/testing-and-ci.md).
