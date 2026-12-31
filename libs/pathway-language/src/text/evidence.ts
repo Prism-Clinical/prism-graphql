@@ -60,6 +60,7 @@ export function helpers({ file, report }: Pick<TreeTools, 'file' | 'report'>) {
 }
 
 const TIME_UNITS = /^(hour|day|week)s?$/;
+const NOT_ON_EVENT = (clause: string): string => `'${clause}' is a clause of evidence and of a reading. An event cannot have it.`;
 
 /**
  * Builds the clauses that select records: `policy` to `admit`, `current within`, `counts from`, `not within`,
@@ -68,7 +69,12 @@ const TIME_UNITS = /^(hour|day|week)s?$/;
  * Returns the node fields and the clauses found, for the caller's check against the clause list. When a clause
  * that may appear once is written twice, the first is kept.
  */
-export function buildSelection(clauses: readonly SelectionClauseContext[], tools: TreeTools): { selection: SelectionNode; found: FoundClause[] } {
+export function buildSelection(
+  clauses: readonly SelectionClauseContext[],
+  tools: TreeTools,
+  owner: 'evidence' | 'reading' | 'event' = 'evidence',
+): { selection: SelectionNode; found: FoundClause[] } {
+  const anOwner = owner === 'event' ? 'an event' : `a ${owner}`;
   const { file, report } = tools;
   const { spanOf, text, name, word, words } = helpers(tools);
   const found: FoundClause[] = [];
@@ -110,6 +116,11 @@ export function buildSelection(clauses: readonly SelectionClauseContext[], tools
       };
       if (rule instanceof AdmitEpisodeContext) {
         if (!twice(episode)) episode = word(second!);
+        // Time addendum, R-HIST-7.
+        if (second!.text === 'earlier' && owner !== 'evidence') {
+          const message = `'episode earlier' is for evidence only. On ${anOwner}, two pregnancies would give two values, and no rule says how to join them.`;
+          report('SYNTAX_ERROR', spanBetween(file, second!, second!), message);
+        }
       } else if (rule instanceof AdmitEncounterContext) {
         if (!twice(encounter)) encounter = word(second!);
       } else if (!twice(kinds)) {
@@ -128,6 +139,16 @@ export function buildSelection(clauses: readonly SelectionClauseContext[], tools
     const [, choiceToken, only] = words(clause);
     const choice = word<UseNode['choice']['value']>(choiceToken!);
     const pairs: UsePairNode[] = [];
+    // Disagreement handling, R-DIS-8: the classes come from 'established when' and 'refuted when'.
+    if (only !== undefined && owner !== 'evidence') {
+      const message = `'only when' goes on evidence only. Its classes, established, refuted and indeterminate, exist only for evidence, and ${anOwner} has none.`;
+      report('SYNTAX_ERROR', spanBetween(file, only, clause.stop!), message);
+      const written = clause.usePair().map((pair): UsePairNode => {
+        const [later, earlier] = pair.useClass().map((c) => word<RecordClass>(c.start!));
+        return { span: spanOf(pair), later: later!, earlier: earlier! };
+      });
+      return { span: spanOf(clause), choice, onlyWhen: written };
+    }
     for (const pair of clause.usePair()) {
       const [later, earlier] = pair.useClass().map((c) => word<RecordClass>(c.start!));
       const node: UsePairNode = { span: spanOf(pair), later: later!, earlier: earlier! };
@@ -195,10 +216,12 @@ export function buildSelection(clauses: readonly SelectionClauseContext[], tools
     } else if (clause instanceof SelectCountsFromContext) {
       found.push({ clause: 'counts from', span });
       selection.countsFrom ??= afterEvent(clause, 'counts from');
+      if (owner === 'event') report('SYNTAX_ERROR', span, NOT_ON_EVENT('counts from'));
     } else if (clause instanceof SelectNotWithinContext) {
       const node = afterEvent(clause, 'not within');
       found.push({ clause: 'not within', span, key: `after "${node.event.value}"` });
       selection.notWithin.push(node);
+      if (owner === 'event') report('SYNTAX_ERROR', span, NOT_ON_EVENT('not within'));
     } else if (clause instanceof SelectUseContext) {
       found.push({ clause: 'use', span });
       selection.use ??= use(clause);

@@ -387,10 +387,10 @@ describe('use (R-DIS-1, R-DIS-8)', () => {
   });
 
   it('reads an evidence that ends in use latest when a statement that begins with only follows', () => {
-    // `only one` is a statement of P1.8b. Until it exists it is one error of its own, and the evidence before it
-    // is read cleanly: no error falls on line 10 or before.
-    const { diagnostics } = parse(evidence(['use latest']) + 'only one "N": "A", "B"\ndefine "D": true\n');
-    expect(diagnostics.map((d) => [d.span.start.line - 2, d.span.start.column])).toEqual([[11, 1]]);
+    // `only one` is a statement of its own (P1.8b), so `only` after `use latest` does not continue the clause.
+    const { tree, diagnostics } = parse(evidence(['use latest']) + 'only one "N": "A", "B"\ndefine "D": true\n');
+    expect(diagnostics).toEqual([]);
+    expect(tree!.statements.map((s) => s.kind)).toEqual(['evidence', 'only one', 'define']);
   });
 });
 

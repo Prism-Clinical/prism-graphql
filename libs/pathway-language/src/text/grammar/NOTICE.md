@@ -13,7 +13,7 @@
 
 Neither file has a copyright or licence notice of its own, and the source has no `NOTICE` file at that commit. The header of `cql.g4` says CQL version 1.5.
 
-The grammar has 78 rules: 32 copied, 10 copied and changed, and 36 added. The tests check these lists against `Ppl.g4`.
+The grammar has 84 rules: 32 copied, 10 copied and changed, and 42 added. The tests check these lists against `Ppl.g4`.
 
 ## Copied from CQL
 
@@ -66,7 +66,7 @@ All from `cql.g4`.
 | `expression` | Every alternative except the term, `not`, the four comparisons, `in`, `and` and `or`; `xor`, which shares an alternative with `or`; `contains` and the precision, which share an alternative with `in`. **Added:** `undecidedReference`, the one addition to a CQL rule |
 | `expressionTerm` | Every alternative except the term and `.` invocation |
 | `term` | Every alternative except invocation, literal, the interval selector and parentheses |
-| `qualifiedInvocation` | `qualifiedFunction` |
+| `qualifiedInvocation` | `qualifiedFunction`. Added: `value` and `elapsed`, which are clause words of PPL, are still read after a dot |
 | `invocation` | `function`, `$this`, `$index`, `$total` |
 | `literal` | Every literal except `true`, `false` and the quantity. A number with no unit is read as a quantity with no unit |
 | `referentialIdentifier` | `keywordIdentifier`: CQL keywords cannot be unquoted names (R-LANG-12) |
@@ -111,6 +111,12 @@ All from `cql.g4`.
 | `nodeItem` |
 | `optionDeclaration` |
 | `sequenceDeclaration` |
+| `readingDeclaration` |
+| `readingClause` |
+| `eventDeclaration` |
+| `eventClause` |
+| `knownDeclaration` |
+| `onlyOneDeclaration` |
 
 ## Changed since the trial
 
@@ -118,7 +124,7 @@ The grammar started as the trial grammar, `libs/pathway-language/trial/Ppl.g4` a
 
 | Rule | Change |
 |---|---|
-| `statement` | P1.4: gains `coversDeclaration`. P1.8a: gains `rootDeclaration`, `rootGroup` and `sequenceDeclaration` |
+| `statement` | P1.4: gains `coversDeclaration`. P1.8a: gains `rootDeclaration`, `rootGroup` and `sequenceDeclaration`. P1.8b: gains `readingDeclaration`, `eventDeclaration`, `knownDeclaration` and `onlyOneDeclaration` |
 | `expansionDeclaration` | P1.4: `codes none` writes an expansion with no codes (R-LANG-11). `codes { }` is still read, so that the error can suggest `codes none` |
 | `coversDeclaration` | P1.4: new. `covers '<file>' lines A to B`, the source lines the program accounts for |
 | `expression` | P1.5: gains the comparisons `<`, `<=`, `>`, `>=` and `in`, for limits (clinical vocabulary design 5.4) |
@@ -142,6 +148,13 @@ The grammar started as the trial grammar, `libs/pathway-language/trial/Ppl.g4` a
 | `nodeItem` | P1.8a: new. `step`, `choice … one of`, `group`, `stop when` and `recommend` inside a node |
 | `optionDeclaration` | P1.8a: new |
 | `sequenceDeclaration` | P1.8a: new. `sequence "Name": "Event Q" after "Event P"`, or `before`. With the five rules above it makes `root`, `step`, `choice`, `option`, `group`, `stop`, `recommend`, `sequence` and `one` words of the language |
+| `qualifiedInvocation` | P1.8b: `value` and `elapsed` became words of the language, and are still read after a dot, as in `"A".value` |
+| `readingDeclaration` | P1.8b: new. `reading "Name"` with its clauses, and the short form `reading "N": "Reading" at "Event"` (clinical vocabulary design 5.2; time addendum, R-AT-1) |
+| `readingClause` | P1.8b: new. The selecting clauses, `unit … step …`, `value`, `advances daily while` and `reaches … on … while`. `established when` and `refuted when` are read so that the error can name them |
+| `eventDeclaration` | P1.8b: new. `event "Name"` with its clauses (clinical vocabulary design 6.2) |
+| `eventClause` | P1.8b: new. The selecting clauses, `dated by` and `elapsed days` or `elapsed hours` |
+| `knownDeclaration` | P1.8b: new. `known "Name": "Fact" false when <causes>` (language improvements design, section 5) |
+| `onlyOneDeclaration` | P1.8b: new. `only one "Name": "A", "B"` (language improvements design, 8.1). With the five rules above it makes `reading`, `event`, `known`, `unit`, `value`, `advances`, `daily`, `while`, `reaches`, `on`, `dated`, `elapsed` and `at` words of the language |
 | `rejectedSymbol` | P1.6: new. Used by no rule. It makes `!=`, `~`, `!~`, `+`, `-`, `*`, `/` and `^` tokens, so that rejected CQL is named and not reported one character at a time |
 | `DATE` | P1.6: new, copied. Used by no rule: a date in a program is rejected by name |
 | `DATETIME` | P1.6: new, copied. Used by no rule |

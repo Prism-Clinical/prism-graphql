@@ -2,6 +2,7 @@ import type { ParserRuleContext, TerminalNode, Token } from 'antlr4ng';
 import { buildCondition, limitsIn } from './conditions';
 import type { PplCode, PplDiagnostic } from './diagnostic';
 import { buildEvidence } from './evidence';
+import { buildEvent, buildKnown, buildOnlyOne, buildReading } from './measures';
 import { buildRoot, buildRootGroup, buildSequence } from './routes';
 import { buildFinding, buildRecommendation, buildRule, buildUndecidedItem } from './rules';
 import {
@@ -116,11 +117,17 @@ export const CLAUSES: readonly ClauseRule[] = [
   // each is optional here and rules.ts reports a recommendation with neither or with both.
   ...rules('recommendation', 'optional', ['indicated when', 'indicated by routes']),
 
-  // Statements of later slices. Only the clauses the P1.4 card names are here yet.
-  ...rules('reading', 'required', ['use']),
-  ...rules('reading', 'optional', ['counts from']),
+  // A reading and an event select records as evidence does (clinical vocabulary design, R-READ-1, R-EVT-1).
+  ...rules('reading', 'required', ['policy', 'records', 'sources', 'concept', 'corrections', 'admit', 'unit', 'use']),
+  // A reading has 'advances daily' or 'reaches', or neither (time addendum, R-DUE-1); measures.ts reports both.
+  ...rules('reading', 'optional', ['ask', 'value', 'advances daily', 'reaches', 'current within', 'counts from', 'rationale', 'cites']),
   ...rules('reading', 'optional', ['not within'], true),
-  ...rules('event', 'required', ['use']),
+  // The short form `reading "N": "Reading" at "Event"` is a form of its own with no clauses (R-AT-1), so it has
+  // no entry and is never asked for 'unit' or 'use'.
+  ...rules('event', 'required', ['policy', 'records', 'sources', 'concept', 'corrections', 'admit', 'dated by', 'use', 'elapsed']),
+  ...rules('event', 'optional', ['ask', 'current within', 'rationale', 'cites']),
+  ...rules('known', 'optional', ['rationale', 'cites']),
+  ...rules('only one', 'optional', ['rationale', 'cites']),
   // A root, step, option or group. Two 'recommend' lines for one recommendation are a repeat (R-SHAPE-5).
   ...rules('node', 'optional', ['stop when', 'recommend'], true),
   // On each of the five kinds of node, before the opening brace (R-SHAPE-5a).
@@ -360,6 +367,26 @@ export function buildTree(ctx: ProgramContext, file: string): { tree: ProgramNod
     if (sequence !== null) {
       declaration = name(sequence.identifier(0)!).value;
       return buildSequence(sequence, ctx.annotation(), tools);
+    }
+    const reading = ctx.readingDeclaration();
+    if (reading !== null) {
+      declaration = name(reading.identifier(0)!).value;
+      return buildReading(reading, tools);
+    }
+    const event = ctx.eventDeclaration();
+    if (event !== null) {
+      declaration = name(event.identifier()).value;
+      return buildEvent(event, tools);
+    }
+    const known = ctx.knownDeclaration();
+    if (known !== null) {
+      declaration = name(known.identifier(0)!).value;
+      return buildKnown(known, ctx.annotation(), tools);
+    }
+    const onlyOne = ctx.onlyOneDeclaration();
+    if (onlyOne !== null) {
+      declaration = name(onlyOne.identifier(0)!).value;
+      return buildOnlyOne(onlyOne, ctx.annotation(), tools);
     }
     const recommendation = ctx.recommendationDeclaration()!;
     declaration = name(recommendation.identifier()).value;

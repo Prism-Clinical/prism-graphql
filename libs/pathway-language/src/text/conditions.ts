@@ -123,8 +123,14 @@ export function buildCondition(ctx: ExpressionContext, file: string, report: Rep
     if (!(base instanceof InvocationTermContext)) return null;
     return {
       name: name((base.invocation() as MemberInvocationContext).referentialIdentifier().identifier()),
-      member: name((access.qualifiedInvocation() as QualifiedMemberInvocationContext).referentialIdentifier().identifier()),
+      member: afterDot(access.qualifiedInvocation() as QualifiedMemberInvocationContext),
     };
+  };
+
+  /** The name after the dot. `value` and `elapsed` are words of the language there, not names. */
+  const afterDot = (ctx: QualifiedMemberInvocationContext): TextNode => {
+    const id = ctx.referentialIdentifier();
+    return id !== null ? name(id.identifier()) : { span: spanBetween(file, ctx.start!, ctx.start!), value: ctx.start!.text! };
   };
 
   /** A quantity literal, or null when `e` is anything else. */

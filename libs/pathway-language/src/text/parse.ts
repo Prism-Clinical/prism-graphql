@@ -37,6 +37,9 @@ const STATEMENT_WORDS = [
   'define',
   'finding',
   'recommendation',
+  'reading',
+  'event',
+  'known',
 ].map(literal);
 const STATEMENT_STARTS = new Set(STATEMENT_WORDS);
 /** Words that begin a statement of the routes, and words that begin something inside a node. */
@@ -160,6 +163,15 @@ function parsePiece(tokens: readonly Token[], header: boolean, following?: Token
           ? "'again when' is not available yet. A recommendation cannot say when it is due again."
           : null;
   if (later !== null) return { at, end, message: later, code: 'NOT_AVAILABLE_YET' };
+  // Medications and the allergy check are designed but not built. Each is named where it is written.
+  if (written === 'allergy' && offending === tokens[0]) {
+    return { at, end, message: "'allergy' is not available yet. It comes with medication actions, which are not built.", code: 'NOT_AVAILABLE_YET' };
+  }
+  const kind = written === 'lab' && next === 'test' ? 'lab test' : ['medication', 'imaging', 'procedure'].includes(written) ? written : null;
+  if (kind !== null && previous?.text === 'action') {
+    const last = kind === 'lab test' ? all[index + 1]! : offending;
+    return { at, end: endOf(last), message: `The action kind '${kind}' is not available yet. The only action kind today is 'education'.`, code: 'NOT_AVAILABLE_YET' };
+  }
 
   // A word of the routes in the wrong place: say where it belongs. A root inside a root is reported at that
   // `root`: by the parser inside a group of roots, and here when the statement was cut there with a brace open.
@@ -293,6 +305,8 @@ export function parseProgram(
       (token.type === COVERS && tokens[i + 1]?.type === PplParser.STRING) ||
       // `only one` begins a statement (P1.8b); `only when` continues a `use` clause.
       (token.text === 'only' && tokens[i + 1]?.text === 'one') ||
+      // `allergy "Name"` is a statement that is not built yet; it is cut off so that it can be named.
+      (token.text === 'allergy' && isName(tokens[i + 1])) ||
       // CQL statements PPL leaves out are cut off too, so that each is named and the statement before it is read.
       CQL_STATEMENT_WORDS.has(token.text ?? '') ||
       (token.text === 'concept' && isName(tokens[i + 1]) && tokens[i + 2]?.type === COLON);
@@ -364,7 +378,8 @@ export function parseProgram(
   let piece = 0;
   const diagnostics = found.map(({ at, end, message, code }): PplDiagnostic => {
     while (piece + 1 < pieces.length && !before(at, startOf(pieces[piece + 1]![0]!))) piece += 1;
-    const name = piece > 0 ? pieces[piece]![1] : undefined;
+    // `only one "Name"` has two words before its name.
+    const name = piece > 0 ? pieces[piece]![pieces[piece]![0]!.text === 'only' ? 2 : 1] : undefined;
     const rule = !isName(name) ? null : name!.type === PplParser.IDENTIFIER ? name!.text! : name!.text!.slice(1, -1);
     return { code: code ?? 'SYNTAX_ERROR', severity: 'error', span: { file: fileName, start: at, end }, rule, message };
   });

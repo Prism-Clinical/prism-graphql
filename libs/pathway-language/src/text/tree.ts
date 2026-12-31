@@ -54,7 +54,12 @@ export type StatementNode =
   | FindingNode
   | RecommendationNode
   | RouteNode<'root' | 'group'>
-  | SequenceNode;
+  | SequenceNode
+  | ReadingNode
+  | ReadingAtNode
+  | EventNode
+  | KnownNode
+  | OnlyOneNode;
 
 export interface CodesystemNode {
   readonly kind: 'codesystem';
@@ -461,6 +466,67 @@ export interface SequenceNode {
   readonly event: TextNode;
   readonly order: WordNode<'after' | 'before'>;
   readonly other: TextNode;
+  readonly rationale: TextNode | null;
+  readonly cites: readonly TextNode[];
+}
+
+/** `reading "Name"` with its clauses (clinical vocabulary design 5.2). A clause that is not written is null. */
+export interface ReadingNode extends SelectionNode {
+  readonly kind: 'reading';
+  readonly span: Span;
+  readonly name: TextNode;
+  /** `unit U step S`: the unit the reading is held in and its smallest step (R-READ-2). */
+  readonly unit: { readonly span: Span; readonly unit: NonNullable<QuantityNode['unit']>; readonly step: QuantityNode } | null;
+  /** `value <field>`: which number of the record the reading takes (R-READ-8). */
+  readonly value: TextNode | null;
+  /** `advances daily while "Name"` (R-ADV-0). `while` is null only when it was left out, which is an error. */
+  readonly advances: { readonly span: Span; readonly while: TextNode | null } | null;
+  /** `reaches <quantity> on <field> while "Name"` (time addendum, R-DUE-1). */
+  readonly reaches: { readonly span: Span; readonly quantity: QuantityNode; readonly on: TextNode; readonly while: TextNode | null } | null;
+  readonly rationale: TextNode | null;
+  readonly cites: readonly TextNode[];
+}
+
+/** The short form `reading "N": "Reading" at "Event"`: a reading's value at an event's date (R-AT-1). */
+export interface ReadingAtNode {
+  readonly kind: 'reading at';
+  readonly span: Span;
+  readonly name: TextNode;
+  readonly reading: TextNode;
+  readonly event: TextNode;
+}
+
+/** `event "Name"` with its clauses (clinical vocabulary design 6.2). */
+export interface EventNode extends SelectionNode {
+  readonly kind: 'event';
+  readonly span: Span;
+  readonly name: TextNode;
+  /** `dated by <field>`: the date field that says when the event happened. */
+  readonly datedBy: TextNode | null;
+  /** `elapsed days` or `elapsed hours`. */
+  readonly elapsed: WordNode<'days' | 'hours'> | null;
+  readonly rationale: TextNode | null;
+  readonly cites: readonly TextNode[];
+}
+
+/** `known "Name": "Fact" false when missing, inadmissible` (language improvements design, section 5). */
+export interface KnownNode {
+  readonly kind: 'known';
+  readonly span: Span;
+  readonly name: TextNode;
+  readonly fact: TextNode;
+  /** The causes as written, the refused ones included. */
+  readonly falseWhen: readonly WordNode[];
+  readonly rationale: TextNode | null;
+  readonly cites: readonly TextNode[];
+}
+
+/** `only one "Name": "A", "B"` (language improvements design, 8.1). */
+export interface OnlyOneNode {
+  readonly kind: 'only one';
+  readonly span: Span;
+  readonly name: TextNode;
+  readonly names: readonly TextNode[];
   readonly rationale: TextNode | null;
   readonly cites: readonly TextNode[];
 }

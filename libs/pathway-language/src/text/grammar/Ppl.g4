@@ -37,6 +37,10 @@ statement
     | rootDeclaration
     | rootGroup
     | sequenceDeclaration annotation*
+    | readingDeclaration
+    | eventDeclaration
+    | knownDeclaration annotation*
+    | onlyOneDeclaration annotation*
     ;
 
 // ---- Copied definitions --------------------------------------------------------------------
@@ -135,9 +139,9 @@ pluralDateTimePrecision
     : 'years' | 'months' | 'weeks' | 'days' | 'hours' | 'minutes' | 'seconds' | 'milliseconds'
     ;
 
-// [CQL, reduced]
+// [CQL, reduced] 'value' and 'elapsed' are also clause words of PPL, and are still read after a dot.
 qualifiedInvocation
-    : referentialIdentifier             #qualifiedMemberInvocation
+    : (referentialIdentifier | 'value' | 'elapsed')     #qualifiedMemberInvocation
     ;
 
 // [CQL, reduced]
@@ -380,6 +384,47 @@ optionDeclaration
 // [PPL] Names two events (R-SEQ-1).
 sequenceDeclaration
     : 'sequence' identifier ':' identifier ('after' | 'before') identifier
+    ;
+
+// ---- Readings, events, known, only one (clinical vocabulary design 5 and 6; language improvements 5 and 8.1) ----
+
+// [PPL] The short form `reading "N": "Reading" at "Event"` takes no clause (time addendum, R-AT-1). Clauses are
+// read after it all the same, so that the error can say so.
+readingDeclaration
+    : 'reading' identifier (':' identifier 'at' identifier)? (readingClause | annotation)*
+    ;
+
+// [PPL] 'established when' and 'refuted when' are read so that the error can say they belong to evidence.
+readingClause
+    : selectionClause                                               #readingSelection
+    | 'unit' unit 'step' quantity                                   #readingUnit
+    | 'value' identifier                                            #readingValue
+    | 'advances' 'daily' ('while' identifier)?                      #readingAdvances
+    | 'reaches' quantity 'on' identifier ('while' identifier)?      #readingReaches
+    | ('established' | 'refuted') 'when' criterion                  #readingCriterion
+    ;
+
+// [PPL]
+eventDeclaration
+    : 'event' identifier (eventClause | annotation)*
+    ;
+
+// [PPL]
+eventClause
+    : selectionClause                                   #eventSelection
+    | 'dated' 'by' identifier                           #eventDatedBy
+    | 'elapsed' ('days' | 'hours')                      #eventElapsed
+    | ('established' | 'refuted') 'when' criterion      #eventCriterion
+    ;
+
+// [PPL] Every cause is read, so that the error for 'conflicting' and 'invalid' can say why (R-KNOWN-3).
+knownDeclaration
+    : 'known' identifier ':' identifier 'false' 'when' settledCause (',' settledCause)*
+    ;
+
+// [PPL] One name is read, so that the error can ask for two (R-ONE-1).
+onlyOneDeclaration
+    : 'only' 'one' identifier ':' identifier (',' identifier)*
     ;
 
 // ---- Copied reserved words -----------------------------------------------------------------
