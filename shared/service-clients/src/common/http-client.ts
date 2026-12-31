@@ -19,7 +19,7 @@ import {
   DEFAULT_TIMEOUT,
 } from './types';
 import { CircuitBreaker, CircuitBreakerError } from './circuit-breaker';
-import { retry, isRetryableError } from './retry';
+import { retry, isRetryableError, assertValidRetryConfig } from './retry';
 
 /**
  * HTTP Error with status code
@@ -45,12 +45,14 @@ export abstract class BaseHttpClient {
   private lastSuccess: Date | undefined;
 
   constructor(config: Partial<ServiceClientConfig> & { baseUrl: string; serviceName: string }) {
+    // `...config` first, so the merged values below are not overwritten by a partial setting.
     this.config = {
+      ...config,
       timeout: config.timeout ?? DEFAULT_TIMEOUT,
       retry: { ...DEFAULT_RETRY_CONFIG, ...config.retry },
       circuitBreaker: { ...DEFAULT_CIRCUIT_BREAKER_CONFIG, ...config.circuitBreaker },
-      ...config,
     };
+    assertValidRetryConfig(this.config.retry);
 
     this.circuitBreaker = new CircuitBreaker(
       `${config.serviceName}`,

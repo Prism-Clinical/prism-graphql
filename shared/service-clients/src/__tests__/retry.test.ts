@@ -111,6 +111,28 @@ describe('retry', () => {
     });
   });
 
+  describe('Configuration validation', () => {
+    it('should fail with a clear error, without calling the action, when a setting is not a valid number', async () => {
+      for (const bad of [{ maxRetries: NaN }, { maxRetries: -1 }, { maxRetries: 1.5 }, { initialDelay: NaN }, { maxDelay: -5 }, { backoffMultiplier: 0 }]) {
+        const action = jest.fn().mockResolvedValue('success');
+        const key = Object.keys(bad)[0];
+
+        const error = (await retry(action, { ...config, ...bad }).catch((e) => e)) as Error;
+
+        expect(error).toBeInstanceOf(Error);
+        expect(error.message).toContain(key);
+        expect(action).not.toHaveBeenCalled();
+      }
+    });
+
+    it('should accept zero retries', async () => {
+      const action = jest.fn().mockRejectedValue(retryable());
+
+      await expect(settle(retry(action, { ...config, maxRetries: 0 }))).rejects.toThrow('HTTP 503');
+      expect(action).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('Exponential backoff', () => {
     it('should increase delay exponentially', () => {
       expect([0, 1, 2, 3].map((attempt) => calculateDelay(attempt, config))).toEqual([

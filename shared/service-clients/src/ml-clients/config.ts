@@ -68,10 +68,25 @@ export function getDefaultMLConfig(): MLClientConfig {
   return {
     urls: getDefaultUrls(),
     timeout: DEFAULT_TIMEOUT,
-    retry: DEFAULT_RETRY_CONFIG,
-    circuitBreaker: DEFAULT_CIRCUIT_BREAKER_CONFIG,
+    // Copies: createMLConfigFromEnv changes these, and the shared defaults must stay as they are.
+    retry: { ...DEFAULT_RETRY_CONFIG },
+    circuitBreaker: { ...DEFAULT_CIRCUIT_BREAKER_CONFIG },
     enableFallbacks: true,
   };
+}
+
+/**
+ * Read a whole number from the environment. A value that is not a plain whole number of at least
+ * `min` stops startup with the variable's name, instead of becoming NaN and being used silently.
+ */
+function intFromEnv(name: string, min: number): number | undefined {
+  const raw = process.env[name];
+  if (!raw) return undefined;
+  const value = /^\d+$/.test(raw.trim()) ? Number(raw.trim()) : NaN;
+  if (!Number.isSafeInteger(value) || value < min) {
+    throw new Error(`${name} must be a whole number of at least ${min}, got "${raw}"`);
+  }
+  return value;
 }
 
 /**
@@ -81,20 +96,10 @@ export function createMLConfigFromEnv(): MLClientConfig {
   const config = getDefaultMLConfig();
 
   // Override from environment
-  if (process.env.ML_SERVICE_TIMEOUT) {
-    config.timeout = parseInt(process.env.ML_SERVICE_TIMEOUT, 10);
-  }
-
-  if (process.env.ML_SERVICE_MAX_RETRIES) {
-    config.retry.maxRetries = parseInt(process.env.ML_SERVICE_MAX_RETRIES, 10);
-  }
-
-  if (process.env.ML_CIRCUIT_FAILURE_THRESHOLD) {
-    config.circuitBreaker.failureThreshold = parseInt(
-      process.env.ML_CIRCUIT_FAILURE_THRESHOLD,
-      10
-    );
-  }
+  config.timeout = intFromEnv('ML_SERVICE_TIMEOUT', 1) ?? config.timeout;
+  config.retry.maxRetries = intFromEnv('ML_SERVICE_MAX_RETRIES', 0) ?? config.retry.maxRetries;
+  config.circuitBreaker.failureThreshold =
+    intFromEnv('ML_CIRCUIT_FAILURE_THRESHOLD', 1) ?? config.circuitBreaker.failureThreshold;
 
   if (process.env.ML_SERVICE_AUTH_SECRET) {
     config.serviceAuthSecret = process.env.ML_SERVICE_AUTH_SECRET;

@@ -95,6 +95,29 @@ export interface CircuitBreakerStats {
   consecutiveSuccesses: number;
 }
 
+/**
+ * Refuse settings the breaker cannot work with. A threshold that is not a number never opens
+ * the circuit, and zero half-open requests never lets it close, so both must fail loudly here.
+ */
+function assertValidConfig(name: string, config: CircuitBreakerConfig): void {
+  const problems: string[] = [];
+  if (!Number.isInteger(config.failureThreshold) || config.failureThreshold < 1) {
+    problems.push(`failureThreshold must be a whole number of at least 1, got ${config.failureThreshold}`);
+  }
+  if (!Number.isFinite(config.failureWindow) || config.failureWindow <= 0) {
+    problems.push(`failureWindow must be a positive number of milliseconds, got ${config.failureWindow}`);
+  }
+  if (!Number.isFinite(config.resetTimeout) || config.resetTimeout <= 0) {
+    problems.push(`resetTimeout must be a positive number of milliseconds, got ${config.resetTimeout}`);
+  }
+  if (!Number.isInteger(config.halfOpenRequests) || config.halfOpenRequests < 1) {
+    problems.push(`halfOpenRequests must be a whole number of at least 1, got ${config.halfOpenRequests}`);
+  }
+  if (problems.length > 0) {
+    throw new Error(`Invalid circuit breaker config for ${name}: ${problems.join('; ')}`);
+  }
+}
+
 // ============================================================================
 // Circuit Breaker Implementation
 // ============================================================================
@@ -127,6 +150,7 @@ export class CircuitBreaker extends EventEmitter {
     logger?: CircuitBreakerLogger
   ) {
     super();
+    assertValidConfig(name, config);
     this.logger = logger ?? noopLogger;
     this.setMaxListeners(20); // Allow multiple listeners for monitoring
   }

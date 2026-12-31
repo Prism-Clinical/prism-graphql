@@ -47,10 +47,11 @@ export class AudioIntelligenceClient extends BaseHttpClient {
     request: ExtractionRequest,
     options?: RequestOptions
   ): Promise<ExtractionResponse> {
-    try {
-      // Validate input
-      this.validateExtractionRequest(request);
+    // Validate before the try: an invalid request is the caller's error, not a service outage,
+    // so it must not be answered with the "service unavailable" fallback.
+    this.validateExtractionRequest(request);
 
+    try {
       const response = await this.post<Record<string, unknown>>(
         '/api/v1/extract',
         {
@@ -73,14 +74,7 @@ export class AudioIntelligenceClient extends BaseHttpClient {
     } catch (error) {
       if (this.fallbackEnabled) {
         console.warn('[AudioIntelligence] Extraction failed, returning fallback:', error);
-        return {
-          ...FALLBACK_EXTRACTION_RESPONSE,
-          redFlags: [{
-            severity: 'MEDIUM',
-            description: 'Entity extraction service unavailable',
-            recommendedAction: 'Manual clinical review required',
-          }],
-        };
+        return this.unavailableFallback();
       }
       throw error;
     }
@@ -93,18 +87,16 @@ export class AudioIntelligenceClient extends BaseHttpClient {
     request: BatchExtractionRequest,
     options?: RequestOptions
   ): Promise<BatchExtractionResponse> {
+    // Validate before the try, for the same reason as in extract().
+    if (request.transcripts.length === 0) {
+      throw new Error('At least one transcript is required');
+    }
+    if (request.transcripts.length > 100) {
+      throw new Error('Maximum 100 transcripts per batch');
+    }
+    request.transcripts.forEach((r) => this.validateExtractionRequest(r));
+
     try {
-      // Validate batch size
-      if (request.transcripts.length === 0) {
-        throw new Error('At least one transcript is required');
-      }
-      if (request.transcripts.length > 100) {
-        throw new Error('Maximum 100 transcripts per batch');
-      }
-
-      // Validate each request
-      request.transcripts.forEach((r) => this.validateExtractionRequest(r));
-
       const response = await this.post<Record<string, unknown>>(
         '/api/v1/extract/batch',
         {
@@ -136,14 +128,7 @@ export class AudioIntelligenceClient extends BaseHttpClient {
       if (this.fallbackEnabled) {
         console.warn('[AudioIntelligence] Batch extraction failed, returning fallback:', error);
         return {
-          results: request.transcripts.map(() => ({
-            ...FALLBACK_EXTRACTION_RESPONSE,
-            redFlags: [{
-              severity: 'MEDIUM',
-              description: 'Entity extraction service unavailable',
-              recommendedAction: 'Manual clinical review required',
-            }],
-          })),
+          results: request.transcripts.map(() => this.unavailableFallback()),
           totalCount: request.transcripts.length,
           successCount: 0,
           errorCount: request.transcripts.length,
@@ -208,6 +193,22 @@ export class AudioIntelligenceClient extends BaseHttpClient {
    */
   setFallbackEnabled(enabled: boolean): void {
     this.fallbackEnabled = enabled;
+  }
+
+  /**
+   * Fallback returned when the service cannot be reached. It carries one red flag asking for
+   * manual review, so `hasRedFlags` is true.
+   */
+  private unavailableFallback(): ExtractionResponse {
+    return {
+      ...FALLBACK_EXTRACTION_RESPONSE,
+      redFlags: [{
+        severity: 'MEDIUM',
+        description: 'Entity extraction service unavailable',
+        recommendedAction: 'Manual clinical review required',
+      }],
+      hasRedFlags: true,
+    };
   }
 
   /**

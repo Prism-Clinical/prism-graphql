@@ -57,6 +57,29 @@ function getHttpStatus(error: unknown): number {
 }
 
 /**
+ * Refuse settings the retry loop cannot work with. With a maxRetries that is not a number the
+ * loop never runs and the call would fail without ever being made.
+ */
+export function assertValidRetryConfig(config: RetryConfig): void {
+  const problems: string[] = [];
+  if (!Number.isInteger(config.maxRetries) || config.maxRetries < 0) {
+    problems.push(`maxRetries must be a whole number of at least 0, got ${config.maxRetries}`);
+  }
+  if (!Number.isFinite(config.initialDelay) || config.initialDelay < 0) {
+    problems.push(`initialDelay must be 0 or more milliseconds, got ${config.initialDelay}`);
+  }
+  if (!Number.isFinite(config.maxDelay) || config.maxDelay < 0) {
+    problems.push(`maxDelay must be 0 or more milliseconds, got ${config.maxDelay}`);
+  }
+  if (!Number.isFinite(config.backoffMultiplier) || config.backoffMultiplier <= 0) {
+    problems.push(`backoffMultiplier must be a positive number, got ${config.backoffMultiplier}`);
+  }
+  if (problems.length > 0) {
+    throw new Error(`Invalid retry config: ${problems.join('; ')}`);
+  }
+}
+
+/**
  * Calculate delay with exponential backoff and optional jitter
  */
 export function calculateDelay(
@@ -93,6 +116,7 @@ export async function retry<T>(
   config: RetryConfig = DEFAULT_RETRY_CONFIG,
   shouldRetry: (error: unknown) => boolean = isRetryableError
 ): Promise<T> {
+  assertValidRetryConfig(config);
   let lastError: unknown;
 
   for (let attempt = 0; attempt <= config.maxRetries; attempt++) {
@@ -144,6 +168,7 @@ export async function retryWithAbort<T>(
   config: RetryConfig = DEFAULT_RETRY_CONFIG,
   shouldRetry: (error: unknown) => boolean = isRetryableError
 ): Promise<T> {
+  assertValidRetryConfig(config);
   let lastError: unknown;
 
   for (let attempt = 0; attempt <= config.maxRetries; attempt++) {

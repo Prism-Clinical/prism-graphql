@@ -403,8 +403,6 @@ describe('CircuitBreaker', () => {
     });
   });
 
-  // These three describe behaviour the code does not have yet: the constructor accepts any
-  // numbers. They fail on purpose until validation exists. See the pull request description.
   describe('Configuration validation', () => {
     it('should reject invalid failure threshold', () => {
       expect(() => {
@@ -416,6 +414,19 @@ describe('CircuitBreaker', () => {
       expect(() => {
         new CircuitBreaker(SERVICE, { ...defaultConfig, resetTimeout: -1 });
       }).toThrow();
+    });
+
+    it('should reject settings that are not numbers', () => {
+      for (const key of ['failureThreshold', 'failureWindow', 'resetTimeout', 'halfOpenRequests'] as const) {
+        expect(() => new CircuitBreaker(SERVICE, { ...defaultConfig, [key]: NaN })).toThrow(key);
+        expect(() => new CircuitBreaker(SERVICE, { ...defaultConfig, [key]: undefined as unknown as number })).toThrow(key);
+      }
+    });
+
+    it('should name the circuit and the setting in the error', () => {
+      expect(() => new CircuitBreaker(SERVICE, { ...defaultConfig, failureThreshold: 0 })).toThrow(
+        /test-service.*failureThreshold/
+      );
     });
 
     it('should reject invalid half open requests', () => {

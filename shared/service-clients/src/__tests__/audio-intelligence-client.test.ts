@@ -244,6 +244,7 @@ describe('AudioIntelligenceClient', () => {
 
       expect(result.symptoms).toEqual([]);
       expect(result.disclaimer).toMatch(/manual clinical review/i);
+      expect(result.hasRedFlags).toBe(true);
       expect(result.redFlags).toEqual([
         expect.objectContaining({
           severity: 'MEDIUM',
@@ -302,6 +303,7 @@ describe('AudioIntelligenceClient', () => {
       expect(result.results).toHaveLength(2);
       expect(result).toMatchObject({ totalCount: 2, successCount: 0, errorCount: 2 });
       expect(result.results[0].redFlags[0].recommendedAction).toBe('Manual clinical review required');
+      expect(result.results.every((r) => r.hasRedFlags)).toBe(true);
     });
   });
 
@@ -359,6 +361,19 @@ describe('AudioIntelligenceClient', () => {
     });
   });
 
+  describe('Partial configuration', () => {
+    it('should keep the defaults for settings that are not given', async () => {
+      client = makeClient({ circuitBreaker: { failureThreshold: 2 }, retry: { maxRetries: 0 } });
+      handler = (_req, res) => json(res, 400, { error: 'bad' });
+
+      await client.extract({ transcriptText: 'Test' });
+      expect(client.getCircuitState()).toBe(CircuitState.CLOSED);
+      await client.extract({ transcriptText: 'Test' });
+
+      expect(client.getCircuitState()).toBe(CircuitState.OPEN);
+    });
+  });
+
   describe('Retry behavior', () => {
     it('should retry on 503 Service Unavailable', async () => {
       handler = (_req, res) =>
@@ -389,9 +404,8 @@ describe('AudioIntelligenceClient', () => {
     });
   });
 
+  // Fallback is on by default: an invalid request is still an error, not "service unavailable".
   describe('Request validation', () => {
-    beforeEach(() => client.setFallbackEnabled(false));
-
     it('should reject empty transcript', async () => {
       await expect(client.extract({ transcriptText: '' })).rejects.toThrow('Transcript text is required');
 
