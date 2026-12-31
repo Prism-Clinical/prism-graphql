@@ -100,7 +100,7 @@ services:
       - EPIC_RATE_LIMIT_DELAY=1000
       # --- Epic Sandbox (uncomment below and comment out mock config above) ---
       # - EPIC_BASE_URL=https://fhir.epic.com/interconnect-fhir-oauth/api/FHIR/R4
-      # - EPIC_CLIENT_ID=b071ea66-9918-43f2-ae82-9a67a322ca36
+      # - EPIC_CLIENT_ID=0836ee66-4bbb-4b20-9e9c-69ffa33c02f2
       # - EPIC_TOKEN_URL=https://fhir.epic.com/interconnect-fhir-oauth/oauth2/token
       # - EPIC_AUTH_ENABLED=true
       # ML Service connections
