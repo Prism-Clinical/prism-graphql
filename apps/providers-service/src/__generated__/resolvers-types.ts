@@ -71,6 +71,7 @@ export type CreateVisitInput = {
   hospitalId: Scalars['ID']['input'];
   patientId: Scalars['ID']['input'];
   providerId: Scalars['ID']['input'];
+  relatedVisitIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   scheduledAt: Scalars['DateTime']['input'];
   type: VisitType;
 };
@@ -98,6 +99,7 @@ export type Mutation = {
   createProvider?: Maybe<Provider>;
   createVisit?: Maybe<Visit>;
   removeCaseFromVisit?: Maybe<Visit>;
+  reopenVisit?: Maybe<Visit>;
   /**
    * Generate a signed GCS upload URL for visit audio.
    * contentType defaults to "audio/webm" if not provided.
@@ -151,6 +153,11 @@ export type MutationCreateVisitArgs = {
 export type MutationRemoveCaseFromVisitArgs = {
   caseId: Scalars['ID']['input'];
   visitId: Scalars['ID']['input'];
+};
+
+
+export type MutationReopenVisitArgs = {
+  id: Scalars['ID']['input'];
 };
 
 
@@ -321,6 +328,7 @@ export type Visit = {
   caseIds: Array<Scalars['ID']['output']>;
   chiefComplaint?: Maybe<Scalars['String']['output']>;
   completedAt?: Maybe<Scalars['DateTime']['output']>;
+  createdAt?: Maybe<Scalars['DateTime']['output']>;
   duration?: Maybe<Scalars['Int']['output']>;
   encounterClass?: Maybe<Scalars['String']['output']>;
   epicAppointmentId?: Maybe<Scalars['String']['output']>;
@@ -332,12 +340,14 @@ export type Visit = {
   locationDisplay?: Maybe<Scalars['String']['output']>;
   notes?: Maybe<Scalars['String']['output']>;
   participantDetails?: Maybe<Scalars['String']['output']>;
+  patient?: Maybe<Patient>;
   patientId: Scalars['ID']['output'];
   patientInstructions?: Maybe<Scalars['String']['output']>;
   priority?: Maybe<Scalars['String']['output']>;
   providerId: Scalars['ID']['output'];
   reasonCodes?: Maybe<Scalars['String']['output']>;
-  scheduledAt: Scalars['DateTime']['output'];
+  relatedVisits?: Maybe<Array<Visit>>;
+  scheduledAt?: Maybe<Scalars['DateTime']['output']>;
   startedAt?: Maybe<Scalars['DateTime']['output']>;
   status: VisitStatus;
   type: VisitType;
@@ -557,6 +567,7 @@ export type MutationResolvers<ContextType = DataSourceContext, ParentType extend
   createProvider?: Resolver<Maybe<ResolversTypes['Provider']>, ParentType, ContextType, RequireFields<MutationCreateProviderArgs, 'input'>>;
   createVisit?: Resolver<Maybe<ResolversTypes['Visit']>, ParentType, ContextType, RequireFields<MutationCreateVisitArgs, 'input'>>;
   removeCaseFromVisit?: Resolver<Maybe<ResolversTypes['Visit']>, ParentType, ContextType, RequireFields<MutationRemoveCaseFromVisitArgs, 'caseId' | 'visitId'>>;
+  reopenVisit?: Resolver<Maybe<ResolversTypes['Visit']>, ParentType, ContextType, RequireFields<MutationReopenVisitArgs, 'id'>>;
   requestAudioUploadUrl?: Resolver<ResolversTypes['AudioUploadUrl'], ParentType, ContextType, RequireFields<MutationRequestAudioUploadUrlArgs, 'visitId'>>;
   startVisit?: Resolver<Maybe<ResolversTypes['Visit']>, ParentType, ContextType, RequireFields<MutationStartVisitArgs, 'id'>>;
   updateProvider?: Resolver<Maybe<ResolversTypes['Provider']>, ParentType, ContextType, RequireFields<MutationUpdateProviderArgs, 'id' | 'input'>>;
@@ -620,6 +631,7 @@ export type VisitResolvers<ContextType = DataSourceContext, ParentType extends R
   caseIds?: Resolver<Array<ResolversTypes['ID']>, ParentType, ContextType>;
   chiefComplaint?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   completedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
+  createdAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
   duration?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   encounterClass?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   epicAppointmentId?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
@@ -631,12 +643,14 @@ export type VisitResolvers<ContextType = DataSourceContext, ParentType extends R
   locationDisplay?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   notes?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   participantDetails?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  patient?: Resolver<Maybe<ResolversTypes['Patient']>, ParentType, ContextType>;
   patientId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   patientInstructions?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   priority?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   providerId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   reasonCodes?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  scheduledAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
+  relatedVisits?: Resolver<Maybe<Array<ResolversTypes['Visit']>>, ParentType, ContextType>;
+  scheduledAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
   startedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
   status?: Resolver<ResolversTypes['VisitStatus'], ParentType, ContextType>;
   type?: Resolver<ResolversTypes['VisitType'], ParentType, ContextType>;

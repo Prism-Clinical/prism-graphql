@@ -131,6 +131,7 @@ export async function providerDashboard(
             type: visit.type,
             status: visit.status,
             scheduledAt: visit.scheduledAt,
+            createdAt: visit.createdAt,
             startedAt: visit.startedAt,
             completedAt: visit.completedAt,
             chiefComplaint: visit.chiefComplaint,

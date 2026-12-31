@@ -24,7 +24,8 @@ type Visit @key(fields: "id") {
   caseIds: [ID!]!
   type: VisitType!
   status: VisitStatus!
-  scheduledAt: DateTime!
+  scheduledAt: DateTime
+  createdAt: DateTime
   startedAt: DateTime
   completedAt: DateTime
   duration: Int

@@ -33,8 +33,10 @@ import {
   getSnapshotHistory,
   getEpicPatientIdByPatientId,
   getLatestSnapshotClinicalData,
+  syncEncountersToVisits,
+  syncAppointmentsToVisits,
 } from "../services/database";
-import type { PatientDemographicsOut, VitalOut, LabResultOut, MedicationOut, DiagnosisOut, AllergyOut } from "../services/transforms";
+import type { EncounterOut, AppointmentOut, PatientDemographicsOut, VitalOut, LabResultOut, MedicationOut, DiagnosisOut, AllergyOut } from "../services/transforms";
 
 // Helper: create a mock PoolClient
 function setupMockClient() {
@@ -609,6 +611,42 @@ describe("database service", () => {
 
       expect(result).toBeNull();
       expect(mockQuery).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe("visit sync start times", () => {
+    const encounter: EncounterOut = {
+      id: "enc-1", status: "planned", encounterClass: "AMB", classDisplay: null,
+      typeDisplay: null, typeCoding: null, periodStart: null, periodEnd: null,
+      reasonCodes: [], participants: [], locationDisplay: null, serviceProvider: null,
+      epicIdentifier: null, priorityDisplay: null,
+    };
+    const appointment: AppointmentOut = {
+      id: "apt-1", status: "cancelled", serviceTypeDisplay: null, serviceTypeCoding: null,
+      start: null, end: null, reasonCodes: [], participants: [], description: null,
+      cancellationReason: null, patientInstruction: null, epicIdentifier: null, priority: null,
+    };
+
+    it("stores no scheduled time when an encounter has no start", async () => {
+      mockQuery.mockResolvedValueOnce({ rows: [] });
+      const result = await syncEncountersToVisits("p", "pr", "h", [encounter]);
+      expect(result).toEqual({ synced: 1, errors: [] });
+      const [sql, params] = mockQuery.mock.calls[0];
+      expect(params[8]).toBeNull();
+      expect(sql).toContain("scheduled_at = EXCLUDED.scheduled_at");
+    });
+
+    it("keeps the start Epic sent for an encounter", async () => {
+      mockQuery.mockResolvedValueOnce({ rows: [] });
+      await syncEncountersToVisits("p", "pr", "h", [{ ...encounter, periodStart: "2026-01-02T03:04:05Z" }]);
+      expect(mockQuery.mock.calls[0][1][8]).toBe("2026-01-02T03:04:05Z");
+    });
+
+    it("stores no scheduled time when an appointment has no start", async () => {
+      mockQuery.mockResolvedValueOnce({ rows: [] });
+      const result = await syncAppointmentsToVisits("p", "pr", "h", [appointment]);
+      expect(result).toEqual({ synced: 1, errors: [] });
+      expect(mockQuery.mock.calls[0][1][7]).toBeNull();
     });
   });
 });

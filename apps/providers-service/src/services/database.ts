@@ -45,7 +45,7 @@ export interface Visit {
   caseIds: string[];
   type: VisitType;
   status: VisitStatus;
-  scheduledAt: Date;
+  scheduledAt?: Date | null;
   startedAt?: Date;
   completedAt?: Date;
   duration?: number;
@@ -69,7 +69,7 @@ export interface Visit {
   cancellationReason?: string;
   patientInstructions?: string;
   epicLastSyncedAt?: Date;
-  createdAt: Date;
+  createdAt?: Date | null;
   updatedAt: Date;
 }
 
@@ -478,7 +478,7 @@ class VisitService {
              created_at as "createdAt", updated_at as "updatedAt"
       FROM visits
       WHERE ${whereClause}
-      ORDER BY scheduled_at DESC
+      ORDER BY scheduled_at DESC NULLS LAST
     `;
 
     if (options?.limit) {
@@ -539,7 +539,7 @@ class VisitService {
              created_at as "createdAt", updated_at as "updatedAt"
       FROM visits
       WHERE patient_id = $1
-      ORDER BY scheduled_at DESC
+      ORDER BY scheduled_at DESC NULLS LAST
       LIMIT $2 OFFSET $3
     `;
 
@@ -718,7 +718,7 @@ class VisitService {
       FROM visits v
       INNER JOIN visit_relations vr ON v.id = vr.related_visit_id
       WHERE vr.visit_id = $1
-      ORDER BY v.scheduled_at DESC
+      ORDER BY v.scheduled_at DESC NULLS LAST
     `;
 
     try {
