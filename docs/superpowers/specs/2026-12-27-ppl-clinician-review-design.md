@@ -1,6 +1,6 @@
 # PPL clinician review and approval
 
-Date: 2026-12-27. **Revised 2026-12-31** on branch `docs/ppl-clinician-review-update`, from `docs/ppl-gap-analysis` at `efb22121`; section 19 lists every change. Status: **draft. Not approved. Nothing here is built.** The owner's decisions are asked for in section 16.
+Date: 2026-12-27. **Revised 2026-12-31** on branch `docs/ppl-clinician-review-update`, from `docs/ppl-gap-analysis` at `efb22121`; section 19 lists every change. Status: **draft. The design as a whole is not approved. Nothing here is built.** The owner answered the ten decisions of section 16 on 2026-12-31. The writer's calls in section 17 still wait for the owner.
 
 Labels: **Verified** (read in the named file), **Reported** (stated in a document or by another task, not confirmed by me), **Judgement** (a design call the owner can change). All patients are synthetic. Nothing here is clinical advice, and no clinical question is settled here.
 
@@ -189,7 +189,7 @@ Patient C tests the one calculation PPL does on a recorded age: her record is th
 
 ### 6.1 Who makes them
 
-- **R-PAT-1** A tool in the PPL library makes the patients from the compiled program. It uses fixed rules and no model. The translation agent does not make them, so a mistake in the translation cannot shape the patients that test it. (Judgement; decision 9 in section 16.)
+- **R-PAT-1** A tool in the PPL library makes the patients from the compiled program. It uses fixed rules and no model. No agent ever makes them, so a mistake in the translation cannot shape the patients that test it. An agent may suggest a patient. A suggestion counts only once the clinician adds it under R-PAT-2, and the record marks it as suggested by an agent. (Owner, 2026-12-31, decision 9.)
 - **R-PAT-2** The clinician can add patients to any part. Added patients are kept with the generated ones and are part of what is approved.
 - **R-PAT-3** Every patient is a `.pplcase` file (SPEC 4.4, VOCAB 8.3, SHAPE 8.5), so the review runs exactly what the tests run.
 
@@ -313,6 +313,7 @@ Required by the owner's answer to Q5.
   - education text, and every other action text;
   - a step's or a stop's `rationale`. It changes no result (SHAPE R-SHAPE-30), and the provider will read it;
   - the wording of every question the plan asks the provider. One word changed three results in the trial, and nothing checks wording (trial finding E12);
+  - a step or a stop with no citation (R-HOLE-1);
   - a limit reported by R-PAT-10.
 - **R-READ-2** Each item is shown beside its cited source line and has its own tick: "I compared this with the source."
 - **R-READ-3** The approval record lists every such item under the heading "Checked by reading only".
@@ -349,7 +350,7 @@ Approved as IMPROVE R-VIEW-3.
 - **R-NK-1** The list holds every rule that the compiler reports as "may act because this is not known" (IMPROVE R-KNOWN-5), and every `counts when missing` (TIME R-EARLY-4).
 - **R-NK-2** Each is written as what the plan does, such as: "Offers prophylaxis when GBS status is not known and a risk factor is present." Under it: what "not known" covers for that fact, from its `false when` list, such as "nothing recorded, or the record is too old".
 - **R-NK-3** Records that disagree never make a fact "not known" in this sense. The provider is asked instead (IMPROVE R-KNOWN-3). The item says so, and one of its patients shows it.
-- **R-NK-4** Whether an unconfirmed item blocks publication is decision 2 in section 16. I propose that it does, as for the list in 8.2.
+- **R-NK-4** An item that no clinician has confirmed blocks publication, as for the list in 8.2. (Owner, 2026-12-31, decision 2.)
 
 ### 8.2 Decided by date, without asking the provider
 
@@ -433,18 +434,21 @@ The UTI test planted 21 mistakes (Verified: GAPS:76–81).
 | Changed displayed text only | 3 | Caught only in "Checked by reading only" |
 | Silent for all 16 patients | 3 | Term limit set to 36 weeks: caught by R-PAT-6 and R-PAT-10. Missing citation: shown by R-WHY-5. False citation: caught only if the clinician opens "why?" and reads the source |
 
-Holes, each with the smallest addition I can see. H1 is closed by the owner. **The others are options for the owner (section 16).**
+Holes, each with the smallest addition I can see. The owner decided each option on 2026-12-30 or 2026-12-31.
 
 | Hole | Why patients miss it | Option |
 |---|---|---|
 | **H1. A rule the translation left out.** | No rule means no outcome, no part and no patient | **Closed on 2026-12-30.** O1 was taken as IMPROVE R-VIEW-2. Section 8.3 |
-| **H2. Two conditions that go wrong only together.** | Patients change one thing at a time (R-PAT-5). Overrides and "not known" rules make this more likely than it was | **O2.** In each outcome part, a line: "N other combinations exist; M give Offered", which opens a table of every combination of conditions and its result. Read-only unless the clinician adds one as a patient. Possible up to the limit the compiler already sets for its own checks (IMPROVE R-CHK-3) |
-| **H3. A rule or step that cites the wrong lines.** | Results are right; only the "why?" view shows the mismatch, and opening it is optional | **O3.** Require "why?" to be opened once for each rule before its part can be confirmed |
-| **H4. A rule or step with no citation.** | Only a compile warning (SPEC:409). `covers` makes sure every line is used by something. It does not make sure every rule has a line | **O4.** A recommendation with no citation blocks the start of review. A step or stop with no citation does not block; it is listed in "Checked by reading only" with its own tick. Compilation is unchanged |
+| **H2. Two conditions that go wrong only together.** | Patients change one thing at a time (R-PAT-5). Overrides and "not known" rules make this more likely than it was | **O2, taken.** In each outcome part, a line: "N other combinations exist; M give Offered", which opens a table of every combination of conditions and its result. Read-only unless the clinician adds one as a patient. Possible up to the limit the compiler already sets for its own checks (IMPROVE R-CHK-3) |
+| **H3. A rule or step that cites the wrong lines.** | Results are right; only the "why?" view shows the mismatch, and opening it is optional | **O3, not taken.** Requiring "why?" to be opened once for each rule before its part can be confirmed. It would add reading to every part. Opening "why?" stays optional |
+| **H4. A rule or step with no citation.** | Only a compile warning (SPEC:409). `covers` makes sure every line is used by something. It does not make sure every rule has a line | **O4, taken.** A recommendation with no citation blocks the start of review. A step or stop with no citation does not block; it is listed in "Checked by reading only" with its own tick. Compilation is unchanged |
 | **H5. Agreeing by habit.** | The default shows the result first (owner, Q1) | The owner's expectation document is the answer for those who choose it. No further option proposed |
 | **H6. A date rule that is right in words and wrong in medicine.** | Whether "the latest result wins" is right for a fact is a clinical judgement no patient proves | Closed as far as a review can: section 8.2 puts each one to the clinician |
 
-My order of value: O4, then O2, then O3. O4 is small and fits "small parts confirmed separately". O3 adds reading to every part and works against the owner's aim of not overwhelming clinicians.
+- **R-HOLE-1 (O4)** The review of a program in which a recommendation has no citation does not start. The screen names the recommendation. A step or a stop with no citation is a reading item (R-READ-1).
+- **R-HOLE-2 (O2)** Each outcome part has a read-only table of every combination of the conditions that feed the outcome, with the result for each. Nothing in it is confirmed. The clinician can add any row as a patient (R-PAT-2). Above the compiler's limit the table is not shown, and the part says so.
+
+What stays open after these: a rule or step that cites the wrong lines (H3) is seen only by a clinician who opens "why?".
 
 ## 11. Approval
 
@@ -480,12 +484,12 @@ One stored record for each approved version. It ties together what the PLAN tabl
 
 - **R-APP-5** A part's fingerprint covers: the recommendations of that outcome, with their direction, strength and decider; the steps and stops on every route to them, with their citations and `rationale`; the recommendations that override them or that they override; the cited source lines; the part's case files; the result for each case; and the engine version.
 - **R-APP-6** A part confirmation is valid only while the part's fingerprint is unchanged. It is not an approval and makes nothing publishable.
-- **R-APP-7** The approval can be given only when: every part is confirmed with its current fingerprint; no result or list item is disputed; every item of sections 8.1 and 8.2 is confirmed; the list of section 8.3 is confirmed; every reading item is ticked; every question has an answer; and the meaning check's fingerprints match the English and program being approved.
+- **R-APP-7** The approval can be given only when: every part is confirmed with its current fingerprint; no result or list item is disputed; every item of sections 8.1 and 8.2 is confirmed; the list of section 8.3 is confirmed; every reading item is ticked; every question has an answer; every meaning-check finding has an answer (R-APP-9); and the meaning check's fingerprints match the English and program being approved.
 - **R-APP-8** Two outcomes are possible at the end:
   - **Approved:** all of R-APP-7 holds and the program has no publication blocker (PLAN card P6.16).
   - **Reviewed, open points remain:** R-APP-7 holds but a question was left open on purpose, so an undecided item remains. This records the review and is never treated as approval.
-- **R-APP-9** A failing meaning-check verdict does not by itself prevent approval. Every finding it reports is shown at the approval part, and the approver records an answer to each: fixed, or set aside with a reason. (Judgement; decision 8 in section 16.)
-- **R-APP-10 How the publication check learns of a confirmation.** The library's list of what blocks publication (PLAN card P6.16) takes one more input beside the compiled program: the fingerprints of the confirmed items, as typed values that the service reads from the approval record. Every item of section 8.2 whose fingerprint is not among them is a blocker, and so is every item of section 8.1 if decision 2 is yes. With no input, every such item blocks, which is what the card says today. The library still reads no stored state. (Judgement)
+- **R-APP-9** A failing meaning-check verdict does not by itself prevent approval. Every finding it reports is shown at the approval part, and the approver records an answer to each: fixed, or set aside with a reason. A finding with no answer prevents approval. (Owner, 2026-12-31, decision 8.)
+- **R-APP-10 How the publication check learns of a confirmation.** The library's list of what blocks publication (PLAN card P6.16) takes one more input beside the compiled program: the fingerprints of the confirmed items, as typed values that the service reads from the approval record. Every item of section 8.2 whose fingerprint is not among them is a blocker, and so is every item of section 8.1 (R-NK-4). With no input, every such item blocks, which is what the card says today. The library still reads no stored state. (Judgement)
 
 ### 11.3 After a change
 
@@ -495,7 +499,7 @@ Owner, Q4: any change voids the approval; the view marks what changed; the clini
 - **R-CHG-2** The review of the new version marks each part and each list item **changed**, **new**, **removed** or **unchanged** against the last approved record, by comparing fingerprints. Inside a changed part it marks which patients' results differ and which rule text differs.
 - **R-CHG-3** Because a part's fingerprint includes the results of its patients on the new program, a part whose own rules are untouched but whose results moved is marked changed.
 - **R-CHG-4** The final signature covers the whole new version.
-- **R-CHG-5 Open (decision 7).** Whether an **unchanged** part, or an unchanged item of section 8, must be confirmed again, or is shown as "unchanged since approval of <date>" and needs no new confirmation before the single signature. I propose the second, since the fingerprint proves the same patients give the same results and the same sentence is being confirmed. It is still a form of carrying work over, and results for patients nobody generated could differ, so the owner should decide. (Judgement)
+- **R-CHG-5** An **unchanged** part, and an unchanged item of section 8, is shown as "unchanged since approval of <date>" and needs no new confirmation before the single signature. Its earlier confirmation is copied into the new record, with its original person and time. The fingerprint proves the same patients give the same results and the same sentence was confirmed. (Owner, 2026-12-31, decision 7.) What this accepts: results for patients nobody generated could differ.
 
 ## 12. What must exist, and where
 
@@ -525,7 +529,7 @@ Facts that make this new work:
 
 - No backend service imports the PPL library today (Verified in SPEC:21). The first one to do so is created by this design.
 - SPEC puts storage, login and screens outside itself (SPEC:46), so no slice in PLAN builds any of this.
-- Which service hosts it is open (decision 10). `pathway-service` is what the admin dashboard talks to today, but it runs the separate live engine that PPL does not use (SPEC:47).
+- Which service hosts it is decided when the building slices are written (owner, 2026-12-31, decision 10). `pathway-service` is what the admin dashboard talks to today, but it runs the separate live engine that PPL does not use (SPEC:47).
 
 ### 12.3 The screen
 
@@ -534,11 +538,11 @@ Facts that make this new work:
 - Records: agree or dispute for each result; a part confirmation; an answer for each list item; an answer for each question; a tick for each reading item; the approval.
 - Shows on every page that the patients are synthetic.
 
-## 13. Open: who the approver is
+## 13. Who the approver is
 
 The admin dashboard has no login. (Verified on 2026-12-27: on `master` of `prism-admin-dashboard`, no file under `src/` mentions authorization, a sign-in or a login library, and `src/lib/apollo-client.ts` builds its link with no credentials in the lines I read, 1–30. The workspace notes also say resolvers do not receive the signed-in user. Not read again for this revision.)
 
-An approval record that names a person is worth little if anyone can type any name. Options, for the owner (decision 6):
+An approval record that names a person is worth little if anyone can type any name. The options were:
 
 | Option | Effect |
 |---|---|
@@ -546,9 +550,13 @@ An approval record that names a person is worth little if anyone can type any na
 | Record a typed name, marked "identity not verified", for trials only | Usable now; not acceptable for clinical use |
 | A per-reviewer link or code issued by an operator | Small to build; weak, but better than a typed name |
 
-**This matters more than it did.** DIS R-DIS-14 says "a clinician confirms each one", and the owner's Q2 says the approver is the author alone, for now. Nothing checks today that the author is a clinician. Whether the author's confirmation counts is decision 1.
+Decided by the owner on 2026-12-31:
 
-Also open: who may see a review, and how a second signature (R-APP-1) would be invited.
+- **R-WHO-1** The approver types their name. The record marks every signature and confirmation made this way "identity not verified". (Decision 6.)
+- **R-WHO-2** A version whose approval holds any signature or confirmation marked "identity not verified" is for trials only. It is never published for clinical use. Real approval waits for login in the admin dashboard. (Decision 6.)
+- **R-WHO-3** DIS R-DIS-14 says "a clinician confirms each one", and the owner's Q2 says the approver is the author alone, for now. The author's confirmation counts, for both lists of sections 8.1 and 8.2. The record states the role as "author", so such confirmations can be told apart later. Nothing checks that the author is a clinician; requiring a named clinician waits for login. (Decision 1.)
+
+Still open: who may see a review, and how a second signature (R-APP-1) would be invited.
 
 ## 14. What this depends on
 
@@ -593,7 +601,7 @@ Proposals only. No other document was edited, and the PLAN README table is the c
 | # | Where | Proposal | State |
 |---|---|---|---|
 | 1 | SPEC 5 | A way for a program to state which source lines it covers | **Done** by IMPROVE R-VIEW-2 (`covers`) |
-| 2 | SPEC R-FIX-7 | No change to compilation. Note that a review may treat a recommendation with no citation as blocking (option O4) | Waits for decision 3 |
+| 2 | SPEC R-FIX-7 | No change to compilation. Note that a review does not start while a recommendation has no citation (R-HOLE-1) | Proposed |
 | 3 | SPEC 5.3 | Note that an answer to an undecided item is recorded outside the program | Proposed |
 | 4 | SPEC 4.4 | A case states a run date; optionally, a one-line plain description of the patient | Run date **done** (VOCAB R-CASE-V1). The description line is still proposed |
 | 5 | SPEC 4.1 | Say whether the question log and approval record are "parts of PPL" under the no-JSON rule | Proposed. Section 12.1 gives my reading |
@@ -603,21 +611,21 @@ Proposals only. No other document was edited, and the PLAN README table is the c
 | 9 | PLAN `phases-1-7.md` P6.16 | The blocker list takes the confirmed items as an input (R-APP-10). Replaces the first version's proposal to leave the card alone, because the card now says an unconfirmed item blocks | Proposed |
 | 10 | PLAN global constraints | Lift "No medications, doses, numbers, units or dates" | **Done** on 2026-12-30, in three steps (VOCAB section 8) |
 | 11 | DIS R-DIS-14 and P6.16, "Where a confirmation is recorded belongs to the clinician-review design, which is not approved yet" | Point both at sections 8.2 and 11 of this document | Once this is approved |
-| 12 | IMPROVE R-KNOWN-5 | Say whether an unconfirmed "not known" rule blocks publication | Waits for decision 2 |
+| 12 | IMPROVE R-KNOWN-5; PLAN card P6.16 | An unconfirmed "not known" rule blocks publication (R-NK-4) | Decided 2026-12-31. To be written into both once this is approved |
 | 13 | IMPROVE R-VIEW-4 | Add the second table of R-PAT-13 | Once this is approved |
 
-## 16. Decisions for the owner
+## 16. Decisions by the owner, 2026-12-31
 
-Most pressing first. "Yes" to each takes the recommendation.
+**Answered on 2026-12-31: "yes to all recommendations".** The ten were put to the owner in the project chat, each with the recommendation below, and the owner took every one. The answer covers these ten. It does not yet approve the design as a whole or the calls in section 17.
 
-| # | Decision | Recommendation |
+| # | Decision | Decided, as recommended |
 |---|---|---|
 | 1 | The approved rule says a **clinician** confirms every fact decided by date. You also decided that, for now, the **author alone** approves. Does the author's confirmation count? | Yes, for now. The record states the role as "author", so it can be told apart later. Requiring a named clinician waits for login (decision 6) |
 | 2 | A rule that acts on a fact that is **not known** must be confirmed by the clinician. Should an unconfirmed one **block publication**, as an unconfirmed "decided by date" item already does? | Yes. The two lists guard the same kind of risk, and one rule for both is simpler to explain |
 | 3 | Should a recommendation with **no source line** block the start of a review (O4)? Steps with no source line would not block; each is listed and ticked by hand | Yes |
 | 4 | Should each outcome show a read-only table of **every combination** of conditions and its result (O2)? | Yes, read-only. It is the only view of two conditions going wrong together, and it adds nothing to confirm |
 | 5 | Should the clinician be **made to open "why?"** once for every rule before confirming its part (O3)? | No. It adds reading to every part, against your aim of not overwhelming clinicians |
-| 6 | With no login in the admin dashboard, how is the approver identified? | A typed name, marked "identity not verified", so the review can be tried now. No plan is published for clinical use on such a record. Real approval waits for login |
+| 6 | With no login in the admin dashboard, how is the approver identified? | A typed name, marked "identity not verified", for trials only. No plan is published for clinical use on such a record. Real approval waits for login |
 | 7 | After a change, must **unchanged** parts and list items be confirmed again? | No. They are shown as "unchanged since approval of <date>", and the one signature still covers the whole new version |
 | 8 | Does a failing **meaning check** block approval? | Not by itself. Every finding must get a recorded answer from the approver. The trial showed the check is not reliable enough to be a hard gate, and too useful to ignore |
 | 9 | May the **agent** ever make the example patients? | Never. A fixed tool makes them. An agent may suggest patients, which count only once the clinician adds them |
@@ -688,6 +696,6 @@ The first version was written on 2026-12-27 against `bbda74f3`. This revision fi
 | 11 | Record fields for packs, the three lists and meaning-check findings. R-APP-10: how the publication check learns of a confirmation |
 | 14 | Rewritten: the needs are now approved rules |
 | 15 | States added; rows 11 to 13 new; row 9 changed |
-| 16 | The open points are now ten decisions, each with a recommendation. Two are new (1 and 2) |
+| 16 | The open points became ten decisions, each with a recommendation. Two were new (1 and 2). The owner answered all ten on 2026-12-31, and the answers are written into R-PAT-1, R-NK-4, R-HOLE-1, R-HOLE-2, R-APP-9, R-CHG-5 and R-WHO-1 to 3 |
 | 17 | New |
 | 18 | V11 to V17 new |
