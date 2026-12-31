@@ -122,6 +122,7 @@ Two records of one diagnosis say `2019` and `2019-06-14`, and the plan says the 
 - **R-PDATE-12** A provider may answer with a day, a month or a year. If the answer still leaves the result open, the question stays open and shows what was given. A provider who knows no more leaves it so, and the item stays unknown. It never becomes "no".
 - **R-PDATE-13** An answer to a partial chart date must lie inside it and be more exact. For `2019`, `2019-06` and `2019-06-14` are accepted, and `2020` is refused with "the chart says 2019". A chart date that is wrong is corrected in the chart. The result shows both: "2019 in the chart; 14 June 2019 supplied by Dr. Example".
 - **R-PDATE-14** When a provider has supplied a year or month and the question is still open, any provider who may answer can give a closer date inside it. No reason is needed, because nothing is contradicted. The first entry stays visible, and its provider is told and can doubt the new one. A date outside what the first provider gave is still a doubt or a replacement, under the table of P6.7e. While a partial date is in doubt, the dates to try are all the days that each given date allows.
+- **R-PDATE-15** A supplied day, month or year belongs to one version of the record, as the owner decided for every supplied date (SPEC R-FIX-1). When the record changes, the date stops counting, and the provider is asked again only if the date still matters. That question shows the date given for the earlier version, with who gave it and when, as history and never filled in, as P6.7d does for a date that was taken back. *(Judgement. It matters more with Epic: Epic sends no version numbers, so the full Epic records design, not approved yet, makes a version from the record's content, and any change to the record makes a new one. Carrying the date over by itself would be quicker for the provider, but could attach an old answer to changed facts, and would change the owner's decision.)*
 
 ## 6. What has to change elsewhere
 
@@ -147,7 +148,7 @@ None of these cards is built, and phase 2 compiles no date (Reported, `contained
 | P3.1b | A year or month from Epic is passed on as a partial date. How Epic is read belongs to the full Epic records design |
 | P3.3 | A case may write `observed: @2019` or `@2026-12`, which are CQL's own forms |
 | P6.7b | Its function takes a first and last possible day for a record, beside "every date" and "these dates". Its test that `2019` stays unknown on its own changes: one "yes" of `2019` is "yes" |
-| P6.7d, P6.7e | R-PDATE-11 to R-PDATE-14. The test that refuses an answer of `2019` is turned round |
+| P6.7d, P6.7e | R-PDATE-11 to R-PDATE-15. The test that refuses an answer of `2019` is turned round |
 | The later slices for events, ages and `sequence` | R-PDATE-6 to R-PDATE-8 |
 
 ## 7. Decisions for the owner
@@ -189,4 +190,5 @@ The check is [`partial-dates-check.mjs`](../records/pathway-language/foundation/
 | PD8 | Not asked when no possible day changes the result. Asked once when one does. An answer of `2026` that leaves it open keeps the question open | R-PDATE-11, 12 |
 | PD9 | An answer outside the chart's year, or no more exact than it, is refused | R-PDATE-13 |
 | PD10 | A second provider's closer date counts without a reason, and the first stays visible. One outside it is a doubt | R-PDATE-14 |
+| PD10a | A changed record drops the supplied date. The new question shows it as history, and it is not used until a provider gives it again. Not asked if no day matters any more | R-PDATE-15 |
 | PD11 | In an isolated copy, read `2019` as 1 January 2019, and confirm that PD2 and PD4 fail | R-PDATE-2, 5 |
