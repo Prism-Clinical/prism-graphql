@@ -142,7 +142,14 @@ const UNKNOWN_FUNCTIONS = new Set(['Coalesce', 'IfNull', 'IsNull', 'IsTrue', 'Is
 const QUERY_WORDS = new Set(['where', 'return', 'sort', 'let', 'with', 'without', 'such that', 'aggregate']);
 const LEFT_OUT_WORDS = new Set(['if', 'case', 'xor', 'implies']);
 /** CQL statements PPL leaves out. `concept` is one too, but only before a name and a colon (R-LANG-1). */
-export const CQL_STATEMENT_WORDS: ReadonlySet<string> = new Set(['include', 'using', 'parameter', 'context', 'code']);
+const CQL_STATEMENT_WORDS: ReadonlySet<string> = new Set(['include', 'using', 'parameter', 'context', 'code', 'concept']);
+/**
+ * Whether a CQL statement that PPL leaves out begins at `token`: one of its words before a name, and for `code`
+ * and `concept` before a name and a colon. Anywhere else the word is only a word of the language, such as a
+ * field written `code`, and `concept in` is a clause of PPL.
+ */
+export const startsCqlStatement = (token: Token | undefined, next: Token | undefined, afterNext: Token | undefined): boolean =>
+  CQL_STATEMENT_WORDS.has(token?.text ?? '') && next !== undefined && NAMES.includes(next.type) && (!['code', 'concept'].includes(token!.text!) || afterNext?.text === ':');
 const ARITHMETIC = new Set(['+', '-', '*', '/', '^', 'div', 'mod']);
 const EQUALITY = new Set(['=', '!=', '~', '!~']);
 const INTERVAL_OPERATORS = new Set(['overlaps', 'includes', 'included in', 'during', 'meets', 'starts', 'ends', 'contains']);
@@ -189,8 +196,7 @@ export function refusedAt(
     return here('unknownTest', `'is ${next.text}${last}'`.replace(/ '$/, "'"));
   }
   if (LEFT_OUT_WORDS.has(text)) return here('leftOut', `'${text}'`);
-  if (CQL_STATEMENT_WORDS.has(text)) return here('leftOut', `A CQL '${text}' statement`);
-  if (text === 'concept' && isName(next) && tokens[index + 2]?.text === ':') return here('leftOut', "A CQL 'concept' definition");
+  if (startsCqlStatement(token, next, tokens[index + 2])) return here('leftOut', text === 'concept' ? "A CQL 'concept' definition" : `A CQL '${text}' statement`);
   if ((text === 'function' || text === 'fluent') && previous?.text === 'define') return here('leftOut', 'A function definition');
 
   if (text === '(' && isName(previous) && BEFORE_OPERAND.has(tokens[index - 2]?.text ?? '')) {

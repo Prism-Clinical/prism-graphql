@@ -8,7 +8,7 @@ import {
   Token,
 } from 'antlr4ng';
 import { SUPPORTED_LANGUAGE_VERSION, buildTree } from './build-tree';
-import { CQL_STATEMENT_WORDS, refusal, refusedAt } from './cql-ledger';
+import { refusal, refusedAt, startsCqlStatement } from './cql-ledger';
 import type { PplCode, PplDiagnostic } from './diagnostic';
 import { PplLexer } from './grammar/generated/PplLexer';
 import { PplParser } from './grammar/generated/PplParser';
@@ -308,8 +308,7 @@ export function parseProgram(
       // `allergy "Name"` is a statement that is not built yet; it is cut off so that it can be named.
       (token.text === 'allergy' && isName(tokens[i + 1])) ||
       // CQL statements PPL leaves out are cut off too, so that each is named and the statement before it is read.
-      CQL_STATEMENT_WORDS.has(token.text ?? '') ||
-      (token.text === 'concept' && isName(tokens[i + 1]) && tokens[i + 2]?.type === COLON);
+      startsCqlStatement(token, tokens[i + 1], tokens[i + 2]);
     if (startsStatement) {
       begin(token, false);
     } else if (routeWord && ROUTE_STARTS.includes(token.type)) {

@@ -121,6 +121,22 @@ describe('the CQL ledger (T3)', () => {
     expect(errors('define "A": true\ncontext Patient\ndefine "B": "A" and\n')).toEqual(['CQL_NOT_SUPPORTED 2:1-8', 'SYNTAX_ERROR 3:20-20']);
   });
 
+  it('names a CQL statement only where one begins: before a name, and for code and concept before a name and a colon', () => {
+    // As a field name these words are words of the language, reported once, and the statement is not cut (phase 1 review, B1).
+    const evidence = (field: string) =>
+      `evidence "E"\n  policy 'p' version '1'\n  established when ${field} = 'A'\n  refuted when ${field} = 'D'\n`;
+    for (const word of ['code', 'context', 'include', 'using', 'parameter']) {
+      expect(messages(evidence(word))).toEqual([`'${word}' is a word of the language, so it cannot be a name unless it is in double quotes.`]);
+      expect(parse(evidence(word)).diagnostics[0]).toMatchObject({ code: 'SYNTAX_ERROR', rule: 'E', span: { start: { line: 5, column: 20 } } });
+      expect(parse(`define "D": true\n  cites ${word}, "B"\n`).diagnostics.map((d) => [d.code, d.rule])).toEqual([['SYNTAX_ERROR', 'D']]);
+    }
+    expect(errors(evidence('"code"'))).toEqual(expect.not.arrayContaining([expect.stringMatching(/^CQL_NOT_SUPPORTED/)]));
+    // In a condition the word is not called a statement either.
+    expect(errors('define "D": context and "B"\n')).toEqual(['SYNTAX_ERROR 1:13-20']);
+    // A code definition needs its colon to be one.
+    expect(errors('define "D": true\ncode "c": \'1\' from "S"\n')).toEqual(['CQL_NOT_SUPPORTED 2:1-5']);
+  });
+
   it('reports a mistake in the statement before a CQL statement on its own', () => {
     expect(errors('define "A": "B" and\ncontext Patient\ncode "c": \'1\' from "S"\n')).toEqual([
       'SYNTAX_ERROR 1:20-20',
