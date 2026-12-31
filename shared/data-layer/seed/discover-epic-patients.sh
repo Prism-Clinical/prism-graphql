@@ -32,7 +32,7 @@ BOLD='\033[1m'
 NC='\033[0m'
 
 # Epic sandbox configuration
-CLIENT_ID="b071ea66-9918-43f2-ae82-9a67a322ca36"
+CLIENT_ID="0836ee66-4bbb-4b20-9e9c-69ffa33c02f2"
 TOKEN_URL="https://fhir.epic.com/interconnect-fhir-oauth/oauth2/token"
 BASE_URL="https://fhir.epic.com/interconnect-fhir-oauth/api/FHIR/R4"
 KID="prism-clinical-sandbox"
