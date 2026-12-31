@@ -80,7 +80,7 @@ evidence "Screening culture positive"
 |---|---|
 | The latest records (R-DIS-2a) all fall in one class | That class decides, as if they were the only records. Earlier records are set aside with the reason "not the latest" |
 | The latest records fall in more than one class | Unknown(Conflicting), with the kind from SPEC R-FIX-4 worked out over those records only. The provider is asked, as for any disagreement |
-| An admitted, current record has no usable date | Unknown(Invalid). It might be the latest one, so it is never skipped. If the dated records also disagree, both causes are present; what is then asked is SPEC R-FIX-4 open point d, and is not presumed here |
+| An admitted, current record has no usable date | Unknown(Invalid), unless the date is missing and every possible date gives the same outcome (VOCAB R-TIME-8; owner, 2026-12-31). It might be the latest one, so it is never skipped. If the dated records also disagree, both causes are present; what is then asked is SPEC R-FIX-4 open point d, and is not presumed here |
 | A record with no time of day shares its date with the latest timed record | Both are latest records (R-DIS-2a). If their classes differ, Unknown(Conflicting) |
 | One of the latest records cannot be read | Unknown(Invalid). The item never falls back to an older record |
 | An earlier record cannot be read, and its date can | It is set aside as replaced, like any earlier record |
@@ -119,7 +119,7 @@ A care plan that says nothing keeps the default. The provider is asked about the
 
 - **R-DIS-8** After `use latest`, the plan may write `only when` and a list of pairs `<class> follows <class>`. The classes are `established`, `refuted` and `indeterminate`, the words of the kinds in SPEC R-FIX-4. The two classes of a pair must differ, and a pair may appear once.
 - **R-DIS-9** A record is replaced when another record of the item is later (R-DIS-2a), has a different class, and "later class `follows` this record's class" is on the list. Any later record counts for this, including one that is itself replaced by a third. Replaced records are set aside as in R-DIS-6, and R-DIS-4 gives the order. The records that are left are judged by the default: one class decides, and more than one is a disagreement that goes to the provider, with its kind worked out over the records that are left.
-- **R-DIS-10** An undated record makes the item Unknown(Invalid), as in R-DIS-2. A record that cannot be read has no class, so no pair replaces it and it replaces nothing: wherever it falls in time, the item is Unknown(Invalid). This is stricter than plain `use latest`, which sets an earlier unreadable record aside. *(Judgement: the limited form is the cautious one, and the record may hold the answer.)*
+- **R-DIS-10** An undated record makes the item Unknown(Invalid), with the same exception as in R-DIS-2. A record that cannot be read has no class, so no pair replaces it and it replaces nothing: wherever it falls in time, the item is Unknown(Invalid). This is stricter than plain `use latest`, which sets an earlier unreadable record aside. *(Judgement: the limited form is the cautious one, and the record may hold the answer.)*
 
 With the line above:
 

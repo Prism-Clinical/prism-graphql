@@ -17,7 +17,7 @@
 | V13 | 300 shuffles of declarations and records give identical results, including readings | R-DL-4 |
 | V14 | Every supplied record of a reading or allergy item appears exactly once, with its date | R-READ-5, R-TIME-4 |
 | V15 | UTI lines 161–210 written with this design give the 45 expected results with gestational age and medications as data | GAPS:191 |
-| V16 | `use latest`: the latest value wins; two different values at the same latest time are Conflicting and raise a question; a record with no usable date makes the reading unknown and is never skipped; an unreadable latest record never falls back to an older one | R-READ-4 |
+| V16 | `use latest`: the latest value wins; two different values at the same latest time are Conflicting and raise a question; a record with no usable date makes the reading unknown, unless every possible date gives the same outcome, and is never skipped; an unreadable latest record never falls back to an older one | R-READ-4, R-TIME-8 |
 | V17 | Systolic and diastolic readings always come from one record, including when one field is unreadable | R-READ-8 |
 | V18 | `while` true, false and unknown; leaving `while` out is an error | R-ADV-0 |
 | V19 | `elapsed days` and `elapsed hours` agree with the official CQL engine one unit below, at and above each limit, across a clock change and with different offsets | R-EVT-3, R-EVT-5 |

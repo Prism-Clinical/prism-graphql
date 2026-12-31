@@ -20,7 +20,7 @@ To change the text, edit the part, then run `python3 docs/superpowers/tools/spli
 | [5.4 Limits](2026-12-27-ppl-clinical-vocabulary-design/5.4-limits.md) | R-LIM-1, R-LIM-2, R-LIM-3, R-LIM-4, R-LIM-5, R-LIM-6 |
 | [5.5 The limit table](2026-12-27-ppl-clinical-vocabulary-design/5.5-the-limit-table.md) | R-LIM-7, R-LIM-8 |
 | [6. Time (G05)](2026-12-27-ppl-clinical-vocabulary-design/6-time-g05.md) |  |
-| [6.1 The run date and record dates](2026-12-27-ppl-clinical-vocabulary-design/6.1-the-run-date-and-record-dates.md) | R-TIME-1, R-TIME-2, R-TIME-3, R-TIME-4, R-TIME-5, R-TIME-6, R-TIME-7 |
+| [6.1 The run date and record dates](2026-12-27-ppl-clinical-vocabulary-design/6.1-the-run-date-and-record-dates.md) | R-TIME-1, R-TIME-2, R-TIME-3, R-TIME-4, R-TIME-5, R-TIME-6, R-TIME-8, R-TIME-7 |
 | [6.2 Time after an event (new, 2026-12-30)](2026-12-27-ppl-clinical-vocabulary-design/6.2-time-after-an-event-new-2026-12-30.md) | R-EVT-1, R-EVT-2, R-EVT-3, R-EVT-4, R-EVT-5, R-EVT-6, R-EVT-7, R-EVT-8 |
 | [6.3 No age limit written](2026-12-27-ppl-clinical-vocabulary-design/6.3-no-age-limit-written.md) |  |
 | [7. Medications and the allergy check (G03, G07)](2026-12-27-ppl-clinical-vocabulary-design/7-medications-and-the-allergy-check-g03-g07.md) |  |
