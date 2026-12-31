@@ -137,7 +137,8 @@ export function lowerEvidence(node: EvidenceNode, names: NameTable, report: Repo
     ...settings,
     establishes,
     refutes,
-    disjointness: { status: 'Pending', holes: holes.map((slot) => slot.hole), locations: holes.map((slot) => slot.location) },
+    // One item standing in both criteria is one decision, named once (R-UND-8); each place keeps its location.
+    disjointness: { status: 'Pending', holes: [...new Set(holes.map((slot) => slot.hole))], locations: holes.map((slot) => slot.location) },
   };
 }
 

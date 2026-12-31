@@ -18,7 +18,8 @@ export type PplCode =
   | 'DUPLICATE_NAME'
   | 'UNDEFINED_REFERENCE'
   | 'TYPE_MISMATCH'
-  | 'EXCLUSIVE_BRANCH_OVERLAP';
+  | 'EXCLUSIVE_BRANCH_OVERLAP'
+  | 'UNDECIDED_ITEM';
 
 export interface PplDiagnostic {
   readonly code: PplCode;

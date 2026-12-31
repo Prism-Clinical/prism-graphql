@@ -1,11 +1,12 @@
 import type { PplCode, PplDiagnostic } from './diagnostic';
 import type { Span } from './span';
-import type { ConditionListNode, ConditionNode, ProgramNode, RouteKind, RouteNode, SelectionNode, StatementNode, TextNode } from './tree';
+import { misfit } from './undecided';
+import type { ConditionListNode, ConditionNode, ProgramNode, RouteKind, RouteNode, SelectionNode, StatementNode, TextNode, UndecidedType } from './tree';
 
 /**
  * Names and references (P2.2; R-DL-1, R-SHAPE-9). Every declaration and every node of the routes shares one
- * namespace. Each reference must name something, and something of the kind its place needs. Whether an undecided
- * item's type fits its place is P2.7's check; whether `.value` stands inside a `define` is P2.4's.
+ * namespace. Each reference must name something, and something of the kind its place needs. An undecided
+ * item's type must fit its place (P2.7; R-UND-1). Whether `.value` stands inside a `define` is P2.4's.
  */
 
 /** A statement that has a name. `expansion` and `covers` have none. */
@@ -93,7 +94,12 @@ export function resolveNames(tree: ProgramNode): { readonly names: NameTable; re
     return null;
   };
   const citations = (cites: readonly TextNode[]): void => cites.forEach((cite) => lookup(cite, ['citation'], 'a citation'));
-  const undecidedItem = (ref: TextNode): void => void lookup(ref, ['undecided'], 'an undecided item');
+  /** A use of an undecided item, in a place that takes the type `needs` (R-UND-1). */
+  const undecidedItem = (ref: TextNode, needs: UndecidedType): void => {
+    const entry = lookup(ref, ['undecided'], 'an undecided item');
+    const wrong = entry?.node.kind === 'undecided' ? misfit(entry.node, needs) : null;
+    if (wrong !== null) report('TYPE_MISMATCH', ref.span, wrong, entry!.span);
+  };
   const recommendation = (ref: TextNode): void => void lookup(ref, ['recommendation'], 'a recommendation');
   const event = (ref: TextNode): void => void lookup(ref, ['event'], 'an event');
 
@@ -129,7 +135,7 @@ export function resolveNames(tree: ProgramNode): { readonly names: NameTable; re
       case 'not':
         return condition(node.operand);
       case 'undecided':
-        return undecidedItem(node.name);
+        return undecidedItem(node.name, 'Boolean');
       case 'limit':
         return void lookup(node.name, node.reads === 'quantity' ? ['reading', 'reading at'] : ['event'], node.reads === 'quantity' ? 'a reading' : 'an event');
       case 'literal':
@@ -138,7 +144,7 @@ export function resolveNames(tree: ProgramNode): { readonly names: NameTable; re
     }
   };
   const conditionList = (list: ConditionListNode | null): void => {
-    if (list?.kind === 'undecidedList') undecidedItem(list.name);
+    if (list?.kind === 'undecidedList') undecidedItem(list.name, 'Conditions');
     else if (list?.kind === 'conditions') list.conditions.forEach(condition);
   };
   const selection = (node: SelectionNode): void => {
@@ -191,9 +197,9 @@ export function resolveNames(tree: ProgramNode): { readonly names: NameTable; re
         break;
       }
       case 'evidence':
-        if (statement.undecided) undecidedItem(statement.undecided);
+        if (statement.undecided) undecidedItem(statement.undecided, 'Evidence');
         selection(statement);
-        for (const criterion of [statement.established, statement.refuted]) if (criterion?.kind === 'undecided') undecidedItem(criterion.name);
+        for (const criterion of [statement.established, statement.refuted]) if (criterion?.kind === 'undecided') undecidedItem(criterion.name, 'Boolean');
         citations(statement.cites);
         break;
       case 'reading':
@@ -217,7 +223,7 @@ export function resolveNames(tree: ProgramNode): { readonly names: NameTable; re
         break;
       case 'finding':
         condition(statement.condition);
-        if (statement.urgency) undecidedItem(statement.urgency.undecided);
+        if (statement.urgency) undecidedItem(statement.urgency.undecided, 'Urgency');
         citations(statement.cites);
         break;
       case 'recommendation':
@@ -225,7 +231,7 @@ export function resolveNames(tree: ProgramNode): { readonly names: NameTable; re
         conditionList(statement.requires);
         conditionList(statement.excluded);
         statement.overrides?.forEach(recommendation);
-        if (statement.safety?.kind === 'undecided') undecidedItem(statement.safety.name);
+        if (statement.safety?.kind === 'undecided') undecidedItem(statement.safety.name, 'Safety');
         citations(statement.cites);
         break;
       case 'root':
