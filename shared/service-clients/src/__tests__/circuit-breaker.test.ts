@@ -248,7 +248,7 @@ describe('CircuitBreaker', () => {
 
       const action = jest.fn();
 
-      const error: CircuitBreakerError = await circuitBreaker.execute(action).catch((e) => e);
+      const error = (await circuitBreaker.execute(action).catch((e) => e)) as CircuitBreakerError;
       expect(error).toBeInstanceOf(CircuitBreakerError);
       expect(error.message).toBe(`Circuit breaker for ${SERVICE} is open`);
       expect(error.circuitName).toBe(SERVICE);
