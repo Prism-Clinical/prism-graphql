@@ -4,7 +4,7 @@
 
 **Date:** 2026-10-02 (wording corrections 2026-10-03)
 
-**Story:** [L00.1.a — Define one pathway’s intended meaning without syntax](../../specs/2026-10-01-pathway-language-level-3-story-spec.md#l00-1-a). **Authority:** [RFC](../../specs/2026-09-28-pathway-language-rfc.md), [Stage A](../../specs/2026-09-30-pathway-language-stage-a-spec.md) sections 4, 8 and 17.
+**Story:** [L00.1.a — Define one pathway’s intended meaning without syntax](../../specs/archive/2026-10-01-pathway-language-level-3-story-spec.md#l00-1-a). **Authority:** [RFC](../../specs/2026-09-28-pathway-language-rfc.md), [Stage A](../../specs/2026-09-30-pathway-language-stage-a-spec.md) sections 4, 8 and 17.
 
 This record covers only the progressive-dysphagia bullet. Other alarms, referral/endoscopy decisions, medication sequencing and the full C-01 scenario are out of scope. It defines no syntax, types, relationships, schemas or code.
 

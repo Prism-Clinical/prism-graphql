@@ -27,7 +27,7 @@ A reviewer can build every expected evidence record and next input below by hand
   - `demo-policy/same-source-amend@1`, where `author.permissions` controls only amendment authority (`src/s1/resolve.ts`);
   - RFC 8785 + SHA-256 structured digests ([need-identity](../../need-identity-proposal.md) §2.4);
   - Stage A [§7](../../../../specs/2026-09-30-pathway-language-stage-a-spec.md#7-data-acquisition-needs-and-external-models) and [§9.1](../../../../specs/2026-09-30-pathway-language-stage-a-spec.md#91-distinct-input-actions);
-  - [F05.1.a](../../../../specs/2026-10-01-pathway-language-level-3-story-spec.md#f05-1-a): "authorized same-scope attestation → accepted observation with provenance and fulfillment link".
+  - [F05.1.a](../../../../specs/archive/2026-10-01-pathway-language-level-3-story-spec.md#f05-1-a): "authorized same-scope attestation → accepted observation with provenance and fulfillment link".
 - **Owner-approved decisions (§13):** B2b-P1 to P7. Owner: project owner. They close D-A3-1, D-A3-2, the D-A3-3 action type, the D-A3-5/6 effects and B2a's binding representation. No clinical meaning changes. The synthetic wording and the A1 programs' clinical status stay as they are.
 
 ## Result
