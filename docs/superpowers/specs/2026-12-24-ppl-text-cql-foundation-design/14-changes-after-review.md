@@ -81,3 +81,5 @@ A JSON program that breaks one of these rules cannot be converted as it stands; 
 
 Decided by the owner later on 2026-12-31, on dates: a provider may supply a date the chart lacks. It fills in only the date, and it is asked for only when it could change that patient's result (R-FIX-1, R-FIX-6; plan card P6.7d). One plan run uses one time zone (plan card P3.10). The rules that compared times "using their offsets from UTC" now say "UTC time", because a record keeps the UTC time and the clinic's zone (VOCAB R-TIME-2, R-TIME-3, R-EVT-5; TIME R-AGE-1; DIS R-DIS-2a). No result changes.
 
+Confirmed by the owner on 2026-12-31, and already how the parser works: a field name that is also a word of the language needs double quotes (R-LANG-12), and the parser keeps reading after text that is not closed, even though extra errors can follow (R-LANG-15). The second corrects this specification, which promised one error. Allowing such field names without quotes later would break no program.
+
