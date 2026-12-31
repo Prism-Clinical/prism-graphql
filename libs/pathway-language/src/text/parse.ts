@@ -109,12 +109,24 @@ const HEADER = lex('ppl 2 library X');
 
 /** `stray` marks a closing brace that closes nothing. */
 type Problem = { at: Position; end: Position; message: string; code?: PplCode; stray?: boolean };
+/**
+ * Where a piece broke: at its end, at a place where a name fits (a condition can begin with one), and directly
+ * after its first word. Together they tell a statement word that was written as a name from two broken statements.
+ */
+type Break = { atEnd: boolean; wantsName: boolean; afterFirstWord: boolean };
+const wordOfLanguage = (token: Token): string => `${show(token)} is a word of the language, so it cannot be a name unless it is in double quotes.`;
 
 /**
  * Parses one statement, or the header or a whole program when `header` is true. Gives the parse, or its first
  * syntax error. `following` is the first token of the next statement.
  */
-function parsePiece(tokens: readonly Token[], header: boolean, following?: Token): ProgramContext | Problem {
+function parsePiece(tokens: readonly Token[], header: boolean, following?: Token): ProgramContext | (Problem & Break) {
+  const broke: Break = { atEnd: false, wantsName: false, afterFirstWord: false };
+  const result = readPiece(tokens, header, following, broke);
+  return 'at' in result ? { ...result, ...broke } : result;
+}
+
+function readPiece(tokens: readonly Token[], header: boolean, following: Token | undefined, broke: Break): ProgramContext | Problem {
   const all = header ? [...tokens] : [...HEADER, ...tokens];
   const parser = new PplParser(new CommonTokenStream(new ListTokenSource(all)));
   parser.removeErrorListeners();
@@ -146,6 +158,8 @@ function parsePiece(tokens: readonly Token[], header: boolean, following?: Token
 
   const expected = error.getExpectedTokens()?.toArray() ?? [];
   const expects = (word: string): boolean => expected.includes(literal(word));
+  const within = index - (all.length - tokens.length);
+  Object.assign(broke, { atEnd, wantsName: expected.includes(PplParser.IDENTIFIER), afterFirstWord: within === 1 });
   const written = offending.text ?? '';
   const next = all[index + 1]?.text;
   // The loops of the grammar leave only their closing word in `expected`, so where the error is comes from the
@@ -191,10 +205,10 @@ function parsePiece(tokens: readonly Token[], header: boolean, following?: Token
   }
 
   // Rejected CQL is named, with its reason from the ledger (R-CQL-2).
-  const place = { startsCondition: expected.includes(literal('not')) };
+  const place = { startsCondition: expected.includes(literal('not')), opens };
   // A word of CQL or of PPL where only a name fits (R-LANG-12).
   if (!atEnd && !place.startsCondition && expected.includes(PplParser.IDENTIFIER) && /^[A-Za-z_]/.test(offending.text ?? '') && !['function', 'fluent'].includes(offending.text!)) {
-    return { at, end, message: `${show(offending)} is a word of the language, so it cannot be a name unless it is in double quotes.` };
+    return { at, end, message: wordOfLanguage(offending) };
   }
   const refused = atEnd ? null : refusedAt(all, index, place);
   if (refused !== null) {
@@ -288,8 +302,12 @@ export function parseProgram(
   let inRoutes = false;
   let skipping = false;
   let opener: Token | undefined;
+  // Groups that begin inside braces a broken statement left open. Each is what those braces hold, like a step
+  // there, so what is wrong in it as a group of roots is the rest of that statement's mistake.
+  const groupsInside = new Set<Token[]>();
   const begin = (token: Token, routes: boolean): void => {
     pieces.push([]);
+    if (token.text === 'group' && carried + depth > 0) groupsInside.add(pieces.at(-1)!);
     carried += depth;
     depth = 0;
     inRoutes = routes;
@@ -340,6 +358,19 @@ export function parseProgram(
   // brace, so it is not reported again. For the same reason a closing brace with nothing to close is not
   // reported once a piece of the routes is broken: the brace that was to open it is the one already reported.
   // ponytail: this can hide a second, unrelated stray brace until the first mistake is fixed.
+  const results = pieces.map((piece, i) => parsePiece(piece, i === 0, pieces[i + 1]?.[0]));
+  // A statement word written where a name belongs, such as `define "D": event`, was cut off as a new statement.
+  // The piece before it then ends where a name fits, and the piece it begins has no name after its first word.
+  // The two are one statement with one mistake: the word, which must be in double quotes to be a name.
+  for (let i = 0; i + 1 < pieces.length; i += 1) {
+    const [here, next] = [results[i]!, results[i + 1]!];
+    const word = pieces[i + 1]![0]!;
+    if (!('at' in here && here.atEnd && here.wantsName && 'at' in next && next.afterFirstWord && STATEMENT_STARTS.has(word.type))) continue;
+    pieces[i]!.push(...pieces[i + 1]!);
+    pieces.splice(i + 1, 1);
+    results.splice(i, 2, { at: startOf(word), end: endOf(word), message: wordOfLanguage(word), atEnd: false, wantsName: true, afterFirstWord: false });
+  }
+
   let previousBroken = false;
   let routesBroken = false;
   let nextBad = 0;
@@ -351,9 +382,10 @@ export function parseProgram(
       first ??= badCharacters[nextBad]!;
       nextBad += 1;
     }
-    const error = parsePiece(piece, i === 0, nextStart);
+    const error = results[i]!;
     const broken = 'at' in error;
-    const sameMistake = broken && ((previousBroken && NODE_WORDS.includes(piece[0]?.type ?? -1)) || (routesBroken && error.stray === true));
+    const sameMistake =
+      broken && ((previousBroken && NODE_WORDS.includes(piece[0]?.type ?? -1)) || (routesBroken && error.stray === true) || groupsInside.has(piece));
     previousBroken = broken;
     routesBroken ||= broken && ROUTE_WORDS.has(piece[0]?.type ?? -1);
     if (broken && !sameMistake && (first === null || before(error.at, first.at))) first = error;

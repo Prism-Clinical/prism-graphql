@@ -164,12 +164,12 @@ const NAMES: readonly number[] = [PplParser.IDENTIFIER, PplParser.QUOTEDIDENTIFI
  * the caller reports an ordinary syntax error.
  *
  * `startsCondition` says a condition could have begun at the token. It keeps a PPL word that is merely misplaced,
- * such as `from` in an expansion, from being called CQL.
+ * such as `from` in an expansion, from being called CQL. `opens` is the first word of the statement.
  */
 export function refusedAt(
   tokens: readonly Token[],
   index: number,
-  place: { readonly startsCondition: boolean },
+  place: { readonly startsCondition: boolean; readonly opens: string },
 ): { row: LedgerRowName; what: string; at: number } | null {
   const token = tokens[index];
   if (token === undefined) return null;
@@ -209,7 +209,8 @@ export function refusedAt(
 
   if (text === '[' && place.startsCondition) return here('retrieve', "A retrieve, written with '['");
   if (text === 'from' && place.startsCondition) return here('retrieve', "A query, written with 'from'");
-  if (QUERY_WORDS.has(text)) return here('retrieve', `A query, written with '${text}'`);
+  // `review clinician with patient` is PPL's own; a `with` right after `review` is that clause with a word missing.
+  if (QUERY_WORDS.has(text) && !(text === 'with' && previous?.text === 'review')) return here('retrieve', `A query, written with '${text}'`);
 
   if (EQUALITY.has(text)) {
     const onQuantities = quantityEnds(previous, tokens[index - 2]) || next?.type === PplParser.NUMBER;
@@ -220,6 +221,27 @@ export function refusedAt(
   if (text === 'difference' || text === 'duration') return here('arithmetic', `'${text} in … between'`);
   if (text === 'between' || text === 'properly') return here('otherQuantity', `'${text}'`);
   if (INTERVAL_OPERATORS.has(text)) return here('otherQuantity', `The interval operator '${text}'`);
+
+  // CQL's timing phrases between two facts, such as `"B" after "C"` or `"B" 2 days or more after "C"`. PPL uses
+  // `after`, `before`, `within` and `same` in clauses of its own, so they are named only after a fact of a condition.
+  // A fact is a name, a name with `.value` and the like, or a condition in parentheses. The parser's expected set
+  // does not say that a condition could go on here, so the tokens before are looked at. Statements that have a
+  // bare name after their colon, and no condition, are left out.
+  const fact = previous?.text === '.' ? -1 : tokens[index - 2]?.text === '.' ? index - 3 : index - 1;
+  const afterFact =
+    !['sequence', 'only', 'known', 'reading'].includes(place.opens) &&
+    (previous?.text === ')' || (isName(tokens[fact]) && BEFORE_OPERAND.has(tokens[fact - 1]?.text ?? '')));
+  if (afterFact) {
+    if (text === 'after' || text === 'before') return here('otherQuantity', `The timing operator '${text}'`);
+    if (text === 'within') return here('otherQuantity', "The timing operator 'within … of'");
+    if (text === 'same') return here('otherQuantity', "The timing operator 'same … as'");
+    if (token.type === PplParser.NUMBER && UNIT_WORDS.test(next?.text ?? '')) {
+      const words = [tokens[index + 2]?.text ?? '', tokens[index + 3]?.text ?? ''];
+      const direction = (word: string): boolean => word === 'after' || word === 'before';
+      const length = direction(words[0]!) ? 1 : (words[0] === 'or more' || words[0] === 'or less') && direction(words[1]!) ? 2 : 0;
+      if (length > 0) return here('otherQuantity', `The timing operator '${[text, next!.text, ...words.slice(0, length)].join(' ')}'`);
+    }
+  }
 
   return null;
 }

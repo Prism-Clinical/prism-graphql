@@ -2,6 +2,7 @@ import type { PplCode, PplDiagnostic } from './diagnostic';
 
 export const MAX_SOURCE_BYTES = 131_072;
 export const MAX_NESTING = 64;
+const MAX_CHARACTER_DIAGNOSTICS = 100;
 
 /**
  * Control characters, the characters that change text direction, and the zero-width characters (zero-width space,
@@ -52,7 +53,16 @@ export function scanSource(
   const unclosed: Unclosed[] = [];
   let opened = { line: 1, column: 1 };
   const diagnostics: PplDiagnostic[] = [];
+  // Hidden characters and halves of character pairs are listed one by one up to this many. After that one more
+  // diagnostic says how many follow, so a file full of them cannot produce a hundred thousand diagnostics.
+  let characters = 0;
+  let overflow = -1;
   const report = (code: PplCode, line: number, column: number, length: number, message: string): void => {
+    if (code === 'HIDDEN_CHARACTER' || code === 'SOURCE_ENCODING') {
+      characters += 1;
+      if (characters > MAX_CHARACTER_DIAGNOSTICS + 1) return;
+      if (characters === MAX_CHARACTER_DIAGNOSTICS + 1) overflow = diagnostics.length;
+    }
     diagnostics.push({
       code,
       severity: 'error',
@@ -163,5 +173,10 @@ export function scanSource(
   }
 
   if (inside !== '' && inside !== '//') unclosed.push({ mark: inside, ...opened, offset: end, escaped });
+  if (overflow >= 0) {
+    const more = characters - MAX_CHARACTER_DIAGNOSTICS;
+    const message = `This file has ${more} more hidden or invalid character${more === 1 ? '' : 's'}, from here on. They are not listed one by one.`;
+    diagnostics[overflow] = { ...diagnostics[overflow]!, message };
+  }
   return { diagnostics, unclosed };
 }

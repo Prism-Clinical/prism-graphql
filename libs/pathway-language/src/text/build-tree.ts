@@ -157,6 +157,9 @@ export function buildTree(ctx: ProgramContext, file: string): { tree: ProgramNod
 
   const name = (ctx: IdentifierContext): TextNode => text((ctx.IDENTIFIER() ?? ctx.QUOTEDIDENTIFIER() ?? ctx.DELIMITEDIDENTIFIER())!);
 
+  /** A declaration's name for `rule`, read without reporting: the statement's own builder reports a bad escape, once. */
+  const quietName = (ctx: IdentifierContext): string => decodeText((ctx.IDENTIFIER() ?? ctx.QUOTEDIDENTIFIER() ?? ctx.DELIMITEDIDENTIFIER())!.symbol, file, () => {}).value;
+
   /** Builds one condition and checks that a limit is the whole of a `define` and nothing else (R-LIM-2). */
   const condition = (ctx: ExpressionContext): ConditionNode => {
     const node = buildCondition(ctx, file, report);
@@ -172,6 +175,9 @@ export function buildTree(ctx: ProgramContext, file: string): { tree: ProgramNod
     const written = node.symbol.text!;
     if (!/^0*[1-9][0-9]*$/.test(written)) {
       report('SYNTAX_ERROR', spanOf(node), `A line number is a whole number of 1 or more, not ${written}.`);
+    }
+    else if (!Number.isSafeInteger(Number(written))) {
+      report('SYNTAX_ERROR', spanOf(node), `The line number ${written} is too large. A line number must be a whole number that can be held exactly, at most ${Number.MAX_SAFE_INTEGER}.`);
     }
     return { span: spanOf(node), value: Number(written) };
   };
@@ -245,8 +251,8 @@ export function buildTree(ctx: ProgramContext, file: string): { tree: ProgramNod
     const definition = codesystem ?? valueset;
     if (definition !== null) {
       const kind = codesystem !== null ? 'codesystem' : 'valueset';
+      declaration = quietName(definition.identifier());
       const nameNode = name(definition.identifier());
-      declaration = nameNode.value;
       const id = text((codesystem?.codesystemId() ?? valueset!.valuesetId()).STRING());
       const versionCtx = definition.versionSpecifier();
       const { clauses, rationale, cites } = annotations(ctx.annotation());
@@ -259,8 +265,8 @@ export function buildTree(ctx: ProgramContext, file: string): { tree: ProgramNod
     const expansion = ctx.expansionDeclaration();
     if (expansion !== null) {
       const [valuesetName, ...covered] = expansion.identifier();
+      declaration = quietName(valuesetName!);
       const valuesetNode = name(valuesetName!);
-      declaration = valuesetNode.value;
       const brace = word(expansion, '{');
       if (brace !== undefined && expansion.expansionCode().length === 0) {
         report('SYNTAX_ERROR', between(word(expansion, 'codes')!, expansion.stop!), "An expansion with no codes is written 'codes none', not 'codes { }'.");
@@ -285,8 +291,8 @@ export function buildTree(ctx: ProgramContext, file: string): { tree: ProgramNod
 
     const citation = ctx.citationDeclaration();
     if (citation !== null) {
+      declaration = quietName(citation.identifier());
       const nameNode = name(citation.identifier());
-      declaration = nameNode.value;
       const found: { clause: string; span: Span; key?: string }[] = [];
       let fileNode: TextNode | null = null;
       let sha256: TextNode | null = null;
@@ -334,62 +340,62 @@ export function buildTree(ctx: ProgramContext, file: string): { tree: ProgramNod
 
     const evidence = ctx.evidenceDeclaration();
     if (evidence !== null) {
-      declaration = name(evidence.identifier()).value;
+      declaration = quietName(evidence.identifier());
       return buildEvidence(evidence, tools);
     }
 
     const rule = ctx.expressionDefinition() ?? ctx.applicabilityDeclaration();
     if (rule !== null) {
-      declaration = name(rule.identifier()).value;
+      declaration = quietName(rule.identifier());
       return buildRule(rule, ctx.annotation(), tools);
     }
     const undecided = ctx.undecidedDeclaration();
     if (undecided !== null) {
-      declaration = name(undecided.identifier()).value;
+      declaration = quietName(undecided.identifier());
       return buildUndecidedItem(undecided, tools);
     }
     const finding = ctx.findingDeclaration();
     if (finding !== null) {
-      declaration = name(finding.identifier()).value;
+      declaration = quietName(finding.identifier());
       return buildFinding(finding, tools);
     }
     const root = ctx.rootDeclaration();
     if (root !== null) {
-      declaration = name(root.identifier()).value;
+      declaration = quietName(root.identifier());
       return buildRoot(root, tools);
     }
     const group = ctx.rootGroup();
     if (group !== null) {
-      declaration = name(group.identifier()).value;
+      declaration = quietName(group.identifier());
       return buildRootGroup(group, tools);
     }
     const sequence = ctx.sequenceDeclaration();
     if (sequence !== null) {
-      declaration = name(sequence.identifier(0)!).value;
+      declaration = quietName(sequence.identifier(0)!);
       return buildSequence(sequence, ctx.annotation(), tools);
     }
     const reading = ctx.readingDeclaration();
     if (reading !== null) {
-      declaration = name(reading.identifier(0)!).value;
+      declaration = quietName(reading.identifier(0)!);
       return buildReading(reading, tools);
     }
     const event = ctx.eventDeclaration();
     if (event !== null) {
-      declaration = name(event.identifier()).value;
+      declaration = quietName(event.identifier());
       return buildEvent(event, tools);
     }
     const known = ctx.knownDeclaration();
     if (known !== null) {
-      declaration = name(known.identifier(0)!).value;
+      declaration = quietName(known.identifier(0)!);
       return buildKnown(known, ctx.annotation(), tools);
     }
     const onlyOne = ctx.onlyOneDeclaration();
     if (onlyOne !== null) {
-      declaration = name(onlyOne.identifier(0)!).value;
+      declaration = quietName(onlyOne.identifier(0)!);
       return buildOnlyOne(onlyOne, ctx.annotation(), tools);
     }
     const recommendation = ctx.recommendationDeclaration()!;
-    declaration = name(recommendation.identifier()).value;
+    declaration = quietName(recommendation.identifier());
     return buildRecommendation(recommendation, tools);
   };
 

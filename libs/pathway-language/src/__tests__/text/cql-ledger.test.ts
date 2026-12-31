@@ -62,6 +62,14 @@ const REFUSED: readonly (readonly [LedgerRowName, string, string])[] = [
   ['otherQuantity', 'define "A": "R".quantity > "S".quantity\n', 'CQL_RESERVED 1:13-40'],
   ['otherQuantity', 'define "A": @T10:30\n', 'CQL_RESERVED 1:13-20'],
   ['otherQuantity', 'define "A": Interval[1 day, 2 days] overlaps Interval[1 day, 3 days]\n', 'CQL_RESERVED 1:37-45'],
+  // CQL's timing phrases between two facts: other interval operators (R-CQL-2; phase 1 review).
+  ['otherQuantity', 'define "A": "B" after "C"\n', 'CQL_RESERVED 1:17-22'],
+  ['otherQuantity', 'define "A": "B" before "C"\n', 'CQL_RESERVED 1:17-23'],
+  ['otherQuantity', 'define "A": "B" within 2 days of "C"\n', 'CQL_RESERVED 1:17-23'],
+  ['otherQuantity', 'define "A": "B" same day as "C"\n', 'CQL_RESERVED 1:17-21'],
+  ['otherQuantity', 'define "A": "B" 2 days or more after "C"\n', 'CQL_RESERVED 1:17-18'],
+  ['otherQuantity', 'define "A": ("B") 2 days before "C"\n', 'CQL_RESERVED 1:19-20'],
+  ['otherQuantity', 'define "A": "B".value 3 weeks or less after "C".value\n', 'CQL_RESERVED 1:23-24'],
   ['otherQuantity', 'define "A": Count("R") >= 2\n', 'CQL_RESERVED 1:13-18'],
 ];
 
@@ -136,6 +144,24 @@ describe('the CQL ledger (T3)', () => {
     // A code definition needs its colon to be one.
     expect(parse('only one "O": "A", code "B"\n').diagnostics.map((d) => [d.code, d.rule, d.span.start.column])).toEqual([['SYNTAX_ERROR', 'O', 20]]);
     expect(errors('define "D": true\ncode "c": \'1\' from "S"\n')).toEqual(['CQL_NOT_SUPPORTED 2:1-5']);
+  });
+
+  it('names the timing phrases of CQL, and only between two facts of a condition', () => {
+    expect(messages('define "A": "B" after "C"\n')).toEqual(["The timing operator 'after' is reserved in PPL for a later version. No rule needs it yet."]);
+    expect(messages('define "A": "B" within 2 days of "C"\n')).toEqual(["The timing operator 'within … of' is reserved in PPL for a later version. No rule needs it yet."]);
+    expect(messages('define "A": "B" same day as "C"\n')).toEqual(["The timing operator 'same … as' is reserved in PPL for a later version. No rule needs it yet."]);
+    expect(messages('define "A": "B" 2 days or more after "C"\n')).toEqual(["The timing operator '2 days or more after' is reserved in PPL for a later version. No rule needs it yet."]);
+    expect(messages('define "A": "B" 2 days before "C"\n')).toEqual(["The timing operator '2 days before' is reserved in PPL for a later version. No rule needs it yet."]);
+    // PPL's own uses of the words are read as before.
+    expect(errors('sequence "S": "Q" after "P"\nsequence "T": "Q" before "P"\n')).toEqual([]);
+    // Misplaced in a clause of PPL, the word is not called CQL.
+    expect(errors("evidence \"E\"\n  policy 'p' version '1' after\n")).toEqual(['SYNTAX_ERROR 2:26-31']);
+    expect(errors('sequence "S": "Q" same "P"\n')).toEqual(['SYNTAX_ERROR 1:19-23']);
+    expect(errors('define "D": true\n  cites "C" after "E"\n')).toEqual(['SYNTAX_ERROR 2:13-18']);
+    // A number that is not a length of time is not a timing phrase.
+    expect(errors('define "A": "B" 2 \'mg\' after "C"\n')).toEqual(['SYNTAX_ERROR 1:17-18']);
+    expect(errors('define "A": "B" 2\n')).toEqual(['SYNTAX_ERROR 1:17-18']);
+    expect(errors('define "A": "B" 2 days\n')).toEqual(['SYNTAX_ERROR 1:17-18']);
   });
 
   it('reports a mistake in the statement before a CQL statement on its own', () => {
