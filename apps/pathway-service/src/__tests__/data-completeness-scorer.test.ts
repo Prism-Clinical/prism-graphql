@@ -117,6 +117,20 @@ describe('DataCompletenessScorer', () => {
       expect(result.missingInputs).toContain('result_date');
     });
 
+    it('should not match medications with a missing or empty display name', () => {
+      const node = makeNode({ nodeType: 'Medication', nodeIdentifier: 'med-1', properties: { name: 'SomeMed' } });
+      for (const display of [undefined, '']) {
+        const result = scorer.score({
+          node,
+          signalDefinition: makeSignalDef(),
+          patientContext: { ...EMPTY_PATIENT, medications: [{ code: '12345', system: 'RXNORM', display }] },
+          graphContext: makeGraphContext([node]),
+        });
+        expect(result.missingInputs).toContain('medication_match');
+        expect(result.score).toBe(0);
+      }
+    });
+
     it('should return 1.0 for Stage nodes (always complete)', () => {
       const node = makeNode({
         nodeType: 'Stage',

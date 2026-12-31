@@ -132,6 +132,21 @@ describe('PatientMatchQualityScorer', () => {
       expect(result.missingInputs).toContain('medication_match');
     });
 
+    it('should not match medications with an empty display', () => {
+      const node: GraphNode = {
+        id: 'age-1', nodeIdentifier: 'med-1', nodeType: 'Medication',
+        properties: { name: 'SomeMed' },
+      };
+      const result = scorer.score({
+        node,
+        signalDefinition: makeSignalDef(),
+        patientContext: { ...EMPTY_PATIENT, medications: [{ code: '12345', system: 'RXNORM', display: '' }] },
+        graphContext: makeGraphContext(),
+      });
+      expect(result.score).toBe(0.5);
+      expect(result.missingInputs).toContain('medication_match');
+    });
+
     it('should not match medications with undefined display', () => {
       const node: GraphNode = {
         id: 'age-1', nodeIdentifier: 'med-1', nodeType: 'Medication',

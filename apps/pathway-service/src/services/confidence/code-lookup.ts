@@ -28,3 +28,21 @@ export function getLinkedCodesBySystem(
 ): CodeEntry[] {
   return getLinkedCodes(node, graphContext).filter(c => c.system === system);
 }
+
+/**
+ * Name-based medication match, used only when a Medication node has no linked RXNORM code.
+ * A patient medication without a display name can never match: an empty name is contained
+ * in every string, so it must be skipped rather than compared.
+ */
+export function hasMedicationNameMatch(
+  medName: string,
+  medications: ReadonlyArray<{ display?: string }>,
+): boolean {
+  const target = medName.trim().toLowerCase();
+  if (!target) return false;
+  return medications.some(m => {
+    const display = m.display?.trim().toLowerCase();
+    if (!display) return false;
+    return display.includes(target) || target.includes(display);
+  });
+}

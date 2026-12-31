@@ -14,7 +14,7 @@ import {
   defaultTransitivePropagate,
   GraphContext,
 } from '../types';
-import { getLinkedCodes, getLinkedCodesBySystem } from '../code-lookup';
+import { getLinkedCodes, getLinkedCodesBySystem, hasMedicationNameMatch } from '../code-lookup';
 
 /**
  * Scores data availability for a node. Node-type-specific required inputs:
@@ -137,12 +137,9 @@ export class DataCompletenessScorer implements SignalScorer {
       }
     } else {
       // Fall back to name-based matching when no RXNORM codes
-      const medName = (node.properties.name as string || '').toLowerCase();
       total = 2;
 
-      if (medName && patient.medications.some(
-        m => m.display?.toLowerCase().includes(medName) || medName.includes(m.display?.toLowerCase() || '')
-      )) {
+      if (hasMedicationNameMatch(node.properties.name as string || '', patient.medications)) {
         available += 1;
       } else {
         missingInputs.push('medication_match');

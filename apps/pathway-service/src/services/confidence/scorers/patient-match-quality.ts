@@ -12,7 +12,7 @@ import {
   defaultDirectPropagate,
   GraphContext,
 } from '../types';
-import { getLinkedCodes, getLinkedCodesBySystem } from '../code-lookup';
+import { getLinkedCodes, getLinkedCodesBySystem, hasMedicationNameMatch } from '../code-lookup';
 
 /**
  * Scores how well the patient's clinical codes match a node's expected codes.
@@ -107,11 +107,7 @@ export class PatientMatchQualityScorer implements SignalScorer {
     }
 
     // Fall back to display-name matching only when no CodeEntry exists
-    const medName = (node.properties.name as string || '').toLowerCase();
-
-    const hasMatch = medName && patient.medications.some(
-      m => m.display?.toLowerCase().includes(medName) || medName.includes(m.display?.toLowerCase() || '')
-    );
+    const hasMatch = hasMedicationNameMatch(node.properties.name as string || '', patient.medications);
 
     return {
       score: hasMatch ? 1.0 : 0.5,
