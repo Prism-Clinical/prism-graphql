@@ -42,7 +42,7 @@ Order (**Judgement**): nothing here is needed before phase 2, because phase 2 co
 
 ## 3. Changes that wait for the clinic-date cards
 
-Cards P3.1 [CD], P3.1a and P6.7d are on branch `docs/ppl-clinic-dates`, which is not reviewed and not merged. This branch does not hold them, so the changes below are **not made**. They are listed for whoever merges that branch.
+Cards P3.1 [CD], P3.1a and P6.7d are on branch `docs/ppl-clinic-dates`, which was not merged when this was written. **The changes below were made on 2026-12-31 on branch `docs/ppl-clinic-date-cards`**, which brought those cards across. The list is kept as the record of what was asked for. P3.1a is withdrawn, as suggested.
 
 **P3.1, the [CD] lines**
 
@@ -70,13 +70,13 @@ R-DIS-2a, R-AGE-1, R-EVT-5, VOCAB R-TIME-2 and R-TIME-3 say that a time carries 
 
 ## 4. Still with the owner
 
-The numbers are those of "Open points on clinic dates" on `docs/ppl-clinic-dates`. Point 2 is closed by decision 4.
+The numbers up to 6 are those of "Open points on clinic dates" in [`P3.1a`](../../../plans/2026-12-24-ppl-foundation/phases-1-7/P3.1a.md). Point 2 is closed by decision 4. The owner closed points 5 and 6 on 2026-12-31. That list has since gained a point 7 of its own, on one supplied date for several facts, which is not point 7 below.
 
 1. Who supplies "today", and from what. P3.0a provides `runDateAt` and reads no clock; who calls it is not decided.
 3. Where each clinic's zone is kept. It is an argument in P3.0a and P3.1b.
 4. How a case file writes a time. P3.0a reads the form with an offset and refuses `Z`; P3.3 decides what a case may write.
-5. What the provider's date does.
-6. When the provider is asked for a date.
+5. *Decided:* the provider's date fills in only the date (P6.7d).
+6. *Decided:* it is asked for only when it could change that patient's result (P6.7d).
 
 New with these cards:
 

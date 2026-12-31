@@ -79,3 +79,5 @@ Added on 2026-12-31, after the phase 1 review. The owner approved the rules belo
 
 A JSON program that breaks one of these rules cannot be converted as it stands; it is reported, not changed silently. None of the 18 JSON programs found in the library and the plan documents has a repeated list entry or a blank text, and none of the 16 program files on this branch has a character that R-LANG-7 refuses (Verified 2026-12-31).
 
+Decided by the owner later on 2026-12-31, on dates: a provider may supply a date the chart lacks. It fills in only the date, and it is asked for only when it could change that patient's result (R-FIX-1, R-FIX-6; plan card P6.7d). One plan run uses one time zone (plan card P3.10). The rules that compared times "using their offsets from UTC" now say "UTC time", because a record keeps the UTC time and the clinic's zone (VOCAB R-TIME-2, R-TIME-3, R-EVT-5; TIME R-AGE-1; DIS R-DIS-2a). No result changes.
+

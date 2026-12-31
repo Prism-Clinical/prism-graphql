@@ -10,8 +10,7 @@ Only the coordinator edits the README table. These are the rows it needs now tha
 | P1.9 | As now | P1.8b | | locked |
 | P2.7a | Routes and overrides become flat rules | P2.3, P2.7 | R | locked |
 | P2.8 | As now | P2.7a | | locked |
-| P3.1a | Epic's dates become record dates: UTC time, clinic zone and clinic date [CD] | P3.1 | R | locked |
-| P6.7d | A provider may supply a date the chart lacks [CD]. Waits for the owner on what the date does and when it is asked for | P6.7b, P6.11 | R | locked |
+| P6.7d | A provider may supply a date the chart lacks [CD]. Waits for the owner on whether one date counts for every fact that uses the record | P6.6a, P6.7b, P6.7c, P6.11 | R | locked |
 
 README's constraint "No medications, doses, numbers, units or dates" becomes: "Numbers, units and dates are read by the parser from P1.5 and carried by records from P3.1. No program that uses them compiles until its phase 6 slice. No medications or doses before then."
 

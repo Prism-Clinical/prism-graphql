@@ -39,7 +39,7 @@ To change the text, edit the part, then run `python3 docs/superpowers/tools/spli
 | [P3.0a Time module](phases-1-7/P3.0a.md) | (new) [MC] · VOCAB R-TIME-1 to R-TIME-6, R-ADV-1, R-ADV-2, R-EVT-3, R-EVT-5; TIME R-AGE-1 to R-AGE-3, R-DUE-2, R-EARLY-4… |
 | [P3.0b Number module](phases-1-7/P3.0b.md) | (new) [MC] · SPEC R-REC-2, R-EDGE-1; VOCAB R-LIM-1 · Needs P1.10 |
 | [P3.1 Typed records](phases-1-7/P3.1.md) | R-REC-1, R-REC-2, R-REC-3, R-REC-4, R-REC-5, VOCAB R-TIME-1, R-TIME-3 |
-| [P3.1a Epic's dates become record dates](phases-1-7/P3.1a.md) | (new) [CD] · R-EDGE-1, R-REC-5, VOCAB R-TIME-3 · Needs P3.1 · Review |
+| [P3.1a Epic's dates become record dates](phases-1-7/P3.1a.md) | (withdrawn 2026-12-31) [CD] |
 | [P3.1b Epic record reader](phases-1-7/P3.1b.md) | (new) [MC] · SPEC R-EDGE-1, R-REC-2, R-REC-5; VOCAB R-TIME-3 · Needs P3.0a, P3.0b, P3.1 · Review |
 | [P3.2 Typed entry point](phases-1-7/P3.2.md) | R-REC-1 |
 | [P3.3 Cases: context and records](phases-1-7/P3.3.md) | R-CASE-1, R-CASE-2, spec 4.4 |
@@ -84,7 +84,7 @@ To change the text, edit the part, then run `python3 docs/superpowers/tools/spli
 | [P6.7a Per-item disagreement: design how a care plan writes it](phases-1-7/P6.7a.md) | R-FIX-4 [Decision 1; owner, 2026-12-29; Appendix C, "New card before P6.8"] |
 | [P6.7b `use latest` and `use first` on evidence](phases-1-7/P6.7b.md) | (new) [DH] · DIS R-DIS-1 to R-DIS-7, R-DIS-11 to R-DIS-14 |
 | [P6.7c `use latest only when … follows …`](phases-1-7/P6.7c.md) | (new) [DH] · DIS R-DIS-8 to R-DIS-10 |
-| [P6.7d The provider supplies a missing date](phases-1-7/P6.7d.md) | (new) [CD] · R-FIX-1, R-FIX-6, VOCAB R-TIME-3 · Needs P6.7b, P6.11 · Review |
+| [P6.7d The provider supplies a missing date](phases-1-7/P6.7d.md) | (new) [CD] · R-FIX-1, R-FIX-3, R-FIX-6, T10, T15, VOCAB R-TIME-3, R-TIME-6 · Needs P6.6a, P6.7b, P6.7c, P6.11 · Review |
 | [P6.8 Move programs to version 1](phases-1-7/P6.8.md) | R-FIX-1, R-FIX-4 [Decision 1; owner, 2026-12-29; E4, E5; Appendix C, row P6.8] |
 | [P6.9 What matters](phases-1-7/P6.9.md) | R-FIX-5, T15 |
 | [P6.10 Undecided only where it matters](phases-1-7/P6.10.md) | R-FIX-5, R-UND-2, T14 |

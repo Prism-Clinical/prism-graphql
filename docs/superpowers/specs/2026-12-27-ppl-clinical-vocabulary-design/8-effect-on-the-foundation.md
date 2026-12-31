@@ -18,7 +18,7 @@ Phases 1 to 5 still change no result: no program that compiles today contains an
 | 2 | Ledger, SPEC 6.2 | Section 9 of this document |
 | 3 | SPEC 6.2 rejects `null`; SPEC 6.3 names two open points | Mixed units: compile error, or Unknown(Invalid) for a record (R-LIM-3). Dropped duplicates: not reached, because nothing counts or queries |
 | 4 | SPEC R-ID-2: no numbers in identities | Keep it. A quantity is encoded as a map of two texts: the value as exact decimal text in the normal form of R-REC-2, and the unit. A date is text `YYYY-MM-DD`. A limit is encoded in the reading's unit, so `38 weeks` and `266 days` are one identity. New scheme names, per R-ID-4 |
-| 5 | SPEC R-REC-2: closed list of malformed kinds | Add record field types Quantity, Date, and Date with time and offset. A bad one is `Malformed` with kind `text`, `number` or `structure`; no new kind |
+| 5 | SPEC R-REC-2: closed list of malformed kinds | Add record field types Quantity, Date, and Date with UTC time and time zone. A bad one is `Malformed` with kind `text`, `number` or `structure`; no new kind |
 | 6 | SPEC R-FIX-2, method | Section 8.2, and IMPROVE section 6 for facts that are not known |
 | 7 | SPEC R-FIX-3, set-aside reasons | Add "too old", "no longer advancing" and "not the latest". Show the `observed` date on every listed record |
 | 8 | Actions and safety policies, SPEC 5.1 | Add `action medication` and `'allergy-check' version '1'` |
