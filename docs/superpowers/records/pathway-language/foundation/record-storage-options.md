@@ -1,6 +1,8 @@
 # Record storage: two decisions for card P3.1
 
-Written 2026-12-31 on branch `docs/ppl-record-storage-options`, from `docs/ppl-gap-analysis` at `efb22121`. Nothing here is decided. Both choices are the owner's. No code, card, spec or README table was changed.
+Written 2026-12-31 on branch `docs/ppl-record-storage-options`, from `docs/ppl-gap-analysis` at `efb22121`. No code, card, spec or README table was changed.
+
+**Owner's answers, 2026-12-31.** Decision 2 is settled: option A, in the owner's words "yes keep what arrived and have provider settle". On decision 1 the owner wrote "We should emphasize precise numbers here", which rules out option A (today's rounding), and asked whether a number should be stored as a whole number plus the position of the decimal point. The answer is yes, and it is in the new section "Decision 1: the exact form". Two small points there are still open.
 
 Card P3.1 (typed records) cannot start until the owner decides two things:
 
@@ -72,7 +74,58 @@ The second row is the one that matters. It is the only case where an option give
 
 A is the smaller build. It is a fair choice if you judge that such numbers will never reach a limit and that the provider should not be asked about two copies that differ in the eighteenth digit.
 
+## Decision 1: the exact form
+
+Added 2026-12-31, after the owner's answer.
+
+### The owner's idea is the right model
+
+A whole number plus the position of the decimal point is how every exact decimal type works, and it is how CQL's own Decimal is defined (Verified, [CQL reference, Decimal](https://cql.hl7.org/09-b-cqlreference.html)). Hemoglobin `6.9` is the whole number 69 with one decimal place. Nothing is rounded, because nothing is ever divided.
+
+Two parts of the design already work this way:
+
+- The trial's record code keeps a number as its digits and an exponent, worked out with whole-number arithmetic (Verified, `trial/records.ts:37-45` on `spike/ppl-foundation-trial`).
+- A limit is compared in whole steps. With hemoglobin in steps of 0.1, the limit 7 is 70 steps and the result 6.9 is 69 steps, and 69 is below 70 (Verified, VOCAB R-READ-2 and R-LIM-7).
+
+One condition makes it exact. The whole number must be able to grow past 16 digits. The ordinary number type in JavaScript cannot; the language has a second type for whole numbers of any size, and that one must be used (Verified by running both). No new library is needed. (Judgement: a decimal library holds the same two parts inside and adds a dependency for a few lines of code.)
+
+### Recommended form
+
+(Judgement.) One model, written two ways:
+
+- **Inside the engine**, when a number is compared: the pair. A whole number of any size, and a count of decimal places.
+- **Everywhere else** (the record field, a record's identity, case files, what the service sends, the database): the same pair written as plain decimal text in one fixed form, such as `6.9`. No leading zeros, no trailing zeros, no exponent, and never `-0`.
+
+Text is used outside the engine because it is the only form that passes through every layer unrounded, and because the approved design already says an identity holds a quantity as text, not as a number (Verified, VOCAB section 8.1 row 4).
+
+| Question | Answer |
+|---|---|
+| How are two values compared? | Give both the same count of decimal places, then compare the whole numbers. `6.9` and `7` become 69 and 70. Exact at any length |
+| Are 7.0 and 7.00 equal? | Yes, as SPEC R-REC-2 already says. Both become the fixed form `7`. CQL also treats them as equal (Judgement from the CQL reference; the cross-check package of card P2.11 confirms it) |
+| Is the precision the lab reported kept? | Not today. It can be, as one extra member: the count of decimal places as sent, used only when the value is shown. See open point 2 |
+| JSON between services | As text, `"6.9"`. A JSON number is rounded by JavaScript's standard reader before any of our code runs (Verified, [FHIR R4 JSON](https://hl7.org/fhir/R4/json.html)) |
+| GraphQL | As text. GraphQL's built-in decimal type is the same rounding number type (Judgement, from the GraphQL specification) |
+| Database | A `numeric` column, which is exact, or text. Never a floating-point column. Our database driver already hands `numeric` back as text: `7.00` comes back as the text `7.00` (Verified by running it) |
+| Reading Epic's data | The service must read each number as text, with a reader that does not round. This is the one new duty, and it belongs on the service's card |
+| Fit with CQL | Direct. CQL's Decimal is this pair, with at most 28 digits and 8 decimal places |
+
+### Is the ceiling still needed?
+
+Not for exactness. The pair is exact at any size. Some limit is still needed, for two reasons. (Judgement.)
+
+- A number may be sent as `1e999999999`. As a pair, that is a whole number with a billion digits. Without a limit, one bad field could exhaust the service.
+- Our answers are checked against official CQL, which is only required to hold 28 digits with 8 decimal places. Past that, nothing confirms we are right.
+
+So I still recommend CQL's ceiling. It never rounds. A number past it is kept as an unreadable number in that one field, the result is Unknown, and the provider is told. It also lets the fixed text form stay plain, such as `6.9`, because an exponent is only needed for numbers far past the ceiling.
+
+### Still open, for the owner
+
+1. **The ceiling.** Keep CQL's ceiling of 28 digits with 8 decimal places (option C, recommended), or allow any length with a much larger safety limit (option B)? Neither rounds.
+2. **Reported precision.** Keep the count of decimal places the lab sent, for display only, so that a result reported as `7.0` is shown as `7.0` and not `7`? I recommend yes. FHIR asks for it (Verified, [FHIR R4 data types](https://hl7.org/fhir/R4/datatypes.html)), and it costs one small member. It would not be part of a record's identity, so `7.0` and `7.00` stay one result. When two copies of one result differ only in this, the one with more decimal places is shown, so the outcome does not depend on which arrived first.
+
 ## Decision 2: a list or object where one value was expected
+
+**Decided 2026-12-31: option A.** The text below is kept as written.
 
 ### The problem
 
@@ -128,7 +181,6 @@ The check has not run. It is about dates, but it will show real Epic results for
 
 ## What I need from you
 
-1. **Very long numbers:** A (today's rule), B (exact, no ceiling) or C (exact, up to CQL's ceiling)? I recommend C.
-2. **Lists and objects PPL cannot read:** A (keep what arrived, written one fixed way) or B (keep no content, only a fingerprint)? I recommend A.
+Decision 2 is settled (option A). Decision 1 is settled as exact numbers, in the form above. Two points remain, both under "Still open, for the owner": the ceiling, and whether the reported precision is kept for display.
 
-Once you choose, the chosen rule and its tests are added to card P3.1 and to R-REC-2, with your permission for that edit.
+Once you choose, the rules and their tests are added to card P3.1 and to R-REC-2, with your permission for that edit.
