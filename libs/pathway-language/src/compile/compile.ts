@@ -5,6 +5,7 @@
  * static part of §7. Pure: no I/O, no clock, no input mutation. Takes an already-parsed JSON value.
  * It evaluates nothing, verifies no citation file and confers no clinical approval.
  */
+import { compiledKind, detach, register } from './registry';
 import { canonicalJson, isObject, jsonValueProblem } from '../s1/payload';
 import { compareCodePoints, type JsonObject } from '../s1/resolve';
 import { DEMO_AUTHORITY_RULE, type JsonValue } from '../s1/types';
@@ -33,6 +34,8 @@ import type {
   RecommendationSafety,
   ValueType,
 } from './types';
+
+export { compiledKind, detach };
 
 // ---------- pinned catalogue for this subset (demo-model@0.1, contract §1.2; CANONICALIZATION.md §2)
 
@@ -72,34 +75,10 @@ const canon = (v: unknown): string | null => {
     return null;
   }
 };
-/**
- * A detached, deep-frozen copy of a JSON-like value. Every key becomes an own data property via
- * defineProperty, so user-chosen names such as `__proto__` or `constructor` survive enumeration and
- * serialization, and later edits to the source can never reach a compiled package.
- */
-export function detach<T>(v: T): T {
-  if (Array.isArray(v)) return Object.freeze(v.map(detach)) as unknown as T;
-  if (v !== null && typeof v === 'object') {
-    const out = {};
-    for (const [k, x] of Object.entries(v)) Object.defineProperty(out, k, { value: detach(x), enumerable: true, writable: false, configurable: false });
-    return Object.freeze(out) as T;
-  }
-  return v;
-}
 const SAME_ENCOUNTER = canon(SAME_ENCOUNTER_RULE);
 /** The episode-only form (contract §2.4, D-R7-1(c)); legal for `encounter` only. */
 const EPISODE_ONLY_ENCOUNTER = canon(EPISODE_ONLY_ENCOUNTER_RULE);
 
-/** Packages produced by compile/compilePreview in this process. Private: the only proof of compilation. */
-const produced = new WeakMap<object, 'CompiledPackage' | 'PreviewPackage'>();
-/** Which package kind the compiler produced this exact object as, or null for anything else (copies included). */
-export function compiledKind(v: unknown): 'CompiledPackage' | 'PreviewPackage' | null {
-  return v !== null && typeof v === 'object' ? produced.get(v) ?? null : null;
-}
-function register<R extends { package?: object }>(r: R, kind: 'CompiledPackage' | 'PreviewPackage'): R {
-  if (r.package) produced.set(r.package, kind);
-  return r;
-}
 const SAME_EPISODE = canon(EPISODE_RULE);
 
 type Target = { kind: 'Decision' | 'Evidence<Boolean>' | 'Finding' | 'Recommendation' | 'Reference' } | 'ambiguous';
