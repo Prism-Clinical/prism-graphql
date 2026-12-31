@@ -362,11 +362,11 @@ export function parseProgram(
   // A statement word written where a name belongs, such as `define "D": event`, was cut off as a new statement.
   // The piece before it then ends where a name fits, and the piece it begins has no name after its first word.
   // The two are one statement with one mistake: the word, which must be in double quotes to be a name.
+  // Only a statement word can begin a piece with no name after it; every other cut needs the name to be there.
   for (let i = 0; i + 1 < pieces.length; i += 1) {
     const [here, next] = [results[i]!, results[i + 1]!];
     const word = pieces[i + 1]![0]!;
-    if (!('at' in here && here.atEnd && here.wantsName && 'at' in next && next.afterFirstWord && STATEMENT_STARTS.has(word.type))) continue;
-    pieces[i]!.push(...pieces[i + 1]!);
+    if (!('at' in here && here.atEnd && here.wantsName && 'at' in next && next.afterFirstWord)) continue;
     pieces.splice(i + 1, 1);
     results.splice(i, 2, { at: startOf(word), end: endOf(word), message: wordOfLanguage(word), atEnd: false, wantsName: true, afterFirstWord: false });
   }

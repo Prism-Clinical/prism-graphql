@@ -156,6 +156,9 @@ const INTERVAL_OPERATORS = new Set(['overlaps', 'includes', 'included in', 'duri
 const UNIT_WORDS = /^(year|month|week|day|hour|minute|second|millisecond)s?$/;
 /** What can stand directly before an operand of a condition. */
 const BEFORE_OPERAND = new Set([':', 'when', 'and', 'or', 'not', '(', ',', '[', 'requires', 'in', '<', '<=', '>', '>=']);
+/** The first words of the statements that hold conditions, and what stands directly before a fact in one. */
+const HOLDS_CONDITIONS = new Set(['define', 'applicability', 'finding', 'recommendation', 'root', 'group']);
+const BEFORE_FACT = new Set([':', 'when', 'and', 'or', 'not', '(']);
 const NAMES: readonly number[] = [PplParser.IDENTIFIER, PplParser.QUOTEDIDENTIFIER, PplParser.DELIMITEDIDENTIFIER];
 
 /**
@@ -225,12 +228,12 @@ export function refusedAt(
   // CQL's timing phrases between two facts, such as `"B" after "C"` or `"B" 2 days or more after "C"`. PPL uses
   // `after`, `before`, `within` and `same` in clauses of its own, so they are named only after a fact of a condition.
   // A fact is a name, a name with `.value` and the like, or a condition in parentheses. The parser's expected set
-  // does not say that a condition could go on here, so the tokens before are looked at. Statements that have a
-  // bare name after their colon, and no condition, are left out.
+  // does not say that a condition could go on here, so the tokens before are looked at, and only in a statement
+  // that holds conditions. A name after a comma is left out: PPL's own lists of names are written that way.
   const fact = previous?.text === '.' ? -1 : tokens[index - 2]?.text === '.' ? index - 3 : index - 1;
   const afterFact =
-    !['sequence', 'only', 'known', 'reading'].includes(place.opens) &&
-    (previous?.text === ')' || (isName(tokens[fact]) && BEFORE_OPERAND.has(tokens[fact - 1]?.text ?? '')));
+    HOLDS_CONDITIONS.has(place.opens) &&
+    (previous?.text === ')' || (isName(tokens[fact]) && BEFORE_FACT.has(tokens[fact - 1]?.text ?? '')));
   if (afterFact) {
     if (text === 'after' || text === 'before') return here('otherQuantity', `The timing operator '${text}'`);
     if (text === 'within') return here('otherQuantity', "The timing operator 'within … of'");

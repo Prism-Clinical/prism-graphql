@@ -158,6 +158,18 @@ describe('the CQL ledger (T3)', () => {
     expect(errors("evidence \"E\"\n  policy 'p' version '1' after\n")).toEqual(['SYNTAX_ERROR 2:26-31']);
     expect(errors('sequence "S": "Q" same "P"\n')).toEqual(['SYNTAX_ERROR 1:19-23']);
     expect(errors('define "D": true\n  cites "C" after "E"\n')).toEqual(['SYNTAX_ERROR 2:13-18']);
+    // A clause of PPL with a word missing is not called CQL (review of the repairs, point 1).
+    const evidence = (line: string) => `evidence "E"\n  policy 'p' version '1'\n  ${line}\n`;
+    expect(parse(evidence('concept in "V"\n  within 14 days')).diagnostics.map((d) => d.code)).toEqual(['SYNTAX_ERROR']);
+    expect(parse(evidence('concept in "V" after "T"')).diagnostics.map((d) => d.code)).toEqual(['SYNTAX_ERROR']);
+    expect(parse(evidence("established when assertion before = 'x'")).diagnostics.map((d) => d.code)).toEqual(['SYNTAX_ERROR']);
+    expect(parse('define "D": true\n  cites "C", "E" within 2 days\n').diagnostics.map((d) => d.code)).toEqual(['SYNTAX_ERROR']);
+    expect(parse("recommendation \"R\"\n  overrides \"A\", \"B\" before \"C\"\n").diagnostics.map((d) => d.code)).toEqual(['SYNTAX_ERROR']);
+    expect(parse('expansion "V" covers "D", "E" within\n').diagnostics.map((d) => d.code)).toEqual(['SYNTAX_ERROR']);
+    // In the statements that hold conditions it is named, also inside a route.
+    expect(parse("recommendation \"R\"\n  indicated when \"A\" after \"B\"\n").diagnostics.map((d) => d.code)).toEqual(['CQL_RESERVED']);
+    expect(parse('root "R" when "A" {\n  step "S" when "B" before "C" { }\n}\n').diagnostics.map((d) => d.code)).toEqual(['CQL_RESERVED']);
+    expect(parse('finding "F": "A" same day as "B"\n').diagnostics.map((d) => d.code)).toEqual(['CQL_RESERVED']);
     // A number that is not a length of time is not a timing phrase.
     expect(errors('define "A": "B" 2 \'mg\' after "C"\n')).toEqual(['SYNTAX_ERROR 1:17-18']);
     expect(errors('define "A": "B" 2\n')).toEqual(['SYNTAX_ERROR 1:17-18']);

@@ -45,6 +45,8 @@ describe('a statement word written where a name belongs (N2)', () => {
     expect(places('define "A": and and\nevent\n')).toEqual(['SYNTAX_ERROR 1:13 A', 'SYNTAX_ERROR 2:6 null']);
     // The first ends where text in single quotes fits, not a name.
     expect(places("finding \"F\": \"D\" label\nevent\n")).toEqual(['SYNTAX_ERROR 1:23 F', 'SYNTAX_ERROR 2:6 null']);
+    // What follows begins a statement of another kind, which is reported on its own.
+    expect(places('define "A": "B" and\nonly one : "A"\n')).toEqual(['SYNTAX_ERROR 1:20 A', 'SYNTAX_ERROR 2:10 null']);
     // What follows is not a statement word.
     expect(places('define "A": "B" and\nroot\n')).toEqual(['SYNTAX_ERROR 2:1 A']);
   });
