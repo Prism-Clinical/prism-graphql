@@ -159,7 +159,8 @@ export function resolveNames(tree: ProgramNode): { readonly names: NameTable; re
       condition(stop.condition);
       citations(stop.cites);
     }
-    node.recommends.forEach((recommend) => recommendation(recommend.name));
+    // What a `recommend` names must be a recommendation; `lowerRoutes` says so with the route's own code (P2.7a).
+    node.recommends.forEach((recommend) => names.has(recommend.name.value) || lookup(recommend.name, [], ''));
     node.children.forEach(routeNode);
   };
 

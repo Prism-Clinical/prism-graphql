@@ -32,9 +32,6 @@ export const NOT_AVAILABLE_FORMS = {
   sequence: "A 'sequence'",
   'one of': "A choice of 'one of'",
   // Until P2.7a.
-  routes: 'A route (root, group, step, choice or option)',
-  'indicated by routes': "'indicated by routes'",
-  overrides: "'overrides'",
 } as const;
 
 export type NotAvailableForm = keyof typeof NOT_AVAILABLE_FORMS;

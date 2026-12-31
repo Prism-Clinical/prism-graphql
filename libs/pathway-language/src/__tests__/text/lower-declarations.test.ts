@@ -241,9 +241,6 @@ describe('P2.6 forms that are read but not available yet: one refusal test for e
     covers: `covers 'f.md' lines 1 to 9\n`,
     sequence: `sequence "S": "Ev" after "Ev2"\n`,
     'one of': `root "Rt" when "D" { choice "Ch" one of { option "O1" when "D" { } option "O2" when "D" { } } }\n`,
-    routes: `root "Rt" when "D" { }\n`,
-    'indicated by routes': REC({ indicated: 'indicated by routes' }),
-    overrides: `${REC()}${REC({ overrides: 'overrides "R"' }).replace('"R" action', '"R2" action')}`,
   };
 
   it('has a sample for every form of the list, and no other', () => {

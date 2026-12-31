@@ -3,6 +3,7 @@ import type { CompiledDeclaration, CompiledReference, Expr, QueryContract, Recom
 import { compareCodePoints } from '../s1/resolve';
 import type { ValueSetExpansion } from '../s2/types';
 import type { PplCode, PplDiagnostic } from './diagnostic';
+import { lowerOverrides, lowerRoutes } from './lower-routes';
 import { locationOf, lowerCondition } from './lower-conditions';
 import { lowerAsk, lowerEvidence, pinnedId } from './lower-evidence';
 import type { NameTable } from './names';
@@ -50,6 +51,12 @@ export function lowerDeclarations(tree: ProgramNode, names: NameTable): LoweredD
     diagnostics.push({ code, severity: 'error', span, rule, message, ...(related === undefined ? {} : { related }) });
   };
   const unavailable = (form: NotAvailableForm, span: Span): void => report('NOT_AVAILABLE_YET', span, notAvailableYet(form));
+
+  // The routes read the applicability, so it is found first. More or fewer than one is reported below.
+  const applicabilityNames = tree.statements.flatMap((s) => (s.kind === 'applicability' ? [s.name.value] : []));
+  const applicabilityId = applicabilityNames.length === 1 ? applicabilityNames[0]! : null;
+  const routes = lowerRoutes(tree, names, applicabilityId);
+  const inside = (node: RouteNode): Set<string> => new Set([node.name.value, ...node.children.flatMap((child) => [...inside(child)])]);
 
   /** The citations a `cites` list names. A name that is not a citation was reported by `resolveNames`. */
   const cites = (list: readonly TextNode[]): string[] => list.filter((cite) => names.get(cite.value)?.kind === 'citation').map((cite) => cite.value);
@@ -193,9 +200,9 @@ export function lowerDeclarations(tree: ProgramNode, names: NameTable): LoweredD
     if (node.direction?.value === 'against') unavailable('direction against', node.direction.span);
     if (node.strength?.words) unavailable('quoted strength', node.strength.span);
     if (node.review?.withPatient) unavailable('clinician with patient', node.review.span);
-    if (node.overrides) unavailable('overrides', node.overrides[0]!.span);
     let indication: Expr | null = null;
-    if (node.indicated?.kind === 'routes') unavailable('indicated by routes', node.indicated.span);
+    // A recommendation whose routes did not all compile has no indication; the routes' errors are reported.
+    if (node.indicated?.kind === 'routes') indication = routes.indications.get(node.name.value) ?? null;
     else if (node.indicated) indication = condition(node.indicated.condition, false);
     const prerequisites = group(node.requires);
     const exclusions = group(node.excluded);
@@ -231,11 +238,10 @@ export function lowerDeclarations(tree: ProgramNode, names: NameTable): LoweredD
     };
   };
 
-  /** Routes are refused until P2.7a; a choice is refused on its own account as well, so that it stays refused then. */
-  const route = (node: RouteNode, top: boolean): void => {
-    if (top) unavailable('routes', node.name.span);
+  /** A choice is refused: `one of` needs a provider's choice. The rest of the routes is `lowerRoutes`'s. */
+  const route = (node: RouteNode): void => {
     if (node.kind === 'choice') unavailable('one of', node.name.span);
-    node.children.forEach((child) => route(child, false));
+    node.children.forEach(route);
   };
 
   // ---- The program. Expansions come first, because evidence looks its value set's expansion up.
@@ -298,7 +304,9 @@ export function lowerDeclarations(tree: ProgramNode, names: NameTable): LoweredD
         break;
       case 'root':
       case 'group':
-        route(statement, true);
+        route(statement);
+        // Each node's rule stands where its root is written.
+        declarations.push(...routes.rules.filter((made) => inside(statement).has(made.id)));
         break;
       case 'reading':
       case 'reading at':
@@ -320,9 +328,18 @@ export function lowerDeclarations(tree: ProgramNode, names: NameTable): LoweredD
     report('MISSING_CLAUSE', tree.library.span, "This program has no 'applicability'. Every program says whom it is for; write applicability \"In scope\": true if it is for everyone.");
   }
 
+  // Overrides come last: each adds an exclusion made from another recommendation as it was written.
+  const isRecommendation = (d: CompiledDeclaration): d is Declaration<'Recommendation'> => d.kind === 'Recommendation';
+  const overridden = lowerOverrides(tree, names, applicabilityId, new Map(declarations.filter(isRecommendation).map((d) => [d.id, d])));
+  diagnostics.push(...routes.diagnostics, ...overridden.diagnostics);
+
   return {
-    declarations,
-    applicabilityId: applicabilities.length === 1 ? applicabilities[0]!.value : null,
+    declarations: declarations.flatMap((d): CompiledDeclaration[] => {
+      if (!isRecommendation(d)) return [d];
+      const complete = overridden.recommendations.get(d.id);
+      return complete ? [complete] : [];
+    }),
+    applicabilityId,
     references: references.sort((a, b) => compareCodePoints(a.id, b.id)),
     valueSets: [...expansions].map(([pin, { expansion: e }]) => [pin, e] as const),
     diagnostics,
