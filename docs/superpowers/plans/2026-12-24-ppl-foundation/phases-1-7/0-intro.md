@@ -19,6 +19,8 @@
 
 **Strictness rules 2026-12-31** (branch `docs/ppl-strictness-rules`). Lines marked [SR] come from four rules that the owner approved that day, after the phase 1 review: SPEC R-LANG-6, R-LANG-7, R-LANG-16 and R-LANG-17, with R-CASE-12, and VOCAB R-TIME-5 and R-EVT-1. The earlier phase 1 cards were already built, so their part is one new card, P1.10. Where an older line in a phase 1 card differs, P1.10 wins.
 
+**Contained modules 2026-12-31** (branch `docs/ppl-module-cards`). Lines marked [MC] come from the owner's decisions of that day: time is one module in two parts, with a check that fails when date logic appears anywhere else; both parts live in the language package; exact numbers, reading Epic records and choosing which records count each get one home; one plan run uses one time zone. Four cards are new: P3.0a, P3.0b, P3.1b and P6.6a. Lines are added to P3.1, P3.3, P3.10, P5.11, P6.1, P6.7 and P6.7b. MOD = [`contained-modules.md`](../../../records/pathway-language/foundation/contained-modules.md), which also lists the changes that wait for the clinic-date cards of branch `docs/ppl-clinic-dates` and the points still with the owner.
+
 **`NOT_AVAILABLE_YET` [LI].** The spec says "not available yet" without a code. This is that code (IMPROVE section 10). The parser reads a new form into the tree. The compiler refuses it with this code, at the form, until the slice that gives it effect. A form is never accepted and ignored.
 
 Each card follows the same steps: write the listed tests, see them fail, build, see them pass, run the full suite and typecheck, commit, push, stop. Needs and review marks are in the [README table](../README.md#slices-and-status). New test files go in `src/__tests__/`, under a folder matching the source.
