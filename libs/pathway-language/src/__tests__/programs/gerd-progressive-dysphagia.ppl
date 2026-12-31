@@ -1,0 +1,33 @@
+ppl 2
+library "gerd-pregnancy.alarm.progressive-dysphagia" version '0'
+rationale 'Proposed source syntax, not a finalized schema. Structurally checkable in the planned preview mode. Not publishable and not clinically executable while holes remain. No clinical question (Q1-Q14, A1-A3) is answered; L00.1.a remains open.'
+
+citation "src.gerd.l85-86"
+  file '../corpus/GERD-Pregnancy-Care-Pathway.txt'
+  sha256 '937859b9b22f672e4d212cdd99b188f1e1d12b6cd4217459155d2c34a8f67032'
+  lines 85 to 86
+  quote line 85 'ALARM SYMPTOMS REQUIRING IMMEDIATE EVALUATION:'
+  quote line 86 '• Progressive dysphagia (particularly solids before liquids)'
+
+undecided "H-SCOPE": Boolean
+  explains 'Population and encounter scope in which this alarm applies (interpretation draft A1, A2; Q14). Not decided.'
+
+undecided "H-EVIDENCE": Evidence
+  explains 'What establishes presence or explicit absence of progressive dysphagia for this alarm, from which sources, in what episode/encounter scope and window, and how conflicts resolve (Q1-Q7; A2, A3). Not decided.'
+
+undecided "H-URGENCY": Urgency
+  explains 'Display or finalization effect of this finding, and what \'immediate\' means (Q11-Q13). Not equated with \'urgent\' (lines 376, 449; Q12). Not decided.'
+
+applicability "applicability": undecided "H-SCOPE"
+
+evidence "q.pd": undecided "H-EVIDENCE"
+  cites "src.gerd.l85-86"
+
+define "p.alarm": "q.pd".value
+  cites "src.gerd.l85-86"
+
+finding "f.alarm": "applicability" and "p.alarm"
+  label 'Progressive dysphagia (particularly solids before liquids)'
+  heading 'ALARM SYMPTOMS REQUIRING IMMEDIATE EVALUATION'
+  urgency undecided "H-URGENCY"
+  cites "src.gerd.l85-86"

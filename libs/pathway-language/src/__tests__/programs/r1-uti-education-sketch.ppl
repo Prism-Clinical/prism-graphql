@@ -1,0 +1,45 @@
+ppl 2
+library "uti-pregnancy.education.hydration" version '0'
+rationale 'R1 PROPOSED syntax sketch (awaiting owner decisions D-R1-1..7). Not compilable by the current compiler: Recommendation is outside the implemented subset. Every hole is an undecided clinical question; no clinical question is answered and nothing here states that this education action is safe or indicated for any patient.'
+
+citation "src.uti.l148-155"
+  file '../../../corpus/UTI_Pregnancy_Care_Pathway.txt'
+  sha256 'f8b6ed55c0b5100bf2f69db9ce7264fa8b3ffc3375551d947fe9add7d4173188'
+  lines 148 to 155
+  quote line 148 'Mitigation Strategies'
+  quote line 149 '- Universal screening at first prenatal visit'
+  quote line 150 '- Prompt treatment of asymptomatic bacteriuria'
+  quote line 151 '- Test of cure after treatment'
+  quote line 152 '- Suppressive therapy for recurrent infections'
+  quote line 153 '- Patient education on adequate hydration'
+  quote line 154 '- Counseling on proper perineal hygiene'
+  quote line 155 '- Prompt evaluation of any urinary symptoms'
+
+undecided "H-SCOPE": Boolean
+  explains 'Population and encounter scope in which this UTI-in-pregnancy pathway proposes new recommendations. Not decided.'
+
+undecided "H-EDU-SAFETY": Safety
+  explains 'Which safety checks, from an approved, versioned safety-policy artifact (Stage A §8.1), this education action requires for the intended use. No such policy exists. Not decided; education is not presumed exempt.'
+
+undecided "H-EDU-INDICATION": Boolean
+  explains 'Who the mitigation strategy at line 153 is for: every patient in scope (as "Universal screening" at line 149 might suggest for that item only), or only patients with bacteriuria, cystitis or the risk factors at lines 125-146. Not decided.'
+
+undecided "H-EDU-PREREQUISITES": Conditions
+  explains 'Whether anything must already hold or be completed before this action is proposed. The passage (lines 148-155) states no prerequisite; whether that means none is required is not yet reviewed. Not decided.'
+
+undecided "H-EDU-EXCLUSIONS": Conditions
+  explains 'Whether any patient condition or concurrent plan excludes or modifies hydration advice (the passage states none). Not decided.'
+
+applicability "applicability": undecided "H-SCOPE"
+
+recommendation "r.uti.hydration-education"
+  action education 'Patient education on adequate hydration'
+  direction for
+  strength none
+  indicated when undecided "H-EDU-INDICATION"
+  requires undecided list "H-EDU-PREREQUISITES"
+  excluded when undecided list "H-EDU-EXCLUSIONS"
+  safety undecided "H-EDU-SAFETY"
+  review clinician
+  cites "src.uti.l148-155"
+  rationale 'The prerequisite group is a hole, not [], because the passage stating none has not been reviewed as "none required". Explicit empty groups are reserved for intentional authored statements, such as the schematic engineering programs.'
