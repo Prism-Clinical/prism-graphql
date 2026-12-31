@@ -233,7 +233,8 @@ function capped(diagnostics: readonly PplDiagnostic[]): readonly PplDiagnostic[]
   if (diagnostics.length <= MAX_DIAGNOSTICS + 1) return diagnostics;
   const more = diagnostics.length - MAX_DIAGNOSTICS;
   const message = `This file has ${more} more problems, from here on. They are not listed one by one.`;
-  return [...diagnostics.slice(0, MAX_DIAGNOSTICS), { ...diagnostics[MAX_DIAGNOSTICS]!, message }];
+  // It stands where the 101st problem is, and is not that problem: no code, rule or related place of its own.
+  return [...diagnostics.slice(0, MAX_DIAGNOSTICS), { code: 'SYNTAX_ERROR', severity: 'error', span: diagnostics[MAX_DIAGNOSTICS]!.span, rule: null, message }];
 }
 
 /**

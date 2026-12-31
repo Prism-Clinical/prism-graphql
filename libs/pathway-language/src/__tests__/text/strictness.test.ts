@@ -44,8 +44,8 @@ const recommendation: Make = (extra = [], without = []) => block('recommendation
 
 describe('invisible characters and unusual spaces (R-LANG-7)', () => {
   // One of each refused kind: control, zero-width, direction-changing, soft hyphen, no-break space, em space,
-  // ideographic space, line separator, Hangul filler, combining grapheme joiner, a tag character, braille blank.
-  const REFUSED = ['\u0007', '\u200B', '\u202E', '\u00AD', '\u00A0', '\u2003', '\u3000', '\u2028', '\u3164', '\u034F', '\u{E0001}', '\u2800'];
+  // ideographic space, line separator, paragraph separator, Hangul filler, combining grapheme joiner, a tag character, braille blank.
+  const REFUSED = ['\u0007', '\u200B', '\u202E', '\u00AD', '\u00A0', '\u2003', '\u3000', '\u2028', '\u2029', '\u3164', '\u034F', '\u{E0001}', '\u2800'];
   const hex = (character: string) => `U+${character.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0')}`;
 
   it.each(REFUSED.map((c) => [hex(c), c]))('refuses %s in a name, in text and in a comment, at its exact place', (code, character) => {
@@ -364,6 +364,11 @@ describe('small repairs from the second review', () => {
     expect(repeats.tree).not.toBeNull();
     expect(repeats.diagnostics).toHaveLength(101);
     expect(repeats.diagnostics[100]!.message).toBe('This file has 199 more problems, from here on. They are not listed one by one.');
+    // The closing line is not the 101st problem itself: it keeps only that problem's place.
+    expect(repeats.diagnostics[100]).toMatchObject({ code: 'SYNTAX_ERROR', rule: null });
+    expect(repeats.diagnostics[100]).not.toHaveProperty('related');
+    const escapes = parse(`define "${'\\u200B'.repeat(300)}": true\n`).diagnostics;
+    expect(escapes.map((d) => d.code).slice(99)).toEqual(['HIDDEN_CHARACTER', 'SYNTAX_ERROR']);
 
     // 101 are all listed: saying "1 more" would save nothing.
     const few = (n: number) => parse(`only one "N": ${Array.from({ length: n + 1 }, () => '"A"').join(', ')}\n`).diagnostics;
