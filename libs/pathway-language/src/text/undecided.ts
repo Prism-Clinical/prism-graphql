@@ -2,7 +2,6 @@ import { inspectable, markers } from '../compile/markers';
 import type { CompiledProgram, HoleInfo, PreviewPackage } from '../compile/types';
 import { compareCodePoints } from '../s1/resolve';
 import type { PplDiagnostic } from './diagnostic';
-import { locationOf } from './lower-conditions';
 import type { NameTable } from './names';
 import type { ProgramNode, UndecidedItemNode, UndecidedType } from './tree';
 
@@ -17,8 +16,8 @@ const PLACE: Readonly<Record<UndecidedType, string>> = {
   Boolean: "a condition, or the rule after 'established when' or 'refuted when'",
   Conditions: "a whole list, after 'requires undecided list' or 'excluded when undecided list'",
   Evidence: "a whole evidence rule, as in evidence \"X\": undecided \"Y\"",
-  Urgency: "after 'urgency'",
-  Safety: "after 'safety'",
+  Urgency: "the urgency of a finding, after 'urgency'",
+  Safety: "the safety statement of a recommendation, after 'safety'",
 };
 
 /** The engine's name for each type. A whole list is one decision to the engine, as in the JSON form. */
@@ -48,16 +47,20 @@ export function undecidedItems(tree: ProgramNode, names: NameTable): UndecidedIt
   // A second definition of a name is reported by `resolveNames` and left out, as everywhere else.
   const items = tree.statements.filter((s): s is UndecidedItemNode => s.kind === 'undecided' && names.get(s.name.value)?.node === s);
   const explains = (item: UndecidedItemNode): string => item.explains?.value ?? '';
+  // A cite that names no citation is reported by `resolveNames` and left out, as everywhere else.
+  const cites = (item: UndecidedItemNode): string[] => item.cites.filter((c) => names.get(c.value)?.kind === 'citation').map((c) => c.value);
+  // `file:line:column`, as `locationOf` writes it; importing that here would make the files import each other in a ring.
+  const at = (item: UndecidedItemNode): string => `${item.name.span.file}:${item.name.span.start.line}:${item.name.span.start.column}`;
   return {
     holes: items
-      .map((item) => ({ id: item.name.value, type: ENGINE_TYPE[item.type.value], explains: explains(item), cites: item.cites.map((c) => c.value), location: locationOf(item.name.span) }))
+      .map((item) => ({ id: item.name.value, type: ENGINE_TYPE[item.type.value], explains: explains(item), cites: cites(item), location: at(item) }))
       .sort((x, y) => compareCodePoints(x.id, y.id)),
     diagnostics: items.map((item) => ({
       code: 'UNDECIDED_ITEM',
       severity: 'error',
       span: item.name.span,
       rule: item.name.value,
-      message: `"${item.name.value}" is undecided: ${explains(item)} A program with an undecided item compiles only as a preview and cannot be published.`,
+      message: `"${item.name.value}" is undecided.${explains(item) === '' ? '' : ` Its note: '${explains(item)}'`} A program with an undecided item compiles only as a preview and cannot be published.`,
     })),
   };
 }

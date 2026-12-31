@@ -30,7 +30,6 @@ import type {
   HoleInfo,
   IncompleteExplicitAssertionContract,
   PreviewCompileResult,
-  PreviewMarker,
   QueryContract,
   RecommendationGroup,
   RecommendationSafety,

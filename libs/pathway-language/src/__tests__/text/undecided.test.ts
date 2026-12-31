@@ -104,6 +104,7 @@ const run = (pkg: PreviewPackage) => evaluateProgram(pkg, new Map(), STRING_REFS
 const PLACES: readonly { place: string; takes: UndecidedType; source: string; marks: string }[] = [
   { place: 'a condition', takes: 'Boolean', source: `${HEADER}${item('Boolean')}applicability "A": undecided "U"\n`, marks: 'A' },
   { place: 'an evidence criterion', takes: 'Boolean', source: `${HEADER}${item('Boolean')}applicability "A": true\n${EVIDENCE('undecided "U"')}`, marks: 'E' },
+  { place: 'the other evidence criterion', takes: 'Boolean', source: `${HEADER}${item('Boolean')}applicability "A": true\n${EVIDENCE(undefined, 'undecided "U"')}`, marks: 'E' },
   { place: 'a whole list', takes: 'Conditions', source: `${HEADER}${item('Conditions')}applicability "A": true\n${REC({ requires: 'requires undecided list "U"' })}`, marks: 'R.prerequisites' },
   { place: 'a whole evidence rule', takes: 'Evidence', source: `${HEADER}${item('Evidence')}applicability "A": true\nevidence "E": undecided "U"\n`, marks: 'E' },
   { place: 'urgency', takes: 'Urgency', source: `${HEADER}${item('Urgency')}applicability "A": true\nfinding "F": "A" label 'L' urgency undecided "U"\n`, marks: 'F.urgency' },
@@ -126,10 +127,10 @@ describe('P2.7 each of the five types stands in its own place and in no other (R
     expect(errors).toHaveLength(1);
     expect(errors[0]).toMatch(new RegExp(`^TYPE_MISMATCH \\d+:\\d+ \\[\\w+\\] "U" is an undecided ${type}, and this place takes an undecided ${takes}\\. An undecided ${type} stands for `));
   });
-  it('there are 24 wrong pairings, and the message says where the type does belong', () => {
-    expect(wrong).toHaveLength(24);
+  it('there are 28 wrong pairings, and the message says where the type does belong', () => {
+    expect(wrong).toHaveLength(28);
     const { errors } = preview(`${HEADER}${item('Safety')}applicability "A": undecided "U"\n`);
-    expect(errors).toEqual([`TYPE_MISMATCH 4:30 [A] "U" is an undecided Safety, and this place takes an undecided Boolean. An undecided Safety stands for after 'safety'.`]);
+    expect(errors).toEqual([`TYPE_MISMATCH 4:30 [A] "U" is an undecided Safety, and this place takes an undecided Boolean. An undecided Safety stands for the safety statement of a recommendation, after 'safety'.`]);
   });
   it('the engine names: a whole list is one decision, as in the JSON form', () => {
     const types = TYPES.map((t) => preview(`${HEADER}${item(t)}applicability "A": true\n`).pkg.holes[0]!.type);
@@ -156,7 +157,7 @@ describe('P2.7 what the JSON form could not say (R-UND-1, R-UND-2, R-UND-8)', ()
     );
     expect(errors).toEqual([]);
     expect(pkg.holes).toEqual([{ id: 'U', type: 'Decision', explains: 'Not decided.', cites: [], location: 'x.ppl:3:11' }]);
-    expect(undecided).toEqual(['UNDECIDED_ITEM 3:11 [U] "U" is undecided: Not decided. A program with an undecided item compiles only as a preview and cannot be published.']);
+    expect(undecided).toEqual([`UNDECIDED_ITEM 3:11 [U] "U" is undecided. Its note: 'Not decided.' A program with an undecided item compiles only as a preview and cannot be published.`]);
     expect(markersOf(pkg)).toEqual({ A: ['U'], D: ['U'], E: ['U'], 'R.indication': ['U'], 'R.baseEligibility': ['U'], 'R.disposition': ['U'] });
     run(pkg);
   });
@@ -190,10 +191,22 @@ describe('P2.7 what the JSON form could not say (R-UND-1, R-UND-2, R-UND-8)', ()
 });
 
 describe('P2.7 an undecided item never asks about a patient (R-UND-3, R-UND-6)', () => {
-  const ASK = "  ask\n    prompt 'Is it there?'\n    answers 'Affirmed', 'Denied'\n";
+  const ASK = "  ask clinician 'Is it there?' answers 'Affirmed', 'Denied'\n";
   it('evidence that is undecided as a whole takes no question', () => {
     const { diagnostics } = parseProgram(`${HEADER}${item('Evidence')}applicability "A": true\nevidence "E": undecided "U"\n${ASK}`, 'x.ppl');
-    expect(diagnostics.length).toBeGreaterThan(0);
+    expect(diagnostics.map((d) => d.message)).toEqual([expect.stringMatching(/^A question needs a written evidence rule, and "E" is undecided/)]);
+    // The same question on evidence with a written rule is accepted, so the refusal is about the undecided rule.
+    expect(parseProgram(`${HEADER}applicability "A": true\n${EVIDENCE(undefined, undefined, ASK)}`, 'x.ppl').diagnostics).toEqual([]);
+  });
+  it('each item is reported as an error, not a warning', () => {
+    const { tree } = parseProgram(`${HEADER}${item('Boolean')}applicability "A": true\n`, 'x.ppl');
+    expect(undecidedItems(tree!, resolveNames(tree!).names).diagnostics.map((d) => d.severity)).toEqual(['error']);
+  });
+  it('an item without a note, or citing nothing that exists, is still one clear report', () => {
+    const { tree } = parseProgram(`${HEADER}undecided "U": Boolean explains '' cites "Nope"\napplicability "A": true\n`, 'x.ppl');
+    const items = undecidedItems(tree!, resolveNames(tree!).names);
+    expect(items.diagnostics.map((d) => d.message)).toEqual(['"U" is undecided. A program with an undecided item compiles only as a preview and cannot be published.']);
+    expect(items.holes[0]!.cites).toEqual([]);
   });
   it('evidence with an undecided criterion gives a marker and no value, and the engine takes no need from the preview', () => {
     const { pkg, errors } = preview(`${HEADER}${item('Boolean')}applicability "A": true\n${EVIDENCE('undecided "U"')}define "D": "E".value\n`);
