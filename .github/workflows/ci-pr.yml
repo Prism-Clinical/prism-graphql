@@ -59,15 +59,16 @@ jobs:
         run: npm ci || npm install
 
       - name: Run ESLint
-        run: npm run lint || echo "Lint script not configured, skipping"
+        run: npm run lint
 
       - name: Run TypeScript type check
-        run: npm run typecheck || echo "Typecheck script not configured, skipping"
+        # Runs even when ESLint fails, so both results show on the same run.
+        if: ${{ !cancelled() }}
+        run: npm run typecheck
 
   # Run tests
   test:
     runs-on: ubuntu-latest
-    needs: lint
     steps:
       - uses: actions/checkout@v4
 
@@ -81,7 +82,7 @@ jobs:
         run: npm ci || npm install
 
       - name: Run tests
-        run: npm test -- --passWithNoTests || echo "No tests configured"
+        run: npm test -- --passWithNoTests
 
   # Security scanning
   security:
