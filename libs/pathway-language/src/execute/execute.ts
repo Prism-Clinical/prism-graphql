@@ -227,7 +227,25 @@ function evaluate<R>(pkg: CompiledPackage | PreviewPackage, evidence: ReadonlyMa
       steps.push({ source: e.location, form: 'evidenceValue', result: show(v), uses, because });
       return v;
     }
-    // all: every operand is evaluated and traced, even after a decisive one.
+    if (e.form === 'not') {
+      // The value is swapped only when it is known: "not unknown" is unknown, with its causes (R-DL-5).
+      const before = steps.length;
+      const a = expr(e.arg, steps);
+      const uses = readsOf(steps.slice(before));
+      let v: V;
+      let because: string;
+      if (a.kind === 'marker') {
+        v = a;
+        because = `the operand depends on authoring hole(s) ${a.holes.join(', ')}; Boolean simplification never removes a marker`;
+      } else {
+        const d = a as D;
+        v = { kind: 'decision', value: d.value === 'True' ? 'False' : d.value === 'False' ? 'True' : 'Unknown', causes: [...d.causes], ids: [...d.ids] };
+        because = `not ${show(a)} = ${show(v)} (the value is swapped only when it is known; causes and evidence are kept)`;
+      }
+      steps.push({ source: e.location, form: 'not', result: show(v), uses, because });
+      return v;
+    }
+    // all and any: every operand is evaluated and traced, even after a decisive one.
     const ops = e.args.map((x) => {
       const before = steps.length;
       const v = expr(x, steps);
@@ -243,12 +261,20 @@ function evaluate<R>(pkg: CompiledPackage | PreviewPackage, evidence: ReadonlyMa
       const ds = ops.map((o) => o.v as D);
       const f = ds.filter((d) => d.value === 'False');
       const u = ds.filter((d) => d.value === 'Unknown');
-      v = kleeneAll(ds, refs);
-      because = ds.length === 0
-        ? 'all() over zero operands is True with empty support'
-        : `all(${ds.map(show).join(', ')}) = ${show(v)} (Kleene; ${f.length > 0 ? 'support from the False operands' : u.length > 0 ? 'causes and candidates from the Unknown operands' : 'support from every operand'})`;
+      if (e.form === 'any') {
+        const t = ds.filter((d) => d.value === 'True');
+        v = kleeneAny(ds, refs);
+        because = ds.length === 0
+          ? 'any() over zero operands is False with empty support'
+          : `any(${ds.map(show).join(', ')}) = ${show(v)} (Kleene; ${t.length > 0 ? 'support from the True operands' : u.length > 0 ? 'causes and candidates from the Unknown operands' : 'support from every operand'})`;
+      } else {
+        v = kleeneAll(ds, refs);
+        because = ds.length === 0
+          ? 'all() over zero operands is True with empty support'
+          : `all(${ds.map(show).join(', ')}) = ${show(v)} (Kleene; ${f.length > 0 ? 'support from the False operands' : u.length > 0 ? 'causes and candidates from the Unknown operands' : 'support from every operand'})`;
+      }
     }
-    steps.push({ source: e.location, form: 'all', result: show(v), uses: [...new Set(ops.flatMap((o) => o.uses))], because });
+    steps.push({ source: e.location, form: e.form, result: show(v), uses: [...new Set(ops.flatMap((o) => o.uses))], because });
     return v;
   };
 

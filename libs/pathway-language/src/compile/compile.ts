@@ -983,7 +983,7 @@ function markers(p: CompiledProgram): PreviewMarker[] {
   const collect = (e: Expr, into: Set<string>): void => {
     if (e.form === 'hole') into.add(e.hole);
     else if (e.form === 'ref') marks.get(e.target)?.forEach((h) => into.add(h));
-    else if (e.form === 'evidenceValue') collect(e.arg, into);
+    else if (e.form === 'evidenceValue' || e.form === 'not') collect(e.arg, into);
     else e.args.forEach((x) => collect(x, into));
   };
   const out: PreviewMarker[] = [];

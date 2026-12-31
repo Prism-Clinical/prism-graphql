@@ -79,7 +79,7 @@ export type ProgramOutput = DecisionOutput | QueryOutput | FindingOutput | Recom
 /** One evaluated sub-expression, tied to its authored JSON Pointer. */
 export interface TraceStep {
   readonly source: string;
-  readonly form: 'ref' | 'evidenceValue' | 'all' | 'hole';
+  readonly form: 'ref' | 'evidenceValue' | 'all' | 'any' | 'not' | 'hole';
   readonly result: string;
   /** The outputs, supplied results or holes this step read. */
   readonly uses: readonly string[];

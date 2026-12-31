@@ -36,6 +36,10 @@ export type Expr =
   | { readonly form: 'ref'; readonly target: string; readonly location: string }
   | { readonly form: 'evidenceValue'; readonly arg: Expr; readonly location: string }
   | { readonly form: 'all'; readonly args: readonly Expr[]; readonly location: string }
+  /** `or` (P2.3). Written only by the text compiler; the JSON compiler refuses it. */
+  | { readonly form: 'any'; readonly args: readonly Expr[]; readonly location: string }
+  /** `not` (P2.3): swaps True and False and leaves Unknown as it is. The JSON compiler refuses it. */
+  | { readonly form: 'not'; readonly arg: Expr; readonly location: string }
   | { readonly form: 'hole'; readonly hole: string; readonly location: string };
 
 export interface HoleInfo {
