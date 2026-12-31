@@ -10,7 +10,7 @@ Only the coordinator edits the README table. These are the rows it needs now tha
 | P1.9 | As now | P1.8b | | locked |
 | P2.7a | Routes and overrides become flat rules | P2.3, P2.7 | R | locked |
 | P2.8 | As now | P2.7a | | locked |
-| P6.7d | A provider may supply a date the chart lacks [CD]. Waits for the owner on points 7 and 9 after P3.1a | P6.6a, P6.7b, P6.7c, P6.11 | R | locked |
+| P6.7d | A provider may supply a date the chart lacks [CD]. Waits for the owner on point 9 after P3.1a | P6.6a, P6.7b, P6.7c, P6.11 | R | locked |
 | P7.1 | As now | As now, and P6.7d [CD] | | locked |
 
 README's constraint "No medications, doses, numbers, units or dates" becomes: "Numbers, units and dates are read by the parser from P1.5 and carried by records from P3.1. No program that uses them compiles until its phase 6 slice. No medications or doses before then."

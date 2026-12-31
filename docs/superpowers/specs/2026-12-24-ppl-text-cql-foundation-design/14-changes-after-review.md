@@ -87,3 +87,5 @@ Added on 2026-12-31 at the owner's request, spoken and transcribed: records with
 
 Decided by the owner on 2026-12-31, by voice: a missing date that could not change the outcome does not block. The engine uses the record and shows "no date", and records that disagree whatever the date go to the provider (VOCAB R-TIME-8). This changes R-READ-4, R-DIS-2 and R-DIS-10, under which any undated record made the item unknown. The question for a missing date also shows when the record was entered in the source and when Prism stored it, labelled as not the date it happened (R-REC-6, P6.7d).
 
+Decided by the owner on 2026-12-31, by voice: when a provider supplies the date of a record, it counts for every fact of that plan that uses the record, and the provider is asked once (R-FIX-1, P6.7d). Putting facts that wait for the same record into one question is the writer's way of asking once (Judgement).
+
