@@ -70,7 +70,7 @@ R-DIS-2a, R-AGE-1, R-EVT-5, VOCAB R-TIME-2 and R-TIME-3 say that a time carries 
 
 ## 4. Still with the owner
 
-The numbers up to 6 are those of "Open points on clinic dates" in [`P3.1a`](../../../plans/2026-12-24-ppl-foundation/phases-1-7/P3.1a.md). Point 2 is closed by decision 4. The owner closed points 5 and 6 on 2026-12-31. That list has since gained points 7 to 9 of its own, on supplied dates, which are not points 7 to 9 below.
+The numbers up to 6 are those of "Open points on clinic dates" in [`P3.1a`](../../../plans/2026-12-24-ppl-foundation/phases-1-7/P3.1a.md). Point 2 is closed by decision 4. The owner closed points 5 and 6 on 2026-12-31. That list has since gained points 7 to 10 of its own, on supplied dates, which are not points 7 to 10 below.
 
 1. Who supplies "today", and from what. P3.0a provides `runDateAt` and reads no clock; who calls it is not decided.
 3. Where each clinic's zone is kept. It is an argument in P3.0a and P3.1b.

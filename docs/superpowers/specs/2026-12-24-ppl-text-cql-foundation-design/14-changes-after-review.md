@@ -83,3 +83,5 @@ Decided by the owner later on 2026-12-31, on dates: a provider may supply a date
 
 Confirmed by the owner on 2026-12-31, and already how the parser works: a field name that is also a word of the language needs double quotes (R-LANG-12), and the parser keeps reading after text that is not closed, even though extra errors can follow (R-LANG-15). The second corrects this specification, which promised one error. Allowing such field names without quotes later would break no program.
 
+Added on 2026-12-31 at the owner's request, spoken and transcribed: records with no date of their own are kept that way, and every record also keeps when it was stored (R-REC-6). The owner's words: "we still have the data of when they were stored, and we can provide that if need be. But we don't just assume that the date we see it, or the timestamp that we see it, is the timestamp that actually happened." Keeping the source's own entry date apart from both, leaving the two out of a record's identity, and "first stored" for a version that is read again are the writer's calls (Judgement).
+
