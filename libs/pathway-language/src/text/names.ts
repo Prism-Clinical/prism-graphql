@@ -49,6 +49,8 @@ const WHAT: Readonly<Record<NameKind, string>> = {
 
 /** The kinds a condition may name on their own: each is a condition with a name. */
 const CONDITION_KINDS: readonly NameKind[] = ['define', 'applicability', 'known', 'sequence'];
+/** Whether a looked-up name may stand alone as a condition. */
+export const isConditionName = (entry: NameEntry | undefined): boolean => entry !== undefined && CONDITION_KINDS.includes(entry.kind);
 
 export function resolveNames(tree: ProgramNode): { readonly names: NameTable; readonly diagnostics: readonly PplDiagnostic[] } {
   const names = new Map<string, NameEntry>();
