@@ -3,6 +3,7 @@ import type { AssessmentDescriptor, CriterionSlot, EnumCriterion, ExplicitAssert
 import { DEMO_AUTHORITY_RULE } from '../s1/types';
 import { locationOf } from './lower-conditions';
 import type { NameTable } from './names';
+import { notAvailableYet, type NotAvailableForm } from './not-available';
 import type { Span } from './span';
 import type { Report } from './text';
 import type { CriterionNode, EvidenceNode, TextNode, VersionedNode } from './tree';
@@ -10,8 +11,6 @@ import type { CriterionNode, EvidenceNode, TextNode, VersionedNode } from './tre
 /** The one policy of this subset as text writes it: `policy 'explicit-assertion' version '0'`. */
 const POLICY_ID = 'explicit-assertion';
 const POLICY_VERSION = '0';
-
-const notYet = (what: string): string => `${what} is read, but it has no effect yet, so a program that uses it does not compile.`;
 
 /**
  * An ID and its version as one pinned identifier, `id@version`, which is how the engine names them (P2.5). With no
@@ -47,7 +46,7 @@ export function lowerEvidence(node: EvidenceNode, names: NameTable, report: Repo
     ok = false;
     report(code, span, message, related);
   };
-  const unavailable = (span: Span, what: string): void => refuse('NOT_AVAILABLE_YET', span, notYet(what));
+  const unavailable = (form: NotAvailableForm, span: Span, shown?: string): void => refuse('NOT_AVAILABLE_YET', span, notAvailableYet(form, shown));
   /** A versioned ID that must be the one value this subset has. Null when the clause is missing (already reported). */
   const only = (clause: VersionedNode | null, expected: string, what: string): string | null => {
     if (clause === null) return null;
@@ -60,18 +59,18 @@ export function lowerEvidence(node: EvidenceNode, names: NameTable, report: Repo
   };
 
   // ---- Clauses that are read but have no effect yet (IMPROVE section 10; TIME; DIS R-DIS-5).
-  if (node.use) unavailable(node.use.span, `'use ${node.use.choice.value}'`);
-  if (node.ask?.settles) unavailable(node.ask.settles.span, "'settles'");
-  if (node.currentWithin) unavailable(node.currentWithin.span, "'current within'");
-  if (node.countsFrom) unavailable(node.countsFrom.span, "'counts from'");
-  node.notWithin.forEach((clause) => unavailable(clause.span, "'not within'"));
+  if (node.use) unavailable('use', node.use.span, `'use ${node.use.choice.value}'`);
+  if (node.ask?.settles) unavailable('settles', node.ask.settles.span);
+  if (node.currentWithin) unavailable('current within', node.currentWithin.span);
+  if (node.countsFrom) unavailable('counts from', node.countsFrom.span);
+  node.notWithin.forEach((clause) => unavailable('not within', clause.span));
   const episode = node.admit?.episode ?? null;
-  if (episode !== null && episode.value !== 'same') unavailable(episode.span, `'admit episode ${episode.value}'`);
+  if (episode !== null && episode.value !== 'same') unavailable(`admit episode ${episode.value}`, episode.span);
 
   // ---- The settings.
   const policy = node.policy && pinnedId(node.policy.id, node.policy.version, refuse);
   if (node.policy && policy !== null && policy !== `${POLICY_ID}@${POLICY_VERSION}`) {
-    if (node.policy.id.value === POLICY_ID && node.policy.version.value === '1') unavailable(node.policy.span, "Policy version '1'");
+    if (node.policy.id.value === POLICY_ID && node.policy.version.value === '1') unavailable('policy version 1', node.policy.span);
     else refuse('NOT_AVAILABLE_YET', node.policy.span, `Only policy '${POLICY_ID}' version '${POLICY_VERSION}' is available so far, and this is '${node.policy.id.value}' version '${node.policy.version.value}'.`);
   }
   const recordType = only(node.records, RECORD_TYPE, 'the record type');

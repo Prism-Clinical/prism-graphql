@@ -1,5 +1,6 @@
 import type { Expr } from '../compile/types';
 import { isConditionName, type NameTable } from './names';
+import { notAvailableYet } from './not-available';
 import type { Span } from './span';
 import type { Report } from './text';
 import type { ConditionNode } from './tree';
@@ -56,7 +57,7 @@ export function lowerCondition(node: ConditionNode, names: NameTable, options: L
     case 'undecided':
       return names.get(node.name.value)?.kind === 'undecided' ? { form: 'hole', hole: node.name.value, location } : null;
     case 'limit':
-      options.report('NOT_AVAILABLE_YET', node.span, 'A limit on a reading or an event is read, but it has no effect yet, so a program that uses one does not compile.');
+      options.report('NOT_AVAILABLE_YET', node.span, notAvailableYet('limit'));
       return null;
     case 'unsupported':
       return null;
