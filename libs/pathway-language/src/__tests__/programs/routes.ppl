@@ -1,0 +1,28 @@
+ppl 2
+library GbsRoutes version '0.1.0'
+nonclinical
+
+// The routes of the hand trial of 2026-12-30 (language-improvements-trial-2026-12-30.md, "Routes").
+// The parser does not look names up, so the defines and recommendations are not repeated here.
+root "At 36 weeks" when "In screening window" {
+  stop when "Prophylaxis without screening"
+  recommend "Screen for GBS"
+}
+root "In labor" when "In labor" {
+  step "No screening was needed" when "Prophylaxis without screening" { recommend "Give prophylaxis" }
+  step "Status known" when "GBS status is known" {
+    step "Positive" when "GBS positive" { recommend "Give prophylaxis" }
+    step "Negative" when not "GBS positive" { recommend "No prophylaxis" }
+  }
+  step "Status not known" when not "GBS status is known" {
+    step "Risk factor" when "Has a risk factor" { recommend "Give prophylaxis" }
+    step "No risk factor" when not "Has a risk factor" {
+      recommend "Observe"
+      step "No NAAT yet" when not "NAAT result is known" { recommend "Point-of-care PCR" }
+    }
+    step "Earlier colonization" when "Colonized in earlier pregnancy" {
+      recommend "Discuss prophylaxis"
+      step "Enough alone" when undecided "Earlier colonization alone" { recommend "Give prophylaxis" }
+    }
+  }
+}
