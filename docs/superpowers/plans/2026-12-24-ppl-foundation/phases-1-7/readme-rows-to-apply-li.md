@@ -1,0 +1,16 @@
+## README rows to apply [LI]
+
+Only the coordinator edits the README table. These are the rows it needs now that the owner has approved the designs.
+
+| Slice | What it delivers | Needs | Review | State |
+|---|---|---|---|---|
+| P1.4 to P1.8 | As now, with the new clauses | As now. The hold ended on 2026-12-30 | As now | locked |
+| P1.8a | Tree: routes | P1.8 | R | locked |
+| P1.8b | Tree: readings, events, `known`, `only one` | P1.8a | | locked |
+| P1.9 | As now | P1.8b | | locked |
+| P2.7a | Routes and overrides become flat rules | P2.3, P2.7 | R | locked |
+| P2.8 | As now | P2.7a | | locked |
+
+README's constraint "No medications, doses, numbers, units or dates" becomes: "Numbers, units and dates are read by the parser from P1.5 and carried by records from P3.1. No program that uses them compiles until its phase 6 slice. No medications or doses before then."
+
+**Later slices, named only.** They need cards after the parser is built, and come after P6.14: run date and record dates in results; `direction against`, quoted strength and `clinician with patient`; `known`, with its changes to P6.9 and P6.12; readings and limits; events and `sequence`; `only one`; `one of` with a provider's choice; medications and the allergy check. From TIME section 9.3, after readings and events [TA]: record age in hours, and results taken too early (R-AGE, R-EARLY, R-CAUSE, R-ANS-1); earlier episodes (R-HIST, R-ANS-2), after dates in results; due dates and the age at an event (R-DUE, R-AT), which also wait for the Epic sandbox check. R-DIS-14 for readings and events is built with those slices [DH]. P6.9 and P6.12 should be built so that a fact can have a third value (IMPROVE R-CHK-1, R-CHK-2).

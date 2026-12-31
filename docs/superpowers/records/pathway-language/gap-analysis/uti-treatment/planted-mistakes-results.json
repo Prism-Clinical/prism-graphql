@@ -1,0 +1,340 @@
+{
+ "01 G6PD answer reversed (offered to deficient patients)": {
+  "cls": "CHANGES RESULT",
+  "dc": [
+   "P02",
+   "P04",
+   "P09"
+  ],
+  "tc": [
+   "P02",
+   "P04",
+   "P09"
+  ],
+  "mode": "preview"
+ },
+ "02 G6PD check left out of the first-trimester nitrofurantoin rule": {
+  "cls": "CHANGES RESULT",
+  "dc": [
+   "P09",
+   "P10",
+   "P11"
+  ],
+  "tc": [
+   "P09",
+   "P10",
+   "P11"
+  ],
+  "mode": "preview"
+ },
+ "03 \"only if no alternatives\" left out in the first trimester": {
+  "cls": "CHANGES RESULT",
+  "dc": [
+   "P01"
+  ],
+  "tc": [
+   "P01",
+   "P15"
+  ],
+  "mode": "preview"
+ },
+ "04 term limit wrong (36 instead of 38 weeks)": {
+  "cls": "SILENT",
+  "dc": [],
+  "tc": [],
+  "mode": "preview"
+ },
+ "05 term avoidance rules left out": {
+  "cls": "CHANGES RESULT",
+  "dc": [
+   "P07",
+   "P08"
+  ],
+  "tc": [
+   "P07",
+   "P08",
+   "P12",
+   "P15"
+  ],
+  "mode": "preview"
+ },
+ "06 term rule can never trigger (term AND first trimester)": {
+  "cls": "CHANGES RESULT",
+  "dc": [
+   "P07",
+   "P08"
+  ],
+  "tc": [
+   "P07",
+   "P08",
+   "P12"
+  ],
+  "mode": "preview"
+ },
+ "07 contradiction settled silently (second trimester: always offered)": {
+  "cls": "CHANGES RESULT",
+  "dc": [
+   "P03",
+   "P13",
+   "P14"
+  ],
+  "tc": [
+   "P01",
+   "P02",
+   "P03",
+   "P04",
+   "P05",
+   "P06",
+   "P07",
+   "P08",
+   "P09",
+   "P10",
+   "P11",
+   "P12",
+   "P13",
+   "P14",
+   "P15",
+   "P16"
+  ],
+  "mode": "preview"
+ },
+ "08 silent gap filled in (28-37 weeks: offered)": {
+  "cls": "CHANGES RESULT",
+  "dc": [
+   "P05",
+   "P06"
+  ],
+  "tc": [
+   "P01",
+   "P02",
+   "P03",
+   "P04",
+   "P05",
+   "P06",
+   "P07",
+   "P08",
+   "P09",
+   "P10",
+   "P11",
+   "P12",
+   "P13",
+   "P14",
+   "P15",
+   "P16"
+  ],
+  "mode": "preview"
+ },
+ "09 dose ten times too high": {
+  "cls": "TEXT ONLY",
+  "dc": [],
+  "tc": [
+   "P02",
+   "P10",
+   "P11"
+  ],
+  "mode": "preview"
+ },
+ "10 three-day course instead of 5-7 days": {
+  "cls": "TEXT ONLY",
+  "dc": [],
+  "tc": [
+   "P01",
+   "P02",
+   "P03",
+   "P04",
+   "P05",
+   "P06",
+   "P07",
+   "P08",
+   "P09",
+   "P10",
+   "P11",
+   "P12",
+   "P13",
+   "P14",
+   "P15"
+  ],
+  "mode": "preview"
+ },
+ "11 \"avoid at term\" written as a recommendation": {
+  "cls": "TEXT ONLY",
+  "dc": [],
+  "tc": [
+   "P07",
+   "P08",
+   "P12",
+   "P15"
+  ],
+  "mode": "preview"
+ },
+ "12 fosfomycin left out": {
+  "cls": "CHANGES RESULT",
+  "dc": [
+   "P01",
+   "P02",
+   "P03",
+   "P04",
+   "P05",
+   "P06",
+   "P07",
+   "P08",
+   "P09",
+   "P10",
+   "P11",
+   "P12",
+   "P13",
+   "P14",
+   "P15",
+   "P16"
+  ],
+  "tc": [
+   "P01",
+   "P02",
+   "P03",
+   "P04",
+   "P05",
+   "P06",
+   "P07",
+   "P08",
+   "P09",
+   "P10",
+   "P11",
+   "P12",
+   "P13",
+   "P15"
+  ],
+  "mode": "preview"
+ },
+ "13 AND written as OR in the second-trimester window": {
+  "cls": "REJECTED",
+  "msg": "UNSUPPORTED_CONSTRUCT /nodes/26/status expression form 'any' is outside this subset in this position"
+ },
+ "14 reference to something that does not exist": {
+  "cls": "REJECTED",
+  "msg": "UNDEFINED_REFERENCE /nodes/33/status/all/1/ref no declaration 'p.trem'"
+ },
+ "15 misspelled key inside a condition": {
+  "cls": "REJECTED",
+  "msg": "SOURCE_INVALID /nodes/10/contract missing required property 'refutes'"
+ },
+ "16 misspelled key on a rule (instructions / label)": {
+  "cls": "REJECTED",
+  "msg": "SOURCE_INVALID /nodes/33 missing required property 'label'"
+ },
+ "17 duplicate key: a second, weaker condition silently wins": {
+  "cls": "CHANGES RESULT",
+  "dc": [
+   "P01",
+   "P03",
+   "P05",
+   "P06",
+   "P07",
+   "P08",
+   "P09",
+   "P10",
+   "P11",
+   "P12",
+   "P13",
+   "P14",
+   "P15"
+  ],
+  "tc": [
+   "P01",
+   "P03",
+   "P04",
+   "P05",
+   "P06",
+   "P07",
+   "P08",
+   "P09",
+   "P10",
+   "P11",
+   "P12",
+   "P13",
+   "P14",
+   "P15"
+  ],
+  "mode": "preview"
+ },
+ "18 citation names a source that does not exist": {
+  "cls": "SILENT",
+  "dc": [],
+  "tc": [],
+  "mode": "preview"
+ },
+ "19 all citations missing": {
+  "cls": "SILENT",
+  "dc": [],
+  "tc": [],
+  "mode": "preview"
+ },
+ "20 patient fact misspelled (gestational age / code)": {
+  "cls": "CHANGES RESULT",
+  "dc": [
+   "P07",
+   "P08"
+  ],
+  "tc": [
+   "P01",
+   "P02",
+   "P03",
+   "P04",
+   "P05",
+   "P06",
+   "P07",
+   "P08",
+   "P09",
+   "P10",
+   "P11",
+   "P12",
+   "P13",
+   "P14"
+  ],
+  "mode": "preview"
+ },
+ "21 fosfomycin given without needing sensitivity": {
+  "cls": "CHANGES RESULT",
+  "dc": [
+   "P01",
+   "P02",
+   "P03",
+   "P04",
+   "P05",
+   "P06",
+   "P07",
+   "P08",
+   "P09",
+   "P10",
+   "P11",
+   "P12",
+   "P14",
+   "P15"
+  ],
+  "tc": [
+   "P01",
+   "P02",
+   "P03",
+   "P04",
+   "P05",
+   "P06",
+   "P07",
+   "P08",
+   "P09",
+   "P10",
+   "P11",
+   "P12",
+   "P14",
+   "P15"
+  ],
+  "mode": "preview"
+ },
+ "22 unknown G6PD treated as \"not deficient\"": {
+  "cls": "NOT WRITABLE"
+ },
+ "23 a second route walks round the safety gate": {
+  "cls": "NOT WRITABLE"
+ },
+ "24 \"traverse\" set on the first-trimester gate": {
+  "cls": "NOT WRITABLE"
+ }
+}

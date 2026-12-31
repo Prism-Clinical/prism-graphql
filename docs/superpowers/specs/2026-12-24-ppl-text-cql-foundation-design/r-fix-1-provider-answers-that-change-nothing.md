@@ -1,0 +1,26 @@
+### R-FIX-1 Provider answers that change nothing
+
+**Today:** an answer is accepted, but a conflict or invalid record stays unresolved.
+
+**Rule**
+
+- `ask … settles …` names which causes an answer may settle: `missing`, `conflicting`, `invalid`, `inadmissible`, `indeterminate`. At least one is required.
+
+| Word | What it covers |
+|---|---|
+| `missing` | No record matches, and coverage is complete |
+| `conflicting` | Records disagree, or versions of one record do |
+| `invalid` | A matching record has a missing or unreadable field |
+| `inadmissible` | Records exist, but from another episode or encounter, or of a kind not admitted |
+| `indeterminate` | A record neither establishes nor refutes. The engine reports this as InsufficientEvidence with reason `NonInformativeSeen` |
+
+InsufficientEvidence caused by coverage is a gap, not `indeterminate`.
+
+- The engine lists the records the question is about, by key, revision and digest, when it asks. The answer carries that list. Those records stop counting toward the value and stay visible as "settled by provider answer".
+- A record that is not on the list, including a changed version of one that is, still counts. If it disagrees with the answer, the result is Unknown(Conflicting) again.
+- An answer settles only records, or their complete absence. It never settles a **gap**: incomplete coverage, a failed source or a rejected item. This matches the rule kept at the end of this section.
+- If a gap exists, or a current cause is not listed in `settles`, the question is not asked. The result says what must be corrected instead. Records that disagree are the exception: R-FIX-4 puts every disagreement to the provider, whatever `settles` lists (owner, 2026-12-29). How that exception meets a gap or another cause on the same evidence is open (R-FIX-4, point d).
+- `settles` is part of the evidence contract's identity, so an answer given under one rule cannot be used under another.
+
+**Needs a new policy.** The current policy, `explicit-assertion-v0`, forbids giving any source precedence (evidence contract section 4 and its list of unsupported features). R-FIX-1 and R-FIX-4 therefore define `explicit-assertion` version `1`. Every `evidence` statement names its policy. Steps 1–5 use version `0`, which rejects `settles`; step 6 adds version `1`, converts the active programs and removes version `0`. This follows Stage A lines 225 and 485, which allow provider precedence only through the query's own contract.
+

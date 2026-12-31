@@ -1,0 +1,303 @@
+ppl 2
+library "gap.uti-161-210" version '0'
+nonclinical
+rationale 'EXPERIMENTAL, NONCLINICAL'
+
+codesystem "gap-cs": 'gap-cs'
+
+valueset "vs/pregnant": 'vs/pregnant' version '0'
+valueset "vs/infection": 'vs/infection' version '0'
+valueset "vs/t1": 'vs/t1' version '0'
+valueset "vs/t2": 'vs/t2' version '0'
+valueset "vs/t3early": 'vs/t3early' version '0'
+valueset "vs/term": 'vs/term' version '0'
+valueset "vs/g6pd": 'vs/g6pd' version '0'
+valueset "vs/noalt": 'vs/noalt' version '0'
+valueset "vs/fosfo": 'vs/fosfo' version '0'
+
+expansion "vs/pregnant" covers "gap-cs" codes { 'pregnant' from "gap-cs" }
+expansion "vs/infection" covers "gap-cs" codes { 'infection' from "gap-cs" }
+expansion "vs/t1" covers "gap-cs" codes { 't1' from "gap-cs" }
+expansion "vs/t2" covers "gap-cs" codes { 't2' from "gap-cs" }
+expansion "vs/t3early" covers "gap-cs" codes { 't3early' from "gap-cs" }
+expansion "vs/term" covers "gap-cs" codes { 'term' from "gap-cs" }
+expansion "vs/g6pd" covers "gap-cs" codes { 'g6pd' from "gap-cs" }
+expansion "vs/noalt" covers "gap-cs" codes { 'noalt' from "gap-cs" }
+expansion "vs/fosfo" covers "gap-cs" codes { 'fosfo' from "gap-cs" }
+
+citation "src"
+  file 'UTI_Pregnancy_Care_Pathway.txt'
+  sha256 'f8b6ed55c0b5100bf2f69db9ce7264fa8b3ffc3375551d947fe9add7d4173188'
+  lines 161 to 210
+  quote line 161 'Treatment of Asymptomatic Bacteriuria and Acute Cystitis'
+  quote line 163 'First-Line Antibiotic Regimens (Outpatient)'
+  quote line 165 'Cephalexin (Preferred First-Line)'
+  quote line 166 '- Dose: 250-500 mg PO twice daily (BID)'
+  quote line 167 '- Duration: 5-7 days'
+  quote line 168 '- RxNorm: 309114 (Cephalexin 500mg capsule), 309112 (Cephalexin 250mg capsule)'
+  quote line 169 '- Notes: Safe throughout pregnancy; ACOG first-line empiric choice'
+  quote line 171 'Nitrofurantoin'
+  quote line 172 '- Dose: 50-100 mg PO 2-4 times daily (BID-QID)'
+  quote line 173 '- Duration: 5-7 days'
+  quote line 174 '- RxNorm: 1648755 (Nitrofurantoin macrocrystals 100mg capsule), 7454 (Nitrofurantoin ingredient)'
+  quote line 175 '- CRITICAL CONTRAINDICATIONS:'
+  quote line 176 '  * Avoid at term (38-42 weeks gestation) - risk of neonatal hemolytic anemia'
+  quote line 177 '  * Avoid with G6PD deficiency'
+  quote line 178 '  * Acceptable in first/second trimester only if no alternatives'
+  quote line 180 'Fosfomycin'
+  quote line 181 '- Dose: 3 grams PO once (single dose)'
+  quote line 182 '- RxNorm: 808917 (Fosfomycin 3g powder sachet)'
+  quote line 183 '- Notes: High compliance; use if culture shows sensitivity; convenient single-dose therapy'
+  quote line 185 'Amoxicillin-Clavulanate'
+  quote line 186 '- Dose: 500/125 mg PO twice daily (BID) OR 875/125 mg PO BID'
+  quote line 187 '- Duration: 5-7 days'
+  quote line 188 '- RxNorm: 617296 (Amoxicillin-clavulanate 500/125mg), 562508 (Amoxicillin-clavulanate 875/125mg)'
+  quote line 189 '- Notes: Broader spectrum option'
+  quote line 191 'Trimester-Specific Antibiotic Selection'
+  quote line 193 'First Trimester Considerations:'
+  quote line 194 '- Preferred: Cephalexin or Amoxicillin-clavulanate'
+  quote line 195 '- Nitrofurantoin and Trimethoprim-sulfamethoxazole: Use ONLY if no appropriate alternatives exist (per ACOG)'
+  quote line 196 '- Avoid TMP-SMX in first trimester when possible (theoretical neural tube defect risk)'
+  quote line 198 'Second Trimester:'
+  quote line 199 '- All standard agents acceptable'
+  quote line 200 '- Continue to prefer cephalexin as first-line'
+  quote line 202 'Third Trimester:'
+  quote line 203 '- Cephalexin: Safe throughout'
+  quote line 204 '- Amoxicillin-clavulanate: Safe throughout'
+  quote line 205 '- AVOID at term (38-42 weeks):'
+  quote line 206 '  * Nitrofurantoin (neonatal hemolytic anemia risk)'
+  quote line 207 '  * Trimethoprim-sulfamethoxazole (kernicterus risk from bilirubin displacement)'
+  quote line 209 'Important Treatment Principles:'
+  quote line 210 '- Three-day regimens NOT recommended in pregnancy - use 5-7 day courses'
+
+applicability "applicability": "p.pregnant" and "p.infection"
+
+evidence "q.pregnant"
+  policy 'explicit-assertion' version '0'
+  records 'demo-model/DemoAssessment' version '0.1'
+  sources 's1', 's2'
+  concept in "vs/pregnant"
+  corrections 'demo-policy/same-source-amend' version '1'
+  admit episode same, encounter any, kind 'ClinicianDocumented'
+  established when assertion = 'Affirmed'
+  refuted when assertion = 'Denied'
+  ask clinician 'Is the patient currently pregnant?'
+    answers 'Affirmed', 'Denied'
+  cites "src"
+define "p.pregnant": "q.pregnant".value
+
+evidence "q.infection"
+  policy 'explicit-assertion' version '0'
+  records 'demo-model/DemoAssessment' version '0.1'
+  sources 's1', 's2'
+  concept in "vs/infection"
+  corrections 'demo-policy/same-source-amend' version '1'
+  admit episode same, encounter same, kind 'ClinicianDocumented'
+  established when assertion = 'Affirmed'
+  refuted when assertion = 'Denied'
+  ask clinician 'Does the patient have asymptomatic bacteriuria or acute cystitis?'
+    answers 'Affirmed', 'Denied'
+  cites "src"
+define "p.infection": "q.infection".value
+
+evidence "q.t1"
+  policy 'explicit-assertion' version '0'
+  records 'demo-model/DemoAssessment' version '0.1'
+  sources 's1', 's2'
+  concept in "vs/t1"
+  corrections 'demo-policy/same-source-amend' version '1'
+  admit episode same, encounter same, kind 'ClinicianDocumented'
+  established when assertion = 'Affirmed'
+  refuted when assertion = 'Denied'
+  ask clinician 'Is the patient in the first trimester (<14 weeks)?'
+    answers 'Affirmed', 'Denied'
+  cites "src"
+define "p.t1": "q.t1".value
+
+evidence "q.t2"
+  policy 'explicit-assertion' version '0'
+  records 'demo-model/DemoAssessment' version '0.1'
+  sources 's1', 's2'
+  concept in "vs/t2"
+  corrections 'demo-policy/same-source-amend' version '1'
+  admit episode same, encounter same, kind 'ClinicianDocumented'
+  established when assertion = 'Affirmed'
+  refuted when assertion = 'Denied'
+  ask clinician 'Is the patient in the second trimester (14 to <28 weeks)?'
+    answers 'Affirmed', 'Denied'
+  cites "src"
+define "p.t2": "q.t2".value
+
+evidence "q.t3early"
+  policy 'explicit-assertion' version '0'
+  records 'demo-model/DemoAssessment' version '0.1'
+  sources 's1', 's2'
+  concept in "vs/t3early"
+  corrections 'demo-policy/same-source-amend' version '1'
+  admit episode same, encounter same, kind 'ClinicianDocumented'
+  established when assertion = 'Affirmed'
+  refuted when assertion = 'Denied'
+  ask clinician 'Is the patient at 28 to <38 weeks?'
+    answers 'Affirmed', 'Denied'
+  cites "src"
+define "p.t3early": "q.t3early".value
+
+evidence "q.term"
+  policy 'explicit-assertion' version '0'
+  records 'demo-model/DemoAssessment' version '0.1'
+  sources 's1', 's2'
+  concept in "vs/term"
+  corrections 'demo-policy/same-source-amend' version '1'
+  admit episode same, encounter same, kind 'ClinicianDocumented'
+  established when assertion = 'Affirmed'
+  refuted when assertion = 'Denied'
+  ask clinician 'Is the patient at term (38-42 weeks)?'
+    answers 'Affirmed', 'Denied'
+  cites "src"
+define "p.term": "q.term".value
+
+evidence "q.g6pd"
+  policy 'explicit-assertion' version '0'
+  records 'demo-model/DemoAssessment' version '0.1'
+  sources 's1', 's2'
+  concept in "vs/g6pd"
+  corrections 'demo-policy/same-source-amend' version '1'
+  admit episode same, encounter any, kind 'ClinicianDocumented'
+  established when assertion = 'Affirmed'
+  refuted when assertion = 'Denied'
+  ask clinician 'Does the patient have G6PD deficiency?'
+    answers 'Affirmed', 'Denied'
+  cites "src"
+define "p.g6pd": "q.g6pd".value
+
+evidence "q.not-g6pd"
+  policy 'explicit-assertion' version '0'
+  records 'demo-model/DemoAssessment' version '0.1'
+  sources 's1', 's2'
+  concept in "vs/g6pd"
+  corrections 'demo-policy/same-source-amend' version '1'
+  admit episode same, encounter any, kind 'ClinicianDocumented'
+  established when assertion = 'Denied'
+  refuted when assertion = 'Affirmed'
+  ask clinician 'Does the patient have G6PD deficiency?'
+    answers 'Affirmed', 'Denied'
+  cites "src"
+define "p.not-g6pd": "q.not-g6pd".value
+
+evidence "q.noalt"
+  policy 'explicit-assertion' version '0'
+  records 'demo-model/DemoAssessment' version '0.1'
+  sources 's1', 's2'
+  concept in "vs/noalt"
+  corrections 'demo-policy/same-source-amend' version '1'
+  admit episode same, encounter same, kind 'ClinicianDocumented'
+  established when assertion = 'Affirmed'
+  refuted when assertion = 'Denied'
+  ask clinician 'Is there NO appropriate alternative antibiotic?'
+    answers 'Affirmed', 'Denied'
+  cites "src"
+define "p.noalt": "q.noalt".value
+
+evidence "q.not-noalt"
+  policy 'explicit-assertion' version '0'
+  records 'demo-model/DemoAssessment' version '0.1'
+  sources 's1', 's2'
+  concept in "vs/noalt"
+  corrections 'demo-policy/same-source-amend' version '1'
+  admit episode same, encounter same, kind 'ClinicianDocumented'
+  established when assertion = 'Denied'
+  refuted when assertion = 'Affirmed'
+  ask clinician 'Is there NO appropriate alternative antibiotic?'
+    answers 'Affirmed', 'Denied'
+  cites "src"
+define "p.not-noalt": "q.not-noalt".value
+
+evidence "q.fosfo"
+  policy 'explicit-assertion' version '0'
+  records 'demo-model/DemoAssessment' version '0.1'
+  sources 's1', 's2'
+  concept in "vs/fosfo"
+  corrections 'demo-policy/same-source-amend' version '1'
+  admit episode same, encounter same, kind 'ClinicianDocumented'
+  established when assertion = 'Affirmed'
+  refuted when assertion = 'Denied'
+  ask clinician 'Does the urine culture show fosfomycin sensitivity?'
+    answers 'Affirmed', 'Denied'
+  cites "src"
+define "p.fosfo": "q.fosfo".value
+
+finding "f.ceph": "applicability"
+  label 'Cephalexin (preferred first-line) 250-500 mg PO twice daily, 5-7 days'
+  cites "src"
+
+finding "f.amox": "applicability"
+  label 'Amoxicillin-clavulanate 500/125 mg or 875/125 mg PO twice daily, 5-7 days'
+  cites "src"
+
+finding "f.fosfo": "applicability" and "p.fosfo"
+  label 'Fosfomycin 3 g PO once'
+  cites "src"
+
+finding "f.nitro-t1": "applicability" and "p.t1" and "p.noalt" and "p.not-g6pd"
+  label 'Nitrofurantoin 50-100 mg PO 2-4 times daily, 5-7 days (first trimester, no appropriate alternative)'
+  cites "src"
+
+finding "f.nitro-t2": "applicability" and "p.t2" and "p.noalt" and "p.not-g6pd"
+  label 'Nitrofurantoin 50-100 mg PO 2-4 times daily, 5-7 days (second trimester, no appropriate alternative)'
+  cites "src"
+
+undecided "H-NITRO-T2": Evidence
+  explains 'Line 178 says only if no alternatives; line 200 says all standard agents are acceptable.'
+evidence "q.H-NITRO-T2": undecided "H-NITRO-T2"
+  cites "src"
+define "p.H-NITRO-T2": "q.H-NITRO-T2".value
+
+finding "f.nitro-t2-alt": "applicability" and "p.t2" and "p.not-noalt" and "p.not-g6pd" and "p.H-NITRO-T2"
+  label 'Nitrofurantoin 50-100 mg PO 2-4 times daily, 5-7 days (second trimester, alternatives exist)'
+  cites "src"
+
+undecided "H-NITRO-T3": Evidence
+  explains 'The source gives no rule for 28-37 weeks.'
+evidence "q.H-NITRO-T3": undecided "H-NITRO-T3"
+  cites "src"
+define "p.H-NITRO-T3": "q.H-NITRO-T3".value
+
+finding "f.nitro-t3": "applicability" and "p.t3early" and "p.not-g6pd" and "p.H-NITRO-T3"
+  label 'Nitrofurantoin 50-100 mg PO 2-4 times daily, 5-7 days (28 to <38 weeks)'
+  cites "src"
+
+finding "f.avoid-nitro-term": "applicability" and "p.term"
+  label 'AVOID nitrofurantoin at term (38-42 weeks): neonatal hemolytic anemia'
+  cites "src"
+
+finding "f.avoid-nitro-g6pd": "applicability" and "p.g6pd"
+  label 'AVOID nitrofurantoin with G6PD deficiency'
+  cites "src"
+
+finding "f.tmp-t1": "applicability" and "p.t1" and "p.noalt"
+  label 'Trimethoprim-sulfamethoxazole (first trimester, no appropriate alternative; source gives no dose)'
+  cites "src"
+
+undecided "H-TMP-T2": Evidence
+  explains 'Line 200 says all standard agents are acceptable; this drug is not in the regimen list.'
+evidence "q.H-TMP-T2": undecided "H-TMP-T2"
+  cites "src"
+define "p.H-TMP-T2": "q.H-TMP-T2".value
+
+finding "f.tmp-t2": "applicability" and "p.t2" and "p.H-TMP-T2"
+  label 'Trimethoprim-sulfamethoxazole (second trimester)'
+  cites "src"
+
+undecided "H-TMP-T3": Evidence
+  explains 'The source gives no rule for 28-37 weeks.'
+evidence "q.H-TMP-T3": undecided "H-TMP-T3"
+  cites "src"
+define "p.H-TMP-T3": "q.H-TMP-T3".value
+
+finding "f.tmp-t3": "applicability" and "p.t3early" and "p.H-TMP-T3"
+  label 'Trimethoprim-sulfamethoxazole (28 to <38 weeks)'
+  cites "src"
+
+finding "f.avoid-tmp-term": "applicability" and "p.term"
+  label 'AVOID trimethoprim-sulfamethoxazole at term (38-42 weeks): kernicterus'
+  cites "src"

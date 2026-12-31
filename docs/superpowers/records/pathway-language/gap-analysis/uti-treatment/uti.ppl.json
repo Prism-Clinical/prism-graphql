@@ -1,0 +1,1738 @@
+{
+ "ppl": {
+  "languageVersion": "ppl-1",
+  "capabilityProfileVersion": "ppl-core-v0",
+  "sourceStatus": "EXPERIMENTAL, NONCLINICAL"
+ },
+ "package": {
+  "id": "gap.uti-161-210",
+  "state": "Draft",
+  "nonclinical": true
+ },
+ "references": [
+  {
+   "id": "src",
+   "kind": "EvidenceReference",
+   "file": "UTI_Pregnancy_Care_Pathway.txt",
+   "sha256": "f8b6ed55c0b5100bf2f69db9ce7264fa8b3ffc3375551d947fe9add7d4173188",
+   "lines": [
+    161,
+    210
+   ],
+   "quote": {
+    "161": "Treatment of Asymptomatic Bacteriuria and Acute Cystitis",
+    "163": "First-Line Antibiotic Regimens (Outpatient)",
+    "165": "Cephalexin (Preferred First-Line)",
+    "166": "- Dose: 250-500 mg PO twice daily (BID)",
+    "167": "- Duration: 5-7 days",
+    "168": "- RxNorm: 309114 (Cephalexin 500mg capsule), 309112 (Cephalexin 250mg capsule)",
+    "169": "- Notes: Safe throughout pregnancy; ACOG first-line empiric choice",
+    "171": "Nitrofurantoin",
+    "172": "- Dose: 50-100 mg PO 2-4 times daily (BID-QID)",
+    "173": "- Duration: 5-7 days",
+    "174": "- RxNorm: 1648755 (Nitrofurantoin macrocrystals 100mg capsule), 7454 (Nitrofurantoin ingredient)",
+    "175": "- CRITICAL CONTRAINDICATIONS:",
+    "176": "  * Avoid at term (38-42 weeks gestation) - risk of neonatal hemolytic anemia",
+    "177": "  * Avoid with G6PD deficiency",
+    "178": "  * Acceptable in first/second trimester only if no alternatives",
+    "180": "Fosfomycin",
+    "181": "- Dose: 3 grams PO once (single dose)",
+    "182": "- RxNorm: 808917 (Fosfomycin 3g powder sachet)",
+    "183": "- Notes: High compliance; use if culture shows sensitivity; convenient single-dose therapy",
+    "185": "Amoxicillin-Clavulanate",
+    "186": "- Dose: 500/125 mg PO twice daily (BID) OR 875/125 mg PO BID",
+    "187": "- Duration: 5-7 days",
+    "188": "- RxNorm: 617296 (Amoxicillin-clavulanate 500/125mg), 562508 (Amoxicillin-clavulanate 875/125mg)",
+    "189": "- Notes: Broader spectrum option",
+    "191": "Trimester-Specific Antibiotic Selection",
+    "193": "First Trimester Considerations:",
+    "194": "- Preferred: Cephalexin or Amoxicillin-clavulanate",
+    "195": "- Nitrofurantoin and Trimethoprim-sulfamethoxazole: Use ONLY if no appropriate alternatives exist (per ACOG)",
+    "196": "- Avoid TMP-SMX in first trimester when possible (theoretical neural tube defect risk)",
+    "198": "Second Trimester:",
+    "199": "- All standard agents acceptable",
+    "200": "- Continue to prefer cephalexin as first-line",
+    "202": "Third Trimester:",
+    "203": "- Cephalexin: Safe throughout",
+    "204": "- Amoxicillin-clavulanate: Safe throughout",
+    "205": "- AVOID at term (38-42 weeks):",
+    "206": "  * Nitrofurantoin (neonatal hemolytic anemia risk)",
+    "207": "  * Trimethoprim-sulfamethoxazole (kernicterus risk from bilirubin displacement)",
+    "209": "Important Treatment Principles:",
+    "210": "- Three-day regimens NOT recommended in pregnancy - use 5-7 day courses"
+   }
+  }
+ ],
+ "valueSets": {
+  "vs/pregnant@0": {
+   "expansion": [
+    {
+     "system": "gap-cs",
+     "code": "pregnant"
+    }
+   ],
+   "coveredSystems": [
+    "gap-cs"
+   ]
+  },
+  "vs/infection@0": {
+   "expansion": [
+    {
+     "system": "gap-cs",
+     "code": "infection"
+    }
+   ],
+   "coveredSystems": [
+    "gap-cs"
+   ]
+  },
+  "vs/t1@0": {
+   "expansion": [
+    {
+     "system": "gap-cs",
+     "code": "t1"
+    }
+   ],
+   "coveredSystems": [
+    "gap-cs"
+   ]
+  },
+  "vs/t2@0": {
+   "expansion": [
+    {
+     "system": "gap-cs",
+     "code": "t2"
+    }
+   ],
+   "coveredSystems": [
+    "gap-cs"
+   ]
+  },
+  "vs/t3early@0": {
+   "expansion": [
+    {
+     "system": "gap-cs",
+     "code": "t3early"
+    }
+   ],
+   "coveredSystems": [
+    "gap-cs"
+   ]
+  },
+  "vs/term@0": {
+   "expansion": [
+    {
+     "system": "gap-cs",
+     "code": "term"
+    }
+   ],
+   "coveredSystems": [
+    "gap-cs"
+   ]
+  },
+  "vs/g6pd@0": {
+   "expansion": [
+    {
+     "system": "gap-cs",
+     "code": "g6pd"
+    }
+   ],
+   "coveredSystems": [
+    "gap-cs"
+   ]
+  },
+  "vs/noalt@0": {
+   "expansion": [
+    {
+     "system": "gap-cs",
+     "code": "noalt"
+    }
+   ],
+   "coveredSystems": [
+    "gap-cs"
+   ]
+  },
+  "vs/fosfo@0": {
+   "expansion": [
+    {
+     "system": "gap-cs",
+     "code": "fosfo"
+    }
+   ],
+   "coveredSystems": [
+    "gap-cs"
+   ]
+  }
+ },
+ "applicability": {
+  "id": "applicability",
+  "kind": "Predicate",
+  "expr": {
+   "all": [
+    {
+     "ref": "p.pregnant"
+    },
+    {
+     "ref": "p.infection"
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "id": "q.pregnant",
+   "kind": "EvidenceQuery",
+   "subject": "patient",
+   "output": "Evidence<Boolean>",
+   "contract": {
+    "retrieve": {
+     "type": "demo-model/DemoAssessment@0.1",
+     "sources": [
+      "s1",
+      "s2"
+     ],
+     "valueSet": "vs/pregnant@0"
+    },
+    "corrections": {
+     "authority": "demo-policy/same-source-amend@1"
+    },
+    "admissible": {
+     "episode": {
+      "eq": [
+       {
+        "field": [
+         "c",
+         "episode"
+        ]
+       },
+       {
+        "ref": "ctx.episode"
+       }
+      ]
+     },
+     "encounter": {
+      "anyInEpisode": true
+     },
+     "assertionKind": {
+      "in": [
+       "ClinicianDocumented"
+      ]
+     }
+    },
+    "policy": "explicit-assertion-v0",
+    "establishes": {
+     "eq": [
+      {
+       "field": [
+        "c",
+        "assertion"
+       ]
+      },
+      {
+       "enum": "AssertionValue.Affirmed"
+      }
+     ]
+    },
+    "refutes": {
+     "eq": [
+      {
+       "field": [
+        "c",
+        "assertion"
+       ]
+      },
+      {
+       "enum": "AssertionValue.Denied"
+      }
+     ]
+    },
+    "obligations": [
+     {
+      "disjoint": [
+       "establishes",
+       "refutes"
+      ]
+     }
+    ]
+   },
+   "assessment": {
+    "prompt": "Is the patient currently pregnant?",
+    "answerType": "ReportedAssertion",
+    "answers": {
+     "affirmed": {
+      "enum": "AssertionValue.Affirmed"
+     },
+     "denied": {
+      "enum": "AssertionValue.Denied"
+     }
+    }
+   },
+   "cites": [
+    "src"
+   ]
+  },
+  {
+   "id": "p.pregnant",
+   "kind": "Predicate",
+   "expr": {
+    "evidenceValue": {
+     "ref": "q.pregnant"
+    }
+   }
+  },
+  {
+   "id": "q.infection",
+   "kind": "EvidenceQuery",
+   "subject": "patient",
+   "output": "Evidence<Boolean>",
+   "contract": {
+    "retrieve": {
+     "type": "demo-model/DemoAssessment@0.1",
+     "sources": [
+      "s1",
+      "s2"
+     ],
+     "valueSet": "vs/infection@0"
+    },
+    "corrections": {
+     "authority": "demo-policy/same-source-amend@1"
+    },
+    "admissible": {
+     "episode": {
+      "eq": [
+       {
+        "field": [
+         "c",
+         "episode"
+        ]
+       },
+       {
+        "ref": "ctx.episode"
+       }
+      ]
+     },
+     "encounter": {
+      "eq": [
+       {
+        "field": [
+         "c",
+         "encounter"
+        ]
+       },
+       {
+        "ref": "ctx.encounter"
+       }
+      ]
+     },
+     "assertionKind": {
+      "in": [
+       "ClinicianDocumented"
+      ]
+     }
+    },
+    "policy": "explicit-assertion-v0",
+    "establishes": {
+     "eq": [
+      {
+       "field": [
+        "c",
+        "assertion"
+       ]
+      },
+      {
+       "enum": "AssertionValue.Affirmed"
+      }
+     ]
+    },
+    "refutes": {
+     "eq": [
+      {
+       "field": [
+        "c",
+        "assertion"
+       ]
+      },
+      {
+       "enum": "AssertionValue.Denied"
+      }
+     ]
+    },
+    "obligations": [
+     {
+      "disjoint": [
+       "establishes",
+       "refutes"
+      ]
+     }
+    ]
+   },
+   "assessment": {
+    "prompt": "Does the patient have asymptomatic bacteriuria or acute cystitis?",
+    "answerType": "ReportedAssertion",
+    "answers": {
+     "affirmed": {
+      "enum": "AssertionValue.Affirmed"
+     },
+     "denied": {
+      "enum": "AssertionValue.Denied"
+     }
+    }
+   },
+   "cites": [
+    "src"
+   ]
+  },
+  {
+   "id": "p.infection",
+   "kind": "Predicate",
+   "expr": {
+    "evidenceValue": {
+     "ref": "q.infection"
+    }
+   }
+  },
+  {
+   "id": "q.t1",
+   "kind": "EvidenceQuery",
+   "subject": "patient",
+   "output": "Evidence<Boolean>",
+   "contract": {
+    "retrieve": {
+     "type": "demo-model/DemoAssessment@0.1",
+     "sources": [
+      "s1",
+      "s2"
+     ],
+     "valueSet": "vs/t1@0"
+    },
+    "corrections": {
+     "authority": "demo-policy/same-source-amend@1"
+    },
+    "admissible": {
+     "episode": {
+      "eq": [
+       {
+        "field": [
+         "c",
+         "episode"
+        ]
+       },
+       {
+        "ref": "ctx.episode"
+       }
+      ]
+     },
+     "encounter": {
+      "eq": [
+       {
+        "field": [
+         "c",
+         "encounter"
+        ]
+       },
+       {
+        "ref": "ctx.encounter"
+       }
+      ]
+     },
+     "assertionKind": {
+      "in": [
+       "ClinicianDocumented"
+      ]
+     }
+    },
+    "policy": "explicit-assertion-v0",
+    "establishes": {
+     "eq": [
+      {
+       "field": [
+        "c",
+        "assertion"
+       ]
+      },
+      {
+       "enum": "AssertionValue.Affirmed"
+      }
+     ]
+    },
+    "refutes": {
+     "eq": [
+      {
+       "field": [
+        "c",
+        "assertion"
+       ]
+      },
+      {
+       "enum": "AssertionValue.Denied"
+      }
+     ]
+    },
+    "obligations": [
+     {
+      "disjoint": [
+       "establishes",
+       "refutes"
+      ]
+     }
+    ]
+   },
+   "assessment": {
+    "prompt": "Is the patient in the first trimester (<14 weeks)?",
+    "answerType": "ReportedAssertion",
+    "answers": {
+     "affirmed": {
+      "enum": "AssertionValue.Affirmed"
+     },
+     "denied": {
+      "enum": "AssertionValue.Denied"
+     }
+    }
+   },
+   "cites": [
+    "src"
+   ]
+  },
+  {
+   "id": "p.t1",
+   "kind": "Predicate",
+   "expr": {
+    "evidenceValue": {
+     "ref": "q.t1"
+    }
+   }
+  },
+  {
+   "id": "q.t2",
+   "kind": "EvidenceQuery",
+   "subject": "patient",
+   "output": "Evidence<Boolean>",
+   "contract": {
+    "retrieve": {
+     "type": "demo-model/DemoAssessment@0.1",
+     "sources": [
+      "s1",
+      "s2"
+     ],
+     "valueSet": "vs/t2@0"
+    },
+    "corrections": {
+     "authority": "demo-policy/same-source-amend@1"
+    },
+    "admissible": {
+     "episode": {
+      "eq": [
+       {
+        "field": [
+         "c",
+         "episode"
+        ]
+       },
+       {
+        "ref": "ctx.episode"
+       }
+      ]
+     },
+     "encounter": {
+      "eq": [
+       {
+        "field": [
+         "c",
+         "encounter"
+        ]
+       },
+       {
+        "ref": "ctx.encounter"
+       }
+      ]
+     },
+     "assertionKind": {
+      "in": [
+       "ClinicianDocumented"
+      ]
+     }
+    },
+    "policy": "explicit-assertion-v0",
+    "establishes": {
+     "eq": [
+      {
+       "field": [
+        "c",
+        "assertion"
+       ]
+      },
+      {
+       "enum": "AssertionValue.Affirmed"
+      }
+     ]
+    },
+    "refutes": {
+     "eq": [
+      {
+       "field": [
+        "c",
+        "assertion"
+       ]
+      },
+      {
+       "enum": "AssertionValue.Denied"
+      }
+     ]
+    },
+    "obligations": [
+     {
+      "disjoint": [
+       "establishes",
+       "refutes"
+      ]
+     }
+    ]
+   },
+   "assessment": {
+    "prompt": "Is the patient in the second trimester (14 to <28 weeks)?",
+    "answerType": "ReportedAssertion",
+    "answers": {
+     "affirmed": {
+      "enum": "AssertionValue.Affirmed"
+     },
+     "denied": {
+      "enum": "AssertionValue.Denied"
+     }
+    }
+   },
+   "cites": [
+    "src"
+   ]
+  },
+  {
+   "id": "p.t2",
+   "kind": "Predicate",
+   "expr": {
+    "evidenceValue": {
+     "ref": "q.t2"
+    }
+   }
+  },
+  {
+   "id": "q.t3early",
+   "kind": "EvidenceQuery",
+   "subject": "patient",
+   "output": "Evidence<Boolean>",
+   "contract": {
+    "retrieve": {
+     "type": "demo-model/DemoAssessment@0.1",
+     "sources": [
+      "s1",
+      "s2"
+     ],
+     "valueSet": "vs/t3early@0"
+    },
+    "corrections": {
+     "authority": "demo-policy/same-source-amend@1"
+    },
+    "admissible": {
+     "episode": {
+      "eq": [
+       {
+        "field": [
+         "c",
+         "episode"
+        ]
+       },
+       {
+        "ref": "ctx.episode"
+       }
+      ]
+     },
+     "encounter": {
+      "eq": [
+       {
+        "field": [
+         "c",
+         "encounter"
+        ]
+       },
+       {
+        "ref": "ctx.encounter"
+       }
+      ]
+     },
+     "assertionKind": {
+      "in": [
+       "ClinicianDocumented"
+      ]
+     }
+    },
+    "policy": "explicit-assertion-v0",
+    "establishes": {
+     "eq": [
+      {
+       "field": [
+        "c",
+        "assertion"
+       ]
+      },
+      {
+       "enum": "AssertionValue.Affirmed"
+      }
+     ]
+    },
+    "refutes": {
+     "eq": [
+      {
+       "field": [
+        "c",
+        "assertion"
+       ]
+      },
+      {
+       "enum": "AssertionValue.Denied"
+      }
+     ]
+    },
+    "obligations": [
+     {
+      "disjoint": [
+       "establishes",
+       "refutes"
+      ]
+     }
+    ]
+   },
+   "assessment": {
+    "prompt": "Is the patient at 28 to <38 weeks?",
+    "answerType": "ReportedAssertion",
+    "answers": {
+     "affirmed": {
+      "enum": "AssertionValue.Affirmed"
+     },
+     "denied": {
+      "enum": "AssertionValue.Denied"
+     }
+    }
+   },
+   "cites": [
+    "src"
+   ]
+  },
+  {
+   "id": "p.t3early",
+   "kind": "Predicate",
+   "expr": {
+    "evidenceValue": {
+     "ref": "q.t3early"
+    }
+   }
+  },
+  {
+   "id": "q.term",
+   "kind": "EvidenceQuery",
+   "subject": "patient",
+   "output": "Evidence<Boolean>",
+   "contract": {
+    "retrieve": {
+     "type": "demo-model/DemoAssessment@0.1",
+     "sources": [
+      "s1",
+      "s2"
+     ],
+     "valueSet": "vs/term@0"
+    },
+    "corrections": {
+     "authority": "demo-policy/same-source-amend@1"
+    },
+    "admissible": {
+     "episode": {
+      "eq": [
+       {
+        "field": [
+         "c",
+         "episode"
+        ]
+       },
+       {
+        "ref": "ctx.episode"
+       }
+      ]
+     },
+     "encounter": {
+      "eq": [
+       {
+        "field": [
+         "c",
+         "encounter"
+        ]
+       },
+       {
+        "ref": "ctx.encounter"
+       }
+      ]
+     },
+     "assertionKind": {
+      "in": [
+       "ClinicianDocumented"
+      ]
+     }
+    },
+    "policy": "explicit-assertion-v0",
+    "establishes": {
+     "eq": [
+      {
+       "field": [
+        "c",
+        "assertion"
+       ]
+      },
+      {
+       "enum": "AssertionValue.Affirmed"
+      }
+     ]
+    },
+    "refutes": {
+     "eq": [
+      {
+       "field": [
+        "c",
+        "assertion"
+       ]
+      },
+      {
+       "enum": "AssertionValue.Denied"
+      }
+     ]
+    },
+    "obligations": [
+     {
+      "disjoint": [
+       "establishes",
+       "refutes"
+      ]
+     }
+    ]
+   },
+   "assessment": {
+    "prompt": "Is the patient at term (38-42 weeks)?",
+    "answerType": "ReportedAssertion",
+    "answers": {
+     "affirmed": {
+      "enum": "AssertionValue.Affirmed"
+     },
+     "denied": {
+      "enum": "AssertionValue.Denied"
+     }
+    }
+   },
+   "cites": [
+    "src"
+   ]
+  },
+  {
+   "id": "p.term",
+   "kind": "Predicate",
+   "expr": {
+    "evidenceValue": {
+     "ref": "q.term"
+    }
+   }
+  },
+  {
+   "id": "q.g6pd",
+   "kind": "EvidenceQuery",
+   "subject": "patient",
+   "output": "Evidence<Boolean>",
+   "contract": {
+    "retrieve": {
+     "type": "demo-model/DemoAssessment@0.1",
+     "sources": [
+      "s1",
+      "s2"
+     ],
+     "valueSet": "vs/g6pd@0"
+    },
+    "corrections": {
+     "authority": "demo-policy/same-source-amend@1"
+    },
+    "admissible": {
+     "episode": {
+      "eq": [
+       {
+        "field": [
+         "c",
+         "episode"
+        ]
+       },
+       {
+        "ref": "ctx.episode"
+       }
+      ]
+     },
+     "encounter": {
+      "anyInEpisode": true
+     },
+     "assertionKind": {
+      "in": [
+       "ClinicianDocumented"
+      ]
+     }
+    },
+    "policy": "explicit-assertion-v0",
+    "establishes": {
+     "eq": [
+      {
+       "field": [
+        "c",
+        "assertion"
+       ]
+      },
+      {
+       "enum": "AssertionValue.Affirmed"
+      }
+     ]
+    },
+    "refutes": {
+     "eq": [
+      {
+       "field": [
+        "c",
+        "assertion"
+       ]
+      },
+      {
+       "enum": "AssertionValue.Denied"
+      }
+     ]
+    },
+    "obligations": [
+     {
+      "disjoint": [
+       "establishes",
+       "refutes"
+      ]
+     }
+    ]
+   },
+   "assessment": {
+    "prompt": "Does the patient have G6PD deficiency?",
+    "answerType": "ReportedAssertion",
+    "answers": {
+     "affirmed": {
+      "enum": "AssertionValue.Affirmed"
+     },
+     "denied": {
+      "enum": "AssertionValue.Denied"
+     }
+    }
+   },
+   "cites": [
+    "src"
+   ]
+  },
+  {
+   "id": "p.g6pd",
+   "kind": "Predicate",
+   "expr": {
+    "evidenceValue": {
+     "ref": "q.g6pd"
+    }
+   }
+  },
+  {
+   "id": "q.not-g6pd",
+   "kind": "EvidenceQuery",
+   "subject": "patient",
+   "output": "Evidence<Boolean>",
+   "contract": {
+    "retrieve": {
+     "type": "demo-model/DemoAssessment@0.1",
+     "sources": [
+      "s1",
+      "s2"
+     ],
+     "valueSet": "vs/g6pd@0"
+    },
+    "corrections": {
+     "authority": "demo-policy/same-source-amend@1"
+    },
+    "admissible": {
+     "episode": {
+      "eq": [
+       {
+        "field": [
+         "c",
+         "episode"
+        ]
+       },
+       {
+        "ref": "ctx.episode"
+       }
+      ]
+     },
+     "encounter": {
+      "anyInEpisode": true
+     },
+     "assertionKind": {
+      "in": [
+       "ClinicianDocumented"
+      ]
+     }
+    },
+    "policy": "explicit-assertion-v0",
+    "establishes": {
+     "eq": [
+      {
+       "field": [
+        "c",
+        "assertion"
+       ]
+      },
+      {
+       "enum": "AssertionValue.Denied"
+      }
+     ]
+    },
+    "refutes": {
+     "eq": [
+      {
+       "field": [
+        "c",
+        "assertion"
+       ]
+      },
+      {
+       "enum": "AssertionValue.Affirmed"
+      }
+     ]
+    },
+    "obligations": [
+     {
+      "disjoint": [
+       "establishes",
+       "refutes"
+      ]
+     }
+    ]
+   },
+   "assessment": {
+    "prompt": "Does the patient have G6PD deficiency?",
+    "answerType": "ReportedAssertion",
+    "answers": {
+     "affirmed": {
+      "enum": "AssertionValue.Affirmed"
+     },
+     "denied": {
+      "enum": "AssertionValue.Denied"
+     }
+    }
+   },
+   "cites": [
+    "src"
+   ]
+  },
+  {
+   "id": "p.not-g6pd",
+   "kind": "Predicate",
+   "expr": {
+    "evidenceValue": {
+     "ref": "q.not-g6pd"
+    }
+   }
+  },
+  {
+   "id": "q.noalt",
+   "kind": "EvidenceQuery",
+   "subject": "patient",
+   "output": "Evidence<Boolean>",
+   "contract": {
+    "retrieve": {
+     "type": "demo-model/DemoAssessment@0.1",
+     "sources": [
+      "s1",
+      "s2"
+     ],
+     "valueSet": "vs/noalt@0"
+    },
+    "corrections": {
+     "authority": "demo-policy/same-source-amend@1"
+    },
+    "admissible": {
+     "episode": {
+      "eq": [
+       {
+        "field": [
+         "c",
+         "episode"
+        ]
+       },
+       {
+        "ref": "ctx.episode"
+       }
+      ]
+     },
+     "encounter": {
+      "eq": [
+       {
+        "field": [
+         "c",
+         "encounter"
+        ]
+       },
+       {
+        "ref": "ctx.encounter"
+       }
+      ]
+     },
+     "assertionKind": {
+      "in": [
+       "ClinicianDocumented"
+      ]
+     }
+    },
+    "policy": "explicit-assertion-v0",
+    "establishes": {
+     "eq": [
+      {
+       "field": [
+        "c",
+        "assertion"
+       ]
+      },
+      {
+       "enum": "AssertionValue.Affirmed"
+      }
+     ]
+    },
+    "refutes": {
+     "eq": [
+      {
+       "field": [
+        "c",
+        "assertion"
+       ]
+      },
+      {
+       "enum": "AssertionValue.Denied"
+      }
+     ]
+    },
+    "obligations": [
+     {
+      "disjoint": [
+       "establishes",
+       "refutes"
+      ]
+     }
+    ]
+   },
+   "assessment": {
+    "prompt": "Is there NO appropriate alternative antibiotic?",
+    "answerType": "ReportedAssertion",
+    "answers": {
+     "affirmed": {
+      "enum": "AssertionValue.Affirmed"
+     },
+     "denied": {
+      "enum": "AssertionValue.Denied"
+     }
+    }
+   },
+   "cites": [
+    "src"
+   ]
+  },
+  {
+   "id": "p.noalt",
+   "kind": "Predicate",
+   "expr": {
+    "evidenceValue": {
+     "ref": "q.noalt"
+    }
+   }
+  },
+  {
+   "id": "q.not-noalt",
+   "kind": "EvidenceQuery",
+   "subject": "patient",
+   "output": "Evidence<Boolean>",
+   "contract": {
+    "retrieve": {
+     "type": "demo-model/DemoAssessment@0.1",
+     "sources": [
+      "s1",
+      "s2"
+     ],
+     "valueSet": "vs/noalt@0"
+    },
+    "corrections": {
+     "authority": "demo-policy/same-source-amend@1"
+    },
+    "admissible": {
+     "episode": {
+      "eq": [
+       {
+        "field": [
+         "c",
+         "episode"
+        ]
+       },
+       {
+        "ref": "ctx.episode"
+       }
+      ]
+     },
+     "encounter": {
+      "eq": [
+       {
+        "field": [
+         "c",
+         "encounter"
+        ]
+       },
+       {
+        "ref": "ctx.encounter"
+       }
+      ]
+     },
+     "assertionKind": {
+      "in": [
+       "ClinicianDocumented"
+      ]
+     }
+    },
+    "policy": "explicit-assertion-v0",
+    "establishes": {
+     "eq": [
+      {
+       "field": [
+        "c",
+        "assertion"
+       ]
+      },
+      {
+       "enum": "AssertionValue.Denied"
+      }
+     ]
+    },
+    "refutes": {
+     "eq": [
+      {
+       "field": [
+        "c",
+        "assertion"
+       ]
+      },
+      {
+       "enum": "AssertionValue.Affirmed"
+      }
+     ]
+    },
+    "obligations": [
+     {
+      "disjoint": [
+       "establishes",
+       "refutes"
+      ]
+     }
+    ]
+   },
+   "assessment": {
+    "prompt": "Is there NO appropriate alternative antibiotic?",
+    "answerType": "ReportedAssertion",
+    "answers": {
+     "affirmed": {
+      "enum": "AssertionValue.Affirmed"
+     },
+     "denied": {
+      "enum": "AssertionValue.Denied"
+     }
+    }
+   },
+   "cites": [
+    "src"
+   ]
+  },
+  {
+   "id": "p.not-noalt",
+   "kind": "Predicate",
+   "expr": {
+    "evidenceValue": {
+     "ref": "q.not-noalt"
+    }
+   }
+  },
+  {
+   "id": "q.fosfo",
+   "kind": "EvidenceQuery",
+   "subject": "patient",
+   "output": "Evidence<Boolean>",
+   "contract": {
+    "retrieve": {
+     "type": "demo-model/DemoAssessment@0.1",
+     "sources": [
+      "s1",
+      "s2"
+     ],
+     "valueSet": "vs/fosfo@0"
+    },
+    "corrections": {
+     "authority": "demo-policy/same-source-amend@1"
+    },
+    "admissible": {
+     "episode": {
+      "eq": [
+       {
+        "field": [
+         "c",
+         "episode"
+        ]
+       },
+       {
+        "ref": "ctx.episode"
+       }
+      ]
+     },
+     "encounter": {
+      "eq": [
+       {
+        "field": [
+         "c",
+         "encounter"
+        ]
+       },
+       {
+        "ref": "ctx.encounter"
+       }
+      ]
+     },
+     "assertionKind": {
+      "in": [
+       "ClinicianDocumented"
+      ]
+     }
+    },
+    "policy": "explicit-assertion-v0",
+    "establishes": {
+     "eq": [
+      {
+       "field": [
+        "c",
+        "assertion"
+       ]
+      },
+      {
+       "enum": "AssertionValue.Affirmed"
+      }
+     ]
+    },
+    "refutes": {
+     "eq": [
+      {
+       "field": [
+        "c",
+        "assertion"
+       ]
+      },
+      {
+       "enum": "AssertionValue.Denied"
+      }
+     ]
+    },
+    "obligations": [
+     {
+      "disjoint": [
+       "establishes",
+       "refutes"
+      ]
+     }
+    ]
+   },
+   "assessment": {
+    "prompt": "Does the urine culture show fosfomycin sensitivity?",
+    "answerType": "ReportedAssertion",
+    "answers": {
+     "affirmed": {
+      "enum": "AssertionValue.Affirmed"
+     },
+     "denied": {
+      "enum": "AssertionValue.Denied"
+     }
+    }
+   },
+   "cites": [
+    "src"
+   ]
+  },
+  {
+   "id": "p.fosfo",
+   "kind": "Predicate",
+   "expr": {
+    "evidenceValue": {
+     "ref": "q.fosfo"
+    }
+   }
+  },
+  {
+   "id": "f.ceph",
+   "kind": "Finding",
+   "status": {
+    "all": [
+     {
+      "ref": "applicability"
+     }
+    ]
+   },
+   "label": "Cephalexin (preferred first-line) 250-500 mg PO twice daily, 5-7 days",
+   "cites": [
+    "src"
+   ]
+  },
+  {
+   "id": "f.amox",
+   "kind": "Finding",
+   "status": {
+    "all": [
+     {
+      "ref": "applicability"
+     }
+    ]
+   },
+   "label": "Amoxicillin-clavulanate 500/125 mg or 875/125 mg PO twice daily, 5-7 days",
+   "cites": [
+    "src"
+   ]
+  },
+  {
+   "id": "f.fosfo",
+   "kind": "Finding",
+   "status": {
+    "all": [
+     {
+      "ref": "applicability"
+     },
+     {
+      "ref": "p.fosfo"
+     }
+    ]
+   },
+   "label": "Fosfomycin 3 g PO once",
+   "cites": [
+    "src"
+   ]
+  },
+  {
+   "id": "f.nitro-t1",
+   "kind": "Finding",
+   "status": {
+    "all": [
+     {
+      "ref": "applicability"
+     },
+     {
+      "ref": "p.t1"
+     },
+     {
+      "ref": "p.noalt"
+     },
+     {
+      "ref": "p.not-g6pd"
+     }
+    ]
+   },
+   "label": "Nitrofurantoin 50-100 mg PO 2-4 times daily, 5-7 days (first trimester, no appropriate alternative)",
+   "cites": [
+    "src"
+   ]
+  },
+  {
+   "id": "f.nitro-t2",
+   "kind": "Finding",
+   "status": {
+    "all": [
+     {
+      "ref": "applicability"
+     },
+     {
+      "ref": "p.t2"
+     },
+     {
+      "ref": "p.noalt"
+     },
+     {
+      "ref": "p.not-g6pd"
+     }
+    ]
+   },
+   "label": "Nitrofurantoin 50-100 mg PO 2-4 times daily, 5-7 days (second trimester, no appropriate alternative)",
+   "cites": [
+    "src"
+   ]
+  },
+  {
+   "id": "q.H-NITRO-T2",
+   "kind": "EvidenceQuery",
+   "subject": "patient",
+   "output": "Evidence<Boolean>",
+   "contract": {
+    "hole": {
+     "id": "H-NITRO-T2",
+     "type": "EvidenceSelectionContract<Boolean>",
+     "explains": "Line 178 says only if no alternatives; line 200 says all standard agents are acceptable."
+    }
+   },
+   "cites": [
+    "src"
+   ]
+  },
+  {
+   "id": "p.H-NITRO-T2",
+   "kind": "Predicate",
+   "expr": {
+    "evidenceValue": {
+     "ref": "q.H-NITRO-T2"
+    }
+   }
+  },
+  {
+   "id": "f.nitro-t2-alt",
+   "kind": "Finding",
+   "status": {
+    "all": [
+     {
+      "ref": "applicability"
+     },
+     {
+      "ref": "p.t2"
+     },
+     {
+      "ref": "p.not-noalt"
+     },
+     {
+      "ref": "p.not-g6pd"
+     },
+     {
+      "ref": "p.H-NITRO-T2"
+     }
+    ]
+   },
+   "label": "Nitrofurantoin 50-100 mg PO 2-4 times daily, 5-7 days (second trimester, alternatives exist)",
+   "cites": [
+    "src"
+   ]
+  },
+  {
+   "id": "q.H-NITRO-T3",
+   "kind": "EvidenceQuery",
+   "subject": "patient",
+   "output": "Evidence<Boolean>",
+   "contract": {
+    "hole": {
+     "id": "H-NITRO-T3",
+     "type": "EvidenceSelectionContract<Boolean>",
+     "explains": "The source gives no rule for 28-37 weeks."
+    }
+   },
+   "cites": [
+    "src"
+   ]
+  },
+  {
+   "id": "p.H-NITRO-T3",
+   "kind": "Predicate",
+   "expr": {
+    "evidenceValue": {
+     "ref": "q.H-NITRO-T3"
+    }
+   }
+  },
+  {
+   "id": "f.nitro-t3",
+   "kind": "Finding",
+   "status": {
+    "all": [
+     {
+      "ref": "applicability"
+     },
+     {
+      "ref": "p.t3early"
+     },
+     {
+      "ref": "p.not-g6pd"
+     },
+     {
+      "ref": "p.H-NITRO-T3"
+     }
+    ]
+   },
+   "label": "Nitrofurantoin 50-100 mg PO 2-4 times daily, 5-7 days (28 to <38 weeks)",
+   "cites": [
+    "src"
+   ]
+  },
+  {
+   "id": "f.avoid-nitro-term",
+   "kind": "Finding",
+   "status": {
+    "all": [
+     {
+      "ref": "applicability"
+     },
+     {
+      "ref": "p.term"
+     }
+    ]
+   },
+   "label": "AVOID nitrofurantoin at term (38-42 weeks): neonatal hemolytic anemia",
+   "cites": [
+    "src"
+   ]
+  },
+  {
+   "id": "f.avoid-nitro-g6pd",
+   "kind": "Finding",
+   "status": {
+    "all": [
+     {
+      "ref": "applicability"
+     },
+     {
+      "ref": "p.g6pd"
+     }
+    ]
+   },
+   "label": "AVOID nitrofurantoin with G6PD deficiency",
+   "cites": [
+    "src"
+   ]
+  },
+  {
+   "id": "f.tmp-t1",
+   "kind": "Finding",
+   "status": {
+    "all": [
+     {
+      "ref": "applicability"
+     },
+     {
+      "ref": "p.t1"
+     },
+     {
+      "ref": "p.noalt"
+     }
+    ]
+   },
+   "label": "Trimethoprim-sulfamethoxazole (first trimester, no appropriate alternative; source gives no dose)",
+   "cites": [
+    "src"
+   ]
+  },
+  {
+   "id": "q.H-TMP-T2",
+   "kind": "EvidenceQuery",
+   "subject": "patient",
+   "output": "Evidence<Boolean>",
+   "contract": {
+    "hole": {
+     "id": "H-TMP-T2",
+     "type": "EvidenceSelectionContract<Boolean>",
+     "explains": "Line 200 says all standard agents are acceptable; this drug is not in the regimen list."
+    }
+   },
+   "cites": [
+    "src"
+   ]
+  },
+  {
+   "id": "p.H-TMP-T2",
+   "kind": "Predicate",
+   "expr": {
+    "evidenceValue": {
+     "ref": "q.H-TMP-T2"
+    }
+   }
+  },
+  {
+   "id": "f.tmp-t2",
+   "kind": "Finding",
+   "status": {
+    "all": [
+     {
+      "ref": "applicability"
+     },
+     {
+      "ref": "p.t2"
+     },
+     {
+      "ref": "p.H-TMP-T2"
+     }
+    ]
+   },
+   "label": "Trimethoprim-sulfamethoxazole (second trimester)",
+   "cites": [
+    "src"
+   ]
+  },
+  {
+   "id": "q.H-TMP-T3",
+   "kind": "EvidenceQuery",
+   "subject": "patient",
+   "output": "Evidence<Boolean>",
+   "contract": {
+    "hole": {
+     "id": "H-TMP-T3",
+     "type": "EvidenceSelectionContract<Boolean>",
+     "explains": "The source gives no rule for 28-37 weeks."
+    }
+   },
+   "cites": [
+    "src"
+   ]
+  },
+  {
+   "id": "p.H-TMP-T3",
+   "kind": "Predicate",
+   "expr": {
+    "evidenceValue": {
+     "ref": "q.H-TMP-T3"
+    }
+   }
+  },
+  {
+   "id": "f.tmp-t3",
+   "kind": "Finding",
+   "status": {
+    "all": [
+     {
+      "ref": "applicability"
+     },
+     {
+      "ref": "p.t3early"
+     },
+     {
+      "ref": "p.H-TMP-T3"
+     }
+    ]
+   },
+   "label": "Trimethoprim-sulfamethoxazole (28 to <38 weeks)",
+   "cites": [
+    "src"
+   ]
+  },
+  {
+   "id": "f.avoid-tmp-term",
+   "kind": "Finding",
+   "status": {
+    "all": [
+     {
+      "ref": "applicability"
+     },
+     {
+      "ref": "p.term"
+     }
+    ]
+   },
+   "label": "AVOID trimethoprim-sulfamethoxazole at term (38-42 weeks): kernicterus",
+   "cites": [
+    "src"
+   ]
+  }
+ ]
+}
