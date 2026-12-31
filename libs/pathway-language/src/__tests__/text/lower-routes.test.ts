@@ -286,6 +286,34 @@ describe('P2.7a what is refused about routes, each by its smallest example (7.7,
   it('a "recommend" that names nothing is an undefined reference, once', () => {
     expect(errorsOf(`root "R" when "A holds" { recommend "Nope" }\n`).errors.map((e) => e.split(' ')[0])).toEqual(['UNDEFINED_REFERENCE']);
   });
+  it("a 'stop' or a 'recommend' written straight in a group inside a node is refused, and nothing is made of it", () => {
+    const stop = errorsOf(`${recommendation('X')}root "R" when "A holds" { group "G" { stop when "A holds" step "S" when "A holds" { recommend "X" } } }\n`);
+    expect(stop.errors.map((e) => e.split(' ').slice(0, 3).join(' '))).toEqual(['SYNTAX_ERROR 18:39 [G]']);
+    expect(stop.errors[0]).toContain(`'stop' belongs straight inside a root, a step or an option. The group "G" is only a label around nodes`);
+    const line = errorsOf(`${recommendation('X')}root "R" when "A holds" { group "G" { recommend "X" } }\n`);
+    expect(line.errors.map((e) => e.split(' ').slice(0, 3).join(' '))).toEqual(['SYNTAX_ERROR 18:39 [G]']);
+    expect(line.lowered.declarations.filter((d) => d.kind === 'Recommendation')).toEqual([]);
+    // Reached also from a real node: still nothing is made from the other route alone.
+    const both = errorsOf(`${recommendation('X')}root "R" when "A holds" { recommend "X" group "G" { recommend "X" } }\n`);
+    expect(both.errors.map((e) => e.split(' ')[0])).toEqual(['SYNTAX_ERROR']);
+    expect(both.lowered.declarations.filter((d) => d.kind === 'Recommendation')).toEqual([]);
+  });
+  it('DUPLICATE_ACTION: of three with one action, the second and the third each name the first', () => {
+    const flat = (name: string) => recommendation(name, { indicated: 'indicated when "A holds"', action: "action education 'same'" });
+    expect(errorsOf(`${flat('X')}${flat('Y')}${flat('Z')}`).errors.map((e) => e.split(' ').slice(2, 6).join(' '))).toEqual(['[X] "X" and "X"', '[Y] "Y" and "X"', '[Z] "Z" and "X"'].slice(1));
+  });
+  it('an overridden recommendation is left out when the overriding one did not compile', () => {
+    const { errors, lowered } = errorsOf(`${recommendation('Over', { indicated: 'indicated when "Nope"', overrides: 'overrides "Under"' })}${recommendation('Under', { indicated: 'indicated when "A holds"' })}`);
+    expect(errors.map((e) => e.split(' ')[0])).toEqual(['UNDEFINED_REFERENCE']);
+    expect(lowered.declarations.filter((d) => d.kind === 'Recommendation')).toEqual([]);
+  });
+  it('the loop search visits each recommendation once: 40, each overriding all later ones, are checked at once', () => {
+    const names = Array.from({ length: 40 }, (_, i) => `N${String(i).padStart(2, '0')}`);
+    const text = names.map((name, i) => recommendation(name, { indicated: 'indicated when "A holds"', ...(i < 39 ? { overrides: `overrides ${names.slice(i + 1).map((n) => `"${n}"`).join(', ')}` } : {}) })).join('');
+    const started = Date.now();
+    expect(errorsOf(text).errors).toEqual([]);
+    expect(Date.now() - started).toBeLessThan(5000);
+  });
   it('DUPLICATE_ACTION: the same action, word for word, under two names', () => {
     const { errors, warnings } = errorsOf(`${recommendation('X', { indicated: 'indicated when "A holds"' })}${recommendation('Y', { indicated: 'indicated when "A holds"', action: "action education 'X text'" })}`);
     expect(errors).toEqual([`DUPLICATE_ACTION 18:20 [Y] "Y" and "X" have the same action, word for word. One action is one recommendation: join them, and give each reason for it a route of its own.`]);

@@ -66,7 +66,7 @@ export function lowerRoutes(tree: ProgramNode, names: NameTable, applicabilityId
   /** The nodes whose rule could not be made. Its conditions' errors are reported; what is inside has no rule either. */
   const broken = new Set<RouteNode>();
   const routes = new Map<string, { node: RouteNode; line: RecommendNode }[]>();
-  let named = new Set<string>();
+  const named = new Set<string>();
   const lower = (node: RouteNode, before: string | null, inChoice: boolean): void => {
     const report = reporter(node.name.value);
     if (names.get(node.name.value)?.node !== node) return; // A second node of one name: reported, and left out.
@@ -93,6 +93,10 @@ export function lowerRoutes(tree: ProgramNode, names: NameTable, applicabilityId
         open = null;
       }
     }
+    // A group inside a node holds nodes. A 'stop' or a 'recommend' written straight in it has no node of its own, and
+    // a group adds no condition, so neither is given a meaning: both are refused (review of P2.7a, B1 and B2).
+    const belongs = (word: string): string => `'${word}' belongs straight inside a root, a step or an option. The group "${node.name.value}" is only a label around nodes: move this line out of the group, into the node it is for.`;
+    if (node.kind === 'group') for (const stop of node.stops) report('SYNTAX_ERROR', stop.span, belongs('stop'));
     for (const line of node.recommends) {
       const target = names.get(line.name.value);
       if (target === undefined) continue; // Reported by `resolveNames`.
@@ -108,8 +112,9 @@ export function lowerRoutes(tree: ProgramNode, names: NameTable, applicabilityId
         );
       } else if (!inChoice) {
         routes.set(line.name.value, [...(routes.get(line.name.value) ?? []), { node, line }]);
-        // A `recommend` written straight in a group has no node to open it. The parser does not allow one.
-        if (open === null) broken.add(node);
+        // A `recommend` written straight in a group has no node to open it.
+        if (node.kind === 'group') report('SYNTAX_ERROR', line.span, belongs('recommend'));
+        if (open === null || node.kind === 'group') broken.add(node);
       }
     }
     node.children.forEach((child) => lower(child, open, inChoice));
@@ -213,7 +218,7 @@ export function lowerOverrides(
       for (const target of overrides.get(from) ?? []) {
         chain.push(target);
         if (target.value === start.name.value) return true;
-        if (!visited.has(target.value) && !looped.has(target.value) && search(target.value, new Set([...visited, target.value]))) return true;
+        if (!visited.has(target.value) && !looped.has(target.value) && (visited.add(target.value), search(target.value, visited))) return true; // One visit each: a name that led nowhere leads nowhere again.
         chain.pop();
       }
       return false;
