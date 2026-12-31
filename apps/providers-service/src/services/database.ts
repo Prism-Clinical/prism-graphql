@@ -69,7 +69,7 @@ export interface Visit {
   cancellationReason?: string;
   patientInstructions?: string;
   epicLastSyncedAt?: Date;
-  createdAt: Date;
+  createdAt?: Date | null;
   updatedAt: Date;
 }
 

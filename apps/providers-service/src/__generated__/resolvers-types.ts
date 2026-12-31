@@ -328,7 +328,7 @@ export type Visit = {
   caseIds: Array<Scalars['ID']['output']>;
   chiefComplaint?: Maybe<Scalars['String']['output']>;
   completedAt?: Maybe<Scalars['DateTime']['output']>;
-  createdAt: Scalars['DateTime']['output'];
+  createdAt?: Maybe<Scalars['DateTime']['output']>;
   duration?: Maybe<Scalars['Int']['output']>;
   encounterClass?: Maybe<Scalars['String']['output']>;
   epicAppointmentId?: Maybe<Scalars['String']['output']>;
@@ -631,7 +631,7 @@ export type VisitResolvers<ContextType = DataSourceContext, ParentType extends R
   caseIds?: Resolver<Array<ResolversTypes['ID']>, ParentType, ContextType>;
   chiefComplaint?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   completedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
-  createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
+  createdAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
   duration?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   encounterClass?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   epicAppointmentId?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
