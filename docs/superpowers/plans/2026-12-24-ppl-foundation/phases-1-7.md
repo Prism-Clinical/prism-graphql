@@ -36,7 +36,7 @@ To change the text, edit the part, then run `python3 docs/superpowers/tools/spli
 | [P2.10 Convert the 15 programs and the UTI draft](phases-1-7/P2.10.md) | T1 |
 | [P2.11 Cross-check package](phases-1-7/P2.11.md) | R-CQL-4, R-GUARD-2, T2 |
 | [Phase 3: records and cases](phases-1-7/phase-3-records-and-cases.md) |  |
-| [P3.0a Time module](phases-1-7/P3.0a.md) | (new) [MC] · VOCAB R-TIME-1 to R-TIME-6, R-ADV-1, R-ADV-2, R-EVT-3, R-EVT-5; TIME R-AGE-1 to R-AGE-3, R-DUE-2, R-EARLY-4… |
+| [P3.0a Time module](phases-1-7/P3.0a.md) | (new) [MC] · VOCAB R-TIME-1 to R-TIME-6, R-ADV-1, R-ADV-2, R-EVT-3, R-EVT-5; TIME R-AGE-1 to R-AGE-3, R-DUE-2, R-EARLY-1… |
 | [P3.0b Number module](phases-1-7/P3.0b.md) | (new) [MC] · SPEC R-REC-2, R-EDGE-1; VOCAB R-LIM-1 · Needs P1.10 |
 | [P3.1 Typed records](phases-1-7/P3.1.md) | R-REC-1, R-REC-2, R-REC-3, R-REC-4, R-REC-5, VOCAB R-TIME-1, R-TIME-3 |
 | [P3.1b Epic record reader](phases-1-7/P3.1b.md) | (new) [MC] · SPEC R-EDGE-1, R-REC-2, R-REC-5; VOCAB R-TIME-3 · Needs P3.0a, P3.0b, P3.1 · Review |
