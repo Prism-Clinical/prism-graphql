@@ -134,6 +134,7 @@ describe('the CQL ledger (T3)', () => {
     // In a condition the word is not called a statement either.
     expect(errors('define "D": context and "B"\n')).toEqual(['SYNTAX_ERROR 1:13-20']);
     // A code definition needs its colon to be one.
+    expect(parse('only one "O": "A", code "B"\n').diagnostics.map((d) => [d.code, d.rule, d.span.start.column])).toEqual([['SYNTAX_ERROR', 'O', 20]]);
     expect(errors('define "D": true\ncode "c": \'1\' from "S"\n')).toEqual(['CQL_NOT_SUPPORTED 2:1-5']);
   });
 
