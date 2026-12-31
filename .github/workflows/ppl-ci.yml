@@ -53,6 +53,15 @@ jobs:
         run: node --version && npm --version
       - name: Install (npm ci, package lockfile)
         run: npm ci --no-audit --no-fund
+      - name: Generated parser matches the grammar
+        run: |
+          npm run gen:grammar
+          changed=$(git status --porcelain -- src/text/grammar/generated)
+          if [ -n "$changed" ]; then
+            echo "$changed"
+            echo "::error title=PPL grammar::generated files differ from Ppl.g4 (run: npm run gen:grammar)"
+            exit 1
+          fi
       - name: Typecheck
         run: npm run typecheck
       - name: Build

@@ -1,0 +1,532 @@
+import type { Span } from './span';
+
+/**
+ * The typed tree of a PPL program. Every node has a `span`, whose `end` is the position just after its last
+ * character. Statement kinds that are not built yet are left out of `statements` (they arrive up to P1.8b).
+ */
+
+/** A string or a name, with its escapes decoded. The span covers the quotes. */
+export interface TextNode {
+  readonly span: Span;
+  readonly value: string;
+}
+
+export interface NumberNode {
+  readonly span: Span;
+  readonly value: number;
+}
+
+/** `lines A to B`. */
+export interface LineRangeNode {
+  readonly span: Span;
+  readonly from: NumberNode;
+  readonly to: NumberNode;
+}
+
+export interface ProgramNode {
+  readonly span: Span;
+  /** The `ppl N` line. */
+  readonly languageVersion: NumberNode;
+  readonly library: LibraryNode;
+  readonly statements: readonly StatementNode[];
+}
+
+/** The `library` line with the `nonclinical` and `rationale` that may directly follow it. */
+export interface LibraryNode {
+  readonly span: Span;
+  /** A dotted name is kept as written, such as `Prism.Demo.X`. */
+  readonly name: TextNode;
+  readonly version: TextNode | null;
+  readonly nonclinical: { readonly span: Span } | null;
+  readonly rationale: TextNode | null;
+}
+
+export type StatementNode =
+  | CodesystemNode
+  | ValuesetNode
+  | ExpansionNode
+  | CitationNode
+  | CoversNode
+  | EvidenceNode
+  | ApplicabilityNode
+  | DefineNode
+  | UndecidedItemNode
+  | FindingNode
+  | RecommendationNode
+  | RouteNode<'root' | 'group'>
+  | SequenceNode
+  | ReadingNode
+  | ReadingAtNode
+  | EventNode
+  | KnownNode
+  | OnlyOneNode;
+
+export interface CodesystemNode {
+  readonly kind: 'codesystem';
+  readonly span: Span;
+  readonly name: TextNode;
+  readonly id: TextNode;
+  /** Kept here; the compiler refuses it until a later specification (R-LANG-11). */
+  readonly version: TextNode | null;
+  readonly rationale: TextNode | null;
+  readonly cites: readonly TextNode[];
+}
+
+export interface ValuesetNode {
+  readonly kind: 'valueset';
+  readonly span: Span;
+  readonly name: TextNode;
+  readonly id: TextNode;
+  readonly version: TextNode | null;
+  readonly rationale: TextNode | null;
+  readonly cites: readonly TextNode[];
+}
+
+export interface ExpansionNode {
+  readonly kind: 'expansion';
+  readonly span: Span;
+  /** The value set this expansion is for. */
+  readonly valueset: TextNode;
+  /** The code systems it covers. */
+  readonly covers: readonly TextNode[];
+  /** Empty for `codes none`. */
+  readonly codes: readonly ExpansionCodeNode[];
+  readonly rationale: TextNode | null;
+  readonly cites: readonly TextNode[];
+}
+
+export interface ExpansionCodeNode {
+  readonly span: Span;
+  readonly code: TextNode;
+  readonly system: TextNode;
+}
+
+export interface CitationNode {
+  readonly kind: 'citation';
+  readonly span: Span;
+  readonly name: TextNode;
+  /** Null when the clause is missing, which is reported as MISSING_CLAUSE. */
+  readonly file: TextNode | null;
+  readonly sha256: TextNode | null;
+  readonly lines: LineRangeNode | null;
+  readonly quotes: readonly QuoteNode[];
+  readonly rationale: TextNode | null;
+}
+
+/** `quote line N '…'`. */
+export interface QuoteNode {
+  readonly span: Span;
+  readonly line: NumberNode;
+  readonly text: TextNode;
+}
+
+/** `covers '<file>' lines A to B`: the source lines the program accounts for. */
+export interface CoversNode {
+  readonly kind: 'covers';
+  readonly span: Span;
+  readonly file: TextNode;
+  readonly lines: LineRangeNode;
+  readonly notRules: readonly NotARuleNode[];
+}
+
+/** `not a rule lines A to B '<reason>'`. */
+export interface NotARuleNode {
+  readonly span: Span;
+  readonly lines: LineRangeNode;
+  readonly reason: TextNode;
+}
+
+/**
+ * A condition: the right side of a `define`, and the conditions of other statements. A chain of one operator, such
+ * as `a and b and c`, is one node with many parts. Parentheses add no node; they only keep what is inside them a
+ * node of its own.
+ */
+export type ConditionNode =
+  | LiteralNode
+  | ReferenceNode
+  | EvidenceValueNode
+  | AndNode
+  | OrNode
+  | NotNode
+  | UndecidedNode
+  | LimitNode
+  | UnsupportedNode;
+
+/** `true` or `false`. */
+export interface LiteralNode {
+  readonly kind: 'literal';
+  readonly span: Span;
+  readonly value: boolean;
+}
+
+/** A name on its own, such as `"Has reported GERD"`. */
+export interface ReferenceNode {
+  readonly kind: 'reference';
+  readonly span: Span;
+  readonly name: TextNode;
+}
+
+/** `"Name".value`. `member` is the word after the dot as written; the compiler accepts only `value` (R-CQL-3). */
+export interface EvidenceValueNode {
+  readonly kind: 'evidenceValue';
+  readonly span: Span;
+  readonly name: TextNode;
+  readonly member: TextNode;
+}
+
+export interface AndNode {
+  readonly kind: 'and';
+  readonly span: Span;
+  readonly parts: readonly ConditionNode[];
+}
+
+export interface OrNode {
+  readonly kind: 'or';
+  readonly span: Span;
+  readonly parts: readonly ConditionNode[];
+}
+
+export interface NotNode {
+  readonly kind: 'not';
+  readonly span: Span;
+  readonly operand: ConditionNode;
+}
+
+/** `undecided "Name"` inside a condition. */
+export interface UndecidedNode {
+  readonly kind: 'undecided';
+  readonly span: Span;
+  readonly name: TextNode;
+}
+
+/** A limit, such as `"Gestational age".quantity >= 38 weeks` (clinical vocabulary design 5.4). */
+export interface LimitNode {
+  readonly kind: 'limit';
+  readonly span: Span;
+  /** The reading or event. */
+  readonly name: TextNode;
+  /** A reading's `.quantity` or an event's `.elapsed`. */
+  readonly reads: 'quantity' | 'elapsed';
+  readonly operator: '<' | '<=' | '>' | '>=' | 'in';
+  /** A quantity after a comparison; an interval after `in`. */
+  readonly value: QuantityNode | IntervalNode;
+}
+
+/** A quantity as written. Nothing is converted here. */
+export interface QuantityNode {
+  readonly kind: 'quantity';
+  readonly span: Span;
+  /** The exact decimal text, so `38` and `38.0` stay different. */
+  readonly value: string;
+  /** `quoted` is true for a UCUM unit such as `'mg'` and false for a word such as `weeks`. Null with no unit. */
+  readonly unit: { readonly span: Span; readonly value: string; readonly quoted: boolean } | null;
+}
+
+/** `Interval[low, high]`; a round bracket leaves that end out. */
+export interface IntervalNode {
+  readonly kind: 'interval';
+  readonly span: Span;
+  readonly low: QuantityNode;
+  readonly high: QuantityNode;
+  readonly lowClosed: boolean;
+  readonly highClosed: boolean;
+}
+
+/** Something the grammar reads but a condition cannot hold. It always comes with an error diagnostic. */
+export interface UnsupportedNode {
+  readonly kind: 'unsupported';
+  readonly span: Span;
+}
+
+// ---- Evidence (P1.7) -------------------------------------------------------------------------
+
+/** A word of the language as written, such as `same` or `latest`. */
+export interface WordNode<W extends string = string> {
+  readonly span: Span;
+  readonly value: W;
+}
+
+/** `policy`, `records` or `corrections`: an id and its version. */
+export interface VersionedNode {
+  readonly span: Span;
+  readonly id: TextNode;
+  readonly version: TextNode;
+}
+
+/** `admit …`. A rule that is not written is null; `kind none` is an empty list. */
+export interface AdmitNode {
+  readonly span: Span;
+  readonly episode: WordNode<'same' | 'any' | 'earlier'> | null;
+  readonly encounter: WordNode<'same' | 'any'> | null;
+  readonly kinds: { readonly span: Span; readonly values: readonly TextNode[] } | null;
+}
+
+/** `current within 5 weeks`. */
+export interface CurrentWithinNode {
+  readonly span: Span;
+  readonly quantity: QuantityNode;
+}
+
+/** `counts from 5 days after "Event"` or `not within 12 weeks after "Event"` (time addendum, R-EARLY-1). */
+export interface AfterEventNode {
+  readonly span: Span;
+  readonly quantity: QuantityNode;
+  readonly event: TextNode;
+  /** True when the clause ends in `counts when missing`. */
+  readonly countsWhenMissing: boolean;
+}
+
+export type RecordClass = 'established' | 'refuted' | 'indeterminate';
+
+/** `use agreed`, `use latest`, `use first`, or `use latest only when A follows B, …` (R-DIS-1, R-DIS-8). */
+export interface UseNode {
+  readonly span: Span;
+  readonly choice: WordNode<'agreed' | 'latest' | 'first'>;
+  /** Absent without `only when`; never empty. */
+  readonly onlyWhen?: readonly UsePairNode[];
+}
+
+/** `established follows indeterminate`: a later record of class `later` replaces an earlier one of class `earlier`. */
+export interface UsePairNode {
+  readonly span: Span;
+  readonly later: WordNode<RecordClass>;
+  readonly earlier: WordNode<RecordClass>;
+}
+
+/** `ask clinician '…' answers '…', '…'`, with `settles …` whenever it is written. */
+export interface AskNode {
+  readonly span: Span;
+  readonly question: TextNode;
+  readonly answers: readonly TextNode[];
+  readonly settles: { readonly span: Span; readonly causes: readonly WordNode[] } | null;
+}
+
+/** The clauses that select records. `reading` and `event` have them too. A clause that is not written is null. */
+export interface SelectionNode {
+  readonly policy: VersionedNode | null;
+  readonly records: VersionedNode | null;
+  readonly sources: { readonly span: Span; readonly values: readonly TextNode[] } | null;
+  /** The value set after `concept in`. */
+  readonly concept: TextNode | null;
+  readonly corrections: VersionedNode | null;
+  readonly admit: AdmitNode | null;
+  readonly currentWithin: CurrentWithinNode | null;
+  readonly countsFrom: AfterEventNode | null;
+  /** One for each event, in written order. */
+  readonly notWithin: readonly AfterEventNode[];
+  readonly use: UseNode | null;
+  readonly ask: AskNode | null;
+}
+
+/** `established when assertion = 'Affirmed'`, or `established when undecided "Name"`. */
+export type CriterionNode =
+  | { readonly kind: 'equals'; readonly span: Span; readonly field: TextNode; readonly value: TextNode }
+  | { readonly kind: 'undecided'; readonly span: Span; readonly name: TextNode };
+
+export interface EvidenceNode extends SelectionNode {
+  readonly kind: 'evidence';
+  readonly span: Span;
+  readonly name: TextNode;
+  /** `evidence "X": undecided "Y"`: the name after `undecided`. Such evidence has no clauses of its own. */
+  readonly undecided: TextNode | null;
+  readonly established: CriterionNode | null;
+  readonly refuted: CriterionNode | null;
+  readonly rationale: TextNode | null;
+  readonly cites: readonly TextNode[];
+}
+
+// ---- Rules, findings, recommendations, undecided items (P1.8) ---------------------------------
+
+/** `applicability "Name": <condition>` (R-LANG-8). */
+export interface ApplicabilityNode {
+  readonly kind: 'applicability';
+  readonly span: Span;
+  readonly name: TextNode;
+  readonly condition: ConditionNode;
+  readonly rationale: TextNode | null;
+  readonly cites: readonly TextNode[];
+}
+
+/** `define "Name": <condition>`. */
+export interface DefineNode {
+  readonly kind: 'define';
+  readonly span: Span;
+  readonly name: TextNode;
+  readonly condition: ConditionNode;
+  readonly rationale: TextNode | null;
+  readonly cites: readonly TextNode[];
+}
+
+export type UndecidedType = 'Boolean' | 'Conditions' | 'Evidence' | 'Urgency' | 'Safety';
+
+/** `undecided "Name": Type explains '…'` (spec 5.3). */
+export interface UndecidedItemNode {
+  readonly kind: 'undecided';
+  readonly span: Span;
+  readonly name: TextNode;
+  readonly type: WordNode<UndecidedType>;
+  readonly explains: TextNode | null;
+  readonly rationale: TextNode | null;
+  readonly cites: readonly TextNode[];
+}
+
+/** `finding "Name": <condition>` (spec 5.4). */
+export interface FindingNode {
+  readonly kind: 'finding';
+  readonly span: Span;
+  readonly name: TextNode;
+  readonly condition: ConditionNode;
+  readonly label: TextNode | null;
+  readonly heading: TextNode | null;
+  /** The name after `urgency undecided`; urgency has no decided form yet (R-UND-9). */
+  readonly urgency: { readonly span: Span; readonly undecided: TextNode } | null;
+  readonly rationale: TextNode | null;
+  readonly cites: readonly TextNode[];
+}
+
+/** A `requires` or `excluded when` list. `none` is a list that is empty on purpose; a missing clause is null. */
+export type ConditionListNode =
+  | { readonly kind: 'none'; readonly span: Span }
+  | { readonly kind: 'undecidedList'; readonly span: Span; readonly name: TextNode }
+  | { readonly kind: 'conditions'; readonly span: Span; readonly conditions: readonly ConditionNode[] };
+
+export interface RecommendationNode {
+  readonly kind: 'recommendation';
+  readonly span: Span;
+  readonly name: TextNode;
+  readonly action: { readonly span: Span; readonly kind: WordNode<'education'>; readonly text: TextNode } | null;
+  readonly direction: WordNode<'for' | 'against'> | null;
+  /** `words` is null for `strength none`: the source does not say (R-STR-1). */
+  readonly strength: { readonly span: Span; readonly words: TextNode | null } | null;
+  /** `indicated when <condition>` or `indicated by routes`; exactly one (R-SHAPE-21). */
+  readonly indicated:
+    | { readonly kind: 'when'; readonly span: Span; readonly condition: ConditionNode }
+    | { readonly kind: 'routes'; readonly span: Span }
+    | null;
+  readonly requires: ConditionListNode | null;
+  readonly excluded: ConditionListNode | null;
+  /** Null when `overrides` is not written. */
+  readonly overrides: readonly TextNode[] | null;
+  readonly safety:
+    | { readonly kind: 'checks'; readonly span: Span; readonly id: TextNode; readonly version: TextNode }
+    | { readonly kind: 'undecided'; readonly span: Span; readonly name: TextNode }
+    | { readonly kind: 'none'; readonly span: Span }
+    | null;
+  /** `review clinician`, or `review clinician with patient` (R-DEC-1). */
+  readonly review: { readonly span: Span; readonly withPatient: boolean } | null;
+  readonly rationale: TextNode | null;
+  readonly cites: readonly TextNode[];
+}
+
+export type RouteKind = 'root' | 'step' | 'option' | 'choice' | 'group';
+
+/**
+ * One node of the routes: a `root`, `step`, `option`, `choice` or `group` (care-plan shape design, section 6). All
+ * five have this one shape. The order of what a node holds is kept only for messages (R-SHAPE-4).
+ */
+export interface RouteNode<K extends RouteKind = RouteKind> {
+  readonly kind: K;
+  /** From the first word to the closing brace. */
+  readonly span: Span;
+  readonly name: TextNode;
+  /** The condition after `when`. Null for a choice and a group, which have none. */
+  readonly when: ConditionNode | null;
+  /** The node's own `rationale` and `cites`, written before its opening brace. They change no result (R-SHAPE-30). */
+  readonly rationale: TextNode | null;
+  readonly cites: readonly TextNode[];
+  /** Each `stop when` written directly in this node (R-SHAPE-11). */
+  readonly stops: readonly StopNode[];
+  /** Each `recommend` written directly in this node (R-SHAPE-13). */
+  readonly recommends: readonly RecommendNode[];
+  /** A choice holds its options; a group at the top level holds roots and groups; any other node holds steps, choices and groups. */
+  readonly children: readonly RouteNode[];
+}
+
+export type RootNode = RouteNode<'root'>;
+
+/** `stop when <condition>` with its optional `rationale` and `cites`. */
+export interface StopNode {
+  readonly span: Span;
+  readonly condition: ConditionNode;
+  readonly rationale: TextNode | null;
+  readonly cites: readonly TextNode[];
+}
+
+/** `recommend "Recommendation name"`. */
+export interface RecommendNode {
+  readonly span: Span;
+  readonly name: TextNode;
+}
+
+/** `sequence "Name": "Event Q" after "Event P"`, or `before` (R-SEQ-1). `event` is the one written first. */
+export interface SequenceNode {
+  readonly kind: 'sequence';
+  readonly span: Span;
+  readonly name: TextNode;
+  readonly event: TextNode;
+  readonly order: WordNode<'after' | 'before'>;
+  readonly other: TextNode;
+  readonly rationale: TextNode | null;
+  readonly cites: readonly TextNode[];
+}
+
+/** `reading "Name"` with its clauses (clinical vocabulary design 5.2). A clause that is not written is null. */
+export interface ReadingNode extends SelectionNode {
+  readonly kind: 'reading';
+  readonly span: Span;
+  readonly name: TextNode;
+  /** `unit U step S`: the unit the reading is held in and its smallest step (R-READ-2). */
+  readonly unit: { readonly span: Span; readonly unit: NonNullable<QuantityNode['unit']>; readonly step: QuantityNode } | null;
+  /** `value <field>`: which number of the record the reading takes (R-READ-8). */
+  readonly value: TextNode | null;
+  /** `advances daily while "Name"` (R-ADV-0). `while` is null only when it was left out, which is an error. */
+  readonly advances: { readonly span: Span; readonly while: TextNode | null } | null;
+  /** `reaches <quantity> on <field> while "Name"` (time addendum, R-DUE-1). */
+  readonly reaches: { readonly span: Span; readonly quantity: QuantityNode; readonly on: TextNode; readonly while: TextNode | null } | null;
+  readonly rationale: TextNode | null;
+  readonly cites: readonly TextNode[];
+}
+
+/** The short form `reading "N": "Reading" at "Event"`: a reading's value at an event's date (R-AT-1). */
+export interface ReadingAtNode {
+  readonly kind: 'reading at';
+  readonly span: Span;
+  readonly name: TextNode;
+  readonly reading: TextNode;
+  readonly event: TextNode;
+}
+
+/** `event "Name"` with its clauses (clinical vocabulary design 6.2). */
+export interface EventNode extends SelectionNode {
+  readonly kind: 'event';
+  readonly span: Span;
+  readonly name: TextNode;
+  /** `dated by <field>`: the date field that says when the event happened. */
+  readonly datedBy: TextNode | null;
+  /** `elapsed days` or `elapsed hours`. */
+  readonly elapsed: WordNode<'days' | 'hours'> | null;
+  readonly rationale: TextNode | null;
+  readonly cites: readonly TextNode[];
+}
+
+/** `known "Name": "Fact" false when missing, inadmissible` (language improvements design, section 5). */
+export interface KnownNode {
+  readonly kind: 'known';
+  readonly span: Span;
+  readonly name: TextNode;
+  readonly fact: TextNode;
+  /** The causes as written, the refused ones included. */
+  readonly falseWhen: readonly WordNode[];
+  readonly rationale: TextNode | null;
+  readonly cites: readonly TextNode[];
+}
+
+/** `only one "Name": "A", "B"` (language improvements design, 8.1). */
+export interface OnlyOneNode {
+  readonly kind: 'only one';
+  readonly span: Span;
+  readonly name: TextNode;
+  readonly names: readonly TextNode[];
+  readonly rationale: TextNode | null;
+  readonly cites: readonly TextNode[];
+}
