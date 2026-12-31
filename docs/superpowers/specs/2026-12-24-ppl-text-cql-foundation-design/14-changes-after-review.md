@@ -89,3 +89,5 @@ Decided by the owner on 2026-12-31, by voice: a missing date that could not chan
 
 Decided by the owner on 2026-12-31, by voice: when a provider supplies the date of a record, it counts for every fact of that plan that uses the record, and the provider is asked once (R-FIX-1, P6.7d). Putting facts that wait for the same record into one question is the writer's way of asking once (Judgement).
 
+Decided by the owner on 2026-12-31, by voice: a provider can correct a date they supplied themselves (R-FIX-1, P6.7d). What happens when a different provider has another date is open. The owner's direction, as transcribed: "we should give more autonomy to the providers to handle that", and "we probably don't want doctors just kind of overwriting each other". The choices are in point 9 after plan card P3.1a.
+
