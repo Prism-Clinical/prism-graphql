@@ -49,7 +49,9 @@ node_modules/
 
 # IDE/Editor Configuration Files
 .idea/
-.claude/
+# Claude Code local settings stay out of git; project skills are shared.
+**/.claude/*
+!**/.claude/skills/
 .vscode/
 *.swp
 *.swo
