@@ -179,8 +179,25 @@ The check has not run. It is about dates, but it will show real Epic results for
 - **Decision 1.** I expect no change. Epic's numeric results should have a few digits. If the check shows many results with long tails of digits, the larger problem is the "whole number of steps" rule in the reading design, which would turn routine results into Unknown. That would need its own decision. It would also make A's silent rounding matter more, not less.
 - **Decision 2.** This one could move. If Epic routinely sends results as objects or lists, such as a blood pressure in two parts or a titre written as a ratio, they are not rare bad data. The right answer is then a record model that reads them, which is a later design. Until then A matters more, because people need to see what arrived, and so does a size limit. If the values prove large or full of unrelated patient data, B's privacy becomes a stronger argument.
 
-## What I need from you
+## Decided
 
-Decision 2 is settled (option A). Decision 1 is settled as exact numbers, in the form above. Two points remain, both under "Still open, for the owner": the ceiling, and whether the reported precision is kept for display.
+All by the owner, on 2026-12-31.
 
-Once you choose, the rules and their tests are added to card P3.1 and to R-REC-2, with your permission for that edit.
+| Point | Decision | Owner's words |
+|---|---|---|
+| Decision 1 | Numbers are exact, never rounded: a whole number and a count of decimal places inside the engine, plain decimal text everywhere else | "We should emphasize precise numbers here" |
+| The ceiling | Kept: CQL's 28 digits with at most 8 decimal places. A number past it becomes Unknown and the provider is told | "yes to both" |
+| Reported precision | Kept, for display only. `7.0` and `7.00` are one result | "yes to both" |
+| Decision 2 | Option A: keep what arrived, written one fixed way | "yes keep what arrived and have provider settle" |
+
+Written into SPEC R-REC-2, R-CASE-1 and R-EDGE-1, into cards P3.1, P3.2, P3.3, P3.10, P3.16, P4.2 and P5.11 (lines marked [RS]), and into the shared interface in the plan's README. The README table needed no change.
+
+Details I fixed while writing the rules, which the owner was not asked about one by one (Judgement; each is stated in R-REC-2 or on a card):
+
+- The ceiling is read as CQL defines it: at most 20 digits before the point and 8 after, counted after trailing zeros are removed.
+- A number past the ceiling keeps an exact text of its own, digits then an exponent, as the trial built it.
+- The count of decimal places shown is at most 8, and when two copies of one result differ only in it, the larger is shown.
+- Until phase 4, the bridge to today's engine and stage S1 refuse a number that 64 bits do not hold exactly. They never round it. This follows what they already do for a dated record.
+- A structure is handed to the record builder as one closed type that is used nowhere else, and the guard of P5.11 enforces that.
+- In a case file, `malformed structure` must be written in the fixed form; any other spelling is an error.
+- The plan has no card for the service that reads Epic's data. The duty to read numbers as text is in R-EDGE-1, and needs a card when that service is planned.
