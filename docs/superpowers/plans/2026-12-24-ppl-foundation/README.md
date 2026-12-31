@@ -94,9 +94,9 @@ The owner's primary objective is in section 2 of the spec. This table shows how 
 |---|---|---|
 | A translation agent for real use, and its guide | Two translations, by one model from one prompt, matched 17 and 20 of 45. The guide has no owner, and it does not say that false and undecided is undecided, how to keep "no" apart from "not known", or what to do with a condition found only in a heading (E11) | No slice. No specification |
 | A meaning check for real use | It found 3 of 4 planted mistakes and none of translation 1's three silent decisions. A finding depended on which agent checked | No slice. No specification |
-| A plain-English view of the rules that a clinician can read | Not tried. Without it a clinician cannot confirm what a program says | No slice. No specification |
+| A plain-English view of the rules that a clinician can read | Not tried. Without it a clinician cannot confirm what a program says | No slice. Specified in the [clinician review design](../../specs/2026-12-27-ppl-clinician-review-design.md), approved by the owner 2026-12-31 |
 | A guard on question wording | One word, "a" or "the", changed three results, and nothing in PPL or this plan checks wording. A question must keep "no" apart from "not known" (E12) | No slice. A new requirement, still to be designed |
-| Patients confirmed by a clinician | The 45 expected results were confirmed by no clinician. No patient sat on each side of every limit, and a wrong patient answer almost never changed the score | No slice. Needs a clinician |
+| Patients confirmed by a clinician | The 45 expected results were confirmed by no clinician. No patient sat on each side of every limit, and a wrong patient answer almost never changed the score | No slice. Specified in the [clinician review design](../../specs/2026-12-27-ppl-clinician-review-design.md), approved by the owner 2026-12-31. Needs a clinician |
 
 The second translation trial will be a trial slice, with its card in [`phase-0-trial.md`](phase-0-trial.md). It tests these again; it does not build them.
 
