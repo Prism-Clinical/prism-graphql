@@ -249,6 +249,9 @@ type Field<T> =
   | { readonly state: 'absent' }
   | { readonly state: 'malformed'; readonly kind: 'null' | 'number' | 'boolean' | 'text' | 'structure'; readonly text: string }
   // kind and text as in spec R-REC-2 (trial finding PSC B3; the old `reason` member did not match the spec)
+type Quantity = { readonly value: string; readonly places: number; readonly unit: string }
+  // value: exact decimal text in the normal form of R-REC-2, within its ceiling; places: decimal places as sent,
+  // display only, in no identity (owner, 2026-12-31)
 
 // src/case/parse.ts
 function parseCases(sourceText: string, fileName: string):
