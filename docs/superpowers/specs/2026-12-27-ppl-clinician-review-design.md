@@ -1,6 +1,6 @@
 # PPL clinician review and approval
 
-Date: 2026-12-27. **Revised 2026-12-31** on branch `docs/ppl-clinician-review-update`, from `docs/ppl-gap-analysis` at `efb22121`; section 19 lists every change. Status: **draft. The design as a whole is not approved. Nothing here is built.** The owner answered the ten decisions of section 16 on 2026-12-31. One more decision (11, section 16) and the writer's calls in section 17 still wait for the owner. A separate review on 2026-12-31 found five blocking gaps; this version repairs them (section 19).
+Date: 2026-12-27. **Revised 2026-12-31** on branch `docs/ppl-clinician-review-update`, from `docs/ppl-gap-analysis` at `efb22121`; section 19 lists every change. Status: **approved by the owner on 2026-12-31, with the eleven decisions of section 16 and the calls of section 17. Nothing here is built.** A separate review on 2026-12-31 found five blocking gaps; this version repairs them, and the repairs were not reviewed again (section 19). No clinician has read it.
 
 Labels: **Verified** (read in the named file), **Reported** (stated in a document or by another task, not confirmed by me), **Judgement** (a design call the owner can change). All patients are synthetic. Nothing here is clinical advice, and no clinical question is settled here.
 
@@ -389,7 +389,7 @@ Approved as DIS R-DIS-14, for evidence, readings and events.
 
 The sentences marked "new here" are this document's. (Judgement)
 
-- **R-DATE-2a Every `admit episode earlier` item is on the list, whatever its `use`.** *Proposed; decision 11 in section 16.* Under `earlier`, two episodes that went differently are never put to the provider, even with `use agreed` (TIME R-HIST-4). DIS R-DIS-14 read word for word lists only items whose `use` is not `agreed`, which would leave such an item off the list while its differences are settled without the provider. If the owner says no, an `earlier` item is listed only when its `use` is not `agreed`. Either way its "why" view uses the `earlier` sentence above, and never "If the records differ, the provider is asked".
+- **R-DATE-2a Every `admit episode earlier` item is on the list, whatever its `use`.** *(Owner, 2026-12-31, decision 11.)* Under `earlier`, two episodes that went differently are never put to the provider, even with `use agreed` (TIME R-HIST-4). DIS R-DIS-14 read word for word lists only items whose `use` is not `agreed`, which would leave such an item off the list while its differences are settled without the provider. Its "why" view uses the `earlier` sentence above, and never "If the records differ, the provider is asked".
 
 - **R-DATE-3** An item that no clinician has confirmed blocks publication (DIS R-DIS-14; PLAN card P6.16). Section 11.2 says how the publication check learns of a confirmation.
 - **R-DATE-4** A fact with `use agreed`, or with no `use` clause, and without `admit episode earlier`, is not on the list. It needs no confirmation: the provider is asked whenever its records differ. The "why" view still says so.
@@ -625,7 +625,7 @@ A plan with no numbers has no limit table, and every limit in it is wording insi
 
 ## 15. Changes this would need in SPEC and PLAN
 
-Proposals only. No other document was edited, and the PLAN README table is the coordinator's to change with the owner's permission.
+Proposals only. Approving this design did not apply them: apart from two cells of the PLAN README table (row 7), no other document was edited, and each change to another approved document still needs the owner's permission.
 
 | # | Where | Proposal | State |
 |---|---|---|---|
@@ -635,18 +635,18 @@ Proposals only. No other document was edited, and the PLAN README table is the c
 | 4 | SPEC 4.4 | A case states a run date; optionally, a one-line plain description of the patient | Run date **done** (VOCAB R-CASE-V1). The description line is still proposed |
 | 5 | SPEC 4.1 | Say whether the question log and approval record are "parts of PPL" under the no-JSON rule | Proposed. Section 12.1 gives my reading |
 | 6 | SPEC 2 | "Screens" and "storage" stay out of SPEC; name this document as where the review screen and its stored records are specified | Proposed |
-| 7 | PLAN README, the table of what no slice covers | Point its cells at this design once accepted | Proposed |
+| 7 | PLAN README, the table of what no slice covers | Point its cells at this design once accepted | **Done** 2026-12-31 for the two rows this design specifies, with the owner's permission |
 | 8 | PLAN, new slices after phase 6 | Review model; patient generator; result words; the three lists; fingerprints and comparison; service storage; screen | Proposed. No slice covers any of them |
 | 9 | PLAN `phases-1-7.md` P6.16 | The blocker list takes the confirmed items as an input (R-APP-10). Approval stays a separate gate after it (R-APP-11) | Proposed |
 | 10 | PLAN global constraints | Lift "No medications, doses, numbers, units or dates" | **Done** on 2026-12-30, in three steps (VOCAB section 8) |
-| 11 | DIS R-DIS-14 and P6.16, "Where a confirmation is recorded belongs to the clinician-review design, which is not approved yet" | Point both at sections 8.2 and 11 of this document | Once this is approved |
-| 12 | IMPROVE R-KNOWN-5; PLAN card P6.16 | An unconfirmed "not known" rule blocks publication (R-NK-4) | Decided 2026-12-31. To be written into both once this is approved |
-| 13 | IMPROVE R-VIEW-4, R-VIEW-5 | Add the second table of R-PAT-13, and the new sentences of section 4, R-NK-2a and R-DATE-2 | Once this is approved |
-| 14 | DIS R-DIS-14; TIME section 9.1 | Say that every `admit episode earlier` item is on the list (R-DATE-2a) | Waits for decision 11 |
+| 11 | DIS R-DIS-14 and P6.16, "Where a confirmation is recorded belongs to the clinician-review design, which is not approved yet" | Point both at sections 8.2 and 11 of this document | Not yet applied. Needs the owner's permission for that document |
+| 12 | IMPROVE R-KNOWN-5; PLAN card P6.16 | An unconfirmed "not known" rule blocks publication (R-NK-4) | Decided 2026-12-31. Not yet written into either |
+| 13 | IMPROVE R-VIEW-4, R-VIEW-5 | Add the second table of R-PAT-13, and the new sentences of section 4, R-NK-2a and R-DATE-2 | Not yet applied. Needs the owner's permission for that document |
+| 14 | DIS R-DIS-14; TIME section 9.1 | Say that every `admit episode earlier` item is on the list (R-DATE-2a) | Decided 2026-12-31. Not yet written into either |
 
 ## 16. Decisions by the owner, 2026-12-31
 
-**Answered on 2026-12-31: "yes to all recommendations".** The ten were put to the owner in the project chat, each with the recommendation below, and the owner took every one. The answer covers these ten. It does not yet approve the design as a whole or the calls in section 17.
+**Answered on 2026-12-31: "yes to all recommendations".** The ten were put to the owner in the project chat, each with the recommendation below, and the owner took every one. The answer covered these ten.
 
 | # | Decision | Decided, as recommended |
 |---|---|---|
@@ -661,9 +661,9 @@ Proposals only. No other document was edited, and the PLAN README table is the c
 | 9 | May the **agent** ever make the example patients? | Never. A fixed tool makes them. An agent may suggest patients, which count only once the clinician adds them |
 | 10 | Which **service** hosts the review and stores the records? | Decide when the building slices are written. It changes nothing in this design. I lean to a small service of its own, since `pathway-service` runs the engine PPL replaces |
 
-**Still to decide.** Found by the separate review on 2026-12-31.
+**Decision 11 and the approval, 2026-12-31: "Yes to all".** After the separate review the owner was asked three things in the project chat: decision 11 below; whether they approve the whole design, including the ten calls of section 17; and whether it may be added to the main plan. The owner's words: "Yes to all".
 
-| # | Decision | Recommendation |
+| # | Decision | Decided, as recommended |
 |---|---|---|
 | 11 | A fact taken from **earlier episodes of care** treats a yes in one episode and a no in another as two facts, and never asks the provider about them. Should every such fact be on the "decided by date" list for the clinician to confirm, even when the plan otherwise says "ask the provider"? The approved wording lists only facts that say "use the latest" or "use the first" | Yes. Otherwise a difference is settled without the provider and no clinician is ever shown it (R-DATE-2a) |
 
@@ -680,7 +680,7 @@ Clinical questions met while writing this are **listed, not settled**, in the on
 
 ## 17. Calls made by the writer
 
-Approving this document approves these unless you change them. Each is marked Judgement where it appears.
+Approved by the owner with the design on 2026-12-31. Each is marked Judgement where it appears.
 
 1. An outcome is one action; advice for and against it share a part, and so do medication recommendations for the same drug (R-PART-2).
 2. The extra example patients in the second table of R-PAT-13, including one patient per outcome whose provider has already settled a disagreement.
@@ -753,7 +753,7 @@ The first version was written on 2026-12-27 against `bbda74f3`. This revision fi
 | 17 | New |
 | 18 | V11 to V17 new |
 
-**After the separate review, 2026-12-31.** A separate agent read this revision against the approved designs. It found no cited rule that does not exist and no put-off construct used. It found five blocking gaps and ten smaller ones. All are repaired here; one became decision 11.
+**After the separate review, 2026-12-31.** A separate agent read this revision against the approved designs. It found no cited rule that does not exist and no put-off construct used. It found five blocking gaps and ten smaller ones. All are repaired here; one became decision 11, which the owner answered the same day, together with approving the design.
 
 | Finding | Repair |
 |---|---|
