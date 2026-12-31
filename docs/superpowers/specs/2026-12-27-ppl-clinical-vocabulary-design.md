@@ -159,7 +159,7 @@ define "First trimester": "Gestational age".quantity < 14 weeks
 - **R-TIME-2** The run date is what CQL's `Today()` returns in that run (Verified: with the engine's run time set to 2026-12-27, `Today() = @2026-12-27` is true). Authors do not write `Today()`. Only `advances daily`, `current within` and `.elapsed` use the run date, so no function is adopted. A program that counts hours (R-EVT-5) also needs the run's time of day with its offset from UTC. A run without it is refused in the same way.
 - **R-TIME-3** Every record has an `observed` field: the clinical date, such as the date a specimen was collected or an age was assessed. It is `Present`, `Absent` or `Malformed`, like any field (R-REC-2). The record model says which date this is. It may also carry a time of day with its offset from UTC. The time a record was entered is never used in its place (STAGE-A:164).
 - **R-TIME-4** Wherever a record is listed, its `observed` date is shown, or "no date". This applies to every evidence item and reading, whether or not it has an age limit.
-- **R-TIME-5** `current within <quantity>` is an optional clause on `evidence`, `reading` and `allergy`. With it, a record counts only if `observed` plus the quantity is on or after the run date (Verified in CQL: `@2026-12-01 + 30 days >= Today()` is true, `@1999-01-01 + 30 days >= Today()` is false). An older record is set aside as "too old". A record with no full date, or dated after the run date, makes the item Unknown(Invalid). The units are `hours`, `days` and `weeks`; hours follow R-AGE-1 to R-AGE-5 of the time addendum.
+- **R-TIME-5** `current within <quantity>` is an optional clause on `evidence`, `reading` and `allergy`. On an `event` it is an error, whose message points to `.elapsed` (R-EVT-1). With it, a record counts only if `observed` plus the quantity is on or after the run date (Verified in CQL: `@2026-12-01 + 30 days >= Today()` is true, `@1999-01-01 + 30 days >= Today()` is false). An older record is set aside as "too old". A record with no full date, or dated after the run date, makes the item Unknown(Invalid). The units are `hours`, `days` and `weeks`; hours follow R-AGE-1 to R-AGE-5 of the time addendum.
 - **R-TIME-6** Without the clause there is no age limit. A record with no date is then used and shown as "no date". A record dated after the run date still makes the item Unknown(Invalid). *(Judgement: a later record cannot describe the patient on the run date.)*
 - **R-TIME-7** `current within` is part of the contract's identity, as `settles` is.
 
@@ -183,7 +183,7 @@ event "Treatment completed"
 define "A week since treatment": "Treatment completed".elapsed >= 1 week
 ```
 
-- **R-EVT-1** `event "Name"` selects records as `evidence` does. It has no `established when`. It adds three required clauses: `dated by <field>`, naming the date field of the record model that says when the event happened; `use agreed`, `use latest` or `use first`; and `elapsed days` or `elapsed hours`.
+- **R-EVT-1** `event "Name"` selects records as `evidence` does, but without `current within`. An event has two dates, when it happened and the record's own date, and nothing would say which one the limit uses. An author who means "not too long ago" writes a limit on `.elapsed` (R-EVT-2). It has no `established when`. It adds three required clauses: `dated by <field>`, naming the date field of the record model that says when the event happened; `use agreed`, `use latest` or `use first`; and `elapsed days` or `elapsed hours`.
 - **R-EVT-2** `"Name".elapsed` is the time from the event to the run, as a quantity. It is read only in a limit define, with the operators of R-LIM-1. To CQL an event is a tuple with a Quantity named `elapsed`, so a condition on it is valid CQL (Verified 2026-12-30: `Tuple { elapsed: 14 days }.elapsed in Interval[1 week, 2 weeks]` is true).
 - **R-EVT-3** `elapsed days` is CQL's `difference in days between` the two calendar dates, the same count as R-ADV-1. Two weeks after 2026-12-13 is 2026-12-27 (Verified: 14).
 - **R-EVT-4** `use` has the meaning of R-READ-4, applied to the event's date. With `agreed`, two different dates are Unknown(Conflicting), kind `dates-differ`, and the provider is asked. With `latest`, a second course of treatment replaces the first, because the plan says so.
@@ -216,7 +216,7 @@ allergy "Allergy to nitrofurantoin"
   substance in "Nitrofurantoin allergy codes"
   none known in "No known allergy codes"
   corrections 'demo-policy/same-source-amend' version '1'
-  admit episode any, kind 'ClinicianDocumented', 'PatientReport'
+  admit episode any, encounter any, kind 'ClinicianDocumented', 'PatientReport'
 
 recommendation "Nitrofurantoin"
   action medication 'Nitrofurantoin'
@@ -500,6 +500,7 @@ None is settled here. Each can be written as an `undecided` item until answered.
 | V19 | `elapsed days` and `elapsed hours` agree with the official CQL engine one unit below, at and above each limit, across a clock change and with different offsets | R-EVT-3, R-EVT-5 |
 | V20 | An event after the run, with no date, with two dates under `agreed`, and with no record each give their cause; none reads as "did not happen" | R-EVT-4, R-EVT-6 |
 | V21 | A culture collected 35 days before the run counts under `current within 5 weeks`; at 36 days it is "too old" | R-TIME-5 |
+| V22 | `current within` on an event is an error, and the message names `.elapsed` | R-TIME-5, R-EVT-1 |
 
 For each, also undo the change and confirm the test fails.
 
@@ -514,3 +515,10 @@ For each, also undo the change and confirm the test fails.
 | `advances daily` needs `while` | R-ADV-0 | Closes the open risk after delivery |
 | Two numbers of one measurement | R-READ-8 | Blood pressure |
 | References to SPEC line numbers replaced by rule names and sections | Throughout | The lines had moved |
+
+Changed on 2026-12-31, approved by the owner that day (SPEC section 14):
+
+| Change | Where | Why |
+|---|---|---|
+| No `current within` on an `event` | R-TIME-5, R-EVT-1 | The approved documents disagreed, and an event has two dates |
+| The allergy example states its encounter | 7.1 | `admit` always states all three parts (SPEC R-LANG-6) |
