@@ -439,7 +439,7 @@ describe('known (language improvements design, section 5)', () => {
   });
 
   it('refuses a cause listed twice, a missing list, and a repeated cites', () => {
-    expect(errors('known "K": "F" false when missing, missing\n')).toEqual(["SYNTAX_ERROR 1:36 'missing' is listed twice."]);
+    expect(errors('known "K": "F" false when missing, missing\n')).toEqual(["SYNTAX_ERROR 1:36 'missing' is listed twice in 'false when'."]);
     expect(places('known "K": "F"\ndefine "D": true\n')).toEqual(['SYNTAX_ERROR 1:15']);
     expect(places('known "K": "F" false when\n')).toEqual(['SYNTAX_ERROR 1:26']);
     expect(places('known "K": "F" false when missing cites "A" cites "B"\n')).toEqual(['REPEATED_CLAUSE 1:45']);

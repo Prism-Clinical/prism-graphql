@@ -5,15 +5,17 @@ export const MAX_NESTING = 64;
 const MAX_CHARACTER_DIAGNOSTICS = 100;
 
 /**
- * Control characters, the characters that change text direction, and the zero-width characters (zero-width space,
- * non-joiner and joiner, word joiner, and a byte-order mark that is not the first character). Tab and line ends are
- * let through below. The zero-width ones are not on the P1.2 card; they were added on 2026-12-30 because they are
- * just as invisible.
+ * What a reader cannot see, or cannot tell from an ordinary space (R-LANG-7): control characters, format characters
+ * (the zero-width and direction-changing ones among them), every space but the ordinary one, line and paragraph
+ * separators, whatever Unicode says is normally not shown, and the blank U+2800. Tested by category and property,
+ * not by a list. The ordinary space is in the class; `isInvisible` leaves it out.
  */
-const HIDDEN = /[\p{Cc}\p{Bidi_Control}\u200B-\u200D\u2060\uFEFF]/u;
+const INVISIBLE = /[\p{Cc}\p{Cf}\p{Zs}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}\u2800]/u;
+/** Whether one character is refused by R-LANG-7 wherever it stands. A tab is: the scan lets it through between words. */
+export const isInvisible = (character: string): boolean => character !== ' ' && INVISIBLE.test(character);
 const WORD = /[A-Za-z_][A-Za-z0-9_]*/y;
 
-const hex = (unit: number) => `U+${unit.toString(16).toUpperCase().padStart(4, '0')}`;
+export const hex = (unit: number) => `U+${unit.toString(16).toUpperCase().padStart(4, '0')}`;
 
 /** A string, quoted name or block comment that is still open where it has to end. */
 export interface Unclosed {
@@ -121,14 +123,14 @@ export function scanSource(
       width = 2;
     } else if (unit >= 0xd800 && unit <= 0xdfff) {
       report('SOURCE_ENCODING', line, column, 1, `${hex(unit)} is half of a character pair, so the file is not valid Unicode text.`);
-    } else if (c !== '\t' && HIDDEN.test(c)) {
-      report(
-        'HIDDEN_CHARACTER',
-        line,
-        column,
-        1,
-        `Hidden character ${hex(unit)} is not allowed.`,
-      );
+    }
+    const character = width === 2 ? c + next! : c;
+    const quoted = inside === "'" || inside === '"' || inside === '`';
+    if (character === '\t' && quoted) {
+      // R-LANG-7: a tab between words is fine; inside a name or text it cannot be told from spaces.
+      report('HIDDEN_CHARACTER', line, column, 1, `A tab is not allowed inside ${inside === "'" ? 'text. Write it as \\t' : 'a name'}.`);
+    } else if (character !== '\t' && isInvisible(character)) {
+      report('HIDDEN_CHARACTER', line, column, 1, `Hidden character ${hex(character.codePointAt(0)!)} is not allowed.`);
     }
 
     if (inside === '/*') {

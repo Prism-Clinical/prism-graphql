@@ -171,8 +171,9 @@ describe('parseProgram', () => {
   });
 
   it('does not hang on thousands of mistakes', () => {
-    expect(parse(HEADER + 'define "A": and\n'.repeat(5_000))).toHaveLength(5_000);
-    expect(parse(HEADER + "'\n".repeat(20_000))).toHaveLength(20_001);
+    // Listed one by one up to 100; the next one says how many follow (P1.10 follow-up).
+    expect(parse(HEADER + 'define "A": and\n'.repeat(5_000))).toHaveLength(101);
+    expect(parse(HEADER + "'\n".repeat(20_000))).toHaveLength(101);
     expect(parse(HEADER + '#'.repeat(20_000))).toHaveLength(1);
     expect(parse(`${HEADER}define "A": ${'"B" and '.repeat(10_000)}"C"`)).toEqual([]);
   }, 30_000);

@@ -133,8 +133,8 @@ describe('random strings', () => {
     TEST_MS,
   );
 
-  /** Characters the source checks refuse (P1.2). */
-  const REFUSED = /[\u0000-\u001f\u200b\u202e\ufeff\ud800-\udfff]/g;
+  /** Characters the source checks refuse (P1.2, widened by P1.10 to the kinds of R-LANG-7). */
+  const REFUSED = /(?! )[\p{Cc}\p{Cf}\p{Zs}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}\u2800\ud800-\udfff]/gu;
   /** Text for the inside of a string: anything but a line break, the closing mark and a backslash. */
   const inside = (random: ReturnType<typeof generator>, mark: string): string => {
     const parts: string[] = [];

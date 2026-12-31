@@ -26,7 +26,7 @@ statement
     : codesystemDefinition annotation*
     | valuesetDefinition annotation*
     | expansionDeclaration annotation*
-    | citationDeclaration annotation*
+    | citationDeclaration
     | evidenceDeclaration
     | applicabilityDeclaration annotation*
     | expressionDefinition annotation*
@@ -219,7 +219,7 @@ notARule
 
 // [PPL]
 citationDeclaration
-    : 'citation' identifier citationClause+
+    : 'citation' identifier citationClause (citationClause | annotation)*
     ;
 
 // [PPL]

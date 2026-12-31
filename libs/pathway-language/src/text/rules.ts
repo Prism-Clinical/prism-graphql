@@ -27,7 +27,7 @@ import type {
   SomeConditionsContext,
   UndecidedDeclarationContext,
 } from './grammar/generated/PplParser';
-import { spanBetween } from './text';
+import { asNames, reportRepeats, spanBetween } from './text';
 import type { FoundClause, TreeTools } from './text';
 import type {
   ApplicabilityNode,
@@ -113,11 +113,14 @@ export function buildRecommendation(ctx: RecommendationDeclarationContext, tools
   const { report } = tools;
   const found: FoundClause[] = [];
 
-  const list = (c: ConditionListContext): ConditionListNode => {
+  const list = (c: ConditionListContext, clause: string): ConditionListNode => {
     const span = spanOf(c);
     if (c instanceof NoConditionsContext) return { kind: 'none', span };
     if (c instanceof UndecidedConditionsContext) return { kind: 'undecidedList', span, name: name(c.identifier()) };
-    return { kind: 'conditions', span, conditions: (c as SomeConditionsContext).expression().map(tools.condition) };
+    const conditions = (c as SomeConditionsContext).expression().map(tools.condition);
+    // R-LANG-17: only conditions that are nothing but a name are compared. `"A" and "A"` is a condition, not a list.
+    reportRepeats(asNames(conditions.flatMap((condition) => (condition.kind === 'reference' ? [condition.name] : []))), clause, report);
+    return { kind: 'conditions', span, conditions };
   };
 
   let action: RecommendationNode['action'] = null;
@@ -142,9 +145,6 @@ export function buildRecommendation(ctx: RecommendationDeclarationContext, tools
       found.push({ clause: 'strength', span });
       const quoted = clause.STRING();
       const wordsNode = quoted === null ? null : text(quoted);
-      if (wordsNode !== null && wordsNode.value.trim() === '') {
-        report('SYNTAX_ERROR', wordsNode.span, "A strength quotes the source's own words. If the source does not say, write 'strength none'.");
-      }
       strength ??= { span, words: wordsNode };
     } else if (clause instanceof RecommendationIndicatedContext || clause instanceof RecommendationByRoutesContext) {
       const node: NonNullable<RecommendationNode['indicated']> =
@@ -158,18 +158,16 @@ export function buildRecommendation(ctx: RecommendationDeclarationContext, tools
       indicated ??= node;
     } else if (clause instanceof RecommendationRequiresContext) {
       found.push({ clause: 'requires', span });
-      const node = list(clause.conditionList());
+      const node = list(clause.conditionList(), 'requires');
       requires ??= node;
     } else if (clause instanceof RecommendationExcludedContext) {
       found.push({ clause: 'excluded when', span });
-      const node = list(clause.conditionList());
+      const node = list(clause.conditionList(), 'excluded when');
       excluded ??= node;
     } else if (clause instanceof RecommendationOverridesContext) {
       found.push({ clause: 'overrides', span });
       const names = clause.identifier().map(name);
-      names.forEach((n, i) => {
-        if (names.findIndex((other) => other.value === n.value) < i) report('SYNTAX_ERROR', n.span, `"${n.value}" is listed twice in this 'overrides'.`);
-      });
+      reportRepeats(asNames(names), 'overrides', report);
       overrides ??= names;
     } else if (clause instanceof RecommendationSafetyContext) {
       found.push({ clause: 'safety', span });

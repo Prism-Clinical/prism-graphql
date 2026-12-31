@@ -223,6 +223,19 @@ function readPiece(tokens: readonly Token[], header: boolean, following: Token |
   return { at, end, message: `Expected ${describe(expected)}${where}, but ${found}.`, stray: offending.type === CLOSE_BRACE && balance <= 0 };
 }
 
+const MAX_DIAGNOSTICS = 100;
+
+/**
+ * At most 100 diagnostics are listed one by one. The next one then says how many follow, so that a file of, say,
+ * unclosed quotes cannot produce tens of thousands. The source checks cap their own in the same way.
+ */
+function capped(diagnostics: readonly PplDiagnostic[]): readonly PplDiagnostic[] {
+  if (diagnostics.length <= MAX_DIAGNOSTICS + 1) return diagnostics;
+  const more = diagnostics.length - MAX_DIAGNOSTICS;
+  const message = `This file has ${more} more problems, from here on. They are not listed one by one.`;
+  return [...diagnostics.slice(0, MAX_DIAGNOSTICS), { ...diagnostics[MAX_DIAGNOSTICS]!, message }];
+}
+
 /**
  * Reads a program and reports its syntax errors. It never throws on source text.
  *
@@ -398,7 +411,7 @@ export function parseProgram(
   if (whole !== null && !('at' in whole)) {
     const built = buildTree(whole, fileName);
     const order = (a: PplDiagnostic, b: PplDiagnostic) => (before(a.span.start, b.span.start) ? -1 : before(b.span.start, a.span.start) ? 1 : 0);
-    return { tree: built.tree, diagnostics: [...built.diagnostics].sort(order) };
+    return { tree: built.tree, diagnostics: capped([...built.diagnostics].sort(order)) };
   }
 
   found.sort((a, b) => (before(a.at, b.at) ? -1 : before(b.at, a.at) ? 1 : 0));
@@ -415,5 +428,5 @@ export function parseProgram(
     return { code: code ?? 'SYNTAX_ERROR', severity: 'error', span: { file: fileName, start: at, end }, rule, message };
   });
 
-  return { tree: null, diagnostics };
+  return { tree: null, diagnostics: capped(diagnostics) };
 }
