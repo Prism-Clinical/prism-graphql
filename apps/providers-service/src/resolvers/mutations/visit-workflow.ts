@@ -137,6 +137,7 @@ export async function startVisitWithRecording(
         type: visit.type,
         status: 'IN_PROGRESS',
         scheduledAt: visit.scheduledAt,
+        createdAt: visit.createdAt,
         startedAt: new Date().toISOString(),
       },
       recordingUrl,
@@ -222,6 +223,7 @@ export async function endVisitRecording(
       type: visit.type,
       status: visit.status,
       scheduledAt: visit.scheduledAt,
+      createdAt: visit.createdAt,
       startedAt: visit.startedAt,
       recordingKey: session.uploadKey,
     };
