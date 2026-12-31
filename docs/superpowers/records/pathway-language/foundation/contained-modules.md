@@ -82,7 +82,7 @@ New with these cards:
 
 7. How a number from Epic is read as text without rounding (P3.1b, open point 1). **Verified** on this machine: `JSON.parse` does not give a number's own text on Node 20.20.0, and the Epic service's image is Node 18. The choices are a newer Node, if its reader gives the text, or a small reader written for the purpose.
 8. Who designs the record model for Epic's data, and for which resources first. Without it P3.1b reads fields and builds no whole record.
-9. Whether the two invented values in the live path are removed (`apps/epic-api-service/src/services/database.ts:860` and `:928`). It needs a database change and a slice of its own.
+9. *Decided* by the owner, 2026-12-31: the two invented start times in the live path are removed (`apps/epic-api-service/src/services/database.ts`, lines 860 and 928 on `main` at 6a7be52c). A missing time stays missing, and the time a record was stored is kept separately. The repair is on branch `fix/epic-missing-start-time`, not merged when this was written.
 10. The printed form of an age: `35 weeks 5 days`, and whether 280 days prints `40 weeks 0 days` or `40 weeks`.
 
 Missing cards that these do not supply: the setting for a clinic's zone; a card that makes a screen show clinic time, since every screen shows the browser's time today; and how the services receive the language package once the library has its own repository.
