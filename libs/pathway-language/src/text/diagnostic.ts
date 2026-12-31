@@ -14,7 +14,10 @@ export type PplCode =
   | 'CQL_NOT_SUPPORTED'
   | 'CQL_RESERVED'
   | 'NOT_AVAILABLE_YET'
-  | 'CHOICE_TOO_FEW_OPTIONS';
+  | 'CHOICE_TOO_FEW_OPTIONS'
+  | 'DUPLICATE_NAME'
+  | 'UNDEFINED_REFERENCE'
+  | 'TYPE_MISMATCH';
 
 export interface PplDiagnostic {
   readonly code: PplCode;
