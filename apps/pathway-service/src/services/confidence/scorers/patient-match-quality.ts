@@ -12,7 +12,7 @@ import {
   defaultDirectPropagate,
   GraphContext,
 } from '../types';
-import { getLinkedCodes, getLinkedCodesBySystem, hasMedicationNameMatch } from '../code-lookup';
+import { getLinkedCodes, getLinkedCodesBySystem, hasMedicationNameMatch, isSameCode } from '../code-lookup';
 
 /**
  * Scores how well the patient's clinical codes match a node's expected codes.
@@ -96,7 +96,7 @@ export class PatientMatchQualityScorer implements SignalScorer {
 
     if (rxnormCodes.length > 0) {
       const hasCodeMatch = rxnormCodes.some(rx =>
-        patient.medications.some(m => m.code === rx.code)
+        patient.medications.some(m => isSameCode(m, rx))
       );
 
       return {
@@ -122,7 +122,7 @@ export class PatientMatchQualityScorer implements SignalScorer {
 
     if (loincCodes.length > 0) {
       const hasMatch = loincCodes.some(lc =>
-        patient.labResults.some(l => l.code === lc.code)
+        patient.labResults.some(l => isSameCode(l, lc))
       );
 
       return {

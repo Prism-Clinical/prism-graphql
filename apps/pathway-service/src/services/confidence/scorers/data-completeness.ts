@@ -14,7 +14,7 @@ import {
   defaultTransitivePropagate,
   GraphContext,
 } from '../types';
-import { getLinkedCodes, getLinkedCodesBySystem, hasMedicationNameMatch } from '../code-lookup';
+import { getLinkedCodes, getLinkedCodesBySystem, hasMedicationNameMatch, isSameCode } from '../code-lookup';
 
 /**
  * Scores data availability for a node. Node-type-specific required inputs:
@@ -89,7 +89,7 @@ export class DataCompletenessScorer implements SignalScorer {
     const missingInputs: string[] = [];
 
     for (const loinc of loincCodes) {
-      const matchingLab = patient.labResults.find(l => l.code === loinc.code);
+      const matchingLab = patient.labResults.find(l => isSameCode(l, loinc));
       if (!matchingLab) {
         missingInputs.push(`result_value:${loinc.code}`, `result_date:${loinc.code}`);
         continue;
@@ -121,7 +121,7 @@ export class DataCompletenessScorer implements SignalScorer {
       // Check if patient has the medication in their med list (code match)
       total += rxnormCodes.length;
       for (const rx of rxnormCodes) {
-        if (patient.medications.some(m => m.code === rx.code)) {
+        if (patient.medications.some(m => isSameCode(m, rx))) {
           available += 1;
         } else {
           missingInputs.push(`medication_match:${rx.code}`);
@@ -166,7 +166,7 @@ export class DataCompletenessScorer implements SignalScorer {
     // Check if any linked code matches patient condition codes (exact or prefix match)
     const hasMatch = linkedCodes.some(lc =>
       patient.conditionCodes.some(
-        pc => pc.code === lc.code && pc.system === lc.system
+        pc => isSameCode(pc, lc)
       ) ||
       // Prefix match: patient has a more specific code
       patient.conditionCodes.some(

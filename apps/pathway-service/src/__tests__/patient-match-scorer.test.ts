@@ -132,6 +132,27 @@ describe('PatientMatchQualityScorer', () => {
       expect(result.missingInputs).toContain('medication_match');
     });
 
+    it('should match a lab or medication only under the same coding system', () => {
+      const lab: GraphNode = {
+        id: 'age-1', nodeIdentifier: 'lab-1', nodeType: 'LabTest',
+        properties: { code_system: 'LOINC', code_value: '58410-2' },
+      };
+      const med: GraphNode = {
+        id: 'age-2', nodeIdentifier: 'med-1', nodeType: 'Medication',
+        properties: { name: 'Oxytocin', code_system: 'RXNORM', code_value: '7052' },
+      };
+      const score = (node: GraphNode, patientContext: PatientContext) =>
+        scorer.score({ node, signalDefinition: makeSignalDef(), patientContext, graphContext: makeLinkedCodeContext(node) }).score;
+
+      // Same code and same system: the reference patient has LOINC 58410-2 and RXNORM 7052.
+      expect(score(lab, REFERENCE_PATIENT)).toBe(1.0);
+      expect(score(med, REFERENCE_PATIENT)).toBe(1.0);
+
+      // Same code text under another system is a different thing.
+      expect(score(lab, { ...EMPTY_PATIENT, labResults: [{ code: '58410-2', system: 'SNOMED' }] })).toBe(0.0);
+      expect(score(med, { ...EMPTY_PATIENT, medications: [{ code: '7052', system: 'NDC' }] })).toBe(0.0);
+    });
+
     it('should not match medications with an empty display', () => {
       const node: GraphNode = {
         id: 'age-1', nodeIdentifier: 'med-1', nodeType: 'Medication',

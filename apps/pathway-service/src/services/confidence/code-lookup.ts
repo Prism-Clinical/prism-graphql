@@ -30,6 +30,17 @@ export function getLinkedCodesBySystem(
 }
 
 /**
+ * True when a patient entry is the same coded thing as a linked code: same code AND same coding
+ * system. Code text alone is not an identity, since two systems can use the same text.
+ */
+export function isSameCode(
+  entry: { code: string; system: string },
+  linked: { code: string; system: string },
+): boolean {
+  return entry.code === linked.code && entry.system === linked.system;
+}
+
+/**
  * Name-based medication match, used only when a Medication node has no linked RXNORM code.
  * A patient medication without a display name can never match: an empty name is contained
  * in every string, so it must be skipped rather than compared.

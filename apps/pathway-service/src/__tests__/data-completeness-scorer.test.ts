@@ -116,6 +116,39 @@ describe('DataCompletenessScorer', () => {
       expect(result.missingInputs).toEqual(['result_value:58410-2', 'result_date:58410-2']);
     });
 
+    it('should not count a lab result recorded under a different coding system', () => {
+      const node = makeNode({
+        nodeType: 'LabTest',
+        properties: { name: 'CBC', code_system: 'LOINC', code_value: '58410-2' },
+      });
+      const result = scorer.score({
+        node,
+        signalDefinition: makeSignalDef(),
+        patientContext: {
+          ...EMPTY_PATIENT,
+          labResults: [{ code: '58410-2', system: 'SNOMED', value: 8.2, date: '2026-03-20' }],
+        },
+        graphContext: makeLinkedCodeContext(node),
+      });
+      expect(result.score).toBe(0.0);
+      expect(result.missingInputs).toEqual(['result_value:58410-2', 'result_date:58410-2']);
+    });
+
+    it('should not count a medication recorded under a different coding system', () => {
+      const node = makeNode({
+        nodeType: 'Medication',
+        nodeIdentifier: 'med-1',
+        properties: { name: 'Oxytocin', code_system: 'RXNORM', code_value: '7052' },
+      });
+      const result = scorer.score({
+        node,
+        signalDefinition: makeSignalDef(),
+        patientContext: { ...EMPTY_PATIENT, medications: [{ code: '7052', system: 'NDC', display: 'Other' }] },
+        graphContext: makeLinkedCodeContext(node),
+      });
+      expect(result.missingInputs).toContain('medication_match:7052');
+    });
+
     it('should not match medications with a missing or empty display name', () => {
       const node = makeNode({ nodeType: 'Medication', nodeIdentifier: 'med-1', properties: { name: 'SomeMed' } });
       for (const display of [undefined, '']) {
