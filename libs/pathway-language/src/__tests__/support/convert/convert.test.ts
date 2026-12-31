@@ -107,8 +107,12 @@ describe('P2.9 what conversion removes, adds and refuses (R-LANG-9)', () => {
   });
   it('only a one-item "all" is taken as its item: a change to a later part of a longer one is reported', () => {
     const text = jsonToPpl(schematic());
-    const changed = change(text, 'finding "f.demo": "applicability" and "p.demo"', 'finding "f.demo": "applicability" and "applicability"');
-    expect(compareProgram(schematic(), changed, []).some((d) => d.includes('status.args[1].target'))).toBe(true);
+    // The same names are read, so the order and the dependencies stay; only the condition itself differs.
+    const changed = change(text, 'finding "f.demo": "applicability" and "p.demo"', 'finding "f.demo": "applicability" and "p.demo" and "p.demo"');
+    expect(compareProgram(schematic(), changed, [])).toEqual([
+      'the compiled package.declarations[3].status.args: 2 items in JSON, 3 in text',
+      'the preview package.declarations[3].status.args: 2 items in JSON, 3 in text',
+    ]);
   });
   it('"nonclinical: false" converts to leaving the word out, as does leaving it out (PSC A22)', () => {
     const p = schematic();
