@@ -436,7 +436,6 @@ describe('the clause list', () => {
         'reading / reaches',
         'reading / current within',
         'event / ask',
-        'event / current within',
       ].sort(),
     );
   });

@@ -182,7 +182,7 @@ export function buildCondition(ctx: ExpressionContext, file: string, report: Rep
     const isReading = (side: ExpressionContext) => ['quantity', 'elapsed'].includes(member(side)?.member.value ?? '');
     const left = member(inside(e.expression(0)!));
     const right = inside(e.expression(1)!);
-    if (left === null || !isReading(inside(e.expression(0)!))) {
+    if (left === null || !['quantity', 'elapsed'].includes(left.member.value)) {
       const number = quantity(inside(e.expression(0)!));
       if (number !== null && number.unit === null && quantity(right)?.unit != null) {
         return refused(number.span, 'bareNumber', `The bare number ${short(number.value)}`);

@@ -200,23 +200,24 @@ describe('admit', () => {
     expect(shape(node.admit)).toEqual({ episode: { value: 'same' }, encounter: { value: 'any' }, kinds: { values: [] } });
   });
 
-  it('reads episode any and episode earlier with encounter any, and leaves an unwritten rule null [TA]', () => {
-    expect(shape(clean(['admit episode any, encounter any'], ['admit']).admit)).toEqual({ episode: { value: 'any' }, encounter: { value: 'any' }, kinds: null });
-    expect(shape(clean(['admit episode earlier, encounter any'], ['admit']).admit)).toEqual({ episode: { value: 'earlier' }, encounter: { value: 'any' }, kinds: null });
-    expect(shape(clean(['admit encounter any'], ['admit']).admit)).toEqual({ episode: null, encounter: { value: 'any' }, kinds: null });
+  // P1.10: every part is always written (R-LANG-6), so the old `admit encounter any` case states all three.
+  it('reads episode any and episode earlier with encounter any [TA]', () => {
+    expect(shape(clean(['admit episode any, encounter any, kind none'], ['admit']).admit)).toEqual({ episode: { value: 'any' }, encounter: { value: 'any' }, kinds: { values: [] } });
+    expect(shape(clean(['admit episode earlier, encounter any, kind none'], ['admit']).admit)).toEqual({ episode: { value: 'earlier' }, encounter: { value: 'any' }, kinds: { values: [] } });
+    expect(shape(clean(["admit episode same, encounter any, kind 'final'"], ['admit']).admit)).toEqual({ episode: { value: 'same' }, encounter: { value: 'any' }, kinds: { values: [{ value: 'final' }] } });
   });
 
   it('refuses episode any and episode earlier with encounter same (R-HIST-6)', () => {
-    expect(errors(evidence(['admit episode any, encounter same'], ['admit']))).toEqual([
+    expect(errors(evidence(['admit episode any, encounter same, kind none'], ['admit']))).toEqual([
       "SYNTAX_ERROR 9:17 'episode any' goes with 'encounter any' only. With 'encounter same' it would say no more than 'episode same'.",
     ]);
-    expect(errors(evidence(['admit encounter same, episode earlier'], ['admit']))).toEqual([
+    expect(errors(evidence(['admit encounter same, episode earlier, kind none'], ['admit']))).toEqual([
       "SYNTAX_ERROR 9:33 'episode earlier' goes with 'encounter any' only. With 'encounter same' it could match nothing.",
     ]);
   });
 
   it('reports a rule written twice in one admit, and an unknown word', () => {
-    expect(errors(evidence(['admit episode same, encounter any, episode any'], ['admit']))).toEqual([
+    expect(errors(evidence(['admit episode same, encounter any, episode any, kind none'], ['admit']))).toEqual([
       "SYNTAX_ERROR 9:38 'episode' is written twice in this 'admit'.",
     ]);
     expect(codes(evidence(['admit episode later, encounter any'], ['admit']))).toEqual(['SYNTAX_ERROR']);
@@ -362,7 +363,7 @@ describe('use (R-DIS-1, R-DIS-8)', () => {
       'SYNTAX_ERROR 10:24 The two classes of a pair must differ. A record that is established does not replace another that is established.',
     ]);
     expect(errors(evidence(['use latest only when refuted follows established, refuted follows established']))).toEqual([
-      "SYNTAX_ERROR 10:53 'refuted follows established' is listed twice.",
+      "SYNTAX_ERROR 10:53 'refuted follows established' is listed twice in 'only when'.",
     ]);
     expect(codes(evidence(['use latest only when']))).toEqual(['SYNTAX_ERROR']);
     expect(codes(evidence(['use latest only when established']))).toEqual(['SYNTAX_ERROR']);

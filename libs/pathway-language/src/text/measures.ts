@@ -20,7 +20,7 @@ import type {
   ReadingDeclarationContext,
 } from './grammar/generated/PplParser';
 import type { Span } from './span';
-import { spanBetween } from './text';
+import { asNames, asTexts, reportRepeats, spanBetween } from './text';
 import type { FoundClause, TreeTools } from './text';
 import type { EventNode, KnownNode, OnlyOneNode, ReadingAtNode, ReadingNode } from './tree';
 
@@ -39,12 +39,13 @@ export function buildReading(ctx: ReadingDeclarationContext, tools: TreeTools): 
 
   if (names.length > 1) {
     // Time addendum, R-AT-1: every clause comes from the reading it names.
+    const reading = name(names[1]!);
     const first = [...ctx.readingClause(), ...ctx.annotation()].map((clause) => ({ span: spanOf(clause), word: clause.start!.text! })).sort(byPosition)[0];
     if (first !== undefined) {
-      const message = `The short form 'reading "N": "Reading" at "Event"' takes no clause. Its clauses are those of "${name(names[1]!).value}". Take '${first.word}' and what follows it out.`;
+      const message = `The short form 'reading "N": "Reading" at "Event"' takes no clause. Its clauses are those of "${reading.value}". Take '${first.word}' and what follows it out.`;
       report('SYNTAX_ERROR', first.span, message);
     }
-    return { kind: 'reading at', span: spanBetween(file, ctx.start!, names[2]!.stop!), name: nameNode, reading: name(names[1]!), event: name(names[2]!) };
+    return { kind: 'reading at', span: spanBetween(file, ctx.start!, names[2]!.stop!), name: nameNode, reading, event: name(names[2]!) };
   }
 
   const clauses = ctx.readingClause();
@@ -71,6 +72,15 @@ export function buildReading(ctx: ReadingDeclarationContext, tools: TreeTools): 
       const step = buildQuantity(clause.quantity(), file, report);
       const u = clause.unit();
       const quoted = u.STRING();
+      // R-READ-2: the calendar words a reading converts between are days and weeks; any other unit is UCUM text.
+      for (const written of [u, clause.quantity().unit()]) {
+        const plain = written === null || written.STRING() !== null ? '' : written.start!.text!;
+        // Months, years and seconds in the step are refused by name where the quantity is read, just above.
+        const refused = written !== u && /^(month|year|(milli)?second)s?$/.test(plain);
+        if (plain !== '' && !refused && !/^(day|week)s?$/.test(plain)) {
+          report('SYNTAX_ERROR', spanOf(written!), `A reading is held in 'days' or 'weeks', or in a UCUM unit in single quotes such as 'mm[Hg]'. '${plain}' is neither.`);
+        }
+      }
       unit ??= {
         span,
         unit: { span: spanOf(u), value: quoted === null ? u.start!.text! : helpers(tools).text(quoted).value, quoted: quoted !== null },
@@ -130,8 +140,8 @@ export function buildEvent(ctx: EventDeclarationContext, tools: TreeTools): Even
     }
   }
   const annotations = tools.annotations(ctx.annotation());
-  // 'counts from' and 'not within' were refused by name above, so the clause list is not asked about them again.
-  const listed = found.filter((f) => f.clause !== 'counts from' && f.clause !== 'not within');
+  // These three were refused by name above, so the clause list is not asked about them again.
+  const listed = found.filter((f) => !['counts from', 'not within', 'current within'].includes(f.clause));
   tools.check('event', spanBetween(tools.file, ctx.start!, ctx.identifier().stop!), [...listed, ...annotations.clauses].sort(byPosition));
   return { kind: 'event', span: spanOf(ctx), name: name(ctx.identifier()), ...selection, datedBy, elapsed, rationale: annotations.rationale, cites: annotations.cites };
 }
@@ -142,18 +152,15 @@ export function buildKnown(ctx: KnownDeclarationContext, annotationList: readonl
   const { name, word } = helpers(tools);
   const [nameId, fact] = ctx.identifier();
   const falseWhen = ctx.settledCause().map((cause) => word(cause.start!));
-  const seen = new Set<string>();
   for (const cause of falseWhen) {
     // R-KNOWN-3: this clause can never be a way round a disagreement or an unreadable record.
     if (cause.value === 'conflicting') {
       report('SYNTAX_ERROR', cause.span, "'false when conflicting' cannot be written. When records disagree, the provider must settle it; a plan cannot treat a disagreement as an answer.");
     } else if (cause.value === 'invalid') {
       report('SYNTAX_ERROR', cause.span, "'false when invalid' cannot be written. An unreadable record may hold the answer, so the record must be corrected; a plan cannot treat it as an answer.");
-    } else if (seen.has(cause.value)) {
-      report('SYNTAX_ERROR', cause.span, `'${cause.value}' is listed twice.`);
     }
-    seen.add(cause.value);
   }
+  reportRepeats(asTexts(falseWhen), 'false when', report);
   const { clauses, rationale, cites } = tools.annotations(annotationList);
   tools.check('known', spanBetween(file, ctx.start!, nameId!.stop!), clauses);
   const last = annotationList.at(-1)?.stop ?? ctx.stop!;
@@ -166,12 +173,14 @@ export function buildOnlyOne(ctx: OnlyOneDeclarationContext, annotationList: rea
   const { name } = helpers(tools);
   const [nameId, ...members] = ctx.identifier();
   const head = spanBetween(file, ctx.start!, nameId!.stop!);
+  const nameNode = name(nameId!);
   const names = members.map(name);
   if (names.length < 2) {
-    report('SYNTAX_ERROR', head, `'only one' needs two names or more, and "${name(nameId!).value}" has one. With one name there is nothing it could disagree with.`);
+    report('SYNTAX_ERROR', head, `'only one' needs two names or more, and "${nameNode.value}" has one. With one name there is nothing it could disagree with.`);
   }
+  reportRepeats(asNames(names), 'only one', report);
   const { clauses, rationale, cites } = tools.annotations(annotationList);
   tools.check('only one', head, clauses);
   const last = annotationList.at(-1)?.stop ?? ctx.stop!;
-  return { kind: 'only one', span: spanBetween(file, ctx.start!, last), name: name(nameId!), names, rationale, cites };
+  return { kind: 'only one', span: spanBetween(file, ctx.start!, last), name: nameNode, names, rationale, cites };
 }

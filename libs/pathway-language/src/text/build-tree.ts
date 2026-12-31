@@ -20,7 +20,7 @@ import type {
   StatementContext,
 } from './grammar/generated/PplParser';
 import type { Span } from './span';
-import { decodeText, spanBetween } from './text';
+import { asNames, decodeText, reportRepeats, spanBetween } from './text';
 import type { TreeTools } from './text';
 import type {
   CitationNode,
@@ -125,7 +125,8 @@ export const CLAUSES: readonly ClauseRule[] = [
   // The short form `reading "N": "Reading" at "Event"` is a form of its own with no clauses (R-AT-1), so it has
   // no entry and is never asked for 'unit' or 'use'.
   ...rules('event', 'required', ['policy', 'records', 'sources', 'concept', 'corrections', 'admit', 'dated by', 'use', 'elapsed']),
-  ...rules('event', 'optional', ['ask', 'current within', 'rationale', 'cites']),
+  // No 'current within' (R-TIME-5, R-EVT-1); evidence.ts refuses it by name.
+  ...rules('event', 'optional', ['ask', 'rationale', 'cites']),
   ...rules('known', 'optional', ['rationale', 'cites']),
   ...rules('only one', 'optional', ['rationale', 'cites']),
   // A root, step, option or group. Two 'recommend' lines for one recommendation are a repeat (R-SHAPE-5).
@@ -238,7 +239,10 @@ export function buildTree(ctx: ProgramContext, file: string): { tree: ProgramNod
         rationale ??= text(r.STRING());
       } else if (c !== null) {
         clauses.push({ clause: 'cites', span: spanOf(c) });
-        cites ??= c.identifier().map(name);
+        if (cites === null) {
+          cites = c.identifier().map(name);
+          reportRepeats(asNames(cites), 'cites', report);
+        }
       }
     }
     return { clauses, rationale, cites: cites ?? [] };
@@ -286,6 +290,10 @@ export function buildTree(ctx: ProgramContext, file: string): { tree: ProgramNod
         rationale,
         cites,
       };
+      reportRepeats(asNames(node.covers), 'covers', report);
+      // An item is its code-system name and its code together (R-LANG-17).
+      const items = node.codes.map(({ span: at, code, system }) => ({ span: at, key: JSON.stringify([system.value, code.value]), shown: `'${code.value}' from "${system.value}"` }));
+      reportRepeats(items, 'codes', report);
       return node;
     }
 
@@ -315,7 +323,8 @@ export function buildTree(ctx: ProgramContext, file: string): { tree: ProgramNod
           quotes.push(quote);
         }
       }
-      const { clauses, rationale } = annotations(ctx.annotation());
+      // 'rationale' may stand between the clauses, as in every other statement (R-LANG-11).
+      const { clauses, rationale } = annotations(citation.annotation());
       check('citation', between(citation.start!, citation.identifier().stop!), [...found, ...clauses]);
       const node: CitationNode = { kind: 'citation', span, name: nameNode, file: fileNode, sha256, lines, quotes, rationale };
       return node;

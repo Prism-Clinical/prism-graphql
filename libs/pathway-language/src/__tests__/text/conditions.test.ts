@@ -102,7 +102,7 @@ describe('conditions', () => {
   });
 
   it('decodes escapes in a name and reports a bad one', () => {
-    expect(shape('"A\\tB"')).toEqual(ref('A\tB'));
+    expect(shape('"A\\u0042\\"C"')).toEqual(ref('AB"C'));
     expect(build('"A\\qB"').found).toEqual([expect.stringMatching(/^SYNTAX_ERROR 3-5 \\q is not an escape/)]);
   });
 });

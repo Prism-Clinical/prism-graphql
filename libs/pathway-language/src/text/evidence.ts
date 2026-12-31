@@ -28,7 +28,7 @@ import type {
   SelectionClauseContext,
 } from './grammar/generated/PplParser';
 import type { Span } from './span';
-import { decodeText, spanBetween } from './text';
+import { asTexts, decodeText, reportRepeats, spanBetween } from './text';
 import type { FoundClause, TreeTools } from './text';
 import type {
   AdmitNode,
@@ -132,6 +132,16 @@ export function buildSelection(
       const why = episode.value === 'earlier' ? 'it could match nothing' : "it would say no more than 'episode same'";
       report('SYNTAX_ERROR', episode.span, `'episode ${episode.value}' goes with 'encounter any' only. With 'encounter same' ${why}.`);
     }
+    if (kinds !== null) reportRepeats(asTexts(kinds.values), 'kind', report);
+    // R-LANG-6: there is no default, because a default would decide which records count without telling the author.
+    const parts: [unknown, string, string][] = [
+      [episode, 'episode', "Write 'episode same', 'episode any' or 'episode earlier'."],
+      [encounter, 'encounter', "Write 'encounter same' or 'encounter any'."],
+      [kinds, 'kind', "Write 'kind' and the kinds of record that count, or 'kind none'."],
+    ];
+    for (const [written, part, how] of parts) {
+      if (written === null) report('MISSING_CLAUSE', spanOf(clause), `This 'admit' has no '${part}'. An 'admit' always states the episode, the encounter and the kind. ${how}`);
+    }
     return { span: spanOf(clause), episode, encounter, kinds };
   };
 
@@ -154,11 +164,10 @@ export function buildSelection(
       const node: UsePairNode = { span: spanOf(pair), later: later!, earlier: earlier! };
       if (node.later.value === node.earlier.value) {
         report('SYNTAX_ERROR', node.span, `The two classes of a pair must differ. A record that is ${node.later.value} does not replace another that is ${node.earlier.value}.`);
-      } else if (pairs.some((p) => p.later.value === node.later.value && p.earlier.value === node.earlier.value)) {
-        report('SYNTAX_ERROR', node.span, `'${node.later.value} follows ${node.earlier.value}' is listed twice.`);
       }
       pairs.push(node);
     }
+    reportRepeats(asTexts(pairs.map((p) => ({ span: p.span, value: `${p.later.value} follows ${p.earlier.value}` }))), 'only when', report);
     if (only !== undefined && choice.value !== 'latest') {
       const last = clause.stop!;
       report('SYNTAX_ERROR', spanBetween(file, only, last), `'only when' goes with 'use latest', not with 'use ${choice.value}'.`);
@@ -169,12 +178,10 @@ export function buildSelection(
   const ask = (clause: SelectAskContext): AskNode => {
     const [question, ...answers] = clause.STRING().map(text);
     const settles = clause.settlesClause();
-    return {
-      span: spanOf(clause),
-      question: question!,
-      answers,
-      settles: settles === null ? null : { span: spanOf(settles), causes: settles.settledCause().map((cause) => word(cause.start!)) },
-    };
+    const causes = settles === null ? [] : settles.settledCause().map((cause) => word(cause.start!));
+    reportRepeats(asTexts(answers), 'answers', report);
+    reportRepeats(asTexts(causes), 'settles', report);
+    return { span: spanOf(clause), question: question!, answers, settles: settles === null ? null : { span: spanOf(settles), causes } };
   };
 
   const selection: { -readonly [K in keyof SelectionNode]: SelectionNode[K] } & { notWithin: AfterEventNode[] } = {
@@ -200,7 +207,10 @@ export function buildSelection(
       selection.records ??= versioned(clause);
     } else if (clause instanceof SelectSourcesContext) {
       found.push({ clause: 'sources', span });
-      selection.sources ??= { span, values: clause.STRING().map(text) };
+      if (selection.sources === null) {
+        selection.sources = { span, values: clause.STRING().map(text) };
+        reportRepeats(asTexts(selection.sources.values), 'sources', report);
+      }
     } else if (clause instanceof SelectConceptContext) {
       found.push({ clause: 'concept', span });
       selection.concept ??= name(clause.identifier());
@@ -213,6 +223,11 @@ export function buildSelection(
     } else if (clause instanceof SelectCurrentContext) {
       found.push({ clause: 'current within', span });
       selection.currentWithin ??= { span, quantity: duration(clause.quantity(), 'current within') };
+      // R-TIME-5, R-EVT-1.
+      if (owner === 'event') {
+        const message = `An event cannot have 'current within'. An event has two dates, when it happened and the date of its record, and nothing would say which one the limit uses. For "not too long ago", write a limit on '.elapsed' in a define, such as: define "Recent": "Event".elapsed <= 30 days`;
+        report('SYNTAX_ERROR', span, message);
+      }
     } else if (clause instanceof SelectCountsFromContext) {
       found.push({ clause: 'counts from', span });
       selection.countsFrom ??= afterEvent(clause, 'counts from');

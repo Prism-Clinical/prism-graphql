@@ -126,6 +126,7 @@ The grammar started as the trial grammar, `libs/pathway-language/trial/Ppl.g4` a
 |---|---|
 | `statement` | P1.4: gains `coversDeclaration`. P1.8a: gains `rootDeclaration`, `rootGroup` and `sequenceDeclaration`. P1.8b: gains `readingDeclaration`, `eventDeclaration`, `knownDeclaration` and `onlyOneDeclaration` |
 | `expansionDeclaration` | P1.4: `codes none` writes an expansion with no codes (R-LANG-11). `codes { }` is still read, so that the error can suggest `codes none` |
+| `citationDeclaration` | P1.10: `rationale` may stand between the clauses, as in every other statement (R-LANG-11), and no longer only after the last one. `statement` no longer adds the annotations after it |
 | `coversDeclaration` | P1.4: new. `covers '<file>' lines A to B`, the source lines the program accounts for |
 | `expression` | P1.5: gains the comparisons `<`, `<=`, `>`, `>=` and `in`, for limits (clinical vocabulary design 5.4) |
 | `term` | P1.5: gains the interval selector |

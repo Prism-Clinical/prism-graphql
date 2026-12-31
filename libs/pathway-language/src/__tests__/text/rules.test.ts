@@ -301,16 +301,17 @@ describe('recommendations', () => {
   it("reads the source's words of strength, and strength none; an empty strength is an error [LI]", () => {
     expect(shape(rec(["strength 'may be considered'"], ['strength']).strength)).toEqual({ words: { value: 'may be considered' } });
     expect(shape(rec(['strength none'], ['strength']).strength)).toEqual({ words: null });
-    const message = "A strength quotes the source's own words. If the source does not say, write 'strength none'.";
-    expect(errors(recommendation(["strength ''"], ['strength']))).toEqual([`SYNTAX_ERROR 9:12 ${message}`]);
-    expect(errors(recommendation(["strength '  '"], ['strength']))).toEqual([`SYNTAX_ERROR 9:12 ${message}`]);
+    // The shared check of R-LANG-16 (P1.10) reports it, and says to write 'none'.
+    const message = (what: string) => `This text ${what}. Text needs at least one character that can be seen. If something is absent on purpose, write 'none' where the clause allows it, or leave an optional clause out.`;
+    expect(errors(recommendation(["strength ''"], ['strength']))).toEqual([`SYNTAX_ERROR 9:12 ${message('is empty')}`]);
+    expect(errors(recommendation(["strength '  '"], ['strength']))).toEqual([`SYNTAX_ERROR 9:12 ${message('holds only spaces or characters that cannot be seen')}`]);
   });
 
   it('reads overrides, null when it is not written, and refuses one name twice [LI]', () => {
     expect(rec([]).overrides).toBeNull();
     expect(rec(['overrides "A"']).overrides!.map((n) => n.value)).toEqual(['A']);
     expect(rec(['overrides "A", "B"']).overrides!.map((n) => n.value)).toEqual(['A', 'B']);
-    expect(errors(recommendation(['overrides "A", "B", "A"']))).toEqual([`SYNTAX_ERROR 10:23 "A" is listed twice in this 'overrides'.`]);
+    expect(errors(recommendation(['overrides "A", "B", "A"']))).toEqual([`SYNTAX_ERROR 10:23 "A" is listed twice in 'overrides'.`]);
   });
 
   it('reads both reviewers [LI]', () => {
