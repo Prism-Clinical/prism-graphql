@@ -94,7 +94,7 @@ export function selectWithSettings(settings: ExplicitAssertionSettings, valueSet
     s1,
     valueSet: settings.valueSet,
     expansion: valueSets[settings.valueSet]!,
-    // The compiled rules: encounter and episode verbatim, assertionKind as its validated `in` list.
+    // The compiled rules: encounter and episode in the JSON shapes S3 reads, rebuilt by the one adapter; assertionKind as its validated `in` list.
     admissible: { ...legacyAdmissibleRules(settings.admissible), assertionKind: { in: settings.admissible.assertionKinds } },
     contextEncounter: input.contextEncounter,
     contextEpisode: input.contextEpisode,

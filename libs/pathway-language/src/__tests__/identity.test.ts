@@ -7,6 +7,7 @@
  * profile version) keeps one specified meaning across releases. That is a versioning obligation
  * (proposal 2.2, Rule B), not something a unit test can show.
  */
+import { legacyAdmissibleRules } from '../compile/legacy-rules';
 import { createHash } from 'node:crypto';
 import canonicalize from 'canonicalize';
 import { contractDigestProjection } from '../identity';
@@ -355,5 +356,17 @@ describe('ownership', () => {
     const u = id({ ...input, contextEncounter: en } as NeedIdentityInput) as { unresolvedBindings: string[] };
     expect(Object.isFrozen(u.unresolvedBindings)).toBe(true);
     expect(Object.isFrozen(en.unknown)).toBe(false);
+  });
+});
+
+describe('P2.5 the adapter from typed admissible rules to the JSON shapes', () => {
+  // The P2.5 review found that nothing tested these refusals.
+  it('refuses a rule word that has no engine form, and never guesses one', () => {
+    expect(() => legacyAdmissibleRules({ episode: 'earlier', encounter: 'same', assertionKinds: [] } as never)).toThrow(/invariant: episode rule "earlier" has no engine form/);
+    expect(() => legacyAdmissibleRules({ episode: 'same', encounter: 'other', assertionKinds: [] } as never)).toThrow(/invariant: encounter rule "other" has no engine form/);
+  });
+  it('gives the two encounter shapes', () => {
+    expect(legacyAdmissibleRules({ episode: 'same', encounter: 'any', assertionKinds: [] } as never).encounter).toEqual({ anyInEpisode: true });
+    expect(legacyAdmissibleRules({ episode: 'same', encounter: 'same', assertionKinds: [] } as never).encounter).toEqual({ eq: [{ field: ['c', 'encounter'] }, { ref: 'ctx.encounter' }] });
   });
 });

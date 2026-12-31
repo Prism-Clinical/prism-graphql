@@ -38,7 +38,7 @@ Each declaration keeps its source JSON Pointer:
 
 - **Predicate** (with `applicability: true` for the top-level one): `expr`, a tree of `ref`, `evidenceValue`, `all` and `hole`, each node with its location.
 - **EvidenceQuery**: `contract` is a whole-contract hole, a validated `explicit-assertion-v0` contract or, in a `PreviewPackage` only, an `explicit-assertion-v0-incomplete` contract.
-  - **Complete contract.** It has the record type, sources, value set, authority rule, the recognized admissible rules, `establishes`/`refutes` as `{field, enumType, value}`, and a frozen copy of the authored contract (`source`) for S1–S3 reuse.
+  - **Complete contract.** It has the record type, sources, value set, authority rule, the admissible rules as typed words (`episode: 'same'`, `encounter: 'same'` or `'any'`), `establishes`/`refutes` as `{field, enumType, value}`. It keeps no copy of the authored contract: S3 and the contract digest get the old JSON rule shapes from one temporary adapter, `src/compile/legacy-rules.ts`.
   - **Incomplete contract.** It has the same settings. Each criterion is `{kind: 'complete', criterion}` or `{kind: 'hole', hole, location}`, and `disjointness: {status: 'Pending', holes, locations}` (see below).
   - **Typing.** `CompiledPackage` is typed to hold complete contracts only, and `compile` checks this before producing one.
 - **Finding**: `status`, `label`, `heading`, an `urgency` hole and `cites`.
