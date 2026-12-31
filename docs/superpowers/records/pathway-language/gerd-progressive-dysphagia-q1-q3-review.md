@@ -4,7 +4,7 @@
 
 **Date:** 2026-10-03
 
-**Parent record:** [Interpretation draft](gerd-progressive-dysphagia-interpretation-draft.md), section 5, Q1–Q3. **Story:** [L00.1.a](../../specs/2026-10-01-pathway-language-level-3-story-spec.md#l00-1-a).
+**Parent record:** [Interpretation draft](gerd-progressive-dysphagia-interpretation-draft.md), section 5, Q1–Q3. **Story:** [L00.1.a](../../specs/archive/2026-10-01-pathway-language-level-3-story-spec.md#l00-1-a).
 
 **Problem:** Given the source’s differing descriptions of dysphagia, establish what symptom evidence satisfies this one alarm: line 86, “Progressive dysphagia (particularly solids before liquids)”.
 

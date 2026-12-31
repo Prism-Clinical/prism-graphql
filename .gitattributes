@@ -14,3 +14,6 @@
 # printing thousands of generated lines, and `linguist-generated` folds them in GitHub pull requests.
 # Neither changes checkout bytes or blob hashes. CI still regenerates the files and fails if they differ.
 /libs/pathway-language/src/text/grammar/generated/* -diff linguist-generated=true
+# Parts of the split guide (written by docs/superpowers/tools/split_doc.py): each part keeps the blank line that
+# stood before the next heading, so that joining the parts gives the original text back byte for byte.
+/libs/pathway-language/docs/guide/*.md whitespace=-blank-at-eof

@@ -14,7 +14,7 @@ Read these existing documents before proposing a new contract:
 
 - [Architecture RFC](../../../specs/2026-09-28-pathway-language-rfc.md).
 - [Stage A specification](../../../specs/2026-09-30-pathway-language-stage-a-spec.md), especially §§4, 7, 9.1 (distinct input actions), 11–12, §14 rows B-04/B-15/B-26/B-28, and §15.1 (C-01).
-- [Level 3 delivery stories](../../../specs/2026-10-01-pathway-language-level-3-story-spec.md), F04/F05 and their acceptance gates.
+- [Level 3 delivery stories](../../../specs/archive/2026-10-01-pathway-language-level-3-story-spec.md), F04/F05 and their acceptance gates.
 - [First-program contract and I7](../first-program-implementation-contract.md).
 - [Evidence-query contract](../evidence-query-to-predicate-contract.md).
 - [Need identity decisions](../need-identity-proposal.md).
