@@ -80,7 +80,7 @@ evidence "Screening culture positive"
 |---|---|
 | The latest records (R-DIS-2a) all fall in one class | That class decides, as if they were the only records. Earlier records are set aside with the reason "not the latest" |
 | The latest records fall in more than one class | Unknown(Conflicting), with the kind from SPEC R-FIX-4 worked out over those records only. The provider is asked, as for any disagreement |
-| An admitted, current record has no usable date | Unknown(Invalid), unless the date is missing and every possible date gives the same outcome (VOCAB R-TIME-8; owner, 2026-12-31). It might be the latest one, so it is never skipped. If the dated records also disagree, both causes are present; what is then asked is SPEC R-FIX-4 open point d, and is not presumed here |
+| An admitted, current record has no usable date | Unknown(Invalid), unless the date is missing and every possible date gives the same outcome (VOCAB R-TIME-8; owner, 2026-12-31). It might be the latest one, so it is never skipped. If the date matters and the dated records also disagree, both causes are present; what is then asked is SPEC R-FIX-4 open point d, and is not presumed here |
 | A record with no time of day shares its date with the latest timed record | Both are latest records (R-DIS-2a). If their classes differ, Unknown(Conflicting) |
 | One of the latest records cannot be read | Unknown(Invalid). The item never falls back to an older record |
 | An earlier record cannot be read, and its date can | It is set aside as replaced, like any earlier record |
@@ -174,7 +174,7 @@ Named so that nobody assumes they are covered. Each waits until a care plan need
 | SPEC R-FIX-4, "The care plan may say otherwise, one evidence item at a time … not designed yet" | Replace with R-DIS-1 to R-DIS-14 |
 | SPEC R-FIX-4, point g | Closed by this design |
 | SPEC R-FIX-4, first rule, "No record wins for being newer" | Add what VOCAB R-READ-4 already says of itself: by a rule of PPL's own. A care plan may say it, at the item |
-| SPEC R-FIX-4, points a to f and h | Unchanged and not presumed. Point h gains one case: under `use latest`, a record dated after the provider's answer. Until h is decided it is handled as SPEC R-FIX-1 says. Point d gains two: an undated record together with a disagreement, and, if an answer may ever settle an `invalid` record, a settled record with no date, which R-DIS-4 cannot place in time |
+| SPEC R-FIX-4, points a to f and h | Unchanged and not presumed. Point h gains one case: under `use latest`, a record dated after the provider's answer. Until h is decided it is handled as SPEC R-FIX-1 says. Point d gains two: an undated record together with a disagreement, when its date matters; and a settled record with no date, when its date matters. VOCAB R-TIME-8 makes the second possible, because records that disagree whatever the date can be settled with one of them undated |
 | SPEC acceptance test T13 | New rows for `use latest`, `use first` and the limited form |
 | SPEC 5.1 | `use` becomes an optional clause of `evidence`. The example is unchanged |
 | SPEC R-LANG-5 | Add `use` on `evidence` to the optional clauses. It is an error under policy version `'0'` |
@@ -251,7 +251,7 @@ Questions for a clinician, not settled here:
 
 1. For a repeated screening test, should a later negative replace an earlier positive, as well as the reverse?
 2. For which facts is "the latest record" the right reading, and for which must every record agree?
-3. Is a record's clinical date reliable enough in practice to decide by? Where it is missing, the item is unknown.
+3. Is a record's clinical date reliable enough in practice to decide by? Where it is missing and it matters, the item is unknown, and the provider is asked for it.
 
 ## 13. Decisions for the owner
 
