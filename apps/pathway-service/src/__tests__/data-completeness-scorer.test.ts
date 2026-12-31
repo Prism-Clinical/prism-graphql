@@ -10,7 +10,7 @@ import {
   ScoringType,
   PropagationConfig,
 } from '../services/confidence/types';
-import { REFERENCE_PATIENT, EMPTY_PATIENT, makeGraphContext } from './fixtures/reference-patient-context';
+import { REFERENCE_PATIENT, EMPTY_PATIENT, makeGraphContext, makeLinkedCodeContext } from './fixtures/reference-patient-context';
 
 function makeNode(overrides: Partial<GraphNode> = {}): GraphNode {
   return {
@@ -76,7 +76,7 @@ describe('DataCompletenessScorer', () => {
         node,
         signalDefinition: makeSignalDef(),
         patientContext: patient,
-        graphContext: makeGraphContext([node]),
+        graphContext: makeLinkedCodeContext(node),
       });
       expect(result.score).toBe(1.0);
       expect(result.missingInputs).toHaveLength(0);
@@ -95,10 +95,10 @@ describe('DataCompletenessScorer', () => {
         node,
         signalDefinition: makeSignalDef(),
         patientContext: patient,
-        graphContext: makeGraphContext([node]),
+        graphContext: makeLinkedCodeContext(node),
       });
       expect(result.score).toBe(0.5);
-      expect(result.missingInputs).toContain('result_value');
+      expect(result.missingInputs).toEqual(['result_value:58410-2']);
     });
 
     it('should score 0.0 when no matching lab result exists', () => {
@@ -110,11 +110,10 @@ describe('DataCompletenessScorer', () => {
         node,
         signalDefinition: makeSignalDef(),
         patientContext: EMPTY_PATIENT,
-        graphContext: makeGraphContext([node]),
+        graphContext: makeLinkedCodeContext(node),
       });
       expect(result.score).toBe(0.0);
-      expect(result.missingInputs).toContain('result_value');
-      expect(result.missingInputs).toContain('result_date');
+      expect(result.missingInputs).toEqual(['result_value:58410-2', 'result_date:58410-2']);
     });
 
     it('should not match medications with a missing or empty display name', () => {

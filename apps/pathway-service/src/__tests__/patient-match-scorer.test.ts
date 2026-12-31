@@ -5,7 +5,7 @@ import {
   ScoringType,
   PatientContext,
 } from '../services/confidence/types';
-import { REFERENCE_PATIENT, EMPTY_PATIENT, FULLY_MATCHED_PATIENT, makeGraphContext } from './fixtures/reference-patient-context';
+import { REFERENCE_PATIENT, EMPTY_PATIENT, FULLY_MATCHED_PATIENT, makeGraphContext, makeLinkedCodeContext } from './fixtures/reference-patient-context';
 
 function makeSignalDef(): SignalDefinition {
   return {
@@ -39,7 +39,7 @@ describe('PatientMatchQualityScorer', () => {
         node,
         signalDefinition: makeSignalDef(),
         patientContext: REFERENCE_PATIENT,
-        graphContext: makeGraphContext(),
+        graphContext: makeLinkedCodeContext(node),
       });
       expect(result.score).toBe(1.0);
     });
@@ -53,7 +53,7 @@ describe('PatientMatchQualityScorer', () => {
         node,
         signalDefinition: makeSignalDef(),
         patientContext: REFERENCE_PATIENT, // Has O34.211 which is more specific than O34.2
-        graphContext: makeGraphContext(),
+        graphContext: makeLinkedCodeContext(node),
       });
       expect(result.score).toBe(1.0);
     });
@@ -68,7 +68,7 @@ describe('PatientMatchQualityScorer', () => {
         node,
         signalDefinition: makeSignalDef(),
         patientContext: { ...REFERENCE_PATIENT, conditionCodes: [{ code: 'O34', system: 'ICD-10' }] },
-        graphContext: makeGraphContext(),
+        graphContext: makeLinkedCodeContext(node),
       });
       expect(result.score).toBe(0.7);
     });
@@ -82,7 +82,7 @@ describe('PatientMatchQualityScorer', () => {
         node,
         signalDefinition: makeSignalDef(),
         patientContext: REFERENCE_PATIENT,
-        graphContext: makeGraphContext(),
+        graphContext: makeLinkedCodeContext(node),
       });
       expect(result.score).toBe(0.0);
     });
@@ -96,7 +96,7 @@ describe('PatientMatchQualityScorer', () => {
         node,
         signalDefinition: makeSignalDef(),
         patientContext: EMPTY_PATIENT,
-        graphContext: makeGraphContext(),
+        graphContext: makeLinkedCodeContext(node),
       });
       expect(result.score).toBe(0.0);
       expect(result.metadata).toHaveProperty('critical', true);

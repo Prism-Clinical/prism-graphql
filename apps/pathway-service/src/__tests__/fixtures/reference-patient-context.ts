@@ -87,3 +87,25 @@ export function makeGraphContext(nodes: GraphNode[] = [], edges: GraphEdge[] = [
     },
   };
 }
+
+/**
+ * Graph context in which `node` has one CodeEntry child, linked by a HAS_CODE edge and built
+ * from the node's `code_system` / `code_value` properties. The scorers read codes only from
+ * linked CodeEntry nodes (see services/confidence/code-lookup.ts), never from the node itself.
+ */
+export function makeLinkedCodeContext(node: GraphNode): GraphContext {
+  const codeNode: GraphNode = {
+    id: `${node.id}-code`,
+    nodeIdentifier: `${node.nodeIdentifier}-code`,
+    nodeType: 'CodeEntry',
+    properties: { code_system: node.properties.code_system, code_value: node.properties.code_value },
+  };
+  const edge: GraphEdge = {
+    id: `${node.id}-has-code`,
+    edgeType: 'HAS_CODE',
+    sourceId: node.nodeIdentifier,
+    targetId: codeNode.nodeIdentifier,
+    properties: {},
+  };
+  return makeGraphContext([node, codeNode], [edge]);
+}

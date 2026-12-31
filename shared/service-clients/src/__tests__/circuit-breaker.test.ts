@@ -4,22 +4,37 @@
  * Tests for circuit breaker pattern implementation.
  */
 
-import { CircuitBreaker, CircuitBreakerState, CircuitBreakerConfig } from '../common/circuit-breaker';
+import { CircuitBreaker, CircuitBreakerError, StateChangeEvent } from '../common/circuit-breaker';
+import { CircuitState, CircuitBreakerConfig } from '../common/types';
 
 describe('CircuitBreaker', () => {
   let circuitBreaker: CircuitBreaker;
 
+  const SERVICE = 'test-service';
   const defaultConfig: CircuitBreakerConfig = {
     failureThreshold: 5,
     failureWindow: 60000, // 60 seconds
     resetTimeout: 30000, // 30 seconds
     halfOpenRequests: 3,
-    serviceName: 'test-service',
+  };
+  // The breaker closes again after ceil(halfOpenRequests / 2) successful probes.
+  const successesToClose = Math.ceil(defaultConfig.halfOpenRequests / 2);
+
+  const failureCount = () => circuitBreaker.getStats().failures;
+  const openCircuit = () => {
+    for (let i = 0; i < defaultConfig.failureThreshold; i++) {
+      circuitBreaker.recordFailure();
+    }
+  };
+  const moveToHalfOpen = () => {
+    openCircuit();
+    jest.advanceTimersByTime(defaultConfig.resetTimeout + 1000);
+    circuitBreaker.canExecute(); // reading the state applies the timeout
   };
 
   beforeEach(() => {
     jest.useFakeTimers();
-    circuitBreaker = new CircuitBreaker(defaultConfig);
+    circuitBreaker = new CircuitBreaker(SERVICE, defaultConfig);
   });
 
   afterEach(() => {
@@ -28,15 +43,19 @@ describe('CircuitBreaker', () => {
 
   describe('Initial state', () => {
     it('should start in CLOSED state', () => {
-      expect(circuitBreaker.getState()).toBe(CircuitBreakerState.CLOSED);
+      expect(circuitBreaker.getState()).toBe(CircuitState.CLOSED);
     });
 
     it('should allow requests initially', () => {
-      expect(circuitBreaker.isRequestAllowed()).toBe(true);
+      expect(circuitBreaker.canExecute()).toBe(true);
     });
 
     it('should have zero failure count initially', () => {
-      expect(circuitBreaker.getFailureCount()).toBe(0);
+      expect(failureCount()).toBe(0);
+    });
+
+    it('should report its name', () => {
+      expect(circuitBreaker.getName()).toBe(SERVICE);
     });
   });
 
@@ -44,7 +63,7 @@ describe('CircuitBreaker', () => {
     it('should track failures', () => {
       circuitBreaker.recordFailure();
 
-      expect(circuitBreaker.getFailureCount()).toBe(1);
+      expect(failureCount()).toBe(1);
     });
 
     it('should increment failure count on each failure', () => {
@@ -52,15 +71,16 @@ describe('CircuitBreaker', () => {
       circuitBreaker.recordFailure();
       circuitBreaker.recordFailure();
 
-      expect(circuitBreaker.getFailureCount()).toBe(3);
+      expect(failureCount()).toBe(3);
     });
 
-    it('should reset failure count on success', () => {
+    it('should keep failures inside the window when a call succeeds (sliding window)', () => {
       circuitBreaker.recordFailure();
       circuitBreaker.recordFailure();
       circuitBreaker.recordSuccess();
 
-      expect(circuitBreaker.getFailureCount()).toBe(0);
+      expect(failureCount()).toBe(2);
+      expect(circuitBreaker.getStats().consecutiveSuccesses).toBe(1);
     });
 
     it('should expire old failures outside the window', () => {
@@ -74,137 +94,124 @@ describe('CircuitBreaker', () => {
       circuitBreaker.recordFailure();
 
       // Old failures should be expired, only new one counted
-      expect(circuitBreaker.getFailureCount()).toBe(1);
+      expect(failureCount()).toBe(1);
+    });
+
+    it('should clear failures on manual reset', () => {
+      openCircuit();
+
+      circuitBreaker.reset();
+
+      expect(circuitBreaker.getState()).toBe(CircuitState.CLOSED);
+      expect(failureCount()).toBe(0);
     });
   });
 
   describe('State transitions', () => {
     describe('CLOSED -> OPEN', () => {
-      it('should open circuit after reaching failure threshold', () => {
-        for (let i = 0; i < defaultConfig.failureThreshold; i++) {
+      it('should stay closed below the failure threshold', () => {
+        for (let i = 0; i < defaultConfig.failureThreshold - 1; i++) {
           circuitBreaker.recordFailure();
         }
 
-        expect(circuitBreaker.getState()).toBe(CircuitBreakerState.OPEN);
+        expect(circuitBreaker.getState()).toBe(CircuitState.CLOSED);
+      });
+
+      it('should open circuit after reaching failure threshold', () => {
+        openCircuit();
+
+        expect(circuitBreaker.getState()).toBe(CircuitState.OPEN);
       });
 
       it('should block requests when OPEN', () => {
-        // Open the circuit
-        for (let i = 0; i < defaultConfig.failureThreshold; i++) {
-          circuitBreaker.recordFailure();
-        }
+        openCircuit();
 
-        expect(circuitBreaker.isRequestAllowed()).toBe(false);
+        expect(circuitBreaker.canExecute()).toBe(false);
       });
     });
 
     describe('OPEN -> HALF_OPEN', () => {
-      it('should transition to HALF_OPEN after reset timeout', () => {
-        // Open the circuit
-        for (let i = 0; i < defaultConfig.failureThreshold; i++) {
-          circuitBreaker.recordFailure();
-        }
+      it('should stay OPEN until the reset timeout has passed', () => {
+        openCircuit();
 
-        expect(circuitBreaker.getState()).toBe(CircuitBreakerState.OPEN);
+        jest.advanceTimersByTime(defaultConfig.resetTimeout - 1000);
 
-        // Advance time past reset timeout
-        jest.advanceTimersByTime(defaultConfig.resetTimeout + 1000);
-
-        // Check if request is allowed (triggers state check)
-        circuitBreaker.isRequestAllowed();
-
-        expect(circuitBreaker.getState()).toBe(CircuitBreakerState.HALF_OPEN);
+        expect(circuitBreaker.getState()).toBe(CircuitState.OPEN);
       });
 
-      it('should allow limited requests in HALF_OPEN state', () => {
-        // Open the circuit
-        for (let i = 0; i < defaultConfig.failureThreshold; i++) {
-          circuitBreaker.recordFailure();
-        }
+      it('should transition to HALF_OPEN after reset timeout', () => {
+        openCircuit();
+        expect(circuitBreaker.getState()).toBe(CircuitState.OPEN);
 
-        // Transition to HALF_OPEN
         jest.advanceTimersByTime(defaultConfig.resetTimeout + 1000);
-        circuitBreaker.isRequestAllowed();
 
-        // Should allow up to halfOpenRequests
-        let allowedCount = 0;
+        expect(circuitBreaker.canExecute()).toBe(true);
+        expect(circuitBreaker.getState()).toBe(CircuitState.HALF_OPEN);
+      });
+
+      it('should allow limited requests in HALF_OPEN state', async () => {
+        moveToHalfOpen();
+
+        // Probes that never settle, so the breaker stays HALF_OPEN while we count.
+        const probe = jest.fn(() => new Promise<string>(() => {}));
+        const rejections: unknown[] = [];
         for (let i = 0; i < defaultConfig.halfOpenRequests + 2; i++) {
-          if (circuitBreaker.isRequestAllowed()) {
-            allowedCount++;
-          }
+          circuitBreaker.execute(probe).catch((e) => rejections.push(e));
         }
+        await Promise.resolve();
+        await Promise.resolve();
 
-        expect(allowedCount).toBe(defaultConfig.halfOpenRequests);
+        expect(probe).toHaveBeenCalledTimes(defaultConfig.halfOpenRequests);
+        expect(rejections).toHaveLength(2);
+        expect(rejections[0]).toBeInstanceOf(CircuitBreakerError);
+        expect((rejections[0] as CircuitBreakerError).circuitState).toBe(CircuitState.HALF_OPEN);
       });
     });
 
     describe('HALF_OPEN -> CLOSED', () => {
-      it('should close circuit after successful request in HALF_OPEN', () => {
-        // Open the circuit
-        for (let i = 0; i < defaultConfig.failureThreshold; i++) {
-          circuitBreaker.recordFailure();
+      it('should close circuit after enough successful requests in HALF_OPEN', () => {
+        moveToHalfOpen();
+
+        for (let i = 0; i < successesToClose - 1; i++) {
+          circuitBreaker.recordSuccess();
         }
+        expect(circuitBreaker.getState()).toBe(CircuitState.HALF_OPEN);
 
-        // Transition to HALF_OPEN
-        jest.advanceTimersByTime(defaultConfig.resetTimeout + 1000);
-        circuitBreaker.isRequestAllowed();
-
-        // Record successful request
         circuitBreaker.recordSuccess();
-
-        expect(circuitBreaker.getState()).toBe(CircuitBreakerState.CLOSED);
+        expect(circuitBreaker.getState()).toBe(CircuitState.CLOSED);
       });
 
       it('should reset failure count when closing', () => {
-        // Open the circuit
-        for (let i = 0; i < defaultConfig.failureThreshold; i++) {
-          circuitBreaker.recordFailure();
+        moveToHalfOpen();
+        for (let i = 0; i < successesToClose; i++) {
+          circuitBreaker.recordSuccess();
         }
 
-        // Transition to HALF_OPEN and close
-        jest.advanceTimersByTime(defaultConfig.resetTimeout + 1000);
-        circuitBreaker.isRequestAllowed();
-        circuitBreaker.recordSuccess();
-
-        expect(circuitBreaker.getFailureCount()).toBe(0);
+        expect(failureCount()).toBe(0);
       });
     });
 
     describe('HALF_OPEN -> OPEN', () => {
       it('should re-open circuit on failure in HALF_OPEN', () => {
-        // Open the circuit
-        for (let i = 0; i < defaultConfig.failureThreshold; i++) {
-          circuitBreaker.recordFailure();
-        }
+        moveToHalfOpen();
 
-        // Transition to HALF_OPEN
-        jest.advanceTimersByTime(defaultConfig.resetTimeout + 1000);
-        circuitBreaker.isRequestAllowed();
-
-        // Record failure in HALF_OPEN
         circuitBreaker.recordFailure();
 
-        expect(circuitBreaker.getState()).toBe(CircuitBreakerState.OPEN);
+        expect(circuitBreaker.getState()).toBe(CircuitState.OPEN);
       });
 
       it('should reset the timeout when re-opening', () => {
-        // Open the circuit
-        for (let i = 0; i < defaultConfig.failureThreshold; i++) {
-          circuitBreaker.recordFailure();
-        }
-
-        // Transition to HALF_OPEN
-        jest.advanceTimersByTime(defaultConfig.resetTimeout + 1000);
-        circuitBreaker.isRequestAllowed();
+        moveToHalfOpen();
 
         // Record failure to re-open
         circuitBreaker.recordFailure();
 
         // Should need to wait full reset timeout again
         jest.advanceTimersByTime(defaultConfig.resetTimeout - 1000);
-        circuitBreaker.isRequestAllowed();
+        expect(circuitBreaker.getState()).toBe(CircuitState.OPEN);
 
-        expect(circuitBreaker.getState()).toBe(CircuitBreakerState.OPEN);
+        jest.advanceTimersByTime(2000);
+        expect(circuitBreaker.getState()).toBe(CircuitState.HALF_OPEN);
       });
     });
   });
@@ -224,7 +231,8 @@ describe('CircuitBreaker', () => {
 
       await circuitBreaker.execute(action);
 
-      expect(circuitBreaker.getFailureCount()).toBe(0);
+      expect(failureCount()).toBe(0);
+      expect(circuitBreaker.getStats().successes).toBe(1);
     });
 
     it('should record failure on failed execution', async () => {
@@ -232,32 +240,29 @@ describe('CircuitBreaker', () => {
 
       await expect(circuitBreaker.execute(action)).rejects.toThrow('failed');
 
-      expect(circuitBreaker.getFailureCount()).toBe(1);
+      expect(failureCount()).toBe(1);
     });
 
-    it('should throw CircuitOpenError when circuit is OPEN', async () => {
-      // Open the circuit
-      for (let i = 0; i < defaultConfig.failureThreshold; i++) {
-        circuitBreaker.recordFailure();
-      }
+    it('should throw CircuitBreakerError when circuit is OPEN', async () => {
+      openCircuit();
 
       const action = jest.fn();
 
-      await expect(circuitBreaker.execute(action)).rejects.toThrow('Circuit breaker is OPEN');
+      const error: CircuitBreakerError = await circuitBreaker.execute(action).catch((e) => e);
+      expect(error).toBeInstanceOf(CircuitBreakerError);
+      expect(error.message).toBe(`Circuit breaker for ${SERVICE} is open`);
+      expect(error.circuitName).toBe(SERVICE);
+      expect(error.circuitState).toBe(CircuitState.OPEN);
       expect(action).not.toHaveBeenCalled();
     });
 
     it('should use fallback when circuit is OPEN', async () => {
       const fallback = jest.fn().mockResolvedValue('fallback');
-
-      // Open the circuit
-      for (let i = 0; i < defaultConfig.failureThreshold; i++) {
-        circuitBreaker.recordFailure();
-      }
+      openCircuit();
 
       const action = jest.fn();
 
-      const result = await circuitBreaker.execute(action, { fallback });
+      const result = await circuitBreaker.execute(action, fallback);
 
       expect(action).not.toHaveBeenCalled();
       expect(fallback).toHaveBeenCalled();
@@ -266,48 +271,58 @@ describe('CircuitBreaker', () => {
   });
 
   describe('Events', () => {
-    it('should emit event when circuit opens', () => {
-      const onOpen = jest.fn();
-      circuitBreaker.on('open', onOpen);
+    let changes: StateChangeEvent[];
 
-      for (let i = 0; i < defaultConfig.failureThreshold; i++) {
-        circuitBreaker.recordFailure();
-      }
-
-      expect(onOpen).toHaveBeenCalledWith({ serviceName: 'test-service' });
+    beforeEach(() => {
+      changes = [];
+      circuitBreaker.on('stateChange', (event: StateChangeEvent) => changes.push(event));
     });
 
-    it('should emit event when circuit closes', () => {
-      const onClose = jest.fn();
-      circuitBreaker.on('close', onClose);
+    it('should emit event when circuit opens', () => {
+      openCircuit();
 
-      // Open the circuit
-      for (let i = 0; i < defaultConfig.failureThreshold; i++) {
-        circuitBreaker.recordFailure();
-      }
-
-      // Transition to HALF_OPEN and close
-      jest.advanceTimersByTime(defaultConfig.resetTimeout + 1000);
-      circuitBreaker.isRequestAllowed();
-      circuitBreaker.recordSuccess();
-
-      expect(onClose).toHaveBeenCalledWith({ serviceName: 'test-service' });
+      expect(changes).toHaveLength(1);
+      expect(changes[0]).toMatchObject({
+        circuitName: SERVICE,
+        previousState: CircuitState.CLOSED,
+        newState: CircuitState.OPEN,
+        failureCount: defaultConfig.failureThreshold,
+      });
     });
 
     it('should emit event when transitioning to half-open', () => {
-      const onHalfOpen = jest.fn();
-      circuitBreaker.on('halfOpen', onHalfOpen);
+      moveToHalfOpen();
 
-      // Open the circuit
-      for (let i = 0; i < defaultConfig.failureThreshold; i++) {
-        circuitBreaker.recordFailure();
+      expect(changes[changes.length - 1]).toMatchObject({
+        circuitName: SERVICE,
+        previousState: CircuitState.OPEN,
+        newState: CircuitState.HALF_OPEN,
+      });
+    });
+
+    it('should emit event when circuit closes', () => {
+      moveToHalfOpen();
+      for (let i = 0; i < successesToClose; i++) {
+        circuitBreaker.recordSuccess();
       }
 
-      // Transition to HALF_OPEN
-      jest.advanceTimersByTime(defaultConfig.resetTimeout + 1000);
-      circuitBreaker.isRequestAllowed();
+      expect(changes.map((c) => c.newState)).toEqual([
+        CircuitState.OPEN,
+        CircuitState.HALF_OPEN,
+        CircuitState.CLOSED,
+      ]);
+    });
 
-      expect(onHalfOpen).toHaveBeenCalledWith({ serviceName: 'test-service' });
+    it('should emit a rejected event when a call is refused', async () => {
+      const onRejected = jest.fn();
+      circuitBreaker.on('rejected', onRejected);
+      openCircuit();
+
+      await expect(circuitBreaker.execute(jest.fn())).rejects.toBeInstanceOf(CircuitBreakerError);
+
+      expect(onRejected).toHaveBeenCalledWith(
+        expect.objectContaining({ circuitName: SERVICE, state: CircuitState.OPEN })
+      );
     });
   });
 
@@ -319,12 +334,10 @@ describe('CircuitBreaker', () => {
       await circuitBreaker.execute(action);
       await circuitBreaker.execute(action);
 
-      const stats = circuitBreaker.getStatistics();
-
-      expect(stats.totalRequests).toBe(3);
+      expect(circuitBreaker.getStats().totalRequests).toBe(3);
     });
 
-    it('should track successful requests', async () => {
+    it('should track successful and failed requests', async () => {
       const successAction = jest.fn().mockResolvedValue('success');
       const failAction = jest.fn().mockRejectedValue(new Error('fail'));
 
@@ -332,31 +345,20 @@ describe('CircuitBreaker', () => {
       await circuitBreaker.execute(successAction);
       await expect(circuitBreaker.execute(failAction)).rejects.toThrow();
 
-      const stats = circuitBreaker.getStatistics();
+      const stats = circuitBreaker.getStats();
 
-      expect(stats.successfulRequests).toBe(2);
-      expect(stats.failedRequests).toBe(1);
+      expect(stats.successes).toBe(2);
+      expect(stats.failures).toBe(1);
+      expect(stats.totalRequests).toBe(3);
+      expect(stats.successRate).toBeCloseTo(2 / 3);
     });
 
-    it('should track circuit open events', () => {
-      // Open the circuit multiple times
-      for (let i = 0; i < defaultConfig.failureThreshold; i++) {
-        circuitBreaker.recordFailure();
-      }
+    it('should record when the circuit opened', () => {
+      expect(circuitBreaker.getStats().openedAt).toBeNull();
 
-      // Close it
-      jest.advanceTimersByTime(defaultConfig.resetTimeout + 1000);
-      circuitBreaker.isRequestAllowed();
-      circuitBreaker.recordSuccess();
+      openCircuit();
 
-      // Open again
-      for (let i = 0; i < defaultConfig.failureThreshold; i++) {
-        circuitBreaker.recordFailure();
-      }
-
-      const stats = circuitBreaker.getStatistics();
-
-      expect(stats.circuitOpenCount).toBe(2);
+      expect(circuitBreaker.getStats().openedAt).toBeInstanceOf(Date);
     });
   });
 
@@ -366,10 +368,10 @@ describe('CircuitBreaker', () => {
         circuitBreaker.recordFailure();
       }
 
-      expect(circuitBreaker.getState()).toBe(CircuitBreakerState.OPEN);
+      expect(circuitBreaker.getState()).toBe(CircuitState.OPEN);
     });
 
-    it('should handle mixed success/failure rapidly', async () => {
+    it('should stay closed when failures stay below the threshold', async () => {
       const success = jest.fn().mockResolvedValue('ok');
       const fail = jest.fn().mockRejectedValue(new Error('fail'));
 
@@ -379,8 +381,7 @@ describe('CircuitBreaker', () => {
       await circuitBreaker.execute(success);
       await expect(circuitBreaker.execute(fail)).rejects.toThrow();
 
-      // Should still be closed (failures reset on success)
-      expect(circuitBreaker.getState()).toBe(CircuitBreakerState.CLOSED);
+      expect(circuitBreaker.getState()).toBe(CircuitState.CLOSED);
     });
 
     it('should handle concurrent requests', async () => {
@@ -402,22 +403,24 @@ describe('CircuitBreaker', () => {
     });
   });
 
+  // These three describe behaviour the code does not have yet: the constructor accepts any
+  // numbers. They fail on purpose until validation exists. See the pull request description.
   describe('Configuration validation', () => {
     it('should reject invalid failure threshold', () => {
       expect(() => {
-        new CircuitBreaker({ ...defaultConfig, failureThreshold: 0 });
+        new CircuitBreaker(SERVICE, { ...defaultConfig, failureThreshold: 0 });
       }).toThrow();
     });
 
     it('should reject invalid reset timeout', () => {
       expect(() => {
-        new CircuitBreaker({ ...defaultConfig, resetTimeout: -1 });
+        new CircuitBreaker(SERVICE, { ...defaultConfig, resetTimeout: -1 });
       }).toThrow();
     });
 
     it('should reject invalid half open requests', () => {
       expect(() => {
-        new CircuitBreaker({ ...defaultConfig, halfOpenRequests: 0 });
+        new CircuitBreaker(SERVICE, { ...defaultConfig, halfOpenRequests: 0 });
       }).toThrow();
     });
   });
