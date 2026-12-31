@@ -1,0 +1,8 @@
+# @prism/pathway-language (experimental, nonclinical)
+
+> **Experimental and nonclinical.** This package is an engineering baseline for the Prism Pathway Language (PPL). It is not clinically validated, not approved for patient care, and not used by any Prism service. Every program and record in this package and its examples is fictional or a labelled synthetic exercise. A result is never a clinical recommendation.
+
+This page has two parts. **Part 1 (this guide)** explains what PPL is and how to run, read, change and verify it. **Part 2 ([Reference](reference-detailed-implementation-notes.md#reference-detailed-implementation-notes))** keeps the detailed per-stage implementation notes and their history. You do not need Part 2 to get started.
+
+**Contents:** [Overview](overview.md#overview) · [Current status](current-status.md#current-status) · [Quick start](quick-start.md#quick-start) · [How PPL works](how-ppl-works.md#how-ppl-works) · [Reading a program](reading-a-program.md#reading-a-program) · [The evaluation pipeline](the-evaluation-pipeline-s1-s7.md#the-evaluation-pipeline-s1s7) · [Evidence and uncertainty](evidence-and-uncertainty.md#evidence-and-uncertainty) · [Provider assessment](provider-assessment-experimental-harness.md#provider-assessment-experimental-harness) · [Recommendations](recommendations.md#recommendations) · [Capability matrix](capability-matrix.md#capability-matrix) · [Changing PPL safely](changing-ppl-safely.md#changing-ppl-safely) · [Testing and CI](testing-and-ci.md#testing-and-ci) · [Source map](source-map.md#source-map) · [Known limitations](known-limitations.md#known-limitations) · [Documentation map](documentation-map.md#documentation-map)
+

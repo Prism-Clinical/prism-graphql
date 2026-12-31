@@ -100,6 +100,9 @@ jobs:
       - name: Recommendation sketch contract (R1)
         if: ${{ !cancelled() }}
         run: node docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/R1/check.js
+      - name: Split documents match their lists
+        if: ${{ !cancelled() }}
+        run: python3 docs/superpowers/tools/split_doc.py check
       - name: Whitespace (all tracked PPL files)
         if: ${{ !cancelled() }}
         run: bash .github/scripts/ppl-whitespace.sh
