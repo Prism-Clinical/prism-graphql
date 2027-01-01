@@ -1,3 +1,4 @@
+import { quote as quoted } from '../quote';
 import { createHash } from 'node:crypto';
 import type { PplCode, PplDiagnostic } from './diagnostic';
 import type { Span } from './span';
@@ -27,22 +28,22 @@ export function checkCitations(tree: ProgramNode, documents: ReadonlyMap<string,
     const text = documents.get(node.file.value);
     if (text === undefined) {
       cited.set(name, null);
-      add('CITATION_NOT_CHECKED', 'warning', node.file.span, name, `The document ${JSON.stringify(node.file.value)} was not supplied, so this citation is not checked.`);
+      add('CITATION_NOT_CHECKED', 'warning', node.file.span, name, `The document ${quoted(node.file.value)} was not supplied, so this citation is not checked.`);
       continue;
     }
     // Hashed as given: the same bytes the author hashed, whatever the line endings.
     if (createHash('sha256').update(text, 'utf8').digest('hex') !== node.sha256.value) {
-      add('CITATION_HASH', 'error', node.sha256.span, name, `The document ${JSON.stringify(node.file.value)} does not have this sha256. It has changed, or it is another document.`);
+      add('CITATION_HASH', 'error', node.sha256.span, name, `The document ${quoted(node.file.value)} does not have this sha256. It has changed, or it is another document.`);
     }
     const lines = linesOf(text);
     const { from, to } = node.lines;
     const inDocument = from.value >= 1 && from.value <= to.value && to.value <= lines.length;
-    if (!inDocument) add('CITATION_LINES', 'error', node.lines.span, name, `The document ${JSON.stringify(node.file.value)} has ${lines.length} lines, so it has no lines ${from.value} to ${to.value}.`);
+    if (!inDocument) add('CITATION_LINES', 'error', node.lines.span, name, `The document ${quoted(node.file.value)} has ${lines.length} lines, so it has no lines ${from.value} to ${to.value}.`);
     cited.set(name, inDocument ? lines.slice(from.value - 1, to.value) : null);
     for (const quote of node.quotes) {
       // Exactly as written: a quote that differs only in spacing is not the cited text.
       if (!(lines[quote.line.value - 1] ?? '').includes(quote.text.value)) {
-        add('CITATION_QUOTE', 'error', quote.span, name, `Line ${quote.line.value} of ${JSON.stringify(node.file.value)} does not contain this quote.`);
+        add('CITATION_QUOTE', 'error', quote.span, name, `Line ${quote.line.value} of ${quoted(node.file.value)} does not contain this quote.`);
       }
     }
   }
