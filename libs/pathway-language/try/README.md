@@ -34,7 +34,7 @@ The program and the patient are text (cards P3.17 and P5.8): `schematic.ppl` is 
 - A case names the program it is written for on its `program` line. A case of another program is not run. So `preview-refuted.pplcase` is the refuted patient written for the preview program.
 - A file with more than one case needs `--case "name"`.
 - After the results, the command says how many of the case's `expect` lines the program gave, and shows each one that differs with its line. This does not change the exit code. A case with no `expect` line is run and nothing is compared.
-- `--full` also prints the program trace.
+- `--full` also prints the chain behind each result, the dates of each record and the program trace.
 - An error in either file is printed as `file:line:column CODE message`, with the source line under it. Files are read as UTF-8, and a file that is not UTF-8 is an input error.
 - Above the results, the command prints what blocks publication of the program (card P6.16): `Publication: blocked by N item(s)` with each error, undecided item and unchecked citation, or a line saying the list is empty. An empty list is not an approval. It is not printed with `--json`.
 - `--documents <folder>` checks the program's citations against the files directly in that folder, each under its file name (card P6.15). A citation that fails refuses the program (exit 1). Warnings are printed above the results and the program still runs. Without it no citation is checked, and each is named on the publication list as not checked.
@@ -102,9 +102,19 @@ Queries
   q.demo  Unresolved(Conflicting)  candidates: s1/r1@1, s2/r2@1
     causes, as attributed by S6:
       Conflicting from S6: AssertionConflict  [query]
+
+Records, for each evidence item (every record sent is listed once)
+  q.demo
+    contributed to unknown: s1/r1@1, s2/r2@1
 ```
 
-With `--full` the program trace follows. Each line gives an output, the place in the program file that produced it (`file:line:column`), its result, and the engine's explanation. Then the command says how many of the case's expected results the program gave.
+The last section says what happened to every record that was sent (card P6.2). Under each evidence item a record is on one line: `used`, `contributed to unknown`, or `set aside` with the reason. A record sent more than once says how many times. A record that could not be identified is named by its place in the input, and it is never read as a "no".
+
+With `--full` three more sections follow.
+
+- `Chains` gives, for each finding and recommendation, the route and steps that recommend it (each step with the author's rationale and citations), then its rules, its evidence, the records of that evidence, and every citation on the way.
+- `Record dates` gives each record's own date, or `no date`. When the source entered the record and when Prism stored it are shown after it under their own names, and they never stand in for the record's own date.
+- `Program trace` comes last. Each line gives an output, the place in the program file that produced it (`file:line:column`), its result, and the engine's explanation. Then the command says how many of the case's expected results the program gave.
 
 ## Exercises
 

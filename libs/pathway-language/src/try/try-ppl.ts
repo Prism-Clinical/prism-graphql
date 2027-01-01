@@ -25,12 +25,16 @@ import {
   RawExecutionConfigurationError,
   RawPreviewConfigurationError,
 } from '../index';
+import { ACCOUNT_REASONS, type ItemAccounting } from '../account';
 import { parseCases } from '../case/parse';
 import { CaseRunError, programMismatch, runCase, runPatient } from '../case/run';
 import type { CompiledPackage, PreviewPackage } from '../compile/types';
 import type { RawPreviewQueryResult } from '../execute/raw';
 import { quote } from '../quote';
 import { compileText, compileTextPreview } from '../text/compile';
+import { parseProgram } from '../text/parse';
+import type { RouteNode } from '../text/tree';
+import type { AnyRecord, Field, PartialDate, RecordDate } from '../record/types';
 import { publicationBlockers } from '../publication';
 import type { PplDiagnostic } from '../text/diagnostic';
 import { ASSESS_USAGE, runAssess } from './try-assess';
@@ -170,7 +174,87 @@ function queryLines(v: QueryView, out: string[]): void {
   }
 }
 
-function render(programPath: string, scenarioPath: string, description: string | null, pkg: CompiledProgram, r: RawExecutionResult | RawPreviewResult, trace = true): string {
+// ---------- every record accounted for, and the chain behind a result (card P6.2, R-FIX-3, R-DL-6)
+
+const STATUS_WORDS = { used: 'used', contributedToUnknown: 'contributed to unknown' } as const;
+/** The lines of one evidence item: its records by status and reason, in one fixed order, each record once. */
+function accountLines(item: ItemAccounting): string[] {
+  const label = (e: ItemAccounting['accounting'][number]) => (e.status === 'setAside' ? `set aside, ${ACCOUNT_REASONS[e.reason]}` : STATUS_WORDS[e.status]);
+  const order = [...Object.values(STATUS_WORDS), ...Object.values(ACCOUNT_REASONS).map((reason) => `set aside, ${reason}`)];
+  const groups = new Map<string, string[]>();
+  for (const e of item.accounting) groups.set(label(e), [...(groups.get(label(e)) ?? []), `${ref(e.record)}${e.copies > 1 ? ` (sent ${e.copies} times)` : ''}`]);
+  const out = order.filter((l) => groups.has(l)).map((l) => `${l}: ${groups.get(l)!.join(', ')}`);
+  if (item.accounting.length === 0 && item.unidentified.length === 0) out.push('no record was sent');
+  for (const u of item.unidentified) out.push(`not identified, so never read as "no": the record at place ${u.inputIndex + 1} of the input (${u.reason})`);
+  for (const u of item.unrecognizedFields) out.push(`fields the record model does not know, kept and not read: ${ref(u.record)}: ${u.fields.map((f) => f.path).join(', ')}`);
+  return out;
+}
+
+/** A root, step or option of the program as its author wrote it: the compiled rule of a node has the node's name (R-SHAPE-29). */
+type RouteInfo = { readonly word: string; readonly path: string; readonly rationale: string | null; readonly cites: readonly string[]; readonly recommends: readonly string[] };
+function routesOf(programText: string, file: string): ReadonlyMap<string, RouteInfo> {
+  const routes = new Map<string, RouteInfo>();
+  const visit = (node: RouteNode, before: string): void => {
+    const here = node.kind === 'group' || node.kind === 'choice' ? before : `${before}${before === '' ? '' : ' > '}${node.kind} ${quote(node.name.value)}`;
+    if (here !== before) {
+      const cites = [...node.cites, ...node.stops.flatMap((stop) => stop.cites)].map((c) => c.value);
+      routes.set(node.name.value, { word: node.kind, path: here, rationale: node.rationale?.value ?? null, cites: [...new Set(cites)], recommends: node.recommends.map((r) => r.name.value) });
+    }
+    node.children.forEach((child) => visit(child, here));
+  };
+  for (const statement of parseProgram(programText, file).tree?.statements ?? []) if (statement.kind === 'root' || statement.kind === 'group') visit(statement, '');
+  return routes;
+}
+
+/** What a result rests on: the rules it reads, their evidence items, those items' records, and every citation on the way. */
+function chainLines(id: string, pkg: CompiledProgram, accounting: readonly ItemAccounting[], routes: ReadonlyMap<string, RouteInfo>): string[] {
+  const byId = new Map(pkg.declarations.map((d) => [d.id, d]));
+  const reached = new Set<string>();
+  const walk = (reader: string): void => {
+    for (const edge of pkg.dependencyEdges) {
+      if (edge.reader !== reader || reached.has(edge.read)) continue;
+      reached.add(edge.read);
+      walk(edge.read);
+    }
+  };
+  walk(id);
+  const read = pkg.declarations.filter((d) => reached.has(d.id)); // in the program's own order
+  const nodes = read.filter((d) => routes.has(d.id)).map((d) => routes.get(d.id)!);
+  const rules = read.filter((d) => d.kind !== 'EvidenceQuery' && !routes.has(d.id)).map((d) => d.id);
+  const evidence = read.filter((d) => d.kind === 'EvidenceQuery').map((d) => d.id);
+  const self = byId.get(id)!;
+  const cited = [...self.cites, ...(self.kind === 'Recommendation' ? self.action.cites : []), ...read.flatMap((d) => d.cites)];
+  const citation = (name: string): string => {
+    const found = pkg.references.find((r) => r.id === name);
+    return found === undefined ? name : `${name} (${found.file}, lines ${found.lines[0]}-${found.lines[1]})`;
+  };
+  // The chain "route, node, rules" (R-SHAPE-29): each route that leads here, then each node on one with what its author wrote on it.
+  const out: string[] = [];
+  for (const node of nodes.filter((n) => n.recommends.includes(id))) out.push(`route: ${node.path}`);
+  for (const node of nodes) {
+    if (node.rationale === null && node.cites.length === 0) continue;
+    const parts = [...(node.rationale === null ? [] : [`rationale ${quote(node.rationale)}`]), ...(node.cites.length === 0 ? [] : [`cites ${node.cites.map(citation).join('; ')}`])];
+    out.push(`${node.path.slice(node.path.lastIndexOf(`${node.word} `))}: ${parts.join('; ')}`);
+  }
+  out.push(`rules: ${rules.length === 0 ? 'none' : rules.join(', ')}`, `evidence: ${evidence.length === 0 ? 'none' : evidence.join(', ')}`);
+  for (const item of accounting.filter((a) => evidence.includes(a.query))) for (const line of accountLines(item)) out.push(`records of ${item.query}: ${line}`);
+  out.push(`citations: ${cited.length === 0 ? 'none' : [...new Set(cited)].map(citation).join('; ')}`);
+  return out;
+}
+
+/**
+ * The three dates of a record, never mixed (SPEC R-REC-6): its own date first, and "no date" when it has none,
+ * whatever else it has. When the source entered it and when Prism stored it are named as what they are.
+ */
+function dateLine(record: AnyRecord): string {
+  const written = (date: RecordDate | PartialDate): string => (typeof date === 'string' ? date : date.time === null ? date.date : `${date.date} (${date.time.utc} UTC, zone ${date.time.zone})`);
+  const own = record.observed.state === 'present' ? written(record.observed.value) : record.observed.state === 'absent' ? 'no date' : `no date (the date sent could not be read: ${record.observed.text})`;
+  const also = (field: Field<unknown>, words: string, text: (value: unknown) => string): string =>
+    field.state === 'absent' ? '' : `; ${words} ${field.state === 'present' ? text(field.value) : `could not be read: ${field.text}`}`;
+  return `${record.key.source}/${record.key.localId}@${record.revision}  ${own}${also(record.recorded, 'entered in the source', (v) => written(v as RecordDate | PartialDate))}${also(record.storedAt, 'stored by Prism', (v) => v as string)}`;
+}
+
+function render(programPath: string, scenarioPath: string, description: string | null, pkg: CompiledProgram, r: RawExecutionResult | RawPreviewResult, trace = true, routes: ReadonlyMap<string, RouteInfo> = new Map(), records: readonly AnyRecord[] = []): string {
   const out: string[] = [];
   const decls = pkg.declarations;
   out.push('PPL trial runner (experimental, nonclinical: not for patient care)');
@@ -222,7 +306,22 @@ function render(programPath: string, scenarioPath: string, description: string |
   out.push('', 'Queries');
   for (const v of queryViews(r)) queryLines(v, out);
 
+  out.push('', 'Records, for each evidence item (every record sent is listed once)');
+  if (r.recordAccounting.length === 0) out.push('  none: no evidence item was evaluated to a result');
+  for (const item of r.recordAccounting) {
+    out.push(`  ${item.query}`);
+    for (const line of accountLines(item)) out.push(`    ${line}`);
+  }
+
   if (trace) {
+    out.push('', 'Chains (from each result to its rules, evidence, records and citations)');
+    for (const d of decls.filter((x) => x.kind === 'Finding' || x.kind === 'Recommendation')) {
+      out.push(`  ${d.id}`);
+      for (const line of chainLines(d.id, pkg, r.recordAccounting, routes)) out.push(`    ${line}`);
+    }
+    out.push('', "Record dates (a record's own date; when the source entered it and when Prism stored it never stand in for it)");
+    if (records.length === 0) out.push('  none: no record was sent');
+    for (const record of records) out.push(`  ${dateLine(record)}`);
     out.push('', 'Program trace (source pointers into the program file)');
     for (const t of r.trace) {
       out.push(`  ${t.output}  ${t.source}  ${t.result}`);
@@ -351,7 +450,7 @@ function runText(a: Args, cwd: string): RunOutput {
       throw e;
     }
     if (a.json) return done(EXIT.evaluated, json(result));
-    const out = [render(a.program, `${a.scenario}  (case ${quote(node.name.value)})`, null, pkg, result, a.full).trimEnd()];
+    const out = [render(a.program, `${a.scenario}  (case ${quote(node.name.value)})`, null, pkg, result, a.full, a.full && sources.has(a.program) ? routesOf(sources.get(a.program)!, a.program) : new Map(), patient.records.flatMap((written) => (written.built === null ? [] : [written.built]))).trimEnd()];
     if (expects.length > 0) {
       // The comparison with the case's expect lines. It is shown, and does not change the exit code.
       const compared = runCase(node, pkg);
