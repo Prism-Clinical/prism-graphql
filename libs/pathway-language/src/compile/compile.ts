@@ -462,6 +462,7 @@ function explicitContract(
 
   if (a.diags.length > before || !establishes || !refutes) return null;
   const settings = {
+    policyVersion: '0' as const, // The JSON form has version '0' only.
     recordType,
     sources,
     valueSet,

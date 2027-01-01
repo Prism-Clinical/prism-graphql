@@ -137,6 +137,9 @@ function queryViews(r: RawExecutionResult | RawPreviewResult): QueryView[] {
   return list.map((q) => (q.queryAuthoring === 'Complete' ? { query: q.query, authoring: 'Complete', evidence: q.queryEvidence } : { query: q.query, authoring: 'Incomplete', preview: q }));
 }
 
+/** The classes of a record in the words a care plan writes (DIS R-DIS-8). */
+const CLASS_WORDS = { Supporting: 'established', Refuting: 'refuted', NonInformative: 'indeterminate' } as const;
+
 function queryLines(v: QueryView, out: string[]): void {
   if (v.authoring === 'Complete') {
     const e = v.evidence.evidence;
@@ -146,7 +149,16 @@ function queryLines(v: QueryView, out: string[]): void {
     }
     out.push(`  ${v.query}  Unresolved(${e.causes.join(', ')})  candidates: ${refs(e.candidateEvidenceIds)}`);
     out.push('    causes, as attributed by S6:');
-    for (const a of v.evidence.trace.attribution) out.push(`      ${a.cause} from ${a.stage}: ${a.reason}  [${a.label}]`);
+    for (const a of v.evidence.trace.attribution) {
+      out.push(`      ${a.cause} from ${a.stage}: ${a.reason}  [${a.label}]`);
+      if (a.kind === undefined) continue;
+      // Policy version '1' (SPEC R-FIX-4): the kind, and every record with its class and date. None is said to be right.
+      out.push(`        the records disagree (${a.kind}), earliest first:`);
+      for (const r of a.records ?? []) {
+        const date = r.date === null ? 'no usable date, so listed last' : r.date.time === null ? r.date.date : `${r.date.date} (${r.date.time.utc} UTC)`;
+        out.push(`          ${ref(r.node)}  ${CLASS_WORDS[r.class]}  ${date}`);
+      }
+    }
     return;
   }
   const p = v.preview;

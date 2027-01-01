@@ -553,4 +553,78 @@ describe('try:ppl prints every record of each evidence item, and --full the chai
     ]);
     expect(tryPpl('--program', PROGRAM, '--scenario', file).stdout).not.toContain('Record dates');
   });
+  describe("policy version '1': records that disagree (card P6.3, SPEC R-FIX-4, T13)", () => {
+    const one = () => write('one.ppl', readFileSync(PROGRAM, 'utf8').replace("policy 'explicit-assertion' version '0'", "policy 'explicit-assertion' version '1'"));
+    const shown = (program: string, name: string, ...records: string[]) => {
+      const r = tryPpl('--program', program, '--scenario', write(name, head('"schematic.demo-finding"', "'s1', 's2'") + records.join('')));
+      expect(r.code).toBe(EXIT.evaluated);
+      return r.stdout;
+    };
+    const finding = (stdout: string) => /f\.demo {2}(\S+)/.exec(stdout)![1];
+    const disagreement = (stdout: string) => stdout.split('\n').filter((line) => line.startsWith('        ') && !line.startsWith('          ')).map((line) => line.trim());
+    const dated = (text: string, date: string) => text.replace(' }\n', `, observed: @${date} }\n`);
+
+    it.each([
+      ['Affirmed', 'Denied', 'established-refuted'],
+      ['Affirmed', 'Indeterminate', 'established-indeterminate'],
+      ['Denied', 'Indeterminate', 'refuted-indeterminate'],
+    ])('%s with %s is unknown and names the kind %s', (a, b, kind) => {
+      const out = shown(one(), 'k.pplcase', record('s1', 'r1', a), record('s2', 'r2', b));
+      expect(finding(out)).toBe('Unknown(Conflicting):');
+      expect(disagreement(out)).toEqual([`the records disagree (${kind}), earliest first:`]);
+      expect(section(out, 'Records, for each evidence item')).toEqual(['  q.demo', '    contributed to unknown: s1/r1@1, s2/r2@1']);
+    });
+
+    it("under version '0' the same records give today's results, and no kind", () => {
+      const results = [['Affirmed', 'Denied'], ['Affirmed', 'Indeterminate'], ['Denied', 'Indeterminate']].map(([a, b]) => {
+        const out = shown(PROGRAM, 'z.pplcase', record('s1', 'r1', a!), record('s2', 'r2', b!));
+        expect(disagreement(out)).toEqual([]);
+        return finding(out);
+      });
+      expect(results).toEqual(['Unknown(Conflicting):', 'True:', 'False:']);
+    });
+
+    it('lists every record with its class and date, earliest first, and a record with no usable date last; none is given precedence', () => {
+      const out = shown(one(), 'd.pplcase', dated(record('s1', 'r1', 'Affirmed'), '2026-12-27'), record('s1', 'r0', 'Affirmed'), dated(record('s2', 'r2', 'Indeterminate'), '2026-12-01'), dated(record('s2', 'r3', 'Affirmed'), '2026-12'));
+      expect(finding(out)).toBe('Unknown(Conflicting):');
+      expect(out.split('\n').filter((line) => line.startsWith('          '))).toEqual([
+        '          s2/r2@1  indeterminate  2026-12-01',
+        '          s1/r1@1  established  2026-12-27',
+        '          s1/r0@1  established  no usable date, so listed last',
+        '          s2/r3@1  established  no usable date, so listed last',
+      ]);
+    });
+
+    it('two rules that swap established and refuted over the same Denied and Indeterminate records are both unknown', () => {
+      const swapped = write('swapped.ppl', readFileSync(one(), 'utf8').replace("established when assertion = 'Affirmed'", "established when assertion = 'Denied'").replace("refuted when assertion = 'Denied'", "refuted when assertion = 'Affirmed'"));
+      const records = [record('s1', 'r1', 'Denied'), record('s2', 'r2', 'Indeterminate')];
+      expect(disagreement(shown(one(), 's1.pplcase', ...records))).toEqual(['the records disagree (refuted-indeterminate), earliest first:']);
+      expect(disagreement(shown(swapped, 's2.pplcase', ...records))).toEqual(['the records disagree (established-indeterminate), earliest first:']);
+    });
+
+    it("a rule with refuted when assertion = 'Indeterminate' can still give no", () => {
+      const program = write('no.ppl', readFileSync(one(), 'utf8').replace("refuted when assertion = 'Denied'", "refuted when assertion = 'Indeterminate'"));
+      expect(finding(shown(program, 'n.pplcase', record('s1', 'r1', 'Indeterminate'), record('s2', 'r2', 'Indeterminate')))).toBe('False:');
+    });
+
+    it('records that all do neither do not disagree: the evidence is not enough, as before', () => {
+      const out = shown(one(), 'i.pplcase', record('s1', 'r1', 'Indeterminate'), record('s2', 'r2', 'Indeterminate'));
+      expect(finding(out)).toBe('Unknown(InsufficientEvidence):');
+      expect(disagreement(out)).toEqual([]);
+    });
+
+    it('a record outside the episode never disagrees with one inside it', () => {
+      const out = shown(one(), 'e.pplcase', record('s1', 'r1', 'Affirmed'), record('s2', 'r2', 'Indeterminate').replace("episode: 'E1'", "episode: 'E2'"));
+      expect(finding(out)).toBe('True:');
+    });
+
+    it("a record that might be admitted and might do neither is a possible disagreement: unknown with that record's own causes, and True under version '0'", () => {
+      const possible = record('s2', 'r2', 'Indeterminate').replace("encounter: 'N1', ", '');
+      expect(finding(shown(PROGRAM, 'p0.pplcase', record('s1', 'r1', 'Affirmed'), possible))).toBe('True:');
+      const out = shown(one(), 'p1.pplcase', record('s1', 'r1', 'Affirmed'), possible);
+      expect(finding(out)).toMatch(/^Unknown\(/);
+      expect(out).toMatch(/from S3: .*\[s2\/r2@1/);
+      expect(disagreement(out)).toEqual([]);
+    });
+  });
 });

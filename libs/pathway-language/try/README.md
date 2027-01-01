@@ -110,6 +110,8 @@ Records, for each evidence item (every record sent is listed once)
 
 The last section says what happened to every record that was sent (card P6.2). Under each evidence item a record is on one line: `used`, `contributed to unknown`, or `set aside` with the reason. A record sent more than once says how many times. A record that could not be identified is named by its place in the input, and it is never read as a "no".
 
+A program whose evidence is written with `policy 'explicit-assertion' version '1'` treats records of more than one class as a disagreement (card P6.3): the item is `Unresolved(Conflicting)`, and under the cause the command prints the kind (`established-refuted`, `established-indeterminate` or `refuted-indeterminate`) and every record with its class and date, earliest first. A record with no full date is listed last. No record is said to be right. Under version `'0'` nothing changes.
+
 With `--full` three more sections follow.
 
 - `Chains` gives, for each finding and recommendation, the route and steps that recommend it (each step with the author's rationale and citations), then its rules, its evidence, the records of that evidence, and every citation on the way.

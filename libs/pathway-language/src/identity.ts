@@ -113,7 +113,8 @@ export function contractDigestProjection(program: Pick<CompiledProgram, 'languag
     languageVersion: program.languageVersion,
     capabilityProfileVersion: program.capabilityProfileVersion,
     declaration: { kind: decl.kind, subject: decl.subject, output: decl.output },
-    policy: c.kind,
+    // Version '0' is hashed as before. Version '1' is another policy, so it is another identity.
+    policy: c.policyVersion === '0' ? c.kind : `explicit-assertion-v${c.policyVersion}`,
     retrieve: {
       recordType: c.recordType,
       sources: sortedSet(c.sources),

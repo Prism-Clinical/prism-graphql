@@ -11,7 +11,10 @@
  * (materiality), and an Unresolved base's final causes come from step C. Neither step runs here,
  * so this is never an Evidence<Boolean> and never reaches the program executor.
  */
+import { queryContract, selectionEvaluation } from '../bound';
 import { detach } from '../compile/compile';
+import type { DisagreementKind } from '../compile/types';
+import type { PartialDate, RecordDate } from '../record/types';
 import { compareCodePoints } from '../s1/resolve';
 import type { NodeRef, RecordKey } from '../s1/types';
 import type { KeySelection, SelectionStatus } from '../s4/types';
@@ -19,6 +22,7 @@ import { classifyRecord } from '../s5/classify';
 import { CriteriaConfigurationError } from '../s5/criteria';
 import { possibleClasses } from '../s5/possible-classes';
 import type { EvidenceClass } from '../s5/types';
+import { keepOrder } from '../time';
 import { gapRelevance, GapRelevanceConfigurationError, type GapRef, type GapRelevanceInput } from './gaps';
 
 /** Invalid API input. Never a base result or patient uncertainty. */
@@ -31,10 +35,28 @@ export type BaseRule = 1 | 2 | 3 | 4 | 5;
 
 /** Base causes only (§4.2 step A), with the README's S6 `query`-origin reasons. Never a gap cause. */
 export type BaseCause =
-  | { readonly cause: 'Conflicting'; readonly reason: 'AssertionConflict'; readonly refs: readonly NodeRef[] }
+  | {
+      readonly cause: 'Conflicting';
+      readonly reason: 'AssertionConflict';
+      /** Policy version '0': S ∪ R in NodeRef order. Version '1': every record that disagrees, earliest first. */
+      readonly refs: readonly NodeRef[];
+      /** Policy version '1' only (SPEC R-FIX-4): the kind, and each record of `refs` with its class and date. */
+      readonly kind?: DisagreementKind;
+      readonly records?: readonly DisagreeingRecord[];
+    }
   | { readonly cause: 'Missing'; readonly reason: 'NoInDomainRecord' }
   | { readonly cause: 'Inadmissible'; readonly reason: 'InadmissibleSeen'; readonly keys: readonly RecordKey[] }
   | { readonly cause: 'InsufficientEvidence'; readonly reason: 'NonInformativeSeen'; readonly keys: readonly RecordKey[] };
+
+/**
+ * One record of a disagreement. `date` is the record's own full date, and null when it has none that can be
+ * ordered (none, a month or a year only, or one that could not be read): such a record is listed last.
+ */
+export interface DisagreeingRecord {
+  readonly node: NodeRef;
+  readonly class: 'Supporting' | 'Refuting' | 'NonInformative';
+  readonly date: RecordDate | null;
+}
 
 /** What one key is for step A (contract "Rule 5 decision table"). */
 export type BaseKeyRole =
@@ -179,7 +201,26 @@ export function baseResult(input: BaseResultInput): BaseResult {
   let rule: BaseRule;
   let baseCauses: BaseCause[] = [];
   let causes: BaseResult['causes'];
-  if (S && R) {
+  // Policy version '1' (card P6.3): selected records of more than one class disagree, a record that does neither
+  // included. No record is given precedence, by date or by class.
+  const versionOne = queryContract(input.package, input.query, (m) => { throw new BaseResultConfigurationError(m); }, s4).policyVersion === '1';
+  const neither = versionOne ? keys.filter((k) => k.role === 'NonInformative').map((k) => k.node!) : [];
+  if (versionOne && Number(S) + Number(R) + Number(neither.length > 0) > 1) {
+    rule = 1;
+    causes = 'Conflict';
+    const variants = selectionEvaluation(s4)!.s1.keys.flatMap((k) => k.revisions.flatMap((r) => r.variants.map((v) => ({ ref: r.ref, v }))));
+    const dateOf = (n: NodeRef): RecordDate | null => {
+      const observed = variants.find((x) => compareNodes({ revision: x.ref, digest: n.digest === undefined ? undefined : x.v.digest }, n) === 0)?.v.observed;
+      return observed?.state === 'present' && typeof observed.value !== 'string' ? (observed.value as Exclude<RecordDate | PartialDate, string>) : null;
+    };
+    const listed = (nodes: readonly NodeRef[], cls: DisagreeingRecord['class']) => nodes.map((node): DisagreeingRecord => ({ node, class: cls, date: dateOf(node) }));
+    // Earliest first by the record's own date and time; no usable date last; then NodeRef order, so the list is one order.
+    const records = [...listed(supporting, 'Supporting'), ...listed(refuting, 'Refuting'), ...listed(neither, 'NonInformative')].sort((a, b) =>
+      a.date === null || b.date === null ? Number(a.date === null) - Number(b.date === null) || compareNodes(a.node, b.node) : keepOrder(a.date, b.date) || compareNodes(a.node, b.node),
+    );
+    const kind: DisagreementKind = S && R ? 'established-refuted' : S ? 'established-indeterminate' : 'refuted-indeterminate';
+    baseCauses = [{ cause: 'Conflicting', reason: 'AssertionConflict', refs: records.map((r) => r.node), kind, records }];
+  } else if (S && R) {
     rule = 1;
     causes = 'Conflict';
     // Both sides stay: neither is chosen, counted or weighted.

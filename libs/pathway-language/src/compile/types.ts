@@ -64,8 +64,22 @@ export interface EnumCriterion {
 export type EpisodeRule = 'same';
 export type EncounterRule = 'same' | 'any';
 
+/**
+ * The kinds of disagreement between the records of one evidence item (SPEC R-FIX-4): the closed list that the
+ * compiler, the engine and the printed output share. The kind says which classes the records fall in, and it
+ * never says which record is right.
+ */
+export const DISAGREEMENT_KINDS = ['established-refuted', 'established-indeterminate', 'refuted-indeterminate'] as const;
+export type DisagreementKind = (typeof DISAGREEMENT_KINDS)[number];
+
 /** Settings shared by the complete and the incomplete explicit-assertion-v0 contract. */
 export interface ExplicitAssertionSettings {
+  /**
+   * `'0'` is the first policy, unchanged. `'1'` (card P6.3): records of more than one class disagree,
+   * and the evidence is Unknown(Conflicting) with the kind. It is the default of a care plan that says nothing; a
+   * care plan states another handling at the item (`use`, cards P6.7b and P6.7c).
+   */
+  readonly policyVersion: '0' | '1';
   readonly recordType: string;
   readonly sources: readonly string[];
   readonly valueSet: string;

@@ -95,7 +95,11 @@ export function accountFor(sources: readonly string[], s1: S1Result, s4: Selecti
       const unjudged = (): AccountEntry => (material ? { record, copies, status: 'contributedToUnknown', reason: null } : setAside(record, 'couldNotChangeResult'));
       switch (selection.status) {
         case 'Selected':
-          if (base.role === 'NonInformative') return setAside(record, 'indeterminate');
+          if (base.role === 'NonInformative') {
+            // Under policy version '1' it disagrees with another record, so it is a record of the unknown (P6.3).
+            const disagrees = stepB.stepA.baseCauses.some((c) => c.cause === 'Conflicting' && c.refs.some((r) => id(r) === id(record)));
+            return disagrees ? { record, copies, status: 'contributedToUnknown', reason: null } : setAside(record, 'indeterminate');
+          }
           if (base.role === 'Unclassified') return unjudged();
           // Supporting or refuting. With a known result it is one of the records the result names; otherwise
           // it is a record of an unknown: it disagrees with another, or a gap could hold the other answer.

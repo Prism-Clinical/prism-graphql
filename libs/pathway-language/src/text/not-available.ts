@@ -10,7 +10,6 @@ export const NOT_AVAILABLE_FORMS = {
   // Conditions (P2.4).
   limit: 'A limit on a reading or an event',
   // Evidence (P2.5).
-  'policy version 1': "Policy version '1'",
   settles: "'settles'",
   use: "'use'",
   'current within': "'current within'",
