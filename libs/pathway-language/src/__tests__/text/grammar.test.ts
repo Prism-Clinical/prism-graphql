@@ -48,7 +48,7 @@ function noticeNames(heading: string): string[] {
 }
 
 describe('grammar', () => {
-  it.each(readdirSync(programsDir).sort())('reads %s with no errors', (file) => {
+  it.each(readdirSync(programsDir).filter((file) => file.endsWith('.ppl')).sort())('reads %s with no errors', (file) => {
     expect(syntaxErrors(read(programsDir, file))).toEqual([]);
   });
 

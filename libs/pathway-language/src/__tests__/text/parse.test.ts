@@ -12,7 +12,7 @@ const errors = (body: string) =>
   parse(HEADER + body).map((d) => `${d.span.start.line - 2}:${d.span.start.column} ${d.message}`);
 
 describe('parseProgram', () => {
-  it.each(readdirSync(programsDir).sort())('reads %s with no diagnostics and gives a tree', (file) => {
+  it.each(readdirSync(programsDir).filter((file) => file.endsWith('.ppl')).sort())('reads %s with no diagnostics and gives a tree', (file) => {
     const { tree, diagnostics } = parseProgram(readFileSync(join(programsDir, file), 'utf8'), file);
     expect(diagnostics).toEqual([]);
     expect(tree).not.toBeNull();

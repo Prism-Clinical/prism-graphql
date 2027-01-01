@@ -1,0 +1,14 @@
+// NONCLINICAL synthetic assessment. From EA-005: Empty snapshot with Complete coverage. Does not establish clinical progressive dysphagia.
+case "missing"
+  program "trial.gerd.synthetic-assessment" version '0'
+  subject 'P1' episode 'E1' encounter 'N1'
+  snapshot 'snap-1'
+  retractions none
+  coverage Tuple { id: 'cov-all', appliesTo: 'snap-1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: { 's1', 's2' }, status: 'Complete', attestedBy: 'demo-adapter@1' }
+  coverage Tuple { id: 'cov-assess', appliesTo: 'snap-1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: { 's-assess' }, status: 'Complete', attestedBy: 'assessment-harness@1' }
+  failures none
+  rejected none
+  expect define "applicability" True supported by none
+  expect evidence "q.demo" Unknown because Missing
+  expect define "p.demo" Unknown because Missing
+  expect finding "f.demo" Unknown because Missing
