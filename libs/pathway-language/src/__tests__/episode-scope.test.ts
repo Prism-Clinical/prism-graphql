@@ -201,6 +201,76 @@ describe('R8a case 157: only the two encounter forms compile', () => {
   });
 });
 
+describe('R8a identity and Need (D-R7-2(b), D-R7-3(ii))', () => {
+  it('an unknown encounter does not defer an episode-only key; only episode can be unresolved', () => {
+    const k = identity(DEO, { unknown: ['Conflicting'] }) as J;
+    expect(Object.keys(k.key).sort()).toEqual(['contractDigest', 'episode', 'query', 'subject']);
+    expect(identity(DEO, { known: 'N1' }, { unknown: ['Missing'] })).toEqual({ unresolvedBindings: ['episode'] });
+    expect(identity(DEO, { unknown: ['Missing'] }, { unknown: ['Missing'] })).toEqual({ unresolvedBindings: ['episode'] });
+    const n = need(DEO, [], { unknown: ['Missing'] }, { unknown: ['Conflicting'] });
+    expect(n.need).toEqual({ kind: 'deferred', unresolvedBindings: ['episode'] });
+  });
+  it('same-encounter control: both bindings unresolved, episode first (case 149 shape)', () => {
+    expect(identity(D1, { unknown: ['Missing'] }, { unknown: ['Conflicting'] })).toEqual({ unresolvedBindings: ['episode', 'encounter'] });
+  });
+  it.each([[{ known: '' }], [{ known: ' ' }], [{ known: 7 }], [{ unknown: [] }], [{ known: 'N1', unknown: ['Missing'] }]])('a malformed context encounter %j stays a configuration error under episode-only', (bad) => {
+    expect(errorOf(() => identity(DEO, bad))).toBeInstanceOf(NeedIdentityConfigurationError);
+    expect(errorOf(() => need(DEO, [], bad))?.constructor.name).toBe(errorOf(() => need(D1, [], bad))?.constructor.name);
+  });
+});
+
+describe('R8a S3: the episode-only encounter rule is not consulted', () => {
+  const s1 = (records: J[]) =>
+    experimentalResolveRevisionHistory({ envelope: { recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: ['s1', 's2'] }, authorityRule: 'demo-policy/same-source-amend@1', revisions: records as JsonValue[], retractions: [] } as never);
+  const check = (rule: unknown, records: J[], ctx: J) =>
+    experimentalCheckEncounterScope({ s1: s1(records), valueSet: 'demo-vs/item-x@1', expansion: { id: 'demo-vs/item-x@1', expansion: [{ system: 'demo-cs', code: 'item-x' }], coveredSystems: ['demo-cs'] }, rule: rule as never, contextEncounter: ctx as never });
+  const outcome = (r: ReturnType<typeof check>) => (r.keys[0]!.possibilities[0] as J).encounter;
+  it.each([
+    ['other encounter', { encounter: 'N0' }, { known: 'N1' }],
+    ['encounter absent', { encounter: undefined }, { known: 'N1' }],
+    ['malformed encounter', { encounter: 7 }, { known: 'N1' }],
+    ['unknown context', {}, { unknown: ['Conflicting'] }],
+  ])('%s → NotConsulted with no findings', (_n, over, ctx) => {
+    const r = rec(over as J);
+    if ((over as J).encounter === undefined && 'encounter' in over) delete r.encounter;
+    const res = check('any', [r], ctx);
+    expect(res.check).toBe('episode-only');
+    expect(outcome(res)).toEqual({ outcome: 'NotConsulted' });
+  });
+  it('same-encounter control is unchanged (DoesNotMatch, check same-encounter)', () => {
+    const res = check('same', [rec({ encounter: 'N0' })], { known: 'N1' });
+    expect(res.check).toBe('same-encounter');
+    expect(outcome(res)).toEqual({ outcome: 'DoesNotMatch', reason: 'OtherEncounter', recordEncounter: 'N0', contextEncounter: 'N1' });
+  });
+  it('a malformed Known context is still a configuration error; other rule shapes are rejected', () => {
+    expect(errorOf(() => check('any', [rec()], { known: '' }))).toBeInstanceOf(EncounterCheckConfigurationError);
+    // The authored JSON forms are the compiler's to read: S3 takes the compiled setting only (card P3.11).
+    for (const bad of [{ anyInEpisode: true }, { eq: [{ field: ['c', 'encounter'] }, { ref: 'ctx.encounter' }] }, 'other', { anyInEpisode: false }, { anyInEpisode: true, x: 1 }, null]) expect(errorOf(() => check(bad, [rec()], { known: 'N1' }))).toBeInstanceOf(EncounterCheckConfigurationError);
+  });
+  it('the combined S3 result is Admissible under episode-only for an earlier encounter (case 150 at S3)', () => {
+    const s4 = experimentalSelectForQuery({ package: DEO, query: 'q.demo', subject: 'P1', revisions: [rec({ encounter: 'N0' })] as JsonValue[], retractions: [], contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' }, snapshot: { id: 'snap-1', coverage: COVERAGE as never, failures: [], rejectedItems: [] } } as never) as J;
+    const p = s4.keys[0].possibilities[0];
+    expect([p.rules.encounter, p.admissibility]).toEqual([{ outcome: 'NotConsulted' }, { outcome: 'Admissible' }]);
+  });
+});
+
+describe('R8a contrasts: the same inputs under same-encounter d1 are unchanged', () => {
+  const ev = (pkg: CompiledPackage, records: J[], ctx: J) => {
+    const r = need(pkg, records, ctx);
+    const e = r.queryEvidence.evidence as J;
+    return { status: e.status, value: e.value, causes: e.causes, need: r.need.kind, deferred: r.need.kind === 'deferred' ? r.need.unresolvedBindings : undefined };
+  };
+  it.each([
+    ['150: other encounter', [rec({ encounter: 'N0' })], { known: 'N1' }, { status: 'Unresolved', causes: ['Inadmissible'], need: 'evidence' }, { status: 'Known', value: true, need: 'none' }],
+    ['152b: malformed encounter', [rec({ encounter: 7 })], { known: 'N1' }, { status: 'Unresolved', causes: ['Invalid'], need: 'evidence' }, { status: 'Known', value: true, need: 'none' }],
+    ['153a: unknown context', [rec()], { unknown: ['Conflicting'] }, { status: 'Unresolved', causes: ['Conflicting'], need: 'deferred', deferred: ['encounter'] }, { status: 'Known', value: true, need: 'none' }],
+    ['153b: unknown context, no records', [], { unknown: ['Conflicting'] }, { status: 'Unresolved', causes: ['Missing'], need: 'deferred', deferred: ['encounter'] }, { status: 'Unresolved', causes: ['Missing'], need: 'evidence' }],
+    ['154: cross-encounter conflict', [rec({ encounter: 'N0' }), rec({ key: { source: 's2', localId: 'r2' }, assertion: 'Denied', provenance: { acquisition: 'a0', sourceRecordRef: 's2:r2:1' } })], { known: 'N1' }, { status: 'Known', value: false, need: 'none' }, { status: 'Unresolved', causes: ['Conflicting'], need: 'evidence' }],
+  ])('%s', (_n, records, ctx, d1, deo) => {
+    expect(ev(D1, records as J[], ctx)).toEqual(expect.objectContaining(d1));
+    expect(ev(DEO, records as J[], ctx)).toEqual(expect.objectContaining(deo));
+  });
+});
 
 // ---------- case 159 (R8a part) and the fail-closed provider-assessment boundaries, on the R6 GERD companion
 const R6 = join(DOCS, 'provider-assessment-loop', 'artifacts', 'R6');
