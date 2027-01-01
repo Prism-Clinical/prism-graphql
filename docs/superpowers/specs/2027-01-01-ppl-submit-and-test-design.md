@@ -187,7 +187,8 @@ Fixed now, so that stage 1 does not stand in its way:
 | # | Choice | Answer |
 |---|---|---|
 | 1 | Outline or drawn diagram | **Outline**, 2027-01-01. It follows the routes of the plan. Choosing a line opens a short form beside its source text. A diagram may come later, for viewing only |
-| 2 | Must a new fact have its codes at once, or may they be left undecided | Asked 2027-01-01. Recommended: may be left, as `undecided` with a reason. Saving and testing the rest works, publication does not |
+| 2 | Must a new fact have its codes at once, or may they be left undecided | **May be left**, 2027-01-01, as `undecided` with a reason. Saving and testing the rest works, publication does not |
+| 3 | Where an unfinished plan is kept before it is submitted | Asked 2027-01-01. Recommended: in the author's own browser, with a file to download. Nobody signs in yet, so a draft on the site would be open to anyone. Drafts may move to the site once people sign in |
 
 It needs four additions to the library: small edits that do not rewrite the file; comments tied to rules; a partial tree after a syntax error, where today there is none; and a check that fails when the language has something that the builder does not show. They wait for the builder's own design.
 
