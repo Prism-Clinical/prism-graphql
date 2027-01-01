@@ -39,8 +39,8 @@ const PKG = { G: compiled('G'), H: compiled('H') };
 // ---------- B2a/B2b values (contract digests in scheme /1 since P4.3; the artifacts have them in /0)
 
 const SPEC = {
-  G: { package: 'trial.gerd.synthetic-assessment', contract: 'ee72a384c6fa23226bcab47d910d0ec7d2e9f6c6c24d7dd77547d3ec1609079b', descriptor: 'c0a39900ea00847e6b48ec8eb4f7a048bcb3dec8c0d251fd9419061d96e7cc55', requestId: 'req-g-1', responseId: 'resp-g-1' },
-  H: { package: 'trial.uti.synthetic-symptom-absence', contract: '2707fd933b80c5327137b330d867b64b90c9d1359f9898e8ac6df12684e0c289', descriptor: '4b0fd3f7a9703feb7139b3456b7a40df97b1ea4b4b86321896bb1ba1678035bb', requestId: 'req-h-1', responseId: 'resp-h-1' },
+  G: { package: 'trial.gerd.synthetic-assessment', contract: 'fe760e20d38b99230f25cd47959b83a9089a70ede25e46eb469951f6937eed27', descriptor: 'c0a39900ea00847e6b48ec8eb4f7a048bcb3dec8c0d251fd9419061d96e7cc55', requestId: 'req-g-1', responseId: 'resp-g-1' },
+  H: { package: 'trial.uti.synthetic-symptom-absence', contract: 'e69d4cf1c1279195bd4fc55ea4c676a8dd618503109a798dfc471f29a70a2da1', descriptor: '4b0fd3f7a9703feb7139b3456b7a40df97b1ea4b4b86321896bb1ba1678035bb', requestId: 'req-h-1', responseId: 'resp-h-1' },
 };
 /** B2b §3, in scheme /1 (P4.5), hashed with cborg and not with this library. */
 const LOCAL_ID = { G: 'd34fa0c767b48688db79c7c1b116eb287fcd7441a2cdb9cb40ee78913bb31cce', H: '186f45f33d34d5cd77b816d27c266ae93ade528965c5c2553e3e241065f8abcb' };

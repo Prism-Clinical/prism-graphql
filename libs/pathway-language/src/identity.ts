@@ -32,7 +32,7 @@ export interface ContractDigest {
   readonly sha256: string;
 }
 
-/** Proposal section 3. Identity is the RFC 8785 bytes of this object; no component is joined with a delimiter. */
+/** Proposal section 3. Two keys are the same when every member is (`valueKey`); no component is joined with a delimiter. */
 export interface NeedKey {
   /** The compiled `packageId` (a versionless namespace) and the EvidenceQuery declaration ID. */
   readonly query: { readonly package: string; readonly id: string };
@@ -45,7 +45,7 @@ export interface NeedKey {
 /**
  * The key of an episode-only contract (`admissible.encounter: {"anyInEpisode": true}`; D-R7-2(b),
  * proposal section 3): `encounter` is absent, never `null` or a placeholder, because the contract
- * does not consult that binding. Its RFC 8785 bytes can never equal a NeedKey's (other member set,
+ * does not consult that binding. It can never equal a NeedKey (other member set,
  * other digest). The provider-assessment boundaries (B4–B7) accept only the five-member NeedKey.
  */
 export interface EpisodeOnlyNeedKey {

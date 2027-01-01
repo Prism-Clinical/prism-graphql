@@ -12,7 +12,7 @@
  * Nothing here is an Evidence<Boolean>: no candidateEvidenceIds, Needs or program execution.
  */
 import { detach } from '../compile/compile';
-import { identityText } from '../s1/payload';
+import { payloadText, valueKey, type Held } from '../s1/payload';
 import { compareCodePoints } from '../s1/resolve';
 import type { DefectSubject, NodeRef, RecordKey, RevisionRef } from '../s1/types';
 import { CONTEXT_CAUSES } from '../s3/scope';
@@ -54,7 +54,7 @@ export interface Attribution {
   readonly refs?: readonly NodeRef[];
   /** Base `Inadmissible` / `InsufficientEvidence`: the keys seen. RecordKey order. */
   readonly keys?: readonly RecordKey[];
-  /** Collision-safe identity: RFC 8785 bytes of every field above. */
+  /** Collision-safe identity: `valueKey` of every field above. */
   readonly id: string;
   /** Display only (conformance README notation); may coincide for distinct entries. */
   readonly label: string;
@@ -107,7 +107,7 @@ export function causeAttribution(input: CauseAttributionInput): CauseAttribution
   const add = (e: Omit<Attribution, 'id' | 'label'>, gapLabel?: string) => {
     const o = e.origin;
     const label = o.kind === 'query' ? 'query' : o.kind === 'record' ? keyLabel(o.key) : o.kind === 'revision' ? nodeLabel(o.node) : o.kind === 'context' ? `context.${o.binding}` : gapLabel!;
-    const id = identityText(e);
+    const id = valueKey(e as unknown as Held);
     entries.set(id, { ...e, id, label });
   };
   // Context findings: one entry per (binding, cause, reason), every affected revision in refs.
@@ -163,8 +163,9 @@ export function causeAttribution(input: CauseAttributionInput): CauseAttribution
     add({ cause: c.cause, stage: 'S3', reason: c.reason, origin: { kind: 'context', binding: c.binding }, refs });
   }
 
+  const stated = ({ id: _id, label: _label, ...e }: Attribution) => payloadText(e as unknown as Held);
   const order = (x: Attribution, y: Attribution) =>
-    CONTEXT_CAUSES.indexOf(x.cause) - CONTEXT_CAUSES.indexOf(y.cause) || compareCodePoints(x.label, y.label) || compareCodePoints(x.reason, y.reason) || compareCodePoints(x.id, y.id);
+    CONTEXT_CAUSES.indexOf(x.cause) - CONTEXT_CAUSES.indexOf(y.cause) || compareCodePoints(x.label, y.label) || compareCodePoints(x.reason, y.reason) || compareCodePoints(stated(x), stated(y));
   const attribution = [...entries.values()].sort(order);
   const seen = new Set(attribution.map((a) => a.cause));
   return detach({ ...common, aggregation: 'Applies', causes: CONTEXT_CAUSES.filter((c) => seen.has(c)), attribution, notRun } as CauseAttributionResult);

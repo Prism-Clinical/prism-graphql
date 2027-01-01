@@ -43,7 +43,7 @@ export type CasePatient = Omit<CaseNode, 'expects'>;
 export class CaseRunError extends Error {}
 
 /** The engine's input, or null when the reader found an error in the case. */
-function patientInput(patient: CasePatient): RecordInput | null {
+export function patientInput(patient: CasePatient): RecordInput | null {
   const all = [...patient.records, ...patient.retractions, ...patient.coverage, ...patient.failures, ...patient.rejected];
   if (patient.context === null || patient.snapshot === null || all.some((statement) => statement.built === null)) return null;
   return {

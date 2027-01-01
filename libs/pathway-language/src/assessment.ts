@@ -21,7 +21,7 @@ import { contractDigest, contractDigestProjection, readFields, type ContractDige
 import { queryNeed } from './need';
 import { checkContext } from './s3/encounter';
 import type { EncounterBinding } from './s3/types';
-import { canonicalJson, jsonValueProblem, MAX_JSON_DEPTH, snapshotContent, unread } from './s1/payload';
+import { jsonValueProblem, MAX_JSON_DEPTH, snapshotContent, unread, valueKey, type Held } from './s1/payload';
 import type { JsonValue } from './s1/types';
 
 /**
@@ -159,7 +159,8 @@ export const byCodeUnits = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0
 const own = (o: object, k: string) => Object.prototype.hasOwnProperty.call(o, k);
 /** RFC 6901 member pointer. */
 const at = (path: string, k: string | number) => `${path}/${String(k).replace(/~/g, '~0').replace(/\//g, '~1')}`;
-export const same = (a: unknown, b: unknown) => canonicalJson(a as JsonValue) === canonicalJson(b as JsonValue);
+/** A member that is not there is the same only as another that is not. */
+export const same = (a: unknown, b: unknown) => a === b || (a !== undefined && b !== undefined && valueKey(a as Held) === valueKey(b as Held));
 
 // ---------- structure (shared by the untrusted envelope and the trusted harness records)
 
@@ -449,9 +450,9 @@ export interface Registry {
   /** requestId → its one accepted responseId. */
   readonly answered: ReadonlyMap<string, string>;
 }
-export const pairKey = (requestId: string, responseId: string) => canonicalJson([requestId, responseId]);
+export const pairKey = (requestId: string, responseId: string) => valueKey([requestId, responseId]);
 const acceptanceForm = (e: SnapshotRegistryEntry) =>
-  canonicalJson({
+  valueKey({
     contentDigest: e.contentDigest as unknown as JsonValue,
     parent: e.parent,
     accepted: [...e.accepted].sort((a, b) => byCodeUnits(a.requestId, b.requestId) || byCodeUnits(a.responseId, b.responseId)) as unknown as JsonValue,

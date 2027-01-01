@@ -283,7 +283,7 @@ function diagnosticsText(programPath: string, mode: string, diagnostics: readonl
 type Args = ReturnType<typeof parseArgs> & { program: string; scenario: string };
 
 /** A file as text. Strict UTF-8: a byte sequence that is not UTF-8 is an input error, never replaced. */
-function readText(path: string, what: string): string {
+export function readText(path: string, what: string): string {
   let bytes: Buffer;
   try {
     bytes = readFileSync(path);
@@ -298,7 +298,7 @@ function readText(path: string, what: string): string {
 }
 
 /** Each diagnostic as `file:line:column code message`, with its source line under it. */
-function diagnosticLines(diagnostics: readonly PplDiagnostic[], sources: ReadonlyMap<string, string>): string[] {
+export function diagnosticLines(diagnostics: readonly PplDiagnostic[], sources: ReadonlyMap<string, string>): string[] {
   return diagnostics.flatMap((d) => {
     const { file, start } = d.span;
     const line = sources.get(file)?.split(/\r\n|\n|\r/)[start.line - 1];

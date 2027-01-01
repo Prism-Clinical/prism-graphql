@@ -283,12 +283,11 @@ describe('structures and numbers', () => {
     expect(r.keys).toEqual([]);
     expect(r.unidentified[0]!.reason).toContain('member name with a lone surrogate');
   });
-  it.each(PAST_64_BITS)('a snapshot statement holding %s is refused, and P4.6 is named', (number) => {
+  it.each(PAST_64_BITS)('a snapshot statement holding %s is not refused (card P4.6)', (number) => {
     const good = { package: compiled(PROGRAM), ...typed(ESTABLISHED) };
     const coverage = [buildCoverage({ ...good.snapshot.coverage[0]!, attestedBy: malformed({ number }) })];
-    const run = () => experimentalExecuteFromRecords({ ...good, snapshot: buildSnapshot({ ...good.snapshot, coverage }) });
-    expect(run).toThrow(RecordBridgeError);
-    expect(run).toThrow(/cannot hold exactly in 64 bits. It is not rounded. Card P4\.6/);
+    // The statement cannot be read, so it no longer establishes the evidence. How results show its number: s6-gaps.test.ts.
+    expect(experimentalExecuteFromRecords({ ...good, snapshot: buildSnapshot({ ...good.snapshot, coverage }) }).outputs['q.demo']).toMatchObject({ evidence: { status: 'Unresolved', causes: ['Invalid', 'InsufficientEvidence'] } });
   });
   it.each([
     ['0.5', 0.5],

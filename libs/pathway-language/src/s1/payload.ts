@@ -168,15 +168,20 @@ export function occurrenceProblem(v: unknown, path: string, ancestors: Map<objec
   }
 }
 
+const notInJson = (v: unknown): boolean => v === undefined || typeof v === 'symbol';
+
 /**
  * The value as the record builder takes one that it could not read: numbers and objects are marked, so no two values
  * share a form, and a number is its text in the normal form of R-REC-2. Every digest of a value is made of this.
+ * What JSON does not hold (`undefined`, a symbol, a hole in a list) is as JSON writes it: no member, or null. Only a
+ * record's provenance can still have one here; everything else is checked, or read back from its text, before.
  */
 export function unread(v: Held): UnreadValue {
   if (isNumber(v)) return { number: v[NUMBER_MARK] };
   if (typeof v === 'number') return { number: numberText(String(v)) };
-  if (Array.isArray(v)) return v.map(unread);
-  return isObject(v) ? { members: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, unread(x)])) } : (v as UnreadValue);
+  if (notInJson(v)) return null;
+  if (Array.isArray(v)) return Array.from(v, unread);
+  return isObject(v) ? { members: Object.fromEntries(Object.entries(v).filter(([, x]) => !notInJson(x)).map(([k, x]) => [k, unread(x)])) } : (v as UnreadValue);
 }
 
 /** The value as results show it. A number that 64 bits do not hold exactly is shown as its text, never rounded. */
@@ -188,8 +193,14 @@ export function shown(v: Held): JsonValue {
   return plainData ? Object.fromEntries(Object.entries(v as Payload).map(([k, x]) => [k, shown(x)])) : (v as JsonValue);
 }
 
-/** The text S1 retains of a payload: its RFC 8785 form, with each number bare and exact. */
-const payloadText = (payload: Payload): string => canonicalJson(payload as JsonObject).replace(/\{"\\ud800":"([^"]*)"\}/g, '$1');
+/** The identity of a value, for comparing two of them: `idHash` of its form in `unread` (card P4.6). */
+export const valueKey = (v: Held): string => idHash(unread(v));
+
+/**
+ * The text S1 retains of a payload: its RFC 8785 form, with each number bare and exact. Results whose own fields are
+ * equal are ordered by it too, so that their order did not change with card P4.6. It is no identity: that is `valueKey`.
+ */
+export const payloadText = (payload: Held): string => canonicalJson(notInJson(payload) ? null : (payload as JsonValue)).replace(/\{"\\ud800":"([^"]*)"\}/g, '$1');
 /** A number's normal form (R-REC-2), from any way of writing it. */
 const numberText = (written: string): string => (malformed({ number: written }) as Extract<Field<never>, { state: 'malformed' }>).text;
 /** The payload of such a text, with every number in its normal form. `JSON.parse` alone would round its numbers. */
@@ -296,20 +307,12 @@ function in64Bits(text: string): number | null {
   return read.state === 'exact' && back !== null && back.state === 'exact' && compareNumbers(back.number, read.number) === 0 ? held : null;
 }
 
-/** A number of a snapshot statement, whose digest is still made from JSON with 64-bit numbers until card P4.6. */
-const number = (text: string, where: string): number =>
-  in64Bits(text) ??
-  fail(`${where} holds the number ${text.length > 40 ? `${text.slice(0, 40)}…` : text}, which today's engine cannot hold exactly in 64 bits. It is not rounded. Card P4.6 gives statements an identity that does not need 64 bits.`);
-/** How the numbers of a value are kept. Those of a record and a retraction are exact. */
-type Numbers = (text: string, where: string) => Held;
-const exactly: Numbers = sentNumber;
-
 /** The text of a structure, as the builder wrote it, back into a JSON value. */
-function structure(text: string, where: string, numbers: Numbers): Held {
+function structure(text: string, where: string): Held {
   const json = (value: UnreadValue): Held => {
     if (value === null || typeof value === 'boolean' || typeof value === 'string') return value;
     if (Array.isArray(value)) return value.map(json);
-    if ('number' in value) return numbers(value.number as string, where);
+    if ('number' in value) return sentNumber(value.number as string);
     // A null prototype, so that a member named `__proto__` is an ordinary member.
     const out: { [name: string]: Held } = Object.create(null);
     for (const [name, member] of Object.entries((value as { members: { [name: string]: UnreadValue } }).members)) out[name] = json(member);
@@ -320,9 +323,9 @@ function structure(text: string, where: string, numbers: Numbers): Held {
 }
 
 /** A field as today's JSON member, or undefined for a missing member. */
-function plain(field: Field<unknown>, where: string, numbers: Numbers): Held | undefined {
+function plain(field: Field<unknown>, where: string): Held | undefined {
   if (field.state === 'absent') return undefined;
-  if (field.state === 'present') return present(field.value, where, numbers);
+  if (field.state === 'present') return present(field.value, where);
   switch (field.kind) {
     case 'null':
       return null;
@@ -331,23 +334,23 @@ function plain(field: Field<unknown>, where: string, numbers: Numbers): Held | u
     case 'text':
       return field.text;
     case 'number':
-      return numbers(field.text, where);
+      return sentNumber(field.text);
     case 'structure':
-      return structure(field.text, where, numbers);
+      return structure(field.text, where);
   }
 }
 
 /** A present value: text, a list of texts, or an object whose members are fields. */
-function present(value: unknown, where: string, numbers: Numbers): Held {
+function present(value: unknown, where: string): Held {
   if (typeof value === 'string') return value;
-  if (Array.isArray(value)) return value.map((item, index) => present(item, `${where}[${index}]`, numbers));
-  return members(value as { readonly [name: string]: Field<unknown> }, where, numbers);
+  if (Array.isArray(value)) return value.map((item, index) => present(item, `${where}[${index}]`));
+  return members(value as { readonly [name: string]: Field<unknown> }, where);
 }
 
-function members(fields: { readonly [name: string]: Field<unknown> }, where: string, numbers: Numbers): { [name: string]: Held } {
+function members(fields: { readonly [name: string]: Field<unknown> }, where: string): { [name: string]: Held } {
   const out: { [name: string]: Held } = {};
   for (const [name, field] of Object.entries(fields)) {
-    const value = plain(field, `${where}.${name}`, numbers);
+    const value = plain(field, `${where}.${name}`);
     if (value !== undefined) out[name] = value;
   }
   return out;
@@ -378,7 +381,7 @@ export function made<T>(value: T, kind: BuiltKind, where: string): T {
  */
 function observedInput(observed: EvidenceRecord['observed'], where: string): Held | undefined {
   if (observed.state === 'absent') return undefined;
-  if (observed.state === 'malformed') return { malformed: plain(observed, `${where}.observed`, exactly) as Held };
+  if (observed.state === 'malformed') return { malformed: plain(observed, `${where}.observed`) as Held };
   const date = observed.value;
   if (typeof date === 'string') return date;
   return date.time === null ? date.date : { date: date.date, utc: date.time.utc, zone: date.time.zone };
@@ -396,7 +399,7 @@ export function oldRecord(given: EvidenceRecord): { readonly old: Payload; reado
   // Two or more are the list, in the order sent (card P3.11a). None is chosen and none is sorted.
   const one: Field<unknown> = concept.state === 'present' && concept.value.length === 1 ? { state: 'present', value: concept.value[0] } : concept;
   // `concept` keeps its place among the members, so the old form of a record reads in the order it was stated.
-  const old = withUnrecognized({ key: { ...key }, revision, ...members({ ...fields, concept: one }, where, exactly) }, unrecognized, where);
+  const old = withUnrecognized({ key: { ...key }, revision, ...members({ ...fields, concept: one }, where) }, unrecognized, where);
   return { old, observed: observedInput(observed, where) };
 }
 
@@ -404,7 +407,7 @@ export function oldRecord(given: EvidenceRecord): { readonly old: Payload; reado
 export function oldRetraction(given: Retraction): Payload {
   const { id, key, storedAt: _storedAt, unrecognized, ...fields } = given;
   const where = `The retraction ${key.source}:${id}`;
-  return withUnrecognized({ id, key: { source: key.source, ...members({ localId: key.localId }, `${where}.key`, exactly) }, ...members(fields, where, exactly) }, unrecognized, where);
+  return withUnrecognized({ id, key: { source: key.source, ...members({ localId: key.localId }, `${where}.key`) }, ...members(fields, where) }, unrecognized, where);
 }
 
 /**
@@ -412,23 +415,21 @@ export function oldRetraction(given: Retraction): Payload {
  * TEMPORARY P5.8: results show it as received until the result types are rebuilt.
  */
 export type Received = JsonValue;
-/** A snapshot statement in the old JSON form: what the digest of a statement is made of, and what results show. */
+/** A snapshot statement in the old JSON form, as results show it. Its digest is made of `oldStatement`, whose numbers are exact. */
 export type ReceivedStatement = JsonObject;
-/** The text that identifies a value: its RFC 8785 form. */
-export const identityText = (v: object): string => canonicalJson(v as JsonValue);
 
 type Statement = { readonly id: string; readonly appliesTo: Field<string>; readonly unrecognized: readonly Unrecognized[] };
 
 /**
- * The old digest input of a typed statement (card P3.13), so that statement digests do not change. Today's
+ * The old JSON form of a typed statement (card P3.13), which its digest is made of. Its numbers are exact (card P4.6). Today's
  * `appliesTo` is an object that holds the snapshot's ID. Absent becomes a missing member; malformed becomes the
  * JSON value of its kind, read back from its text.
  */
-export function oldStatement(given: Statement): ReceivedStatement {
+export function oldStatement(given: Statement): Payload {
   const { id, appliesTo, unrecognized, ...fields } = given;
   const where = `The statement ${id}`;
   const applies: Field<unknown> = appliesTo.state === 'present' ? { state: 'present', value: { snapshot: appliesTo } } : appliesTo;
-  return withUnrecognized({ id, ...members({ appliesTo: applies, ...(fields as { [name: string]: Field<unknown> }) }, where, number) }, unrecognized, where) as ReceivedStatement;
+  return withUnrecognized({ id, ...members({ appliesTo: applies, ...(fields as { [name: string]: Field<unknown> }) }, where) }, unrecognized, where);
 }
 
 // ---------- The content of a snapshot (card P3.15)
@@ -437,7 +438,7 @@ export const TYPED_CONTENT_SCHEME = 'ppl-typed-content/0';
 
 /** A stated stored-at time as it goes into snapshot content. A malformed one is wrapped, as `observed` is. */
 const storedInput = (storedAt: Field<string>, where: string): JsonValue | undefined =>
-  storedAt.state === 'absent' ? undefined : storedAt.state === 'malformed' ? { malformed: plain(storedAt, `${where}.storedAt`, exactly) as JsonValue } : storedAt.value;
+  storedAt.state === 'absent' ? undefined : storedAt.state === 'malformed' ? { malformed: plain(storedAt, `${where}.storedAt`) as JsonValue } : storedAt.value;
 
 /** `old` itself when no date is stated; otherwise `old` beside each stated date, under the date's own name. */
 function dated(old: JsonObject, dates: { readonly [name: string]: JsonValue | undefined }): JsonObject {
@@ -472,7 +473,7 @@ export function snapshotContent(given: unknown): JsonValue {
     const retraction = given as Retraction;
     return dated(oldRetraction(retraction), { storedAt: storedInput(retraction.storedAt, `The retraction ${retraction.key.source}:${retraction.id}`) });
   }
-  if (kind === 'CoverageStatement' || kind === 'AcquisitionFailure' || kind === 'RejectedItem') return oldStatement(given as Parameters<typeof oldStatement>[0]);
+  if (kind === 'CoverageStatement' || kind === 'AcquisitionFailure' || kind === 'RejectedItem') return oldStatement(given as Parameters<typeof oldStatement>[0]) as JsonValue;
   return given as JsonValue;
 }
 
@@ -486,7 +487,7 @@ export function contentRecord(content: JsonValue): JsonValue {
  * writes to its files and what tests compare (TEMPORARY P5.8). Never a digest input: that is `snapshotContent`.
  */
 export function oldForm(v: unknown): unknown {
-  if (builtKind(v) !== null) return contentRecord(snapshotContent(v));
+  if (builtKind(v) !== null) return shown(contentRecord(snapshotContent(v)));
   if (Array.isArray(v)) return v.map(oldForm);
   if (v !== null && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, oldForm(x)]));
   return v;

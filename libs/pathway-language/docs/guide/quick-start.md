@@ -59,7 +59,7 @@ The result is exit 0: `f.demo False` (it does not read `q.alt`) and `f.both Mark
 - **0:** evaluated, including Unknown results and previews with markers.
 - **1:** the compiler refused the program.
 - **2:** usage, file or JSON error.
-- **3:** the engine rejected the runtime input (a configuration error, never patient uncertainty).
+- **3:** the engine rejected the runtime input (a configuration error, never patient uncertainty). A JSON scenario can reach it. No `.pplcase` file that the case reader accepts is known to reach it since card P4.6: a number that 64 bits do not hold is evaluated as a malformed statement. The exit is kept as a safety exit and is tested with a stubbed engine refusal.
 - **70:** internal defect.
 
 [try/README.md](../../try/README.md) has the scenario format, every option and guided exercises.

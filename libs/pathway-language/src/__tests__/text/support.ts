@@ -67,7 +67,7 @@ export function build(source: string) {
   }
   const program: CompiledProgram = {
     packageId: 'x',
-    languageVersion: 'ppl-1',
+    languageVersion: 'ppl-2',
     capabilityProfileVersion: 'ppl-core-v0',
     applicabilityId,
     declarations: sorted,
