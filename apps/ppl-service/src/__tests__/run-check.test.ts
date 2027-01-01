@@ -4,7 +4,7 @@ import { checkFiles } from '../check';
 import { CheckCrashed, CheckTimeout, runCheck, TooBusy } from '../run-check';
 
 const fixture = (name: string) => join(__dirname, 'fixtures', name);
-const worker = (name: string) => fixture(`workers/${name}.js`);
+const worker = (name: string) => fixture(`workers/${name}.cjs`);
 const REAL = join(__dirname, '../../dist/worker.js');
 const KNEE = [{ name: 'knee.ppl', text: readFileSync(fixture('knee.ppl'), 'utf8') }, { name: 'knee.txt', text: readFileSync(fixture('knee.txt'), 'utf8') }];
 
