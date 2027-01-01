@@ -6,7 +6,7 @@
  * lists are sorted only for stable representation (contract §5.3).
  */
 import { builtKind } from '../record/build';
-import type { AnyRecord, EvidenceRecord, Field, Retraction } from '../record/types';
+import type { EvidenceRecord, Field, Retraction } from '../record/types';
 import { compareMoments, keepOrder } from '../time';
 import { isObject, oldRecord, oldRetraction, payloadIdentity, payloadText, shown, UnrepresentableError, type Held, type Payload, type PayloadIdentity } from './payload';
 import {

@@ -21,7 +21,6 @@ import { detach } from '../compile/compile';
 import type { CompiledPackage } from '../compile/types';
 import { idHash } from '../identity/encode';
 import { quote } from '../quote';
-import { builtKind } from '../record/build';
 import type { AcquisitionFailure, CoverageStatement, RejectedItem } from '../record/types';
 import { oldStatement, payloadText, shown, unread, valueKey, type Held, type Payload, type Received, type ReceivedStatement } from '../s1/payload';
 import { compareCodePoints } from '../s1/resolve';

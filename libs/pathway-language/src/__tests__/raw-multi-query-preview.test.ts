@@ -360,13 +360,9 @@ describe('multi-query raw preview: ownership, capture, failure and shape', () =>
     const pkg = preview(source(C, EST(C), { ids: ['qa', 'qb'] }));
     const three = preview(source(C, EST(C), { third: ['qc', WHOLE()] }));
     let calls = 0;
-    const getter = rev('r1');
-    delete getter['assertion'];
-    Object.defineProperty(getter, 'assertion', { enumerable: true, get: () => (++calls, 'Affirmed') });
+    // Card P5.8b: the records are made by the builder, which has the tests of an accessor and a function (record/not-data.test.ts).
     const fn = () => (++calls === 1 ? 'Affirmed' : 'Denied');
     for (const p of [pkg, three]) {
-      bad(p, input([getter]), /revisions\[0\]\.assertion is an accessor/);
-      bad(p, input([rev('r1', { assertion: { toJSON: fn } })]), /revisions\[0\]\.assertion\.toJSON is a function/);
       bad(p, { ...input([SUPPORTING]), contextEpisode: { known: 'E1', toJSON: fn } }, /contextEpisode\.toJSON is a function/);
     }
     expect(calls).toBe(0);

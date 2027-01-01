@@ -16,12 +16,11 @@
  * result of this very run, so gap relevance reads one evaluation's inputs and never reattaches
  * statements or S1 rejected items afterwards by matching identifiers.
  */
-import { compiledKind, contractHoles, detach } from './compile/compile';
+import { compiledKind, contractHoles } from './compile/compile';
 import type { CompiledPackage, ExplicitAssertionContract, ExplicitAssertionSettings, PreviewPackage } from './compile/types';
 import { quote } from './quote';
 import { builtKind } from './record/build';
 import type { AcquisitionFailure, CoverageStatement, RejectedItem } from './record/types';
-import { jsonValueProblem, type ReceivedStatement } from './s1/payload';
 import { resolveRevisionHistory } from './s1/resolve';
 import type { S1Input, S1Result } from './s1/types';
 import { checkAdmissibility } from './s3/admissibility';

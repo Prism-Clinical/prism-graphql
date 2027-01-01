@@ -180,11 +180,6 @@ describe('step 1: identity, payload equality, variants', () => {
     expect(view(r, 's2/r30').status).toBe('Current');
   });
 
-  it('occurrences without identity or not representable are listed, not evaluated', () => {
-    const r = run([{ revision: '1' }, rev('s1', 'r1', '1', { assertion: '\uD800' })]);
-    expect(r.unidentified.map((u) => u.inputIndex)).toEqual([0, 1]);
-    expect(r.keys).toEqual([]);
-  });
 });
 
 describe('steps 2–3: envelope membership, boundaries and correction edges', () => {
@@ -417,7 +412,8 @@ describe('undeclared fields named like inherited JavaScript properties', () => {
     expect(more).toEqual([]);
     expect(variant?.canonicalPayload).not.toContain(name);
     expect(variant?.occurrences.map((o) => o.undeclaredPaths)).toEqual([[], [path]]);
-    expect(variant?.occurrences[1]?.undeclaredFields).toEqual([{ path, value }]);
+    // Card P5.8b: a typed record keeps a structure it does not recognize at the top as the text of it.
+    expect(variant?.occurrences[1]?.undeclaredFields).toEqual([{ path, value: at === 'top' && typeof value === 'object' ? 'Tuple{x:1}' : value }]);
   });
 
   it.each(cases)('%s = %j (%s) on a retraction is a diagnostic only', (name, value, at) => {

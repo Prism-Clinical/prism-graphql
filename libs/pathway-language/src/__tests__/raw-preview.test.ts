@@ -37,7 +37,7 @@ const one = (r: ReturnType<typeof previewFromRaw>): RawPreviewSingleQueryResult 
   if (r.scope !== 'one-query-program-preview-from-raw-records') throw new Error(`expected the one-query shape, got ${r.scope}`);
   return r;
 };
-/** Only for input that is bad JSON (card P5.8b removes this way in). */
+/** The engine given the input as it stands, for what it must refuse: a list that is no list, a bad context. */
 const experimentalExecutePreviewFromRawRecords = (pkg: PreviewPackage, inp: Parameters<typeof previewFromRaw>[1]): RawPreviewSingleQueryResult => one(previewFromRaw(pkg, inp));
 const previewOne = (pkg: PreviewPackage, inp: J): RawPreviewSingleQueryResult => one(previewTyped(pkg, inp));
 

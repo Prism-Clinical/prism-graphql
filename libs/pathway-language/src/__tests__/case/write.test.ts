@@ -13,6 +13,7 @@ import { compileText } from '../../text/compile';
 import { checkSource } from '../../text/source';
 import { sha } from '../support/digest';
 import { gerd } from '../support/programs';
+import { typedCoverage } from '../support/typed-records';
 
 const LIB = join(__dirname, '..', '..', '..');
 /** Every case file of the library, the converted ones of card P3.6 among them. */
@@ -208,7 +209,7 @@ describe('assessment statements in a case (card P3.16, R-CASE-5)', () => {
       const [node] = read(text(answer));
       return validate({
         package: pkg, subject: node!.context!.subject, contextEpisode: node!.context!.episode, contextEncounter: node!.context!.encounter,
-        revisions: node!.records.map((r) => r.built), retractions: [], snapshot: { id: node!.snapshot!.value, coverage, failures: [], rejectedItems: [] },
+        revisions: node!.records.map((r) => r.built), retractions: [], snapshot: { id: node!.snapshot!.value, coverage: coverage.map(typedCoverage), failures: [], rejectedItems: [] },
         requests: node!.requests.map((r) => r.built), registry: node!.registry.map((r) => r.built), actor: node!.actor!.built, submission: node!.answers[0]!.built,
       } as never);
     };

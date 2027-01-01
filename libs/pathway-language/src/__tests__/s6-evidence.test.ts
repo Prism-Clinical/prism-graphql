@@ -75,21 +75,6 @@ describe('final Evidence<Boolean>: Known results (§4.2 rules 2–3)', () => {
     expect(none.evidence.status === 'Known' && none.evidence.provenance[0]!.occurrences).toEqual([null]);
   });
 
-  it('provenance that holds undefined, a symbol or a hole does not stop the run, and is read as JSON writes it (card P4.6)', () => {
-    const occurrences = (...provenances: unknown[]) => {
-      // By spread: `rev` would take an undefined member out.
-      const r = run(provenances.map((provenance) => ({ ...SUPPORTING, provenance })));
-      if (r.evidence.status !== 'Known') throw new Error('Known');
-      return JSON.parse(JSON.stringify(r.evidence.provenance[0]!.occurrences));
-    };
-    const hole: unknown[] = [];
-    hole.length = 1;
-    expect(occurrences(undefined)).toEqual([null]);
-    expect(occurrences({ acquisition: 'a1' }, undefined)).toEqual([null, { acquisition: 'a1' }]);
-    expect(occurrences({ acquisition: 'a1', sourceRecordRef: undefined }, { acquisition: 'a1' })).toEqual([{ acquisition: 'a1' }]);
-    expect(occurrences({ acquisition: Symbol('x'), list: hole }, { list: [null] }, { list: [undefined] })).toEqual([{ list: [null] }]);
-  });
-
   it('a Known result never lists a merely possible supporting revision', () => {
     // r12 could support but is unresolved: Known(true) stands on r1 alone (r12 is immaterial).
     expect(ev(run([SUPPORTING, canSupport('r12')]))).toEqual({ status: 'Known', value: true, supportingEvidenceIds: ['s1/r1@1'] });

@@ -214,7 +214,8 @@ describe('S6 step A: determinism, S1-rejected occurrences and ownership', () => 
     const r = base([SUPPORTING, bad]);
     expect(role(r, 's1/r1')).toMatchObject({ status: 'Selected', role: 'Supporting' });
     expect(facts(r)).toEqual({ rule: 4, base: { status: 'Unresolved' }, S: ['s1/r1@1'], R: [], baseCauses: [], G: ['unidentified:revision#1'] });
-    expect(r.relevantGaps[0]!.identity).toEqual({ kind: 'RejectedItem', origin: 'S1', occurrence: 'revision', inputIndex: 1 });
+    // Card P5.8b: the record cannot be built, so it arrives as a rejected item of the snapshot. Same rule, same result.
+    expect(r.relevantGaps[0]!.identity).toMatchObject({ kind: 'RejectedItem', origin: 'snapshot', statement: { kind: 'rejectedItem', id: 'unidentified:revision#1' } });
   });
 
   const bad = (input: unknown, pattern: RegExp) => {

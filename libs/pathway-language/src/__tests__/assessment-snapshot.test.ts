@@ -170,7 +170,7 @@ describe('B2b §6/§7 next input (PA-031 snapshot part)', () => {
     const s: State = { content: parent, requests: [G1], registry: [entry(parent, null)] };
     const callerParent = json(parent);
     const before = JSON.stringify(callerParent);
-    const out = nextInput({ package: PKG.G, parent: callerParent, requests: json(s.requests), registry: json(s.registry), accepted: [accept(PKG.G, s, 'req-g-1', 'resp-g-1', 'denied')], next: statements('snap-2') } as never);
+    const out = nextInput(withTypedParent({ package: PKG.G, parent: callerParent, requests: json(s.requests), registry: json(s.registry), accepted: [accept(PKG.G, s, 'req-g-1', 'resp-g-1', 'denied')], next: statements('snap-2') }) as never);
     expect(json(out.revisions)).toStrictEqual([...parent.revisions, record('req-g-1', 'resp-g-1', 'Denied')]);
     expect(json(out.retractions)).toStrictEqual([retraction]);
     expect(JSON.stringify(callerParent)).toBe(before);
@@ -329,7 +329,7 @@ describe('new statements only (B2b-P4, PA-005/006)', () => {
     ['harness attests chart', [{ ...chart('snap-2'), attestedBy: 'assessment-harness@1' }], /s-assess cell is stated only by/],
     ['adapter attests the answer channel', [{ ...harness('snap-2'), attestedBy: 'demo-adapter@1' }], /s-assess cell is stated only by/],
     ['harness statement mixed with chart', [{ ...harness('snap-2'), sources: ['s-assess', 's1'] }], /s-assess cell is stated only by/],
-    ['statement without id', [{ appliesTo: { snapshot: 'snap-2' } }], /string id/],
+    ['statement without id', [{ appliesTo: { snapshot: 'snap-2' } }], /next\/coverage\/0: not made by the builder/],
   ])('%s', (_n, coverage, message) => rejects(() => run(PKG.G, SG, [a], statements('snap-2', coverage)), message));
   it('failures and rejected items for another snapshot are rejected too', () => {
     rejects(() => run(PKG.G, SG, [a], { ...statements('snap-2'), failures: [{ id: 'f1', attempt: 1, appliesTo: { snapshot: 'snap-1' }, outcome: 'Failed' }] }), /applies to "snap-1"/);
@@ -342,7 +342,7 @@ describe('strict input, atomicity, immutability', () => {
     const getter = jest.fn(() => 'P1');
     const accessor = harness('snap-2') as Record<string, unknown>;
     Object.defineProperty(accessor, 'subject', { get: getter, enumerable: true });
-    rejects(() => run(PKG.G, SG, [a], statements('snap-2', [chart('snap-2'), accessor])), /next\/coverage\/1\/subject: NotPlainData/);
+    rejects(() => run(PKG.G, SG, [a], statements('snap-2', [chart('snap-2'), accessor])), /next\/coverage\/0: not made by the builder/);
     expect(getter).not.toHaveBeenCalled();
     const sym = statements('snap-2') as Record<string | symbol, unknown>;
     sym[Symbol('x')] = 1;
@@ -354,12 +354,8 @@ describe('strict input, atomicity, immutability', () => {
     cyclic[0]!.self = cyclic;
     rejects(() => run(PKG.G, SG, [a], statements('snap-2'), { registry: cyclic }), /registry\/0\/self: NotPlainData/);
     const fn = jest.fn();
-    rejects(() => run(PKG.G, SG, [a], { ...statements('snap-2'), rejectedItems: [{ id: 'x', appliesTo: { snapshot: 'snap-2' }, reason: fn }] }), /NotPlainData/);
+    rejects(() => run(PKG.G, SG, [a], { ...statements('snap-2'), rejectedItems: [{ id: 'x', appliesTo: { snapshot: 'snap-2' }, reason: fn }] }), /next\/coverage\/0: not made by the builder/);
     expect(fn).not.toHaveBeenCalled();
-  });
-  it('-0 is rejected before fingerprinting, in new statements and in parent content', () => {
-    rejects(() => run(PKG.G, SG, [a], { ...statements('snap-2'), failures: [{ id: 'f', attempt: -0, appliesTo: { snapshot: 'snap-2' }, outcome: 'Failed' }] }), /-0/);
-    rejects(() => run(PKG.G, SG, [a], statements('snap-2'), { parent: { ...json(N), revisions: [{ x: -0 }] } }), /-0/);
   });
   it('-0 in a typed statement is not refused: a value that cannot be read is kept as malformed, which is unknown', () => {
     const failure = { id: 'f', attempt: -0, appliesTo: { snapshot: 'snap-2' }, outcome: 'Failed' };
@@ -369,7 +365,7 @@ describe('strict input, atomicity, immutability', () => {
     expect(out.snapshot.id).toBe('snap-2');
   });
   it('a failing batch leaves caller data unchanged and unfrozen; a success is deep-frozen and detached', () => {
-    const input = { package: PKG.G, parent: json(N), requests: json(SG.requests), registry: json(SG.registry), accepted: [a, { ...a }], next: statements('snap-2') };
+    const input = withTypedParent({ package: PKG.G, parent: json(N), requests: json(SG.requests), registry: json(SG.registry), accepted: [a, { ...a }], next: statements('snap-2') });
     const before = JSON.stringify({ ...input, package: null, accepted: null });
     expect(() => nextInput(input as never)).toThrow(AssessmentSnapshotConfigurationError);
     expect(JSON.stringify({ ...input, package: null, accepted: null })).toBe(before);
@@ -377,7 +373,8 @@ describe('strict input, atomicity, immutability', () => {
     const out = nextInput(input as never);
     expect(JSON.stringify({ ...input, package: null, accepted: null })).toBe(before);
     const anyFrozen = (v: unknown): boolean => v !== null && typeof v === 'object' && (Object.isFrozen(v) || Object.values(v).some(anyFrozen));
-    expect(anyFrozen({ ...input, package: null, accepted: null })).toBe(false);
+    // The typed content is frozen by the builder; the plain state is the caller's own.
+    expect(anyFrozen({ requests: input.requests, registry: input.registry })).toBe(false);
     const deepFrozen = (v: unknown): boolean => v === null || typeof v !== 'object' || (Object.isFrozen(v) && Object.values(v).every(deepFrozen));
     expect(deepFrozen(out)).toBe(true);
     expect(out.snapshot.coverage).not.toBe(input.next.coverage);

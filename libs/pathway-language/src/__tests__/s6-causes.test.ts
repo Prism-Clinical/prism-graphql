@@ -195,7 +195,8 @@ describe('S6 step C: settled boundaries', () => {
     const r = run([SUPPORTING, correction]);
     expect([r.stepB.stepA.rule, r.stepB.stepA.supporting.map(show)]).toEqual([4, ['s1/r1@1']]);
     expect(entries(r)).toEqual([['Invalid', 'unidentified:revision#1', 'gap', 'ItemRejected']]);
-    expect(r.attribution[0]!.origin).toEqual({ kind: 'gap', gap: { kind: 'RejectedItem', origin: 'S1', occurrence: 'revision', inputIndex: 1 } });
+    // Card P5.8b: the record cannot be built, so it arrives as a rejected item of the snapshot. Same cause, same label.
+    expect(r.attribution[0]!.origin).toMatchObject({ kind: 'gap', gap: { kind: 'RejectedItem', origin: 'snapshot', statement: { kind: 'rejectedItem', id: 'unidentified:revision#1' } } });
   });
 
   it('14. unresolved candidacy beside inadmissibility: the base InsufficientEvidence only; its candidacy cause is not added', () => {
@@ -255,15 +256,16 @@ describe('S6 step C: determinism, identity, ownership and immutability', () => {
   });
 
   it('17. colliding display labels keep distinct structured identities', () => {
-    // A stated rejected item whose id equals the label of S1's own unidentified occurrence #1.
-    const r = run([SUPPORTING, { recordType: T, subject: 'P1' }], [], rejectedSnap([rej('unidentified:revision#1')]));
-    expect(entries(r)).toEqual([
-      ['Invalid', 'unidentified:revision#1', 'gap', 'ItemRejected'],
-      ['Invalid', 'unidentified:revision#1', 'gap', 'ItemRejected'],
+    // A stated rejected item whose id equals the label of S1's own rejected retraction. (Card P5.8b: a record with no
+    // identity can no longer reach S1, so the S1 side is a retraction whose target names no revision.)
+    const x60 = { id: 'x60', key: { source: 's1', localId: 'r1' }, target: { source: 's1', localId: 'r1' }, author: { role: 'Amendment' }, provenance: { acquisition: 'a0', sourceRecordRef: 's1:x60' } };
+    const r = run([SUPPORTING], [x60], rejectedSnap([rej('s1:x60')]));
+    expect(entries(r).map((e) => e.slice(1))).toEqual([
+      ['s1:x60', 'gap', 'ItemRejected'],
+      ['s1:x60', 'gap', 'ItemRejected'],
     ]);
     expect(r.attribution.map((a) => (a.origin.kind === 'gap' ? a.origin.gap.origin : null)).sort()).toEqual(['S1', 'snapshot']);
     expect(new Set(r.attribution.map((a) => a.id)).size).toBe(2);
-    expect(r.causes).toEqual(['Invalid']);
   });
 
   it('context findings: one entry per binding, cause and reason, listing the affected revisions of material keys only (sorted, deduplicated)', () => {

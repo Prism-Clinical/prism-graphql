@@ -134,7 +134,7 @@ export const typedStatements = (s: J) => ({ id: s.id, coverage: s.coverage.map(t
 export const typedContent = (c: J) => ({ revisions: c.revisions.map(typedRecord), retractions: c.retractions.map(typedRetraction), snapshot: typedStatements(c.snapshot) });
 /**
  * An input of an assessment function with its content typed. Content that no typed value can hold (a test of how
- * bad JSON is refused: a list that is not a list, a record with no key) is handed over as it is, until card P5.8b.
+ * the engine refuses what is not data: a list that is not a list, a record with no key) is handed over as it is, and refused.
  */
 /**
  * True when `v` is plain JSON data all the way down: no accessor, function, symbol, cycle, extra member on a list,
@@ -169,12 +169,16 @@ export const withTypedContent = <T extends J>(input: T): T => {
 };
 /** The same for the input of the snapshot builder: its `parent` content and its `next` statements. */
 export const withTypedParent = <T extends J>(input: T): T => {
-  try {
-    needPlain([input.parent, input.next]);
-    return { ...input, parent: typedContent(input.parent), next: typedStatements(input.next) };
-  } catch {
-    return input;
-  }
+  // Each part on its own: a part that no typed value can say is handed over as it is, and refused.
+  const part = (v: unknown, typed: (v: J) => unknown) => {
+    try {
+      needPlain(v);
+      return typed(v as J);
+    } catch {
+      return v;
+    }
+  };
+  return { ...input, parent: part(input.parent, typedContent), next: part(input.next, typedStatements) };
 };
 
 /**
@@ -211,6 +215,18 @@ export const typedQuery = (input: unknown): never => {
     if ('coverage' in i.snapshot) out.snapshot.coverage = list(i.snapshot.coverage, typedCoverage);
     if ('failures' in i.snapshot) out.snapshot.failures = list(i.snapshot.failures, typedFailure);
     if ('rejectedItems' in i.snapshot) out.snapshot.rejectedItems = list(i.snapshot.rejectedItems, typedRejectedItem);
+    // Card P5.8b: a record or retraction that no typed value can say (no readable identity, or a value that is
+    // not data) is not handed to the engine. What a source does with it is state a rejected item, with no
+    // dimension, so that it counts against every query. It is named as S1 named it, by its place in the list.
+    if (Array.isArray(out.snapshot.rejectedItems) && typeof i.snapshot.id === 'string') {
+      for (const kind of ['revision', 'retraction'] as const) {
+        const given = out[`${kind}s`];
+        if (!Array.isArray(given)) continue;
+        const unread = given.flatMap((x, index) => (builtKind(x) === null ? [index] : []));
+        out[`${kind}s`] = given.filter((x) => builtKind(x) !== null);
+        out.snapshot.rejectedItems = [...out.snapshot.rejectedItems, ...unread.map((index) => typedRejectedItem({ id: `unidentified:${kind}#${index}`, appliesTo: { snapshot: i.snapshot.id }, reason: 'NotReadable' }))];
+      }
+    }
   }
   return out as never;
 };

@@ -34,7 +34,7 @@ import {
 } from '../../index';
 // The engine's own functions, which are no longer part of the public API (card P5.8).
 import { executeRawTyped as executeFromRawRecords, previewRawTyped as executePreviewFromRawRecords } from '../support/typed-records';
-import { queryNeed } from '../../need';
+import { queryNeedTyped as queryNeed } from '../support/typed-records';
 import { idHash } from '../../identity/encode';
 import { engineInput } from '../../execute/from-records';
 import { detach } from '../../compile/registry';
@@ -288,11 +288,6 @@ describe('structures and numbers', () => {
     const read = retainedPayload(k1, { revision: k1.revisions[0]!.ref })!;
     expect(read['episode']).toBe(episode);
     expect(readChoice(read, 'assertion', [])).toMatchObject({ text: (malformed({ members: { [episode]: { number: '7' } } }) as { text: string }).text });
-  });
-  it('a JSON record cannot pass a member off as an exact number', () => {
-    const r = s1Of({ ...BASE, assertion: { '\ud800': '7' } } as never);
-    expect(r.keys).toEqual([]);
-    expect(r.unidentified[0]!.reason).toContain('member name with a lone surrogate');
   });
   it.each(PAST_64_BITS)('a snapshot statement holding %s is not refused (card P4.6)', (number) => {
     const good = { package: compiled(PROGRAM), ...typed(ESTABLISHED) };
