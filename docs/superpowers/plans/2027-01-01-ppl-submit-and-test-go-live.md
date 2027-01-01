@@ -1,6 +1,8 @@
 # Putting the care plan pages on goprism.net
 
-**Status: not approved. Nothing has been done on the live site.** Every step waits for Wyeth's own yes. Design: [SUBMIT](../specs/2027-01-01-ppl-submit-and-test-design.md).
+**Status: live since 2027-01-01, 23:49 UTC.** Wyeth said yes in the thread at 23:47 UTC, and chose to go live before conditions 2 and 3 below. Every step passed the first time. Checked from a browser through goprism.net: the start page, a pathway, the simulator, and the made-up knee plan, which was submitted and read beside its source and stays in the list. Port 4018 does not answer from the public address. The pm2 list is saved.
+
+**Still open:** merge `feat/care-plan-submit` into `master` before the next ordinary update of the dashboard; conditions 2 and 3. Design: [SUBMIT](../specs/2027-01-01-ppl-submit-and-test-design.md).
 
 What goes live: `feat/ppl-service` at `e00704eb` (prism-graphql) and `feat/care-plan-submit` at `aa637ad` (prism-admin-dashboard). The steps are one script, [go-live.sh](2027-01-01-ppl-submit-and-test/go-live.sh), with its [settings](2027-01-01-ppl-submit-and-test/go-live.settings). Each step checks itself and stops at the first failure.
 
@@ -71,6 +73,6 @@ On 2027-01-01 the script ran on a test copy: its own PostgreSQL, its own pm2, a 
 - The password is not in pm2's data.
 - 20 people opening a 1.8 MB document at once: all were served in 4.1 seconds, and the slowest start page meanwhile took 0.3 seconds.
 
-**Not tried:** the same steps on the real server, a real reboot, and the way through nginx and Cloudflare.
+**Not tried:** a real reboot.
 
 **Found:** the dashboard's build fetches its fonts from Google, and one build failed because of that. Building apart from the site means that such a failure changes nothing.
