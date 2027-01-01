@@ -122,6 +122,7 @@ export const S1_TO_S6_FIXTURES: readonly StageFixture[] = [
     },
   },
   {
+    // The occurrence without a readable key cannot be a record, so it is the rejected item here. See README.md.
     id: 'EA-139',
     contractCases: [139],
     title: 'Step A rule 4: a supporting revision beside an occurrence S1 could not identify',
@@ -340,6 +341,7 @@ export const S1_TO_S6_FIXTURES: readonly StageFixture[] = [
     },
   },
   {
+    // The occurrence without a readable key cannot be a record, so it is the rejected item here. See README.md.
     id: 'EA-148',
     contractCases: [148],
     title: 'Candidate membership: an unidentified rejected occurrence adds its gap cause but no candidate',

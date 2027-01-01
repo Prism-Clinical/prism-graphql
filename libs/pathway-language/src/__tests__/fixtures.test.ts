@@ -150,27 +150,23 @@ describe('explicit-assertion-v0 fixtures: S1, S2 and encounter-check assertions 
 });
 
 describe('a fixture fails when any one thing it expects is changed', () => {
-  const wrong = (v: unknown): unknown => (typeof v === 'boolean' ? !v : typeof v === 'number' ? v + 1 : Array.isArray(v) ? [...v, 'wrong'] : 'wrong');
-  /** The fact with one member changed: what it states, or what it is about when it states nothing. */
-  const wrongFact = (t: Fact): object => {
-    const member = ['value', 'relevant', 'count', 'binding', 'ref'].find((name) => name in t)!;
-    return { ...t, [member]: wrong((t as unknown as Record<string, unknown>)[member]) };
-  };
-  /** Every version of the fixture with one expected fact changed. `obligations` is left out: nothing checks it. */
-  function changed(fx: EvidenceFixture): [string, EvidenceFixture][] {
-    if (fx.kind === 'compilation') return [];
-    const expected: { readonly [name: string]: any } = fx.expected;
-    const withMember = (name: string, value: unknown): [string, EvidenceFixture] => [name, { ...fx, expected: { ...expected, [name]: value } } as unknown as EvidenceFixture];
-    const out = fx.expected.traceAssertions.map((t, i): [string, EvidenceFixture] => [`${t.fact} ${i}`, withMember('traceAssertions', fx.expected.traceAssertions.map((x, j) => (i === j ? wrongFact(x) : x)))[1]]);
-    for (const [name, value] of Object.entries(expected)) {
-      if (name === 'evidence' && value !== null) out.push(...Object.keys(value).map((m) => withMember(name, { ...value, [m]: wrong(value[m]) })));
-      else if (name === 'decision') out.push(...Object.keys(value).map((m) => withMember(name, { ...value, [m]: wrong(value[m]) })));
-      else if (name === 'causeAttribution') out.push(withMember(name, [...value, { cause: 'Missing', origin: 'query', stage: 'S6', reason: 'wrong' }]), ...value.map((_: unknown, i: number) => withMember(name, value.filter((_x: unknown, j: number) => i !== j))));
-      else if (name === 'needs') out.push(withMember(name, { ...value, deferred: { binding: 'wrong' } }), ...(value.evidence === null ? [] : [withMember(name, { ...value, evidence: { ...value.evidence, causes: wrong(value.evidence.causes) } })]));
-      else if (['outcome', 'markers', 'publication'].includes(name)) out.push(withMember(name, wrong(value)));
+  /** `obligations` is checked by nothing, and the other names say what a fact is about, not what it must be. */
+  const NOT_CHECKED = ['obligations', 'stages', 'fact', 'code'];
+  /** Every copy of a value with one thing in it changed: one leaf, or one more item in a list. */
+  function changes(v: unknown, path: string): [string, unknown][] {
+    if (Array.isArray(v)) {
+      const items = v.flatMap((x, i) => changes(x, `${path}/${i}`).map(([at, y]): [string, unknown] => [at, v.map((x2, j) => (i === j ? y : x2))]));
+      return path === '/traceAssertions' ? items : [...items, [`${path}/+`, [...v, 'wrong']]];
     }
-    return out;
+    if (v !== null && typeof v === 'object') {
+      const members = Object.entries(v).filter(([name]) => !NOT_CHECKED.includes(name));
+      return members.flatMap(([name, x]) => changes(x, `${path}/${name}`).map(([at, y]): [string, unknown] => [at, { ...v, [name]: y }]));
+    }
+    return [[path, v === null ? {} : typeof v === 'boolean' ? !v : typeof v === 'number' ? v + 1 : 'wrong']];
   }
+  /** A compilation fixture is not run, so no change in one could be noticed. */
+  const changed = (fx: EvidenceFixture): [string, EvidenceFixture][] =>
+    fx.kind === 'compilation' ? [] : changes(fx.expected, '').map(([at, expected]) => [at, { ...fx, expected } as EvidenceFixture]);
   const versions = EVIDENCE_FIXTURES.flatMap(changed);
 
   it(`all ${versions.length} changes are noticed`, () => {

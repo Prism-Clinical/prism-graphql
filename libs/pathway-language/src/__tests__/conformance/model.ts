@@ -4,8 +4,10 @@
  *
  * A short form states every field. What a fixture does not write has the value shown here:
  * - `record`: a present `Affirmed`, `ClinicianDocumented` demo assessment of item-x, for P1 in E1 and N1, by u1, who
- *   has no permissions, acquired by `a0`.
+ *   has no permissions, acquired by `a0`. It supersedes nothing and has no dates.
  * - `coverage`, `failure`: a statement on snapshot `snap-1` about demo assessments of P1 in sources s1 and s2.
+ *   A `coverage` is attested by `demo-adapter@1`. A `failure` has the attempt `a-` and its ID, and states no value set,
+ *   episode or encounter, so none of them can prove it irrelevant.
  * - `input`: subject P1, episode E1, encounter N1, snapshot `snap-1`, and no retractions, failures or rejected items.
  */
 import {

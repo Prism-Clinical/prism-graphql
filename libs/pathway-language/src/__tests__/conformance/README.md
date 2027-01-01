@@ -41,5 +41,5 @@ Each row is a pair, or a group, for the table of card P4.2, `src/__tests__/ident
 | CAN-08 | A malformed number written `1`, `1.0` or `1E0`: same. `2`: different |
 | CAN-09 | A malformed number written `0` or `-0.0`: same |
 | CAN-10 | `1e21` and `1000000000000000000000`: same. `999999999999999900000`: different |
-| CAN-11 | Numbers and texts that look alike: all different |
-| CAN-12 | Members named `toJSON` and `__proto__` inside a malformed structure are ordinary names, and their order does not matter |
+| CAN-11 | `1e23`, `9.999999999999997e22`, `1` and the text `"1"`: four different |
+| CAN-12 | Members named `toJSON` and `__proto__` inside a malformed structure are ordinary names. In another order: same. Another value of `toJSON`: different |

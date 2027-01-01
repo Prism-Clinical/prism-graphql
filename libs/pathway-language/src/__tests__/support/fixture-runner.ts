@@ -810,6 +810,7 @@ export function runFixtures(fixtures: readonly EvidenceFixture[] = EVIDENCE_FIXT
       if (exp.evidence.status === 'Known') {
         report.causesKnown += 1;
         report.outOfScope -= 1; // `causeAttribution` (empty for Known) is checked here
+        if ((exp.causeAttribution ?? []).length > 0) report.failures.push('Known result, but the fixture states cause attributions');
         if (causeRes.aggregation !== 'NotApplicable' || causeRes.causes.length > 0) report.failures.push(`Known result, but step C aggregates ${causeRes.causes.join(', ')}`);
       } else if (CAUSES_BLOCKED[fx.id]) {
         report.causesBlocked += 1;
@@ -939,8 +940,11 @@ export function runFixtures(fixtures: readonly EvidenceFixture[] = EVIDENCE_FIXT
   return { reports, noApplicableAssertions: missing };
 }
 
-/** The fixture query (shared or inline) wrapped in a minimal program and compiled, or why not. */
+const compiledQueries = new Map<FixtureQuery, CompiledPackage | string>();
+/** The fixture query (shared or inline) wrapped in a minimal program and compiled once, or why not. */
 function compileFixtureQuery(query: FixtureQuery): CompiledPackage | string {
+  const known = compiledQueries.get(query);
+  if (known !== undefined) return known;
   const r = experimentalCompile({
     ppl: { languageVersion: 'ppl-1', capabilityProfileVersion: 'ppl-core-v0' },
     package: { id: 'fixture', state: 'Draft' },
@@ -949,7 +953,9 @@ function compileFixtureQuery(query: FixtureQuery): CompiledPackage | string {
     applicability: { id: 'fixture.scope', kind: 'Predicate', expr: { all: [] } },
     nodes: [{ ...query.query, subject: 'patient' }, query.predicate],
   } as JsonValue);
-  return r.outcome === 'Compiled' ? r.package : `query does not compile: ${r.diagnostics.map((d) => `${d.code} ${d.location}`).join('; ')}`;
+  const compiled = r.outcome === 'Compiled' ? r.package : `query does not compile: ${r.diagnostics.map((d) => `${d.code} ${d.location}`).join('; ')}`;
+  compiledQueries.set(query, compiled);
+  return compiled;
 }
 
 interface PreviewRun {

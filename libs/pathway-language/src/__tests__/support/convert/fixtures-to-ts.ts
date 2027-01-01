@@ -248,6 +248,7 @@ function fileOf(kind: string, facts: Obj): string {
   const first = ['S1', 'S2', 'S3', 'S5', 'S6'].find((stage) => stages.includes(stage));
   return first === undefined ? 'evaluation-gaps' : `evaluation-${first.toLowerCase()}`;
 }
+const KEYLESS_NOTE = '    // The occurrence without a readable key cannot be a record, so it is the rejected item here. See README.md.\n';
 const HEAD = (about: string): string => `/**\n * EXPERIMENTAL, NONCLINICAL. ${about}\n * See README.md in this folder. A record shows only what differs from the one \`model.ts\` describes.\n */\n`;
 const SHORT = ['acquired', 'AMENDER', 'author', 'code', 'coverage', 'episodeNeedKey', 'failure', 'input', 'needKey', 'record', 'rejectedItem', 'retraction', 'revision'];
 const BUILDER = ['absent', 'malformed', 'present', 'unrecognized'];
@@ -269,7 +270,7 @@ export function convertAll(read: (path: string) => string, names: readonly strin
     const file = fileOf(fx['kind'] as string, facts);
     const data = fx['input'] === null ? null : new Code(`input(${print(input(id, obj(fx['input'], 'input')), 4)})`);
     const out: Printable = { id, contractCases: fx['contractCases']!, title: fx['title']!, kind: fx['kind']!, query: new Code(query), input: data, expected: expected(facts) };
-    (files[file] ?? fail(`no file for ${file}`)).push(`  {\n${Object.entries(out).map(([k, v]) => `    ${k}: ${print(v, 4)},\n`).join('')}  },\n`);
+    (files[file] ?? fail(`no file for ${file}`)).push(`  {\n${WITHOUT_KEY.includes(id) ? KEYLESS_NOTE : ''}${Object.entries(out).map(([k, v]) => `    ${k}: ${print(v, 4)},\n`).join('')}  },\n`);
   }
   const written: { [file: string]: string } = {};
   for (const [file, { about, type }] of Object.entries(FILES)) {
