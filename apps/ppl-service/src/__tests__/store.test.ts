@@ -92,7 +92,7 @@ it('keeps the cases of a submission as its tests, and not among its files', asyn
   const store = new Store(pool);
   const saved = await store.save(input({ files: [...input().files, { name: 'a.pplcase', role: 'case', text: 'case "a"' }] }));
   expect(saved.files.map((f) => f.name)).toEqual(['knee.ppl', 'knee.txt']);
-  expect(saved.tests).toEqual([{ name: 'a.pplcase', origin: 'file', text: 'case "a"', authorName: null, createdAt: expect.any(Date) }]);
+  expect(saved.tests).toEqual([{ name: 'a.pplcase', origin: 'file', text: 'case "a"', authorName: null, createdAt: expect.any(Date), takenFrom: null }]);
   expect(await store.get(saved.id)).toEqual(saved);
 });
 

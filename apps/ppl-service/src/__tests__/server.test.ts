@@ -4,7 +4,7 @@ import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
 import type { Pool } from 'pg';
 import { checkFiles } from '../check';
-import { CheckCrashed, CheckTimeout, runCheck, TooBusy } from '../run-check';
+import { CheckCrashed, CheckTimeout, runCheck, runJob, TooBusy } from '../run-check';
 import { createServer, type ServiceParts } from '../server';
 import { Store } from '../store';
 import { testPool } from './database';
@@ -13,6 +13,8 @@ const fixture = (name: string) => readFileSync(join(__dirname, 'fixtures', name)
 const FILES = [{ name: 'knee.ppl', text: fixture('knee.ppl') }, { name: 'knee.txt', text: fixture('knee.txt') }];
 const WRONG = [{ name: 'knee.ppl', text: FILES[0]!.text.replace('"Has an open wound" or', '"Has an open wnd" or') }, FILES[1]!];
 const real: ServiceParts['runCheck'] = (files, options) => runCheck(files, { ...options, workerFile: join(__dirname, '../../dist/worker.js') });
+
+const realJob: ServiceParts['runJob'] = (job, args, options) => runJob(job, args, { ...options, workerFile: join(__dirname, '../../dist/worker.js') });
 
 let pool: Pool;
 const servers: Server[] = [];
@@ -26,7 +28,7 @@ afterEach(() => servers.splice(0).forEach((server) => server.close()));
 afterAll(async () => { await pool?.end(); jest.restoreAllMocks(); });
 
 async function start(over: Partial<ServiceParts> = {}, maxBytes?: number) {
-  const server = await createServer({ store: new Store(pool, maxBytes === undefined ? {} : { maxBytes }), runCheck: real, libraryBuild: 'build-1', ...over });
+  const server = await createServer({ store: new Store(pool, maxBytes === undefined ? {} : { maxBytes }), runCheck: real, runJob: realJob, libraryBuild: 'build-1', ...over });
   servers.push(server);
   await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
   const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/graphql`;
@@ -203,6 +205,54 @@ describe('test patients', () => {
     expect((await ask('AddTests', { id, files: added(second), authorName: 'A' })).errors![0]!.message).toBe(refusal);
     expect((await ask('Submit', { files: [...FILES, ...added(second)], authorName: 'A' })).errors![0]!.message).toBe(refusal);
     expect((await ask('Submissions')).data.submissions).toHaveLength(1);
+  });
+});
+
+describe('two submissions of a plan', () => {
+  const CASES = fixture('knee.pplcase');
+  const wound = { name: 'wound.pplcase', text: CASES.slice(0, CASES.indexOf('case "nothing')) };
+  const nothing = { name: 'nothing.pplcase', text: CASES.slice(CASES.indexOf('case "nothing')) };
+  const next = { name: 'knee.ppl', text: FILES[0]!.text.replace("version '0.3'", "version '0.4'").replace('"Has an open wound" or ', '') };
+  const both = async (ask: Awaited<ReturnType<typeof start>>) => {
+    const submit = async (files: object[]) => (await ask('Submit', { files, authorName: 'A' })).data.submit.submission.id as string;
+    return [await submit([...FILES, wound]), await submit([next, FILES[1]!])] as const;
+  };
+
+  it('are compared by their lines and by the results of their patients', async () => {
+    const ask = await start();
+    const [before, after] = await both(ask);
+    const { compareTexts } = (await ask('CompareTexts', { before, after })).data;
+    expect(compareTexts).toMatchObject([{ name: 'knee.ppl', status: 'changed', changed: 4 }, { name: 'knee.txt', status: 'same' }]);
+    const { patients } = (await ask('CompareResults', { before, after, later: false })).data.compareResults;
+    expect(patients).toMatchObject([{ name: 'an open wound', notRun: [] }]);
+    expect(patients[0].differences.map((d: { rule: string }) => d.rule)).toContain('Same-day review');
+    expect((await ask('CompareResults', { before, after, later: true })).data.compareResults).toEqual({ problems: [], patients: [] });
+  });
+
+  it('can share their tests: tried first, then kept with where they came from', async () => {
+    const ask = await start();
+    const [from, id] = await both(ask);
+    await ask('AddTests', { id: from, files: [nothing], authorName: 'A stranger' });
+    const later = async () => (await ask('Tests', { id, later: true })).data.submission;
+    expect((await ask('TryTaken', { id, from, withLater: true })).data.tryTaken.cases.map((c: { name: string; status: string }) => [c.name, c.status])).toEqual([['an open wound', 'failed'], ['nothing serious', 'passed']]);
+    expect((await later()).tests).toEqual([]);
+    expect((await ask('TakeTests', { id, from, withLater: false, authorName: 'Bo' })).data.takeTests.saved).toBe(true);
+    expect(await later()).toMatchObject({ tests: [{ name: 'wound.pplcase', withPlan: false, authorName: 'Bo', takenFrom: { version: '0.3', number: 1 } }], tested: { cases: [{ status: 'failed' }] } });
+    expect((await later()).tests[0].text).toBe(wound.text.replace("version '0.3'", "version '0.4'"));
+    await ask('TakeTests', { id, from, withLater: false, authorName: 'Bo' });
+    expect((await later()).tests).toHaveLength(1);
+  });
+
+  it('are refused when they are two plans, when one is missing, and when a text was removed', async () => {
+    const ask = await start();
+    const [before, after] = await both(ask);
+    const other = (await ask('Submit', { files: [{ name: 'o', text: FILES[0]!.text.replace('library "Knee pain after a fall"', 'library "Other"') }, FILES[1]!], authorName: 'A' })).data.submit.submission.id;
+    for (const name of ['CompareTexts', 'CompareResults']) expect((await ask(name, { before, after: other, later: false })).errors![0]!.message).toMatch(/two different plans/);
+    expect((await ask('TryTaken', { id: other, from: before, withLater: false })).errors![0]!.message).toMatch(/two different plans/);
+    expect((await ask('TryTaken', { id: before, from: after, withLater: true })).errors![0]!.message).toBe('That submission has no such test patients.');
+    expect((await ask('CompareTexts', { before, after: 'nonsense' })).errors![0]!.message).toBe('There is no such submission.');
+    await pool.query("UPDATE file_text SET text = NULL WHERE text LIKE 'Knee pain%'");
+    expect((await ask('CompareTexts', { before, after })).errors![0]!.message).toMatch(/An operator removed a text/);
   });
 });
 

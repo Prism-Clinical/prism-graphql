@@ -11,6 +11,12 @@ type Query {
   submission(id: ID!): Submission
   "Runs more test patients together with those added to a submission later, and saves nothing."
   tryTests(id: ID!, files: [FileInput!]!): CheckResult!
+  "The lines that differ between two submissions of one plan."
+  compareTexts(before: ID!, after: ID!): [FileChange!]!
+  "The test patients of both, run on both plans: those that came with the plans, or those added later."
+  compareResults(before: ID!, after: ID!, later: Boolean!): ResultChanges!
+  "Runs the tests of another submission of the plan, written for the version of this one, and saves nothing."
+  tryTaken(id: ID!, from: ID!, withLater: Boolean!): CheckResult!
   "The build of the PPL library that runs now."
   libraryBuild: String!
 }
@@ -20,6 +26,8 @@ type Mutation {
   submit(files: [FileInput!]!, authorName: String!): SubmitResult!
   "The same, and keeps them, unless one cannot be read or they take more than 5 seconds."
   addTests(id: ID!, files: [FileInput!]!, authorName: String!): AddTestsResult!
+  "The same as tryTaken, and keeps them as tests added later. The submission they come from does not change."
+  takeTests(id: ID!, from: ID!, withLater: Boolean!, authorName: String!): AddTestsResult!
 }
 
 input FileInput {
@@ -160,7 +168,37 @@ type StoredTest {
   "As typed. Nobody checked it."
   authorName: String!
   createdAt: String!
+  "The submission it was taken over from, with its version written anew."
+  takenFrom: Source
 }
+type Source { version: String! number: Int! }
+
+"endings: only line endings or the byte order mark differ. tooMany: too different to compare line by line."
+enum FileStatus { same changed added removed endings tooMany }
+type FileChange {
+  name: String!
+  status: FileStatus!
+  "How many lines were added and removed. Fewer may be listed."
+  changed: Int!
+  lines: [LineChange!]!
+}
+"The number of the line before and after. Null where it is missing."
+type LineChange { before: Int after: Int text: String! }
+
+type ResultChanges {
+  "Why the results cannot be compared."
+  problems: [String!]!
+  patients: [PatientChange!]!
+}
+type PatientChange {
+  file: String!
+  name: String!
+  "Why it did not run on a plan. Such a patient shows nothing about what changed."
+  notRun: [String!]!
+  differences: [ResultChange!]!
+}
+"In the words of an expect line. Null when that plan has no such rule."
+type ResultChange { rule: String! before: String after: String }
 
 type AddTestsResult { check: CheckResult! saved: Boolean! }
 

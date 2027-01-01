@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Pool } from 'pg';
-import { runCheck } from './run-check';
+import { runCheck, runJob } from './run-check';
 import { createServer } from './server';
 import { Store } from './store';
 
@@ -12,10 +12,10 @@ async function main(): Promise<void> {
   const pool = new Pool({ connectionString, max: 5 });
   // Without a listener, a lost connection would end the process.
   pool.on('error', (error) => console.error(`database connection lost: ${error.name}`));
-  await pool.query('SELECT 1 FROM submission, test LIMIT 1');
+  await pool.query('SELECT taken_from FROM submission, test LIMIT 1');
 
   const libraryBuild = readFileSync(join(__dirname, 'library-build.txt'), 'utf8').trim();
-  const server = await createServer({ store: new Store(pool), runCheck, libraryBuild });
+  const server = await createServer({ store: new Store(pool), runCheck, runJob, libraryBuild });
   // 127.0.0.1 only: the dashboard's server is the one caller.
   server.listen(port, '127.0.0.1', () => console.log(`ppl-service listens on 127.0.0.1:${port}, PPL library ${libraryBuild.slice(0, 12)}`));
 }

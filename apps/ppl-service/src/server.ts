@@ -8,6 +8,7 @@ import { GraphQLError } from 'graphql';
 import type { CheckResult } from './check';
 import { roleOf, tooMuch, type SubmittedFile } from './files';
 import { OPERATIONS } from './operations';
+import type { runJob } from './run-check';
 import { CheckCrashed, CheckTimeout, TooBusy } from './run-check';
 import { StoreFull, TestsChanged, TextRemoved, type Store, type Submission, type SubmissionSummary } from './store';
 
@@ -22,6 +23,7 @@ const SHOWN = [Refused, CheckTimeout, CheckCrashed, TooBusy, StoreFull, TestsCha
 export interface ServiceParts {
   readonly store: Pick<Store, 'save' | 'list' | 'get' | 'addTests'>;
   readonly runCheck: (files: readonly SubmittedFile[], options?: { readonly timeoutMs?: number }) => Promise<CheckResult>;
+  readonly runJob: typeof runJob;
   readonly libraryBuild: string;
 }
 
@@ -37,14 +39,15 @@ const onlyOurs: RequestHandler = (req, res, next) => {
 };
 
 /** The HTTP server, not yet listening. It answers POST /graphql and GET /health. */
-export async function createServer({ store, runCheck, libraryBuild }: ServiceParts): Promise<Server> {
+export async function createServer({ store, runCheck, runJob, libraryBuild }: ServiceParts): Promise<Server> {
   const check = (files: readonly SubmittedFile[], options?: { readonly timeoutMs: number }): Promise<CheckResult> => {
     const refusal = tooMuch(files);
     if (refusal !== null) throw new Refused(refusal);
     return runCheck(files, options);
   };
   /** A check before tests are kept. */
-  const checkToKeep = (files: readonly SubmittedFile[]): Promise<CheckResult> => check(files, { timeoutMs: KEEP_MS }).catch((error) => {
+  const checkToKeep = (files: readonly SubmittedFile[]): Promise<CheckResult> => tooSlowToKeep(check(files, { timeoutMs: KEEP_MS }));
+  const tooSlowToKeep = <T>(running: Promise<T>): Promise<T> => running.catch((error) => {
     throw error instanceof CheckTimeout ? new Refused(`The plan with these test patients took longer than ${KEEP_MS / 1000} seconds. They run again each time their page opens, so they were not saved. Use fewer test patients.`) : error;
   });
   const nameOf = (typed: string): string => {
@@ -69,6 +72,30 @@ export async function createServer({ store, runCheck, libraryBuild }: ServicePar
     const added = files.filter((file) => !submission.tests.some((test) => test.text === file.text));
     return { known: submission.tests.length, added, result: await run([...texts, ...added]) };
   };
+  /** Two submissions of one plan. Another plan's would only look like a change. */
+  const two = async (before: string, after: string): Promise<[Submission, Submission]> => {
+    const [a, b] = [await store.get(before), await store.get(after)];
+    if (!a || !b) throw new Refused('There is no such submission.');
+    if (a.library !== b.library) throw new Refused('These are two different plans. Only submissions of one plan can be compared.');
+    return [a, b];
+  };
+  const plainTexts = (submission: Submission, tests: Submission['tests'] = []): SubmittedFile[] => {
+    const texts = textsOf(submission, tests);
+    if (!texts) throw new Refused('An operator removed a text of one of these submissions, so they cannot be compared.');
+    return texts;
+  };
+  const textsOfTests = (submission: Submission, later: boolean): SubmittedFile[] =>
+    group(submission, later).flatMap(({ name, text }) => (text === null ? [] : [{ name, text }]));
+  /** Tests of another submission of the plan, written for the version of this one, with what this one has of its own. */
+  const taken = async (id: string, from: string, withLater: boolean, timeoutMs: number) => {
+    const [source, target] = await two(from, id);
+    const tests = [...textsOfTests(source, false), ...(withLater ? textsOfTests(source, true) : [])];
+    if (tests.length === 0) throw new Refused('That submission has no such test patients.');
+    const existing = [...plainTexts(target), ...textsOfTests(target, true)];
+    const refusal = tooMuch([...existing, ...tests]);
+    if (refusal !== null) throw new Refused(refusal);
+    return { known: target.tests.length, ...(await runJob('takeTests', [existing, tests, source.version, target.version], { timeoutMs })) };
+  };
   const shown = <T extends SubmissionSummary>(submission: T) => ({ ...submission, createdAt: submission.createdAt.toISOString() });
 
   const apollo = new ApolloServer({
@@ -82,6 +109,15 @@ export async function createServer({ store, runCheck, libraryBuild }: ServicePar
           return found && shown(found);
         },
         tryTests: async (_: unknown, { id, files }: { id: string; files: SubmittedFile[] }) => (await withTests(id, files, check)).result,
+        compareTexts: async (_: unknown, { before, after }: { before: string; after: string }) => {
+          const [a, b] = await two(before, after);
+          return runJob('compareTexts', [plainTexts(a), plainTexts(b)]);
+        },
+        compareResults: async (_: unknown, { before, after, later }: { before: string; after: string; later: boolean }) => {
+          const [a, b] = await two(before, after);
+          return runJob('compareResults', [{ files: plainTexts(a), tests: textsOfTests(a, later) }, { files: plainTexts(b), tests: textsOfTests(b, later) }]);
+        },
+        tryTaken: async (_: unknown, { id, from, withLater }: { id: string; from: string; withLater: boolean }) => (await taken(id, from, withLater, 10_000)).check,
         libraryBuild: () => libraryBuild,
       },
       Submission: {
@@ -114,6 +150,12 @@ export async function createServer({ store, runCheck, libraryBuild }: ServicePar
           const { known, added, result } = await withTests(id, files, checkToKeep);
           // The mark is set here: what comes through this request came with a file (SUBMIT R-SUB-13).
           if (result.canSave) await store.addTests(id, known, added, 'file', author);
+          return { check: result, saved: result.canSave };
+        },
+        takeTests: async (_: unknown, { id, from, withLater, authorName }: { id: string; from: string; withLater: boolean; authorName: string }) => {
+          const author = nameOf(authorName);
+          const { known, files, check: result } = await tooSlowToKeep(taken(id, from, withLater, KEEP_MS));
+          if (result.canSave) await store.addTests(id, known, files, 'file', author, from);
           return { check: result, saved: result.canSave };
         },
       },

@@ -20,7 +20,11 @@ export const OPERATIONS: Readonly<Record<string, string>> = {
   Submissions: `query Submissions($library: String) { submissions(library: $library) ${SUMMARY} }`,
   Submission: `query Submission($id: ID!) { libraryBuild submission(id: $id) ${SUMMARY} }`,
   Content: `query Content($id: ID!) { submission(id: $id) { files { name role text } tests { name } check ${CHECK} } }`,
-  Tests: `query Tests($id: ID!, $later: Boolean!) { submission(id: $id) { tests { name text withPlan authorName createdAt } tested(later: $later) ${CHECK} } }`,
+  Tests: `query Tests($id: ID!, $later: Boolean!) { submission(id: $id) { tests { name text withPlan authorName createdAt takenFrom { version number } } tested(later: $later) ${CHECK} } }`,
   TryTests: `query TryTests($id: ID!, $files: [FileInput!]!) { tryTests(id: $id, files: $files) ${CHECK} }`,
   AddTests: `mutation AddTests($id: ID!, $files: [FileInput!]!, $authorName: String!) { addTests(id: $id, files: $files, authorName: $authorName) { saved check ${CHECK} } }`,
+  CompareTexts: `query CompareTexts($before: ID!, $after: ID!) { compareTexts(before: $before, after: $after) { name status changed lines { before after text } } }`,
+  CompareResults: `query CompareResults($before: ID!, $after: ID!, $later: Boolean!) { compareResults(before: $before, after: $after, later: $later) { problems patients { file name notRun differences { rule before after } } } }`,
+  TryTaken: `query TryTaken($id: ID!, $from: ID!, $withLater: Boolean!) { tryTaken(id: $id, from: $from, withLater: $withLater) ${CHECK} }`,
+  TakeTests: `mutation TakeTests($id: ID!, $from: ID!, $withLater: Boolean!, $authorName: String!) { takeTests(id: $id, from: $from, withLater: $withLater, authorName: $authorName) { saved check ${CHECK} } }`,
 };

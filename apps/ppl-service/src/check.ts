@@ -83,7 +83,7 @@ const MAX_CASES = 100;
 const MAX_RESULT = 2_000_000;
 
 /** At most `max` characters of a text, with the place `at` among them. */
-function shorten(text: string, max: number, at = 0): string {
+export function shorten(text: string, max: number, at = 0): string {
   if (text.length <= max) return text;
   const from = Math.min(Math.max(0, at - Math.floor(max / 3)), text.length - max);
   return `${from > 0 ? '…' : ''}${text.slice(from, from + max)}${from + max < text.length ? '…' : ''}`.toWellFormed();

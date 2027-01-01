@@ -1,4 +1,5 @@
 import { parentPort, workerData } from 'node:worker_threads';
-import { checkFiles } from './check';
+import { JOBS } from './jobs';
 
-parentPort!.postMessage(checkFiles(workerData));
+const { job, args } = workerData as { job: keyof typeof JOBS; args: unknown[] };
+parentPort!.postMessage((JOBS[job] as (...args: unknown[]) => unknown)(...args));

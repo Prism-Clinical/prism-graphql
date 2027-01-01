@@ -4,7 +4,9 @@
   "description": "EXPERIMENTAL, NONCLINICAL. Checks and keeps submitted PPL care plans for the admin dashboard. Made-up patients only.",
   "version": "0.1.0",
   "main": "dist/index.js",
-  "engines": { "node": ">=20.0" },
+  "engines": {
+    "node": ">=20.0"
+  },
   "scripts": {
     "build": "tsc && git rev-parse HEAD:libs/pathway-language > dist/library-build.txt",
     "start": "node dist/index.js",
@@ -15,6 +17,7 @@
     "@apollo/server": "^5.0.0",
     "@as-integrations/express4": "^1.0.0",
     "@prism/pathway-language": "file:../../libs/pathway-language",
+    "diff": "^9.0.0",
     "express": "^4.18.2",
     "graphql": "^16.11.0",
     "pg": "^8.16.3"
@@ -30,9 +33,18 @@
   },
   "jest": {
     "testEnvironment": "node",
-    "roots": ["src"],
+    "roots": [
+      "src"
+    ],
     "testRegex": "/__tests__/.*\\.test\\.ts$",
     "testTimeout": 30000,
-    "transform": { "^.+\\.ts$": ["ts-jest", { "tsconfig": "tsconfig.test.json" }] }
+    "transform": {
+      "^.+\\.ts$": [
+        "ts-jest",
+        {
+          "tsconfig": "tsconfig.test.json"
+        }
+      ]
+    }
   }
 }

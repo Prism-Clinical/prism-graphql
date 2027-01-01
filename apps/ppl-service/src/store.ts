@@ -33,6 +33,8 @@ export interface StoredTest {
   /** As typed by whoever added it later. Null when it came with the plan. */
   readonly authorName: string | null;
   readonly createdAt: Date;
+  /** The submission it was taken over from, if any. */
+  readonly takenFrom: { readonly version: string; readonly number: number } | null;
 }
 
 export interface Submission extends SubmissionSummary {
@@ -90,11 +92,11 @@ export class Store {
   }
 
   /** Adds tests to a submission. `known` is how many it had when they were checked together. */
-  addTests(id: string, known: number, files: readonly { readonly name: string; readonly text: string }[], origin: Origin, authorName: string): Promise<void> {
+  addTests(id: string, known: number, files: readonly { readonly name: string; readonly text: string }[], origin: Origin, authorName: string, takenFrom: string | null = null): Promise<void> {
     return this.change(async (client) => {
       const { rows } = await client.query('SELECT 1 FROM test WHERE submission_id = $1', [id]);
       if (rows.length !== known) throw new TestsChanged();
-      await this.insertTests(client, id, files, origin, authorName);
+      await this.insertTests(client, id, files, origin, authorName, takenFrom);
       await this.checkRoom(client);
     });
   }
@@ -125,11 +127,11 @@ export class Store {
     return sha256;
   }
 
-  private async insertTests(client: PoolClient, id: string, files: readonly { readonly name: string; readonly text: string }[], origin: Origin, authorName: string | null): Promise<void> {
+  private async insertTests(client: PoolClient, id: string, files: readonly { readonly name: string; readonly text: string }[], origin: Origin, authorName: string | null, takenFrom: string | null = null): Promise<void> {
     for (const file of files) {
       const sha256 = await this.keepText(client, file);
       // clock_timestamp, because now() is the same for the whole transaction and the order would be lost.
-      await client.query('INSERT INTO test (submission_id, name, sha256, origin, author_name, created_at) VALUES ($1, $2, $3, $4, $5, clock_timestamp()) ON CONFLICT (submission_id, sha256) DO NOTHING', [id, file.name, sha256, origin, authorName]);
+      await client.query('INSERT INTO test (submission_id, name, sha256, origin, author_name, taken_from, created_at) VALUES ($1, $2, $3, $4, $5, $6, clock_timestamp()) ON CONFLICT (submission_id, sha256) DO NOTHING', [id, file.name, sha256, origin, authorName, takenFrom]);
     }
   }
 
@@ -178,6 +180,8 @@ export class Store {
 
 async function contentOf(from: Pool | PoolClient, id: string): Promise<Pick<Submission, 'files' | 'tests'>> {
   const files = await from.query<StoredFile>('SELECT f.name, f.role, f.sha256, t.text FROM submission_file f JOIN file_text t USING (sha256) WHERE f.submission_id = $1 ORDER BY f.position', [id]);
-  const tests = await from.query<StoredTest>('SELECT c.name, c.origin, t.text, c.author_name AS "authorName", c.created_at AS "createdAt" FROM test c JOIN file_text t USING (sha256) WHERE c.submission_id = $1 ORDER BY c.created_at, c.id', [id]);
+  const tests = await from.query<StoredTest>(`SELECT c.name, c.origin, t.text, c.author_name AS "authorName", c.created_at AS "createdAt",
+            CASE WHEN s.id IS NULL THEN NULL ELSE json_build_object('version', s.version, 'number', s.number) END AS "takenFrom"
+       FROM test c JOIN file_text t USING (sha256) LEFT JOIN submission s ON s.id = c.taken_from WHERE c.submission_id = $1 ORDER BY c.created_at, c.id`, [id]);
   return { files: files.rows, tests: tests.rows };
 }
