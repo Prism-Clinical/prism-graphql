@@ -17,7 +17,7 @@ To add a fixture, add it to the file of the stage it tests, and change `COUNTS` 
 
 ## Where they came from
 
-They were written once, by `support/convert/fixtures-to-ts.ts`, from the JSON in `docs/superpowers/records/pathway-language/conformance/explicit-assertion-v0/`. That JSON stays as history. Until P5.9, `support/convert/fixtures.test.ts` checks that each fixture still says what its original says.
+They were written once, by `support/convert/fixtures-to-ts.ts`, from the JSON in `docs/superpowers/records/pathway-language/conformance/explicit-assertion-v0/`. That JSON stays as history. Until P5.9, `support/convert/fixtures.test.ts` checks that each fixture still says what its original says. The one difference is the digests of records, which card P4.4 changed: the test works out each new digest from the original's own record.
 
 Left out, because every fixture had the same value or no test read it: `policy`, `evidenceModel`, `comparison`, `requestedOutputs`, the context's `clock` and `mode`, and `supersedesSnapshot`.
 
@@ -25,11 +25,9 @@ Left out, because every fixture had the same value or no test read it: `policy`,
 
 ## The 12 canonicalization fixtures
 
-They pin JSON bytes, so they have no typed form. Phase 4 replaces each with a test of the new identities. Until then `support/convert/fixtures.test.ts` runs them from their JSON (75 facts), so nothing goes unchecked.
+They pinned JSON bytes, so they have no typed form. Card P4.4 replaced each with a test of the new record identities, and they no longer run. Each row is a pair, or a group, in `src/__tests__/identity/partition-records.test.ts`. CAN-10, and the pair of CAN-11 past 64 bits, are in its list of numbers that 64 bits do not hold.
 
-Each row is a pair, or a group, in the table of card P4.2, `src/__tests__/identity/partition-records.test.ts`. CAN-10, and the pair of CAN-11 past 64 bits, are in its list of numbers that the typed engine refuses today. P4.4 checks the table against the new record identities.
-
-| Fixture | What the identity test must show |
+| Fixture | What the identity test shows |
 |---|---|
 | CAN-01 | The order in which fields are given does not matter: same |
 | CAN-02 | Records that differ only in `provenance`: same |

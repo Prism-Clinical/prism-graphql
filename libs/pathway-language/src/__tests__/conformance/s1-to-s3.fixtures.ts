@@ -131,14 +131,14 @@ export const S1_TO_S3_FIXTURES: readonly StageFixture[] = [
           fact: 'variants',
           ref: 's1/r124@1',
           value: [
-            's1/r124@1#23e931ccc92cee5856387a20ebc441b9031e4ef0092387a9c80b67a0f69db9af',
-            's1/r124@1#b9f5d4d1fefb1745e35f52708a2437d050ab5df8f4da9451400e413bc8363924',
+            's1/r124@1#08485d35efa9db843e72b102c82229c10e6b5f50f59b33bb607a705389b2c6d3',
+            's1/r124@1#d88b862d39b9d9c9bdb7eacb31701a5e0997354d4ff1830387bc87a79607a9e6',
           ],
         },
-        { fact: 'admissibility', ref: 's1/r124@1#b9f5d4d1fefb1745e35f52708a2437d050ab5df8f4da9451400e413bc8363924', value: 'Admissible' },
+        { fact: 'admissibility', ref: 's1/r124@1#08485d35efa9db843e72b102c82229c10e6b5f50f59b33bb607a705389b2c6d3', value: 'Admissible' },
         {
           fact: 'admissibility',
-          ref: 's1/r124@1#23e931ccc92cee5856387a20ebc441b9031e4ef0092387a9c80b67a0f69db9af',
+          ref: 's1/r124@1#d88b862d39b9d9c9bdb7eacb31701a5e0997354d4ff1830387bc87a79607a9e6',
           value: 'UnresolvedAdmissibility',
           causes: ['Invalid'],
         },

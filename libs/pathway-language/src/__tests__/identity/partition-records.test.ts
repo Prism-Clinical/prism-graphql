@@ -4,10 +4,10 @@
  *
  * A record's identity is the source, local ID and revision, and the digest of what it holds. Two records are the
  * same when stage S1 keeps them as one, and different when it keeps two. So nothing here names a digest or a
- * function that makes one, and card P4.4, which changes how it is made, must leave the table as it is. Every
- * verdict was checked against the functions of before phase 4. P4.4 changes only the list of refused numbers.
+ * function that makes one, and card P4.4, which changed how it is made, left the table as it was. Every verdict was
+ * checked against the functions of before phase 4, but for the list of numbers, which the typed engine refused then.
  */
-import { absent, buildRecord, buildRetraction, DEMO_AUTHORITY_RULE, experimentalResolveRevisionHistory, malformed, present, RecordBridgeError, unrecognized, type EvidenceRecord, type Field, type UnreadValue } from '../../index';
+import { absent, buildRecord, buildRetraction, DEMO_AUTHORITY_RULE, experimentalResolveRevisionHistory, malformed, present, unrecognized, type EvidenceRecord, type Field, type UnreadValue } from '../../index';
 import { parseCases } from '../../case/parse';
 import { SHAPES, type Shape } from '../../record/build';
 import type { Retraction } from '../../record/types';
@@ -230,29 +230,29 @@ describe('P4.2b every field is in the identity or is listed as outside it', () =
   });
 });
 
-// ---------- Numbers that the typed engine refuses today
+// ---------- Numbers that 64 bits do not hold
 
-describe('P4.2b numbers that the typed engine refuses today. P4.4 replaces the refusal with the verdict in each row', () => {
+describe('P4.4 numbers that the typed engine refused before', () => {
   it.each<[string, string, string, Verdict]>([
     // The one deliberate exception to R-ID-5 (R-REC-2): with plain JSON numbers, 64 bits made these the same.
     ['two numbers that differ past 64 bits', '12345678901234567890.1', '12345678901234567890.2', 'different'],
     ['6.99999999999999999 and 7', '6.99999999999999999', '7', 'different'],
     ['1e-400 and 0', '1e-400', '0', 'different'],
-    // No exception: plain JSON numbers gave these verdicts too. The typed engine refuses them for their size.
+    // No exception: plain JSON numbers gave these verdicts too. The typed engine refused them for their size.
     ['CAN-10: 1e21 and its digits', '1e21', '1000000000000000000000', 'same'],
     ['CAN-10: 1e21, and a number close to it', '1e21', '999999999999999900000', 'different'],
     ['CAN-11: 1e23, and the 64-bit number before it', '1e23', '9.999999999999997e22', 'different'],
-  ])('%s', (_what, a, b) => {
-    expect(() => records(number(a), number(b))).toThrow(RecordBridgeError);
+  ])('%s', (_what, a, b, verdict) => {
+    expect(records(number(a), number(b))).toBe(verdict);
   });
 });
 
 // ---------- One identity for what was stated in two ways
 
-describe('P4.2b what was stated in two ways and is the same today', () => {
-  // Found with this table. Today's identity is made from plain JSON, which does not hold whether a field was
+describe('P4.2b what was stated in two ways and is the same', () => {
+  // Found with this table. A record's identity is made from its plain value, which does not hold whether a field was
   // stated as present or as malformed, and which leaves out members that the record model does not know. Under
-  // R-ID-5 P4.4 keeps these verdicts, unless the spec lists them as an exception first.
+  // R-ID-5 P4.4 kept these verdicts.
   const concept = (value: UnreadValue): EvidenceRecord => record({ concept: malformed(value) });
   const author = (value: UnreadValue): EvidenceRecord => record({ author: malformed(value) });
   const a = { members: { system: 'cs', code: 'a' } };

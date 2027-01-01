@@ -5,7 +5,7 @@
  * (so the two always come from one snapshot) and reads the payloads S1 retained. Never rebuilds history, never picks among possible currents, applies no other
  * admissibility rule and no S4–S6 selection, criteria or materiality.
  */
-import type { JsonObject } from '../s1/resolve';
+import type { Payload } from '../s1/payload';
 import { readText } from '../s1/payload';
 import { CONTEXT_CAUSES, checkScopeInput, exactRule, scopeKeys } from './scope';
 import {
@@ -44,7 +44,7 @@ export function checkContext(b: EncounterBinding): void {
 }
 
 /** Contract §2.2 `encounter` rule for one record payload. Record and context findings accumulate. */
-function compare(payload: JsonObject, ctx: EncounterBinding): EncounterOutcome {
+function compare(payload: Payload, ctx: EncounterBinding): EncounterOutcome {
   const findings: EncounterFinding[] = [];
   const read = readText(payload, 'encounter');
   // Text that is not a well-formed EncounterRef is malformed here, like a value that is not text.

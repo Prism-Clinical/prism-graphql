@@ -143,6 +143,7 @@ export type Membership = 'in' | 'out' | 'undeterminable';
 
 export interface Variant {
   readonly digest: string;
+  /** The payload as RFC 8785 text, except that each number is exact: a program that reads it back as 64-bit numbers may round one. */
   readonly canonicalPayload: string;
   readonly membership: Membership;
   readonly occurrences: readonly Occurrence[];

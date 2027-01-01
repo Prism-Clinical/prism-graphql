@@ -8,7 +8,8 @@
  */
 import { detach } from '../compile/compile';
 import { bindEvidence, boundEvidence, EvidenceHandoffError } from '../handoff';
-import { compareCodePoints, type JsonObject } from '../s1/resolve';
+import type { Payload } from '../s1/payload';
+import { compareCodePoints } from '../s1/resolve';
 import { admissibilityEvidence, isAdmissibilityResult } from '../s3/admissibility';
 import type { KeyAdmissibility, PossibleAdmissibility } from '../s3/types';
 import type { Blocker, KeySelection, PossibleSelection, SelectionInput, SelectionResult, SelectionStatus, UnresolvedBy } from './types';
@@ -27,7 +28,7 @@ export const isSelectionResult = (v: unknown): v is SelectionResult => typeof v 
  * another result, a copy or a fabrication, and for markers and out-of-domain possibilities, which
  * carry no evidence. Access never makes a possibility eligible: its disposition still decides.
  */
-export function selectionEvidence(s4: SelectionResult, possibility: PossibleSelection): Readonly<JsonObject> {
+export function selectionEvidence(s4: SelectionResult, possibility: PossibleSelection): Readonly<Payload> {
   if (typeof s4 !== 'object' || s4 === null || !produced.has(s4)) throw new EvidenceHandoffError('not an S4 result produced in this process');
   return boundEvidence(s4, possibility);
 }

@@ -4,7 +4,8 @@
  * comparison and findings stay in its own module.
  */
 import { retainedPayload } from '../s1/payload';
-import { compareCodePoints, type JsonObject } from '../s1/resolve';
+import type { Payload } from '../s1/payload';
+import { compareCodePoints } from '../s1/resolve';
 import type { Defect, KeyResolution, KeyStatus, RecordKey, S1Cause, S1Result } from '../s1/types';
 import { identifyCandidates } from '../s2/identify';
 import type { NodeCandidacy, ValueSetExpansion } from '../s2/types';
@@ -56,7 +57,7 @@ export function scopeKeys<P>(
   s1: S1Result,
   valueSet: string,
   expansion: ValueSetExpansion,
-  node: (p: NodeCandidacy, payload: JsonObject) => P,
+  node: (p: NodeCandidacy, payload: Payload) => P,
 ): { valueSet: string; keys: ScopedKey<P>[] } {
   const s2 = identifyCandidates({ s1, valueSet, expansion });
   const s1Keys = new Map<string, KeyResolution>(s1.keys.map((k) => [JSON.stringify([k.key.source, k.key.localId]), k]));
