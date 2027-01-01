@@ -98,8 +98,10 @@ describe('mayAnswer', () => {
     ['no code', absent, true],
     ['an unreadable code', present([{ system: present('cs'), code: malformed({ number: '7' }) }]), true],
     ['a code of a system that is not covered', present([code('ds', 'z')]), true],
-    // Stage S2 reads a value that was stated as unreadable and can be read, so this does too.
-    ['an unlisted code that was stated as unreadable', malformed({ members: { system: 'cs', code: 'z' } }), false],
+    // The builder refuses a list stated as unreadable that can be read in full, so some part of this one cannot be.
+    // Stage S2 reads the parts that can be read, and one unlisted code of a covered system puts the record out.
+    ['a list stated as unreadable, with an unlisted code and one that cannot be read', malformed([{ members: { system: 'cs', code: 'z' } }, { members: { system: 'cs', code: true } }]), false],
+    ['a code stated as unreadable, with nothing else in the list', malformed([{ members: { system: 'cs', code: true } }]), true],
   ])('%s', (_what, codes, expected) => {
     expect(mayAnswer(ask, TYPE, 's1', codes)).toBe(expected);
   });
@@ -119,7 +121,8 @@ describe('mayAnswer', () => {
     const pick = <T>(list: readonly T[]): T => list[below(list.length)]!;
     const word = (words: readonly string[]): Field<string> => pick<() => Field<string>>([() => present(pick(words)), () => present(pick(words)), () => present(pick(words)), () => absent, () => malformed({ number: '7' })])();
     const one = (): RecordCode => ({ system: word(['cs', 'cs', 'ds', 'other', ' ']), code: word(['a', 'c', 'z', 'z', 'A', '']) });
-    const unread = (): UnreadValue => ({ members: { system: pick(['cs', 'ds', null]), code: pick(['a', 'z', true]) } });
+    // At least one part cannot be read: the builder refuses a readable code that is stated as unreadable.
+    const unread = (): UnreadValue => ({ members: pick([() => ({ system: pick(['cs', 'ds', null]), code: true }), () => ({ system: null, code: pick(['a', 'z', true]) })])() });
     const concepts = Array.from({ length: 1000 }, (): Codes =>
       pick<() => Codes>([
         ...Array.from({ length: 8 }, () => () => present(Array.from({ length: 1 + below(4) }, one))),
