@@ -47,7 +47,7 @@ export class CaseRunError extends Error {}
 /** The engine's input, or null when the reader found an error in the case. */
 export function patientInput(patient: CasePatient): RecordInput | null {
   const all = [...patient.records, ...patient.retractions, ...patient.coverage, ...patient.failures, ...patient.rejected];
-  if (patient.context === null || patient.snapshot === null || all.some((statement) => statement.built === null)) return null;
+  if (patient.errors > 0 || patient.context === null || patient.snapshot === null || all.some((statement) => statement.built === null)) return null;
   return {
     context: patient.context,
     records: patient.records.map((r) => r.built!),

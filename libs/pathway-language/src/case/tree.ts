@@ -40,6 +40,12 @@ export interface CaseNode {
   readonly registry: readonly CaseDataNode[];
   /** The expected results. The engine never receives them: `run.ts` reads them after the run (owner, 2027-01-01). */
   readonly expects: readonly CaseExpectNode[];
+  /**
+   * How many errors the reader reported in this case. A line with an error may not be in the tree at all (an
+   * `expect` line with a word that is no result, a statement written twice), so a case with one is never run
+   * and never passes: `run.ts` asks this first.
+   */
+  readonly errors: number;
 }
 
 export const EXPECT_KINDS = ['evidence', 'define', 'finding', 'recommendation', 'marker'] as const;
