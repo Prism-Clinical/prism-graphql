@@ -143,10 +143,12 @@ describe('buildRecord is the only way to make a record (R-REC-5)', () => {
     expect(() => buildAny({ ...record(), subject: present(5) })).toThrow(/state the field as malformed/);
   });
   it('null, absent and a bad string are three different fields', () => {
-    const [none, missing, bad] = [malformed(null), absent, malformed('')];
+    // A number where text belongs. Any text, the empty one included, is a value a text field allows (card P3.2a).
+    const [none, missing, bad] = [malformed(null), absent, malformed({ number: '7' })];
     expect(none).toEqual({ state: 'malformed', kind: 'null', text: 'null' });
     expect(missing).toEqual({ state: 'absent' });
-    expect(bad).toEqual({ state: 'malformed', kind: 'text', text: '' });
+    expect(bad).toEqual({ state: 'malformed', kind: 'number', text: '7' });
+    expect(() => buildRecord(record({ subject: malformed('') }))).toThrow(/holds a value that the field allows/);
     const built = [none, missing, bad].map((subject) => buildRecord(record({ subject })).subject);
     expect(new Set(built.map((field) => JSON.stringify(field))).size).toBe(3);
   });

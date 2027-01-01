@@ -301,7 +301,50 @@ function field(given: unknown, shape: Shape, path: string): Field<unknown> {
   if (!KINDS.includes(kind)) return fail(`${path} is malformed with the kind ${quote(kind)}. The kinds are ${KINDS.join(', ')}.`);
   const written = text(kept, path);
   if (!normalForm(kind, written)) return fail(`${path} is malformed with kind '${kind}', and ${quote(written)} is not the text of that kind. Make the field with malformed(value).`);
+  if (allowedValue(kind, written, shape)) {
+    return fail(`${path} is stated as malformed, and it holds a value that the field allows: ${written}. A field that was read is stated as present. A record whose field could not be trusted is given as a rejected item.`);
+  }
   return frozenField({ state: 'malformed', kind, text: written });
+}
+
+/**
+ * True when a value stated as malformed is one the field allows (card P3.2a). The stages read what arrived in
+ * a malformed field, so a readable value there would be read as an answer: "unreadable, text 'Denied'" would
+ * be a denial. So it cannot be stated. Only the shapes that a stage reads are asked: the others (a date, a
+ * quantity, a list of places) reach the stages wrapped, and are never read.
+ */
+export function allowedValue(kind: MalformedKind, written: string, shape: Shape): boolean {
+  if (kind === 'text') return shape.is === 'text' || (shape.is === 'choice' && shape.allowed.includes(written));
+  if (kind !== 'structure') return false;
+  const read = readStructure(written);
+  return read !== null && fits(read, shape);
+}
+
+/** A kept value that is exactly what a present field of the shape holds. A member that is not there is an absent one. */
+function fits(value: UnreadValue, shape: Shape): boolean {
+  const membersOf = (v: UnreadValue): { readonly [name: string]: UnreadValue } | null =>
+    v !== null && typeof v === 'object' && !Array.isArray(v) && 'members' in v ? (v.members as { readonly [name: string]: UnreadValue }) : null;
+  const tuple = (v: UnreadValue, of: { readonly [name: string]: Shape }): boolean => {
+    const stated = membersOf(v);
+    return stated !== null && Object.entries(stated).every(([name, member]) => Object.hasOwn(of, name) && fits(member, of[name]!));
+  };
+  switch (shape.is) {
+    case 'text':
+      return typeof value === 'string';
+    case 'choice':
+      return typeof value === 'string' && shape.allowed.includes(value);
+    case 'texts':
+      return Array.isArray(value) && value.every((item) => typeof item === 'string');
+    case 'members':
+      return tuple(value, shape.members);
+    case 'codes': {
+      // One code arrives as one object, and several as a list of two or more. A list of one is not read as a code.
+      const code = (v: UnreadValue): boolean => tuple(v, { system: TEXT, code: TEXT });
+      return Array.isArray(value) ? value.length > 1 && value.every(code) : code(value);
+    }
+    default:
+      return false;
+  }
 }
 
 /** Whether a text is the normal form of R-REC-2 for its kind. */

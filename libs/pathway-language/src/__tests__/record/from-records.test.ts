@@ -187,10 +187,15 @@ describe('T8: a field that is absent or malformed never gives yes or no when the
       const { [name]: _, ...without } = BASE;
       check(absent, without);
     });
-    it.each(KINDS)('malformed %s', (_kind, given, sent) => check(malformed(given), { ...BASE, [name]: sent }));
+    // Any text is a value that a text field allows, so it cannot be stated as malformed (card P3.2a).
+    const anyText = ['recordType', 'subject', 'episode', 'encounter'].includes(name);
+    it.each(KINDS)('malformed %s', (kind, given, sent) => {
+      if (kind === 'text' && anyText) expect(() => runTyped([{ ...typedRecord(BASE), [name]: malformed(given) }])).toThrow(/is stated as malformed, and it holds a value that the field allows: Maybe/);
+      else check(malformed(given), { ...BASE, [name]: sent });
+    });
   });
 
-  it.each(KINDS)('a malformed %s part of a code', (_kind, given, sent) => {
+  it.each(KINDS.filter(([kind]) => kind !== 'text'))('a malformed %s part of a code', (_kind, given, sent) => {
     const result = runTyped([{ ...typedRecord(BASE), concept: present([{ system: present('demo-cs'), code: malformed(given) }]) }]);
     expect(result).toEqual(runRaw([{ ...BASE, concept: { system: 'demo-cs', code: sent } }]));
     expect(status(result).value).toBe('Unknown');
@@ -253,7 +258,9 @@ describe('structures and numbers', () => {
     const reasons = (change: Partial<EvidenceRecord>) =>
       JSON.stringify(s1Of(buildRecord(typedRecord(BASE)), buildRecord({ ...typedRecord(BASE), revision: '2', ...change })).keys[0]!.activeDefects);
     expect(reasons({ supersedes: number })).toEqual(reasons({ supersedes: malformed([]) }));
-    expect(reasons({ supersedes: number })).not.toEqual(reasons({ supersedes: malformed({ members: {} }) }));
+    // An object without members is what a present reference with every part absent is, so it is not malformed (card P3.2a).
+    expect(reasons({ supersedes: number })).not.toEqual(reasons({ supersedes: present({ source: absent, localId: absent, revision: absent }) }));
+    expect(() => reasons({ supersedes: malformed({ members: {} }) })).toThrow(/holds a value that the field allows/);
   });
   it.each([['1e21', 1e21], ['0.0000001', 1e-7]] as const)('a JSON record and a typed one that hold %s are one record, and its text has the normal form', (number, json) => {
     const typedOne = buildRecord({ ...typedRecord(BASE), assertion: malformed({ number }) });
