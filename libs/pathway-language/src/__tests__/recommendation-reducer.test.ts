@@ -5,17 +5,16 @@
  * §6.2 G01–G08) before the reducer was written, not from its output. Schematic Decision inputs only:
  * no program runs and no patient record is read. Nothing here is end-to-end Recommendation execution.
  */
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import type { CompiledPackage } from '../compile/types';
 import {
-  experimentalCompile as compile,
+  compileText as compile,
   experimentalExecuteWithSuppliedQueryResults,
   experimentalReduceRecommendation as reduce,
   RecommendationReducerConfigurationError,
 } from '../index';
 import type { NodeRef } from '../s1/types';
 import type { ComponentDecision } from '../recommendation';
+import { demo } from './support/programs';
 
 type Cause = 'Missing' | 'Conflicting' | 'Unavailable' | 'Invalid' | 'Inadmissible' | 'InsufficientEvidence';
 const T = (...ids: string[]) => ({ decision: { value: 'True' as const }, supportingEvidenceIds: ids });
@@ -296,12 +295,8 @@ describe('ownership and immutability', () => {
 
 describe('boundary: the reducer is not program execution', () => {
   test('whole-program execution evaluates a normal Recommendation package through the program (R4; preview stays refused)', () => {
-    const src = JSON.parse(readFileSync(join(__dirname, '../../try/gerd/synthetic.ppl.json'), 'utf8'));
-    src.nodes.push({
-      id: 'r.demo', kind: 'Recommendation', action: { kind: 'Education', text: 'Synthetic education action: NOT clinical advice' },
-      indication: { ref: 'p.demo' }, prerequisites: [], exclusions: [], safety: { policy: POLICY }, review: 'clinician_required',
-    });
-    const c = compile(src) as { outcome: string; package: CompiledPackage };
+    // P5.6: the GERD program with `r.demo` after it, in text.
+    const c = compile(demo(), 'x.ppl') as { outcome: string; package: CompiledPackage };
     expect(c.outcome).toBe('Compiled');
     // No supplied result for q.demo is still an input error, never a skipped Recommendation.
     const r = experimentalExecuteWithSuppliedQueryResults(c.package, new Map());

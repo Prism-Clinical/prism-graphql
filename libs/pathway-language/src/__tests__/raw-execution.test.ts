@@ -7,8 +7,8 @@
 import {
   DEMO_AUTHORITY_RULE,
   RawExecutionConfigurationError,
-  experimentalCompile,
-  experimentalCompilePreview,
+  compileText,
+  compileTextPreview,
   experimentalExecuteFromRawRecords,
   experimentalExecuteWithSuppliedQueryResults,
   experimentalQueryEvidence,
@@ -22,22 +22,14 @@ import {
   type RawSingleQueryExecutionResult,
   type SuppliedEvidence,
 } from '../index';
-import { COMPLETE, CTX, REFUTING, SUPPORTING, T, compiled, fail, program, rev, show, snap, type J } from './support/s6-records';
+import { location } from './support/programs';
+import { COMPLETE, CTX, REFUTING, SUPPORTING, T, fail, pkg, query, rev, show, snap, source as text, type J } from './support/s6-records';
 
 /** One query `q`; `pv = evidenceValue(ref q)`; `p2 = all(ref pv, ref pv)`; Finding `f = all(ref scope, ref p2)`. */
-const source = (applicability: J = { all: [] }): J => {
-  const base = program();
-  return {
-    ...base,
-    package: { id: 'test.i6', state: 'Draft' },
-    applicability: { id: 'scope', kind: 'Predicate', expr: applicability },
-    nodes: [
-      ...base.nodes,
-      { id: 'p2', kind: 'Predicate', expr: { all: [{ ref: 'pv' }, { ref: 'pv' }] } },
-      { id: 'f', kind: 'Finding', status: { all: [{ ref: 'scope' }, { ref: 'p2' }] }, label: 'Schematic finding (nonclinical)' },
-    ],
-  };
-};
+const REST = ['define "p2": "pv" and "pv"', 'finding "f": "scope" and "p2"', "  label 'Schematic finding (nonclinical)'"];
+const source = (applicability = 'true', statements: string[] = [query(), ...REST], undecided: string[] = []): string =>
+  text({ library: 'test.i6', undecided, applicability: `applicability "scope": ${applicability}`, statements });
+const compiled = (program: string): CompiledPackage => pkg(program);
 const PROG = compiled(source());
 
 const input = (revisions: J[], snapshot: EvaluationSnapshot = snap(), retractions: J[] = []) => ({ ...CTX, revisions: revisions as JsonValue[], retractions: retractions as JsonValue[], snapshot });
@@ -104,7 +96,7 @@ describe('raw-input execution: program paths from computed evidence', () => {
 
   it('8. applicability and Finding semantics match the isolated executor (applicability reading the query predicate too)', () => {
     // Applicability = ref pv: a False applicability decides the Finding with its own support.
-    const gated = compiled(source({ ref: 'pv' }));
+    const gated = compiled(source('"pv"'));
     expect(decisions(run([REFUTING], undefined, gated))).toEqual({ scope: [FALSE, ['s1/r2@1']], pv: [FALSE, ['s1/r2@1']], p2: [FALSE, ['s1/r2@1']], f: [FALSE, ['s1/r2@1']] });
     // Parity: the same package executed in isolation over the same evidence in fixture notation.
     const cases: J[][] = [[SUPPORTING], [REFUTING], [], [REFUTING, SUPPORTING], [SUPPORTING, canRefute('r4')], [SUPPORTING, rev('r8')]];
@@ -140,7 +132,7 @@ describe('raw-input execution: computed evidence, identity and ownership', () =>
     expect(r.outputs['q']).toEqual({ evidence: standalone.evidence, origin: 'computed' });
     expect(r.queryEvidence.evidence.status === 'Known' && r.queryEvidence.evidence.provenance.map((p) => p.occurrences)).toEqual([[{ acquisition: 'a0', sourceRecordRef: 's1:r1' }], [null]]);
     expect(ids(r.outputs['f'])).toEqual([node('r1'), node('r8')]);
-    expect(r.trace.find((t) => t.output === 'q')).toEqual({ output: 'q', source: '/nodes/0/contract', result: 'Known(true, [s1/r1@1, s1/r8@1])', because: expect.stringContaining('computed by the evidence-query pipeline'), steps: [] });
+    expect(r.trace.find((t) => t.output === 'q')).toEqual({ output: 'q', source: `${location(source(), 'evidence "q"')}/contract`, result: 'Known(true, [s1/r1@1, s1/r8@1])', because: expect.stringContaining('computed by the evidence-query pipeline'), steps: [] });
   });
 
   it('11. distinct identities with the same display label stay distinct through propagation, union and output', () => {
@@ -206,13 +198,13 @@ describe('raw-input execution: computed evidence, identity and ownership', () =>
     bad(PROG, { ...CTX, revisions: [], retractions: [] }, /a snapshot is required/);
     bad(JSON.parse(JSON.stringify(PROG)), ok, /produced by experimentalCompile/);
     bad({ ...PROG }, ok, /produced by experimentalCompile/);
-    bad(experimentalCompile(source() as JsonValue), ok, /produced by experimentalCompile/); // a compile result, not its package
-    const p = experimentalCompilePreview({ ...source(), nodes: [{ ...program().nodes[0], contract: { hole: { id: 'H', type: 'EvidenceSelectionContract<Boolean>', explains: 'x' } } }, ...source().nodes.slice(1)] } as JsonValue);
+    bad(compileText(source(), 'x.ppl'), ok, /produced by experimentalCompile/); // a compile result, not its package
+    const p = compileTextPreview(source('true', ['evidence "q": undecided "H"', 'define "pv": "q".value', ...REST], [`undecided "H": Evidence explains 'x'`]), 'x.ppl');
     if (p.outcome !== 'PreviewPackage') throw new Error('preview');
     bad(p.package, ok, /preview packages are not executed here/);
-    bad(compiled({ ...source(), nodes: [] }), ok, /one or more EvidenceQueries; the package has 0/);
+    bad(compiled(source('true', [])), ok, /one or more EvidenceQueries; the package has 0/);
     // Several complete queries were a scope restriction of the first slice; they now execute (multi-query shape).
-    const two = compiled({ ...source(), nodes: [...source().nodes, { ...program().nodes[0], id: 'q2' }] });
+    const two = compiled(source('true', [query(), ...REST, query('q2', 'pv2')]));
     expect(experimentalExecuteFromRawRecords(two, ok).scope).toBe('multi-query-program-from-raw-records');
     bad(PROG, { ...ok, snapshot: { id: 'snap-1', coverage: [] } }, /snapshot must state/);
   });

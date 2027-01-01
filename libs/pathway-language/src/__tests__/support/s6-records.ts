@@ -4,11 +4,7 @@
  */
 import {
   DEMO_AMEND_PERMISSION,
-  DEMO_AUTHORITY_RULE,
-  SAME_ENCOUNTER_RULE,
-  SAME_EPISODE_RULE,
   compileText,
-  experimentalCompile,
   experimentalSelectForQuery,
   type CompiledPackage,
   type EvaluationSnapshot,
@@ -22,52 +18,28 @@ export const T = 'demo-model/DemoAssessment@0.1';
 export const PIN = 'demo-vs/item-x@1';
 export const AMEND = { actor: 'u2', permissions: [DEMO_AMEND_PERMISSION] };
 
-export function program(id = 'q'): J {
-  return {
-    ppl: { languageVersion: 'ppl-1', capabilityProfileVersion: 'ppl-core-v0' },
-    package: { id: 'test.s6a', state: 'Draft' },
-    references: [],
-    valueSets: { [PIN]: { expansion: [{ system: 'demo-cs', code: 'item-x' }], coveredSystems: ['demo-cs'] } },
-    applicability: { id: 'scope', kind: 'Predicate', expr: { all: [] } },
-    nodes: [
-      {
-        id,
-        kind: 'EvidenceQuery',
-        subject: 'patient',
-        output: 'Evidence<Boolean>',
-        contract: {
-          retrieve: { type: T, sources: ['s1', 's2'], valueSet: PIN },
-          corrections: { authority: DEMO_AUTHORITY_RULE },
-          admissible: { episode: SAME_EPISODE_RULE, encounter: SAME_ENCOUNTER_RULE, assertionKind: { in: ['ClinicianDocumented'] } },
-          policy: 'explicit-assertion-v0',
-          establishes: { eq: [{ field: ['c', 'assertion'] }, { enum: 'AssertionValue.Affirmed' }] },
-          refutes: { eq: [{ field: ['c', 'assertion'] }, { enum: 'AssertionValue.Denied' }] },
-          obligations: [{ disjoint: ['establishes', 'refutes'] }],
-        },
-      },
-      { id: 'pv', kind: 'Predicate', expr: { evidenceValue: { ref: id } } },
-    ],
-  };
+/** What can change in the demo evidence statement. Each is written as given: `sources: "'s1'"`, `kinds: 'none'`. */
+export interface Rule {
+  sources?: string;
+  kinds?: string;
+  established?: string;
+  refuted?: string;
 }
-export function compiled(p: J = program()): CompiledPackage {
-  const r = experimentalCompile(p as JsonValue);
-  if (r.outcome !== 'Compiled') throw new Error(JSON.stringify(r.diagnostics));
-  return r.package;
-}
-/** The demo query in text (P5.5), and the rule that reads it. `kinds` and `established` are written as given. */
-export const query = (id = 'q', define = 'pv', o: { kinds?: string; established?: string; refuted?: string } = {}): string =>
+/** The demo evidence statement in text (P5.5). */
+export const evidence = (id = 'q', o: Rule = {}): string =>
   [
     `evidence "${id}"`,
     "  policy 'explicit-assertion' version '0'",
     "  records 'demo-model/DemoAssessment' version '0.1'",
-    "  sources 's1', 's2'",
+    `  sources ${o.sources ?? "'s1', 's2'"}`,
     '  concept in "item-x"',
     "  corrections 'demo-policy/same-source-amend' version '1'",
     `  admit episode same, encounter same, kind ${o.kinds ?? "'ClinicianDocumented'"}`,
     `  established when ${o.established ?? "assertion = 'Affirmed'"}`,
     `  refuted when ${o.refuted ?? "assertion = 'Denied'"}`,
-    `define "${define}": "${id}".value`,
   ].join('\n');
+/** The demo evidence statement, and the rule that reads it. */
+export const query = (id = 'q', define = 'pv', o: Rule = {}): string => `${evidence(id, o)}\ndefine "${define}": "${id}".value`;
 /** The demo program in text: `program()` above, written out. Each part can be replaced. */
 export const source = (o: { library?: string; undecided?: string[]; applicability?: string; statements?: string[] } = {}): string =>
   [

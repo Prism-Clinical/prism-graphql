@@ -13,8 +13,8 @@ import * as evidenceModule from '../s6/evidence';
 import {
   EncounterCheckConfigurationError,
   EpisodeCheckConfigurationError,
-  experimentalCompile,
-  experimentalCompilePreview,
+  compileText,
+  compileTextPreview,
   experimentalExecuteFromRawRecords,
   experimentalExecutePreviewFromRawRecords,
   RawExecutionConfigurationError,
@@ -26,26 +26,23 @@ import { EXIT, run } from '../try/try-ppl';
 const ROOT = join(__dirname, '..', '..');
 type Json = { [k: string]: any }; // test documents are untyped JSON
 const load = (p: string): Json => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
-const SCHEMATIC = load('try/programs/schematic.ppl.json');
-const MIXED = load('try/programs/schematic-preview.ppl.json');
+// P5.6: the programs are the text files beside the JSON ones. The command-line tests below still name the JSON files (the command moves at P5.8).
+const text = (p: string): string => readFileSync(join(ROOT, p), 'utf8');
+const SCHEMATIC = text('try/programs/schematic.ppl');
+const MIXED = text('try/programs/schematic-preview.ppl');
 const ESTABLISHED = load('try/scenarios/established.json');
 
-const node = (p: Json, id: string) => p.nodes.find((n: Json) => n.id === id);
-const edited = (p: Json, f: (c: Json) => void) => {
-  const c = JSON.parse(JSON.stringify(p));
-  f(c);
+/** `p` with `from` (written exactly once) replaced by `to`. */
+const edited = (p: string, from: string | RegExp, to: string): string => {
+  const c = p.replace(from, () => to);
+  if (c === p) throw new Error(`cannot replace ${String(from)}`);
   return c;
 };
+const undecided = (id: string, type: string, before: string) => `undecided "${id}": ${type} explains '${id} not decided yet'\n\n${before}`;
 /** Two complete queries: the mixed program with q.alt's hole filled by q.demo's own criterion. */
-const TWO_COMPLETE = edited(MIXED, (c) => {
-  node(c, 'q.alt').contract.establishes = node(c, 'q.demo').contract.establishes;
-});
-const REFUTES_HOLE = edited(SCHEMATIC, (c) => {
-  node(c, 'q.demo').contract.refutes = { hole: { id: 'H-REFUTES', type: 'Decision', explains: 'refutes not decided yet' } };
-});
-const WHOLE_HOLE = edited(SCHEMATIC, (c) => {
-  node(c, 'q.demo').contract = { hole: { id: 'H-C', type: 'EvidenceSelectionContract<Boolean>', explains: 'contract not decided yet' } };
-});
+const TWO_COMPLETE = edited(edited(MIXED, 'established when undecided "H-ALT-EST"', "established when assertion = 'Affirmed'"), /undecided "H-ALT-EST": Boolean\n  explains .*\n/, '');
+const REFUTES_HOLE = edited(edited(SCHEMATIC, "refuted when assertion = 'Denied'", 'refuted when undecided "H-REFUTES"'), 'applicability "applicability"', undecided('H-REFUTES', 'Boolean', 'applicability "applicability"'));
+const WHOLE_HOLE = edited(edited(SCHEMATIC, /evidence "q\.demo"\n(  .*\n)+/, 'evidence "q.demo": undecided "H-C"\n'), 'applicability "applicability"', undecided('H-C', 'Evidence', 'applicability "applicability"'));
 
 const input = (ctx: { episode?: unknown; encounter?: unknown } = {}) =>
   ({
@@ -56,13 +53,13 @@ const input = (ctx: { episode?: unknown; encounter?: unknown } = {}) =>
     contextEpisode: 'episode' in ctx ? ctx.episode : ESTABLISHED.context.episode,
     snapshot: { id: ESTABLISHED.snapshot, coverage: ESTABLISHED.coverage, failures: ESTABLISHED.failures, rejectedItems: ESTABLISHED.rejectedItems },
   }) as never;
-const compiled = (p: Json) => {
-  const c = experimentalCompile(p);
+const compiled = (p: string) => {
+  const c = compileText(p, 'x.ppl');
   if (c.outcome !== 'Compiled') throw new Error('expected a compiled package');
   return c.package;
 };
-const preview = (p: Json) => {
-  const c = experimentalCompilePreview(p);
+const preview = (p: string) => {
+  const c = compileTextPreview(p, 'x.ppl');
   if (c.outcome !== 'PreviewPackage') throw new Error('expected a preview package');
   return c.package;
 };

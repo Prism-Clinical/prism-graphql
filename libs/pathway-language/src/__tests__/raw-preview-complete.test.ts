@@ -11,8 +11,8 @@ import {
   DEMO_AUTHORITY_RULE,
   RawExecutionConfigurationError,
   RawPreviewConfigurationError,
-  experimentalCompile,
-  experimentalCompilePreview,
+  compileText,
+  compileTextPreview,
   experimentalEvaluateCriteria,
   experimentalEvaluatePreviewQuery,
   experimentalExecuteFromRawRecords,
@@ -32,7 +32,7 @@ import {
   type SuppliedEvidence,
 } from '../index';
 import { PROGRAM_DIR } from './support/program-runner';
-import { COMPLETE, CTX, REFUTING, SUPPORTING, T, compiled, fail, program, rev, show, snap, type J } from './support/s6-records';
+import { COMPLETE, CTX, REFUTING, SUPPORTING, T, evidence as rule, fail, pkg as compiled, rev, show, snap, source as text, type J } from './support/s6-records';
 
 /** This file covers one-query previews: the result narrowed to the one-query shape (multi-query: raw-multi-query-preview.test.ts). */
 const experimentalExecutePreviewFromRawRecords = (pkg: PreviewPackage, inp: Parameters<typeof previewFromRaw>[1]): RawPreviewSingleQueryResult => {
@@ -41,36 +41,41 @@ const experimentalExecutePreviewFromRawRecords = (pkg: PreviewPackage, inp: Para
   return r;
 };
 
-const hole = (id: string, type = 'Decision') => ({ hole: { id, type, explains: `${id} is undecided` } });
-const Q0 = program().nodes[0] as J;
+// P5.6: the programs are text. Each statement is written out; `source` adds one `undecided` statement for each item named.
+const TYPES: Record<string, string> = { 'H-C': 'Evidence', 'H-U': 'Urgency' };
+const finding = (id: string, status: string, label: string, ...clauses: string[]) => [`finding "${id}": ${status}`, `  label '${label}'`, ...clauses.map((x) => `  ${x}`)].join('\n');
+const Q0 = rule('q');
 
 /**
  * Applicability `scope = ⟨H-S⟩`; one complete query `q`; `pv = evidenceValue(ref q)`;
  * `p2 = all(ref pv, ref pv)`; Finding `f = all(ref p2)` with a holed urgency (H-U); `ph = all(ref pv,
  * ref scope)`; Finding `g = all(ref ph)`. Neither hole is part of the query.
  */
-const NODES: J[] = [
+const F_NO_URGENCY = finding('f', '"p2"', 'Schematic finding (nonclinical)');
+const NODES: string[] = [
   Q0,
-  { id: 'pv', kind: 'Predicate', expr: { evidenceValue: { ref: 'q' } } },
-  { id: 'p2', kind: 'Predicate', expr: { all: [{ ref: 'pv' }, { ref: 'pv' }] } },
-  { id: 'f', kind: 'Finding', status: { all: [{ ref: 'p2' }] }, label: 'Schematic finding (nonclinical)', urgency: hole('H-U', 'UrgencyRequirement') },
-  { id: 'ph', kind: 'Predicate', expr: { all: [{ ref: 'pv' }, { ref: 'scope' }] } },
-  { id: 'g', kind: 'Finding', status: { all: [{ ref: 'ph' }] }, label: 'Dependent finding (nonclinical)' },
+  'define "pv": "q".value',
+  'define "p2": "pv" and "pv"',
+  `${F_NO_URGENCY}\n  urgency undecided "H-U"`,
+  'define "ph": "pv" and "scope"',
+  finding('g', '"ph"', 'Dependent finding (nonclinical)'),
 ];
-const SCOPE_HOLE = { id: 'scope', kind: 'Predicate', expr: hole('H-S') };
-const source = (nodes: J[] = NODES, applicability: J = SCOPE_HOLE): J => ({ ...program(), package: { id: 'test.i6c', state: 'Draft' }, applicability, nodes });
+const SCOPE_HOLE = 'undecided "H-S"';
+const source = (nodes: string[] = NODES, applicability = SCOPE_HOLE): string => {
+  const named = [...new Set([...[applicability, ...nodes].join('\n').matchAll(/undecided "([^"]+)"/g)].map((m) => m[1]!))];
+  return text({ library: 'test.i6c', undecided: named.map((id) => `undecided "${id}": ${TYPES[id] ?? 'Boolean'} explains '${id} is undecided'`), applicability: `applicability "scope": ${applicability}`, statements: nodes });
+};
 /** The same query, predicates and Finding status, authored completely (unconditional scope, no urgency, no H-S dependents). */
-const { urgency: _u, ...F_NO_URGENCY } = NODES[3]!;
-const EQUIVALENT = compiled(source([Q0, NODES[1]!, NODES[2]!, F_NO_URGENCY], { id: 'scope', kind: 'Predicate', expr: { all: [] } }));
+const EQUIVALENT = compiled(source([Q0, NODES[1]!, NODES[2]!, F_NO_URGENCY], 'true'));
 
-function preview(p: J): PreviewPackage {
-  const r = experimentalCompilePreview(p as JsonValue);
+function preview(p: string): PreviewPackage {
+  const r = compileTextPreview(p, 'x.ppl');
   if (r.outcome !== 'PreviewPackage') throw new Error(JSON.stringify(r.diagnostics));
   return r.package;
 }
 const PKG = preview(source());
-const EST_HOLE = preview(source([{ ...Q0, contract: { ...Q0.contract, establishes: hole('H-E') } }, ...NODES.slice(1)]));
-const WHOLE = preview(source([{ ...Q0, contract: hole('H-C', 'EvidenceSelectionContract<Boolean>') }, ...NODES.slice(1)]));
+const EST_HOLE = preview(source([rule('q', { established: 'undecided "H-E"' }), ...NODES.slice(1)]));
+const WHOLE = preview(source(['evidence "q": undecided "H-C"', ...NODES.slice(1)]));
 
 const input = (revisions: J[], snapshot: EvaluationSnapshot = snap(), retractions: J[] = []) => ({ ...CTX, revisions: revisions as JsonValue[], retractions: retractions as JsonValue[], snapshot });
 const complete = (r: RawPreviewSingleQueryResult): RawPreviewCompleteResult => {
@@ -169,7 +174,9 @@ describe('raw-input preview, complete query: patient evidence beside unrelated a
       expect(p.queryEvidence).toEqual(n.queryEvidence);
       for (const k of ['q', 'pv', 'p2']) expect(p.outputs[k]).toEqual(n.outputs[k]);
       expect({ ...(p.outputs['f'] as J), urgency: undefined }).toEqual({ ...(n.outputs['f'] as J), urgency: undefined });
-      for (const o of ['q', 'pv', 'p2', 'f.status']) expect(traceOf(p, o)).toEqual(traceOf(n, o));
+      // P5.6: a text trace names the line of its statement, and the two programs differ by their `undecided` lines, so positions are left out.
+      const placeless = (v: unknown): unknown => JSON.parse(JSON.stringify(v ?? null).replace(/x\.ppl:\d+:\d+/g, 'x.ppl'));
+      for (const o of ['q', 'pv', 'p2', 'f.status']) expect(placeless(traceOf(p, o))).toEqual(placeless(traceOf(n, o)));
     }
   });
 
@@ -280,7 +287,7 @@ describe('raw-input preview, complete query: ownership of the preview selection'
     expect(experimentalQueryEvidence({ package: PKG as never, query: 'q', s4 }).evidence.status).toBe('Known');
     throws(() => experimentalQueryEvidence({ package: twin as never, query: 'q', s4 }), /preview packages are not evaluated here/);
     throws(() => experimentalQueryEvidence({ package: EQUIVALENT, query: 'q', s4 }), /s4 was selected for another compiled package/);
-    const two = preview(source([...NODES, { ...Q0, id: 'q2' }]));
+    const two = preview(source([...NODES, rule('q2')]));
     const s4q = sel(two, 'q');
     throws(() => experimentalQueryEvidence({ package: two as never, query: 'q2', s4: s4q }), /preview packages are not evaluated here/);
     throws(() => experimentalEvaluateCriteria({ package: two as never, query: 'q2', s4: s4q, possibility: s4q.keys[0]!.possibilities[0]! }), /preview packages are not evaluated here/);
@@ -303,8 +310,8 @@ describe('raw-input preview, complete query: ownership of the preview selection'
     bad(PKG, { ...CTX, revisions: [], retractions: [] }, /a snapshot is required/);
     bad(PKG, { ...ok, snapshot: { id: 'snap-1', coverage: [] } }, /snapshot must state/);
     bad(PKG, { ...ok, subject: 7 }, /subject/);
-    expect(previewFromRaw(preview(source([...NODES, { ...Q0, id: 'q2' }])), ok).scope).toBe('multi-query-program-preview-from-raw-records');
-    bad(preview(source([{ id: 'f', kind: 'Finding', status: { all: [{ ref: 'scope' }] }, label: 'x', urgency: hole('H-U', 'UrgencyRequirement') }])), ok, /one or more EvidenceQueries; the package has 0/);
+    expect(previewFromRaw(preview(source([...NODES, rule('q2')])), ok).scope).toBe('multi-query-program-preview-from-raw-records');
+    bad(preview(source([finding('f', '"scope"', 'x', 'urgency undecided "H-U"')])), ok, /one or more EvidenceQueries; the package has 0/);
   });
 
   it('10, 20. holed preview, normal raw execution, isolated execution and PPL-04 are unchanged', () => {
@@ -328,11 +335,11 @@ describe('raw-input preview, complete query: ownership of the preview selection'
     expect(r.trace.filter((t) => t.output !== 'q')).toEqual(iso.trace.filter((t) => t.output !== 'q'));
     // Normal raw execution of a compiled program is unchanged.
     expect((experimentalExecuteFromRawRecords(EQUIVALENT, input([SUPPORTING])).outputs['f'] as J).status).toEqual(TRUE);
-    expect(experimentalCompile(source() as JsonValue).outcome).toBe('CompileFailure');
+    expect(compileText(source(), 'x.ppl').outcome).toBe('CompileFailure');
     // PPL-04 (whole-contract hole) still previews on the incomplete branch.
     const ex = JSON.parse(readFileSync(join(PROGRAM_DIR, 'examples', 'PPL-04.json'), 'utf8')) as J;
     const i = ex.input;
-    const p4 = experimentalExecutePreviewFromRawRecords(preview(JSON.parse(readFileSync(join(PROGRAM_DIR, 'examples', ex.program.file), 'utf8'))), {
+    const p4 = experimentalExecutePreviewFromRawRecords(preview(readFileSync(join(__dirname, 'programs', 'examples', 'PPL-04.ppl'), 'utf8')), {
       subject: i.context.subject, revisions: i.records, retractions: i.retractions, contextEncounter: i.context.encounter, contextEpisode: i.context.episode,
       snapshot: { id: i.snapshot, coverage: i.coverage, failures: i.failures, rejectedItems: i.rejectedItems },
     });

@@ -10,8 +10,8 @@ import {
   DEMO_AUTHORITY_RULE,
   RawExecutionConfigurationError,
   RawPreviewConfigurationError,
-  experimentalCompile,
-  experimentalCompilePreview,
+  compileText,
+  compileTextPreview,
   experimentalEvaluatePreviewQuery,
   experimentalExecuteFromRawRecords,
   experimentalExecutePreviewFromRawRecords as previewFromRaw,
@@ -27,7 +27,8 @@ import {
   type RawPreviewResult,
 } from '../index';
 import { PROGRAM_DIR } from './support/program-runner';
-import { COMPLETE, CTX, REFUTING, SUPPORTING, T, compiled, program, rev, snap, type J } from './support/s6-records';
+import { location } from './support/programs';
+import { COMPLETE, CTX, REFUTING, SUPPORTING, T, evidence, pkg as compiled, rev, snap, source as text, type J, type Rule } from './support/s6-records';
 
 /** This file covers one-query previews: the result narrowed to the one-query shape (multi-query: raw-multi-query-preview.test.ts). */
 const experimentalExecutePreviewFromRawRecords = (pkg: PreviewPackage, inp: Parameters<typeof previewFromRaw>[1]): RawPreviewSingleQueryResult => {
@@ -36,31 +37,36 @@ const experimentalExecutePreviewFromRawRecords = (pkg: PreviewPackage, inp: Para
   return r;
 };
 
-const hole = (id: string, type = 'Decision') => ({ hole: { id, type, explains: `${id} is undecided` } });
-const Q0 = program().nodes[0] as J;
-const HOLED_CONTRACT = hole('H-C', 'EvidenceSelectionContract<Boolean>');
-const EST = { ...Q0.contract, establishes: hole('H-E') };
-const REF = { ...Q0.contract, refutes: hole('H-R') };
-const BOTH = { ...Q0.contract, establishes: hole('H-E'), refutes: hole('H-R') };
+// P5.6: the programs are text. A rule is the settings of the evidence statement, with the undecided items it names.
+type Holed = Rule & { holes: string[]; whole?: string };
+const HOLED_CONTRACT: Holed = { whole: 'H-C', holes: ['H-C'] };
+const EST: Holed = { established: 'undecided "H-E"', holes: ['H-E'] };
+const REF: Holed = { refuted: 'undecided "H-R"', holes: ['H-R'] };
+const BOTH: Holed = { established: 'undecided "H-E"', refuted: 'undecided "H-R"', holes: ['H-E', 'H-R'] };
+const TYPES: Record<string, string> = { 'H-C': 'Evidence', 'H-U': 'Urgency' };
+const undecided = (id: string) => `undecided "${id}": ${TYPES[id] ?? 'Boolean'} explains '${id} is undecided'`;
+const query = (id: string, c: Rule & { whole?: string }): string => (c.whole ? `evidence "${id}": undecided "${c.whole}"` : evidence(id, c));
+const finding = (id: string, status: string, label: string, ...clauses: string[]) => [`finding "${id}": ${status}`, `  label '${label}'`, ...clauses.map((x) => `  ${x}`)].join('\n');
 
 /**
  * One query `q`; `pv = evidenceValue(ref q)`; `p2 = all(ref pv, ref pv)`; Finding `f = all(ref scope, ref p2)`;
- * Finding `g = all(ref scope)` (independent of the query) with a holed urgency attribute.
+ * Finding `g = all(ref scope)` (independent of the query) with a holed urgency attribute. `holes` are those of `extra`.
  */
-const source = (contract: J, extra: J[] = []): J => ({
-  ...program(),
-  package: { id: 'test.i6p', state: 'Draft' },
-  nodes: [
-    { ...Q0, contract },
-    { id: 'pv', kind: 'Predicate', expr: { evidenceValue: { ref: 'q' } } },
-    { id: 'p2', kind: 'Predicate', expr: { all: [{ ref: 'pv' }, { ref: 'pv' }] } },
-    { id: 'f', kind: 'Finding', status: { all: [{ ref: 'scope' }, { ref: 'p2' }] }, label: 'Schematic finding (nonclinical)' },
-    { id: 'g', kind: 'Finding', status: { all: [{ ref: 'scope' }] }, label: 'Independent finding (nonclinical)', urgency: hole('H-U', 'UrgencyRequirement') },
-    ...extra,
-  ],
-});
-function preview(p: J): PreviewPackage {
-  const r = experimentalCompilePreview(p as JsonValue);
+const source = (contract: Holed, extra: string[] = [], holes: string[] = []): string =>
+  text({
+    library: 'test.i6p',
+    undecided: [...new Set([...contract.holes, 'H-U', ...holes])].map(undecided),
+    statements: [
+      query('q', contract),
+      'define "pv": "q".value',
+      'define "p2": "pv" and "pv"',
+      finding('f', '"scope" and "p2"', 'Schematic finding (nonclinical)'),
+      finding('g', '"scope"', 'Independent finding (nonclinical)', 'urgency undecided "H-U"'),
+      ...extra,
+    ],
+  });
+function preview(p: string): PreviewPackage {
+  const r = compileTextPreview(p, 'x.ppl');
   if (r.outcome !== 'PreviewPackage') throw new Error(JSON.stringify(r.diagnostics));
   return r.package;
 }
@@ -109,7 +115,8 @@ const traceOf = (r: RawPreviewResult, o: string) => r.trace.find((t) => t.output
 describe('raw-input preview: PPL-04 and the supported hole shapes', () => {
   it('1. PPL-04 from its own raw inputs: every expected output and trace result', () => {
     const ex = JSON.parse(readFileSync(join(PROGRAM_DIR, 'examples', 'PPL-04.json'), 'utf8')) as J;
-    const pkg = preview(JSON.parse(readFileSync(join(PROGRAM_DIR, 'examples', ex.program.file), 'utf8')));
+    // The program of the example as text (card P3.7): the same program, made by the converter.
+    const pkg = preview(readFileSync(join(__dirname, 'programs', 'examples', 'PPL-04.ppl'), 'utf8'));
     const i = ex.input;
     const r = holed(experimentalExecutePreviewFromRawRecords(pkg, {
       subject: i.context.subject,
@@ -120,7 +127,12 @@ describe('raw-input preview: PPL-04 and the supported hole shapes', () => {
       snapshot: { id: i.snapshot, coverage: i.coverage, failures: i.failures, rejectedItems: i.rejectedItems },
     }));
     expect(r.outputs).toEqual(ex.expected.outputs);
-    for (const t of ex.expected.trace) expect([traceOf(r, t.output).source, traceOf(r, t.output).result]).toEqual([t.source, t.result]);
+    // In text a trace source is a place in the file, with the same ending (/expr, /contract, /status) for a statement.
+    for (const t of ex.expected.trace) {
+      const ending = /\/(expr|contract|status)$/.exec(t.source)?.[0] ?? '';
+      expect(traceOf(r, t.output).source).toMatch(new RegExp(`^x\\.ppl:\\d+:\\d+${ending}$`));
+      expect(traceOf(r, t.output).result).toBe(t.result);
+    }
     expect(r.previewQuery).toMatchObject({ contract: 'WholeContractHole', stagesRun: [], queryStatus: 'Incomplete', marker: { holes: ['H-EVIDENCE'] } });
     expect([r.publication, r.snapshot, r.stagesRun]).toEqual(['Blocked', 'snap-g1', []]);
   });
@@ -144,7 +156,7 @@ describe('raw-input preview: PPL-04 and the supported hole shapes', () => {
     expect(r.outputs).toEqual(expectedOutputs(['H-E'], S1_S5));
     // Affirmed r1: refutes (Denied?) False; Denied r2: refutes True. establishes is a marker for both.
     expect(criteria(r)).toEqual({ 's1/r1': ['Marker', 'False'], 's1/r2': ['Marker', 'True'] });
-    expect(incomplete(r).criteria).toEqual({ establishes: { kind: 'hole', hole: 'H-E', source: '/nodes/0/contract/establishes/hole' }, refutes: { kind: 'complete', source: '/nodes/0/contract/refutes' } });
+    expect(incomplete(r).criteria).toEqual({ establishes: { kind: 'hole', hole: 'H-E', source: location(source(EST), 'undecided "H-E"', 1) }, refutes: { kind: 'complete', source: location(source(EST), "assertion = 'Denied'") } });
     expect(r.stagesRun).toEqual(S1_S5);
     expect(r.notRun).toEqual(LATER);
   });
@@ -187,11 +199,7 @@ describe('raw-input preview: PPL-04 and the supported hole shapes', () => {
     // records, and isolated preview with the same False supplied agrees.
     const r = run(EST_HOLE, [SUPPORTING]);
     expect(traceOf(r, 'f.status').result).toBe('Marker[H-E]');
-    const two = preview(source(EST, [
-      { ...Q0, id: 'q2' },
-      { id: 'p3', kind: 'Predicate', expr: { evidenceValue: { ref: 'q2' } } },
-      { id: 'h', kind: 'Finding', status: { all: [{ ref: 'p3' }, { ref: 'pv' }] }, label: 'False beside a marker' },
-    ]));
+    const two = preview(source(EST, [query('q2', {}), 'define "p3": "q2".value', finding('h', '"p3" and "pv"', 'False beside a marker')]));
     const iso = experimentalExecutePreviewWithSuppliedQueryResults(two, new Map([['q2', { status: 'Known', value: false, supportingEvidenceIds: ['s1/r2@1'] }]]));
     if (iso.outcome !== 'Executed') throw new Error(JSON.stringify(iso));
     expect(iso.outputs['h']).toEqual({ status: marker('H-E') });
@@ -279,14 +287,14 @@ describe('raw-input preview: partial query results, traces, identity and ownersh
     bad(compiled(), ok, /a CompiledPackage is executed by experimentalExecuteFromRawRecords/);
     bad(JSON.parse(JSON.stringify(EST_HOLE)), ok, /produced by experimentalCompilePreview/);
     bad({ ...EST_HOLE }, ok, /produced by experimentalCompilePreview/);
-    bad(experimentalCompilePreview(source(EST) as JsonValue), ok, /produced by experimentalCompilePreview/);
+    bad(compileTextPreview(source(EST), 'x.ppl'), ok, /produced by experimentalCompilePreview/);
     // Zero queries (the hole is elsewhere) and two holed queries. A complete query in a PreviewPackage is
     // no longer rejected: raw-preview-complete.test.ts covers it.
-    const scopeHole = (nodes: J[]) => preview({ ...program(), applicability: { id: 'scope', kind: 'Predicate', expr: hole('H-S') }, nodes });
-    bad(scopeHole([{ id: 'f', kind: 'Finding', status: { all: [{ ref: 'scope' }] }, label: 'x' }]), ok, /one or more EvidenceQueries; the package has 0/);
+    const scopeHole = (statements: string[]) => preview(text({ undecided: [undecided('H-S')], applicability: 'applicability "scope": undecided "H-S"', statements }));
+    bad(scopeHole([finding('f', '"scope"', 'x')]), ok, /one or more EvidenceQueries; the package has 0/);
     // Several queries are in scope since the multi-query preview slice (raw-multi-query-preview.test.ts).
-    expect(previewFromRaw(preview(source(EST, [{ ...Q0, id: 'q2', contract: REF }])), ok).scope).toBe('multi-query-program-preview-from-raw-records');
-    expect(experimentalExecutePreviewFromRawRecords(scopeHole(program().nodes), ok).queryAuthoring).toBe('Complete');
+    expect(previewFromRaw(preview(source(EST, [query('q2', REF)], REF.holes)), ok).scope).toBe('multi-query-program-preview-from-raw-records');
+    expect(experimentalExecutePreviewFromRawRecords(scopeHole([evidence('q'), 'define "pv": "q".value']), ok).queryAuthoring).toBe('Complete');
     const errors = [RawPreviewConfigurationError, RawExecutionConfigurationError];
     expect(new Set(errors).size).toBe(2);
   });
@@ -320,7 +328,7 @@ describe('raw-input preview: partial query results, traces, identity and ownersh
     // Normal raw execution still rejects preview packages and still runs compiled ones.
     expect(() => experimentalExecuteFromRawRecords(EST_HOLE as never, input([]))).toThrow(/preview packages are not executed here/);
     expect(experimentalExecuteFromRawRecords(compiled(), input([SUPPORTING])).outputs['pv']).toEqual({ decision: { value: 'True' }, supportingEvidenceIds: [node('r1')] });
-    expect(experimentalCompile(source(EST) as JsonValue).outcome).toBe('CompileFailure');
+    expect(compileText(source(EST), 'x.ppl').outcome).toBe('CompileFailure');
   });
 
   it('18. no final evidence, Needs, acquisition or multi-query result is introduced', () => {
