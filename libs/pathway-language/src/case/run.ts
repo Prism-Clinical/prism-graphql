@@ -165,15 +165,25 @@ export function runCase(node: CaseNode, pkg: Package): CaseRunResult {
   return { passed: differences.length === 0, differences, notChecked, errors };
 }
 
+/** What the program gave for one rule, in the terms of an `expect` line. */
+export interface CaseOutcome extends Outcome {
+  readonly name: string;
+  readonly kind: (typeof KIND_OF)[keyof typeof KIND_OF];
+}
+
+/** What a run gave for every rule, in the order of the package. `value` is `marker` for a rule that is not finished. */
+export function caseOutcomes(pkg: Package, result: Result): CaseOutcome[] {
+  return pkg.declarations.map((d) => ({ name: d.id, kind: KIND_OF[d.kind], ...outcome(result.outputs[d.id]) }));
+}
+
 /**
  * The `expect` lines that state everything a result holds, one for each rule in the order of the package. A case
  * with these lines passes against that result and leaves nothing unchecked. For writing a case from a run that
  * someone has checked; the lines are only as right as that run.
  */
 export function expectLines(pkg: Package, result: Result): string[] {
-  return pkg.declarations.map((d) => {
-    const actual = outcome(result.outputs[d.id]);
-    if (/["\\]/.test(d.id)) throw new CaseRunError(`The rule name ${quote(d.id)} holds a quote or a backslash, which this does not write.`);
-    return actual.value === 'marker' ? `expect marker "${d.id}"` : `expect ${KIND_OF[d.kind]} "${d.id}" ${words(actual.value, actual.causes, actual.supportedBy)}`;
+  return caseOutcomes(pkg, result).map(({ name, kind, value, causes, supportedBy }) => {
+    if (/["\\]/.test(name)) throw new CaseRunError(`The rule name ${quote(name)} holds a quote or a backslash, which this does not write.`);
+    return value === 'marker' ? `expect marker "${name}"` : `expect ${kind} "${name}" ${words(value, causes, supportedBy)}`;
   });
 }

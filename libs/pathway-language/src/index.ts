@@ -310,3 +310,6 @@ export type {
   TraceStep,
 } from './execute/types';
 export { outlineProgram, type CitedLines, type ProgramOutline, type StatementOutline } from './text/outline';
+export { parseCases } from './case/parse';
+export { caseOutcomes, CaseRunError, runCase, runPatient, type CaseDifference, type CaseOutcome, type CasePatient, type CaseRunResult } from './case/run';
+export type { CaseFileNode, CaseNode } from './case/tree';
