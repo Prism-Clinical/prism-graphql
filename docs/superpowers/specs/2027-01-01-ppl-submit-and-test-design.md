@@ -182,6 +182,13 @@ Fixed now, so that stage 1 does not stand in its way:
 - **R-SUB-22** What the builder has no form for is shown in place as PPL text and can be edited there.
 - **R-SUB-23** An edit in the builder leaves the rest of the file exactly as it was, comments included. *(For quoted text this was tried: 931 of 931 edits. Adding, removing and moving rules was not tried.)*
 
+**Choices put to the owner, one at a time.** The full design is written when they are answered, and nothing is built before.
+
+| # | Choice | Answer |
+|---|---|---|
+| 1 | Outline or drawn diagram | **Outline**, 2027-01-01. It follows the routes of the plan. Choosing a line opens a short form beside its source text. A diagram may come later, for viewing only |
+| 2 | Must a new fact have its codes at once, or may they be left undecided | Asked 2027-01-01. Recommended: may be left, as `undecided` with a reason. Saving and testing the rest works, publication does not |
+
 It needs four additions to the library: small edits that do not rewrite the file; comments tied to rules; a partial tree after a syntax error, where today there is none; and a check that fails when the language has something that the builder does not show. They wait for the builder's own design.
 
 ## 11. Effect on other documents
