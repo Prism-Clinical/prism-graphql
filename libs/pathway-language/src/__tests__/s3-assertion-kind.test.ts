@@ -9,12 +9,11 @@ import {
   DEMO_AMEND_PERMISSION,
   DEMO_AUTHORITY_RULE,
   S2ConfigurationError,
-  SAME_ENCOUNTER_RULE,
   experimentalCheckAssertionKind,
   compileText,
   experimentalIdentifyCandidates,
   type AssertionKindCheckResult,
-  type JsonValue,
+  type Held,
   type KeyAssertionKindScope,
   type PossibleAssertionKindScope,
   type S1Result,
@@ -32,9 +31,9 @@ const PR = 'PatientReport';
 const BOTH = [CD, PR];
 const ONLY_CD = [CD];
 
-type Over = Record<string, JsonValue | undefined>;
-function rev(source: string, localId: string, revision: string, over: Over = {}): JsonValue {
-  const base: Record<string, JsonValue> = {
+type Over = Record<string, Held | undefined>;
+function rev(source: string, localId: string, revision: string, over: Over = {}): Held {
+  const base: Record<string, Held> = {
     key: { source, localId },
     revision,
     recordType: ENV.recordType,
@@ -54,18 +53,18 @@ function rev(source: string, localId: string, revision: string, over: Over = {})
   return base;
 }
 const sup = (source: string, localId: string, revision: string) => ({ source, localId, revision });
-const retr = (id: string, localId: string, target: JsonValue, author: JsonValue = AMEND): JsonValue => ({
+const retr = (id: string, localId: string, target: Held, author: Held = AMEND): Held => ({
   id,
   key: { source: 's1', localId },
   target,
   author,
   provenance: { acquisition: 'a0', sourceRecordRef: `s1:${id}` },
 });
-const s1Of = (revisions: JsonValue[], retractions: JsonValue[] = []): S1Result =>
+const s1Of = (revisions: Held[], retractions: Held[] = []): S1Result =>
   resolveTyped({ envelope: ENV, authorityRule: DEMO_AUTHORITY_RULE, revisions, retractions });
 const checkS1 = (s1: S1Result, rule: readonly string[] = BOTH): AssertionKindCheckResult =>
   experimentalCheckAssertionKind({ s1, valueSet: PIN, expansion: VS, rule });
-const check = (revisions: JsonValue[], rule: readonly string[] = BOTH, retractions: JsonValue[] = []) => checkS1(s1Of(revisions, retractions), rule);
+const check = (revisions: Held[], rule: readonly string[] = BOTH, retractions: Held[] = []) => checkS1(s1Of(revisions, retractions), rule);
 function key(r: AssertionKindCheckResult, k: string): KeyAssertionKindScope {
   const found = r.keys.find((x) => `${x.key.source}/${x.key.localId}` === k);
   if (!found) throw new Error(`key ${k} missing`);
@@ -80,7 +79,7 @@ function show(p: PossibleAssertionKindScope): string {
   return o.outcome === 'Unresolved' ? `${id} Unresolved[${o.findings.map((f) => `${f.cause}/${f.reason}`).join(',')}]` : `${id} ${o.outcome}`;
 }
 const shown = (r: AssertionKindCheckResult, k: string) => key(r, k).possibilities.map(show);
-const one = (assertionKind: JsonValue | undefined, rule: readonly string[] = BOTH) => shown(check([rev('s1', 'r1', '1', { assertionKind })], rule), 's1/r1');
+const one = (assertionKind: Held | undefined, rule: readonly string[] = BOTH) => shown(check([rev('s1', 'r1', '1', { assertionKind })], rule), 's1/r1');
 const MISSING = ['s1/r1@1 Unresolved[Missing/FieldAbsent:assertionKind]'];
 const INVALID = ['s1/r1@1 Unresolved[Invalid/FieldMalformed:assertionKind]'];
 
@@ -127,7 +126,7 @@ describe('assertionKind check: one current revision', () => {
     ['trailing non-breaking space', 'ClinicianDocumented '],
     ['unrecognized string (case 118d)', 'PhoneCall'],
     ['AssertionValue code (another enum)', 'Affirmed'],
-  ] as [string, JsonValue][])('malformed or unrecognized kind (%s) → Unresolved{Invalid}, never AssertionKindNotAllowed', (_n, v) => {
+  ] as [string, Held][])('malformed or unrecognized kind (%s) → Unresolved{Invalid}, never AssertionKindNotAllowed', (_n, v) => {
     // Even against a set that excludes every recognized kind: an unrecognized value's true kind is unknown.
     expect(one(v)).toEqual(INVALID);
     expect(one(v, ONLY_CD)).toEqual(INVALID);
@@ -291,7 +290,7 @@ describe('assertionKind check: rule and configuration input', () => {
     ['no rule (never a default set)', { rule: undefined }],
     ['null rule', { rule: null }],
     ['the authored JSON form', { rule: { in: [CD] } }],
-    ['another rule shape', { rule: SAME_ENCOUNTER_RULE }],
+    ['another rule shape', { rule: { eq: [{ field: ['c', 'encounter'] }, { ref: 'ctx.encounter' }] } }],
     ['`in` not an array', { rule: CD }],
     ['`in` missing', { rule: { values: [CD] } }],
     ['an extra member', { rule: { in: [CD], not: [PR] } }],

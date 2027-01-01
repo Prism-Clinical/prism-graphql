@@ -7,8 +7,6 @@
 import {
   CauseAttributionConfigurationError,
   DEMO_AUTHORITY_RULE,
-  SAME_ENCOUNTER_RULE,
-  SAME_EPISODE_RULE,
   experimentalCauseAttribution,
   experimentalCheckAdmissibility,
   compileTextPreview,
@@ -17,7 +15,7 @@ import {
   experimentalSelectForQuery,
   type CauseAttributionResult,
   type EvaluationSnapshot,
-  type JsonValue,
+  type Held,
 } from '../index';
 import { AMEND, COMPLETE, NONINF, OTHER_CS, PIN, PKG, REFUTING, SUPPORTING, T, UNCLASSIFIED, INADMISSIBLE, fail, history, rev, sel, show, snap, sup, type J, pkg, query, source } from './support/s6-records';
 import { resolveTyped, selectForQueryTyped } from './support/typed-records';
@@ -117,7 +115,7 @@ describe('S6 step C: the three sources of the cause union (§4.2 step C)', () =>
     // Two payloads under one revision (PayloadConflict): each S5 finding stays on its own variant.
     const absent = rev('r11', { assertion: undefined });
     const malformed = rev('r11', { assertion: 'Perhaps', provenance: { acquisition: 'a1', sourceRecordRef: 's1:r11' } });
-    const s1 = resolveTyped({ envelope: { recordType: T, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: [absent, malformed] as JsonValue[], retractions: [] });
+    const s1 = resolveTyped({ envelope: { recordType: T, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: [absent, malformed] as Held[], retractions: [] });
     const variants = s1.keys[0]!.revisions[0]!.variants;
     const digestOf = (has: boolean) => variants.find((v) => v.canonicalPayload.includes('"assertion"') === has)!.digest;
     const v = run([absent, malformed]);
@@ -274,7 +272,7 @@ describe('S6 step C: determinism, identity, ownership and immutability', () => {
       query: 'q',
       subject: 'P1',
       // r7 has the same context finding but can only be NonInformative or excluded: immaterial, so not in refs.
-      revisions: [rev('r4', { assertion: 'Denied' }), rev('r12'), rev('r7', { assertion: 'Indeterminate' })] as JsonValue[],
+      revisions: [rev('r4', { assertion: 'Denied' }), rev('r12'), rev('r7', { assertion: 'Indeterminate' })] as Held[],
       retractions: [],
       contextEncounter: { known: 'N1' },
       contextEpisode: { unknown: ['Conflicting'] },

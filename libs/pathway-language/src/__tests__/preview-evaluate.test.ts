@@ -9,15 +9,13 @@ import {
   DEMO_AUTHORITY_RULE,
   PreviewEvaluationConfigurationError,
   QuerySelectionConfigurationError,
-  SAME_ENCOUNTER_RULE,
-  SAME_EPISODE_RULE,
   experimentalClassifyRecord,
   compileText,
   compileTextPreview,
   experimentalEvaluateCriteria,
   experimentalPossibleClasses,
   type CompiledPackage,
-  type JsonValue,
+  type Held,
   type PreviewKey,
   type PreviewPackage,
   type PreviewQueryResult,
@@ -53,9 +51,9 @@ const EST_HOLE = preview(EST_SRC);
 const REF_HOLE = preview(REF_SRC);
 const BOTH = preview(BOTH_SRC);
 
-type Over = Record<string, JsonValue | undefined>;
-function rev(source: string, localId: string, revision: string, over: Over = {}): Record<string, JsonValue> {
-  const base: Record<string, JsonValue> = {
+type Over = Record<string, Held | undefined>;
+function rev(source: string, localId: string, revision: string, over: Over = {}): Record<string, Held> {
+  const base: Record<string, Held> = {
     key: { source, localId },
     revision,
     recordType: ENV.recordType,
@@ -76,7 +74,7 @@ function rev(source: string, localId: string, revision: string, over: Over = {})
 }
 const sup = (source: string, localId: string, revision: string) => ({ source, localId, revision });
 const CTX = { subject: 'P1', contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' } } as const;
-const run = (pkg: PreviewPackage, revisions: JsonValue[], retractions: JsonValue[] = [], q = 'q') =>
+const run = (pkg: PreviewPackage, revisions: Held[], retractions: Held[] = [], q = 'q') =>
   evaluatePreviewQueryTyped({ package: pkg, query: q, revisions, retractions, ...CTX });
 
 type Incomplete = Extract<PreviewQueryResult, { contract: 'IncompleteCriteria' }>;

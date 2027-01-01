@@ -17,7 +17,7 @@ import {
   experimentalExecutePreviewWithSuppliedQueryResults,
   experimentalResolveRevisionHistory,
   type EvaluationSnapshot,
-  type JsonValue,
+  type Held,
   type NodeRef,
   type PreviewPackage,
   type PreviewQueryResult,
@@ -79,7 +79,7 @@ const EST_HOLE = preview(source(EST));
 const REF_HOLE = preview(source(REF));
 const BOTH_HOLES = preview(source(BOTH));
 
-const input = (revisions: J[], snapshot: EvaluationSnapshot = snap(), retractions: J[] = []) => ({ ...CTX, revisions: revisions as JsonValue[], retractions: retractions as JsonValue[], snapshot });
+const input = (revisions: J[], snapshot: EvaluationSnapshot = snap(), retractions: J[] = []) => ({ ...CTX, revisions: revisions as Held[], retractions: retractions as Held[], snapshot });
 /** Every package here has a holed query: the result must be the incomplete-authoring branch. */
 const holed = (r: RawPreviewSingleQueryResult): RawPreviewIncompleteResult => {
   if (r.queryAuthoring !== 'Incomplete') throw new Error(`expected the incomplete-authoring branch, got ${r.queryAuthoring}`);
@@ -231,7 +231,7 @@ describe('raw-input preview: partial query results, traces, identity and ownersh
   it('10. previewQuery equals standalone preview-query evaluation of the same inputs', () => {
     const records = [SUPPORTING, REFUTING, rev('r9', { encounter: undefined })];
     for (const pkg of [WHOLE, EST_HOLE, REF_HOLE, BOTH_HOLES]) {
-      const standalone = evaluatePreviewQueryTyped({ package: pkg, query: 'q', ...CTX, revisions: records as JsonValue[], retractions: [] });
+      const standalone = evaluatePreviewQueryTyped({ package: pkg, query: 'q', ...CTX, revisions: records as Held[], retractions: [] });
       expect(run(pkg, records).previewQuery).toEqual(standalone);
     }
   });
@@ -249,7 +249,7 @@ describe('raw-input preview: partial query results, traces, identity and ownersh
 
   it('12. exact revision and variant identities survive in the partial query result', () => {
     const variants = [rev('r11'), rev('r11', { assertion: 'Denied', provenance: { acquisition: 'a1', sourceRecordRef: 's1:r11' } })];
-    const digests = resolveTyped({ envelope: { recordType: T, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: variants as JsonValue[], retractions: [] })
+    const digests = resolveTyped({ envelope: { recordType: T, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: variants as Held[], retractions: [] })
       .keys[0]!.revisions[0]!.variants.map((v) => v.digest).sort();
     expect(digests).toHaveLength(2);
     const nodes = (r: RawPreviewIncompleteResult) => incomplete(r).keys.flatMap((k) => k.possibilities.map((p) => (p.record.outcome === 'Evaluated' ? p.record.node : p.record.node ?? null)));

@@ -10,8 +10,6 @@ import {
   MAX_JSON_DEPTH,
   PreviewEvaluationConfigurationError,
   QuerySelectionConfigurationError,
-  SAME_ENCOUNTER_RULE,
-  SAME_EPISODE_RULE,
   compileTextPreview,
   experimentalGapRelevance,
   experimentalResolveRevisionHistory,
@@ -22,7 +20,7 @@ import {
   type EvaluationSnapshot,
   type Gap,
   type GapRelevanceResult,
-  type JsonValue,
+  type Held,
   type SelectionResult,
   absent,
   malformed,
@@ -105,7 +103,7 @@ function typedWhereReadable(list: keyof typeof TYPED_FIELDS, given: unknown): un
       ...Object.fromEntries(names.map((n) => [n, Object.hasOwn(s, n) ? present(s[n]) : absent])),
       unrecognized: [],
     } as never);
-    if (valueKey(oldStatement(built as never)) !== valueKey(s as JsonValue)) return given;
+    if (valueKey(oldStatement(built as never)) !== valueKey(s as Held)) return given;
     typedStatements += 1;
     return built;
   } catch {

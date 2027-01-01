@@ -4,7 +4,7 @@
  * engine would not accept. Its `expect` lines are kept apart: only the comparison of `run.ts` reads them.
  */
 import type { AcquisitionFailure, CoverageStatement, EvaluationContext, EvidenceRecord, Field, Quantity, RejectedItem, Retraction } from '../record/types';
-import type { JsonValue } from '../s1/types';
+import type { Held } from '../s1/payload';
 import type { Span } from '../text/span';
 import type { TextNode } from '../text/tree';
 
@@ -75,7 +75,7 @@ export interface CaseStatementNode<T> {
 }
 export type CaseRecordNode = CaseStatementNode<EvidenceRecord>;
 /** An assessment statement: `built` is the plain data its Tuple states. */
-export type CaseData = { readonly [name: string]: JsonValue };
+export type CaseData = { readonly [name: string]: Held };
 export type CaseDataNode = CaseStatementNode<CaseData>;
 
 export interface CaseFieldNode {

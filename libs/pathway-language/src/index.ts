@@ -13,6 +13,7 @@
  * and deferral (current state only; no obligations, lifecycle, fulfillment or acquisition).
  * It is not the PPL evaluator, is not clinically approved and must not be used for patient care.
  */
+export type { Held } from './s1/payload';
 export { resolveRevisionHistory as experimentalResolveRevisionHistory } from './s1/resolve';
 export { DEMO_AMEND_PERMISSION, DEMO_AUTHORITY_RULE } from './s1/types';
 export type {
@@ -20,7 +21,6 @@ export type {
   Defect,
   DefectReason,
   DefectSubject,
-  JsonValue,
   KeyDiagnostic,
   KeyDiagnosticCode,
   KeyResolution,
@@ -62,7 +62,6 @@ export type {
   ValueSetExpansion,
 } from './s2/types';
 export { checkEncounterScope as experimentalCheckEncounterScope, EncounterCheckConfigurationError } from './s3/encounter';
-export { EPISODE_ONLY_ENCOUNTER_RULE, SAME_ENCOUNTER_RULE, SAME_EPISODE_RULE } from './compile/legacy-rules';
 export type {
   ContextCause,
   EncounterBinding,

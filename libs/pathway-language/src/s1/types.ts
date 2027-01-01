@@ -6,15 +6,8 @@
  * carry no clinical meaning and must not be used for patient care.
  */
 
+import type { Held } from './payload';
 import type { AnyRecord, EvidenceRecord, Retraction } from '../record/types';
-
-export type JsonValue =
-  | null
-  | boolean
-  | number
-  | string
-  | readonly JsonValue[]
-  | { readonly [key: string]: JsonValue };
 
 /** Source-scoped record identity (contract §1.1). */
 export interface RecordKey {
@@ -123,12 +116,12 @@ export interface Rejection {
 export interface UndeclaredField {
   /** Dotted path, as in diagnostic `UndeclaredField(<path>)`. */
   readonly path: string;
-  readonly value: JsonValue;
+  readonly value: Held;
 }
 
 export interface Occurrence {
   /** Raw provenance (occurrence metadata, not payload). */
-  readonly provenance: JsonValue | null;
+  readonly provenance: Held;
   /** Dotted paths of fields outside the declared evidence model (diagnostic `UndeclaredField`). */
   readonly undeclaredPaths: readonly string[];
   /** The same undeclared fields with their verbatim values, sorted by path. Never payload. */

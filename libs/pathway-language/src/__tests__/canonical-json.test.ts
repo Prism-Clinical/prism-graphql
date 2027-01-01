@@ -1,12 +1,11 @@
 /**
- * EXPERIMENTAL, NONCLINICAL. The RFC 8785 library behind the retained text of a payload, checked against the
- * RFC itself (Appendix B number vectors, §3.2.3 sample) and against member names that have a
- * special meaning in JavaScript. Expected strings are copied from RFC 8785, not from library output.
+ * EXPERIMENTAL, NONCLINICAL. The text that S1 retains of a payload, checked against RFC 8785
+ * itself (Appendix B number vectors, §3.2.3 sample) and against member names that have a
+ * special meaning in JavaScript. Expected strings are copied from RFC 8785, not from our output.
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { canonicalJson } from '../s1/payload';
-import type { JsonValue } from '../s1/types';
+import { payloadText, type Held } from '../s1/payload';
 
 // RFC 8785 Appendix B: IEEE 754 bit pattern → serialization.
 const APPENDIX_B: [string, string][] = [
@@ -24,41 +23,40 @@ const APPENDIX_B: [string, string][] = [
   ['43143ff3c1cb0959', '1424953923781206.2'],
 ];
 
-describe('canonicalJson (RFC 8785 library)', () => {
+describe('payloadText (the form of RFC 8785)', () => {
   it.each(APPENDIX_B)('Appendix B %s → %s', (bits, expected) => {
-    expect(canonicalJson(Buffer.from(bits, 'hex').readDoubleBE(0))).toBe(expected);
+    expect(payloadText(Buffer.from(bits, 'hex').readDoubleBE(0))).toBe(expected);
   });
 
   it('§3.2.3 sample', () => {
     const input = JSON.parse(
       '{"numbers":[333333333.33333329,1E30,4.50,2e-3,0.000000000000000000000000001],' +
         '"string":"\\u20ac$\\u000F\\u000aA\'\\u0042\\u0022\\u005c\\\\\\"\\/","literals":[null,true,false]}',
-    ) as JsonValue;
-    expect(canonicalJson(input)).toBe(
+    ) as Held;
+    expect(payloadText(input)).toBe(
       '{"literals":[null,true,false],"numbers":[333333333.3333333,1e+30,4.5,0.002,1e-27],"string":"€$\\u000f\\nA\'B\\"\\\\\\\\\\"/"}',
     );
   });
 
   it.each(['toJSON', '__proto__', 'constructor'])('a member named %s is ordinary: member order never changes the bytes', (name) => {
-    const a = JSON.parse(`{${JSON.stringify(name)}:{"y":1,"x":2},"b":1,"a":2}`) as JsonValue;
-    const b = JSON.parse(`{"a":2,"b":1,${JSON.stringify(name)}:{"x":2,"y":1}}`) as JsonValue;
+    const a = JSON.parse(`{${JSON.stringify(name)}:{"y":1,"x":2},"b":1,"a":2}`) as Held;
+    const b = JSON.parse(`{"a":2,"b":1,${JSON.stringify(name)}:{"x":2,"y":1}}`) as Held;
     const expected = [`"a":2`, `"b":1`, `${JSON.stringify(name)}:{"x":2,"y":1}`]
       .sort((p, q) => (p < q ? -1 : 1))
       .join(',');
-    expect(canonicalJson(a)).toBe(`{${expected}}`);
-    expect(canonicalJson(b)).toBe(`{${expected}}`);
+    expect(payloadText(a)).toBe(`{${expected}}`);
+    expect(payloadText(b)).toBe(`{${expected}}`);
   });
 });
 
-it('RFC 8785 text is written only for the text S1 retains, and only `idHash` hashes (card P4.6, R-ID-1)', () => {
+it('RFC 8785 text is written only for the text S1 retains and to order results, and only `idHash` hashes (card P4.6, R-ID-1)', () => {
   const src = join(__dirname, '..');
   const files = readdirSync(src, { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.ts') && !f.includes('__tests__'));
   const code = (f: string) => readFileSync(join(src, f), 'utf8').replace(/\/\*[^]*?\*\/|\/\/.*/g, '');
   const naming = (word: RegExp) => files.filter((f) => word.test(code(f))).sort();
-  expect(naming(/canonicalJson/)).toEqual(['s1/payload.ts']);
-  // `s1/payload.ts` has it, and uses it once: for the text that S1 retains and that orders otherwise equal results.
-  expect(code('s1/payload.ts').match(/canonicalJson/g)).toHaveLength(2);
-  expect(naming(/from 'canonicalize'/)).toEqual(['s1/payload.ts']);
+  // `payloadText` writes that text, and orders results whose own fields are equal. It is never hashed.
+  expect(naming(/payloadText/)).toEqual(['s1/payload.ts', 's1/resolve.ts', 's6/causes.ts', 's6/gaps.ts']);
+  expect(naming(/from 'canonicalize'|JsonValue|canonicalJson|jsonValueProblem/)).toEqual([]);
   // `text/citations.ts` hashes no identity: it checks the SHA-256 of a cited document's own text, as the author wrote it (R-FIX-7).
   expect(naming(/createHash/)).toEqual(['identity/encode.ts', 'text/citations.ts']);
 });

@@ -1,18 +1,15 @@
 /**
  * EXPERIMENTAL, NONCLINICAL. Payload normalization per CANONICALIZATION.md, and the identity of a payload
  * (card P4.4, SPEC R-ID-1 to R-ID-5): `idHash` of its fields under a named scheme. This module selects payload
- * fields, normalizes the declared set field and rejects lone surrogates. The text that S1 retains of a payload is
- * written by `canonicalize` 2.1.0 (an RFC 8785 implementation), except that a number in it is exact.
+ * fields, normalizes the declared set field and rejects lone surrogates. The text that S1 retains of a payload
+ * has the form of RFC 8785, except that a number in it is exact: see `payloadText`.
  */
-import canonicalizeJson from 'canonicalize';
 import { idHash } from '../identity/encode';
 import { compareNumbers, readNumber } from '../number';
 import { builtKind, malformed, modelOf, readStructure, type BuiltKind } from '../record/build';
 import type { OwnField } from '../record/models';
 import type { AnyRecord, EvidenceRecord, Field, MalformedKind, PartialDate, Quantity, Reaction, RecordDate, Retraction, UnreadValue, Unrecognized } from '../record/types';
-import type { JsonValue, KeyResolution, NodeRef, UndeclaredField } from './types';
-
-type JsonObject = { readonly [key: string]: JsonValue };
+import type { KeyResolution, NodeRef, UndeclaredField } from './types';
 
 /** R-ID-4: the digest schemes. Any change to what is hashed, its normalization or the hashing needs a new value. */
 export const PAYLOAD_SCHEMES = { revision: 'ppl-record-payload/1', retraction: 'ppl-retraction-payload/1' } as const;
@@ -21,7 +18,7 @@ export const PAYLOAD_SCHEMES = { revision: 'ppl-record-payload/1', retraction: '
 const NUMBER_MARK = '\ud800';
 /** A number of a payload, as its text in the normal form of R-REC-2: exact, whatever its size. Plain data, so a copy of it is one too. */
 type SentNumber = { readonly [NUMBER_MARK]: string };
-/** Those made here. Only these pass `occurrenceProblem` and `jsonValueProblem`: a JSON value with a member of that name is still refused. */
+/** Those made here. Only these pass `dataProblem`: any other value with a member of that name is still refused. */
 const sentNumbers = new WeakSet<object>();
 function sentNumber(text: string): SentNumber {
   const out = { [NUMBER_MARK]: text };
@@ -29,7 +26,12 @@ function sentNumber(text: string): SentNumber {
   return out;
 }
 const isNumber = (v: unknown): v is SentNumber => v !== null && typeof v === 'object' && Object.hasOwn(v, NUMBER_MARK) && Object.keys(v).length === 1;
-/** A payload value: JSON, in which a number may be exact. In a retained payload every number is. */
+/**
+ * Plain data that no type describes, in which a number may be exact. In a retained payload every number is. It is not
+ * a way to give the engine a record: those are built (`src/record/build.ts`). It is what is left where the content can
+ * be anything: a malformed field as it was received, a payload the engine holds, and the copy of an answer that was
+ * submitted, before it is checked.
+ */
 export type Held = null | boolean | number | string | readonly Held[] | Payload;
 /** A record or retraction as S1 holds it, and as every later stage reads it. */
 export type Payload = { readonly [key: string]: Held };
@@ -67,18 +69,10 @@ const IDENTITY_AND_METADATA = {
   retraction: ['id', 'provenance'],
 } as const;
 
-/**
- * RFC 8785 bytes of a JSON value, via the library. It calls `toJSON` only when it is a function,
- * which a JSON value never has, so a member named `toJSON` is an ordinary member.
- */
-export function canonicalJson(v: JsonValue | readonly unknown[]): string {
-  return canonicalizeJson(v) as string;
-}
-
 export class UnrepresentableError extends Error {}
 
 export function isObject(v: Held | undefined): v is Payload;
-export function isObject(v: unknown): v is JsonObject;
+export function isObject(v: unknown): v is Payload;
 export function isObject(v: unknown): boolean {
   return v !== null && typeof v === 'object' && !Array.isArray(v) && !isNumber(v);
 }
@@ -86,82 +80,33 @@ export function isObject(v: unknown): boolean {
 const LONE_SURROGATE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
 
 /**
- * Why `v` is not a plain JSON value, as `<path>: <reason>`, or null. Run before canonicalization:
- * RFC 8785 serialization silently skips or rewrites what JSON cannot hold (a sparse slot, an extra
- * array member, an accessor, a symbol key, `undefined`), so serializing is not validating.
- * `ancestors` is the current chain of containers (object → its path): a value that is its own
- * ancestor is a cycle. An object shared by separate branches is not on its own chain, so it passes.
- * Depth: the root value's own members and elements are level 1 (for a snapshot list, each
- * statement), and each nested array or object adds one. A container deeper than
- * MAX_JSON_DEPTH is rejected before any recursion past it, so very deep input cannot overflow.
+ * How deep plain data may be nested. The root value's own members and elements are level 1 (for a snapshot list, each
+ * statement), and each nested array or object adds one.
  */
 export const MAX_JSON_DEPTH = 32;
 
-export function jsonValueProblem(v: unknown, path: string, ancestors: Map<object, string> = new Map()): string | null {
-  if (v === null || typeof v === 'boolean') return null;
+/**
+ * Why plain data has no identity, as `<path>: <reason>`, or null: a lone surrogate in text or a member name, a
+ * non-finite number, a cycle, or nesting too deep. It is not a check that `v` is plain data: what it is given is typed,
+ * built by the engine, or a strict copy. Only text that has passed here is retained or hashed, and the message names
+ * the place.
+ * `ancestors` is the current chain of containers (object → its path): a value that is its own ancestor is a cycle. An
+ * object shared by separate branches passes. A container with more than `deepest` ancestors is refused before any
+ * recursion past it, so very deep input cannot overflow.
+ */
+export function dataProblem(v: unknown, path: string, deepest = MAX_JSON_DEPTH, ancestors: Map<object, string> = new Map()): string | null {
   if (typeof v === 'string') return LONE_SURROGATE.test(v) ? `${path}: lone surrogate` : null;
   if (typeof v === 'number') return Number.isFinite(v) ? null : `${path}: non-finite number`;
-  if (typeof v !== 'object') return `${path}: ${typeof v} is not JSON`;
-  if (sentNumbers.has(v)) return null;
-  const back = ancestors.get(v);
-  if (back !== undefined) return `${path}: cycle (refers back to ${back})`;
-  // The chain holds this container's ancestors, so its size is this container's level.
-  if (ancestors.size > MAX_JSON_DEPTH) return `${path}: nested more than ${MAX_JSON_DEPTH} levels deep`;
-  ancestors.set(v, path);
-  try {
-    return containerProblem(v, path, ancestors);
-  } finally {
-    ancestors.delete(v);
-  }
-}
-
-function containerProblem(v: object, path: string, ancestors: Map<object, string>): string | null {
-  const keys = Reflect.ownKeys(v);
-  if (keys.some((k) => typeof k !== 'string')) return `${path}: symbol key`;
-  if (Array.isArray(v)) {
-    if (Object.getPrototypeOf(v) !== Array.prototype) return `${path}: not a plain array`;
-    // Index loop: every slot must be an own data element; no other member than `length`.
-    if (keys.length !== v.length + 1) return `${path}: sparse array or extra array member`;
-    for (let i = 0; i < v.length; i++) {
-      const d = Object.getOwnPropertyDescriptor(v, i);
-      if (!d || !('value' in d)) return `${path}[${i}]: missing or accessor element (sparse array)`;
-      const p = jsonValueProblem(d.value, `${path}[${i}]`, ancestors);
-      if (p) return p;
-    }
-    return null;
-  }
-  const proto = Object.getPrototypeOf(v);
-  if (proto !== Object.prototype && proto !== null) return `${path}: not a plain object`;
-  for (const k of keys as string[]) {
-    const d = Object.getOwnPropertyDescriptor(v, k)!;
-    if (!('value' in d) || !d.enumerable) return `${path}.${k}: accessor or non-enumerable member`;
-    if (LONE_SURROGATE.test(k)) return `${path}: member name with a lone surrogate`;
-    const p = jsonValueProblem(d.value, `${path}.${k}`, ancestors);
-    if (p) return p;
-  }
-  return null;
-}
-
-/**
- * Why a whole S1 occurrence (identity, payload, provenance and undeclared fields, everything S1
- * canonicalizes or retains) is not representable, or null: a lone surrogate in a string or member
- * name, a non-finite number, a cycle on the current ancestor chain, or nesting deeper than
- * MAX_JSON_DEPTH with the occurrence itself as level 1. Shared acyclic objects pass. Nothing past
- * the limit is visited.
- */
-export function occurrenceProblem(v: unknown, path: string, ancestors: Map<object, string> = new Map()): string | null {
-  if (typeof v === 'string') return LONE_SURROGATE.test(v) ? `${path}: lone surrogate (RFC 8785)` : null;
-  if (typeof v === 'number') return Number.isFinite(v) ? null : `${path}: non-finite number (RFC 8785)`;
   if (v === null || typeof v !== 'object' || sentNumbers.has(v)) return null;
   const back = ancestors.get(v);
   if (back !== undefined) return `${path}: cycle (refers back to ${back})`;
-  if (ancestors.size >= MAX_JSON_DEPTH) return `${path}: nested more than ${MAX_JSON_DEPTH} levels deep`;
+  if (ancestors.size > deepest) return `${path}: nested more than ${MAX_JSON_DEPTH} levels deep`;
   ancestors.set(v, path);
   try {
-    for (const [k, x] of Object.entries(v)) {
-      if (LONE_SURROGATE.test(k)) return `${path}: member name with a lone surrogate (RFC 8785)`;
-      const p = occurrenceProblem(x, Array.isArray(v) ? `${path}[${k}]` : `${path}.${k}`, ancestors);
-      if (p) return p;
+    for (const [name, member] of Object.entries(v)) {
+      if (LONE_SURROGATE.test(name)) return `${path}: member name with a lone surrogate`;
+      const problem = dataProblem(member, Array.isArray(v) ? `${path}[${name}]` : `${path}.${name}`, deepest, ancestors);
+      if (problem !== null) return problem;
     }
     return null;
   } finally {
@@ -186,22 +131,34 @@ export function unread(v: Held): UnreadValue {
 }
 
 /** The value as results show it. A number that 64 bits do not hold exactly is shown as its text, never rounded. */
-export function shown(v: Held): JsonValue {
+export function shown(v: Held): Held {
   if (isNumber(v)) return in64Bits(v[NUMBER_MARK]) ?? v[NUMBER_MARK];
   if (Array.isArray(v)) return v.map(shown);
   // What is not plain data was given in this process, and is shown as it was given.
   const plainData = isObject(v) && [Object.prototype, null].includes(Object.getPrototypeOf(v));
-  return plainData ? Object.fromEntries(Object.entries(v as Payload).map(([k, x]) => [k, shown(x)])) : (v as JsonValue);
+  return plainData ? Object.fromEntries(Object.entries(v as Payload).map(([k, x]) => [k, shown(x)])) : (v as Held);
 }
 
 /** The identity of a value, for comparing two of them: `idHash` of its form in `unread` (card P4.6). */
 export const valueKey = (v: Held): string => idHash(unread(v));
 
+const ESCAPES: { readonly [character: string]: string } = { '"': '\\"', '\\': '\\\\', '\b': '\\b', '\f': '\\f', '\n': '\\n', '\r': '\\r', '\t': '\\t' };
+const textForm = (text: string): string => `"${text.replace(/["\\\u0000-\u001f]/g, (c) => ESCAPES[c] ?? `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`)}"`;
+
 /**
- * The text S1 retains of a payload: its RFC 8785 form, with each number bare and exact. Results whose own fields are
- * equal are ordered by it too, so that their order did not change with card P4.6. It is no identity: that is `valueKey`.
+ * The text S1 retains of a payload: members in the order of their names by UTF-16 code unit, no spaces, and each number
+ * bare and exact (the form of RFC 8785, but for the numbers). Results whose own fields are equal are ordered by it
+ * too, so that their order did not change with card P4.6. It is no identity: that is `valueKey`.
  */
-export const payloadText = (payload: Held): string => canonicalJson(notInJson(payload) ? null : (payload as JsonValue)).replace(/\{"\\ud800":"([^"]*)"\}/g, '$1');
+export function payloadText(payload: Held): string {
+  if (isNumber(payload)) return payload[NUMBER_MARK];
+  if (typeof payload === 'string') return textForm(payload);
+  if (notInJson(payload)) return 'null';
+  if (Array.isArray(payload)) return `[${Array.from(payload, payloadText).join(',')}]`;
+  if (!isObject(payload)) return String(payload);
+  const names = Object.keys(payload).filter((name) => !notInJson(payload[name])).sort();
+  return `{${names.map((name) => `${textForm(name)}:${payloadText(payload[name]!)}`).join(',')}}`;
+}
 /** A number's normal form (R-REC-2), from any way of writing it. */
 const numberText = (written: string): string => (malformed({ number: written }) as Extract<Field<never>, { state: 'malformed' }>).text;
 /** The payload of such a text, with every number in its normal form. `JSON.parse` alone would round its numbers. */
@@ -229,7 +186,8 @@ export interface PayloadIdentity {
  */
 export function payloadIdentity(occurrence: Payload, kind: 'revision' | 'retraction', path: string = kind, observed?: Held, own: readonly string[] = []): PayloadIdentity {
   // Before anything is read, selected or retained: the whole occurrence, not only digest fields.
-  const problem = occurrenceProblem(occurrence, path);
+  // An occurrence is itself level 1.
+  const problem = dataProblem(occurrence, path, MAX_JSON_DEPTH - 1);
   if (problem) throw new UnrepresentableError(problem);
   const decl = kind === 'revision' ? REVISION_FIELDS : RETRACTION_FIELDS;
   const undeclared: UndeclaredField[] = [];
@@ -309,7 +267,7 @@ function in64Bits(text: string): number | null {
   return read.state === 'exact' && back !== null && back.state === 'exact' && compareNumbers(back.number, read.number) === 0 ? held : null;
 }
 
-/** The text of a structure, as the builder wrote it, back into a JSON value. */
+/** The text of a structure, as the builder wrote it, back into plain data. */
 function structure(text: string, where: string): Held {
   const json = (value: UnreadValue): Held => {
     if (value === null || typeof value === 'boolean' || typeof value === 'string') return value;
@@ -457,20 +415,12 @@ export function oldRetraction(given: Retraction): Payload {
   return withUnrecognized({ id, key: { source: key.source, ...members({ localId: key.localId }, `${where}.key`) }, ...members(fields, where) }, unrecognized, where);
 }
 
-/**
- * A value kept as it was received, because no typed form holds it: provenance, or a member that could not be read.
- * TEMPORARY (P5.9): results show it as received until the result types are rebuilt, when `JsonValue` goes.
- */
-export type Received = JsonValue;
-/** A snapshot statement in the old JSON form, as results show it. Its digest is made of `oldStatement`, whose numbers are exact. */
-export type ReceivedStatement = JsonObject;
-
 type Statement = { readonly id: string; readonly appliesTo: Field<string>; readonly unrecognized: readonly Unrecognized[] };
 
 /**
- * The old JSON form of a typed statement (card P3.13), which its digest is made of. Its numbers are exact (card P4.6). Today's
+ * The old form of a typed statement (card P3.13), which its digest is made of. Its numbers are exact (card P4.6). Today's
  * `appliesTo` is an object that holds the snapshot's ID. Absent becomes a missing member; malformed becomes the
- * JSON value of its kind, read back from its text.
+ * plain value of its kind, read back from its text.
  */
 export function oldStatement(given: Statement): Payload {
   const { id, appliesTo, unrecognized, ...fields } = given;
@@ -484,12 +434,12 @@ export function oldStatement(given: Statement): Payload {
 export const TYPED_CONTENT_SCHEME = 'ppl-typed-content/0';
 
 /** A stated stored-at time as it goes into snapshot content. A malformed one is wrapped, as `observed` is. */
-const storedInput = (storedAt: Field<string>, where: string): JsonValue | undefined =>
-  storedAt.state === 'absent' ? undefined : storedAt.state === 'malformed' ? { malformed: plain(storedAt, `${where}.storedAt`) as JsonValue } : storedAt.value;
+const storedInput = (storedAt: Field<string>, where: string): Held | undefined =>
+  storedAt.state === 'absent' ? undefined : storedAt.state === 'malformed' ? { malformed: plain(storedAt, `${where}.storedAt`) as Held } : storedAt.value;
 
 /** `old` itself when no date is stated; otherwise `old` beside each stated date, under the date's own name. */
-function dated(old: JsonObject, dates: { readonly [name: string]: JsonValue | undefined }): JsonObject {
-  const stated = Object.entries(dates).filter(([, value]) => value !== undefined) as [string, JsonValue][];
+function dated(old: Payload, dates: { readonly [name: string]: Held | undefined }): Payload {
+  const stated = Object.entries(dates).filter(([, value]) => value !== undefined) as [string, Held][];
   return stated.length === 0 ? old : { scheme: TYPED_CONTENT_SCHEME, content: old, ...Object.fromEntries(stated) };
 }
 
@@ -508,7 +458,7 @@ function dated(old: JsonObject, dates: { readonly [name: string]: JsonValue | un
  *
  * Only a typed value is snapshot content (card P5.8b). Anything else is an error of the caller.
  */
-export function snapshotContent(given: unknown): JsonValue {
+export function snapshotContent(given: unknown): Held {
   const kind = builtKind(given);
   if (kind === 'EvidenceRecord') {
     const record = given as EvidenceRecord;
@@ -520,12 +470,12 @@ export function snapshotContent(given: unknown): JsonValue {
     const retraction = given as Retraction;
     return dated(oldRetraction(retraction), { storedAt: storedInput(retraction.storedAt, `The retraction ${retraction.key.source}:${retraction.id}`) });
   }
-  if (kind === 'CoverageStatement' || kind === 'AcquisitionFailure' || kind === 'RejectedItem') return oldStatement(given as Parameters<typeof oldStatement>[0]) as JsonValue;
+  if (kind === 'CoverageStatement' || kind === 'AcquisitionFailure' || kind === 'RejectedItem') return oldStatement(given as Parameters<typeof oldStatement>[0]) as Held;
   throw new Error('snapshot content must be made by the builder in src/record/build.ts');
 }
 
 /** The old form of a value of snapshot content, without its dates: what the assessment checks read of a record. */
-export function contentRecord(content: JsonValue): JsonValue {
+export function contentRecord(content: Held): Held {
   return isObject(content) && content['scheme'] === TYPED_CONTENT_SCHEME && isObject(content['content']) ? content['content'] : content;
 }
 

@@ -7,15 +7,13 @@
 import {
   DEMO_AUTHORITY_RULE,
   QueryEvidenceConfigurationError,
-  SAME_ENCOUNTER_RULE,
-  SAME_EPISODE_RULE,
   experimentalCauseAttribution,
   experimentalCheckAdmissibility,
   compileTextPreview,
   experimentalQueryEvidence,
   experimentalSelect,
   type EvaluationSnapshot,
-  type JsonValue,
+  type Held,
   type QueryEvidenceResult,
 } from '../index';
 import { AMEND, COMPLETE, INADMISSIBLE, NONINF, OTHER_CS, OUT, PIN, PKG, REFUTING, SUPPORTING, T, UNCLASSIFIED, fail, history, retract, rev, sel, show, snap, sup, type J, pkg, query, source } from './support/s6-records';
@@ -37,7 +35,7 @@ const canRefute = (id: string) => rev(id, { assertion: 'Denied', encounter: unde
 /** Encounter absent; {Supporting, excluded}. */
 const canSupport = (id: string) => rev(id, { encounter: undefined });
 const s1Variants = (records: J[]) =>
-  resolveTyped({ envelope: { recordType: T, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: records as JsonValue[], retractions: [] }).keys[0]!.revisions[0]!.variants;
+  resolveTyped({ envelope: { recordType: T, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: records as Held[], retractions: [] }).keys[0]!.revisions[0]!.variants;
 
 describe('final Evidence<Boolean>: Known results (§4.2 rules 2–3)', () => {
   it('1. Known(true) with one and with several distinct supporting revisions, each with its provenance', () => {

@@ -7,7 +7,7 @@ import {
   compileText,
   type CompiledPackage,
   type EvaluationSnapshot,
-  type JsonValue,
+  type Held,
   type NodeRef,
   type SelectionResult,
 } from '../../index';
@@ -90,7 +90,7 @@ export const fail = (id: string, over: J = {}): J => ({ id, attempt: `a-${id}`, 
 export const snap = (coverage: J[] = [COMPLETE], failures: J[] = [], id = 'snap-1'): EvaluationSnapshot => ({ id, coverage, failures, rejectedItems: [] }) as unknown as EvaluationSnapshot;
 export const CTX = { subject: 'P1', contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' } } as const;
 export const sel = (revisions: J[], retractions: J[] = [], snapshot: EvaluationSnapshot | 'none' = snap(), pkg = PKG): SelectionResult =>
-  selectForQueryTyped({ package: pkg, query: 'q', revisions: revisions as JsonValue[], retractions: retractions as JsonValue[], ...CTX, ...(snapshot === 'none' ? {} : { snapshot }) });
+  selectForQueryTyped({ package: pkg, query: 'q', revisions: revisions as Held[], retractions: retractions as Held[], ...CTX, ...(snapshot === 'none' ? {} : { snapshot }) });
 
 export const show = (n: NodeRef) => `${n.revision.source}/${n.revision.localId}@${n.revision.revision}${n.digest ? '#' + n.digest : ''}`;
 

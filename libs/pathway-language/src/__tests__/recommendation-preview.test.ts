@@ -16,7 +16,7 @@ import {
   RawExecutionConfigurationError,
   RawPreviewConfigurationError,
   type CompiledPackage,
-  type JsonValue,
+  type Held,
   type NodeRef,
   type PreviewPackage,
   type SuppliedEvidence,
@@ -353,7 +353,7 @@ const multi = (o: { a?: Rule; b?: Rule; recs?: string[] } = {}): string =>
     undecided: [undecided('H-QC', 'Evidence', "explains 'R5 test'")],
     statements: [evidence('qa', o.a ?? contract()), evidence('qb', o.b ?? contract()), 'evidence "qc": undecided "H-QC"', 'define "pa": "qa".value', 'define "pb": "qb".value', 'define "pc": "qc".value', ...(o.recs ?? [])],
   });
-const runMulti = (src: string, revisions: J[]) => previewTyped(preview(src), { ...CTX, revisions: revisions as JsonValue[], retractions: [], snapshot: snap() });
+const runMulti = (src: string, revisions: J[]) => previewTyped(preview(src), { ...CTX, revisions: revisions as Held[], retractions: [], snapshot: snap() });
 const node = (localId: string, revision = '1', source = 's1'): NodeRef => ({ revision: { source, localId, revision } });
 
 describe('raw multi-query preview: each Recommendation reads its own query evidence', () => {

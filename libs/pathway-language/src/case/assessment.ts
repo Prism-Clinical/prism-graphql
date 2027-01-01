@@ -13,7 +13,7 @@
  */
 import { quote } from '../quote';
 import { malformed } from '../record/build';
-import type { JsonValue } from '../s1/types';
+import type { Held } from '../s1/payload';
 import type { PplCode } from '../text/diagnostic';
 import type { Span } from '../text/span';
 import type { CaseData, CaseFieldNode, CaseValueNode } from './tree';
@@ -27,7 +27,7 @@ type Report = (code: PplCode, span: Span, message: string) => void;
 
 const NOT_DATA = "An assessment statement holds text, Tuples and lists, and malformed null, malformed boolean '…' or malformed number '…' where the data really holds one.";
 
-function value(node: CaseValueNode, report: Report): { readonly data: JsonValue } | null {
+function value(node: CaseValueNode, report: Report): { readonly data: Held } | null {
   const refuse = (message: string): null => {
     report('TYPE_MISMATCH', node.span, message);
     return null;
@@ -73,7 +73,7 @@ export function caseData(fields: readonly CaseFieldNode[], report: Report): Case
 }
 
 /** Plain data as a value of an assessment statement. Throws on data the statements cannot state. */
-export function writeData(data: JsonValue): string {
+export function writeData(data: Held): string {
   if (typeof data === 'string') return writeText(data);
   if (data === null) return 'malformed null';
   if (typeof data === 'boolean') return `malformed boolean '${data}'`;
@@ -84,7 +84,7 @@ export function writeData(data: JsonValue): string {
   if (Array.isArray(data)) return data.length === 0 ? '{ }' : `{ ${data.map(writeData).join(', ')} }`;
   const members = Object.entries(data as CaseData).map(([name, member]) => {
     if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) throw new Error(`${quote(name)} is not a field name a case file can state: a field name is one word.`);
-    return `${name}: ${writeData(member as JsonValue)}`;
+    return `${name}: ${writeData(member as Held)}`;
   });
   return members.length === 0 ? 'Tuple { }' : `Tuple { ${members.join(', ')} }`;
 }

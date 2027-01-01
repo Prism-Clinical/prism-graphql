@@ -16,7 +16,7 @@ import type { CompiledDeclaration, CompiledPackage, CompiledProgram, EncounterRu
 import { capture } from './execute/raw';
 import { idHash, type IdValue } from './identity/encode';
 import { quote } from './quote';
-import { jsonValueProblem } from './s1/payload';
+import { dataProblem } from './s1/payload';
 import type { Code } from './s2/types';
 import { checkContext as checkEncounter } from './s3/encounter';
 import { checkContext as checkEpisode } from './s3/episode';
@@ -187,7 +187,7 @@ export function needIdentity(input: NeedIdentityInput): NeedIdentityResult {
   // 4.
   const subject = fields.get('subject');
   if (typeof subject !== 'string') return fail('subject must be a string');
-  const subjectProblem = jsonValueProblem(subject, 'subject');
+  const subjectProblem = dataProblem(subject, 'subject');
   if (subjectProblem) fail(subjectProblem);
 
   // 5. Captured once (accessors, functions and non-plain objects rejected); the caller's objects are never frozen or reread.
@@ -197,13 +197,13 @@ export function needIdentity(input: NeedIdentityInput): NeedIdentityResult {
   // 6. Identity-relevant compiled strings. A lone surrogate has no identity (R-ID-3). `idHash` would refuse one too;
   // they are checked here first, to name the path.
   const queryId = { package: program.packageId, id: decl.id };
-  const queryProblem = jsonValueProblem(queryId, 'query');
+  const queryProblem = dataProblem(queryId, 'query');
   if (queryProblem) fail(`${queryProblem}; the parts of a Need key must be valid Unicode`);
   const holes = contractHoles(decl.contract);
   if (holes.length > 0) return detach({ noContractIdentity: { holes } });
   const contract = decl as EvidenceQueryDeclaration;
   const projection = contractDigestProjection(program, contract);
-  const projectionProblem = jsonValueProblem(projection, 'projection');
+  const projectionProblem = dataProblem(projection, 'projection');
   if (projectionProblem) fail(`${projectionProblem}; an evidence rule must be valid Unicode to have a digest`);
 
   // Only bindings the key contains can be unresolved (D-R7-3(ii)); the context encounter was still
@@ -232,7 +232,7 @@ function binding<B extends object>(v: unknown, name: string, check: (b: B) => vo
     return fail(`${name}: ${(e as Error).message}`);
   }
   if ('known' in b) {
-    const problem = jsonValueProblem((b as { known: unknown }).known, `${name}.known`);
+    const problem = dataProblem((b as { known: unknown }).known, `${name}.known`);
     if (problem) fail(problem);
   }
   return b as B;

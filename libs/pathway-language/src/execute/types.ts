@@ -6,6 +6,7 @@
  * computed: this is not end-to-end pathway evaluation and evaluates no patient records.
  */
 
+import type { Inspectable } from '../compile/types';
 import type { ComponentDecision, RecommendationDisposition, RecommendationReduction } from '../recommendation';
 
 /** Stage A §4.1 causes, in their canonical order. */
@@ -141,6 +142,6 @@ export type PreviewExecutionResult =
       readonly mode: 'preview';
       readonly publication: 'Blocked';
       readonly markers: readonly { readonly output: string; readonly holes: readonly string[] }[];
-      readonly inspectable: { readonly [output: string]: unknown };
+      readonly inspectable: Inspectable;
     })
   | { readonly outcome: 'ExecutionInputError'; readonly errors: readonly ExecutionInputError[] };

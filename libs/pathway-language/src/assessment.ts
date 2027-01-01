@@ -22,8 +22,7 @@ import { queryNeed } from './need';
 import { quote } from './quote';
 import { checkContext } from './s3/encounter';
 import type { EncounterBinding } from './s3/types';
-import { jsonValueProblem, MAX_JSON_DEPTH, snapshotContent, unread, valueKey, type Held } from './s1/payload';
-import type { JsonValue } from './s1/types';
+import { dataProblem, MAX_JSON_DEPTH, snapshotContent, unread, valueKey, type Held } from './s1/payload';
 
 /**
  * A harness defect (B2a §3 "Configuration error"): thrown, never an outcome. Step 12 is the one
@@ -155,7 +154,7 @@ const ASSERTIONS: Readonly<Record<string, 'Affirmed' | 'Denied'>> = { 'Assertion
 const HEX64 = /^[0-9a-f]{64}$/;
 
 export type Bad = (path: string, problem: MalformedProblem) => never;
-export type Obj = { readonly [k: string]: JsonValue };
+export type Obj = { readonly [k: string]: Held };
 export const byCodeUnits = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 const own = (o: object, k: string) => Object.prototype.hasOwnProperty.call(o, k);
 /** RFC 6901 member pointer. */
@@ -166,26 +165,26 @@ export const same = (a: unknown, b: unknown) => a === b || (a !== undefined && b
 // ---------- structure (shared by the untrusted envelope and the trusted harness records)
 
 /** Exactly `names` as members, first missing (in listed order), then first unexpected (code-unit order). */
-export function members(v: JsonValue | undefined, path: string, names: readonly string[], bad: Bad): Obj {
+export function members(v: Held | undefined, path: string, names: readonly string[], bad: Bad): Obj {
   if (v === null || typeof v !== 'object' || Array.isArray(v)) return bad(path, 'NotObject');
   for (const n of names) if (!own(v, n)) bad(at(path, n), 'MissingMember');
   const extra = Object.keys(v).filter((k) => !names.includes(k)).sort(byCodeUnits);
   if (extra.length > 0) bad(at(path, extra[0]!), 'UnexpectedMember');
   return v as Obj;
 }
-const str = (v: JsonValue, path: string, bad: Bad): string => (typeof v === 'string' ? v : bad(path, 'NotString'));
-export const nonEmpty = (v: JsonValue, path: string, bad: Bad): string => (typeof v === 'string' && v.length > 0 ? v : bad(path, 'NotNonEmptyString'));
-function digest(v: JsonValue, path: string, bad: Bad): void {
+const str = (v: Held, path: string, bad: Bad): string => (typeof v === 'string' ? v : bad(path, 'NotString'));
+export const nonEmpty = (v: Held, path: string, bad: Bad): string => (typeof v === 'string' && v.length > 0 ? v : bad(path, 'NotNonEmptyString'));
+function digest(v: Held, path: string, bad: Bad): void {
   const d = members(v, path, ['scheme', 'sha256'], bad);
   str(d.scheme!, at(path, 'scheme'), bad);
   if (typeof d.sha256 !== 'string' || !HEX64.test(d.sha256)) bad(at(path, 'sha256'), 'NotDigest');
 }
-export function list(v: JsonValue | undefined, path: string, bad: Bad): readonly JsonValue[] {
+export function list(v: Held | undefined, path: string, bad: Bad): readonly Held[] {
   return Array.isArray(v) ? v : bad(path, 'NotObject');
 }
 
 /** True iff `needKey` is an object with its own `encounter` member: the five-member (same-encounter) shape. */
-const hasEncounter = (needKey: JsonValue | undefined) => needKey !== null && typeof needKey === 'object' && !Array.isArray(needKey) && own(needKey, 'encounter');
+const hasEncounter = (needKey: Held | undefined) => needKey !== null && typeof needKey === 'object' && !Array.isArray(needKey) && own(needKey, 'encounter');
 
 /** B2a §3 structure rules for `binding` (and the same members of a request record). Either key shape (R7 §3.5). */
 function checkBinding(b: Obj, path: string, bad: Bad): void {
@@ -219,16 +218,16 @@ const malformed: Bad = (path, problem) => {
  * value whose inspection throws. `bad` decides what a violation is: `malformed` for the submission,
  * a configuration error for trusted state and snapshot content (B2b-P7: nothing is silently dropped).
  */
-function copyJson(v: unknown, path: string, ancestors: Set<object>, bad: Bad = malformed): JsonValue {
+function copyJson(v: unknown, path: string, ancestors: Set<object>, bad: Bad = malformed): Held {
   if (v === null || typeof v === 'boolean') return v;
-  if (typeof v === 'string') return jsonValueProblem(v, path) ? bad(path, 'NotPlainData') : v;
+  if (typeof v === 'string') return dataProblem(v, path) ? bad(path, 'NotPlainData') : v;
   if (typeof v === 'number') return Number.isFinite(v) ? v : bad(path, 'NotPlainData');
   if (typeof v !== 'object') return bad(path, 'NotPlainData');
   // A value made by the record builder would be copied as plain data and then misread as a JSON record, so it is
   // refused where it stands. Typed records, retractions and statements are taken only as the items of snapshot
   // content, by `strictContent` (card P3.15).
   if (builtKind(v) !== null) return bad(path, 'NotPlainData');
-  // Same depth rule as jsonValueProblem: a container with more than MAX_JSON_DEPTH ancestors.
+  // The depth rule: a container with more than MAX_JSON_DEPTH ancestors.
   if (ancestors.has(v) || ancestors.size > MAX_JSON_DEPTH) return bad(path, 'NotPlainData');
   let isArray: boolean, keys: (string | symbol)[], proto: unknown;
   try {
@@ -240,7 +239,7 @@ function copyJson(v: unknown, path: string, ancestors: Set<object>, bad: Bad = m
   }
   if (isArray ? proto !== Array.prototype : proto !== Object.prototype && proto !== null) return bad(path, 'NotPlainData');
   ancestors.add(v);
-  const out: { [k: string]: JsonValue } | JsonValue[] = isArray ? [] : {};
+  const out: { [k: string]: Held } | Held[] = isArray ? [] : {};
   let elements = 0;
   let length: unknown = 0;
   for (const k of keys) {
@@ -259,12 +258,12 @@ function copyJson(v: unknown, path: string, ancestors: Set<object>, bad: Bad = m
     if (isArray) {
       if (!/^(0|[1-9]\d*)$/.test(k)) return bad(at(path, k), 'NotPlainData');
       elements += 1;
-    } else if (jsonValueProblem(k, path)) return bad(path, 'NotPlainData');
+    } else if (dataProblem(k, path)) return bad(path, 'NotPlainData');
     // defineProperty: a member named `__proto__` stays an ordinary member.
     Object.defineProperty(out, k, { value: copyJson(d.value, at(path, k), ancestors, bad), enumerable: true, writable: true, configurable: true });
   }
   // Sparse (including trailing holes): every index below `length` must be an own element.
-  if (isArray && (elements !== length || (out as JsonValue[]).length !== length)) return bad(path, 'NotPlainData');
+  if (isArray && (elements !== length || (out as Held[]).length !== length)) return bad(path, 'NotPlainData');
   ancestors.delete(v);
   return out;
 }
@@ -273,10 +272,10 @@ interface Envelope {
   readonly requestId: string;
   readonly responseId: string;
   readonly binding: Obj;
-  readonly answer: JsonValue;
+  readonly answer: Held;
 }
 
-/** Step 2: B2a §3 structure rules. Order: JSON-ness, members, `envelope`, IDs, `binding`. `answer` may be any JSON value. */
+/** Step 2: B2a §3 structure rules. Order: JSON-ness, members, `envelope`, IDs, `binding`. `answer` may be any plain data. */
 function parseEnvelope(submission: unknown): Envelope {
   const e = members(copyJson(submission, '', new Set()), '', ENVELOPE_MEMBERS, malformed);
   if (e.envelope !== RESPONSE_ENVELOPE) malformed('/envelope', 'WrongEnvelope');
@@ -294,14 +293,14 @@ const hashOf = (scheme: string, values: Obj): string => idHash({ scheme, ...(Obj
 
 /** A structured digest of `projection` (whose `scheme` member is its domain separator; card P4.5). Shared with B6. */
 export function structuredDigest(projection: { readonly scheme: string } & Obj, what: string, fail: (m: string) => never): StructuredDigest {
-  const problem = jsonValueProblem(projection, what) ?? negativeZero(projection, what);
+  const problem = dataProblem(projection, what) ?? negativeZero(projection, what);
   if (problem) fail(`${problem}; the ${what} must be plain JSON that can be hashed without rewriting`);
   const { scheme, ...values } = projection;
   return { scheme, sha256: hashOf(scheme, values) };
 }
 
 /** -0 is written as 0, so it would share a fingerprint with 0 (B2b-P7 fingerprint input validity). */
-function negativeZero(v: JsonValue, path: string): string | null {
+function negativeZero(v: Held, path: string): string | null {
   if (Object.is(v, -0)) return `${path}: -0`;
   if (v === null || typeof v !== 'object') return null;
   for (const [k, x] of Object.entries(v)) {
@@ -313,7 +312,7 @@ function negativeZero(v: JsonValue, path: string): string | null {
 
 /** INTERNAL: B2a-P1 descriptor digest. Projection: scheme, prompt, answerType, answers; never the location or owning query. */
 export function descriptorDigest(d: AssessmentDescriptor, fail: (m: string) => never): StructuredDigest {
-  return structuredDigest({ scheme: DESCRIPTOR_DIGEST_SCHEME, prompt: d.prompt, answerType: d.answerType, answers: d.answers as unknown as JsonValue }, 'descriptor digest projection', fail);
+  return structuredDigest({ scheme: DESCRIPTOR_DIGEST_SCHEME, prompt: d.prompt, answerType: d.answerType, answers: d.answers as unknown as Held }, 'descriptor digest projection', fail);
 }
 
 /** B2a-P5: bare SHA-256 hex of the semantic payload, under the scheme of its envelope (card P4.5). */
@@ -349,7 +348,7 @@ export function boundAcceptance(value: unknown, pkg: object, query: string): Acc
  * `capture`, nothing is dropped: a symbol key, an extra array member, an accessor or any other
  * non-JSON part is a configuration error at its pointer (B2b-P7 fingerprint input validity).
  */
-export function strict(v: unknown, name: string, fail: (m: string) => never): JsonValue {
+export function strict(v: unknown, name: string, fail: (m: string) => never): Held {
   return copyJson(v, '', new Set(), (path, problem) => fail(`${name}${path}: ${problem}; ${name} must be plain JSON, with nothing dropped or rewritten`));
 }
 
@@ -453,13 +452,13 @@ export interface Registry {
 export const pairKey = (requestId: string, responseId: string) => valueKey([requestId, responseId]);
 const acceptanceForm = (e: SnapshotRegistryEntry) =>
   valueKey({
-    contentDigest: e.contentDigest as unknown as JsonValue,
+    contentDigest: e.contentDigest as unknown as Held,
     parent: e.parent,
-    accepted: [...e.accepted].sort((a, b) => byCodeUnits(a.requestId, b.requestId) || byCodeUnits(a.responseId, b.responseId)) as unknown as JsonValue,
+    accepted: [...e.accepted].sort((a, b) => byCodeUnits(a.requestId, b.requestId) || byCodeUnits(a.responseId, b.responseId)) as unknown as Held,
   });
 
 /** B2b-P7 consistency rules (and B2a's ledger rules, which they subsume). Order-independent. */
-export function checkRegistry(raw: JsonValue, requests: ReadonlyMap<string, AssessmentRequest>, fail: (m: string) => never): Registry {
+export function checkRegistry(raw: Held, requests: ReadonlyMap<string, AssessmentRequest>, fail: (m: string) => never): Registry {
   const bad: Bad = (path, problem) => fail(`registry${path}: ${problem}`);
   const entries = new Map<string, SnapshotRegistryEntry>();
   list(raw, '', bad).forEach((v, i) => {
@@ -523,7 +522,7 @@ export function checkRegistry(raw: JsonValue, requests: ReadonlyMap<string, Asse
 }
 
 /** INTERNAL, shared with B6: the trusted request set (B2a-P1 structure, unique IDs), from a strict copy. */
-export function parseRequests(raw: JsonValue, fail: (m: string) => never): Map<string, AssessmentRequest> {
+export function parseRequests(raw: Held, fail: (m: string) => never): Map<string, AssessmentRequest> {
   const requests = new Map<string, AssessmentRequest>();
   const reqBad: Bad = (path, problem) => fail(`requests${path}: ${problem}`);
   list(raw, '', reqBad).forEach((v, i) => {
@@ -647,7 +646,7 @@ export function validateAssessmentResponse(input: AssessmentValidationInput): As
 
   // 9. Contract (B2a-P4, PA-014c).
   const projection = contractDigestProjection(pkg, query);
-  const projectionProblem = jsonValueProblem(projection, 'projection');
+  const projectionProblem = dataProblem(projection, 'projection');
   if (projectionProblem) fail(`${projectionProblem}; an evidence rule must be valid Unicode to have a digest`);
   const current: ContractDigest = contractDigest(projection);
   if (!same(current, request.needKey.contractDigest)) return out({ outcome: 'rejected', reason: 'StaleContract' });

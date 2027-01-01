@@ -7,15 +7,13 @@
 import {
   DEMO_AUTHORITY_RULE,
   MaterialityConfigurationError,
-  SAME_ENCOUNTER_RULE,
-  SAME_EPISODE_RULE,
   experimentalBaseResult,
   experimentalCheckAdmissibility,
   compileTextPreview,
   experimentalMateriality,
   experimentalSelect,
   type EvaluationSnapshot,
-  type JsonValue,
+  type Held,
   type MaterialityResult,
 } from '../index';
 import { AMEND, COMPLETE, NONINF, OTHER_CS, OUT, PIN, PKG, REFUTING, SUPPORTING, T, UNCLASSIFIED, fail, history, rev, sel, snap, sup, type J, pkg, query, source } from './support/s6-records';

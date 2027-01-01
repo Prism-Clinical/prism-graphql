@@ -22,7 +22,7 @@ import {
   experimentalResolveRevisionHistory,
   experimentalSelectForQuery,
   type EvaluationSnapshot,
-  type JsonValue,
+  type Held,
   type NodeRef,
   type PreviewPackage,
   type RawPreviewCompleteResult,
@@ -81,7 +81,7 @@ const PKG = preview(source());
 const EST_HOLE = preview(source([rule('q', { established: 'undecided "H-E"' }), ...NODES.slice(1)]));
 const WHOLE = preview(source(['evidence "q": undecided "H-C"', ...NODES.slice(1)]));
 
-const input = (revisions: J[], snapshot: EvaluationSnapshot = snap(), retractions: J[] = []) => ({ ...CTX, revisions: revisions as JsonValue[], retractions: retractions as JsonValue[], snapshot });
+const input = (revisions: J[], snapshot: EvaluationSnapshot = snap(), retractions: J[] = []) => ({ ...CTX, revisions: revisions as Held[], retractions: retractions as Held[], snapshot });
 const complete = (r: RawPreviewSingleQueryResult): RawPreviewCompleteResult => {
   if (r.queryAuthoring !== 'Complete') throw new Error(`expected the complete-query branch, got ${r.queryAuthoring}`);
   return r;
@@ -188,7 +188,7 @@ describe('raw-input preview, complete query: patient evidence beside unrelated a
 
   it('12. structured identities, variant digests, provenance and attribution refs survive the integration', () => {
     const variants = [rev('r11'), rev('r11', { assertion: 'Denied', provenance: { acquisition: 'a1', sourceRecordRef: 's1:r11' } })];
-    const digests = resolveTyped({ envelope: { recordType: T, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: variants as JsonValue[], retractions: [] })
+    const digests = resolveTyped({ envelope: { recordType: T, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: variants as Held[], retractions: [] })
       .keys[0]!.revisions[0]!.variants.map((v) => v.digest).sort();
     expect(digests).toHaveLength(2);
     const r = run(variants);

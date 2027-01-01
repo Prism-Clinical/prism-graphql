@@ -18,7 +18,7 @@ import {
   experimentalEvaluatePreviewQuery,
   experimentalQueryEvidence,
   type EvaluationSnapshot,
-  type JsonValue,
+  type Held,
   type NodeRef,
   type PreviewPackage,
   type RawPreviewMultiQueryResult,
@@ -75,7 +75,7 @@ function preview(p: string): PreviewPackage {
   if (r.outcome !== 'PreviewPackage') throw new Error(JSON.stringify(r.diagnostics));
   return r.package;
 }
-const input = (revisions: J[], snapshot: EvaluationSnapshot = snap(), retractions: J[] = []) => ({ ...CTX, revisions: revisions as JsonValue[], retractions: retractions as JsonValue[], snapshot });
+const input = (revisions: J[], snapshot: EvaluationSnapshot = snap(), retractions: J[] = []) => ({ ...CTX, revisions: revisions as Held[], retractions: retractions as Held[], snapshot });
 const multi = (r: RawPreviewResult): RawPreviewMultiQueryResult => {
   if (r.scope !== 'multi-query-program-preview-from-raw-records') throw new Error(`expected the multi-query preview shape, got ${r.scope}`);
   return r;

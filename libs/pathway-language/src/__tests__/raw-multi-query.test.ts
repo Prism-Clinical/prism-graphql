@@ -22,7 +22,7 @@ import {
   experimentalResolveRevisionHistory as resolve,
   type CompiledPackage,
   type EvaluationSnapshot,
-  type JsonValue,
+  type Held,
   type NodeRef,
   type RawExecutionResult,
   type RawMultiQueryExecutionResult,
@@ -53,7 +53,7 @@ const WITH_URGENCY_HOLE = () => source(undefined, undefined, undefined, false, [
 const S1_ONLY = contract({ sources: ['s1'] });
 const S2_ONLY = contract({ sources: ['s2'] });
 
-const input = (revisions: J[], snapshot: EvaluationSnapshot = snap(), retractions: J[] = []) => ({ ...CTX, revisions: revisions as JsonValue[], retractions: retractions as JsonValue[], snapshot });
+const input = (revisions: J[], snapshot: EvaluationSnapshot = snap(), retractions: J[] = []) => ({ ...CTX, revisions: revisions as Held[], retractions: retractions as Held[], snapshot });
 const multi = (r: RawExecutionResult): RawMultiQueryExecutionResult => {
   if (r.scope !== 'multi-query-program-from-raw-records') throw new Error(`expected the multi-query shape, got ${r.scope}`);
   return r;
