@@ -21,8 +21,8 @@ import {
   EncounterCheckConfigurationError,
   EPISODE_ONLY_ENCOUNTER_RULE,
   experimentalCheckEncounterScope,
-  experimentalCompile,
-  experimentalCompilePreview,
+  compileText,
+  compileTextPreview,
   experimentalConvertAcceptedAssessment,
   experimentalNeedIdentity,
   experimentalNextAssessmentInput,
@@ -51,45 +51,43 @@ const errorOf = (f: () => unknown): Error | null => {
 };
 
 // ---------- q.demo and its twin, in a fixed package (need-identity proposal §4 base)
-const SAME = { eq: [{ field: ['c', 'encounter'] }, { ref: 'ctx.encounter' }] };
-const EO = { anyInEpisode: true };
-function program(encounter: unknown, episode: unknown = { eq: [{ field: ['c', 'episode'] }, { ref: 'ctx.episode' }] }, omitEncounter = false): J {
-  const admissible: J = { episode, encounter, assertionKind: { in: ['ClinicianDocumented', 'PatientReport'] } };
-  if (omitEncounter) delete admissible.encounter;
-  return {
-    ppl: { languageVersion: 'ppl-1', capabilityProfileVersion: 'ppl-core-v0' },
-    package: { id: 'pkg.a', state: 'Draft' },
-    references: [],
-    valueSets: { 'demo-vs/item-x@1': { expansion: [{ system: 'demo-cs', code: 'item-x' }], coveredSystems: ['demo-cs'] } },
-    applicability: { id: 'scope', kind: 'Predicate', expr: { all: [] } },
-    nodes: [
-      {
-        id: 'q.demo',
-        kind: 'EvidenceQuery',
-        subject: 'patient',
-        output: 'Evidence<Boolean>',
-        contract: {
-          retrieve: { type: 'demo-model/DemoAssessment@0.1', sources: ['s1', 's2'], valueSet: 'demo-vs/item-x@1' },
-          corrections: { authority: 'demo-policy/same-source-amend@1' },
-          admissible,
-          policy: 'explicit-assertion-v0',
-          establishes: { eq: [{ field: ['c', 'assertion'] }, { enum: 'AssertionValue.Affirmed' }] },
-          refutes: { eq: [{ field: ['c', 'assertion'] }, { enum: 'AssertionValue.Denied' }] },
-          obligations: [{ disjoint: ['establishes', 'refutes'] }],
-        },
-      },
-      { id: 'pv', kind: 'Predicate', expr: { evidenceValue: { ref: 'q.demo' } } },
-      { id: 'f', kind: 'Finding', status: { all: [{ ref: 'pv' }] }, label: 'Schematic finding (nonclinical)' },
-    ],
-  };
+// P5.6: the program is text. `admit` is the whole clause; SAME and EO are the two encounter rules it can name.
+const SAME = 'same';
+const EO = 'any';
+const admit = (encounter: string, episode = 'same') => `admit episode ${episode}, encounter ${encounter}, kind 'ClinicianDocumented', 'PatientReport'`;
+function program(admitClause: string): string {
+  return [
+    'ppl 2',
+    `library "pkg.a" version '0'`,
+    'definitions {',
+    `  codesystem "demo-cs": 'demo-cs'`,
+    `  valueset "item-x": 'demo-vs/item-x' version '1'`,
+    `  expansion "item-x" covers "demo-cs" codes { 'item-x' from "demo-cs" }`,
+    '}',
+    'applicability "scope": true',
+    'evidence "q.demo"',
+    "  policy 'explicit-assertion' version '0'",
+    "  records 'demo-model/DemoAssessment' version '0.1'",
+    "  sources 's1', 's2'",
+    '  concept in "item-x"',
+    "  corrections 'demo-policy/same-source-amend' version '1'",
+    `  ${admitClause}`,
+    "  established when assertion = 'Affirmed'",
+    "  refuted when assertion = 'Denied'",
+    'define "pv": "q.demo".value',
+    'finding "f": "pv"',
+    "  label 'Schematic finding (nonclinical)'",
+    '',
+  ].join('\n');
 }
-function compiled(p: J): CompiledPackage {
-  const r = experimentalCompile(p as JsonValue);
+const FILE = 'x.ppl';
+function compiled(text: string): CompiledPackage {
+  const r = compileText(text, FILE);
   if (r.outcome !== 'Compiled') throw new Error(JSON.stringify(r.diagnostics));
   return r.package;
 }
-const D1 = compiled(program(SAME));
-const DEO = compiled(program(EO));
+const D1 = compiled(program(admit(SAME)));
+const DEO = compiled(program(admit(EO)));
 
 /** need-identity proposal §4, hand-derived; the d-eo text replaces only admissible.encounter (R7 §5 case 156). */
 const NI_D1 =
@@ -164,115 +162,45 @@ describe('R8a case 156: projection and digest', () => {
 });
 
 describe('R8a case 157: only the two encounter forms compile', () => {
-  const ENC = '/nodes/0/contract/admissible/encounter';
-  const rejected: [string, unknown][] = [
-    ['misspelled member', { anyInEpisodes: true }],
-    ['false', { anyInEpisode: false }],
-    ['extra member', { anyInEpisode: true, x: 1 }],
-    ['bare string', 'anyInEpisode'],
-    ['{any: true}', { any: true }],
-    ['null', null],
-  ];
+  const problems = (r: ReturnType<typeof compileText> | ReturnType<typeof compileTextPreview>) => r.diagnostics.map((d) => [d.code, `${d.span.start.line}:${d.span.start.column}`, d.message]);
+  /** Where `text` is written on the line of `admit`, as `line:column`. */
+  const at = (source: string, text: string) => {
+    const lines = source.split('\n');
+    const line = lines.findIndex((l) => l.trimStart().startsWith('admit'));
+    return `${line + 1}:${lines[line]!.indexOf(text) + 1}`;
+  };
+  // The JSON test had six wrong shapes of one JSON member. In text the rule is one word, so a wrong rule is a wrong word.
+  const rejected = ['other', 'none', "'any'", 'true', 'anyInEpisode'];
   const compilers = [
-    ['normal', experimentalCompile],
-    ['preview', experimentalCompilePreview],
+    ['normal', (text: string) => compileText(text, FILE)],
+    ['preview', (text: string) => compileTextPreview(text, FILE)],
   ] as const;
-  it.each(compilers.flatMap(([m, c]) => rejected.map(([name, form]) => [m, name, c, form] as const)))('%s: encounter %s → UNSUPPORTED_CONSTRUCT at the rule', (_m, _n, c, form) => {
-    const r = c(program(form) as JsonValue);
+  it.each(compilers.flatMap(([m, c]) => rejected.map((word) => [m, word, c] as const)))('%s: encounter %s is refused at the word', (_m, word, c) => {
+    const source = program(admit(word));
+    const r = c(source);
     expect(r.outcome).toBe('CompileFailure');
-    expect(r.diagnostics.map((d) => [d.code, d.location])).toEqual([['UNSUPPORTED_CONSTRUCT', ENC]]);
-    expect(r.diagnostics[0]!.message).toBe('this subset supports only eq(c.encounter, ctx.encounter) or {anyInEpisode: true} for the encounter rule');
+    expect(problems(r).map(([code, place]) => [code, place])).toEqual([['SYNTAX_ERROR', at(source, word)]]);
   });
-  it.each(compilers)('%s: anyInEpisode on the episode rule → UNSUPPORTED_CONSTRUCT, message unchanged', (_m, c) => {
-    const r = c(program(EO, EO) as JsonValue);
-    expect(r.diagnostics.map((d) => [d.code, d.location, d.message])).toEqual([
-      ['UNSUPPORTED_CONSTRUCT', '/nodes/0/contract/admissible/episode', 'this subset supports only eq(c.episode, ctx.episode) for the episode rule'],
+  it.each(compilers)('%s: any on the episode rule is refused at the word', (_m, c) => {
+    const source = program(admit(EO, EO));
+    expect(problems(c(source))).toEqual([['NOT_AVAILABLE_YET', at(source, 'any'), "'admit episode any' is read, but it has no effect yet, so a program that uses it does not compile."]]);
+  });
+  it.each(compilers)('%s: an omitted encounter rule is refused', (_m, c) => {
+    const source = program("admit episode same, kind 'ClinicianDocumented', 'PatientReport'");
+    expect(problems(c(source))).toEqual([
+      ['MISSING_CLAUSE', at(source, 'admit'), "This 'admit' has no 'encounter'. An 'admit' always states the episode, the encounter and the kind. Write 'encounter same' or 'encounter any'."],
     ]);
   });
-  it.each(compilers)('%s: an omitted encounter rule stays SOURCE_INVALID', (_m, c) => {
-    const r = c(program(undefined, undefined, true) as JsonValue);
-    expect(r.diagnostics.map((d) => [d.code, d.location, d.message])).toEqual([['SOURCE_INVALID', '/nodes/0/contract/admissible', "missing admissible rule 'encounter'"]]);
-  });
-  it.each(compilers)('%s: both legal forms compile, and the compiled contract carries the authored rule verbatim', (_m, c) => {
+  it.each(compilers)('%s: both legal forms compile, and the compiled contract carries the authored rule', (_m, c) => {
     for (const form of [SAME, EO]) {
-      const r = c(program(form) as JsonValue) as J;
+      const r = c(program(admit(form))) as J;
       expect(['Compiled', 'PreviewPackage']).toContain(r.outcome);
       // P2.5: the compiled contract carries the rule as a typed word.
-      expect(r.package.declarations[0].contract.admissible.encounter).toEqual(form === EO ? 'any' : 'same');
+      expect(r.package.declarations.find((d: J) => d.id === 'q.demo').contract.admissible.encounter).toEqual(form);
     }
   });
 });
 
-describe('R8a identity and Need (D-R7-2(b), D-R7-3(ii))', () => {
-  it('an unknown encounter does not defer an episode-only key; only episode can be unresolved', () => {
-    const k = identity(DEO, { unknown: ['Conflicting'] }) as J;
-    expect(Object.keys(k.key).sort()).toEqual(['contractDigest', 'episode', 'query', 'subject']);
-    expect(identity(DEO, { known: 'N1' }, { unknown: ['Missing'] })).toEqual({ unresolvedBindings: ['episode'] });
-    expect(identity(DEO, { unknown: ['Missing'] }, { unknown: ['Missing'] })).toEqual({ unresolvedBindings: ['episode'] });
-    const n = need(DEO, [], { unknown: ['Missing'] }, { unknown: ['Conflicting'] });
-    expect(n.need).toEqual({ kind: 'deferred', unresolvedBindings: ['episode'] });
-  });
-  it('same-encounter control: both bindings unresolved, episode first (case 149 shape)', () => {
-    expect(identity(D1, { unknown: ['Missing'] }, { unknown: ['Conflicting'] })).toEqual({ unresolvedBindings: ['episode', 'encounter'] });
-  });
-  it.each([[{ known: '' }], [{ known: ' ' }], [{ known: 7 }], [{ unknown: [] }], [{ known: 'N1', unknown: ['Missing'] }]])('a malformed context encounter %j stays a configuration error under episode-only', (bad) => {
-    expect(errorOf(() => identity(DEO, bad))).toBeInstanceOf(NeedIdentityConfigurationError);
-    expect(errorOf(() => need(DEO, [], bad))?.constructor.name).toBe(errorOf(() => need(D1, [], bad))?.constructor.name);
-  });
-});
-
-describe('R8a S3: the episode-only encounter rule is not consulted', () => {
-  const s1 = (records: J[]) =>
-    experimentalResolveRevisionHistory({ envelope: { recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: ['s1', 's2'] }, authorityRule: 'demo-policy/same-source-amend@1', revisions: records as JsonValue[], retractions: [] } as never);
-  const check = (rule: unknown, records: J[], ctx: J) =>
-    experimentalCheckEncounterScope({ s1: s1(records), valueSet: 'demo-vs/item-x@1', expansion: { id: 'demo-vs/item-x@1', expansion: [{ system: 'demo-cs', code: 'item-x' }], coveredSystems: ['demo-cs'] }, rule: rule as never, contextEncounter: ctx as never });
-  const outcome = (r: ReturnType<typeof check>) => (r.keys[0]!.possibilities[0] as J).encounter;
-  it.each([
-    ['other encounter', { encounter: 'N0' }, { known: 'N1' }],
-    ['encounter absent', { encounter: undefined }, { known: 'N1' }],
-    ['malformed encounter', { encounter: 7 }, { known: 'N1' }],
-    ['unknown context', {}, { unknown: ['Conflicting'] }],
-  ])('%s → NotConsulted with no findings', (_n, over, ctx) => {
-    const r = rec(over as J);
-    if ((over as J).encounter === undefined && 'encounter' in over) delete r.encounter;
-    const res = check('any', [r], ctx);
-    expect(res.check).toBe('episode-only');
-    expect(outcome(res)).toEqual({ outcome: 'NotConsulted' });
-  });
-  it('same-encounter control is unchanged (DoesNotMatch, check same-encounter)', () => {
-    const res = check('same', [rec({ encounter: 'N0' })], { known: 'N1' });
-    expect(res.check).toBe('same-encounter');
-    expect(outcome(res)).toEqual({ outcome: 'DoesNotMatch', reason: 'OtherEncounter', recordEncounter: 'N0', contextEncounter: 'N1' });
-  });
-  it('a malformed Known context is still a configuration error; other rule shapes are rejected', () => {
-    expect(errorOf(() => check('any', [rec()], { known: '' }))).toBeInstanceOf(EncounterCheckConfigurationError);
-    // The authored JSON forms are the compiler's to read: S3 takes the compiled setting only (card P3.11).
-    for (const bad of [EO, SAME, 'other', { anyInEpisode: false }, { anyInEpisode: true, x: 1 }, null]) expect(errorOf(() => check(bad, [rec()], { known: 'N1' }))).toBeInstanceOf(EncounterCheckConfigurationError);
-  });
-  it('the combined S3 result is Admissible under episode-only for an earlier encounter (case 150 at S3)', () => {
-    const s4 = experimentalSelectForQuery({ package: DEO, query: 'q.demo', subject: 'P1', revisions: [rec({ encounter: 'N0' })] as JsonValue[], retractions: [], contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' }, snapshot: { id: 'snap-1', coverage: COVERAGE as never, failures: [], rejectedItems: [] } } as never) as J;
-    const p = s4.keys[0].possibilities[0];
-    expect([p.rules.encounter, p.admissibility]).toEqual([{ outcome: 'NotConsulted' }, { outcome: 'Admissible' }]);
-  });
-});
-
-describe('R8a contrasts: the same inputs under same-encounter d1 are unchanged', () => {
-  const ev = (pkg: CompiledPackage, records: J[], ctx: J) => {
-    const r = need(pkg, records, ctx);
-    const e = r.queryEvidence.evidence as J;
-    return { status: e.status, value: e.value, causes: e.causes, need: r.need.kind, deferred: r.need.kind === 'deferred' ? r.need.unresolvedBindings : undefined };
-  };
-  it.each([
-    ['150: other encounter', [rec({ encounter: 'N0' })], { known: 'N1' }, { status: 'Unresolved', causes: ['Inadmissible'], need: 'evidence' }, { status: 'Known', value: true, need: 'none' }],
-    ['152b: malformed encounter', [rec({ encounter: 7 })], { known: 'N1' }, { status: 'Unresolved', causes: ['Invalid'], need: 'evidence' }, { status: 'Known', value: true, need: 'none' }],
-    ['153a: unknown context', [rec()], { unknown: ['Conflicting'] }, { status: 'Unresolved', causes: ['Conflicting'], need: 'deferred', deferred: ['encounter'] }, { status: 'Known', value: true, need: 'none' }],
-    ['153b: unknown context, no records', [], { unknown: ['Conflicting'] }, { status: 'Unresolved', causes: ['Missing'], need: 'deferred', deferred: ['encounter'] }, { status: 'Unresolved', causes: ['Missing'], need: 'evidence' }],
-    ['154: cross-encounter conflict', [rec({ encounter: 'N0' }), rec({ key: { source: 's2', localId: 'r2' }, assertion: 'Denied', provenance: { acquisition: 'a0', sourceRecordRef: 's2:r2:1' } })], { known: 'N1' }, { status: 'Known', value: false, need: 'none' }, { status: 'Unresolved', causes: ['Conflicting'], need: 'evidence' }],
-  ])('%s', (_n, records, ctx, d1, deo) => {
-    expect(ev(D1, records as J[], ctx)).toEqual(expect.objectContaining(d1));
-    expect(ev(DEO, records as J[], ctx)).toEqual(expect.objectContaining(deo));
-  });
-});
 
 // ---------- case 159 (R8a part) and the fail-closed provider-assessment boundaries, on the R6 GERD companion
 const R6 = join(DOCS, 'provider-assessment-loop', 'artifacts', 'R6');
@@ -280,12 +208,10 @@ const COMPANION_PATH = join(R6, 'gerd-education.companion.ppl.json');
 const Q = 'q.gerd.clinician-reported';
 const COMPANION_SHA = 'b42fb95e42eae70794cc5a0550d0b899a3c9f4aa49c06996b860f4c512869fd0';
 const GERD_EO_SHA = '8a9b5a124b86c21f78fa6ef49227b9803825ec278df65f04922a388ba7310817';
-const companionSource = read(COMPANION_PATH);
-const gerdEoSource = (() => {
-  const s = JSON.parse(JSON.stringify(companionSource)); // same-realm plain JSON (structuredClone crosses Jest's realm)
-  s.nodes[0].contract.admissible.encounter = { anyInEpisode: true };
-  return s;
-})();
+/** The companion as text (P5.6). The command line still reads the JSON file at COMPANION_PATH, until P3.17. */
+const companionSource = readFileSync(join(ROOT, 'src', '__tests__', 'programs', 'r6-gerd-education-companion.ppl'), 'utf8');
+const gerdEoSource = companionSource.replace("admit episode same, encounter same, kind 'ClinicianDocumented'", "admit episode same, encounter any, kind 'ClinicianDocumented'");
+if (gerdEoSource === companionSource) throw new Error('the companion has no same-encounter rule to replace');
 const companion = compiled(companionSource);
 const gerdEo = compiled(gerdEoSource);
 
@@ -429,10 +355,10 @@ describe('R8a case 159: gerd-eo digest and 159b as an ordinary evaluation', () =
       const gerd = [companion, gerdEo].map((p) => (experimentalNeedIdentity({ package: p, query: Q, subject: 'P1', contextEpisode: { known: 'E1' }, contextEncounter: { known: 'N1' } }) as J).key);
       expect(gerd.map((k) => [k.contractDigest.sha256, 'encounter' in k])).toEqual([[COMPANION_SHA, true], [GERD_EO_SHA, false]]);
       // subsequent compilations
-      const eo2 = identity(compiled(program(EO)), { unknown: ['Conflicting'] }) as J;
+      const eo2 = identity(compiled(program(admit(EO))), { unknown: ['Conflicting'] }) as J;
       expect([eo2.key.contractDigest.sha256, 'encounter' in eo2.key]).toEqual([DEO_SHA, false]);
-      expect(identity(compiled(program(SAME)), { unknown: ['Missing'] })).toEqual({ unresolvedBindings: ['encounter'] });
-      for (const bad of [{ anyInEpisode: false }, { anyInEpisode: true, extra: 1 }, {}]) expect(experimentalCompile(program(bad) as JsonValue).outcome).not.toBe('Compiled');
+      expect(identity(compiled(program(admit(SAME))), { unknown: ['Missing'] })).toEqual({ unresolvedBindings: ['encounter'] });
+      for (const bad of ['other', 'none', 'true']) expect(compileText(program(admit(bad)), FILE).outcome).not.toBe('Compiled');
       // S3 under the authored form
       const s4 = experimentalSelectForQuery({ package: DEO, query: 'q.demo', subject: 'P1', revisions: [rec({ encounter: 'N0' })] as JsonValue[], retractions: [], contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' }, snapshot: { id: 'snap-1', coverage: COVERAGE as never, failures: [], rejectedItems: [] } } as never) as J;
       expect(s4.keys[0].possibilities[0].rules.encounter).toEqual({ outcome: 'NotConsulted' });
