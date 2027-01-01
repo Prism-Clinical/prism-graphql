@@ -170,6 +170,7 @@ Only the coordinator edits this table. States: `ready`, `locked`, `working`, `re
 | P3.14 | Assessment requests and answers typed | P3.13 | R | locked |
 | P3.15 | Assessment snapshots and re-evaluation typed | P3.14 | | locked |
 | P3.16 | Assessment statements in text, with a writer | P3.15 | | locked |
+| P3.16a | A case can hold a negative number | P3.16, P3.11b, P6.26 | | built 2027-01-01 on `feat/ppl-negative-case-numbers` |
 | P3.17 | `try:ppl` reads text programs and cases | P3.5, P3.13 | | locked |
 | P3.18 | Assessment commands use text files | P3.16, P3.17 | | locked |
 | P4.1 | CBOR encoder | P3.18 | R | locked |
