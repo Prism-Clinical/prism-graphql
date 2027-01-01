@@ -1,5 +1,5 @@
 ppl 2
-library "trial.gerd.synthetic-assessment" version '0'
+library "trial.c2.gerd.sources-edit" version '0'
 nonclinical
 rationale 'C2 EXPERIMENTAL COPY, not an accepted program: the GERD synthetic companion with one authored edit, q.demo retrieve.sources ["s1","s2","s-assess"] -> ["s1","s-assess"]. Original status: NONCLINICAL engineering companion to the GERD alarm trial. Affirmed/Denied are fictional assertions, not clinical criteria for progressive dysphagia. No clinical interpretation is approved.'
 

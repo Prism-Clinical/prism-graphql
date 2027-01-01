@@ -84,7 +84,7 @@ recommendation "Advice W"
 | `rationale '…'` and `cites "Citation"` on a node | Between the node's name and condition and its opening brace | Optional, on `root`, `step`, `option`, `choice` and `group` (R-SHAPE-5a) |
 | `recommend "Recommendation name"` | Inside a node | |
 | `restate "Evidence name"` with clauses | Inside a node | Clauses limited by R-SHAPE-14 |
-| `group "Label" { … }` | Around roots at top level, or around nodes inside a node | |
+| `group "Label" { … }` | Around roots at top level, or around nodes inside a node | A `stop when` or a `recommend` written straight in a group is refused, at top level and inside a node: a group is only a label, so it is unclear which node the line belongs to. Write the line in the node it is for *(Owner, 2027-01-01)* |
 | `indicated by routes` | On a recommendation, in place of `indicated when` | Exactly one of the two |
 | `again when <condition>` | On a recommendation; optional | Stage 2 (section 9) |
 | `sequence "Name": "Fact Q" after "Fact P"` | Top-level statement | Stage 1 (section 9) |

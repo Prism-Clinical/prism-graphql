@@ -46,8 +46,22 @@ it('there are 16 programs, each in a file of its own, and 29 scenarios', () => {
   expect(found.sort()).toEqual(PROGRAMS.map((p) => p.json).sort());
 });
 
-describe.each(PROGRAMS)('$text', ({ json, text, version }) => {
-  const program = JSON.parse(read(json));
+it('no two different programs share a library name: the four changed copies have names of their own', () => {
+  const byName = new Map<string, Set<string>>();
+  for (const p of PROGRAMS) {
+    const [, name] = /^ppl 2\nlibrary "([^"]+)" version '0'\n/.exec(read(p.text)) ?? [];
+    expect(name).toBeDefined();
+    // Two files of one name must be one program: the same text but for the path of a cited file.
+    byName.set(name!, (byName.get(name!) ?? new Set()).add(read(p.text).replace(/\n  file '[^']*'/g, '')));
+  }
+  expect([...byName].filter(([, texts]) => texts.size > 1).map(([name]) => name)).toEqual([]);
+  expect(PROGRAMS.filter((p) => p.library !== undefined)).toHaveLength(4);
+});
+
+describe.each(PROGRAMS)('$text', ({ json, text, version, library }) => {
+  const original = JSON.parse(read(json));
+  const program = library === undefined ? original : { ...original, package: { ...original.package, id: library } };
+  if (library !== undefined) it('has a library name of its own', () => expect(library).not.toBe(original.package.id));
   const source = read(text);
   it('means what its JSON program means, on every scenario', () => {
     expect(compareProgram(program, source, SCENARIOS)).toEqual([]);

@@ -1,5 +1,5 @@
 ppl 2
-library "trial.r6.gerd.education-companion" version '0'
+library "trial.r9.gerd.education-episode-only" version '0'
 nonclinical
 rationale 'R6 EXPERIMENTAL COMPANION, NONCLINICAL. A labelled runnable copy of the GERD education example for an engineering trial only. It is NOT the source model: the accepted source sketch is artifacts/R1/gerd-education.sketch.ppl.json, unchanged, whose five holes stay open. The action text and its citation come from the source; every executable condition below is an experimental assumption listed in artifacts/R6/mapping.md (A-SCOPE, A-IND, A-ADM, A-SRC, A-PRE, A-EXC, A-SAFE). None is a clinical rule, an eligibility determination or an answer to a sketch hole.'
 
