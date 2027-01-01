@@ -12,7 +12,7 @@
 import { contractHoles } from './compile/markers';
 import { compiledKind, detach } from './compile/registry';
 import { legacyAdmissibleRules } from './compile/legacy-rules';
-import type { CompiledDeclaration, CompiledPackage, CompiledProgram, EncounterRule, ExplicitAssertionContract, PreviewPackage } from './compile/types';
+import { SETTLED_CAUSES, type CompiledDeclaration, type CompiledPackage, type CompiledProgram, type EncounterRule, type ExplicitAssertionContract, type PreviewPackage } from './compile/types';
 import { capture } from './execute/raw';
 import { idHash, type IdValue } from './identity/encode';
 import { quote } from './quote';
@@ -126,6 +126,8 @@ export function contractDigestProjection(program: Pick<CompiledProgram, 'languag
     admissible: { ...legacyAdmissibleRules(c.admissible), assertionKind: sortedSet(c.admissible.assertionKinds) },
     establishes: criterion(c.establishes),
     refutes: criterion(c.refutes),
+    // Only when a list is written, so every contract without one is hashed as before.
+    ...(c.settles === null ? {} : { settles: SETTLED_CAUSES.filter((cause) => c.settles!.includes(cause)) }),
   };
 }
 

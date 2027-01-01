@@ -78,6 +78,7 @@ describe('P2.5 one evidence statement', () => {
     expect(contract).toEqual({
       kind: 'explicit-assertion-v0',
       policyVersion: '0',
+      settles: null,
       recordType: 'demo-model/DemoAssessment@0.1',
       sources: ['s1', 's2'],
       valueSet: 'vs/x@1',
@@ -199,6 +200,40 @@ describe("P6.3 policy version '1' and 'use' (SPEC R-FIX-4, DIS R-DIS-1)", () => 
   });
   it("'use agreed' under version '0' is refused as before", () => {
     expect(lowerOne(evidence({}, ['use agreed'])).errors).toEqual(["NOT_AVAILABLE_YET 16:3 'use agreed' is read, but it has no effect yet, so a program that uses it does not compile."]);
+  });
+});
+
+describe("P6.4 'settles' is compiled (SPEC R-FIX-1)", () => {
+  const ONE = { policy: "policy 'explicit-assertion' version '1'" };
+  const ASK = "ask clinician 'Q?' answers 'Affirmed', 'Denied'";
+  const settlesOf = (list: string) => lowerOne(evidence(ONE, [`${ASK} settles ${list}`]));
+
+  it('the list is part of the contract, in one order however it is written', () => {
+    expect(settlesOf('missing, indeterminate').errors).toEqual([]);
+    expect(settlesOf('missing, indeterminate').contract).toMatchObject({ policyVersion: '1', settles: ['missing', 'indeterminate'] });
+    expect(settlesOf('indeterminate, missing').contract).toEqual(settlesOf('missing, indeterminate').contract);
+    expect(settlesOf('missing, conflicting, invalid, inadmissible, indeterminate').contract).toMatchObject({ settles: ['missing', 'conflicting', 'invalid', 'inadmissible', 'indeterminate'] });
+  });
+  it('changing the list changes the contract identity, and reordering it does not', () => {
+    const digest = (list: string) => digestOf(settlesOf(list).contract);
+    expect(digest('indeterminate, missing')).toEqual(digest('missing, indeterminate'));
+    expect(digest('missing')).not.toEqual(digest('missing, indeterminate'));
+    expect(digest('missing')).not.toEqual(digestOf(lowerOne(evidence(ONE)).contract));
+  });
+  it('an item with no question has no list', () => {
+    expect(lowerOne(evidence(ONE)).contract).toMatchObject({ settles: null });
+  });
+  it("an 'ask' without 'settles' under version '1' is MISSING_CLAUSE", () => {
+    const { contract, errors } = lowerOne(evidence(ONE, [ASK]));
+    expect(errors).toEqual(["MISSING_CLAUSE 16:3 This 'ask' has no 'settles'. Under policy version '1' a question says which causes its answer settles, for example: settles missing, indeterminate."]);
+    expect(contract).toBeNull();
+  });
+  it("'settles' under version '0' is an error, as before", () => {
+    expect(lowerOne(evidence({}, [`${ASK} settles missing`])).errors).toEqual(["NOT_AVAILABLE_YET 16:51 'settles' is read, but it has no effect yet, so a program that uses it does not compile."]);
+  });
+  it.each(['', 'missing, missing', 'unlikely', 'established-refuted'])("an empty list, a repeat, an unknown cause and a single kind of disagreement are errors: settles '%s'", (list) => {
+    const { diagnostics } = parseProgram(evidence(ONE, [`${ASK} settles ${list}`]), 'x.ppl');
+    expect(diagnostics.map((d) => d.code)).toEqual(['SYNTAX_ERROR']);
   });
 });
 

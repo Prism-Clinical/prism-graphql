@@ -1,5 +1,5 @@
 import { ENUMS, MODEL_FIELDS, POLICY, RECORD_TYPE } from '../compile/catalogue';
-import type { AssessmentDescriptor, CriterionSlot, EnumCriterion, ExplicitAssertionSettings, QueryContract } from '../compile/types';
+import { SETTLED_CAUSES, type AssessmentDescriptor, type CriterionSlot, type EnumCriterion, type ExplicitAssertionSettings, type QueryContract } from '../compile/types';
 import { quote } from '../quote';
 import { DEMO_MODEL, modelFields, recordModel } from '../record/models';
 import { DEMO_AUTHORITY_RULE } from '../s1/types';
@@ -65,7 +65,12 @@ export function lowerEvidence(node: EvidenceNode, names: NameTable, report: Repo
   // (R-DIS-1). Every other form waits for P6.7b and P6.7c. No form is accepted and ignored.
   const versionOne = node.policy?.id.value === POLICY_ID && node.policy.version.value === '1';
   if (node.use && !(versionOne && node.use.choice.value === 'agreed' && node.use.onlyWhen === undefined)) unavailable('use', node.use.span, `'use ${node.use.choice.value}'`);
-  if (node.ask?.settles) unavailable('settles', node.ask.settles.span);
+  // `settles` belongs to version '1' (SPEC R-FIX-1): version '0' refuses it, and under version '1' a question
+  // without it is incomplete, because nothing would say which causes its answer settles.
+  const listed = node.ask?.settles ?? null;
+  if (listed !== null && !versionOne) unavailable('settles', listed.span);
+  if (node.ask && listed === null && versionOne) refuse('MISSING_CLAUSE', node.ask.span, "This 'ask' has no 'settles'. Under policy version '1' a question says which causes its answer settles, for example: settles missing, indeterminate.");
+  const settles = listed === null || !versionOne ? null : SETTLED_CAUSES.filter((cause) => listed.causes.some((w) => w.value === cause));
   if (node.currentWithin) unavailable('current within', node.currentWithin.span);
   if (node.countsFrom) unavailable('counts from', node.countsFrom.span);
   node.notWithin.forEach((clause) => unavailable('not within', clause.span));
@@ -146,6 +151,7 @@ export function lowerEvidence(node: EvidenceNode, names: NameTable, report: Repo
   }
   const settings: ExplicitAssertionSettings = {
     policyVersion: versionOne ? '1' : '0',
+    settles,
     recordType,
     sources: node.sources.values.map((source) => source.value),
     valueSet: pin,
