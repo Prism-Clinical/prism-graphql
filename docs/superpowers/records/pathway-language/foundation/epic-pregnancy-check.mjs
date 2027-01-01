@@ -1,7 +1,7 @@
 // Throwaway check for docs/superpowers/specs/2027-01-01-ppl-epic-pregnancy-design.md. Not part of the library.
 // Run: node epic-pregnancy-check.mjs
-// 1. The example patient of section 2, by the rules R-PREG-4, 5 and 8.
-// 2. Placing a record by first and last possible day gives what trying every possible day gives.
+// 1. The example patient of section 2, by the rules R-PREG-4, 5, 8 and 12.
+// 2. Comparing a record by first and last possible day gives what trying every possible day gives.
 import assert from 'node:assert/strict';
 
 const DAY = 86400000;
@@ -16,40 +16,43 @@ function days(text, run) {
   return [m ? Date.UTC(y, m - 1, 1) / DAY : Date.UTC(y, 0, 1) / DAY, Math.min(end, run)];
 }
 
-// A pregnancy is { first: [a, b] }, its first and last possible first day. A record belongs to it from the first day on, care
-// after the birth included, up to the day before the next pregnancy's first day. `same` and `earlier` both use this.
-export function belongs([r1, r2], preg, next) {
-  if (r1 >= preg.first[1] && (!next || r2 < next.first[0])) return 'in';
-  if (r2 < preg.first[0] || (next && r1 >= next.first[1])) return 'out';
+// A pregnancy is { first: [a, b], last: [a, b] }, its possible first and last days. `after` is the extra time an item asks for.
+// `until` is the possible first day of the run's own pregnancy: under `earlier`, nothing from then on counts.
+export function during([r1, r2], preg, after = 0, until = null) {
+  const end = [preg.last[0] + after, preg.last[1] + after];
+  if (until) { end[0] = Math.min(end[0], until[0] - 1); end[1] = Math.min(end[1], until[1] - 1); }
+  if (r1 >= preg.first[1] && r2 <= end[0]) return 'in';
+  if (r2 < preg.first[0] || r1 > end[1]) return 'out';
   return 'doubt';
 }
 
 // 1. The example patient.
 const run = n('2027-01-01');
-const now = { first: [n('2027-04-20') - 280, n('2027-04-20') - 280] };
-const before = { first: [n('2024-03-10') - 273, n('2024-03-10') - 273] };
+const now = { first: [n('2027-04-20') - 280, n('2027-04-20') - 280], last: [run, run] };
+const before = { first: [n('2024-03-10') - 273, n('2024-03-10') - 273], last: [n('2024-03-10'), n('2024-03-10')] };
 console.log('present pregnancy, first day', iso(now.first[0]), '| age on the run date', Math.floor((run - now.first[0]) / 7), 'weeks', (run - now.first[0]) % 7, 'days');
 console.log('earlier pregnancy, first day', iso(before.first[0]));
+const three = (d) => [during(days(d, run), now), during(days(d, run), before, 0, now.first), during(days(d, run), before, 84, now.first)];
 const expected = {
-  '2026-12-10': ['in', 'out'], '2026-08-20': ['in', 'out'], '2025-05-06': ['out', 'in'], '2024-03-17': ['out', 'in'],
-  '2024-02-12': ['out', 'in'], '2023-03-01': ['out', 'out'], '2026-07': ['doubt', 'doubt'], '2023': ['out', 'doubt'],
+  '2026-12-10': ['in', 'out', 'out'], '2026-08-20': ['in', 'out', 'out'], '2025-05-06': ['out', 'out', 'out'],
+  '2024-03-17': ['out', 'out', 'in'], '2024-02-12': ['out', 'in', 'in'], '2023-03-01': ['out', 'out', 'out'],
+  '2026-07': ['doubt', 'out', 'out'], '2023': ['out', 'doubt', 'doubt'],
 };
 for (const [d, want] of Object.entries(expected)) {
-  const got = [belongs(days(d, run), now), belongs(days(d, run), before, now)];
-  console.log(d.padEnd(11), 'this pregnancy:', got[0].padEnd(6), 'earlier pregnancy:', got[1]);
+  const got = three(d);
+  console.log(d.padEnd(11), 'same:', got[0].padEnd(6), 'earlier:', got[1].padEnd(6), 'earlier through 12 weeks after:', got[2]);
   assert.deepEqual(got, want);
 }
-assert.deepEqual([belongs(days(null, run), now), belongs(days(null, run), before, now)], ['doubt', 'doubt']);
+assert.deepEqual(three(null), ['doubt', 'doubt', 'doubt']);
 // Epic's own start date (the day the pregnancy was entered) would leave the culture of 20 August out.
-assert.equal(belongs(days('2026-08-20', run), { first: [n('2026-09-08'), n('2026-09-08')] }), 'out');
+assert.equal(during(days('2026-08-20', run), { first: [n('2026-09-08'), n('2026-09-08')], last: [run, run] }), 'out');
 
 // The conditional pregnancy of section 6.2: it began at most 44 weeks ago. The 2024 entry was never closed.
-const cond = { first: [run - 44 * 7, run] };
+const cond = { first: [run - 44 * 7, run], last: [run, run] };
 assert.equal(iso(cond.first[0]), '2026-02-27');
 assert.equal(iso(before.first[0] + 280), '2024-03-17');
 assert.ok(before.first[0] < cond.first[0]); // it does not fit today
-assert.deepEqual(['2025-05-06', '2026-12-10'].map((d) => belongs(days(d, run), cond)), ['out', 'doubt']);
-assert.equal(belongs(days('2025-05-06', run), before, cond), 'in');
+assert.deepEqual(['2025-05-06', '2026-12-10'].map((d) => during(days(d, run), cond)), ['out', 'doubt']);
 console.log('conditional pregnancy, possible first day', iso(cond.first[0]), 'to', iso(cond.first[1]));
 
 // 2. Against every possible day.
@@ -62,17 +65,17 @@ const count = { in: 0, out: 0, doubt: 0 };
 for (let i = 0; i < 20000; i++) {
   const first = days(shapes[rnd(3)](base + rnd(2500)), Infinity);
   const rec = days(shapes[rnd(3)](base + rnd(2500)), Infinity);
-  const gap = first[1] + 30 + rnd(900);
-  const next = rnd(2) ? { first: [gap, gap + rnd(60)] } : null;
+  const birth = first[1] + 30 + rnd(300);
+  const last = [birth, birth + rnd(40)];
+  const after = rnd(2) ? rnd(120) : 0;
+  const u = last[1] + 1 + rnd(150);
+  const until = rnd(2) ? [u, u + rnd(60)] : null;
   const all = new Set();
-  for (let f = first[0]; f <= first[1]; f++) {
-    for (let r = rec[0]; r <= rec[1]; r++) {
-      if (!next) all.add(r >= f);
-      else for (const g of [next.first[0], r, r + 1, next.first[1]]) if (g >= next.first[0] && g <= next.first[1]) all.add(r >= f && r < g);
-    }
-  }
-  const got = belongs(rec, { first }, next);
-  assert.equal(got, verdict(all), `pair ${i}`);
+  // For one record day, only the ends of the last day's and the next start's ranges can change the answer.
+  for (let f = first[0]; f <= first[1]; f++) for (let d = rec[0]; d <= rec[1]; d++)
+    for (const l of last) for (const s of until ?? [Infinity]) all.add(d >= f && d <= l + after && d < s);
+  const got = during(rec, { first, last }, after, until);
+  assert.equal(got, verdict(all), `case ${i}`);
   count[got]++;
 }
-console.log('20,000 random pairs: the same answer as trying every day.', JSON.stringify(count));
+console.log('20,000 random cases: the same answer as trying every day.', JSON.stringify(count));
