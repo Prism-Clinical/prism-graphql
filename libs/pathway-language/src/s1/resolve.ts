@@ -810,4 +810,3 @@ function stronglyConnected(nodes: string[], edges: [string, string][]): string[]
   }
   return out;
 }
-
