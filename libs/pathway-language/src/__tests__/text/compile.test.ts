@@ -81,6 +81,23 @@ describe('P2.8 the schematic program runs end to end from text', () => {
     expect(new Set(results).size).toBe(4);
   });
 
+  it('T7: two overrides of one recommendation and three value sets, written in any order, give one package, character for character (R-DL-4)', () => {
+    const valueSet = (n: number) => `valueset "VS${n}": 'vs/${n}' version '1'\nexpansion "VS${n}" covers "CS" codes { 'c${n}' from "CS" }\n`;
+    const flat = (name: string, when: string, overrides?: string) => recommendation(name, { indicated: `indicated when ${when}`, ...(overrides ? { overrides: `overrides "${overrides}"` } : {}) });
+    const statements = [valueSet(1), valueSet(2), valueSet(3), fact('A'), fact('B'), flat('X', 'true'), flat('Y', '"A holds"', 'X'), flat('Z', '"B holds"', 'X')];
+    const head = `${HEADER}${VALUE_SET}applicability "In scope": true\n`;
+    const text = (pkg: unknown) => JSON.stringify(withoutLocations(pkg));
+    const first = compileText(`${head}${statements.join('')}`, 'x.ppl');
+    expect(first.diagnostics).toEqual([]);
+    const next = random(11);
+    const seen = new Set<string>();
+    for (let i = 0; i < 60; i += 1) {
+      const mixed = compileText(`${head}${shuffled(statements, next).join('')}`, 'x.ppl');
+      expect(mixed.outcome).toBe('Compiled');
+      seen.add(text(mixed.outcome === 'Compiled' && mixed.package));
+    }
+    expect([...seen]).toEqual([text(first.outcome === 'Compiled' && first.package)]);
+  });
   it('T7: 300 shuffles of the statements and of the records give identical packages and outputs (R-DL-4)', () => {
     const source = read('src/__tests__/programs/schematic.ppl');
     const { header, statements } = pieces(source);

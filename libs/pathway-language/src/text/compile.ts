@@ -140,7 +140,7 @@ function analyze(sourceText: string, fileName: string): Analysis {
       applicabilityId: lowered.applicabilityId,
       declarations: order,
       references: lowered.references,
-      valueSets: Object.fromEntries(lowered.valueSets),
+      valueSets: Object.fromEntries([...lowered.valueSets].sort(([x], [y]) => compareCodePoints(x, y))), // In name order, not the order of writing (R-DL-4).
       dependencyEdges: edges,
       holes: items.holes,
     },

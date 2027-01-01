@@ -238,7 +238,8 @@ export function lowerOverrides(
     for (const targets of overrides.values()) targets.forEach((target) => out.delete(target.value));
     return { recommendations: out, diagnostics };
   }
-  for (const node of written) {
+  // In name order, so that the exclusions added to one recommendation do not follow the order of writing (R-DL-4).
+  for (const node of [...written].sort((x, y) => compareCodePoints(x.name.value, y.name.value))) {
     for (const target of overrides.get(node.name.value) ?? []) {
       const overriding = lowered.get(node.name.value);
       const overridden = out.get(target.value);
