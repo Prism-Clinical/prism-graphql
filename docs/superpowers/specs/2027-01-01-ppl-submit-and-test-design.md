@@ -1,6 +1,6 @@
 # Submitting a care plan and testing it, then a structured builder
 
-Date: 2027-01-01. Status: **the owner decided the direction and the order on 2027-01-01 (section 2). The design itself waits for the owner's approval. Nothing is built.** Branch `docs/ppl-submit-and-test`, on top of `docs/ppl-shared-files`. Short name: SUBMIT. Rules: R-SUB.
+Date: 2027-01-01. Status: **the owner decided the direction, the order and the site on 2027-01-01 (section 2). The sign-in of section 9 waits for the owner. Nothing is built.** Branch `docs/ppl-submit-and-test`, on top of `docs/ppl-shared-files`. Short name: SUBMIT. Rules: R-SUB.
 
 **Verified** means read or run for this design: the library on `feat/ppl-library-readme` (a90482bc), the services on `origin/main`, the dashboard on `origin/master` (bc6ba48). **Judgement** means my view. REVIEW is the [clinician review design](2026-12-27-ppl-clinician-review-design.md), FILES the [shared files design](2027-01-01-ppl-shared-files-design.md). Every plan and patient named here is invented. Nothing here is clinical advice.
 
@@ -12,7 +12,7 @@ Mock screens: <https://claude.ai/artifact/ABM7mvEt2JEoC2gkR9nx9F>
 - **Stage 1** is submitting and testing. **Stage 2** is a structured builder that opens and saves the same file. Stage 2 gets a design of its own.
 - The screens go in the admin dashboard, beside the pathway pages. They compute nothing.
 - A small new service runs the PPL library and keeps the files. The services that run today are not changed.
-- It must not go on the public site until there is a sign-in (section 9).
+- It goes on `goprism.net`, at `/care-plans`. Recommended: Cloudflare asks for a sign-in at that address, and only there (section 9).
 
 ## 2. What the owner decided
 
@@ -21,6 +21,8 @@ Mock screens: <https://claude.ai/artifact/ABM7mvEt2JEoC2gkR9nx9F>
 | 2027-01-01 | The goal: authors can make sure "that what they're writing with PPL or generating is matching" |
 | 2027-01-01 | No AI drafting. "The assumption is that a PPL file, gets submitted, however that is drafted or built is the author's prerogative" |
 | 2027-01-01 | "definitely do the testing and submitting first, and then yeah, and then the structured builder" |
+| 2027-01-01 | "I still want it on goprism.net. But obviously different route" |
+| 2027-01-01 | The small new service of section 4. *(My reading: asked about it, the owner answered "Okay, great" and went on to where to deploy it.)* |
 | 2026-12-31 | The review screens are in the admin dashboard, typed names are marked "identity not verified", and the service that hosts them is chosen when the building slices are written (REVIEW 12, 13) |
 
 ## 3. Goals and limits
@@ -41,7 +43,7 @@ Mock screens: <https://claude.ai/artifact/ABM7mvEt2JEoC2gkR9nx9F>
 
 ## 4. Approaches considered
 
-The direction was chosen by the owner. What is open is **where the library runs**. No service uses it today (Verified).
+The direction was chosen by the owner. This is about **where the library runs**. No service uses it today (Verified).
 
 | | For | Against |
 |---|---|---|
@@ -49,7 +51,7 @@ The direction was chosen by the owner. What is open is **where the library runs*
 | **B. In a new small service, `ppl-service`** | Touches nothing that runs. Can be stopped without effect on the site. REVIEW can use it later | One more program to run |
 | C. Inside the dashboard's own server | No new program | The library is in another repository and is not published as a package. The rebuilt services will need it too, and then it runs in two places |
 
-**B is recommended.** *(For the owner.)*
+**B** was recommended, and is taken as agreed (section 2).
 
 ## 5. Stage 1: what the author sees
 
@@ -107,7 +109,7 @@ The words for outcomes are those of REVIEW section 4, so an author and a clinici
 | Operation | Does |
 |---|---|
 | `check(files)` | Compiles. Returns messages, undecided items, blockers, uncited lines. Saves nothing |
-| `submit(files, authorName)` | Checks again and saves a submission |
+| `submit(files)` | Checks again and saves a submission |
 | `finish(submission)` | R-SUB-5, R-SUB-6 |
 | `plans`, `plan(id)`, `submission(id)` | What is stored, with the rules, their places and citations |
 | `tryPatient(submission, facts or case text)` | Runs one patient. Saves nothing |
@@ -119,7 +121,7 @@ The words for outcomes are those of REVIEW section 4, so an author and a clinici
 - **R-SUB-18** Each submission records which build of the library checked it. When the service runs a newer build, the page says that results may differ from earlier ones.
 - **R-SUB-19** Files come from outside, so each request has limits on size and time. The library's limits apply (131,072 bytes for a file; 64 files and 1,048,576 bytes for a plan, once P6.26 is built). Compiling and running happen in a worker that is stopped after 10 seconds, so one file cannot block the service. *(The time is a judgement.)*
 - No file text and no case text is written to a log.
-- It listens on 127.0.0.1 only. The dashboard's server passes `/ppl/graphql` on to it. It does **not** join the gateway yet, because that would mean changing and restarting the gateway of the public site.
+- It listens on 127.0.0.1 only. The dashboard's server passes `/care-plans/api/graphql` on to it, so neither nginx nor the gateway changes. Joining the gateway would mean restarting it for the whole site, and would put these operations on `/graphql`, which has no sign-in.
 
 ## 7. What the library must gain for stage 1
 
@@ -154,13 +156,31 @@ Slices 1 and 2 already replace the command line for an author. After slice 5, tw
 
 **Tests.** The service is tested with the library's own example plans and cases: what the page reports must equal what the library gives. The dashboard has no test setup today. One browser test walks through submitting a plan, trying a patient and seeing a failed test.
 
-## 9. Not on the public site yet
+## 9. On goprism.net, at its own address
 
-The dashboard has no sign-in, and `https://goprism.net` answers anyone. *(Verified on 2027-01-01: the start page and `/graphql` both answered a request with no credentials.)* Anyone who finds the address could submit files and read unfinished plans.
+The owner wants the screens on `goprism.net`, at a route of their own: **`/care-plans`**. Every page and the service's own address are under it.
 
-- **R-SUB-20** The new pages exist only where the dashboard is given the address of `ppl-service`. Without it they are not in the menu, and their addresses answer "not found". So an ordinary update of the public site does not switch them on.
-- They go on the public site only after there is a sign-in, or something in front of the site that asks for one. Until then they run where only the team can reach them. *(The existing pathway pages have the same gap today. This design does not change them.)*
-- The author types a name. It is stored as "identity not verified" (R-WHO-1).
+The dashboard has no sign-in, and the site answers anyone. *(Verified on 2027-01-01: the start page and `/graphql` both answered a request with no credentials.)* Without one here, anyone who finds the address could submit files and read unfinished plans.
+
+| | For | Against |
+|---|---|---|
+| **A. Cloudflare asks for a sign-in at `/care-plans`** | The site is behind Cloudflare already. A person types their email address and gets a code; only listed addresses get in. No password is stored. Free for up to 50 people. The rest of the site stays as it is | The owner sets it up in the Cloudflare account, and keeps the list there |
+| B. Build a sign-in into the dashboard | Ours, and could cover the whole site | Much more work, and it delays this |
+| C. Open, like the pathway pages today | Nothing to do | Strangers can read and submit plans |
+
+**A is recommended.** *(For the owner.)* Sources: Cloudflare on [paths](https://developers.cloudflare.com/cloudflare-one/access-controls/policies/app-paths/), [codes by email](https://developers.cloudflare.com/cloudflare-one/integrations/identity-providers/one-time-pin/), [checking the token](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/validating-json/) and [prices](https://www.cloudflare.com/plans/zero-trust-services/), read on 2027-01-01.
+
+With A:
+
+- **R-SUB-20** Both `/care-plans` and `/care-plans/*` are listed in Cloudflare, for `goprism.net` and for `www.goprism.net`. The pattern with `*` does not cover the address without it.
+- **R-SUB-24** The service checks Cloudflare's signed token on every request (`Cf-Access-Jwt-Assertion`: signature, issuer, audience, end time) and refuses a request without a good one. So a mistake in the Cloudflare settings closes the screens and does not open them. The pages themselves hold no plan: all content comes from the service. A setting for development switches the check off, and the service does not start with it in production.
+- **R-SUB-25** The email address in the token is stored as the author of a submission or test. This says who had access to that mailbox. Whether it is enough for a clinical approval is decided with REVIEW (R-WHO-2), and not here.
+- **R-SUB-26** The pages exist only where the dashboard is given the address of `ppl-service`. Without it they are not in the menu, and their addresses answer "not found". So updating the site before the service and the sign-in are ready shows nothing.
+- The menu entry is a plain link and loads the page afresh, because the sign-in page is on another domain and cannot open inside the dashboard.
+
+**To go live:** make the database; start `ppl-service` in pm2; set up Cloudflare; give the dashboard the service's address; build and restart the dashboard. Each time, the owner is asked first.
+
+The existing pathway pages and `/graphql` stay open to anyone. This design does not change them, and A could be put in front of them as well.
 
 ## 10. Stage 2: the structured builder
 
@@ -184,6 +204,6 @@ It needs four additions to the library: small edits that do not rewrite the file
 1. Submissions within a version, and "finished" (R-SUB-5, R-SUB-6).
 2. Expected results can be skipped, and the mark says so (R-SUB-11, R-SUB-13).
 3. Results are worked out again and not stored (R-SUB-12).
-4. A separate database, and no place in the gateway yet (section 6).
+4. A separate database, and no place in the gateway (section 6).
 5. No view in words until the review model exists, in place of sentences written by the dashboard (section 5.3).
 6. Trying a patient on a form comes after case files, because it needs something new in the library (section 8).
