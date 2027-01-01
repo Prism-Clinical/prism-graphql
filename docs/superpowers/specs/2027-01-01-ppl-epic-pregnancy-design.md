@@ -23,13 +23,15 @@ Two earlier versions did not do this. The first gave every record to a pregnancy
 Card P6.7n fixes the exact words.
 
 ```
-period "Pregnancy"
-  one for each pregnancy
-  starts 40 weeks before "Chosen due date"
-  starts 40 weeks before "Other due date"
-  starts on "Last period"
-  ends on "Birth or other end"
-  lasts at most 44 weeks
+definitions {
+  period "Pregnancy"
+    one for each pregnancy
+    starts 40 weeks before "Chosen due date"
+    starts 40 weeks before "Other due date"
+    starts on "Last period"
+    ends on "Birth or other end"
+    lasts at most 44 weeks
+}
 
 evidence "Positive culture in an earlier pregnancy"
   …

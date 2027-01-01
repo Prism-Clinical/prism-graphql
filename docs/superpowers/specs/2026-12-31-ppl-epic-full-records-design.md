@@ -151,7 +151,7 @@ Later: medication orders, whose drug code is in a second Epic record that must b
 
 - **R-EPIC-22** `value` is present only for a number with a standard unit code (UCUM) and no "less than" or "greater than" sign. In any other case the whole value is kept as it arrived and is unreadable, and the provider settles it. So `<0.5` is never read as `0.5`.
 - **R-EPIC-23** A result sent as text goes into `valueText`. It is not turned into a number, even when it looks like one, because the unit is missing. `value` is then unreadable and shows the text.
-- **R-EPIC-24** A record marked entered in error, or cancelled, is set aside and listed with that reason. A result that is not final yet makes the fact unknown. *(Judgement; the second is a question for a clinician.)* This needs two new reasons in R-FIX-3.
+- **R-EPIC-24** A record marked entered in error, or cancelled, is set aside and listed with that reason. A result that is not final yet makes the fact unknown. *(Judgement for the first. The second is the default for a plan that says nothing, and the provider is asked (owner, 2027-01-01; [WORDS](2027-01-01-ppl-results-in-words-design.md) R-RES-13).)* This needs two new reasons in R-FIX-3.
 
 ## 7. When a read is not complete
 
