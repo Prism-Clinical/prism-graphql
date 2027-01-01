@@ -26,7 +26,8 @@
 import { builtKind } from '../record/build';
 import { compiledKind, contractHoles, detach } from '../compile/compile';
 import type { CompiledPackage } from '../compile/types';
-import { checkSnapshot, selectForPreviewCompleteQuery, selectForQuery, QuerySelectionConfigurationError, type EvaluationSnapshot, type QuerySelectionInput } from '../bound';
+import { accountFor, type ItemAccounting } from '../account';
+import { checkSnapshot, selectionEvaluation, selectForPreviewCompleteQuery, selectForQuery, QuerySelectionConfigurationError, type EvaluationSnapshot, type QuerySelectionInput } from '../bound';
 import type { PreviewPackage } from '../compile/types';
 import { evaluatePreviewQuery, PreviewEvaluationConfigurationError, type PreviewQueryResult } from '../preview';
 import { MAX_JSON_DEPTH } from '../s1/payload';
@@ -80,6 +81,8 @@ interface RawExecutionCommon {
   readonly findingAttributes: { readonly [findingId: string]: FindingAttributes };
   /** Program trace (contract §4). `result` and `because` are display text; identities are in `outputs`. */
   readonly trace: readonly TraceEntry[];
+  /** Every record the run was given, once for each evidence item, in the order of the item IDs (card P6.1, SPEC R-FIX-3). It explains the results and changes none. */
+  readonly recordAccounting: readonly ItemAccounting[];
 }
 
 /**
@@ -204,10 +207,14 @@ export function executeFromRawRecords(pkg: CompiledPackage, input: RawExecutionI
   // Every query, each from its own contract: a fresh selection and S6 per query, nothing reused.
   // Any configuration error fails the whole call; no partial program is returned.
   const results: QueryEvidenceResult[] = [];
+  const recordAccounting: ItemAccounting[] = [];
   try {
     for (const q of queries) {
       const s4 = selectForQuery({ ...shared, package: pkg, query: q.id });
-      results.push(queryEvidence({ package: pkg, query: q.id, s4 }));
+      const result = queryEvidence({ package: pkg, query: q.id, s4 });
+      results.push(result);
+      const { s1, settings } = selectionEvaluation(s4)!;
+      recordAccounting.push(accountFor(settings.sources, s1, s4, result));
     }
   } catch (e) {
     // The original error is kept as `cause`, with its message; anything else is a defect and propagates as is.
@@ -223,6 +230,7 @@ export function executeFromRawRecords(pkg: CompiledPackage, input: RawExecutionI
     packageId: pkg.packageId,
     snapshot: shared.snapshot.id,
     ...program,
+    recordAccounting: recordAccounting.sort((a, b) => compareCodePoints(a.query, b.query)),
   } as const;
   if (results.length === 1) {
     return detach({ ...common, scope: 'one-query-program-from-raw-records', query: results[0]!.query, queryEvidence: results[0]!, notRun: ['Needs', 'Acquisition', 'Preview', 'MultiQuery'] } as unknown as RawExecutionResult);
@@ -302,6 +310,8 @@ interface RawPreviewCommon {
   readonly findingAttributes: { readonly [findingId: string]: FindingAttributes };
   /** Program trace. Each query's entry states what ran; its stage results are in its `previewQuery` or `queryEvidence`. */
   readonly trace: readonly TraceEntry[];
+  /** As in a normal run (card P6.1), for each complete evidence item. An item with an authoring hole selects no records, so it has none. */
+  readonly recordAccounting: readonly ItemAccounting[];
   readonly notRun: readonly string[];
   readonly remainingScope: string;
 }
@@ -375,6 +385,7 @@ export function executePreviewFromRawRecords(pkg: PreviewPackage, input: RawExec
   // program (another query included) do not affect it. Any configuration error fails the whole call.
   const { snapshot: _validated, ...runtime } = captured;
   const results: RawPreviewQueryResult[] = [];
+  const recordAccounting: ItemAccounting[] = [];
   try {
     for (const q of queries) {
       if (contractHoles(q.contract).length === 0) {
@@ -382,6 +393,8 @@ export function executePreviewFromRawRecords(pkg: PreviewPackage, input: RawExec
         // Type-level only: the runtime gate (queryContract) accepts this PreviewPackage solely with the s4 bound to it above.
         const ev = queryEvidence({ package: pkg as unknown as CompiledPackage, query: q.id, s4 });
         results.push({ query: q.id, queryAuthoring: 'Complete', snapshotStatements: 'ReadByS6', queryEvidence: ev, stagesRun: COMPLETE_STAGES, notRun: [] });
+        const { s1, settings } = selectionEvaluation(s4)!;
+        recordAccounting.push(accountFor(settings.sources, s1, s4, ev));
       } else {
         const pq = evaluatePreviewQuery({ ...runtime, package: pkg, query: q.id });
         const ran: readonly string[] = pq.stagesRun;
@@ -411,6 +424,7 @@ export function executePreviewFromRawRecords(pkg: PreviewPackage, input: RawExec
       query,
       ...program,
       ...only,
+      recordAccounting,
       notRun: [...notRun, 'Needs', 'Acquisition', 'MultiQuery'],
       remainingScope,
     } as unknown as RawPreviewResult);
@@ -420,6 +434,7 @@ export function executePreviewFromRawRecords(pkg: PreviewPackage, input: RawExec
     ...common,
     scope: 'multi-query-program-preview-from-raw-records',
     ...program,
+    recordAccounting: recordAccounting.sort((a, b) => compareCodePoints(a.query, b.query)),
     queries: ordered.map((r) => r.query),
     queryPreviewResults: ordered,
     notRun: ['Needs', 'Acquisition'],

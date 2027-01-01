@@ -24,6 +24,9 @@
 import { isDeepStrictEqual } from 'node:util';
 import type { RawExecutionInput } from '../../execute/raw';
 import { engineInput } from '../../execute/from-records';
+import { accountFor } from '../../account';
+import { selectionEvaluation } from '../../bound';
+import { t12Problems } from './accounting';
 import { EVIDENCE_FIXTURES } from '../conformance';
 import type { EvidenceFixture, ExpectedCause, ExpectedEvidence, ExpectedNeeds, Expected, Fact, FactOf, FixtureQuery } from '../conformance/model';
 import {
@@ -537,6 +540,11 @@ export function runFixtures(fixtures: readonly EvidenceFixture[] = EVIDENCE_FIXT
     const causeRes: CauseAttributionResult | null = bound && typeof compiledQuery !== 'string' ? experimentalCauseAttribution({ package: compiledQuery, query: query.query.id, s4: bound }) : null;
     // The final Evidence<Boolean> over the same bound evaluation (§5.1): no decision, Needs or execution.
     const evRes: QueryEvidenceResult | null = bound && typeof compiledQuery !== 'string' ? experimentalQueryEvidence({ package: compiledQuery, query: query.query.id, s4: bound }) : null;
+    // T12 (card P6.1): for every fixture that reaches evidence, every record given is accounted for once.
+    if (bound && evRes) {
+      const evaluation = selectionEvaluation(bound)!;
+      for (const problem of t12Problems(raw.revisions, accountFor(evaluation.settings.sources, evaluation.s1, bound, evRes))) report.failures.push(`T12: ${problem}`);
+    }
     const boundKeys = new Map<string, KeySelection>((bound?.keys ?? []).map((k) => [`${k.key.source}/${k.key.localId}`, k] as const));
     const boundNodes = new Map<string, Extract<PossibleSelection, { kind: 'node' }>>();
     for (const k of bound?.keys ?? []) for (const p of k.possibilities) if (p.kind === 'node') boundNodes.set(showRev(p.node.revision) + (p.node.digest ? `#${p.node.digest}` : ''), p);

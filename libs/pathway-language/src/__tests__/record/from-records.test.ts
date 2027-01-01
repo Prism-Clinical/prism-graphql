@@ -215,7 +215,8 @@ describe('structures and numbers', () => {
   });
   it('names and texts that need quotes, an empty tuple and an empty list come back as they were', () => {
     const odd = { 'a b': "it's", '__proto__': '\n\u0001\\', c: {}, d: [], e: [[false]], f: -0.5 };
-    const given: UnreadValue = { members: { 'a b': "it's", '__proto__': '\n\u0001\\', c: { members: {} }, d: [], e: [[false]], f: { number: '-0.5' } } };
+    // `__proto__` in an object literal sets the prototype and makes no member, so the member is made by JSON.parse, as for the raw record below.
+    const given: UnreadValue = { members: { ...JSON.parse('{"__proto__":"\\n\\u0001\\\\"}'), 'a b': "it's", c: { members: {} }, d: [], e: [[false]], f: { number: '-0.5' } } };
     expect(withAuthor(given)).toEqual(runRaw([{ ...BASE, author: JSON.parse(JSON.stringify(odd).replace('{', '{"__proto__":"\\n\\u0001\\\\",')) }]));
   });
   const s1Of = (...revisions: EvidenceRecord[]) =>

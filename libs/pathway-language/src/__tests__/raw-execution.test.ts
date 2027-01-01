@@ -220,7 +220,7 @@ describe('raw-input execution: computed evidence, identity and ownership', () =>
     records[1]!['assertion'] = 'Affirmed';
     (records[0]!['key'] as J)['localId'] = 'changed';
     expect(JSON.stringify(r)).toBe(before);
-    expect(Object.keys(r).sort()).toEqual(['experimental', 'findingAttributes', 'mode', 'notRun', 'outcome', 'outputs', 'packageId', 'query', 'queryEvidence', 'scope', 'snapshot', 'trace'].sort());
+    expect(Object.keys(r).sort()).toEqual(['experimental', 'findingAttributes', 'mode', 'notRun', 'outcome', 'outputs', 'packageId', 'query', 'queryEvidence', 'recordAccounting', 'scope', 'snapshot', 'trace'].sort());
     expect([r.outcome, r.experimental, r.scope, r.mode, r.packageId, r.query, r.snapshot, r.notRun]).toEqual(['Executed', 'nonclinical-ppl-raw-input-execution-v0', 'one-query-program-from-raw-records', 'normal', 'test.i6', 'q', 'snap-1', ['Needs', 'Acquisition', 'Preview', 'MultiQuery']]);
     for (const f of ['needs', 'markers', 'publication', 'inspectable', 'marker']) expect(JSON.stringify(r)).not.toContain(`"${f}"`);
   });
