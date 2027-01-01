@@ -259,9 +259,9 @@ describe('raw-input preview, complete query: ownership of the preview selection'
   });
 
   it('14. copied, fabricated, foreign and relabelled packages are rejected; public stages still reject preview packages', () => {
-    bad(JSON.parse(JSON.stringify(PKG)), ok, /produced by experimentalCompilePreview/);
-    bad({ ...PKG }, ok, /produced by experimentalCompilePreview/);
-    bad({ ...PKG, kind: 'CompiledPackage' }, ok, /produced by experimentalCompilePreview/);
+    bad(JSON.parse(JSON.stringify(PKG)), ok, /produced by compileTextPreview/);
+    bad({ ...PKG }, ok, /produced by compileTextPreview/);
+    bad({ ...PKG, kind: 'CompiledPackage' }, ok, /produced by compileTextPreview/);
     bad(EQUIVALENT, ok, /a CompiledPackage is executed by experimentalExecuteFromRecords/);
     expect(() => experimentalExecuteFromRawRecords({ ...PKG, kind: 'CompiledPackage' } as never, ok)).toThrow(RawExecutionConfigurationError);
     expect(() => experimentalExecuteFromRawRecords(PKG as never, ok)).toThrow(/preview packages are not executed here/);

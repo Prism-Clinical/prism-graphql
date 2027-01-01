@@ -1,3 +1,4 @@
+import { quote } from '../quote';
 import type { CompiledDeclaration, Expr } from '../compile/types';
 import { compareCodePoints } from '../s1/resolve';
 import type { PplCode, PplDiagnostic } from './diagnostic';
@@ -49,10 +50,10 @@ function nodesOf(tree: ProgramNode): RouteNode[] {
 const reaches = (node: RouteNode): boolean => node.recommends.length > 0 || node.children.some(reaches);
 
 /** How a recommendation's action is compared: its kind and its text, exactly (R-SHAPE-25). */
-const actionKey = (node: RecommendationNode): string | null => (node.action ? JSON.stringify([node.action.kind.value, node.action.text.value]) : null);
+const actionKey = (node: RecommendationNode): string | null => (node.action ? quote([node.action.kind.value, node.action.text.value]) : null);
 /** The same, with letter case and spacing set aside. */
 const looseActionKey = (node: RecommendationNode): string | null =>
-  node.action ? JSON.stringify([node.action.kind.value, node.action.text.value.toLowerCase().split(/\s+/u).filter(Boolean).join(' ')]) : null;
+  node.action ? quote([node.action.kind.value, node.action.text.value.toLowerCase().split(/\s+/u).filter(Boolean).join(' ')]) : null;
 
 export function lowerRoutes(tree: ProgramNode, names: NameTable, applicabilityId: string | null): LoweredRoutes {
   const diagnostics: PplDiagnostic[] = [];

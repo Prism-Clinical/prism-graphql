@@ -1,19 +1,18 @@
 /**
  * EXPERIMENTAL, NONCLINICAL. Card P3.6: the 13 trial scenarios and the 16 UTI patients as case files.
  *
- * Each case file is what `scenarioToCase` writes for its JSON scenario, with an `expect` line for every result
- * today's engine gives. So a case passes exactly while the engine gives what it gave on the day of conversion,
- * and nothing the JSON scenario checked is lost. Run with PPL_WRITE_CASES=1 to write the files again.
+ * Each case file was written from its JSON scenario, with an `expect` line for every result the engine gave. So a
+ * case passes exactly while the engine gives what it gave on the day of conversion, and nothing the JSON scenario
+ * checked is lost. The converter was deleted with the JSON compiler (card P5.9); the files are edited by hand now.
  */
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseCases } from '../../case/parse';
-import { expectLines, runCase, runPatient } from '../../case/run';
+import { runCase, runPatient } from '../../case/run';
 import type { CaseNode } from '../../case/tree';
 import type { CompiledPackage, PreviewPackage } from '../../compile/types';
 import { compileText, compileTextPreview } from '../../text/compile';
 import { undecidedOnlyWhereItMatters } from '../../execute/execute';
-import { scenarioToCase } from '../support/convert/scenario-to-case';
 import { executeTyped, previewTyped } from '../support/typed-records';
 
 const LIB = join(__dirname, '..', '..', '..');
@@ -34,17 +33,11 @@ function fromJson(pkg: Package, s: Json) {
   const input = { subject: s['context'].subject, revisions: s['records'], retractions: s['retractions'], contextEncounter: s['context'].encounter, contextEpisode: s['context'].episode, snapshot: { id: s['snapshot'], coverage: s['coverage'], failures: s['failures'], rejectedItems: s['rejectedItems'] } } as never;
   return pkg.kind === 'CompiledPackage' ? executeTyped(pkg, input) : previewTyped(pkg, input);
 }
-const caseText = (pkg: Package, name: string, scenario: Json): string => scenarioToCase(scenario, { name, library: pkg.packageId, version: pkg.libraryVersion!, expects: expectLines(pkg, fromJson(pkg, scenario)) });
 /** Reads a case file with no error. */
 function cases(path: string): readonly CaseNode[] {
   const parsed = parseCases(read(path), path);
   expect(parsed.diagnostics).toEqual([]);
   return parsed.tree!.cases;
-}
-/** The file holds what the converter writes; with PPL_WRITE_CASES=1 it is written first. */
-function sameAsConverted(path: string, converted: string): void {
-  if (process.env['PPL_WRITE_CASES'] === '1') writeFileSync(join(LIB, path), converted);
-  expect(existsSync(join(LIB, path)) ? read(path) : '(no file)').toBe(converted);
 }
 /** The case gives the JSON scenario's outputs, passes, and leaves nothing unchecked. */
 function sameAsJson(node: CaseNode, pkg: Package, scenario: Json): void {
@@ -79,24 +72,10 @@ describe('the 13 trial scenarios', () => {
     const pkg = packageOf(program);
     const scenario = JSON.parse(read(`${folder}/${name}.json`)) as Json;
     const path = `${folder}/${name}.pplcase`;
-    sameAsConverted(path, caseText(pkg, name, scenario));
     const [node, ...others] = cases(path);
     expect(others).toEqual([]);
     sameAsJson(node!, pkg, scenario);
     expect(STATES_ALL(read(path))).toBe(true);
-  });
-});
-
-describe('the converter drops nothing silently', () => {
-  const scenario = JSON.parse(read('try/scenarios/conflicting.json')) as Json;
-  const heading = { name: 'c', library: 'Demo', version: '0', expects: [] };
-  it.each([
-    ['a scenario member', { ...scenario, clock: 'x' }, 'scenario member(s) clock'],
-    ['a record member', { ...scenario, records: [{ ...scenario['records'][0], observed: '2026-12-27' }] }, 'record member(s) observed'],
-    ['a failure', { ...scenario, failures: [{ id: 'f' }] }, 'no failure statement yet'],
-    ['text that is not plain', { ...scenario, snapshot: 'snap\u00a01' }, 'plain text only'],
-  ])('it throws on %s it does not write', (_what, changed, message) => {
-    expect(() => scenarioToCase(changed, heading)).toThrow(message);
   });
 });
 
@@ -114,9 +93,8 @@ describe('the 16 UTI patients', () => {
   })();
   const scenarios = patients.map((p) => ({ ...scen(p), description: `NONCLINICAL. ${p['id']}: ${p['text']}` }));
 
-  it('are 16 cases in one file, written by the converter', () => {
+  it('are 16 cases in one file, one for each patient', () => {
     expect(patients).toHaveLength(16);
-    sameAsConverted(PATH, scenarios.map((s, i) => caseText(pkg, patients[i]!['id'], s)).join('\n'));
     expect(cases(PATH).map((node) => node.name.value)).toEqual(patients.map((p) => p['id']));
   });
   it('each gives the outputs of its JSON patient, passes, and states its failures, retractions and rejected items', () => {

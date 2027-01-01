@@ -7,7 +7,7 @@
  * here, so an empty or all-marker key is validated too. It never chooses a current revision,
  * changes a selection status, decides materiality or computes an evidence result (S6).
  */
-import { detach } from '../compile/compile';
+import { detach } from '../compile/registry';
 import { compareCodePoints } from '../s1/resolve';
 import type { PossibleSelection } from '../s4/types';
 import { classifyRecord } from './classify';

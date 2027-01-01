@@ -122,10 +122,9 @@ const FIXTURE: Record<string, string> = {
 FIXTURE['EA-052b'] = FIXTURE['EA-052a']!;
 function fixture(id: string) {
   const fx = previewFixture(id);
-  const inline = fx.query;
   const pkg = preview(FIXTURE[id]!);
   const { snapshot: _unread, ...raw } = engineInput(fx.input);
-  const result = experimentalEvaluatePreviewQuery({ package: pkg, query: inline.query.id, ...raw });
+  const result = experimentalEvaluatePreviewQuery({ package: pkg, query: 'q.demo', ...raw });
   return { fx, pkg, result, stagesRun: fx.expected.traceAssertions.flatMap((t) => (t.fact === 'stagesRun' ? [t.value] : []))[0] };
 }
 
@@ -385,8 +384,8 @@ describe('preview evaluation: input boundary and ownership', () => {
     const twin = compileText(program(AFF, DEN), 'x.ppl');
     if (twin.outcome !== 'Compiled') throw new Error('twin');
     bad({ ...base, package: twin.package }, /CompiledPackage is evaluated through the normal entry points/);
-    bad({ ...base, package: JSON.parse(JSON.stringify(EST_HOLE)) }, /PreviewPackage produced by experimentalCompilePreview/);
-    bad({ ...base, package: { ...EST_HOLE } }, /PreviewPackage produced by experimentalCompilePreview/);
+    bad({ ...base, package: JSON.parse(JSON.stringify(EST_HOLE)) }, /PreviewPackage produced by compileTextPreview/);
+    bad({ ...base, package: { ...EST_HOLE } }, /PreviewPackage produced by compileTextPreview/);
     bad({ ...base, package: null }, /PreviewPackage produced/);
   });
 

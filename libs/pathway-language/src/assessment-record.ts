@@ -12,7 +12,7 @@
  * a reported assertion; any Finding is derived later by the query's authored criteria, never here.
  */
 import { AssessmentValidationConfigurationError, boundAcceptance } from './assessment';
-import { compiledKind } from './compile/compile';
+import { compiledKind } from './compile/registry';
 import type { CompiledDeclaration, CompiledPackage, ExplicitAssertionContract } from './compile/types';
 import { readFields } from './identity';
 import { idHash } from './identity/encode';
@@ -75,7 +75,7 @@ export function convertAcceptedAssessment(input: AssessmentConversionInput): Evi
   };
   const f = readFields(input, ['package', 'query', 'accepted'], 'every record field comes from the accepted response and its compiled query', fail);
   const pkg = f.get('package') as CompiledPackage;
-  if (compiledKind(pkg) !== 'CompiledPackage') fail('package must be a CompiledPackage produced by experimentalCompile in this process');
+  if (compiledKind(pkg) !== 'CompiledPackage') fail('package must be a CompiledPackage produced by compileText in this process');
   const queryId = f.get('query');
   if (typeof queryId !== 'string') return fail('query must be a string');
 

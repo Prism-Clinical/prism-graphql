@@ -50,12 +50,12 @@ describe('canonicalJson (RFC 8785 library)', () => {
   });
 });
 
-it('RFC 8785 text is written only by the old JSON compiler and for the text S1 retains, and only `idHash` hashes (card P4.6, R-ID-1)', () => {
+it('RFC 8785 text is written only for the text S1 retains, and only `idHash` hashes (card P4.6, R-ID-1)', () => {
   const src = join(__dirname, '..');
   const files = readdirSync(src, { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.ts') && !f.includes('__tests__'));
   const code = (f: string) => readFileSync(join(src, f), 'utf8').replace(/\/\*[^]*?\*\/|\/\/.*/g, '');
   const naming = (word: RegExp) => files.filter((f) => word.test(code(f))).sort();
-  expect(naming(/canonicalJson/)).toEqual(['compile/compile.ts', 's1/payload.ts']);
+  expect(naming(/canonicalJson/)).toEqual(['s1/payload.ts']);
   // `s1/payload.ts` has it, and uses it once: for the text that S1 retains and that orders otherwise equal results.
   expect(code('s1/payload.ts').match(/canonicalJson/g)).toHaveLength(2);
   expect(naming(/from 'canonicalize'/)).toEqual(['s1/payload.ts']);

@@ -1,9 +1,5 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { experimentalCompilePreview, type JsonValue } from '../../index';
 import { type Answer, build, fact, HEADER, recommendation, run, VALUE_SET, defined } from './support';
 
-const LIB = join(__dirname, '../../..');
 const withoutLocations = (value: unknown) => JSON.parse(JSON.stringify(value, (key, v) => (key === 'location' || key === 'locations' ? undefined : v)));
 const byId = <T extends { id: string }>(list: readonly T[]) => [...list].sort((a, b) => (a.id < b.id ? -1 : 1));
 const ANSWERS: readonly Answer[] = ['T', 'F', 'U'];
@@ -209,22 +205,6 @@ describe('P2.7a order is free (TS2; R-SHAPE-4)', () => {
       all.forEach((answers, n) => expect(sortKeys(run(other.pkg, answers))).toEqual(sortKeys(expected[n]!)));
     }
     expect(texts.size).toBeGreaterThan(290);
-  });
-});
-
-describe('P2.7a flat programs are untouched (TS11; R-SHAPE-28)', () => {
-  it.each([
-    ['schematic.ppl', 'try/programs/schematic.ppl.json'],
-    ['gerd-synthetic.ppl', 'try/gerd/synthetic.ppl.json'],
-    ['gerd-preview.ppl', 'try/gerd/source-preview.ppl.json'],
-    // The UTI draft is left to P2.10: its JSON has an "all" of one part, which text writes as that part alone.
-    ['r6-gerd-education.ppl', '../../docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/R6/gerd-education.companion.ppl.json'],
-  ])('%s gives the declarations the JSON compiler gives, and no made rule', (textFile, jsonFile) => {
-    const json = experimentalCompilePreview(JSON.parse(readFileSync(join(LIB, jsonFile), 'utf8')) as JsonValue);
-    if (json.outcome !== 'PreviewPackage') throw new Error('the JSON program must compile as a preview');
-    const text = build(readFileSync(join(LIB, 'src/__tests__/programs', textFile), 'utf8'));
-    expect([...text.errors, ...text.warnings]).toEqual([]);
-    expect(withoutLocations(byId(text.lowered.declarations))).toEqual(withoutLocations(byId(json.package.declarations)));
   });
 });
 

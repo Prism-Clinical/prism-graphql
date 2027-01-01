@@ -5,7 +5,7 @@
  * computes for it; it accepts no criterion values, so every ownership check of §3.5 still applies.
  * It never combines possibilities, selects, resolves history or decides materiality.
  */
-import { detach } from '../compile/compile';
+import { detach } from '../compile/registry';
 import { CONTEXT_CAUSES } from '../s3/scope';
 import { evaluateCriteria } from './criteria';
 import type { ClassificationResult, CriteriaInput, CriterionValue, RecordClass } from './types';

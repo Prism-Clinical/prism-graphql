@@ -1,14 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { experimentalCompile, type JsonValue } from '../../index';
 import { lowerDeclarations } from '../../text/lower-declarations';
 import { resolveNames } from '../../text/names';
 import { NOT_AVAILABLE_FORMS, type NotAvailableForm } from '../../text/not-available';
 import { parseProgram } from '../../text/parse';
 
-const DOCS = join(__dirname, '../../../../../docs/superpowers/records/pathway-language');
 const withoutLocations = (value: unknown) => JSON.parse(JSON.stringify(value, (key, v) => (key === 'location' || key === 'locations' ? undefined : v)));
-const byId = <T extends { id: string }>(list: readonly T[]) => [...list].sort((a, b) => (a.id < b.id ? -1 : 1));
 
 /** Lowers a whole program. `parseErrors` lists the parser's codes when the program is meant to have some. */
 function lower(source: string, parseErrors: string[] = []) {
@@ -21,29 +18,18 @@ function lower(source: string, parseErrors: string[] = []) {
   return { ...lowered, names: nameErrors.map(show), errors: lowered.diagnostics.map(show) };
 }
 
-describe('P2.6 the R6 GERD program: text gives the JSON compiler\'s declarations, references and value sets', () => {
-  const text = readFileSync(join(__dirname, '../programs/r6-gerd-education.ppl'), 'utf8');
-  const compiled = experimentalCompile(JSON.parse(readFileSync(join(DOCS, 'provider-assessment-loop/artifacts/R6/gerd-education.companion.ppl.json'), 'utf8')) as JsonValue);
-  if (compiled.outcome !== 'Compiled') throw new Error('the R6 program must compile');
-  const pkg = compiled.package;
-  const lowered = lower(text);
+describe('P2.6 the R6 GERD program', () => {
+  const lowered = lower(readFileSync(join(__dirname, '../programs/r6-gerd-education.ppl'), 'utf8'));
 
   it('has no errors', () => {
     expect([...lowered.names, ...lowered.errors]).toEqual([]);
   });
-  it('declarations are equal, ignoring location', () => {
-    expect(withoutLocations(byId(lowered.declarations))).toEqual(withoutLocations(byId(pkg.declarations)));
+  // What each part says is in packages.test.ts, word for word.
+  it('gives its four declarations, two references, one value set and the applicability', () => {
     expect(lowered.declarations.map((d) => d.kind).sort()).toEqual(['EvidenceQuery', 'Predicate', 'Predicate', 'Recommendation']);
-  });
-  it('references are equal, ignoring location, and in the same order', () => {
-    expect(withoutLocations(lowered.references)).toEqual(withoutLocations(pkg.references));
     expect(lowered.references).toHaveLength(2);
-  });
-  it('value sets are equal', () => {
-    expect(Object.fromEntries(lowered.valueSets)).toEqual(pkg.valueSets);
-  });
-  it('names the applicability', () => {
-    expect(lowered.applicabilityId).toBe(pkg.applicabilityId);
+    expect(lowered.valueSets).toHaveLength(1);
+    expect(lowered.declarations.find((d) => d.id === lowered.applicabilityId)).toMatchObject({ kind: 'Predicate', applicability: true });
   });
 });
 

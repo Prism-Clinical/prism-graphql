@@ -6,8 +6,7 @@
  * on an authentic compiled package; no ownership is bypassed.
  *
  * The programs are compiled from text since P5.7: the R6 GERD companion (`programs/r6-gerd-education-companion.ppl`)
- * and changes to its text. The command line tests at the end still write a JSON program, because `try:ppl` reads
- * JSON until card P3.17. No test was dropped.
+ * and changes to its text. No test was dropped.
  */
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

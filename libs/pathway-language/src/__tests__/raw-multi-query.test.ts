@@ -274,10 +274,10 @@ describe('multi-query raw execution: determinism, ownership and failure', () => 
     // A per-query snapshot map is not a snapshot.
     bad(pkg, { ...ok, snapshot: { qa: snap(), qb: snap() } }, /unexpected snapshot field/);
     bad(pkg, { ...CTX, revisions: [], retractions: [] }, /a snapshot is required/);
-    bad(JSON.parse(JSON.stringify(pkg)), ok, /produced by experimentalCompile/);
-    bad({ ...pkg }, ok, /produced by experimentalCompile/);
-    bad(Object.assign(Object.create(Object.getPrototypeOf(pkg)), pkg), ok, /produced by experimentalCompile/);
-    bad(compileText(source(), 'x.ppl'), ok, /produced by experimentalCompile/);
+    bad(JSON.parse(JSON.stringify(pkg)), ok, /produced by compileText/);
+    bad({ ...pkg }, ok, /produced by compileText/);
+    bad(Object.assign(Object.create(Object.getPrototypeOf(pkg)), pkg), ok, /produced by compileText/);
+    bad(compileText(source(), 'x.ppl'), ok, /produced by compileText/);
     bad(compiled(text({ library: 'test.i6.multi', statements: [finding('f', '"scope"', 'x')] })), ok, /one or more EvidenceQueries; the package has 0/);
     const p = compileTextPreview(WITH_URGENCY_HOLE(), 'x.ppl');
     if (p.outcome !== 'PreviewPackage') throw new Error('preview');

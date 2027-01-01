@@ -160,10 +160,10 @@ describe('try:ppl failures', () => {
     expect(tryPpl('--program', PROGRAM, '--scenario', join(dir, 'absent.pplcase')).code).toBe(EXIT.input);
     expect(tryPpl('--program', PROGRAM).code).toBe(EXIT.input);
     expect(tryPpl('--program', PROGRAM, '--scenario', scenario('missing'), '--verbose').code).toBe(EXIT.input);
-    // A JSON program is still compiled until card P5.9, but no case is a case of it: it states no version.
-    const old = tryPpl('--program', 'try/programs/schematic.ppl.json', '--scenario', scenario('established'));
-    expect([old.code, old.stdout]).toEqual([EXIT.input, '']);
-    expect(old.stderr).toContain('states no version, so this case cannot name the version it runs against. It was not run.');
+    // Nor is a JSON program (card P5.9), with or without the options that only text has.
+    for (const more of [[], ['--preview'], ['--json'], ['--documents', dir]]) {
+      expect(tryPpl('--program', 'try/programs/schematic.ppl.json', '--scenario', scenario('established'), ...more)).toEqual({ code: EXIT.input, stdout: '', stderr: 'input error: program file try/programs/schematic.ppl.json is not a .ppl file: a program is written in PPL text\n' });
+    }
   });
 });
 
@@ -410,14 +410,11 @@ describe('try:ppl --documents checks the citations of a text program (card P6.15
     expect(r.stdout).not.toMatch(/Citations:|CITATION_HASH/);
     expect(r.stdout).toMatch(/^Publication: blocked by 1 item\(s\)\n.*silent\.ppl:\d+:\d+ CITATION_NOT_CHECKED /);
   });
-  it('input errors: a folder that is not there, no folder named, and a JSON program', () => {
+  it('input errors: a folder that is not there, and no folder named', () => {
     const missing = tryPpl('--program', program('m.ppl'), '--scenario', CASE, '--documents', join(dir, 'nowhere'));
     expect(missing.code).toBe(EXIT.input);
     expect(missing.stderr).toMatch(/cannot read the documents folder/);
     expect(tryPpl('--program', TEXT, '--scenario', CASE, '--documents').code).toBe(EXIT.input);
-    const json = tryPpl('--program', 'try/programs/schematic.ppl.json', '--scenario', scenario('refuted'), '--documents', documents('docs-json', {}));
-    expect(json.code).toBe(EXIT.input);
-    expect(json.stderr).toMatch(/--documents is for a \.ppl program/);
   });
 });
 
@@ -435,8 +432,7 @@ describe('try:ppl prints what blocks publication (card P6.16)', () => {
     expect(r.code).toBe(EXIT.evaluated);
     expect(r.stdout).toMatch(/^Publication: blocked by \d+ item\(s\)\ntry\/programs\/schematic-preview\.ppl:\d+:\d+ UNDECIDED_ITEM /);
   });
-  it('--json and a JSON program are unchanged: the list is not printed', () => {
+  it('--json is unchanged: the list is not printed', () => {
     expect(tryPpl('--program', 'try/programs/schematic.ppl', '--scenario', CASE, '--json').stdout).not.toContain('Publication:');
-    expect(tryPpl('--program', 'try/programs/schematic.ppl.json', '--scenario', 'try/scenarios/refuted.json').stdout).not.toContain('Publication:');
   });
 });

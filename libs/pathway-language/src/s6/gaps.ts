@@ -17,7 +17,7 @@
  * coincide across kinds (a failure named `cell:s1` and the coverage cell for s1).
  */
 import { queryContract, selectionEvaluation, selectionQuery, type EvaluationSnapshot } from '../bound';
-import { detach } from '../compile/compile';
+import { detach } from '../compile/registry';
 import type { CompiledPackage } from '../compile/types';
 import { idHash } from '../identity/encode';
 import { quote } from '../quote';

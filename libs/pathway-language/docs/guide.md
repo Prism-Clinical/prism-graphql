@@ -49,7 +49,7 @@ To change the text, edit the part, then run `python3 docs/superpowers/tools/spli
 | [I6 slice: raw-input preview](guide/i6-slice-raw-input-preview.md) |  |
 | [I7 identity sub-slice: `experimentalNeedIdentity`](guide/i7-identity-sub-slice-experimentalneedidentity.md) |  |
 | [I7 single-query Need existence and deferral: `experimentalQueryNeed`](guide/i7-single-query-need-existence-and-deferral-expe.md) |  |
-| [PPL compiler (I1): `experimentalCompile` and `experimentalCompilePreview`](guide/ppl-compiler-i1-experimentalcompile-and-experime.md) |  |
+| [PPL compiler: `compileText` and `compileTextPreview`](guide/ppl-compiler-compiletext-and-compiletextpreview.md) |  |
 | [Isolated program-expression execution (I2)](guide/isolated-program-expression-execution-i2.md) |  |
 | [Running](guide/running.md) |  |
 | [Tests and fixture coverage](guide/tests-and-fixture-coverage.md) |  |

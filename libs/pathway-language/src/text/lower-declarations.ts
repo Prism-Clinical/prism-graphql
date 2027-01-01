@@ -98,7 +98,7 @@ export function lowerDeclarations(tree: ProgramNode, names: NameTable): LoweredD
         continue;
       }
       // R-LANG-17: one code written through two names for one code system is one code listed twice.
-      const key = JSON.stringify([id, code.value]);
+      const key = quote([id, code.value]);
       const earlier = seen.get(key);
       if (earlier === undefined) {
         seen.set(key, code);

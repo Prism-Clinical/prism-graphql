@@ -11,7 +11,7 @@
  *
  * Step C (the cause union and attribution), the final Evidence<Boolean> and Needs do not run here.
  */
-import { detach } from '../compile/compile';
+import { detach } from '../compile/registry';
 import type { RecordKey } from '../s1/types';
 import type { SelectionStatus } from '../s4/types';
 import type { EvidenceClass } from '../s5/types';

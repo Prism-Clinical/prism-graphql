@@ -24,7 +24,8 @@
  * marker through its dependent expressions, and publication stays blocked.
  */
 import { builtKind } from '../record/build';
-import { compiledKind, contractHoles, detach } from '../compile/compile';
+import { contractHoles } from '../compile/markers';
+import { compiledKind, detach } from '../compile/registry';
 import type { CompiledPackage } from '../compile/types';
 import { accountFor, type ItemAccounting } from '../account';
 import { checkSnapshot, selectionEvaluation, selectForPreviewCompleteQuery, selectForQuery, QuerySelectionConfigurationError, type EvaluationSnapshot, type QuerySelectionInput } from '../bound';
@@ -191,7 +192,7 @@ export function executeFromRawRecords(pkg: CompiledPackage, input: RawExecutionI
   };
   const kind = compiledKind(pkg);
   if (kind === 'PreviewPackage') fail('preview packages are not executed here');
-  if (kind !== 'CompiledPackage') fail('expected a CompiledPackage produced by experimentalCompile in this process');
+  if (kind !== 'CompiledPackage') fail('expected a CompiledPackage produced by compileText in this process');
   if (input === null || typeof input !== 'object') fail('input must be an object');
   const extra = Object.keys(input).filter((k) => !RUNTIME_FIELDS.includes(k));
   // In particular a query, supplied results, evidence, decisions, stage results, IDs or authored settings.
@@ -357,7 +358,7 @@ export function executePreviewFromRawRecords(pkg: PreviewPackage, input: RawExec
   };
   const kind = compiledKind(pkg);
   if (kind === 'CompiledPackage') fail('a CompiledPackage is executed by experimentalExecuteFromRecords; this entry point takes a PreviewPackage');
-  if (kind !== 'PreviewPackage') fail('expected a PreviewPackage produced by experimentalCompilePreview in this process');
+  if (kind !== 'PreviewPackage') fail('expected a PreviewPackage produced by compileTextPreview in this process');
   if (input === null || typeof input !== 'object') fail('input must be an object');
   const extra = Object.keys(input).filter((k) => !RUNTIME_FIELDS.includes(k));
   // In particular a query, supplied results, markers, decisions, stage results, token maps or authored settings.

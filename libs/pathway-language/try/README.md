@@ -45,7 +45,7 @@ npm run -s try:ppl -- --program try/programs/schematic.ppl --scenario try/scenar
 
 Every diagnostic code is listed in the [library README](../README.md#diagnostic-codes).
 
-A `.json` scenario is no longer read. A `.ppl.json` program is still compiled until card P5.9, but no case runs against one, because it states no version. The `.json` files beside the text ones and `--json` go away with card P5.10.
+A `.json` scenario or program is not read. The `.json` files beside the text ones and `--json` go away with card P5.10.
 
 | Option | Effect |
 |---|---|

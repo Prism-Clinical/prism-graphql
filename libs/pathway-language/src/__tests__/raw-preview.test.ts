@@ -290,9 +290,9 @@ describe('raw-input preview: partial query results, traces, identity and ownersh
     bad(EST_HOLE, { ...ok, subject: 7 }, /subject/);
     bad(WHOLE, { ...ok, revisions: 'none' }, /revisions must be a plain array/);
     bad(compiled(), ok, /a CompiledPackage is executed by experimentalExecuteFromRecords/);
-    bad(JSON.parse(JSON.stringify(EST_HOLE)), ok, /produced by experimentalCompilePreview/);
-    bad({ ...EST_HOLE }, ok, /produced by experimentalCompilePreview/);
-    bad(compileTextPreview(source(EST), 'x.ppl'), ok, /produced by experimentalCompilePreview/);
+    bad(JSON.parse(JSON.stringify(EST_HOLE)), ok, /produced by compileTextPreview/);
+    bad({ ...EST_HOLE }, ok, /produced by compileTextPreview/);
+    bad(compileTextPreview(source(EST), 'x.ppl'), ok, /produced by compileTextPreview/);
     // Zero queries (the hole is elsewhere) and two holed queries. A complete query in a PreviewPackage is
     // no longer rejected: raw-preview-complete.test.ts covers it.
     const scopeHole = (statements: string[]) => preview(text({ undecided: [undecided('H-S')], applicability: 'applicability "scope": undecided "H-S"', statements }));

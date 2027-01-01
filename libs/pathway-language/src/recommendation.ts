@@ -7,7 +7,7 @@
  * action text or label, and generates no Need. `Proposed` is an ActionProposal only: never approved,
  * ordered, delivered or clinically cleared. Assembly into program output is a later integration slice.
  */
-import { detach } from './compile/compile';
+import { detach } from './compile/registry';
 import { CAUSES, type Decision, elementProblem, EVIDENCE_ID, kleeneAll, type RefOps, sortCauses, sortRefs, STRING_REFS } from './execute/execute';
 import { NODE_REFS } from './execute/raw';
 import type { Cause, DecisionValue } from './execute/types';

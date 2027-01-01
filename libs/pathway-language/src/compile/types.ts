@@ -1,44 +1,23 @@
 /**
- * EXPERIMENTAL, NONCLINICAL. Public types of the first PPL compiler subset (I1).
+ * EXPERIMENTAL, NONCLINICAL. Public types of a compiled program (I1).
  *
  * Normative source: docs/superpowers/records/pathway-language/first-program-implementation-contract.md
- * §2 (declarations, forms, context), §5 (diagnostics), §6 (compile-time checks) and §7 (preview).
+ * §2 (declarations, forms, context), §6 (compile-time checks) and §7 (preview).
  * Compilation confers no clinical approval. No evaluation happens here.
  */
 import type { JsonValue } from '../s1/types';
 import type { ValueSetExpansion } from '../s2/types';
 
-export type DiagnosticCode =
-  | 'SOURCE_INVALID'
-  | 'UNKNOWN_EXECUTABLE_PROPERTY'
-  | 'INVALID_DECLARATION_ID'
-  | 'UNDEFINED_REFERENCE'
-  | 'TYPE_MISMATCH'
-  | 'UNSUPPORTED_CONTEXT_REFERENCE'
-  | 'UNSUPPORTED_CONSTRUCT'
-  | 'CYCLIC_EXECUTION_DEPENDENCY'
-  | 'EXCLUSIVE_BRANCH_OVERLAP'
-  | 'UNSUPPORTED_PROOF_FRAGMENT'
-  | 'UNRESOLVED_AUTHORING_HOLE';
-
-/** Machine comparison uses `code`, `location` (RFC 6901 pointer into the source) and `hole`; `message` is prose. */
-export interface Diagnostic {
-  readonly code: DiagnosticCode;
-  readonly location: string;
-  readonly hole?: string;
-  readonly message: string;
-}
-
 export type ValueType = 'Decision' | 'Evidence<Boolean>';
 
-/** A validated program-position expression (contract §2). `location` is its JSON Pointer. */
+/** A validated program-position expression (contract §2). `location` is where it is written, as `file:line:column`. */
 export type Expr =
   | { readonly form: 'ref'; readonly target: string; readonly location: string }
   | { readonly form: 'evidenceValue'; readonly arg: Expr; readonly location: string }
   | { readonly form: 'all'; readonly args: readonly Expr[]; readonly location: string }
-  /** `or` (P2.3). Written only by the text compiler; the JSON compiler refuses it. */
+  /** `or` (P2.3). */
   | { readonly form: 'any'; readonly args: readonly Expr[]; readonly location: string }
-  /** `not` (P2.3): swaps True and False and leaves Unknown as it is. The JSON compiler refuses it. */
+  /** `not` (P2.3): swaps True and False and leaves Unknown as it is. */
   | { readonly form: 'not'; readonly arg: Expr; readonly location: string }
   | { readonly form: 'hole'; readonly hole: string; readonly location: string };
 
@@ -252,12 +231,11 @@ export interface PreviewMarker {
 export interface CompiledProgram<C extends QueryContract = QueryContract> {
   readonly packageId: string;
   /**
-   * The version on the `library` line of a text program. Not part of any identity (R-ID-6). Omitted for a JSON
-   * program, which has none. A case's `program` line is checked against it (R-CASE-8).
+   * The version on the `library` line of a text program. Not part of any identity (R-ID-6). A case's `program` line is checked against it (R-CASE-8).
    */
   readonly libraryVersion?: string;
-  /** `ppl-2` for a text program (card P4.6). `ppl-1` for a JSON one (TEMPORARY P5.9). Part of the identity of an evidence rule. */
-  readonly languageVersion: 'ppl-1' | 'ppl-2';
+  /** Part of the identity of an evidence rule (card P4.6). */
+  readonly languageVersion: 'ppl-2';
   readonly capabilityProfileVersion: 'ppl-core-v0';
   readonly applicabilityId: string;
   readonly declarations: readonly CompiledDeclaration<C>[];
@@ -282,20 +260,3 @@ export interface PreviewPackage extends CompiledProgram {
   /** Static attributes that stay inspectable: Finding `<id>.label`, `<id>.heading`, `<id>.cites`; Recommendation `<id>.action`. */
   readonly inspectable: { readonly [output: string]: JsonValue };
 }
-
-export type CompileFailure = {
-  readonly outcome: 'CompileFailure';
-  /** True only when every diagnostic is UNRESOLVED_AUTHORING_HOLE (normal compilation of a holed program). */
-  readonly wellFormed: boolean;
-  readonly diagnostics: readonly Diagnostic[];
-  /** Present when well-formed. */
-  readonly dependencyEdges?: readonly DependencyEdge[];
-};
-
-export type CompileResult =
-  | { readonly outcome: 'Compiled'; readonly wellFormed: true; readonly diagnostics: readonly []; readonly package: CompiledPackage }
-  | CompileFailure;
-
-export type PreviewCompileResult =
-  | { readonly outcome: 'PreviewPackage'; readonly wellFormed: true; readonly diagnostics: readonly []; readonly package: PreviewPackage }
-  | CompileFailure;

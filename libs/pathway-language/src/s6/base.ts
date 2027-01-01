@@ -11,7 +11,7 @@
  * (materiality), and an Unresolved base's final causes come from step C. Neither step runs here,
  * so this is never an Evidence<Boolean> and never reaches the program executor.
  */
-import { detach } from '../compile/compile';
+import { detach } from '../compile/registry';
 import { compareCodePoints } from '../s1/resolve';
 import type { NodeRef, RecordKey } from '../s1/types';
 import type { KeySelection, SelectionStatus } from '../s4/types';

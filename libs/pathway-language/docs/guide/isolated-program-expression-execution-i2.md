@@ -3,9 +3,9 @@
 This runs the compiled program’s expressions: `ref`, `evidenceValue`, n-ary `all`, Predicate outputs, Finding status and attributes, and preview markers, all with explanation traces. **Every EvidenceQuery result is supplied by the caller.** No query runs (S1–S6), no patient record is read, and no Need is generated. **This is not end-to-end clinical evaluation**, and the API names say so.
 
 ```ts
-import { experimentalCompile, experimentalExecuteWithSuppliedQueryResults } from '@prism/pathway-language';
+import { compileText, experimentalExecuteWithSuppliedQueryResults } from '@prism/pathway-language';
 
-const c = experimentalCompile(program);                      // must be 'Compiled'
+const c = compileText(text, 'schematic.ppl');                // must be 'Compiled'
 const r = experimentalExecuteWithSuppliedQueryResults(c.package, new Map([
   ['q.demo', { status: 'Known', value: false, supportingEvidenceIds: ['s1/r2@1'] }],  // supplied, not computed
 ]));
@@ -22,7 +22,7 @@ r.outputs['f.demo'];  // { status:   { value: 'False' }, supportingEvidenceIds: 
 
 **Boundary.**
 
-- `experimentalExecuteWithSuppliedQueryResults` accepts only an I1 `CompiledPackage`. `experimentalExecutePreviewWithSuppliedQueryResults` accepts only a `PreviewPackage`. A package is accepted only if the I1 compiler produced that exact object in this process, as recorded in a private registry, and as the requested kind. Tags, shape and frozenness are not proof of compilation, so frozen fabrications, copies, relabelled packages and compile failures are all rejected.
+- `experimentalExecuteWithSuppliedQueryResults` accepts only a `CompiledPackage`. `experimentalExecutePreviewWithSuppliedQueryResults` accepts only a `PreviewPackage`. A package is accepted only if the compiler produced that exact object in this process, as recorded in a private registry, and as the requested kind. Tags, shape and frozenness are not proof of compilation, so frozen fabrications, copies, relabelled packages and compile failures are all rejected.
 - Query results are a `Map` keyed by EvidenceQuery ID, so IDs such as `__proto__` are ordinary keys. Each value is the settled `Evidence<Boolean>` fixture shape: `{status: 'Known', value, supportingEvidenceIds}` or `{status: 'Unresolved', causes (nonempty, Stage A causes), candidateEvidenceIds}`. Arrays are validated element by element: an `undefined` element or a sparse-array hole is malformed.
 
 Evidence IDs use the fixture notation `source/localId@revision[#digest]`. This is the representation **this experimental boundary** supports, not a restriction on underlying record identities.

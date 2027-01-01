@@ -586,30 +586,24 @@ const FIXTURE_EVIDENCE = (established: string) => [
 
 describe('Case 52 (EA-052a) as a compiler regression input', () => {
   const fx = previewFixture('EA-052a');
-  const inline = fx.query;
-  const contract = inline.query.contract;
-  if ('hole' in contract) throw new Error('EA-052a has a contract');
-  const hole = (contract.establishes as J).hole;
-  /** The fixture query in text; `established` defaults to the fixture's own undecided item. */
-  const wrap = (established = `undecided "${hole.id}"`): string => fixtureProgram(FIXTURE_EVIDENCE(established), `undecided "${hole.id}": Boolean explains '${hole.explains}'`);
+  const source = fx.query.text;
 
-  it('the fixture hole uses the program hole syntax: explains, no over (P6)', () => {
-    expect(contract.establishes).toEqual({ hole: { id: 'H-CRITERION', type: 'Decision', explains: 'Which candidate assertions establish the query is undecided' } });
-    expect(previewFixture('EA-052b').query).toEqual(inline); // EA-052b differs only in its snapshot
-    // The text program above says what the fixture's query says: the same settings, and the same undecided item.
-    const c = contract as J;
-    expect([c.retrieve, c.corrections.authority, c.admissible.assertionKind, c.policy, c.refutes]).toEqual([
-      { type: 'demo-model/DemoAssessment@0.1', sources: ['s1', 's2'], valueSet: 'demo-vs/item-x@1' },
-      'demo-policy/same-source-amend@1',
-      { in: ['ClinicianDocumented', 'PatientReport'] },
-      'explicit-assertion-v0',
-      { eq: [{ field: ['c', 'assertion'] }, { enum: 'AssertionValue.Denied' }] },
-    ]);
-    expect(previewed(wrap()).holes).toMatchObject([{ id: hole.id, type: hole.type, explains: hole.explains }]);
+  it('the fixture query has one undecided item, as its first criterion, and every other setting', () => {
+    expect(previewFixture('EA-052b').query).toBe(fx.query); // EA-052b differs only in its snapshot
+    const pkg = previewed(source);
+    expect(pkg.holes).toMatchObject([{ id: 'H-CRITERION', type: 'Decision', explains: 'Which candidate assertions establish the query is undecided' }]);
+    expect(pkg.declarations.find((d) => d.id === 'q.demo')).toMatchObject({
+      contract: {
+        recordType: 'demo-model/DemoAssessment@0.1',
+        sources: ['s1', 's2'],
+        valueSet: 'demo-vs/item-x@1',
+        authorityRule: 'demo-policy/same-source-amend@1',
+        admissible: { episode: 'same', encounter: 'same', assertionKinds: ['ClinicianDocumented', 'PatientReport'] },
+      },
+    });
   });
 
   it('as written, preview represents the hole, keeps refutes, and matches the fixture markers', () => {
-    const source = wrap();
     const pkg = previewed(source);
     const q = pkg.declarations.find((d) => d.id === 'q.demo');
     if (q?.kind !== 'EvidenceQuery' || q.contract.kind !== 'explicit-assertion-v0-incomplete') throw new Error('q.demo');
@@ -631,7 +625,7 @@ describe('Case 52 (EA-052a) as a compiler regression input', () => {
 
   it('normal execution entry points reject its preview package; a complete twin is accepted', () => {
     const twin = compiled(fixtureProgram(FIXTURE_EVIDENCE("assertion = 'Affirmed'")));
-    const pre = previewed(wrap()) as never as CompiledPackage;
+    const pre = previewed(source) as never as CompiledPackage;
     const ctx = { subject: 'P1', revisions: engineInput(fx.input).revisions, retractions: [], contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' } };
     const s4 = experimentalSelectForQuery({ package: twin, query: 'q.demo', ...ctx });
     const key = s4.keys[0]!;
@@ -653,14 +647,10 @@ describe('Case 52 (EA-052a) as a compiler regression input', () => {
 
 describe('Case 50 (EA-050) as a compiler regression input', () => {
   const fx = previewFixture('EA-050');
-  const inline = fx.query;
-  const hole = (inline.query.contract as J).hole;
-  /** The fixture query in text, in a minimal program as the fixture runner wraps it. The value set is not needed by it. */
-  const source = fixtureProgram([`evidence "q.demo": undecided "${hole.id}"`], `undecided "${hole.id}": Evidence explains '${hole.explains}'`);
+  const source = fx.query.text;
 
-  it('the fixture hole uses the program hole syntax (explains required, P6)', () => {
-    expect(inline.query.contract).toEqual({ hole: { id: 'H-EVIDENCE', type: 'EvidenceSelectionContract<Boolean>', explains: 'Which recorded evidence answers the query is undecided' } });
-    expect(previewed(source).holes).toMatchObject([{ id: hole.id, type: hole.type, explains: hole.explains }]);
+  it('the whole rule of the fixture query is one undecided item', () => {
+    expect(previewed(source).holes).toMatchObject([{ id: 'H-EVIDENCE', type: 'EvidenceSelectionContract<Boolean>', explains: 'Which recorded evidence answers the query is undecided' }]);
   });
 
   it('as written, preview gives a whole-contract hole and the fixture markers; normal compilation is blocked', () => {

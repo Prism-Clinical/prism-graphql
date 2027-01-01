@@ -198,9 +198,9 @@ describe('raw-input execution: computed evidence, identity and ownership', () =>
     }
     bad(PROG, null, /input must be an object/);
     bad(PROG, { ...CTX, revisions: [], retractions: [] }, /a snapshot is required/);
-    bad(JSON.parse(JSON.stringify(PROG)), ok, /produced by experimentalCompile/);
-    bad({ ...PROG }, ok, /produced by experimentalCompile/);
-    bad(compileText(source(), 'x.ppl'), ok, /produced by experimentalCompile/); // a compile result, not its package
+    bad(JSON.parse(JSON.stringify(PROG)), ok, /produced by compileText/);
+    bad({ ...PROG }, ok, /produced by compileText/);
+    bad(compileText(source(), 'x.ppl'), ok, /produced by compileText/); // a compile result, not its package
     const p = compileTextPreview(source('true', ['evidence "q": undecided "H"', 'define "pv": "q".value', ...REST], [`undecided "H": Evidence explains 'x'`]), 'x.ppl');
     if (p.outcome !== 'PreviewPackage') throw new Error('preview');
     bad(p.package, ok, /preview packages are not executed here/);

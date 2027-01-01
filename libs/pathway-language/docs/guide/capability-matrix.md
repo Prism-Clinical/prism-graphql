@@ -4,8 +4,8 @@ This is the authoritative implementation-status table. **Implemented** means imp
 
 | Capability | Status | Evidence |
 |---|---|---|
-| Program compilation (first subset) | Implemented | `experimentalCompile`, `src/compile/`; `compile.test.ts`, `program-examples.test.ts`; [first-program contract](../../../../docs/superpowers/records/pathway-language/first-program-implementation-contract.md) I1 |
-| Preview compilation | Implemented | `experimentalCompilePreview`; same tests; I1 |
+| Program compilation | Implemented | `compileText`, `src/text/compile.ts`; `compile.test.ts`, `program-examples.test.ts`; [first-program contract](../../../../docs/superpowers/records/pathway-language/first-program-implementation-contract.md) I1 |
+| Preview compilation | Implemented | `compileTextPreview`; same tests, `text/undecided.test.ts` |
 | Authoring holes | Implemented for whole positions only | For example: a whole applicability expression, a whole criterion or query contract, a Finding attribute, a whole Recommendation component. A hole inside an expression is a compile error (I1; R1 §2) |
 | Execution over supplied query results | Implemented | `experimentalExecuteWithSuppliedQueryResults` and the preview variant; `execute.test.ts`; I2 |
 | Raw-record execution | Implemented | `experimentalExecuteFromRecords` (typed records; the raw function is internal since card P5.8); `raw-execution.test.ts`; I6 |

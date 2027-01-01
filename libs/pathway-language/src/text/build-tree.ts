@@ -318,7 +318,7 @@ export function buildTree(ctx: ProgramContext, file: string): { tree: ProgramNod
       };
       reportRepeats(asNames(node.covers), 'covers', report);
       // An item is its code-system name and its code together (R-LANG-17).
-      const items = node.codes.map(({ span: at, code, system }) => ({ span: at, key: JSON.stringify([system.value, code.value]), shown: `${quote(code.value, "'")} from ${shownName(system)}` }));
+      const items = node.codes.map(({ span: at, code, system }) => ({ span: at, key: quote([system.value, code.value]), shown: `${quote(code.value, "'")} from ${shownName(system)}` }));
       reportRepeats(items, 'codes', report);
       return node;
     }

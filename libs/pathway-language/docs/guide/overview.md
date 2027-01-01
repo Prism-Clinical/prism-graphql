@@ -1,6 +1,6 @@
 ## Overview
 
-**What PPL is.** PPL is a small language for writing clinical pathway logic as explicit, inspectable rules, plus an engine that evaluates those rules against patient evidence. A pathway author writes a **program**: today, a JSON document (`*.ppl.json`). The compiler checks it, and the evaluator runs the compiled program against **runtime evidence**: fictional patient records, the encounter and episode context, and statements about which sources were completely read. The same evaluator runs every program. Nothing in the engine is specific to a diagnosis.
+**What PPL is.** PPL is a small language for writing clinical pathway logic as explicit, inspectable rules, plus an engine that evaluates those rules against patient evidence. A pathway author writes a **program**: PPL text (`*.ppl`). The compiler checks it, and the evaluator runs the compiled program against **runtime evidence**: fictional patient records, the encounter and episode context, and statements about which sources were completely read. The same evaluator runs every program. Nothing in the engine is specific to a diagnosis.
 
 **The engineering problem.** Pathway logic is usually spread across application code, so it is hard to answer questions like "why did this fire?", "what if the record is missing?" or "what else does this edit change?". PPL keeps the logic in one authored artifact, and the engine reports every result together with its reason:
 

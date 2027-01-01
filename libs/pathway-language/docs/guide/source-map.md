@@ -3,7 +3,8 @@
 | Path | Contents |
 |---|---|
 | `src/index.ts` | The public API: every `experimental*` function and its types |
-| `src/compile/` | Compiler and preview compiler (I1) |
+| `src/text/` | The parser and the only compilers: `compileText` and `compileTextPreview` |
+| `src/compile/` | The package that a compiler makes: its types, its markers, and the registry that says which packages are genuine |
 | `src/s1/` … `src/s7/` | The evidence pipeline stages |
 | `src/bound.ts`, `src/handoff.ts`, `src/preview.ts` | Query-bound selection, the internal S3→S4→S5 evidence handoff, and preview-query evaluation |
 | `src/execute/` | Program expression evaluation (`execute.ts`), raw-record execution and preview (`raw.ts`), the shared evidence projection (`project.ts`) |

@@ -2,7 +2,7 @@
  * Engineering expectations only; no clinical interpretation is approved by this trial.
  *
  * On text programs (P5.3): each test compiles the text program and runs the scenario itself, where it used to
- * call the `try:ppl` tool on the JSON program. That tool reads JSON until card P3.17. No test was dropped.
+ * call the `try:ppl` tool on the JSON program. No test was dropped.
  */
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';

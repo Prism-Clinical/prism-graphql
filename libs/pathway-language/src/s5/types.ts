@@ -9,7 +9,7 @@ import type { Defect, KeyStatus, NodeRef, RecordKey, S1Cause } from '../s1/types
 import type { Disposition, KeySelection, PossibleSelection, SelectionResult, SelectionStatus, UnresolvedBy } from '../s4/types';
 
 export interface CriteriaInput {
-  /** A CompiledPackage produced by experimentalCompile in this process. Preview packages are rejected. */
+  /** A CompiledPackage produced by compileText in this process. Preview packages are rejected. */
   readonly package: CompiledPackage;
   /** The ID of a complete EvidenceQuery declaration in `package`. */
   readonly query: string;

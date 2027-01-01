@@ -11,7 +11,8 @@
  * caller-supplied, copied or foreign stage result or possibility can enter.
  */
 import { checkInputFields, PREVIEW_INPUT_FIELDS, selectWithSettings, type QuerySelectionInput } from './bound';
-import { compiledKind, contractHoles, detach } from './compile/compile';
+import { contractHoles } from './compile/markers';
+import { compiledKind, detach } from './compile/registry';
 import type { CriterionSlot, IncompleteExplicitAssertionContract, PreviewPackage } from './compile/types';
 import { quote } from './quote';
 import { compareCodePoints } from './s1/resolve';
@@ -25,7 +26,7 @@ import type { CriteriaResult, CriterionName, CriterionResult } from './s5/types'
 export class PreviewEvaluationConfigurationError extends Error {}
 
 export interface PreviewQueryInput extends Omit<QuerySelectionInput, 'package' | 'snapshot'> {
-  /** A PreviewPackage produced by experimentalCompilePreview in this process. */
+  /** A PreviewPackage produced by compileTextPreview in this process. */
   readonly package: PreviewPackage;
 }
 
@@ -115,7 +116,7 @@ export function evaluatePreviewQuery(input: PreviewQueryInput): PreviewQueryResu
   checkInputFields(input, fail, PREVIEW_INPUT_FIELDS);
   const kind = compiledKind(input.package);
   if (kind === 'CompiledPackage') fail('a CompiledPackage is evaluated through the normal entry points; preview evaluation takes a PreviewPackage');
-  if (kind !== 'PreviewPackage') fail('package must be a PreviewPackage produced by experimentalCompilePreview in this process');
+  if (kind !== 'PreviewPackage') fail('package must be a PreviewPackage produced by compileTextPreview in this process');
   const pkg = input.package;
   const decl = pkg.declarations.find((d) => d.id === input.query);
   if (!decl || decl.kind !== 'EvidenceQuery') return fail(`query ${quote(input.query)} is not an EvidenceQuery of the package`);

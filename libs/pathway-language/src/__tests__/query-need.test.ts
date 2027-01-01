@@ -148,8 +148,8 @@ describe('configuration errors, never Needs or deferrals', () => {
     bad({ snapshot: { id: 'snap-1', coverage: [] } }, /snapshot must state/);
   });
   test('copied, fabricated, foreign-query and preview packages', () => {
-    bad({ package: { ...PKG } }, /CompiledPackage produced by experimentalCompile/);
-    bad({ package: JSON.parse(JSON.stringify(PKG)) }, /CompiledPackage produced by experimentalCompile/);
+    bad({ package: { ...PKG } }, /CompiledPackage produced by compileText/);
+    bad({ package: JSON.parse(JSON.stringify(PKG)) }, /CompiledPackage produced by compileText/);
     bad({ query: 'pv' }, /not an EvidenceQuery/);
     bad({ query: 'q2' }, /not an EvidenceQuery/); // a query of another package
     const pv = compileTextPreview(source({ undecided: [`undecided "H-S": Boolean explains 'x'`], applicability: 'applicability "scope": undecided "H-S"' }), 'x.ppl');
