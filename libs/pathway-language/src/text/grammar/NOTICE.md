@@ -89,6 +89,13 @@ All from `cql.g4`.
 | `evidenceDeclaration` |
 | `evidenceClause` |
 | `admitRule` |
+| `caseBinding` |
+| `caseDefinition` |
+| `caseField` |
+| `caseFile` |
+| `caseStatement` |
+| `caseTuple` |
+| `caseValue` |
 | `criterion` |
 | `settlesClause` |
 | `settledCause` |
@@ -143,6 +150,13 @@ The grammar started as the trial grammar, `libs/pathway-language/trial/Ppl.g4` a
 | `usePair` | P1.7: new |
 | `useClass` | P1.7: new |
 | `admitRule` | P1.7: `episode` also takes `any` and `earlier` |
+| `caseBinding` | P3.3: new, for case files |
+| `caseDefinition` | P3.3: new, for case files |
+| `caseField` | P3.3: new, for case files |
+| `caseFile` | P3.3: new, for case files |
+| `caseStatement` | P3.3: new, for case files |
+| `caseTuple` | P3.3: new, for case files |
+| `caseValue` | P3.3: new, for case files |
 | `recommendationClause` | P1.8: gains `direction`, `strength`, `overrides`, `indicated by routes`, `safety none` and `review clinician with patient`. It makes `direction`, `for`, `against`, `strength`, `routes`, `overrides` and `patient` words of the language |
 | `rootDeclaration` | P1.8a: new. `root "Name" when <condition> { … }` (care-plan shape design, section 6). A root, step, option, choice and group take `rationale` and `cites` before the opening brace (owner, 2026-12-30) |
 | `rootGroup` | P1.8a: new. `group "Label" { … }` around roots at the top level |
@@ -157,8 +171,8 @@ The grammar started as the trial grammar, `libs/pathway-language/trial/Ppl.g4` a
 | `knownDeclaration` | P1.8b: new. `known "Name": "Fact" false when <causes>` (language improvements design, section 5) |
 | `onlyOneDeclaration` | P1.8b: new. `only one "Name": "A", "B"` (language improvements design, 8.1). With the five rules above it makes `reading`, `event`, `known`, `unit`, `value`, `advances`, `daily`, `while`, `reaches`, `on`, `dated`, `elapsed` and `at` words of the language |
 | `rejectedSymbol` | P1.6: new. Used by no rule. It makes `!=`, `~`, `!~`, `+`, `-`, `*`, `/` and `^` tokens, so that rejected CQL is named and not reported one character at a time |
-| `DATE` | P1.6: new, copied. Used by no rule: a date in a program is rejected by name |
-| `DATETIME` | P1.6: new, copied. Used by no rule |
+| `DATE` | P1.6: new, copied. Used by no rule of a program: a date in a program is rejected by name. A case file reads it (P3.3) |
+| `DATETIME` | P1.6: new, copied. Used by no rule of a program. A case file reads it (P3.3) |
 | `TIME` | P1.6: new, copied. Used by no rule |
 | `DATEFORMAT` | P1.6: new, copied |
 | `TIMEFORMAT` | P1.6: new, copied |

@@ -11,8 +11,8 @@ import { compareNumbers, readNumber } from '../number';
 import type { EvaluationSnapshot } from '../bound';
 import type { RawExecutionInput } from '../execute/raw';
 import type { JsonValue } from '../s1/types';
-import { builtKind, type BuiltKind } from './build';
-import type { EvaluationContext, EvidenceRecord, Field, Retraction, Snapshot, Unrecognized } from './types';
+import { builtKind, readStructure, type BuiltKind } from './build';
+import type { EvaluationContext, EvidenceRecord, Field, Retraction, Snapshot, UnreadValue, Unrecognized } from './types';
 
 /** Typed input that today's engine cannot be given. Never patient uncertainty. */
 export class RecordBridgeError extends Error {}
@@ -34,71 +34,19 @@ function number(text: string, where: string): number {
   return held;
 }
 
-const ESCAPES: { readonly [character: string]: string } = { n: '\n', r: '\r', t: '\t', f: '\f' };
-
-/** Reads the normal-form text of R-REC-2 that the builder wrote for a structure, back into a JSON value. */
+/** The text of a structure, as the builder wrote it, back into a JSON value. */
 function structure(text: string, where: string): JsonValue {
-  let at = 0;
-  const bad = (): never => fail(`${where} is malformed with kind 'structure', and its text cannot be read at character ${at + 1}. Make the field with malformed(value).`);
-  const take = (token: string): boolean => {
-    if (!text.startsWith(token, at)) return false;
-    at += token.length;
-    return true;
+  const json = (value: UnreadValue): JsonValue => {
+    if (value === null || typeof value === 'boolean' || typeof value === 'string') return value;
+    if (Array.isArray(value)) return value.map(json);
+    if ('number' in value) return number(value.number as string, where);
+    // A null prototype, so that a member named `__proto__` is an ordinary member.
+    const out: { [name: string]: JsonValue } = Object.create(null);
+    for (const [name, member] of Object.entries((value as { members: { [name: string]: UnreadValue } }).members)) out[name] = json(member);
+    return Object.keys(out).length === 0 ? {} : out;
   };
-  const quoted = (quote: string): string => {
-    let out = '';
-    for (at += 1; text[at] !== quote; at += 1) {
-      if (at >= text.length) bad();
-      if (text[at] !== '\\') {
-        out += text[at];
-        continue;
-      }
-      at += 1;
-      const character = text[at]!;
-      if (character === 'u') {
-        out += String.fromCharCode(parseInt(text.slice(at + 1, at + 5), 16));
-        at += 4;
-      } else out += ESCAPES[character] ?? character;
-    }
-    at += 1;
-    return out;
-  };
-  const list = <T>(close: string, item: () => T): T[] => {
-    const items: T[] = [];
-    if (take(close)) return items;
-    do items.push(item());
-    while (take(','));
-    if (!take(close)) bad();
-    return items;
-  };
-  const value = (): JsonValue => {
-    if (take('Tuple{')) {
-      if (take(':}')) return {};
-      // A null prototype, so that a member named `__proto__` is an ordinary member.
-      const out: { [name: string]: JsonValue } = Object.create(null);
-      for (const [name, member] of list('}', (): [string, JsonValue] => {
-        const bare = text[at] === '"' ? null : (/^[A-Za-z_][A-Za-z0-9_]*/.exec(text.slice(at))?.[0] ?? bad());
-        const name = bare ?? quoted('"');
-        at += bare?.length ?? 0;
-        if (!take(':')) bad();
-        return [name, value()];
-      })) {
-        out[name] = member;
-      }
-      return out;
-    }
-    if (take('{')) return list('}', value);
-    if (text[at] === "'") return quoted("'");
-    if (take('null')) return null;
-    if (take('true')) return true;
-    if (take('false')) return false;
-    const written = /^-?[0-9.]+(e-?[0-9]+)?/.exec(text.slice(at))?.[0] ?? bad();
-    at += written.length;
-    return number(written, where);
-  };
-  const out = value();
-  if (at !== text.length) bad();
-  return out;
+  const read = readStructure(text);
+  return read === null ? fail(`${where} is malformed with kind 'structure', and its text cannot be read. Make the field with malformed(value).`) : json(read);
 }
 
 /** A field as today's JSON member, or undefined for a missing member. */

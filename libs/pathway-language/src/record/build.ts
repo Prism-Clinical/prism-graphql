@@ -40,7 +40,7 @@ export function builtKind(value: unknown): BuiltKind | null {
 const PASS_REJECTED_ITEM = 'Pass a rejected item instead, so that the result stays unknown.';
 const MAX_DEPTH = 32;
 const KINDS: readonly MalformedKind[] = ['null', 'number', 'boolean', 'text', 'structure'];
-const CAUSES = ['Missing', 'Conflicting', 'Unavailable', 'Invalid', 'Inadmissible', 'InsufficientEvidence'];
+export const CAUSES = ['Missing', 'Conflicting', 'Unavailable', 'Invalid', 'Inadmissible', 'InsufficientEvidence'];
 const LONE_SURROGATE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
 
 const fail = (message: string): never => {
@@ -148,7 +148,7 @@ export function quantityOf(number: string, unit: string): Quantity {
 
 // What each field may hold.
 
-type Shape =
+export type Shape =
   | { readonly is: 'text' | 'texts' | 'codes' | 'date' | 'moment' }
   | { readonly is: 'choice'; readonly allowed: readonly string[] }
   | { readonly is: 'members'; readonly members: { readonly [name: string]: Shape } };
@@ -161,7 +161,8 @@ const AUTHOR: Shape = { is: 'members', members: { actor: TEXT, permissions: TEXT
 const PROVENANCE: Shape = { is: 'members', members: { acquisition: TEXT, sourceRecordRef: TEXT } };
 const STATEMENT = { appliesTo: TEXT, recordType: TEXT, subject: TEXT, sources: TEXTS };
 
-const SHAPES: { readonly [K in Exclude<BuiltKind, 'EvaluationContext' | 'Snapshot'>]: { readonly [name: string]: Shape } } = {
+/** What each field of each kind may hold. The case reader (src/case/parse.ts) reads a case's fields by it. */
+export const SHAPES: { readonly [K in Exclude<BuiltKind, 'EvaluationContext' | 'Snapshot'>]: { readonly [name: string]: Shape } } = {
   EvidenceRecord: {
     recordType: TEXT,
     subject: TEXT,
@@ -241,15 +242,108 @@ function field(given: unknown, shape: Shape, path: string): Field<unknown> {
   return frozenField({ state: 'malformed', kind, text: written });
 }
 
-/** Whether a text is the normal form of R-REC-2 for its kind. A structure is checked only at its two ends. */
+/** Whether a text is the normal form of R-REC-2 for its kind. */
 function normalForm(kind: MalformedKind, written: string): boolean {
   if (kind === 'null') return written === 'null';
   if (kind === 'boolean') return written === 'true' || written === 'false';
-  if (kind === 'structure') return (written.startsWith('Tuple{') || written.startsWith('{')) && written.endsWith('}');
   if (kind === 'text') return true;
+  if (kind === 'structure') {
+    const read = readStructure(written);
+    return read !== null && unread(read, 'A structure', 1).text === written;
+  }
   const read = readNumber(written);
   if (read.state === 'exact') return writeNumber(read.number) === written;
   return read.state === 'past-ceiling' && read.text === written;
+}
+
+const ESCAPES: { readonly [character: string]: string } = { n: '\n', r: '\r', t: '\t', f: '\f' };
+
+/**
+ * Reads the text of a structure back into the value it was written from, or gives null when it is not one. It
+ * accepts spaces between the parts and members in any order, so that a caller can show the normal form of a text
+ * that is not in it: write the result again with `malformed`. A number is kept as its text.
+ */
+export function readStructure(written: string): UnreadValue | null {
+  let at = 0;
+  const NOT = Symbol('not a structure');
+  const bad = (): never => {
+    throw NOT;
+  };
+  const space = (): void => {
+    while (written[at] === ' ') at += 1;
+  };
+  const take = (token: string): boolean => {
+    space();
+    if (!written.startsWith(token, at)) return false;
+    at += token.length;
+    return true;
+  };
+  const quoted = (quote: string): string => {
+    let out = '';
+    for (at += 1; written[at] !== quote; at += 1) {
+      if (at >= written.length) bad();
+      if (written[at] !== '\\') {
+        out += written[at];
+        continue;
+      }
+      at += 1;
+      const character = written[at] ?? bad();
+      if (character === 'u') {
+        const hex = written.slice(at + 1, at + 5);
+        if (!/^[0-9a-fA-F]{4}$/.test(hex)) bad();
+        out += String.fromCharCode(parseInt(hex, 16));
+        at += 4;
+      } else out += ESCAPES[character] ?? character;
+    }
+    at += 1;
+    return out;
+  };
+  const list = <T>(close: string, item: () => T): T[] => {
+    const items: T[] = [];
+    if (take(close)) return items;
+    do items.push(item());
+    while (take(','));
+    if (!take(close)) bad();
+    return items;
+  };
+  const value = (depth: number): UnreadValue => {
+    if (depth > MAX_DEPTH + 1) bad();
+    if (take('Tuple')) {
+      if (!take('{')) bad();
+      if (take(':')) return take('}') ? { members: {} } : bad();
+      // A null prototype, so that a member named `__proto__` is an ordinary member.
+      const members: { [name: string]: UnreadValue } = Object.create(null);
+      for (const [name, member] of list('}', (): [string, UnreadValue] => {
+        space();
+        const bare = written[at] === '"' ? null : (/^[A-Za-z_][A-Za-z0-9_]*/.exec(written.slice(at))?.[0] ?? bad());
+        const name = bare ?? quoted('"');
+        at += bare?.length ?? 0;
+        if (!take(':')) bad();
+        return [name, value(depth + 1)];
+      })) {
+        if (Object.hasOwn(members, name)) bad();
+        members[name] = member;
+      }
+      return { members };
+    }
+    if (take('{')) return list('}', () => value(depth + 1));
+    space();
+    if (written[at] === "'") return quoted("'");
+    if (take('null')) return null;
+    if (take('true')) return true;
+    if (take('false')) return false;
+    const number = /^-?[0-9][0-9.]*(e-?[0-9]+)?/.exec(written.slice(at))?.[0] ?? bad();
+    at += number.length;
+    return readNumber(number).state === 'not-a-number' ? bad() : { number };
+  };
+  try {
+    const out = value(1);
+    space();
+    return at === written.length && out !== null && typeof out === 'object' && (Array.isArray(out) || 'members' in out) ? out : null;
+  } catch (thrown) {
+    if (thrown === NOT) return null;
+    throw thrown;
+  }
 }
 
 function fields(given: { readonly [name: string]: unknown }, shapes: { readonly [name: string]: Shape }, path: string): object {

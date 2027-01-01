@@ -13,7 +13,7 @@ import type { PplCode, PplDiagnostic } from './diagnostic';
 import { PplLexer } from './grammar/generated/PplLexer';
 import { PplParser } from './grammar/generated/PplParser';
 import type { ProgramContext } from './grammar/generated/PplParser';
-import { scanSource } from './source';
+import { scanSource, type Unclosed } from './source';
 import type { Position } from './span';
 import type { ProgramNode } from './tree';
 
@@ -97,7 +97,7 @@ function describe(expected: readonly number[]): string {
   return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} or ${parts.at(-1)}` : (parts[0] ?? 'something else');
 }
 
-const lex = (text: string, listener?: BaseErrorListener): Token[] => {
+export const lex = (text: string, listener?: BaseErrorListener): Token[] => {
   const lexer = new PplLexer(CharStream.fromString(text));
   lexer.removeErrorListeners();
   if (listener !== undefined) lexer.addErrorListener(listener);
@@ -108,7 +108,7 @@ const lex = (text: string, listener?: BaseErrorListener): Token[] => {
 const HEADER = lex('ppl 2 library X');
 
 /** `stray` marks a closing brace that closes nothing. */
-type Problem = { at: Position; end: Position; message: string; code?: PplCode; stray?: boolean };
+export type Problem = { at: Position; end: Position; message: string; code?: PplCode; stray?: boolean };
 /**
  * Where a piece broke: at its end, at a place where a name fits (a condition can begin with one), and directly
  * after its first word. Together they tell a statement word that was written as a name from two broken statements.
@@ -229,7 +229,7 @@ const MAX_DIAGNOSTICS = 100;
  * At most 100 diagnostics are listed one by one. The next one then says how many follow, so that a file of, say,
  * unclosed quotes cannot produce tens of thousands. The source checks cap their own in the same way.
  */
-function capped(diagnostics: readonly PplDiagnostic[]): readonly PplDiagnostic[] {
+export function capped(diagnostics: readonly PplDiagnostic[]): readonly PplDiagnostic[] {
   if (diagnostics.length <= MAX_DIAGNOSTICS + 1) return diagnostics;
   const more = diagnostics.length - MAX_DIAGNOSTICS;
   const message = `This file has ${more} more problems, from here on. They are not listed one by one.`;
@@ -238,33 +238,21 @@ function capped(diagnostics: readonly PplDiagnostic[]): readonly PplDiagnostic[]
 }
 
 /**
- * Reads a program and reports its syntax errors. It never throws on source text.
- *
- * `tree` is null when the source checks fail, when the `ppl` number is not supported, or when there is any syntax
- * error. Otherwise it holds the statement kinds built so far, and the diagnostics say which clauses are wrong.
- *
- * The text is cut into the header and the statements, at each word that can only begin a statement, and each
- * piece is parsed on its own. So one mistake gives one diagnostic, the next statement is always read normally,
- * and a statement that ends too early is reported at its own end (R-FIX-8).
+ * The tokens of a source text that passed the source checks, for programs and case files alike (R-CASE-12). What
+ * the scan found open is closed exactly where the scan stopped reading it, and reported in `found`.
  */
-export function parseProgram(
-  sourceText: string,
-  fileName: string,
-): { readonly tree: ProgramNode | null; readonly diagnostics: readonly PplDiagnostic[] } {
-  const scan = scanSource(sourceText, fileName);
-  if (scan.diagnostics.length > 0) return { tree: null, diagnostics: scan.diagnostics };
-
+export function readTokens(sourceText: string, unclosed: readonly Unclosed[]): { tokens: Token[]; found: Problem[]; badCharacters: Problem[] } {
   // Close what the scan found open, exactly where the scan stopped reading it (R-LANG-15). The closing mark goes
   // at the end of a line, so no position before it moves.
   const parts: string[] = [];
   let copied = sourceText.charCodeAt(0) === 0xfeff ? 1 : 0;
-  for (const { mark, offset, escaped } of scan.unclosed) {
+  for (const { mark, offset, escaped } of unclosed) {
     parts.push(sourceText.slice(copied, offset), escaped ? '\\' : '', mark === '/*' ? '*/' : mark);
     copied = offset;
   }
   const text = parts.join('') + sourceText.slice(copied);
 
-  const found: Problem[] = scan.unclosed.map(({ mark, line, column }) => ({
+  const found: Problem[] = unclosed.map(({ mark, line, column }) => ({
     at: { line, column },
     end: { line, column: column + mark.length },
     message:
@@ -284,6 +272,28 @@ export function parseProgram(
       }
     })(),
   );
+
+  return { tokens, found, badCharacters };
+}
+
+/**
+ * Reads a program and reports its syntax errors. It never throws on source text.
+ *
+ * `tree` is null when the source checks fail, when the `ppl` number is not supported, or when there is any syntax
+ * error. Otherwise it holds the statement kinds built so far, and the diagnostics say which clauses are wrong.
+ *
+ * The text is cut into the header and the statements, at each word that can only begin a statement, and each
+ * piece is parsed on its own. So one mistake gives one diagnostic, the next statement is always read normally,
+ * and a statement that ends too early is reported at its own end (R-FIX-8).
+ */
+export function parseProgram(
+  sourceText: string,
+  fileName: string,
+): { readonly tree: ProgramNode | null; readonly diagnostics: readonly PplDiagnostic[] } {
+  const scan = scanSource(sourceText, fileName);
+  if (scan.diagnostics.length > 0) return { tree: null, diagnostics: scan.diagnostics };
+
+  const { tokens, found, badCharacters } = readTokens(sourceText, scan.unclosed);
 
   // A number this compiler does not read: report that, and read nothing else (R-LANG-14).
   const [ppl, number] = tokens;

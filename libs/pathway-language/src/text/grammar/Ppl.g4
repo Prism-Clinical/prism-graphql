@@ -427,6 +427,57 @@ onlyOneDeclaration
     : 'only' 'one' identifier ':' identifier (',' identifier)*
     ;
 
+// ---- Case files (SPEC 4.4) ------------------------------------------------------------------
+
+// [PPL] The second entry rule. The words of a case file, such as subject, record, malformed and unrecognized,
+// are read as plain words and checked by the reader (src/case/parse.ts). So none of them becomes a word that a
+// program cannot use as a name. The reader gives this rule one statement at a time, after the line of the case.
+caseFile
+    : caseDefinition* EOF
+    ;
+
+// [PPL]
+caseDefinition
+    : 'case' identifier caseStatement*
+    ;
+
+// [PPL] The first word says which statement it is: program, subject, snapshot, today, now, started, record.
+caseStatement
+    : IDENTIFIER qualifiedIdentifier 'version' versionSpecifier     #caseProgram
+    | IDENTIFIER STRING                                             #caseText
+    | IDENTIFIER (DATE | DATETIME)                                  #caseDate
+    | ('episode' | 'encounter') caseBinding                         #caseContext
+    | IDENTIFIER caseTuple                                          #caseRecord
+    ;
+
+// [PPL] Known, or unknown with its causes: episode unknown because Conflicting.
+caseBinding
+    : STRING
+    | IDENTIFIER IDENTIFIER IDENTIFIER (',' IDENTIFIER)*
+    ;
+
+// [PPL] CQL's spelling of a tuple. A field name may be any word, a word of the language included (R-CASE-7).
+caseTuple
+    : 'Tuple' '{' (caseField (',' caseField)*)? '}'
+    ;
+
+// [PPL]
+caseField
+    : ~('{' | '}' | ',' | ':') ':' caseValue
+    ;
+
+// [PPL] The marked form is `malformed <kind> '…'` or `unrecognized '…'` (R-CASE-1, R-CASE-9). A bare true, false
+// or null is read so that the error can say how to write it.
+caseValue
+    : IDENTIFIER (IDENTIFIER | 'null')? STRING?     #caseMarkedValue
+    | STRING                                        #caseTextValue
+    | (DATE | DATETIME)                             #caseDateValue
+    | quantity                                      #caseQuantityValue
+    | caseTuple                                     #caseTupleValue
+    | '{' (caseValue (',' caseValue)*)? '}'         #caseListValue
+    | ('true' | 'false' | 'null')                   #caseBareValue
+    ;
+
 // ---- Copied reserved words -----------------------------------------------------------------
 
 // [CQL] Not used by any rule, as in CQL. It makes these words tokens, so that rejected CQL such as
@@ -597,12 +648,12 @@ NUMBER
     : [0-9]+('.' [0-9]+)?
     ;
 
-// [CQL] Not used by any rule: a date in a program is rejected by name (cql-ledger.ts).
+// [CQL] Not used by any rule of a program: a date in a program is rejected by name (cql-ledger.ts). A case file reads it.
 DATE
     : '@' DATEFORMAT
     ;
 
-// [CQL] Not used by any rule. This is the text in cql.g4, which replaces the one in fhirpath.g4.
+// [CQL] Not used by any rule of a program. A case file reads it. This is the text in cql.g4, which replaces the one in fhirpath.g4.
 DATETIME
     : '@' DATEFORMAT 'T' TIMEFORMAT? TIMEZONEOFFSETFORMAT?
     ;

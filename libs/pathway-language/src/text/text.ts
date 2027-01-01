@@ -36,9 +36,10 @@ export const hasVisible = (value: string): boolean => [...value].some((character
 /**
  * Decodes the escapes of a string or name token and reports the bad ones at the escape (R-LANG-13). It is the one
  * place every name and text of a program passes, so it also holds two checks: a name may not hold an invisible
- * character even as an escape (R-LANG-7), and no name or text may be empty (R-LANG-16).
+ * character even as an escape (R-LANG-7), and no name or text may be empty (R-LANG-16). `chart` marks text of a
+ * case file that stands for what a chart holds, which may be empty or only spaces (R-CASE-12).
  */
-export function decodeText(token: Token, file: string, report: Report): TextNode {
+export function decodeText(token: Token, file: string, report: Report, chart = false): TextNode {
   const span = spanBetween(file, token, token);
   if (token.type === PplParser.IDENTIFIER) return { span, value: token.text! };
 
@@ -94,7 +95,7 @@ export function decodeText(token: Token, file: string, report: Report): TextNode
       i += 1;
     }
   }
-  if (!reported && !hasVisible(value)) {
+  if (!reported && !chart && !hasVisible(value)) {
     const what = value === '' ? 'is empty' : 'holds only spaces or characters that cannot be seen';
     const message = isName
       ? `This name ${what}. A name needs at least one character that can be seen.`
