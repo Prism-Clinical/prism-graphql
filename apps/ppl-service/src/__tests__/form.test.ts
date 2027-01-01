@@ -20,11 +20,15 @@ it('says so when the plan is not read', () => {
   expect(tryPatient(files, patient([])).problem).toMatch(/does not read the plan/);
 });
 
-it('forgets the oldest patient, and then no longer says "before"', () => {
-  const seen = new FirstSeen(1);
+it('says "first" only when it is known', () => {
+  const since = new Date(1000);
+  const [older, newer, other] = [{ id: 'a', createdAt: new Date(999) }, { id: 'a', createdAt: new Date(1001) }, { id: 'b', createdAt: new Date(1001) }];
   const [one, two] = ['yes', 'no'].map((answer) => patient([{ fact: 'f', answer: answer as 'yes' }], [{ rule: 'r', value: 'True' }]));
+  const seen = new FirstSeen(since, 1);
   seen.remember('a', one!);
-  expect([seen.cameFirst('a', one!), seen.cameFirst('b', one!)]).toEqual([true, false]);
+  // The result may have been shown before this process started.
+  expect([seen.cameFirst(newer!, one!), seen.cameFirst(older!, one!), seen.cameFirst(other!, one!)]).toEqual([true, false, false]);
+  // No room: the new one is not known, and the old one still is.
   seen.remember('a', two!);
-  expect([seen.cameFirst('a', one!), seen.cameFirst('a', two!)]).toEqual([false, true]);
+  expect([seen.cameFirst(newer!, two!), seen.cameFirst(newer!, one!)]).toEqual([false, true]);
 });

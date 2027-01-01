@@ -310,6 +310,14 @@ describe('a patient described on a form', () => {
     expect(tested.cases.map((c: any) => c.status)).toEqual(['passed', 'passed', 'passed', 'failed', 'passed']);
   });
 
+  it('does not say "before" after a restart', async () => {
+    const { id, attempt } = await begin();
+    await attempt(given(wound, { name: 'seen' }));
+    const ask = await start();
+    await ask('TryPatient', { id, patient: given(wound, REVIEW) });
+    expect((await ask('KeepPatient', { id, patient: given(wound, REVIEW), fromResult: false, authorName: 'Bo' })).data.keepPatient.origin).toBe('after');
+  });
+
   it('keeps every recommendation and finding of the run as expected, when asked to', async () => {
     const { ask, keep, kept, id } = await begin();
     await keep(given(['yes']), true);

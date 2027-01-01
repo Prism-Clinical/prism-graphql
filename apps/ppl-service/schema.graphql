@@ -246,7 +246,7 @@ type TriedPatient {
   utcUsed: Boolean!
 }
 type ChangedFact { fact: String! answer: Answer! value: String! }
-"origin is before only when the service knows that these expected results came before it first showed the result of this patient. Null when it was not kept."
+"origin is before only when the service knows that these expected results came before the form first showed the result of this patient on this submission. after also means that it is not known. Null when it was not kept."
 type KeptPatient { problem: String origin: Origin }
 
 type AddTestsResult { check: CheckResult! saved: Boolean! }

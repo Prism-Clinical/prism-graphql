@@ -185,7 +185,7 @@ export async function createServer({ store, runCheck, runJob, libraryBuild }: Se
           if (refusal !== null) throw new Refused(refusal);
           if (submission.tests.some((test) => test.text === file.text)) throw new Refused('This patient is a test already.');
           // The mark is set here, and the page cannot choose it (SUBMIT R-SUB-13).
-          const origin = !fromResult && firstSeen.cameFirst(id, patient) ? 'before' : 'after';
+          const origin = !fromResult && firstSeen.cameFirst(submission, patient) ? 'before' : 'after';
           await store.addTests(id, submission.tests.length, [file], origin, author);
           return { problem: null, origin };
         },
