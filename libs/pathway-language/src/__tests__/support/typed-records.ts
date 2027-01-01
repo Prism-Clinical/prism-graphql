@@ -17,6 +17,7 @@ import {
   buildSnapshot,
   experimentalExecuteFromRecords,
   experimentalExecutePreviewFromRecords,
+  experimentalQueryNeedFromRecords,
   malformed,
   present,
   unrecognized,
@@ -116,3 +117,5 @@ export const typedInput = (raw: J): RecordInput => ({
 export const executeTyped = (pkg: CompiledPackage, raw: J) => experimentalExecuteFromRecords({ package: pkg, ...typedInput(raw) });
 /** The same for a preview package. */
 export const previewTyped = (pkg: PreviewPackage, raw: J) => experimentalExecutePreviewFromRecords({ package: pkg, ...typedInput(raw) });
+/** The Need of one query on the test's JSON records, through the typed entry point (card P5.7b). */
+export const needTyped = (pkg: CompiledPackage, query: string, raw: J) => experimentalQueryNeedFromRecords({ package: pkg, query, ...typedInput(raw) });

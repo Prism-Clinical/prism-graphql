@@ -11,15 +11,16 @@
 import type { CompiledPackage, PreviewPackage } from '../compile/types';
 import { rawInput, RecordBridgeError, type RecordInput } from '../record/bridge';
 import { builtKind } from '../record/build';
+import { queryNeed, type QueryNeedResult } from '../need';
 import { FALLBACK_ZONE } from '../time';
 import { executeFromRawRecords, executePreviewFromRawRecords, type RawExecutionResult, type RawPreviewResult } from './raw';
 
 const FIELDS = ['package', 'context', 'records', 'retractions', 'snapshot'];
 
-function runtime<P>(input: RecordInput & { readonly package: P }): RecordInput {
+function runtime<P>(input: RecordInput & { readonly package: P }, fields: readonly string[] = FIELDS): RecordInput {
   if (input === null || typeof input !== 'object') throw new RecordBridgeError('input must be an object');
-  const extra = Object.keys(input).filter((name) => !FIELDS.includes(name));
-  if (extra.length > 0) throw new RecordBridgeError(`unexpected input field(s) ${extra.join(', ')}; the typed entry point takes ${FIELDS.join(', ')}`);
+  const extra = Object.keys(input).filter((name) => !fields.includes(name));
+  if (extra.length > 0) throw new RecordBridgeError(`unexpected input field(s) ${extra.join(', ')}; the typed entry point takes ${fields.join(', ')}`);
   return input;
 }
 
@@ -62,4 +63,9 @@ export function executeFromRecords(input: RecordInput & { readonly package: Comp
 
 export function executePreviewFromRecords(input: RecordInput & { readonly package: PreviewPackage }): RawPreviewResult & ZoneFallback {
   return run(runtime(input), (raw) => executePreviewFromRawRecords(input.package, raw));
+}
+
+/** The Need of one query (card P5.7b): the same result as `queryNeed` over raw records, from typed records. */
+export function queryNeedFromRecords(input: RecordInput & { readonly package: CompiledPackage; readonly query: string }): QueryNeedResult & ZoneFallback {
+  return run(runtime(input, [...FIELDS, 'query']), (raw) => queryNeed({ ...raw, package: input.package, query: input.query }));
 }

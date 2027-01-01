@@ -20,7 +20,7 @@ import {
   compileTextPreview,
   experimentalExecuteFromRecords,
   experimentalNextAssessmentInput as nextInput,
-  experimentalQueryNeed as queryNeed,
+  experimentalQueryNeedFromRecords,
   experimentalReevaluateAssessmentTransition as reevaluate,
   experimentalValidateAssessmentResponse as validate,
   type AssessmentValidationInput,
@@ -50,6 +50,8 @@ const json = <T>(v: T): T => JSON.parse(JSON.stringify(oldForm(v)));
 
 /** P5.7a: the engine is run through the typed entry point, on the test's JSON records as typed records. */
 const execute = (pkg: CompiledPackage, raw: unknown) => typed.executeTyped(pkg, raw as never);
+/** The same for the Need of one query (P5.7b). */
+const queryNeed = (input: { package: unknown; query: string; [k: string]: unknown }) => typed.needTyped(input.package as CompiledPackage, input.query, input);
 type Json = { [k: string]: any };
 /** The statements of a snapshot as typed statements. */
 const typedSnapshot = (s: Json) => ({ id: s.id, coverage: s.coverage.map(typed.typedCoverage), failures: s.failures.map(typed.typedFailure), rejectedItems: s.rejectedItems.map(typed.typedRejectedItem) });
@@ -436,7 +438,7 @@ describe('typed records in the assessment loop (cards P3.14, P3.15)', () => {
     const evaluate = (id: string, storedAt: string) => {
       const input = { subject: 'P1', contextEpisode: E1, contextEncounter: N1, revisions: [typedChart(storedAt), answer], retractions: [], snapshot: typedStatements(id) };
       const run = experimentalExecuteFromRecords({ package: PKG.G, context: buildContext({ subject: 'P1', episode: E1, encounter: N1 }), records: input.revisions as never, retractions: [], snapshot: buildSnapshot(input.snapshot as never) });
-      return json({ outputs: run.outputs, need: queryNeed({ ...input, package: PKG.G, query: 'q.demo' } as never).need });
+      return json({ outputs: run.outputs, need: experimentalQueryNeedFromRecords({ package: PKG.G, query: 'q.demo', context: buildContext({ subject: 'P1', episode: E1, encounter: N1 }), records: input.revisions as never, retractions: [], snapshot: buildSnapshot(input.snapshot as never) }).need });
     };
     const saved = evaluate('snap-2', S1);
     const reimported = evaluate('snap-9', S2);

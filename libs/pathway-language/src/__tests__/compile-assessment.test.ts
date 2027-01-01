@@ -14,7 +14,8 @@ import { join } from 'node:path';
 import { canonicalJson } from '../s1/payload';
 import { compiledKind } from '../compile/compile';
 import { contractDigest, contractDigestProjection } from '../identity';
-import { compileText, compileTextPreview, experimentalQueryNeed } from '../index';
+import { compileText, compileTextPreview } from '../index';
+import { needTyped } from './support/typed-records';
 import type { CompiledPackage } from '../compile/types';
 import { scenarioInput } from '../try/try-ppl';
 import { after, gerd as G, place, problems, uti as H, undecided } from './support/programs';
@@ -153,7 +154,7 @@ describe('authenticity and immutability', () => {
   it('the existing Need entry point accepts the package with a descriptor and computes the B2b key', () => {
     const pkg = compiled(G());
     const sc = JSON.parse(readFileSync(join(ROOT, 'try/gerd/scenarios/missing.json'), 'utf8'));
-    const r = experimentalQueryNeed({ package: pkg, query: 'q.demo', ...scenarioInput(sc).input });
+    const r = needTyped(pkg, 'q.demo', scenarioInput(sc).input);
     expect(r.need?.kind).toBe('evidence');
     expect(r.need && 'key' in r.need ? r.need.key.contractDigest.sha256 : null).toBe(CONTRACT_DIGEST.G);
   });

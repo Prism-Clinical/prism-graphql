@@ -21,7 +21,6 @@ import {
   compileText,
   experimentalConvertAcceptedAssessment,
   experimentalNextAssessmentInput,
-  experimentalQueryNeed,
   experimentalReevaluateAssessmentTransition,
   experimentalSelectForQuery,
   experimentalValidateAssessmentResponse,
@@ -118,7 +117,7 @@ const input = (content: Content, ctx: J, over: J = {}) => ({ subject: 'P1', cont
 
 /** A request through the runner's request facility: the key and the origin from one evaluation input. */
 function issue(pkg: CompiledPackage, query: string, requestId: string, ctx: J, content: Content = ROOT_CONTENT): J {
-  const n = experimentalQueryNeed({ ...input(content, ctx), package: pkg, query } as never);
+  const n = typed.needTyped(pkg, query, input(content, ctx));
   if (n.need.kind !== 'evidence') throw new Error(`no evidence Need: ${JSON.stringify(n.need)}`);
   const decl = pkg.declarations.find((d) => d.id === query) as J;
   return assessmentRequestRecord(requestId, n.need.key, descriptorDigest(decl.assessment, (m) => { throw new Error(m); }), content.snapshot.id, ctx);
@@ -137,7 +136,7 @@ const transition = (pkg: CompiledPackage, requests: J[], accepted: unknown[], pa
 const childOf = (t: J): Content => oldForm({ revisions: t.revisions, retractions: t.retractions, snapshot: t.snapshot }) as Content;
 const reeval = (pkg: CompiledPackage, query: string, t: unknown, ctx: J, over: J = {}) =>
   experimentalReevaluateAssessmentTransition({ package: pkg, query, transition: t, subject: 'P1', contextEpisode: { known: 'E1' }, contextEncounter: ctx, ...over } as never) as unknown as J;
-const need = (pkg: CompiledPackage, query: string, content: Content, ctx: J) => experimentalQueryNeed({ ...input(content, ctx), package: pkg, query } as never) as unknown as J;
+const need = (pkg: CompiledPackage, query: string, content: Content, ctx: J) => typed.needTyped(pkg, query, input(content, ctx)) as unknown as J;
 const ev = (n: J) => n.queryEvidence.evidence as J;
 const refs = (ids: J[]) => ids.map((n) => `${n.revision.source}/${n.revision.localId}@${n.revision.revision}`);
 /** Typed records are read in their old form (card P3.15). */

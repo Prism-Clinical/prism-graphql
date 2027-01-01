@@ -20,7 +20,6 @@ import {
   compileText,
   compileTextPreview,
   present,
-  experimentalQueryNeed,
   experimentalValidateAssessmentResponse as validate,
   QueryNeedConfigurationError,
   type AssessmentValidationInput,
@@ -28,6 +27,7 @@ import {
   type CompiledPackage,
 } from '../index';
 import { gerd, uti } from './support/programs';
+import { needTyped } from './support/typed-records';
 
 type P = 'G' | 'H';
 const source = (p: P): string => (p === 'G' ? gerd() : uti());
@@ -167,7 +167,7 @@ describe('fixtures reproduce the contract values', () => {
   it.each(PROGRAMS)('%s: the Need at N is an evidence Need with exactly the request key (B2b W0)', (p) => {
     const { requests, registry, actor: _a, submission, ...need } = input(p);
     void requests, registry, _a, submission;
-    expect(experimentalQueryNeed({ ...need, query: 'q.demo' }).need).toEqual({ kind: 'evidence', key: needKey(p), causes: ['Missing'] });
+    expect(needTyped(need.package, 'q.demo', need).need).toEqual({ kind: 'evidence', key: needKey(p), causes: ['Missing'] });
   });
 });
 
@@ -287,7 +287,7 @@ describe('program changes after issue (steps 8–10; PA-014)', () => {
     const pkg = variant(p, (text) => text.replace(/(ask clinician '[^']*)'/u, "$1 '"));
     const { requests, registry, actor: _a, submission, ...need } = input(p, { package: pkg });
     void requests, registry, _a, submission;
-    expect(experimentalQueryNeed({ ...need, query: 'q.demo' }).need).toMatchObject({ kind: 'evidence', key: needKey(p) });
+    expect(needTyped(need.package, 'q.demo', need).need).toMatchObject({ kind: 'evidence', key: needKey(p) });
     expect(run(p, { package: pkg })).toEqual(rejected('StaleDescriptor'));
   });
   it.each(PROGRAMS)('%s: descriptor removed → StaleDescriptor (example 18)', (p) => {

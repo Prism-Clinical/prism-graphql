@@ -41,7 +41,6 @@ import {
   experimentalCauseAttribution,
   type CauseAttributionResult,
   experimentalQueryDecision,
-  experimentalQueryNeed,
   experimentalQueryEvidence,
   type QueryEvidenceResult,
   experimentalGapRelevance,
@@ -73,6 +72,7 @@ import {
   type PossibleCurrent,
   type S1Result,
   type S2Result,
+  experimentalQueryNeedFromRecords,
 } from '../../index';
 
 /** Trace facts that S1 decides (README "Trace-assertion vocabulary"). */
@@ -849,11 +849,7 @@ export function runFixtures(fixtures: readonly EvidenceFixture[] = EVIDENCE_FIXT
     if (exp.needs && evRes && fx.kind === 'evaluation') {
       report.needApplicable += 1;
       report.obligationsUnchecked += exp.needs.obligations.length;
-      const r = experimentalQueryNeed({
-        package: compiledQuery as CompiledPackage,
-        query: query.query.id,
-        ...raw,
-      });
+      const r = experimentalQueryNeedFromRecords({ package: compiledQuery as CompiledPackage, query: query.query.id, ...fx.input });
       const problems: string[] = [];
       if (!isDeepStrictEqual(r.queryEvidence, evRes)) problems.push('Need evaluation differs from the query-bound evaluation');
       const want = exp.needs.evidence;
