@@ -9,6 +9,8 @@ type Query {
   "The newest 200 submissions, or those of one plan. Anyone can submit under any name, so none stands for the others."
   submissions(library: String): [SubmissionSummary!]!
   submission(id: ID!): Submission
+  "Runs more test patients together with those of a submission, and saves nothing."
+  tryTests(id: ID!, files: [FileInput!]!): CheckResult!
   "The build of the PPL library that runs now."
   libraryBuild: String!
 }
@@ -16,6 +18,8 @@ type Query {
 type Mutation {
   "Checks the files again and keeps them, unless the check finds an error."
   submit(files: [FileInput!]!, authorName: String!): SubmitResult!
+  "The same, and keeps them, unless one cannot be read."
+  addTests(id: ID!, files: [FileInput!]!): AddTestsResult!
 }
 
 input FileInput {
@@ -24,6 +28,9 @@ input FileInput {
 }
 
 enum FileRole { plan part case document }
+enum CaseStatus { passed failed notRun }
+"How the expected results came about: with a file, or written before or after seeing the result."
+enum Origin { file before after }
 enum Severity { error warning }
 
 type CheckedFile { name: String! role: FileRole! }
@@ -43,6 +50,10 @@ type CheckResult {
   blockerCount: Int!
   rules: [Rule!]!
   documents: [DocumentLines!]!
+  "The test patients, run now."
+  cases: [CaseResult!]!
+  "What no patient that ran shows. Empty when there is no test."
+  notShown: [NotShown!]!
   canSave: Boolean!
 }
 
@@ -67,6 +78,23 @@ type Rule {
   cites: [Citation!]!
   reads: [String!]!
 }
+
+type CaseResult {
+  file: String!
+  name: String!
+  line: Int!
+  "notRun is never a pass: reasons says why."
+  status: CaseStatus!
+  reasons: [String!]!
+  differences: [Difference!]!
+  "The results that the case does not mention."
+  notChecked: [String!]!
+  outcomes: [Outcome!]!
+}
+"In the words of an expect line."
+type Difference { line: Int! rule: String! expected: String! actual: String! }
+type Outcome { rule: String! kind: String! value: String! causes: [String!]! }
+type NotShown { rule: String! kind: String! values: [String!]! }
 
 type Citation { name: String! file: String! fromLine: Int! toLine: Int! }
 
@@ -101,7 +129,10 @@ type Submission {
   libraryBuild: String!
   createdAt: String!
   files: [StoredFile!]!
-  "Worked out again each time. Null when an operator removed one of the texts."
+  tests: [StoredTest!]!
+  "The plan with its tests, run again each time. Null when an operator removed the plan or a document."
+  tested: CheckResult
+  "The plan without its tests, so that no test can keep a plan from being shown."
   check: CheckResult
 }
 
@@ -112,6 +143,10 @@ type StoredFile {
   "Null once an operator has removed it."
   text: String
 }
+
+type StoredTest { name: String! origin: Origin! "Null once an operator has removed it." text: String }
+
+type AddTestsResult { check: CheckResult! saved: Boolean! }
 
 type SubmitResult {
   check: CheckResult!

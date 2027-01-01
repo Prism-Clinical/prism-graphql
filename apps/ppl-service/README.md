@@ -9,7 +9,8 @@ Design: [SUBMIT](../../docs/superpowers/specs/2027-01-01-ppl-submit-and-test-des
 | `schema.graphql` | What the dashboard can ask |
 | `src/operations.ts` | The requests it answers, by name. It takes no query from outside |
 | `src/files.ts` | What a file is, and how much one request may hold: 64 files, 20,000 lines, 2 MB |
-| `src/check.ts` | Compiles a plan with its documents. Messages are the compiler's own, and the result is at most 2 MB |
+| `src/check.ts` | Compiles a plan with its documents, and runs its test patients, at most 100. Messages are the compiler's own, and the result is at most 2 MB |
+| `db/002_tests.sql` | The test patients of a submission. They are kept beside it, because a submission never changes |
 | `src/run-check.ts`, `src/worker.ts` | Runs each check in a worker: 2 at once, 10 seconds, 256 MB |
 | `src/store.ts`, `db/001_submissions.sql` | Keeps every text once, under its SHA-256. 1 GiB in texts and names, 10,000 submissions |
 | `src/server.ts`, `src/index.ts` | HTTP on `127.0.0.1` |
@@ -23,7 +24,8 @@ npm --prefix libs/pathway-language ci
 npm --prefix libs/pathway-language run build
 npm --prefix apps/ppl-service ci
 npm --prefix apps/ppl-service run build
-psql "$PPL_DATABASE_URL" -v ON_ERROR_STOP=1 -f apps/ppl-service/db/001_submissions.sql   # once, on an empty database
+# once, on an empty database:
+psql "$PPL_DATABASE_URL" -v ON_ERROR_STOP=1 -f apps/ppl-service/db/001_submissions.sql -f apps/ppl-service/db/002_tests.sql
 PPL_DATABASE_URL=postgres://… npm --prefix apps/ppl-service start
 ```
 

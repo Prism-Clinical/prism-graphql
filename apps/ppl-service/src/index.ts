@@ -12,7 +12,7 @@ async function main(): Promise<void> {
   const pool = new Pool({ connectionString, max: 5 });
   // Without a listener, a lost connection would end the process.
   pool.on('error', (error) => console.error(`database connection lost: ${error.name}`));
-  await pool.query('SELECT 1 FROM submission LIMIT 1');
+  await pool.query('SELECT 1 FROM submission, test LIMIT 1');
 
   const libraryBuild = readFileSync(join(__dirname, 'library-build.txt'), 'utf8').trim();
   const server = await createServer({ store: new Store(pool), runCheck, libraryBuild });

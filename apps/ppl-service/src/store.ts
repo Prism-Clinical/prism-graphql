@@ -23,8 +23,19 @@ export interface SubmissionSummary {
   readonly createdAt: Date;
 }
 
+/** How the expected results of a test came about (SUBMIT R-SUB-13): it came with a file, or was written before or after seeing the result. */
+export type Origin = 'file' | 'before' | 'after';
+
+export interface StoredTest {
+  readonly name: string;
+  readonly origin: Origin;
+  readonly text: string | null;
+}
+
 export interface Submission extends SubmissionSummary {
   readonly files: readonly StoredFile[];
+  /** Added at any time, in the order they came. */
+  readonly tests: readonly StoredTest[];
 }
 
 export interface NewSubmission {
@@ -38,6 +49,13 @@ export interface NewSubmission {
 export class StoreFull extends Error {
   constructor() {
     super('There is no room for new submissions. Ask an operator.');
+  }
+}
+
+/** Somebody else added tests between the check and the save. */
+export class TestsChanged extends Error {
+  constructor() {
+    super('Somebody added test patients at the same moment. Nothing was saved. Try again.');
   }
 }
 
@@ -57,13 +75,30 @@ export class Store {
     this.maxSubmissions = options.maxSubmissions ?? 10_000;
   }
 
-  async save(input: NewSubmission): Promise<Submission> {
+  save(input: NewSubmission): Promise<Submission> {
+    return this.change((client) => this.insert(client, input));
+  }
+
+  /** Adds tests to a submission. `known` is how many it had when they were checked together. */
+  addTests(id: string, known: number, files: readonly { readonly name: string; readonly text: string }[], origin: Origin): Promise<void> {
+    return this.change(async (client) => {
+      const { rows } = await client.query('SELECT 1 FROM test WHERE submission_id = $1', [id]);
+      if (rows.length !== known) throw new TestsChanged();
+      await this.insertTests(client, id, files, origin);
+      await this.checkRoom(client);
+    });
+  }
+
+  /** One change at a time, all of it or none of it. */
+  private async change<T>(work: (client: PoolClient) => Promise<T>): Promise<T> {
     const client = await this.pool.connect();
     try {
       await client.query('BEGIN');
-      const saved = await this.insert(client, input);
+      // ponytail: one lock for every save. It guards the total and the next number; a lock for each library is enough if saves ever wait.
+      await client.query('SELECT pg_advisory_xact_lock(4018)');
+      const done = await work(client);
       await client.query('COMMIT');
-      return saved;
+      return done;
     } catch (error) {
       await client.query('ROLLBACK');
       throw error;
@@ -72,13 +107,32 @@ export class Store {
     }
   }
 
-  private async insert(client: PoolClient, input: NewSubmission): Promise<Submission> {
-    // ponytail: one lock for every save. It guards the total and the next number; a lock for each library is enough if saves ever wait.
-    await client.query('SELECT pg_advisory_xact_lock(4018)');
-    const files = input.files.map((file) => ({ ...file, sha256: createHash('sha256').update(file.text, 'utf8').digest('hex') }));
+  private async keepText(client: PoolClient, text: string): Promise<string> {
+    const sha256 = createHash('sha256').update(text, 'utf8').digest('hex');
+    await client.query('INSERT INTO file_text (sha256, text, bytes) VALUES ($1, $2, $3) ON CONFLICT (sha256) DO NOTHING', [sha256, text, Buffer.byteLength(text, 'utf8')]);
+    return sha256;
+  }
+
+  private async insertTests(client: PoolClient, id: string, files: readonly { readonly name: string; readonly text: string }[], origin: Origin): Promise<void> {
     for (const file of files) {
-      await client.query('INSERT INTO file_text (sha256, text, bytes) VALUES ($1, $2, $3) ON CONFLICT (sha256) DO NOTHING', [file.sha256, file.text, Buffer.byteLength(file.text, 'utf8')]);
+      const sha256 = await this.keepText(client, file.text);
+      // clock_timestamp, because now() is the same for the whole transaction and the order would be lost.
+      await client.query('INSERT INTO test (submission_id, name, sha256, origin, created_at) VALUES ($1, $2, $3, $4, clock_timestamp()) ON CONFLICT (submission_id, sha256) DO NOTHING', [id, file.name, sha256, origin]);
     }
+  }
+
+  private async checkRoom(client: PoolClient): Promise<void> {
+    // After the rows, so that this save is counted too. 200 bytes stand for what a row takes besides its name.
+    // ponytail: adds up every row at each save. Keep a running total if a save ever gets slow.
+    const { rows: held } = await client.query<{ bytes: string; submissions: string }>(
+      `SELECT (SELECT coalesce(sum(bytes), 0) FROM file_text WHERE text IS NOT NULL)
+            + (SELECT coalesce(sum(octet_length(name) + 200), 0) FROM (SELECT name FROM submission_file UNION ALL SELECT name FROM test) named) AS bytes,
+              (SELECT count(*) FROM submission) AS submissions`,
+    );
+    if (Number(held[0]!.bytes) > this.maxBytes || Number(held[0]!.submissions) > this.maxSubmissions) throw new StoreFull();
+  }
+
+  private async insert(client: PoolClient, input: NewSubmission): Promise<Submission> {
     const { rows } = await client.query<SubmissionSummary>(
       `INSERT INTO submission (library, version, number, author_name, library_build)
        SELECT $1::text, $2::text, coalesce(max(number), 0) + 1, $3, $4 FROM submission WHERE library = $1::text AND version = $2::text
@@ -86,17 +140,12 @@ export class Store {
       [input.library, input.version, input.authorName, input.libraryBuild],
     );
     const submission = rows[0]!;
-    for (const [position, file] of files.entries()) {
-      await client.query('INSERT INTO submission_file (submission_id, position, role, name, sha256) VALUES ($1, $2, $3, $4, $5)', [submission.id, position, file.role, file.name, file.sha256]);
+    for (const [position, file] of input.files.filter((f) => f.role !== 'case').entries()) {
+      await client.query('INSERT INTO submission_file (submission_id, position, role, name, sha256) VALUES ($1, $2, $3, $4, $5)', [submission.id, position, file.role, file.name, await this.keepText(client, file.text)]);
     }
-    // After the rows, so that this save is counted too. 200 bytes stand for what a row takes besides its name.
-    // ponytail: adds up every row at each save. Keep a running total if a save ever gets slow.
-    const { rows: held } = await client.query<{ bytes: string; submissions: string }>(
-      `SELECT (SELECT coalesce(sum(bytes), 0) FROM file_text WHERE text IS NOT NULL) + (SELECT coalesce(sum(octet_length(name) + 200), 0) FROM submission_file) AS bytes,
-              (SELECT count(*) FROM submission) AS submissions`,
-    );
-    if (Number(held[0]!.bytes) > this.maxBytes || Number(held[0]!.submissions) > this.maxSubmissions) throw new StoreFull();
-    return { ...submission, files: await filesOf(client, submission.id) };
+    await this.insertTests(client, submission.id, input.files.filter((f) => f.role === 'case'), 'file');
+    await this.checkRoom(client);
+    return { ...submission, ...(await contentOf(client, submission.id)) };
   }
 
   /** The newest 200 submissions, of every library or of one. */
@@ -111,11 +160,12 @@ export class Store {
   async get(id: string): Promise<Submission | null> {
     if (!UUID.test(id)) return null;
     const { rows } = await this.pool.query<SubmissionSummary>(`SELECT ${SUMMARY} FROM submission WHERE id = $1`, [id]);
-    return rows[0] === undefined ? null : { ...rows[0], files: await filesOf(this.pool, id) };
+    return rows[0] === undefined ? null : { ...rows[0], ...(await contentOf(this.pool, id)) };
   }
 }
 
-async function filesOf(from: Pool | PoolClient, id: string): Promise<StoredFile[]> {
-  const { rows } = await from.query<StoredFile>('SELECT f.name, f.role, f.sha256, t.text FROM submission_file f JOIN file_text t USING (sha256) WHERE f.submission_id = $1 ORDER BY f.position', [id]);
-  return rows;
+async function contentOf(from: Pool | PoolClient, id: string): Promise<Pick<Submission, 'files' | 'tests'>> {
+  const files = await from.query<StoredFile>('SELECT f.name, f.role, f.sha256, t.text FROM submission_file f JOIN file_text t USING (sha256) WHERE f.submission_id = $1 ORDER BY f.position', [id]);
+  const tests = await from.query<StoredTest>('SELECT c.name, c.origin, t.text FROM test c JOIN file_text t USING (sha256) WHERE c.submission_id = $1 ORDER BY c.created_at, c.id', [id]);
+  return { files: files.rows, tests: tests.rows };
 }

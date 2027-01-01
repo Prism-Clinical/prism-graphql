@@ -21,7 +21,7 @@ beforeAll(async () => {
   pool = await testPool();
   for (const method of ['log', 'info', 'warn', 'error'] as const) jest.spyOn(console, method).mockImplementation((...args) => { written.push(args.join(' ')); });
 });
-beforeEach(() => pool.query('TRUNCATE submission_file, submission, file_text'));
+beforeEach(() => pool.query('TRUNCATE test, submission_file, submission, file_text'));
 afterEach(() => servers.splice(0).forEach((server) => server.close()));
 afterAll(async () => { await pool?.end(); jest.restoreAllMocks(); });
 
@@ -116,6 +116,62 @@ it.each([new CheckTimeout(), new CheckCrashed(), new TooBusy()])('tells the auth
 it('tells the author when there is no room', async () => {
   const ask = await start({}, 10);
   expect((await ask('Submit', { files: FILES, authorName: 'A' })).errors![0]!.message).toBe('There is no room for new submissions. Ask an operator.');
+});
+
+describe('test patients', () => {
+  const CASES = fixture('knee.pplcase');
+  const added = (text: string, name = 'more.pplcase') => [{ name, text }];
+  const second = CASES.slice(CASES.indexOf('case "nothing'));
+  const saveOne = async (ask: Awaited<ReturnType<typeof start>>) =>
+    (await ask('Submit', { files: [...FILES, { name: 'knee.pplcase', text: CASES.slice(0, CASES.indexOf('case "nothing')) }], authorName: 'A' })).data.submit.submission.id as string;
+  const content = async (ask: Awaited<ReturnType<typeof start>>, id: string) => (await ask('Tests', { id })).data.submission;
+
+  it('keeps those that came with the plan, runs more without saving, and then adds them', async () => {
+    const ask = await start();
+    const id = await saveOne(ask);
+    expect(await content(ask, id)).toMatchObject({ tests: [{ name: 'knee.pplcase', origin: 'file' }], tested: { cases: [{ name: 'an open wound', status: 'passed' }] } });
+    // The plan is shown without running them, so that no test can keep it from being shown.
+    expect((await ask('Content', { id })).data.submission).toMatchObject({ files: [{ name: 'knee.ppl' }, { name: 'knee.txt' }], tests: [{ name: 'knee.pplcase' }], check: { canSave: true, cases: [] } });
+    const tried = (await ask('TryTests', { id, files: added(second) })).data.tryTests;
+    expect(tried.cases.map((c: { name: string }) => c.name)).toEqual(['an open wound', 'nothing serious']);
+    expect((await content(ask, id)).tests).toHaveLength(1);
+    expect((await ask('AddTests', { id, files: added(second) })).data.addTests.saved).toBe(true);
+    expect((await ask('AddTests', { id, files: added(second) })).data.addTests.saved).toBe(true);
+    expect((await content(ask, id)).tested.cases).toHaveLength(2);
+  });
+
+  it('keeps none that cannot be read', async () => {
+    const ask = await start();
+    const id = await saveOne(ask);
+    const answer = (await ask('AddTests', { id, files: added(second.replace('NotApplicable', 'Maybe')) })).data.addTests;
+    expect(answer).toMatchObject({ saved: false, check: { canSave: false, errorCount: 1, messages: [{ file: 'more.pplcase' }] } });
+    expect((await content(ask, id)).tests).toHaveLength(1);
+  });
+
+  it.each([
+    ['a document', added('A leaflet')],
+    ['a plan', added(FILES[0]!.text)],
+    ['nothing', []],
+  ])('does not take %s for a test', async (_, files) => {
+    const ask = await start();
+    const id = await saveOne(ask);
+    expect((await ask('AddTests', { id, files })).errors![0]!.message).toBe('Only test patients can be added here. Such a file starts with the word case.');
+  });
+
+  it('says so when there is no such plan, and when two different files have one name', async () => {
+    const ask = await start();
+    expect((await ask('TryTests', { id: 'nonsense', files: added(second) })).errors![0]!.message).toMatch(/cannot be tested/);
+    const id = await saveOne(ask);
+    expect((await ask('AddTests', { id, files: added(second, 'knee.pplcase') })).data.addTests).toMatchObject({ saved: false, check: { problems: ['Two files are named "knee.pplcase". Give each its own name.'] } });
+  });
+
+  it('runs the other tests when the text of one was removed', async () => {
+    const ask = await start();
+    const id = await saveOne(ask);
+    await ask('AddTests', { id, files: added(second) });
+    await pool.query("UPDATE file_text SET text = NULL WHERE text LIKE 'case \"nothing%'");
+    expect(await content(ask, id)).toMatchObject({ tests: [{}, { name: 'more.pplcase', text: null }], tested: { cases: [{ name: 'an open wound', status: 'passed' }] } });
+  });
 });
 
 it('says nothing about any other failure', async () => {

@@ -1,10 +1,10 @@
 import type { Pool } from 'pg';
-import { Store, StoreFull, type NewSubmission } from '../store';
+import { Store, StoreFull, TestsChanged, type NewSubmission } from '../store';
 import { testPool } from './database';
 
 let pool: Pool;
 beforeAll(async () => { pool = await testPool(); });
-beforeEach(() => pool.query('TRUNCATE submission_file, submission, file_text'));
+beforeEach(() => pool.query('TRUNCATE test, submission_file, submission, file_text'));
 afterAll(() => pool?.end());
 
 const DOCUMENT = '\ufeffOne\r\n\r\nThree, with no ending';
@@ -83,4 +83,38 @@ it('knows no submission for an id that is none', async () => {
   const store = new Store(pool);
   expect(await store.get('nonsense')).toBeNull();
   expect(await store.get('00000000-0000-4000-8000-000000000000')).toBeNull();
+});
+
+const test = (name: string, text: string) => ({ name, text });
+
+it('keeps the cases of a submission as its tests, and not among its files', async () => {
+  const store = new Store(pool);
+  const saved = await store.save(input({ files: [...input().files, { name: 'a.pplcase', role: 'case', text: 'case "a"' }] }));
+  expect(saved.files.map((f) => f.name)).toEqual(['knee.ppl', 'knee.txt']);
+  expect(saved.tests).toEqual([{ name: 'a.pplcase', origin: 'file', text: 'case "a"' }]);
+  expect(await store.get(saved.id)).toEqual(saved);
+});
+
+it('adds tests in their order, and the same text once', async () => {
+  const store = new Store(pool);
+  const { id } = await store.save(input());
+  await store.addTests(id, 0, [test('z', 'case "z"'), test('a', 'case "a"')], 'file');
+  await store.addTests(id, 2, [test('again', 'case "z"')], 'file');
+  expect((await store.get(id))!.tests.map((t) => t.name)).toEqual(['z', 'a']);
+});
+
+it('keeps nothing when somebody else added tests since the check', async () => {
+  const store = new Store(pool);
+  const { id } = await store.save(input());
+  const both = await Promise.allSettled([store.addTests(id, 0, [test('a', 'case "a"')], 'file'), store.addTests(id, 0, [test('b', 'case "b"')], 'file')]);
+  expect(both.map((r) => r.status).sort()).toEqual(['fulfilled', 'rejected']);
+  expect(both.find((r) => r.status === 'rejected')).toMatchObject({ reason: expect.any(TestsChanged) });
+  expect(await count('test')).toBe(1);
+});
+
+it('counts tests towards the limit', async () => {
+  const store = new Store(pool, { maxBytes: 1000 });
+  const { id } = await store.save(input());
+  await expect(store.addTests(id, 0, [test('a', `case "${'x'.repeat(600)}"`)], 'file')).rejects.toThrow(StoreFull);
+  expect([await count('test'), await count('file_text')]).toEqual([0, 2]);
 });

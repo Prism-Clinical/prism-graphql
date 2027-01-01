@@ -6,19 +6,19 @@ import { expressMiddleware } from '@as-integrations/express4';
 import express, { type ErrorRequestHandler, type RequestHandler } from 'express';
 import { GraphQLError } from 'graphql';
 import type { CheckResult } from './check';
-import { tooMuch, type SubmittedFile } from './files';
+import { roleOf, tooMuch, type SubmittedFile } from './files';
 import { OPERATIONS } from './operations';
 import { CheckCrashed, CheckTimeout, TooBusy } from './run-check';
-import { StoreFull, type Store, type Submission, type SubmissionSummary } from './store';
+import { StoreFull, TestsChanged, type Store, type Submission, type SubmissionSummary } from './store';
 
 const MAX_BYTES = 2_097_152;
 
 /** A refusal whose words are for the author. */
 class Refused extends Error {}
-const SHOWN = [Refused, CheckTimeout, CheckCrashed, TooBusy, StoreFull];
+const SHOWN = [Refused, CheckTimeout, CheckCrashed, TooBusy, StoreFull, TestsChanged];
 
 export interface ServiceParts {
-  readonly store: Pick<Store, 'save' | 'list' | 'get'>;
+  readonly store: Pick<Store, 'save' | 'list' | 'get' | 'addTests'>;
   readonly runCheck: (files: readonly SubmittedFile[]) => Promise<CheckResult>;
   readonly libraryBuild: string;
 }
@@ -41,6 +41,20 @@ export async function createServer({ store, runCheck, libraryBuild }: ServicePar
     if (refusal !== null) throw new Refused(refusal);
     return runCheck(files);
   };
+  /** The texts of a submission with its tests, or null when the plan or a document was removed. A removed test hides no other. */
+  const textsOf = ({ files, tests }: Submission): SubmittedFile[] | null => {
+    if (files.some((file) => file.text === null)) return null;
+    return [...files, ...tests].flatMap(({ name, text }) => (text === null ? [] : [{ name, text }]));
+  };
+  const withTests = async (id: string, files: readonly SubmittedFile[]) => {
+    if (files.length === 0 || files.some((file) => roleOf(file.text) !== 'case')) throw new Refused('Only test patients can be added here. Such a file starts with the word case.');
+    const submission = await store.get(id);
+    const texts = submission && textsOf(submission);
+    if (!submission || !texts) throw new Refused('This plan cannot be tested, because it or one of its documents is not there.');
+    // The same file again is no new test.
+    const added = files.filter((file) => !submission.tests.some((test) => test.text === file.text));
+    return { known: submission.tests.length, added, result: await check([...texts, ...added]) };
+  };
   const shown = <T extends SubmissionSummary>(submission: T) => ({ ...submission, createdAt: submission.createdAt.toISOString() });
 
   const apollo = new ApolloServer({
@@ -53,12 +67,17 @@ export async function createServer({ store, runCheck, libraryBuild }: ServicePar
           const found = await store.get(id);
           return found && shown(found);
         },
+        tryTests: async (_: unknown, { id, files }: { id: string; files: SubmittedFile[] }) => (await withTests(id, files)).result,
         libraryBuild: () => libraryBuild,
       },
       Submission: {
-        check: ({ files }: Submission) => {
-          const texts = files.flatMap(({ name, text }) => (text === null ? [] : [{ name, text }]));
-          return texts.length < files.length ? null : check(texts);
+        check: (submission: Submission) => {
+          const texts = textsOf({ ...submission, tests: [] });
+          return texts && check(texts);
+        },
+        tested: (submission: Submission) => {
+          const texts = textsOf(submission);
+          return texts && check(texts);
         },
       },
       Mutation: {
@@ -73,6 +92,12 @@ export async function createServer({ store, runCheck, libraryBuild }: ServicePar
             files: files.map((file, i) => ({ ...file, role: result.files[i]!.role })),
           });
           return { check: result, submission: shown(saved) };
+        },
+        addTests: async (_: unknown, { id, files }: { id: string; files: SubmittedFile[] }) => {
+          const { known, added, result } = await withTests(id, files);
+          // The mark is set here: what comes through this request came with a file (SUBMIT R-SUB-13).
+          if (result.canSave) await store.addTests(id, known, added, 'file');
+          return { check: result, saved: result.canSave };
         },
       },
     },

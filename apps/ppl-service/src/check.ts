@@ -1,4 +1,4 @@
-import { compileTextPreview, outlineProgram, publicationBlockers, type PplDiagnostic } from '@prism/pathway-language';
+import { caseOutcomes, compileTextPreview, outlineProgram, parseCases, publicationBlockers, runCase, runPatient, type CaseNode, type CaseOutcome, type PplDiagnostic, type PreviewPackage } from '@prism/pathway-language';
 import { roleOf, type FileRole, type SubmittedFile } from './files';
 
 /** One message of the PPL compiler, with the line it is about. Very long ones are shortened, and then hold "…". */
@@ -33,6 +33,20 @@ export interface DocumentLines {
   readonly notRules: readonly { readonly fromLine: number; readonly toLine: number; readonly reason: string }[];
 }
 
+/** One test patient. */
+export interface CaseResult {
+  readonly file: string;
+  readonly name: string;
+  readonly line: number;
+  /** `notRun` is never a pass: `reasons` says why. */
+  readonly status: 'passed' | 'failed' | 'notRun';
+  readonly reasons: readonly string[];
+  readonly differences: readonly { readonly line: number; readonly rule: string; readonly expected: string; readonly actual: string }[];
+  /** The results that the case does not mention. */
+  readonly notChecked: readonly string[];
+  readonly outcomes: readonly { readonly rule: string; readonly kind: string; readonly value: string; readonly causes: readonly string[] }[];
+}
+
 export interface CheckResult {
   readonly files: readonly { readonly name: string; readonly role: FileRole }[];
   readonly library: string | null;
@@ -48,11 +62,17 @@ export interface CheckResult {
   readonly blockerCount: number;
   readonly rules: readonly Rule[];
   readonly documents: readonly DocumentLines[];
+  readonly cases: readonly CaseResult[];
+  /** What no patient that ran shows: a recommendation never proposed or never withheld, another rule never true or never false (SUBMIT R-SUB-14). */
+  readonly notShown: readonly { readonly rule: string; readonly kind: string; readonly values: readonly string[] }[];
   /** True when there is no problem and no error. Undecided items do not prevent saving (SUBMIT R-SUB-3). */
   readonly canSave: boolean;
 }
 
+/** The words of an `expect` line. */
+const KIND = { EvidenceQuery: 'evidence', Predicate: 'define', Finding: 'finding', Recommendation: 'recommendation' } as const;
 const SHOWN = 100;
+const MAX_CASES = 100;
 const MAX_RESULT = 2_000_000;
 
 /** At most `max` characters of a text, with the place `at` among them. */
@@ -78,13 +98,28 @@ function problemsOf(files: readonly SubmittedFile[], roles: readonly FileRole[])
     // PostgreSQL holds neither, so the text could not be kept as it is.
     if (text.includes('\u0000') || !text.isWellFormed()) problems.push(`"${name}" holds characters that are not text, so it cannot be kept.`);
   }
-  if (roles.includes('case')) problems.push('Test cases cannot be submitted yet.');
   if (roles.includes('part') || roles.filter((role) => role === 'plan').length > 1) problems.push('A plan in several files cannot be submitted yet.');
   else if (!roles.includes('plan')) problems.push('There is no PPL plan among these files. A plan starts with "ppl 2".');
   return problems;
 }
 
-/** Checks a plan together with its documents. It saves nothing and opens no file. */
+function runOne(node: CaseNode, pkg: PreviewPackage): { readonly result: CaseResult; readonly outcomes: readonly CaseOutcome[] } {
+  const compared = runCase(node, pkg);
+  const outcomes = compared.errors.length > 0 ? [] : caseOutcomes(pkg, runPatient(node, pkg));
+  return {
+    outcomes,
+    result: {
+      file: node.span.file, name: node.name.value, line: node.span.start.line,
+      status: compared.errors.length > 0 ? 'notRun' : compared.passed ? 'passed' : 'failed',
+      reasons: compared.errors.slice(0, SHOWN).map((e) => shorten(e.message, 1000)),
+      differences: compared.differences.map((d) => ({ line: d.span.start.line, rule: d.output, expected: d.expected, actual: d.actual })),
+      notChecked: compared.notChecked,
+      outcomes: outcomes.map((o) => ({ rule: o.name, kind: o.kind, value: o.value, causes: o.causes ?? [] })),
+    },
+  };
+}
+
+/** Checks a plan together with its documents, and runs its test patients. It saves nothing and opens no file. */
 export function checkFiles(files: readonly SubmittedFile[], options: { readonly maxResult?: number } = {}): CheckResult {
   const roles = files.map((file) => roleOf(file.text));
   const listed = files.map((file, i) => ({ name: file.name, role: roles[i]! }));
@@ -92,7 +127,7 @@ export function checkFiles(files: readonly SubmittedFile[], options: { readonly 
   const plans = files.filter((_, i) => roles[i] === 'plan');
   const plan = plans[0];
   const only = (found: readonly string[]): CheckResult => ({
-    files: listed, library: null, version: null, problems: found, messages: [], errorCount: 0, warningCount: 0, blockers: [], blockerCount: 0, rules: [], documents: [], canSave: false,
+    files: listed, library: null, version: null, problems: found, messages: [], errorCount: 0, warningCount: 0, blockers: [], blockerCount: 0, rules: [], documents: [], cases: [], notShown: [], canSave: false,
   });
   if (plan === undefined || plans.length > 1) return only(problems);
 
@@ -101,16 +136,22 @@ export function checkFiles(files: readonly SubmittedFile[], options: { readonly 
   const compiled = compileTextPreview(plan.text, plan.name, { documents: new Map(documents.map((file) => [file.name, file.text])) });
   const outline = outlineProgram(plan.text, plan.name);
 
-  const planLines = plan.text.split(/\r?\n/);
+  const caseFiles = files.filter((_, i) => roles[i] === 'case');
+  const parsed = caseFiles.map((file) => parseCases(file.text, file.name));
+  const nodes = parsed.flatMap((file) => file.tree?.cases ?? []);
+  if (nodes.length > MAX_CASES) return only([...problems, `There are ${nodes.length} test patients. At most ${MAX_CASES} can be run together.`]);
+
+  const linesIn = new Map([plan, ...caseFiles].map((file) => [file.name, file.text.split(/\r?\n/)]));
   const messageOf = (d: PplDiagnostic): Message => ({
     code: d.code, severity: d.severity, file: d.span.file, line: d.span.start.line, column: d.span.start.column,
     rule: d.rule === null ? null : shorten(d.rule, 200),
     message: shorten(d.message, 1000),
-    lineText: shorten(planLines[d.span.start.line - 1] ?? '', 300, d.span.start.column),
+    lineText: shorten(linesIn.get(d.span.file)?.[d.span.start.line - 1] ?? '', 300, d.span.start.column),
   });
-  const errors = compiled.diagnostics.filter((d) => d.severity === 'error');
+  const diagnostics = [...compiled.diagnostics, ...parsed.flatMap((file) => file.diagnostics)];
+  const errors = diagnostics.filter((d) => d.severity === 'error');
   const isError = new Set(errors);
-  const warnings = compiled.diagnostics.filter((d) => d.severity === 'warning');
+  const warnings = diagnostics.filter((d) => d.severity === 'warning');
   // The library names every error here too. Each is shown once.
   const blockers = publicationBlockers(compiled).filter((d) => !isError.has(d));
   const reads = new Map<string, string[]>();
@@ -119,6 +160,9 @@ export function checkFiles(files: readonly SubmittedFile[], options: { readonly 
 
   // Both are part of an index, and PostgreSQL limits what one entry may hold.
   if ([outline?.library, outline?.version].some((text) => (text?.length ?? 0) > 200)) problems.push('The name of the plan or its version is longer than 200 characters.');
+
+  const ran = compiled.outcome === 'PreviewPackage' ? nodes.map((node) => runOne(node, compiled.package)) : [];
+  const seen = new Set(ran.flatMap((run) => run.outcomes.map((o) => JSON.stringify([o.name, o.value]))));
 
   const result: CheckResult = {
     files: listed,
@@ -146,9 +190,14 @@ export function checkFiles(files: readonly SubmittedFile[], options: { readonly 
         notRules: notRules.map((n) => ({ fromLine: n.from, toLine: n.to, reason: n.reason })),
       };
     }),
+    cases: ran.map((run) => run.result),
+    notShown: compiled.outcome !== 'PreviewPackage' || caseFiles.length === 0 ? [] : compiled.package.declarations.flatMap(({ id, kind }) => {
+      const values = (kind === 'Recommendation' ? ['Proposed', 'Withheld'] : ['True', 'False']).filter((value) => !seen.has(JSON.stringify([id, value])));
+      return values.length === 0 ? [] : [{ rule: id, kind: KIND[kind], values }];
+    }),
     canSave: problems.length === 0 && compiled.outcome === 'PreviewPackage' && errors.length === 0,
   };
   // The service and the browser hold what is returned here, and only the worker has a limit of its own.
-  if (JSON.stringify(result).length > (options.maxResult ?? MAX_RESULT)) return only([...problems, 'The result of this check is too large to show. Make the plan smaller.']);
+  if (JSON.stringify(result).length > (options.maxResult ?? MAX_RESULT)) return only([...problems, `The result of this check is too large to show. Make the plan smaller${nodes.length > 0 ? ' or give fewer test patients' : ''}.`]);
   return result;
 }

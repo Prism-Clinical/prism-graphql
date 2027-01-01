@@ -1,0 +1,31 @@
+// Made-up patients for a made-up plan. Not clinical advice.
+case "an open wound"
+  program "Knee pain after a fall" version '0.3'
+  subject 'P1' episode 'E1' encounter 'N1'
+  snapshot 'snap-1'
+  record Tuple { source: 'clinic-chart', localId: 'r1', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'demo-cs', code: 'cannot-put-weight-on-it' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'clinic-chart:r1:1' } }
+  record Tuple { source: 'clinic-chart', localId: 'r2', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'demo-cs', code: 'has-an-open-wound' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'clinic-chart:r2:1' } }
+  record Tuple { source: 'clinic-chart', localId: 'r3', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'demo-cs', code: 'swelling-came-within-hours' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'clinic-chart:r3:1' } }
+  record Tuple { source: 'clinic-chart', localId: 'r4', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'demo-cs', code: 'uses-a-walking-aid-already' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'clinic-chart:r4:1' } }
+  coverage Tuple { id: 'cov-all', appliesTo: 'snap-1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: { 'clinic-chart', 'intake-form' }, status: 'Complete', attestedBy: 'demo-adapter@1' }
+  retractions none
+  failures none
+  rejected none
+  expect recommendation "Same-day review" Proposed
+  expect recommendation "Rest and movement advice" Withheld
+
+case "nothing serious"
+  program "Knee pain after a fall" version '0.3'
+  subject 'P1' episode 'E1' encounter 'N1'
+  snapshot 'snap-1'
+  record Tuple { source: 'clinic-chart', localId: 'r1', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'demo-cs', code: 'cannot-put-weight-on-it' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'clinic-chart:r1:1' } }
+  record Tuple { source: 'clinic-chart', localId: 'r2', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'demo-cs', code: 'has-an-open-wound' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'clinic-chart:r2:1' } }
+  record Tuple { source: 'clinic-chart', localId: 'r3', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'demo-cs', code: 'swelling-came-within-hours' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'clinic-chart:r3:1' } }
+  record Tuple { source: 'clinic-chart', localId: 'r4', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'demo-cs', code: 'uses-a-walking-aid-already' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'clinic-chart:r4:1' } }
+  coverage Tuple { id: 'cov-all', appliesTo: 'snap-1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: { 'clinic-chart', 'intake-form' }, status: 'Complete', attestedBy: 'demo-adapter@1' }
+  retractions none
+  failures none
+  rejected none
+  expect recommendation "Same-day review" NotApplicable
+  expect recommendation "Rest and movement advice" Proposed
+  expect recommendation "Walking aid sheet" NotApplicable

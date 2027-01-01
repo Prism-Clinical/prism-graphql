@@ -73,7 +73,6 @@ it.each([
   ['no file', [], 'There is no PPL plan among these files. A plan starts with "ppl 2".'],
   ['two plans', [plan(), { name: 'other.ppl', text: KNEE }], 'A plan in several files cannot be submitted yet.'],
   ['a part', [plan(), { name: 'part.ppl', text: 'ppl 2\npart "A" of X' }], 'A plan in several files cannot be submitted yet.'],
-  ['a case', [plan(), doc(), { name: 'refuted.pplcase', text: read(`${TRY}scenarios/refuted.pplcase`) }], 'Test cases cannot be submitted yet.'],
   ['one name twice', [plan(), doc(), doc('other')], 'Two files are named "knee.txt". Give each its own name.'],
   ['no name', [plan(), doc(DOC, ' ')], 'A file has no name.'],
   ['a very long name', [plan(KNEE.replace('"Knee pain after a fall"', `"${'K'.repeat(201)}"`)), doc()], 'The name of the plan or its version is longer than 200 characters.'],
@@ -118,4 +117,72 @@ it('refuses a plan whose result is too large to show', () => {
   const defines = Array.from({ length: 250 }, (_, i) => `define ${name}${i}": ${i === 0 ? 'true' : `${name}0"`}`).join('\n');
   const result = checkFiles([plan(`ppl 2\nlibrary "L" version '1'\n${defines}`)], { maxResult: 20_000 });
   expect(result).toMatchObject({ problems: ['The result of this check is too large to show. Make the plan smaller.'], rules: [], messages: [], canSave: false });
+});
+
+const CASES = read('fixtures/knee.pplcase');
+const cases = (text = CASES, name = 'knee.pplcase') => ({ name, text });
+const SCHEMATIC = { name: 's.ppl', text: read(`${TRY}programs/schematic.ppl`) };
+
+it('runs the test patients of a plan, and says what none of them shows', () => {
+  const result = checkFiles([plan(), doc(), cases()]);
+  expect(result).toMatchObject({ problems: [], errorCount: 0, canSave: true });
+  expect(result.cases.map((c) => [c.file, c.name, c.line, c.status, c.reasons, c.differences])).toEqual([
+    ['knee.pplcase', 'an open wound', 2, 'passed', [], []],
+    ['knee.pplcase', 'nothing serious', 17, 'passed', [], []],
+  ]);
+  expect(result.cases[0]!.notChecked).toContain('Walking aid sheet');
+  expect(result.cases[0]!.outcomes).toContainEqual({ rule: 'Same-day review', kind: 'recommendation', value: 'Proposed', causes: [] });
+  expect(result.notShown).toContainEqual({ rule: 'Walking aid sheet', kind: 'recommendation', values: ['Proposed', 'Withheld'] });
+  expect(result.notShown).toContainEqual({ rule: 'Same-day review', kind: 'recommendation', values: ['Withheld'] });
+  expect(result.notShown.map((n) => n.rule)).not.toContain('Rest and movement advice');
+  expect(result.notShown.map((n) => n.rule)).not.toContain('Has an open wound');
+  // One patient fewer shows less.
+  expect(checkFiles([plan(), doc(), cases(CASES.slice(0, CASES.indexOf('case "nothing')))]).notShown.length).toBeGreaterThan(result.notShown.length);
+});
+
+it('gives for the library\'s own cases what the library gives', () => {
+  const names = ['refuted', 'conflicting', 'missing', 'established'];
+  const result = checkFiles([SCHEMATIC, ...names.map((n) => cases(read(`${TRY}scenarios/${n}.pplcase`), n))]);
+  expect(result.cases.map((c) => [c.file, c.status, c.outcomes.find((o) => o.rule === 'f.demo')])).toEqual([
+    ['refuted', 'passed', { rule: 'f.demo', kind: 'finding', value: 'False', causes: [] }],
+    ['conflicting', 'passed', { rule: 'f.demo', kind: 'finding', value: 'Unknown', causes: ['Conflicting'] }],
+    ['missing', 'passed', { rule: 'f.demo', kind: 'finding', value: 'Unknown', causes: ['Missing'] }],
+    ['established', 'passed', { rule: 'f.demo', kind: 'finding', value: 'True', causes: [] }],
+  ]);
+});
+
+it('names the line, the expected and the actual of a difference, and still lets the plan be saved', () => {
+  const result = checkFiles([plan(), doc(), cases(CASES.replace('"Rest and movement advice" Withheld', '"Rest and movement advice" Proposed'))]);
+  expect(result.cases[0]).toMatchObject({ status: 'failed', differences: [{ line: 15, rule: 'Rest and movement advice', expected: 'Proposed', actual: 'Withheld' }] });
+  expect(result.canSave).toBe(true);
+});
+
+it('does not save a case with a reading error, and never counts it as passed', () => {
+  const result = checkFiles([plan(), doc(), cases(CASES.replace('"Same-day review" Proposed', '"Same-day review" Maybe'))]);
+  expect(result.messages).toMatchObject([{ severity: 'error', file: 'knee.pplcase', line: 14, lineText: '  expect recommendation "Same-day review" Maybe' }]);
+  expect(result.cases.map((c) => c.status)).toEqual(['notRun', 'passed']);
+  expect(result.canSave).toBe(false);
+});
+
+it.each([
+  ['another version', CASES.replace("version '0.3'", "version '0.2'"), "This case is written for version '0.2'"],
+  ['a rule that the plan lacks', CASES.replace('"Same-day review" Proposed', '"Next-day review" Proposed'), 'has no rule named "Next-day review"'],
+])('says why a case for %s was not run', (_, text, reason) => {
+  const result = checkFiles([plan(), doc(), cases(text)]);
+  expect(result.cases[0]).toMatchObject({ status: 'notRun', reasons: [expect.stringContaining(reason)], outcomes: [], differences: [] });
+  expect(result.cases[1]!.status).toBe('passed');
+  expect(result.canSave).toBe(true);
+});
+
+it('runs no case of a plan with an error, and says nothing of what is not shown without a case', () => {
+  expect(checkFiles([plan(KNEE.replace('"Has an open wound" or', '"Has an open wnd" or')), doc(), cases()])).toMatchObject({ cases: [], notShown: [], canSave: false });
+  expect(checkFiles([plan(), doc()])).toMatchObject({ cases: [], notShown: [] });
+});
+
+it('refuses more than 100 test patients', () => {
+  const one = CASES.slice(CASES.indexOf('case "an open'), CASES.indexOf('case "nothing'));
+  // In files of 50, because the library reads no file over 131,072 bytes.
+  const many = (n: number) => [0, 50, 100].map((from) => cases(Array.from({ length: Math.max(0, Math.min(50, n - from)) }, (_, i) => one.replace('an open wound', `p${from + i}`)).join(''), `c${from}`)).filter((file) => file.text !== '');
+  expect(checkFiles([plan(), doc(), ...many(101)])).toMatchObject({ problems: ['There are 101 test patients. At most 100 can be run together.'], canSave: false });
+  expect(checkFiles([plan(), doc(), ...many(100)]).cases.filter((c) => c.status === 'passed')).toHaveLength(100);
 });

@@ -4,6 +4,8 @@ const CHECK = `{
   messages ${MESSAGE} errorCount warningCount blockers ${MESSAGE} blockerCount
   rules { kind name file fromLine toLine reads cites { name file fromLine toLine } }
   documents { file cited citedByNone notRules { fromLine toLine reason } }
+  cases { file name line status reasons differences { line rule expected actual } notChecked outcomes { rule kind value causes } }
+  notShown { rule kind values }
 }`;
 const SUMMARY = '{ id library version number authorName libraryBuild createdAt }';
 
@@ -16,5 +18,8 @@ export const OPERATIONS: Readonly<Record<string, string>> = {
   Submit: `mutation Submit($files: [FileInput!]!, $authorName: String!) { submit(files: $files, authorName: $authorName) { submission ${SUMMARY} check ${CHECK} } }`,
   Submissions: `query Submissions($library: String) { submissions(library: $library) ${SUMMARY} }`,
   Submission: `query Submission($id: ID!) { libraryBuild submission(id: $id) ${SUMMARY} }`,
-  Content: `query Content($id: ID!) { submission(id: $id) { files { name role text } check ${CHECK} } }`,
+  Content: `query Content($id: ID!) { submission(id: $id) { files { name role text } tests { name } check ${CHECK} } }`,
+  Tests: `query Tests($id: ID!) { submission(id: $id) { tests { name origin text } tested ${CHECK} } }`,
+  TryTests: `query TryTests($id: ID!, $files: [FileInput!]!) { tryTests(id: $id, files: $files) ${CHECK} }`,
+  AddTests: `mutation AddTests($id: ID!, $files: [FileInput!]!) { addTests(id: $id, files: $files) { saved check ${CHECK} } }`,
 };
