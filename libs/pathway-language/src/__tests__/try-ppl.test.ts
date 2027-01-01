@@ -3,51 +3,43 @@
  * over the shipped editable files in try/. Expected Finding values are independent of the runner:
  * they are the acceptance expectations of PPL-01–03 (EA-001, EA-002, EA-005) and EA-007, and of
  * PPL-08a for the preview program. The readable output is checked against the engine's own result,
- * computed here with a separately written scenario mapping.
+ * computed here without the runner. Programs are text and scenarios are cases (cards P3.17 and P5.8).
  */
 import * as fromRecords from '../execute/from-records';
-import { RawExecutionConfigurationError } from '../index';
+import { RawExecutionConfigurationError, type NodeRef } from '../index';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import {
-  experimentalCompile,
-  experimentalCompilePreview,
-  type NodeRef,
-} from '../index';
 import { parseCases } from '../case/parse';
 import { runPatient } from '../case/run';
 import { compileText, compileTextPreview } from '../text/compile';
 import { EXIT, run } from '../try/try-ppl';
-import { executeTyped, previewTyped } from './support/typed-records';
 
 const ROOT = join(__dirname, '..', '..');
-const PROGRAM = 'try/programs/schematic.ppl.json';
-const PREVIEW = 'try/programs/schematic-preview.ppl.json';
-const scenario = (n: string) => `try/scenarios/${n}.json`;
-type Json = { [k: string]: any }; // test documents are untyped JSON
-const load = (p: string): Json => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
+const PROGRAM = 'try/programs/schematic.ppl';
+const PREVIEW = 'try/programs/schematic-preview.ppl';
+const scenario = (n: string) => `try/scenarios/${n}.pplcase`;
+type Json = { [k: string]: any }; // engine results are read as untyped JSON here
+const text = (p: string) => readFileSync(join(ROOT, p), 'utf8');
 const tryPpl = (...args: string[]) => run(args, ROOT);
+/** A text with one thing in it changed. A change that changes nothing fails the test. */
+const changed = (before: string, from: string | RegExp, to: string) => {
+  const after = before.replace(from, to);
+  expect(after).not.toBe(before);
+  return after;
+};
 
-/** Written independently of the runner's adapter: the documented scenario → engine mapping. */
-const engineInput = (s: Json) => ({
-  subject: s.context.subject,
-  revisions: s.records,
-  retractions: s.retractions,
-  contextEncounter: s.context.encounter,
-  contextEpisode: s.context.episode,
-  snapshot: { id: s.snapshot, coverage: s.coverage, failures: s.failures, rejectedItems: s.rejectedItems },
-});
-const engineNormal = (program: Json, s: Json) => {
-  const c = experimentalCompile(program);
-  if (c.outcome !== 'Compiled') throw new Error('expected a compiled package');
-  return executeTyped(c.package, engineInput(s));
+/** The engine's own answer for the one case of a case text, without the runner. */
+const engineOf = (programText: string, caseText: string, preview = false): Json => {
+  // The file name is part of the trace's source pointers, so it is the name the command is given.
+  const c = preview ? compileTextPreview(programText, PREVIEW) : compileText(programText, PROGRAM);
+  if (c.outcome === 'CompileFailure') throw new Error(JSON.stringify(c.diagnostics));
+  const { expects: _expects, ...patient } = parseCases(caseText, 'case').tree!.cases[0]!;
+  return runPatient(patient, c.package);
 };
-const enginePreview = (program: Json, s: Json) => {
-  const c = experimentalCompilePreview(program);
-  if (c.outcome !== 'PreviewPackage') throw new Error('expected a preview package');
-  return previewTyped(c.package, engineInput(s));
-};
+const engineNormal = (name: string) => engineOf(text(PROGRAM), text(scenario(name)));
+/** The refuted patient as a case of the preview program, with no expected result: a case need not have one to be tried. */
+const PREVIEW_CASE = 'try/scenarios/preview-refuted.pplcase';
 const label = (n: NodeRef) => `${n.revision.source}/${n.revision.localId}@${n.revision.revision}`;
 const roundTrip = (v: unknown) => JSON.parse(JSON.stringify(v));
 
@@ -56,9 +48,9 @@ beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), 'try-ppl-'));
 });
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
-const write = (name: string, v: unknown) => {
+const write = (name: string, v: string) => {
   const p = join(dir, name);
-  writeFileSync(p, typeof v === 'string' ? v : JSON.stringify(v));
+  writeFileSync(p, v);
   return p;
 };
 
@@ -74,7 +66,7 @@ describe('try:ppl: the supplied scenarios (normal mode)', () => {
     expect(r.code).toBe(EXIT.evaluated);
     expect(r.stderr).toBe('');
     // The engine's own answer, computed independently, agrees with the expectation and the display.
-    const e = engineNormal(load(PROGRAM), load(scenario(name))) as Json;
+    const e = engineNormal(name);
     expect(e.outputs['f.demo'].status).toEqual(status);
     const refs: NodeRef[] = e.outputs['f.demo'].supportingEvidenceIds ?? e.outputs['f.demo'].candidateEvidenceIds;
     expect(refs.length === 0 ? 'none' : refs.map(label).join(', ')).toBe(ids);
@@ -87,7 +79,7 @@ describe('try:ppl: the supplied scenarios (normal mode)', () => {
 
   it('shows unresolved causes with their S6 attribution, as the engine returns them', () => {
     const r = tryPpl('--program', PROGRAM, '--scenario', scenario('conflicting'));
-    const e = engineNormal(load(PROGRAM), load(scenario('conflicting'))) as Json;
+    const e = engineNormal('conflicting');
     expect(e.queryEvidence.trace.attribution.length).toBeGreaterThan(0);
     for (const a of e.queryEvidence.trace.attribution) expect(r.stdout).toContain(`${a.cause} from ${a.stage}: ${a.reason}  [${a.label}]`);
   });
@@ -99,32 +91,33 @@ describe('try:ppl --json preserves the engine result', () => {
     expect(r.code).toBe(EXIT.evaluated);
     const j = JSON.parse(r.stdout);
     expect(j.mode).toBe('normal');
-    expect(j.compile).toEqual({ outcome: 'Compiled', wellFormed: true, diagnostics: [] });
-    expect(j.execution).toEqual(roundTrip(engineNormal(load(PROGRAM), load(scenario('conflicting')))));
+    expect(j.compile).toEqual({ outcome: 'Compiled', diagnostics: [] });
+    expect(j.execution).toEqual(roundTrip(engineNormal('conflicting')));
   });
   it('preview mode', () => {
-    const r = tryPpl('--program', PREVIEW, '--scenario', scenario('refuted'), '--preview', '--json');
+    const r = tryPpl('--program', PREVIEW, '--scenario', PREVIEW_CASE, '--preview', '--json');
     expect(r.code).toBe(EXIT.evaluated);
-    expect(JSON.parse(r.stdout).execution).toEqual(roundTrip(enginePreview(load(PREVIEW), load(scenario('refuted')))));
+    expect(JSON.parse(r.stdout).execution).toEqual(roundTrip(engineOf(text(PREVIEW), text(PREVIEW_CASE), true)));
   });
 });
 
 describe('try:ppl authoring holes', () => {
   it('normal compilation refuses a holed program and executes nothing', () => {
-    const r = tryPpl('--program', PREVIEW, '--scenario', scenario('refuted'));
+    const file = PREVIEW_CASE;
+    const r = tryPpl('--program', PREVIEW, '--scenario', file);
     expect(r.code).toBe(EXIT.compileRefused);
-    expect(r.stdout).toContain('UNRESOLVED_AUTHORING_HOLE  at /nodes/1/contract/establishes/hole  hole H-ALT-EST');
+    expect(r.stdout).toMatch(/\ntry\/programs\/schematic-preview\.ppl:\d+:\d+ UNDECIDED_ITEM "H-ALT-EST" is undecided\./);
     expect(r.stdout).toContain('Add --preview');
     expect(r.stdout).not.toContain('Findings');
-    const j = JSON.parse(tryPpl('--program', PREVIEW, '--scenario', scenario('refuted'), '--json').stdout);
+    const j = JSON.parse(tryPpl('--program', PREVIEW, '--scenario', file, '--json').stdout);
     expect(j.compile.outcome).toBe('CompileFailure');
     expect(j.execution).toBeNull();
   });
 
   it('preview keeps the hole as a marker while the independent Finding stays determinate', () => {
-    const r = tryPpl('--program', PREVIEW, '--scenario', scenario('refuted'), '--preview');
+    const r = tryPpl('--program', PREVIEW, '--scenario', PREVIEW_CASE, '--preview');
     expect(r.code).toBe(EXIT.evaluated);
-    const e = enginePreview(load(PREVIEW), load(scenario('refuted'))) as Json;
+    const e = engineOf(text(PREVIEW), text(PREVIEW_CASE), true);
     expect(e.outputs['f.both'].status).toEqual({ marker: { holes: ['H-ALT-EST'] } });
     expect(e.outputs['f.demo'].status).toEqual({ value: 'False' });
     expect(r.stdout).toContain('Authoring: INCOMPLETE, publication blocked. 1 hole(s):');
@@ -136,9 +129,8 @@ describe('try:ppl authoring holes', () => {
   });
 
   it('preview never fills a hole: a refutes hole leaves the Finding a marker for every scenario', () => {
-    const p = load(PROGRAM);
-    p.nodes[0].contract.refutes = { hole: { id: 'H-REFUTES', type: 'Decision', explains: 'test hole' } };
-    const file = write('holed.ppl.json', p);
+    const holed = changed(changed(text(PROGRAM), /\napplicability /, `\nundecided "H-REFUTES": Boolean\n  explains 'test hole'\n\napplicability `), "refuted when assertion = 'Denied'", 'refuted when undecided "H-REFUTES"');
+    const file = write('holed.ppl', holed);
     expect(tryPpl('--program', file, '--scenario', scenario('established')).code).toBe(EXIT.compileRefused);
     for (const s of ['established', 'refuted', 'missing']) {
       const r = tryPpl('--program', file, '--scenario', scenario(s), '--preview');
@@ -150,113 +142,87 @@ describe('try:ppl authoring holes', () => {
 
 describe('try:ppl failures', () => {
   it('a structural compiler error prevents execution in both modes', () => {
-    const p = load(PROGRAM);
-    p.nodes[2].status.all[1].ref = 'p.nope';
-    const file = write('bad.ppl.json', p);
+    const file = write('bad.ppl', changed(text(PROGRAM), 'finding "f.demo": "applicability" and "p.demo"', 'finding "f.demo": "applicability" and "p.nope"'));
     for (const extra of [[], ['--preview']]) {
       const r = tryPpl('--program', file, '--scenario', scenario('established'), ...extra);
       expect(r.code).toBe(EXIT.compileRefused);
-      expect(r.stdout).toContain('UNDEFINED_REFERENCE  at /nodes/2/status/all/1/ref');
+      expect(r.stdout).toMatch(/bad\.ppl:\d+:\d+ UNDEFINED_REFERENCE /);
       expect(r.stdout).not.toContain('Findings');
       expect(r.stdout).not.toContain('Add --preview');
     }
   });
 
-  it('malformed scenario files are input errors; nothing is evaluated', () => {
-    const s = load(scenario('established'));
-    const bad: [string, unknown, RegExp][] = [
-      ['not JSON', '{"snapshot": ', /not valid JSON/],
-      ['not an object', [], /must be a JSON object/],
-      ['unsupported field', { ...s, clock: '2026-01-01T00:00:00Z' }, /unsupported field\(s\) clock/],
-      ['missing field', (({ failures: _f, ...rest }) => rest)(s), /missing field\(s\) failures/],
-      ['unsupported context field', { ...s, context: { ...s.context, mode: 'nonclinical' } }, /context has unsupported field\(s\) mode/],
-    ];
-    for (const [, content, msg] of bad) {
-      const r = tryPpl('--program', PROGRAM, '--scenario', write('s.json', content));
-      expect(r.code).toBe(EXIT.input);
-      expect(r.stdout).toBe('');
-      expect(r.stderr).toMatch(msg);
-    }
-    expect(tryPpl('--program', PROGRAM, '--scenario', join(dir, 'absent.json')).code).toBe(EXIT.input);
+  it('a scenario that is no case file, a missing file and a wrong command line are input errors; nothing is evaluated', () => {
+    // A JSON scenario is no longer read (card P5.8): the message says what a scenario is.
+    const json = tryPpl('--program', PROGRAM, '--scenario', 'try/scenarios/established.json');
+    expect(json).toEqual({ code: EXIT.input, stdout: '', stderr: 'input error: scenario file try/scenarios/established.json is not a .pplcase file: a scenario is a case\n' });
+    expect(tryPpl('--program', PROGRAM, '--scenario', join(dir, 'absent.pplcase')).code).toBe(EXIT.input);
     expect(tryPpl('--program', PROGRAM).code).toBe(EXIT.input);
     expect(tryPpl('--program', PROGRAM, '--scenario', scenario('missing'), '--verbose').code).toBe(EXIT.input);
-  });
-
-  it('input the engine rejects is a configuration error, not Unknown evidence', () => {
-    const s = load(scenario('established'));
-    for (const ctx of [{ ...s.context, episode: { known: 5 } }, { ...s.context, encounter: { unknown: [] } }]) {
-      const r = tryPpl('--program', PROGRAM, '--scenario', write('s.json', { ...s, context: ctx }));
-      expect(r.code).toBe(EXIT.configuration);
-      expect(r.stdout).toBe('');
-      expect(r.stderr).toMatch(/^configuration error \(RawExecutionConfigurationError: .*malformed evaluation (episode|encounter)/);
-    }
-    const r = tryPpl('--program', PROGRAM, '--scenario', write('s.json', { ...s, coverage: 'all' }));
-    expect(r.code).toBe(EXIT.configuration);
+    // A JSON program is still compiled until card P5.9, but no case is a case of it: it states no version.
+    const old = tryPpl('--program', 'try/programs/schematic.ppl.json', '--scenario', scenario('established'));
+    expect([old.code, old.stdout]).toEqual([EXIT.input, '']);
+    expect(old.stderr).toContain('states no version, so this case cannot name the version it runs against. It was not run.');
   });
 });
 
 describe('try:ppl reads the files on every run (the guide exercises)', () => {
   it('editing the scenario changes the result', () => {
-    const s = load(scenario('established'));
-    const file = write('s.json', s);
+    // Without the expect lines: the edits below are of the patient, and a case need not expect anything to be tried.
+    const s = text(scenario('established')).replace(/  expect .*\n/g, '');
+    const file = write('s.pplcase', s);
     expect(tryPpl('--program', PROGRAM, '--scenario', file).stdout).toContain('  f.demo  True:');
-    s.records[0].assertion = 'Denied';
-    writeFileSync(file, JSON.stringify(s));
+    writeFileSync(file, changed(s, "assertion: 'Affirmed'", "assertion: 'Denied'"));
     expect(tryPpl('--program', PROGRAM, '--scenario', file).stdout).toContain('  f.demo  False:');
-    s.records = [];
-    writeFileSync(file, JSON.stringify(s));
+    writeFileSync(file, changed(s, /  record Tuple .*\n/, ''));
     expect(tryPpl('--program', PROGRAM, '--scenario', file).stdout).toContain('  f.demo  Unknown(Missing):');
   });
 
   it('editing the authored criterion changes the result, and an overlapping edit is refused', () => {
-    const p = load(PROGRAM);
-    const file = write('p.ppl.json', p);
-    const c = p.nodes[0].contract;
-    [c.establishes, c.refutes] = [c.refutes, c.establishes];
-    writeFileSync(file, JSON.stringify(p));
-    expect(tryPpl('--program', file, '--scenario', scenario('established')).stdout).toContain('  f.demo  False:');
-    c.establishes = c.refutes;
-    writeFileSync(file, JSON.stringify(p));
-    const r = tryPpl('--program', file, '--scenario', scenario('established'));
+    const p = text(PROGRAM);
+    const swapped = changed(changed(changed(p, "established when assertion = 'Affirmed'", "established when assertion = 'X'"), "refuted when assertion = 'Denied'", "refuted when assertion = 'Affirmed'"), "established when assertion = 'X'", "established when assertion = 'Denied'");
+    expect(tryPpl('--program', write('swapped.ppl', swapped), '--scenario', scenario('established')).stdout).toContain('  f.demo  False:');
+    const r = tryPpl('--program', write('overlap.ppl', changed(p, "refuted when assertion = 'Denied'", "refuted when assertion = 'Affirmed'")), '--scenario', scenario('established'));
     expect(r.code).toBe(EXIT.compileRefused);
     expect(r.stdout).toContain('EXCLUSIVE_BRANCH_OVERLAP');
   });
 
   it('narrowing admissibility makes the record inadmissible', () => {
-    const p = load(PROGRAM);
-    p.nodes[0].contract.admissible.assertionKind = { in: ['PatientReport'] };
-    const r = tryPpl('--program', write('p.ppl.json', p), '--scenario', scenario('established'));
+    const narrowed = changed(text(PROGRAM), "kind 'ClinicianDocumented', 'PatientReport'", "kind 'PatientReport'");
+    const r = tryPpl('--program', write('p.ppl', narrowed), '--scenario', scenario('established'));
     expect(r.stdout).toContain('  f.demo  Unknown(Inadmissible):');
   });
 });
 
 describe('R4: the runner shows a normal Recommendation explicitly, never as a Finding', () => {
-  const ROOT_DIR = join(__dirname, '../..');
-  const dir = mkdtempSync(join(tmpdir(), 'r4-try-'));
-  afterAll(() => rmSync(dir, { recursive: true, force: true }));
   // Labelled test copy of the GERD program with R1 §6.3 r.demo; the accepted file is unchanged.
-  const src = JSON.parse(readFileSync(join(ROOT_DIR, 'try/gerd/synthetic.ppl.json'), 'utf8'));
-  src.nodes.push({
-    id: 'r.demo', kind: 'Recommendation', action: { kind: 'Education', text: 'Synthetic education action: NOT clinical advice' },
-    indication: { ref: 'p.demo' }, prerequisites: [], exclusions: [], safety: { policy: 'nonclinical-no-safety-checks@0' }, review: 'clinician_required',
-  });
-  const program = join(dir, 'r4-test-copy.ppl.json');
-  writeFileSync(program, JSON.stringify(src));
-  const scenarioPath = join(ROOT_DIR, 'try/gerd/scenarios/affirmed.json');
+  const source = `${text('try/gerd/synthetic.ppl')}
+recommendation "r.demo"
+  action education 'Synthetic education action: NOT clinical advice'
+  direction for
+  strength none
+  indicated when "p.demo"
+  requires none
+  excluded when none
+  safety 'nonclinical-no-safety-checks' version '0'
+  review clinician
+  rationale 'Synthetic test copy. Not clinical advice.'
+`;
+  const scenarioPath = 'try/gerd/scenarios/affirmed.pplcase';
 
   it('normal: exit 0, a Recommendations section with the disposition and NoChecksDeclared; Findings list only f.demo', () => {
-    const r = run(['--program', program, '--scenario', scenarioPath], ROOT_DIR);
+    const r = tryPpl('--program', write('r4-test-copy.ppl', source), '--scenario', scenarioPath, '--full');
     expect(r.code).toBe(EXIT.evaluated);
     const findings = r.stdout.slice(r.stdout.indexOf('\nFindings\n'), r.stdout.indexOf('\nRecommendations'));
     expect(findings).toContain('f.demo');
     expect(findings).not.toContain('r.demo');
     expect(r.stdout).toContain('  r.demo  Proposed / ELIGIBLE');
     expect(r.stdout).toContain('safety: NoChecksDeclared under nonclinical-no-safety-checks@0; review: Clinician; finalization: NotSupported');
-    expect(r.stdout).toContain('r.demo.disposition  /nodes/3  Proposed / ELIGIBLE');
+    expect(r.stdout).toMatch(/r\.demo\.disposition {2}.*r4-test-copy\.ppl:\d+:\d+ {2}Proposed \/ ELIGIBLE/);
   });
 
   it('preview: evaluated since R5 (exit 0); the complete r.demo has its normal disposition, still outside Findings', () => {
-    const r = run(['--program', program, '--scenario', scenarioPath, '--preview'], ROOT_DIR);
+    const r = tryPpl('--program', write('r4-test-copy.ppl', source), '--scenario', scenarioPath, '--preview');
     expect(r.code).toBe(EXIT.evaluated);
     expect(r.stdout).toContain('  r.demo  Proposed / ELIGIBLE');
     const findings = r.stdout.slice(r.stdout.indexOf('\nFindings\n'), r.stdout.indexOf('\nRecommendations'));
@@ -267,10 +233,9 @@ describe('R4: the runner shows a normal Recommendation explicitly, never as a Fi
 // ---------- Card P3.17: a .ppl program and a .pplcase scenario
 
 describe('try:ppl reads text (card P3.17)', () => {
-  const TEXT = 'try/programs/schematic.ppl';
-  const TEXT_PREVIEW = 'try/programs/schematic-preview.ppl';
-  const textCase = (n: string) => `try/scenarios/${n}.pplcase`;
-  const text = (p: string) => readFileSync(join(ROOT, p), 'utf8');
+  const TEXT = PROGRAM;
+  const TEXT_PREVIEW = PREVIEW;
+  const textCase = scenario;
   /** The engine's own answer for a case, without the runner. */
   const engine = (program: string, scenarioPath: string, preview = false) => {
     const c = preview ? compileTextPreview(text(program), program) : compileText(text(program), program);
@@ -283,12 +248,8 @@ describe('try:ppl reads text (card P3.17)', () => {
     const j = tryPpl('--program', TEXT, '--scenario', textCase(name), '--json');
     expect([j.code, j.stderr]).toEqual([EXIT.evaluated, '']);
     expect(JSON.parse(j.stdout).execution).toEqual(roundTrip(engine(TEXT, textCase(name))));
-    // The same patient as the JSON scenario gives the same Finding.
-    const old = tryPpl('--program', PROGRAM, '--scenario', scenario(name));
     const r = tryPpl('--program', TEXT, '--scenario', textCase(name));
-    const finding = (out: string) => out.split('\n').filter((l) => l.startsWith('  f.demo  '));
-    expect(finding(r.stdout)).toEqual(finding(old.stdout));
-    expect(finding(r.stdout)).toHaveLength(1);
+    expect(r.stdout.split('\n').filter((l) => l.startsWith('  f.demo  '))).toHaveLength(1);
     expect(r.stdout).toContain(`Scenario: ${textCase(name)}  (case "${name}")`);
     expect(r.stdout).toMatch(/\nExpected results: (\d+) of \1 as the case expects\n$/);
   });
@@ -310,7 +271,7 @@ describe('try:ppl reads text (card P3.17)', () => {
     const shown = tryPpl('--program', TEXT_PREVIEW, '--scenario', file, '--preview');
     expect(shown.stdout).toMatch(/^Mode: +preview$/m);
     expect(shown.stdout).not.toContain('Expected results');
-    // Without --preview the holed program is refused, as a JSON one is.
+    // Without --preview the holed program is refused.
     expect(tryPpl('--program', TEXT_PREVIEW, '--scenario', file).code).toBe(EXIT.compileRefused);
   });
 
@@ -391,13 +352,6 @@ describe('try:ppl reads text (card P3.17)', () => {
     const other = tryPpl('--program', 'try/gerd/synthetic.ppl', '--scenario', textCase('refuted'));
     expect(other.code).toBe(EXIT.input);
     expect(other.stderr).toMatch(/refuted\.pplcase:\d+:3 TYPE_MISMATCH This case is written for the library schematic\.demo-finding, and the program given is trial\.gerd\.synthetic-assessment\. It was not run\./);
-    expect(tryPpl('--program', PROGRAM, '--scenario', scenario('refuted'), '--case', 'x')).toMatchObject({ code: EXIT.input, stderr: 'input error: --case and --full are for a .pplcase scenario\n' });
     expect(tryPpl('--program', TEXT, '--scenario', textCase('refuted'), '--case')).toMatchObject({ code: EXIT.input });
-  });
-
-  it('a text program still runs a .json scenario, for now', () => {
-    const r = tryPpl('--program', TEXT, '--scenario', scenario('refuted'));
-    expect([r.code, r.stderr]).toEqual([EXIT.evaluated, '']);
-    expect(r.stdout).toContain('  f.demo  False: the Finding is refuted by this scenario\n');
   });
 });

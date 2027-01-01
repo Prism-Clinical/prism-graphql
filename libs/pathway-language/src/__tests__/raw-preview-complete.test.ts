@@ -15,8 +15,6 @@ import {
   compileTextPreview,
   experimentalEvaluateCriteria,
   experimentalEvaluatePreviewQuery,
-  experimentalExecuteFromRawRecords,
-  experimentalExecutePreviewFromRawRecords as previewFromRaw,
   type RawPreviewSingleQueryResult,
   experimentalExecutePreviewWithSuppliedQueryResults,
   experimentalGapRelevance,
@@ -31,6 +29,8 @@ import {
   type RawPreviewResult,
   type SuppliedEvidence,
 } from '../index';
+// The engine's own functions, which are no longer part of the public API (card P5.8).
+import { executeFromRawRecords as experimentalExecuteFromRawRecords, executePreviewFromRawRecords as previewFromRaw } from '../execute/raw';
 import { PROGRAM_DIR } from './support/program-runner';
 import { COMPLETE, CTX, REFUTING, SUPPORTING, T, evidence as rule, fail, pkg as compiled, rev, show, snap, source as text, type J } from './support/s6-records';
 import { executeTyped, previewTyped } from './support/typed-records';
@@ -40,7 +40,7 @@ const one = (r: ReturnType<typeof previewFromRaw>): RawPreviewSingleQueryResult 
   if (r.scope !== 'one-query-program-preview-from-raw-records') throw new Error(`expected the one-query shape, got ${r.scope}`);
   return r;
 };
-/** Only for input that is bad JSON (P5.8 removes this way in). */
+/** Only for input that is bad JSON (card P5.8b removes this way in). */
 const experimentalExecutePreviewFromRawRecords = (pkg: PreviewPackage, inp: Parameters<typeof previewFromRaw>[1]): RawPreviewSingleQueryResult => one(previewFromRaw(pkg, inp));
 const previewOne = (pkg: PreviewPackage, inp: J): RawPreviewSingleQueryResult => one(previewTyped(pkg, inp));
 
@@ -262,7 +262,7 @@ describe('raw-input preview, complete query: ownership of the preview selection'
     bad(JSON.parse(JSON.stringify(PKG)), ok, /produced by experimentalCompilePreview/);
     bad({ ...PKG }, ok, /produced by experimentalCompilePreview/);
     bad({ ...PKG, kind: 'CompiledPackage' }, ok, /produced by experimentalCompilePreview/);
-    bad(EQUIVALENT, ok, /a CompiledPackage is executed by experimentalExecuteFromRawRecords/);
+    bad(EQUIVALENT, ok, /a CompiledPackage is executed by experimentalExecuteFromRecords/);
     expect(() => experimentalExecuteFromRawRecords({ ...PKG, kind: 'CompiledPackage' } as never, ok)).toThrow(RawExecutionConfigurationError);
     expect(() => experimentalExecuteFromRawRecords(PKG as never, ok)).toThrow(/preview packages are not executed here/);
     // The public query-bound stages keep rejecting a PreviewPackage, even with a complete query.

@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join, resolve } from 'node:path';
 import { compileText, compileTextPreview } from '../index';
-import { scenarioInput } from '../try/try-ppl';
+import { scenarioInput } from './support/scenario';
 import { executeTyped, previewTyped } from './support/typed-records';
 const ROOT = join(__dirname, '../..');
 const DIR = 'try/gerd';

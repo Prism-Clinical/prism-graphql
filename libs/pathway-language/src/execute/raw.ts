@@ -346,7 +346,7 @@ export function executePreviewFromRawRecords(pkg: PreviewPackage, input: RawExec
     throw new RawPreviewConfigurationError(m);
   };
   const kind = compiledKind(pkg);
-  if (kind === 'CompiledPackage') fail('a CompiledPackage is executed by experimentalExecuteFromRawRecords; this entry point takes a PreviewPackage');
+  if (kind === 'CompiledPackage') fail('a CompiledPackage is executed by experimentalExecuteFromRecords; this entry point takes a PreviewPackage');
   if (kind !== 'PreviewPackage') fail('expected a PreviewPackage produced by experimentalCompilePreview in this process');
   if (input === null || typeof input !== 'object') fail('input must be an object');
   const extra = Object.keys(input).filter((k) => !RUNTIME_FIELDS.includes(k));

@@ -15,7 +15,9 @@ import { join } from 'node:path';
 import canonicalize from 'canonicalize';
 import { contractDigestProjection } from '../identity';
 import { idHash } from '../identity/encode';
-import { run, scenarioInput } from '../try/try-ppl';
+import { parseCases } from '../case/parse';
+import { run } from '../try/try-ppl';
+import { scenarioInput } from './support/scenario';
 import {
   AssessmentValidationConfigurationError,
   EncounterCheckConfigurationError,
@@ -23,7 +25,6 @@ import {
   experimentalCheckEncounterScope,
   compileText,
   compileTextPreview,
-  experimentalCompile,
   experimentalConvertAcceptedAssessment,
   experimentalNeedIdentity,
   experimentalNextAssessmentInput,
@@ -37,7 +38,6 @@ import {
 } from '../index';
 import { oldForm } from '../s1/payload';
 import { needTyped, withTypedContent, withTypedParent } from './support/typed-records';
-import { asPpl2 } from './support/convert/compare';
 
 type J = { [k: string]: any };
 /** P5.7b: the Need of one query through the typed entry point, on the test's JSON records. */
@@ -277,20 +277,16 @@ describe('R8a contrasts: the same inputs under same-encounter d1 are unchanged',
 });
 
 // ---------- case 159 (R8a part) and the fail-closed provider-assessment boundaries, on the R6 GERD companion
-const R6 = join(DOCS, 'provider-assessment-loop', 'artifacts', 'R6');
-const COMPANION_PATH = join(R6, 'gerd-education.companion.ppl.json');
+const COMPANION_PATH = join(ROOT, 'src', '__tests__', 'programs', 'r6-gerd-education-companion.ppl');
 const Q = 'q.gerd.clinician-reported';
 const COMPANION_SHA = 'c1453073d05ea2e2768ca39e5e3a45855c2db5938f17217343ce517f6da8abff';
 const GERD_EO_SHA = '052ea3c087c545c67246be2318949b3e33040a2d6d99b5a893b84d878bb765cd';
-/** The companion as text (P5.6). The command line still reads the JSON file at COMPANION_PATH, until P3.17. */
-const companionSource = readFileSync(join(ROOT, 'src', '__tests__', 'programs', 'r6-gerd-education-companion.ppl'), 'utf8');
+/** The companion as text (P5.6), which the command line reads too (card P5.8). */
+const companionSource = readFileSync(COMPANION_PATH, 'utf8');
 const gerdEoSource = companionSource.replace("admit episode same, encounter same, kind 'ClinicianDocumented'", "admit episode same, encounter any, kind 'ClinicianDocumented'");
 if (gerdEoSource === companionSource) throw new Error('the companion has no same-encounter rule to replace');
 const companion = compiled(companionSource);
 const gerdEo = compiled(gerdEoSource);
-const companionJson = experimentalCompile(read(COMPANION_PATH) as never);
-if (companionJson.outcome !== 'Compiled') throw new Error('the JSON companion must compile');
-const underPpl2 = asPpl2(companionJson.package);
 
 describe('R8a case 159: gerd-eo digest and 159b as an ordinary evaluation', () => {
   let dir: string;
@@ -298,17 +294,19 @@ describe('R8a case 159: gerd-eo digest and 159b as an ordinary evaluation', () =
   beforeAll(() => {
     // The genuine same-encounter loop of R7 RF2 (request at N1, answered affirmed, appended), unchanged engine paths.
     dir = mkdtempSync(join(tmpdir(), 'r8a-159-'));
-    const scenario = join(dir, 'start.json');
-    const start = read(join(ROOT, 'try', 'assess', 'start.json'));
-    start.context.encounter = { known: 'N1' };
-    writeFileSync(scenario, JSON.stringify(start));
+    const scenario = join(dir, 'start.pplcase');
+    const start = readFileSync(join(ROOT, 'try', 'assess', 'start.pplcase'), 'utf8').replace('"trial.gerd.synthetic-assessment"', '"trial.r6.gerd.education-companion"');
+    writeFileSync(scenario, start);
     const state = join(dir, 'state');
     const r = run(['request', '--program', COMPANION_PATH, '--scenario', scenario, '--query', Q, '--request-id', 'req-1', '--state', state, '--json'], ROOT);
     if (r.code !== 0) throw new Error(`request failed: ${r.stdout}${r.stderr}`);
-    // The JSON program is ppl-1 and the text one ppl-2 (card P4.6), so the request is put under the digest of the text.
-    const requests = underPpl2(read(join(state, 'requests.json')) as unknown as J[]);
-    const registry = read(join(state, 'registry.json')) as unknown as J[];
-    const base = scenarioInput(read(join(state, 'snapshots', 'snap-1.json'))).input as unknown as J;
+    // The trusted state is the root snapshot's case: its request and its registry entry.
+    const root = join(state, 'snapshots', 'snap-1.pplcase');
+    const rootCase = parseCases(readFileSync(root, 'utf8'), root).tree!.cases[0]!;
+    const requests = rootCase.requests.map((x) => x.built) as unknown as J[];
+    const registry = rootCase.registry.map((x) => x.built) as unknown as J[];
+    // The root snapshot's content is the starting scenario's: the same patient as try/assess/start.json.
+    const base = scenarioInput(read(join(ROOT, 'try', 'assess', 'start.json'))).input as unknown as J;
     const submission = { envelope: 'ppl-assessment-response/1', requestId: 'req-1', responseId: 'resp-1', binding: { needKey: requests[0]!.needKey, descriptorDigest: requests[0]!.descriptorDigest, originSnapshot: 'snap-1' }, answer: 'affirmed' };
     const accepted = experimentalValidateAssessmentResponse(withTypedContent({ ...base, contextEncounter: { known: 'N1' }, package: companion, requests, registry, actor: read(join(ROOT, 'try', 'assess', 'actor.json')), submission }) as never) as J;
     if (accepted.outcome !== 'accepted') throw new Error(JSON.stringify(accepted));

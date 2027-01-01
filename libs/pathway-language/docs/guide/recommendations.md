@@ -26,7 +26,7 @@ One Recommendation kind exists: a fixed **Education** action, as specified in th
 | base eligibility Unknown | `Unresolved` / `ELIGIBILITY_UNRESOLVED` |
 | base eligibility True | `Proposed` / `ELIGIBLE` |
 
-**Observed with the R6 GERD companion** (from `libs/pathway-language`; replace `<scenario>` with one of the files named below):
+**Observed with the R6 GERD companion** (from `libs/pathway-language`; replace `<scenario>` with one of the files named below). This command took JSON scenarios, which `try:ppl` no longer reads (card P5.8). It is kept as the record of what was observed; the same outcomes are checked in `recommendation-execution.test.ts`, and the companion in text is `src/__tests__/programs/r6-gerd-education-companion.ppl`.
 
 ```bash
 npm run -s try:ppl -- --program ../../docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/R6/gerd-education.companion.ppl.json \

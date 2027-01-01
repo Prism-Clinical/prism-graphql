@@ -20,8 +20,10 @@
 **Evaluate a complete program from raw records.** `try:ppl` rebuilds the package (about 2 s) and then runs it, so the output is never stale. `-s` hides npm's banner.
 
 ```bash
-npm run -s try:ppl -- --program try/programs/schematic.ppl.json --scenario try/scenarios/established.json
+npm run -s try:ppl -- --program try/programs/schematic.ppl --scenario try/scenarios/established.pplcase
 ```
+
+The program is text and the scenario is a case; a JSON scenario is no longer read (card P5.8).
 
 Expected (exit 0), excerpt:
 
@@ -41,47 +43,45 @@ Swap the scenario to see the other outcomes. Each one exits 0, because an Unknow
 
 | Scenario | `f.demo` | Why |
 |---|---|---|
-| `try/scenarios/refuted.json` | `False` | One current Denied record: an explicit refutation |
-| `try/scenarios/missing.json` | `Unknown(Missing)` | No record. Complete coverage still does not turn absence into False |
-| `try/scenarios/conflicting.json` | `Unknown(Conflicting)` | Affirmed in `s1`, Denied in `s2`, both admissible. Both are listed as candidates |
+| `try/scenarios/refuted.pplcase` | `False` | One current Denied record: an explicit refutation |
+| `try/scenarios/missing.pplcase` | `Unknown(Missing)` | No record. Complete coverage still does not turn absence into False |
+| `try/scenarios/conflicting.pplcase` | `Unknown(Conflicting)` | Affirmed in `s1`, Denied in `s2`, both admissible. Both are listed as candidates |
 
-**Preview an incomplete program.** `schematic-preview.ppl.json` adds a second query, `q.alt`, whose `establishes` rule is the authoring hole `H-ALT-EST`.
+**Preview an incomplete program.** `schematic-preview.ppl` adds a second evidence rule, `q.alt`, whose `established when` is the undecided item `H-ALT-EST`. A case names its program, so the refuted patient has its own case for this program.
 
 ```bash
-npm run -s try:ppl -- --program try/programs/schematic-preview.ppl.json --scenario try/scenarios/refuted.json --preview
+npm run -s try:ppl -- --program try/programs/schematic-preview.ppl --scenario try/scenarios/preview-refuted.pplcase --preview
 ```
 
-The result is exit 0: `f.demo False` (it does not read `q.alt`) and `f.both Marker[H-ALT-EST]`. For `q.alt`, stages S1–S5 ran but no S6 result was produced. **The same command without `--preview` exits 1, and this is intentional.** Compilation is refused with `UNRESOLVED_AUTHORING_HOLE at /nodes/1/contract/establishes/hole` and nothing runs.
+The result is exit 0: `f.demo False` (it does not read `q.alt`) and `f.both Marker[H-ALT-EST]`. For `q.alt`, stages S1–S5 ran but no S6 result was produced. **The same command without `--preview` exits 1, and this is intentional.** Compilation is refused with `UNDECIDED_ITEM` and nothing runs.
 
 **Get structured output.** Add `--json` to any `try:ppl` command. The result is one JSON object with `runner`, `program`, `scenario`, `mode`, `compile` and `execution`. For example, `execution.outputs["f.demo"]` is `{"status":{"value":"True"},"supportingEvidenceIds":[{"revision":{"source":"s1","localId":"r1","revision":"1"}}]}`.
 
 **Runner exit codes:**
 - **0:** evaluated, including Unknown results and previews with markers.
 - **1:** the compiler refused the program.
-- **2:** usage, file or JSON error.
-- **3:** the engine rejected the runtime input (a configuration error, never patient uncertainty). A JSON scenario can reach it. No `.pplcase` file that the case reader accepts is known to reach it since card P4.6: a number that 64 bits do not hold is evaluated as a malformed statement. The exit is kept as a safety exit and is tested with a stubbed engine refusal.
+- **2:** usage or file error, a scenario that is no `.pplcase` file, a case file with an error, or a case of another program.
+- **3:** the engine rejected the runtime input (a configuration error, never patient uncertainty). One case is known to reach it: a case that states when the episode started, which no stage reads yet. A number that 64 bits do not hold is evaluated as a malformed statement (card P4.6). The exit is tested with that case and with a stubbed engine refusal.
 - **70:** internal defect.
 
 [try/README.md](../../try/README.md) has the scenario format, every option and guided exercises.
 
-**Use it from code** (after `npm run build`, from `libs/pathway-language`). This calls the same public functions the runner uses:
+**Use it from code** (after `npm run build`, from `libs/pathway-language`). This calls the same functions the runner uses:
 
 ```js
 const fs = require('node:fs');
 const ppl = require('./dist');
 
-const compiled = ppl.experimentalCompile(JSON.parse(fs.readFileSync('try/programs/schematic.ppl.json', 'utf8')));
+const program = 'try/programs/schematic.ppl';
+const compiled = ppl.compileText(fs.readFileSync(program, 'utf8'), program);
 if (compiled.outcome !== 'Compiled') throw new Error(JSON.stringify(compiled.diagnostics));
 
-const s = JSON.parse(fs.readFileSync('try/scenarios/established.json', 'utf8'));
-const result = ppl.experimentalExecuteFromRawRecords(compiled.package, {
-  subject: s.context.subject,
-  contextEpisode: s.context.episode,
-  contextEncounter: s.context.encounter,
-  revisions: s.records,
-  retractions: s.retractions,
-  snapshot: { id: s.snapshot, coverage: s.coverage, failures: s.failures, rejectedItems: s.rejectedItems },
-});
+// The case reader is not yet part of the public API, so this names its built files.
+const { parseCases } = require('./dist/case/parse');
+const { runPatient } = require('./dist/case/run');
+const file = 'try/scenarios/established.pplcase';
+const { expects, ...patient } = parseCases(fs.readFileSync(file, 'utf8'), file).tree.cases[0];
+const result = runPatient(patient, compiled.package);
 console.log(JSON.stringify(result.outputs['f.demo'])); // same value as the --json example above
 ```
 

@@ -58,7 +58,7 @@ export interface QuerySelectionInput {
 export interface EvaluationSnapshot {
   /** The current snapshot ID; statements whose `appliesTo.snapshot` differs are not current. */
   readonly id: string;
-  /** Typed statements (card P3.13). TEMPORARY P5.8: the old JSON form is still taken from the entry points that are not typed yet. */
+  /** Typed statements (card P3.13). TEMPORARY (P5.8b): the old JSON form is still taken, because the stage tests pass it. */
   readonly coverage: readonly (CoverageStatement | ReceivedStatement)[];
   readonly failures: readonly (AcquisitionFailure | ReceivedStatement)[];
   readonly rejectedItems: readonly (RejectedItem | ReceivedStatement)[];

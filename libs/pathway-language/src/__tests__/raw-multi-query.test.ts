@@ -16,7 +16,6 @@ import {
   RawExecutionConfigurationError,
   compileText,
   compileTextPreview,
-  experimentalExecuteFromRawRecords,
   experimentalQueryEvidence,
   experimentalSelectForQuery,
   DEMO_AUTHORITY_RULE,
@@ -28,6 +27,8 @@ import {
   type RawExecutionResult,
   type RawMultiQueryExecutionResult,
 } from '../index';
+// The engine's own functions, which are no longer part of the public API (card P5.8).
+import { executeFromRawRecords } from '../execute/raw';
 import { AMEND, COMPLETE, CTX, REFUTING, SUPPORTING, T, evidence, fail, pkg, rev, show, snap, source as text, sup, type J, type Rule } from './support/s6-records';
 import { executeTyped, previewTyped } from './support/typed-records';
 
@@ -245,14 +246,14 @@ describe('multi-query raw execution: determinism, ownership and failure', () => 
         if (i.query === 'qb') throw new evidenceModule.QueryEvidenceConfigurationError('qb is misconfigured');
         return real(i);
       });
-      expect(() => experimentalExecuteFromRawRecords(pkg, input([SUPPORTING]))).toThrow(RawExecutionConfigurationError);
+      expect(() => executeFromRawRecords(pkg, input([SUPPORTING]))).toThrow(RawExecutionConfigurationError);
       spy.mockImplementation((i) => {
         if (i.query === 'qb') throw new Error('invariant: engine defect');
         return real(i);
       });
       // An engine error is not reclassified as configuration or as patient uncertainty.
-      expect(() => experimentalExecuteFromRawRecords(pkg, input([SUPPORTING]))).toThrow(/^invariant: engine defect$/);
-      expect(() => experimentalExecuteFromRawRecords(pkg, input([SUPPORTING]))).not.toThrow(RawExecutionConfigurationError);
+      expect(() => executeFromRawRecords(pkg, input([SUPPORTING]))).toThrow(/^invariant: engine defect$/);
+      expect(() => executeFromRawRecords(pkg, input([SUPPORTING]))).not.toThrow(RawExecutionConfigurationError);
     } finally {
       spy.mockRestore();
     }
@@ -260,8 +261,8 @@ describe('multi-query raw execution: determinism, ownership and failure', () => 
   });
 
   const bad = (pkg: unknown, inp: unknown, pattern: RegExp) => {
-    expect(() => experimentalExecuteFromRawRecords(pkg as never, inp as never)).toThrow(RawExecutionConfigurationError);
-    expect(() => experimentalExecuteFromRawRecords(pkg as never, inp as never)).toThrow(pattern);
+    expect(() => executeFromRawRecords(pkg as never, inp as never)).toThrow(RawExecutionConfigurationError);
+    expect(() => executeFromRawRecords(pkg as never, inp as never)).toThrow(pattern);
   };
 
   it('19. ownership: preview, copied and fabricated packages, zero queries, supplied answers and per-query overrides are rejected', () => {
@@ -288,7 +289,7 @@ describe('multi-query raw execution: determinism, ownership and failure', () => 
     if (p.outcome !== 'PreviewPackage') throw new Error('preview');
     // Routing only; multi-query preview itself is covered in raw-multi-query-preview.test.ts.
     expect(previewTyped(p.package, input([SUPPORTING])).scope).toBe('multi-query-program-preview-from-raw-records');
-    expect(() => experimentalExecuteFromRawRecords(p.package as never, input([SUPPORTING]))).toThrow(/preview packages are not executed here/);
+    expect(() => executeFromRawRecords(p.package as never, input([SUPPORTING]))).toThrow(/preview packages are not executed here/);
   });
 
   it('17. a one-query program keeps the one-query result shape exactly', () => {
@@ -330,8 +331,8 @@ describe('multi-query raw execution: one stable evaluation input (review of e366
 
   it('rejects an accessor record without invoking it (the review counterexample)', () => {
     const { r, reads } = flipping();
-    expect(() => experimentalExecuteFromRawRecords(TWIN(), input([r]))).toThrow(RawExecutionConfigurationError);
-    expect(() => experimentalExecuteFromRawRecords(TWIN(), input([r]))).toThrow(/revisions\[0\]\.assertion is an accessor/);
+    expect(() => executeFromRawRecords(TWIN(), input([r]))).toThrow(RawExecutionConfigurationError);
+    expect(() => executeFromRawRecords(TWIN(), input([r]))).toThrow(/revisions\[0\]\.assertion is an accessor/);
     expect(reads()).toBe(0);
   });
 
@@ -352,8 +353,8 @@ describe('multi-query raw execution: one stable evaluation input (review of e366
       [{ ...input([SUPPORTING]), contextEncounter: ctx }, /contextEncounter\.known is an accessor/],
     ];
     for (const [inp, msg] of cases) {
-      expect(() => experimentalExecuteFromRawRecords(pkg, inp as never)).toThrow(RawExecutionConfigurationError);
-      expect(() => experimentalExecuteFromRawRecords(pkg, inp as never)).toThrow(msg);
+      expect(() => executeFromRawRecords(pkg, inp as never)).toThrow(RawExecutionConfigurationError);
+      expect(() => executeFromRawRecords(pkg, inp as never)).toThrow(msg);
     }
     expect(calls).toBe(0);
   });
@@ -362,8 +363,8 @@ describe('multi-query raw execution: one stable evaluation input (review of e366
     let calls = 0;
     const fn = () => (++calls === 1 ? 'Affirmed' : 'Denied');
     const counterexample = rev('r1', { assertion: { toJSON: fn } });
-    expect(() => experimentalExecuteFromRawRecords(TWIN(), input([counterexample]))).toThrow(RawExecutionConfigurationError);
-    expect(() => experimentalExecuteFromRawRecords(TWIN(), input([counterexample]))).toThrow(/revisions\[0\]\.assertion\.toJSON is a function/);
+    expect(() => executeFromRawRecords(TWIN(), input([counterexample]))).toThrow(RawExecutionConfigurationError);
+    expect(() => executeFromRawRecords(TWIN(), input([counterexample]))).toThrow(/revisions\[0\]\.assertion\.toJSON is a function/);
     const pkg = TWIN();
     const cases: [unknown, RegExp][] = [
       [input([rev('r1', { assertion: fn })]), /revisions\[0\]\.assertion is a function/],
@@ -374,8 +375,8 @@ describe('multi-query raw execution: one stable evaluation input (review of e366
       [{ ...input([SUPPORTING]), contextEpisode: { nested: [fn] } }, /contextEpisode\.nested\[0\] is a function/],
     ];
     for (const [inp, msg] of cases) {
-      expect(() => experimentalExecuteFromRawRecords(pkg, inp as never)).toThrow(RawExecutionConfigurationError);
-      expect(() => experimentalExecuteFromRawRecords(pkg, inp as never)).toThrow(msg);
+      expect(() => executeFromRawRecords(pkg, inp as never)).toThrow(RawExecutionConfigurationError);
+      expect(() => executeFromRawRecords(pkg, inp as never)).toThrow(msg);
     }
     expect(calls).toBe(0);
   });
@@ -394,9 +395,9 @@ describe('multi-query raw execution: one stable evaluation input (review of e366
     let calls = 0;
     class Rec { get assertion() { calls += 1; return 'Affirmed'; } }
     const inherited = Object.assign(new Rec(), rev('r1', { assertion: undefined }));
-    expect(() => experimentalExecuteFromRawRecords(TWIN(), input([inherited]))).toThrow(/revisions\[0\] is not a plain object/);
+    expect(() => executeFromRawRecords(TWIN(), input([inherited]))).toThrow(/revisions\[0\] is not a plain object/);
     class List extends Array {}
-    expect(() => experimentalExecuteFromRawRecords(TWIN(), { ...input([]), revisions: List.from([SUPPORTING]) } as never)).toThrow(/revisions must be a plain array/);
+    expect(() => executeFromRawRecords(TWIN(), { ...input([]), revisions: List.from([SUPPORTING]) } as never)).toThrow(/revisions must be a plain array/);
     expect(calls).toBe(0);
   });
 
@@ -438,7 +439,7 @@ describe('multi-query raw execution: one stable evaluation input (review of e366
     const bound = require('../bound') as typeof import('../bound');
     const spy = jest.spyOn(bound, 'selectForQuery');
     try {
-      const r = multi(experimentalExecuteFromRawRecords(pkg, input(sparse, snap(), retractions)));
+      const r = multi(executeFromRawRecords(pkg, input(sparse, snap(), retractions)));
       expect(spy).toHaveBeenCalledTimes(2);
       const T0 = T;
       const s1 = (revisions: unknown, rets: unknown) => resolve({ envelope: { recordType: T0, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: revisions as JsonValue[], retractions: rets as JsonValue[] });

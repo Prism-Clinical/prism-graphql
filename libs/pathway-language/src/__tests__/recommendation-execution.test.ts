@@ -11,7 +11,6 @@ import { join } from 'node:path';
 import {
   compileText as compile,
   compileTextPreview as compilePreview,
-  experimentalExecuteFromRawRecords as executeRaw,
   experimentalExecutePreviewWithSuppliedQueryResults as previewSupplied,
   experimentalExecuteWithSuppliedQueryResults as executeSupplied,
   RawExecutionConfigurationError,
@@ -23,7 +22,9 @@ import {
   type RawExecutionResult,
   type SuppliedEvidence,
 } from '../index';
-import { scenarioInput } from '../try/try-ppl';
+// The engine's own functions, which are no longer part of the public API (card P5.8).
+import { executeFromRawRecords as executeRaw } from '../execute/raw';
+import { scenarioInput } from './support/scenario';
 import { after, demo, demoParts, location, gerd, rDemo, uti, writtenDemo, type Clauses, type Demo } from './support/programs';
 import { CTX, evidence, rev, snap, source as text, type J, type Rule } from './support/s6-records';
 import { executeTyped, previewTyped } from './support/typed-records';

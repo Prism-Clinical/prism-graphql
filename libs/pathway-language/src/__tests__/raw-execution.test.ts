@@ -9,7 +9,6 @@ import {
   RawExecutionConfigurationError,
   compileText,
   compileTextPreview,
-  experimentalExecuteFromRawRecords,
   experimentalExecuteWithSuppliedQueryResults,
   experimentalQueryEvidence,
   experimentalResolveRevisionHistory,
@@ -22,6 +21,8 @@ import {
   type RawSingleQueryExecutionResult,
   type SuppliedEvidence,
 } from '../index';
+// The engine's own functions, which are no longer part of the public API (card P5.8).
+import { executeFromRawRecords } from '../execute/raw';
 import { location } from './support/programs';
 import { COMPLETE, CTX, REFUTING, SUPPORTING, T, fail, pkg, query, rev, show, snap, source as text, type J } from './support/s6-records';
 import { executeTyped } from './support/typed-records';
@@ -186,8 +187,8 @@ describe('raw-input execution: computed evidence, identity and ownership', () =>
   });
 
   const bad = (pkg: unknown, inp: unknown, pattern: RegExp) => {
-    expect(() => experimentalExecuteFromRawRecords(pkg as never, inp as never)).toThrow(RawExecutionConfigurationError);
-    expect(() => experimentalExecuteFromRawRecords(pkg as never, inp as never)).toThrow(pattern);
+    expect(() => executeFromRawRecords(pkg as never, inp as never)).toThrow(RawExecutionConfigurationError);
+    expect(() => executeFromRawRecords(pkg as never, inp as never)).toThrow(pattern);
   };
 
   it('10, 16. caller answers, overrides, copied or fabricated packages and unsupported scope are rejected', () => {
@@ -206,7 +207,7 @@ describe('raw-input execution: computed evidence, identity and ownership', () =>
     bad(compiled(source('true', [])), ok, /one or more EvidenceQueries; the package has 0/);
     // Several complete queries were a scope restriction of the first slice; they now execute (multi-query shape).
     const two = compiled(source('true', [query(), ...REST, query('q2', 'pv2')]));
-    expect(experimentalExecuteFromRawRecords(two, ok).scope).toBe('multi-query-program-from-raw-records');
+    expect(executeFromRawRecords(two, ok).scope).toBe('multi-query-program-from-raw-records');
     bad(PROG, { ...ok, snapshot: { id: 'snap-1', coverage: [] } }, /snapshot must state/);
   });
 

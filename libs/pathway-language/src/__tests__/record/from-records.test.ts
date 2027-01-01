@@ -17,11 +17,8 @@ import {
   DEMO_AUTHORITY_RULE,
   experimentalCompile,
   experimentalCompilePreview,
-  experimentalExecuteFromRawRecords,
   experimentalExecuteFromRecords,
-  experimentalExecutePreviewFromRawRecords,
   experimentalExecutePreviewFromRecords,
-  experimentalQueryNeed,
   experimentalQueryNeedFromRecords,
   experimentalResolveRevisionHistory,
   malformed,
@@ -33,8 +30,11 @@ import {
   type RecordInput,
   type UnreadValue,
 } from '../../index';
+// The engine's own functions, which are no longer part of the public API (card P5.8).
+import { executeFromRawRecords, executePreviewFromRawRecords } from '../../execute/raw';
+import { queryNeed } from '../../need';
 import { idHash } from '../../identity/encode';
-import { rawInput } from '../../record/bridge';
+import { engineInput } from '../../execute/from-records';
 import { detach } from '../../compile/registry';
 import { canonicalJson, oldRecord, oldStatement, payloadIdentity, readChoice, readCodes, retainedPayload } from '../../s1/payload';
 import { recordDate, type RecordDate } from '../../time';
@@ -123,10 +123,10 @@ describe('the 13 scenarios: the typed entry points give the raw-record results',
   it.each(SCENARIOS)('%s, %s, %s', (program, previewProgram, scenario) => {
     const s = load(scenario);
     const result = experimentalExecuteFromRecords({ package: compiled(program), ...typed(s) });
-    expect(result).toEqual(experimentalExecuteFromRawRecords(compiled(program), raw(s)));
+    expect(result).toEqual(executeFromRawRecords(compiled(program), raw(s)));
     expect(result.outcome).toBe('Executed');
     const shown = experimentalExecutePreviewFromRecords({ package: preview(previewProgram), ...typed(s) });
-    expect(shown).toEqual(experimentalExecutePreviewFromRawRecords(preview(previewProgram), raw(s)));
+    expect(shown).toEqual(executePreviewFromRawRecords(preview(previewProgram), raw(s)));
   });
 });
 
@@ -138,7 +138,7 @@ describe('P5.7b: the typed entry point for the Need of one query gives the raw-r
     expect(queries(pkg).length).toBeGreaterThan(0);
     for (const query of queries(pkg)) {
       const need = experimentalQueryNeedFromRecords({ package: pkg, query, ...typed(s) });
-      expect(need).toEqual(experimentalQueryNeed({ package: pkg, query, ...(raw(s) as object) } as never));
+      expect(need).toEqual(queryNeed({ package: pkg, query, ...(raw(s) as object) } as never));
     }
   });
   it('both kinds of Need are among them', () => {
@@ -157,7 +157,7 @@ describe('P5.7b: the typed entry point for the Need of one query gives the raw-r
 const PROGRAM = 'try/programs/schematic.ppl.json';
 const ESTABLISHED = load('try/scenarios/established.json');
 const runTyped = (records: EvidenceRecord[], s: Json = ESTABLISHED) => experimentalExecuteFromRecords({ package: compiled(PROGRAM), ...typed(s, records) }) as Json;
-const runRaw = (records: Json[], s: Json = ESTABLISHED) => experimentalExecuteFromRawRecords(compiled(PROGRAM), raw({ ...s, records })) as Json;
+const runRaw = (records: Json[], s: Json = ESTABLISHED) => executeFromRawRecords(compiled(PROGRAM), raw({ ...s, records })) as Json;
 const status = (result: Json) => result.outputs['f.demo'].status;
 const BASE: Json = ESTABLISHED.records[0];
 
@@ -443,7 +443,7 @@ describe('only what the builder made is accepted', () => {
 
 describe('identity (card P3.1, through the bridge)', () => {
   const copy = (extra: Partial<EvidenceRecord>): EvidenceRecord => ({ ...typedRecord(BASE), ...extra });
-  const bridged = (record: EvidenceRecord) => oldRecord(rawInput(typed(ESTABLISHED, [record])).revisions[0] as EvidenceRecord).old as Json;
+  const bridged = (record: EvidenceRecord) => oldRecord(engineInput(typed(ESTABLISHED, [record])).revisions[0] as EvidenceRecord).old as Json;
   const identity = (record: EvidenceRecord) => payloadIdentity(bridged(record), 'revision').digest;
   it('two records that differ only in unrecognized text have the same identity', () => {
     const first = copy({ unrecognized: [unrecognized('note', 'first')] });
@@ -461,7 +461,7 @@ describe('identity (card P3.1, through the bridge)', () => {
   it('two coverage statements that differ only in unrecognized text are different', () => {
     const coverage = (text: string) => buildCoverage({ ...(statement(ESTABLISHED.coverage[0], [...STATEMENT, 'status', 'attestedBy']) as any), unrecognized: [unrecognized('note', text)] });
     const good = typed(ESTABLISHED);
-    const [first, again, second] = rawInput({ ...good, snapshot: buildSnapshot({ ...good.snapshot, coverage: ['first', 'first', 'second'].map(coverage) }) }).snapshot!.coverage.map((s) => oldStatement(s as never));
+    const [first, again, second] = engineInput({ ...good, snapshot: buildSnapshot({ ...good.snapshot, coverage: ['first', 'first', 'second'].map(coverage) }) }).snapshot!.coverage.map((s) => oldStatement(s as never));
     expect(canonicalJson(first!)).toBe(canonicalJson(again!));
     expect(canonicalJson(first!)).not.toBe(canonicalJson(second!));
     expect(first).toEqual({ ...ESTABLISHED.coverage[0], note: 'first' });

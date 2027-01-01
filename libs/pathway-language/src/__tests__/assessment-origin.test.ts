@@ -9,7 +9,7 @@
  * and changes to its text. The command line tests at the end still write a JSON program, because `try:ppl` reads
  * JSON until card P3.17. No test was dropped.
  */
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
@@ -27,14 +27,15 @@ import {
 } from '../index';
 import { descriptorDigest } from '../assessment';
 import { assessmentRequestRecord } from '../try/try-assess';
-import { run as runCli, scenarioInput } from '../try/try-ppl';
+import { parseCases } from '../case/parse';
+import { run as runCli } from '../try/try-ppl';
+import { scenarioInput } from './support/scenario';
 import { oldForm } from '../s1/payload';
 import * as typed from './support/typed-records';
 import { sha } from './support/digest';
 
 type J = { [k: string]: any };
 const ROOT = join(__dirname, '..', '..');
-const R6 = join(ROOT, '..', '..', 'docs', 'superpowers', 'records', 'pathway-language', 'provider-assessment-loop', 'artifacts', 'R6');
 const read = (p: string): J => JSON.parse(readFileSync(p, 'utf8'));
 const copy = <T>(v: T): T => JSON.parse(JSON.stringify(v));
 const errorOf = (f: () => unknown): Error | null => {
@@ -553,84 +554,79 @@ finding "f": "pv"
 
 // ---------- 3.7 CLI loop
 describe('R8b CLI (try:ppl request|respond)', () => {
-  // TEMPORARY P3.17: the JSON program is ppl-1, so its digests are not those of the text above (card P4.6).
-  const CLI_KEY4 = { ...KEY4, contractDigest: { ...KEY4.contractDigest, sha256: '3aef5ce34b7105b8671a1cee37420b75edbc8e86718507fa89d6081cf7a59bc8' } };
-  const CLI_PAYLOAD_EO_1 = '0059bc067669bc05618f67afca24f09a3d90872acf497dcc151b9d73dce3847a';
+  // The command reads the text program and case files (card P5.8), so the digests are those of the text above.
   let dir: string;
   let program: string;
   beforeAll(() => {
     dir = mkdtempSync(join(tmpdir(), 'r8b-cli-'));
-    program = join(dir, 'gerd-eo.ppl.json');
-    // `try:ppl` reads JSON until card P3.17, so this is the JSON companion with the same one change.
-    const json = read(join(R6, 'gerd-education.companion.ppl.json'));
-    json.nodes[0].contract.admissible.encounter = { anyInEpisode: true };
-    writeFileSync(program, JSON.stringify(json));
+    program = join(dir, 'gerd-eo.ppl');
+    writeFileSync(program, eoSource);
   });
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
   const cli = (...args: string[]): { code: number; stdout: string; stderr: string } => runCli(args, ROOT) as never;
-  const scenario = (name: string, encounter: J, episode: J = { known: 'E1' }) => {
-    const p = join(dir, `${name}.json`);
-    const s = read(join(ROOT, 'try', 'assess', 'start.json'));
-    s.context.encounter = encounter;
-    s.context.episode = episode;
-    writeFileSync(p, JSON.stringify(s));
-    return p;
+  const text = (path: string) => readFileSync(path, 'utf8');
+  /** The starting case of the guide as a case of this program, at the given encounter and episode. */
+  const scenario = (name: string, encounter: string, episode = "'E1'") => {
+    const path = join(dir, `${name}.pplcase`);
+    const start = swap(swap(text(join(ROOT, 'try', 'assess', 'start.pplcase')), '"trial.gerd.synthetic-assessment"', `"${PKG_ID}"`), "episode 'E1' encounter 'N1'", `episode ${episode} encounter ${encounter}`);
+    writeFileSync(path, start);
+    return path;
   };
-  const files = (state: string) => ['requests.json', 'registry.json', 'response.json', join('snapshots', 'snap-1.json')].map((f) => readFileSync(join(state, f), 'utf8'));
-  function requested(name: string, encounter: J) {
+  const AT_N1 = "'N1'";
+  const snapshot = (state: string, id: string) => join(state, 'snapshots', `${id}.pplcase`);
+  const response = (state: string) => join(state, 'response.pplcase');
+  const caseOf = (path: string) => parseCases(text(path), path).tree!.cases[0]!;
+  const files = (state: string) => [response(state), snapshot(state, 'snap-1')].map(text);
+  function requested(name: string, encounter: string) {
     const state = join(dir, `state-${name}`);
     const r = cli('request', '--program', program, '--scenario', scenario(name, encounter), '--query', Q, '--request-id', 'req-1', '--state', state, '--json');
     expect(r.code).toBe(0);
     return state;
   }
-  const answer = (state: string, edit: (s: J) => void = () => {}) => {
-    const p = join(state, 'response.json');
-    const s = read(p);
-    s.answer = 'affirmed';
-    edit(s);
-    writeFileSync(p, JSON.stringify(s));
+  const CHART_LINE = "  coverage Tuple { id: 'cov-chart-snap-2', appliesTo: 'snap-2', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: { 's1', 's2' }, status: 'Complete', attestedBy: 'demo-adapter@1' }\n";
+  /** The response case edited as the guide says: the answer, the next snapshot and the chart's statements. */
+  const answer = (state: string, o: { chart?: string; next?: string; edit?: (response: string) => string } = {}) => {
+    const edited = swap(swap(text(response(state)), 'answer: malformed null', "answer: 'affirmed'"), "snapshot 'snap-1-next'\n", `snapshot '${o.next ?? 'snap-2'}'\n${o.chart ?? CHART_LINE}`);
+    writeFileSync(response(state), (o.edit ?? ((r) => r))(edited));
   };
-  const respond = (state: string, chart = 'try/assess/chart-snap-2.json', id = 'snap-2'): { code: number; stdout: string; stderr: string } =>
-    cli('respond', '--program', program, '--state', state, '--response', join(state, 'response.json'), '--actor', 'try/assess/actor.json', '--next-snapshot', id, '--chart-statements', chart, '--json');
+  const respond = (state: string): { code: number; stdout: string; stderr: string } => cli('respond', '--program', program, '--state', state, '--response', response(state), '--json');
 
   it('CLI-1: EO at N1 — request (E-R1), respond (B5-1), duplicate (exit 4, nothing written)', () => {
-    const state = requested('n1', N1);
-    expect(read(join(state, 'requests.json'))).toStrictEqual([{ requestId: 'req-1', needKey: CLI_KEY4, descriptorDigest: DESCRIPTOR, originSnapshot: 'snap-1', originEncounter: N1 }]);
-    expect(read(join(state, 'response.json')).binding).toStrictEqual({ needKey: CLI_KEY4, descriptorDigest: DESCRIPTOR, originSnapshot: 'snap-1' });
+    const state = requested('n1', AT_N1);
+    expect(caseOf(snapshot(state, 'snap-1')).requests.map((r) => r.built)).toStrictEqual([{ requestId: 'req-1', needKey: KEY4, descriptorDigest: DESCRIPTOR, originSnapshot: 'snap-1', originEncounter: N1 }]);
+    expect((caseOf(response(state)).answers[0]!.built as J).binding).toStrictEqual({ needKey: KEY4, descriptorDigest: DESCRIPTOR, originSnapshot: 'snap-1' });
     answer(state);
     const j = JSON.parse(respond(state).stdout);
     expect([j.exitCode, j.outcome, j.response.originEncounter, j.reevaluation.after.need.need.kind]).toEqual([0, 'accepted', N1, 'none']);
-    const snap2 = read(join(state, 'snapshots', 'snap-2.json'));
-    expect(deep(snap2.records.filter((r: J) => r.key.source === 's-assess'))).toBe(deep([CONTROL_RECORD]));
-    expect(read(join(state, 'registry.json'))[1].accepted).toStrictEqual([{ requestId: 'req-1', responseId: 'resp-1', payloadDigest: CLI_PAYLOAD_EO_1 }]);
-    const before = readFileSync(join(state, 'registry.json'), 'utf8');
-    const d = respond(state, 'try/assess/chart-snap-2.json', 'snap-3');
+    const snap2 = caseOf(snapshot(state, 'snap-2'));
+    expect(deep(snap2.records.map((r) => r.built).filter((r) => r!.key.source === 's-assess'))).toBe(deep([CONTROL_RECORD]));
+    expect((snap2.registry[0]!.built as J).accepted).toStrictEqual([{ requestId: 'req-1', responseId: 'resp-1', payloadDigest: PAYLOAD_EO_1 }]);
+    const before = readdirSync(join(state, 'snapshots')).map((name) => text(join(state, 'snapshots', name)));
+    writeFileSync(response(state), text(response(state)).replace(/snap-2/g, 'snap-3'));
+    const d = respond(state);
     expect([d.code, JSON.parse(d.stdout).outcome]).toEqual([4, 'duplicate']);
-    expect(readFileSync(join(state, 'registry.json'), 'utf8')).toBe(before);
+    expect(readdirSync(join(state, 'snapshots')).map((name) => text(join(state, 'snapshots', name)))).toEqual(before);
   });
   it('CLI-2: EO at an unknown encounter — origin unknown (E-R2), record without encounter (B5-2)', () => {
-    const state = requested('unk', UNK);
-    expect(read(join(state, 'requests.json'))[0].originEncounter).toStrictEqual(UNK);
+    const state = requested('unk', 'unknown because Conflicting');
+    expect((caseOf(snapshot(state, 'snap-1')).requests[0]!.built as J).originEncounter).toStrictEqual(UNK);
     answer(state);
     const r = respond(state);
     expect(r.code).toBe(0);
-    const rec = read(join(state, 'snapshots', 'snap-2.json')).records.find((x: J) => x.key.source === 's-assess');
+    const rec = oldForm(caseOf(snapshot(state, 'snap-2')).records.map((x) => x.built).find((x) => x!.key.source === 's-assess')) as J;
     expect('encounter' in rec).toBe(false);
   });
   it('CLI-3: a responder-supplied origin is malformed; state files unchanged', () => {
-    const state = requested('mal', N1);
-    answer(state, (s) => (s.binding.originEncounter = N1));
+    const state = requested('mal', AT_N1);
+    answer(state, { edit: (r) => swap(r, "originSnapshot: 'snap-1' }", "originSnapshot: 'snap-1', originEncounter: Tuple { known: 'N1' } }") });
     const before = files(state);
     const r = respond(state);
     expect([r.code, JSON.parse(r.stdout).outcome, JSON.parse(r.stdout).response.problem]).toEqual([4, 'malformed', 'UnexpectedMember']);
     expect(files(state)).toEqual(before);
   });
   it('CLI-4: a request record without its origin is a configuration error; nothing written', () => {
-    const state = requested('noorigin', N1);
-    const p = join(state, 'requests.json');
-    const req = read(p);
-    delete req[0].originEncounter;
-    writeFileSync(p, JSON.stringify(req));
+    const state = requested('noorigin', AT_N1);
+    writeFileSync(snapshot(state, 'snap-1'), swap(text(snapshot(state, 'snap-1')), ", originEncounter: Tuple { known: 'N1' } }\n", ' }\n'));
     answer(state);
     const before = files(state);
     const r = respond(state);
@@ -640,21 +636,21 @@ describe('R8b CLI (try:ppl request|respond)', () => {
   });
   it('E-R4: an unknown episode defers; no request, nothing written', () => {
     const state = join(dir, 'state-epi');
-    const r = cli('request', '--program', program, '--scenario', scenario('epi', N1, { unknown: ['Missing'] }), '--query', Q, '--request-id', 'req-1', '--state', state, '--json');
+    const r = cli('request', '--program', program, '--scenario', scenario('epi', AT_N1, 'unknown because Missing'), '--query', Q, '--request-id', 'req-1', '--state', state, '--json');
     expect([r.code, JSON.parse(r.stdout).reason]).toEqual([4, 'NeedDeferred']);
-    expect(errorOf(() => readFileSync(join(state, 'requests.json')))).not.toBeNull();
+    expect(errorOf(() => readdirSync(state))).not.toBeNull();
   });
   it('CHART: without new chart coverage the answer stays InsufficientEvidence (PA-005 shape)', () => {
-    const state = requested('chart', N1);
-    answer(state);
-    const j = JSON.parse(respond(state, 'try/assess/no-chart-snap-2.json').stdout);
+    const state = requested('chart', AT_N1);
+    answer(state, { chart: '' });
+    const j = JSON.parse(respond(state).stdout);
     expect(j.outcome).toBe('accepted');
     expect(j.reevaluation.after.need.need).toMatchObject({ kind: 'evidence', causes: ['InsufficientEvidence'] });
-    expect(read(join(state, 'snapshots', 'snap-2.json')).coverage.map((c: J) => c.attestedBy)).toStrictEqual(['assessment-harness@1']);
+    expect((oldForm(caseOf(snapshot(state, 'snap-2')).coverage.map((c) => c.built)) as J[]).map((c) => c.attestedBy)).toStrictEqual(['assessment-harness@1']);
   });
   it('text output names the origin for an episode-only request; same-encounter text is unchanged (byte checks: artifact §6)', () => {
     const state = join(dir, 'state-text');
-    const r = cli('request', '--program', program, '--scenario', scenario('text', N1), '--query', Q, '--request-id', 'req-1', '--state', state);
+    const r = cli('request', '--program', program, '--scenario', scenario('text', AT_N1), '--query', Q, '--request-id', 'req-1', '--state', state);
     expect(r.stdout).toMatch(/"P1" "E1" \(episode-only; origin encounter \{"known":"N1"\}\), origin snapshot snap-1/);
   });
 });

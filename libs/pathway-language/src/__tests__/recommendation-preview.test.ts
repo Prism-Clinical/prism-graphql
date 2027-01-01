@@ -11,8 +11,6 @@ import { join } from 'node:path';
 import {
   compileText as compile,
   compileTextPreview as compilePreview,
-  experimentalExecuteFromRawRecords as executeRaw,
-  experimentalExecutePreviewFromRawRecords as previewRaw,
   experimentalExecutePreviewWithSuppliedQueryResults as previewSupplied,
   experimentalExecuteWithSuppliedQueryResults as executeSupplied,
   RawExecutionConfigurationError,
@@ -23,8 +21,10 @@ import {
   type PreviewPackage,
   type SuppliedEvidence,
 } from '../index';
+// The engine's own functions, which are no longer part of the public API (card P5.8).
+import { executeFromRawRecords as executeRaw, executePreviewFromRawRecords as previewRaw } from '../execute/raw';
 import { run as tryPpl, EXIT } from '../try/try-ppl';
-import { scenarioInput } from '../try/try-ppl';
+import { scenarioInput } from './support/scenario';
 import { after, demo, location, rDemo, undecided, type Clauses, type Demo } from './support/programs';
 import { CTX, evidence, rev, snap, source as text, type J, type Rule } from './support/s6-records';
 import { executeTyped, previewTyped } from './support/typed-records';
@@ -392,16 +392,10 @@ describe('runner: preview Recommendation values and markers in their own section
   const { tmpdir } = require('node:os') as typeof import('node:os');
   const dir = mkdtempSync(join(tmpdir(), 'r5-try-'));
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
-  const program_ = join(dir, 'r5-h02-test-copy.ppl.json');
-  // The command still reads JSON programs (it moves at P5.8), so this one program stays JSON: the GERD program with r.demo and a safety hole.
-  const h02 = read(join(ROOT, 'try/gerd/synthetic.ppl.json'));
-  h02.nodes.push({
-    id: 'r.demo', kind: 'Recommendation', action: { kind: 'Education', text: TEXT },
-    indication: { ref: 'p.demo' }, prerequisites: [], exclusions: [],
-    safety: { hole: { id: 'H-S', type: 'SafetyRequirement', explains: 'R5 test hole H-S' } }, review: 'clinician_required',
-  });
-  writeFileSync(program_, JSON.stringify(h02));
-  const scenarioPath = join(ROOT, 'try/gerd/scenarios/affirmed.json');
+  // The GERD program with r.demo and a safety hole, as text (card P5.8), and the Affirmed case of the GERD trial.
+  const program_ = join(dir, 'r5-h02-test-copy.ppl');
+  writeFileSync(program_, H02());
+  const scenarioPath = join(ROOT, 'try/gerd/scenarios/affirmed.pplcase');
   test('text: marker disposition and safety hole, not a Finding and not NoChecksDeclared', () => {
     const r = tryPpl(['--program', program_, '--scenario', scenarioPath, '--preview'], ROOT);
     expect(r.code).toBe(EXIT.evaluated);
@@ -420,7 +414,7 @@ describe('runner: preview Recommendation values and markers in their own section
   test('normal mode still refuses the holed program at compile time (exit 1)', () => {
     const r = tryPpl(['--program', program_, '--scenario', scenarioPath], ROOT);
     expect(r.code).toBe(EXIT.compileRefused);
-    expect(r.stdout).toContain('UNRESOLVED_AUTHORING_HOLE');
+    expect(r.stdout).toContain('UNDECIDED_ITEM "H-S" is undecided.');
   });
 });
 

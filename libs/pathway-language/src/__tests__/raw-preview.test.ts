@@ -13,8 +13,6 @@ import {
   compileText,
   compileTextPreview,
   experimentalEvaluatePreviewQuery,
-  experimentalExecuteFromRawRecords,
-  experimentalExecutePreviewFromRawRecords as previewFromRaw,
   type RawPreviewSingleQueryResult,
   experimentalExecutePreviewWithSuppliedQueryResults,
   experimentalResolveRevisionHistory,
@@ -26,6 +24,8 @@ import {
   type RawPreviewIncompleteResult,
   type RawPreviewResult,
 } from '../index';
+// The engine's own functions, which are no longer part of the public API (card P5.8).
+import { executeFromRawRecords as experimentalExecuteFromRawRecords, executePreviewFromRawRecords as previewFromRaw } from '../execute/raw';
 import { PROGRAM_DIR } from './support/program-runner';
 import { location } from './support/programs';
 import { COMPLETE, CTX, REFUTING, SUPPORTING, T, evidence, pkg as compiled, rev, snap, source as text, type J, type Rule } from './support/s6-records';
@@ -36,7 +36,7 @@ const one = (r: ReturnType<typeof previewFromRaw>): RawPreviewSingleQueryResult 
   if (r.scope !== 'one-query-program-preview-from-raw-records') throw new Error(`expected the one-query shape, got ${r.scope}`);
   return r;
 };
-/** Only for input that is bad JSON (P5.8 removes this way in). */
+/** Only for input that is bad JSON (card P5.8b removes this way in). */
 const experimentalExecutePreviewFromRawRecords = (pkg: PreviewPackage, inp: Parameters<typeof previewFromRaw>[1]): RawPreviewSingleQueryResult => one(previewFromRaw(pkg, inp));
 const previewOne = (pkg: PreviewPackage, inp: J): RawPreviewSingleQueryResult => one(previewTyped(pkg, inp));
 
@@ -289,7 +289,7 @@ describe('raw-input preview: partial query results, traces, identity and ownersh
     bad(EST_HOLE, { ...ok, snapshot: { id: 'snap-1', coverage: [] } }, /snapshot must state/);
     bad(EST_HOLE, { ...ok, subject: 7 }, /subject/);
     bad(WHOLE, { ...ok, revisions: 'none' }, /revisions must be a plain array/);
-    bad(compiled(), ok, /a CompiledPackage is executed by experimentalExecuteFromRawRecords/);
+    bad(compiled(), ok, /a CompiledPackage is executed by experimentalExecuteFromRecords/);
     bad(JSON.parse(JSON.stringify(EST_HOLE)), ok, /produced by experimentalCompilePreview/);
     bad({ ...EST_HOLE }, ok, /produced by experimentalCompilePreview/);
     bad(compileTextPreview(source(EST), 'x.ppl'), ok, /produced by experimentalCompilePreview/);

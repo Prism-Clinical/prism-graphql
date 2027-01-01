@@ -16,8 +16,6 @@ import {
   RawPreviewConfigurationError,
   compileTextPreview,
   experimentalEvaluatePreviewQuery,
-  experimentalExecuteFromRawRecords,
-  experimentalExecutePreviewFromRawRecords,
   experimentalQueryEvidence,
   type EvaluationSnapshot,
   type JsonValue,
@@ -27,6 +25,8 @@ import {
   type RawPreviewQueryResult,
   type RawPreviewResult,
 } from '../index';
+// The engine's own functions, which are no longer part of the public API (card P5.8).
+import { executeFromRawRecords, executePreviewFromRawRecords } from '../execute/raw';
 import { COMPLETE, CTX, REFUTING, SUPPORTING, evidence, fail, rev, show, snap, source as text, type J, type Rule } from './support/s6-records';
 import { previewTyped } from './support/typed-records';
 
@@ -310,8 +310,8 @@ describe('multi-query raw preview: ownership, capture, failure and shape', () =>
   const PKG = preview(source(C, EST(C)));
   const ok = input([SUPPORTING]);
   const bad = (pkg: unknown, inp: unknown, pattern: RegExp) => {
-    expect(() => experimentalExecutePreviewFromRawRecords(pkg as never, inp as never)).toThrow(RawPreviewConfigurationError);
-    expect(() => experimentalExecutePreviewFromRawRecords(pkg as never, inp as never)).toThrow(pattern);
+    expect(() => executePreviewFromRawRecords(pkg as never, inp as never)).toThrow(RawPreviewConfigurationError);
+    expect(() => executePreviewFromRawRecords(pkg as never, inp as never)).toThrow(pattern);
   };
 
   it('13. copied, fabricated and wrong-kind packages, supplied answers and per-query overrides are rejected', () => {
@@ -321,7 +321,7 @@ describe('multi-query raw preview: ownership, capture, failure and shape', () =>
     for (const f of ['query', 'queries', 'queryPreviewResults', 'queryEvidence', 'previewQuery', 'suppliedQueryResults', 'markers', 'stagesRun', 'queryAuthoring', 'qa', 'qb', 'establishes', 'sources', 'admissible']) {
       bad(PKG, { ...ok, [f]: [] }, new RegExp(`unexpected input field\\(s\\) ${f}`));
     }
-    expect(() => experimentalExecuteFromRawRecords(PKG as never, ok)).toThrow(RawExecutionConfigurationError);
+    expect(() => executeFromRawRecords(PKG as never, ok)).toThrow(RawExecutionConfigurationError);
   });
 
   it('16. a configuration error in one query fails the whole call; an engine error is not reclassified', () => {
@@ -390,7 +390,7 @@ describe('multi-query raw preview: ownership, capture, failure and shape', () =>
     const sel = jest.spyOn(boundModule, 'selectForPreviewCompleteQuery');
     const pre = jest.spyOn(previewModule, 'evaluatePreviewQuery');
     try {
-      experimentalExecutePreviewFromRawRecords(three, inp);
+      executePreviewFromRawRecords(three, inp);
       const seen = [...sel.mock.calls.map((c) => c[2].revisions), ...pre.mock.calls.map((c) => c[0].revisions)];
       expect([sel.mock.calls.length, pre.mock.calls.length]).toEqual([1, 2]);
       expect(seen.every((x) => x === seen[0])).toBe(true);
@@ -407,7 +407,7 @@ describe('multi-query raw preview: ownership, capture, failure and shape', () =>
   it('15. detached and deeply frozen; later changes to the inputs change nothing', () => {
     const records = [rev('r1')];
     const inp = input(records);
-    const r = multi(experimentalExecutePreviewFromRawRecords(PKG, inp));
+    const r = multi(executePreviewFromRawRecords(PKG, inp));
     const before = JSON.stringify(r);
     expect(isDeepFrozen(r)).toBe(true);
     records[0]!['assertion'] = 'Denied';

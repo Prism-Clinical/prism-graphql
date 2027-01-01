@@ -2,7 +2,7 @@
 
 **Experimental and nonclinical.** These files are a fictional schematic program and fictional records. Running them evaluates nothing about a real patient, and a result is never a clinical recommendation.
 
-`try:ppl` is a small developer command. It compiles an editable PPL program, evaluates it against an editable scenario with the existing raw-record executor, and prints the result. It adds no language behaviour of its own.
+`try:ppl` is a small developer command. It compiles an editable PPL program, evaluates it against an editable scenario, and prints the result. It adds no language behaviour of its own.
 
 **Provider-assessment loop.** To issue a synthetic request, answer it and see the before/after evaluation, see [assess/README.md](assess/README.md) (`try:ppl request` and `try:ppl respond`).
 
@@ -20,31 +20,24 @@ That's all. Each run of `npm run try:ppl` rebuilds the package (about 2 seconds)
 ## Run it
 
 ```bash
-npm run -s try:ppl -- --program try/programs/schematic.ppl.json --scenario try/scenarios/established.json
-npm run -s try:ppl -- --program try/programs/schematic.ppl.json --scenario try/scenarios/refuted.json
-npm run -s try:ppl -- --program try/programs/schematic.ppl.json --scenario try/scenarios/missing.json
-npm run -s try:ppl -- --program try/programs/schematic.ppl.json --scenario try/scenarios/conflicting.json
-npm run -s try:ppl -- --program try/programs/schematic-preview.ppl.json --scenario try/scenarios/refuted.json --preview
+npm run -s try:ppl -- --program try/programs/schematic.ppl --scenario try/scenarios/established.pplcase
+npm run -s try:ppl -- --program try/programs/schematic.ppl --scenario try/scenarios/refuted.pplcase
+npm run -s try:ppl -- --program try/programs/schematic.ppl --scenario try/scenarios/missing.pplcase
+npm run -s try:ppl -- --program try/programs/schematic.ppl --scenario try/scenarios/conflicting.pplcase --full
+npm run -s try:ppl -- --program try/programs/schematic-preview.ppl --scenario try/scenarios/preview-refuted.pplcase --preview
 ```
 
 `-s` hides npm's own banner. File paths are relative to `libs/pathway-language`.
 
-### The same runs from text
+The program and the patient are text (cards P3.17 and P5.8): `schematic.ppl` is the program, and each `scenarios/*.pplcase` file is one patient, a case, with the results the case expects.
 
-The program and the patient are also kept as text, and the command reads them (card P3.17): `schematic.ppl` is the program, and each `scenarios/*.pplcase` file is one patient with the results the case expects.
-
-```bash
-npm run -s try:ppl -- --program try/programs/schematic.ppl --scenario try/scenarios/established.pplcase
-npm run -s try:ppl -- --program try/programs/schematic.ppl --scenario try/scenarios/conflicting.pplcase --full
-```
-
-- A case names the program it is written for on its `program` line. A case of another program is not run.
+- A case names the program it is written for on its `program` line. A case of another program is not run. So `preview-refuted.pplcase` is the refuted patient written for the preview program.
 - A file with more than one case needs `--case "name"`.
-- After the results, the command says how many of the case's `expect` lines the program gave, and shows each one that differs with its line. This does not change the exit code.
+- After the results, the command says how many of the case's `expect` lines the program gave, and shows each one that differs with its line. This does not change the exit code. A case with no `expect` line is run and nothing is compared.
 - `--full` also prints the program trace.
 - An error in either file is printed as `file:line:column CODE message`, with the source line under it. Files are read as UTF-8, and a file that is not UTF-8 is an input error.
 
-The `.ppl.json` programs, the `.json` scenarios and `--json` still work, and the rest of this guide uses them. They go away with card P5.10.
+A `.json` scenario is no longer read. A `.ppl.json` program is still compiled until card P5.9, but no case runs against one, because it states no version. The `.json` files beside the text ones and `--json` go away with card P5.10.
 
 | Option | Effect |
 |---|---|
@@ -55,25 +48,13 @@ The `.ppl.json` programs, the `.json` scenarios and `--json` still work, and the
 
 | File | What it is |
 |---|---|
-| `programs/schematic.ppl.json` | A complete program: one evidence query `q.demo`, which reads fictional `DemoAssessment` records, a predicate `p.demo`, and the Finding `f.demo`. It starts as a copy of `docs/superpowers/records/pathway-language/programs/schematic-demo-finding.ppl.json`. |
-| `programs/schematic-preview.ppl.json` | The same program plus a second query `q.alt`, whose `establishes` criterion is the authoring hole `H-ALT-EST`. `f.demo` reads only `q.demo`; `f.both` reads both queries. This is the PPL-08a program. |
-| `scenarios/*.json` | One patient context and its records. Each scenario copies the input of a conformance fixture (EA-001, EA-002, EA-005 and EA-007). |
+| `programs/schematic.ppl` | A complete program: one evidence rule `q.demo`, which reads fictional `DemoAssessment` records, a definition `p.demo`, and the Finding `f.demo`. |
+| `programs/schematic-preview.ppl` | The same program plus a second evidence rule `q.alt`, whose `established when` is the undecided item `H-ALT-EST`. `f.demo` reads only `q.demo`; `f.both` reads both. This is the PPL-08a program. |
+| `scenarios/*.pplcase` | One patient context and its records, as a case. Each scenario copies the input of a conformance fixture (EA-001, EA-002, EA-005 and EA-007). |
 
-In the program file, `establishes` and `refutes` are the rules that make a record count for or against the Finding. `admissible` decides which records may be used at all: the same episode, the same encounter and an allowed `assertionKind`.
+In the program file, `established when` and `refuted when` are the rules that make a record count for or against the Finding. `admit` decides which records may be used at all: the same episode, the same encounter and an allowed kind.
 
-**Scenario format.** A scenario is the `input` block of the acceptance examples, minus `clock`, `mode` and `supersedesSnapshot`, which the executor never reads. It is mapped to the engine like this, with nothing defaulted:
-
-| Scenario field | Engine input |
-|---|---|
-| `context.subject` | `subject` |
-| `context.episode` | `contextEpisode`, either `{"known": "E1"}` or `{"unknown": ["Missing"]}` |
-| `context.encounter` | `contextEncounter`, in the same forms |
-| `records` | `revisions` |
-| `retractions` | `retractions` |
-| `snapshot`, `coverage`, `failures`, `rejectedItems` | `snapshot: {id, coverage, failures, rejectedItems}` |
-| `description` (optional) | Display text only |
-
-Every other field is rejected, and every field in the table except `description` is required. Write `[]` when there are none.
+**A case.** A case states, in this order: the program it is written for, the subject with the episode and the encounter (each known, or `unknown because` with its causes), the snapshot, the records, the retractions, the coverage, failure and rejected statements, and the results it expects. Write `none` where there are none, as the shipped cases do. Nothing is defaulted.
 
 ## Expected outcomes
 
@@ -83,8 +64,8 @@ Every other field is rejected, and every field in the table except `description`
 | `schematic` + `refuted` | **False**: the Finding is refuted | One current Denied record (`s1/r2@1`). False means only that this Finding is refuted; it does not mean the patient is fine |
 | `schematic` + `missing` | **Unknown(Missing)** | No record. Complete coverage still does not make absence a negative |
 | `schematic` + `conflicting` | **Unknown(Conflicting)** | Affirmed in `s1` and Denied in `s2`, both admissible. The candidate records are listed |
-| `schematic-preview` + `refuted`, `--preview` | `f.demo` **False**; `f.both` **Marker[H-ALT-EST]** | The program has an unfinished rule, but `f.demo` doesn't depend on it |
-| `schematic-preview` + `refuted`, no `--preview` | Not run | Compilation is refused with `UNRESOLVED_AUTHORING_HOLE`, and nothing is executed |
+| `schematic-preview` + `preview-refuted`, `--preview` | `f.demo` **False**; `f.both` **Marker[H-ALT-EST]** | The program has an unfinished rule, but `f.demo` doesn't depend on it |
+| `schematic-preview` + `preview-refuted`, no `--preview` | Not run | Compilation is refused with `UNDECIDED_ITEM`, and nothing is executed |
 
 What the four status words mean:
 
@@ -97,9 +78,8 @@ What the four status words mean:
 
 ```text
 PPL trial runner (experimental, nonclinical: not for patient care)
-Program:  try/programs/schematic.ppl.json  (package schematic.demo-finding)
-Scenario: try/scenarios/conflicting.json
-          Fictional, nonclinical. An Affirmed record in s1 and a Denied record in s2, both admissible (input of EA-007).
+Program:  try/programs/schematic.ppl  (package schematic.demo-finding)
+Scenario: try/scenarios/conflicting.pplcase  (case "conflicting")
 Mode:     normal
 Compile:  Compiled, 0 diagnostics
 Authoring: complete (no holes)
@@ -116,31 +96,34 @@ Queries
       Conflicting from S6: AssertionConflict  [query]
 ```
 
-The program trace follows. Each line gives an output, the JSON Pointer of the source that produced it, its result, and the engine's explanation.
+With `--full` the program trace follows. Each line gives an output, the place in the program file that produced it (`file:line:column`), its result, and the engine's explanation. Then the command says how many of the case's expected results the program gave.
 
 ## Exercises
 
 Copy a file before editing it, or reset it afterwards with `git checkout -- try/`.
 
-1. **Change an assertion.** In `scenarios/established.json`, change `"assertion": "Affirmed"` to `"Denied"` and rerun. `f.demo` becomes **False**, supported by `s1/r1@1`.
-2. **Change the authored criterion.** In `programs/schematic.ppl.json`, swap the values of `establishes` and `refutes`, so that Denied establishes and Affirmed refutes. Rerun with `established`: `f.demo` is **False**.
-   - Now make `refutes` identical to `establishes`. The compiler refuses the program with `EXCLUSIVE_BRANCH_OVERLAP`, because the two criteria must be disjoint, and nothing runs.
-   - A variant: set `admissible.assertionKind` to `{"in": ["PatientReport"]}`. The ClinicianDocumented record is then not admissible, and `f.demo` is **Unknown(Inadmissible)**.
-3. **Remove evidence.** Set `"records": []` in `scenarios/established.json`. `f.demo` becomes **Unknown(Missing)**, never False.
-4. **Preview a hole.** In `programs/schematic.ppl.json`, replace the whole `refutes` value with
-   `{"hole": {"id": "H-REFUTES", "type": "Decision", "explains": "refutes not decided yet"}}`.
-   - Without `--preview`, compilation is refused with `UNRESOLVED_AUTHORING_HOLE`.
+1. **Change an assertion.** In `scenarios/established.pplcase`, change `assertion: 'Affirmed'` to `'Denied'` and rerun. `f.demo` becomes **False**, supported by `s1/r1@1`. The command also shows that the case's `expect` lines now differ; that is the comparison working, and the exit code stays 0.
+2. **Change the authored criterion.** In `programs/schematic.ppl`, swap the two values, so that the lines read `established when assertion = 'Denied'` and `refuted when assertion = 'Affirmed'`. Rerun with `established`: `f.demo` is **False**.
+   - Now make `refuted when` the same as `established when`. The compiler refuses the program with `EXCLUSIVE_BRANCH_OVERLAP`, because the two criteria must be disjoint, and nothing runs.
+   - A variant: on the `admit` line, leave only `kind 'PatientReport'`. The ClinicianDocumented record is then not admissible, and `f.demo` is **Unknown(Inadmissible)**.
+3. **Remove evidence.** Delete the `record` line in `scenarios/established.pplcase`. `f.demo` becomes **Unknown(Missing)**, never False.
+4. **Preview an undecided item.** In `programs/schematic.ppl`, add these two lines above `applicability`, and change the criterion to `refuted when undecided "H-REFUTES"`:
+   ```
+   undecided "H-REFUTES": Boolean
+     explains 'refutes not decided yet'
+   ```
+   - Without `--preview`, compilation is refused with `UNDECIDED_ITEM`.
    - With `--preview`, `f.demo` is **Marker[H-REFUTES]**. The query section shows what still runs: stages S1–S5, and for each record `establishes True, refutes Marker[H-REFUTES]`. No S6 runs and no `Evidence<Boolean>` is produced.
-   - Compare with `schematic-preview.ppl.json`, where the hole is in a different query and `f.demo` stays determinate.
+   - Compare with `schematic-preview.ppl`, where the undecided item is in a different evidence rule and `f.demo` stays determinate.
 
 ## Exit codes
 
 | Code | Meaning |
 |---|---|
 | 0 | Evaluated. This includes Unknown evidence and a preview with markers |
-| 1 | The compiler refused the program. Diagnostics are printed with their source pointers, and nothing runs |
-| 2 | Usage, file or JSON error, or a scenario field that is unsupported or missing |
-| 3 | The engine rejected the runtime input: `RawExecutionConfigurationError` or `RawPreviewConfigurationError`, for example for a malformed `episode` binding |
+| 1 | The compiler refused the program. Diagnostics are printed with their place in the file, and nothing runs |
+| 2 | Usage or file error, a scenario that is no `.pplcase` file, a case file with an error, or a case written for another program |
+| 3 | The engine rejected the runtime input. The one case known to reach it states when the episode started (`episode 'E1' started @2026-05-01`), which no stage reads yet |
 | 70 | Unexpected internal error, an engine or runner defect. The stack trace is printed. This is never reported as patient uncertainty |
 
 ## What it shows, and what it cannot explain yet

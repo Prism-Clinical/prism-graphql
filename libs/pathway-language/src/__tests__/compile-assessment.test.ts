@@ -16,7 +16,7 @@ import { contractDigest, contractDigestProjection } from '../identity';
 import { compileText, compileTextPreview } from '../index';
 import { needTyped } from './support/typed-records';
 import type { CompiledPackage } from '../compile/types';
-import { scenarioInput } from '../try/try-ppl';
+import { scenarioInput } from './support/scenario';
 import { after, gerd as G, place, problems, uti as H, undecided } from './support/programs';
 import { sha } from './support/digest';
 

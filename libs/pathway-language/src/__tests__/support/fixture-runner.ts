@@ -23,7 +23,7 @@
  */
 import { isDeepStrictEqual } from 'node:util';
 import type { RawExecutionInput } from '../../execute/raw';
-import { rawInput } from '../../record/bridge';
+import { engineInput } from '../../execute/from-records';
 import { EVIDENCE_FIXTURES } from '../conformance';
 import type { EvidenceFixture, ExpectedCause, ExpectedEvidence, ExpectedNeeds, Expected, Fact, FactOf, FixtureQuery } from '../conformance/model';
 import {
@@ -438,8 +438,8 @@ export function runFixtures(fixtures: readonly EvidenceFixture[] = EVIDENCE_FIXT
     const contract = query.query.contract;
     const exp: AnyExpected = fx.expected;
     const facts = exp.traceAssertions ?? [];
-    // TEMPORARY P5.8: the stages called here still read today's JSON records, as the bridge writes them.
-    const raw = rawInput(fx.input);
+    // The stages are called here one by one, with the typed input as the typed entry points hand it on.
+    const raw = engineInput(fx.input);
     // Preview fixtures run through query-bound preview evaluation, from the fixture query as written.
     const pv = fx.kind === 'preview' ? previewFixtureQuery(query, raw) : null;
     const previewFields = pv ? checkPreviewExpectations(fx.expected as Expected['preview'], pv, report) : 0;

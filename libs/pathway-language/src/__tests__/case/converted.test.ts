@@ -68,7 +68,8 @@ describe('the 13 trial scenarios', () => {
   it('are 13, and each has its case file and no other', () => {
     expect(all).toHaveLength(13);
     for (const { folder, count } of FOLDERS) {
-      const files = readdirSync(join(LIB, folder));
+      // The two preview cases (card P5.8) were written as cases and have no JSON scenario.
+      const files = Array.from(readdirSync(join(LIB, folder))).filter((file) => !file.startsWith('preview-'));
       expect(files.filter((file) => file.endsWith('.pplcase')).sort()).toEqual(files.filter((file) => file.endsWith('.json')).map((file) => file.replace(/\.json$/, '.pplcase')).sort());
       expect(files.filter((file) => file.endsWith('.pplcase'))).toHaveLength(count);
     }

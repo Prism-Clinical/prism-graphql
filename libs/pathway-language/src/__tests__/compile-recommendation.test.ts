@@ -20,7 +20,7 @@ import {
   experimentalReevaluateAssessmentTransition,
   type PplDiagnostic,
 } from '../index';
-import { scenarioInput } from '../try/try-ppl';
+import { scenarioInput } from './support/scenario';
 import { after, demo, demoParts, gerd, place, problems, rDemo, undecided, writtenDemo, type Clauses, type Demo } from './support/programs';
 import { executeTyped, previewTyped } from './support/typed-records';
 

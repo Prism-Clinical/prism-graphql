@@ -1,4 +1,5 @@
-// TEMPORARY P5.8: deleted when the stages read the typed rules themselves.
+// Kept (card P5.8): the identity digest of an evidence rule (card P4.3) is made of these two shapes, so they stay
+// as they are for as long as the digest scheme keeps its name.
 /**
  * EXPERIMENTAL, NONCLINICAL. The one adapter from the typed admissible rules of a compiled contract
  * (P2.5) to the JSON shapes that S3 and the contract digest still read. Nothing else may rebuild these

@@ -6,7 +6,7 @@ This page is short on purpose. It says what the package is and where each subjec
 
 The package holds two things:
 
-- **The engine that runs today** (`src/compile/`, `src/s1/` to `src/s7/`, `src/execute/` and the files beside them). It reads programs written as JSON (`*.ppl.json`). The guide describes this engine.
+- **The engine that runs today** (`src/compile/`, `src/s1/` to `src/s7/`, `src/execute/` and the files beside them). The guide describes this engine, and in places still shows its older JSON program form (`*.ppl.json`). The commands run text programs (`*.ppl`) on cases (`*.pplcase`) only, since card P5.8.
 - **The text parser** (`src/text/`), phase 1 of the plan that replaces JSON with PPL text. The guide does not describe it yet. Its rules are in the [foundation spec](../../docs/superpowers/specs/2026-12-24-ppl-text-cql-foundation-design.md) and its build cards are in the [plan](../../docs/superpowers/plans/2026-12-24-ppl-foundation/README.md), cards P1.1 to P1.10.
 
 Sessions working here: read [`CLAUDE.md`](CLAUDE.md) first.
@@ -28,7 +28,7 @@ npm ci
 npm run typecheck
 npm run build
 npm test
-npm run -s try:ppl -- --program try/programs/schematic.ppl.json --scenario try/scenarios/established.json
+npm run -s try:ppl -- --program try/programs/schematic.ppl --scenario try/scenarios/established.pplcase
 ```
 
 Expected output, versions and the other commands: [docs/guide/quick-start.md](docs/guide/quick-start.md).

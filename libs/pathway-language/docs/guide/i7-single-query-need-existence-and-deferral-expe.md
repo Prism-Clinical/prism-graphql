@@ -1,5 +1,7 @@
 ## I7 single-query Need existence and deferral: `experimentalQueryNeed`
 
+> **Since card P5.8** this function is the engine's own and is no longer exported. The public functions take typed records: `experimentalExecuteFromRecords`, `experimentalExecutePreviewFromRecords` and `experimentalQueryNeedFromRecords` (`src/execute/from-records.ts`). What this page says about evaluation is unchanged.
+
 **Scope.** The second I7 sub-slice, implemented experimentally on 2026-11-13. It is specified in the [first-program contract](../../../../docs/superpowers/records/pathway-language/first-program-implementation-contract.md) §8, *Single-query existence and deferral*.
 - **Unit:** one explicitly requested complete query of an authentic `CompiledPackage`, evaluated once.
 - **Current state only:** an evidence Need is not labelled Opened, Reopened or Satisfied.

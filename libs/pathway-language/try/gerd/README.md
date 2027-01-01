@@ -7,17 +7,11 @@ This trial uses **one bullet from your GERD pregnancy pathway**, not the whole c
 From `libs/pathway-language`, after `npm ci`:
 
 ```bash
-npm run -s try:ppl -- --program try/gerd/source-preview.ppl.json --scenario try/gerd/scenarios/affirmed.json --preview
-npm run -s try:ppl -- --program try/gerd/synthetic.ppl.json --scenario try/gerd/scenarios/affirmed.json
-```
-
-The same two programs and every scenario are also kept as text, and run the same way (card P3.17):
-
-```bash
+npm run -s try:ppl -- --program try/gerd/source-preview.ppl --scenario try/gerd/scenarios/preview-affirmed.pplcase --preview
 npm run -s try:ppl -- --program try/gerd/synthetic.ppl --scenario try/gerd/scenarios/affirmed.pplcase
 ```
 
-Each `.pplcase` file states the patient and the results it expects, and the command says how many of them the program gave. The JSON files go away with card P5.10.
+Each `.pplcase` file is one patient, a case, with the results it expects, and the command says how many of them the program gave. A case names the program it is written for, so `preview-affirmed.pplcase` is the Affirmed patient written for the clinical preview program; it expects nothing. The JSON files beside the text ones go away with card P5.10, and the command no longer reads a JSON scenario.
 
 Add `--json` to inspect the full returned result. Change the scenario filename to any row below. Both program files and all scenarios are directly editable.
 
@@ -66,10 +60,10 @@ For **every scenario**, the clinical preview instead retains `H-SCOPE` and `H-EV
 
 ## Two controlled changes
 
-Make each edit independently in a copy of `synthetic.ppl.json`, starting from the baseline. Predict results first, then point `--program` at your copy.
+Make each edit independently in a copy of `synthetic.ppl`, starting from the baseline. Predict results first, then point `--program` at your copy.
 
-1. Swap the enum values of `establishes` and `refutes`. Expected changes: affirmed, patient-report and corrected become False; denied becomes True. Missing, conflicting, other-encounter, other-episode and retracted stay unchanged. Changing only one criterion to overlap the other must fail compilation instead.
-2. Restrict `admissible.assertionKind.in` to `["ClinicianDocumented"]`. Only patient-report changes, to Unknown(Inadmissible). All eight other cases remain unchanged.
+1. Swap the values of `established when` and `refuted when`. Expected changes: affirmed, patient-report and corrected become False; denied becomes True. Missing, conflicting, other-encounter, other-episode and retracted stay unchanged. Changing only one criterion to overlap the other must fail compilation instead.
+2. Restrict the `admit` line to `kind 'ClinicianDocumented'`. Only patient-report changes, to Unknown(Inadmissible). All eight other cases remain unchanged.
 
 The regression test checks both complete change matrices. It also verifies that the clinical preview keeps its markers across all scenarios. These exercises test local change effects in this subset; they do not prove that any interpreter change has no wider impact.
 
@@ -95,6 +89,6 @@ The runner exposes program reasoning and S6 summaries; complete-query per-record
 
 ## Next development cycle
 
-To run the request → answer → reevaluation loop on `synthetic.ppl.json` (and the UTI companion), see [../assess/README.md](../assess/README.md). The clinical `source-preview.ppl.json` cannot issue requests while it has holes.
+To run the request → answer → reevaluation loop on `synthetic.ppl` (and the UTI companion), see [../assess/README.md](../assess/README.md). The clinical `source-preview.ppl` cannot issue requests while it has holes.
 
 The [provider-assessment loop work pack](../../../../docs/superpowers/records/pathway-language/provider-assessment-loop/README.md) contains the proposed acceptance-driven next steps, per-slice executor prompts and independent-review workflow. It moves beyond this synthetic trial without treating every GERD interpretation question as a prerequisite for general language development.

@@ -126,7 +126,7 @@ export const typedStatements = (s: J) => ({ id: s.id, coverage: s.coverage.map(t
 export const typedContent = (c: J) => ({ revisions: c.revisions.map(typedRecord), retractions: c.retractions.map(typedRetraction), snapshot: typedStatements(c.snapshot) });
 /**
  * An input of an assessment function with its content typed. Content that no typed value can hold (a test of how
- * bad JSON is refused: a list that is not a list, a record with no key) is handed over as it is, until P5.8.
+ * bad JSON is refused: a list that is not a list, a record with no key) is handed over as it is, until card P5.8b.
  */
 /**
  * True when `v` is plain JSON data all the way down: no accessor, function, symbol, cycle, extra member on a list,

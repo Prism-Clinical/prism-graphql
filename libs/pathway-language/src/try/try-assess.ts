@@ -3,31 +3,29 @@
  * `try:ppl` (provider-assessment-loop B8). Synthetic files only; no authentication, no real provider,
  * patient, EHR or acquisition. Every result comes from the library pipeline:
  *
- *   request  compile → experimentalExecuteFromRawRecords + experimentalQueryNeed (selected query only)
+ *   request  compile → experimentalExecuteFromRecords + experimentalQueryNeedFromRecords (selected query only)
  *            → a request record (B2a-P1) and a new trial state directory.
  *   respond  compile → B4 validate → (accepted) B5 convert, only to name the harness's coverage cells
  *            → B6 next input → B7 before/after → files written last.
  *
  * Ownership: each command compiles once and keeps that package object; acceptances and transitions
- * exist only inside one `respond` process. Nothing read from disk (registry, requests, snapshots,
- * acceptance-shaped JSON) is ever turned into a branded acceptance or transition. The state files
+ * exist only inside one `respond` process. Nothing read from disk (snapshot cases with their registry
+ * entries and requests) is ever turned into a branded acceptance or transition. The state files
  * are trusted harness state (B2b §7): checked for consistency, never authenticated.
  *
  * Exit codes (both commands): 0 done (request issued; response accepted and recorded); 4 nothing
  * recorded by design (no request: no current evidence Need, deferred Need or no authored question;
- * response duplicate, rejected or malformed); 1 compile refused; 2 usage, file or JSON error;
+ * response duplicate, rejected or malformed); 1 compile refused; 2 usage or file error;
  * 3 configuration error (inconsistent trusted state or input the engine rejects); 70 defect.
  * On any exit other than 0, no file is written or changed.
  *
- * Text (card P3.18). With a `.ppl` program, a `.pplcase` starting case and a `.pplcase` response, the state is
- * case files and nothing else: `snapshots/<id>.pplcase`, one whole case for each snapshot, which states its
- * records and statements, its one registry entry, the requests issued from it and the synthetic actor. There is
- * no registry or requests file: both are read from the cases. The response is one case too: it states the next
- * snapshot's ID, the chart's statements for it and the one answer. The same library functions decide everything,
- * so an edited file is refused with the same words as before. The JSON form stays until card P5.8.
+ * The files (card P3.18; the JSON form went with card P5.8). With a `.ppl` program, a `.pplcase` starting case and
+ * a `.pplcase` response, the state is case files and nothing else: `snapshots/<id>.pplcase`, one whole case for
+ * each snapshot, which states its records and statements, its one registry entry, the requests issued from it and
+ * the synthetic actor. There is no registry or requests file: both are read from the cases. The response is one
+ * case too: it states the next snapshot's ID, the chart's statements for it and the one answer.
  */
-import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, renameSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
-import { randomBytes } from 'node:crypto';
+import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import {
   AssessmentConversionConfigurationError,
@@ -36,10 +34,8 @@ import {
   AssessmentValidationConfigurationError,
   experimentalCompile,
   experimentalConvertAcceptedAssessment,
-  experimentalExecuteFromRawRecords,
   experimentalExecuteFromRecords,
   experimentalNextAssessmentInput,
-  experimentalQueryNeed,
   experimentalQueryNeedFromRecords,
   experimentalReevaluateAssessmentTransition,
   experimentalValidateAssessmentResponse,
@@ -51,7 +47,7 @@ import {
   type RawExecutionInput,
   type RawExecutionResult,
 } from '../index';
-import { contentDigestOf, descriptorDigest, RESPONSE_ENVELOPE, SNAPSHOT_CONTENT_SCHEME, strict, strictContent, structuredDigest, type ContentList, type Obj } from '../assessment';
+import { contentDigestOf, descriptorDigest, RESPONSE_ENVELOPE, strict, strictContent, type ContentList, type Obj } from '../assessment';
 import { responseRecordLocalId } from '../assessment-record';
 import { oldForm } from '../s1/payload';
 import { checkStatements, HARNESS_ATTESTOR } from '../assessment-snapshot';
@@ -61,10 +57,11 @@ import { patientInput, programMismatch } from '../case/run';
 import type { CaseNode } from '../case/tree';
 import { writeCase } from '../case/write';
 import { quote } from '../quote';
-import { rawInput, RecordBridgeError } from '../record/bridge';
+import { engineInput } from '../execute/from-records';
+import { RecordBridgeError } from '../s1/payload';
 import type { JsonValue } from '../s1/types';
-import { compileText } from '../text/compile';
-import { diagnosticLines, InputError, readText, scenarioInput } from './try-ppl';
+import { compileText, compileTextPreview } from '../text/compile';
+import { diagnosticLines, InputError, readText } from './try-ppl';
 
 export const ASSESS_EXIT = { done: 0, compileRefused: 1, input: 2, configuration: 3, notRecorded: 4 } as const;
 
@@ -80,10 +77,9 @@ const CONFIGURATION_ERRORS = [
   RawExecutionConfigurationError,
 ];
 
-export const ASSESS_USAGE = `  npm run try:ppl -- request --program <file> --scenario <file> --query <id> --request-id <id> --state <new dir> [--json]
-  npm run try:ppl -- respond --program <file> --state <dir> --response <file> --actor <file> --next-snapshot <id> --chart-statements <file> [--json]
-  With text: --program <file.ppl>, --scenario <file.pplcase> that also states the actor, and
+export const ASSESS_USAGE = `  npm run try:ppl -- request --program <file.ppl> --scenario <file.pplcase> --query <id> --request-id <id> --state <new dir> [--json]
   npm run try:ppl -- respond --program <file.ppl> --state <dir> --response <file.pplcase> [--json]
+  The starting case also states the synthetic actor. The response case states the next snapshot, the chart's statements and the answer.
 Assessment exit: 0 done, 1 compile refused, 2 input error, 3 configuration error, 4 nothing recorded (no request; duplicate, rejected or malformed response).`;
 
 const BANNER = 'PPL trial runner: provider assessment (experimental, nonclinical; synthetic trusted context, no authentication; not for patient care)';
@@ -114,8 +110,10 @@ function readJson(path: string, what: string): unknown {
 const isCase = (path: string) => path.endsWith('.pplcase');
 const OPTIONS: Readonly<Record<string, readonly string[]>> = {
   request: ['--program', '--scenario', '--query', '--request-id', '--state'],
-  respond: ['--program', '--state', '--response', '--actor', '--next-snapshot', '--chart-statements'],
+  respond: ['--program', '--state', '--response'],
 };
+/** What `respond` took with a JSON response. Each is named in its own message, so an old command line says what to do. */
+const FORMER = ['--actor', '--next-snapshot', '--chart-statements'];
 function parseArgs(command: string, argv: readonly string[]) {
   const values = new Map<string, string>();
   let json = false;
@@ -127,13 +125,15 @@ function parseArgs(command: string, argv: readonly string[]) {
       const v = argv[++i];
       if (v === undefined || v.startsWith('--')) throw new AssessInputError(`${x} needs a value`);
       values.set(x, v);
+    } else if (command === 'respond' && FORMER.includes(x)) {
+      throw new AssessInputError(`${x} is not used: the state names the actor, and the response case states the next snapshot and the chart's statements`);
     } else throw new AssessInputError(`unknown argument ${x} for ${command}`);
   }
-  const inCase = command === 'respond' && isCase(values.get('--response') ?? '') ? ['--actor', '--next-snapshot', '--chart-statements'] : [];
-  const unused = inCase.filter((o) => values.has(o));
-  if (unused.length > 0) throw new AssessInputError(`${unused.join(', ')} ${unused.length === 1 ? 'is' : 'are'} not used with a .pplcase response: the state names the actor, and the response case states the next snapshot and the chart's statements`);
-  const missing = OPTIONS[command]!.filter((o) => !values.has(o) && !inCase.includes(o));
+  const missing = OPTIONS[command]!.filter((o) => !values.has(o));
   if (missing.length > 0) throw new AssessInputError(`${command} needs ${missing.join(', ')}`);
+  for (const o of ['--scenario', '--response']) {
+    if (values.has(o) && !isCase(values.get(o)!)) throw new AssessInputError(`${o} ${values.get(o)} is not a .pplcase file: ${o === '--scenario' ? 'the starting scenario' : 'the response'} is a case`);
+  }
   return { get: (o: string) => values.get(o)!, json };
 }
 
@@ -158,26 +158,7 @@ function findingLines(pkg: CompiledPackage, r: RawExecutionResult): string[] {
 }
 const json = (v: unknown) => JSON.stringify(v, null, 2) + '\n';
 
-// ---------- trial state files
-
-const files = (dir: string) => ({
-  registry: join(dir, 'registry.json'),
-  requests: join(dir, 'requests.json'),
-  snapshot: (id: string) => join(dir, 'snapshots', `${encodeURIComponent(id)}.json`),
-  response: join(dir, 'response.json'),
-});
-
-/** A scenario-format file (try:ppl --scenario reads it) for one registered snapshot. */
-const scenarioFile = (description: string, context: Json, content: { revisions: unknown; retractions: unknown; snapshot: { id: string; coverage: unknown; failures: unknown; rejectedItems: unknown } }) => ({
-  description,
-  snapshot: content.snapshot.id,
-  context,
-  records: content.revisions,
-  retractions: content.retractions,
-  coverage: content.snapshot.coverage,
-  failures: content.snapshot.failures,
-  rejectedItems: content.snapshot.rejectedItems,
-});
+const HOLES_ONLY = 'Only authoring holes remain. A program with holes never issues or answers requests; use plain try:ppl --preview to inspect its markers.';
 
 function compileOnce(path: string, cwd: string): { pkg: CompiledPackage } | { refused: Out } {
   if (path.endsWith('.ppl')) {
@@ -185,17 +166,18 @@ function compileOnce(path: string, cwd: string): { pkg: CompiledPackage } | { re
     const compiled = compileText(text, path);
     if (compiled.outcome === 'Compiled') return { pkg: compiled.package };
     const lines = [BANNER, `Program: ${path}`, `Compile: REFUSED, ${compiled.diagnostics.length} diagnostic(s); nothing was evaluated or written`, ...diagnosticLines(compiled.diagnostics, new Map([[path, text]]))];
+    if (compileTextPreview(text, path).outcome === 'PreviewPackage') lines.push(HOLES_ONLY);
     return { refused: { code: ASSESS_EXIT.compileRefused, stdout: lines.join('\n') + '\n', stderr: '' } };
   }
   const c = experimentalCompile(readJson(resolve(cwd, path), 'program'));
   if (c.outcome === 'Compiled') return { pkg: c.package };
   const lines = [BANNER, `Program: ${path}`, `Compile: REFUSED, ${c.diagnostics.length} diagnostic(s); nothing was evaluated or written`];
   for (const d of c.diagnostics) lines.push(`  ${d.code}  at ${d.location || '/'}${d.hole ? `  hole ${d.hole}` : ''}\n    ${d.message}`);
-  if (c.wellFormed) lines.push('Only authoring holes remain. A program with holes never issues or answers requests; use plain try:ppl --preview to inspect its markers.');
+  if (c.wellFormed) lines.push(HOLES_ONLY);
   return { refused: { code: ASSESS_EXIT.compileRefused, stdout: lines.join('\n') + '\n', stderr: '' } };
 }
 
-// ---------- text state (card P3.18): one whole case for each snapshot
+// ---------- trial state (card P3.18): one whole case for each snapshot
 
 const caseFiles = (dir: string) => ({ snapshot: (id: string) => join(dir, 'snapshots', `${encodeURIComponent(id)}.pplcase`), response: join(dir, 'response.pplcase') });
 
@@ -214,7 +196,7 @@ function caseInput(node: CaseNode, pkg: CompiledPackage, shown: string): RawExec
   const mismatch = programMismatch(node, pkg);
   if (mismatch.length > 0) throw new AssessInputError(`${shown}: ${mismatch[0]!.message}`);
   try {
-    return rawInput(patientInput(node)!);
+    return engineInput(patientInput(node)!);
   } catch (e) {
     if (e instanceof RecordBridgeError) throw new TrialConfigurationError(e.message);
     throw e;
@@ -283,32 +265,23 @@ function request(argv: readonly string[], cwd: string): Out {
   const stateDir = resolve(cwd, a.get('--state'));
   if (existsSync(stateDir) && readdirSync(stateDir).length > 0) throw new AssessInputError(`--state ${a.get('--state')} already exists and is not empty; a request starts a new trial state (previous states are never overwritten)`);
   const scenarioPath = a.get('--scenario');
-  const start = isCase(scenarioPath) ? readCase(resolve(cwd, scenarioPath), scenarioPath, 'scenario') : null;
-  if (start !== null) {
-    if (start.requests.length + start.answers.length + start.registry.length > 0) throw new AssessInputError(`${scenarioPath}: a starting case states no request, answer or registry; the runner writes them`);
-    if (start.actor === null) throw new AssessInputError(`${scenarioPath}: a starting case states the synthetic actor of the trial, in an 'actor' statement`);
-  }
-  const raw = start === null ? readJson(resolve(cwd, scenarioPath), 'scenario') : null;
-  const fromJson = start === null ? scenarioInput(raw) : null;
+  const start = readCase(resolve(cwd, scenarioPath), scenarioPath, 'scenario');
+  if (start.requests.length + start.answers.length + start.registry.length > 0) throw new AssessInputError(`${scenarioPath}: a starting case states no request, answer or registry; the runner writes them`);
+  if (start.actor === null) throw new AssessInputError(`${scenarioPath}: a starting case states the synthetic actor of the trial, in an 'actor' statement`);
   const compiled = compileOnce(a.get('--program'), cwd);
   if ('refused' in compiled) return compiled.refused;
   const pkg = compiled.pkg;
-  const { input, description } = fromJson ?? { input: caseInput(start!, pkg, scenarioPath), description: null };
+  const input = caseInput(start, pkg, scenarioPath);
   const queryId = a.get('--query');
   const requestId = a.get('--request-id');
   const fail = (m: string): never => {
     throw new TrialConfigurationError(m);
   };
 
-  // Root registration (B2b-P7 root case): strict content, its digest, and no answer-channel record.
-  // A typed value is kept as it is (card P3.15); plain data is copied strictly, as before.
-  const content = (v: unknown, list: ContentList, name: string) => (start === null ? strict(v, name, fail) : strictContent(v, list, name, fail)) as JsonValue;
+  // Root registration (B2b-P7 root case): its content, its digest, and no answer-channel record. A typed value is kept as it is (card P3.15).
+  const content = (v: unknown, list: ContentList, name: string) => strictContent(v, list, name, fail) as JsonValue;
   const revisions = content(input.revisions, 'revisions', 'records') as unknown[];
-  const retractions = content(input.retractions, 'retractions', 'retractions') as unknown[];
-  const statements: Obj =
-    start === null
-      ? (strict({ coverage: input.snapshot.coverage, failures: input.snapshot.failures, rejectedItems: input.snapshot.rejectedItems }, 'statements', fail) as Obj)
-      : { coverage: content(input.snapshot.coverage, 'coverage', 'statements/coverage'), failures: content(input.snapshot.failures, 'failures', 'statements/failures'), rejectedItems: content(input.snapshot.rejectedItems, 'rejectedItems', 'statements/rejectedItems') };
+  const statements: Obj = { coverage: content(input.snapshot.coverage, 'coverage', 'statements/coverage'), failures: content(input.snapshot.failures, 'failures', 'statements/failures'), rejectedItems: content(input.snapshot.rejectedItems, 'rejectedItems', 'statements/rejectedItems') };
   const snapshotId = input.snapshot.id;
   if (typeof snapshotId !== 'string' || snapshotId.length === 0) fail('scenario snapshot must be a non-empty string');
   if ((oldForm(revisions) as unknown[]).some((r) => isObject(r) && isObject(r.key) && r.key.source === RESPONSE_SOURCE)) fail('the root snapshot must contain no s-assess (answer-channel) record: B2b-P7 root case');
@@ -319,18 +292,15 @@ function request(argv: readonly string[], cwd: string): Out {
   if (typeof recordType === 'string' && !harnessCells.has(JSON.stringify([recordType, input.subject]))) {
     fail(`the root snapshot ${quote(snapshotId)} needs ${HARNESS_ATTESTOR} Complete coverage of s-assess for (${quote(recordType)}, ${quote(input.subject)}): B2b §4, every snapshot including the root`);
   }
-  const contentDigest =
-    start === null
-      ? structuredDigest({ scheme: SNAPSHOT_CONTENT_SCHEME, revisions, retractions, ...statements } as unknown as { scheme: string } & Obj, 'snapshot content', fail)
-      : digestOfInput(input, fail);
+  const contentDigest = digestOfInput(input, fail);
 
   // The engine, on the selected query only. The context encounter is copied once; that copy produces
   // the key and, for an episode-only key, the request's origin (R7 §3.5).
   const captured = { ...input, contextEncounter: strict(input.contextEncounter, 'contextEncounter', fail) } as RawExecutionInput;
-  // A case is given to the engine as the typed records it holds (cards P5.7a, P5.7b). TEMPORARY P5.8: the JSON scenario.
-  const typed = start === null ? null : patientInput(start)!;
-  const execution = typed === null ? experimentalExecuteFromRawRecords(pkg, captured) : experimentalExecuteFromRecords({ ...typed, package: pkg });
-  const need = typed === null ? experimentalQueryNeed({ ...captured, package: pkg, query: queryId }) : experimentalQueryNeedFromRecords({ ...typed, package: pkg, query: queryId });
+  // A case is given to the engine as the typed records it holds (cards P5.7a, P5.7b).
+  const typed = patientInput(start)!;
+  const execution = experimentalExecuteFromRecords({ ...typed, package: pkg });
+  const need = experimentalQueryNeedFromRecords({ ...typed, package: pkg, query: queryId });
   const decl = pkg.declarations.find((d) => d.id === queryId) as { assessment?: { prompt: string; answers: Record<string, { enum: string }> } } | undefined;
 
   let reason: string | null = null;
@@ -338,7 +308,7 @@ function request(argv: readonly string[], cwd: string): Out {
   else if (need.need.kind === 'deferred') reason = 'NeedDeferred: a context binding is unknown, so no evidence Need key exists; no request is fabricated';
   else if (!decl?.assessment) reason = 'NoAssessmentDescriptor: the selected query has no authored question';
 
-  const head = [BANNER, `Program:  ${a.get('--program')}  (package ${pkg.packageId})`, `Scenario: ${scenarioPath}${description ? `\n          ${description}` : ''}`, `Query:    ${queryId} (selected explicitly; other queries are not asked)`, '', `Evaluation of ${snapshotId}`, ...findingLines(pkg, execution), `  ${queryId}  ${evidenceText(need.queryEvidence.evidence as never)}`, `Need (current, ${queryId}): ${needText(need.need as never)}`];
+  const head = [BANNER, `Program:  ${a.get('--program')}  (package ${pkg.packageId})`, `Scenario: ${scenarioPath}`, `Query:    ${queryId} (selected explicitly; other queries are not asked)`, '', `Evaluation of ${snapshotId}`, ...findingLines(pkg, execution), `  ${queryId}  ${evidenceText(need.queryEvidence.evidence as never)}`, `Need (current, ${queryId}): ${needText(need.need as never)}`];
   if (reason) {
     const text = [...head, '', `No request issued. ${reason}.`, 'Nothing was written.'].join('\n') + '\n';
     return { code: ASSESS_EXIT.notRecorded, stdout: a.json ? json({ runner: 'nonclinical-ppl-try-assess-v0', command: 'request', exitCode: ASSESS_EXIT.notRecorded, outcome: 'no-request', reason: reason.split(':')[0], need, execution }) : text, stderr: '' };
@@ -348,39 +318,26 @@ function request(argv: readonly string[], cwd: string): Out {
   const answers = Object.keys(decl!.assessment!.answers);
   const registry = [{ snapshotId, contentDigest, parent: null, accepted: [] }];
   const template = { envelope: RESPONSE_ENVELOPE, requestId, responseId: 'resp-1', binding: { needKey: key, descriptorDigest: req.descriptorDigest, originSnapshot: snapshotId }, answer: null };
-  const f = files(stateDir);
   const cf = caseFiles(stateDir);
   const created = !existsSync(stateDir);
   // The text state: the root case with its request and registry entry, and a response case to edit.
   const none = { records: [], retractions: [], coverage: [], failures: [], rejected: [], requests: [], answers: [], registry: [], expects: [] };
-  const texts =
-    start === null
-      ? null
-      : {
-          snapshot: caseText({ ...start, name: { ...start.name, value: snapshotId as string }, expects: [] }, [dataLine('request', req), dataLine('registry', registry[0])], cf.snapshot(snapshotId as string)),
-          response:
-            RESPONSE_NOTE +
-            caseText({ ...start, ...none, actor: null, name: { ...start.name, value: 'response' }, snapshot: { ...start.snapshot!, value: `${snapshotId}-next` } }, [dataLine('answer', template)], cf.response),
-        };
+  const texts = {
+    snapshot: caseText({ ...start, name: { ...start.name, value: snapshotId as string }, expects: [] }, [dataLine('request', req), dataLine('registry', registry[0])], cf.snapshot(snapshotId as string)),
+    response: RESPONSE_NOTE + caseText({ ...start, ...none, actor: null, name: { ...start.name, value: 'response' }, snapshot: { ...start.snapshot!, value: `${snapshotId}-next` } }, [dataLine('answer', template)], cf.response),
+  };
 
   // Written last, all or nothing.
   try {
     mkdirSync(join(stateDir, 'snapshots'), { recursive: true });
-    if (texts !== null) {
-      writeFileSync(cf.snapshot(snapshotId as string), texts.snapshot, { flag: 'wx' });
-      writeFileSync(cf.response, texts.response, { flag: 'wx' });
-    } else {
-    writeFileSync(f.snapshot(snapshotId as string), json(scenarioFile(`Root snapshot of this trial, registered from ${scenarioPath}.`, (raw as Json).context as Json, { revisions, retractions, snapshot: { id: snapshotId as string, coverage: statements.coverage, failures: statements.failures, rejectedItems: statements.rejectedItems } })), { flag: 'wx' });
-    writeFileSync(f.requests, json([req]), { flag: 'wx' });
-    writeFileSync(f.response, json(template), { flag: 'wx' });
-    writeFileSync(f.registry, json(registry), { flag: 'wx' });
-    }
+    writeFileSync(cf.snapshot(snapshotId as string), texts.snapshot, { flag: 'wx' });
+    writeFileSync(cf.response, texts.response, { flag: 'wx' });
   } catch (e) {
     if (created) rmSync(stateDir, { recursive: true, force: true });
-    else for (const p of [f.registry, f.requests, f.response, cf.response, join(stateDir, 'snapshots')]) rmSync(p, { recursive: true, force: true });
+    else for (const p of [cf.response, join(stateDir, 'snapshots')]) rmSync(p, { recursive: true, force: true });
     throw new AssessInputError(`cannot write trial state in ${a.get('--state')} (${(e as NodeJS.ErrnoException).code ?? 'error'}); nothing was kept`);
   }
-  const written = texts !== null ? { snapshot: cf.snapshot(snapshotId as string), response: cf.response } : { registry: f.registry, requests: f.requests, snapshot: f.snapshot(snapshotId as string), response: f.response };
+  const written = { snapshot: cf.snapshot(snapshotId as string), response: cf.response };
   if (a.json) return { code: ASSESS_EXIT.done, stdout: json({ runner: 'nonclinical-ppl-try-assess-v0', command: 'request', exitCode: ASSESS_EXIT.done, outcome: 'requested', request: req, question: { prompt: decl!.assessment!.prompt, answers }, need, execution, files: written }), stderr: '' };
   const k = key as { query: { package: string; id: string }; contractDigest: { sha256: string }; subject: string; episode: string; encounter?: string };
   const where = 'encounter' in k ? quote(k.encounter) : `(episode-only; origin encounter ${quote(req.originEncounter)})`;
@@ -394,17 +351,8 @@ function request(argv: readonly string[], cwd: string): Out {
       `Request:  ${requestId}  for ${k.query.package} / ${k.query.id}, contract ${k.contractDigest.sha256.slice(0, 12)}…, ${quote(k.subject)} ${quote(k.episode)} ${where}, origin snapshot ${snapshotId}`,
       '',
       'Wrote a new trial state:',
-      ...('registry' in written
-        ? [
-            `  ${written.registry}   trusted: snapshot registry (root ${snapshotId})`,
-            `  ${written.requests}   trusted: the request record`,
-            `  ${written.snapshot}   trusted: root snapshot content (a try:ppl scenario)`,
-            `  ${written.response}   UNTRUSTED: response to edit (set "answer"; responseId is yours to choose)`,
-          ]
-        : [
-            `  ${written.snapshot}   trusted: the root snapshot ${snapshotId} as a case, with its registry entry, the request and the actor`,
-            `  ${written.response}   UNTRUSTED: response case to edit (the answer, the next snapshot and the chart's statements)`,
-          ]),
+      `  ${written.snapshot}   trusted: the root snapshot ${snapshotId} as a case, with its registry entry, the request and the actor`,
+      `  ${written.response}   UNTRUSTED: response case to edit (the answer, the next snapshot and the chart's statements)`,
       'Next: edit the response, then run `respond` (see try/assess/README.md).',
     ].join('\n') + '\n',
     stderr: '',
@@ -416,41 +364,31 @@ function request(argv: readonly string[], cwd: string): Out {
 function respond(argv: readonly string[], cwd: string): Out {
   const a = parseArgs('respond', argv);
   const stateDir = resolve(cwd, a.get('--state'));
-  const f = files(stateDir);
   const fail = (m: string): never => {
     throw new TrialConfigurationError(m);
   };
-  const text = isCase(a.get('--response'));
   const cf = caseFiles(stateDir);
-  const state = text ? readState(stateDir, fail) : null;
-  const registry = state?.registry ?? (readJson(f.registry, 'registry') as Json[]);
-  const requests = state?.requests ?? readJson(f.requests, 'requests');
-  if (!Array.isArray(registry)) fail('registry.json must be a list of entries');
+  const { cases, registry, requests } = readState(stateDir, fail);
   const parents = new Set(registry.map((e) => (isObject(e) ? e.parent : undefined)));
   const heads = registry.filter((e) => isObject(e) && !parents.has(e.snapshotId));
-  if (heads.length !== 1 || typeof heads[0]!.snapshotId !== 'string') fail(`${text ? 'the snapshot cases' : 'registry.json'} must have exactly one current snapshot (head); found ${heads.length}`);
+  if (heads.length !== 1 || typeof heads[0]!.snapshotId !== 'string') fail(`the snapshot cases must have exactly one current snapshot (head); found ${heads.length}`);
   const headId = heads[0]!.snapshotId as string;
-  // Text: the head's case, and the response case, which states the next snapshot, the chart's statements and one answer.
-  const headCase = state?.cases.find((c) => c.snapshot!.value === headId) ?? null;
-  const response = text ? readCase(resolve(cwd, a.get('--response')), a.get('--response'), 'response') : null;
-  if (headCase !== null && response !== null) {
-    const shown = a.get('--response');
-    if (response.answers.length !== 1) throw new AssessInputError(`${shown}: a response case states exactly one answer; it states ${response.answers.length}`);
-    if (response.records.length + response.retractions.length + response.requests.length + response.registry.length > 0 || response.actor !== null) {
-      throw new AssessInputError(`${shown}: a response case states the next snapshot, the chart's coverage, failure and rejected statements and the answer. Records, retractions, requests, the registry and the actor come from the trial state`);
-    }
-    if (JSON.stringify(response.context) !== JSON.stringify(headCase.context)) throw new AssessInputError(`${shown}: a response case states the subject, episode, encounter, zone and run date of the trial exactly as the current snapshot ${quote(headId)} does`);
-    if (headCase.actor === null) fail(`the case of snapshot ${quote(headId)} states no actor`);
+  // The head's case, and the response case, which states the next snapshot, the chart's statements and one answer.
+  const headCase = cases.find((c) => c.snapshot!.value === headId)!;
+  const shown = a.get('--response');
+  const response = readCase(resolve(cwd, shown), shown, 'response');
+  if (response.answers.length !== 1) throw new AssessInputError(`${shown}: a response case states exactly one answer; it states ${response.answers.length}`);
+  if (response.records.length + response.retractions.length + response.requests.length + response.registry.length > 0 || response.actor !== null) {
+    throw new AssessInputError(`${shown}: a response case states the next snapshot, the chart's coverage, failure and rejected statements and the answer. Records, retractions, requests, the registry and the actor come from the trial state`);
   }
-  const parentFile = text ? null : readJson(f.snapshot(headId), `snapshot ${headId}`);
-  const fromJson = text ? null : scenarioInput(parentFile);
-  const submission = response !== null ? response.answers[0]!.built : readJson(resolve(cwd, a.get('--response')), 'response');
-  const actor = headCase !== null ? headCase.actor!.built : readJson(resolve(cwd, a.get('--actor')), 'actor');
+  if (JSON.stringify(response.context) !== JSON.stringify(headCase.context)) throw new AssessInputError(`${shown}: a response case states the subject, episode, encounter, zone and run date of the trial exactly as the current snapshot ${quote(headId)} does`);
+  if (headCase.actor === null) fail(`the case of snapshot ${quote(headId)} states no actor`);
+  const submission = response.answers[0]!.built;
+  const actor = headCase.actor!.built;
   const built = <T>(nodes: readonly { readonly built: T | null }[]): unknown[] => nodes.map((n) => n.built);
-  const chart = response !== null ? { coverage: built(response.coverage), failures: built(response.failures), rejectedItems: built(response.rejected) } : readJson(resolve(cwd, a.get('--chart-statements')), 'chart statements');
-  const nextId = response !== null ? response.snapshot!.value : a.get('--next-snapshot');
-  if (!isObject(chart) || Object.keys(chart).sort().join() !== 'coverage,failures,rejectedItems') throw new AssessInputError('chart statements file must be {"coverage": [...], "failures": [...], "rejectedItems": [...]} (write [] for none)');
-  // The answer channel is stated by the harness only (B2b-P4); the adapter file never states it.
+  const chart = { coverage: built(response.coverage), failures: built(response.failures), rejectedItems: built(response.rejected) };
+  const nextId = response.snapshot!.value;
+  // The answer channel is stated by the harness only (B2b-P4); the response case never states it.
   for (const s of (oldForm([chart.coverage, chart.failures, chart.rejectedItems]) as unknown[][]).flat()) {
     if (isObject(s) && (s.attestedBy === HARNESS_ATTESTOR || (Array.isArray(s.sources) && s.sources.includes(RESPONSE_SOURCE)))) {
       throw new AssessInputError(`chart statement ${quote(s.id)} names the answer channel; the runner (harness) states it after the integrity check`);
@@ -459,11 +397,9 @@ function respond(argv: readonly string[], cwd: string): Out {
   const compiled = compileOnce(a.get('--program'), cwd);
   if ('refused' in compiled) return compiled.refused;
   const pkg = compiled.pkg;
-  if (response !== null) {
-    const mismatch = programMismatch(response, pkg);
-    if (mismatch.length > 0) throw new AssessInputError(`${a.get('--response')}: ${mismatch[0]!.message}`);
-  }
-  const { input } = fromJson ?? { input: caseInput(headCase!, pkg, cf.snapshot(headId)) };
+  const mismatch = programMismatch(response, pkg);
+  if (mismatch.length > 0) throw new AssessInputError(`${shown}: ${mismatch[0]!.message}`);
+  const input = caseInput(headCase, pkg, cf.snapshot(headId));
 
   const result = experimentalValidateAssessmentResponse({ ...input, package: pkg, requests, registry, actor, submission } as never);
   const header = [BANNER, `Program:  ${a.get('--program')}  (package ${pkg.packageId})`, `State:    ${a.get('--state')}  (current snapshot ${headId})`, `Response: ${a.get('--response')}`];
@@ -481,14 +417,14 @@ function respond(argv: readonly string[], cwd: string): Out {
   }
 
   // Only an accepted response writes, so only it can collide with an existing file (a duplicate or
-  // rejection writes nothing and is reported whatever --next-snapshot names).
-  const childPath = text ? cf.snapshot(nextId) : f.snapshot(nextId);
+  // rejection writes nothing and is reported whatever snapshot the response names).
+  const childPath = cf.snapshot(nextId);
   if (existsSync(childPath)) throw new AssessInputError(`a snapshot file for ${quote(nextId)} already exists; existing snapshots are never overwritten`);
 
   // Accepted. The harness's answer-channel statements, one per (recordType, subject) cell of the
   // child's s-assess records; B6 relies on them only after its answer-channel check (B2b-P4).
   const query = result.needKey.query.id;
-  // The trial keeps its state as JSON files, so it reads and writes the old form of the typed answer record (TEMPORARY P5.8).
+  // The answer record in its old form: the members of the record line that the child case states, and the cell it is in.
   const record = oldForm(experimentalConvertAcceptedAssessment({ package: pkg, query, accepted: result }));
   const cells = new Map<string, { recordType: unknown; subject: unknown }>();
   for (const r of [...(oldForm(input.revisions) as unknown[]), record]) {
@@ -499,8 +435,7 @@ function respond(argv: readonly string[], cwd: string): Out {
   const transition = experimentalNextAssessmentInput({ package: pkg, parent: { revisions: input.revisions, retractions: input.retractions, snapshot: input.snapshot }, requests, registry, accepted: [result], next } as never);
   const reevaluation = experimentalReevaluateAssessmentTransition({ package: pkg, query, transition, subject: input.subject, contextEpisode: input.contextEpisode, contextEncounter: input.contextEncounter });
 
-  // Write last: the new snapshot file (never an existing one), then the registry atomically.
-  const tmp = `${f.registry}.${process.pid}.${randomBytes(6).toString('hex')}.tmp`;
+  // Write last: the new snapshot case, never an existing one.
   // Only paths this invocation created are ever removed. A path is recorded as soon as its exclusive
   // open succeeds, before any byte is written, so a failed write (e.g. ENOSPC) never leaves a partial file.
   const created: string[] = [];
@@ -513,34 +448,26 @@ function respond(argv: readonly string[], cwd: string): Out {
       closeSync(fd);
     }
   };
-  // Text: the head's case with the new snapshot's statements, the answer record and the new registry entry.
-  let childText: string | null = null;
-  if (headCase !== null && response !== null) {
-    const { key, ...rest } = record as { key: object };
-    const base: CaseNode = { ...headCase, name: { ...headCase.name, value: nextId }, snapshot: { ...headCase.snapshot!, value: nextId }, coverage: response.coverage, failures: response.failures, rejected: response.rejected, requests: [], registry: [], expects: [] };
-    const lines = [dataLine('record', { ...key, ...rest }), ...harness.map((h) => dataLine('coverage', { ...h, appliesTo: nextId })), dataLine('registry', transition.entry)];
-    childText = caseText(base, lines, childPath);
-    // The one check of the writer: the case just written states exactly the registered content.
-    const again = digestOfInput(caseInput(oneCase(childText, childPath, 'state'), pkg, childPath), fail);
-    if (JSON.stringify(again) !== JSON.stringify(transition.entry.contentDigest)) throw new Error(`defect: the case written for ${nextId} does not state the content registered for it`);
-  }
+  // The head's case with the new snapshot's statements, the answer record and the new registry entry.
+  const { key, ...rest } = record as { key: object };
+  const base: CaseNode = { ...headCase, name: { ...headCase.name, value: nextId }, snapshot: { ...headCase.snapshot!, value: nextId }, coverage: response.coverage, failures: response.failures, rejected: response.rejected, requests: [], registry: [], expects: [] };
+  const lines = [dataLine('record', { ...key, ...rest }), ...harness.map((h) => dataLine('coverage', { ...h, appliesTo: nextId })), dataLine('registry', transition.entry)];
+  const childText = caseText(base, lines, childPath);
+  // The one check of the writer: the case just written states exactly the registered content.
+  const again = digestOfInput(caseInput(oneCase(childText, childPath, 'state'), pkg, childPath), fail);
+  if (JSON.stringify(again) !== JSON.stringify(transition.entry.contentDigest)) throw new Error(`defect: the case written for ${nextId} does not state the content registered for it`);
   try {
-    if (childText !== null) create(childPath, childText);
-    else {
-    create(childPath, json(scenarioFile(`Snapshot ${nextId}: ${headId} plus accepted response ${result.responseId} to ${result.requestId}.`, (parentFile as Json).context as Json, oldForm(transition) as typeof transition)));
-    create(tmp, json(transition.registry));
-    renameSync(tmp, f.registry);
-    }
+    create(childPath, childText);
   } catch (e) {
     for (const path of created.reverse()) if (existsSync(path)) unlinkSync(path);
     throw new AssessInputError(`cannot write the new snapshot (${(e as NodeJS.ErrnoException).code ?? 'error'}); nothing was kept`);
   }
 
-  if (a.json) return { code: ASSESS_EXIT.done, stdout: json({ runner: 'nonclinical-ppl-try-assess-v0', command: 'respond', exitCode: ASSESS_EXIT.done, outcome: 'accepted', response: result, transition: { parent: headId, child: nextId, entry: transition.entry }, reevaluation, files: text ? { snapshot: childPath } : { snapshot: childPath, registry: f.registry } }), stderr: '' };
-  return { code: ASSESS_EXIT.done, stdout: [...header, '', ...acceptedText(pkg, result, reevaluation, childPath, text ? null : f.registry)].join('\n') + '\n', stderr: '' };
+  if (a.json) return { code: ASSESS_EXIT.done, stdout: json({ runner: 'nonclinical-ppl-try-assess-v0', command: 'respond', exitCode: ASSESS_EXIT.done, outcome: 'accepted', response: result, transition: { parent: headId, child: nextId, entry: transition.entry }, reevaluation, files: { snapshot: childPath } }), stderr: '' };
+  return { code: ASSESS_EXIT.done, stdout: [...header, '', ...acceptedText(pkg, result, reevaluation, childPath)].join('\n') + '\n', stderr: '' };
 }
 
-function acceptedText(pkg: CompiledPackage, result: { requestId: string; responseId: string; actorId: string; reportedAssertion: string }, r: AssessmentReevaluation, childPath: string, registryPath: string | null): string[] {
+function acceptedText(pkg: CompiledPackage, result: { requestId: string; responseId: string; actorId: string; reportedAssertion: string }, r: AssessmentReevaluation, childPath: string): string[] {
   const q = r.query.id;
   const lines = [
     `Outcome:  accepted: request ${result.requestId}, response ${result.responseId}, actor ${result.actorId} (synthetic; not authenticated)`,
@@ -565,7 +492,7 @@ function acceptedText(pkg: CompiledPackage, result: { requestId: string; respons
   lines.push('', `Query ${q}: ${evidenceText(r.before.need.queryEvidence.evidence as never)} → ${evidenceText(r.after.need.queryEvidence.evidence as never)}`);
   for (const at of r.after.need.queryEvidence.trace.attribution) lines.push(`  after: ${at.cause} from ${at.stage}: ${at.reason}`);
   lines.push(`Need (current, ${q}): ${needText(r.before.need.need as never)} → ${needText(r.after.need.need as never)}  (a current Need, never a "satisfied" event)`);
-  lines.push('', ...(registryPath === null ? [`Wrote: ${childPath} (new snapshot as a case, with its registry entry: ${r.child}, parent ${r.parent})`] : [`Wrote: ${childPath} (new snapshot, a try:ppl scenario)`, `       ${registryPath} (entry ${r.child}, parent ${r.parent})`]), 'Details: add --json for the full before/after results, traces and provenance.');
+  lines.push('', `Wrote: ${childPath} (new snapshot as a case, with its registry entry: ${r.child}, parent ${r.parent})`, 'Details: add --json for the full before/after results, traces and provenance.');
   return lines;
 }
 

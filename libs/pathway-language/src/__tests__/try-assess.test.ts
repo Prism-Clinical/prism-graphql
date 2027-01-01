@@ -3,53 +3,74 @@
  * (provider-assessment-loop B8), through the documented entry point (`run`, which `npm run try:ppl`
  * calls) in temporary directories. Expected outcomes come from A3 (PA cases) and B2b §8 (W0–W7), not
  * from the runner; record IDs are recomputed independently (B2b-P3).
+ *
+ * Programs are text and every file of a trial is a case (cards P3.18 and P5.8).
  */
 import { chmodSync, cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { experimentalCompile, type CompiledPackage } from '../index';
+import { parseCases } from '../case/parse';
+import { oldForm } from '../s1/payload';
 import { run } from '../try/try-ppl';
-import { asPpl2 } from './support/convert/compare';
 import { sha } from './support/digest';
 
 const ROOT = join(__dirname, '..', '..');
-const PROGRAM = { G: 'try/gerd/synthetic.ppl.json', H: '../../docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/A1/uti-synthetic.ppl.json' };
+const PROGRAM = { G: 'try/gerd/synthetic.ppl', H: 'src/__tests__/programs/a1-uti-synthetic.ppl' };
+const START = { G: 'try/assess/start.pplcase', H: 'try/assess/start-uti.pplcase' };
+const LIBRARY = { G: 'trial.gerd.synthetic-assessment', H: 'trial.uti.synthetic-symptom-absence' };
 type P = keyof typeof PROGRAM;
-/** The JSON program G compiled, to state its results as the text program gives them (card P4.6). */
-const JSON_G = (experimentalCompile(JSON.parse(readFileSync(join(ROOT, PROGRAM.G), 'utf8'))) as { package: CompiledPackage }).package;
 const REQ = { G: 'req-g-1', H: 'req-h-1' };
 /** A3 PA-002/003: the Finding each answer leads to. */
 const FINDING = { G: { affirmed: 'True', denied: 'False' }, H: { affirmed: 'False', denied: 'True' } } as const;
 const T = 'demo-model/DemoAssessment@0.1';
-type Json = { [k: string]: any }; // CLI documents are untyped JSON
+type Json = { [k: string]: any }; // CLI output is untyped JSON
 
 const localId = (requestId: string, responseId: string) => sha({ scheme: 'ppl-assessment-response-record/1', requestId, responseId });
 
 let dir: string;
 let state: string;
+/** The response case as `request` wrote it, so that each `answer` starts from it. */
+let template: string | null;
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), 'try-assess-'));
   state = join(dir, 'state');
+  template = null;
 });
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
 const tryPpl = (...args: string[]) => run(args, ROOT);
-const write = (name: string, v: unknown) => {
+const write = (name: string, text: string) => {
   const p = join(dir, name);
-  writeFileSync(p, typeof v === 'string' ? v : JSON.stringify(v, null, 2));
+  writeFileSync(p, text);
   return p;
 };
-const read = (p: string): Json => JSON.parse(readFileSync(p, 'utf8'));
-const request = (p: P, scenario = 'try/assess/start.json', ...extra: string[]) => tryPpl('request', '--program', PROGRAM[p], '--scenario', scenario, '--query', 'q.demo', '--request-id', REQ[p], '--state', state, ...extra);
-const respond = (p: P, o: { next?: string; chart?: string; response?: string; actor?: string; program?: string; json?: boolean } = {}) =>
-  tryPpl('respond', '--program', o.program ?? PROGRAM[p], '--state', state, '--response', o.response ?? join(state, 'response.json'), '--actor', o.actor ?? 'try/assess/actor.json', '--next-snapshot', o.next ?? 'snap-2', '--chart-statements', o.chart ?? 'try/assess/chart-snap-2.json', ...(o.json ? ['--json'] : []));
-/** Edit the untrusted response file, as the guide does. */
-const answer = (a: unknown, edit: (r: Json) => void = () => {}) => {
-  const f = join(state, 'response.json');
-  const r = read(f);
-  r.answer = a;
-  edit(r);
-  writeFileSync(f, JSON.stringify(r, null, 2));
+const text = (p: string) => readFileSync(p, 'utf8');
+/** A text with one thing in it changed. A change that changes nothing fails the test. */
+const changed = (before: string, from: string | RegExp, to: string) => {
+  const after = before.replace(from, to);
+  expect(after).not.toBe(before);
+  return after;
+};
+const change = (path: string, from: string | RegExp, to: string) => writeFileSync(path, changed(text(path), from, to));
+const responseFile = () => join(state, 'response.pplcase');
+const snapshotFile = (id: string) => join(state, 'snapshots', `${id}.pplcase`);
+/** The one case of a state file, as the reader reads it. */
+const caseOf = (path: string) => parseCases(text(path), path).tree!.cases[0]!;
+const registryOf = (id: string) => caseOf(snapshotFile(id)).registry[0]!.built as Json;
+
+const request = (p: P, scenario: string = START[p], ...extra: string[]) => tryPpl('request', '--program', PROGRAM[p], '--scenario', scenario, '--query', 'q.demo', '--request-id', REQ[p], '--state', state, ...extra);
+const respond = (p: P, o: { program?: string; json?: boolean } = {}) => tryPpl('respond', '--program', o.program ?? PROGRAM[p], '--state', state, '--response', responseFile(), ...(o.json ? ['--json'] : []));
+const chartLine = (snap: string, status = 'Complete', id = `cov-chart-${snap}`) => `  coverage Tuple { id: '${id}', appliesTo: '${snap}', recordType: '${T}', subject: 'P1', sources: { 's1', 's2' }, status: '${status}', attestedBy: 'demo-adapter@1' }\n`;
+/**
+ * Edit the untrusted response case, as the guide does: the answer (a token, or null for the answer left unset), the
+ * next snapshot and the chart's statements for it. `edit` then changes the text further.
+ */
+const answer = (a: string | null, o: { next?: string; chart?: string; edit?: (response: string) => string } = {}) => {
+  template ??= text(responseFile());
+  const next = o.next ?? 'snap-2';
+  let response = template.replace("snapshot 'snap-1-next'\n", `snapshot '${next}'\n${o.chart ?? chartLine(next)}`);
+  if (a !== null) response = changed(response, 'answer: malformed null', `answer: '${a}'`);
+  writeFileSync(responseFile(), (o.edit ?? ((r) => r))(response));
 };
 /** Every file of the trial state, byte for byte. */
 const files = (d = state): Record<string, string> => {
@@ -65,7 +86,10 @@ const files = (d = state): Record<string, string> => {
   return out;
 };
 const chart = (snap: string, status = 'Complete') => ({ id: `cov-chart-${snap}`, appliesTo: { snapshot: snap }, recordType: T, subject: 'P1', sources: ['s1', 's2'], status, attestedBy: 'demo-adapter@1' });
-const start = read(join(ROOT, 'try/assess/start.json'));
+const start = text(join(ROOT, START.G));
+const program = text(join(ROOT, PROGRAM.G));
+const COV_ALL = /  coverage Tuple \{ id: 'cov-all'.*\n/;
+const COV_ASSESS = /  coverage Tuple \{ id: 'cov-assess'.*\n/;
 const finding = (j: Json, side: 'before' | 'after') => j.reevaluation[side].execution.outputs['f.demo'].status;
 
 // ---------- the loop (PA-001/002/003, W0–W2)
@@ -77,7 +101,8 @@ describe('request → response → before/after, both programs and polarities', 
     ['H', 'affirmed', 'Affirmed'],
     ['H', 'denied', 'Denied'],
   ] as const)('%s %s', (p, a, assertion) => {
-    const req = request(p, 'try/assess/start.json', '--json');
+    expect(existsSync(state)).toBe(false);
+    const req = request(p, START[p], '--json');
     expect(req.code).toBe(0);
     const rj = JSON.parse(req.stdout);
     expect([rj.exitCode, rj.outcome]).toStrictEqual([0, 'requested']);
@@ -86,8 +111,10 @@ describe('request → response → before/after, both programs and polarities', 
     expect(rj.question.answers).toStrictEqual(['affirmed', 'denied']);
     expect(rj.request.requestId).toBe(REQ[p]);
     expect(rj.request.originSnapshot).toBe('snap-1');
-    expect(rj.request.needKey.query).toStrictEqual({ package: read(join(ROOT, PROGRAM[p])).package.id, id: 'q.demo' });
-    expect(read(join(state, 'response.json'))).toMatchObject({ envelope: 'ppl-assessment-response/1', requestId: REQ[p], answer: null });
+    expect(rj.request.needKey.query).toStrictEqual({ package: LIBRARY[p], id: 'q.demo' });
+    // The state is case files and nothing else.
+    expect(Object.keys(files()).sort()).toStrictEqual(['/response.pplcase', '/snapshots/snap-1.pplcase']);
+    expect(text(responseFile())).toMatch(new RegExp(`answer Tuple \\{ envelope: 'ppl-assessment-response/1', requestId: '${REQ[p]}', .*answer: malformed null \\}`));
     answer(a);
     const res = respond(p, { json: true });
     expect(res.code).toBe(0);
@@ -97,13 +124,14 @@ describe('request → response → before/after, both programs and polarities', 
     expect(finding(j, 'after')).toStrictEqual({ value: FINDING[p][a] });
     expect(j.reevaluation.after.need.need).toStrictEqual({ kind: 'none' });
     expect(j.reevaluation.responses).toStrictEqual([{ requestId: REQ[p], responseId: 'resp-1', record: { source: 's-assess', localId: localId(REQ[p], 'resp-1'), revision: '1' }, reportedAssertion: assertion, provenance: { acquisition: REQ[p], sourceRecordRef: 'resp-1' } }]);
-    const registry = read(join(state, 'registry.json'));
-    expect(registry.map((e: Json) => [e.snapshotId, e.parent, e.accepted.length])).toStrictEqual([['snap-1', null, 0], ['snap-2', 'snap-1', 1]]);
-    const child = read(join(state, 'snapshots', 'snap-2.json'));
+    expect(Object.keys(files()).sort()).toStrictEqual(['/response.pplcase', '/snapshots/snap-1.pplcase', '/snapshots/snap-2.pplcase']);
+    expect(['snap-1', 'snap-2'].map(registryOf).map((e) => [e.snapshotId, e.parent, e.accepted.length])).toStrictEqual([['snap-1', null, 0], ['snap-2', 'snap-1', 1]]);
+    const child = caseOf(snapshotFile('snap-2'));
     expect(child.records).toHaveLength(1);
-    expect(child.coverage).toStrictEqual([chart('snap-2'), { id: 'cov-assess-snap-2', appliesTo: { snapshot: 'snap-2' }, recordType: T, subject: 'P1', sources: ['s-assess'], status: 'Complete', attestedBy: 'assessment-harness@1' }]);
-    // The new snapshot file is itself a try:ppl scenario, and evaluates to the same Finding.
-    const plain = tryPpl('--program', PROGRAM[p], '--scenario', join(state, 'snapshots', 'snap-2.json'), '--json');
+    expect(text(snapshotFile('snap-2'))).toContain(`record Tuple { source: 's-assess', localId: '${localId(REQ[p], 'resp-1')}', revision: '1'`);
+    expect(oldForm(child.coverage.map((c) => c.built))).toStrictEqual([chart('snap-2'), { id: 'cov-assess-snap-2', appliesTo: { snapshot: 'snap-2' }, recordType: T, subject: 'P1', sources: ['s-assess'], status: 'Complete', attestedBy: 'assessment-harness@1' }]);
+    // The new snapshot file is itself a case of the program, and evaluates to the same Finding.
+    const plain = tryPpl('--program', PROGRAM[p], '--scenario', snapshotFile('snap-2'), '--json');
     expect(JSON.parse(plain.stdout).execution.outputs['f.demo'].status).toStrictEqual({ value: FINDING[p][a] });
   });
   it('human-readable output separates the acceptance from the Finding and names the current Need', () => {
@@ -116,6 +144,7 @@ describe('request → response → before/after, both programs and polarities', 
     expect(out).toContain(`→ f.demo  True  supporting: s-assess/${localId('req-g-1', 'resp-1')}@1`);
     expect(out).toContain('Need (current, q.demo): evidence Need [Missing] → none (current)  (a current Need, never a "satisfied" event)');
     expect(out).not.toMatch(/satisfied:|Need satisfied/);
+    expect(out).toContain('Wrote: ');
     expect(out).toContain('add --json');
     expect(out).not.toContain('"steps"'); // no trace dump by default
   });
@@ -126,23 +155,24 @@ describe('request → response → before/after, both programs and polarities', 
 describe('valid answers that leave the query unresolved', () => {
   it.each(['G', 'H'] as const)('%s: no new chart coverage → InsufficientEvidence (PA-005, W3)', (p) => {
     request(p);
-    answer('affirmed');
-    const j = JSON.parse(respond(p, { chart: 'try/assess/no-chart-snap-2.json', json: true }).stdout);
+    answer('affirmed', { chart: '' });
+    const j = JSON.parse(respond(p, { json: true }).stdout);
     expect(j.outcome).toBe('accepted');
     expect(finding(j, 'after')).toStrictEqual({ value: 'Unknown', causes: ['InsufficientEvidence'] });
     expect(j.reevaluation.after.need.need.kind).toBe('evidence');
     expect(j.reevaluation.after.need.need.causes).toStrictEqual(['InsufficientEvidence']);
-    expect(read(join(state, 'snapshots', 'snap-2.json')).coverage.map((c: Json) => c.attestedBy)).toStrictEqual(['assessment-harness@1']);
+    expect((oldForm(caseOf(snapshotFile('snap-2')).coverage.map((c) => c.built)) as Json[]).map((c) => c.attestedBy)).toStrictEqual(['assessment-harness@1']);
   });
   it.each(['G', 'H'] as const)('%s: an existing chart record stays; the answer makes it Conflicting (PA-008, W5)', (p) => {
-    const rec = { key: { source: 's1', localId: 'r1' }, revision: '1', recordType: T, subject: 'P1', episode: 'E1', encounter: 'N1', concept: { system: 'demo-cs', code: 'item-x' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: { actor: 'u1', permissions: [] }, provenance: { acquisition: 'a0', sourceRecordRef: 's1:r1:1' } };
-    const scenario = write('conflict.json', { ...start, records: [rec], coverage: [chart('snap-1', 'Incomplete'), start.coverage[1]] });
+    const rec = `  record Tuple { source: 's1', localId: 'r1', revision: '1', recordType: '${T}', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'demo-cs', code: 'item-x' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 's1:r1:1' } }\n`;
+    const own = text(join(ROOT, START[p]));
+    const scenario = write('conflict.pplcase', changed(changed(own, "  retractions none\n", `${rec}  retractions none\n`), COV_ALL, chartLine('snap-1', 'Incomplete', 'cov-all')));
     expect(request(p, scenario).code).toBe(0);
     answer('denied');
     const j = JSON.parse(respond(p, { json: true }).stdout);
     expect(finding(j, 'before')).toStrictEqual({ value: 'Unknown', causes: ['InsufficientEvidence'] });
     expect(finding(j, 'after')).toStrictEqual({ value: 'Unknown', causes: ['Conflicting'] });
-    expect(read(join(state, 'snapshots', 'snap-2.json')).records[0]).toStrictEqual(rec);
+    expect(text(snapshotFile('snap-2'))).toContain(rec);
   });
 });
 
@@ -164,70 +194,68 @@ describe('responses that record nothing (exit 4, state unchanged)', () => {
     expect(files()).toStrictEqual(before);
     return human;
   };
-  it('exact replay of the same command, same --next-snapshot: duplicate, not a file collision (review F2)', () => {
+  it('exact replay of the same command, same next snapshot: duplicate, not a file collision (review F2)', () => {
     afterAccepted();
     unchanged(() => respond('G'), 'duplicate', /already recorded in snap-2/);
     expect(JSON.parse(respond('G', { json: true }).stdout).outcome).toBe('duplicate');
   });
   it('exact replay: duplicate, no record or snapshot (PA-018, W7)', () => {
     afterAccepted();
-    unchanged(() => respond('G', { next: 'snap-3' }), 'duplicate', new RegExp(`already recorded in snap-2 as s-assess/${localId('req-g-1', 'resp-1')}@1`));
-    const j = JSON.parse(respond('G', { next: 'snap-3', json: true }).stdout);
+    answer('affirmed', { next: 'snap-3' });
+    unchanged(() => respond('G'), 'duplicate', new RegExp(`already recorded in snap-2 as s-assess/${localId('req-g-1', 'resp-1')}@1`));
+    const j = JSON.parse(respond('G', { json: true }).stdout);
     expect([j.exitCode, j.outcome, j.duplicateOf]).toStrictEqual([4, 'duplicate', { snapshot: 'snap-2', record: { source: 's-assess', localId: localId('req-g-1', 'resp-1'), revision: '1' } }]);
-    expect(existsSync(join(state, 'snapshots', 'snap-3.json'))).toBe(false);
+    expect(existsSync(snapshotFile('snap-3'))).toBe(false);
   });
   it('changed payload with the same response ID: ResponseIdCollision (PA-019)', () => {
     afterAccepted();
-    answer('denied');
-    unchanged(() => respond('G', { next: 'snap-3' }), 'rejected: ResponseIdCollision');
+    answer('denied', { next: 'snap-3' });
+    unchanged(() => respond('G'), 'rejected: ResponseIdCollision');
   });
-  it('wrong request, wrong scope and the other program (PA-009/010/012)', () => {
+  it('wrong request and wrong scope (PA-009/010); the other program is refused before the response is read (PA-012)', () => {
     request('G');
-    answer('affirmed', (r) => (r.requestId = 'req-x'));
+    answer('affirmed', { edit: (r) => changed(r, "requestId: 'req-g-1'", "requestId: 'req-x'") });
     unchanged(() => respond('G'), 'rejected: UnknownRequest');
-    answer('affirmed', (r) => {
-      r.requestId = 'req-g-1';
-      r.binding.needKey.subject = 'P2';
-    });
+    const KEY = "subject: 'P1', episode: 'E1', encounter: 'N1' }, descriptorDigest";
+    answer('affirmed', { edit: (r) => changed(r, KEY, KEY.replace('P1', 'P2')) });
     unchanged(() => respond('G'), 'rejected: BindingMismatch (subject)');
-    answer('affirmed', (r) => {
-      r.binding.needKey.subject = 'P1';
-      r.binding.needKey.encounter = 'N2';
-    });
+    answer('affirmed', { edit: (r) => changed(r, KEY, KEY.replace('N1', 'N2')) });
     unchanged(() => respond('G'), 'rejected: BindingMismatch (encounter)');
-    answer('affirmed', (r) => (r.binding.needKey.encounter = 'N1'));
-    // The G request answered under the H program: wrong package (PA-012).
-    unchanged(() => respond('G', { program: PROGRAM.H }), 'rejected: WrongPackage');
+    // The G request answered under the H program (PA-012). Every case names its program, so the wrong program is an
+    // input error before any answer is judged; the library's own WrongPackage is tested in assessment-validate.
+    answer('affirmed');
+    const before = files();
+    const other = respond('G', { program: PROGRAM.H });
+    expect([other.code, other.stdout]).toStrictEqual([2, '']);
+    expect(other.stderr).toContain(`written for the library ${LIBRARY.G}, and the program given is ${LIBRARY.H}`);
+    expect(files()).toStrictEqual(before);
   });
   it('unauthorized synthetic actor; authority never comes from the response', () => {
     request('G');
-    answer('affirmed');
-    const actor = write('actor-p2.json', { actorId: 'synthetic-provider-2', grants: [{ action: 'respond-assessment', subject: 'P2' }] });
-    unchanged(() => respond('G', { actor }), 'rejected: Unauthorized');
-    answer('affirmed', (r) => (r.actorId = 'synthetic-provider-1'));
+    answer('affirmed', { edit: (r) => changed(r, "responseId: 'resp-1'", "responseId: 'resp-1', actorId: 'synthetic-provider-1'") });
     unchanged(() => respond('G'), 'malformed: UnexpectedMember');
+    answer('affirmed');
+    // The actor of the trial is trusted state: here it is one with no grant for this patient.
+    change(snapshotFile('snap-1'), "subject: 'P1' } } }\n  registry", "subject: 'P2' } } }\n  registry");
+    unchanged(() => respond('G'), 'rejected: Unauthorized');
   });
   it('stale question and stale contract (PA-014)', () => {
     request('G');
     answer('affirmed');
-    const src = read(join(ROOT, PROGRAM.G));
-    src.nodes[0].assessment.prompt += ' (edited)';
-    unchanged(() => respond('G', { program: write('prompt.ppl.json', src) }), 'rejected: StaleDescriptor');
-    const src2 = read(join(ROOT, PROGRAM.G));
-    src2.nodes[0].contract.admissible.assertionKind.in = ['ClinicianDocumented'];
-    unchanged(() => respond('G', { program: write('contract.ppl.json', src2) }), 'rejected: StaleContract');
+    unchanged(() => respond('G', { program: write('prompt.ppl', changed(program, 'This is not a clinical dysphagia assessment.', 'This is not a clinical dysphagia assessment. (edited)')) }), 'rejected: StaleDescriptor');
+    unchanged(() => respond('G', { program: write('contract.ppl', changed(program, "kind 'ClinicianDocumented', 'PatientReport'", "kind 'ClinicianDocumented'")) }), 'rejected: StaleContract');
   });
   it('stale snapshot: a request from snap-1 answered after snap-2 exists (PA-020)', () => {
     afterAccepted();
-    const requests = read(join(state, 'requests.json')) as unknown as Json[];
-    requests.push({ ...requests[0], requestId: 'req-g-2', needKey: { ...requests[0]!.needKey, subject: 'P2' } });
-    writeFileSync(join(state, 'requests.json'), JSON.stringify(requests)); // trusted harness file, edited deliberately
-    answer('affirmed', (r) => {
-      r.requestId = 'req-g-2';
-      r.responseId = 'resp-2';
-      r.binding.needKey.subject = 'P2';
+    // Trusted harness state, edited deliberately: a second request from snap-1, for another patient.
+    const root = text(snapshotFile('snap-1'));
+    const issued = /  request Tuple \{.*\n/.exec(root)![0];
+    writeFileSync(snapshotFile('snap-1'), changed(root, issued, issued + changed(changed(issued, "requestId: 'req-g-1'", "requestId: 'req-g-2'"), "subject: 'P1'", "subject: 'P2'")));
+    answer('affirmed', {
+      next: 'snap-3',
+      edit: (r) => changed(changed(changed(r, "requestId: 'req-g-1'", "requestId: 'req-g-2'"), "responseId: 'resp-1'", "responseId: 'resp-2'"), "subject: 'P1', episode: 'E1', encounter: 'N1' }, descriptorDigest", "subject: 'P2', episode: 'E1', encounter: 'N1' }, descriptorDigest"),
     });
-    unchanged(() => respond('G', { next: 'snap-3' }), 'rejected: StaleSnapshot');
+    unchanged(() => respond('G'), 'rejected: StaleSnapshot');
   });
   it('a non-token answer (including a would-be refusal) is rejected, never mapped', () => {
     request('H');
@@ -253,33 +281,32 @@ describe('configuration errors (exit 3) and input errors (exit 2) leave no parti
     request('G');
     answer('affirmed');
   });
-  it('a pre-existing temporary-looking file is never touched (review F1)', () => {
-    const sentinel = join(state, 'registry.json.tmp');
+  it('a file of the state folder that the runner did not write is never touched (review F1)', () => {
+    const sentinel = join(state, 'snapshots', 'snap-2.pplcase.tmp');
     writeFileSync(sentinel, 'KEEP ME');
     expect(respond('G').code).toBe(0);
     expect(readFileSync(sentinel, 'utf8')).toBe('KEEP ME');
-    expect(readdirSync(state).sort()).toStrictEqual(['registry.json', 'registry.json.tmp', 'requests.json', 'response.json', 'snapshots']);
+    expect(Object.keys(files()).sort()).toStrictEqual(['/response.pplcase', '/snapshots/snap-1.pplcase', '/snapshots/snap-2.pplcase', '/snapshots/snap-2.pplcase.tmp']);
   });
-  it('a failed registry write removes only what this run created: the new snapshot; everything else byte-identical (review F1)', () => {
-    writeFileSync(join(state, 'registry.json.tmp'), 'KEEP ME');
-    chmodSync(state, 0o555); // snapshots/ stays writable, so the child is created and must be rolled back
+  it('a write that is refused: exit 2, everything byte-identical, and the trial continues (review F1)', () => {
+    chmodSync(join(state, 'snapshots'), 0o555);
     try {
       failsWith(2, () => respond('G'), /cannot write the new snapshot \(EACCES\); nothing was kept/);
     } finally {
-      chmodSync(state, 0o755);
+      chmodSync(join(state, 'snapshots'), 0o755);
     }
-    expect(existsSync(join(state, 'snapshots', 'snap-2.json'))).toBe(false);
+    expect(existsSync(snapshotFile('snap-2'))).toBe(false);
     expect(respond('G').code).toBe(0); // and the trial continues normally
   });
   describe('a write that creates its file and then fails leaves nothing behind (re-review F4)', () => {
     // The real fs module object, which the runner reads at call time: a spy here is what the runner calls.
     const nodeFs = require('node:fs') as typeof import('node:fs');
     const realWrite = nodeFs.writeFileSync;
-    /** The nth write to a newly opened file writes a few bytes, then fails as a full disk would. */
-    const diskFullOnWrite = (n: number, isTarget: (file: unknown) => boolean = (file) => typeof file === 'number') => {
+    /** The first write to a target writes a few bytes, then fails as a full disk would. */
+    const diskFull = (isTarget: (file: unknown) => boolean) => {
       let seen = 0;
       return jest.spyOn(nodeFs, 'writeFileSync').mockImplementation(((file: unknown, data: unknown, options?: unknown) => {
-        if (isTarget(file) && ++seen === n) {
+        if (isTarget(file) && ++seen === 1) {
           realWrite(file as number, String(data).slice(0, 10), options as never);
           throw Object.assign(new Error('ENOSPC: no space left on device'), { code: 'ENOSPC' });
         }
@@ -287,21 +314,17 @@ describe('configuration errors (exit 3) and input errors (exit 2) leave no parti
       }) as typeof realWrite);
     };
     afterEach(() => jest.restoreAllMocks());
-    it.each([
-      [1, 'the new snapshot file'],
-      [2, 'the temporary registry file'],
-    ])('respond: disk full on write %i (%s): exit 2, every state file byte-identical, no partial file', (n) => {
-      writeFileSync(join(state, 'registry.json.tmp'), 'KEEP ME'); // a foreign file still survives
-      const spy = diskFullOnWrite(n);
+    it('respond: disk full on the new snapshot case: exit 2, every state file byte-identical, no partial file', () => {
+      const spy = diskFull((file) => typeof file === 'number');
       failsWith(2, () => respond('G'), /cannot write the new snapshot \(ENOSPC\); nothing was kept/);
-      expect(spy.mock.calls.filter(([file]) => typeof file === 'number')).toHaveLength(n); // the fault really fired
+      expect(spy.mock.calls.filter(([file]) => typeof file === 'number')).toHaveLength(1); // the fault really fired
       jest.restoreAllMocks();
       expect(respond('G').code).toBe(0); // the trial continues normally
     });
     it('request: disk full on the last state file: exit 2 and no state directory', () => {
       const fresh = join(dir, 'fresh');
-      const spy = diskFullOnWrite(1, (file) => typeof file === 'string' && file.endsWith('registry.json'));
-      const r = tryPpl('request', '--program', PROGRAM.G, '--scenario', 'try/assess/start.json', '--query', 'q.demo', '--request-id', 'req-g-1', '--state', fresh);
+      const spy = diskFull((file) => typeof file === 'string' && file.endsWith('response.pplcase'));
+      const r = tryPpl('request', '--program', PROGRAM.G, '--scenario', START.G, '--query', 'q.demo', '--request-id', 'req-g-1', '--state', fresh);
       expect(spy).toHaveBeenCalled();
       expect([r.code, r.stdout]).toStrictEqual([2, '']);
       expect(r.stderr).toMatch(/cannot write trial state .*\(ENOSPC\); nothing was kept/);
@@ -309,32 +332,56 @@ describe('configuration errors (exit 3) and input errors (exit 2) leave no parti
     });
   });
   it('tampered trusted state', () => {
-    const p = join(state, 'snapshots', 'snap-1.json');
-    const original = readFileSync(p, 'utf8');
-    writeFileSync(p, JSON.stringify({ ...JSON.parse(original), coverage: [] }));
+    const p = snapshotFile('snap-1');
+    const original = text(p);
+    // The snapshot: a statement taken out.
+    writeFileSync(p, changed(original, COV_ALL, ''));
     failsWith(3, () => respond('G'), /configuration error[\s\S]*content differs/);
-    writeFileSync(p, original);
-    const reg = read(join(state, 'registry.json')) as unknown as Json[];
-    writeFileSync(join(state, 'registry.json'), JSON.stringify([...reg, { ...reg[0], snapshotId: 'snap-0' }]));
-    failsWith(3, () => respond('G'), /configuration error/);
+    // The registry: another digest, and then a second entry.
+    const digest = /sha256: '([0-9a-f]{64})' \}, parent/.exec(original)![1]!;
+    writeFileSync(p, changed(original, `sha256: '${digest}' }, parent`, `sha256: '${'0'.repeat(64)}' }, parent`));
+    failsWith(3, () => respond('G'), /configuration error[\s\S]*content differs/);
+    writeFileSync(p, `${original}  registry Tuple { snapshotId: 'snap-0', contentDigest: Tuple { scheme: 'ppl-snapshot-content/1', sha256: '${digest}' }, parent: malformed null, accepted: { } }\n`);
+    failsWith(3, () => respond('G'), /configuration error[\s\S]*states exactly one registry entry/);
+    // The request: another origin snapshot. The answer is then no answer to a request of this trial.
+    writeFileSync(p, changed(original, "originSnapshot: 'snap-1' }\n", "originSnapshot: 'snap-0' }\n"));
+    const before = files();
+    expect(respond('G').code).not.toBe(0);
+    expect(files()).toStrictEqual(before);
   });
   it('B6 rejects old chart statements after B4 accepts: nothing is written (PA-006 boundary)', () => {
-    const old = write('old-chart.json', { coverage: [chart('snap-1')], failures: [], rejectedItems: [] });
-    failsWith(3, () => respond('G', { chart: old }), /AssessmentSnapshotConfigurationError[\s\S]*applies to "snap-1"/);
+    answer('affirmed', { chart: chartLine('snap-1', 'Complete', 'cov-chart-snap-1') });
+    failsWith(3, () => respond('G'), /AssessmentSnapshotConfigurationError[\s\S]*applies to "snap-1"/);
   });
   it('chart statements may not state the answer channel; existing snapshot files are never overwritten', () => {
-    const forged = write('forged.json', { coverage: [{ ...chart('snap-2'), sources: ['s-assess'], attestedBy: 'assessment-harness@1' }], failures: [], rejectedItems: [] });
-    failsWith(2, () => respond('G', { chart: forged }), /names the answer channel/);
-    writeFileSync(join(state, 'snapshots', 'snap-2.json'), '{}');
+    answer('affirmed', { chart: chartLine('snap-2').replace("{ 's1', 's2' }", "{ 's-assess' }").replace('demo-adapter@1', 'assessment-harness@1') });
+    failsWith(2, () => respond('G'), /names the answer channel/);
+    answer('affirmed', { next: 'snap-1', chart: chartLine('snap-1', 'Complete', 'cov-chart-snap-1') });
     failsWith(2, () => respond('G'), /already exists/);
   });
-  it('malformed response (exit 4) versus a response file that is not JSON (exit 2)', () => {
-    answer('affirmed', (r) => delete r.binding);
+  it('malformed response (exit 4) versus a response file that is no case (exit 2)', () => {
+    answer('affirmed', { edit: (r) => changed(r, /binding: Tuple \{.*originSnapshot: 'snap-1' \}, /, '') });
     const before = files();
-    expect(respond('G').code).toBe(4);
-    writeFileSync(join(state, 'response.json'), '{ not json');
-    failsWith(2, () => respond('G'), /not valid JSON/);
+    const malformed = respond('G');
+    expect([malformed.code, malformed.stdout]).toStrictEqual([4, expect.stringContaining('Outcome:  malformed: ')]);
+    change(responseFile(), 'answer Tuple', 'answer Tupel');
+    failsWith(2, () => respond('G'), /the response file .* has 1 error\(s\)\n.*response\.pplcase:\d+:\d+ /);
     expect(Object.keys(files())).toStrictEqual(Object.keys(before));
+  });
+  it('what a response case may not state, and the options that a response case replaced', () => {
+    const original = text(responseFile());
+    const withLine = (line: string) => writeFileSync(responseFile(), `${original}  ${line}\n`);
+    withLine("actor Tuple { actorId: 'me', grants: { Tuple { action: 'respond-assessment', subject: 'P1' } } }");
+    failsWith(2, () => respond('G'), /Records, retractions, requests, the registry and the actor come from the trial state/);
+    withLine("answer Tuple { answer: 'affirmed' }");
+    failsWith(2, () => respond('G'), /states exactly one answer; it states 2/);
+    writeFileSync(responseFile(), changed(original, "subject 'P1'", "subject 'P2'"));
+    failsWith(2, () => respond('G'), /exactly as the current snapshot "snap-1" does/);
+    writeFileSync(responseFile(), original);
+    for (const option of ['--actor', '--next-snapshot', '--chart-statements']) {
+      failsWith(2, () => tryPpl('respond', '--program', PROGRAM.G, '--state', state, '--response', responseFile(), option, 'x'), new RegExp(`${option} is not used: the state names the actor, and the response case states the next snapshot`));
+    }
+    failsWith(2, () => tryPpl('respond', '--program', PROGRAM.G, '--state', state, '--response', join(state, 'response.json')), /--response .*response\.json is not a \.pplcase file: the response is a case/);
   });
 });
 
@@ -350,45 +397,48 @@ describe('request boundaries', () => {
     expect(h.stdout).toContain(`No request issued. ${reason}`);
     expect(existsSync(state)).toBe(false);
   };
-  const base = (scenario: string) => ['request', '--program', PROGRAM.G, '--scenario', scenario, '--query', 'q.demo', '--request-id', 'r', '--state', state];
-  it('no current Need: nothing to ask', () => noRequest(base('try/gerd/scenarios/affirmed.json'), 'NoCurrentNeed'));
+  const base = (scenario: string, prog = PROGRAM.G) => ['request', '--program', prog, '--scenario', scenario, '--query', 'q.demo', '--request-id', 'r', '--state', state];
+  const ACTOR = /  actor .*\n/.exec(start)![0];
+  it('no current Need: nothing to ask', () => {
+    // The Affirmed scenario of the GERD trial, with the actor a starting case states and without its expect lines.
+    const affirmed = text(join(ROOT, 'try/gerd/scenarios/affirmed.pplcase')).replace(/  expect .*\n/g, '');
+    noRequest(base(write('affirmed.pplcase', affirmed + ACTOR)), 'NoCurrentNeed');
+  });
   it('unknown episode: Need deferred, no request fabricated (PA-021)', () => {
-    noRequest(base(write('unknown.json', { ...start, context: { ...start.context, episode: { unknown: ['Missing'] } } })), 'NeedDeferred');
+    noRequest(base(write('unknown.pplcase', changed(start, "episode 'E1'", 'episode unknown because Missing'))), 'NeedDeferred');
   });
   it('no authored question', () => {
-    const src = read(join(ROOT, PROGRAM.G));
-    delete src.nodes[0].assessment;
-    noRequest(['request', '--program', write('noq.ppl.json', src), '--scenario', 'try/assess/start.json', '--query', 'q.demo', '--request-id', 'r', '--state', state], 'NoAssessmentDescriptor');
+    noRequest(base(START.G, write('noq.ppl', changed(program, /  ask clinician .*\n    answers .*\n/, ''))), 'NoAssessmentDescriptor');
   });
   it('authoring holes: the clinical GERD preview never issues a request; --preview is refused (PA-022)', () => {
-    const r = tryPpl('request', '--program', 'try/gerd/source-preview.ppl.json', '--scenario', 'try/assess/start.json', '--query', 'q.alarm', '--request-id', 'r', '--state', state);
+    const r = tryPpl('request', '--program', 'try/gerd/source-preview.ppl', '--scenario', START.G, '--query', 'q.pd', '--request-id', 'r', '--state', state);
     expect(r.code).toBe(1);
     expect(r.stdout).toContain('never issues or answers requests');
-    expect(tryPpl(...base('try/assess/start.json'), '--preview').code).toBe(2);
+    expect(tryPpl(...base(START.G), '--preview').code).toBe(2);
     expect(existsSync(state)).toBe(false);
   });
   describe('root harness coverage is required (B2b §4; review F3)', () => {
-    const harnessOf = (c: Json) => c.attestedBy === 'assessment-harness@1';
-    const rootFails = (coverage: Json[], message: RegExp) => {
-      const r = tryPpl(...base(write('root-cov.json', { ...start, coverage })));
+    const rootFails = (scenario: string, message: RegExp) => {
+      const r = tryPpl(...base(write('root-cov.pplcase', scenario)));
       expect(r.code).toBe(3);
       expect(r.stderr).toMatch(message);
       expect(existsSync(state)).toBe(false);
     };
-    const chartOnly = () => (start.coverage as Json[]).filter((c) => !harnessOf(c));
-    const harnessStmt = () => (start.coverage as Json[]).find(harnessOf)!;
-    it('omitted', () => rootFails(chartOnly(), /needs assessment-harness@1 Complete coverage of s-assess for \("demo-model\/DemoAssessment@0.1", "P1"\)/));
-    it('wrong subject', () => rootFails([...chartOnly(), { ...harnessStmt(), subject: 'P2' }], /needs assessment-harness@1 Complete coverage/));
-    it('wrong record type', () => rootFails([...chartOnly(), { ...harnessStmt(), recordType: 'demo-model/Other@0.1' }], /needs assessment-harness@1 Complete coverage/));
-    it('malformed (Incomplete)', () => rootFails([...chartOnly(), { ...harnessStmt(), status: 'Incomplete' }], /well-formed Complete statement/));
+    const harness = COV_ASSESS.exec(start)![0];
+    const withHarness = (from: string, to: string) => changed(start, harness, changed(harness, from, to));
+    it('omitted', () => rootFails(changed(start, COV_ASSESS, ''), /needs assessment-harness@1 Complete coverage of s-assess for \("demo-model\/DemoAssessment@0.1", "P1"\)/));
+    it('wrong subject', () => rootFails(withHarness("subject: 'P1'", "subject: 'P2'"), /needs assessment-harness@1 Complete coverage/));
+    it('wrong record type', () => rootFails(withHarness(`recordType: '${T}'`, "recordType: 'demo-model/Other@0.1'"), /needs assessment-harness@1 Complete coverage/));
+    it('malformed (Incomplete)', () => rootFails(withHarness("status: 'Complete'", "status: 'Incomplete'"), /well-formed Complete statement/));
     it('valid empty-channel root: registered with its chart statements intact', () => {
       expect(request('G').code).toBe(0);
-      expect(read(join(state, 'snapshots', 'snap-1.json')).coverage).toStrictEqual(start.coverage);
+      const root = text(snapshotFile('snap-1'));
+      expect(root).toContain(COV_ALL.exec(start)![0]);
+      expect(root).toContain(harness);
     });
   });
   it('root rule: a starting scenario with an answer-channel record is a configuration error', () => {
-    const rec = { key: { source: 's-assess', localId: 'x' }, revision: '1' };
-    const r = tryPpl(...base(write('root.json', { ...start, records: [rec] })));
+    const r = tryPpl(...base(write('root.pplcase', changed(start, '  retractions none\n', "  record Tuple { source: 's-assess', localId: 'x', revision: '1' }\n  retractions none\n"))));
     expect(r.code).toBe(3);
     expect(r.stderr).toMatch(/no s-assess/);
     expect(existsSync(state)).toBe(false);
@@ -399,13 +449,23 @@ describe('request boundaries', () => {
     expect(request('G').code).toBe(2);
     expect(files()).toStrictEqual(before);
   });
+  it('a starting case states the actor and no request, and is a case of this program; a JSON scenario is refused', () => {
+    const refused = (scenario: string, message: string) => {
+      const r = request('G', scenario);
+      expect([r.code, r.stderr]).toStrictEqual([2, expect.stringContaining(message)]);
+    };
+    refused(write('no-actor.pplcase', changed(start, ACTOR, '')), "states the synthetic actor of the trial, in an 'actor' statement");
+    refused(write('registry.pplcase', `${start}  registry Tuple { snapshotId: 'snap-1' }\n`), 'a starting case states no request, answer or registry');
+    refused(write('other.pplcase', changed(start, "version '0'", "version '9'")), "written for version '9'");
+    refused('try/assess/start.json', '--scenario try/assess/start.json is not a .pplcase file: the starting scenario is a case');
+    expect(existsSync(state)).toBe(false);
+  });
 });
 
 describe('plain try:ppl is unchanged', () => {
-  it('normal and preview runs behave as before', () => {
-    expect(tryPpl('--program', 'try/programs/schematic.ppl.json', '--scenario', 'try/scenarios/established.json').code).toBe(0);
-    expect(tryPpl('--program', 'try/programs/schematic-preview.ppl.json', '--scenario', 'try/scenarios/refuted.json', '--preview').code).toBe(0);
-    expect(tryPpl('--program', 'try/gerd/source-preview.ppl.json', '--scenario', 'try/gerd/scenarios/affirmed.json').code).toBe(1);
+  it('normal runs behave as before, and a program with holes is refused', () => {
+    expect(tryPpl('--program', 'try/programs/schematic.ppl', '--scenario', 'try/scenarios/established.pplcase').code).toBe(0);
+    expect(tryPpl('--program', 'try/gerd/source-preview.ppl', '--scenario', 'try/gerd/scenarios/affirmed.pplcase').code).toBe(1);
   });
   it('a copied trial state is still just trusted files: replay from a copy is a duplicate, never a second record', () => {
     request('G');
@@ -413,222 +473,47 @@ describe('plain try:ppl is unchanged', () => {
     respond('G');
     const copy = join(dir, 'copy');
     cpSync(state, copy, { recursive: true });
-    const r = tryPpl('respond', '--program', PROGRAM.G, '--state', copy, '--response', join(copy, 'response.json'), '--actor', 'try/assess/actor.json', '--next-snapshot', 'snap-3', '--chart-statements', 'try/assess/chart-snap-2.json');
+    const r = tryPpl('respond', '--program', PROGRAM.G, '--state', copy, '--response', join(copy, 'response.pplcase'));
     expect(r.code).toBe(4);
     expect(r.stdout).toContain('duplicate');
+  });
+  it('the written state is read back: a second answer to the answered request is refused, with nothing written', () => {
+    request('G');
+    answer('affirmed');
+    expect(respond('G').code).toBe(0);
+    const kept = files(join(state, 'snapshots'));
+    answer('affirmed', { next: 'snap-3', edit: (r) => changed(r, "responseId: 'resp-1'", "responseId: 'resp-2'") });
+    const second = respond('G');
+    expect([second.code, second.stdout]).toStrictEqual([4, expect.stringMatching(/Outcome: {2}rejected: /)]);
+    expect(files(join(state, 'snapshots'))).toStrictEqual(kept);
   });
 });
 
 describe('R4: respond shows a Recommendation before → after explicitly, never as a Finding', () => {
   it('GERD test copy with r.demo: Unresolved → Proposed after an affirmed answer; Findings unchanged', () => {
     // Labelled test copy of the GERD program with R1 §6.3 r.demo; the accepted file is unchanged.
-    const src = read(join(ROOT, PROGRAM.G));
-    src.nodes.push({
-      id: 'r.demo', kind: 'Recommendation', action: { kind: 'Education', text: 'Synthetic education action: NOT clinical advice' },
-      indication: { ref: 'p.demo' }, prerequisites: [], exclusions: [], safety: { policy: 'nonclinical-no-safety-checks@0' }, review: 'clinician_required',
-    });
-    const program = write('r4-test-copy.ppl.json', src);
-    expect(tryPpl('request', '--program', program, '--scenario', 'try/assess/start.json', '--query', 'q.demo', '--request-id', REQ.G, '--state', state).code).toBe(0);
+    const copy = write(
+      'r4-test-copy.ppl',
+      `${program}
+recommendation "r.demo"
+  action education 'Synthetic education action: NOT clinical advice'
+  direction for
+  strength none
+  indicated when "p.demo"
+  requires none
+  excluded when none
+  safety 'nonclinical-no-safety-checks' version '0'
+  review clinician
+  rationale 'Synthetic test copy. Not clinical advice.'
+`,
+    );
+    expect(tryPpl('request', '--program', copy, '--scenario', START.G, '--query', 'q.demo', '--request-id', REQ.G, '--state', state).code).toBe(0);
     answer('affirmed');
-    const res = respond('G', { program });
+    const res = respond('G', { program: copy });
     expect(res.code).toBe(0);
     const findings = res.stdout.slice(res.stdout.indexOf('Findings (before → after)'), res.stdout.indexOf('Recommendations (before → after'));
     expect(findings).toContain('f.demo');
     expect(findings).not.toContain('r.demo');
     expect(res.stdout).toContain('  r.demo  Unresolved / ELIGIBILITY_UNRESOLVED → Proposed / ELIGIBLE');
-  });
-});
-
-// ---------- text (card P3.18): a text program, and a state that is case files and nothing else
-
-describe('text: request → response → before/after from an empty folder (card P3.18)', () => {
-  const TEXT = 'try/gerd/synthetic.ppl';
-  const START = 'try/assess/start.pplcase';
-  const CHART = `  coverage Tuple { id: 'cov-chart-snap-2', appliesTo: 'snap-2', recordType: '${T}', subject: 'P1', sources: { 's1', 's2' }, status: 'Complete', attestedBy: 'demo-adapter@1' }\n`;
-  const responseFile = () => join(state, 'response.pplcase');
-  const snapshotFile = (id: string) => join(state, 'snapshots', `${id}.pplcase`);
-  const requestText = (scenario = START, ...extra: string[]) => tryPpl('request', '--program', TEXT, '--scenario', scenario, '--query', 'q.demo', '--request-id', 'req-g-1', '--state', state, ...extra);
-  const respondText = (...extra: string[]) => tryPpl('respond', '--program', TEXT, '--state', state, '--response', responseFile(), ...extra);
-  const change = (path: string, from: string | RegExp, to: string) => {
-    const before = readFileSync(path, 'utf8');
-    const after = before.replace(from, to);
-    expect(after).not.toBe(before);
-    writeFileSync(path, after);
-  };
-  /** Edit the untrusted response case, as the guide does: the answer, the next snapshot and the chart's statements. */
-  const answerText = (a: string, chart = CHART) => {
-    change(responseFile(), 'answer: malformed null', `answer: ${a}`);
-    change(responseFile(), "snapshot 'snap-1-next'\n", `snapshot 'snap-2'\n${chart}`);
-  };
-  /** The same trial in the JSON form, in its own folder, to compare an outcome with. */
-  const inJson = <R>(f: () => R): R => {
-    const text = state;
-    state = join(dir, 'json-state');
-    try {
-      return f();
-    } finally {
-      state = text;
-    }
-  };
-  /** What a message says, without the paths and file names of one form. */
-  const said = (out: { code: number; stdout: string; stderr: string }) => [out.code, out.stderr.replace(/^usage:[\s\S]*/m, ''), out.stdout.split('\n').filter((l) => l.startsWith('Outcome:'))];
-
-  it.each([
-    ['affirmed', 'Affirmed'],
-    ['denied', 'Denied'],
-  ] as const)('%s: the whole sequence, and the state is two case files', (a, assertion) => {
-    expect(existsSync(state)).toBe(false);
-    const req = requestText(START, '--json');
-    expect(req.code).toBe(0);
-    const rj = JSON.parse(req.stdout);
-    expect([rj.outcome, rj.need.need.kind, rj.question.answers]).toStrictEqual(['requested', 'evidence', ['affirmed', 'denied']]);
-    expect(Object.keys(files()).sort()).toStrictEqual(['/response.pplcase', '/snapshots/snap-1.pplcase']);
-    answerText(`'${a}'`);
-    const res = respondText('--json');
-    expect(res.code).toBe(0);
-    const j = JSON.parse(res.stdout);
-    expect([j.outcome, j.response.reportedAssertion]).toStrictEqual(['accepted', assertion]);
-    expect(finding(j, 'before')).toStrictEqual({ value: 'Unknown', causes: ['Missing'] });
-    expect(finding(j, 'after')).toStrictEqual({ value: FINDING.G[a] });
-    expect(j.reevaluation.after.need.need).toStrictEqual({ kind: 'none' });
-    expect(j.reevaluation.responses[0].record).toStrictEqual({ source: 's-assess', localId: localId('req-g-1', 'resp-1'), revision: '1' });
-    expect(Object.keys(files()).sort()).toStrictEqual(['/response.pplcase', '/snapshots/snap-1.pplcase', '/snapshots/snap-2.pplcase']);
-    // The new snapshot is itself a case of the program: it evaluates to the same Finding, with the answer record.
-    const child = readFileSync(snapshotFile('snap-2'), 'utf8');
-    expect(child).toContain(`record Tuple { source: 's-assess', localId: '${localId('req-g-1', 'resp-1')}', revision: '1'`);
-    expect(child).toContain("attestedBy: 'assessment-harness@1'");
-    expect(child).toMatch(/registry Tuple \{ snapshotId: 'snap-2', .*parent: 'snap-1'/);
-    const plain = tryPpl('--program', TEXT, '--scenario', snapshotFile('snap-2'), '--json');
-    expect(JSON.parse(plain.stdout).execution.outputs['f.demo'].status).toStrictEqual({ value: FINDING.G[a] });
-    // The same answer in the JSON form gives the same results.
-    const old = inJson(() => {
-      request('G');
-      answer(a);
-      return JSON.parse(respond('G', { json: true }).stdout);
-    });
-    expect(j.reevaluation.after.execution.outputs).toStrictEqual(old.reevaluation.after.execution.outputs);
-    // The text program is `ppl-2` (card P4.6), so its contract digest differs from the JSON program's, and so does the
-    // digest of the answer's envelope, which holds the Need key. Everything else is the same.
-    const { payloadDigest: ofText, ...textResponse } = j.response;
-    const { payloadDigest: ofJson, ...jsonResponse } = old.response;
-    expect(textResponse).toStrictEqual(asPpl2(JSON_G)(jsonResponse));
-    expect(ofText).not.toBe(ofJson);
-  });
-
-  it('the written state is read back: a replay is a duplicate and a second answer is refused, with nothing written', () => {
-    requestText();
-    answerText("'affirmed'");
-    expect(respondText().stdout).toContain('Wrote: ');
-    const snapshots = () => files(join(state, 'snapshots'));
-    const kept = snapshots();
-    const replay = respondText();
-    expect([replay.code, replay.stdout]).toStrictEqual([4, expect.stringContaining('Outcome:  duplicate: this exact response is already recorded in snap-2')]);
-    change(responseFile(), "responseId: 'resp-1'", "responseId: 'resp-2'");
-    change(responseFile(), /snap-2/g, 'snap-3');
-    const second = respondText();
-    expect([second.code, second.stdout]).toStrictEqual([4, expect.stringMatching(/Outcome: {2}rejected: /)]);
-    expect(snapshots()).toStrictEqual(kept);
-  });
-
-  describe('an edited file is refused exactly as in the JSON form', () => {
-    beforeEach(() => {
-      requestText();
-      inJson(() => request('G'));
-    });
-    const same = (text: () => ReturnType<typeof respondText>, json: () => ReturnType<typeof respond>, code: number, message: RegExp) => {
-      const before = files();
-      const t = text();
-      const j = inJson(json);
-      expect(t.code).toBe(code);
-      expect(t.stderr + t.stdout).toMatch(message);
-      expect(said(t)).toStrictEqual(said(j));
-      expect(files()).toStrictEqual(before);
-    };
-    const jsonFile = (name: string) => join(dir, 'json-state', name);
-    const editJson = (name: string, edit: (v: any) => unknown) => writeFileSync(jsonFile(name), JSON.stringify(edit(JSON.parse(readFileSync(jsonFile(name), 'utf8')))));
-
-    it('the response: an answer that is no token, and an answer left unset', () => {
-      answerText("'maybe'");
-      inJson(() => answer('maybe'));
-      same(respondText, () => respond('G'), 4, /rejected: AnswerNotInDescriptor/);
-      change(responseFile(), "answer: 'maybe'", 'answer: malformed null');
-      inJson(() => answer(null));
-      same(respondText, () => respond('G'), 4, /Outcome: {2}(rejected|malformed)/);
-    });
-    it('the response: a member that is not part of a response', () => {
-      answerText("'affirmed'");
-      change(responseFile(), "responseId: 'resp-1'", "responseId: 'resp-1', actorId: 'synthetic-provider-1'");
-      inJson(() => answer('affirmed', (r) => (r.actorId = 'synthetic-provider-1')));
-      same(respondText, () => respond('G'), 4, /malformed: UnexpectedMember/);
-    });
-    it('the trusted snapshot: a statement taken out', () => {
-      answerText("'affirmed'");
-      inJson(() => answer('affirmed'));
-      change(snapshotFile('snap-1'), /  coverage Tuple \{ id: 'cov-all'.*\n/, '');
-      editJson('snapshots/snap-1.json', (v) => ({ ...v, coverage: v.coverage.filter((c: Json) => c.id !== 'cov-all') }));
-      same(respondText, () => respond('G'), 3, /configuration error[\s\S]*content differs/);
-    });
-    it('the trusted registry: another digest', () => {
-      answerText("'affirmed'");
-      inJson(() => answer('affirmed'));
-      const digest = /sha256: '([0-9a-f]{64})' \}, parent/.exec(readFileSync(snapshotFile('snap-1'), 'utf8'))![1]!;
-      change(snapshotFile('snap-1'), `sha256: '${digest}' }, parent`, `sha256: '${'0'.repeat(64)}' }, parent`);
-      editJson('registry.json', (v) => [{ ...v[0], contentDigest: { ...v[0].contentDigest, sha256: '0'.repeat(64) } }]);
-      same(respondText, () => respond('G'), 3, /configuration error[\s\S]*content differs/);
-    });
-    it('the trusted request: another origin snapshot', () => {
-      answerText("'affirmed'");
-      inJson(() => answer('affirmed'));
-      change(snapshotFile('snap-1'), "originSnapshot: 'snap-1' }\n", "originSnapshot: 'snap-0' }\n");
-      editJson('requests.json', (v) => [{ ...v[0], originSnapshot: 'snap-0' }]);
-      same(respondText, () => respond('G'), said(inJson(() => respond('G')))[0] as number, /./);
-    });
-    it('the actor: one with no grant for this patient', () => {
-      answerText("'affirmed'");
-      inJson(() => answer('affirmed'));
-      change(snapshotFile('snap-1'), "subject: 'P1' } } }\n  registry", "subject: 'P2' } } }\n  registry");
-      const actor = write('actor-p2.json', { actorId: 'synthetic-provider-1', grants: [{ action: 'respond-assessment', subject: 'P2' }] });
-      same(respondText, () => respond('G', { actor }), 4, /rejected: Unauthorized/);
-    });
-  });
-
-  it('what a response case may not state, and what a text response does not take', () => {
-    requestText();
-    answerText("'affirmed'", CHART.replace("{ 's1', 's2' }", "{ 's-assess' }").replace('demo-adapter@1', 'assessment-harness@1'));
-    const before = files(join(state, 'snapshots'));
-    const refused = (out: { code: number; stderr: string }, message: RegExp) => {
-      expect([out.code, out.stderr]).toStrictEqual([2, expect.stringMatching(message)]);
-      expect(files(join(state, 'snapshots'))).toStrictEqual(before);
-    };
-    refused(respondText(), /names the answer channel/);
-    refused(respondText('--actor', 'try/assess/actor.json'), /--actor is not used with a \.pplcase response/);
-    const original = readFileSync(responseFile(), 'utf8');
-    const withLine = (line: string) => writeFileSync(responseFile(), `${original}  ${line}\n`);
-    withLine("actor Tuple { actorId: 'me', grants: { Tuple { action: 'respond-assessment', subject: 'P1' } } }");
-    refused(respondText(), /Records, retractions, requests, the registry and the actor come from the trial state/);
-    withLine("answer Tuple { answer: 'affirmed' }");
-    refused(respondText(), /states exactly one answer; it states 2/);
-    writeFileSync(responseFile(), original.replace("subject 'P1'", "subject 'P2'"));
-    refused(respondText(), /exactly as the current snapshot "snap-1" does/);
-    writeFileSync(responseFile(), original.replace('answer Tuple', 'answer Tupel'));
-    refused(respondText(), /the response file .* has 1 error\(s\)\n.*response\.pplcase:\d+:\d+ /);
-  });
-
-  it('an existing snapshot case is never overwritten; a starting case states the actor and no request', () => {
-    requestText();
-    answerText("'affirmed'");
-    change(responseFile(), /snap-2/g, 'snap-1');
-    const before = files();
-    expect([respondText().code, respondText().stderr]).toStrictEqual([2, expect.stringContaining('already exists')]);
-    expect(files()).toStrictEqual(before);
-    state = join(dir, 'other');
-    const start = readFileSync(join(ROOT, START), 'utf8');
-    const noActor = requestText(write('no-actor.pplcase', start.replace(/  actor .*\n/, '')));
-    expect([noActor.code, noActor.stderr]).toStrictEqual([2, expect.stringContaining("states the synthetic actor of the trial, in an 'actor' statement")]);
-    const withRegistry = requestText(write('registry.pplcase', `${start}  registry Tuple { snapshotId: 'snap-1' }\n`));
-    expect([withRegistry.code, withRegistry.stderr]).toStrictEqual([2, expect.stringContaining('a starting case states no request, answer or registry')]);
-    const other = requestText(write('other.pplcase', start.replace("version '0'", "version '9'")));
-    expect([other.code, other.stderr]).toStrictEqual([2, expect.stringContaining("written for version '9'")]);
-    expect(existsSync(state)).toBe(false);
   });
 });

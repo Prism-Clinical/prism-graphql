@@ -1,13 +1,13 @@
 /**
  * EXPERIMENTAL, NONCLINICAL developer tool: `npm run try:ppl -- --program <file> --scenario <file> [--preview] [--json]`.
  *
- * A thin runner over the existing compiler and raw-record executors. It reads two files, compiles
+ * A thin runner over the compiler and the typed entry points. It reads two files, compiles
  * (normal or preview, never switching between them), executes, and prints what the engine returned.
  * It evaluates nothing itself and adds no language behaviour. Not part of the library boundary
  * (`src/index.ts` does not export it); it is the only module under `src/` that reads files.
  *
  * Exit codes: 0 evaluated (Unknown evidence and authoring markers included); 1 the compiler refused
- * the program; 2 usage, file, JSON or scenario-shape error; 3 the engine rejected the runtime input
+ * the program; 2 usage or file error, or a case file with an error; 3 the engine rejected the runtime input
  * (a configuration error). Anything else is an unexpected defect: it propagates (main prints the
  * stack and exits 70) and is never reported as patient uncertainty.
  */
@@ -16,13 +16,10 @@ import { resolve } from 'node:path';
 import {
   experimentalCompile,
   experimentalCompilePreview,
-  experimentalExecuteFromRawRecords,
-  experimentalExecutePreviewFromRawRecords,
   type CompiledProgram,
   type Diagnostic,
   type NodeRef,
   type QueryEvidenceResult,
-  type RawExecutionInput,
   type RawExecutionResult,
   type RawPreviewResult,
   RawExecutionConfigurationError,
@@ -52,15 +49,10 @@ const USAGE = `usage: npm run try:ppl -- --program <file.ppl> --scenario <file.p
   --preview  compile for preview: authoring holes become markers (publication stays blocked)
   --full     also print the program trace
   --json     print the compile outcome and the engine result unchanged, as JSON (going away with .json input, card P5.10)
-A .ppl.json program and a .json scenario are still read, for now.
+A .ppl.json program is still compiled, for now, but no case runs against one, because it states no version. A scenario is always a .pplcase file.
 Paths are relative to libs/pathway-language. Exit: 0 evaluated, 1 compile refused, 2 input error, 3 configuration error.
 Provider-assessment workflow (synthetic, nonclinical; see try/assess/README.md):
 ${ASSESS_USAGE}`;
-
-/** The scenario format: the acceptance examples' `input`, minus fields the executor never reads. */
-const SCENARIO_FIELDS = ['description', 'snapshot', 'context', 'records', 'retractions', 'coverage', 'failures', 'rejectedItems'];
-const REQUIRED = SCENARIO_FIELDS.filter((f) => f !== 'description');
-const CONTEXT_FIELDS = ['subject', 'episode', 'encounter'];
 
 type Json = { [k: string]: unknown };
 const isObject = (v: unknown): v is Json => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -78,37 +70,6 @@ function readJson(path: string, what: string): unknown {
     // The first clause only: newer Node versions quote a snippet of the file after it.
     throw new InputError(`${what} file ${path} is not valid JSON: ${(e as Error).message.split(',')[0]}`);
   }
-}
-
-/**
- * Exact mapping (nothing defaulted, nothing ignored):
- * context.subject → subject; context.episode → contextEpisode; context.encounter → contextEncounter;
- * records → revisions; retractions → retractions;
- * {snapshot, coverage, failures, rejectedItems} → snapshot {id, coverage, failures, rejectedItems}.
- * `description` is display text only. Values are passed through unchanged for the engine to validate.
- */
-export function scenarioInput(s: unknown): { input: RawExecutionInput; description: string | null } {
-  if (!isObject(s)) throw new InputError('scenario must be a JSON object');
-  const unknown = Object.keys(s).filter((k) => !SCENARIO_FIELDS.includes(k));
-  if (unknown.length > 0) throw new InputError(`scenario has unsupported field(s) ${unknown.join(', ')}; supported: ${SCENARIO_FIELDS.join(', ')} (clock, mode and supersedesSnapshot are not read by the executor)`);
-  const missing = REQUIRED.filter((k) => !(k in s));
-  if (missing.length > 0) throw new InputError(`scenario is missing field(s) ${missing.join(', ')} (write [] for none; nothing is defaulted)`);
-  if ('description' in s && typeof s.description !== 'string') throw new InputError('scenario description must be a string');
-  const c = s.context;
-  if (!isObject(c)) throw new InputError('scenario context must be an object {subject, episode, encounter}');
-  const cu = Object.keys(c).filter((k) => !CONTEXT_FIELDS.includes(k));
-  if (cu.length > 0) throw new InputError(`scenario context has unsupported field(s) ${cu.join(', ')}; supported: ${CONTEXT_FIELDS.join(', ')}`);
-  const cm = CONTEXT_FIELDS.filter((k) => !(k in c));
-  if (cm.length > 0) throw new InputError(`scenario context is missing field(s) ${cm.join(', ')}`);
-  const input = {
-    subject: c.subject,
-    revisions: s.records,
-    retractions: s.retractions,
-    contextEncounter: c.encounter,
-    contextEpisode: c.episode,
-    snapshot: { id: s.snapshot, coverage: s.coverage, failures: s.failures, rejectedItems: s.rejectedItems },
-  } as unknown as RawExecutionInput;
-  return { input, description: (s.description as string | undefined) ?? null };
 }
 
 function parseArgs(argv: readonly string[]) {
@@ -273,7 +234,7 @@ function diagnosticsText(programPath: string, mode: string, diagnostics: readonl
   return out.join('\n') + '\n';
 }
 
-// ---------- text input (card P3.17): a .ppl program and a .pplcase scenario
+// ---------- the run (card P3.17): a .ppl program and a .pplcase scenario
 
 type Args = ReturnType<typeof parseArgs> & { program: string; scenario: string };
 
@@ -317,6 +278,7 @@ function runText(a: Args, cwd: string): RunOutput {
       compileView = { outcome: compiled.outcome, diagnostics: compiled.diagnostics };
       if (compiled.outcome === 'CompileFailure') {
         const out = [...head, `Compile:  REFUSED, ${compiled.diagnostics.length} diagnostic(s); nothing was executed`, ...diagnosticLines(compiled.diagnostics, sources)];
+        if (!a.preview && compileTextPreview(text, a.program).outcome === 'PreviewPackage') out.push('Only authoring holes remain. Add --preview to evaluate with the holes kept as markers.');
         return done(EXIT.compileRefused, a.json ? JSON.stringify({ runner: 'nonclinical-ppl-try-v0', program: a.program, scenario: a.scenario, mode, compile: compileView, execution: null }, null, 2) + '\n' : out.join('\n') + '\n');
       }
       pkg = compiled.package;
@@ -329,13 +291,8 @@ function runText(a: Args, cwd: string): RunOutput {
     }
     const json = (execution: unknown) => JSON.stringify({ runner: 'nonclinical-ppl-try-v0', program: a.program, scenario: a.scenario, mode, compile: compileView, execution }, null, 2) + '\n';
 
-    // The scenario: a case, or for now still JSON.
-    if (!a.scenario.endsWith('.pplcase')) {
-      if (a.case !== null) throw new InputError('--case is for a .pplcase scenario');
-      const scenario = scenarioInput(readJson(resolve(cwd, a.scenario), 'scenario'));
-      const result = pkg.kind === 'CompiledPackage' ? experimentalExecuteFromRawRecords(pkg, scenario.input) : experimentalExecutePreviewFromRawRecords(pkg, scenario.input);
-      return done(EXIT.evaluated, a.json ? json(result) : render(a.program, a.scenario, scenario.description, pkg, result, a.full));
-    }
+    // The scenario: one case of a case file.
+    if (!a.scenario.endsWith('.pplcase')) throw new InputError(`scenario file ${a.scenario} is not a .pplcase file: a scenario is a case`);
     const caseText = readText(resolve(cwd, a.scenario), 'scenario');
     sources.set(a.scenario, caseText);
     const parsed = parseCases(caseText, a.scenario);
@@ -392,37 +349,7 @@ export function run(argv: readonly string[], cwd: string = process.cwd()): RunOu
     if (e instanceof InputError) return done(EXIT.input, '', `input error: ${e.message}\n${USAGE}\n`);
     throw e;
   }
-  const mode = a.preview ? 'preview' : 'normal';
-  if (a.program.endsWith('.ppl') || a.scenario.endsWith('.pplcase')) return runText(a as Args, cwd);
-  if (a.case !== null || a.full) return done(EXIT.input, '', 'input error: --case and --full are for a .pplcase scenario\n');
-  let source: unknown;
-  let scenario: ReturnType<typeof scenarioInput>;
-  try {
-    source = readJson(resolve(cwd, a.program), 'program');
-    scenario = scenarioInput(readJson(resolve(cwd, a.scenario), 'scenario'));
-  } catch (e) {
-    if (e instanceof InputError) return done(EXIT.input, '', `input error: ${e.message}\n`);
-    throw e;
-  }
-
-  const compiled = a.preview ? experimentalCompilePreview(source) : experimentalCompile(source);
-  const compileView = { outcome: compiled.outcome, wellFormed: compiled.wellFormed, diagnostics: compiled.diagnostics };
-  const json = (execution: unknown) => JSON.stringify({ runner: 'nonclinical-ppl-try-v0', program: a.program, scenario: a.scenario, mode, compile: compileView, execution }, null, 2) + '\n';
-  if (compiled.outcome === 'CompileFailure') {
-    return done(EXIT.compileRefused, a.json ? json(null) : diagnosticsText(a.program, mode, compiled.diagnostics, compiled.wellFormed));
-  }
-
-  let result: RawExecutionResult | RawPreviewResult;
-  try {
-    result = compiled.outcome === 'Compiled' ? experimentalExecuteFromRawRecords(compiled.package, scenario.input) : experimentalExecutePreviewFromRawRecords(compiled.package, scenario.input);
-  } catch (e) {
-    // The executors' own boundary errors: every expected input failure arrives as one of these two.
-    if (e instanceof RawExecutionConfigurationError || e instanceof RawPreviewConfigurationError) {
-      return done(EXIT.configuration, '', `configuration error (${e.constructor.name}: the engine rejected this input; no evaluation happened): ${e.message}\n`);
-    }
-    throw e;
-  }
-  return done(EXIT.evaluated, a.json ? json(result) : render(a.program, a.scenario, scenario.description, compiled.package, result));
+  return runText(a as Args, cwd);
 }
 
 if (require.main === module) {

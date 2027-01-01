@@ -7,11 +7,12 @@ import {
   compileTextPreview,
   experimentalCompile,
   experimentalCompilePreview,
-  experimentalQueryNeed,
   experimentalValidateAssessmentResponse,
   type JsonValue,
   type PplDiagnostic,
 } from '../../index';
+// The engine's own functions, which are no longer part of the public API (card P5.8).
+import { queryNeed } from '../../need';
 import { parseProgram } from '../../text/parse';
 import { asPpl2 } from '../support/convert/compare';
 import { fact, HEADER, recommendation, VALUE_SET } from './support';
@@ -208,7 +209,7 @@ describe('P2.8 undecided items block normal compilation and only that (R-UND-2)'
     const preview = compileTextPreview(body(''), 'x.ppl');
     if (preview.outcome !== 'PreviewPackage') throw new Error('expected a preview');
     const input = { subject: 's', revisions: [], retractions: [], contextEncounter: 'e', contextEpisode: 'ep', snapshot: 'snap' };
-    expect(() => experimentalQueryNeed({ package: preview.package, query: 'Fact A', ...input } as never)).toThrow(/preview packages are rejected/);
+    expect(() => queryNeed({ package: preview.package, query: 'Fact A', ...input } as never)).toThrow(/preview packages are rejected/);
     let message = '';
     try {
       experimentalValidateAssessmentResponse({ package: preview.package } as never);

@@ -8,8 +8,8 @@ This is the authoritative implementation-status table. **Implemented** means imp
 | Preview compilation | Implemented | `experimentalCompilePreview`; same tests; I1 |
 | Authoring holes | Implemented for whole positions only | For example: a whole applicability expression, a whole criterion or query contract, a Finding attribute, a whole Recommendation component. A hole inside an expression is a compile error (I1; R1 §2) |
 | Execution over supplied query results | Implemented | `experimentalExecuteWithSuppliedQueryResults` and the preview variant; `execute.test.ts`; I2 |
-| Raw-record execution | Implemented | `experimentalExecuteFromRawRecords`; `raw-execution.test.ts`; I6 |
-| Raw-record preview | Implemented | `experimentalExecutePreviewFromRawRecords`; `raw-preview*.test.ts`; I6 |
+| Raw-record execution | Implemented | `experimentalExecuteFromRecords` (typed records; the raw function is internal since card P5.8); `raw-execution.test.ts`; I6 |
+| Raw-record preview | Implemented | `experimentalExecutePreviewFromRecords` (typed records; the raw function is internal since card P5.8); `raw-preview*.test.ts`; I6 |
 | Multiple EvidenceQueries | Implemented | `raw-multi-query*.test.ts`; PPL-07a–d, PPL-08a–c. Zero-query raw execution is rejected |
 | Revision and retraction handling (S1) | Implemented, with a known limitation | One schematic authority rule; the EA-083/EA-092 fork-fallback asymmetry is accepted and retained |
 | Evidence coverage and gaps (S6) | Implemented | `src/s6/gaps.ts`; `s6-gaps.test.ts`; EQ §4.1 |
@@ -19,7 +19,7 @@ This is the authoritative implementation-status table. **Implemented** means imp
 | Episode-only admissibility | **R8a merged**: language, S3, identity and Need. **R8b in review**: origin capture, B4 steps 1/6/12/12a, B5–B7 and the runner ([R8b](../../../../docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/R8b.md); `assessment-origin.test.ts`) | `admissible.encounter: {"anyInEpisode": true}`; [R7](../../../../docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/R7.md) (D-R7-1..4 provisional); [R8a](../../../../docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/R8a.md); `episode-scope.test.ts`; fixtures EA-150..155b, EA-160 |
 | Evidence-to-Decision projection (S7) | Implemented | `experimentalQueryDecision`; `s7-decision.test.ts` |
 | Need identity (contract digest and Need key) | Implemented | `experimentalNeedIdentity`; `identity.test.ts`; [need-identity proposal](../../../../docs/superpowers/records/pathway-language/need-identity-proposal.md) §1–§4 |
-| Query-level Needs (single-query existence and deferral) | Partially implemented | `experimentalQueryNeed`; `query-need.test.ts`. Gives none, evidence or deferred. No obligations |
+| Query-level Needs (single-query existence and deferral) | Partially implemented | `experimentalQueryNeedFromRecords` (typed records; `queryNeed` is internal since card P5.8); `query-need.test.ts`. Gives none, evidence or deferred. No obligations |
 | Need lifecycle, obligations, fulfillment, program-level materiality | Proposed; not implemented | I7 sub-slices in the first-program contract §8 |
 | Provider assessment: response validation | Implemented (harness) | `experimentalValidateAssessmentResponse`; `assessment-validate.test.ts`; B4 |
 | Provider assessment: evidence conversion | Implemented (harness) | `experimentalConvertAcceptedAssessment`; `assessment-record.test.ts`; B5 |

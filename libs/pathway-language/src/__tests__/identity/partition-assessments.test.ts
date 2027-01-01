@@ -21,7 +21,6 @@ import {
   buildRejectedItem,
   buildRetraction,
   compileText,
-  experimentalQueryNeed,
   experimentalValidateAssessmentResponse,
   malformed,
   present,
@@ -29,6 +28,8 @@ import {
   type CompiledPackage,
   type EvidenceRecord,
 } from '../../index';
+// The engine's own functions, which are no longer part of the public API (card P5.8).
+import { queryNeed } from '../../need';
 import { SHAPES } from '../../record/build';
 import { oldForm } from '../../s1/payload';
 import { changes } from '../support/changes';
@@ -66,7 +67,7 @@ const run = ({ revisions, retractions, ...statements }: Content, id = 'snap-1') 
   subject: 'P1', contextEpisode: { known: 'E1' }, contextEncounter: { known: 'N1' }, revisions, retractions, snapshot: { id, ...statements },
 });
 const REQUEST = ((): AssessmentRequest => {
-  const { need } = experimentalQueryNeed({ ...run(EMPTY), package: pkg, query: 'q.demo' } as never);
+  const { need } = queryNeed({ ...run(EMPTY), package: pkg, query: 'q.demo' } as never);
   const query = pkg.declarations.find((d) => d.id === 'q.demo') as Json;
   return need.kind === 'evidence' ? { requestId: 'req-1', needKey: need.key, descriptorDigest: descriptorDigest(query.assessment, fail), originSnapshot: 'snap-1' } : fail('the item must be open');
 })();
@@ -242,7 +243,7 @@ describe('P4.2c the table of snapshots', () => {
     expect(snapshots(content('EvidenceRecord', a), content('EvidenceRecord', b))).toBe(verdict);
   });
 
-  it('a large number is the same in a JSON record and in the typed one (TEMPORARY P5.8)', () => {
+  it('a large number is the same in a JSON record and in the typed one (TEMPORARY (P5.8b))', () => {
     const json = { ...(oldForm(buildRecord(number('1'))) as object), assertion: 1e21 };
     const typed = record({ assertion: malformed({ number: '1000000000000000000000' }), observed: absent, recorded: absent, storedAt: absent });
     expect(snapshots({ ...EMPTY, revisions: [json] }, { ...EMPTY, revisions: [buildRecord(typed)] })).toBe('same');
