@@ -42,7 +42,7 @@ To change the text, edit the part, then run `python3 docs/superpowers/tools/spli
 | [P3.1 Typed records](phases-1-7/P3.1.md) | R-REC-1, R-REC-2, R-REC-3, R-REC-4, R-REC-5, VOCAB R-TIME-1, R-TIME-3 |
 | [P3.1a Epic's dates become record dates](phases-1-7/P3.1a.md) | (withdrawn 2026-12-31) [CD] |
 | [P3.1b Epic record reader](phases-1-7/P3.1b.md) | (new) [MC] · SPEC R-EDGE-1, R-REC-2, R-REC-5; VOCAB R-TIME-3 · Needs P3.0a, P3.0b, P3.1 · Review |
-| [P3.1c Epic reply reader](phases-1-7/P3.1c.md) | (new) [ER] · EPIC R-EPIC-3 to R-EPIC-6, R-EPIC-25 to R-EPIC-27; SPEC R-EDGE-1 · Needs nothing · Review |
+| [P3.1c Epic reply reader](phases-1-7/P3.1c.md) | (new) [ER] · EPIC R-EPIC-3 to R-EPIC-6, R-EPIC-25 to R-EPIC-27; WORDS R-RES-8; SPEC R-EDGE-1 · Needs nothing · Review |
 | [P3.1d Epic record store](phases-1-7/P3.1d.md) | (new) [ER] · EPIC R-EPIC-1, R-EPIC-2, R-EPIC-5 to R-EPIC-11, R-EPIC-13; SPEC R-REC-6 · Needs P3.1c · Review |
 | [P3.1e Epic records built](phases-1-7/P3.1e.md) | (new) [ER] · EPIC R-EPIC-10 to R-EPIC-27; SPEC R-REC-5, R-REC-6, R-REC-7 · Needs P3.1b, P3.1d, P3.11b · Review |
 | [P3.1f Check Epic's pregnancy records on a clinic's test system](phases-1-7/P3.1f.md) | (new) [NT] · PREG section 8 · Needs access to a clinic's own Epic test system · Review |

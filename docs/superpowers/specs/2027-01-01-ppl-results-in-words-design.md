@@ -1,6 +1,6 @@
 # Results that arrive as words
 
-Date: 2027-01-01. Status: **proposed. Waits for the owner's approval; nothing is built and no card is written.** Branch `docs/ppl-results-in-words`, on top of `docs/ppl-epic-use` at 35668e6b. Short name: WORDS. Rules: R-RES.
+Date: 2027-01-01. Status: **decision 1 (section 5) approved by the owner on 2027-01-01, and written into cards P3.1c to P3.1e. Decisions 2 to 4 wait for the owner and have no cards. Nothing is built.** Branch `docs/ppl-results-in-words`, on top of `docs/ppl-epic-use` at 35668e6b. Short name: WORDS. Rules: R-RES.
 
 **Verified** means run or read for this design. **Judgement** means my view. EPIC is the [full Epic records design](2026-12-31-ppl-epic-full-records-design.md) and EUSE is [using Epic records](2027-01-01-ppl-epic-use-design.md). Other short names are those of the [foundation plan](../plans/2026-12-24-ppl-foundation/phases-1-7.md).
 
@@ -127,6 +127,7 @@ Matching a part of a text is not offered. "Not detected" contains "detected". It
 | **B. Also read every result that a lab report names** (recommended) | Found all 35 | More requests for each patient. A result that is in neither place still goes unseen |
 | C. Never call labs complete | Cannot be wrong | "No culture on file" could never be said, so every patient without one is held back |
 
+- *Approved by the owner on 2027-01-01, option B, the same for every care plan.*
 - **R-RES-8** A read of labs is complete only when the search for lab results and the search for reports are both complete, and every result that a lab report names has been read, by ID if the search did not give it. One that cannot be read makes the read not complete. A result that comes back as entered in error is kept and set aside as usual. This is a change to P3.1c to P3.1e, and R-EPIC-25 gains it.
 - Ask Epic, or the first clinic, why the search leaves them out. Until that is known, "complete" means "all that Epic shows us in two ways".
 
@@ -158,7 +159,7 @@ It gives `conflicting` in `settles` a meaning as well, which is point c.
 
 ## 7. Decisions for the owner
 
-1. **Should Prism also read every result that a lab report names, before it says that a result is missing?** Recommended: yes. It is the same for every plan, because a plan cannot know how Epic's search works. Example: a patient's GBS culture is named in her lab report, but the lab search leaves it out. Prism says "no culture on file", and the plan recommends one she has already had.
+1. *Approved on 2027-01-01: "Yes".* **Should Prism also read every result that a lab report names, before it says that a result is missing?** Recommended: yes. It is the same for every plan, because a plan cannot know how Epic's search works. Example: a patient's GBS culture is named in her lab report, but the lab search leaves it out. Prism says "no culture on file", and the plan recommends one she has already had.
 2. **Should each care plan list the exact results that mean yes and no, and say how closely they must match?** Recommended: yes. Example: the lab sends "neg". One plan lists it as "no". A plan that does not list it gets "unknown".
 3. **Should each care plan write its own questions for the provider, with the answers and what each means, also for records that disagree?** Recommended: yes, with one plain question for a plan that writes none. Example: point a above.
 4. **Should each care plan say which problems one answer settles, including a result nobody could read?** Recommended: yes. Example: point d above.
@@ -174,7 +175,7 @@ Questions 3 and 4 together settle points a, b, c and d.
 
 | Card | Delivers | Needs |
 |---|---|---|
-| P3.1c to P3.1e, changed | R-RES-8: results named by reports are read | As now |
+| P3.1c to P3.1e, changed (written) | R-RES-8: results named by reports are read | As now |
 | P3.11b and P3.1e, changed | R-RES-7: codes and text of a coded result | As now |
 | `results` lists in the language | R-RES-1, 4 and 6, in the grammar and compiler | P6.7g |
 | Results in words, in a care plan | R-RES-2, 3 and 5, in the engine; `epic/Measurement` in `evidence` | The card above, P6.7m |
@@ -183,6 +184,6 @@ Questions 3 and 4 together settle points a, b, c and d.
 ## 9. Checks made
 
 - **Verified:** the matching rules on a small model, `results-in-words-check.mjs`.
-- **Verified:** sections 2 and 5, with read-only requests to Epic's public test system on 2027-01-01. Three test patients' reports name 113 results. 75 were not in the earlier searches: 35 final lab results, 28 entered in error, 11 texts of imaging, heart, pathology and endoscopy reports, and one that Epic refused to show. The 35 belong to one patient. No reply is in the repository.
+- **Verified:** sections 2 and 5, with read-only requests to Epic's public test system on 2027-01-01. Three test patients' reports name 113 results. 75 were not in the earlier searches: 35 final lab results, 28 entered in error, 11 texts of imaging, heart, pathology and endoscopy reports, and one that Epic refused to show. The 35 belong to one patient. Every report that names one has the standard category code `LAB`. The one that Epic refused belongs to a heart scan, so it does not make labs incomplete. No reply is in the repository.
 - **Not verified:** how Epic sends a culture, because the test system has none; how often real results carry a code.
 - No clinician has read this.

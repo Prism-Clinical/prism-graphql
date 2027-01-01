@@ -155,7 +155,7 @@ Later: medication orders, whose drug code is in a second Epic record that must b
 
 ## 7. When a read is not complete
 
-- **R-EPIC-25** A read of one record type is complete only when every page arrived and nothing in it was an error or an unknown warning. `total` is never used as proof.
+- **R-EPIC-25** A read of one record type is complete only when every page arrived and nothing in it was an error or an unknown warning. `total` is never used as proof. *Added by the owner on 2027-01-01:* labs are complete only when every result that a lab report names has been read as well, because Epic's search for labs can leave results out without a warning ([WORDS](2027-01-01-ppl-results-in-words-design.md) R-RES-8).
 - **R-EPIC-26** "Resource request returns no results" on a finished read means complete and empty.
 - **R-EPIC-27** A record Epic says it could not load becomes a rejected item. A request that failed becomes a failure. Both leave the facts that need that record type unknown, by the rules already approved.
 
