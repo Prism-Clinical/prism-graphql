@@ -2,12 +2,14 @@ ppl 2
 library "gerd-pregnancy.alarm.progressive-dysphagia" version '0'
 rationale 'Proposed source syntax, not a finalized schema. Structurally checkable in the planned preview mode. Not publishable and not clinically executable while holes remain. No clinical question (Q1-Q14, A1-A3) is answered; L00.1.a remains open.'
 
-citation "src.gerd.l85-86"
-  file '../corpus/GERD-Pregnancy-Care-Pathway.txt'
-  sha256 '937859b9b22f672e4d212cdd99b188f1e1d12b6cd4217459155d2c34a8f67032'
-  lines 85 to 86
-  quote line 85 'ALARM SYMPTOMS REQUIRING IMMEDIATE EVALUATION:'
-  quote line 86 '• Progressive dysphagia (particularly solids before liquids)'
+definitions {
+  citation "src.gerd.l85-86"
+    file '../corpus/GERD-Pregnancy-Care-Pathway.txt'
+    sha256 '937859b9b22f672e4d212cdd99b188f1e1d12b6cd4217459155d2c34a8f67032'
+    lines 85 to 86
+    quote line 85 'ALARM SYMPTOMS REQUIRING IMMEDIATE EVALUATION:'
+    quote line 86 '• Progressive dysphagia (particularly solids before liquids)'
+}
 
 undecided "H-SCOPE": Boolean
   explains 'Population and encounter scope in which this alarm applies (interpretation draft A1, A2; Q14). Not decided.'

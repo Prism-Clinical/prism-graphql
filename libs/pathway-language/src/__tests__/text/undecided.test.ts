@@ -79,7 +79,7 @@ describe.each([
 const HEADER = "ppl 2\nlibrary X version '1'\n";
 /** Evidence "E" with the two criteria given. Lines 3 to 5 are the code system, value set and expansion. */
 const EVIDENCE = (established = "assertion = 'Affirmed'", refuted = "assertion = 'Denied'", ask = '') =>
-  `codesystem "CS": 'cs'\nvalueset "VS": 'vs/x' version '1'\nexpansion "VS" covers "CS" codes { 'c' from "CS" }\n` +
+  `definitions { codesystem "CS": 'cs'\nvalueset "VS": 'vs/x' version '1'\nexpansion "VS" covers "CS" codes { 'c' from "CS" } }\n` +
   `evidence "E"\n  policy 'explicit-assertion' version '0'\n  records 'demo-model/DemoAssessment' version '0.1'\n  sources 's1'\n  concept in "VS"\n` +
   `  corrections 'demo-policy/same-source-amend' version '1'\n  admit episode same, encounter same, kind 'ClinicianDocumented'\n` +
   `  established when ${established}\n  refuted when ${refuted}\n${ask}`;
@@ -168,7 +168,7 @@ describe('P2.7 what the JSON form could not say (R-UND-1, R-UND-2, R-UND-8)', ()
     run(pkg);
   });
   it('an item nobody uses marks nothing, is still listed and reported, and publication is still blocked', () => {
-    const { pkg, errors, undecided } = preview(`${HEADER}citation "C" file 'f.md' sha256 '${'a'.repeat(64)}' lines 1 to 9\n${item('Safety').trimEnd()} cites "C"\napplicability "A": true\n`);
+    const { pkg, errors, undecided } = preview(`${HEADER}definitions { citation "C" file 'f.md' sha256 '${'a'.repeat(64)}' lines 1 to 9 }\n${item('Safety').trimEnd()} cites "C"\napplicability "A": true\n`);
     expect(errors).toEqual([]);
     expect(pkg.markers).toEqual([]);
     expect(pkg.holes).toEqual([{ id: 'U', type: 'SafetyRequirement', explains: 'Not decided.', cites: ['C'], location: 'x.ppl:4:11' }]);

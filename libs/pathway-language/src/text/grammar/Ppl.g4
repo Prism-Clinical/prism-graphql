@@ -18,7 +18,14 @@ grammar Ppl;
 
 // [PPL]
 program
-    : 'ppl' NUMBER libraryDefinition 'nonclinical'? rationaleClause? statement* EOF
+    : 'ppl' NUMBER libraryDefinition 'nonclinical'? rationaleClause? (statement | definitionsSection)* EOF
+    ;
+
+// [PPL] The one place for what gives a name its meaning: codesystem, valueset, expansion, citation (R-DEF-1).
+// The rule reads any statement here, and `statement` still reads those four outside, so that a statement in
+// the wrong place is one clear error from parse.ts and not a failure to read it.
+definitionsSection
+    : 'definitions' '{' statement* '}'
     ;
 
 // [PPL] Any order; order never matters.

@@ -10,14 +10,15 @@ import {
   CitationLinesContext,
   CitationQuoteContext,
   CitationSha256Context,
+  DefinitionsSectionContext,
   ExpressionDefinitionContext,
+  StatementContext,
 } from './grammar/generated/PplParser';
 import type {
   AnnotationContext,
   ExpressionContext,
   IdentifierContext,
   ProgramContext,
-  StatementContext,
 } from './grammar/generated/PplParser';
 import type { Span } from './span';
 import { asNames, decodeText, reportRepeats, spanBetween } from './text';
@@ -430,12 +431,16 @@ export function buildTree(ctx: ProgramContext, file: string): { tree: ProgramNod
   };
 
   const statements: StatementNode[] = [];
-  for (const statementCtx of ctx.statement()) {
-    statements.push(statement(statementCtx));
-    declaration = null;
+  // One list, in the order written: the definitions section adds no level to the tree (R-DEF-1).
+  let last = libraryEnd;
+  for (const child of ctx.children ?? []) {
+    const inside = child instanceof DefinitionsSectionContext ? child.statement() : child instanceof StatementContext ? [child] : [];
+    for (const statementCtx of inside) {
+      statements.push(statement(statementCtx));
+      declaration = null;
+    }
+    if (child instanceof DefinitionsSectionContext || child instanceof StatementContext) last = child.stop ?? last;
   }
-
-  const last = ctx.statement().at(-1)?.stop ?? libraryEnd;
   const tree: ProgramNode = {
     span: between(ctx.start!, last),
     languageVersion: { span: between(ctx.start!, ctx.NUMBER().symbol), value: Number(ctx.NUMBER().symbol.text) },

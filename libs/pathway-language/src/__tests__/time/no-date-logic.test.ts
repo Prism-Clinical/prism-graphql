@@ -16,6 +16,8 @@ const GENERATED = 'src/text/grammar/generated/';
 const PART_A = 'src/time/';
 const PART_B = 'src/clinic-time/';
 const PART_B_TESTS = 'src/__tests__/clinic-time/';
+/** A case file is a source of records, and whoever reads a source asks the clinic's clock. Nothing that runs a program imports it. */
+const CASE_READER = 'src/case/parse.ts';
 
 type Rule = { readonly what: string; readonly found: RegExp };
 
@@ -54,7 +56,7 @@ function findingsIn(path: string, text: string): string[] {
     }
     for (const rule of OUTSIDE) if (rule.found.test(line)) at(rule.what);
     if (patternsIn(line).some((pattern) => /week/i.test(pattern))) at('a pattern that contains week');
-    if (path.startsWith('src/') && !path.startsWith(PART_B_TESTS) && IMPORT_OF_PART_B.test(line)) at('an import of clinic-time');
+    if (path.startsWith('src/') && !path.startsWith(PART_B_TESTS) && path !== CASE_READER && IMPORT_OF_PART_B.test(line)) at('an import of clinic-time');
   });
   return found;
 }

@@ -12,7 +12,7 @@ const errors = (body: string) =>
   parse(HEADER + body).map((d) => `${d.span.start.line - 2}:${d.span.start.column} ${d.message}`);
 
 describe('parseProgram', () => {
-  it.each(readdirSync(programsDir).sort())('reads %s with no diagnostics and gives a tree', (file) => {
+  it.each(readdirSync(programsDir).filter((file) => file.endsWith('.ppl')).sort())('reads %s with no diagnostics and gives a tree', (file) => {
     const { tree, diagnostics } = parseProgram(readFileSync(join(programsDir, file), 'utf8'), file);
     expect(diagnostics).toEqual([]);
     expect(tree).not.toBeNull();
@@ -21,8 +21,8 @@ describe('parseProgram', () => {
   it('T5: three errors in three statements give three diagnostics, each on its own line', () => {
     const body = [
       'define "A": and "B"',
-      'define "Fine": "B"',
-      'valueset "V" \'no colon\'',
+      'define "Fine": "B" definitions {',
+      'valueset "V" \'no colon\' }',
       'recommendation "R" action education',
       'define "Also fine": not "B"',
     ].join('\n');
@@ -114,14 +114,14 @@ describe('parseProgram', () => {
     it('covers quoted names, a quote at the very end of the line or file, and a trailing backslash', () => {
       expect(errors('define "A: "B"\ndefine "C": "D"\n')).toHaveLength(2); // the second quote of line 1 opens "B", the third is left open
       expect(errors('define "A": "B\ndefine "C": "D"\n')).toEqual([unclosed(13).replace('2:', '1:')]);
-      expect(errors("valueset \"V\": '\ndefine \"C\": \"D\"\n")).toEqual([unclosed(15).replace('2:', '1:')]);
-      expect(errors("valueset \"V\": 'abc\\\ndefine \"C\": \"D\"\n")).toEqual([unclosed(15).replace('2:', '1:')]);
+      expect(errors("definitions { valueset \"V\": '\n}\ndefine \"C\": \"D\"\n")).toEqual([unclosed(29).replace('2:', '1:')]);
+      expect(errors("definitions { valueset \"V\": 'abc\\\n}\ndefine \"C\": \"D\"\n")).toEqual([unclosed(29).replace('2:', '1:')]);
       expect(errors('define "C": "D')).toEqual([unclosed(13).replace('2:', '1:')]);
       expect(errors('define "C": "D\r\ndefine "E": "F"\r\n')).toEqual([unclosed(13).replace('2:', '1:')]);
     });
 
     it('keeps escaped quotes inside one string', () => {
-      expect(errors("valueset \"V\": 'it\\'s'\ncodesystem \"E\": 'a\\\\' rationale 'b'\ndefine \"a\\\"b\": \"B\"\n")).toEqual([]);
+      expect(errors("definitions { valueset \"V\": 'it\\'s'\ncodesystem \"E\": 'a\\\\' rationale 'b' }\ndefine \"a\\\"b\": \"B\"\n")).toEqual([]);
     });
   });
 
@@ -137,12 +137,12 @@ describe('parseProgram', () => {
   it('uses plain words, not the generator\'s token names', () => {
     expect(errors('define "A":')).toEqual(["1:12 Expected a condition after ':', but the statement ends here."]);
     expect(errors('define : "B"')).toEqual(["1:8 Expected a name after 'define', but found ':'."]);
-    expect(errors('citation "C" lines one to 2')).toEqual(["1:20 Expected a number after 'lines', but found 'one'."]);
+    expect(errors('definitions { citation "C" lines one to 2 }')).toEqual(["1:34 Expected a number after 'lines', but found 'one'."]);
     expect(errors('define "A": "B" "C"')).toEqual([
       "1:17 Expected a new statement after \"B\", but found \"C\".",
     ]);
-    expect(errors('citation "C" page 4')).toEqual([
-      "1:14 Expected 'file', 'lines', 'quote' or 'sha256' after \"C\", but found 'page'.",
+    expect(errors('definitions { citation "C" page 4 }')).toEqual([
+      "1:28 Expected 'file', 'lines', 'quote' or 'sha256' after \"C\", but found 'page'.",
     ]);
     expect(parse('library X')).toMatchObject([{ message: "Expected 'ppl' at the start of the file, but found 'library'." }]);
     expect(parse('ppl 2\ndefine "A": "B"')).toMatchObject([
@@ -163,9 +163,9 @@ describe('parseProgram', () => {
   });
 
   it('gives the same positions with Windows line endings and with a byte-order mark', () => {
-    const body = `${HEADER}define "A": and\ndefine "💊": "B" "C"\nvalueset "V": 'open\n`;
+    const body = `${HEADER}define "A": and\ndefine "💊": "B" "C"\ndefinitions { valueset "V": 'open\n}\n`;
     const expected = parse(body);
-    expect(expected.map((d) => `${d.span.start.line}:${d.span.start.column}`)).toEqual(['3:13', '4:17', '5:15']);
+    expect(expected.map((d) => `${d.span.start.line}:${d.span.start.column}`)).toEqual(['3:13', '4:17', '5:29']);
     expect(parse(body.replace(/\n/g, '\r\n'))).toEqual(expected);
     expect(parse(`\uFEFF${body}`)).toEqual(expected);
   });

@@ -97,7 +97,7 @@ function outcome(output: any): Outcome {
 
 const sameSet = (a: readonly string[], b: readonly string[]): boolean => new Set(a).size === new Set(b).size && a.every((item) => b.includes(item));
 const words = (value: string, causes: readonly string[] | null, supportedBy: readonly string[] | null): string =>
-  value + (causes === null ? '' : ` because ${causes.join(', ')}`) + (supportedBy === null ? '' : supportedBy.length === 0 ? ' supported by no record' : ` supported by ${supportedBy.map((id) => `'${id}'`).join(', ')}`);
+  value + (causes === null ? '' : ` because ${causes.join(', ')}`) + (supportedBy === null ? '' : supportedBy.length === 0 ? ' supported by none' : ` supported by ${supportedBy.map((id) => `'${id}'`).join(', ')}`);
 
 /**
  * Runs a case and compares what the program gave with the case's `expect` lines. A part that a line does not
@@ -154,4 +154,17 @@ export function runCase(node: CaseNode, pkg: Package): CaseRunResult {
   const mentioned = new Set(expects.map((e) => e.name.value));
   const notChecked = Object.keys(result.outputs).filter((name) => !mentioned.has(name)).sort();
   return { passed: differences.length === 0, differences, notChecked, errors };
+}
+
+/**
+ * The `expect` lines that state everything a result holds, one for each rule in the order of the package. A case
+ * with these lines passes against that result and leaves nothing unchecked. For writing a case from a run that
+ * someone has checked; the lines are only as right as that run.
+ */
+export function expectLines(pkg: Package, result: Result): string[] {
+  return pkg.declarations.map((d) => {
+    const actual = outcome(result.outputs[d.id]);
+    if (/["\\]/.test(d.id)) throw new CaseRunError(`The rule name ${JSON.stringify(d.id)} holds a quote or a backslash, which this does not write.`);
+    return actual.value === 'marker' ? `expect marker "${d.id}"` : `expect ${KIND_OF[d.kind]} "${d.id}" ${words(actual.value, actual.causes, actual.supportedBy)}`;
+  });
 }

@@ -3,10 +3,12 @@ library "schematic.demo-finding-preview" version '0'
 nonclinical
 rationale 'Proposed source syntax, not a finalized schema. NONCLINICAL SCHEMATIC COMPANION to the GERD program: it exercises the same constructs end to end with the fictional demo-model@0.1. It is not a translation of GERD, encodes no clinical meaning, and must not be used for patient care.'
 
-codesystem "demo-cs": 'demo-cs'
+definitions {
+  codesystem "demo-cs": 'demo-cs'
 
-valueset "demo-vs/item-x": 'demo-vs/item-x' version '1'
-expansion "demo-vs/item-x" covers "demo-cs" codes { 'item-x' from "demo-cs" }
+  valueset "demo-vs/item-x": 'demo-vs/item-x' version '1'
+  expansion "demo-vs/item-x" covers "demo-cs" codes { 'item-x' from "demo-cs" }
+}
 
 undecided "H-ALT-EST": Boolean
   explains 'Schematic criterion hole: q.alt\'s establishes criterion is deliberately left undecided (nonclinical).'

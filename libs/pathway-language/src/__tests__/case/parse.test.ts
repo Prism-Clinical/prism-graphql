@@ -298,10 +298,33 @@ describe('context', () => {
     expect(found.code).toBe('SYNTAX_ERROR');
     expect(found.message).toMatch(message);
   });
-  it("'now' and a time of day wait for the owner's decision", () => {
-    expect(problem(body(`episode 'e' encounter 'n' now @2026-12-27T20:00:00.000-05:00`))).toMatchObject({ code: 'NOT_AVAILABLE_YET' });
-    expect(fieldProblem(`observed: @2026-12-27T20:00:00.000-05:00`)).toMatchObject({ code: 'NOT_AVAILABLE_YET', at: '6:72' });
-    expect(fieldProblem(`storedAt: @2026-12-27`).code).toBe('NOT_AVAILABLE_YET');
+  it('a time of day is the clinic\'s local time with its offset, and the zone is stated once (owner, 2027-01-01)', () => {
+    const NY = `${HEAD}  zone 'America/New_York'\n`;
+    const EIGHT_PM = { date: '2026-12-27', time: { utc: '2026-12-28T01:00:00.000Z', zone: 'America/New_York' } };
+    const timed = only(read(`${NY}  now @2026-12-27T20:00:00.000-05:00\n  record Tuple { ${KEY}, observed: @2026-12-27T20:00:00.000-05:00, recorded: @2026-07-04T09:30:00.000-04:00, storedAt: @2026-12-27T20:00:05.250-05:00 }\n`));
+    expect(timed.context!.runDate).toEqual(EIGHT_PM);
+    expect(timed.records[0]!.built).toMatchObject({
+      observed: { state: 'present', value: EIGHT_PM },
+      recorded: { state: 'present', value: { date: '2026-07-04', time: { utc: '2026-07-04T13:30:00.000Z' } } },
+      storedAt: { state: 'present', value: '2026-12-28T01:00:05.250Z' },
+    });
+    // The zone line may come after the time that needs it.
+    expect(only(read(`${HEAD}  record Tuple { ${KEY}, observed: @2026-12-27T20:00:00.000-05:00 }\n  zone 'America/New_York'\n`)).records[0]!.built!.observed).toEqual({ state: 'present', value: EIGHT_PM });
+
+    // A case may state the fallback zone of a clinic with none filled in.
+    expect(only(read(`${HEAD}  zone 'UTC'\n  now @2026-12-28T01:00:00.000+00:00\n`)).context!.runDate).toEqual({ date: '2026-12-28', time: { utc: '2026-12-28T01:00:00.000Z', zone: 'UTC' } });
+    const inNY = (fields: string) => problem(read(`${NY}  record Tuple { ${KEY}, ${fields} }\n`));
+    expect(inNY(`observed: @2026-12-27T20:00:00.000-06:00`)).toEqual({ code: 'SYNTAX_ERROR', at: '7:72', message: "@2026-12-27T20:00:00.000-06:00 does not match the time zone America/New_York: at that moment the clinic's clock shows 2026-12-27T21:00:00. Check the offset." });
+    expect(inNY(`observed: @2026-07-04T09:30:00.000-05:00`).message).toContain('does not match the time zone');
+    expect(inNY(`observed: @2026-12-28T01:00:00.000Z`).message).toContain('is written in UTC');
+    expect(inNY(`observed: @2026-12-27T20:00:00.000`).message).toContain('is not a time a case can write (no-offset)');
+    expect(inNY(`storedAt: @2026-12-27`).message).toContain("'storedAt' holds a time.");
+    expect(fieldProblem(`observed: @2026-12-27T20:00:00.000-05:00`)).toMatchObject({ code: 'SYNTAX_ERROR', at: '6:72', message: expect.stringContaining('states no time zone') });
+    expect(problem(read(`${HEAD}  zone 'New York'\n`))).toMatchObject({ code: 'SYNTAX_ERROR', at: '6:8', message: "'New York' is not a time zone. A clinic's time zone is a region name, such as 'America/New_York', or 'UTC' for a clinic with none filled in." });
+    expect(problem(read(`${HEAD}  zone 'Etc/UTC'\n`)).code).toBe('SYNTAX_ERROR');
+    expect(problem(read(`${NY}  zone 'America/Chicago'\n`)).code).toBe('REPEATED_CLAUSE');
+    expect(problem(read(`${NY}  today @2026-12-27\n  now @2026-12-27T20:00:00.000-05:00\n`))).toMatchObject({ code: 'REPEATED_CLAUSE', message: expect.stringContaining("both 'today' and 'now'") });
+    expect(problem(read(`${NY}  now @2026-12-27\n`)).message).toContain("'now' takes a time.");
     expect(record(`storedAt: malformed text 'yesterday'`).storedAt).toEqual({ state: 'malformed', kind: 'text', text: 'yesterday' });
   });
 });
@@ -363,7 +386,7 @@ describe('syntax errors', () => {
     ["subject 'p1'", "A case file starts with 'case' and the name of the case in double quotes, but found 'subject'."],
     ['case', "Expected a name in double quotes or a word after 'case', but the statement ends here."],
     [`${HEAD}  record 'x'`, "'record' is followed by a Tuple: record Tuple { … }."],
-    [`${HEAD}  subject Tuple { }`, "'subject' is not followed by a Tuple. The statements of a case are 'program', 'subject', 'episode', 'encounter', 'snapshot', 'today', 'record', 'retraction', 'coverage', 'failure', 'rejected' and 'expect'."],
+    [`${HEAD}  subject Tuple { }`, "'subject' is not followed by a Tuple. The statements of a case are 'program', 'subject', 'episode', 'encounter', 'snapshot', 'zone', 'today', 'now', 'record', 'retraction', 'coverage', 'failure', 'rejected' and 'expect'."],
     [`${HEAD}  today 'x'`, "'today' is followed by a date, such as @2026-12-27."],
   ])('%j', (text, message) => {
     const result = read(text);

@@ -87,10 +87,14 @@ describe('toRecordDate: a UTC time becomes the clinic date', () => {
   ])('refuses %j as %s, with the text unchanged', (text, refused) => {
     expect(toRecordDate(text, NEW_YORK)).toEqual({ refused, text });
   });
-  it.each(['UTC', 'EST', '-05:00', 'America/Nowhere', '', 'Etc/GMT+5'])('the zone %j throws, also when nothing was sent', (zone) => {
+  it.each(['utc', 'GMT', 'Etc/UTC', 'EST', '-05:00', 'America/Nowhere', '', 'Etc/GMT+5'])('the zone %j throws, also when nothing was sent', (zone) => {
     expect(() => toRecordDate('2026-12-27', zone)).toThrow(RangeError);
     expect(() => toRecordDate(undefined, zone)).toThrow(RangeError);
     expect(() => checkZone(zone)).toThrow(RangeError);
+  });
+  it('a clinic with no zone filled in is read in UTC: the evening of the 27th in New York is already the 28th (owner, 2027-01-01)', () => {
+    expect(toRecordDate('2026-12-27T20:00:00-05:00', 'UTC')).toEqual({ date: '2026-12-28', time: { utc: '2026-12-28T01:00:00.000Z', zone: 'UTC' } });
+    expect(() => checkZone('UTC')).not.toThrow();
   });
   it('every result is accepted by recordDate', () => {
     for (const text of ['2026-12-28T01:00:00Z', '2026-07-01T03:59:59Z', '2026-11-01T05:30:00Z', '2026-12-27T20:00:00-05:00', '2026-12-27']) {

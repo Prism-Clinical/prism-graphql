@@ -1,4 +1,5 @@
 import {
+  FALLBACK_ZONE,
   ELAPSED_LENGTH_WORDS,
   LENGTH_WORDS,
   LIMIT_LENGTH_WORDS,
@@ -141,7 +142,10 @@ describe('recordDate', () => {
     expect(isRefused(recordDate('2026-12-27', { utc: '2026-12-28T11:59:59.999Z', zone }))).toBe(false);
     expect(isRefused(recordDate('2026-12-27', { utc: '2026-12-28T12:00:00.000Z', zone }))).toBe(true);
   });
-  it.each(['', 'EST', 'UTC', 'Etc/GMT+5'])('refuses the zone %j', (bad) => {
+  it('takes UTC, the zone of a clinic with none filled in (owner, 2027-01-01)', () => {
+    expect(recordDate('2026-12-28', { utc, zone: FALLBACK_ZONE })).toEqual({ date: '2026-12-28', time: { utc, zone: 'UTC' } });
+  });
+  it.each(['', 'EST', 'utc', 'GMT', 'Etc/UTC', 'Etc/GMT+5'])('refuses the zone %j', (bad) => {
     expect(recordDate('2026-12-27', { utc, zone: bad })).toEqual({ refused: 'bad-zone', text: bad });
   });
   it('makes a date with no time', () => {
