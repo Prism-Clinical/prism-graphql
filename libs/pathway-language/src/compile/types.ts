@@ -51,6 +51,14 @@ export type EncounterRule = 'same' | 'any';
 export const DISAGREEMENT_KINDS = ['established-refuted', 'established-indeterminate', 'refuted-indeterminate'] as const;
 export type DisagreementKind = (typeof DISAGREEMENT_KINDS)[number];
 
+/**
+ * The causes a provider's answer may settle (SPEC R-FIX-1), in the order they are kept. `conflicting` is one word
+ * for all three kinds of disagreement: there is no word for a single kind. `indeterminate` covers only evidence
+ * whose records all do neither.
+ */
+export const SETTLED_CAUSES = ['missing', 'conflicting', 'invalid', 'inadmissible', 'indeterminate'] as const;
+export type SettledCause = (typeof SETTLED_CAUSES)[number];
+
 /** Settings shared by the complete and the incomplete explicit-assertion-v0 contract. */
 export interface ExplicitAssertionSettings {
   /**
@@ -59,6 +67,12 @@ export interface ExplicitAssertionSettings {
    * care plan states another handling at the item (`use`, cards P6.7b and P6.7c).
    */
   readonly policyVersion: '0' | '1';
+  /**
+   * The causes the item's question may settle, in the order of `SETTLED_CAUSES` (card P6.4). Null when the item
+   * has no question, and always under version '0'. Part of the contract identity, so an answer given under one
+   * list cannot be used under another.
+   */
+  readonly settles: readonly SettledCause[] | null;
   readonly recordType: string;
   readonly sources: readonly string[];
   readonly valueSet: string;
