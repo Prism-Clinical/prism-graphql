@@ -5,6 +5,8 @@
  * PPL-08a for the preview program. The readable output is checked against the engine's own result,
  * computed here with a separately written scenario mapping.
  */
+import * as fromRecords from '../execute/from-records';
+import { RawExecutionConfigurationError } from '../index';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -320,6 +322,19 @@ describe('try:ppl reads text (card P3.17)', () => {
     expect([r.code, r.stderr]).toEqual([EXIT.evaluated, '']);
     expect(r.stdout).toContain('  f.demo  Unknown(Invalid, InsufficientEvidence)');
     expect(r.stdout).toContain('Invalid from coverage: CellMalformedStatement');
+  });
+  it('exit 3 is kept as a safety exit: an engine refusal of a case is a configuration error, not Unknown evidence', () => {
+    // No case that the reader accepts is known to be refused by the engine, so the refusal is put in its place here.
+    const engine = jest.spyOn(fromRecords, 'executeFromRecords').mockImplementation(() => {
+      throw new RawExecutionConfigurationError('a stubbed refusal');
+    });
+    try {
+      const r = tryPpl('--program', TEXT, '--scenario', textCase('refuted'));
+      expect([r.code, r.stdout]).toEqual([EXIT.configuration, '']);
+      expect(r.stderr).toBe('configuration error (the engine rejected this input; no evaluation happened): a stubbed refusal\n');
+    } finally {
+      engine.mockRestore();
+    }
   });
 
   it('a result that differs from an expect line is shown with its place; the exit code stays 0', () => {
