@@ -1,6 +1,7 @@
 import { detach, register } from '../compile/registry';
 import type { CompiledDeclaration, CompiledPackage, CompiledProgram, DependencyEdge, ExplicitAssertionContract, Expr, PreviewPackage } from '../compile/types';
 import { compareCodePoints } from '../s1/resolve';
+import { checkCitations } from './citations';
 import type { PplDiagnostic } from './diagnostic';
 import { lowerDeclarations } from './lower-declarations';
 import { resolveNames, type NameTable } from './names';
@@ -96,9 +97,17 @@ function loops(refs: ReadonlyMap<string, ReadonlyMap<string, readonly string[]>>
   return out;
 }
 
+/**
+ * `documents`: the cited documents as text, each under the name a citation's `file` gives. The name is a key, never
+ * a path; this library opens no file. Without `documents` no citation is checked (R-FIX-7).
+ */
+export interface TextCompileOptions {
+  readonly documents?: ReadonlyMap<string, string>;
+}
+
 type Analysis = { readonly program: CompiledProgram | null; readonly diagnostics: readonly PplDiagnostic[]; readonly undecided: readonly PplDiagnostic[] };
 
-function analyze(sourceText: string, fileName: string): Analysis {
+function analyze(sourceText: string, fileName: string, options: TextCompileOptions = {}): Analysis {
   const parsed = parseProgram(sourceText, fileName);
   if (parsed.tree === null || parsed.diagnostics.some((d) => d.severity === 'error')) return { program: null, diagnostics: inOrder(parsed.diagnostics), undecided: [] };
   const tree = parsed.tree;
@@ -106,7 +115,9 @@ function analyze(sourceText: string, fileName: string): Analysis {
   const lowered = lowerDeclarations(tree, names);
   const items = undecidedItems(tree, names);
   const refs = references(lowered.declarations, lowered.applicabilityId);
-  const diagnostics = inOrder([...parsed.diagnostics, ...nameErrors, ...lowered.diagnostics, ...loops(refs, names)]);
+  // Citations are checked only when the caller supplies documents, so that no result of today changes (P6.15; P6.8 connects it).
+  const citations = options.documents === undefined ? [] : checkCitations(tree, options.documents);
+  const diagnostics = inOrder([...parsed.diagnostics, ...nameErrors, ...lowered.diagnostics, ...loops(refs, names), ...citations]);
   if (diagnostics.some((d) => d.severity === 'error') || lowered.applicabilityId === null) return { program: null, diagnostics, undecided: [] };
 
   // With no error, every statement that makes a declaration has made one, and every reference has its target.
@@ -151,8 +162,8 @@ function analyze(sourceText: string, fileName: string): Analysis {
 }
 
 /** Normal compilation: a complete program only. Each undecided item is an error here (R-UND-2). Warnings do not stop it. */
-export function compileText(sourceText: string, fileName: string): TextCompileResult {
-  const { program, diagnostics, undecided } = analyze(sourceText, fileName);
+export function compileText(sourceText: string, fileName: string, options?: TextCompileOptions): TextCompileResult {
+  const { program, diagnostics, undecided } = analyze(sourceText, fileName, options);
   if (program === null) return detach({ outcome: 'CompileFailure', diagnostics });
   if (undecided.length > 0) return detach({ outcome: 'CompileFailure', diagnostics: inOrder([...diagnostics, ...undecided]) });
   // No undecided item means every evidence rule is complete. Checked before the type says so.
@@ -164,8 +175,8 @@ export function compileText(sourceText: string, fileName: string): TextCompileRe
 }
 
 /** Preview compilation: undecided items are accepted and marked. A preview is never publishable and never asks about a patient. */
-export function compileTextPreview(sourceText: string, fileName: string): TextPreviewResult {
-  const { program, diagnostics } = analyze(sourceText, fileName);
+export function compileTextPreview(sourceText: string, fileName: string, options?: TextCompileOptions): TextPreviewResult {
+  const { program, diagnostics } = analyze(sourceText, fileName, options);
   if (program === null) return detach({ outcome: 'CompileFailure', diagnostics });
   return register(
     detach({ outcome: 'PreviewPackage', diagnostics, package: { ...program, kind: 'PreviewPackage', experimental: 'nonclinical-ppl-compile-v0', ...previewParts(program) } }) as TextPreviewResult & { package?: object },
