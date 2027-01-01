@@ -56,7 +56,8 @@ import { scanSource } from '../text/source';
 import type { Position, Span } from '../text/span';
 import { decodeText, endOf, spanBetween, startOf } from '../text/text';
 import type { TextNode } from '../text/tree';
-import { DECISIONS, DISPOSITIONS, EXPECT_KINDS, type CaseExpectNode, type CaseFieldNode, type CaseFileNode, type CaseNode, type CaseStatementNode, type CaseValueNode } from './tree';
+import { DATA_WORDS, caseData, type DataWord } from './assessment';
+import { DECISIONS, DISPOSITIONS, EXPECT_KINDS, type CaseDataNode, type CaseExpectNode, type CaseFieldNode, type CaseFileNode, type CaseNode, type CaseStatementNode, type CaseValueNode } from './tree';
 
 const literal = (word: string): number => PplParser.literalNames.indexOf(`'${word}'`);
 const CASE = literal('case');
@@ -64,8 +65,8 @@ const OPEN = literal('{');
 const CLOSE = literal('}');
 const CONTEXT_WORDS = [literal('episode'), literal('encounter')];
 /** The words that begin a statement of a case. */
-const STATEMENT_WORDS = ['program', 'subject', 'snapshot', 'zone', 'today', 'now', 'started', 'record', 'retraction', 'retractions', 'coverage', 'failure', 'failures', 'rejected', 'expect'];
-const STATEMENTS = "The statements of a case are 'program', 'subject', 'episode', 'encounter', 'snapshot', 'zone', 'today', 'now', 'record', 'retraction', 'coverage', 'failure', 'rejected' and 'expect'.";
+const STATEMENT_WORDS = ['program', 'subject', 'snapshot', 'zone', 'today', 'now', 'started', 'record', 'retraction', 'retractions', 'coverage', 'failure', 'failures', 'rejected', 'expect', ...DATA_WORDS];
+const STATEMENTS = "The statements of a case are 'program', 'subject', 'episode', 'encounter', 'snapshot', 'zone', 'today', 'now', 'record', 'retraction', 'coverage', 'failure', 'rejected' and 'expect'. A case of the assessment loop also states 'request', 'answer', 'actor' and 'registry'.";
 const KINDS = ['null', 'number', 'boolean', 'text', 'structure'];
 const TIME_FORM = "A case writes a time as the clinic's local time with its offset, such as @2026-12-27T20:00:00.000-05:00, and states the clinic's time zone once: zone 'America/New_York'.";
 const before = (a: Position, b: Position): boolean => a.line < b.line || (a.line === b.line && a.column < b.column);
@@ -570,6 +571,10 @@ export function parseCases(sourceText: string, fileName: string): { readonly tre
     const context: { subject?: string; episode?: object; encounter?: object; runDate?: unknown; episodeStarted?: unknown } = {};
     let contextSound = true;
     const stated: { [W in TupleWord]: CaseStatementNode<any>[] } = { record: [], retraction: [], coverage: [], failure: [], rejected: [] };
+    const data: { [W in DataWord]: CaseDataNode[] } = { request: [], answer: [], actor: [], registry: [] };
+    let zone: TextNode | null = null;
+    let runDate: CaseNode['runDate'] = null;
+    let started: string | null = null;
     const none = new Map<string, Span>();
     let previous = '';
     let caseBroken = false;
@@ -624,6 +629,7 @@ export function parseCases(sourceText: string, fileName: string): { readonly tre
         if (word === 'zone') {
           if (!once('zone', span)) continue;
           const text = reader.text(parsed.STRING().symbol);
+          zone = text;
           if (text !== null && reader.zone !== text.value) report('SYNTAX_ERROR', reader.tokenSpan(parsed.STRING().symbol), `${quote(text.value)} is not a time zone. A clinic's time zone is a region name, such as 'America/New_York', or 'UTC' for a clinic with none filled in.`);
         } else if (word !== 'subject' && word !== 'snapshot') {
           misplaced(Object.hasOwn(TUPLE_STATEMENTS, word) ? `a Tuple: ${word} Tuple { … }` : word === 'program' ? "the library and its version: program Name version '1.0.0'" : 'a date, such as @2026-12-27');
@@ -647,7 +653,10 @@ export function parseCases(sourceText: string, fileName: string): { readonly tre
           const timed = parsed.DATETIME() === null ? null : reader.localTime(text, at);
           if (parsed.DATETIME() === null) report('SYNTAX_ERROR', at, `'now' takes a time. ${TIME_FORM} For a date alone, write 'today'.`);
           if (timed === null) contextSound = false;
-          else context.runDate = timed;
+          else {
+            context.runDate = timed;
+            runDate = { word: 'now', text };
+          }
         } else if (word !== 'today' && word !== 'started') {
           misplaced(Object.hasOwn(TUPLE_STATEMENTS, word) ? `a Tuple: ${word} Tuple { … }` : 'text in single quotes');
         } else if (word === 'started' && !(after === 'episode' && 'known' in (context.episode ?? {}))) {
@@ -661,8 +670,13 @@ export function parseCases(sourceText: string, fileName: string): { readonly tre
             const partial = !isRefused(readPartialDate(text));
             report('SYNTAX_ERROR', at, partial ? `'${word}' takes a full date, with its month and day, and @${text} is not one.` : `@${text} is not a date (${date.refused}).`);
             contextSound = false;
-          } else if (word === 'today') context.runDate = recordDate(date, null);
-          else context.episodeStarted = date;
+          } else if (word === 'today') {
+            context.runDate = recordDate(date, null);
+            runDate = { word: 'today', text };
+          } else {
+            context.episodeStarted = date;
+            started = text;
+          }
         }
       } else if (parsed instanceof CaseContextContext) {
         if (!once(word, span)) continue;
@@ -687,6 +701,12 @@ export function parseCases(sourceText: string, fileName: string): { readonly tre
         } else context[word as 'episode' | 'encounter'] = { unknown: causes.map((cause) => cause.getText()) };
       } else if (parsed instanceof CaseRecordContext) {
         if (Object.hasOwn(TUPLE_STATEMENTS, word)) stated[word as TupleWord].push(TUPLE_STATEMENTS[word as TupleWord](reader, parsed.caseTuple()));
+        else if ((DATA_WORDS as readonly string[]).includes(word)) {
+          // One actor answers in a case; requests, answers and registry entries may be many.
+          if (word === 'actor' && !once('actor', span)) continue;
+          const fields = reader.tuple(parsed.caseTuple());
+          data[word as DataWord].push({ span: reader.span(parsed.caseTuple()), fields, built: caseData(fields, report) });
+        }
         else report('SYNTAX_ERROR', head, word === 'retractions' || word === 'failures' ? `'${word}' is followed by 'none'. One ${NONE_WORDS[word]} is written '${NONE_WORDS[word]} Tuple { … }'.` : `'${word}' is not followed by a Tuple. ${STATEMENTS}`);
       } else if (parsed instanceof CaseNoneContext) {
         if (!Object.hasOwn(NONE_WORDS, word)) report('SYNTAX_ERROR', head, `'${word} none' is not a statement. A case may write 'failures none', 'retractions none' and 'rejected none'.`);
@@ -719,7 +739,7 @@ export function parseCases(sourceText: string, fileName: string): { readonly tre
         report('SYNTAX_ERROR', name.span, thrown.message);
       }
     }
-    cases.push({ span: caseSpan, name, program, snapshot, context: built, records: stated.record, retractions: stated.retraction, coverage: stated.coverage, failures: stated.failure, rejected: stated.rejected, expects });
+    cases.push({ span: caseSpan, name, program, snapshot, zone, runDate, started, requests: data.request, answers: data.answer, actor: data.actor[0] ?? null, registry: data.registry, context: built, records: stated.record, retractions: stated.retraction, coverage: stated.coverage, failures: stated.failure, rejected: stated.rejected, expects });
   }
   rule = null;
   return done(broken ? null : { cases });

@@ -4,6 +4,7 @@
  * engine would not accept. Its `expect` lines are kept apart: only the comparison of `run.ts` reads them.
  */
 import type { AcquisitionFailure, CoverageStatement, EvaluationContext, EvidenceRecord, Field, Quantity, RejectedItem, Retraction } from '../record/types';
+import type { JsonValue } from '../s1/types';
 import type { Span } from '../text/span';
 import type { TextNode } from '../text/tree';
 
@@ -17,6 +18,12 @@ export interface CaseNode {
   /** The library and version of the program the case runs against. Card P3.5 checks them (R-CASE-8). */
   readonly program: { readonly span: Span; readonly library: string; readonly version: string } | null;
   readonly snapshot: TextNode | null;
+  /** The clinic's time zone, when the case states one. */
+  readonly zone: TextNode | null;
+  /** The run date as the case wrote it, without the `@`: `today` with a date, or `now` with a time. The built value is in `context`. */
+  readonly runDate: { readonly word: 'today' | 'now'; readonly text: string } | null;
+  /** When the known episode began, as written, without the `@`. */
+  readonly started: string | null;
   /** Null when the subject, episode or encounter is missing or wrong; the diagnostics say which. */
   readonly context: EvaluationContext | null;
   readonly records: readonly CaseRecordNode[];
@@ -25,6 +32,12 @@ export interface CaseNode {
   readonly coverage: readonly CaseStatementNode<CoverageStatement>[];
   readonly failures: readonly CaseStatementNode<AcquisitionFailure>[];
   readonly rejected: readonly CaseStatementNode<RejectedItem>[];
+  /** The statements of the assessment loop (card P3.16): plain data, checked by the assessment functions and not here. */
+  readonly requests: readonly CaseDataNode[];
+  readonly answers: readonly CaseDataNode[];
+  readonly actor: CaseDataNode | null;
+  /** One entry for each registered snapshot, in the order written. */
+  readonly registry: readonly CaseDataNode[];
   /** The expected results. The engine never receives them: `run.ts` reads them after the run (owner, 2027-01-01). */
   readonly expects: readonly CaseExpectNode[];
 }
@@ -55,6 +68,9 @@ export interface CaseStatementNode<T> {
   readonly built: T | null;
 }
 export type CaseRecordNode = CaseStatementNode<EvidenceRecord>;
+/** An assessment statement: `built` is the plain data its Tuple states. */
+export type CaseData = { readonly [name: string]: JsonValue };
+export type CaseDataNode = CaseStatementNode<CaseData>;
 
 export interface CaseFieldNode {
   readonly span: Span;
