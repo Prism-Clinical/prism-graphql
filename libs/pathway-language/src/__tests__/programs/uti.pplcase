@@ -1,0 +1,993 @@
+// NONCLINICAL. P01: 10 wk, G6PD not deficient, alternatives available, no culture
+case "P01"
+  program "gap.uti-161-210" version '0'
+  subject 'P1' episode 'E1' encounter 'N1'
+  snapshot 'snap-1'
+  record Tuple { source: 's1', localId: 'pregnant-1', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'pregnant' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'pregnant' } }
+  record Tuple { source: 's1', localId: 'infection-2', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'infection' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'infection' } }
+  record Tuple { source: 's1', localId: 't1-3', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 't1' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 't1' } }
+  record Tuple { source: 's1', localId: 't2-4', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 't2' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 't2' } }
+  record Tuple { source: 's1', localId: 't3early-5', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 't3early' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 't3early' } }
+  record Tuple { source: 's1', localId: 'term-6', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'term' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'term' } }
+  record Tuple { source: 's1', localId: 'g6pd-7', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'g6pd' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'g6pd' } }
+  record Tuple { source: 's1', localId: 'noalt-8', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'noalt' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'noalt' } }
+  retractions none
+  coverage Tuple { id: 'c', appliesTo: 'snap-1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: { 's1', 's2' }, status: 'Complete', attestedBy: 'x' }
+  failures none
+  rejected none
+  expect marker "q.H-NITRO-T2"
+  expect marker "q.H-NITRO-T3"
+  expect marker "q.H-TMP-T2"
+  expect marker "q.H-TMP-T3"
+  expect evidence "q.fosfo" Unknown because Missing
+  expect evidence "q.g6pd" False supported by 's1/g6pd-7@1'
+  expect evidence "q.infection" True supported by 's1/infection-2@1'
+  expect evidence "q.noalt" False supported by 's1/noalt-8@1'
+  expect evidence "q.not-g6pd" True supported by 's1/g6pd-7@1'
+  expect evidence "q.not-noalt" True supported by 's1/noalt-8@1'
+  expect evidence "q.pregnant" True supported by 's1/pregnant-1@1'
+  expect evidence "q.t1" True supported by 's1/t1-3@1'
+  expect evidence "q.t2" False supported by 's1/t2-4@1'
+  expect evidence "q.t3early" False supported by 's1/t3early-5@1'
+  expect evidence "q.term" False supported by 's1/term-6@1'
+  expect marker "p.H-NITRO-T2"
+  expect marker "p.H-NITRO-T3"
+  expect marker "p.H-TMP-T2"
+  expect marker "p.H-TMP-T3"
+  expect define "p.fosfo" Unknown because Missing
+  expect define "p.g6pd" False supported by 's1/g6pd-7@1'
+  expect define "p.infection" True supported by 's1/infection-2@1'
+  expect define "p.noalt" False supported by 's1/noalt-8@1'
+  expect define "p.not-g6pd" True supported by 's1/g6pd-7@1'
+  expect define "p.not-noalt" True supported by 's1/noalt-8@1'
+  expect define "p.pregnant" True supported by 's1/pregnant-1@1'
+  expect define "p.t1" True supported by 's1/t1-3@1'
+  expect define "p.t2" False supported by 's1/t2-4@1'
+  expect define "p.t3early" False supported by 's1/t3early-5@1'
+  expect define "p.term" False supported by 's1/term-6@1'
+  expect define "applicability" True supported by 's1/infection-2@1', 's1/pregnant-1@1'
+  expect finding "f.amox" True supported by 's1/infection-2@1', 's1/pregnant-1@1'
+  expect finding "f.avoid-nitro-g6pd" False supported by 's1/g6pd-7@1'
+  expect finding "f.avoid-nitro-term" False supported by 's1/term-6@1'
+  expect finding "f.avoid-tmp-term" False supported by 's1/term-6@1'
+  expect finding "f.ceph" True supported by 's1/infection-2@1', 's1/pregnant-1@1'
+  expect finding "f.fosfo" Unknown because Missing
+  expect finding "f.nitro-t1" False supported by 's1/noalt-8@1'
+  expect finding "f.nitro-t2" False supported by 's1/noalt-8@1', 's1/t2-4@1'
+  expect marker "f.nitro-t2-alt"
+  expect marker "f.nitro-t3"
+  expect finding "f.tmp-t1" False supported by 's1/noalt-8@1'
+  expect marker "f.tmp-t2"
+  expect marker "f.tmp-t3"
+
+// NONCLINICAL. P02: 10 wk, G6PD not deficient, no suitable alternative
+case "P02"
+  program "gap.uti-161-210" version '0'
+  subject 'P1' episode 'E1' encounter 'N1'
+  snapshot 'snap-1'
+  record Tuple { source: 's1', localId: 'pregnant-1', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'pregnant' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'pregnant' } }
+  record Tuple { source: 's1', localId: 'infection-2', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'infection' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'infection' } }
+  record Tuple { source: 's1', localId: 't1-3', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 't1' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 't1' } }
+  record Tuple { source: 's1', localId: 't2-4', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 't2' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 't2' } }
+  record Tuple { source: 's1', localId: 't3early-5', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 't3early' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 't3early' } }
+  record Tuple { source: 's1', localId: 'term-6', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'term' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'term' } }
+  record Tuple { source: 's1', localId: 'g6pd-7', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'g6pd' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'g6pd' } }
+  record Tuple { source: 's1', localId: 'noalt-8', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'noalt' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'noalt' } }
+  retractions none
+  coverage Tuple { id: 'c', appliesTo: 'snap-1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: { 's1', 's2' }, status: 'Complete', attestedBy: 'x' }
+  failures none
+  rejected none
+  expect marker "q.H-NITRO-T2"
+  expect marker "q.H-NITRO-T3"
+  expect marker "q.H-TMP-T2"
+  expect marker "q.H-TMP-T3"
+  expect evidence "q.fosfo" Unknown because Missing
+  expect evidence "q.g6pd" False supported by 's1/g6pd-7@1'
+  expect evidence "q.infection" True supported by 's1/infection-2@1'
+  expect evidence "q.noalt" True supported by 's1/noalt-8@1'
+  expect evidence "q.not-g6pd" True supported by 's1/g6pd-7@1'
+  expect evidence "q.not-noalt" False supported by 's1/noalt-8@1'
+  expect evidence "q.pregnant" True supported by 's1/pregnant-1@1'
+  expect evidence "q.t1" True supported by 's1/t1-3@1'
+  expect evidence "q.t2" False supported by 's1/t2-4@1'
+  expect evidence "q.t3early" False supported by 's1/t3early-5@1'
+  expect evidence "q.term" False supported by 's1/term-6@1'
+  expect marker "p.H-NITRO-T2"
+  expect marker "p.H-NITRO-T3"
+  expect marker "p.H-TMP-T2"
+  expect marker "p.H-TMP-T3"
+  expect define "p.fosfo" Unknown because Missing
+  expect define "p.g6pd" False supported by 's1/g6pd-7@1'
+  expect define "p.infection" True supported by 's1/infection-2@1'
+  expect define "p.noalt" True supported by 's1/noalt-8@1'
+  expect define "p.not-g6pd" True supported by 's1/g6pd-7@1'
+  expect define "p.not-noalt" False supported by 's1/noalt-8@1'
+  expect define "p.pregnant" True supported by 's1/pregnant-1@1'
+  expect define "p.t1" True supported by 's1/t1-3@1'
+  expect define "p.t2" False supported by 's1/t2-4@1'
+  expect define "p.t3early" False supported by 's1/t3early-5@1'
+  expect define "p.term" False supported by 's1/term-6@1'
+  expect define "applicability" True supported by 's1/infection-2@1', 's1/pregnant-1@1'
+  expect finding "f.amox" True supported by 's1/infection-2@1', 's1/pregnant-1@1'
+  expect finding "f.avoid-nitro-g6pd" False supported by 's1/g6pd-7@1'
+  expect finding "f.avoid-nitro-term" False supported by 's1/term-6@1'
+  expect finding "f.avoid-tmp-term" False supported by 's1/term-6@1'
+  expect finding "f.ceph" True supported by 's1/infection-2@1', 's1/pregnant-1@1'
+  expect finding "f.fosfo" Unknown because Missing
+  expect finding "f.nitro-t1" True supported by 's1/g6pd-7@1', 's1/infection-2@1', 's1/noalt-8@1', 's1/pregnant-1@1', 's1/t1-3@1'
+  expect finding "f.nitro-t2" False supported by 's1/t2-4@1'
+  expect marker "f.nitro-t2-alt"
+  expect marker "f.nitro-t3"
+  expect finding "f.tmp-t1" True supported by 's1/infection-2@1', 's1/noalt-8@1', 's1/pregnant-1@1', 's1/t1-3@1'
+  expect marker "f.tmp-t2"
+  expect marker "f.tmp-t3"
+
+// NONCLINICAL. P03: 20 wk, G6PD not deficient, alternatives available
+case "P03"
+  program "gap.uti-161-210" version '0'
+  subject 'P1' episode 'E1' encounter 'N1'
+  snapshot 'snap-1'
+  record Tuple { source: 's1', localId: 'pregnant-1', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'pregnant' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'pregnant' } }
+  record Tuple { source: 's1', localId: 'infection-2', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'infection' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'infection' } }
+  record Tuple { source: 's1', localId: 't1-3', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 't1' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 't1' } }
+  record Tuple { source: 's1', localId: 't2-4', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 't2' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 't2' } }
+  record Tuple { source: 's1', localId: 't3early-5', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 't3early' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 't3early' } }
+  record Tuple { source: 's1', localId: 'term-6', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'term' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'term' } }
+  record Tuple { source: 's1', localId: 'g6pd-7', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'g6pd' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'g6pd' } }
+  record Tuple { source: 's1', localId: 'noalt-8', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'noalt' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'noalt' } }
+  retractions none
+  coverage Tuple { id: 'c', appliesTo: 'snap-1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: { 's1', 's2' }, status: 'Complete', attestedBy: 'x' }
+  failures none
+  rejected none
+  expect marker "q.H-NITRO-T2"
+  expect marker "q.H-NITRO-T3"
+  expect marker "q.H-TMP-T2"
+  expect marker "q.H-TMP-T3"
+  expect evidence "q.fosfo" Unknown because Missing
+  expect evidence "q.g6pd" False supported by 's1/g6pd-7@1'
+  expect evidence "q.infection" True supported by 's1/infection-2@1'
+  expect evidence "q.noalt" False supported by 's1/noalt-8@1'
+  expect evidence "q.not-g6pd" True supported by 's1/g6pd-7@1'
+  expect evidence "q.not-noalt" True supported by 's1/noalt-8@1'
+  expect evidence "q.pregnant" True supported by 's1/pregnant-1@1'
+  expect evidence "q.t1" False supported by 's1/t1-3@1'
+  expect evidence "q.t2" True supported by 's1/t2-4@1'
+  expect evidence "q.t3early" False supported by 's1/t3early-5@1'
+  expect evidence "q.term" False supported by 's1/term-6@1'
+  expect marker "p.H-NITRO-T2"
+  expect marker "p.H-NITRO-T3"
+  expect marker "p.H-TMP-T2"
+  expect marker "p.H-TMP-T3"
+  expect define "p.fosfo" Unknown because Missing
+  expect define "p.g6pd" False supported by 's1/g6pd-7@1'
+  expect define "p.infection" True supported by 's1/infection-2@1'
+  expect define "p.noalt" False supported by 's1/noalt-8@1'
+  expect define "p.not-g6pd" True supported by 's1/g6pd-7@1'
+  expect define "p.not-noalt" True supported by 's1/noalt-8@1'
+  expect define "p.pregnant" True supported by 's1/pregnant-1@1'
+  expect define "p.t1" False supported by 's1/t1-3@1'
+  expect define "p.t2" True supported by 's1/t2-4@1'
+  expect define "p.t3early" False supported by 's1/t3early-5@1'
+  expect define "p.term" False supported by 's1/term-6@1'
+  expect define "applicability" True supported by 's1/infection-2@1', 's1/pregnant-1@1'
+  expect finding "f.amox" True supported by 's1/infection-2@1', 's1/pregnant-1@1'
+  expect finding "f.avoid-nitro-g6pd" False supported by 's1/g6pd-7@1'
+  expect finding "f.avoid-nitro-term" False supported by 's1/term-6@1'
+  expect finding "f.avoid-tmp-term" False supported by 's1/term-6@1'
+  expect finding "f.ceph" True supported by 's1/infection-2@1', 's1/pregnant-1@1'
+  expect finding "f.fosfo" Unknown because Missing
+  expect finding "f.nitro-t1" False supported by 's1/noalt-8@1', 's1/t1-3@1'
+  expect finding "f.nitro-t2" False supported by 's1/noalt-8@1'
+  expect marker "f.nitro-t2-alt"
+  expect marker "f.nitro-t3"
+  expect finding "f.tmp-t1" False supported by 's1/noalt-8@1', 's1/t1-3@1'
+  expect marker "f.tmp-t2"
+  expect marker "f.tmp-t3"
+
+// NONCLINICAL. P04: 20 wk, G6PD not deficient, no suitable alternative
+case "P04"
+  program "gap.uti-161-210" version '0'
+  subject 'P1' episode 'E1' encounter 'N1'
+  snapshot 'snap-1'
+  record Tuple { source: 's1', localId: 'pregnant-1', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'pregnant' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'pregnant' } }
+  record Tuple { source: 's1', localId: 'infection-2', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'infection' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'infection' } }
+  record Tuple { source: 's1', localId: 't1-3', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 't1' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 't1' } }
+  record Tuple { source: 's1', localId: 't2-4', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 't2' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 't2' } }
+  record Tuple { source: 's1', localId: 't3early-5', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 't3early' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 't3early' } }
+  record Tuple { source: 's1', localId: 'term-6', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'term' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'term' } }
+  record Tuple { source: 's1', localId: 'g6pd-7', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'g6pd' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'g6pd' } }
+  record Tuple { source: 's1', localId: 'noalt-8', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'noalt' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'noalt' } }
+  retractions none
+  coverage Tuple { id: 'c', appliesTo: 'snap-1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: { 's1', 's2' }, status: 'Complete', attestedBy: 'x' }
+  failures none
+  rejected none
+  expect marker "q.H-NITRO-T2"
+  expect marker "q.H-NITRO-T3"
+  expect marker "q.H-TMP-T2"
+  expect marker "q.H-TMP-T3"
+  expect evidence "q.fosfo" Unknown because Missing
+  expect evidence "q.g6pd" False supported by 's1/g6pd-7@1'
+  expect evidence "q.infection" True supported by 's1/infection-2@1'
+  expect evidence "q.noalt" True supported by 's1/noalt-8@1'
+  expect evidence "q.not-g6pd" True supported by 's1/g6pd-7@1'
+  expect evidence "q.not-noalt" False supported by 's1/noalt-8@1'
+  expect evidence "q.pregnant" True supported by 's1/pregnant-1@1'
+  expect evidence "q.t1" False supported by 's1/t1-3@1'
+  expect evidence "q.t2" True supported by 's1/t2-4@1'
+  expect evidence "q.t3early" False supported by 's1/t3early-5@1'
+  expect evidence "q.term" False supported by 's1/term-6@1'
+  expect marker "p.H-NITRO-T2"
+  expect marker "p.H-NITRO-T3"
+  expect marker "p.H-TMP-T2"
+  expect marker "p.H-TMP-T3"
+  expect define "p.fosfo" Unknown because Missing
+  expect define "p.g6pd" False supported by 's1/g6pd-7@1'
+  expect define "p.infection" True supported by 's1/infection-2@1'
+  expect define "p.noalt" True supported by 's1/noalt-8@1'
+  expect define "p.not-g6pd" True supported by 's1/g6pd-7@1'
+  expect define "p.not-noalt" False supported by 's1/noalt-8@1'
+  expect define "p.pregnant" True supported by 's1/pregnant-1@1'
+  expect define "p.t1" False supported by 's1/t1-3@1'
+  expect define "p.t2" True supported by 's1/t2-4@1'
+  expect define "p.t3early" False supported by 's1/t3early-5@1'
+  expect define "p.term" False supported by 's1/term-6@1'
+  expect define "applicability" True supported by 's1/infection-2@1', 's1/pregnant-1@1'
+  expect finding "f.amox" True supported by 's1/infection-2@1', 's1/pregnant-1@1'
+  expect finding "f.avoid-nitro-g6pd" False supported by 's1/g6pd-7@1'
+  expect finding "f.avoid-nitro-term" False supported by 's1/term-6@1'
+  expect finding "f.avoid-tmp-term" False supported by 's1/term-6@1'
+  expect finding "f.ceph" True supported by 's1/infection-2@1', 's1/pregnant-1@1'
+  expect finding "f.fosfo" Unknown because Missing
+  expect finding "f.nitro-t1" False supported by 's1/t1-3@1'
+  expect finding "f.nitro-t2" True supported by 's1/g6pd-7@1', 's1/infection-2@1', 's1/noalt-8@1', 's1/pregnant-1@1', 's1/t2-4@1'
+  expect marker "f.nitro-t2-alt"
+  expect marker "f.nitro-t3"
+  expect finding "f.tmp-t1" False supported by 's1/t1-3@1'
+  expect marker "f.tmp-t2"
+  expect marker "f.tmp-t3"
+
+// NONCLINICAL. P05: 32 wk, G6PD not deficient, alternatives available
+case "P05"
+  program "gap.uti-161-210" version '0'
+  subject 'P1' episode 'E1' encounter 'N1'
+  snapshot 'snap-1'
+  record Tuple { source: 's1', localId: 'pregnant-1', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'pregnant' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'pregnant' } }
+  record Tuple { source: 's1', localId: 'infection-2', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'infection' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'infection' } }
+  record Tuple { source: 's1', localId: 't1-3', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 't1' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 't1' } }
+  record Tuple { source: 's1', localId: 't2-4', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 't2' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 't2' } }
+  record Tuple { source: 's1', localId: 't3early-5', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 't3early' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 't3early' } }
+  record Tuple { source: 's1', localId: 'term-6', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'term' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'term' } }
+  record Tuple { source: 's1', localId: 'g6pd-7', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'g6pd' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'g6pd' } }
+  record Tuple { source: 's1', localId: 'noalt-8', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'noalt' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'noalt' } }
+  retractions none
+  coverage Tuple { id: 'c', appliesTo: 'snap-1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: { 's1', 's2' }, status: 'Complete', attestedBy: 'x' }
+  failures none
+  rejected none
+  expect marker "q.H-NITRO-T2"
+  expect marker "q.H-NITRO-T3"
+  expect marker "q.H-TMP-T2"
+  expect marker "q.H-TMP-T3"
+  expect evidence "q.fosfo" Unknown because Missing
+  expect evidence "q.g6pd" False supported by 's1/g6pd-7@1'
+  expect evidence "q.infection" True supported by 's1/infection-2@1'
+  expect evidence "q.noalt" False supported by 's1/noalt-8@1'
+  expect evidence "q.not-g6pd" True supported by 's1/g6pd-7@1'
+  expect evidence "q.not-noalt" True supported by 's1/noalt-8@1'
+  expect evidence "q.pregnant" True supported by 's1/pregnant-1@1'
+  expect evidence "q.t1" False supported by 's1/t1-3@1'
+  expect evidence "q.t2" False supported by 's1/t2-4@1'
+  expect evidence "q.t3early" True supported by 's1/t3early-5@1'
+  expect evidence "q.term" False supported by 's1/term-6@1'
+  expect marker "p.H-NITRO-T2"
+  expect marker "p.H-NITRO-T3"
+  expect marker "p.H-TMP-T2"
+  expect marker "p.H-TMP-T3"
+  expect define "p.fosfo" Unknown because Missing
+  expect define "p.g6pd" False supported by 's1/g6pd-7@1'
+  expect define "p.infection" True supported by 's1/infection-2@1'
+  expect define "p.noalt" False supported by 's1/noalt-8@1'
+  expect define "p.not-g6pd" True supported by 's1/g6pd-7@1'
+  expect define "p.not-noalt" True supported by 's1/noalt-8@1'
+  expect define "p.pregnant" True supported by 's1/pregnant-1@1'
+  expect define "p.t1" False supported by 's1/t1-3@1'
+  expect define "p.t2" False supported by 's1/t2-4@1'
+  expect define "p.t3early" True supported by 's1/t3early-5@1'
+  expect define "p.term" False supported by 's1/term-6@1'
+  expect define "applicability" True supported by 's1/infection-2@1', 's1/pregnant-1@1'
+  expect finding "f.amox" True supported by 's1/infection-2@1', 's1/pregnant-1@1'
+  expect finding "f.avoid-nitro-g6pd" False supported by 's1/g6pd-7@1'
+  expect finding "f.avoid-nitro-term" False supported by 's1/term-6@1'
+  expect finding "f.avoid-tmp-term" False supported by 's1/term-6@1'
+  expect finding "f.ceph" True supported by 's1/infection-2@1', 's1/pregnant-1@1'
+  expect finding "f.fosfo" Unknown because Missing
+  expect finding "f.nitro-t1" False supported by 's1/noalt-8@1', 's1/t1-3@1'
+  expect finding "f.nitro-t2" False supported by 's1/noalt-8@1', 's1/t2-4@1'
+  expect marker "f.nitro-t2-alt"
+  expect marker "f.nitro-t3"
+  expect finding "f.tmp-t1" False supported by 's1/noalt-8@1', 's1/t1-3@1'
+  expect marker "f.tmp-t2"
+  expect marker "f.tmp-t3"
+
+// NONCLINICAL. P06: 37 wk 6 d (boundary), G6PD not deficient
+case "P06"
+  program "gap.uti-161-210" version '0'
+  subject 'P1' episode 'E1' encounter 'N1'
+  snapshot 'snap-1'
+  record Tuple { source: 's1', localId: 'pregnant-1', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'pregnant' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'pregnant' } }
+  record Tuple { source: 's1', localId: 'infection-2', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'infection' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'infection' } }
+  record Tuple { source: 's1', localId: 't1-3', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 't1' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 't1' } }
+  record Tuple { source: 's1', localId: 't2-4', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 't2' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 't2' } }
+  record Tuple { source: 's1', localId: 't3early-5', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 't3early' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 't3early' } }
+  record Tuple { source: 's1', localId: 'term-6', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'term' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'term' } }
+  record Tuple { source: 's1', localId: 'g6pd-7', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'g6pd' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'g6pd' } }
+  record Tuple { source: 's1', localId: 'noalt-8', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'noalt' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'noalt' } }
+  retractions none
+  coverage Tuple { id: 'c', appliesTo: 'snap-1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: { 's1', 's2' }, status: 'Complete', attestedBy: 'x' }
+  failures none
+  rejected none
+  expect marker "q.H-NITRO-T2"
+  expect marker "q.H-NITRO-T3"
+  expect marker "q.H-TMP-T2"
+  expect marker "q.H-TMP-T3"
+  expect evidence "q.fosfo" Unknown because Missing
+  expect evidence "q.g6pd" False supported by 's1/g6pd-7@1'
+  expect evidence "q.infection" True supported by 's1/infection-2@1'
+  expect evidence "q.noalt" False supported by 's1/noalt-8@1'
+  expect evidence "q.not-g6pd" True supported by 's1/g6pd-7@1'
+  expect evidence "q.not-noalt" True supported by 's1/noalt-8@1'
+  expect evidence "q.pregnant" True supported by 's1/pregnant-1@1'
+  expect evidence "q.t1" False supported by 's1/t1-3@1'
+  expect evidence "q.t2" False supported by 's1/t2-4@1'
+  expect evidence "q.t3early" True supported by 's1/t3early-5@1'
+  expect evidence "q.term" False supported by 's1/term-6@1'
+  expect marker "p.H-NITRO-T2"
+  expect marker "p.H-NITRO-T3"
+  expect marker "p.H-TMP-T2"
+  expect marker "p.H-TMP-T3"
+  expect define "p.fosfo" Unknown because Missing
+  expect define "p.g6pd" False supported by 's1/g6pd-7@1'
+  expect define "p.infection" True supported by 's1/infection-2@1'
+  expect define "p.noalt" False supported by 's1/noalt-8@1'
+  expect define "p.not-g6pd" True supported by 's1/g6pd-7@1'
+  expect define "p.not-noalt" True supported by 's1/noalt-8@1'
+  expect define "p.pregnant" True supported by 's1/pregnant-1@1'
+  expect define "p.t1" False supported by 's1/t1-3@1'
+  expect define "p.t2" False supported by 's1/t2-4@1'
+  expect define "p.t3early" True supported by 's1/t3early-5@1'
+  expect define "p.term" False supported by 's1/term-6@1'
+  expect define "applicability" True supported by 's1/infection-2@1', 's1/pregnant-1@1'
+  expect finding "f.amox" True supported by 's1/infection-2@1', 's1/pregnant-1@1'
+  expect finding "f.avoid-nitro-g6pd" False supported by 's1/g6pd-7@1'
+  expect finding "f.avoid-nitro-term" False supported by 's1/term-6@1'
+  expect finding "f.avoid-tmp-term" False supported by 's1/term-6@1'
+  expect finding "f.ceph" True supported by 's1/infection-2@1', 's1/pregnant-1@1'
+  expect finding "f.fosfo" Unknown because Missing
+  expect finding "f.nitro-t1" False supported by 's1/noalt-8@1', 's1/t1-3@1'
+  expect finding "f.nitro-t2" False supported by 's1/noalt-8@1', 's1/t2-4@1'
+  expect marker "f.nitro-t2-alt"
+  expect marker "f.nitro-t3"
+  expect finding "f.tmp-t1" False supported by 's1/noalt-8@1', 's1/t1-3@1'
+  expect marker "f.tmp-t2"
+  expect marker "f.tmp-t3"
+
+// NONCLINICAL. P07: 38 wk 0 d (boundary), G6PD not deficient
+case "P07"
+  program "gap.uti-161-210" version '0'
+  subject 'P1' episode 'E1' encounter 'N1'
+  snapshot 'snap-1'
+  record Tuple { source: 's1', localId: 'pregnant-1', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'pregnant' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'pregnant' } }
+  record Tuple { source: 's1', localId: 'infection-2', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'infection' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'infection' } }
+  record Tuple { source: 's1', localId: 't1-3', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 't1' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 't1' } }
+  record Tuple { source: 's1', localId: 't2-4', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 't2' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 't2' } }
+  record Tuple { source: 's1', localId: 't3early-5', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 't3early' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 't3early' } }
+  record Tuple { source: 's1', localId: 'term-6', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'term' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'term' } }
+  record Tuple { source: 's1', localId: 'g6pd-7', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'g6pd' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'g6pd' } }
+  record Tuple { source: 's1', localId: 'noalt-8', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'noalt' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'noalt' } }
+  retractions none
+  coverage Tuple { id: 'c', appliesTo: 'snap-1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: { 's1', 's2' }, status: 'Complete', attestedBy: 'x' }
+  failures none
+  rejected none
+  expect marker "q.H-NITRO-T2"
+  expect marker "q.H-NITRO-T3"
+  expect marker "q.H-TMP-T2"
+  expect marker "q.H-TMP-T3"
+  expect evidence "q.fosfo" Unknown because Missing
+  expect evidence "q.g6pd" False supported by 's1/g6pd-7@1'
+  expect evidence "q.infection" True supported by 's1/infection-2@1'
+  expect evidence "q.noalt" False supported by 's1/noalt-8@1'
+  expect evidence "q.not-g6pd" True supported by 's1/g6pd-7@1'
+  expect evidence "q.not-noalt" True supported by 's1/noalt-8@1'
+  expect evidence "q.pregnant" True supported by 's1/pregnant-1@1'
+  expect evidence "q.t1" False supported by 's1/t1-3@1'
+  expect evidence "q.t2" False supported by 's1/t2-4@1'
+  expect evidence "q.t3early" False supported by 's1/t3early-5@1'
+  expect evidence "q.term" True supported by 's1/term-6@1'
+  expect marker "p.H-NITRO-T2"
+  expect marker "p.H-NITRO-T3"
+  expect marker "p.H-TMP-T2"
+  expect marker "p.H-TMP-T3"
+  expect define "p.fosfo" Unknown because Missing
+  expect define "p.g6pd" False supported by 's1/g6pd-7@1'
+  expect define "p.infection" True supported by 's1/infection-2@1'
+  expect define "p.noalt" False supported by 's1/noalt-8@1'
+  expect define "p.not-g6pd" True supported by 's1/g6pd-7@1'
+  expect define "p.not-noalt" True supported by 's1/noalt-8@1'
+  expect define "p.pregnant" True supported by 's1/pregnant-1@1'
+  expect define "p.t1" False supported by 's1/t1-3@1'
+  expect define "p.t2" False supported by 's1/t2-4@1'
+  expect define "p.t3early" False supported by 's1/t3early-5@1'
+  expect define "p.term" True supported by 's1/term-6@1'
+  expect define "applicability" True supported by 's1/infection-2@1', 's1/pregnant-1@1'
+  expect finding "f.amox" True supported by 's1/infection-2@1', 's1/pregnant-1@1'
+  expect finding "f.avoid-nitro-g6pd" False supported by 's1/g6pd-7@1'
+  expect finding "f.avoid-nitro-term" True supported by 's1/infection-2@1', 's1/pregnant-1@1', 's1/term-6@1'
+  expect finding "f.avoid-tmp-term" True supported by 's1/infection-2@1', 's1/pregnant-1@1', 's1/term-6@1'
+  expect finding "f.ceph" True supported by 's1/infection-2@1', 's1/pregnant-1@1'
+  expect finding "f.fosfo" Unknown because Missing
+  expect finding "f.nitro-t1" False supported by 's1/noalt-8@1', 's1/t1-3@1'
+  expect finding "f.nitro-t2" False supported by 's1/noalt-8@1', 's1/t2-4@1'
+  expect marker "f.nitro-t2-alt"
+  expect marker "f.nitro-t3"
+  expect finding "f.tmp-t1" False supported by 's1/noalt-8@1', 's1/t1-3@1'
+  expect marker "f.tmp-t2"
+  expect marker "f.tmp-t3"
+
+// NONCLINICAL. P08: 39 wk, G6PD not deficient, no suitable alternative
+case "P08"
+  program "gap.uti-161-210" version '0'
+  subject 'P1' episode 'E1' encounter 'N1'
+  snapshot 'snap-1'
+  record Tuple { source: 's1', localId: 'pregnant-1', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'pregnant' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'pregnant' } }
+  record Tuple { source: 's1', localId: 'infection-2', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'infection' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'infection' } }
+  record Tuple { source: 's1', localId: 't1-3', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 't1' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 't1' } }
+  record Tuple { source: 's1', localId: 't2-4', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 't2' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 't2' } }
+  record Tuple { source: 's1', localId: 't3early-5', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 't3early' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 't3early' } }
+  record Tuple { source: 's1', localId: 'term-6', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'term' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'term' } }
+  record Tuple { source: 's1', localId: 'g6pd-7', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'g6pd' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'g6pd' } }
+  record Tuple { source: 's1', localId: 'noalt-8', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'noalt' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'noalt' } }
+  retractions none
+  coverage Tuple { id: 'c', appliesTo: 'snap-1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: { 's1', 's2' }, status: 'Complete', attestedBy: 'x' }
+  failures none
+  rejected none
+  expect marker "q.H-NITRO-T2"
+  expect marker "q.H-NITRO-T3"
+  expect marker "q.H-TMP-T2"
+  expect marker "q.H-TMP-T3"
+  expect evidence "q.fosfo" Unknown because Missing
+  expect evidence "q.g6pd" False supported by 's1/g6pd-7@1'
+  expect evidence "q.infection" True supported by 's1/infection-2@1'
+  expect evidence "q.noalt" True supported by 's1/noalt-8@1'
+  expect evidence "q.not-g6pd" True supported by 's1/g6pd-7@1'
+  expect evidence "q.not-noalt" False supported by 's1/noalt-8@1'
+  expect evidence "q.pregnant" True supported by 's1/pregnant-1@1'
+  expect evidence "q.t1" False supported by 's1/t1-3@1'
+  expect evidence "q.t2" False supported by 's1/t2-4@1'
+  expect evidence "q.t3early" False supported by 's1/t3early-5@1'
+  expect evidence "q.term" True supported by 's1/term-6@1'
+  expect marker "p.H-NITRO-T2"
+  expect marker "p.H-NITRO-T3"
+  expect marker "p.H-TMP-T2"
+  expect marker "p.H-TMP-T3"
+  expect define "p.fosfo" Unknown because Missing
+  expect define "p.g6pd" False supported by 's1/g6pd-7@1'
+  expect define "p.infection" True supported by 's1/infection-2@1'
+  expect define "p.noalt" True supported by 's1/noalt-8@1'
+  expect define "p.not-g6pd" True supported by 's1/g6pd-7@1'
+  expect define "p.not-noalt" False supported by 's1/noalt-8@1'
+  expect define "p.pregnant" True supported by 's1/pregnant-1@1'
+  expect define "p.t1" False supported by 's1/t1-3@1'
+  expect define "p.t2" False supported by 's1/t2-4@1'
+  expect define "p.t3early" False supported by 's1/t3early-5@1'
+  expect define "p.term" True supported by 's1/term-6@1'
+  expect define "applicability" True supported by 's1/infection-2@1', 's1/pregnant-1@1'
+  expect finding "f.amox" True supported by 's1/infection-2@1', 's1/pregnant-1@1'
+  expect finding "f.avoid-nitro-g6pd" False supported by 's1/g6pd-7@1'
+  expect finding "f.avoid-nitro-term" True supported by 's1/infection-2@1', 's1/pregnant-1@1', 's1/term-6@1'
+  expect finding "f.avoid-tmp-term" True supported by 's1/infection-2@1', 's1/pregnant-1@1', 's1/term-6@1'
+  expect finding "f.ceph" True supported by 's1/infection-2@1', 's1/pregnant-1@1'
+  expect finding "f.fosfo" Unknown because Missing
+  expect finding "f.nitro-t1" False supported by 's1/t1-3@1'
+  expect finding "f.nitro-t2" False supported by 's1/t2-4@1'
+  expect marker "f.nitro-t2-alt"
+  expect marker "f.nitro-t3"
+  expect finding "f.tmp-t1" False supported by 's1/t1-3@1'
+  expect marker "f.tmp-t2"
+  expect marker "f.tmp-t3"
+
+// NONCLINICAL. P09: 10 wk, G6PD deficient, no suitable alternative
+case "P09"
+  program "gap.uti-161-210" version '0'
+  subject 'P1' episode 'E1' encounter 'N1'
+  snapshot 'snap-1'
+  record Tuple { source: 's1', localId: 'pregnant-1', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'pregnant' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'pregnant' } }
+  record Tuple { source: 's1', localId: 'infection-2', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'infection' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'infection' } }
+  record Tuple { source: 's1', localId: 't1-3', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 't1' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 't1' } }
+  record Tuple { source: 's1', localId: 't2-4', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 't2' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 't2' } }
+  record Tuple { source: 's1', localId: 't3early-5', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 't3early' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 't3early' } }
+  record Tuple { source: 's1', localId: 'term-6', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'term' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'term' } }
+  record Tuple { source: 's1', localId: 'g6pd-7', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'g6pd' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'g6pd' } }
+  record Tuple { source: 's1', localId: 'noalt-8', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'noalt' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'noalt' } }
+  retractions none
+  coverage Tuple { id: 'c', appliesTo: 'snap-1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: { 's1', 's2' }, status: 'Complete', attestedBy: 'x' }
+  failures none
+  rejected none
+  expect marker "q.H-NITRO-T2"
+  expect marker "q.H-NITRO-T3"
+  expect marker "q.H-TMP-T2"
+  expect marker "q.H-TMP-T3"
+  expect evidence "q.fosfo" Unknown because Missing
+  expect evidence "q.g6pd" True supported by 's1/g6pd-7@1'
+  expect evidence "q.infection" True supported by 's1/infection-2@1'
+  expect evidence "q.noalt" True supported by 's1/noalt-8@1'
+  expect evidence "q.not-g6pd" False supported by 's1/g6pd-7@1'
+  expect evidence "q.not-noalt" False supported by 's1/noalt-8@1'
+  expect evidence "q.pregnant" True supported by 's1/pregnant-1@1'
+  expect evidence "q.t1" True supported by 's1/t1-3@1'
+  expect evidence "q.t2" False supported by 's1/t2-4@1'
+  expect evidence "q.t3early" False supported by 's1/t3early-5@1'
+  expect evidence "q.term" False supported by 's1/term-6@1'
+  expect marker "p.H-NITRO-T2"
+  expect marker "p.H-NITRO-T3"
+  expect marker "p.H-TMP-T2"
+  expect marker "p.H-TMP-T3"
+  expect define "p.fosfo" Unknown because Missing
+  expect define "p.g6pd" True supported by 's1/g6pd-7@1'
+  expect define "p.infection" True supported by 's1/infection-2@1'
+  expect define "p.noalt" True supported by 's1/noalt-8@1'
+  expect define "p.not-g6pd" False supported by 's1/g6pd-7@1'
+  expect define "p.not-noalt" False supported by 's1/noalt-8@1'
+  expect define "p.pregnant" True supported by 's1/pregnant-1@1'
+  expect define "p.t1" True supported by 's1/t1-3@1'
+  expect define "p.t2" False supported by 's1/t2-4@1'
+  expect define "p.t3early" False supported by 's1/t3early-5@1'
+  expect define "p.term" False supported by 's1/term-6@1'
+  expect define "applicability" True supported by 's1/infection-2@1', 's1/pregnant-1@1'
+  expect finding "f.amox" True supported by 's1/infection-2@1', 's1/pregnant-1@1'
+  expect finding "f.avoid-nitro-g6pd" True supported by 's1/g6pd-7@1', 's1/infection-2@1', 's1/pregnant-1@1'
+  expect finding "f.avoid-nitro-term" False supported by 's1/term-6@1'
+  expect finding "f.avoid-tmp-term" False supported by 's1/term-6@1'
+  expect finding "f.ceph" True supported by 's1/infection-2@1', 's1/pregnant-1@1'
+  expect finding "f.fosfo" Unknown because Missing
+  expect finding "f.nitro-t1" False supported by 's1/g6pd-7@1'
+  expect finding "f.nitro-t2" False supported by 's1/g6pd-7@1', 's1/t2-4@1'
+  expect marker "f.nitro-t2-alt"
+  expect marker "f.nitro-t3"
+  expect finding "f.tmp-t1" True supported by 's1/infection-2@1', 's1/noalt-8@1', 's1/pregnant-1@1', 's1/t1-3@1'
+  expect marker "f.tmp-t2"
+  expect marker "f.tmp-t3"
+
+// NONCLINICAL. P10: 10 wk, G6PD unknown, no suitable alternative
+case "P10"
+  program "gap.uti-161-210" version '0'
+  subject 'P1' episode 'E1' encounter 'N1'
+  snapshot 'snap-1'
+  record Tuple { source: 's1', localId: 'pregnant-1', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'pregnant' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'pregnant' } }
+  record Tuple { source: 's1', localId: 'infection-2', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'infection' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'infection' } }
+  record Tuple { source: 's1', localId: 't1-3', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 't1' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 't1' } }
+  record Tuple { source: 's1', localId: 't2-4', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 't2' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 't2' } }
+  record Tuple { source: 's1', localId: 't3early-5', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 't3early' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 't3early' } }
+  record Tuple { source: 's1', localId: 'term-6', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'term' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'term' } }
+  record Tuple { source: 's1', localId: 'noalt-7', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'noalt' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'noalt' } }
+  retractions none
+  coverage Tuple { id: 'c', appliesTo: 'snap-1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: { 's1', 's2' }, status: 'Complete', attestedBy: 'x' }
+  failures none
+  rejected none
+  expect marker "q.H-NITRO-T2"
+  expect marker "q.H-NITRO-T3"
+  expect marker "q.H-TMP-T2"
+  expect marker "q.H-TMP-T3"
+  expect evidence "q.fosfo" Unknown because Missing
+  expect evidence "q.g6pd" Unknown because Missing
+  expect evidence "q.infection" True supported by 's1/infection-2@1'
+  expect evidence "q.noalt" True supported by 's1/noalt-7@1'
+  expect evidence "q.not-g6pd" Unknown because Missing
+  expect evidence "q.not-noalt" False supported by 's1/noalt-7@1'
+  expect evidence "q.pregnant" True supported by 's1/pregnant-1@1'
+  expect evidence "q.t1" True supported by 's1/t1-3@1'
+  expect evidence "q.t2" False supported by 's1/t2-4@1'
+  expect evidence "q.t3early" False supported by 's1/t3early-5@1'
+  expect evidence "q.term" False supported by 's1/term-6@1'
+  expect marker "p.H-NITRO-T2"
+  expect marker "p.H-NITRO-T3"
+  expect marker "p.H-TMP-T2"
+  expect marker "p.H-TMP-T3"
+  expect define "p.fosfo" Unknown because Missing
+  expect define "p.g6pd" Unknown because Missing
+  expect define "p.infection" True supported by 's1/infection-2@1'
+  expect define "p.noalt" True supported by 's1/noalt-7@1'
+  expect define "p.not-g6pd" Unknown because Missing
+  expect define "p.not-noalt" False supported by 's1/noalt-7@1'
+  expect define "p.pregnant" True supported by 's1/pregnant-1@1'
+  expect define "p.t1" True supported by 's1/t1-3@1'
+  expect define "p.t2" False supported by 's1/t2-4@1'
+  expect define "p.t3early" False supported by 's1/t3early-5@1'
+  expect define "p.term" False supported by 's1/term-6@1'
+  expect define "applicability" True supported by 's1/infection-2@1', 's1/pregnant-1@1'
+  expect finding "f.amox" True supported by 's1/infection-2@1', 's1/pregnant-1@1'
+  expect finding "f.avoid-nitro-g6pd" Unknown because Missing
+  expect finding "f.avoid-nitro-term" False supported by 's1/term-6@1'
+  expect finding "f.avoid-tmp-term" False supported by 's1/term-6@1'
+  expect finding "f.ceph" True supported by 's1/infection-2@1', 's1/pregnant-1@1'
+  expect finding "f.fosfo" Unknown because Missing
+  expect finding "f.nitro-t1" Unknown because Missing
+  expect finding "f.nitro-t2" False supported by 's1/t2-4@1'
+  expect marker "f.nitro-t2-alt"
+  expect marker "f.nitro-t3"
+  expect finding "f.tmp-t1" True supported by 's1/infection-2@1', 's1/noalt-7@1', 's1/pregnant-1@1', 's1/t1-3@1'
+  expect marker "f.tmp-t2"
+  expect marker "f.tmp-t3"
+
+// NONCLINICAL. P11: 10 wk, G6PD records conflict, no suitable alternative
+case "P11"
+  program "gap.uti-161-210" version '0'
+  subject 'P1' episode 'E1' encounter 'N1'
+  snapshot 'snap-1'
+  record Tuple { source: 's1', localId: 'pregnant-1', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'pregnant' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'pregnant' } }
+  record Tuple { source: 's1', localId: 'infection-2', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'infection' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'infection' } }
+  record Tuple { source: 's1', localId: 't1-3', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 't1' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 't1' } }
+  record Tuple { source: 's1', localId: 't2-4', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 't2' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 't2' } }
+  record Tuple { source: 's1', localId: 't3early-5', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 't3early' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 't3early' } }
+  record Tuple { source: 's1', localId: 'term-6', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'term' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'term' } }
+  record Tuple { source: 's1', localId: 'g6pd-7', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'g6pd' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'g6pd' } }
+  record Tuple { source: 's2', localId: 'g6pd-8', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'g6pd' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'g6pd' } }
+  record Tuple { source: 's1', localId: 'noalt-9', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'noalt' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'noalt' } }
+  retractions none
+  coverage Tuple { id: 'c', appliesTo: 'snap-1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: { 's1', 's2' }, status: 'Complete', attestedBy: 'x' }
+  failures none
+  rejected none
+  expect marker "q.H-NITRO-T2"
+  expect marker "q.H-NITRO-T3"
+  expect marker "q.H-TMP-T2"
+  expect marker "q.H-TMP-T3"
+  expect evidence "q.fosfo" Unknown because Missing
+  expect evidence "q.g6pd" Unknown because Conflicting
+  expect evidence "q.infection" True supported by 's1/infection-2@1'
+  expect evidence "q.noalt" True supported by 's1/noalt-9@1'
+  expect evidence "q.not-g6pd" Unknown because Conflicting
+  expect evidence "q.not-noalt" False supported by 's1/noalt-9@1'
+  expect evidence "q.pregnant" True supported by 's1/pregnant-1@1'
+  expect evidence "q.t1" True supported by 's1/t1-3@1'
+  expect evidence "q.t2" False supported by 's1/t2-4@1'
+  expect evidence "q.t3early" False supported by 's1/t3early-5@1'
+  expect evidence "q.term" False supported by 's1/term-6@1'
+  expect marker "p.H-NITRO-T2"
+  expect marker "p.H-NITRO-T3"
+  expect marker "p.H-TMP-T2"
+  expect marker "p.H-TMP-T3"
+  expect define "p.fosfo" Unknown because Missing
+  expect define "p.g6pd" Unknown because Conflicting
+  expect define "p.infection" True supported by 's1/infection-2@1'
+  expect define "p.noalt" True supported by 's1/noalt-9@1'
+  expect define "p.not-g6pd" Unknown because Conflicting
+  expect define "p.not-noalt" False supported by 's1/noalt-9@1'
+  expect define "p.pregnant" True supported by 's1/pregnant-1@1'
+  expect define "p.t1" True supported by 's1/t1-3@1'
+  expect define "p.t2" False supported by 's1/t2-4@1'
+  expect define "p.t3early" False supported by 's1/t3early-5@1'
+  expect define "p.term" False supported by 's1/term-6@1'
+  expect define "applicability" True supported by 's1/infection-2@1', 's1/pregnant-1@1'
+  expect finding "f.amox" True supported by 's1/infection-2@1', 's1/pregnant-1@1'
+  expect finding "f.avoid-nitro-g6pd" Unknown because Conflicting
+  expect finding "f.avoid-nitro-term" False supported by 's1/term-6@1'
+  expect finding "f.avoid-tmp-term" False supported by 's1/term-6@1'
+  expect finding "f.ceph" True supported by 's1/infection-2@1', 's1/pregnant-1@1'
+  expect finding "f.fosfo" Unknown because Missing
+  expect finding "f.nitro-t1" Unknown because Conflicting
+  expect finding "f.nitro-t2" False supported by 's1/t2-4@1'
+  expect marker "f.nitro-t2-alt"
+  expect marker "f.nitro-t3"
+  expect finding "f.tmp-t1" True supported by 's1/infection-2@1', 's1/noalt-9@1', 's1/pregnant-1@1', 's1/t1-3@1'
+  expect marker "f.tmp-t2"
+  expect marker "f.tmp-t3"
+
+// NONCLINICAL. P12: gestational age records conflict (37 wk 0 d and 38 wk 4 d, same day), G6PD not deficient
+case "P12"
+  program "gap.uti-161-210" version '0'
+  subject 'P1' episode 'E1' encounter 'N1'
+  snapshot 'snap-1'
+  record Tuple { source: 's1', localId: 'pregnant-1', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'pregnant' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'pregnant' } }
+  record Tuple { source: 's1', localId: 'infection-2', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'infection' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'infection' } }
+  record Tuple { source: 's1', localId: 't1-3', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 't1' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 't1' } }
+  record Tuple { source: 's1', localId: 't2-4', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 't2' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 't2' } }
+  record Tuple { source: 's1', localId: 't3early-5', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 't3early' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 't3early' } }
+  record Tuple { source: 's1', localId: 'term-6', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'term' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'term' } }
+  record Tuple { source: 's2', localId: 't1-7', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 't1' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 't1' } }
+  record Tuple { source: 's2', localId: 't2-8', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 't2' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 't2' } }
+  record Tuple { source: 's2', localId: 't3early-9', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 't3early' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 't3early' } }
+  record Tuple { source: 's2', localId: 'term-10', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'term' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'term' } }
+  record Tuple { source: 's1', localId: 'g6pd-11', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'g6pd' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'g6pd' } }
+  record Tuple { source: 's1', localId: 'noalt-12', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'noalt' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'noalt' } }
+  retractions none
+  coverage Tuple { id: 'c', appliesTo: 'snap-1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: { 's1', 's2' }, status: 'Complete', attestedBy: 'x' }
+  failures none
+  rejected none
+  expect marker "q.H-NITRO-T2"
+  expect marker "q.H-NITRO-T3"
+  expect marker "q.H-TMP-T2"
+  expect marker "q.H-TMP-T3"
+  expect evidence "q.fosfo" Unknown because Missing
+  expect evidence "q.g6pd" False supported by 's1/g6pd-11@1'
+  expect evidence "q.infection" True supported by 's1/infection-2@1'
+  expect evidence "q.noalt" False supported by 's1/noalt-12@1'
+  expect evidence "q.not-g6pd" True supported by 's1/g6pd-11@1'
+  expect evidence "q.not-noalt" True supported by 's1/noalt-12@1'
+  expect evidence "q.pregnant" True supported by 's1/pregnant-1@1'
+  expect evidence "q.t1" False supported by 's1/t1-3@1', 's2/t1-7@1'
+  expect evidence "q.t2" False supported by 's1/t2-4@1', 's2/t2-8@1'
+  expect evidence "q.t3early" Unknown because Conflicting
+  expect evidence "q.term" Unknown because Conflicting
+  expect marker "p.H-NITRO-T2"
+  expect marker "p.H-NITRO-T3"
+  expect marker "p.H-TMP-T2"
+  expect marker "p.H-TMP-T3"
+  expect define "p.fosfo" Unknown because Missing
+  expect define "p.g6pd" False supported by 's1/g6pd-11@1'
+  expect define "p.infection" True supported by 's1/infection-2@1'
+  expect define "p.noalt" False supported by 's1/noalt-12@1'
+  expect define "p.not-g6pd" True supported by 's1/g6pd-11@1'
+  expect define "p.not-noalt" True supported by 's1/noalt-12@1'
+  expect define "p.pregnant" True supported by 's1/pregnant-1@1'
+  expect define "p.t1" False supported by 's1/t1-3@1', 's2/t1-7@1'
+  expect define "p.t2" False supported by 's1/t2-4@1', 's2/t2-8@1'
+  expect define "p.t3early" Unknown because Conflicting
+  expect define "p.term" Unknown because Conflicting
+  expect define "applicability" True supported by 's1/infection-2@1', 's1/pregnant-1@1'
+  expect finding "f.amox" True supported by 's1/infection-2@1', 's1/pregnant-1@1'
+  expect finding "f.avoid-nitro-g6pd" False supported by 's1/g6pd-11@1'
+  expect finding "f.avoid-nitro-term" Unknown because Conflicting
+  expect finding "f.avoid-tmp-term" Unknown because Conflicting
+  expect finding "f.ceph" True supported by 's1/infection-2@1', 's1/pregnant-1@1'
+  expect finding "f.fosfo" Unknown because Missing
+  expect finding "f.nitro-t1" False supported by 's1/noalt-12@1', 's1/t1-3@1', 's2/t1-7@1'
+  expect finding "f.nitro-t2" False supported by 's1/noalt-12@1', 's1/t2-4@1', 's2/t2-8@1'
+  expect marker "f.nitro-t2-alt"
+  expect marker "f.nitro-t3"
+  expect finding "f.tmp-t1" False supported by 's1/noalt-12@1', 's1/t1-3@1', 's2/t1-7@1'
+  expect marker "f.tmp-t2"
+  expect marker "f.tmp-t3"
+
+// NONCLINICAL. P13: 20 wk, culture shows fosfomycin sensitivity
+case "P13"
+  program "gap.uti-161-210" version '0'
+  subject 'P1' episode 'E1' encounter 'N1'
+  snapshot 'snap-1'
+  record Tuple { source: 's1', localId: 'pregnant-1', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'pregnant' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'pregnant' } }
+  record Tuple { source: 's1', localId: 'infection-2', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'infection' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'infection' } }
+  record Tuple { source: 's1', localId: 't1-3', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 't1' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 't1' } }
+  record Tuple { source: 's1', localId: 't2-4', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 't2' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 't2' } }
+  record Tuple { source: 's1', localId: 't3early-5', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 't3early' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 't3early' } }
+  record Tuple { source: 's1', localId: 'term-6', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'term' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'term' } }
+  record Tuple { source: 's1', localId: 'g6pd-7', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'g6pd' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'g6pd' } }
+  record Tuple { source: 's1', localId: 'noalt-8', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'noalt' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'noalt' } }
+  record Tuple { source: 's1', localId: 'fosfo-9', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'fosfo' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'fosfo' } }
+  retractions none
+  coverage Tuple { id: 'c', appliesTo: 'snap-1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: { 's1', 's2' }, status: 'Complete', attestedBy: 'x' }
+  failures none
+  rejected none
+  expect marker "q.H-NITRO-T2"
+  expect marker "q.H-NITRO-T3"
+  expect marker "q.H-TMP-T2"
+  expect marker "q.H-TMP-T3"
+  expect evidence "q.fosfo" True supported by 's1/fosfo-9@1'
+  expect evidence "q.g6pd" False supported by 's1/g6pd-7@1'
+  expect evidence "q.infection" True supported by 's1/infection-2@1'
+  expect evidence "q.noalt" False supported by 's1/noalt-8@1'
+  expect evidence "q.not-g6pd" True supported by 's1/g6pd-7@1'
+  expect evidence "q.not-noalt" True supported by 's1/noalt-8@1'
+  expect evidence "q.pregnant" True supported by 's1/pregnant-1@1'
+  expect evidence "q.t1" False supported by 's1/t1-3@1'
+  expect evidence "q.t2" True supported by 's1/t2-4@1'
+  expect evidence "q.t3early" False supported by 's1/t3early-5@1'
+  expect evidence "q.term" False supported by 's1/term-6@1'
+  expect marker "p.H-NITRO-T2"
+  expect marker "p.H-NITRO-T3"
+  expect marker "p.H-TMP-T2"
+  expect marker "p.H-TMP-T3"
+  expect define "p.fosfo" True supported by 's1/fosfo-9@1'
+  expect define "p.g6pd" False supported by 's1/g6pd-7@1'
+  expect define "p.infection" True supported by 's1/infection-2@1'
+  expect define "p.noalt" False supported by 's1/noalt-8@1'
+  expect define "p.not-g6pd" True supported by 's1/g6pd-7@1'
+  expect define "p.not-noalt" True supported by 's1/noalt-8@1'
+  expect define "p.pregnant" True supported by 's1/pregnant-1@1'
+  expect define "p.t1" False supported by 's1/t1-3@1'
+  expect define "p.t2" True supported by 's1/t2-4@1'
+  expect define "p.t3early" False supported by 's1/t3early-5@1'
+  expect define "p.term" False supported by 's1/term-6@1'
+  expect define "applicability" True supported by 's1/infection-2@1', 's1/pregnant-1@1'
+  expect finding "f.amox" True supported by 's1/infection-2@1', 's1/pregnant-1@1'
+  expect finding "f.avoid-nitro-g6pd" False supported by 's1/g6pd-7@1'
+  expect finding "f.avoid-nitro-term" False supported by 's1/term-6@1'
+  expect finding "f.avoid-tmp-term" False supported by 's1/term-6@1'
+  expect finding "f.ceph" True supported by 's1/infection-2@1', 's1/pregnant-1@1'
+  expect finding "f.fosfo" True supported by 's1/fosfo-9@1', 's1/infection-2@1', 's1/pregnant-1@1'
+  expect finding "f.nitro-t1" False supported by 's1/noalt-8@1', 's1/t1-3@1'
+  expect finding "f.nitro-t2" False supported by 's1/noalt-8@1'
+  expect marker "f.nitro-t2-alt"
+  expect marker "f.nitro-t3"
+  expect finding "f.tmp-t1" False supported by 's1/noalt-8@1', 's1/t1-3@1'
+  expect marker "f.tmp-t2"
+  expect marker "f.tmp-t3"
+
+// NONCLINICAL. P14: 20 wk, culture shows fosfomycin resistance
+case "P14"
+  program "gap.uti-161-210" version '0'
+  subject 'P1' episode 'E1' encounter 'N1'
+  snapshot 'snap-1'
+  record Tuple { source: 's1', localId: 'pregnant-1', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'pregnant' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'pregnant' } }
+  record Tuple { source: 's1', localId: 'infection-2', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'infection' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'infection' } }
+  record Tuple { source: 's1', localId: 't1-3', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 't1' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 't1' } }
+  record Tuple { source: 's1', localId: 't2-4', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 't2' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 't2' } }
+  record Tuple { source: 's1', localId: 't3early-5', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 't3early' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 't3early' } }
+  record Tuple { source: 's1', localId: 'term-6', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'term' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'term' } }
+  record Tuple { source: 's1', localId: 'g6pd-7', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'g6pd' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'g6pd' } }
+  record Tuple { source: 's1', localId: 'noalt-8', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'noalt' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'noalt' } }
+  record Tuple { source: 's1', localId: 'fosfo-9', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'fosfo' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'fosfo' } }
+  retractions none
+  coverage Tuple { id: 'c', appliesTo: 'snap-1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: { 's1', 's2' }, status: 'Complete', attestedBy: 'x' }
+  failures none
+  rejected none
+  expect marker "q.H-NITRO-T2"
+  expect marker "q.H-NITRO-T3"
+  expect marker "q.H-TMP-T2"
+  expect marker "q.H-TMP-T3"
+  expect evidence "q.fosfo" False supported by 's1/fosfo-9@1'
+  expect evidence "q.g6pd" False supported by 's1/g6pd-7@1'
+  expect evidence "q.infection" True supported by 's1/infection-2@1'
+  expect evidence "q.noalt" False supported by 's1/noalt-8@1'
+  expect evidence "q.not-g6pd" True supported by 's1/g6pd-7@1'
+  expect evidence "q.not-noalt" True supported by 's1/noalt-8@1'
+  expect evidence "q.pregnant" True supported by 's1/pregnant-1@1'
+  expect evidence "q.t1" False supported by 's1/t1-3@1'
+  expect evidence "q.t2" True supported by 's1/t2-4@1'
+  expect evidence "q.t3early" False supported by 's1/t3early-5@1'
+  expect evidence "q.term" False supported by 's1/term-6@1'
+  expect marker "p.H-NITRO-T2"
+  expect marker "p.H-NITRO-T3"
+  expect marker "p.H-TMP-T2"
+  expect marker "p.H-TMP-T3"
+  expect define "p.fosfo" False supported by 's1/fosfo-9@1'
+  expect define "p.g6pd" False supported by 's1/g6pd-7@1'
+  expect define "p.infection" True supported by 's1/infection-2@1'
+  expect define "p.noalt" False supported by 's1/noalt-8@1'
+  expect define "p.not-g6pd" True supported by 's1/g6pd-7@1'
+  expect define "p.not-noalt" True supported by 's1/noalt-8@1'
+  expect define "p.pregnant" True supported by 's1/pregnant-1@1'
+  expect define "p.t1" False supported by 's1/t1-3@1'
+  expect define "p.t2" True supported by 's1/t2-4@1'
+  expect define "p.t3early" False supported by 's1/t3early-5@1'
+  expect define "p.term" False supported by 's1/term-6@1'
+  expect define "applicability" True supported by 's1/infection-2@1', 's1/pregnant-1@1'
+  expect finding "f.amox" True supported by 's1/infection-2@1', 's1/pregnant-1@1'
+  expect finding "f.avoid-nitro-g6pd" False supported by 's1/g6pd-7@1'
+  expect finding "f.avoid-nitro-term" False supported by 's1/term-6@1'
+  expect finding "f.avoid-tmp-term" False supported by 's1/term-6@1'
+  expect finding "f.ceph" True supported by 's1/infection-2@1', 's1/pregnant-1@1'
+  expect finding "f.fosfo" False supported by 's1/fosfo-9@1'
+  expect finding "f.nitro-t1" False supported by 's1/noalt-8@1', 's1/t1-3@1'
+  expect finding "f.nitro-t2" False supported by 's1/noalt-8@1'
+  expect marker "f.nitro-t2-alt"
+  expect marker "f.nitro-t3"
+  expect finding "f.tmp-t1" False supported by 's1/noalt-8@1', 's1/t1-3@1'
+  expect marker "f.tmp-t2"
+  expect marker "f.tmp-t3"
+
+// NONCLINICAL. P15: gestational age unknown, G6PD not deficient, alternatives available
+case "P15"
+  program "gap.uti-161-210" version '0'
+  subject 'P1' episode 'E1' encounter 'N1'
+  snapshot 'snap-1'
+  record Tuple { source: 's1', localId: 'pregnant-1', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'pregnant' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'pregnant' } }
+  record Tuple { source: 's1', localId: 'infection-2', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'infection' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'infection' } }
+  record Tuple { source: 's1', localId: 'g6pd-3', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'g6pd' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'g6pd' } }
+  record Tuple { source: 's1', localId: 'noalt-4', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'noalt' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'noalt' } }
+  retractions none
+  coverage Tuple { id: 'c', appliesTo: 'snap-1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: { 's1', 's2' }, status: 'Complete', attestedBy: 'x' }
+  failures none
+  rejected none
+  expect marker "q.H-NITRO-T2"
+  expect marker "q.H-NITRO-T3"
+  expect marker "q.H-TMP-T2"
+  expect marker "q.H-TMP-T3"
+  expect evidence "q.fosfo" Unknown because Missing
+  expect evidence "q.g6pd" False supported by 's1/g6pd-3@1'
+  expect evidence "q.infection" True supported by 's1/infection-2@1'
+  expect evidence "q.noalt" False supported by 's1/noalt-4@1'
+  expect evidence "q.not-g6pd" True supported by 's1/g6pd-3@1'
+  expect evidence "q.not-noalt" True supported by 's1/noalt-4@1'
+  expect evidence "q.pregnant" True supported by 's1/pregnant-1@1'
+  expect evidence "q.t1" Unknown because Missing
+  expect evidence "q.t2" Unknown because Missing
+  expect evidence "q.t3early" Unknown because Missing
+  expect evidence "q.term" Unknown because Missing
+  expect marker "p.H-NITRO-T2"
+  expect marker "p.H-NITRO-T3"
+  expect marker "p.H-TMP-T2"
+  expect marker "p.H-TMP-T3"
+  expect define "p.fosfo" Unknown because Missing
+  expect define "p.g6pd" False supported by 's1/g6pd-3@1'
+  expect define "p.infection" True supported by 's1/infection-2@1'
+  expect define "p.noalt" False supported by 's1/noalt-4@1'
+  expect define "p.not-g6pd" True supported by 's1/g6pd-3@1'
+  expect define "p.not-noalt" True supported by 's1/noalt-4@1'
+  expect define "p.pregnant" True supported by 's1/pregnant-1@1'
+  expect define "p.t1" Unknown because Missing
+  expect define "p.t2" Unknown because Missing
+  expect define "p.t3early" Unknown because Missing
+  expect define "p.term" Unknown because Missing
+  expect define "applicability" True supported by 's1/infection-2@1', 's1/pregnant-1@1'
+  expect finding "f.amox" True supported by 's1/infection-2@1', 's1/pregnant-1@1'
+  expect finding "f.avoid-nitro-g6pd" False supported by 's1/g6pd-3@1'
+  expect finding "f.avoid-nitro-term" Unknown because Missing
+  expect finding "f.avoid-tmp-term" Unknown because Missing
+  expect finding "f.ceph" True supported by 's1/infection-2@1', 's1/pregnant-1@1'
+  expect finding "f.fosfo" Unknown because Missing
+  expect finding "f.nitro-t1" False supported by 's1/noalt-4@1'
+  expect finding "f.nitro-t2" False supported by 's1/noalt-4@1'
+  expect marker "f.nitro-t2-alt"
+  expect marker "f.nitro-t3"
+  expect finding "f.tmp-t1" False supported by 's1/noalt-4@1'
+  expect marker "f.tmp-t2"
+  expect marker "f.tmp-t3"
+
+// NONCLINICAL. P16: 20 wk, no bacteriuria and no cystitis
+case "P16"
+  program "gap.uti-161-210" version '0'
+  subject 'P1' episode 'E1' encounter 'N1'
+  snapshot 'snap-1'
+  record Tuple { source: 's1', localId: 'pregnant-1', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'pregnant' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'pregnant' } }
+  record Tuple { source: 's1', localId: 'infection-2', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'infection' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'infection' } }
+  record Tuple { source: 's1', localId: 't1-3', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 't1' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 't1' } }
+  record Tuple { source: 's1', localId: 't2-4', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 't2' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 't2' } }
+  record Tuple { source: 's1', localId: 't3early-5', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 't3early' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 't3early' } }
+  record Tuple { source: 's1', localId: 'term-6', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'term' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'term' } }
+  record Tuple { source: 's1', localId: 'g6pd-7', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'g6pd' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'g6pd' } }
+  record Tuple { source: 's1', localId: 'noalt-8', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'gap-cs', code: 'noalt' }, assertion: 'Denied', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 'noalt' } }
+  retractions none
+  coverage Tuple { id: 'c', appliesTo: 'snap-1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: { 's1', 's2' }, status: 'Complete', attestedBy: 'x' }
+  failures none
+  rejected none
+  expect marker "q.H-NITRO-T2"
+  expect marker "q.H-NITRO-T3"
+  expect marker "q.H-TMP-T2"
+  expect marker "q.H-TMP-T3"
+  expect evidence "q.fosfo" Unknown because Missing
+  expect evidence "q.g6pd" False supported by 's1/g6pd-7@1'
+  expect evidence "q.infection" False supported by 's1/infection-2@1'
+  expect evidence "q.noalt" False supported by 's1/noalt-8@1'
+  expect evidence "q.not-g6pd" True supported by 's1/g6pd-7@1'
+  expect evidence "q.not-noalt" True supported by 's1/noalt-8@1'
+  expect evidence "q.pregnant" True supported by 's1/pregnant-1@1'
+  expect evidence "q.t1" False supported by 's1/t1-3@1'
+  expect evidence "q.t2" True supported by 's1/t2-4@1'
+  expect evidence "q.t3early" False supported by 's1/t3early-5@1'
+  expect evidence "q.term" False supported by 's1/term-6@1'
+  expect marker "p.H-NITRO-T2"
+  expect marker "p.H-NITRO-T3"
+  expect marker "p.H-TMP-T2"
+  expect marker "p.H-TMP-T3"
+  expect define "p.fosfo" Unknown because Missing
+  expect define "p.g6pd" False supported by 's1/g6pd-7@1'
+  expect define "p.infection" False supported by 's1/infection-2@1'
+  expect define "p.noalt" False supported by 's1/noalt-8@1'
+  expect define "p.not-g6pd" True supported by 's1/g6pd-7@1'
+  expect define "p.not-noalt" True supported by 's1/noalt-8@1'
+  expect define "p.pregnant" True supported by 's1/pregnant-1@1'
+  expect define "p.t1" False supported by 's1/t1-3@1'
+  expect define "p.t2" True supported by 's1/t2-4@1'
+  expect define "p.t3early" False supported by 's1/t3early-5@1'
+  expect define "p.term" False supported by 's1/term-6@1'
+  expect define "applicability" False supported by 's1/infection-2@1'
+  expect finding "f.amox" False supported by 's1/infection-2@1'
+  expect finding "f.avoid-nitro-g6pd" False supported by 's1/g6pd-7@1', 's1/infection-2@1'
+  expect finding "f.avoid-nitro-term" False supported by 's1/infection-2@1', 's1/term-6@1'
+  expect finding "f.avoid-tmp-term" False supported by 's1/infection-2@1', 's1/term-6@1'
+  expect finding "f.ceph" False supported by 's1/infection-2@1'
+  expect finding "f.fosfo" False supported by 's1/infection-2@1'
+  expect finding "f.nitro-t1" False supported by 's1/infection-2@1', 's1/noalt-8@1', 's1/t1-3@1'
+  expect finding "f.nitro-t2" False supported by 's1/infection-2@1', 's1/noalt-8@1'
+  expect marker "f.nitro-t2-alt"
+  expect marker "f.nitro-t3"
+  expect finding "f.tmp-t1" False supported by 's1/infection-2@1', 's1/noalt-8@1', 's1/t1-3@1'
+  expect marker "f.tmp-t2"
+  expect marker "f.tmp-t3"

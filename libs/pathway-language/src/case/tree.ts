@@ -42,7 +42,7 @@ export interface CaseExpectNode {
   readonly value: (typeof DECISIONS)[number] | (typeof DISPOSITIONS)[number] | null;
   /** After `because`: always there with Unknown, never otherwise. */
   readonly causes: readonly string[] | null;
-  /** After `supported by`, each as `source/localId@revision`. Null when the line does not state them. */
+  /** After `supported by`, each as `source/localId@revision`; empty for `supported by none`. Null when the line does not state them. */
   readonly supportedBy: readonly string[] | null;
 }
 

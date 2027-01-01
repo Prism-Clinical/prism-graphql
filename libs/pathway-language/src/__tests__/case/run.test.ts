@@ -144,6 +144,11 @@ describe('reading an expect line', () => {
     expect(line('marker "a" True')[2]).toContain("'True' does not belong here.");
     expect(line('define "a" True extra')).toEqual(['SYNTAX_ERROR', '8:26', expect.stringContaining("'extra' does not belong here.")]);
   });
+  it("'supported by none' says that no record stands behind the result", () => {
+    expect(one(`${AFFIRMED}  expect define "applicability" True supported by none\n`).expects[0]!.supportedBy).toEqual([]);
+    expect(runCase(one(`${AFFIRMED}  expect define "applicability" True supported by none\n`), GERD).passed).toBe(true);
+    expect(runCase(one(`${AFFIRMED}  expect define "p.demo" True supported by none\n`), GERD).differences).toMatchObject([{ expected: 'True supported by none', actual: "True supported by 's1/r1@1'" }]);
+  });
   it('a rule expected twice is an error (R-CASE-2)', () => {
     expect(problem(`${AFFIRMED}  expect define "a" True\n  expect marker "a"\n`)).toEqual(['REPEATED_CLAUSE', '9:3', '"a" already has an expected result, on line 8. Each rule is expected once in a case.']);
   });
