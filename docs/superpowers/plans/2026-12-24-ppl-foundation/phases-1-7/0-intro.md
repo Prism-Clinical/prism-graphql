@@ -25,6 +25,8 @@
 
 **Full Epic records 2027-01-01** (branch `docs/ppl-epic-full-records`). Lines marked [ER] come from EPIC = [`2026-12-31-ppl-epic-full-records-design.md`](../../../specs/2026-12-31-ppl-epic-full-records-design.md), whose five decisions the owner approved on 2027-01-01. A record now has a list of codes, which changes P3.1. Five cards are new: P3.1c, P3.1d and P3.1e in the Epic service, and P3.11a and P3.11b in the library. They fit the finished phase 2 (`feat/ppl-phase2` at 3225b180), which knows one record type. They bring Epic records as far as the engine. No care plan can use one yet: see "Open" in P3.11b.
 
+**Date settings 2027-01-01.** Lines marked [DS] in P3.0a, P3.1b and P3.10 come from the owner's answers of that day to open points 1, 3 and 4 on clinic dates, which are recorded under P3.1a: the server sets "today" once at the start of a run and saves it; a clinic with no time zone filled in runs in UTC and the results say so; a case file writes the clinic's local time and states the zone once.
+
 **`NOT_AVAILABLE_YET` [LI].** The spec says "not available yet" without a code. This is that code (IMPROVE section 10). The parser reads a new form into the tree. The compiler refuses it with this code, at the form, until the slice that gives it effect. A form is never accepted and ignored.
 
 Each card follows the same steps: write the listed tests, see them fail, build, see them pass, run the full suite and typecheck, commit, push, stop. Needs and review marks are in the [README table](../README.md#slices-and-status). New test files go in `src/__tests__/`, under a folder matching the source.

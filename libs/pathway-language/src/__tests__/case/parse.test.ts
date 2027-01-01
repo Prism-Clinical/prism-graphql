@@ -311,6 +311,8 @@ describe('context', () => {
     // The zone line may come after the time that needs it.
     expect(only(read(`${HEAD}  record Tuple { ${KEY}, observed: @2026-12-27T20:00:00.000-05:00 }\n  zone 'America/New_York'\n`)).records[0]!.built!.observed).toEqual({ state: 'present', value: EIGHT_PM });
 
+    // A case may state the fallback zone of a clinic with none filled in.
+    expect(only(read(`${HEAD}  zone 'UTC'\n  now @2026-12-28T01:00:00.000+00:00\n`)).context!.runDate).toEqual({ date: '2026-12-28', time: { utc: '2026-12-28T01:00:00.000Z', zone: 'UTC' } });
     const inNY = (fields: string) => problem(read(`${NY}  record Tuple { ${KEY}, ${fields} }\n`));
     expect(inNY(`observed: @2026-12-27T20:00:00.000-06:00`)).toEqual({ code: 'SYNTAX_ERROR', at: '7:72', message: "@2026-12-27T20:00:00.000-06:00 does not match the time zone America/New_York: at that moment the clinic's clock shows 2026-12-27T21:00:00. Check the offset." });
     expect(inNY(`observed: @2026-07-04T09:30:00.000-05:00`).message).toContain('does not match the time zone');
@@ -318,7 +320,7 @@ describe('context', () => {
     expect(inNY(`observed: @2026-12-27T20:00:00.000`).message).toContain('is not a time a case can write (no-offset)');
     expect(inNY(`storedAt: @2026-12-27`).message).toContain("'storedAt' holds a time.");
     expect(fieldProblem(`observed: @2026-12-27T20:00:00.000-05:00`)).toMatchObject({ code: 'SYNTAX_ERROR', at: '6:72', message: expect.stringContaining('states no time zone') });
-    expect(problem(read(`${HEAD}  zone 'New York'\n`))).toMatchObject({ code: 'SYNTAX_ERROR', at: '6:8', message: "'New York' is not a time zone. A clinic's time zone is a region name, such as 'America/New_York'." });
+    expect(problem(read(`${HEAD}  zone 'New York'\n`))).toMatchObject({ code: 'SYNTAX_ERROR', at: '6:8', message: "'New York' is not a time zone. A clinic's time zone is a region name, such as 'America/New_York', or 'UTC' for a clinic with none filled in." });
     expect(problem(read(`${HEAD}  zone 'Etc/UTC'\n`)).code).toBe('SYNTAX_ERROR');
     expect(problem(read(`${NY}  zone 'America/Chicago'\n`)).code).toBe('REPEATED_CLAUSE');
     expect(problem(read(`${NY}  today @2026-12-27\n  now @2026-12-27T20:00:00.000-05:00\n`))).toMatchObject({ code: 'REPEATED_CLAUSE', message: expect.stringContaining("both 'today' and 'now'") });

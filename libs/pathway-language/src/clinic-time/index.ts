@@ -1,21 +1,24 @@
 /**
  * Part B of the time module (card P3.0a): the clinic's clock.
  *
- * This is the only place where a UTC time becomes a clinic date. It never reads the clock, has no default zone
+ * This is the only place where a UTC time becomes a clinic date. It never reads the clock, picks no zone by itself
  * and never uses the machine's own zone. The zone rules are the platform's, through `Intl.DateTimeFormat` given a
  * count of milliseconds. It imports part A and nothing else, and nothing in `src/` outside this folder imports it.
  */
-import { daysBetween, isRefused, readDate, readOffsetTime, readPartialDate, recordDate } from '../time';
+import { daysBetween, FALLBACK_ZONE, isRefused, readDate, readOffsetTime, readPartialDate, recordDate } from '../time';
 import type { CalendarDate, Moment, PartialDate, RecordDate, Refused } from '../time';
 
 type Wall = { date: string; hour: number; minute: number; second: number };
 
 const formats = new Map<string, Intl.DateTimeFormat>();
 
-/** Throws unless the name has a `/`, does not begin with `Etc/`, and the platform accepts it. */
+/**
+ * Throws unless the name has a `/`, does not begin with `Etc/`, and the platform accepts it. `UTC` is accepted too:
+ * the caller passes it for a clinic with no zone filled in (owner, 2027-01-01). The module picks no zone by itself.
+ */
 export function checkZone(name: string): void {
   if (formats.has(name)) return;
-  if (typeof name !== 'string' || !name.includes('/') || name.startsWith('Etc/')) {
+  if (name !== FALLBACK_ZONE && (typeof name !== 'string' || !name.includes('/') || name.startsWith('Etc/'))) {
     throw new RangeError(`A clinic's time zone is a region name such as America/New_York. ${JSON.stringify(name)} is not one.`);
   }
   // The platform throws a RangeError of its own for a name it does not know.

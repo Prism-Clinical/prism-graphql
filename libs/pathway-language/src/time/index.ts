@@ -231,8 +231,14 @@ export function momentsOf(date: CalendarDate): { earliest: Moment; latest: Momen
 }
 
 /**
+ * The zone of a clinic with no time zone filled in (owner, 2027-01-01). It stands for that and for nothing else: a
+ * real zone is a region name with a `/`. A run that used it says so with its results (card P3.10).
+ */
+export const FALLBACK_ZONE = 'UTC';
+
+/**
  * The only way to make a `RecordDate`. With a time, it refuses a date that is more than 12 hours behind the UTC
- * time or more than 14 hours ahead of it, and a zone name that is empty, has no `/` or begins with `Etc/`.
+ * time or more than 14 hours ahead of it, and a zone name that is empty, has no `/` or begins with `Etc/`, other than `FALLBACK_ZONE`.
  *
  * It holds no zone rules, so it does not check that the date is right for the zone, and it cannot tell a real
  * region name from an invented one. `checkZone` of `src/clinic-time/` does that.
@@ -244,7 +250,7 @@ export function recordDate(date: string, time: null | { readonly utc: string; re
   const utc = readMoment(time.utc);
   if (isRefused(utc)) return utc;
   const { zone } = time;
-  if (typeof zone !== 'string' || !zone.includes('/') || zone.startsWith('Etc/')) return refuse('bad-zone', String(zone));
+  if (zone !== FALLBACK_ZONE && (typeof zone !== 'string' || !zone.includes('/') || zone.startsWith('Etc/'))) return refuse('bad-zone', String(zone));
   const { earliest, latest } = momentsOf(day);
   if (compareMoments(utc, earliest) < 0 || compareMoments(utc, latest) > 0) return refuse('date-far-from-time', date);
   return Object.freeze({ date: day, time: Object.freeze({ utc, zone }) }) as RecordDate;

@@ -620,7 +620,7 @@ export function parseCases(sourceText: string, fileName: string): { readonly tre
         if (word === 'zone') {
           if (!once('zone', span)) continue;
           const text = reader.text(parsed.STRING().symbol);
-          if (text !== null && reader.zone !== text.value) report('SYNTAX_ERROR', reader.tokenSpan(parsed.STRING().symbol), `${quote(text.value)} is not a time zone. A clinic's time zone is a region name, such as 'America/New_York'.`);
+          if (text !== null && reader.zone !== text.value) report('SYNTAX_ERROR', reader.tokenSpan(parsed.STRING().symbol), `${quote(text.value)} is not a time zone. A clinic's time zone is a region name, such as 'America/New_York', or 'UTC' for a clinic with none filled in.`);
         } else if (word !== 'subject' && word !== 'snapshot') {
           misplaced(Object.hasOwn(TUPLE_STATEMENTS, word) ? `a Tuple: ${word} Tuple { … }` : word === 'program' ? "the library and its version: program Name version '1.0.0'" : 'a date, such as @2026-12-27');
         } else if (once(word, span)) {
