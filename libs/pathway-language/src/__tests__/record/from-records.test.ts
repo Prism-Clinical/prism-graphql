@@ -32,7 +32,7 @@ import {
   type UnreadValue,
 } from '../../index';
 import { rawInput } from '../../record/bridge';
-import { canonicalJson, oldRecord, payloadIdentity } from '../../s1/payload';
+import { canonicalJson, oldRecord, oldStatement, payloadIdentity } from '../../s1/payload';
 import { recordDate, type RecordDate } from '../../time';
 
 const ROOT = join(__dirname, '..', '..', '..');
@@ -368,7 +368,7 @@ describe('identity (card P3.1, through the bridge)', () => {
   it('two coverage statements that differ only in unrecognized text are different', () => {
     const coverage = (text: string) => buildCoverage({ ...(statement(ESTABLISHED.coverage[0], [...STATEMENT, 'status', 'attestedBy']) as any), unrecognized: [unrecognized('note', text)] });
     const good = typed(ESTABLISHED);
-    const [first, again, second] = rawInput({ ...good, snapshot: buildSnapshot({ ...good.snapshot, coverage: ['first', 'first', 'second'].map(coverage) }) }).snapshot.coverage;
+    const [first, again, second] = rawInput({ ...good, snapshot: buildSnapshot({ ...good.snapshot, coverage: ['first', 'first', 'second'].map(coverage) }) }).snapshot!.coverage.map((s) => oldStatement(s as never));
     expect(canonicalJson(first!)).toBe(canonicalJson(again!));
     expect(canonicalJson(first!)).not.toBe(canonicalJson(second!));
     expect(first).toEqual({ ...ESTABLISHED.coverage[0], note: 'first' });

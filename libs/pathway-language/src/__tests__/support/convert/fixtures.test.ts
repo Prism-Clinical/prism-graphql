@@ -6,7 +6,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { rawInput } from '../../../record/bridge';
-import { oldRecord, oldRetraction, payloadIdentity } from '../../../s1/payload';
+import { oldRecord, oldRetraction, oldStatement, payloadIdentity } from '../../../s1/payload';
 import { EVIDENCE_FIXTURES } from '../../conformance';
 import { JSON_FIXTURES, WITHOUT_KEY, WITHOUT_KEY_ID } from './fixtures-to-ts';
 
@@ -49,7 +49,7 @@ describe('the typed evidence fixtures and their JSON originals', () => {
     // The engine gets word for word the JSON that the original gave it, but for a record without a key.
     // From card P3.10 on, S1 reads the typed record itself: what it builds from it is the JSON of the original.
     const given = rawInput(typed.input!);
-    const old = { ...given, revisions: given.revisions.map((r) => oldRecord(r as never).old), retractions: given.retractions.map((r) => oldRetraction(r as never)) };
+    const old = { ...given, revisions: given.revisions.map((r) => oldRecord(r as never).old), retractions: given.retractions.map((r) => oldRetraction(r as never)), snapshot: { id: given.snapshot!.id, coverage: given.snapshot!.coverage.map((s) => oldStatement(s as never)), failures: given.snapshot!.failures.map((s) => oldStatement(s as never)), rejectedItems: given.snapshot!.rejectedItems.map((s) => oldStatement(s as never)) } };
     expect(plain(old)).toEqual({
       ...rest,
       subject: context.subject,

@@ -342,6 +342,30 @@ export function oldRetraction(given: Retraction): JsonObject {
   return withUnrecognized({ id, key: { source: key.source, ...members({ localId: key.localId }, `${where}.key`) }, ...members(fields, where) }, unrecognized, where);
 }
 
+/**
+ * A value kept as it was received, because no typed form holds it: provenance, or a member that could not be read.
+ * TEMPORARY P5.8: results show it as received until the result types are rebuilt.
+ */
+export type Received = JsonValue;
+/** A snapshot statement in the old JSON form: what the digest of a statement is made of, and what results show. */
+export type ReceivedStatement = JsonObject;
+/** The text that identifies a value: its RFC 8785 form. */
+export const identityText = (v: object): string => canonicalJson(v as JsonValue);
+
+type Statement = { readonly id: string; readonly appliesTo: Field<string>; readonly unrecognized: readonly Unrecognized[] };
+
+/**
+ * The old digest input of a typed statement (card P3.13), so that statement digests do not change. Today's
+ * `appliesTo` is an object that holds the snapshot's ID. Absent becomes a missing member; malformed becomes the
+ * JSON value of its kind, read back from its text.
+ */
+export function oldStatement(given: Statement): ReceivedStatement {
+  const { id, appliesTo, unrecognized, ...fields } = given;
+  const where = `The statement ${id}`;
+  const applies: Field<unknown> = appliesTo.state === 'present' ? { state: 'present', value: { snapshot: appliesTo } } : appliesTo;
+  return withUnrecognized({ id, ...members({ appliesTo: applies, ...(fields as { [name: string]: Field<unknown> }) }, where) }, unrecognized, where);
+}
+
 // ---------- What the later stages read of a retained record (card P3.11): a field in its three states.
 
 /** A field of a retained record as a stage reads it: what it holds, that it is not there, or that it cannot be read. */

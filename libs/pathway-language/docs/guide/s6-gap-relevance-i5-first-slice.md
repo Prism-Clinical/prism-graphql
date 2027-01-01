@@ -1,5 +1,7 @@
 ## S6: gap relevance (I5, first slice)
 
+> **Changed by card P3.13.** The lists of a snapshot take typed statements made by the builder (`buildCoverage`, `buildFailure`, `buildRejectedItem`), and S6 reads them itself. A typed statement is judged and shown in the JSON form described below, which S6 builds from it, so its digest, its label and every result are what the same statement in JSON gives. Exact duplicates still merge, typed or JSON; the same ID with different content still stays separate. A built statement in the list of another kind is a configuration error. Statements in JSON are still taken from the entry points that are not typed yet (until card P5.8).
+
 `experimentalGapRelevance` decides, for **one** query-bound evaluation, which gaps could affect the query (contract §1.5, §4.1 “Gap relevance boundary”). It produces coverage cells and, per gap, `Relevant` or `Irrelevant` with the checks behind it. It computes no base result, decides no materiality, attributes no final causes, produces no `Evidence<Boolean>` and emits no Need. A relevant gap is not itself `Missing` or `Conflicting`.
 
 ```ts
