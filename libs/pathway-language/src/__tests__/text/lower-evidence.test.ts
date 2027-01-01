@@ -1,18 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { compiledKind } from '../../compile/compile';
-import { register } from '../../compile/registry';
-import type { CompiledProgram, QueryContract } from '../../compile/types';
-import { experimentalCompile, experimentalCompilePreview, experimentalNeedIdentity, type JsonValue } from '../../index';
+import type { QueryContract } from '../../compile/types';
+import { contractDigest, contractDigestProjection } from '../../identity';
 import { lowerAsk, lowerEvidence } from '../../text/lower-evidence';
 import { resolveNames } from '../../text/names';
 import { parseProgram } from '../../text/parse';
 import type { EvidenceNode } from '../../text/tree';
 
-const LIB = join(__dirname, '../../..');
-const DOCS = join(LIB, '../../docs/superpowers/records/pathway-language');
 const text = (name: string) => readFileSync(join(__dirname, '../programs', name), 'utf8');
-const json = (path: string) => JSON.parse(readFileSync(path, 'utf8')) as JsonValue;
 
 /** Every `evidence` of a text program with its lowered contract and the errors of lowering it. */
 function lowerAll(source: string) {
@@ -32,59 +27,13 @@ function lowerAll(source: string) {
     });
 }
 
-/** The JSON program compiled, in the mode that accepts it. */
-function compiledJson(program: JsonValue): CompiledProgram {
-  const normal = experimentalCompile(program);
-  if (normal.outcome === 'Compiled') return normal.package;
-  const preview = experimentalCompilePreview(program);
-  if (preview.outcome !== 'PreviewPackage') throw new Error(JSON.stringify(preview.diagnostics));
-  return preview.package;
-}
-
-/** The JSON package with each evidence contract replaced by the one lowered from text, as a package of its own. */
-function withTextContracts(pkg: CompiledProgram, lowered: ReturnType<typeof lowerAll>): CompiledProgram {
-  const contracts = new Map(lowered.map((l) => [l.name, l.contract]));
-  const replaced = { ...pkg, declarations: pkg.declarations.map((d) => (d.kind === 'EvidenceQuery' ? { ...d, contract: contracts.get(d.id)! } : d)) };
-  return register({ package: replaced }, compiledKind(pkg)!).package;
-}
-
-const withoutLocations = (value: unknown) => value === undefined ? undefined : JSON.parse(JSON.stringify(value, (key, v) => (key === 'location' || key === 'locations' ? undefined : v)));
-const identity = (pkg: CompiledProgram, query: string) =>
-  experimentalNeedIdentity({ package: pkg as never, query, subject: 'p1', contextEpisode: { known: 'E1' }, contextEncounter: { known: 'N1' } });
-
-const PROGRAMS: [string, string, string][] = [
-  ['schematic', 'schematic.ppl', join(LIB, 'try/programs/schematic.ppl.json')],
-  ['GERD synthetic', 'gerd-synthetic.ppl', join(LIB, 'try/gerd/synthetic.ppl.json')],
-  ['GERD source preview', 'gerd-preview.ppl', join(LIB, 'try/gerd/source-preview.ppl.json')],
-  ['UTI draft', 'uti.ppl', join(DOCS, 'gap-analysis/uti-treatment/uti.ppl.json')],
-];
-
-describe('P2.5 the trial programs: text evidence gives the JSON version\'s contract and digest', () => {
-  it.each(PROGRAMS)('%s', (_name, textFile, jsonFile) => {
-    const lowered = lowerAll(text(textFile));
-    expect(lowered.flatMap((l) => l.errors)).toEqual([]);
-    const pkg = compiledJson(json(jsonFile));
-    const queries = pkg.declarations.filter((d) => d.kind === 'EvidenceQuery');
-    expect(lowered.map((l) => l.name).sort()).toEqual(queries.map((q) => q.id).sort());
-    expect(queries.length).toBeGreaterThan(0);
-
-    const fromText = withTextContracts(pkg, lowered);
-    for (const q of queries) {
-      if (q.kind !== 'EvidenceQuery') continue;
-      const l = lowered.find((x) => x.name === q.id)!;
-      // The whole contract, which covers the fixed parts the compiler writes: its kind and the pending obligation (R-LANG-9).
-      expect(withoutLocations(l.contract)).toEqual(withoutLocations(q.contract));
-      expect(withoutLocations(l.ask ?? undefined)).toEqual(withoutLocations(q.assessment));
-      // The identity of the need, with the contract digest in it, from the engine's own function.
-      const expected = identity(pkg, q.id);
-      expect(identity(fromText, q.id)).toEqual(expected);
-      if (q.contract.kind === 'explicit-assertion-v0') expect((expected as { key: { contractDigest: { sha256: string } } }).key.contractDigest.sha256).toMatch(/^[0-9a-f]{64}$/);
-    }
-  });
-
-  it('covers complete contracts, undecided criteria and whole undecided rules', () => {
-    const kinds = new Set(PROGRAMS.flatMap(([, textFile]) => lowerAll(text(textFile)).map((l) => l.contract!.kind)));
-    expect([...kinds].sort()).toEqual(['explicit-assertion-v0', 'hole']);
+describe('P2.5 the trial programs: every evidence lowers with no error', () => {
+  // What each contract says, and its digest, is in packages.test.ts, word for word.
+  it('complete contracts and whole undecided rules are among them', () => {
+    const lowered = ['schematic.ppl', 'gerd-synthetic.ppl', 'gerd-preview.ppl', 'uti.ppl'].map((file) => lowerAll(text(file)));
+    expect(lowered.flat().flatMap((l) => l.errors)).toEqual([]);
+    expect(lowered.map((l) => l.length > 0)).toEqual([true, true, true, true]);
+    expect([...new Set(lowered.flat().map((l) => l.contract!.kind))].sort()).toEqual(['explicit-assertion-v0', 'hole']);
   });
 });
 
@@ -114,29 +63,13 @@ const lowerOne = (source: string, parseErrors: string[] = []) => {
   const ask = lowerAsk(node, (code, span, message) => errors.push(`${code} ${span.start.line}:${span.start.column} ${message}`));
   return { contract, ask, errors };
 };
-/** The digest of evidence "E" in a JSON program that has the same contract but for `change`. */
-const J_CONTRACT = (encounter: JsonValue): JsonValue => ({
-  retrieve: { type: 'demo-model/DemoAssessment@0.1', sources: ['s1', 's2'], valueSet: 'vs/x@1' },
-  corrections: { authority: 'demo-policy/same-source-amend@1' },
-  admissible: { episode: { eq: [{ field: ['c', 'episode'] }, { ref: 'ctx.episode' }] }, encounter, assertionKind: { in: ['ClinicianDocumented'] } },
-  policy: 'explicit-assertion-v0',
-  establishes: { eq: [{ field: ['c', 'assertion'] }, { enum: 'AssertionValue.Affirmed' }] },
-  refutes: { eq: [{ field: ['c', 'assertion'] }, { enum: 'AssertionValue.Denied' }] },
-  obligations: [{ disjoint: ['establishes', 'refutes'] }],
-});
-const jsonPackage = (encounter: JsonValue) =>
-  compiledJson({
-    ppl: { languageVersion: 'ppl-1', capabilityProfileVersion: 'ppl-core-v0' },
-    package: { id: 'X', state: 'Draft' },
-    valueSets: { 'vs/x@1': { expansion: [{ system: 'cs', code: 'c' }], coveredSystems: ['cs'] } },
-    applicability: { id: 'A', kind: 'Predicate', expr: { all: [] } },
-    nodes: [{ id: 'E', kind: 'EvidenceQuery', subject: 'patient', output: 'Evidence<Boolean>', contract: J_CONTRACT(encounter) }],
-  });
-const SAME: JsonValue = { eq: [{ field: ['c', 'encounter'] }, { ref: 'ctx.encounter' }] };
-const digestOf = (pkg: CompiledProgram, contract?: QueryContract | null) => {
-  const used = contract === undefined ? pkg : withTextContracts(pkg, [{ name: 'E', contract, ask: null, errors: [] }]);
-  return (identity(used, 'E') as { key: { contractDigest: { sha256: string } } }).key.contractDigest.sha256;
+/** The digest of a complete contract, over one value set with one code. */
+const digestOf = (contract: QueryContract | null) => {
+  if (contract?.kind !== 'explicit-assertion-v0') throw new Error('not a complete contract');
+  const program = { languageVersion: 'ppl-2', capabilityProfileVersion: 'ppl-core-v0', valueSets: { 'vs/x@1': { id: 'vs/x@1', expansion: [{ system: 'cs', code: 'c' }], coveredSystems: ['cs'] } } } as const;
+  return contractDigest(contractDigestProjection(program, { kind: 'EvidenceQuery', id: 'E', subject: 'patient', output: 'Evidence<Boolean>', contract, cites: [], location: '' })).sha256;
 };
+const SAME_ENCOUNTER_DIGEST = '444378e0edba56c428090b0efbd1e4bf70fcac148a9a8a7ccda7e6346f46a00e';
 
 describe('P2.5 one evidence statement', () => {
   it('lowers to the typed contract, with each ID and version joined as id@version', () => {
@@ -153,15 +86,14 @@ describe('P2.5 one evidence statement', () => {
       establishes: { field: 'assertion', enumType: 'AssertionValue', value: 'Affirmed', location: 'x.ppl:14:20' },
       refutes: { field: 'assertion', enumType: 'AssertionValue', value: 'Denied', location: 'x.ppl:15:16' },
     });
-    expect(digestOf(jsonPackage(SAME), contract)).toBe(digestOf(jsonPackage(SAME)));
+    expect(digestOf(contract)).toBe(SAME_ENCOUNTER_DIGEST);
   });
 
-  it("'admit episode same, encounter any' matches the episode-only program's digest, and differs from 'encounter same'", () => {
+  it("'admit episode same, encounter any' has a digest of its own", () => {
     const { contract, errors } = lowerOne(evidence({ admit: "admit episode same, encounter any, kind 'ClinicianDocumented'" }));
     expect(errors).toEqual([]);
-    const episodeOnly = jsonPackage({ anyInEpisode: true });
-    expect(digestOf(episodeOnly, contract)).toBe(digestOf(episodeOnly));
-    expect(digestOf(episodeOnly)).not.toBe(digestOf(jsonPackage(SAME)));
+    expect(contract).toMatchObject({ admissible: { episode: 'same', encounter: 'any' } });
+    expect(digestOf(contract)).toBe('62aa3270e7a86d977cd61737dc4e500923fa4f41689bd7cc6073accf3b6a73f2');
   });
 
   it('a rationale, added or changed, leaves the contract and its digest equal (PSC A19)', () => {
@@ -170,7 +102,7 @@ describe('P2.5 one evidence statement', () => {
       const { contract, errors } = lowerOne(evidence({}, [rationale]));
       expect(errors).toEqual([]);
       expect(contract).toEqual(plain);
-      expect(digestOf(jsonPackage(SAME), contract)).toBe(digestOf(jsonPackage(SAME)));
+      expect(digestOf(contract)).toBe(SAME_ENCOUNTER_DIGEST);
     }
   });
 

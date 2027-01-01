@@ -1,6 +1,7 @@
 import type { ParserRuleContext, TerminalNode, Token } from 'antlr4ng';
 import { quote } from '../quote';
 import { buildCondition, limitsIn } from './conditions';
+import type { ShortNames } from './conditions';
 import type { PplCode, PplDiagnostic } from './diagnostic';
 import { buildEvidence } from './evidence';
 import { buildEvent, buildKnown, buildOnlyOne, buildReading } from './measures';
@@ -14,6 +15,8 @@ import {
   CitationSha256Context,
   DefinitionsSectionContext,
   ExpressionDefinitionContext,
+  IncludeDefinitionContext,
+  PartsDeclarationContext,
   StatementContext,
 } from './grammar/generated/PplParser';
 import type {
@@ -21,16 +24,20 @@ import type {
   ExpressionContext,
   IdentifierContext,
   ProgramContext,
+  QualifiedIdentifierContext,
+  ReferenceContext,
 } from './grammar/generated/PplParser';
 import type { Span } from './span';
-import { asNames, decodeText, reportRepeats, spanBetween } from './text';
+import { asNames, belongsInMainFile, buildReference, decodeText, nameToken, reportRepeats, shownName, spanBetween } from './text';
 import type { TreeTools } from './text';
 import type {
   CitationNode,
   ConditionNode,
   CoversNode,
   ExpansionNode,
+  IncludeNode,
   LineRangeNode,
+  NameRef,
   NumberNode,
   ProgramNode,
   QuoteNode,
@@ -62,7 +69,10 @@ const rules = (statement: string, state: ClauseState, clauses: readonly string[]
  */
 export const CLAUSES: readonly ClauseRule[] = [
   ...rules('library', 'required', ['version']),
-  ...rules('library', 'optional', ['nonclinical', 'rationale']),
+  ...rules('library', 'optional', ['nonclinical', 'rationale', 'parts']),
+  // CQL lets the version be left out; PPL requires it (R-FILE-9).
+  ...rules('include', 'required', ['version']),
+  ...rules('include', 'optional', ['called']),
 
   ...rules('codesystem', 'optional', ['version', 'rationale', 'cites']),
   ...rules('valueset', 'optional', ['version', 'rationale', 'cites']),
@@ -164,14 +174,22 @@ export function buildTree(ctx: ProgramContext, file: string): { tree: ProgramNod
 
   const text = (node: TerminalNode): TextNode => decodeText(node.symbol, file, report);
 
-  const name = (ctx: IdentifierContext): TextNode => text((ctx.IDENTIFIER() ?? ctx.QUOTEDIDENTIFIER() ?? ctx.DELIMITEDIDENTIFIER())!);
+  const name = (ctx: IdentifierContext): TextNode => decodeText(nameToken(ctx), file, report);
+
+  const ref = (ctx: ReferenceContext): NameRef => buildReference(ctx, file, report);
+
+  /** The name of a library. A dotted name is kept as written. */
+  const libraryName = (ctx: QualifiedIdentifierContext): TextNode => ({
+    span: spanOf(ctx),
+    value: [...ctx.qualifier().map((q) => q.identifier()), ctx.identifier()].map((part) => name(part).value).join('.'),
+  });
 
   /** A declaration's name for `rule`, read without reporting: the statement's own builder reports a bad escape, once. */
-  const quietName = (ctx: IdentifierContext): string => decodeText((ctx.IDENTIFIER() ?? ctx.QUOTEDIDENTIFIER() ?? ctx.DELIMITEDIDENTIFIER())!.symbol, file, () => {}).value;
+  const quietName = (ctx: IdentifierContext): string => decodeText(nameToken(ctx), file, () => {}).value;
 
   /** Builds one condition and checks that a limit is the whole of a `define` and nothing else (R-LIM-2). */
   const condition = (ctx: ExpressionContext): ConditionNode => {
-    const node = buildCondition(ctx, file, report);
+    const node = buildCondition(ctx, file, report, shortNames);
     const alone = ctx.parent instanceof ExpressionDefinitionContext && node.kind === 'limit';
     for (const limit of alone ? [] : limitsIn(node)) {
       report('LIMIT_NOT_ALONE', limit.span, 'A limit must be the whole condition of a define of its own. Give this limit a name with define, and use that name here.');
@@ -238,7 +256,7 @@ export function buildTree(ctx: ProgramContext, file: string): { tree: ProgramNod
   const annotations = (list: readonly AnnotationContext[]) => {
     const clauses: { clause: string; span: Span }[] = [];
     let rationale: TextNode | null = null;
-    let cites: readonly TextNode[] | null = null;
+    let cites: readonly NameRef[] | null = null;
     for (const annotation of list) {
       const r = annotation.rationaleClause();
       const c = annotation.citesClause();
@@ -248,7 +266,7 @@ export function buildTree(ctx: ProgramContext, file: string): { tree: ProgramNod
       } else if (c !== null) {
         clauses.push({ clause: 'cites', span: spanOf(c) });
         if (cites === null) {
-          cites = c.identifier().map(name);
+          cites = c.reference().map(ref);
           reportRepeats(asNames(cites), 'cites', report);
         }
       }
@@ -276,9 +294,9 @@ export function buildTree(ctx: ProgramContext, file: string): { tree: ProgramNod
 
     const expansion = ctx.expansionDeclaration();
     if (expansion !== null) {
-      const [valuesetName, ...covered] = expansion.identifier();
-      declaration = quietName(valuesetName!);
-      const valuesetNode = name(valuesetName!);
+      const [valuesetName, ...covered] = expansion.reference();
+      declaration = buildReference(valuesetName!, file, () => {}).value;
+      const valuesetNode = ref(valuesetName!);
       const brace = word(expansion, '{');
       if (brace !== undefined && expansion.expansionCode().length === 0) {
         report('SYNTAX_ERROR', between(word(expansion, 'codes')!, expansion.stop!), "An expansion with no codes is written 'codes none', not 'codes { }'.");
@@ -293,14 +311,14 @@ export function buildTree(ctx: ProgramContext, file: string): { tree: ProgramNod
         kind: 'expansion',
         span,
         valueset: valuesetNode,
-        covers: covered.map(name),
-        codes: expansion.expansionCode().map((code) => ({ span: spanOf(code), code: text(code.codeId().STRING()), system: name(code.identifier()) })),
+        covers: covered.map(ref),
+        codes: expansion.expansionCode().map((code) => ({ span: spanOf(code), code: text(code.codeId().STRING()), system: ref(code.reference()) })),
         rationale,
         cites,
       };
       reportRepeats(asNames(node.covers), 'covers', report);
       // An item is its code-system name and its code together (R-LANG-17).
-      const items = node.codes.map(({ span: at, code, system }) => ({ span: at, key: JSON.stringify([system.value, code.value]), shown: `${quote(code.value, "'")} from "${system.value}"` }));
+      const items = node.codes.map(({ span: at, code, system }) => ({ span: at, key: quote([system.value, code.value]), shown: `${quote(code.value, "'")} from ${shownName(system)}` }));
       reportRepeats(items, 'codes', report);
       return node;
     }
@@ -394,12 +412,12 @@ export function buildTree(ctx: ProgramContext, file: string): { tree: ProgramNod
     }
     const sequence = ctx.sequenceDeclaration();
     if (sequence !== null) {
-      declaration = quietName(sequence.identifier(0)!);
+      declaration = quietName(sequence.identifier());
       return buildSequence(sequence, ctx.annotation(), tools);
     }
     const reading = ctx.readingDeclaration();
     if (reading !== null) {
-      declaration = quietName(reading.identifier(0)!);
+      declaration = quietName(reading.identifier());
       return buildReading(reading, tools);
     }
     const event = ctx.eventDeclaration();
@@ -409,12 +427,12 @@ export function buildTree(ctx: ProgramContext, file: string): { tree: ProgramNod
     }
     const known = ctx.knownDeclaration();
     if (known !== null) {
-      declaration = quietName(known.identifier(0)!);
+      declaration = quietName(known.identifier());
       return buildKnown(known, ctx.annotation(), tools);
     }
     const onlyOne = ctx.onlyOneDeclaration();
     if (onlyOne !== null) {
-      declaration = quietName(onlyOne.identifier(0)!);
+      declaration = quietName(onlyOne.identifier());
       return buildOnlyOne(onlyOne, ctx.annotation(), tools);
     }
     const recommendation = ctx.recommendationDeclaration()!;
@@ -425,23 +443,64 @@ export function buildTree(ctx: ProgramContext, file: string): { tree: ProgramNod
   const tools: TreeTools = { file, report, check, annotations, condition };
 
   const libraryCtx = ctx.libraryDefinition();
-  const versionCtx = libraryCtx.versionSpecifier();
+  const partCtx = ctx.partDefinition();
+  const headerCtx = (libraryCtx ?? partCtx)!;
+  const versionCtx = libraryCtx?.versionSpecifier() ?? null;
   const nonclinical = word(ctx, 'nonclinical');
   const rationaleCtx = ctx.rationaleClause();
-  const libraryEnd = rationaleCtx?.stop ?? nonclinical ?? libraryCtx.stop!;
-  check('library', spanOf(libraryCtx), versionCtx === null ? [] : [{ clause: 'version', span: spanOf(versionCtx) }]);
+  const libraryEnd = rationaleCtx?.stop ?? nonclinical ?? headerCtx.stop!;
+  const qualified = headerCtx.qualifiedIdentifier();
+
+  // ---- Several files (R-FILE-1, R-FILE-2, R-FILE-9).
+
+  const partsCtxs = ctx.partsDeclaration();
+  if (libraryCtx !== null) {
+    check('library', spanOf(libraryCtx), [
+      ...(versionCtx === null ? [] : [{ clause: 'version', span: spanOf(versionCtx) }]),
+      ...partsCtxs.map((parts) => ({ clause: 'parts', span: spanOf(parts) })),
+    ]);
+  }
+  const partNode = partCtx === null ? null : { span: spanOf(partCtx), name: name(partCtx.identifier()) };
   const library = {
-    span: between(libraryCtx.start!, libraryEnd),
-    name: {
-      span: spanOf(libraryCtx.qualifiedIdentifier()),
-      value: [...libraryCtx.qualifiedIdentifier().qualifier().map((q) => q.identifier()), libraryCtx.qualifiedIdentifier().identifier()]
-        .map((part) => name(part).value)
-        .join('.'),
-    },
+    span: partCtx === null ? between(headerCtx.start!, libraryEnd) : spanOf(qualified),
+    name: libraryName(qualified),
     version: versionCtx === null ? null : text(versionCtx.STRING()),
-    nonclinical: nonclinical === undefined ? null : { span: between(nonclinical, nonclinical) },
-    rationale: rationaleCtx === null ? null : text(rationaleCtx.STRING()),
+    nonclinical: nonclinical === undefined || partCtx !== null ? null : { span: between(nonclinical, nonclinical) },
+    rationale: rationaleCtx === null || partCtx !== null ? null : text(rationaleCtx.STRING()),
   };
+  const notInPart = (at: Span, what: string): void => {
+    if (partCtx !== null) report('SYNTAX_ERROR', at, belongsInMainFile(what));
+  };
+  if (nonclinical !== undefined) notInPart(between(nonclinical, nonclinical), "'nonclinical'");
+  if (rationaleCtx !== null) notInPart(spanOf(rationaleCtx), "The plan's 'rationale'");
+  // `parts` and `include` stand before every other statement. A later one is read all the same, so that the names
+  // it gives are known and one mistake stays one error.
+  let others = false;
+  for (const child of ctx.children) {
+    if (child instanceof PartsDeclarationContext || child instanceof IncludeDefinitionContext) {
+      const keyword = child.start!;
+      if (partCtx !== null) notInPart(spanOf(child), `'${keyword.text}'`);
+      else if (others) report('SYNTAX_ERROR', between(keyword, keyword), `'${keyword.text}' stands at the top of the file, after the library's own lines and before every other statement. Move it there.`);
+    } else if (child instanceof StatementContext || child instanceof DefinitionsSectionContext) others = true;
+  }
+  const partsLists = partsCtxs.map((parts) => ({ span: spanOf(parts), names: parts.identifier().map(name) }));
+  for (const { names } of partsLists) reportRepeats(asNames(names), 'parts', report);
+  const includes = ctx.includeDefinition().map((include): IncludeNode => {
+    const includeVersion = include.versionSpecifier();
+    const called = include.localIdentifier();
+    check('include', between(include.start!, include.qualifiedIdentifier().stop!), [
+      ...(includeVersion === null ? [] : [{ clause: 'version', span: spanOf(includeVersion) }]),
+      ...(called === null ? [] : [{ clause: 'called', span: spanOf(called) }]),
+    ]);
+    return {
+      span: spanOf(include),
+      library: libraryName(include.qualifiedIdentifier()),
+      version: includeVersion === null ? null : text(includeVersion.STRING()),
+      // Without `called`, as in CQL. Read without reporting: `libraryName` has reported a bad escape in it.
+      shortName: called === null ? decodeText(nameToken(include.qualifiedIdentifier().identifier()), file, () => {}) : name(called.identifier()),
+    };
+  });
+  const shortNames: ShortNames = partCtx !== null ? 'any' : new Set(includes.map((include) => include.shortName.value));
 
   const statements: StatementNode[] = [];
   // One list, in the order written: the definitions section adds no level to the tree (R-DEF-1).
@@ -452,12 +511,15 @@ export function buildTree(ctx: ProgramContext, file: string): { tree: ProgramNod
       statements.push(statement(statementCtx));
       declaration = null;
     }
-    if (child instanceof DefinitionsSectionContext || child instanceof StatementContext) last = child.stop ?? last;
+    if (child instanceof DefinitionsSectionContext || child instanceof StatementContext || child instanceof PartsDeclarationContext || child instanceof IncludeDefinitionContext) last = child.stop ?? last;
   }
   const tree: ProgramNode = {
     span: between(ctx.start!, last),
     languageVersion: { span: between(ctx.start!, ctx.NUMBER().symbol), value: Number(ctx.NUMBER().symbol.text) },
     library,
+    ...(partNode === null ? {} : { part: partNode }),
+    ...(partsLists[0] === undefined ? {} : { parts: partsLists[0] }),
+    ...(includes.length === 0 ? {} : { includes }),
     statements,
   };
   return { tree, diagnostics };

@@ -5,6 +5,7 @@
  * identity; input order, revision-ID order and timestamps never choose a revision. Output
  * lists are sorted only for stable representation (contract §5.3).
  */
+import { quote } from '../quote';
 import { builtKind } from '../record/build';
 import type { EvidenceRecord, Field, Retraction } from '../record/types';
 import { compareMoments, keepOrder } from '../time';
@@ -45,9 +46,9 @@ const CAUSE_ORDER: readonly S1Cause[] = ['Missing', 'Conflicting', 'Invalid'];
 
 // ---------- identity helpers (tuples stay tuples; ids below are internal map keys only)
 
-const keyId = (k: RecordKey): string => JSON.stringify([k.source, k.localId]);
-const refId = (r: RevisionRef): string => JSON.stringify([r.source, r.localId, r.revision]);
-const retractionId = (r: RetractionRef): string => JSON.stringify([r.source, r.id]);
+const keyId = (k: RecordKey): string => quote([k.source, k.localId]);
+const refId = (r: RevisionRef): string => quote([r.source, r.localId, r.revision]);
+const retractionId = (r: RetractionRef): string => quote([r.source, r.id]);
 const sameKey = (a: RecordKey, b: RecordKey): boolean => a.source === b.source && a.localId === b.localId;
 
 /** Compare by Unicode code point (contract §5.3), not UTF-16 code unit. */
@@ -429,7 +430,7 @@ export function resolveRevisionHistory(input: S1Input): S1Result {
       }
       if (targetGroup && targetGroup.variants.size > 1) {
         const tvs = [...targetGroup.variants.values()];
-        const disagree = new Set(tvs.map((x) => JSON.stringify([x.payload['recordType'], x.payload['subject']]))).size > 1;
+        const disagree = new Set(tvs.map((x) => quote([x.payload['recordType'] ?? null, x.payload['subject'] ?? null]))).size > 1;
         if (disagree) {
           undeterminable('Conflicting', 'CorrectionBoundaryUndeterminable', t);
           continue;

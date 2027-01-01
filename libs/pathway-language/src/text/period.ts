@@ -10,7 +10,7 @@ import { PeriodEndsContext, PeriodLastsContext, PeriodOneForEachContext, PeriodS
 import type { PeriodDeclarationContext } from './grammar/generated/PplParser';
 import { pinnedId } from './lower-evidence';
 import type { NameTable } from './names';
-import { reportRepeats, spanBetween } from './text';
+import { reportRepeats, shownName, spanBetween } from './text';
 import type { FoundClause, ListItem, Report, TreeTools } from './text';
 import type { DuringNode, EventNode, PeriodNode, PeriodStartNode, ProgramNode, QuantityNode, TextNode } from './tree';
 
@@ -35,7 +35,7 @@ const daysOf = (quantity: QuantityNode): string => {
 /** Builds one `period` statement. */
 export function buildPeriod(ctx: PeriodDeclarationContext, tools: TreeTools): PeriodNode {
   const { file, report } = tools;
-  const { spanOf, name, words } = helpers(tools);
+  const { spanOf, name, ref, words } = helpers(tools);
   const found: FoundClause[] = [];
   const starts: PeriodStartNode[] = [];
   let oneForEach: PeriodNode['oneForEach'] = null;
@@ -50,17 +50,17 @@ export function buildPeriod(ctx: PeriodDeclarationContext, tools: TreeTools): Pe
     } else if (clause instanceof PeriodStartsContext) {
       found.push({ clause: 'starts', span });
       const quantity = clause.quantity();
-      const names = clause.identifier();
+      const field = clause.identifier();
       starts.push({
         span,
         where: words(clause)[1]!.text as PeriodStartNode['where'],
         length: quantity === null ? null : buildWholeLength(quantity, file, report, 'starts'),
-        field: names.length > 1 ? name(names[0]!) : null,
-        event: name(names.at(-1)!),
+        field: field === null ? null : name(field),
+        event: ref(clause.reference()),
       });
     } else if (clause instanceof PeriodEndsContext) {
       found.push({ clause: 'ends on', span });
-      ends ??= { span, event: name(clause.identifier()) };
+      ends ??= { span, event: ref(clause.reference()) };
     } else if (clause instanceof PeriodLastsContext) {
       found.push({ clause: 'lasts at most', span });
       const quantity = buildWholeLength(clause.quantity(), file, report, 'lasts at most');
@@ -73,9 +73,9 @@ export function buildPeriod(ctx: PeriodDeclarationContext, tools: TreeTools): Pe
   // R-LANG-17: a line written twice is never reached the second time. `2 weeks` and `14 days` are one length.
   reportRepeats(
     starts.map(({ span, where, length, field, event }): ListItem => {
-      const shown = `${lengthText(length, field)}${where} "${event.value}"`;
+      const shown = `${lengthText(length, field)}${where} ${shownName(event)}`;
       const perUnit = length?.unit && !length.unit.quoted ? (lengthWord(length.unit.value)?.milliseconds ?? null) : null;
-      const key = perUnit === null ? shown : `${Number(length!.value) * perUnit} ms ${where} "${event.value}"`;
+      const key = perUnit === null ? shown : `${Number(length!.value) * perUnit} ms ${where} ${shownName(event)}`;
       return { span, key, shown: `'${shown}'` };
     }),
     'starts',

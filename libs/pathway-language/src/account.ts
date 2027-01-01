@@ -10,6 +10,7 @@
  * The same bytes sent twice are one record. A record with no readable key or revision has no reference, so it
  * is listed apart, by its place in the input.
  */
+import { quote } from './quote';
 import type { NodeRef, RevisionRef, S1Result, UndeclaredField } from './s1/types';
 import type { SelectionResult } from './s4/types';
 import { compareNodes } from './s6/base';
@@ -70,7 +71,7 @@ export interface ItemAccounting {
   readonly unrecognizedFields: readonly { readonly record: NodeRef; readonly fields: readonly UndeclaredField[] }[];
 }
 
-const id = (n: NodeRef): string => JSON.stringify([n.revision.source, n.revision.localId, n.revision.revision, n.digest ?? null]);
+const id = (n: NodeRef): string => quote([n.revision.source, n.revision.localId, n.revision.revision, n.digest ?? null]);
 const sameRef = (a: RevisionRef, b: RevisionRef): boolean => a.source === b.source && a.localId === b.localId && a.revision === b.revision;
 const setAside = (record: NodeRef, reason: AccountReason, copies: number): AccountEntry => ({ record, copies, status: 'setAside', reason });
 
@@ -122,7 +123,7 @@ export function accountFor(sources: readonly string[], s1: S1Result, s4: Selecti
     for (const revision of key.revisions) {
       for (const variant of revision.variants) {
         const record: NodeRef = revision.variants.length > 1 ? { revision: revision.ref, digest: variant.digest } : { revision: revision.ref };
-        const fields = new Map(variant.occurrences.flatMap((o) => o.undeclaredFields).map((f) => [JSON.stringify([f.path, f.value]), f])); // ponytail: the same field sent with its members in another order is listed twice
+        const fields = new Map(variant.occurrences.flatMap((o) => o.undeclaredFields).map((f) => [quote([f.path, f.value]), f])); // ponytail: the same field sent with its members in another order is listed twice
         if (fields.size > 0) unrecognizedFields.push({ record, fields: [...fields.values()] });
         const copies = variant.occurrences.length;
         if (revision.state === 'superseded') entries.push(setAside(record, 'amended', copies));

@@ -9,15 +9,15 @@ Experimental and nonclinical. 169 small cases, as typed data, that say what each
 | `evaluation-s1`, `-s2`, `-s3`, `-s5`, `-s6` | 87 | Whole evaluations that stay unresolved, by the earliest stage that gives a cause |
 | `evaluation-gaps` | 11 | The same, when only coverage, failures or rejected items give a cause |
 | `preview` | 3 | A query with an undecided part |
-| `compilation` | 2 | A query that must not compile. No test runs these two, as before |
+| `compilation` | 2 | A query that must not compile |
 
-Each name ends in `.fixtures.ts`. `model.ts` has the types and the short forms, and says what a record or statement holds when a fixture does not say. `queries.ts` has the seven queries. They are still in the form of today's compiler, so phase 5 has to turn them into text when it removes that form.
+Each name ends in `.fixtures.ts`. `model.ts` has the types and the short forms, and says what a record or statement holds when a fixture does not say. `queries.ts` has the seven queries. Each is the PPL text of one evidence rule in a short complete program.
 
 To add a fixture, add it to the file of the stage it tests, and change `COUNTS` in `fixtures.test.ts`.
 
 ## Where they came from
 
-They were written once, by `support/convert/fixtures-to-ts.ts`, from the JSON in `docs/superpowers/records/pathway-language/conformance/explicit-assertion-v0/`. That JSON stays as history. Until P5.9, `support/convert/fixtures.test.ts` checks that each fixture still says what its original says. The one difference is the digests of records, which card P4.4 changed: the test works out each new digest from the original's own record.
+They were written once, by a converter, from the JSON in `docs/superpowers/records/pathway-language/conformance/explicit-assertion-v0/`. That JSON stays as history. Until card P5.9 deleted the converter, a test checked that each fixture still said what its original says. The one difference was the digests of records, which card P4.4 changed.
 
 Left out, because every fixture had the same value or no test read it: `policy`, `evidenceModel`, `comparison`, `requestedOutputs`, the context's `clock` and `mode`, and `supersedesSnapshot`.
 

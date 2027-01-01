@@ -7,9 +7,10 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ACCOUNT_REASONS, type ItemAccounting } from '../account';
-import { experimentalCompile, type CompiledPackage, type JsonValue } from '../index';
+import type { CompiledPackage, JsonValue } from '../index';
 // The engine's own function, which is no longer part of the public API (card P5.8).
 import { executeRawTyped as experimentalExecuteFromRawRecords } from './support/typed-records';
+import { compileText } from '../text/compile';
 import { scenarioInput } from './support/scenario';
 import { t12Problems } from './support/accounting';
 import { AMEND, CTX, INADMISSIBLE, NONINF, OUT, PKG, REFUTING, SUPPORTING, UNCLASSIFIED, evidence, history, pkg, retract, rev, show, snap, sup, type J } from './support/s6-records';
@@ -166,10 +167,10 @@ describe('T12 over the trial scenarios', () => {
   const LIB = join(__dirname, '..', '..');
   const load = (path: string) => JSON.parse(readFileSync(join(LIB, path), 'utf8'));
   it.each([
-    ['try/scenarios', 'try/programs/schematic.ppl.json'],
-    ['try/gerd/scenarios', 'try/gerd/synthetic.ppl.json'],
+    ['try/scenarios', 'try/programs/schematic.ppl'],
+    ['try/gerd/scenarios', 'try/gerd/synthetic.ppl'],
   ])('%s', (folder, program) => {
-    const compiled = experimentalCompile(load(program));
+    const compiled = compileText(readFileSync(join(LIB, program), 'utf8'), program);
     if (compiled.outcome !== 'Compiled') throw new Error('the trial program compiles');
     const scenarios = readdirSync(join(LIB, folder)).filter((name) => name.endsWith('.json'));
     expect(scenarios.length).toBeGreaterThan(3);

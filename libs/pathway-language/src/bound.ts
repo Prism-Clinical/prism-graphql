@@ -16,7 +16,8 @@
  * result of this very run, so gap relevance reads one evaluation's inputs and never reattaches
  * statements or S1 rejected items afterwards by matching identifiers.
  */
-import { compiledKind, contractHoles } from './compile/compile';
+import { contractHoles } from './compile/markers';
+import { compiledKind } from './compile/registry';
 import type { CompiledPackage, ExplicitAssertionContract, ExplicitAssertionSettings, PreviewPackage } from './compile/types';
 import { quote } from './quote';
 import { builtKind } from './record/build';
@@ -34,7 +35,7 @@ export class QuerySelectionConfigurationError extends Error {}
 
 /** Runtime inputs only: there is no field for a value set, expansion, rule, envelope, authority or earlier-stage result. */
 export interface QuerySelectionInput {
-  /** A CompiledPackage produced by experimentalCompile in this process. */
+  /** A CompiledPackage produced by compileText in this process. */
   readonly package: CompiledPackage;
   /** The ID of a complete EvidenceQuery declaration in `package`. */
   readonly query: string;
@@ -172,7 +173,7 @@ export function queryContract(pkg: unknown, query: unknown, fail: (m: string) =>
     const b = typeof s4 === 'object' && s4 !== null && previewCompleteSelections.has(s4) ? bindings.get(s4) : undefined;
     // Holes are authoring state, not patient uncertainty (§6.1): no other route evaluates a preview query.
     if (!b || b.package !== pkg || b.query !== query) fail('preview packages are not evaluated here; authoring holes are never Missing or False');
-  } else if (kind !== 'CompiledPackage') fail('package must be a CompiledPackage produced by experimentalCompile in this process');
+  } else if (kind !== 'CompiledPackage') fail('package must be a CompiledPackage produced by compileText in this process');
   const decl = (pkg as CompiledPackage).declarations.find((d) => d.id === query);
   if (!decl || decl.kind !== 'EvidenceQuery') return fail(`query ${quote(query)} is not an EvidenceQuery of the package`);
   // Unreachable for a CompiledPackage (compile() checks every contract is complete) and for a preview selection (checked when it was made).
@@ -201,7 +202,7 @@ export function selectForQuery(input: QuerySelectionInput): SelectionResult {
  * query ID exactly as `selectForQuery` binds it, and is the capability `queryContract` checks.
  */
 export function selectForPreviewCompleteQuery(pkg: PreviewPackage, query: string, input: RuntimeInput & { readonly snapshot: EvaluationSnapshot }, fail: (m: string) => never): SelectionResult {
-  if (compiledKind(pkg) !== 'PreviewPackage') fail('expected a PreviewPackage produced by experimentalCompilePreview in this process');
+  if (compiledKind(pkg) !== 'PreviewPackage') fail('expected a PreviewPackage produced by compileTextPreview in this process');
   const decl = pkg.declarations.find((d) => d.id === query);
   if (!decl || decl.kind !== 'EvidenceQuery') return fail(`query ${quote(query)} is not an EvidenceQuery of the package`);
   const contract = decl.contract;

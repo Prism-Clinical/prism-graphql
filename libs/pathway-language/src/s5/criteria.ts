@@ -9,7 +9,8 @@
  * It classifies nothing, selects nothing and decides no materiality. Pure; detached, deep-frozen.
  */
 import { queryContract, selectionQuery } from '../bound';
-import { ENUMS, detach } from '../compile/compile';
+import { ENUMS } from '../compile/catalogue';
+import { detach } from '../compile/registry';
 import type { EnumCriterion, ExplicitAssertionContract } from '../compile/types';
 import { quote } from '../quote';
 import type { Payload } from '../s1/payload';

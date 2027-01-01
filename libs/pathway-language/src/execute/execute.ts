@@ -6,7 +6,8 @@
  * (S1–S6), reads no patient record and generates no Need. Pure: no I/O, no clock, no input
  * mutation; results are detached and deep-frozen like compiler results.
  */
-import { compiledKind, contractHoles, detach } from '../compile/compile';
+import { contractHoles } from '../compile/markers';
+import { compiledKind, detach } from '../compile/registry';
 import type { CompiledDeclaration, CompiledPackage, Expr, PreviewPackage } from '../compile/types';
 import { quote } from '../quote';
 import { compareCodePoints } from '../s1/resolve';
@@ -345,7 +346,7 @@ function evaluate<R>(pkg: CompiledPackage | PreviewPackage, evidence: ReadonlyMa
   /** R-FIX-5: the undecided items that matter to a finding or recommendation, with the causes of the unknown evidence that does. Null without such an item. */
   const undecided = (output: string, part: 'status' | 'disposition'): Marked | null => {
     const found = [...matters(pkg, output, { declarations: new Map([...values].map(([id, v]) => [id, settled(v)])), conditions })];
-    // By what each name is here, because a JSON program may give a hole elsewhere the ID of a query.
+    // What matters holds evidence as well; the static marker names the undecided items, in their order.
     const holes = (staticMarkers.get(`${output}.${part}`) ?? []).filter((hole) => found.includes(hole));
     const causes = found.flatMap((name) => {
       const v = values.get(name);

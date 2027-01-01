@@ -12,7 +12,7 @@
 import { sameEncounterContext, strict } from './assessment';
 import type { AssessmentEvidenceRecord } from './assessment-record';
 import { verifiedTransition, type SnapshotContent } from './assessment-snapshot';
-import { compiledKind, detach } from './compile/compile';
+import { compiledKind, detach } from './compile/registry';
 import type { CompiledPackage } from './compile/types';
 import { executeFromRawRecords, type RawExecutionInput, type RawExecutionResult } from './execute/raw';
 import { contractDigest, contractDigestProjection, readFields, type ContractDigest } from './identity';
@@ -92,7 +92,7 @@ export function reevaluateAssessmentTransition(input: AssessmentReevaluationInpu
   };
   const f = readFields(input, ['package', 'query', 'transition', 'subject', 'contextEpisode', 'contextEncounter'], 'results come only from evaluating the verified transition', fail);
   const pkg = f.get('package') as CompiledPackage;
-  if (compiledKind(pkg) !== 'CompiledPackage') fail('package must be a CompiledPackage produced by experimentalCompile in this process (preview packages are not evaluated here)');
+  if (compiledKind(pkg) !== 'CompiledPackage') fail('package must be a CompiledPackage produced by compileText in this process (preview packages are not evaluated here)');
   const child = f.get('transition') as SnapshotContent;
   const t = verifiedTransition(child);
   if (!t) return fail('transition must be an output of experimentalNextAssessmentInput in this process (copied or edited inputs are never verified)');

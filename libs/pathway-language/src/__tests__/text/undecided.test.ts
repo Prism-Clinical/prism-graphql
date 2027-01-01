@@ -4,9 +4,9 @@ import { contractHoles } from '../../compile/markers';
 import { register } from '../../compile/registry';
 import type { CompiledProgram, PreviewPackage } from '../../compile/types';
 import { evaluateProgram, STRING_REFS } from '../../execute/execute';
-import { experimentalCompilePreview, type JsonValue } from '../../index';
 // The engine's own functions, which are no longer part of the public API (card P5.8).
 import { queryNeed } from '../../need';
+import { compileTextPreview } from '../../text/compile';
 import { lowerDeclarations } from '../../text/lower-declarations';
 import { resolveNames } from '../../text/names';
 import { parseProgram } from '../../text/parse';
@@ -14,10 +14,9 @@ import type { UndecidedType } from '../../text/tree';
 import { previewParts, undecidedItems } from '../../text/undecided';
 
 const LIB = join(__dirname, '../../..');
-const withoutLocations = (value: unknown) => JSON.parse(JSON.stringify(value, (key, v) => (key === 'location' || key === 'locations' ? undefined : v)));
 
 /**
- * The preview package of a text program, put together by hand until `compileTextPreview` exists (P2.8). The
+ * The preview package of a text program, put together by hand. The
  * declarations are in written order unless `order` gives another; every source here is written in dependency order.
  */
 function preview(source: string, order?: readonly string[]) {
@@ -44,37 +43,38 @@ function preview(source: string, order?: readonly string[]) {
 }
 
 describe.each([
-  ['the GERD source preview', 'src/__tests__/programs/gerd-preview.ppl', 'try/gerd/source-preview.ppl.json', 3],
-  ['the UTI draft', 'src/__tests__/programs/uti.ppl', '../../docs/superpowers/records/pathway-language/gap-analysis/uti-treatment/uti.ppl.json', 4],
-])('P2.7 %s: text gives the JSON preview', (_, textFile, jsonFile, count) => {
-  const json = experimentalCompilePreview(JSON.parse(readFileSync(join(LIB, jsonFile), 'utf8')) as JsonValue);
-  if (json.outcome !== 'PreviewPackage') throw new Error('the JSON program must compile as a preview');
-  const text = preview(readFileSync(join(LIB, textFile), 'utf8'), json.package.declarations.map((d) => d.id));
+  ['the GERD source preview', 'src/__tests__/programs/gerd-preview.ppl', 3],
+  ['the UTI draft', 'src/__tests__/programs/uti.ppl', 4],
+])('P2.7 %s', (_, file, count) => {
+  const source = readFileSync(join(LIB, file), 'utf8');
+  // What the package says of its undecided items is in packages.test.ts, word for word. Here the compiler's own parts are
+  // put together by hand, and must give the same.
+  const compiled = compileTextPreview(source, 'x.ppl');
+  if (compiled.outcome !== 'PreviewPackage') throw new Error('the program must compile as a preview');
+  const text = preview(source, compiled.package.declarations.map((d) => d.id));
 
   it('has no errors', () => {
     expect(text.errors).toEqual([]);
   });
-  it('markers are equal', () => {
-    expect(text.pkg.markers).toEqual(json.package.markers);
-    expect(text.pkg.markers.length).toBeGreaterThan(0);
-  });
-  it('undecided items are equal, ignoring location', () => {
-    expect(withoutLocations(text.pkg.holes)).toEqual(withoutLocations(json.package.holes));
-    expect(text.pkg.holes).toHaveLength(count);
-  });
-  it('publication is blocked, and what can still be read is equal', () => {
-    expect(text.pkg.publication).toBe('Blocked');
-    expect(text.pkg.publication).toBe(json.package.publication);
-    expect(text.pkg.inspectable).toEqual(json.package.inspectable);
+  it('the markers, the undecided items, what blocks it and what can still be read are those of the compiled preview', () => {
+    const { markers, holes, publication, inspectable } = compiled.package;
+    expect(text.pkg).toMatchObject({ markers, holes, publication, inspectable });
+    expect(markers.length).toBeGreaterThan(0);
+    expect(holes).toHaveLength(count);
+    expect(publication).toBe('Blocked');
   });
   it('normal compilation reports each item once', () => {
     expect(text.undecided.map((d) => d.split(' ')[0])).toEqual(Array(count).fill('UNDECIDED_ITEM'));
   });
-  it('the engine runs the text preview and finds the same markers itself', () => {
+  it('the engine runs the preview and finds the same markers itself', () => {
     // Evidence that has a rule is supplied as missing; evidence that is undecided takes none.
-    const missing = new Map(json.package.declarations.flatMap((d) => (d.kind === 'EvidenceQuery' && contractHoles(d.contract).length === 0 ? [[d.id, { status: 'Unresolved' as const, causes: ['Missing' as const], candidateEvidenceIds: [] }] as const] : [])));
-    const run = (pkg: PreviewPackage) => evaluateProgram(pkg, missing, STRING_REFS, 'supplied').outputs;
-    expect(withoutLocations(run(text.pkg))).toEqual(withoutLocations(run(json.package)));
+    const missing = new Map(text.pkg.declarations.flatMap((d) => (d.kind === 'EvidenceQuery' && contractHoles(d.contract).length === 0 ? [[d.id, { status: 'Unresolved' as const, causes: ['Missing' as const], candidateEvidenceIds: [] }] as const] : [])));
+    const { outputs } = evaluateProgram(text.pkg, missing, STRING_REFS, 'supplied');
+    const found = (o: unknown): readonly string[] | undefined => (o as { marker?: { holes: readonly string[] } } | undefined)?.marker?.holes;
+    for (const { output, holes } of text.pkg.markers) {
+      const [id, part] = output in outputs ? [output, null] : [output.slice(0, output.lastIndexOf('.')), output.slice(output.lastIndexOf('.') + 1)];
+      expect([output, found(part === null ? outputs[id] : (outputs[id] as unknown as Record<string, unknown>)[part])]).toEqual([output, holes]);
+    }
   });
 });
 

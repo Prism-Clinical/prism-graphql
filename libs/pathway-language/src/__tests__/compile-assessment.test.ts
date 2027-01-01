@@ -11,7 +11,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { canonicalJson } from '../s1/payload';
-import { compiledKind } from '../compile/compile';
+import { compiledKind } from '../compile/registry';
 import { contractDigest, contractDigestProjection } from '../identity';
 import { compileText, compileTextPreview } from '../index';
 import { needTyped } from './support/typed-records';

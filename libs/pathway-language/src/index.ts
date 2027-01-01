@@ -62,7 +62,7 @@ export type {
   ValueSetExpansion,
 } from './s2/types';
 export { checkEncounterScope as experimentalCheckEncounterScope, EncounterCheckConfigurationError } from './s3/encounter';
-export { EPISODE_ONLY_ENCOUNTER_RULE, SAME_ENCOUNTER_RULE, SAME_EPISODE_RULE } from './compile/compile';
+export { EPISODE_ONLY_ENCOUNTER_RULE, SAME_ENCOUNTER_RULE, SAME_EPISODE_RULE } from './compile/legacy-rules';
 export type {
   ContextCause,
   EncounterBinding,
@@ -218,8 +218,6 @@ export {
   AssessmentReevaluationConfigurationError,
 } from './assessment-reevaluation';
 export type { AssessmentEvaluation, AssessmentReevaluation, AssessmentReevaluationInput, AssessmentReevaluationResponse } from './assessment-reevaluation';
-export { compile as experimentalCompile, compilePreview as experimentalCompilePreview } from './compile/compile';
-// The text compiler (P2.8). After phase 5 it is the only public compiler.
 export { compileText, compileTextPreview } from './text/compile';
 export type { TextCompileOptions, TextCompileResult, TextPreviewResult } from './text/compile';
 export { publicationBlockers } from './publication';
@@ -230,20 +228,15 @@ export type {
   CompiledPackage,
   CompiledProgram,
   CompiledReference,
-  CompileFailure,
-  CompileResult,
   ContractHole,
   CriterionHole,
   CriterionSlot,
   DependencyEdge,
-  Diagnostic,
-  DiagnosticCode,
   EnumCriterion,
   ExplicitAssertionContract,
   Expr,
   HoleInfo,
   IncompleteExplicitAssertionContract,
-  PreviewCompileResult,
   PreviewMarker,
   PreviewPackage,
   QueryContract,

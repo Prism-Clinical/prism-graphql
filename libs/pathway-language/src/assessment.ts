@@ -12,7 +12,7 @@
  * a reported assertion bound privately to the exact package object and query it was validated
  * against; it is never a Finding, query truth or evidence.
  */
-import { compiledKind, detach } from './compile/compile';
+import { compiledKind, detach } from './compile/registry';
 import { idHash, type IdValue } from './identity/encode';
 import { builtKind } from './record/build';
 import type { AssessmentDescriptor, CompiledDeclaration, CompiledPackage, ExplicitAssertionContract } from './compile/types';
@@ -87,7 +87,7 @@ export interface AssessmentActorContext {
 
 /** The current evaluation input (the QueryNeedInput runtime fields) plus the trusted harness state and the untrusted submission. */
 export interface AssessmentValidationInput extends RawExecutionInput {
-  /** The current CompiledPackage, produced by experimentalCompile in this process. */
+  /** The current CompiledPackage, produced by compileText in this process. */
   readonly package: CompiledPackage;
   readonly requests: readonly AssessmentRequest[];
   readonly registry: readonly SnapshotRegistryEntry[];
@@ -583,7 +583,7 @@ export function validateAssessmentResponse(input: AssessmentValidationInput): As
   const pkg = f.get('package') as CompiledPackage;
   const kind = compiledKind(pkg);
   if (kind === 'PreviewPackage') fail('preview packages are rejected: an authoring hole is never an answerable request');
-  if (kind !== 'CompiledPackage') fail('package must be a CompiledPackage produced by experimentalCompile in this process');
+  if (kind !== 'CompiledPackage') fail('package must be a CompiledPackage produced by compileText in this process');
   // Fingerprinted content (records, retractions, snapshot statements) is copied strictly first, so
   // nothing can disappear before the content digest; captureInput then validates and freezes those
   // copies. Contexts and subject are not snapshot content: they keep the evaluator's own capture and

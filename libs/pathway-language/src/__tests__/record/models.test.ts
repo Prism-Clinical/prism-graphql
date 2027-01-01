@@ -10,6 +10,10 @@ import { absent, buildEpicRecord, buildRecord, builtKind, malformed, present, qu
 import { RECORD_MODELS, modelFields, pinnedModel } from '../../record/models';
 import type { EpicRecord, EvidenceRecord, Field, RecordCode } from '../../record/types';
 import { oldRecord, payloadIdentity, shown } from '../../s1/payload';
+import { patientInput } from '../../case/run';
+import { experimentalExecuteFromRecords } from '../../index';
+import { compileText } from '../../text/compile';
+import { recordDate } from '../../time';
 
 const code = (system: string, value: string): RecordCode => ({ system: present(system), code: present(value) });
 const common = (recordType: Field<string>, assertionKind: string) => ({
@@ -56,7 +60,7 @@ describe('the table', () => {
     expect(RECORD_MODELS.find((m) => m.name === 'epic/Measurement')!.kinds).toEqual(['Measured']);
     expect(RECORD_MODELS.find((m) => m.name === 'epic/ProblemListEntry')!.fields).toBe(RECORD_MODELS.find((m) => m.name === 'epic/VisitDiagnosis')!.fields);
   });
-  it('the catalogue of the two compilers is the demo row, with the values it always had', () => {
+  it('the catalogue of the compiler is the demo row, with the values it always had', () => {
     expect(RECORD_TYPE).toBe('demo-model/DemoAssessment@0.1');
     expect([...ENUMS]).toEqual([
       ['AssertionValue', ['Affirmed', 'Denied', 'Indeterminate']],
@@ -225,5 +229,25 @@ describe('the guard', () => {
   });
   it('the fields of a type are the common ones and then its own', () => {
     expect(modelFields(RECORD_MODELS[3]!)).toEqual(['key', 'revision', 'recordType', 'subject', 'supersedes', 'episode', 'encounter', 'concept', 'author', 'provenance', 'assertionKind', 'clinicalStatus', 'verificationStatus', 'resolved']);
+  });
+});
+
+describe("one run uses one time zone: a type's own dates are looked at too", () => {
+  // Found by review: only `observed` was looked at, so a problem resolved at a time in another zone went through.
+  const program = 'try/programs/schematic.ppl';
+  const lib = join(__dirname, '..', '..', '..');
+  const compiled = compileText(readFileSync(join(lib, program), 'utf8'), program);
+  const input = patientInput(parseCases(readFileSync(join(lib, 'try/scenarios/established.pplcase'), 'utf8'), 'c').tree!.cases[0]!)!;
+  const resolvedIn = (id: string, zone: string) =>
+    epic('epic/ProblemListEntry@0.1', { key: { source: 's1', localId: id }, resolved: present(recordDate('2026-03-01', { utc: '2026-03-01T15:00:00.000Z', zone })) });
+  const run = (...records: EpicRecord[]) => {
+    if (compiled.outcome !== 'Compiled') throw new Error('the schematic program compiles');
+    return experimentalExecuteFromRecords({ package: compiled.package, ...input, records: [...input.records, ...records] });
+  };
+  it('two zones are refused and both are named; one zone runs', () => {
+    expect(run(resolvedIn('p1', 'America/New_York'), resolvedIn('p2', 'America/New_York')).outcome).toBe('Executed');
+    expect(() => run(resolvedIn('p1', 'America/New_York'), resolvedIn('p2', 'America/Chicago'))).toThrow(
+      "One run uses one time zone. The field 'resolved' of the record s1:p1:1 is in 'America/New_York' and The field 'resolved' of the record s1:p2:1 is in 'America/Chicago'.",
+    );
   });
 });

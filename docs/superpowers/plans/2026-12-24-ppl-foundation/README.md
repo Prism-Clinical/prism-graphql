@@ -186,7 +186,7 @@ Only the coordinator edits this table. States: `ready`, `locked`, `working`, `re
 | P5.6 | Execution and preview tests moved | P5.5 | | locked |
 | P5.7 | Assessment tests moved | P5.5 | | locked |
 | P5.8 | Old record entry points and bridge removed | P5.3, P5.6, P5.7 | | built 2027-01-01 on `feat/ppl-remove-json` (03b8f694) |
-| P5.8b | Stage tests on typed records, then the stages stop reading JSON | P5.8 | | first half built on `feat/ppl-stage-tests-typed-records` (98d31b36); second half in progress |
+| P5.8b | Stage tests on typed records, then the stages stop reading JSON | P5.8 | | built: first half on `feat/ppl-stage-tests-typed-records` (98d31b36), second half on `feat/ppl-stages-typed-only` |
 | P5.9 | JSON compiler deleted | P5.1, P5.2, P5.8 | R | locked |
 | P5.10 | JSON files, dependency and CI steps removed | P5.9 | | locked |
 | P5.11 | Check that keeps JSON out; owner accepts | P5.10 | R | locked |

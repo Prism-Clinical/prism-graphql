@@ -6,7 +6,7 @@
  * digest or recency, never combines possibilities, evaluates no criterion and decides no
  * materiality. Everything earlier stages recorded is carried unchanged. Detached and deep-frozen.
  */
-import { detach } from '../compile/compile';
+import { detach } from '../compile/registry';
 import { bindEvidence, boundEvidence, EvidenceHandoffError } from '../handoff';
 import { quote } from '../quote';
 import type { Payload } from '../s1/payload';

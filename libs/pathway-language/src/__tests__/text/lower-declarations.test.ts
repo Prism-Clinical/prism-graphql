@@ -1,14 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { experimentalCompile, type JsonValue } from '../../index';
 import { lowerDeclarations } from '../../text/lower-declarations';
 import { resolveNames } from '../../text/names';
 import { NOT_AVAILABLE_FORMS, type NotAvailableForm } from '../../text/not-available';
 import { parseProgram } from '../../text/parse';
 
-const DOCS = join(__dirname, '../../../../../docs/superpowers/records/pathway-language');
 const withoutLocations = (value: unknown) => JSON.parse(JSON.stringify(value, (key, v) => (key === 'location' || key === 'locations' ? undefined : v)));
-const byId = <T extends { id: string }>(list: readonly T[]) => [...list].sort((a, b) => (a.id < b.id ? -1 : 1));
 
 /** Lowers a whole program. `parseErrors` lists the parser's codes when the program is meant to have some. */
 function lower(source: string, parseErrors: string[] = []) {
@@ -21,29 +18,18 @@ function lower(source: string, parseErrors: string[] = []) {
   return { ...lowered, names: nameErrors.map(show), errors: lowered.diagnostics.map(show) };
 }
 
-describe('P2.6 the R6 GERD program: text gives the JSON compiler\'s declarations, references and value sets', () => {
-  const text = readFileSync(join(__dirname, '../programs/r6-gerd-education.ppl'), 'utf8');
-  const compiled = experimentalCompile(JSON.parse(readFileSync(join(DOCS, 'provider-assessment-loop/artifacts/R6/gerd-education.companion.ppl.json'), 'utf8')) as JsonValue);
-  if (compiled.outcome !== 'Compiled') throw new Error('the R6 program must compile');
-  const pkg = compiled.package;
-  const lowered = lower(text);
+describe('P2.6 the R6 GERD program', () => {
+  const lowered = lower(readFileSync(join(__dirname, '../programs/r6-gerd-education.ppl'), 'utf8'));
 
   it('has no errors', () => {
     expect([...lowered.names, ...lowered.errors]).toEqual([]);
   });
-  it('declarations are equal, ignoring location', () => {
-    expect(withoutLocations(byId(lowered.declarations))).toEqual(withoutLocations(byId(pkg.declarations)));
+  // What each part says is in packages.test.ts, word for word.
+  it('gives its four declarations, two references, one value set and the applicability', () => {
     expect(lowered.declarations.map((d) => d.kind).sort()).toEqual(['EvidenceQuery', 'Predicate', 'Predicate', 'Recommendation']);
-  });
-  it('references are equal, ignoring location, and in the same order', () => {
-    expect(withoutLocations(lowered.references)).toEqual(withoutLocations(pkg.references));
     expect(lowered.references).toHaveLength(2);
-  });
-  it('value sets are equal', () => {
-    expect(Object.fromEntries(lowered.valueSets)).toEqual(pkg.valueSets);
-  });
-  it('names the applicability', () => {
-    expect(lowered.applicabilityId).toBe(pkg.applicabilityId);
+    expect(lowered.valueSets).toHaveLength(1);
+    expect(lowered.declarations.find((d) => d.id === lowered.applicabilityId)).toMatchObject({ kind: 'Predicate', applicability: true });
   });
 });
 
@@ -221,6 +207,9 @@ describe('P2.6 forms that are read but not available yet: one refusal test for e
   const evidenceWith = (change: (clauses: string) => string) => `evidence "E2" ${change(`${EVIDENCE_CLAUSES} established when assertion = 'Affirmed' refuted when assertion = 'Denied'`)}\n`;
   const EVENT = `event "Ev" ${EVIDENCE_CLAUSES} dated by completed use latest elapsed days\n`;
   const PERIOD = `period "P" starts on "Ev" lasts at most 2 weeks\n`;
+  /** BASE with other lines at its top. */
+  const headed = (top: string) => BASE.replace(HEADER.trimEnd(), top);
+  const WHOLE: readonly NotAvailableForm[] = ['codesystem version', 'period', 'parts', 'part', 'include', 'shared name'];
   /** One program for each form. A form that starts to work is removed from the list, and then from here. */
   const SAMPLES: Record<NotAvailableForm, string> = {
     limit: `reading "Rd": "E" at "Ev"\ndefine "L": "Rd".quantity >= 38 weeks\n`,
@@ -233,8 +222,8 @@ describe('P2.6 forms that are read but not available yet: one refusal test for e
     'admit episode any': evidenceWith((c) => c.replace('episode same, encounter same', 'episode any, encounter any')),
     'admit episode earlier': evidenceWith((c) => c.replace('episode same, encounter same', 'episode earlier, encounter any')),
     during: evidenceWith((c) => `${c.replace('episode same, encounter same', 'episode any, encounter any')} during current "P"`),
-    period: PERIOD,
-    'codesystem version': `codesystem "V2": 'v' version '2'\n`,
+    period: defined(PERIOD),
+    'codesystem version': defined(`codesystem "V2": 'v' version '2'\n`),
     'direction against': REC({ direction: 'direction against' }),
     'quoted strength': REC({ strength: "strength 'Strong'" }),
     'clinician with patient': REC({ review: 'review clinician with patient' }),
@@ -246,6 +235,10 @@ describe('P2.6 forms that are read but not available yet: one refusal test for e
     covers: `covers 'f.md' lines 1 to 9\n`,
     sequence: `sequence "S": "Ev" after "Ev2"\n`,
     'one of': `root "Rt" when "D" { choice "Ch" one of { option "O1" when "D" { } option "O2" when "D" { } } }\n`,
+    parts: headed(`${HEADER.trimEnd()} parts "Facts"`),
+    part: headed('ppl 2\npart "Facts" of X'),
+    include: headed(`${HEADER.trimEnd()} include Shared version '1'`),
+    'shared name': `${headed(`${HEADER.trimEnd()} include Shared version '1'`)}define "S": Shared."A"\n`,
   };
 
   it('has a sample for every form of the list, and no other', () => {
@@ -253,9 +246,9 @@ describe('P2.6 forms that are read but not available yet: one refusal test for e
   });
 
   it.each(Object.keys(NOT_AVAILABLE_FORMS) as NotAvailableForm[])('%s', (form) => {
-    const { errors } = lower(form === 'codesystem version' || form === 'period' ? defined(SAMPLES[form]) : `${BASE}${SAMPLES[form]}`, form === 'limit' || form === 'only one' ? expect.anything() : []);
+    const { names, errors } = lower(WHOLE.includes(form) ? SAMPLES[form] : `${BASE}${SAMPLES[form]}`, form === 'limit' || form === 'only one' ? expect.anything() : []);
     const message = NOT_AVAILABLE_FORMS[form];
-    const refusals = errors.filter((e) => e.startsWith('NOT_AVAILABLE_YET'));
+    const refusals = [...names, ...errors].filter((e) => e.startsWith('NOT_AVAILABLE_YET'));
     expect(refusals.length).toBeGreaterThan(0);
     // The form's own refusal is among them: its message starts with the form's name, or with the name as written.
     expect(refusals.some((e) => e.includes(`] ${message} is read`) || (form === 'use' && e.includes("] 'use latest' is read")))).toBe(true);

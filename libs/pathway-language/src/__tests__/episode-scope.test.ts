@@ -36,7 +36,6 @@ import {
 } from '../index';
 import { oldForm } from '../s1/payload';
 import { needTyped, withTypedContent, withTypedParent, resolveTyped, selectForQueryTyped } from './support/typed-records';
-import { asPpl2 } from './support/convert/compare';
 
 type J = { [k: string]: any };
 /** P5.7b: the Need of one query through the typed entry point, on the test's JSON records. */

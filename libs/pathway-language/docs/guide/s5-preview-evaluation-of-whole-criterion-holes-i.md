@@ -12,7 +12,7 @@ const r = experimentalEvaluatePreviewQuery({ package: preview, query: 'q.demo', 
 **Input and ownership.**
 
 - Exactly the query-bound selection fields: `package`, `query`, `subject`, `revisions`, `retractions`, `contextEncounter`, `contextEpisode`. Any other field (a value set, expansion, rule, envelope, authority rule, criterion, payload, possibility or stage result) is rejected.
-- `package` must be a `PreviewPackage` from `experimentalCompilePreview` in this process (compiler registry). A `CompiledPackage` is directed to the normal entry points; copies and fabrications are rejected.
+- `package` must be a `PreviewPackage` from `compileTextPreview` in this process (compiler registry). A `CompiledPackage` is directed to the normal entry points; copies and fabrications are rejected.
 - `query` must be an `EvidenceQuery` of that package.
 - All authored settings come from the preview query. S1 is constructed from them, and S2–S4 run through the same internal code as `experimentalSelectForQuery`, so the S4 facts are identical to a complete twin query’s.
 - The S4 result stays inside the call. Payloads are read only through the evidence handoff, from each possibility’s own binding, so record IDs shared across snapshots or digest-qualified variants cannot be confused. The output is plain data: its copied possibilities are rejected by the normal S5 entry points.

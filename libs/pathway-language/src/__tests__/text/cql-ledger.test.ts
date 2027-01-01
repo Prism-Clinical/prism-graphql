@@ -32,7 +32,6 @@ const REFUSED: readonly (readonly [LedgerRowName, string, string])[] = [
   ['leftOut', 'define "B": "A" implies "C"\n', 'CQL_NOT_SUPPORTED 1:17-24'],
   ['leftOut', 'define "B": AgeInYears()\n', 'CQL_NOT_SUPPORTED 1:13-23'],
   ['leftOut', 'define function "F"(a Integer): a\n', 'CQL_NOT_SUPPORTED 1:8-16'],
-  ['leftOut', "include FHIRHelpers version '4.0.1' called FHIRHelpers\n", 'CQL_NOT_SUPPORTED 1:1-8'],
   ['leftOut', 'parameter "P" Integer default 5\n', 'CQL_NOT_SUPPORTED 1:1-10'],
   ['leftOut', 'context Patient\n', 'CQL_NOT_SUPPORTED 1:1-8'],
   ['leftOut', "using FHIR version '4.0.1'\n", 'CQL_NOT_SUPPORTED 1:1-6'],
@@ -123,6 +122,12 @@ describe('the CQL ledger (T3)', () => {
     expect(spec).toMatch(/concept in /);
     expect(spec).toMatch(/established when \S+ = /);
     expect(parseProgram(spec, 'spec.ppl').diagnostics).toEqual([]);
+  });
+
+  it("uses CQL's 'include', and no longer refuses it (P6.26)", () => {
+    expect(CQL_LEDGER.include).toMatchObject({ decision: 'adopt in part', code: null });
+    expect(CQL_LEDGER.leftOut.feature).not.toContain('include');
+    expect(errors("include FHIRHelpers version '4.0.1' called FHIRHelpers\n")).toEqual([]);
   });
 
   it('reads the statement before and after a CQL statement normally', () => {
@@ -234,7 +239,7 @@ describe('CQL keywords as names (R-LANG-12)', () => {
     const pplWords = [
       ...['reading', 'event', 'known', 'only', 'covers', 'root', 'step', 'stop', 'choice', 'option', 'group', 'recommend', 'sequence'],
       ...['use', 'agreed', 'latest', 'first', 'follows', 'established', 'refuted', 'indeterminate'],
-      ...['reaches', 'earlier', 'counts'],
+      ...['reaches', 'earlier', 'counts', 'part', 'parts'],
     ];
     expect(pplWords.filter((word) => keywords.includes(word))).toEqual([]);
   });

@@ -23,10 +23,9 @@ const CAUSE_ORDER: readonly AnyCause[] = ['Missing', 'Conflicting', 'Unavailable
 const identifier = (v: unknown): v is string => typeof v === 'string' && /\P{White_Space}/u.test(v);
 
 /**
- * Why a pinned expansion is invalid configuration (contract §2.3), or null if it is valid. Shared
- * with the compiler so a compiled program's value sets are exactly those S2 will accept.
+ * Why a pinned expansion is invalid configuration (contract §2.3), or null if it is valid.
  */
-export function expansionProblem(pin: unknown, e: ValueSetExpansion): string | null {
+function expansionProblem(pin: unknown, e: ValueSetExpansion): string | null {
   if (!identifier(pin)) return 'value-set pin must be a well-formed identifier';
   if (!e || e.id !== pin) return `expansion ${quote(e?.id)} does not match pin ${quote(pin)}`;
   if (!Array.isArray(e.coveredSystems) || !e.coveredSystems.every(identifier)) {

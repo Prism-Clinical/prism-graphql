@@ -316,9 +316,9 @@ describe('multi-query raw preview: ownership, capture, failure and shape', () =>
   };
 
   it('13. copied, fabricated and wrong-kind packages, supplied answers and per-query overrides are rejected', () => {
-    bad(JSON.parse(JSON.stringify(PKG)), ok, /produced by experimentalCompilePreview/);
-    bad({ ...PKG }, ok, /produced by experimentalCompilePreview/);
-    bad({ ...PKG, kind: 'CompiledPackage' }, ok, /produced by experimentalCompilePreview/);
+    bad(JSON.parse(JSON.stringify(PKG)), ok, /produced by compileTextPreview/);
+    bad({ ...PKG }, ok, /produced by compileTextPreview/);
+    bad({ ...PKG, kind: 'CompiledPackage' }, ok, /produced by compileTextPreview/);
     for (const f of ['query', 'queries', 'queryPreviewResults', 'queryEvidence', 'previewQuery', 'suppliedQueryResults', 'markers', 'stagesRun', 'queryAuthoring', 'qa', 'qb', 'establishes', 'sources', 'admissible']) {
       bad(PKG, { ...ok, [f]: [] }, new RegExp(`unexpected input field\\(s\\) ${f}`));
     }

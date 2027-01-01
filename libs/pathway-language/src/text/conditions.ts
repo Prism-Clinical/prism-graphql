@@ -1,4 +1,4 @@
-import type { ParserRuleContext, TerminalNode } from 'antlr4ng';
+import type { ParserRuleContext, TerminalNode, Token } from 'antlr4ng';
 import {
   AndExpressionContext,
   BooleanLiteralContext,
@@ -18,7 +18,6 @@ import {
 } from './grammar/generated/PplParser';
 import type {
   ExpressionContext,
-  IdentifierContext,
   IntervalSelectorContext,
   MemberInvocationContext,
   QualifiedMemberInvocationContext,
@@ -31,9 +30,9 @@ import { READING_LENGTH_WORDS, lengthWord } from '../time';
 import { refusal } from './cql-ledger';
 import type { LedgerRowName } from './cql-ledger';
 import type { Span } from './span';
-import { decodeText, spanBetween } from './text';
+import { buildReference, decodeText, nameToken, sharedName, spanBetween } from './text';
 import type { Report } from './text';
-import type { ConditionNode, IntervalNode, LimitNode, QuantityNode, TextNode, UnsupportedNode } from './tree';
+import type { ConditionNode, IntervalNode, LimitNode, NameRef, QuantityNode, TextNode, UnsupportedNode } from './tree';
 
 /**
  * True when the first number, as written, is above the second. The number module compares them (P3.0b). A number
@@ -113,16 +112,20 @@ export function limitsIn(condition: ConditionNode): LimitNode[] {
   return found;
 }
 
+/** The short names this file's `include` lines give; 'any' in a part, whose main file holds those lines (R-FILE-2). */
+export type ShortNames = ReadonlySet<string> | 'any';
+
 /**
  * Builds the node of one condition. Problems go to `report`; the node is always returned.
  *
  * Only `not`, parentheses and the parts of `and` and `or` are built by calling this again, and the source checks
  * limit how deep those nest. A chain of one operator, however long, is unwound with a loop.
+ *
+ * `A."B"` is a name of a shared file when `shortNames` has `A`, and a name with a word after the dot otherwise.
  */
-export function buildCondition(ctx: ExpressionContext, file: string, report: Report = () => undefined): ConditionNode {
+export function buildCondition(ctx: ExpressionContext, file: string, report: Report = () => undefined, shortNames: ShortNames = new Set()): ConditionNode {
   const spanOf = (node: ParserRuleContext): Span => spanBetween(file, node.start!, node.stop!);
-  const name = (id: IdentifierContext): TextNode =>
-    decodeText((id.IDENTIFIER() ?? id.QUOTEDIDENTIFIER() ?? id.DELIMITEDIDENTIFIER())!.symbol, file, report);
+  const text = (token: Token): TextNode => decodeText(token, file, report);
 
   const unsupported = (node: ParserRuleContext, message: string): UnsupportedNode => {
     report('SYNTAX_ERROR', spanOf(node), message);
@@ -148,23 +151,35 @@ export function buildCondition(ctx: ExpressionContext, file: string, report: Rep
     return e;
   };
 
-  /** `"Name".word`, or null when `e` is anything else. */
-  const member = (e: ExpressionContext): { name: TextNode; member: TextNode } | null => {
-    const access = e instanceof TermExpressionContext ? e.expressionTerm() : null;
-    if (!(access instanceof InvocationExpressionTermContext)) return null;
-    const target = access.expressionTerm();
-    const base = target instanceof TermExpressionTermContext ? target.term() : null;
+  /**
+   * The name that begins `e`, and the word after its last dot if there is one: `"Name"`, `"Name".value`,
+   * `Obstetrics."Name"` or `Obstetrics."Name".value`. Null when `e` is anything else.
+   */
+  const named = (e: ExpressionContext): { name: NameRef; member: TextNode | null } | null => {
+    let access = e instanceof TermExpressionContext ? e.expressionTerm() : null;
+    const after: QualifiedMemberInvocationContext[] = [];
+    while (access instanceof InvocationExpressionTermContext) {
+      after.unshift(access.qualifiedInvocation() as QualifiedMemberInvocationContext);
+      access = access.expressionTerm();
+    }
+    const base = access instanceof TermExpressionTermContext ? access.term() : null;
     if (!(base instanceof InvocationTermContext)) return null;
-    return {
-      name: name((base.invocation() as MemberInvocationContext).referentialIdentifier().identifier()),
-      member: afterDot(access.qualifiedInvocation() as QualifiedMemberInvocationContext),
-    };
+    const first = nameToken((base.invocation() as MemberInvocationContext).referentialIdentifier().identifier());
+    // `value` and `elapsed` are words of the language after a dot, not names, so they never name a definition.
+    const second = after[0]?.referentialIdentifier() ?? null;
+    const shared =
+      second !== null &&
+      (shortNames === 'any' ? after.length > 1 || second.getText() !== 'quantity' : shortNames.has(decodeText(first, file, () => undefined).value));
+    const words = shared ? after.slice(1) : after;
+    if (words.length > 1) return null;
+    const name = shared ? sharedName(text(first), text(nameToken(second.identifier()))) : text(first);
+    return { name, member: words[0] === undefined ? null : afterDot(words[0]) };
   };
 
-  /** The name after the dot. `value` and `elapsed` are words of the language there, not names. */
+  /** The word after the dot. */
   const afterDot = (ctx: QualifiedMemberInvocationContext): TextNode => {
     const id = ctx.referentialIdentifier();
-    return id !== null ? name(id.identifier()) : { span: spanBetween(file, ctx.start!, ctx.start!), value: ctx.start!.text! };
+    return id !== null ? text(nameToken(id.identifier())) : { span: spanBetween(file, ctx.start!, ctx.start!), value: ctx.start!.text! };
   };
 
   /** A quantity literal, or null when `e` is anything else. */
@@ -213,10 +228,11 @@ export function buildCondition(ctx: ExpressionContext, file: string, report: Rep
 
   const limit = (e: InequalityExpressionContext | MembershipExpressionContext): ConditionNode => {
     const symbol = e.getChild(1)!.getText();
-    const isReading = (side: ExpressionContext) => ['quantity', 'elapsed'].includes(member(side)?.member.value ?? '');
-    const left = member(inside(e.expression(0)!));
+    const isReading = (side: ExpressionContext) => ['quantity', 'elapsed'].includes(named(side)?.member?.value ?? '');
+    const left = named(inside(e.expression(0)!));
     const right = inside(e.expression(1)!);
-    if (left === null || !['quantity', 'elapsed'].includes(left.member.value)) {
+    const reads = left?.member?.value;
+    if (left === null || (reads !== 'quantity' && reads !== 'elapsed')) {
       const number = quantity(inside(e.expression(0)!));
       if (number !== null && number.unit === null && quantity(right)?.unit != null) {
         return refused(number.span, 'bareNumber', `The bare number ${short(number.value)}`);
@@ -238,7 +254,7 @@ export function buildCondition(ctx: ExpressionContext, file: string, report: Rep
       value = amount;
     }
     if (value.kind === 'unsupported') return value;
-    return { kind: 'limit', span: spanOf(e), name: left.name, reads: left.member.value as 'quantity' | 'elapsed', operator: symbol as LimitNode['operator'], value };
+    return { kind: 'limit', span: spanOf(e), name: left.name, reads, operator: symbol as LimitNode['operator'], value };
   };
 
   const build = (outer: ExpressionContext): ConditionNode => {
@@ -258,13 +274,10 @@ export function buildCondition(ctx: ExpressionContext, file: string, report: Rep
       return { kind: e instanceof AndExpressionContext ? 'and' : 'or', span, parts: operands.reverse().map(build) };
     }
     if (e instanceof NotExpressionContext) return { kind: 'not', span, operand: build(e.expression()) };
-    if (e instanceof UndecidedExpressionContext) return { kind: 'undecided', span, name: name(e.undecidedReference().identifier()) };
+    if (e instanceof UndecidedExpressionContext) return { kind: 'undecided', span, name: buildReference(e.undecidedReference().reference(), file, report) };
     if (e instanceof InequalityExpressionContext || e instanceof MembershipExpressionContext) return limit(e);
 
     const term = termOf(e);
-    if (term instanceof InvocationTermContext) {
-      return { kind: 'reference', span, name: name((term.invocation() as MemberInvocationContext).referentialIdentifier().identifier()) };
-    }
     if (term instanceof LiteralTermContext) {
       const literal = term.literal();
       if (literal instanceof BooleanLiteralContext) return { kind: 'literal', span, value: literal.start!.text === 'true' };
@@ -273,8 +286,8 @@ export function buildCondition(ctx: ExpressionContext, file: string, report: Rep
     if (term instanceof IntervalSelectorTermContext) {
       return refused(span, 'interval', 'An interval outside a limit');
     }
-    const access = member(e);
-    if (access !== null) return { kind: 'evidenceValue', span, ...access };
+    const access = named(e);
+    if (access !== null) return access.member === null ? { kind: 'reference', span, name: access.name } : { kind: 'evidenceValue', span, name: access.name, member: access.member };
     return unsupported(e, 'Only one word may follow a name after the dot, as in "Name".value.');
   };
 

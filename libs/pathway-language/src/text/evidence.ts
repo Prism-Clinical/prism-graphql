@@ -27,10 +27,11 @@ import type {
   EvidenceRefutedContext,
   IdentifierContext,
   QuantityContext,
+  ReferenceContext,
   SelectionClauseContext,
 } from './grammar/generated/PplParser';
 import type { Span } from './span';
-import { asTexts, decodeText, reportRepeats, spanBetween } from './text';
+import { asTexts, buildReference, decodeText, nameToken, reportRepeats, shownName, spanBetween } from './text';
 import type { FoundClause, TreeTools } from './text';
 import type {
   AdmitNode,
@@ -39,6 +40,7 @@ import type {
   CriterionNode,
   DuringNode,
   EvidenceNode,
+  NameRef,
   QuantityNode,
   RecordClass,
   SelectionNode,
@@ -54,12 +56,14 @@ export function helpers({ file, report }: Pick<TreeTools, 'file' | 'report'>) {
   const spanOf = (node: ParserRuleContext | TerminalNode): Span =>
     'symbol' in node ? spanBetween(file, node.symbol, node.symbol) : spanBetween(file, node.start!, node.stop!);
   const text = (node: TerminalNode): TextNode => decodeText(node.symbol, file, report);
-  const name = (id: IdentifierContext): TextNode => text((id.IDENTIFIER() ?? id.QUOTEDIDENTIFIER() ?? id.DELIMITEDIDENTIFIER())!);
+  const name = (id: IdentifierContext): TextNode => decodeText(nameToken(id), file, report);
+  /** A name that refers to a definition. */
+  const ref = (ctx: ReferenceContext): NameRef => buildReference(ctx, file, report);
   const word = <W extends string>(token: Token): WordNode<W> => ({ span: spanBetween(file, token, token), value: token.text as W });
   /** The keyword tokens directly inside `ctx`, in order. */
   const words = (ctx: ParserRuleContext): Token[] =>
     ctx.children.flatMap((child) => ('symbol' in child && /^[a-z]/.test((child as TerminalNode).symbol.text ?? '') ? [(child as TerminalNode).symbol] : []));
-  return { spanOf, text, name, word, words };
+  return { spanOf, text, name, ref, word, words };
 }
 
 const NOT_ON_EVENT = (clause: string): string => `'${clause}' is a clause of evidence and of a reading. An event cannot have it.`;
@@ -78,7 +82,7 @@ export function buildSelection(
 ): { selection: SelectionNode; found: FoundClause[] } {
   const anOwner = owner === 'event' ? 'an event' : `a ${owner}`;
   const { file, report } = tools;
-  const { spanOf, text, name, word, words } = helpers(tools);
+  const { spanOf, text, ref, word, words } = helpers(tools);
   const found: FoundClause[] = [];
 
   const versioned = (clause: SelectPolicyContext | SelectRecordsContext | SelectCorrectionsContext): VersionedNode => ({
@@ -102,7 +106,7 @@ export function buildSelection(
   const afterEvent = (clause: SelectCountsFromContext | SelectNotWithinContext, label: string): AfterEventNode => ({
     span: spanOf(clause),
     quantity: duration(clause.quantity(), label),
-    event: name(clause.identifier()),
+    event: ref(clause.reference()),
     countsWhenMissing: (clause.countsWhenMissing() as CountsWhenMissingContext | null) !== null,
   });
 
@@ -158,7 +162,7 @@ export function buildSelection(
     return {
       span: spanOf(clause),
       which: which!.text as DuringNode['which'],
-      period: name(clause.identifier()),
+      period: ref(clause.reference()),
       through: through === null ? null : buildWholeLength(through, file, report, 'through'),
     };
   };
@@ -231,7 +235,7 @@ export function buildSelection(
       }
     } else if (clause instanceof SelectConceptContext) {
       found.push({ clause: 'concept', span });
-      selection.concept ??= name(clause.identifier());
+      selection.concept ??= ref(clause.reference());
     } else if (clause instanceof SelectCorrectionsContext) {
       found.push({ clause: 'corrections', span });
       selection.corrections ??= versioned(clause);
@@ -252,7 +256,7 @@ export function buildSelection(
       if (owner === 'event') report('SYNTAX_ERROR', span, NOT_ON_EVENT('counts from'));
     } else if (clause instanceof SelectNotWithinContext) {
       const node = afterEvent(clause, 'not within');
-      found.push({ clause: 'not within', span, key: `after "${node.event.value}"` });
+      found.push({ clause: 'not within', span, key: `after ${shownName(node.event)}` });
       selection.notWithin.push(node);
       if (owner === 'event') report('SYNTAX_ERROR', span, NOT_ON_EVENT('not within'));
     } else if (clause instanceof SelectDuringContext) {
@@ -281,14 +285,14 @@ export function buildSelection(
  * The tree keeps clauses under fixed names, so the order they were written in does not matter (R-LANG-11).
  */
 export function buildEvidence(ctx: EvidenceDeclarationContext, tools: TreeTools): EvidenceNode {
-  const { spanOf, text, name } = helpers(tools);
+  const { spanOf, text, name, ref } = helpers(tools);
   const nameNode = name(ctx.identifier());
   const head = spanBetween(tools.file, ctx.start!, ctx.identifier().stop!);
   const undecidedCtx = ctx.undecidedReference();
 
   const criterion = (c: CriterionContext): CriterionNode => {
     const reference = c.undecidedReference();
-    if (reference !== null) return { kind: 'undecided', span: spanOf(c), name: name(reference.identifier()) };
+    if (reference !== null) return { kind: 'undecided', span: spanOf(c), name: ref(reference.reference()) };
     return { kind: 'equals', span: spanOf(c), field: name(c.identifier()!), value: text(c.STRING()!) };
   };
 
@@ -327,7 +331,7 @@ export function buildEvidence(ctx: EvidenceDeclarationContext, tools: TreeTools)
     kind: 'evidence',
     span: spanOf(ctx),
     name: nameNode,
-    undecided: undecidedCtx === null ? null : name(undecidedCtx.identifier()),
+    undecided: undecidedCtx === null ? null : ref(undecidedCtx.reference()),
     ...selection,
     established,
     refuted,
