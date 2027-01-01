@@ -14,8 +14,8 @@
 import * as evidenceModule from '../s6/evidence';
 import {
   RawExecutionConfigurationError,
-  experimentalCompile,
-  experimentalCompilePreview,
+  compileText,
+  compileTextPreview,
   experimentalExecuteFromRawRecords,
   experimentalExecutePreviewFromRawRecords,
   experimentalQueryEvidence,
@@ -29,32 +29,25 @@ import {
   type RawExecutionResult,
   type RawMultiQueryExecutionResult,
 } from '../index';
-import { AMEND, COMPLETE, CTX, REFUTING, SUPPORTING, compiled, fail, program, rev, show, snap, sup, type J } from './support/s6-records';
+import { AMEND, COMPLETE, CTX, REFUTING, SUPPORTING, T, evidence, fail, pkg, rev, show, snap, source as text, sup, type J, type Rule } from './support/s6-records';
 
-const BASE: J = program().nodes[0].contract;
-/** The base contract with some settings replaced (sources, assertionKinds, inverted criteria). */
-const contract = (o: { sources?: string[]; kinds?: string[]; inverted?: boolean } = {}): J => ({
-  ...BASE,
-  retrieve: { ...BASE.retrieve, ...(o.sources ? { sources: o.sources } : {}) },
-  admissible: { ...BASE.admissible, ...(o.kinds ? { assertionKind: { in: o.kinds } } : {}) },
-  ...(o.inverted ? { establishes: BASE.refutes, refutes: BASE.establishes } : {}),
+const list = (values: string[]) => values.map((v) => `'${v}'`).join(', ');
+/** The base rule with some settings replaced (sources, assertionKinds, inverted criteria). */
+const contract = (o: { sources?: string[]; kinds?: string[]; inverted?: boolean } = {}): Rule => ({
+  ...(o.sources ? { sources: list(o.sources) } : {}),
+  ...(o.kinds ? { kinds: list(o.kinds) } : {}),
+  ...(o.inverted ? { established: "assertion = 'Denied'", refuted: "assertion = 'Affirmed'" } : {}),
 });
-const query = (id: string, c: J): J => ({ id, kind: 'EvidenceQuery', subject: 'patient', output: 'Evidence<Boolean>', contract: c });
-/** qa, qb; `pa`/`pb` = evidenceValue; `both = all(ref pa, ref pb)`; Finding `f = all(ref scope, ref both)`. */
-const source = (a: J = contract(), b: J = contract(), ids: [string, string] = ['qa', 'qb'], swap = false): J => {
-  const qs = [query(ids[0], a), query(ids[1], b)];
-  return {
-    ...program(),
-    package: { id: 'test.i6.multi', state: 'Draft' },
-    nodes: [
-      ...(swap ? qs.reverse() : qs),
-      { id: 'pa', kind: 'Predicate', expr: { evidenceValue: { ref: ids[0] } } },
-      { id: 'pb', kind: 'Predicate', expr: { evidenceValue: { ref: ids[1] } } },
-      { id: 'both', kind: 'Predicate', expr: { all: [{ ref: 'pa' }, { ref: 'pb' }] } },
-      { id: 'f', kind: 'Finding', status: { all: [{ ref: 'scope' }, { ref: 'both' }] }, label: 'Schematic two-query finding (nonclinical)' },
-    ],
-  };
+const finding = (id: string, status: string, label: string, ...clauses: string[]) => [`finding "${id}": ${status}`, `  label '${label}'`, ...clauses.map((c) => `  ${c}`)].join('\n');
+const REST = (ids: [string, string]) => [`define "pa": "${ids[0]}".value`, `define "pb": "${ids[1]}".value`, 'define "both": "pa" and "pb"', finding('f', '"scope" and "both"', 'Schematic two-query finding (nonclinical)')];
+/** qa, qb; `pa`/`pb` = evidenceValue; `both = all(ref pa, ref pb)`; Finding `f = all(ref scope, ref both)`. `more` comes after. */
+const source = (a: Rule = contract(), b: Rule = contract(), ids: [string, string] = ['qa', 'qb'], swap = false, more: string[] = [], undecided: string[] = []): string => {
+  const qs = [evidence(ids[0], a), evidence(ids[1], b)];
+  return text({ library: 'test.i6.multi', undecided, statements: [...(swap ? qs.reverse() : qs), ...REST(ids), ...more] });
 };
+const compiled = (program: string): CompiledPackage => pkg(program);
+/** The two-query program with a finding whose urgency is undecided, so it compiles only as a preview. */
+const WITH_URGENCY_HOLE = () => source(undefined, undefined, undefined, false, [finding('g', 'true', 'y', 'urgency undecided "H-U"')], [`undecided "H-U": Urgency explains 'x'`]);
 const S1_ONLY = contract({ sources: ['s1'] });
 const S2_ONLY = contract({ sources: ['s2'] });
 
@@ -199,16 +192,12 @@ describe('multi-query raw execution: identity', () => {
   });
 
   it('13. query IDs such as __proto__, constructor and toString stay ordinary identifiers', () => {
-    const pkg = compiled({
-      ...program(),
-      package: { id: 'test.i6.names', state: 'Draft' },
-      nodes: [
-        query('__proto__', contract()),
-        query('constructor', contract({ inverted: true })),
-        { id: 'toString', kind: 'Predicate', expr: { all: [{ evidenceValue: { ref: '__proto__' } }, { evidenceValue: { ref: 'constructor' } }] } },
-        { id: 'f', kind: 'Finding', status: { all: [{ ref: 'scope' }, { ref: 'toString' }] }, label: 'Schematic finding (nonclinical)' },
-      ],
-    });
+    const pkg = compiled(
+      text({
+        library: 'test.i6.names',
+        statements: [evidence('__proto__', contract()), evidence('constructor', contract({ inverted: true })), 'define "toString": "__proto__".value and "constructor".value', finding('f', '"scope" and "toString"', 'Schematic finding (nonclinical)')],
+      }),
+    );
     const r = run(pkg, [SUPPORTING]);
     expect(r.queries).toEqual(['__proto__', 'constructor']);
     expect(Object.getPrototypeOf(r.outputs)).toBe(Object.prototype);
@@ -287,15 +276,15 @@ describe('multi-query raw execution: determinism, ownership and failure', () => 
     bad(JSON.parse(JSON.stringify(pkg)), ok, /produced by experimentalCompile/);
     bad({ ...pkg }, ok, /produced by experimentalCompile/);
     bad(Object.assign(Object.create(Object.getPrototypeOf(pkg)), pkg), ok, /produced by experimentalCompile/);
-    bad(experimentalCompile(source() as JsonValue), ok, /produced by experimentalCompile/);
-    bad(compiled({ ...source(), nodes: [{ id: 'f', kind: 'Finding', status: { all: [{ ref: 'scope' }] }, label: 'x' }] }), ok, /one or more EvidenceQueries; the package has 0/);
-    const p = experimentalCompilePreview({ ...source(), nodes: [...source().nodes, { id: 'g', kind: 'Finding', status: { all: [] }, label: 'y', urgency: { hole: { id: 'H-U', type: 'UrgencyRequirement', explains: 'x' } } }] } as JsonValue);
+    bad(compileText(source(), 'x.ppl'), ok, /produced by experimentalCompile/);
+    bad(compiled(text({ library: 'test.i6.multi', statements: [finding('f', '"scope"', 'x')] })), ok, /one or more EvidenceQueries; the package has 0/);
+    const p = compileTextPreview(WITH_URGENCY_HOLE(), 'x.ppl');
     if (p.outcome !== 'PreviewPackage') throw new Error('preview');
     bad(p.package, ok, /preview packages are not executed here/);
   });
 
   it('18, 21. a two-query PreviewPackage is previewed only by the preview entry point; normal execution still rejects it', () => {
-    const p = experimentalCompilePreview({ ...source(), nodes: [...source().nodes, { id: 'g', kind: 'Finding', status: { all: [] }, label: 'y', urgency: { hole: { id: 'H-U', type: 'UrgencyRequirement', explains: 'x' } } }] } as JsonValue);
+    const p = compileTextPreview(WITH_URGENCY_HOLE(), 'x.ppl');
     if (p.outcome !== 'PreviewPackage') throw new Error('preview');
     // Routing only; multi-query preview itself is covered in raw-multi-query-preview.test.ts.
     expect(experimentalExecutePreviewFromRawRecords(p.package, input([SUPPORTING])).scope).toBe('multi-query-program-preview-from-raw-records');
@@ -303,7 +292,7 @@ describe('multi-query raw execution: determinism, ownership and failure', () => 
   });
 
   it('17. a one-query program keeps the one-query result shape exactly', () => {
-    const r = experimentalExecuteFromRawRecords(compiled({ ...program(), nodes: [...program().nodes] }), input([SUPPORTING]));
+    const r = experimentalExecuteFromRawRecords(compiled(text()), input([SUPPORTING]));
     expect(r.scope).toBe('one-query-program-from-raw-records');
     expect(Object.keys(r).sort()).toEqual(['experimental', 'findingAttributes', 'mode', 'notRun', 'outcome', 'outputs', 'packageId', 'query', 'queryEvidence', 'scope', 'snapshot', 'trace'].sort());
     expect(r.notRun).toEqual(['Needs', 'Acquisition', 'Preview', 'MultiQuery']);
@@ -451,7 +440,7 @@ describe('multi-query raw execution: one stable evaluation input (review of e366
     try {
       const r = multi(experimentalExecuteFromRawRecords(pkg, input(sparse, snap(), retractions)));
       expect(spy).toHaveBeenCalledTimes(2);
-      const T0 = program().nodes[0].contract.retrieve.type as string;
+      const T0 = T;
       const s1 = (revisions: unknown, rets: unknown) => resolve({ envelope: { recordType: T0, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: revisions as JsonValue[], retractions: rets as JsonValue[] });
       for (const [arg] of spy.mock.calls) {
         // The copies, not the caller's objects, and the same S1 verdicts (unidentified reasons included).

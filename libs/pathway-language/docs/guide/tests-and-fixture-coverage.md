@@ -468,5 +468,5 @@
 
   None of this is end-to-end PPL conformance: the `Evidence<Boolean>` and its `Decision` are computed and compared, but no Need is, and no program runs over a computed result.
 
-  The 75 canonicalization checks above run from their JSON in `src/__tests__/support/convert/fixtures.test.ts` until phase 4. A further test changes each expected value, one at a time, and requires its fixture to fail.
+  The 75 canonicalization checks above no longer run. Card P4.4 replaced them with the table of records in `src/__tests__/identity/partition-records.test.ts`. A further test changes each expected value, one at a time, and requires its fixture to fail.
 

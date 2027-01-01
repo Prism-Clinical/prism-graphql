@@ -14,7 +14,7 @@ import * as previewModule from '../preview';
 import {
   RawExecutionConfigurationError,
   RawPreviewConfigurationError,
-  experimentalCompilePreview,
+  compileTextPreview,
   experimentalEvaluatePreviewQuery,
   experimentalExecuteFromRawRecords,
   experimentalExecutePreviewFromRawRecords,
@@ -27,45 +27,49 @@ import {
   type RawPreviewQueryResult,
   type RawPreviewResult,
 } from '../index';
-import { COMPLETE, CTX, REFUTING, SUPPORTING, fail, program, rev, show, snap, type J } from './support/s6-records';
+import { COMPLETE, CTX, REFUTING, SUPPORTING, evidence, fail, rev, show, snap, source as text, type J, type Rule } from './support/s6-records';
 
-const BASE: J = program().nodes[0].contract;
-const contract = (o: { sources?: string[]; kinds?: string[]; inverted?: boolean } = {}): J => ({
-  ...BASE,
-  retrieve: { ...BASE.retrieve, ...(o.sources ? { sources: o.sources } : {}) },
-  admissible: { ...BASE.admissible, ...(o.kinds ? { assertionKind: { in: o.kinds } } : {}) },
-  ...(o.inverted ? { establishes: BASE.refutes, refutes: BASE.establishes } : {}),
+// P5.6: the programs are text. A rule is the settings of one evidence statement, with the undecided items it names.
+const list = (values: string[]) => values.map((v) => `'${v}'`).join(', ');
+/** `holes` are the undecided items the rule names, each with its type; `whole` is `evidence "q": undecided "H"`. */
+type Holed = Rule & { holes?: [id: string, type: string][]; whole?: string };
+const contract = (o: { sources?: string[]; kinds?: string[]; inverted?: boolean } = {}): Holed => ({
+  ...(o.sources ? { sources: list(o.sources) } : {}),
+  ...(o.kinds ? { kinds: list(o.kinds) } : {}),
+  ...(o.inverted ? { established: "assertion = 'Denied'", refuted: "assertion = 'Affirmed'" } : {}),
 });
-const hole = (id: string, type = 'Decision') => ({ hole: { id, type, explains: `${id} is undecided (nonclinical)` } });
-const EST = (c: J, h = 'H-E'): J => ({ ...c, establishes: hole(h) });
-const REF = (c: J, h = 'H-R'): J => ({ ...c, refutes: hole(h) });
-const WHOLE = (h = 'H-W'): J => hole(h, 'EvidenceSelectionContract<Boolean>');
+const undecided = ([id, type]: [string, string]) => `undecided "${id}": ${type} explains '${id} is undecided (nonclinical)'`;
+const EST = (c: Holed, h = 'H-E'): Holed => ({ ...c, established: `undecided "${h}"`, holes: [...(c.holes ?? []), [h, 'Boolean']] });
+const REF = (c: Holed, h = 'H-R'): Holed => ({ ...c, refuted: `undecided "${h}"`, holes: [...(c.holes ?? []), [h, 'Boolean']] });
+const WHOLE = (h = 'H-W'): Holed => ({ whole: h, holes: [[h, 'Evidence']] });
 const C = contract();
 
-const query = (id: string, c: J): J => ({ id, kind: 'EvidenceQuery', subject: 'patient', output: 'Evidence<Boolean>', contract: c });
+const query = (id: string, c: Holed): string => (c.whole ? `evidence "${id}": undecided "${c.whole}"` : evidence(id, c));
+const finding = (id: string, status: string, label: string, ...clauses: string[]) => [`finding "${id}": ${status}`, `  label '${label}'`, ...clauses.map((x) => `  ${x}`)].join('\n');
+const URGENCY: [string, string] = ['H-U', 'Urgency'];
+/** A program of the given statements, with one `undecided` statement for each item named. */
+const program = (library: string, holes: [string, string][], statements: string[]): string =>
+  text({ library, undecided: [...new Map(holes.map((h) => [h[0], undecided(h)])).values()], statements });
 /**
  * qa, qb; `pa`/`pb` = evidenceValue; `both = all(ref pa, ref pb)`; Finding `f = all(ref scope, ref both)`;
- * independent Findings `ga = all(ref scope, ref pa)` and `gb = all(ref scope, ref pb)`.
+ * independent Findings `ga = all(ref scope, ref pa)` and `gb = all(ref scope, ref pb)`. `third` is one more query.
  */
-const source = (a: J, b: J, o: { ids?: [string, string]; swap?: boolean; urgency?: boolean } = {}): J => {
+const source = (a: Holed, b: Holed, o: { ids?: [string, string]; swap?: boolean; urgency?: boolean; third?: [string, Holed] } = {}): string => {
   const [ia, ib] = o.ids ?? ['qa', 'qb'];
   const qs = [query(ia, a), query(ib, b)];
-  return {
-    ...program(),
-    package: { id: 'test.i6.multi-preview', state: 'Draft' },
-    nodes: [
-      ...(o.swap ? qs.reverse() : qs),
-      { id: 'pa', kind: 'Predicate', expr: { evidenceValue: { ref: ia } } },
-      { id: 'pb', kind: 'Predicate', expr: { evidenceValue: { ref: ib } } },
-      { id: 'both', kind: 'Predicate', expr: { all: [{ ref: 'pa' }, { ref: 'pb' }] } },
-      { id: 'f', kind: 'Finding', status: { all: [{ ref: 'scope' }, { ref: 'both' }] }, label: 'Both queries (nonclinical)', ...(o.urgency ? { urgency: hole('H-U', 'UrgencyRequirement') } : {}) },
-      { id: 'ga', kind: 'Finding', status: { all: [{ ref: 'scope' }, { ref: 'pa' }] }, label: 'Query a only (nonclinical)' },
-      { id: 'gb', kind: 'Finding', status: { all: [{ ref: 'scope' }, { ref: 'pb' }] }, label: 'Query b only (nonclinical)' },
-    ],
-  };
+  return program('test.i6.multi-preview', [...(a.holes ?? []), ...(b.holes ?? []), ...(o.urgency ? [URGENCY] : []), ...(o.third?.[1].holes ?? [])], [
+    ...(o.swap ? qs.reverse() : qs),
+    `define "pa": "${ia}".value`,
+    `define "pb": "${ib}".value`,
+    'define "both": "pa" and "pb"',
+    finding('f', '"scope" and "both"', 'Both queries (nonclinical)', ...(o.urgency ? ['urgency undecided "H-U"'] : [])),
+    finding('ga', '"scope" and "pa"', 'Query a only (nonclinical)'),
+    finding('gb', '"scope" and "pb"', 'Query b only (nonclinical)'),
+    ...(o.third ? [query(...o.third)] : []),
+  ]);
 };
-function preview(p: J): PreviewPackage {
-  const r = experimentalCompilePreview(p as JsonValue);
+function preview(p: string): PreviewPackage {
+  const r = compileTextPreview(p, 'x.ppl');
   if (r.outcome !== 'PreviewPackage') throw new Error(JSON.stringify(r.diagnostics));
   return r.package;
 }
@@ -352,7 +356,7 @@ describe('multi-query raw preview: ownership, capture, failure and shape', () =>
 
   it('14. one captured input reaches every query branch: no getter or function is invoked, nothing is reread or mutated', () => {
     const pkg = preview(source(C, EST(C), { ids: ['qa', 'qb'] }));
-    const three = preview({ ...source(C, EST(C)), nodes: [...source(C, EST(C)).nodes, query('qc', WHOLE())] });
+    const three = preview(source(C, EST(C), { third: ['qc', WHOLE()] }));
     let calls = 0;
     const getter = rev('r1');
     delete getter['assertion'];
@@ -414,7 +418,7 @@ describe('multi-query raw preview: ownership, capture, failure and shape', () =>
   });
 
   it('16. a one-query preview keeps the one-query shape exactly', () => {
-    const one = preview({ ...program(), nodes: [query('q', EST(C)), { id: 'pv', kind: 'Predicate', expr: { evidenceValue: { ref: 'q' } } }] });
+    const one = preview(program('test.s6a', EST(C).holes!, [query('q', EST(C)), 'define "pv": "q".value']));
     const r = experimentalExecutePreviewFromRawRecords(one, ok);
     if (r.scope !== 'one-query-program-preview-from-raw-records' || r.queryAuthoring !== 'Incomplete') throw new Error(r.scope);
     expect(Object.keys(r).sort()).toEqual(['experimental', 'findingAttributes', 'inspectable', 'markers', 'mode', 'notRun', 'outcome', 'outputs', 'packageId', 'previewQuery', 'publication', 'query', 'queryAuthoring', 'remainingScope', 'scope', 'snapshot', 'snapshotStatements', 'stagesRun', 'trace'].sort());
@@ -423,7 +427,7 @@ describe('multi-query raw preview: ownership, capture, failure and shape', () =>
   });
 
   it('17. zero-query programs stay rejected', () => {
-    const none = preview({ ...program(), nodes: [{ id: 'f', kind: 'Finding', status: { all: [{ ref: 'scope' }] }, label: 'x', urgency: hole('H-U', 'UrgencyRequirement') }] });
+    const none = preview(program('test.s6a', [URGENCY], [finding('f', '"scope"', 'x', 'urgency undecided "H-U"')]));
     bad(none, ok, /one or more EvidenceQueries; the package has 0/);
   });
 });

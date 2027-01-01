@@ -258,7 +258,7 @@ export function convertAll(read: (path: string) => string, names: readonly strin
   const files: { [file: string]: string[] } = Object.fromEntries(Object.keys(FILES).map((file) => [file, []]));
   for (const name of names) {
     const fx = obj(JSON.parse(read(`fixtures/${name}`)), name);
-    if (fx['kind'] === 'canonicalization') continue; // Phase 4 replaces these 12 (R-CASE-6).
+    if (fx['kind'] === 'canonicalization') continue; // Card P4.4 replaced these 12 (R-CASE-6).
     const id = fx['id'] as string;
     only(fx, id, ['id', 'contractCases', 'title', 'kind', 'policy', 'evidenceModel', 'query', 'requestedOutputs', 'comparison', 'input', 'expected']);
     const given = obj(fx['query'], 'a query');

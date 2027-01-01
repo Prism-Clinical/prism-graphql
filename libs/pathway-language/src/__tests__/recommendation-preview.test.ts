@@ -9,8 +9,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
-  experimentalCompile as compile,
-  experimentalCompilePreview as compilePreview,
+  compileText as compile,
+  compileTextPreview as compilePreview,
   experimentalExecuteFromRawRecords as executeRaw,
   experimentalExecutePreviewFromRawRecords as previewRaw,
   experimentalExecutePreviewWithSuppliedQueryResults as previewSupplied,
@@ -25,60 +25,61 @@ import {
 } from '../index';
 import { run as tryPpl, EXIT } from '../try/try-ppl';
 import { scenarioInput } from '../try/try-ppl';
-import { CTX, program, rev, snap, type J } from './support/s6-records';
+import { after, demo, location, rDemo, undecided, type Clauses, type Demo } from './support/programs';
+import { CTX, evidence, rev, snap, source as text, type J, type Rule } from './support/s6-records';
 
 const ROOT = join(__dirname, '../..');
 const PA = join(ROOT, '../../docs/superpowers/records/pathway-language/provider-assessment-loop');
 const read = (p: string) => JSON.parse(readFileSync(p, 'utf8'));
 const json = <T>(v: T): T => JSON.parse(JSON.stringify(v));
 type Src = { [k: string]: any };
+const TEXT = 'Synthetic education action: NOT clinical advice';
 
 // ---------- R1 §6.3 / §6.4 programs (labelled test copies)
 
-const TEXT = 'Synthetic education action: NOT clinical advice';
-const R_DEMO = {
-  id: 'r.demo', kind: 'Recommendation', action: { kind: 'Education', text: TEXT },
-  indication: { ref: 'p.demo' }, prerequisites: [], exclusions: [],
-  safety: { policy: 'nonclinical-no-safety-checks@0' }, review: 'clinician_required',
-};
-const hole = (id: string, type = 'Decision') => ({ hole: { id, type, explains: `R5 test hole ${id}` } });
-const G = (): Src => read(join(ROOT, 'try/gerd/synthetic.ppl.json'));
-const S = (edit: (r: Src, p: Src) => void = () => {}): Src => {
-  const p = G();
-  const r = structuredClone(R_DEMO) as Src;
-  p['nodes'].push(r);
-  edit(r, p);
-  return p;
-};
-const S_X = (edit: (r: Src, p: Src) => void = () => {}) => S((r, p) => { r['indication'] = { all: [] }; r['exclusions'] = [{ ref: 'p.demo' }]; edit(r, p); });
-const H01 = () => S((r) => { r['indication'] = hole('H-I'); });
-const H02 = () => S((r) => { r['safety'] = hole('H-S', 'SafetyRequirement'); });
-const H03 = () => S_X((r) => { r['indication'] = hole('H-I'); });
-const H04 = () => S((r) => { r['exclusions'] = hole('H-X'); });
-const H05 = () => S((_r, p) => { p['applicability']['expr'] = hole('H-A'); });
-const HP = () => S((r) => { r['prerequisites'] = hole('H-P'); });
-/** An unrelated hole elsewhere (Finding urgency), so the program is a PreviewPackage with a complete r.demo. */
-const unrelated = (src: Src) => { src['nodes'].find((n: Src) => n['id'] === 'f.demo')['urgency'] = hole('H-U', 'UrgencyRequirement'); return src; };
+// P5.6: the programs are text. `S` is the GERD program with `r.demo` after it; an edit changes the clauses of `r.demo` (and the whole).
+type Edit = (r: Clauses, d: Demo) => void;
+/** Adds the undecided item to the program and gives back the words that name it. */
+const hole = (d: Demo, id: string, type = 'Boolean') => { d.undecided.push(undecided(id, type, `explains 'R5 test hole ${id}'`)); return `undecided "${id}"`; };
+/** A recommendation as it is written: its first line, then its clauses. */
+const recText = (r: Clauses): string => Object.entries(r).flatMap(([k, c]) => (c === null ? [] : [k === 'head' ? c : `  ${c}`])).join('\n');
+const past = (src: string, lead: string) => `x.ppl:${after(src, lead)}`;
+const S = (edit?: Edit): string => demo(edit);
+const S_X = (edit: Edit = () => {}) => S((r, d) => { r['indicated'] = 'indicated when true'; r['excluded'] = 'excluded when "p.demo"'; edit(r, d); });
+const H01 = () => S((r, d) => { r['indicated'] = `indicated when ${hole(d, 'H-I')}`; });
+const H02 = () => S((r, d) => { r['safety'] = `safety ${hole(d, 'H-S', 'Safety')}`; });
+const H03 = () => S_X((r, d) => { r['indicated'] = `indicated when ${hole(d, 'H-I')}`; });
+const H04 = () => S((r, d) => { hole(d, 'H-X', 'Conditions'); r['excluded'] = 'excluded when undecided list "H-X"'; });
+const scopeHole: Edit = (_r, d) => { d.applicability = `applicability "applicability": ${hole(d, 'H-A')}`; };
+const H05 = () => S(scopeHole);
+const HP = () => S((r, d) => { hole(d, 'H-P', 'Conditions'); r['requires'] = 'requires undecided list "H-P"'; });
+/** The evidence as one undecided item (H-Q). */
+const queryHole = (d: Demo) => { d.statements[0] = `evidence "q.demo": ${hole(d, 'H-Q', 'Evidence')}`; };
+/**
+ * An unrelated hole elsewhere (the urgency of a second finding), so the program is a PreviewPackage with a complete r.demo.
+ * It is written after `r.demo`, so that no line of `r.demo` moves and its trace positions can be compared with normal mode.
+ */
+const unrelated = (src: string) => `${src}\nfinding "f.unrelated": "p.demo"\n  label 'Unrelated finding (nonclinical)'\n  urgency undecided "H-U"\n\n${undecided('H-U', 'Urgency', "explains 'R5 test hole H-U'")}\n`;
 
-function preview(src: Src): PreviewPackage {
-  const c = compilePreview(src as JsonValue);
+function preview(src: string): PreviewPackage {
+  const c = compilePreview(src, 'x.ppl');
   if (c.outcome !== 'PreviewPackage') throw new Error(JSON.stringify(c));
   return c.package;
 }
-function normal(src: Src): CompiledPackage {
-  const c = compile(src as JsonValue);
+function normal(src: string): CompiledPackage {
+  const c = compile(src, 'x.ppl');
   if (c.outcome !== 'Compiled') throw new Error(JSON.stringify(c.diagnostics));
   return c.package;
 }
 const SCENARIOS = ['affirmed', 'conflicting', 'corrected', 'denied', 'missing', 'other-encounter', 'other-episode', 'patient-report', 'retracted'];
 const scenario = (name: string) => scenarioInput(read(join(ROOT, `try/gerd/scenarios/${name}.json`))).input;
-const raw = (src: Src, sc: string) => previewRaw(preview(src), scenario(sc));
+const raw = (src: string, sc: string) => previewRaw(preview(src), scenario(sc));
 const SUPPLIED: { [s: string]: SuppliedEvidence } = {
   affirmed: { status: 'Known', value: true, supportingEvidenceIds: ['s1/r1@1'] },
   denied: { status: 'Known', value: false, supportingEvidenceIds: ['s1/r2@1'] },
   missing: { status: 'Unresolved', causes: ['Missing'], candidateEvidenceIds: [] },
 };
-const supplied = (src: Src, sc: string) => {
+const supplied = (src: string, sc: string) => {
   const r = previewSupplied(preview(src), new Map([['q.demo', SUPPLIED[sc]!]]));
   if (r.outcome !== 'Executed') throw new Error(JSON.stringify(r));
   return r;
@@ -129,7 +130,7 @@ const T_ = (...ids: string[]): C => ['T', ids];
 const F_ = (...ids: string[]): C => ['F', ids];
 
 // R1 §6.4, scenario affirmed (q.demo Known(true) [s1/r1@1]); plus each whole-hole position.
-const H_CASES: [string, () => Src, Row][] = [
+const H_CASES: [string, () => string, Row][] = [
   ['H01 indication hole', H01, { l: M('H-I'), i: M('H-I'), p: T_(), x: F_(), base: M('H-I'), disposition: marker('H-I') }],
   ['H02 safety hole', H02, { l: T_('s1/r1@1'), i: T_('s1/r1@1'), p: T_(), x: F_(), base: T_(), safety: marker('H-S'), disposition: marker('H-S') }],
   ['H03 S_X + indication hole: X True visible, disposition still marked', H03, { l: M('H-I'), i: M('H-I'), p: T_(), x: T_('s1/r1@1'), base: M('H-I'), disposition: marker('H-I') }],
@@ -164,13 +165,13 @@ describe('R1 §6.4 H01–H05 and each whole-hole position, raw preview (scenario
 
 describe('multiple holes, upstream holes, patient Unknown and decisive values beside holes', () => {
   test('indication + prerequisites + safety holes: base [H-I, H-P] (no safety); disposition adds H-S', () => {
-    const src = S((r) => { r['indication'] = hole('H-I'); r['prerequisites'] = hole('H-P'); r['safety'] = hole('H-S', 'SafetyRequirement'); });
+    const src = S((r, d) => { r['indicated'] = `indicated when ${hole(d, 'H-I')}`; hole(d, 'H-P', 'Conditions'); r['requires'] = 'requires undecided list "H-P"'; r['safety'] = `safety ${hole(d, 'H-S', 'Safety')}`; });
     const row: Row = { l: M('H-I'), i: M('H-I'), p: M('H-P'), x: F_(), base: M('H-I', 'H-P'), safety: marker('H-S'), disposition: marker('H-I', 'H-P', 'H-S') };
     expect(json(raw(src, 'affirmed').outputs['r.demo'])).toStrictEqual(json(expected(row, n)));
   });
 
   test('an upstream query hole reaches the indication through p.demo (whole-contract hole H-Q)', () => {
-    const src = S((_r, p) => { p['nodes'][0]['contract'] = { hole: { id: 'H-Q', type: 'EvidenceSelectionContract<Boolean>', explains: 'R5 test' } }; delete p['nodes'][0]['assessment']; });
+    const src = S((_r, d) => queryHole(d));
     const row: Row = { l: M('H-Q'), i: M('H-Q'), p: T_(), x: F_(), base: M('H-Q'), disposition: marker('H-Q') };
     expect(json(raw(src, 'affirmed').outputs['r.demo'])).toStrictEqual(json(expected(row, n)));
     const s = previewSupplied(preview(src), new Map());
@@ -178,11 +179,7 @@ describe('multiple holes, upstream holes, patient Unknown and decisive values be
   });
 
   test('an upstream query hole in an exclusion element marks only the exclusions chain', () => {
-    const src = S((r, p) => {
-      p['nodes'][0]['contract'] = { hole: { id: 'H-Q', type: 'EvidenceSelectionContract<Boolean>', explains: 'R5 test' } }; delete p['nodes'][0]['assessment'];
-      r['indication'] = { all: [] };
-      r['exclusions'] = [{ ref: 'p.demo' }];
-    });
+    const src = S_X((_r, d) => queryHole(d));
     const row: Row = { l: T_(), i: T_(), p: T_(), x: M('H-Q'), base: M('H-Q'), disposition: marker('H-Q') };
     expect(json(raw(src, 'affirmed').outputs['r.demo'])).toStrictEqual(json(expected(row, n)));
   });
@@ -210,7 +207,7 @@ describe('multiple holes, upstream holes, patient Unknown and decisive values be
 
   test('established exclusion beside a safety hole: X True and base False evaluated; disposition marked, not Withheld', () => {
     const row: Row = { l: T_(), i: T_(), p: T_(), x: T_('s1/r1@1'), base: F_(), safety: marker('H-S'), disposition: marker('H-S') };
-    expect(json(raw(S_X((r) => { r['safety'] = hole('H-S', 'SafetyRequirement'); }), 'affirmed').outputs['r.demo'])).toStrictEqual(json(expected(row, n)));
+    expect(json(raw(S_X((r, d) => { r['safety'] = `safety ${hole(d, 'H-S', 'Safety')}`; }), 'affirmed').outputs['r.demo'])).toStrictEqual(json(expected(row, n)));
   });
 
   test('intentionally empty groups stay True/False with empty support; group holes are markers', () => {
@@ -222,15 +219,16 @@ describe('multiple holes, upstream holes, patient Unknown and decisive values be
 });
 
 describe('preview traces (R1 §3 entries with markers)', () => {
-  const entries = (src: Src, sc = 'affirmed') => raw(src, sc).trace.filter((e) => e.output.startsWith('r.demo.'));
+  const entries = (src: string, sc = 'affirmed') => raw(src, sc).trace.filter((e) => e.output.startsWith('r.demo.'));
   test('H01: five entries, markers as results, no disposition rule claimed', () => {
     const t = entries(H01());
+    const R = location(H01(), 'recommendation "r.demo"');
     expect(t.map(({ output, source, result }) => ({ output, source, result }))).toStrictEqual([
-      { output: 'r.demo.indication', source: '/nodes/3/indication', result: 'Marker[H-I]' },
-      { output: 'r.demo.prerequisites', source: '/nodes/3/prerequisites', result: 'True' },
-      { output: 'r.demo.exclusions', source: '/nodes/3/exclusions', result: 'False' },
-      { output: 'r.demo.baseEligibility', source: '/nodes/3', result: 'Marker[H-I]' },
-      { output: 'r.demo.disposition', source: '/nodes/3', result: 'Marker[H-I]' },
+      { output: 'r.demo.indication', source: `${R}/indication`, result: 'Marker[H-I]' },
+      { output: 'r.demo.prerequisites', source: `${R}/prerequisites`, result: 'True' },
+      { output: 'r.demo.exclusions', source: `${R}/exclusions`, result: 'False' },
+      { output: 'r.demo.baseEligibility', source: R, result: 'Marker[H-I]' },
+      { output: 'r.demo.disposition', source: R, result: 'Marker[H-I]' },
     ]);
     expect(t[0]!.steps.map((s) => [s.form, s.uses])).toStrictEqual([['hole', ['H-I']], ['ref', ['applicability']]]);
     expect(t[0]!.because).toMatch(/authoring hole\(s\) H-I: incomplete authoring, not patient uncertainty/);
@@ -252,11 +250,11 @@ describe('preview traces (R1 §3 entries with markers)', () => {
   test('H04: the whole-group hole is a traced step at its hole member; never an empty group', () => {
     const x = entries(H04())[2]!;
     expect(x.result).toBe('Marker[H-X]');
-    expect(x.steps.map((s) => [s.source, s.form, s.uses])).toStrictEqual([['/nodes/3/exclusions/hole', 'hole', ['H-X']]]);
+    expect(x.steps.map((s) => [s.source, s.form, s.uses])).toStrictEqual([[past(H04(), 'excluded when '), 'hole', ['H-X']]]);
     expect(x.because).toMatch(/whole-group authoring hole \(H-X\); not an empty group/);
   });
   test('existing outputs and traces are unchanged when a holed Recommendation is added (H05 program, every scenario)', () => {
-    const base = () => S((_r, p) => { p['applicability']['expr'] = hole('H-A'); p['nodes'].pop(); });
+    const base = () => S((r, d) => { scopeHole(r, d); d.recommendations.pop(); });
     for (const sc of SCENARIOS) {
       const a = json(raw(H05(), sc)) as Src;
       const b = json(raw(base(), sc)) as Src;
@@ -283,27 +281,30 @@ describe('complete Recommendations inside a PreviewPackage equal normal mode', (
     expect(json(p.outputs['r.demo'])).toStrictEqual(json((nm as { outputs: Src }).outputs['r.demo']));
   });
   test('mixed program: complete r.demo unaffected by a holed r.h beside it', () => {
-    const src = S((_r, p) => { p['nodes'].push({ ...structuredClone(R_DEMO), id: 'r.h', safety: hole('H-S', 'SafetyRequirement') }); });
+    // P5.6: r.h has its own action text, because text refuses two recommendations with one action word for word (DUPLICATE_ACTION). The action is left out of the comparison below.
+    const src = S((_r, d) => { d.recommendations.push({ ...rDemo(), head: 'recommendation "r.h"', action: "action education 'Second synthetic education action'", safety: `safety ${hole(d, 'H-S', 'Safety')}` }); });
     for (const sc of SCENARIOS) {
       const r = json(raw(src, sc).outputs) as Src;
       expect(r['r.demo']).toStrictEqual(json(executeRaw(normal(S()), scenario(sc)).outputs['r.demo']));
       expect(r['r.h']['disposition']).toStrictEqual({ marker: { holes: ['H-S'] } });
       expect(r['r.h']['safety']).toStrictEqual({ marker: { holes: ['H-S'] } });
-      const { identity: _i, safety: _s, disposition: _d, ...rest } = r['r.h'];
-      const { identity: _j, safety: _t, disposition: _e, ...same } = r['r.demo'];
+      const { identity: _i, action: _a, safety: _s, disposition: _d, ...rest } = r['r.h'];
+      const { identity: _j, action: _b, safety: _t, disposition: _e, ...same } = r['r.demo'];
       expect(rest).toStrictEqual(same);
     }
   });
 });
 
 describe('R1 §5 source sketches (supplied-results preview; zero queries)', () => {
-  const SKETCH = (f: string) => read(join(PA, 'artifacts/R1', f));
+  /** The sketch in text. The JSON record of the same sketch is read only for what the result is expected to say. */
+  const SKETCH = (f: string) => readFileSync(join(__dirname, 'programs', `r1-${f.replace('.sketch.ppl.json', '-sketch.ppl')}`), 'utf8');
+  const RECORD = (f: string) => read(join(PA, 'artifacts/R1', f));
   test.each([
     ['gerd-education.sketch.ppl.json', 'r.gerd.small-frequent-meals'],
     ['uti-education.sketch.ppl.json', 'r.uti.hydration-education'],
   ])('%s: every component marked with the exact §5 sets; action verbatim', (file, id) => {
-    const src = SKETCH(file);
-    const r = previewSupplied(preview(src), new Map());
+    const src = RECORD(file);
+    const r = previewSupplied(preview(SKETCH(file)), new Map());
     if (r.outcome !== 'Executed') throw new Error(JSON.stringify(r));
     const o = json(r.outputs[id]) as Src;
     const action = src['nodes'].find((x: Src) => x['id'] === id)['action'];
@@ -330,42 +331,33 @@ describe('R1 §5 source sketches (supplied-results preview; zero queries)', () =
     expect(() => previewRaw(pkg, scenario('affirmed'))).toThrow(/the package has 0/);
   });
   test('normal compilation still rejects the sketches with five authoring holes', () => {
-    const c = compile(SKETCH('gerd-education.sketch.ppl.json') as JsonValue);
+    const c = compile(SKETCH('gerd-education.sketch.ppl.json'), 'x.ppl');
     expect(c.outcome).toBe('CompileFailure');
-    expect((c.diagnostics as readonly { code: string }[]).map((d) => d.code)).toStrictEqual(Array(5).fill('UNRESOLVED_AUTHORING_HOLE'));
+    expect((c.diagnostics as readonly { code: string }[]).map((d) => d.code)).toStrictEqual(Array(5).fill('UNDECIDED_ITEM'));
   });
 });
 
 // ---------- multi-query raw preview (builders from the existing raw multi-query suites)
 
-const BASE: J = program().nodes[0].contract;
-const contract = (o: { sources?: string[]; kinds?: string[] } = {}): J => ({
-  ...BASE,
-  retrieve: { ...BASE.retrieve, ...(o.sources ? { sources: o.sources } : {}) },
-  admissible: { ...BASE.admissible, ...(o.kinds ? { assertionKind: { in: o.kinds } } : {}) },
+const contract = (o: { sources?: string[]; kinds?: string[] } = {}): Rule => ({
+  ...(o.sources ? { sources: o.sources.map((x) => `'${x}'`).join(', ') } : {}),
+  ...(o.kinds ? { kinds: o.kinds.map((x) => `'${x}'`).join(', ') } : {}),
 });
-const query = (id: string, c: J): J => ({ id, kind: 'EvidenceQuery', subject: 'patient', output: 'Evidence<Boolean>', contract: c });
-const rec = (id: string, over: J): J => ({ ...structuredClone(R_DEMO), id, indication: { all: [] }, ...over });
-const HOLED = { hole: { id: 'H-QC', type: 'EvidenceSelectionContract<Boolean>', explains: 'R5 test' } };
-const multi = (o: { a?: J; b?: J; c?: J; recs?: J[] } = {}): J => ({
-  ...program(),
-  package: { id: 'test.r5.multi', state: 'Draft' },
-  nodes: [
-    query('qa', o.a ?? contract()),
-    query('qb', o.b ?? contract()),
-    query('qc', o.c ?? HOLED),
-    { id: 'pa', kind: 'Predicate', expr: { evidenceValue: { ref: 'qa' } } },
-    { id: 'pb', kind: 'Predicate', expr: { evidenceValue: { ref: 'qb' } } },
-    { id: 'pc', kind: 'Predicate', expr: { evidenceValue: { ref: 'qc' } } },
-    ...(o.recs ?? []),
-  ],
-});
-const runMulti = (src: J, revisions: J[]) => previewRaw(preview(src), { ...CTX, revisions: revisions as JsonValue[], retractions: [], snapshot: snap() });
+// Each has its own action text: two recommendations with one action, word for word, are refused in text (DUPLICATE_ACTION).
+const rec = (id: string, over: Clauses): string => recText({ ...rDemo(), head: `recommendation "${id}"`, action: `action education 'Synthetic education action of ${id}: NOT clinical advice'`, indicated: 'indicated when true', ...over });
+/** qa, qb complete; qc is one undecided item (H-QC); pa, pb, pc read them. */
+const multi = (o: { a?: Rule; b?: Rule; recs?: string[] } = {}): string =>
+  text({
+    library: 'test.r5.multi',
+    undecided: [undecided('H-QC', 'Evidence', "explains 'R5 test'")],
+    statements: [evidence('qa', o.a ?? contract()), evidence('qb', o.b ?? contract()), 'evidence "qc": undecided "H-QC"', 'define "pa": "qa".value', 'define "pb": "qb".value', 'define "pc": "qc".value', ...(o.recs ?? [])],
+  });
+const runMulti = (src: string, revisions: J[]) => previewRaw(preview(src), { ...CTX, revisions: revisions as JsonValue[], retractions: [], snapshot: snap() });
 const node = (localId: string, revision = '1', source = 's1'): NodeRef => ({ revision: { source, localId, revision } });
 
 describe('raw multi-query preview: each Recommendation reads its own query evidence', () => {
   test('r.a (qa, complete) evaluates; r.b (qc, holed) is marked; r.x excludes on qb', () => {
-    const src = multi({ a: contract({ sources: ['s1'] }), b: contract({ sources: ['s2'] }), recs: [rec('r.a', { indication: { ref: 'pa' } }), rec('r.b', { indication: { ref: 'pc' } }), rec('r.x', { exclusions: [{ ref: 'pb' }] })] });
+    const src = multi({ a: contract({ sources: ['s1'] }), b: contract({ sources: ['s2'] }), recs: [rec('r.a', { indicated: 'indicated when "pa"' }), rec('r.b', { indicated: 'indicated when "pc"' }), rec('r.x', { excluded: 'excluded when "pb"' })] });
     const r = runMulti(src, [rev('r1'), rev('r2', {}, 's2')]);
     expect(r.scope).toBe('multi-query-program-preview-from-raw-records');
     const o = json(r.outputs) as Src;
@@ -378,13 +370,13 @@ describe('raw multi-query preview: each Recommendation reads its own query evide
   });
 
   test('distinct NodeRefs with colliding labels survive preview', () => {
-    const src = multi({ b: contract({ kinds: ['ClinicianDocumented', 'PatientReport'] }), recs: [rec('r.b', { indication: { ref: 'pb' } }), rec('r.h', { indication: { ref: 'pc' } })] });
+    const src = multi({ b: contract({ kinds: ['ClinicianDocumented', 'PatientReport'] }), recs: [rec('r.b', { indicated: 'indicated when "pb"' }), rec('r.h', { indicated: 'indicated when "pc"' })] });
     const r = runMulti(src, [rev('a@1'), rev('a', { revision: '1@1', assertionKind: 'PatientReport' })]);
     expect((json(r.outputs['r.b']) as Src)['indication']['supportingEvidenceIds']).toStrictEqual([node('a', '1@1'), node('a@1')]);
   });
 
   test('variant digests survive preview (conflicting payload variants on qa)', () => {
-    const src = multi({ a: contract({ sources: ['s1'] }), recs: [rec('r.a', { exclusions: [{ ref: 'pa' }] })] });
+    const src = multi({ a: contract({ sources: ['s1'] }), recs: [rec('r.a', { excluded: 'excluded when "pa"' })] });
     const r = runMulti(src, [rev('r11'), rev('r11', { assertion: 'Denied', provenance: { acquisition: 'a1', sourceRecordRef: 's1:r11' } })]);
     const x = (json(r.outputs['r.a']) as Src)['exclusions'];
     expect(x['decision']).toStrictEqual({ value: 'Unknown', causes: ['Conflicting'] });
@@ -400,7 +392,14 @@ describe('runner: preview Recommendation values and markers in their own section
   const dir = mkdtempSync(join(tmpdir(), 'r5-try-'));
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
   const program_ = join(dir, 'r5-h02-test-copy.ppl.json');
-  writeFileSync(program_, JSON.stringify(H02()));
+  // The command still reads JSON programs (it moves at P5.8), so this one program stays JSON: the GERD program with r.demo and a safety hole.
+  const h02 = read(join(ROOT, 'try/gerd/synthetic.ppl.json'));
+  h02.nodes.push({
+    id: 'r.demo', kind: 'Recommendation', action: { kind: 'Education', text: TEXT },
+    indication: { ref: 'p.demo' }, prerequisites: [], exclusions: [],
+    safety: { hole: { id: 'H-S', type: 'SafetyRequirement', explains: 'R5 test hole H-S' } }, review: 'clinician_required',
+  });
+  writeFileSync(program_, JSON.stringify(h02));
   const scenarioPath = join(ROOT, 'try/gerd/scenarios/affirmed.json');
   test('text: marker disposition and safety hole, not a Finding and not NoChecksDeclared', () => {
     const r = tryPpl(['--program', program_, '--scenario', scenarioPath, '--preview'], ROOT);
@@ -427,9 +426,9 @@ describe('runner: preview Recommendation values and markers in their own section
 describe('boundaries', () => {
   test('normal compilation rejects each whole-position hole; normal entry points reject PreviewPackages', () => {
     for (const [, src] of H_CASES) {
-      const c = compile(src() as JsonValue);
+      const c = compile(src(), 'x.ppl');
       expect(c.outcome).toBe('CompileFailure');
-      expect((c.diagnostics as readonly { code: string }[]).map((d) => d.code)).toStrictEqual(['UNRESOLVED_AUTHORING_HOLE']);
+      expect((c.diagnostics as readonly { code: string }[]).map((d) => d.code)).toStrictEqual(['UNDECIDED_ITEM']);
     }
     const p = preview(H02());
     expect(() => executeRaw(p as unknown as CompiledPackage, scenario('affirmed'))).toThrow(/preview packages are not executed here/);

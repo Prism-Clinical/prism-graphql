@@ -12,8 +12,8 @@ import {
   SAME_ENCOUNTER_RULE,
   SAME_EPISODE_RULE,
   experimentalClassifyRecord,
-  experimentalCompile,
-  experimentalCompilePreview,
+  compileText,
+  compileTextPreview,
   experimentalEvaluateCriteria,
   experimentalEvaluatePreviewQuery,
   experimentalPossibleClasses,
@@ -28,52 +28,32 @@ import {
 } from '../index';
 import { rawInput } from '../record/bridge';
 import { previewFixture } from './conformance';
+import { location } from './support/programs';
+import { evidence, source as text } from './support/s6-records';
 
 type J = { [k: string]: any };
 const ENV = { recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: ['s1', 's2'] } as const;
 const PIN = 'demo-vs/item-x@1';
 const AMEND = { actor: 'u2', permissions: [DEMO_AMEND_PERMISSION] };
-const C = '/nodes/0/contract';
-const eq = (value: string) => ({ eq: [{ field: ['c', 'assertion'] }, { enum: value }] });
-const hole = (id: string) => ({ hole: { id, type: 'Decision', explains: `${id} is undecided` } });
-const AFF = eq('AssertionValue.Affirmed');
-const DEN = eq('AssertionValue.Denied');
-
-function query(id: string, establishes: J, refutes: J): J {
-  return {
-    id,
-    kind: 'EvidenceQuery',
-    subject: 'patient',
-    output: 'Evidence<Boolean>',
-    contract: {
-      retrieve: { type: ENV.recordType, sources: [...ENV.sources], valueSet: PIN },
-      corrections: { authority: DEMO_AUTHORITY_RULE },
-      admissible: { episode: SAME_EPISODE_RULE, encounter: SAME_ENCOUNTER_RULE, assertionKind: { in: ['ClinicianDocumented'] } },
-      policy: 'explicit-assertion-v0',
-      establishes,
-      refutes,
-      obligations: [{ disjoint: ['establishes', 'refutes'] }],
-    },
-  };
-}
-function program(establishes: J, refutes: J, extra: J[] = []): J {
-  return {
-    ppl: { languageVersion: 'ppl-1', capabilityProfileVersion: 'ppl-core-v0' },
-    package: { id: 'test.preview', state: 'Draft' },
-    references: [],
-    valueSets: { [PIN]: { expansion: [{ system: 'demo-cs', code: 'item-x' }], coveredSystems: ['demo-cs'] } },
-    applicability: { id: 'scope', kind: 'Predicate', expr: { all: [] } },
-    nodes: [query('q', establishes, refutes), { id: 'pv', kind: 'Predicate', expr: { evidenceValue: { ref: 'q' } } }, ...extra],
-  };
-}
-function preview(p: J): PreviewPackage {
-  const r = experimentalCompilePreview(p as JsonValue);
+// P5.6: the programs are text. A criterion is written as it stands after `established when` or `refuted when`.
+const hole = (id: string) => `undecided "${id}"`;
+const AFF = "assertion = 'Affirmed'";
+const DEN = "assertion = 'Denied'";
+const query = (id: string, established: string, refuted: string): string => evidence(id, { established, refuted });
+const written = (library: string, statements: string[], type = 'Boolean'): string => {
+  const named = [...new Set([...statements.join('\n').matchAll(/undecided "([^"]+)"/g)].map((m) => m[1]!))];
+  return text({ library, undecided: named.map((id) => `undecided "${id}": ${type} explains '${id} is undecided'`), statements });
+};
+const program = (established: string, refuted: string, extra: string[] = []): string => written('test.preview', [query('q', established, refuted), 'define "pv": "q".value', ...extra]);
+function preview(p: string): PreviewPackage {
+  const r = compileTextPreview(p, 'x.ppl');
   if (r.outcome !== 'PreviewPackage') throw new Error(JSON.stringify(r.diagnostics));
   return r.package;
 }
-const EST_HOLE = preview(program(hole('H-E'), DEN));
-const REF_HOLE = preview(program(AFF, hole('H-R')));
-const BOTH = preview(program(hole('H-E'), hole('H-R')));
+const [EST_SRC, REF_SRC, BOTH_SRC] = [program(hole('H-E'), DEN), program(AFF, hole('H-R')), program(hole('H-E'), hole('H-R'))];
+const EST_HOLE = preview(EST_SRC);
+const REF_HOLE = preview(REF_SRC);
+const BOTH = preview(BOTH_SRC);
 
 type Over = Record<string, JsonValue | undefined>;
 function rev(source: string, localId: string, revision: string, over: Over = {}): Record<string, JsonValue> {
@@ -119,7 +99,9 @@ function values(r: PreviewRecord): [string, string] {
 }
 const MISSING = { value: 'Unknown', findings: [{ cause: 'Missing', origin: 'record', reason: 'FieldAbsent:assertion' }] };
 const INVALID = { value: 'Unknown', findings: [{ cause: 'Invalid', origin: 'record', reason: 'FieldMalformed:assertion' }] };
-const marker = (criterion: string, id: string) => ({ criterion, source: `${C}/${criterion}/hole`, result: { value: 'Marker', hole: id }, because: 'AuthoringHole' });
+/** Where the undecided item `id` stands in a criterion of `src` (its second writing: the first is its own statement). */
+const at = (src: string, id: string) => location(src, `undecided "${id}"`, 1);
+const marker = (src: string, criterion: string, id: string) => ({ criterion, source: at(src, id), result: { value: 'Marker', hole: id }, because: 'AuthoringHole' });
 /** Every property name anywhere in `v`. */
 const names = (v: unknown): Set<string> => {
   const out = new Set<string>();
@@ -132,31 +114,31 @@ const names = (v: unknown): Set<string> => {
 };
 const CLINICAL = ['classification', 'possibleClasses', 'contributes', 'evidence', 'needs', 'need', 'material', 'materiality', 'decision', 'supportingEvidenceIds'];
 
-/** A fixture's query exactly as written, wrapped in a minimal program as the fixture runner wraps it. */
+/** A fixture's query in text (the same settings and the same undecided item), in a minimal program as the fixture runner wraps it. */
+const FIXTURE: Record<string, string> = {
+  'EA-052a': written('fixture', [evidence('q.demo', { kinds: "'ClinicianDocumented', 'PatientReport'", established: hole('H-CRITERION') }), 'define "p.demo": "q.demo".value']),
+  'EA-050': written('fixture', ['evidence "q.demo": undecided "H-EVIDENCE"', 'define "p.demo": "q.demo".value'], 'Evidence'),
+};
+FIXTURE['EA-052b'] = FIXTURE['EA-052a']!;
 function fixture(id: string) {
   const fx = previewFixture(id);
   const inline = fx.query;
-  const pkg = preview({
-    ppl: { languageVersion: 'ppl-1', capabilityProfileVersion: 'ppl-core-v0' },
-    package: { id: 'fixture', state: 'Draft' },
-    references: [],
-    valueSets: inline.valueSets,
-    applicability: { id: 'fixture.scope', kind: 'Predicate', expr: { all: [] } },
-    nodes: [{ ...inline.query, subject: 'patient' }, inline.predicate],
-  });
+  const pkg = preview(FIXTURE[id]!);
   const { snapshot: _unread, ...raw } = rawInput(fx.input);
   const result = experimentalEvaluatePreviewQuery({ package: pkg, query: inline.query.id, ...raw });
   return { fx, pkg, result, stagesRun: fx.expected.traceAssertions.flatMap((t) => (t.fact === 'stagesRun' ? [t.value] : []))[0] };
 }
 
 describe('preview evaluation: the case 50 and 52 fixtures as written', () => {
+  const F = FIXTURE['EA-052a']!;
+  const DENIED = location(F, "assertion = 'Denied'");
   it('EA-052a: establishes is a Marker and refutes is True for s1/r2@1; S1–S4 facts kept', () => {
     const { fx, result, stagesRun } = fixture('EA-052a');
     const r = incomplete(result);
     expect(r.stagesRun).toEqual(stagesRun);
     expect(r).toMatchObject({ mode: 'preview', queryStatus: 'Incomplete', publication: fx.expected.publication, marker: { holes: ['H-CRITERION'] } });
-    expect(r.disjointness).toEqual({ status: 'Pending', holes: ['H-CRITERION'], locations: [`${C}/obligations/0`] });
-    expect(r.criteria).toEqual({ establishes: { kind: 'hole', hole: 'H-CRITERION', source: `${C}/establishes/hole` }, refutes: { kind: 'complete', source: `${C}/refutes` } });
+    expect(r.disjointness).toEqual({ status: 'Pending', holes: ['H-CRITERION'], locations: [at(F, 'H-CRITERION')] });
+    expect(r.criteria).toEqual({ establishes: { kind: 'hole', hole: 'H-CRITERION', source: at(F, 'H-CRITERION') }, refutes: { kind: 'complete', source: DENIED } });
     const k = keyOf(r, 's1/r2');
     expect(k).toMatchObject({ s1Status: 'Current', status: 'Selected', unresolvedBy: [] });
     const p = k.possibilities[0]!;
@@ -165,15 +147,15 @@ describe('preview evaluation: the case 50 and 52 fixtures as written', () => {
       outcome: 'Evaluated',
       node: { revision: { source: 's1', localId: 'r2', revision: '1' } },
       disposition: { disposition: 'Selected' },
-      establishes: marker('establishes', 'H-CRITERION'),
+      establishes: marker(F, 'establishes', 'H-CRITERION'),
       refutes: {
         criterion: 'refutes',
-        source: `${C}/refutes`,
+        source: DENIED,
         result: { value: 'True' },
         trace: [
-          { form: 'field', source: `${C}/refutes/eq/0`, path: 'c.assertion', read: { status: 'Present', value: 'Denied' } },
-          { form: 'enum', source: `${C}/refutes/eq/1`, value: 'AssertionValue.Denied' },
-          { form: 'eq', source: `${C}/refutes`, result: { value: 'True' } },
+          { form: 'field', source: `${DENIED}/eq/0`, path: 'c.assertion', read: { status: 'Present', value: 'Denied' } },
+          { form: 'enum', source: `${DENIED}/eq/1`, value: 'AssertionValue.Denied' },
+          { form: 'eq', source: DENIED, result: { value: 'True' } },
         ],
       },
     });
@@ -186,7 +168,7 @@ describe('preview evaluation: the case 50 and 52 fixtures as written', () => {
     const r = incomplete(result);
     expect(r.stagesRun).toEqual(stagesRun);
     expect(r.marker).toEqual({ holes: ['H-CRITERION'] });
-    expect(r.criteria.establishes).toEqual({ kind: 'hole', hole: 'H-CRITERION', source: `${C}/establishes/hole` });
+    expect(r.criteria.establishes).toEqual({ kind: 'hole', hole: 'H-CRITERION', source: at(F, 'H-CRITERION') });
     expect(r.disjointness.status).toBe('Pending');
     expect(r.keys).toEqual([]);
     expect(r.publication).toBe('Blocked');
@@ -218,17 +200,17 @@ describe('preview evaluation: each slot independently', () => {
     expect(values(recordOf(r, 's1/r2'))).toEqual(['False', 'Marker']);
     const rec = recordOf(r, 's1/r1');
     if (rec.outcome !== 'Evaluated') throw new Error('not evaluated');
-    expect(rec.refutes).toEqual(marker('refutes', 'H-R'));
+    expect(rec.refutes).toEqual(marker(REF_SRC, 'refutes', 'H-R'));
     expect(incomplete(r).marker).toEqual({ holes: ['H-R'] });
   });
 
   it('both criteria holed: two markers per eligible record, nothing patient-valued', () => {
     const r = run(BOTH, [rev('s1', 'r1', '1')]);
     const rec = recordOf(r, 's1/r1');
-    expect(rec).toMatchObject({ outcome: 'Evaluated', establishes: marker('establishes', 'H-E'), refutes: marker('refutes', 'H-R') });
+    expect(rec).toMatchObject({ outcome: 'Evaluated', establishes: marker(BOTH_SRC, 'establishes', 'H-E'), refutes: marker(BOTH_SRC, 'refutes', 'H-R') });
     expect(incomplete(r).marker).toEqual({ holes: ['H-E', 'H-R'] });
-    expect(incomplete(r).criteria).toEqual({ establishes: { kind: 'hole', hole: 'H-E', source: `${C}/establishes/hole` }, refutes: { kind: 'hole', hole: 'H-R', source: `${C}/refutes/hole` } });
-    expect(incomplete(r).disjointness).toEqual({ status: 'Pending', holes: ['H-E', 'H-R'], locations: [`${C}/obligations/0`] });
+    expect(incomplete(r).criteria).toEqual({ establishes: { kind: 'hole', hole: 'H-E', source: at(BOTH_SRC, 'H-E') }, refutes: { kind: 'hole', hole: 'H-R', source: at(BOTH_SRC, 'H-R') } });
+    expect(incomplete(r).disjointness).toEqual({ status: 'Pending', holes: ['H-E', 'H-R'], locations: [at(BOTH_SRC, 'H-E'), at(BOTH_SRC, 'H-R')] });
   });
 
   it('the complete sibling gives True, False and Unknown by §3.4; the hole stays a Marker in every case', () => {
@@ -252,7 +234,7 @@ describe('preview evaluation: each slot independently', () => {
     ] as const) {
       const rec = recordOf(r, `s1/${k}`);
       if (rec.outcome !== 'Evaluated') throw new Error(k);
-      expect(rec.establishes).toEqual(marker('establishes', 'H-E'));
+      expect(rec.establishes).toEqual(marker(EST_SRC, 'establishes', 'H-E'));
       expect(rec.refutes.result).toEqual(expected);
       expect('trace' in rec.refutes && rec.refutes.trace[0]).toMatchObject({ form: 'field', read });
     }
@@ -350,7 +332,7 @@ describe('preview evaluation: eligibility (§3.5) and S4 facts unchanged', () =>
   });
 
   it('S4 facts equal normal query-bound selection over the twin complete query', () => {
-    const twin = experimentalCompile(program(AFF, DEN) as JsonValue);
+    const twin = compileText(program(AFF, DEN), 'x.ppl');
     if (twin.outcome !== 'Compiled') throw new Error('twin');
     const revisions = [rev('s1', 'r1', '1', { encounter: undefined }), rev('s1', 'r2', '1', { encounter: 'N0' }), rev('s1', 'r3', '1')];
     const s4 = experimentalSelectForQuery({ package: twin.package, query: 'q', revisions, retractions: [], ...CTX });
@@ -373,14 +355,14 @@ describe('preview evaluation: no clinical conclusion', () => {
     const q = EST_HOLE.declarations.find((d) => d.id === 'q');
     const before = JSON.stringify(q);
     const r = incomplete(run(EST_HOLE, [rev('s1', 'r1', '1', { assertion: 'Denied' })]));
-    expect(r.disjointness).toEqual({ status: 'Pending', holes: ['H-E'], locations: [`${C}/obligations/0`] });
+    expect(r.disjointness).toEqual({ status: 'Pending', holes: ['H-E'], locations: [at(EST_SRC, 'H-E')] });
     expect(JSON.stringify(q)).toBe(before);
   });
 
   it('normal selection, criteria, classification and possible classes still reject preview packages', () => {
     const pre = EST_HOLE as never as CompiledPackage;
     expect(() => experimentalSelectForQuery({ package: pre, query: 'q', revisions: [], retractions: [], ...CTX })).toThrow(QuerySelectionConfigurationError);
-    const twin = experimentalCompile(program(AFF, DEN) as JsonValue);
+    const twin = compileText(program(AFF, DEN), 'x.ppl');
     if (twin.outcome !== 'Compiled') throw new Error('twin');
     const s4 = experimentalSelectForQuery({ package: twin.package, query: 'q', revisions: [rev('s1', 'r1', '1')], retractions: [], ...CTX });
     const key = s4.keys[0]!;
@@ -400,7 +382,7 @@ describe('preview evaluation: input boundary and ownership', () => {
   const base = { package: EST_HOLE, query: 'q', revisions: [], retractions: [], ...CTX };
 
   it('accepts only a PreviewPackage the compiler produced in this process', () => {
-    const twin = experimentalCompile(program(AFF, DEN) as JsonValue);
+    const twin = compileText(program(AFF, DEN), 'x.ppl');
     if (twin.outcome !== 'Compiled') throw new Error('twin');
     bad({ ...base, package: twin.package }, /CompiledPackage is evaluated through the normal entry points/);
     bad({ ...base, package: JSON.parse(JSON.stringify(EST_HOLE)) }, /PreviewPackage produced by experimentalCompilePreview/);
@@ -411,7 +393,7 @@ describe('preview evaluation: input boundary and ownership', () => {
   it('the query must be an EvidenceQuery of that package', () => {
     bad({ ...base, query: 'missing' }, /not an EvidenceQuery of the package/);
     bad({ ...base, query: 'pv' }, /not an EvidenceQuery of the package/);
-    const other = preview({ ...program(hole('H-E'), DEN), nodes: [{ ...query('q2', hole('H-X'), DEN) }, { id: 'pv', kind: 'Predicate', expr: { evidenceValue: { ref: 'q2' } } }] });
+    const other = preview(written('test.preview', [query('q2', hole('H-X'), DEN), 'define "pv": "q2".value']));
     bad({ ...base, package: other }, /"q" is not an EvidenceQuery/);
     expect(incomplete(run(other, [], [], 'q2')).marker).toEqual({ holes: ['H-X'] });
   });
@@ -436,7 +418,7 @@ describe('preview evaluation: input boundary and ownership', () => {
   });
 
   it('its output is data, not a stage result: copied keys or possibilities are rejected by S5', () => {
-    const twin = experimentalCompile(program(AFF, DEN) as JsonValue);
+    const twin = compileText(program(AFF, DEN), 'x.ppl');
     if (twin.outcome !== 'Compiled') throw new Error('twin');
     const s4 = experimentalSelectForQuery({ package: twin.package, query: 'q', revisions: [rev('s1', 'r1', '1')], retractions: [], ...CTX });
     const r = incomplete(run(EST_HOLE, [rev('s1', 'r1', '1')]));
@@ -472,13 +454,7 @@ describe('preview evaluation: immutability and determinism', () => {
     expect(values(recordOf(run(EST_HOLE, revisions), 's1/r1'))).toEqual(['Marker', 'False']);
   });
 
-  it('mutating the authored source after compilation cannot alter evaluation', () => {
-    const src = program(hole('H-E'), DEN);
-    const pkg = preview(src);
-    src.nodes[0].contract.refutes = AFF;
-    src.nodes[0].contract.establishes = DEN;
-    expect(values(recordOf(run(pkg, [rev('s1', 'r1', '1', { assertion: 'Denied' })]), 's1/r1'))).toEqual(['Marker', 'True']);
-  });
+  // P5.6: 'mutating the authored source after compilation cannot alter evaluation' is dropped. A text program is a string, which cannot be changed after it is compiled.
 
   it('repeated evaluation gives equal results', () => {
     const revisions = [rev('s1', 'r1', '1'), rev('s1', 'r1', '1', { assertion: 'Denied', provenance: { acquisition: 'a1' } })];

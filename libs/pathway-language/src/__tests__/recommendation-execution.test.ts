@@ -9,8 +9,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
-  experimentalCompile as compile,
-  experimentalCompilePreview as compilePreview,
+  compileText as compile,
+  compileTextPreview as compilePreview,
   experimentalExecuteFromRawRecords as executeRaw,
   experimentalExecutePreviewFromRawRecords as previewRaw,
   experimentalExecutePreviewWithSuppliedQueryResults as previewSupplied,
@@ -25,7 +25,8 @@ import {
   type SuppliedEvidence,
 } from '../index';
 import { scenarioInput } from '../try/try-ppl';
-import { CTX, program, rev, snap, type J } from './support/s6-records';
+import { after, demo, demoParts, location, gerd, rDemo, uti, writtenDemo, type Clauses, type Demo } from './support/programs';
+import { CTX, evidence, rev, snap, source as text, type J, type Rule } from './support/s6-records';
 
 const ROOT = join(__dirname, '../..');
 const PA = join(ROOT, '../../docs/superpowers/records/pathway-language/provider-assessment-loop');
@@ -35,34 +36,34 @@ type Src = { [k: string]: any };
 
 // ---------- R1 §6.3 programs (labelled test copies)
 
+// P5.6: the programs are text. `S` is the GERD program with `r.demo` after it; an edit changes the clauses of `r.demo` (and the whole).
 const TEXT = 'Synthetic education action: NOT clinical advice';
-const R_DEMO = {
-  id: 'r.demo', kind: 'Recommendation', action: { kind: 'Education', text: TEXT },
-  indication: { ref: 'p.demo' }, prerequisites: [], exclusions: [],
-  safety: { policy: 'nonclinical-no-safety-checks@0' }, review: 'clinician_required',
+const SRC_X = `  citation "src.x" file 'synthetic.txt' sha256 '${'a'.repeat(64)}' lines 1 to 1 quote line 1 'synthetic'`;
+type Edit = (r: Clauses, d: Demo) => void;
+/** A recommendation as it is written: its first line, then its clauses. */
+/** The position just after `lead`: where the expression of a clause starts. */
+const past = (src: string, lead: string) => `x.ppl:${after(src, lead)}`;
+const recText = (r: Clauses): string => Object.entries(r).flatMap(([k, c]) => (c === null ? [] : [k === 'head' ? c : `  ${c}`])).join('\n');
+const G = gerd;
+const H = uti;
+const S = (edit?: Edit): string => demo(edit);
+const S_X = (edit: Edit = () => {}) => S((r, d) => { r['indicated'] = 'indicated when true'; r['excluded'] = 'excluded when "p.demo"'; edit(r, d); });
+const S_P = () => S((r) => { r['indicated'] = 'indicated when true'; r['requires'] = 'requires "p.demo"'; });
+const S_H = (): string => `${H().trimEnd()}\n\n${recText(rDemo())}\n`;
+/** A second recommendation with another name, text and a citation, and the same expressions. */
+const withSecond: Edit = (_r, d) => {
+  d.definitions.push(SRC_X);
+  d.recommendations.push({ ...rDemo(), head: 'recommendation "r.demo2"', action: "action education 'Second synthetic education action'", cites: 'cites "src.x"' });
 };
-const SRC_X = { id: 'src.x', kind: 'EvidenceReference', file: 'synthetic.txt', sha256: 'a'.repeat(64), lines: [1, 1], quote: { '1': 'synthetic' } };
-const G = (): Src => read(join(ROOT, 'try/gerd/synthetic.ppl.json'));
-const H = (): Src => read(join(PA, 'artifacts/A1/uti-synthetic.ppl.json'));
-const withRec = (base: Src, edit: (r: Src, p: Src) => void = () => {}): Src => {
-  const r = structuredClone(R_DEMO) as Src;
-  base['nodes'].push(r);
-  edit(r, base);
-  return base;
-};
-const S = (edit?: (r: Src, p: Src) => void) => withRec(G(), edit);
-const S_X = (edit: (r: Src, p: Src) => void = () => {}) => S((r, p) => { r['indication'] = { all: [] }; r['exclusions'] = [{ ref: 'p.demo' }]; edit(r, p); });
-const S_P = () => S((r) => { r['indication'] = { all: [] }; r['prerequisites'] = [{ ref: 'p.demo' }]; });
-const S_H = () => withRec(H());
 
-function normal(src: Src): CompiledPackage {
-  const c = compile(src as JsonValue);
+function normal(src: string): CompiledPackage {
+  const c = compile(src, 'x.ppl');
   if (c.outcome !== 'Compiled') throw new Error(JSON.stringify(c.diagnostics));
   return c.package;
 }
 const SCENARIOS = ['affirmed', 'conflicting', 'corrected', 'denied', 'missing', 'other-encounter', 'other-episode', 'patient-report', 'retracted'];
 const scenario = (name: string) => scenarioInput(read(join(ROOT, `try/gerd/scenarios/${name}.json`))).input;
-const raw = (src: Src, name: string) => executeRaw(normal(src), scenario(name));
+const raw = (src: string, name: string) => executeRaw(normal(src), scenario(name));
 
 // ---------- expected-value notation (R1 IDs `s1/r1@1`)
 
@@ -112,7 +113,7 @@ const expected = <R>(pkg: string, row: Row, ref: (s: string) => R, id = 'r.demo'
 const PROPOSED: Row['disposition'] = ['Proposed', 'ELIGIBLE', []];
 const NOT_INDICATED: Row['disposition'] = ['NotApplicable', 'NOT_INDICATED', []];
 const UNRESOLVED: Row['disposition'] = ['Unresolved', 'ELIGIBILITY_UNRESOLVED', []];
-const P_CASES: [string, () => Src, string, string, Row][] = [
+const P_CASES: [string, () => string, string, string, Row][] = [
   ['P01', S, 'affirmed', PKG_G, { i: ['T', ['s1/r1@1']], p: ['T', []], x: ['F', []], base: 'T', disposition: PROPOSED, unresolved: [] }],
   ['P02', S, 'denied', PKG_G, { i: ['F', ['s1/r2@1']], p: ['T', []], x: ['F', []], base: 'F', disposition: NOT_INDICATED, unresolved: [] }],
   ['P03', S, 'missing', PKG_G, { i: ['U:Missing', []], p: ['T', []], x: ['F', []], base: 'U:Missing', disposition: UNRESOLVED, unresolved: ['indication'] }],
@@ -150,7 +151,7 @@ const SUPPLIED_H: { [s: string]: SuppliedEvidence } = {
   affirmed: { status: 'Known', value: false, supportingEvidenceIds: ['s1/r1@1'] },
   denied: { status: 'Known', value: true, supportingEvidenceIds: ['s1/r2@1'] },
 };
-const supplied = (src: Src, sc: string, table = SUPPLIED) => executeSupplied(normal(src), new Map([['q.demo', table[sc]!]]));
+const supplied = (src: string, sc: string, table = SUPPLIED) => executeSupplied(normal(src), new Map([['q.demo', table[sc]!]]));
 
 describe('R1-P01..P11 with supplied query results (fixture-ID strings)', () => {
   test.each(P_CASES)('R1-%s', (_c, src, sc, pkg, row) => {
@@ -162,18 +163,19 @@ describe('R1-P01..P11 with supplied query results (fixture-ID strings)', () => {
 
 describe('identity, action and the five trace entries (R1 §3)', () => {
   test('P01 trace: authored source pointers, the applicability binding, the disposition row; safety not attributed to eligibility', () => {
+    const R = location(S(), 'recommendation "r.demo"');
     const r = raw(S(), 'affirmed');
     const t = r.trace.filter((e) => e.output.startsWith('r.demo.'));
     expect(t.map(({ output, source, result }) => ({ output, source, result }))).toStrictEqual([
-      { output: 'r.demo.indication', source: '/nodes/3/indication', result: 'True' },
-      { output: 'r.demo.prerequisites', source: '/nodes/3/prerequisites', result: 'True' },
-      { output: 'r.demo.exclusions', source: '/nodes/3/exclusions', result: 'False' },
-      { output: 'r.demo.baseEligibility', source: '/nodes/3', result: 'True' },
-      { output: 'r.demo.disposition', source: '/nodes/3', result: 'Proposed / ELIGIBLE' },
+      { output: 'r.demo.indication', source: `${R}/indication`, result: 'True' },
+      { output: 'r.demo.prerequisites', source: `${R}/prerequisites`, result: 'True' },
+      { output: 'r.demo.exclusions', source: `${R}/exclusions`, result: 'False' },
+      { output: 'r.demo.baseEligibility', source: R, result: 'True' },
+      { output: 'r.demo.disposition', source: R, result: 'Proposed / ELIGIBLE' },
     ]);
     const [ind, pre, exc, base, disp] = t;
     // The authored indication step, then the compiler-bound applicability read.
-    expect(ind!.steps.map((s) => [s.source, s.form, s.uses])).toStrictEqual([['/nodes/3/indication', 'ref', ['p.demo']], ['/nodes/3/indication', 'ref', ['applicability']]]);
+    expect(ind!.steps.map((s) => [s.source, s.form, s.uses])).toStrictEqual([[past(S(), 'indicated when '), 'ref', ['p.demo']], [`${R}/indication`, 'ref', ['applicability']]]);
     expect(ind!.because).toMatch(/all\(applicability, indication\)/);
     expect(ind!.steps[1]!.because).toMatch(/bound by the compiler/);
     expect(pre!.because).toMatch(/intentionally empty prerequisite group is True/);
@@ -198,10 +200,10 @@ describe('identity, action and the five trace entries (R1 §3)', () => {
 
   test('group elements are traced at their authored pointers (S_X exclusion, S_P prerequisite)', () => {
     const x = raw(S_X(), 'affirmed').trace.find((e) => e.output === 'r.demo.exclusions')!;
-    expect(x.steps.map((s) => s.source)).toStrictEqual(['/nodes/3/exclusions/0']);
+    expect(x.steps.map((s) => s.source)).toStrictEqual([past(S_X(), 'excluded when ')]);
     expect(x.because).toMatch(/X = any\(1 element\) = True/);
     const p = raw(S_P(), 'denied').trace.find((e) => e.output === 'r.demo.prerequisites')!;
-    expect(p.steps.map((s) => s.source)).toStrictEqual(['/nodes/3/prerequisites/0']);
+    expect(p.steps.map((s) => s.source)).toStrictEqual([past(S_P(), 'requires ')]);
   });
 
   test('a Recommendation adds no Finding attributes and is never a Finding output', () => {
@@ -214,18 +216,18 @@ describe('identity, action and the five trace entries (R1 §3)', () => {
 describe('Stage A §8 values beyond the program table (labelled test copies)', () => {
   test('C12 shape: an established exclusion with an Unknown indication → Withheld + INDICATION_UNRESOLVED', () => {
     // indication reads p.demo (missing → Unknown); exclusion is the constant all() = True.
-    const r = raw(S((x) => { x['exclusions'] = [{ all: [] }]; }), 'missing');
+    const r = raw(S((x) => { x['excluded'] = 'excluded when true'; }), 'missing');
     expect(json((r.outputs['r.demo'] as { disposition: unknown }).disposition)).toStrictEqual({ value: 'Withheld', reason: 'EXCLUSION_ESTABLISHED', qualifications: ['INDICATION_UNRESOLVED'] });
     expect(r.trace.find((e) => e.output === 'r.demo.disposition')!.result).toBe('Withheld / EXCLUSION_ESTABLISHED [INDICATION_UNRESOLVED]');
   });
   test('C11 shape: an exclusion established under a False indication stays visible under NOT_INDICATED', () => {
-    const r = raw(S((x) => { x['exclusions'] = [{ all: [] }]; }), 'denied');
+    const r = raw(S((x) => { x['excluded'] = 'excluded when true'; }), 'denied');
     const o = json(r.outputs['r.demo']) as Src;
     expect(o['disposition']).toStrictEqual({ value: 'NotApplicable', reason: 'NOT_INDICATED', qualifications: [] });
     expect(o['exclusions']).toStrictEqual({ decision: { value: 'True' }, supportingEvidenceIds: [] });
   });
   test('Unknown prerequisite stays Unknown (C08 shape)', () => {
-    const r = raw(S((x) => { x['indication'] = { all: [] }; x['prerequisites'] = [{ ref: 'p.demo' }]; }), 'missing');
+    const r = raw(S_P(), 'missing');
     const o = json(r.outputs['r.demo']) as Src;
     expect(o['prerequisites']).toStrictEqual({ decision: { value: 'Unknown', causes: ['Missing'] }, candidateEvidenceIds: [] });
     expect(o['disposition']['reason']).toBe('ELIGIBILITY_UNRESOLVED');
@@ -252,13 +254,12 @@ describe('R1-P12 / P13: existing outputs unchanged; same mechanism', () => {
     expect({ ...keep(a), query: null }).toStrictEqual({ ...keep(b), query: null });
   });
   test('P13: r.demo byte-identical in S and S_H; the opposite dispositions come from each program’s criteria', () => {
-    expect(JSON.stringify(S()['nodes'][3])).toBe(JSON.stringify(S_H()['nodes'][3]));
+    const written = (t: string) => t.slice(t.indexOf('recommendation "r.demo"'));
+    expect(written(S())).toBe(written(S_H()));
+    expect(written(S())).toBe(`${recText(rDemo())}\n`);
   });
   test.each(SCENARIOS)('P13 %s: a second Recommendation with other id, text and cites, same expressions, has the same disposition and components', (sc) => {
-    const src = S((_r, p) => {
-      p['references'] = [SRC_X];
-      p['nodes'].push({ ...structuredClone(R_DEMO), id: 'r.demo2', action: { kind: 'Education', text: 'Second synthetic education action', cites: ['src.x'] } });
-    });
+    const src = S(withSecond);
     const r = json(raw(src, sc).outputs) as Src;
     const strip = (o: Src) => { const { identity: _i, action: _a, ...rest } = o; return rest; };
     expect(strip(r['r.demo2'])).toStrictEqual(strip(r['r.demo']));
@@ -269,8 +270,9 @@ describe('R1-P12 / P13: existing outputs unchanged; same mechanism', () => {
 
 describe('R1-X01 / X02 change isolation (predicted, then verified)', () => {
   test.each(SCENARIOS)('X01 %s: text + citation edit changes only r.demo.action', (sc) => {
-    const before = raw(S(), sc);
-    const after = raw(S((r, p) => { r['action'] = { kind: 'Education', text: 'Edited synthetic text', cites: ['src.x'] }; p['references'] = [SRC_X]; }), sc);
+    // P5.6: both programs have the citation, so that no line moves; only the second one uses it.
+    const before = raw(S((_r, d) => { d.definitions.push(SRC_X); }), sc);
+    const after = raw(S((r, d) => { r['action'] = "action education 'Edited synthetic text'"; r['cites'] = 'cites "src.x"'; d.definitions.push(SRC_X); }), sc);
     const b = json(before) as Src;
     const a = json(after) as Src;
     // Predicted change: the action only.
@@ -281,7 +283,7 @@ describe('R1-X01 / X02 change isolation (predicted, then verified)', () => {
   });
   test('X02 affirmed: S_X exclusions [p.demo] → [] makes X False (empty support) and Withheld → Proposed', () => {
     const b = json(raw(S_X(), 'affirmed')) as Src;
-    const a = json(raw(S_X((r) => { r['exclusions'] = []; }), 'affirmed')) as Src;
+    const a = json(raw(S_X((r) => { r['excluded'] = 'excluded when none'; }), 'affirmed')) as Src;
     expect(b['outputs']['r.demo'].disposition.value).toBe('Withheld');
     expect(a['outputs']['r.demo'].exclusions).toStrictEqual({ decision: { value: 'False' }, supportingEvidenceIds: [] });
     expect(a['outputs']['r.demo'].disposition).toStrictEqual({ value: 'Proposed', reason: 'ELIGIBLE', qualifications: [] });
@@ -292,27 +294,35 @@ describe('R1-X01 / X02 change isolation (predicted, then verified)', () => {
 });
 
 describe('R1-O01 / O02 declaration-order invariance', () => {
-  const twoRecs = () => S((_r, p) => {
-    p['references'] = [SRC_X];
-    p['nodes'].push({ ...structuredClone(R_DEMO), id: 'r.demo2', action: { kind: 'Education', text: 'Second synthetic education action', cites: ['src.x'] } });
-  });
-  /** Reverse nodes (swapping the two Recommendations) and member order inside each Recommendation. */
-  const permute = (src: Src) => {
-    const count = src['nodes'].length;
-    const nodes = [...src['nodes']].reverse().map((d: Src) => (d['kind'] === 'Recommendation' ? Object.fromEntries(Object.entries(d).reverse()) : d));
-    return { src: { ...src, nodes }, map: (s: string) => s.replace(/^\/nodes\/(\d+)/, (_, i) => `/nodes/${count - 1 - Number(i)}`) };
+  const twoRecs = () => S(withSecond);
+  /** The statements the other way round (the two recommendations swapped, and before what they read), and the clauses inside each recommendation the other way round. */
+  const permuted = () => {
+    const d = demoParts(withSecond);
+    const turned = [...d.recommendations].reverse().map(({ head, ...clauses }) => recText({ head: head!, ...Object.fromEntries(Object.entries(clauses).reverse()) }));
+    return writtenDemo({ ...d, statements: [...turned, ...[...d.statements].reverse()], recommendations: [] });
+  };
+  /** A trace position as the line it points into (and how far into it), which is the same in both orders. */
+  const byLine = (src: string) => {
+    const lines = src.split('\n');
+    return (at: string) =>
+      at.replace(/^x\.ppl:(\d+):(\d+)/, (_m, l, c) => {
+        const line = lines[Number(l) - 1]!;
+        return `${line.trim()}+${Number(c) - 1 - (line.length - line.trimStart().length)}`;
+      });
   };
   test.each(SCENARIOS)('O01 %s: identical outputs; trace identical with sources mapped one-to-one', (sc) => {
     const a = raw(twoRecs(), sc);
-    const { src, map } = permute(twoRecs());
+    const src = permuted();
     const b = raw(src, sc);
     expect(json(b.outputs)).toStrictEqual(json(a.outputs));
     const norm = (t: RawExecutionResult['trace'], m: (s: string) => string) => json(t).map((e) => ({ ...e, source: m(e.source), steps: e.steps.map((s) => ({ ...s, source: m(s.source) })) }));
-    expect(norm(b.trace, map)).toStrictEqual(norm(a.trace, (s) => s));
+    const key = (e: { output: string }) => e.output;
+    const sorted = <T extends { output: string }>(t: T[]) => [...t].sort((x, y) => (key(x) < key(y) ? -1 : key(x) > key(y) ? 1 : 0));
+    expect(sorted(norm(b.trace, byLine(src)))).toStrictEqual(sorted(norm(a.trace, byLine(twoRecs()))));
   });
   test('O02: permuting exclusion operands gives the same X (value, causes, IDs)', () => {
-    const one = S_X((r) => { r['exclusions'] = [{ ref: 'p.demo' }, { all: [] }]; });
-    const two = S_X((r) => { r['exclusions'] = [{ all: [] }, { ref: 'p.demo' }]; });
+    const one = S_X((r) => { r['excluded'] = 'excluded when "p.demo", true'; });
+    const two = S_X((r) => { r['excluded'] = 'excluded when true, "p.demo"'; });
     for (const sc of SCENARIOS) {
       expect(json((raw(two, sc).outputs['r.demo'] as Src)['exclusions'])).toStrictEqual(json((raw(one, sc).outputs['r.demo'] as Src)['exclusions']));
     }
@@ -321,36 +331,34 @@ describe('R1-O01 / O02 declaration-order invariance', () => {
 
 // ---------- multi-query programs (test builders from the existing raw multi-query suite)
 
-const BASE: J = program().nodes[0].contract;
-const contract = (o: { sources?: string[]; kinds?: string[] } = {}): J => ({
-  ...BASE,
-  retrieve: { ...BASE.retrieve, ...(o.sources ? { sources: o.sources } : {}) },
-  admissible: { ...BASE.admissible, ...(o.kinds ? { assertionKind: { in: o.kinds } } : {}) },
+const contract = (o: { sources?: string[]; kinds?: string[] } = {}): Rule => ({
+  ...(o.sources ? { sources: o.sources.map((x) => `'${x}'`).join(', ') } : {}),
+  ...(o.kinds ? { kinds: o.kinds.map((x) => `'${x}'`).join(', ') } : {}),
 });
-const query = (id: string, c: J): J => ({ id, kind: 'EvidenceQuery', subject: 'patient', output: 'Evidence<Boolean>', contract: c });
-const rec = (id: string, over: J): J => ({ ...structuredClone(R_DEMO), id, indication: { all: [] }, ...over });
-/** qa, qb; pa/pb = evidenceValue; Finding f = ref pb, which does not read the applicability. */
-const multi = (o: { a?: J; b?: J; applicability?: J; recs?: J[] } = {}): J => ({
-  ...program(),
-  package: { id: 'test.r4.multi', state: 'Draft' },
-  applicability: { id: 'scope', kind: 'Predicate', expr: o.applicability ?? { all: [] } },
-  nodes: [
-    query('qa', o.a ?? contract()),
-    query('qb', o.b ?? contract()),
-    { id: 'pa', kind: 'Predicate', expr: { evidenceValue: { ref: 'qa' } } },
-    { id: 'pb', kind: 'Predicate', expr: { evidenceValue: { ref: 'qb' } } },
-    { id: 'f', kind: 'Finding', status: { ref: 'pb' }, label: 'Schematic finding independent of the applicability (nonclinical)' },
-    ...(o.recs ?? []),
-  ],
-});
-const runMulti = (src: J, revisions: J[]) => executeRaw(normal(src), { ...CTX, revisions: revisions as JsonValue[], retractions: [], snapshot: snap() });
+// Each has its own action text: two recommendations with one action, word for word, are refused in text (DUPLICATE_ACTION).
+const rec = (id: string, over: Clauses): string => recText({ ...rDemo(), head: `recommendation "${id}"`, action: `action education 'Synthetic education action of ${id}: NOT clinical advice'`, indicated: 'indicated when true', ...over });
+/** qa, qb; pa/pb read them; Finding f = pb, which does not read the applicability. */
+const multi = (o: { a?: Rule; b?: Rule; applicability?: string; recs?: string[] } = {}): string =>
+  text({
+    library: 'test.r4.multi',
+    applicability: `applicability "scope": ${o.applicability ?? 'true'}`,
+    statements: [
+      evidence('qa', o.a ?? contract()),
+      evidence('qb', o.b ?? contract()),
+      'define "pa": "qa".value',
+      'define "pb": "qb".value',
+      `finding "f": "pb"\n  label 'Schematic finding independent of the applicability (nonclinical)'`,
+      ...(o.recs ?? []),
+    ],
+  });
+const runMulti = (src: string, revisions: J[]) => executeRaw(normal(src), { ...CTX, revisions: revisions as JsonValue[], retractions: [], snapshot: snap() });
 const node = (localId: string, revision = '1', source = 's1'): NodeRef => ({ revision: { source, localId, revision } });
 const S1_ONLY = contract({ sources: ['s1'] });
 const S2_ONLY = contract({ sources: ['s2'] });
 
 describe('normal multi-query raw execution', () => {
   test('two Recommendations reading different queries each get their own evidence', () => {
-    const src = multi({ a: S1_ONLY, b: S2_ONLY, recs: [rec('r.a', { indication: { ref: 'pa' } }), rec('r.b', { exclusions: [{ ref: 'pb' }] })] });
+    const src = multi({ a: S1_ONLY, b: S2_ONLY, recs: [rec('r.a', { indicated: 'indicated when "pa"' }), rec('r.b', { excluded: 'excluded when "pb"' })] });
     // s1 affirms (qa True), s2 denies (qb False).
     const r = runMulti(src, [rev('r1'), rev('r2', { assertion: 'Denied' }, 's2')]);
     expect(r.scope).toBe('multi-query-program-from-raw-records');
@@ -365,10 +373,10 @@ describe('normal multi-query raw execution', () => {
   });
 
   test('automatic applicability binding: Unknown applicability makes I Unknown; the independent Finding is unchanged', () => {
-    const recs = [rec('r.a', { indication: { ref: 'pb' } })];
+    const recs = [rec('r.a', { indicated: 'indicated when "pb"' })];
     const records = [rev('r2', { assertion: 'Affirmed' }, 's2')]; // qa: nothing in s1 → Missing; qb: s2 affirms → True
-    const withRec = runMulti(multi({ a: S1_ONLY, b: S2_ONLY, applicability: { ref: 'pa' }, recs }), records);
-    const without = runMulti(multi({ a: S1_ONLY, b: S2_ONLY, applicability: { ref: 'pa' } }), records);
+    const withRec = runMulti(multi({ a: S1_ONLY, b: S2_ONLY, applicability: '"pa"', recs }), records);
+    const without = runMulti(multi({ a: S1_ONLY, b: S2_ONLY, applicability: '"pa"' }), records);
     const o = json(withRec.outputs['r.a']) as Src;
     expect(o['applicability']).toStrictEqual({ decision: { value: 'Unknown', causes: ['Missing'] }, candidateEvidenceIds: [] });
     expect(o['indicationLocal']).toStrictEqual({ decision: { value: 'True' }, supportingEvidenceIds: [node('r2', '1', 's2')] });
@@ -381,7 +389,7 @@ describe('normal multi-query raw execution', () => {
   });
 
   test('False applicability decides NOT_INDICATED with its support, though the local indication is True', () => {
-    const r = runMulti(multi({ a: S1_ONLY, b: S2_ONLY, applicability: { ref: 'pa' }, recs: [rec('r.a', { indication: { ref: 'pb' } })] }), [rev('r1', { assertion: 'Denied' }), rev('r2', {}, 's2')]);
+    const r = runMulti(multi({ a: S1_ONLY, b: S2_ONLY, applicability: '"pa"', recs: [rec('r.a', { indicated: 'indicated when "pb"' })] }), [rev('r1', { assertion: 'Denied' }), rev('r2', {}, 's2')]);
     const o = json(r.outputs['r.a']) as Src;
     expect(o['indication']).toStrictEqual({ decision: { value: 'False' }, supportingEvidenceIds: [node('r1')] });
     expect(o['disposition']['reason']).toBe('NOT_INDICATED');
@@ -389,14 +397,14 @@ describe('normal multi-query raw execution', () => {
 
   test('distinct NodeRefs with colliding labels survive into the Recommendation', () => {
     // s1 `a@1` rev 1 and s1 `a` rev `1@1` both display as s1/a@1@1; qb admits both kinds.
-    const src = multi({ b: contract({ kinds: ['ClinicianDocumented', 'PatientReport'] }), recs: [rec('r.b', { indication: { ref: 'pb' } })] });
+    const src = multi({ b: contract({ kinds: ['ClinicianDocumented', 'PatientReport'] }), recs: [rec('r.b', { indicated: 'indicated when "pb"' })] });
     const r = runMulti(src, [rev('a@1'), rev('a', { revision: '1@1', assertionKind: 'PatientReport' })]);
     const ids = (json(r.outputs['r.b']) as Src)['indication']['supportingEvidenceIds'];
     expect(ids).toStrictEqual([node('a', '1@1'), node('a@1')]);
   });
 
   test('variant digests survive into the Recommendation (conflicting payload variants)', () => {
-    const src = multi({ a: S1_ONLY, recs: [rec('r.a', { exclusions: [{ ref: 'pa' }] })] });
+    const src = multi({ a: S1_ONLY, recs: [rec('r.a', { excluded: 'excluded when "pa"' })] });
     const r = runMulti(src, [rev('r11'), rev('r11', { assertion: 'Denied', provenance: { acquisition: 'a1', sourceRecordRef: 's1:r11' } })]);
     const qa = (r as Extract<RawExecutionResult, { scope: 'multi-query-program-from-raw-records' }>).queryEvidenceResults.find((x) => x.query === 'qa')!.evidence;
     if (qa.status !== 'Unresolved') throw new Error('expected Unresolved');
@@ -409,7 +417,7 @@ describe('normal multi-query raw execution', () => {
 
 describe('boundaries kept', () => {
   test('a complete Recommendation in a PreviewPackage now evaluates as in normal mode (R5; was refused in R4)', () => {
-    const p = compilePreview(S() as JsonValue);
+    const p = compilePreview(S(), 'x.ppl');
     if (p.outcome !== 'PreviewPackage') throw new Error('preview');
     const r = previewSupplied(p.package as PreviewPackage, new Map([['q.demo', SUPPLIED['affirmed']!]]));
     expect(r.outcome).toBe('Executed');
@@ -418,7 +426,7 @@ describe('boundaries kept', () => {
   });
 
   test('zero-query raw execution stays rejected, Recommendation or not', () => {
-    const src = { ...program(), nodes: [rec('r.z', {})] };
+    const src = text({ statements: [rec('r.z', {})] });
     expect(() => runMulti(src, [])).toThrow(RawExecutionConfigurationError);
     expect(() => runMulti(src, [])).toThrow(/the package has 0/);
   });

@@ -9,7 +9,7 @@
  */
 import { detach } from '../compile/compile';
 import { readText } from '../s1/payload';
-import type { JsonObject } from '../s1/resolve';
+import type { Payload } from '../s1/payload';
 import { CONTEXT_CAUSES, checkScopeInput, exactRule, scopeKeys } from './scope';
 import {
   type EpisodeBinding,
@@ -49,7 +49,7 @@ export function checkContext(b: EpisodeBinding): void {
 }
 
 /** Contract §2.5 `episode` rule for one record payload. Record and context findings accumulate. */
-function compare(payload: JsonObject, ctx: EpisodeBinding): EpisodeOutcome {
+function compare(payload: Payload, ctx: EpisodeBinding): EpisodeOutcome {
   const findings: EpisodeFinding[] = [];
   const read = readText(payload, 'episode');
   // Text that is not a well-formed EpisodeRef is malformed here, like a value that is not text.

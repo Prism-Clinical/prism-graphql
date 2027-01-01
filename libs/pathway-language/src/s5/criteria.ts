@@ -11,7 +11,7 @@
 import { queryContract, selectionQuery } from '../bound';
 import { ENUMS, detach } from '../compile/compile';
 import type { EnumCriterion, ExplicitAssertionContract } from '../compile/types';
-import type { JsonObject } from '../s1/resolve';
+import type { Payload } from '../s1/payload';
 import { readChoice } from '../s1/payload';
 import type { NodeRef } from '../s1/types';
 import { isSelectionResult, selectionEvidence } from '../s4/select';
@@ -26,7 +26,7 @@ export class CriteriaConfigurationError extends Error {}
 const INPUT_FIELDS = ['package', 'query', 's4', 'possibility'];
 
 /** INTERNAL, shared with preview evaluation. Contract §3.4 for one `eq(c.f, Enum.v)`: exact comparison, no normalization or default. */
-export function evaluateCriterion(name: CriterionName, c: EnumCriterion, payload: Readonly<JsonObject>): CriterionResult {
+export function evaluateCriterion(name: CriterionName, c: EnumCriterion, payload: Readonly<Payload>): CriterionResult {
   const fieldStep = (read: Extract<CriterionStep, { form: 'field' }>['read']): CriterionStep => ({ form: 'field', source: `${c.location}/eq/0`, path: `c.${c.field}`, read });
   const enumStep: CriterionStep = { form: 'enum', source: `${c.location}/eq/1`, value: `${c.enumType}.${c.value}` };
   let result: CriterionValue;

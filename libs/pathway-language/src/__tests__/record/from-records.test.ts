@@ -31,8 +31,10 @@ import {
   type RecordInput,
   type UnreadValue,
 } from '../../index';
+import { idHash } from '../../identity/encode';
 import { rawInput } from '../../record/bridge';
-import { canonicalJson, oldRecord, oldStatement, payloadIdentity } from '../../s1/payload';
+import { detach } from '../../compile/registry';
+import { canonicalJson, oldRecord, oldStatement, payloadIdentity, readChoice, readCodes, retainedPayload } from '../../s1/payload';
 import { recordDate, type RecordDate } from '../../time';
 
 const ROOT = join(__dirname, '..', '..', '..');
@@ -190,11 +192,77 @@ describe('structures and numbers', () => {
     const given: UnreadValue = { members: { 'a b': "it's", '__proto__': '\n\u0001\\', c: { members: {} }, d: [], e: [[false]], f: { number: '-0.5' } } };
     expect(withAuthor(given)).toEqual(runRaw([{ ...BASE, author: JSON.parse(JSON.stringify(odd).replace('{', '{"__proto__":"\\n\\u0001\\\\",')) }]));
   });
-  it.each(['9007199254740993', '1e400', '6.99999999999999999', '12345678901234567890', '100000000000000000000', '0.1234567891'])('a record holding %s is refused, and P4.4 is named', (text) => {
-    for (const given of [{ number: text }, [{ number: text }], { members: { a: { number: text } } }] as UnreadValue[]) {
-      expect(() => withAuthor(given)).toThrow(RecordBridgeError);
-      expect(() => withAuthor(given)).toThrow(/cannot hold exactly in 64 bits. It is not rounded. Card P4\.4/);
+  const s1Of = (...revisions: EvidenceRecord[]) =>
+    experimentalResolveRevisionHistory({ envelope: { recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: ['s1'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions, retractions: [] });
+  const PAST_64_BITS = ['9007199254740993', '1e400', '6.99999999999999999', '12345678901234567890', '100000000000000000000', '0.1234567891'];
+  it.each(PAST_64_BITS)('a record holding %s keeps it exactly (card P4.4)', (number) => {
+    // `malformed` writes the number in its normal form, and that text is what every stage keeps.
+    const { text } = malformed({ number }) as { text: string };
+    for (const [given, written] of [[{ number }, text], [[{ number }], `[${text}]`], [{ members: { a: { number } } }, `{"a":${text}}`]] as [UnreadValue, string][]) {
+      const record = buildRecord({ ...typedRecord(BASE), assertion: malformed(given) });
+      const k1 = s1Of(record).keys[0]!;
+      expect(k1.revisions[0]!.variants[0]!.canonicalPayload).toContain(`{"assertion":${written},`);
+      // What the later stages read: a copy of it too, as the handoff to S5 makes one.
+      const read = retainedPayload(k1, { revision: k1.revisions[0]!.ref })!;
+      const { state: _malformed, ...stated } = malformed(given);
+      expect(readChoice(detach(read), 'assertion', ['Affirmed'])).toEqual({ status: 'Malformed', ...stated });
     }
+  });
+  it('a number outside the identity is shown exactly: as a number, or as its text when 64 bits do not hold it', () => {
+    const shownOf = (number: string) => {
+      const record = buildRecord({ ...typedRecord(BASE), provenance: malformed([{ number }]), concept: malformed({ members: { system: 'demo-cs', code: 'item-x', rank: { number } } }) });
+      const { provenance, undeclaredFields } = s1Of(record).keys[0]!.revisions[0]!.variants[0]!.occurrences[0]!;
+      return [provenance, undeclaredFields];
+    };
+    expect(shownOf('0.5')).toEqual([[0.5], [{ path: 'concept.rank', value: 0.5 }]]);
+    expect(shownOf('1e400')).toEqual([['1e400'], [{ path: 'concept.rank', value: '1e400' }]]);
+  });
+  it('a number where an object belongs is malformed, and is not an object without members', () => {
+    const number = malformed({ number: '7' });
+    const k1 = s1Of(buildRecord({ ...typedRecord(BASE), concept: number })).keys[0]!;
+    expect(readCodes(retainedPayload(k1, { revision: k1.revisions[0]!.ref })!)).toEqual({ state: 'malformed' });
+    const reasons = (change: Partial<EvidenceRecord>) =>
+      JSON.stringify(s1Of(buildRecord(typedRecord(BASE)), buildRecord({ ...typedRecord(BASE), revision: '2', ...change })).keys[0]!.activeDefects);
+    expect(reasons({ supersedes: number })).toEqual(reasons({ supersedes: malformed([]) }));
+    expect(reasons({ supersedes: number })).not.toEqual(reasons({ supersedes: malformed({ members: {} }) }));
+  });
+  it.each([['1e21', 1e21], ['0.0000001', 1e-7]] as const)('a JSON record and a typed one that hold %s are one record, and its text has the normal form', (number, json) => {
+    const typedOne = buildRecord({ ...typedRecord(BASE), assertion: malformed({ number }) });
+    for (const pair of [[{ ...BASE, assertion: json } as never, typedOne], [typedOne, { ...BASE, assertion: json } as never]] as const) {
+      const variants = s1Of(...pair).keys[0]!.revisions[0]!.variants;
+      expect(variants.map((v) => v.occurrences.length)).toEqual([2]);
+      expect(variants[0]!.canonicalPayload).toContain(`{"assertion":${number},`);
+    }
+  });
+  it('what is hashed is the payload under the scheme of its kind', () => {
+    const hashed = { key: { members: { source: 's1', localId: 'r1' } } };
+    const given = { id: 't1', key: { source: 's1', localId: 'r1' } };
+    expect(payloadIdentity(given, 'retraction').digest).toBe(idHash({ scheme: 'ppl-retraction-payload/1', payload: hashed }));
+    expect(payloadIdentity({ assertion: 7 }, 'revision').digest).toBe(idHash({ scheme: 'ppl-record-payload/1', payload: { assertion: { number: '7' } } }));
+  });
+  it('a member of a raw record that is undefined is a missing one', () => {
+    const { assertion: _left, ...without } = BASE;
+    const [variant, ...more] = s1Of({ ...BASE, assertion: undefined } as never, without as never).keys[0]!.revisions[0]!.variants;
+    expect([variant!.occurrences.length, more]).toEqual([2, []]);
+  });
+  it('digits, quotes and backslashes inside a text are not taken for numbers', () => {
+    const episode = '{"\\ud800":"1"} -5e3 \\"7\\\\';
+    const k1 = s1Of(buildRecord({ ...typedRecord(BASE), episode: present(episode), assertion: malformed({ members: { [episode]: { number: '7' } } }) })).keys[0]!;
+    const read = retainedPayload(k1, { revision: k1.revisions[0]!.ref })!;
+    expect(read['episode']).toBe(episode);
+    expect(readChoice(read, 'assertion', [])).toMatchObject({ text: (malformed({ members: { [episode]: { number: '7' } } }) as { text: string }).text });
+  });
+  it('a JSON record cannot pass a member off as an exact number', () => {
+    const r = s1Of({ ...BASE, assertion: { '\ud800': '7' } } as never);
+    expect(r.keys).toEqual([]);
+    expect(r.unidentified[0]!.reason).toContain('member name with a lone surrogate');
+  });
+  it.each(PAST_64_BITS)('a snapshot statement holding %s is refused, and P4.6 is named', (number) => {
+    const good = { package: compiled(PROGRAM), ...typed(ESTABLISHED) };
+    const coverage = [buildCoverage({ ...good.snapshot.coverage[0]!, attestedBy: malformed({ number }) })];
+    const run = () => experimentalExecuteFromRecords({ ...good, snapshot: buildSnapshot({ ...good.snapshot, coverage }) });
+    expect(run).toThrow(RecordBridgeError);
+    expect(run).toThrow(/cannot hold exactly in 64 bits. It is not rounded. Card P4\.6/);
   });
   it.each([
     ['0.5', 0.5],

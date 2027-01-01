@@ -4,13 +4,13 @@
  * (P2.5) to the JSON shapes that S3 and the contract digest still read. Nothing else may rebuild these
  * shapes. The bytes are fixed here, so no caller-visible value can change them.
  */
-import type { JsonValue } from '../s1/types';
+import type { IdValue } from '../identity/encode';
 import type { ExplicitAssertionSettings } from './types';
 
-const same = (field: 'episode' | 'encounter'): JsonValue => ({ eq: [{ field: ['c', field] }, { ref: `ctx.${field}` }] });
+const same = (field: 'episode' | 'encounter'): IdValue => ({ eq: [{ field: ['c', field] }, { ref: `ctx.${field}` }] });
 
 /** `episode: 'same'` is eq(c.episode, ctx.episode); `encounter: 'any'` is today's episode-only rule. */
-export function legacyAdmissibleRules(admissible: ExplicitAssertionSettings['admissible']): { readonly episode: JsonValue; readonly encounter: JsonValue } {
+export function legacyAdmissibleRules(admissible: ExplicitAssertionSettings['admissible']): { readonly episode: IdValue; readonly encounter: IdValue } {
   const { episode, encounter } = admissible;
   if (episode !== 'same') throw new Error(`invariant: episode rule ${JSON.stringify(episode)} has no engine form`);
   if (encounter !== 'same' && encounter !== 'any') throw new Error(`invariant: encounter rule ${JSON.stringify(encounter)} has no engine form`);

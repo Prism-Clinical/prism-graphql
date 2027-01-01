@@ -7,8 +7,8 @@
 import {
   DEMO_AUTHORITY_RULE,
   SAME_ENCOUNTER_RULE,
-  experimentalCompile,
-  experimentalCompilePreview,
+  compileText,
+  compileTextPreview,
   experimentalExecutePreviewWithSuppliedQueryResults,
   experimentalExecuteWithSuppliedQueryResults,
   type CompiledPackage,
@@ -18,42 +18,58 @@ import {
 } from '../index';
 
 type J = { [k: string]: any };
-const contract = (): J => ({
-  retrieve: { type: 'demo-model/DemoAssessment@0.1', sources: ['sa'], valueSet: 'vs/x@1' },
-  corrections: { authority: DEMO_AUTHORITY_RULE },
-  admissible: {
-    episode: { eq: [{ field: ['c', 'episode'] }, { ref: 'ctx.episode' }] },
-    encounter: JSON.parse(JSON.stringify(SAME_ENCOUNTER_RULE)),
-    assertionKind: { in: ['ClinicianDocumented'] },
-  },
-  policy: 'explicit-assertion-v0',
-  establishes: { eq: [{ field: ['c', 'assertion'] }, { enum: 'AssertionValue.Affirmed' }] },
-  refutes: { eq: [{ field: ['c', 'assertion'] }, { enum: 'AssertionValue.Denied' }] },
-  obligations: [{ disjoint: ['establishes', 'refutes'] }],
-});
-const query = (id: string): J => ({ id, kind: 'EvidenceQuery', subject: 'patient', output: 'Evidence<Boolean>', contract: contract() });
-const holedQuery = (id: string, hole: string): J => ({ ...query(id), contract: { hole: { id: hole, type: 'EvidenceSelectionContract<Boolean>', explains: 'undecided' } } });
-const pred = (id: string, expr: J): J => ({ id, kind: 'Predicate', expr });
-const finding = (id: string, status: J, extra: J = {}): J => ({ id, kind: 'Finding', status, label: `label of ${id}`, ...extra });
-const ev = (q: string) => ({ evidenceValue: { ref: q } });
-const ref = (id: string) => ({ ref: id });
-const all = (...xs: J[]) => ({ all: xs });
-function source(nodes: J[], applicabilityExpr: J = { all: [] }): J {
-  return {
-    ppl: { languageVersion: 'ppl-1', capabilityProfileVersion: 'ppl-core-v0' },
-    package: { id: 'exec.test', state: 'Draft' },
-    valueSets: { 'vs/x@1': { expansion: [{ system: 'cs', code: 'c' }], coveredSystems: ['cs'] } },
-    applicability: { id: 'scope', kind: 'Predicate', expr: applicabilityExpr },
-    nodes,
-  };
+// P5.6: the programs are text. Each builder gives one statement as it is written, and `source` puts them in a program.
+const FILE = 'x.ppl';
+const query = (id: string): string =>
+  [
+    `evidence "${id}"`,
+    "  policy 'explicit-assertion' version '0'",
+    "  records 'demo-model/DemoAssessment' version '0.1'",
+    "  sources 'sa'",
+    '  concept in "vs/x"',
+    "  corrections 'demo-policy/same-source-amend' version '1'",
+    "  admit episode same, encounter same, kind 'ClinicianDocumented'",
+    "  established when assertion = 'Affirmed'",
+    "  refuted when assertion = 'Denied'",
+  ].join('\n');
+/** An undecided item. It is a statement of its own, written beside the statement that names it. */
+const undecided = (id: string, type: string, explains = 'undecided') => `undecided "${id}": ${type} explains '${explains}'`;
+const holedQuery = (id: string, hole: string): string => `${undecided(hole, 'Evidence')}\nevidence "${id}": undecided "${hole}"`;
+const pred = (id: string, expr: string): string => `define "${id}": ${expr}`;
+/** `clauses` are written under the finding, each on its own line. */
+const finding = (id: string, status: string, clauses: string[] = []): string => [`finding "${id}": ${status}`, `  label 'label of ${id}'`, ...clauses.map((c) => `  ${c}`)].join('\n');
+const ev = (q: string) => `"${q}".value`;
+const ref = (id: string) => `"${id}"`;
+/** `all` of the JSON form: the conditions joined by `and`; none is `true`. */
+const all = (...xs: string[]) => (xs.length === 0 ? 'true' : xs.join(' and '));
+function source(nodes: string[], applicabilityExpr = 'true', definitions: string[] = []): string {
+  return [
+    'ppl 2',
+    `library "exec.test" version '0'`,
+    'definitions {',
+    `  codesystem "cs": 'cs'`,
+    `  valueset "vs/x": 'vs/x' version '1'`,
+    `  expansion "vs/x" covers "cs" codes { 'c' from "cs" }`,
+    ...definitions.map((d) => `  ${d}`),
+    '}',
+    `applicability "scope": ${applicabilityExpr}`,
+    ...nodes,
+    '',
+  ].join('\n');
 }
-function compiled(src: J): CompiledPackage {
-  const r = experimentalCompile(src as JsonValue);
+/** Where a statement starts in a program, as a compiled package names it. */
+const placeOf = (src: string, text: string): string => {
+  const lines = src.slice(0, src.indexOf(text)).split('\n');
+  if (!src.includes(text)) throw new Error(`not written: ${text}`);
+  return `${FILE}:${lines.length}:${lines.at(-1)!.length + 1}`;
+};
+function compiled(src: string): CompiledPackage {
+  const r = compileText(src, FILE);
   if (r.outcome !== 'Compiled') throw new Error(`expected Compiled: ${JSON.stringify(r.diagnostics)}`);
   return r.package;
 }
-function preview(src: J): PreviewPackage {
-  const r = experimentalCompilePreview(src as JsonValue);
+function preview(src: string): PreviewPackage {
+  const r = compileTextPreview(src, FILE);
   if (r.outcome !== 'PreviewPackage') throw new Error(`expected PreviewPackage: ${JSON.stringify(r.diagnostics)}`);
   return r.package;
 }
@@ -112,7 +128,8 @@ describe('I2: n-ary Kleene all (contract §3; Stage A §4.3)', () => {
     query('qf2'),
     pred('pF2', ev('qf2')),
   ];
-  const pkg = compiled(source(nodes));
+  const program = source(nodes);
+  const pkg = compiled(program);
   const supplied: [string, SuppliedEvidence][] = [
     ['qt', T('s1/t@1')], ['qf', F('s1/f@1')], ['qu', U(['Missing'], 's1/u@1')], ['qv', U(['Invalid', 'Missing'], 's1/v@1', 's1/u@1')], ['qf2', F('s1/f@2')],
   ];
@@ -144,13 +161,15 @@ describe('I2: n-ary Kleene all (contract §3; Stage A §4.3)', () => {
   it('keeps every operand trace, including the nondecisive Unknown beside a decisive False', () => {
     if (r.outcome !== 'Executed') throw new Error();
     const t = r.trace.find((e) => e.output === 'c_F_U');
-    expect(t?.source).toBe(`/nodes/${nodes.findIndex((n) => n.id === 'c_F_U')}/expr`);
+    expect(t?.source).toBe(`${placeOf(program, 'define "c_F_U"')}/expr`);
     expect(t?.steps.map((s) => [s.form, s.uses, s.result])).toEqual([
       ['ref', ['pF'], 'False'],
       ['ref', ['pU'], 'Unknown(Missing)'],
       ['all', ['pF', 'pU'], 'False'],
     ]);
-    expect(t?.steps.every((s) => s.source.startsWith(t.source) && s.because.length > 0)).toBe(true);
+    // In text each step is at its own place, all on the line of the define.
+    const line = placeOf(program, 'define "c_F_U"').split(':').slice(0, 2).join(':');
+    expect(t?.steps.every((s) => s.source.startsWith(`${line}:`) && s.because.length > 0)).toBe(true);
   });
 });
 
@@ -160,9 +179,9 @@ describe('I2: references, Findings and determinism', () => {
     pred('pa', ev('qa')), pred('pb', ev('qb')),
     pred('p2', all(ref('pa'), ref('pa'), ref('pb'))),
     pred('p3', all(ref('p2'))),
-    finding('fd', all(ref('scope'), ref('p3')), { heading: 'H', cites: ['src-1'] }),
+    finding('fd', all(ref('scope'), ref('p3')), ["heading 'H'", 'cites "src-1"']),
   ];
-  const src = { ...source(nodes), references: [{ id: 'src-1', kind: 'EvidenceReference', file: 'f.txt', sha256: 'b'.repeat(64), lines: [1, 1], quote: { '1': 'q' } }] };
+  const src = source(nodes, 'true', [`citation "src-1" file 'f.txt' sha256 '${'b'.repeat(64)}' lines 1 to 1 quote line 1 'q'`]);
   const pkg = compiled(src);
 
   it('repeated and transitive references; Finding status with attributes kept separately', () => {
@@ -248,7 +267,7 @@ describe('I2: execution input is validated, never turned into patient uncertaint
   it('normal execution rejects preview packages, compile failures and unfrozen look-alikes; preview rejects ordinary packages', () => {
     const prev = preview(source([query('qa'), pred('pa', ev('qa'))]));
     expect(codes(experimentalExecuteWithSuppliedQueryResults(prev as never, new Map()))).toEqual([['INVALID_PACKAGE', null]]);
-    const failed = experimentalCompile(source([pred('pa', ev('missing'))]) as JsonValue);
+    const failed = compileText(source([pred('pa', ev('missing'))]), FILE);
     expect(codes(experimentalExecuteWithSuppliedQueryResults(failed as never, new Map()))).toEqual([['INVALID_PACKAGE', null]]);
     expect(codes(experimentalExecuteWithSuppliedQueryResults(JSON.parse(JSON.stringify(pkg)), new Map()))).toEqual([['INVALID_PACKAGE', null]]);
     expect(codes(experimentalExecutePreviewWithSuppliedQueryResults(pkg as never, new Map()))).toEqual([['INVALID_PACKAGE', null]]);
@@ -274,9 +293,7 @@ describe('I2: preview execution (contract §7)', () => {
   });
 
   it('markers survive an otherwise decisive False operand (no Boolean simplification)', () => {
-    const pkg = preview(source([holedQuery('qh', 'H-Q'), query('qf'), pred('ph', ev('qh')), pred('pf', ev('qf')), pred('mix', all(ref('pf'), ref('ph'))), finding('fd', all(ref('scope'), ref('pf')))], {
-      hole: { id: 'H-S', type: 'Decision', explains: 'undecided scope' },
-    }));
+    const pkg = preview(source([holedQuery('qh', 'H-Q'), query('qf'), pred('ph', ev('qh')), pred('pf', ev('qf')), pred('mix', all(ref('pf'), ref('ph'))), finding('fd', all(ref('scope'), ref('pf'))), undecided('H-S', 'Boolean', 'undecided scope')], 'undecided "H-S"'));
     const r = experimentalExecutePreviewWithSuppliedQueryResults(pkg, new Map([['qf', F('s1/f@1')]]));
     if (r.outcome !== 'Executed') throw new Error(JSON.stringify(r.errors));
     const out = r.outputs as J;
@@ -288,27 +305,26 @@ describe('I2: preview execution (contract §7)', () => {
   });
 
   it('an attribute-only hole marks only the attribute; the status evaluates; attributes stay inspectable', () => {
-    const pkg = preview(source([query('qa'), pred('pa', ev('qa')), finding('fd', all(ref('scope'), ref('pa')), { urgency: { hole: { id: 'H-U', type: 'UrgencyRequirement', explains: 'undecided' } } })]));
+    const program = source([query('qa'), pred('pa', ev('qa')), finding('fd', all(ref('scope'), ref('pa')), ['urgency undecided "H-U"']), undecided('H-U', 'Urgency')]);
+    const pkg = preview(program);
     const r = experimentalExecutePreviewWithSuppliedQueryResults(pkg, new Map([['qa', T('s1/a@1')]]));
     if (r.outcome !== 'Executed') throw new Error(JSON.stringify(r.errors));
     expect((r.outputs as J)['fd']).toEqual({ status: { value: 'True' }, supportingEvidenceIds: ['s1/a@1'], urgency: { marker: { holes: ['H-U'] } } });
     expect(r.inspectable).toEqual({ 'fd.label': 'label of fd' });
-    expect(r.trace.find((e) => e.output === 'fd.urgency')?.source).toBe('/nodes/2/urgency');
+    expect(r.trace.find((e) => e.output === 'fd.urgency')?.source).toBe(placeOf(program, 'urgency undecided'));
   });
 });
 
 describe('I2: special identifiers, frozen results and later edits', () => {
   it.each(['__proto__', 'constructor', 'toString'])('identifier %j works as a query, predicate and finding ID', (name) => {
-    const text = JSON.stringify(source([query('QID'), pred('PID', ev('QID')), finding('FID', all(ref('PID')))]));
-    const named = (suffix: string) => JSON.stringify(`${name}${suffix}`);
-    const src = JSON.parse(text.split('"QID"').join(JSON.stringify(name)).split('"PID"').join(named('.p')).split('"FID"').join(named('.f')));
+    const src = source([query(name), pred(`${name}.p`, ev(name)), finding(`${name}.f`, all(ref(`${name}.p`)))]);
     const r = run(compiled(src), [[name, T('s1/a@1')]]);
     const out = outputsOf(r);
     expect(Object.prototype.hasOwnProperty.call(out, name)).toBe(true);
     expect(JSON.parse(JSON.stringify(out))[`${name}.f`]).toEqual({ status: { value: 'True' }, supportingEvidenceIds: ['s1/a@1'] });
   });
 
-  it('accepts frozen inputs; later edits to the supplied map, evidence or source do not change the result; results are frozen', () => {
+  it('accepts frozen inputs; later edits to the supplied map or evidence do not change the result; results are frozen', () => {
     const src = source([query('qa'), pred('pa', ev('qa'))]);
     const pkg = compiled(src);
     const evidence = { status: 'Known', value: true, supportingEvidenceIds: ['s1/a@1'] } as J;
@@ -318,7 +334,6 @@ describe('I2: special identifiers, frozen results and later edits', () => {
     evidence['supportingEvidenceIds'].push('s9/z@1');
     evidence['value'] = false;
     map.set('qa', F('s1/b@1'));
-    src.nodes[1].expr = { all: [] };
     expect(JSON.stringify(r)).toBe(before);
     const deepFrozen = (v: unknown): boolean => v === null || typeof v !== 'object' || (Object.isFrozen(v) && Object.values(v as object).every(deepFrozen));
     expect(deepFrozen(r)).toBe(true);

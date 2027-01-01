@@ -1,16 +1,37 @@
 /**
- * EXPERIMENTAL, NONCLINICAL. Payload normalization and identity per CANONICALIZATION.md.
- * Serialization is delegated to `canonicalize` 2.1.0 (an RFC 8785 implementation); this module
- * only selects payload fields, normalizes the declared set field and rejects lone surrogates.
+ * EXPERIMENTAL, NONCLINICAL. Payload normalization per CANONICALIZATION.md, and the identity of a payload
+ * (card P4.4, SPEC R-ID-1 to R-ID-5): `idHash` of its fields under a named scheme. This module selects payload
+ * fields, normalizes the declared set field and rejects lone surrogates. The text that S1 retains of a payload is
+ * written by `canonicalize` 2.1.0 (an RFC 8785 implementation), except that a number in it is exact.
  */
-import { createHash } from 'node:crypto';
 import canonicalizeJson from 'canonicalize';
+import { idHash } from '../identity/encode';
 import { compareNumbers, readNumber } from '../number';
-import { builtKind, malformed, readStructure, RecordBuildError, type BuiltKind } from '../record/build';
+import { builtKind, malformed, readStructure, type BuiltKind } from '../record/build';
 import type { EvidenceRecord, Field, MalformedKind, Retraction, UnreadValue, Unrecognized } from '../record/types';
 import type { JsonValue, KeyResolution, NodeRef, UndeclaredField } from './types';
 
 type JsonObject = { readonly [key: string]: JsonValue };
+
+/** R-ID-4: the digest schemes. Any change to what is hashed, its normalization or the hashing needs a new value. */
+export const PAYLOAD_SCHEMES = { revision: 'ppl-record-payload/1', retraction: 'ppl-retraction-payload/1' } as const;
+
+/** The one member of a number in a payload. No text that is kept holds half a surrogate pair, so no real member has this name. */
+const NUMBER_MARK = '\ud800';
+/** A number of a payload, as its text in the normal form of R-REC-2: exact, whatever its size. Plain data, so a copy of it is one too. */
+type SentNumber = { readonly [NUMBER_MARK]: string };
+/** Those made here. Only these pass `occurrenceProblem`: a JSON record with a member of that name is still refused. */
+const sentNumbers = new WeakSet<object>();
+function sentNumber(text: string): SentNumber {
+  const out = { [NUMBER_MARK]: text };
+  sentNumbers.add(out);
+  return out;
+}
+const isNumber = (v: unknown): v is SentNumber => v !== null && typeof v === 'object' && Object.hasOwn(v, NUMBER_MARK) && Object.keys(v).length === 1;
+/** A payload value: JSON, in which a number may be exact. In a retained payload every number is. */
+export type Held = null | boolean | number | string | readonly Held[] | Payload;
+/** A record or retraction as S1 holds it, and as every later stage reads it. */
+export type Payload = { readonly [key: string]: Held };
 /**
  * Field name → declared nested names (`null`: scalar or opaque). A Map, not an object literal,
  * so lookups never see inherited properties such as `constructor` or `__proto__`.
@@ -55,8 +76,10 @@ export function canonicalJson(v: JsonValue | readonly unknown[]): string {
 
 export class UnrepresentableError extends Error {}
 
-export function isObject(v: unknown): v is JsonObject {
-  return v !== null && typeof v === 'object' && !Array.isArray(v);
+export function isObject(v: Held | undefined): v is Payload;
+export function isObject(v: unknown): v is JsonObject;
+export function isObject(v: unknown): boolean {
+  return v !== null && typeof v === 'object' && !Array.isArray(v) && !isNumber(v);
 }
 
 const LONE_SURROGATE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
@@ -127,7 +150,7 @@ function containerProblem(v: object, path: string, ancestors: Map<object, string
 export function occurrenceProblem(v: unknown, path: string, ancestors: Map<object, string> = new Map()): string | null {
   if (typeof v === 'string') return LONE_SURROGATE.test(v) ? `${path}: lone surrogate (RFC 8785)` : null;
   if (typeof v === 'number') return Number.isFinite(v) ? null : `${path}: non-finite number (RFC 8785)`;
-  if (v === null || typeof v !== 'object') return null;
+  if (v === null || typeof v !== 'object' || sentNumbers.has(v)) return null;
   const back = ancestors.get(v);
   if (back !== undefined) return `${path}: cycle (refers back to ${back})`;
   if (ancestors.size >= MAX_JSON_DEPTH) return `${path}: nested more than ${MAX_JSON_DEPTH} levels deep`;
@@ -144,10 +167,39 @@ export function occurrenceProblem(v: unknown, path: string, ancestors: Map<objec
   }
 }
 
+/** The value as the record builder takes one that it could not read: numbers and objects are marked, so no two values share a form. */
+function unread(v: Held): UnreadValue {
+  if (isNumber(v)) return { number: v[NUMBER_MARK] };
+  if (typeof v === 'number') return { number: String(v) };
+  if (Array.isArray(v)) return v.map(unread);
+  return isObject(v) ? { members: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, unread(x)])) } : (v as UnreadValue);
+}
+
+/** The value as results show it. A number that 64 bits do not hold exactly is shown as its text, never rounded. */
+export function shown(v: Held): JsonValue {
+  if (isNumber(v)) return in64Bits(v[NUMBER_MARK]) ?? v[NUMBER_MARK];
+  if (Array.isArray(v)) return v.map(shown);
+  // What is not plain data was given in this process, and is shown as it was given.
+  const plainData = isObject(v) && [Object.prototype, null].includes(Object.getPrototypeOf(v));
+  return plainData ? Object.fromEntries(Object.entries(v as Payload).map(([k, x]) => [k, shown(x)])) : (v as JsonValue);
+}
+
+/** The text S1 retains of a payload: its RFC 8785 form, with each number bare and exact. */
+const payloadText = (payload: Payload): string => canonicalJson(payload as JsonObject).replace(/\{"\\ud800":"([^"]*)"\}/g, '$1');
+/** The payload of such a text, with every number in its normal form. `JSON.parse` alone would round its numbers. */
+const readPayload = (written: string): Payload =>
+  JSON.parse(
+    written.replace(/"[^"\\]*(?:\\.[^"\\]*)*"|-?[0-9][0-9.e+-]*/g, (token) =>
+      token.startsWith('"') ? token : `{"\\ud800":"${(malformed({ number: token }) as Extract<Field<never>, { state: 'malformed' }>).text}"}`,
+    ),
+  ) as Payload;
+
 export interface PayloadIdentity {
+  /** `payloadText` of the payload. */
   readonly canonical: string;
+  /** `idHash` of the payload under its scheme in `PAYLOAD_SCHEMES`. */
   readonly digest: string;
-  readonly payload: JsonObject;
+  readonly payload: Payload;
   readonly undeclaredPaths: readonly string[];
   /** Undeclared fields, kept verbatim (CANONICALIZATION.md §2), sorted by path. */
   readonly undeclaredFields: readonly UndeclaredField[];
@@ -157,7 +209,7 @@ export interface PayloadIdentity {
  * CANONICALIZATION.md §§1–7 for one occurrence. Never mutates its input. `path` names the
  * occurrence in UnrepresentableError messages.
  */
-export function payloadIdentity(occurrence: JsonObject, kind: 'revision' | 'retraction', path: string = kind, observed?: JsonValue): PayloadIdentity {
+export function payloadIdentity(occurrence: Payload, kind: 'revision' | 'retraction', path: string = kind, observed?: Held): PayloadIdentity {
   // Before anything is read, selected or retained: the whole occurrence, not only digest fields.
   const problem = occurrenceProblem(occurrence, path);
   if (problem) throw new UnrepresentableError(problem);
@@ -165,19 +217,19 @@ export function payloadIdentity(occurrence: JsonObject, kind: 'revision' | 'retr
   const undeclared: UndeclaredField[] = [];
   // Only declared names are ever assigned below, so `payload` and `kept` never receive
   // `__proto__` or another name with special meaning on a plain object.
-  const payload: Record<string, JsonValue> = {};
+  const payload: Record<string, Held> = {};
   for (const [field, value] of Object.entries(occurrence)) {
     const nested = decl.get(field);
     if (nested === undefined) {
-      undeclared.push({ path: field, value });
+      undeclared.push({ path: field, value: shown(value) });
       continue;
     }
-    let v: JsonValue = value;
+    let v: Held = value;
     if (nested && isObject(value)) {
-      const kept: Record<string, JsonValue> = {};
+      const kept: Record<string, Held> = {};
       for (const [sub, subValue] of Object.entries(value)) {
         if (nested.includes(sub)) kept[sub] = subValue;
-        else undeclared.push({ path: `${field}.${sub}`, value: subValue });
+        else undeclared.push({ path: `${field}.${sub}`, value: shown(subValue) });
       }
       v = kept;
     }
@@ -194,28 +246,29 @@ export function payloadIdentity(occurrence: JsonObject, kind: 'revision' | 'retr
   }
   // A typed record's clinical date (card P3.10). Absent, the input is exactly what it was before dates.
   if (observed !== undefined) payload['observed'] = observed;
-  const canonical = canonicalJson(payload);
+  // Read back from its text, a JSON record's 64-bit numbers are the decimal numbers they print as, and `undefined` is not there.
+  const retained = readPayload(payloadText(payload));
   const undeclaredFields = undeclared.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
   return {
-    canonical,
-    digest: createHash('sha256').update(canonical, 'utf8').digest('hex'),
-    payload,
+    canonical: payloadText(retained),
+    digest: idHash({ scheme: PAYLOAD_SCHEMES[kind], payload: Object.fromEntries(Object.entries(retained).map(([name, v]) => [name, unread(v)])) }),
+    payload: retained,
     undeclaredPaths: undeclaredFields.map((u) => u.path),
     undeclaredFields,
   };
 }
 
 /**
- * The payload S1 retained for one possible-current node: its variant's RFC 8785 bytes, parsed.
+ * The payload S1 retained for one possible-current node: its variant's text, read back.
  * Later stages read node payloads only through this, never from input rows or positions. Returns
  * null when the node names no unique variant (a node without a digest needs exactly one).
  */
-export function retainedPayload(k: KeyResolution, node: NodeRef): JsonObject | null {
+export function retainedPayload(k: KeyResolution, node: NodeRef): Payload | null {
   const rev = k.revisions.find(
     (r) => r.ref.source === node.revision.source && r.ref.localId === node.revision.localId && r.ref.revision === node.revision.revision,
   );
   const variants = node.digest === undefined ? rev?.variants : rev?.variants.filter((v) => v.digest === node.digest);
-  return variants?.length === 1 ? (JSON.parse((variants[0] as { canonicalPayload: string }).canonicalPayload) as JsonObject) : null;
+  return variants?.length === 1 ? readPayload((variants[0] as { canonicalPayload: string }).canonicalPayload) : null;
 }
 
 // ---------- Typed records (card P3.10): the old digest input, built here from the typed record.
@@ -227,27 +280,32 @@ const fail = (message: string): never => {
   throw new RecordBridgeError(message);
 };
 
-/** A number text as today's 64-bit number, only when that number is exactly the one written. Never rounded. */
-function number(text: string, where: string): number {
+/** The 64-bit number that is exactly the one written, or null. Never rounded. */
+function in64Bits(text: string): number | null {
   const read = readNumber(text);
-  // ponytail: a number past the ceiling of the number module (1e21, say) is refused even where 64 bits hold it
-  // exactly. Card P4.4 removes this bridge's need for 64 bits; add an exact check here only if a source sends one.
+  // ponytail: a number past the ceiling of the number module (1e21, say) has none here, even where 64 bits hold it
+  // exactly. Add an exact check here only if a source sends one.
   const held = Number(text);
   const back = read.state === 'exact' ? readNumber(held.toFixed(8)) : null;
-  if (read.state !== 'exact' || back === null || back.state !== 'exact' || compareNumbers(back.number, read.number) !== 0) {
-    return fail(`${where} holds the number ${text.length > 40 ? `${text.slice(0, 40)}…` : text}, which today's engine cannot hold exactly in 64 bits. It is not rounded. Card P4.4 gives records an identity that does not need 64 bits.`);
-  }
-  return held;
+  return read.state === 'exact' && back !== null && back.state === 'exact' && compareNumbers(back.number, read.number) === 0 ? held : null;
 }
 
+/** A number of a snapshot statement, whose digest is still made from JSON with 64-bit numbers until card P4.6. */
+const number = (text: string, where: string): number =>
+  in64Bits(text) ??
+  fail(`${where} holds the number ${text.length > 40 ? `${text.slice(0, 40)}…` : text}, which today's engine cannot hold exactly in 64 bits. It is not rounded. Card P4.6 gives statements an identity that does not need 64 bits.`);
+/** How the numbers of a value are kept. Those of a record and a retraction are exact. */
+type Numbers = (text: string, where: string) => Held;
+const exactly: Numbers = sentNumber;
+
 /** The text of a structure, as the builder wrote it, back into a JSON value. */
-function structure(text: string, where: string): JsonValue {
-  const json = (value: UnreadValue): JsonValue => {
+function structure(text: string, where: string, numbers: Numbers): Held {
+  const json = (value: UnreadValue): Held => {
     if (value === null || typeof value === 'boolean' || typeof value === 'string') return value;
     if (Array.isArray(value)) return value.map(json);
-    if ('number' in value) return number(value.number as string, where);
+    if ('number' in value) return numbers(value.number as string, where);
     // A null prototype, so that a member named `__proto__` is an ordinary member.
-    const out: { [name: string]: JsonValue } = Object.create(null);
+    const out: { [name: string]: Held } = Object.create(null);
     for (const [name, member] of Object.entries((value as { members: { [name: string]: UnreadValue } }).members)) out[name] = json(member);
     return Object.keys(out).length === 0 ? {} : out;
   };
@@ -256,9 +314,9 @@ function structure(text: string, where: string): JsonValue {
 }
 
 /** A field as today's JSON member, or undefined for a missing member. */
-function plain(field: Field<unknown>, where: string): JsonValue | undefined {
+function plain(field: Field<unknown>, where: string, numbers: Numbers): Held | undefined {
   if (field.state === 'absent') return undefined;
-  if (field.state === 'present') return present(field.value, where);
+  if (field.state === 'present') return present(field.value, where, numbers);
   switch (field.kind) {
     case 'null':
       return null;
@@ -267,23 +325,23 @@ function plain(field: Field<unknown>, where: string): JsonValue | undefined {
     case 'text':
       return field.text;
     case 'number':
-      return number(field.text, where);
+      return numbers(field.text, where);
     case 'structure':
-      return structure(field.text, where);
+      return structure(field.text, where, numbers);
   }
 }
 
 /** A present value: text, a list of texts, or an object whose members are fields. */
-function present(value: unknown, where: string): JsonValue {
+function present(value: unknown, where: string, numbers: Numbers): Held {
   if (typeof value === 'string') return value;
-  if (Array.isArray(value)) return value.map((item, index) => present(item, `${where}[${index}]`));
-  return members(value as { readonly [name: string]: Field<unknown> }, where);
+  if (Array.isArray(value)) return value.map((item, index) => present(item, `${where}[${index}]`, numbers));
+  return members(value as { readonly [name: string]: Field<unknown> }, where, numbers);
 }
 
-export function members(fields: { readonly [name: string]: Field<unknown> }, where: string): { [name: string]: JsonValue } {
-  const out: { [name: string]: JsonValue } = {};
+function members(fields: { readonly [name: string]: Field<unknown> }, where: string, numbers: Numbers): { [name: string]: Held } {
+  const out: { [name: string]: Held } = {};
   for (const [name, field] of Object.entries(fields)) {
-    const value = plain(field, `${where}.${name}`);
+    const value = plain(field, `${where}.${name}`, numbers);
     if (value !== undefined) out[name] = value;
   }
   return out;
@@ -294,7 +352,7 @@ export function members(fields: { readonly [name: string]: Field<unknown> }, whe
  * them. No kind was kept, so each arrives as its text. That is enough: an unknown field of a record is in no
  * identity, and the text of one in a statement is still in the statement's.
  */
-export function withUnrecognized(out: { [name: string]: JsonValue }, unrecognized: readonly Unrecognized[], where: string): JsonObject {
+export function withUnrecognized(out: { [name: string]: Held }, unrecognized: readonly Unrecognized[], where: string): Payload {
   for (const { name, text } of unrecognized) {
     if (Object.hasOwn(out, name)) fail(`${where} has the unrecognized field '${name}', which is a field of the record model or is given twice.`);
     Object.defineProperty(out, name, { value: text, enumerable: true });
@@ -312,9 +370,9 @@ export function made<T>(value: T, kind: BuiltKind, where: string): T {
  * own text; a date with a time is its date, UTC time and zone; a malformed one is wrapped, so that it is never
  * taken for a date that was read.
  */
-function observedInput(observed: EvidenceRecord['observed'], where: string): JsonValue | undefined {
+function observedInput(observed: EvidenceRecord['observed'], where: string): Held | undefined {
   if (observed.state === 'absent') return undefined;
-  if (observed.state === 'malformed') return { malformed: plain(observed, `${where}.observed`) as JsonValue };
+  if (observed.state === 'malformed') return { malformed: plain(observed, `${where}.observed`, exactly) as Held };
   const date = observed.value;
   if (typeof date === 'string') return date;
   return date.time === null ? date.date : { date: date.date, utc: date.time.utc, zone: date.time.zone };
@@ -322,10 +380,9 @@ function observedInput(observed: EvidenceRecord['observed'], where: string): Jso
 
 /**
  * What S1 reads of a typed record: the old digest input (exactly the JSON record that arrived before records
- * were typed), and `observed` for the digest when it is not absent. Refused, never changed: a number that 64
- * bits do not hold exactly (card P4.4).
+ * were typed, but that its numbers are exact), and `observed` for the digest when it is not absent.
  */
-export function oldRecord(given: EvidenceRecord): { readonly old: JsonObject; readonly observed: JsonValue | undefined } {
+export function oldRecord(given: EvidenceRecord): { readonly old: Payload; readonly observed: Held | undefined } {
   const { key, revision, observed, recorded: _recorded, storedAt: _storedAt, unrecognized, ...fields } = given;
   const { concept } = given;
   const where = `The record ${key.source}:${key.localId}:${revision}`;
@@ -333,15 +390,15 @@ export function oldRecord(given: EvidenceRecord): { readonly old: JsonObject; re
   // Two or more are the list, in the order sent (card P3.11a). None is chosen and none is sorted.
   const one: Field<unknown> = concept.state === 'present' && concept.value.length === 1 ? { state: 'present', value: concept.value[0] } : concept;
   // `concept` keeps its place among the members, so the old form of a record reads in the order it was stated.
-  const old = withUnrecognized({ key: { ...key }, revision, ...members({ ...fields, concept: one }, where) }, unrecognized, where);
+  const old = withUnrecognized({ key: { ...key }, revision, ...members({ ...fields, concept: one }, where, exactly) }, unrecognized, where);
   return { old, observed: observedInput(observed, where) };
 }
 
 /** The old digest input of a typed retraction. */
-export function oldRetraction(given: Retraction): JsonObject {
+export function oldRetraction(given: Retraction): Payload {
   const { id, key, storedAt: _storedAt, unrecognized, ...fields } = given;
   const where = `The retraction ${key.source}:${id}`;
-  return withUnrecognized({ id, key: { source: key.source, ...members({ localId: key.localId }, `${where}.key`) }, ...members(fields, where) }, unrecognized, where);
+  return withUnrecognized({ id, key: { source: key.source, ...members({ localId: key.localId }, `${where}.key`, exactly) }, ...members(fields, where, exactly) }, unrecognized, where);
 }
 
 /**
@@ -365,7 +422,7 @@ export function oldStatement(given: Statement): ReceivedStatement {
   const { id, appliesTo, unrecognized, ...fields } = given;
   const where = `The statement ${id}`;
   const applies: Field<unknown> = appliesTo.state === 'present' ? { state: 'present', value: { snapshot: appliesTo } } : appliesTo;
-  return withUnrecognized({ id, ...members({ appliesTo: applies, ...(fields as { [name: string]: Field<unknown> }) }, where) }, unrecognized, where);
+  return withUnrecognized({ id, ...members({ appliesTo: applies, ...(fields as { [name: string]: Field<unknown> }) }, where, number) }, unrecognized, where) as ReceivedStatement;
 }
 
 // ---------- The content of a snapshot (card P3.15)
@@ -374,7 +431,7 @@ export const TYPED_CONTENT_SCHEME = 'ppl-typed-content/0';
 
 /** A stated stored-at time as it goes into snapshot content. A malformed one is wrapped, as `observed` is. */
 const storedInput = (storedAt: Field<string>, where: string): JsonValue | undefined =>
-  storedAt.state === 'absent' ? undefined : storedAt.state === 'malformed' ? { malformed: plain(storedAt, `${where}.storedAt`) as JsonValue } : storedAt.value;
+  storedAt.state === 'absent' ? undefined : storedAt.state === 'malformed' ? { malformed: plain(storedAt, `${where}.storedAt`, exactly) as JsonValue } : storedAt.value;
 
 /** `old` itself when no date is stated; otherwise `old` beside each stated date, under the date's own name. */
 function dated(old: JsonObject, dates: { readonly [name: string]: JsonValue | undefined }): JsonObject {
@@ -435,7 +492,7 @@ export function oldForm(v: unknown): unknown {
 export type Read<T> = { readonly state: 'present'; readonly value: T } | { readonly state: 'absent' } | { readonly state: 'malformed' };
 
 /** A text field. Any text is present, the empty text included: what counts as a usable value is the reading rule's to say. */
-export function readText(record: JsonObject, name: string): Read<string> {
+export function readText(record: Payload, name: string): Read<string> {
   if (!Object.hasOwn(record, name)) return { state: 'absent' };
   const value = record[name];
   return typeof value === 'string' ? { state: 'present', value } : { state: 'malformed' };
@@ -448,10 +505,10 @@ export type ReadCode = { readonly system: Read<string>; readonly code: Read<stri
  * The record's codes, in the order sent (card P3.11a). One code is kept as one object, as it always was; two or
  * more are kept as a list of objects. Anything else, a list of fewer than two included, is malformed.
  */
-export function readCodes(record: JsonObject): Read<readonly ReadCode[]> {
+export function readCodes(record: Payload): Read<readonly ReadCode[]> {
   if (!Object.hasOwn(record, 'concept')) return { state: 'absent' };
-  const concept = record['concept'] as JsonValue;
-  const one = (code: JsonObject): ReadCode => ({ system: readText(code, 'system'), code: readText(code, 'code') });
+  const concept = record['concept'] as Held;
+  const one = (code: Payload): ReadCode => ({ system: readText(code, 'system'), code: readText(code, 'code') });
   if (isObject(concept)) return { state: 'present', value: [one(concept)] };
   return Array.isArray(concept) && concept.length > 1 && concept.every(isObject) ? { state: 'present', value: concept.map(one) } : { state: 'malformed' };
 }
@@ -467,20 +524,10 @@ export type ReadChoice =
  * undeclared or differently cased text) is malformed: its true value is unknown. Its kind and text are the
  * ones the record builder writes (R-REC-2), so a typed record's malformed field comes back as it was stated.
  */
-export function readChoice(record: JsonObject, name: string, allowed: readonly string[]): ReadChoice {
+export function readChoice(record: Payload, name: string, allowed: readonly string[]): ReadChoice {
   if (!Object.hasOwn(record, name)) return { status: 'Absent' };
-  const value = record[name] as JsonValue;
+  const value = record[name] as Held;
   if (typeof value === 'string' && allowed.includes(value)) return { status: 'Present', value };
-  const unread = (v: JsonValue): UnreadValue =>
-    typeof v === 'number' ? { number: String(v) } : Array.isArray(v) ? v.map(unread) : isObject(v) ? { members: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, unread(x)])) } : (v as UnreadValue);
-  try {
-    const written = malformed(unread(value)) as Extract<Field<never>, { state: 'malformed' }>;
-    return { status: 'Malformed', kind: written.kind, text: written.text };
-  } catch (e) {
-    if (!(e instanceof RecordBuildError)) throw e;
-    // ponytail: only a JSON record of an entry point that is not typed yet gets here (a number such as 1e300,
-    // which no typed record can hold). Its text is then its RFC 8785 form. Goes with the JSON entry points (P5.8).
-    const kind: MalformedKind = value === null ? 'null' : typeof value === 'number' ? 'number' : typeof value === 'boolean' ? 'boolean' : typeof value === 'string' ? 'text' : 'structure';
-    return { status: 'Malformed', kind, text: canonicalJson(value) };
-  }
+  const written = malformed(unread(value)) as Extract<Field<never>, { state: 'malformed' }>;
+  return { status: 'Malformed', kind: written.kind, text: written.text };
 }

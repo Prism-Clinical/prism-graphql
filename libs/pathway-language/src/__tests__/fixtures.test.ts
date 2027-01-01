@@ -16,7 +16,7 @@ import { runFixtures } from './support/fixture-runner';
 
 /**
  * How many facts of each kind are checked: the counts of the JSON fixtures before P3.9. There `s1` was 182, and 75 of
- * those belong to the 12 canonicalization fixtures, which support/convert/fixtures.test.ts still checks.
+ * those belong to the 12 canonicalization fixtures, which card P4.4 replaced with identity/partition-records.test.ts.
  */
 const COUNTS = {
   s1: 107, s1Passed: 107, s1Attribution: 34, s2: 16, s2Passed: 16, s2Attribution: 12, s2CandidateIds: 128, encounter: 24, encounterPassed: 24,

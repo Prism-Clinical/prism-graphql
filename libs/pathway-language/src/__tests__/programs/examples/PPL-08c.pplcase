@@ -1,0 +1,17 @@
+// NONCLINICAL. PPL-08c: Multi-query preview: two incomplete queries with different hole kinds
+case "PPL-08c"
+  program "schematic.demo-finding" version '0'
+  subject 'P1' episode 'E1' encounter 'N1'
+  snapshot 'snap-1'
+  record Tuple { source: 's1', localId: 'r1', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N1', concept: Tuple { system: 'demo-cs', code: 'item-x' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 's1:r1:1' } }
+  retractions none
+  coverage Tuple { id: 'cov-all', appliesTo: 'snap-1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: { 's1', 's2' }, status: 'Complete', attestedBy: 'demo-adapter@1' }
+  failures none
+  rejected none
+  expect define "applicability" True supported by none
+  expect marker "q.alt"
+  expect marker "q.demo"
+  expect marker "p.alt"
+  expect marker "p.demo"
+  expect marker "f.both"
+  expect marker "f.demo"
