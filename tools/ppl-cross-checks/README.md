@@ -23,5 +23,14 @@ What it checks:
 - Each entry of `known-differences.mjs`, on both sides. That file is the one list of places where PPL is known to
   differ from official CQL. A new difference is added there, never worked around in `check.mjs`.
 
+## The identity encoder
+
+`npm run check:encoder` compares the library's identity encoder (`src/identity/encode.ts`, plan card P4.1; R-ID-1)
+with the independent CBOR library `cborg` 7.0.1: 5,000 random values from a fixed seed must encode to the same
+bytes. It needs the built library and no CQL tool. Run it whenever the encoder changes.
+
+The older canonicalization cross-check (`canonical-crosscheck.cjs`, a CI step) stays until the identities
+themselves move to the new encoder, because today's identities are still made by the code it guards.
+
 `system-modelinfo.xml` is an unchanged copy from `cqframework/clinical_quality_language` (Apache 2.0), commit
 `c2b72cf8`.

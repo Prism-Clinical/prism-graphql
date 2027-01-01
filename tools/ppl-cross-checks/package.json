@@ -4,10 +4,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "node check.mjs"
+    "check": "node check.mjs",
+    "check:encoder": "node encoder-check.mjs"
   },
   "devDependencies": {
     "@cqframework/cql": "5.9.0",
+    "cborg": "7.0.1",
     "cql-execution": "3.3.2"
   }
 }
