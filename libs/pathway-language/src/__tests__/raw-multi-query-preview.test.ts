@@ -28,6 +28,7 @@ import {
   type RawPreviewResult,
 } from '../index';
 import { COMPLETE, CTX, REFUTING, SUPPORTING, evidence, fail, rev, show, snap, source as text, type J, type Rule } from './support/s6-records';
+import { previewTyped } from './support/typed-records';
 
 // P5.6: the programs are text. A rule is the settings of one evidence statement, with the undecided items it names.
 const list = (values: string[]) => values.map((v) => `'${v}'`).join(', ');
@@ -78,7 +79,7 @@ const multi = (r: RawPreviewResult): RawPreviewMultiQueryResult => {
   if (r.scope !== 'multi-query-program-preview-from-raw-records') throw new Error(`expected the multi-query preview shape, got ${r.scope}`);
   return r;
 };
-const run = (pkg: PreviewPackage, revisions: J[], snapshot?: EvaluationSnapshot, retractions?: J[]) => multi(experimentalExecutePreviewFromRawRecords(pkg, input(revisions, snapshot, retractions)));
+const run = (pkg: PreviewPackage, revisions: J[], snapshot?: EvaluationSnapshot, retractions?: J[]) => multi(previewTyped(pkg, input(revisions, snapshot, retractions)));
 const thrower = (m: string): never => {
   throw new Error(m);
 };
@@ -132,7 +133,7 @@ describe('multi-query raw preview: complete and incomplete queries over one capt
     for (const urgency of [false, true]) {
       const pkg = preview(source(C, contract({ sources: ['s1'] }), { urgency }));
       const inp = input([SUPPORTING]);
-      const r = multi(experimentalExecutePreviewFromRawRecords(pkg, inp));
+      const r = multi(previewTyped(pkg, inp));
       expect([r.scope, r.mode, r.publication, r.queries, r.notRun]).toEqual(['multi-query-program-preview-from-raw-records', 'preview', 'Blocked', ['qa', 'qb'], ['Needs', 'Acquisition']]);
       for (const q of ['qa', 'qb']) {
         const e = entry(r, q);
@@ -151,7 +152,7 @@ describe('multi-query raw preview: complete and incomplete queries over one capt
   it('2, 6. a complete query beside a criterion-holed one: False and the marker stay apart; all(False, marker) keeps the marker', () => {
     const pkg = preview(source(C, EST(C)));
     const inp = input([REFUTING]);
-    const r = multi(experimentalExecutePreviewFromRawRecords(pkg, inp));
+    const r = multi(previewTyped(pkg, inp));
     // qa: s1/r2 Denied, complete coverage: Known(false) (rule 3).
     expect(evidenceOf(r, 'qa').evidence).toMatchObject({ status: 'Known', value: false, supportingEvidenceIds: [node('r2')] });
     expect(r.outputs['pa']).toEqual({ decision: FALSE, supportingEvidenceIds: [node('r2')] });
@@ -419,7 +420,7 @@ describe('multi-query raw preview: ownership, capture, failure and shape', () =>
 
   it('16. a one-query preview keeps the one-query shape exactly', () => {
     const one = preview(program('test.s6a', EST(C).holes!, [query('q', EST(C)), 'define "pv": "q".value']));
-    const r = experimentalExecutePreviewFromRawRecords(one, ok);
+    const r = previewTyped(one, ok);
     if (r.scope !== 'one-query-program-preview-from-raw-records' || r.queryAuthoring !== 'Incomplete') throw new Error(r.scope);
     expect(Object.keys(r).sort()).toEqual(['experimental', 'findingAttributes', 'inspectable', 'markers', 'mode', 'notRun', 'outcome', 'outputs', 'packageId', 'previewQuery', 'publication', 'query', 'queryAuthoring', 'remainingScope', 'scope', 'snapshot', 'snapshotStatements', 'stagesRun', 'trace'].sort());
     expect([r.query, r.stagesRun, r.notRun]).toEqual(['q', S1_S5, [...HOLED_NOT_RUN, 'Needs', 'Acquisition', 'MultiQuery']]);

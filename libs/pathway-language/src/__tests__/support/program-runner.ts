@@ -35,8 +35,6 @@ import {
   experimentalCompile,
   experimentalCompilePreview,
   experimentalExecutePreviewWithSuppliedQueryResults,
-  experimentalExecuteFromRawRecords,
-  experimentalExecutePreviewFromRawRecords,
   experimentalExecuteWithSuppliedQueryResults,
   type NodeRef,
   type QueryEvidenceResult,
@@ -47,6 +45,7 @@ import {
   type SuppliedEvidence,
 } from '../../index';
 import type { RawPreviewSingleQueryResult } from '../../index';
+import { executeTyped, previewTyped } from './typed-records';
 
 export const PROGRAM_DIR = join(__dirname, '..', '..', '..', '..', '..', 'docs', 'superpowers', 'records', 'pathway-language', 'programs');
 
@@ -143,8 +142,8 @@ const rawInput = (i: Json) => ({
   contextEpisode: i.context.episode,
   snapshot: { id: i.snapshot, coverage: i.coverage, failures: i.failures, rejectedItems: i.rejectedItems },
 });
-const runRaw = (pkg: CompiledProgram, i: Json): RawExecutionResult => experimentalExecuteFromRawRecords(pkg as never, rawInput(i));
-const runPreview = (pkg: CompiledProgram, i: Json) => experimentalExecutePreviewFromRawRecords(pkg as never, rawInput(i));
+const runRaw = (pkg: CompiledProgram, i: Json): RawExecutionResult => executeTyped(pkg as never, rawInput(i));
+const runPreview = (pkg: CompiledProgram, i: Json) => previewTyped(pkg as never, rawInput(i));
 const previewOne = (pkg: CompiledProgram, i: Json): RawPreviewSingleQueryResult => {
   const r = runPreview(pkg, i);
   if (r.scope !== 'one-query-program-preview-from-raw-records') throw new Error(`expected the one-query preview shape, got ${r.scope}`);

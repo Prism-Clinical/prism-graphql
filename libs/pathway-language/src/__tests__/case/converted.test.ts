@@ -11,9 +11,9 @@ import { parseCases } from '../../case/parse';
 import { expectLines, runCase, runPatient } from '../../case/run';
 import type { CaseNode } from '../../case/tree';
 import type { CompiledPackage, PreviewPackage } from '../../compile/types';
-import { executeFromRawRecords, executePreviewFromRawRecords } from '../../execute/raw';
 import { compileText, compileTextPreview } from '../../text/compile';
 import { scenarioToCase } from '../support/convert/scenario-to-case';
+import { executeTyped, previewTyped } from '../support/typed-records';
 
 const LIB = join(__dirname, '..', '..', '..');
 const read = (path: string) => readFileSync(join(LIB, path), 'utf8');
@@ -31,7 +31,7 @@ function packageOf(path: string): Package {
 /** What today's engine gives for the JSON scenario, as a source would send it. */
 function fromJson(pkg: Package, s: Json) {
   const input = { subject: s['context'].subject, revisions: s['records'], retractions: s['retractions'], contextEncounter: s['context'].encounter, contextEpisode: s['context'].episode, snapshot: { id: s['snapshot'], coverage: s['coverage'], failures: s['failures'], rejectedItems: s['rejectedItems'] } } as never;
-  return pkg.kind === 'CompiledPackage' ? executeFromRawRecords(pkg, input) : executePreviewFromRawRecords(pkg, input);
+  return pkg.kind === 'CompiledPackage' ? executeTyped(pkg, input) : previewTyped(pkg, input);
 }
 const caseText = (pkg: Package, name: string, scenario: Json): string => scenarioToCase(scenario, { name, library: pkg.packageId, version: pkg.libraryVersion!, expects: expectLines(pkg, fromJson(pkg, scenario)) });
 /** Reads a case file with no error. */

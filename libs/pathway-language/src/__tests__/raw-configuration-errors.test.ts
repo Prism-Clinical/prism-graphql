@@ -22,6 +22,7 @@ import {
   SelectionConfigurationError,
 } from '../index';
 import { EXIT, run } from '../try/try-ppl';
+import { executeTyped, previewTyped } from './support/typed-records';
 
 const ROOT = join(__dirname, '..', '..');
 type Json = { [k: string]: any }; // test documents are untyped JSON
@@ -111,11 +112,11 @@ describe('malformed context bindings leave through the entry point own boundary 
   }
 
   it('valid input still evaluates in every one of these shapes', () => {
-    expect(experimentalExecuteFromRawRecords(compiled(SCHEMATIC), input()).outputs['f.demo']).toMatchObject({ status: { value: 'True' } });
-    expect(experimentalExecuteFromRawRecords(compiled(TWO_COMPLETE), input()).outputs['f.both']).toMatchObject({ status: { value: 'True' } });
-    expect(experimentalExecutePreviewFromRawRecords(preview(SCHEMATIC), input()).outputs['f.demo']).toMatchObject({ status: { value: 'True' } });
-    expect(experimentalExecutePreviewFromRawRecords(preview(REFUTES_HOLE), input()).outputs['f.demo']).toMatchObject({ status: { marker: { holes: ['H-REFUTES'] } } });
-    expect(experimentalExecutePreviewFromRawRecords(preview(MIXED), input()).outputs['f.demo']).toMatchObject({ status: { value: 'True' } });
+    expect(executeTyped(compiled(SCHEMATIC), input()).outputs['f.demo']).toMatchObject({ status: { value: 'True' } });
+    expect(executeTyped(compiled(TWO_COMPLETE), input()).outputs['f.both']).toMatchObject({ status: { value: 'True' } });
+    expect(previewTyped(preview(SCHEMATIC), input()).outputs['f.demo']).toMatchObject({ status: { value: 'True' } });
+    expect(previewTyped(preview(REFUTES_HOLE), input()).outputs['f.demo']).toMatchObject({ status: { marker: { holes: ['H-REFUTES'] } } });
+    expect(previewTyped(preview(MIXED), input()).outputs['f.demo']).toMatchObject({ status: { value: 'True' } });
   });
 
   it('whole-contract hole: still no stage runs, so a malformed binding is not read (unchanged)', () => {

@@ -29,13 +29,16 @@ import {
 import { PROGRAM_DIR } from './support/program-runner';
 import { location } from './support/programs';
 import { COMPLETE, CTX, REFUTING, SUPPORTING, T, evidence, pkg as compiled, rev, snap, source as text, type J, type Rule } from './support/s6-records';
+import { executeTyped, previewTyped } from './support/typed-records';
 
 /** This file covers one-query previews: the result narrowed to the one-query shape (multi-query: raw-multi-query-preview.test.ts). */
-const experimentalExecutePreviewFromRawRecords = (pkg: PreviewPackage, inp: Parameters<typeof previewFromRaw>[1]): RawPreviewSingleQueryResult => {
-  const r = previewFromRaw(pkg, inp);
+const one = (r: ReturnType<typeof previewFromRaw>): RawPreviewSingleQueryResult => {
   if (r.scope !== 'one-query-program-preview-from-raw-records') throw new Error(`expected the one-query shape, got ${r.scope}`);
   return r;
 };
+/** Only for input that is bad JSON (P5.8 removes this way in). */
+const experimentalExecutePreviewFromRawRecords = (pkg: PreviewPackage, inp: Parameters<typeof previewFromRaw>[1]): RawPreviewSingleQueryResult => one(previewFromRaw(pkg, inp));
+const previewOne = (pkg: PreviewPackage, inp: J): RawPreviewSingleQueryResult => one(previewTyped(pkg, inp));
 
 // P5.6: the programs are text. A rule is the settings of the evidence statement, with the undecided items it names.
 type Holed = Rule & { holes: string[]; whole?: string };
@@ -81,7 +84,9 @@ const holed = (r: RawPreviewSingleQueryResult): RawPreviewIncompleteResult => {
   if (r.queryAuthoring !== 'Incomplete') throw new Error(`expected the incomplete-authoring branch, got ${r.queryAuthoring}`);
   return r;
 };
-const run = (pkg: PreviewPackage, revisions: J[], snapshot?: EvaluationSnapshot) => holed(experimentalExecutePreviewFromRawRecords(pkg, input(revisions, snapshot)));
+const run = (pkg: PreviewPackage, revisions: J[], snapshot?: EvaluationSnapshot) => holed(previewOne(pkg, input(revisions, snapshot)));
+/** For records that are bad JSON, which no typed record can hold. */
+const runRaw = (pkg: PreviewPackage, revisions: J[], snapshot?: EvaluationSnapshot) => holed(experimentalExecutePreviewFromRawRecords(pkg, input(revisions, snapshot)));
 
 const node = (localId: string, revision = '1', digest?: string): NodeRef => ({ revision: { source: 's1', localId, revision }, ...(digest ? { digest } : {}) });
 const marker = (...holes: string[]) => ({ marker: { holes } });
@@ -118,7 +123,7 @@ describe('raw-input preview: PPL-04 and the supported hole shapes', () => {
     // The program of the example as text (card P3.7): the same program, made by the converter.
     const pkg = preview(readFileSync(join(__dirname, 'programs', 'examples', 'PPL-04.ppl'), 'utf8'));
     const i = ex.input;
-    const r = holed(experimentalExecutePreviewFromRawRecords(pkg, {
+    const r = holed(previewOne(pkg, {
       subject: i.context.subject,
       revisions: i.records,
       retractions: i.retractions,
@@ -185,12 +190,12 @@ describe('raw-input preview: PPL-04 and the supported hole shapes', () => {
     const variants = [rev('r11'), rev('r11', { assertion: 'Denied', provenance: { acquisition: 'a1', sourceRecordRef: 's1:r11' } })];
     const records = [...variants, rev('r3', { assertion: 'NotAnAssertion' }), rev('r9', { encounter: undefined }), { key: 'malformed' }];
     for (const [pkg, hs] of [[WHOLE, ['H-C']], [EST_HOLE, ['H-E']], [REF_HOLE, ['H-R']]] as const) {
-      const r = run(pkg, records, snap([], [{ id: 'f1', attempt: 'a-f1', appliesTo: { snapshot: 'snap-1' }, outcome: 'Failed', recordType: T, subject: 'P1', sources: ['s1'] }]));
+      const r = runRaw(pkg, records, snap([], [{ id: 'f1', attempt: 'a-f1', appliesTo: { snapshot: 'snap-1' }, outcome: 'Failed', recordType: T, subject: 'P1', sources: ['s1'] }]));
       expect(r.outputs).toEqual(expectedOutputs([...hs], pkg === WHOLE ? [] : S1_S5));
       for (const o of ['q', 'pv', 'p2', 'f']) expect(JSON.stringify(r.outputs[o])).not.toMatch(/Unknown|False|causes/);
     }
     // The complete sibling still reports patient-data uncertainty where it applies (r3's unclassifiable assertion).
-    expect(criteria(run(EST_HOLE, records))['s1/r3']).toEqual(['Marker', 'Unknown']);
+    expect(criteria(runRaw(EST_HOLE, records))['s1/r3']).toEqual(['Marker', 'Unknown']);
   });
 
   it('8. Boolean simplification never erases a marker (True and False beside it, both from raw preview)', () => {
@@ -293,8 +298,8 @@ describe('raw-input preview: partial query results, traces, identity and ownersh
     const scopeHole = (statements: string[]) => preview(text({ undecided: [undecided('H-S')], applicability: 'applicability "scope": undecided "H-S"', statements }));
     bad(scopeHole([finding('f', '"scope"', 'x')]), ok, /one or more EvidenceQueries; the package has 0/);
     // Several queries are in scope since the multi-query preview slice (raw-multi-query-preview.test.ts).
-    expect(previewFromRaw(preview(source(EST, [query('q2', REF)], REF.holes)), ok).scope).toBe('multi-query-program-preview-from-raw-records');
-    expect(experimentalExecutePreviewFromRawRecords(scopeHole([evidence('q'), 'define "pv": "q".value']), ok).queryAuthoring).toBe('Complete');
+    expect(previewTyped(preview(source(EST, [query('q2', REF)], REF.holes)), ok).scope).toBe('multi-query-program-preview-from-raw-records');
+    expect(previewOne(scopeHole([evidence('q'), 'define "pv": "q".value']), ok).queryAuthoring).toBe('Complete');
     const errors = [RawPreviewConfigurationError, RawExecutionConfigurationError];
     expect(new Set(errors).size).toBe(2);
   });
@@ -327,7 +332,7 @@ describe('raw-input preview: partial query results, traces, identity and ownersh
     expect(traceOf(experimentalExecutePreviewWithSuppliedQueryResults(EST_HOLE, new Map()) as never, 'q').because).toMatch(/no evidence stage runs in isolated execution/);
     // Normal raw execution still rejects preview packages and still runs compiled ones.
     expect(() => experimentalExecuteFromRawRecords(EST_HOLE as never, input([]))).toThrow(/preview packages are not executed here/);
-    expect(experimentalExecuteFromRawRecords(compiled(), input([SUPPORTING])).outputs['pv']).toEqual({ decision: { value: 'True' }, supportingEvidenceIds: [node('r1')] });
+    expect(executeTyped(compiled(), input([SUPPORTING])).outputs['pv']).toEqual({ decision: { value: 'True' }, supportingEvidenceIds: [node('r1')] });
     expect(compileText(source(EST), 'x.ppl').outcome).toBe('CompileFailure');
   });
 
