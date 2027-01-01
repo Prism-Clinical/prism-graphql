@@ -6,7 +6,9 @@ import { expressMiddleware } from '@as-integrations/express4';
 import express, { type ErrorRequestHandler, type RequestHandler } from 'express';
 import { GraphQLError } from 'graphql';
 import type { CheckResult } from './check';
+import type { PatientInput } from './form';
 import { roleOf, tooMuch, type SubmittedFile } from './files';
+import { FirstSeen } from './first-seen';
 import { OPERATIONS } from './operations';
 import type { runJob } from './run-check';
 import { CheckCrashed, CheckTimeout, TooBusy } from './run-check';
@@ -96,7 +98,15 @@ export async function createServer({ store, runCheck, runJob, libraryBuild }: Se
     if (refusal !== null) throw new Refused(refusal);
     return { known: target.tests.length, ...(await runJob('takeTests', [existing, tests, source.version, target.version], { timeoutMs })) };
   };
+  const planOf = async (id: string): Promise<{ readonly submission: Submission; readonly texts: readonly SubmittedFile[] }> => {
+    const submission = await store.get(id);
+    const texts = submission && textsOf(submission, []);
+    if (!submission || !texts) throw new Refused('This plan cannot be tested, because it or one of its documents is not there.');
+    return { submission, texts };
+  };
   const shown = <T extends SubmissionSummary>(submission: T) => ({ ...submission, createdAt: submission.createdAt.toISOString() });
+
+  const firstSeen = new FirstSeen();
 
   const apollo = new ApolloServer({
     typeDefs: readFileSync(join(__dirname, '../schema.graphql'), 'utf8'),
@@ -118,6 +128,7 @@ export async function createServer({ store, runCheck, runJob, libraryBuild }: Se
           return runJob('compareResults', [{ files: plainTexts(a), tests: textsOfTests(a, later) }, { files: plainTexts(b), tests: textsOfTests(b, later) }]);
         },
         tryTaken: async (_: unknown, { id, from, withLater }: { id: string; from: string; withLater: boolean }) => (await taken(id, from, withLater, 10_000)).check,
+        form: async (_: unknown, { id }: { id: string }) => runJob('formOf', [(await planOf(id)).texts]),
         libraryBuild: () => libraryBuild,
       },
       Submission: {
@@ -157,6 +168,26 @@ export async function createServer({ store, runCheck, runJob, libraryBuild }: Se
           const { known, files, check: result } = await tooSlowToKeep(taken(id, from, withLater, KEEP_MS));
           if (result.canSave) await store.addTests(id, known, files, 'file', author, from);
           return { check: result, saved: result.canSave };
+        },
+        tryPatient: async (_: unknown, { id, patient }: { id: string; patient: PatientInput }) => {
+          const tried = await runJob('tryPatient', [(await planOf(id)).texts, patient]);
+          if (tried.problem === null) firstSeen.remember(id, patient);
+          return tried;
+        },
+        keepPatient: async (_: unknown, { id, patient, fromResult, authorName }: { id: string; patient: PatientInput; fromResult: boolean; authorName: string }) => {
+          const author = nameOf(authorName);
+          if (patient.name.trim().length > 100) throw new Refused('The name of the patient is longer than 100 characters.');
+          const { submission, texts } = await planOf(id);
+          if (submission.tests.some((test) => test.name === `${patient.name.trim()}.pplcase`)) throw new Refused('This plan has a test patient of that name already. Choose another name.');
+          const { problem, file } = await tooSlowToKeep(runJob('patientFile', [[...texts, ...textsOfTests(submission, true)], patient, fromResult], { timeoutMs: KEEP_MS }));
+          if (problem !== null || file === null) return { problem, origin: null };
+          const refusal = tooMuch([...texts, ...textsOfTests(submission, true), file]);
+          if (refusal !== null) throw new Refused(refusal);
+          if (submission.tests.some((test) => test.text === file.text)) throw new Refused('This patient is a test already.');
+          // The mark is set here, and the page cannot choose it (SUBMIT R-SUB-13).
+          const origin = !fromResult && firstSeen.cameFirst(id, patient) ? 'before' : 'after';
+          await store.addTests(id, submission.tests.length, [file], origin, author);
+          return { problem: null, origin };
         },
       },
     },

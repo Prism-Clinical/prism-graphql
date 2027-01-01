@@ -17,6 +17,8 @@ type Query {
   compareResults(before: ID!, after: ID!, later: Boolean!): ResultChanges!
   "Runs the tests of another submission of the plan, written for the version of this one, and saves nothing."
   tryTaken(id: ID!, from: ID!, withLater: Boolean!): CheckResult!
+  "The facts that a plan asks records for, for describing a made-up patient."
+  form(id: ID!): Form!
   "The build of the PPL library that runs now."
   libraryBuild: String!
 }
@@ -28,6 +30,10 @@ type Mutation {
   addTests(id: ID!, files: [FileInput!]!, authorName: String!): AddTestsResult!
   "The same as tryTaken, and keeps them as tests added later. The submission they come from does not change."
   takeTests(id: ID!, from: ID!, withLater: Boolean!, authorName: String!): AddTestsResult!
+  "Runs one made-up patient. Nothing is stored, but the service remembers which expected results came first."
+  tryPatient(id: ID!, patient: PatientInput!): TriedPatient!
+  "Keeps the patient as a test added later. With fromResult the expected results are those of the run."
+  keepPatient(id: ID!, patient: PatientInput!, fromResult: Boolean!, authorName: String!): KeptPatient!
 }
 
 input FileInput {
@@ -35,6 +41,19 @@ input FileInput {
   text: String!
 }
 
+"Answers and names, never case text. A fact without an answer is nothing."
+input PatientInput {
+  name: String!
+  answers: [AnswerInput!]!
+  "Every fact that uses such a source is unknown."
+  unread: [SourceInput!]!
+  expects: [ExpectInput!]!
+}
+input AnswerInput { fact: String! answer: Answer! }
+input SourceInput { recordType: String! source: String! }
+input ExpectInput { rule: String! value: String! }
+
+enum Answer { yes no nothing disagree }
 enum FileRole { plan part case document }
 enum CaseStatus { passed failed notRun }
 "How the expected results came about: with a file, or written before or after seeing the result."
@@ -199,6 +218,36 @@ type PatientChange {
 }
 "In the words of an expect line. Null when that plan has no such rule."
 type ResultChange { rule: String! before: String after: String }
+
+type Form {
+  "Why there is no form."
+  problem: String
+  "Every one the plan has. None is left out."
+  facts: [FormFact!]!
+  "The recommendations and findings."
+  results: [FormResult!]!
+}
+type FormFact {
+  name: String!
+  recordType: String
+  sources: [String!]!
+  "False when no records can be made that answer it."
+  available: Boolean!
+}
+type FormResult { rule: String! kind: String! }
+type TriedPatient {
+  "Why it did not run."
+  problem: String
+  text: String
+  outcomes: [Outcome!]!
+  differences: [Difference!]!
+  "Facts whose value is not what was answered, because of another answer."
+  changedFacts: [ChangedFact!]!
+  utcUsed: Boolean!
+}
+type ChangedFact { fact: String! answer: Answer! value: String! }
+"origin is before only when the service knows that these expected results came before it first showed the result of this patient. Null when it was not kept."
+type KeptPatient { problem: String origin: Origin }
 
 type AddTestsResult { check: CheckResult! saved: Boolean! }
 

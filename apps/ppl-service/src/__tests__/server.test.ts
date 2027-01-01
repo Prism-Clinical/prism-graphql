@@ -256,6 +256,101 @@ describe('two submissions of a plan', () => {
   });
 });
 
+describe('a patient described on a form', () => {
+  const FACTS = ['Cannot put weight on it', 'Has an open wound', 'Swelling came within hours', 'Uses a walking aid already'].map((name) => `${name} (records)`);
+  const SOURCE = { recordType: 'demo-model/DemoAssessment@0.1', source: 'intake-form' };
+  const given = (answers: string[], more: object = {}) => ({ name: 'Lena', answers: answers.map((answer, i) => ({ fact: FACTS[i], answer })), unread: [], expects: [], ...more });
+  const REVIEW = { expects: [{ rule: 'Same-day review', value: 'Proposed' }] };
+  const wound = ['no', 'yes', 'no', 'no'];
+  const begin = async () => {
+    const ask = await start();
+    const { id } = (await ask('Submit', { files: FILES, authorName: 'A' })).data.submit.submission;
+    return {
+      ask, id,
+      attempt: async (patient: object) => (await ask('TryPatient', { id, patient })).data.tryPatient,
+      keep: async (patient: object, fromResult = false) => (await ask('KeepPatient', { id, patient, fromResult, authorName: 'Bo' })).data.keepPatient,
+      kept: async () => (await ask('Tests', { id, later: true })).data.submission,
+    };
+  };
+
+  it('lists every fact and every result of the plan', async () => {
+    const { ask, id } = await begin();
+    const { form } = (await ask('Form', { id })).data;
+    expect(form.problem).toBeNull();
+    expect(form.facts).toEqual(FACTS.map((name) => ({ name, recordType: SOURCE.recordType, sources: ['clinic-chart', 'intake-form'], available: true })));
+    expect(form.results).toContainEqual({ rule: 'Same-day review', kind: 'recommendation' });
+  });
+
+  it('runs, with and without an expected result, and stores nothing', async () => {
+    const { attempt, kept } = await begin();
+    const plain = await attempt(given(wound));
+    expect(plain).toMatchObject({ problem: null, differences: [], changedFacts: [] });
+    expect(plain.outcomes).toContainEqual(expect.objectContaining({ rule: 'Same-day review', value: 'Proposed' }));
+    expect(plain.text).toContain('case "Lena"');
+    expect((await attempt(given(['no', 'no', 'no', 'no'], REVIEW))).differences).toMatchObject([{ rule: 'Same-day review', expected: 'Proposed', actual: 'NotApplicable' }]);
+    expect((await attempt(given(wound, { unread: [SOURCE] }))).outcomes).toContainEqual(expect.objectContaining({ rule: FACTS[1], value: 'Unknown', causes: ['Unavailable'] }));
+    expect((await kept()).tests).toEqual([]);
+  });
+
+  it('marks a test "before" only when its expected results came before the first result', async () => {
+    const { attempt, keep, kept } = await begin();
+    await attempt(given(wound, REVIEW));
+    expect(await keep(given(wound, REVIEW))).toEqual({ problem: null, origin: 'before' });
+    // The order and an answer that says nothing make no other patient.
+    await attempt(given(['yes'], { name: 'x' }));
+    await attempt(given(['yes', 'nothing'], { name: 'y', ...REVIEW }));
+    expect((await keep(given(['yes', 'nothing'], { name: 'y', ...REVIEW }))).origin).toBe('after');
+    // Never run first, changed after the run, or written from the run.
+    expect((await keep(given(['no', 'no', 'yes', 'no'], { name: 'z', ...REVIEW }))).origin).toBe('after');
+    await attempt(given(['yes', 'yes'], REVIEW));
+    expect((await keep(given(['yes', 'yes'], { name: 'c', expects: [{ rule: 'Same-day review', value: 'Withheld' }] }))).origin).toBe('after');
+    expect((await keep(given(['yes', 'yes'], { name: 'd', ...REVIEW }), true)).origin).toBe('after');
+    const { tests, tested } = await kept();
+    expect(tests.map((t: any) => [t.name, t.origin, t.authorName])).toEqual([['Lena.pplcase', 'before', 'Bo'], ['y.pplcase', 'after', 'Bo'], ['z.pplcase', 'after', 'Bo'], ['c.pplcase', 'after', 'Bo'], ['d.pplcase', 'after', 'Bo']]);
+    expect(tested.cases.map((c: any) => c.status)).toEqual(['passed', 'passed', 'passed', 'failed', 'passed']);
+  });
+
+  it('keeps every recommendation and finding of the run as expected, when asked to', async () => {
+    const { ask, keep, kept, id } = await begin();
+    await keep(given(['yes']), true);
+    const { results } = (await ask('Form', { id })).data.form;
+    const [one] = (await kept()).tested.cases;
+    expect(one.status).toBe('passed');
+    expect(one.notChecked.filter((rule: string) => results.some((r: any) => r.rule === rule))).toEqual([]);
+  });
+
+  it('keeps nothing that cannot be a test, and says why', async () => {
+    const { ask, id, keep, kept } = await begin();
+    expect((await keep(given(wound))).problem).toMatch(/expects no result/);
+    expect((await keep(given(wound, { name: ' ', ...REVIEW }))).problem).toBe('Give the patient a name.');
+    expect((await keep(given(wound, { name: 'a\n  retractions none', ...REVIEW }))).problem).toMatch(/cannot be written/);
+    expect((await keep(given(wound, { expects: [{ rule: 'Nobody', value: 'Proposed' }] }))).problem).toMatch(/"Nobody"/);
+    expect((await keep(given(wound, { answers: [{ fact: 'Nobody', answer: 'yes' }], ...REVIEW }))).problem).toMatch(/"Nobody"/);
+    const keepRaw = (patient: object, authorName = 'Bo') => ask('KeepPatient', { id, patient, fromResult: false, authorName });
+    expect((await keepRaw(given(wound, REVIEW), ' ')).errors![0]!.message).toBe('Enter your name.');
+    expect((await keepRaw(given(wound, { name: 'n'.repeat(101), ...REVIEW }))).errors![0]!.message).toMatch(/longer than 100/);
+    expect((await keepRaw(given(wound, { origin: 'before', ...REVIEW }))).errors).toBeDefined();
+    expect((await keepRaw(given(['perhaps'], REVIEW))).errors).toBeDefined();
+    expect((await kept()).tests).toEqual([]);
+    expect((await keep(given(wound, REVIEW))).problem).toBeNull();
+    expect((await keepRaw(given(['yes'], REVIEW))).errors![0]!.message).toMatch(/of that name already/);
+    // The same text under another file name.
+    const { text } = (await kept()).tests[0];
+    const other = (await ask('Submit', { files: [...FILES, { name: 'x.pplcase', text }], authorName: 'A' })).data.submit.submission.id;
+    expect((await ask('KeepPatient', { id: other, patient: given(wound, REVIEW), fromResult: false, authorName: 'A' })).errors![0]!.message).toBe('This patient is a test already.');
+  });
+
+  it('is refused for a plan that is not there or whose text was removed', async () => {
+    const { ask, id } = await begin();
+    await pool.query('UPDATE file_text SET text = NULL');
+    for (const plan of [id, '00000000-0000-0000-0000-000000000000']) {
+      for (const [operation, more] of [['Form', {}], ['TryPatient', { patient: given(wound) }], ['KeepPatient', { patient: given(wound, REVIEW), fromResult: false, authorName: 'A' }]] as const) {
+        expect((await ask(operation, { id: plan, ...more })).errors![0]!.message).toMatch(/cannot be tested/);
+      }
+    }
+  });
+});
+
 it('says nothing about any other failure', async () => {
   const ask = await start({ runCheck: () => Promise.reject(new Error('password=hunter2')) });
   const answer = await ask('Check', { files: FILES });
