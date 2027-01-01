@@ -27,7 +27,7 @@ const run = (revisions: J[], retractions: J[] = [], snapshot: EvaluationSnapshot
 /** Fixture notation: [cause, origin label, stage, reason] plus refs (or keys) when present. */
 const entries = (r: CauseAttributionResult) =>
   r.attribution.map((a) => [a.cause, a.label, a.stage, a.reason, ...(a.refs ? [a.refs.map(show)] : []), ...(a.keys ? [a.keys.map((k) => `${k.source}/${k.localId}`)] : [])]);
-const rejectedSnap = (items: J[]): EvaluationSnapshot => ({ id: 'snap-1', coverage: [COMPLETE], failures: [], rejectedItems: items });
+const rejectedSnap = (items: J[]): EvaluationSnapshot => ({ id: 'snap-1', coverage: [COMPLETE], failures: [], rejectedItems: items }) as unknown as EvaluationSnapshot;
 const rej = (id: string): J => ({ id, appliesTo: { snapshot: 'snap-1' }, reason: 'UnparseableItem' });
 
 // Unresolved records with known possible classes (§3.7), one per key.

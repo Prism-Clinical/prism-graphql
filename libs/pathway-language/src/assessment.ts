@@ -388,7 +388,7 @@ export function strictContent(v: unknown, list: ContentList, name: string, fail:
   if (elements === null || !elements.some((x) => builtKind(x) !== null)) return strict(elements ?? v, name, fail);
   return elements.map((x, i) => {
     const kind = builtKind(x);
-    if (kind === null) return strict(x, `${name}/${i}`, fail);
+    if (kind === null) return fail(`${name}/${i}: not made by the builder in src/record/build.ts`);
     if (kind !== CONTENT_KINDS[list]) fail(`${name}/${i}: a built ${kind}, not an ${CONTENT_KINDS[list]}`);
     return x;
   });

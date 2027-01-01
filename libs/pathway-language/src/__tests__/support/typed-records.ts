@@ -6,6 +6,8 @@
  * A member that is not there is `absent`; one of the right kind is `present`; anything else is `malformed`, and a
  * member no record has is `unrecognized`. That is what a source would have to say about the same JSON.
  */
+import { executeFromRawRecords, executePreviewFromRawRecords } from '../../execute/raw';
+import { queryNeed } from '../../need';
 import {
   absent,
   buildContext,
@@ -188,13 +190,15 @@ const built = (v: unknown, make: (r: J) => unknown): unknown => {
     throw e;
   }
 };
-export const typedHistory = <T extends { readonly revisions: readonly unknown[]; readonly retractions: readonly unknown[] }>(input: T): T =>
-  ({ ...input, revisions: input.revisions.map((r) => built(r, typedRecord)), retractions: input.retractions.map((r) => built(r, typedRetraction)) }) as T;
-export const resolveTyped = (input: Parameters<typeof experimentalResolveRevisionHistory>[0]) => experimentalResolveRevisionHistory(typedHistory(input));
+/** The runtime lists of a stage input, as a test may write them: short JSON, typed here. */
+type Loose<T> = Omit<T, 'revisions' | 'retractions' | 'snapshot'> & { readonly revisions?: unknown; readonly retractions?: unknown; readonly snapshot?: unknown };
+export const typedHistory = <T extends { readonly revisions: readonly unknown[]; readonly retractions: readonly unknown[] }>(input: T) =>
+  ({ ...input, revisions: input.revisions.map((r) => built(r, typedRecord)), retractions: input.retractions.map((r) => built(r, typedRetraction)) }) as never;
+export const resolveTyped = (input: Loose<Parameters<typeof experimentalResolveRevisionHistory>[0]>) => experimentalResolveRevisionHistory(typedHistory(input as never));
 
 /** Card P5.8b: the runtime part of a query input (records, retractions, snapshot statements) said as typed records. */
-export const typedQuery = <T extends object>(input: T): T => {
-  if (!isObject(input)) return input;
+export const typedQuery = (input: unknown): never => {
+  if (!isObject(input)) return input as never;
   const i = input as J;
   const list = (v: unknown, make: (r: J) => unknown): unknown => (Array.isArray(v) ? v.map((x) => built(x, make)) : v);
   const out: J = { ...i };
@@ -206,7 +210,11 @@ export const typedQuery = <T extends object>(input: T): T => {
     if ('failures' in i.snapshot) out.snapshot.failures = list(i.snapshot.failures, typedFailure);
     if ('rejectedItems' in i.snapshot) out.snapshot.rejectedItems = list(i.snapshot.rejectedItems, typedRejectedItem);
   }
-  return out as T;
+  return out as never;
 };
-export const selectForQueryTyped = (input: Parameters<typeof experimentalSelectForQuery>[0]) => experimentalSelectForQuery(typedQuery(input));
-export const evaluatePreviewQueryTyped = (input: Parameters<typeof experimentalEvaluatePreviewQuery>[0]) => experimentalEvaluatePreviewQuery(typedQuery(input));
+export const selectForQueryTyped = (input: Loose<Parameters<typeof experimentalSelectForQuery>[0]>) => experimentalSelectForQuery(typedQuery(input));
+export const evaluatePreviewQueryTyped = (input: Loose<Parameters<typeof experimentalEvaluatePreviewQuery>[0]>) => experimentalEvaluatePreviewQuery(typedQuery(input));
+/** The engine's own entry points (not public), on a test's short JSON. */
+export const executeRawTyped = (pkg: CompiledPackage, input: unknown) => executeFromRawRecords(pkg, typedQuery(input));
+export const previewRawTyped = (pkg: PreviewPackage, input: unknown) => executePreviewFromRawRecords(pkg, typedQuery(input));
+export const queryNeedTyped = (input: unknown) => queryNeed(typedQuery(input));

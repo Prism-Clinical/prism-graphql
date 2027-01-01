@@ -97,11 +97,10 @@ afterAll(() => {
 });
 
 function run(revisions: JsonValue[], retractions: JsonValue[] = []): S1Result {
-  const raw = experimentalResolveRevisionHistory({ envelope: ENV, authorityRule: DEMO_AUTHORITY_RULE, revisions, retractions });
+  // Card P5.8b: S1 takes typed records only. The expected results are those the JSON records gave.
   const typed = { revisions: revisions.map((r) => typedOf(r, 'EvidenceRecord')), retractions: retractions.map((r) => typedOf(r, 'Retraction')) };
   typedRecords += [...typed.revisions, ...typed.retractions].filter((r, i) => r !== [...revisions, ...retractions][i]).length;
-  expect(experimentalResolveRevisionHistory({ envelope: ENV, authorityRule: DEMO_AUTHORITY_RULE, ...typed })).toEqual(raw);
-  return raw;
+  return experimentalResolveRevisionHistory({ envelope: ENV, authorityRule: DEMO_AUTHORITY_RULE, ...typed } as never);
 }
 const show = (r: { source: string; localId: string; revision: string }) => `${r.source}/${r.localId}@${r.revision}`;
 function key(result: S1Result, k: string): KeyResolution {

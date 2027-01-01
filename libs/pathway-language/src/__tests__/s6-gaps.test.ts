@@ -78,7 +78,7 @@ const fail = (id: string, over: J = {}): J => {
   return f;
 };
 const rej = (id: string, over: J = {}): J => ({ id, appliesTo: { snapshot: 'snap-1' }, reason: 'UnparseableItem', ...over });
-const snap = (coverage: J[] = [COMPLETE], failures: J[] = [], rejectedItems: J[] = [], id = 'snap-1'): EvaluationSnapshot => ({ id, coverage, failures, rejectedItems });
+const snap = (coverage: J[] = [COMPLETE], failures: J[] = [], rejectedItems: J[] = [], id = 'snap-1'): EvaluationSnapshot => ({ id, coverage, failures, rejectedItems }) as unknown as EvaluationSnapshot;
 const CTX = { subject: 'P1', contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' } } as const;
 /**
  * Card P5.8b: the records and statements of this file reach the stages as typed records. Two groups of tests below
@@ -91,7 +91,7 @@ const onJsonReader = () => {
   afterAll(() => void (jsonReader = false));
 };
 const sel = (snapshot: EvaluationSnapshot | undefined, revisions: J[] = [rev('r1')], retractions: J[] = [], pkg = PKG, query = 'q'): SelectionResult =>
-  (jsonReader ? experimentalSelectForQuery : selectForQueryTyped)({ package: pkg, query, revisions: revisions as JsonValue[], retractions: retractions as JsonValue[], ...CTX, ...(snapshot ? { snapshot } : {}) });
+  (jsonReader ? experimentalSelectForQuery : selectForQueryTyped)({ package: pkg, query, revisions: revisions as never, retractions: retractions as never, ...CTX, ...(snapshot ? { snapshot } : {}) });
 // Card P3.13: every run is also made with typed statements, and must give the same result. A statement is
 // converted where the builder takes it and its old form is the JSON it came from; the others stay JSON.
 const TYPED_FIELDS = {
@@ -437,7 +437,7 @@ describe('S6 gap relevance: no clinical conclusion; immutability', () => {
     const s = snap([COMPLETE], failures);
     const s4 = sel(s);
     failures[0]!.subject = 'P1';
-    (s.coverage as J[]).length = 0;
+    (s.coverage as unknown as J[]).length = 0;
     const r = experimentalGapRelevance({ package: PKG, query: 'q', s4 });
     expect([labels(r.relevant), labels(r.irrelevant), r.cells.map((c) => c.status)]).toEqual([[], ['f1'], ['Complete', 'Complete']]);
     const isDeepFrozen = (x: unknown): boolean => !x || typeof x !== 'object' || (Object.isFrozen(x) && Object.values(x).every(isDeepFrozen));
@@ -595,7 +595,7 @@ describe('S1 occurrence nesting: depth and cycles in revisions and retractions (
   };
   onJsonReader();
   const s1 = (revisions: J[], retractions: J[] = []) =>
-    experimentalResolveRevisionHistory({ envelope: { recordType: T, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: revisions as JsonValue[], retractions: retractions as JsonValue[] });
+    experimentalResolveRevisionHistory({ envelope: { recordType: T, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: revisions as never, retractions: retractions as never });
   const retraction = (over: J = {}): J => ({ id: 'x1', key: { source: 's1', localId: 'r1' }, target: { source: 's1', localId: 'r1', revision: '1' }, author: AMEND, provenance: { acquisition: 'a0', sourceRecordRef: 's1:x1' }, ...over });
   const status = (r: ReturnType<typeof s1>) => r.keys.map((k) => [`${k.key.source}/${k.key.localId}`, k.status]);
   const tooDeep = (path: string, segment: string, n: number) => `not representable: ${path}${segment.repeat(n)}: nested more than 32 levels deep`;

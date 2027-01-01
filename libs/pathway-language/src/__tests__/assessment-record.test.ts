@@ -192,7 +192,7 @@ describe('ownership (PA-032): configuration errors, never evidence', () => {
     const v = validation('G', 'affirmed');
     const duplicate = validate({
       ...v,
-      revisions: [expected('G', 'Affirmed')],
+      revisions: [expected('G', 'Affirmed')] as never,
       registry: [
         { snapshotId: 'snap-1', contentDigest: N_DIGEST, parent: null, accepted: [] },
         { snapshotId: 'snap-2', contentDigest: { scheme: 'ppl-snapshot-content/1', sha256: '2fe56c312833206f43d2210992a5618bec7766d90d3c07718e845fab123d99ad' }, parent: 'snap-1', accepted: [{ requestId: 'req-g-1', responseId: 'resp-g-1', payloadDigest: sha({ scheme: 'ppl-assessment-response/1', requestId: 'req-g-1', responseId: 'resp-g-1', binding: binding('G'), answer: 'affirmed', actorId: ACTOR }) }] },

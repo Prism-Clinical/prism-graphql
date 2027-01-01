@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { ACCOUNT_REASONS, type ItemAccounting } from '../account';
 import { experimentalCompile, type CompiledPackage, type JsonValue } from '../index';
 // The engine's own function, which is no longer part of the public API (card P5.8).
-import { executeFromRawRecords as experimentalExecuteFromRawRecords } from '../execute/raw';
+import { executeRawTyped as experimentalExecuteFromRawRecords } from './support/typed-records';
 import { scenarioInput } from './support/scenario';
 import { t12Problems } from './support/accounting';
 import { AMEND, CTX, INADMISSIBLE, NONINF, OUT, PKG, REFUTING, SUPPORTING, UNCLASSIFIED, evidence, history, pkg, retract, rev, show, snap, sup, type J } from './support/s6-records';

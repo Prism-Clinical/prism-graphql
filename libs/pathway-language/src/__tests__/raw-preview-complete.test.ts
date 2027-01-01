@@ -30,10 +30,11 @@ import {
   type SuppliedEvidence,
 } from '../index';
 // The engine's own functions, which are no longer part of the public API (card P5.8).
-import { executeFromRawRecords as experimentalExecuteFromRawRecords, executePreviewFromRawRecords as previewFromRaw } from '../execute/raw';
+import { typedQuery, executeRawTyped as experimentalExecuteFromRawRecords, previewRawTyped as previewFromRaw } from './support/typed-records';
 import { PROGRAM_DIR } from './support/program-runner';
 import { COMPLETE, CTX, REFUTING, SUPPORTING, T, evidence as rule, fail, pkg as compiled, rev, show, snap, source as text, type J } from './support/s6-records';
 import { executeTyped, previewTyped } from './support/typed-records';
+import { evaluatePreviewQueryTyped, resolveTyped, selectForQueryTyped } from './support/typed-records';
 
 /** This file covers one-query previews: the result narrowed to the one-query shape (multi-query: raw-multi-query-preview.test.ts). */
 const one = (r: ReturnType<typeof previewFromRaw>): RawPreviewSingleQueryResult => {
@@ -143,7 +144,7 @@ describe('raw-input preview, complete query: patient evidence beside unrelated a
     expect(view(run([REFUTING, SUPPORTING]))['f']).toEqual([unknown('Conflicting'), ['s1/r1@1', 's1/r2@1']]);
     expect(view(run([SUPPORTING], snap([COMPLETE], [fail('f1')])))['f']).toEqual([unknown('Unavailable'), ['s1/r1@1']]);
     expect(view(run([REFUTING], snap([])))['f']).toEqual([unknown('InsufficientEvidence'), ['s1/r2@1']]);
-    const rejected = run([SUPPORTING], { id: 'snap-1', coverage: [COMPLETE], failures: [], rejectedItems: [{ id: 'ri1', appliesTo: { snapshot: 'snap-1' }, reason: 'UnparseableItem' }] });
+    const rejected = run([SUPPORTING], { id: 'snap-1', coverage: [COMPLETE], failures: [], rejectedItems: [{ id: 'ri1', appliesTo: { snapshot: 'snap-1' }, reason: 'UnparseableItem' }] } as never);
     expect(view(rejected)['f']).toEqual([unknown('Invalid'), ['s1/r1@1']]);
     expect(rejected.queryEvidence.trace.attribution.map((a) => [a.cause, a.label, a.stage, a.reason])).toEqual([['Invalid', 'ri1', 'gap', 'ItemRejected']]);
     // Statements for another snapshot are not current and change nothing.
@@ -187,7 +188,7 @@ describe('raw-input preview, complete query: patient evidence beside unrelated a
 
   it('12. structured identities, variant digests, provenance and attribution refs survive the integration', () => {
     const variants = [rev('r11'), rev('r11', { assertion: 'Denied', provenance: { acquisition: 'a1', sourceRecordRef: 's1:r11' } })];
-    const digests = experimentalResolveRevisionHistory({ envelope: { recordType: T, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: variants as JsonValue[], retractions: [] })
+    const digests = resolveTyped({ envelope: { recordType: T, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: variants as JsonValue[], retractions: [] })
       .keys[0]!.revisions[0]!.variants.map((v) => v.digest).sort();
     expect(digests).toHaveLength(2);
     const r = run(variants);
@@ -239,7 +240,7 @@ describe('raw-input preview, complete query: patient evidence beside unrelated a
     const before = JSON.stringify(r);
     records[0]!['assertion'] = 'Denied';
     (records[1]!['key'] as J)['localId'] = 'changed';
-    (sn.coverage as J[]).length = 0;
+    (sn.coverage as unknown as J[]).length = 0;
     expect(JSON.stringify(r)).toBe(before);
     expect(Object.keys(r).sort()).toEqual(['experimental', 'findingAttributes', 'inspectable', 'markers', 'mode', 'notRun', 'outcome', 'outputs', 'packageId', 'publication', 'query', 'queryAuthoring', 'queryEvidence', 'recordAccounting', 'remainingScope', 'scope', 'snapshot', 'snapshotStatements', 'stagesRun', 'trace'].sort());
     expect(r.remainingScope).toMatch(/Programs with zero queries, Needs and acquisition are not executed/);
@@ -254,7 +255,7 @@ describe('raw-input preview, complete query: ownership of the preview selection'
     expect(() => experimentalExecutePreviewFromRawRecords(pkg as never, inp as never)).toThrow(pattern);
   };
   const throws = (f: () => unknown, pattern: RegExp) => expect(f).toThrow(pattern);
-  const sel = (pkg: unknown, query = 'q') => selectForPreviewCompleteQuery(pkg as PreviewPackage, query, ok, (m) => {
+  const sel = (pkg: unknown, query = 'q') => selectForPreviewCompleteQuery(pkg as PreviewPackage, query, typedQuery(ok), (m) => {
     throw new Error(m);
   });
 
@@ -266,8 +267,8 @@ describe('raw-input preview, complete query: ownership of the preview selection'
     expect(() => experimentalExecuteFromRawRecords({ ...PKG, kind: 'CompiledPackage' } as never, ok)).toThrow(RawExecutionConfigurationError);
     expect(() => experimentalExecuteFromRawRecords(PKG as never, ok)).toThrow(/preview packages are not executed here/);
     // The public query-bound stages keep rejecting a PreviewPackage, even with a complete query.
-    throws(() => experimentalSelectForQuery({ package: PKG as never, query: 'q', ...ok }), /preview packages are not evaluated here/);
-    const s4 = experimentalSelectForQuery({ package: EQUIVALENT, query: 'q', ...ok });
+    throws(() => selectForQueryTyped({ package: PKG as never, query: 'q', ...ok }), /preview packages are not evaluated here/);
+    const s4 = selectForQueryTyped({ package: EQUIVALENT, query: 'q', ...ok });
     throws(() => experimentalQueryEvidence({ package: PKG as never, query: 'q', s4 }), /preview packages are not evaluated here/);
     throws(() => experimentalGapRelevance({ package: PKG as never, query: 'q', s4 }), /preview packages are not evaluated here/);
     // The capability is never part of a result: no object reachable from one is an accepted S4 result.
@@ -297,7 +298,7 @@ describe('raw-input preview, complete query: ownership of the preview selection'
     throws(() => experimentalQueryEvidence({ package: two as never, query: 'q2', s4: s4q }), /preview packages are not evaluated here/);
     throws(() => experimentalEvaluateCriteria({ package: two as never, query: 'q2', s4: s4q, possibility: s4q.keys[0]!.possibilities[0]! }), /preview packages are not evaluated here/);
     // A normal selection never unlocks a preview package.
-    const n4 = experimentalSelectForQuery({ package: EQUIVALENT, query: 'q', ...ok });
+    const n4 = selectForQueryTyped({ package: EQUIVALENT, query: 'q', ...ok });
     throws(() => experimentalEvaluateCriteria({ package: PKG as never, query: 'q', s4: n4, possibility: n4.keys[0]!.possibilities[0]! }), /preview packages are not evaluated here/);
   });
 
@@ -415,11 +416,11 @@ describe('raw-input preview: one stable evaluation input, shared with normal exe
     // Criterion hole: the partial query equals isolated preview evaluation over the caller's originals.
     const h = experimentalExecutePreviewFromRawRecords(EST_HOLE, input(records));
     if (h.queryAuthoring !== 'Incomplete') throw new Error('expected an incomplete query');
-    expect(h.previewQuery).toEqual(experimentalEvaluatePreviewQuery({ ...CTX, revisions: records as JsonValue[], retractions: [], package: EST_HOLE, query: 'q' }));
+    expect(h.previewQuery).toEqual(evaluatePreviewQueryTyped({ ...CTX, revisions: records as JsonValue[], retractions: [], package: EST_HOLE, query: 'q' }));
 
     // Complete query: evidence equals the bound stages run directly over the originals.
     const c = runRaw(records);
-    expect(c.queryEvidence).toEqual(experimentalQueryEvidence({ package: PKG as never, query: 'q', s4: selectForPreviewCompleteQuery(PKG, 'q', input(records), thrower) }));
+    expect(c.queryEvidence).toEqual(experimentalQueryEvidence({ package: PKG as never, query: 'q', s4: selectForPreviewCompleteQuery(PKG, 'q', typedQuery(input(records)), thrower) }));
 
     // Caller-owned objects are neither frozen nor changed.
     for (const x of [cyc, root, records]) expect(Object.isFrozen(x)).toBe(false);

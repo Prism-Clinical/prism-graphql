@@ -158,10 +158,9 @@ function captureList(v: unknown, name: string, fail: (m: string) => never): read
   const out: unknown[] = new Array(v.length);
   for (let i = 0; i < v.length; i += 1) {
     const d = Object.getOwnPropertyDescriptor(v, i);
-    if (!d) continue; // a hole stays a hole
-    if (!('value' in d)) fail(`${name}[${i}] is an accessor; runtime records must be data`);
     // A typed record is frozen by its builder and is known only by being that exact object, so it is kept, not copied.
-    out[i] = builtKind(d.value) === null ? capture(d.value, `${name}[${i}]`, fail) : d.value;
+    if (!d || !('value' in d) || builtKind(d.value) === null) return fail(`${name}[${i}] was not made by the builder in src/record/build.ts`);
+    out[i] = d.value;
   }
   return Object.freeze(out);
 }

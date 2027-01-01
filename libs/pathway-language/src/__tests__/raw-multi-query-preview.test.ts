@@ -26,9 +26,10 @@ import {
   type RawPreviewResult,
 } from '../index';
 // The engine's own functions, which are no longer part of the public API (card P5.8).
-import { executeFromRawRecords, executePreviewFromRawRecords } from '../execute/raw';
+import { executeRawTyped as executeFromRawRecords, previewRawTyped as executePreviewFromRawRecords , typedQuery } from './support/typed-records';
 import { COMPLETE, CTX, REFUTING, SUPPORTING, evidence, fail, rev, show, snap, source as text, type J, type Rule } from './support/s6-records';
 import { previewTyped } from './support/typed-records';
+import { evaluatePreviewQueryTyped } from './support/typed-records';
 
 // P5.6: the programs are text. A rule is the settings of one evidence statement, with the undecided items it names.
 const list = (values: string[]) => values.map((v) => `'${v}'`).join(', ');
@@ -112,11 +113,11 @@ const criteria = (r: RawPreviewMultiQueryResult, q: string) => {
 };
 /** The standalone complete-query preview path over the caller's original input. */
 const standaloneEvidence = (pkg: PreviewPackage, q: string, inp: ReturnType<typeof input>) =>
-  experimentalQueryEvidence({ package: pkg as never, query: q, s4: selectForPreviewCompleteQuery(pkg, q, inp, thrower) });
+  experimentalQueryEvidence({ package: pkg as never, query: q, s4: selectForPreviewCompleteQuery(pkg, q, typedQuery(inp), thrower) });
 /** The standalone partial-preview path over the caller's original input. */
 const standalonePartial = (pkg: PreviewPackage, q: string, inp: ReturnType<typeof input>) => {
   const { snapshot: _s, ...runtime } = inp;
-  return experimentalEvaluatePreviewQuery({ ...runtime, package: pkg, query: q });
+  return evaluatePreviewQueryTyped({ ...runtime, package: pkg, query: q });
 };
 const TRUE = { value: 'True' };
 const FALSE = { value: 'False' };

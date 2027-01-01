@@ -16,7 +16,7 @@ import {
   type JsonValue,
 } from '../../../index';
 // The engine's own functions, which are no longer part of the public API (card P5.8).
-import { executeFromRawRecords, executePreviewFromRawRecords } from '../../../execute/raw';
+import { executeRawTyped as executeFromRawRecords, previewRawTyped as executePreviewFromRawRecords } from '../typed-records';
 import type { CompiledProgram } from '../../../compile/types';
 import { contractDigest, contractDigestProjection } from '../../../identity';
 

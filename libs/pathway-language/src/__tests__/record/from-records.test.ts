@@ -33,13 +33,14 @@ import {
   type UnreadValue,
 } from '../../index';
 // The engine's own functions, which are no longer part of the public API (card P5.8).
-import { executeFromRawRecords, executePreviewFromRawRecords } from '../../execute/raw';
+import { executeRawTyped as executeFromRawRecords, previewRawTyped as executePreviewFromRawRecords } from '../support/typed-records';
 import { queryNeed } from '../../need';
 import { idHash } from '../../identity/encode';
 import { engineInput } from '../../execute/from-records';
 import { detach } from '../../compile/registry';
 import { canonicalJson, oldRecord, oldStatement, payloadIdentity, readChoice, readCodes, retainedPayload } from '../../s1/payload';
 import { recordDate, type RecordDate } from '../../time';
+import { resolveTyped } from '../support/typed-records';
 
 const ROOT = join(__dirname, '..', '..', '..');
 type Json = { [k: string]: any }; // test documents are untyped JSON
@@ -222,7 +223,7 @@ describe('structures and numbers', () => {
     expect(withAuthor(given)).toEqual(runRaw([{ ...BASE, author: JSON.parse(JSON.stringify(odd).replace('{', '{"__proto__":"\\n\\u0001\\\\",')) }]));
   });
   const s1Of = (...revisions: EvidenceRecord[]) =>
-    experimentalResolveRevisionHistory({ envelope: { recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: ['s1'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions, retractions: [] });
+    resolveTyped({ envelope: { recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: ['s1'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions, retractions: [] });
   const PAST_64_BITS = ['9007199254740993', '1e400', '6.99999999999999999', '12345678901234567890', '100000000000000000000', '0.1234567891'];
   it.each(PAST_64_BITS)('a record holding %s keeps it exactly (card P4.4)', (number) => {
     // `malformed` writes the number in its normal form, and that text is what every stage keeps.
@@ -334,7 +335,7 @@ describe('dates reach stage S1 (card P3.10)', () => {
   const NY = 'America/New_York';
   const withDates = (extra: Partial<EvidenceRecord>) => buildRecord({ ...typedRecord(BASE), ...extra });
   const s1 = (revisions: unknown[], retractions: unknown[] = []) =>
-    experimentalResolveRevisionHistory({ envelope: { recordType: BASE.recordType, subject: BASE.subject, sources: [BASE.key.source] }, authorityRule: DEMO_AUTHORITY_RULE, revisions, retractions } as never);
+    resolveTyped({ envelope: { recordType: BASE.recordType, subject: BASE.subject, sources: [BASE.key.source] }, authorityRule: DEMO_AUTHORITY_RULE, revisions, retractions } as never);
   const variants = (revisions: unknown[]) => s1(revisions).keys[0]!.revisions[0]!.variants;
 
   it('a record without dates is exactly the JSON record it was', () => {

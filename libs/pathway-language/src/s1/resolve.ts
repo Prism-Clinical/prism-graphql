@@ -200,10 +200,11 @@ export function resolveRevisionHistory(input: S1Input): S1Result {
   // ---------- Step 1: occurrences → revisions → variants, per key
   const keys = new Map<string, { key: RecordKey; groups: Map<string, RevisionGroup> }>();
   input.revisions.forEach((given, inputIndex) => {
-    // A typed record (card P3.10). Anything else is a JSON record of an entry point that is not typed yet.
-    const typed = builtKind(given) === 'EvidenceRecord' ? (given as AnyRecord) : null;
-    const read = typed ? oldRecord(typed) : null;
-    const occ = read ? read.old : (given as Held);
+    // A typed record (card P3.10), and nothing else (card P5.8b).
+    if (builtKind(given) !== 'EvidenceRecord') throw new Error(`revisions[${inputIndex}] is not a record made by the builder in src/record/build.ts`);
+    const typed = given;
+    const read = oldRecord(typed);
+    const occ: Held = read.old;
     const key = isObject(occ) ? occ['key'] : undefined;
     const revision = isObject(occ) ? occ['revision'] : undefined;
     if (!isObject(occ) || !isObject(key) || !str(key['source']) || !str(key['localId']) || !str(revision)) {
@@ -261,8 +262,9 @@ export function resolveRevisionHistory(input: S1Input): S1Result {
   // ---------- Retractions: parse and group by (key.source, id) (step 6 grouping)
   const retractionGroups = new Map<string, RetractionGroup>();
   input.retractions.forEach((given, inputIndex) => {
-    const typed = builtKind(given) === 'Retraction' ? (given as Retraction) : null;
-    const occ = typed ? oldRetraction(typed) : (given as Held);
+    if (builtKind(given) !== 'Retraction') throw new Error(`retractions[${inputIndex}] is not a retraction made by the builder in src/record/build.ts`);
+    const typed = given;
+    const occ: Held = oldRetraction(typed);
     const key = isObject(occ) ? occ['key'] : undefined;
     const id = isObject(occ) ? occ['id'] : undefined;
     if (!isObject(occ) || !isObject(key) || !str(key['source']) || !str(key['localId']) || !str(id)) {

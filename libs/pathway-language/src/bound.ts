@@ -58,10 +58,10 @@ export interface QuerySelectionInput {
 export interface EvaluationSnapshot {
   /** The current snapshot ID; statements whose `appliesTo.snapshot` differs are not current. */
   readonly id: string;
-  /** Typed statements (card P3.13). TEMPORARY (P5.8b): the old JSON form is still taken, because the stage tests pass it. */
-  readonly coverage: readonly (CoverageStatement | ReceivedStatement)[];
-  readonly failures: readonly (AcquisitionFailure | ReceivedStatement)[];
-  readonly rejectedItems: readonly (RejectedItem | ReceivedStatement)[];
+  /** Typed statements (card P3.13), and nothing else (card P5.8b). */
+  readonly coverage: readonly CoverageStatement[];
+  readonly failures: readonly AcquisitionFailure[];
+  readonly rejectedItems: readonly RejectedItem[];
 }
 
 const INPUT_FIELDS = ['package', 'query', 'subject', 'revisions', 'retractions', 'contextEncounter', 'contextEpisode', 'snapshot'];
@@ -125,22 +125,15 @@ export function checkSnapshot(v: unknown, fail: (m: string) => never): Evaluatio
   if (typeof s.id !== 'string') fail('snapshot.id must be a string');
   for (const f of ['coverage', 'failures', 'rejectedItems'] as const) {
     if (!Array.isArray(s[f])) fail(`snapshot.${f} must be an array`);
-    // Statements made by the builder are read as they are; they are left out of the JSON check (a hole stays a hole).
-    const json = s[f].some((x) => builtKind(x) !== null) ? s[f].map((x) => (builtKind(x) === null ? x : null)) : s[f];
-    // Strict JSON first, so canonicalization and deduplication only ever see plain JSON values.
-    const problem = jsonValueProblem(json, `snapshot.${f}`);
-    if (problem) fail(`${problem}; snapshot statements must be plain JSON values`);
-    s[f].forEach((x, i) => {
-      const kind = builtKind(x);
-      if (kind !== null) {
-        if (kind !== STATEMENT_KINDS[f]) fail(`snapshot.${f}[${i}] is a built ${kind}, not a ${STATEMENT_KINDS[f]}`);
-        return;
-      }
-      if (x === null || typeof x !== 'object' || Array.isArray(x) || typeof (x as { id?: unknown }).id !== 'string') fail(`snapshot.${f}[${i}] must be an object with a string id`);
-    });
+    // Only statements made by the builder (card P5.8b). By index, so that a hole is refused too.
+    for (let i = 0; i < s[f].length; i += 1) {
+      const kind = builtKind(Object.getOwnPropertyDescriptor(s[f], i)?.value);
+      if (kind === null) fail(`snapshot.${f}[${i}] was not made by the builder in src/record/build.ts`);
+      if (kind !== STATEMENT_KINDS[f]) fail(`snapshot.${f}[${i}] is a built ${kind}, not a ${STATEMENT_KINDS[f]}`);
+    }
   }
-  // A copy of a built statement would no longer count as built, so only the JSON ones are copied.
-  const kept = <T extends object>(list: readonly T[]): readonly T[] => Object.freeze(list.map((x) => (builtKind(x) === null ? detach(x) : x)));
+  // A copy of a built statement would no longer count as built, so the statements are kept and only the lists are copied.
+  const kept = <T extends object>(list: readonly T[]): readonly T[] => Object.freeze([...list]);
   return Object.freeze({ id: s.id, coverage: kept(s.coverage), failures: kept(s.failures), rejectedItems: kept(s.rejectedItems) });
 }
 

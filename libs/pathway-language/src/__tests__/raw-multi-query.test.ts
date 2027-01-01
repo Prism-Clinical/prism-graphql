@@ -28,9 +28,10 @@ import {
   type RawMultiQueryExecutionResult,
 } from '../index';
 // The engine's own functions, which are no longer part of the public API (card P5.8).
-import { executeFromRawRecords } from '../execute/raw';
+import { executeRawTyped as executeFromRawRecords } from './support/typed-records';
 import { AMEND, COMPLETE, CTX, REFUTING, SUPPORTING, T, evidence, fail, pkg, rev, show, snap, source as text, sup, type J, type Rule } from './support/s6-records';
 import { executeTyped, previewTyped } from './support/typed-records';
+import { resolveTyped, selectForQueryTyped } from './support/typed-records';
 
 const list = (values: string[]) => values.map((v) => `'${v}'`).join(', ');
 /** The base rule with some settings replaced (sources, assertionKinds, inverted criteria). */
@@ -163,7 +164,7 @@ describe('multi-query raw execution: per-query contracts over one shared input',
     const records = [SUPPORTING, rev('r6', { assertionKind: 'PatientReport' }), s2('r2', { assertion: 'Denied' })];
     const r = run(pkg, records);
     for (const q of ['qa', 'qb']) {
-      const s4 = experimentalSelectForQuery({ package: pkg, query: q, ...input(records) });
+      const s4 = selectForQueryTyped({ package: pkg, query: q, ...input(records) });
       expect(evidenceOf(r, q)).toEqual(experimentalQueryEvidence({ package: pkg, query: q, s4 }));
     }
   });
@@ -309,7 +310,7 @@ describe('multi-query raw execution: determinism, ownership and failure', () => 
     records[0]!['assertion'] = 'Denied';
     (records[1]!['key'] as J)['localId'] = 'changed';
     records.push(rev('r99'));
-    (sn.coverage as J[]).length = 0;
+    (sn.coverage as unknown as J[]).length = 0;
     expect(JSON.stringify(r)).toBe(before);
     expect(Object.keys(r).sort()).toEqual(['experimental', 'findingAttributes', 'mode', 'notRun', 'outcome', 'outputs', 'packageId', 'queries', 'queryEvidenceResults', 'recordAccounting', 'scope', 'snapshot', 'trace'].sort());
     expect([r.outcome, r.experimental, r.scope, r.mode, r.packageId, r.snapshot, r.notRun]).toEqual(['Executed', 'nonclinical-ppl-raw-input-execution-v0', 'multi-query-program-from-raw-records', 'normal', 'test.i6.multi', 'snap-1', ['Needs', 'Acquisition', 'Preview']]);
@@ -386,7 +387,7 @@ describe('multi-query raw execution: one stable evaluation input (review of e366
     const records = [rev('r1', { extra: { toJSON: 'Denied' } }), rev('r2', { assertion: { toJSON: 'Denied' } })];
     const r = run(pkg, records);
     for (const q of ['qa', 'qb']) {
-      const s4 = experimentalSelectForQuery({ package: pkg, query: q, ...input(records) });
+      const s4 = selectForQueryTyped({ package: pkg, query: q, ...input(records) });
       expect(evidenceOf(r, q)).toEqual(experimentalQueryEvidence({ package: pkg, query: q, s4 }));
     }
   });
@@ -442,7 +443,7 @@ describe('multi-query raw execution: one stable evaluation input (review of e366
       const r = multi(executeFromRawRecords(pkg, input(sparse, snap(), retractions)));
       expect(spy).toHaveBeenCalledTimes(2);
       const T0 = T;
-      const s1 = (revisions: unknown, rets: unknown) => resolve({ envelope: { recordType: T0, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: revisions as JsonValue[], retractions: rets as JsonValue[] });
+      const s1 = (revisions: unknown, rets: unknown) => resolveTyped({ envelope: { recordType: T0, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: revisions as JsonValue[], retractions: rets as JsonValue[] });
       for (const [arg] of spy.mock.calls) {
         // The copies, not the caller's objects, and the same S1 verdicts (unidentified reasons included).
         expect(arg.revisions).not.toBe(sparse);
@@ -451,7 +452,7 @@ describe('multi-query raw execution: one stable evaluation input (review of e366
       }
       // Each query equals its standalone evaluation over the caller's original objects.
       for (const q of ['qa', 'qb']) {
-        const s4 = experimentalSelectForQuery({ package: pkg, query: q, ...input(sparse, snap(), retractions) });
+        const s4 = selectForQueryTyped({ package: pkg, query: q, ...input(sparse, snap(), retractions) });
         expect(evidenceOf(r, q)).toEqual(experimentalQueryEvidence({ package: pkg, query: q, s4 }));
       }
     } finally {

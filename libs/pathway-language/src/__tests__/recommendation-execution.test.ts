@@ -23,7 +23,7 @@ import {
   type SuppliedEvidence,
 } from '../index';
 // The engine's own functions, which are no longer part of the public API (card P5.8).
-import { executeFromRawRecords as executeRaw } from '../execute/raw';
+import { executeRawTyped as executeRaw } from './support/typed-records';
 import { scenarioInput } from './support/scenario';
 import { after, demo, demoParts, location, gerd, rDemo, uti, writtenDemo, type Clauses, type Demo } from './support/programs';
 import { CTX, evidence, rev, snap, source as text, type J, type Rule } from './support/s6-records';
