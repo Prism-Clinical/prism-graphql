@@ -22,5 +22,5 @@ Additions to REVIEW. It stays patients first, in small parts.
 | `use first` on evidence | "Only the earliest record counts. A later, different result is not treated as a disagreement" |
 | `only when established follows indeterminate` | "A later 'yes' replaces an earlier unclear record. Any other difference goes to the provider" |
 
-The last four are from DIS section 12, approved by the owner on 2026-12-30.
+The last four are from DIS section 12, approved by the owner on 2026-12-30. The wording for `use any …` and `disagreement …` is in REVIEW section 8.2 (owner, 2027-01-01).
 
