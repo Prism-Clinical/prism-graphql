@@ -13,9 +13,7 @@ import {
   experimentalCheckAdmissibility,
   experimentalClassifyRecord,
   experimentalEvaluateCriteria,
-  experimentalResolveRevisionHistory,
   experimentalSelect,
-  experimentalSelectForQuery,
   type ClassificationResult,
   type CompiledPackage,
   type CriterionValue,
@@ -24,6 +22,7 @@ import {
   type SelectionResult,
 } from '../index';
 import { pkg, query, source } from './support/s6-records';
+import { resolveTyped, selectForQueryTyped } from './support/typed-records';
 
 type J = { [k: string]: any };
 const RT = 'demo-model/DemoAssessment@0.1';
@@ -56,7 +55,7 @@ function rev(localId: string, revision: string, over: Record<string, JsonValue |
   return base;
 }
 const sel = (revisions: JsonValue[], retractions: JsonValue[] = [], pkg = PKG): SelectionResult =>
-  experimentalSelectForQuery({ package: pkg, query: 'q', subject: 'P1', revisions, retractions, contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' } });
+  selectForQueryTyped({ package: pkg, query: 'q', subject: 'P1', revisions, retractions, contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' } });
 const possibilities = (s4: SelectionResult, localId: string) => s4.keys.find((k) => k.key.localId === localId)!.possibilities;
 const first = (s4: SelectionResult, localId: string) => possibilities(s4, localId)[0]!;
 const run = (s4: SelectionResult, possibility: PossibleSelection, pkg = PKG) => experimentalClassifyRecord({ package: pkg, query: 'q', s4, possibility });
@@ -166,7 +165,7 @@ describe('S5 classification: identity, disposition and eligibility are preserved
   it('digest-qualified variants keep their own classes and traces', () => {
     const recs = [rev('r1', '1', { assertion: 'Affirmed' }), rev('r1', '1', { assertion: 'Denied', provenance: { acquisition: 'a1' } })];
     const s4 = sel(recs);
-    const s1 = experimentalResolveRevisionHistory({ envelope: { recordType: RT, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: recs, retractions: [] });
+    const s1 = resolveTyped({ envelope: { recordType: RT, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: recs, retractions: [] });
     const byDigest = new Map(s1.keys[0]!.revisions[0]!.variants.map((v) => [v.digest, JSON.parse(v.canonicalPayload).assertion as string]));
     const ps = possibilities(s4, 'r1');
     expect(ps).toHaveLength(2);
@@ -221,7 +220,7 @@ describe('S5 classification: ownership boundary (unchanged from criterion evalua
   it('rejects another package with the same ID, another query, unbound and copied selections and foreign possibilities', () => {
     expect(() => run(s4, p, compiled())).toThrow(/another compiled package/);
     expect(() => experimentalClassifyRecord({ package: PKG, query: 'pv', s4, possibility: p })).toThrow(/not an EvidenceQuery/);
-    const s1 = experimentalResolveRevisionHistory({ envelope: { recordType: RT, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: [rev('r1', '1')], retractions: [] });
+    const s1 = resolveTyped({ envelope: { recordType: RT, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: [rev('r1', '1')], retractions: [] });
     const unbound = experimentalSelect({
       s3: experimentalCheckAdmissibility({ s1, valueSet: PIN, expansion: { id: PIN, expansion: EXP, coveredSystems: ['demo-cs'] }, admissible: { encounter: 'same', episode: 'same', assertionKinds: ['ClinicianDocumented'] }, contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' } }),
     });

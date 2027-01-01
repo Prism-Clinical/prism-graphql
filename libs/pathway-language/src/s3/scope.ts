@@ -61,9 +61,9 @@ export function scopeKeys<P>(
   node: (p: NodeCandidacy, payload: Payload) => P,
 ): { valueSet: string; keys: ScopedKey<P>[] } {
   const s2 = identifyCandidates({ s1, valueSet, expansion });
-  const s1Keys = new Map<string, KeyResolution>(s1.keys.map((k) => [JSON.stringify([k.key.source, k.key.localId]), k]));
+  const s1Keys = new Map<string, KeyResolution>(s1.keys.map((k) => [quote([k.key.source, k.key.localId]), k]));
   const keys = s2.keys.map((k2): ScopedKey<P> => {
-    const k1 = s1Keys.get(JSON.stringify([k2.key.source, k2.key.localId]));
+    const k1 = s1Keys.get(quote([k2.key.source, k2.key.localId]));
     if (!k1) throw new Error(`invariant: S2 key ${quote(k2.key)} not in its own S1`);
     return {
       key: k2.key,

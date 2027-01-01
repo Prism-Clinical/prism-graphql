@@ -6,7 +6,8 @@
  * Pure: no I/O, no clock, no input mutation. Runs S2 on the supplied S1 (one snapshot) and reads
  * the payloads S1 retained. The result is detached and deep-frozen.
  */
-import { ENUMS, detach } from '../compile/compile';
+import { ENUMS } from '../compile/catalogue';
+import { detach } from '../compile/registry';
 import { quote } from '../quote';
 import { readText } from '../s1/payload';
 import type { Payload } from '../s1/payload';

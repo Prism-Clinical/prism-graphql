@@ -11,6 +11,16 @@ export interface TextNode {
   readonly value: string;
 }
 
+/**
+ * A name that refers to a definition. `from` is there only when the short name of a shared file is written before
+ * it, as in `Obstetrics."At term"` (R-FILE-10). `value` is then the whole reference as text, and never the name
+ * alone, so a lookup among this program's own names does not find this program's "At term". It would find a name
+ * spelled exactly like the whole reference, which R-FILE-25 makes an error (P6.28). The span covers it all.
+ */
+export interface NameRef extends TextNode {
+  readonly from?: { readonly shortName: TextNode; readonly name: TextNode };
+}
+
 export interface NumberNode {
   readonly span: Span;
   readonly value: number;
@@ -27,7 +37,14 @@ export interface ProgramNode {
   readonly span: Span;
   /** The `ppl N` line. */
   readonly languageVersion: NumberNode;
+  /** In a part, the library it is a part of, which has no version, `nonclinical` or `rationale` here. */
   readonly library: LibraryNode;
+  /** `part "Name" of Library`. Absent in the main file of a plan (R-FILE-2). */
+  readonly part?: { readonly span: Span; readonly name: TextNode };
+  /** `parts "A", "B"`. Absent when it is not written (R-FILE-1). */
+  readonly parts?: { readonly span: Span; readonly names: readonly TextNode[] };
+  /** In written order. Absent when there is none (R-FILE-9). */
+  readonly includes?: readonly IncludeNode[];
   readonly statements: readonly StatementNode[];
 }
 
@@ -39,6 +56,17 @@ export interface LibraryNode {
   readonly version: TextNode | null;
   readonly nonclinical: { readonly span: Span } | null;
   readonly rationale: TextNode | null;
+}
+
+/** `include Prism.Obstetrics version '3' called OB`: a shared file (R-FILE-9). */
+export interface IncludeNode {
+  readonly span: Span;
+  /** A dotted name is kept as written. */
+  readonly library: TextNode;
+  /** Null when it is missing, which is reported as MISSING_CLAUSE. */
+  readonly version: TextNode | null;
+  /** The name after `called`, or else the last part of the library's name. */
+  readonly shortName: TextNode;
 }
 
 export type StatementNode =
@@ -70,7 +98,7 @@ export interface CodesystemNode {
   /** Kept here; the compiler refuses it until a later specification (R-LANG-11). */
   readonly version: TextNode | null;
   readonly rationale: TextNode | null;
-  readonly cites: readonly TextNode[];
+  readonly cites: readonly NameRef[];
 }
 
 export interface ValuesetNode {
@@ -80,26 +108,26 @@ export interface ValuesetNode {
   readonly id: TextNode;
   readonly version: TextNode | null;
   readonly rationale: TextNode | null;
-  readonly cites: readonly TextNode[];
+  readonly cites: readonly NameRef[];
 }
 
 export interface ExpansionNode {
   readonly kind: 'expansion';
   readonly span: Span;
   /** The value set this expansion is for. */
-  readonly valueset: TextNode;
+  readonly valueset: NameRef;
   /** The code systems it covers. */
-  readonly covers: readonly TextNode[];
+  readonly covers: readonly NameRef[];
   /** Empty for `codes none`. */
   readonly codes: readonly ExpansionCodeNode[];
   readonly rationale: TextNode | null;
-  readonly cites: readonly TextNode[];
+  readonly cites: readonly NameRef[];
 }
 
 export interface ExpansionCodeNode {
   readonly span: Span;
   readonly code: TextNode;
-  readonly system: TextNode;
+  readonly system: NameRef;
 }
 
 export interface CitationNode {
@@ -130,12 +158,12 @@ export interface PeriodNode {
   readonly oneForEach: { readonly span: Span; readonly field: TextNode } | null;
   /** In written order, which has a meaning: the first that is on file is used (R-PREG-2). */
   readonly starts: readonly PeriodStartNode[];
-  readonly ends: { readonly span: Span; readonly event: TextNode } | null;
+  readonly ends: { readonly span: Span; readonly event: NameRef } | null;
   /** Null only when the clause is missing, which is reported as MISSING_CLAUSE. */
   readonly lastsAtMost: { readonly span: Span; readonly quantity: QuantityNode } | null;
   readonly checkVisits: { readonly span: Span } | null;
   readonly rationale: TextNode | null;
-  readonly cites: readonly TextNode[];
+  readonly cites: readonly NameRef[];
 }
 
 /** `starts on "E"`, `starts 40 weeks before "E"`, `starts 2 days after "E"` or `starts <field> before "E"`. */
@@ -146,7 +174,7 @@ export interface PeriodStartNode {
   readonly length: QuantityNode | null;
   /** The quantity field of the event's record that gives the length. */
   readonly field: TextNode | null;
-  readonly event: TextNode;
+  readonly event: NameRef;
 }
 
 /** `covers '<file>' lines A to B`: the source lines the program accounts for. */
@@ -192,14 +220,14 @@ export interface LiteralNode {
 export interface ReferenceNode {
   readonly kind: 'reference';
   readonly span: Span;
-  readonly name: TextNode;
+  readonly name: NameRef;
 }
 
 /** `"Name".value`. `member` is the word after the dot as written; the compiler accepts only `value` (R-CQL-3). */
 export interface EvidenceValueNode {
   readonly kind: 'evidenceValue';
   readonly span: Span;
-  readonly name: TextNode;
+  readonly name: NameRef;
   readonly member: TextNode;
 }
 
@@ -225,7 +253,7 @@ export interface NotNode {
 export interface UndecidedNode {
   readonly kind: 'undecided';
   readonly span: Span;
-  readonly name: TextNode;
+  readonly name: NameRef;
 }
 
 /** A limit, such as `"Gestational age".quantity >= 38 weeks` (clinical vocabulary design 5.4). */
@@ -233,7 +261,7 @@ export interface LimitNode {
   readonly kind: 'limit';
   readonly span: Span;
   /** The reading or event. */
-  readonly name: TextNode;
+  readonly name: NameRef;
   /** A reading's `.quantity` or an event's `.elapsed`. */
   readonly reads: 'quantity' | 'elapsed';
   readonly operator: '<' | '<=' | '>' | '>=' | 'in';
@@ -300,7 +328,7 @@ export interface CurrentWithinNode {
 export interface AfterEventNode {
   readonly span: Span;
   readonly quantity: QuantityNode;
-  readonly event: TextNode;
+  readonly event: NameRef;
   /** True when the clause ends in `counts when missing`. */
   readonly countsWhenMissing: boolean;
 }
@@ -309,7 +337,7 @@ export interface AfterEventNode {
 export interface DuringNode {
   readonly span: Span;
   readonly which: 'current' | 'earlier';
-  readonly period: TextNode;
+  readonly period: NameRef;
   readonly through: QuantityNode | null;
 }
 
@@ -344,7 +372,7 @@ export interface SelectionNode {
   readonly records: VersionedNode | null;
   readonly sources: { readonly span: Span; readonly values: readonly TextNode[] } | null;
   /** The value set after `concept in`. */
-  readonly concept: TextNode | null;
+  readonly concept: NameRef | null;
   readonly corrections: VersionedNode | null;
   readonly admit: AdmitNode | null;
   readonly currentWithin: CurrentWithinNode | null;
@@ -360,18 +388,18 @@ export interface SelectionNode {
 /** `established when assertion = 'Affirmed'`, or `established when undecided "Name"`. */
 export type CriterionNode =
   | { readonly kind: 'equals'; readonly span: Span; readonly field: TextNode; readonly value: TextNode }
-  | { readonly kind: 'undecided'; readonly span: Span; readonly name: TextNode };
+  | { readonly kind: 'undecided'; readonly span: Span; readonly name: NameRef };
 
 export interface EvidenceNode extends SelectionNode {
   readonly kind: 'evidence';
   readonly span: Span;
   readonly name: TextNode;
   /** `evidence "X": undecided "Y"`: the name after `undecided`. Such evidence has no clauses of its own. */
-  readonly undecided: TextNode | null;
+  readonly undecided: NameRef | null;
   readonly established: CriterionNode | null;
   readonly refuted: CriterionNode | null;
   readonly rationale: TextNode | null;
-  readonly cites: readonly TextNode[];
+  readonly cites: readonly NameRef[];
 }
 
 // ---- Rules, findings, recommendations, undecided items (P1.8) ---------------------------------
@@ -383,7 +411,7 @@ export interface ApplicabilityNode {
   readonly name: TextNode;
   readonly condition: ConditionNode;
   readonly rationale: TextNode | null;
-  readonly cites: readonly TextNode[];
+  readonly cites: readonly NameRef[];
 }
 
 /** `define "Name": <condition>`. */
@@ -393,7 +421,7 @@ export interface DefineNode {
   readonly name: TextNode;
   readonly condition: ConditionNode;
   readonly rationale: TextNode | null;
-  readonly cites: readonly TextNode[];
+  readonly cites: readonly NameRef[];
 }
 
 export type UndecidedType = 'Boolean' | 'Conditions' | 'Evidence' | 'Urgency' | 'Safety';
@@ -406,7 +434,7 @@ export interface UndecidedItemNode {
   readonly type: WordNode<UndecidedType>;
   readonly explains: TextNode | null;
   readonly rationale: TextNode | null;
-  readonly cites: readonly TextNode[];
+  readonly cites: readonly NameRef[];
 }
 
 /** `finding "Name": <condition>` (spec 5.4). */
@@ -418,15 +446,15 @@ export interface FindingNode {
   readonly label: TextNode | null;
   readonly heading: TextNode | null;
   /** The name after `urgency undecided`; urgency has no decided form yet (R-UND-9). */
-  readonly urgency: { readonly span: Span; readonly undecided: TextNode } | null;
+  readonly urgency: { readonly span: Span; readonly undecided: NameRef } | null;
   readonly rationale: TextNode | null;
-  readonly cites: readonly TextNode[];
+  readonly cites: readonly NameRef[];
 }
 
 /** A `requires` or `excluded when` list. `none` is a list that is empty on purpose; a missing clause is null. */
 export type ConditionListNode =
   | { readonly kind: 'none'; readonly span: Span }
-  | { readonly kind: 'undecidedList'; readonly span: Span; readonly name: TextNode }
+  | { readonly kind: 'undecidedList'; readonly span: Span; readonly name: NameRef }
   | { readonly kind: 'conditions'; readonly span: Span; readonly conditions: readonly ConditionNode[] };
 
 export interface RecommendationNode {
@@ -445,16 +473,16 @@ export interface RecommendationNode {
   readonly requires: ConditionListNode | null;
   readonly excluded: ConditionListNode | null;
   /** Null when `overrides` is not written. */
-  readonly overrides: readonly TextNode[] | null;
+  readonly overrides: readonly NameRef[] | null;
   readonly safety:
     | { readonly kind: 'checks'; readonly span: Span; readonly id: TextNode; readonly version: TextNode }
-    | { readonly kind: 'undecided'; readonly span: Span; readonly name: TextNode }
+    | { readonly kind: 'undecided'; readonly span: Span; readonly name: NameRef }
     | { readonly kind: 'none'; readonly span: Span }
     | null;
   /** `review clinician`, or `review clinician with patient` (R-DEC-1). */
   readonly review: { readonly span: Span; readonly withPatient: boolean } | null;
   readonly rationale: TextNode | null;
-  readonly cites: readonly TextNode[];
+  readonly cites: readonly NameRef[];
 }
 
 export type RouteKind = 'root' | 'step' | 'option' | 'choice' | 'group';
@@ -472,7 +500,7 @@ export interface RouteNode<K extends RouteKind = RouteKind> {
   readonly when: ConditionNode | null;
   /** The node's own `rationale` and `cites`, written before its opening brace. They change no result (R-SHAPE-30). */
   readonly rationale: TextNode | null;
-  readonly cites: readonly TextNode[];
+  readonly cites: readonly NameRef[];
   /** Each `stop when` written directly in this node (R-SHAPE-11). */
   readonly stops: readonly StopNode[];
   /** Each `recommend` written directly in this node (R-SHAPE-13). */
@@ -488,13 +516,13 @@ export interface StopNode {
   readonly span: Span;
   readonly condition: ConditionNode;
   readonly rationale: TextNode | null;
-  readonly cites: readonly TextNode[];
+  readonly cites: readonly NameRef[];
 }
 
 /** `recommend "Recommendation name"`. */
 export interface RecommendNode {
   readonly span: Span;
-  readonly name: TextNode;
+  readonly name: NameRef;
 }
 
 /** `sequence "Name": "Event Q" after "Event P"`, or `before` (R-SEQ-1). `event` is the one written first. */
@@ -502,11 +530,11 @@ export interface SequenceNode {
   readonly kind: 'sequence';
   readonly span: Span;
   readonly name: TextNode;
-  readonly event: TextNode;
+  readonly event: NameRef;
   readonly order: WordNode<'after' | 'before'>;
-  readonly other: TextNode;
+  readonly other: NameRef;
   readonly rationale: TextNode | null;
-  readonly cites: readonly TextNode[];
+  readonly cites: readonly NameRef[];
 }
 
 /** `reading "Name"` with its clauses (clinical vocabulary design 5.2). A clause that is not written is null. */
@@ -519,11 +547,11 @@ export interface ReadingNode extends SelectionNode {
   /** `value <field>`: which number of the record the reading takes (R-READ-8). */
   readonly value: TextNode | null;
   /** `advances daily while "Name"` (R-ADV-0). `while` is null only when it was left out, which is an error. */
-  readonly advances: { readonly span: Span; readonly while: TextNode | null } | null;
+  readonly advances: { readonly span: Span; readonly while: NameRef | null } | null;
   /** `reaches <quantity> on <field> while "Name"` (time addendum, R-DUE-1). */
-  readonly reaches: { readonly span: Span; readonly quantity: QuantityNode; readonly on: TextNode; readonly while: TextNode | null } | null;
+  readonly reaches: { readonly span: Span; readonly quantity: QuantityNode; readonly on: TextNode; readonly while: NameRef | null } | null;
   readonly rationale: TextNode | null;
-  readonly cites: readonly TextNode[];
+  readonly cites: readonly NameRef[];
 }
 
 /** The short form `reading "N": "Reading" at "Event"`: a reading's value at an event's date (R-AT-1). */
@@ -531,8 +559,8 @@ export interface ReadingAtNode {
   readonly kind: 'reading at';
   readonly span: Span;
   readonly name: TextNode;
-  readonly reading: TextNode;
-  readonly event: TextNode;
+  readonly reading: NameRef;
+  readonly event: NameRef;
 }
 
 /** `event "Name"` with its clauses (clinical vocabulary design 6.2). */
@@ -545,7 +573,7 @@ export interface EventNode extends SelectionNode {
   /** `elapsed days` or `elapsed hours`. */
   readonly elapsed: WordNode<'days' | 'hours'> | null;
   readonly rationale: TextNode | null;
-  readonly cites: readonly TextNode[];
+  readonly cites: readonly NameRef[];
 }
 
 /** `known "Name": "Fact" false when missing, inadmissible` (language improvements design, section 5). */
@@ -553,11 +581,11 @@ export interface KnownNode {
   readonly kind: 'known';
   readonly span: Span;
   readonly name: TextNode;
-  readonly fact: TextNode;
+  readonly fact: NameRef;
   /** The causes as written, the refused ones included. */
   readonly falseWhen: readonly WordNode[];
   readonly rationale: TextNode | null;
-  readonly cites: readonly TextNode[];
+  readonly cites: readonly NameRef[];
 }
 
 /** `only one "Name": "A", "B"` (language improvements design, 8.1). */
@@ -565,7 +593,7 @@ export interface OnlyOneNode {
   readonly kind: 'only one';
   readonly span: Span;
   readonly name: TextNode;
-  readonly names: readonly TextNode[];
+  readonly names: readonly NameRef[];
   readonly rationale: TextNode | null;
-  readonly cites: readonly TextNode[];
+  readonly cites: readonly NameRef[];
 }

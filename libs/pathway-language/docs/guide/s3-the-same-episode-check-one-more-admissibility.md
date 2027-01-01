@@ -1,6 +1,6 @@
 ## S3: the same-episode check (one more admissibility rule)
 
-> **Changed by card P3.11.** The rule given to S3 is now the compiled setting, not the authored JSON node: `'same'` or `'any'` for the encounter (`'any'` is the episode-only rule), `'same'` for the episode, and the list of allowed kinds, `admissible.assertionKinds`. The authored JSON forms are read only by the compiler, and S3 rejects them. Where the text below says "authored rule" or "authored node", read "compiled setting". S2 and S3 read each record field as present, absent or malformed.
+> **Changed by card P3.11.** The rule given to S3 is now the compiled setting, not the authored JSON node: `'same'` or `'any'` for the encounter (`'any'` is the episode-only rule), `'same'` for the episode, and the list of allowed kinds, `admissible.assertionKinds`. S3 rejects the authored JSON forms of before, and no compiler reads them since card P5.9. Where the text below says "authored rule" or "authored node", read "compiled setting". S2 and S3 read each record field as present, absent or malformed.
 
 Like the encounter check, this is **one rule** of S3 (contract §2.2), specified on its own in contract §2.5 (cases 108–113). It is not the S3 result. A match says only that this rule holds. The encounter and `assertionKind` rules are not applied, rule outcomes are not combined, and there is no per-key admissibility decision, selection, evidence result, clinical conclusion or Need. Neither check consumes the other's result.
 

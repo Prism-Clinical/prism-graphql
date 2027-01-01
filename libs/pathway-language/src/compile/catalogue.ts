@@ -1,7 +1,6 @@
 /**
  * EXPERIMENTAL, NONCLINICAL. The pinned catalogue of this subset (demo-model@0.1, contract §1.2;
- * CANONICALIZATION.md §2): the one record type, policy, safety statement and their enums. Shared by the
- * JSON compiler and the text compiler, so that the two cannot drift apart.
+ * CANONICALIZATION.md §2): the one record type, policy, safety statement and their enums.
  *
  * The record type, its enums and its fields are read from the demo row of the table of record types
  * (`src/record/models.ts`, card P3.11b). Their values are what they were.

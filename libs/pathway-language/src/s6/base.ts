@@ -12,9 +12,9 @@
  * so this is never an Evidence<Boolean> and never reaches the program executor.
  */
 import { queryContract, selectionEvaluation } from '../bound';
-import { detach } from '../compile/compile';
 import type { DisagreementKind } from '../compile/types';
 import type { PartialDate, RecordDate } from '../record/types';
+import { detach } from '../compile/registry';
 import { compareCodePoints } from '../s1/resolve';
 import type { NodeRef, RecordKey } from '../s1/types';
 import type { KeySelection, SelectionStatus } from '../s4/types';

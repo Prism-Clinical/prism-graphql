@@ -22,7 +22,7 @@ import {
   type SuppliedEvidence,
 } from '../index';
 // The engine's own functions, which are no longer part of the public API (card P5.8).
-import { executeFromRawRecords as executeRaw, executePreviewFromRawRecords as previewRaw } from '../execute/raw';
+import { executeRawTyped as executeRaw, previewRawTyped as previewRaw } from './support/typed-records';
 import { run as tryPpl, EXIT } from '../try/try-ppl';
 import { scenarioInput } from './support/scenario';
 import { after, demo, location, rDemo, undecided, type Clauses, type Demo } from './support/programs';

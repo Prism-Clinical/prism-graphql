@@ -36,7 +36,7 @@ import {
   type SnapshotRegistryEntry,
   type StructuredDigest,
 } from './assessment';
-import { compiledKind, detach } from './compile/compile';
+import { compiledKind, detach } from './compile/registry';
 import type { CompiledPackage } from './compile/types';
 import { readFields } from './identity';
 import { quote } from './quote';
@@ -171,7 +171,7 @@ function matchChannel(records: readonly JsonValue[], ledger: readonly Acceptance
 }
 
 const HARNESS_MEMBERS = ['appliesTo', 'attestedBy', 'id', 'recordType', 'sources', 'status', 'subject'];
-const cell = (recordType: JsonValue | undefined, subject: JsonValue | undefined) => JSON.stringify([recordType, subject]);
+const cell = (recordType: JsonValue | undefined, subject: JsonValue | undefined) => quote([recordType ?? null, subject ?? null]);
 
 /**
  * The new snapshot's statements: its own only (B2b-P4). Every answer-channel statement (one naming
@@ -224,7 +224,7 @@ export function nextAssessmentInput(input: NextAssessmentInputInput): NextAssess
   };
   const f = readFields(input, ['package', 'parent', 'requests', 'registry', 'accepted', 'next'], 'records come only from accepted results; statements only from next', fail);
   const pkg = f.get('package') as CompiledPackage;
-  if (compiledKind(pkg) !== 'CompiledPackage') fail('package must be a CompiledPackage produced by experimentalCompile in this process');
+  if (compiledKind(pkg) !== 'CompiledPackage') fail('package must be a CompiledPackage produced by compileText in this process');
 
   // Trusted state, strict copies read once.
   const requests = parseRequests(strict(f.get('requests'), 'requests', fail), fail);

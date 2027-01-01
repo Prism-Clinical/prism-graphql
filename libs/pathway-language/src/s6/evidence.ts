@@ -14,7 +14,7 @@
  * No Needs, predicate projection or program execution run here.
  */
 import { selectionEvaluation } from '../bound';
-import { detach } from '../compile/compile';
+import { detach } from '../compile/registry';
 import { valueKey, type Received } from '../s1/payload';
 import type { NodeRef } from '../s1/types';
 import { compareNodes } from './base';

@@ -9,7 +9,7 @@ import type { Defect, KeyStatus, NodeRef, RecordKey, S1Cause } from '../s1/types
 import type { Disposition, KeySelection, PossibleSelection, SelectionResult, SelectionStatus, UnresolvedBy } from '../s4/types';
 
 export interface CriteriaInput {
-  /** A CompiledPackage produced by experimentalCompile in this process. Preview packages are rejected. */
+  /** A CompiledPackage produced by compileText in this process. Preview packages are rejected. */
   readonly package: CompiledPackage;
   /** The ID of a complete EvidenceQuery declaration in `package`. */
   readonly query: string;
@@ -33,7 +33,7 @@ export type CriterionValue = { readonly value: 'True' | 'False' } | { readonly v
 export type CriterionStep =
   | {
       readonly form: 'field';
-      /** JSON Pointer of the authored operand. */
+      /** Where the operand is written. */
       readonly source: string;
       readonly path: string;
       /** What the record holds: a declared enum code, nothing, or a malformed value, with its kind and its text (R-REC-2). */
@@ -44,7 +44,7 @@ export type CriterionStep =
 
 export interface CriterionResult {
   readonly criterion: CriterionName;
-  /** JSON Pointer of the criterion in the package source. */
+  /** Where the criterion is written, as `file:line:column`. */
   readonly source: string;
   readonly result: CriterionValue;
   readonly trace: readonly CriterionStep[];

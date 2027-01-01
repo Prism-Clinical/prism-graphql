@@ -17,7 +17,7 @@
 3. `query` is a string naming an `EvidenceQuery` of that package;
 4. `subject` is a string without lone surrogates;
 5. `contextEpisode`, then `contextEncounter`: copied once with the raw-execution capture (accessors, functions and non-plain objects rejected), exactly one own member, then the S3 rule's own syntax check (§2.4, §2.5), and a `known` value without lone surrogates;
-6. the compiled `query.package` and `query.id`, then, for a complete contract, the whole digest projection: valid Unicode (no lone surrogate; the compiler accepts them and the encoder refuses them). The error names the path, e.g. `projection.retrieve.valueSet.expansion[0].code`. S3 and the compiler still accept such strings; that consistency gap is open and identity is not weakened to match.
+6. the compiled `query.package` and `query.id`, then, for a complete contract, the whole digest projection: valid Unicode (no lone surrogate; the compiler refuses them in a program, and the encoder refuses any that still arrive). The error names the path, e.g. `projection.retrieve.valueSet.expansion[0].code`. S3 still accepts such strings; that consistency gap is open and identity is not weakened to match.
 
 Then: any hole → `noContractIdentity`; otherwise any `unknown` → `unresolvedBindings`; otherwise the key. Failures throw `NeedIdentityConfigurationError`. Caller objects are never frozen, mutated or reread.
 

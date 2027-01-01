@@ -14,10 +14,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
-  experimentalCompile,
-  experimentalCompilePreview,
   type CompiledProgram,
-  type Diagnostic,
   type NodeRef,
   type QueryEvidenceResult,
   type RawExecutionResult,
@@ -28,13 +25,12 @@ import {
 import { ACCOUNT_REASONS, type ItemAccounting } from '../account';
 import { parseCases } from '../case/parse';
 import { CaseRunError, programMismatch, runCase, runPatient } from '../case/run';
-import type { CompiledPackage, PreviewPackage } from '../compile/types';
 import type { RawPreviewQueryResult } from '../execute/raw';
 import { quote } from '../quote';
 import { compileText, compileTextPreview } from '../text/compile';
 import { parseProgram } from '../text/parse';
 import type { RouteNode } from '../text/tree';
-import type { AnyRecord, Field, PartialDate, RecordDate } from '../record/types';
+import type { AnyRecord, Field, PartialDate, RecordDate, RejectedItem } from '../record/types';
 import { publicationBlockers } from '../publication';
 import type { PplDiagnostic } from '../text/diagnostic';
 import { ASSESS_USAGE, runAssess } from './try-assess';
@@ -55,28 +51,11 @@ const USAGE = `usage: npm run try:ppl -- --program <file.ppl> --scenario <file.p
   --preview  compile for preview: authoring holes become markers (publication stays blocked)
   --full     also print the program trace
   --json     print the compile outcome and the engine result unchanged, as JSON (going away with .json input, card P5.10)
-A .ppl.json program is still compiled, for now, but no case runs against one, because it states no version. A scenario is always a .pplcase file.
 Paths are relative to libs/pathway-language. Exit: 0 evaluated, 1 compile refused, 2 input error, 3 configuration error.
 Provider-assessment workflow (synthetic, nonclinical; see try/assess/README.md):
 ${ASSESS_USAGE}`;
 
 type Json = { [k: string]: unknown };
-const isObject = (v: unknown): v is Json => v !== null && typeof v === 'object' && !Array.isArray(v);
-
-function readJson(path: string, what: string): unknown {
-  let text: string;
-  try {
-    text = readFileSync(path, 'utf8');
-  } catch (e) {
-    throw new InputError(`cannot read ${what} file ${path} (${(e as NodeJS.ErrnoException).code ?? 'error'})`);
-  }
-  try {
-    return JSON.parse(text);
-  } catch (e) {
-    // The first clause only: newer Node versions quote a snippet of the file after it.
-    throw new InputError(`${what} file ${path} is not valid JSON: ${(e as Error).message.split(',')[0]}`);
-  }
-}
 
 function parseArgs(argv: readonly string[]) {
   const a = { program: null as string | null, scenario: null as string | null, case: null as string | null, documents: null as string | null, preview: false, json: false, full: false, help: false };
@@ -266,7 +245,7 @@ function dateLine(record: AnyRecord): string {
   return `${record.key.source}/${record.key.localId}@${record.revision}  ${own}${also(record.recorded, 'entered in the source', (v) => written(v as RecordDate | PartialDate))}${also(record.storedAt, 'stored by Prism', (v) => v as string)}`;
 }
 
-function render(programPath: string, scenarioPath: string, description: string | null, pkg: CompiledProgram, r: RawExecutionResult | RawPreviewResult, trace = true, routes: ReadonlyMap<string, RouteInfo> = new Map(), records: readonly AnyRecord[] = []): string {
+function render(programPath: string, scenarioPath: string, description: string | null, pkg: CompiledProgram, r: RawExecutionResult | RawPreviewResult, trace = true, routes: ReadonlyMap<string, RouteInfo> = new Map(), records: readonly AnyRecord[] = [], rejected: readonly RejectedItem[] = []): string {
   const out: string[] = [];
   const decls = pkg.declarations;
   out.push('PPL trial runner (experimental, nonclinical: not for patient care)');
@@ -324,6 +303,10 @@ function render(programPath: string, scenarioPath: string, description: string |
     out.push(`  ${item.query}`);
     for (const line of accountLines(item)) out.push(`    ${line}`);
   }
+  // What the source sent and no record could be made of (card P5.8b). Nothing that was sent goes unlisted, whether
+  // or not an evidence item needed it; the queries above say where one kept a result unknown.
+  if (rejected.length > 0) out.push('', 'Rejected items (sent, and not readable as a record; each is listed once, never read as "no")');
+  for (const item of rejected) out.push(`  ${item.id}: ${item.reason.state === 'present' ? item.reason.value : item.reason.state === 'absent' ? 'no reason stated' : `the reason could not be read: ${item.reason.text}`}`);
 
   if (trace) {
     out.push('', 'Chains (from each result to its rules, evidence, records and citations)');
@@ -341,13 +324,6 @@ function render(programPath: string, scenarioPath: string, description: string |
     }
   }
   out.push('', 'Not run here: ' + (r.notRun as readonly string[]).join(', ') + '. The trace has S6 summaries and attributions, not every per-record criterion of a complete query.');
-  return out.join('\n') + '\n';
-}
-
-function diagnosticsText(programPath: string, mode: string, diagnostics: readonly Diagnostic[], wellFormed: boolean): string {
-  const out = ['PPL trial runner (experimental, nonclinical: not for patient care)', `Program:  ${programPath}`, `Mode:     ${mode}`, `Compile:  REFUSED, ${diagnostics.length} diagnostic(s); nothing was executed`];
-  for (const d of diagnostics) out.push(`  ${d.code}  at ${d.location || '/'}${d.hole ? `  hole ${d.hole}` : ''}\n    ${d.message}`);
-  if (mode === 'normal' && wellFormed) out.push('Only authoring holes remain. Add --preview to evaluate with the holes kept as markers.');
   return out.join('\n') + '\n';
 }
 
@@ -402,40 +378,29 @@ function runText(a: Args, cwd: string): RunOutput {
   const head = ['PPL trial runner (experimental, nonclinical: not for patient care)', `Program:  ${a.program}`, `Mode:     ${mode}`];
   const sources = new Map<string, string>();
   try {
-    // The program: text, or for now still JSON.
-    let pkg: CompiledPackage | PreviewPackage;
-    let compileView: unknown;
-    if (a.program.endsWith('.ppl')) {
-      const text = readText(resolve(cwd, a.program), 'program');
-      sources.set(a.program, text);
-      const options = a.documents === null ? undefined : { documents: readDocuments(resolve(cwd, a.documents)) };
-      const compiled = a.preview ? compileTextPreview(text, a.program, options) : compileText(text, a.program, options);
-      if (options !== undefined && compiled.outcome !== 'CompileFailure' && compiled.diagnostics.length > 0) {
-        citations = [`Citations: ${compiled.diagnostics.length} warning(s)`, ...diagnosticLines(compiled.diagnostics, sources)].join('\n') + '\n';
-      }
-      compileView = { outcome: compiled.outcome, diagnostics: compiled.diagnostics };
-      if (compiled.outcome === 'CompileFailure') {
-        const out = [...head, `Compile:  REFUSED, ${compiled.diagnostics.length} diagnostic(s); nothing was executed`, ...diagnosticLines(compiled.diagnostics, sources)];
-        if (!a.preview && compileTextPreview(text, a.program).outcome === 'PreviewPackage') out.push('Only authoring holes remain. Add --preview to evaluate with the holes kept as markers.');
-        return done(EXIT.compileRefused, a.json ? JSON.stringify({ runner: 'nonclinical-ppl-try-v0', program: a.program, scenario: a.scenario, mode, compile: compileView, execution: null }, null, 2) + '\n' : out.join('\n') + '\n');
-      }
-      pkg = compiled.package;
-      // What blocks publication (card P6.16). Compiled once more with the documents, or with none, so that the list
-      // names each citation that was not checked; the run is not changed by it. It is printed above the result, after the
-      // citation warnings, so that the result still ends the output.
-      const blockers = publicationBlockers(options !== undefined ? compiled : (a.preview ? compileTextPreview : compileText)(text, a.program, { documents: new Map() }));
-      publication =
-        blockers.length === 0
-          ? 'Publication: nothing on the list of what blocks it. The list holds errors, undecided items and unchecked citations only.\n'
-          : [`Publication: blocked by ${blockers.length} item(s)`, ...diagnosticLines(blockers, sources)].join('\n') + '\n';
-    } else {
-      if (a.documents !== null) throw new InputError('--documents is for a .ppl program');
-      const source = readJson(resolve(cwd, a.program), 'program');
-      const compiled = a.preview ? experimentalCompilePreview(source) : experimentalCompile(source);
-      compileView = { outcome: compiled.outcome, wellFormed: compiled.wellFormed, diagnostics: compiled.diagnostics };
-      if (compiled.outcome === 'CompileFailure') return done(EXIT.compileRefused, diagnosticsText(a.program, mode, compiled.diagnostics, compiled.wellFormed));
-      pkg = compiled.package;
+    if (!a.program.endsWith('.ppl')) throw new InputError(`program file ${a.program} is not a .ppl file: a program is written in PPL text`);
+    const text = readText(resolve(cwd, a.program), 'program');
+    sources.set(a.program, text);
+    const options = a.documents === null ? undefined : { documents: readDocuments(resolve(cwd, a.documents)) };
+    const compiled = a.preview ? compileTextPreview(text, a.program, options) : compileText(text, a.program, options);
+    if (options !== undefined && compiled.outcome !== 'CompileFailure' && compiled.diagnostics.length > 0) {
+      citations = [`Citations: ${compiled.diagnostics.length} warning(s)`, ...diagnosticLines(compiled.diagnostics, sources)].join('\n') + '\n';
     }
+    const compileView = { outcome: compiled.outcome, diagnostics: compiled.diagnostics };
+    if (compiled.outcome === 'CompileFailure') {
+      const out = [...head, `Compile:  REFUSED, ${compiled.diagnostics.length} diagnostic(s); nothing was executed`, ...diagnosticLines(compiled.diagnostics, sources)];
+      if (!a.preview && compileTextPreview(text, a.program).outcome === 'PreviewPackage') out.push('Only authoring holes remain. Add --preview to evaluate with the holes kept as markers.');
+      return done(EXIT.compileRefused, a.json ? JSON.stringify({ runner: 'nonclinical-ppl-try-v0', program: a.program, scenario: a.scenario, mode, compile: compileView, execution: null }, null, 2) + '\n' : out.join('\n') + '\n');
+    }
+    const pkg = compiled.package;
+    // What blocks publication (card P6.16). Compiled once more with the documents, or with none, so that the list
+    // names each citation that was not checked; the run is not changed by it. It is printed above the result, after the
+    // citation warnings, so that the result still ends the output.
+    const blockers = publicationBlockers(options !== undefined ? compiled : (a.preview ? compileTextPreview : compileText)(text, a.program, { documents: new Map() }));
+    publication =
+      blockers.length === 0
+        ? 'Publication: nothing on the list of what blocks it. The list holds errors, undecided items and unchecked citations only.\n'
+        : [`Publication: blocked by ${blockers.length} item(s)`, ...diagnosticLines(blockers, sources)].join('\n') + '\n';
     const json = (execution: unknown) => JSON.stringify({ runner: 'nonclinical-ppl-try-v0', program: a.program, scenario: a.scenario, mode, compile: compileView, execution }, null, 2) + '\n';
 
     // The scenario: one case of a case file.
@@ -462,7 +427,7 @@ function runText(a: Args, cwd: string): RunOutput {
       throw e;
     }
     if (a.json) return done(EXIT.evaluated, json(result));
-    const out = [render(a.program, `${a.scenario}  (case ${quote(node.name.value)})`, null, pkg, result, a.full, a.full && sources.has(a.program) ? routesOf(sources.get(a.program)!, a.program) : new Map(), patient.records.flatMap((written) => (written.built === null ? [] : [written.built]))).trimEnd()];
+    const out = [render(a.program, `${a.scenario}  (case ${quote(node.name.value)})`, null, pkg, result, a.full, a.full && sources.has(a.program) ? routesOf(sources.get(a.program)!, a.program) : new Map(), patient.records.flatMap((written) => (written.built === null ? [] : [written.built])), patient.rejected.flatMap((written) => (written.built === null ? [] : [written.built]))).trimEnd()];
     if (expects.length > 0) {
       // The comparison with the case's expect lines. It is shown, and does not change the exit code.
       const compared = runCase(node, pkg);

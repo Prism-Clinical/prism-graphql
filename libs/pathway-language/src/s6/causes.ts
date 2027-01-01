@@ -11,8 +11,9 @@
  *
  * Nothing here is an Evidence<Boolean>: no candidateEvidenceIds, Needs or program execution.
  */
-import { detach } from '../compile/compile';
 import type { DisagreementKind } from '../compile/types';
+import { quote } from '../quote';
+import { detach } from '../compile/registry';
 import { payloadText, valueKey, type Held } from '../s1/payload';
 import { compareCodePoints } from '../s1/resolve';
 import type { DefectSubject, NodeRef, RecordKey, RevisionRef } from '../s1/types';
@@ -150,7 +151,7 @@ export function causeAttribution(input: CauseAttributionInput): CauseAttribution
           continue;
         }
         const binding = f.origin === 'context.encounter' ? 'encounter' : 'episode';
-        const ck = JSON.stringify([binding, f.cause, f.reason]);
+        const ck = quote([binding, f.cause, f.reason]);
         const entry = context.get(ck) ?? { binding, cause: f.cause, reason: f.reason, refs: [] };
         entry.refs.push(p.node);
         context.set(ck, entry);

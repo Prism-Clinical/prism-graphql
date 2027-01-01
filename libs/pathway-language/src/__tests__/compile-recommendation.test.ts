@@ -9,7 +9,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { compiledKind } from '../compile/compile';
+import { compiledKind } from '../compile/registry';
 import type { CompiledPackage, PreviewPackage } from '../compile/types';
 import {
   AssessmentReevaluationConfigurationError,

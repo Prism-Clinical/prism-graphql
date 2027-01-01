@@ -7,7 +7,7 @@
 import canonicalizeJson from 'canonicalize';
 import { idHash } from '../identity/encode';
 import { compareNumbers, readNumber } from '../number';
-import { builtKind, malformed, modelOf, readStructure, RecordBuildError, type BuiltKind } from '../record/build';
+import { builtKind, malformed, modelOf, readStructure, type BuiltKind } from '../record/build';
 import type { OwnField } from '../record/models';
 import type { AnyRecord, EvidenceRecord, Field, MalformedKind, PartialDate, Quantity, Reaction, RecordDate, Retraction, UnreadValue, Unrecognized } from '../record/types';
 import type { JsonValue, KeyResolution, NodeRef, UndeclaredField } from './types';
@@ -459,7 +459,7 @@ export function oldRetraction(given: Retraction): Payload {
 
 /**
  * A value kept as it was received, because no typed form holds it: provenance, or a member that could not be read.
- * TEMPORARY (P5.8b): results show it as received until the result types are rebuilt.
+ * TEMPORARY (P5.9): results show it as received until the result types are rebuilt, when `JsonValue` goes.
  */
 export type Received = JsonValue;
 /** A snapshot statement in the old JSON form, as results show it. Its digest is made of `oldStatement`, whose numbers are exact. */
@@ -506,7 +506,7 @@ function dated(old: JsonObject, dates: { readonly [name: string]: JsonValue | un
  * again under its ID with another date is other content, and is refused. A service saves the dates with the
  * snapshot and sends them back as saved; a re-import or a migration makes a new snapshot.
  *
- * A value that is not typed is its own content, as it always was (TEMPORARY (P5.8b)).
+ * Only a typed value is snapshot content (card P5.8b). Anything else is an error of the caller.
  */
 export function snapshotContent(given: unknown): JsonValue {
   const kind = builtKind(given);
@@ -521,7 +521,7 @@ export function snapshotContent(given: unknown): JsonValue {
     return dated(oldRetraction(retraction), { storedAt: storedInput(retraction.storedAt, `The retraction ${retraction.key.source}:${retraction.id}`) });
   }
   if (kind === 'CoverageStatement' || kind === 'AcquisitionFailure' || kind === 'RejectedItem') return oldStatement(given as Parameters<typeof oldStatement>[0]) as JsonValue;
-  return given as JsonValue;
+  throw new Error('snapshot content must be made by the builder in src/record/build.ts');
 }
 
 /** The old form of a value of snapshot content, without its dates: what the assessment checks read of a record. */

@@ -45,7 +45,7 @@ npm run -s try:ppl -- --program try/programs/schematic.ppl --scenario try/scenar
 
 Every diagnostic code is listed in the [library README](../README.md#diagnostic-codes).
 
-A `.json` scenario is no longer read. A `.ppl.json` program is still compiled until card P5.9, but no case runs against one, because it states no version. The `.json` files beside the text ones and `--json` go away with card P5.10.
+A `.json` scenario or program is not read. The `.json` files beside the text ones and `--json` go away with card P5.10.
 
 | Option | Effect |
 |---|---|
@@ -108,7 +108,7 @@ Records, for each evidence item (every record sent is listed once)
     contributed to unknown: s1/r1@1, s2/r2@1
 ```
 
-The last section says what happened to every record that was sent (card P6.2). Under each evidence item a record is on one line: `used`, `contributed to unknown`, or `set aside` with the reason. A record sent more than once says how many times. A record that could not be identified is named by its place in the input, and it is never read as a "no".
+The last section says what happened to every record that was sent (card P6.2). Under each evidence item a record is on one line: `used`, `contributed to unknown`, or `set aside` with the reason. A record sent more than once says how many times. A record that could not be identified is named by its place in the input, and it is never read as a "no". When the case states rejected items (what the source sent and no record could be made of), a section `Rejected items` follows and lists each with its reason, whether or not an evidence item needed it.
 
 A program whose evidence is written with `policy 'explicit-assertion' version '1'` treats records of more than one class as a disagreement (card P6.3): the item is `Unresolved(Conflicting)`, and under the cause the command prints the kind (`established-refuted`, `established-indeterminate` or `refuted-indeterminate`) and every record with its class and date, earliest first. A record with no full date is listed last. No record is said to be right. Under version `'0'` nothing changes.
 
@@ -163,7 +163,7 @@ Copy a file before editing it, or reset it afterwards with `git checkout -- try/
 - **Some S1 history causes.** The S1 fork-fallback limitation (EA-083/EA-092) still applies, so these causes are for inspection only.
 
 **Language limits:**
-- Only the first compiler subset exists. A program has one applicability predicate, `explicit-assertion-v0` evidence queries, `evidenceValue`, `all`, and Findings.
+- A program has one applicability condition, `explicit-assertion` version `0` evidence rules, conditions with `and`, `or` and `not`, findings, and `education` recommendations.
 - There is one fictional record model, `demo-model/DemoAssessment@0.1`, and one correction-authority rule.
 - There is no clock or recency, and no other policy.
 

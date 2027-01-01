@@ -31,7 +31,6 @@ import {
 // The engine's own functions, which are no longer part of the public API (card P5.8).
 import { queryNeed } from '../../need';
 import { SHAPES } from '../../record/build';
-import { oldForm } from '../../s1/payload';
 import { changes } from '../support/changes';
 import { gerd } from '../support/programs';
 
@@ -241,12 +240,6 @@ describe('P4.2c the table of snapshots', () => {
     ['two numbers that differ past 64 bits', number('12345678901234567890.1'), number('12345678901234567890.2'), 'different'],
   ])('a number where a record has text: %s', (_what, a, b, verdict) => {
     expect(snapshots(content('EvidenceRecord', a), content('EvidenceRecord', b))).toBe(verdict);
-  });
-
-  it('a large number is the same in a JSON record and in the typed one (TEMPORARY (P5.8b))', () => {
-    const json = { ...(oldForm(buildRecord(number('1'))) as object), assertion: 1e21 };
-    const typed = record({ assertion: malformed({ number: '1000000000000000000000' }), observed: absent, recorded: absent, storedAt: absent });
-    expect(snapshots({ ...EMPTY, revisions: [json] }, { ...EMPTY, revisions: [buildRecord(typed)] })).toBe('same');
   });
 
   it('a statement in another list is other content', () => {

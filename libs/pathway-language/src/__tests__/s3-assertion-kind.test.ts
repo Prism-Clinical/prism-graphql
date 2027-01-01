@@ -13,7 +13,6 @@ import {
   experimentalCheckAssertionKind,
   compileText,
   experimentalIdentifyCandidates,
-  experimentalResolveRevisionHistory,
   type AssertionKindCheckResult,
   type JsonValue,
   type KeyAssertionKindScope,
@@ -21,8 +20,8 @@ import {
   type S1Result,
   type ValueSetExpansion,
 } from '../index';
-import { DEMO } from './conformance/queries';
 import { program } from './support/programs';
+import { resolveTyped } from './support/typed-records';
 
 const ENV = { recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: ['s1', 's2'] } as const;
 const PIN = 'demo-vs/item-x@1';
@@ -63,7 +62,7 @@ const retr = (id: string, localId: string, target: JsonValue, author: JsonValue 
   provenance: { acquisition: 'a0', sourceRecordRef: `s1:${id}` },
 });
 const s1Of = (revisions: JsonValue[], retractions: JsonValue[] = []): S1Result =>
-  experimentalResolveRevisionHistory({ envelope: ENV, authorityRule: DEMO_AUTHORITY_RULE, revisions, retractions });
+  resolveTyped({ envelope: ENV, authorityRule: DEMO_AUTHORITY_RULE, revisions, retractions });
 const checkS1 = (s1: S1Result, rule: readonly string[] = BOTH): AssertionKindCheckResult =>
   experimentalCheckAssertionKind({ s1, valueSet: PIN, expansion: VS, rule });
 const check = (revisions: JsonValue[], rule: readonly string[] = BOTH, retractions: JsonValue[] = []) => checkS1(s1Of(revisions, retractions), rule);
@@ -146,7 +145,7 @@ describe('assertionKind check: one current revision', () => {
     expect(check([rev('s1', 'r1', '1')], [CD, CD]).allowedKinds).toEqual([CD, CD]);
   });
 
-  // P5.4: on text. The JSON compiler also accepted a repeated kind; text refuses it where it is written, so only
+  // P5.4: on text. Text refuses a repeated kind where it is written, so only
   // the check itself (the test above) still meets a repeated set.
   it('the compiler accepts the same empty set, so the check and compiler agree; text refuses a repeated kind', () => {
     const admit = (kinds: string) => compileText(program((p) => (p.evidence.admit = `admit episode same, encounter same, kind ${kinds}`)), 'x.ppl');
@@ -161,7 +160,6 @@ describe('assertionKind check: one current revision', () => {
     const twice = admit(`'${CD}', '${CD}'`);
     expect(twice.outcome).toBe('CompileFailure');
     expect(twice.diagnostics.map((d) => [d.code, d.message])).toEqual([['SYNTAX_ERROR', `'${CD}' is listed twice in 'kind'.`]]);
-    expect(DEMO.query.contract).toMatchObject({ admissible: { assertionKind: { in: BOTH } } });
   });
 });
 

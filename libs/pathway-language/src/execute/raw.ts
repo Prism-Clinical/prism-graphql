@@ -24,7 +24,8 @@
  * marker through its dependent expressions, and publication stays blocked.
  */
 import { builtKind } from '../record/build';
-import { compiledKind, contractHoles, detach } from '../compile/compile';
+import { contractHoles } from '../compile/markers';
+import { compiledKind, detach } from '../compile/registry';
 import type { CompiledPackage } from '../compile/types';
 import { accountFor, type ItemAccounting } from '../account';
 import { checkSnapshot, selectionEvaluation, selectForPreviewCompleteQuery, selectForQuery, QuerySelectionConfigurationError, type EvaluationSnapshot, type QuerySelectionInput } from '../bound';
@@ -158,10 +159,9 @@ function captureList(v: unknown, name: string, fail: (m: string) => never): read
   const out: unknown[] = new Array(v.length);
   for (let i = 0; i < v.length; i += 1) {
     const d = Object.getOwnPropertyDescriptor(v, i);
-    if (!d) continue; // a hole stays a hole
-    if (!('value' in d)) fail(`${name}[${i}] is an accessor; runtime records must be data`);
     // A typed record is frozen by its builder and is known only by being that exact object, so it is kept, not copied.
-    out[i] = builtKind(d.value) === null ? capture(d.value, `${name}[${i}]`, fail) : d.value;
+    if (!d || !('value' in d) || builtKind(d.value) === null) return fail(`${name}[${i}] was not made by the builder in src/record/build.ts`);
+    out[i] = d.value;
   }
   return Object.freeze(out);
 }
@@ -191,7 +191,7 @@ export function executeFromRawRecords(pkg: CompiledPackage, input: RawExecutionI
   };
   const kind = compiledKind(pkg);
   if (kind === 'PreviewPackage') fail('preview packages are not executed here');
-  if (kind !== 'CompiledPackage') fail('expected a CompiledPackage produced by experimentalCompile in this process');
+  if (kind !== 'CompiledPackage') fail('expected a CompiledPackage produced by compileText in this process');
   if (input === null || typeof input !== 'object') fail('input must be an object');
   const extra = Object.keys(input).filter((k) => !RUNTIME_FIELDS.includes(k));
   // In particular a query, supplied results, evidence, decisions, stage results, IDs or authored settings.
@@ -357,7 +357,7 @@ export function executePreviewFromRawRecords(pkg: PreviewPackage, input: RawExec
   };
   const kind = compiledKind(pkg);
   if (kind === 'CompiledPackage') fail('a CompiledPackage is executed by experimentalExecuteFromRecords; this entry point takes a PreviewPackage');
-  if (kind !== 'PreviewPackage') fail('expected a PreviewPackage produced by experimentalCompilePreview in this process');
+  if (kind !== 'PreviewPackage') fail('expected a PreviewPackage produced by compileTextPreview in this process');
   if (input === null || typeof input !== 'object') fail('input must be an object');
   const extra = Object.keys(input).filter((k) => !RUNTIME_FIELDS.includes(k));
   // In particular a query, supplied results, markers, decisions, stage results, token maps or authored settings.

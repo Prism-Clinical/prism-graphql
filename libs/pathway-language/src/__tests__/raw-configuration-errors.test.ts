@@ -20,7 +20,7 @@ import {
   SelectionConfigurationError,
 } from '../index';
 // The engine's own functions, which are no longer part of the public API (card P5.8).
-import { executeFromRawRecords, executePreviewFromRawRecords } from '../execute/raw';
+import { executeRawTyped as executeFromRawRecords, previewRawTyped as executePreviewFromRawRecords } from './support/typed-records';
 import { EXIT, run } from '../try/try-ppl';
 import { executeTyped, previewTyped } from './support/typed-records';
 

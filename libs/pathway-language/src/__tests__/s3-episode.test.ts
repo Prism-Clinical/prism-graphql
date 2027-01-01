@@ -13,7 +13,6 @@ import {
   SAME_EPISODE_RULE,
   experimentalCheckEpisodeScope,
   experimentalIdentifyCandidates,
-  experimentalResolveRevisionHistory,
   type EpisodeBinding,
   type EpisodeCheckResult,
   type JsonValue,
@@ -22,7 +21,7 @@ import {
   type S1Result,
   type ValueSetExpansion,
 } from '../index';
-import { DEMO } from './conformance/queries';
+import { resolveTyped } from './support/typed-records';
 
 const ENV = { recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: ['s1', 's2'] } as const;
 const PIN = 'demo-vs/item-x@1';
@@ -60,7 +59,7 @@ const retr = (id: string, localId: string, target: JsonValue, author: JsonValue 
   provenance: { acquisition: 'a0', sourceRecordRef: `s1:${id}` },
 });
 const s1Of = (revisions: JsonValue[], retractions: JsonValue[] = []): S1Result =>
-  experimentalResolveRevisionHistory({ envelope: ENV, authorityRule: DEMO_AUTHORITY_RULE, revisions, retractions });
+  resolveTyped({ envelope: ENV, authorityRule: DEMO_AUTHORITY_RULE, revisions, retractions });
 const checkS1 = (s1: S1Result, ctx: EpisodeBinding = E1): EpisodeCheckResult =>
   experimentalCheckEpisodeScope({ s1, valueSet: PIN, expansion: VS, rule: 'same', contextEpisode: ctx });
 const check = (revisions: JsonValue[], retractions: JsonValue[] = [], ctx: EpisodeBinding = E1) => checkS1(s1Of(revisions, retractions), ctx);
@@ -315,12 +314,8 @@ describe('same-episode check: rule and configuration input', () => {
   const run = (over: Record<string, unknown>) => () =>
     experimentalCheckEpisodeScope({ s1, valueSet: PIN, expansion: VS, rule: 'same', contextEpisode: E1, ...over } as never);
 
-  it('consumes the authored rule exactly as the pinned query states it', () => {
-    if ('hole' in DEMO.query.contract) throw new Error('q.demo has a contract');
-    const { admissible } = DEMO.query.contract;
-    expect(admissible.episode).toEqual(SAME_EPISODE_RULE);
-    // The authored JSON form is the compiler's to read. S3 reads the compiled setting (card P3.11).
-    expect(run({ rule: admissible.episode })).toThrow();
+  it('takes the compiled setting, and not the shape the contract digest has for it (card P3.11)', () => {
+    expect(run({ rule: SAME_EPISODE_RULE })).toThrow();
     expect(run({ rule: 'same' })).not.toThrow();
   });
 

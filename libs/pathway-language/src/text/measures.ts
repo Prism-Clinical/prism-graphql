@@ -21,7 +21,7 @@ import type {
   ReadingDeclarationContext,
 } from './grammar/generated/PplParser';
 import type { Span } from './span';
-import { asNames, asTexts, reportRepeats, spanBetween } from './text';
+import { asNames, asTexts, reportRepeats, shownName, spanBetween } from './text';
 import type { FoundClause, TreeTools } from './text';
 import type { EventNode, KnownNode, OnlyOneNode, ReadingAtNode, ReadingNode } from './tree';
 
@@ -34,19 +34,19 @@ const criterionMessage = (word: string, owner: string): string =>
 /** Builds one `reading` statement, or its short form `reading "N": "Reading" at "Event"`. */
 export function buildReading(ctx: ReadingDeclarationContext, tools: TreeTools): ReadingNode | ReadingAtNode {
   const { file, report } = tools;
-  const { spanOf, name } = helpers(tools);
-  const names = ctx.identifier();
-  const nameNode = name(names[0]!);
+  const { spanOf, name, ref } = helpers(tools);
+  const nameNode = name(ctx.identifier());
+  const [readingRef, eventRef] = ctx.reference();
 
-  if (names.length > 1) {
+  if (readingRef !== undefined) {
     // Time addendum, R-AT-1: every clause comes from the reading it names.
-    const reading = name(names[1]!);
+    const reading = ref(readingRef);
     const first = [...ctx.readingClause(), ...ctx.annotation()].map((clause) => ({ span: spanOf(clause), word: clause.start!.text! })).sort(byPosition)[0];
     if (first !== undefined) {
-      const message = `The short form 'reading "N": "Reading" at "Event"' takes no clause. Its clauses are those of "${reading.value}". Take '${first.word}' and what follows it out.`;
+      const message = `The short form 'reading "N": "Reading" at "Event"' takes no clause. Its clauses are those of ${shownName(reading)}. Take '${first.word}' and what follows it out.`;
       report('SYNTAX_ERROR', first.span, message);
     }
-    return { kind: 'reading at', span: spanBetween(file, ctx.start!, names[2]!.stop!), name: nameNode, reading, event: name(names[2]!) };
+    return { kind: 'reading at', span: spanBetween(file, ctx.start!, eventRef!.stop!), name: nameNode, reading, event: ref(eventRef!) };
   }
 
   const clauses = ctx.readingClause();
@@ -60,11 +60,11 @@ export function buildReading(ctx: ReadingDeclarationContext, tools: TreeTools): 
   let advances: ReadingNode['advances'] = null;
   let reaches: ReadingNode['reaches'] = null;
   /** The name after `while`, which is required (R-ADV-0). */
-  const during = (clause: ReadingAdvancesContext | ReadingReachesContext, id: ReturnType<ReadingAdvancesContext['identifier']>, form: string, example: string) => {
+  const during = (clause: ReadingAdvancesContext | ReadingReachesContext, id: ReturnType<ReadingAdvancesContext['reference']>, form: string, example: string) => {
     if (id === null) {
       report('SYNTAX_ERROR', spanOf(clause), `'${form}' needs 'while' and the name of a define, such as: ${example} while "Still counting". Without it the reading would go on growing after what it counts has ended.`);
     }
-    return id === null ? null : name(id);
+    return id === null ? null : ref(id);
   };
   for (const clause of clauses) {
     const span = spanOf(clause);
@@ -92,12 +92,11 @@ export function buildReading(ctx: ReadingDeclarationContext, tools: TreeTools): 
       value ??= name(clause.identifier());
     } else if (clause instanceof ReadingAdvancesContext) {
       found.push({ clause: 'advances daily', span });
-      const node = { span, while: during(clause, clause.identifier(), 'advances daily', 'advances daily') };
+      const node = { span, while: during(clause, clause.reference(), 'advances daily', 'advances daily') };
       advances ??= node;
     } else if (clause instanceof ReadingReachesContext) {
       found.push({ clause: 'reaches', span });
-      const [on, whileName] = clause.identifier();
-      const node = { span, quantity: buildQuantity(clause.quantity(), file, report), on: name(on!), while: during(clause, whileName ?? null, 'reaches', 'reaches 10 weeks on plannedEnd') };
+      const node = { span, quantity: buildQuantity(clause.quantity(), file, report), on: name(clause.identifier()), while: during(clause, clause.reference(), 'reaches', 'reaches 10 weeks on plannedEnd') };
       reaches ??= node;
     } else if (clause instanceof ReadingCriterionContext) {
       report('SYNTAX_ERROR', span, criterionMessage(clause.start!.text!, 'A reading'));
@@ -113,7 +112,7 @@ export function buildReading(ctx: ReadingDeclarationContext, tools: TreeTools): 
   }
 
   const annotations = tools.annotations(ctx.annotation());
-  tools.check('reading', spanBetween(file, ctx.start!, names[0]!.stop!), [...found, ...annotations.clauses].sort(byPosition));
+  tools.check('reading', spanBetween(file, ctx.start!, ctx.identifier().stop!), [...found, ...annotations.clauses].sort(byPosition));
   return { kind: 'reading', span: spanOf(ctx), name: nameNode, ...selection, unit, value, advances, reaches, rationale: annotations.rationale, cites: annotations.cites };
 }
 
@@ -150,8 +149,8 @@ export function buildEvent(ctx: EventDeclarationContext, tools: TreeTools): Even
 /** Builds `known "Name": "Fact" false when <causes>` (language improvements design, section 5). */
 export function buildKnown(ctx: KnownDeclarationContext, annotationList: readonly AnnotationContext[], tools: TreeTools): KnownNode {
   const { file, report } = tools;
-  const { name, word } = helpers(tools);
-  const [nameId, fact] = ctx.identifier();
+  const { name, ref, word } = helpers(tools);
+  const nameId = ctx.identifier();
   const falseWhen = ctx.settledCause().map((cause) => word(cause.start!));
   for (const cause of falseWhen) {
     // R-KNOWN-3: this clause can never be a way round a disagreement or an unreadable record.
@@ -163,19 +162,18 @@ export function buildKnown(ctx: KnownDeclarationContext, annotationList: readonl
   }
   reportRepeats(asTexts(falseWhen), 'false when', report);
   const { clauses, rationale, cites } = tools.annotations(annotationList);
-  tools.check('known', spanBetween(file, ctx.start!, nameId!.stop!), clauses);
+  tools.check('known', spanBetween(file, ctx.start!, nameId.stop!), clauses);
   const last = annotationList.at(-1)?.stop ?? ctx.stop!;
-  return { kind: 'known', span: spanBetween(file, ctx.start!, last), name: name(nameId!), fact: name(fact!), falseWhen, rationale, cites };
+  return { kind: 'known', span: spanBetween(file, ctx.start!, last), name: name(nameId), fact: ref(ctx.reference()), falseWhen, rationale, cites };
 }
 
 /** Builds `only one "Name": "A", "B"` (language improvements design, 8.1). */
 export function buildOnlyOne(ctx: OnlyOneDeclarationContext, annotationList: readonly AnnotationContext[], tools: TreeTools): OnlyOneNode {
   const { file, report } = tools;
-  const { name } = helpers(tools);
-  const [nameId, ...members] = ctx.identifier();
-  const head = spanBetween(file, ctx.start!, nameId!.stop!);
-  const nameNode = name(nameId!);
-  const names = members.map(name);
+  const { name, ref } = helpers(tools);
+  const head = spanBetween(file, ctx.start!, ctx.identifier().stop!);
+  const nameNode = name(ctx.identifier());
+  const names = ctx.reference().map(ref);
   if (names.length < 2) {
     report('SYNTAX_ERROR', head, `'only one' needs two names or more, and "${nameNode.value}" has one. With one name there is nothing it could disagree with.`);
   }

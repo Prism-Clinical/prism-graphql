@@ -34,6 +34,11 @@ export const NOT_AVAILABLE_FORMS = {
   covers: "A 'covers' statement",
   sequence: "A 'sequence'",
   'one of': "A choice of 'one of'",
+  // A plan in several files (P6.26). P6.27 gives the first two their effect, and P6.28 the other two.
+  parts: "'parts'",
+  part: 'A part of a plan in several files',
+  include: "'include'",
+  'shared name': 'A name from a shared file',
   // Until P2.7a.
 } as const;
 

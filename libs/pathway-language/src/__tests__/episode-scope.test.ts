@@ -28,8 +28,6 @@ import {
   experimentalConvertAcceptedAssessment,
   experimentalNeedIdentity,
   experimentalNextAssessmentInput,
-  experimentalResolveRevisionHistory,
-  experimentalSelectForQuery,
   experimentalValidateAssessmentResponse,
   NeedIdentityConfigurationError,
   SAME_ENCOUNTER_RULE,
@@ -37,7 +35,7 @@ import {
   type JsonValue,
 } from '../index';
 import { oldForm } from '../s1/payload';
-import { needTyped, withTypedContent, withTypedParent } from './support/typed-records';
+import { needTyped, withTypedContent, withTypedParent, resolveTyped, selectForQueryTyped } from './support/typed-records';
 
 type J = { [k: string]: any };
 /** P5.7b: the Need of one query through the typed entry point, on the test's JSON records. */
@@ -225,7 +223,7 @@ describe('R8a identity and Need (D-R7-2(b), D-R7-3(ii))', () => {
 
 describe('R8a S3: the episode-only encounter rule is not consulted', () => {
   const s1 = (records: J[]) =>
-    experimentalResolveRevisionHistory({ envelope: { recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: ['s1', 's2'] }, authorityRule: 'demo-policy/same-source-amend@1', revisions: records as JsonValue[], retractions: [] } as never);
+    resolveTyped({ envelope: { recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: ['s1', 's2'] }, authorityRule: 'demo-policy/same-source-amend@1', revisions: records as JsonValue[], retractions: [] } as never);
   const check = (rule: unknown, records: J[], ctx: J) =>
     experimentalCheckEncounterScope({ s1: s1(records), valueSet: 'demo-vs/item-x@1', expansion: { id: 'demo-vs/item-x@1', expansion: [{ system: 'demo-cs', code: 'item-x' }], coveredSystems: ['demo-cs'] }, rule: rule as never, contextEncounter: ctx as never });
   const outcome = (r: ReturnType<typeof check>) => (r.keys[0]!.possibilities[0] as J).encounter;
@@ -252,7 +250,7 @@ describe('R8a S3: the episode-only encounter rule is not consulted', () => {
     for (const bad of [{ anyInEpisode: true }, { eq: [{ field: ['c', 'encounter'] }, { ref: 'ctx.encounter' }] }, 'other', { anyInEpisode: false }, { anyInEpisode: true, x: 1 }, null]) expect(errorOf(() => check(bad, [rec()], { known: 'N1' }))).toBeInstanceOf(EncounterCheckConfigurationError);
   });
   it('the combined S3 result is Admissible under episode-only for an earlier encounter (case 150 at S3)', () => {
-    const s4 = experimentalSelectForQuery({ package: DEO, query: 'q.demo', subject: 'P1', revisions: [rec({ encounter: 'N0' })] as JsonValue[], retractions: [], contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' }, snapshot: { id: 'snap-1', coverage: COVERAGE as never, failures: [], rejectedItems: [] } } as never) as J;
+    const s4 = selectForQueryTyped({ package: DEO, query: 'q.demo', subject: 'P1', revisions: [rec({ encounter: 'N0' })] as JsonValue[], retractions: [], contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' }, snapshot: { id: 'snap-1', coverage: COVERAGE as never, failures: [], rejectedItems: [] } } as never) as J;
     const p = s4.keys[0].possibilities[0];
     expect([p.rules.encounter, p.admissibility]).toEqual([{ outcome: 'NotConsulted' }, { outcome: 'Admissible' }]);
   });
@@ -330,7 +328,7 @@ describe('R8a case 159: gerd-eo digest and 159b as an ordinary evaluation', () =
     const e = r.queryEvidence.evidence as J;
     expect([e.status, e.value, e.supportingEvidenceIds.map((n: J) => n.revision.source)]).toEqual(['Known', true, ['s-assess']]);
     expect(r.need).toEqual({ kind: 'none' });
-    const s4 = experimentalSelectForQuery({ package: gerdEo, query: Q, subject: 'P1', ...loop.child, contextEncounter: { known: 'N2' }, contextEpisode: { known: 'E1' } } as never) as J;
+    const s4 = selectForQueryTyped({ package: gerdEo, query: Q, subject: 'P1', ...loop.child, contextEncounter: { known: 'N2' }, contextEpisode: { known: 'E1' } } as never) as J;
     const p = s4.keys.find((k: J) => k.key.source === 's-assess').possibilities[0];
     expect([p.rules.encounter, p.admissibility]).toEqual([{ outcome: 'NotConsulted' }, { outcome: 'Admissible' }]);
   });
@@ -436,7 +434,7 @@ describe('R8a case 159: gerd-eo digest and 159b as an ordinary evaluation', () =
       expect(identity(compiled(program(admit(SAME))), { unknown: ['Missing'] })).toEqual({ unresolvedBindings: ['encounter'] });
       for (const bad of ['other', 'none', 'true']) expect(compileText(program(admit(bad)), FILE).outcome).not.toBe('Compiled');
       // S3 under the authored form
-      const s4 = experimentalSelectForQuery({ package: DEO, query: 'q.demo', subject: 'P1', revisions: [rec({ encounter: 'N0' })] as JsonValue[], retractions: [], contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' }, snapshot: { id: 'snap-1', coverage: COVERAGE as never, failures: [], rejectedItems: [] } } as never) as J;
+      const s4 = selectForQueryTyped({ package: DEO, query: 'q.demo', subject: 'P1', revisions: [rec({ encounter: 'N0' })] as JsonValue[], retractions: [], contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' }, snapshot: { id: 'snap-1', coverage: COVERAGE as never, failures: [], rejectedItems: [] } } as never) as J;
       expect(s4.keys[0].possibilities[0].rules.encounter).toEqual({ outcome: 'NotConsulted' });
       // and the exported rule itself
       expect(Object.keys(live)).toEqual(['anyInEpisode']);

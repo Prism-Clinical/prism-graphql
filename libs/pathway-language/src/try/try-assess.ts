@@ -25,14 +25,13 @@
  * the synthetic actor. There is no registry or requests file: both are read from the cases. The response is one
  * case too: it states the next snapshot's ID, the chart's statements for it and the one answer.
  */
-import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
+import { closeSync, existsSync, mkdirSync, openSync, readdirSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import {
   AssessmentConversionConfigurationError,
   AssessmentReevaluationConfigurationError,
   AssessmentSnapshotConfigurationError,
   AssessmentValidationConfigurationError,
-  experimentalCompile,
   experimentalConvertAcceptedAssessment,
   experimentalExecuteFromRecords,
   experimentalNextAssessmentInput,
@@ -57,6 +56,8 @@ import { patientInput, programMismatch } from '../case/run';
 import type { CaseNode } from '../case/tree';
 import { writeCase } from '../case/write';
 import { quote } from '../quote';
+import { buildCoverage, present } from '../record/build';
+import type { AnyRecord } from '../record/types';
 import { engineInput } from '../execute/from-records';
 import { RecordBridgeError } from '../s1/payload';
 import type { JsonValue } from '../s1/types';
@@ -91,20 +92,6 @@ interface Out {
   readonly code: number;
   readonly stdout: string;
   readonly stderr: string;
-}
-
-function readJson(path: string, what: string): unknown {
-  let text: string;
-  try {
-    text = readFileSync(path, 'utf8');
-  } catch (e) {
-    throw new AssessInputError(`cannot read ${what} file ${path} (${(e as NodeJS.ErrnoException).code ?? 'error'})`);
-  }
-  try {
-    return JSON.parse(text);
-  } catch (e) {
-    throw new AssessInputError(`${what} file ${path} is not valid JSON: ${(e as Error).message.split(',')[0]}`);
-  }
 }
 
 const isCase = (path: string) => path.endsWith('.pplcase');
@@ -161,19 +148,12 @@ const json = (v: unknown) => JSON.stringify(v, null, 2) + '\n';
 const HOLES_ONLY = 'Only authoring holes remain. A program with holes never issues or answers requests; use plain try:ppl --preview to inspect its markers.';
 
 function compileOnce(path: string, cwd: string): { pkg: CompiledPackage } | { refused: Out } {
-  if (path.endsWith('.ppl')) {
-    const text = readText(resolve(cwd, path), 'program');
-    const compiled = compileText(text, path);
-    if (compiled.outcome === 'Compiled') return { pkg: compiled.package };
-    const lines = [BANNER, `Program: ${path}`, `Compile: REFUSED, ${compiled.diagnostics.length} diagnostic(s); nothing was evaluated or written`, ...diagnosticLines(compiled.diagnostics, new Map([[path, text]]))];
-    if (compileTextPreview(text, path).outcome === 'PreviewPackage') lines.push(HOLES_ONLY);
-    return { refused: { code: ASSESS_EXIT.compileRefused, stdout: lines.join('\n') + '\n', stderr: '' } };
-  }
-  const c = experimentalCompile(readJson(resolve(cwd, path), 'program'));
-  if (c.outcome === 'Compiled') return { pkg: c.package };
-  const lines = [BANNER, `Program: ${path}`, `Compile: REFUSED, ${c.diagnostics.length} diagnostic(s); nothing was evaluated or written`];
-  for (const d of c.diagnostics) lines.push(`  ${d.code}  at ${d.location || '/'}${d.hole ? `  hole ${d.hole}` : ''}\n    ${d.message}`);
-  if (c.wellFormed) lines.push(HOLES_ONLY);
+  if (!path.endsWith('.ppl')) throw new AssessInputError(`--program ${path} is not a .ppl file: a program is written in PPL text`);
+  const text = readText(resolve(cwd, path), 'program');
+  const compiled = compileText(text, path);
+  if (compiled.outcome === 'Compiled') return { pkg: compiled.package };
+  const lines = [BANNER, `Program: ${path}`, `Compile: REFUSED, ${compiled.diagnostics.length} diagnostic(s); nothing was evaluated or written`, ...diagnosticLines(compiled.diagnostics, new Map([[path, text]]))];
+  if (compileTextPreview(text, path).outcome === 'PreviewPackage') lines.push(HOLES_ONLY);
   return { refused: { code: ASSESS_EXIT.compileRefused, stdout: lines.join('\n') + '\n', stderr: '' } };
 }
 
@@ -289,7 +269,7 @@ function request(argv: readonly string[], cwd: string): Out {
   // (checked above), so a Complete statement for the selected query's cell is true; it must be supplied.
   const harnessCells = checkStatements(statements, snapshotId as string, fail);
   const recordType = (pkg.declarations.find((d) => d.id === queryId) as { contract?: { recordType?: unknown } } | undefined)?.contract?.recordType;
-  if (typeof recordType === 'string' && !harnessCells.has(JSON.stringify([recordType, input.subject]))) {
+  if (typeof recordType === 'string' && !harnessCells.has(quote([recordType ?? null, input.subject ?? null]))) {
     fail(`the root snapshot ${quote(snapshotId)} needs ${HARNESS_ATTESTOR} Complete coverage of s-assess for (${quote(recordType)}, ${quote(input.subject)}): B2b §4, every snapshot including the root`);
   }
   const contentDigest = digestOfInput(input, fail);
@@ -381,7 +361,7 @@ function respond(argv: readonly string[], cwd: string): Out {
   if (response.records.length + response.retractions.length + response.requests.length + response.registry.length > 0 || response.actor !== null) {
     throw new AssessInputError(`${shown}: a response case states the next snapshot, the chart's coverage, failure and rejected statements and the answer. Records, retractions, requests, the registry and the actor come from the trial state`);
   }
-  if (JSON.stringify(response.context) !== JSON.stringify(headCase.context)) throw new AssessInputError(`${shown}: a response case states the subject, episode, encounter, zone and run date of the trial exactly as the current snapshot ${quote(headId)} does`);
+  if (quote(response.context) !== quote(headCase.context)) throw new AssessInputError(`${shown}: a response case states the subject, episode, encounter, zone and run date of the trial exactly as the current snapshot ${quote(headId)} does`);
   if (headCase.actor === null) fail(`the case of snapshot ${quote(headId)} states no actor`);
   const submission = response.answers[0]!.built;
   const actor = headCase.actor!.built;
@@ -425,12 +405,16 @@ function respond(argv: readonly string[], cwd: string): Out {
   // child's s-assess records; B6 relies on them only after its answer-channel check (B2b-P4).
   const query = result.needKey.query.id;
   // The answer record in its old form: the members of the record line that the child case states, and the cell it is in.
-  const record = oldForm(experimentalConvertAcceptedAssessment({ package: pkg, query, accepted: result }));
-  const cells = new Map<string, { recordType: unknown; subject: unknown }>();
-  for (const r of [...(oldForm(input.revisions) as unknown[]), record]) {
-    if (isObject(r) && isObject(r.key) && r.key.source === RESPONSE_SOURCE) cells.set(JSON.stringify([r.recordType, r.subject]), { recordType: r.recordType, subject: r.subject });
+  const answer = experimentalConvertAcceptedAssessment({ package: pkg, query, accepted: result });
+  const record = oldForm(answer);
+  // By the typed records themselves (card P5.8b): the statement states each cell's fields as the record states them.
+  const cells = new Map<string, Pick<AnyRecord, 'recordType' | 'subject'>>();
+  for (const r of [...(input.revisions as readonly AnyRecord[]), answer as unknown as AnyRecord]) {
+    if (r.key.source === RESPONSE_SOURCE) cells.set(JSON.stringify(oldForm([r.recordType, r.subject])), { recordType: r.recordType, subject: r.subject });
   }
-  const harness = [...cells.values()].map((c, i) => ({ id: `cov-assess-${nextId}${i === 0 ? '' : `-${i}`}`, appliesTo: { snapshot: nextId }, recordType: c.recordType, subject: c.subject, sources: [RESPONSE_SOURCE], status: 'Complete', attestedBy: HARNESS_ATTESTOR }));
+  const harness = [...cells.values()].map((c, i) =>
+    buildCoverage({ id: `cov-assess-${nextId}${i === 0 ? '' : `-${i}`}`, appliesTo: present(nextId), recordType: c.recordType, subject: c.subject, sources: present([RESPONSE_SOURCE]), status: present('Complete'), attestedBy: present(HARNESS_ATTESTOR), unrecognized: [] }),
+  );
   const next = { id: nextId, coverage: [...(chart.coverage as unknown[]), ...harness], failures: chart.failures, rejectedItems: chart.rejectedItems };
   const transition = experimentalNextAssessmentInput({ package: pkg, parent: { revisions: input.revisions, retractions: input.retractions, snapshot: input.snapshot }, requests, registry, accepted: [result], next } as never);
   const reevaluation = experimentalReevaluateAssessmentTransition({ package: pkg, query, transition, subject: input.subject, contextEpisode: input.contextEpisode, contextEncounter: input.contextEncounter });
@@ -451,11 +435,11 @@ function respond(argv: readonly string[], cwd: string): Out {
   // The head's case with the new snapshot's statements, the answer record and the new registry entry.
   const { key, ...rest } = record as { key: object };
   const base: CaseNode = { ...headCase, name: { ...headCase.name, value: nextId }, snapshot: { ...headCase.snapshot!, value: nextId }, coverage: response.coverage, failures: response.failures, rejected: response.rejected, requests: [], registry: [], expects: [] };
-  const lines = [dataLine('record', { ...key, ...rest }), ...harness.map((h) => dataLine('coverage', { ...h, appliesTo: nextId })), dataLine('registry', transition.entry)];
+  const lines = [dataLine('record', { ...key, ...rest }), ...harness.map((h) => dataLine('coverage', { ...(oldForm(h) as object), appliesTo: nextId })), dataLine('registry', transition.entry)];
   const childText = caseText(base, lines, childPath);
   // The one check of the writer: the case just written states exactly the registered content.
   const again = digestOfInput(caseInput(oneCase(childText, childPath, 'state'), pkg, childPath), fail);
-  if (JSON.stringify(again) !== JSON.stringify(transition.entry.contentDigest)) throw new Error(`defect: the case written for ${nextId} does not state the content registered for it`);
+  if (quote(again) !== quote(transition.entry.contentDigest)) throw new Error(`defect: the case written for ${nextId} does not state the content registered for it`);
   try {
     create(childPath, childText);
   } catch (e) {

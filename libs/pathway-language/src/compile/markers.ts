@@ -1,7 +1,7 @@
 /**
  * EXPERIMENTAL, NONCLINICAL. What a preview package says about its undecided items (contract §7; R1 §4):
- * the marked outputs and the attributes that stay inspectable. Shared by the JSON compiler and the text
- * compiler. Declarations must be in dependency order, as both compilers produce them.
+ * the marked outputs and the attributes that stay inspectable. Declarations must be
+ * in dependency order, as the compiler produces them.
  */
 import { compareCodePoints } from '../s1/resolve';
 import type { JsonValue } from '../s1/types';

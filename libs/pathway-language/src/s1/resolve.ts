@@ -5,8 +5,9 @@
  * identity; input order, revision-ID order and timestamps never choose a revision. Output
  * lists are sorted only for stable representation (contract §5.3).
  */
+import { quote } from '../quote';
 import { builtKind } from '../record/build';
-import type { AnyRecord, EvidenceRecord, Field, Retraction } from '../record/types';
+import type { EvidenceRecord, Field, Retraction } from '../record/types';
 import { compareMoments, keepOrder } from '../time';
 import { isObject, oldRecord, oldRetraction, payloadIdentity, payloadText, shown, UnrepresentableError, type Held, type Payload, type PayloadIdentity } from './payload';
 import {
@@ -45,9 +46,9 @@ const CAUSE_ORDER: readonly S1Cause[] = ['Missing', 'Conflicting', 'Invalid'];
 
 // ---------- identity helpers (tuples stay tuples; ids below are internal map keys only)
 
-const keyId = (k: RecordKey): string => JSON.stringify([k.source, k.localId]);
-const refId = (r: RevisionRef): string => JSON.stringify([r.source, r.localId, r.revision]);
-const retractionId = (r: RetractionRef): string => JSON.stringify([r.source, r.id]);
+const keyId = (k: RecordKey): string => quote([k.source, k.localId]);
+const refId = (r: RevisionRef): string => quote([r.source, r.localId, r.revision]);
+const retractionId = (r: RetractionRef): string => quote([r.source, r.id]);
 const sameKey = (a: RecordKey, b: RecordKey): boolean => a.source === b.source && a.localId === b.localId;
 
 /** Compare by Unicode code point (contract §5.3), not UTF-16 code unit. */
@@ -200,10 +201,11 @@ export function resolveRevisionHistory(input: S1Input): S1Result {
   // ---------- Step 1: occurrences → revisions → variants, per key
   const keys = new Map<string, { key: RecordKey; groups: Map<string, RevisionGroup> }>();
   input.revisions.forEach((given, inputIndex) => {
-    // A typed record (card P3.10). Anything else is a JSON record of an entry point that is not typed yet.
-    const typed = builtKind(given) === 'EvidenceRecord' ? (given as AnyRecord) : null;
-    const read = typed ? oldRecord(typed) : null;
-    const occ = read ? read.old : (given as Held);
+    // A typed record (card P3.10), and nothing else (card P5.8b).
+    if (builtKind(given) !== 'EvidenceRecord') throw new Error(`revisions[${inputIndex}] is not a record made by the builder in src/record/build.ts`);
+    const typed = given;
+    const read = oldRecord(typed);
+    const occ: Held = read.old;
     const key = isObject(occ) ? occ['key'] : undefined;
     const revision = isObject(occ) ? occ['revision'] : undefined;
     if (!isObject(occ) || !isObject(key) || !str(key['source']) || !str(key['localId']) || !str(revision)) {
@@ -262,8 +264,9 @@ export function resolveRevisionHistory(input: S1Input): S1Result {
   // ---------- Retractions: parse and group by (key.source, id) (step 6 grouping)
   const retractionGroups = new Map<string, RetractionGroup>();
   input.retractions.forEach((given, inputIndex) => {
-    const typed = builtKind(given) === 'Retraction' ? (given as Retraction) : null;
-    const occ = typed ? oldRetraction(typed) : (given as Held);
+    if (builtKind(given) !== 'Retraction') throw new Error(`retractions[${inputIndex}] is not a retraction made by the builder in src/record/build.ts`);
+    const typed = given;
+    const occ: Held = oldRetraction(typed);
     const key = isObject(occ) ? occ['key'] : undefined;
     const id = isObject(occ) ? occ['id'] : undefined;
     if (!isObject(occ) || !isObject(key) || !str(key['source']) || !str(key['localId']) || !str(id)) {
@@ -427,7 +430,7 @@ export function resolveRevisionHistory(input: S1Input): S1Result {
       }
       if (targetGroup && targetGroup.variants.size > 1) {
         const tvs = [...targetGroup.variants.values()];
-        const disagree = new Set(tvs.map((x) => JSON.stringify([x.payload['recordType'], x.payload['subject']]))).size > 1;
+        const disagree = new Set(tvs.map((x) => quote([x.payload['recordType'] ?? null, x.payload['subject'] ?? null]))).size > 1;
         if (disagree) {
           undeterminable('Conflicting', 'CorrectionBoundaryUndeterminable', t);
           continue;

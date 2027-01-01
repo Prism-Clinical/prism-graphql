@@ -58,10 +58,17 @@ export const CQL_LEDGER = {
   },
   commentTags: { feature: 'Tags in comments', decision: 'no meaning', reason: 'A comment must never change behavior.', code: null },
   leftOut: {
-    feature: "'if', 'case', 'xor', 'implies', functions, 'include', 'parameter', 'context', 'using', 'concept' and 'code' definitions",
+    feature: "'if', 'case', 'xor', 'implies', functions, 'parameter', 'context', 'using', 'concept' and 'code' definitions",
     decision: 'leave out',
     reason: 'There is no current need for it.',
     code: 'CQL_NOT_SUPPORTED',
+  },
+  // ---- Shared files design, card P6.26 ----
+  include: {
+    feature: "'include … version … called …'",
+    decision: 'adopt in part',
+    reason: 'A plan names a shared file with it. PPL requires the version, which CQL lets an author leave out.',
+    code: null,
   },
   // ---- Named timeframes design, card P6.7n ----
   periodWords: {
@@ -151,7 +158,7 @@ const UNKNOWN_FUNCTIONS = new Set(['Coalesce', 'IfNull', 'IsNull', 'IsTrue', 'Is
 const QUERY_WORDS = new Set(['where', 'return', 'sort', 'let', 'with', 'without', 'such that', 'aggregate']);
 const LEFT_OUT_WORDS = new Set(['if', 'case', 'xor', 'implies']);
 /** CQL statements PPL leaves out. `concept` is one too, but only before a name and a colon (R-LANG-1). */
-const CQL_STATEMENT_WORDS: ReadonlySet<string> = new Set(['include', 'using', 'parameter', 'context', 'code', 'concept']);
+const CQL_STATEMENT_WORDS: ReadonlySet<string> = new Set(['using', 'parameter', 'context', 'code', 'concept']);
 /**
  * Whether a CQL statement that PPL leaves out begins at `token`: one of its words before a name, and for `code`
  * and `concept` before a name and a colon. Anywhere else the word is only a word of the language, such as a
@@ -243,9 +250,11 @@ export function refusedAt(
   // does not say that a condition could go on here, so the tokens before are looked at, and only in a statement
   // that holds conditions. A name after a comma is left out: PPL's own lists of names are written that way.
   const fact = previous?.text === '.' ? -1 : tokens[index - 2]?.text === '.' ? index - 3 : index - 1;
+  // The short name of a shared file may stand before the name, as in `Obstetrics."B".value after "C"`.
+  const starts = tokens[fact - 1]?.text === '.' ? fact - 2 : fact;
   const afterFact =
     HOLDS_CONDITIONS.has(place.opens) &&
-    (previous?.text === ')' || (isName(tokens[fact]) && BEFORE_FACT.has(tokens[fact - 1]?.text ?? '')));
+    (previous?.text === ')' || (isName(tokens[starts]) && BEFORE_FACT.has(tokens[starts - 1]?.text ?? '')));
   if (afterFact) {
     if (text === 'after' || text === 'before') return here('otherQuantity', `The timing operator '${text}'`);
     if (text === 'within') return here('otherQuantity', "The timing operator 'within … of'");

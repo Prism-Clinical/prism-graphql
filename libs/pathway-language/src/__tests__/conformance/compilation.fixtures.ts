@@ -1,5 +1,5 @@
 /**
- * EXPERIMENTAL, NONCLINICAL. The fixtures of a query that must not compile. They have no records, and no test runs them.
+ * EXPERIMENTAL, NONCLINICAL. The fixtures of a query that must not compile. They have no records; `fixtures.test.ts` compiles them.
  * See README.md in this folder. A record shows only what differs from the one `model.ts` describes.
  */
 import { type CompilationFixture } from './model';
@@ -13,7 +13,7 @@ export const COMPILATION_FIXTURES: readonly CompilationFixture[] = [
     kind: 'compilation',
     query: CROSS_ENUM,
     input: null,
-    expected: { outcome: 'CompileFailure', diagnostics: [{ location: '/query/contract/establishes', code: null }], preview: null, needs: null },
+    expected: { outcome: 'CompileFailure', diagnostics: ['UNDEFINED_REFERENCE'], preview: null, needs: null },
   },
   {
     id: 'EA-051b',
@@ -22,6 +22,6 @@ export const COMPILATION_FIXTURES: readonly CompilationFixture[] = [
     kind: 'compilation',
     query: NOT_A_BOOLEAN,
     input: null,
-    expected: { outcome: 'CompileFailure', diagnostics: [{ location: '/predicate/expr', code: null }], preview: null, needs: null },
+    expected: { outcome: 'CompileFailure', diagnostics: ['TYPE_MISMATCH'], preview: null, needs: null },
   },
 ];

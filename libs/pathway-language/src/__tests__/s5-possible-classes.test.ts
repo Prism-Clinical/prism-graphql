@@ -12,9 +12,7 @@ import {
   experimentalCheckAdmissibility,
   experimentalClassifyRecord,
   experimentalPossibleClasses,
-  experimentalResolveRevisionHistory,
   experimentalSelect,
-  experimentalSelectForQuery,
   type CompiledPackage,
   type JsonValue,
   type KeySelection,
@@ -22,6 +20,7 @@ import {
   type SelectionResult,
 } from '../index';
 import { pkg, query, source } from './support/s6-records';
+import { resolveTyped, selectForQueryTyped } from './support/typed-records';
 
 const RT = 'demo-model/DemoAssessment@0.1';
 const PIN = 'demo-vs/item-x@1';
@@ -62,7 +61,7 @@ const unauthorized = (localId: string, over: Over = {}) => rev(localId, '2', { s
 const retraction = (id: string, localId: string, author: JsonValue) => ({ id, key: { source: 's1', localId }, target: sup(localId, '1'), author, provenance: { acquisition: 'a0', sourceRecordRef: `s1:${id}` } });
 
 const sel = (revisions: JsonValue[], retractions: JsonValue[] = [], pkg = PKG): SelectionResult =>
-  experimentalSelectForQuery({ package: pkg, query: 'q', subject: 'P1', revisions, retractions, contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' } });
+  selectForQueryTyped({ package: pkg, query: 'q', subject: 'P1', revisions, retractions, contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' } });
 const keyOf = (s4: SelectionResult, k: string): KeySelection => {
   const found = s4.keys.find((x) => `${x.key.source}/${x.key.localId}` === k);
   if (!found) throw new Error(`key ${k} missing`);
@@ -121,7 +120,7 @@ describe('possible classes: unresolved history uses the represented possibilitie
     const recs = [rev('r1', '1', { assertion: 'Affirmed' }), rev('r1', '1', { assertion: 'Denied', provenance: { acquisition: 'a1' } })];
     const r = pc(recs);
     expect(r.possibleClasses).toEqual(['Supporting', 'Refuting']);
-    const s1 = experimentalResolveRevisionHistory({ envelope: { recordType: RT, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: recs, retractions: [] });
+    const s1 = resolveTyped({ envelope: { recordType: RT, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: recs, retractions: [] });
     const byDigest = new Map(s1.keys[0]!.revisions[0]!.variants.map((v) => [v.digest, JSON.parse(v.canonicalPayload).assertion === 'Affirmed' ? 'Supporting' : 'Refuting']));
     expect(r.possibilities).toHaveLength(2);
     for (const p of r.possibilities) {
@@ -265,7 +264,7 @@ describe('possible classes: ownership boundary', () => {
     expect(twin).toEqual(s4);
     expect(call({ key: keyOf(twin, k) })).toThrow(/not a key of this S4 result/);
     expect(call({ key: { ...key } })).toThrow(/not a key of this S4 result/);
-    const s1 = experimentalResolveRevisionHistory({ envelope: { recordType: RT, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: [rev('r1', '1'), rev('r2', '1'), rev('r3', '1', { encounter: 'N0' })], retractions: [retraction('x1', 'r2', AMEND)] });
+    const s1 = resolveTyped({ envelope: { recordType: RT, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: [rev('r1', '1'), rev('r2', '1'), rev('r3', '1', { encounter: 'N0' })], retractions: [retraction('x1', 'r2', AMEND)] });
     const unbound = experimentalSelect({ s3: experimentalCheckAdmissibility({ s1, valueSet: PIN, expansion: { id: PIN, expansion: EXP, coveredSystems: ['demo-cs'] }, admissible: TYPED_ADM, contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' } }) });
     expect(call({ s4: unbound, key: keyOf(unbound, k) })).toThrow(/not bound to a query/);
   });

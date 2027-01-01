@@ -10,7 +10,9 @@
  * evaluation fixtures (exact) and Known ones (no aggregation), the final evidence (exact) and the S7
  * decision (exact). No fixture is claimed to pass as a whole: Needs and program execution are not run.
  */
+import { compileText, compileTextPreview } from '../text/compile';
 import { EVIDENCE_FIXTURES } from './conformance';
+import { COMPILATION_FIXTURES } from './conformance/compilation.fixtures';
 import type { EvidenceFixture, Fact } from './conformance/model';
 import { runFixtures } from './support/fixture-runner';
 
@@ -149,6 +151,10 @@ describe('explicit-assertion-v0 fixtures: S1, S2 and encounter-check assertions 
   });
 });
 
+it.each(COMPILATION_FIXTURES.map((fx) => [fx.id, fx] as const))('%s: the query does not compile, in either mode', (_id, { query, expected }) => {
+  for (const r of [compileText(query.text, 'x.ppl'), compileTextPreview(query.text, 'x.ppl')]) expect([r.outcome, r.diagnostics.map((d) => d.code)]).toEqual([expected.outcome, expected.diagnostics]);
+});
+
 describe('a fixture fails when any one thing it expects is changed', () => {
   /** `obligations` is checked by nothing, and the other names say what a fact is about, not what it must be. */
   const NOT_CHECKED = ['obligations', 'stages', 'fact', 'code'];
@@ -164,7 +170,7 @@ describe('a fixture fails when any one thing it expects is changed', () => {
     }
     return [[path, v === null ? {} : typeof v === 'boolean' ? !v : typeof v === 'number' ? v + 1 : 'wrong']];
   }
-  /** A compilation fixture is not run, so no change in one could be noticed. */
+  /** A compilation fixture has no run, so the runner could notice no change in one. */
   const changed = (fx: EvidenceFixture): [string, EvidenceFixture][] =>
     fx.kind === 'compilation' ? [] : changes(fx.expected, '').map(([at, expected]) => [at, { ...fx, expected } as EvidenceFixture]);
   const versions = EVIDENCE_FIXTURES.flatMap(changed);

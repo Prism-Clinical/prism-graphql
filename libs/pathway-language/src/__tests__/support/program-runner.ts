@@ -1,6 +1,7 @@
 /**
  * EXPERIMENTAL, NONCLINICAL. Runs the compile/preview expectations of the first-program acceptance
- * examples (docs/superpowers/records/pathway-language/programs/examples) against the I1 compiler.
+ * examples (docs/superpowers/records/pathway-language/programs/examples) against the text programs in
+ * `programs/examples`.
  *
  * Checked, and reported separately:
  * - I1 compiler checks: `compile`, `preview`, and `state` where compilation alone decides it;
@@ -32,16 +33,12 @@ import { isDeepStrictEqual } from 'node:util';
 import {
   compileText,
   compileTextPreview,
-  experimentalCompile,
-  experimentalCompilePreview,
   experimentalExecutePreviewWithSuppliedQueryResults,
   experimentalExecuteWithSuppliedQueryResults,
   type NodeRef,
   type QueryEvidenceResult,
   type RawExecutionResult,
   type CompiledProgram,
-  type Diagnostic,
-  type JsonValue,
   type SuppliedEvidence,
 } from '../../index';
 import type { RawPreviewSingleQueryResult } from '../../index';
@@ -50,20 +47,6 @@ import { executeTyped, previewTyped } from './typed-records';
 export const PROGRAM_DIR = join(__dirname, '..', '..', '..', '..', '..', 'docs', 'superpowers', 'records', 'pathway-language', 'programs');
 
 type Json = { [k: string]: any }; // example documents are untyped JSON
-
-/** RFC 6902 `replace` only: example patches are harness input preparation, not a language feature. */
-export function applyPatch(doc: JsonValue, patch: readonly Json[]): JsonValue {
-  const copy = JSON.parse(JSON.stringify(doc)) as Json;
-  for (const op of patch) {
-    if (op.op !== 'replace') throw new Error(`unsupported patch op ${op.op}`);
-    const parts = (op.path as string).split('/').slice(1).map((p) => p.replace(/~1/g, '/').replace(/~0/g, '~'));
-    const last = parts.pop() as string;
-    const parent = parts.reduce((o: Json, k) => o[k], copy);
-    if (!(last in parent)) throw new Error(`patch path ${op.path} does not exist`);
-    parent[last] = op.value;
-  }
-  return copy;
-}
 
 export interface ExampleReport {
   id: string;
@@ -120,14 +103,11 @@ function compareExecution(exp: Json, result: Json, supplied: Set<string>, report
 }
 
 /**
- * Whether a trace entry names the expected place. For a JSON program the place is the example's own JSON pointer,
- * such as `/nodes/2/status`. For a text program (P3.7) it is a position, with the same part after it where the
- * statement has parts, such as `x.ppl:29:1/status`. The example cannot state a position, so its form is checked,
- * and the part where there is one.
+ * Whether a trace entry names the expected place. The example states it as a path in the JSON program it was written
+ * from, such as `/nodes/2/status`, and a text program has a position, with the same part after it where the statement
+ * has parts, such as `x.ppl:29:1/status`. So the form of the position is checked, and the part where there is one.
  */
-let textPositions = false;
 function sameSource(got: unknown, expected: string): boolean {
-  if (!textPositions) return got === expected;
   const part = typeof got === 'string' ? /:\d+:\d+(\/[A-Za-z]+)?$/.exec(got) : null;
   return part !== null && (part[1] === undefined || part[1] === expected.slice(expected.lastIndexOf('/')));
 }
@@ -305,11 +285,11 @@ function compareRaw(exp: Json, r: RawExecutionResult, report: ExampleReport): nu
 
 const sameSet = (a: string[], b: string[]) => isDeepStrictEqual([...a].sort(), [...b].sort());
 
-/** The shape the checks below read, which both compilers can give. */
+/** The shape the checks below read. */
 type Compiled = { outcome: string; wellFormed: boolean; diagnostics: readonly Json[]; package?: any; dependencyEdges?: readonly { reader: string; read: string }[] };
 /**
- * A text compilation in that shape (P3.7). An undecided item is reported under the JSON code with its name as the
- * hole. A failure that is only undecided items is well formed, and its edges are the preview package's, because a
+ * A compilation in that shape (P3.7). An undecided item is reported under the code the examples have, with its name as
+ * the hole. A failure that is only undecided items is well formed, and its edges are the preview package's, because a
  * text failure carries diagnostics only.
  */
 function fromText(text: string, file: string, preview: boolean): Compiled {
@@ -322,29 +302,26 @@ function fromText(text: string, file: string, preview: boolean): Compiled {
 }
 
 /**
- * Checks every example. With `text`, an example is compiled from the text program it returns (P3.7) and not from
- * its JSON program; an example for which it returns null is left out. Places are then positions in the text, so
- * diagnostics are compared by code and undecided item, and trace places by their form.
+ * Checks every example on the program that `text` returns for it; an example for which it returns null is left out.
+ * The examples state places in the JSON programs they were written from, so diagnostics are compared by code and
+ * undecided item, and trace places by their form.
  */
-export function runProgramExamples(dir: string = PROGRAM_DIR, text?: (id: string) => { text: string; file: string } | null): ExampleReport[] {
+export function runProgramExamples(text: (id: string) => { text: string; file: string } | null): ExampleReport[] {
   const reports: ExampleReport[] = [];
-  textPositions = text !== undefined;
-  const diagKey = (d: Json | Diagnostic) => JSON.stringify(text ? [d.code, d.hole ?? null] : [d.code, d.location, d.hole ?? null]);
-  for (const name of readdirSync(join(dir, 'examples')).sort()) {
-    const ex = JSON.parse(readFileSync(join(dir, 'examples', name), 'utf8')) as Json;
-    const written = text?.(ex.id);
+  const diagKey = (d: Json) => JSON.stringify([d.code, d.hole ?? null]);
+  for (const name of readdirSync(join(PROGRAM_DIR, 'examples')).sort()) {
+    const ex = JSON.parse(readFileSync(join(PROGRAM_DIR, 'examples', name), 'utf8')) as Json;
+    const written = text(ex.id);
     if (written === null) continue;
     const report: ExampleReport = { id: ex.id, checked: 0, executionChecked: 0, previewChecked: 0, rawChecked: 0, rawPreviewChecked: 0, partialStageChecked: 0, completePreviewChecked: 0, multiRawChecked: 0, multiPreviewChecked: 0, failures: [], outOfScope: [] };
     reports.push(report);
-    const program = JSON.parse(readFileSync(join(dir, 'examples', ex.program.file), 'utf8')) as JsonValue;
-    const source = applyPatch(program, ex.program.patch);
     const exp = ex.expected as Json;
     const check = (ok: boolean, what: string) => {
       report.checked += 1;
       if (!ok) report.failures.push(what);
     };
 
-    const compile = (preview: boolean): Compiled => (written ? fromText(written.text, written.file, preview) : ((preview ? experimentalCompilePreview(source) : experimentalCompile(source)) as Compiled));
+    const compile = (preview: boolean): Compiled => fromText(written.text, written.file, preview);
     const c = compile(false);
     const ec = exp.compile as Json;
     check(c.outcome === ec.outcome, `compile.outcome ${c.outcome}, expected ${ec.outcome}`);
@@ -434,5 +411,3 @@ export function runProgramExamples(dir: string = PROGRAM_DIR, text?: (id: string
   }
   return reports;
 }
-
-export type { Diagnostic };

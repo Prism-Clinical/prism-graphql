@@ -141,7 +141,16 @@ interface Items {
   readonly evidence: number;
   /** The combinations in which an expression is true. */
   readonly tableOf: (expr: Expr) => Table;
+  /**
+   * True when, with some items not known, every one of `others` is true and `one` is not yet true. Then `one` makes
+   * the recommendation wait for an answer, which no true/false combination shows. True also when there are too
+   * many items to try (3^n), so that nothing is called useless unchecked.
+   */
+  readonly waits: (others: readonly Expr[], one: Expr) => boolean;
 }
+
+/** Items up to which true, false and not known are all tried: 3^12 is 531,441 combinations. */
+const WAIT_LIMIT = 12;
 
 /** The evidence and undecided items that the clauses read, through every rule between. */
 function itemsOf(clauses: readonly Clause[], program: CompiledProgram, declarations: ReadonlyMap<string, CompiledDeclaration>): Items {
@@ -204,7 +213,37 @@ function itemsOf(clauses: readonly Clause[], program: CompiledProgram, declarati
       }
     }
   };
-  return { count: positions.size, evidence: [...positions.keys()].filter((key) => !key.startsWith('undecided ')).length, tableOf };
+  // True, false or null for not known: `and`, `or` and `not` as the engine works them out.
+  const valueOf = (expr: Expr, values: readonly (boolean | null)[]): boolean | null => {
+    switch (expr.form) {
+      case 'evidenceValue':
+      case 'hole':
+        return values[positions.get(keyOf(expr))!]!;
+      case 'ref':
+        return valueOf(ruleOf(expr.target).expr, values);
+      case 'not': {
+        const value = valueOf(expr.arg, values);
+        return value === null ? null : !value;
+      }
+      case 'all':
+      case 'any': {
+        const settles = expr.form === 'any';
+        const parts = expr.args.map((arg) => valueOf(arg, values));
+        return parts.includes(settles) ? settles : parts.includes(null) ? null : !settles;
+      }
+    }
+  };
+  const waits = (others: readonly Expr[], one: Expr): boolean => {
+    if (positions.size > WAIT_LIMIT) return true;
+    const values: (boolean | null)[] = new Array(positions.size).fill(true);
+    const options = [true, false, null];
+    for (let c = 0; c < 3 ** positions.size; c += 1) {
+      for (let i = 0, rest = c; i < values.length; i += 1, rest = Math.floor(rest / 3)) values[i] = options[rest % 3]!;
+      if (valueOf(one, values) !== true && others.every((other) => valueOf(other, values) === true)) return true;
+    }
+    return false;
+  };
+  return { count: positions.size, evidence: [...positions.keys()].filter((key) => !key.startsWith('undecided ')).length, tableOf, waits };
 }
 
 /** The combinations that are in every table. */
@@ -216,7 +255,10 @@ function both(tables: readonly Table[], words: number): Table {
 
 /** Each clause with the combinations in which it holds. */
 const heldOf = (clauses: readonly Clause[], items: Items) =>
-  clauses.map((clause) => ({ clause, table: items.tableOf(clause.must ? clause.expr : { form: 'not', arg: clause.expr, location: clause.expr.location }) }));
+  clauses.map((clause) => {
+    const expr: Expr = clause.must ? clause.expr : { form: 'not', arg: clause.expr, location: clause.expr.location };
+    return { clause, expr, table: items.tableOf(expr) };
+  });
 
 /** The clauses that cannot all hold in any combination, with none that could be left out; null when all can hold. */
 function conflictOf(clauses: readonly Clause[], items: Items): Clause[] | null {
@@ -238,7 +280,8 @@ function conflictOf(clauses: readonly Clause[], items: Items): Clause[] | null {
  *
  * NOT CONNECTED YET, like `analyzeProgram`, and kept apart from it so that connecting one does not bring the other.
  * Like the errors, these try every true/false combination (R-FIX-2, "Method"): "always" and "never" mean once each
- * item has an answer. While an item is unknown, a condition that is always true can still be unknown.
+ * item has an answer. While an item is unknown, a condition that is always true can still be unknown, so before a
+ * condition of a recommendation is called useless, "not known" is tried as an answer too (`waits`).
  *
  * Reports in the order the statements are written.
  */
@@ -263,7 +306,8 @@ export function analyzeWarnings(tree: ProgramNode, program: CompiledProgram): Pp
       const table = items.tableOf(compiled.expr);
       const always = table.every((word) => word === 0xffffffff) ? 'true' : table.every((word) => word === 0) ? 'false' : null;
       if (always !== null) {
-        warn('CONDITION_CONSTANT', node.name.span, node.name.value, `"${node.name.value}" is always ${always}, whatever the patient's records say, so the evidence it reads changes nothing. Check the condition.`);
+        // Never "the evidence changes nothing": until the evidence is known, the condition is not known either.
+        warn('CONDITION_CONSTANT', node.name.span, node.name.value, `"${node.name.value}" is never ${always === 'true' ? 'false' : 'true'}: it is ${always} once its evidence is known, and not known until then. If it is there to wait for an answer, keep it. Otherwise check the condition.`);
       }
     }
     if (node.kind !== 'recommendation') continue;
@@ -282,6 +326,8 @@ export function analyzeWarnings(tree: ProgramNode, program: CompiledProgram): Pp
       if (!one.clause.listed) continue;
       const without = both(held.filter((other) => other !== one).map(({ table }) => table), words);
       if (without.some((word, i) => word !== proposed[i])) continue;
+      // "Not known" is an answer too: a condition such as `"A" or not "A"` holds the recommendation back until A is known.
+      if (items.waits(held.filter((other) => other !== one).map(({ expr }) => expr), one.expr)) continue;
       const what = one.clause.says.replace(/ is (true|false)$|, does not apply$/u, '');
       warn('CLAUSE_NO_EFFECT', one.clause.span, name, `${what[0]!.toUpperCase()}${what.slice(1)} never changes whether "${name}" is proposed: the other conditions already decide it. Take it out, or change it.`);
     }

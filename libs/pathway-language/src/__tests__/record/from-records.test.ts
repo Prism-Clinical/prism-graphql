@@ -16,8 +16,6 @@ import {
   buildRetraction,
   buildSnapshot,
   DEMO_AUTHORITY_RULE,
-  experimentalCompile,
-  experimentalCompilePreview,
   experimentalExecuteFromRecords,
   experimentalExecutePreviewFromRecords,
   experimentalQueryNeedFromRecords,
@@ -33,13 +31,15 @@ import {
   type UnreadValue,
 } from '../../index';
 // The engine's own functions, which are no longer part of the public API (card P5.8).
-import { executeFromRawRecords, executePreviewFromRawRecords } from '../../execute/raw';
-import { queryNeed } from '../../need';
+import { executeRawTyped as executeFromRawRecords, previewRawTyped as executePreviewFromRawRecords } from '../support/typed-records';
+import { queryNeedTyped as queryNeed } from '../support/typed-records';
 import { idHash } from '../../identity/encode';
 import { engineInput } from '../../execute/from-records';
 import { detach } from '../../compile/registry';
+import { compileText, compileTextPreview } from '../../text/compile';
 import { canonicalJson, oldRecord, oldStatement, payloadIdentity, readChoice, readCodes, retainedPayload } from '../../s1/payload';
 import { recordDate, type RecordDate } from '../../time';
+import { resolveTyped } from '../support/typed-records';
 
 const ROOT = join(__dirname, '..', '..', '..');
 type Json = { [k: string]: any }; // test documents are untyped JSON
@@ -106,18 +106,18 @@ const raw = (s: Json) =>
   }) as never;
 
 const compiled = (p: string) => {
-  const c = experimentalCompile(load(p));
+  const c = compileText(readFileSync(join(ROOT, p), 'utf8'), p);
   if (c.outcome !== 'Compiled') throw new Error('expected a compiled package');
   return c.package;
 };
 const preview = (p: string) => {
-  const c = experimentalCompilePreview(load(p));
+  const c = compileTextPreview(readFileSync(join(ROOT, p), 'utf8'), p);
   if (c.outcome !== 'PreviewPackage') throw new Error('expected a preview package');
   return c.package;
 };
 
-const SCHEMATIC = ['established', 'refuted', 'missing', 'conflicting'].map((n) => ['try/programs/schematic.ppl.json', 'try/programs/schematic-preview.ppl.json', `try/scenarios/${n}.json`]);
-const GERD = ['affirmed', 'conflicting', 'corrected', 'denied', 'missing', 'other-encounter', 'other-episode', 'patient-report', 'retracted'].map((n) => ['try/gerd/synthetic.ppl.json', 'try/gerd/source-preview.ppl.json', `try/gerd/scenarios/${n}.json`]);
+const SCHEMATIC = ['established', 'refuted', 'missing', 'conflicting'].map((n) => ['try/programs/schematic.ppl', 'try/programs/schematic-preview.ppl', `try/scenarios/${n}.json`]);
+const GERD = ['affirmed', 'conflicting', 'corrected', 'denied', 'missing', 'other-encounter', 'other-episode', 'patient-report', 'retracted'].map((n) => ['try/gerd/synthetic.ppl', 'try/gerd/source-preview.ppl', `try/gerd/scenarios/${n}.json`]);
 const SCENARIOS = [...SCHEMATIC, ...GERD] as [string, string, string][];
 
 describe('the 13 scenarios: the typed entry points give the raw-record results', () => {
@@ -152,11 +152,11 @@ describe('P5.7b: the typed entry point for the Need of one query gives the raw-r
     const pkg = compiled(PROGRAM);
     expect(() => experimentalQueryNeedFromRecords({ package: pkg, query: queries(pkg)[0]!, ...typed(s), revisions: [] } as never)).toThrow(RecordBridgeError);
     expect(() => experimentalQueryNeedFromRecords({ package: pkg, query: queries(pkg)[0]!, ...typed(s), revisions: [] } as never)).toThrow(/unexpected input field\(s\) revisions; the typed entry point takes package, context, records, retractions, snapshot, query/);
-    expect(() => experimentalQueryNeedFromRecords({ package: preview('try/programs/schematic-preview.ppl.json') as never, query: 'q', ...typed(s) })).toThrow(/preview packages are rejected/);
+    expect(() => experimentalQueryNeedFromRecords({ package: preview('try/programs/schematic-preview.ppl') as never, query: 'q', ...typed(s) })).toThrow(/preview packages are rejected/);
   });
 });
 
-const PROGRAM = 'try/programs/schematic.ppl.json';
+const PROGRAM = 'try/programs/schematic.ppl';
 const ESTABLISHED = load('try/scenarios/established.json');
 const runTyped = (records: EvidenceRecord[], s: Json = ESTABLISHED) => experimentalExecuteFromRecords({ package: compiled(PROGRAM), ...typed(s, records) }) as Json;
 const runRaw = (records: Json[], s: Json = ESTABLISHED) => executeFromRawRecords(compiled(PROGRAM), raw({ ...s, records })) as Json;
@@ -227,7 +227,7 @@ describe('structures and numbers', () => {
     expect(withAuthor(given)).toEqual(runRaw([{ ...BASE, author: JSON.parse(JSON.stringify(odd).replace('{', '{"__proto__":"\\n\\u0001\\\\",')) }]));
   });
   const s1Of = (...revisions: EvidenceRecord[]) =>
-    experimentalResolveRevisionHistory({ envelope: { recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: ['s1'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions, retractions: [] });
+    resolveTyped({ envelope: { recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: ['s1'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions, retractions: [] });
   const PAST_64_BITS = ['9007199254740993', '1e400', '6.99999999999999999', '12345678901234567890', '100000000000000000000', '0.1234567891'];
   it.each(PAST_64_BITS)('a record holding %s keeps it exactly (card P4.4)', (number) => {
     // `malformed` writes the number in its normal form, and that text is what every stage keeps.
@@ -288,11 +288,6 @@ describe('structures and numbers', () => {
     expect(read['episode']).toBe(episode);
     expect(readChoice(read, 'assertion', [])).toMatchObject({ text: (malformed({ members: { [episode]: { number: '7' } } }) as { text: string }).text });
   });
-  it('a JSON record cannot pass a member off as an exact number', () => {
-    const r = s1Of({ ...BASE, assertion: { '\ud800': '7' } } as never);
-    expect(r.keys).toEqual([]);
-    expect(r.unidentified[0]!.reason).toContain('member name with a lone surrogate');
-  });
   it.each(PAST_64_BITS)('a snapshot statement holding %s is not refused (card P4.6)', (number) => {
     const good = { package: compiled(PROGRAM), ...typed(ESTABLISHED) };
     const coverage = [buildCoverage({ ...good.snapshot.coverage[0]!, attestedBy: malformed({ number }) })];
@@ -341,7 +336,7 @@ describe('dates reach stage S1 (card P3.10)', () => {
   const NY = 'America/New_York';
   const withDates = (extra: Partial<EvidenceRecord>) => buildRecord({ ...typedRecord(BASE), ...extra });
   const s1 = (revisions: unknown[], retractions: unknown[] = []) =>
-    experimentalResolveRevisionHistory({ envelope: { recordType: BASE.recordType, subject: BASE.subject, sources: [BASE.key.source] }, authorityRule: DEMO_AUTHORITY_RULE, revisions, retractions } as never);
+    resolveTyped({ envelope: { recordType: BASE.recordType, subject: BASE.subject, sources: [BASE.key.source] }, authorityRule: DEMO_AUTHORITY_RULE, revisions, retractions } as never);
   const variants = (revisions: unknown[]) => s1(revisions).keys[0]!.revisions[0]!.variants;
 
   it('a record without dates is exactly the JSON record it was', () => {
@@ -470,7 +465,7 @@ describe('only what the builder made is accepted', () => {
     expect(() => experimentalExecuteFromRecords({ ...good, context: { ...good.context } })).toThrow('context was not made by the builder');
     expect(() => experimentalExecuteFromRecords({ ...good, snapshot: { ...good.snapshot } })).toThrow('snapshot was not made by the builder');
     expect(() => experimentalExecuteFromRecords({ ...good, retractions: [{ id: 'x' } as never] })).toThrow('retractions[0] was not made by the builder');
-    expect(() => experimentalExecutePreviewFromRecords({ ...good, package: preview('try/programs/schematic-preview.ppl.json'), records: [{ ...good.records[0]! }] })).toThrow(RecordBridgeError);
+    expect(() => experimentalExecutePreviewFromRecords({ ...good, package: preview('try/programs/schematic-preview.ppl'), records: [{ ...good.records[0]! }] })).toThrow(RecordBridgeError);
   });
   it('an input member the entry point does not have', () => {
     expect(() => experimentalExecuteFromRecords({ ...input(), revisions: [] } as never)).toThrow('unexpected input field(s) revisions');

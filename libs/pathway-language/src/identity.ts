@@ -9,7 +9,8 @@
  * caller supplies only the query ID, the subject and the two context bindings. Malformed input is a
  * NeedIdentityConfigurationError, never an unresolved binding or an authoring outcome.
  */
-import { compiledKind, contractHoles, detach } from './compile/compile';
+import { contractHoles } from './compile/markers';
+import { compiledKind, detach } from './compile/registry';
 import { legacyAdmissibleRules } from './compile/legacy-rules';
 import type { CompiledDeclaration, CompiledPackage, CompiledProgram, EncounterRule, ExplicitAssertionContract, PreviewPackage } from './compile/types';
 import { capture } from './execute/raw';
@@ -93,7 +94,7 @@ export const sortedSet = (xs: readonly string[]) => [...new Set(xs)].sort(byCode
 /** INTERNAL (P6.7n). Exact duplicates removed, then sorted by system, then code. */
 export function normalizedExpansion(xs: readonly Code[]): Code[] {
   const unique = new Map<string, Code>();
-  for (const { system, code } of xs) unique.set(JSON.stringify([system, code]), { system, code });
+  for (const { system, code } of xs) unique.set(quote([system, code]), { system, code });
   return [...unique.values()].sort((a, b) => byCodeUnits(a.system, b.system) || byCodeUnits(a.code, b.code));
 }
 const criterion = (c: ExplicitAssertionContract['establishes']) => ({ field: c.field, enumType: c.enumType, value: c.value });
@@ -194,8 +195,8 @@ export function needIdentity(input: NeedIdentityInput): NeedIdentityResult {
   const episode = binding(fields.get('contextEpisode'), 'contextEpisode', checkEpisode, fail);
   const encounter = binding(fields.get('contextEncounter'), 'contextEncounter', checkEncounter, fail);
 
-  // 6. Identity-relevant compiled strings. The JSON compiler accepts lone surrogates, which have no
-  // identity (R-ID-3). `idHash` would refuse them too; they are checked here first, to name the path.
+  // 6. Identity-relevant compiled strings. A lone surrogate has no identity (R-ID-3). `idHash` would refuse one too;
+  // they are checked here first, to name the path.
   const queryId = { package: program.packageId, id: decl.id };
   const queryProblem = jsonValueProblem(queryId, 'query');
   if (queryProblem) fail(`${queryProblem}; the parts of a Need key must be valid Unicode`);

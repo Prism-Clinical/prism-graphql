@@ -25,18 +25,19 @@ import {
   type RawPreviewResult,
 } from '../index';
 // The engine's own functions, which are no longer part of the public API (card P5.8).
-import { executeFromRawRecords as experimentalExecuteFromRawRecords, executePreviewFromRawRecords as previewFromRaw } from '../execute/raw';
+import { executeRawTyped as experimentalExecuteFromRawRecords, previewRawTyped as previewFromRaw } from './support/typed-records';
 import { PROGRAM_DIR } from './support/program-runner';
 import { location } from './support/programs';
 import { COMPLETE, CTX, REFUTING, SUPPORTING, T, evidence, pkg as compiled, rev, snap, source as text, type J, type Rule } from './support/s6-records';
 import { executeTyped, previewTyped } from './support/typed-records';
+import { evaluatePreviewQueryTyped, resolveTyped } from './support/typed-records';
 
 /** This file covers one-query previews: the result narrowed to the one-query shape (multi-query: raw-multi-query-preview.test.ts). */
 const one = (r: ReturnType<typeof previewFromRaw>): RawPreviewSingleQueryResult => {
   if (r.scope !== 'one-query-program-preview-from-raw-records') throw new Error(`expected the one-query shape, got ${r.scope}`);
   return r;
 };
-/** Only for input that is bad JSON (card P5.8b removes this way in). */
+/** The engine given the input as it stands, for what it must refuse: a list that is no list, a bad context. */
 const experimentalExecutePreviewFromRawRecords = (pkg: PreviewPackage, inp: Parameters<typeof previewFromRaw>[1]): RawPreviewSingleQueryResult => one(previewFromRaw(pkg, inp));
 const previewOne = (pkg: PreviewPackage, inp: J): RawPreviewSingleQueryResult => one(previewTyped(pkg, inp));
 
@@ -230,7 +231,7 @@ describe('raw-input preview: partial query results, traces, identity and ownersh
   it('10. previewQuery equals standalone preview-query evaluation of the same inputs', () => {
     const records = [SUPPORTING, REFUTING, rev('r9', { encounter: undefined })];
     for (const pkg of [WHOLE, EST_HOLE, REF_HOLE, BOTH_HOLES]) {
-      const standalone = experimentalEvaluatePreviewQuery({ package: pkg, query: 'q', ...CTX, revisions: records as JsonValue[], retractions: [] });
+      const standalone = evaluatePreviewQueryTyped({ package: pkg, query: 'q', ...CTX, revisions: records as JsonValue[], retractions: [] });
       expect(run(pkg, records).previewQuery).toEqual(standalone);
     }
   });
@@ -248,7 +249,7 @@ describe('raw-input preview: partial query results, traces, identity and ownersh
 
   it('12. exact revision and variant identities survive in the partial query result', () => {
     const variants = [rev('r11'), rev('r11', { assertion: 'Denied', provenance: { acquisition: 'a1', sourceRecordRef: 's1:r11' } })];
-    const digests = experimentalResolveRevisionHistory({ envelope: { recordType: T, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: variants as JsonValue[], retractions: [] })
+    const digests = resolveTyped({ envelope: { recordType: T, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: variants as JsonValue[], retractions: [] })
       .keys[0]!.revisions[0]!.variants.map((v) => v.digest).sort();
     expect(digests).toHaveLength(2);
     const nodes = (r: RawPreviewIncompleteResult) => incomplete(r).keys.flatMap((k) => k.possibilities.map((p) => (p.record.outcome === 'Evaluated' ? p.record.node : p.record.node ?? null)));
@@ -290,9 +291,9 @@ describe('raw-input preview: partial query results, traces, identity and ownersh
     bad(EST_HOLE, { ...ok, subject: 7 }, /subject/);
     bad(WHOLE, { ...ok, revisions: 'none' }, /revisions must be a plain array/);
     bad(compiled(), ok, /a CompiledPackage is executed by experimentalExecuteFromRecords/);
-    bad(JSON.parse(JSON.stringify(EST_HOLE)), ok, /produced by experimentalCompilePreview/);
-    bad({ ...EST_HOLE }, ok, /produced by experimentalCompilePreview/);
-    bad(compileTextPreview(source(EST), 'x.ppl'), ok, /produced by experimentalCompilePreview/);
+    bad(JSON.parse(JSON.stringify(EST_HOLE)), ok, /produced by compileTextPreview/);
+    bad({ ...EST_HOLE }, ok, /produced by compileTextPreview/);
+    bad(compileTextPreview(source(EST), 'x.ppl'), ok, /produced by compileTextPreview/);
     // Zero queries (the hole is elsewhere) and two holed queries. A complete query in a PreviewPackage is
     // no longer rejected: raw-preview-complete.test.ts covers it.
     const scopeHole = (statements: string[]) => preview(text({ undecided: [undecided('H-S')], applicability: 'applicability "scope": undecided "H-S"', statements }));
@@ -313,7 +314,7 @@ describe('raw-input preview: partial query results, traces, identity and ownersh
     const before = JSON.stringify(r);
     records[0]!['assertion'] = 'Denied';
     (records[1]!['key'] as J)['localId'] = 'changed';
-    (sn.coverage as J[]).length = 0;
+    (sn.coverage as unknown as J[]).length = 0;
     expect(JSON.stringify(r)).toBe(before);
   });
 

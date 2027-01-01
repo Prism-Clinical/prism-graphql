@@ -1,7 +1,6 @@
 /**
- * EXPERIMENTAL, NONCLINICAL. The "made by the compiler" registry (P2.1): which exact objects a compiler
- * in this process produced, and the detached copy every package is built from. Shared by the JSON
- * compiler and the text compiler; `compile.ts` re-exports `compiledKind` and `detach`.
+ * EXPERIMENTAL, NONCLINICAL. The "made by the compiler" registry (P2.1): which exact objects the
+ * compiler in this process produced, and the detached copy every package is built from.
  */
 
 import { builtKind } from '../record/build';

@@ -7,16 +7,17 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ACCOUNT_REASONS, type ItemAccounting } from '../account';
-import { experimentalCompile, type CompiledPackage, type JsonValue } from '../index';
+import type { CompiledPackage, JsonValue } from '../index';
 // The engine's own function, which is no longer part of the public API (card P5.8).
-import { executeFromRawRecords as experimentalExecuteFromRawRecords } from '../execute/raw';
+import { executeRawTyped as experimentalExecuteFromRawRecords } from './support/typed-records';
+import { compileText } from '../text/compile';
 import { scenarioInput } from './support/scenario';
 import { t12Problems } from './support/accounting';
 import { AMEND, CTX, INADMISSIBLE, NONINF, OUT, PKG, REFUTING, SUPPORTING, UNCLASSIFIED, evidence, history, pkg, retract, rev, show, snap, sup, type J } from './support/s6-records';
 
 const run = (revisions: J[], retractions: J[] = [], program: CompiledPackage = PKG) => {
   const result = experimentalExecuteFromRawRecords(program, { ...CTX, revisions: revisions as JsonValue[], retractions: retractions as JsonValue[], snapshot: snap() });
-  for (const item of result.recordAccounting) expect(t12Problems(revisions, item)).toEqual([]);
+  for (const item of result.recordAccounting) expect(t12Problems(revisions.filter((r) => 'key' in r), item)).toEqual([]);
   return result;
 };
 const lines = (item: ItemAccounting): string[] => item.accounting.map((e) => `${show(e.record).replace(/#.*/, '#…')}: ${e.status === 'setAside' ? `set aside, ${ACCOUNT_REASONS[e.reason]}` : e.status === 'used' ? 'used' : 'contributed to unknown'}`);
@@ -114,8 +115,26 @@ describe('every record is used, contributed to unknown, or set aside with a reas
     const item = result.recordAccounting[0]!;
     // The record with no key could hold the other answer, so the result is unknown and the two that were read are records of that unknown.
     expect(lines(item)).toEqual(['s1/r1@1: contributed to unknown', 's1/r2@1: contributed to unknown']);
-    expect(item.unidentified).toEqual([{ inputIndex: 2, reason: 'missing or malformed key/revision' }]);
+    // Card P5.8b: a record with no key cannot be built. It reaches the run as a rejected item of the snapshot, which is
+    // what keeps the result unknown, so the list of records with no identity is empty here.
+    expect(item.unidentified).toEqual([]);
     expect(item.unrecognizedFields.map((u) => [show(u.record), u.fields])).toEqual([['s1/r2@1', [{ path: 'colour', value: 'blue' }]]]);
+  });
+
+  it('a rejected item from a source the plan does not use changes nothing and is still shown in the result', () => {
+    // Nothing that arrived may go missing (card P5.8b): the item is listed with the gaps that do not matter to this evidence.
+    const s = snap() as unknown as { id: string };
+    const rejected = { id: 'rej-other', appliesTo: { snapshot: s.id }, reason: 'UnparseableItem', sources: ['s-elsewhere'] };
+    const input = (rejectedItems: J[]) => ({ ...CTX, revisions: [SUPPORTING] as JsonValue[], retractions: [], snapshot: { ...s, rejectedItems } as never });
+    const result = experimentalExecuteFromRawRecords(PKG, input([rejected])) as unknown as { outputs: unknown; recordAccounting: unknown; queryEvidence: { trace: { stepB: { stepA: { irrelevantGaps: { label: string; identity: unknown }[]; relevantGaps: unknown[] } } } } };
+    const without = experimentalExecuteFromRawRecords(PKG, input([])) as unknown as typeof result;
+    expect(result.outputs).toBeDefined();
+    expect(result.outputs).toEqual(without.outputs);
+    expect(result.recordAccounting).toEqual(without.recordAccounting);
+    const { irrelevantGaps, relevantGaps } = result.queryEvidence.trace.stepB.stepA;
+    expect(relevantGaps).toEqual([]);
+    expect(irrelevantGaps.map((g) => g.label)).toEqual(['rej-other']);
+    expect(irrelevantGaps[0]!.identity).toMatchObject({ kind: 'RejectedItem', origin: 'snapshot', statement: { kind: 'rejectedItem', id: 'rej-other' } });
   });
 
   it('a record used by one item and outside another item’s value set is counted once in each', () => {
@@ -164,10 +183,10 @@ describe('T12 over the trial scenarios', () => {
   const LIB = join(__dirname, '..', '..');
   const load = (path: string) => JSON.parse(readFileSync(join(LIB, path), 'utf8'));
   it.each([
-    ['try/scenarios', 'try/programs/schematic.ppl.json'],
-    ['try/gerd/scenarios', 'try/gerd/synthetic.ppl.json'],
+    ['try/scenarios', 'try/programs/schematic.ppl'],
+    ['try/gerd/scenarios', 'try/gerd/synthetic.ppl'],
   ])('%s', (folder, program) => {
-    const compiled = experimentalCompile(load(program));
+    const compiled = compileText(readFileSync(join(LIB, program), 'utf8'), program);
     if (compiled.outcome !== 'Compiled') throw new Error('the trial program compiles');
     const scenarios = readdirSync(join(LIB, folder)).filter((name) => name.endsWith('.json'));
     expect(scenarios.length).toBeGreaterThan(3);
