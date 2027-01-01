@@ -47,6 +47,13 @@ describe('payloadText (the form of RFC 8785)', () => {
     expect(payloadText(a)).toBe(`{${expected}}`);
     expect(payloadText(b)).toBe(`{${expected}}`);
   });
+
+  it('members stand in UTF-16 order, as the sorting example of RFC 8785 §3.2.3 does, and control characters use the short escapes', () => {
+    // In code-point order the emoji would stand last, after U+FB33.
+    const names = { '\u20ac': 1, '\r': 2, '\ufb33': 3, '1': 4, '\ud83d\ude00': 5, '\u0080': 6, '\u00f6': 7 };
+    expect(payloadText(names)).toBe('{"\\r":2,"1":4,"\u0080":6,"\u00f6":7,"\u20ac":1,"\ud83d\ude00":5,"\ufb33":3}');
+    expect(payloadText('\b\t\n\f\r\u0001\u001f\u007f"\\/')).toBe('"\\b\\t\\n\\f\\r\\u0001\\u001f\u007f\\"\\\\/"');
+  });
 });
 
 it('RFC 8785 text is written only for the text S1 retains and to order results, and only `idHash` hashes (card P4.6, R-ID-1)', () => {

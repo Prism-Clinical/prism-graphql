@@ -122,8 +122,7 @@ const RUNTIME_FIELDS = ['subject', 'revisions', 'retractions', 'contextEncounter
  * a cycle stays a cycle, and a container deeper than S1's limit becomes an empty container of the
  * same kind, which S1 rejects at the same path without reading it. Accessors and non-plain
  * prototypes (which could carry inherited accessors) are rejected without invoking anything, and so
- * are functions: canonicalization would call a function-valued `toJSON`, and a function's answer can
- * change between reads. A data member named `toJSON` holding a JSON value stays ordinary data.
+ * are functions: no data holds one. A data member named `toJSON` is ordinary data.
  * Symbol-keyed members are dropped: S1 and S3 never read them. Only the copies are frozen.
 
  * ponytail: shared acyclic objects are copied once per path, so a deliberately shared DAG costs as

@@ -88,8 +88,7 @@ export const MAX_JSON_DEPTH = 32;
 /**
  * Why plain data has no identity, as `<path>: <reason>`, or null: a lone surrogate in text or a member name, a
  * non-finite number, a cycle, or nesting too deep. It is not a check that `v` is plain data: what it is given is typed,
- * built by the engine, or a strict copy. Only text that has passed here is retained or hashed, and the message names
- * the place.
+ * built by the engine, or a strict copy. `idHash` refuses a lone surrogate too; this names the place.
  * `ancestors` is the current chain of containers (object → its path): a value that is its own ancestor is a cycle. An
  * object shared by separate branches passes. A container with more than `deepest` ancestors is refused before any
  * recursion past it, so very deep input cannot overflow.

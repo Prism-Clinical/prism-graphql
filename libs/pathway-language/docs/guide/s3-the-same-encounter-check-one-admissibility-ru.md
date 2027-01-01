@@ -5,7 +5,7 @@
 This is **one rule** of S3 (contract §2.2), specified on its own in contract §2.4. It is not the S3 result. A match says only that this rule holds: episode, `assertionKind` and any other admissibility rules are not evaluated. No per-key admissibility decision, evidence result, clinical conclusion or Need is produced.
 
 ```ts
-import { experimentalCheckEncounterScope, SAME_ENCOUNTER_RULE, EncounterCheckConfigurationError } from '@prism/pathway-language';
+import { experimentalCheckEncounterScope, EncounterCheckConfigurationError } from '@prism/pathway-language';
 
 const enc = experimentalCheckEncounterScope({
   s1,                                   // experimentalResolveRevisionHistory(...) output
@@ -18,7 +18,7 @@ const enc = experimentalCheckEncounterScope({
 
 **One snapshot, structurally.** There is no `s2` parameter. The check runs S2 on the supplied `s1`, so an S2 classification from another snapshot can never be combined with it. Review of b8eb6fe found that the earlier `{s1, s2}` signature compared only key sets. With an updated S1 (an authorized correction made revision 2 current, at N0) and an old S2, it checked the superseded revision 1 and returned `Matches` against N1. That call is now rejected: any unexpected input field, `s2` included, throws `EncounterCheckConfigurationError`. A bad pin or expansion throws S2’s `S2ConfigurationError`. Contract §2 now requires that all stages of one evaluation read one snapshot.
 
-**The rule stays visible.** `rule` is the query’s authored `admissible.encounter` node, which must equal `SAME_ENCOUNTER_RULE`, `{eq: [{field: [c, encounter]}, {ref: ctx.encounter}]}`. The node is recognized, not interpreted, so there is no expression evaluator. The function throws `EncounterCheckConfigurationError` for any other node, including a missing one, so there is never an implicit default. It also throws for:
+**The rule stays visible.** `rule` is the query’s compiled setting `admissible.encounter`. This check takes `'same'` only. The function throws `EncounterCheckConfigurationError` for anything else, including a missing one, so there is never an implicit default. It also throws for:
 
 - a malformed evaluation encounter (a `known` that is not a well-formed `EncounterRef`; an empty, repeated or unrecognized `unknown` cause list);
 - an input that is not an S1 result, or any unexpected input field.

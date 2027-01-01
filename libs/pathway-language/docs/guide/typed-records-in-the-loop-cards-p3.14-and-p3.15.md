@@ -6,4 +6,4 @@ What a typed value is in the content digest is said in one function, `snapshotCo
 
 A snapshot sent again under its ID with one of those dates changed or left out is other content, and is refused. Only the digest is registered, so the message cannot name the record; it says that the dates are part of the content and must be sent back as saved. A service saves stored-at with the snapshot. A re-import or a migration makes a new snapshot.
 
-The trial runner (`try:ppl request|respond`) keeps its state as JSON files, so it writes the answer record in its old form (`oldForm`). That, the JSON content the three functions still take, and the `Received` and `ReceivedStatement` types go with card P5.8.
+The trial runner (`try:ppl request|respond`) keeps its state as JSON files, so it writes the answer record in its old form (`oldForm`).
