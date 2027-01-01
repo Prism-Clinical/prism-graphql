@@ -1,6 +1,6 @@
 # Named timeframes in a care plan, with pregnancy on Epic records as the first use
 
-Date: 2027-01-01. Status: **proposed, third version. The owner approved the model of section 2 on 2027-01-01. The one open decision is in section 9. Nothing is built and no card is written.** Branch `docs/ppl-epic-pregnancy`, on top of `docs/ppl-epic-use`. Short name: PREG. Rules: R-PREG, numbered afresh in this version.
+Date: 2027-01-01. Status: **approved by the owner on 2027-01-01 (section 9). The cards are written. Nothing is built.** Branch `docs/ppl-epic-pregnancy`, on top of `docs/ppl-epic-use`. Short name: PREG. Rules: R-PREG, numbered afresh in this version.
 
 **Verified** means run or read for this design. **Documented** means Epic's own published description says so, and nobody has seen it in data. **Judgement** means my view. Other short names are those of the [foundation plan](../plans/2026-12-24-ppl-foundation/phases-1-7.md); EPIC is the [full Epic records design](2026-12-31-ppl-epic-full-records-design.md), EUSE the [use of Epic records](2027-01-01-ppl-epic-use-design.md). All patients are invented. Nothing here is clinical advice.
 
@@ -20,12 +20,13 @@ Two earlier versions did not do this. The first gave every record to a pregnancy
 
 ## 3. What an author writes
 
-The words are a sketch. The exact spelling is settled with the cards.
+Card P6.7n fixes the exact words.
 
 ```
 period "Pregnancy"
   one for each pregnancy
   starts 40 weeks before "Chosen due date"
+  starts 40 weeks before "Other due date"
   starts on "Last period"
   ends on "Birth or other end"
   lasts at most 44 weeks
@@ -67,14 +68,14 @@ With a birth on 2024-03-10 and a pregnancy from 2026-07-14, run on 2027-01-01:
 
 All of them hold for any timeframe.
 
-- **R-PREG-1 `period`.** A statement at the top of a plan. It has one or more `starts` lines, at most one `ends` line, and `lasts at most`. Each start and end names a dated fact that the plan declares in the usual way, with its own codes, sources and `use`.
+- **R-PREG-1 `period`.** A statement at the top of a plan. It has one or more `starts` lines, at most one `ends` line, and `lasts at most`. Each start and end names an `event` that the plan declares in the usual way, with its own codes, sources and `use`. A start lies on the event, or a length before or after it. The length is a quantity the author writes, or a field of the event's record, such as how long a pregnancy lasted. A due date lies in the future, and a period accepts that. VOCAB R-EVT-6, which makes an event after the run unknown, is about `elapsed` and stays.
 - **R-PREG-2 Order of the `starts` lines.** The first one with a date on file is used, and the result says which. A line whose records disagree does not fall through to the next: the provider is asked, as for every disagreement.
 - **R-PREG-3 `lasts at most` is required.** It has no default. Without it, an entry that nobody closed would go on for years. A timeframe with no end on file is going on if it can have started no longer ago than this. Otherwise it is over, and its last day is unknown within that length.
 - **R-PREG-4 `one for each <field>`.** For a timeframe that can happen more than once. The field is the one by which records name theirs, as an Epic due date and a birth name their pregnancy. Without the line there is one timeframe.
-- **R-PREG-5 `during current` and `during earlier`.** The current one holds the run date. An earlier one ended before the current one began or, if there is none, before the run date. If two could be current, the provider picks. `through <n> days or weeks after` lets the stretch end that much later, but never into the current one. The clause is optional on `evidence`, `reading` and `event`, and is part of the contract's identity.
+- **R-PREG-5 `during current` and `during earlier`.** The current one holds the run date. An earlier one ended before the current one began or, if there is none, before the run date. If two could be current, the provider picks. `through <n> days or weeks after` lets the stretch end that much later, but never into the current one. The clause is optional and is part of the contract's identity. `evidence` takes both forms. `reading` and `event` take `current` only, because two earlier timeframes would give two values (TIME R-HIST-7). It goes with `episode any` and `encounter any`.
 - **R-PREG-6 The record's own date decides.** `observed` is compared with the stretch. `recorded` and `storedAt` are never used. The result is for one item in one run. Nothing is stored and the record does not change.
 - **R-PREG-7 Dates that are not exact.** A date of the record, the start or the end that is missing, or only a year or month, is tried on every day it could be. The same outcome for every day is the outcome (VOCAB R-TIME-8, DATES R-PDATE-5). Otherwise the record is in doubt.
-- **R-PREG-8 No start on file.** The start can then be any day that `lasts at most` allows. So an old record is still set aside with certainty, and only a recent one is in doubt. The provider is asked for the missing date.
+- **R-PREG-8 No start on file.** The start can then be any day that `lasts at most` allows. So an old record is still set aside with certainty, and only a recent one is in doubt. The provider is asked for the missing date, and may also answer that there is none now.
 - **R-PREG-9 Questions.** Asked only if the answer could change this patient's result (SPEC R-FIX-6). For a record in doubt the provider gives its date, or says that it was during the timeframe or not. That answer is about when. It is kept beside the record, never in it, and the date stays blank.
 - **R-PREG-10 Several earlier ones.** Each is judged by itself, and one that establishes the fact is enough. The rules are those of TIME R-HIST-4 and 5, so `during earlier` never gives a "no" from records.
 - **R-PREG-11 A visit that says otherwise.** A period may have the line `check visits`. A record dated during one timeframe, whose visit is linked only to another, is then in doubt. A visit with no link says nothing.
@@ -102,13 +103,13 @@ All of them hold for any timeframe.
 | 3. Care after a birth counts as history | `through … after`, on the items that want it |
 | 4. An old pregnancy is never the present one; if none fits, a conditional one or ask | `lasts at most` in the plan, then ask for the date |
 | 5. A provider may say "in this pregnancy" without a date | R-PREG-9, for every timeframe |
-| 6. Trust the clinic's choice of due date | The plan declares the due date the clinic marked. The others are shown |
+| 6. Trust the clinic's choice of due date | The plan names the one the clinic marked first. The others are on file and stay visible |
 
 | Question that was open | Why it is gone |
 |---|---|
 | How an unconfirmed pregnancy works | It is not a special thing. A missing start is a missing fact: what is certain is used, the provider is asked for the rest, and a recommendation that depends on it stays unresolved, as today. Whether she is pregnant is an item of its own in the plan |
 | The 44 weeks | A number in the plan |
-| Several due dates and none chosen | A disagreement, and those always go to the provider |
+| Several due dates and none chosen | The plan's second `starts` line finds them, they disagree, and a disagreement always goes to the provider |
 | Counting back from a birth when the length of the pregnancy is on file | One more `starts` line, if the author wants it |
 
 **Example for the unconfirmed pregnancy.** She comes in pregnant on 1 January 2027. The only entry on file was due on 17 March 2024 and was never closed. With "at most 44 weeks" it is over. A current pregnancy can have begun on 27 February 2026 at the earliest. So a culture of 6 May 2025 is set aside at once, one of 10 December 2026 is in doubt, and the provider is asked for the due date. With 20 April 2027, the December culture counts.
@@ -130,21 +131,21 @@ Read on 2027-01-01 in Epic's published API descriptions and in the list of abili
 
 It reads and stores what Epic says, and works nothing out.
 
-- **R-PREG-13** New record types, each naming its pregnancy as Epic states it: the due date with a field for "chosen by the clinic", the last period, and the birth or other end with its date and the length of the pregnancy. A visit's link is kept with it.
+- **R-PREG-13** New record types, each naming its pregnancy as Epic states it: the due date the clinic chose, every other due date, the last period, and the birth or other end with its date and the length of the pregnancy. A visit's link is kept with it.
 - **R-PREG-14** The clinic's type codes are a required setting with no default. If it is missing or a request fails, the read has a gap and items that need it are unknown.
 - **R-PREG-15** A cancelled entry is a deleted one and is left out, with its due dates. A due date of a pregnancy in progress is documented to have the status `preliminary`. For this type that means "current" and not "not final yet", so the doubt of R-EPIC-24 does not apply to it.
 - **R-PREG-16** How a pregnancy ended is not a field and is never shown. It remains in the stored whole record (EPIC decision 1). Who may see it is part of the access decision that must come before any real record is stored.
 
 | Design | Fit |
 |---|---|
-| TIME R-HIST-1 to 7, SPEC R-LANG-6, EUSE section 2 | Unchanged. SPEC R-LANG-5 gains `during` in its list of optional clauses |
+| TIME R-HIST-1 to 7, SPEC R-LANG-6, EUSE section 2 | Unchanged. SPEC R-LANG-5 gains `during` in its list of optional clauses, and the order of the `starts` lines is an exception to R-LANG-11 |
 | TIME section 4, GBS:81 | It could not be written safely, because a culture between two pregnancies would count. With `during earlier` it can |
 | TIME section 5, gestational age from a due date | Unchanged. It is already a line in the plan |
 | EPIC R-EPIC-18 | Kept. A record never gets a pregnancy that Epic did not state |
 
 ## 8. Checks made, and what is untested
 
-- **Verified:** the table in section 3, the example in section 5, and that comparing by first and last possible day gives the same answer as trying every day (20,000 random cases). R-PREG-2, 4, 9, 10 and 11, and two timeframes that overlap, were not modeled. The new words have not been tried in the parser.
+- **Verified:** the table in section 3, the example in section 5, and that comparing by first and last possible day gives the same answer as trying every day (20,000 random cases). R-PREG-2, 4, 9, 10 and 11, and two timeframes that overlap, were not modeled. The new words have not been tried in the parser. In the second version the provider confirmed a pregnancy before a result could be accepted. Now a plan that needs to know whether the patient is pregnant asks that in an item of its own.
 - **Untested, because no test patient has a pregnancy:** everything marked Documented. In particular:
   1. whether the chosen due date can be told apart by `derivedFrom`;
   2. whether a due date comes as a plain date. If it came as midnight UTC, the first day would be one day off;
@@ -155,9 +156,9 @@ It reads and stores what Epic says, and works nothing out.
   7. whether Prism's Epic app is allowed to read these records.
 - These can be checked on a clinic's own test system with one invented pregnant patient. **That check should come before the Epic part is built.** The language part does not depend on it.
 
-## 9. Decision for the owner
+## 9. The owner's decision
 
-**May a care plan describe a timeframe and give it a name, in place of any built-in idea of pregnancy?** Recommended: yes.
+**Approved on 2027-01-01** ("Let's go with both your recommendations", to a message that asked this and one other question). The question was: **may a care plan describe a timeframe and give it a name, in place of any built-in idea of pregnancy?** Yes.
 
 - The care plan says when it starts, when it ends and how long it can last at most.
 - Each item then says "during this one", "during an earlier one", or "up to so many weeks after".
@@ -166,17 +167,20 @@ It reads and stores what Epic says, and works nothing out.
 
 Nothing else is open. The numbers and the order of the `starts` lines are for the author of each plan and the clinician who reviews it.
 
-## 10. If approved
+## 10. The cards
 
-None of these is written.
-
-| Card | Delivers | Needs |
+| Card | Delivers | Can it be built now? |
 |---|---|---|
-| `period` and `during`, read and checked | R-PREG-1, 3, 4, 5, 11 | The phase 2 parser |
-| Their effect | R-PREG-2, 3, 5 to 8, 10, 12 | P6.7b, and the slice for events |
-| The provider's answers | R-PREG-9 | P6.7d, P6.7e |
-| Check on a clinic's test system | The seven points of section 8 | Access to one |
-| Epic due dates, last periods and births read | R-PREG-13 to 16 | The check; P3.1e, P3.11b |
+| [P6.7n](../plans/2026-12-24-ppl-foundation/phases-1-7/P6.7n.md) | `period` and `during`, read and checked | Once phase 2 is merged |
+| [P6.7o](../plans/2026-12-24-ppl-foundation/phases-1-7/P6.7o.md) | When a timeframe starts and ends | After its slices of phase 6, with invented records |
+| [P6.7p](../plans/2026-12-24-ppl-foundation/phases-1-7/P6.7p.md) | The effect of `during` | The same |
+| [P6.7q](../plans/2026-12-24-ppl-foundation/phases-1-7/P6.7q.md) | The provider's answers | The same |
+| [P6.7r](../plans/2026-12-24-ppl-foundation/phases-1-7/P6.7r.md) | `check visits` | Last, after the check |
+| [P3.1f](../plans/2026-12-24-ppl-foundation/phases-1-7/P3.1f.md) | The seven points of section 8, on a clinic's test system | Waits for access |
+| [P3.11c](../plans/2026-12-24-ppl-foundation/phases-1-7/P3.11c.md) | Epic's pregnancy record types | Waits for P3.1f |
+| [P3.1g](../plans/2026-12-24-ppl-foundation/phases-1-7/P3.1g.md) | Epic's pregnancy records read and built | Waits for P3.1f |
+
+P6.7o and the cards after it come after P6.7i, which waits for SPEC R-FIX-4 points a and b.
 
 ## Sources
 
