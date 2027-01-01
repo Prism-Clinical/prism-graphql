@@ -28,6 +28,8 @@ export type DecisionValue =
 
 export interface Marker {
   readonly holes: readonly string[];
+  /** The causes of the unknown evidence that matters beside them. Only with R-FIX-5 on (P6.10, until P6.8). */
+  readonly causes?: readonly Cause[];
 }
 
 /** Per-declaration outputs (contract §4). Decisions carry supporting (True/False) or candidate (Unknown) IDs. */
@@ -74,7 +76,10 @@ export type RecommendationPreviewOutput<R = string> = Omit<RecommendationOutput<
   readonly disposition: RecommendationDisposition | { readonly marker: Marker };
 };
 
-export type ProgramOutput = DecisionOutput | QueryOutput | FindingOutput | RecommendationOutput | RecommendationPreviewOutput;
+/** Undecided items below this output that have no effect for this patient. Only with R-FIX-5 on (P6.10, until P6.8). */
+export type NoEffect = { readonly undecidedNoEffect?: readonly string[] };
+
+export type ProgramOutput = QueryOutput | ((DecisionOutput | FindingOutput | RecommendationOutput | RecommendationPreviewOutput) & NoEffect);
 
 /** One evaluated sub-expression, tied to its authored JSON Pointer. */
 export interface TraceStep {

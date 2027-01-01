@@ -9,7 +9,8 @@
 import { compiledKind, contractHoles, detach } from '../compile/compile';
 import type { CompiledDeclaration, CompiledPackage, Expr, PreviewPackage } from '../compile/types';
 import { compareCodePoints } from '../s1/resolve';
-import { baseEligibilityOf, kleeneAny, reduceRecommendation, type RecommendationReduction } from '../recommendation';
+import { matters, type EvaluatedValue } from '../matters';
+import { baseEligibilityOf, dispose, kleeneAny, reduceRecommendation, type RecommendationReduction } from '../recommendation';
 import { projectEvidence } from './project';
 import type {
   Cause,
@@ -17,6 +18,7 @@ import type {
   ExecutionInputError,
   ExecutionResult,
   FindingAttributes,
+  Marker,
   PreviewExecutionResult,
   ProgramOutput,
   SuppliedEvidence,
@@ -88,16 +90,50 @@ export function kleeneAll<R>(ds: readonly Decision<R>[], refs: RefOps<R>): Decis
   if (u.length > 0) return { kind: 'decision', value: 'Unknown', causes: sortCauses(u.flatMap((d) => d.causes)), ids: sortRefs(u.flatMap((d) => d.ids), refs) };
   return { kind: 'decision', value: 'True', causes: [], ids: sortRefs(ds.flatMap((d) => d.ids), refs) };
 }
-type Value<R> = Decision<R> | { kind: 'evidence'; evidence: EvidenceOf<R> } | { kind: 'marker'; holes: string[] };
+/** `causes`: those of the unknown evidence that matters beside the undecided items. Only with the setting below on. */
+type Marked = { kind: 'marker'; holes: string[]; causes: Cause[] };
+type Value<R> = Decision<R> | { kind: 'evidence'; evidence: EvidenceOf<R> } | Marked;
+
+/**
+ * TEMPORARY until P6.8, and off: an undecided item affects a result only where it matters (SPEC R-FIX-5, card
+ * P6.10). Only tests turn it on. Off, any undecided item below a result marks that result, as it always did.
+ */
+export const undecidedOnlyWhereItMatters = { on: false };
+
+/**
+ * `all` or `any` over values of which some depend on an undecided item. Off, the result does too. On, a decisive
+ * operand settles the result, and otherwise it is open: undecided, with the causes of its unknown operands. That
+ * is the path rule of `matters()`, because a settled condition names nothing that is below it.
+ */
+function combine<R>(vs: readonly Value<R>[], form: 'all' | 'any', refs: RefOps<R>): Decision<R> | Marked {
+  const ds = vs.filter((v): v is Decision<R> => v.kind === 'decision');
+  const open = vs.filter((v): v is Marked => v.kind === 'marker');
+  const d = form === 'all' ? kleeneAll(ds, refs) : kleeneAny(ds, refs);
+  if (open.length === 0 || (undecidedOnlyWhereItMatters.on && d.value === (form === 'all' ? 'False' : 'True'))) return d;
+  return {
+    kind: 'marker',
+    holes: [...new Set(open.flatMap((m) => m.holes))].sort(compareCodePoints),
+    causes: undecidedOnlyWhereItMatters.on ? sortCauses([...d.causes, ...open.flatMap((m) => m.causes)]) : [],
+  };
+}
+/** What an output says of a mark. */
+const markerOf = (m: Marked): Marker => (m.causes.length > 0 ? { holes: m.holes, causes: m.causes } : { holes: m.holes });
 
 function showValue<R>(v: Value<R>, refs: RefOps<R>): string {
-  if (v.kind === 'marker') return `Marker[${v.holes.join(', ')}]`;
+  if (v.kind === 'marker') return `Marker[${v.holes.join(', ')}]${v.causes.length > 0 ? ` with Unknown(${v.causes.join(', ')})` : ''}`;
   if (v.kind === 'evidence') {
     const e = v.evidence;
     return e.status === 'Known' ? `Known(${e.value}, [${e.supportingEvidenceIds.map(refs.label).join(', ')}])` : `Unresolved{${e.causes.join(', ')}}`;
   }
   return v.value === 'Unknown' ? `Unknown(${v.causes.join(', ')})` : v.value;
 }
+
+const settled = <R>(v: Value<R>): EvaluatedValue => {
+  if (v.kind === 'evidence') return v.evidence.status === 'Unresolved' ? 'Open' : v.evidence.value ? 'True' : 'False';
+  return v.kind === 'marker' || v.value === 'Unknown' ? 'Open' : v.value;
+};
+/** The value is swapped only when it is known: "not unknown" is unknown, with its causes (R-DL-5). */
+const negated = <R>(d: Decision<R>): Decision<R> => ({ kind: 'decision', value: d.value === 'True' ? 'False' : d.value === 'False' ? 'True' : 'Unknown', causes: [...d.causes], ids: [...d.ids] });
 
 // ---------- input validation (never patient uncertainty)
 
@@ -192,13 +228,14 @@ function evaluate<R>(pkg: CompiledPackage | PreviewPackage, evidence: ReadonlyMa
   const outputs: [string, ProgramOutput][] = [];
   const trace: TraceEntry[] = [];
   const attributes: [string, FindingAttributes][] = [];
+  const conditions = new Map<Expr, EvaluatedValue>();
   const staticMarkers = new Map(('markers' in pkg ? pkg.markers : []).map((m) => [m.output, m.holes]));
 
   /** The declarations and holes a sub-expression's steps read directly. */
   const readsOf = (ss: readonly TraceStep[]): string[] => [...new Set(ss.flatMap((x) => (x.form === 'ref' || x.form === 'hole' ? x.uses : [])))];
   const expr = (e: Expr, steps: TraceStep[]): V => {
     if (e.form === 'hole') {
-      const v: V = { kind: 'marker', holes: [e.hole] };
+      const v: V = { kind: 'marker', holes: [e.hole], causes: [] };
       steps.push({ source: e.location, form: 'hole', result: show(v), uses: [e.hole], because: `authoring hole ${e.hole}: incomplete authoring, not patient uncertainty` });
       return v;
     }
@@ -228,7 +265,6 @@ function evaluate<R>(pkg: CompiledPackage | PreviewPackage, evidence: ReadonlyMa
       return v;
     }
     if (e.form === 'not') {
-      // The value is swapped only when it is known: "not unknown" is unknown, with its causes (R-DL-5).
       const before = steps.length;
       const a = expr(e.arg, steps);
       const uses = readsOf(steps.slice(before));
@@ -239,9 +275,10 @@ function evaluate<R>(pkg: CompiledPackage | PreviewPackage, evidence: ReadonlyMa
         because = `the operand depends on authoring hole(s) ${a.holes.join(', ')}; Boolean simplification never removes a marker`;
       } else {
         const d = a as D;
-        v = { kind: 'decision', value: d.value === 'True' ? 'False' : d.value === 'False' ? 'True' : 'Unknown', causes: [...d.causes], ids: [...d.ids] };
+        v = negated(d);
         because = `not ${show(a)} = ${show(v)} (the value is swapped only when it is known; causes and evidence are kept)`;
       }
+      conditions.set(e, settled(v));
       steps.push({ source: e.location, form: 'not', result: show(v), uses, because });
       return v;
     }
@@ -255,8 +292,11 @@ function evaluate<R>(pkg: CompiledPackage | PreviewPackage, evidence: ReadonlyMa
     let v: V;
     let because: string;
     if (marked.length > 0) {
-      v = { kind: 'marker', holes: [...new Set(marked.flatMap((o) => (o.v as { holes: string[] }).holes))].sort(compareCodePoints) };
-      because = `an operand depends on authoring hole(s) ${v.holes.join(', ')}; Boolean simplification never removes a marker`;
+      const m = combine(ops.map((o) => o.v), e.form, refs);
+      v = m;
+      because = m.kind === 'decision'
+        ? `${e.form}(${ops.map((o) => show(o.v)).join(', ')}) = ${show(m)} (Kleene; support from the ${m.value} operands, so the undecided operand(s) have no effect here)`
+        : `an operand depends on authoring hole(s) ${m.holes.join(', ')}; Boolean simplification never removes a marker${undecidedOnlyWhereItMatters.on ? ' that could still change the value' : ''}`;
     } else {
       const ds = ops.map((o) => o.v as D);
       const f = ds.filter((d) => d.value === 'False');
@@ -274,12 +314,13 @@ function evaluate<R>(pkg: CompiledPackage | PreviewPackage, evidence: ReadonlyMa
           : `all(${ds.map(show).join(', ')}) = ${show(v)} (Kleene; ${f.length > 0 ? 'support from the False operands' : u.length > 0 ? 'causes and candidates from the Unknown operands' : 'support from every operand'})`;
       }
     }
+    conditions.set(e, settled(v));
     steps.push({ source: e.location, form: e.form, result: show(v), uses: [...new Set(ops.flatMap((o) => o.uses))], because });
     return v;
   };
 
   const decisionOutput = (v: V, field: 'decision' | 'status'): ProgramOutput => {
-    if (v.kind === 'marker') return (field === 'decision' ? { marker: { holes: v.holes } } : { status: { marker: { holes: v.holes } } }) as ProgramOutput;
+    if (v.kind === 'marker') return (field === 'decision' ? { marker: markerOf(v) } : { status: { marker: markerOf(v) } }) as ProgramOutput;
     const d = v as D;
     const value: DecisionValue = d.value === 'Unknown' ? { value: 'Unknown', causes: d.causes } : { value: d.value };
     const ids = d.value === 'Unknown' ? { candidateEvidenceIds: d.ids } : { supportingEvidenceIds: d.ids };
@@ -288,7 +329,28 @@ function evaluate<R>(pkg: CompiledPackage | PreviewPackage, evidence: ReadonlyMa
   const checkMarker = (output: string, v: V) => {
     const expected = staticMarkers.get(output) ?? [];
     const got = v.kind === 'marker' ? v.holes : [];
+    // An item that does not matter for this patient is not named.
+    if (undecidedOnlyWhereItMatters.on && got.every((hole) => expected.includes(hole))) return;
     if (expected.join('\u0000') !== got.join('\u0000')) throw new Error(`invariant: ${output} marker ${got} differs from the compiler's static marker ${expected}`);
+  };
+
+  /** The undecided items below an output that its result does not name: "undecided, no effect for this patient". */
+  const noEffect = (output: string, v: V): { undecidedNoEffect?: readonly string[] } => {
+    const named = v.kind === 'marker' ? v.holes : [];
+    const rest = undecidedOnlyWhereItMatters.on ? (staticMarkers.get(output) ?? []).filter((hole) => !named.includes(hole)) : [];
+    return rest.length > 0 ? { undecidedNoEffect: rest } : {};
+  };
+
+  /** R-FIX-5: the undecided items that matter to a finding or recommendation, with the causes of the unknown evidence that does. Null without such an item. */
+  const undecided = (output: string, part: 'status' | 'disposition'): Marked | null => {
+    const found = [...matters(pkg, output, { declarations: new Map([...values].map(([id, v]) => [id, settled(v)])), conditions })];
+    // By what each name is here, because a JSON program may give a hole elsewhere the ID of a query.
+    const holes = (staticMarkers.get(`${output}.${part}`) ?? []).filter((hole) => found.includes(hole));
+    const causes = found.flatMap((name) => {
+      const v = values.get(name);
+      return v?.kind === 'evidence' && v.evidence.status === 'Unresolved' ? v.evidence.causes : [];
+    });
+    return holes.length === 0 ? null : { kind: 'marker', holes, causes: sortCauses(causes) };
   };
 
   for (const d of pkg.declarations as readonly CompiledDeclaration[]) {
@@ -297,7 +359,7 @@ function evaluate<R>(pkg: CompiledPackage | PreviewPackage, evidence: ReadonlyMa
       const source = `${d.location}/contract`;
       const holes = contractHoles(d.contract);
       if (holes.length > 0) {
-        const v: V = { kind: 'marker', holes: [...holes].sort(compareCodePoints) };
+        const v: V = { kind: 'marker', holes: [...holes].sort(compareCodePoints), causes: [] };
         values.set(d.id, v);
         checkMarker(d.id, v);
         // The stages a raw-input preview actually ran for this query; isolated execution runs none.
@@ -324,17 +386,18 @@ function evaluate<R>(pkg: CompiledPackage | PreviewPackage, evidence: ReadonlyMa
       const v = expr(d.expr, steps);
       values.set(d.id, v);
       checkMarker(d.id, v);
-      outputs.push([d.id, decisionOutput(v, 'decision')]);
+      outputs.push([d.id, { ...decisionOutput(v, 'decision'), ...noEffect(d.id, v) }]);
       trace.push({ output: d.id, source: `${d.location}/expr`, result: show(v), because: (steps[steps.length - 1] as TraceStep).because, steps });
     } else if (d.kind === 'Recommendation') {
-      recommendation(d, pkg, values, refs, expr, show, checkMarker, outputs, trace);
+      recommendation(d, pkg, values, undecided, refs, expr, show, checkMarker, noEffect, outputs, trace);
     } else {
-      const v = expr(d.status, steps);
+      const value = expr(d.status, steps);
+      const v = undecidedOnlyWhereItMatters.on && value.kind === 'marker' ? (undecided(d.id, 'status') as Marked) : value;
       checkMarker(`${d.id}.status`, v);
-      const out = decisionOutput(v, 'status') as { [k: string]: unknown };
+      const out = { ...decisionOutput(v, 'status'), ...noEffect(`${d.id}.status`, v) } as { [k: string]: unknown };
       trace.push({ output: `${d.id}.status`, source: `${d.location}/status`, result: show(v), because: `${(steps[steps.length - 1] as TraceStep).because}. A False status says only that this finding is not established`, steps });
       if (d.urgency) {
-        const u: V = { kind: 'marker', holes: [d.urgency.hole] };
+        const u: V = { kind: 'marker', holes: [d.urgency.hole], causes: [] };
         checkMarker(`${d.id}.urgency`, u);
         out['urgency'] = { marker: { holes: u.holes } };
         const source = d.urgency.location.replace(/\/hole$/, '');
@@ -371,15 +434,17 @@ function recommendation<R>(
   d: Extract<CompiledDeclaration, { kind: 'Recommendation' }>,
   pkg: CompiledPackage | PreviewPackage,
   values: ReadonlyMap<string, Value<R>>,
+  undecided: (output: string, part: 'status' | 'disposition') => Marked | null,
   refs: RefOps<R>,
   expr: (e: Expr, steps: TraceStep[]) => Value<R>,
   show: (v: Value<R>) => string,
   checkMarker: (output: string, v: Value<R>) => void,
+  noEffect: (output: string, v: Value<R>) => object,
   outputs: [string, ProgramOutput][],
   trace: TraceEntry[],
 ): void {
   type D = Decision<R>;
-  type M = { kind: 'marker'; holes: string[] };
+  type M = Marked;
   const appId = pkg.applicabilityId;
   const app = values.get(appId) as Value<R>;
   const iSteps: TraceStep[] = [];
@@ -389,7 +454,7 @@ function recommendation<R>(
   const group = (g: Extract<CompiledDeclaration, { kind: 'Recommendation' }>['prerequisites'], steps: TraceStep[]): Value<R>[] => {
     if (g.kind === 'elements') return g.elements.map((e) => expr(e, steps));
     steps.push({ source: g.location, form: 'hole', result: `Marker[${g.hole}]`, uses: [g.hole], because: `whole-group authoring hole ${g.hole}: incomplete authoring, not patient uncertainty and not an empty group` });
-    return [{ kind: 'marker', holes: [g.hole] }];
+    return [{ kind: 'marker', holes: [g.hole], causes: [] }];
   };
   const pSteps: TraceStep[] = [];
   const ps = group(d.prerequisites, pSteps);
@@ -399,13 +464,8 @@ function recommendation<R>(
     if (v.kind === 'evidence') throw new Error(`invariant: Recommendation ${d.id} read query evidence directly`);
     return v.kind === 'decision';
   };
-  /** The union of the inputs' holes, or null when every input is a complete Decision. */
-  const marked = (vs: readonly (Value<R> | null)[]): M | null => {
-    const holes = new Set(vs.flatMap((v) => (v && v.kind === 'marker' ? v.holes : [])));
-    return holes.size > 0 ? { kind: 'marker', holes: [...holes].sort(compareCodePoints) } : null;
-  };
   const component = (v: Value<R>) => {
-    if (!isD(v)) return { marker: { holes: (v as M).holes } };
+    if (!isD(v)) return { marker: markerOf(v as M) };
     const value: DecisionValue = v.value === 'Unknown' ? { value: 'Unknown', causes: v.causes } : { value: v.value };
     const ids = sortRefs(v.ids, refs);
     return v.value === 'Unknown' ? { decision: value, candidateEvidenceIds: ids } : { decision: value, supportingEvidenceIds: ids };
@@ -426,20 +486,20 @@ function recommendation<R>(
     disposition = red.disposition;
     r = { ...red };
   } else {
-    i = marked([app, local]) ?? kleeneAll([app as D, local as D], refs);
-    p = marked(ps) ?? kleeneAll(ps as D[], refs);
-    x = marked(xs) ?? kleeneAny(xs as D[], refs);
-    base = marked([i, p, x]) ?? baseEligibilityOf(i as D, p as D, x as D, refs);
-    // Unreachable unmarked: a complete disposition means every input is complete (the branch above).
-    const dm = marked([base, safetyHole ? { kind: 'marker', holes: [safetyHole] } : null]) as M;
-    disposition = { marker: { holes: dm.holes } };
+    i = combine([app, local], 'all', refs);
+    p = combine(ps, 'all', refs);
+    x = combine(xs, 'any', refs);
+    base = [i, p, x].every(isD) ? baseEligibilityOf(i as D, p as D, x as D, refs) : combine([i, p, isD(x) ? negated(x) : x], 'all', refs);
+    const named = undecidedOnlyWhereItMatters.on ? undecided(d.id, 'disposition') : combine([base, ...(safetyHole ? [{ kind: 'marker' as const, holes: [safetyHole], causes: [] }] : [])], 'all', refs) as M;
+    // No undecided item matters: what is open is unknown evidence only, and the rows of today's table decide.
+    disposition = named === null ? dispose(i as D, p as D, x as D, base as D) : { marker: markerOf(named) };
     r = {
       applicability: component(app),
       indicationLocal: component(local),
       indication: component(i),
       prerequisites: component(p),
       exclusions: component(x),
-      baseEligibility: isD(base) ? (base.value === 'Unknown' ? { value: 'Unknown', causes: base.causes } : { value: base.value }) : { marker: { holes: base.holes } },
+      baseEligibility: isD(base) ? (base.value === 'Unknown' ? { value: 'Unknown', causes: base.causes } : { value: base.value }) : { marker: markerOf(base as M) },
       unresolvedComponents: ([['indication', i], ['prerequisites', p], ['exclusions', x]] as const).filter(([, v]) => isD(v) && v.value === 'Unknown').map(([n]) => n),
       selection: 'NotInChoice',
       // A safety hole is incomplete authoring: never "no checks declared".
@@ -449,7 +509,7 @@ function recommendation<R>(
       finalization: 'NotSupported',
     };
   }
-  const dispositionValue: Value<R> = 'marker' in (disposition as object) ? { kind: 'marker', holes: (disposition as { marker: { holes: string[] } }).marker.holes } : { kind: 'decision', value: 'True', causes: [], ids: [] };
+  const dispositionValue: Value<R> = 'marker' in (disposition as object) ? { kind: 'marker', causes: [], ...(disposition as { marker: { holes: string[] } }).marker } : { kind: 'decision', value: 'True', causes: [], ids: [] };
   // Every evaluated marker equals the compiler's static marker for that output (R1 §4, D-R1-6).
   checkMarker(`${d.id}.indication`, i);
   checkMarker(`${d.id}.prerequisites`, p);
@@ -457,8 +517,8 @@ function recommendation<R>(
   checkMarker(`${d.id}.baseEligibility`, base);
   checkMarker(`${d.id}.disposition`, dispositionValue);
 
-  outputs.push([d.id, { identity: { package: pkg.packageId, recommendation: d.id }, action: { kind: d.action.kind, text: d.action.text, cites: d.action.cites }, ...r } as unknown as ProgramOutput]);
-  const v = (c: Value<R>) => (isD(c) ? showDecision(c.value === 'Unknown' ? { value: 'Unknown', causes: c.causes } : { value: c.value }) : `Marker[${(c as M).holes.join(', ')}]`);
+  outputs.push([d.id, { identity: { package: pkg.packageId, recommendation: d.id }, action: { kind: d.action.kind, text: d.action.text, cites: d.action.cites }, ...r, ...noEffect(`${d.id}.disposition`, dispositionValue) } as unknown as ProgramOutput]);
+  const v = (c: Value<R>) => (isD(c) ? showDecision(c.value === 'Unknown' ? { value: 'Unknown', causes: c.causes } : { value: c.value }) : show(c));
   const hole = (c: Value<R>, what: string) => `${what} depends on authoring hole(s) ${(c as M).holes.join(', ')}: incomplete authoring, not patient uncertainty; Boolean simplification never removes a marker`;
   const count = (n: number) => `${n} element${n === 1 ? '' : 's'}`;
   const groupBecause = (g: Value<R>, elems: Value<R>[], authored: { kind: string }, name: 'P' | 'X', op: 'all' | 'any', empty: string) =>
@@ -493,7 +553,7 @@ function recommendation<R>(
       : {
           output: `${d.id}.disposition`, source: d.location,
           result: `${disp.value} / ${disp.reason}${(disp.qualifications ?? []).length > 0 ? ` [${(disp.qualifications ?? []).join(', ')}]` : ''}`,
-          because: `${ROWS[disp.reason as string]}${(disp.qualifications ?? []).length > 0 ? '; INDICATION_UNRESOLVED because I is Unknown' : ''}. Safety: ${(r['safety'] as { policy: string }).policy} declares no checks (NoChecksDeclared); no safety assessment ran. Review: clinician required; finalization not supported`,
+          because: `${ROWS[disp.reason as string]}${(disp.qualifications ?? []).length > 0 ? '; INDICATION_UNRESOLVED because I is Unknown' : ''}. Safety: ${safetyHole ? `authoring hole ${safetyHole}, which cannot change this result` : `${(r['safety'] as { policy: string }).policy} declares no checks (NoChecksDeclared)`}; no safety assessment ran. Review: clinician required; finalization not supported`,
           steps: [],
         },
   );

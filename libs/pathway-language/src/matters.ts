@@ -2,8 +2,8 @@
  * EXPERIMENTAL, NONCLINICAL. What matters for one patient (SPEC R-FIX-5, card P6.9): the unknown evidence
  * and undecided items that could still change one finding or recommendation.
  *
- * Pure, and used by no evaluation yet: P6.10 (undecided only where it matters) and P6.11 (questions only
- * where they matter) call it, so that one function decides for both. It may list an item that could not
+ * Pure. P6.10 (undecided only where it matters, off until P6.8; `src/execute/execute.ts`) calls it, and P6.11
+ * (questions only where they matter) will, so that one function decides for both. It may list an item that could not
  * change the result (`X or not X`), and never leaves out one that could.
  */
 import { contractHoles } from './compile/markers';
