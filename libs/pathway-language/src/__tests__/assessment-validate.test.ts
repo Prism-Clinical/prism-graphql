@@ -27,7 +27,7 @@ import {
   type CompiledPackage,
 } from '../index';
 import { gerd, uti } from './support/programs';
-import { needTyped } from './support/typed-records';
+import { needTyped, withTypedContent } from './support/typed-records';
 
 type P = 'G' | 'H';
 const source = (p: P): string => (p === 'G' ? gerd() : uti());
@@ -140,7 +140,8 @@ function input(p: P, over: Over = {}): AssessmentValidationInput {
     ...over,
   } as AssessmentValidationInput;
 }
-const run = (p: P, over: Over = {}) => validate(input(p, over));
+/** P5.7a: the content goes in as typed records and statements. */
+const run = (p: P, over: Over = {}) => validate(withTypedContent(input(p, over)));
 const rejected = (reason: string) => expect.objectContaining({ outcome: 'rejected', reason });
 const configError = (p: P, over: Over, message?: RegExp) => {
   expect(() => run(p, over)).toThrow(AssessmentValidationConfigurationError);
@@ -254,7 +255,7 @@ describe('request and binding (steps 3, 6, 7; PA-009/010/012)', () => {
     ['G', 'H'],
     ['H', 'G'],
   ] as const)('a correctly bound %s response validated against the current %s package → WrongPackage', (asked, current) => {
-    expect(validate({ ...input(asked), package: pkgOf(current) })).toEqual(rejected('WrongPackage'));
+    expect(validate(withTypedContent({ ...input(asked), package: pkgOf(current) }))).toEqual(rejected('WrongPackage'));
   });
 });
 
@@ -516,7 +517,7 @@ describe('ownership of the accepted result (PA-032)', () => {
   });
   it('validating against an identical recompilation binds to that object only', () => {
     const again = compiled(source('G'));
-    const r = validate({ ...input('G'), package: again });
+    const r = validate(withTypedContent({ ...input('G'), package: again }));
     expect(boundAcceptance(r, again, 'q.demo')).toBe(r);
     expect(() => boundAcceptance(r, pkgOf('G'), 'q.demo')).toThrow(/another package object/);
   });

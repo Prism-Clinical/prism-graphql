@@ -19,6 +19,7 @@ import {
 } from '../index';
 import { gerd, uti } from './support/programs';
 import { oldForm } from '../s1/payload';
+import { withTypedContent, withTypedParent } from './support/typed-records';
 
 const TEXT = { G: gerd, H: uti };
 type P = 'G' | 'H';
@@ -100,7 +101,7 @@ const base = (requests: unknown[]): State => ({ content: N, requests, registry: 
 /** A genuine B4 result for request `requestId` (found in state.requests) at state.content. */
 function validation(pkg: CompiledPackage, s: State, requestId: string, responseId: string, answer: string, subject = 'P1') {
   const req = (s.requests as { requestId: string }[]).find((r) => r.requestId === requestId) as unknown as { requestId: string } & ReturnType<typeof binding>;
-  return validate({
+  return validate(withTypedContent({
     package: pkg,
     subject,
     contextEpisode: { known: 'E1' },
@@ -112,7 +113,7 @@ function validation(pkg: CompiledPackage, s: State, requestId: string, responseI
     registry: json(s.registry),
     actor: { actorId: ACTOR, grants: ['P1', 'P2', 'P3', ''].map((x) => ({ action: 'respond-assessment', subject: x })) },
     submission: { envelope: 'ppl-assessment-response/0', requestId, responseId, binding: { needKey: req.needKey, descriptorDigest: req.descriptorDigest, originSnapshot: req.originSnapshot }, answer },
-  } as AssessmentValidationInput);
+  } as AssessmentValidationInput));
 }
 function accept(pkg: CompiledPackage, s: State, requestId: string, responseId: string, answer: string, subject = 'P1') {
   const r = validation(pkg, s, requestId, responseId, answer, subject);
@@ -120,7 +121,7 @@ function accept(pkg: CompiledPackage, s: State, requestId: string, responseId: s
   return r;
 }
 const run = (pkg: CompiledPackage, s: State, accepted: unknown[], next: unknown = statements('snap-2'), over: object = {}) =>
-  nextInput({ package: pkg, parent: json(s.content), requests: json(s.requests), registry: json(s.registry), accepted, next, ...over } as never);
+  nextInput(withTypedParent({ package: pkg, parent: json(s.content), requests: json(s.requests), registry: json(s.registry), accepted, next, ...over }) as never);
 const rejects = (f: () => unknown, message: RegExp) => {
   expect(f).toThrow(AssessmentSnapshotConfigurationError);
   expect(f).toThrow(message);

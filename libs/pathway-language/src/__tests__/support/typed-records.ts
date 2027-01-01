@@ -36,7 +36,7 @@ const unread = (v: unknown): UnreadValue =>
   v === null || typeof v === 'boolean' || typeof v === 'string'
     ? v
     : typeof v === 'number'
-      ? { number: String(v) }
+      ? { number: Object.is(v, -0) ? '-0' : String(v) }
       : Array.isArray(v)
         ? v.map(unread)
         : { members: Object.fromEntries(Object.entries(v as J).map(([k, x]) => [k, unread(x)])) };
@@ -92,7 +92,7 @@ export const typedRetraction = (r: J) =>
 const STATEMENT = ['recordType', 'subject', 'sources'];
 const statement = (s: J, names: string[], ok: { [name: string]: (v: unknown) => boolean } = {}) => ({
   id: s.id,
-  appliesTo: s.appliesTo === undefined ? absent : isObject(s.appliesTo) ? field(s.appliesTo.snapshot) : malformed(unread(s.appliesTo)),
+  appliesTo: s.appliesTo === undefined ? absent : isObject(s.appliesTo) && Object.keys(s.appliesTo).every((k) => k === 'snapshot') ? field(s.appliesTo.snapshot) : malformed(unread(s.appliesTo)),
   ...Object.fromEntries([...STATEMENT, ...names].map((n) => [n, field(s[n], n === 'sources' ? texts : ok[n])])),
   unrecognized: others(s, ['id', 'appliesTo', ...STATEMENT, ...names]),
 });
@@ -119,3 +119,53 @@ export const executeTyped = (pkg: CompiledPackage, raw: J) => experimentalExecut
 export const previewTyped = (pkg: PreviewPackage, raw: J) => experimentalExecutePreviewFromRecords({ package: pkg, ...typedInput(raw) });
 /** The Need of one query on the test's JSON records, through the typed entry point (card P5.7b). */
 export const needTyped = (pkg: CompiledPackage, query: string, raw: J) => experimentalQueryNeedFromRecords({ package: pkg, query, ...typedInput(raw) });
+
+/** The statements of a snapshot, as the assessment functions take them since P3.15. */
+export const typedStatements = (s: J) => ({ id: s.id, coverage: s.coverage.map(typedCoverage), failures: s.failures.map(typedFailure), rejectedItems: s.rejectedItems.map(typedRejectedItem) });
+/** Snapshot content as typed records, retractions and statements. */
+export const typedContent = (c: J) => ({ revisions: c.revisions.map(typedRecord), retractions: c.retractions.map(typedRetraction), snapshot: typedStatements(c.snapshot) });
+/**
+ * An input of an assessment function with its content typed. Content that no typed value can hold (a test of how
+ * bad JSON is refused: a list that is not a list, a record with no key) is handed over as it is, until P5.8.
+ */
+/**
+ * True when `v` is plain JSON data all the way down: no accessor, function, symbol, cycle, extra member on a list,
+ * or -0. Those are what the raw-record functions refuse as not JSON; no typed value says the same thing, so a test
+ * of them stays on the raw path. Looks at descriptors, so no getter runs.
+ */
+const plainData = (v: unknown, seen = new Set<unknown>()): boolean => {
+  if (v === null || typeof v === 'string' || typeof v === 'boolean') return true;
+  if (typeof v === 'number') return !Object.is(v, -0);
+  if (typeof v !== 'object' || seen.has(v)) return false;
+  seen.add(v);
+  const list = Array.isArray(v);
+  if (!list && ![Object.prototype, null].includes(Object.getPrototypeOf(v))) return false;
+  return Reflect.ownKeys(v).every((key) => {
+    if (typeof key === 'symbol') return false;
+    if (list && key === 'length') return true;
+    if (list && !/^(0|[1-9][0-9]*)$/.test(key)) return false;
+    const d = Object.getOwnPropertyDescriptor(v, key)!;
+    return 'value' in d && plainData(d.value, seen);
+  });
+};
+const needPlain = (v: unknown): void => {
+  if (!plainData(v)) throw new Error('not plain data');
+};
+export const withTypedContent = <T extends J>(input: T): T => {
+  try {
+    needPlain([input.revisions, input.retractions, input.snapshot]);
+    return { ...input, ...typedContent(input) };
+  } catch {
+    return input;
+  }
+};
+/** The same for the input of the snapshot builder: its `parent` content and its `next` statements. */
+export const withTypedParent = <T extends J>(input: T): T => {
+  try {
+    needPlain([input.parent, input.next]);
+    return { ...input, parent: typedContent(input.parent), next: typedStatements(input.next) };
+  } catch {
+    return input;
+  }
+};
+
