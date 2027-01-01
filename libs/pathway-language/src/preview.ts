@@ -13,6 +13,7 @@
 import { checkInputFields, PREVIEW_INPUT_FIELDS, selectWithSettings, type QuerySelectionInput } from './bound';
 import { compiledKind, contractHoles, detach } from './compile/compile';
 import type { CriterionSlot, IncompleteExplicitAssertionContract, PreviewPackage } from './compile/types';
+import { quote } from './quote';
 import { compareCodePoints } from './s1/resolve';
 import type { Defect, KeyStatus, NodeRef, RecordKey, S1Cause } from './s1/types';
 import type { Disposition, PossibleSelection, SelectionResult, SelectionStatus, UnresolvedBy } from './s4/types';
@@ -117,7 +118,7 @@ export function evaluatePreviewQuery(input: PreviewQueryInput): PreviewQueryResu
   if (kind !== 'PreviewPackage') fail('package must be a PreviewPackage produced by experimentalCompilePreview in this process');
   const pkg = input.package;
   const decl = pkg.declarations.find((d) => d.id === input.query);
-  if (!decl || decl.kind !== 'EvidenceQuery') return fail(`query ${JSON.stringify(input.query)} is not an EvidenceQuery of the package`);
+  if (!decl || decl.kind !== 'EvidenceQuery') return fail(`query ${quote(input.query)} is not an EvidenceQuery of the package`);
   const contract = decl.contract;
   // Scope restriction of this slice, not a semantic limit: per-record preview of a complete query
   // would need no S6; only its final query result does.

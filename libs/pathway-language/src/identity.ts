@@ -14,6 +14,7 @@ import { legacyAdmissibleRules } from './compile/legacy-rules';
 import type { CompiledDeclaration, CompiledPackage, CompiledProgram, EncounterRule, ExplicitAssertionContract, PreviewPackage } from './compile/types';
 import { capture } from './execute/raw';
 import { idHash, type IdValue } from './identity/encode';
+import { quote } from './quote';
 import { jsonValueProblem } from './s1/payload';
 import type { Code } from './s2/types';
 import { checkContext as checkEncounter } from './s3/encounter';
@@ -179,7 +180,7 @@ export function needIdentity(input: NeedIdentityInput): NeedIdentityResult {
   const query = fields.get('query');
   if (typeof query !== 'string') fail('query must be a string');
   const decl = program.declarations.find((d) => d.id === query);
-  if (!decl || decl.kind !== 'EvidenceQuery') return fail(`query ${JSON.stringify(query)} is not an EvidenceQuery of the package`);
+  if (!decl || decl.kind !== 'EvidenceQuery') return fail(`query ${quote(query)} is not an EvidenceQuery of the package`);
 
   // 4.
   const subject = fields.get('subject');

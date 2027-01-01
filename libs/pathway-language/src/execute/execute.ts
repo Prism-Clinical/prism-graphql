@@ -8,6 +8,7 @@
  */
 import { compiledKind, contractHoles, detach } from '../compile/compile';
 import type { CompiledDeclaration, CompiledPackage, Expr, PreviewPackage } from '../compile/types';
+import { quote } from '../quote';
 import { compareCodePoints } from '../s1/resolve';
 import { baseEligibilityOf, kleeneAny, reduceRecommendation, type RecommendationReduction } from '../recommendation';
 import { projectEvidence } from './project';
@@ -109,7 +110,7 @@ export function elementProblem(x: unknown, name: string, valid: (v: unknown) => 
   if (!Array.isArray(x)) return `${name} must be an array`;
   for (let i = 0; i < x.length; i += 1) {
     if (!Object.prototype.hasOwnProperty.call(x, i)) return `${name}[${i}] is missing (sparse array)`;
-    if (!valid(x[i])) return `${name}[${i}] is ${x[i] === undefined ? 'undefined' : JSON.stringify(x[i])}, not ${expected}`;
+    if (!valid(x[i])) return `${name}[${i}] is ${quote(x[i])}, not ${expected}`;
   }
   return null;
 }

@@ -11,6 +11,7 @@
  * own in a case are written on purpose, as in a record (R-CASE-1): `malformed null`, `malformed boolean 'true'`
  * and `malformed number '5'`. A submitted answer may hold any of them.
  */
+import { quote } from '../quote';
 import { malformed } from '../record/build';
 import type { JsonValue } from '../s1/types';
 import type { PplCode } from '../text/diagnostic';
@@ -53,7 +54,7 @@ function value(node: CaseValueNode, report: Report): { readonly data: JsonValue 
       // The data of these statements is JSON, whose numbers are 64-bit. `text` is the number's normal form (R-REC-2),
       // so the number is held exactly when the 64-bit number has that same normal form. It is never rounded.
       const number = Number(text);
-      const exact = Number.isFinite(number) && (malformed({ number: JSON.stringify(number) }) as unknown as { text: string }).text === text;
+      const exact = Number.isFinite(number) && (malformed({ number: String(number) }) as unknown as { text: string }).text === text;
       return exact ? { data: number } : refuse(`The number ${text} cannot be held exactly in 64 bits, which is what the data of an assessment statement holds. It is not rounded.`);
     }
     case 'date':
@@ -78,11 +79,11 @@ export function writeData(data: JsonValue): string {
   if (typeof data === 'boolean') return `malformed boolean '${data}'`;
   if (typeof data === 'number') {
     if (!Number.isFinite(data)) throw new Error(`${data} is not a number a case file can state.`);
-    return `malformed number '${JSON.stringify(data)}'`;
+    return `malformed number '${String(data)}'`;
   }
   if (Array.isArray(data)) return data.length === 0 ? '{ }' : `{ ${data.map(writeData).join(', ')} }`;
   const members = Object.entries(data as CaseData).map(([name, member]) => {
-    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) throw new Error(`${JSON.stringify(name)} is not a field name a case file can state: a field name is one word.`);
+    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) throw new Error(`${quote(name)} is not a field name a case file can state: a field name is one word.`);
     return `${name}: ${writeData(member as JsonValue)}`;
   });
   return members.length === 0 ? 'Tuple { }' : `Tuple { ${members.join(', ')} }`;

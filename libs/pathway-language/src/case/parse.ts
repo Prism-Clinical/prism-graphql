@@ -28,6 +28,7 @@ import {
 } from '../record/build';
 import type { AcquisitionFailure, CoverageStatement, EvaluationContext, EvidenceRecord, Field, RejectedItem, Retraction, Unrecognized } from '../record/types';
 import { readNumber } from '../number';
+import { quote as quoted } from '../quote';
 // A case file is a source of records, so its reader is the one place outside the time module that asks the clinic's clock (owner, 2027-01-01).
 import { checkZone, clinicClock, toRecordDate } from '../clinic-time';
 import { isRefused, readDate, readMoment, readPartialDate, recordDate, type RecordDate } from '../time';
@@ -70,7 +71,8 @@ const STATEMENTS = "The statements of a case are 'program', 'subject', 'episode'
 const KINDS = ['null', 'number', 'boolean', 'text', 'structure'];
 const TIME_FORM = "A case writes a time as the clinic's local time with its offset, such as @2026-12-27T20:00:00.000-05:00, and states the clinic's time zone once: zone 'America/New_York'.";
 const before = (a: Position, b: Position): boolean => a.line < b.line || (a.line === b.line && a.column < b.column);
-const quote = (text: string): string => `'${text.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
+/** Text as a case writes it, in single quotes. */
+const quote = (text: string): string => quoted(text, "'");
 
 type Report = (code: PplCode, span: Span, message: string, related?: Span) => void;
 

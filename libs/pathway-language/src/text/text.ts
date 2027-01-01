@@ -1,4 +1,5 @@
 import type { Token } from 'antlr4ng';
+import { quote } from '../quote';
 import type { PplCode } from './diagnostic';
 import { PplParser } from './grammar/generated/PplParser';
 import { hex, isInvisible } from './source';
@@ -112,7 +113,7 @@ export interface ListItem {
   readonly shown: string;
 }
 export const asNames = (nodes: readonly TextNode[]): ListItem[] => nodes.map(({ span, value }) => ({ span, key: value, shown: `"${value}"` }));
-export const asTexts = (nodes: readonly { span: Span; value: string }[]): ListItem[] => nodes.map(({ span, value }) => ({ span, key: value, shown: `'${value}'` }));
+export const asTexts = (nodes: readonly { span: Span; value: string }[]): ListItem[] => nodes.map(({ span, value }) => ({ span, key: value, shown: quote(value, "'") }));
 
 /**
  * The one check that a list names nothing twice (R-LANG-17). The error is at the second one, with `related` at the

@@ -7,6 +7,7 @@
  * the payloads S1 retained. The result is detached and deep-frozen.
  */
 import { ENUMS, detach } from '../compile/compile';
+import { quote } from '../quote';
 import { readText } from '../s1/payload';
 import type { Payload } from '../s1/payload';
 import { checkScopeInput, scopeKeys } from './scope';
@@ -23,11 +24,11 @@ const recognized = (v: unknown): v is string => typeof v === 'string' && KINDS.i
 
 /** The allowed codes, or why the rule is not a list of AssertionKind codes (contract §2.6). */
 function allowedKinds(rule: unknown): string[] | string {
-  if (!Array.isArray(rule)) return `unsupported assertionKind rule ${JSON.stringify(rule) ?? String(rule)}; expected a list of AssertionKind codes`;
+  if (!Array.isArray(rule)) return `unsupported assertionKind rule ${quote(rule)}; expected a list of AssertionKind codes`;
   const out: string[] = [];
   // Index loop, not every()/forEach(): a sparse hole or `undefined` element must be rejected.
   for (let i = 0; i < rule.length; i++) {
-    if (!(i in rule) || !recognized(rule[i])) return `assertionKind rule element ${i} (${JSON.stringify(rule[i])}) is not an AssertionKind code`;
+    if (!(i in rule) || !recognized(rule[i])) return `assertionKind rule element ${i} (${quote(rule[i])}) is not an AssertionKind code`;
     out.push(rule[i]);
   }
   return out;

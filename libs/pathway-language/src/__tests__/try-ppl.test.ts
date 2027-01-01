@@ -336,6 +336,13 @@ describe('try:ppl reads text (card P3.17)', () => {
       engine.mockRestore();
     }
   });
+  it('exit 3 from a real case: one that states when the episode started', () => {
+    // No stage reads when an episode started yet: the reader keeps it, and the engine refuses the run.
+    const rejected = text(textCase('refuted')).replace("episode 'E1' encounter", "episode 'E1' started @2026-05-01 encounter");
+    const r = tryPpl('--program', TEXT, '--scenario', write('rejected.pplcase', rejected));
+    expect([r.code, r.stdout]).toEqual([EXIT.configuration, '']);
+    expect(r.stderr).toMatch(/^configuration error \(the engine rejected this input; no evaluation happened\): The context states when the episode started\./);
+  });
 
   it('a result that differs from an expect line is shown with its place; the exit code stays 0', () => {
     const changed = write('changed.pplcase', text(textCase('refuted')).replace(/expect finding "f.demo" False[^\n]*/, 'expect finding "f.demo" True'));

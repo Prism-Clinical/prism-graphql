@@ -3,6 +3,7 @@
  * that: input-boundary checks and the walk over S2's possibilities. Each rule's own syntax,
  * comparison and findings stay in its own module.
  */
+import { quote } from '../quote';
 import { retainedPayload } from '../s1/payload';
 import type { Payload } from '../s1/payload';
 import { compareCodePoints } from '../s1/resolve';
@@ -16,7 +17,7 @@ export const CONTEXT_CAUSES: readonly ContextCause[] = ['Missing', 'Conflicting'
 
 /** A rule check that accepts exactly the given values of a typed setting (card P3.11). */
 export function exactRule(...allowed: readonly string[]): (rule: unknown) => string | null {
-  return (rule) => (typeof rule === 'string' && allowed.includes(rule) ? null : `unsupported rule ${JSON.stringify(rule) ?? String(rule)}; expected ${allowed.map((a) => JSON.stringify(a)).join(' or ')}`);
+  return (rule) => (typeof rule === 'string' && allowed.includes(rule) ? null : `unsupported rule ${quote(rule)}; expected ${allowed.map((a) => quote(a)).join(' or ')}`);
 }
 
 /**
@@ -63,7 +64,7 @@ export function scopeKeys<P>(
   const s1Keys = new Map<string, KeyResolution>(s1.keys.map((k) => [JSON.stringify([k.key.source, k.key.localId]), k]));
   const keys = s2.keys.map((k2): ScopedKey<P> => {
     const k1 = s1Keys.get(JSON.stringify([k2.key.source, k2.key.localId]));
-    if (!k1) throw new Error(`invariant: S2 key ${JSON.stringify(k2.key)} not in its own S1`);
+    if (!k1) throw new Error(`invariant: S2 key ${quote(k2.key)} not in its own S1`);
     return {
       key: k2.key,
       s1Status: k1.status,
@@ -73,7 +74,7 @@ export function scopeKeys<P>(
       possibilities: k2.possibilities.map((p) => {
         if (p.kind !== 'node') return { kind: p.kind };
         const payload = retainedPayload(k1, p.node);
-        if (!payload) throw new Error(`invariant: no unique retained variant for node ${JSON.stringify(p.node)}`);
+        if (!payload) throw new Error(`invariant: no unique retained variant for node ${quote(p.node)}`);
         return node(p, payload);
       }),
     };

@@ -18,6 +18,7 @@
  */
 import { compiledKind, contractHoles, detach } from './compile/compile';
 import type { CompiledPackage, ExplicitAssertionContract, ExplicitAssertionSettings, PreviewPackage } from './compile/types';
+import { quote } from './quote';
 import { builtKind } from './record/build';
 import type { AcquisitionFailure, CoverageStatement, RejectedItem } from './record/types';
 import { jsonValueProblem, type ReceivedStatement } from './s1/payload';
@@ -181,7 +182,7 @@ export function queryContract(pkg: unknown, query: unknown, fail: (m: string) =>
     if (!b || b.package !== pkg || b.query !== query) fail('preview packages are not evaluated here; authoring holes are never Missing or False');
   } else if (kind !== 'CompiledPackage') fail('package must be a CompiledPackage produced by experimentalCompile in this process');
   const decl = (pkg as CompiledPackage).declarations.find((d) => d.id === query);
-  if (!decl || decl.kind !== 'EvidenceQuery') return fail(`query ${JSON.stringify(query)} is not an EvidenceQuery of the package`);
+  if (!decl || decl.kind !== 'EvidenceQuery') return fail(`query ${quote(query)} is not an EvidenceQuery of the package`);
   // Unreachable for a CompiledPackage (compile() checks every contract is complete) and for a preview selection (checked when it was made).
   if (decl.contract.kind !== 'explicit-assertion-v0') return fail(`query ${String(query)} has no complete contract`);
   return decl.contract;
@@ -210,7 +211,7 @@ export function selectForQuery(input: QuerySelectionInput): SelectionResult {
 export function selectForPreviewCompleteQuery(pkg: PreviewPackage, query: string, input: RuntimeInput & { readonly snapshot: EvaluationSnapshot }, fail: (m: string) => never): SelectionResult {
   if (compiledKind(pkg) !== 'PreviewPackage') fail('expected a PreviewPackage produced by experimentalCompilePreview in this process');
   const decl = pkg.declarations.find((d) => d.id === query);
-  if (!decl || decl.kind !== 'EvidenceQuery') return fail(`query ${JSON.stringify(query)} is not an EvidenceQuery of the package`);
+  if (!decl || decl.kind !== 'EvidenceQuery') return fail(`query ${quote(query)} is not an EvidenceQuery of the package`);
   const contract = decl.contract;
   if (contract.kind !== 'explicit-assertion-v0' || contractHoles(contract).length > 0) return fail(`query ${query} has an authoring hole; only a complete query is evaluated`);
   const snapshot = checkSnapshot(input.snapshot, fail);

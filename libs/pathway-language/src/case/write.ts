@@ -9,29 +9,22 @@
  *
  * Comments are not in the tree, so they are not written.
  */
+import { quote } from '../quote';
 import { CAUSES } from '../record/build';
 import type { Field } from '../record/types';
-import { isInvisible } from '../text/source';
+import { hex, isInvisible } from '../text/source';
 import type { CaseExpectNode, CaseFieldNode, CaseNode, CaseStatementNode, CaseValueNode } from './tree';
 
-const NAMED: { readonly [character: string]: string } = { '\n': '\\n', '\r': '\\r', '\t': '\\t', '\f': '\\f' };
 const WORD = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
 /** Text in quotes, with the escapes of R-LANG-13. Throws on text no case file can hold. */
-export function writeText(value: string, quote: "'" | '"' = "'"): string {
-  let out = '';
+export function writeText(value: string, mark: "'" | '"' = "'"): string {
   for (const character of value) {
-    const unit = character.charCodeAt(0);
-    if (character.length === 1 && unit >= 0xd800 && unit <= 0xdfff) throw new Error('The text holds half of a character pair, so it is not valid Unicode and cannot be written.');
-    if (character === '\\' || character === quote) out += `\\${character}`;
-    else if (Object.hasOwn(NAMED, character)) out += NAMED[character];
-    else if (isInvisible(character)) {
-      // A name may not hold a hidden character, even as an escape: two names could then look the same.
-      if (quote === '"') throw new Error(`A name cannot hold the hidden character U+${character.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0')}.`);
-      for (let i = 0; i < character.length; i += 1) out += `\\u${character.charCodeAt(i).toString(16).padStart(4, '0')}`;
-    } else out += character;
+    if (/^[\ud800-\udfff]$/.test(character)) throw new Error('The text holds half of a character pair, so it is not valid Unicode and cannot be written.');
+    // A name may not hold a hidden character, even as an escape: two names could then look the same.
+    if (mark === '"' && isInvisible(character) && !'\n\r\t\f'.includes(character)) throw new Error(`A name cannot hold the hidden character ${hex(character.codePointAt(0)!)}.`);
   }
-  return `${quote}${out}${quote}`;
+  return quote(value, mark);
 }
 
 function writeMalformed(field: Field<never>): string {

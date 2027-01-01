@@ -1,3 +1,4 @@
+import { quote } from '../quote';
 import type { PplCode, PplDiagnostic } from './diagnostic';
 import type { Span } from './span';
 import { misfit } from './undecided';
@@ -191,7 +192,7 @@ export function resolveNames(tree: ProgramNode): { readonly names: NameTable; re
           if (id === null) continue;
           const earlier = first.get(id);
           if (earlier === undefined) first.set(id, covered);
-          else if (earlier.value !== covered.value) report('SYNTAX_ERROR', covered.span, `"${covered.value}" and "${earlier.value}" are two names for the code system '${id}', so it is listed twice in 'covers'.`, earlier.span);
+          else if (earlier.value !== covered.value) report('SYNTAX_ERROR', covered.span, `"${covered.value}" and "${earlier.value}" are two names for the code system ${quote(id, "'")}, so it is listed twice in 'covers'.`, earlier.span);
         }
         statement.codes.forEach((code) => codeSystemId(code.system));
         citations(statement.cites);

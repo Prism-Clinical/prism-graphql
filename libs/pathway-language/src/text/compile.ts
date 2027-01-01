@@ -1,5 +1,6 @@
 import { detach, register } from '../compile/registry';
 import type { CompiledDeclaration, CompiledPackage, CompiledProgram, DependencyEdge, ExplicitAssertionContract, Expr, PreviewPackage } from '../compile/types';
+import { quote } from '../quote';
 import { compareCodePoints } from '../s1/resolve';
 import type { PplDiagnostic } from './diagnostic';
 import { lowerDeclarations } from './lower-declarations';
@@ -80,7 +81,7 @@ function loops(refs: ReadonlyMap<string, ReadonlyMap<string, readonly string[]>>
     loop.forEach((member) => reported.add(member));
     const entry = names.get(start);
     const span: Span | undefined = entry?.span;
-    if (span === undefined) throw new Error(`invariant: the declaration ${JSON.stringify(start)} has no definition`);
+    if (span === undefined) throw new Error(`invariant: the declaration ${quote(start)} has no definition`);
     const chain = loop.map((member) => `"${member}"`).join(', which reads ');
     out.push({
       code: 'CYCLIC_EXECUTION_DEPENDENCY',
@@ -114,9 +115,9 @@ function analyze(sourceText: string, fileName: string): Analysis {
   const made = new Map(lowered.declarations.map((d) => [d.id, d]));
   for (const [name, entry] of names) {
     const makes = ['evidence', 'applicability', 'define', 'finding', 'recommendation', 'root', 'step'].includes(entry.kind);
-    if (makes && !made.has(name)) throw new Error(`invariant: ${JSON.stringify(name)} compiled to nothing and no error was reported`);
+    if (makes && !made.has(name)) throw new Error(`invariant: ${quote(name)} compiled to nothing and no error was reported`);
   }
-  for (const [reader, byRead] of refs) for (const read of byRead.keys()) if (!made.has(read)) throw new Error(`invariant: ${JSON.stringify(reader)} reads ${JSON.stringify(read)}, which was not compiled`);
+  for (const [reader, byRead] of refs) for (const read of byRead.keys()) if (!made.has(read)) throw new Error(`invariant: ${quote(reader)} reads ${quote(read)}, which was not compiled`);
 
   const edges: DependencyEdge[] = [];
   for (const [reader, byRead] of refs) for (const [read, locations] of byRead) edges.push({ reader, read, locations: [...locations].sort(compareCodePoints) });

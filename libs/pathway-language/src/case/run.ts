@@ -8,6 +8,7 @@
 import type { CompiledPackage, PreviewPackage } from '../compile/types';
 import { executeFromRecords, executePreviewFromRecords } from '../execute/from-records';
 import { RawExecutionConfigurationError, RawPreviewConfigurationError, type RawExecutionResult, type RawPreviewResult } from '../execute/raw';
+import { quote } from '../quote';
 import { RecordBridgeError, type RecordInput } from '../record/bridge';
 import { buildSnapshot } from '../record/build';
 import type { NodeRef } from '../s1/types';
@@ -97,7 +98,7 @@ function outcome(output: any): Outcome {
 
 const sameSet = (a: readonly string[], b: readonly string[]): boolean => new Set(a).size === new Set(b).size && a.every((item) => b.includes(item));
 const words = (value: string, causes: readonly string[] | null, supportedBy: readonly string[] | null): string =>
-  value + (causes === null ? '' : ` because ${causes.join(', ')}`) + (supportedBy === null ? '' : supportedBy.length === 0 ? ' supported by none' : ` supported by ${supportedBy.map((id) => `'${id}'`).join(', ')}`);
+  value + (causes === null ? '' : ` because ${causes.join(', ')}`) + (supportedBy === null ? '' : supportedBy.length === 0 ? ' supported by none' : ` supported by ${supportedBy.map((id) => quote(id, "'")).join(', ')}`);
 
 /** Why the case is not a case of this program (R-CASE-8): its `program` line must name the library and version. Empty when it does. */
 export function programMismatch(node: Pick<CaseNode, 'name' | 'program'>, pkg: Package): PplDiagnostic[] {
@@ -106,7 +107,7 @@ export function programMismatch(node: Pick<CaseNode, 'name' | 'program'>, pkg: P
   if (node.program === null) error('MISSING_CLAUSE', node.name.span, "This case does not state its 'program', so it was not run.");
   else if (node.program.library !== pkg.packageId) error('TYPE_MISMATCH', node.program.span, `This case is written for the library ${node.program.library}, and the program given is ${pkg.packageId}. It was not run.`);
   else if (pkg.libraryVersion === undefined) error('TYPE_MISMATCH', node.program.span, `The program ${pkg.packageId} states no version, so this case cannot name the version it runs against. It was not run.`);
-  else if (node.program.version !== pkg.libraryVersion) error('TYPE_MISMATCH', node.program.span, `This case is written for version '${node.program.version}' of ${pkg.packageId}, and the program given is version '${pkg.libraryVersion}'. It was not run.`);
+  else if (node.program.version !== pkg.libraryVersion) error('TYPE_MISMATCH', node.program.span, `This case is written for version ${quote(node.program.version, "'")} of ${pkg.packageId}, and the program given is version ${quote(pkg.libraryVersion, "'")}. It was not run.`);
   return errors;
 }
 
@@ -171,7 +172,7 @@ export function runCase(node: CaseNode, pkg: Package): CaseRunResult {
 export function expectLines(pkg: Package, result: Result): string[] {
   return pkg.declarations.map((d) => {
     const actual = outcome(result.outputs[d.id]);
-    if (/["\\]/.test(d.id)) throw new CaseRunError(`The rule name ${JSON.stringify(d.id)} holds a quote or a backslash, which this does not write.`);
+    if (/["\\]/.test(d.id)) throw new CaseRunError(`The rule name ${quote(d.id)} holds a quote or a backslash, which this does not write.`);
     return actual.value === 'marker' ? `expect marker "${d.id}"` : `expect ${KIND_OF[d.kind]} "${d.id}" ${words(actual.value, actual.causes, actual.supportedBy)}`;
   });
 }

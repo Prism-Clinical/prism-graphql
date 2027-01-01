@@ -20,6 +20,7 @@ import { queryContract, selectionEvaluation, selectionQuery, type EvaluationSnap
 import { detach } from '../compile/compile';
 import type { CompiledPackage } from '../compile/types';
 import { idHash } from '../identity/encode';
+import { quote } from '../quote';
 import { builtKind } from '../record/build';
 import type { AcquisitionFailure, CoverageStatement, RejectedItem } from '../record/types';
 import { oldStatement, payloadText, shown, unread, valueKey, type Held, type Payload, type Received, type ReceivedStatement } from '../s1/payload';
@@ -349,7 +350,7 @@ function bound(input: GapRelevanceInput) {
   const b = selectionQuery(input.s4);
   if (!b) fail('s4 is not bound to a query: only experimentalSelectForQuery results are accepted');
   if (b!.package !== input.package) fail('s4 was selected for another compiled package');
-  if (b!.query !== input.query) fail(`s4 was selected for query ${JSON.stringify(b!.query)}, not ${JSON.stringify(input.query)}`);
+  if (b!.query !== input.query) fail(`s4 was selected for query ${quote(b!.query)}, not ${quote(input.query)}`);
   const evaluation = selectionEvaluation(input.s4)!;
   if (evaluation.settings !== contract) throw new Error('invariant: evaluation settings differ from the bound contract');
   if (!evaluation.snapshot) fail('s4 was selected without a snapshot: coverage, failures and rejected items must be supplied to experimentalSelectForQuery (no information is never complete coverage)');

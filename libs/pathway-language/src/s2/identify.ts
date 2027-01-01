@@ -5,6 +5,7 @@
  * Never reconstructs history, never reconsiders superseded or rejected revisions, never picks a
  * winner among possible currents, and applies no S5/S6 materiality filter.
  */
+import { quote } from '../quote';
 import type { KeyResolution, NodeRef, PossibleCurrent } from '../s1/types';
 import type { Payload } from '../s1/payload';
 import { compareCodePoints } from '../s1/resolve';
@@ -27,13 +28,13 @@ const identifier = (v: unknown): v is string => typeof v === 'string' && /\P{Whi
  */
 export function expansionProblem(pin: unknown, e: ValueSetExpansion): string | null {
   if (!identifier(pin)) return 'value-set pin must be a well-formed identifier';
-  if (!e || e.id !== pin) return `expansion ${JSON.stringify(e?.id)} does not match pin ${JSON.stringify(pin)}`;
+  if (!e || e.id !== pin) return `expansion ${quote(e?.id)} does not match pin ${quote(pin)}`;
   if (!Array.isArray(e.coveredSystems) || !e.coveredSystems.every(identifier)) {
     return 'coveredSystems must be an array of well-formed identifiers';
   }
   if (!Array.isArray(e.expansion)) return 'expansion must be an array of codes';
   for (const c of e.expansion) {
-    if (!isObject(c) || !identifier(c['system']) || !identifier(c['code'])) return `malformed expansion entry ${JSON.stringify(c)}`;
+    if (!isObject(c) || !identifier(c['system']) || !identifier(c['code'])) return `malformed expansion entry ${quote(c)}`;
     if (!e.coveredSystems.includes(c['system'])) return `expansion code in uncovered system ${c['system']}`;
   }
   return null;
@@ -46,7 +47,7 @@ function checkExpansion(pin: unknown, e: ValueSetExpansion): void {
 
 function payloadOf(k: KeyResolution, node: NodeRef): Payload {
   const payload = retainedPayload(k, node);
-  if (!payload) throw new S2ConfigurationError(`S1 result has no unique variant for node ${JSON.stringify(node)}`);
+  if (!payload) throw new S2ConfigurationError(`S1 result has no unique variant for node ${quote(node)}`);
   return payload;
 }
 

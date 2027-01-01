@@ -17,6 +17,7 @@ import type { CompiledPackage } from './compile/types';
 import { executeFromRawRecords, type RawExecutionInput, type RawExecutionResult } from './execute/raw';
 import { contractDigest, contractDigestProjection, readFields, type ContractDigest } from './identity';
 import { queryNeed, type QueryNeedResult } from './need';
+import { quote } from './quote';
 import { contentRecord, snapshotContent } from './s1/payload';
 import type { JsonValue } from './s1/types';
 import type { EncounterBinding } from './s3/types';
@@ -100,7 +101,7 @@ export function reevaluateAssessmentTransition(input: AssessmentReevaluationInpu
   const queryId = f.get('query');
   if (typeof queryId !== 'string') return fail('query must be a string');
   const query = pkg.declarations.find((d) => d.id === queryId);
-  if (!query || query.kind !== 'EvidenceQuery') return fail(`${JSON.stringify(queryId)} is not an EvidenceQuery of the package`);
+  if (!query || query.kind !== 'EvidenceQuery') return fail(`${quote(queryId)} is not an EvidenceQuery of the package`);
 
   const subject = f.get('subject');
   if (typeof subject !== 'string') return fail('subject must be a string');
@@ -116,7 +117,7 @@ export function reevaluateAssessmentTransition(input: AssessmentReevaluationInpu
   const responses = t.responses.filter(
     (r) => r.needKey.query.package === pkg.packageId && r.needKey.query.id === queryId && r.needKey.subject === subject && r.needKey.episode === known(contextEpisode) && sameEncounter(r),
   );
-  if (responses.length === 0) fail(`the transition appends no accepted response for ${queryId} with subject ${JSON.stringify(subject)} in this episode and encounter context`);
+  if (responses.length === 0) fail(`the transition appends no accepted response for ${queryId} with subject ${quote(subject)} in this episode and encounter context`);
 
   const context = { subject, contextEpisode, contextEncounter } as unknown as Pick<RawExecutionInput, 'subject' | 'contextEpisode' | 'contextEncounter'>;
   const evaluate = (c: SnapshotContent): AssessmentEvaluation => {

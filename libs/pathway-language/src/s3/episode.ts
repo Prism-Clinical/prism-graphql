@@ -8,6 +8,7 @@
  * deep-frozen.
  */
 import { detach } from '../compile/compile';
+import { quote } from '../quote';
 import { readText } from '../s1/payload';
 import type { Payload } from '../s1/payload';
 import { CONTEXT_CAUSES, checkScopeInput, exactRule, scopeKeys } from './scope';
@@ -35,7 +36,7 @@ const episodeRef = (v: unknown): v is string => typeof v === 'string' && /\P{Whi
 /** INTERNAL, shared with Need identity: throws EpisodeCheckConfigurationError unless `b` is a well-formed context episode. */
 export function checkContext(b: EpisodeBinding): void {
   const fail = (): never => {
-    throw new EpisodeCheckConfigurationError(`malformed evaluation episode ${JSON.stringify(b)}`);
+    throw new EpisodeCheckConfigurationError(`malformed evaluation episode ${quote(b)}`);
   };
   if (b === null || typeof b !== 'object' || Object.keys(b).length !== 1) fail();
   if (own(b, 'known')) {
