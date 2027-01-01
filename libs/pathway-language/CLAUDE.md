@@ -23,6 +23,13 @@ Before you add a rule, ask: **could a care plan say this instead?** If it could:
   6. The patient's record is never changed, and an entry that its source withdrew does not count.
   7. Every result shows what it rests on, including any check that the plan skipped.
 
+## Sign-in comes later
+
+The product is not in real use yet, so people cannot sign in, and that does not matter now (owner, 2027-01-01). Do not leave out, limit or reshape a feature because nobody signs in, and do not bring the owner a question that rests on it. Design the feature as it should work.
+
+- **Example.** An unfinished care plan is saved on the server, not only in the author's browser.
+- **What stays:** the checks that stop a submitted file from crashing or filling up the service, and the rule that only made-up patients are used.
+
 ## Find the right file
 
 | You need | Open |
