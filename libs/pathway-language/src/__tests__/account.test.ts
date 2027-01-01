@@ -11,7 +11,7 @@ import type { CompiledPackage, JsonValue } from '../index';
 // The engine's own function, which is no longer part of the public API (card P5.8).
 import { executeRawTyped as experimentalExecuteFromRawRecords } from './support/typed-records';
 import { compileText } from '../text/compile';
-import { scenarioInput } from './support/scenario';
+import { caseScenario, scenarioInput } from './support/scenario';
 import { t12Problems } from './support/accounting';
 import { AMEND, CTX, INADMISSIBLE, NONINF, OUT, PKG, REFUTING, SUPPORTING, UNCLASSIFIED, evidence, history, pkg, retract, rev, show, snap, sup, type J } from './support/s6-records';
 
@@ -188,10 +188,10 @@ describe('T12 over the trial scenarios', () => {
   ])('%s', (folder, program) => {
     const compiled = compileText(readFileSync(join(LIB, program), 'utf8'), program);
     if (compiled.outcome !== 'Compiled') throw new Error('the trial program compiles');
-    const scenarios = readdirSync(join(LIB, folder)).filter((name) => name.endsWith('.json'));
+    const scenarios = readdirSync(join(LIB, folder)).filter((name) => name.endsWith('.pplcase') && !name.startsWith('preview-'));
     expect(scenarios.length).toBeGreaterThan(3);
     for (const name of scenarios) {
-      const { input } = scenarioInput(load(`${folder}/${name}`));
+      const { input } = scenarioInput(caseScenario(join(LIB, folder, name)));
       const result = experimentalExecuteFromRawRecords(compiled.package, input);
       for (const item of result.recordAccounting) expect([name, t12Problems(input.revisions as unknown[], item)]).toEqual([name, []]);
     }

@@ -27,7 +27,7 @@ import { descriptorDigest } from '../assessment';
 import { assessmentRequestRecord } from '../try/try-assess';
 import { parseCases } from '../case/parse';
 import { run as runCli } from '../try/try-ppl';
-import { scenarioInput } from './support/scenario';
+import { assessActor, assessChart, caseScenario, scenarioInput } from './support/scenario';
 import { oldForm } from '../s1/payload';
 import * as typed from './support/typed-records';
 import { sha } from './support/digest';
@@ -104,9 +104,9 @@ const CONTROL_RECORD = {
 };
 
 // ---------- the loop, through public entry points
-const START = scenarioInput(read(join(ROOT, 'try', 'assess', 'start.json'))).input as unknown as J;
-const CHART = read(join(ROOT, 'try', 'assess', 'chart-snap-2.json'));
-const ACTOR = read(join(ROOT, 'try', 'assess', 'actor.json'));
+const START = scenarioInput(caseScenario(join(ROOT, 'try', 'assess', 'start.pplcase'))).input as unknown as J;
+const CHART = assessChart();
+const ACTOR = assessActor();
 type Content = { revisions: J[]; retractions: J[]; snapshot: J };
 const ROOT_CONTENT: Content = { revisions: START.revisions, retractions: START.retractions, snapshot: START.snapshot };
 const digestOf = (c: Content) => ({ scheme: 'ppl-snapshot-content/1', sha256: sha({ scheme: 'ppl-snapshot-content/1', revisions: c.revisions, retractions: c.retractions, coverage: c.snapshot.coverage, failures: c.snapshot.failures, rejectedItems: c.snapshot.rejectedItems }) });

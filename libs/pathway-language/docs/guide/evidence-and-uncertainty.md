@@ -4,7 +4,7 @@
 
 | Isolated scenario | Result | Why |
 |---|---|---|
-| No relevant record at all, complete coverage, nothing else unresolved (`try/gerd/scenarios/missing.json`) | `Unknown(Missing)`, no candidates | Absence of documentation is not documentation of absence. The `explicit-assertion-v0` policy never turns "no record" into False, even with complete coverage |
+| No relevant record at all, complete coverage, nothing else unresolved (`try/gerd/scenarios/missing.pplcase`) | `Unknown(Missing)`, no candidates | Absence of documentation is not documentation of absence. The `explicit-assertion-v0` policy never turns "no record" into False, even with complete coverage |
 | A relevant record exists but fails an admissibility rule, for example it belongs to another encounter (`other-encounter.json`) | `Unknown(Inadmissible)`, that record listed as a candidate | The record was seen but may not be used. This is not the same as no record, and not a negative |
 | An explicit, admissible refuting record (for example, Denied) with all other resolution requirements met (`denied.json`) | `False`, supported by that record | Refutation is something a record says, so it can establish False |
 | Supporting and refuting admissible records disagree (`conflicting.json`) | `Unknown(Conflicting)`, both listed as candidates | No authority, precedence, recency or ordering rule exists to pick one, and the engine does not invent one |

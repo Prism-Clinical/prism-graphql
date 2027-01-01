@@ -4,6 +4,7 @@
  * the raw-record function's own result for the JSON that a source would have sent.
  */
 import { readFileSync } from 'node:fs';
+import { caseScenario } from '../support/scenario';
 import { join } from 'node:path';
 import {
   absent,
@@ -116,14 +117,14 @@ const preview = (p: string) => {
   return c.package;
 };
 
-const SCHEMATIC = ['established', 'refuted', 'missing', 'conflicting'].map((n) => ['try/programs/schematic.ppl', 'try/programs/schematic-preview.ppl', `try/scenarios/${n}.json`]);
-const GERD = ['affirmed', 'conflicting', 'corrected', 'denied', 'missing', 'other-encounter', 'other-episode', 'patient-report', 'retracted'].map((n) => ['try/gerd/synthetic.ppl', 'try/gerd/source-preview.ppl', `try/gerd/scenarios/${n}.json`]);
+const SCHEMATIC = ['established', 'refuted', 'missing', 'conflicting'].map((n) => ['try/programs/schematic.ppl', 'try/programs/schematic-preview.ppl', `try/scenarios/${n}.pplcase`]);
+const GERD = ['affirmed', 'conflicting', 'corrected', 'denied', 'missing', 'other-encounter', 'other-episode', 'patient-report', 'retracted'].map((n) => ['try/gerd/synthetic.ppl', 'try/gerd/source-preview.ppl', `try/gerd/scenarios/${n}.pplcase`]);
 const SCENARIOS = [...SCHEMATIC, ...GERD] as [string, string, string][];
 
 describe('the 13 scenarios: the typed entry points give the raw-record results', () => {
   it('there are 13', () => expect(SCENARIOS).toHaveLength(13));
   it.each(SCENARIOS)('%s, %s, %s', (program, previewProgram, scenario) => {
-    const s = load(scenario);
+    const s: Json = caseScenario(join(ROOT, scenario));
     const result = experimentalExecuteFromRecords({ package: compiled(program), ...typed(s) });
     expect(result).toEqual(executeFromRawRecords(compiled(program), raw(s)));
     expect(result.outcome).toBe('Executed');
@@ -135,7 +136,7 @@ describe('the 13 scenarios: the typed entry points give the raw-record results',
 describe('P5.7b: the typed entry point for the Need of one query gives the raw-record result', () => {
   const queries = (pkg: { declarations: readonly { kind: string; id: string }[] }) => pkg.declarations.filter((d) => d.kind === 'EvidenceQuery').map((d) => d.id);
   it.each(SCENARIOS)('%s, %s, %s', (program, _preview, scenario) => {
-    const s = load(scenario);
+    const s: Json = caseScenario(join(ROOT, scenario));
     const pkg = compiled(program);
     expect(queries(pkg).length).toBeGreaterThan(0);
     for (const query of queries(pkg)) {
@@ -144,11 +145,11 @@ describe('P5.7b: the typed entry point for the Need of one query gives the raw-r
     }
   });
   it('both kinds of Need are among them', () => {
-    const kinds = SCENARIOS.flatMap(([program, , scenario]) => queries(compiled(program)).map((query) => experimentalQueryNeedFromRecords({ package: compiled(program), query, ...typed(load(scenario)) }).need.kind));
+    const kinds = SCENARIOS.flatMap(([program, , scenario]) => queries(compiled(program)).map((query) => experimentalQueryNeedFromRecords({ package: compiled(program), query, ...typed(caseScenario(join(ROOT, scenario))) }).need.kind));
     expect([...new Set(kinds)].sort()).toEqual(['evidence', 'none']);
   });
   it('a field it does not take is refused and named; a preview package is refused as by the raw function', () => {
-    const s = load('try/scenarios/established.json');
+    const s: Json = caseScenario(join(ROOT, 'try/scenarios/established.pplcase'));
     const pkg = compiled(PROGRAM);
     expect(() => experimentalQueryNeedFromRecords({ package: pkg, query: queries(pkg)[0]!, ...typed(s), revisions: [] } as never)).toThrow(RecordBridgeError);
     expect(() => experimentalQueryNeedFromRecords({ package: pkg, query: queries(pkg)[0]!, ...typed(s), revisions: [] } as never)).toThrow(/unexpected input field\(s\) revisions; the typed entry point takes package, context, records, retractions, snapshot, query/);
@@ -157,7 +158,7 @@ describe('P5.7b: the typed entry point for the Need of one query gives the raw-r
 });
 
 const PROGRAM = 'try/programs/schematic.ppl';
-const ESTABLISHED = load('try/scenarios/established.json');
+const ESTABLISHED: Json = caseScenario(join(ROOT, 'try/scenarios/established.pplcase'));
 const runTyped = (records: EvidenceRecord[], s: Json = ESTABLISHED) => experimentalExecuteFromRecords({ package: compiled(PROGRAM), ...typed(s, records) }) as Json;
 const runRaw = (records: Json[], s: Json = ESTABLISHED) => executeFromRawRecords(compiled(PROGRAM), raw({ ...s, records })) as Json;
 const status = (result: Json) => result.outputs['f.demo'].status;

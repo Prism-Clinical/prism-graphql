@@ -24,7 +24,7 @@ import {
 // The engine's own functions, which are no longer part of the public API (card P5.8).
 import { executeRawTyped as executeRaw, previewRawTyped as previewRaw } from './support/typed-records';
 import { run as tryPpl, EXIT } from '../try/try-ppl';
-import { scenarioInput } from './support/scenario';
+import { caseScenario, scenarioInput } from './support/scenario';
 import { after, demo, location, rDemo, undecided, type Clauses, type Demo } from './support/programs';
 import { CTX, evidence, rev, snap, source as text, type J, type Rule } from './support/s6-records';
 import { executeTyped, previewTyped } from './support/typed-records';
@@ -73,7 +73,7 @@ function normal(src: string): CompiledPackage {
   return c.package;
 }
 const SCENARIOS = ['affirmed', 'conflicting', 'corrected', 'denied', 'missing', 'other-encounter', 'other-episode', 'patient-report', 'retracted'];
-const scenario = (name: string) => scenarioInput(read(join(ROOT, `try/gerd/scenarios/${name}.json`))).input;
+const scenario = (name: string) => scenarioInput(caseScenario(join(ROOT, `try/gerd/scenarios/${name}.pplcase`))).input;
 const raw = (src: string, sc: string) => previewTyped(preview(src), scenario(sc));
 const SUPPLIED: { [s: string]: SuppliedEvidence } = {
   affirmed: { status: 'Known', value: true, supportingEvidenceIds: ['s1/r1@1'] },

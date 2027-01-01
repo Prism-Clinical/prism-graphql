@@ -8,7 +8,7 @@ These two programs are engineering companions that exercise language mechanics:
 
 The clinical GERD source program (`try/gerd/source-preview.ppl`) is unchanged. It still has authoring holes, so it can never issue or answer a request.
 
-The program is text (`.ppl`) and every other file is a case (`.pplcase`). The JSON form of this loop was removed with card P5.8; the `.json` files in this folder are no longer read and go away with card P5.10.
+The program is text (`.ppl`) and every other file is a case (`.pplcase`). The JSON form of this loop was removed with card P5.8, and its `.json` files with card P5.10.
 
 ## The loop
 

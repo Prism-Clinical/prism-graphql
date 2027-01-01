@@ -24,7 +24,7 @@ import {
 } from '../index';
 // The engine's own functions, which are no longer part of the public API (card P5.8).
 import { executeRawTyped as executeRaw } from './support/typed-records';
-import { scenarioInput } from './support/scenario';
+import { caseScenario, scenarioInput } from './support/scenario';
 import { after, demo, demoParts, location, gerd, rDemo, uti, writtenDemo, type Clauses, type Demo } from './support/programs';
 import { CTX, evidence, rev, snap, source as text, type J, type Rule } from './support/s6-records';
 import { executeTyped, previewTyped } from './support/typed-records';
@@ -63,7 +63,7 @@ function normal(src: string): CompiledPackage {
   return c.package;
 }
 const SCENARIOS = ['affirmed', 'conflicting', 'corrected', 'denied', 'missing', 'other-encounter', 'other-episode', 'patient-report', 'retracted'];
-const scenario = (name: string) => scenarioInput(read(join(ROOT, `try/gerd/scenarios/${name}.json`))).input;
+const scenario = (name: string) => scenarioInput(caseScenario(join(ROOT, `try/gerd/scenarios/${name}.pplcase`))).input;
 const raw = (src: string, name: string) => executeTyped(normal(src), scenario(name));
 
 // ---------- expected-value notation (R1 IDs `s1/r1@1`)

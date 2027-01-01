@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { caseScenario } from '../support/scenario';
 import { compiledKind } from '../../compile/registry';
 import { evaluateProgram, STRING_REFS } from '../../execute/execute';
 import * as library from '../../index';
@@ -51,8 +52,8 @@ const engineInput = (s: any) => ({
   contextEpisode: s.context.episode,
   snapshot: { id: s.snapshot, coverage: s.coverage, failures: s.failures, rejectedItems: s.rejectedItems },
 });
-const SCENARIOS = readdirSync(join(LIB, 'try/scenarios')).filter((f) => f.endsWith('.json')).sort();
-const scenario = (file: string) => JSON.parse(read(`try/scenarios/${file}`));
+const SCENARIOS = readdirSync(join(LIB, 'try/scenarios')).filter((f) => f.endsWith('.pplcase') && !f.startsWith('preview-')).sort();
+const scenario = (file: string) => caseScenario(join(LIB, 'try/scenarios', file));
 
 describe('P2.8 the schematic program runs end to end from text', () => {
   const text = compileText(read('src/__tests__/programs/schematic.ppl'), 'schematic.ppl');
@@ -68,12 +69,12 @@ describe('P2.8 the schematic program runs end to end from text', () => {
     expect(text.package.dependencyEdges.map((e) => `${e.reader} reads ${e.read}`)).toEqual(['f.demo reads applicability', 'f.demo reads p.demo', 'p.demo reads q.demo']);
     expect(text.package.dependencyEdges.map((e) => e.locations.length)).toEqual([1, 1, 1]);
   });
-  it('there are four scenarios', () => expect(SCENARIOS).toEqual(['conflicting.json', 'established.json', 'missing.json', 'refuted.json']));
+  it('there are four scenarios', () => expect(SCENARIOS).toEqual(['conflicting.pplcase', 'established.pplcase', 'missing.pplcase', 'refuted.pplcase']));
   it.each([
-    ['conflicting.json', { value: 'Unknown', causes: ['Conflicting'] }],
-    ['established.json', { value: 'True' }],
-    ['missing.json', { value: 'Unknown', causes: ['Missing'] }],
-    ['refuted.json', { value: 'False' }],
+    ['conflicting.pplcase', { value: 'Unknown', causes: ['Conflicting'] }],
+    ['established.pplcase', { value: 'True' }],
+    ['missing.pplcase', { value: 'Unknown', causes: ['Missing'] }],
+    ['refuted.pplcase', { value: 'False' }],
   ])('%s: records in, the result out', (file, status) => {
     expect(executeTyped(text.package, engineInput(scenario(file)) as never).outputs['f.demo']).toMatchObject({ status });
   });

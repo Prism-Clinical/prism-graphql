@@ -16,7 +16,7 @@ import { contractDigest, contractDigestProjection } from '../identity';
 import { compileText, compileTextPreview } from '../index';
 import { needTyped } from './support/typed-records';
 import type { CompiledPackage } from '../compile/types';
-import { scenarioInput } from './support/scenario';
+import { caseScenario, scenarioInput } from './support/scenario';
 import { after, gerd as G, place, problems, uti as H, undecided } from './support/programs';
 import { sha } from './support/digest';
 
@@ -153,7 +153,7 @@ describe('authenticity and immutability', () => {
 
   it('the existing Need entry point accepts the package with a descriptor and computes the B2b key', () => {
     const pkg = compiled(G());
-    const sc = JSON.parse(readFileSync(join(ROOT, 'try/gerd/scenarios/missing.json'), 'utf8'));
+    const sc = caseScenario(join(ROOT, 'try/gerd/scenarios/missing.pplcase'));
     const r = needTyped(pkg, 'q.demo', scenarioInput(sc).input);
     expect(r.need?.kind).toBe('evidence');
     expect(r.need && 'key' in r.need ? r.need.key.contractDigest.sha256 : null).toBe(CONTRACT_DIGEST.G);

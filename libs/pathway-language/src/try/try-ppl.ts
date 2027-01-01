@@ -50,7 +50,7 @@ const USAGE = `usage: npm run try:ppl -- --program <file.ppl> --scenario <file.p
   --case     the case of the file to run; needed when the file holds more than one
   --preview  compile for preview: authoring holes become markers (publication stays blocked)
   --full     also print the program trace
-  --json     print the compile outcome and the engine result unchanged, as JSON (going away with .json input, card P5.10)
+  --json     print the compile outcome and the engine result unchanged, as JSON
 Paths are relative to libs/pathway-language. Exit: 0 evaluated, 1 compile refused, 2 input error, 3 configuration error.
 Provider-assessment workflow (synthetic, nonclinical; see try/assess/README.md):
 ${ASSESS_USAGE}`;

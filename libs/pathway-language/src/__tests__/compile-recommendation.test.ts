@@ -20,7 +20,7 @@ import {
   experimentalReevaluateAssessmentTransition,
   type PplDiagnostic,
 } from '../index';
-import { scenarioInput } from './support/scenario';
+import { caseScenario, scenarioInput } from './support/scenario';
 import { after, demo, demoParts, gerd, place, problems, rDemo, undecided, writtenDemo, type Clauses, type Demo } from './support/programs';
 import { executeTyped, previewTyped } from './support/typed-records';
 
@@ -40,7 +40,7 @@ const normal = (src: string) => compileText(src, FILE) as Result & { package: Co
 const preview = (src: string) => compileTextPreview(src, FILE) as Result & { package: PreviewPackage };
 const rec = (p: CompiledPackage | PreviewPackage, id = 'r.demo') => p.declarations.find((d) => d.id === id) as any;
 const markerMap = (p: PreviewPackage) => Object.fromEntries(p.markers.map((m) => [m.output, m.holes]));
-const scenario = (name: string) => scenarioInput(JSON.parse(readFileSync(join(ROOT, `try/gerd/scenarios/${name}.json`), 'utf8'))).input;
+const scenario = (name: string) => scenarioInput(caseScenario(join(ROOT, `try/gerd/scenarios/${name}.pplcase`))).input;
 /** A place inside a package: just after `text`. */
 const past = (src: string, text: string, nth = 0) => `${FILE}:${after(src, text, nth)}`;
 /** A value without the places in it. */

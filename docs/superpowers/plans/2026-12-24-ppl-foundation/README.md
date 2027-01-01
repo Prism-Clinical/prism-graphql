@@ -189,7 +189,7 @@ Only the coordinator edits this table. States: `ready`, `locked`, `working`, `re
 | P5.8 | Old record entry points and bridge removed | P5.3, P5.6, P5.7 | | built 2027-01-01 on `feat/ppl-remove-json` (03b8f694) |
 | P5.8b | Stage tests on typed records, then the stages stop reading JSON | P5.8 | | built: first half on `feat/ppl-stage-tests-typed-records` (98d31b36), second half on `feat/ppl-stages-typed-only` |
 | P5.9 | JSON compiler deleted | P5.1, P5.2, P5.8 | R | locked |
-| P5.10 | JSON files, dependency and CI steps removed | P5.9 | | locked |
+| P5.10 | JSON files, dependency and CI steps removed | P5.9 | | files removed 2027-01-01 on `feat/ppl-remove-json-files`; the `canonicalize` dependency and its CI check stay (the run time still uses it); `--json` output waits for a decision |
 | P5.11 | Check that keeps JSON out; owner accepts | P5.10 | R | locked |
 | P6.1 | Every record accounted for | P5.11 | R | locked |
 | P6.2 | Set-aside records printed | P6.1 | | built 2027-01-01 on `feat/ppl-accounting-shown` (59a08e7c); rejected items printed too on `feat/ppl-text-only` |

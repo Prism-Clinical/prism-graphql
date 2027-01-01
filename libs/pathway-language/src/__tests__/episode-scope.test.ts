@@ -17,7 +17,7 @@ import { contractDigestProjection } from '../identity';
 import { idHash } from '../identity/encode';
 import { parseCases } from '../case/parse';
 import { run } from '../try/try-ppl';
-import { scenarioInput } from './support/scenario';
+import { assessActor, assessChart, caseScenario, scenarioInput } from './support/scenario';
 import {
   AssessmentValidationConfigurationError,
   EncounterCheckConfigurationError,
@@ -303,13 +303,13 @@ describe('R8a case 159: gerd-eo digest and 159b as an ordinary evaluation', () =
     const rootCase = parseCases(readFileSync(root, 'utf8'), root).tree!.cases[0]!;
     const requests = rootCase.requests.map((x) => x.built) as unknown as J[];
     const registry = rootCase.registry.map((x) => x.built) as unknown as J[];
-    // The root snapshot's content is the starting scenario's: the same patient as try/assess/start.json.
-    const base = scenarioInput(read(join(ROOT, 'try', 'assess', 'start.json'))).input as unknown as J;
+    // The root snapshot's content is the starting scenario's: the same patient as try/assess/start.pplcase.
+    const base = scenarioInput(caseScenario(join(ROOT, 'try', 'assess', 'start.pplcase'))).input as unknown as J;
     const submission = { envelope: 'ppl-assessment-response/1', requestId: 'req-1', responseId: 'resp-1', binding: { needKey: requests[0]!.needKey, descriptorDigest: requests[0]!.descriptorDigest, originSnapshot: 'snap-1' }, answer: 'affirmed' };
-    const accepted = experimentalValidateAssessmentResponse(withTypedContent({ ...base, contextEncounter: { known: 'N1' }, package: companion, requests, registry, actor: read(join(ROOT, 'try', 'assess', 'actor.json')), submission }) as never) as J;
+    const accepted = experimentalValidateAssessmentResponse(withTypedContent({ ...base, contextEncounter: { known: 'N1' }, package: companion, requests, registry, actor: assessActor(), submission }) as never) as J;
     if (accepted.outcome !== 'accepted') throw new Error(JSON.stringify(accepted));
     const record = oldForm(experimentalConvertAcceptedAssessment({ package: companion, query: Q, accepted } as never)) as J;
-    const chart = read(join(ROOT, 'try', 'assess', 'chart-snap-2.json'));
+    const chart = assessChart();
     const harness = { id: 'cov-assess-snap-2', appliesTo: { snapshot: 'snap-2' }, recordType: record.recordType, subject: 'P1', sources: ['s-assess'], status: 'Complete', attestedBy: 'assessment-harness@1' };
     const t = experimentalNextAssessmentInput(withTypedParent({ package: companion, parent: { revisions: base.revisions, retractions: base.retractions, snapshot: base.snapshot }, requests, registry, accepted: [accepted], next: { id: 'snap-2', coverage: [...chart.coverage, harness], failures: [], rejectedItems: [] } }) as never) as J;
     loop = { base, requests, registry, accepted, child: oldForm({ revisions: t.revisions, retractions: t.retractions, snapshot: t.snapshot }) as never };
@@ -340,7 +340,7 @@ describe('R8a case 159: gerd-eo digest and 159b as an ordinary evaluation', () =
   });
 
   // ---------- step 7 (R8a); since R8b, artifacts/R8b.md §3.8: the inconsistent-shape refusals stay, episode-only keys are accepted
-  const actor = () => read(join(ROOT, 'try', 'assess', 'actor.json'));
+  const actor = () => assessActor();
   const fourMember = (k: J) => {
     const { encounter: _e, ...rest } = k;
     return rest;

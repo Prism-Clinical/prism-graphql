@@ -6,6 +6,7 @@
  * Core regressions use real malformed context bindings; fault injection only where noted.
  */
 import { readFileSync } from 'node:fs';
+import { caseScenario } from './support/scenario';
 import { join } from 'node:path';
 import * as boundModule from '../bound';
 import * as evidenceModule from '../s6/evidence';
@@ -31,7 +32,7 @@ const load = (p: string): Json => JSON.parse(readFileSync(join(ROOT, p), 'utf8')
 const text = (p: string): string => readFileSync(join(ROOT, p), 'utf8');
 const SCHEMATIC = text('try/programs/schematic.ppl');
 const MIXED = text('try/programs/schematic-preview.ppl');
-const ESTABLISHED = load('try/scenarios/established.json');
+const ESTABLISHED: Json = caseScenario(join(ROOT, 'try/scenarios/established.pplcase'));
 
 /** `p` with `from` (written exactly once) replaced by `to`. */
 const edited = (p: string, from: string | RegExp, to: string): string => {

@@ -3,7 +3,8 @@
  *
  * Each case file was written from its JSON scenario, with an `expect` line for every result the engine gave. So a
  * case passes exactly while the engine gives what it gave on the day of conversion, and nothing the JSON scenario
- * checked is lost. The converter was deleted with the JSON compiler (card P5.9); the files are edited by hand now.
+ * checked is lost. The converter was deleted with the JSON compiler (card P5.9), and the 13 JSON scenarios of `try/`
+ * with card P5.10, after each case file was shown to state the same patient. The files are edited by hand now.
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -55,26 +56,27 @@ describe('the 13 trial scenarios', () => {
   ];
   const all = FOLDERS.flatMap(({ folder, program }) =>
     readdirSync(join(LIB, folder))
-      .filter((file) => file.endsWith('.json'))
+      .filter((file) => file.endsWith('.pplcase') && !file.startsWith('preview-'))
       .sort()
-      .map((file) => ({ folder, program, name: file.slice(0, -'.json'.length) })),
+      .map((file) => ({ folder, program, name: file.slice(0, -'.pplcase'.length) })),
   );
-  it('are 13, and each has its case file and no other', () => {
+  it('are 13, and no JSON file is left beside them (card P5.10)', () => {
     expect(all).toHaveLength(13);
     for (const { folder, count } of FOLDERS) {
-      // The two preview cases (card P5.8) were written as cases and have no JSON scenario.
+      // The two preview cases (card P5.8) are counted apart.
       const files = Array.from(readdirSync(join(LIB, folder))).filter((file) => !file.startsWith('preview-'));
-      expect(files.filter((file) => file.endsWith('.pplcase')).sort()).toEqual(files.filter((file) => file.endsWith('.json')).map((file) => file.replace(/\.json$/, '.pplcase')).sort());
+      expect(files.filter((file) => file.endsWith('.json'))).toEqual([]);
       expect(files.filter((file) => file.endsWith('.pplcase'))).toHaveLength(count);
     }
   });
   it.each(all)('$folder/$name', ({ folder, program, name }) => {
     const pkg = packageOf(program);
-    const scenario = JSON.parse(read(`${folder}/${name}.json`)) as Json;
     const path = `${folder}/${name}.pplcase`;
     const [node, ...others] = cases(path);
     expect(others).toEqual([]);
-    sameAsJson(node!, pkg, scenario);
+    // The case passes and leaves nothing unchecked: its expect lines hold what the JSON scenario gave.
+    expect(runCase(node!, pkg)).toEqual({ passed: true, differences: [], notChecked: [], errors: [] });
+    expect(node!.expects).toHaveLength(pkg.declarations.length);
     expect(STATES_ALL(read(path))).toBe(true);
   });
 });

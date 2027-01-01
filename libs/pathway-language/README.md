@@ -118,7 +118,7 @@ A case file reports its own errors with the same codes, mostly `SYNTAX_ERROR`, `
 - **Citations are checked only when documents are supplied.** Without them a compile result does not say whether a citation was checked.
 - **One evidence policy.** `explicit-assertion` version `0`; the newer policy and the choices about disagreeing records are later cards (P6.2 to P6.7).
 - **One action kind** for a recommendation, `education`.
-- **Programs are text only.** The JSON compiler is gone (card P5.9); its last version is at the tag `ppl-last-json`. The `*.ppl.json` files left in `try/` are not read and go away with card P5.10.
+- **Programs are text only.** The JSON compiler is gone (card P5.9); its last version is at the tag `ppl-last-json`. `try/` holds no JSON file (card P5.10).
 - **Named timeframes (card P6.7n)** are read and checked (`period`, `during`), but no program that uses `during` runs yet. The cards that make them work are not built.
 - **The publication list is not an approval.** It holds errors, undecided items and unchecked citations. Clinical review is separate and is not built.
 
