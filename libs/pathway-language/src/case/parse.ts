@@ -559,6 +559,7 @@ export function parseCases(sourceText: string, fileName: string): { readonly tre
   let broken = stray!.length > 0;
   const cases: CaseNode[] = [];
   for (const piece of pieces) {
+    const reportedBefore = diagnostics.length;
     const [header, ...statements] = cut(piece, (token) => (token.type === PplParser.IDENTIFIER && STATEMENT_WORDS.includes(token.text ?? '')) || CONTEXT_WORDS.includes(token.type));
     rule = null;
     const headerError = parsePiece(header!, []);
@@ -756,7 +757,7 @@ export function parseCases(sourceText: string, fileName: string): { readonly tre
         report('SYNTAX_ERROR', name.span, thrown.message);
       }
     }
-    cases.push({ span: caseSpan, name, program, snapshot, zone, runDate, started, requests: data.request, answers: data.answer, actor: data.actor[0] ?? null, registry: data.registry, context: built, records: stated.record, retractions: stated.retraction, coverage: stated.coverage, failures: stated.failure, rejected: stated.rejected, expects });
+    cases.push({ span: caseSpan, name, program, snapshot, zone, runDate, started, requests: data.request, answers: data.answer, actor: data.actor[0] ?? null, registry: data.registry, context: built, records: stated.record, retractions: stated.retraction, coverage: stated.coverage, failures: stated.failure, rejected: stated.rejected, expects, errors: diagnostics.length - reportedBefore });
   }
   rule = null;
   return done(broken ? null : { cases });

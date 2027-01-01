@@ -255,7 +255,8 @@ export function resolveRevisionHistory(input: S1Input): S1Result {
   for (const [id, k] of keys) {
     const possible = [...k.groups.values()].some((g) => [...g.variants.values()].some((v) => v.membership !== 'out'));
     if (possible) enveloped.set(id, k);
-    else for (const g of k.groups.values()) outsideEnvelope.push({ kind: 'revision', ref: g.ref });
+    // One for each occurrence, as for an undeclared source above, so that a reader can count the records sent.
+    else for (const g of k.groups.values()) for (const v of g.variants.values()) for (const _ of v.occurrences) outsideEnvelope.push({ kind: 'revision', ref: g.ref });
   }
 
   // ---------- Retractions: parse and group by (key.source, id) (step 6 grouping)
