@@ -10,3 +10,4 @@ Only the coordinator edits the README table. These are the rows it needs for ful
 | P3.1e | Epic records built from a stored read, with what is missing stated. Outside the library | P3.1b, P3.1d, P3.11b | R | locked |
 | P3.11a | A record with several codes matches when any one is listed | P3.11 | R | locked |
 | P3.11b | Epic record types: the fields of measurements, blood pressure, problems and allergies | P3.1, P3.11a | R | locked |
+

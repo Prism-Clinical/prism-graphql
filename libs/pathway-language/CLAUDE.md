@@ -25,6 +25,7 @@ The current specs, each a list of parts:
 | TIME | `2026-12-30-ppl-time-addendum-design.md` | R-AGE, R-HIST, R-DUE, R-AT, R-EARLY, R-ANS, R-CAUSE |
 | DATES | `2026-12-31-ppl-partial-dates-design.md` (one file) | R-PDATE |
 | EPIC | `2026-12-31-ppl-epic-full-records-design.md` (one file) | R-EPIC |
+| EUSE | `2027-01-01-ppl-epic-use-design.md` (one file) | R-EUSE |
 
 ## Split documents
 
