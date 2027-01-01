@@ -4,7 +4,8 @@ import type { PplDiagnostic } from './diagnostic';
 import { locationOf } from './lower-conditions';
 import { pinnedId } from './lower-evidence';
 import type { Span } from './span';
-import type { ConditionNode, EvidenceNode, ProgramNode, RecommendationNode } from './tree';
+import type { NamedStatement } from './names';
+import type { ConditionNode, EvidenceNode, ProgramNode, RecommendationNode, StatementNode } from './tree';
 
 /**
  * Rules that can never work, found before any patient is seen (P6.12 and P6.13; R-FIX-2, R-DL-7).
@@ -35,6 +36,8 @@ interface Clause {
   readonly span: Span;
   /** The clause and the value it must have, as a message says it. */
   readonly says: string;
+  /** True for a condition of a `requires` or `excluded when` list, and for one that an override added. */
+  readonly listed?: true;
 }
 
 /** `program` is the compiled form of `tree`. Reports in the order the statements are written. */
@@ -117,13 +120,13 @@ function clausesOf(tree: ProgramNode, node: RecommendationNode, compiled: Recomm
     const written = list?.kind === 'conditions' ? list.conditions : [];
     group.elements.forEach((expr, i) => {
       const condition = written[i];
-      if (condition) return void clauses.push({ expr, must, span: condition.span, says: `${named(condition)} after '${word}' ${on(condition.span)} is ${must}` });
+      if (condition) return void clauses.push({ expr, must, span: condition.span, listed: true, says: `${named(condition)} after '${word}' ${on(condition.span)} is ${must}` });
       // After the written exclusions come those that overrides added (`lowerOverrides`), each at the place of its override.
       const override = tree.statements
         .flatMap((s) => (s.kind === 'recommendation' ? (s.overrides ?? []).map((target) => ({ by: s.name.value, span: target.span })) : []))
         .find(({ span }) => locationOf(span) === expr.location);
       if (override === undefined) throw new Error(`invariant: a condition of ${JSON.stringify(compiled.id)} at ${expr.location} was not written`);
-      clauses.push({ expr, must, span: override.span, says: `"${override.by}", which overrides it ${on(override.span)}, does not apply` });
+      clauses.push({ expr, must, span: override.span, listed: true, says: `"${override.by}", which overrides it ${on(override.span)}, does not apply` });
     });
   };
   add(compiled.prerequisites, node.requires, 'requires', true);
@@ -133,6 +136,8 @@ function clausesOf(tree: ProgramNode, node: RecommendationNode, compiled: Recomm
 
 interface Items {
   readonly count: number;
+  /** How many of them are evidence. */
+  readonly evidence: number;
   /** The combinations in which an expression is true. */
   readonly tableOf: (expr: Expr) => Table;
 }
@@ -198,7 +203,7 @@ function itemsOf(clauses: readonly Clause[], program: CompiledProgram, declarati
       }
     }
   };
-  return { count: positions.size, tableOf };
+  return { count: positions.size, evidence: [...positions.keys()].filter((key) => !key.startsWith('undecided ')).length, tableOf };
 }
 
 /** The combinations that are in every table. */
@@ -208,9 +213,13 @@ function both(tables: readonly Table[], words: number): Table {
   return out;
 }
 
+/** Each clause with the combinations in which it holds. */
+const heldOf = (clauses: readonly Clause[], items: Items) =>
+  clauses.map((clause) => ({ clause, table: items.tableOf(clause.must ? clause.expr : { form: 'not', arg: clause.expr, location: clause.expr.location }) }));
+
 /** The clauses that cannot all hold in any combination, with none that could be left out; null when all can hold. */
 function conflictOf(clauses: readonly Clause[], items: Items): Clause[] | null {
-  const held = clauses.map((clause) => ({ clause, table: items.tableOf(clause.must ? clause.expr : { form: 'not', arg: clause.expr, location: clause.expr.location }) }));
+  const held = heldOf(clauses, items);
   const never = (some: typeof held): boolean => both(some.map(({ table }) => table), held[0]!.table.length).every((word) => word === 0);
   if (!never(held)) return null;
   let conflict = held;
@@ -219,4 +228,99 @@ function conflictOf(clauses: readonly Clause[], items: Items): Clause[] | null {
     if (never(without)) conflict = without;
   }
   return conflict.map(({ clause }) => clause);
+}
+
+// ---- Warnings (P6.14; R-FIX-2) -------------------------------------------------------------------
+
+/**
+ * P6.14: what is written and changes nothing. All are warnings, so none stops compilation.
+ *
+ * NOT CONNECTED YET, like `analyzeProgram`, and kept apart from it so that connecting one does not bring the other.
+ * Like the errors, these try every true/false combination (R-FIX-2, "Method"): "always" and "never" mean once each
+ * item has an answer. While an item is unknown, a condition that is always true can still be unknown.
+ *
+ * Reports in the order the statements are written.
+ */
+export function analyzeWarnings(tree: ProgramNode, program: CompiledProgram): PplDiagnostic[] {
+  const declarations = new Map(program.declarations.map((d) => [d.id, d]));
+  const unused = unusedOf(tree);
+  const found: PplDiagnostic[] = [];
+  const warn = (code: PplDiagnostic['code'], span: Span, rule: string, message: string): void => void found.push({ code, severity: 'warning', span, rule, message });
+  for (const node of tree.statements) {
+    const what = unused.get(node);
+    if (what !== undefined) {
+      const name = node.kind === 'expansion' ? node.valueset : (node as NamedStatement).name;
+      warn('UNUSED_DECLARATION', name.span, name.value, `${what} is not used: no recommendation and no finding depends on it. Use it, or take it out.`);
+    }
+    if (node.kind === 'define') {
+      const compiled = declarations.get(node.name.value);
+      if (compiled?.kind !== 'Predicate') throw new Error(`invariant: the define ${JSON.stringify(node.name.value)} was not compiled`);
+      const items = itemsOf([{ expr: compiled.expr, must: true, span: node.span, says: '' }], program, declarations);
+      // A define that reads no evidence, such as `true`, is constant on purpose. One too large to check says nothing:
+      // ANALYSIS_LIMIT is for results, and the recommendation that reads this define gives it.
+      if (items.evidence === 0 || items.count > ITEM_LIMIT) continue;
+      const table = items.tableOf(compiled.expr);
+      const always = table.every((word) => word === 0xffffffff) ? 'true' : table.every((word) => word === 0) ? 'false' : null;
+      if (always !== null) {
+        warn('CONDITION_CONSTANT', node.name.span, node.name.value, `"${node.name.value}" is always ${always}, whatever the patient's records say, so the evidence it reads changes nothing. Check the condition.`);
+      }
+    }
+    if (node.kind !== 'recommendation') continue;
+    const compiled = declarations.get(node.name.value);
+    if (compiled?.kind !== 'Recommendation') throw new Error(`invariant: the recommendation ${JSON.stringify(node.name.value)} was not compiled`);
+    const clauses = clausesOf(tree, node, compiled, program.applicabilityId);
+    const items = itemsOf(clauses, program, declarations);
+    if (items.count > ITEM_LIMIT) continue;
+    const held = heldOf(clauses, items);
+    const words = held[0]!.table.length;
+    const proposed = both(held.map(({ table }) => table), words);
+    // One that can never be proposed is an error of `analyzeProgram`; there, no condition has an effect.
+    if (proposed.every((word) => word === 0)) continue;
+    const name = node.name.value;
+    for (const one of held) {
+      if (!one.clause.listed) continue;
+      const without = both(held.filter((other) => other !== one).map(({ table }) => table), words);
+      if (without.some((word, i) => word !== proposed[i])) continue;
+      const what = one.clause.says.replace(/ is (true|false)$|, does not apply$/u, '');
+      warn('CLAUSE_NO_EFFECT', one.clause.span, name, `${what[0]!.toUpperCase()}${what.slice(1)} never changes whether "${name}" is proposed: the other conditions already decide it. Take it out, or change it.`);
+    }
+  }
+  return found;
+}
+
+/** The statements that stand for themselves: nothing has to depend on them. */
+const ROOTS: ReadonlySet<string> = new Set(['recommendation', 'finding', 'applicability', 'root', 'group', 'covers']);
+/** Fields that hold words of the author and never a name, so that a label that spells a name does not count as a use. */
+const NOT_NAMES: ReadonlySet<string> = new Set(['label', 'heading', 'rationale', 'explains', 'action', 'strength', 'question', 'answers', 'id', 'version', 'file', 'sha256', 'quotes', 'reason', 'code', 'field', 'value', 'sources', 'policy', 'records', 'corrections', 'admit', 'unit', 'type', 'span']);
+
+/**
+ * The declarations that no recommendation, finding, applicability or route depends on, each with what a message
+ * calls it. An expansion is used when its value set is; it has no name of its own.
+ */
+function unusedOf(tree: ProgramNode): Map<StatementNode, string> {
+  const byName = new Map<string, StatementNode>();
+  for (const s of tree.statements) if (s.kind !== 'expansion' && s.kind !== 'covers') byName.set(s.name.value, s);
+  /** Every declared name written inside a statement, outside the fields that hold the author's words. */
+  const mentions = (node: unknown, out: StatementNode[] = []): StatementNode[] => {
+    if (Array.isArray(node)) node.forEach((part) => mentions(part, out));
+    else if (node !== null && typeof node === 'object') {
+      const named = 'value' in node && typeof node.value === 'string' ? byName.get(node.value) : undefined;
+      if (named !== undefined) out.push(named);
+      for (const [key, part] of Object.entries(node)) if (!NOT_NAMES.has(key)) mentions(part, out);
+    }
+    return out;
+  };
+  const pinned = (s: StatementNode): string | null => (s.kind === 'valueset' ? pinnedId(s.id, s.version) : null);
+  const used = new Set<StatementNode>();
+  const use = (s: StatementNode): void => {
+    if (used.has(s)) return;
+    used.add(s);
+    // Its own name is not a use of itself. Inside it, a `name` is the name that a condition reads.
+    mentions(Object.entries(s).filter(([key]) => key !== 'name' && !NOT_NAMES.has(key)).map(([, part]) => part)).forEach(use);
+    // A value set brings its expansion, under whichever of its names the expansion is written (one value set may have two).
+    if (s.kind === 'valueset') for (const e of tree.statements) if (e.kind === 'expansion' && pinned(byName.get(e.valueset.value) ?? e) === pinned(s)) use(e);
+  };
+  tree.statements.filter((s) => ROOTS.has(s.kind)).forEach(use);
+  const WHAT: Partial<Record<StatementNode['kind'], string>> = { codesystem: 'The code system', valueset: 'The value set', expansion: 'The expansion of', citation: 'The citation', evidence: 'The evidence', define: 'The define', undecided: 'The undecided item' };
+  return new Map(tree.statements.filter((s) => !used.has(s)).map((s) => [s, `${WHAT[s.kind] ?? `The ${s.kind}`} "${s.kind === 'expansion' ? s.valueset.value : (s as NamedStatement).name.value}"`]));
 }

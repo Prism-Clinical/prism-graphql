@@ -1,10 +1,10 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { PplDiagnostic } from '../../text/diagnostic';
-import { analyzeProgram } from '../../text/analyze';
+import { analyzeProgram, analyzeWarnings } from '../../text/analyze';
 import { compileTextPreview } from '../../text/compile';
 import { parseProgram } from '../../text/parse';
-import { type Answer, fact as sharedFact, HEADER, recommendation, run, VALUE_SET } from './support';
+import { type Answer, defined, fact as sharedFact, HEADER, recommendation, run, VALUE_SET } from './support';
 
 /** `fact` of the support file, with a source of its own, so that two facts are two items. */
 const fact = (name: string, source = name) => sharedFact(name).replace("sources 's1'", `sources 's-${source}'`);
@@ -232,5 +232,101 @@ describe('P6.12 and P6.13 the programs of this package', () => {
   });
   it.each(files.filter((file) => !notYet.includes(file)))('%s has no rule that can never work', (file) => {
     expect(analyzed(readFileSync(join(LIB, file), 'utf8')).found).toEqual([]);
+  });
+});
+
+describe('P6.14 warnings: written, and changing nothing', () => {
+  const warned = (source: string) => {
+    const compiled = compileTextPreview(source, 'x.ppl');
+    if (compiled.outcome !== 'PreviewPackage') throw new Error(compiled.diagnostics.map((d) => `${d.code} ${d.span.start.line} ${d.message}`).join('\n'));
+    return analyzeWarnings(parseProgram(source, 'x.ppl').tree!, compiled.package);
+  };
+  const warnings = (...parts: string[]) => warned(program(SCOPE, ...parts));
+  const at = (source: string, d: PplDiagnostic) => source.split('\n')[d.span.start.line - 1]!.slice(d.span.start.column - 1, d.span.end.column - 1);
+  /** A program in which everything is used: the facts named, and a recommendation that reads them all. */
+  const using = (names: string[], ...parts: string[]) => [...names.map((n) => fact(n)), ...parts];
+
+  describe('CONDITION_CONSTANT', () => {
+    it('a define with evidence in it that is always true, and one that is always false', () => {
+      const found = warnings(...using(['A']), 'define "Either": "A holds" or not "A holds"\n', 'define "Neither": "A holds" and not "A holds"\n', flat('X', '"Either" or "Neither"'));
+      expect(codes(found)).toEqual(['warning CONDITION_CONSTANT [Either]', 'warning CONDITION_CONSTANT [Neither]']);
+      expect(found[0]!.message).toBe(`"Either" is always true, whatever the patient's records say, so the evidence it reads changes nothing. Check the condition.`);
+      expect(found[1]!.message).toContain('is always false');
+    });
+    it('a define that evidence can change, and a constant with no evidence in it, give nothing', () => {
+      expect(warnings(...using(['A', 'B']), 'define "Both": "A holds" and "B holds"\n', 'define "Yes": true\n', flat('X', '"Both" and "Yes"'))).toEqual([]);
+    });
+    it('an undecided item alone is not evidence', () => {
+      expect(warnings(`undecided "U": Boolean explains 'x'\n`, fact('A'), 'define "Maybe": undecided "U" or not undecided "U"\n', flat('X', '"Maybe" and "A holds"'))).toEqual([]);
+    });
+  });
+
+  describe('CLAUSE_NO_EFFECT', () => {
+    it('a requirement the indication already says, at the condition', () => {
+      const source = program(SCOPE, fact('A'), flat('X', '"A holds"', { requires: 'requires "A holds"' }));
+      const found = warned(source);
+      expect(codes(found)).toEqual(['warning CLAUSE_NO_EFFECT [X]']);
+      expect(at(source, found[0]!)).toBe('"A holds"');
+      expect(found[0]!.message).toMatch(/^"A holds" after 'requires' on line \d+ never changes whether "X" is proposed: the other conditions already decide it\. Take it out, or change it\.$/u);
+    });
+    it('an exclusion that can never be true', () => {
+      const found = warnings(...using(['A', 'B']), flat('X', '"A holds"', { excluded: 'excluded when "B holds" and not "A holds"' }));
+      expect(codes(found)).toEqual(['warning CLAUSE_NO_EFFECT [X]']);
+      expect(found[0]!.message).toContain("after 'excluded when'");
+    });
+    it('conditions that each change the outcome give nothing', () => {
+      expect(warnings(...using(['A', 'B', 'C']), flat('X', '"A holds"', { requires: 'requires "B holds"', excluded: 'excluded when "C holds"' }))).toEqual([]);
+    });
+    it('a recommendation that can never be proposed is left to the error', () => {
+      expect(warnings(fact('A'), flat('X', '"A holds"', { requires: 'requires "A holds"', excluded: 'excluded when "A holds"' }))).toEqual([]);
+    });
+    it('an override between two recommendations that are never proposed together (R-OVR-5)', () => {
+      const found = warnings(fact('A'), flat('X', '"A holds"'), flat('Y', 'not "A holds"', { overrides: 'overrides "X"' }));
+      expect(codes(found)).toEqual(['warning CLAUSE_NO_EFFECT [X]']);
+      expect(found[0]!.message).toMatch(/^"Y", which overrides it on line \d+ never changes whether "X" is proposed/u);
+    });
+  });
+
+  describe('UNUSED_DECLARATION', () => {
+    it('evidence and a define that nothing depends on, each at its name', () => {
+      const source = program(SCOPE, fact('A'), fact('B'), flat('X', '"A holds"'));
+      const found = warned(source);
+      expect(codes(found)).toEqual(['warning UNUSED_DECLARATION [Fact B]', 'warning UNUSED_DECLARATION [B holds]']);
+      expect(found.map((d) => at(source, d))).toEqual(['"Fact B"', '"B holds"']);
+      expect(found[0]!.message).toBe('The evidence "Fact B" is not used: no recommendation and no finding depends on it. Use it, or take it out.');
+    });
+    it('what a recommendation, a finding or the applicability reads is used', () => {
+      expect(warnings(fact('A'), flat('X', '"A holds"'))).toEqual([]);
+      expect(warnings(fact('A'), `finding "F": "A holds"\n  label 'l'\n`)).toEqual([]);
+      expect(warned(program('applicability "In scope": "A holds"\n', fact('A')))).toEqual([]);
+    });
+    it('an unused codesystem, valueset, expansion and citation each give it [PSC A27]', () => {
+      const more = `codesystem "Other": 'other'\nvalueset "Spare": 'vs/spare' version '1'\nexpansion "Spare" covers "CS" codes { 'c' from "CS" }\ncitation "Ref" file 'f.txt' sha256 '${'a'.repeat(64)}' lines 1 to 1 quote line 1 'q'`;
+      const found = warned(defined(program(SCOPE, fact('A'), flat('X', '"A holds"')), more));
+      expect(codes(found)).toEqual(['Other', 'Spare', 'Spare', 'Ref'].map((n) => `warning UNUSED_DECLARATION [${n}]`));
+      expect(found.map((d) => d.message.split(' is not used')[0])).toEqual(['The code system "Other"', 'The value set "Spare"', 'The expansion of "Spare"', 'The citation "Ref"']);
+    });
+    it('a citation that something used cites, and the code system of a used expansion, are used', () => {
+      const more = `citation "Ref" file 'f.txt' sha256 '${'a'.repeat(64)}' lines 1 to 1 quote line 1 'q'`;
+      expect(warned(defined(program(SCOPE, fact('A'), flat('X', '"A holds"', { cites: 'cites "Ref"' })), more))).toEqual([]);
+    });
+    it('an undecided item that nothing names; and a label that spells a name is not a use', () => {
+      const found = warnings(`undecided "U": Boolean explains 'x'\n`, fact('A'), fact('B'), `finding "F": "A holds"\n  label 'B holds'\n`);
+      expect(codes(found)).toEqual(['U', 'Fact B', 'B holds'].map((n) => `warning UNUSED_DECLARATION [${n}]`));
+    });
+  });
+
+  it('every warning is a warning, and none stops compilation', () => {
+    const source = program(SCOPE, fact('A'), fact('B'), 'define "Either": "A holds" or not "A holds"\n', flat('X', '"A holds"', { requires: 'requires "A holds", "Either"' }));
+    expect(compileTextPreview(source, 'x.ppl').outcome).toBe('PreviewPackage');
+    expect(new Set(warned(source).map((d) => d.severity))).toEqual(new Set(['warning']));
+    expect(codes(warned(source)).map((c) => c.split(' ')[1])).toEqual(['UNUSED_DECLARATION', 'UNUSED_DECLARATION', 'CONDITION_CONSTANT', 'CLAUSE_NO_EFFECT', 'CLAUSE_NO_EFFECT']);
+  });
+
+  const LIB = join(__dirname, '../../..');
+  const files = ['src/__tests__/programs', 'try/programs', 'try/gerd'].flatMap((folder) => readdirSync(join(LIB, folder)).filter((f) => f.endsWith('.ppl')).map((f) => `${folder}/${f}`));
+  // routes.ppl and spec.ppl do not compile yet (see above). A program that gains a warning needs its reason written here.
+  it.each(files.filter((file) => !/\/(routes|spec)\.ppl$/u.test(file)))('%s gains no warning', (file) => {
+    expect(warned(readFileSync(join(LIB, file), 'utf8'))).toEqual([]);
   });
 });
