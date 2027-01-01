@@ -227,7 +227,10 @@ describe('raw-input preview, complete query: patient evidence beside unrelated a
     const records = [rev('r8'), REFUTING, SUPPORTING, rev('r4', { assertion: 'Denied', encounter: undefined })];
     const a = run(records);
     expect(run([...records].reverse())).toEqual(a);
-    expect(run([...records, { ...records[0] }])).toEqual(a);
+    // The same record sent twice changes nothing but the count of copies in the record accounting.
+    const counted = (r: typeof a, copies: number) => ({ ...r, recordAccounting: r.recordAccounting.map((item) => ({ ...item, accounting: item.accounting.map((e) => (e.record.revision.localId === 'r8' ? { ...e, copies } : e)) })) });
+    expect(run([...records, { ...records[0] }])).toEqual(counted(a, 2));
+    expect(counted(a, 1)).toEqual(a);
     expect(ids(a.outputs['f'])).toEqual([node('r1'), node('r2'), node('r4'), node('r8')]);
   });
 
