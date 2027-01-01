@@ -13,6 +13,7 @@ import {
 } from '../index';
 import { absent, buildRecord, buildRetraction, malformed, present, RecordBuildError, SHAPES, type Shape } from '../record/build';
 import type { EvidenceRecord, Field, Retraction, UnreadValue } from '../record/types';
+import { typedHistory } from './support/typed-records';
 
 const ENV = { recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: ['s1', 's2'] } as const;
 const AMEND = { actor: 'u2', permissions: [DEMO_AMEND_PERMISSION] };
@@ -98,7 +99,7 @@ afterAll(() => {
 
 function run(revisions: JsonValue[], retractions: JsonValue[] = []): S1Result {
   // Card P5.8b: S1 takes typed records only. The expected results are those the JSON records gave.
-  const typed = { revisions: revisions.map((r) => typedOf(r, 'EvidenceRecord')), retractions: retractions.map((r) => typedOf(r, 'Retraction')) };
+  const typed = typedHistory({ revisions, retractions }) as { revisions: unknown[]; retractions: unknown[] };
   typedRecords += [...typed.revisions, ...typed.retractions].filter((r, i) => r !== [...revisions, ...retractions][i]).length;
   return experimentalResolveRevisionHistory({ envelope: ENV, authorityRule: DEMO_AUTHORITY_RULE, ...typed } as never);
 }

@@ -63,6 +63,8 @@ const PROVENANCE = ['acquisition', 'sourceRecordRef'];
 /** The members of `v` that are not in `known`, as the builder takes what it does not know. */
 const others = (v: J, known: string[]) => Object.keys(v).filter((k) => !known.includes(k)).map((k) => unrecognized(k, unread(v[k])));
 
+/** One code, or a list of two or more (card P3.11a), each with no member but `system` and `code`. */
+const codes = (v: unknown): boolean => (!Array.isArray(v) || v.length > 1) && (Array.isArray(v) ? v : [v]).every((c: unknown) => isObject(c) && Object.keys(c).every((k) => ['system', 'code'].includes(k)));
 const RECORD = ['key', 'revision', 'recordType', 'subject', 'supersedes', 'episode', 'encounter', 'concept', 'assertion', 'assertionKind', 'author', 'provenance'];
 export const typedRecord = (r: J) =>
   buildRecord({
@@ -73,7 +75,7 @@ export const typedRecord = (r: J) =>
     supersedes: fields(r.supersedes, TARGET),
     episode: field(r.episode),
     encounter: field(r.encounter),
-    concept: r.concept === undefined ? absent : isObject(r.concept) && Object.keys(r.concept).every((k) => ['system', 'code'].includes(k)) ? present([{ system: field(r.concept.system), code: field(r.concept.code) }]) : malformed(unread(r.concept)),
+    concept: r.concept === undefined ? absent : codes(r.concept) ? present((Array.isArray(r.concept) ? r.concept : [r.concept]).map((c: J) => ({ system: field(c.system), code: field(c.code) }))) : malformed(unread(r.concept)),
     assertion: field(r.assertion, oneOf('Affirmed', 'Denied', 'Indeterminate')),
     assertionKind: field(r.assertionKind, oneOf('ClinicianDocumented', 'PatientReport')),
     author: fields(r.author, AUTHOR, ['permissions']),
