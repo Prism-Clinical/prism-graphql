@@ -154,7 +154,7 @@ The grammar started as the trial grammar, `libs/pathway-language/trial/Ppl.g4` a
 | `caseDefinition` | P3.3: new, for case files |
 | `caseField` | P3.3: new, for case files |
 | `caseFile` | P3.3: new, for case files |
-| `caseStatement` | P3.3: new, for case files |
+| `caseStatement` | P3.3: new, for case files. P3.4: also `none` after a word |
 | `caseTuple` | P3.3: new, for case files |
 | `caseValue` | P3.3: new, for case files |
 | `recommendationClause` | P1.8: gains `direction`, `strength`, `overrides`, `indicated by routes`, `safety none` and `review clinician with patient`. It makes `direction`, `for`, `against`, `strength`, `routes`, `overrides` and `patient` words of the language |

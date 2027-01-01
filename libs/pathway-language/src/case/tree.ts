@@ -1,9 +1,9 @@
 /**
  * The tree of a case file (card P3.3, SPEC 4.4). A case states a made-up patient. Its context and its records
  * are the typed values of `src/record/types.ts`, made by the one builder, so nothing here can hold a value the
- * engine would not accept. `expect` lines and the other statements arrive with cards P3.4 and P3.5.
+ * engine would not accept. `expect` lines arrive with card P3.5.
  */
-import type { EvaluationContext, EvidenceRecord, Field, Quantity } from '../record/types';
+import type { AcquisitionFailure, CoverageStatement, EvaluationContext, EvidenceRecord, Field, Quantity, RejectedItem, Retraction } from '../record/types';
 import type { Span } from '../text/span';
 import type { TextNode } from '../text/tree';
 
@@ -20,15 +20,22 @@ export interface CaseNode {
   /** Null when the subject, episode or encounter is missing or wrong; the diagnostics say which. */
   readonly context: EvaluationContext | null;
   readonly records: readonly CaseRecordNode[];
+  /** Empty when the case wrote `retractions none`, `failures none` or `rejected none`: one or the other is there (R-CASE-10). */
+  readonly retractions: readonly CaseStatementNode<Retraction>[];
+  readonly coverage: readonly CaseStatementNode<CoverageStatement>[];
+  readonly failures: readonly CaseStatementNode<AcquisitionFailure>[];
+  readonly rejected: readonly CaseStatementNode<RejectedItem>[];
 }
 
-export interface CaseRecordNode {
+/** One statement written as a Tuple: a record, a retraction, or a statement of the snapshot. */
+export interface CaseStatementNode<T> {
   readonly span: Span;
   /** What the case wrote, in its order. */
   readonly fields: readonly CaseFieldNode[];
-  /** The built record, or null when a field is wrong; the diagnostics say which. */
-  readonly record: EvidenceRecord | null;
+  /** The built value, or null when a field is wrong; the diagnostics say which. */
+  readonly built: T | null;
 }
+export type CaseRecordNode = CaseStatementNode<EvidenceRecord>;
 
 export interface CaseFieldNode {
   readonly span: Span;

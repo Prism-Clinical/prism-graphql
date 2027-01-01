@@ -1,5 +1,6 @@
 /**
- * EXPERIMENTAL, NONCLINICAL. Card P3.3: a case file's case line, program line, context and records.
+ * EXPERIMENTAL, NONCLINICAL. Cards P3.3 and P3.4: a case file's case line, program line, context, records,
+ * retractions and snapshot statements.
  */
 import { parseCases } from '../../case/parse';
 import type { CaseNode, CaseValueNode } from '../../case/tree';
@@ -7,7 +8,10 @@ import { builtKind } from '../../record/build';
 import { MAX_SOURCE_BYTES } from '../../text/source';
 
 const read = (text: string) => parseCases(text, 'a.pplcase');
-const HEAD = `case "C"\n  program Demo version '0.1.0'\n  subject 'p1' episode 'e1' encounter 'n1'\n  snapshot 'snap-1'\n`;
+const NONE = `  failures none retractions none rejected none\n`;
+const START = `case "C"\n  program Demo version '0.1.0'\n  subject 'p1' episode 'e1' encounter 'n1'\n  snapshot 'snap-1'\n`;
+/** A whole case with nothing in it. Its four lines come first, so a statement added after it is on line 6. */
+const HEAD = `${START}${NONE}`;
 const KEY = "source: 's1', localId: 'r1', revision: '1'";
 /** One case with one record that has the given fields after its key. */
 const withFields = (fields: string) => read(`${HEAD}  record Tuple { ${KEY}${fields === '' ? '' : `, ${fields}`} }\n`);
@@ -16,7 +20,7 @@ const only = (result: ReturnType<typeof read>): CaseNode => {
   expect(result.tree!.cases).toHaveLength(1);
   return result.tree!.cases[0]!;
 };
-const record = (fields: string) => only(withFields(fields)).records[0]!.record!;
+const record = (fields: string) => only(withFields(fields)).records[0]!.built!;
 /** The one diagnostic of a case, as code, line:column and message. */
 const problem = (result: ReturnType<typeof read>) => {
   expect(result.diagnostics).toHaveLength(1);
@@ -35,28 +39,38 @@ describe('the example of SPEC 4.4', () => {
   expect evidence "Alarm symptom" Unknown because Conflicting
   expect recommendation "Smaller meals" Unresolved
 `;
+  const WITH_NONE = `${EXAMPLE}  failures none\n  retractions none\n  rejected none\n`;
   it('parses', () => {
-    const node = only(read(EXAMPLE));
+    const node = only(read(WITH_NONE));
     expect(node.name.value).toBe('Alarm status conflicts');
     expect(node.program).toMatchObject({ library: 'GerdAdvice', version: '0.1.0' });
     expect(node.snapshot!.value).toBe('snap-1');
     expect(node.context).toEqual({ subject: 'p1', episode: { known: 'e1' }, encounter: { known: 'n1' } });
     expect(builtKind(node.context)).toBe('EvaluationContext');
-    expect(node.records.map((r) => [r.record!.key.localId, r.record!.assertion])).toEqual([
+    expect(node.records.map((r) => [r.built!.key.localId, r.built!.assertion])).toEqual([
       ['r1', { state: 'present', value: 'Affirmed' }],
       ['r2', { state: 'present', value: 'Denied' }],
     ]);
-    expect(node.records.every((r) => builtKind(r.record) === 'EvidenceRecord')).toBe(true);
+    expect(node.records.every((r) => builtKind(r.built) === 'EvidenceRecord')).toBe(true);
     expect(node.span.start).toEqual({ line: 1, column: 1 });
   });
+  it('without the three none lines it is an error (R-CASE-10)', () => {
+    const result = read(EXAMPLE);
+    expect(result.diagnostics.map((d) => [d.code, d.message])).toEqual([
+      ['MISSING_CLAUSE', "This case states no retraction and does not write 'retractions none'. A case states its failures, retractions and rejected items, or says that there are none."],
+      ['MISSING_CLAUSE', "This case states no failure and does not write 'failures none'. A case states its failures, retractions and rejected items, or says that there are none."],
+      ['MISSING_CLAUSE', "This case states no rejected item and does not write 'rejected none'. A case states its failures, retractions and rejected items, or says that there are none."],
+    ]);
+    expect(result.diagnostics.every((d) => d.span.start.line === 1 && d.rule === 'Alarm status conflicts')).toBe(true);
+  });
   it('an omitted field is absent', () => {
-    const { key, revision, assertion, unrecognized, ...rest } = only(read(EXAMPLE)).records[0]!.record!;
+    const { key, revision, assertion, unrecognized, ...rest } = only(read(WITH_NONE)).records[0]!.built!;
     expect(Object.keys(rest)).toHaveLength(12);
     for (const field of Object.values(rest)) expect(field).toEqual({ state: 'absent' });
     expect([key, revision, unrecognized]).toEqual([{ source: 's1', localId: 'r1' }, '1', []]);
   });
   it('a dotted library name and several cases', () => {
-    const result = read(`${HEAD.replace('Demo', 'Prism.Demo.X')}case "D"\n  program Demo version '2'\n  subject 'p2' episode 'e' encounter 'n' snapshot 's'\n`);
+    const result = read(`${HEAD.replace('Demo', 'Prism.Demo.X')}case "D"\n  program Demo version '2'\n  subject 'p2' episode 'e' encounter 'n' snapshot 's'\n${NONE}`);
     expect(result.diagnostics).toEqual([]);
     expect(result.tree!.cases.map((c) => [c.name.value, c.program!.library, c.context!.subject])).toEqual([
       ['C', 'Prism.Demo.X', 'p1'],
@@ -110,15 +124,15 @@ describe('malformed values (R-CASE-1)', () => {
     expect(record(`assertion: ${written}`).assertion).toEqual({ state: 'malformed', ...kept });
   });
   it('malformed with no kind is an error', () => {
-    expect(fieldProblem(`assertion: malformed 'Maybe'`)).toMatchObject({ code: 'SYNTAX_ERROR', at: '5:73' });
+    expect(fieldProblem(`assertion: malformed 'Maybe'`)).toMatchObject({ code: 'SYNTAX_ERROR', at: '6:73' });
     expect(fieldProblem(`assertion: malformed 'Maybe'`).message).toContain("malformed text '…'");
     expect(fieldProblem(`assertion: malformed`).code).toBe('SYNTAX_ERROR');
-    expect(fieldProblem(`assertion: malformed list '{}'`)).toMatchObject({ code: 'SYNTAX_ERROR', at: '5:83' });
+    expect(fieldProblem(`assertion: malformed list '{}'`)).toMatchObject({ code: 'SYNTAX_ERROR', at: '6:83' });
   });
   it("a value that is not allowed, written without 'malformed', is an error that says how to write it", () => {
     expect(fieldProblem(`assertion: 'Maybe'`)).toEqual({
       code: 'TYPE_MISMATCH',
-      at: '5:73',
+      at: '6:73',
       message: "'assertion' may be 'Affirmed', 'Denied', 'Indeterminate', and 'Maybe' is none of them. If the chart really holds it, write malformed text 'Maybe'.",
     });
     expect(fieldProblem(`assertion: true`).message).toBe("'true' is not a value that a field may hold. If the chart really holds it, write malformed boolean 'true'.");
@@ -129,7 +143,7 @@ describe('malformed values (R-CASE-1)', () => {
     expect(fieldProblem(`author: Tuple { permissions: 'amend' }`).message).toContain('a list of texts in braces');
   });
   it("'malformed' on a value the field allows is an error", () => {
-    expect(fieldProblem(`assertion: malformed text 'Affirmed'`)).toEqual({ code: 'TYPE_MISMATCH', at: '5:73', message: "'assertion' allows this value, so it is not malformed. Write it without 'malformed'." });
+    expect(fieldProblem(`assertion: malformed text 'Affirmed'`)).toEqual({ code: 'TYPE_MISMATCH', at: '6:73', message: "'assertion' allows this value, so it is not malformed. Write it without 'malformed'." });
     expect(fieldProblem(`subject: malformed text 'p1'`).code).toBe('TYPE_MISMATCH');
     expect(fieldProblem(`observed: malformed text '2026-12-27'`).code).toBe('TYPE_MISMATCH');
     expect(fieldProblem(`observed: malformed text '2019'`).code).toBe('TYPE_MISMATCH');
@@ -171,7 +185,7 @@ describe('quantities', () => {
   });
   it("a quantity past the ceiling is an error without 'malformed'", () => {
     const result = withFields(`assertion: 6.99999999999999999 'mg'`);
-    expect(result.diagnostics[0]).toMatchObject({ code: 'SYNTAX_ERROR', span: { start: { line: 5, column: 73 } } });
+    expect(result.diagnostics[0]).toMatchObject({ code: 'SYNTAX_ERROR', span: { start: { line: 6, column: 73 } } });
     expect(result.diagnostics[0]!.message).toContain("write malformed number '6.99999999999999999'");
     expect(record(`assertion: malformed number '6.99999999999999999'`).assertion).toEqual({ state: 'malformed', kind: 'number', text: '699999999999999999e-17' });
   });
@@ -187,8 +201,8 @@ describe('unrecognized fields (R-CASE-9)', () => {
   it("an unknown field name without 'unrecognized' is an error at the name", () => {
     expect(fieldProblem(`label: 'x'`)).toEqual({
       code: 'SYNTAX_ERROR',
-      at: '5:62',
-      message: "The record model has no field 'label'. If the chart holds a field the model does not know, write it on purpose: label: unrecognized '…'.",
+      at: '6:62',
+      message: "A record has no field 'label'. If the chart holds a field the model does not know, write it on purpose: label: unrecognized '…'.",
     });
   });
   it("a field of the record model cannot be written as unrecognized, and 'unrecognized' needs its text", () => {
@@ -212,7 +226,7 @@ describe('codes', () => {
     expect(codes(`concept: { ${TWO}, ${ONE}, ${TWO} }`)).toEqual(['b', 'a', 'b']);
   });
   it('an empty list is an error that says to leave the field out', () => {
-    expect(fieldProblem(`concept: {}`)).toEqual({ code: 'TYPE_MISMATCH', at: '5:71', message: "'concept' is an empty list. A record with no code leaves the field out." });
+    expect(fieldProblem(`concept: {}`)).toEqual({ code: 'TYPE_MISMATCH', at: '6:71', message: "'concept' is an empty list. A record with no code leaves the field out." });
   });
   it('a part of a code may be malformed or left out', () => {
     expect(record(`concept: Tuple { code: malformed number '7' }`).concept).toEqual({
@@ -226,8 +240,8 @@ describe('repeats and names (R-CASE-2)', () => {
   it('a repeated field gives REPEATED_CLAUSE with both lines', () => {
     const result = read(`${HEAD}  record Tuple { ${KEY},\n    assertion: 'Affirmed',\n    assertion: 'Denied' }\n`);
     expect(result.diagnostics).toHaveLength(1);
-    expect(result.diagnostics[0]).toMatchObject({ code: 'REPEATED_CLAUSE', rule: 'C', span: { start: { line: 7, column: 5 } }, related: { start: { line: 6, column: 5 } } });
-    expect(result.diagnostics[0]!.message).toBe("The field 'assertion' is written twice in this Tuple. The first is on line 6.");
+    expect(result.diagnostics[0]).toMatchObject({ code: 'REPEATED_CLAUSE', rule: 'C', span: { start: { line: 8, column: 5 } }, related: { start: { line: 7, column: 5 } } });
+    expect(result.diagnostics[0]!.message).toBe("The field 'assertion' is written twice in this Tuple. The first is on line 7.");
   });
   it.each(['program Demo version \'2\'', "subject 'p2'", "episode 'e2'", "encounter unknown because Missing", "snapshot 's2'", 'today @2026-12-27\n  today @2026-12-28'])('a repeated statement: %s', (statement) => {
     const found = problem(read(`${HEAD}  ${statement}\n`));
@@ -237,22 +251,24 @@ describe('repeats and names (R-CASE-2)', () => {
   it('two cases with one name give DUPLICATE_NAME', () => {
     const result = read(`${HEAD}${HEAD}`);
     expect(result.diagnostics).toHaveLength(1);
-    expect(result.diagnostics[0]).toMatchObject({ code: 'DUPLICATE_NAME', span: { start: { line: 5, column: 6 } }, related: { start: { line: 1, column: 6 } } });
+    expect(result.diagnostics[0]).toMatchObject({ code: 'DUPLICATE_NAME', span: { start: { line: 6, column: 6 } }, related: { start: { line: 1, column: 6 } } });
   });
   it('a statement a case must have is not filled in', () => {
-    const found = problem(read(`case "C"\n  subject 'p1'\n`));
+    const found = problem(read(`case "C"\n  subject 'p1'\n${NONE}`));
     expect(found).toMatchObject({ code: 'MISSING_CLAUSE', at: '1:6' });
     expect(found.message).toContain("does not state 'program', 'episode', 'encounter', 'snapshot'");
   });
   it('a record needs its source, local ID and revision', () => {
-    expect(problem(read(`${HEAD}  record Tuple { source: 's1', assertion: 'Affirmed' }\n`))).toMatchObject({ code: 'MISSING_CLAUSE', at: '5:10' });
-    expect(problem(read(`${HEAD}  record Tuple { source: malformed null, localId: 'r', revision: '1' }\n`)).message).toContain("A record needs a readable 'source'");
+    expect(problem(read(`${HEAD}  record Tuple { source: 's1', assertion: 'Affirmed' }\n`))).toMatchObject({ code: 'MISSING_CLAUSE', at: '6:10' });
+    expect(problem(read(`${HEAD}  record Tuple { source: 's', localId: malformed null, revision: '1' }\n`)).message).toBe(
+      "A record needs a readable 'localId': text in single quotes that is not empty. Without one it is no record: write it as a rejected statement.",
+    );
     expect(problem(read(`${HEAD}  record Tuple { source: '', localId: 'r', revision: '1' }\n`)).code).toBe('TYPE_MISMATCH');
   });
 });
 
 describe('context', () => {
-  const body = (lines: string) => read(`case "C"\n  program Demo version '1'\n  snapshot 's'\n  subject 'p1'\n  ${lines}\n`);
+  const body = (lines: string) => read(`case "C"\n  program Demo version '1'\n  snapshot 's'\n  subject 'p1'\n  ${lines}\n${NONE}`);
   it('an unknown episode or encounter is written with its cause', () => {
     expect(only(body(`episode unknown because Conflicting\n  encounter unknown because Missing, Invalid`)).context).toEqual({
       subject: 'p1',
@@ -284,7 +300,7 @@ describe('context', () => {
   });
   it("'now' and a time of day wait for the owner's decision", () => {
     expect(problem(body(`episode 'e' encounter 'n' now @2026-12-27T20:00:00.000-05:00`))).toMatchObject({ code: 'NOT_AVAILABLE_YET' });
-    expect(fieldProblem(`observed: @2026-12-27T20:00:00.000-05:00`)).toMatchObject({ code: 'NOT_AVAILABLE_YET', at: '5:72' });
+    expect(fieldProblem(`observed: @2026-12-27T20:00:00.000-05:00`)).toMatchObject({ code: 'NOT_AVAILABLE_YET', at: '6:72' });
     expect(fieldProblem(`storedAt: @2026-12-27`).code).toBe('NOT_AVAILABLE_YET');
     expect(record(`storedAt: malformed text 'yesterday'`).storedAt).toEqual({ state: 'malformed', kind: 'text', text: 'yesterday' });
   });
@@ -298,7 +314,7 @@ describe('dates in a record', () => {
     expect(record(`recorded: @2026-12-27`).recorded).toEqual({ state: 'present', value: { date: '2026-12-27', time: null } });
   });
   it('a date that is no date is an error', () => {
-    expect(fieldProblem(`observed: @2026-02-30`)).toMatchObject({ code: 'SYNTAX_ERROR', at: '5:72' });
+    expect(fieldProblem(`observed: @2026-02-30`)).toMatchObject({ code: 'SYNTAX_ERROR', at: '6:72' });
     expect(fieldProblem(`observed: @2026-13`).code).toBe('SYNTAX_ERROR');
     expect(fieldProblem(`observed: '2026-12-27'`).message).toContain("'observed' holds a date, such as @2026-12-27");
   });
@@ -340,14 +356,14 @@ describe('syntax errors', () => {
   it('one mistake gives one diagnostic, and no tree', () => {
     const result = read(`${HEAD}  record Tuple { ${KEY} assertion: 'Affirmed' }\n  record Tuple { ${KEY} }\n`);
     expect(result.tree).toBeNull();
-    expect(problem(result)).toMatchObject({ code: 'SYNTAX_ERROR', at: '5:61' });
+    expect(problem(result)).toMatchObject({ code: 'SYNTAX_ERROR', at: '6:61' });
   });
   it.each([
     ['', "The file is empty. A case file starts with 'case' and the name of the case in double quotes."],
     ["subject 'p1'", "A case file starts with 'case' and the name of the case in double quotes, but found 'subject'."],
     ['case', "Expected a name in double quotes or a word after 'case', but the statement ends here."],
     [`${HEAD}  record 'x'`, "'record' is followed by a Tuple: record Tuple { … }."],
-    [`${HEAD}  subject Tuple { }`, "'subject' is not followed by a Tuple. Only 'record' is."],
+    [`${HEAD}  subject Tuple { }`, "'subject' is not followed by a Tuple. The statements of a case are 'program', 'subject', 'episode', 'encounter', 'snapshot', 'today', 'record', 'retraction', 'coverage', 'failure' and 'rejected'."],
     [`${HEAD}  today 'x'`, "'today' is followed by a date, such as @2026-12-27."],
   ])('%j', (text, message) => {
     const result = read(text);
@@ -361,5 +377,97 @@ describe('syntax errors', () => {
       expect(() => read(text)).not.toThrow();
       expect(read(text).diagnostics.length).toBeGreaterThan(0);
     }
+  });
+});
+
+describe('the other statements (P3.4, R-CASE-5)', () => {
+  const STATEMENT = `recordType: 'demo-model/DemoAssessment@0.1', subject: 'p1', sources: { 's1', 's2' }`;
+  const COVERAGE = `coverage Tuple { id: 'cov-all', appliesTo: 'snap-1', ${STATEMENT}, status: 'Complete', attestedBy: 'demo-adapter@1' }`;
+  const FAILURE = `failure Tuple { id: 'f1', attempt: 'a1', appliesTo: 'snap-1', outcome: 'TimedOut', ${STATEMENT}, valueSet: 'vs', episode: 'e1', encounter: 'n1' }`;
+  const REJECTED = `rejected Tuple { id: 'x1', appliesTo: 'snap-1', reason: 'UnreadableKey', ${STATEMENT} }`;
+  const RETRACTION =
+    `retraction Tuple { id: 't1', source: 's1', localId: 'r1', target: Tuple { source: 's1', localId: 'r1', revision: '1' }, ` +
+    `author: Tuple { actor: 'u1', permissions: { 'retract' } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 's1:t1' } }`;
+  const lines = (...statements: string[]) => read(`${START}${statements.map((statement) => `  ${statement}\n`).join('')}`);
+  const text = (value: unknown) => ({ state: 'present', value });
+
+  it('one full example of each', () => {
+    const node = only(lines(COVERAGE, FAILURE, REJECTED, RETRACTION));
+    expect(node.coverage[0]!.built).toEqual({
+      id: 'cov-all',
+      appliesTo: text('snap-1'),
+      recordType: text('demo-model/DemoAssessment@0.1'),
+      subject: text('p1'),
+      sources: text(['s1', 's2']),
+      status: text('Complete'),
+      attestedBy: text('demo-adapter@1'),
+      unrecognized: [],
+    });
+    expect(node.failures[0]!.built).toMatchObject({ id: 'f1', attempt: text('a1'), outcome: text('TimedOut'), valueSet: text('vs'), episode: text('e1'), encounter: text('n1'), sources: text(['s1', 's2']) });
+    expect(node.rejected[0]!.built).toMatchObject({ id: 'x1', appliesTo: text('snap-1'), reason: text('UnreadableKey') });
+    expect(node.retractions[0]!.built).toMatchObject({
+      id: 't1',
+      key: { source: 's1', localId: text('r1') },
+      target: text({ source: text('s1'), localId: text('r1'), revision: text('1') }),
+      author: text({ actor: text('u1'), permissions: text(['retract']) }),
+      storedAt: { state: 'absent' },
+    });
+    expect([node.coverage[0]!.built, node.failures[0]!.built, node.rejected[0]!.built, node.retractions[0]!.built].map(builtKind)).toEqual(['CoverageStatement', 'AcquisitionFailure', 'RejectedItem', 'Retraction']);
+  });
+  it('each with a missing member keeps it absent', () => {
+    const node = only(lines(`coverage Tuple { id: 'c' }`, `failure Tuple { id: 'f' }`, `rejected Tuple { id: 'x' }`, `retraction Tuple { id: 't', source: 's1' }`));
+    const fieldsOf = ({ id, key, unrecognized, ...fields }: any) => Object.values({ ...fields, ...(key === undefined ? {} : { localId: key.localId }) });
+    for (const [built, count] of [[node.coverage[0]!.built, 6], [node.failures[0]!.built, 9], [node.rejected[0]!.built, 5], [node.retractions[0]!.built, 5]] as const) {
+      expect(fieldsOf(built)).toHaveLength(count);
+      for (const field of fieldsOf(built)) expect(field).toEqual({ state: 'absent' });
+    }
+  });
+  it('a second statement with the same ID and different content stays separate', () => {
+    const node = only(lines(COVERAGE, COVERAGE.replace('Complete', 'Incomplete'), 'failures none retractions none rejected none'));
+    expect(node.coverage.map((c) => [c.built!.id, c.built!.status])).toEqual([
+      ['cov-all', text('Complete')],
+      ['cov-all', text('Incomplete')],
+    ]);
+  });
+  it.each([
+    ['failure', 'failures', FAILURE],
+    ['retraction', 'retractions', RETRACTION],
+    ['rejected item', 'rejected', REJECTED],
+  ])('a case with no %s and no none line is an error, and both together are an error', (one, plural, statement) => {
+    const others = ['failures', 'retractions', 'rejected'].filter((word) => word !== plural).map((word) => `${word} none`);
+    expect(problem(lines(...others))).toEqual({
+      code: 'MISSING_CLAUSE',
+      at: '1:6',
+      message: `This case states no ${one} and does not write '${plural} none'. A case states its failures, retractions and rejected items, or says that there are none.`,
+    });
+    only(lines(...others, statement));
+    only(lines(...others, `${plural} none`));
+    const both = lines(...others, statement, `${plural} none`);
+    expect(problem(both)).toMatchObject({ code: 'REPEATED_CLAUSE', at: '8:3' });
+    expect(both.diagnostics[0]!.message).toBe(`This case writes '${plural} none' and also states a ${one} on line 7. Write one or the other.`);
+    expect(problem(lines(...others, `${plural} none`, `${plural} none`)).code).toBe('REPEATED_CLAUSE');
+  });
+  it('a coverage statement with sources parses, and members named as words of the language (R-CASE-7)', () => {
+    const node = only(lines(`coverage Tuple { id: 'c', sources: { 's1' }, version: unrecognized 'v', define: unrecognized '' }`, 'failures none retractions none rejected none'));
+    expect(node.coverage[0]!.built).toMatchObject({ sources: text(['s1']), unrecognized: [{ name: 'version', text: 'v' }, { name: 'define', text: '' }] });
+  });
+  it('malformed and unrecognized members work as in a record', () => {
+    const node = only(lines(`coverage Tuple { id: 'c', status: malformed text 'Maybe', sources: malformed null }`, 'failures none retractions none rejected none'));
+    expect(node.coverage[0]!.built).toMatchObject({ status: { state: 'malformed', kind: 'text', text: 'Maybe' }, sources: { state: 'malformed', kind: 'null' } });
+    expect(problem(lines(`coverage Tuple { id: 'c', status: 'Maybe' }`, 'failures none retractions none rejected none')).message).toContain("'status' may be 'Complete', 'Incomplete', 'Unknown'");
+    expect(problem(lines(`coverage Tuple { id: 'c', revision: '1' }`, 'failures none retractions none rejected none')).message).toContain("A coverage statement has no field 'revision'.");
+  });
+  it('a statement needs its readable members', () => {
+    const rest = 'failures none retractions none';
+    expect(problem(lines(`rejected Tuple { reason: 'x' }`, rest)).message).toBe("This rejected item does not state 'id'. Without one no rejected item can be stated.");
+    expect(problem(lines(`rejected Tuple { id: malformed null }`, rest)).message).toContain("A rejected item needs a readable 'id'");
+    expect(problem(lines(`retraction Tuple { id: 't' }`, 'failures none rejected none')).message).toContain("does not state 'source'");
+    only(lines(`retraction Tuple { id: 't', source: 's', localId: malformed number '7' }`, 'failures none rejected none'));
+  });
+  it('wrong forms say what fits', () => {
+    const rest = 'failures none retractions none rejected none';
+    expect(lines('failures Tuple { }', rest).diagnostics.map((d) => d.message)).toContain("'failures' is followed by 'none'. One failure is written 'failure Tuple { … }'.");
+    expect(lines('subject none', rest).diagnostics.map((d) => d.message)).toContain("'subject none' is not a statement. A case may write 'failures none', 'retractions none' and 'rejected none'.");
+    expect(lines("coverage 'x'", rest).diagnostics.map((d) => d.message)).toContain("'coverage' is followed by a Tuple: coverage Tuple { … }.");
   });
 });

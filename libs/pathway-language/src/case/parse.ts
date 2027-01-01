@@ -1,5 +1,6 @@
 /**
- * Reads a case file (card P3.3, SPEC 4.4): the case, its program line, its context and its records. It never
+ * Reads a case file (cards P3.3 and P3.4, SPEC 4.4): the case, its program line, its context, its records, its
+ * retractions and the statements of its snapshot. It never
  * throws on source text. The source checks, the escapes and the limits are those of a program (R-CASE-12).
  *
  * The text is cut at each `case` and, inside a case, at each word that begins a statement, and every piece is
@@ -7,8 +8,25 @@
  * case file are checked here and are not words of the language, so a program may still use them as names.
  */
 import { BailErrorStrategy, CommonTokenStream, ListTokenSource, RecognitionException, Token } from 'antlr4ng';
-import { CAUSES, RecordBuildError, SHAPES, absent, buildContext, buildRecord, malformed, present, quantityOf, readStructure, unrecognized, type Shape } from '../record/build';
-import type { EvaluationContext, EvidenceRecord, Field, Unrecognized } from '../record/types';
+import {
+  CAUSES,
+  RecordBuildError,
+  SHAPES,
+  absent,
+  buildContext,
+  buildCoverage,
+  buildFailure,
+  buildRecord,
+  buildRejectedItem,
+  buildRetraction,
+  malformed,
+  present,
+  quantityOf,
+  readStructure,
+  unrecognized,
+  type Shape,
+} from '../record/build';
+import type { AcquisitionFailure, CoverageStatement, EvaluationContext, EvidenceRecord, Field, RejectedItem, Retraction, Unrecognized } from '../record/types';
 import { readNumber } from '../number';
 import { isRefused, readDate, readMoment, readPartialDate, recordDate } from '../time';
 import type { PplCode, PplDiagnostic } from '../text/diagnostic';
@@ -19,6 +37,7 @@ import {
   CaseDateValueContext,
   CaseListValueContext,
   CaseMarkedValueContext,
+  CaseNoneContext,
   CaseProgramContext,
   CaseQuantityValueContext,
   CaseRecordContext,
@@ -35,7 +54,7 @@ import { scanSource } from '../text/source';
 import type { Position, Span } from '../text/span';
 import { decodeText, endOf, spanBetween, startOf } from '../text/text';
 import type { TextNode } from '../text/tree';
-import type { CaseFieldNode, CaseFileNode, CaseNode, CaseRecordNode, CaseValueNode } from './tree';
+import type { CaseFieldNode, CaseFileNode, CaseNode, CaseStatementNode, CaseValueNode } from './tree';
 
 const literal = (word: string): number => PplParser.literalNames.indexOf(`'${word}'`);
 const CASE = literal('case');
@@ -43,8 +62,8 @@ const OPEN = literal('{');
 const CLOSE = literal('}');
 const CONTEXT_WORDS = [literal('episode'), literal('encounter')];
 /** The words that begin a statement of a case. `expect` begins one that card P3.5 reads. */
-const STATEMENT_WORDS = ['program', 'subject', 'snapshot', 'today', 'now', 'started', 'record', 'expect'];
-const STATEMENTS = "The statements of a case are 'program', 'subject', 'episode', 'encounter', 'snapshot', 'today' and 'record'.";
+const STATEMENT_WORDS = ['program', 'subject', 'snapshot', 'today', 'now', 'started', 'record', 'retraction', 'retractions', 'coverage', 'failure', 'failures', 'rejected', 'expect'];
+const STATEMENTS = "The statements of a case are 'program', 'subject', 'episode', 'encounter', 'snapshot', 'today', 'record', 'retraction', 'coverage', 'failure' and 'rejected'.";
 const KINDS = ['null', 'number', 'boolean', 'text', 'structure'];
 const OPEN_POINT_4 = 'How a case writes a time of day is not decided yet (open point 4 on clinic dates), so a case can only write a date.';
 const before = (a: Position, b: Position): boolean => a.line < b.line || (a.line === b.line && a.column < b.column);
@@ -303,20 +322,24 @@ class Reader {
     return sound ? out : null;
   }
 
-  /** `record Tuple { … }`: the key and revision as plain text, the fields of the record model, and unrecognized fields. */
-  record(ctx: CaseTupleContext): CaseRecordNode {
+  /**
+   * A statement written as a Tuple. `identity` names the members that must be readable text, because without
+   * them nothing can be built (R-REC-5); every other member is a field of `shapes`, or is written as unrecognized.
+   */
+  statement<T>(ctx: CaseTupleContext, what: string, identity: readonly string[], shapes: { readonly [name: string]: Shape }, make: (identity: { [name: string]: string }, fields: { [name: string]: Field<unknown> }, unknown: Unrecognized[]) => T): CaseStatementNode<T> {
     const span = this.span(ctx);
     const fields = this.tuple(ctx);
     const unknown: Unrecognized[] = [];
-    const identity: { [name: string]: string } = {};
+    const readable: { [name: string]: string } = {};
+    const instead = what === 'record' ? 'Without one it is no record: write it as a rejected statement.' : `Without one no ${what} can be stated.`;
     let sound = true;
-    const read = this.members(fields, SHAPES.EvidenceRecord, (node) => {
+    const read = this.members(fields, shapes, (node) => {
       const { name, value } = node;
-      if (['source', 'localId', 'revision'].includes(name.value)) {
-        if (value.kind === 'text' && value.value !== '') identity[name.value] = value.value;
+      if (identity.includes(name.value)) {
+        if (value.kind === 'text' && value.value !== '') readable[name.value] = value.value;
         else {
           sound = false;
-          if (value.kind !== 'wrong') this.report('TYPE_MISMATCH', value.span, `A record needs a readable '${name.value}': text in single quotes that is not empty. Without one it is no record; a case states it as a rejected item.`);
+          if (value.kind !== 'wrong') this.report('TYPE_MISMATCH', value.span, `A ${what} needs a readable '${name.value}': text in single quotes that is not empty. ${instead}`);
         }
         return true;
       }
@@ -326,26 +349,47 @@ class Reader {
       }
       sound = false;
       if (value.kind !== 'wrong') {
-        this.report('SYNTAX_ERROR', name.span, `The record model has no field '${name.value}'. If the chart holds a field the model does not know, write it on purpose: ${name.value}: unrecognized '…'.`);
+        this.report('SYNTAX_ERROR', name.span, `A ${what} has no field '${name.value}'. If the chart holds a field the model does not know, write it on purpose: ${name.value}: unrecognized '…'.`);
       }
       return true;
     });
-    const missing = ['source', 'localId', 'revision'].filter((name) => !fields.some((field) => field.name.value === name));
+    const missing = identity.filter((name) => !fields.some((field) => field.name.value === name));
     if (missing.length > 0) {
       sound = false;
-      this.report('MISSING_CLAUSE', span, `This record does not state ${missing.map((name) => `'${name}'`).join(', ')}. A record needs its source, local ID and revision; without one it is no record, and a case states it as a rejected item.`);
+      this.report('MISSING_CLAUSE', span, `This ${what} does not state ${missing.map((name) => `'${name}'`).join(', ')}. ${instead}`);
     }
-    if (read === null || !sound) return { span, fields, record: null };
+    if (read === null || !sound) return { span, fields, built: null };
     try {
-      const record = buildRecord({ key: { source: identity['source']!, localId: identity['localId']! }, revision: identity['revision']!, ...read, unrecognized: unknown } as unknown as EvidenceRecord);
-      return { span, fields, record };
+      return { span, fields, built: make(readable, read, unknown) };
     } catch (thrown) {
       if (!(thrown instanceof RecordBuildError)) throw thrown;
       this.report('SYNTAX_ERROR', span, thrown.message);
-      return { span, fields, record: null };
+      return { span, fields, built: null };
     }
   }
 }
+
+const TEXT: Shape = { is: 'text' };
+/** Each statement that is written as a Tuple: its readable members, its fields, and its builder. */
+const TUPLE_STATEMENTS = {
+  record: (reader: Reader, ctx: CaseTupleContext) =>
+    reader.statement(ctx, 'record', ['source', 'localId', 'revision'], SHAPES.EvidenceRecord, (id, fields, unknown) =>
+      buildRecord({ key: { source: id['source']!, localId: id['localId']! }, revision: id['revision']!, ...fields, unrecognized: unknown } as unknown as EvidenceRecord),
+    ),
+  retraction: (reader: Reader, ctx: CaseTupleContext) =>
+    reader.statement(ctx, 'retraction', ['id', 'source'], { localId: TEXT, ...SHAPES.Retraction }, (id, { localId, ...fields }, unknown) =>
+      buildRetraction({ id: id['id']!, key: { source: id['source']!, localId }, ...fields, unrecognized: unknown } as unknown as Retraction),
+    ),
+  coverage: (reader: Reader, ctx: CaseTupleContext) =>
+    reader.statement(ctx, 'coverage statement', ['id'], SHAPES.CoverageStatement, (id, fields, unknown) => buildCoverage({ id: id['id']!, ...fields, unrecognized: unknown } as unknown as CoverageStatement)),
+  failure: (reader: Reader, ctx: CaseTupleContext) =>
+    reader.statement(ctx, 'failure statement', ['id'], SHAPES.AcquisitionFailure, (id, fields, unknown) => buildFailure({ id: id['id']!, ...fields, unrecognized: unknown } as unknown as AcquisitionFailure)),
+  rejected: (reader: Reader, ctx: CaseTupleContext) =>
+    reader.statement(ctx, 'rejected item', ['id'], SHAPES.RejectedItem, (id, fields, unknown) => buildRejectedItem({ id: id['id']!, ...fields, unrecognized: unknown } as unknown as RejectedItem)),
+};
+type TupleWord = keyof typeof TUPLE_STATEMENTS;
+/** The lists a case must state, or say are empty (R-CASE-10): the word before `none`, and the statement's word. */
+const NONE_WORDS: { readonly [plural: string]: 'retraction' | 'failure' | 'rejected' } = { retractions: 'retraction', failures: 'failure', rejected: 'rejected' };
 
 /** Cuts tokens into pieces, a new one at each token that `starts` says begins one outside every brace. */
 function cut(tokens: readonly Token[], starts: (token: Token) => boolean): Token[][] {
@@ -422,7 +466,8 @@ export function parseCases(sourceText: string, fileName: string): { readonly tre
     let snapshot: TextNode | null = null;
     const context: { subject?: string; episode?: object; encounter?: object; runDate?: unknown; episodeStarted?: unknown } = {};
     let contextSound = true;
-    const records: CaseRecordNode[] = [];
+    const stated: { [W in TupleWord]: CaseStatementNode<any>[] } = { record: [], retraction: [], coverage: [], failure: [], rejected: [] };
+    const none = new Map<string, Span>();
     let previous = '';
     let caseBroken = false;
 
@@ -446,11 +491,11 @@ export function parseCases(sourceText: string, fileName: string): { readonly tre
       const misplaced = (expects: string) => report('SYNTAX_ERROR', head, `'${word}' is followed by ${expects}.`);
 
       if (parsed instanceof CaseProgramContext) {
-        if (word !== 'program') misplaced(word === 'record' ? 'a Tuple: record Tuple { … }' : 'one value');
+        if (word !== 'program') misplaced(Object.hasOwn(TUPLE_STATEMENTS, word) ? `a Tuple: ${word} Tuple { … }` : 'one value');
         else if (once('program', span)) program = { span, library: parsed.qualifiedIdentifier().getText(), version: reader.text(parsed.versionSpecifier().STRING().symbol)?.value ?? '' };
       } else if (parsed instanceof CaseTextContext) {
         if (word !== 'subject' && word !== 'snapshot') {
-          misplaced(word === 'record' ? 'a Tuple: record Tuple { … }' : word === 'program' ? "the library and its version: program Name version '1.0.0'" : 'a date, such as @2026-12-27');
+          misplaced(Object.hasOwn(TUPLE_STATEMENTS, word) ? `a Tuple: ${word} Tuple { … }` : word === 'program' ? "the library and its version: program Name version '1.0.0'" : 'a date, such as @2026-12-27');
         } else if (once(word, span)) {
           const text = reader.text(parsed.STRING().symbol);
           if (word === 'snapshot') snapshot = text;
@@ -464,7 +509,7 @@ export function parseCases(sourceText: string, fileName: string): { readonly tre
         if (word === 'now') {
           report('NOT_AVAILABLE_YET', span, `'now' is not available yet. ${OPEN_POINT_4}`);
         } else if (word !== 'today' && word !== 'started') {
-          misplaced(word === 'record' ? 'a Tuple: record Tuple { … }' : 'text in single quotes');
+          misplaced(Object.hasOwn(TUPLE_STATEMENTS, word) ? `a Tuple: ${word} Tuple { … }` : 'text in single quotes');
         } else if (word === 'started' && !(after === 'episode' && 'known' in (context.episode ?? {}))) {
           report('SYNTAX_ERROR', head, "'started' says when a known episode began, so it comes directly after it: episode 'e1' started @2026-05-01.");
         } else if (once(word, span)) {
@@ -501,8 +546,23 @@ export function parseCases(sourceText: string, fileName: string): { readonly tre
           contextSound = false;
         } else context[word as 'episode' | 'encounter'] = { unknown: causes.map((cause) => cause.getText()) };
       } else if (parsed instanceof CaseRecordContext) {
-        if (word !== 'record') report('SYNTAX_ERROR', head, word === 'program' || word === 'subject' || word === 'snapshot' || word === 'today' || word === 'started' || word === 'now' ? `'${word}' is not followed by a Tuple. Only 'record' is.` : `'${word}' does not begin a statement of a case. ${STATEMENTS}`);
-        else records.push(reader.record(parsed.caseTuple()));
+        if (Object.hasOwn(TUPLE_STATEMENTS, word)) stated[word as TupleWord].push(TUPLE_STATEMENTS[word as TupleWord](reader, parsed.caseTuple()));
+        else report('SYNTAX_ERROR', head, word === 'retractions' || word === 'failures' ? `'${word}' is followed by 'none'. One ${NONE_WORDS[word]} is written '${NONE_WORDS[word]} Tuple { … }'.` : `'${word}' is not followed by a Tuple. ${STATEMENTS}`);
+      } else if (parsed instanceof CaseNoneContext) {
+        if (!Object.hasOwn(NONE_WORDS, word)) report('SYNTAX_ERROR', head, `'${word} none' is not a statement. A case may write 'failures none', 'retractions none' and 'rejected none'.`);
+        else if (once(`${word} none`, span)) none.set(word, span);
+      }
+    }
+
+    // A case states its failures, retractions and rejected items, or says that there are none (R-CASE-10).
+    for (const [plural, word] of Object.entries(NONE_WORDS)) {
+      const written = none.get(plural);
+      const first = stated[word][0];
+      if (written !== undefined && first !== undefined) {
+        report('REPEATED_CLAUSE', written, `This case writes '${plural} none' and also states a ${word === 'rejected' ? 'rejected item' : word} on line ${first.span.start.line}. Write one or the other.`, first.span);
+      } else if (written === undefined && first === undefined && !caseBroken) {
+        const one = word === 'rejected' ? 'rejected item' : word;
+        report('MISSING_CLAUSE', name.span, `This case states no ${one} and does not write '${plural} none'. A case states its failures, retractions and rejected items, or says that there are none.`);
       }
     }
 
@@ -519,7 +579,7 @@ export function parseCases(sourceText: string, fileName: string): { readonly tre
         report('SYNTAX_ERROR', name.span, thrown.message);
       }
     }
-    cases.push({ span: caseSpan, name, program, snapshot, context: built, records });
+    cases.push({ span: caseSpan, name, program, snapshot, context: built, records: stated.record, retractions: stated.retraction, coverage: stated.coverage, failures: stated.failure, rejected: stated.rejected });
   }
   rule = null;
   return done(broken ? null : { cases });

@@ -441,13 +441,15 @@ caseDefinition
     : 'case' identifier caseStatement*
     ;
 
-// [PPL] The first word says which statement it is: program, subject, snapshot, today, now, started, record.
+// [PPL] The first word says which statement it is: program, subject, snapshot, today, now, started, record,
+// retraction, coverage, failure, rejected, and failures, retractions or rejected before 'none'.
 caseStatement
     : IDENTIFIER qualifiedIdentifier 'version' versionSpecifier     #caseProgram
     | IDENTIFIER STRING                                             #caseText
     | IDENTIFIER (DATE | DATETIME)                                  #caseDate
     | ('episode' | 'encounter') caseBinding                         #caseContext
     | IDENTIFIER caseTuple                                          #caseRecord
+    | IDENTIFIER 'none'                                             #caseNone
     ;
 
 // [PPL] Known, or unknown with its causes: episode unknown because Conflicting.
