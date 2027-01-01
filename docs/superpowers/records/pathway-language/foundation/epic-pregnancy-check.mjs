@@ -43,6 +43,15 @@ assert.deepEqual([belongs(days(null, run), now), belongs(days(null, run), before
 // Epic's own start date (the day the pregnancy was entered) would leave the culture of 20 August out.
 assert.equal(belongs(days('2026-08-20', run), { first: [n('2026-09-08'), n('2026-09-08')] }), 'out');
 
+// The conditional pregnancy of section 6.2: it began at most 44 weeks ago. The 2024 entry was never closed.
+const cond = { first: [run - 44 * 7, run] };
+assert.equal(iso(cond.first[0]), '2026-02-27');
+assert.equal(iso(before.first[0] + 280), '2024-03-17');
+assert.ok(before.first[0] < cond.first[0]); // it does not fit today
+assert.deepEqual(['2025-05-06', '2026-12-10'].map((d) => belongs(days(d, run), cond)), ['out', 'doubt']);
+assert.equal(belongs(days('2025-05-06', run), before, cond), 'in');
+console.log('conditional pregnancy, possible first day', iso(cond.first[0]), 'to', iso(cond.first[1]));
+
 // 2. Against every possible day.
 let seed = 20270101;
 const rnd = (k) => ((seed = (seed * 1103515245 + 12345) % 2147483648) % k);

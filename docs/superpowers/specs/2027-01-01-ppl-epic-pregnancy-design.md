@@ -1,6 +1,6 @@
 # Which pregnancy an Epic record belongs to
 
-Date: 2027-01-01. Status: **proposed. The owner has decided 1, 2 and 3 of section 10, on 2027-01-01. Decisions 4, 5, 6 and 7 are open. Nothing is built and no card is written.** Branch `docs/ppl-epic-pregnancy`, on top of `docs/ppl-epic-use`. Short name: PREG. Rules: R-PREG.
+Date: 2027-01-01. Status: **proposed. The owner has decided 1 to 5 of section 10, on 2027-01-01. Decisions 6, 7 and 8 are open. Nothing is built and no card is written.** Branch `docs/ppl-epic-pregnancy`, on top of `docs/ppl-epic-use`. Short name: PREG. Rules: R-PREG.
 
 **Verified** means run or read for this design. **Documented** means Epic's own published description says so, and nobody has seen it in data. **Judgement** means my view. Other short names are those of the [foundation plan](../plans/2026-12-24-ppl-foundation/phases-1-7.md); EPIC is the [full Epic records design](2026-12-31-ppl-epic-full-records-design.md), EUSE the [use of Epic records](2027-01-01-ppl-epic-use-design.md). All patients are invented. Nothing here is clinical advice.
 
@@ -12,7 +12,7 @@ Date: 2027-01-01. Status: **proposed. The owner has decided 1, 2 and 3 of sectio
 - Nothing is written into the record, no date is invented, and no new word is needed in the language. `episode same` and `episode earlier` start to work on Epic records.
 - **None of it has been tried on data.** Epic's test patients have no pregnancies (section 9).
 
-Seven decisions are for the owner (section 10), of which three are made. None waits for a clinician. Three points that are really clinical are marked in section 8, each with a safe choice meanwhile.
+Eight decisions are for the owner (section 10), of which five are made. None waits for a clinician. Three points that are really clinical are marked in section 8, each with a safe choice meanwhile.
 
 ## 2. What it does for one patient
 
@@ -96,7 +96,7 @@ Two things follow.
 
   The due date goes first because the clinic may have corrected it after an ultrasound, and then the last period is the one that is off. The Epic service works it out, and the result prints the first day and what it came from. *(The 280 days is the definition of a due date, not a limit that a plan may choose. TIME R-DUE-1 writes the same 40 weeks in the plan.)*
 - For a pregnancy that has ended and has no due date on file, the end less its recorded gestational age is used before the last period. *(Judgement. This detail goes to the owner with decision 6: that age already holds the clinic's own correction, which is the reason given for the order.)*
-- **R-PREG-9** While the first day is not known, it was no later than the day Epic's entry was opened. So records from that day on count, older ones are in doubt, and anything up to the birth of an earlier pregnancy is certainly not in this one. *(Judgement: it takes for granted that nobody opens an entry before the pregnancy.)*
+- **R-PREG-9** While the first day is not known, it was no later than the day Epic's entry was opened. So records from that day on count, older ones are in doubt, and anything up to the birth of an earlier pregnancy is certainly not in this one. Nor is anything from more than 44 weeks before the run (R-PREG-13). *(Judgement: it takes for granted that nobody opens an entry before the pregnancy.)*
 
 ### 5.2 Which due date
 
@@ -131,22 +131,56 @@ So one rule now serves both uses, and a finding such as preeclampsia five days a
 
 An Epic entry can stay open for years when nobody closes it. So "the open one" is not proof.
 
+**Decided by the owner on 2027-01-01 (decision 4):** a pregnancy is the present one only if its dates fit today. The owner's words: "No pregnancy is an example of a condition that is bound by a set period ~9 months before or after the current date. If someone comes in pregnant we should never assume that they have been pregnant since 2024. We would want to either create a conditional one or raise it to the provider". The draft only asked. The conditional pregnancy is new (section 6.2).
+
 | Option | For | Against |
 |---|---|---|
 | A. Always the open one | No question | An old entry left open would make every record since then "this pregnancy" |
 | B. The provider confirms at every run | Safest | A click that nearly always says yes |
-| **C. Prism takes it when only one is possible, and otherwise the provider picks** (recommended) | Rarely asks, and asks in the cases that go wrong | One more rule |
+| **C. Prism takes it when only one is possible, and otherwise uses a conditional one or asks** (decided by the owner, 2027-01-01) | Rarely asks, and asks in the cases that go wrong | One more rule |
 
-- **R-PREG-13** Prism takes a pregnancy by itself only if it is the one pregnancy that is open with no end on record, it is the latest, and it has a due date that has not passed. In every other case the provider picks from the list, or says "none of these". The choice holds for that visit. A care plan that uses neither `same` nor `earlier` never asks. The choice is always shown: "This pregnancy: due 20 April 2027".
-- So a patient past her due date is asked about, and so is one seen after the birth. A patient with no pregnancy on file is never given one: `same` is then unknown.
+- **R-PREG-13** A pregnancy on file **fits today** if it has no end on record, its first day can be today or earlier, and its first day can be no more than 44 weeks ago. One that does not fit is never the present one, however open it looks, and is not offered as such. Prism takes a pregnancy by itself only if it is the only one that fits and its due date has not passed. If one fits but its due date has passed, if several fit, or if one fits without a due date, the provider is asked. If none fits, section 6.2 applies. The choice holds for that visit and is always shown: "This pregnancy: due 20 April 2027". A care plan that uses neither `same` nor `earlier` never asks.
+- **The 44 weeks** are 40 weeks to the due date and 4 more, so that a late birth is not ruled out. *(Judgement, for the owner's "about 9 months". Too long a limit costs a question. Too short a one gives a wrong answer. Section 8, point 3.)* The number is kept in the service, in one place, and never in the engine.
 - **R-PREG-14** Two pregnancies on file whose days overlap cannot both be right. If one is the run's, the provider picks. A record in the overlap is in doubt.
 
-### 6.2 A record in doubt
+### 6.2 A conditional pregnancy
+
+**Proposed (decision 8).** It is for a patient who comes in pregnant when no pregnancy on file fits today.
+
+| Option | For | Against |
+|---|---|---|
+| A. Only ask, and show nothing of `same` and `earlier` until the answer | Simple | Hides what is already certain, such as that a culture from 2025 is not from this pregnancy |
+| **B. A conditional pregnancy that settles only what holds for every possible start, and must be confirmed before anyone acts on it** (recommended) | Useful at once, and nothing is guessed | One more state to show |
+| C. A conditional pregnancy with a likely first day | Gives weeks at once | An invented date |
+
+- **R-PREG-21 What creates it.** A provider starts a care plan that uses `same` or `earlier`, and no pregnancy on file fits today. Its first day is then a span: from 44 weeks ago, or the day after an earlier birth if that is later, up to today. Prism never creates one from a lab result, a visit or an old entry. It exists in that run only and is never written to Epic or to the record.
+- **R-PREG-22 What a plan may use before it is confirmed.** Only what is the same for every first day in the span (R-PREG-6). An older record is certainly not from this pregnancy, and can be history from an earlier one. A record inside the span is in doubt. There is no due date and no number of weeks, and it is never evidence that the patient is pregnant. Each result that rests on it is marked "if she is pregnant now", and no recommendation that rests on it can be accepted until the pregnancy is confirmed.
+- **R-PREG-23 What the provider can answer.**
+  - *Confirm, with a due date or the first day of the last period:* the first day is known, the mark goes, and the plan runs again.
+  - *Confirm, without a date:* the mark goes and the span stays. Records in doubt are asked about only if they matter (section 6.3).
+  - *Correct:* it is a pregnancy on file whose due date is wrong. The provider gives the right one, and that pregnancy is used if it then fits.
+  - *Care after a birth:* offered when the latest pregnancy on file has ended. The run is then about that pregnancy, and the conditional one is dropped.
+  - *Reject, not pregnant:* it is dropped. `same` and `earlier` are unknown, with the reason "not in a pregnancy", and the results marked with it are withdrawn.
+  - *No answer:* it stays conditional. The next run works it out afresh.
+- **R-PREG-24** The answer is kept with who gave it and when. If Epic later has a pregnancy that fits, Epic's is used, and a due date that differs from the provider's is shown as a disagreement.
+
+**Example.** She comes in pregnant on 1 January 2027. The only entry on file was due on 17 March 2024 and was never closed. It cannot be the present one. Prism starts a conditional pregnancy that began between 27 February 2026 and today.
+
+| | Not confirmed | Confirmed, due 20 April 2027 |
+|---|---|---|
+| Culture of 6 May 2025 | Certainly not from this pregnancy | The same |
+| Culture of 10 December 2026 | In doubt | Counts |
+| Weeks | Not shown | 24 weeks 3 days |
+| Recommendations that rest on it | Marked, cannot be accepted | As usual |
+
+**A wider idea, noted and not designed.** A pregnancy is one example of a condition that can only last a set time. The engine sees only an episode with a first and last possible first day, so another such condition could use the same list with a limit of its own.
+
+### 6.3 A record in doubt
 
 | Option | For | Against |
 |---|---|---|
 | A. Leave it unknown and ask only for the date | Nothing new | A provider who knows it was "in this pregnancy" but not the day cannot say so. Nothing helps when the visit contradicts the date |
-| **B. The provider says which pregnancy it belongs to, or gives the date** (recommended) | One answer covers every kind of doubt | A third kind of answer, beside a value and a date |
+| **B. The provider says which pregnancy it belongs to, or gives the date** (decided by the owner, 2027-01-01) | One answer covers every kind of doubt | A third kind of answer, beside a value and a date |
 | C. Count it when it is probably in | Fewest questions | A guess. Against every rule so far |
 
 - **R-PREG-15** The question is asked only if the answer could change this patient's result (SPEC R-FIX-6). It shows the record, its date or "no date", its visit and the pregnancies on file. The answers are: this pregnancy; one of the earlier ones; no pregnancy; or a date. If the doubt comes from a missing due date, that is asked for first.
@@ -178,11 +212,11 @@ None holds anything up. Each can change later in one place.
 
 1. **Do the two weeks before conception count as the pregnancy?** Meanwhile yes, as gestational age does. This is part of K31 in the [clinician's list](https://claude.ai/artifact/AJE7X98E6Fi2w2pJFB1XbC).
 2. **For which facts from an earlier pregnancy is care after the birth too late to count, and from when?** Meanwhile all of it counts, if decision 7 is taken as recommended (TIME section 10, questions 2 and 3).
-3. **Is there a longest length after which a record is surely from before a pregnancy?** It matters for an old pregnancy with no gestational age on file, where every older record is in doubt. Meanwhile there is no such number, and the provider is asked.
+3. **How long ago can a present pregnancy have started, at most?** Meanwhile 44 weeks (R-PREG-13). The same limit is used for an old pregnancy with no gestational age on file: it began no more than 44 weeks before its end.
 
 ## 9. Checks made, and what is untested
 
-- **Verified:** the table in section 2, and that placing a record by first and last possible day gives the same answer as trying every day (20,000 random pairs of a record and a pregnancy). The contradiction rule (R-PREG-7) and overlaps (R-PREG-14) were not modeled.
+- **Verified:** the table in section 2, and that placing a record by first and last possible day gives the same answer as trying every day (20,000 random pairs of a record and a pregnancy). The example of a conditional pregnancy in section 6.2 was run with the same function. The contradiction rule (R-PREG-7), overlaps (R-PREG-14), the choice of the present pregnancy (R-PREG-13) and the provider's answers (R-PREG-23) were not modeled.
 - **Verified:** Epic's test system lists read and search for episodes of care, and search of visits by episode. No search was made.
 - **Untested, because no test patient has a pregnancy:** everything marked Documented in section 3. In particular:
   1. whether the main due date can be told apart by `derivedFrom`;
@@ -199,10 +233,11 @@ None holds anything up. Each can change later in one place.
 1. **Does the record's date decide, with the visit's link only as a check?** **Decided 2027-01-01:** yes, as recommended. If the visit is linked to a different pregnancy, the provider is asked. Example: a culture taken on 20 August at an urgent-care visit that nobody linked to the pregnancy still counts.
 2. **Where does a pregnancy start?** **Decided 2027-01-01:** 40 weeks before the due date the clinic chose; if there is none, on the first day of the last period; if neither is on file, the provider is asked. Example: due 20 April 2027, so a culture from 20 August 2026 counts, though Epic's entry was opened on 8 September.
 3. **Does care after a birth count?** **Decided 2027-01-01:** yes, as part of that pregnancy, and as history in the next one. This is not what the draft recommended (section 5.3).
-4. **Does Prism pick the pregnancy only when a single one is possible, and otherwise ask?** Recommended: yes. Example: an entry from 2024 that nobody closed is the only one on file. Its due date has passed, so the provider is asked.
-5. **May a provider say which pregnancy a record belongs to, without knowing the date?** Recommended: yes, asked only when it matters. Example: a diagnosis with no date, which the provider knows was made in this pregnancy.
+4. **Which pregnancy is the present one?** **Decided 2027-01-01:** only one whose dates fit today, about nine months either way. If none fits, Prism uses a conditional one or asks the provider. Example: an entry from 2024 that nobody closed is never the present one.
+5. **May a provider say which pregnancy a record belongs to, without knowing the date?** **Decided 2027-01-01:** yes, asked only when it matters. Example: gestational diabetes with no date, which the provider knows was in this pregnancy. The date stays blank.
 6. **If Epic marks one due date as the main one, is that one used without asking?** Recommended: yes, with the others shown. Example: 14 April by last period and 20 April by ultrasound, and the clinic chose 20 April.
 7. **New, from decision 3: does care after a birth count as history until the next pregnancy starts?** Recommended: yes, with the time since the birth shown, and a limit that a care plan can write added later if one needs it. Example: a culture from an ordinary visit on 6 May 2025, 14 months after the birth, then counts as history in the pregnancy of 2026.
+8. **New, from decision 4: how does a conditional pregnancy work?** Recommended: Prism starts one when a provider opens a pregnancy care plan and nothing on file fits. Until it is confirmed, the plan uses only what is certain for every possible start, and nothing that rests on it can be accepted. The example is in section 6.2.
 
 ## 11. If approved
 
@@ -215,7 +250,7 @@ Cards, in this order. None is written.
 | The provider places a record | R-PREG-15, 16 | P6.7d, P6.7e |
 | Check on a clinic's test system | The seven points of section 9 | Access to one |
 | Epic pregnancies read | R-PREG-8 to 12 and 17 to 20 | The check; P3.1e, P3.11b |
-| The run's pregnancy | R-PREG-13, 14 | Epic pregnancies read |
+| The run's pregnancy, conditional ones included | R-PREG-13, 14, 21 to 24 | Epic pregnancies read |
 
 ## Sources
 
