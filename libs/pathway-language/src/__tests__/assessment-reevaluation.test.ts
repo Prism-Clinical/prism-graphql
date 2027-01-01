@@ -18,7 +18,7 @@ import {
   AssessmentSnapshotConfigurationError,
   compileText,
   compileTextPreview,
-  experimentalExecuteFromRawRecords as execute,
+  experimentalExecuteFromRecords,
   experimentalNextAssessmentInput as nextInput,
   experimentalQueryNeed as queryNeed,
   experimentalReevaluateAssessmentTransition as reevaluate,
@@ -27,8 +27,9 @@ import {
   type CompiledPackage,
 } from '../index';
 import { demo, gerd, uti } from './support/programs';
-import { absent, buildCoverage, buildRecord, builtKind, present } from '../record/build';
+import { absent, buildContext, buildCoverage, buildRecord, buildSnapshot, builtKind, present } from '../record/build';
 import { oldForm } from '../s1/payload';
+import * as typed from './support/typed-records';
 import { isRefused, readMoment } from '../time';
 
 const ROOT = join(__dirname, '../..');
@@ -46,6 +47,14 @@ const sorted = (v: unknown): string =>
 const sha = (v: unknown) => createHash('sha256').update(sorted(v), 'utf8').digest('hex');
 /** Typed records are read in their old form (card P3.15). */
 const json = <T>(v: T): T => JSON.parse(JSON.stringify(oldForm(v)));
+
+/** P5.7a: the engine is run through the typed entry point, on the test's JSON records as typed records. */
+const execute = (pkg: CompiledPackage, raw: unknown) => typed.executeTyped(pkg, raw as never);
+type Json = { [k: string]: any };
+/** The statements of a snapshot as typed statements. */
+const typedSnapshot = (s: Json) => ({ id: s.id, coverage: s.coverage.map(typed.typedCoverage), failures: s.failures.map(typed.typedFailure), rejectedItems: s.rejectedItems.map(typed.typedRejectedItem) });
+/** Snapshot content as the assessment functions take it since P3.15: typed records, retractions and statements. */
+const typedContent = (c: Json) => ({ revisions: c.revisions.map(typed.typedRecord), retractions: c.retractions.map(typed.typedRetraction), snapshot: typedSnapshot(c.snapshot) });
 
 // ---------- B2a/B2b values (contract digests in scheme /1 since P4.3; the artifacts have them in /0)
 
@@ -92,7 +101,7 @@ function validation(p: P, l: Loop, answer: string, over: object = {}) {
   const r = l.requests[0] as ReturnType<typeof request>;
   return validate({
     package: l.pkg, subject: 'P1', contextEpisode: E1, contextEncounter: N1,
-    revisions: json(l.parent.revisions), retractions: [], snapshot: json(l.parent.snapshot), requests: json(l.requests), registry: json(l.registry),
+    ...typedContent(json({ ...l.parent, retractions: [] })), requests: json(l.requests), registry: json(l.registry),
     actor: { actorId: ACTOR, grants: [{ action: 'respond-assessment', subject: 'P1' }] },
     submission: { envelope: 'ppl-assessment-response/0', requestId: r.requestId, responseId: SPEC[p].responseId, binding: { needKey: r.needKey, descriptorDigest: r.descriptorDigest, originSnapshot: 'snap-1' }, answer },
     ...over,
@@ -102,7 +111,7 @@ function validation(p: P, l: Loop, answer: string, over: object = {}) {
 function transition(p: P, answer: string, l: Loop = loop(p), next = statements('snap-2')) {
   const a = validation(p, l, answer);
   if (a.outcome !== 'accepted') throw new Error(JSON.stringify(a));
-  return nextInput({ package: l.pkg, parent: json(l.parent), requests: json(l.requests), registry: json(l.registry), accepted: [a], next } as never);
+  return nextInput({ package: l.pkg, parent: typedContent(json(l.parent)), requests: json(l.requests), registry: json(l.registry), accepted: [a], next: typedSnapshot(next) } as never);
 }
 const run = (p: P, t: unknown, over: object = {}, pkg = PKG[p]) => reevaluate({ package: pkg, query: 'q.demo', transition: t, subject: 'P1', contextEpisode: E1, contextEncounter: N1, ...over } as never);
 const rejects = (f: () => unknown, message: RegExp) => {
@@ -426,7 +435,8 @@ describe('typed records in the assessment loop (cards P3.14, P3.15)', () => {
     const answer = t.revisions[1];
     const evaluate = (id: string, storedAt: string) => {
       const input = { subject: 'P1', contextEpisode: E1, contextEncounter: N1, revisions: [typedChart(storedAt), answer], retractions: [], snapshot: typedStatements(id) };
-      return json({ outputs: execute(PKG.G, input as never).outputs, need: queryNeed({ ...input, package: PKG.G, query: 'q.demo' } as never).need });
+      const run = experimentalExecuteFromRecords({ package: PKG.G, context: buildContext({ subject: 'P1', episode: E1, encounter: N1 }), records: input.revisions as never, retractions: [], snapshot: buildSnapshot(input.snapshot as never) });
+      return json({ outputs: run.outputs, need: queryNeed({ ...input, package: PKG.G, query: 'q.demo' } as never).need });
     };
     const saved = evaluate('snap-2', S1);
     const reimported = evaluate('snap-9', S2);

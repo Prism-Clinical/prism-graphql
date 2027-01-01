@@ -31,6 +31,7 @@ import { descriptorDigest } from '../assessment';
 import { assessmentRequestRecord } from '../try/try-assess';
 import { run as runCli, scenarioInput } from '../try/try-ppl';
 import { oldForm } from '../s1/payload';
+import * as typed from './support/typed-records';
 
 type J = { [k: string]: any };
 const ROOT = join(__dirname, '..', '..');
@@ -123,12 +124,15 @@ function issue(pkg: CompiledPackage, query: string, requestId: string, ctx: J, c
   return assessmentRequestRecord(requestId, n.need.key, descriptorDigest(decl.assessment, (m) => { throw new Error(m); }), content.snapshot.id, ctx);
 }
 const submission = (r: J, responseId = 'resp-1', over: J = {}) => ({ envelope: 'ppl-assessment-response/0', requestId: r.requestId, responseId, binding: { needKey: r.needKey, descriptorDigest: r.descriptorDigest, originSnapshot: r.originSnapshot }, answer: 'affirmed', ...over });
+/** P5.7a: snapshot content as the assessment functions take it since P3.15: typed records, retractions and statements. */
+const typedSnapshot = (s: J) => ({ id: s.id, coverage: s.coverage.map(typed.typedCoverage), failures: s.failures.map(typed.typedFailure), rejectedItems: s.rejectedItems.map(typed.typedRejectedItem) });
+const typedContent = (c: Content): Content => ({ revisions: c.revisions.map(typed.typedRecord), retractions: c.retractions.map(typed.typedRetraction), snapshot: typedSnapshot(c.snapshot) }) as unknown as Content;
 const validate = (pkg: CompiledPackage, requests: J[], ctx: J, sub: unknown, s: { content?: Content; registry?: J[]; actor?: J; over?: J } = {}) =>
-  experimentalValidateAssessmentResponse({ ...input(s.content ?? ROOT_CONTENT, ctx, s.over), package: pkg, requests, registry: s.registry ?? ROOT_REGISTRY, actor: s.actor ?? ACTOR, submission: sub } as never) as J;
+  experimentalValidateAssessmentResponse({ ...input(typedContent(s.content ?? ROOT_CONTENT), ctx, s.over), package: pkg, requests, registry: s.registry ?? ROOT_REGISTRY, actor: s.actor ?? ACTOR, submission: sub } as never) as J;
 const harness = (id: string) => ({ id: `cov-assess-${id}`, appliesTo: { snapshot: id }, recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: ['s-assess'], status: 'Complete', attestedBy: 'assessment-harness@1' });
 const next = (id: string) => ({ id, coverage: [...CHART.coverage.map((c: J) => ({ ...c, id: `cov-chart-${id}`, appliesTo: { snapshot: id } })), harness(id)], failures: [], rejectedItems: [] });
 const transition = (pkg: CompiledPackage, requests: J[], accepted: unknown[], parent: Content = ROOT_CONTENT, registry: J[] = ROOT_REGISTRY, id = 'snap-2') =>
-  experimentalNextAssessmentInput({ package: pkg, parent, requests, registry, accepted, next: next(id) } as never) as unknown as J;
+  experimentalNextAssessmentInput({ package: pkg, parent: typedContent(parent), requests, registry, accepted, next: typedSnapshot(next(id)) } as never) as unknown as J;
 /** The child as JSON content: typed answer records in their old form (card P3.15). */
 const childOf = (t: J): Content => oldForm({ revisions: t.revisions, retractions: t.retractions, snapshot: t.snapshot }) as Content;
 const reeval = (pkg: CompiledPackage, query: string, t: unknown, ctx: J, over: J = {}) =>
