@@ -13,7 +13,8 @@ import { previewParts, undecidedItems } from '../../text/undecided';
  */
 
 export const HEADER = "ppl 2\nlibrary X version '1'\n";
-export const VALUE_SET = `codesystem "CS": 'cs'\nvalueset "VS": 'vs/x' version '1'\nexpansion "VS" covers "CS" codes { 'c' from "CS" }\n`;
+/** The definitions section, on the lines it had before there was one, so that the positions after it stay. */
+export const VALUE_SET = `definitions { codesystem "CS": 'cs'\nvalueset "VS": 'vs/x' version '1'\nexpansion "VS" covers "CS" codes { 'c' from "CS" } }\n`;
 /** One evidence item with the usual rule, and `define "<name> holds"` that reads it. `VALUE_SET` must be written once. */
 export const fact = (name: string) =>
   `evidence "Fact ${name}"\n  policy 'explicit-assertion' version '0'\n  records 'demo-model/DemoAssessment' version '0.1'\n  sources 's1'\n  concept in "VS"\n` +
@@ -79,6 +80,9 @@ export function build(source: string) {
   register({ package: pkg }, 'PreviewPackage');
   return { pkg, lowered, errors: all.filter((d) => d.severity === 'error').map(show), warnings: all.filter((d) => d.severity === 'warning').map(show) };
 }
+
+/** The program with more definitions put in its section, which `VALUE_SET` wrote. */
+export const defined = (program: string, more: string): string => program.replace(' }\n', `\n${more.trimEnd()} }\n`);
 
 export type Answer = 'T' | 'F' | 'U';
 /** Runs a package with each fact true, false or missing. A fact not named is missing. */

@@ -3,10 +3,12 @@ library "trial.uti.synthetic-symptom-absence" version '0'
 nonclinical
 rationale 'NONCLINICAL engineering companion to UTI corpus lines 58–61. Fictional item-x Denied establishes only a synthetic absence assessment; this is not a clinical symptom inventory, ASB diagnosis or treatment rule. Owner approved this synthetic companion under D-A1-1 on 2026-12-02; independent slice review remains pending.'
 
-codesystem "demo-cs": 'demo-cs'
+definitions {
+  codesystem "demo-cs": 'demo-cs'
 
-valueset "demo-vs/item-x": 'demo-vs/item-x' version '1'
-expansion "demo-vs/item-x" covers "demo-cs" codes { 'item-x' from "demo-cs" }
+  valueset "demo-vs/item-x": 'demo-vs/item-x' version '1'
+  expansion "demo-vs/item-x" covers "demo-cs" codes { 'item-x' from "demo-cs" }
+}
 
 applicability "applicability": true
   rationale 'Schematic assumption, written explicitly: unconditional scope (the empty conjunction is True). Not a clinical applicability rule.'
