@@ -11,6 +11,14 @@ npm run -s try:ppl -- --program try/gerd/source-preview.ppl.json --scenario try/
 npm run -s try:ppl -- --program try/gerd/synthetic.ppl.json --scenario try/gerd/scenarios/affirmed.json
 ```
 
+The same two programs and every scenario are also kept as text, and run the same way (card P3.17):
+
+```bash
+npm run -s try:ppl -- --program try/gerd/synthetic.ppl --scenario try/gerd/scenarios/affirmed.pplcase
+```
+
+Each `.pplcase` file states the patient and the results it expects, and the command says how many of them the program gave. The JSON files go away with card P5.10.
+
 Add `--json` to inspect the full returned result. Change the scenario filename to any row below. Both program files and all scenarios are directly editable.
 
 **The first command preserves the source and its unanswered questions.** It always previews markers: the fictional record cannot resolve a clinical authoring decision. Without `--preview`, compilation must refuse it.

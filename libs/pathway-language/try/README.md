@@ -29,6 +29,23 @@ npm run -s try:ppl -- --program try/programs/schematic-preview.ppl.json --scenar
 
 `-s` hides npm's own banner. File paths are relative to `libs/pathway-language`.
 
+### The same runs from text
+
+The program and the patient are also kept as text, and the command reads them (card P3.17): `schematic.ppl` is the program, and each `scenarios/*.pplcase` file is one patient with the results the case expects.
+
+```bash
+npm run -s try:ppl -- --program try/programs/schematic.ppl --scenario try/scenarios/established.pplcase
+npm run -s try:ppl -- --program try/programs/schematic.ppl --scenario try/scenarios/conflicting.pplcase --full
+```
+
+- A case names the program it is written for on its `program` line. A case of another program is not run.
+- A file with more than one case needs `--case "name"`.
+- After the results, the command says how many of the case's `expect` lines the program gave, and shows each one that differs with its line. This does not change the exit code.
+- `--full` also prints the program trace.
+- An error in either file is printed as `file:line:column CODE message`, with the source line under it. Files are read as UTF-8, and a file that is not UTF-8 is an input error.
+
+The `.ppl.json` programs, the `.json` scenarios and `--json` still work, and the rest of this guide uses them. They go away with card P5.10.
+
 | Option | Effect |
 |---|---|
 | `--preview` | Compiles for preview, so authoring holes become markers and publication stays blocked. Without it, normal compilation refuses any program that has a hole. The command never switches modes by itself. |
