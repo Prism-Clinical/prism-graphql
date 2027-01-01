@@ -12,8 +12,8 @@
  * a reported assertion bound privately to the exact package object and query it was validated
  * against; it is never a Finding, query truth or evidence.
  */
-import { createHash } from 'node:crypto';
 import { compiledKind, detach } from './compile/compile';
+import { idHash, type IdValue } from './identity/encode';
 import { builtKind } from './record/build';
 import type { AssessmentDescriptor, CompiledDeclaration, CompiledPackage, ExplicitAssertionContract } from './compile/types';
 import { captureInput, type RawExecutionInput } from './execute/raw';
@@ -21,7 +21,7 @@ import { contractDigest, contractDigestProjection, readFields, type ContractDige
 import { queryNeed } from './need';
 import { checkContext } from './s3/encounter';
 import type { EncounterBinding } from './s3/types';
-import { canonicalJson, jsonValueProblem, MAX_JSON_DEPTH, snapshotContent } from './s1/payload';
+import { canonicalJson, jsonValueProblem, MAX_JSON_DEPTH, snapshotContent, unread } from './s1/payload';
 import type { JsonValue } from './s1/types';
 
 /**
@@ -31,9 +31,10 @@ import type { JsonValue } from './s1/types';
  */
 export class AssessmentValidationConfigurationError extends Error {}
 
-export const DESCRIPTOR_DIGEST_SCHEME = 'ppl-assessment-descriptor-digest/0';
-export const SNAPSHOT_CONTENT_SCHEME = 'ppl-snapshot-content/0';
-export const RESPONSE_ENVELOPE = 'ppl-assessment-response/0';
+export const DESCRIPTOR_DIGEST_SCHEME = 'ppl-assessment-descriptor-digest/1';
+export const SNAPSHOT_CONTENT_SCHEME = 'ppl-snapshot-content/1';
+/** What an answer is sent as, and the scheme of its payload digest. */
+export const RESPONSE_ENVELOPE = 'ppl-assessment-response/1';
 const RESPOND_ACTION = 'respond-assessment';
 
 export interface StructuredDigest {
@@ -62,7 +63,7 @@ export interface AssessmentRequest extends AssessmentBinding {
   readonly originEncounter?: EncounterBinding;
 }
 
-/** One ledger triple. `payloadDigest` is the approved bare SHA-256 hex (B2a-P5); not a structured digest. */
+/** One ledger triple. `payloadDigest` is the bare SHA-256 hex (B2a-P5) under the scheme `RESPONSE_ENVELOPE`; not a structured digest. */
 export interface AcceptanceEntry {
   readonly requestId: string;
   readonly responseId: string;
@@ -158,7 +159,6 @@ export const byCodeUnits = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0
 const own = (o: object, k: string) => Object.prototype.hasOwnProperty.call(o, k);
 /** RFC 6901 member pointer. */
 const at = (path: string, k: string | number) => `${path}/${String(k).replace(/~/g, '~0').replace(/\//g, '~1')}`;
-const sha256 = (s: string) => createHash('sha256').update(s, 'utf8').digest('hex');
 export const same = (a: unknown, b: unknown) => canonicalJson(a as JsonValue) === canonicalJson(b as JsonValue);
 
 // ---------- structure (shared by the untrusted envelope and the trusted harness records)
@@ -287,14 +287,18 @@ function parseEnvelope(submission: unknown): Envelope {
 
 // ---------- digests
 
-/** A structured digest over RFC 8785 of `projection` (whose `scheme` member is its domain separator). Shared with B6. */
+/** `idHash` of the scheme and of each value as `unread` writes it: no numbers, and no two values with one form (R-ID-1, R-ID-2). */
+const hashOf = (scheme: string, values: Obj): string => idHash({ scheme, ...(Object.fromEntries(Object.entries(values).map(([name, v]) => [name, unread(v)])) as { [name: string]: IdValue }) });
+
+/** A structured digest of `projection` (whose `scheme` member is its domain separator; card P4.5). Shared with B6. */
 export function structuredDigest(projection: { readonly scheme: string } & Obj, what: string, fail: (m: string) => never): StructuredDigest {
   const problem = jsonValueProblem(projection, what) ?? negativeZero(projection, what);
-  if (problem) fail(`${problem}; the ${what} must be RFC 8785-representable without rewriting`);
-  return { scheme: projection.scheme, sha256: sha256(canonicalJson(projection)) };
+  if (problem) fail(`${problem}; the ${what} must be plain JSON that can be hashed without rewriting`);
+  const { scheme, ...values } = projection;
+  return { scheme, sha256: hashOf(scheme, values) };
 }
 
-/** RFC 8785 writes -0 as 0, so it would share a fingerprint with 0 (B2b-P7 fingerprint input validity). */
+/** -0 is written as 0, so it would share a fingerprint with 0 (B2b-P7 fingerprint input validity). */
 function negativeZero(v: JsonValue, path: string): string | null {
   if (Object.is(v, -0)) return `${path}: -0`;
   if (v === null || typeof v !== 'object') return null;
@@ -310,9 +314,9 @@ export function descriptorDigest(d: AssessmentDescriptor, fail: (m: string) => n
   return structuredDigest({ scheme: DESCRIPTOR_DIGEST_SCHEME, prompt: d.prompt, answerType: d.answerType, answers: d.answers as unknown as JsonValue }, 'descriptor digest projection', fail);
 }
 
-/** B2a-P5: bare SHA-256 hex of RFC 8785 of the semantic payload; the `envelope` tag is excluded. */
+/** B2a-P5: bare SHA-256 hex of the semantic payload, under the scheme of its envelope (card P4.5). */
 const payloadDigest = (e: Envelope, actorId: string) =>
-  sha256(canonicalJson({ requestId: e.requestId, responseId: e.responseId, binding: e.binding, answer: e.answer, actorId }));
+  hashOf(RESPONSE_ENVELOPE, { requestId: e.requestId, responseId: e.responseId, binding: e.binding, answer: e.answer, actorId });
 
 // ---------- accepted-result ownership
 

@@ -42,7 +42,7 @@ import {
   type RawExecutionInput,
   type RawExecutionResult,
 } from '../index';
-import { descriptorDigest, SNAPSHOT_CONTENT_SCHEME, strict, structuredDigest, type Obj } from '../assessment';
+import { descriptorDigest, RESPONSE_ENVELOPE, SNAPSHOT_CONTENT_SCHEME, strict, structuredDigest, type Obj } from '../assessment';
 import { responseRecordLocalId } from '../assessment-record';
 import { oldForm } from '../s1/payload';
 import { checkStatements, HARNESS_ATTESTOR } from '../assessment-snapshot';
@@ -234,7 +234,7 @@ function request(argv: readonly string[], cwd: string): Out {
   const req = assessmentRequestRecord(requestId, key as object, descriptorDigest(decl!.assessment as never, fail), snapshotId as string, captured.contextEncounter) as { requestId: string; descriptorDigest: unknown; originEncounter?: unknown };
   const answers = Object.keys(decl!.assessment!.answers);
   const registry = [{ snapshotId, contentDigest, parent: null, accepted: [] }];
-  const template = { envelope: 'ppl-assessment-response/0', requestId, responseId: 'resp-1', binding: { needKey: key, descriptorDigest: req.descriptorDigest, originSnapshot: snapshotId }, answer: null };
+  const template = { envelope: RESPONSE_ENVELOPE, requestId, responseId: 'resp-1', binding: { needKey: key, descriptorDigest: req.descriptorDigest, originSnapshot: snapshotId }, answer: null };
   const f = files(stateDir);
   const created = !existsSync(stateDir);
 

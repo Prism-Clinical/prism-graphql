@@ -10,7 +10,6 @@
  * The programs are compiled from text since P5.7 (`try/gerd/synthetic.ppl`, its UTI twin and the GERD source
  * preview), and each changed program is a change to that text. No test was dropped.
  */
-import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
@@ -31,6 +30,7 @@ import { absent, buildContext, buildCoverage, buildRecord, buildSnapshot, builtK
 import { oldForm } from '../s1/payload';
 import * as typed from './support/typed-records';
 import { isRefused, readMoment } from '../time';
+import { sha } from './support/digest';
 
 const ROOT = join(__dirname, '../..');
 type P = 'G' | 'H';
@@ -42,9 +42,6 @@ function compiled(src: string): CompiledPackage {
 }
 const PKG = { G: compiled(source('G')), H: compiled(source('H')) };
 
-const sorted = (v: unknown): string =>
-  Array.isArray(v) ? `[${v.map(sorted).join(',')}]` : v !== null && typeof v === 'object' ? `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${sorted((v as Record<string, unknown>)[k])}`).join(',')}}` : JSON.stringify(v);
-const sha = (v: unknown) => createHash('sha256').update(sorted(v), 'utf8').digest('hex');
 /** Typed records are read in their old form (card P3.15). */
 const json = <T>(v: T): T => JSON.parse(JSON.stringify(oldForm(v)));
 
@@ -61,8 +58,8 @@ const typedContent = (c: Json) => ({ revisions: c.revisions.map(typed.typedRecor
 // ---------- B2a/B2b values (contract digests in scheme /1 since P4.3; the artifacts have them in /0)
 
 const SPEC = {
-  G: { package: 'trial.gerd.synthetic-assessment', contract: 'ee72a384c6fa23226bcab47d910d0ec7d2e9f6c6c24d7dd77547d3ec1609079b', descriptor: '7dcc3fdef33a628efdd4fa9960eb6c48d69e60ee79fb4075eb14a4e91c309d07', requestId: 'req-g-1', responseId: 'resp-g-1' },
-  H: { package: 'trial.uti.synthetic-symptom-absence', contract: '2707fd933b80c5327137b330d867b64b90c9d1359f9898e8ac6df12684e0c289', descriptor: '407d1a0ce6fbddc8e2ad07275af36d4b7bc72d1d724c8d2972e1be753b1f3ee1', requestId: 'req-h-1', responseId: 'resp-h-1' },
+  G: { package: 'trial.gerd.synthetic-assessment', contract: 'ee72a384c6fa23226bcab47d910d0ec7d2e9f6c6c24d7dd77547d3ec1609079b', descriptor: 'c0a39900ea00847e6b48ec8eb4f7a048bcb3dec8c0d251fd9419061d96e7cc55', requestId: 'req-g-1', responseId: 'resp-g-1' },
+  H: { package: 'trial.uti.synthetic-symptom-absence', contract: '2707fd933b80c5327137b330d867b64b90c9d1359f9898e8ac6df12684e0c289', descriptor: '4b0fd3f7a9703feb7139b3456b7a40df97b1ea4b4b86321896bb1ba1678035bb', requestId: 'req-h-1', responseId: 'resp-h-1' },
 };
 const T = 'demo-model/DemoAssessment@0.1';
 const ACTOR = 'synthetic-provider-1';
@@ -78,8 +75,8 @@ interface Content {
   snapshot: ReturnType<typeof statements>;
 }
 const content = (id: string, revisions: unknown[] = [], coverage?: unknown[]): Content => ({ revisions, retractions: [], snapshot: statements(id, coverage) });
-const digestOf = (c: Content) => ({ scheme: 'ppl-snapshot-content/0', sha256: sha({ scheme: 'ppl-snapshot-content/0', revisions: c.revisions, retractions: c.retractions, coverage: c.snapshot.coverage, failures: c.snapshot.failures, rejectedItems: c.snapshot.rejectedItems }) });
-const localId = (requestId: string, responseId: string) => sha({ scheme: 'ppl-assessment-response-record/0', requestId, responseId });
+const digestOf = (c: Content) => ({ scheme: 'ppl-snapshot-content/1', sha256: sha({ scheme: 'ppl-snapshot-content/1', revisions: c.revisions, retractions: c.retractions, coverage: c.snapshot.coverage, failures: c.snapshot.failures, rejectedItems: c.snapshot.rejectedItems }) });
+const localId = (requestId: string, responseId: string) => sha({ scheme: 'ppl-assessment-response-record/1', requestId, responseId });
 /** B2b §3 record identity in the engine's NodeRef form. */
 const ref = (p: P) => ({ revision: { source: 's-assess', localId: localId(SPEC[p].requestId, SPEC[p].responseId), revision: '1' } });
 const chartRecord = (id: string, assertion: string) => ({
@@ -89,7 +86,7 @@ const chartRecord = (id: string, assertion: string) => ({
 const chartRef = (id: string) => ({ revision: { source: 's1', localId: id, revision: '1' } });
 
 const needKey = (p: P, contract = SPEC[p].contract, pkgId = SPEC[p].package) => ({ query: { package: pkgId, id: 'q.demo' }, contractDigest: { scheme: 'ppl-query-contract-digest/1', sha256: contract }, subject: 'P1', episode: 'E1', encounter: 'N1' });
-const request = (p: P, key = needKey(p)) => ({ requestId: SPEC[p].requestId, needKey: key, descriptorDigest: { scheme: 'ppl-assessment-descriptor-digest/0', sha256: SPEC[p].descriptor }, originSnapshot: 'snap-1' });
+const request = (p: P, key = needKey(p)) => ({ requestId: SPEC[p].requestId, needKey: key, descriptorDigest: { scheme: 'ppl-assessment-descriptor-digest/1', sha256: SPEC[p].descriptor }, originSnapshot: 'snap-1' });
 
 interface Loop {
   pkg: CompiledPackage;
@@ -105,7 +102,7 @@ function validation(p: P, l: Loop, answer: string, over: object = {}) {
     package: l.pkg, subject: 'P1', contextEpisode: E1, contextEncounter: N1,
     ...typedContent(json({ ...l.parent, retractions: [] })), requests: json(l.requests), registry: json(l.registry),
     actor: { actorId: ACTOR, grants: [{ action: 'respond-assessment', subject: 'P1' }] },
-    submission: { envelope: 'ppl-assessment-response/0', requestId: r.requestId, responseId: SPEC[p].responseId, binding: { needKey: r.needKey, descriptorDigest: r.descriptorDigest, originSnapshot: 'snap-1' }, answer },
+    submission: { envelope: 'ppl-assessment-response/1', requestId: r.requestId, responseId: SPEC[p].responseId, binding: { needKey: r.needKey, descriptorDigest: r.descriptorDigest, originSnapshot: 'snap-1' }, answer },
     ...over,
   } as AssessmentValidationInput);
 }
@@ -382,7 +379,7 @@ describe('typed records in the assessment loop (cards P3.14, P3.15)', () => {
     validate({
       package: PKG.G, subject: 'P1', contextEpisode: E1, contextEncounter: N1, revisions, retractions: [], snapshot, requests: [request('G')], registry,
       actor: { actorId: ACTOR, grants: [{ action: 'respond-assessment', subject: 'P1' }] },
-      submission: { envelope: 'ppl-assessment-response/0', requestId: 'req-g-1', responseId: 'resp-g-1', binding: { needKey: needKey('G'), descriptorDigest: request('G').descriptorDigest, originSnapshot: 'snap-1' }, answer: 'affirmed' },
+      submission: { envelope: 'ppl-assessment-response/1', requestId: 'req-g-1', responseId: 'resp-g-1', binding: { needKey: needKey('G'), descriptorDigest: request('G').descriptorDigest, originSnapshot: 'snap-1' }, answer: 'affirmed' },
     } as never);
 
   it('a typed record with no date is exactly the content it was as JSON: the registered digest is unchanged', () => {

@@ -2,8 +2,8 @@
  * EXPERIMENTAL, NONCLINICAL. What must share an identity and what must not (card P4.2, SPEC R-ID-5 and R-ID-6, T9).
  *
  * This is the first part, P4.2a: evidence rules and provider questions. Records are in `partition-records.test.ts`
- * (P4.2b). Requests, answers and snapshots (P4.2c) come later. Every verdict here was checked against the functions of before phase 4. No hash is
- * written in this file, so the cards that change how an identity is made (P4.3, P4.5) must leave it as it is.
+ * (P4.2b). Requests, answers and snapshots are in `partition-assessments.test.ts` (P4.2c). Every verdict here was
+ * checked against the functions of before phase 4. No hash is written in this file, so the cards that change how an identity is made (P4.3, P4.5) must leave it as it is.
  *
  * Three identities are compared:
  * - `rule`: the digest of an evidence rule. What a record must be like to settle the item.

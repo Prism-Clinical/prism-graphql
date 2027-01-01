@@ -11,11 +11,11 @@
  * record. Nothing is inserted, registered, covered or evaluated here (B6/B7). The answer is carried as
  * a reported assertion; any Finding is derived later by the query's authored criteria, never here.
  */
-import { createHash } from 'node:crypto';
 import { AssessmentValidationConfigurationError, boundAcceptance } from './assessment';
 import { compiledKind } from './compile/compile';
 import type { CompiledDeclaration, CompiledPackage, ExplicitAssertionContract } from './compile/types';
 import { readFields } from './identity';
+import { idHash } from './identity/encode';
 import { absent, buildRecord, present } from './record/build';
 import type { EvidenceRecord } from './record/types';
 import { canonicalJson } from './s1/payload';
@@ -23,7 +23,7 @@ import { canonicalJson } from './s1/payload';
 /** A harness defect: never evidence, never patient uncertainty. */
 export class AssessmentConversionConfigurationError extends Error {}
 
-export const RESPONSE_RECORD_SCHEME = 'ppl-assessment-response-record/0';
+export const RESPONSE_RECORD_SCHEME = 'ppl-assessment-response-record/1';
 export const RESPONSE_SOURCE = 's-assess';
 
 export interface AssessmentConversionInput {
@@ -60,9 +60,9 @@ export interface AssessmentEvidenceRecord {
 type EvidenceQueryDeclaration = Extract<CompiledDeclaration<ExplicitAssertionContract>, { kind: 'EvidenceQuery' }>;
 const byCodeUnits = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
-/** B2b §3 `key.localId`: hex SHA-256 of RFC 8785 `{scheme, requestId, responseId}`; no delimiter joins the IDs. */
+/** B2b §3 `key.localId`: `idHash` of `{scheme, requestId, responseId}` (card P4.5); no delimiter joins the IDs. */
 export const responseRecordLocalId = (requestId: string, responseId: string) =>
-  createHash('sha256').update(canonicalJson({ scheme: RESPONSE_RECORD_SCHEME, requestId, responseId }), 'utf8').digest('hex');
+  idHash({ scheme: RESPONSE_RECORD_SCHEME, requestId, responseId });
 
 /**
  * Order: input fields (read once); package authenticity; acceptance ownership (B4 `boundAcceptance`:
