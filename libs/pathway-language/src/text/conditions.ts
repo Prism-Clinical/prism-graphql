@@ -35,29 +35,12 @@ import type { Report } from './text';
 import type { ConditionNode, IntervalNode, LimitNode, QuantityNode, TextNode, UnsupportedNode } from './tree';
 
 /**
- * Compares two decimal numbers written as text, exactly. Negative, zero or positive, like a sort function.
- *
- * OPEN (card P3.0b, "stop and report"): the parser accepts a number past the ceiling of the number module, such
- * as one with nine decimal places, and the module cannot compare such a number. Until the owner decides what a
- * program may write there, this older comparison is kept for those numbers only, so that no message changes.
+ * True when the first number, as written, is above the second. The number module compares them (P3.0b). A number
+ * past its ceiling was refused where the quantity was read, so nothing more is said about it here.
  */
-function comparePastCeiling(a: string, b: string): number {
-  const [aWhole = '', aFraction = ''] = a.split('.');
-  const [bWhole = '', bFraction = ''] = b.split('.');
-  const whole = (digits: string) => digits.replace(/^0+(?=\d)/, '');
-  const [x, y] = [whole(aWhole), whole(bWhole)];
-  if (x.length !== y.length) return x.length - y.length;
-  if (x !== y) return x < y ? -1 : 1;
-  const width = Math.max(aFraction.length, bFraction.length);
-  const [f, g] = [aFraction.padEnd(width, '0'), bFraction.padEnd(width, '0')];
-  return f === g ? 0 : f < g ? -1 : 1;
-}
-
-/** True when the first number, as written, is above the second. The number module compares them (P3.0b). */
 function isAbove(a: string, b: string): boolean {
   const [x, y] = [readNumber(a), readNumber(b)];
-  if (x.state === 'exact' && y.state === 'exact') return compareNumbers(x.number, y.number) > 0;
-  return comparePastCeiling(a, b) > 0;
+  return x.state === 'exact' && y.state === 'exact' && compareNumbers(x.number, y.number) > 0;
 }
 
 /**
@@ -73,7 +56,8 @@ export function refusedLengthWord(word: string): 'monthsYears' | 'timeQuantity' 
 
 /**
  * A quantity as written: its number as exact text and its unit. Months and years are refused here, wherever the
- * quantity stands, and so are seconds and milliseconds (clinical vocabulary design, section 9).
+ * quantity stands, and so are seconds and milliseconds (clinical vocabulary design, section 9). So is a number
+ * with more than 20 digits before the point or more than 8 after it.
  */
 export function buildQuantity(ctx: QuantityContext, file: string, report: Report): QuantityNode {
   const unit = ctx.unit();
@@ -85,10 +69,17 @@ export function buildQuantity(ctx: QuantityContext, file: string, report: Report
     const { code, message } = refusal(row, `'${word}'`);
     report(code, unitSpan!, message);
   }
+  // The ceiling of the number module, which is CQL's (owner, 2027-01-01): no record value can be more exact.
+  const number = ctx.NUMBER().symbol;
+  if (readNumber(number.text!).state !== 'exact') {
+    // A number of any length can be written, so what the message quotes is cut short.
+    const shown = [...number.text!].length > 40 ? `${[...number.text!].slice(0, 40).join('')}…` : number.text!;
+    report('SYNTAX_ERROR', spanBetween(file, number, number), `A number in a care plan has at most 20 digits before the point and 8 after it. ${shown} has more.`);
+  }
   return {
     kind: 'quantity',
     span: spanBetween(file, ctx.start!, ctx.stop!),
-    value: ctx.NUMBER().symbol.text!,
+    value: number.text!,
     unit: unit === null ? null : { span: unitSpan!, value: quoted === null ? word : decodeText(quoted.symbol, file, report).value, quoted: quoted !== null },
   };
 }

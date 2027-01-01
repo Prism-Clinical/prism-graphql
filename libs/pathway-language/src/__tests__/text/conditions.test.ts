@@ -177,7 +177,7 @@ describe('limits', () => {
     expect(build("\"R\".quantity in Interval[5 'mg', 4 'mg']").found).toHaveLength(1);
     // Beyond what a floating-point number can tell apart: the comparison is on the text.
     expect(build('"R".quantity in Interval[9007199254740993 days, 9007199254740992 days]').found).toHaveLength(1);
-    expect(build('"R".quantity in Interval[0.10000000000000000002 days, 0.10000000000000000001 days]').found).toHaveLength(1);
+    expect(build('"R".quantity in Interval[0.00000002 days, 0.00000001 days]').found).toHaveLength(1);
   });
 
   it('compares the two ends with the number module (P3.0b)', () => {
@@ -191,6 +191,29 @@ describe('limits', () => {
     expect(build('"R".quantity in Interval[38.0 weeks, 38 weeks]').found).toEqual([]);
     expect(build('"R".quantity in Interval[38 weeks, 38.00 weeks]').found).toEqual([]);
     expect(build('"R".quantity in Interval[038 weeks, 38.5 weeks]').found).toEqual([]);
+  });
+
+  it('refuses a number with more than 20 digits before the point or more than 8 after it (owner, 2027-01-01)', () => {
+    const message = (number: string) => `A number in a care plan has at most 20 digits before the point and 8 after it. ${number} has more.`;
+    expect(build('"R".quantity >= 0.123456789 days').found).toEqual([`SYNTAX_ERROR 17-28 ${message('0.123456789')}`]);
+    expect(build('"R".quantity >= 123456789012345678901 days').found).toEqual([`SYNTAX_ERROR 17-38 ${message('123456789012345678901')}`]);
+    expect(build("\"R\".quantity >= 1.000000001 'mg'").found).toEqual([`SYNTAX_ERROR 17-28 ${message('1.000000001')}`]);
+    // Each end of an interval is refused by itself, and nothing is said about their order.
+    expect(build('"R".quantity in Interval[0.10000000000000000002 days, 0.10000000000000000001 days]').found).toEqual([
+      `SYNTAX_ERROR 26-48 ${message('0.10000000000000000002')}`,
+      `SYNTAX_ERROR 55-77 ${message('0.10000000000000000001')}`,
+    ]);
+    // At the ceiling, and zeros at either end, which do not count against it.
+    expect(build('"R".quantity >= 12345678901234567890.12345678 days').found).toEqual([]);
+    expect(build('"R".quantity >= 0.12345678 days').found).toEqual([]);
+    expect(build('"R".quantity >= 7.000000000 days').found).toEqual([]);
+    expect(build('"R".quantity >= 000000000000000000000038 days').found).toEqual([]);
+  });
+  it('the ceiling holds wherever a quantity is written', () => {
+    const reading = (step: string) =>
+      `reading "G"\n  policy 'p' version '1'\n  records 'm/R' version '0.1'\n  sources 's1', 's2'\n  concept in "V"\n  corrections 'c' version '1'\n  admit episode same, encounter any, kind 'Documented'\n  unit days step ${step}\n  use agreed\n`;
+    expect(errors(reading('1 day'))).toEqual([]);
+    expect(errors(reading('0.000000001 days'))).toEqual(['SYNTAX_ERROR 8:18']);
   });
 
   it('accepts equal ends, a longer number that is smaller, and ends in different words', () => {
@@ -280,6 +303,7 @@ describe('a limit stands alone in a define (R-LIM-2)', () => {
     const long = '9'.repeat(60_000);
     const [message] = build(`"R".quantity in Interval[${long} days, 1 days]`).found;
     expect(message!.length).toBeLessThan(300);
+    expect(message).toContain(`${'9'.repeat(40)}… has more.`);
   });
 
   it('reports a bad interval through parseProgram, at the interval, with the name of the define', () => {
