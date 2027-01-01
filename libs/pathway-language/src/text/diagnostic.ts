@@ -27,7 +27,9 @@ export type PplCode =
   | 'DUPLICATE_ACTION'
   | 'SIMILAR_ACTION'
   | 'OVERRIDE_LOOP'
-  | 'CYCLIC_EXECUTION_DEPENDENCY';
+  | 'CYCLIC_EXECUTION_DEPENDENCY'
+  | 'RECOMMENDATION_NEVER_PROPOSED'
+  | 'ANALYSIS_LIMIT';
 
 export interface PplDiagnostic {
   readonly code: PplCode;
