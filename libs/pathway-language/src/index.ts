@@ -313,3 +313,4 @@ export { outlineProgram, type CitedLines, type ProgramOutline, type StatementOut
 export { parseCases } from './case/parse';
 export { caseOutcomes, CaseRunError, runCase, runPatient, type CaseDifference, type CaseOutcome, type CasePatient, type CaseRunResult } from './case/run';
 export type { CaseFileNode, CaseNode } from './case/tree';
+export { formFacts, PatientFormError, writePatient, type FactAnswer, type FormFact, type FormPatient } from './case/make';
