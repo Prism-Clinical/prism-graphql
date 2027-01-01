@@ -1,5 +1,6 @@
 import { ENUMS, MODEL_FIELDS, POLICY, RECORD_TYPE } from '../compile/catalogue';
 import type { AssessmentDescriptor, CriterionSlot, EnumCriterion, ExplicitAssertionSettings, QueryContract } from '../compile/types';
+import { DEMO_MODEL, modelFields, recordModel } from '../record/models';
 import { DEMO_AUTHORITY_RULE } from '../s1/types';
 import { locationOf } from './lower-conditions';
 import type { NameTable } from './names';
@@ -73,7 +74,15 @@ export function lowerEvidence(node: EvidenceNode, names: NameTable, report: Repo
     if (node.policy.id.value === POLICY_ID && node.policy.version.value === '1') unavailable('policy version 1', node.policy.span);
     else refuse('NOT_AVAILABLE_YET', node.policy.span, `Only policy '${POLICY_ID}' version '${POLICY_VERSION}' is available so far, and this is '${node.policy.id.value}' version '${node.policy.version.value}'.`);
   }
-  const recordType = only(node.records, RECORD_TYPE, 'the record type');
+  // A type of the table of record types other than the demo type is known, and cannot be used yet (card P3.11b).
+  // Its own names are used in the messages below, so that an author sees the fields and words of that type.
+  const written = node.records && pinnedId(node.records.id, node.records.version);
+  const known = written === null || written === RECORD_TYPE ? undefined : recordModel(written);
+  if (known !== undefined) {
+    refuse('NOT_AVAILABLE_YET', node.records!.span, `The record type '${known.name}' version '${known.version}' is known, but it cannot be used in a program yet. Only the record type '${DEMO_MODEL.name}' version '${DEMO_MODEL.version}' is available so far.`);
+  }
+  const recordType = known !== undefined ? null : only(node.records, RECORD_TYPE, 'the record type');
+  const list = (words: readonly string[]) => words.map((word) => `'${word}'`).join(', ');
   const authorityRule = only(node.corrections, DEMO_AUTHORITY_RULE, 'the corrections rule');
 
   const valueSet = node.concept && names.get(node.concept.value);
@@ -81,7 +90,9 @@ export function lowerEvidence(node: EvidenceNode, names: NameTable, report: Repo
 
   const kinds = node.admit?.kinds ?? null;
   for (const kind of kinds?.values ?? []) {
-    if (!ENUMS.get('AssertionKind')!.includes(kind.value)) {
+    if (known !== undefined) {
+      if (!known.kinds.includes(kind.value)) refuse('TYPE_MISMATCH', kind.span, `'${kind.value}' is not a kind of a record of type '${written}'. Its kinds are ${list(known.kinds)}.`);
+    } else if (!ENUMS.get('AssertionKind')!.includes(kind.value)) {
       refuse('TYPE_MISMATCH', kind.span, `'${kind.value}' is not a kind of record. The kinds are ${ENUMS.get('AssertionKind')!.map((k) => `'${k}'`).join(' and ')}.`);
     }
   }
@@ -92,6 +103,17 @@ export function lowerEvidence(node: EvidenceNode, names: NameTable, report: Repo
     if (c === null) return null;
     if (c.kind === 'undecided') return names.get(c.name.value)?.kind === 'undecided' ? { kind: 'hole', hole: c.name.value, location: locationOf(c.span) } : null;
     const field = c.field.value;
+    if (known !== undefined) {
+      if (!modelFields(known).includes(field)) {
+        refuse('UNDEFINED_REFERENCE', c.field.span, `A record of type '${written}' has no field '${field}'. Its fields are ${modelFields(known).join(', ')}.`);
+        return null;
+      }
+      const own = known.fields[field];
+      if (own?.is === 'choice' && !own.allowed.includes(c.value.value)) {
+        refuse('UNDEFINED_REFERENCE', c.value.span, `'${c.value.value}' is not a value of '${field}' of a record of type '${written}'. The values are ${list(own.allowed)}.`);
+      }
+      return null;
+    }
     if (!MODEL_FIELDS.has(field)) {
       refuse('UNDEFINED_REFERENCE', c.field.span, `A record of type '${RECORD_TYPE}' has no field '${field}'.`);
       return null;

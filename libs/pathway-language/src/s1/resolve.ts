@@ -6,7 +6,7 @@
  * lists are sorted only for stable representation (contract §5.3).
  */
 import { builtKind } from '../record/build';
-import type { EvidenceRecord, Field, Retraction } from '../record/types';
+import type { AnyRecord, EvidenceRecord, Field, Retraction } from '../record/types';
 import { compareMoments, keepOrder } from '../time';
 import { canonicalJson, isObject, oldRecord, oldRetraction, payloadIdentity, UnrepresentableError, type PayloadIdentity } from './payload';
 import {
@@ -201,7 +201,7 @@ export function resolveRevisionHistory(input: S1Input): S1Result {
   const keys = new Map<string, { key: RecordKey; groups: Map<string, RevisionGroup> }>();
   input.revisions.forEach((given, inputIndex) => {
     // A typed record (card P3.10). Anything else is a JSON record of an entry point that is not typed yet.
-    const typed = builtKind(given) === 'EvidenceRecord' ? (given as EvidenceRecord) : null;
+    const typed = builtKind(given) === 'EvidenceRecord' ? (given as AnyRecord) : null;
     const read = typed ? oldRecord(typed) : null;
     const occ = read ? read.old : (given as JsonValue);
     const key = isObject(occ) ? occ['key'] : undefined;
@@ -217,7 +217,7 @@ export function resolveRevisionHistory(input: S1Input): S1Result {
     }
     let identity;
     try {
-      identity = payloadIdentity(occ, 'revision', `revisions[${inputIndex}]`, read?.observed);
+      identity = payloadIdentity(occ, 'revision', `revisions[${inputIndex}]`, read?.observed, read?.own);
     } catch (e) {
       if (!(e instanceof UnrepresentableError)) throw e;
       unidentified.push({ kind: 'revision', inputIndex, reason: `not representable: ${e.message}` });

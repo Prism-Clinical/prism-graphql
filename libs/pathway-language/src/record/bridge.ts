@@ -9,7 +9,7 @@
 import type { EvaluationSnapshot } from '../bound';
 import type { RawExecutionInput } from '../execute/raw';
 import { made, RecordBridgeError } from '../s1/payload';
-import type { EvaluationContext, EvidenceRecord, Retraction, Snapshot } from './types';
+import type { AnyRecord, EvaluationContext, Retraction, Snapshot } from './types';
 
 export { RecordBridgeError };
 
@@ -23,7 +23,7 @@ const list = <T>(given: readonly T[], name: string): readonly T[] => (Array.isAr
 /** What the typed entry points take, apart from the package. */
 export type RecordInput = {
   readonly context: EvaluationContext;
-  readonly records: readonly EvidenceRecord[];
+  readonly records: readonly AnyRecord[];
   readonly retractions: readonly Retraction[];
   readonly snapshot: Snapshot;
 };

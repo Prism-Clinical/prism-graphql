@@ -9,6 +9,7 @@ import {
   absent,
   buildContext,
   buildCoverage,
+  buildEpicRecord,
   buildFailure,
   buildRecord,
   buildRejectedItem,
@@ -24,6 +25,7 @@ import {
   experimentalResolveRevisionHistory,
   malformed,
   present,
+  quantityOf,
   RecordBridgeError,
   unrecognized,
   type EvidenceRecord,
@@ -325,6 +327,32 @@ describe('dates reach stage S1 (card P3.10)', () => {
   it('a run date is accepted, and an episode start is still refused', () => {
     expect(run([], { runDate: recordDate('2026-03-01', null) }).outcome).toBe('Executed');
     expect(() => run([], { episodeStarted: '2026-01-01' })).toThrow(/The context states when the episode started/);
+  });
+});
+
+describe('records of other types in a run (card P3.11b)', () => {
+  const other = { ...typedRecord(BASE), key: { source: BASE.key.source, localId: 'other-1' } };
+  const { assertion: _assertion, ...common } = other;
+  const measurement = buildEpicRecord({ ...common, recordType: present('epic/Measurement@0.1'), assertionKind: present('Measured'), value: present(quantityOf('5.4', 'mmol/L')), valueText: absent, valueCodes: absent, status: present('final') });
+  const run = (extra: unknown[]) => experimentalExecuteFromRecords({ package: compiled(PROGRAM), ...typed(ESTABLISHED), records: [buildRecord(typedRecord(BASE)), ...extra] as never }) as Json;
+  const alone = run([]);
+
+  it('a measurement in the list leaves a demo question as it was: it is no record of the type asked for', () => {
+    expect(status(alone).value).toBe('True');
+    expect(run([measurement]).outputs).toEqual(alone.outputs);
+  });
+  it('a record whose type is absent, unreadable or in no row is read by the demo fields and is never taken for a demo record', () => {
+    for (const recordType of [absent, malformed({ number: '7' }), present('other/Thing@1')]) {
+      // Affirmed or Denied: were it taken for a demo record, a Denied one would make the answer unknown.
+      for (const assertion of ['Affirmed', 'Denied']) {
+        const unknownType = buildRecord({ ...other, recordType, assertion: present(assertion) } as never);
+        const typedRun = run([unknownType]);
+        // Exactly what the same record gave in JSON before there was a table of types.
+        const { recordType: _type, ...json } = { ...BASE, key: other.key, assertion } as Json;
+        const sent = recordType.state === 'absent' ? json : { ...json, recordType: recordType.state === 'present' ? 'other/Thing@1' : 7 };
+        expect(typedRun.outputs).toEqual(runRaw([BASE, sent]).outputs);
+      }
+    }
   });
 });
 

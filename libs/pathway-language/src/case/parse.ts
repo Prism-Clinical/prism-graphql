@@ -23,6 +23,7 @@ import {
   present,
   quantityOf,
   readStructure,
+  recordShapes,
   unrecognized,
   type Shape,
 } from '../record/build';
@@ -280,6 +281,13 @@ class Reader {
     return shape.is === 'moment' && !isRefused(readMoment(field.text));
   }
 
+  /** The type a record statement writes, as readable text, or null. Its fields are read by that type's row. */
+  writtenType(ctx: CaseTupleContext): string | null {
+    const written = ctx.caseField().find((field) => field.start?.text === 'recordType')?.caseValue();
+    // Read without reporting: the statement reads the field again and reports what is wrong with it.
+    return written instanceof CaseTextValueContext ? new Reader(this.file, () => undefined).chart(written.STRING().symbol) : null;
+  }
+
   /** One written value as the field of its shape, or null when it is not allowed there (reported). */
   field(node: CaseFieldNode, shape: Shape): Field<unknown> | null {
     const { value, name } = node;
@@ -330,6 +338,17 @@ class Reader {
         if (value.kind !== 'date' || !value.time) return refuse(`'${name.value}' holds a time. ${TIME_FORM} ${otherwise}`);
         const timed = this.localTime(value.text, value.span);
         return timed === null ? null : present((timed.time as { utc: string }).utc);
+      }
+      case 'quantity':
+        if (value.kind !== 'quantity') return refuse(`'${name.value}' holds a number with its unit, such as 5.4 'mmol/L'. ${otherwise}`);
+        // Null is a number past the ceiling, which `value` has reported.
+        return value.quantity === null ? null : present(value.quantity);
+      case 'list': {
+        if (value.kind !== 'list') return refuse(`'${name.value}' holds a list in braces. ${otherwise}`);
+        if (value.items.length === 0) return refuse(`'${name.value}' is an empty list. A record with none leaves the field out.`);
+        // ponytail: a case cannot write a place that was not sent (an absent place). Add a word for it when a case needs one.
+        const read = value.items.map((item) => this.field({ span: item.span, name, value: item }, shape.of));
+        return read.includes(null) ? null : present(read);
       }
     }
   }
@@ -404,7 +423,7 @@ const TEXT: Shape = { is: 'text' };
 /** Each statement that is written as a Tuple: its readable members, its fields, and its builder. */
 const TUPLE_STATEMENTS = {
   record: (reader: Reader, ctx: CaseTupleContext) =>
-    reader.statement(ctx, 'record', ['source', 'localId', 'revision'], SHAPES.EvidenceRecord, (id, fields, unknown) =>
+    reader.statement(ctx, 'record', ['source', 'localId', 'revision'], recordShapes(reader.writtenType(ctx)), (id, fields, unknown) =>
       buildRecord({ key: { source: id['source']!, localId: id['localId']! }, revision: id['revision']!, ...fields, unrecognized: unknown } as unknown as EvidenceRecord),
     ),
   retraction: (reader: Reader, ctx: CaseTupleContext) =>
