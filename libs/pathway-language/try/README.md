@@ -108,7 +108,7 @@ Records, for each evidence item (every record sent is listed once)
     contributed to unknown: s1/r1@1, s2/r2@1
 ```
 
-The last section says what happened to every record that was sent (card P6.2). Under each evidence item a record is on one line: `used`, `contributed to unknown`, or `set aside` with the reason. A record sent more than once says how many times. A record that could not be identified is named by its place in the input, and it is never read as a "no".
+The last section says what happened to every record that was sent (card P6.2). Under each evidence item a record is on one line: `used`, `contributed to unknown`, or `set aside` with the reason. A record sent more than once says how many times. A record that could not be identified is named by its place in the input, and it is never read as a "no". When the case states rejected items (what the source sent and no record could be made of), a section `Rejected items` follows and lists each with its reason, whether or not an evidence item needed it.
 
 With `--full` three more sections follow.
 

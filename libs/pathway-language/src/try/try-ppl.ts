@@ -30,7 +30,7 @@ import { quote } from '../quote';
 import { compileText, compileTextPreview } from '../text/compile';
 import { parseProgram } from '../text/parse';
 import type { RouteNode } from '../text/tree';
-import type { AnyRecord, Field, PartialDate, RecordDate } from '../record/types';
+import type { AnyRecord, Field, PartialDate, RecordDate, RejectedItem } from '../record/types';
 import { publicationBlockers } from '../publication';
 import type { PplDiagnostic } from '../text/diagnostic';
 import { ASSESS_USAGE, runAssess } from './try-assess';
@@ -233,7 +233,7 @@ function dateLine(record: AnyRecord): string {
   return `${record.key.source}/${record.key.localId}@${record.revision}  ${own}${also(record.recorded, 'entered in the source', (v) => written(v as RecordDate | PartialDate))}${also(record.storedAt, 'stored by Prism', (v) => v as string)}`;
 }
 
-function render(programPath: string, scenarioPath: string, description: string | null, pkg: CompiledProgram, r: RawExecutionResult | RawPreviewResult, trace = true, routes: ReadonlyMap<string, RouteInfo> = new Map(), records: readonly AnyRecord[] = []): string {
+function render(programPath: string, scenarioPath: string, description: string | null, pkg: CompiledProgram, r: RawExecutionResult | RawPreviewResult, trace = true, routes: ReadonlyMap<string, RouteInfo> = new Map(), records: readonly AnyRecord[] = [], rejected: readonly RejectedItem[] = []): string {
   const out: string[] = [];
   const decls = pkg.declarations;
   out.push('PPL trial runner (experimental, nonclinical: not for patient care)');
@@ -291,6 +291,10 @@ function render(programPath: string, scenarioPath: string, description: string |
     out.push(`  ${item.query}`);
     for (const line of accountLines(item)) out.push(`    ${line}`);
   }
+  // What the source sent and no record could be made of (card P5.8b). Nothing that was sent goes unlisted, whether
+  // or not an evidence item needed it; the queries above say where one kept a result unknown.
+  if (rejected.length > 0) out.push('', 'Rejected items (sent, and not readable as a record; each is listed once, never read as "no")');
+  for (const item of rejected) out.push(`  ${item.id}: ${item.reason.state === 'present' ? item.reason.value : item.reason.state === 'absent' ? 'no reason stated' : `the reason could not be read: ${item.reason.text}`}`);
 
   if (trace) {
     out.push('', 'Chains (from each result to its rules, evidence, records and citations)');
@@ -411,7 +415,7 @@ function runText(a: Args, cwd: string): RunOutput {
       throw e;
     }
     if (a.json) return done(EXIT.evaluated, json(result));
-    const out = [render(a.program, `${a.scenario}  (case ${quote(node.name.value)})`, null, pkg, result, a.full, a.full && sources.has(a.program) ? routesOf(sources.get(a.program)!, a.program) : new Map(), patient.records.flatMap((written) => (written.built === null ? [] : [written.built]))).trimEnd()];
+    const out = [render(a.program, `${a.scenario}  (case ${quote(node.name.value)})`, null, pkg, result, a.full, a.full && sources.has(a.program) ? routesOf(sources.get(a.program)!, a.program) : new Map(), patient.records.flatMap((written) => (written.built === null ? [] : [written.built])), patient.rejected.flatMap((written) => (written.built === null ? [] : [written.built]))).trimEnd()];
     if (expects.length > 0) {
       // The comparison with the case's expect lines. It is shown, and does not change the exit code.
       const compared = runCase(node, pkg);

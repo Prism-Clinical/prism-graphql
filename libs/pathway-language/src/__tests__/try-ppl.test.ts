@@ -460,6 +460,20 @@ describe('try:ppl prints every record of each evidence item, and --full the chai
     ]);
   });
 
+  it('every rejected item is printed with its reason, also one that no evidence item needs (card P5.8b)', () => {
+    const rejected =
+      "  rejected Tuple { id: 'rej-mine', appliesTo: 'snap-1', reason: 'UnparseableItem', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: { 's1' } }\n" +
+      "  rejected Tuple { id: 'rej-other', appliesTo: 'snap-1', reason: 'NotReadable', sources: { 's-elsewhere' } }\n";
+    const file = write('j.pplcase', head('"schematic.demo-finding"', "'s1', 's2'").replace(' rejected none', '') + rejected + record('s1', 'r1', 'Denied'));
+    const r = tryPpl('--program', PROGRAM, '--scenario', file);
+    expect(r.code).toBe(EXIT.evaluated);
+    expect(section(r.stdout, 'Rejected items')).toEqual(['  rej-mine: UnparseableItem', '  rej-other: NotReadable']);
+    // The one in a source the plan reads keeps the answer unknown; the other changes nothing and is still listed.
+    expect(r.stdout).not.toContain('f.demo  False');
+    // A run with none prints no such section.
+    expect(tryPpl('--program', PROGRAM, '--scenario', scenario('missing')).stdout).not.toContain('Rejected items');
+  });
+
   it('a record with no readable revision is listed by its place, and no record at all is said', () => {
     const none = tryPpl('--program', PROGRAM, '--scenario', scenario('missing'));
     expect(section(none.stdout, 'Records, for each evidence item')).toEqual(['  q.demo', '    no record was sent']);
