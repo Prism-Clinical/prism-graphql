@@ -14,6 +14,7 @@
  */
 import { createHash } from 'node:crypto';
 import { compiledKind, detach } from './compile/compile';
+import { builtKind } from './record/build';
 import type { AssessmentDescriptor, CompiledDeclaration, CompiledPackage, ExplicitAssertionContract } from './compile/types';
 import { captureInput, type RawExecutionInput } from './execute/raw';
 import { contractDigest, contractDigestProjection, readFields, type ContractDigest, type EpisodeOnlyNeedKey, type NeedKey, type UnresolvedBinding } from './identity';
@@ -93,7 +94,7 @@ export interface AssessmentValidationInput extends RawExecutionInput {
   readonly submission: unknown;
 }
 
-export type MalformedProblem = 'NotJson' | 'NotObject' | 'MissingMember' | 'UnexpectedMember' | 'WrongEnvelope' | 'NotNonEmptyString' | 'NotString' | 'NotDigest';
+export type MalformedProblem = 'NotPlainData' | 'NotObject' | 'MissingMember' | 'UnexpectedMember' | 'WrongEnvelope' | 'NotNonEmptyString' | 'NotString' | 'NotDigest';
 export type BindingComponent = 'query' | 'contractDigest' | 'subject' | 'episode' | 'encounter' | 'descriptorDigest' | 'originSnapshot';
 export type NeedKeyComponent = 'query' | 'contractDigest' | 'subject' | 'episode' | 'encounter';
 export type CurrentNeed =
@@ -210,7 +211,7 @@ const malformed: Bad = (path, problem) => {
 /**
  * A plain JSON copy of an untrusted host value, reading each own key list and property descriptor
  * exactly once (so a proxy or getter cannot answer differently later) and invoking no accessor.
- * Not JSON → `NotJson` at its pointer: functions, `undefined`, symbols and symbol keys, bigints,
+ * Not plain data → `NotPlainData` at its pointer: a value made by the record builder (until card P3.15), functions, `undefined`, symbols and symbol keys, bigints,
  * non-finite numbers, lone surrogates (values or member names), accessors, non-enumerable members,
  * sparse or extended arrays, non-plain prototypes, cycles, nesting beyond MAX_JSON_DEPTH, and any
  * value whose inspection throws. `bad` decides what a violation is: `malformed` for the submission,
@@ -218,46 +219,49 @@ const malformed: Bad = (path, problem) => {
  */
 function copyJson(v: unknown, path: string, ancestors: Set<object>, bad: Bad = malformed): JsonValue {
   if (v === null || typeof v === 'boolean') return v;
-  if (typeof v === 'string') return jsonValueProblem(v, path) ? bad(path, 'NotJson') : v;
-  if (typeof v === 'number') return Number.isFinite(v) ? v : bad(path, 'NotJson');
-  if (typeof v !== 'object') return bad(path, 'NotJson');
+  if (typeof v === 'string') return jsonValueProblem(v, path) ? bad(path, 'NotPlainData') : v;
+  if (typeof v === 'number') return Number.isFinite(v) ? v : bad(path, 'NotPlainData');
+  if (typeof v !== 'object') return bad(path, 'NotPlainData');
+  // TEMPORARY P3.15. A value made by the record builder would be copied as plain data and then misread as a JSON
+  // record, so it is refused where it stands. The assessment functions read typed records from card P3.15 on.
+  if (builtKind(v) !== null) return bad(path, 'NotPlainData');
   // Same depth rule as jsonValueProblem: a container with more than MAX_JSON_DEPTH ancestors.
-  if (ancestors.has(v) || ancestors.size > MAX_JSON_DEPTH) return bad(path, 'NotJson');
+  if (ancestors.has(v) || ancestors.size > MAX_JSON_DEPTH) return bad(path, 'NotPlainData');
   let isArray: boolean, keys: (string | symbol)[], proto: unknown;
   try {
     isArray = Array.isArray(v);
     proto = Object.getPrototypeOf(v);
     keys = Reflect.ownKeys(v);
   } catch {
-    return bad(path, 'NotJson');
+    return bad(path, 'NotPlainData');
   }
-  if (isArray ? proto !== Array.prototype : proto !== Object.prototype && proto !== null) return bad(path, 'NotJson');
+  if (isArray ? proto !== Array.prototype : proto !== Object.prototype && proto !== null) return bad(path, 'NotPlainData');
   ancestors.add(v);
   const out: { [k: string]: JsonValue } | JsonValue[] = isArray ? [] : {};
   let elements = 0;
   let length: unknown = 0;
   for (const k of keys) {
-    if (typeof k !== 'string') return bad(path, 'NotJson');
+    if (typeof k !== 'string') return bad(path, 'NotPlainData');
     let d: PropertyDescriptor | undefined;
     try {
       d = Object.getOwnPropertyDescriptor(v, k);
     } catch {
-      return bad(at(path, k), 'NotJson');
+      return bad(at(path, k), 'NotPlainData');
     }
     if (isArray && k === 'length') {
       length = d?.value;
       continue;
     }
-    if (!d || !('value' in d) || !d.enumerable) return bad(at(path, k), 'NotJson');
+    if (!d || !('value' in d) || !d.enumerable) return bad(at(path, k), 'NotPlainData');
     if (isArray) {
-      if (!/^(0|[1-9]\d*)$/.test(k)) return bad(at(path, k), 'NotJson');
+      if (!/^(0|[1-9]\d*)$/.test(k)) return bad(at(path, k), 'NotPlainData');
       elements += 1;
-    } else if (jsonValueProblem(k, path)) return bad(path, 'NotJson');
+    } else if (jsonValueProblem(k, path)) return bad(path, 'NotPlainData');
     // defineProperty: a member named `__proto__` stays an ordinary member.
     Object.defineProperty(out, k, { value: copyJson(d.value, at(path, k), ancestors, bad), enumerable: true, writable: true, configurable: true });
   }
   // Sparse (including trailing holes): every index below `length` must be an own element.
-  if (isArray && (elements !== length || (out as JsonValue[]).length !== length)) return bad(path, 'NotJson');
+  if (isArray && (elements !== length || (out as JsonValue[]).length !== length)) return bad(path, 'NotPlainData');
   ancestors.delete(v);
   return out;
 }

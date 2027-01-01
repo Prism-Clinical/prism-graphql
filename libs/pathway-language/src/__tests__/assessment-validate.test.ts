@@ -14,9 +14,12 @@
 import { createHash } from 'node:crypto';
 import { boundAcceptance } from '../assessment';
 import {
+  absent,
   AssessmentValidationConfigurationError,
+  buildCoverage,
   compileText,
   compileTextPreview,
+  present,
   experimentalQueryNeed,
   experimentalValidateAssessmentResponse as validate,
   QueryNeedConfigurationError,
@@ -371,7 +374,7 @@ describe('structure (step 2; PA-016)', () => {
     ['null', null, malformed('', 'NotObject')],
     ['array', [], malformed('', 'NotObject')],
     ['string', 'affirmed', malformed('', 'NotObject')],
-    ['undefined', undefined, malformed('', 'NotJson')],
+    ['undefined', undefined, malformed('', 'NotPlainData')],
     ['missing answer (example 8)', without(['answer']), malformed('/answer', 'MissingMember')],
     ['missing binding', without(['binding']), malformed('/binding', 'MissingMember')],
     ['missing originSnapshot', without(['binding', 'originSnapshot']), malformed('/binding/originSnapshot', 'MissingMember')],
@@ -390,19 +393,19 @@ describe('structure (step 2; PA-016)', () => {
     ['query not an object', withMember(['binding', 'needKey', 'query'], 'q.demo'), malformed('/binding/needKey/query', 'NotObject')],
     ['upper-case digest', withMember(['binding', 'descriptorDigest', 'sha256'], SPEC.G.descriptor.toUpperCase()), malformed('/binding/descriptorDigest/sha256', 'NotDigest')],
     ['short digest', withMember(['binding', 'needKey', 'contractDigest', 'sha256'], 'abc'), malformed('/binding/needKey/contractDigest/sha256', 'NotDigest')],
-    ['lone surrogate', { ...envelope('G'), responseId: 'resp-\ud800' }, malformed('/responseId', 'NotJson')],
-    ['function answer', { ...envelope('G'), answer: () => 'affirmed' }, malformed('/answer', 'NotJson')],
-    ['non-finite answer', { ...envelope('G'), answer: Number.NaN }, malformed('/answer', 'NotJson')],
-    ['undefined member', { ...envelope('G'), answer: undefined }, malformed('/answer', 'NotJson')],
-    ['accessor', accessor, malformed('/answer', 'NotJson')],
-    ['non-enumerable member', hidden, malformed('/answer', 'NotJson')],
-    ['symbol key', symbolKey, malformed('', 'NotJson')],
-    ['cycle', cycle, malformed('/answer/self', 'NotJson')],
+    ['lone surrogate', { ...envelope('G'), responseId: 'resp-\ud800' }, malformed('/responseId', 'NotPlainData')],
+    ['function answer', { ...envelope('G'), answer: () => 'affirmed' }, malformed('/answer', 'NotPlainData')],
+    ['non-finite answer', { ...envelope('G'), answer: Number.NaN }, malformed('/answer', 'NotPlainData')],
+    ['undefined member', { ...envelope('G'), answer: undefined }, malformed('/answer', 'NotPlainData')],
+    ['accessor', accessor, malformed('/answer', 'NotPlainData')],
+    ['non-enumerable member', hidden, malformed('/answer', 'NotPlainData')],
+    ['symbol key', symbolKey, malformed('', 'NotPlainData')],
+    ['cycle', cycle, malformed('/answer/self', 'NotPlainData')],
     // The same container jsonValueProblem rejects: the first one with more than MAX_JSON_DEPTH (32) ancestors.
-    ['too deep', { ...envelope('G'), answer: deep }, malformed('/answer' + '/0'.repeat(32), 'NotJson')],
-    ['class instance', Object.assign(new Envelope(), envelope('G')), malformed('', 'NotJson')],
-    ['throwing proxy', throwing, malformed('', 'NotJson')],
-    ['trailing hole', { ...envelope('G'), answer: sparseTrailing }, malformed('/answer', 'NotJson')],
+    ['too deep', { ...envelope('G'), answer: deep }, malformed('/answer' + '/0'.repeat(32), 'NotPlainData')],
+    ['class instance', Object.assign(new Envelope(), envelope('G')), malformed('', 'NotPlainData')],
+    ['throwing proxy', throwing, malformed('', 'NotPlainData')],
+    ['trailing hole', { ...envelope('G'), answer: sparseTrailing }, malformed('/answer', 'NotPlainData')],
   ];
   it.each(cases)('%s → malformed', (_n, submission, expected) => {
     expect(run('G', { submission })).toStrictEqual(expected);
@@ -456,7 +459,7 @@ describe('configuration errors (step 1 and query-dependent operations)', () => {
     ['current snapshot not registered', () => ({ snapshot: { ...snapshot('snap-1'), id: 'snap-9' } }), /snapshot "snap-9" is not registered/],
     ['changed content under a registered ID (example 19)', () => ({ revisions: [chartRecord('r1', 'Affirmed'), chartRecord('r2', 'Denied')] }), /content differs/],
     ['-0 in snapshot content', () => ({ revisions: [{ ...chartRecord('r1', 'Affirmed'), extra: -0 }] }), /-0/],
-    ['sparse revisions', () => ({ revisions: new Array(1) }), /revisions: NotJson/],
+    ['sparse revisions', () => ({ revisions: new Array(1) }), /revisions: NotPlainData/],
     ['same ID, different parent', () => ({ registry: [...a().registry, { ...a().entry, parent: null }] }), /two different entries/],
     ['same ID, different acceptances', () => ({ registry: [...a().registry, { ...a().entry, accepted: [] }] }), /two different entries/],
     ['acceptance introduced twice', () => {
@@ -479,7 +482,7 @@ describe('configuration errors (step 1 and query-dependent operations)', () => {
       const r = request('G');
       Object.defineProperty(r, 'requestId', { get: () => 'req-g-1', enumerable: true });
       return { requests: [r] };
-    }, /requests\/0\/requestId: NotJson/],
+    }, /requests\/0\/requestId: NotPlainData/],
   ])('%s', (_n, over, message) => configError('G', over(), message));
 
   it('B2a F2 contrast: a query-dependent input defect throws only when step 12 is reached', () => {
@@ -579,6 +582,11 @@ describe('strict capture of fingerprinted content and trusted state (B4 review F
   const withRecord = (record: object, over: Over = {}) => input('G', { revisions: [record], registry: [rootEntry([indeterminate()])], ...over });
   const hide = <T extends object>(o: T, key: PropertyKey, value: unknown) => (Object.defineProperty(o, key, { value, enumerable: true }), o);
   const malformedSubmission = { submission: { ...envelope('G'), role: 'provider' } };
+  const BUILT = buildCoverage({ id: 'c1', appliesTo: present('snap-1'), recordType: absent, subject: absent, sources: absent, status: present('Complete'), attestedBy: present('a'), unrecognized: [] });
+
+  it('a typed value in the untrusted answer is malformed where it stands (card P3.14)', () => {
+    expect(validate(input('G', { submission: { ...envelope('G'), answer: BUILT } }))).toMatchObject({ outcome: 'malformed', path: '/answer', problem: 'NotPlainData' });
+  });
 
   it('the ordinary JSON baselines are accepted', () => {
     expect(validate(withRecord(indeterminate()))).toMatchObject({ outcome: 'accepted' });
@@ -586,19 +594,26 @@ describe('strict capture of fingerprinted content and trusted state (B4 review F
   });
 
   const cases: [string, () => AssessmentValidationInput, RegExp][] = [
-    ['extra member on the revision list', () => hide(input('G'), 'revisions', hide([], 'extra', 'not JSON array content')) as AssessmentValidationInput, /revisions\/extra: NotJson/],
-    ['extra member on the retraction list', () => input('G', { retractions: hide([], 'extra', 1) }), /retractions\/extra: NotJson/],
-    ['symbol key on a record', () => withRecord(hide(indeterminate(), Symbol('hidden'), () => {})), /revisions\/0: NotJson/],
+    ['extra member on the revision list', () => hide(input('G'), 'revisions', hide([], 'extra', 'not JSON array content')) as AssessmentValidationInput, /revisions\/extra: NotPlainData/],
+    ['extra member on the retraction list', () => input('G', { retractions: hide([], 'extra', 1) }), /retractions\/extra: NotPlainData/],
+    ['symbol key on a record', () => withRecord(hide(indeterminate(), Symbol('hidden'), () => {})), /revisions\/0: NotPlainData/],
     ['symbol key on a coverage statement', () => {
       const snap = snapshot('snap-1');
       hide(snap.coverage[0]!, Symbol('hidden'), 'x');
       return input('G', { snapshot: snap });
-    }, /snapshot\/coverage\/0: NotJson/],
-    ['symbol key on the snapshot', () => input('G', { snapshot: hide(snapshot('snap-1'), Symbol('hidden'), 'x') }), /snapshot: NotJson/],
-    ['symbol key on a trusted request', () => input('G', { requests: [hide(request('G'), Symbol('hidden'), 'x'), request('H')] }), /requests\/0: NotJson/],
-    ['extra member on the request list', () => input('G', { requests: hide([request('G'), request('H')], 'extra', 'x') }), /requests\/extra: NotJson/],
-    ['symbol key on a registry entry', () => input('G', { registry: [hide(rootEntry(), Symbol('hidden'), 'x')] }), /registry\/0: NotJson/],
-    ['symbol key on the actor', () => input('G', { actor: hide(actor(), Symbol('role'), 'provider') }), /actor: NotJson/],
+    }, /snapshot\/coverage\/0: NotPlainData/],
+    // Card P3.14: a value made by the record builder is not plain data. Copied, it would be misread as a JSON record.
+    ['typed coverage statement', () => {
+      const snap = snapshot('snap-1');
+      (snap.coverage as unknown[])[0] = BUILT;
+      return input('G', { snapshot: snap });
+    }, /snapshot\/coverage\/0: NotPlainData/],
+    ['typed value in the revision list', () => withRecord(BUILT), /revisions\/0: NotPlainData/],
+    ['symbol key on the snapshot', () => input('G', { snapshot: hide(snapshot('snap-1'), Symbol('hidden'), 'x') }), /snapshot: NotPlainData/],
+    ['symbol key on a trusted request', () => input('G', { requests: [hide(request('G'), Symbol('hidden'), 'x'), request('H')] }), /requests\/0: NotPlainData/],
+    ['extra member on the request list', () => input('G', { requests: hide([request('G'), request('H')], 'extra', 'x') }), /requests\/extra: NotPlainData/],
+    ['symbol key on a registry entry', () => input('G', { registry: [hide(rootEntry(), Symbol('hidden'), 'x')] }), /registry\/0: NotPlainData/],
+    ['symbol key on the actor', () => input('G', { actor: hide(actor(), Symbol('role'), 'provider') }), /actor: NotPlainData/],
   ];
   it.each(cases)('%s → step-1 configuration error, also with a malformed submission', (_n, make, message) => {
     for (const over of [{}, malformedSubmission]) {

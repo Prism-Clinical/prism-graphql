@@ -342,19 +342,19 @@ describe('strict input, atomicity, immutability', () => {
     const getter = jest.fn(() => 'P1');
     const accessor = harness('snap-2') as Record<string, unknown>;
     Object.defineProperty(accessor, 'subject', { get: getter, enumerable: true });
-    rejects(() => run(PKG.G, SG, [a], statements('snap-2', [chart('snap-2'), accessor])), /next\/coverage\/1\/subject: NotJson/);
+    rejects(() => run(PKG.G, SG, [a], statements('snap-2', [chart('snap-2'), accessor])), /next\/coverage\/1\/subject: NotPlainData/);
     expect(getter).not.toHaveBeenCalled();
     const sym = statements('snap-2') as Record<string | symbol, unknown>;
     sym[Symbol('x')] = 1;
-    rejects(() => run(PKG.G, SG, [a], sym), /next: NotJson/);
+    rejects(() => run(PKG.G, SG, [a], sym), /next: NotPlainData/);
     const extra = [] as unknown[] & { x?: number };
     extra.x = 1;
-    rejects(() => run(PKG.G, SG, [a], statements('snap-2'), { parent: { ...json(N), revisions: extra } }), /parent\/revisions\/x: NotJson/);
+    rejects(() => run(PKG.G, SG, [a], statements('snap-2'), { parent: { ...json(N), revisions: extra } }), /parent\/revisions\/x: NotPlainData/);
     const cyclic = json(SG.registry) as Record<string, unknown>[];
     cyclic[0]!.self = cyclic;
-    rejects(() => run(PKG.G, SG, [a], statements('snap-2'), { registry: cyclic }), /registry\/0\/self: NotJson/);
+    rejects(() => run(PKG.G, SG, [a], statements('snap-2'), { registry: cyclic }), /registry\/0\/self: NotPlainData/);
     const fn = jest.fn();
-    rejects(() => run(PKG.G, SG, [a], { ...statements('snap-2'), rejectedItems: [{ id: 'x', appliesTo: { snapshot: 'snap-2' }, reason: fn }] }), /NotJson/);
+    rejects(() => run(PKG.G, SG, [a], { ...statements('snap-2'), rejectedItems: [{ id: 'x', appliesTo: { snapshot: 'snap-2' }, reason: fn }] }), /NotPlainData/);
     expect(fn).not.toHaveBeenCalled();
   });
   it('-0 is rejected before fingerprinting, in new statements and in parent content', () => {
