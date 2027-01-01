@@ -1,0 +1,38 @@
+{
+  "name": "ppl-service",
+  "private": true,
+  "description": "EXPERIMENTAL, NONCLINICAL. Checks and keeps submitted PPL care plans for the admin dashboard. Made-up patients only.",
+  "version": "0.1.0",
+  "main": "dist/index.js",
+  "engines": { "node": ">=20.0" },
+  "scripts": {
+    "build": "tsc && git rev-parse HEAD:libs/pathway-language > dist/library-build.txt",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit -p tsconfig.test.json",
+    "test": "npm run build && jest"
+  },
+  "dependencies": {
+    "@apollo/server": "^5.0.0",
+    "@as-integrations/express4": "^1.0.0",
+    "@prism/pathway-language": "file:../../libs/pathway-language",
+    "express": "^4.18.2",
+    "graphql": "^16.11.0",
+    "pg": "^8.16.3"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.17",
+    "@types/jest": "^29.0.3",
+    "@types/node": "^22.0.0",
+    "@types/pg": "^8.15.5",
+    "jest": "^29.0.3",
+    "ts-jest": "^29.0.2",
+    "typescript": "^5.0.0"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "roots": ["src"],
+    "testRegex": "/__tests__/.*\\.test\\.ts$",
+    "testTimeout": 30000,
+    "transform": { "^.+\\.ts$": ["ts-jest", { "tsconfig": "tsconfig.test.json" }] }
+  }
+}

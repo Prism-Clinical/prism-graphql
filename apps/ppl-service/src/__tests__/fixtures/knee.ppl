@@ -1,0 +1,128 @@
+ppl 2
+library "Knee pain after a fall" version '0.3'
+nonclinical
+
+definitions {
+  codesystem "Demo codes": 'demo-cs'
+  valueset "Cannot put weight on it codes": 'demo-vs/cannot-put-weight-on-it' version '1'
+  expansion "Cannot put weight on it codes" covers "Demo codes" codes { 'cannot-put-weight-on-it' from "Demo codes" }
+  valueset "Has an open wound codes": 'demo-vs/has-an-open-wound' version '1'
+  expansion "Has an open wound codes" covers "Demo codes" codes { 'has-an-open-wound' from "Demo codes" }
+  valueset "Swelling came within hours codes": 'demo-vs/swelling-came-within-hours' version '1'
+  expansion "Swelling came within hours codes" covers "Demo codes" codes { 'swelling-came-within-hours' from "Demo codes" }
+  valueset "Uses a walking aid already codes": 'demo-vs/uses-a-walking-aid-already' version '1'
+  expansion "Uses a walking aid already codes" covers "Demo codes" codes { 'uses-a-walking-aid-already' from "Demo codes" }
+  citation "Source 4"
+    file 'knee.txt'
+    sha256 'cf0500d475deb9bca0513d7670f25f71358bb9b40af52ed9c7753c6776dfc420'
+    lines 4 to 4
+    quote line 4 'If the patient cannot put weight on the knee, or the wound is open, arrange a same-day review.'
+  citation "Source 5"
+    file 'knee.txt'
+    sha256 'cf0500d475deb9bca0513d7670f25f71358bb9b40af52ed9c7753c6776dfc420'
+    lines 5 to 5
+    quote line 5 'A knee that swelled within hours also needs a same-day review.'
+  citation "Source 6"
+    file 'knee.txt'
+    sha256 'cf0500d475deb9bca0513d7670f25f71358bb9b40af52ed9c7753c6776dfc420'
+    lines 6 to 6
+    quote line 6 'Otherwise, give the rest and movement advice sheet.'
+  citation "Source 7"
+    file 'knee.txt'
+    sha256 'cf0500d475deb9bca0513d7670f25f71358bb9b40af52ed9c7753c6776dfc420'
+    lines 7 to 7
+    quote line 7 'Do not give the advice sheet to patients sent for a same-day review.'
+  citation "Source 8"
+    file 'knee.txt'
+    sha256 'cf0500d475deb9bca0513d7670f25f71358bb9b40af52ed9c7753c6776dfc420'
+    lines 8 to 8
+    quote line 8 'Consider the walking aid sheet for patients who already used an aid.'
+}
+
+applicability "Everyone in the demo": true
+
+evidence "Cannot put weight on it (records)"
+  policy 'explicit-assertion' version '0'
+  records 'demo-model/DemoAssessment' version '0.1'
+  sources 'clinic-chart', 'intake-form'
+  concept in "Cannot put weight on it codes"
+  corrections 'demo-policy/same-source-amend' version '1'
+  admit episode same, encounter same, kind 'ClinicianDocumented', 'PatientReport'
+  established when assertion = 'Affirmed'
+  refuted when assertion = 'Denied'
+  ask clinician 'Can the patient put no weight on the knee at all?' answers 'Affirmed', 'Denied'
+
+evidence "Has an open wound (records)"
+  policy 'explicit-assertion' version '0'
+  records 'demo-model/DemoAssessment' version '0.1'
+  sources 'clinic-chart', 'intake-form'
+  concept in "Has an open wound codes"
+  corrections 'demo-policy/same-source-amend' version '1'
+  admit episode same, encounter same, kind 'ClinicianDocumented', 'PatientReport'
+  established when assertion = 'Affirmed'
+  refuted when assertion = 'Denied'
+  ask clinician 'Is there an open wound at the knee?' answers 'Affirmed', 'Denied'
+
+evidence "Swelling came within hours (records)"
+  policy 'explicit-assertion' version '0'
+  records 'demo-model/DemoAssessment' version '0.1'
+  sources 'clinic-chart', 'intake-form'
+  concept in "Swelling came within hours codes"
+  corrections 'demo-policy/same-source-amend' version '1'
+  admit episode same, encounter same, kind 'ClinicianDocumented', 'PatientReport'
+  established when assertion = 'Affirmed'
+  refuted when assertion = 'Denied'
+  ask clinician 'Did the knee swell within a few hours of the fall?' answers 'Affirmed', 'Denied'
+
+evidence "Uses a walking aid already (records)"
+  policy 'explicit-assertion' version '0'
+  records 'demo-model/DemoAssessment' version '0.1'
+  sources 'clinic-chart', 'intake-form'
+  concept in "Uses a walking aid already codes"
+  corrections 'demo-policy/same-source-amend' version '1'
+  admit episode same, encounter same, kind 'ClinicianDocumented', 'PatientReport'
+  established when assertion = 'Affirmed'
+  refuted when assertion = 'Denied'
+  ask clinician 'Did the patient already use a walking aid before the fall?' answers 'Affirmed', 'Denied'
+
+define "Cannot put weight on it": "Cannot put weight on it (records)".value
+define "Has an open wound": "Has an open wound (records)".value
+define "Swelling came within hours": "Swelling came within hours (records)".value
+define "Uses a walking aid already": "Uses a walking aid already (records)".value
+
+// Agreed with the author on 2 December: swelling counts on its own.
+define "Needs a same-day review":
+  "Cannot put weight on it" or "Has an open wound" or "Swelling came within hours"
+
+recommendation "Same-day review"
+  action education 'Arrange a same-day review of the knee'
+  direction for
+  strength none
+  indicated when "Needs a same-day review"
+  requires none
+  excluded when none
+  safety 'nonclinical-no-safety-checks' version '0'
+  review clinician
+  cites "Source 4", "Source 5"
+
+recommendation "Rest and movement advice"
+  action education 'Give the rest and movement advice sheet'
+  direction for
+  strength none
+  indicated when "Everyone in the demo"
+  requires none
+  excluded when "Needs a same-day review"
+  safety 'nonclinical-no-safety-checks' version '0'
+  review clinician
+  cites "Source 6", "Source 7"
+
+recommendation "Walking aid sheet"
+  action education 'Give the walking aid sheet'
+  direction for
+  strength none
+  indicated when "Uses a walking aid already"
+  requires none
+  excluded when none
+  safety 'nonclinical-no-safety-checks' version '0'
+  review clinician
+  cites "Source 8"
