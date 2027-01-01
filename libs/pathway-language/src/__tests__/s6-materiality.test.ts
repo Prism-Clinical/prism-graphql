@@ -13,13 +13,13 @@ import {
   experimentalCheckAdmissibility,
   compileTextPreview,
   experimentalMateriality,
-  experimentalResolveRevisionHistory,
   experimentalSelect,
   type EvaluationSnapshot,
   type JsonValue,
   type MaterialityResult,
 } from '../index';
 import { AMEND, COMPLETE, NONINF, OTHER_CS, OUT, PIN, PKG, REFUTING, SUPPORTING, T, UNCLASSIFIED, fail, history, rev, sel, snap, sup, type J, pkg, query, source } from './support/s6-records';
+import { resolveTyped } from './support/typed-records';
 
 const mat = (revisions: J[], retractions: J[] = [], snapshot: EvaluationSnapshot = snap()): MaterialityResult => experimentalMateriality({ package: PKG, query: 'q', s4: sel(revisions, retractions, snapshot) });
 const keyOf = (k: { source: string; localId: string }) => `${k.source}/${k.localId}`;
@@ -244,7 +244,7 @@ describe('S6 step B: determinism, ownership and immutability', () => {
     bad({ package: PKG, query: 'pv', s4 }, /not an EvidenceQuery/);
     const two = pkg(source({ statements: [query(), query('q2', 'pv2')] }));
     bad({ package: two, query: 'q2', s4: sel([SUPPORTING], [], snap(), two) }, /selected for query "q", not "q2"/);
-    const s1 = experimentalResolveRevisionHistory({ envelope: { recordType: T, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: [], retractions: [] });
+    const s1 = resolveTyped({ envelope: { recordType: T, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: [], retractions: [] });
     const s3 = experimentalCheckAdmissibility({ s1, valueSet: PIN, expansion: { id: PIN, expansion: [], coveredSystems: [] }, admissible: { encounter: 'same', episode: 'same', assertionKinds: ['ClinicianDocumented'] }, contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' } });
     bad({ package: PKG, query: 'q', s4: experimentalSelect({ s3 }) }, /not bound to a query/);
     const p = compileTextPreview(source({ undecided: [`undecided "H": Evidence explains 'x'`], statements: ['evidence "q": undecided "H"', 'define "pv": "q".value'] }), 'x.ppl');

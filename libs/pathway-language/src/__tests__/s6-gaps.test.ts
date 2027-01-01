@@ -13,7 +13,6 @@ import {
   SAME_ENCOUNTER_RULE,
   SAME_EPISODE_RULE,
   compileTextPreview,
-  experimentalEvaluatePreviewQuery,
   experimentalGapRelevance,
   experimentalResolveRevisionHistory,
   experimentalCheckAdmissibility,
@@ -37,6 +36,7 @@ import { oldStatement, valueKey } from '../s1/payload';
 import { changes } from './support/changes';
 import { sha } from './support/digest';
 import { pkg, query, source } from './support/s6-records';
+import { resolveTyped, selectForQueryTyped, evaluatePreviewQueryTyped } from './support/typed-records';
 
 type J = { [k: string]: any };
 const T = 'demo-model/DemoAssessment@0.1';
@@ -80,8 +80,18 @@ const fail = (id: string, over: J = {}): J => {
 const rej = (id: string, over: J = {}): J => ({ id, appliesTo: { snapshot: 'snap-1' }, reason: 'UnparseableItem', ...over });
 const snap = (coverage: J[] = [COMPLETE], failures: J[] = [], rejectedItems: J[] = [], id = 'snap-1'): EvaluationSnapshot => ({ id, coverage, failures, rejectedItems });
 const CTX = { subject: 'P1', contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' } } as const;
+/**
+ * Card P5.8b: the records and statements of this file reach the stages as typed records. Two groups of tests below
+ * are about how the JSON reader itself refuses what is not data (depth, cycles, values JSON does not have). No typed
+ * record can hold such a value, so the S1 nesting group and `badSel` set this and go with the JSON reader (P5.8b, second half).
+ */
+let jsonReader = false;
+const onJsonReader = () => {
+  beforeAll(() => void (jsonReader = true));
+  afterAll(() => void (jsonReader = false));
+};
 const sel = (snapshot: EvaluationSnapshot | undefined, revisions: J[] = [rev('r1')], retractions: J[] = [], pkg = PKG, query = 'q'): SelectionResult =>
-  experimentalSelectForQuery({ package: pkg, query, revisions: revisions as JsonValue[], retractions: retractions as JsonValue[], ...CTX, ...(snapshot ? { snapshot } : {}) });
+  (jsonReader ? experimentalSelectForQuery : selectForQueryTyped)({ package: pkg, query, revisions: revisions as JsonValue[], retractions: retractions as JsonValue[], ...CTX, ...(snapshot ? { snapshot } : {}) });
 // Card P3.13: every run is also made with typed statements, and must give the same result. A statement is
 // converted where the builder takes it and its old form is the JSON it came from; the others stay JSON.
 const TYPED_FIELDS = {
@@ -361,9 +371,9 @@ describe('S6 gap relevance: ownership of the evaluation', () => {
 
   it('another query of the same package, or a standalone selection, is rejected', () => {
     const two = compiled(source({ library: 'test.s6', statements: [query(), query('q2', 'pv2')] }));
-    const s4 = experimentalSelectForQuery({ package: two, query: 'q', revisions: [], retractions: [], ...CTX, snapshot: snap() });
+    const s4 = selectForQueryTyped({ package: two, query: 'q', revisions: [], retractions: [], ...CTX, snapshot: snap() });
     bad({ package: two, query: 'q2', s4 }, /selected for query "q", not "q2"/);
-    const s1 = experimentalResolveRevisionHistory({ envelope: { recordType: T, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: [], retractions: [] });
+    const s1 = resolveTyped({ envelope: { recordType: T, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: [], retractions: [] });
     const s3 = experimentalCheckAdmissibility({ s1, valueSet: PIN, expansion: { id: PIN, expansion: [], coveredSystems: [] }, admissible: { encounter: 'same', episode: 'same', assertionKinds: ['ClinicianDocumented'] }, contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' } });
     bad({ package: PKG, query: 'q', s4: experimentalSelect({ s3 }) }, /not bound to a query/);
   });
@@ -372,7 +382,7 @@ describe('S6 gap relevance: ownership of the evaluation', () => {
     const p = compileTextPreview(source({ library: 'test.s6', undecided: [`undecided "H": Evidence explains 'x'`], statements: ['evidence "q": undecided "H"', 'define "pv": "q".value'] }), 'x.ppl');
     if (p.outcome !== 'PreviewPackage') throw new Error('preview');
     bad({ package: p.package, query: 'q', s4: sel(snap()) }, /preview packages are not evaluated here/);
-    expect(() => experimentalEvaluatePreviewQuery({ package: p.package, query: 'q', revisions: [], retractions: [], ...CTX, snapshot: snap() } as never)).toThrow(PreviewEvaluationConfigurationError);
+    expect(() => evaluatePreviewQueryTyped({ package: p.package, query: 'q', revisions: [], retractions: [], ...CTX, snapshot: snap() } as never)).toThrow(PreviewEvaluationConfigurationError);
   });
 
   it('the snapshot is validated structurally at selection; an omitted list is never read as empty', () => {
@@ -403,7 +413,7 @@ describe('S6 gap relevance: ownership of the evaluation', () => {
   });
 
   it('the subject comes from the same evaluation: another subject makes P1 failures irrelevant and P2 ones relevant', () => {
-    const s4 = experimentalSelectForQuery({ package: PKG, query: 'q', revisions: [], retractions: [], ...CTX, subject: 'P2', snapshot: snap([cov('c', 'Complete', { subject: 'P2' })], [fail('f1'), fail('f2', { subject: 'P2' })]) });
+    const s4 = selectForQueryTyped({ package: PKG, query: 'q', revisions: [], retractions: [], ...CTX, subject: 'P2', snapshot: snap([cov('c', 'Complete', { subject: 'P2' })], [fail('f1'), fail('f2', { subject: 'P2' })]) });
     const r = experimentalGapRelevance({ package: PKG, query: 'q', s4 });
     expect([r.envelope.subject, labels(r.relevant), labels(r.irrelevant)]).toEqual(['P2', ['f2'], ['f1']]);
   });
@@ -437,9 +447,15 @@ describe('S6 gap relevance: no clinical conclusion; immutability', () => {
 });
 
 describe('S6 gap relevance: review of 8e6c46f — JSON validity, identity, unrecognized members', () => {
+  // What the JSON reader refuses, given to the JSON reader (see `jsonReader`).
   const badSel = (snapshot: unknown, pattern: RegExp) => {
-    expect(() => sel(snapshot as never)).toThrow(QuerySelectionConfigurationError);
-    expect(() => sel(snapshot as never)).toThrow(pattern);
+    jsonReader = true;
+    try {
+      expect(() => sel(snapshot as never)).toThrow(QuerySelectionConfigurationError);
+      expect(() => sel(snapshot as never)).toThrow(pattern);
+    } finally {
+      jsonReader = false;
+    }
   };
 
   it('a sparse source array is a configuration error at selection, never valid disjoint sources', () => {
@@ -577,6 +593,7 @@ describe('S1 occurrence nesting: depth and cycles in revisions and retractions (
     for (let i = 1; i < levels; i++) v = (array ? [v] : { d: v }) as J;
     return v;
   };
+  onJsonReader();
   const s1 = (revisions: J[], retractions: J[] = []) =>
     experimentalResolveRevisionHistory({ envelope: { recordType: T, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: revisions as JsonValue[], retractions: retractions as JsonValue[] });
   const retraction = (over: J = {}): J => ({ id: 'x1', key: { source: 's1', localId: 'r1' }, target: { source: 's1', localId: 'r1', revision: '1' }, author: AMEND, provenance: { acquisition: 'a0', sourceRecordRef: 's1:x1' }, ...over });

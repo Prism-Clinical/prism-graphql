@@ -15,10 +15,7 @@ import {
   compileText,
   compileTextPreview,
   experimentalEvaluateCriteria,
-  experimentalEvaluatePreviewQuery,
   experimentalPossibleClasses,
-  experimentalResolveRevisionHistory,
-  experimentalSelectForQuery,
   type CompiledPackage,
   type JsonValue,
   type PreviewKey,
@@ -30,6 +27,7 @@ import { rawInput } from '../record/bridge';
 import { previewFixture } from './conformance';
 import { location } from './support/programs';
 import { evidence, source as text } from './support/s6-records';
+import { resolveTyped, selectForQueryTyped, evaluatePreviewQueryTyped } from './support/typed-records';
 
 type J = { [k: string]: any };
 const ENV = { recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: ['s1', 's2'] } as const;
@@ -79,7 +77,7 @@ function rev(source: string, localId: string, revision: string, over: Over = {})
 const sup = (source: string, localId: string, revision: string) => ({ source, localId, revision });
 const CTX = { subject: 'P1', contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' } } as const;
 const run = (pkg: PreviewPackage, revisions: JsonValue[], retractions: JsonValue[] = [], q = 'q') =>
-  experimentalEvaluatePreviewQuery({ package: pkg, query: q, revisions, retractions, ...CTX });
+  evaluatePreviewQueryTyped({ package: pkg, query: q, revisions, retractions, ...CTX });
 
 type Incomplete = Extract<PreviewQueryResult, { contract: 'IncompleteCriteria' }>;
 function incomplete(r: PreviewQueryResult): Incomplete {
@@ -125,7 +123,7 @@ function fixture(id: string) {
   const inline = fx.query;
   const pkg = preview(FIXTURE[id]!);
   const { snapshot: _unread, ...raw } = rawInput(fx.input);
-  const result = experimentalEvaluatePreviewQuery({ package: pkg, query: inline.query.id, ...raw });
+  const result = evaluatePreviewQueryTyped({ package: pkg, query: inline.query.id, ...raw });
   return { fx, pkg, result, stagesRun: fx.expected.traceAssertions.flatMap((t) => (t.fact === 'stagesRun' ? [t.value] : []))[0] };
 }
 
@@ -304,7 +302,7 @@ describe('preview evaluation: eligibility (§3.5) and S4 facts unchanged', () =>
   it('digest-qualified variants are each evaluated on their own payload', () => {
     const recs = [rev('s1', 'r1', '1', { assertion: 'Affirmed' }), rev('s1', 'r1', '1', { assertion: 'Denied', provenance: { acquisition: 'a1' } })];
     const expected = new Map(
-      experimentalResolveRevisionHistory({ envelope: ENV, authorityRule: DEMO_AUTHORITY_RULE, revisions: recs, retractions: [] })
+      resolveTyped({ envelope: ENV, authorityRule: DEMO_AUTHORITY_RULE, revisions: recs, retractions: [] })
         .keys[0]!.revisions[0]!.variants.map((v) => [v.digest, JSON.parse(v.canonicalPayload).assertion === 'Denied' ? 'True' : 'False']),
     );
     const ps = keyOf(run(EST_HOLE, recs), 's1/r1').possibilities;
@@ -335,7 +333,7 @@ describe('preview evaluation: eligibility (§3.5) and S4 facts unchanged', () =>
     const twin = compileText(program(AFF, DEN), 'x.ppl');
     if (twin.outcome !== 'Compiled') throw new Error('twin');
     const revisions = [rev('s1', 'r1', '1', { encounter: undefined }), rev('s1', 'r2', '1', { encounter: 'N0' }), rev('s1', 'r3', '1')];
-    const s4 = experimentalSelectForQuery({ package: twin.package, query: 'q', revisions, retractions: [], ...CTX });
+    const s4 = selectForQueryTyped({ package: twin.package, query: 'q', revisions, retractions: [], ...CTX });
     const r = incomplete(run(EST_HOLE, revisions));
     expect(r.selection).toEqual({ valueSet: s4.valueSet, selected: s4.selected, unresolved: s4.unresolved, inadmissible: s4.inadmissible });
     expect(r.keys.map(({ possibilities, ...k }) => ({ ...k, possibilities: possibilities.map((p) => p.possibility) }))).toEqual(s4.keys);
@@ -361,10 +359,10 @@ describe('preview evaluation: no clinical conclusion', () => {
 
   it('normal selection, criteria, classification and possible classes still reject preview packages', () => {
     const pre = EST_HOLE as never as CompiledPackage;
-    expect(() => experimentalSelectForQuery({ package: pre, query: 'q', revisions: [], retractions: [], ...CTX })).toThrow(QuerySelectionConfigurationError);
+    expect(() => selectForQueryTyped({ package: pre, query: 'q', revisions: [], retractions: [], ...CTX })).toThrow(QuerySelectionConfigurationError);
     const twin = compileText(program(AFF, DEN), 'x.ppl');
     if (twin.outcome !== 'Compiled') throw new Error('twin');
-    const s4 = experimentalSelectForQuery({ package: twin.package, query: 'q', revisions: [rev('s1', 'r1', '1')], retractions: [], ...CTX });
+    const s4 = selectForQueryTyped({ package: twin.package, query: 'q', revisions: [rev('s1', 'r1', '1')], retractions: [], ...CTX });
     const key = s4.keys[0]!;
     for (const call of [
       () => experimentalEvaluateCriteria({ package: pre, query: 'q', s4, possibility: key.possibilities[0]! }),
@@ -376,8 +374,8 @@ describe('preview evaluation: no clinical conclusion', () => {
 
 describe('preview evaluation: input boundary and ownership', () => {
   const bad = (input: unknown, pattern: RegExp) => {
-    expect(() => experimentalEvaluatePreviewQuery(input as never)).toThrow(PreviewEvaluationConfigurationError);
-    expect(() => experimentalEvaluatePreviewQuery(input as never)).toThrow(pattern);
+    expect(() => evaluatePreviewQueryTyped(input as never)).toThrow(PreviewEvaluationConfigurationError);
+    expect(() => evaluatePreviewQueryTyped(input as never)).toThrow(pattern);
   };
   const base = { package: EST_HOLE, query: 'q', revisions: [], retractions: [], ...CTX };
 
@@ -420,7 +418,7 @@ describe('preview evaluation: input boundary and ownership', () => {
   it('its output is data, not a stage result: copied keys or possibilities are rejected by S5', () => {
     const twin = compileText(program(AFF, DEN), 'x.ppl');
     if (twin.outcome !== 'Compiled') throw new Error('twin');
-    const s4 = experimentalSelectForQuery({ package: twin.package, query: 'q', revisions: [rev('s1', 'r1', '1')], retractions: [], ...CTX });
+    const s4 = selectForQueryTyped({ package: twin.package, query: 'q', revisions: [rev('s1', 'r1', '1')], retractions: [], ...CTX });
     const r = incomplete(run(EST_HOLE, [rev('s1', 'r1', '1')]));
     const copied = r.keys[0]!.possibilities[0]!.possibility;
     expect(copied).toEqual(s4.keys[0]!.possibilities[0]);

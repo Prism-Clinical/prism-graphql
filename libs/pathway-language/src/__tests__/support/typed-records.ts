@@ -18,6 +18,9 @@ import {
   experimentalExecuteFromRecords,
   experimentalExecutePreviewFromRecords,
   experimentalQueryNeedFromRecords,
+  experimentalEvaluatePreviewQuery,
+  experimentalResolveRevisionHistory,
+  experimentalSelectForQuery,
   malformed,
   present,
   unrecognized,
@@ -27,6 +30,7 @@ import {
   type RecordInput,
   type UnreadValue,
 } from '../../index';
+import { builtKind, RecordBuildError } from '../../record/build';
 
 type J = { [k: string]: any };
 const isObject = (v: unknown): v is J => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -168,3 +172,41 @@ export const withTypedParent = <T extends J>(input: T): T => {
     return input;
   }
 };
+
+/**
+ * Card P5.8b: stage S1 on the test's JSON records, said as typed records. Already typed values pass through.
+ * A record that has no readable key cannot be said as a typed record: it stays JSON (see `built`).
+ */
+const built = (v: unknown, make: (r: J) => unknown): unknown => {
+  if (builtKind(v) !== null) return v;
+  try {
+    return make(v as J);
+  } catch (e) {
+    // What no typed record can say stays as it is: a value with no readable identity, or one that is not data at all
+    // (a cycle, a depth past the limit). The builder refuses those. The tests that need them are listed in card P5.8b.
+    if (e instanceof RecordBuildError || e instanceof TypeError || e instanceof RangeError) return v;
+    throw e;
+  }
+};
+export const typedHistory = <T extends { readonly revisions: readonly unknown[]; readonly retractions: readonly unknown[] }>(input: T): T =>
+  ({ ...input, revisions: input.revisions.map((r) => built(r, typedRecord)), retractions: input.retractions.map((r) => built(r, typedRetraction)) }) as T;
+export const resolveTyped = (input: Parameters<typeof experimentalResolveRevisionHistory>[0]) => experimentalResolveRevisionHistory(typedHistory(input));
+
+/** Card P5.8b: the runtime part of a query input (records, retractions, snapshot statements) said as typed records. */
+export const typedQuery = <T extends object>(input: T): T => {
+  if (!isObject(input)) return input;
+  const i = input as J;
+  const list = (v: unknown, make: (r: J) => unknown): unknown => (Array.isArray(v) ? v.map((x) => built(x, make)) : v);
+  const out: J = { ...i };
+  if ('revisions' in i) out.revisions = list(i.revisions, typedRecord);
+  if ('retractions' in i) out.retractions = list(i.retractions, typedRetraction);
+  if (isObject(i.snapshot)) {
+    out.snapshot = { ...i.snapshot };
+    if ('coverage' in i.snapshot) out.snapshot.coverage = list(i.snapshot.coverage, typedCoverage);
+    if ('failures' in i.snapshot) out.snapshot.failures = list(i.snapshot.failures, typedFailure);
+    if ('rejectedItems' in i.snapshot) out.snapshot.rejectedItems = list(i.snapshot.rejectedItems, typedRejectedItem);
+  }
+  return out as T;
+};
+export const selectForQueryTyped = (input: Parameters<typeof experimentalSelectForQuery>[0]) => experimentalSelectForQuery(typedQuery(input));
+export const evaluatePreviewQueryTyped = (input: Parameters<typeof experimentalEvaluatePreviewQuery>[0]) => experimentalEvaluatePreviewQuery(typedQuery(input));

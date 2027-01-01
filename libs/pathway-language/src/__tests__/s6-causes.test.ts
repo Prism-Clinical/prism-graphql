@@ -13,7 +13,6 @@ import {
   experimentalCheckAdmissibility,
   compileTextPreview,
   experimentalMateriality,
-  experimentalResolveRevisionHistory,
   experimentalSelect,
   experimentalSelectForQuery,
   type CauseAttributionResult,
@@ -21,6 +20,7 @@ import {
   type JsonValue,
 } from '../index';
 import { AMEND, COMPLETE, NONINF, OTHER_CS, PIN, PKG, REFUTING, SUPPORTING, T, UNCLASSIFIED, INADMISSIBLE, fail, history, rev, sel, show, snap, sup, type J, pkg, query, source } from './support/s6-records';
+import { resolveTyped, selectForQueryTyped } from './support/typed-records';
 
 const run = (revisions: J[], retractions: J[] = [], snapshot: EvaluationSnapshot = snap()): CauseAttributionResult =>
   experimentalCauseAttribution({ package: PKG, query: 'q', s4: sel(revisions, retractions, snapshot) });
@@ -117,7 +117,7 @@ describe('S6 step C: the three sources of the cause union (§4.2 step C)', () =>
     // Two payloads under one revision (PayloadConflict): each S5 finding stays on its own variant.
     const absent = rev('r11', { assertion: undefined });
     const malformed = rev('r11', { assertion: 'Perhaps', provenance: { acquisition: 'a1', sourceRecordRef: 's1:r11' } });
-    const s1 = experimentalResolveRevisionHistory({ envelope: { recordType: T, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: [absent, malformed] as JsonValue[], retractions: [] });
+    const s1 = resolveTyped({ envelope: { recordType: T, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: [absent, malformed] as JsonValue[], retractions: [] });
     const variants = s1.keys[0]!.revisions[0]!.variants;
     const digestOf = (has: boolean) => variants.find((v) => v.canonicalPayload.includes('"assertion"') === has)!.digest;
     const v = run([absent, malformed]);
@@ -267,7 +267,7 @@ describe('S6 step C: determinism, identity, ownership and immutability', () => {
   });
 
   it('context findings: one entry per binding, cause and reason, listing the affected revisions of material keys only (sorted, deduplicated)', () => {
-    const s4 = experimentalSelectForQuery({
+    const s4 = selectForQueryTyped({
       package: PKG,
       query: 'q',
       subject: 'P1',
@@ -320,7 +320,7 @@ describe('S6 step C: determinism, identity, ownership and immutability', () => {
     bad({ package: PKG, query: 'pv', s4 }, /not an EvidenceQuery/);
     const two = pkg(source({ statements: [query(), query('q2', 'pv2')] }));
     bad({ package: two, query: 'q2', s4: sel([SUPPORTING], [], snap(), two) }, /selected for query "q", not "q2"/);
-    const s1 = experimentalResolveRevisionHistory({ envelope: { recordType: T, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: [], retractions: [] });
+    const s1 = resolveTyped({ envelope: { recordType: T, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: [], retractions: [] });
     const s3 = experimentalCheckAdmissibility({ s1, valueSet: PIN, expansion: { id: PIN, expansion: [], coveredSystems: [] }, admissible: { encounter: 'same', episode: 'same', assertionKinds: ['ClinicianDocumented'] }, contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' } });
     bad({ package: PKG, query: 'q', s4: experimentalSelect({ s3 }) }, /not bound to a query/);
     const p = compileTextPreview(source({ undecided: [`undecided "H": Evidence explains 'x'`], statements: ['evidence "q": undecided "H"', 'define "pv": "q".value'] }), 'x.ppl');
