@@ -77,4 +77,3 @@ export function inspectable(p: CompiledProgram): { [output: string]: JsonValue }
   }
   return out;
 }
-
