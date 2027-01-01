@@ -9,7 +9,6 @@
  * and changes to its text. The command line tests at the end still write a JSON program, because `try:ppl` reads
  * JSON until card P3.17. No test was dropped.
  */
-import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -31,15 +30,13 @@ import { descriptorDigest } from '../assessment';
 import { assessmentRequestRecord } from '../try/try-assess';
 import { run as runCli, scenarioInput } from '../try/try-ppl';
 import { oldForm } from '../s1/payload';
+import { sha } from './support/digest';
 
 type J = { [k: string]: any };
 const ROOT = join(__dirname, '..', '..');
 const R6 = join(ROOT, '..', '..', 'docs', 'superpowers', 'records', 'pathway-language', 'provider-assessment-loop', 'artifacts', 'R6');
 const read = (p: string): J => JSON.parse(readFileSync(p, 'utf8'));
 const copy = <T>(v: T): T => JSON.parse(JSON.stringify(v));
-const sorted = (v: unknown): string =>
-  v === null || typeof v !== 'object' ? JSON.stringify(v) : Array.isArray(v) ? `[${v.map(sorted).join(',')}]` : `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${sorted((v as J)[k])}`).join(',')}}`;
-const sha = (v: unknown) => createHash('sha256').update(sorted(v), 'utf8').digest('hex');
 const errorOf = (f: () => unknown): Error | null => {
   try {
     f();
@@ -77,14 +74,15 @@ const MIX = compiled((() => {
 
 // ---------- hand-derived expectations (artifacts/R8b.md §3)
 // P4.3: the artifact has the rule digests of scheme /0. These are the same projections in scheme /1, hashed with cborg.
-// The payload digests are the artifact's payloads with only the rule digest exchanged, hashed outside this library.
+// The payload digests are the artifact's payloads in scheme /1 (P4.5), as the
+// question digest and the record IDs are, all hashed with cborg.
 const C_SHA = '8a560466aaa68cbbc017febc646d83832cc636a3b5ff26716e1cf8a22547c598';
 const EO_SHA = '3aef5ce34b7105b8671a1cee37420b75edbc8e86718507fa89d6081cf7a59bc8';
-const DESCRIPTOR = { scheme: 'ppl-assessment-descriptor-digest/0', sha256: 'c914cab6e7b9ffba0693852501ec9a0d464179d910d1cd7f7a9a4adac2087812' };
-const LOCAL_1 = '32be7e568366ddcc76800f11e454dcd1b901da7911be5c16ff6df419d3d809fa';
-const LOCAL_2 = '2e69ccfeaa5fedc2f80ed3b31c223a78e287429c754a18e949f45428155d5aec';
-const PAYLOAD_EO_1 = 'aedd15fef3d42094b9ee0e27ecaab711c7b543717eb6d1c4642325cd3bc0389c';
-const PAYLOAD_EO_2 = '664bbd40381387c0f2a34b39e79eca233df7af18de5d9c057820d8c083d92316';
+const DESCRIPTOR = { scheme: 'ppl-assessment-descriptor-digest/1', sha256: '08860b5c9c4f5c039050e88baa365ff02bf2df21cd11c2aa01be72ee2a406235' };
+const LOCAL_1 = '4631be65516aa77e4497641ad54db01ebffacc896325c7c649e1b7e4b681ac32';
+const LOCAL_2 = 'a13b30e975f1807ed575c40f6d896a289e3664f939d1eae23fc9c6cf2592fdce';
+const PAYLOAD_EO_1 = '0059bc067669bc05618f67afca24f09a3d90872acf497dcc151b9d73dce3847a';
+const PAYLOAD_EO_2 = 'ab70e8569f9b4e7400919142908298d3a0b0926b9deca2d24409624ad36be764';
 const KEY4 = { query: { package: PKG_ID, id: Q }, contractDigest: { scheme: 'ppl-query-contract-digest/1', sha256: EO_SHA }, subject: 'P1', episode: 'E1' };
 const N1 = { known: 'N1' };
 const N2 = { known: 'N2' };
@@ -111,7 +109,7 @@ const CHART = read(join(ROOT, 'try', 'assess', 'chart-snap-2.json'));
 const ACTOR = read(join(ROOT, 'try', 'assess', 'actor.json'));
 type Content = { revisions: J[]; retractions: J[]; snapshot: J };
 const ROOT_CONTENT: Content = { revisions: START.revisions, retractions: START.retractions, snapshot: START.snapshot };
-const digestOf = (c: Content) => ({ scheme: 'ppl-snapshot-content/0', sha256: sha({ scheme: 'ppl-snapshot-content/0', revisions: c.revisions, retractions: c.retractions, coverage: c.snapshot.coverage, failures: c.snapshot.failures, rejectedItems: c.snapshot.rejectedItems }) });
+const digestOf = (c: Content) => ({ scheme: 'ppl-snapshot-content/1', sha256: sha({ scheme: 'ppl-snapshot-content/1', revisions: c.revisions, retractions: c.retractions, coverage: c.snapshot.coverage, failures: c.snapshot.failures, rejectedItems: c.snapshot.rejectedItems }) });
 const ROOT_REGISTRY = [{ snapshotId: 'snap-1', contentDigest: digestOf(ROOT_CONTENT), parent: null, accepted: [] }];
 const input = (content: Content, ctx: J, over: J = {}) => ({ subject: 'P1', contextEpisode: { known: 'E1' }, contextEncounter: ctx, revisions: content.revisions, retractions: content.retractions, snapshot: content.snapshot, ...over });
 
@@ -122,7 +120,7 @@ function issue(pkg: CompiledPackage, query: string, requestId: string, ctx: J, c
   const decl = pkg.declarations.find((d) => d.id === query) as J;
   return assessmentRequestRecord(requestId, n.need.key, descriptorDigest(decl.assessment, (m) => { throw new Error(m); }), content.snapshot.id, ctx);
 }
-const submission = (r: J, responseId = 'resp-1', over: J = {}) => ({ envelope: 'ppl-assessment-response/0', requestId: r.requestId, responseId, binding: { needKey: r.needKey, descriptorDigest: r.descriptorDigest, originSnapshot: r.originSnapshot }, answer: 'affirmed', ...over });
+const submission = (r: J, responseId = 'resp-1', over: J = {}) => ({ envelope: 'ppl-assessment-response/1', requestId: r.requestId, responseId, binding: { needKey: r.needKey, descriptorDigest: r.descriptorDigest, originSnapshot: r.originSnapshot }, answer: 'affirmed', ...over });
 const validate = (pkg: CompiledPackage, requests: J[], ctx: J, sub: unknown, s: { content?: Content; registry?: J[]; actor?: J; over?: J } = {}) =>
   experimentalValidateAssessmentResponse({ ...input(s.content ?? ROOT_CONTENT, ctx, s.over), package: pkg, requests, registry: s.registry ?? ROOT_REGISTRY, actor: s.actor ?? ACTOR, submission: sub } as never) as J;
 const harness = (id: string) => ({ id: `cov-assess-${id}`, appliesTo: { snapshot: id }, recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: ['s-assess'], status: 'Complete', attestedBy: 'assessment-harness@1' });
@@ -345,7 +343,7 @@ describe('R8b B4 step 12a: D-R7-5(a)', () => {
     const a = validate(C, [r], N1, submission(r));
     expect(a.outcome).toBe('accepted');
     expect('originEncounter' in a).toBe(false);
-    expect(a.payloadDigest).toBe('6db693fd7c5d09dec4391ac617caf11ef925933ea26677a93b1c18dbab3f3723');
+    expect(a.payloadDigest).toBe('eacd4547ecaf6c1f2ce22a606186b2fc4a0ab3f57f3ee651820e68921abf36d7');
     expect(validate(C, [r], N2, submission(r))).toMatchObject({ reason: 'NoCurrentNeed', current: { kind: 'evidence', differs: ['encounter'] } });
     expect(validate(C, [r], UNK, submission(r))).toMatchObject({ reason: 'NoCurrentNeed', current: { kind: 'deferred', unresolvedBindings: ['encounter'] } });
   });
@@ -541,7 +539,7 @@ finding "f": "pv"
   it('F1: the answer stays a reported assertion; derived results come only from the authored program', () => {
     const r = reeval(EO, Q, k.t, N1);
     // The acceptance, record and B7 response carry the reported assertion and no derived output.
-    for (const v of [k.accepted, k.child.revisions[0], r.responses[0]]) expect(sorted(v)).not.toMatch(/"(decision|evidence|status|outputs)"/);
+    for (const v of [k.accepted, k.child.revisions[0], r.responses[0]]) expect(JSON.stringify(v)).not.toMatch(/"(decision|evidence|status|outputs)"/);
     expect([k.accepted.reportedAssertion, k.child.revisions[0]!.assertion, r.responses[0].reportedAssertion]).toEqual(['Affirmed', 'Affirmed', 'Affirmed']);
     // The derived predicate and recommendation come from the evaluation of the authored nodes over that record.
     const after = r.after.execution.outputs;

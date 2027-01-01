@@ -301,7 +301,7 @@ describe('R8a case 159: gerd-eo digest and 159b as an ordinary evaluation', () =
     const requests = read(join(state, 'requests.json')) as unknown as J[];
     const registry = read(join(state, 'registry.json')) as unknown as J[];
     const base = scenarioInput(read(join(state, 'snapshots', 'snap-1.json'))).input as unknown as J;
-    const submission = { envelope: 'ppl-assessment-response/0', requestId: 'req-1', responseId: 'resp-1', binding: { needKey: requests[0]!.needKey, descriptorDigest: requests[0]!.descriptorDigest, originSnapshot: 'snap-1' }, answer: 'affirmed' };
+    const submission = { envelope: 'ppl-assessment-response/1', requestId: 'req-1', responseId: 'resp-1', binding: { needKey: requests[0]!.needKey, descriptorDigest: requests[0]!.descriptorDigest, originSnapshot: 'snap-1' }, answer: 'affirmed' };
     const accepted = experimentalValidateAssessmentResponse({ ...base, contextEncounter: { known: 'N1' }, package: companion, requests, registry, actor: read(join(ROOT, 'try', 'assess', 'actor.json')), submission } as never) as J;
     if (accepted.outcome !== 'accepted') throw new Error(JSON.stringify(accepted));
     const record = oldForm(experimentalConvertAcceptedAssessment({ package: companion, query: Q, accepted } as never)) as J;
@@ -344,27 +344,27 @@ describe('R8a case 159: gerd-eo digest and 159b as an ordinary evaluation', () =
   // R8b (artifacts/R8b.md §3.8 A1): a four-member request record now requires its originEncounter (step 1).
   it('B4: a trusted request record with a four-member key and no originEncounter is a configuration error', () => {
     const requests = loop.requests.map((r): J => ({ ...r, needKey: fourMember(r.needKey) }));
-    const submission = { envelope: 'ppl-assessment-response/0', requestId: 'req-1', responseId: 'resp-2', binding: { needKey: requests[0]!.needKey, descriptorDigest: requests[0]!.descriptorDigest, originSnapshot: 'snap-1' }, answer: 'affirmed' };
+    const submission = { envelope: 'ppl-assessment-response/1', requestId: 'req-1', responseId: 'resp-2', binding: { needKey: requests[0]!.needKey, descriptorDigest: requests[0]!.descriptorDigest, originSnapshot: 'snap-1' }, answer: 'affirmed' };
     const e = errorOf(() => experimentalValidateAssessmentResponse({ ...loop.base, contextEncounter: { known: 'N1' }, package: gerdEo, requests, registry: loop.registry, actor: actor(), submission } as never));
     expect(e).toBeInstanceOf(AssessmentValidationConfigurationError);
     expect(e!.message).toMatch(/requests\/0\/originEncounter: MissingMember/);
   });
   // R8b (artifacts/R8b.md §3.8 A2, K2): either key shape may be echoed; a dropped encounter is a step-6 mismatch.
   it('B4: a submission binding without encounter, against a five-member request, is BindingMismatch [encounter]', () => {
-    const submission = { envelope: 'ppl-assessment-response/0', requestId: 'req-1', responseId: 'resp-2', binding: { needKey: fourMember(loop.requests[0]!.needKey), descriptorDigest: loop.requests[0]!.descriptorDigest, originSnapshot: 'snap-1' }, answer: 'affirmed' };
+    const submission = { envelope: 'ppl-assessment-response/1', requestId: 'req-1', responseId: 'resp-2', binding: { needKey: fourMember(loop.requests[0]!.needKey), descriptorDigest: loop.requests[0]!.descriptorDigest, originSnapshot: 'snap-1' }, answer: 'affirmed' };
     const r = experimentalValidateAssessmentResponse({ ...loop.base, contextEncounter: { known: 'N1' }, package: companion, requests: loop.requests, registry: loop.registry, actor: actor(), submission } as never) as J;
     expect(r).toMatchObject({ outcome: 'rejected', reason: 'BindingMismatch', components: ['encounter'] });
   });
   it('B4: a five-member request claiming the episode-only digest is refused at step 12 with a configuration error, never accepted', () => {
     const digest = { scheme: 'ppl-query-contract-digest/1', sha256: GERD_EO_SHA };
     const requests = loop.requests.map((r): J => ({ ...r, needKey: { ...r.needKey, contractDigest: digest } }));
-    const submission = { envelope: 'ppl-assessment-response/0', requestId: 'req-1', responseId: 'resp-2', binding: { needKey: requests[0]!.needKey, descriptorDigest: requests[0]!.descriptorDigest, originSnapshot: 'snap-1' }, answer: 'affirmed' };
+    const submission = { envelope: 'ppl-assessment-response/1', requestId: 'req-1', responseId: 'resp-2', binding: { needKey: requests[0]!.needKey, descriptorDigest: requests[0]!.descriptorDigest, originSnapshot: 'snap-1' }, answer: 'affirmed' };
     const e = errorOf(() => experimentalValidateAssessmentResponse({ ...loop.base, contextEncounter: { known: 'N1' }, package: gerdEo, requests, registry: loop.registry, actor: actor(), submission } as never));
     expect(e).toBeInstanceOf(AssessmentValidationConfigurationError);
     expect(e!.message).toMatch(/current Need key is episode-only/);
   });
   it('B4: a same-encounter request against the episode-only query is StaleContract (L10 shape; existing step 9)', () => {
-    const submission = { envelope: 'ppl-assessment-response/0', requestId: 'req-1', responseId: 'resp-2', binding: { needKey: loop.requests[0]!.needKey, descriptorDigest: loop.requests[0]!.descriptorDigest, originSnapshot: 'snap-1' }, answer: 'affirmed' };
+    const submission = { envelope: 'ppl-assessment-response/1', requestId: 'req-1', responseId: 'resp-2', binding: { needKey: loop.requests[0]!.needKey, descriptorDigest: loop.requests[0]!.descriptorDigest, originSnapshot: 'snap-1' }, answer: 'affirmed' };
     const r = experimentalValidateAssessmentResponse({ ...loop.base, contextEncounter: { known: 'N1' }, package: gerdEo, requests: loop.requests, registry: loop.registry, actor: actor(), submission } as never) as J;
     expect(r).toMatchObject({ outcome: 'rejected', reason: 'StaleContract' });
   });
@@ -398,7 +398,7 @@ describe('R8a case 159: gerd-eo digest and 159b as an ordinary evaluation', () =
       ['replace with the same-encounter rule', (r) => (delete r.anyInEpisode, Object.assign(r, SAME))],
     ];
     const validate = (pkg: CompiledPackage, requests: J[]) => {
-      const submission = { envelope: 'ppl-assessment-response/0', requestId: 'req-1', responseId: 'resp-2', binding: { needKey: requests[0]!.needKey, descriptorDigest: requests[0]!.descriptorDigest, originSnapshot: 'snap-1' }, answer: 'affirmed' };
+      const submission = { envelope: 'ppl-assessment-response/1', requestId: 'req-1', responseId: 'resp-2', binding: { needKey: requests[0]!.needKey, descriptorDigest: requests[0]!.descriptorDigest, originSnapshot: 'snap-1' }, answer: 'affirmed' };
       try {
         return experimentalValidateAssessmentResponse({ ...loop.base, contextEncounter: { known: 'N1' }, package: pkg, requests, registry: loop.registry, actor: actor(), submission } as never) as J;
       } catch (e) {

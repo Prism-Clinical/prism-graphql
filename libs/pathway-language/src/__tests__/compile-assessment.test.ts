@@ -8,7 +8,6 @@
  * clause of the synthetic GERD and UTI text programs, and a place is `line:column` in the text. What was dropped
  * or changed, and why, is listed at the end of this file.
  */
-import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { canonicalJson } from '../s1/payload';
@@ -18,6 +17,7 @@ import { compileText, compileTextPreview, experimentalQueryNeed } from '../index
 import type { CompiledPackage } from '../compile/types';
 import { scenarioInput } from '../try/try-ppl';
 import { after, gerd as G, place, problems, uti as H, undecided } from './support/programs';
+import { sha } from './support/digest';
 
 const ROOT = join(__dirname, '../..');
 const FILE = 'x.ppl';
@@ -31,10 +31,10 @@ const ANSWERS = { affirmed: { enum: 'AssertionValue.Affirmed' }, denied: { enum:
 /** The descriptor, at the `ask` clause of `source`. */
 const descriptor = (prompt: string, source: string) => ({ prompt, answerType: 'ReportedAssertion', answers: ANSWERS, location: `${FILE}:${place(source, 'ask clinician')}` });
 
-// B2a-P1 and B2b-P1 values. The contract digests are in scheme /1 since P4.3; the artifacts have them in /0.
+// B2a-P1 and B2b-P1 values. All are in scheme /1 since P4.3 and P4.5, hashed with cborg; the artifacts have them in /0.
 const DESCRIPTOR_DIGEST = {
-  G: '7dcc3fdef33a628efdd4fa9960eb6c48d69e60ee79fb4075eb14a4e91c309d07',
-  H: '407d1a0ce6fbddc8e2ad07275af36d4b7bc72d1d724c8d2972e1be753b1f3ee1',
+  G: 'c0a39900ea00847e6b48ec8eb4f7a048bcb3dec8c0d251fd9419061d96e7cc55',
+  H: '4b0fd3f7a9703feb7139b3456b7a40df97b1ea4b4b86321896bb1ba1678035bb',
 };
 const CONTRACT_DIGEST = {
   G: 'ee72a384c6fa23226bcab47d910d0ec7d2e9f6c6c24d7dd77547d3ec1609079b',
@@ -67,7 +67,7 @@ const digestOf = (source: string) => {
 };
 /** B2a-P1's projection, recomputed here from the compiled descriptor. */
 const descriptorDigest = (d: { prompt: string; answerType: string; answers: unknown }) =>
-  createHash('sha256').update(canonicalJson({ scheme: 'ppl-assessment-descriptor-digest/0', prompt: d.prompt, answerType: d.answerType, answers: d.answers } as never), 'utf8').digest('hex');
+  sha({ scheme: 'ppl-assessment-descriptor-digest/1', prompt: d.prompt, answerType: d.answerType, answers: d.answers });
 /** Structural failures are identical in both modes (no descriptor holes, B1-P3). Each is `[code, line:column]`. */
 function failsInBothModes(source: string): string[][] {
   const n = compile(source);

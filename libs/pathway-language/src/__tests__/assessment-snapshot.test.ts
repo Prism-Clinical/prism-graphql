@@ -2,13 +2,13 @@
  * EXPERIMENTAL, NONCLINICAL. Next evaluation input (provider-assessment-loop B6).
  *
  * Expected content, records, digests and registry entries are written out from B2b §§3–7 with an
- * independent serializer; the G/H snap-2 digest anchors are B2b's published values. Every acceptance
+ * independent encoder (`support/digest.ts`); the G/H snap-2 anchors are B2b's published content, hashed
+ * outside this library in the scheme of P4.5. Every acceptance
  * is a genuine one from B4's public validator, converted through B5 inside the builder.
  * Snapshot construction only: no reevaluation (B7) is exercised.
  *
  * The two programs are compiled from text since P5.7: `try/gerd/synthetic.ppl` and its UTI twin. No test changed.
  */
-import { createHash } from 'node:crypto';
 import {
   AssessmentSnapshotConfigurationError,
   compileText,
@@ -19,6 +19,7 @@ import {
 } from '../index';
 import { gerd, uti } from './support/programs';
 import { oldForm } from '../s1/payload';
+import { sha } from './support/digest';
 
 const TEXT = { G: gerd, H: uti };
 type P = 'G' | 'H';
@@ -29,23 +30,19 @@ function compiled(p: P): CompiledPackage {
 }
 const PKG = { G: compiled('G'), H: compiled('H') };
 
-/** Sorted-key JSON: RFC 8785 for these ASCII-only values. Independent of the library's canonicalizer. */
-const sorted = (v: unknown): string =>
-  Array.isArray(v) ? `[${v.map(sorted).join(',')}]` : v !== null && typeof v === 'object' ? `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${sorted((v as Record<string, unknown>)[k])}`).join(',')}}` : JSON.stringify(v);
-const sha = (v: unknown) => createHash('sha256').update(sorted(v), 'utf8').digest('hex');
 /** Typed records are read in their old form (card P3.15). */
 const json = <T>(v: T): T => JSON.parse(JSON.stringify(oldForm(v)));
 
 // ---------- B2a/B2b values (contract digests in scheme /1 since P4.3; the artifacts have them in /0)
 
 const SPEC = {
-  G: { package: 'trial.gerd.synthetic-assessment', contract: 'ee72a384c6fa23226bcab47d910d0ec7d2e9f6c6c24d7dd77547d3ec1609079b', descriptor: '7dcc3fdef33a628efdd4fa9960eb6c48d69e60ee79fb4075eb14a4e91c309d07' },
-  H: { package: 'trial.uti.synthetic-symptom-absence', contract: '2707fd933b80c5327137b330d867b64b90c9d1359f9898e8ac6df12684e0c289', descriptor: '407d1a0ce6fbddc8e2ad07275af36d4b7bc72d1d724c8d2972e1be753b1f3ee1' },
+  G: { package: 'trial.gerd.synthetic-assessment', contract: 'ee72a384c6fa23226bcab47d910d0ec7d2e9f6c6c24d7dd77547d3ec1609079b', descriptor: 'c0a39900ea00847e6b48ec8eb4f7a048bcb3dec8c0d251fd9419061d96e7cc55' },
+  H: { package: 'trial.uti.synthetic-symptom-absence', contract: '2707fd933b80c5327137b330d867b64b90c9d1359f9898e8ac6df12684e0c289', descriptor: '4b0fd3f7a9703feb7139b3456b7a40df97b1ea4b4b86321896bb1ba1678035bb' },
 };
 const T = 'demo-model/DemoAssessment@0.1';
 const ACTOR = 'synthetic-provider-1';
-const N_DIGEST = '5e4913a508d209a2e159343682e0d8fa92461b2d99ff6bd30cc6d066c06c5e7d'; // B2b §7
-const G_SNAP2 = '918849ab3de2e5f0a6d9857883eee0002f468eac0b89020c62c36e40474e8089'; // B2b §7, W1
+const N_DIGEST = 'b8f323ea79cb9207266721358dc2bdc734127fbec615a5401eed00764477432f'; // B2b §7, in scheme /1 (P4.5), hashed with cborg
+const G_SNAP2 = '2fe56c312833206f43d2210992a5618bec7766d90d3c07718e845fab123d99ad'; // B2b §7, W1, in scheme /1 (P4.5), hashed with cborg
 
 const chart = (snap: string, status = 'Complete', subject = 'P1') => ({ id: `cov-chart-${snap}`, appliesTo: { snapshot: snap }, recordType: T, subject, sources: ['s1', 's2'], status, attestedBy: 'demo-adapter@1' });
 const harness = (snap: string, subject = 'P1') => ({ id: subject === 'P1' ? `cov-resp-${snap}` : `cov-resp-${snap}-${subject}`, appliesTo: { snapshot: snap }, recordType: T, subject, sources: ['s-assess'], status: 'Complete', attestedBy: 'assessment-harness@1' });
@@ -59,10 +56,10 @@ interface Content {
   snapshot: ReturnType<typeof statements>;
 }
 const content = (id: string, revisions: unknown[] = [], coverage?: unknown[], retractions: unknown[] = []): Content => ({ revisions, retractions, snapshot: statements(id, coverage) });
-const digestOf = (c: Content) => ({ scheme: 'ppl-snapshot-content/0', sha256: sha({ scheme: 'ppl-snapshot-content/0', revisions: c.revisions, retractions: c.retractions, coverage: c.snapshot.coverage, failures: c.snapshot.failures, rejectedItems: c.snapshot.rejectedItems }) });
+const digestOf = (c: Content) => ({ scheme: 'ppl-snapshot-content/1', sha256: sha({ scheme: 'ppl-snapshot-content/1', revisions: c.revisions, retractions: c.retractions, coverage: c.snapshot.coverage, failures: c.snapshot.failures, rejectedItems: c.snapshot.rejectedItems }) });
 const entry = (c: Content, parent: string | null, accepted: unknown[] = []) => ({ snapshotId: c.snapshot.id, contentDigest: digestOf(c), parent, accepted });
 
-const localId = (requestId: string, responseId: string) => sha({ scheme: 'ppl-assessment-response-record/0', requestId, responseId });
+const localId = (requestId: string, responseId: string) => sha({ scheme: 'ppl-assessment-response-record/1', requestId, responseId });
 /** B2b §3, written out. */
 const record = (requestId: string, responseId: string, assertion: string, subject = 'P1') => ({
   key: { source: 's-assess', localId: localId(requestId, responseId) },
@@ -81,13 +78,13 @@ const chartRecord = (source: string, id: string, assertion: string) => ({ ...rec
 
 const binding = (p: P, origin: string, subject: string) => ({
   needKey: { query: { package: SPEC[p].package, id: 'q.demo' }, contractDigest: { scheme: 'ppl-query-contract-digest/1', sha256: SPEC[p].contract }, subject, episode: 'E1', encounter: 'N1' },
-  descriptorDigest: { scheme: 'ppl-assessment-descriptor-digest/0', sha256: SPEC[p].descriptor },
+  descriptorDigest: { scheme: 'ppl-assessment-descriptor-digest/1', sha256: SPEC[p].descriptor },
   originSnapshot: origin,
 });
 const request = (p: P, requestId: string, origin = 'snap-1', subject = 'P1') => ({ requestId, ...binding(p, origin, subject) });
 /** B2a-P5, written out. */
 const payload = (p: P, requestId: string, responseId: string, answer: string, origin = 'snap-1', subject = 'P1') =>
-  sha({ requestId, responseId, binding: binding(p, origin, subject), answer, actorId: ACTOR });
+  sha({ scheme: 'ppl-assessment-response/1', requestId, responseId, binding: binding(p, origin, subject), answer, actorId: ACTOR });
 
 interface State {
   content: Content;
@@ -111,7 +108,7 @@ function validation(pkg: CompiledPackage, s: State, requestId: string, responseI
     requests: json(s.requests),
     registry: json(s.registry),
     actor: { actorId: ACTOR, grants: ['P1', 'P2', 'P3', ''].map((x) => ({ action: 'respond-assessment', subject: x })) },
-    submission: { envelope: 'ppl-assessment-response/0', requestId, responseId, binding: { needKey: req.needKey, descriptorDigest: req.descriptorDigest, originSnapshot: req.originSnapshot }, answer },
+    submission: { envelope: 'ppl-assessment-response/1', requestId, responseId, binding: { needKey: req.needKey, descriptorDigest: req.descriptorDigest, originSnapshot: req.originSnapshot }, answer },
   } as AssessmentValidationInput);
 }
 function accept(pkg: CompiledPackage, s: State, requestId: string, responseId: string, answer: string, subject = 'P1') {
@@ -137,7 +134,7 @@ describe('B2b §6/§7 next input (PA-031 snapshot part)', () => {
   it('W1: G affirmed → child content, published digest, entry and registry', () => {
     const out = run(PKG.G, SG, [accept(PKG.G, SG, 'req-g-1', 'resp-g-1', 'affirmed')]);
     const triple = { requestId: 'req-g-1', responseId: 'resp-g-1', payloadDigest: payload('G', 'req-g-1', 'resp-g-1', 'affirmed') };
-    const e = { snapshotId: 'snap-2', contentDigest: { scheme: 'ppl-snapshot-content/0', sha256: G_SNAP2 }, parent: 'snap-1', accepted: [triple] };
+    const e = { snapshotId: 'snap-2', contentDigest: { scheme: 'ppl-snapshot-content/1', sha256: G_SNAP2 }, parent: 'snap-1', accepted: [triple] };
     expect(json(out)).toStrictEqual({
       revisions: [record('req-g-1', 'resp-g-1', 'Affirmed')],
       retractions: [],
@@ -146,12 +143,12 @@ describe('B2b §6/§7 next input (PA-031 snapshot part)', () => {
       entry: e,
       registry: [entry(N, null), e],
     });
-    expect(record('req-g-1', 'resp-g-1', 'Affirmed').key.localId).toBe('983e0a0dc628214a8d2e8505ec88a4ef515e7947dd49d925e92c34a951066328');
+    expect(record('req-g-1', 'resp-g-1', 'Affirmed').key.localId).toBe('d34fa0c767b48688db79c7c1b116eb287fcd7441a2cdb9cb40ee78913bb31cce');
   });
   it('W2: H denied → child content and the published digest anchor', () => {
     const out = run(PKG.H, SH, [accept(PKG.H, SH, 'req-h-1', 'resp-h-1', 'denied')]);
     expect(json(out.revisions)).toStrictEqual([record('req-h-1', 'resp-h-1', 'Denied')]);
-    expect(out.contentDigest.sha256.startsWith('414424b8') && out.contentDigest.sha256.endsWith('115b9c4')).toBe(true);
+    expect(out.contentDigest.sha256).toBe('cc2ea95b079100beb754f504cd9a87bff6b8738770ca29a6dd42965ca1bf7494');
     expect(out.contentDigest).toStrictEqual(digestOf(content('snap-2', [record('req-h-1', 'resp-h-1', 'Denied')])));
     expect(json(out.entry.accepted)).toStrictEqual([{ requestId: 'req-h-1', responseId: 'resp-h-1', payloadDigest: payload('H', 'req-h-1', 'resp-h-1', 'denied') }]);
   });
@@ -268,7 +265,7 @@ describe('parent and registry (B2b-P7)', () => {
     rejects(() => run(PKG.G, { ...s, registry: json(child.registry) as unknown[] }, [p2], statements('snap-3')), /already has child "snap-2"; history is linear/);
   });
   it('contradictory registry state', () => {
-    const conflicting = { ...entry(N, null), contentDigest: { scheme: 'ppl-snapshot-content/0', sha256: 'f'.repeat(64) } };
+    const conflicting = { ...entry(N, null), contentDigest: { scheme: 'ppl-snapshot-content/1', sha256: 'f'.repeat(64) } };
     rejects(() => run(PKG.G, SG, [a], statements('snap-2'), { registry: [entry(N, null), conflicting] }), /two different entries/);
     const otherRoot = entry(content('snap-0'), null);
     rejects(() => run(PKG.G, SG, [a], statements('snap-2'), { registry: [entry(N, null), otherRoot] }), /exactly one root/);

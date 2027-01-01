@@ -9,8 +9,9 @@
  */
 import { absent, buildRecord, buildRetraction, DEMO_AUTHORITY_RULE, experimentalResolveRevisionHistory, malformed, present, unrecognized, type EvidenceRecord, type Field, type UnreadValue } from '../../index';
 import { parseCases } from '../../case/parse';
-import { SHAPES, type Shape } from '../../record/build';
+import { SHAPES } from '../../record/build';
 import type { Retraction } from '../../record/types';
+import { changes } from '../support/changes';
 
 type Verdict = 'same' | 'different';
 const TYPE = 'demo-model/DemoAssessment@0.1';
@@ -160,35 +161,6 @@ describe('P4.2b the table of retractions', () => {
 });
 
 // ---------- Every field
-
-/** Another readable value of each shape, for the base above. `choice` takes another of its allowed values. */
-const other = (shape: Shape, value: any): unknown => {
-  switch (shape.is) {
-    case 'text': return `${value} changed`;
-    case 'texts': return [...value, 'another'];
-    case 'choice': return shape.allowed.find((x) => x !== value);
-    case 'codes': return value.slice(0, 1);
-    case 'date': return { date: '2020-02-02', time: null };
-    case 'moment': return '2020-02-02T00:00:00.000Z';
-    case 'members': throw new Error('the members are changed one by one');
-  }
-};
-/** Every field below `fields`, by its path, with each way to change only it: another value, left out, unreadable. */
-function changes(shapes: { readonly [name: string]: Shape }, given: any, path = ''): [string, string, any][] {
-  return Object.entries(shapes).flatMap(([name, shape]) => {
-    const at = `${path}${name}`;
-    const field = given[name];
-    if (field.state !== 'present') throw new Error(`the base must state ${at}`);
-    const put = (x: unknown) => ({ ...given, [name]: x });
-    const ways: [string, string, any][] = [[at, 'left out', put(absent)], [at, 'unreadable', put(malformed({ number: '1' }))]];
-    if (shape.is === 'members') return [...ways, ...changes(shape.members, field.value, `${at}.`).map(([p, how, v]): [string, string, any] => [p, how, put(present(v))])];
-    if (shape.is === 'codes') {
-      const [first, ...rest] = field.value;
-      ways.push(...changes({ system: { is: 'text' }, code: { is: 'text' } }, first, `${at}[].`).map(([p, how, v]): [string, string, any] => [p, how, put(present([v, ...rest]))]));
-    }
-    return [...ways, [at, 'another value', put(present(other(shape, field.value)))]];
-  });
-}
 
 describe('P4.2b every field is in the identity or is listed as outside it', () => {
   // `SHAPES` has every field that the builder takes, so a new field is in one of these lists or the test fails.
