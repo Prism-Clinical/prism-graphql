@@ -62,7 +62,7 @@ const retr = (id: string, localId: string, target: JsonValue, author: JsonValue 
 const s1Of = (revisions: JsonValue[], retractions: JsonValue[] = []): S1Result =>
   experimentalResolveRevisionHistory({ envelope: ENV, authorityRule: DEMO_AUTHORITY_RULE, revisions, retractions });
 const checkS1 = (s1: S1Result, ctx: EpisodeBinding = E1): EpisodeCheckResult =>
-  experimentalCheckEpisodeScope({ s1, valueSet: PIN, expansion: VS, rule: SAME_EPISODE_RULE, contextEpisode: ctx });
+  experimentalCheckEpisodeScope({ s1, valueSet: PIN, expansion: VS, rule: 'same', contextEpisode: ctx });
 const check = (revisions: JsonValue[], retractions: JsonValue[] = [], ctx: EpisodeBinding = E1) => checkS1(s1Of(revisions, retractions), ctx);
 function key(r: EpisodeCheckResult, k: string): KeyEpisodeScope {
   const found = r.keys.find((x) => `${x.key.source}/${x.key.localId}` === k);
@@ -240,7 +240,7 @@ describe('same-episode check: one snapshot', () => {
 
   it('a precomputed S2 (possibly of another snapshot) is rejected; the current S1 is what gets checked', () => {
     expect(() =>
-      experimentalCheckEpisodeScope({ s1: corrected, s2: staleS2, valueSet: PIN, expansion: VS, rule: SAME_EPISODE_RULE, contextEpisode: E1 } as never),
+      experimentalCheckEpisodeScope({ s1: corrected, s2: staleS2, valueSet: PIN, expansion: VS, rule: 'same', contextEpisode: E1 } as never),
     ).toThrow(EpisodeCheckConfigurationError);
     expect(shown(checkS1(before), 's1/r1')).toEqual(['s1/r1@1 Matches']);
     expect(shown(checkS1(corrected), 's1/r1')).toEqual(['s1/r1@2 DoesNotMatch']);
@@ -248,7 +248,7 @@ describe('same-episode check: one snapshot', () => {
 
   it('nor can another stage’s result, such as an encounter check, be supplied alongside', () => {
     expect(() =>
-      experimentalCheckEpisodeScope({ s1: before, encounter: {}, valueSet: PIN, expansion: VS, rule: SAME_EPISODE_RULE, contextEpisode: E1 } as never),
+      experimentalCheckEpisodeScope({ s1: before, encounter: {}, valueSet: PIN, expansion: VS, rule: 'same', contextEpisode: E1 } as never),
     ).toThrow(EpisodeCheckConfigurationError);
   });
 });
@@ -282,7 +282,7 @@ describe('same-episode check: determinism, purity and detachment', () => {
     };
     const s1 = deepFreeze(s1Of(revisions, retractions));
     const expansion = deepFreeze(JSON.parse(JSON.stringify(VS)));
-    const rule = deepFreeze(JSON.parse(JSON.stringify(SAME_EPISODE_RULE)));
+    const rule = 'same' as const;
     const ctx = deepFreeze({ known: 'E1' });
     const before = JSON.stringify([s1, expansion, rule, ctx]);
     expect(experimentalCheckEpisodeScope({ s1, valueSet: PIN, expansion, rule, contextEpisode: ctx })).toEqual(base);
@@ -313,18 +313,21 @@ describe('same-episode check: determinism, purity and detachment', () => {
 describe('same-episode check: rule and configuration input', () => {
   const s1 = s1Of([rev('s1', 'r1', '1', { episode: 7 })]);
   const run = (over: Record<string, unknown>) => () =>
-    experimentalCheckEpisodeScope({ s1, valueSet: PIN, expansion: VS, rule: SAME_EPISODE_RULE, contextEpisode: E1, ...over } as never);
+    experimentalCheckEpisodeScope({ s1, valueSet: PIN, expansion: VS, rule: 'same', contextEpisode: E1, ...over } as never);
 
   it('consumes the authored rule exactly as the pinned query states it', () => {
     if ('hole' in DEMO.query.contract) throw new Error('q.demo has a contract');
     const { admissible } = DEMO.query.contract;
     expect(admissible.episode).toEqual(SAME_EPISODE_RULE);
-    expect(run({ rule: admissible.episode })).not.toThrow();
+    // The authored JSON form is the compiler's to read. S3 reads the compiled setting (card P3.11).
+    expect(run({ rule: admissible.episode })).toThrow();
+    expect(run({ rule: 'same' })).not.toThrow();
   });
 
   const sparse: unknown[] = [];
   sparse[1] = 'Missing';
   it.each([
+    ['a setting it does not have', { rule: 'any' }],
     ['no rule (never an implicit default)', { rule: undefined }],
     ['the encounter rule', { rule: SAME_ENCOUNTER_RULE }],
     ['operands swapped (recognized, not interpreted)', { rule: { eq: [{ ref: 'ctx.episode' }, { field: ['c', 'episode'] }] } }],

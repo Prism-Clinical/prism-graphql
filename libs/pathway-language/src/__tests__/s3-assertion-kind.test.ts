@@ -32,8 +32,8 @@ const VS: ValueSetExpansion = { id: PIN, expansion: [{ system: 'demo-cs', code: 
 const AMEND = { actor: 'u2', permissions: [DEMO_AMEND_PERMISSION] };
 const CD = 'ClinicianDocumented';
 const PR = 'PatientReport';
-const BOTH = { in: [CD, PR] };
-const ONLY_CD = { in: [CD] };
+const BOTH = [CD, PR];
+const ONLY_CD = [CD];
 
 type Over = Record<string, JsonValue | undefined>;
 function rev(source: string, localId: string, revision: string, over: Over = {}): JsonValue {
@@ -66,9 +66,9 @@ const retr = (id: string, localId: string, target: JsonValue, author: JsonValue 
 });
 const s1Of = (revisions: JsonValue[], retractions: JsonValue[] = []): S1Result =>
   experimentalResolveRevisionHistory({ envelope: ENV, authorityRule: DEMO_AUTHORITY_RULE, revisions, retractions });
-const checkS1 = (s1: S1Result, rule: unknown = BOTH): AssertionKindCheckResult =>
+const checkS1 = (s1: S1Result, rule: readonly string[] = BOTH): AssertionKindCheckResult =>
   experimentalCheckAssertionKind({ s1, valueSet: PIN, expansion: VS, rule });
-const check = (revisions: JsonValue[], rule: unknown = BOTH, retractions: JsonValue[] = []) => checkS1(s1Of(revisions, retractions), rule);
+const check = (revisions: JsonValue[], rule: readonly string[] = BOTH, retractions: JsonValue[] = []) => checkS1(s1Of(revisions, retractions), rule);
 function key(r: AssertionKindCheckResult, k: string): KeyAssertionKindScope {
   const found = r.keys.find((x) => `${x.key.source}/${x.key.localId}` === k);
   if (!found) throw new Error(`key ${k} missing`);
@@ -83,7 +83,7 @@ function show(p: PossibleAssertionKindScope): string {
   return o.outcome === 'Unresolved' ? `${id} Unresolved[${o.findings.map((f) => `${f.cause}/${f.reason}`).join(',')}]` : `${id} ${o.outcome}`;
 }
 const shown = (r: AssertionKindCheckResult, k: string) => key(r, k).possibilities.map(show);
-const one = (assertionKind: JsonValue | undefined, rule: unknown = BOTH) => shown(check([rev('s1', 'r1', '1', { assertionKind })], rule), 's1/r1');
+const one = (assertionKind: JsonValue | undefined, rule: readonly string[] = BOTH) => shown(check([rev('s1', 'r1', '1', { assertionKind })], rule), 's1/r1');
 const MISSING = ['s1/r1@1 Unresolved[Missing/FieldAbsent:assertionKind]'];
 const INVALID = ['s1/r1@1 Unresolved[Invalid/FieldMalformed:assertionKind]'];
 
@@ -105,15 +105,15 @@ describe('assertionKind check: one current revision', () => {
   it('the authored set decides membership: the same record under different sets (cases 114, 115)', () => {
     expect(one(PR, BOTH)).toEqual(['s1/r1@1 Matches']);
     expect(one(PR, ONLY_CD)).toEqual(['s1/r1@1 DoesNotMatch']);
-    expect(one(PR, { in: [PR] })).toEqual(['s1/r1@1 Matches']);
-    expect(one(CD, { in: [PR] })).toEqual(['s1/r1@1 DoesNotMatch']);
+    expect(one(PR, [PR])).toEqual(['s1/r1@1 Matches']);
+    expect(one(CD, [PR])).toEqual(['s1/r1@1 DoesNotMatch']);
     expect(one(CD, ONLY_CD)).toEqual(['s1/r1@1 Matches']);
   });
 
   it('absent → Unresolved{Missing}: no default kind, never a mismatch (case 116)', () => {
     expect(one(undefined)).toEqual(MISSING);
     expect(one(undefined, ONLY_CD)).toEqual(MISSING);
-    expect(one(undefined, { in: [] })).toEqual(MISSING);
+    expect(one(undefined, [])).toEqual(MISSING);
   });
 
   it.each([
@@ -134,18 +134,18 @@ describe('assertionKind check: one current revision', () => {
     // Even against a set that excludes every recognized kind: an unrecognized value's true kind is unknown.
     expect(one(v)).toEqual(INVALID);
     expect(one(v, ONLY_CD)).toEqual(INVALID);
-    expect(one(v, { in: [] })).toEqual(INVALID);
+    expect(one(v, [])).toEqual(INVALID);
   });
 
   it('an explicitly authored empty set allows no recognized kind (contract §2.6)', () => {
-    expect(one(CD, { in: [] })).toEqual(['s1/r1@1 DoesNotMatch']);
-    expect(one(PR, { in: [] })).toEqual(['s1/r1@1 DoesNotMatch']);
+    expect(one(CD, [])).toEqual(['s1/r1@1 DoesNotMatch']);
+    expect(one(PR, [])).toEqual(['s1/r1@1 DoesNotMatch']);
   });
 
   it('a repeated authored code has no effect on membership (contract §2.6)', () => {
-    expect(one(CD, { in: [CD, CD] })).toEqual(['s1/r1@1 Matches']);
-    expect(one(PR, { in: [CD, CD] })).toEqual(['s1/r1@1 DoesNotMatch']);
-    expect(check([rev('s1', 'r1', '1')], { in: [CD, CD] }).allowedKinds).toEqual([CD, CD]);
+    expect(one(CD, [CD, CD])).toEqual(['s1/r1@1 Matches']);
+    expect(one(PR, [CD, CD])).toEqual(['s1/r1@1 DoesNotMatch']);
+    expect(check([rev('s1', 'r1', '1')], [CD, CD]).allowedKinds).toEqual([CD, CD]);
   });
 
   it('the compiler accepts the same empty and repeated sets, so the check and compiler agree', () => {
@@ -159,10 +159,10 @@ describe('assertionKind check: one current revision', () => {
         const c = r.package.declarations.find((d) => d.kind === 'EvidenceQuery');
         const authored = c && c.kind === 'EvidenceQuery' && c.contract.kind === 'explicit-assertion-v0' ? c.contract.admissible.assertionKinds : null;
         expect(authored).toEqual(set);
-        expect(() => checkS1(s1Of([rev('s1', 'r1', '1')]), { in: authored })).not.toThrow();
+        expect(() => checkS1(s1Of([rev('s1', 'r1', '1')]), authored!)).not.toThrow();
       }
     }
-    expect(DEMO.query.contract).toMatchObject({ admissible: { assertionKind: BOTH } });
+    expect(DEMO.query.contract).toMatchObject({ admissible: { assertionKind: { in: BOTH } } });
   });
 });
 
@@ -250,8 +250,8 @@ describe('assertionKind check: one snapshot, determinism and detachment', () => 
     expect(check([revisions[3]!, ...revisions, revisions[0]!], ONLY_CD, [...retractions, ...retractions])).toEqual(base);
     const s1 = s1Of(revisions, retractions);
     expect(checkS1({ ...s1, keys: [...s1.keys].reverse() }, ONLY_CD)).toEqual(base);
-    const a = check(revisions, { in: [CD, PR] }, retractions);
-    const b = check(revisions, { in: [PR, CD] }, retractions);
+    const a = check(revisions, [CD, PR], retractions);
+    const b = check(revisions, [PR, CD], retractions);
     expect(b.keys).toEqual(a.keys);
   });
 
@@ -265,7 +265,7 @@ describe('assertionKind check: one snapshot, determinism and detachment', () => 
     };
     const s1 = deepFreeze(s1Of(revisions, retractions));
     const expansion = deepFreeze(JSON.parse(JSON.stringify(VS)));
-    const rule = deepFreeze({ in: [CD] });
+    const rule = deepFreeze([CD]);
     const before = JSON.stringify([s1, expansion, rule]);
     expect(experimentalCheckAssertionKind({ s1, valueSet: PIN, expansion, rule })).toEqual(base);
     expect(JSON.stringify([s1, expansion, rule])).toBe(before);
@@ -273,10 +273,10 @@ describe('assertionKind check: one snapshot, determinism and detachment', () => 
 
   it('the result is detached from later edits to the rule and S1 result, and deep-frozen', () => {
     const s1 = s1Of(revisions, retractions);
-    const rule = { in: [CD] };
+    const rule = [CD];
     const r = checkS1(s1, rule);
     const snapshot = JSON.stringify(r);
-    rule.in.push(PR);
+    rule.push(PR);
     (s1.keys[0]!.causes as string[]).push('Invalid');
     expect(JSON.stringify(r)).toBe(snapshot);
     expect(Object.isFrozen(r.allowedKinds)).toBe(true);
@@ -293,20 +293,20 @@ describe('assertionKind check: rule and configuration input', () => {
   it.each([
     ['no rule (never a default set)', { rule: undefined }],
     ['null rule', { rule: null }],
-    ['a bare array', { rule: [CD] }],
+    ['the authored JSON form', { rule: { in: [CD] } }],
     ['another rule shape', { rule: SAME_ENCOUNTER_RULE }],
-    ['`in` not an array', { rule: { in: CD } }],
+    ['`in` not an array', { rule: CD }],
     ['`in` missing', { rule: { values: [CD] } }],
     ['an extra member', { rule: { in: [CD], not: [PR] } }],
-    ['an unrecognized code', { rule: { in: [CD, 'PhoneCall'] } }],
-    ['a code with different case', { rule: { in: ['clinicianDocumented'] } }],
-    ['a padded code', { rule: { in: [' ClinicianDocumented'] } }],
-    ['an empty-string element', { rule: { in: [''] } }],
-    ['a non-string element', { rule: { in: [7] } }],
-    ['a null element', { rule: { in: [null] } }],
-    ['an undefined element', { rule: { in: [CD, undefined] } }],
-    ['a sparse array', { rule: { in: sparse } }],
-    ['an enum literal object', { rule: { in: [{ enum: 'AssertionKind.ClinicianDocumented' }] } }],
+    ['an unrecognized code', { rule: [CD, 'PhoneCall'] }],
+    ['a code with different case', { rule: ['clinicianDocumented'] }],
+    ['a padded code', { rule: [' ClinicianDocumented'] }],
+    ['an empty-string element', { rule: [''] }],
+    ['a non-string element', { rule: [7] }],
+    ['a null element', { rule: [null] }],
+    ['an undefined element', { rule: [CD, undefined] }],
+    ['a sparse array', { rule: sparse }],
+    ['an enum literal object', { rule: [{ enum: 'AssertionKind.ClinicianDocumented' }] }],
     ['not an S1 result', { s1: { keys: [] } }],
     ['an unexpected field', { contextEpisode: { known: 'E1' } }],
   ])('%s → AssertionKindCheckConfigurationError', (_n, over) => {

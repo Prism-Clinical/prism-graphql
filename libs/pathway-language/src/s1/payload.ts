@@ -342,3 +342,22 @@ export function oldRetraction(given: Retraction): JsonObject {
   const where = `The retraction ${key.source}:${id}`;
   return withUnrecognized({ id, key: { source: key.source, ...members({ localId: key.localId }, `${where}.key`) }, ...members(fields, where) }, unrecognized, where);
 }
+
+// ---------- What the later stages read of a retained record (card P3.11): a field in its three states.
+
+/** A field of a retained record as a stage reads it: what it holds, that it is not there, or that it cannot be read. */
+export type Read<T> = { readonly state: 'present'; readonly value: T } | { readonly state: 'absent' } | { readonly state: 'malformed' };
+
+/** A text field. Any text is present, the empty text included: what counts as a usable value is the reading rule's to say. */
+export function readText(record: JsonObject, name: string): Read<string> {
+  if (!Object.hasOwn(record, name)) return { state: 'absent' };
+  const value = record[name];
+  return typeof value === 'string' ? { state: 'present', value } : { state: 'malformed' };
+}
+
+/** The record's one code (card P3.11a makes it a list): its system and its code, each in its three states. */
+export function readCode(record: JsonObject): Read<{ readonly system: Read<string>; readonly code: Read<string> }> {
+  if (!Object.hasOwn(record, 'concept')) return { state: 'absent' };
+  const concept = record['concept'];
+  return isObject(concept) ? { state: 'present', value: { system: readText(concept, 'system'), code: readText(concept, 'code') } } : { state: 'malformed' };
+}

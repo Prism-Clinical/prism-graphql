@@ -17,7 +17,6 @@
  * statements or S1 rejected items afterwards by matching identifiers.
  */
 import { compiledKind, contractHoles, detach } from './compile/compile';
-import { legacyAdmissibleRules } from './compile/legacy-rules';
 import type { CompiledPackage, ExplicitAssertionContract, ExplicitAssertionSettings, PreviewPackage } from './compile/types';
 import { jsonValueProblem } from './s1/payload';
 import { resolveRevisionHistory } from './s1/resolve';
@@ -95,8 +94,8 @@ export function selectWithSettings(settings: ExplicitAssertionSettings, valueSet
     s1,
     valueSet: settings.valueSet,
     expansion: valueSets[settings.valueSet]!,
-    // The compiled rules: encounter and episode in the JSON shapes S3 reads, rebuilt by the one adapter; assertionKind as its validated `in` list.
-    admissible: { ...legacyAdmissibleRules(settings.admissible), assertionKind: { in: settings.admissible.assertionKinds } },
+    // The compiled settings, as they are (card P3.11).
+    admissible: settings.admissible,
     contextEncounter: input.contextEncounter,
     contextEpisode: input.contextEpisode,
   });

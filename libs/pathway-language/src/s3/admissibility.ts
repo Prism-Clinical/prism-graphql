@@ -47,6 +47,8 @@ export class AdmissibilityCheckConfigurationError extends Error {}
 
 const INPUT_FIELDS = ['s1', 'valueSet', 'expansion', 'admissible', 'contextEncounter', 'contextEpisode'];
 const RULES = ['assertionKind', 'encounter', 'episode'] as const;
+/** The members of the compiled `admissible` settings. */
+const SETTINGS = ['assertionKinds', 'encounter', 'episode'] as const;
 const nodeId = (n: NodeRef) => JSON.stringify([n.revision.source, n.revision.localId, n.revision.revision, n.digest ?? null]);
 
 type RuleOutcomes = { readonly encounter: EncounterOutcome; readonly episode: EpisodeOutcome; readonly assertionKind: AssertionKindOutcome };
@@ -84,16 +86,16 @@ export function checkAdmissibility(input: AdmissibilityCheckInput): Admissibilit
   // In particular a precomputed `s2` or individual rule result: it could come from another snapshot, contract or context.
   if (extra.length > 0) fail(`unexpected input field(s) ${extra.join(', ')}`);
   const { s1, valueSet, expansion, admissible, contextEncounter, contextEpisode } = input;
-  if (admissible === null || typeof admissible !== 'object' || Array.isArray(admissible)) fail('admissible must be the authored admissible object');
+  if (admissible === null || typeof admissible !== 'object' || Array.isArray(admissible)) fail('admissible must be the compiled admissible settings');
   const authored = Object.keys(admissible as object).sort(compareCodePoints);
   // Exactly the three rules of this subset: none supplied by default, no other rule accepted.
-  if (JSON.stringify(authored) !== JSON.stringify([...RULES])) fail(`admissible must author exactly ${RULES.join(', ')}; got ${authored.join(', ') || 'none'}`);
-  const a = admissible as Record<(typeof RULES)[number], unknown>;
+  if (JSON.stringify(authored) !== JSON.stringify([...SETTINGS])) fail(`admissible must state exactly ${SETTINGS.join(', ')}; got ${authored.join(', ') || 'none'}`);
+  const a = admissible;
 
   // All three from the same s1 and S2 parameters; each validates its own rule and context first.
   const enc = checkEncounterScope({ s1, valueSet, expansion, rule: a.encounter, contextEncounter });
   const epi = checkEpisodeScope({ s1, valueSet, expansion, rule: a.episode, contextEpisode });
-  const ak = checkAssertionKind({ s1, valueSet, expansion, rule: a.assertionKind });
+  const ak = checkAssertionKind({ s1, valueSet, expansion, rule: a.assertionKinds });
 
   // Evidence for the handoff (contract §2.8), taken now, from the S1 result the three checks read.
   const s1Keys = new Map<string, KeyResolution>(s1.keys.map((k) => [JSON.stringify([k.key.source, k.key.localId]), k]));

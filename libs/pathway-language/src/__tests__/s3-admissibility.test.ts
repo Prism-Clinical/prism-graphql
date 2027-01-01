@@ -35,7 +35,7 @@ const AMEND = { actor: 'u2', permissions: [DEMO_AMEND_PERMISSION] };
 const CD = 'ClinicianDocumented';
 const PR = 'PatientReport';
 /** The three rules; this set allows ClinicianDocumented only, so PatientReport is a recognized mismatch. */
-const ADM = { encounter: SAME_ENCOUNTER_RULE, episode: SAME_EPISODE_RULE, assertionKind: { in: [CD] } };
+const ADM = { encounter: 'same', episode: 'same', assertionKinds: [CD] } as const;
 const N1: EncounterBinding = { known: 'N1' };
 const E1: EpisodeBinding = { known: 'E1' };
 
@@ -196,7 +196,7 @@ describe('combined admissibility: reasons and findings', () => {
   it('reason and finding order does not depend on which rule is evaluated first or on input order', () => {
     const a = check([rev('s1', 'r1', '1', { encounter: 'N0', episode: 'E0', assertionKind: PR })]);
     const reordered = run(s1Of([rev('s1', 'r1', '1', { encounter: 'N0', episode: 'E0', assertionKind: PR })]), {
-      admissible: { assertionKind: { in: [CD] }, episode: SAME_EPISODE_RULE, encounter: SAME_ENCOUNTER_RULE },
+      admissible: { assertionKinds: [CD], episode: 'same', encounter: 'same' },
     });
     expect(reordered).toEqual(a);
     expect(shown(a, 's1/r1')).toEqual([inad([AKNA, OENC, OEPI])]);
@@ -265,16 +265,19 @@ describe('combined admissibility: configuration, snapshot, determinism and detac
   it.each([
     ['no admissible object', { admissible: undefined }, AdmissibilityCheckConfigurationError],
     ['an empty admissible object (no default rules)', { admissible: {} }, AdmissibilityCheckConfigurationError],
-    ['a missing assertionKind rule', { admissible: { encounter: SAME_ENCOUNTER_RULE, episode: SAME_EPISODE_RULE } }, AdmissibilityCheckConfigurationError],
-    ['a missing episode rule', { admissible: { encounter: SAME_ENCOUNTER_RULE, assertionKind: { in: [CD] } } }, AdmissibilityCheckConfigurationError],
+    ['a missing assertionKinds rule', { admissible: { encounter: 'same', episode: 'same' } }, AdmissibilityCheckConfigurationError],
+    ['the authored JSON name of the kinds rule', { admissible: { encounter: 'same', episode: 'same', assertionKind: { in: [CD] } } }, AdmissibilityCheckConfigurationError],
+    ['a missing episode rule', { admissible: { encounter: 'same', assertionKinds: [CD] } }, AdmissibilityCheckConfigurationError],
     ['an extra rule', { admissible: { ...ADM, subject: { eq: [] } } }, AdmissibilityCheckConfigurationError],
     ['an array', { admissible: [ADM] }, AdmissibilityCheckConfigurationError],
     ['a precomputed S2', { s2: {} }, AdmissibilityCheckConfigurationError],
     ['a precomputed encounter result', { encounter: {} }, AdmissibilityCheckConfigurationError],
     ['an unexpected field', { rules: ADM }, AdmissibilityCheckConfigurationError],
-    ['an invalid encounter rule', { admissible: { ...ADM, encounter: SAME_EPISODE_RULE } }, EncounterCheckConfigurationError],
-    ['an invalid episode rule', { admissible: { ...ADM, episode: { eq: [] } } }, EpisodeCheckConfigurationError],
-    ['an invalid assertionKind rule', { admissible: { ...ADM, assertionKind: { in: ['PhoneCall'] } } }, AssertionKindCheckConfigurationError],
+    ['an invalid encounter rule', { admissible: { ...ADM, encounter: 'other' } }, EncounterCheckConfigurationError],
+    ['the authored JSON form of the encounter rule', { admissible: { ...ADM, encounter: SAME_ENCOUNTER_RULE } }, EncounterCheckConfigurationError],
+    ['an invalid episode rule', { admissible: { ...ADM, episode: 'earlier' } }, EpisodeCheckConfigurationError],
+    ['the authored JSON form of the episode rule', { admissible: { ...ADM, episode: SAME_EPISODE_RULE } }, EpisodeCheckConfigurationError],
+    ['an invalid assertionKinds rule', { admissible: { ...ADM, assertionKinds: ['PhoneCall'] } }, AssertionKindCheckConfigurationError],
     ['a malformed context encounter', { contextEncounter: { known: '' } }, EncounterCheckConfigurationError],
     ['a malformed context episode', { contextEpisode: { unknown: [] } }, EpisodeCheckConfigurationError],
     ['a missing context episode', { contextEpisode: undefined }, EpisodeCheckConfigurationError],
@@ -291,7 +294,7 @@ describe('combined admissibility: configuration, snapshot, determinism and detac
     const before = s1Of([rev('s1', 'r1', '1')]);
     const after = s1Of([rev('s1', 'r1', '1'), rev('s1', 'r1', '2', { encounter: 'N0', supersedes: sup('s1', 'r1', '1'), author: AMEND })]);
     const staleS2 = experimentalIdentifyCandidates({ s1: before, valueSet: PIN, expansion: VS });
-    const staleEnc = experimentalCheckEncounterScope({ s1: before, valueSet: PIN, expansion: VS, rule: SAME_ENCOUNTER_RULE, contextEncounter: N1 });
+    const staleEnc = experimentalCheckEncounterScope({ s1: before, valueSet: PIN, expansion: VS, rule: 'same', contextEncounter: N1 });
     expect(() => run(after, { s2: staleS2 })).toThrow(AdmissibilityCheckConfigurationError);
     expect(() => run(after, { encounterResult: staleEnc })).toThrow(AdmissibilityCheckConfigurationError);
     expect(shown(run(before), 's1/r1')).toEqual([ADMISSIBLE]);
@@ -339,7 +342,7 @@ describe('combined admissibility: configuration, snapshot, determinism and detac
     const ctxE = { unknown: ['Conflicting'] };
     const r = experimentalCheckAdmissibility({ s1: s, valueSet: PIN, expansion: VS, admissible, contextEncounter: N1, contextEpisode: ctxE as EpisodeBinding });
     const snapshot = JSON.stringify(r);
-    admissible.assertionKind.in.push(PR);
+    admissible.assertionKinds.push(PR);
     ctxE.unknown.push('Missing');
     (s.keys[0]!.causes as string[]).push('Invalid');
     expect(JSON.stringify(r)).toBe(snapshot);

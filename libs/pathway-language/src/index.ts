@@ -62,7 +62,7 @@ export type {
   ValueSetExpansion,
 } from './s2/types';
 export { checkEncounterScope as experimentalCheckEncounterScope, EncounterCheckConfigurationError } from './s3/encounter';
-export { EPISODE_ONLY_ENCOUNTER_RULE, SAME_ENCOUNTER_RULE } from './s3/types';
+export { EPISODE_ONLY_ENCOUNTER_RULE, SAME_ENCOUNTER_RULE, SAME_EPISODE_RULE } from './compile/compile';
 export type {
   ContextCause,
   EncounterBinding,
@@ -77,7 +77,6 @@ export {
   checkEpisodeScope as experimentalCheckEpisodeScope,
   EpisodeCheckConfigurationError,
 } from './s3/episode';
-export { SAME_EPISODE_RULE } from './s3/types';
 export type {
   EpisodeBinding,
   EpisodeCheckInput,

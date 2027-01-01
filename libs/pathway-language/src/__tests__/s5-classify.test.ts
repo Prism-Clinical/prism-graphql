@@ -249,7 +249,7 @@ describe('S5 classification: ownership boundary (unchanged from criterion evalua
     expect(() => experimentalClassifyRecord({ package: PKG, query: 'pv', s4, possibility: p })).toThrow(/not an EvidenceQuery/);
     const s1 = experimentalResolveRevisionHistory({ envelope: { recordType: RT, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: [rev('r1', '1')], retractions: [] });
     const unbound = experimentalSelect({
-      s3: experimentalCheckAdmissibility({ s1, valueSet: PIN, expansion: { id: PIN, expansion: EXP, coveredSystems: ['demo-cs'] }, admissible: { encounter: SAME_ENCOUNTER_RULE, episode: SAME_EPISODE_RULE, assertionKind: { in: ['ClinicianDocumented'] } }, contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' } }),
+      s3: experimentalCheckAdmissibility({ s1, valueSet: PIN, expansion: { id: PIN, expansion: EXP, coveredSystems: ['demo-cs'] }, admissible: { encounter: 'same', episode: 'same', assertionKinds: ['ClinicianDocumented'] }, contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' } }),
     });
     expect(() => run(unbound, first(unbound, 'r1'))).toThrow(/not bound to a query/);
     expect(() => run({ ...s4 }, p)).toThrow(CriteriaConfigurationError);

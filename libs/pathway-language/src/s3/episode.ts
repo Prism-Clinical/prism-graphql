@@ -8,10 +8,10 @@
  * deep-frozen.
  */
 import { detach } from '../compile/compile';
+import { readText } from '../s1/payload';
 import type { JsonObject } from '../s1/resolve';
 import { CONTEXT_CAUSES, checkScopeInput, exactRule, scopeKeys } from './scope';
 import {
-  SAME_EPISODE_RULE,
   type EpisodeBinding,
   type EpisodeCheckInput,
   type EpisodeCheckResult,
@@ -23,7 +23,7 @@ import {
 /** Invalid program, rule or configuration input. Never used for patient-evidence problems. */
 export class EpisodeCheckConfigurationError extends Error {}
 
-const RULE = exactRule(SAME_EPISODE_RULE);
+const RULE = exactRule('same');
 const INPUT_FIELDS = ['s1', 'valueSet', 'expansion', 'rule', 'contextEpisode'];
 const own = (o: object, k: string) => Object.prototype.hasOwnProperty.call(o, k);
 /**
@@ -51,15 +51,17 @@ export function checkContext(b: EpisodeBinding): void {
 /** Contract §2.5 `episode` rule for one record payload. Record and context findings accumulate. */
 function compare(payload: JsonObject, ctx: EpisodeBinding): EpisodeOutcome {
   const findings: EpisodeFinding[] = [];
-  const value = own(payload, 'episode') ? payload['episode'] : undefined;
-  if (value === undefined) findings.push({ cause: 'Missing', origin: 'record', reason: 'FieldAbsent:episode' });
-  else if (!episodeRef(value)) findings.push({ cause: 'Invalid', origin: 'record', reason: 'FieldMalformed:episode' });
+  const read = readText(payload, 'episode');
+  // Text that is not a well-formed EpisodeRef is malformed here, like a value that is not text.
+  const value = read.state === 'present' && episodeRef(read.value) ? read.value : null;
+  if (read.state === 'absent') findings.push({ cause: 'Missing', origin: 'record', reason: 'FieldAbsent:episode' });
+  else if (value === null) findings.push({ cause: 'Invalid', origin: 'record', reason: 'FieldMalformed:episode' });
   if ('unknown' in ctx) {
     for (const cause of CONTEXT_CAUSES) {
       if (ctx.unknown.includes(cause)) findings.push({ cause, origin: 'context.episode', reason: 'ContextUnknown:episode' });
     }
   }
-  if (findings.length > 0 || !episodeRef(value) || !('known' in ctx)) return { outcome: 'Unresolved', findings };
+  if (findings.length > 0 || value === null || !('known' in ctx)) return { outcome: 'Unresolved', findings };
   // Identity is exact string equality: no normalization, and no other field is consulted.
   return value === ctx.known
     ? { outcome: 'Matches', recordEpisode: value }

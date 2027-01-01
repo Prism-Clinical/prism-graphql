@@ -13,7 +13,6 @@ import { compareCodePoints, type JsonObject } from '../s1/resolve';
 import { DEMO_AUTHORITY_RULE, type JsonValue } from '../s1/types';
 import { expansionProblem } from '../s2/identify';
 import type { ValueSetExpansion } from '../s2/types';
-import { EPISODE_ONLY_ENCOUNTER_RULE, SAME_ENCOUNTER_RULE } from '../s3/types';
 import type {
   AssessmentDescriptor,
   CompiledDeclaration,
@@ -41,7 +40,14 @@ export { compiledKind, contractHoles, detach };
 // ---------- pinned catalogue for this subset (demo-model@0.1, contract §1.2; CANONICALIZATION.md §2)
 
 export { ENUMS };
-const EPISODE_RULE = { eq: [{ field: ['c', 'episode'] }, { ref: 'ctx.episode' }] };
+/**
+ * The authored forms of the three admissible rules in a JSON program (contract §7.1). They are recognized here,
+ * by their canonical bytes, and nowhere else: the engine reads the compiled settings (card P3.11).
+ */
+export const SAME_EPISODE_RULE = { eq: [{ field: ['c', 'episode'] }, { ref: 'ctx.episode' }] } as const;
+export const SAME_ENCOUNTER_RULE = { eq: [{ field: ['c', 'encounter'] }, { ref: 'ctx.encounter' }] } as const;
+/** The episode-only form of `admissible.encounter` (contract §2.4, D-R7-1(c)). Frozen: a consumer cannot change what it says. */
+export const EPISODE_ONLY_ENCOUNTER_RULE = Object.freeze({ anyInEpisode: true } as const);
 
 /** Expression forms the language catalogue recognizes; only some are supported in each position. */
 const KNOWN_FORMS = new Set(['ref', 'evidenceValue', 'all', 'any', 'not', 'eq', 'in', 'field', 'enum', 'hole', 'call']);
@@ -67,7 +73,7 @@ const SAME_ENCOUNTER = canon(SAME_ENCOUNTER_RULE);
 /** The episode-only form (contract §2.4, D-R7-1(c)); legal for `encounter` only. */
 const EPISODE_ONLY_ENCOUNTER = canon(EPISODE_ONLY_ENCOUNTER_RULE);
 
-const SAME_EPISODE = canon(EPISODE_RULE);
+const SAME_EPISODE = canon(SAME_EPISODE_RULE);
 
 type Target = { kind: 'Decision' | 'Evidence<Boolean>' | 'Finding' | 'Recommendation' | 'Reference' } | 'ambiguous';
 type HoleType = HoleInfo['type'];

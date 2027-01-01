@@ -225,7 +225,7 @@ describe('R8a S3: the episode-only encounter rule is not consulted', () => {
   const s1 = (records: J[]) =>
     experimentalResolveRevisionHistory({ envelope: { recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: ['s1', 's2'] }, authorityRule: 'demo-policy/same-source-amend@1', revisions: records as JsonValue[], retractions: [] } as never);
   const check = (rule: unknown, records: J[], ctx: J) =>
-    experimentalCheckEncounterScope({ s1: s1(records), valueSet: 'demo-vs/item-x@1', expansion: { id: 'demo-vs/item-x@1', expansion: [{ system: 'demo-cs', code: 'item-x' }], coveredSystems: ['demo-cs'] }, rule, contextEncounter: ctx as never });
+    experimentalCheckEncounterScope({ s1: s1(records), valueSet: 'demo-vs/item-x@1', expansion: { id: 'demo-vs/item-x@1', expansion: [{ system: 'demo-cs', code: 'item-x' }], coveredSystems: ['demo-cs'] }, rule: rule as never, contextEncounter: ctx as never });
   const outcome = (r: ReturnType<typeof check>) => (r.keys[0]!.possibilities[0] as J).encounter;
   it.each([
     ['other encounter', { encounter: 'N0' }, { known: 'N1' }],
@@ -235,18 +235,19 @@ describe('R8a S3: the episode-only encounter rule is not consulted', () => {
   ])('%s → NotConsulted with no findings', (_n, over, ctx) => {
     const r = rec(over as J);
     if ((over as J).encounter === undefined && 'encounter' in over) delete r.encounter;
-    const res = check(EPISODE_ONLY_ENCOUNTER_RULE, [r], ctx);
+    const res = check('any', [r], ctx);
     expect(res.check).toBe('episode-only');
     expect(outcome(res)).toEqual({ outcome: 'NotConsulted' });
   });
   it('same-encounter control is unchanged (DoesNotMatch, check same-encounter)', () => {
-    const res = check(SAME_ENCOUNTER_RULE, [rec({ encounter: 'N0' })], { known: 'N1' });
+    const res = check('same', [rec({ encounter: 'N0' })], { known: 'N1' });
     expect(res.check).toBe('same-encounter');
     expect(outcome(res)).toEqual({ outcome: 'DoesNotMatch', reason: 'OtherEncounter', recordEncounter: 'N0', contextEncounter: 'N1' });
   });
   it('a malformed Known context is still a configuration error; other rule shapes are rejected', () => {
-    expect(errorOf(() => check(EO, [rec()], { known: '' }))).toBeInstanceOf(EncounterCheckConfigurationError);
-    for (const bad of [{ anyInEpisode: false }, { anyInEpisode: true, x: 1 }, null]) expect(errorOf(() => check(bad, [rec()], { known: 'N1' }))).toBeInstanceOf(EncounterCheckConfigurationError);
+    expect(errorOf(() => check('any', [rec()], { known: '' }))).toBeInstanceOf(EncounterCheckConfigurationError);
+    // The authored JSON forms are the compiler's to read: S3 takes the compiled setting only (card P3.11).
+    for (const bad of [EO, SAME, 'other', { anyInEpisode: false }, { anyInEpisode: true, x: 1 }, null]) expect(errorOf(() => check(bad, [rec()], { known: 'N1' }))).toBeInstanceOf(EncounterCheckConfigurationError);
   });
   it('the combined S3 result is Admissible under episode-only for an earlier encounter (case 150 at S3)', () => {
     const s4 = experimentalSelectForQuery({ package: DEO, query: 'q.demo', subject: 'P1', revisions: [rec({ encounter: 'N0' })] as JsonValue[], retractions: [], contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' }, snapshot: { id: 'snap-1', coverage: COVERAGE as never, failures: [], rejectedItems: [] } } as never) as J;

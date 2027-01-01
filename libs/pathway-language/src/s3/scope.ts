@@ -3,7 +3,7 @@
  * that: input-boundary checks and the walk over S2's possibilities. Each rule's own syntax,
  * comparison and findings stay in its own module.
  */
-import { canonicalJson, retainedPayload } from '../s1/payload';
+import { retainedPayload } from '../s1/payload';
 import { compareCodePoints, type JsonObject } from '../s1/resolve';
 import type { Defect, KeyResolution, KeyStatus, RecordKey, S1Cause, S1Result } from '../s1/types';
 import { identifyCandidates } from '../s2/identify';
@@ -13,22 +13,14 @@ import type { ContextCause } from './types';
 /** Stage A §4.1 order. */
 export const CONTEXT_CAUSES: readonly ContextCause[] = ['Missing', 'Conflicting', 'Unavailable', 'Invalid', 'Inadmissible', 'InsufficientEvidence'];
 
-/** A rule check that accepts exactly one authored node, by canonical bytes. */
-export function exactRule(expected: unknown): (rule: unknown) => string | null {
-  const bytes = canonicalJson(expected as never);
-  return (rule) => {
-    try {
-      if (canonicalJson(rule as never) === bytes) return null;
-    } catch {
-      // unrepresentable rule: rejected below
-    }
-    return `unsupported rule ${JSON.stringify(rule)}; expected ${bytes}`;
-  };
+/** A rule check that accepts exactly the given values of a typed setting (card P3.11). */
+export function exactRule(...allowed: readonly string[]): (rule: unknown) => string | null {
+  return (rule) => (typeof rule === 'string' && allowed.includes(rule) ? null : `unsupported rule ${JSON.stringify(rule) ?? String(rule)}; expected ${allowed.map((a) => JSON.stringify(a)).join(' or ')}`);
 }
 
 /**
  * Throws `fail` unless `input` is an object with only `fields` and carries an S1 result, and
- * `ruleProblem(rule)` finds nothing. Rules are recognized, never interpreted.
+ * `ruleProblem(rule)` finds nothing.
  */
 export function checkScopeInput(
   input: unknown,

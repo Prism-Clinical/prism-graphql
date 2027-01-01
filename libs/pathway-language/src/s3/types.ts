@@ -6,6 +6,7 @@
  * and §2.4. This is not the S3 result: matching the encounter does not make a record admissible,
  * and no per-key admissibility decision, evidence result or Need is produced.
  */
+import type { EncounterRule, EpisodeRule } from '../compile/types';
 import type { Defect, KeyStatus, NodeRef, RecordKey, S1Cause, S1Result } from '../s1/types';
 import type { S2Finding, ValueSetExpansion } from '../s2/types';
 
@@ -19,22 +20,6 @@ export type ContextCause = 'Missing' | 'Conflicting' | 'Unavailable' | 'Invalid'
 export type EncounterBinding = { readonly known: string } | { readonly unknown: readonly ContextCause[] };
 
 /**
- * The authored rule this check consumes, exactly as written in the query contract's
- * `admissible.encounter` (contract §7.1). It is recognized, not interpreted: any other shape is
- * a configuration error.
- */
-export const SAME_ENCOUNTER_RULE = { eq: [{ field: ['c', 'encounter'] }, { ref: 'ctx.encounter' }] } as const;
-
-/**
- * The episode-only form of `admissible.encounter` (contract §2.4, D-R7-1(c)): exactly this object.
- * The rule is then not consulted: outcome `NotConsulted`, no findings, and neither the record's nor
- * the context's encounter is read. Recognized, not interpreted, like SAME_ENCOUNTER_RULE.
- * Frozen: a consumer cannot change what the exported value says (R8a review F1). The engine never
- * reads it at call time; every recognizer captures its canonical bytes privately.
- */
-export const EPISODE_ONLY_ENCOUNTER_RULE = Object.freeze({ anyInEpisode: true } as const);
-
-/**
  * There is deliberately no S2 parameter. The check runs S2 itself on the supplied `s1` with the
  * supplied pin and expansion, so it cannot combine S1 and S2 results from different snapshots
  * (review of b8eb6fe). Any other input field is rejected.
@@ -44,8 +29,12 @@ export interface EncounterCheckInput {
   /** S2 parameters: the query's `retrieve.valueSet` pin and the supplied expansion (contract §2.3). */
   readonly valueSet: string;
   readonly expansion: ValueSetExpansion;
-  /** The authored `admissible.encounter` node; must equal SAME_ENCOUNTER_RULE or EPISODE_ONLY_ENCOUNTER_RULE. */
-  readonly rule: unknown;
+  /**
+   * The compiled setting `admissible.encounter` (card P3.11): `'same'` admits records of the evaluation's encounter.
+   * With `'any'` the rule is not consulted: outcome `NotConsulted`, no findings, and neither the record's nor the
+   * context's encounter is read (contract §2.4, D-R7-1(c)). Any other value is a configuration error.
+   */
+  readonly rule: EncounterRule;
   readonly contextEncounter: EncounterBinding;
 }
 
@@ -117,19 +106,13 @@ export interface EncounterCheckResult {
  */
 export type EpisodeBinding = { readonly known: string } | { readonly unknown: readonly ContextCause[] };
 
-/**
- * The authored rule this check consumes, exactly as written in the query contract's
- * `admissible.episode` (contract §7.1). Recognized, not interpreted.
- */
-export const SAME_EPISODE_RULE = { eq: [{ field: ['c', 'episode'] }, { ref: 'ctx.episode' }] } as const;
-
 /** As EncounterCheckInput: no S2 parameter, any other input field is rejected. */
 export interface EpisodeCheckInput {
   readonly s1: S1Result;
   readonly valueSet: string;
   readonly expansion: ValueSetExpansion;
-  /** The authored `admissible.episode` node; must equal SAME_EPISODE_RULE. */
-  readonly rule: unknown;
+  /** The compiled setting `admissible.episode` (card P3.11): `'same'`. Any other value is a configuration error. */
+  readonly rule: EpisodeRule;
   readonly contextEpisode: EpisodeBinding;
 }
 
@@ -189,15 +172,15 @@ export interface EpisodeCheckResult {
 // refutes anything (S5).
 
 /**
- * The authored `admissible.assertionKind` node, as written: `{in: [AssertionKind codes]}`. Any
- * other shape, a code outside the pinned enum, or a sparse/undefined element is a configuration
- * error. Duplicates have no effect; an explicitly authored empty set allows no kind (§2.6).
+ * `rule` is the compiled setting `admissible.assertionKinds`: the list of allowed AssertionKind codes. Anything
+ * that is not a list, a code outside the pinned enum, or a sparse/undefined element is a configuration
+ * error. Duplicates have no effect; an explicitly authored empty list allows no kind (§2.6).
  */
 export interface AssertionKindCheckInput {
   readonly s1: S1Result;
   readonly valueSet: string;
   readonly expansion: ValueSetExpansion;
-  readonly rule: unknown;
+  readonly rule: readonly string[];
 }
 
 export type AssertionKindFinding =
@@ -306,15 +289,15 @@ export interface KeyAdmissibility {
 }
 
 /**
- * Input: one S1 result, the S2 parameters, the query's authored `admissible` node as written (it
- * must hold exactly `encounter`, `episode` and `assertionKind`), and the evaluation context.
+ * Input: one S1 result, the S2 parameters, the query's compiled `admissible` settings (exactly
+ * `encounter`, `episode` and `assertionKinds`), and the evaluation context.
  * There is deliberately no way to supply S2 or individual rule results.
  */
 export interface AdmissibilityCheckInput {
   readonly s1: S1Result;
   readonly valueSet: string;
   readonly expansion: ValueSetExpansion;
-  readonly admissible: unknown;
+  readonly admissible: { readonly episode: EpisodeRule; readonly encounter: EncounterRule; readonly assertionKinds: readonly string[] };
   readonly contextEncounter: EncounterBinding;
   readonly contextEpisode: EpisodeBinding;
 }

@@ -27,6 +27,8 @@ const PIN = 'demo-vs/item-x@1';
 const VS: ValueSetExpansion = { id: PIN, expansion: [{ system: 'demo-cs', code: 'item-x' }], coveredSystems: ['demo-cs'] };
 const AMEND = { actor: 'u2', permissions: [DEMO_AMEND_PERMISSION] };
 const ADM = { encounter: SAME_ENCOUNTER_RULE, episode: SAME_EPISODE_RULE, assertionKind: { in: ['ClinicianDocumented'] } };
+/** The same three rules as the compiled settings that S3 reads (card P3.11). */
+const TYPED_ADM = { encounter: 'same', episode: 'same', assertionKinds: ['ClinicianDocumented'] } as const;
 const ITEM_Y = { system: 'demo-cs', code: 'item-y' }; // covered, not in the expansion: out of domain
 const OTHER = { system: 'other-cs', code: 'item-x' }; // uncovered system: candidacy unresolved
 
@@ -62,7 +64,7 @@ const retr = (id: string, localId: string, target: JsonValue, author: JsonValue 
 const s1Of = (revisions: JsonValue[], retractions: JsonValue[] = []): S1Result =>
   experimentalResolveRevisionHistory({ envelope: ENV, authorityRule: DEMO_AUTHORITY_RULE, revisions, retractions });
 const s3Of = (s1: S1Result): AdmissibilityCheckResult =>
-  experimentalCheckAdmissibility({ s1, valueSet: PIN, expansion: VS, admissible: ADM, contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' } });
+  experimentalCheckAdmissibility({ s1, valueSet: PIN, expansion: VS, admissible: TYPED_ADM, contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' } });
 const sel = (revisions: JsonValue[], retractions: JsonValue[] = []): SelectionResult => experimentalSelect({ s3: s3Of(s1Of(revisions, retractions)) });
 function key(r: SelectionResult, k: string): KeySelection {
   const found = r.keys.find((x) => `${x.key.source}/${x.key.localId}` === k);

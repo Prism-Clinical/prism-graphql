@@ -473,7 +473,8 @@ export function runFixtures(fixtures: readonly EvidenceFixture[] = EVIDENCE_FIXT
             s1: result,
             valueSet: pin,
             expansion,
-            rule: contract.admissible.encounter,
+            // The fixture states the authored JSON form; S3 reads the compiled setting (card P3.11).
+            rule: episodeOnly ? 'any' : 'same',
             contextEncounter: raw.contextEncounter,
           }),
         )
@@ -484,7 +485,7 @@ export function runFixtures(fixtures: readonly EvidenceFixture[] = EVIDENCE_FIXT
           s1: result,
           valueSet: pin,
           expansion,
-          rule: contract.admissible.episode,
+          rule: 'same',
           contextEpisode: raw.contextEpisode,
         })
       : null;
@@ -494,7 +495,7 @@ export function runFixtures(fixtures: readonly EvidenceFixture[] = EVIDENCE_FIXT
     // The assertionKind check runs wherever the query authors the rule; an invalid rule throws (a fixture defect).
     const akr = contract.admissible.assertionKind === undefined
       ? null
-      : experimentalCheckAssertionKind({ s1: result, valueSet: pin, expansion, rule: contract.admissible.assertionKind });
+      : experimentalCheckAssertionKind({ s1: result, valueSet: pin, expansion, rule: contract.admissible.assertionKind.in });
     const akNodes = new Map<string, Extract<PossibleAssertionKindScope, { kind: 'node' }>>();
     for (const k of akr?.keys ?? []) for (const p of k.possibilities) if (p.kind === 'node') akNodes.set(showRev(p.node.revision) + (p.node.digest ? `#${p.node.digest}` : ''), p);
     const akOutcome = (ref: string) => akNodes.get(ref)?.assertionKind.outcome ?? 'not checked';
@@ -504,7 +505,7 @@ export function runFixtures(fixtures: readonly EvidenceFixture[] = EVIDENCE_FIXT
           s1: result,
           valueSet: pin,
           expansion,
-          admissible: contract.admissible,
+          admissible: { episode: 'same', encounter: episodeOnly ? 'any' : 'same', assertionKinds: contract.admissible.assertionKind.in },
           contextEncounter: raw.contextEncounter,
           contextEpisode: raw.contextEpisode,
         })

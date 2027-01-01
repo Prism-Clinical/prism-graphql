@@ -1,5 +1,7 @@
 ## S3: combined admissibility per possible revision (I3)
 
+> **Changed by card P3.11.** The rule given to S3 is now the compiled setting, not the authored JSON node: `'same'` or `'any'` for the encounter (`'any'` is the episode-only rule), `'same'` for the episode, and the list of allowed kinds, `admissible.assertionKinds`. The authored JSON forms are read only by the compiler, and S3 rejects them. Where the text below says "authored rule" or "authored node", read "compiled setting". S2 and S3 read each record field as present, absent or malformed.
+
 This combines the three rules above into one S3 result **per possible revision or variant** (contract §2.7). It is all of I3 in the [first-program implementation contract](../../../../docs/superpowers/records/pathway-language/first-program-implementation-contract.md). It produces no key-level outcome, picks no current revision, decides no materiality and computes no evidence result (S4–S6).
 
 ```ts

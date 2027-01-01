@@ -5,16 +5,15 @@
  * Never reconstructs history, never reconsiders superseded or rejected revisions, never picks a
  * winner among possible currents, and applies no S5/S6 materiality filter.
  */
-import type { JsonValue, KeyResolution, NodeRef, PossibleCurrent, S1Result } from '../s1/types';
+import type { KeyResolution, NodeRef, PossibleCurrent } from '../s1/types';
 import { compareCodePoints, type JsonObject } from '../s1/resolve';
-import { isObject, retainedPayload } from '../s1/payload';
+import { isObject, readCode, retainedPayload, type Read } from '../s1/payload';
 import type { AnyCause, Code, KeyCandidacy, NodeCandidacy, PossibleCandidacy, S2Finding, S2Input, S2Result, ValueSetExpansion } from './types';
 
 /** Invalid program or configuration input. Never used for patient-evidence problems. */
 export class S2ConfigurationError extends Error {}
 
 const CAUSE_ORDER: readonly AnyCause[] = ['Missing', 'Conflicting', 'Unavailable', 'Invalid']; // Stage A §4.1
-const own = (o: JsonObject, k: string): JsonValue | undefined => (Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined);
 /**
  * Identifier syntax for the fictional model (contract §2.3): a string with at least one character
  * outside Unicode White_Space. Never trimmed or otherwise normalized.
@@ -52,19 +51,18 @@ function payloadOf(k: KeyResolution, node: NodeRef): JsonObject {
 
 function classify(node: NodeRef, payload: JsonObject, e: ValueSetExpansion): NodeCandidacy {
   const findings: S2Finding[] = [];
-  const concept = own(payload, 'concept');
+  const concept = readCode(payload);
   let code: Code | null = null;
-  if (concept === undefined) findings.push({ cause: 'Missing', reason: 'FieldAbsent:concept' });
-  else if (!isObject(concept)) findings.push({ cause: 'Invalid', reason: 'CodeMalformed' });
+  if (concept.state === 'absent') findings.push({ cause: 'Missing', reason: 'FieldAbsent:concept' });
+  else if (concept.state === 'malformed') findings.push({ cause: 'Invalid', reason: 'CodeMalformed' });
   else {
-    const system = own(concept, 'system');
-    const value = own(concept, 'code');
-    if (system === undefined) findings.push({ cause: 'Missing', reason: 'FieldAbsent:concept.system' });
-    if (value === undefined) findings.push({ cause: 'Missing', reason: 'FieldAbsent:concept.code' });
-    if ((system !== undefined && !identifier(system)) || (value !== undefined && !identifier(value))) {
-      findings.push({ cause: 'Invalid', reason: 'CodeMalformed' });
-    }
-    if (identifier(system) && identifier(value)) code = { system, code: value };
+    const { system, code: value } = concept.value;
+    if (system.state === 'absent') findings.push({ cause: 'Missing', reason: 'FieldAbsent:concept.system' });
+    if (value.state === 'absent') findings.push({ cause: 'Missing', reason: 'FieldAbsent:concept.code' });
+    // Text that is not a well-formed identifier is malformed here, like a value that is not text.
+    const bad = (part: Read<string>) => part.state === 'malformed' || (part.state === 'present' && !identifier(part.value));
+    if (bad(system) || bad(value)) findings.push({ cause: 'Invalid', reason: 'CodeMalformed' });
+    if (system.state === 'present' && value.state === 'present' && identifier(system.value) && identifier(value.value)) code = { system: system.value, code: value.value };
   }
   if (!code) return { kind: 'node', node, candidacy: 'Unresolved', findings };
   // Membership is decidable only inside a covered system; an uncovered system is not nonmembership.

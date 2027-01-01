@@ -27,6 +27,8 @@ const RT = 'demo-model/DemoAssessment@0.1';
 const PIN = 'demo-vs/item-x@1';
 const EXP = [{ system: 'demo-cs', code: 'item-x' }];
 const ADM = { encounter: SAME_ENCOUNTER_RULE, episode: SAME_EPISODE_RULE, assertionKind: { in: ['ClinicianDocumented'] } };
+/** The same three rules as the compiled settings that S3 reads (card P3.11). */
+const TYPED_ADM = { encounter: 'same', episode: 'same', assertionKinds: ['ClinicianDocumented'] } as const;
 const AMEND = { actor: 'u2', permissions: [DEMO_AMEND_PERMISSION] };
 function compiled(id = 'test.s5p'): CompiledPackage {
   const eq = (v: string) => ({ eq: [{ field: ['c', 'assertion'] }, { enum: `AssertionValue.${v}` }] });
@@ -291,7 +293,7 @@ describe('possible classes: ownership boundary', () => {
     expect(call({ key: keyOf(twin, k) })).toThrow(/not a key of this S4 result/);
     expect(call({ key: { ...key } })).toThrow(/not a key of this S4 result/);
     const s1 = experimentalResolveRevisionHistory({ envelope: { recordType: RT, subject: 'P1', sources: ['s1', 's2'] }, authorityRule: DEMO_AUTHORITY_RULE, revisions: [rev('r1', '1'), rev('r2', '1'), rev('r3', '1', { encounter: 'N0' })], retractions: [retraction('x1', 'r2', AMEND)] });
-    const unbound = experimentalSelect({ s3: experimentalCheckAdmissibility({ s1, valueSet: PIN, expansion: { id: PIN, expansion: EXP, coveredSystems: ['demo-cs'] }, admissible: ADM, contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' } }) });
+    const unbound = experimentalSelect({ s3: experimentalCheckAdmissibility({ s1, valueSet: PIN, expansion: { id: PIN, expansion: EXP, coveredSystems: ['demo-cs'] }, admissible: TYPED_ADM, contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' } }) });
     expect(call({ s4: unbound, key: keyOf(unbound, k) })).toThrow(/not bound to a query/);
   });
 

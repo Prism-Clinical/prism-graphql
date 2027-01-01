@@ -33,6 +33,8 @@ const PIN = 'demo-vs/item-x@1';
 const VS: ValueSetExpansion = { id: PIN, expansion: [{ system: 'demo-cs', code: 'item-x' }], coveredSystems: ['demo-cs'] };
 const AMEND = { actor: 'u2', permissions: [DEMO_AMEND_PERMISSION] };
 const ADM = { encounter: SAME_ENCOUNTER_RULE, episode: SAME_EPISODE_RULE, assertionKind: { in: ['ClinicianDocumented'] } };
+/** The same three rules as the compiled settings that S3 reads (card P3.11). */
+const TYPED_ADM = { encounter: 'same', episode: 'same', assertionKinds: ['ClinicianDocumented'] } as const;
 const EST = '/nodes/0/contract/establishes';
 const REF = '/nodes/0/contract/refutes';
 
@@ -96,7 +98,7 @@ const sup = (source: string, localId: string, revision: string) => ({ source, lo
 const s1Of = (revisions: JsonValue[], retractions: JsonValue[] = []): S1Result =>
   experimentalResolveRevisionHistory({ envelope: ENV, authorityRule: DEMO_AUTHORITY_RULE, revisions, retractions });
 const s3Of = (s1: S1Result) =>
-  experimentalCheckAdmissibility({ s1, valueSet: PIN, expansion: VS, admissible: ADM, contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' } });
+  experimentalCheckAdmissibility({ s1, valueSet: PIN, expansion: VS, admissible: TYPED_ADM, contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' } });
 /** Query-bound selection (contract §3.5): every authored setting comes from `pkg`'s query. */
 const sel = (revisions: JsonValue[], retractions: JsonValue[] = [], pkg: CompiledPackage = PKG, query = 'q'): SelectionResult =>
   experimentalSelectForQuery({ package: pkg, query, subject: 'P1', revisions, retractions, contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' } });

@@ -64,7 +64,7 @@ function check(revisions: JsonValue[], retractions: JsonValue[] = [], ctx: Encou
   return checkS1(s1Of(revisions, retractions), ctx);
 }
 const checkS1 = (s1: S1Result, ctx: EncounterBinding = N1): EncounterCheckResult =>
-  experimentalCheckEncounterScope({ s1, valueSet: PIN, expansion: VS, rule: SAME_ENCOUNTER_RULE, contextEncounter: ctx });
+  experimentalCheckEncounterScope({ s1, valueSet: PIN, expansion: VS, rule: 'same', contextEncounter: ctx });
 function key(r: EncounterCheckResult, k: string): KeyEncounterScope {
   const found = r.keys.find((x) => `${x.key.source}/${x.key.localId}` === k);
   if (!found) throw new Error(`key ${k} missing`);
@@ -198,7 +198,7 @@ describe('same-encounter check: S1 and S2 always come from one snapshot (review 
   const before = s1Of([rev('s1', 'r1', '1')]); // revision 1, encounter N1
   const staleS2 = experimentalIdentifyCandidates({ s1: before, valueSet: PIN, expansion: VS });
   const stale = (after: S1Result) => () =>
-    experimentalCheckEncounterScope({ s1: after, s2: staleS2, valueSet: PIN, expansion: VS, rule: SAME_ENCOUNTER_RULE, contextEncounter: N1 } as never);
+    experimentalCheckEncounterScope({ s1: after, s2: staleS2, valueSet: PIN, expansion: VS, rule: 'same', contextEncounter: N1 } as never);
 
   it('before any change, revision 1 matches N1', () => {
     expect(shown(checkS1(before), 's1/r1')).toEqual(['s1/r1@1 Matches']);
@@ -266,7 +266,7 @@ describe('same-encounter check: determinism and purity', () => {
     };
     const s1 = deepFreeze(s1Of(revisions, retractions));
     const expansion = deepFreeze(JSON.parse(JSON.stringify(VS)));
-    const rule = deepFreeze(JSON.parse(JSON.stringify(SAME_ENCOUNTER_RULE)));
+    const rule = 'same' as const;
     const ctx = deepFreeze({ known: 'N1' });
     const before = JSON.stringify([s1, expansion, rule, ctx]);
     expect(experimentalCheckEncounterScope({ s1, valueSet: PIN, expansion, rule, contextEncounter: ctx })).toEqual(base);
@@ -277,16 +277,19 @@ describe('same-encounter check: determinism and purity', () => {
 describe('same-encounter check: rule and configuration input', () => {
   const s1 = s1Of([rev('s1', 'r1', '1', { encounter: 7 })]);
   const run = (over: Record<string, unknown>) => () =>
-    experimentalCheckEncounterScope({ s1, valueSet: PIN, expansion: VS, rule: SAME_ENCOUNTER_RULE, contextEncounter: N1, ...over } as never);
+    experimentalCheckEncounterScope({ s1, valueSet: PIN, expansion: VS, rule: 'same', contextEncounter: N1, ...over } as never);
 
   it('consumes the authored rule exactly as the pinned query states it', () => {
     if ('hole' in DEMO.query.contract) throw new Error('q.demo has a contract');
     const { admissible } = DEMO.query.contract;
     expect(admissible.encounter).toEqual(SAME_ENCOUNTER_RULE);
-    expect(run({ rule: admissible.encounter })).not.toThrow();
+    // The authored JSON form is the compiler's to read. S3 reads the compiled setting (card P3.11).
+    expect(run({ rule: admissible.encounter })).toThrow();
+    expect(run({ rule: 'same' })).not.toThrow();
   });
 
   it.each([
+    ['a setting it does not have', { rule: 'other' }],
     ['no rule (never an invisible default)', { rule: undefined }],
     ['the episode rule', { rule: { eq: [{ field: ['c', 'episode'] }, { ref: 'ctx.episode' }] } }],
     ['operands swapped (not interpreted, only recognized)', { rule: { eq: [{ ref: 'ctx.encounter' }, { field: ['c', 'encounter'] }] } }],

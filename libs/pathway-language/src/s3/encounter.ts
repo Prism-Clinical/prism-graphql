@@ -6,11 +6,9 @@
  * admissibility rule and no S4–S6 selection, criteria or materiality.
  */
 import type { JsonObject } from '../s1/resolve';
-import { canonicalJson } from '../s1/payload';
+import { readText } from '../s1/payload';
 import { CONTEXT_CAUSES, checkScopeInput, exactRule, scopeKeys } from './scope';
 import {
-  EPISODE_ONLY_ENCOUNTER_RULE,
-  SAME_ENCOUNTER_RULE,
   type EncounterBinding,
   type EncounterCheckInput,
   type EncounterCheckResult,
@@ -22,13 +20,8 @@ import {
 /** Invalid program, rule or configuration input. Never used for patient-evidence problems. */
 export class EncounterCheckConfigurationError extends Error {}
 
-const SAME = exactRule(SAME_ENCOUNTER_RULE);
-const EPISODE_ONLY = exactRule(EPISODE_ONLY_ENCOUNTER_RULE);
-/** Exactly one of the two authored forms (contract §2.4); anything else is a configuration error. */
-const RULE = (rule: unknown): string | null =>
-  SAME(rule) === null || EPISODE_ONLY(rule) === null
-    ? null
-    : `unsupported rule ${JSON.stringify(rule)}; expected ${canonicalJson(SAME_ENCOUNTER_RULE as never)} or ${canonicalJson(EPISODE_ONLY_ENCOUNTER_RULE as never)}`;
+/** Exactly one of the two settings (contract §2.4); anything else is a configuration error. */
+const RULE = exactRule('same', 'any');
 const INPUT_FIELDS = ['s1', 'valueSet', 'expansion', 'rule', 'contextEncounter'];
 /**
  * EncounterRef syntax (contract §2.4), defined for encounters on its own: a string with at least
@@ -53,16 +46,17 @@ export function checkContext(b: EncounterBinding): void {
 /** Contract §2.2 `encounter` rule for one record payload. Record and context findings accumulate. */
 function compare(payload: JsonObject, ctx: EncounterBinding): EncounterOutcome {
   const findings: EncounterFinding[] = [];
-  const present = Object.prototype.hasOwnProperty.call(payload, 'encounter');
-  const value = present ? payload['encounter'] : undefined;
-  if (!present) findings.push({ cause: 'Missing', origin: 'record', reason: 'FieldAbsent:encounter' });
-  else if (!encounterRef(value)) findings.push({ cause: 'Invalid', origin: 'record', reason: 'FieldMalformed:encounter' });
+  const read = readText(payload, 'encounter');
+  // Text that is not a well-formed EncounterRef is malformed here, like a value that is not text.
+  const value = read.state === 'present' && encounterRef(read.value) ? read.value : null;
+  if (read.state === 'absent') findings.push({ cause: 'Missing', origin: 'record', reason: 'FieldAbsent:encounter' });
+  else if (value === null) findings.push({ cause: 'Invalid', origin: 'record', reason: 'FieldMalformed:encounter' });
   if ('unknown' in ctx) {
     for (const cause of CONTEXT_CAUSES) {
       if (ctx.unknown.includes(cause)) findings.push({ cause, origin: 'context.encounter', reason: 'ContextUnknown:encounter' });
     }
   }
-  if (findings.length > 0 || !encounterRef(value) || !('known' in ctx)) return { outcome: 'Unresolved', findings };
+  if (findings.length > 0 || value === null || !('known' in ctx)) return { outcome: 'Unresolved', findings };
   // Exact comparison: no normalization of either identifier.
   return value === ctx.known
     ? { outcome: 'Matches', recordEncounter: value }
@@ -76,7 +70,7 @@ export function checkEncounterScope(input: EncounterCheckInput): EncounterCheckR
   const { s1, valueSet, expansion, contextEncounter } = input;
   // Validated in every mode: a malformed Known context is a configuration error (D-R7-3).
   checkContext(contextEncounter);
-  const episodeOnly = EPISODE_ONLY(input.rule) === null;
+  const episodeOnly = input.rule === 'any';
   // S2 runs on this very S1 (it throws S2ConfigurationError for a bad pin or expansion).
   const { valueSet: pin, keys } = scopeKeys(s1, valueSet, expansion, (p, payload): PossibleEncounterScope =>
     p.candidacy === 'OutOfDomain'
