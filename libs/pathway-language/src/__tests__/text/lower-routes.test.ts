@@ -86,6 +86,14 @@ describe('P2.7a nodes: open, closed, cannot decide (TS4, TS5; R-SHAPE-7, R-SHAPE
   it('an unknown stop makes them unknown, and nothing else', () => {
     expect(states({ A: 'T', B: 'T', F: 'U' })).toEqual(['Unknown', 'Unknown', 'True']);
   });
+  it('every stop of a node counts, not only the first: each one closes it alone, and each one unknown leaves it undecided', () => {
+    const two = build(program('ABF', `${recommendation('X')}root "R" when "A holds" { stop when "B holds" stop when "F holds" recommend "X" }\n`));
+    expect(two.errors).toEqual([]);
+    const x = (B: Answer, F: Answer) => disposition(run(two.pkg, { A: 'T', B, F })['X']);
+    expect(x('F', 'F')).toBe('Proposed ELIGIBLE');
+    for (const [B, F] of [['T', 'F'], ['F', 'T'], ['T', 'U'], ['U', 'T'], ['T', 'T']] as const) expect(x(B, F)).toBe('NotApplicable NOT_INDICATED');
+    for (const [B, F] of [['U', 'F'], ['F', 'U'], ['U', 'U']] as const) expect(x(B, F)).toBe('Unresolved ELIGIBILITY_UNRESOLVED');
+  });
   it('a node is closed when its own condition is false, whatever is before it', () => {
     expect(states({ A: 'T', B: 'F', F: 'F' })).toEqual(['True', 'False', 'True']);
     expect(states({ A: 'F', B: 'T', F: 'F' })).toEqual(['False', 'False', 'False']);

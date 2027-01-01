@@ -225,6 +225,10 @@ describe('P2.8 dependencies and loops (R-DL-2, R-DL-3)', () => {
       `CYCLIC_EXECUTION_DEPENDENCY 17:8 [S] "S" reads itself, so it could never be worked out. A condition may not depend on its own result.`,
     ]);
   });
+  it('a loop through "not" is a loop', () => {
+    expect(compileText(body(`define "S": not "S"\n`), 'x.ppl').diagnostics.map((d) => `${d.code} [${d.rule}]`)).toEqual(['CYCLIC_EXECUTION_DEPENDENCY [S]']);
+    expect(compileText(body(`define "P": not "Q"\ndefine "Q": "P"\n`), 'x.ppl').diagnostics.map((d) => `${d.code} [${d.rule}]`)).toEqual(['CYCLIC_EXECUTION_DEPENDENCY [P]']);
+  });
   it('two separate loops are two errors; a loop through the applicability is one too; preview refuses them as well', () => {
     const source = body(`define "P": "Q"\ndefine "Q": "P"\ndefine "X": "In scope"\n`, '"X"');
     for (const result of [compileText(source, 'x.ppl'), compileTextPreview(source, 'x.ppl')]) {
@@ -236,6 +240,19 @@ describe('P2.8 dependencies and loops (R-DL-2, R-DL-3)', () => {
     const result = compileText(body(`finding "F": "D3" label 'L'\ndefine "D3": "D2"\ndefine "D1": "A holds"\ndefine "D2": "D1" and "B1"\ndefine "B1": "In scope"\n`), 'x.ppl');
     if (result.outcome !== 'Compiled') throw new Error(result.diagnostics.map(show).join('\n'));
     expect(result.package.declarations.map((d) => d.id)).toEqual(['Fact A', 'In scope', 'A holds', 'B1', 'D1', 'D2', 'D3', 'F']);
+  });
+  // "Z" comes after its reader by name, so only the recorded dependency can put it first.
+  it('what is under "not" is read, and comes first', () => {
+    const result = compileText(body(`define "D": not "Z"\ndefine "Z": "A holds"\n`), 'x.ppl');
+    if (result.outcome !== 'Compiled') throw new Error(result.diagnostics.map(show).join('\n'));
+    expect(result.package.declarations.map((d) => d.id)).toEqual(['Fact A', 'In scope', 'A holds', 'Z', 'D']);
+    expect(result.package.dependencyEdges.map((e) => `${e.reader} reads ${e.read}`)).toContain('D reads Z');
+  });
+  it('a recommendation reads its exclusions, and comes after them', () => {
+    const result = compileText(body(`${recommendation('R', { indicated: 'indicated when "A holds"', excluded: 'excluded when "Z"' })}define "Z": "A holds"\n`), 'x.ppl');
+    if (result.outcome !== 'Compiled') throw new Error(result.diagnostics.map(show).join('\n'));
+    expect(result.package.declarations.map((d) => d.id)).toEqual(['Fact A', 'In scope', 'A holds', 'Z', 'R']);
+    expect(result.package.dependencyEdges.map((e) => `${e.reader} reads ${e.read}`)).toContain('R reads Z');
   });
   it('a recommendation reads the applicability without the author writing so, and routes are sorted with the rest', () => {
     const result = compileText(body(`root "Rt" when "A holds" { recommend "R" }\n${recommendation('R')}`), 'x.ppl');
