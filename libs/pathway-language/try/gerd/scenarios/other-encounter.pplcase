@@ -1,0 +1,15 @@
+// NONCLINICAL synthetic assessment: other-encounter; all other fields match affirmed.
+case "other-encounter"
+  program "trial.gerd.synthetic-assessment" version '0'
+  subject 'P1' episode 'E1' encounter 'N1'
+  snapshot 'snap-1'
+  record Tuple { source: 's1', localId: 'r1', revision: '1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', episode: 'E1', encounter: 'N2', concept: Tuple { system: 'demo-cs', code: 'item-x' }, assertion: 'Affirmed', assertionKind: 'ClinicianDocumented', author: Tuple { actor: 'u1', permissions: { } }, provenance: Tuple { acquisition: 'a0', sourceRecordRef: 's1:r1:1' } }
+  retractions none
+  coverage Tuple { id: 'cov-all', appliesTo: 'snap-1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: { 's1', 's2' }, status: 'Complete', attestedBy: 'demo-adapter@1' }
+  coverage Tuple { id: 'cov-assess', appliesTo: 'snap-1', recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: { 's-assess' }, status: 'Complete', attestedBy: 'assessment-harness@1' }
+  failures none
+  rejected none
+  expect define "applicability" True supported by none
+  expect evidence "q.demo" Unknown because Inadmissible
+  expect define "p.demo" Unknown because Inadmissible
+  expect finding "f.demo" Unknown because Inadmissible

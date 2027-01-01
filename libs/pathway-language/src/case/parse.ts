@@ -495,7 +495,11 @@ function expectLine(tokens: readonly Token[], reader: Reader): CaseExpectNode | 
     if (word() === 'supported' && tokens[at + 1]?.text === 'by') {
       if (value !== 'True' && value !== 'False') return wrong(`'supported by' names the records behind a True or False result, and this line expects ${value}.`);
       at += 2;
-      supportedBy = list((token) => (token.type === PplParser.STRING ? (reader.text(token)?.value ?? null) : wrong(`A supporting record is written in single quotes as source/localId@revision, such as 's1/r1@1', but found ${show(token)}.`, token)), 'A supporting record');
+      // `supported by none` says that no record stands behind the result, which differs from not saying.
+      if (word() === 'none') {
+        at += 1;
+        supportedBy = [];
+      } else supportedBy = list((token) => (token.type === PplParser.STRING ? (reader.text(token)?.value ?? null) : wrong(`A supporting record is written in single quotes as source/localId@revision, such as 's1/r1@1', but found ${show(token)}.`, token)), 'A supporting record');
       if (supportedBy === null) return null;
     }
   }
