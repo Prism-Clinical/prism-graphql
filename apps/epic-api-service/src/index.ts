@@ -119,6 +119,20 @@ interface SyncError {
 
 const logger = createLogger("epic-api-service");
 
+// A visit that could not be saved is an error, even though the snapshot itself succeeds.
+function logVisitSync(
+  kind: "Encounters" | "Appointments",
+  result: { synced: number; errors: string[] },
+  context: { requestId: string; epicPatientId: string }
+): void {
+  const details = { ...context, synced: result.synced, failed: result.errors.length, errors: result.errors };
+  if (result.errors.length > 0) {
+    logger.error(`${kind} could not all be saved as visits`, undefined, details);
+  } else {
+    logger.info(`${kind} synced to visits`, details);
+  }
+}
+
 // =============================================================================
 // SCHEMA
 // =============================================================================
@@ -1318,19 +1332,19 @@ export const resolvers = {
         try {
           if (encounters.length > 0) {
             const encounterSync = await syncEncountersToVisits(epicPatientId, "system", "system", encounters);
-            logger.info("Encounters synced to visits", { requestId, epicPatientId, synced: encounterSync.synced, errors: encounterSync.errors });
+            logVisitSync("Encounters", encounterSync, { requestId, epicPatientId });
           }
           if (appointments.length > 0) {
             const appointmentSync = await syncAppointmentsToVisits(epicPatientId, "system", "system", appointments);
-            logger.info("Appointments synced to visits", { requestId, epicPatientId, synced: appointmentSync.synced, errors: appointmentSync.errors });
+            logVisitSync("Appointments", appointmentSync, { requestId, epicPatientId });
           }
         } catch (syncError) {
           // Don't fail the snapshot if visit sync fails
-          logger.warn("Failed to sync encounters/appointments to visits", {
-            requestId,
-            epicPatientId,
-            error: syncError instanceof Error ? syncError.message : "Unknown error",
-          });
+          logger.error(
+            "Failed to sync encounters/appointments to visits",
+            syncError instanceof Error ? syncError : undefined,
+            { requestId, epicPatientId }
+          );
         }
       }
 
