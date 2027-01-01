@@ -363,7 +363,7 @@ describe('syntax errors', () => {
     ["subject 'p1'", "A case file starts with 'case' and the name of the case in double quotes, but found 'subject'."],
     ['case', "Expected a name in double quotes or a word after 'case', but the statement ends here."],
     [`${HEAD}  record 'x'`, "'record' is followed by a Tuple: record Tuple { … }."],
-    [`${HEAD}  subject Tuple { }`, "'subject' is not followed by a Tuple. The statements of a case are 'program', 'subject', 'episode', 'encounter', 'snapshot', 'today', 'record', 'retraction', 'coverage', 'failure' and 'rejected'."],
+    [`${HEAD}  subject Tuple { }`, "'subject' is not followed by a Tuple. The statements of a case are 'program', 'subject', 'episode', 'encounter', 'snapshot', 'today', 'record', 'retraction', 'coverage', 'failure', 'rejected' and 'expect'."],
     [`${HEAD}  today 'x'`, "'today' is followed by a date, such as @2026-12-27."],
   ])('%j', (text, message) => {
     const result = read(text);

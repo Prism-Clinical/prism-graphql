@@ -22,14 +22,14 @@ import {
 export const ALLOWED = {
   positions: 'A position is a JSON pointer in one and file:line:column in the other, so positions and traces are not compared (T1).',
   oneItemAll: 'A one-item "all" has no text form and becomes the item itself (T1; PSC D3).',
-  libraryVersion: "Text adds the library version, '0' unless the history gives a better one (R-LANG-9; PSC A17). It is in no package and no identity.",
+  libraryVersion: "Text adds the library version, '0' unless the history gives a better one (R-LANG-9; PSC A17). The text package keeps it as `libraryVersion`, for a case's `program` line (R-CASE-8). It is in no identity.",
   directionAndStrength: "Text adds 'direction for' and 'strength none' to each recommendation, which JSON lacks. Neither is compiled yet.",
   removedFields: 'Text has no package.state, sourceStatus (now the library rationale), subject, output, answerType, capabilityProfileVersion or obligations (R-LANG-9). None is in a compiled package.',
   undecidedCode: 'UNRESOLVED_AUTHORING_HOLE is called UNDECIDED_ITEM in text (spec 6.5).',
 } as const;
 
-const POSITION_KEYS = new Set(['location', 'locations', 'source', 'trace']);
-/** Without positions and traces, and with each one-item `all` in a condition replaced by its item. */
+const POSITION_KEYS = new Set(['location', 'locations', 'source', 'trace', 'libraryVersion']);
+/** Without positions, traces and the library version, and with each one-item `all` in a condition replaced by its item. */
 function normal(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(normal);
   if (value === null || typeof value !== 'object') return value;

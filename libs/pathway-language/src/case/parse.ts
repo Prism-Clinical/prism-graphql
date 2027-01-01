@@ -54,16 +54,16 @@ import { scanSource } from '../text/source';
 import type { Position, Span } from '../text/span';
 import { decodeText, endOf, spanBetween, startOf } from '../text/text';
 import type { TextNode } from '../text/tree';
-import type { CaseFieldNode, CaseFileNode, CaseNode, CaseStatementNode, CaseValueNode } from './tree';
+import { DECISIONS, DISPOSITIONS, EXPECT_KINDS, type CaseExpectNode, type CaseFieldNode, type CaseFileNode, type CaseNode, type CaseStatementNode, type CaseValueNode } from './tree';
 
 const literal = (word: string): number => PplParser.literalNames.indexOf(`'${word}'`);
 const CASE = literal('case');
 const OPEN = literal('{');
 const CLOSE = literal('}');
 const CONTEXT_WORDS = [literal('episode'), literal('encounter')];
-/** The words that begin a statement of a case. `expect` begins one that card P3.5 reads. */
+/** The words that begin a statement of a case. */
 const STATEMENT_WORDS = ['program', 'subject', 'snapshot', 'today', 'now', 'started', 'record', 'retraction', 'retractions', 'coverage', 'failure', 'failures', 'rejected', 'expect'];
-const STATEMENTS = "The statements of a case are 'program', 'subject', 'episode', 'encounter', 'snapshot', 'today', 'record', 'retraction', 'coverage', 'failure' and 'rejected'.";
+const STATEMENTS = "The statements of a case are 'program', 'subject', 'episode', 'encounter', 'snapshot', 'today', 'record', 'retraction', 'coverage', 'failure', 'rejected' and 'expect'.";
 const KINDS = ['null', 'number', 'boolean', 'text', 'structure'];
 const OPEN_POINT_4 = 'How a case writes a time of day is not decided yet (open point 4 on clinic dates), so a case can only write a date.';
 const before = (a: Position, b: Position): boolean => a.line < b.line || (a.line === b.line && a.column < b.column);
@@ -126,8 +126,8 @@ function parsePiece(header: readonly Token[], piece: readonly Token[]): CaseStat
 /** Reads one case's fields and values. One per file, so that `report` knows the file. */
 class Reader {
   constructor(
-    private readonly file: string,
-    private readonly report: Report,
+    readonly file: string,
+    readonly report: Report,
   ) {}
 
   span(ctx: { start: Token | null; stop: Token | null }): Span {
@@ -404,6 +404,74 @@ function cut(tokens: readonly Token[], starts: (token: Token) => boolean): Token
   return pieces;
 }
 
+const EXPECT_FORM = `An expected result is written: expect evidence "Name" Unknown because Missing; expect define "Name" True supported by 's1/r1@1'; expect recommendation "Name" Proposed; or expect marker "Name".`;
+
+/**
+ * Reads one `expect` line from its tokens (card P3.5). Its words are checked here and mean nothing to the
+ * grammar. Null when the line is wrong (reported).
+ */
+function expectLine(tokens: readonly Token[], reader: Reader): CaseExpectNode | null {
+  const span = spanBetween(reader.file, tokens[0]!, tokens.at(-1)!);
+  let at = 1;
+  const wrong = (message: string, token: Token | undefined = tokens[at]): null => {
+    reader.report('SYNTAX_ERROR', token === undefined ? span : reader.tokenSpan(token), message);
+    return null;
+  };
+  const word = (): string | undefined => tokens[at]?.text ?? undefined;
+  /** One or more items with commas between them. */
+  const list = <T>(item: (token: Token) => T | null, what: string): T[] | null => {
+    const items: T[] = [];
+    for (;;) {
+      const token = tokens[at];
+      if (token === undefined) return wrong(`${what} is missing here. ${EXPECT_FORM}`, tokens.at(-1));
+      const read = item(token);
+      if (read === null) return null;
+      items.push(read);
+      at += 1;
+      if (word() !== ',') return items;
+      at += 1;
+    }
+  };
+
+  const kind = EXPECT_KINDS.find((k) => k === word());
+  if (kind === undefined) return wrong(`'expect' is followed by ${EXPECT_KINDS.join(', ').replace(/, ([^,]*)$/, ' or $1')}. ${EXPECT_FORM}`, tokens[at] ?? tokens[0]);
+  at += 1;
+  const nameToken = tokens[at];
+  if (nameToken?.type !== PplParser.QUOTEDIDENTIFIER) return wrong(`'expect ${kind}' is followed by the name of the rule in double quotes.`, nameToken ?? tokens[at - 1]);
+  const name = reader.text(nameToken);
+  if (name === null) return null;
+  at += 1;
+
+  let value: CaseExpectNode['value'] = null;
+  let causes: string[] | null = null;
+  let supportedBy: string[] | null = null;
+  if (kind !== 'marker') {
+    const allowed: readonly string[] = kind === 'recommendation' ? DISPOSITIONS : DECISIONS;
+    // SPEC 4.4 writes `Unknown` and VOCAB 8.3 writes `false`, so a decision is read in either case.
+    const written = word();
+    const found = allowed.find((v) => v === written || (kind !== 'recommendation' && v.toLowerCase() === written));
+    if (found === undefined) return wrong(`The expected result of ${kind === 'recommendation' ? 'a recommendation' : kind === 'evidence' ? 'evidence' : `a ${kind}`} is ${allowed.join(', ').replace(/, ([^,]*)$/, ' or $1')}.`, tokens[at] ?? tokens[at - 1]);
+    value = found as CaseExpectNode['value'];
+    at += 1;
+    if (word() === 'because') {
+      if (value !== 'Unknown') return wrong(`'because' gives the causes of an Unknown result, and this line expects ${value}.`);
+      at += 1;
+      causes = list((token) => (CAUSES.includes(token.text ?? '') ? token.text! : wrong(`${show(token)} is not a cause. The causes are ${CAUSES.join(', ')}.`, token)), 'A cause');
+      if (causes === null) return null;
+    } else if (value === 'Unknown') {
+      return wrong(`An Unknown result states its causes: expect ${kind} "${name.value}" Unknown because Missing.`, tokens[at - 1]);
+    }
+    if (word() === 'supported' && tokens[at + 1]?.text === 'by') {
+      if (value !== 'True' && value !== 'False') return wrong(`'supported by' names the records behind a True or False result, and this line expects ${value}.`);
+      at += 2;
+      supportedBy = list((token) => (token.type === PplParser.STRING ? (reader.text(token)?.value ?? null) : wrong(`A supporting record is written in single quotes as source/localId@revision, such as 's1/r1@1', but found ${show(token)}.`, token)), 'A supporting record');
+      if (supportedBy === null) return null;
+    }
+  }
+  if (tokens[at] !== undefined) return wrong(`${show(tokens[at]!)} does not belong here. ${EXPECT_FORM}`);
+  return { span, kind, name, value, causes, supportedBy };
+}
+
 /**
  * Reads a case file and reports its errors. `tree` is null when the source checks fail or there is any syntax
  * error. Otherwise it holds every case, and the diagnostics say which fields and statements are wrong.
@@ -470,14 +538,21 @@ export function parseCases(sourceText: string, fileName: string): { readonly tre
     const none = new Map<string, Span>();
     let previous = '';
     let caseBroken = false;
+    const expects: CaseExpectNode[] = [];
 
     for (const statement of statements) {
       const first = statement[0]!;
       const word = first.text ?? '';
       const after = previous;
       previous = word;
-      // Expected results are read by card P3.5; this slice reads no `expect` line.
-      if (word === 'expect') continue;
+      if (word === 'expect') {
+        const read = expectLine(statement, reader);
+        if (read === null) continue;
+        const earlier = expects.find((other) => other.name.value === read.name.value);
+        if (earlier === undefined) expects.push(read);
+        else report('REPEATED_CLAUSE', read.span, `"${read.name.value}" already has an expected result, on line ${earlier.span.start.line}. Each rule is expected once in a case.`, earlier.span);
+        continue;
+      }
       const parsed = parsePiece(header!, statement);
       if (parsed === null) continue;
       if ('at' in parsed) {
@@ -492,7 +567,12 @@ export function parseCases(sourceText: string, fileName: string): { readonly tre
 
       if (parsed instanceof CaseProgramContext) {
         if (word !== 'program') misplaced(Object.hasOwn(TUPLE_STATEMENTS, word) ? `a Tuple: ${word} Tuple { … }` : 'one value');
-        else if (once('program', span)) program = { span, library: parsed.qualifiedIdentifier().getText(), version: reader.text(parsed.versionSpecifier().STRING().symbol)?.value ?? '' };
+        else if (once('program', span)) {
+          // Each part of the name is read as in a program's `library` line, so a quoted name compares without its quotes.
+          const q = parsed.qualifiedIdentifier();
+          const parts = [...q.qualifier().map((part) => part.identifier()), q.identifier()].map((part) => reader.text(part.start!)?.value ?? '');
+          program = { span, library: parts.join('.'), version: reader.text(parsed.versionSpecifier().STRING().symbol)?.value ?? '' };
+        }
       } else if (parsed instanceof CaseTextContext) {
         if (word !== 'subject' && word !== 'snapshot') {
           misplaced(Object.hasOwn(TUPLE_STATEMENTS, word) ? `a Tuple: ${word} Tuple { … }` : word === 'program' ? "the library and its version: program Name version '1.0.0'" : 'a date, such as @2026-12-27');
@@ -579,7 +659,7 @@ export function parseCases(sourceText: string, fileName: string): { readonly tre
         report('SYNTAX_ERROR', name.span, thrown.message);
       }
     }
-    cases.push({ span: caseSpan, name, program, snapshot, context: built, records: stated.record, retractions: stated.retraction, coverage: stated.coverage, failures: stated.failure, rejected: stated.rejected });
+    cases.push({ span: caseSpan, name, program, snapshot, context: built, records: stated.record, retractions: stated.retraction, coverage: stated.coverage, failures: stated.failure, rejected: stated.rejected, expects });
   }
   rule = null;
   return done(broken ? null : { cases });

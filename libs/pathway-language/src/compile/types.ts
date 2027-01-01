@@ -251,6 +251,11 @@ export interface PreviewMarker {
 /** Content shared by both package kinds. Declarations are in a deterministic topological order. */
 export interface CompiledProgram<C extends QueryContract = QueryContract> {
   readonly packageId: string;
+  /**
+   * The version on the `library` line of a text program. Not part of any identity (R-ID-6). Omitted for a JSON
+   * program, which has none. A case's `program` line is checked against it (R-CASE-8).
+   */
+  readonly libraryVersion?: string;
   readonly languageVersion: 'ppl-1';
   readonly capabilityProfileVersion: 'ppl-core-v0';
   readonly applicabilityId: string;

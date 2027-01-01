@@ -1,7 +1,7 @@
 /**
  * The tree of a case file (card P3.3, SPEC 4.4). A case states a made-up patient. Its context and its records
  * are the typed values of `src/record/types.ts`, made by the one builder, so nothing here can hold a value the
- * engine would not accept. `expect` lines arrive with card P3.5.
+ * engine would not accept. Its `expect` lines are kept apart: only the comparison of `run.ts` reads them.
  */
 import type { AcquisitionFailure, CoverageStatement, EvaluationContext, EvidenceRecord, Field, Quantity, RejectedItem, Retraction } from '../record/types';
 import type { Span } from '../text/span';
@@ -25,6 +25,25 @@ export interface CaseNode {
   readonly coverage: readonly CaseStatementNode<CoverageStatement>[];
   readonly failures: readonly CaseStatementNode<AcquisitionFailure>[];
   readonly rejected: readonly CaseStatementNode<RejectedItem>[];
+  /** The expected results. The engine never receives them: `run.ts` reads them after the run (owner, 2027-01-01). */
+  readonly expects: readonly CaseExpectNode[];
+}
+
+export const EXPECT_KINDS = ['evidence', 'define', 'finding', 'recommendation', 'marker'] as const;
+export const DECISIONS = ['True', 'False', 'Unknown'] as const;
+export const DISPOSITIONS = ['Proposed', 'Withheld', 'Unresolved', 'NotApplicable'] as const;
+
+/** One `expect` line: what a named rule of the program should give for this patient. */
+export interface CaseExpectNode {
+  readonly span: Span;
+  readonly kind: (typeof EXPECT_KINDS)[number];
+  readonly name: TextNode;
+  /** A decision for evidence, a define or a finding; a disposition for a recommendation; null for a marker. */
+  readonly value: (typeof DECISIONS)[number] | (typeof DISPOSITIONS)[number] | null;
+  /** After `because`: always there with Unknown, never otherwise. */
+  readonly causes: readonly string[] | null;
+  /** After `supported by`, each as `source/localId@revision`. Null when the line does not state them. */
+  readonly supportedBy: readonly string[] | null;
 }
 
 /** One statement written as a Tuple: a record, a retraction, or a statement of the snapshot. */

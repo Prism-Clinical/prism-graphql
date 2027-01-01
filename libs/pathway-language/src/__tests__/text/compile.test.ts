@@ -19,7 +19,8 @@ import { fact, HEADER, recommendation, VALUE_SET } from './support';
 const LIB = join(__dirname, '../../..');
 const read = (path: string) => readFileSync(join(LIB, path), 'utf8');
 /** Positions differ between text and JSON: a text position is `file:line:column`, a JSON one is a pointer. */
-const withoutLocations = (value: unknown) => JSON.parse(JSON.stringify(value, (key, v) => (key === 'location' || key === 'locations' || key === 'source' ? undefined : v)));
+// A JSON program has no library version; the text compiler keeps the one on the `library` line (card P3.5).
+const withoutLocations = (value: unknown) => JSON.parse(JSON.stringify(value, (key, v) => (key === 'location' || key === 'locations' || key === 'source' || key === 'libraryVersion' ? undefined : v)));
 const show = (d: PplDiagnostic) => `${d.code} ${d.span.start.line}:${d.span.start.column} [${d.rule}] ${d.message}`;
 const codes = (r: { diagnostics: readonly PplDiagnostic[] }) => r.diagnostics.map((d) => d.code);
 const random = (seed: number) => () => {
