@@ -1,6 +1,6 @@
 // Throwaway check for docs/superpowers/specs/2027-01-01-ppl-epic-pregnancy-design.md. Not part of the library.
 // Run: node epic-pregnancy-check.mjs
-// 1. The example patient of section 2, by the rules R-PREG-4, 5, 8 and 12.
+// 1. The example patient of sections 3 and 5. Every number here (280 days, 44 weeks, 12 weeks) is what an example plan writes.
 // 2. Comparing a record by first and last possible day gives what trying every possible day gives.
 import assert from 'node:assert/strict';
 
@@ -16,8 +16,8 @@ function days(text, run) {
   return [m ? Date.UTC(y, m - 1, 1) / DAY : Date.UTC(y, 0, 1) / DAY, Math.min(end, run)];
 }
 
-// A pregnancy is { first: [a, b], last: [a, b] }, its possible first and last days. `after` is the extra time an item asks for.
-// `until` is the possible first day of the run's own pregnancy: under `earlier`, nothing from then on counts.
+// A pregnancy is { first: [a, b], last: [a, b] }, the possible first and last days of a timeframe. `after` is the item's `through … after`.
+// `until` is the possible first day of the current one: under `during earlier`, nothing from then on counts.
 export function during([r1, r2], preg, after = 0, until = null) {
   const end = [preg.last[0] + after, preg.last[1] + after];
   if (until) { end[0] = Math.min(end[0], until[0] - 1); end[1] = Math.min(end[1], until[1] - 1); }
@@ -40,20 +40,20 @@ const expected = {
 };
 for (const [d, want] of Object.entries(expected)) {
   const got = three(d);
-  console.log(d.padEnd(11), 'same:', got[0].padEnd(6), 'earlier:', got[1].padEnd(6), 'earlier through 12 weeks after:', got[2]);
+  console.log(d.padEnd(11), 'current:', got[0].padEnd(6), 'earlier:', got[1].padEnd(6), 'earlier through 12 weeks after:', got[2]);
   assert.deepEqual(got, want);
 }
 assert.deepEqual(three(null), ['doubt', 'doubt', 'doubt']);
 // Epic's own start date (the day the pregnancy was entered) would leave the culture of 20 August out.
 assert.equal(during(days('2026-08-20', run), { first: [n('2026-09-08'), n('2026-09-08')], last: [run, run] }), 'out');
 
-// The conditional pregnancy of section 6.2: it began at most 44 weeks ago. The 2024 entry was never closed.
+// Section 5: no start on file, so it began at most 44 weeks ago. The 2024 entry was never closed.
 const cond = { first: [run - 44 * 7, run], last: [run, run] };
 assert.equal(iso(cond.first[0]), '2026-02-27');
 assert.equal(iso(before.first[0] + 280), '2024-03-17');
-assert.ok(before.first[0] < cond.first[0]); // it does not fit today
+assert.ok(before.first[0] + 44 * 7 < run); // by `lasts at most` it is over
 assert.deepEqual(['2025-05-06', '2026-12-10'].map((d) => during(days(d, run), cond)), ['out', 'doubt']);
-console.log('conditional pregnancy, possible first day', iso(cond.first[0]), 'to', iso(cond.first[1]));
+console.log('no start on file, possible first day', iso(cond.first[0]), 'to', iso(cond.first[1]));
 
 // 2. Against every possible day.
 let seed = 20270101;
