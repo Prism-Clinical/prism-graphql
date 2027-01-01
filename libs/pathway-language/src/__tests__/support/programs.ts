@@ -3,6 +3,8 @@
  * A test changes the parts of one short complete program and gets its whole text back, so that what is compiled
  * can always be read in full.
  */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import type { PplDiagnostic } from '../../index';
 
 /** The parts of the program, each one the lines of a statement or a clause as they are written. */
@@ -100,3 +102,69 @@ export const location = (source: string, text: string, nth = 0, file = 'x.ppl'):
 /** Each diagnostic as `[code, line:column]`, or `[code, line:column, rule]` with `withRule`. */
 export const problems = (diagnostics: readonly PplDiagnostic[], withRule = false): string[][] =>
   diagnostics.map((d) => [d.code, `${d.span.start.line}:${d.span.start.column}`, ...(withRule ? [String(d.rule)] : [])]);
+
+/** The place just after `text`, which must not end a line. */
+export function after(source: string, text: string, nth = 0): string {
+  const [line, column] = place(source, text, nth).split(':').map(Number) as [number, number];
+  return `${line}:${column + text.length}`;
+}
+
+// ---- The synthetic demonstration programs, and one with a recommendation (P5.3) ----
+
+const LIBRARY = join(__dirname, '../../..');
+/** The synthetic GERD program `try/gerd/synthetic.ppl`: evidence `q.demo` with a question, `p.demo`, `f.demo`. */
+export const gerd = (): string => readFileSync(join(LIBRARY, 'try/gerd/synthetic.ppl'), 'utf8');
+/** The synthetic UTI program, which differs in its wording and has the two criteria the other way round. */
+export const uti = (): string => readFileSync(join(LIBRARY, 'src/__tests__/programs/a1-uti-synthetic.ppl'), 'utf8');
+
+/** One recommendation: its first line, then one entry for each clause. A null clause is left out. */
+export type Clauses = Record<string, string | null>;
+/** The recommendation `r.demo` of the provider-assessment record R1, section 6.3. */
+export const rDemo = (): Clauses => ({
+  head: 'recommendation "r.demo"',
+  action: "action education 'Synthetic education action: NOT clinical advice'",
+  direction: 'direction for',
+  strength: 'strength none',
+  indicated: 'indicated when "p.demo"',
+  requires: 'requires none',
+  excluded: 'excluded when none',
+  safety: "safety 'nonclinical-no-safety-checks' version '0'",
+  review: 'review clinician',
+});
+
+/** The GERD program in parts, with recommendations after it. */
+export interface Demo {
+  /** Everything before the definitions section. */
+  top: string;
+  /** The lines inside the section. */
+  definitions: string[];
+  undecided: string[];
+  applicability: string;
+  /** The evidence, the define and the finding, each as it is written in the file. */
+  statements: string[];
+  recommendations: Clauses[];
+}
+
+/** The GERD program with `r.demo` after it, in parts. `change` gets `r.demo` and the whole. */
+export function demoParts(change: (r: Clauses, d: Demo) => void = () => {}): Demo {
+  const text = gerd();
+  const [section, close, scope, first] = ['definitions {\n', '\n}\n', 'applicability "applicability"', 'evidence "q.demo"'].map((t) => text.indexOf(t)) as [number, number, number, number];
+  const r = rDemo();
+  const d: Demo = {
+    top: text.slice(0, section),
+    definitions: text.slice(section + 'definitions {\n'.length, close).split('\n'),
+    undecided: [],
+    applicability: text.slice(scope, first).trimEnd(),
+    statements: text.slice(first).trimEnd().split('\n\n'),
+    recommendations: [r],
+  };
+  change(r, d);
+  return d;
+}
+
+/** The text of the parts. */
+export const writtenDemo = (d: Demo): string =>
+  [`${d.top}definitions {\n${d.definitions.join('\n')}\n}`, ...d.undecided, d.applicability, ...d.statements, ...d.recommendations.map((r) => statement(r).join('\n'))].join('\n\n') + '\n';
+
+/** The text of the GERD program with `r.demo` after it. */
+export const demo = (change?: (r: Clauses, d: Demo) => void): string => writtenDemo(demoParts(change));

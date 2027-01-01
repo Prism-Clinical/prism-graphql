@@ -1,8 +1,12 @@
 /**
  * EXPERIMENTAL, NONCLINICAL. Provider-assessment descriptor compilation (provider-assessment-loop
- * slice B3a). Expected structures come from the accepted B1-P1/P2/P3, B2a-P1 and B2b-P1/P3 artifacts,
- * not from compiler output: the descriptor fragments and prompts are B1's, the descriptor digests
- * B2a's and the contract digests B2b's.
+ * slice B3a), on text programs (P5.3). Expected structures come from the accepted B1-P1/P2/P3, B2a-P1 and
+ * B2b-P1/P3 artifacts, not from compiler output: the descriptor fragments and prompts are B1's, the descriptor
+ * digests B2a's and the contract digests B2b's.
+ *
+ * Each test was a test of the JSON compiler and keeps its purpose. The descriptor is now the `ask clinician`
+ * clause of the synthetic GERD and UTI text programs, and a place is `line:column` in the text. What was dropped
+ * or changed, and why, is listed at the end of this file.
  */
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -10,23 +14,22 @@ import { join } from 'node:path';
 import { canonicalJson } from '../s1/payload';
 import { compiledKind } from '../compile/compile';
 import { contractDigest, contractDigestProjection } from '../identity';
-import { experimentalCompile as compile, experimentalCompilePreview as compilePreview, experimentalQueryNeed } from '../index';
-import type { CompiledPackage, Diagnostic } from '../compile/types';
+import { compileText, compileTextPreview, experimentalQueryNeed } from '../index';
+import type { CompiledPackage } from '../compile/types';
 import { scenarioInput } from '../try/try-ppl';
+import { after, gerd as G, place, problems, uti as H, undecided } from './support/programs';
 
 const ROOT = join(__dirname, '../..');
-const REPO = join(ROOT, '../..');
-const read = (p: string) => JSON.parse(readFileSync(p, 'utf8'));
-const G_FILE = join(ROOT, 'try/gerd/synthetic.ppl.json');
-const H_FILE = join(REPO, 'docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/A1/uti-synthetic.ppl.json');
-const G = () => read(G_FILE);
-const H = () => read(H_FILE);
+const FILE = 'x.ppl';
+const compile = (source: string) => compileText(source, FILE);
+const compilePreview = (source: string) => compileTextPreview(source, FILE);
 
 // B1-P1, verbatim.
 const G_PROMPT = 'Synthetic GERD exercise: is the demonstration item affirmed in this assessment? This is not a clinical dysphagia assessment.';
 const H_PROMPT = 'Synthetic UTI exercise: is the demonstration symptom item affirmed in this assessment? Denied represents an explicit denial, not an empty chart. This is not a clinical UTI assessment.';
 const ANSWERS = { affirmed: { enum: 'AssertionValue.Affirmed' }, denied: { enum: 'AssertionValue.Denied' } };
-const descriptor = (prompt: string) => ({ prompt, answerType: 'ReportedAssertion', answers: ANSWERS, location: '/nodes/0/assessment' });
+/** The descriptor, at the `ask` clause of `source`. */
+const descriptor = (prompt: string, source: string) => ({ prompt, answerType: 'ReportedAssertion', answers: ANSWERS, location: `${FILE}:${place(source, 'ask clinician')}` });
 
 // B2a-P1 and B2b-P1 values.
 const DESCRIPTOR_DIGEST = {
@@ -40,33 +43,40 @@ const CONTRACT_DIGEST = {
   H_WITHOUT_S_ASSESS: '194fdf840372a4f2883d5a8ab2ece55f58be2bfce98a71de1d67fb3bf2b5e5cb',
 };
 
-function compiled(source: unknown): CompiledPackage {
+/** `source` with `from` replaced by `to`. `from` must be written. */
+const swap = (source: string, from: string, to: string): string => {
+  if (!source.includes(from)) throw new Error(`${JSON.stringify(from)} is not written in the program`);
+  return source.replace(from, to);
+};
+/** The whole `ask` clause of G, and G with another clause (or none) in its place. */
+const ASK = `  ask clinician '${G_PROMPT}'\n    answers 'Affirmed', 'Denied'\n`;
+const withAsk = (clause: string, base = G()) => swap(base, ASK, clause === '' ? '' : `  ${clause}\n`);
+const ONE_CODE = `codes { 'item-x' from "demo-cs" }`;
+const TWO_CODES = `codes { 'item-x' from "demo-cs", 'item-y' from "demo-cs" }`;
+const KINDS = "kind 'ClinicianDocumented', 'PatientReport'";
+
+function compiled(source: string): CompiledPackage {
   const r = compile(source);
   if (r.outcome !== 'Compiled') throw new Error(JSON.stringify(r.diagnostics));
   return r.package;
 }
 const query = (pkg: { declarations: readonly { id: string }[] }) => pkg.declarations.find((d) => d.id === 'q.demo') as Extract<CompiledPackage['declarations'][number], { kind: 'EvidenceQuery' }>;
-const digestOf = (source: unknown) => {
+const digestOf = (source: string) => {
   const pkg = compiled(source);
   return contractDigest(contractDigestProjection(pkg, query(pkg))).sha256;
 };
 /** B2a-P1's projection, recomputed here from the compiled descriptor. */
 const descriptorDigest = (d: { prompt: string; answerType: string; answers: unknown }) =>
   createHash('sha256').update(canonicalJson({ scheme: 'ppl-assessment-descriptor-digest/0', prompt: d.prompt, answerType: d.answerType, answers: d.answers } as never), 'utf8').digest('hex');
-const brief = (ds: readonly Diagnostic[]) => ds.map(({ code, location }) => ({ code, location }));
-/** Structural failures are identical in both modes (no descriptor holes, B1-P3). */
-function failsInBothModes(source: unknown): { code: string; location: string }[] {
+/** Structural failures are identical in both modes (no descriptor holes, B1-P3). Each is `[code, line:column]`. */
+function failsInBothModes(source: string): string[][] {
   const n = compile(source);
   const p = compilePreview(source);
   expect(n.outcome).toBe('CompileFailure');
-  expect(n.wellFormed).toBe(false);
+  expect('package' in n).toBe(false);
   expect(p).toEqual(n);
-  return brief(n.diagnostics);
+  return problems(n.diagnostics);
 }
-const withAssessment = (edit: (a: any) => void, base = G()) => {
-  edit(base.nodes[0].assessment);
-  return base;
-};
 
 describe('valid descriptors (B1-P1/P2)', () => {
   it.each([
@@ -74,16 +84,16 @@ describe('valid descriptors (B1-P1/P2)', () => {
     ['H', H, H_PROMPT],
   ] as const)('%s compiles normally and in preview with the exact B1 descriptor on its query', (_, load, prompt) => {
     const pkg = compiled(load());
-    expect(query(pkg).assessment).toEqual(descriptor(prompt));
+    expect(query(pkg).assessment).toEqual(descriptor(prompt, load()));
     const preview = compilePreview(load());
     if (preview.outcome !== 'PreviewPackage') throw new Error('expected a preview package');
-    expect(query(preview.package).assessment).toEqual(descriptor(prompt));
+    expect(query(preview.package).assessment).toEqual(descriptor(prompt, load()));
     expect(preview.package.markers).toEqual([]);
   });
 
   it('keeps the prompt text exactly, without trimming or normalization', () => {
-    const odd = '  Synthetic é prompt?\n';
-    const pkg = compiled(withAssessment((a) => (a.prompt = odd)));
+    const odd = '  Synthetic e\u0301 prompt?\n';
+    const pkg = compiled(withAsk(`ask clinician '  Synthetic e\u0301 prompt?\\n' answers 'Affirmed', 'Denied'`));
     expect(query(pkg).assessment!.prompt).toBe(odd);
     expect(query(pkg).assessment!.prompt).not.toBe(odd.normalize('NFC'));
   });
@@ -94,8 +104,7 @@ describe('valid descriptors (B1-P1/P2)', () => {
   });
 
   it('a query without a descriptor stays valid and its compiled declaration has no assessment member', () => {
-    const p = G();
-    delete p.nodes[0].assessment;
+    const p = withAsk('');
     const decl = query(compiled(p));
     expect(Object.prototype.hasOwnProperty.call(decl, 'assessment')).toBe(false);
     const preview = compilePreview(p);
@@ -103,16 +112,8 @@ describe('valid descriptors (B1-P1/P2)', () => {
   });
 
   it('accepts the README restricted-assertionKind edit, which still admits ClinicianDocumented', () => {
-    const p = G();
-    p.nodes[0].contract.admissible.assertionKind.in = ['ClinicianDocumented'];
-    expect(query(compiled(p)).assessment).toEqual(descriptor(G_PROMPT));
-  });
-
-  it('counts distinct codes: a duplicated expansion entry is still one code', () => {
-    const p = G();
-    const vs = p.valueSets['demo-vs/item-x@1'];
-    vs.expansion = [vs.expansion[0], { ...vs.expansion[0] }];
-    expect(query(compiled(p)).assessment).toEqual(descriptor(G_PROMPT));
+    const p = swap(G(), KINDS, "kind 'ClinicianDocumented'");
+    expect(query(compiled(p)).assessment).toEqual(descriptor(G_PROMPT, p));
   });
 });
 
@@ -121,16 +122,13 @@ describe('identity boundary (B1-P2, B2b-P1)', () => {
     expect(digestOf(G())).toBe(CONTRACT_DIGEST.G);
     expect(digestOf(H())).toBe(CONTRACT_DIGEST.H);
     for (const [load, before] of [[G, CONTRACT_DIGEST.G_WITHOUT_S_ASSESS], [H, CONTRACT_DIGEST.H_WITHOUT_S_ASSESS]] as const) {
-      const p = load();
-      p.nodes[0].contract.retrieve.sources = ['s1', 's2'];
-      expect(digestOf(p)).toBe(before);
+      expect(digestOf(swap(load(), "sources 's1', 's2', 's-assess'", "sources 's1', 's2'"))).toBe(before);
     }
   });
 
   it('descriptor-only edits leave the contract digest unchanged, but change the descriptor digest', () => {
-    const edited = withAssessment((a) => (a.prompt = `${a.prompt} `));
-    const removed = G();
-    delete removed.nodes[0].assessment;
+    const edited = swap(G(), `${G_PROMPT}'`, `${G_PROMPT} '`);
+    const removed = withAsk('');
     expect(digestOf(edited)).toBe(CONTRACT_DIGEST.G);
     expect(digestOf(removed)).toBe(CONTRACT_DIGEST.G);
     expect(descriptorDigest(query(compiled(edited)).assessment!)).not.toBe(DESCRIPTOR_DIGEST.G);
@@ -146,13 +144,7 @@ describe('authenticity and immutability', () => {
     expect(compiledKind(JSON.parse(JSON.stringify(r.package)))).toBeNull();
     const a = query(r.package).assessment!;
     for (const o of [a, a.answers, a.answers.affirmed, a.answers.denied]) expect(Object.isFrozen(o)).toBe(true);
-    expect(a.answers).not.toBe(source.nodes[0].assessment.answers);
-
-    source.nodes[0].assessment.prompt = 'edited';
-    source.nodes[0].assessment.answers.affirmed.enum = 'AssertionValue.Denied';
-    source.nodes[0].assessment.answers.extra = { enum: 'AssertionValue.Indeterminate' };
-    delete source.nodes[0].assessment.answerType;
-    expect(query(r.package).assessment).toEqual(descriptor(G_PROMPT));
+    expect(query(r.package).assessment).toEqual(descriptor(G_PROMPT, source));
     expect(() => {
       (a as { prompt: string }).prompt = 'x';
     }).toThrow(TypeError);
@@ -160,7 +152,7 @@ describe('authenticity and immutability', () => {
 
   it('the existing Need entry point accepts the package with a descriptor and computes the B2b key', () => {
     const pkg = compiled(G());
-    const sc = read(join(ROOT, 'try/gerd/scenarios/missing.json'));
+    const sc = JSON.parse(readFileSync(join(ROOT, 'try/gerd/scenarios/missing.json'), 'utf8'));
     const r = experimentalQueryNeed({ package: pkg, query: 'q.demo', ...scenarioInput(sc).input });
     expect(r.need?.kind).toBe('evidence');
     expect(r.need && 'key' in r.need ? r.need.key.contractDigest.sha256 : null).toBe(CONTRACT_DIGEST.G);
@@ -168,114 +160,113 @@ describe('authenticity and immutability', () => {
 });
 
 describe('invalid descriptors give precise diagnostics in both modes', () => {
-  const A = '/nodes/0/assessment';
-  it.each<[string, (a: any) => void, { code: string; location: string }[]]>([
-    ['missing prompt', (a) => delete a.prompt, [{ code: 'SOURCE_INVALID', location: A }]],
-    ['non-text prompt', (a) => (a.prompt = 5), [{ code: 'SOURCE_INVALID', location: `${A}/prompt` }]],
-    ['blank prompt', (a) => (a.prompt = ' \n\t'), [{ code: 'SOURCE_INVALID', location: `${A}/prompt` }]],
-    ['empty prompt', (a) => (a.prompt = ''), [{ code: 'SOURCE_INVALID', location: `${A}/prompt` }]],
-    ['lone surrogate in prompt', (a) => (a.prompt = 'Is it \ud800?'), [{ code: 'SOURCE_INVALID', location: `${A}/prompt` }]],
-    ['unknown member', (a) => (a.concept = { system: 'demo-cs', code: 'item-x' }), [{ code: 'UNKNOWN_EXECUTABLE_PROPERTY', location: `${A}/concept` }]],
-    ['descriptor hole', (a) => (a.hole = { id: 'H-Q', type: 'Decision', explains: 'question' }), [{ code: 'UNKNOWN_EXECUTABLE_PROPERTY', location: `${A}/hole` }]],
-    ['missing answerType', (a) => delete a.answerType, [{ code: 'SOURCE_INVALID', location: A }]],
-    ['non-text answerType', (a) => (a.answerType = ['ReportedAssertion']), [{ code: 'SOURCE_INVALID', location: `${A}/answerType` }]],
-    ['unsupported answerType', (a) => (a.answerType = 'FreeText'), [{ code: 'UNSUPPORTED_CONSTRUCT', location: `${A}/answerType` }]],
-    ['missing answers', (a) => delete a.answers, [{ code: 'SOURCE_INVALID', location: A }]],
-    ['answers not an object', (a) => (a.answers = ['affirmed', 'denied']), [{ code: 'SOURCE_INVALID', location: `${A}/answers` }]],
-    ['extra answer token', (a) => (a.answers.unsure = { enum: 'AssertionValue.Indeterminate' }), [{ code: 'UNKNOWN_EXECUTABLE_PROPERTY', location: `${A}/answers/unsure` }]],
-    ['missing answer token', (a) => delete a.answers.denied, [{ code: 'SOURCE_INVALID', location: `${A}/answers` }]],
-    ['answer not an object', (a) => (a.answers.affirmed = 'AssertionValue.Affirmed'), [{ code: 'SOURCE_INVALID', location: `${A}/answers/affirmed` }]],
-    ['answer with an extra member', (a) => (a.answers.affirmed.label = 'Yes'), [{ code: 'UNKNOWN_EXECUTABLE_PROPERTY', location: `${A}/answers/affirmed/label` }]],
-    ['non-text answer target', (a) => (a.answers.denied.enum = 1), [{ code: 'SOURCE_INVALID', location: `${A}/answers/denied/enum` }]],
-    ['undefined enum value', (a) => (a.answers.affirmed.enum = 'AssertionValue.Maybe'), [{ code: 'UNDEFINED_REFERENCE', location: `${A}/answers/affirmed/enum` }]],
-    ['target of another enum', (a) => (a.answers.affirmed.enum = 'AssertionKind.ClinicianDocumented'), [{ code: 'TYPE_MISMATCH', location: `${A}/answers/affirmed/enum` }]],
-    ['Indeterminate target', (a) => (a.answers.denied.enum = 'AssertionValue.Indeterminate'), [{ code: 'UNSUPPORTED_CONSTRUCT', location: `${A}/answers/denied/enum` }]],
-    [
-      'swapped targets',
-      (a) => ([a.answers.affirmed, a.answers.denied] = [a.answers.denied, a.answers.affirmed]),
-      [
-        { code: 'UNSUPPORTED_CONSTRUCT', location: `${A}/answers/affirmed/enum` },
-        { code: 'UNSUPPORTED_CONSTRUCT', location: `${A}/answers/denied/enum` },
-      ],
-    ],
-  ])('%s', (_, edit, expected) => {
-    expect(failsInBothModes(withAssessment(edit))).toEqual(expected);
+  const OK = "answers 'Affirmed', 'Denied'";
+  // Each is the clause, the code, and the text the diagnostic stands at or just after.
+  it.each<[string, string, string, 'at' | 'after', string]>([
+    ['missing prompt', `ask clinician ${OK}`, 'SYNTAX_ERROR', 'after', 'ask clinician '],
+    ['non-text prompt', `ask clinician 5 ${OK}`, 'SYNTAX_ERROR', 'after', 'ask clinician '],
+    ['blank prompt', `ask clinician '  ' ${OK}`, 'SYNTAX_ERROR', 'after', 'ask clinician '],
+    ['empty prompt', `ask clinician '' ${OK}`, 'SYNTAX_ERROR', 'after', 'ask clinician '],
+    ['lone surrogate in prompt', `ask clinician 'Is it \ud800?' ${OK}`, 'SOURCE_ENCODING', 'after', "ask clinician 'Is it "],
+    ['unknown member', `ask clinician 'Q?' ${OK} code 'item-x'`, 'SYNTAX_ERROR', 'at', "code 'item-x'"],
+    ['descriptor hole', `ask clinician undecided "H-Q" ${OK}`, 'SYNTAX_ERROR', 'after', 'ask clinician '],
+    ['missing answers', "ask clinician 'Q?'", 'SYNTAX_ERROR', 'at', "rationale 'The contract"],
+    ['extra answer token', "ask clinician 'Q?' answers 'Affirmed', 'Denied', 'Indeterminate'", 'NOT_AVAILABLE_YET', 'after', 'answers '],
+    ['missing answer token', "ask clinician 'Q?' answers 'Affirmed'", 'NOT_AVAILABLE_YET', 'after', 'answers '],
+    ['non-text answer target', "ask clinician 'Q?' answers 'Affirmed', 1", 'SYNTAX_ERROR', 'after', "answers 'Affirmed', "],
+    ['undefined enum value', "ask clinician 'Q?' answers 'Maybe', 'Denied'", 'NOT_AVAILABLE_YET', 'after', 'answers '],
+    ['target of another enum', "ask clinician 'Q?' answers 'ClinicianDocumented', 'Denied'", 'NOT_AVAILABLE_YET', 'after', 'answers '],
+    ['Indeterminate target', "ask clinician 'Q?' answers 'Affirmed', 'Indeterminate'", 'NOT_AVAILABLE_YET', 'after', 'answers '],
+  ])('%s', (_, clause, code, how, text) => {
+    const p = withAsk(clause);
+    expect(failsInBothModes(p)).toEqual([[code, how === 'at' ? place(p, text) : after(p, text)]]);
   });
 
-  it('a descriptor that is not an object', () => {
-    const p = G();
-    p.nodes[0].assessment = 'Is the item affirmed?';
-    expect(failsInBothModes(p)).toEqual([{ code: 'SOURCE_INVALID', location: A }]);
+  it('swapped targets: the answers are a list without an order, so the descriptor is the same', () => {
+    const p = withAsk(`ask clinician '${G_PROMPT}' answers 'Denied', 'Affirmed'`);
+    expect(query(compiled(p)).assessment).toEqual(descriptor(G_PROMPT, p));
   });
 
   it('assessment on a Predicate or Finding is an unknown member', () => {
-    const p = G();
-    p.nodes[1].assessment = p.nodes[0].assessment;
-    p.nodes[2].assessment = p.nodes[0].assessment;
-    expect(failsInBothModes(p)).toEqual([
-      { code: 'UNKNOWN_EXECUTABLE_PROPERTY', location: '/nodes/1/assessment' },
-      { code: 'UNKNOWN_EXECUTABLE_PROPERTY', location: '/nodes/2/assessment' },
-    ]);
+    const onDefine = swap(G(), '"q.demo".value\n', `"q.demo".value\n${ASK}`);
+    expect(failsInBothModes(onDefine)).toEqual([['SYNTAX_ERROR', place(onDefine, 'ask clinician', 1)]]);
+    const onFinding = G() + ASK;
+    expect(failsInBothModes(onFinding)).toEqual([['SYNTAX_ERROR', place(onFinding, 'ask clinician', 1)]]);
   });
 });
 
 describe('experimental authoring constraints (B2b-P3, this subset only)', () => {
-  const A = '/nodes/0/assessment';
-  const NEED_ONE = { code: 'UNSUPPORTED_CONSTRUCT', location: A };
+  const needOne = (p: string) => ['NOT_AVAILABLE_YET', place(p, 'ask clinician')];
   it('a value set with two codes', () => {
-    const p = G();
-    const vs = p.valueSets['demo-vs/item-x@1'];
-    vs.expansion.push({ system: 'demo-cs', code: 'item-y' });
-    expect(failsInBothModes(p)).toEqual([NEED_ONE]);
+    const p = swap(G(), ONE_CODE, TWO_CODES);
+    expect(failsInBothModes(p)).toEqual([needOne(p)]);
     expect(compile(p).diagnostics[0]!.message).toMatch(/exactly one code.*has 2/);
   });
 
   it('a value set with no codes', () => {
-    const p = G();
-    p.valueSets['demo-vs/item-x@1'].expansion = [];
-    expect(failsInBothModes(p)).toEqual([NEED_ONE]);
+    const p = swap(G(), ONE_CODE, 'codes none');
+    expect(failsInBothModes(p)).toEqual([needOne(p)]);
   });
 
   it('admissibility without ClinicianDocumented', () => {
-    const p = G();
-    p.nodes[0].contract.admissible.assertionKind.in = ['PatientReport'];
-    expect(failsInBothModes(p)).toEqual([NEED_ONE]);
+    const p = swap(G(), KINDS, "kind 'PatientReport'");
+    expect(failsInBothModes(p)).toEqual([needOne(p)]);
     expect(compile(p).diagnostics[0]!.message).toMatch(/ClinicianDocumented/);
   });
 
   it('both constraints failing give two diagnostics', () => {
-    const p = G();
-    p.valueSets['demo-vs/item-x@1'].expansion.push({ system: 'demo-cs', code: 'item-y' });
-    p.nodes[0].contract.admissible.assertionKind.in = [];
-    expect(failsInBothModes(p)).toEqual([NEED_ONE, NEED_ONE]);
+    const p = swap(swap(G(), ONE_CODE, TWO_CODES), KINDS, 'kind none');
+    expect(failsInBothModes(p)).toEqual([needOne(p), needOne(p)]);
   });
 
   it('the same contracts without a descriptor still compile', () => {
-    const p = G();
-    delete p.nodes[0].assessment;
-    p.valueSets['demo-vs/item-x@1'].expansion.push({ system: 'demo-cs', code: 'item-y' });
-    p.nodes[0].contract.admissible.assertionKind.in = ['PatientReport'];
+    const p = withAsk('', swap(swap(G(), ONE_CODE, TWO_CODES), KINDS, "kind 'PatientReport'"));
     expect(compile(p).outcome).toBe('Compiled');
   });
 
   it('a whole-contract hole cannot show either constraint, so a descriptor beside it fails in both modes', () => {
-    const p = G();
-    p.nodes[0].contract = { hole: { id: 'H-EVIDENCE', type: 'EvidenceSelectionContract<Boolean>', explains: 'evidence policy undecided' } };
-    expect(failsInBothModes(p)).toEqual([NEED_ONE]);
-    delete p.nodes[0].assessment;
-    expect(compilePreview(p).outcome).toBe('PreviewPackage');
+    const start = G().indexOf('evidence "q.demo"');
+    const rest = `define "p.demo": "q.demo".value\n\nfinding "f.demo": "applicability" and "p.demo"\n  label 'L'\n`;
+    const head = `${G().slice(0, start)}${undecided('H-EVIDENCE', 'Evidence', "explains 'evidence policy undecided'")}\n\nevidence "q.demo": undecided "H-EVIDENCE"\n`;
+    const p = `${head}${ASK}\n${rest}`;
+    expect(failsInBothModes(p)).toEqual([['SYNTAX_ERROR', place(p, 'ask clinician')]]);
+    expect(compilePreview(`${head}\n${rest}`).outcome).toBe('PreviewPackage');
   });
 
   it('a criterion hole keeps validated settings: preview carries the descriptor; normal compilation reports only the hole', () => {
-    const p = G();
-    p.nodes[0].contract.establishes = { hole: { id: 'H-EST', type: 'Decision', explains: 'establishing criterion undecided' } };
+    const p = swap(swap(G(), "established when assertion = 'Affirmed'", 'established when undecided "H-EST"'), 'applicability "applicability"', `${undecided('H-EST', 'Boolean', "explains 'establishing criterion undecided'")}\n\napplicability "applicability"`);
     const preview = compilePreview(p);
     if (preview.outcome !== 'PreviewPackage') throw new Error(JSON.stringify(preview.diagnostics));
-    expect(query(preview.package).assessment).toEqual(descriptor(G_PROMPT));
+    expect(query(preview.package).assessment).toEqual(descriptor(G_PROMPT, p));
     const normal = compile(p);
-    expect(normal.wellFormed).toBe(true);
-    expect(brief(normal.diagnostics)).toEqual([{ code: 'UNRESOLVED_AUTHORING_HOLE', location: '/nodes/0/contract/establishes/hole' }]);
-    p.nodes[0].contract.admissible.assertionKind.in = ['PatientReport'];
-    expect(failsInBothModes(p)).toEqual([NEED_ONE]);
+    expect(normal.outcome).toBe('CompileFailure');
+    expect(problems(normal.diagnostics)).toEqual([['UNDECIDED_ITEM', after(p, 'undecided ')]]);
+    const patientOnly = swap(p, KINDS, "kind 'PatientReport'");
+    expect(failsInBothModes(patientOnly)).toEqual([needOne(patientOnly)]);
   });
 });
+
+/*
+ * What changed in the move from JSON to text (P5.3). 41 tests before, 33 after: 32 moved, 1 changed, 8 dropped.
+ *
+ * Dropped, because text cannot express the mistake or the program:
+ * - "counts distinct codes: a duplicated expansion entry is still one code": a code listed twice is a syntax
+ *   error in text (R-LANG-17), so no program has one.
+ * - "missing answerType", "non-text answerType", "unsupported answerType": text has no answer type. Its one value
+ *   is fixed (R-LANG-9).
+ * - "answers not an object", "answer not an object", "answer with an extra member": an answer in text is one
+ *   text in a list, so it has no other shape and no members.
+ * - "a descriptor that is not an object": a question in text is always the `ask` clause. A wrong prompt is
+ *   covered by "missing prompt" and "non-text prompt".
+ *
+ * Changed:
+ * - "swapped targets": JSON named each answer and pointed it at a value, so the two could be crossed. Text lists
+ *   the values themselves, in no order. The test now says that the other order gives the same descriptor.
+ *
+ * Parts left out of tests that stay: edits to the source after compilation (a text source is a string), and
+ * `wellFormed` (a text failure carries diagnostics only).
+ *
+ * Codes: SOURCE_INVALID and UNKNOWN_EXECUTABLE_PROPERTY are SYNTAX_ERROR (a lone surrogate is SOURCE_ENCODING);
+ * UNSUPPORTED_CONSTRUCT, UNDEFINED_REFERENCE and TYPE_MISMATCH on an answer are NOT_AVAILABLE_YET, as are the two
+ * limits on a question; UNRESOLVED_AUTHORING_HOLE is UNDECIDED_ITEM.
+ */
