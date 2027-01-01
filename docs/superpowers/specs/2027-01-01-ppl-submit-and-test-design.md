@@ -61,7 +61,7 @@ The direction was chosen by the owner. This is about **where the library runs**.
 ### 5.1 Submit
 
 - **R-SUB-1** The author gives the PPL file, and if they have them the source documents it cites and case files. They choose files or paste text. What a file is comes from its first lines, never from its name (R-FILE-6). A file that is none of these is listed as a source document, and the author sees that before saving.
-- **R-SUB-2** Checking saves nothing. The page shows every message of the compiler with its file, line and the line's text. It adds no message of its own about the language.
+- **R-SUB-2** Checking saves nothing. The page shows every message of the compiler with its file, line and the line's text. It adds no message of its own about the language. It shows the first 100 errors and the first 100 warnings with the count of all, and shortens a very long line around the mistake.
 - **R-SUB-3** A file with errors cannot be saved. One with undecided items can: it can be tested as a preview, and the page lists what is undecided. It also lists what blocks publication (`publicationBlockers`), under the words "This is not an approval".
 - **R-SUB-4** The page lists the lines of each source document that no citation covers. A cited line is not proof that the rule says the same thing, and the page says so.
 
@@ -70,6 +70,7 @@ The direction was chosen by the owner. This is about **where the library runs**.
 FILES says that a version's text never changes (R-FILE-22). An author who corrects a typing error ten times should not need ten versions. So:
 
 - **R-SUB-5** Each save is a **submission**: version '2', submission 1, 2, 3. A submission is never changed. Until the author marks the version **finished**, the next submission may have a different text under the same version. After that, a different text is refused and the page says to raise the version.
+- **R-SUB-27** The list shows every submission under its plan's name, the newest 200 in all, and says when a name has several. Anyone can submit under any name, so the newest never stands for the others.
 - **R-SUB-6** A plan that uses a shared file which is not finished can be tested. It cannot be marked finished. So a finished plan always means one exact text. This makes R-FILE-22 precise: it holds from the moment a version is finished.
 
 ### 5.3 The plan
@@ -120,7 +121,7 @@ The words for outcomes are those of REVIEW section 4, so an author and a clinici
 
 - **R-SUB-17** Files are kept as text under their SHA-256, never in a JSON column (R-EDGE-2). Four tables: file text; submission; the files of a submission, with their roles; test. They are in a **database of their own**, so no migration of `prism_db` is needed.
 - **R-SUB-18** Each submission records which build of the library checked it. When the service runs a newer build, the page says that results may differ from earlier ones.
-- **R-SUB-19** Files come from outside, so each request has limits on size and time. The library's limits apply (131,072 bytes for a file; 64 files and 1,048,576 bytes for a plan, once P6.26 is built). Compiling and running happen in a worker that is stopped after 10 seconds, so one file cannot block the service. *(The time is a judgement.)*
+- **R-SUB-19** Files come from outside, so each request has limits on size and time. The library's limits apply (131,072 bytes for a file; 64 files and 1,048,576 bytes for a plan, once P6.26 is built). Compiling and running happen in a worker that is stopped after 10 seconds, so one file cannot block the service. One request holds at most 64 files, 20,000 lines and 2 MB. The service answers a fixed list of requests by name and takes no query from outside. The browser draws the texts, never the dashboard's server. *(The time is a judgement.)*
 - No file text and no case text is written to a log.
 - It listens on 127.0.0.1 only. The dashboard's server passes `/care-plans/api/graphql` on to it, so neither nginx nor the gateway changes. Joining the gateway would mean restarting it for the whole site.
 
@@ -165,13 +166,13 @@ The screens are on `goprism.net`, at a route of their own: **`/care-plans`**. Ev
 
 - **R-SUB-20** The pages say "Anyone can see what you submit here", beside the sentence of section 5.7. They ask search engines not to list them.
 - **R-SUB-24** Submitted text is always shown as text and never run as part of a page.
-- **R-SUB-25** The service stops accepting new submissions and tests when it holds 1 GB, and says so. So a stranger cannot fill the disk that the live site uses. *(The size is a judgement.)* R-SUB-19 limits each request.
+- **R-SUB-25** The service stops accepting new submissions and tests when it holds 1 GB of texts and file names, or 10,000 submissions, and says so. So a stranger cannot fill the disk that the live site uses. *(The size is a judgement.)* R-SUB-19 limits each request.
 - **R-SUB-26** The pages exist only where the dashboard is given the address of `ppl-service`. Without it they are not in the menu, and their addresses answer "not found". So updating the site before the service is ready shows nothing.
 - The author types a name. It is stored as "identity not verified" (R-WHO-1).
 
 **Later:** limiting the whole site to chosen IP addresses. If people are to be told apart as well, Cloudflare can ask for a code by email at `/care-plans` only, free for up to 50 people ([paths](https://developers.cloudflare.com/cloudflare-one/access-controls/policies/app-paths/), [codes](https://developers.cloudflare.com/cloudflare-one/integrations/identity-providers/one-time-pin/), [prices](https://www.cloudflare.com/plans/zero-trust-services/), read on 2027-01-01). Both work without a change to the screens.
 
-**To go live:** make the database; start `ppl-service` in pm2; give the dashboard the service's address; build and restart the dashboard. The owner is asked before it is done.
+**To go live:** the steps are in [the go-live page](../plans/2027-01-01-ppl-submit-and-test-go-live.md). In short: limit the addresses at Cloudflare; make the database; start `ppl-service` in pm2; give the dashboard the service's address; build and restart the dashboard. The owner is asked before it is done.
 
 ## 10. Stage 2: the structured builder
 

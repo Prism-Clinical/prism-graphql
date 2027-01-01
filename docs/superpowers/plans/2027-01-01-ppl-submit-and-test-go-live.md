@@ -1,56 +1,61 @@
 # Putting the care plan pages on goprism.net
 
-**Status: written, not approved, nothing done.** Every step waits for Wyeth's own yes. Design: [SUBMIT](../specs/2027-01-01-ppl-submit-and-test-design.md).
+**Status: not approved. Nothing has been done on the live site.** Every step waits for Wyeth's own yes. Design: [SUBMIT](../specs/2027-01-01-ppl-submit-and-test-design.md).
 
-What goes live: `feat/ppl-service` at `b2027918` (prism-graphql) and `feat/care-plan-submit` at `7476229` (prism-admin-dashboard). If either changes, check again and write the new commit here first.
-
-## What changes on the server
-
-| # | What | New or existing | What a visitor notices |
-|---|---|---|---|
-| 1 | A database `ppl_db` with its own login `ppl`, in the PostgreSQL that already runs | New. `prism_db` is not opened or changed | Nothing |
-| 2 | A folder `features/live-ppl-service/prism-graphql`, a worktree fixed at the commit above, with its packages and its build | New. The main `prism-graphql` checkout is not pulled | Nothing |
-| 3 | A fourth pm2 process, `ppl-service`, on `127.0.0.1:4018` | New. About 75 MB when idle, and at most two checks at once with 256 MB each | Nothing |
-| 4 | The admin dashboard: new code from `master`, a file `.env.production.local` with one line, a new build, and one restart | **Existing, serves goprism.net** | Pages may fail to load during the build and the restart, about a minute |
-| 5 | The saved pm2 process list, so that `ppl-service` also starts after a reboot | **Existing file** | Nothing |
-
-**Not touched:** `pathway-service`, `gateway`, `prism_db`, Redis, nginx, the firewall, Cloudflare. nginx already sends `/care-plans` to the dashboard.
-
-**What becomes public:** anyone with the address can read every submitted plan and submit their own, until the IP limit is in place. The service stops accepting plans at 1 GB. The pages ask for made-up patients only, but nothing can stop a person from pasting something else. README of `ppl-service` says how to remove a text.
+What goes live: `feat/ppl-service` at `07d80ae9` (prism-graphql) and `feat/care-plan-submit` at `aa637ad` (prism-admin-dashboard). The steps are one script, [go-live.sh](2027-01-01-ppl-submit-and-test/go-live.sh), with its [settings](2027-01-01-ppl-submit-and-test/go-live.settings). Each step checks itself and stops at the first failure.
 
 ## Before
 
-- [ ] Wyeth has said yes to this page.
-- [ ] Wyeth has merged `feat/care-plan-submit` into `master` of prism-admin-dashboard. `feat/ppl-service` needs no merge, because step 2 uses the commit.
-- [ ] No other build or browser test runs on the server (15 GB of memory, no swap).
-- [ ] The main dashboard checkout has an uncommitted change in `package-lock.json` (found 2027-01-01: only `"peer": true` marks that npm adds and removes). Git refuses the pull while it is there. Look at it again; if it is still only that, save it as a patch and put the file back.
+1. The second review of both commits has passed.
+2. **The address limit at Cloudflare is on**, so that only the addresses on Wyeth's list reach goprism.net. It is a plan of its own and comes first. Check from an address that is not on the list.
+3. Wyeth has said yes to this page.
+4. No other build or browser test runs on the server (15 GB of memory, no swap).
 
-## Steps
+`feat/care-plan-submit` should be merged into `master` before the next ordinary update of the dashboard. Otherwise that update would take the pages away again.
 
-Each command is run on its own, and the next step starts only when the check passes.
+## The steps
 
-1. **Database.** As the `postgres` user: create login `ppl` with a new random password, and database `ppl_db` owned by it. As `ppl`: run `apps/ppl-service/db/001_submissions.sql`. Check: three empty tables.
-2. **Service code.** `git worktree add --detach` at `b2027918`; then `npm ci` and `npm run build` for `libs/pathway-language` and `apps/ppl-service`, as its README says. Check: `dist/library-build.txt` holds one hash.
-3. **Service process.** Start `dist/index.js` in pm2 as `ppl-service` with `PPL_DATABASE_URL`, `PORT=4018` and `NODE_ENV=production`, from an otherwise empty environment (`env -i` with `HOME` and `PATH`), so no other secret is copied into it. Check: `http://127.0.0.1:4018/health` answers `{"status":"pass"}`.
-4. **Dashboard.**
-   1. Copy `.next` to `.next.before-care-plans` (21 MB).
-   2. `git pull --ff-only` on `master`, then `npm install`. Not `npm ci`, which empties `node_modules` under the running site.
-   3. Write `.env.production.local` with `PPL_SERVICE_URL=http://127.0.0.1:4018`. Git ignores this file. Next reads it for the build and for the start, so the environment in pm2 stays as it is.
-   4. `npm run build`, then `pm2 restart admin-dashboard`.
-   5. Check: the start page and `/graphql` of goprism.net answer as before; `/care-plans` opens; the made-up knee plan can be submitted and read beside its source.
-5. **Reboot.** Copy `~/.pm2/dump.pm2` (last saved 14 June 2026) to `dump.pm2.before-care-plans`, then `pm2 save`. This also saves the three other processes as they run now.
+| Step | What it does | What a visitor notices |
+|---|---|---|
+| `code` | A folder `/home/claude/live`, outside `features/`, with the service at its commit, its packages and its build | Nothing |
+| `database` | Database `ppl_db` and login `ppl` in the PostgreSQL that already runs. The password is made here and kept in `/home/claude/live/ppl-service.env`, which only the user `claude` can read. It is on no command line and not in pm2 | Nothing |
+| `service` | A fourth pm2 process, `ppl-service`, on `127.0.0.1:4018` | Nothing |
+| `build` | Builds the dashboard in `/home/claude/live`, and opens it there on a private port. A build that fails ends here | Nothing |
+| `swap` | Puts the new build in the place of the old one, adds `.env.production.local` with one line, restarts `admin-dashboard` | The site was away for about half a second in the trial |
+| *by hand* | On goprism.net: the start page and the pathways open as before; the made-up knee plan can be submitted and read beside its source | |
+| `save` | Keeps a copy of the saved pm2 list (last saved 14 June 2026), and saves the present one, so that the service starts after a reboot. This also saves the three other processes as they run now | Nothing |
+
+Run as `go-live.sh go-live.settings code`, and so on.
+
+**Not touched:** `pathway-service`, `gateway`, `prism_db`, Redis, nginx, the firewall, and the source and packages of both main checkouts.
 
 ## Undo
 
-| To undo | Do this | Takes |
+| To undo | Step | Takes |
 |---|---|---|
-| Hide the pages, fast | Remove `.env.production.local`, put `.next.before-care-plans` back as `.next`, `pm2 restart admin-dashboard` | Seconds |
-| Hide the pages for good | Remove `.env.production.local`, `npm run build`, `pm2 restart admin-dashboard`. The code may stay on `master`: without the address it answers "not found" and is not in the menu | About a minute |
-| Stop the service | `pm2 delete ppl-service`, then `pm2 save` | Seconds |
-| Remove what was submitted | `ppl_db` is kept unless Wyeth asks for its removal. That step cannot be undone | |
+| The pages | `undo-swap`: moves the new build out of the way, puts the old one back, removes `.env.production.local`, restarts `admin-dashboard` | Seconds |
+| The service | `undo-service`, then `save` | Seconds |
+| What was submitted | Kept, unless Wyeth asks for its removal. That cannot be undone | |
 
-If the check in step 4 fails, do the first row at once and then report.
+If a check of `swap` fails, run `undo-swap` at once and then report. If `database` stops half way, look at what it made before running it again.
+
+## Limits
+
+- **Memory.** About 80 MB when idle. The service itself may hold 384 MB and each of its two checks 256 MB. pm2 restarts it above 1200 MB.
+- **Disk.** The service takes no new submission when its texts and file names pass 1 GiB, or at 10,000 submissions. PostgreSQL's own overhead comes on top of that.
+- **One request.** 64 files, 20,000 lines, 2 MB, one check, 10 seconds. An answer of a check is at most 2 MB.
+- **What anyone on the address list can do:** read every submitted plan, and submit under any name. The pages ask for made-up patients only, but nothing can stop a person from pasting something else. The README of `ppl-service` says how to remove a text.
 
 ## What was tried
 
-On 2027-01-01, on test ports with a test database, not on the live site: both builds; the service started from `dist/`; a dashboard that got the address only from `.env.production.local` served the pages and reached the service; 13 browser tests, 51 service tests and 4,741 language tests passed. **Not tried:** the pm2 steps, making the login, and the undo.
+On 2027-01-01 the script ran on a test copy: its own PostgreSQL, its own pm2, a copy of the present dashboard, and private ports.
+
+- Every step, `undo-swap`, `swap` again, `undo-service`, and a stop and start of pm2 from its saved list, as after a reboot.
+- During the swap and the undo the test site missed 4 and 6 requests of about 50, sent every tenth of a second.
+- The new build still works when the folder it was built in is gone.
+- The password is not in pm2's data.
+- 20 people opening a 1.8 MB document at once: all were served in 4.1 seconds, and the slowest start page meanwhile took 0.3 seconds.
+
+**Not tried:** the same steps on the real server, a real reboot, and the way through nginx and Cloudflare.
+
+**Found:** the dashboard's build fetches its fonts from Google, and one build failed because of that. Building apart from the site means that such a failure changes nothing.
