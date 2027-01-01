@@ -1,84 +1,71 @@
 /**
- * EXPERIMENTAL, NONCLINICAL. Independent tests of the I1 compiler. Programs are built here, not
- * copied from the acceptance examples, and every expected code and JSON Pointer is derived from
- * first-program-implementation-contract.md §2, §5 (location rules), §6 and §7.
+ * EXPERIMENTAL, NONCLINICAL. Independent tests of the compiler, on text programs (P5.2). Each was a test of the
+ * JSON compiler and keeps its purpose; the program it compiles is now a short complete text program with one
+ * change, and a place is `line:column` in that text, found by what is written there. Tests of mistakes that
+ * text cannot express are listed, with the reason for each, at the end of this file.
  */
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import {
   CriteriaConfigurationError,
-  DEMO_AUTHORITY_RULE,
   QuerySelectionConfigurationError,
-  SAME_ENCOUNTER_RULE,
+  compileText,
+  compileTextPreview,
   experimentalClassifyRecord,
-  experimentalCompile,
-  experimentalCompilePreview,
   experimentalEvaluateCriteria,
   experimentalExecutePreviewWithSuppliedQueryResults,
   experimentalExecuteWithSuppliedQueryResults,
   experimentalPossibleClasses,
   experimentalSelectForQuery,
   type CompiledPackage,
-  type CompileResult,
   type IncompleteExplicitAssertionContract,
-  type JsonValue,
-  type PreviewCompileResult,
   type PreviewPackage,
 } from '../index';
 import { FIXTURE_DIR } from './support/fixture-runner';
+import { location, parts, place, problems, program, statements, undecided, written, type Parts } from './support/programs';
 
 type J = { [k: string]: any };
-const eq = (field: string, rhs: J) => ({ eq: [{ field: ['c', field] }, rhs] });
-const contract = (): J => ({
-  retrieve: { type: 'demo-model/DemoAssessment@0.1', sources: ['src-a', 'src-b'], valueSet: 'vs/alpha@3' },
-  corrections: { authority: DEMO_AUTHORITY_RULE },
-  admissible: {
-    episode: eq('episode', { ref: 'ctx.episode' }),
-    encounter: JSON.parse(JSON.stringify(SAME_ENCOUNTER_RULE)),
-    assertionKind: { in: ['PatientReport'] },
-  },
-  policy: 'explicit-assertion-v0',
-  establishes: eq('assertion', { enum: 'AssertionValue.Affirmed' }),
-  refutes: eq('assertion', { enum: 'AssertionValue.Denied' }),
-  obligations: [{ disjoint: ['refutes', 'establishes'] }],
-});
-const hole = (id: string, type: string, extra: J = {}) => ({ hole: { id, type, explains: `undecided: ${id}`, ...extra } });
-/** A complete program: nodes [0] query `ev`, [1] predicate `pv`, [2] finding `fd`; applicability `scope`. */
-function program(): J {
-  return {
-    ppl: { languageVersion: 'ppl-1', capabilityProfileVersion: 'ppl-core-v0' },
-    package: { id: 'test.pkg', state: 'Draft' },
-    references: [{ id: 'ref-1', kind: 'EvidenceReference', file: 'x.txt', sha256: 'a'.repeat(64), lines: [3, 4], quote: { '3': 'line three' } }],
-    valueSets: { 'vs/alpha@3': { expansion: [{ system: 'cs', code: 'c1' }], coveredSystems: ['cs'] } },
-    applicability: { id: 'scope', kind: 'Predicate', expr: { all: [] } },
-    nodes: [
-      { id: 'ev', kind: 'EvidenceQuery', subject: 'patient', output: 'Evidence<Boolean>', contract: contract() },
-      { id: 'pv', kind: 'Predicate', expr: { evidenceValue: { ref: 'ev' } } },
-      { id: 'fd', kind: 'Finding', status: { all: [{ ref: 'scope' }, { ref: 'pv' }] }, label: 'L', cites: ['ref-1'] },
-    ],
-  };
-}
-const with_ = (f: (p: J) => void): J => {
-  const p = program();
-  f(p);
-  return p;
+const FILE = 'x.ppl';
+const compile = (source: string) => compileText(source, FILE);
+const preview = (source: string) => compileTextPreview(source, FILE);
+type Result = ReturnType<typeof compile> | ReturnType<typeof preview>;
+const diags = (r: Result) => problems(r.diagnostics);
+const edges = (r: Result) => ('package' in r ? r.package.dependencyEdges : []).map((e) => `${e.reader}->${e.read}`).sort();
+/** Where a diagnostic is expected: the text written there, the nth time it is written (from 0), or just after it. */
+type Where = string | { text: string; nth?: number; after?: boolean };
+const at = (source: string, where: Where): string => {
+  if (typeof where === 'string') return place(source, where);
+  const [line, column] = place(source, where.text, where.nth ?? 0).split(':').map(Number) as [number, number];
+  return `${line}:${column + (where.after ? where.text.length : 0)}`;
 };
-const diags = (r: CompileResult | PreviewCompileResult) => r.diagnostics.map((d) => [d.code, d.location, ...(d.hole ? [d.hole] : [])]);
-const edges = (r: CompileResult) =>
-  (r.outcome === 'Compiled' ? r.package.dependencyEdges : r.dependencyEdges ?? []).map((e) => `${e.reader}->${e.read}`).sort();
-/** Both modes fail with exactly these structural diagnostics. */
-function invalid(p: J, ...expected: (string[])[]): void {
-  const c = experimentalCompile(p as JsonValue);
-  const v = experimentalCompilePreview(p as JsonValue);
-  expect(c).toMatchObject({ outcome: 'CompileFailure', wellFormed: false });
-  expect(v).toMatchObject({ outcome: 'CompileFailure', wellFormed: false });
-  expect(diags(c).sort()).toEqual([...expected].sort());
+/** Both modes fail with exactly these diagnostics, each at the place where the named text is written. */
+function invalid(source: string, ...expected: [code: string, where: Where][]): void {
+  const c = compile(source);
+  const v = preview(source);
+  expect(c.outcome).toBe('CompileFailure');
+  expect(v.outcome).toBe('CompileFailure');
+  expect('package' in c || 'package' in v).toBe(false);
+  expect(diags(c).sort()).toEqual(expected.map(([code, where]) => [code, at(source, where)]).sort());
   expect(diags(v)).toEqual(diags(c));
 }
+/** `invalid` on the complete program after one change. */
+const bad = (change: (p: Parts) => void, ...expected: [code: string, where: Where][]): void => invalid(program(change), ...expected);
+const compiled = (source: string): CompiledPackage => {
+  const r = compile(source);
+  if (r.outcome !== 'Compiled') throw new Error(`did not compile: ${JSON.stringify(r.diagnostics)}`);
+  return r.package;
+};
+const previewed = (source: string): PreviewPackage => {
+  const r = preview(source);
+  if (r.outcome !== 'PreviewPackage') throw new Error(`preview failed: ${JSON.stringify(r.diagnostics)}`);
+  return r.package;
+};
+const frozenDeep = (v: unknown): boolean => v === null || typeof v !== 'object' || (Object.isFrozen(v) && Object.values(v as object).every(frozenDeep));
 
 describe('I1 compiler: complete programs', () => {
   it('compiles a complete program, derives reader -> read edges, orders dependencies first', () => {
-    const r = experimentalCompile(program() as JsonValue);
+    const r = compile(program());
+    expect(r.diagnostics).toEqual([]);
     expect(r.outcome).toBe('Compiled');
     expect(edges(r)).toEqual(['fd->pv', 'fd->scope', 'pv->ev']);
     if (r.outcome !== 'Compiled') return;
@@ -89,292 +76,286 @@ describe('I1 compiler: complete programs', () => {
     expect(r.package).toMatchObject({ kind: 'CompiledPackage', applicabilityId: 'scope', holes: [] });
     const q = r.package.declarations.find((d) => d.id === 'ev');
     expect(q).toMatchObject({ contract: { kind: 'explicit-assertion-v0', establishes: { field: 'assertion', value: 'Affirmed' }, refutes: { value: 'Denied' } } });
+    // P2.5: what is admitted is a typed word, not a copy of what was written.
+    expect(q && q.kind === 'EvidenceQuery' && q.contract.kind === 'explicit-assertion-v0' && q.contract.admissible.encounter).toEqual('same');
   });
 
   it('is independent of declaration order and identifiers (forward references allowed)', () => {
-    const base = experimentalCompile(program() as JsonValue);
-    const reordered = with_((p) => p.nodes.reverse());
-    const r = experimentalCompile(reordered as JsonValue);
-    expect(r.outcome).toBe('Compiled');
-    if (r.outcome !== 'Compiled' || base.outcome !== 'Compiled') return;
-    expect(r.package.declarations.map((d) => d.id)).toEqual(base.package.declarations.map((d) => d.id));
-    expect(edges(r)).toEqual(edges(base));
-    const renamed = JSON.parse(JSON.stringify(program()).replace(/"ev"/g, '"query.z"').replace(/"pv"/g, '"pred.a"'));
-    expect(edges(experimentalCompile(renamed))).toEqual(['fd->pred.a', 'fd->scope', 'pred.a->query.z']);
+    const base = compiled(program());
+    const p = parts();
+    const reordered = compiled([...p.header, ...statements(p).reverse(), ''].join('\n'));
+    expect(reordered.declarations.map((d) => d.id)).toEqual(base.declarations.map((d) => d.id));
+    expect(reordered.dependencyEdges.map((e) => `${e.reader}->${e.read}`)).toEqual(base.dependencyEdges.map((e) => `${e.reader}->${e.read}`));
+    const renamed = program().replace(/"ev"/g, '"query.z"').replace(/"pv"/g, '"pred.a"');
+    expect(edges(compile(renamed))).toEqual(['fd->pred.a', 'fd->scope', 'pred.a->query.z']);
   });
 
   it('deduplicates repeated edges but keeps every authoring location', () => {
-    const r = experimentalCompile(with_((p) => (p.nodes[2].status = { all: [{ ref: 'pv' }, { ref: 'scope' }, { ref: 'pv' }] })) as JsonValue);
-    expect(r.outcome).toBe('Compiled');
-    if (r.outcome !== 'Compiled') return;
-    const e = r.package.dependencyEdges.filter((x) => x.reader === 'fd' && x.read === 'pv');
-    expect(e).toEqual([{ reader: 'fd', read: 'pv', locations: ['/nodes/2/status/all/0', '/nodes/2/status/all/2'] }]);
+    const source = program((p) => (p.finding.head = 'finding "fd": "pv" and "scope" and "pv"'));
+    const e = compiled(source).dependencyEdges.filter((x) => x.reader === 'fd' && x.read === 'pv');
+    expect(e).toEqual([{ reader: 'fd', read: 'pv', locations: [`${FILE}:${at(source, '"pv" and "scope"')}`, `${FILE}:${at(source, { text: '"pv" and "scope" and ', after: true })}`] }]);
   });
 
   it('never turns citations or context bindings into executable edges', () => {
-    expect(edges(experimentalCompile(program() as JsonValue))).not.toContain('fd->ref-1');
-    expect(edges(experimentalCompile(program() as JsonValue)).some((e) => e.includes('ctx.'))).toBe(false);
-  });
-
-  it('does not mutate a deep-frozen source', () => {
-    const freeze = (o: any): any => (o && typeof o === 'object' ? Object.freeze(Object.values(o).forEach(freeze) ?? o) : o);
-    const p = freeze(with_((x) => (x.nodes[2].urgency = hole('H-U', 'UrgencyRequirement'))));
-    const before = JSON.stringify(p);
-    expect(() => experimentalCompile(p)).not.toThrow();
-    expect(() => experimentalCompilePreview(p)).not.toThrow();
-    expect(JSON.stringify(p)).toBe(before);
+    expect(edges(compile(program()))).not.toContain('fd->ref-1');
+    expect(edges(compile(program())).some((e) => e.includes('ctx.') || e.includes('episode') || e.includes('encounter'))).toBe(false);
   });
 });
 
-describe('I1 compiler: packages are detached from the source and frozen (review of 3ecd664)', () => {
-  const frozenDeep = (v: unknown): boolean =>
-    v === null || typeof v !== 'object' || (Object.isFrozen(v) && Object.values(v as object).every(frozenDeep));
-  /** Every kind of retained content: rules, arrays, value sets, references, labels, hole fields. */
-  const edit = (p: J) => {
-    p.nodes[0].contract.admissible.encounter.eq[1].ref = 'ctx.unsupported';
-    p.nodes[0].contract.admissible.episode.eq[0].field[1] = 'subject';
-    p.nodes[0].contract.admissible.assertionKind.in.push('Hearsay');
-    p.nodes[0].contract.retrieve.sources.push('src-z');
-    p.nodes[0].contract.establishes.eq[1].enum = 'AssertionValue.Denied';
-    p.valueSets['vs/alpha@3'].expansion[0].code = 'changed';
-    p.references[0].quote['3'] = 'changed';
-    p.nodes[2].label = 'changed';
-    p.nodes[2].cites.push('ref-x');
-    if (p.nodes[2].urgency) p.nodes[2].urgency.hole.explains = 'changed';
-  };
-
-  it('editing the source after normal compilation leaves the package unchanged', () => {
-    const p = program();
-    const r = experimentalCompile(p as JsonValue);
-    expect(r.outcome).toBe('Compiled');
-    const before = JSON.stringify(r);
-    edit(p);
-    expect(JSON.stringify(r)).toBe(before);
-    const q = r.outcome === 'Compiled' ? r.package.declarations.find((d) => d.id === 'ev') : undefined;
-    expect(q && q.kind === 'EvidenceQuery' && q.contract.kind === 'explicit-assertion-v0' && q.contract.admissible.encounter).toEqual('same'); // P2.5: a typed word, not the authored JSON
-  });
-
-  it('editing the source after preview compilation leaves the package unchanged', () => {
-    const p = with_((x) => (x.nodes[2].urgency = hole('H-U', 'UrgencyRequirement')));
-    const r = experimentalCompilePreview(p as JsonValue);
-    expect(r.outcome).toBe('PreviewPackage');
-    const before = JSON.stringify(r);
-    edit(p);
-    expect(JSON.stringify(r)).toBe(before);
-  });
-
+describe('I1 compiler: packages are frozen (review of 3ecd664)', () => {
   it('results are deep-frozen at runtime; mutation attempts throw', () => {
-    const c = experimentalCompile(program() as JsonValue);
-    const v = experimentalCompilePreview(with_((x) => (x.applicability.expr = hole('H-A', 'Decision'))) as JsonValue);
-    const h = experimentalCompile(with_((x) => (x.applicability.expr = hole('H-A', 'Decision'))) as JsonValue);
-    const f = experimentalCompile(with_((x) => delete x.applicability) as JsonValue);
+    const holed = program((p) => {
+      p.undecided.push(undecided('H-A', 'Boolean'));
+      p.applicability = 'applicability "scope": undecided "H-A"';
+    });
+    const c = compile(program());
+    const v = preview(holed);
+    const h = compile(holed);
+    const f = compile(program((p) => (p.applicability = null)));
+    expect([c.outcome, v.outcome, h.outcome, f.outcome]).toEqual(['Compiled', 'PreviewPackage', 'CompileFailure', 'CompileFailure']);
     for (const r of [c, v, h, f]) expect(frozenDeep(r)).toBe(true);
     if (c.outcome !== 'Compiled') throw new Error('expected Compiled');
     expect(() => (c.package.declarations as unknown[]).push({})).toThrow(TypeError);
     expect(() => ((c.package.valueSets as J)['vs/alpha@3'].expansion = [])).toThrow(TypeError);
   });
 
-  it.each(['__proto__', 'constructor', 'toString', 'hasOwnProperty'])(
-    'value-set and declaration identifier %j survive compilation and serialization as own keys',
-    (name) => {
-      // Built from JSON text, as a parser would, so `__proto__` is an ordinary own member.
-      const text = JSON.stringify(program()).split('"vs/alpha@3"').join(JSON.stringify(name)).split('"pv"').join(JSON.stringify(name));
-      const r = experimentalCompile(JSON.parse(text));
-      expect(r.outcome).toBe('Compiled');
-      if (r.outcome !== 'Compiled') return;
-      const vs = r.package.valueSets;
-      expect(Object.prototype.hasOwnProperty.call(vs, name)).toBe(true);
-      expect(Object.keys(vs)).toEqual([name]);
-      const roundTrip = JSON.parse(JSON.stringify(vs));
-      expect(Object.prototype.hasOwnProperty.call(roundTrip, name)).toBe(true);
-      expect(roundTrip[name]).toEqual({ id: name, expansion: [{ system: 'cs', code: 'c1' }], coveredSystems: ['cs'] });
-      expect(r.package.declarations.map((d) => d.id)).toContain(name);
-      expect(r.package.dependencyEdges.map((e) => `${e.reader}->${e.read}`)).toEqual(expect.arrayContaining([`fd->${name}`, `${name}->ev`]));
-    },
-  );
+  it.each(['__proto__', 'constructor', 'toString', 'hasOwnProperty'])('value-set and declaration identifier %j survive compilation and serialization as own keys', (name) => {
+    const pkg = compiled(
+      program((p) => {
+        p.definitions[1] = `valueset "VS": '${name}'`;
+        p.definitions[2] = `expansion "VS" covers "cs" codes { 'c1' from "cs" }`;
+        p.evidence.concept = 'concept in "VS"';
+        p.define = `define "${name}": "ev".value`;
+        p.finding.head = `finding "fd": "scope" and "${name}"`;
+      }),
+    );
+    const vs = pkg.valueSets;
+    expect(Object.prototype.hasOwnProperty.call(vs, name)).toBe(true);
+    expect(Object.keys(vs)).toEqual([name]);
+    const roundTrip = JSON.parse(JSON.stringify(vs));
+    expect(Object.prototype.hasOwnProperty.call(roundTrip, name)).toBe(true);
+    expect(roundTrip[name]).toEqual({ id: name, expansion: [{ system: 'cs', code: 'c1' }], coveredSystems: ['cs'] });
+    expect(pkg.declarations.map((d) => d.id)).toContain(name);
+    expect(pkg.dependencyEdges.map((e) => `${e.reader}->${e.read}`)).toEqual(expect.arrayContaining([`fd->${name}`, `${name}->ev`]));
+  });
 });
 
 describe('I1 compiler: source structure', () => {
-  it('missing applicability is SOURCE_INVALID at the root and is never defaulted', () => {
-    invalid(with_((p) => delete p.applicability && (p.nodes[2].status = { all: [{ ref: 'pv' }] })), ['SOURCE_INVALID', '']);
-    // A reference naming no declaration is its own error under the contract, not a cascade.
-    invalid(with_((p) => delete p.applicability), ['SOURCE_INVALID', ''], ['UNDEFINED_REFERENCE', '/nodes/2/status/all/0/ref']);
+  it('missing applicability is MISSING_CLAUSE at the library line and is never defaulted', () => {
+    bad((p) => {
+      p.applicability = null;
+      p.finding.head = 'finding "fd": "pv"';
+    }, ['MISSING_CLAUSE', 'library']);
+    // A reference naming no declaration is its own error, not a cascade.
+    bad((p) => (p.applicability = null), ['MISSING_CLAUSE', 'library'], ['UNDEFINED_REFERENCE', '"scope"']);
   });
-  it('unsupported language version is SOURCE_INVALID', () => {
-    invalid(with_((p) => (p.ppl.languageVersion = 'ppl-2')), ['SOURCE_INVALID', '/ppl/languageVersion']);
+  it('unsupported language version is UNSUPPORTED_LANGUAGE_VERSION', () => {
+    bad((p) => (p.header[0] = 'ppl 3'), ['UNSUPPORTED_LANGUAGE_VERSION', '3']);
+    bad((p) => (p.header[0] = 'ppl 1'), ['UNSUPPORTED_LANGUAGE_VERSION', '1']);
   });
-  it('unknown executable properties, forms and kinds are UNKNOWN_EXECUTABLE_PROPERTY', () => {
-    invalid(with_((p) => (p.nodes[1].weight = 2)), ['UNKNOWN_EXECUTABLE_PROPERTY', '/nodes/1/weight']);
-    invalid(with_((p) => (p.nodes[1].expr = { maybe: { ref: 'ev' } })), ['UNKNOWN_EXECUTABLE_PROPERTY', '/nodes/1/expr/maybe']);
-    invalid(with_((p) => (p.nodes[1].kind = 'Widget')), ['UNKNOWN_EXECUTABLE_PROPERTY', '/nodes/1/kind']);
-    invalid(with_((p) => (p.layout = {})), ['UNKNOWN_EXECUTABLE_PROPERTY', '/layout']);
+  it('unknown clauses, forms and statements are SYNTAX_ERROR', () => {
+    bad((p) => (p.define += '\n  weight 2'), ['SYNTAX_ERROR', 'weight']);
+    bad((p) => (p.define = 'define "pv": maybe "ev"'), ['SYNTAX_ERROR', { text: '"ev"', nth: 1 }]);
+    bad((p) => (p.define = 'widget "pv": "ev".value'), ['SYNTAX_ERROR', 'widget']);
+    bad((p) => p.more.push('layout { }'), ['SYNTAX_ERROR', 'layout']);
   });
-  it('a known Stage A kind outside the subset is UNSUPPORTED_CONSTRUCT', () => {
-    // Was Recommendation until provider-assessment-loop R2 added it (accepted R1 §2); Choice stays outside.
-    invalid(with_((p) => p.nodes.push({ id: 'r', kind: 'Choice' })), ['UNSUPPORTED_CONSTRUCT', '/nodes/3/kind']);
-    // A bare Recommendation now lacks its six required members (R1 §2: no defaults).
-    invalid(with_((p) => p.nodes.push({ id: 'r', kind: 'Recommendation' })), ...Array(6).fill(['SOURCE_INVALID', '/nodes/3']));
+  it('a known form that is not built yet is NOT_AVAILABLE_YET', () => {
+    bad((p) => p.more.push('known "r": "ev" false when missing'), ['NOT_AVAILABLE_YET', '"r"']);
+    // A bare recommendation lacks its required clauses: nothing is defaulted.
+    const r = compile(program((p) => p.more.push('recommendation "r" review clinician')));
+    expect(r.outcome).toBe('CompileFailure');
+    expect(new Set(r.diagnostics.map((d) => d.code))).toEqual(new Set(['MISSING_CLAUSE']));
+    expect(r.diagnostics.length).toBeGreaterThanOrEqual(6);
+    expect(new Set(r.diagnostics.map((d) => d.rule))).toEqual(new Set(['r']));
   });
-  it('prose where an expression is required is SOURCE_INVALID', () => {
-    invalid(with_((p) => (p.nodes[1].expr = 'the evidence is positive')), ['SOURCE_INVALID', '/nodes/1/expr']);
-    invalid(with_((p) => (p.nodes[0].contract.establishes = 'assertion is affirmed')), ['SOURCE_INVALID', '/nodes/0/contract/establishes']);
+  it('prose where an expression is required is SYNTAX_ERROR', () => {
+    bad((p) => (p.define = `define "pv": 'the evidence is positive'`), ['SYNTAX_ERROR', `'the evidence is positive'`]);
+    bad((p) => (p.evidence.established = `established when 'assertion is affirmed'`), ['SYNTAX_ERROR', `'assertion is affirmed'`]);
   });
   it('citation field shapes are checked; files are not read', () => {
-    invalid(with_((p) => (p.references[0].sha256 = 'xyz')), ['SOURCE_INVALID', '/references/0/sha256']);
-    invalid(with_((p) => (p.references[0].quote = { '9': 'out of range' })), ['SOURCE_INVALID', '/references/0/quote']);
-    expect(experimentalCompile(with_((p) => (p.references[0].file = 'does/not/exist.txt')) as JsonValue).outcome).toBe('Compiled');
+    bad((p) => (p.definitions[3] = p.definitions[3]!.replace(/sha256 '[a]+'/u, "sha256 'xyz'")), ['SYNTAX_ERROR', `'xyz'`]);
+    bad((p) => (p.definitions[3] = p.definitions[3]!.replace("quote line 3 'line three'", "quote line 9 'out of range'")), ['SYNTAX_ERROR', { text: 'quote line ', after: true }]);
+    expect(compile(program((p) => (p.definitions[3] = p.definitions[3]!.replace('x.txt', 'does/not/exist.txt')))).outcome).toBe('Compiled');
   });
-  it('an invalid value-set expansion is SOURCE_INVALID at its entry (S2 rules)', () => {
-    invalid(with_((p) => (p.valueSets['vs/alpha@3'].expansion = [{ system: 'cs', code: ' ' }])), ['SOURCE_INVALID', '/valueSets/vs~1alpha@3']);
+  it('an invalid value-set expansion is SYNTAX_ERROR at its entry (S2 rules)', () => {
+    bad((p) => (p.definitions[2] = `expansion "vs/alpha" covers "cs" codes { ' ' from "cs" }`), ['SYNTAX_ERROR', `' '`]);
   });
 });
 
 describe('I1 compiler: identifiers and references', () => {
-  it('duplicate identifiers are INVALID_DECLARATION_ID at every occurrence, without cascading', () => {
-    invalid(with_((p) => p.nodes.push({ id: 'pv', kind: 'Predicate', expr: { all: [] } })), ['INVALID_DECLARATION_ID', '/nodes/1/id'], ['INVALID_DECLARATION_ID', '/nodes/3/id']);
-    invalid(with_((p) => (p.references[0].id = 'pv')), ['INVALID_DECLARATION_ID', '/nodes/1/id'], ['INVALID_DECLARATION_ID', '/references/0/id'], ['UNDEFINED_REFERENCE', '/nodes/2/cites/0']);
+  it('a duplicate name is DUPLICATE_NAME at the second, naming the first, without cascading', () => {
+    const source = program((p) => p.more.push('define "pv": true'));
+    invalid(source, ['DUPLICATE_NAME', { text: '"pv"', nth: 2 }]);
+    const [d] = compile(source).diagnostics;
+    expect([d!.related!.start.line, d!.related!.start.column].join(':')).toBe(place(source, '"pv"'));
+    // One namespace: a citation with the name of a define takes the name, so the define is the duplicate. What
+    // reads the name now reads a citation, and the citation's old name is gone; each is reported where it is written.
+    bad(
+      (p) => (p.definitions[3] = p.definitions[3]!.replace('"ref-1"', '"pv"')),
+      ['DUPLICATE_NAME', { text: '"pv"', nth: 1 }],
+      ['TYPE_MISMATCH', { text: '"pv"', nth: 2 }],
+      ['UNDEFINED_REFERENCE', '"ref-1"'],
+    );
   });
-  it('the reserved ctx. prefix is INVALID_DECLARATION_ID; references to it add nothing', () => {
-    invalid(with_((p) => (p.nodes[1].id = 'ctx.pv') && (p.nodes[2].status.all[1].ref = 'ctx.pv')), ['INVALID_DECLARATION_ID', '/nodes/1/id']);
+  it('undefined references and citations are UNDEFINED_REFERENCE at the name; a name of the wrong kind is TYPE_MISMATCH', () => {
+    bad((p) => (p.define = 'define "pv": "nope".value'), ['UNDEFINED_REFERENCE', '"nope"']);
+    bad((p) => (p.finding.cites = 'cites "ref-1", "ref-2"'), ['UNDEFINED_REFERENCE', '"ref-2"']);
+    bad((p) => (p.finding.head = 'finding "fd": "scope" and "ref-1"'), ['TYPE_MISMATCH', { text: '"ref-1"', nth: 1 }]);
+    bad((p) => (p.finding.cites = 'cites "pv"'), ['TYPE_MISMATCH', { text: '"pv"', nth: 2 }]);
   });
-  it('undefined references and citations are UNDEFINED_REFERENCE at the ref value / cites element', () => {
-    invalid(with_((p) => (p.nodes[1].expr.evidenceValue.ref = 'nope')), ['UNDEFINED_REFERENCE', '/nodes/1/expr/evidenceValue/ref']);
-    invalid(with_((p) => (p.nodes[2].cites = ['ref-1', 'ref-2'])), ['UNDEFINED_REFERENCE', '/nodes/2/cites/1']);
-    invalid(with_((p) => (p.nodes[2].status.all[1].ref = 'ref-1')), ['UNDEFINED_REFERENCE', '/nodes/2/status/all/1/ref']);
-    invalid(with_((p) => (p.nodes[2].cites = ['pv'])), ['UNDEFINED_REFERENCE', '/nodes/2/cites/0']);
-  });
-  it('an undefined value-set pin is UNDEFINED_REFERENCE', () => {
-    invalid(with_((p) => (p.nodes[0].contract.retrieve.valueSet = 'vs/beta@1')), ['UNDEFINED_REFERENCE', '/nodes/0/contract/retrieve/valueSet']);
+  it('an undefined value set is UNDEFINED_REFERENCE', () => {
+    bad((p) => (p.evidence.concept = 'concept in "vs/beta"'), ['UNDEFINED_REFERENCE', '"vs/beta"']);
   });
   it('a Finding is not referenceable in this subset', () => {
-    invalid(with_((p) => p.nodes.push({ id: 'p2', kind: 'Predicate', expr: { all: [{ ref: 'fd' }] } })), ['UNSUPPORTED_CONSTRUCT', '/nodes/3/expr/all/0/ref']);
+    bad((p) => p.more.push('define "p2": "fd"'), ['TYPE_MISMATCH', { text: '"fd"', nth: 1 }]);
   });
-  it('cycles are one CYCLIC_EXECUTION_DEPENDENCY at the smallest ref pointer on the cycle', () => {
-    invalid(
-      with_((p) => p.nodes.push({ id: 'a', kind: 'Predicate', expr: { all: [{ ref: 'b' }] } }, { id: 'b', kind: 'Predicate', expr: { all: [{ ref: 'a' }, { ref: 'pv' }] } })),
-      ['CYCLIC_EXECUTION_DEPENDENCY', '/nodes/3/expr/all/0/ref'],
-    );
-    invalid(with_((p) => p.nodes.push({ id: 'self', kind: 'Predicate', expr: { all: [{ ref: 'self' }] } })), ['CYCLIC_EXECUTION_DEPENDENCY', '/nodes/3/expr/all/0/ref']);
+  it('cycles are one CYCLIC_EXECUTION_DEPENDENCY at the first name on the cycle', () => {
+    bad((p) => p.more.push('define "a": "b"', 'define "b": "a" and "pv"'), ['CYCLIC_EXECUTION_DEPENDENCY', '"a"']);
+    bad((p) => p.more.push('define "self": "self"'), ['CYCLIC_EXECUTION_DEPENDENCY', '"self"']);
   });
 });
 
 describe('I1 compiler: types', () => {
   it('wrong operand types are TYPE_MISMATCH at the operand (no implicit projection or coercion)', () => {
-    invalid(with_((p) => (p.nodes[1].expr = { ref: 'ev' })), ['TYPE_MISMATCH', '/nodes/1/expr']);
-    invalid(with_((p) => (p.nodes[1].expr = { evidenceValue: { ref: 'scope' } })), ['TYPE_MISMATCH', '/nodes/1/expr/evidenceValue']);
-    invalid(with_((p) => (p.nodes[2].status = { all: [{ ref: 'scope' }, { enum: 'AssertionValue.Denied' }] })), ['TYPE_MISMATCH', '/nodes/2/status/all/1']);
-    invalid(with_((p) => (p.nodes[2].status = { all: [{ ref: 'scope' }, { all: [{ ref: 'ev' }] }] })), ['TYPE_MISMATCH', '/nodes/2/status/all/1/all/0']);
+    bad((p) => (p.define = 'define "pv": "ev"'), ['TYPE_MISMATCH', { text: '"ev"', nth: 1 }]);
+    bad((p) => (p.define = 'define "pv": "scope".value'), ['TYPE_MISMATCH', { text: '"scope"', nth: 1 }]);
+    bad((p) => (p.finding.head = 'finding "fd": "scope" and ("ev")'), ['TYPE_MISMATCH', { text: '"ev"', nth: 2 }]);
+    // A value of a record's field is not a condition, and text has no way to write it as one.
+    bad((p) => (p.finding.head = `finding "fd": "scope" and 'Denied'`), ['SYNTAX_ERROR', { text: `'Denied'`, nth: 1 }]);
   });
-  it('a hole whose type differs from its position is TYPE_MISMATCH at the hole', () => {
-    invalid(with_((p) => (p.applicability.expr = hole('H-1', 'UrgencyRequirement'))), ['TYPE_MISMATCH', '/applicability/expr/hole']);
-    invalid(with_((p) => (p.nodes[0].contract = hole('H-2', 'Decision'))), ['TYPE_MISMATCH', '/nodes/0/contract/hole']);
-    invalid(with_((p) => (p.nodes[2].urgency = hole('H-3', 'Decision'))), ['TYPE_MISMATCH', '/nodes/2/urgency/hole']);
+  it('an undecided item whose type differs from its position is TYPE_MISMATCH where it is used', () => {
+    const used = (name: string): [string, Where] => ['TYPE_MISMATCH', { text: `"${name}"`, nth: 1 }];
+    bad((p) => {
+      p.undecided.push(undecided('H-1', 'Urgency'));
+      p.applicability = 'applicability "scope": undecided "H-1"';
+    }, used('H-1'));
+    bad((p) => {
+      p.undecided.push(undecided('H-2', 'Boolean'));
+      p.evidence = { head: 'evidence "ev": undecided "H-2"' } as Parts['evidence'];
+    }, used('H-2'));
+    bad((p) => {
+      p.undecided.push(undecided('H-3', 'Boolean'));
+      p.finding.urgency = 'urgency undecided "H-3"';
+    }, used('H-3'));
   });
-  it('a missing or blank hole explanation is SOURCE_INVALID', () => {
-    invalid(with_((p) => (p.applicability.expr = { hole: { id: 'H-1', type: 'Decision' } })), ['SOURCE_INVALID', '/applicability/expr/hole']);
-    invalid(with_((p) => (p.applicability.expr = { hole: { id: 'H-1', type: 'Decision', explains: '  ' } })), ['SOURCE_INVALID', '/applicability/expr/hole/explains']);
+  it('a missing or blank explanation of an undecided item is SYNTAX_ERROR', () => {
+    bad((p) => {
+      p.undecided.push('undecided "H-1": Boolean');
+      p.applicability = 'applicability "scope": undecided "H-1"';
+    }, ['SYNTAX_ERROR', { text: 'undecided "H-1": Boolean', after: true }]);
+    bad((p) => {
+      p.undecided.push(undecided('H-1', 'Boolean', "explains '  '"));
+      p.applicability = 'applicability "scope": undecided "H-1"';
+    }, ['SYNTAX_ERROR', `'  '`]);
   });
-  it('holes outside the supported positions are UNSUPPORTED_CONSTRUCT', () => {
-    invalid(with_((p) => (p.nodes[1].expr = hole('H-1', 'Decision'))), ['UNSUPPORTED_CONSTRUCT', '/nodes/1/expr']);
-    invalid(with_((p) => (p.applicability.expr = { all: [hole('H-1', 'Decision')] })), ['UNSUPPORTED_CONSTRUCT', '/applicability/expr/all/0']);
-    // A hole inside a criterion (not replacing all of it) stays unsupported; whole-criterion holes are tested below.
-    invalid(with_((p) => (p.nodes[0].contract.establishes = { eq: [{ field: ['c', 'assertion'] }, hole('H-1', 'Decision')] })), ['UNSUPPORTED_CONSTRUCT', '/nodes/0/contract/establishes']);
+  it('undecided items outside the supported positions are refused', () => {
+    // An undecided item replaces all of a criterion, never a part of it; whole-criterion items are tested below.
+    bad((p) => {
+      p.undecided.push(undecided('H-1', 'Boolean'));
+      p.evidence.established = 'established when assertion = undecided "H-1"';
+    }, ['SYNTAX_ERROR', { text: 'undecided "H-1"', nth: 1 }]);
+    // Text allows two positions that JSON refused: the whole condition of a define, and a term of a condition.
+    for (const change of [(p: Parts) => (p.define = 'define "pv": undecided "H-1"'), (p: Parts) => (p.applicability = 'applicability "scope": true and undecided "H-1"')]) {
+      const source = program((p) => {
+        p.undecided.push(undecided('H-1', 'Boolean'));
+        change(p);
+      });
+      expect(problems(compile(source).diagnostics, true)).toEqual([['UNDECIDED_ITEM', place(source, '"H-1"'), 'H-1']]);
+      expect(previewed(source).markers.length).toBeGreaterThan(0);
+    }
   });
-  it('duplicate hole identifiers are INVALID_DECLARATION_ID at each hole id', () => {
-    invalid(
-      with_((p) => {
-        p.applicability.expr = hole('H-X', 'Decision');
-        p.nodes[2].urgency = hole('H-X', 'UrgencyRequirement');
-      }),
-      ['INVALID_DECLARATION_ID', '/applicability/expr/hole/id'],
-      ['INVALID_DECLARATION_ID', '/nodes/2/urgency/hole/id'],
-    );
+  it('an undecided item declared twice is DUPLICATE_NAME at the second; one item may be used in two places', () => {
+    bad((p) => {
+      p.undecided.push(undecided('H-X', 'Boolean'), undecided('H-X', 'Boolean'));
+      p.applicability = 'applicability "scope": undecided "H-X"';
+    }, ['DUPLICATE_NAME', { text: '"H-X"', nth: 1 }]);
+    const twice = program((p) => {
+      p.undecided.push(undecided('H-X', 'Boolean'));
+      p.applicability = 'applicability "scope": undecided "H-X"';
+      p.evidence.established = 'established when undecided "H-X"';
+    });
+    expect(problems(compile(twice).diagnostics, true)).toEqual([['UNDECIDED_ITEM', place(twice, '"H-X"'), 'H-X']]);
+    expect(previewed(twice).holes.map((h) => h.id)).toEqual(['H-X']);
   });
-  it('urgency other than a typed hole is UNSUPPORTED_CONSTRUCT', () => {
-    invalid(with_((p) => (p.nodes[2].urgency = 'immediate')), ['UNSUPPORTED_CONSTRUCT', '/nodes/2/urgency']);
-    invalid(with_((p) => (p.nodes[2].urgency = { level: 'high' })), ['UNSUPPORTED_CONSTRUCT', '/nodes/2/urgency']);
+  it('urgency other than an undecided item is SYNTAX_ERROR', () => {
+    bad((p) => (p.finding.urgency = "urgency 'immediate'"), ['SYNTAX_ERROR', `'immediate'`]);
+    bad((p) => (p.finding.urgency = 'urgency high'), ['SYNTAX_ERROR', 'high']);
   });
-  it('evidenceValue outside a Predicate and unsupported forms are UNSUPPORTED_CONSTRUCT', () => {
-    invalid(with_((p) => (p.nodes[2].status = { all: [{ ref: 'scope' }, { evidenceValue: { ref: 'ev' } }] })), ['UNSUPPORTED_CONSTRUCT', '/nodes/2/status/all/1']);
-    invalid(with_((p) => (p.nodes[2].status = { any: [{ ref: 'pv' }] })), ['UNSUPPORTED_CONSTRUCT', '/nodes/2/status']);
-    invalid(with_((p) => (p.nodes[0].contract.establishes = { call: 'lib.isAffirmed' })), ['UNSUPPORTED_CONSTRUCT', '/nodes/0/contract/establishes']);
+  it('.value outside a define is TYPE_MISMATCH, and a criterion that is a call is SYNTAX_ERROR', () => {
+    bad((p) => (p.finding.head = 'finding "fd": "scope" and "ev".value'), ['TYPE_MISMATCH', { text: '"ev"', nth: 2 }]);
+    bad((p) => (p.evidence.established = 'established when lib.isAffirmed()'), ['SYNTAX_ERROR', '.isAffirmed']);
   });
 });
 
 describe('I1 compiler: query contract and context bindings', () => {
-  it('cross-enum equality is TYPE_MISMATCH and suppresses the proof diagnostic', () => {
-    invalid(with_((p) => (p.nodes[0].contract.establishes = eq('assertion', { enum: 'AssertionKind.PatientReport' }))), ['TYPE_MISMATCH', '/nodes/0/contract/establishes/eq/1']);
+  it('a value of another field is UNDEFINED_REFERENCE and suppresses the proof diagnostic', () => {
+    bad((p) => (p.evidence.established = "established when assertion = 'PatientReport'"), ['UNDEFINED_REFERENCE', { text: `'PatientReport'`, nth: 1 }]);
   });
-  it('an undeclared field or enum value is UNDEFINED_REFERENCE', () => {
-    invalid(with_((p) => (p.nodes[0].contract.refutes = eq('mood', { enum: 'AssertionValue.Denied' }))), ['UNDEFINED_REFERENCE', '/nodes/0/contract/refutes/eq/0/field']);
-    invalid(with_((p) => (p.nodes[0].contract.refutes = eq('assertion', { enum: 'AssertionValue.Maybe' }))), ['UNDEFINED_REFERENCE', '/nodes/0/contract/refutes/eq/1/enum']);
+  it('an undeclared field or value is UNDEFINED_REFERENCE', () => {
+    bad((p) => (p.evidence.refuted = "refuted when mood = 'Denied'"), ['UNDEFINED_REFERENCE', 'mood']);
+    bad((p) => (p.evidence.refuted = "refuted when assertion = 'Maybe'"), ['UNDEFINED_REFERENCE', `'Maybe'`]);
   });
-  it('criteria are restricted to c.assertion in I1: any other field is UNSUPPORTED_CONSTRUCT at the field operand', () => {
-    const kind = eq('assertionKind', { enum: 'AssertionKind.PatientReport' });
-    invalid(with_((p) => (p.nodes[0].contract.refutes = kind)), ['UNSUPPORTED_CONSTRUCT', '/nodes/0/contract/refutes/eq/0']);
-    invalid(
-      with_((p) => {
-        p.nodes[0].contract.establishes = eq('assertionKind', { enum: 'AssertionKind.ClinicianDocumented' });
-        p.nodes[0].contract.refutes = kind;
-      }),
-      ['UNSUPPORTED_CONSTRUCT', '/nodes/0/contract/establishes/eq/0'],
-      ['UNSUPPORTED_CONSTRUCT', '/nodes/0/contract/refutes/eq/0'],
+  it('criteria are restricted to assertion: any other field is refused at the field', () => {
+    bad((p) => (p.evidence.refuted = "refuted when assertionKind = 'PatientReport'"), ['NOT_AVAILABLE_YET', 'assertionKind']);
+    bad(
+      (p) => {
+        p.evidence.established = "established when assertionKind = 'ClinicianDocumented'";
+        p.evidence.refuted = "refuted when assertionKind = 'PatientReport'";
+      },
+      ['NOT_AVAILABLE_YET', { text: 'assertionKind', nth: 0 }],
+      ['NOT_AVAILABLE_YET', { text: 'assertionKind', nth: 1 }],
     );
-    invalid(with_((p) => (p.nodes[0].contract.establishes = eq('episode', { enum: 'AssertionValue.Affirmed' }))), ['UNSUPPORTED_CONSTRUCT', '/nodes/0/contract/establishes/eq/0']);
+    // `episode` is a word of `admit`, so as a field it is refused by the reader.
+    bad((p) => (p.evidence.established = "established when episode = 'Affirmed'"), ['SYNTAX_ERROR', { text: 'episode', nth: 1 }]);
   });
-  it('disjointness: equal literals overlap; distinct literals are proved disjoint', () => {
-    invalid(with_((p) => (p.nodes[0].contract.refutes = eq('assertion', { enum: 'AssertionValue.Affirmed' }))), ['EXCLUSIVE_BRANCH_OVERLAP', '/nodes/0/contract/obligations/0']);
-    expect(experimentalCompile(with_((p) => (p.nodes[0].contract.refutes = eq('assertion', { enum: 'AssertionValue.Indeterminate' }))) as JsonValue).outcome).toBe('Compiled');
+  it('disjointness: equal values overlap; distinct values are proved disjoint', () => {
+    bad((p) => (p.evidence.refuted = "refuted when assertion = 'Affirmed'"), ['EXCLUSIVE_BRANCH_OVERLAP', { text: "assertion = 'Affirmed'", nth: 1 }]);
+    expect(compile(program((p) => (p.evidence.refuted = "refuted when assertion = 'Indeterminate'"))).outcome).toBe('Compiled');
   });
-  it('the disjoint obligation is required by the policy; other obligations are unsupported', () => {
-    invalid(with_((p) => (p.nodes[0].contract.obligations = [])), ['SOURCE_INVALID', '/nodes/0/contract/obligations']);
-    invalid(with_((p) => p.nodes[0].contract.obligations.push({ exhaustive: ['establishes'] })), ['UNSUPPORTED_CONSTRUCT', '/nodes/0/contract/obligations/1']);
+  it('unknown or misplaced context words are refused, without a shape cascade', () => {
+    bad((p) => (p.evidence.admit = "admit episode same, encounter ward, kind 'PatientReport'"), ['SYNTAX_ERROR', 'ward']);
+    bad((p) => (p.finding.head = 'finding "fd": "ctx.episode" and "pv"'), ['UNDEFINED_REFERENCE', '"ctx.episode"']);
+    bad((p) => (p.evidence.established = 'established when assertion = "ctx.encounter"'), ['SYNTAX_ERROR', '"ctx.encounter"']);
   });
-  it('unknown or misplaced ctx. references are UNSUPPORTED_CONTEXT_REFERENCE, without a shape cascade', () => {
-    invalid(with_((p) => (p.nodes[0].contract.admissible.encounter.eq[1].ref = 'ctx.ward')), ['UNSUPPORTED_CONTEXT_REFERENCE', '/nodes/0/contract/admissible/encounter/eq/1/ref']);
-    invalid(with_((p) => (p.nodes[0].contract.admissible.episode.eq[1].ref = 'ctx.encounter')), ['UNSUPPORTED_CONTEXT_REFERENCE', '/nodes/0/contract/admissible/episode/eq/1/ref']);
-    invalid(with_((p) => (p.nodes[2].status.all[0] = { ref: 'ctx.episode' })), ['UNSUPPORTED_CONTEXT_REFERENCE', '/nodes/2/status/all/0/ref']);
-    invalid(with_((p) => (p.nodes[0].contract.establishes = { eq: [{ field: ['c', 'assertion'] }, { ref: 'ctx.encounter' }] })), ['UNSUPPORTED_CONTEXT_REFERENCE', '/nodes/0/contract/establishes/eq/1/ref']);
-  });
-  it('admissible rules are recognized by exact shape; other rules and values are rejected', () => {
-    invalid(with_((p) => (p.nodes[0].contract.admissible.encounter = { eq: [{ ref: 'ctx.encounter' }, { field: ['c', 'encounter'] }] })), ['UNSUPPORTED_CONTEXT_REFERENCE', '/nodes/0/contract/admissible/encounter/eq/0/ref']);
-    invalid(with_((p) => (p.nodes[0].contract.admissible.subject = { eq: [] })), ['UNSUPPORTED_CONSTRUCT', '/nodes/0/contract/admissible/subject']);
-    invalid(with_((p) => (p.nodes[0].contract.admissible.assertionKind = { in: ['Hearsay'] })), ['TYPE_MISMATCH', '/nodes/0/contract/admissible/assertionKind/in/0']);
-    invalid(with_((p) => (p.nodes[0].contract.policy = 'latest-wins')), ['UNSUPPORTED_CONSTRUCT', '/nodes/0/contract/policy']);
+  it('admit rules are read by exact words; other rules and values are rejected', () => {
+    bad((p) => (p.evidence.admit = "admit episode same, encounter same, subject same, kind 'PatientReport'"), ['SYNTAX_ERROR', 'subject']);
+    bad((p) => (p.evidence.admit = "admit episode same, encounter same, kind 'Hearsay'"), ['TYPE_MISMATCH', `'Hearsay'`]);
+    bad((p) => (p.evidence.policy = "policy 'latest-wins' version '0'"), ['NOT_AVAILABLE_YET', 'policy']);
   });
 });
 
 describe('I1 compiler: holes in normal and preview compilation', () => {
-  /** Applicability and contract holes; a second predicate reads the first (transitive propagation). */
-  const holed = () =>
-    with_((p) => {
-      p.applicability.expr = hole('H-SCOPE-T', 'Decision');
-      p.nodes[0].contract = hole('H-EV-T', 'EvidenceSelectionContract<Boolean>');
-      p.nodes.push({ id: 'pv2', kind: 'Predicate', expr: { all: [{ ref: 'pv' }] } });
-      p.nodes[2].urgency = hole('H-URG-T', 'UrgencyRequirement');
-      delete p.valueSets;
+  /** Undecided applicability and evidence; a second define reads the first (transitive propagation). */
+  const holed = (more: (p: Parts) => void = () => {}) =>
+    program((p) => {
+      p.definitions = [p.definitions[3]!];
+      p.undecided.push(undecided('H-SCOPE-T', 'Boolean'), undecided('H-EV-T', 'Evidence'), undecided('H-URG-T', 'Urgency'));
+      p.applicability = 'applicability "scope": undecided "H-SCOPE-T"';
+      p.evidence = { head: 'evidence "ev": undecided "H-EV-T"' } as Parts['evidence'];
+      p.more.push('define "pv2": "pv"');
+      p.finding.urgency = 'urgency undecided "H-URG-T"';
+      more(p);
     });
 
-  it('normal compilation reports exactly one UNRESOLVED_AUTHORING_HOLE per hole and stays well-formed', () => {
-    const r = experimentalCompile(holed() as JsonValue);
-    expect(r).toMatchObject({ outcome: 'CompileFailure', wellFormed: true });
-    expect(diags(r).sort()).toEqual(
-      [
-        ['UNRESOLVED_AUTHORING_HOLE', '/applicability/expr/hole', 'H-SCOPE-T'],
-        ['UNRESOLVED_AUTHORING_HOLE', '/nodes/0/contract/hole', 'H-EV-T'],
-        ['UNRESOLVED_AUTHORING_HOLE', '/nodes/2/urgency/hole', 'H-URG-T'],
-      ].sort(),
-    );
-    expect(edges(r)).toEqual(['fd->pv', 'fd->scope', 'pv->ev', 'pv2->pv']);
+  it('normal compilation reports exactly one UNDECIDED_ITEM per item and stays well-formed', () => {
+    const source = holed();
+    const r = compile(source);
+    expect(r.outcome).toBe('CompileFailure');
+    expect('package' in r).toBe(false);
+    expect(problems(r.diagnostics, true)).toEqual([
+      ['UNDECIDED_ITEM', place(source, '"H-SCOPE-T"'), 'H-SCOPE-T'],
+      ['UNDECIDED_ITEM', place(source, '"H-EV-T"'), 'H-EV-T'],
+      ['UNDECIDED_ITEM', place(source, '"H-URG-T"'), 'H-URG-T'],
+    ]);
+    // Well-formed: nothing else is wrong with it, so it compiles as a preview with every edge.
+    expect(edges(preview(source))).toEqual(['fd->pv', 'fd->scope', 'pv->ev', 'pv2->pv']);
   });
 
   it('preview marks transitively, unions hole identities, and blocks publication', () => {
-    const r = experimentalCompilePreview(holed() as JsonValue);
-    expect(r.outcome).toBe('PreviewPackage');
-    if (r.outcome !== 'PreviewPackage') return;
-    expect(r.package.kind).toBe('PreviewPackage');
-    expect(r.package.publication).toBe('Blocked');
-    expect(r.package.markers).toEqual([
+    const pkg = previewed(holed());
+    expect(pkg.kind).toBe('PreviewPackage');
+    expect(pkg.publication).toBe('Blocked');
+    expect(pkg.markers).toEqual([
       { output: 'ev', holes: ['H-EV-T'] },
       { output: 'fd.status', holes: ['H-EV-T', 'H-SCOPE-T'] },
       { output: 'fd.urgency', holes: ['H-URG-T'] },
@@ -382,41 +363,48 @@ describe('I1 compiler: holes in normal and preview compilation', () => {
       { output: 'pv2', holes: ['H-EV-T'] },
       { output: 'scope', holes: ['H-SCOPE-T'] },
     ]);
-    expect(r.package.inspectable).toEqual({ 'fd.label': 'L', 'fd.cites': ['ref-1'] });
+    expect(pkg.inspectable).toEqual({ 'fd.label': 'L', 'fd.cites': ['ref-1'] });
   });
 
   it('an attribute-only hole marks only the attribute, not an otherwise unmarked status', () => {
-    const p = with_((x) => (x.nodes[2].urgency = hole('H-ONLY', 'UrgencyRequirement')));
-    expect(diags(experimentalCompile(p as JsonValue))).toEqual([['UNRESOLVED_AUTHORING_HOLE', '/nodes/2/urgency/hole', 'H-ONLY']]);
-    const r = experimentalCompilePreview(p as JsonValue);
-    expect(r.outcome === 'PreviewPackage' && r.package.markers).toEqual([{ output: 'fd.urgency', holes: ['H-ONLY'] }]);
+    const source = program((p) => {
+      p.undecided.push(undecided('H-ONLY', 'Urgency'));
+      p.finding.urgency = 'urgency undecided "H-ONLY"';
+    });
+    expect(problems(compile(source).diagnostics, true)).toEqual([['UNDECIDED_ITEM', place(source, '"H-ONLY"'), 'H-ONLY']]);
+    expect(previewed(source).markers).toEqual([{ output: 'fd.urgency', holes: ['H-ONLY'] }]);
   });
 
   it('a complete program also preview-compiles, with no markers, and stays a distinct package kind', () => {
-    const r = experimentalCompilePreview(program() as JsonValue);
-    expect(r.outcome === 'PreviewPackage' && [r.package.kind, r.package.markers]).toEqual(['PreviewPackage', []]);
+    const pkg = previewed(program());
+    expect([pkg.kind, pkg.markers]).toEqual(['PreviewPackage', []]);
   });
 
   it('a structural error in a holed program fails both modes with structural diagnostics only', () => {
-    invalid(with_((p) => {
-      Object.assign(p, holed());
-      p.nodes[3].expr.all[0].ref = 'missing';
-    }), ['UNDEFINED_REFERENCE', '/nodes/3/expr/all/0/ref']);
+    invalid(holed((p) => (p.more[0] = 'define "pv2": "missing"')), ['UNDEFINED_REFERENCE', '"missing"']);
   });
 });
 
 describe('I1 compiler: whole-criterion holes (preview only; evidence-query contract §6.1, case 52)', () => {
-  const C = '/nodes/0/contract';
-  const AFFIRMED = { field: 'assertion', enumType: 'AssertionValue', value: 'Affirmed', location: `${C}/establishes` };
-  const DENIED = { field: 'assertion', enumType: 'AssertionValue', value: 'Denied', location: `${C}/refutes` };
-  const holedAt = (...ks: ('establishes' | 'refutes')[]) =>
-    with_((p) => ks.forEach((k) => (p.nodes[0].contract[k] = hole(`H-${k.toUpperCase()}`, 'Decision', { cites: ['ref-1'] }))));
-  const preview = (p: J): PreviewPackage => {
-    const r = experimentalCompilePreview(p as JsonValue);
-    if (r.outcome !== 'PreviewPackage') throw new Error(`preview failed: ${JSON.stringify(r.diagnostics)}`);
-    return r.package;
-  };
-  const queryContract = (pkg: PreviewPackage) => {
+  type Criterion = 'established' | 'refuted';
+  const NAME = { established: 'H-ESTABLISHES', refuted: 'H-REFUTES' } as const;
+  const holedAt = (...ks: Criterion[]) =>
+    program((p) =>
+      ks.forEach((k) => {
+        p.undecided.push(undecided(NAME[k], 'Boolean', `explains 'undecided: ${NAME[k]}' cites "ref-1"`));
+        p.evidence[k] = `${k} when undecided "${NAME[k]}"`;
+      }),
+    );
+  /** The criterion as compiled from the complete clause of `source`. */
+  const criterion = (source: string, k: Criterion) => ({
+    field: 'assertion',
+    enumType: 'AssertionValue',
+    value: k === 'established' ? 'Affirmed' : 'Denied',
+    location: location(source, `assertion = '${k === 'established' ? 'Affirmed' : 'Denied'}'`),
+  });
+  /** Where an undecided criterion is used: the word `undecided` of its clause. */
+  const used = (source: string, k: Criterion) => location(source, `undecided "${NAME[k]}"`, 1);
+  const queryContract = (pkg: PreviewPackage | CompiledPackage) => {
     const q = pkg.declarations.find((d) => d.id === 'ev');
     if (q?.kind !== 'EvidenceQuery') throw new Error('no ev');
     return q.contract;
@@ -427,28 +415,23 @@ describe('I1 compiler: whole-criterion holes (preview only; evidence-query contr
     return c;
   };
 
-  it.each([
-    [['establishes'], { kind: 'hole', hole: 'H-ESTABLISHES', location: `${C}/establishes/hole` }, { kind: 'complete', criterion: DENIED }],
-    [['refutes'], { kind: 'complete', criterion: AFFIRMED }, { kind: 'hole', hole: 'H-REFUTES', location: `${C}/refutes/hole` }],
-    [['establishes', 'refutes'], { kind: 'hole', hole: 'H-ESTABLISHES', location: `${C}/establishes/hole` }, { kind: 'hole', hole: 'H-REFUTES', location: `${C}/refutes/hole` }],
-  ] as const)('preview keeps the hole and the complete sibling: holes at %j', (at, establishes, refutes) => {
-    const pkg = preview(holedAt(...at));
+  it.each([[['established']], [['refuted']], [['established', 'refuted']]] as [Criterion[]][])('preview keeps the hole and the complete sibling: holes at %j', (where) => {
+    const source = holedAt(...where);
+    const pkg = previewed(source);
     const c = incomplete(pkg);
-    expect(c.establishes).toEqual(establishes);
-    expect(c.refutes).toEqual(refutes);
-    const holes = at.map((k) => `H-${k.toUpperCase()}`);
-    expect(c.disjointness).toEqual({ status: 'Pending', holes, locations: [`${C}/obligations/0`] });
-    // Every other setting is validated and kept exactly as in the complete contract.
-    const complete = experimentalCompile(program() as JsonValue);
-    if (complete.outcome !== 'Compiled') throw new Error('complete');
-    const ev = complete.package.declarations.find((d) => d.id === 'ev');
-    if (ev?.kind !== 'EvidenceQuery') throw new Error('ev');
-    // P2.5: the compiled contract no longer carries a copy of the authored JSON.
-    const { kind: _k, establishes: _e, refutes: _r, ...settings } = ev.contract;
+    const side = (k: Criterion) => (where.includes(k) ? { kind: 'hole', hole: NAME[k], location: used(source, k) } : { kind: 'complete', criterion: criterion(source, k) });
+    expect(c.establishes).toEqual(side('established'));
+    expect(c.refutes).toEqual(side('refuted'));
+    const holes = where.map((k) => NAME[k]);
+    // What is pending is named by the place where each undecided criterion is used.
+    expect(c.disjointness).toEqual({ status: 'Pending', holes, locations: where.map((k) => used(source, k)) });
+    // Every other setting is validated and kept exactly as in the complete contract, places aside.
+    const ev = queryContract(compiled(program()));
+    const { kind: _k, establishes: _e, refutes: _r, location: _l, ...settings } = ev as J;
     expect(c).toMatchObject(settings);
     expect('source' in c).toBe(false);
-    // Hole metadata: identity, declared type, explanation, citations and the pointer to the hole member.
-    expect(pkg.holes).toEqual(holes.map((id) => ({ id, type: 'Decision', explains: `undecided: ${id}`, cites: ['ref-1'], location: `${C}/${id === 'H-ESTABLISHES' ? 'establishes' : 'refutes'}/hole` })));
+    // Hole metadata: identity, declared type, explanation, citations and the place of its statement's name.
+    expect(pkg.holes).toEqual(holes.map((id) => ({ id, type: 'Decision', explains: `undecided: ${id}`, cites: ['ref-1'], location: location(source, `"${id}"`) })));
     // The query and its dependents are marked, never Unresolved or False.
     expect(pkg.markers).toEqual([
       { output: 'ev', holes },
@@ -458,110 +441,104 @@ describe('I1 compiler: whole-criterion holes (preview only; evidence-query contr
     expect(pkg.publication).toBe('Blocked');
   });
 
-  it.each([[['establishes']], [['refutes']], [['establishes', 'refutes']]] as const)('normal compilation is blocked, well-formed, one diagnostic per hole: %j', (at) => {
-    const r = experimentalCompile(holedAt(...at) as JsonValue);
-    expect(r).toMatchObject({ outcome: 'CompileFailure', wellFormed: true });
+  it.each([[['established']], [['refuted']], [['established', 'refuted']]] as [Criterion[]][])('normal compilation is blocked, well-formed, one diagnostic per hole: %j', (where) => {
+    const source = holedAt(...where);
+    const r = compile(source);
+    expect(r.outcome).toBe('CompileFailure');
     expect('package' in r).toBe(false);
-    expect(diags(r)).toEqual(at.map((k) => ['UNRESOLVED_AUTHORING_HOLE', `${C}/${k}/hole`, `H-${k.toUpperCase()}`]));
+    expect(problems(r.diagnostics, true)).toEqual(where.map((k) => ['UNDECIDED_ITEM', place(source, `"${NAME[k]}"`), NAME[k]]));
+    expect(preview(source).outcome).toBe('PreviewPackage');
   });
 
   it('a complete query compiles exactly as before, in both modes', () => {
-    const r = experimentalCompile(program() as JsonValue);
-    if (r.outcome !== 'Compiled') throw new Error('complete');
-    const c = r.package.declarations.find((d) => d.id === 'ev')!;
-    if (c.kind !== 'EvidenceQuery') throw new Error('ev');
-    expect(Object.keys(c.contract).sort()).toEqual(['admissible', 'authorityRule', 'establishes', 'kind', 'location', 'recordType', 'refutes', 'sources', 'valueSet']); // P2.5: no `source` copy
-    expect([c.contract.kind, c.contract.establishes, c.contract.refutes]).toEqual(['explicit-assertion-v0', AFFIRMED, DENIED]);
-    const v = preview(program());
-    expect(queryContract(v)).toEqual(c.contract);
+    const source = program();
+    const c = queryContract(compiled(source));
+    expect(Object.keys(c).sort()).toEqual(['admissible', 'authorityRule', 'establishes', 'kind', 'location', 'recordType', 'refutes', 'sources', 'valueSet']); // P2.5: no `source` copy
+    expect([c.kind, (c as J)['establishes'], (c as J)['refutes']]).toEqual(['explicit-assertion-v0', criterion(source, 'established'), criterion(source, 'refuted')]);
+    const v = previewed(source);
+    expect(queryContract(v)).toEqual(c);
     expect([v.holes, v.markers]).toEqual([[], []]);
   });
 
   it('wrongly typed and malformed criterion holes are errors in both modes', () => {
-    const at = (h: unknown) => with_((p) => (p.nodes[0].contract.establishes = h));
-    invalid(at(hole('H-1', 'EvidenceSelectionContract<Boolean>')), ['TYPE_MISMATCH', `${C}/establishes/hole`]);
-    invalid(at(hole('H-1', 'Evidence<Boolean>')), ['TYPE_MISMATCH', `${C}/establishes/hole`]);
-    invalid(at({ hole: { id: 'H-1', type: 'Decision' } }), ['SOURCE_INVALID', `${C}/establishes/hole`]);
-    invalid(at({ hole: { id: ' ', type: 'Decision', explains: 'x' } }), ['SOURCE_INVALID', `${C}/establishes/hole/id`]);
-    invalid(at({ hole: 'H-1' }), ['SOURCE_INVALID', `${C}/establishes/hole`]);
-    invalid(at(hole('H-1', 'Decision', { over: 'candidate' })), ['UNKNOWN_EXECUTABLE_PROPERTY', `${C}/establishes/hole/over`]);
-    invalid(at({ ...hole('H-1', 'Decision'), ...eq('assertion', { enum: 'AssertionValue.Affirmed' }) }), ['SOURCE_INVALID', `${C}/establishes`]);
-    invalid(at(hole('H-1', 'Decision', { cites: ['nope'] })), ['UNDEFINED_REFERENCE', `${C}/establishes/hole/cites/0`]);
+    const withHole = (statement: string, clause = 'established when undecided "H-1"') =>
+      program((p) => {
+        p.undecided.push(statement);
+        p.evidence.established = clause;
+      });
+    invalid(withHole(undecided('H-1', 'Evidence')), ['TYPE_MISMATCH', { text: '"H-1"', nth: 1 }]);
+    invalid(withHole(undecided('H-1', 'Urgency')), ['TYPE_MISMATCH', { text: '"H-1"', nth: 1 }]);
+    invalid(withHole('undecided "H-1": Boolean'), ['SYNTAX_ERROR', { text: 'undecided "H-1": Boolean', after: true }]);
+    invalid(withHole(`undecided " ": Boolean explains 'x'`, 'established when undecided " "'), ['SYNTAX_ERROR', { text: '" "', nth: 0 }], ['SYNTAX_ERROR', { text: '" "', nth: 1 }]);
+    invalid(withHole(undecided('H-1', 'Boolean', "explains 'x' over 'candidate'")), ['SYNTAX_ERROR', "over 'candidate'"]);
+    invalid(withHole(undecided('H-1', 'Boolean'), `established when undecided "H-1" assertion = 'Affirmed'`), ['SYNTAX_ERROR', "assertion = 'Affirmed'"]);
+    invalid(withHole(undecided('H-1', 'Boolean', `explains 'x' cites "nope"`)), ['UNDEFINED_REFERENCE', '"nope"']);
   });
 
   it('a hole inside a criterion is still unsupported, in either criterion', () => {
-    for (const k of ['establishes', 'refutes']) {
-      for (const nested of [
-        { eq: [{ field: ['c', 'assertion'] }, hole('H-1', 'Decision')] },
-        { eq: [hole('H-1', 'Decision'), { enum: 'AssertionValue.Denied' }] },
-        { not: hole('H-1', 'Decision') },
-        { all: [hole('H-1', 'Decision')] },
-      ]) invalid(with_((p) => (p.nodes[0].contract[k] = nested)), ['UNSUPPORTED_CONSTRUCT', `${C}/${k}`]);
+    for (const k of ['established', 'refuted'] as const) {
+      const nested = (clause: string, ...expected: [string, Where][]) =>
+        bad((p) => {
+          p.undecided.push(undecided('H-1', 'Boolean'));
+          p.evidence[k] = `${k} when ${clause}`;
+        }, ...expected);
+      nested('assertion = undecided "H-1"', ['SYNTAX_ERROR', { text: 'undecided "H-1"', nth: 1 }]);
+      nested(`undecided "H-1" = 'Denied'`, ['CQL_NOT_SUPPORTED', { text: `"H-1" `, after: true }]);
+      nested('not undecided "H-1"', ['SYNTAX_ERROR', 'not']);
+      nested(`undecided "H-1" and assertion = 'Indeterminate'`, ['SYNTAX_ERROR', { text: `"H-1" `, after: true }]);
     }
   });
 
   it('a hole never hides an invalid sibling criterion', () => {
-    const beside = (refutes: J) =>
-      with_((p) => {
-        p.nodes[0].contract.establishes = hole('H-1', 'Decision');
-        p.nodes[0].contract.refutes = refutes;
-      });
-    invalid(beside(eq('mood', { enum: 'AssertionValue.Denied' })), ['UNDEFINED_REFERENCE', `${C}/refutes/eq/0/field`]);
-    invalid(beside(eq('assertion', { enum: 'AssertionValue.Maybe' })), ['UNDEFINED_REFERENCE', `${C}/refutes/eq/1/enum`]);
-    invalid(beside(eq('assertion', { enum: 'AssertionKind.PatientReport' })), ['TYPE_MISMATCH', `${C}/refutes/eq/1`]);
-    invalid(beside(eq('assertionKind', { enum: 'AssertionKind.PatientReport' })), ['UNSUPPORTED_CONSTRUCT', `${C}/refutes/eq/0`]);
-    invalid(beside({ call: 'lib.isDenied' }), ['UNSUPPORTED_CONSTRUCT', `${C}/refutes`]);
-    invalid(beside({ eq: [{ field: ['c', 'assertion'] }, { ref: 'ctx.encounter' }] }), ['UNSUPPORTED_CONTEXT_REFERENCE', `${C}/refutes/eq/1/ref`]);
-    invalid(beside({ assertion: 'Denied' }), ['UNKNOWN_EXECUTABLE_PROPERTY', `${C}/refutes/assertion`]);
-    invalid(beside('the record is negative' as never), ['SOURCE_INVALID', `${C}/refutes`]);
+    const beside = (refuted: string, ...expected: [string, Where][]) =>
+      bad((p) => {
+        p.undecided.push(undecided('H-1', 'Boolean'));
+        p.evidence.established = 'established when undecided "H-1"';
+        p.evidence.refuted = `refuted when ${refuted}`;
+      }, ...expected);
+    beside("mood = 'Denied'", ['UNDEFINED_REFERENCE', 'mood']);
+    beside("assertion = 'Maybe'", ['UNDEFINED_REFERENCE', `'Maybe'`]);
+    beside("assertion = 'PatientReport'", ['UNDEFINED_REFERENCE', { text: `'PatientReport'`, nth: 1 }]);
+    beside("assertionKind = 'PatientReport'", ['NOT_AVAILABLE_YET', 'assertionKind']);
+    beside('lib.isDenied()', ['SYNTAX_ERROR', '.isDenied']);
+    beside('assertion = "ctx.encounter"', ['SYNTAX_ERROR', '"ctx.encounter"']);
+    beside("'the record is negative'", ['SYNTAX_ERROR', `'the record is negative'`]);
     // Mirror placement, and the hole's own diagnostic beside the sibling's.
-    invalid(
-      with_((p) => {
-        p.nodes[0].contract.establishes = eq('assertion', { enum: 'AssertionValue.Maybe' });
-        p.nodes[0].contract.refutes = { hole: { id: 'H-2', type: 'Decision' } };
-      }),
-      ['UNDEFINED_REFERENCE', `${C}/establishes/eq/1/enum`],
-      ['SOURCE_INVALID', `${C}/refutes/hole`],
+    bad(
+      (p) => {
+        p.undecided.push(undecided('H-2', 'Boolean', `explains 'x' cites "nope"`));
+        p.evidence.established = "established when assertion = 'Maybe'";
+        p.evidence.refuted = 'refuted when undecided "H-2"';
+      },
+      ['UNDEFINED_REFERENCE', `'Maybe'`],
+      ['UNDEFINED_REFERENCE', '"nope"'],
     );
   });
 
   it('unrelated invalid query settings are still rejected beside a criterion hole', () => {
-    const holed = (f: (c: J) => void) => with_((p) => {
-      p.nodes[0].contract.establishes = hole('H-1', 'Decision');
-      f(p.nodes[0].contract);
-    });
-    invalid(holed((c) => (c.policy = 'latest-wins')), ['UNSUPPORTED_CONSTRUCT', `${C}/policy`]);
-    invalid(holed((c) => (c.admissible.subject = { eq: [] })), ['UNSUPPORTED_CONSTRUCT', `${C}/admissible/subject`]);
-    invalid(holed((c) => (c.retrieve.valueSet = 'vs/none@1')), ['UNDEFINED_REFERENCE', `${C}/retrieve/valueSet`]);
-    invalid(holed((c) => (c.obligations = [])), ['SOURCE_INVALID', `${C}/obligations`]);
-    invalid(holed((c) => c.obligations.push({ exhaustive: ['establishes'] })), ['UNSUPPORTED_CONSTRUCT', `${C}/obligations/1`]);
-    invalid(holed((c) => delete c.obligations), ['SOURCE_INVALID', C]);
-    invalid(holed((c) => (c.extra = 1)), ['UNKNOWN_EXECUTABLE_PROPERTY', `${C}/extra`]);
+    const holed = (f: (e: Parts['evidence']) => void, ...expected: [string, Where][]) =>
+      bad((p) => {
+        p.undecided.push(undecided('H-1', 'Boolean'));
+        p.evidence.established = 'established when undecided "H-1"';
+        f(p.evidence);
+      }, ...expected);
+    holed((e) => (e.policy = "policy 'latest-wins' version '0'"), ['NOT_AVAILABLE_YET', 'policy']);
+    holed((e) => (e.admit = "admit episode same, encounter same, subject same, kind 'PatientReport'"), ['SYNTAX_ERROR', 'subject']);
+    holed((e) => (e.concept = 'concept in "vs/none"'), ['UNDEFINED_REFERENCE', '"vs/none"']);
+    holed((e) => (e.refuted = null), ['MISSING_CLAUSE', 'evidence "ev"']);
+    holed((e) => (e['extra'] = 'extra 1'), ['SYNTAX_ERROR', 'extra']);
   });
 
   it('disjointness: pending with a hole (no value assumed); overlap and proof unchanged when both are complete', () => {
-    // Refutes would overlap with any establishes = Denied; with establishes a hole nothing is proved or refuted.
-    const c = incomplete(preview(holedAt('establishes')));
+    // Refuted would overlap with any established = Denied; with established undecided nothing is proved or refuted.
+    const c = incomplete(previewed(holedAt('established')));
     expect(c.disjointness.status).toBe('Pending');
-    // Two disjoint entries are both pending.
-    const twice = incomplete(preview(with_((p) => {
-      p.nodes[0].contract.establishes = hole('H-1', 'Decision');
-      p.nodes[0].contract.obligations.push({ disjoint: ['establishes', 'refutes'] });
-    })));
-    expect(twice.disjointness).toEqual({ status: 'Pending', holes: ['H-1'], locations: [`${C}/obligations/0`, `${C}/obligations/1`] });
-    invalid(with_((p) => (p.nodes[0].contract.refutes = eq('assertion', { enum: 'AssertionValue.Affirmed' }))), ['EXCLUSIVE_BRANCH_OVERLAP', `${C}/obligations/0`]);
-    expect('disjointness' in (queryContract(preview(program())) as object)).toBe(false);
+    bad((p) => (p.evidence.refuted = "refuted when assertion = 'Affirmed'"), ['EXCLUSIVE_BRANCH_OVERLAP', { text: "assertion = 'Affirmed'", nth: 1 }]);
+    expect('disjointness' in (queryContract(previewed(program())) as object)).toBe(false);
   });
 
-  it('preview results are detached from the source and deep-frozen', () => {
-    const src = holedAt('establishes');
-    const pkg = preview(src);
-    const before = JSON.stringify(pkg);
-    src.nodes[0].contract.establishes.hole.explains = 'changed';
-    src.nodes[0].contract.establishes.hole.id = 'H-OTHER';
-    src.nodes[0].contract.refutes.eq[1].enum = 'AssertionValue.Affirmed';
-    src.nodes[0].contract.obligations.length = 0;
-    expect(JSON.stringify(pkg)).toBe(before);
+  it('preview results are deep-frozen', () => {
+    const pkg = previewed(holedAt('established'));
     const c = incomplete(pkg);
     for (const o of [c, c.establishes, c.refutes, c.disjointness, c.disjointness.holes, c.disjointness.locations, pkg.holes[0]]) expect(Object.isFrozen(o)).toBe(true);
     if (c.refutes.kind !== 'complete') throw new Error('refutes');
@@ -570,7 +547,7 @@ describe('I1 compiler: whole-criterion holes (preview only; evidence-query contr
   });
 
   it('preview execution over supplied results marks the query and refuses a result for it', () => {
-    const pkg = preview(holedAt('establishes'));
+    const pkg = previewed(holedAt('established'));
     const r = experimentalExecutePreviewWithSuppliedQueryResults(pkg, new Map());
     expect(r).toMatchObject({ outcome: 'Executed' });
     if (r.outcome !== 'Executed') return;
@@ -580,37 +557,68 @@ describe('I1 compiler: whole-criterion holes (preview only; evidence-query contr
   });
 });
 
+/** The query of fixtures EA-050 and EA-052 in a minimal text program, as the fixture runner wraps it. */
+const fixtureProgram = (evidence: string[], undecidedItem?: string): string =>
+  [
+    'ppl 2',
+    `library "fixture" version '0'`,
+    'definitions {',
+    `  codesystem "demo-cs": 'demo-cs'`,
+    `  valueset "demo-vs/item-x": 'demo-vs/item-x' version '1'`,
+    `  expansion "demo-vs/item-x" covers "demo-cs" codes { 'item-x' from "demo-cs" }`,
+    '}',
+    ...(undecidedItem === undefined ? [] : [undecidedItem]),
+    'applicability "fixture.scope": true',
+    ...evidence,
+    'define "p.demo": "q.demo".value',
+    '',
+  ].join('\n');
+const FIXTURE_EVIDENCE = (established: string) => [
+  'evidence "q.demo"',
+  "  policy 'explicit-assertion' version '0'",
+  "  records 'demo-model/DemoAssessment' version '0.1'",
+  "  sources 's1', 's2'",
+  '  concept in "demo-vs/item-x"',
+  "  corrections 'demo-policy/same-source-amend' version '1'",
+  "  admit episode same, encounter same, kind 'ClinicianDocumented', 'PatientReport'",
+  `  established when ${established}`,
+  "  refuted when assertion = 'Denied'",
+];
+
 describe('Case 52 (EA-052a) as a compiler regression input', () => {
   const fx = JSON.parse(readFileSync(join(FIXTURE_DIR, 'fixtures', 'EA-052a.json'), 'utf8'));
   const inline = fx.query.inline;
-  /** The fixture query in a minimal program, as the fixture runner wraps it; `establishes` defaults to the fixture's own. */
-  const wrap = (establishes: J = inline.query.contract.establishes): J => ({
-    ppl: { languageVersion: 'ppl-1', capabilityProfileVersion: 'ppl-core-v0' },
-    package: { id: 'fixture', state: 'Draft' },
-    references: [],
-    valueSets: inline.valueSets,
-    applicability: { id: 'fixture.scope', kind: 'Predicate', expr: { all: [] } },
-    nodes: [{ ...inline.query, subject: 'patient', contract: { ...inline.query.contract, establishes } }, inline.predicate],
-  });
-  const C = '/nodes/0/contract';
+  const hole = inline.query.contract.establishes.hole;
+  /** The fixture query in text; `established` defaults to the fixture's own undecided item. */
+  const wrap = (established = `undecided "${hole.id}"`): string => fixtureProgram(FIXTURE_EVIDENCE(established), `undecided "${hole.id}": Boolean explains '${hole.explains}'`);
 
   it('the fixture hole uses the program hole syntax: explains, no over (P6)', () => {
     expect(inline.query.contract.establishes).toEqual({ hole: { id: 'H-CRITERION', type: 'Decision', explains: 'Which candidate assertions establish the query is undecided' } });
     const b = JSON.parse(readFileSync(join(FIXTURE_DIR, 'fixtures', 'EA-052b.json'), 'utf8'));
     expect(b.query.inline).toEqual(inline); // EA-052b differs only in its snapshot
+    // The text program above says what the fixture's query says: the same settings, and the same undecided item.
+    const c = inline.query.contract;
+    expect([c.retrieve, c.corrections.authority, c.admissible.assertionKind, c.policy, c.refutes]).toEqual([
+      { type: 'demo-model/DemoAssessment@0.1', sources: ['s1', 's2'], valueSet: 'demo-vs/item-x@1' },
+      'demo-policy/same-source-amend@1',
+      { in: ['ClinicianDocumented', 'PatientReport'] },
+      'explicit-assertion-v0',
+      { eq: [{ field: ['c', 'assertion'] }, { enum: 'AssertionValue.Denied' }] },
+    ]);
+    expect(previewed(wrap()).holes).toMatchObject([{ id: hole.id, type: hole.type, explains: hole.explains }]);
   });
 
   it('as written, preview represents the hole, keeps refutes, and matches the fixture markers', () => {
-    const r = experimentalCompilePreview(wrap() as JsonValue);
-    if (r.outcome !== 'PreviewPackage') throw new Error(JSON.stringify(r.diagnostics));
-    const q = r.package.declarations.find((d) => d.id === 'q.demo');
+    const source = wrap();
+    const pkg = previewed(source);
+    const q = pkg.declarations.find((d) => d.id === 'q.demo');
     if (q?.kind !== 'EvidenceQuery' || q.contract.kind !== 'explicit-assertion-v0-incomplete') throw new Error('q.demo');
-    expect(q.contract.establishes).toEqual({ kind: 'hole', hole: 'H-CRITERION', location: `${C}/establishes/hole` });
-    expect(q.contract.refutes).toEqual({ kind: 'complete', criterion: { field: 'assertion', enumType: 'AssertionValue', value: 'Denied', location: `${C}/refutes` } });
-    expect(q.contract.disjointness).toEqual({ status: 'Pending', holes: ['H-CRITERION'], locations: [`${C}/obligations/0`] });
-    expect(r.package.markers).toEqual(fx.expected.markers);
-    expect(r.package.publication).toBe(fx.expected.publication);
-    expect(diags(experimentalCompile(wrap() as JsonValue))).toEqual([['UNRESOLVED_AUTHORING_HOLE', `${C}/establishes/hole`, 'H-CRITERION']]);
+    expect(q.contract.establishes).toEqual({ kind: 'hole', hole: 'H-CRITERION', location: location(source, 'undecided "H-CRITERION"', 1) });
+    expect(q.contract.refutes).toEqual({ kind: 'complete', criterion: { field: 'assertion', enumType: 'AssertionValue', value: 'Denied', location: location(source, "assertion = 'Denied'") } });
+    expect(q.contract.disjointness).toEqual({ status: 'Pending', holes: ['H-CRITERION'], locations: [location(source, 'undecided "H-CRITERION"', 1)] });
+    expect(pkg.markers).toEqual(fx.expected.markers);
+    expect(pkg.publication).toBe(fx.expected.publication);
+    expect(problems(compile(source).diagnostics, true)).toEqual([['UNDECIDED_ITEM', place(source, '"H-CRITERION"'), 'H-CRITERION']]);
   });
 
   it('its preview criterion facts stay expected and unevaluated: Marker and True are preview-evaluation work', () => {
@@ -622,15 +630,13 @@ describe('Case 52 (EA-052a) as a compiler regression input', () => {
   });
 
   it('normal execution entry points reject its preview package; a complete twin is accepted', () => {
-    const twin = experimentalCompile(wrap({ eq: [{ field: ['c', 'assertion'] }, { enum: 'AssertionValue.Affirmed' }] }) as JsonValue);
-    const r = experimentalCompilePreview(wrap() as JsonValue);
-    if (twin.outcome !== 'Compiled' || r.outcome !== 'PreviewPackage') throw new Error('setup');
+    const twin = compiled(fixtureProgram(FIXTURE_EVIDENCE("assertion = 'Affirmed'")));
+    const pre = previewed(wrap()) as never as CompiledPackage;
     const ctx = { subject: 'P1', revisions: fx.input.records, retractions: [], contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' } };
-    const s4 = experimentalSelectForQuery({ package: twin.package, query: 'q.demo', ...ctx });
+    const s4 = experimentalSelectForQuery({ package: twin, query: 'q.demo', ...ctx });
     const key = s4.keys[0]!;
     const possibility = key.possibilities[0]!;
-    expect(() => experimentalEvaluateCriteria({ package: twin.package, query: 'q.demo', s4, possibility })).not.toThrow();
-    const pre = r.package as never as CompiledPackage;
+    expect(() => experimentalEvaluateCriteria({ package: twin, query: 'q.demo', s4, possibility })).not.toThrow();
     expect(() => experimentalSelectForQuery({ package: pre, query: 'q.demo', ...ctx })).toThrow(QuerySelectionConfigurationError);
     expect(() => experimentalSelectForQuery({ package: pre, query: 'q.demo', ...ctx })).toThrow(/preview packages/);
     for (const call of [
@@ -648,28 +654,52 @@ describe('Case 52 (EA-052a) as a compiler regression input', () => {
 describe('Case 50 (EA-050) as a compiler regression input', () => {
   const fx = JSON.parse(readFileSync(join(FIXTURE_DIR, 'fixtures', 'EA-050.json'), 'utf8'));
   const inline = fx.query.inline;
-  /** The fixture query exactly as written, in a minimal program as the fixture runner wraps it. */
-  const program = {
-    ppl: { languageVersion: 'ppl-1', capabilityProfileVersion: 'ppl-core-v0' },
-    package: { id: 'fixture', state: 'Draft' },
-    references: [],
-    valueSets: inline.valueSets,
-    applicability: { id: 'fixture.scope', kind: 'Predicate', expr: { all: [] } },
-    nodes: [{ ...inline.query, subject: 'patient' }, inline.predicate],
-  };
+  const hole = inline.query.contract.hole;
+  /** The fixture query in text, in a minimal program as the fixture runner wraps it. The value set is not needed by it. */
+  const source = fixtureProgram([`evidence "q.demo": undecided "${hole.id}"`], `undecided "${hole.id}": Evidence explains '${hole.explains}'`);
 
   it('the fixture hole uses the program hole syntax (explains required, P6)', () => {
     expect(inline.query.contract).toEqual({ hole: { id: 'H-EVIDENCE', type: 'EvidenceSelectionContract<Boolean>', explains: 'Which recorded evidence answers the query is undecided' } });
+    expect(previewed(source).holes).toMatchObject([{ id: hole.id, type: hole.type, explains: hole.explains }]);
   });
 
   it('as written, preview gives a whole-contract hole and the fixture markers; normal compilation is blocked', () => {
-    const r = experimentalCompilePreview(program as JsonValue);
-    if (r.outcome !== 'PreviewPackage') throw new Error(JSON.stringify(r.diagnostics));
-    const q = r.package.declarations.find((d) => d.id === 'q.demo');
+    const pkg = previewed(source);
+    const q = pkg.declarations.find((d) => d.id === 'q.demo');
     if (q?.kind !== 'EvidenceQuery') throw new Error('q.demo');
-    expect(q.contract).toEqual({ kind: 'hole', hole: 'H-EVIDENCE', location: '/nodes/0/contract/hole' });
-    expect(r.package.markers).toEqual(fx.expected.markers);
-    expect(r.package.publication).toBe(fx.expected.publication);
-    expect(diags(experimentalCompile(program as JsonValue))).toEqual([['UNRESOLVED_AUTHORING_HOLE', '/nodes/0/contract/hole', 'H-EVIDENCE']]);
+    expect(q.contract).toEqual({ kind: 'hole', hole: 'H-EVIDENCE', location: location(source, '"H-EVIDENCE"', 1) });
+    expect(pkg.markers).toEqual(fx.expected.markers);
+    expect(pkg.publication).toBe(fx.expected.publication);
+    expect(problems(compile(source).diagnostics, true)).toEqual([['UNDECIDED_ITEM', place(source, '"H-EVIDENCE"'), 'H-EVIDENCE']]);
   });
 });
+
+describe('the helper for text programs', () => {
+  it('writes the complete program that the tests above change', () => {
+    expect(written(parts())).toBe(program());
+    expect(program().split('\n').slice(0, 3)).toEqual(['ppl 2', `library "test.pkg" version '0'`, 'definitions {']);
+    expect(place('ab\ncd cd\n', 'cd', 1)).toBe('2:4');
+  });
+});
+
+/*
+ * Tests of the JSON compiler that were not moved, because text cannot express the mistake (phase 5 rule):
+ *
+ * 1. "does not mutate a deep-frozen source": the source is now a string, which cannot be changed.
+ * 2. "editing the source after normal compilation leaves the package unchanged": the same. Its check that what is
+ *    admitted is the typed word `same` is kept in the first test.
+ * 3. "editing the source after preview compilation leaves the package unchanged": the same.
+ * 4. "the reserved ctx. prefix is INVALID_DECLARATION_ID": text has no reserved prefix. The context is written with
+ *    the words of `admit`, so "ctx.pv" is an ordinary name.
+ * 5. "the disjoint obligation is required by the policy; other obligations are unsupported": text has no
+ *    obligations (R-LANG-9). The check that established and refuted cannot both hold is always made.
+ *
+ * Parts of tests that were not moved, for the same reason:
+ * - an unknown member inside a criterion, a hole written as a bare string, a hole together with a comparison in one
+ *   object, and a criterion hole of a second wrong JSON type: in text each is the syntax error that is tested;
+ * - an episode rule bound to the encounter, and a comparison with its sides swapped: `admit` has fixed words;
+ * - two disjoint obligations, a missing one and an unknown one beside a criterion hole: text has no obligations;
+ * - `any` in a finding, an undecided item as a define's whole condition and one inside a condition: text supports
+ *   all three, and the last two are tested above as supported;
+ * - the source edits in "preview results are detached from the source and deep-frozen": the frozen half is kept.
+ */
