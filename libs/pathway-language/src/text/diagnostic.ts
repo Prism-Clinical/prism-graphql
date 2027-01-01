@@ -29,6 +29,7 @@ export type PplCode =
   | 'OVERRIDE_LOOP'
   | 'CYCLIC_EXECUTION_DEPENDENCY'
   | 'RECOMMENDATION_NEVER_PROPOSED'
+  | 'EVIDENCE_NEVER_MATCHES'
   | 'ANALYSIS_LIMIT';
 
 export interface PplDiagnostic {

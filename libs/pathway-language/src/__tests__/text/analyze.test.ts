@@ -180,7 +180,49 @@ describe('P6.12 against the engine', () => {
   });
 });
 
-describe('P6.12 the programs of this package', () => {
+describe('P6.13 evidence that no record can match', () => {
+  const EMPTY = VALUE_SET.replace("codes { 'c' from \"CS\" }", 'codes none');
+  const scoped = (...parts: string[]) => `${HEADER}${parts.join('')}`;
+  const noKind = (name: string) => fact(name).replace("kind 'ClinicianDocumented'", 'kind none');
+  const at = (source: string, d: PplDiagnostic) => source.split('\n')[d.span.start.line - 1]!.slice(d.span.start.column - 1);
+
+  it('a value set without codes: an error at the evidence, pointing back at the expansion', () => {
+    const source = scoped(EMPTY, SCOPE, fact('A'));
+    const { found } = analyzed(source);
+    expect(codes(found)).toEqual(['error EVIDENCE_NEVER_MATCHES [Fact A]']);
+    expect(at(source, found[0]!)).toBe('"VS"');
+    expect(found[0]!.message).toBe(`No record can ever count for "Fact A": the value set "VS" has no codes. Its expansion on line 5 says 'codes none'. Add the codes there, or name another value set here.`);
+    expect(found[0]!.related!.start.line).toBe(5);
+  });
+  it('finds the expansion when it is written for another name of the same value set', () => {
+    const source = scoped(EMPTY.replace('expansion "VS"', 'valueset "Same": \'vs/x\' version \'1\'\nexpansion "Same"'), SCOPE, fact('A'));
+    const { found } = analyzed(source);
+    expect(codes(found)).toEqual(['error EVIDENCE_NEVER_MATCHES [Fact A]']);
+    expect(found[0]!.related!.start.line).toBe(6);
+  });
+  it('no admitted kind: an error at the kinds', () => {
+    const source = program(SCOPE, noKind('A'), fact('B'));
+    const { found } = analyzed(source);
+    expect(codes(found)).toEqual(['error EVIDENCE_NEVER_MATCHES [Fact A]']);
+    expect(at(source, found[0]!)).toBe('kind none');
+    expect(found[0]!.message).toBe(`No record can ever count for "Fact A": it admits no kind of record. Write the kinds that count in place of 'kind none'.`);
+  });
+  it('both, in two items: each has its own errors, in the order written, beside those of a recommendation', () => {
+    const found = analyzed(scoped(EMPTY, SCOPE, noKind('A'), flat('X', '"A holds" and not "A holds"'), fact('B'))).found;
+    expect(codes(found)).toEqual(['error EVIDENCE_NEVER_MATCHES [Fact A]', 'error EVIDENCE_NEVER_MATCHES [Fact A]', ...NEVER, 'error EVIDENCE_NEVER_MATCHES [Fact B]']);
+  });
+  it('undecided evidence gives nothing, and an undecided criterion hides nothing', () => {
+    expect(analyzed(scoped(EMPTY, `undecided "U": Evidence explains 'x'\n`, SCOPE, 'evidence "E": undecided "U"\n')).found).toEqual([]);
+    const half = noKind('A').replace("established when assertion = 'Affirmed'", 'established when undecided "U"');
+    expect(codes(find(`undecided "U": Boolean explains 'x'\n`, half))).toEqual(['error EVIDENCE_NEVER_MATCHES [Fact A]']);
+  });
+  it('an empty value set that no evidence reads gives nothing here (UNUSED_DECLARATION is P6.14)', () => {
+    expect(find(fact('A')).length).toBe(0);
+    expect(analyzed(scoped(EMPTY, SCOPE)).found).toEqual([]);
+  });
+});
+
+describe('P6.12 and P6.13 the programs of this package', () => {
   const LIB = join(__dirname, '../../..');
   const files = ['src/__tests__/programs', 'try/programs', 'try/gerd'].flatMap((folder) => readdirSync(join(LIB, folder)).filter((f) => f.endsWith('.ppl')).map((f) => `${folder}/${f}`));
   // These two hold forms that do not compile yet, so there is nothing to check.
@@ -188,7 +230,7 @@ describe('P6.12 the programs of this package', () => {
   it.each(notYet)('%s does not compile yet', (file) => {
     expect(compileTextPreview(readFileSync(join(LIB, file), 'utf8'), file).outcome).toBe('CompileFailure');
   });
-  it.each(files.filter((file) => !notYet.includes(file)))('%s has no recommendation that can never be proposed', (file) => {
+  it.each(files.filter((file) => !notYet.includes(file)))('%s has no rule that can never work', (file) => {
     expect(analyzed(readFileSync(join(LIB, file), 'utf8')).found).toEqual([]);
   });
 });

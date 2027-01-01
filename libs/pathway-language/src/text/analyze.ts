@@ -2,11 +2,12 @@ import type { CompiledDeclaration, CompiledProgram, ExplicitAssertionContract, E
 import { contractDigest, contractDigestProjection } from '../identity';
 import type { PplDiagnostic } from './diagnostic';
 import { locationOf } from './lower-conditions';
+import { pinnedId } from './lower-evidence';
 import type { Span } from './span';
-import type { ConditionNode, ProgramNode, RecommendationNode } from './tree';
+import type { ConditionNode, EvidenceNode, ProgramNode, RecommendationNode } from './tree';
 
 /**
- * Rules that can never work, found before any patient is seen (P6.12; R-FIX-2, R-DL-7).
+ * Rules that can never work, found before any patient is seen (P6.12 and P6.13; R-FIX-2, R-DL-7).
  *
  * NOT CONNECTED YET: `compileText` does not call this, because phases 1 to 5 may change no result. Phase 6 connects it.
  *
@@ -36,11 +37,12 @@ interface Clause {
   readonly says: string;
 }
 
-/** `program` is the compiled form of `tree`. Reports in the order the recommendations are written. */
+/** `program` is the compiled form of `tree`. Reports in the order the statements are written. */
 export function analyzeProgram(tree: ProgramNode, program: CompiledProgram): PplDiagnostic[] {
   const declarations = new Map(program.declarations.map((d) => [d.id, d]));
   const found: PplDiagnostic[] = [];
   for (const node of tree.statements) {
+    if (node.kind === 'evidence') found.push(...neverMatches(tree, node, program));
     if (node.kind !== 'recommendation') continue;
     const compiled = declarations.get(node.name.value);
     if (compiled?.kind !== 'Recommendation') throw new Error(`invariant: the recommendation ${JSON.stringify(node.name.value)} was not compiled`);
@@ -70,6 +72,27 @@ export function analyzeProgram(tree: ProgramNode, program: CompiledProgram): Ppl
       ...(conflict.length === 1 ? {} : { related: conflict[0]!.span }),
     });
   }
+  return found;
+}
+
+/**
+ * P6.13: evidence that no record can match, because its value set has no code or it admits no kind of record. Each
+ * is an error at its own clause. Evidence whose whole rule is undecided has no clauses, so nothing is said of it.
+ */
+function neverMatches(tree: ProgramNode, node: EvidenceNode, program: CompiledProgram): PplDiagnostic[] {
+  const contract = program.declarations.flatMap((d) => (d.kind === 'EvidenceQuery' && d.id === node.name.value ? [d.contract] : []))[0];
+  if (contract === undefined) throw new Error(`invariant: the evidence ${JSON.stringify(node.name.value)} was not compiled`);
+  if (contract.kind === 'hole') return [];
+  const found: PplDiagnostic[] = [];
+  const add = (span: Span, why: string, related?: Span): void =>
+    void found.push({ code: 'EVIDENCE_NEVER_MATCHES', severity: 'error', span, rule: node.name.value, message: `No record can ever count for "${node.name.value}": ${why}`, ...(related === undefined ? {} : { related }) });
+  if (program.valueSets[contract.valueSet]!.expansion.length === 0) {
+    // One value set may have two names, so its expansion is found by the value set and not by the name.
+    const named = new Set(tree.statements.flatMap((s) => (s.kind === 'valueset' && pinnedId(s.id, s.version) === contract.valueSet ? [s.name.value] : [])));
+    const expansion = tree.statements.find((s) => s.kind === 'expansion' && named.has(s.valueset.value))!;
+    add(node.concept!.span, `the value set "${node.concept!.value}" has no codes. Its expansion on line ${expansion.span.start.line} says 'codes none'. Add the codes there, or name another value set here.`, expansion.span);
+  }
+  if (contract.admissible.assertionKinds.length === 0) add(node.admit!.kinds!.span, "it admits no kind of record. Write the kinds that count in place of 'kind none'.");
   return found;
 }
 
