@@ -22,7 +22,8 @@ import {
   RawExecutionConfigurationError,
   RawPreviewConfigurationError,
 } from '../index';
-import { ACCOUNT_REASONS, type ItemAccounting } from '../account';
+import type { ItemAccounting } from '../account';
+import { reasonText, SET_ASIDE_REASONS, withdrawalReasonText, type SetAsideReason } from '../select';
 import { parseCases } from '../case/parse';
 import { CaseRunError, programMismatch, runCase, runPatient } from '../case/run';
 import type { RawPreviewQueryResult } from '../execute/raw';
@@ -170,9 +171,9 @@ function queryLines(v: QueryView, out: string[]): void {
 const STATUS_WORDS = { used: 'used', contributedToUnknown: 'contributed to unknown', notJudged: 'not judged, the item has an undecided part' } as const;
 const WITHDRAWAL_WORDS = { removed: 'withdrew its record', noEffect: 'had no effect', refused: 'refused, and the record is kept', inDoubt: 'left its record in doubt', notRead: 'not read' } as const;
 /** The lines of one evidence item: its records by status and reason, in one fixed order, each record once. */
-function accountLines(item: ItemAccounting): string[] {
-  const label = (e: ItemAccounting['accounting'][number]) => (e.status === 'setAside' ? `set aside, ${ACCOUNT_REASONS[e.reason]}` : STATUS_WORDS[e.status]);
-  const order = [...Object.values(STATUS_WORDS), ...Object.values(ACCOUNT_REASONS).map((reason) => `set aside, ${reason}`)];
+export function accountLines(item: ItemAccounting): string[] {
+  const label = (e: ItemAccounting['accounting'][number]) => (e.status === 'setAside' ? `set aside, ${reasonText(e.reason)}` : STATUS_WORDS[e.status]);
+  const order = [...Object.values(STATUS_WORDS), ...(Object.keys(SET_ASIDE_REASONS) as SetAsideReason[]).map((reason) => `set aside, ${reasonText(reason)}`)];
   const groups = new Map<string, string[]>();
   for (const e of item.accounting) groups.set(label(e), [...(groups.get(label(e)) ?? []), `${ref(e.record)}${e.copies > 1 ? ` (sent ${e.copies} times)` : ''}`]);
   const out = order.filter((l) => groups.has(l)).map((l) => `${l}: ${groups.get(l)!.join(', ')}`);
@@ -181,7 +182,7 @@ function accountLines(item: ItemAccounting): string[] {
   for (const u of item.unidentified) out.push(`not identified, so never read as "no": the record at place ${u.inputIndex + 1} of the input (${u.reason})`);
   for (const u of item.unrecognizedFields) out.push(`fields the record model does not know, kept and not read: ${ref(u.record)}: ${u.fields.map((f) => f.path).join(', ')}`);
   // Every withdrawal that was sent, with what it did (card P6.2a). A refused one is shown here and changes nothing.
-  for (const w of item.withdrawals) out.push(`withdrawal ${w.withdrawal.source}/${w.withdrawal.id}: ${WITHDRAWAL_WORDS[w.outcome]}${w.reason === null ? '' : ` (${w.reason})`}`);
+  for (const w of item.withdrawals) out.push(`withdrawal ${w.withdrawal.source}/${w.withdrawal.id}: ${WITHDRAWAL_WORDS[w.outcome]}${w.reason === null ? '' : ` (${withdrawalReasonText(w.reason)})`}`);
   for (const u of item.unidentifiedWithdrawals) out.push(`withdrawal not identified: the one at place ${u.inputIndex + 1} of the input (${u.reason})`);
   return out;
 }

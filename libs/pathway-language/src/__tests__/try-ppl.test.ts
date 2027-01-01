@@ -570,7 +570,7 @@ describe('try:ppl prints every record of each evidence item, and --full the chai
     const r = tryPpl('--program', PROGRAM, '--scenario', file);
     expect(r.stderr).toBe('');
     expect(r.stdout).toContain('f.demo  False');
-    expect(section(r.stdout, 'Records, for each evidence item')).toEqual(['  q.demo', '    used: s1/r1@1', '    withdrawal s1/x1: refused, and the record is kept (Unauthorized)']);
+    expect(section(r.stdout, 'Records, for each evidence item')).toEqual(['  q.demo', '    used: s1/r1@1', '    withdrawal s1/x1: refused, and the record is kept (its author may not withdraw this record)']);
     expect(section(r.stdout, 'Rejected items (')).toEqual(['  rej-then: UnparseableItem (not stated for this snapshot)']);
   });
 
