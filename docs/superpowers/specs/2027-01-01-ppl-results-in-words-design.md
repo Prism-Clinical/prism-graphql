@@ -1,6 +1,6 @@
 # Results that arrive as words, and a section for definitions
 
-Date: 2027-01-01. Status: **decision 1 (section 5) approved by the owner on 2027-01-01, and written into cards P3.1c to P3.1e. On decision 2 the owner asked for a section of definitions that the logic refers to (section 3). It was decided the same day, and so was decision 3. They are in cards P2.12, P6.7n, P6.7s to P6.7v, P3.11b and P3.1e. Decision 4 waits for the owner and has no card. Nothing is built.** Branch `docs/ppl-results-in-words`, on top of `docs/ppl-epic-use` at 35668e6b. Short name: WORDS. Rules: R-RES.
+Date: 2027-01-01. Status: **decision 1 (section 5) approved by the owner on 2027-01-01, and written into cards P3.1c to P3.1e. On decision 2 the owner asked for a section of definitions that the logic refers to (section 3). It was decided the same day, and so was decision 3. They are in cards P2.12, P6.7n, P6.7s to P6.7v, P3.11b and P3.1e. So is decision 4, in P6.5, P6.7, P6.7w and P6.7x. Nothing in this design waits for the owner. Nothing is built.** Branch `docs/ppl-results-in-words`, on top of `docs/ppl-epic-use` at 35668e6b. Short name: WORDS. Rules: R-RES.
 
 **Verified** means run or read for this design. **Judgement** means my view. EPIC is the [full Epic records design](2026-12-31-ppl-epic-full-records-design.md) and EUSE is [using Epic records](2027-01-01-ppl-epic-use-design.md). Other short names are those of the [foundation plan](../plans/2026-12-24-ppl-foundation/phases-1-7.md).
 
@@ -112,17 +112,18 @@ Status words of Epic, such as `clinicalStatus in { 'active', 'recurrence' }`, st
 - **R-RES-2** A result has a value when one of its codes is in the value set, or its whole text is one of the texts. Codes are compared exactly, with the address of the code system. The name that comes with a code is never read.
 - **R-RES-3** Texts are compared whole and exactly as written, unless the enum says otherwise, for all its values: `ignoring capitals`, `ignoring outer spaces` (spaces and line breaks at either end), or both. *(**Verified** on a small model, [`results-in-words-check.mjs`](../records/pathway-language/foundation/results-in-words-check.mjs): of the 7 results in words above, `none` and `neg` match 6 exactly and 7 when capitals are ignored.)*
 - **R-RES-4** Two values of one enum may not share a code or a text, compared with what the enum ignores. Otherwise the compiler refuses with `EXCLUSIVE_BRANCH_OVERLAP`. A result whose code has one value and whose text has another contradicts itself and is unknown.
-- **R-RES-5** A result with no value makes the item Unknown(Invalid), with the reason "result not in the definition", when its record counts. It is not "no", and an older result never takes its place. The same holds for a value that the item gives no meaning, such as "Could not be read", but there the reason is Unknown(Indeterminate) and names the value. The result shows the text exactly as sent.
+- **R-RES-5** Unless the enum has a value with `any other` (R-RES-15), a result with no value makes the item Unknown(Invalid), with the reason "result not in the definition", when its record counts. It is not "no", and an older result never takes its place. The same holds for a value that the item gives no meaning, such as "Could not be read", but there the reason is Unknown(Indeterminate) and names the value. The result shows the text exactly as sent.
+- **R-RES-15** One value of an enum may say `any other`. It stands for every result that no other value lists, so a plan can decide what an unlisted result means. It never covers a result that is missing, cannot be read or contradicts itself.
 - **R-RES-6** `"Item".result = "Enum"."Value"` in an expression asks which value the item has. It is true or false when the record that counts, or the provider's answer, has a value of that enum. Otherwise it is unknown. So a plan can act on a contaminated culture, for example by recommending a new one.
 - **R-RES-13** By default a result that is not final leaves the item unknown, whatever its text says (R-EPIC-24), and the provider is asked, without an `ask` in the plan. So "No growth to date" on a preliminary culture is not "no". The question shows the result as sent, its date and status, says that it is not final and may still change, and shows the last final result if there is one. The answer is a value of the enum. What follows rests on the provider's answer and not on that result, and the final result counts when it arrives.
-- **R-RES-14** *(Proposed, waits for the owner. No card.)* A plan may say that a result that is not final counts, for one item and one meaning. It needs no new words: a criterion may already join tests with `and` (R-EUSE-4), and `status` is a field of the result. A line that names `status` says which status words count for it. A line that does not name it keeps the default. Example: a positive culture counts at once, and a preliminary "no growth" still goes to the provider. The result of the run always says that the result was not final.
+- **R-RES-14** A plan may say that a result that is not final counts, for one item and one meaning. It needs no new words: a criterion may already join tests with `and` (R-EUSE-4), and `status` is a field of the result. A line that names `status` says which status words count for it. A line that does not name it keeps the default. Example: a positive culture counts at once, and a preliminary "no growth" still goes to the provider. The result of the run always says that the result was not final.
 
 ```
 established when result = "GBS result"."Found" and status in { 'preliminary', 'final', 'amended', 'corrected' }
 refuted when result = "GBS result"."Not found"
 ```
 
-  A reading has no such line, so a number that is not final needs a form of its own. That is not designed.
+  A reading has no such line, so it has a clause of its own: `accepts status in { 'preliminary', 'final' }`. `entered-in-error` and `cancelled` cannot be accepted, because the source itself withdrew the record.
 - *(The owner, 2027-01-01, on results that are not final: "We should not be making a recommendation on preliminary results", and a minute later: "for some cases it may make sense to make a recommendation. Most cases, it definitely won't [...] we want to create this as flexible as possible." The second is read as: the first is the default, and a plan may differ.)*
 - The flag in `interpretation` is shown. An enum cannot name it yet, because no result seen so far needs it. If real charts carry "positive" only there, it becomes one more thing a value may name.
 
@@ -131,21 +132,28 @@ refuted when result = "GBS result"."Not found"
 | Subject | The care plan says | If it says nothing |
 |---|---|---|
 | Which words and codes mean each result | The enum | It does not compile |
+| What a result means that no value lists | `any other` | It is unknown |
 | Which results mean yes and no | `established when`, `refuted when` | It does not compile |
 | How closely a text must match | `ignoring …` on the enum | Exactly as written |
 | What the provider is asked, for each problem | One `ask` for each, in its own words | For a disagreement, one plain sentence. For anything else, no question |
 | Which answers there are, and what each means | `answers`, which names an enum | For a disagreement: Yes, No, Cannot tell |
-| Whether a result that is not final counts (proposed) | `status` in a criterion | It does not count, and the provider is asked |
+| Whether a result that is not final counts | `status` in a criterion, `accepts status` on a reading | It does not count, and the provider is asked |
 | What happens after "Cannot tell" | Any recommendation that uses `.result` | The fact stays unknown |
 | Which problems an answer settles | `settles` | Only the disagreement |
 
-Five things stay the same for every plan. Each one stops a wrong yes or no that an author could not see:
+**Everything clinical is a default.** The owner, 2027-01-01: "we should never be having any hard and fast rules [...] the flexibility of this language is the most important point here." Two rules that an earlier version fixed for every plan are now defaults:
 
-1. A result that no value covers is unknown, and never "no". A new wording from the lab would otherwise turn into a missed positive.
-2. One result cannot have two values, and one value cannot mean both yes and no. The plan would contradict itself.
-3. An answer that the plan gives no meaning is never a yes or a no.
-4. An answer never covers a read that failed or is incomplete. The provider was not shown what is missing.
-5. A disagreement is always put to the provider (the owner, 2026-12-29).
+| Default | How a plan changes it |
+|---|---|
+| A result that no value covers is unknown | `any other` on a value (R-RES-15) |
+| Records that disagree are put to the provider | `use latest`, `use first` or `use latest only when …` decides which record counts (DIS). What still disagrees after that is asked |
+
+What is left is not clinical. It keeps any plan honest:
+
+1. A plan cannot contradict itself: one value cannot mean both yes and no, and one result cannot have two values.
+2. An answer or a result to which the plan gives no meaning is never a yes or a no.
+3. A read that failed or is incomplete is never "nothing on file", and no answer covers it. The provider was not shown what is missing.
+4. A recommendation that rests on a result that is not final, or on a provider's answer, says so.
 
 Matching a part of a text is not offered. "Not detected" contains "detected". It is left out, not ruled out: if the words from a real clinic become too many, a value could say `starting with`.
 
@@ -174,7 +182,7 @@ Matching a part of a text is not offered. "Not detected" contains "detected". It
 
 ## 6. Three older questions about records that disagree
 
-SPEC R-FIX-4 left points a, b and d open. Cards P6.5 and P6.7, and all seven new EUSE cards, wait for them. The owner approved R-RES-10 and R-RES-11 on 2027-01-01. The rest are recommendations.
+SPEC R-FIX-4 left points a, b and d open, and cards P6.5 and P6.7 and the seven EUSE cards waited for them. Settled on 2027-01-01: the owner approved R-RES-10 and R-RES-11, and said yes to settling the rest as defaults that any care plan can change.
 
 All three get the same answer: **the care plan says it, in its `ask`.** Prism needs its own behaviour only for a plan that says nothing, because a disagreement is always asked.
 
@@ -203,14 +211,14 @@ It gives `conflicting` in `settles` a meaning as well, which is point c.
 1. *Approved on 2027-01-01: "Yes".* **Should Prism also read every result that a lab report names, before it says that a result is missing?** Recommended: yes. It is the same for every plan, because a plan cannot know how Epic's search works. Example: a patient's GBS culture is named in her lab report, but the lab search leaves it out. Prism says "no culture on file", and the plan recommends one she has already had.
 2. *Decided on 2027-01-01: "all the definitions should be in one place" (said on a call).* **Should a care plan start with one section of definitions that holds its code lists, sources, result words and timeframes, with the facts and the recommendations below it?** Recommended: yes (R-DEF-1 to 6, R-RES-1 to 6). Example: section 1.
 3. *Approved on 2027-01-01: "Providers picking from the same list. I approve that." (said on a call).* **Should the provider's answers come from the same definitions?** Recommended: yes (R-RES-10 and 11). Example: the lab results disagree. The provider is offered "Found", "Not found", "Could not be read" and "Cannot tell", the same four that the plan uses for lab results, and the plan says once what each means.
-4. **Two cultures disagree, and a third says something the plan does not know. The provider answers once. Should the plan say whether that answer also covers the third result?** Recommended: yes. If the plan says nothing, the answer covers only the two that disagree. With it goes what is asked when a plan writes no question of its own: one plain question (R-RES-9 and 12).
+4. *Settled on 2027-01-01 as a default that a plan can change, after the owner's yes to settling such choices that way (said on a call).* **Two cultures disagree, and a third says something the plan does not know. The provider answers once. Should the plan say whether that answer also covers the third result?** Recommended: yes. If the plan says nothing, the answer covers only the two that disagree. With it goes what is asked when a plan writes no question of its own: one plain question (R-RES-9 and 12).
 
 Questions 3 and 4 together settle points a, b, c and d.
 
 **Approved rules that fail the same test.** Two are written for every plan, and a plan could say them instead:
 
-- A lab result that is not final is always unknown (R-EPIC-24, R-EUSE-16). This becomes the default, and R-RES-14 lets a plan differ. The owner is asked to confirm it.
-- A provider's answer holds for the named episode, or else for that visit (R-EUSE-2). A plan might want an answer about a lifelong condition to hold for longer.
+- A lab result that is not final is always unknown (R-EPIC-24, R-EUSE-16). Now a default, and R-RES-14 lets a plan differ.
+- A provider's answer holds for the named episode, or else for that visit (R-EUSE-2). A plan might want an answer about a lifelong condition to hold for longer. It is to become a default too. It is not designed here: the review of the whole language covers it.
 
 ## 8. Cards
 
@@ -224,13 +232,14 @@ Questions 3 and 4 together settle points a, b, c and d.
 | P6.7t, results in words in a care plan (written) | R-RES-1 to 6 in the engine, for records only; `epic/Measurement` in `evidence` | P6.7m, P6.7s |
 | P6.7u, the provider answers with a value (written) | R-RES-10 and 11, and R-RES-6 for answers | P6.5, P6.7, P6.7t |
 | P6.7v, a result that is not final (written) | R-RES-13, the default | P6.7m, P6.7u, P6.11 |
-| Not written: a plan accepts a result that is not final | R-RES-14, after the owner confirms | P6.7v |
-| Not written: P6.5 to P6.7, completed | The rest of points a to d: R-RES-9 and 12, after decision 4 | As now |
+| P6.7w, a plan accepts a result that is not final (written) | R-RES-14 | P6.7v |
+| P6.7x, several questions for one item (written) | R-RES-9 | P6.5, P6.7 |
+| P6.5 and P6.7, completed (written) | Points a to d: R-RES-9 to 12, the defaults | As now |
 
 ## 9. Checks made
 
 - **Verified:** the matching rules on a small model, `results-in-words-check.mjs`, for an enum with three values that have words.
-- **Verified:** the new words in a throwaway grammar (section 3). It shows that they can be read, not that the compiler checks them.
+- **Verified:** the new words in a throwaway grammar (section 3). It shows that they can be read, not that the compiler checks them. `any other`, `status` in a criterion and `accepts status` were read the same way.
 - **Verified:** sections 2 and 5, with read-only requests to Epic's public test system on 2027-01-01. Three test patients' reports name 113 results. 75 were not in the earlier searches: 35 final lab results, 28 entered in error, 11 texts of imaging, heart, pathology and endoscopy reports, and one that Epic refused to show. The 35 belong to one patient. Every report that names one has the standard category code `LAB`. The one that Epic refused belongs to a heart scan, so it does not make labs incomplete. No reply is in the repository.
 - **Not verified:** how Epic sends a culture, because the test system has none; how often real results carry a code.
 - No clinician has read this.

@@ -127,7 +127,7 @@ Every item names a corrections rule. Only `demo-policy/same-source-amend` exists
 
 **A provider's answer is not an Epic record.** Today an accepted answer becomes a record of the type the item asks for (**Verified**, `src/assessment-record.ts`). For an Epic type that would be an invented Epic record.
 
-- **R-EUSE-12** An answer about an Epic item is kept as an answer: "established" or "refuted", or a value and its date for a reading. It settles the listed records (SPEC R-FIX-1) and is never written as a record of an Epic type. So it needs no code of its own: today an answer is refused unless the value set has exactly one code (**Verified**, same file), which a list of diagnoses never has. Which answers a provider may give is still SPEC R-FIX-4 point a.
+- **R-EUSE-12** An answer about an Epic item is kept as an answer: "established" or "refuted", or a value and its date for a reading. It settles the listed records (SPEC R-FIX-1) and is never written as a record of an Epic type. So it needs no code of its own: today an answer is refused unless the value set has exactly one code (**Verified**, same file), which a list of diagnoses never has. Which answers a provider may give is settled in [WORDS](2027-01-01-ppl-results-in-words-design.md) R-RES-10.
 
 ## 5. Readings with limits
 
@@ -159,7 +159,7 @@ The rules are approved: VOCAB R-READ-1 to 9 and R-LIM-1 to 8. No card gives them
 ## 6. What it depends on
 
 - All four pieces come in phase 6, after P6.6a, P6.7 and P6.7b. Entered-in-error records must be set aside before any Epic record counts.
-- As the plan stands on this branch, P6.5 and P6.7 cannot start until the owner settles SPEC R-FIX-4 points a, b and d: what a provider may answer, what the question says, and what happens when something else is wrong as well. So those three hold this up too. They are not decided here.
+- As the plan stands on this branch, P6.5 and P6.7 cannot start until the owner settles SPEC R-FIX-4 points a, b and d: what a provider may answer, what the question says, and what happens when something else is wrong as well. So those three hold this up too. They are not decided here. *Settled on 2027-01-01 as defaults that a care plan can change ([WORDS](2027-01-01-ppl-results-in-words-design.md) section 6).*
 - Until the last piece is in, an Epic type in a program is refused. No half of it is ever accepted and ignored.
 
 ## 7. Checks made
