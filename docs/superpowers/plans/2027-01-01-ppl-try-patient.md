@@ -25,7 +25,7 @@ Two records that disagree, one in each source, do stay with their own fact: that
 3. **The library proves each answer before offering it.** It makes a patient with only that record, runs the plan, and offers the fact only if "yes" gives True and "no" gives False. So no list of supported forms can go out of date. Any other fact is shown with its PPL text as "not available on this form".
 4. **Answers can affect each other**, for example when two facts read the same codes. After the run, the page names every fact whose value is not the one chosen. It does not hide or correct it.
 5. **The patient is kept as case text** and shown, so that the author can copy it and write a case file for what the form cannot say.
-6. **The service sets the mark, and the page cannot.** `before` only when the service remembers that these very expected results came with the first run of this patient. Everything else is `after`, also when it does not know. It remembers digests, in memory, of the last 10,000 patients. Limit: after a restart, a patient whose result was seen earlier can be "first" once more. A table would close that.
+6. **The service sets the mark, and the page cannot.** `before` only when the service remembers that these very expected results came with the first run of this patient. Everything else is `after`, also when it does not know. It remembers digests in memory, of 100,000 patients at most, and forgets none to make room. So for a submission that is older than the running service, or when there is no room, the order is not known and no test says `before`. The words of `after` say that too. A table would let it know across restarts.
 7. A patient kept from the form is a test that was added later. The limits of R-SUB-12 apply to it.
 
 ## Interfaces
@@ -67,4 +67,4 @@ All three are built (2027-01-01), on the branches above, and wait for review.
 2. A fact that is not available must be seen before the run, not only after it.
 3. A name from the plan that holds quotes, line breaks or hidden characters must not be able to write another line into the case.
 4. Two answers that affect each other must be named.
-5. "Before" must not be claimed for a patient whose result Prism has shown. The restart in decision 6 is the one known gap.
+5. "Before" must not be claimed for a patient whose result the form has shown on this submission, also not after a restart.
