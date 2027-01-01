@@ -4,6 +4,7 @@
  * so these are isolated tests, not end-to-end runs. Expectations are derived by hand from
  * first-program-implementation-contract.md §3 (evidenceValue, Kleene n-ary all, supports), §4 and §7.
  */
+import { undecidedOnlyWhereItMatters } from '../execute/execute';
 import {
   DEMO_AUTHORITY_RULE,
   SAME_ENCOUNTER_RULE,
@@ -302,6 +303,20 @@ describe('I2: preview execution (contract §7)', () => {
     expect(out['pf']).toEqual({ decision: { value: 'False' }, supportingEvidenceIds: ['s1/f@1'] });
     const t = r.trace.find((e) => e.output === 'mix');
     expect(t?.steps.map((s) => s.result)).toEqual(['False', 'Marker[H-Q]', 'Marker[H-Q]']);
+  });
+
+  it('P6.10: a hole elsewhere with the ID of a query is not taken for that query', () => {
+    const pkg = preview(source([query('qa'), pred('pa', ev('qa')), finding('fd', all(ref('pa'), ref('scope')), { urgency: { hole: { id: 'qa', type: 'UrgencyRequirement', explains: 'undecided' } } })], {
+      hole: { id: 'H-S', type: 'Decision', explains: 'undecided scope' },
+    }));
+    undecidedOnlyWhereItMatters.on = true;
+    try {
+      const r = experimentalExecutePreviewWithSuppliedQueryResults(pkg, new Map([['qa', U(['Missing'])]]));
+      if (r.outcome !== 'Executed') throw new Error(JSON.stringify(r.errors));
+      expect((r.outputs as J)['fd']).toEqual({ status: { marker: { holes: ['H-S'], causes: ['Missing'] } }, urgency: { marker: { holes: ['qa'] } } });
+    } finally {
+      undecidedOnlyWhereItMatters.on = false;
+    }
   });
 
   it('an attribute-only hole marks only the attribute; the status evaluates; attributes stay inspectable', () => {

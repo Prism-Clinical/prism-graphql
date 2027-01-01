@@ -13,6 +13,7 @@ import type { CaseNode } from '../../case/tree';
 import type { CompiledPackage, PreviewPackage } from '../../compile/types';
 import { executeFromRawRecords, executePreviewFromRawRecords } from '../../execute/raw';
 import { compileText, compileTextPreview } from '../../text/compile';
+import { undecidedOnlyWhereItMatters } from '../../execute/execute';
 import { scenarioToCase } from '../support/convert/scenario-to-case';
 
 const LIB = join(__dirname, '..', '..', '..');
@@ -186,5 +187,39 @@ describe('the 16 UTI patients', () => {
       }
     });
     expect([matched, mismatched]).toEqual([41, 4]);
+  });
+  // P6.10, SPEC R-FIX-5, which is off until P6.8. NO CLINICIAN HAS CONFIRMED THE 45: this says that the engine
+  // gives what the gap analysis expected, not that the results are clinically right.
+  it('with undecided items only where they matter, the cases give all 45, and only marked results change', () => {
+    const changed: Record<string, string[]> = {};
+    const given: [string, string, string][] = [];
+    const today = cases(PATH).map(({ expects: _expects, ...patient }) => runPatient(patient, pkg).outputs as Json);
+    undecidedOnlyWhereItMatters.on = true;
+    try {
+      cases(PATH).forEach(({ expects: _expects, ...patient }, i) => {
+        const id = patient.name.value;
+        const outputs = runPatient(patient, pkg).outputs as Json;
+        for (const drug of Object.keys(EXPECTED[id]!)) given.push([id, drug, drugResult(outputs, drug as Drug)]);
+        for (const name of Object.keys(outputs)) {
+          const { undecidedNoEffect: _listed, ...now } = outputs[name];
+          const before = today[i]![name];
+          const mark = (o: Json): Json | undefined => o['marker'] ?? o['status']?.marker;
+          if (mark(before) === undefined) expect(now).toEqual(before);
+          else if (mark(now) === undefined) (changed[`${name} is now ${(now['status'] ?? now['decision']).value}`] ??= []).push(id);
+        }
+      });
+    } finally {
+      undecidedOnlyWhereItMatters.on = false;
+    }
+    expect(given).toEqual(Object.entries(EXPECTED).flatMap(([id, drugs]) => Object.entries(drugs).map(([drug, r]) => [id, drug, typeof r === 'string' ? r : r.expected])));
+    expect(given).toHaveLength(45);
+    const but = (...without: string[]) => patients.map((p) => p['id']).filter((id) => !without.includes(id));
+    // In every other place an undecided result stays undecided.
+    expect(changed).toEqual({
+      'f.nitro-t2-alt is now False': but('P03', 'P13', 'P14', 'P15'),
+      'f.nitro-t3 is now False': but('P05', 'P06', 'P12', 'P15'),
+      'f.tmp-t2 is now False': but('P03', 'P04', 'P13', 'P14', 'P15'),
+      'f.tmp-t3 is now False': but('P05', 'P06', 'P12', 'P15'),
+    });
   });
 });
