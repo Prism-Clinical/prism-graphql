@@ -50,9 +50,15 @@ export const ACCOUNT_REASONS = {
 } as const;
 export type AccountReason = keyof typeof ACCOUNT_REASONS;
 
+/**
+ * `copies` is how many of the records sent this line stands for: 1, or more when the same record was sent more
+ * than once. A record that was read is one line for each different content. A record that was never read (an
+ * undeclared source, another record type or patient) is one line for its reference, whatever its copies hold,
+ * because nothing read them. So the copies of all lines and the records listed apart are the records sent (T12).
+ */
 export type AccountEntry =
-  | { readonly record: NodeRef; readonly status: 'used' | 'contributedToUnknown'; readonly reason: null }
-  | { readonly record: NodeRef; readonly status: 'setAside'; readonly reason: AccountReason };
+  | { readonly record: NodeRef; readonly copies: number; readonly status: 'used' | 'contributedToUnknown'; readonly reason: null }
+  | { readonly record: NodeRef; readonly copies: number; readonly status: 'setAside'; readonly reason: AccountReason };
 
 export interface ItemAccounting {
   /** The evidence item. */
@@ -67,7 +73,7 @@ export interface ItemAccounting {
 
 const id = (n: NodeRef): string => quote([n.revision.source, n.revision.localId, n.revision.revision, n.digest ?? null]);
 const sameRef = (a: RevisionRef, b: RevisionRef): boolean => a.source === b.source && a.localId === b.localId && a.revision === b.revision;
-const setAside = (record: NodeRef, reason: AccountReason): AccountEntry => ({ record, status: 'setAside', reason });
+const setAside = (record: NodeRef, reason: AccountReason, copies: number): AccountEntry => ({ record, copies, status: 'setAside', reason });
 
 /** INTERNAL. The accounting of one item, from the results of its own evaluation. */
 export function accountFor(sources: readonly string[], s1: S1Result, s4: SelectionResult, result: QueryEvidenceResult): ItemAccounting {
@@ -85,8 +91,9 @@ export function accountFor(sources: readonly string[], s1: S1Result, s4: Selecti
     if (!selection || !base) throw new Error('invariant: every key of S1 is a key of S4 and of the base result');
 
     /** A current record of the key, by what the later stages made of the key. */
-    const current = (record: NodeRef): AccountEntry => {
-      const unjudged = (): AccountEntry => (material ? { record, status: 'contributedToUnknown', reason: null } : setAside(record, 'couldNotChangeResult'));
+    const current = (record: NodeRef, copies: number): AccountEntry => {
+      const setAside = (r: NodeRef, reason: AccountReason): AccountEntry => ({ record: r, copies, status: 'setAside', reason });
+      const unjudged = (): AccountEntry => (material ? { record, copies, status: 'contributedToUnknown', reason: null } : setAside(record, 'couldNotChangeResult'));
       switch (selection.status) {
         case 'Selected':
           if (base.role === 'NonInformative') return setAside(record, 'indeterminate');
@@ -94,7 +101,7 @@ export function accountFor(sources: readonly string[], s1: S1Result, s4: Selecti
           // Supporting or refuting. With a known result it is one of the records the result names; otherwise
           // it is a record of an unknown: it disagrees with another, or a gap could hold the other answer.
           if (known && !used.has(id(record))) throw new Error('invariant: with a known result, every supporting or refuting record is named by it');
-          return { record, status: known ? 'used' : 'contributedToUnknown', reason: null };
+          return { record, copies, status: known ? 'used' : 'contributedToUnknown', reason: null };
         case 'Unresolved':
           return unjudged();
         case 'Inadmissible': {
@@ -118,21 +125,28 @@ export function accountFor(sources: readonly string[], s1: S1Result, s4: Selecti
         const record: NodeRef = revision.variants.length > 1 ? { revision: revision.ref, digest: variant.digest } : { revision: revision.ref };
         const fields = new Map(variant.occurrences.flatMap((o) => o.undeclaredFields).map((f) => [quote([f.path, f.value]), f])); // ponytail: the same field sent with its members in another order is listed twice
         if (fields.size > 0) unrecognizedFields.push({ record, fields: [...fields.values()] });
-        if (revision.state === 'superseded') entries.push(setAside(record, 'amended'));
-        else if (revision.state === 'retracted') entries.push(setAside(record, 'retracted'));
-        else if (revision.state === 'outOfEnvelope') entries.push(setAside(record, 'otherTypeOrPatient'));
+        const copies = variant.occurrences.length;
+        if (revision.state === 'superseded') entries.push(setAside(record, 'amended', copies));
+        else if (revision.state === 'retracted') entries.push(setAside(record, 'retracted', copies));
+        else if (revision.state === 'outOfEnvelope') entries.push(setAside(record, 'otherTypeOrPatient', copies));
         else if (revision.state === 'rejected') {
           const unauthorized = s1.rejections.some((r) => r.item.kind === 'revision' && sameRef(r.item.ref, revision.ref) && r.reason === 'Unauthorized');
-          entries.push(setAside(record, unauthorized ? 'unauthorizedAmendment' : 'invalidAmendment'));
-        } else entries.push(current(record));
+          entries.push(setAside(record, unauthorized ? 'unauthorizedAmendment' : 'invalidAmendment', copies));
+        } else entries.push(current(record, copies));
       }
     }
   }
   // Never evaluated: a source the item does not declare, or a key that no record of this type and patient has.
   // S1 lists one occurrence for each copy sent from an undeclared source, and it reads none of them, so no
   // digest tells copies apart. One entry for a reference accounts for every copy sent under it.
-  const outside = new Map(s1.outsideEnvelope.flatMap((o) => (o.kind === 'revision' ? [[id({ revision: o.ref }), o.ref] as const] : [])));
-  for (const ref of outside.values()) entries.push(setAside({ revision: ref }, sources.includes(ref.source) ? 'otherTypeOrPatient' : 'sourceNotDeclared'));
+  const outside = new Map<string, { ref: RevisionRef; copies: number }>();
+  for (const o of s1.outsideEnvelope) {
+    if (o.kind !== 'revision') continue;
+    const line = outside.get(id({ revision: o.ref })) ?? { ref: o.ref, copies: 0 };
+    line.copies += 1;
+    outside.set(id({ revision: o.ref }), line);
+  }
+  for (const { ref, copies } of outside.values()) entries.push(setAside({ revision: ref }, sources.includes(ref.source) ? 'otherTypeOrPatient' : 'sourceNotDeclared', copies));
   entries.sort((a, b) => compareNodes(a.record, b.record));
   const twice = entries.find((e, i) => i > 0 && id(entries[i - 1]!.record) === id(e.record));
   if (twice) throw new Error(`invariant: the record ${id(twice.record)} is accounted for twice`);

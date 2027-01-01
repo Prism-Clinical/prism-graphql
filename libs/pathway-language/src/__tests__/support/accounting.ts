@@ -18,6 +18,16 @@ export function t12Problems(revisions: readonly unknown[], item: ItemAccounting)
   const listed = item.accounting.map((e) => JSON.stringify([e.record.revision.source, e.record.revision.localId, e.record.revision.revision, e.record.digest ?? null]));
   if (new Set(listed).size !== listed.length) problems.push('a record is accounted for twice');
   const accounted = new Set(item.accounting.map((e) => JSON.stringify([e.record.revision.source, e.record.revision.localId, e.record.revision.revision])));
+  // The numbers (T12): the copies of the lines of a reference are the records sent under it.
+  const count = (refs: readonly (string | null)[]) => refs.reduce((m, ref) => (ref === null ? m : m.set(ref, (m.get(ref) ?? 0) + 1)), new Map<string, number>());
+  const sent = count(given.filter((_, index) => !apart.has(index)));
+  const lines = new Map<string, number>();
+  for (const e of item.accounting) {
+    const ref = JSON.stringify([e.record.revision.source, e.record.revision.localId, e.record.revision.revision]);
+    if (!Number.isInteger(e.copies) || e.copies < 1) problems.push(`the line of ${ref} stands for ${e.copies} records`);
+    lines.set(ref, (lines.get(ref) ?? 0) + e.copies);
+  }
+  for (const [ref, n] of sent) if (lines.has(ref) && lines.get(ref) !== n) problems.push(`${n} record(s) were sent as ${ref} and the accounting counts ${lines.get(ref)}`);
   given.forEach((ref, index) => {
     if (ref === null && !apart.has(index)) problems.push(`the record at ${index} has no reference and is not listed apart`);
     if (ref !== null && !apart.has(index) && !accounted.has(ref)) problems.push(`the record ${ref} at ${index} is not accounted for`);

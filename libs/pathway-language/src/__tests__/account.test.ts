@@ -68,6 +68,23 @@ describe('every record is used, contributed to unknown, or set aside with a reas
     expect(evidenceOf([SUPPORTING, rev('r5', {}, 's9'), rev('r5', {}, 's9')])).toMatchObject({ status: 'Known', value: true });
   });
 
+  it('a line says how many of the records sent it stands for', () => {
+    const copies = (revisions: J[]) => run(revisions).recordAccounting[0]!.accounting.map((e) => `${show(e.record).replace(/#.*/, '#…')} x${e.copies}`);
+    // Never read, so one line for the reference: two different records under it are two copies (found by review).
+    expect(copies([SUPPORTING, rev('z', {}, 's9'), rev('z', { assertion: 'Denied' }, 's9')])).toEqual(['s1/r1@1 x1', 's9/z@1 x2']);
+    // A declared source, and both copies are another patient's.
+    expect(copies([SUPPORTING, rev('r7', { subject: 'P2' }), rev('r7', { subject: 'P2', assertion: 'Denied' })])).toEqual(['s1/r1@1 x1', 's1/r7@1 x2']);
+    // Read: the same bytes twice are one line of two, and different content is a line each.
+    expect(copies([SUPPORTING, SUPPORTING])).toEqual(['s1/r1@1 x2']);
+    expect(copies([SUPPORTING, { ...SUPPORTING, assertion: 'Denied' }, { ...SUPPORTING, assertion: 'Denied' }])).toEqual(['s1/r1@1#… x1', 's1/r1@1#… x2']);
+  });
+  it('the T12 check compares the numbers, not only the references', () => {
+    const revisions = [SUPPORTING, rev('z', {}, 's9'), rev('z', {}, 's9')];
+    const item = run(revisions).recordAccounting[0]!;
+    const one = { ...item, accounting: item.accounting.map((e) => ({ ...e, copies: 1 })) };
+    expect(t12Problems(revisions, one)).toEqual(['2 record(s) were sent as ["s9","z","1"] and the accounting counts 1']);
+  });
+
   it('set aside: amended, and the amendment is used', () => {
     expect(account(history('r1', {}, { assertion: 'Denied', author: AMEND }))).toEqual(['s1/r1@1: set aside, amended', 's1/r1@2: used']);
   });
