@@ -57,6 +57,7 @@ const BASE = `ppl 2
 library "pkg.a" version '1'
 nonclinical
 
+definitions {
 codesystem "CS": 'demo-cs'
 codesystem "Other CS": 'other-cs'
 
@@ -68,6 +69,7 @@ citation "Source"
   sha256 '${'0'.repeat(64)}'
   lines 1 to 2
   quote line 1 'A line of the source'
+}
 
 applicability "Everyone": true
 
@@ -226,7 +228,7 @@ describe('P4.2a the table of evidence rules and questions', () => {
     expect(statements).toHaveLength(10);
     statements.forEach((statement, i) => {
       for (const extra of statement.startsWith('citation') ? ["  rationale 'Why'\n"] : ["  rationale 'Why'\n", '  cites "Source"\n']) {
-        expect(identities([header, ...statements.map((s, j) => (i === j ? `${statement.trimEnd()}\n${extra}` : s))].join('\n'))).toEqual(base);
+        expect(identities(whole(header, statements.map((s, j) => (i === j ? `${statement.trimEnd()}\n${extra}` : s))))).toEqual(base);
       }
     });
   });
@@ -381,11 +383,21 @@ describe('P4.2a every field of what is compiled is in an identity or is listed a
 
 // ---------- The programs of this library
 
-/** The header of a program, and each statement as its own text, cut where the parser says it starts. */
+/**
+ * The header of a program, and each statement as its own text, cut where the parser says it starts. The lines that
+ * open and close the definitions section are left out; `whole` writes them again.
+ */
 function pieces(source: string): { header: string; statements: string[] } {
   const lines = source.split('\n');
   const starts = parseProgram(source, 'x.ppl').tree!.statements.map((s) => s.span.start.line - 1);
-  return { header: lines.slice(0, starts[0]).join('\n'), statements: starts.map((start, i) => lines.slice(start, starts[i + 1] ?? lines.length).join('\n')) };
+  const cut = (from: number, to: number): string => lines.slice(from, to).filter((line) => line.trim() !== 'definitions {' && line !== '}').join('\n');
+  return { header: cut(0, starts[0] ?? lines.length), statements: starts.map((start, i) => cut(start, starts[i + 1] ?? lines.length)) };
+}
+/** A program from its pieces: the definitions in their one section (R-DEF-1), then the rest, each in the order given. */
+function whole(header: string, statements: readonly string[]): string {
+  const defined = (s: string): boolean => /^\s*(codesystem|valueset|expansion|citation)\b/.test(s);
+  const definitions = statements.filter(defined);
+  return [header, ...(definitions.length > 0 ? ['definitions {', ...definitions, '}'] : []), ...statements.filter((s) => !defined(s))].join('\n');
 }
 
 const PROGRAMS = join(__dirname, '../programs');
@@ -407,7 +419,7 @@ describe('P4.2a the programs of this library', () => {
   it.each(programs)('%s keeps its identities when only its writing changes', (_file, source) => {
     const before = identities(source);
     const { header, statements } = pieces(source);
-    expect(identities([header, ...[...statements].reverse()].join('\n'))).toEqual(before);
+    expect(identities(whole(header, [...statements].reverse()))).toEqual(before);
     expect(identities(source.replace(/\n/g, '\n // a comment\n\n'))).toEqual(before);
     expect(identities(source.replace(/rationale '/g, "rationale 'Reworded. "))).toEqual(before);
     expect(identities(source.replace(/^(library .*?)( version '.*')?$/m, "$1 version 'another'"))).toEqual(before);
