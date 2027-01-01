@@ -258,6 +258,7 @@ export {
   RawExecutionConfigurationError,
   RawPreviewConfigurationError,
 } from './execute/raw';
+export { ACCOUNT_REASONS, type AccountEntry, type AccountReason, type ItemAccounting } from './account';
 export { executeFromRecords as experimentalExecuteFromRecords, executePreviewFromRecords as experimentalExecutePreviewFromRecords, type ZoneFallback } from './execute/from-records';
 export { RecordBridgeError, type RecordInput } from './record/bridge';
 export {

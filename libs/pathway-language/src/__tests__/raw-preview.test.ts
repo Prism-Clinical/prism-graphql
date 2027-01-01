@@ -334,7 +334,7 @@ describe('raw-input preview: partial query results, traces, identity and ownersh
   it('18. no final evidence, Needs, acquisition or multi-query result is introduced', () => {
     for (const pkg of [WHOLE, EST_HOLE, BOTH_HOLES]) {
       const r = run(pkg, [SUPPORTING, REFUTING, rev('r4', { encounter: undefined })]);
-      expect(Object.keys(r).sort()).toEqual(['experimental', 'findingAttributes', 'inspectable', 'markers', 'mode', 'notRun', 'outcome', 'outputs', 'packageId', 'previewQuery', 'publication', 'query', 'queryAuthoring', 'remainingScope', 'scope', 'snapshot', 'snapshotStatements', 'stagesRun', 'trace'].sort());
+      expect(Object.keys(r).sort()).toEqual(['experimental', 'findingAttributes', 'inspectable', 'markers', 'mode', 'notRun', 'outcome', 'outputs', 'packageId', 'previewQuery', 'publication', 'query', 'queryAuthoring', 'recordAccounting', 'remainingScope', 'scope', 'snapshot', 'snapshotStatements', 'stagesRun', 'trace'].sort());
       expect([r.outcome, r.experimental, r.scope, r.mode, r.publication, r.snapshotStatements]).toEqual(['Executed', 'nonclinical-ppl-raw-input-preview-v0', 'one-query-program-preview-from-raw-records', 'preview', 'Blocked', 'ValidatedNotRead']);
       const text = JSON.stringify(r);
       for (const f of ['evidence', 'queryEvidence', 'needs', 'possibleClasses', 'classification', 'attribution', 'materiality', 'provenance"']) expect(text).not.toContain(`"${f}${f.endsWith('"') ? '' : '"'}`);

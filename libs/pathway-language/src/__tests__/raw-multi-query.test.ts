@@ -294,7 +294,7 @@ describe('multi-query raw execution: determinism, ownership and failure', () => 
   it('17. a one-query program keeps the one-query result shape exactly', () => {
     const r = experimentalExecuteFromRawRecords(compiled(text()), input([SUPPORTING]));
     expect(r.scope).toBe('one-query-program-from-raw-records');
-    expect(Object.keys(r).sort()).toEqual(['experimental', 'findingAttributes', 'mode', 'notRun', 'outcome', 'outputs', 'packageId', 'query', 'queryEvidence', 'scope', 'snapshot', 'trace'].sort());
+    expect(Object.keys(r).sort()).toEqual(['experimental', 'findingAttributes', 'mode', 'notRun', 'outcome', 'outputs', 'packageId', 'query', 'queryEvidence', 'recordAccounting', 'scope', 'snapshot', 'trace'].sort());
     expect(r.notRun).toEqual(['Needs', 'Acquisition', 'Preview', 'MultiQuery']);
   });
 
@@ -310,7 +310,7 @@ describe('multi-query raw execution: determinism, ownership and failure', () => 
     records.push(rev('r99'));
     (sn.coverage as J[]).length = 0;
     expect(JSON.stringify(r)).toBe(before);
-    expect(Object.keys(r).sort()).toEqual(['experimental', 'findingAttributes', 'mode', 'notRun', 'outcome', 'outputs', 'packageId', 'queries', 'queryEvidenceResults', 'scope', 'snapshot', 'trace'].sort());
+    expect(Object.keys(r).sort()).toEqual(['experimental', 'findingAttributes', 'mode', 'notRun', 'outcome', 'outputs', 'packageId', 'queries', 'queryEvidenceResults', 'recordAccounting', 'scope', 'snapshot', 'trace'].sort());
     expect([r.outcome, r.experimental, r.scope, r.mode, r.packageId, r.snapshot, r.notRun]).toEqual(['Executed', 'nonclinical-ppl-raw-input-execution-v0', 'multi-query-program-from-raw-records', 'normal', 'test.i6.multi', 'snap-1', ['Needs', 'Acquisition', 'Preview']]);
     for (const f of ['needs', 'markers', 'publication', 'inspectable', 'marker', 'acquisition"', 'query"']) expect(Object.keys(r)).not.toContain(f);
     expect(JSON.stringify(r)).not.toMatch(/"needs"|"markers"|"publication"/);

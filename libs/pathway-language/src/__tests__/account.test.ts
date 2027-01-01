@@ -1,0 +1,154 @@
+/**
+ * EXPERIMENTAL, NONCLINICAL. Card P6.1 (SPEC R-FIX-3, test T12): every record accounted for. The expected lines
+ * are written from the rule: a record the result names is used, a record of an unknown contributed to it, and
+ * any other record is set aside with its reason. T12 itself is also checked over every conformance fixture, in
+ * `support/fixture-runner.ts`.
+ */
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { ACCOUNT_REASONS, type ItemAccounting } from '../account';
+import { experimentalCompile, experimentalExecuteFromRawRecords, type CompiledPackage, type JsonValue } from '../index';
+import { scenarioInput } from '../try/try-ppl';
+import { t12Problems } from './support/accounting';
+import { AMEND, CTX, INADMISSIBLE, NONINF, OUT, PKG, REFUTING, SUPPORTING, UNCLASSIFIED, evidence, history, pkg, retract, rev, show, snap, sup, type J } from './support/s6-records';
+
+const run = (revisions: J[], retractions: J[] = [], program: CompiledPackage = PKG) => {
+  const result = experimentalExecuteFromRawRecords(program, { ...CTX, revisions: revisions as JsonValue[], retractions: retractions as JsonValue[], snapshot: snap() });
+  for (const item of result.recordAccounting) expect(t12Problems(revisions, item)).toEqual([]);
+  return result;
+};
+const lines = (item: ItemAccounting): string[] => item.accounting.map((e) => `${show(e.record).replace(/#.*/, '#…')}: ${e.status === 'setAside' ? `set aside, ${ACCOUNT_REASONS[e.reason]}` : e.status === 'used' ? 'used' : 'contributed to unknown'}`);
+const account = (revisions: J[], retractions: J[] = []): string[] => lines(run(revisions, retractions).recordAccounting[0]!);
+const evidenceOf = (revisions: J[], retractions: J[] = []) => (run(revisions, retractions).outputs['q'] as { evidence: { status: string; value?: boolean; causes?: string[] } }).evidence;
+
+describe('every record is used, contributed to unknown, or set aside with a reason (card P6.1)', () => {
+  it('a record the result names is used', () => {
+    expect(account([SUPPORTING])).toEqual(['s1/r1@1: used']);
+    expect(account([REFUTING])).toEqual(['s1/r2@1: used']);
+  });
+
+  it('Denied with Indeterminate: the Indeterminate record is set aside and named', () => {
+    expect(evidenceOf([REFUTING, NONINF])).toMatchObject({ status: 'Known', value: false });
+    expect(account([REFUTING, NONINF])).toEqual(['s1/r2@1: used', 's1/r7@1: set aside, indeterminate']);
+  });
+
+  it('records that disagree, and a record that cannot be read, contributed to unknown', () => {
+    expect(account([SUPPORTING, REFUTING])).toEqual(['s1/r1@1: contributed to unknown', 's1/r2@1: contributed to unknown']);
+    expect(account([UNCLASSIFIED])).toEqual(['s1/r3@1: contributed to unknown']);
+    // One revision sent with two contents: each content is a record, and neither is preferred.
+    expect(account([SUPPORTING, rev('r1', { assertion: 'Denied' })])).toEqual(['s1/r1@1#…: contributed to unknown', 's1/r1@1#…: contributed to unknown']);
+  });
+
+  it.each([
+    ['wrong episode', rev('r5', { episode: 'E0' })],
+    ['wrong encounter', INADMISSIBLE],
+    ['kind not admitted', rev('r5', { assertionKind: 'PatientReport' })],
+    ['code not in the value set', rev('r5', { concept: OUT })],
+    ['not a record of this type for this patient', rev('r5', { subject: 'P2' })],
+    ['not a record of this type for this patient', rev('r5', { recordType: 'demo-model/Other@0.1' })],
+  ] as const)('set aside: %s', (reason, record) => {
+    expect(account([SUPPORTING, record])).toEqual(['s1/r1@1: used', `s1/r5@1: set aside, ${reason}`]);
+  });
+
+  it('a record with two reasons has one: the episode before the encounter', () => {
+    expect(account([rev('r5', { episode: 'E0', encounter: 'N0' })])).toEqual(['s1/r5@1: set aside, wrong episode']);
+  });
+
+  it('set aside: source not declared', () => {
+    expect(account([SUPPORTING, rev('r5', {}, 's9')])).toEqual(['s1/r1@1: used', 's9/r5@1: set aside, source not declared']);
+  });
+
+  it('set aside: amended, and the amendment is used', () => {
+    expect(account(history('r1', {}, { assertion: 'Denied', author: AMEND }))).toEqual(['s1/r1@1: set aside, amended', 's1/r1@2: used']);
+  });
+
+  it('an unauthorized amendment appears, and changes nothing', () => {
+    expect(evidenceOf(history('r1', {}, { assertion: 'Denied', author: { actor: 'u2', permissions: [] } }))).toMatchObject({ status: 'Known', value: true });
+    expect(account(history('r1', {}, { assertion: 'Denied', author: { actor: 'u2', permissions: [] } }))).toEqual(['s1/r1@1: used', 's1/r1@2: set aside, unauthorized amendment']);
+  });
+
+  it('set aside: an amendment that names a record of another key', () => {
+    const other = rev('r8', { revision: '2', supersedes: sup('r1'), author: AMEND });
+    expect(account([SUPPORTING, other])).toContain('s1/r8@2: set aside, invalid amendment');
+  });
+
+  it('set aside: retracted', () => {
+    expect(evidenceOf([SUPPORTING], [retract('x1', 'r1')])).toMatchObject({ status: 'Unresolved', causes: ['Missing'] });
+    expect(account([SUPPORTING], [retract('x1', 'r1')])).toEqual(['s1/r1@1: set aside, retracted']);
+  });
+
+  it('a record that could not be judged: set aside when no reading of it could change the result, otherwise it contributed to unknown', () => {
+    // No encounter, so it may be admitted or not. Affirmed beside Affirmed changes nothing; Denied beside Affirmed could.
+    expect(account([SUPPORTING, rev('r4', { encounter: undefined })])).toEqual(['s1/r1@1: used', 's1/r4@1: set aside, could not change the result']);
+    expect(account([SUPPORTING, rev('r4', { assertion: 'Denied', encounter: undefined })])).toEqual(['s1/r1@1: contributed to unknown', 's1/r4@1: contributed to unknown']);
+  });
+
+  it('the same bytes sent twice are one record; a record with no key is listed apart; an unrecognized field is listed with its record', () => {
+    const result = run([SUPPORTING, SUPPORTING, { revision: '1' }, rev('r2', { colour: 'blue' })]);
+    const item = result.recordAccounting[0]!;
+    // The record with no key could hold the other answer, so the result is unknown and the two that were read are records of that unknown.
+    expect(lines(item)).toEqual(['s1/r1@1: contributed to unknown', 's1/r2@1: contributed to unknown']);
+    expect(item.unidentified).toEqual([{ inputIndex: 2, reason: 'missing or malformed key/revision' }]);
+    expect(item.unrecognizedFields.map((u) => [show(u.record), u.fields])).toEqual([['s1/r2@1', [{ path: 'colour', value: 'blue' }]]]);
+  });
+
+  it('a record used by one item and outside another item’s value set is counted once in each', () => {
+    const two = pkg(
+      [
+        'ppl 2',
+        `library "test.account" version '0'`,
+        'definitions {',
+        `  codesystem "demo-cs": 'demo-cs'`,
+        `  valueset "item-x": 'demo-vs/item-x' version '1'`,
+        `  expansion "item-x" covers "demo-cs" codes { 'item-x' from "demo-cs" }`,
+        `  valueset "item-y": 'demo-vs/item-y' version '1'`,
+        `  expansion "item-y" covers "demo-cs" codes { 'item-y' from "demo-cs" }`,
+        '}',
+        'applicability "scope": true',
+        evidence('qx'),
+        evidence('qy').replace('concept in "item-x"', 'concept in "item-y"'),
+        'define "px": "qx".value',
+        'define "py": "qy".value',
+        '',
+      ].join('\n'),
+    );
+    const result = run([SUPPORTING], [], two);
+    expect(result.recordAccounting.map((item) => [item.query, lines(item)])).toEqual([
+      ['qx', ['s1/r1@1: used']],
+      ['qy', ['s1/r1@1: set aside, code not in the value set']],
+    ]);
+  });
+
+  it('the accounting changes no result: the outputs are those of the run without it', () => {
+    const { recordAccounting, ...rest } = run([SUPPORTING, NONINF]);
+    expect(recordAccounting).toHaveLength(1);
+    expect(Object.keys(rest).sort()).toEqual(['experimental', 'findingAttributes', 'mode', 'notRun', 'outcome', 'outputs', 'packageId', 'query', 'queryEvidence', 'scope', 'snapshot', 'trace']);
+  });
+
+  it('every reason has one printed text, and the reasons of R-FIX-3 are all there', () => {
+    const texts = Object.values(ACCOUNT_REASONS);
+    expect(new Set(texts).size).toBe(texts.length);
+    for (const reason of ['wrong episode', 'wrong encounter', 'kind not admitted', 'source not declared', 'code not in the value set', 'amended', 'retracted', 'unauthorized amendment', 'indeterminate', 'settled by an answer', 'not the latest', 'not the first', 'too early', 'before the event', 'not from before this episode', 'entered in error', 'cancelled']) {
+      expect(texts).toContain(reason);
+    }
+  });
+});
+
+describe('T12 over the trial scenarios', () => {
+  const LIB = join(__dirname, '..', '..');
+  const load = (path: string) => JSON.parse(readFileSync(join(LIB, path), 'utf8'));
+  it.each([
+    ['try/scenarios', 'try/programs/schematic.ppl.json'],
+    ['try/gerd/scenarios', 'try/gerd/synthetic.ppl.json'],
+  ])('%s', (folder, program) => {
+    const compiled = experimentalCompile(load(program));
+    if (compiled.outcome !== 'Compiled') throw new Error('the trial program compiles');
+    const scenarios = readdirSync(join(LIB, folder)).filter((name) => name.endsWith('.json'));
+    expect(scenarios.length).toBeGreaterThan(3);
+    for (const name of scenarios) {
+      const { input } = scenarioInput(load(`${folder}/${name}`));
+      const result = experimentalExecuteFromRawRecords(compiled.package, input);
+      for (const item of result.recordAccounting) expect([name, t12Problems(input.revisions as unknown[], item)]).toEqual([name, []]);
+    }
+  });
+});
