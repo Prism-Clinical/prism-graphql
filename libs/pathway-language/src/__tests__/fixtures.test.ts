@@ -1,6 +1,6 @@
 /**
- * EXPERIMENTAL, NONCLINICAL. S1–S4 and S5 criterion assertions of the committed explicit-assertion-v0
- * fixtures: S1, S2, the three S3 rules, combined S3 admissibility (checked directly), S4 selection,
+ * EXPERIMENTAL, NONCLINICAL. S1–S4 and S5 criterion assertions of the evidence fixtures in `conformance/`
+ * (R-CASE-6): S1, S2, the three S3 rules, combined S3 admissibility (checked directly), S4 selection,
  * per-record criterion values and classification, and key-level possible classes, plus one-way
  * implications from downstream expectations, and the preview criterion, marker and publication
  * expectations of preview fixtures (query-bound preview evaluation), and S6 coverage-cell and gap-relevance
@@ -10,7 +10,24 @@
  * evaluation fixtures (exact) and Known ones (no aggregation), the final evidence (exact) and the S7
  * decision (exact). No fixture is claimed to pass as a whole: Needs and program execution are not run.
  */
+import { EVIDENCE_FIXTURES } from './conformance';
+import type { EvidenceFixture, Fact } from './conformance/model';
 import { runFixtures } from './support/fixture-runner';
+
+/**
+ * How many facts of each kind are checked: the counts of the JSON fixtures before P3.9. There `s1` was 182, and 75 of
+ * those belong to the 12 canonicalization fixtures, which support/convert/fixtures.test.ts still checks.
+ */
+const COUNTS = {
+  s1: 107, s1Passed: 107, s1Attribution: 34, s2: 16, s2Passed: 16, s2Attribution: 12, s2CandidateIds: 128, encounter: 24, encounterPassed: 24,
+  encounterOneWay: 21, episode: 14, episodePassed: 14, episodeOneWay: 23, assertionKind: 13, assertionKindPassed: 13, assertionKindOneWay: 16,
+  selection: 82, selectionPassed: 82, selectionOneWay: 37, criterion: 22, criterionPassed: 22, classification: 13, classificationPassed: 13,
+  possibleClasses: 31, possibleClassesPassed: 31, previewCriterion: 2, previewCriterionPassed: 2, preview: 18, previewPassed: 18, coverage: 31,
+  coveragePassed: 31, gap: 22, gapPassed: 22, gapOneWay: 52, base: 50, basePassed: 50, baseAttribution: 134, baseOneWay: 36, material: 15,
+  materialPassed: 15, materialOneWay: 38, causes: 98, causesPassed: 98, causesKnown: 36, causesBlocked: 0, evidence: 138, evidencePassed: 138,
+  decision: 134, decisionPassed: 134, admissibility: 43, admissibilityPassed: 43, need: 134, needPassed: 134, needDeferred: 7,
+  obligationsUnchecked: 64, outOfScope: 134,
+};
 
 describe('explicit-assertion-v0 fixtures: S1, S2 and encounter-check assertions only', () => {
   const { reports, noApplicableAssertions } = runFixtures();
@@ -83,7 +100,7 @@ describe('explicit-assertion-v0 fixtures: S1, S2 and encounter-check assertions 
     console.log(
       [
         `fixtures loaded: ${reports.length}`,
-        `S1 assertions checked (trace facts + canonicalization): ${totals.s1} (passed ${totals.s1Passed})`,
+        `S1 assertions checked (trace facts): ${totals.s1} (passed ${totals.s1Passed})`,
         `S2 assertions checked (candidacy trace facts): ${totals.s2} (passed ${totals.s2Passed})`,
         `encounter-check assertions checked (encounterScope trace facts): ${totals.encounter} (passed ${totals.encounterPassed})`,
         `one-way checks: S1 cause attributions ${totals.s1Attribution}; S2 cause attributions ${totals.s2Attribution}; candidateEvidenceIds entries ⊆ S2 InDomain/Unresolved ${totals.s2CandidateIds}; encounter outcomes implied by combined S3 facts (admissibility Admissible/OtherEncounter, S3 encounter attributions) ${totals.encounterOneWay}`,
@@ -117,32 +134,9 @@ describe('explicit-assertion-v0 fixtures: S1, S2 and encounter-check assertions 
         `evaluation/preview fixtures with no applicable S1–S5 assertion: ${noApplicableAssertions.length}: ${noApplicableAssertions.join(', ')}`,
       ].join('\n'),
     );
-    expect(totals.s1).toBeGreaterThan(0);
-    expect(totals.s2).toBeGreaterThan(0);
-    expect(totals.encounter).toBeGreaterThan(0);
-    expect(totals.episode).toBeGreaterThan(0);
-    expect(totals.episodeOneWay).toBeGreaterThan(0);
-    expect(totals.assertionKind).toBeGreaterThan(0);
-    expect(totals.admissibility).toBeGreaterThan(0);
-    expect(totals.selection).toBeGreaterThan(0);
-    expect(totals.criterion).toBeGreaterThan(0);
-    expect(totals.classification).toBeGreaterThan(0);
-    expect(totals.possibleClasses).toBeGreaterThan(0);
-    expect(totals.previewCriterion).toBeGreaterThan(0);
-    expect(totals.preview).toBeGreaterThan(0);
-    expect(totals.coverage).toBeGreaterThan(0);
-    expect(totals.gap).toBeGreaterThan(0);
-    expect(totals.base).toBeGreaterThan(0);
-    expect(totals.baseAttribution).toBeGreaterThan(0);
-    expect(totals.material).toBeGreaterThan(0);
-    expect(totals.causes).toBeGreaterThan(0);
-    expect(totals.causesPassed).toBe(totals.causes);
-    expect(totals.evidence).toBeGreaterThan(0);
-    expect(totals.evidencePassed).toBe(totals.evidence);
-    expect(totals.decision).toBeGreaterThan(0);
-    expect(totals.decisionPassed).toBe(totals.decision);
-    expect(totals.need).toBeGreaterThan(0);
-    expect(totals.needPassed).toBe(totals.need);
+    expect(totals).toEqual(COUNTS);
+    expect(reports).toHaveLength(169);
+    expect(noApplicableAssertions).toEqual([]);
     for (const [, v] of digestMap) expect(v.size).toBe(1);
     const computed = [...digestMap.values()].map((v) => [...v][0]);
     expect(new Set(computed).size).toBe(computed.length);
@@ -152,5 +146,37 @@ describe('explicit-assertion-v0 fixtures: S1, S2 and encounter-check assertions 
     r.s1Applicable + r.s1AttributionOneWay + r.s2Applicable + r.s2AttributionOneWay + r.s2CandidateIdsOneWay + r.encounterApplicable + r.encounterOneWay + r.episodeApplicable + r.episodeOneWay + r.assertionKindApplicable + r.assertionKindOneWay + r.admissibilityApplicable + r.selectionApplicable + r.selectionOneWay + r.criterionApplicable + r.classificationApplicable + r.possibleClassesApplicable + r.previewCriterionApplicable + r.previewApplicable + r.coverageApplicable + r.gapApplicable + r.gapOneWay + r.baseApplicable + r.baseAttribution + r.baseOneWay + r.materialApplicable + r.materialOneWay + r.causesApplicable + r.causesKnown + r.evidenceApplicable + r.decisionApplicable + r.needApplicable > 0;
   it.each(reports.filter((r) => !r.notRun && checked(r)).map((r) => [r.id, r] as const))('%s: S1–S5, preview, S6 gap-relevance, step A–C, evidence and S7 decision assertions hold (not a whole-fixture pass)', (_id, report) => {
     expect(report.failures).toEqual([]);
+  });
+});
+
+describe('a fixture fails when any one thing it expects is changed', () => {
+  const wrong = (v: unknown): unknown => (typeof v === 'boolean' ? !v : typeof v === 'number' ? v + 1 : Array.isArray(v) ? [...v, 'wrong'] : 'wrong');
+  /** The fact with one member changed: what it states, or what it is about when it states nothing. */
+  const wrongFact = (t: Fact): object => {
+    const member = ['value', 'relevant', 'count', 'binding', 'ref'].find((name) => name in t)!;
+    return { ...t, [member]: wrong((t as unknown as Record<string, unknown>)[member]) };
+  };
+  /** Every version of the fixture with one expected fact changed. `obligations` is left out: nothing checks it. */
+  function changed(fx: EvidenceFixture): [string, EvidenceFixture][] {
+    if (fx.kind === 'compilation') return [];
+    const expected: { readonly [name: string]: any } = fx.expected;
+    const withMember = (name: string, value: unknown): [string, EvidenceFixture] => [name, { ...fx, expected: { ...expected, [name]: value } } as unknown as EvidenceFixture];
+    const out = fx.expected.traceAssertions.map((t, i): [string, EvidenceFixture] => [`${t.fact} ${i}`, withMember('traceAssertions', fx.expected.traceAssertions.map((x, j) => (i === j ? wrongFact(x) : x)))[1]]);
+    for (const [name, value] of Object.entries(expected)) {
+      if (name === 'evidence' && value !== null) out.push(...Object.keys(value).map((m) => withMember(name, { ...value, [m]: wrong(value[m]) })));
+      else if (name === 'decision') out.push(...Object.keys(value).map((m) => withMember(name, { ...value, [m]: wrong(value[m]) })));
+      else if (name === 'causeAttribution') out.push(withMember(name, [...value, { cause: 'Missing', origin: 'query', stage: 'S6', reason: 'wrong' }]), ...value.map((_: unknown, i: number) => withMember(name, value.filter((_x: unknown, j: number) => i !== j))));
+      else if (name === 'needs') out.push(withMember(name, { ...value, deferred: { binding: 'wrong' } }), ...(value.evidence === null ? [] : [withMember(name, { ...value, evidence: { ...value.evidence, causes: wrong(value.evidence.causes) } })]));
+      else if (['outcome', 'markers', 'publication'].includes(name)) out.push(withMember(name, wrong(value)));
+    }
+    return out;
+  }
+  const versions = EVIDENCE_FIXTURES.flatMap(changed);
+
+  it(`all ${versions.length} changes are noticed`, () => {
+    const { reports } = runFixtures(versions.map(([, fx]) => fx));
+    const unnoticed = reports.flatMap((r, i) => (r.failures.length === 0 ? [`${r.id} ${versions[i]![0]}`] : []));
+    expect(versions.length).toBeGreaterThan(1000);
+    expect(unnoticed).toEqual([]);
   });
 });

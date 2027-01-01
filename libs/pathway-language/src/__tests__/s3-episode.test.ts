@@ -4,8 +4,6 @@
  * §2.2 and §2.5, cases 12 and 108–113) and from S1/S2 behaviour fixed by their own tests; none is
  * copied from output.
  */
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import {
   DEMO_AMEND_PERMISSION,
   DEMO_AUTHORITY_RULE,
@@ -24,7 +22,7 @@ import {
   type S1Result,
   type ValueSetExpansion,
 } from '../index';
-import { FIXTURE_DIR } from './support/fixture-runner';
+import { DEMO } from './conformance/queries';
 
 const ENV = { recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: ['s1', 's2'] } as const;
 const PIN = 'demo-vs/item-x@1';
@@ -318,9 +316,10 @@ describe('same-episode check: rule and configuration input', () => {
     experimentalCheckEpisodeScope({ s1, valueSet: PIN, expansion: VS, rule: SAME_EPISODE_RULE, contextEpisode: E1, ...over } as never);
 
   it('consumes the authored rule exactly as the pinned query states it', () => {
-    const query = JSON.parse(readFileSync(join(FIXTURE_DIR, 'query', 'q.demo.json'), 'utf8'));
-    expect(query.query.contract.admissible.episode).toEqual(SAME_EPISODE_RULE);
-    expect(run({ rule: query.query.contract.admissible.episode })).not.toThrow();
+    if ('hole' in DEMO.query.contract) throw new Error('q.demo has a contract');
+    const { admissible } = DEMO.query.contract;
+    expect(admissible.episode).toEqual(SAME_EPISODE_RULE);
+    expect(run({ rule: admissible.episode })).not.toThrow();
   });
 
   const sparse: unknown[] = [];

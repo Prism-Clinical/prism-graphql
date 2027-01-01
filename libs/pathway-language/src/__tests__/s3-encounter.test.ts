@@ -4,8 +4,6 @@
  * §2.4) and from S1/S2 behaviour already fixed by their own tests; none is copied from output.
  * Encounter syntax beyond "a JSON string" is undefined (README), so no test asserts it.
  */
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import {
   DEMO_AMEND_PERMISSION,
   DEMO_AUTHORITY_RULE,
@@ -23,7 +21,7 @@ import {
   type S1Result,
   type ValueSetExpansion,
 } from '../index';
-import { FIXTURE_DIR } from './support/fixture-runner';
+import { DEMO } from './conformance/queries';
 
 const ENV = { recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: ['s1', 's2'] } as const;
 const PIN = 'demo-vs/item-x@1';
@@ -282,9 +280,10 @@ describe('same-encounter check: rule and configuration input', () => {
     experimentalCheckEncounterScope({ s1, valueSet: PIN, expansion: VS, rule: SAME_ENCOUNTER_RULE, contextEncounter: N1, ...over } as never);
 
   it('consumes the authored rule exactly as the pinned query states it', () => {
-    const query = JSON.parse(readFileSync(join(FIXTURE_DIR, 'query', 'q.demo.json'), 'utf8'));
-    expect(query.query.contract.admissible.encounter).toEqual(SAME_ENCOUNTER_RULE);
-    expect(run({ rule: query.query.contract.admissible.encounter })).not.toThrow();
+    if ('hole' in DEMO.query.contract) throw new Error('q.demo has a contract');
+    const { admissible } = DEMO.query.contract;
+    expect(admissible.encounter).toEqual(SAME_ENCOUNTER_RULE);
+    expect(run({ rule: admissible.encounter })).not.toThrow();
   });
 
   it.each([

@@ -3,7 +3,7 @@
 **Find the governing source of a behavior.**
 1. Run the case with `--json` and read the trace: each entry names the JSON Pointer that produced it, and the `because` text names the rule.
 2. Find the stage in [the pipeline table](the-evaluation-pipeline-s1-s7.md#the-evaluation-pipeline-s1s7), then its contract section and its tests.
-3. Conformance fixtures `EA-*` in [explicit-assertion-v0](../../../../docs/superpowers/records/pathway-language/conformance/explicit-assertion-v0/README.md) pin expected stage facts and evidence. `fixtures.test.ts` runs them against the engine.
+3. Conformance fixtures `EA-*` in [src/__tests__/conformance](../../src/__tests__/conformance/README.md) pin expected stage facts and evidence. `fixtures.test.ts` runs them against the engine.
 
 **Know which kind of change you are making:**
 

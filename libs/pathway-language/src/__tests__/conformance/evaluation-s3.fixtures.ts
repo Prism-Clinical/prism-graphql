@@ -1,0 +1,532 @@
+/**
+ * EXPERIMENTAL, NONCLINICAL. Whole evaluations whose first cause comes from S3, the episode, encounter or kind of a record.
+ * See README.md in this folder. A record shows only what differs from the one `model.ts` describes.
+ */
+import { absent, malformed, present } from '../../index';
+import { coverage, input, needKey, record, type EvaluationFixture } from './model';
+import { DEMO } from './queries';
+
+export const EVALUATION_S3_FIXTURES: readonly EvaluationFixture[] = [
+  {
+    id: 'EA-010',
+    contractCases: [10],
+    title: 'Material unresolved admissibility',
+    kind: 'evaluation',
+    query: DEMO,
+    input: input({
+      records: [record('s1', 'r1', '1'), record('s1', 'r4', '1', { encounter: absent, assertion: present('Denied') })],
+      coverage: [coverage('cov-all', 'Complete')],
+    }),
+    expected: {
+      evidence: { status: 'Unresolved', causes: ['Missing'], candidateEvidenceIds: ['s1/r1@1', 's1/r4@1'] },
+      decision: { value: 'Unknown', causes: ['Missing'] },
+      causeAttribution: [{ cause: 'Missing', origin: 's1/r4@1', stage: 'S3', reason: 'FieldAbsent:encounter' }],
+      needs: {
+        evidence: { key: needKey('d1'), causes: ['Missing'] },
+        deferred: null,
+        obligations: [{ kind: 'CorrectRecord', needKey: needKey('d1'), record: 's1/r4' }],
+      },
+      traceAssertions: [
+        { fact: 'possibleClasses', ref: 's1/r4', value: ['Refuting', 'excluded'] },
+        { fact: 'material', ref: 's1/r4', value: true },
+        { fact: 'rule', value: 2 },
+      ],
+    },
+  },
+  {
+    id: 'EA-012',
+    contractCases: [12],
+    title: 'Context episode conflicting',
+    kind: 'evaluation',
+    query: DEMO,
+    input: input({ episode: { unknown: ['Conflicting'] }, records: [record('s1', 'r1', '1')], coverage: [coverage('cov-all', 'Complete')] }),
+    expected: {
+      evidence: { status: 'Unresolved', causes: ['Conflicting'], candidateEvidenceIds: ['s1/r1@1'] },
+      decision: { value: 'Unknown', causes: ['Conflicting'] },
+      causeAttribution: [{ cause: 'Conflicting', origin: 'context.episode', stage: 'S3', reason: 'ContextUnknown:episode', refs: ['s1/r1@1'] }],
+      needs: { evidence: null, deferred: { binding: 'episode' }, obligations: [] },
+      traceAssertions: [
+        { fact: 'admissibility', ref: 's1/r1@1', value: 'UnresolvedAdmissibility', causes: ['Conflicting'] },
+        { fact: 'needDeferred', binding: 'episode' },
+      ],
+    },
+  },
+  {
+    id: 'EA-015',
+    contractCases: [15],
+    title: 'Multiple simultaneous causes',
+    kind: 'evaluation',
+    query: DEMO,
+    input: input({
+      records: [
+        record('s1', 'r1', '1'),
+        record('s1', 'r11', '1', { assertion: malformed('Maybe') }),
+        record('s1', 'r4', '1', { encounter: absent, assertion: present('Denied') }),
+      ],
+      coverage: [coverage('covA', 'Complete', { sources: present(['s1']) }), coverage('covB', 'Incomplete', { sources: present(['s2']) })],
+    }),
+    expected: {
+      evidence: { status: 'Unresolved', causes: ['Missing', 'Invalid', 'InsufficientEvidence'], candidateEvidenceIds: ['s1/r1@1', 's1/r11@1', 's1/r4@1'] },
+      decision: { value: 'Unknown', causes: ['Missing', 'Invalid', 'InsufficientEvidence'] },
+      causeAttribution: [
+        { cause: 'Missing', origin: 's1/r4@1', stage: 'S3', reason: 'FieldAbsent:encounter' },
+        { cause: 'Invalid', origin: 's1/r11@1', stage: 'S5', reason: 'FieldMalformed:assertion' },
+        { cause: 'InsufficientEvidence', origin: 'cell:s2', stage: 'coverage', reason: 'CellIncomplete' },
+      ],
+      needs: {
+        evidence: { key: needKey('d1'), causes: ['Missing', 'Invalid', 'InsufficientEvidence'] },
+        deferred: null,
+        obligations: [{ kind: 'CorrectRecord', needKey: needKey('d1'), record: 's1/r11' }, { kind: 'CorrectRecord', needKey: needKey('d1'), record: 's1/r4' }],
+      },
+      traceAssertions: [{ fact: 'cell', source: 's1', value: 'Complete' }, { fact: 'cell', source: 's2', value: 'Incomplete' }, { fact: 'rule', value: 4 }],
+    },
+  },
+  {
+    id: 'EA-101',
+    contractCases: [101],
+    title: 'Malformed record encounter',
+    kind: 'evaluation',
+    query: DEMO,
+    input: input({ records: [record('s1', 'r101', '1', { encounter: malformed({ number: '7' }) })], coverage: [coverage('cov-all', 'Complete')] }),
+    expected: {
+      evidence: { status: 'Unresolved', causes: ['Invalid'], candidateEvidenceIds: ['s1/r101@1'] },
+      decision: { value: 'Unknown', causes: ['Invalid'] },
+      causeAttribution: [{ cause: 'Invalid', origin: 's1/r101@1', stage: 'S3', reason: 'FieldMalformed:encounter' }],
+      needs: {
+        evidence: { key: needKey('d1'), causes: ['Invalid'] },
+        deferred: null,
+        obligations: [{ kind: 'CorrectRecord', needKey: needKey('d1'), record: 's1/r101' }],
+      },
+      traceAssertions: [
+        { fact: 'encounterScope', ref: 's1/r101@1', value: 'Unresolved', causes: ['Invalid'] },
+        { fact: 'admissibility', ref: 's1/r101@1', value: 'UnresolvedAdmissibility', causes: ['Invalid'] },
+      ],
+    },
+  },
+  {
+    id: 'EA-102',
+    contractCases: [102],
+    title: 'Evaluation encounter unknown (Conflicting)',
+    kind: 'evaluation',
+    query: DEMO,
+    input: input({ encounter: { unknown: ['Conflicting'] }, records: [record('s1', 'r102', '1')], coverage: [coverage('cov-all', 'Complete')] }),
+    expected: {
+      evidence: { status: 'Unresolved', causes: ['Conflicting'], candidateEvidenceIds: ['s1/r102@1'] },
+      decision: { value: 'Unknown', causes: ['Conflicting'] },
+      causeAttribution: [{ cause: 'Conflicting', origin: 'context.encounter', stage: 'S3', reason: 'ContextUnknown:encounter', refs: ['s1/r102@1'] }],
+      needs: { evidence: null, deferred: { binding: 'encounter' }, obligations: [] },
+      traceAssertions: [
+        { fact: 'encounterScope', ref: 's1/r102@1', value: 'Unresolved', causes: ['Conflicting'] },
+        { fact: 'admissibility', ref: 's1/r102@1', value: 'UnresolvedAdmissibility', causes: ['Conflicting'] },
+        { fact: 'needDeferred', binding: 'encounter' },
+      ],
+    },
+  },
+  {
+    id: 'EA-103',
+    contractCases: [103],
+    title: 'Known record encounter against an unknown evaluation encounter',
+    kind: 'evaluation',
+    query: DEMO,
+    input: input({
+      encounter: { unknown: ['Conflicting'] },
+      records: [record('s1', 'r103', '1', { encounter: present('N0') })],
+      coverage: [coverage('cov-all', 'Complete')],
+    }),
+    expected: {
+      evidence: { status: 'Unresolved', causes: ['Conflicting'], candidateEvidenceIds: ['s1/r103@1'] },
+      decision: { value: 'Unknown', causes: ['Conflicting'] },
+      causeAttribution: [{ cause: 'Conflicting', origin: 'context.encounter', stage: 'S3', reason: 'ContextUnknown:encounter', refs: ['s1/r103@1'] }],
+      needs: { evidence: null, deferred: { binding: 'encounter' }, obligations: [] },
+      traceAssertions: [
+        { fact: 'encounterScope', ref: 's1/r103@1', value: 'Unresolved', causes: ['Conflicting'] },
+        { fact: 'admissibility', ref: 's1/r103@1', value: 'UnresolvedAdmissibility', causes: ['Conflicting'] },
+        { fact: 'needDeferred', binding: 'encounter' },
+      ],
+    },
+  },
+  {
+    id: 'EA-105',
+    contractCases: [105],
+    title: 'Empty record encounter',
+    kind: 'evaluation',
+    query: DEMO,
+    input: input({ records: [record('s1', 'r105', '1', { encounter: present('') })], coverage: [coverage('cov-all', 'Complete')] }),
+    expected: {
+      evidence: { status: 'Unresolved', causes: ['Invalid'], candidateEvidenceIds: ['s1/r105@1'] },
+      decision: { value: 'Unknown', causes: ['Invalid'] },
+      causeAttribution: [{ cause: 'Invalid', origin: 's1/r105@1', stage: 'S3', reason: 'FieldMalformed:encounter' }],
+      needs: {
+        evidence: { key: needKey('d1'), causes: ['Invalid'] },
+        deferred: null,
+        obligations: [{ kind: 'CorrectRecord', needKey: needKey('d1'), record: 's1/r105' }],
+      },
+      traceAssertions: [
+        { fact: 'encounterScope', ref: 's1/r105@1', value: 'Unresolved', causes: ['Invalid'] },
+        { fact: 'admissibility', ref: 's1/r105@1', value: 'UnresolvedAdmissibility', causes: ['Invalid'] },
+      ],
+    },
+  },
+  {
+    id: 'EA-106a',
+    contractCases: [106],
+    title: 'Whitespace-only record encounter (ASCII spaces)',
+    kind: 'evaluation',
+    query: DEMO,
+    input: input({ records: [record('s1', 'r106', '1', { encounter: present('   ') })], coverage: [coverage('cov-all', 'Complete')] }),
+    expected: {
+      evidence: { status: 'Unresolved', causes: ['Invalid'], candidateEvidenceIds: ['s1/r106@1'] },
+      decision: { value: 'Unknown', causes: ['Invalid'] },
+      causeAttribution: [{ cause: 'Invalid', origin: 's1/r106@1', stage: 'S3', reason: 'FieldMalformed:encounter' }],
+      needs: {
+        evidence: { key: needKey('d1'), causes: ['Invalid'] },
+        deferred: null,
+        obligations: [{ kind: 'CorrectRecord', needKey: needKey('d1'), record: 's1/r106' }],
+      },
+      traceAssertions: [
+        { fact: 'encounterScope', ref: 's1/r106@1', value: 'Unresolved', causes: ['Invalid'] },
+        { fact: 'admissibility', ref: 's1/r106@1', value: 'UnresolvedAdmissibility', causes: ['Invalid'] },
+      ],
+    },
+  },
+  {
+    id: 'EA-106b',
+    contractCases: [106],
+    title: 'Whitespace-only record encounter (U+00A0, U+2003)',
+    kind: 'evaluation',
+    query: DEMO,
+    input: input({ records: [record('s1', 'r106', '1', { encounter: present('  ') })], coverage: [coverage('cov-all', 'Complete')] }),
+    expected: {
+      evidence: { status: 'Unresolved', causes: ['Invalid'], candidateEvidenceIds: ['s1/r106@1'] },
+      decision: { value: 'Unknown', causes: ['Invalid'] },
+      causeAttribution: [{ cause: 'Invalid', origin: 's1/r106@1', stage: 'S3', reason: 'FieldMalformed:encounter' }],
+      needs: {
+        evidence: { key: needKey('d1'), causes: ['Invalid'] },
+        deferred: null,
+        obligations: [{ kind: 'CorrectRecord', needKey: needKey('d1'), record: 's1/r106' }],
+      },
+      traceAssertions: [
+        { fact: 'encounterScope', ref: 's1/r106@1', value: 'Unresolved', causes: ['Invalid'] },
+        { fact: 'admissibility', ref: 's1/r106@1', value: 'UnresolvedAdmissibility', causes: ['Invalid'] },
+      ],
+    },
+  },
+  {
+    id: 'EA-108',
+    contractCases: [108],
+    title: 'Absent record episode',
+    kind: 'evaluation',
+    query: DEMO,
+    input: input({ records: [record('s1', 'r108', '1', { episode: absent })], coverage: [coverage('cov-all', 'Complete')] }),
+    expected: {
+      evidence: { status: 'Unresolved', causes: ['Missing'], candidateEvidenceIds: ['s1/r108@1'] },
+      decision: { value: 'Unknown', causes: ['Missing'] },
+      causeAttribution: [{ cause: 'Missing', origin: 's1/r108@1', stage: 'S3', reason: 'FieldAbsent:episode' }],
+      needs: {
+        evidence: { key: needKey('d1'), causes: ['Missing'] },
+        deferred: null,
+        obligations: [{ kind: 'CorrectRecord', needKey: needKey('d1'), record: 's1/r108' }],
+      },
+      traceAssertions: [
+        { fact: 'episodeScope', ref: 's1/r108@1', value: 'Unresolved', causes: ['Missing'] },
+        { fact: 'admissibility', ref: 's1/r108@1', value: 'UnresolvedAdmissibility', causes: ['Missing'] },
+      ],
+    },
+  },
+  {
+    id: 'EA-109',
+    contractCases: [109],
+    title: 'Null record episode (malformed, not absent)',
+    kind: 'evaluation',
+    query: DEMO,
+    input: input({ records: [record('s1', 'r109', '1', { episode: malformed(null) })], coverage: [coverage('cov-all', 'Complete')] }),
+    expected: {
+      evidence: { status: 'Unresolved', causes: ['Invalid'], candidateEvidenceIds: ['s1/r109@1'] },
+      decision: { value: 'Unknown', causes: ['Invalid'] },
+      causeAttribution: [{ cause: 'Invalid', origin: 's1/r109@1', stage: 'S3', reason: 'FieldMalformed:episode' }],
+      needs: {
+        evidence: { key: needKey('d1'), causes: ['Invalid'] },
+        deferred: null,
+        obligations: [{ kind: 'CorrectRecord', needKey: needKey('d1'), record: 's1/r109' }],
+      },
+      traceAssertions: [
+        { fact: 'episodeScope', ref: 's1/r109@1', value: 'Unresolved', causes: ['Invalid'] },
+        { fact: 'admissibility', ref: 's1/r109@1', value: 'UnresolvedAdmissibility', causes: ['Invalid'] },
+      ],
+    },
+  },
+  {
+    id: 'EA-110',
+    contractCases: [110],
+    title: 'Empty record episode',
+    kind: 'evaluation',
+    query: DEMO,
+    input: input({ records: [record('s1', 'r110', '1', { episode: present('') })], coverage: [coverage('cov-all', 'Complete')] }),
+    expected: {
+      evidence: { status: 'Unresolved', causes: ['Invalid'], candidateEvidenceIds: ['s1/r110@1'] },
+      decision: { value: 'Unknown', causes: ['Invalid'] },
+      causeAttribution: [{ cause: 'Invalid', origin: 's1/r110@1', stage: 'S3', reason: 'FieldMalformed:episode' }],
+      needs: {
+        evidence: { key: needKey('d1'), causes: ['Invalid'] },
+        deferred: null,
+        obligations: [{ kind: 'CorrectRecord', needKey: needKey('d1'), record: 's1/r110' }],
+      },
+      traceAssertions: [
+        { fact: 'episodeScope', ref: 's1/r110@1', value: 'Unresolved', causes: ['Invalid'] },
+        { fact: 'admissibility', ref: 's1/r110@1', value: 'UnresolvedAdmissibility', causes: ['Invalid'] },
+      ],
+    },
+  },
+  {
+    id: 'EA-111a',
+    contractCases: [111],
+    title: 'Whitespace-only record episode (ASCII)',
+    kind: 'evaluation',
+    query: DEMO,
+    input: input({ records: [record('s1', 'r111', '1', { episode: present('   ') })], coverage: [coverage('cov-all', 'Complete')] }),
+    expected: {
+      evidence: { status: 'Unresolved', causes: ['Invalid'], candidateEvidenceIds: ['s1/r111@1'] },
+      decision: { value: 'Unknown', causes: ['Invalid'] },
+      causeAttribution: [{ cause: 'Invalid', origin: 's1/r111@1', stage: 'S3', reason: 'FieldMalformed:episode' }],
+      needs: {
+        evidence: { key: needKey('d1'), causes: ['Invalid'] },
+        deferred: null,
+        obligations: [{ kind: 'CorrectRecord', needKey: needKey('d1'), record: 's1/r111' }],
+      },
+      traceAssertions: [
+        { fact: 'episodeScope', ref: 's1/r111@1', value: 'Unresolved', causes: ['Invalid'] },
+        { fact: 'admissibility', ref: 's1/r111@1', value: 'UnresolvedAdmissibility', causes: ['Invalid'] },
+      ],
+    },
+  },
+  {
+    id: 'EA-111b',
+    contractCases: [111],
+    title: 'Whitespace-only record episode (Unicode White_Space)',
+    kind: 'evaluation',
+    query: DEMO,
+    input: input({ records: [record('s1', 'r111', '1', { episode: present('  ') })], coverage: [coverage('cov-all', 'Complete')] }),
+    expected: {
+      evidence: { status: 'Unresolved', causes: ['Invalid'], candidateEvidenceIds: ['s1/r111@1'] },
+      decision: { value: 'Unknown', causes: ['Invalid'] },
+      causeAttribution: [{ cause: 'Invalid', origin: 's1/r111@1', stage: 'S3', reason: 'FieldMalformed:episode' }],
+      needs: {
+        evidence: { key: needKey('d1'), causes: ['Invalid'] },
+        deferred: null,
+        obligations: [{ kind: 'CorrectRecord', needKey: needKey('d1'), record: 's1/r111' }],
+      },
+      traceAssertions: [
+        { fact: 'episodeScope', ref: 's1/r111@1', value: 'Unresolved', causes: ['Invalid'] },
+        { fact: 'admissibility', ref: 's1/r111@1', value: 'UnresolvedAdmissibility', causes: ['Invalid'] },
+      ],
+    },
+  },
+  {
+    id: 'EA-113a',
+    contractCases: [113],
+    title: 'Absent record episode with an unknown evaluation episode',
+    kind: 'evaluation',
+    query: DEMO,
+    input: input({ episode: { unknown: ['Conflicting'] }, records: [record('s1', 'r113', '1', { episode: absent })], coverage: [coverage('cov-all', 'Complete')] }),
+    expected: {
+      evidence: { status: 'Unresolved', causes: ['Missing', 'Conflicting'], candidateEvidenceIds: ['s1/r113@1'] },
+      decision: { value: 'Unknown', causes: ['Missing', 'Conflicting'] },
+      causeAttribution: [
+        { cause: 'Missing', origin: 's1/r113@1', stage: 'S3', reason: 'FieldAbsent:episode' },
+        { cause: 'Conflicting', origin: 'context.episode', stage: 'S3', reason: 'ContextUnknown:episode', refs: ['s1/r113@1'] },
+      ],
+      needs: { evidence: null, deferred: { binding: 'episode' }, obligations: [] },
+      traceAssertions: [
+        { fact: 'episodeScope', ref: 's1/r113@1', value: 'Unresolved', causes: ['Missing', 'Conflicting'] },
+        { fact: 'admissibility', ref: 's1/r113@1', value: 'UnresolvedAdmissibility', causes: ['Missing', 'Conflicting'] },
+        { fact: 'needDeferred', binding: 'episode' },
+      ],
+    },
+  },
+  {
+    id: 'EA-113b',
+    contractCases: [113],
+    title: 'Whitespace-only record episode with an unknown evaluation episode (two causes)',
+    kind: 'evaluation',
+    query: DEMO,
+    input: input({
+      episode: { unknown: ['Missing', 'Conflicting'] },
+      records: [record('s1', 'r113', '1', { episode: present('   ') })],
+      coverage: [coverage('cov-all', 'Complete')],
+    }),
+    expected: {
+      evidence: { status: 'Unresolved', causes: ['Missing', 'Conflicting', 'Invalid'], candidateEvidenceIds: ['s1/r113@1'] },
+      decision: { value: 'Unknown', causes: ['Missing', 'Conflicting', 'Invalid'] },
+      causeAttribution: [
+        { cause: 'Missing', origin: 'context.episode', stage: 'S3', reason: 'ContextUnknown:episode', refs: ['s1/r113@1'] },
+        { cause: 'Conflicting', origin: 'context.episode', stage: 'S3', reason: 'ContextUnknown:episode', refs: ['s1/r113@1'] },
+        { cause: 'Invalid', origin: 's1/r113@1', stage: 'S3', reason: 'FieldMalformed:episode' },
+      ],
+      needs: { evidence: null, deferred: { binding: 'episode' }, obligations: [] },
+      traceAssertions: [
+        { fact: 'episodeScope', ref: 's1/r113@1', value: 'Unresolved', causes: ['Missing', 'Conflicting', 'Invalid'] },
+        { fact: 'admissibility', ref: 's1/r113@1', value: 'UnresolvedAdmissibility', causes: ['Missing', 'Conflicting', 'Invalid'] },
+        { fact: 'needDeferred', binding: 'episode' },
+      ],
+    },
+  },
+  {
+    id: 'EA-116',
+    contractCases: [116],
+    title: 'Absent assertion kind',
+    kind: 'evaluation',
+    query: DEMO,
+    input: input({ records: [record('s1', 'r116', '1', { assertionKind: absent })], coverage: [coverage('cov-all', 'Complete')] }),
+    expected: {
+      evidence: { status: 'Unresolved', causes: ['Missing'], candidateEvidenceIds: ['s1/r116@1'] },
+      decision: { value: 'Unknown', causes: ['Missing'] },
+      causeAttribution: [{ cause: 'Missing', origin: 's1/r116@1', stage: 'S3', reason: 'FieldAbsent:assertionKind' }],
+      needs: {
+        evidence: { key: needKey('d1'), causes: ['Missing'] },
+        deferred: null,
+        obligations: [{ kind: 'CorrectRecord', needKey: needKey('d1'), record: 's1/r116' }],
+      },
+      traceAssertions: [
+        { fact: 'assertionKindScope', ref: 's1/r116@1', value: 'Unresolved', causes: ['Missing'] },
+        { fact: 'admissibility', ref: 's1/r116@1', value: 'UnresolvedAdmissibility', causes: ['Missing'] },
+      ],
+    },
+  },
+  {
+    id: 'EA-117',
+    contractCases: [117],
+    title: 'Null assertion kind (malformed, not absent)',
+    kind: 'evaluation',
+    query: DEMO,
+    input: input({ records: [record('s1', 'r117', '1', { assertionKind: malformed(null) })], coverage: [coverage('cov-all', 'Complete')] }),
+    expected: {
+      evidence: { status: 'Unresolved', causes: ['Invalid'], candidateEvidenceIds: ['s1/r117@1'] },
+      decision: { value: 'Unknown', causes: ['Invalid'] },
+      causeAttribution: [{ cause: 'Invalid', origin: 's1/r117@1', stage: 'S3', reason: 'FieldMalformed:assertionKind' }],
+      needs: {
+        evidence: { key: needKey('d1'), causes: ['Invalid'] },
+        deferred: null,
+        obligations: [{ kind: 'CorrectRecord', needKey: needKey('d1'), record: 's1/r117' }],
+      },
+      traceAssertions: [
+        { fact: 'assertionKindScope', ref: 's1/r117@1', value: 'Unresolved', causes: ['Invalid'] },
+        { fact: 'admissibility', ref: 's1/r117@1', value: 'UnresolvedAdmissibility', causes: ['Invalid'] },
+      ],
+    },
+  },
+  {
+    id: 'EA-118a',
+    contractCases: [118],
+    title: 'Unrecognized assertion kind (different case)',
+    kind: 'evaluation',
+    query: DEMO,
+    input: input({ records: [record('s1', 'r118', '1', { assertionKind: malformed('patientReport') })], coverage: [coverage('cov-all', 'Complete')] }),
+    expected: {
+      evidence: { status: 'Unresolved', causes: ['Invalid'], candidateEvidenceIds: ['s1/r118@1'] },
+      decision: { value: 'Unknown', causes: ['Invalid'] },
+      causeAttribution: [{ cause: 'Invalid', origin: 's1/r118@1', stage: 'S3', reason: 'FieldMalformed:assertionKind' }],
+      needs: {
+        evidence: { key: needKey('d1'), causes: ['Invalid'] },
+        deferred: null,
+        obligations: [{ kind: 'CorrectRecord', needKey: needKey('d1'), record: 's1/r118' }],
+      },
+      traceAssertions: [
+        { fact: 'assertionKindScope', ref: 's1/r118@1', value: 'Unresolved', causes: ['Invalid'] },
+        { fact: 'admissibility', ref: 's1/r118@1', value: 'UnresolvedAdmissibility', causes: ['Invalid'] },
+      ],
+    },
+  },
+  {
+    id: 'EA-118b',
+    contractCases: [118],
+    title: 'Unrecognized assertion kind (surrounding whitespace)',
+    kind: 'evaluation',
+    query: DEMO,
+    input: input({ records: [record('s1', 'r118', '1', { assertionKind: malformed(' PatientReport') })], coverage: [coverage('cov-all', 'Complete')] }),
+    expected: {
+      evidence: { status: 'Unresolved', causes: ['Invalid'], candidateEvidenceIds: ['s1/r118@1'] },
+      decision: { value: 'Unknown', causes: ['Invalid'] },
+      causeAttribution: [{ cause: 'Invalid', origin: 's1/r118@1', stage: 'S3', reason: 'FieldMalformed:assertionKind' }],
+      needs: {
+        evidence: { key: needKey('d1'), causes: ['Invalid'] },
+        deferred: null,
+        obligations: [{ kind: 'CorrectRecord', needKey: needKey('d1'), record: 's1/r118' }],
+      },
+      traceAssertions: [
+        { fact: 'assertionKindScope', ref: 's1/r118@1', value: 'Unresolved', causes: ['Invalid'] },
+        { fact: 'admissibility', ref: 's1/r118@1', value: 'UnresolvedAdmissibility', causes: ['Invalid'] },
+      ],
+    },
+  },
+  {
+    id: 'EA-118c',
+    contractCases: [118],
+    title: 'Unrecognized assertion kind (empty string)',
+    kind: 'evaluation',
+    query: DEMO,
+    input: input({ records: [record('s1', 'r118', '1', { assertionKind: malformed('') })], coverage: [coverage('cov-all', 'Complete')] }),
+    expected: {
+      evidence: { status: 'Unresolved', causes: ['Invalid'], candidateEvidenceIds: ['s1/r118@1'] },
+      decision: { value: 'Unknown', causes: ['Invalid'] },
+      causeAttribution: [{ cause: 'Invalid', origin: 's1/r118@1', stage: 'S3', reason: 'FieldMalformed:assertionKind' }],
+      needs: {
+        evidence: { key: needKey('d1'), causes: ['Invalid'] },
+        deferred: null,
+        obligations: [{ kind: 'CorrectRecord', needKey: needKey('d1'), record: 's1/r118' }],
+      },
+      traceAssertions: [
+        { fact: 'assertionKindScope', ref: 's1/r118@1', value: 'Unresolved', causes: ['Invalid'] },
+        { fact: 'admissibility', ref: 's1/r118@1', value: 'UnresolvedAdmissibility', causes: ['Invalid'] },
+      ],
+    },
+  },
+  {
+    id: 'EA-118d',
+    contractCases: [118],
+    title: 'Unrecognized assertion kind (string outside the pinned enum)',
+    kind: 'evaluation',
+    query: DEMO,
+    input: input({ records: [record('s1', 'r118', '1', { assertionKind: malformed('PhoneCall') })], coverage: [coverage('cov-all', 'Complete')] }),
+    expected: {
+      evidence: { status: 'Unresolved', causes: ['Invalid'], candidateEvidenceIds: ['s1/r118@1'] },
+      decision: { value: 'Unknown', causes: ['Invalid'] },
+      causeAttribution: [{ cause: 'Invalid', origin: 's1/r118@1', stage: 'S3', reason: 'FieldMalformed:assertionKind' }],
+      needs: {
+        evidence: { key: needKey('d1'), causes: ['Invalid'] },
+        deferred: null,
+        obligations: [{ kind: 'CorrectRecord', needKey: needKey('d1'), record: 's1/r118' }],
+      },
+      traceAssertions: [
+        { fact: 'assertionKindScope', ref: 's1/r118@1', value: 'Unresolved', causes: ['Invalid'] },
+        { fact: 'admissibility', ref: 's1/r118@1', value: 'UnresolvedAdmissibility', causes: ['Invalid'] },
+      ],
+    },
+  },
+  {
+    id: 'EA-149',
+    contractCases: [149],
+    title: 'Both key bindings unknown',
+    kind: 'evaluation',
+    query: DEMO,
+    input: input({
+      episode: { unknown: ['Conflicting'] },
+      encounter: { unknown: ['Missing'] },
+      records: [record('s1', 'r1', '1')],
+      coverage: [coverage('cov-all', 'Complete')],
+    }),
+    expected: {
+      evidence: { status: 'Unresolved', causes: ['Missing', 'Conflicting'], candidateEvidenceIds: ['s1/r1@1'] },
+      decision: { value: 'Unknown', causes: ['Missing', 'Conflicting'] },
+      causeAttribution: [
+        { cause: 'Missing', origin: 'context.encounter', stage: 'S3', reason: 'ContextUnknown:encounter', refs: ['s1/r1@1'] },
+        { cause: 'Conflicting', origin: 'context.episode', stage: 'S3', reason: 'ContextUnknown:episode', refs: ['s1/r1@1'] },
+      ],
+      needs: { evidence: null, deferred: { bindings: ['episode', 'encounter'] }, obligations: [] },
+      traceAssertions: [
+        { fact: 'admissibility', ref: 's1/r1@1', value: 'UnresolvedAdmissibility', causes: ['Missing', 'Conflicting'] },
+        { fact: 'needDeferred', binding: 'episode' },
+        { fact: 'needDeferred', binding: 'encounter' },
+      ],
+    },
+  },
+];
