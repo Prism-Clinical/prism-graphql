@@ -1,0 +1,49 @@
+ppl 2
+library "schematic.demo-finding" version '0'
+nonclinical
+rationale 'Proposed source syntax, not a finalized schema. NONCLINICAL SCHEMATIC COMPANION to the GERD program: it exercises the same constructs end to end with the fictional demo-model@0.1. It is not a translation of GERD, encodes no clinical meaning, and must not be used for patient care.'
+
+definitions {
+  codesystem "demo-cs": 'demo-cs'
+
+  valueset "demo-vs/item-x": 'demo-vs/item-x' version '1'
+  expansion "demo-vs/item-x" covers "demo-cs" codes { 'item-x' from "demo-cs" }
+}
+
+undecided "H-ALT-EST": Boolean
+  explains 'Schematic criterion hole: q.alt\'s establishes criterion is deliberately left undecided (nonclinical).'
+
+applicability "applicability": true
+  rationale 'Schematic assumption, written explicitly: unconditional scope (the empty conjunction is True). Not a clinical applicability rule.'
+
+evidence "q.demo"
+  policy 'explicit-assertion' version '0'
+  records 'demo-model/DemoAssessment' version '0.1'
+  sources 's1', 's2'
+  concept in "demo-vs/item-x"
+  corrections 'demo-policy/same-source-amend' version '1'
+  admit episode same, encounter same, kind 'ClinicianDocumented', 'PatientReport'
+  established when assertion = 'Affirmed'
+  refuted when assertion = 'Denied'
+  rationale 'The contract of conformance/explicit-assertion-v0/query/q.demo.json, verbatim: fictional DemoAssessment records, value set demo-vs/item-x@1, policy explicit-assertion-v0, establishes = assertion == Affirmed, refutes = assertion == Denied.'
+
+evidence "q.alt"
+  policy 'explicit-assertion' version '0'
+  records 'demo-model/DemoAssessment' version '0.1'
+  sources 's1', 's2'
+  concept in "demo-vs/item-x"
+  corrections 'demo-policy/same-source-amend' version '1'
+  admit episode same, encounter same, kind 'ClinicianDocumented', 'PatientReport'
+  established when undecided "H-ALT-EST"
+  refuted when assertion = 'Denied'
+  rationale 'Schematic second query (nonclinical): the q.demo contract with its establishes criterion replaced by an authoring hole; refutes stays complete.'
+
+define "p.demo": "q.demo".value
+
+define "p.alt": "q.alt".value
+
+finding "f.demo": "applicability" and "p.demo"
+  label 'Schematic finding: demonstration item affirmed (nonclinical)'
+
+finding "f.both": "applicability" and "p.demo" and "p.alt"
+  label 'Schematic finding: both demonstration queries (nonclinical)'

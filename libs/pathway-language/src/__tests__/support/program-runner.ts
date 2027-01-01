@@ -30,6 +30,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import {
+  compileText,
+  compileTextPreview,
   experimentalCompile,
   experimentalCompilePreview,
   experimentalExecutePreviewWithSuppliedQueryResults,
@@ -113,9 +115,22 @@ function compareExecution(exp: Json, result: Json, supplied: Set<string>, report
   for (const t of exp.trace as Json[]) {
     if (supplied.has(t.output)) continue;
     const got = (result.trace as Json[]).find((x) => x.output === t.output);
-    check(got?.source === t.source && got?.result === t.result, `trace ${t.output}: ${JSON.stringify(got && { source: got.source, result: got.result })}`);
+    check(sameSource(got?.source, t.source) && got?.result === t.result, `trace ${t.output}: ${JSON.stringify(got && { source: got.source, result: got.result })}`);
   }
   return n;
+}
+
+/**
+ * Whether a trace entry names the expected place. For a JSON program the place is the example's own JSON pointer,
+ * such as `/nodes/2/status`. For a text program (P3.7) it is a position, with the same part after it where the
+ * statement has parts, such as `x.ppl:29:1/status`. The example cannot state a position, so its form is checked,
+ * and the part where there is one.
+ */
+let textPositions = false;
+function sameSource(got: unknown, expected: string): boolean {
+  if (!textPositions) return got === expected;
+  const part = typeof got === 'string' ? /:\d+:\d+(\/[A-Za-z]+)?$/.exec(got) : null;
+  return part !== null && (part[1] === undefined || part[1] === expected.slice(expected.lastIndexOf('/')));
 }
 
 const showRef = (n: NodeRef) => `${n.revision.source}/${n.revision.localId}@${n.revision.revision}${n.digest ? `#${n.digest}` : ''}`;
@@ -153,7 +168,7 @@ function compareRawPreview(exp: Json, pkg: CompiledProgram, i: Json, report: Exa
   for (const [name, expected] of Object.entries(exp.outputs as Json)) check(isDeepStrictEqual(r.outputs[name], expected), `outputs[${name}] ${JSON.stringify(r.outputs[name])}`);
   for (const t of exp.trace as Json[]) {
     const got = r.trace.find((x) => x.output === t.output);
-    check(got?.source === t.source && got?.result === t.result, `trace ${t.output}: ${JSON.stringify(got && { source: got.source, result: got.result })}`);
+    check(sameSource(got?.source, t.source) && got?.result === t.result, `trace ${t.output}: ${JSON.stringify(got && { source: got.source, result: got.result })}`);
   }
   const q = r.query;
   check(isDeepStrictEqual(r.previewQuery.stagesRun, (exp.outputs as Json)[q]?.stagesRun), `previewQuery.stagesRun ${JSON.stringify(r.previewQuery.stagesRun)}`, true);
@@ -182,7 +197,7 @@ function compareCompletePreview(exp: Json, pkg: CompiledProgram, i: Json, report
   }
   for (const t of exp.trace as Json[]) {
     const got = r.trace.find((x) => x.output === t.output);
-    check(got?.source === t.source && got?.result === t.result, `trace ${t.output}: ${JSON.stringify(got && { source: got.source, result: got.result })}`);
+    check(sameSource(got?.source, t.source) && got?.result === t.result, `trace ${t.output}: ${JSON.stringify(got && { source: got.source, result: got.result })}`);
   }
   check(isDeepStrictEqual(attribution(r.queryEvidence), (exp.causeAttribution as Json[]).map(attrKey).sort()), `causeAttribution ${JSON.stringify(attribution(r.queryEvidence))}`);
   // A hole elsewhere keeps the program incomplete whatever the patient evidence is.
@@ -217,7 +232,7 @@ function compareMultiPreview(exp: Json, pkg: CompiledProgram, i: Json, report: E
   }
   for (const t of exp.trace as Json[]) {
     const got = r.trace.find((x) => x.output === t.output);
-    check(got?.source === t.source && got?.result === t.result, `trace ${t.output}: ${JSON.stringify(got && { source: got.source, result: got.result })}`);
+    check(sameSource(got?.source, t.source) && got?.result === t.result, `trace ${t.output}: ${JSON.stringify(got && { source: got.source, result: got.result })}`);
   }
   const qp = exp.queryPreview as Json;
   check(isDeepStrictEqual([...r.queries], Object.keys(qp).sort()) && isDeepStrictEqual(r.queryPreviewResults.map((x) => x.query), [...r.queries]), `queries ${JSON.stringify(r.queries)}`);
@@ -271,7 +286,7 @@ function compareRaw(exp: Json, r: RawExecutionResult, report: ExampleReport): nu
   }
   for (const t of exp.trace as Json[]) {
     const got = r.trace.find((x) => x.output === t.output);
-    check(got?.source === t.source && got?.result === t.result, `trace ${t.output}: ${JSON.stringify(got && { source: got.source, result: got.result })}`);
+    check(sameSource(got?.source, t.source) && got?.result === t.result, `trace ${t.output}: ${JSON.stringify(got && { source: got.source, result: got.result })}`);
   }
   // One query: a list. Several: [{query, attribution}], one entry per query, compared per query.
   const results = r.scope === 'one-query-program-from-raw-records' ? [r.queryEvidence] : r.queryEvidenceResults;
@@ -289,13 +304,37 @@ function compareRaw(exp: Json, r: RawExecutionResult, report: ExampleReport): nu
   return n;
 }
 
-const diagKey = (d: Json | Diagnostic) => JSON.stringify([d.code, d.location, d.hole ?? null]);
 const sameSet = (a: string[], b: string[]) => isDeepStrictEqual([...a].sort(), [...b].sort());
 
-export function runProgramExamples(dir: string = PROGRAM_DIR): ExampleReport[] {
+/** The shape the checks below read, which both compilers can give. */
+type Compiled = { outcome: string; wellFormed: boolean; diagnostics: readonly Json[]; package?: any; dependencyEdges?: readonly { reader: string; read: string }[] };
+/**
+ * A text compilation in that shape (P3.7). An undecided item is reported under the JSON code with its name as the
+ * hole. A failure that is only undecided items is well formed, and its edges are the preview package's, because a
+ * text failure carries diagnostics only.
+ */
+function fromText(text: string, file: string, preview: boolean): Compiled {
+  const r = preview ? compileTextPreview(text, file) : compileText(text, file);
+  const diagnostics = r.diagnostics.map((d) => (d.code === 'UNDECIDED_ITEM' ? { code: 'UNRESOLVED_AUTHORING_HOLE', hole: d.rule } : { code: d.code }));
+  if (r.outcome !== 'CompileFailure') return { outcome: r.outcome, wellFormed: true, diagnostics, package: r.package };
+  const wellFormed = r.diagnostics.every((d) => d.code === 'UNDECIDED_ITEM');
+  const edges = wellFormed && !preview ? compileTextPreview(text, file) : null;
+  return { outcome: r.outcome, wellFormed, diagnostics, ...(edges && edges.outcome === 'PreviewPackage' ? { dependencyEdges: edges.package.dependencyEdges } : {}) };
+}
+
+/**
+ * Checks every example. With `text`, an example is compiled from the text program it returns (P3.7) and not from
+ * its JSON program; an example for which it returns null is left out. Places are then positions in the text, so
+ * diagnostics are compared by code and undecided item, and trace places by their form.
+ */
+export function runProgramExamples(dir: string = PROGRAM_DIR, text?: (id: string) => { text: string; file: string } | null): ExampleReport[] {
   const reports: ExampleReport[] = [];
+  textPositions = text !== undefined;
+  const diagKey = (d: Json | Diagnostic) => JSON.stringify(text ? [d.code, d.hole ?? null] : [d.code, d.location, d.hole ?? null]);
   for (const name of readdirSync(join(dir, 'examples')).sort()) {
     const ex = JSON.parse(readFileSync(join(dir, 'examples', name), 'utf8')) as Json;
+    const written = text?.(ex.id);
+    if (written === null) continue;
     const report: ExampleReport = { id: ex.id, checked: 0, executionChecked: 0, previewChecked: 0, rawChecked: 0, rawPreviewChecked: 0, partialStageChecked: 0, completePreviewChecked: 0, multiRawChecked: 0, multiPreviewChecked: 0, failures: [], outOfScope: [] };
     reports.push(report);
     const program = JSON.parse(readFileSync(join(dir, 'examples', ex.program.file), 'utf8')) as JsonValue;
@@ -306,21 +345,22 @@ export function runProgramExamples(dir: string = PROGRAM_DIR): ExampleReport[] {
       if (!ok) report.failures.push(what);
     };
 
-    const c = experimentalCompile(source);
+    const compile = (preview: boolean): Compiled => (written ? fromText(written.text, written.file, preview) : ((preview ? experimentalCompilePreview(source) : experimentalCompile(source)) as Compiled));
+    const c = compile(false);
     const ec = exp.compile as Json;
     check(c.outcome === ec.outcome, `compile.outcome ${c.outcome}, expected ${ec.outcome}`);
     check(c.wellFormed === ec.wellFormed, `compile.wellFormed ${c.wellFormed}, expected ${ec.wellFormed}`);
     check(sameSet(c.diagnostics.map(diagKey), (ec.diagnostics as Json[]).map(diagKey)), `compile.diagnostics ${JSON.stringify(c.diagnostics.map(diagKey))}`);
     if ('dependencyEdges' in ec) {
       const edges = c.outcome === 'Compiled' ? c.package.dependencyEdges : c.dependencyEdges;
-      const got = (edges ?? []).map((e) => JSON.stringify([e.reader, e.read]));
+      const got = (edges ?? []).map((e: { reader: string; read: string }) => JSON.stringify([e.reader, e.read]));
       check(sameSet(got, (ec.dependencyEdges as string[][]).map((e) => JSON.stringify(e))), `compile.dependencyEdges ${JSON.stringify(got)}`);
     }
 
     const ep = exp.preview as Json | null;
     if (ep === null) report.outOfScope.push('preview (not requested by this example)');
     else {
-      const p = experimentalCompilePreview(source);
+      const p = compile(true);
       if (ep.sameDiagnostics) {
         check(p.outcome === 'CompileFailure', `preview.outcome ${p.outcome}, expected CompileFailure`);
         check(sameSet(p.diagnostics.map(diagKey), c.diagnostics.map(diagKey)), 'preview diagnostics differ from compile diagnostics');
@@ -328,7 +368,7 @@ export function runProgramExamples(dir: string = PROGRAM_DIR): ExampleReport[] {
         check(p.outcome === ep.outcome, `preview.outcome ${p.outcome}, expected ${ep.outcome}`);
         if (p.outcome === 'PreviewPackage') {
           check(p.package.publication === ep.publication, `preview.publication ${p.package.publication}`);
-          const markers = p.package.markers.map((m) => JSON.stringify([m.output, [...m.holes].sort()]));
+          const markers = p.package.markers.map((m: { output: string; holes: readonly string[] }) => JSON.stringify([m.output, [...m.holes].sort()]));
           check(sameSet(markers, (ep.markers as Json[]).map((m) => JSON.stringify([m.output, [...m.holes].sort()]))), `preview.markers ${JSON.stringify(markers)}`);
           check(isDeepStrictEqual(p.package.inspectable, ep.inspectable), `preview.inspectable ${JSON.stringify(p.package.inspectable)}`);
         }
@@ -349,7 +389,7 @@ export function runProgramExamples(dir: string = PROGRAM_DIR): ExampleReport[] {
       report.outOfScope.push(`query evidence for ${[...supplied].join(', ')} (supplied, not computed)`);
     }
     if (entry.includes('evaluatePreview')) {
-      const p = experimentalCompilePreview(source);
+      const p = compile(true);
       if (p.outcome !== 'PreviewPackage') report.failures.push('preview execution: no PreviewPackage');
       else {
         const supplied = completeQueries(p.package);
@@ -359,7 +399,7 @@ export function runProgramExamples(dir: string = PROGRAM_DIR): ExampleReport[] {
         report.previewChecked += compareExecution(exp, experimentalExecutePreviewWithSuppliedQueryResults(p.package, map), new Set([...supplied, ...partial]), report, 'preview');
         if (supplied.size > 0) report.outOfScope.push(`query evidence for ${[...supplied].join(', ')} (supplied, not computed)`);
         // Raw-input preview: one query, holed or complete, run from the example's own raw inputs.
-        const queries = p.package.declarations.filter((d) => d.kind === 'EvidenceQuery');
+        const queries = p.package.declarations.filter((d: { kind: string }) => d.kind === 'EvidenceQuery');
         if (ex.input?.records && queries.length > 1) {
           report.multiPreviewChecked += compareMultiPreview(exp, p.package, ex.input, report);
           report.outOfScope.push('input.context.clock, input.context.mode and input.supersedesSnapshot (not inputs of query-bound selection)');
