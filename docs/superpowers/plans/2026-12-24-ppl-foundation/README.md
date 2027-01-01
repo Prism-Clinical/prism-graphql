@@ -192,7 +192,7 @@ Only the coordinator edits this table. States: `ready`, `locked`, `working`, `re
 | P5.10 | JSON files, dependency and CI steps removed | P5.9 | | locked |
 | P5.11 | Check that keeps JSON out; owner accepts | P5.10 | R | locked |
 | P6.1 | Every record accounted for | P5.11 | R | locked |
-| P6.2 | Set-aside records printed | P6.1 | | locked |
+| P6.2 | Set-aside records printed | P6.1 | | built 2027-01-01 on `feat/ppl-accounting-shown` (59a08e7c); rejected items printed too on `feat/ppl-text-only` |
 | P6.3 | Policy version 1: records that disagree | P6.1 | R | locked |
 | P6.4 | `settles` clause compiled | P6.3 | | locked |
 | P6.5 | Ask when an answer can settle it; always ask when records disagree | P6.4 | R | locked |

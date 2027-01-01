@@ -37,6 +37,10 @@ Findings
 
 Queries
   q.demo  Known(true)  supporting: s1/r1@1
+
+Records, for each evidence item (every record sent is listed once)
+  q.demo
+    used: s1/r1@1
 ```
 
 Swap the scenario to see the other outcomes. Each one exits 0, because an Unknown result is a valid evaluation, not an error.

@@ -121,6 +121,22 @@ describe('every record is used, contributed to unknown, or set aside with a reas
     expect(item.unrecognizedFields.map((u) => [show(u.record), u.fields])).toEqual([['s1/r2@1', [{ path: 'colour', value: 'blue' }]]]);
   });
 
+  it('a rejected item from a source the plan does not use changes nothing and is still shown in the result', () => {
+    // Nothing that arrived may go missing (card P5.8b): the item is listed with the gaps that do not matter to this evidence.
+    const s = snap() as unknown as { id: string };
+    const rejected = { id: 'rej-other', appliesTo: { snapshot: s.id }, reason: 'UnparseableItem', sources: ['s-elsewhere'] };
+    const input = (rejectedItems: J[]) => ({ ...CTX, revisions: [SUPPORTING] as JsonValue[], retractions: [], snapshot: { ...s, rejectedItems } as never });
+    const result = experimentalExecuteFromRawRecords(PKG, input([rejected])) as unknown as { outputs: unknown; recordAccounting: unknown; queryEvidence: { trace: { stepB: { stepA: { irrelevantGaps: { label: string; identity: unknown }[]; relevantGaps: unknown[] } } } } };
+    const without = experimentalExecuteFromRawRecords(PKG, input([])) as unknown as typeof result;
+    expect(result.outputs).toBeDefined();
+    expect(result.outputs).toEqual(without.outputs);
+    expect(result.recordAccounting).toEqual(without.recordAccounting);
+    const { irrelevantGaps, relevantGaps } = result.queryEvidence.trace.stepB.stepA;
+    expect(relevantGaps).toEqual([]);
+    expect(irrelevantGaps.map((g) => g.label)).toEqual(['rej-other']);
+    expect(irrelevantGaps[0]!.identity).toMatchObject({ kind: 'RejectedItem', origin: 'snapshot', statement: { kind: 'rejectedItem', id: 'rej-other' } });
+  });
+
   it('a record used by one item and outside another item’s value set is counted once in each', () => {
     const two = pkg(
       [
