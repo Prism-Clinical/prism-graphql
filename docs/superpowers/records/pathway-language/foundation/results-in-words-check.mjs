@@ -57,4 +57,20 @@ const seen = ['none', '1-2', '0', 'neg', 'neg', 'none', '0-1', 'none', '0-1', '0
 const count = (eq) => seen.filter((s) => ['none', 'neg'].some((w) => eq(s, w))).length;
 assert.equal(count((a, b) => a === b), 6);
 assert.equal(count((a, b) => plain(a) === plain(b)), 7);
+// One enum with three named results, and one 'ignoring' for all of them. Every way to give six words to its values is tried:
+// when no two values overlap, no text has two values, and every listed text has the value it is listed under.
+const valuesOf = (en, r) => en.values.filter((v) => on({ ...v, ignoring: en.ignoring }, r)).map((v) => v.name);
+let e = 0, refused = 0;
+for (const ignoring of choices) for (let m = 0; m < 4 ** words.length; m++) {
+  const side = words.map((_, k) => Math.floor(m / 4 ** k) % 4);
+  const en = { ignoring, values: ['Found', 'Not found', 'Could not be read'].map((name, i) => ({ name, codes: [], texts: words.filter((_, k) => side[k] === i + 1) })) };
+  const lists = en.values.map((v) => ({ ...v, ignoring }));
+  if (lists.some((a, i) => lists.some((b, j) => i < j && overlap(a, b)))) { refused++; continue; }
+  words.forEach((w, k) => { if (side[k]) assert.deepEqual(valuesOf(en, t(w)), [en.values[side[k] - 1].name]); });
+  for (const w of [...words, 'C', ' C ', ' B ']) { assert(valuesOf(en, t(w)).length <= 1); e++; }
+}
+assert(e > 0 && refused > 0);
+// A value without codes or texts ("Cannot tell") is never given by a record.
+for (const w of [...words, 'Cannot tell', '', null]) assert.equal(on({ ignoring: both, codes: [], texts: [] }, t(w)), false);
+console.log(`enum: ${e} results read, ${refused} overlapping enums refused`);
 console.log(`all checks pass; ${n} results read with lists that do not overlap`);
