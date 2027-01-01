@@ -19,7 +19,7 @@ import {
 } from '../index';
 import { gerd, uti } from './support/programs';
 import { oldForm } from '../s1/payload';
-import { withTypedContent, withTypedParent } from './support/typed-records';
+import { typedContent, typedStatements, withTypedContent, withTypedParent } from './support/typed-records';
 import { sha } from './support/digest';
 
 const TEXT = { G: gerd, H: uti };
@@ -360,6 +360,13 @@ describe('strict input, atomicity, immutability', () => {
   it('-0 is rejected before fingerprinting, in new statements and in parent content', () => {
     rejects(() => run(PKG.G, SG, [a], { ...statements('snap-2'), failures: [{ id: 'f', attempt: -0, appliesTo: { snapshot: 'snap-2' }, outcome: 'Failed' }] }), /-0/);
     rejects(() => run(PKG.G, SG, [a], statements('snap-2'), { parent: { ...json(N), revisions: [{ x: -0 }] } }), /-0/);
+  });
+  it('-0 in a typed statement is not refused: a value that cannot be read is kept as malformed, which is unknown', () => {
+    const failure = { id: 'f', attempt: -0, appliesTo: { snapshot: 'snap-2' }, outcome: 'Failed' };
+    const next = typedStatements({ ...statements('snap-2'), failures: [failure] });
+    expect((next.failures[0] as unknown as { attempt: unknown }).attempt).toEqual({ state: 'malformed', kind: 'number', text: '0' });
+    const out = nextInput({ package: PKG.G, parent: typedContent(json(N)), requests: json(SG.requests), registry: json(SG.registry), accepted: [a], next } as never);
+    expect(out.snapshot.id).toBe('snap-2');
   });
   it('a failing batch leaves caller data unchanged and unfrozen; a success is deep-frozen and detached', () => {
     const input = { package: PKG.G, parent: json(N), requests: json(SG.requests), registry: json(SG.registry), accepted: [a, { ...a }], next: statements('snap-2') };

@@ -26,7 +26,6 @@ import {
   experimentalConvertAcceptedAssessment,
   experimentalNeedIdentity,
   experimentalNextAssessmentInput,
-  experimentalQueryNeed,
   experimentalResolveRevisionHistory,
   experimentalSelectForQuery,
   experimentalValidateAssessmentResponse,
@@ -36,8 +35,11 @@ import {
   type JsonValue,
 } from '../index';
 import { oldForm } from '../s1/payload';
+import { needTyped, withTypedContent, withTypedParent } from './support/typed-records';
 
 type J = { [k: string]: any };
+/** P5.7b: the Need of one query through the typed entry point, on the test's JSON records. */
+const needOf = (i: J) => needTyped(i.package, i.query, i);
 const ROOT = join(__dirname, '..', '..');
 const DOCS = join(ROOT, '..', '..', 'docs', 'superpowers', 'records', 'pathway-language');
 const read = (p: string): J => JSON.parse(readFileSync(p, 'utf8'));
@@ -113,7 +115,7 @@ const rec = (over: J = {}): J => ({
   ...over,
 });
 const need = (pkg: CompiledPackage, revisions: J[], contextEncounter: J, contextEpisode: J = { known: 'E1' }) =>
-  experimentalQueryNeed({
+  needOf({
     package: pkg,
     query: 'q.demo',
     subject: 'P1',
@@ -302,16 +304,16 @@ describe('R8a case 159: gerd-eo digest and 159b as an ordinary evaluation', () =
     const registry = read(join(state, 'registry.json')) as unknown as J[];
     const base = scenarioInput(read(join(state, 'snapshots', 'snap-1.json'))).input as unknown as J;
     const submission = { envelope: 'ppl-assessment-response/1', requestId: 'req-1', responseId: 'resp-1', binding: { needKey: requests[0]!.needKey, descriptorDigest: requests[0]!.descriptorDigest, originSnapshot: 'snap-1' }, answer: 'affirmed' };
-    const accepted = experimentalValidateAssessmentResponse({ ...base, contextEncounter: { known: 'N1' }, package: companion, requests, registry, actor: read(join(ROOT, 'try', 'assess', 'actor.json')), submission } as never) as J;
+    const accepted = experimentalValidateAssessmentResponse(withTypedContent({ ...base, contextEncounter: { known: 'N1' }, package: companion, requests, registry, actor: read(join(ROOT, 'try', 'assess', 'actor.json')), submission }) as never) as J;
     if (accepted.outcome !== 'accepted') throw new Error(JSON.stringify(accepted));
     const record = oldForm(experimentalConvertAcceptedAssessment({ package: companion, query: Q, accepted } as never)) as J;
     const chart = read(join(ROOT, 'try', 'assess', 'chart-snap-2.json'));
     const harness = { id: 'cov-assess-snap-2', appliesTo: { snapshot: 'snap-2' }, recordType: record.recordType, subject: 'P1', sources: ['s-assess'], status: 'Complete', attestedBy: 'assessment-harness@1' };
-    const t = experimentalNextAssessmentInput({ package: companion, parent: { revisions: base.revisions, retractions: base.retractions, snapshot: base.snapshot }, requests, registry, accepted: [accepted], next: { id: 'snap-2', coverage: [...chart.coverage, harness], failures: [], rejectedItems: [] } } as never) as J;
+    const t = experimentalNextAssessmentInput(withTypedParent({ package: companion, parent: { revisions: base.revisions, retractions: base.retractions, snapshot: base.snapshot }, requests, registry, accepted: [accepted], next: { id: 'snap-2', coverage: [...chart.coverage, harness], failures: [], rejectedItems: [] } }) as never) as J;
     loop = { base, requests, registry, accepted, child: oldForm({ revisions: t.revisions, retractions: t.retractions, snapshot: t.snapshot }) as never };
   });
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
-  const evaluate = (pkg: CompiledPackage, enc: J) => experimentalQueryNeed({ package: pkg, query: Q, subject: 'P1', ...loop.child, contextEpisode: { known: 'E1' }, contextEncounter: enc } as never);
+  const evaluate = (pkg: CompiledPackage, enc: J) => needOf({ package: pkg, query: Q, subject: 'P1', ...loop.child, contextEpisode: { known: 'E1' }, contextEncounter: enc } as never);
 
   it('gerd-eo compiles with digest 8a9b…; the companion keeps b42f…', () => {
     const ids = [companion, gerdEo].map((p) => (experimentalNeedIdentity({ package: p, query: Q, subject: 'P1', contextEpisode: { known: 'E1' }, contextEncounter: { known: 'N1' } }) as J).key.contractDigest.sha256);
@@ -345,27 +347,27 @@ describe('R8a case 159: gerd-eo digest and 159b as an ordinary evaluation', () =
   it('B4: a trusted request record with a four-member key and no originEncounter is a configuration error', () => {
     const requests = loop.requests.map((r): J => ({ ...r, needKey: fourMember(r.needKey) }));
     const submission = { envelope: 'ppl-assessment-response/1', requestId: 'req-1', responseId: 'resp-2', binding: { needKey: requests[0]!.needKey, descriptorDigest: requests[0]!.descriptorDigest, originSnapshot: 'snap-1' }, answer: 'affirmed' };
-    const e = errorOf(() => experimentalValidateAssessmentResponse({ ...loop.base, contextEncounter: { known: 'N1' }, package: gerdEo, requests, registry: loop.registry, actor: actor(), submission } as never));
+    const e = errorOf(() => experimentalValidateAssessmentResponse(withTypedContent({ ...loop.base, contextEncounter: { known: 'N1' }, package: gerdEo, requests, registry: loop.registry, actor: actor(), submission }) as never));
     expect(e).toBeInstanceOf(AssessmentValidationConfigurationError);
     expect(e!.message).toMatch(/requests\/0\/originEncounter: MissingMember/);
   });
   // R8b (artifacts/R8b.md §3.8 A2, K2): either key shape may be echoed; a dropped encounter is a step-6 mismatch.
   it('B4: a submission binding without encounter, against a five-member request, is BindingMismatch [encounter]', () => {
     const submission = { envelope: 'ppl-assessment-response/1', requestId: 'req-1', responseId: 'resp-2', binding: { needKey: fourMember(loop.requests[0]!.needKey), descriptorDigest: loop.requests[0]!.descriptorDigest, originSnapshot: 'snap-1' }, answer: 'affirmed' };
-    const r = experimentalValidateAssessmentResponse({ ...loop.base, contextEncounter: { known: 'N1' }, package: companion, requests: loop.requests, registry: loop.registry, actor: actor(), submission } as never) as J;
+    const r = experimentalValidateAssessmentResponse(withTypedContent({ ...loop.base, contextEncounter: { known: 'N1' }, package: companion, requests: loop.requests, registry: loop.registry, actor: actor(), submission }) as never) as J;
     expect(r).toMatchObject({ outcome: 'rejected', reason: 'BindingMismatch', components: ['encounter'] });
   });
   it('B4: a five-member request claiming the episode-only digest is refused at step 12 with a configuration error, never accepted', () => {
     const digest = { scheme: 'ppl-query-contract-digest/1', sha256: GERD_EO_SHA };
     const requests = loop.requests.map((r): J => ({ ...r, needKey: { ...r.needKey, contractDigest: digest } }));
     const submission = { envelope: 'ppl-assessment-response/1', requestId: 'req-1', responseId: 'resp-2', binding: { needKey: requests[0]!.needKey, descriptorDigest: requests[0]!.descriptorDigest, originSnapshot: 'snap-1' }, answer: 'affirmed' };
-    const e = errorOf(() => experimentalValidateAssessmentResponse({ ...loop.base, contextEncounter: { known: 'N1' }, package: gerdEo, requests, registry: loop.registry, actor: actor(), submission } as never));
+    const e = errorOf(() => experimentalValidateAssessmentResponse(withTypedContent({ ...loop.base, contextEncounter: { known: 'N1' }, package: gerdEo, requests, registry: loop.registry, actor: actor(), submission }) as never));
     expect(e).toBeInstanceOf(AssessmentValidationConfigurationError);
     expect(e!.message).toMatch(/current Need key is episode-only/);
   });
   it('B4: a same-encounter request against the episode-only query is StaleContract (L10 shape; existing step 9)', () => {
     const submission = { envelope: 'ppl-assessment-response/1', requestId: 'req-1', responseId: 'resp-2', binding: { needKey: loop.requests[0]!.needKey, descriptorDigest: loop.requests[0]!.descriptorDigest, originSnapshot: 'snap-1' }, answer: 'affirmed' };
-    const r = experimentalValidateAssessmentResponse({ ...loop.base, contextEncounter: { known: 'N1' }, package: gerdEo, requests: loop.requests, registry: loop.registry, actor: actor(), submission } as never) as J;
+    const r = experimentalValidateAssessmentResponse(withTypedContent({ ...loop.base, contextEncounter: { known: 'N1' }, package: gerdEo, requests: loop.requests, registry: loop.registry, actor: actor(), submission }) as never) as J;
     expect(r).toMatchObject({ outcome: 'rejected', reason: 'StaleContract' });
   });
   it('B5 and B6: an acceptance edited to a four-member key is refused (ownership; no test-only factory)', () => {
@@ -373,7 +375,7 @@ describe('R8a case 159: gerd-eo digest and 159b as an ordinary evaluation', () =
     expect(errorOf(() => experimentalConvertAcceptedAssessment({ package: gerdEo, query: Q, accepted: forged } as never))).not.toBeNull();
     expect(errorOf(() => experimentalConvertAcceptedAssessment({ package: companion, query: Q, accepted: forged } as never))).not.toBeNull();
     const next = { id: 'snap-3', coverage: [], failures: [], rejectedItems: [] };
-    expect(errorOf(() => experimentalNextAssessmentInput({ package: companion, parent: { revisions: loop.base.revisions, retractions: loop.base.retractions, snapshot: loop.base.snapshot }, requests: loop.requests, registry: loop.registry, accepted: [forged], next } as never))).not.toBeNull();
+    expect(errorOf(() => experimentalNextAssessmentInput(withTypedParent({ package: companion, parent: { revisions: loop.base.revisions, retractions: loop.base.retractions, snapshot: loop.base.snapshot }, requests: loop.requests, registry: loop.registry, accepted: [forged], next }) as never))).not.toBeNull();
   });
 
   // ---------- R8a repair F1 (reviews/R8a.md): changing the exported rule cannot change any interpretation.
@@ -400,7 +402,7 @@ describe('R8a case 159: gerd-eo digest and 159b as an ordinary evaluation', () =
     const validate = (pkg: CompiledPackage, requests: J[]) => {
       const submission = { envelope: 'ppl-assessment-response/1', requestId: 'req-1', responseId: 'resp-2', binding: { needKey: requests[0]!.needKey, descriptorDigest: requests[0]!.descriptorDigest, originSnapshot: 'snap-1' }, answer: 'affirmed' };
       try {
-        return experimentalValidateAssessmentResponse({ ...loop.base, contextEncounter: { known: 'N1' }, package: pkg, requests, registry: loop.registry, actor: actor(), submission } as never) as J;
+        return experimentalValidateAssessmentResponse(withTypedContent({ ...loop.base, contextEncounter: { known: 'N1' }, package: pkg, requests, registry: loop.registry, actor: actor(), submission }) as never) as J;
       } catch (e) {
         return e as Error;
       }
@@ -446,7 +448,7 @@ describe('R8a case 159: gerd-eo digest and 159b as an ordinary evaluation', () =
       // nothing downstream can be produced from it: no record, no snapshot, no transition
       expect(errorOf(() => experimentalConvertAcceptedAssessment({ package: gerdEo, query: Q, accepted: got } as never))).not.toBeNull();
       const next = { id: 'snap-3', coverage: [], failures: [], rejectedItems: [] };
-      expect(errorOf(() => experimentalNextAssessmentInput({ package: gerdEo, parent: { revisions: loop.base.revisions, retractions: loop.base.retractions, snapshot: loop.base.snapshot }, requests, registry: loop.registry, accepted: [got], next } as never))).not.toBeNull();
+      expect(errorOf(() => experimentalNextAssessmentInput(withTypedParent({ package: gerdEo, parent: { revisions: loop.base.revisions, retractions: loop.base.retractions, snapshot: loop.base.snapshot }, requests, registry: loop.registry, accepted: [got], next }) as never))).not.toBeNull();
     });
     it.each(ATTEMPTS)('after attempting %s: a legitimate same-encounter response is still accepted and converts at N1', (_n, step) => {
       attempt(step);
