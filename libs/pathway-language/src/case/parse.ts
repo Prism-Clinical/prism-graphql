@@ -28,7 +28,9 @@ import {
 } from '../record/build';
 import type { AcquisitionFailure, CoverageStatement, EvaluationContext, EvidenceRecord, Field, RejectedItem, Retraction, Unrecognized } from '../record/types';
 import { readNumber } from '../number';
-import { isRefused, readDate, readMoment, readPartialDate, recordDate } from '../time';
+// A case file is a source of records, so its reader is the one place outside the time module that asks the clinic's clock (owner, 2027-01-01).
+import { checkZone, clinicClock, toRecordDate } from '../clinic-time';
+import { isRefused, readDate, readMoment, readPartialDate, recordDate, type RecordDate } from '../time';
 import type { PplCode, PplDiagnostic } from '../text/diagnostic';
 import {
   CaseBareValueContext,
@@ -62,10 +64,10 @@ const OPEN = literal('{');
 const CLOSE = literal('}');
 const CONTEXT_WORDS = [literal('episode'), literal('encounter')];
 /** The words that begin a statement of a case. */
-const STATEMENT_WORDS = ['program', 'subject', 'snapshot', 'today', 'now', 'started', 'record', 'retraction', 'retractions', 'coverage', 'failure', 'failures', 'rejected', 'expect'];
-const STATEMENTS = "The statements of a case are 'program', 'subject', 'episode', 'encounter', 'snapshot', 'today', 'record', 'retraction', 'coverage', 'failure', 'rejected' and 'expect'.";
+const STATEMENT_WORDS = ['program', 'subject', 'snapshot', 'zone', 'today', 'now', 'started', 'record', 'retraction', 'retractions', 'coverage', 'failure', 'failures', 'rejected', 'expect'];
+const STATEMENTS = "The statements of a case are 'program', 'subject', 'episode', 'encounter', 'snapshot', 'zone', 'today', 'now', 'record', 'retraction', 'coverage', 'failure', 'rejected' and 'expect'.";
 const KINDS = ['null', 'number', 'boolean', 'text', 'structure'];
-const OPEN_POINT_4 = 'How a case writes a time of day is not decided yet (open point 4 on clinic dates), so a case can only write a date.';
+const TIME_FORM = "A case writes a time as the clinic's local time with its offset, such as @2026-12-27T20:00:00.000-05:00, and states the clinic's time zone once: zone 'America/New_York'.";
 const before = (a: Position, b: Position): boolean => a.line < b.line || (a.line === b.line && a.column < b.column);
 const quote = (text: string): string => `'${text.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
 
@@ -129,6 +131,29 @@ class Reader {
     readonly file: string,
     readonly report: Report,
   ) {}
+
+  /** The clinic's time zone of the case being read, from its `zone` line. Null when the case states none. */
+  zone: string | null = null;
+
+  /**
+   * A time of day as the case wrote it: the clinic's local time with its offset (owner, 2027-01-01). The zone
+   * rules must give that same local time at that moment, so a wrong offset is an error. Null when refused (reported).
+   */
+  localTime(text: string, span: Span): (RecordDate & { time: object }) | null {
+    const refuse = (message: string): null => {
+      this.report('SYNTAX_ERROR', span, message);
+      return null;
+    };
+    if (text.endsWith('Z')) return refuse(`@${text} is written in UTC, which can show a different day from the clinic's. ${TIME_FORM}`);
+    if (this.zone === null) return refuse(`This case writes a time and states no time zone. ${TIME_FORM}`);
+    const read = toRecordDate(text, this.zone);
+    if (read === 'absent' || typeof read === 'string' || isRefused(read) || read.time === null) return refuse(`@${text} is not a time a case can write${typeof read === 'object' && isRefused(read) ? ` (${read.refused})` : ''}. ${TIME_FORM}`);
+    const clock = clinicClock(read) as { date: string; hour: number; minute: number; second: number };
+    const two = (n: number) => String(n).padStart(2, '0');
+    const shown = `${clock.date}T${two(clock.hour)}:${two(clock.minute)}:${two(clock.second)}`;
+    if (shown !== text.slice(0, 19)) return refuse(`@${text} does not match the time zone ${this.zone}: at that moment the clinic's clock shows ${shown}. Check the offset.`);
+    return read as RecordDate & { time: object };
+  }
 
   span(ctx: { start: Token | null; stop: Token | null }): Span {
     return spanBetween(this.file, ctx.start!, ctx.stop ?? ctx.start!);
@@ -292,14 +317,20 @@ class Reader {
       }
       case 'date': {
         if (value.kind !== 'date') return refuse(`'${name.value}' holds a date, such as @2026-12-27, @2026-12 or @2019. ${otherwise}`);
-        if (value.time) return refuse(OPEN_POINT_4, 'NOT_AVAILABLE_YET');
+        if (value.time) {
+          const timed = this.localTime(value.text, value.span);
+          return timed === null ? null : present(timed);
+        }
         const full = readDate(value.text);
         if (!isRefused(full)) return present(recordDate(full, null));
         const partial = readPartialDate(value.text);
         return isRefused(partial) ? refuse(`@${value.text} is not a date (${full.refused}). If the chart really holds it, write malformed text ${quote(value.text)}.`, 'SYNTAX_ERROR') : present(partial);
       }
-      case 'moment':
-        return value.kind === 'date' ? refuse(OPEN_POINT_4, 'NOT_AVAILABLE_YET') : refuse(`'${name.value}' holds a time. ${OPEN_POINT_4} ${otherwise}`);
+      case 'moment': {
+        if (value.kind !== 'date' || !value.time) return refuse(`'${name.value}' holds a time. ${TIME_FORM} ${otherwise}`);
+        const timed = this.localTime(value.text, value.span);
+        return timed === null ? null : present((timed.time as { utc: string }).utc);
+      }
     }
   }
 
@@ -524,10 +555,10 @@ export function parseCases(sourceText: string, fileName: string): { readonly tre
 
     // What the case states, each at most once (R-CASE-2).
     const seen = new Map<string, Span>();
-    const once = (what: string, span: Span): boolean => {
-      const earlier = seen.get(what);
+    const once = (what: string, span: Span, key = what): boolean => {
+      const earlier = seen.get(key);
       if (earlier !== undefined) report('REPEATED_CLAUSE', span, `'${what}' is written twice in this case. The first is on line ${earlier.start.line}.`, earlier);
-      else seen.set(what, span);
+      else seen.set(key, span);
       return earlier === undefined;
     };
     let program: CaseNode['program'] = null;
@@ -539,6 +570,18 @@ export function parseCases(sourceText: string, fileName: string): { readonly tre
     let previous = '';
     let caseBroken = false;
     const expects: CaseExpectNode[] = [];
+    // The zone is read first, so that a time may be written before the `zone` line. Its mistakes are reported in the loop.
+    reader.zone = null;
+    const zoneToken = statements.find((statement) => statement[0]!.text === 'zone')?.[1];
+    if (zoneToken?.type === PplParser.STRING) {
+      try {
+        const name = zoneToken.text!.slice(1, -1);
+        checkZone(name);
+        reader.zone = name;
+      } catch {
+        // Not a zone: reported where the statement is read.
+      }
+    }
 
     for (const statement of statements) {
       const first = statement[0]!;
@@ -574,7 +617,11 @@ export function parseCases(sourceText: string, fileName: string): { readonly tre
           program = { span, library: parts.join('.'), version: reader.text(parsed.versionSpecifier().STRING().symbol)?.value ?? '' };
         }
       } else if (parsed instanceof CaseTextContext) {
-        if (word !== 'subject' && word !== 'snapshot') {
+        if (word === 'zone') {
+          if (!once('zone', span)) continue;
+          const text = reader.text(parsed.STRING().symbol);
+          if (text !== null && reader.zone !== text.value) report('SYNTAX_ERROR', reader.tokenSpan(parsed.STRING().symbol), `${quote(text.value)} is not a time zone. A clinic's time zone is a region name, such as 'America/New_York'.`);
+        } else if (word !== 'subject' && word !== 'snapshot') {
           misplaced(Object.hasOwn(TUPLE_STATEMENTS, word) ? `a Tuple: ${word} Tuple { … }` : word === 'program' ? "the library and its version: program Name version '1.0.0'" : 'a date, such as @2026-12-27');
         } else if (once(word, span)) {
           const text = reader.text(parsed.STRING().symbol);
@@ -587,7 +634,16 @@ export function parseCases(sourceText: string, fileName: string): { readonly tre
         const text = token.text!.slice(1);
         const at = reader.tokenSpan(token);
         if (word === 'now') {
-          report('NOT_AVAILABLE_YET', span, `'now' is not available yet. ${OPEN_POINT_4}`);
+          // `now` is the run date with its time, for a program that counts hours (R-CASE-V1). A case states `today` or `now`, not both.
+          if (seen.has('today')) {
+            report('REPEATED_CLAUSE', span, `This case writes both 'today' and 'now'. Write one: 'now' is the run date with its time.`, seen.get('today')!);
+            continue;
+          }
+          once('now', span, 'today');
+          const timed = parsed.DATETIME() === null ? null : reader.localTime(text, at);
+          if (parsed.DATETIME() === null) report('SYNTAX_ERROR', at, `'now' takes a time. ${TIME_FORM} For a date alone, write 'today'.`);
+          if (timed === null) contextSound = false;
+          else context.runDate = timed;
         } else if (word !== 'today' && word !== 'started') {
           misplaced(Object.hasOwn(TUPLE_STATEMENTS, word) ? `a Tuple: ${word} Tuple { … }` : 'text in single quotes');
         } else if (word === 'started' && !(after === 'episode' && 'known' in (context.episode ?? {}))) {
@@ -647,7 +703,7 @@ export function parseCases(sourceText: string, fileName: string): { readonly tre
     }
 
     const missing = ['program', 'subject', 'episode', 'encounter', 'snapshot'].filter((what) => !seen.has(what));
-    if (missing.length > 0 && !caseBroken) {
+    if (missing.length > 0 && !caseBroken) { // `zone` is needed only by a case that writes a time, and `localTime` asks for it there.
       report('MISSING_CLAUSE', name.span, `This case does not state ${missing.map((what) => `'${what}'`).join(', ')}. Nothing is filled in for a case: ${STATEMENTS.replace('The statements', 'the statements')}`);
     }
     let built: EvaluationContext | null = null;
