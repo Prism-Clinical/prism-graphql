@@ -1,5 +1,7 @@
 ## S2: candidate identification
 
+> **Changed by card P3.11a.** A record may carry several codes. One code is judged as described below. For several, the first line that applies: a readable code in the expansion puts the record in the domain; otherwise a readable code in a covered system puts it out of the domain; otherwise it is unresolved, with every cause found. The result names the first such code in the order sent. What the other codes could not say (a system that is not covered, a code that cannot be read) is reported in `otherCodes`, and never changes the first two lines. Comparison stays exact, and there is no mapping between systems.
+
 S2 takes S1’s result and a pinned value-set expansion. For each possible current revision it decides whether the evidence *could concern* the queried concept (contract §2, row S2). It does not decide what the evidence establishes.
 
 ```ts

@@ -55,7 +55,7 @@ export interface S2Finding {
 
 /** S2 classification of one possible current node (a revision, or one variant of a conflicted revision). */
 export type NodeCandidacy =
-  | { readonly kind: 'node'; readonly node: NodeRef; readonly candidacy: 'InDomain'; readonly reason: 'CodeInExpansion'; readonly code: Code }
+  | { readonly kind: 'node'; readonly node: NodeRef; readonly candidacy: 'InDomain'; readonly reason: 'CodeInExpansion'; readonly code: Code; readonly otherCodes?: readonly S2Finding[] }
   | {
       readonly kind: 'node';
       readonly node: NodeRef;
@@ -63,6 +63,8 @@ export type NodeCandidacy =
       /** Nonmembership is established only inside a covered system. */
       readonly reason: 'CodeNotInExpansion';
       readonly code: Code;
+      /** As for `InDomain`. */
+      readonly otherCodes?: readonly S2Finding[];
     }
   | { readonly kind: 'node'; readonly node: NodeRef; readonly candidacy: 'Unresolved'; readonly findings: readonly S2Finding[] };
 

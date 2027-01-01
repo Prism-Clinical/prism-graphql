@@ -214,9 +214,21 @@ describe('codes', () => {
     { system: present('demo-cs'), code: present('item-x') },
     { system: present('demo-cs'), code: present('item-y') },
   ]);
-  it('a record with two codes is refused, and P3.11a is named', () => {
-    expect(() => runTyped([{ ...typedRecord(BASE), concept: two }])).toThrow(RecordBridgeError);
-    expect(() => runTyped([{ ...typedRecord(BASE), concept: two }])).toThrow("The record s1:r1:1 has 2 codes, and today's engine holds one. None is chosen. Card P3.11a");
+  it('a record with two codes is carried whole: any one code in the value set is enough, in either order (card P3.11a)', () => {
+    const listed = { system: present('demo-cs'), code: present('item-x') };
+    const local = { system: present('urn:local:epic'), code: present('X-17') };
+    const unlisted = { system: present('demo-cs'), code: present('item-y') };
+    const withCodes = (...codes: object[]) => ({ ...typedRecord(BASE), concept: present(codes) }) as EvidenceRecord;
+    const one = runTyped([typedRecord(BASE)]);
+    for (const codes of [[listed, local], [local, listed]]) expect(runTyped([withCodes(...codes)]).outputs).toEqual(one.outputs);
+    // The digest input of two codes is the list, in the order sent. Of one, it is today's object.
+    const old = (record: EvidenceRecord) => oldRecord(buildRecord(record)).old as Json;
+    expect(old(withCodes(listed, local)).concept).toEqual([{ system: 'demo-cs', code: 'item-x' }, { system: 'urn:local:epic', code: 'X-17' }]);
+    expect(old(withCodes(listed)).concept).toEqual({ system: 'demo-cs', code: 'item-x' });
+    expect(payloadIdentity(old(withCodes(listed)), 'revision').digest).toBe(payloadIdentity(BASE, 'revision').digest);
+    expect(payloadIdentity(old(withCodes(listed, local)), 'revision').digest).not.toBe(payloadIdentity(old(withCodes(local, listed)), 'revision').digest);
+    // The check can fail: without a listed code the answer is not the same.
+    expect(status(runTyped([withCodes(unlisted, local)]))).not.toEqual(status(one));
   });
 });
 

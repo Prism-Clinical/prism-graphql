@@ -7,7 +7,7 @@
  */
 import type { KeyResolution, NodeRef, PossibleCurrent } from '../s1/types';
 import { compareCodePoints, type JsonObject } from '../s1/resolve';
-import { isObject, readCode, retainedPayload, type Read } from '../s1/payload';
+import { isObject, readCodes, retainedPayload, type Read, type ReadCode } from '../s1/payload';
 import type { AnyCause, Code, KeyCandidacy, NodeCandidacy, PossibleCandidacy, S2Finding, S2Input, S2Result, ValueSetExpansion } from './types';
 
 /** Invalid program or configuration input. Never used for patient-evidence problems. */
@@ -49,31 +49,50 @@ function payloadOf(k: KeyResolution, node: NodeRef): JsonObject {
   return payload;
 }
 
-function classify(node: NodeRef, payload: JsonObject, e: ValueSetExpansion): NodeCandidacy {
+/** One code: the code when both parts are well-formed identifiers, and otherwise why it cannot be read. */
+function readable(given: ReadCode): { readonly code: Code | null; readonly findings: S2Finding[] } {
   const findings: S2Finding[] = [];
-  const concept = readCode(payload);
-  let code: Code | null = null;
-  if (concept.state === 'absent') findings.push({ cause: 'Missing', reason: 'FieldAbsent:concept' });
-  else if (concept.state === 'malformed') findings.push({ cause: 'Invalid', reason: 'CodeMalformed' });
-  else {
-    const { system, code: value } = concept.value;
-    if (system.state === 'absent') findings.push({ cause: 'Missing', reason: 'FieldAbsent:concept.system' });
-    if (value.state === 'absent') findings.push({ cause: 'Missing', reason: 'FieldAbsent:concept.code' });
-    // Text that is not a well-formed identifier is malformed here, like a value that is not text.
-    const bad = (part: Read<string>) => part.state === 'malformed' || (part.state === 'present' && !identifier(part.value));
-    if (bad(system) || bad(value)) findings.push({ cause: 'Invalid', reason: 'CodeMalformed' });
-    if (system.state === 'present' && value.state === 'present' && identifier(system.value) && identifier(value.value)) code = { system: system.value, code: value.value };
+  const { system, code: value } = given;
+  if (system.state === 'absent') findings.push({ cause: 'Missing', reason: 'FieldAbsent:concept.system' });
+  if (value.state === 'absent') findings.push({ cause: 'Missing', reason: 'FieldAbsent:concept.code' });
+  // Text that is not a well-formed identifier is malformed here, like a value that is not text.
+  const bad = (part: Read<string>) => part.state === 'malformed' || (part.state === 'present' && !identifier(part.value));
+  if (bad(system) || bad(value)) findings.push({ cause: 'Invalid', reason: 'CodeMalformed' });
+  const ok = system.state === 'present' && value.state === 'present' && identifier(system.value) && identifier(value.value);
+  return { code: ok ? { system: system.value, code: value.value } : null, findings };
+}
+
+/**
+ * Contract §2.3 for one record. One code is judged as it always was. For several (card P3.11a) the first line
+ * that applies: a readable code in the expansion puts the record in the domain; else a readable code in a
+ * covered system puts it out; else it is unresolved, with every cause found. The codes of one record describe
+ * one fact, so an answer from a covered system is an answer about it. Comparison is exact, on system and code,
+ * and the result names the first such code in the order sent. A code that cannot be read, or whose system is
+ * not covered, never changes the first two lines: it is reported in `otherCodes`.
+ */
+function classify(node: NodeRef, payload: JsonObject, e: ValueSetExpansion): NodeCandidacy {
+  const concept = readCodes(payload);
+  if (concept.state === 'absent') return { kind: 'node', node, candidacy: 'Unresolved', findings: [{ cause: 'Missing', reason: 'FieldAbsent:concept' }] };
+  if (concept.state === 'malformed') return { kind: 'node', node, candidacy: 'Unresolved', findings: [{ cause: 'Invalid', reason: 'CodeMalformed' }] };
+  const findings: S2Finding[] = [];
+  const add = (found: readonly S2Finding[]) => found.forEach((f) => findings.some((x) => x.cause === f.cause && x.reason === f.reason) || findings.push(f));
+  let listed: Code | null = null;
+  let unlisted: Code | null = null;
+  for (const given of concept.value) {
+    const { code, findings: unreadable } = readable(given);
+    add(unreadable);
+    if (!code) continue;
+    // Membership is decidable only inside a covered system; an uncovered system is not nonmembership.
+    if (!e.coveredSystems.includes(code.system)) add([{ cause: 'Unavailable', reason: 'TerminologyUnavailable' }]);
+    // Exact comparison of system and code: no normalization, synonyms or cross-system matching.
+    else if (e.expansion.some((x) => x.system === code.system && x.code === code.code)) listed ??= code;
+    else unlisted ??= code;
   }
-  if (!code) return { kind: 'node', node, candidacy: 'Unresolved', findings };
-  // Membership is decidable only inside a covered system; an uncovered system is not nonmembership.
-  if (!e.coveredSystems.includes(code.system)) {
-    return { kind: 'node', node, candidacy: 'Unresolved', findings: [{ cause: 'Unavailable', reason: 'TerminologyUnavailable' }] };
-  }
-  const c = code;
-  // Exact comparison of system and code: no normalization, synonyms or cross-system matching.
-  return e.expansion.some((x) => x.system === c.system && x.code === c.code)
-    ? { kind: 'node', node, candidacy: 'InDomain', reason: 'CodeInExpansion', code: c }
-    : { kind: 'node', node, candidacy: 'OutOfDomain', reason: 'CodeNotInExpansion', code: c };
+  // One code: today's result, with no member added. Several: what the other codes could not say goes with it.
+  const other = findings.length > 0 ? { otherCodes: findings } : {};
+  if (listed) return { kind: 'node', node, candidacy: 'InDomain', reason: 'CodeInExpansion', code: listed, ...other };
+  if (unlisted) return { kind: 'node', node, candidacy: 'OutOfDomain', reason: 'CodeNotInExpansion', code: unlisted, ...other };
+  return { kind: 'node', node, candidacy: 'Unresolved', findings };
 }
 
 export function identifyCandidates(input: S2Input): S2Result {

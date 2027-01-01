@@ -177,6 +177,54 @@ describe('S2: single current revision', () => {
   });
 });
 
+describe('S2: a record with several codes (card P3.11a)', () => {
+  // A value set that covers SNOMED, and a second covered system for the last case.
+  const SCT = 'http://snomed.info/sct';
+  const LISTED = { system: SCT, code: '235595009' };
+  const UNLISTED = { system: SCT, code: '40739000' };
+  const LOCAL = { system: 'urn:local:epic', code: 'X-17' }; // a system the value set does not cover
+  const NO_SYSTEM = { code: '235595009' };
+  const NO_CODE = { system: SCT };
+  const SNOMED: ValueSetExpansion = { id: PIN, expansion: [LISTED], coveredSystems: [SCT] };
+  const TWO_SYSTEMS: ValueSetExpansion = { id: PIN, expansion: [LISTED], coveredSystems: [SCT, 'demo-cs'] };
+  const one = (concept: JsonValue, expansion = SNOMED) => key(s2Of([rev('s1', 'r1', '1', { concept })], [], expansion), 's1/r1').possibilities[0] as Extract<PossibleCandidacy, { kind: 'node' }>;
+  const UNAVAILABLE = { cause: 'Unavailable', reason: 'TerminologyUnavailable' };
+  const MISSING_SYSTEM = { cause: 'Missing', reason: 'FieldAbsent:concept.system' };
+  const MISSING_CODE = { cause: 'Missing', reason: 'FieldAbsent:concept.code' };
+
+  it.each([
+    ['a listed code beside a local code is in the domain', [LISTED, LOCAL], { candidacy: 'InDomain', code: LISTED, otherCodes: [UNAVAILABLE] }],
+    ['an unlisted covered code beside a local code is out', [UNLISTED, LOCAL], { candidacy: 'OutOfDomain', code: UNLISTED, otherCodes: [UNAVAILABLE] }],
+    ['a listed code beside one with no system is in the domain, and the other is reported', [LISTED, NO_SYSTEM], { candidacy: 'InDomain', code: LISTED, otherCodes: [MISSING_SYSTEM] }],
+    ['an unlisted covered code beside one with no system is out, and the other is reported', [UNLISTED, NO_SYSTEM], { candidacy: 'OutOfDomain', code: UNLISTED, otherCodes: [MISSING_SYSTEM] }],
+    ['two codes that cannot be read give both findings', [NO_SYSTEM, NO_CODE], { candidacy: 'Unresolved', findings: [MISSING_SYSTEM, MISSING_CODE] }],
+    ['a local code beside one that cannot be read is unresolved, with every cause', [LOCAL, NO_CODE], { candidacy: 'Unresolved', findings: [UNAVAILABLE, MISSING_CODE] }],
+    ['the result names the first listed code in the order sent', [UNLISTED, LISTED, { system: SCT, code: '235595009' }], { candidacy: 'InDomain', code: LISTED }],
+  ] as [string, JsonValue[], object][])('%s, in either order', (_name, codes, expected) => {
+    const forward = one(codes);
+    const backward = one([...codes].reverse());
+    expect(forward).toMatchObject(expected);
+    // The order of the codes never changes the domain.
+    expect(backward.candidacy).toBe(forward.candidacy);
+    if ('otherCodes' in expected === false && forward.candidacy !== 'Unresolved') expect('otherCodes' in forward).toBe(false);
+  });
+  it('a local code alone is unresolved, as it always was, and one code gains no member', () => {
+    expect(one(LOCAL)).toEqual({ kind: 'node', node: expect.anything(), candidacy: 'Unresolved', findings: [UNAVAILABLE] });
+    expect(Object.keys(one(LISTED)).sort()).toEqual(['candidacy', 'code', 'kind', 'node', 'reason']);
+  });
+  it('with two covered systems, one code listed and one not is in the domain', () => {
+    expect(one([Y, LISTED], TWO_SYSTEMS)).toMatchObject({ candidacy: 'InDomain', code: LISTED });
+    expect(one([LISTED, Y], TWO_SYSTEMS)).toMatchObject({ candidacy: 'InDomain', code: LISTED });
+    expect('otherCodes' in one([LISTED, Y], TWO_SYSTEMS)).toBe(false);
+  });
+  it('comparison stays exact: there is no mapping between systems', () => {
+    expect(one([{ system: 'urn:local:epic', code: '235595009' }, { system: SCT, code: '235595009 ' }])).toMatchObject({ candidacy: 'OutOfDomain' });
+  });
+  it('a list that is not two or more code objects is malformed, as any other value is', () => {
+    for (const bad of [[], [LISTED], [LISTED, 'x'], [LISTED, null]] as JsonValue[]) expect(one(bad)).toMatchObject({ candidacy: 'Unresolved', findings: [{ cause: 'Invalid', reason: 'CodeMalformed' }] });
+  });
+});
+
 describe('S2: revision history from S1', () => {
   it('authorized correction from an included to an excluded concept: only the current revision is classified (case 24)', () => {
     const k = key(s2Of([rev('s1', 'r8', '1'), rev('s1', 'r8', '2', { concept: Y, supersedes: sup('s1', 'r8', '1'), author: AMEND })]), 's1/r8');

@@ -323,15 +323,14 @@ function observedInput(observed: EvidenceRecord['observed'], where: string): Jso
 /**
  * What S1 reads of a typed record: the old digest input (exactly the JSON record that arrived before records
  * were typed), and `observed` for the digest when it is not absent. Refused, never changed: a number that 64
- * bits do not hold exactly (card P4.4) and a record with two or more codes (card P3.11a).
+ * bits do not hold exactly (card P4.4).
  */
 export function oldRecord(given: EvidenceRecord): { readonly old: JsonObject; readonly observed: JsonValue | undefined } {
   const { key, revision, concept, observed, recorded: _recorded, storedAt: _storedAt, unrecognized, ...fields } = given;
   const where = `The record ${key.source}:${key.localId}:${revision}`;
-  if (concept.state === 'present' && concept.value.length > 1) {
-    fail(`${where} has ${concept.value.length} codes, and today's engine holds one. None is chosen. Card P3.11a makes the engine read every code.`);
-  }
-  const one: Field<unknown> = concept.state === 'present' ? { state: 'present', value: concept.value[0] } : concept;
+  // A list of one is exactly the `concept` object of a record with one code, so its digest is what it was.
+  // Two or more are the list, in the order sent (card P3.11a). None is chosen and none is sorted.
+  const one: Field<unknown> = concept.state === 'present' && concept.value.length === 1 ? { state: 'present', value: concept.value[0] } : concept;
   const old = withUnrecognized({ key: { ...key }, revision, ...members({ ...fields, concept: one }, where) }, unrecognized, where);
   return { old, observed: observedInput(observed, where) };
 }
@@ -355,11 +354,19 @@ export function readText(record: JsonObject, name: string): Read<string> {
   return typeof value === 'string' ? { state: 'present', value } : { state: 'malformed' };
 }
 
-/** The record's one code (card P3.11a makes it a list): its system and its code, each in its three states. */
-export function readCode(record: JsonObject): Read<{ readonly system: Read<string>; readonly code: Read<string> }> {
+/** One code of a record: its system and its code, each in its three states. */
+export type ReadCode = { readonly system: Read<string>; readonly code: Read<string> };
+
+/**
+ * The record's codes, in the order sent (card P3.11a). One code is kept as one object, as it always was; two or
+ * more are kept as a list of objects. Anything else, a list of fewer than two included, is malformed.
+ */
+export function readCodes(record: JsonObject): Read<readonly ReadCode[]> {
   if (!Object.hasOwn(record, 'concept')) return { state: 'absent' };
-  const concept = record['concept'];
-  return isObject(concept) ? { state: 'present', value: { system: readText(concept, 'system'), code: readText(concept, 'code') } } : { state: 'malformed' };
+  const concept = record['concept'] as JsonValue;
+  const one = (code: JsonObject): ReadCode => ({ system: readText(code, 'system'), code: readText(code, 'code') });
+  if (isObject(concept)) return { state: 'present', value: [one(concept)] };
+  return Array.isArray(concept) && concept.length > 1 && concept.every(isObject) ? { state: 'present', value: concept.map(one) } : { state: 'malformed' };
 }
 
 /** A choice field as stage S5 reads it (card P3.12): one of the allowed codes, nothing, or a value that is not one, with its kind and text. */
