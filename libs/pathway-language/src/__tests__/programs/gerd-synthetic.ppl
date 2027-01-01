@@ -3,9 +3,11 @@ library "trial.gerd.synthetic-assessment" version '0'
 nonclinical
 rationale 'NONCLINICAL engineering companion to the GERD alarm trial. Affirmed/Denied are fictional assertions, not clinical criteria for progressive dysphagia. No clinical interpretation is approved.'
 
-codesystem "Demo": 'demo-cs'
-valueset "Item X": 'demo-vs/item-x' version '1'
-expansion "Item X" covers "Demo" codes { 'item-x' from "Demo" }
+definitions {
+  codesystem "Demo": 'demo-cs'
+  valueset "Item X": 'demo-vs/item-x' version '1'
+  expansion "Item X" covers "Demo" codes { 'item-x' from "Demo" }
+}
 
 applicability "applicability": true
   rationale 'Schematic assumption, written explicitly: unconditional scope (the empty conjunction is True). Not a clinical applicability rule.'

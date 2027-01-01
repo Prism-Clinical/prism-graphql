@@ -28,16 +28,16 @@ const H_PROMPT = 'Synthetic UTI exercise: is the demonstration symptom item affi
 const ANSWERS = { affirmed: { enum: 'AssertionValue.Affirmed' }, denied: { enum: 'AssertionValue.Denied' } };
 const descriptor = (prompt: string) => ({ prompt, answerType: 'ReportedAssertion', answers: ANSWERS, location: '/nodes/0/assessment' });
 
-// B2a-P1 and B2b-P1 values.
+// B2a-P1 and B2b-P1 values. The contract digests are in scheme /1 since P4.3; the artifacts have them in /0.
 const DESCRIPTOR_DIGEST = {
   G: '7dcc3fdef33a628efdd4fa9960eb6c48d69e60ee79fb4075eb14a4e91c309d07',
   H: '407d1a0ce6fbddc8e2ad07275af36d4b7bc72d1d724c8d2972e1be753b1f3ee1',
 };
 const CONTRACT_DIGEST = {
-  G: '5177d1e2e0d6e7802651ac29d7fb313e60732a497d9dac034d7ed4581e363929',
-  H: '0168a0b2e038e460becfe1ad0ee81e74a94b7ee6ecbb08b66457750cbb9c639e',
-  G_WITHOUT_S_ASSESS: 'c1c3715f5f52f162d82415ffcea4c3374b6ce82f5be580822fe239f65bcd9e93',
-  H_WITHOUT_S_ASSESS: '194fdf840372a4f2883d5a8ab2ece55f58be2bfce98a71de1d67fb3bf2b5e5cb',
+  G: 'ee72a384c6fa23226bcab47d910d0ec7d2e9f6c6c24d7dd77547d3ec1609079b',
+  H: '2707fd933b80c5327137b330d867b64b90c9d1359f9898e8ac6df12684e0c289',
+  G_WITHOUT_S_ASSESS: 'aad9a0525cf7cf1b0e7588d3fb16943d636f59533afc8ced534c9b551c7dc102',
+  H_WITHOUT_S_ASSESS: '9aa4c7501ff36762e0f561932837ed048e6e3202193238850a2bb844c2768b77',
 };
 
 function compiled(source: unknown): CompiledPackage {

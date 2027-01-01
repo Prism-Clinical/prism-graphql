@@ -2,19 +2,19 @@
  * EXPERIMENTAL, NONCLINICAL. R8a: episode-scoped admissibility (`admissible.encounter:
  * {"anyInEpisode": true}`; R7 D-R7-1..4, provisional). Expected values come from R7 §5 and
  * artifacts/R8a.md §3 (committed before implementation), never from engine output: the d1/d-eo
- * digests are hashed here from the need-identity proposal's §4 hand-derived text, and 8a9b…/b42f…
- * are R7's paper and executed values.
+ * digests come from the need-identity proposal's §4 hand-derived text. Since P4.3 they are that text's hashes in
+ * scheme /1, made with an independent CBOR library; 8a9b…/b42f… in the artifacts are its hashes in scheme /0.
  *
  * Cases 150–154 and 160 are conformance fixtures (fixtures.test.ts). This file covers what a single
  * evaluation fixture cannot: 155 (byte-identical keys), 156 (projection), 157 (compiler, normal and
  * preview), the R8a part of 159, identity and S3 units, and the fail-closed B4–B7 boundaries.
  */
-import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import canonicalize from 'canonicalize';
 import { contractDigestProjection } from '../identity';
+import { idHash } from '../identity/encode';
 import { run, scenarioInput } from '../try/try-ppl';
 import {
   AssessmentValidationConfigurationError,
@@ -40,7 +40,6 @@ type J = { [k: string]: any };
 const ROOT = join(__dirname, '..', '..');
 const DOCS = join(ROOT, '..', '..', 'docs', 'superpowers', 'records', 'pathway-language');
 const read = (p: string): J => JSON.parse(readFileSync(p, 'utf8'));
-const sha = (s: string) => createHash('sha256').update(s, 'utf8').digest('hex');
 const errorOf = (f: () => unknown): Error | null => {
   try {
     f();
@@ -93,11 +92,11 @@ const DEO = compiled(program(EO));
 
 /** need-identity proposal §4, hand-derived; the d-eo text replaces only admissible.encounter (R7 §5 case 156). */
 const NI_D1 =
-  '{"admissible":{"assertionKind":["ClinicianDocumented","PatientReport"],"encounter":{"eq":[{"field":["c","encounter"]},{"ref":"ctx.encounter"}]},"episode":{"eq":[{"field":["c","episode"]},{"ref":"ctx.episode"}]}},"capabilityProfileVersion":"ppl-core-v0","corrections":{"authority":"demo-policy/same-source-amend@1"},"declaration":{"kind":"EvidenceQuery","output":"Evidence<Boolean>","subject":"patient"},"establishes":{"enumType":"AssertionValue","field":"assertion","value":"Affirmed"},"languageVersion":"ppl-1","policy":"explicit-assertion-v0","refutes":{"enumType":"AssertionValue","field":"assertion","value":"Denied"},"retrieve":{"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2"],"valueSet":{"coveredSystems":["demo-cs"],"expansion":[{"code":"item-x","system":"demo-cs"}],"id":"demo-vs/item-x@1"}},"scheme":"ppl-query-contract-digest/0"}';
+  '{"admissible":{"assertionKind":["ClinicianDocumented","PatientReport"],"encounter":{"eq":[{"field":["c","encounter"]},{"ref":"ctx.encounter"}]},"episode":{"eq":[{"field":["c","episode"]},{"ref":"ctx.episode"}]}},"capabilityProfileVersion":"ppl-core-v0","corrections":{"authority":"demo-policy/same-source-amend@1"},"declaration":{"kind":"EvidenceQuery","output":"Evidence<Boolean>","subject":"patient"},"establishes":{"enumType":"AssertionValue","field":"assertion","value":"Affirmed"},"languageVersion":"ppl-1","policy":"explicit-assertion-v0","refutes":{"enumType":"AssertionValue","field":"assertion","value":"Denied"},"retrieve":{"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2"],"valueSet":{"coveredSystems":["demo-cs"],"expansion":[{"code":"item-x","system":"demo-cs"}],"id":"demo-vs/item-x@1"}},"scheme":"ppl-query-contract-digest/1"}';
 const NI_DEO = NI_D1.replace('"encounter":{"eq":[{"field":["c","encounter"]},{"ref":"ctx.encounter"}]}', '"encounter":{"anyInEpisode":true}');
-/** artifacts/R8a.md §3.2, computed from the text above before implementation. */
-const D1_SHA = 'c1c3715f5f52f162d82415ffcea4c3374b6ce82f5be580822fe239f65bcd9e93';
-const DEO_SHA = 'f0150da9fc7221087703eda47e450ef4dec8cf81bd7644f385952e1fbea8baec';
+/** artifacts/R8a.md §3.2. P4.3: the text above in scheme /1, hashed with cborg and not with this library. */
+const D1_SHA = 'aad9a0525cf7cf1b0e7588d3fb16943d636f59533afc8ced534c9b551c7dc102';
+const DEO_SHA = '1a57c27b92bfa947ff09900a43ac3f934502bd88dcb7b866898ebee171107112';
 
 const COVERAGE = [{ id: 'cov-all', appliesTo: { snapshot: 'snap-1' }, recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: ['s1', 's2'], status: 'Complete', attestedBy: 'demo-adapter@1' }];
 const rec = (over: J = {}): J => ({
@@ -135,7 +134,7 @@ describe('R8a case 155: one episode-only Need key across encounters', () => {
     expect(canonicalize(a.need.key)).toBe(canonicalize(b.need.key));
     expect(Object.keys(a.need.key).sort()).toEqual(['contractDigest', 'episode', 'query', 'subject']);
     expect('encounter' in a.need.key).toBe(false);
-    expect(a.need.key).toEqual({ query: { package: 'pkg.a', id: 'q.demo' }, contractDigest: { scheme: 'ppl-query-contract-digest/0', sha256: DEO_SHA }, subject: 'P1', episode: 'E1' });
+    expect(a.need.key).toEqual({ query: { package: 'pkg.a', id: 'q.demo' }, contractDigest: { scheme: 'ppl-query-contract-digest/1', sha256: DEO_SHA }, subject: 'P1', episode: 'E1' });
     expect(a.need.causes).toEqual(['Missing']);
   });
   it('same-encounter control: the keys differ only in encounter (unchanged)', () => {
@@ -152,8 +151,8 @@ describe('R8a case 156: projection and digest', () => {
   it('the projections are the proposal §4 text and its episode-only replacement', () => {
     expect(canonicalize(p1)).toBe(NI_D1);
     expect(canonicalize(peo)).toBe(NI_DEO);
-    expect(sha(NI_D1)).toBe(D1_SHA);
-    expect(sha(NI_DEO)).toBe(DEO_SHA);
+    expect(idHash(JSON.parse(NI_D1))).toBe(D1_SHA);
+    expect(idHash(JSON.parse(NI_DEO))).toBe(DEO_SHA);
   });
   it('they differ only in admissible.encounter, and the digests differ', () => {
     expect(Object.keys(p1).filter((k) => canonicalize(p1[k]) !== canonicalize(peo[k]))).toEqual(['admissible']);
@@ -278,8 +277,8 @@ describe('R8a contrasts: the same inputs under same-encounter d1 are unchanged',
 const R6 = join(DOCS, 'provider-assessment-loop', 'artifacts', 'R6');
 const COMPANION_PATH = join(R6, 'gerd-education.companion.ppl.json');
 const Q = 'q.gerd.clinician-reported';
-const COMPANION_SHA = 'b42fb95e42eae70794cc5a0550d0b899a3c9f4aa49c06996b860f4c512869fd0';
-const GERD_EO_SHA = '8a9b5a124b86c21f78fa6ef49227b9803825ec278df65f04922a388ba7310817';
+const COMPANION_SHA = '8a560466aaa68cbbc017febc646d83832cc636a3b5ff26716e1cf8a22547c598';
+const GERD_EO_SHA = '3aef5ce34b7105b8671a1cee37420b75edbc8e86718507fa89d6081cf7a59bc8';
 const companionSource = read(COMPANION_PATH);
 const gerdEoSource = (() => {
   const s = JSON.parse(JSON.stringify(companionSource)); // same-realm plain JSON (structuredClone crosses Jest's realm)
@@ -360,7 +359,7 @@ describe('R8a case 159: gerd-eo digest and 159b as an ordinary evaluation', () =
     expect(r).toMatchObject({ outcome: 'rejected', reason: 'BindingMismatch', components: ['encounter'] });
   });
   it('B4: a five-member request claiming the episode-only digest is refused at step 12 with a configuration error, never accepted', () => {
-    const digest = { scheme: 'ppl-query-contract-digest/0', sha256: GERD_EO_SHA };
+    const digest = { scheme: 'ppl-query-contract-digest/1', sha256: GERD_EO_SHA };
     const requests = loop.requests.map((r): J => ({ ...r, needKey: { ...r.needKey, contractDigest: digest } }));
     const submission = { envelope: 'ppl-assessment-response/0', requestId: 'req-1', responseId: 'resp-2', binding: { needKey: requests[0]!.needKey, descriptorDigest: requests[0]!.descriptorDigest, originSnapshot: 'snap-1' }, answer: 'affirmed' };
     const e = errorOf(() => experimentalValidateAssessmentResponse({ ...loop.base, contextEncounter: { known: 'N1' }, package: gerdEo, requests, registry: loop.registry, actor: actor(), submission } as never));
@@ -441,7 +440,7 @@ describe('R8a case 159: gerd-eo digest and 159b as an ordinary evaluation', () =
       expect(live.anyInEpisode).toBe(true);
     });
     it.each(ATTEMPTS)('after attempting %s: the five-member request claiming the episode-only digest is still refused at step 12', (_n, step) => {
-      const digest = { scheme: 'ppl-query-contract-digest/0', sha256: GERD_EO_SHA };
+      const digest = { scheme: 'ppl-query-contract-digest/1', sha256: GERD_EO_SHA };
       const requests = loop.requests.map((r): J => ({ ...r, needKey: { ...r.needKey, contractDigest: digest } }));
       attempt(step);
       const got = validate(gerdEo, requests);

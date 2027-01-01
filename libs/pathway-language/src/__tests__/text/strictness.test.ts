@@ -183,15 +183,15 @@ describe('nothing empty (R-LANG-16)', () => {
     ['the unit of a quantity', "define \"A\": \"G\".quantity < 5 ''\n", '1:30'],
     ['a not a rule reason', "covers 'f.md' lines 1 to 9 not a rule lines 2 to 3 ''\n", '1:52'],
     ['a covered file', "covers '' lines 1 to 9\n", '1:8'],
-    ['an ID', "valueset \"V\": ''\n", '1:15'],
-    ['a version', "valueset \"V\": 'v' version ''\n", '1:27'],
+    ['an ID', "definitions { valueset \"V\": '' }\n", '1:29'],
+    ['a version', "definitions { valueset \"V\": 'v' version '' }\n", '1:41'],
     ['a source', evidence(["sources ''"], ['sources']), '9:11'],
     ['a kind', evidence(["admit episode same, encounter any, kind ''"], ['admit']), '9:43'],
     ['a criterion value', evidence(["established when assertion = ''"], ['established']), '9:32'],
     ['an action text', recommendation(["action education ''"], ['action']), '9:20'],
-    ['a code', "expansion \"V\" covers \"C\" codes { '' from \"C\" }\n", '1:34'],
-    ['a citation file', "citation \"C\" file '' sha256 'x' lines 1 to 2\n", '1:19'],
-    ['a quote', "citation \"C\" file 'f' sha256 'x' lines 1 to 2 quote line 1 ''\n", '1:60'],
+    ['a code', "definitions { expansion \"V\" covers \"C\" codes { '' from \"C\" } }\n", '1:48'],
+    ['a citation file', "definitions { citation \"C\" file '' sha256 'x' lines 1 to 2 }\n", '1:33'],
+    ['a quote', "definitions { citation \"C\" file 'f' sha256 'x' lines 1 to 2 quote line 1 '' }\n", '1:74'],
   ])('refuses %s that is empty, once, at the text', (_what, body, place) => {
     const found = body === null ? parseProgram("ppl 2\nlibrary X version ''\n", 'x.ppl').diagnostics.map((d) => `${d.code} 0:${d.span.start.column} ${d.message}`) : errors(body);
     expect(found).toEqual([`SYNTAX_ERROR ${place} ${text(EMPTY)}`]);
@@ -239,11 +239,11 @@ describe('nothing listed twice (R-LANG-17)', () => {
     ['cites on a recommendation', recommendation(['cites "C", "C"']), recommendation(['cites "C", "D"']), `10:14 ${twice('"C"', 'cites')}`],
     [
       'codes',
-      "expansion \"V\" covers \"C\" codes { 'a' from \"C\", 'b' from \"C\", 'a' from \"C\" }\n",
-      "expansion \"V\" covers \"C\", \"D\" codes { 'a' from \"C\", 'b' from \"C\", 'a' from \"D\" }\n",
-      `1:62 ${twice("'a' from \"C\"", 'codes')}`,
+      "definitions { expansion \"V\" covers \"C\" codes { 'a' from \"C\", 'b' from \"C\", 'a' from \"C\" } }\n",
+      "definitions { expansion \"V\" covers \"C\", \"D\" codes { 'a' from \"C\", 'b' from \"C\", 'a' from \"D\" } }\n",
+      `1:76 ${twice("'a' from \"C\"", 'codes')}`,
     ],
-    ['covers', 'expansion "V" covers "C", "C" codes none\n', 'expansion "V" covers "C", "D" codes none\n', `1:27 ${twice('"C"', 'covers')}`],
+    ['covers', 'definitions { expansion "V" covers "C", "C" codes none }\n', 'definitions { expansion "V" covers "C", "D" codes none }\n', `1:41 ${twice('"C"', 'covers')}`],
     ['overrides', recommendation(['overrides "A", "B", "A"']), recommendation(['overrides "A", "B"']), `10:23 ${twice('"A"', 'overrides')}`],
     ['only one', 'only one "N": "A", "B", "A"\n', 'only one "N": "A", "B"\n', `1:25 ${twice('"A"', 'only one')}`],
     ['false when', 'known "K": "F" false when missing, missing\n', 'known "K": "F" false when missing, inadmissible\n', `1:36 ${twice("'missing'", 'false when')}`],
@@ -278,8 +278,8 @@ describe('nothing listed twice (R-LANG-17)', () => {
   });
 
   it('takes a code and its code system together', () => {
-    expect(errors("expansion \"V\" covers \"C\", \"D\" codes { 'a' from \"C\", 'a' from \"D\" }\n")).toEqual([]);
-    expect(places("expansion \"V\" covers \"C\", \"D\" codes { 'a' from \"C\", '\\u0061' from \"\\u0043\" }\n")).toEqual(['SYNTAX_ERROR 1:53']);
+    expect(errors("definitions { expansion \"V\" covers \"C\", \"D\" codes { 'a' from \"C\", 'a' from \"D\" } }\n")).toEqual([]);
+    expect(places("definitions { expansion \"V\" covers \"C\", \"D\" codes { 'a' from \"C\", '\\u0061' from \"\\u0043\" } }\n")).toEqual(['SYNTAX_ERROR 1:67']);
   });
 
   it('compares only plain names in requires and excluded when; a condition is not a list', () => {
@@ -343,13 +343,13 @@ describe('small repairs from the second review', () => {
   });
 
   it('reads a rationale between the clauses of a citation', () => {
-    const { tree, diagnostics } = parse("citation \"C\"\n  file 'f'\n  rationale 'why'\n  sha256 'x'\n  lines 1 to 2\n");
+    const { tree, diagnostics } = parse("definitions { citation \"C\"\n  file 'f'\n  rationale 'why'\n  sha256 'x'\n  lines 1 to 2 }\n");
     expect(diagnostics).toEqual([]);
     expect(tree!.statements[0]).toMatchObject({ kind: 'citation', file: { value: 'f' }, sha256: { value: 'x' }, rationale: { value: 'why' } });
-    expect(errors("citation \"C\" file 'f' sha256 'x' lines 1 to 2 rationale 'why'\n")).toEqual([]);
-    expect(places("citation \"C\" file 'f' rationale 'a' sha256 'x' rationale 'b' lines 1 to 2\n")).toEqual(['REPEATED_CLAUSE 1:48']);
-    expect(errors("citation \"C\" file 'f' cites \"D\" sha256 'x' lines 1 to 2\n")).toEqual(["SYNTAX_ERROR 1:23 A citation cannot have 'cites'."]);
-    expect(errors("citation \"C\" file 'f' rationale 'r' lines 1 to 2\n")).toEqual(["MISSING_CLAUSE 1:1 This citation has no 'sha256' clause."]);
+    expect(errors("definitions { citation \"C\" file 'f' sha256 'x' lines 1 to 2 rationale 'why' }\n")).toEqual([]);
+    expect(places("definitions { citation \"C\" file 'f' rationale 'a' sha256 'x' rationale 'b' lines 1 to 2 }\n")).toEqual(['REPEATED_CLAUSE 1:62']);
+    expect(errors("definitions { citation \"C\" file 'f' cites \"D\" sha256 'x' lines 1 to 2 }\n")).toEqual(["SYNTAX_ERROR 1:37 A citation cannot have 'cites'."]);
+    expect(errors("definitions { citation \"C\" file 'f' rationale 'r' lines 1 to 2 }\n")).toEqual(["MISSING_CLAUSE 1:15 This citation has no 'sha256' clause."]);
   });
 
   it('lists at most 100 problems one by one, then says how many follow', () => {

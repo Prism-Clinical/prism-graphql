@@ -76,6 +76,7 @@ All from `cql.g4`.
 | Rule |
 |---|
 | `program` |
+| `definitionsSection` |
 | `statement` |
 | `annotation` |
 | `citesClause` |
@@ -131,6 +132,8 @@ The grammar started as the trial grammar, `libs/pathway-language/trial/Ppl.g4` a
 
 | Rule | Change |
 |---|---|
+| `program` | P2.12: takes a `definitionsSection` among its statements |
+| `definitionsSection` | P2.12: new. `definitions { … }`, the one place for `codesystem`, `valueset`, `expansion` and `citation` (R-DEF-1). It makes `definitions` a word of the language |
 | `statement` | P1.4: gains `coversDeclaration`. P1.8a: gains `rootDeclaration`, `rootGroup` and `sequenceDeclaration`. P1.8b: gains `readingDeclaration`, `eventDeclaration`, `knownDeclaration` and `onlyOneDeclaration` |
 | `expansionDeclaration` | P1.4: `codes none` writes an expansion with no codes (R-LANG-11). `codes { }` is still read, so that the error can suggest `codes none` |
 | `citationDeclaration` | P1.10: `rationale` may stand between the clauses, as in every other statement (R-LANG-11), and no longer only after the last one. `statement` no longer adds the annotations after it |

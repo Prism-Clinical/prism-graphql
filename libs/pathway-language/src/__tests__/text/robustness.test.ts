@@ -37,6 +37,7 @@ const WORDS = [
   ...['reading', 'event', 'known', 'only', 'one', 'root', 'step', 'choice', 'option', 'group', 'stop', 'recommend', 'sequence'],
   ...['when', 'and', 'or', 'not', 'true', 'false', 'in', 'Interval', 'use', 'latest', 'unit', 'days', 'value', 'at', 'of', 'allergy'],
   ...['null', 'if', 'exists', 'include', 'context', 'function', 'restate', 'all', 'any', 'again'],
+  ...['definitions', 'definitions {', 'codesystem', 'valueset', 'expansion'],
   ...['"A"', '"B C"', 'name', "'text'", "'1'", '38', '0.5', '`x`'],
   ...['{', '}', '(', ')', '[', ']', ':', ',', '.', '<', '<=', '>', '>=', '=', '!=', '+', '-', '*', '/', '~', '^'],
 ];
