@@ -27,7 +27,7 @@ Left out, because every fixture had the same value or no test read it: `policy`,
 
 They pin JSON bytes, so they have no typed form. Phase 4 replaces each with a test of the new identities. Until then `support/convert/fixtures.test.ts` runs them from their JSON (75 facts), so nothing goes unchecked.
 
-Each row is a pair, or a group, for the table of card P4.2, `src/__tests__/identity/partition.test.ts`. P4.4 checks the table against the new record identities.
+Each row is a pair, or a group, in the table of card P4.2, `src/__tests__/identity/partition-records.test.ts`. CAN-10, and the pair of CAN-11 past 64 bits, are in its list of numbers that the typed engine refuses today. P4.4 checks the table against the new record identities.
 
 | Fixture | What the identity test must show |
 |---|---|
