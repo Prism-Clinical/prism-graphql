@@ -65,6 +65,7 @@ export function lowerEvidence(node: EvidenceNode, names: NameTable, report: Repo
   if (node.currentWithin) unavailable('current within', node.currentWithin.span);
   if (node.countsFrom) unavailable('counts from', node.countsFrom.span);
   node.notWithin.forEach((clause) => unavailable('not within', clause.span));
+  if (node.during) unavailable('during', node.during.span);
   const episode = node.admit?.episode ?? null;
   if (episode !== null && episode.value !== 'same') unavailable(`admit episode ${episode.value}`, episode.span);
 

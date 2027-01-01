@@ -15,5 +15,7 @@ export const MODEL_FIELDS: ReadonlyMap<string, string | null> = new Map([
   ['episode', null], ['encounter', null], ['concept', null], ['author', null], ['provenance', null],
   ['assertion', 'AssertionValue'], ['assertionKind', 'AssertionKind'],
 ]);
+/** Every record type and its fields. A field that holds a length has the type `Quantity`; none does yet. */
+export const RECORD_TYPES: ReadonlyMap<string, ReadonlyMap<string, string | null>> = new Map([[RECORD_TYPE, MODEL_FIELDS]]);
 /** R1 §2 / D-R1-3: the only declarable safety policy, a nonclinical statement that no checks are declared. */
 export const NO_SAFETY_CHECKS = 'nonclinical-no-safety-checks@0';

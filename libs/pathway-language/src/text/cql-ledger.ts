@@ -63,6 +63,14 @@ export const CQL_LEDGER = {
     reason: 'There is no current need for it.',
     code: 'CQL_NOT_SUPPORTED',
   },
+  // ---- Named timeframes design, card P6.7n ----
+  periodWords: {
+    feature: "'starts', 'ends', 'during', 'before' and 'after' as words of a clause",
+    decision: 'adopt in part',
+    reason:
+      "PPL uses them in clauses of its own, as it uses 'within' in 'current within': in a 'period', in 'during', in 'counts from' and in a 'sequence'. As an operator between two facts each is one of the other interval operators, which are reserved.",
+    code: null,
+  },
   // ---- Clinical vocabulary design, section 9 ----
   timeQuantity: {
     feature: "Quantity with 'days', 'weeks', 'hours' or 'minutes'",
@@ -154,6 +162,7 @@ export const startsCqlStatement = (token: Token | undefined, next: Token | undef
 const ARITHMETIC = new Set(['+', '-', '*', '/', '^', 'div', 'mod']);
 const EQUALITY = new Set(['=', '!=', '~', '!~']);
 const INTERVAL_OPERATORS = new Set(['overlaps', 'includes', 'included in', 'during', 'meets', 'starts', 'ends', 'contains']);
+const PERIOD_WORDS = new Set(['during', 'starts', 'ends']);
 /** What can stand directly before an operand of a condition. */
 const BEFORE_OPERAND = new Set([':', 'when', 'and', 'or', 'not', '(', ',', '[', 'requires', 'in', '<', '<=', '>', '>=']);
 /** The first words of the statements that hold conditions, and what stands directly before a fact in one. */
@@ -223,7 +232,10 @@ export function refusedAt(
   if (ARITHMETIC.has(text)) return here('arithmetic', `Arithmetic with '${text}'`);
   if (text === 'difference' || text === 'duration') return here('arithmetic', `'${text} in … between'`);
   if (text === 'between' || text === 'properly') return here('otherQuantity', `'${text}'`);
-  if (INTERVAL_OPERATORS.has(text)) return here('otherQuantity', `The interval operator '${text}'`);
+  // A period has clauses with these words, so there one of them is only misplaced.
+  // So is `during current` or `during earlier`, PPL's own clause, in a statement that does not take it.
+  if (text === 'during' && (next?.text === 'current' || next?.text === 'earlier')) return null;
+  if (INTERVAL_OPERATORS.has(text) && !(PERIOD_WORDS.has(text) && place.opens === 'period')) return here('otherQuantity', `The interval operator '${text}'`);
 
   // CQL's timing phrases between two facts, such as `"B" after "C"` or `"B" 2 days or more after "C"`. PPL uses
   // `after`, `before`, `within` and `same` in clauses of its own, so they are named only after a fact of a condition.

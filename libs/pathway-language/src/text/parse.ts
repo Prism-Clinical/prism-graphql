@@ -32,6 +32,7 @@ const STATEMENT_WORDS = [
   'valueset',
   'expansion',
   'citation',
+  'period',
   'evidence',
   'applicability',
   'define',
@@ -53,8 +54,8 @@ const COVERS = literal('covers');
 const PPL = literal('ppl');
 const COLON = literal(':');
 const DEFINITIONS = literal('definitions');
-/** What the definitions section holds (R-DEF-1). P6.7s adds `enum` and P6.7n adds `period`. */
-const DEFINITION_WORDS = ['codesystem', 'valueset', 'expansion', 'citation'];
+/** What the definitions section holds (R-DEF-1). P6.7s adds `enum`. */
+const DEFINITION_WORDS = ['codesystem', 'valueset', 'expansion', 'citation', 'period'];
 const DEFINITION_STARTS = new Set(DEFINITION_WORDS.map(literal));
 const NAMES = [PplParser.IDENTIFIER, PplParser.QUOTEDIDENTIFIER, PplParser.DELIMITEDIDENTIFIER];
 const CONDITION_STARTS = [
@@ -206,6 +207,12 @@ function readPiece(tokens: readonly Token[], header: boolean, following: Token |
     const message =
       written === 'option' ? "An option belongs inside a choice: choice \"Name\" one of { option … }." : `'${written}' belongs inside a root, a step or an option, between its braces.`;
     return { at, end, message };
+  }
+
+  // A start of a period with a part left out. `starts "E"` would otherwise read "E" as the field that gives a length.
+  const beforeThat = all[index - 2]?.text;
+  if (opens === 'period' && ((previous?.text === 'starts' && ['before', 'after'].includes(written)) || (beforeThat === 'starts' && isName(previous)))) {
+    return { at, end, message: "A 'starts' line has one of three forms: starts on \"Event\", starts 2 weeks before \"Event\" (or after), or starts <field> before \"Event\", with a field of its record that holds the length." };
   }
 
   // Rejected CQL is named, with its reason from the ledger (R-CQL-2).

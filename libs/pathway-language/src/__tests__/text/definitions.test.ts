@@ -12,7 +12,7 @@ const errors = (body: string) =>
     (d) => `${d.code} ${d.span.start.line}:${d.span.start.column}${d.related ? ` (first ${d.related.start.line}:${d.related.start.column})` : ''} ${d.message}`,
   );
 const span = (line: number, from: number, to: number) => ({ file: 'x.ppl', start: { line, column: from }, end: { line, column: to } });
-const HOLDS = 'codesystem, valueset, expansion and citation';
+const HOLDS = 'codesystem, valueset, expansion, citation and period';
 const outside = (line: number, what: string) => `SYNTAX_ERROR ${line}:1 ${what} belongs in the definitions section. Move it into definitions { … }, the one place for every ${HOLDS}.`;
 const inside = (place: string, word: string) =>
   `SYNTAX_ERROR ${place} '${word}' does not belong in the definitions section, which holds only ${HOLDS}. Move this statement out of its braces.`;

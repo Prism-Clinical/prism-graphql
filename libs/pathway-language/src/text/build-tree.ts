@@ -4,6 +4,7 @@ import { buildCondition, limitsIn } from './conditions';
 import type { PplCode, PplDiagnostic } from './diagnostic';
 import { buildEvidence } from './evidence';
 import { buildEvent, buildKnown, buildOnlyOne, buildReading } from './measures';
+import { buildPeriod } from './period';
 import { buildRoot, buildRootGroup, buildSequence } from './routes';
 import { buildFinding, buildRecommendation, buildRule, buildUndecidedItem } from './rules';
 import {
@@ -74,6 +75,11 @@ export const CLAUSES: readonly ClauseRule[] = [
   ...rules('citation', 'optional', ['quote line'], true),
   ...rules('citation', 'optional', ['rationale']),
 
+  ...rules('period', 'required', ['lasts at most']),
+  // The order of the 'starts' lines has a meaning, which no other clause has (R-PREG-2).
+  ...rules('period', 'required', ['starts'], true),
+  ...rules('period', 'optional', ['one for each', 'ends on', 'check visits', 'rationale', 'cites']),
+
   ...rules('covers', 'required', ['lines']),
   ...rules('covers', 'optional', ['not a rule'], true),
 
@@ -89,7 +95,7 @@ export const CLAUSES: readonly ClauseRule[] = [
   ]),
   // 'use' on evidence is optional to the parser (disagreement handling, R-DIS-1). That it is an error under
   // policy version '0' is the compiler's check (P2.5).
-  ...rules('evidence', 'optional', ['ask', 'use', 'current within', 'counts from', 'rationale', 'cites']),
+  ...rules('evidence', 'optional', ['ask', 'use', 'current within', 'counts from', 'during', 'rationale', 'cites']),
   // Once for each event (time addendum, R-EARLY-1).
   ...rules('evidence', 'optional', ['not within'], true),
   ...rules('evidence', 'depends on policy version', ['settles']),
@@ -122,13 +128,13 @@ export const CLAUSES: readonly ClauseRule[] = [
   // A reading and an event select records as evidence does (clinical vocabulary design, R-READ-1, R-EVT-1).
   ...rules('reading', 'required', ['policy', 'records', 'sources', 'concept', 'corrections', 'admit', 'unit', 'use']),
   // A reading has 'advances daily' or 'reaches', or neither (time addendum, R-DUE-1); measures.ts reports both.
-  ...rules('reading', 'optional', ['ask', 'value', 'advances daily', 'reaches', 'current within', 'counts from', 'rationale', 'cites']),
+  ...rules('reading', 'optional', ['ask', 'value', 'advances daily', 'reaches', 'current within', 'counts from', 'during', 'rationale', 'cites']),
   ...rules('reading', 'optional', ['not within'], true),
   // The short form `reading "N": "Reading" at "Event"` is a form of its own with no clauses (R-AT-1), so it has
   // no entry and is never asked for 'unit' or 'use'.
   ...rules('event', 'required', ['policy', 'records', 'sources', 'concept', 'corrections', 'admit', 'dated by', 'use', 'elapsed']),
   // No 'current within' (R-TIME-5, R-EVT-1); evidence.ts refuses it by name.
-  ...rules('event', 'optional', ['ask', 'rationale', 'cites']),
+  ...rules('event', 'optional', ['ask', 'during', 'rationale', 'cites']),
   ...rules('known', 'optional', ['rationale', 'cites']),
   ...rules('only one', 'optional', ['rationale', 'cites']),
   // A root, step, option or group. Two 'recommend' lines for one recommendation are a repeat (R-SHAPE-5).
@@ -347,6 +353,12 @@ export function buildTree(ctx: ProgramContext, file: string): { tree: ProgramNod
         })),
       };
       return node;
+    }
+
+    const period = ctx.periodDeclaration();
+    if (period !== null) {
+      declaration = quietName(period.identifier());
+      return buildPeriod(period, tools);
     }
 
     const evidence = ctx.evidenceDeclaration();

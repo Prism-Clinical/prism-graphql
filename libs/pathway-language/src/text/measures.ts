@@ -62,7 +62,7 @@ export function buildReading(ctx: ReadingDeclarationContext, tools: TreeTools): 
   /** The name after `while`, which is required (R-ADV-0). */
   const during = (clause: ReadingAdvancesContext | ReadingReachesContext, id: ReturnType<ReadingAdvancesContext['identifier']>, form: string, example: string) => {
     if (id === null) {
-      report('SYNTAX_ERROR', spanOf(clause), `'${form}' needs 'while' and the name of a define, such as: ${example} while "Currently pregnant". Without it the reading would go on growing after the pregnancy has ended.`);
+      report('SYNTAX_ERROR', spanOf(clause), `'${form}' needs 'while' and the name of a define, such as: ${example} while "Still counting". Without it the reading would go on growing after what it counts has ended.`);
     }
     return id === null ? null : name(id);
   };
@@ -97,7 +97,7 @@ export function buildReading(ctx: ReadingDeclarationContext, tools: TreeTools): 
     } else if (clause instanceof ReadingReachesContext) {
       found.push({ clause: 'reaches', span });
       const [on, whileName] = clause.identifier();
-      const node = { span, quantity: buildQuantity(clause.quantity(), file, report), on: name(on!), while: during(clause, whileName ?? null, 'reaches', 'reaches 40 weeks on dueDate') };
+      const node = { span, quantity: buildQuantity(clause.quantity(), file, report), on: name(on!), while: during(clause, whileName ?? null, 'reaches', 'reaches 10 weeks on plannedEnd') };
       reaches ??= node;
     } else if (clause instanceof ReadingCriterionContext) {
       report('SYNTAX_ERROR', span, criterionMessage(clause.start!.text!, 'A reading'));

@@ -27,7 +27,7 @@ import type {
 } from './grammar/generated/PplParser';
 import { compareNumbers, readNumber } from '../number';
 import { quote } from '../quote';
-import { lengthWord } from '../time';
+import { READING_LENGTH_WORDS, lengthWord } from '../time';
 import { refusal } from './cql-ledger';
 import type { LedgerRowName } from './cql-ledger';
 import type { Span } from './span';
@@ -83,6 +83,22 @@ export function buildQuantity(ctx: QuantityContext, file: string, report: Report
     value: number.text!,
     unit: unit === null ? null : { span: unitSpan!, value: quoted === null ? word : decodeText(quoted.symbol, file, report).value, quoted: quoted !== null },
   };
+}
+
+/** A length of a period: a whole number of days or weeks above zero (R-PREG-1, R-PREG-3, R-PREG-5). */
+export function buildWholeLength(ctx: QuantityContext, file: string, report: Report, clause: string): QuantityNode {
+  const quantity = buildQuantity(ctx, file, report);
+  const { unit, value, span } = quantity;
+  // Refused just above, at the word or at the number.
+  if ((unit !== null && !unit.quoted && refusedLengthWord(unit.value) !== null) || readNumber(value).state !== 'exact') return quantity;
+  if (unit === null || unit.quoted || !READING_LENGTH_WORDS.has(unit.value)) {
+    report('SYNTAX_ERROR', span, `'${clause}' takes a length in days or weeks, such as 2 weeks.`);
+  } else if (!/^0*[1-9][0-9]*$/.test(value)) {
+    report('SYNTAX_ERROR', span, `'${clause}' takes a whole number above zero, and this is ${value}.`);
+  } else if (!Number.isSafeInteger(Number(value) * 7)) {
+    report('SYNTAX_ERROR', span, `The length ${value} is too large to be held exactly.`);
+  }
+  return quantity;
 }
 
 /** Every limit inside a condition, the condition itself included. No recursion. */

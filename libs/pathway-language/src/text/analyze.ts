@@ -1,5 +1,6 @@
 import type { CompiledDeclaration, CompiledProgram, ExplicitAssertionContract, Expr } from '../compile/types';
 import { contractDigest, contractDigestProjection } from '../identity';
+import { quote } from '../quote';
 import type { PplDiagnostic } from './diagnostic';
 import { locationOf } from './lower-conditions';
 import { pinnedId } from './lower-evidence';
@@ -48,7 +49,7 @@ export function analyzeProgram(tree: ProgramNode, program: CompiledProgram): Ppl
     if (node.kind === 'evidence') found.push(...neverMatches(tree, node, program));
     if (node.kind !== 'recommendation') continue;
     const compiled = declarations.get(node.name.value);
-    if (compiled?.kind !== 'Recommendation') throw new Error(`invariant: the recommendation ${JSON.stringify(node.name.value)} was not compiled`);
+    if (compiled?.kind !== 'Recommendation') throw new Error(`invariant: the recommendation ${quote(node.name.value)} was not compiled`);
     const clauses = clausesOf(tree, node, compiled, program.applicabilityId);
     const items = itemsOf(clauses, program, declarations);
     const name = node.name.value;
@@ -84,7 +85,7 @@ export function analyzeProgram(tree: ProgramNode, program: CompiledProgram): Ppl
  */
 function neverMatches(tree: ProgramNode, node: EvidenceNode, program: CompiledProgram): PplDiagnostic[] {
   const contract = program.declarations.flatMap((d) => (d.kind === 'EvidenceQuery' && d.id === node.name.value ? [d.contract] : []))[0];
-  if (contract === undefined) throw new Error(`invariant: the evidence ${JSON.stringify(node.name.value)} was not compiled`);
+  if (contract === undefined) throw new Error(`invariant: the evidence ${quote(node.name.value)} was not compiled`);
   if (contract.kind === 'hole') return [];
   const found: PplDiagnostic[] = [];
   const add = (span: Span, why: string, related?: Span): void =>
@@ -125,7 +126,7 @@ function clausesOf(tree: ProgramNode, node: RecommendationNode, compiled: Recomm
       const override = tree.statements
         .flatMap((s) => (s.kind === 'recommendation' ? (s.overrides ?? []).map((target) => ({ by: s.name.value, span: target.span })) : []))
         .find(({ span }) => locationOf(span) === expr.location);
-      if (override === undefined) throw new Error(`invariant: a condition of ${JSON.stringify(compiled.id)} at ${expr.location} was not written`);
+      if (override === undefined) throw new Error(`invariant: a condition of ${quote(compiled.id)} at ${expr.location} was not written`);
       clauses.push({ expr, must, span: override.span, listed: true, says: `"${override.by}", which overrides it ${on(override.span)}, does not apply` });
     });
   };
@@ -146,7 +147,7 @@ interface Items {
 function itemsOf(clauses: readonly Clause[], program: CompiledProgram, declarations: ReadonlyMap<string, CompiledDeclaration>): Items {
   const ruleOf = (id: string): Extract<CompiledDeclaration, { kind: 'Predicate' }> => {
     const d = declarations.get(id);
-    if (d?.kind !== 'Predicate') throw new Error(`invariant: a condition reads ${JSON.stringify(id)}, which is not a rule`);
+    if (d?.kind !== 'Predicate') throw new Error(`invariant: a condition reads ${quote(id)}, which is not a rule`);
     return d;
   };
   /** What an item is, so that two places that read one item are one. */
@@ -254,7 +255,7 @@ export function analyzeWarnings(tree: ProgramNode, program: CompiledProgram): Pp
     }
     if (node.kind === 'define') {
       const compiled = declarations.get(node.name.value);
-      if (compiled?.kind !== 'Predicate') throw new Error(`invariant: the define ${JSON.stringify(node.name.value)} was not compiled`);
+      if (compiled?.kind !== 'Predicate') throw new Error(`invariant: the define ${quote(node.name.value)} was not compiled`);
       const items = itemsOf([{ expr: compiled.expr, must: true, span: node.span, says: '' }], program, declarations);
       // A define that reads no evidence, such as `true`, is constant on purpose. One too large to check says nothing:
       // ANALYSIS_LIMIT is for results, and the recommendation that reads this define gives it.
@@ -267,7 +268,7 @@ export function analyzeWarnings(tree: ProgramNode, program: CompiledProgram): Pp
     }
     if (node.kind !== 'recommendation') continue;
     const compiled = declarations.get(node.name.value);
-    if (compiled?.kind !== 'Recommendation') throw new Error(`invariant: the recommendation ${JSON.stringify(node.name.value)} was not compiled`);
+    if (compiled?.kind !== 'Recommendation') throw new Error(`invariant: the recommendation ${quote(node.name.value)} was not compiled`);
     const clauses = clausesOf(tree, node, compiled, program.applicabilityId);
     const items = itemsOf(clauses, program, declarations);
     if (items.count > ITEM_LIMIT) continue;
@@ -291,7 +292,7 @@ export function analyzeWarnings(tree: ProgramNode, program: CompiledProgram): Pp
 /** The statements that stand for themselves: nothing has to depend on them. */
 const ROOTS: ReadonlySet<string> = new Set(['recommendation', 'finding', 'applicability', 'root', 'group', 'covers']);
 /** Fields that hold words of the author and never a name, so that a label that spells a name does not count as a use. */
-const NOT_NAMES: ReadonlySet<string> = new Set(['label', 'heading', 'rationale', 'explains', 'action', 'strength', 'question', 'answers', 'id', 'version', 'file', 'sha256', 'quotes', 'reason', 'code', 'field', 'value', 'sources', 'policy', 'records', 'corrections', 'admit', 'unit', 'type', 'span']);
+const NOT_NAMES: ReadonlySet<string> = new Set(['label', 'heading', 'rationale', 'explains', 'action', 'strength', 'question', 'answers', 'id', 'version', 'file', 'sha256', 'quotes', 'reason', 'code', 'field', 'value', 'sources', 'policy', 'records', 'corrections', 'admit', 'unit', 'type', 'span', 'length', 'quantity']);
 
 /**
  * The declarations that no recommendation, finding, applicability or route depends on, each with what a message

@@ -128,7 +128,7 @@ describe('reading (clinical vocabulary design 5)', () => {
 
   it('says that advances daily needs while (R-ADV-0)', () => {
     expect(errors(reading(['advances daily']))).toEqual([
-      'SYNTAX_ERROR 10:3 \'advances daily\' needs \'while\' and the name of a define, such as: advances daily while "Currently pregnant". Without it the reading would go on growing after the pregnancy has ended.',
+      'SYNTAX_ERROR 10:3 \'advances daily\' needs \'while\' and the name of a define, such as: advances daily while "Still counting". Without it the reading would go on growing after what it counts has ended.',
     ]);
     expect(first<ReadingNode>(reading(['advances daily'])).advances).toMatchObject({ while: null });
   });
@@ -163,7 +163,7 @@ describe('reaches and the short form (time addendum 5.2 and 6)', () => {
 
   it('says that reaches needs while', () => {
     expect(errors(reading(['reaches 40 weeks on dueDate']))).toEqual([
-      'SYNTAX_ERROR 10:3 \'reaches\' needs \'while\' and the name of a define, such as: reaches 40 weeks on dueDate while "Currently pregnant". Without it the reading would go on growing after the pregnancy has ended.',
+      'SYNTAX_ERROR 10:3 \'reaches\' needs \'while\' and the name of a define, such as: reaches 10 weeks on plannedEnd while "Still counting". Without it the reading would go on growing after what it counts has ended.',
     ]);
   });
 
@@ -224,10 +224,10 @@ describe('reaches and the short form (time addendum 5.2 and 6)', () => {
   it('refuses admit episode earlier at the word, and reads episode any (R-HIST-7)', () => {
     const admit = (episode: string) => [`admit episode ${episode}, encounter any, kind none`];
     expect(errors(reading(admit('earlier'), ['admit']))).toEqual([
-      "SYNTAX_ERROR 9:17 'episode earlier' is for evidence only. On a reading, two pregnancies would give two values, and no rule says how to join them.",
+      "SYNTAX_ERROR 9:17 'episode earlier' is for evidence only. On a reading, two earlier episodes would give two values, and no rule says how to join them.",
     ]);
     expect(errors(event(admit('earlier'), ['admit']))).toEqual([
-      "SYNTAX_ERROR 10:17 'episode earlier' is for evidence only. On an event, two pregnancies would give two values, and no rule says how to join them.",
+      "SYNTAX_ERROR 10:17 'episode earlier' is for evidence only. On an event, two earlier episodes would give two values, and no rule says how to join them.",
     ]);
     const [diagnostic] = parse(reading(admit('earlier'), ['admit'])).diagnostics;
     expect(diagnostic!.span.end.column).toBe(24);

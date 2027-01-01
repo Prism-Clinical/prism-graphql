@@ -47,6 +47,7 @@ export type StatementNode =
   | ExpansionNode
   | CitationNode
   | CoversNode
+  | PeriodNode
   | EvidenceNode
   | ApplicabilityNode
   | DefineNode
@@ -118,6 +119,34 @@ export interface QuoteNode {
   readonly span: Span;
   readonly line: NumberNode;
   readonly text: TextNode;
+}
+
+/** `period "Name"`: a timeframe that the care plan describes (R-PREG-1). */
+export interface PeriodNode {
+  readonly kind: 'period';
+  readonly span: Span;
+  readonly name: TextNode;
+  /** `one for each <field>`: the field by which a record names its own timeframe (R-PREG-4). */
+  readonly oneForEach: { readonly span: Span; readonly field: TextNode } | null;
+  /** In written order, which has a meaning: the first that is on file is used (R-PREG-2). */
+  readonly starts: readonly PeriodStartNode[];
+  readonly ends: { readonly span: Span; readonly event: TextNode } | null;
+  /** Null only when the clause is missing, which is reported as MISSING_CLAUSE. */
+  readonly lastsAtMost: { readonly span: Span; readonly quantity: QuantityNode } | null;
+  readonly checkVisits: { readonly span: Span } | null;
+  readonly rationale: TextNode | null;
+  readonly cites: readonly TextNode[];
+}
+
+/** `starts on "E"`, `starts 40 weeks before "E"`, `starts 2 days after "E"` or `starts <field> before "E"`. */
+export interface PeriodStartNode {
+  readonly span: Span;
+  readonly where: 'on' | 'before' | 'after';
+  /** The written length. Null for `on`, and when `field` gives the length. */
+  readonly length: QuantityNode | null;
+  /** The quantity field of the event's record that gives the length. */
+  readonly field: TextNode | null;
+  readonly event: TextNode;
 }
 
 /** `covers '<file>' lines A to B`: the source lines the program accounts for. */
@@ -276,6 +305,14 @@ export interface AfterEventNode {
   readonly countsWhenMissing: boolean;
 }
 
+/** `during current "P"` or `during earlier "P" through 12 weeks after` (R-PREG-5). */
+export interface DuringNode {
+  readonly span: Span;
+  readonly which: 'current' | 'earlier';
+  readonly period: TextNode;
+  readonly through: QuantityNode | null;
+}
+
 export type RecordClass = 'established' | 'refuted' | 'indeterminate';
 
 /** `use agreed`, `use latest`, `use first`, or `use latest only when A follows B, …` (R-DIS-1, R-DIS-8). */
@@ -314,6 +351,8 @@ export interface SelectionNode {
   readonly countsFrom: AfterEventNode | null;
   /** One for each event, in written order. */
   readonly notWithin: readonly AfterEventNode[];
+  /** Absent when it is not written. */
+  readonly during?: DuringNode;
   readonly use: UseNode | null;
   readonly ask: AskNode | null;
 }

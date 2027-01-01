@@ -237,7 +237,7 @@ function render(programPath: string, scenarioPath: string, description: string |
   const recs = decls.filter((x) => x.kind === 'Recommendation');
   if (recs.length > 0) {
     // R1 §3 output; in preview, R1 §4 authoring markers (never patient Unknown). Not a Finding.
-    out.push('', 'Recommendations (an ActionProposal is not approval, an order or delivery; no safety assessment ran)');
+    out.push('', 'Recommendations (an ActionProposal is not approval, an order or an action taken; no safety assessment ran)');
     const c = (x: Json) => ('marker' in x ? show(x as Value) : show(x.decision as Value));
     for (const d of recs) {
       const o = r.outputs[d.id] as Json;
