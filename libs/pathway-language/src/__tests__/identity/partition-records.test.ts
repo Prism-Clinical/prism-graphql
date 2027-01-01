@@ -230,20 +230,21 @@ describe('P4.2b what was stated in two ways and is the same', () => {
   const author = (value: UnreadValue): EvidenceRecord => record({ author: malformed(value) });
   const a = { members: { system: 'cs', code: 'a' } };
   const b = { members: { system: 'cs', code: 'b' } };
-  // A readable value stated as malformed. The builder takes it, and the engine then reads the value. A case file
-  // may state the last three this way and not the first three (`allowed` in src/case/parse.ts).
-  it.each<[string, EvidenceRecord, EvidenceRecord]>([
-    ['an assertion', RECORD, sent('Affirmed')],
-    ['a text field', RECORD, record({ episode: malformed('E1') })],
-    ['permissions', RECORD, permissions(malformed(['p1', 'p2']))],
-    ['one code', coded(code('cs', 'a')), concept(a)],
-    ['two codes', coded(code('cs', 'a'), code('cs', 'b')), concept([a, b])],
-    ['an author', RECORD, author({ members: { actor: 'u1', permissions: ['p1', 'p2'] } })],
-  ])('a readable value stated as malformed: %s', (_what, x, y) => {
-    expect(records(x, y)).toBe('same');
+  // A readable value stated as malformed. The stages read what arrived in a malformed field, so the builder
+  // refuses it (card P3.2a): a field that was read is stated as present. Until that card the builder took it,
+  // and the two were one record.
+  it.each<[string, EvidenceRecord]>([
+    ['an assertion', sent('Affirmed')],
+    ['a text field', record({ episode: malformed('E1') })],
+    ['permissions', permissions(malformed(['p1', 'p2']))],
+    ['one code', concept(a)],
+    ['two codes', concept([a, b])],
+    ['an author', author({ members: { actor: 'u1', permissions: ['p1', 'p2'] } })],
+  ])('a readable value stated as malformed is refused: %s', (_what, y) => {
+    expect(() => buildRecord(y)).toThrow(/is stated as malformed, and it holds a value that the field allows/);
   });
   it.each<[string, EvidenceRecord, EvidenceRecord]>([
-    ['beside a readable code', concept(a), concept({ members: { system: 'cs', code: 'a', display: 'X' } })],
+    ['beside a readable code', coded(code('cs', 'a')), concept({ members: { system: 'cs', code: 'a', display: 'X' } })],
     ['alone in a code', concept({ members: { foo: '1' } }), concept({ members: { foo: '2' } })],
     ['alone in an author', author({ members: { foo: '1' } }), record({ author: present({ actor: absent, permissions: absent }) })],
     ['alone in a corrected record', record({ supersedes: malformed({ members: { foo: '1' } }) }), record({ supersedes: malformed({ members: { foo: '2' } }) })],

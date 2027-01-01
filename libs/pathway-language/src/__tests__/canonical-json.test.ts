@@ -59,5 +59,6 @@ it('RFC 8785 text is written only by the old JSON compiler and for the text S1 r
   // `s1/payload.ts` has it, and uses it once: for the text that S1 retains and that orders otherwise equal results.
   expect(code('s1/payload.ts').match(/canonicalJson/g)).toHaveLength(2);
   expect(naming(/from 'canonicalize'/)).toEqual(['s1/payload.ts']);
-  expect(naming(/createHash/)).toEqual(['identity/encode.ts']);
+  // `text/citations.ts` hashes no identity: it checks the SHA-256 of a cited document's own text, as the author wrote it (R-FIX-7).
+  expect(naming(/createHash/)).toEqual(['identity/encode.ts', 'text/citations.ts']);
 });

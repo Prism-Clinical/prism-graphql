@@ -7,7 +7,8 @@
  */
 import * as fromRecords from '../execute/from-records';
 import { RawExecutionConfigurationError, type NodeRef } from '../index';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { parseCases } from '../case/parse';
@@ -353,5 +354,89 @@ describe('try:ppl reads text (card P3.17)', () => {
     expect(other.code).toBe(EXIT.input);
     expect(other.stderr).toMatch(/refuted\.pplcase:\d+:3 TYPE_MISMATCH This case is written for the library schematic\.demo-finding, and the program given is trial\.gerd\.synthetic-assessment\. It was not run\./);
     expect(tryPpl('--program', TEXT, '--scenario', textCase('refuted'), '--case')).toMatchObject({ code: EXIT.input });
+  });
+});
+
+// ---------- Card P6.15, the part that needed P3.17: --documents <folder>
+describe('try:ppl --documents checks the citations of a text program (card P6.15)', () => {
+  const TEXT = 'try/programs/schematic.ppl';
+  const CASE = 'try/scenarios/refuted.pplcase';
+  const DOC = 'Title\nThe schematic finding\nLast line\n';
+  const sha = (text: string) => createHash('sha256').update(text, 'utf8').digest('hex');
+  /** The schematic program with one citation added to its definitions. */
+  const program = (name: string, hash = sha(DOC), quote = 'The schematic finding') =>
+    write(name, readFileSync(join(ROOT, TEXT), 'utf8').replace('definitions {\n', `definitions {\n  citation "C"\n    file 'source.md'\n    sha256 '${hash}'\n    lines 2 to 2\n    quote line 2 '${quote}'\n\n`));
+  const documents = (name: string, files: Record<string, string>) => {
+    const folder = join(dir, name);
+    mkdirSync(folder);
+    for (const [file, text] of Object.entries(files)) writeFileSync(join(folder, file), text);
+    return folder;
+  };
+  const plain = tryPpl('--program', TEXT, '--scenario', CASE);
+
+  it('a citation that matches its document: the run is the run without --documents', () => {
+    const r = tryPpl('--program', program('cited.ppl'), '--scenario', CASE, '--documents', documents('docs-ok', { 'source.md': DOC }));
+    expect([r.code, r.stderr]).toEqual([EXIT.evaluated, '']);
+    expect(r.stdout).not.toContain('Citations:');
+    // All but the banner and the line that names the program file.
+    const rest = (out: string) => out.split('\n').filter((l) => !l.startsWith('Program:'));
+    expect(rest(r.stdout)).toEqual(rest(plain.stdout));
+  });
+  it('a wrong hash and a wrong quote refuse the program, each named at its line', () => {
+    const folder = documents('docs-bad', { 'source.md': DOC });
+    const hash = tryPpl('--program', program('hash.ppl', sha('other')), '--scenario', CASE, '--documents', folder);
+    expect(hash.code).toBe(EXIT.compileRefused);
+    expect(hash.stdout).toMatch(/hash\.ppl:\d+:\d+ CITATION_HASH /);
+    const quote = tryPpl('--program', program('quote.ppl', sha(DOC), 'The  schematic finding'), '--scenario', CASE, '--documents', folder);
+    expect(quote.code).toBe(EXIT.compileRefused);
+    expect(quote.stdout).toMatch(/quote\.ppl:\d+:\d+ CITATION_QUOTE /);
+  });
+  it('a document that is not in the folder: the program still runs, and the warning is shown above the result', () => {
+    const r = tryPpl('--program', program('unchecked.ppl'), '--scenario', CASE, '--documents', documents('docs-empty', { 'other.md': DOC }));
+    expect([r.code, r.stderr]).toEqual([EXIT.evaluated, '']);
+    expect(r.stdout).toMatch(/^Citations: 1 warning\(s\)\n.*unchecked\.ppl:\d+:\d+ CITATION_NOT_CHECKED [^\n]+\n/);
+    expect(r.stdout).toContain('  f.demo  False');
+  });
+  it('the name of a citation\'s file is matched as a name: a folder inside the folder is not looked into', () => {
+    const folder = documents('docs-nested', {});
+    mkdirSync(join(folder, 'inner'));
+    writeFileSync(join(folder, 'inner', 'source.md'), DOC);
+    const r = tryPpl('--program', program('nested.ppl'), '--scenario', CASE, '--documents', folder);
+    expect(r.stdout).toMatch(/CITATION_NOT_CHECKED/);
+  });
+  it('without --documents no citation is checked, whatever it holds: the program runs, and the citation is on the publication list (card P6.16)', () => {
+    const r = tryPpl('--program', program('silent.ppl', sha('other')), '--scenario', CASE);
+    expect([r.code, r.stderr]).toEqual([EXIT.evaluated, '']);
+    expect(r.stdout).not.toMatch(/Citations:|CITATION_HASH/);
+    expect(r.stdout).toMatch(/^Publication: blocked by 1 item\(s\)\n.*silent\.ppl:\d+:\d+ CITATION_NOT_CHECKED /);
+  });
+  it('input errors: a folder that is not there, no folder named, and a JSON program', () => {
+    const missing = tryPpl('--program', program('m.ppl'), '--scenario', CASE, '--documents', join(dir, 'nowhere'));
+    expect(missing.code).toBe(EXIT.input);
+    expect(missing.stderr).toMatch(/cannot read the documents folder/);
+    expect(tryPpl('--program', TEXT, '--scenario', CASE, '--documents').code).toBe(EXIT.input);
+    const json = tryPpl('--program', 'try/programs/schematic.ppl.json', '--scenario', scenario('refuted'), '--documents', documents('docs-json', {}));
+    expect(json.code).toBe(EXIT.input);
+    expect(json.stderr).toMatch(/--documents is for a \.ppl program/);
+  });
+});
+
+// ---------- Card P6.16: the list of what blocks publication, printed for a text program
+describe('try:ppl prints what blocks publication (card P6.16)', () => {
+  const CASE = 'try/scenarios/refuted.pplcase';
+  it('a program with nothing on the list says so, above the result, and claims nothing more', () => {
+    const r = tryPpl('--program', 'try/programs/schematic.ppl', '--scenario', CASE);
+    expect(r.stdout).toMatch(/^Publication: nothing on the list of what blocks it\. [^\n]+\nPPL trial runner/);
+    expect(r.stdout).not.toMatch(/\b(approved|safe)\b/i);
+  });
+  it('a preview with undecided items names each of them', () => {
+    const patient = readFileSync(join(ROOT, CASE), 'utf8').replace('"schematic.demo-finding"', '"schematic.demo-finding-preview"').split('\n').filter((l) => !l.trim().startsWith('expect ')).join('\n');
+    const r = tryPpl('--program', 'try/programs/schematic-preview.ppl', '--scenario', write('preview.pplcase', patient), '--preview');
+    expect(r.code).toBe(EXIT.evaluated);
+    expect(r.stdout).toMatch(/^Publication: blocked by \d+ item\(s\)\ntry\/programs\/schematic-preview\.ppl:\d+:\d+ UNDECIDED_ITEM /);
+  });
+  it('--json and a JSON program are unchanged: the list is not printed', () => {
+    expect(tryPpl('--program', 'try/programs/schematic.ppl', '--scenario', CASE, '--json').stdout).not.toContain('Publication:');
+    expect(tryPpl('--program', 'try/programs/schematic.ppl.json', '--scenario', 'try/scenarios/refuted.json').stdout).not.toContain('Publication:');
   });
 });

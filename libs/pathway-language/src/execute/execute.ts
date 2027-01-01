@@ -408,7 +408,12 @@ function evaluate<R>(pkg: CompiledPackage | PreviewPackage, evidence: ReadonlyMa
       attributes.push([d.id, { label: d.label, heading: d.heading, cites: d.cites }]);
     }
   }
-  return { outputs, trace, attributes };
+  /** P6.11: the names that matter to any finding or recommendation of this one evaluation (`matters()`, card P6.9). */
+  const whatMatters = (): ReadonlySet<string> => {
+    const now = { declarations: new Map([...values].map(([id, v]) => [id, settled(v)])), conditions };
+    return new Set(pkg.declarations.flatMap((d) => (d.kind === 'Finding' || d.kind === 'Recommendation' ? [...matters(pkg, d.id, now)] : [])));
+  };
+  return { outputs, trace, attributes, whatMatters };
 }
 
 // ---------- Recommendation (normal mode; R1 §3, provider-assessment-loop R4)
@@ -576,6 +581,10 @@ export function evaluateProgram<R>(
   // Pairs → own data properties (detach), so IDs such as `__proto__` stay ordinary keys.
   return { outputs: Object.fromEntries(outputs), findingAttributes: Object.fromEntries(attributes), trace };
 }
+
+/** Internal, for query Needs (card P6.11): one evaluation of the program, and what matters to any of its findings or recommendations. */
+export const evaluateWhatMatters = <R>(pkg: CompiledPackage, evidence: ReadonlyMap<string, EvidenceOf<R>>, refs: RefOps<R>): ReadonlySet<string> =>
+  evaluate(pkg, evidence, refs, 'computed').whatMatters();
 
 function run(pkg: CompiledPackage | PreviewPackage, evidence: Map<string, SuppliedEvidence>) {
   return {

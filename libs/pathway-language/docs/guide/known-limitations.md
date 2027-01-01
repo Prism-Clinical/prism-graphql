@@ -4,7 +4,7 @@ These are the current limits of the experimental subset. Part 2's [Limitations](
 
 - **Policy:** one evidence policy (`explicit-assertion-v0`), one fictional record model (`demo-model/DemoAssessment@0.1`) and one correction-authority rule.
 - **Language:** only the first compiler subset: `evidenceValue`, `all`, Predicates, Findings and one Education Recommendation kind. There is no `any` or `not` as an authored form, no Choice and no other action kinds.
-- **Admissibility:** each rule recognizes exactly one authored shape. Episode-only admissibility is accepted as a contract but not implemented.
+- **Admissibility:** each rule recognizes exactly one authored shape. Episode-only admissibility is implemented (corrected under R-FIX-9; this sentence said it was not).
 - **Terminology:** flat pinned value-set expansions only, with no terminology service.
 - **No clock:** no temporal rules or recency.
 - **Needs:** query-level identity, existence and deferral only, with no lifecycle, obligations, program-level materiality or acquisition.

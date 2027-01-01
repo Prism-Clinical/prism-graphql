@@ -7,9 +7,120 @@ This page is short on purpose. It says what the package is and where each subjec
 The package holds two things:
 
 - **The engine that runs today** (`src/compile/`, `src/s1/` to `src/s7/`, `src/execute/` and the files beside them). The guide describes this engine, and in places still shows its older JSON program form (`*.ppl.json`). The commands run text programs (`*.ppl`) on cases (`*.pplcase`) only, since card P5.8.
-- **The text parser** (`src/text/`), phase 1 of the plan that replaces JSON with PPL text. The guide does not describe it yet. Its rules are in the [foundation spec](../../docs/superpowers/specs/2026-12-24-ppl-text-cql-foundation-design.md) and its build cards are in the [plan](../../docs/superpowers/plans/2026-12-24-ppl-foundation/README.md), cards P1.1 to P1.10.
+- **The text language** (`src/text/`, `src/case/`): programs written as PPL text (`*.ppl`) and cases written as text (`*.pplcase`), compiled for the same engine. It is described in [The text language](#the-text-language) below. Its rules are in the [foundation spec](../../docs/superpowers/specs/2026-12-24-ppl-text-cql-foundation-design.md) and its build cards are in the [plan](../../docs/superpowers/plans/2026-12-24-ppl-foundation/README.md). Text replaces JSON; the JSON form is still read until card P5.8 removes it.
 
 Sessions working here: read [`CLAUDE.md`](CLAUDE.md) first.
+
+## The text language
+
+Experimental and nonclinical, like the rest of the package: **not for patient care**. A program that compiles is not a program that is clinically right.
+
+**A program** is one text file. It starts with `ppl 2`, names its library, and then holds statements in any order; order never changes the meaning. What gives a name its meaning (code systems, value sets, expansions, citations) stands in one `definitions { … }` section. The shortest complete example is [`try/programs/schematic.ppl`](try/programs/schematic.ppl):
+
+```text
+ppl 2
+library "schematic.demo-finding" version '0'
+nonclinical
+
+definitions {
+  codesystem "demo-cs": 'demo-cs'
+  valueset "demo-vs/item-x": 'demo-vs/item-x' version '1'
+  expansion "demo-vs/item-x" covers "demo-cs" codes { 'item-x' from "demo-cs" }
+}
+
+applicability "applicability": true
+
+evidence "q.demo"
+  policy 'explicit-assertion' version '0'
+  records 'demo-model/DemoAssessment' version '0.1'
+  sources 's1', 's2'
+  concept in "demo-vs/item-x"
+  corrections 'demo-policy/same-source-amend' version '1'
+  admit episode same, encounter same, kind 'ClinicianDocumented', 'PatientReport'
+  established when assertion = 'Affirmed'
+  refuted when assertion = 'Denied'
+
+define "p.demo": "q.demo".value
+
+finding "f.demo": "applicability" and "p.demo"
+  label 'Schematic finding: demonstration item affirmed (nonclinical)'
+```
+
+Names are in double quotes and text values in single quotes. `evidence` says which records count and what they establish or refute; `define` names a condition; `finding` and `recommendation` are what a run reports. An `undecided` item marks a decision the author has not made: the program then compiles only as a preview and cannot be published. The grammar, [`src/text/grammar/Ppl.g4`](src/text/grammar/Ppl.g4), is the authority for what is read. It reads more than the compiler accepts today; a statement that is read and not yet built is refused with `NOT_AVAILABLE_YET`. A larger synthetic example is [`try/gerd/synthetic.ppl`](try/gerd/synthetic.ppl).
+
+**A case** (`*.pplcase`) states one patient's records, what the sources covered, and the results the author expects, for example [`try/scenarios/refuted.pplcase`](try/scenarios/refuted.pplcase). Expected results are compared after the run and never change it.
+
+**Running it.** From the library: `compileText(sourceText, fileName, options?)` gives a package or diagnostics, `compileTextPreview` accepts undecided items, and `publicationBlockers(result)` lists what blocks publication. The library opens no file. From the command line, in `libs/pathway-language`:
+
+```bash
+npm run -s try:ppl -- --program try/programs/schematic.ppl --scenario try/scenarios/established.pplcase
+npm run -s try:ppl -- --program try/programs/schematic.ppl --scenario try/scenarios/conflicting.pplcase --full
+npm run -s try:ppl -- --program try/programs/schematic.ppl --scenario try/scenarios/refuted.pplcase --json
+npm run -s try:ppl -- --program try/programs/schematic.ppl --scenario try/scenarios/refuted.pplcase --documents try/programs
+```
+
+`--documents <folder>` checks the program's citations against the files in that folder. More commands, the assessment commands and the exit codes: [`try/README.md`](try/README.md).
+
+**Citations.** A citation names a document, its SHA-256, a line range and quotes on stated lines. These are checked only when the documents are supplied (`options.documents`, or `--documents`). The check shows that the quoted text exists, not that it supports the rule. Line numbers written inside prose (`explains`, `rationale`) are not checked; a reference that must be checked belongs in `cites`.
+
+**Stored programs are kept as text.** If programs are stored later, the source text is stored as text, not in a JSON column (R-EDGE-2). The text is the only source; everything else is made from it.
+
+### Diagnostic codes
+
+Every diagnostic has a code, a place in the source (`file:line:column`), and a plain sentence. An error refuses the program. A warning does not.
+
+| Code | Kind | Meaning |
+|---|---|---|
+| `SOURCE_TOO_LARGE` | error | The file is larger than 131,072 bytes |
+| `SOURCE_ENCODING` | error | The file is not valid Unicode text |
+| `HIDDEN_CHARACTER` | error | A character that cannot be seen, or that changes how the text is shown, is in the file |
+| `NESTING_TOO_DEEP` | error | Parentheses, brackets, braces and `not` are nested more than 64 deep |
+| `SYNTAX_ERROR` | error | The text cannot be read as PPL at this place |
+| `UNSUPPORTED_LANGUAGE_VERSION` | error | The first line names a language version other than `ppl 2` |
+| `REPEATED_CLAUSE` | error | A clause or section that may appear once appears again |
+| `MISSING_CLAUSE` | error | A clause that the statement needs is not written |
+| `LIMIT_NOT_ALONE` | error | A limit is not the whole condition of a `define` of its own |
+| `CQL_NOT_SUPPORTED` | error | A CQL feature that PPL has decided not to take |
+| `CQL_RESERVED` | error | A CQL feature that PPL keeps for later and no rule needs yet |
+| `NOT_AVAILABLE_YET` | error | Part of the language that is read and not yet built |
+| `CHOICE_TOO_FEW_OPTIONS` | error | A choice has fewer than two options |
+| `DUPLICATE_NAME` | error | Two statements have the same name |
+| `UNDEFINED_REFERENCE` | error | A name is used and nothing defines it |
+| `TYPE_MISMATCH` | error | A value or name of one type stands where another type is needed |
+| `EXCLUSIVE_BRANCH_OVERLAP` | error | One record would be both established and refuted |
+| `UNDECIDED_ITEM` | error | An undecided item, in a normal compilation. A preview accepts it, and it still blocks publication |
+| `ROUTE_REACHES_NOTHING` | error | A root, step or choice leads to no recommendation |
+| `RECOMMENDATION_NOT_REACHED` | error | A recommendation is indicated by routes and no route leads to it |
+| `RECOMMENDATION_FLAT_AND_ROUTED` | error | A recommendation has a condition of its own and a route also leads to it |
+| `MERGE_NOT_AT_RECOMMENDATION` | error | `recommend` names something that is not a recommendation |
+| `DUPLICATE_ACTION` | error | Two recommendations have the same action, word for word |
+| `SIMILAR_ACTION` | warning | Two actions differ only in capital letters or spacing |
+| `OVERRIDE_LOOP` | error | Overrides lead back to where they start |
+| `CYCLIC_EXECUTION_DEPENDENCY` | error | Statements depend on each other in a loop |
+| `RECOMMENDATION_NEVER_PROPOSED` | error | No patient could ever be proposed this recommendation |
+| `EVIDENCE_NEVER_MATCHES` | error | No record could ever count for this evidence |
+| `CONDITION_CONSTANT` | warning | A condition is always true or always false |
+| `CLAUSE_NO_EFFECT` | warning | A clause never changes the result |
+| `UNUSED_DECLARATION` | warning | A statement that no finding and no recommendation depends on |
+| `ANALYSIS_LIMIT` | warning | A recommendation depends on more than 20 items, so whether it can be proposed was not checked |
+| `CITATION_HASH` | error | The supplied document does not have the SHA-256 the citation states |
+| `CITATION_LINES` | error | The citation's lines are not in the document |
+| `CITATION_QUOTE` | error | A quote is not on its stated line, or the line is outside the cited range |
+| `CITATION_NOT_CHECKED` | warning | The cited document was not supplied. It blocks publication |
+| `CITATION_MISSING` | warning | A recommendation cites no source |
+| `LABEL_NOT_QUOTED` | warning | A finding's label or heading is not in the lines it cites |
+
+A case file reports its own errors with the same codes, mostly `SYNTAX_ERROR`, `MISSING_CLAUSE` and `REPEATED_CLAUSE`.
+
+### Current limits of the text language
+
+- **Six checks are built and not yet switched on.** `RECOMMENDATION_NEVER_PROPOSED`, `EVIDENCE_NEVER_MATCHES`, `ANALYSIS_LIMIT`, `CONDITION_CONSTANT`, `CLAUSE_NO_EFFECT` and `UNUSED_DECLARATION` come from `analyzeProgram` and `analyzeWarnings` in `src/text/analyze.ts`. `compileText` does not call them until card P6.8.
+- **Citations are checked only when documents are supplied.** Without them a compile result does not say whether a citation was checked.
+- **One evidence policy.** `explicit-assertion` version `0`; the newer policy and the choices about disagreeing records are later cards (P6.2 to P6.7).
+- **One action kind** for a recommendation, `education`.
+- **The JSON program form still exists, for now.** The commands run text programs on cases only (card P5.8). A `*.ppl.json` program is still compiled until card P5.9, and no case runs against one. A text program has language version `ppl-2` and a JSON one `ppl-1`, so their rule identities differ by design.
+- **Named timeframes (card P6.7n)** are read and checked (`period`, `during`), but no program that uses `during` runs yet. The cards that make them work are not built.
+- **The publication list is not an approval.** It holds errors, undecided items and unchecked citations. Clinical review is separate and is not built.
 
 ## Overview
 
@@ -77,6 +188,8 @@ The local commands and what each CI job runs: [docs/guide/testing-and-ci.md](doc
 | `src/compile/`, `src/s1/` to `src/s7/`, `src/execute/` | Compiler, evidence pipeline and execution for JSON programs |
 | `src/text/` | The text parser: source checks, syntax errors and the tree |
 | `src/text/analyze.ts` | Finds recommendations that can never be proposed (card P6.12) evidence that no record can match (card P6.13) and, as warnings, what is written and changes nothing (card P6.14), before any patient is seen. Not connected to the compiler until phase 6 |
+| `src/text/citations.ts` | Checks each citation against the document it names: hash, lines and quotes (card P6.15). The caller supplies the documents as text; the library opens no file. Runs only when `compileText` is given `documents` |
+| `src/publication.ts` | `publicationBlockers`: one list of what blocks the publication of a text program: errors, undecided items and unchecked citations (card P6.16). `try:ppl` prints it above the result for a `.ppl` program. An empty list is no approval |
 | `src/text/grammar/Ppl.g4` | The grammar. Edit this file, then run `npm run gen:grammar` |
 | `src/text/grammar/generated/` | The parser generated from the grammar. Never edit or read it by hand |
 | `src/time/` | The time module, part A: dates and moments as text, day and hour counts, order, and the table of length words. Imports nothing (card P3.0a) |
@@ -94,7 +207,7 @@ The full table for the engine: [docs/guide/source-map.md](docs/guide/source-map.
 
 ## Known limitations
 
-[docs/guide/known-limitations.md](docs/guide/known-limitations.md). The sentence that rule R-FIX-9 of the foundation spec names as `README.md:495` is now in that file.
+[docs/guide/known-limitations.md](docs/guide/known-limitations.md). The sentence that rule R-FIX-9 of the foundation spec names as `README.md:495` is in that file, and is corrected there: episode-only admissibility is implemented.
 
 ## Documentation map
 

@@ -16,10 +16,25 @@
 import { compiledKind, detach } from './compile/compile';
 import type { CompiledPackage } from './compile/types';
 import { QuerySelectionConfigurationError, selectForQuery } from './bound';
-import { captureInput, type RawExecutionInput } from './execute/raw';
+import { evaluateWhatMatters } from './execute/execute';
+import { captureInput, NODE_REFS, type RawExecutionInput } from './execute/raw';
 import { NeedIdentityConfigurationError, needIdentity, readFields, type EpisodeOnlyNeedKey, type NeedKey, type UnresolvedBinding } from './identity';
 import type { Cause } from './execute/types';
 import { QueryEvidenceConfigurationError, queryEvidence, type QueryEvidenceResult } from './s6/evidence';
+
+/**
+ * TEMPORARY until P6.8, and off: a question is asked only where its evidence matters to a finding or a recommendation
+ * (SPEC R-FIX-6, card P6.11). Only tests turn it on. Off, every unresolved query has a Need, as it always did.
+ */
+export const questionsOnlyWhereTheyMatter = { on: false };
+
+/**
+ * The one exception, and the only place that states it: records that disagree are asked about whether or not the
+ * evidence matters (R-FIX-4, R-FIX-6). A default, not a fixed rule: P6.24 lets a care plan say otherwise, here.
+ * GAP: the three kinds of disagreement and their own question come with P6.3, P6.5 and P6.7; until then the only
+ * sign of a disagreement is the `Conflicting` cause.
+ */
+export const alwaysAsked = (causes: readonly Cause[]): boolean => causes.includes('Conflicting');
 
 /** Invalid API input. Never a Need, a deferral or a patient-evidence cause. */
 export class QueryNeedConfigurationError extends Error {}
@@ -75,10 +90,18 @@ export function queryNeed(input: QueryNeedInput): QueryNeedResult {
   );
   let identity: ReturnType<typeof needIdentity>;
   let evaluation: QueryEvidenceResult;
+  let unasked = false;
   try {
     identity = needIdentity({ package: pkg, query, subject: run.subject, contextEpisode: run.contextEpisode, contextEncounter: run.contextEncounter });
     const s4 = selectForQuery({ ...run, package: pkg, query });
     evaluation = queryEvidence({ package: pkg, query, s4 });
+    const ev = evaluation.evidence;
+    if (questionsOnlyWhereTheyMatter.on && ev.status === 'Unresolved' && !alwaysAsked(ev.causes)) {
+      // The whole program, once, from the same captured input: `matters()` runs inside that evaluation.
+      const all = pkg.declarations.flatMap((d) => (d.kind === 'EvidenceQuery' ? [d.id] : []));
+      const evidence = new Map(all.map((id) => [id, id === query ? ev : queryEvidence({ package: pkg, query: id, s4: selectForQuery({ ...run, package: pkg, query: id }) }).evidence]));
+      unasked = !evaluateWhatMatters(pkg, evidence, NODE_REFS).has(query);
+    }
   } catch (e) {
     if (e instanceof NeedIdentityConfigurationError || e instanceof QuerySelectionConfigurationError || e instanceof QueryEvidenceConfigurationError) return fail(e.message);
     throw e;
@@ -86,7 +109,7 @@ export function queryNeed(input: QueryNeedInput): QueryNeedResult {
 
   const ev = evaluation.evidence;
   let need: QueryNeed;
-  if (ev.status === 'Known') need = { kind: 'none' };
+  if (ev.status === 'Known' || unasked) need = { kind: 'none' };
   else if ('key' in identity) need = { kind: 'evidence', key: identity.key, causes: ev.causes };
   else if ('unresolvedBindings' in identity) need = { kind: 'deferred', unresolvedBindings: identity.unresolvedBindings };
   // Unreachable: a CompiledPackage holds complete contracts only.

@@ -11,7 +11,7 @@
  * (a configuration error). Anything else is an unexpected defect: it propagates (main prints the
  * stack and exits 70) and is never reported as patient uncertainty.
  */
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
   experimentalCompile,
@@ -31,6 +31,7 @@ import type { CompiledPackage, PreviewPackage } from '../compile/types';
 import type { RawPreviewQueryResult } from '../execute/raw';
 import { quote } from '../quote';
 import { compileText, compileTextPreview } from '../text/compile';
+import { publicationBlockers } from '../publication';
 import type { PplDiagnostic } from '../text/diagnostic';
 import { ASSESS_USAGE, runAssess } from './try-assess';
 
@@ -44,7 +45,8 @@ export interface RunOutput {
 
 export class InputError extends Error {}
 
-const USAGE = `usage: npm run try:ppl -- --program <file.ppl> --scenario <file.pplcase> [--case "name"] [--preview] [--full]
+const USAGE = `usage: npm run try:ppl -- --program <file.ppl> --scenario <file.pplcase> [--case "name"] [--documents <folder>] [--preview] [--full]
+  --documents  a folder with the cited documents; each citation is checked against the file whose name is its \`file\`
   --case     the case of the file to run; needed when the file holds more than one
   --preview  compile for preview: authoring holes become markers (publication stays blocked)
   --full     also print the program trace
@@ -73,7 +75,7 @@ function readJson(path: string, what: string): unknown {
 }
 
 function parseArgs(argv: readonly string[]) {
-  const a = { program: null as string | null, scenario: null as string | null, case: null as string | null, preview: false, json: false, full: false, help: false };
+  const a = { program: null as string | null, scenario: null as string | null, case: null as string | null, documents: null as string | null, preview: false, json: false, full: false, help: false };
   for (let i = 0; i < argv.length; i++) {
     const x = argv[i];
     if (x === '--program' || x === '--scenario') {
@@ -84,6 +86,10 @@ function parseArgs(argv: readonly string[]) {
       const v = argv[++i];
       if (v === undefined) throw new InputError('--case needs the name of a case');
       a.case = v;
+    } else if (x === '--documents') {
+      const v = argv[++i];
+      if (v === undefined || v.startsWith('--')) throw new InputError('--documents needs a folder');
+      a.documents = v;
     } else if (x === '--preview') a.preview = true;
     else if (x === '--full') a.full = true;
     else if (x === '--json') a.json = true;
@@ -262,8 +268,25 @@ export function diagnosticLines(diagnostics: readonly PplDiagnostic[], sources: 
   });
 }
 
+/**
+ * The cited documents of `--documents <folder>` (card P6.15): each file directly in the folder, as text, under its
+ * file name. That name is what a citation's `file` must say; it is matched as a name and never followed as a path.
+ */
+function readDocuments(folder: string): Map<string, string> {
+  let names: string[];
+  try {
+    names = readdirSync(folder, { withFileTypes: true }).filter((entry) => entry.isFile()).map((entry) => entry.name).sort();
+  } catch (e) {
+    throw new InputError(`cannot read the documents folder ${folder}: ${(e as Error).message}`);
+  }
+  return new Map(names.map((name) => [name, readText(resolve(folder, name), 'document')]));
+}
+
 function runText(a: Args, cwd: string): RunOutput {
-  const done = (code: number, stdout: string, stderr = '') => ({ code, stdout, stderr });
+  /** What the citation check found in a program that compiled; shown above the result. */
+  let citations = '';
+  let publication = '';
+  const done = (code: number, stdout: string, stderr = '') => ({ code, stdout: code === EXIT.evaluated && !a.json ? citations + publication + stdout : stdout, stderr });
   const mode = a.preview ? 'preview' : 'normal';
   const head = ['PPL trial runner (experimental, nonclinical: not for patient care)', `Program:  ${a.program}`, `Mode:     ${mode}`];
   const sources = new Map<string, string>();
@@ -274,7 +297,11 @@ function runText(a: Args, cwd: string): RunOutput {
     if (a.program.endsWith('.ppl')) {
       const text = readText(resolve(cwd, a.program), 'program');
       sources.set(a.program, text);
-      const compiled = a.preview ? compileTextPreview(text, a.program) : compileText(text, a.program);
+      const options = a.documents === null ? undefined : { documents: readDocuments(resolve(cwd, a.documents)) };
+      const compiled = a.preview ? compileTextPreview(text, a.program, options) : compileText(text, a.program, options);
+      if (options !== undefined && compiled.outcome !== 'CompileFailure' && compiled.diagnostics.length > 0) {
+        citations = [`Citations: ${compiled.diagnostics.length} warning(s)`, ...diagnosticLines(compiled.diagnostics, sources)].join('\n') + '\n';
+      }
       compileView = { outcome: compiled.outcome, diagnostics: compiled.diagnostics };
       if (compiled.outcome === 'CompileFailure') {
         const out = [...head, `Compile:  REFUSED, ${compiled.diagnostics.length} diagnostic(s); nothing was executed`, ...diagnosticLines(compiled.diagnostics, sources)];
@@ -282,7 +309,16 @@ function runText(a: Args, cwd: string): RunOutput {
         return done(EXIT.compileRefused, a.json ? JSON.stringify({ runner: 'nonclinical-ppl-try-v0', program: a.program, scenario: a.scenario, mode, compile: compileView, execution: null }, null, 2) + '\n' : out.join('\n') + '\n');
       }
       pkg = compiled.package;
+      // What blocks publication (card P6.16). Compiled once more with the documents, or with none, so that the list
+      // names each citation that was not checked; the run is not changed by it. It is printed above the result, after the
+      // citation warnings, so that the result still ends the output.
+      const blockers = publicationBlockers(options !== undefined ? compiled : (a.preview ? compileTextPreview : compileText)(text, a.program, { documents: new Map() }));
+      publication =
+        blockers.length === 0
+          ? 'Publication: nothing on the list of what blocks it. The list holds errors, undecided items and unchecked citations only.\n'
+          : [`Publication: blocked by ${blockers.length} item(s)`, ...diagnosticLines(blockers, sources)].join('\n') + '\n';
     } else {
+      if (a.documents !== null) throw new InputError('--documents is for a .ppl program');
       const source = readJson(resolve(cwd, a.program), 'program');
       const compiled = a.preview ? experimentalCompilePreview(source) : experimentalCompile(source);
       compileView = { outcome: compiled.outcome, wellFormed: compiled.wellFormed, diagnostics: compiled.diagnostics };
