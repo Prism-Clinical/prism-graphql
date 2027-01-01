@@ -23,6 +23,7 @@ The current specs, each a list of parts:
 | SHAPE | `2026-12-30-ppl-care-plan-shape-design.md` | R-SHAPE |
 | IMPROVE | `2026-12-30-ppl-language-improvements-design.md` | R-DIR, R-STR, R-DEC, R-OVR, R-KNOWN, R-ONE, R-CHK, R-PACK, R-SEQ, R-VIEW |
 | TIME | `2026-12-30-ppl-time-addendum-design.md` | R-AGE, R-HIST, R-DUE, R-AT, R-EARLY, R-ANS, R-CAUSE |
+| DATES | `2026-12-31-ppl-partial-dates-design.md` (one file) | R-PDATE |
 
 ## Split documents
 

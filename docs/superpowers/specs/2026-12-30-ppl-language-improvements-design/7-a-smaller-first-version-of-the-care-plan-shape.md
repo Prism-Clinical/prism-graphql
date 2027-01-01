@@ -12,7 +12,7 @@ Proposals against SHAPE. That document was not edited.
 | Plan events, `again when` | Keep for stage 2 | "Due again" can then be a limit on an event: `"Last offered".elapsed >= 4 weeks` |
 | `overrides`, `direction`, `known` | Add; they work the same in flat rules and routes | Sections 3 to 5 |
 
-- **R-SEQ-1** `sequence "Name": "Event Q" after "Event P"` compares the two events' own dates (VOCAB R-EVT-1). Later is true, earlier is false. Equal dates are Unknown(OrderUnclear), unless both have a time. If either event is unknown, so is the sequence, with its causes. It names events only, not evidence.
+- **R-SEQ-1** `sequence "Name": "Event Q" after "Event P"` compares the two events' own dates (VOCAB R-EVT-1). Later is true, earlier is false. Equal dates are Unknown(OrderUnclear), unless both have a time. So are dates known only to the year or month whose possible days overlap ([DATES](../2026-12-31-ppl-partial-dates-design.md) R-PDATE-8; owner, 2027-01-01). If either event is unknown, so is the sequence, with its causes. It names events only, not evidence.
 - **R-SEQ-2** An override applies to the recommendation, whichever route reached it.
 - **R-SEQ-3** A stop and an exclusion are not interchangeable in what is shown. The same condition as a stop gives "does not apply", and as an exclusion gives "withheld". In the trial this was the only difference between the two forms. Never what was proposed.
 
