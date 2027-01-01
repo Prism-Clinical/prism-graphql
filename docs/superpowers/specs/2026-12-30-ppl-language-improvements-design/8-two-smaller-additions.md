@@ -20,7 +20,7 @@ Build this after readings. Full decision tables come later, if a second plan nee
 The owner wants packs for each field. Only the direction is set here. The full design should wait until a second field is tried, because one field cannot show what is truly shared.
 
 - **R-PACK-1** A pack is a PPL library that others name with CQL's own `include … version … called …`. The version is required, and the pack's fingerprint becomes part of the plan's.
-- **R-PACK-2** It may hold codes, value sets, citations, `evidence`, `reading`, `event`, `known` and `define`. It may not hold recommendations or roots.
+- **R-PACK-2** It may hold codes, value sets, citations, `evidence`, `reading`, `event`, `known` and `define`, and `enum` and `period` (added 2027-01-01, WORDS section 3). It may not hold recommendations or roots.
 - **R-PACK-3** It is a set of definitions used by name, `Obstetrics."At term"`. It is never a setting that quietly changes how a plan's own facts are worked out. To differ from a pack, the plan writes its own definition with its own name.
 - **R-PACK-4** A new version of a pack changes no plan until the plan names it, and then the plan's approval is void.
 

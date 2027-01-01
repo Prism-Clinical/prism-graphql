@@ -116,8 +116,11 @@ First record types, in this order. The names are proposals.
 |---|---|---|---|---|
 | `epic/Measurement` | Labs and vital signs | `value`, `valueText`, `status` | `effectiveDateTime` | `issued` |
 | `epic/BloodPressure` | Vital signs with the two standard parts | `systolic`, `diastolic`, `status` | `effectiveDateTime` | `issued` |
-| `epic/Problem` | Problems and visit diagnoses | `clinicalStatus`, `verificationStatus`, `category`, `resolved` | `onsetDateTime` | `recordedDate` |
+| `epic/ProblemListEntry` | Problems on the problem list | `clinicalStatus`, `verificationStatus`, `resolved` | `onsetDateTime` | `recordedDate` |
+| `epic/VisitDiagnosis` | Visit diagnoses | The same three | `onsetDateTime` | `recordedDate` |
 | `epic/Allergy` | Allergies | `clinicalStatus`, `verificationStatus`, `criticality` | `onsetDateTime` | `recordedDate` |
+
+*(Changed by the owner on 2027-01-01: problems and visit diagnoses were one type, `epic/Problem`, with a field `category`. See [EUSE](2027-01-01-ppl-epic-use-design.md) R-EUSE-7.)*
 
 Later: medication orders, whose drug code is in a second Epic record that must be read as well; then procedures and visits.
 
@@ -148,11 +151,11 @@ Later: medication orders, whose drug code is in a second Epic record that must b
 
 - **R-EPIC-22** `value` is present only for a number with a standard unit code (UCUM) and no "less than" or "greater than" sign. In any other case the whole value is kept as it arrived and is unreadable, and the provider settles it. So `<0.5` is never read as `0.5`.
 - **R-EPIC-23** A result sent as text goes into `valueText`. It is not turned into a number, even when it looks like one, because the unit is missing. `value` is then unreadable and shows the text.
-- **R-EPIC-24** A record marked entered in error, or cancelled, is set aside and listed with that reason. A result that is not final yet makes the fact unknown. *(Judgement; the second is a question for a clinician.)* This needs two new reasons in R-FIX-3.
+- **R-EPIC-24** A record marked entered in error, or cancelled, is set aside and listed with that reason. A result that is not final yet makes the fact unknown. *(Judgement for the first. The second is the default for a plan that says nothing, and the provider is asked (owner, 2027-01-01; [WORDS](2027-01-01-ppl-results-in-words-design.md) R-RES-13).)* This needs two new reasons in R-FIX-3.
 
 ## 7. When a read is not complete
 
-- **R-EPIC-25** A read of one record type is complete only when every page arrived and nothing in it was an error or an unknown warning. `total` is never used as proof.
+- **R-EPIC-25** A read of one record type is complete only when every page arrived and nothing in it was an error or an unknown warning. `total` is never used as proof. *Added by the owner on 2027-01-01:* labs are complete only when every result that a lab report names has been read as well, because Epic's search for labs can leave results out without a warning ([WORDS](2027-01-01-ppl-results-in-words-design.md) R-RES-8).
 - **R-EPIC-26** "Resource request returns no results" on a finished read means complete and empty.
 - **R-EPIC-27** A record Epic says it could not load becomes a rejected item. A request that failed becomes a failure. Both leave the facts that need that record type unknown, by the rules already approved.
 
@@ -208,7 +211,7 @@ Written on 2027-01-01 in phase 3 of the [foundation plan](../plans/2026-12-24-pp
 
 The fourth card first planned here became two, P3.11b and P3.1e, because the library is moving to a repository of its own and the Epic service is not.
 
-**What is still missing after them.** Epic records reach the engine, but no care plan can use one. That needs `admit episode any`, comparing a status field, a corrections rule for Epic, and readings with limits. Phase 2 reads these forms and refuses them, and no card gives them their effect yet (P3.11b, "Open").
+**What is still missing after them.** Epic records reach the engine, but no care plan can use one. That needs `admit episode any`, comparing a status field, a corrections rule for Epic, and readings with limits. Phase 2 reads these forms and refuses them. Cards P6.7g to P6.7m give them their effect ([EUSE](2027-01-01-ppl-epic-use-design.md), approved by the owner on 2027-01-01).
 
 **Noted and left out.** Pregnancy (section 9) needs its own design. The failed allergy request (section 9) waits for the rebuild of the Epic service.
 
