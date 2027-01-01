@@ -116,3 +116,25 @@ With `--json`, the printed object has `exitCode` and `outcome` (`requested`, `no
 - One request per trial state, issued from the starting snapshot. Multiple requests, other queries and automatic Need selection are out of scope.
 - No lifecycle: `none (current)` after an answer is the current evaluation, not a recorded "Need satisfied" event.
 - No production storage or concurrency. Files are plain JSON in a directory you choose. Trusted files are verified only for internal consistency, as B2b §7 states.
+
+## The same loop in text (card P3.18)
+
+With a text program (`.ppl`) and a starting case (`.pplcase`), the trial state is case files and nothing else. The JSON form above keeps working until the JSON code is removed (card P5.8).
+
+```bash
+STATE=$(mktemp -d)/gerd-text
+npm run -s try:ppl -- request --program try/gerd/synthetic.ppl --scenario try/assess/start.pplcase --query q.demo --request-id req-g-1 --state "$STATE"
+sed -i "s/answer: malformed null/answer: 'affirmed'/; s/snapshot 'snap-1-next'/snapshot 'snap-2'\n  coverage Tuple { id: 'cov-chart-snap-2', appliesTo: 'snap-2', recordType: 'demo-model\/DemoAssessment@0.1', subject: 'P1', sources: { 's1', 's2' }, status: 'Complete', attestedBy: 'demo-adapter@1' }/" "$STATE/response.pplcase"
+npm run -s try:ppl -- respond --program try/gerd/synthetic.ppl --state "$STATE" --response "$STATE/response.pplcase"
+npm run -s try:ppl -- respond --program try/gerd/synthetic.ppl --state "$STATE" --response "$STATE/response.pplcase"
+```
+
+The `sed` line makes the three edits that the comment at the top of the response case lists; any editor does the same. The results are those of the GERD companion above.
+
+What differs from the JSON form:
+- **The starting case states the actor**, in an `actor` statement (`try/assess/start.pplcase`). It is synthetic trusted context and is not authenticated. There is no `--actor` file.
+- **The state is one case for each snapshot**, `snapshots/<id>.pplcase`. A case file is always a whole case, so each one states its snapshot's records and statements, its one registry entry, the requests issued from it and the actor. There is no registry or requests file: both are read from the cases. Each snapshot case runs as it is with plain `try:ppl --scenario`.
+- **The response is one case**, `response.pplcase`, and it is untrusted. It states the next snapshot's ID, the chart's coverage, failure and rejected statements for that snapshot, and the one answer. So there is no `--next-snapshot` and no `--chart-statements`. It states the same subject, episode and encounter as the current snapshot, and no record, retraction, request, registry entry or actor: those come from the state.
+- **The answer record is written as a typed record of the case**, and the runner checks, before it writes, that the case it is about to write states exactly the content it registered.
+
+An edited file is refused by the same library checks and with the same words as in the JSON form: an answer that is no token is `rejected`, a changed snapshot case or registry entry is a configuration error (exit 3), and nothing is written.
