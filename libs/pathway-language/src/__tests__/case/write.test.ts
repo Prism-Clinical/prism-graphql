@@ -7,10 +7,11 @@ import { caseData, writeDataStatement } from '../../case/assessment';
 import { parseCases } from '../../case/parse';
 import { writeCase, writeText, writeValue } from '../../case/write';
 import type { CaseNode } from '../../case/tree';
-import { descriptorDigest } from '../../assessment';
+import { RESPONSE_ENVELOPE, SNAPSHOT_CONTENT_SCHEME, descriptorDigest } from '../../assessment';
 import { experimentalNeedIdentity as needIdentity, experimentalValidateAssessmentResponse as validate } from '../../index';
 import { compileText } from '../../text/compile';
 import { checkSource } from '../../text/source';
+import { sha } from '../support/digest';
 import { gerd } from '../support/programs';
 
 const LIB = join(__dirname, '..', '..', '..');
@@ -193,12 +194,10 @@ describe('assessment statements in a case (card P3.16, R-CASE-5)', () => {
     const needKey = plain((needIdentity({ package: pkg, query: 'q.demo', subject: 'P1', contextEpisode: { known: 'E1' }, contextEncounter: { known: 'N1' } }) as unknown as { key: { [k: string]: never } }).key);
     const query = pkg.declarations.find((d) => d.id === 'q.demo') as unknown as { assessment: Parameters<typeof descriptorDigest>[0] };
     const descriptor = plain(descriptorDigest(query.assessment, (m) => { throw new Error(m); }));
-    const sorted = (v: unknown): string => (Array.isArray(v) ? `[${v.map(sorted).join(',')}]` : v !== null && typeof v === 'object' ? `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${sorted((v as Record<string, unknown>)[k])}`).join(',')}}` : JSON.stringify(v));
-    const { createHash } = jest.requireActual('node:crypto') as typeof import('node:crypto');
-    const contentDigest = { scheme: 'ppl-snapshot-content/0', sha256: createHash('sha256').update(sorted({ scheme: 'ppl-snapshot-content/0', revisions: [], retractions: [], coverage, failures: [], rejectedItems: [] }), 'utf8').digest('hex') };
+    const contentDigest = { scheme: SNAPSHOT_CONTENT_SCHEME, sha256: sha({ scheme: SNAPSHOT_CONTENT_SCHEME, revisions: [], retractions: [], coverage, failures: [], rejectedItems: [] }) };
     const state = {
       request: { requestId: 'req-g-1', needKey, descriptorDigest: descriptor, originSnapshot: 'snap-1' },
-      answer: { envelope: 'ppl-assessment-response/0', requestId: 'req-g-1', responseId: 'resp-g-1', binding: { needKey, descriptorDigest: descriptor, originSnapshot: 'snap-1' }, answer: 'affirmed' },
+      answer: { envelope: RESPONSE_ENVELOPE, requestId: 'req-g-1', responseId: 'resp-g-1', binding: { needKey, descriptorDigest: descriptor, originSnapshot: 'snap-1' }, answer: 'affirmed' },
       actor: { actorId: 'synthetic-provider-1', grants: [{ action: 'respond-assessment', subject: 'P1' }] },
       registry: { snapshotId: 'snap-1', contentDigest, parent: null, accepted: [] },
     };
