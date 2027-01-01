@@ -1,5 +1,5 @@
 import type { Pool } from 'pg';
-import { Store, StoreFull, TestsChanged, type NewSubmission } from '../store';
+import { Store, StoreFull, TestsChanged, TextRemoved, type NewSubmission } from '../store';
 import { testPool } from './database';
 
 let pool: Pool;
@@ -76,7 +76,8 @@ it('keeps a removed text removed', async () => {
   const saved = await store.save(input());
   await pool.query('UPDATE file_text SET text = NULL WHERE sha256 = $1', [saved.files[1]!.sha256]);
   expect((await store.get(saved.id))!.files[1]!.text).toBeNull();
-  expect((await store.save(input())).files[1]!.text).toBeNull();
+  await expect(store.save(input())).rejects.toThrow('An operator removed the text of "knee.txt", so it cannot be saved again. Nothing was saved.');
+  expect(await count('submission')).toBe(1);
 });
 
 it('knows no submission for an id that is none', async () => {
@@ -91,22 +92,23 @@ it('keeps the cases of a submission as its tests, and not among its files', asyn
   const store = new Store(pool);
   const saved = await store.save(input({ files: [...input().files, { name: 'a.pplcase', role: 'case', text: 'case "a"' }] }));
   expect(saved.files.map((f) => f.name)).toEqual(['knee.ppl', 'knee.txt']);
-  expect(saved.tests).toEqual([{ name: 'a.pplcase', origin: 'file', text: 'case "a"' }]);
+  expect(saved.tests).toEqual([{ name: 'a.pplcase', origin: 'file', text: 'case "a"', authorName: null, createdAt: expect.any(Date) }]);
   expect(await store.get(saved.id)).toEqual(saved);
 });
 
 it('adds tests in their order, and the same text once', async () => {
   const store = new Store(pool);
   const { id } = await store.save(input());
-  await store.addTests(id, 0, [test('z', 'case "z"'), test('a', 'case "a"')], 'file');
-  await store.addTests(id, 2, [test('again', 'case "z"')], 'file');
+  await store.addTests(id, 0, [test('z', 'case "z"'), test('a', 'case "a"')], 'file', 'Bo');
+  await store.addTests(id, 2, [test('again', 'case "z"')], 'file', 'Bo');
   expect((await store.get(id))!.tests.map((t) => t.name)).toEqual(['z', 'a']);
+  expect((await store.get(id))!.tests[0]!.authorName).toBe('Bo');
 });
 
 it('keeps nothing when somebody else added tests since the check', async () => {
   const store = new Store(pool);
   const { id } = await store.save(input());
-  const both = await Promise.allSettled([store.addTests(id, 0, [test('a', 'case "a"')], 'file'), store.addTests(id, 0, [test('b', 'case "b"')], 'file')]);
+  const both = await Promise.allSettled([store.addTests(id, 0, [test('a', 'case "a"')], 'file', 'Bo'), store.addTests(id, 0, [test('b', 'case "b"')], 'file', 'Bo')]);
   expect(both.map((r) => r.status).sort()).toEqual(['fulfilled', 'rejected']);
   expect(both.find((r) => r.status === 'rejected')).toMatchObject({ reason: expect.any(TestsChanged) });
   expect(await count('test')).toBe(1);
@@ -115,6 +117,15 @@ it('keeps nothing when somebody else added tests since the check', async () => {
 it('counts tests towards the limit', async () => {
   const store = new Store(pool, { maxBytes: 1000 });
   const { id } = await store.save(input());
-  await expect(store.addTests(id, 0, [test('a', `case "${'x'.repeat(600)}"`)], 'file')).rejects.toThrow(StoreFull);
+  await expect(store.addTests(id, 0, [test('a', `case "${'x'.repeat(600)}"`)], 'file', 'Bo')).rejects.toThrow(StoreFull);
   expect([await count('test'), await count('file_text')]).toEqual([0, 2]);
+});
+
+it('does not say that a removed test was saved', async () => {
+  const store = new Store(pool);
+  const { id } = await store.save(input());
+  await store.addTests(id, 0, [test('a', 'case "a"')], 'file', 'Bo');
+  await pool.query("UPDATE file_text SET text = NULL WHERE text = 'case \"a\"'");
+  await expect(store.addTests(id, 1, [test('b', 'case "b"'), test('again', 'case "a"')], 'file', 'Bo')).rejects.toThrow(TextRemoved);
+  expect(await count('test')).toBe(1);
 });

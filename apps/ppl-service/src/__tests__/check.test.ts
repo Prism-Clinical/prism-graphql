@@ -131,7 +131,7 @@ it('runs the test patients of a plan, and says what none of them shows', () => {
     ['knee.pplcase', 'nothing serious', 17, 'passed', [], []],
   ]);
   expect(result.cases[0]!.notChecked).toContain('Walking aid sheet');
-  expect(result.cases[0]!.outcomes).toContainEqual({ rule: 'Same-day review', kind: 'recommendation', value: 'Proposed', causes: [] });
+  expect(result.cases[0]!.outcomes).toContainEqual({ rule: 'Same-day review', kind: 'recommendation', value: 'Proposed', causes: [], supportedBy: null });
   expect(result.notShown).toContainEqual({ rule: 'Walking aid sheet', kind: 'recommendation', values: ['Proposed', 'Withheld'] });
   expect(result.notShown).toContainEqual({ rule: 'Same-day review', kind: 'recommendation', values: ['Withheld'] });
   expect(result.notShown.map((n) => n.rule)).not.toContain('Rest and movement advice');
@@ -144,10 +144,10 @@ it('gives for the library\'s own cases what the library gives', () => {
   const names = ['refuted', 'conflicting', 'missing', 'established'];
   const result = checkFiles([SCHEMATIC, ...names.map((n) => cases(read(`${TRY}scenarios/${n}.pplcase`), n))]);
   expect(result.cases.map((c) => [c.file, c.status, c.outcomes.find((o) => o.rule === 'f.demo')])).toEqual([
-    ['refuted', 'passed', { rule: 'f.demo', kind: 'finding', value: 'False', causes: [] }],
-    ['conflicting', 'passed', { rule: 'f.demo', kind: 'finding', value: 'Unknown', causes: ['Conflicting'] }],
-    ['missing', 'passed', { rule: 'f.demo', kind: 'finding', value: 'Unknown', causes: ['Missing'] }],
-    ['established', 'passed', { rule: 'f.demo', kind: 'finding', value: 'True', causes: [] }],
+    ['refuted', 'passed', { rule: 'f.demo', kind: 'finding', value: 'False', causes: [], supportedBy: ['s1/r2@1'] }],
+    ['conflicting', 'passed', { rule: 'f.demo', kind: 'finding', value: 'Unknown', causes: ['Conflicting'], supportedBy: null }],
+    ['missing', 'passed', { rule: 'f.demo', kind: 'finding', value: 'Unknown', causes: ['Missing'], supportedBy: null }],
+    ['established', 'passed', { rule: 'f.demo', kind: 'finding', value: 'True', causes: [], supportedBy: ['s1/r1@1'] }],
   ]);
 });
 
@@ -185,4 +185,31 @@ it('refuses more than 100 test patients', () => {
   const many = (n: number) => [0, 50, 100].map((from) => cases(Array.from({ length: Math.max(0, Math.min(50, n - from)) }, (_, i) => one.replace('an open wound', `p${from + i}`)).join(''), `c${from}`)).filter((file) => file.text !== '');
   expect(checkFiles([plan(), doc(), ...many(101)])).toMatchObject({ problems: ['There are 101 test patients. At most 100 can be run together.'], canSave: false });
   expect(checkFiles([plan(), doc(), ...many(100)]).cases.filter((c) => c.status === 'passed')).toHaveLength(100);
+});
+
+it('names the records a result rests on, and says when UTC stood in for the zone of the clinic', () => {
+  const result = checkFiles([plan(), doc(), cases()]);
+  const wound = result.cases[0]!.outcomes.find((o) => o.rule === 'Has an open wound')!;
+  expect(wound).toMatchObject({ value: 'True', supportedBy: ['clinic-chart/r2@1'] });
+  expect(result.cases[0]!.utcUsed).toBe(false);
+  const times = (zone: string, at: string) => cases(CASES.replaceAll("  snapshot 'snap-1'\n", `  snapshot 'snap-1'\n  zone '${zone}'\n  now @${at}\n`));
+  expect(checkFiles([plan(), doc(), times('UTC', '2026-12-27T20:00:00.000+00:00')])).toMatchObject({ errorCount: 0, cases: [{ utcUsed: true }, { utcUsed: true }] });
+  expect(checkFiles([plan(), doc(), times('America/New_York', '2026-12-27T20:00:00.000-05:00')])).toMatchObject({ errorCount: 0, cases: [{ utcUsed: false }, {}] });
+});
+
+it('counts a case file that cannot be read', () => {
+  const broken = cases('case "x"\n  program', 'broken.pplcase');
+  expect(checkFiles([plan(), doc(), cases(), broken])).toMatchObject({ cases: [{}, {}], unreadCaseFiles: 1, canSave: false });
+  expect(checkFiles([plan(), doc(), cases()]).unreadCaseFiles).toBe(0);
+});
+
+it.each([
+  ['a first line that is wrong', 'patients.txt', `cas ${CASES.slice(CASES.indexOf('"an open'))}`, 1],
+  ['a word before the first case', 'patients.txt', `Knee\n${CASES.slice(CASES.indexOf('case "an'))}`, 1],
+  ['the name of a case file', 'a.pplcase', 'nothing', 1],
+  ['a leaflet', 'leaflet.txt', 'In case "pain" gets worse, expect a call.', 0],
+])('warns when a document looks like test patients: %s', (_, name, text, hints) => {
+  const result = checkFiles([plan(), doc(), { name, text }]);
+  expect(result.hints).toHaveLength(hints);
+  expect(result).toMatchObject({ canSave: true });
 });

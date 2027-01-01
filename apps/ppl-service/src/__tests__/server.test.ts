@@ -12,7 +12,7 @@ import { testPool } from './database';
 const fixture = (name: string) => readFileSync(join(__dirname, 'fixtures', name), 'utf8');
 const FILES = [{ name: 'knee.ppl', text: fixture('knee.ppl') }, { name: 'knee.txt', text: fixture('knee.txt') }];
 const WRONG = [{ name: 'knee.ppl', text: FILES[0]!.text.replace('"Has an open wound" or', '"Has an open wnd" or') }, FILES[1]!];
-const real: ServiceParts['runCheck'] = (files) => runCheck(files, { workerFile: join(__dirname, '../../dist/worker.js') });
+const real: ServiceParts['runCheck'] = (files, options) => runCheck(files, { ...options, workerFile: join(__dirname, '../../dist/worker.js') });
 
 let pool: Pool;
 const servers: Server[] = [];
@@ -108,7 +108,7 @@ it('answers no query in an address', async () => {
   expect((await fetch(url, { headers: { 'apollo-require-preflight': 'x' } })).status).toBe(404);
 });
 
-it.each([new CheckTimeout(), new CheckCrashed(), new TooBusy()])('tells the author: %s', async (error) => {
+it.each([new CheckTimeout(10_000), new CheckCrashed(), new TooBusy()])('tells the author: %s', async (error) => {
   const ask = await start({ runCheck: () => Promise.reject(error) });
   expect((await ask('Check', { files: FILES })).errors).toEqual([{ message: error.message, extensions: { code: 'REFUSED' } }]);
 });
@@ -124,26 +124,32 @@ describe('test patients', () => {
   const second = CASES.slice(CASES.indexOf('case "nothing'));
   const saveOne = async (ask: Awaited<ReturnType<typeof start>>) =>
     (await ask('Submit', { files: [...FILES, { name: 'knee.pplcase', text: CASES.slice(0, CASES.indexOf('case "nothing')) }], authorName: 'A' })).data.submit.submission.id as string;
-  const content = async (ask: Awaited<ReturnType<typeof start>>, id: string) => (await ask('Tests', { id })).data.submission;
+  const content = async (ask: Awaited<ReturnType<typeof start>>, id: string) => (await ask('Tests', { id, later: false })).data.submission;
+  const later = async (ask: Awaited<ReturnType<typeof start>>, id: string) => (await ask('Tests', { id, later: true })).data.submission;
+  const names = (check: { cases: { name: string }[] }) => check.cases.map((c) => c.name);
 
   it('keeps those that came with the plan, runs more without saving, and then adds them', async () => {
     const ask = await start();
     const id = await saveOne(ask);
-    expect(await content(ask, id)).toMatchObject({ tests: [{ name: 'knee.pplcase', origin: 'file' }], tested: { cases: [{ name: 'an open wound', status: 'passed' }] } });
+    expect(await content(ask, id)).toMatchObject({ tests: [{ name: 'knee.pplcase', withPlan: true, authorName: 'A', createdAt: expect.stringMatching(/Z$/) }], tested: { cases: [{ name: 'an open wound', status: 'passed' }] } });
     // The plan is shown without running them, so that no test can keep it from being shown.
     expect((await ask('Content', { id })).data.submission).toMatchObject({ files: [{ name: 'knee.ppl' }, { name: 'knee.txt' }], tests: [{ name: 'knee.pplcase' }], check: { canSave: true, cases: [] } });
     const tried = (await ask('TryTests', { id, files: added(second) })).data.tryTests;
-    expect(tried.cases.map((c: { name: string }) => c.name)).toEqual(['an open wound', 'nothing serious']);
+    expect(names(tried)).toEqual(['nothing serious']);
+    expect((await later(ask, id)).tested).toBeNull();
     expect((await content(ask, id)).tests).toHaveLength(1);
-    expect((await ask('AddTests', { id, files: added(second) })).data.addTests.saved).toBe(true);
-    expect((await ask('AddTests', { id, files: added(second) })).data.addTests.saved).toBe(true);
-    expect((await content(ask, id)).tested.cases).toHaveLength(2);
+    expect((await ask('AddTests', { id, files: added(second), authorName: ' Bo ' })).data.addTests.saved).toBe(true);
+    expect((await ask('AddTests', { id, files: added(second), authorName: ' Bo ' })).data.addTests.saved).toBe(true);
+    expect(names((await content(ask, id)).tested)).toEqual(['an open wound']);
+    const after = await later(ask, id);
+    expect(names(after.tested)).toEqual(['nothing serious']);
+    expect(after.tests).toMatchObject([{ withPlan: true }, { name: 'more.pplcase', withPlan: false, authorName: 'Bo' }]);
   });
 
   it('keeps none that cannot be read', async () => {
     const ask = await start();
     const id = await saveOne(ask);
-    const answer = (await ask('AddTests', { id, files: added(second.replace('NotApplicable', 'Maybe')) })).data.addTests;
+    const answer = (await ask('AddTests', { id, files: added(second.replace('NotApplicable', 'Maybe')), authorName: 'Bo' })).data.addTests;
     expect(answer).toMatchObject({ saved: false, check: { canSave: false, errorCount: 1, messages: [{ file: 'more.pplcase' }] } });
     expect((await content(ask, id)).tests).toHaveLength(1);
   });
@@ -155,22 +161,48 @@ describe('test patients', () => {
   ])('does not take %s for a test', async (_, files) => {
     const ask = await start();
     const id = await saveOne(ask);
-    expect((await ask('AddTests', { id, files })).errors![0]!.message).toBe('Only test patients can be added here. Such a file starts with the word case.');
+    expect((await ask('AddTests', { id, files, authorName: 'Bo' })).errors![0]!.message).toBe('Only test patients can be added here. Such a file starts with the word case.');
   });
 
   it('says so when there is no such plan, and when two different files have one name', async () => {
     const ask = await start();
     expect((await ask('TryTests', { id: 'nonsense', files: added(second) })).errors![0]!.message).toMatch(/cannot be tested/);
     const id = await saveOne(ask);
-    expect((await ask('AddTests', { id, files: added(second, 'knee.pplcase') })).data.addTests).toMatchObject({ saved: false, check: { problems: ['Two files are named "knee.pplcase". Give each its own name.'] } });
+    const twice = [...added(second), ...added(`${second}\n`)];
+    expect((await ask('AddTests', { id, files: twice, authorName: 'Bo' })).data.addTests).toMatchObject({ saved: false, check: { problems: ['Two files are named "more.pplcase". Give each its own name.'] } });
+    expect((await ask('AddTests', { id, files: added(second), authorName: ' ' })).errors![0]!.message).toBe('Enter your name.');
   });
 
   it('runs the other tests when the text of one was removed', async () => {
     const ask = await start();
     const id = await saveOne(ask);
-    await ask('AddTests', { id, files: added(second) });
-    await pool.query("UPDATE file_text SET text = NULL WHERE text LIKE 'case \"nothing%'");
-    expect(await content(ask, id)).toMatchObject({ tests: [{}, { name: 'more.pplcase', text: null }], tested: { cases: [{ name: 'an open wound', status: 'passed' }] } });
+    await ask('AddTests', { id, files: [...added(second), ...added(second.replaceAll('serious', 'at all'), 'third.pplcase')], authorName: 'Bo' });
+    await pool.query("UPDATE file_text SET text = NULL WHERE text LIKE 'case \"nothing serious%'");
+    expect(await later(ask, id)).toMatchObject({ tests: [{}, { name: 'more.pplcase', text: null }, {}], tested: { cases: [{ name: 'nothing at all', status: 'passed' }] } });
+    expect((await ask('AddTests', { id, files: added(second), authorName: 'Bo' })).errors![0]!.message).toBe('An operator removed the text of "more.pplcase", so it cannot be saved again. Nothing was saved.');
+  });
+
+  it('leaves the tests of the author alone when a stranger adds a hundred', async () => {
+    const ask = await start();
+    const id = await saveOne(ask);
+    const fifty = (name: string) => added(Array.from({ length: 50 }, (_, i) => second.replace('serious', `${name} ${i}`)).join('\n'), name);
+    expect((await ask('AddTests', { id, files: [...fifty('a'), ...fifty('b')], authorName: 'A stranger' })).data.addTests.saved).toBe(true);
+    expect(names((await content(ask, id)).tested)).toEqual(['an open wound']);
+    expect((await ask('AddTests', { id, files: added(second, 'one.pplcase'), authorName: 'A' })).data.addTests.check.problems[0]).toMatch(/There are 101 test patients/);
+  });
+
+  it('keeps no tests that take more than half of the time, and still runs them without saving', async () => {
+    const slow: ServiceParts['runCheck'] = async (files, options) => {
+      if ((options?.timeoutMs ?? 10_000) < 6_000) throw new CheckTimeout(options!.timeoutMs!);
+      return checkFiles(files);
+    };
+    const ask = await start({ runCheck: slow });
+    const { id } = (await ask('Submit', { files: FILES, authorName: 'A' })).data.submit.submission;
+    const refusal = 'The plan with these test patients took longer than 5 seconds. They run again each time their page opens, so they were not saved. Use fewer test patients.';
+    expect((await ask('TryTests', { id, files: added(second) })).data.tryTests.cases).toHaveLength(1);
+    expect((await ask('AddTests', { id, files: added(second), authorName: 'A' })).errors![0]!.message).toBe(refusal);
+    expect((await ask('Submit', { files: [...FILES, ...added(second)], authorName: 'A' })).errors![0]!.message).toBe(refusal);
+    expect((await ask('Submissions')).data.submissions).toHaveLength(1);
   });
 });
 

@@ -4,7 +4,7 @@ import type { CheckResult } from './check';
 import type { SubmittedFile } from './files';
 
 export class CheckTimeout extends Error {
-  constructor() { super('The check took longer than 10 seconds and was stopped.'); }
+  constructor(ms: number) { super(`The check took longer than ${ms / 1000} seconds and was stopped.`); }
 }
 export class CheckCrashed extends Error {
   constructor() { super('The check failed. The file was not saved.'); }
@@ -42,7 +42,7 @@ async function inWorker(files: readonly SubmittedFile[], timeoutMs: number, work
   let timer: NodeJS.Timeout | undefined;
   try {
     return await new Promise<CheckResult>((resolve, reject) => {
-      timer = setTimeout(() => reject(new CheckTimeout()), timeoutMs);
+      timer = setTimeout(() => reject(new CheckTimeout(timeoutMs)), timeoutMs);
       worker.once('message', resolve);
       worker.once('error', (error: NodeJS.ErrnoException) => {
         // The name only: a message could hold text of the file.

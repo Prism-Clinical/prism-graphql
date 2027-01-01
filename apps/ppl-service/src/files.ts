@@ -39,6 +39,11 @@ function afterBlanks(text: string, from: number): number {
   }
 }
 
+/** Whether a source document looks like test patients whose first line is wrong. It is still a document: only the author knows. */
+export function looksLikeCase(name: string, text: string): boolean {
+  return /\.pplcase$/i.test(name) || /^[ \t]*(?:case[ \t]*"|expect[ \t]+(?:evidence|define|finding|recommendation|marker)[ \t]*")/m.test(text);
+}
+
 /** What a file is, from its first word and never from its name (SUBMIT R-SUB-1). Blanks and comments come before it. */
 export function roleOf(text: string): FileRole {
   const start = afterBlanks(text, 0);

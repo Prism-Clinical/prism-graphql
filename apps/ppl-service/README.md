@@ -10,7 +10,7 @@ Design: [SUBMIT](../../docs/superpowers/specs/2027-01-01-ppl-submit-and-test-des
 | `src/operations.ts` | The requests it answers, by name. It takes no query from outside |
 | `src/files.ts` | What a file is, and how much one request may hold: 64 files, 20,000 lines, 2 MB |
 | `src/check.ts` | Compiles a plan with its documents, and runs its test patients, at most 100. Messages are the compiler's own, and the result is at most 2 MB |
-| `db/002_tests.sql` | The test patients of a submission. They are kept beside it, because a submission never changes |
+| `db/002_tests.sql` | The test patients of a submission. They are kept beside it, because a submission never changes. Those that came with the plan and those added later run apart, at most 100 and 5 seconds each, so that nobody can use up the author's own |
 | `src/run-check.ts`, `src/worker.ts` | Runs each check in a worker: 2 at once, 10 seconds, 256 MB |
 | `src/store.ts`, `db/001_submissions.sql` | Keeps every text once, under its SHA-256. 1 GiB in texts and names, 10,000 submissions |
 | `src/server.ts`, `src/index.ts` | HTTP on `127.0.0.1` |
@@ -47,4 +47,4 @@ If somebody submitted a real patient's data or anything else that must go:
 UPDATE file_text SET text = NULL WHERE sha256 = '…';
 ```
 
-The submission stays in the list and says that its text was removed. Submitting the same text again does not bring it back.
+The submission stays in the list and says that its text was removed. Submitting the same text again is refused, for a plan, a document or a test.

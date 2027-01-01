@@ -30,6 +30,9 @@ export interface StoredTest {
   readonly name: string;
   readonly origin: Origin;
   readonly text: string | null;
+  /** As typed by whoever added it later. Null when it came with the plan. */
+  readonly authorName: string | null;
+  readonly createdAt: Date;
 }
 
 export interface Submission extends SubmissionSummary {
@@ -49,6 +52,13 @@ export interface NewSubmission {
 export class StoreFull extends Error {
   constructor() {
     super('There is no room for new submissions. Ask an operator.');
+  }
+}
+
+/** An operator removed this very text. Keeping it again would bring back what had to go, and saying "saved" would be untrue. */
+export class TextRemoved extends Error {
+  constructor(name: string) {
+    super(`An operator removed the text of "${name}", so it cannot be saved again. Nothing was saved.`);
   }
 }
 
@@ -80,11 +90,11 @@ export class Store {
   }
 
   /** Adds tests to a submission. `known` is how many it had when they were checked together. */
-  addTests(id: string, known: number, files: readonly { readonly name: string; readonly text: string }[], origin: Origin): Promise<void> {
+  addTests(id: string, known: number, files: readonly { readonly name: string; readonly text: string }[], origin: Origin, authorName: string): Promise<void> {
     return this.change(async (client) => {
       const { rows } = await client.query('SELECT 1 FROM test WHERE submission_id = $1', [id]);
       if (rows.length !== known) throw new TestsChanged();
-      await this.insertTests(client, id, files, origin);
+      await this.insertTests(client, id, files, origin, authorName);
       await this.checkRoom(client);
     });
   }
@@ -107,17 +117,19 @@ export class Store {
     }
   }
 
-  private async keepText(client: PoolClient, text: string): Promise<string> {
+  private async keepText(client: PoolClient, { name, text }: { readonly name: string; readonly text: string }): Promise<string> {
     const sha256 = createHash('sha256').update(text, 'utf8').digest('hex');
     await client.query('INSERT INTO file_text (sha256, text, bytes) VALUES ($1, $2, $3) ON CONFLICT (sha256) DO NOTHING', [sha256, text, Buffer.byteLength(text, 'utf8')]);
+    const { rows } = await client.query('SELECT 1 FROM file_text WHERE sha256 = $1 AND text IS NULL', [sha256]);
+    if (rows.length > 0) throw new TextRemoved(name);
     return sha256;
   }
 
-  private async insertTests(client: PoolClient, id: string, files: readonly { readonly name: string; readonly text: string }[], origin: Origin): Promise<void> {
+  private async insertTests(client: PoolClient, id: string, files: readonly { readonly name: string; readonly text: string }[], origin: Origin, authorName: string | null): Promise<void> {
     for (const file of files) {
-      const sha256 = await this.keepText(client, file.text);
+      const sha256 = await this.keepText(client, file);
       // clock_timestamp, because now() is the same for the whole transaction and the order would be lost.
-      await client.query('INSERT INTO test (submission_id, name, sha256, origin, created_at) VALUES ($1, $2, $3, $4, clock_timestamp()) ON CONFLICT (submission_id, sha256) DO NOTHING', [id, file.name, sha256, origin]);
+      await client.query('INSERT INTO test (submission_id, name, sha256, origin, author_name, created_at) VALUES ($1, $2, $3, $4, $5, clock_timestamp()) ON CONFLICT (submission_id, sha256) DO NOTHING', [id, file.name, sha256, origin, authorName]);
     }
   }
 
@@ -141,9 +153,9 @@ export class Store {
     );
     const submission = rows[0]!;
     for (const [position, file] of input.files.filter((f) => f.role !== 'case').entries()) {
-      await client.query('INSERT INTO submission_file (submission_id, position, role, name, sha256) VALUES ($1, $2, $3, $4, $5)', [submission.id, position, file.role, file.name, await this.keepText(client, file.text)]);
+      await client.query('INSERT INTO submission_file (submission_id, position, role, name, sha256) VALUES ($1, $2, $3, $4, $5)', [submission.id, position, file.role, file.name, await this.keepText(client, file)]);
     }
-    await this.insertTests(client, submission.id, input.files.filter((f) => f.role === 'case'), 'file');
+    await this.insertTests(client, submission.id, input.files.filter((f) => f.role === 'case'), 'file', null);
     await this.checkRoom(client);
     return { ...submission, ...(await contentOf(client, submission.id)) };
   }
@@ -166,6 +178,6 @@ export class Store {
 
 async function contentOf(from: Pool | PoolClient, id: string): Promise<Pick<Submission, 'files' | 'tests'>> {
   const files = await from.query<StoredFile>('SELECT f.name, f.role, f.sha256, t.text FROM submission_file f JOIN file_text t USING (sha256) WHERE f.submission_id = $1 ORDER BY f.position', [id]);
-  const tests = await from.query<StoredTest>('SELECT c.name, c.origin, t.text FROM test c JOIN file_text t USING (sha256) WHERE c.submission_id = $1 ORDER BY c.created_at, c.id', [id]);
+  const tests = await from.query<StoredTest>('SELECT c.name, c.origin, t.text, c.author_name AS "authorName", c.created_at AS "createdAt" FROM test c JOIN file_text t USING (sha256) WHERE c.submission_id = $1 ORDER BY c.created_at, c.id', [id]);
   return { files: files.rows, tests: tests.rows };
 }

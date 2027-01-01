@@ -9,7 +9,7 @@ type Query {
   "The newest 200 submissions, or those of one plan. Anyone can submit under any name, so none stands for the others."
   submissions(library: String): [SubmissionSummary!]!
   submission(id: ID!): Submission
-  "Runs more test patients together with those of a submission, and saves nothing."
+  "Runs more test patients together with those added to a submission later, and saves nothing."
   tryTests(id: ID!, files: [FileInput!]!): CheckResult!
   "The build of the PPL library that runs now."
   libraryBuild: String!
@@ -18,8 +18,8 @@ type Query {
 type Mutation {
   "Checks the files again and keeps them, unless the check finds an error."
   submit(files: [FileInput!]!, authorName: String!): SubmitResult!
-  "The same, and keeps them, unless one cannot be read."
-  addTests(id: ID!, files: [FileInput!]!): AddTestsResult!
+  "The same, and keeps them, unless one cannot be read or they take more than 5 seconds."
+  addTests(id: ID!, files: [FileInput!]!, authorName: String!): AddTestsResult!
 }
 
 input FileInput {
@@ -41,6 +41,8 @@ type CheckResult {
   version: String
   "About the set of files. What is wrong in the language is in messages."
   problems: [String!]!
+  "What the author should look at. It does not prevent saving."
+  hints: [String!]!
   "The first 100 errors, then the first 100 warnings. The counts are of all of them."
   messages: [Message!]!
   errorCount: Int!
@@ -52,6 +54,8 @@ type CheckResult {
   documents: [DocumentLines!]!
   "The test patients, run now."
   cases: [CaseResult!]!
+  "Case files with a syntax error. None of their patients is in cases."
+  unreadCaseFiles: Int!
   "What no patient that ran shows. Empty when there is no test."
   notShown: [NotShown!]!
   canSave: Boolean!
@@ -90,10 +94,12 @@ type CaseResult {
   "The results that the case does not mention."
   notChecked: [String!]!
   outcomes: [Outcome!]!
+  "UTC was used, because the clinic's time zone is not filled in."
+  utcUsed: Boolean!
 }
 "In the words of an expect line."
 type Difference { line: Int! rule: String! expected: String! actual: String! }
-type Outcome { rule: String! kind: String! value: String! causes: [String!]! }
+type Outcome { rule: String! kind: String! value: String! causes: [String!]! "The records it rests on. Null where the engine names none for this kind of result." supportedBy: [String!] }
 type NotShown { rule: String! kind: String! values: [String!]! }
 
 type Citation { name: String! file: String! fromLine: Int! toLine: Int! }
@@ -130,8 +136,8 @@ type Submission {
   createdAt: String!
   files: [StoredFile!]!
   tests: [StoredTest!]!
-  "The plan with its tests, run again each time. Null when an operator removed the plan or a document."
-  tested: CheckResult
+  "The plan with the tests that came with it, or with those added later, run again each time. Null without such a test, and when an operator removed the plan or a document."
+  tested(later: Boolean!): CheckResult
   "The plan without its tests, so that no test can keep a plan from being shown."
   check: CheckResult
 }
@@ -144,7 +150,17 @@ type StoredFile {
   text: String
 }
 
-type StoredTest { name: String! origin: Origin! "Null once an operator has removed it." text: String }
+type StoredTest {
+  name: String!
+  origin: Origin!
+  "Null once an operator has removed it."
+  text: String
+  "False when somebody added it later."
+  withPlan: Boolean!
+  "As typed. Nobody checked it."
+  authorName: String!
+  createdAt: String!
+}
 
 type AddTestsResult { check: CheckResult! saved: Boolean! }
 

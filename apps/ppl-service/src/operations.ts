@@ -1,10 +1,11 @@
 const MESSAGE = '{ code severity file line column rule message lineText }';
 const CHECK = `{
-  files { name role } library version problems canSave
+  files { name role } library version problems hints canSave
   messages ${MESSAGE} errorCount warningCount blockers ${MESSAGE} blockerCount
   rules { kind name file fromLine toLine reads cites { name file fromLine toLine } }
   documents { file cited citedByNone notRules { fromLine toLine reason } }
-  cases { file name line status reasons differences { line rule expected actual } notChecked outcomes { rule kind value causes } }
+  cases { file name line status reasons differences { line rule expected actual } notChecked outcomes { rule kind value causes supportedBy } utcUsed }
+  unreadCaseFiles
   notShown { rule kind values }
 }`;
 const SUMMARY = '{ id library version number authorName libraryBuild createdAt }';
@@ -19,7 +20,7 @@ export const OPERATIONS: Readonly<Record<string, string>> = {
   Submissions: `query Submissions($library: String) { submissions(library: $library) ${SUMMARY} }`,
   Submission: `query Submission($id: ID!) { libraryBuild submission(id: $id) ${SUMMARY} }`,
   Content: `query Content($id: ID!) { submission(id: $id) { files { name role text } tests { name } check ${CHECK} } }`,
-  Tests: `query Tests($id: ID!) { submission(id: $id) { tests { name origin text } tested ${CHECK} } }`,
+  Tests: `query Tests($id: ID!, $later: Boolean!) { submission(id: $id) { tests { name text withPlan authorName createdAt } tested(later: $later) ${CHECK} } }`,
   TryTests: `query TryTests($id: ID!, $files: [FileInput!]!) { tryTests(id: $id, files: $files) ${CHECK} }`,
-  AddTests: `mutation AddTests($id: ID!, $files: [FileInput!]!) { addTests(id: $id, files: $files) { saved check ${CHECK} } }`,
+  AddTests: `mutation AddTests($id: ID!, $files: [FileInput!]!, $authorName: String!) { addTests(id: $id, files: $files, authorName: $authorName) { saved check ${CHECK} } }`,
 };

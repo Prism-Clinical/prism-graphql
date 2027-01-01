@@ -1,5 +1,5 @@
 import { caseOutcomes, compileTextPreview, outlineProgram, parseCases, publicationBlockers, runCase, runPatient, type CaseNode, type CaseOutcome, type PplDiagnostic, type PreviewPackage } from '@prism/pathway-language';
-import { roleOf, type FileRole, type SubmittedFile } from './files';
+import { looksLikeCase, roleOf, type FileRole, type SubmittedFile } from './files';
 
 /** One message of the PPL compiler, with the line it is about. Very long ones are shortened, and then hold "…". */
 export interface Message {
@@ -44,7 +44,10 @@ export interface CaseResult {
   readonly differences: readonly { readonly line: number; readonly rule: string; readonly expected: string; readonly actual: string }[];
   /** The results that the case does not mention. */
   readonly notChecked: readonly string[];
-  readonly outcomes: readonly { readonly rule: string; readonly kind: string; readonly value: string; readonly causes: readonly string[] }[];
+  /** `supportedBy` names the records a result rests on, as the case writes them. Null where the engine names none for this kind of result. */
+  readonly outcomes: readonly { readonly rule: string; readonly kind: string; readonly value: string; readonly causes: readonly string[]; readonly supportedBy: readonly string[] | null }[];
+  /** The engine used UTC because the clinic's time zone is not filled in. */
+  readonly utcUsed: boolean;
 }
 
 export interface CheckResult {
@@ -53,6 +56,8 @@ export interface CheckResult {
   readonly version: string | null;
   /** About the set of files. What is wrong in the language is in `messages`. */
   readonly problems: readonly string[];
+  /** What the author should look at. It does not prevent saving. */
+  readonly hints: readonly string[];
   /** The first 100 errors, then the first 100 warnings. The counts are of all of them. */
   readonly messages: readonly Message[];
   readonly errorCount: number;
@@ -63,6 +68,8 @@ export interface CheckResult {
   readonly rules: readonly Rule[];
   readonly documents: readonly DocumentLines[];
   readonly cases: readonly CaseResult[];
+  /** Case files with a syntax error. None of their patients is in `cases`. */
+  readonly unreadCaseFiles: number;
   /** What no patient that ran shows: a recommendation never proposed or never withheld, another rule never true or never false (SUBMIT R-SUB-14). */
   readonly notShown: readonly { readonly rule: string; readonly kind: string; readonly values: readonly string[] }[];
   /** True when there is no problem and no error. Undecided items do not prevent saving (SUBMIT R-SUB-3). */
@@ -105,7 +112,8 @@ function problemsOf(files: readonly SubmittedFile[], roles: readonly FileRole[])
 
 function runOne(node: CaseNode, pkg: PreviewPackage): { readonly result: CaseResult; readonly outcomes: readonly CaseOutcome[] } {
   const compared = runCase(node, pkg);
-  const outcomes = compared.errors.length > 0 ? [] : caseOutcomes(pkg, runPatient(node, pkg));
+  const run = compared.errors.length > 0 ? null : runPatient(node, pkg);
+  const outcomes = run === null ? [] : caseOutcomes(pkg, run);
   return {
     outcomes,
     result: {
@@ -114,7 +122,8 @@ function runOne(node: CaseNode, pkg: PreviewPackage): { readonly result: CaseRes
       reasons: compared.errors.slice(0, SHOWN).map((e) => shorten(e.message, 1000)),
       differences: compared.differences.map((d) => ({ line: d.span.start.line, rule: d.output, expected: d.expected, actual: d.actual })),
       notChecked: compared.notChecked,
-      outcomes: outcomes.map((o) => ({ rule: o.name, kind: o.kind, value: o.value, causes: o.causes ?? [] })),
+      outcomes: outcomes.map((o) => ({ rule: o.name, kind: o.kind, value: o.value, causes: o.causes ?? [], supportedBy: o.supportedBy })),
+      utcUsed: run !== null && 'zoneFallbackUsed' in run,
     },
   };
 }
@@ -124,10 +133,12 @@ export function checkFiles(files: readonly SubmittedFile[], options: { readonly 
   const roles = files.map((file) => roleOf(file.text));
   const listed = files.map((file, i) => ({ name: file.name, role: roles[i]! }));
   const problems = problemsOf(files, roles);
+  const hints = files.flatMap(({ name, text }, i) => (roles[i] === 'document' && looksLikeCase(name, text)
+    ? [`"${name}" looks like test patients, but it does not start with the word case. It is taken as a source document, and no patient in it is run.`] : []));
   const plans = files.filter((_, i) => roles[i] === 'plan');
   const plan = plans[0];
   const only = (found: readonly string[]): CheckResult => ({
-    files: listed, library: null, version: null, problems: found, messages: [], errorCount: 0, warningCount: 0, blockers: [], blockerCount: 0, rules: [], documents: [], cases: [], notShown: [], canSave: false,
+    files: listed, library: null, version: null, problems: found, hints, messages: [], errorCount: 0, warningCount: 0, blockers: [], blockerCount: 0, rules: [], documents: [], cases: [], unreadCaseFiles: 0, notShown: [], canSave: false,
   });
   if (plan === undefined || plans.length > 1) return only(problems);
 
@@ -169,6 +180,7 @@ export function checkFiles(files: readonly SubmittedFile[], options: { readonly 
     library: outline?.library ?? null,
     version: outline?.version ?? null,
     problems,
+    hints,
     messages: [...errors.slice(0, SHOWN), ...warnings.slice(0, SHOWN)].map(messageOf),
     errorCount: errors.length,
     warningCount: warnings.length,
@@ -191,6 +203,7 @@ export function checkFiles(files: readonly SubmittedFile[], options: { readonly 
       };
     }),
     cases: ran.map((run) => run.result),
+    unreadCaseFiles: parsed.filter((file) => file.tree === null).length,
     notShown: compiled.outcome !== 'PreviewPackage' || caseFiles.length === 0 ? [] : compiled.package.declarations.flatMap(({ id, kind }) => {
       const values = (kind === 'Recommendation' ? ['Proposed', 'Withheld'] : ['True', 'False']).filter((value) => !seen.has(JSON.stringify([id, value])));
       return values.length === 0 ? [] : [{ rule: id, kind: KIND[kind], values }];
