@@ -52,9 +52,9 @@ describe.each(PROGRAMS)('$text', ({ json, text, version }) => {
   it('means what its JSON program means, on every scenario', () => {
     expect(compareProgram(program, source, SCENARIOS)).toEqual([]);
   });
-  it('is the converted text but for layout, with the listed library version', () => {
-    const words = (s: string) => s.split(/\s+/).filter((w) => w !== '');
-    expect(words(source)).toEqual(words(jsonToPpl(program)));
+  it('is the converted text, character for character, with the listed library version', () => {
+    // The comparison does not read a rationale, `nonclinical` or the library version; this does.
+    expect(source).toBe(jsonToPpl(program));
     expect(version).toBe(LIBRARY_VERSION);
     expect(source).toContain(`library "${program.package.id}" version '${version}'`);
   });
