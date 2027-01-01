@@ -1,6 +1,6 @@
 # Letting a care plan use Epic records
 
-Date: 2027-01-01. Status: **proposed. Waits for the owner's approval; nothing is built and no card is written.** Branch `docs/ppl-epic-use`, on top of `docs/ppl-epic-full-records` at 5a9e70d3. Short name: EUSE. Rules: R-EUSE.
+Date: 2027-01-01. Status: **approved by the owner on 2027-01-01 ("Yes to all"), each decision as recommended. The cards are written (section 9); nothing is built.** Branch `docs/ppl-epic-use`, on top of `docs/ppl-epic-full-records` at 5a9e70d3. Short name: EUSE. Rules: R-EUSE.
 
 **Verified** means run or read for this design. **Judgement** means my view. Other short names are those of the [foundation plan](../plans/2026-12-24-ppl-foundation/phases-1-7.md); EPIC is the [full Epic records design](2026-12-31-ppl-epic-full-records-design.md).
 
@@ -15,7 +15,7 @@ The approved cards bring Epic records as far as the engine, but no care plan can
 | A corrections rule for Epic | Only the demo rule exists | A rule that says what Epic really does |
 | Readings with limits | Approved (VOCAB section 5), without a card | Which part to build first, and how it meets Epic's records |
 
-Six decisions are for the owner (section 8). With all of them, a care plan could say this:
+The owner took the six decisions in section 8. With all of them, a care plan can say this once the cards are built:
 
 ```
 evidence "Has chronic hypertension"
@@ -127,7 +127,7 @@ Every item names a corrections rule. Only `demo-policy/same-source-amend` exists
 
 **A provider's answer is not an Epic record.** Today an accepted answer becomes a record of the type the item asks for (**Verified**, `src/assessment-record.ts`). For an Epic type that would be an invented Epic record.
 
-- **R-EUSE-12** An answer about an Epic item is kept as an answer: "established" or "refuted", or a value and its date for a reading. It settles the listed records (SPEC R-FIX-1) and is never written as a record of an Epic type. Which answers a provider may give is still SPEC R-FIX-4 point a.
+- **R-EUSE-12** An answer about an Epic item is kept as an answer: "established" or "refuted", or a value and its date for a reading. It settles the listed records (SPEC R-FIX-1) and is never written as a record of an Epic type. So it needs no code of its own: today an answer is refused unless the value set has exactly one code (**Verified**, same file), which a list of diagnoses never has. Which answers a provider may give is still SPEC R-FIX-4 point a.
 
 ## 5. Readings with limits
 
@@ -169,7 +169,9 @@ The rules are approved: VOCAB R-READ-1 to 9 and R-LIM-1 to 8. No card gives them
 - **Verified:** the statements about today's engine, by reading `feat/ppl-phase2`. The example in section 1 has not been parsed: today's grammar does not know `in { … }` or `and` in a criterion.
 - No clinician has read this.
 
-## 8. Decisions for the owner
+## 8. Decisions, approved by the owner on 2027-01-01
+
+The owner's words, to all six: "Yes to all".
 
 1. **Under "any episode", does a provider's answer hold for the named episode, or else only for that visit?** Recommended: yes. The cost is being asked again at the next visit.
 2. **May a care plan list several status words, and require several fields at once, such as active and confirmed?** Recommended: yes, with `and` only.
@@ -178,16 +180,19 @@ The rules are approved: VOCAB R-READ-1 to 9 and R-LIM-1 to 8. No card gives them
 5. **Build simple readings first, and leave values that advance daily, such as gestational age, for the pregnancy design?** Recommended: yes.
 6. **Leave results in words, such as "Positive", for a design of their own?** Recommended: yes, and soon, because cultures often come this way.
 
-## 9. If approved
+## 9. Build cards
 
-Cards, in this order. None is written.
+Written on 2027-01-01 in the [foundation plan](../plans/2026-12-24-ppl-foundation/phases-1-7.md). All are locked. Nothing is built.
 
 | Card | Delivers | Needs |
 |---|---|---|
-| P3.11b and P3.1e, changed | Two diagnosis types; each type's corrections rules | As now |
-| Criteria on status words | R-EUSE-4 to 6, in the grammar, compiler and engine | P6.7b |
-| The Epic corrections rule | R-EUSE-9 to 11 | P3.11b |
-| Any episode | R-EUSE-1 to 3 | P6.7 |
-| `current within` | On `evidence` and `reading` | P6.7b |
-| Readings and limits | R-EUSE-13 to 16, VOCAB 5.2, 5.4 and 5.5 | `current within` |
-| Epic types in a program | Removes the refusal, and fills the status step of P6.6a | All of the above |
+| P3.11b and P3.1e, changed | Two diagnosis types | As before |
+| P6.7g A criterion with several status words | R-EUSE-4 to 6 | P3.11b, P6.7b |
+| P6.7h The Epic corrections rule | R-EUSE-9 to 11, with each type's corrections rules | P3.11b, P6.6a |
+| P6.7i Records from any episode, and where an answer belongs | R-EUSE-1 to 3, and 12 | P3.11b, P6.2, P6.7 |
+| P6.7j `current within` | VOCAB R-TIME-5, on `evidence`, ready for `reading` | P3.0c, P6.7b |
+| P6.7k Readings of one value | R-EUSE-13 to 16, VOCAB 5.2 | P3.0b, P6.7c, P6.7h to P6.7j |
+| P6.7l Limits | VOCAB 5.4 and 5.5 | P6.7k |
+| P6.7m A care plan may name an Epic record type | Removes the refusal, and fills the status step of P6.6a | All of the above, P3.1e, P6.8 |
+
+Readings and limits were one card in the proposal. They are two, so that each can be reviewed alone. Results in words (decision 6) have a design of their own.

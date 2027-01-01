@@ -116,8 +116,11 @@ First record types, in this order. The names are proposals.
 |---|---|---|---|---|
 | `epic/Measurement` | Labs and vital signs | `value`, `valueText`, `status` | `effectiveDateTime` | `issued` |
 | `epic/BloodPressure` | Vital signs with the two standard parts | `systolic`, `diastolic`, `status` | `effectiveDateTime` | `issued` |
-| `epic/Problem` | Problems and visit diagnoses | `clinicalStatus`, `verificationStatus`, `category`, `resolved` | `onsetDateTime` | `recordedDate` |
+| `epic/ProblemListEntry` | Problems on the problem list | `clinicalStatus`, `verificationStatus`, `resolved` | `onsetDateTime` | `recordedDate` |
+| `epic/VisitDiagnosis` | Visit diagnoses | The same three | `onsetDateTime` | `recordedDate` |
 | `epic/Allergy` | Allergies | `clinicalStatus`, `verificationStatus`, `criticality` | `onsetDateTime` | `recordedDate` |
+
+*(Changed by the owner on 2027-01-01: problems and visit diagnoses were one type, `epic/Problem`, with a field `category`. See [EUSE](2027-01-01-ppl-epic-use-design.md) R-EUSE-7.)*
 
 Later: medication orders, whose drug code is in a second Epic record that must be read as well; then procedures and visits.
 
@@ -208,7 +211,7 @@ Written on 2027-01-01 in phase 3 of the [foundation plan](../plans/2026-12-24-pp
 
 The fourth card first planned here became two, P3.11b and P3.1e, because the library is moving to a repository of its own and the Epic service is not.
 
-**What is still missing after them.** Epic records reach the engine, but no care plan can use one. That needs `admit episode any`, comparing a status field, a corrections rule for Epic, and readings with limits. Phase 2 reads these forms and refuses them, and no card gives them their effect yet (P3.11b, "Open").
+**What is still missing after them.** Epic records reach the engine, but no care plan can use one. That needs `admit episode any`, comparing a status field, a corrections rule for Epic, and readings with limits. Phase 2 reads these forms and refuses them. Cards P6.7g to P6.7m give them their effect ([EUSE](2027-01-01-ppl-epic-use-design.md), approved by the owner on 2027-01-01).
 
 **Noted and left out.** Pregnancy (section 9) needs its own design. The failed allergy request (section 9) waits for the rebuild of the Epic service.
 
