@@ -14,7 +14,14 @@ Before you add a rule, ask: **could a care plan say this instead?** If it could:
 
 - **Example.** Some conditions have a part that concerns pregnancy. The care plan writes that part and gives it a timeframe. The language has no rule that ties conditions or records to a pregnancy.
 - **Signs of a clinical choice:** a clinical number, a closed list of clinical words, a named condition, or "always", "never" or "compulsory" in a rule of the language.
-- **What stays fixed** is only what keeps any plan honest about its data, such as never inventing a date and never treating unknown as "no". A design that fixes anything else says in one line why a care plan could not state it, and asks the owner.
+- **What stays fixed** is only what keeps any plan honest about its data. The owner approved these seven rules on 2027-01-01. A design that fixes anything else says in one line why a care plan could not state it, and asks the owner.
+  1. A date, a number or a unit is never made up.
+  2. "Not known" never turns into "no" by itself.
+  3. A failed or incomplete read is never shown as "nothing on file", and no provider's answer covers it.
+  4. A result or an answer to which the plan gives no meaning is never a yes or a no.
+  5. A plan cannot contradict itself.
+  6. The patient's record is never changed, and an entry that its source withdrew does not count.
+  7. Every result shows what it rests on, including any check that the plan skipped.
 
 ## Find the right file
 
