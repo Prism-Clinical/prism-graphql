@@ -400,7 +400,9 @@ describe('try:ppl --documents checks the citations of a text program (card P6.15
     const r = tryPpl('--program', program('cited.ppl'), '--scenario', CASE, '--documents', documents('docs-ok', { 'source.md': DOC }));
     expect([r.code, r.stderr]).toEqual([EXIT.evaluated, '']);
     expect(r.stdout).not.toContain('Citations:');
-    expect(r.stdout.split('\n').slice(2)).toEqual(plain.stdout.split('\n').slice(2));
+    // All but the banner and the line that names the program file.
+    const rest = (out: string) => out.split('\n').filter((l) => !l.startsWith('Program:'));
+    expect(rest(r.stdout)).toEqual(rest(plain.stdout));
   });
   it('a wrong hash and a wrong quote refuse the program, each named at its line', () => {
     const folder = documents('docs-bad', { 'source.md': DOC });
@@ -424,10 +426,11 @@ describe('try:ppl --documents checks the citations of a text program (card P6.15
     const r = tryPpl('--program', program('nested.ppl'), '--scenario', CASE, '--documents', folder);
     expect(r.stdout).toMatch(/CITATION_NOT_CHECKED/);
   });
-  it('without --documents nothing about citations is said, whatever the citation holds', () => {
+  it('without --documents no citation is checked, whatever it holds: the program runs, and the citation is on the publication list (card P6.16)', () => {
     const r = tryPpl('--program', program('silent.ppl', sha('other')), '--scenario', CASE);
     expect([r.code, r.stderr]).toEqual([EXIT.evaluated, '']);
-    expect(r.stdout).not.toMatch(/CITATION|Citations/);
+    expect(r.stdout).not.toMatch(/Citations:|CITATION_HASH/);
+    expect(r.stdout).toMatch(/^Publication: blocked by 1 item\(s\)\n.*silent\.ppl:\d+:\d+ CITATION_NOT_CHECKED /);
   });
   it('input errors: a folder that is not there, no folder named, and a JSON program', () => {
     const missing = tryPpl('--program', program('m.ppl'), '--scenario', CASE, '--documents', join(dir, 'nowhere'));
@@ -437,5 +440,25 @@ describe('try:ppl --documents checks the citations of a text program (card P6.15
     const json = tryPpl('--program', PROGRAM, '--scenario', scenario('refuted'), '--documents', documents('docs-json', {}));
     expect(json.code).toBe(EXIT.input);
     expect(json.stderr).toMatch(/--documents is for a \.ppl program/);
+  });
+});
+
+// ---------- Card P6.16: the list of what blocks publication, printed for a text program
+describe('try:ppl prints what blocks publication (card P6.16)', () => {
+  const CASE = 'try/scenarios/refuted.pplcase';
+  it('a program with nothing on the list says so, above the result, and claims nothing more', () => {
+    const r = tryPpl('--program', 'try/programs/schematic.ppl', '--scenario', CASE);
+    expect(r.stdout).toMatch(/^Publication: nothing on the list of what blocks it\. [^\n]+\nPPL trial runner/);
+    expect(r.stdout).not.toMatch(/\b(approved|safe)\b/i);
+  });
+  it('a preview with undecided items names each of them', () => {
+    const patient = readFileSync(join(ROOT, CASE), 'utf8').replace('"schematic.demo-finding"', '"schematic.demo-finding-preview"').split('\n').filter((l) => !l.trim().startsWith('expect ')).join('\n');
+    const r = tryPpl('--program', 'try/programs/schematic-preview.ppl', '--scenario', write('preview.pplcase', patient), '--preview');
+    expect(r.code).toBe(EXIT.evaluated);
+    expect(r.stdout).toMatch(/^Publication: blocked by \d+ item\(s\)\ntry\/programs\/schematic-preview\.ppl:\d+:\d+ UNDECIDED_ITEM /);
+  });
+  it('--json and a JSON program are unchanged: the list is not printed', () => {
+    expect(tryPpl('--program', 'try/programs/schematic.ppl', '--scenario', CASE, '--json').stdout).not.toContain('Publication:');
+    expect(tryPpl('--program', 'try/programs/schematic.ppl.json', '--scenario', 'try/scenarios/refuted.json').stdout).not.toContain('Publication:');
   });
 });

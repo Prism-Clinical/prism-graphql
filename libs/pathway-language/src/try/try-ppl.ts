@@ -33,6 +33,7 @@ import { CaseRunError, programMismatch, runCase, runPatient } from '../case/run'
 import type { CompiledPackage, PreviewPackage } from '../compile/types';
 import type { RawPreviewQueryResult } from '../execute/raw';
 import { compileText, compileTextPreview } from '../text/compile';
+import { publicationBlockers } from '../publication';
 import type { PplDiagnostic } from '../text/diagnostic';
 import { ASSESS_USAGE, runAssess } from './try-assess';
 
@@ -322,7 +323,8 @@ function readDocuments(folder: string): Map<string, string> {
 function runText(a: Args, cwd: string): RunOutput {
   /** What the citation check found in a program that compiled; shown above the result. */
   let citations = '';
-  const done = (code: number, stdout: string, stderr = '') => ({ code, stdout: code === EXIT.evaluated && !a.json ? citations + stdout : stdout, stderr });
+  let publication = '';
+  const done = (code: number, stdout: string, stderr = '') => ({ code, stdout: code === EXIT.evaluated && !a.json ? citations + publication + stdout : stdout, stderr });
   const mode = a.preview ? 'preview' : 'normal';
   const head = ['PPL trial runner (experimental, nonclinical: not for patient care)', `Program:  ${a.program}`, `Mode:     ${mode}`];
   const sources = new Map<string, string>();
@@ -344,6 +346,14 @@ function runText(a: Args, cwd: string): RunOutput {
         return done(EXIT.compileRefused, a.json ? JSON.stringify({ runner: 'nonclinical-ppl-try-v0', program: a.program, scenario: a.scenario, mode, compile: compileView, execution: null }, null, 2) + '\n' : out.join('\n') + '\n');
       }
       pkg = compiled.package;
+      // What blocks publication (card P6.16). Compiled once more with the documents, or with none, so that the list
+      // names each citation that was not checked; the run is not changed by it. It is printed above the result, after the
+      // citation warnings, so that the result still ends the output.
+      const blockers = publicationBlockers(options !== undefined ? compiled : (a.preview ? compileTextPreview : compileText)(text, a.program, { documents: new Map() }));
+      publication =
+        blockers.length === 0
+          ? 'Publication: nothing on the list of what blocks it. The list holds errors, undecided items and unchecked citations only.\n'
+          : [`Publication: blocked by ${blockers.length} item(s)`, ...diagnosticLines(blockers, sources)].join('\n') + '\n';
     } else {
       if (a.documents !== null) throw new InputError('--documents is for a .ppl program');
       const source = readJson(resolve(cwd, a.program), 'program');

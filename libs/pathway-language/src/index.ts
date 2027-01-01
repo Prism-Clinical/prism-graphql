@@ -222,6 +222,7 @@ export { compile as experimentalCompile, compilePreview as experimentalCompilePr
 // The text compiler (P2.8). After phase 5 it is the only public compiler.
 export { compileText, compileTextPreview } from './text/compile';
 export type { TextCompileOptions, TextCompileResult, TextPreviewResult } from './text/compile';
+export { publicationBlockers } from './publication';
 export type { PplCode, PplDiagnostic } from './text/diagnostic';
 export type { Position, Span } from './text/span';
 export type {
