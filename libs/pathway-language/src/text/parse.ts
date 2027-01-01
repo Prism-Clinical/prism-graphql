@@ -52,6 +52,10 @@ const UNDECIDED = literal('undecided');
 const COVERS = literal('covers');
 const PPL = literal('ppl');
 const COLON = literal(':');
+const DEFINITIONS = literal('definitions');
+/** What the definitions section holds (R-DEF-1). P6.7s adds `enum` and P6.7n adds `period`. */
+const DEFINITION_WORDS = ['codesystem', 'valueset', 'expansion', 'citation'];
+const DEFINITION_STARTS = new Set(DEFINITION_WORDS.map(literal));
 const NAMES = [PplParser.IDENTIFIER, PplParser.QUOTEDIDENTIFIER, PplParser.DELIMITEDIDENTIFIER];
 const CONDITION_STARTS = [
   ...['not', '(', 'true', 'false', 'Interval'].map(literal),
@@ -108,7 +112,7 @@ export const lex = (text: string, listener?: BaseErrorListener): Token[] => {
 const HEADER = lex('ppl 2 library X');
 
 /** `stray` marks a closing brace that closes nothing. */
-export type Problem = { at: Position; end: Position; message: string; code?: PplCode; stray?: boolean };
+export type Problem = { at: Position; end: Position; message: string; code?: PplCode; stray?: boolean; related?: { start: Position; end: Position } };
 /**
  * Where a piece broke: at its end, at a place where a name fits (a condition can begin with one), and directly
  * after its first word. Together they tell a statement word that was written as a name from two broken statements.
@@ -293,23 +297,80 @@ export function parseProgram(
   const scan = scanSource(sourceText, fileName);
   if (scan.diagnostics.length > 0) return { tree: null, diagnostics: scan.diagnostics };
 
-  const { tokens, found, badCharacters } = readTokens(sourceText, scan.unclosed);
+  const { tokens: all, found, badCharacters } = readTokens(sourceText, scan.unclosed);
 
   // A number this compiler does not read: report that, and read nothing else (R-LANG-14).
-  const [ppl, number] = tokens;
+  const [ppl, number] = all;
   if (ppl?.type === PPL && number?.type === PplParser.NUMBER && number.text !== SUPPORTED_LANGUAGE_VERSION) {
     const message = `This compiler reads PPL version ${SUPPORTED_LANGUAGE_VERSION}, not ${number.text}. Nothing else in the file was read.`;
     const span = { file: fileName, start: startOf(number), end: endOf(number) };
     return { tree: null, diagnostics: [{ code: 'UNSUPPORTED_LANGUAGE_VERSION', severity: 'error', span, rule: null, message }] };
   }
 
-  if (tokens.length === 0 && found.length === 0 && badCharacters.length === 0) {
+  if (all.length === 0 && found.length === 0 && badCharacters.length === 0) {
     found.push({
       at: { line: 1, column: 1 },
       end: { line: 1, column: 1 },
       message: "The file is empty. A program starts with 'ppl' and the language version.",
     });
   }
+
+  // The definitions section (R-DEF-1): `definitions {` and its closing brace are taken out before the text is cut,
+  // so each statement in it is read on its own like any other, and one broken definition hides nothing after it.
+  // What is reported here is the section itself: a second one, an empty one, one that is never closed. Whether a
+  // statement stands on the right side of the braces is reported with its piece, below.
+  const sections: { word: Token; from: number; to: number }[] = [];
+  const outside = new Set<Token>();
+  let neverClosed = false;
+  for (let i = 0; i < all.length; i += 1) {
+    const [word, brace] = [all[i]!, all[i + 1]];
+    if (word.type !== DEFINITIONS || brace?.type !== OPEN_BRACE) continue;
+    let open = 0;
+    let close = -1;
+    for (let j = i + 1; j < all.length && close < 0; j += 1) {
+      if (all[j]!.type === OPEN_BRACE) open += 1;
+      else if (all[j]!.type === CLOSE_BRACE && (open -= 1) === 0) close = j;
+    }
+    outside.add(word).add(brace);
+    const first = sections[0]?.word;
+    if (first !== undefined) {
+      found.push({
+        at: startOf(word),
+        end: endOf(word),
+        code: 'REPEATED_CLAUSE',
+        message: `A program has one definitions section, and this is a second. The first is on line ${first.line}. Move what is here into it.`,
+        related: { start: startOf(first), end: endOf(first) },
+      });
+    }
+    if (close < 0) {
+      neverClosed = true;
+      found.push({ at: startOf(brace), end: endOf(brace), message: "This definitions section is never closed. Close it with '}' after its last definition." });
+      i += 1;
+      continue;
+    }
+    if (close === i + 2) {
+      found.push({ at: startOf(word), end: endOf(all[close]!), message: "This definitions section is empty. A program that defines nothing leaves the section out." });
+    }
+    outside.add(all[close]!);
+    sections.push({ word, from: i + 1, to: close });
+    i = close;
+  }
+  const place = new Map(all.map((token, i) => [token, i]));
+  const tokens = all.filter((token) => !outside.has(token));
+  /** A statement on the wrong side of the section's braces, by its first word. Null while a section is open to the end. */
+  const misplaced = (piece: readonly Token[]): Problem | null => {
+    const word = piece[0];
+    if (word === undefined || neverClosed) return null;
+    const at = place.get(word)!;
+    const inside = sections.some((section) => section.from < at && at < section.to);
+    const defines = DEFINITION_STARTS.has(word.type);
+    if (defines === inside) return null;
+    const holds = `${DEFINITION_WORDS.slice(0, -1).join(', ')} and ${DEFINITION_WORDS.at(-1)}`;
+    const message = defines
+      ? `A ${word.text} belongs in the definitions section. Move it into definitions { … }, the one place for every ${holds}.`
+      : `${show(word)} does not belong in the definitions section, which holds only ${holds}. Move this statement out of its braces.`;
+    return { at: startOf(word), end: endOf(word), message };
+  };
 
   // pieces[0] is the header; every other piece is one statement.
   // The routes have braces, so cutting follows them. Inside the braces of a piece that began with a word of the
@@ -413,11 +474,15 @@ export function parseProgram(
     previousBroken = broken;
     routesBroken ||= broken && ROUTE_WORDS.has(piece[0]?.type ?? -1);
     if (broken && !sameMistake && (first === null || before(error.at, first.at))) first = error;
+    // A definition outside the section is reported at its first word, whatever else is wrong in it. Another
+    // statement inside the section is reported as misplaced once it is otherwise sound.
+    const wrongSide = i > 0 ? misplaced(piece) : null;
+    if (wrongSide !== null && (first === null || DEFINITION_STARTS.has(piece[0]!.type))) first = wrongSide;
     if (first !== null) found.push(first);
   });
 
   // Every piece is sound, so the whole is: parse it once more in one go for the tree.
-  const whole = found.length === 0 ? parsePiece(tokens, true) : null;
+  const whole = found.length === 0 ? parsePiece(all, true) : null;
   if (whole !== null && 'at' in whole) found.push(whole);
   if (whole !== null && !('at' in whole)) {
     const built = buildTree(whole, fileName);
@@ -431,12 +496,12 @@ export function parseProgram(
   // at or before it.
   // ponytail: the name is the raw text between its quotes, escapes not decoded; P1.4's tree has the decoded name.
   let piece = 0;
-  const diagnostics = found.map(({ at, end, message, code }): PplDiagnostic => {
+  const diagnostics = found.map(({ at, end, message, code, related }): PplDiagnostic => {
     while (piece + 1 < pieces.length && !before(at, startOf(pieces[piece + 1]![0]!))) piece += 1;
     // `only one "Name"` has two words before its name.
     const name = piece > 0 ? pieces[piece]![pieces[piece]![0]!.text === 'only' ? 2 : 1] : undefined;
     const rule = !isName(name) ? null : name!.type === PplParser.IDENTIFIER ? name!.text! : name!.text!.slice(1, -1);
-    return { code: code ?? 'SYNTAX_ERROR', severity: 'error', span: { file: fileName, start: at, end }, rule, message };
+    return { code: code ?? 'SYNTAX_ERROR', severity: 'error', span: { file: fileName, start: at, end }, rule, message, ...(related === undefined ? {} : { related: { file: fileName, ...related } }) };
   });
 
   return { tree: null, diagnostics: capped(diagnostics) };
