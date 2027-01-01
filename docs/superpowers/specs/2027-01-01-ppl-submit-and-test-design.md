@@ -82,14 +82,14 @@ FILES says that a version's text never changes (R-FILE-22). An author who correc
 
 - **R-SUB-8** The page lists the facts that the plan asks records for. For each, the author chooses one of: a record says yes; a record says no; nothing on file; the source could not be read; two records disagree. The service makes records that meet what the plan asks for, and keeps the patient as an ordinary case file.
 - **R-SUB-9** A fact for which the service cannot make such records is shown as "not available on this form", with its PPL text, and is never left out. Such patients are written as a case file. Readings with numbers, dates and named results get their own fields as the language's cards for them are finished.
-- **R-SUB-10** The result shows each recommendation and finding with the engine's own outcome, and below it the named rules that led there, each with its value and, if it is unknown, its causes. Opening a rule goes to its text.
+- **R-SUB-10** The result shows each recommendation and finding with the engine's own outcome, and below it the named rules that led there, each with its value and, if it is unknown, its causes. Opening a rule goes to its text. Each result also names the records it rests on, as the engine gives them, or else the rules it reads. When UTC stood in for the clinic's time zone, the page says so.
 - **R-SUB-11** Before the run, the author is asked what they expect for each recommendation. They may skip this.
 
 The words for outcomes are those of REVIEW section 4, so an author and a clinician read the same thing.
 
 ### 5.5 Tests
 
-- **R-SUB-12** Every saved patient is run again on opening the page. Results are not stored, because the same file and patient always give the same result. A run takes about 4 thousandths of a second. *(Verified on a small plan: 512 runs in 2.2 seconds, loading included.)*
+- **R-SUB-12** Every saved patient is run again on opening the page. Results are not stored, because the same file and patient always give the same result. A run takes about 4 thousandths of a second. *(Verified on a small plan: 512 runs in 2.2 seconds, loading included.)* Tests that came with the plan and tests added later run apart, each group with its own limit of 100 patients, so that nobody can use up or slow down the author's own. Tests are kept only if their run takes less than 5 seconds. The page shows for each who added it, as typed, when, and whether it came with the plan.
 - **R-SUB-13** Each test carries how its expected result came about: "written before seeing the result", "saved after seeing the result", or "came with a file", where Prism cannot know. Changing an expected result after a run makes it "saved after seeing the result".
 - **R-SUB-14** Results that a test does not mention are listed as not checked. The page also lists what no test shows: a recommendation that was never given or never held back, and a named rule that was never yes or never no.
 - **R-SUB-15** When the version is raised, the tests are carried over and marked "carried over from version 2". Only the version in the case's `program` line is replaced, in place. The library's case writer is not used for this, because it drops comments. *(Verified)*
