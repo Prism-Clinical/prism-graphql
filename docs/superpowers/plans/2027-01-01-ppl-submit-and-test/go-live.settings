@@ -1,8 +1,8 @@
-# For the real server. Change the two commits if the second review changes the code, and try the steps again.
+# For the real server. If either commit changes, try the steps again on a test copy first.
 LIVE=/home/claude/live
 GRAPHQL_REPO=/home/claude/workspace/prism-graphql
 DASHBOARD_REPO=/home/claude/workspace/prism-admin-dashboard
-SERVICE_COMMIT=07d80ae9
+SERVICE_COMMIT=e00704eb
 DASHBOARD_COMMIT=aa637ad
 SERVICE_PORT=4018
 TRY_PORT=3018

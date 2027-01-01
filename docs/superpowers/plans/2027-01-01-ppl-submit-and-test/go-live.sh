@@ -9,14 +9,20 @@ SECRET=$LIVE/ppl-service.env
 # Outside the checkout, where a later build could read it.
 BEFORE=$LIVE/dashboard-build-before
 
-answers() { # answers <address> <status> [text that the answer must hold]
+answers() { # answers <address> <status> [text that the answer must hold] [more for curl]
   local body
   for _ in $(seq 20); do
-    body=$(curl -s -m 10 -w '\n%{http_code}' "$1" || true)
+    body=$(curl -s -m 10 -w '\n%{http_code}' "${@:4}" "$1" || true)
     if [[ ${body##*$'\n'} == "$2" && $body == *"${3:-}"* ]]; then echo "ok  $1 $2"; return; fi
     sleep 0.5
   done
-  echo "NOT $2: $1" >&2; return 1
+  echo "NOT $2${3:+ with $3}: $1" >&2; return 1
+}
+pages() { # pages <port>: the site, the new pages, and the way from the pages through the service to its database
+  answers "http://127.0.0.1:$1/" 200 &&
+    answers "http://127.0.0.1:$1/care-plans" 200 'Submit a care plan' &&
+    answers "http://127.0.0.1:$1/care-plans/api/graphql" 200 '{"data":{"submissions":' \
+      -H 'Content-Type: application/json' -d '{"operationName":"Submissions"}'
 }
 
 case $2 in
@@ -39,10 +45,11 @@ case $2 in
     $ADMIN_PSQL -d ppl_db -c '\dt' ;;
   service)
     # An empty environment, so that no other secret is copied into pm2. Node reads the password from the file.
+    # While the database does not answer, for example after a reboot, pm2 tries again ever more slowly and never gives up.
     # The process may hold 384 MB itself, and each of its two checks 256 MB. pm2 restarts it above 1200 MB.
     env -i HOME="$HOME" PATH="$PATH" PM2_HOME="$PM2_HOME" NODE_OPTIONS=--max-old-space-size=384 \
       pm2 start "$SERVICE/dist/index.js" --name ppl-service --cwd "$SERVICE" \
-      --max-memory-restart 1200M --node-args "--env-file=$SECRET"
+      --max-memory-restart 1200M --exp-backoff-restart-delay 100 --node-args "--env-file=$SECRET"
     answers "http://127.0.0.1:$SERVICE_PORT/health" 200 pass ;;
   build)
     git -C "$DASHBOARD_REPO" worktree add --detach "$BUILD" "$DASHBOARD_COMMIT"
@@ -52,20 +59,23 @@ case $2 in
     # The new build is tried on a private port before it goes anywhere near the site.
     env -C "$BUILD" node node_modules/next/dist/bin/next start -H 127.0.0.1 -p "$TRY_PORT" & tried=$!
     trap 'kill $tried' EXIT
-    answers "http://127.0.0.1:$TRY_PORT/" 200
-    answers "http://127.0.0.1:$TRY_PORT/care-plans" 200 'Submit a care plan' ;;
+    pages "$TRY_PORT" ;;
   swap)
-    [[ ! -e $BEFORE ]] || { echo "$BEFORE exists already" >&2; exit 1; }
+    # Either one is left by a swap that stopped. Copying onto it would put a mixed build live.
+    for left in "$BEFORE" "$DASHBOARD_REPO/.next.new"; do
+      [[ ! -e $left ]] || { echo "$left exists already. See \"If a step stops half way\"." >&2; exit 1; }
+    done
     cp -a "$BUILD/.next" "$DASHBOARD_REPO/.next.new"
     cp "$BUILD/.env.production.local" "$DASHBOARD_REPO/"
     mv "$DASHBOARD_REPO/.next" "$BEFORE"
     mv "$DASHBOARD_REPO/.next.new" "$DASHBOARD_REPO/.next"
     pm2 restart "$DASHBOARD_PROCESS"
-    answers "http://127.0.0.1:$DASHBOARD_PORT/" 200 && answers "http://127.0.0.1:$DASHBOARD_PORT/care-plans" 200 'Submit a care plan' ;;
+    pages "$DASHBOARD_PORT" ;;
   undo-swap)
     [[ -d $BEFORE ]] || { echo 'there is no earlier build to go back to' >&2; exit 1; }
     # The new build moves out of the way first. Otherwise the earlier one would land inside it.
-    mv "$DASHBOARD_REPO/.next" "$LIVE/dashboard-build-undone-$(date +%s)"
+    # A swap that stopped between its two moves left no build there at all.
+    [[ ! -e $DASHBOARD_REPO/.next ]] || mv "$DASHBOARD_REPO/.next" "$LIVE/dashboard-build-undone-$(date +%s)"
     mv "$BEFORE" "$DASHBOARD_REPO/.next"
     rm -f "$DASHBOARD_REPO/.env.production.local"
     pm2 restart "$DASHBOARD_PROCESS"

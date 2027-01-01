@@ -2,14 +2,15 @@
 
 **Status: not approved. Nothing has been done on the live site.** Every step waits for Wyeth's own yes. Design: [SUBMIT](../specs/2027-01-01-ppl-submit-and-test-design.md).
 
-What goes live: `feat/ppl-service` at `07d80ae9` (prism-graphql) and `feat/care-plan-submit` at `aa637ad` (prism-admin-dashboard). The steps are one script, [go-live.sh](2027-01-01-ppl-submit-and-test/go-live.sh), with its [settings](2027-01-01-ppl-submit-and-test/go-live.settings). Each step checks itself and stops at the first failure.
+What goes live: `feat/ppl-service` at `e00704eb` (prism-graphql) and `feat/care-plan-submit` at `aa637ad` (prism-admin-dashboard). The steps are one script, [go-live.sh](2027-01-01-ppl-submit-and-test/go-live.sh), with its [settings](2027-01-01-ppl-submit-and-test/go-live.settings). Each step checks itself and stops at the first failure.
 
 ## Before
 
-1. The second review of both commits has passed.
-2. **The address limit at Cloudflare is on**, so that only the addresses on Wyeth's list reach goprism.net. It is a plan of its own and comes first. Check from an address that is not on the list.
-3. Wyeth has said yes to this page.
-4. No other build or browser test runs on the server (15 GB of memory, no swap).
+1. The second review of both commits has passed. (It has, on 2027-01-01.)
+2. **The address limit at Cloudflare is on**, so that only the addresses on Wyeth's list reach goprism.net. It is [a plan of its own](https://claude.ai/artifact/SmLHZ7Va5GjwopxVCDacUU) and comes first. Check from an address that is not on the list.
+3. **The server refuses requests that did not come through our own Cloudflare account** (the same plan, "Closing the way around the rule"). Without this, a stranger who knows the server's address can go around the limit with a Cloudflare account of their own.
+4. Wyeth has said yes to this page.
+5. No other build or browser test runs on the server (15 GB of memory, no swap).
 
 `feat/care-plan-submit` should be merged into `master` before the next ordinary update of the dashboard. Otherwise that update would take the pages away again.
 
@@ -19,9 +20,9 @@ What goes live: `feat/ppl-service` at `07d80ae9` (prism-graphql) and `feat/care-
 |---|---|---|
 | `code` | A folder `/home/claude/live`, outside `features/`, with the service at its commit, its packages and its build | Nothing |
 | `database` | Database `ppl_db` and login `ppl` in the PostgreSQL that already runs. The password is made here and kept in `/home/claude/live/ppl-service.env`, which only the user `claude` can read. It is on no command line and not in pm2 | Nothing |
-| `service` | A fourth pm2 process, `ppl-service`, on `127.0.0.1:4018` | Nothing |
-| `build` | Builds the dashboard in `/home/claude/live`, and opens it there on a private port. A build that fails ends here | Nothing |
-| `swap` | Puts the new build in the place of the old one, adds `.env.production.local` with one line, restarts `admin-dashboard` | The site was away for about half a second in the trial |
+| `service` | A fourth pm2 process, `ppl-service`, on `127.0.0.1:4018`. If the database does not answer, pm2 tries again after 0.1 seconds, then ever more slowly up to every 15 seconds, and never gives up | Nothing |
+| `build` | Builds the dashboard in `/home/claude/live`, and opens it there on a private port. The check also asks for the list of submissions, so it fails when the pages cannot reach the service or its database. A build that fails ends here | Nothing |
+| `swap` | Puts the new build in the place of the old one, adds `.env.production.local` with one line, restarts `admin-dashboard`, and makes the same check | The site was away for about half a second in the trial |
 | *by hand* | On goprism.net: the start page and the pathways open as before; the made-up knee plan can be submitted and read beside its source | |
 | `save` | Keeps a copy of the saved pm2 list (last saved 14 June 2026), and saves the present one, so that the service starts after a reboot. This also saves the three other processes as they run now | Nothing |
 
@@ -37,7 +38,20 @@ Run as `go-live.sh go-live.settings code`, and so on.
 | The service | `undo-service`, then `save` | Seconds |
 | What was submitted | Kept, unless Wyeth asks for its removal. That cannot be undone | |
 
-If a check of `swap` fails, run `undo-swap` at once and then report. If `database` stops half way, look at what it made before running it again.
+If a check of `swap` fails, run `undo-swap` at once and then report.
+
+## If a step stops half way
+
+Each step refuses to run over what an earlier try left behind. Clear that first:
+
+| Step | What is left | What to do before running it again |
+|---|---|---|
+| `code` | The folder `/home/claude/live/prism-graphql` | `git -C /home/claude/workspace/prism-graphql worktree remove --force /home/claude/live/prism-graphql` |
+| `database` | `/home/claude/live/ppl-service.env`, and perhaps the login and the database | Look at what it made, and report |
+| `service` | A process `ppl-service` | `undo-service` |
+| `build` | The folder `/home/claude/live/prism-admin-dashboard` | `git -C /home/claude/workspace/prism-admin-dashboard worktree remove --force /home/claude/live/prism-admin-dashboard` |
+| `swap`, while it copied | `.next.new` in the main checkout. The site still runs the old build | `mv /home/claude/workspace/prism-admin-dashboard/.next.new /home/claude/live/dashboard-build-stopped-$(date +%s)` |
+| `swap`, later | `/home/claude/live/dashboard-build-before` | `undo-swap`. If `.next.new` is there as well, move it away as above |
 
 ## Limits
 
@@ -51,6 +65,7 @@ If a check of `swap` fails, run `undo-swap` at once and then report. If `databas
 On 2027-01-01 the script ran on a test copy: its own PostgreSQL, its own pm2, a copy of the present dashboard, and private ports.
 
 - Every step, `undo-swap`, `swap` again, `undo-service`, and a stop and start of pm2 from its saved list, as after a reboot.
+- Tried again after the script changed: with the database away, pm2 was still trying after 48 seconds and the service was back 10 seconds after the database. With the service away, `swap` failed its check and `undo-swap` brought the old build back. With a `.next.new` left behind, `swap` refused and the live build stayed as it was. A swap stopped between its two moves was put right by `undo-swap`.
 - During the swap and the undo the test site missed 4 and 6 requests of about 50, sent every tenth of a second.
 - The new build still works when the folder it was built in is gone.
 - The password is not in pm2's data.
