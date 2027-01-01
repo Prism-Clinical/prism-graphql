@@ -10,6 +10,7 @@
 | `src/identity.ts`, `src/need.ts` | Need identity and single-query Need existence and deferral (I7 sub-slices) |
 | `src/assessment*.ts` | Provider-assessment validation, conversion, next snapshot, reevaluation (B4–B7) |
 | `src/recommendation.ts` | Recommendation disposition reducer (R3) |
+| `src/matters.ts` | Which unknown evidence and undecided items can still change one finding or recommendation (SPEC R-FIX-5, P6.9). Nothing calls it until P6.10 and P6.11 |
 | `src/try/` | The `try:ppl` runner (`try-ppl.ts`) and its `request`/`respond` commands (`try-assess.ts`). These read and write files and are not exported |
 | `src/__tests__/` | Unit tests, contract-derived tests and fixture runners |
 | `try/` | Editable programs and scenarios for the runner |

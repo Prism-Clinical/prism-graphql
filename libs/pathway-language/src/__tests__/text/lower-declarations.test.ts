@@ -49,10 +49,12 @@ describe('P2.6 the R6 GERD program: text gives the JSON compiler\'s declarations
 
 const HEADER = "ppl 2\nlibrary X version '1'\n";
 const SHA = 'a'.repeat(64);
-/** A small complete program. Lines: 3 code system, 4 value set, 5 expansion, 6 citation, 7 applicability, 8 to 16 evidence, 17 define. */
+/** Puts more definitions on a new last line of BASE's section, so every later line moves down by one. */
+const defined = (more: string) => BASE.replace(" 'two' }\n", ` 'two'\n${more.trimEnd()} }\n`);
+/** A small complete program. The section opens at the end of line 2 and closes at the end of line 6, so no place moves. Lines: 3 code system, 4 value set, 5 expansion, 6 citation, 7 applicability, 8 to 16 evidence, 17 define. */
 const BASE =
-  `${HEADER}codesystem "CS": 'cs'\nvalueset "VS": 'vs/x' version '1'\nexpansion "VS" covers "CS" codes { 'c' from "CS" }\n` +
-  `citation "C" file 'f.md' sha256 '${SHA}' lines 1 to 9 quote line 2 'two'\napplicability "A": true\n` +
+  `${HEADER.trimEnd()} definitions {\ncodesystem "CS": 'cs'\nvalueset "VS": 'vs/x' version '1'\nexpansion "VS" covers "CS" codes { 'c' from "CS" }\n` +
+  `citation "C" file 'f.md' sha256 '${SHA}' lines 1 to 9 quote line 2 'two' }\napplicability "A": true\n` +
   `evidence "E"\n  policy 'explicit-assertion' version '0'\n  records 'demo-model/DemoAssessment' version '0.1'\n  sources 's1'\n  concept in "VS"\n` +
   `  corrections 'demo-policy/same-source-amend' version '1'\n  admit episode same, encounter same, kind 'ClinicianDocumented'\n` +
   `  established when assertion = 'Affirmed'\n  refuted when assertion = 'Denied'\ndefine "D": "E".value\n`;
@@ -129,7 +131,7 @@ describe('P2.6 each kind of declaration', () => {
     const annotated = BASE.replace(`codesystem "CS": 'cs'\n`, `codesystem "CS": 'cs' rationale 'r1'\n`)
       .replace(`version '1'\nexpansion`, `version '1' rationale 'r2'\nexpansion`)
       .replace(`from "CS" }\n`, `from "CS" } rationale 'r3'\n`)
-      .replace(`quote line 2 'two'\n`, `quote line 2 'two' rationale 'r4'\n`);
+      .replace(`quote line 2 'two' }\n`, `quote line 2 'two' rationale 'r4' }\n`);
     expect(annotated.match(/rationale/g)).toHaveLength(4);
     const { errors, declarations, references, valueSets } = lower(`${annotated}undecided "U": Boolean explains 'x' rationale 'r5'\n`);
     expect(errors).toEqual([]);
@@ -141,35 +143,35 @@ describe('P2.6 what is refused', () => {
   const errorsOf = (source: string) => lower(source).errors;
 
   it('a versioned code system that nothing uses is still refused (PSC D4)', () => {
-    expect(errorsOf(`${BASE}codesystem "Unused": 'u' version '2'\n`)).toEqual([
-      'NOT_AVAILABLE_YET 18:34 [Unused] A version on a code system is read, but it has no effect yet, so a program that uses it does not compile.',
+    expect(errorsOf(defined(`codesystem "Unused": 'u' version '2'\n`))).toEqual([
+      'NOT_AVAILABLE_YET 7:34 [Unused] A version on a code system is read, but it has no effect yet, so a program that uses it does not compile.',
     ]);
   });
 
   it("valueset \"V\": 'a@1' version '0' is an error at the ID (PSC A25)", () => {
-    expect(errorsOf(`${BASE}valueset "V": 'a@1' version '0'\n`)).toEqual([
-      "SYNTAX_ERROR 18:15 [V] 'a@1' is written with a separate version, so it must not contain '@'. Write the version only after the word 'version'.",
+    expect(errorsOf(defined(`valueset "V": 'a@1' version '0'\n`))).toEqual([
+      "SYNTAX_ERROR 7:15 [V] 'a@1' is written with a separate version, so it must not contain '@'. Write the version only after the word 'version'.",
     ]);
   });
 
   it('a code from an undeclared code system is an error, and so is one from a code system the expansion does not cover', () => {
-    const undeclared = lower(`${HEADER}codesystem "CS": 'cs'\nvalueset "VS": 'vs'\nexpansion "VS" covers "CS" codes { 'c' from "Nope" }\napplicability "A": true\n`);
+    const undeclared = lower(`${HEADER.trimEnd()} definitions {\ncodesystem "CS": 'cs'\nvalueset "VS": 'vs'\nexpansion "VS" covers "CS" codes { 'c' from "Nope" } }\napplicability "A": true\n`);
     expect(undeclared.names).toEqual(['UNDEFINED_REFERENCE 5:45 [null] Nothing is named "Nope". A name must match exactly, letter for letter and space for space.']);
-    expect(errorsOf(`${HEADER}codesystem "CS": 'cs'\ncodesystem "Other": 'other'\nvalueset "VS": 'vs'\nexpansion "VS" covers "CS" codes { 'c' from "Other" }\napplicability "A": true\n`)).toEqual([
+    expect(errorsOf(`${HEADER.trimEnd()} definitions {\ncodesystem "CS": 'cs'\ncodesystem "Other": 'other'\nvalueset "VS": 'vs'\nexpansion "VS" covers "CS" codes { 'c' from "Other" } }\napplicability "A": true\n`)).toEqual([
       `SYNTAX_ERROR 6:45 [null] The code 'c' is from "Other", which this expansion does not cover. Add "Other" after 'covers'.`,
     ]);
   });
 
   it('one code written through two names for one code system is an error at the second (R-LANG-17)', () => {
-    const source = `${HEADER}codesystem "One": 'cs'\ncodesystem "Other": 'cs'\nvalueset "VS": 'vs'\nexpansion "VS" covers "One" codes { 'c' from "One", 'c' from "Other" }\napplicability "A": true\n`;
+    const source = `${HEADER.trimEnd()} definitions {\ncodesystem "One": 'cs'\ncodesystem "Other": 'cs'\nvalueset "VS": 'vs'\nexpansion "VS" covers "One" codes { 'c' from "One", 'c' from "Other" } }\napplicability "A": true\n`;
     expect(errorsOf(source)).toEqual([
       "SYNTAX_ERROR 6:53 (first 6:37) [null] The code 'c' of the code system 'cs' is listed twice in 'codes', through two names for that code system.",
     ]);
   });
 
   it('a value set has one expansion, and evidence needs its value set to have one', () => {
-    expect(errorsOf(`${BASE}expansion "VS" covers "CS" codes none\n`)).toEqual([
-      "DUPLICATE_NAME 18:11 (first 5:11) [null] The value set 'vs/x@1' already has an expansion on line 5. A value set has one expansion.",
+    expect(errorsOf(defined(`expansion "VS" covers "CS" codes none\n`))).toEqual([
+      "DUPLICATE_NAME 7:11 (first 5:11) [null] The value set 'vs/x@1' already has an expansion on line 5. A value set has one expansion.",
     ]);
     expect(errorsOf(BASE.replace(`expansion "VS" covers "CS" codes { 'c' from "CS" }\n`, '// no expansion\n'))).toEqual([
       `UNDEFINED_REFERENCE 12:14 [E] The value set "VS" has no expansion, so no record could match it. Add an 'expansion' for it.`,
@@ -187,7 +189,7 @@ describe('P2.6 what is refused', () => {
   });
 
   it('a citation needs a real sha256 and quotes inside its lines', () => {
-    expect(errorsOf(`${HEADER}applicability "A": true\ncitation "C" file 'f' sha256 'ABC' lines 3 to 4 quote line 9 'x'\n`)).toEqual([
+    expect(errorsOf(`${HEADER}applicability "A": true definitions {\ncitation "C" file 'f' sha256 'ABC' lines 3 to 4 quote line 9 'x' }\n`)).toEqual([
       'SYNTAX_ERROR 4:30 [C] A sha256 is 64 characters, each a digit or a lowercase letter from a to f.',
       "SYNTAX_ERROR 4:60 [C] Line 9 is outside this citation's lines 3 to 4.",
     ]);
@@ -248,7 +250,7 @@ describe('P2.6 forms that are read but not available yet: one refusal test for e
   });
 
   it.each(Object.keys(NOT_AVAILABLE_FORMS) as NotAvailableForm[])('%s', (form) => {
-    const { errors } = lower(`${BASE}${SAMPLES[form]}`, form === 'limit' || form === 'only one' ? expect.anything() : []);
+    const { errors } = lower(form === 'codesystem version' ? defined(SAMPLES[form]) : `${BASE}${SAMPLES[form]}`, form === 'limit' || form === 'only one' ? expect.anything() : []);
     const message = NOT_AVAILABLE_FORMS[form];
     const refusals = errors.filter((e) => e.startsWith('NOT_AVAILABLE_YET'));
     expect(refusals.length).toBeGreaterThan(0);
