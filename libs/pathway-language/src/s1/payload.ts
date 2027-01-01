@@ -20,7 +20,7 @@ export const PAYLOAD_SCHEMES = { revision: 'ppl-record-payload/1', retraction: '
 const NUMBER_MARK = '\ud800';
 /** A number of a payload, as its text in the normal form of R-REC-2: exact, whatever its size. Plain data, so a copy of it is one too. */
 type SentNumber = { readonly [NUMBER_MARK]: string };
-/** Those made here. Only these pass `occurrenceProblem`: a JSON record with a member of that name is still refused. */
+/** Those made here. Only these pass `occurrenceProblem` and `jsonValueProblem`: a JSON value with a member of that name is still refused. */
 const sentNumbers = new WeakSet<object>();
 function sentNumber(text: string): SentNumber {
   const out = { [NUMBER_MARK]: text };
@@ -101,6 +101,7 @@ export function jsonValueProblem(v: unknown, path: string, ancestors: Map<object
   if (typeof v === 'string') return LONE_SURROGATE.test(v) ? `${path}: lone surrogate` : null;
   if (typeof v === 'number') return Number.isFinite(v) ? null : `${path}: non-finite number`;
   if (typeof v !== 'object') return `${path}: ${typeof v} is not JSON`;
+  if (sentNumbers.has(v)) return null;
   const back = ancestors.get(v);
   if (back !== undefined) return `${path}: cycle (refers back to ${back})`;
   // The chain holds this container's ancestors, so its size is this container's level.
@@ -167,10 +168,13 @@ export function occurrenceProblem(v: unknown, path: string, ancestors: Map<objec
   }
 }
 
-/** The value as the record builder takes one that it could not read: numbers and objects are marked, so no two values share a form. */
-function unread(v: Held): UnreadValue {
+/**
+ * The value as the record builder takes one that it could not read: numbers and objects are marked, so no two values
+ * share a form, and a number is its text in the normal form of R-REC-2. Every digest of a value is made of this.
+ */
+export function unread(v: Held): UnreadValue {
   if (isNumber(v)) return { number: v[NUMBER_MARK] };
-  if (typeof v === 'number') return { number: String(v) };
+  if (typeof v === 'number') return { number: numberText(String(v)) };
   if (Array.isArray(v)) return v.map(unread);
   return isObject(v) ? { members: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, unread(x)])) } : (v as UnreadValue);
 }
@@ -186,11 +190,13 @@ export function shown(v: Held): JsonValue {
 
 /** The text S1 retains of a payload: its RFC 8785 form, with each number bare and exact. */
 const payloadText = (payload: Payload): string => canonicalJson(payload as JsonObject).replace(/\{"\\ud800":"([^"]*)"\}/g, '$1');
+/** A number's normal form (R-REC-2), from any way of writing it. */
+const numberText = (written: string): string => (malformed({ number: written }) as Extract<Field<never>, { state: 'malformed' }>).text;
 /** The payload of such a text, with every number in its normal form. `JSON.parse` alone would round its numbers. */
 const readPayload = (written: string): Payload =>
   JSON.parse(
     written.replace(/"[^"\\]*(?:\\.[^"\\]*)*"|-?[0-9][0-9.e+-]*/g, (token) =>
-      token.startsWith('"') ? token : `{"\\ud800":"${(malformed({ number: token }) as Extract<Field<never>, { state: 'malformed' }>).text}"}`,
+      token.startsWith('"') ? token : `{"\\ud800":"${numberText(token)}"}`,
     ),
   ) as Payload;
 
@@ -445,7 +451,7 @@ function dated(old: JsonObject, dates: { readonly [name: string]: JsonValue | un
  * A snapshot is a saved copy of what a care plan saw, and nothing in it is dropped (B2b-P7). So the content of a
  * record is its old digest input and each of its three dates that is stated: `observed`, `recorded` and
  * `storedAt`, each under its own name, so that no date is taken for another. A retraction has its stored-at
- * time. A value with no date stated is exactly its old form, so its digest is what it was before dates.
+ * time. A value with no date stated is exactly its old form, so its content is what it was before dates.
  *
  * This is not the identity of a record: that uses the observed date alone (card P3.10), so the same record
  * with another stored-at time is still the same record in a new snapshot. It does mean that a snapshot sent

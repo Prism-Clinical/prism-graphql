@@ -88,7 +88,7 @@ Add `--json` to any command for the full machine-readable result: the engine's b
 | `STATE/registry.json` | **Trusted** harness state: snapshot registry and ledger (B2b §7). Checked for consistency, not authenticated | `respond` | `request` (root); `respond` (atomic replace, appending one entry) |
 | `STATE/requests.json` | **Trusted** harness state: the request record (B2a-P1) | `respond` | `request` |
 | `STATE/snapshots/<id>.json` | **Trusted** snapshot content, each also a `try:ppl` scenario. Fingerprinted in the registry; never overwritten | `respond` (the current snapshot) | `request` (root); `respond` (new snapshot only) |
-| `STATE/response.json` | **Untrusted** response (envelope `ppl-assessment-response/0`): edit `answer`, and optionally `responseId` | `respond` (`--response`, any path) | `request` (template, `answer: null`) |
+| `STATE/response.json` | **Untrusted** response (envelope `ppl-assessment-response/1`): edit `answer`, and optionally `responseId` | `respond` (`--response`, any path) | `request` (template, `answer: null`) |
 | `--actor` | **Trusted synthetic actor context**: actor ID and grants. Authority comes only from here, never from the response | `respond` | — |
 | `--chart-statements` | The chart adapter's statements for the new snapshot (`coverage`, `failures`, `rejectedItems`). They may not state the answer channel. Empty lists are allowed | `respond` | — |
 

@@ -4,14 +4,14 @@
  * and questions, and `partition-records.test.ts` has records.
  *
  * The verdicts come from what the assessment loop does with two values, so no digest is written here and card P4.5,
- * which changes how they are made, must leave the table as it is:
+ * which changed how they are made, left the table as it was:
  * - an answer: sent again, it is a duplicate; changed, it is refused;
  * - a request: an answer must repeat exactly what was asked;
  * - an answer's record: its local ID, one for each pair of request and response;
  * - a snapshot: content that is not what was registered under its ID is refused;
  * - a registry entry: the same snapshot listed twice is one entry or an error.
  */
-import { AssessmentValidationConfigurationError, checkRegistry, contentDigestOf, descriptorDigest, type AssessmentRequest } from '../../assessment';
+import { AssessmentValidationConfigurationError, checkRegistry, contentDigestOf, descriptorDigest, RESPONSE_ENVELOPE, type AssessmentRequest } from '../../assessment';
 import { responseRecordLocalId } from '../../assessment-record';
 import {
   absent,
@@ -30,10 +30,11 @@ import {
   type EvidenceRecord,
 } from '../../index';
 import { SHAPES } from '../../record/build';
+import { oldForm } from '../../s1/payload';
 import { changes } from '../support/changes';
 import { gerd } from '../support/programs';
 
-type Verdict = 'same' | 'different' | 'refused';
+type Verdict = 'same' | 'different';
 type Json = any;
 const fail = (message: string): never => {
   throw new Error(message);
@@ -70,7 +71,7 @@ const REQUEST = ((): AssessmentRequest => {
   return need.kind === 'evidence' ? { requestId: 'req-1', needKey: need.key, descriptorDigest: descriptorDigest(query.assessment, fail), originSnapshot: 'snap-1' } : fail('the item must be open');
 })();
 const bindingOf = ({ needKey, descriptorDigest: question, originSnapshot }: AssessmentRequest) => ({ needKey, descriptorDigest: question, originSnapshot });
-const ANSWER = { envelope: 'ppl-assessment-response/0', requestId: 'req-1', responseId: 'resp-1', binding: bindingOf(REQUEST), answer: 'affirmed' };
+const ANSWER = { envelope: RESPONSE_ENVELOPE, requestId: 'req-1', responseId: 'resp-1', binding: bindingOf(REQUEST), answer: 'affirmed' };
 const entry = (snapshotId: string, parent: string | null, accepted: readonly object[] = [], content = EMPTY) => ({ snapshotId, contentDigest: contentDigestOf(content, 'content', fail), parent, accepted });
 
 const send = (submission: unknown, over: { requests?: unknown[]; registry?: unknown[]; actorId?: string; content?: Content } = {}): Json =>
@@ -195,16 +196,10 @@ const snapshots = (a: Content, b: Content): Verdict => {
     return r.reason === 'UnknownRequest' ? 'same' : fail(JSON.stringify(r));
   } catch (e) {
     if (e instanceof AssessmentValidationConfigurationError && e.message.includes('content differs')) return 'different';
-    if ((e as Error).message.includes('lone surrogate')) return 'refused';
     throw e;
   }
 };
 
-/**
- * TEMPORARY P4.5. A record with a number where text belongs cannot be in an assessment's snapshot: since records hold
- * numbers exactly (P4.4), the digest of a snapshot (P3.15) refuses them. P4.5 must give the verdicts of the table.
- */
-const UNTIL_P4_5 = 'refused';
 const number = (text: string): EvidenceRecord => record({ assertion: malformed({ number: text }) });
 
 describe('P4.2c the table of snapshots', () => {
@@ -243,9 +238,14 @@ describe('P4.2c the table of snapshots', () => {
     ['7.0 and 7.00', number('7.0'), number('7.00'), 'same'],
     ['7 and the text 7', number('7'), record({ assertion: malformed('7') }), 'different'],
     ['two numbers that differ past 64 bits', number('12345678901234567890.1'), number('12345678901234567890.2'), 'different'],
-  ])('a number where a record has text: %s', (_what, a, b, fromP45) => {
-    expect(fromP45).toMatch(/same|different/u);
-    expect(snapshots(content('EvidenceRecord', a), content('EvidenceRecord', b))).toBe(UNTIL_P4_5);
+  ])('a number where a record has text: %s', (_what, a, b, verdict) => {
+    expect(snapshots(content('EvidenceRecord', a), content('EvidenceRecord', b))).toBe(verdict);
+  });
+
+  it('a large number is the same in a JSON record and in the typed one (TEMPORARY P5.8)', () => {
+    const json = { ...(oldForm(buildRecord(number('1'))) as object), assertion: 1e21 };
+    const typed = record({ assertion: malformed({ number: '1000000000000000000000' }), observed: absent, recorded: absent, storedAt: absent });
+    expect(snapshots({ ...EMPTY, revisions: [json] }, { ...EMPTY, revisions: [buildRecord(typed)] })).toBe('same');
   });
 
   it('a statement in another list is other content', () => {
@@ -263,10 +263,7 @@ describe('P4.2c the table of snapshots', () => {
   it.each(Object.keys(KINDS) as Kind[])('every field of a %s is in the content, its dates and provenance included', (kind) => {
     const all = changes(SHAPES[kind], GIVEN[kind]);
     expect(new Set(all.map(([path]) => path.split(/[.[]/u)[0]))).toEqual(new Set(Object.keys(SHAPES[kind])));
-    for (const [path, how, changed] of all) {
-      const verdict = how === 'unreadable' && (kind === 'EvidenceRecord' || kind === 'Retraction') ? UNTIL_P4_5 : 'different';
-      expect([path, how, snapshots(content(), content(kind, changed))]).toEqual([path, how, verdict]);
-    }
+    for (const [path, how, changed] of all) expect([path, how, snapshots(content(), content(kind, changed))]).toEqual([path, how, 'different']);
     // The rest: the names of the item, and the fields that the record model does not know.
     expect(snapshots(content(), content(kind, { ...GIVEN[kind], unrecognized: [] }))).toBe('different');
     expect(snapshots(content(), content(kind, { ...GIVEN[kind], unrecognized: [unrecognized('label', 'y')] }))).toBe('different');

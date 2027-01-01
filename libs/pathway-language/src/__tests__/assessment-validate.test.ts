@@ -5,13 +5,11 @@
  * - B2a §3 (15-step order, structure rules, reasons, ledger rules), §§4–7 (examples 1–21);
  * - B2b §3/§4/§7 (records, coverage statements, registry and its consistency rules) and the digest
  *   values B2a/B2b quote (descriptor, contract, snapshot content);
- * - payload digests are recomputed with an independent sorted-key serializer (equal to RFC 8785 for
- *   these ASCII-only values).
+ * - payload digests are recomputed without the library's encoder (`support/digest.ts`).
  * Validation only: no conversion (B5) or snapshot construction (B6) is exercised. *
  * The two programs are compiled from text since P5.7 (`try/gerd/synthetic.ppl` and its UTI twin), and each
  * program change is a change to that text. No test was dropped.
  */
-import { createHash } from 'node:crypto';
 import { boundAcceptance } from '../assessment';
 import {
   absent,
@@ -28,41 +26,38 @@ import {
   type CompiledPackage,
 } from '../index';
 import { gerd, uti } from './support/programs';
+import { sha } from './support/digest';
 
 type P = 'G' | 'H';
 const source = (p: P): string => (p === 'G' ? gerd() : uti());
 
 // ---------- independent expected values
 
-/** Sorted-key JSON: RFC 8785 for ASCII strings and integers, which is all these fixtures use. */
-const sorted = (v: unknown): string =>
-  Array.isArray(v) ? `[${v.map(sorted).join(',')}]` : v !== null && typeof v === 'object' ? `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${sorted((v as Record<string, unknown>)[k])}`).join(',')}}` : JSON.stringify(v);
-const sha = (v: unknown) => createHash('sha256').update(sorted(v), 'utf8').digest('hex');
 
 const SPEC = {
   G: {
     package: 'trial.gerd.synthetic-assessment',
     contract: 'ee72a384c6fa23226bcab47d910d0ec7d2e9f6c6c24d7dd77547d3ec1609079b', // B2b-P1, in scheme /1 since P4.3
-    descriptor: '7dcc3fdef33a628efdd4fa9960eb6c48d69e60ee79fb4075eb14a4e91c309d07', // B2a-P1
+    descriptor: 'c0a39900ea00847e6b48ec8eb4f7a048bcb3dec8c0d251fd9419061d96e7cc55', // B2a-P1, in scheme /1 (P4.5), hashed with cborg
     requestId: 'req-g-1',
     responseId: 'resp-g-1',
-    localId: '983e0a0dc628214a8d2e8505ec88a4ef515e7947dd49d925e92c34a951066328', // B2b §3
+    localId: 'd34fa0c767b48688db79c7c1b116eb287fcd7441a2cdb9cb40ee78913bb31cce', // B2b §3, in scheme /1 (P4.5), hashed with cborg
     storyAnswer: 'affirmed' as const,
     storyAssertion: 'Affirmed' as const,
   },
   H: {
     package: 'trial.uti.synthetic-symptom-absence',
     contract: '2707fd933b80c5327137b330d867b64b90c9d1359f9898e8ac6df12684e0c289',
-    descriptor: '407d1a0ce6fbddc8e2ad07275af36d4b7bc72d1d724c8d2972e1be753b1f3ee1',
+    descriptor: '4b0fd3f7a9703feb7139b3456b7a40df97b1ea4b4b86321896bb1ba1678035bb',
     requestId: 'req-h-1',
     responseId: 'resp-h-1',
-    localId: '253d4ccde0f92f2b9be8185bfe2dac7174e01e9128865e68ab876ea5242d3ba7',
+    localId: '186f45f33d34d5cd77b816d27c266ae93ade528965c5c2553e3e241065f8abcb',
     storyAnswer: 'denied' as const,
     storyAssertion: 'Denied' as const,
   },
 };
-const N_DIGEST = '5e4913a508d209a2e159343682e0d8fa92461b2d99ff6bd30cc6d066c06c5e7d'; // B2b §7
-const G_SNAP2_DIGEST = '918849ab3de2e5f0a6d9857883eee0002f468eac0b89020c62c36e40474e8089'; // B2b §7
+const N_DIGEST = 'b8f323ea79cb9207266721358dc2bdc734127fbec615a5401eed00764477432f'; // B2b §7, in scheme /1 (P4.5), hashed with cborg
+const G_SNAP2_DIGEST = '2fe56c312833206f43d2210992a5618bec7766d90d3c07718e845fab123d99ad'; // B2b §7, in scheme /1 (P4.5), hashed with cborg
 
 // ---------- fixtures (B2a §§1–2, B2b §§3–4)
 
@@ -88,8 +83,8 @@ const chartRecord = (localId: string, assertion: string) => ({ ...responseRecord
 
 type Snap = ReturnType<typeof snapshot>;
 const contentDigest = (revisions: unknown[], snap: Snap, retractions: unknown[] = []) => ({
-  scheme: 'ppl-snapshot-content/0',
-  sha256: sha({ scheme: 'ppl-snapshot-content/0', revisions, retractions, coverage: snap.coverage, failures: snap.failures, rejectedItems: snap.rejectedItems }),
+  scheme: 'ppl-snapshot-content/1',
+  sha256: sha({ scheme: 'ppl-snapshot-content/1', revisions, retractions, coverage: snap.coverage, failures: snap.failures, rejectedItems: snap.rejectedItems }),
 });
 const rootEntry = (revisions: unknown[] = [], snap = snapshot('snap-1')) => ({ snapshotId: snap.id, contentDigest: contentDigest(revisions, snap), parent: null as string | null, accepted: [] as unknown[] });
 
@@ -100,17 +95,17 @@ const needKey = (p: P) => ({
   episode: 'E1',
   encounter: 'N1',
 });
-const binding = (p: P) => ({ needKey: needKey(p), descriptorDigest: { scheme: 'ppl-assessment-descriptor-digest/0', sha256: SPEC[p].descriptor }, originSnapshot: 'snap-1' });
+const binding = (p: P) => ({ needKey: needKey(p), descriptorDigest: { scheme: 'ppl-assessment-descriptor-digest/1', sha256: SPEC[p].descriptor }, originSnapshot: 'snap-1' });
 const request = (p: P) => ({ requestId: SPEC[p].requestId, ...binding(p) });
 const envelope = (p: P, answer: unknown = SPEC[p].storyAnswer, responseId = SPEC[p].responseId) => ({
-  envelope: 'ppl-assessment-response/0',
+  envelope: 'ppl-assessment-response/1',
   requestId: SPEC[p].requestId,
   responseId,
   binding: binding(p),
   answer,
 });
 /** B2a-P5, recomputed independently: the envelope tag excluded, the trusted actor included. */
-const payloadDigest = (e: ReturnType<typeof envelope>, actorId = ACTOR) => sha({ requestId: e.requestId, responseId: e.responseId, binding: e.binding, answer: e.answer, actorId });
+const payloadDigest = (e: ReturnType<typeof envelope>, actorId = ACTOR) => sha({ scheme: 'ppl-assessment-response/1', requestId: e.requestId, responseId: e.responseId, binding: e.binding, answer: e.answer, actorId });
 const actor = (subject = 'P1', action = 'respond-assessment') => ({ actorId: ACTOR, grants: [{ action, subject }] });
 
 const packages = new Map<string, CompiledPackage>();
@@ -158,11 +153,11 @@ function afterAnswer(p: P) {
 const PROGRAMS: P[] = ['G', 'H'];
 
 describe('fixtures reproduce the contract values', () => {
-  it('N and G snap-2 content digests equal B2b §7; H snap-2 matches its quoted prefix and suffix', () => {
+  it('N and G snap-2 content digests equal B2b §7; H snap-2 too', () => {
     expect(rootEntry().contentDigest.sha256).toBe(N_DIGEST);
     expect(afterAnswer('G').entry.contentDigest.sha256).toBe(G_SNAP2_DIGEST);
     const h = afterAnswer('H').entry.contentDigest.sha256;
-    expect(h.startsWith('414424b8') && h.endsWith('115b9c4')).toBe(true);
+    expect(h).toBe('cc2ea95b079100beb754f504cd9a87bff6b8738770ca29a6dd42965ca1bf7494');
   });
   it.each(PROGRAMS)('%s: the Need at N is an evidence Need with exactly the request key (B2b W0)', (p) => {
     const { requests, registry, actor: _a, submission, ...need } = input(p);
@@ -384,7 +379,7 @@ describe('structure (step 2; PA-016)', () => {
     ['extra needKey member', withMember(['binding', 'needKey', 'time'], 1), malformed('/binding/needKey/time', 'UnexpectedMember')],
     ['extra query member', withMember(['binding', 'needKey', 'query', 'version'], '1'), malformed('/binding/needKey/query/version', 'UnexpectedMember')],
     ['extra digest member', withMember(['binding', 'descriptorDigest', 'note'], 'x'), malformed('/binding/descriptorDigest/note', 'UnexpectedMember')],
-    ['wrong envelope', { ...envelope('G'), envelope: 'ppl-assessment-response/1' }, malformed('/envelope', 'WrongEnvelope')],
+    ['wrong envelope', { ...envelope('G'), envelope: 'ppl-assessment-response/0' }, malformed('/envelope', 'WrongEnvelope')],
     ['empty requestId', { ...envelope('G'), requestId: '' }, malformed('/requestId', 'NotNonEmptyString')],
     ['numeric responseId', { ...envelope('G'), responseId: 7 }, malformed('/responseId', 'NotNonEmptyString')],
     ['empty originSnapshot', withMember(['binding', 'originSnapshot'], ''), malformed('/binding/originSnapshot', 'NotNonEmptyString')],

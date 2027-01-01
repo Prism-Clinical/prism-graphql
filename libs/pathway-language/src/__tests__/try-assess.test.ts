@@ -4,11 +4,11 @@
  * calls) in temporary directories. Expected outcomes come from A3 (PA cases) and B2b §8 (W0–W7), not
  * from the runner; record IDs are recomputed independently (B2b-P3).
  */
-import { createHash } from 'node:crypto';
 import { chmodSync, cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { run } from '../try/try-ppl';
+import { sha } from './support/digest';
 
 const ROOT = join(__dirname, '..', '..');
 const PROGRAM = { G: 'try/gerd/synthetic.ppl.json', H: '../../docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/A1/uti-synthetic.ppl.json' };
@@ -19,9 +19,7 @@ const FINDING = { G: { affirmed: 'True', denied: 'False' }, H: { affirmed: 'Fals
 const T = 'demo-model/DemoAssessment@0.1';
 type Json = { [k: string]: any }; // CLI documents are untyped JSON
 
-const sorted = (v: unknown): string =>
-  Array.isArray(v) ? `[${v.map(sorted).join(',')}]` : v !== null && typeof v === 'object' ? `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${sorted((v as Json)[k])}`).join(',')}}` : JSON.stringify(v);
-const localId = (requestId: string, responseId: string) => createHash('sha256').update(sorted({ scheme: 'ppl-assessment-response-record/0', requestId, responseId }), 'utf8').digest('hex');
+const localId = (requestId: string, responseId: string) => sha({ scheme: 'ppl-assessment-response-record/1', requestId, responseId });
 
 let dir: string;
 let state: string;
@@ -85,7 +83,7 @@ describe('request → response → before/after, both programs and polarities', 
     expect(rj.request.requestId).toBe(REQ[p]);
     expect(rj.request.originSnapshot).toBe('snap-1');
     expect(rj.request.needKey.query).toStrictEqual({ package: read(join(ROOT, PROGRAM[p])).package.id, id: 'q.demo' });
-    expect(read(join(state, 'response.json'))).toMatchObject({ envelope: 'ppl-assessment-response/0', requestId: REQ[p], answer: null });
+    expect(read(join(state, 'response.json'))).toMatchObject({ envelope: 'ppl-assessment-response/1', requestId: REQ[p], answer: null });
     answer(a);
     const res = respond(p, { json: true });
     expect(res.code).toBe(0);
