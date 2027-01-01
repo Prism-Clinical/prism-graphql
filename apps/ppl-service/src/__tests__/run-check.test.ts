@@ -1,0 +1,36 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { checkFiles } from '../check';
+import { CheckCrashed, CheckTimeout, runCheck, TooBusy } from '../run-check';
+
+const fixture = (name: string) => join(__dirname, 'fixtures', name);
+const worker = (name: string) => fixture(`workers/${name}.js`);
+const REAL = join(__dirname, '../../dist/worker.js');
+const KNEE = [{ name: 'knee.ppl', text: readFileSync(fixture('knee.ppl'), 'utf8') }, { name: 'knee.txt', text: readFileSync(fixture('knee.txt'), 'utf8') }];
+
+let logged: jest.SpyInstance;
+beforeEach(() => { logged = jest.spyOn(console, 'error').mockImplementation(() => {}); });
+afterEach(() => logged.mockRestore());
+
+it('gives what checkFiles gives', async () => {
+  expect(await runCheck(KNEE, { workerFile: REAL })).toEqual(checkFiles(KNEE));
+});
+
+it('stops a check that does not end, and the next one runs', async () => {
+  const started = Date.now();
+  await expect(runCheck(KNEE, { timeoutMs: 200, workerFile: worker('loops') })).rejects.toThrow(CheckTimeout);
+  expect(Date.now() - started).toBeLessThan(3000);
+  expect((await runCheck(KNEE, { workerFile: REAL })).canSave).toBe(true);
+});
+
+it.each(['throws', 'fills-memory', 'says-nothing'])('survives a worker that %s, and logs nothing of the file', async (name) => {
+  await expect(runCheck(KNEE, { workerFile: worker(name) })).rejects.toThrow(CheckCrashed);
+  expect(JSON.stringify(logged.mock.calls)).not.toContain('secret');
+});
+
+it('refuses the 23rd of 23 checks at once, and ends the others', async () => {
+  const all = await Promise.allSettled(Array.from({ length: 23 }, () => runCheck([], { workerFile: worker('echoes') })));
+  expect(all.slice(0, 22).every((r) => r.status === 'fulfilled')).toBe(true);
+  expect(all[22]).toMatchObject({ status: 'rejected', reason: expect.any(TooBusy) });
+  expect(await runCheck([], { workerFile: worker('echoes') })).toEqual([]);
+});

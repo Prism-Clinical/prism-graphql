@@ -1,0 +1,46 @@
+# ppl-service
+
+**Experimental and nonclinical.** It checks submitted PPL care plans with the library in `libs/pathway-language` and keeps them, for the care plan pages of the admin dashboard. Made-up patients only. Nothing it returns says that a plan is right.
+
+Design: [SUBMIT](../../docs/superpowers/specs/2027-01-01-ppl-submit-and-test-design.md). It is not part of the federated graph, it does not use `prism_db`, and it changes nothing about `pathway-service`.
+
+| File | What it does |
+|---|---|
+| `schema.graphql` | What the dashboard can ask |
+| `src/check.ts` | Compiles a plan with its documents. Messages are the compiler's own |
+| `src/run-check.ts`, `src/worker.ts` | Runs each check in a worker: 2 at once, 10 seconds, 256 MB |
+| `src/store.ts`, `db/001_submissions.sql` | Keeps every text once, under its SHA-256. 1 GiB in all |
+| `src/server.ts`, `src/index.ts` | HTTP on `127.0.0.1` |
+
+## Run it
+
+The library is built first, because the service uses its `dist/`:
+
+```bash
+npm --prefix libs/pathway-language ci
+npm --prefix libs/pathway-language run build
+npm --prefix apps/ppl-service ci
+npm --prefix apps/ppl-service run build
+psql "$PPL_DATABASE_URL" -v ON_ERROR_STOP=1 -f apps/ppl-service/db/001_submissions.sql   # once, on an empty database
+PPL_DATABASE_URL=postgres://… npm --prefix apps/ppl-service start
+```
+
+`PORT` is 4018 unless it is set. `GET /health` answers `{"status":"pass"}`. In production, set `NODE_ENV=production`, which switches introspection off.
+
+## Test it
+
+```bash
+PPL_TEST_DATABASE_URL=postgres://…/verify_something npm --prefix apps/ppl-service test
+```
+
+The tests drop and make tables, so they refuse a database whose name does not begin with `verify_`.
+
+## Remove a text
+
+If somebody submitted a real patient's data or anything else that must go:
+
+```sql
+UPDATE file_text SET text = NULL WHERE sha256 = '…';
+```
+
+The submission stays in the list and says that its text was removed. Submitting the same text again does not bring it back.

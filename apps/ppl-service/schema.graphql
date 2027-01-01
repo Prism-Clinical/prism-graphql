@@ -1,0 +1,117 @@
+"""
+ppl-service. EXPERIMENTAL, NONCLINICAL: made-up patients only, and nothing here says that a plan is right.
+Not part of the federated graph: the admin dashboard calls it at /care-plans/api/graphql.
+"""
+type Query {
+  "Checks files and saves nothing."
+  check(files: [FileInput!]!): CheckResult!
+  "The latest submission of each plan, newest first."
+  plans: [SubmissionSummary!]!
+  "Every submission of one plan, newest first."
+  submissions(library: String!): [SubmissionSummary!]!
+  submission(id: ID!): Submission
+  "The build of the PPL library that runs now."
+  libraryBuild: String!
+}
+
+type Mutation {
+  "Checks the files again and keeps them, unless the check finds an error."
+  submit(files: [FileInput!]!, authorName: String!): SubmitResult!
+}
+
+input FileInput {
+  name: String!
+  text: String!
+}
+
+enum FileRole { plan part case document }
+enum Severity { error warning }
+
+type CheckedFile { name: String! role: FileRole! }
+
+type CheckResult {
+  files: [CheckedFile!]!
+  library: String
+  version: String
+  "About the set of files. What is wrong in the language is in messages."
+  problems: [String!]!
+  messages: [Message!]!
+  "What blocks publication. An empty list is not an approval."
+  blockers: [Message!]!
+  rules: [Rule!]!
+  documents: [DocumentLines!]!
+  canSave: Boolean!
+}
+
+"A message of the PPL compiler, word for word."
+type Message {
+  code: String!
+  severity: Severity!
+  file: String!
+  line: Int!
+  column: Int!
+  rule: String
+  message: String!
+  lineText: String!
+}
+
+type Rule {
+  kind: String!
+  name: String
+  file: String!
+  fromLine: Int!
+  toLine: Int!
+  cites: [Citation!]!
+  reads: [String!]!
+}
+
+type Citation { name: String! file: String! fromLine: Int! toLine: Int! }
+
+type DocumentLines {
+  file: String!
+  "False when no citation names this file."
+  cited: Boolean!
+  citedByNone: [Int!]!
+  notRules: [NotRule!]!
+}
+
+type NotRule { fromLine: Int! toLine: Int! reason: String! }
+
+type SubmissionSummary {
+  id: ID!
+  library: String!
+  version: String!
+  number: Int!
+  "As typed. Nobody checked it."
+  authorName: String!
+  libraryBuild: String!
+  "ISO 8601, in UTC."
+  createdAt: String!
+}
+
+type Submission {
+  id: ID!
+  library: String!
+  version: String!
+  number: Int!
+  authorName: String!
+  libraryBuild: String!
+  createdAt: String!
+  files: [StoredFile!]!
+  "Worked out again each time. Null when an operator removed one of the texts."
+  check: CheckResult
+}
+
+type StoredFile {
+  name: String!
+  role: FileRole!
+  sha256: String!
+  "Null once an operator has removed it."
+  text: String
+}
+
+type SubmitResult {
+  check: CheckResult!
+  "Null when the files were not kept; check says why."
+  submission: SubmissionSummary
+}
