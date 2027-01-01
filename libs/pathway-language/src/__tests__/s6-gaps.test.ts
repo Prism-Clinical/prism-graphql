@@ -26,7 +26,13 @@ import {
   type GapRelevanceResult,
   type JsonValue,
   type SelectionResult,
+  absent,
+  buildCoverage,
+  buildFailure,
+  buildRejectedItem,
+  present,
 } from '../index';
+import { canonicalJson, oldStatement } from '../s1/payload';
 
 type J = { [k: string]: any };
 const T = 'demo-model/DemoAssessment@0.1';
@@ -103,7 +109,38 @@ const snap = (coverage: J[] = [COMPLETE], failures: J[] = [], rejectedItems: J[]
 const CTX = { subject: 'P1', contextEncounter: { known: 'N1' }, contextEpisode: { known: 'E1' } } as const;
 const sel = (snapshot: EvaluationSnapshot | undefined, revisions: J[] = [rev('r1')], retractions: J[] = [], pkg = PKG, query = 'q'): SelectionResult =>
   experimentalSelectForQuery({ package: pkg, query, revisions: revisions as JsonValue[], retractions: retractions as JsonValue[], ...CTX, ...(snapshot ? { snapshot } : {}) });
-const run = (snapshot: EvaluationSnapshot, revisions?: J[], retractions?: J[]) => experimentalGapRelevance({ package: PKG, query: 'q', s4: sel(snapshot, revisions, retractions) });
+// Card P3.13: every run is also made with typed statements, and must give the same result. A statement is
+// converted where the builder takes it and its old form is the JSON it came from; the others stay JSON.
+const TYPED_FIELDS = {
+  coverage: [buildCoverage, ['recordType', 'subject', 'sources', 'status', 'attestedBy']],
+  failures: [buildFailure, ['recordType', 'subject', 'sources', 'attempt', 'outcome', 'valueSet', 'episode', 'encounter']],
+  rejectedItems: [buildRejectedItem, ['recordType', 'subject', 'sources', 'reason']],
+} as const;
+let typedStatements = 0;
+function typedWhereReadable(list: keyof typeof TYPED_FIELDS, given: unknown): unknown {
+  const [build, names] = TYPED_FIELDS[list];
+  try {
+    const s = given as J;
+    const built = build({
+      id: s.id,
+      appliesTo: Object.hasOwn(s, 'appliesTo') ? present(s.appliesTo.snapshot) : absent,
+      ...Object.fromEntries(names.map((n) => [n, Object.hasOwn(s, n) ? present(s[n]) : absent])),
+      unrecognized: [],
+    } as never);
+    if (canonicalJson(oldStatement(built as never)) !== canonicalJson(s as JsonValue)) return given;
+    typedStatements += 1;
+    return built;
+  } catch {
+    return given;
+  }
+}
+const typedSnapshot = (s: EvaluationSnapshot): EvaluationSnapshot =>
+  ({ id: s.id, ...Object.fromEntries((['coverage', 'failures', 'rejectedItems'] as const).map((l) => [l, s[l].map((x) => typedWhereReadable(l, x))])) }) as unknown as EvaluationSnapshot;
+const run = (snapshot: EvaluationSnapshot, revisions?: J[], retractions?: J[]) => {
+  const result = experimentalGapRelevance({ package: PKG, query: 'q', s4: sel(snapshot, revisions, retractions) });
+  expect(experimentalGapRelevance({ package: PKG, query: 'q', s4: sel(typedSnapshot(snapshot), revisions, retractions) })).toEqual(result);
+  return result;
+};
 const gap = (r: GapRelevanceResult, ref: string): Gap => {
   const gs = r.gaps.filter((x) => x.ref.label === ref);
   const g = gs[0];
@@ -677,5 +714,35 @@ describe('S1 occurrence nesting: depth and cycles in revisions and retractions (
     const prov = { acquisition: 'a0', sourceRecordRef: 's1:shared' };
     const note = { text: ['a', 'b'] };
     both([rev('r1', { provenance: prov, note, note2: note }), rev('r2', { provenance: prov, concept: { system: 'demo-cs', code: 'item-x' } })], [retraction({ provenance: prov, note })], [], [['s1/r1', 'Retracted'], ['s1/r2', 'Current']]);
+  });
+});
+
+describe('S6 reads typed statements (card P3.13)', () => {
+  const typed = (list: keyof typeof TYPED_FIELDS, s: J) => {
+    const built = typedWhereReadable(list, s);
+    expect(built).not.toBe(s);
+    return built as never;
+  };
+  it('the runs above were also made with typed statements', () => {
+    expect(typedStatements).toBeGreaterThan(100);
+  });
+  it('exact duplicates merge and the same ID with different content stays separate, typed or mixed with JSON', () => {
+    const a = fail('f1');
+    const b = fail('f1', { outcome: 'TimedOut' });
+    const r = experimentalGapRelevance({ package: PKG, query: 'q', s4: sel({ id: 'snap-1', coverage: [typed('coverage', COMPLETE)], failures: [typed('failures', a), a as never, typed('failures', b)], rejectedItems: [] }) });
+    expect(r.statements.filter((s) => s.ref.identity.kind === 'failure').map((s) => [s.ref.label.startsWith('f1#'), s.occurrences, s.item]).sort((x, y) => (y[1] as number) - (x[1] as number))).toEqual([
+      [true, 2, a],
+      [true, 1, b],
+    ]);
+  });
+  it('a built statement in the list of another kind is refused', () => {
+    expect(() => sel({ id: 'snap-1', coverage: [typed('failures', fail('f1'))], failures: [], rejectedItems: [] })).toThrow('snapshot.coverage[0] is a built AcquisitionFailure, not a CoverageStatement');
+  });
+  it('a copy of a built statement is not a statement', () => {
+    expect(() => sel({ id: 'snap-1', coverage: [{ ...(typed('coverage', COMPLETE) as object) } as never], failures: [], rejectedItems: [] })).not.toThrow();
+    const r = experimentalGapRelevance({ package: PKG, query: 'q', s4: sel({ id: 'snap-1', coverage: [{ ...(typed('coverage', COMPLETE) as object) } as never], failures: [], rejectedItems: [] }) });
+    // Read as JSON, its members are not what a statement holds: it is kept and malformed, and establishes nothing.
+    expect(r.statements[0]!.malformed).toContain('status');
+    expect(r.cells.every((c) => c.status !== 'Complete')).toBe(true);
   });
 });

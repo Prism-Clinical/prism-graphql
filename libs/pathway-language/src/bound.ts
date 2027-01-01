@@ -18,9 +18,11 @@
  */
 import { compiledKind, contractHoles, detach } from './compile/compile';
 import type { CompiledPackage, ExplicitAssertionContract, ExplicitAssertionSettings, PreviewPackage } from './compile/types';
-import { jsonValueProblem } from './s1/payload';
+import { builtKind } from './record/build';
+import type { AcquisitionFailure, CoverageStatement, RejectedItem } from './record/types';
+import { jsonValueProblem, type ReceivedStatement } from './s1/payload';
 import { resolveRevisionHistory } from './s1/resolve';
-import type { JsonValue, S1Input, S1Result } from './s1/types';
+import type { S1Input, S1Result } from './s1/types';
 import { checkAdmissibility } from './s3/admissibility';
 import type { EncounterBinding, EpisodeBinding } from './s3/types';
 import { select } from './s4/select';
@@ -55,9 +57,10 @@ export interface QuerySelectionInput {
 export interface EvaluationSnapshot {
   /** The current snapshot ID; statements whose `appliesTo.snapshot` differs are not current. */
   readonly id: string;
-  readonly coverage: readonly JsonValue[];
-  readonly failures: readonly JsonValue[];
-  readonly rejectedItems: readonly JsonValue[];
+  /** Typed statements (card P3.13). TEMPORARY P5.8: the old JSON form is still taken from the entry points that are not typed yet. */
+  readonly coverage: readonly (CoverageStatement | ReceivedStatement)[];
+  readonly failures: readonly (AcquisitionFailure | ReceivedStatement)[];
+  readonly rejectedItems: readonly (RejectedItem | ReceivedStatement)[];
 }
 
 const INPUT_FIELDS = ['package', 'query', 'subject', 'revisions', 'retractions', 'contextEncounter', 'contextEpisode', 'snapshot'];
@@ -107,6 +110,8 @@ export function selectWithSettings(settings: ExplicitAssertionSettings, valueSet
  * Malformed statement *content* (status, outcome, dimensions, appliesTo) is evidence for gap
  * relevance to judge, never a reason to throw or to drop the statement.
  */
+const STATEMENT_KINDS = { coverage: 'CoverageStatement', failures: 'AcquisitionFailure', rejectedItems: 'RejectedItem' } as const;
+
 export function checkSnapshot(v: unknown, fail: (m: string) => never): EvaluationSnapshot {
   if (v === null || typeof v !== 'object' || Array.isArray(v)) return fail('snapshot must be an object');
   const keys = Object.keys(v);
@@ -119,14 +124,23 @@ export function checkSnapshot(v: unknown, fail: (m: string) => never): Evaluatio
   if (typeof s.id !== 'string') fail('snapshot.id must be a string');
   for (const f of ['coverage', 'failures', 'rejectedItems'] as const) {
     if (!Array.isArray(s[f])) fail(`snapshot.${f} must be an array`);
+    // Statements made by the builder are read as they are; they are left out of the JSON check (a hole stays a hole).
+    const json = s[f].some((x) => builtKind(x) !== null) ? s[f].map((x) => (builtKind(x) === null ? x : null)) : s[f];
     // Strict JSON first, so canonicalization and deduplication only ever see plain JSON values.
-    const problem = jsonValueProblem(s[f], `snapshot.${f}`);
+    const problem = jsonValueProblem(json, `snapshot.${f}`);
     if (problem) fail(`${problem}; snapshot statements must be plain JSON values`);
     s[f].forEach((x, i) => {
+      const kind = builtKind(x);
+      if (kind !== null) {
+        if (kind !== STATEMENT_KINDS[f]) fail(`snapshot.${f}[${i}] is a built ${kind}, not a ${STATEMENT_KINDS[f]}`);
+        return;
+      }
       if (x === null || typeof x !== 'object' || Array.isArray(x) || typeof (x as { id?: unknown }).id !== 'string') fail(`snapshot.${f}[${i}] must be an object with a string id`);
     });
   }
-  return detach(s);
+  // A copy of a built statement would no longer count as built, so only the JSON ones are copied.
+  const kept = <T extends object>(list: readonly T[]): readonly T[] => Object.freeze(list.map((x) => (builtKind(x) === null ? detach(x) : x)));
+  return Object.freeze({ id: s.id, coverage: kept(s.coverage), failures: kept(s.failures), rejectedItems: kept(s.rejectedItems) });
 }
 
 /** What one bound selection was produced from: subject, its own S1 result and, if given, its snapshot statements. */

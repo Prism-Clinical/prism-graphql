@@ -3,15 +3,13 @@
  * It goes away when the stages read typed records themselves (cards P3.10 to P5.8).
  *
  * Records and retractions are passed on as they are: stage S1 reads them itself (card P3.10), and builds what
- * the later stages still read in `src/s1/payload.ts`. The statements of a snapshot are still turned into JSON
- * here. Absent becomes a missing member. Malformed becomes the JSON value of its kind, read back from its text.
+ * the later stages still read in `src/s1/payload.ts`. The statements of a snapshot are passed on too: stage S6
+ * reads them itself (card P3.13). All that is left here is the check that every value was made by the builder.
  */
 import type { EvaluationSnapshot } from '../bound';
 import type { RawExecutionInput } from '../execute/raw';
-import type { JsonValue } from '../s1/types';
-import { made, members, RecordBridgeError, withUnrecognized } from '../s1/payload';
-import type { BuiltKind } from './build';
-import type { EvaluationContext, EvidenceRecord, Field, Retraction, Snapshot, Unrecognized } from './types';
+import { made, RecordBridgeError } from '../s1/payload';
+import type { EvaluationContext, EvidenceRecord, Retraction, Snapshot } from './types';
 
 export { RecordBridgeError };
 
@@ -19,15 +17,6 @@ const fail = (message: string): never => {
   throw new RecordBridgeError(message);
 };
 
-
-type Statement = { readonly id: string; readonly appliesTo: Field<string>; readonly unrecognized: readonly Unrecognized[] };
-
-/** A statement of a snapshot. Today's `appliesTo` is an object that holds the snapshot's ID. */
-function statement(given: Statement, kind: BuiltKind, where: string): JsonValue {
-  const { id, appliesTo, unrecognized, ...fields } = made(given, kind, where);
-  const applies: Field<unknown> = appliesTo.state === 'present' ? { state: 'present', value: { snapshot: appliesTo } } : appliesTo;
-  return withUnrecognized({ id, ...members({ appliesTo: applies, ...(fields as { [name: string]: Field<unknown> }) }, `${where} (${id})`) }, unrecognized, `${where} (${id})`);
-}
 
 const list = <T>(given: readonly T[], name: string): readonly T[] => (Array.isArray(given) && Object.keys(given).length === given.length ? given : fail(`${name} must be a list.`));
 
@@ -47,9 +36,9 @@ export function rawInput(input: RecordInput): RawExecutionInput {
   const given = made(input.snapshot, 'Snapshot', 'snapshot');
   const snapshot: EvaluationSnapshot = {
     id: given.id,
-    coverage: given.coverage.map((s, i) => statement(s, 'CoverageStatement', `snapshot.coverage[${i}]`)),
-    failures: given.failures.map((s, i) => statement(s, 'AcquisitionFailure', `snapshot.failures[${i}]`)),
-    rejectedItems: given.rejectedItems.map((s, i) => statement(s, 'RejectedItem', `snapshot.rejectedItems[${i}]`)),
+    coverage: given.coverage.map((s, i) => made(s, 'CoverageStatement', `snapshot.coverage[${i}]`)),
+    failures: given.failures.map((s, i) => made(s, 'AcquisitionFailure', `snapshot.failures[${i}]`)),
+    rejectedItems: given.rejectedItems.map((s, i) => made(s, 'RejectedItem', `snapshot.rejectedItems[${i}]`)),
   };
   return {
     subject: context.subject,

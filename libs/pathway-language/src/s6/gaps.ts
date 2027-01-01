@@ -20,9 +20,11 @@ import { createHash } from 'node:crypto';
 import { queryContract, selectionEvaluation, selectionQuery, type EvaluationSnapshot } from '../bound';
 import { detach } from '../compile/compile';
 import type { CompiledPackage } from '../compile/types';
-import { canonicalJson } from '../s1/payload';
+import { builtKind } from '../record/build';
+import type { AcquisitionFailure, CoverageStatement, RejectedItem } from '../record/types';
+import { canonicalJson, identityText, oldStatement, type Received, type ReceivedStatement } from '../s1/payload';
 import { compareCodePoints } from '../s1/resolve';
-import { DEMO_AUTHORITY_RULE, type JsonValue, type RecordKey, type RetractionRef } from '../s1/types';
+import { DEMO_AUTHORITY_RULE, type RecordKey, type RetractionRef } from '../s1/types';
 import { CONTEXT_CAUSES } from '../s3/scope';
 import type { ContextCause } from '../s3/types';
 import { isSelectionResult } from '../s4/select';
@@ -69,7 +71,7 @@ export interface DimensionCheck {
   readonly dimension: GapDimension;
   readonly verdict: DimensionVerdict;
   /** The stated value, verbatim; absent when unstated. */
-  readonly value?: JsonValue;
+  readonly value?: Received;
   readonly proves: boolean;
 }
 
@@ -155,7 +157,7 @@ export type Gap =
       /** Identical occurrences merged into this item (RFC 8785 equality). */
       readonly occurrences: number;
       /** The statement as received (origin `snapshot`), or the S1 rejected item. */
-      readonly item: JsonValue | S1RejectedItem;
+      readonly item: ReceivedStatement | S1RejectedItem;
     });
 
 export interface StatementTrace {
@@ -164,7 +166,8 @@ export interface StatementTrace {
   /** Malformed members, and members outside the contract §1.5 format (rejected, never ignored). */
   readonly malformed: readonly string[];
   readonly occurrences: number;
-  readonly item: JsonValue;
+  /** The statement in its old JSON form (a typed statement is shown in that form too). */
+  readonly item: ReceivedStatement;
 }
 
 export type GapDiagnostic =
@@ -216,11 +219,11 @@ const FORMATS = {
 } as const;
 const KIND_ORDER = ['CoverageCell', 'AcquisitionFailure', 'RejectedItem'] as const;
 
-type Obj = { readonly [k: string]: JsonValue };
+type Obj = ReceivedStatement;
 const own = (o: object, k: string | number) => Object.prototype.hasOwnProperty.call(o, k);
 const has = (o: Obj, k: string) => own(o, k) && o[k] !== null;
 /** A nonempty array of strings, every slot checked explicitly (a sparse slot is not a string). */
-function isNonEmptyStrings(v: JsonValue | undefined): v is string[] {
+function isNonEmptyStrings(v: Received | undefined): v is string[] {
   if (!Array.isArray(v) || v.length === 0) return false;
   for (let i = 0; i < v.length; i++) if (!own(v, i) || typeof v[i] !== 'string') return false;
   return true;
@@ -229,7 +232,7 @@ const orderCauses = (cs: Iterable<ContextCause>) => {
   const set = new Set(cs);
   return CONTEXT_CAUSES.filter((c) => set.has(c));
 };
-const gapRef = (identity: GapId, label: string): GapRef => ({ identity, key: canonicalJson(identity as unknown as JsonValue), label });
+const gapRef = (identity: GapId, label: string): GapRef => ({ identity, key: identityText(identity), label });
 
 /** One statement after duplicate handling: identical occurrences merge; same id with different content stays apart. */
 interface Entry {
@@ -240,10 +243,11 @@ interface Entry {
   readonly malformed: string[];
 }
 
-function entries(kind: keyof typeof FORMATS, items: readonly JsonValue[], snapshot: string): Entry[] {
+function entries(kind: keyof typeof FORMATS, items: readonly (CoverageStatement | AcquisitionFailure | RejectedItem | ReceivedStatement)[], snapshot: string): Entry[] {
   const groups = new Map<string, Map<string, { item: Obj; n: number }>>();
   for (const raw of items) {
-    const item = raw as Obj;
+    // A typed statement is read in its old form, so that its digest and its place in the results do not change.
+    const item = builtKind(raw) === null ? (raw as Obj) : oldStatement(raw as CoverageStatement);
     const bytes = canonicalJson(item);
     const byId = groups.get(item['id'] as string) ?? new Map<string, { item: Obj; n: number }>();
     groups.set(item['id'] as string, byId);
@@ -274,7 +278,7 @@ function entries(kind: keyof typeof FORMATS, items: readonly JsonValue[], snapsh
       // Unrecognized members are rejected (the statement is malformed), never ignored.
       malformed.push(...Object.keys(item).filter((k) => !(FORMATS[kind] as readonly string[]).includes(k)));
       out.push({
-        ref: { identity, key: canonicalJson(identity as unknown as JsonValue), label: byId.size === 1 ? id : `${id}#${digest}` },
+        ref: { identity, key: identityText(identity), label: byId.size === 1 ? id : `${id}#${digest}` },
         item,
         occurrences: n,
         current: !appliesOk || (applies as Obj)['snapshot'] === snapshot,
@@ -294,7 +298,7 @@ interface Scope {
 
 /** §4.1 dimension table for a failure or rejected item. Malformed members count as unstated. */
 function dimensions(item: Obj, malformed: readonly string[], scope: Scope, extra: readonly ('valueSet' | 'episode' | 'encounter')[]): DimensionCheck[] {
-  const check = (dimension: GapDimension, decide: (v: JsonValue) => DimensionVerdict): DimensionCheck => {
+  const check = (dimension: GapDimension, decide: (v: Received) => DimensionVerdict): DimensionCheck => {
     if (!has(item, dimension)) return { dimension, verdict: 'Unstated', proves: false };
     const value = item[dimension]!;
     if (malformed.includes(dimension)) return { dimension, verdict: 'Malformed', value, proves: false };
@@ -309,7 +313,7 @@ function dimensions(item: Obj, malformed: readonly string[], scope: Scope, extra
   ];
 }
 
-function itemGap(kind: 'AcquisitionFailure' | 'RejectedItem', origin: 'snapshot' | 'S1', ref: GapRef, dims: DimensionCheck[], findings: GapFinding[], malformed: readonly string[], occurrences: number, item: JsonValue | S1RejectedItem): Gap {
+function itemGap(kind: 'AcquisitionFailure' | 'RejectedItem', origin: 'snapshot' | 'S1', ref: GapRef, dims: DimensionCheck[], findings: GapFinding[], malformed: readonly string[], occurrences: number, item: ReceivedStatement | S1RejectedItem): Gap {
   const provenBy = dims.filter((d) => d.proves).map((d) => d.dimension);
   return {
     kind,

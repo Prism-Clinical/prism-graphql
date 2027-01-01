@@ -12,9 +12,9 @@
  * Nothing here is an Evidence<Boolean>: no candidateEvidenceIds, Needs or program execution.
  */
 import { detach } from '../compile/compile';
-import { canonicalJson } from '../s1/payload';
+import { identityText } from '../s1/payload';
 import { compareCodePoints } from '../s1/resolve';
-import type { DefectSubject, JsonValue, NodeRef, RecordKey, RevisionRef } from '../s1/types';
+import type { DefectSubject, NodeRef, RecordKey, RevisionRef } from '../s1/types';
 import { CONTEXT_CAUSES } from '../s3/scope';
 import type { ContextCause } from '../s3/types';
 import { possibleClasses } from '../s5/possible-classes';
@@ -107,7 +107,7 @@ export function causeAttribution(input: CauseAttributionInput): CauseAttribution
   const add = (e: Omit<Attribution, 'id' | 'label'>, gapLabel?: string) => {
     const o = e.origin;
     const label = o.kind === 'query' ? 'query' : o.kind === 'record' ? keyLabel(o.key) : o.kind === 'revision' ? nodeLabel(o.node) : o.kind === 'context' ? `context.${o.binding}` : gapLabel!;
-    const id = canonicalJson(e as unknown as JsonValue);
+    const id = identityText(e);
     entries.set(id, { ...e, id, label });
   };
   // Context findings: one entry per (binding, cause, reason), every affected revision in refs.

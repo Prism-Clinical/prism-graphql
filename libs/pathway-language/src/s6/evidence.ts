@@ -15,8 +15,8 @@
  */
 import { selectionEvaluation } from '../bound';
 import { detach } from '../compile/compile';
-import { canonicalJson } from '../s1/payload';
-import type { JsonValue, NodeRef } from '../s1/types';
+import { canonicalJson, type Received } from '../s1/payload';
+import type { NodeRef } from '../s1/types';
 import { compareNodes } from './base';
 import { causeAttribution, CauseAttributionConfigurationError, type Cause, type CauseAttributionInput, type CauseAttributionResult } from './causes';
 
@@ -29,7 +29,7 @@ export type QueryEvidenceInput = CauseAttributionInput;
 /** The acquisition provenance S1 retained for one supporting revision: distinct values, §5.3 order. */
 export interface SupportingProvenance {
   readonly ref: NodeRef;
-  readonly occurrences: readonly (JsonValue | null)[];
+  readonly occurrences: readonly (Received | null)[];
 }
 
 /**
@@ -83,9 +83,9 @@ export function queryEvidence(input: QueryEvidenceInput): QueryEvidenceResult {
       if (!variant) throw new Error('invariant: a supporting revision is a variant of this evaluation’s S1 result');
       // Distinct values only: identical duplicate occurrences add no provenance (S1 already orders them, §5.3).
       const seen = new Set<string>();
-      const occurrences: (JsonValue | null)[] = [];
+      const occurrences: (Received | null)[] = [];
       for (const o of variant.occurrences) {
-        const bytes = canonicalJson(o.provenance as JsonValue);
+        const bytes = canonicalJson(o.provenance);
         if (!seen.has(bytes)) occurrences.push(o.provenance);
         seen.add(bytes);
       }

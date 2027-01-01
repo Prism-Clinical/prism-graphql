@@ -30,7 +30,7 @@ import { checkSnapshot, selectForPreviewCompleteQuery, selectForQuery, QuerySele
 import type { PreviewPackage } from '../compile/types';
 import { evaluatePreviewQuery, PreviewEvaluationConfigurationError, type PreviewQueryResult } from '../preview';
 import { MAX_JSON_DEPTH } from '../s1/payload';
-import type { JsonValue, NodeRef } from '../s1/types';
+import type { NodeRef } from '../s1/types';
 import { compareNodes } from '../s6/base';
 import { compareCodePoints } from '../s1/resolve';
 import { queryEvidence, QueryEvidenceConfigurationError, type QueryEvidence, type QueryEvidenceResult } from '../s6/evidence';
