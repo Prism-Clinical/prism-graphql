@@ -15,3 +15,4 @@ Only the coordinator edits the README table. These are the rows it needs for the
 | P6.24 | A care plan says what happens when records disagree | P6.7c, P6.7k, P6.7o, P6.7x, P6.11, P6.16 | R | locked |
 
 P3.1d now needs P3.1c and P3.1h, and P3.1e needs P3.1h too. P6.5, P6.7 and P6.7b no longer wait for any point of R-FIX-4. P3.11b and P3.1e have two more fields for an allergy. The line of the README that says "No medications or doses before then" stays true.
+

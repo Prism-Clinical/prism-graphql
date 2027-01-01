@@ -92,7 +92,7 @@ All of them hold for any timeframe.
 | C. Each item writes its own start and end, with no named timeframe | No new statement | The same lines in every item, and "an earlier one" cannot be written |
 | D. Only `current within <n> weeks` | Works today | At 10 weeks of pregnancy it still takes 30 weeks from before |
 
-**Sharing.** The language has no way to use one definition in several plans. For now each plan has its own copy. Sharing comes with the packs that SHAPE section 12 leaves for later. *(Judgement.)*
+**Sharing.** The language has no way to use one definition in several plans. For now each plan has its own copy. Sharing comes with shared files ([FILES](2027-01-01-ppl-shared-files-design.md), cards P6.26 to P6.30). *(Judgement.)*
 
 **`admit episode same` and `earlier` stay as approved,** for sources whose records name their episode. Epic's do not, so a plan on Epic uses `during`. `episode earlier` is not built yet. I would leave it unbuilt until a source needs it.
 

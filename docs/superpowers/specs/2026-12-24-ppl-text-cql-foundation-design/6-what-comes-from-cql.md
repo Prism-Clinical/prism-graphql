@@ -22,7 +22,8 @@ Baseline: CQL 1.5.3, as the RFC already pins.
 | `null` | Reject | Unknown must have a reason |
 | Retrieve `[Type: "Codes"]` and queries | Reject | Return a list, which cannot tell "not recorded" from "recorded as no". `evidence` replaces them |
 | Tags in comments | No meaning | A comment must never change behavior |
-| `if`, `case`, `xor`, `implies`, functions, `include`, `parameter`, `context`, `using`, `concept` and `code` definitions | Leave out | No current need |
+| `if`, `case`, `xor`, `implies`, functions, `parameter`, `context`, `using`, `concept` and `code` definitions | Leave out | No current need |
+| `include … version … called …` | Use, with the version required | A plan names a shared file ([FILES](../2027-01-01-ppl-shared-files-design.md) section 6, 2027-01-01; card P6.26) |
 | Quantities, units, dates, intervals, `Count` | Reserve | See 6.3 |
 
 ### 6.3 Reserved for later

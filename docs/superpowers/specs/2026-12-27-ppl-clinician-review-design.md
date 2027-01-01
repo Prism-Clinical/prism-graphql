@@ -30,7 +30,7 @@ To change the text, edit the part, then run `python3 docs/superpowers/tools/spli
 | [10. What a patients-first review cannot catch](2026-12-27-ppl-clinician-review-design/10-what-a-patients-first-review-cannot-catch.md) | R-HOLE-1, R-HOLE-2 |
 | [11. Approval](2026-12-27-ppl-clinician-review-design/11-approval.md) |  |
 | [11.1 What the record holds](2026-12-27-ppl-clinician-review-design/11.1-what-the-record-holds.md) | R-APP-1, R-APP-2, R-APP-3, R-APP-4, R-APP-4a |
-| [11.2 Confirmed separately, approved once](2026-12-27-ppl-clinician-review-design/11.2-confirmed-separately-approved-once.md) | R-APP-5, R-APP-5a, R-APP-6, R-APP-7, R-APP-8, R-APP-9, R-APP-10, R-APP-11, R-APP-12 |
+| [11.2 Confirmed separately, approved once](2026-12-27-ppl-clinician-review-design/11.2-confirmed-separately-approved-once.md) | R-APP-5, R-APP-5b, R-APP-5a, R-APP-6, R-APP-7, R-APP-8, R-APP-9, R-APP-10, R-APP-11, R-APP-12 |
 | [11.3 After a change](2026-12-27-ppl-clinician-review-design/11.3-after-a-change.md) | R-CHG-1, R-CHG-2, R-CHG-3, R-CHG-4, R-CHG-5, R-CHG-6 |
 | [12. What must exist, and where](2026-12-27-ppl-clinician-review-design/12-what-must-exist-and-where.md) |  |
 | [13. Who the approver is](2026-12-27-ppl-clinician-review-design/13-who-the-approver-is.md) | R-WHO-1, R-WHO-2, R-WHO-3 |

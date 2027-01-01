@@ -314,7 +314,8 @@ These are gaps and not rules, but an author meets them as a wall all the same. U
 | Changing a treatment in steps | "Increase by 100-200 mg increments every 2-3 days" (CHTN:151) |
 | Calendar months and years in a limit (R-LIM-4) | Within the last 12 months |
 | Urgency of a finding. It can only be `undecided` | Same day |
-| `restate`, `any of`, `all of`, and packs shared by several plans | Put off on 2026-12-30 |
+| `restate`, `any of`, `all of` | Put off on 2026-12-30 |
+| Files shared by several plans | Asked for by the owner on 2027-01-01: [FILES](2027-01-01-ppl-shared-files-design.md), definitions first |
 
 **Judgement on the order:** actions and counting first.
 
