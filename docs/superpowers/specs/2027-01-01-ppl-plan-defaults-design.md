@@ -1,6 +1,6 @@
 # Every clinical choice is a default that a care plan can change
 
-Date: 2027-01-01. Status: **the principle is the owner's (section 1). Sections 3 to 8 apply it to choices 2 to 7 of the review of fixed choices, and have cards. Three things wait for the owner: the list of what stays fixed (section 2), leaving a disagreement unasked (section 9), and who may see how a pregnancy ended (section 8). Nothing is built.** Branch `docs/ppl-plan-defaults`, on top of `docs/ppl-results-in-words` at 40e92102. Short name: FLEX. Rules: R-FLEX.
+Date: 2027-01-01. Status: **the principle is the owner's (section 1). Sections 3 to 8 apply it to choices 2 to 7 of the review of fixed choices, and have cards. The list of what stays fixed (section 2) was approved by the owner the same day. Two things wait for the owner: leaving a disagreement unasked (section 9), and who may see how a pregnancy ended (section 8). Nothing is built.** Branch `docs/ppl-plan-defaults`, on top of `docs/ppl-results-in-words` at 40e92102. Short name: FLEX. Rules: R-FLEX.
 
 **Verified** means run or read for this design. **Judgement** means my view. WORDS is [results in words](2027-01-01-ppl-results-in-words-design.md), EUSE [using Epic records](2027-01-01-ppl-epic-use-design.md), PREG [named timeframes](2027-01-01-ppl-epic-pregnancy-design.md), EPIC [full Epic records](2026-12-31-ppl-epic-full-records-design.md). Other short names are those of the [foundation plan](../plans/2026-12-24-ppl-foundation/phases-1-7.md). Every code list, word and number in an example is a placeholder for a clinician.
 
@@ -20,7 +20,9 @@ The owner, 2027-01-01: "we should have the option to do anything. To make any ty
 | 6 | Sentences that name pregnancy | None: they are gone | The engine uses the plan's own names | 7 |
 | 7 | How a pregnancy ended | Not read and not shown | An item that names the field. **Waits for the owner** | 8 |
 
-## 2. What stays fixed, for the owner to approve
+## 2. What stays fixed
+
+**Approved by the owner on 2027-01-01** ("Yes", to "can the seven honest-data rules, such as never making up a date, stay the same for every care plan?"). A new fixed rule needs the owner's approval too.
 
 These seven are about honest data. None holds a clinical choice. The four of WORDS section 3.2 are in this list, so that there is one list.
 
@@ -213,7 +215,7 @@ These are gaps and not rules, but an author meets them as a wall all the same. U
 
 ## 10. Decisions for the owner
 
-1. **Do the seven rules of section 2 stay fixed for every plan?** Recommended: yes.
+1. *Approved on 2027-01-01: "Yes".* **Do the seven rules of section 2 stay fixed for every plan?** Recommended: yes.
 2. **May a plan say "leave this disagreement unknown and do not ask"?** On 2026-12-29 the owner said that a disagreement "should be resolved no matter what". Recommended: yes, as something a plan must write. Asking stays the default, and the disagreement is always shown. Example: two old notes disagree about a family history that the plan only mentions in passing.
 3. **Who may see how a pregnancy ended?** The three questions of section 8. No recommendation: it is a privacy choice.
 
