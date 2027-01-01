@@ -7,9 +7,11 @@ Design: [SUBMIT](../../docs/superpowers/specs/2027-01-01-ppl-submit-and-test-des
 | File | What it does |
 |---|---|
 | `schema.graphql` | What the dashboard can ask |
-| `src/check.ts` | Compiles a plan with its documents. Messages are the compiler's own |
+| `src/operations.ts` | The requests it answers, by name. It takes no query from outside |
+| `src/files.ts` | What a file is, and how much one request may hold: 64 files, 20,000 lines, 2 MB |
+| `src/check.ts` | Compiles a plan with its documents. Messages are the compiler's own, and the result is at most 2 MB |
 | `src/run-check.ts`, `src/worker.ts` | Runs each check in a worker: 2 at once, 10 seconds, 256 MB |
-| `src/store.ts`, `db/001_submissions.sql` | Keeps every text once, under its SHA-256. 1 GiB in all |
+| `src/store.ts`, `db/001_submissions.sql` | Keeps every text once, under its SHA-256. 1 GiB in texts and names, 10,000 submissions |
 | `src/server.ts`, `src/index.ts` | HTTP on `127.0.0.1` |
 
 ## Run it
@@ -25,7 +27,7 @@ psql "$PPL_DATABASE_URL" -v ON_ERROR_STOP=1 -f apps/ppl-service/db/001_submissio
 PPL_DATABASE_URL=postgres://… npm --prefix apps/ppl-service start
 ```
 
-`PORT` is 4018 unless it is set. `GET /health` answers `{"status":"pass"}`. In production, set `NODE_ENV=production`, which switches introspection off.
+`PORT` is 4018 unless it is set. `GET /health` answers `{"status":"pass"}`.
 
 ## Test it
 

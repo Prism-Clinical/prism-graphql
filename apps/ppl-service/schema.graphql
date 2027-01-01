@@ -1,14 +1,13 @@
 """
 ppl-service. EXPERIMENTAL, NONCLINICAL: made-up patients only, and nothing here says that a plan is right.
 Not part of the federated graph: the admin dashboard calls it at /care-plans/api/graphql.
+It answers the requests of src/operations.ts only.
 """
 type Query {
   "Checks files and saves nothing."
   check(files: [FileInput!]!): CheckResult!
-  "The latest submission of each plan, newest first."
-  plans: [SubmissionSummary!]!
-  "Every submission of one plan, newest first."
-  submissions(library: String!): [SubmissionSummary!]!
+  "The newest 200 submissions, or those of one plan. Anyone can submit under any name, so none stands for the others."
+  submissions(library: String): [SubmissionSummary!]!
   submission(id: ID!): Submission
   "The build of the PPL library that runs now."
   libraryBuild: String!
@@ -35,15 +34,19 @@ type CheckResult {
   version: String
   "About the set of files. What is wrong in the language is in messages."
   problems: [String!]!
+  "The first 100 errors, then the first 100 warnings. The counts are of all of them."
   messages: [Message!]!
-  "What blocks publication. An empty list is not an approval."
+  errorCount: Int!
+  warningCount: Int!
+  "What blocks publication besides the errors: the first 100. An empty list is not an approval."
   blockers: [Message!]!
+  blockerCount: Int!
   rules: [Rule!]!
   documents: [DocumentLines!]!
   canSave: Boolean!
 }
 
-"A message of the PPL compiler, word for word."
+"A message of the PPL compiler. Very long texts are shortened, and then hold an ellipsis."
 type Message {
   code: String!
   severity: Severity!

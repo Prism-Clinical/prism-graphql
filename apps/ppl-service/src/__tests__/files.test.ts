@@ -18,5 +18,8 @@ it('is quick on a long comment that never ends', () => {
   roleOf(`${'/* '.repeat(200_000)}`);
   roleOf(`${'// a\n'.repeat(200_000)}`);
   roleOf(`${' '.repeat(1_000_000)}x`);
+  roleOf(`ppl 2${'/**/'.repeat(25)}`);
+  roleOf(`ppl 2${'/**/'.repeat(475_000)}`);
+  roleOf(`${'/**/'.repeat(475_000)}ppl 2`);
   expect(Date.now() - started).toBeLessThan(2000);
 });

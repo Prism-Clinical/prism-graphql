@@ -47,12 +47,14 @@ const SUMMARY = 'id, library, version, number, author_name AS "authorName", libr
 /** Submissions, kept as text. Nothing here changes or deletes one. */
 export class Store {
   private readonly maxBytes: number;
+  private readonly maxSubmissions: number;
 
   constructor(
     private readonly pool: Pool,
-    options: { readonly maxBytes?: number } = {},
+    options: { readonly maxBytes?: number; readonly maxSubmissions?: number } = {},
   ) {
     this.maxBytes = options.maxBytes ?? 1_073_741_824;
+    this.maxSubmissions = options.maxSubmissions ?? 10_000;
   }
 
   async save(input: NewSubmission): Promise<Submission> {
@@ -77,9 +79,6 @@ export class Store {
     for (const file of files) {
       await client.query('INSERT INTO file_text (sha256, text, bytes) VALUES ($1, $2, $3) ON CONFLICT (sha256) DO NOTHING', [file.sha256, file.text, Buffer.byteLength(file.text, 'utf8')]);
     }
-    const total = await client.query<{ bytes: string }>('SELECT coalesce(sum(bytes), 0) AS bytes FROM file_text WHERE text IS NOT NULL');
-    if (Number(total.rows[0]!.bytes) > this.maxBytes) throw new StoreFull();
-
     const { rows } = await client.query<SubmissionSummary>(
       `INSERT INTO submission (library, version, number, author_name, library_build)
        SELECT $1::text, $2::text, coalesce(max(number), 0) + 1, $3, $4 FROM submission WHERE library = $1::text AND version = $2::text
@@ -90,21 +89,22 @@ export class Store {
     for (const [position, file] of files.entries()) {
       await client.query('INSERT INTO submission_file (submission_id, position, role, name, sha256) VALUES ($1, $2, $3, $4, $5)', [submission.id, position, file.role, file.name, file.sha256]);
     }
+    // After the rows, so that this save is counted too. 200 bytes stand for what a row takes besides its name.
+    // ponytail: adds up every row at each save. Keep a running total if a save ever gets slow.
+    const { rows: held } = await client.query<{ bytes: string; submissions: string }>(
+      `SELECT (SELECT coalesce(sum(bytes), 0) FROM file_text WHERE text IS NOT NULL) + (SELECT coalesce(sum(octet_length(name) + 200), 0) FROM submission_file) AS bytes,
+              (SELECT count(*) FROM submission) AS submissions`,
+    );
+    if (Number(held[0]!.bytes) > this.maxBytes || Number(held[0]!.submissions) > this.maxSubmissions) throw new StoreFull();
     return { ...submission, files: await filesOf(client, submission.id) };
   }
 
-  /** The latest submission of each library, newest first. */
-  async listPlans(): Promise<SubmissionSummary[]> {
-    // ponytail: no paging. Add it when a list is too long to read.
+  /** The newest 200 submissions, of every library or of one. */
+  async list(library?: string): Promise<SubmissionSummary[]> {
+    // ponytail: no paging, so older ones are reached by their address only. Add a search when 200 are not enough.
     const { rows } = await this.pool.query<SubmissionSummary>(
-      `SELECT * FROM (SELECT DISTINCT ON (library) ${SUMMARY} FROM submission ORDER BY library, created_at DESC, number DESC) latest ORDER BY "createdAt" DESC`,
+      `SELECT ${SUMMARY} FROM submission WHERE $1::text IS NULL OR library = $1 ORDER BY created_at DESC, number DESC LIMIT 200`, [library ?? null],
     );
-    return rows;
-  }
-
-  /** Every submission of one library, newest first. */
-  async listSubmissions(library: string): Promise<SubmissionSummary[]> {
-    const { rows } = await this.pool.query<SubmissionSummary>(`SELECT ${SUMMARY} FROM submission WHERE library = $1 ORDER BY created_at DESC, number DESC`, [library]);
     return rows;
   }
 

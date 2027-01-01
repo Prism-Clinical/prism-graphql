@@ -82,3 +82,40 @@ it.each([
 ])('refuses %s', (_, files, problem) => {
   expect(checkFiles(files)).toMatchObject({ problems: [problem], canSave: false });
 });
+
+const wide = (names: number) => `ppl 2 library "Wide" version '1' define "A": ${Array.from({ length: names }, (_, i) => `"U${i}"`).join(' or ')}`;
+
+it('stays small for a plan with thousands of mistakes on one line, and says how many there are', () => {
+  const text = wide(3000);
+  const result = checkFiles([plan(text)]);
+  expect(JSON.stringify(result).length).toBeLessThan(200_000);
+  expect(result.messages).toHaveLength(100);
+  expect(result.errorCount).toBeGreaterThanOrEqual(3000);
+  expect(result.messages.every((m) => m.lineText.length <= 302)).toBe(true);
+  // The part that is shown holds the mistake.
+  const last = result.messages[99]!;
+  expect(last.code).toBe('UNDEFINED_REFERENCE');
+  expect(last.lineText).toContain(text.slice(last.column, last.column + 5));
+  expect(result.canSave).toBe(false);
+});
+
+it('lists an error once, and not again among what blocks publication', () => {
+  const result = checkFiles([plan(KNEE.replace('"Has an open wound" or', '"Has an open wnd" or')), doc()]);
+  expect(result).toMatchObject({ errorCount: 1, warningCount: 0, blockers: [], blockerCount: 0 });
+});
+
+it('shows errors also when there are many warnings', () => {
+  const one = KNEE.match(/  citation "Source 4"[\s\S]*?(?=  citation "Source 5")/)![0];
+  const more = Array.from({ length: 150 }, (_, i) => one.replace('"Source 4"', `"More ${i}"`)).join('');
+  const result = checkFiles([plan(KNEE.replace('"Has an open wound" or', '"Has an open wnd" or').replace(one, one + more))]);
+  expect(result.warningCount).toBeGreaterThan(150);
+  expect(result.messages.filter((m) => m.severity === 'warning')).toHaveLength(100);
+  expect(result.messages.filter((m) => m.code === 'UNDEFINED_REFERENCE')).toHaveLength(1);
+});
+
+it('refuses a plan whose result is too large to show', () => {
+  const name = `"${'N'.repeat(100)}`;
+  const defines = Array.from({ length: 250 }, (_, i) => `define ${name}${i}": ${i === 0 ? 'true' : `${name}0"`}`).join('\n');
+  const result = checkFiles([plan(`ppl 2\nlibrary "L" version '1'\n${defines}`)], { maxResult: 20_000 });
+  expect(result).toMatchObject({ problems: ['The result of this check is too large to show. Make the plan smaller.'], rules: [], messages: [], canSave: false });
+});

@@ -31,20 +31,43 @@ it('numbers the submissions of one version, also when they are saved at the same
   expect(await count('file_text')).toBe(2);
 });
 
-it('lists the latest submission of each library, and all of one', async () => {
+it('lists every submission, newest first, and all of one library', async () => {
   const store = new Store(pool);
-  await store.save(input());
-  const second = await store.save(input());
+  const first = await store.save(input());
   const other = await store.save(input({ library: 'Cough' }));
-  expect((await store.listPlans()).map((p) => p.id)).toEqual([other.id, second.id]);
-  expect((await store.listSubmissions('Knee')).map((p) => p.number)).toEqual([2, 1]);
-  expect(await store.listSubmissions('nothing')).toEqual([]);
+  const stranger = await store.save(input({ authorName: 'A stranger' }));
+  expect((await store.list()).map((p) => p.id)).toEqual([stranger.id, other.id, first.id]);
+  expect((await store.list('Knee')).map((p) => [p.number, p.authorName])).toEqual([[2, 'A stranger'], [1, 'An author']]);
+  expect(await store.list('nothing')).toEqual([]);
+});
+
+it('lists the newest 200', async () => {
+  const store = new Store(pool);
+  await pool.query("INSERT INTO submission (library, version, number, author_name, library_build) SELECT 'Many', '1', n, 'A', 'b' FROM generate_series(1, 205) n");
+  expect(await store.list()).toHaveLength(200);
+  expect((await store.list('Many'))[0]!.number).toBe(205);
+});
+
+it('counts the file names, so that the same text under long names fills the limit too', async () => {
+  const store = new Store(pool, { maxBytes: 5_000 });
+  const named = (letter: string) => input({ files: Array.from({ length: 10 }, (_, i) => ({ name: `${letter}${i}`.padEnd(200, 'n'), role: 'document' as const, text: 'same' })) });
+  await store.save(named('a'));
+  await expect(store.save(named('b'))).rejects.toThrow(StoreFull);
+  expect(await count('submission')).toBe(1);
+});
+
+it('refuses more submissions than it may hold', async () => {
+  const store = new Store(pool, { maxSubmissions: 2 });
+  await store.save(input());
+  await store.save(input());
+  await expect(store.save(input())).rejects.toThrow(StoreFull);
+  expect(await count('submission')).toBe(2);
 });
 
 it('refuses a save that passes the limit, and keeps nothing of it', async () => {
-  const store = new Store(pool, { maxBytes: 100 });
+  const store = new Store(pool, { maxBytes: 600 });
   await store.save(input());
-  await expect(store.save(input({ files: [{ name: 'a', role: 'document', text: 'x'.repeat(101) }] }))).rejects.toThrow(StoreFull);
+  await expect(store.save(input({ files: [{ name: 'a', role: 'document', text: 'x'.repeat(301) }] }))).rejects.toThrow(StoreFull);
   expect([await count('file_text'), await count('submission'), await count('submission_file')]).toEqual([2, 1, 2]);
 });
 
