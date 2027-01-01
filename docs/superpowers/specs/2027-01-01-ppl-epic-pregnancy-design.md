@@ -1,6 +1,6 @@
 # Which pregnancy an Epic record belongs to
 
-Date: 2027-01-01. Status: **proposed. The owner has decided 2 and 3 of section 10, on 2027-01-01. Decisions 1, 4, 5, 6 and 7 are open. Nothing is built and no card is written.** Branch `docs/ppl-epic-pregnancy`, on top of `docs/ppl-epic-use`. Short name: PREG. Rules: R-PREG.
+Date: 2027-01-01. Status: **proposed. The owner has decided 1, 2 and 3 of section 10, on 2027-01-01. Decisions 4, 5, 6 and 7 are open. Nothing is built and no card is written.** Branch `docs/ppl-epic-pregnancy`, on top of `docs/ppl-epic-use`. Short name: PREG. Rules: R-PREG.
 
 **Verified** means run or read for this design. **Documented** means Epic's own published description says so, and nobody has seen it in data. **Judgement** means my view. Other short names are those of the [foundation plan](../plans/2026-12-24-ppl-foundation/phases-1-7.md); EPIC is the [full Epic records design](2026-12-31-ppl-epic-full-records-design.md), EUSE the [use of Epic records](2027-01-01-ppl-epic-use-design.md). All patients are invented. Nothing here is clinical advice.
 
@@ -12,7 +12,7 @@ Date: 2027-01-01. Status: **proposed. The owner has decided 2 and 3 of section 1
 - Nothing is written into the record, no date is invented, and no new word is needed in the language. `episode same` and `episode earlier` start to work on Epic records.
 - **None of it has been tried on data.** Epic's test patients have no pregnancies (section 9).
 
-Seven decisions are for the owner (section 10), of which two are made. None waits for a clinician. Three points that are really clinical are marked in section 8, each with a safe choice meanwhile.
+Seven decisions are for the owner (section 10), of which three are made. None waits for a clinician. Three points that are really clinical are marked in section 8, each with a safe choice meanwhile.
 
 ## 2. What it does for one patient
 
@@ -59,7 +59,7 @@ Two things follow.
 |---|---|---|
 | A. The visit's link to a pregnancy | Epic's own statement | Often missing, and not there at all for problems. A lab ordered before the pregnancy and taken during it has the wrong visit |
 | B. The record's date | Every dated record can be placed. Easy to explain | A wrong due date moves the first day, and nothing would show it |
-| **C. The date decides, and a visit's link that contradicts it puts the record in doubt** (recommended) | As B, and it catches a wrong due date, a wrong link or a wrong date | Visits must be read too |
+| **C. The date decides, and a visit's link that contradicts it puts the record in doubt** (decided by the owner, 2027-01-01) | As B, and it catches a wrong due date, a wrong link or a wrong date | Visits must be read too |
 | D. The author writes an age limit, such as `current within 40 weeks` | Works with EUSE alone | Wrong at both ends: at 10 weeks it still takes 30 weeks from before the pregnancy |
 | E. The provider places every record | No rule to get wrong | Dozens of questions for each patient |
 
@@ -196,7 +196,7 @@ None holds anything up. Each can change later in one place.
 
 ## 10. Decisions for the owner
 
-1. **Does the record's date decide, with the visit's link only as a check?** Recommended: yes. Example: a culture taken on 20 August at an urgent-care visit that nobody linked to the pregnancy still counts.
+1. **Does the record's date decide, with the visit's link only as a check?** **Decided 2027-01-01:** yes, as recommended. If the visit is linked to a different pregnancy, the provider is asked. Example: a culture taken on 20 August at an urgent-care visit that nobody linked to the pregnancy still counts.
 2. **Where does a pregnancy start?** **Decided 2027-01-01:** 40 weeks before the due date the clinic chose; if there is none, on the first day of the last period; if neither is on file, the provider is asked. Example: due 20 April 2027, so a culture from 20 August 2026 counts, though Epic's entry was opened on 8 September.
 3. **Does care after a birth count?** **Decided 2027-01-01:** yes, as part of that pregnancy, and as history in the next one. This is not what the draft recommended (section 5.3).
 4. **Does Prism pick the pregnancy only when a single one is possible, and otherwise ask?** Recommended: yes. Example: an entry from 2024 that nobody closed is the only one on file. Its due date has passed, so the provider is asked.
