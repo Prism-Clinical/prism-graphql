@@ -8,7 +8,7 @@
 import { builtKind } from '../record/build';
 import type { EvidenceRecord, Field, Retraction } from '../record/types';
 import { compareMoments, keepOrder } from '../time';
-import { canonicalJson, isObject, oldRecord, oldRetraction, payloadIdentity, shown, UnrepresentableError, type Held, type Payload, type PayloadIdentity } from './payload';
+import { isObject, oldRecord, oldRetraction, payloadIdentity, payloadText, shown, UnrepresentableError, type Held, type Payload, type PayloadIdentity } from './payload';
 import {
   DEMO_AMEND_PERMISSION,
   DEMO_AUTHORITY_RULE,
@@ -741,7 +741,7 @@ function diagnosticTuple(d: KeyDiagnostic): string[] {
 function provenanceTuple(o: Occurrence): string[] {
   const p = o.provenance;
   const field = (k: string) => (isObject(p) && Object.hasOwn(p, k) && typeof p[k] === 'string' ? (p[k] as string) : '');
-  return [field('acquisition'), field('sourceRecordRef'), canonicalJson(p), canonicalJson(o.undeclaredFields)];
+  return [field('acquisition'), field('sourceRecordRef'), payloadText(p), payloadText(o.undeclaredFields as unknown as Held)];
 }
 
 function subjectTuple(s: DefectSubject): string[] {

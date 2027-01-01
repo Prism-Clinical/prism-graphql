@@ -13,16 +13,16 @@
  * experimentalSelectForQuery made for the S4 result passed in. Nothing is reattached by identifier.
  *
  * Identity: every gap and statement has a structured identity (kind, origin, original ID, payload
- * digest) and a collision-safe `key` (its RFC 8785 bytes). `label` is for display only and may
+ * digest) and a collision-safe `key` (`valueKey` of it). `label` is for display only and may
  * coincide across kinds (a failure named `cell:s1` and the coverage cell for s1).
  */
-import { createHash } from 'node:crypto';
 import { queryContract, selectionEvaluation, selectionQuery, type EvaluationSnapshot } from '../bound';
 import { detach } from '../compile/compile';
 import type { CompiledPackage } from '../compile/types';
+import { idHash } from '../identity/encode';
 import { builtKind } from '../record/build';
 import type { AcquisitionFailure, CoverageStatement, RejectedItem } from '../record/types';
-import { canonicalJson, identityText, oldStatement, type Received, type ReceivedStatement } from '../s1/payload';
+import { oldStatement, payloadText, shown, unread, valueKey, type Held, type Payload, type Received, type ReceivedStatement } from '../s1/payload';
 import { compareCodePoints } from '../s1/resolve';
 import { DEMO_AUTHORITY_RULE, type RecordKey, type RetractionRef } from '../s1/types';
 import { CONTEXT_CAUSES } from '../s3/scope';
@@ -81,7 +81,7 @@ export interface GapFinding {
   readonly reason: GapReason;
 }
 
-/** A received statement: its list, its original `id`, and the SHA-256 of its RFC 8785 bytes. */
+/** A received statement: its list, its original `id`, and its digest: `idHash` under `STATEMENT_SCHEME`. */
 export interface StatementId {
   readonly kind: 'coverage' | 'failure' | 'rejectedItem';
   readonly id: string;
@@ -95,7 +95,7 @@ export type GapId =
   | { readonly kind: 'RejectedItem'; readonly origin: 'S1'; readonly retraction: RetractionRef }
   | { readonly kind: 'RejectedItem'; readonly origin: 'S1'; readonly occurrence: 'revision' | 'retraction'; readonly inputIndex: number };
 
-/** A gap's identity with its collision-safe key (RFC 8785 bytes of the identity) and display label. */
+/** A gap's identity with its collision-safe key (`valueKey` of the identity) and display label. */
 export interface GapRef {
   readonly identity: GapId;
   readonly key: string;
@@ -154,7 +154,7 @@ export type Gap =
       readonly dimensions: readonly DimensionCheck[];
       /** Malformed or unrecognized members (Invalid added); never dropped. */
       readonly malformed: readonly string[];
-      /** Identical occurrences merged into this item (RFC 8785 equality). */
+      /** Identical occurrences merged into this item (the same digest). */
       readonly occurrences: number;
       /** The statement as received (origin `snapshot`), or the S1 rejected item. */
       readonly item: ReceivedStatement | S1RejectedItem;
@@ -219,11 +219,17 @@ const FORMATS = {
 } as const;
 const KIND_ORDER = ['CoverageCell', 'AcquisitionFailure', 'RejectedItem'] as const;
 
-type Obj = ReceivedStatement;
+/** R-ID-4: the scheme of a statement's digest (card P4.6). */
+const STATEMENT_SCHEME = 'ppl-statement/1';
+
+type Obj = Payload;
 const own = (o: object, k: string | number) => Object.prototype.hasOwnProperty.call(o, k);
 const has = (o: Obj, k: string) => own(o, k) && o[k] !== null;
+/** By label, then by what the identity says. */
+const byLabel = (a: GapRef | StatementRef, b: GapRef | StatementRef) =>
+  compareCodePoints(a.label, b.label) || compareCodePoints(payloadText(a.identity as unknown as Held), payloadText(b.identity as unknown as Held));
 /** A nonempty array of strings, every slot checked explicitly (a sparse slot is not a string). */
-function isNonEmptyStrings(v: Received | undefined): v is string[] {
+function isNonEmptyStrings(v: Held | undefined): v is string[] {
   if (!Array.isArray(v) || v.length === 0) return false;
   for (let i = 0; i < v.length; i++) if (!own(v, i) || typeof v[i] !== 'string') return false;
   return true;
@@ -232,7 +238,7 @@ const orderCauses = (cs: Iterable<ContextCause>) => {
   const set = new Set(cs);
   return CONTEXT_CAUSES.filter((c) => set.has(c));
 };
-const gapRef = (identity: GapId, label: string): GapRef => ({ identity, key: identityText(identity), label });
+const gapRef = (identity: GapId, label: string): GapRef => ({ identity, key: valueKey(identity as unknown as Held), label });
 
 /** One statement after duplicate handling: identical occurrences merge; same id with different content stays apart. */
 interface Entry {
@@ -246,19 +252,18 @@ interface Entry {
 function entries(kind: keyof typeof FORMATS, items: readonly (CoverageStatement | AcquisitionFailure | RejectedItem | ReceivedStatement)[], snapshot: string): Entry[] {
   const groups = new Map<string, Map<string, { item: Obj; n: number }>>();
   for (const raw of items) {
-    // A typed statement is read in its old form, so that its digest and its place in the results do not change.
+    // A typed statement is read in its old form, so that it is the same statement as the JSON one.
     const item = builtKind(raw) === null ? (raw as Obj) : oldStatement(raw as CoverageStatement);
-    const bytes = canonicalJson(item);
+    const digest = idHash({ scheme: STATEMENT_SCHEME, statement: unread(item) });
     const byId = groups.get(item['id'] as string) ?? new Map<string, { item: Obj; n: number }>();
     groups.set(item['id'] as string, byId);
-    const g = byId.get(bytes);
+    const g = byId.get(digest);
     if (g) g.n += 1;
-    else byId.set(bytes, { item, n: 1 });
+    else byId.set(digest, { item, n: 1 });
   }
   const out: Entry[] = [];
   for (const [id, byId] of groups) {
-    for (const [bytes, { item, n }] of byId) {
-      const digest = createHash('sha256').update(bytes, 'utf8').digest('hex');
+    for (const [digest, { item, n }] of byId) {
       const identity: StatementId = { kind, id, digest };
       const malformed: string[] = [];
       const applies = item['appliesTo'];
@@ -278,7 +283,7 @@ function entries(kind: keyof typeof FORMATS, items: readonly (CoverageStatement 
       // Unrecognized members are rejected (the statement is malformed), never ignored.
       malformed.push(...Object.keys(item).filter((k) => !(FORMATS[kind] as readonly string[]).includes(k)));
       out.push({
-        ref: { identity, key: identityText(identity), label: byId.size === 1 ? id : `${id}#${digest}` },
+        ref: { identity, key: valueKey(identity as unknown as Held), label: byId.size === 1 ? id : `${id}#${digest}` },
         item,
         occurrences: n,
         current: !appliesOk || (applies as Obj)['snapshot'] === snapshot,
@@ -286,7 +291,7 @@ function entries(kind: keyof typeof FORMATS, items: readonly (CoverageStatement 
       });
     }
   }
-  return out.sort((a, b) => compareCodePoints(a.ref.label, b.ref.label) || compareCodePoints(a.ref.key, b.ref.key));
+  return out.sort((a, b) => byLabel(a.ref, b.ref));
 }
 
 interface Scope {
@@ -298,12 +303,12 @@ interface Scope {
 
 /** §4.1 dimension table for a failure or rejected item. Malformed members count as unstated. */
 function dimensions(item: Obj, malformed: readonly string[], scope: Scope, extra: readonly ('valueSet' | 'episode' | 'encounter')[]): DimensionCheck[] {
-  const check = (dimension: GapDimension, decide: (v: Received) => DimensionVerdict): DimensionCheck => {
+  const check = (dimension: GapDimension, decide: (v: Held) => DimensionVerdict): DimensionCheck => {
     if (!has(item, dimension)) return { dimension, verdict: 'Unstated', proves: false };
     const value = item[dimension]!;
-    if (malformed.includes(dimension)) return { dimension, verdict: 'Malformed', value, proves: false };
+    if (malformed.includes(dimension)) return { dimension, verdict: 'Malformed', value: shown(value), proves: false };
     const verdict = decide(value);
-    return { dimension, verdict, value, proves: verdict === 'Differs' || verdict === 'Disjoint' };
+    return { dimension, verdict, value: shown(value), proves: verdict === 'Differs' || verdict === 'Disjoint' };
   };
   return [
     check('recordType', (v) => (v === scope.recordType ? 'Matches' : 'Differs')),
@@ -411,10 +416,10 @@ export function gapRelevance(input: GapRelevanceInput): GapRelevanceResult {
   for (const f of failures.filter((x) => x.current)) {
     const findings: GapFinding[] = [{ cause: 'Unavailable', reason: 'AcquisitionFailed' }];
     if (f.malformed.length > 0) findings.push({ cause: 'Invalid', reason: 'AcquisitionFailed' });
-    itemGaps.push(itemGap('AcquisitionFailure', 'snapshot', statementGapRef('AcquisitionFailure', f), dimensions(f.item, f.malformed, scope, ['valueSet', 'episode', 'encounter']), findings, f.malformed, f.occurrences, f.item));
+    itemGaps.push(itemGap('AcquisitionFailure', 'snapshot', statementGapRef('AcquisitionFailure', f), dimensions(f.item, f.malformed, scope, ['valueSet', 'episode', 'encounter']), findings, f.malformed, f.occurrences, shown(f.item) as ReceivedStatement));
   }
   for (const r of rejected.filter((x) => x.current)) {
-    itemGaps.push(itemGap('RejectedItem', 'snapshot', statementGapRef('RejectedItem', r), dimensions(r.item, r.malformed, scope, []), [{ cause: 'Invalid', reason: 'ItemRejected' }], r.malformed, r.occurrences, r.item));
+    itemGaps.push(itemGap('RejectedItem', 'snapshot', statementGapRef('RejectedItem', r), dimensions(r.item, r.malformed, scope, []), [{ cause: 'Invalid', reason: 'ItemRejected' }], r.malformed, r.occurrences, shown(r.item) as ReceivedStatement));
   }
   // S1's own rejected items (§2.1 step 6; §1.7). Their dimensions are their known fields: a
   // retraction states its source only; an occurrence without identity states none.
@@ -429,8 +434,8 @@ export function gapRelevance(input: GapRelevanceInput): GapRelevanceResult {
     const ref = gapRef({ kind: 'RejectedItem', origin: 'S1', occurrence: u.kind, inputIndex: u.inputIndex }, `unidentified:${u.kind}#${u.inputIndex}`);
     itemGaps.push(itemGap('RejectedItem', 'S1', ref, dimensions({}, [], scope, []), [{ cause: 'Invalid', reason: 'ItemRejected' }], [], 1, item));
   }
-  const gaps = [...cellGaps, ...itemGaps].sort((a, b) => KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind) || compareCodePoints(a.ref.label, b.ref.label) || compareCodePoints(a.ref.key, b.ref.key));
-  const statements: StatementTrace[] = [...coverage, ...failures, ...rejected].map((e) => ({ ref: e.ref, current: e.current, malformed: e.malformed, occurrences: e.occurrences, item: e.item }));
+  const gaps = [...cellGaps, ...itemGaps].sort((a, b) => KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind) || byLabel(a.ref, b.ref));
+  const statements: StatementTrace[] = [...coverage, ...failures, ...rejected].map((e) => ({ ref: e.ref, current: e.current, malformed: e.malformed, occurrences: e.occurrences, item: shown(e.item) as ReceivedStatement }));
   return detach({
     experimental: 'nonclinical-s6-gap-relevance-v0',
     stage: 'S6',

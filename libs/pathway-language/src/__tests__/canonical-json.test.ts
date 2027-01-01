@@ -1,8 +1,10 @@
 /**
- * EXPERIMENTAL, NONCLINICAL. The RFC 8785 library behind payload identity, checked against the
+ * EXPERIMENTAL, NONCLINICAL. The RFC 8785 library behind the retained text of a payload, checked against the
  * RFC itself (Appendix B number vectors, §3.2.3 sample) and against member names that have a
  * special meaning in JavaScript. Expected strings are copied from RFC 8785, not from library output.
  */
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { canonicalJson } from '../s1/payload';
 import type { JsonValue } from '../s1/types';
 
@@ -46,4 +48,16 @@ describe('canonicalJson (RFC 8785 library)', () => {
     expect(canonicalJson(a)).toBe(`{${expected}}`);
     expect(canonicalJson(b)).toBe(`{${expected}}`);
   });
+});
+
+it('RFC 8785 text is written only by the old JSON compiler and for the text S1 retains, and only `idHash` hashes (card P4.6, R-ID-1)', () => {
+  const src = join(__dirname, '..');
+  const files = readdirSync(src, { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.ts') && !f.includes('__tests__'));
+  const code = (f: string) => readFileSync(join(src, f), 'utf8').replace(/\/\*[^]*?\*\/|\/\/.*/g, '');
+  const naming = (word: RegExp) => files.filter((f) => word.test(code(f))).sort();
+  expect(naming(/canonicalJson/)).toEqual(['compile/compile.ts', 's1/payload.ts']);
+  // `s1/payload.ts` has it, and uses it once: for the text that S1 retains and that orders otherwise equal results.
+  expect(code('s1/payload.ts').match(/canonicalJson/g)).toHaveLength(2);
+  expect(naming(/from 'canonicalize'/)).toEqual(['s1/payload.ts']);
+  expect(naming(/createHash/)).toEqual(['identity/encode.ts']);
 });

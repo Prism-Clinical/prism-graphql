@@ -14,6 +14,7 @@ import {
   type PplDiagnostic,
 } from '../../index';
 import { parseProgram } from '../../text/parse';
+import { asPpl2 } from '../support/convert/compare';
 import { fact, HEADER, recommendation, VALUE_SET } from './support';
 
 const LIB = join(__dirname, '../../..');
@@ -68,7 +69,7 @@ describe('P2.8 the schematic program runs end to end from text', () => {
     expect(Object.isFrozen(text.package) && Object.isFrozen(text.package.declarations[0])).toBe(true);
   });
   it('the package equals the JSON compiler\'s, ignoring positions: same order, same dependencies', () => {
-    expect(withoutLocations(text.package)).toEqual(withoutLocations(json.package));
+    expect(withoutLocations(text.package)).toEqual(asPpl2(json.package)(withoutLocations(json.package)));
     expect(text.package.declarations.map((d) => d.id)).toEqual(json.package.declarations.map((d) => d.id));
     expect(text.package.dependencyEdges.map((e) => `${e.reader} reads ${e.read}`)).toEqual(['f.demo reads applicability', 'f.demo reads p.demo', 'p.demo reads q.demo']);
     expect(text.package.dependencyEdges.map((e) => e.locations.length)).toEqual([1, 1, 1]);
@@ -77,7 +78,7 @@ describe('P2.8 the schematic program runs end to end from text', () => {
   it.each(SCENARIOS)('%s: records in, the same result out as from the JSON program', (file) => {
     const input = engineInput(scenario(file)) as never;
     const fromText = experimentalExecuteFromRawRecords(text.package, input);
-    expect(withoutLocations(fromText)).toEqual(withoutLocations(experimentalExecuteFromRawRecords(json.package, input)));
+    expect(withoutLocations(fromText)).toEqual(asPpl2(json.package)(withoutLocations(experimentalExecuteFromRawRecords(json.package, input))));
     expect(JSON.stringify(fromText)).toContain('f.demo');
   });
   it('the four scenarios give four different results, so the comparison is not empty', () => {
@@ -137,7 +138,7 @@ describe('P2.8 preview from text', () => {
     const text = compileTextPreview(read(`src/__tests__/programs/${textFile}`), textFile);
     const json = experimentalCompilePreview(JSON.parse(read(jsonFile)) as JsonValue);
     if (text.outcome !== 'PreviewPackage' || json.outcome !== 'PreviewPackage') throw new Error('both must compile as previews');
-    expect(withoutLocations(text.package)).toEqual(withoutLocations(json.package));
+    expect(withoutLocations(text.package)).toEqual(asPpl2(json.package)(withoutLocations(json.package)));
     expect(compiledKind(text.package)).toBe('PreviewPackage');
   });
   it('the UTI draft compiles as a preview with the JSON compiler\'s markers, undecided items and order', () => {

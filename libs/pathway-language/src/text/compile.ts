@@ -136,7 +136,7 @@ function analyze(sourceText: string, fileName: string): Analysis {
     program: {
       packageId: tree.library.name.value,
       ...(tree.library.version === null ? {} : { libraryVersion: tree.library.version.value }),
-      languageVersion: 'ppl-1',
+      languageVersion: 'ppl-2',
       capabilityProfileVersion: 'ppl-core-v0',
       applicabilityId: lowered.applicabilityId,
       declarations: order,

@@ -23,6 +23,7 @@ import {
   experimentalCheckEncounterScope,
   compileText,
   compileTextPreview,
+  experimentalCompile,
   experimentalConvertAcceptedAssessment,
   experimentalNeedIdentity,
   experimentalNextAssessmentInput,
@@ -36,6 +37,7 @@ import {
   type JsonValue,
 } from '../index';
 import { oldForm } from '../s1/payload';
+import { asPpl2 } from './support/convert/compare';
 
 type J = { [k: string]: any };
 const ROOT = join(__dirname, '..', '..');
@@ -91,11 +93,11 @@ const DEO = compiled(program(admit(EO)));
 
 /** need-identity proposal §4, hand-derived; the d-eo text replaces only admissible.encounter (R7 §5 case 156). */
 const NI_D1 =
-  '{"admissible":{"assertionKind":["ClinicianDocumented","PatientReport"],"encounter":{"eq":[{"field":["c","encounter"]},{"ref":"ctx.encounter"}]},"episode":{"eq":[{"field":["c","episode"]},{"ref":"ctx.episode"}]}},"capabilityProfileVersion":"ppl-core-v0","corrections":{"authority":"demo-policy/same-source-amend@1"},"declaration":{"kind":"EvidenceQuery","output":"Evidence<Boolean>","subject":"patient"},"establishes":{"enumType":"AssertionValue","field":"assertion","value":"Affirmed"},"languageVersion":"ppl-1","policy":"explicit-assertion-v0","refutes":{"enumType":"AssertionValue","field":"assertion","value":"Denied"},"retrieve":{"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2"],"valueSet":{"coveredSystems":["demo-cs"],"expansion":[{"code":"item-x","system":"demo-cs"}],"id":"demo-vs/item-x@1"}},"scheme":"ppl-query-contract-digest/1"}';
+  '{"admissible":{"assertionKind":["ClinicianDocumented","PatientReport"],"encounter":{"eq":[{"field":["c","encounter"]},{"ref":"ctx.encounter"}]},"episode":{"eq":[{"field":["c","episode"]},{"ref":"ctx.episode"}]}},"capabilityProfileVersion":"ppl-core-v0","corrections":{"authority":"demo-policy/same-source-amend@1"},"declaration":{"kind":"EvidenceQuery","output":"Evidence<Boolean>","subject":"patient"},"establishes":{"enumType":"AssertionValue","field":"assertion","value":"Affirmed"},"languageVersion":"ppl-2","policy":"explicit-assertion-v0","refutes":{"enumType":"AssertionValue","field":"assertion","value":"Denied"},"retrieve":{"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2"],"valueSet":{"coveredSystems":["demo-cs"],"expansion":[{"code":"item-x","system":"demo-cs"}],"id":"demo-vs/item-x@1"}},"scheme":"ppl-query-contract-digest/1"}';
 const NI_DEO = NI_D1.replace('"encounter":{"eq":[{"field":["c","encounter"]},{"ref":"ctx.encounter"}]}', '"encounter":{"anyInEpisode":true}');
 /** artifacts/R8a.md §3.2. P4.3: the text above in scheme /1, hashed with cborg and not with this library. */
-const D1_SHA = 'aad9a0525cf7cf1b0e7588d3fb16943d636f59533afc8ced534c9b551c7dc102';
-const DEO_SHA = '1a57c27b92bfa947ff09900a43ac3f934502bd88dcb7b866898ebee171107112';
+const D1_SHA = 'a30724dca7f8b7797aad1935e402507486486ae1fab75a0c9306f02a00a4ee6d';
+const DEO_SHA = '64f0a6e1b7887e1cc973e438bc34d2a5f728a59282da4a621d1cd50ab1c05bd7';
 
 const COVERAGE = [{ id: 'cov-all', appliesTo: { snapshot: 'snap-1' }, recordType: 'demo-model/DemoAssessment@0.1', subject: 'P1', sources: ['s1', 's2'], status: 'Complete', attestedBy: 'demo-adapter@1' }];
 const rec = (over: J = {}): J => ({
@@ -276,14 +278,17 @@ describe('R8a contrasts: the same inputs under same-encounter d1 are unchanged',
 const R6 = join(DOCS, 'provider-assessment-loop', 'artifacts', 'R6');
 const COMPANION_PATH = join(R6, 'gerd-education.companion.ppl.json');
 const Q = 'q.gerd.clinician-reported';
-const COMPANION_SHA = '8a560466aaa68cbbc017febc646d83832cc636a3b5ff26716e1cf8a22547c598';
-const GERD_EO_SHA = '3aef5ce34b7105b8671a1cee37420b75edbc8e86718507fa89d6081cf7a59bc8';
+const COMPANION_SHA = 'c1453073d05ea2e2768ca39e5e3a45855c2db5938f17217343ce517f6da8abff';
+const GERD_EO_SHA = '052ea3c087c545c67246be2318949b3e33040a2d6d99b5a893b84d878bb765cd';
 /** The companion as text (P5.6). The command line still reads the JSON file at COMPANION_PATH, until P3.17. */
 const companionSource = readFileSync(join(ROOT, 'src', '__tests__', 'programs', 'r6-gerd-education-companion.ppl'), 'utf8');
 const gerdEoSource = companionSource.replace("admit episode same, encounter same, kind 'ClinicianDocumented'", "admit episode same, encounter any, kind 'ClinicianDocumented'");
 if (gerdEoSource === companionSource) throw new Error('the companion has no same-encounter rule to replace');
 const companion = compiled(companionSource);
 const gerdEo = compiled(gerdEoSource);
+const companionJson = experimentalCompile(read(COMPANION_PATH) as never);
+if (companionJson.outcome !== 'Compiled') throw new Error('the JSON companion must compile');
+const underPpl2 = asPpl2(companionJson.package);
 
 describe('R8a case 159: gerd-eo digest and 159b as an ordinary evaluation', () => {
   let dir: string;
@@ -298,7 +303,8 @@ describe('R8a case 159: gerd-eo digest and 159b as an ordinary evaluation', () =
     const state = join(dir, 'state');
     const r = run(['request', '--program', COMPANION_PATH, '--scenario', scenario, '--query', Q, '--request-id', 'req-1', '--state', state, '--json'], ROOT);
     if (r.code !== 0) throw new Error(`request failed: ${r.stdout}${r.stderr}`);
-    const requests = read(join(state, 'requests.json')) as unknown as J[];
+    // The JSON program is ppl-1 and the text one ppl-2 (card P4.6), so the request is put under the digest of the text.
+    const requests = underPpl2(read(join(state, 'requests.json')) as unknown as J[]);
     const registry = read(join(state, 'registry.json')) as unknown as J[];
     const base = scenarioInput(read(join(state, 'snapshots', 'snap-1.json'))).input as unknown as J;
     const submission = { envelope: 'ppl-assessment-response/1', requestId: 'req-1', responseId: 'resp-1', binding: { needKey: requests[0]!.needKey, descriptorDigest: requests[0]!.descriptorDigest, originSnapshot: 'snap-1' }, answer: 'affirmed' };

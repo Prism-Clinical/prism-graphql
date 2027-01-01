@@ -15,7 +15,7 @@
  */
 import { selectionEvaluation } from '../bound';
 import { detach } from '../compile/compile';
-import { canonicalJson, type Received } from '../s1/payload';
+import { valueKey, type Received } from '../s1/payload';
 import type { NodeRef } from '../s1/types';
 import { compareNodes } from './base';
 import { causeAttribution, CauseAttributionConfigurationError, type Cause, type CauseAttributionInput, type CauseAttributionResult } from './causes';
@@ -85,9 +85,9 @@ export function queryEvidence(input: QueryEvidenceInput): QueryEvidenceResult {
       const seen = new Set<string>();
       const occurrences: (Received | null)[] = [];
       for (const o of variant.occurrences) {
-        const bytes = canonicalJson(o.provenance);
-        if (!seen.has(bytes)) occurrences.push(o.provenance);
-        seen.add(bytes);
+        const key = valueKey(o.provenance);
+        if (!seen.has(key)) occurrences.push(o.provenance);
+        seen.add(key);
       }
       return { ref, occurrences };
     });

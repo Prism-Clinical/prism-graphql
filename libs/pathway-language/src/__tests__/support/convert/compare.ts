@@ -17,6 +17,8 @@ import {
   experimentalNeedIdentity,
   type JsonValue,
 } from '../../../index';
+import type { CompiledProgram } from '../../../compile/types';
+import { contractDigest, contractDigestProjection } from '../../../identity';
 
 /** Every difference the comparison lets pass, by name. Nothing else passes. */
 export const ALLOWED = {
@@ -25,6 +27,7 @@ export const ALLOWED = {
   libraryVersion: "Text adds the library version, '0' unless the history gives a better one (R-LANG-9; PSC A17). The text package keeps it as `libraryVersion`, for a case's `program` line (R-CASE-8). It is in no identity.",
   directionAndStrength: "Text adds 'direction for' and 'strength none' to each recommendation, which JSON lacks. Neither is compiled yet.",
   removedFields: 'Text has no package.state, sourceStatus (now the library rationale), subject, output, answerType, capabilityProfileVersion or obligations (R-LANG-9). None is in a compiled package.',
+  languageVersion: "A JSON program is 'ppl-1' and its text is 'ppl-2' (card P4.6), and the version is part of a contract digest. So the JSON side is compared with its version and each contract digest as they are under 'ppl-2', worked out from the JSON program itself. A digest that differs for any other reason is still a difference.",
   undecidedCode: 'UNRESOLVED_AUTHORING_HOLE is called UNDECIDED_ITEM in text (spec 6.5).',
 } as const;
 
@@ -58,6 +61,15 @@ const attempt = (run: () => unknown): unknown => {
     return { threw: (e as Error).message };
   }
 };
+/** What `pkg`, a JSON program, gives, as the same program gives it under `ppl-2`: see `ALLOWED.languageVersion`. */
+export function asPpl2(pkg: Pick<CompiledProgram, 'languageVersion' | 'capabilityProfileVersion' | 'valueSets' | 'declarations'>): <T>(value: T) => T {
+  const queries = pkg.declarations.flatMap((d) => (d.kind === 'EvidenceQuery' && d.contract.kind === 'explicit-assertion-v0' ? [{ ...d, contract: d.contract }] : []));
+  const under = (languageVersion: 'ppl-1' | 'ppl-2') => queries.map((q) => contractDigest(contractDigestProjection({ ...pkg, languageVersion }, q)).sha256);
+  const now = under('ppl-2');
+  const pairs = under('ppl-1').map((before, i) => [before, now[i]!] as const);
+  return (value) =>
+    JSON.parse(pairs.reduce((text, [before, after]) => text.replaceAll(before, after), JSON.stringify(value)).replaceAll('"languageVersion":"ppl-1"', '"languageVersion":"ppl-2"'));
+}
 const TEXT_CODE: Readonly<Record<string, string>> = { UNRESOLVED_AUTHORING_HOLE: 'UNDECIDED_ITEM' };
 
 export function compareProgram(json: object, text: string, scenarios: readonly object[]): readonly string[] {
@@ -82,11 +94,12 @@ export function compareProgram(json: object, text: string, scenarios: readonly o
   ] as const;
   for (const [what, j, t] of pairs) {
     if (j === null || t === null) continue;
-    differences(normal(j), normal(t), what, out);
+    const converted = asPpl2(j);
+    differences(normal(converted(j)), normal(t), what, out);
     for (const d of j.declarations) {
       if (d.kind !== 'EvidenceQuery') continue;
       const identity = (pkg: typeof j | typeof t) => attempt(() => experimentalNeedIdentity({ package: pkg, query: d.id, subject: 'p1', contextEpisode: { known: 'E1' }, contextEncounter: { known: 'N1' } }));
-      differences(identity(j), identity(t), `${what}: the need identity and contract digest of "${d.id}"`, out);
+      differences(converted(identity(j)), identity(t), `${what}: the need identity and contract digest of "${d.id}"`, out);
     }
   }
 
@@ -95,10 +108,10 @@ export function compareProgram(json: object, text: string, scenarios: readonly o
     const s = scenario as Record<string, any>;
     const input = { subject: s['context']?.subject, revisions: s['records'], retractions: s['retractions'], contextEncounter: s['context']?.encounter, contextEpisode: s['context']?.episode, snapshot: { id: s['snapshot'], coverage: s['coverage'], failures: s['failures'], rejectedItems: s['rejectedItems'] } } as never;
     if ('package' in jsonNormal && 'package' in textNormal) {
-      differences(attempt(() => experimentalExecuteFromRawRecords(jsonNormal.package, input)), attempt(() => experimentalExecuteFromRawRecords(textNormal.package, input)), `scenario ${n + 1}, normal`, out);
+      differences(asPpl2(jsonNormal.package)(attempt(() => experimentalExecuteFromRawRecords(jsonNormal.package, input))), attempt(() => experimentalExecuteFromRawRecords(textNormal.package, input)), `scenario ${n + 1}, normal`, out);
     }
     if ('package' in jsonPreview && 'package' in textPreview) {
-      differences(attempt(() => experimentalExecutePreviewFromRawRecords(jsonPreview.package, input)), attempt(() => experimentalExecutePreviewFromRawRecords(textPreview.package, input)), `scenario ${n + 1}, preview`, out);
+      differences(asPpl2(jsonPreview.package)(attempt(() => experimentalExecutePreviewFromRawRecords(jsonPreview.package, input))), attempt(() => experimentalExecutePreviewFromRawRecords(textPreview.package, input)), `scenario ${n + 1}, preview`, out);
     }
   });
   return out;
