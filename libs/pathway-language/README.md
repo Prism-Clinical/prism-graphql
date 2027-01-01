@@ -81,7 +81,7 @@ The local commands and what each CI job runs: [docs/guide/testing-and-ci.md](doc
 | `src/time/` | The time module, part A: dates and moments as text, day and hour counts, order, and the table of length words. Imports nothing (card P3.0a) |
 | `src/clinic-time/` | The time module, part B: the clinic's clock. The only place where a UTC time becomes a clinic date. Nothing else in `src/` imports it |
 | `src/number/` | The number module: exact decimal numbers read from text, compared and written in one normal form, with CQL's ceiling. Imports nothing (card P3.0b) |
-| `src/record/` | Typed records (card P3.1): `types.ts` holds the types, and `build.ts` is the only way to make a value of one. Every field is stated as present, absent or malformed |
+| `src/record/` | Typed records (card P3.1): `types.ts` holds the types, and `build.ts` is the only way to make a value of one. Every field is stated as present, absent or malformed. `bridge.ts` is temporary (until card P5.8): it turns typed records into the JSON that today's engine reads, for the typed entry points in `src/execute/from-records.ts` (card P3.2) |
 | `src/__tests__/time/no-date-logic.test.ts` | Fails when date or time code appears anywhere outside those two folders |
 | `src/__tests__/` | Tests. The text parser's tests are in `src/__tests__/text/` |
 | `try/` | Editable programs and scenarios for `npm run try:ppl` |

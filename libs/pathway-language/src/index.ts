@@ -259,6 +259,26 @@ export {
   RawExecutionConfigurationError,
   RawPreviewConfigurationError,
 } from './execute/raw';
+export { executeFromRecords as experimentalExecuteFromRecords, executePreviewFromRecords as experimentalExecutePreviewFromRecords } from './execute/from-records';
+export { RecordBridgeError, type RecordInput } from './record/bridge';
+export {
+  absent,
+  buildContext,
+  buildCoverage,
+  buildFailure,
+  buildRecord,
+  buildRejectedItem,
+  buildRetraction,
+  buildSnapshot,
+  builtKind,
+  malformed,
+  present,
+  quantityOf,
+  RecordBuildError,
+  unrecognized,
+  type BuiltKind,
+} from './record/build';
+export type * from './record/types';
 export { reduceRecommendation as experimentalReduceRecommendation, RecommendationReducerConfigurationError } from './recommendation';
 export type { ComponentDecision, RecommendationDisposition, RecommendationReducerInput, RecommendationReduction, UnresolvedComponent } from './recommendation';
 export type { RawDecisionOutput, RawExecutionInput, RawExecutionResult, RawFindingOutput, RawPreviewCompleteResult, RawPreviewIncompleteResult, RawPreviewOutput, RawPreviewQueryOutput, RawPreviewQueryResult, RawPreviewResult, RawPreviewSingleQueryResult, RawPreviewMultiQueryResult, RawProgramOutput, RawQueryOutput, RawSingleQueryExecutionResult, RawMultiQueryExecutionResult } from './execute/raw';
