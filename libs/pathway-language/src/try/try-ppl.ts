@@ -28,7 +28,12 @@ import {
   RawExecutionConfigurationError,
   RawPreviewConfigurationError,
 } from '../index';
+import { parseCases } from '../case/parse';
+import { CaseRunError, programMismatch, runCase, runPatient } from '../case/run';
+import type { CompiledPackage, PreviewPackage } from '../compile/types';
 import type { RawPreviewQueryResult } from '../execute/raw';
+import { compileText, compileTextPreview } from '../text/compile';
+import type { PplDiagnostic } from '../text/diagnostic';
 import { ASSESS_USAGE, runAssess } from './try-assess';
 
 export const EXIT = { evaluated: 0, compileRefused: 1, input: 2, configuration: 3, internal: 70 } as const;
@@ -41,9 +46,12 @@ export interface RunOutput {
 
 export class InputError extends Error {}
 
-const USAGE = `usage: npm run try:ppl -- --program <file.ppl.json> --scenario <file.json> [--preview] [--json]
+const USAGE = `usage: npm run try:ppl -- --program <file.ppl> --scenario <file.pplcase> [--case "name"] [--preview] [--full]
+  --case     the case of the file to run; needed when the file holds more than one
   --preview  compile for preview: authoring holes become markers (publication stays blocked)
-  --json     print the compile outcome and the engine result unchanged, as JSON
+  --full     also print the program trace
+  --json     print the compile outcome and the engine result unchanged, as JSON (going away with .json input, card P5.10)
+A .ppl.json program and a .json scenario are still read, for now.
 Paths are relative to libs/pathway-language. Exit: 0 evaluated, 1 compile refused, 2 input error, 3 configuration error.
 Provider-assessment workflow (synthetic, nonclinical; see try/assess/README.md):
 ${ASSESS_USAGE}`;
@@ -103,14 +111,19 @@ export function scenarioInput(s: unknown): { input: RawExecutionInput; descripti
 }
 
 function parseArgs(argv: readonly string[]) {
-  const a = { program: null as string | null, scenario: null as string | null, preview: false, json: false, help: false };
+  const a = { program: null as string | null, scenario: null as string | null, case: null as string | null, preview: false, json: false, full: false, help: false };
   for (let i = 0; i < argv.length; i++) {
     const x = argv[i];
     if (x === '--program' || x === '--scenario') {
       const v = argv[++i];
       if (v === undefined || v.startsWith('--')) throw new InputError(`${x} needs a file path`);
       a[x === '--program' ? 'program' : 'scenario'] = v;
+    } else if (x === '--case') {
+      const v = argv[++i];
+      if (v === undefined) throw new InputError('--case needs the name of a case');
+      a.case = v;
     } else if (x === '--preview') a.preview = true;
+    else if (x === '--full') a.full = true;
     else if (x === '--json') a.json = true;
     else if (x === '--help' || x === '-h') a.help = true;
     else throw new InputError(`unknown argument ${x}`);
@@ -189,7 +202,7 @@ function queryLines(v: QueryView, out: string[]): void {
   }
 }
 
-function render(programPath: string, scenarioPath: string, description: string | null, pkg: CompiledProgram, r: RawExecutionResult | RawPreviewResult): string {
+function render(programPath: string, scenarioPath: string, description: string | null, pkg: CompiledProgram, r: RawExecutionResult | RawPreviewResult, trace = true): string {
   const out: string[] = [];
   const decls = pkg.declarations;
   out.push('PPL trial runner (experimental, nonclinical: not for patient care)');
@@ -241,10 +254,12 @@ function render(programPath: string, scenarioPath: string, description: string |
   out.push('', 'Queries');
   for (const v of queryViews(r)) queryLines(v, out);
 
-  out.push('', 'Program trace (source pointers into the program file)');
-  for (const t of r.trace) {
-    out.push(`  ${t.output}  ${t.source}  ${t.result}`);
-    out.push(`    ${t.because}`);
+  if (trace) {
+    out.push('', 'Program trace (source pointers into the program file)');
+    for (const t of r.trace) {
+      out.push(`  ${t.output}  ${t.source}  ${t.result}`);
+      out.push(`    ${t.because}`);
+    }
   }
   out.push('', 'Not run here: ' + (r.notRun as readonly string[]).join(', ') + '. The trace has S6 summaries and attributions, not every per-record criterion of a complete query.');
   return out.join('\n') + '\n';
@@ -255,6 +270,112 @@ function diagnosticsText(programPath: string, mode: string, diagnostics: readonl
   for (const d of diagnostics) out.push(`  ${d.code}  at ${d.location || '/'}${d.hole ? `  hole ${d.hole}` : ''}\n    ${d.message}`);
   if (mode === 'normal' && wellFormed) out.push('Only authoring holes remain. Add --preview to evaluate with the holes kept as markers.');
   return out.join('\n') + '\n';
+}
+
+// ---------- text input (card P3.17): a .ppl program and a .pplcase scenario
+
+type Args = ReturnType<typeof parseArgs> & { program: string; scenario: string };
+
+/** A file as text. Strict UTF-8: a byte sequence that is not UTF-8 is an input error, never replaced. */
+function readText(path: string, what: string): string {
+  let bytes: Buffer;
+  try {
+    bytes = readFileSync(path);
+  } catch (e) {
+    throw new InputError(`cannot read ${what} file ${path} (${(e as NodeJS.ErrnoException).code ?? 'error'})`);
+  }
+  try {
+    return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
+  } catch {
+    throw new InputError(`${what} file ${path} is not valid UTF-8`);
+  }
+}
+
+/** Each diagnostic as `file:line:column code message`, with its source line under it. */
+function diagnosticLines(diagnostics: readonly PplDiagnostic[], sources: ReadonlyMap<string, string>): string[] {
+  return diagnostics.flatMap((d) => {
+    const { file, start } = d.span;
+    const line = sources.get(file)?.split(/\r\n|\n|\r/)[start.line - 1];
+    return [`${file}:${start.line}:${start.column} ${d.code} ${d.message}`, ...(line === undefined ? [] : [`    ${line}`])];
+  });
+}
+
+function runText(a: Args, cwd: string): RunOutput {
+  const done = (code: number, stdout: string, stderr = '') => ({ code, stdout, stderr });
+  const mode = a.preview ? 'preview' : 'normal';
+  const head = ['PPL trial runner (experimental, nonclinical: not for patient care)', `Program:  ${a.program}`, `Mode:     ${mode}`];
+  const sources = new Map<string, string>();
+  try {
+    // The program: text, or for now still JSON.
+    let pkg: CompiledPackage | PreviewPackage;
+    let compileView: unknown;
+    if (a.program.endsWith('.ppl')) {
+      const text = readText(resolve(cwd, a.program), 'program');
+      sources.set(a.program, text);
+      const compiled = a.preview ? compileTextPreview(text, a.program) : compileText(text, a.program);
+      compileView = { outcome: compiled.outcome, diagnostics: compiled.diagnostics };
+      if (compiled.outcome === 'CompileFailure') {
+        const out = [...head, `Compile:  REFUSED, ${compiled.diagnostics.length} diagnostic(s); nothing was executed`, ...diagnosticLines(compiled.diagnostics, sources)];
+        return done(EXIT.compileRefused, a.json ? JSON.stringify({ runner: 'nonclinical-ppl-try-v0', program: a.program, scenario: a.scenario, mode, compile: compileView, execution: null }, null, 2) + '\n' : out.join('\n') + '\n');
+      }
+      pkg = compiled.package;
+    } else {
+      const source = readJson(resolve(cwd, a.program), 'program');
+      const compiled = a.preview ? experimentalCompilePreview(source) : experimentalCompile(source);
+      compileView = { outcome: compiled.outcome, wellFormed: compiled.wellFormed, diagnostics: compiled.diagnostics };
+      if (compiled.outcome === 'CompileFailure') return done(EXIT.compileRefused, diagnosticsText(a.program, mode, compiled.diagnostics, compiled.wellFormed));
+      pkg = compiled.package;
+    }
+    const json = (execution: unknown) => JSON.stringify({ runner: 'nonclinical-ppl-try-v0', program: a.program, scenario: a.scenario, mode, compile: compileView, execution }, null, 2) + '\n';
+
+    // The scenario: a case, or for now still JSON.
+    if (!a.scenario.endsWith('.pplcase')) {
+      if (a.case !== null) throw new InputError('--case is for a .pplcase scenario');
+      const scenario = scenarioInput(readJson(resolve(cwd, a.scenario), 'scenario'));
+      const result = pkg.kind === 'CompiledPackage' ? experimentalExecuteFromRawRecords(pkg, scenario.input) : experimentalExecutePreviewFromRawRecords(pkg, scenario.input);
+      return done(EXIT.evaluated, a.json ? json(result) : render(a.program, a.scenario, scenario.description, pkg, result, a.full));
+    }
+    const caseText = readText(resolve(cwd, a.scenario), 'scenario');
+    sources.set(a.scenario, caseText);
+    const parsed = parseCases(caseText, a.scenario);
+    const refused = (diagnostics: readonly PplDiagnostic[]) => done(EXIT.input, '', `input error: the case file ${a.scenario} has ${diagnostics.length} error(s); nothing was executed\n${diagnosticLines(diagnostics, sources).join('\n')}\n`);
+    const errors = parsed.diagnostics.filter((d) => d.severity === 'error');
+    if (parsed.tree === null || errors.length > 0) return refused(errors);
+    const names = parsed.tree.cases.map((c) => JSON.stringify(c.name.value)).join(', ');
+    const node = a.case === null ? (parsed.tree.cases.length === 1 ? parsed.tree.cases[0] : undefined) : parsed.tree.cases.find((c) => c.name.value === a.case);
+    if (node === undefined) throw new InputError(a.case === null ? `${a.scenario} holds more than one case; name one with --case: ${names}` : `${a.scenario} has no case named ${JSON.stringify(a.case)}; it has ${names}`);
+    // A case is a case of one program (R-CASE-8). A mismatch is an error, not a run.
+    const mismatch = programMismatch(node, pkg);
+    if (mismatch.length > 0) return refused(mismatch);
+
+    const { expects, ...patient } = node;
+    let result: RawExecutionResult | RawPreviewResult;
+    try {
+      result = runPatient(patient, pkg);
+    } catch (e) {
+      if (e instanceof CaseRunError) return done(EXIT.configuration, '', `configuration error (the engine rejected this input; no evaluation happened): ${e.message}\n`);
+      throw e;
+    }
+    if (a.json) return done(EXIT.evaluated, json(result));
+    const out = [render(a.program, `${a.scenario}  (case ${JSON.stringify(node.name.value)})`, null, pkg, result, a.full).trimEnd()];
+    if (expects.length > 0) {
+      // The comparison with the case's expect lines. It is shown, and does not change the exit code.
+      const compared = runCase(node, pkg);
+      if (compared.errors.length > 0) out.push(`\nExpected results: not compared, the expect lines have ${compared.errors.length} error(s)`, ...diagnosticLines(compared.errors, sources));
+      else {
+        out.push(`\nExpected results: ${expects.length - compared.differences.length} of ${expects.length} as the case expects`);
+        for (const d of compared.differences) out.push(`  ${d.span.file}:${d.span.start.line}:${d.span.start.column} ${JSON.stringify(d.output)}: expected ${d.expected}, the program gave ${d.actual}`);
+        if (compared.notChecked.length > 0) out.push(`  not checked: ${compared.notChecked.join(', ')}`);
+      }
+    }
+    return done(EXIT.evaluated, out.join('\n') + '\n');
+  } catch (e) {
+    if (e instanceof InputError) return done(EXIT.input, '', `input error: ${e.message}\n`);
+    if (e instanceof RawExecutionConfigurationError || e instanceof RawPreviewConfigurationError) {
+      return done(EXIT.configuration, '', `configuration error (${e.constructor.name}: the engine rejected this input; no evaluation happened): ${e.message}\n`);
+    }
+    throw e;
+  }
 }
 
 /** The whole command, without touching process state. Unexpected errors propagate. */
@@ -271,6 +392,8 @@ export function run(argv: readonly string[], cwd: string = process.cwd()): RunOu
     throw e;
   }
   const mode = a.preview ? 'preview' : 'normal';
+  if (a.program.endsWith('.ppl') || a.scenario.endsWith('.pplcase')) return runText(a as Args, cwd);
+  if (a.case !== null || a.full) return done(EXIT.input, '', 'input error: --case and --full are for a .pplcase scenario\n');
   let source: unknown;
   let scenario: ReturnType<typeof scenarioInput>;
   try {

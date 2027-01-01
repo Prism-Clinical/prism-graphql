@@ -99,6 +99,17 @@ const sameSet = (a: readonly string[], b: readonly string[]): boolean => new Set
 const words = (value: string, causes: readonly string[] | null, supportedBy: readonly string[] | null): string =>
   value + (causes === null ? '' : ` because ${causes.join(', ')}`) + (supportedBy === null ? '' : supportedBy.length === 0 ? ' supported by none' : ` supported by ${supportedBy.map((id) => `'${id}'`).join(', ')}`);
 
+/** Why the case is not a case of this program (R-CASE-8): its `program` line must name the library and version. Empty when it does. */
+export function programMismatch(node: Pick<CaseNode, 'name' | 'program'>, pkg: Package): PplDiagnostic[] {
+  const errors: PplDiagnostic[] = [];
+  const error = (code: PplDiagnostic['code'], span: Span, message: string): void => void errors.push({ code, severity: 'error', span, rule: node.name.value, message });
+  if (node.program === null) error('MISSING_CLAUSE', node.name.span, "This case does not state its 'program', so it was not run.");
+  else if (node.program.library !== pkg.packageId) error('TYPE_MISMATCH', node.program.span, `This case is written for the library ${node.program.library}, and the program given is ${pkg.packageId}. It was not run.`);
+  else if (pkg.libraryVersion === undefined) error('TYPE_MISMATCH', node.program.span, `The program ${pkg.packageId} states no version, so this case cannot name the version it runs against. It was not run.`);
+  else if (node.program.version !== pkg.libraryVersion) error('TYPE_MISMATCH', node.program.span, `This case is written for version '${node.program.version}' of ${pkg.packageId}, and the program given is version '${pkg.libraryVersion}'. It was not run.`);
+  return errors;
+}
+
 /**
  * Runs a case and compares what the program gave with the case's `expect` lines. A part that a line does not
  * state (the supporting records) is not compared.
@@ -108,11 +119,7 @@ export function runCase(node: CaseNode, pkg: Package): CaseRunResult {
   const error = (code: PplDiagnostic['code'], span: Span, message: string): void => void errors.push({ code, severity: 'error', span, rule: node.name.value, message });
   const failed = (): CaseRunResult => ({ passed: false, differences: [], notChecked: [], errors });
 
-  // The case names the program it was written for (R-CASE-8). Checked before anything runs.
-  if (node.program === null) error('MISSING_CLAUSE', node.name.span, "This case does not state its 'program', so it was not run.");
-  else if (node.program.library !== pkg.packageId) error('TYPE_MISMATCH', node.program.span, `This case is written for the library ${node.program.library}, and the program given is ${pkg.packageId}. It was not run.`);
-  else if (pkg.libraryVersion === undefined) error('TYPE_MISMATCH', node.program.span, `The program ${pkg.packageId} states no version, so this case cannot name the version it runs against. It was not run.`);
-  else if (node.program.version !== pkg.libraryVersion) error('TYPE_MISMATCH', node.program.span, `This case is written for version '${node.program.version}' of ${pkg.packageId}, and the program given is version '${pkg.libraryVersion}'. It was not run.`);
+  errors.push(...programMismatch(node, pkg));
   if (errors.length > 0) return failed();
 
   // A rule the program does not have is an error, not a pass (R-CASE-3).
