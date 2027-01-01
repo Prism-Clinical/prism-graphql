@@ -9,7 +9,7 @@ const BERLIN = 'Europe/Berlin';
 
 const made = (text: string, zone: string): RecordDate => {
   const result = toRecordDate(text, zone);
-  if (result === 'absent' || isRefused(result)) throw new Error(`${text} in ${zone} gave ${JSON.stringify(result)}`);
+  if (typeof result === 'string' || isRefused(result)) throw new Error(`${text} in ${zone} gave ${JSON.stringify(result)}`);
   return result;
 };
 
@@ -56,14 +56,26 @@ describe('toRecordDate: a UTC time becomes the clinic date', () => {
     expect(made('2026-12-27T10:00:00Z', 'Pacific/Kiritimati').date).toBe('2026-12-28');
     expect(made('2026-12-27T10:59:59Z', 'Pacific/Pago_Pago').date).toBe('2026-12-26');
   });
+  it('a year or a year and a month is a partial date, exactly as sent, and no zone is applied to it (P3.0c)', () => {
+    for (const zone of [NEW_YORK, 'Asia/Tokyo', 'Pacific/Kiritimati']) {
+      expect(toRecordDate('2019', zone)).toBe('2019');
+      expect(toRecordDate('2026', zone)).toBe('2026');
+      expect(toRecordDate('2026-12', zone)).toBe('2026-12');
+    }
+    // 1 January is 1 January: there is no guess that it stands for a year (R-PDATE-2).
+    expect(toRecordDate('2019-01-01', NEW_YORK)).toEqual({ date: '2019-01-01', time: null });
+    expect(toRecordDate('2019-01', NEW_YORK)).toBe('2019-01');
+  });
   it('only text that was not sent is absent', () => {
     expect(toRecordDate(undefined, NEW_YORK)).toBe('absent');
   });
   it.each([
     ['', 'not-this-form'],
     [' ', 'not-this-form'],
-    ['2026', 'not-a-full-date'],
-    ['2026-12', 'not-a-full-date'],
+    ['2026-13', 'no-such-day'],
+    ['0000', 'out-of-range'],
+    ['2026T10:00', 'not-this-form'],
+    ['about 2026', 'not-this-form'],
     ['2026-02-30', 'no-such-day'],
     ['2026-12-27T20:00:00', 'no-offset'],
     ['2026-12-27T20:00:00.0001Z', 'finer-than-a-thousandth'],

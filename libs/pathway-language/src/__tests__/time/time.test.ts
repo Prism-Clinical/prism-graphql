@@ -8,19 +8,23 @@ import {
   compareMoments,
   daysBetween,
   isAfterRun,
+  isCloser,
   isRefused,
   lengthInDays,
   lengthWord,
   momentsOf,
   order,
+  possibleDays,
   readDate,
   readMoment,
   readOffsetTime,
+  readPartialDate,
   recordDate,
   wholeHoursBetween,
   writeWeeksAndDays,
+  writePartialDate,
 } from '../../time';
-import type { CalendarDate, Moment, RecordDate } from '../../time';
+import type { CalendarDate, Moment, PartialDate, RecordDate } from '../../time';
 
 /** P3.0a, part A: dates and moments. Every expected value here is the card's. */
 
@@ -306,5 +310,95 @@ describe('lengths', () => {
     expect([...LIMIT_LENGTH_WORDS].sort()).toEqual(['day', 'days', 'hour', 'hours', 'week', 'weeks']);
     expect([...READING_LENGTH_WORDS].sort()).toEqual(['day', 'days', 'week', 'weeks']);
     expect([...ELAPSED_LENGTH_WORDS].sort()).toEqual(['day', 'days', 'hour', 'hours']);
+  });
+});
+
+describe('partial dates (P3.0c)', () => {
+  const partial = (text: string): PartialDate => {
+    const read = readPartialDate(text);
+    if (isRefused(read)) throw new Error(`${text} was refused: ${read.refused}`);
+    return read;
+  };
+  it.each(['2019', '0001', '9999', '2026-12', '2026-01'])('reads %s as what it is', (text) => {
+    expect(readPartialDate(text)).toBe(text);
+  });
+  it.each([
+    ['19', 'not-this-form'],
+    ['2019-13', 'no-such-day'],
+    ['2019-00', 'no-such-day'],
+    ['0000', 'out-of-range'],
+    ['0000-06', 'out-of-range'],
+    ['2019-1', 'not-this-form'],
+    ['2019 ', 'not-this-form'],
+    ['about 2019', 'not-this-form'],
+    ['2019T10:00', 'not-this-form'],
+    ['2019-06-14', 'not-this-form'],
+    ['12-2019', 'not-this-form'],
+    ['', 'not-this-form'],
+  ])('refuses %j as %s, with the text unchanged', (text, refused) => {
+    expect(readPartialDate(text)).toEqual({ refused, text });
+  });
+  it('readDate still refuses a year or a month, so each form has one reader', () => {
+    expect(readDate('2019')).toEqual({ refused: 'not-a-full-date', text: '2019' });
+    expect(readDate('2026-12')).toEqual({ refused: 'not-a-full-date', text: '2026-12' });
+    expect(recordDate('2019', null)).toEqual({ refused: 'not-a-full-date', text: '2019' });
+  });
+  it('possibleDays: every day in it, up to and including the run date (R-PDATE-4)', () => {
+    const run = date('2026-12-31');
+    expect(possibleDays(partial('2019'), run)).toEqual({ first: '2019-01-01', last: '2019-12-31' });
+    expect(possibleDays(partial('2026'), run)).toEqual({ first: '2026-01-01', last: '2026-12-31' });
+    expect(possibleDays(partial('2027'), run)).toBe('after-run');
+    expect(possibleDays(partial('2026-12'), date('2026-12-15'))).toEqual({ first: '2026-12-01', last: '2026-12-15' });
+    expect(possibleDays(partial('2026-12'), date('2026-12-01'))).toEqual({ first: '2026-12-01', last: '2026-12-01' });
+    expect(possibleDays(partial('2026-12'), date('2026-11-30'))).toBe('after-run');
+    expect(possibleDays(partial('2026'), date('2026-06-14'))).toEqual({ first: '2026-01-01', last: '2026-06-14' });
+    expect(possibleDays(partial('2024-02'), run)).toEqual({ first: '2024-02-01', last: '2024-02-29' });
+    expect(possibleDays(partial('2025-02'), run)).toEqual({ first: '2025-02-01', last: '2025-02-28' });
+    expect(possibleDays(partial('2026-04'), run)).toEqual({ first: '2026-04-01', last: '2026-04-30' });
+    expect(possibleDays(partial('0001'), run)).toEqual({ first: '0001-01-01', last: '0001-12-31' });
+    expect(possibleDays(partial('9999'), date('9999-12-31'))).toEqual({ first: '9999-01-01', last: '9999-12-31' });
+  });
+  it('possibleDays of a full date is that day, with or without a time', () => {
+    const run = date('2026-12-31');
+    expect(possibleDays(record('2026-12-27'), run)).toEqual({ first: '2026-12-27', last: '2026-12-27' });
+    expect(possibleDays(record('2026-12-27', '2026-12-28T01:00:00.000Z'), run)).toEqual({ first: '2026-12-27', last: '2026-12-27' });
+    expect(possibleDays(record('2026-12-31'), run)).toEqual({ first: '2026-12-31', last: '2026-12-31' });
+    expect(possibleDays(record('2027-01-01'), run)).toBe('after-run');
+  });
+  it('isCloser: inside it and more exact', () => {
+    expect(isCloser(partial('2019-06'), partial('2019'))).toBe(true);
+    expect(isCloser(date('2019-06-14'), partial('2019'))).toBe(true);
+    expect(isCloser(date('2019-06-14'), partial('2019-06'))).toBe(true);
+    expect(isCloser(partial('2019'), partial('2019'))).toBe(false);
+    expect(isCloser(partial('2020-01'), partial('2019'))).toBe(false);
+    expect(isCloser(partial('2019'), partial('2019-06'))).toBe(false);
+    expect(isCloser(date('2019-07-14'), partial('2019-06'))).toBe(false);
+    expect(isCloser(partial('2019-06'), partial('2019-06'))).toBe(false);
+  });
+  it('writePartialDate: what is known, and never a first or last day (R-PDATE-9)', () => {
+    expect(writePartialDate(partial('2019'))).toBe('2019 (month and day not known)');
+    expect(writePartialDate(partial('2026-12'))).toBe('December 2026 (day not known)');
+    expect(writePartialDate(partial('2026-01'))).toBe('January 2026 (day not known)');
+  });
+  it('using a partial date where a full date is needed is a type error', () => {
+    const year = partial('2019');
+    const day = date('2026-12-27');
+    const full = record('2026-12-27');
+    // The compiler checks the lines below, and the build fails if one of them stops being an error. They never run.
+    const neverRun = () => {
+      // @ts-expect-error a partial date has no day count
+      daysBetween(year, day);
+      // @ts-expect-error a partial date has no order
+      order(year, full);
+      // @ts-expect-error a partial date is not after the run without its possible days
+      isAfterRun(year, full);
+      // @ts-expect-error a full date is not a partial date
+      writePartialDate(day);
+      // @ts-expect-error plain text is not a partial date
+      possibleDays('2019', day);
+    };
+    expect(neverRun).toBeInstanceOf(Function);
+    // The type of recordDate takes any text, so there the refusal is at run time.
+    expect(recordDate(year, null)).toEqual({ refused: 'not-a-full-date', text: '2019' });
   });
 });

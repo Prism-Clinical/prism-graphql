@@ -5,8 +5,8 @@
  * and never uses the machine's own zone. The zone rules are the platform's, through `Intl.DateTimeFormat` given a
  * count of milliseconds. It imports part A and nothing else, and nothing in `src/` outside this folder imports it.
  */
-import { daysBetween, isRefused, readDate, readOffsetTime, recordDate } from '../time';
-import type { CalendarDate, Moment, RecordDate, Refused } from '../time';
+import { daysBetween, isRefused, readDate, readOffsetTime, readPartialDate, recordDate } from '../time';
+import type { CalendarDate, Moment, PartialDate, RecordDate, Refused } from '../time';
 
 type Wall = { date: string; hour: number; minute: number; second: number };
 
@@ -53,18 +53,21 @@ function wall(moment: Moment, zone: string): Wall {
 /**
  * Reads exactly what a source sent. A time with `Z` or an offset becomes the UTC form, then the clinic's date in
  * `zone`, and all three are kept. A full date with no time keeps its date, has no time, and is never converted.
- * Only text that was not sent gives "absent". Anything else is refused with the source's own text. Nothing is
+ * A year or a year and a month comes back as a partial date, exactly as sent. Only text that was not sent gives
+ * "absent". Anything else is refused with the source's own text. Nothing is
  * rounded and no date is ever filled in. A bad zone throws, because it is the caller's mistake and not the
  * record's.
  *
  * A time stamped exactly midnight UTC is a real time and is converted like any other (owner, 2026-12-31).
  */
-export function toRecordDate(text: string | undefined, zone: string): 'absent' | RecordDate | Refused {
+export function toRecordDate(text: string | undefined, zone: string): 'absent' | RecordDate | PartialDate | Refused {
   checkZone(zone);
   if (text === undefined) return 'absent';
   if (!text.includes('T')) {
     const date = readDate(text);
-    return isRefused(date) ? date : recordDate(date, null);
+    if (!isRefused(date)) return recordDate(date, null);
+    // A year or a year and a month is kept exactly as sent (card P3.0c). No zone is applied to it.
+    return date.refused === 'not-a-full-date' ? readPartialDate(text) : date;
   }
   // A `Z` is an offset of nothing. Part A refuses it only because the date written beside it is not the clinic's, and that date is not used here.
   const read = readOffsetTime(text.endsWith('Z') ? `${text.slice(0, -1)}+00:00` : text);

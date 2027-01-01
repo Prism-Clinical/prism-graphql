@@ -12,11 +12,17 @@
 declare const calendarDateMark: unique symbol;
 declare const momentMark: unique symbol;
 declare const recordDateMark: unique symbol;
+declare const partialDateMark: unique symbol;
 
 /** The text `YYYY-MM-DD`: a real day in the years 0001 to 9999. Made only by `readDate` and `addDays`. */
 export type CalendarDate = string & { readonly [calendarDateMark]: true };
 /** The text `YYYY-MM-DDThh:mm:ss.sssZ` and no other form. Made only by the functions of this file. */
 export type Moment = string & { readonly [momentMark]: true };
+/**
+ * The text `YYYY` or `YYYY-MM`, in the years 0001 to 9999: a date known only to the year or the month (card
+ * P3.0c). Made only by `readPartialDate`. It is never a `RecordDate`, and no function fills in a month or a day.
+ */
+export type PartialDate = string & { readonly [partialDateMark]: true };
 /**
  * The clinic's local date, and for a record with a time, the UTC time and the clinic's zone by its region name.
  * Made only by `recordDate`.
@@ -126,6 +132,46 @@ export function readDate(text: string): CalendarDate | Refused {
   if (year === 0) return refuse('out-of-range', text);
   if (month < 1 || month > 12 || day < 1 || day > daysInMonth(year, month)) return refuse('no-such-day', text);
   return text as CalendarDate;
+}
+
+/** Reads a year or a year and a month as what it is (R-PDATE-1). A full date is refused, so each form has one reader. */
+export function readPartialDate(text: string): PartialDate | Refused {
+  const found = /^(\d{4})(?:-(\d{2}))?$/.exec(text);
+  if (found === null) return refuse('not-this-form', text);
+  if (found[1] === '0000') return refuse('out-of-range', text);
+  if (found[2] !== undefined && (found[2] < '01' || found[2] > '12')) return refuse('no-such-day', text);
+  return text as PartialDate;
+}
+
+/**
+ * The days a date could be, cut off at the run date (R-PDATE-4). For a full date both are that day. When every
+ * such day is after the run date, the answer is 'after-run'. Neither day is ever the record's date.
+ */
+export function possibleDays(date: RecordDate | PartialDate, run: CalendarDate): { first: CalendarDate; last: CalendarDate } | 'after-run' {
+  let first: CalendarDate;
+  let last: CalendarDate;
+  if (typeof date !== 'string') {
+    first = last = date.date;
+  } else {
+    const year = Number(date.slice(0, 4));
+    const [firstMonth, lastMonth] = date.length === 4 ? [1, 12] : [Number(date.slice(5, 7)), Number(date.slice(5, 7))];
+    first = writeDay(dayNumber(year, firstMonth, 1));
+    last = writeDay(dayNumber(year, lastMonth, daysInMonth(year, lastMonth)));
+  }
+  if (first > run) return 'after-run';
+  return { first, last: last > run ? run : last };
+}
+
+/** True when `date` lies inside `than` and is more exact: a month or a day of that year, or a day of that month. */
+export function isCloser(date: CalendarDate | PartialDate, than: PartialDate): boolean {
+  return date.length > than.length && date.startsWith(`${than}-`);
+}
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+/** The one printed form (R-PDATE-9): `2019 (month and day not known)` and `December 2026 (day not known)`. */
+export function writePartialDate(date: PartialDate): string {
+  return date.length === 4 ? `${date} (month and day not known)` : `${MONTHS[Number(date.slice(5, 7)) - 1]} ${date.slice(0, 4)} (day not known)`;
 }
 
 /**
