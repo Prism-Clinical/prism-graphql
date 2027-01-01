@@ -76,6 +76,7 @@ The local commands and what each CI job runs: [docs/guide/testing-and-ci.md](doc
 | `src/index.ts` | The public API of the engine |
 | `src/compile/`, `src/s1/` to `src/s7/`, `src/execute/` | Compiler, evidence pipeline and execution for JSON programs |
 | `src/text/` | The text parser: source checks, syntax errors and the tree |
+| `src/text/outline.ts` | A program's statements with their places and citations, for a screen that shows a plan beside its source. Used by `apps/ppl-service` |
 | `src/text/analyze.ts` | Finds recommendations that can never be proposed (card P6.12) evidence that no record can match (card P6.13) and, as warnings, what is written and changes nothing (card P6.14), before any patient is seen. Not connected to the compiler until phase 6 |
 | `src/text/grammar/Ppl.g4` | The grammar. Edit this file, then run `npm run gen:grammar` |
 | `src/text/grammar/generated/` | The parser generated from the grammar. Never edit or read it by hand |
