@@ -1,6 +1,6 @@
 # Submitting a care plan and testing it, then a structured builder
 
-Date: 2027-01-01. Status: **the owner decided the direction, the order and the site on 2027-01-01 (section 2). The separate service of section 4 waits for the owner. Nothing is built.** Branch `docs/ppl-submit-and-test`, on top of `docs/ppl-shared-files`. Short name: SUBMIT. Rules: R-SUB.
+Date: 2027-01-01. Status: **the owner decided the direction, the order, the site and the separate service on 2027-01-01 (section 2). Nothing is built.** Branch `docs/ppl-submit-and-test`, on top of `docs/ppl-shared-files`. Short name: SUBMIT. Rules: R-SUB.
 
 **Verified** means read or run for this design: the library on `feat/ppl-library-readme` (a90482bc), the services on `origin/main`, the dashboard on `origin/master` (bc6ba48). **Judgement** means my view. REVIEW is the [clinician review design](2026-12-27-ppl-clinician-review-design.md), FILES the [shared files design](2027-01-01-ppl-shared-files-design.md). Every plan and patient named here is invented. Nothing here is clinical advice.
 
@@ -23,6 +23,7 @@ Mock screens: <https://claude.ai/artifact/ABM7mvEt2JEoC2gkR9nx9F>
 | 2027-01-01 | "definitely do the testing and submitting first, and then yeah, and then the structured builder" |
 | 2027-01-01 | "I still want it on goprism.net. But obviously different route" |
 | 2027-01-01 | The route may be open for now: "That's fine. It's not a live production site". "Sometime soon" the site should have "at the very least, a block to specific IP addresses". That is a plan of its own, for the whole site |
+| 2027-01-01 | The library runs in a small service of its own (section 4): "Yes." |
 | 2026-12-31 | The review screens are in the admin dashboard, typed names are marked "identity not verified", and the service that hosts them is chosen when the building slices are written (REVIEW 12, 13) |
 
 ## 3. Goals and limits
@@ -51,7 +52,7 @@ The direction was chosen by the owner. This is about **where the library runs**.
 | **B. In a new small service, `ppl-service`** | Touches nothing that runs. Can be stopped without effect on the site. REVIEW can use it later | One more program to run |
 | C. Inside the dashboard's own server | No new program | The library is in another repository and is not published as a package. The rebuilt services will need it too, and then it runs in two places |
 
-**B is recommended.** *(For the owner. Asked on 2027-01-01.)*
+**B.** The owner said yes to it on 2027-01-01.
 
 ## 5. Stage 1: what the author sees
 
@@ -138,7 +139,7 @@ Nothing here changes the grammar.
 
 ## 8. Build order
 
-Each slice is usable by itself. Cards are written after the owner approves this design.
+Each slice is usable by itself. Build steps: [the plan](../plans/2027-01-01-ppl-submit-and-test.md).
 
 | # | Slice | Needs |
 |---|---|---|
@@ -186,7 +187,7 @@ It needs four additions to the library: small edits that do not rewrite the file
 
 | Document | Change |
 |---|---|
-| REVIEW 12.2 | The host is `ppl-service`, if the owner agrees |
+| REVIEW 12.2 | The host is `ppl-service` |
 | FILES R-FILE-22, section 9 | Holds from the moment a version is finished (R-SUB-5). Submitting a set of files is slice 6 |
 
 ## 12. Calls made by the writer
