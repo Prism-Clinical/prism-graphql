@@ -11,14 +11,13 @@ import { join } from 'node:path';
 import {
   experimentalCompile,
   experimentalCompilePreview,
-  experimentalExecuteFromRawRecords,
-  experimentalExecutePreviewFromRawRecords,
   type NodeRef,
 } from '../index';
 import { parseCases } from '../case/parse';
 import { runPatient } from '../case/run';
 import { compileText, compileTextPreview } from '../text/compile';
 import { EXIT, run } from '../try/try-ppl';
+import { executeTyped, previewTyped } from './support/typed-records';
 
 const ROOT = join(__dirname, '..', '..');
 const PROGRAM = 'try/programs/schematic.ppl.json';
@@ -40,12 +39,12 @@ const engineInput = (s: Json) => ({
 const engineNormal = (program: Json, s: Json) => {
   const c = experimentalCompile(program);
   if (c.outcome !== 'Compiled') throw new Error('expected a compiled package');
-  return experimentalExecuteFromRawRecords(c.package, engineInput(s) as never);
+  return executeTyped(c.package, engineInput(s));
 };
 const enginePreview = (program: Json, s: Json) => {
   const c = experimentalCompilePreview(program);
   if (c.outcome !== 'PreviewPackage') throw new Error('expected a preview package');
-  return experimentalExecutePreviewFromRawRecords(c.package, engineInput(s) as never);
+  return previewTyped(c.package, engineInput(s));
 };
 const label = (n: NodeRef) => `${n.revision.source}/${n.revision.localId}@${n.revision.revision}`;
 const roundTrip = (v: unknown) => JSON.parse(JSON.stringify(v));
