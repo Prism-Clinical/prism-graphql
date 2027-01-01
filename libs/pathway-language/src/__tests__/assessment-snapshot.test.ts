@@ -5,27 +5,24 @@
  * independent serializer; the G/H snap-2 digest anchors are B2b's published values. Every acceptance
  * is a genuine one from B4's public validator, converted through B5 inside the builder.
  * Snapshot construction only: no reevaluation (B7) is exercised.
+ *
+ * The two programs are compiled from text since P5.7: `try/gerd/synthetic.ppl` and its UTI twin. No test changed.
  */
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import {
   AssessmentSnapshotConfigurationError,
-  experimentalCompile as compile,
+  compileText,
   experimentalNextAssessmentInput as nextInput,
   experimentalValidateAssessmentResponse as validate,
   type AssessmentValidationInput,
   type CompiledPackage,
 } from '../index';
+import { gerd, uti } from './support/programs';
 
-const ROOT = join(__dirname, '../..');
-const FILES = {
-  G: join(ROOT, 'try/gerd/synthetic.ppl.json'),
-  H: join(ROOT, '../../docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/A1/uti-synthetic.ppl.json'),
-};
+const TEXT = { G: gerd, H: uti };
 type P = 'G' | 'H';
 function compiled(p: P): CompiledPackage {
-  const r = compile(JSON.parse(readFileSync(FILES[p], 'utf8')));
+  const r = compileText(TEXT[p](), `${p}.ppl`);
   if (r.outcome !== 'Compiled') throw new Error(JSON.stringify(r.diagnostics));
   return r.package;
 }

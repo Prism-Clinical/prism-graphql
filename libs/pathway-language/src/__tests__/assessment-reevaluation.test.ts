@@ -6,6 +6,9 @@
  * Expected outcomes are written from A2/A3 and B2b §8 (W0–W5), not read from the implementation.
  * Lower-level fault controls (records B5/B6 cannot produce, stale statements B6 rejects) call the
  * existing executor directly and are labelled as such. No CLI or end-to-end harness coverage (B8).
+ *
+ * The programs are compiled from text since P5.7 (`try/gerd/synthetic.ppl`, its UTI twin and the GERD source
+ * preview), and each changed program is a change to that text. No test was dropped.
  */
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -13,8 +16,8 @@ import { join } from 'node:path';
 import {
   AssessmentReevaluationConfigurationError,
   AssessmentSnapshotConfigurationError,
-  experimentalCompile as compile,
-  experimentalCompilePreview as compilePreview,
+  compileText,
+  compileTextPreview,
   experimentalExecuteFromRawRecords as execute,
   experimentalNextAssessmentInput as nextInput,
   experimentalQueryNeed as queryNeed,
@@ -23,16 +26,13 @@ import {
   type AssessmentValidationInput,
   type CompiledPackage,
 } from '../index';
+import { demo, gerd, uti } from './support/programs';
 
 const ROOT = join(__dirname, '../..');
-const FILES = {
-  G: join(ROOT, 'try/gerd/synthetic.ppl.json'),
-  H: join(ROOT, '../../docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/A1/uti-synthetic.ppl.json'),
-};
 type P = 'G' | 'H';
-const source = (p: P) => JSON.parse(readFileSync(FILES[p], 'utf8'));
-function compiled(src: unknown): CompiledPackage {
-  const r = compile(src);
+const source = (p: P): string => (p === 'G' ? gerd() : uti());
+function compiled(src: string): CompiledPackage {
+  const r = compileText(src, 'x.ppl');
   if (r.outcome !== 'Compiled') throw new Error(JSON.stringify(r.diagnostics));
   return r.package;
 }
@@ -193,13 +193,20 @@ describe('a valid answer can leave the query unresolved', () => {
 
 describe('dependencies and program boundaries', () => {
   it('an unrelated unresolved dependency is not cleared by answering the selected query', () => {
-    const src = source('G');
-    src.package.id = 'test.gerd.two-query';
-    src.valueSets['demo-vs/item-y@1'] = { expansion: [{ system: 'demo-cs', code: 'item-y' }], coveredSystems: ['demo-cs'] };
-    const q = src.nodes[0];
-    const other = { ...q, id: 'q.other', contract: { ...q.contract, retrieve: { ...q.contract.retrieve, sources: ['s1', 's2'], valueSet: 'demo-vs/item-y@1' } }, rationale: 'test-only second query' };
-    delete (other as { assessment?: unknown }).assessment;
-    src.nodes = [q, other, src.nodes[1], { id: 'p.other', kind: 'Predicate', expr: { evidenceValue: { ref: 'q.other' } } }, { ...src.nodes[2], status: { all: [{ ref: 'applicability' }, { ref: 'p.demo' }, { ref: 'p.other' }] } }];
+    // The GERD program with a second evidence statement `q.other` about another code, which the finding also reads.
+    const g = source('G');
+    const evidence = g.slice(g.indexOf('evidence "q.demo"'), g.indexOf('define "p.demo"'));
+    const other = evidence
+      .replace('evidence "q.demo"', 'evidence "q.other"')
+      .replace("sources 's1', 's2', 's-assess'", "sources 's1', 's2'")
+      .replace('concept in "demo-vs/item-x"', 'concept in "demo-vs/item-y"')
+      .replace(/ {2}ask clinician '[^']*'\n {4}answers 'Affirmed', 'Denied'\n/u, '')
+      .replace(/rationale '[^']*'/u, "rationale 'test-only second query'");
+    const src = g
+      .replace('library "trial.gerd.synthetic-assessment"', 'library "test.gerd.two-query"')
+      .replace('\n}\n', `\n  valueset "demo-vs/item-y": 'demo-vs/item-y' version '1'\n  expansion "demo-vs/item-y" covers "demo-cs" codes { 'item-y' from "demo-cs" }\n}\n`)
+      .replace('define "p.demo"', `${other}define "p.other": "q.other".value\n\ndefine "p.demo"`)
+      .replace('finding "f.demo": "applicability" and "p.demo"', 'finding "f.demo": "applicability" and "p.demo" and "p.other"');
     const pkg = compiled(src);
     const root = content('snap-1');
     const base = { package: pkg, subject: 'P1', contextEpisode: E1, contextEncounter: N1, ...json(root) };
@@ -235,7 +242,7 @@ describe('dependencies and program boundaries', () => {
     rejects(() => run('G', transition('G', 'affirmed'), { contextEpisode: unknown }), /no accepted response/);
   });
   it('preview packages keep their restriction (PA-022)', () => {
-    const preview = compilePreview(JSON.parse(readFileSync(join(ROOT, 'try/gerd/source-preview.ppl.json'), 'utf8')));
+    const preview = compileTextPreview(readFileSync(join(ROOT, 'try/gerd/source-preview.ppl'), 'utf8'), 'x.ppl');
     expect(preview.outcome).not.toBe('Compiled');
     const pkg = (preview as { package?: unknown }).package;
     expect(pkg).toBeDefined();
@@ -305,11 +312,7 @@ describe('verified-transition, program and context binding', () => {
 
 describe('R4: a complete Recommendation no longer blocks normal reevaluation', () => {
   // Labelled test copy: the GERD program plus R1 §6.3 r.demo. The accepted program file is unchanged.
-  const R_DEMO = {
-    id: 'r.demo', kind: 'Recommendation', action: { kind: 'Education', text: 'Synthetic education action: NOT clinical advice' },
-    indication: { ref: 'p.demo' }, prerequisites: [], exclusions: [], safety: { policy: 'nonclinical-no-safety-checks@0' }, review: 'clinician_required',
-  };
-  const withRec = () => { const s = source('G'); s.nodes.push(R_DEMO); return compiled(s); };
+  const withRec = () => compiled(demo());
 
   it('before Missing → Unresolved; after affirmed → Proposed from the answer record; Finding and query results as without it', () => {
     const pkg = withRec();
