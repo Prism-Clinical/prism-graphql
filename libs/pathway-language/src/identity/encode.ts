@@ -3,7 +3,8 @@
  * (RFC 8949, section 4.2.1) and its SHA-256.
  *
  * The digests of an evidence rule (P4.3, `src/identity.ts`), of a record or retraction (P4.4, `src/s1/payload.ts`) and
- * of questions, answers and snapshots (P4.5, `src/assessment.ts`) are made with this. What is left moves here with P4.6.
+ * of questions, answers and snapshots (P4.5, `src/assessment.ts`) are made with this, and so
+ * are those of snapshot statements and every comparison of two values (P4.6).
  */
 import { createHash } from 'node:crypto';
 

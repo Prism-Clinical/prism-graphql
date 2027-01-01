@@ -11,7 +11,7 @@
  * - a snapshot: content that is not what was registered under its ID is refused;
  * - a registry entry: the same snapshot listed twice is one entry or an error.
  */
-import { AssessmentValidationConfigurationError, checkRegistry, contentDigestOf, descriptorDigest, RESPONSE_ENVELOPE, type AssessmentRequest } from '../../assessment';
+import { AssessmentValidationConfigurationError, checkRegistry, contentDigestOf, descriptorDigest, RESPONSE_ENVELOPE, same, type AssessmentRequest } from '../../assessment';
 import { responseRecordLocalId } from '../../assessment-record';
 import {
   absent,
@@ -300,4 +300,8 @@ describe('P4.2c the table of registry entries', () => {
   ])('%s', (_what, other, verdict) => {
     expect(twice(other)).toBe(verdict);
   });
+});
+
+it('P4.6 a member that is not there is the same only as another that is not', () => {
+  expect([same(undefined, undefined), same(undefined, null), same({ a: '1' }, undefined), same({ a: '1', b: [] }, { b: [], a: '1' }), same({ a: 1 }, { a: '1' })]).toEqual([true, false, false, true, false]);
 });

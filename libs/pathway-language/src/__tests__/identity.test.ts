@@ -109,9 +109,9 @@ const digestOf = (text: string) => key(compiled(text)).contractDigest;
 
 /** Proposal section 4, verbatim but for the scheme: `/1` since P4.3, `/0` in the proposal. */
 const BASE_BYTES =
-  '{"admissible":{"assertionKind":["ClinicianDocumented","PatientReport"],"encounter":{"eq":[{"field":["c","encounter"]},{"ref":"ctx.encounter"}]},"episode":{"eq":[{"field":["c","episode"]},{"ref":"ctx.episode"}]}},"capabilityProfileVersion":"ppl-core-v0","corrections":{"authority":"demo-policy/same-source-amend@1"},"declaration":{"kind":"EvidenceQuery","output":"Evidence<Boolean>","subject":"patient"},"establishes":{"enumType":"AssertionValue","field":"assertion","value":"Affirmed"},"languageVersion":"ppl-1","policy":"explicit-assertion-v0","refutes":{"enumType":"AssertionValue","field":"assertion","value":"Denied"},"retrieve":{"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2"],"valueSet":{"coveredSystems":["demo-cs"],"expansion":[{"code":"item-x","system":"demo-cs"}],"id":"demo-vs/item-x@1"}},"scheme":"ppl-query-contract-digest/1"}';
+  '{"admissible":{"assertionKind":["ClinicianDocumented","PatientReport"],"encounter":{"eq":[{"field":["c","encounter"]},{"ref":"ctx.encounter"}]},"episode":{"eq":[{"field":["c","episode"]},{"ref":"ctx.episode"}]}},"capabilityProfileVersion":"ppl-core-v0","corrections":{"authority":"demo-policy/same-source-amend@1"},"declaration":{"kind":"EvidenceQuery","output":"Evidence<Boolean>","subject":"patient"},"establishes":{"enumType":"AssertionValue","field":"assertion","value":"Affirmed"},"languageVersion":"ppl-2","policy":"explicit-assertion-v0","refutes":{"enumType":"AssertionValue","field":"assertion","value":"Denied"},"retrieve":{"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2"],"valueSet":{"coveredSystems":["demo-cs"],"expansion":[{"code":"item-x","system":"demo-cs"}],"id":"demo-vs/item-x@1"}},"scheme":"ppl-query-contract-digest/1"}';
 /** P4.3: SHA-256 of the same value as CBOR, encoded with cborg 7.0.1 and not with this library. */
-const BASE_SHA = 'aad9a0525cf7cf1b0e7588d3fb16943d636f59533afc8ced534c9b551c7dc102';
+const BASE_SHA = 'a30724dca7f8b7797aad1935e402507486486ae1fab75a0c9306f02a00a4ee6d';
 const BASE_DIGEST = { scheme: 'ppl-query-contract-digest/1', sha256: BASE_SHA };
 
 describe('base projection and key (proposal sections 2–4)', () => {
@@ -207,7 +207,7 @@ describe('executable changes: digest and key differ (X7–X12)', () => {
       ['criterion enum type', BASE, { ...decl, contract: { ...c, refutes: { ...c.refutes, enumType: 'Other' } } }],
       ['declaration output', BASE, { ...decl, output: 'Evidence<Other>' }],
       ['declaration subject', BASE, { ...decl, subject: 'other' }],
-      ['language version', { ...BASE, languageVersion: 'ppl-2' }, decl],
+      ['language version', { ...BASE, languageVersion: 'ppl-3' }, decl],
       ['capability profile', { ...BASE, capabilityProfileVersion: 'ppl-core-v1' }, decl],
     ];
     for (const [, program, d] of variants) expect(canonicalize(contractDigestProjection(program as never, d as never))).not.toBe(base);

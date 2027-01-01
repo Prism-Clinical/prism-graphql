@@ -18,7 +18,7 @@ import { readFields } from './identity';
 import { idHash } from './identity/encode';
 import { absent, buildRecord, present } from './record/build';
 import type { EvidenceRecord } from './record/types';
-import { canonicalJson } from './s1/payload';
+import { valueKey } from './s1/payload';
 
 /** A harness defect: never evidence, never patient uncertainty. */
 export class AssessmentConversionConfigurationError extends Error {}
@@ -92,7 +92,7 @@ export function convertAcceptedAssessment(input: AssessmentConversionInput): Evi
   const query = pkg.declarations.find((d) => d.id === queryId) as EvidenceQueryDeclaration | undefined;
   if (!query || query.kind !== 'EvidenceQuery' || !query.assessment) return fail(`${queryId} is not an assessable EvidenceQuery of the package`);
   const vs = pkg.valueSets[query.contract.valueSet];
-  const codes = new Map((vs?.expansion ?? []).map((c) => [canonicalJson([c.system, c.code]), c]));
+  const codes = new Map((vs?.expansion ?? []).map((c) => [valueKey([c.system, c.code]), c]));
   // B2b-P3 authoring constraint (compiled in B3a): exactly one code, never inferred.
   if (codes.size !== 1) return fail(`${queryId}: the value-set expansion must have exactly one code, found ${codes.size}`);
   const [concept] = [...codes.values()].sort((a, b) => byCodeUnits(a.system, b.system) || byCodeUnits(a.code, b.code));

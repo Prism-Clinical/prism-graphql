@@ -26,12 +26,16 @@ import {
   type JsonValue,
   type SelectionResult,
   absent,
+  malformed,
   buildCoverage,
   buildFailure,
   buildRejectedItem,
   present,
 } from '../index';
-import { canonicalJson, oldStatement } from '../s1/payload';
+import { SHAPES } from '../record/build';
+import { oldStatement, valueKey } from '../s1/payload';
+import { changes } from './support/changes';
+import { sha } from './support/digest';
 import { pkg, query, source } from './support/s6-records';
 
 type J = { [k: string]: any };
@@ -96,7 +100,7 @@ function typedWhereReadable(list: keyof typeof TYPED_FIELDS, given: unknown): un
       ...Object.fromEntries(names.map((n) => [n, Object.hasOwn(s, n) ? present(s[n]) : absent])),
       unrecognized: [],
     } as never);
-    if (canonicalJson(oldStatement(built as never)) !== canonicalJson(s as JsonValue)) return given;
+    if (valueKey(oldStatement(built as never)) !== valueKey(s as JsonValue)) return given;
     typedStatements += 1;
     return built;
   } catch {
@@ -523,6 +527,11 @@ describe('S6 gap relevance: review of 8e6c46f — JSON validity, identity, unrec
     expect(r.relevant[0]!.key).not.toBe(r.irrelevant[0]!.key);
   });
 
+  it('gaps with one label are in the order of what their identities say, as before card P4.6', () => {
+    const r = run(snap([COMPLETE], [], [rej('unidentified:revision#1')]), [rev('r1'), { recordType: T, subject: 'P1' }]);
+    expect(r.gaps.map((g) => [g.ref.label, g.origin])).toEqual([['unidentified:revision#1', 'S1'], ['unidentified:revision#1', 'snapshot']]);
+  });
+
   it('keys are unique across gaps and statements, and relevant and irrelevant never share one', () => {
     const r = run(
       snap([cov('f1', 'Complete'), cov('s1:x61', 'Unknown', { sources: ['s2'] })], [fail('f1', { subject: 'P2' }), fail('s1:x61')], [rej('f1'), rej('cell:s2', { subject: 'P2' })]),
@@ -713,5 +722,54 @@ describe('S6 reads typed statements (card P3.13)', () => {
     // Read as JSON, its members are not what a statement holds: it is kept and malformed, and establishes nothing.
     expect(r.statements[0]!.malformed).toContain('status');
     expect(r.cells.every((c) => c.status !== 'Complete')).toBe(true);
+  });
+});
+
+describe('which statements are the same (card P4.6, R-ID-5)', () => {
+  const KINDS = [
+    ['coverage', 'CoverageStatement', COMPLETE],
+    ['failures', 'AcquisitionFailure', fail('cov-all', { valueSet: PIN, episode: 'E1', encounter: 'N1' })],
+    ['rejectedItems', 'RejectedItem', rej('cov-all', { recordType: T, subject: 'P1', sources: ['s1', 's2'] })],
+  ] as const;
+  const statements = (list: keyof typeof TYPED_FIELDS, ...given: unknown[]) =>
+    experimentalGapRelevance({ package: PKG, query: 'q', s4: sel({ id: 'snap-1', coverage: [], failures: [], rejectedItems: [], [list]: given } as never) }).statements;
+  const attested = (number: string) => {
+    const { attestedBy: _attestedBy, ...rest } = typedWhereReadable('coverage', COMPLETE) as J;
+    return buildCoverage({ ...rest, attestedBy: malformed({ number }) } as never);
+  };
+
+  it.each(KINDS)('%s: every field is in the identity, and an unreadable value, a missing one and another one all differ', (list, kind, json) => {
+    const given = typedWhereReadable(list, json) as J;
+    const all = changes(SHAPES[kind], given);
+    expect(new Set(all.map(([path]) => path)).size).toBe(Object.keys(SHAPES[kind]).length);
+    expect(statements(list, given, json).map((s) => s.occurrences)).toEqual([2]);
+    for (const [path, how, changed] of all) {
+      expect([path, how, statements(list, given, TYPED_FIELDS[list][0](changed as never)).map((s) => s.occurrences)]).toEqual([path, how, [1, 1]]);
+    }
+  });
+  it('the digest is the SHA-256 of the CBOR bytes of the statement under its scheme, worked out without the library', () => {
+    const statement = { ...COMPLETE, attestedBy: 7 };
+    expect(statements('coverage', attested('7'))[0]!.ref.identity).toEqual({ kind: 'coverage', id: 'cov-all', digest: sha({ scheme: 'ppl-statement/1', statement }) });
+  });
+  it.each(['9007199254740993', '1e400', '0.1234567891', '12345678901234567890'])('the number %s is kept exactly and shown as its text', (number) => {
+    const { text } = malformed({ number }) as { text: string };
+    const [s] = statements('coverage', attested(number), attested(text));
+    expect([s!.occurrences, s!.malformed, s!.item['attestedBy']]).toEqual([2, ['attestedBy'], text]);
+    expect(statements('coverage', attested('9007199254740992'), attested(number))).toHaveLength(2);
+    // The text looks the same in a result, and is still another statement.
+    expect(statements('coverage', attested(number), { ...COMPLETE, attestedBy: text })).toHaveLength(2);
+  });
+  it('a number 64 bits hold exactly is the same in text and in JSON, and another than the text of it', () => {
+    const json = (attestedBy: unknown) => ({ ...COMPLETE, attestedBy });
+    expect(statements('coverage', attested('7.50'), json(7.5)).map((s) => [s.occurrences, s.item['attestedBy']])).toEqual([[2, 7.5]]);
+    expect(statements('coverage', attested('7'), json('7'), json({ number: '7' }), json(['7']))).toHaveLength(4);
+  });
+  it('a dimension that holds such a number is shown with it and proves nothing', () => {
+    const { subject: _subject, ...rest } = typedWhereReadable('failures', fail('f1')) as J;
+    const f = buildFailure({ ...rest, subject: malformed({ number: '9007199254740993' }) } as never);
+    const r = experimentalGapRelevance({ package: PKG, query: 'q', s4: sel({ id: 'snap-1', coverage: [COMPLETE], failures: [f], rejectedItems: [] } as never) });
+    const g = gap(r, 'f1') as J;
+    expect(g.dimensions.find((d: J) => d.dimension === 'subject')).toEqual({ dimension: 'subject', verdict: 'Malformed', value: '9007199254740993', proves: false });
+    expect([g.relevant, g.item.subject]).toEqual([true, '9007199254740993']);
   });
 });

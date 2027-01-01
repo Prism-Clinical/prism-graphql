@@ -7,12 +7,16 @@
 import { chmodSync, cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { experimentalCompile, type CompiledPackage } from '../index';
 import { run } from '../try/try-ppl';
+import { asPpl2 } from './support/convert/compare';
 import { sha } from './support/digest';
 
 const ROOT = join(__dirname, '..', '..');
 const PROGRAM = { G: 'try/gerd/synthetic.ppl.json', H: '../../docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/A1/uti-synthetic.ppl.json' };
 type P = keyof typeof PROGRAM;
+/** The JSON program G compiled, to state its results as the text program gives them (card P4.6). */
+const JSON_G = (experimentalCompile(JSON.parse(readFileSync(join(ROOT, PROGRAM.G), 'utf8'))) as { package: CompiledPackage }).package;
 const REQ = { G: 'req-g-1', H: 'req-h-1' };
 /** A3 PA-002/003: the Finding each answer leads to. */
 const FINDING = { G: { affirmed: 'True', denied: 'False' }, H: { affirmed: 'False', denied: 'True' } } as const;
@@ -503,7 +507,12 @@ describe('text: request → response → before/after from an empty folder (card
       return JSON.parse(respond('G', { json: true }).stdout);
     });
     expect(j.reevaluation.after.execution.outputs).toStrictEqual(old.reevaluation.after.execution.outputs);
-    expect(j.response).toStrictEqual(old.response);
+    // The text program is `ppl-2` (card P4.6), so its contract digest differs from the JSON program's, and so does the
+    // digest of the answer's envelope, which holds the Need key. Everything else is the same.
+    const { payloadDigest: ofText, ...textResponse } = j.response;
+    const { payloadDigest: ofJson, ...jsonResponse } = old.response;
+    expect(textResponse).toStrictEqual(asPpl2(JSON_G)(jsonResponse));
+    expect(ofText).not.toBe(ofJson);
   });
 
   it('the written state is read back: a replay is a duplicate and a second answer is refused, with nothing written', () => {

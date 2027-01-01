@@ -312,12 +312,14 @@ describe('try:ppl reads text (card P3.17)', () => {
     expect(tryPpl('--program', TEXT_PREVIEW, '--scenario', file).code).toBe(EXIT.compileRefused);
   });
 
-  it('exit 3: a case the engine rejects is a configuration error, not Unknown evidence', () => {
-    // A number in a snapshot statement that today's engine cannot hold: the reader keeps it, the engine refuses it.
-    const rejected = text(textCase('refuted')).replace(/attestedBy: 'demo-adapter@1'/, "attestedBy: malformed number '123456789012345678901234567891'");
-    const r = tryPpl('--program', TEXT, '--scenario', write('rejected.pplcase', rejected));
-    expect([r.code, r.stdout]).toEqual([EXIT.configuration, '']);
-    expect(r.stderr).toMatch(/^configuration error \(the engine rejected this input; no evaluation happened\): The statement cov-all\.attestedBy holds the number 123456789012345678901234567891/);
+  it('a number that 64 bits do not hold is no longer refused (card P4.6): the case is evaluated, and the statement is malformed', () => {
+    // Until P4.6 the engine refused this case (exit 3), because a snapshot statement's digest needed 64-bit numbers.
+    // No case that the reader accepts is known to be refused by the engine now.
+    const kept = text(textCase('refuted')).replace(/attestedBy: 'demo-adapter@1'/, "attestedBy: malformed number '123456789012345678901234567891'");
+    const r = tryPpl('--program', TEXT, '--scenario', write('kept.pplcase', kept));
+    expect([r.code, r.stderr]).toEqual([EXIT.evaluated, '']);
+    expect(r.stdout).toContain('  f.demo  Unknown(Invalid, InsufficientEvidence)');
+    expect(r.stdout).toContain('Invalid from coverage: CellMalformedStatement');
   });
 
   it('a result that differs from an expect line is shown with its place; the exit code stays 0', () => {

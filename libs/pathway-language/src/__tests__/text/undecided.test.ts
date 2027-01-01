@@ -27,7 +27,7 @@ function preview(source: string, order?: readonly string[]) {
   const show = (d: (typeof nameErrors)[number]) => `${d.code} ${d.span.start.line}:${d.span.start.column} [${d.rule}] ${d.message}`;
   const program: CompiledProgram = {
     packageId: 'x',
-    languageVersion: 'ppl-1',
+    languageVersion: 'ppl-2',
     capabilityProfileVersion: 'ppl-core-v0',
     applicabilityId: lowered.applicabilityId!,
     declarations: order ? order.map((id) => lowered.declarations.find((d) => d.id === id)!) : lowered.declarations,
