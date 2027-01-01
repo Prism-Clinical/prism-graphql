@@ -43,6 +43,14 @@ npm run -s try:ppl -- --program try/programs/schematic.ppl --scenario try/scenar
 - After the results, the command says how many of the case's `expect` lines the program gave, and shows each one that differs with its line. This does not change the exit code.
 - `--full` also prints the program trace.
 - An error in either file is printed as `file:line:column CODE message`, with the source line under it. Files are read as UTF-8, and a file that is not UTF-8 is an input error.
+- Above the results, the command prints what blocks publication of the program (card P6.16): `Publication: blocked by N item(s)` with each error, undecided item and unchecked citation, or a line saying the list is empty. An empty list is not an approval. It is not printed with `--json`.
+- `--documents <folder>` checks the program's citations against the files directly in that folder, each under its file name (card P6.15). A citation that fails refuses the program (exit 1). Warnings are printed above the results and the program still runs. Without it no citation is checked, and each is named on the publication list as not checked.
+
+```bash
+npm run -s try:ppl -- --program try/programs/schematic.ppl --scenario try/scenarios/refuted.pplcase --documents try/programs
+```
+
+Every diagnostic code is listed in the [library README](../README.md#diagnostic-codes).
 
 The `.ppl.json` programs, the `.json` scenarios and `--json` still work, and the rest of this guide uses them. They go away with card P5.10.
 
@@ -140,7 +148,7 @@ Copy a file before editing it, or reset it afterwards with `git checkout -- try/
 | 0 | Evaluated. This includes Unknown evidence and a preview with markers |
 | 1 | The compiler refused the program. Diagnostics are printed with their source pointers, and nothing runs |
 | 2 | Usage, file or JSON error, or a scenario field that is unsupported or missing |
-| 3 | The engine rejected the runtime input: `RawExecutionConfigurationError` or `RawPreviewConfigurationError`, for example for a malformed `episode` binding |
+| 3 | The engine rejected the runtime input: `RawExecutionConfigurationError` or `RawPreviewConfigurationError`, for example for a malformed `episode` binding. A JSON scenario can reach it. No `.pplcase` file that the reader accepts is known to reach it; it is kept as a safety exit |
 | 70 | Unexpected internal error, an engine or runner defect. The stack trace is printed. This is never reported as patient uncertainty |
 
 ## What it shows, and what it cannot explain yet
