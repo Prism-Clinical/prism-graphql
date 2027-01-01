@@ -14,15 +14,15 @@
  * of the same evaluation.
  */
 import { detach } from './compile/compile';
-import type { JsonObject } from './s1/resolve';
+import type { Payload } from './s1/payload';
 
 /** Explicit failure of the handoff itself: never patient uncertainty. */
 export class EvidenceHandoffError extends Error {}
 
-const bound = new WeakMap<object, { readonly owner: object; readonly payload: Readonly<JsonObject> }>();
+const bound = new WeakMap<object, { readonly owner: object; readonly payload: Readonly<Payload> }>();
 
 /** Binds a deep-frozen copy of `payload` to `possibility`, owned by `owner`. Rebinding is a defect. */
-export function bindEvidence(owner: object, possibility: object, payload: JsonObject): void {
+export function bindEvidence(owner: object, possibility: object, payload: Payload): void {
   if (bound.has(possibility)) throw new EvidenceHandoffError('possibility already has evidence bound');
   bound.set(possibility, { owner, payload: detach(payload) });
 }
@@ -32,7 +32,7 @@ export function bindEvidence(owner: object, possibility: object, payload: JsonOb
  * no binding (a marker, an out-of-domain possibility, a copied or fabricated object) or when the
  * binding belongs to another result. Retrieval never changes the possibility's disposition.
  */
-export function boundEvidence(owner: object, possibility: object): Readonly<JsonObject> {
+export function boundEvidence(owner: object, possibility: object): Readonly<Payload> {
   const b = typeof possibility === 'object' && possibility !== null ? bound.get(possibility) : undefined;
   if (!b) throw new EvidenceHandoffError('no evidence is bound to this possibility');
   if (b.owner !== owner) throw new EvidenceHandoffError('this possibility belongs to another result');

@@ -1,14 +1,13 @@
 /**
- * EXPERIMENTAL, NONCLINICAL. I7 identity sub-slice (need-identity-proposal.md). Expected bytes,
- * hashes and relationships come from the proposal, never from the production projection: the base
- * bytes are the proposal's hand-derived text, hashed here with node:crypto directly.
+ * EXPERIMENTAL, NONCLINICAL. I7 identity sub-slice (need-identity-proposal.md). The expected text
+ * and relationships come from the proposal, never from the production projection: the base text is the
+ * proposal's, derived by hand. Its hash (scheme /1, P4.3) was made from that text with an independent CBOR library.
  *
  * Not proved here: that a built-in identifier (record type, authority rule, policy, language or
  * profile version) keeps one specified meaning across releases. That is a versioning obligation
  * (proposal 2.2, Rule B), not something a unit test can show.
  */
 import { legacyAdmissibleRules } from '../compile/legacy-rules';
-import { createHash } from 'node:crypto';
 import canonicalize from 'canonicalize';
 import { contractDigestProjection } from '../identity';
 import {
@@ -108,11 +107,12 @@ const key = (...a: Parameters<typeof run>): NeedKey => {
 const bytes = (k: NeedKey) => canonicalize(k) as string;
 const digestOf = (text: string) => key(compiled(text)).contractDigest;
 
-/** Proposal section 4, verbatim. */
+/** Proposal section 4, verbatim but for the scheme: `/1` since P4.3, `/0` in the proposal. */
 const BASE_BYTES =
-  '{"admissible":{"assertionKind":["ClinicianDocumented","PatientReport"],"encounter":{"eq":[{"field":["c","encounter"]},{"ref":"ctx.encounter"}]},"episode":{"eq":[{"field":["c","episode"]},{"ref":"ctx.episode"}]}},"capabilityProfileVersion":"ppl-core-v0","corrections":{"authority":"demo-policy/same-source-amend@1"},"declaration":{"kind":"EvidenceQuery","output":"Evidence<Boolean>","subject":"patient"},"establishes":{"enumType":"AssertionValue","field":"assertion","value":"Affirmed"},"languageVersion":"ppl-1","policy":"explicit-assertion-v0","refutes":{"enumType":"AssertionValue","field":"assertion","value":"Denied"},"retrieve":{"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2"],"valueSet":{"coveredSystems":["demo-cs"],"expansion":[{"code":"item-x","system":"demo-cs"}],"id":"demo-vs/item-x@1"}},"scheme":"ppl-query-contract-digest/0"}';
-const BASE_SHA = createHash('sha256').update(Buffer.from(BASE_BYTES, 'utf8')).digest('hex');
-const BASE_DIGEST = { scheme: 'ppl-query-contract-digest/0', sha256: BASE_SHA };
+  '{"admissible":{"assertionKind":["ClinicianDocumented","PatientReport"],"encounter":{"eq":[{"field":["c","encounter"]},{"ref":"ctx.encounter"}]},"episode":{"eq":[{"field":["c","episode"]},{"ref":"ctx.episode"}]}},"capabilityProfileVersion":"ppl-core-v0","corrections":{"authority":"demo-policy/same-source-amend@1"},"declaration":{"kind":"EvidenceQuery","output":"Evidence<Boolean>","subject":"patient"},"establishes":{"enumType":"AssertionValue","field":"assertion","value":"Affirmed"},"languageVersion":"ppl-1","policy":"explicit-assertion-v0","refutes":{"enumType":"AssertionValue","field":"assertion","value":"Denied"},"retrieve":{"recordType":"demo-model/DemoAssessment@0.1","sources":["s1","s2"],"valueSet":{"coveredSystems":["demo-cs"],"expansion":[{"code":"item-x","system":"demo-cs"}],"id":"demo-vs/item-x@1"}},"scheme":"ppl-query-contract-digest/1"}';
+/** P4.3: SHA-256 of the same value as CBOR, encoded with cborg 7.0.1 and not with this library. */
+const BASE_SHA = 'aad9a0525cf7cf1b0e7588d3fb16943d636f59533afc8ced534c9b551c7dc102';
+const BASE_DIGEST = { scheme: 'ppl-query-contract-digest/1', sha256: BASE_SHA };
 
 describe('base projection and key (proposal sections 2–4)', () => {
   test('the projection serializes to the hand-derived bytes', () => {
@@ -120,8 +120,8 @@ describe('base projection and key (proposal sections 2–4)', () => {
     expect(canonicalize(contractDigestProjection(BASE, decl as never))).toBe(BASE_BYTES);
   });
 
-  test('the key is package-qualified and its digest is SHA-256 of the hand-derived bytes', () => {
-    expect(CONTRACT_DIGEST_SCHEME).toBe('ppl-query-contract-digest/0');
+  test('the key is package-qualified and its digest is the hash of the hand-derived value', () => {
+    expect(CONTRACT_DIGEST_SCHEME).toBe('ppl-query-contract-digest/1');
     expect(BASE_SHA).toMatch(/^[0-9a-f]{64}$/);
     expect(run()).toEqual({ key: { query: { package: 'pkg.a', id: 'q.demo' }, contractDigest: BASE_DIGEST, subject: 'P1', episode: 'E1', encounter: 'N1' } });
   });

@@ -43,11 +43,11 @@ const sorted = (v: unknown): string =>
 const sha = (v: unknown) => createHash('sha256').update(sorted(v), 'utf8').digest('hex');
 const json = <T>(v: T): T => JSON.parse(JSON.stringify(v));
 
-// ---------- B2a/B2b values
+// ---------- B2a/B2b values (contract digests in scheme /1 since P4.3; the artifacts have them in /0)
 
 const SPEC = {
-  G: { package: 'trial.gerd.synthetic-assessment', contract: '5177d1e2e0d6e7802651ac29d7fb313e60732a497d9dac034d7ed4581e363929', descriptor: '7dcc3fdef33a628efdd4fa9960eb6c48d69e60ee79fb4075eb14a4e91c309d07', requestId: 'req-g-1', responseId: 'resp-g-1' },
-  H: { package: 'trial.uti.synthetic-symptom-absence', contract: '0168a0b2e038e460becfe1ad0ee81e74a94b7ee6ecbb08b66457750cbb9c639e', descriptor: '407d1a0ce6fbddc8e2ad07275af36d4b7bc72d1d724c8d2972e1be753b1f3ee1', requestId: 'req-h-1', responseId: 'resp-h-1' },
+  G: { package: 'trial.gerd.synthetic-assessment', contract: 'ee72a384c6fa23226bcab47d910d0ec7d2e9f6c6c24d7dd77547d3ec1609079b', descriptor: '7dcc3fdef33a628efdd4fa9960eb6c48d69e60ee79fb4075eb14a4e91c309d07', requestId: 'req-g-1', responseId: 'resp-g-1' },
+  H: { package: 'trial.uti.synthetic-symptom-absence', contract: '2707fd933b80c5327137b330d867b64b90c9d1359f9898e8ac6df12684e0c289', descriptor: '407d1a0ce6fbddc8e2ad07275af36d4b7bc72d1d724c8d2972e1be753b1f3ee1', requestId: 'req-h-1', responseId: 'resp-h-1' },
 };
 const T = 'demo-model/DemoAssessment@0.1';
 const ACTOR = 'synthetic-provider-1';
@@ -73,7 +73,7 @@ const chartRecord = (id: string, assertion: string) => ({
 });
 const chartRef = (id: string) => ({ revision: { source: 's1', localId: id, revision: '1' } });
 
-const needKey = (p: P, contract = SPEC[p].contract, pkgId = SPEC[p].package) => ({ query: { package: pkgId, id: 'q.demo' }, contractDigest: { scheme: 'ppl-query-contract-digest/0', sha256: contract }, subject: 'P1', episode: 'E1', encounter: 'N1' });
+const needKey = (p: P, contract = SPEC[p].contract, pkgId = SPEC[p].package) => ({ query: { package: pkgId, id: 'q.demo' }, contractDigest: { scheme: 'ppl-query-contract-digest/1', sha256: contract }, subject: 'P1', episode: 'E1', encounter: 'N1' });
 const request = (p: P, key = needKey(p)) => ({ requestId: SPEC[p].requestId, needKey: key, descriptorDigest: { scheme: 'ppl-assessment-descriptor-digest/0', sha256: SPEC[p].descriptor }, originSnapshot: 'snap-1' });
 
 interface Loop {
@@ -119,7 +119,7 @@ describe('before/after for both programs (W0–W2)', () => {
     expect(json(r.before.need.need)).toStrictEqual({ kind: 'evidence', key: needKey(p), causes: ['Missing'] });
     expect([r.parent, r.child, r.before.snapshot, r.after.snapshot]).toStrictEqual(['snap-1', 'snap-2', 'snap-1', 'snap-2']);
     expect(json(r.query)).toStrictEqual({ package: SPEC[p].package, id: 'q.demo' });
-    expect(json(r.contractDigest)).toStrictEqual({ scheme: 'ppl-query-contract-digest/0', sha256: SPEC[p].contract });
+    expect(json(r.contractDigest)).toStrictEqual({ scheme: 'ppl-query-contract-digest/1', sha256: SPEC[p].contract });
   });
   it.each([
     ['G', 'affirmed', 'Affirmed', true, 'True'],

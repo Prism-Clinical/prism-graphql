@@ -34,11 +34,11 @@ const sorted = (v: unknown): string =>
 const sha = (v: unknown) => createHash('sha256').update(sorted(v), 'utf8').digest('hex');
 const json = <T>(v: T): T => JSON.parse(JSON.stringify(v));
 
-// ---------- B2a/B2b values
+// ---------- B2a/B2b values (contract digests in scheme /1 since P4.3; the artifacts have them in /0)
 
 const SPEC = {
-  G: { package: 'trial.gerd.synthetic-assessment', contract: '5177d1e2e0d6e7802651ac29d7fb313e60732a497d9dac034d7ed4581e363929', descriptor: '7dcc3fdef33a628efdd4fa9960eb6c48d69e60ee79fb4075eb14a4e91c309d07' },
-  H: { package: 'trial.uti.synthetic-symptom-absence', contract: '0168a0b2e038e460becfe1ad0ee81e74a94b7ee6ecbb08b66457750cbb9c639e', descriptor: '407d1a0ce6fbddc8e2ad07275af36d4b7bc72d1d724c8d2972e1be753b1f3ee1' },
+  G: { package: 'trial.gerd.synthetic-assessment', contract: 'ee72a384c6fa23226bcab47d910d0ec7d2e9f6c6c24d7dd77547d3ec1609079b', descriptor: '7dcc3fdef33a628efdd4fa9960eb6c48d69e60ee79fb4075eb14a4e91c309d07' },
+  H: { package: 'trial.uti.synthetic-symptom-absence', contract: '2707fd933b80c5327137b330d867b64b90c9d1359f9898e8ac6df12684e0c289', descriptor: '407d1a0ce6fbddc8e2ad07275af36d4b7bc72d1d724c8d2972e1be753b1f3ee1' },
 };
 const T = 'demo-model/DemoAssessment@0.1';
 const ACTOR = 'synthetic-provider-1';
@@ -78,7 +78,7 @@ const record = (requestId: string, responseId: string, assertion: string, subjec
 const chartRecord = (source: string, id: string, assertion: string) => ({ ...record('x', 'y', assertion), key: { source, localId: id }, author: { actor: 'u1', permissions: [] }, provenance: { acquisition: 'a0', sourceRecordRef: `${source}:${id}:1` } });
 
 const binding = (p: P, origin: string, subject: string) => ({
-  needKey: { query: { package: SPEC[p].package, id: 'q.demo' }, contractDigest: { scheme: 'ppl-query-contract-digest/0', sha256: SPEC[p].contract }, subject, episode: 'E1', encounter: 'N1' },
+  needKey: { query: { package: SPEC[p].package, id: 'q.demo' }, contractDigest: { scheme: 'ppl-query-contract-digest/1', sha256: SPEC[p].contract }, subject, episode: 'E1', encounter: 'N1' },
   descriptorDigest: { scheme: 'ppl-assessment-descriptor-digest/0', sha256: SPEC[p].descriptor },
   originSnapshot: origin,
 });

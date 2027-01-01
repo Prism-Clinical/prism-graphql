@@ -549,7 +549,7 @@ export function validateAssessmentResponse(input: AssessmentValidationInput): As
   // 9. Contract (B2a-P4, PA-014c).
   const projection = contractDigestProjection(pkg, query);
   const projectionProblem = jsonValueProblem(projection, 'projection');
-  if (projectionProblem) fail(`${projectionProblem}; the contract digest projection must be RFC 8785-representable`);
+  if (projectionProblem) fail(`${projectionProblem}; an evidence rule must be valid Unicode to have a digest`);
   const current: ContractDigest = contractDigest(projection);
   if (!same(current, request.needKey.contractDigest)) return out({ outcome: 'rejected', reason: 'StaleContract' });
 

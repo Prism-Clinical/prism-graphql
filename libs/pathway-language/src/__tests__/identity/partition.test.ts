@@ -1,8 +1,8 @@
 /**
  * EXPERIMENTAL, NONCLINICAL. What must share an identity and what must not (card P4.2, SPEC R-ID-5 and R-ID-6, T9).
  *
- * This is the first part, P4.2a: evidence rules and provider questions. Records (P4.2b), and requests, answers and
- * snapshots (P4.2c) come later. Every verdict here was checked against the functions of before phase 4. No hash is
+ * This is the first part, P4.2a: evidence rules and provider questions. Records are in `partition-records.test.ts`
+ * (P4.2b). Requests, answers and snapshots (P4.2c) come later. Every verdict here was checked against the functions of before phase 4. No hash is
  * written in this file, so the cards that change how an identity is made (P4.3, P4.5) must leave it as it is.
  *
  * Three identities are compared:
@@ -58,17 +58,17 @@ library "pkg.a" version '1'
 nonclinical
 
 definitions {
-codesystem "CS": 'demo-cs'
-codesystem "Other CS": 'other-cs'
+  codesystem "CS": 'demo-cs'
+  codesystem "Other CS": 'other-cs'
 
-valueset "VS": 'demo-vs/item-x' version '1'
-expansion "VS" covers "CS", "Other CS" codes { 'item-x' from "CS" }
+  valueset "VS": 'demo-vs/item-x' version '1'
+  expansion "VS" covers "CS", "Other CS" codes { 'item-x' from "CS" }
 
-citation "Source"
-  file 'guideline.txt'
-  sha256 '${'0'.repeat(64)}'
-  lines 1 to 2
-  quote line 1 'A line of the source'
+  citation "Source"
+    file 'guideline.txt'
+    sha256 '${'0'.repeat(64)}'
+    lines 1 to 2
+    quote line 1 'A line of the source'
 }
 
 applicability "Everyone": true
@@ -223,12 +223,14 @@ describe('P4.2a the table of evidence rules and questions', () => {
   });
 
   it('a rationale or a citation on any statement changes nothing', () => {
-    const { header, statements } = pieces(BASE);
+    const { header, definitions, statements } = pieces(BASE);
     const base = identities(BASE);
-    expect(statements).toHaveLength(10);
-    statements.forEach((statement, i) => {
-      for (const extra of statement.startsWith('citation') ? ["  rationale 'Why'\n"] : ["  rationale 'Why'\n", '  cites "Source"\n']) {
-        expect(identities(whole(header, statements.map((s, j) => (i === j ? `${statement.trimEnd()}\n${extra}` : s))))).toEqual(base);
+    expect([definitions.length, statements.length]).toEqual([5, 5]);
+    const all = [...definitions, ...statements];
+    all.forEach((statement, i) => {
+      for (const extra of statement.trim().startsWith('citation') ? ["  rationale 'Why'\n"] : ["  rationale 'Why'\n", '  cites "Source"\n']) {
+        const changed = all.map((s, j) => (i === j ? `${s.trimEnd()}\n${extra}` : s));
+        expect(identities(program(header, changed.slice(0, definitions.length), changed.slice(definitions.length)))).toEqual(base);
       }
     });
   });
@@ -383,22 +385,16 @@ describe('P4.2a every field of what is compiled is in an identity or is listed a
 
 // ---------- The programs of this library
 
-/**
- * The header of a program, and each statement as its own text, cut where the parser says it starts. The lines that
- * open and close the definitions section are left out; `whole` writes them again.
- */
-function pieces(source: string): { header: string; statements: string[] } {
+/** The header of a program, and each definition and each other statement as its own text, cut where the parser says it starts. */
+function pieces(source: string): { header: string; definitions: string[]; statements: string[] } {
   const lines = source.split('\n');
+  const open = lines.indexOf('definitions {');
+  const close = lines.indexOf('}', open);
   const starts = parseProgram(source, 'x.ppl').tree!.statements.map((s) => s.span.start.line - 1);
-  const cut = (from: number, to: number): string => lines.slice(from, to).filter((line) => line.trim() !== 'definitions {' && line !== '}').join('\n');
-  return { header: cut(0, starts[0] ?? lines.length), statements: starts.map((start, i) => cut(start, starts[i + 1] ?? lines.length)) };
+  const cut = (from: number[], end: number) => from.map((start, i) => lines.slice(start, from[i + 1] ?? end).join('\n'));
+  return { header: lines.slice(0, open).join('\n'), definitions: cut(starts.filter((n) => n < close), close), statements: cut(starts.filter((n) => n > close), lines.length) };
 }
-/** A program from its pieces: the definitions in their one section (R-DEF-1), then the rest, each in the order given. */
-function whole(header: string, statements: readonly string[]): string {
-  const defined = (s: string): boolean => /^\s*(codesystem|valueset|expansion|citation)\b/.test(s);
-  const definitions = statements.filter(defined);
-  return [header, ...(definitions.length > 0 ? ['definitions {', ...definitions, '}'] : []), ...statements.filter((s) => !defined(s))].join('\n');
-}
+const program = (header: string, definitions: readonly string[], statements: readonly string[]): string => [header, 'definitions {', ...definitions, '}', ...statements].join('\n');
 
 const PROGRAMS = join(__dirname, '../programs');
 /** These show forms that the compiler refuses so far, so nothing in them has an identity yet. */
@@ -418,8 +414,8 @@ describe('P4.2a the programs of this library', () => {
 
   it.each(programs)('%s keeps its identities when only its writing changes', (_file, source) => {
     const before = identities(source);
-    const { header, statements } = pieces(source);
-    expect(identities(whole(header, [...statements].reverse()))).toEqual(before);
+    const { header, definitions, statements } = pieces(source);
+    expect(identities(program(header, [...definitions].reverse(), [...statements].reverse()))).toEqual(before);
     expect(identities(source.replace(/\n/g, '\n // a comment\n\n'))).toEqual(before);
     expect(identities(source.replace(/rationale '/g, "rationale 'Reworded. "))).toEqual(before);
     expect(identities(source.replace(/^(library .*?)( version '.*')?$/m, "$1 version 'another'"))).toEqual(before);

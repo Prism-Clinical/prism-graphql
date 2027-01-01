@@ -8,7 +8,7 @@
  */
 import { ENUMS, detach } from '../compile/compile';
 import { readText } from '../s1/payload';
-import type { JsonObject } from '../s1/resolve';
+import type { Payload } from '../s1/payload';
 import { checkScopeInput, scopeKeys } from './scope';
 import type { AssertionKindCheckInput, AssertionKindCheckResult, AssertionKindOutcome, PossibleAssertionKindScope } from './types';
 
@@ -34,7 +34,7 @@ function allowedKinds(rule: unknown): string[] | string {
 }
 
 /** Contract §2.6 for one record payload. */
-function compare(payload: JsonObject, allowed: readonly string[]): AssertionKindOutcome {
+function compare(payload: Payload, allowed: readonly string[]): AssertionKindOutcome {
   const read = readText(payload, 'assertionKind');
   if (read.state === 'absent') return { outcome: 'Unresolved', findings: [{ cause: 'Missing', origin: 'record', reason: 'FieldAbsent:assertionKind' }] };
   // An unrecognized text is malformed: its true kind is unknown, so it is never "not allowed".

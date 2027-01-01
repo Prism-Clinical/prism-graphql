@@ -8,7 +8,7 @@
 import { builtKind } from '../record/build';
 import type { EvidenceRecord, Field, Retraction } from '../record/types';
 import { compareMoments, keepOrder } from '../time';
-import { canonicalJson, isObject, oldRecord, oldRetraction, payloadIdentity, UnrepresentableError, type PayloadIdentity } from './payload';
+import { canonicalJson, isObject, oldRecord, oldRetraction, payloadIdentity, shown, UnrepresentableError, type Held, type Payload, type PayloadIdentity } from './payload';
 import {
   DEMO_AMEND_PERMISSION,
   DEMO_AUTHORITY_RULE,
@@ -69,12 +69,12 @@ const compareTuples = (a: readonly string[], b: readonly string[]): number => {
 };
 const refTuple = (r: RevisionRef): string[] => [r.source, r.localId, r.revision];
 
-function str(v: JsonValue | undefined): v is string {
+function str(v: Held | undefined): v is string {
   return typeof v === 'string';
 }
 
 /** Read a RevisionRef-shaped field: 'absent' if any part is missing, 'malformed' if not strings. */
-function readRef(v: JsonValue | undefined): RevisionRef | 'absent' | 'malformed' {
+function readRef(v: Held | undefined): RevisionRef | 'absent' | 'malformed' {
   if (!isObject(v)) return 'malformed';
   const s = v['source'];
   const l = v['localId'];
@@ -85,7 +85,7 @@ function readRef(v: JsonValue | undefined): RevisionRef | 'absent' | 'malformed'
 }
 
 /** Schematic authority rule demo-policy/same-source-amend@1 (contract §1.3). */
-function authority(author: JsonValue | undefined): 'authorized' | 'unauthorized' | 'missing' | 'malformed' {
+function authority(author: Held | undefined): 'authorized' | 'unauthorized' | 'missing' | 'malformed' {
   if (author === undefined) return 'missing';
   if (!isObject(author)) return 'malformed';
   const perms = author['permissions'];
@@ -99,7 +99,7 @@ function authority(author: JsonValue | undefined): 'authorized' | 'unauthorized'
 interface ParsedVariant {
   readonly digest: string;
   readonly canonical: string;
-  readonly payload: JsonObject;
+  readonly payload: Payload;
   readonly membership: Membership;
   readonly membershipDefects: readonly { cause: S1Cause; reason: DefectReason }[];
   readonly occurrences: Occurrence[];
@@ -162,7 +162,7 @@ interface ScopeContext {
   readonly nodes: ReadonlySet<string>;
 }
 
-function membershipOf(payload: JsonObject, env: S1Input['envelope']) {
+function membershipOf(payload: Payload, env: S1Input['envelope']) {
   const defects: { cause: S1Cause; reason: DefectReason }[] = [];
   let mismatch = false;
   for (const [field, expected] of [['recordType', env.recordType], ['subject', env.subject]] as const) {
@@ -175,8 +175,8 @@ function membershipOf(payload: JsonObject, env: S1Input['envelope']) {
   return { membership, defects: mismatch ? [] : defects };
 }
 
-const occurrenceOf = (occ: JsonObject, identity: PayloadIdentity, inputIndex: number): Occurrence => ({
-  provenance: Object.hasOwn(occ, 'provenance') ? (occ['provenance'] as JsonValue) : null,
+const occurrenceOf = (occ: Payload, identity: PayloadIdentity, inputIndex: number): Occurrence => ({
+  provenance: Object.hasOwn(occ, 'provenance') ? shown(occ['provenance'] as Held) : null,
   undeclaredPaths: identity.undeclaredPaths,
   undeclaredFields: identity.undeclaredFields,
   inputIndex,
@@ -203,7 +203,7 @@ export function resolveRevisionHistory(input: S1Input): S1Result {
     // A typed record (card P3.10). Anything else is a JSON record of an entry point that is not typed yet.
     const typed = builtKind(given) === 'EvidenceRecord' ? (given as EvidenceRecord) : null;
     const read = typed ? oldRecord(typed) : null;
-    const occ = read ? read.old : (given as JsonValue);
+    const occ = read ? read.old : (given as Held);
     const key = isObject(occ) ? occ['key'] : undefined;
     const revision = isObject(occ) ? occ['revision'] : undefined;
     if (!isObject(occ) || !isObject(key) || !str(key['source']) || !str(key['localId']) || !str(revision)) {
@@ -262,7 +262,7 @@ export function resolveRevisionHistory(input: S1Input): S1Result {
   const retractionGroups = new Map<string, RetractionGroup>();
   input.retractions.forEach((given, inputIndex) => {
     const typed = builtKind(given) === 'Retraction' ? (given as Retraction) : null;
-    const occ = typed ? oldRetraction(typed) : (given as JsonValue);
+    const occ = typed ? oldRetraction(typed) : (given as Held);
     const key = isObject(occ) ? occ['key'] : undefined;
     const id = isObject(occ) ? occ['id'] : undefined;
     if (!isObject(occ) || !isObject(key) || !str(key['source']) || !str(key['localId']) || !str(id)) {

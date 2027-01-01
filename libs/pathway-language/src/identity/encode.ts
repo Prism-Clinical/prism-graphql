@@ -2,8 +2,8 @@
  * EXPERIMENTAL, NONCLINICAL. The byte form of an identity (card P4.1, SPEC R-ID-1 to R-ID-3): deterministic CBOR
  * (RFC 8949, section 4.2.1) and its SHA-256.
  *
- * Nothing uses this yet. Today's identities are still made by `src/identity.ts` and `src/s1/payload.ts`, and no
- * result changes until the later cards of phase 4 move them here.
+ * The digests of an evidence rule (P4.3, `src/identity.ts`) and of a record or retraction (P4.4, `src/s1/payload.ts`)
+ * are made with this. Requests, answers and snapshots still use RFC 8785, until P4.5 and P4.6 move them here.
  */
 import { createHash } from 'node:crypto';
 

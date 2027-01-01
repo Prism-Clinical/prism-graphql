@@ -62,7 +62,7 @@ describe('outcome table', () => {
     expect(r.queryEvidence.evidence).toMatchObject({ status: 'Unresolved', causes: ['Missing', 'InsufficientEvidence'] });
     expect(r.need).toEqual({
       kind: 'evidence',
-      key: { query: { package: 'test.s6a', id: 'q' }, contractDigest: { scheme: 'ppl-query-contract-digest/0', sha256: expect.stringMatching(/^[0-9a-f]{64}$/) }, subject: 'P1', episode: 'E1', encounter: 'N1' },
+      key: { query: { package: 'test.s6a', id: 'q' }, contractDigest: { scheme: 'ppl-query-contract-digest/1', sha256: expect.stringMatching(/^[0-9a-f]{64}$/) }, subject: 'P1', episode: 'E1', encounter: 'N1' },
       causes: ['Missing', 'InsufficientEvidence'],
     });
     expect(evidenceNeed(r).key).toEqual(identity(PKG, 'q'));

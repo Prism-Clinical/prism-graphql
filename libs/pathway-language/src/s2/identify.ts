@@ -6,7 +6,8 @@
  * winner among possible currents, and applies no S5/S6 materiality filter.
  */
 import type { KeyResolution, NodeRef, PossibleCurrent } from '../s1/types';
-import { compareCodePoints, type JsonObject } from '../s1/resolve';
+import type { Payload } from '../s1/payload';
+import { compareCodePoints } from '../s1/resolve';
 import { isObject, readCodes, retainedPayload, type Read, type ReadCode } from '../s1/payload';
 import type { AnyCause, Code, KeyCandidacy, NodeCandidacy, PossibleCandidacy, S2Finding, S2Input, S2Result, ValueSetExpansion } from './types';
 
@@ -43,7 +44,7 @@ function checkExpansion(pin: unknown, e: ValueSetExpansion): void {
   if (problem) throw new S2ConfigurationError(problem);
 }
 
-function payloadOf(k: KeyResolution, node: NodeRef): JsonObject {
+function payloadOf(k: KeyResolution, node: NodeRef): Payload {
   const payload = retainedPayload(k, node);
   if (!payload) throw new S2ConfigurationError(`S1 result has no unique variant for node ${JSON.stringify(node)}`);
   return payload;
@@ -70,7 +71,7 @@ function readable(given: ReadCode): { readonly code: Code | null; readonly findi
  * and the result names the first such code in the order sent. A code that cannot be read, or whose system is
  * not covered, never changes the first two lines: it is reported in `otherCodes`.
  */
-function classify(node: NodeRef, payload: JsonObject, e: ValueSetExpansion): NodeCandidacy {
+function classify(node: NodeRef, payload: Payload, e: ValueSetExpansion): NodeCandidacy {
   const concept = readCodes(payload);
   if (concept.state === 'absent') return { kind: 'node', node, candidacy: 'Unresolved', findings: [{ cause: 'Missing', reason: 'FieldAbsent:concept' }] };
   if (concept.state === 'malformed') return { kind: 'node', node, candidacy: 'Unresolved', findings: [{ cause: 'Invalid', reason: 'CodeMalformed' }] };

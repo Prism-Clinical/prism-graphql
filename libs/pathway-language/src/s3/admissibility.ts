@@ -9,7 +9,8 @@
 import { detach } from '../compile/compile';
 import { bindEvidence, boundEvidence, EvidenceHandoffError } from '../handoff';
 import { retainedPayload } from '../s1/payload';
-import { compareCodePoints, type JsonObject } from '../s1/resolve';
+import type { Payload } from '../s1/payload';
+import { compareCodePoints } from '../s1/resolve';
 import type { KeyResolution, NodeRef } from '../s1/types';
 import { checkAssertionKind } from './assertion-kind';
 import { checkEncounterScope } from './encounter';
@@ -37,7 +38,7 @@ const produced = new WeakSet<object>();
 export const isAdmissibilityResult = (v: unknown): v is AdmissibilityCheckResult => typeof v === 'object' && v !== null && produced.has(v);
 
 /** INTERNAL handoff accessor (contract §2.8): the exact payload of one checked possibility of `s3`. */
-export function admissibilityEvidence(s3: AdmissibilityCheckResult, possibility: PossibleAdmissibility): Readonly<JsonObject> {
+export function admissibilityEvidence(s3: AdmissibilityCheckResult, possibility: PossibleAdmissibility): Readonly<Payload> {
   if (!isAdmissibilityResult(s3)) throw new EvidenceHandoffError('not a combined S3 result produced in this process');
   return boundEvidence(s3, possibility);
 }
@@ -99,7 +100,7 @@ export function checkAdmissibility(input: AdmissibilityCheckInput): Admissibilit
 
   // Evidence for the handoff (contract §2.8), taken now, from the S1 result the three checks read.
   const s1Keys = new Map<string, KeyResolution>(s1.keys.map((k) => [JSON.stringify([k.key.source, k.key.localId]), k]));
-  const evidence: (JsonObject | undefined)[][] = [];
+  const evidence: (Payload | undefined)[][] = [];
   const byNode = <T extends { kind: string; node?: NodeRef }>(ps: readonly T[]) => new Map(ps.flatMap((p) => (p.node ? [[nodeId(p.node), p] as const] : [])));
   const keys = enc.keys.map((ke, i): KeyAdmissibility => {
     const kp = epi.keys[i];
@@ -111,7 +112,7 @@ export function checkAdmissibility(input: AdmissibilityCheckInput): Admissibilit
     const kn = byNode(kk.possibilities);
     const k1 = s1Keys.get(JSON.stringify([ke.key.source, ke.key.localId]));
     if (!k1) throw new EvidenceHandoffError(`key ${JSON.stringify(ke.key)} is not in the S1 result`);
-    const keyEvidence: (JsonObject | undefined)[] = [];
+    const keyEvidence: (Payload | undefined)[] = [];
     evidence.push(keyEvidence);
     const possibilities = ke.possibilities.map((p): PossibleAdmissibility => {
       keyEvidence.push(undefined);

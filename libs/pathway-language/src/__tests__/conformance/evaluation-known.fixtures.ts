@@ -526,8 +526,8 @@ export const EVALUATION_KNOWN_FIXTURES: readonly EvaluationFixture[] = [
           fact: 'variants',
           ref: 's1/r1@1',
           value: [
-            's1/r1@1#4a075443572495c93763b4266b06428cefcfbb9b0d8d4ebb78c923eee68182b9',
-            's1/r1@1#b9f5d4d1fefb1745e35f52708a2437d050ab5df8f4da9451400e413bc8363924',
+            's1/r1@1#08485d35efa9db843e72b102c82229c10e6b5f50f59b33bb607a705389b2c6d3',
+            's1/r1@1#e426b54e92848c1f2de99789ce2f8d6125bfea9755dc40b1eb1146cc7e5811ab',
           ],
         },
         { fact: 'keyResult', ref: 's1/r1', value: 'Current', current: 's1/r1@2' },

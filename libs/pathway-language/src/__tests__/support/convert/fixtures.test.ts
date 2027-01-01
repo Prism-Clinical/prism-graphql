@@ -1,12 +1,13 @@
 // TEMPORARY: deleted in P5.9
 /**
- * P3.8: each of the 169 typed evidence fixtures says exactly what its JSON original says. And, until phase 4 gives
- * each one its identity test (`conformance/README.md`), the 12 canonicalization fixtures still run from their JSON.
+ * P3.8: each of the 169 typed evidence fixtures says exactly what its JSON original says, but for the digests of
+ * records (P4.4). `renewed` puts the new digest in the place of each old one, and nothing else.
  */
+import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { rawInput } from '../../../record/bridge';
-import { oldRecord, oldRetraction, oldStatement, payloadIdentity } from '../../../s1/payload';
+import { canonicalJson, oldRecord, oldRetraction, oldStatement, payloadIdentity, shown } from '../../../s1/payload';
 import { EVIDENCE_FIXTURES } from '../../conformance';
 import { JSON_FIXTURES, WITHOUT_KEY, WITHOUT_KEY_ID } from './fixtures-to-ts';
 
@@ -15,9 +16,28 @@ const FOLDER = join(__dirname, '../../../..', JSON_FIXTURES);
 const load = (path: string): Json => JSON.parse(readFileSync(join(FOLDER, path), 'utf8'));
 const ALL = readdirSync(join(FOLDER, 'fixtures')).sort().map((name) => load(`fixtures/${name}`));
 const EVIDENCE = ALL.filter((fx) => fx.kind !== 'canonicalization');
-const CANONICALIZATION = ALL.filter((fx) => fx.kind === 'canonicalization');
 const SHARED = { '../query/q.demo.json': load('query/q.demo.json'), '../query/q.demo-eo.json': load('query/q.demo-eo.json') } as Json;
 const plain = (value: unknown): Json => JSON.parse(JSON.stringify(value));
+const renewedDigests = new Set<string>();
+/** What a fixture expects, with the digests of today, found from its own records. The variants of a revision are listed by digest, so their order follows. */
+const renewed = (json: Json): Json => {
+  const digests = new Map<string, string>();
+  for (const occurrence of json.input?.records ?? []) {
+    const { canonical, digest } = payloadIdentity(occurrence, 'revision');
+    // As it was made before: SHA-256 of the RFC 8785 form, with 64-bit numbers.
+    digests.set(createHash('sha256').update(canonicalJson(JSON.parse(canonical)), 'utf8').digest('hex'), digest);
+  }
+  return JSON.parse(
+    JSON.stringify(json.expected)
+      .replace(/[0-9a-f]{64}/g, (old) => {
+        const now = digests.get(old);
+        if (now === undefined) throw new Error(`${json.id} states a digest that is not of one of its records`);
+        renewedDigests.add(old);
+        return now;
+      })
+      .replace(/"([^"#]*)#[0-9a-f]{64}"(?:,"\1#[0-9a-f]{64}")+/g, (variants) => variants.split(',').sort().join(',')),
+  );
+};
 /** What one fixture expects: each top-level member, and each trace fact. `stages` only names its scope. */
 const facts = (expected: Json): number => Object.keys(expected).filter((k) => k !== 'traceAssertions' && k !== 'stages').length + (expected.traceAssertions ?? []).length;
 
@@ -32,7 +52,7 @@ describe('the typed evidence fixtures and their JSON originals', () => {
   });
 
   it.each(EVIDENCE.map((json, i) => [json.id as string, json, EVIDENCE_FIXTURES[i]!] as const))('%s', (id, json, typed) => {
-    expect(plain(typed.expected)).toEqual(json.expected);
+    expect(plain(typed.expected)).toEqual(renewed(json));
     expect(facts(typed.expected)).toBe(facts(json.expected));
     expect([typed.id, typed.contractCases, typed.title, typed.kind]).toEqual([json.id, json.contractCases, json.title, json.kind]);
     expect(plain(typed.query)).toEqual(json.query.inline ?? { ...SHARED[json.query.file], contractDigest: json.query.contractDigest });
@@ -49,7 +69,7 @@ describe('the typed evidence fixtures and their JSON originals', () => {
     // The engine gets word for word the JSON that the original gave it, but for a record without a key.
     // From card P3.10 on, S1 reads the typed record itself: what it builds from it is the JSON of the original.
     const given = rawInput(typed.input!);
-    const old = { ...given, revisions: given.revisions.map((r) => oldRecord(r as never).old), retractions: given.retractions.map((r) => oldRetraction(r as never)), snapshot: { id: given.snapshot!.id, coverage: given.snapshot!.coverage.map((s) => oldStatement(s as never)), failures: given.snapshot!.failures.map((s) => oldStatement(s as never)), rejectedItems: given.snapshot!.rejectedItems.map((s) => oldStatement(s as never)) } };
+    const old = { ...given, revisions: given.revisions.map((r) => shown(oldRecord(r as never).old)), retractions: given.retractions.map((r) => shown(oldRetraction(r as never))), snapshot: { id: given.snapshot!.id, coverage: given.snapshot!.coverage.map((s) => oldStatement(s as never)), failures: given.snapshot!.failures.map((s) => oldStatement(s as never)), rejectedItems: given.snapshot!.rejectedItems.map((s) => oldStatement(s as never)) } };
     expect(plain(old)).toEqual({
       ...rest,
       subject: context.subject,
@@ -59,30 +79,8 @@ describe('the typed evidence fixtures and their JSON originals', () => {
       snapshot: { id: snapshot, coverage, failures, rejectedItems: lost ? [...rejectedItems, { id: WITHOUT_KEY_ID, appliesTo: { snapshot }, reason: 'UnreadableKey' }] : rejectedItems },
     });
   });
-});
 
-/** S1 step 1 payload equality (CANONICALIZATION.md) against the resolver's payload module. */
-describe('the 12 canonicalization fixtures', () => {
-  let checked = 0;
-  const check = (got: unknown, want: unknown): void => {
-    checked += 1;
-    expect(got).toEqual(want);
-  };
-
-  it.each(CANONICALIZATION.map((fx) => [fx.id as string, fx] as const))('%s', (_id, fx) => {
-    const ids = (fx.input.rawOccurrences as string[]).map((s) => payloadIdentity(JSON.parse(s), 'revision'));
-    for (const v of fx.expected.variants as Json[]) {
-      for (const o of v.occurrences as number[]) {
-        check(ids[o]?.canonical, v.canonicalBytes);
-        check(ids[o]?.digest, v.digest);
-      }
-    }
-    check(new Set(ids.map((i) => i.digest)).size, fx.expected.variants.length);
-    for (const u of fx.expected.undeclaredFields as Json[]) check(ids[u.occurrence]?.undeclaredPaths, [...u.paths].sort());
-  });
-
-  it('they still check 75 facts', () => {
-    expect(CANONICALIZATION).toHaveLength(12);
-    expect(checked).toBe(75);
+  it('the originals state the digests of 9 different payloads', () => {
+    expect(renewedDigests.size).toBe(9);
   });
 });
