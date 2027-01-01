@@ -1,0 +1,11 @@
+## README rows to apply [TR]
+
+Only the coordinator edits the README table. These rows are for the move of the tests to typed records (2027-01-01). P5.7a is a new row after P5.7. The row for P5.8 changes what it needs. The last row is the part of P6.15 that could not be built yet.
+
+| Slice | What it delivers | Needs | Review | State |
+|---|---|---|---|---|
+| P5.7a | Tests that call the raw-record functions moved to typed records | P3.2, P5.6 for the first half; P3.15, P3.17, P3.18 for the second | | first half built; of the second half, the two assessment files built |
+| P5.8 | Old record entry points and bridge removed | P5.3, P5.6, P5.7, P5.7a, P3.15, P3.17, P3.18 | | locked |
+| P6.15a | `try:ppl --documents <folder>`, the rest of P6.15 | P6.15, P3.17 | | locked |
+
+Not yet a card: `queryNeed` has no typed entry point, and P5.8 needs one.
