@@ -2,20 +2,26 @@
 // Run: node results-in-words-check.mjs. All words are invented or are common laboratory words.
 import assert from 'node:assert/strict';
 
-const plain = (s) => s.replace(/^\s+|\s+$/g, '').replace(/[A-Z]/g, (c) => c.toLowerCase());
-const on = (list, r) => r.codes.some((c) => list.codes.includes(c)) || (r.text !== null && list.texts.map(plain).includes(plain(r.text)));
-const overlap = (a, b) => a.codes.some((c) => b.codes.includes(c)) || a.texts.map(plain).some((t) => b.texts.map(plain).includes(t));
+const low = (s) => s.replace(/[A-Z]/g, (c) => c.toLowerCase());
+const trim = (s) => s.replace(/^\s+|\s+$/g, '');
+const plain = (s) => low(trim(s));
+// A list compares texts exactly, unless it says what it ignores (R-RES-3).
+const form = (ignoring, s) => { let x = s; if (ignoring.includes('outer spaces')) x = trim(x); if (ignoring.includes('capitals')) x = low(x); return x; };
+const same = (ignoring, a, b) => form(ignoring, a) === form(ignoring, b);
+const on = (list, r) => r.codes.some((c) => list.codes.includes(c)) || (r.text !== null && list.texts.some((x) => same(list.ignoring, x, r.text)));
+const overlap = (a, b) => a.codes.some((c) => b.codes.includes(c)) || a.texts.some((x) => b.texts.some((y) => same([...a.ignoring, ...b.ignoring], x, y)));
 function read(yes, no, r) {
   const y = on(yes, r), n = on(no, r);
   return y && n ? 'unknown' : y ? 'yes' : n ? 'no' : 'unknown';
 }
 
-const yes = { codes: ['sct|positive'], texts: ['Positive', 'Detected'] };
-const no = { codes: ['sct|negative'], texts: ['Negative', 'Not detected', 'neg'] };
+const both = ['capitals', 'outer spaces'];
+const yes = { ignoring: both, codes: ['sct|positive'], texts: ['Positive', 'Detected'] };
+const no = { ignoring: both, codes: ['sct|negative'], texts: ['Negative', 'Not detected', 'neg'] };
 const t = (text, ...codes) => ({ text, codes });
 
 assert(!overlap(yes, no));
-assert(overlap(yes, { codes: [], texts: ['POSITIVE '] }), 'lists that differ only in capitals or outer spaces overlap');
+assert(overlap(yes, { ignoring: [], codes: [], texts: ['POSITIVE '] }), 'lists that differ only in capitals or outer spaces overlap');
 for (const [r, want] of [
   [t('Positive'), 'yes'], [t(' POSITIVE\r\n'), 'yes'], [t('neg'), 'no'], [t('Not detected'), 'no'],
   [t(null, 'sct|negative'), 'no'], [t('see comment', 'sct|negative'), 'no'],
@@ -29,19 +35,26 @@ const contains = (r) => plain(r).includes('positive') || (plain(r).includes('det
 const wrong = ['Not detected', 'Not positive', 'Negative for A, positive for B'].filter(contains);
 assert.equal(wrong.length, 3);
 
-// Lists that do not overlap: one text alone, or one code alone, is never both "yes" and "no". Every split of four words is tried.
-const words = ['a', 'B', ' c', 'D '];
+// Without 'ignoring', only the text exactly as written matches.
+const exact = { ...yes, ignoring: [] };
+assert.equal(read(exact, no, t('Positive')), 'yes');
+for (const x of ['POSITIVE', 'Positive ', 'positive']) assert.equal(read(exact, no, t(x)), 'unknown');
+
+// Two lists that do not overlap never both match one text, whatever each of them ignores. Every split of six words is tried.
+const words = ['a', 'A', ' a', 'B', 'b ', 'c'];
+const choices = [[], ['capitals'], ['outer spaces'], both];
 let n = 0;
-for (let m = 0; m < 3 ** 4; m++) {
-  const side = words.map((_, i) => Math.floor(m / 3 ** i) % 3);
-  const A = { codes: [], texts: words.filter((_, i) => side[i] === 1) }, B = { codes: [], texts: words.filter((_, i) => side[i] === 2) };
-  assert(!overlap(A, B));
-  for (const w of words) { assert(!(on(A, t(w.toUpperCase())) && on(B, t(w.toUpperCase())))); n++; }
+for (const ia of choices) for (const ib of choices) for (let m = 0; m < 3 ** words.length; m++) {
+  const side = words.map((_, k) => Math.floor(m / 3 ** k) % 3);
+  const A = { ignoring: ia, codes: [], texts: words.filter((_, k) => side[k] === 1) }, B = { ignoring: ib, codes: [], texts: words.filter((_, k) => side[k] === 2) };
+  if (overlap(A, B)) continue;
+  for (const w of [...words, 'C', ' C ', ' B ']) { assert(!(on(A, t(w)) && on(B, t(w)))); n++; }
 }
+assert(n > 0);
 
 // The 13 results in text of two urine tests in Epic's public test data, read 2027-01-01.
 const seen = ['none', '1-2', '0', 'neg', 'neg', 'none', '0-1', 'none', '0-1', '0', 'neg', 'None', '0-1'];
-const count = (same) => seen.filter((s) => ['none', 'neg'].some((w) => same(s, w))).length;
+const count = (eq) => seen.filter((s) => ['none', 'neg'].some((w) => eq(s, w))).length;
 assert.equal(count((a, b) => a === b), 6);
 assert.equal(count((a, b) => plain(a) === plain(b)), 7);
-console.log(`all checks pass; ${n} results read with ${3 ** 4} pairs of lists`);
+console.log(`all checks pass; ${n} results read with lists that do not overlap`);
