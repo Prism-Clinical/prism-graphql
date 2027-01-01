@@ -5,7 +5,8 @@
  * PPL-08a for the preview program. The readable output is checked against the engine's own result,
  * computed here with a separately written scenario mapping.
  */
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
@@ -375,5 +376,66 @@ describe('try:ppl reads text (card P3.17)', () => {
     const r = tryPpl('--program', TEXT, '--scenario', scenario('refuted'));
     expect([r.code, r.stderr]).toEqual([EXIT.evaluated, '']);
     expect(r.stdout).toContain('  f.demo  False: the Finding is refuted by this scenario\n');
+  });
+});
+
+// ---------- Card P6.15, the part that needed P3.17: --documents <folder>
+describe('try:ppl --documents checks the citations of a text program (card P6.15)', () => {
+  const TEXT = 'try/programs/schematic.ppl';
+  const CASE = 'try/scenarios/refuted.pplcase';
+  const DOC = 'Title\nThe schematic finding\nLast line\n';
+  const sha = (text: string) => createHash('sha256').update(text, 'utf8').digest('hex');
+  /** The schematic program with one citation added to its definitions. */
+  const program = (name: string, hash = sha(DOC), quote = 'The schematic finding') =>
+    write(name, readFileSync(join(ROOT, TEXT), 'utf8').replace('definitions {\n', `definitions {\n  citation "C"\n    file 'source.md'\n    sha256 '${hash}'\n    lines 2 to 2\n    quote line 2 '${quote}'\n\n`));
+  const documents = (name: string, files: Record<string, string>) => {
+    const folder = join(dir, name);
+    mkdirSync(folder);
+    for (const [file, text] of Object.entries(files)) writeFileSync(join(folder, file), text);
+    return folder;
+  };
+  const plain = tryPpl('--program', TEXT, '--scenario', CASE);
+
+  it('a citation that matches its document: the run is the run without --documents', () => {
+    const r = tryPpl('--program', program('cited.ppl'), '--scenario', CASE, '--documents', documents('docs-ok', { 'source.md': DOC }));
+    expect([r.code, r.stderr]).toEqual([EXIT.evaluated, '']);
+    expect(r.stdout).not.toContain('Citations:');
+    expect(r.stdout.split('\n').slice(2)).toEqual(plain.stdout.split('\n').slice(2));
+  });
+  it('a wrong hash and a wrong quote refuse the program, each named at its line', () => {
+    const folder = documents('docs-bad', { 'source.md': DOC });
+    const hash = tryPpl('--program', program('hash.ppl', sha('other')), '--scenario', CASE, '--documents', folder);
+    expect(hash.code).toBe(EXIT.compileRefused);
+    expect(hash.stdout).toMatch(/hash\.ppl:\d+:\d+ CITATION_HASH /);
+    const quote = tryPpl('--program', program('quote.ppl', sha(DOC), 'The  schematic finding'), '--scenario', CASE, '--documents', folder);
+    expect(quote.code).toBe(EXIT.compileRefused);
+    expect(quote.stdout).toMatch(/quote\.ppl:\d+:\d+ CITATION_QUOTE /);
+  });
+  it('a document that is not in the folder: the program still runs, and the warning is shown above the result', () => {
+    const r = tryPpl('--program', program('unchecked.ppl'), '--scenario', CASE, '--documents', documents('docs-empty', { 'other.md': DOC }));
+    expect([r.code, r.stderr]).toEqual([EXIT.evaluated, '']);
+    expect(r.stdout).toMatch(/^Citations: 1 warning\(s\)\n.*unchecked\.ppl:\d+:\d+ CITATION_NOT_CHECKED [^\n]+\n/);
+    expect(r.stdout).toContain('  f.demo  False');
+  });
+  it('the name of a citation\'s file is matched as a name: a folder inside the folder is not looked into', () => {
+    const folder = documents('docs-nested', {});
+    mkdirSync(join(folder, 'inner'));
+    writeFileSync(join(folder, 'inner', 'source.md'), DOC);
+    const r = tryPpl('--program', program('nested.ppl'), '--scenario', CASE, '--documents', folder);
+    expect(r.stdout).toMatch(/CITATION_NOT_CHECKED/);
+  });
+  it('without --documents nothing about citations is said, whatever the citation holds', () => {
+    const r = tryPpl('--program', program('silent.ppl', sha('other')), '--scenario', CASE);
+    expect([r.code, r.stderr]).toEqual([EXIT.evaluated, '']);
+    expect(r.stdout).not.toMatch(/CITATION|Citations/);
+  });
+  it('input errors: a folder that is not there, no folder named, and a JSON program', () => {
+    const missing = tryPpl('--program', program('m.ppl'), '--scenario', CASE, '--documents', join(dir, 'nowhere'));
+    expect(missing.code).toBe(EXIT.input);
+    expect(missing.stderr).toMatch(/cannot read the documents folder/);
+    expect(tryPpl('--program', TEXT, '--scenario', CASE, '--documents').code).toBe(EXIT.input);
+    const json = tryPpl('--program', PROGRAM, '--scenario', scenario('refuted'), '--documents', documents('docs-json', {}));
+    expect(json.code).toBe(EXIT.input);
+    expect(json.stderr).toMatch(/--documents is for a \.ppl program/);
   });
 });
