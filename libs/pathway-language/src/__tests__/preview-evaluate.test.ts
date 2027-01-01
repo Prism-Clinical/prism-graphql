@@ -247,8 +247,8 @@ describe('preview evaluation: each slot independently', () => {
     ]);
     for (const [k, expected, read] of [
       ['r4', MISSING, { status: 'Absent' }],
-      ['r5', INVALID, { status: 'Malformed', value: 'denied' }],
-      ['r6', INVALID, { status: 'Malformed', value: null }],
+      ['r5', INVALID, { status: 'Malformed', kind: 'text', text: 'denied' }],
+      ['r6', INVALID, { status: 'Malformed', kind: 'null', text: 'null' }],
     ] as const) {
       const rec = recordOf(r, `s1/${k}`);
       if (rec.outcome !== 'Evaluated') throw new Error(k);

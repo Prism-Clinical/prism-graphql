@@ -12,7 +12,8 @@ import { queryContract, selectionQuery } from '../bound';
 import { ENUMS, detach } from '../compile/compile';
 import type { EnumCriterion, ExplicitAssertionContract } from '../compile/types';
 import type { JsonObject } from '../s1/resolve';
-import type { JsonValue, NodeRef } from '../s1/types';
+import { readChoice } from '../s1/payload';
+import type { NodeRef } from '../s1/types';
 import { isSelectionResult, selectionEvidence } from '../s4/select';
 import type { PossibleSelection } from '../s4/types';
 import type { CriteriaInput, CriteriaResult, CriterionName, CriterionResult, CriterionStep, CriterionValue } from './types';
@@ -28,23 +29,12 @@ const INPUT_FIELDS = ['package', 'query', 's4', 'possibility'];
 export function evaluateCriterion(name: CriterionName, c: EnumCriterion, payload: Readonly<JsonObject>): CriterionResult {
   const fieldStep = (read: Extract<CriterionStep, { form: 'field' }>['read']): CriterionStep => ({ form: 'field', source: `${c.location}/eq/0`, path: `c.${c.field}`, read });
   const enumStep: CriterionStep = { form: 'enum', source: `${c.location}/eq/1`, value: `${c.enumType}.${c.value}` };
-  let read: Extract<CriterionStep, { form: 'field' }>['read'];
   let result: CriterionValue;
-  if (!Object.prototype.hasOwnProperty.call(payload, c.field)) {
-    read = { status: 'Absent' };
-    result = { value: 'Unknown', findings: [{ cause: 'Missing', origin: 'record', reason: `FieldAbsent:${c.field}` }] };
-  } else {
-    const v = payload[c.field] as JsonValue;
-    // A value that is not exactly a declared code (null, another type, an undeclared or differently
-    // cased string) is malformed: its true value is unknown, so it is never "not equal".
-    if (typeof v === 'string' && ENUMS.get(c.enumType)!.includes(v)) {
-      read = { status: 'Present', value: v };
-      result = { value: v === c.value ? 'True' : 'False' };
-    } else {
-      read = { status: 'Malformed', value: v };
-      result = { value: 'Unknown', findings: [{ cause: 'Invalid', origin: 'record', reason: `FieldMalformed:${c.field}` }] };
-    }
-  }
+  // The field in its three states (card P3.12). A value that is not a declared code is never "not equal".
+  const read = readChoice(payload, c.field, ENUMS.get(c.enumType)!);
+  if (read.status === 'Absent') result = { value: 'Unknown', findings: [{ cause: 'Missing', origin: 'record', reason: `FieldAbsent:${c.field}` }] };
+  else if (read.status === 'Malformed') result = { value: 'Unknown', findings: [{ cause: 'Invalid', origin: 'record', reason: `FieldMalformed:${c.field}` }] };
+  else result = { value: read.value === c.value ? 'True' : 'False' };
   return { criterion: name, source: c.location, result, trace: [fieldStep(read), enumStep, { form: 'eq', source: c.location, result }] };
 }
 

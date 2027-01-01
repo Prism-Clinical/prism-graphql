@@ -6,8 +6,8 @@
 import { createHash } from 'node:crypto';
 import canonicalizeJson from 'canonicalize';
 import { compareNumbers, readNumber } from '../number';
-import { builtKind, readStructure, type BuiltKind } from '../record/build';
-import type { EvidenceRecord, Field, Retraction, UnreadValue, Unrecognized } from '../record/types';
+import { builtKind, malformed, readStructure, RecordBuildError, type BuiltKind } from '../record/build';
+import type { EvidenceRecord, Field, MalformedKind, Retraction, UnreadValue, Unrecognized } from '../record/types';
 import type { JsonValue, KeyResolution, NodeRef, UndeclaredField } from './types';
 
 type JsonObject = { readonly [key: string]: JsonValue };
@@ -360,4 +360,33 @@ export function readCode(record: JsonObject): Read<{ readonly system: Read<strin
   if (!Object.hasOwn(record, 'concept')) return { state: 'absent' };
   const concept = record['concept'];
   return isObject(concept) ? { state: 'present', value: { system: readText(concept, 'system'), code: readText(concept, 'code') } } : { state: 'malformed' };
+}
+
+/** A choice field as stage S5 reads it (card P3.12): one of the allowed codes, nothing, or a value that is not one, with its kind and text. */
+export type ReadChoice =
+  | { readonly status: 'Present'; readonly value: string }
+  | { readonly status: 'Absent' }
+  | { readonly status: 'Malformed'; readonly kind: MalformedKind; readonly text: string };
+
+/**
+ * A choice field of a retained record. A value that is not exactly an allowed code (null, another type, an
+ * undeclared or differently cased text) is malformed: its true value is unknown. Its kind and text are the
+ * ones the record builder writes (R-REC-2), so a typed record's malformed field comes back as it was stated.
+ */
+export function readChoice(record: JsonObject, name: string, allowed: readonly string[]): ReadChoice {
+  if (!Object.hasOwn(record, name)) return { status: 'Absent' };
+  const value = record[name] as JsonValue;
+  if (typeof value === 'string' && allowed.includes(value)) return { status: 'Present', value };
+  const unread = (v: JsonValue): UnreadValue =>
+    typeof v === 'number' ? { number: String(v) } : Array.isArray(v) ? v.map(unread) : isObject(v) ? { members: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, unread(x)])) } : (v as UnreadValue);
+  try {
+    const written = malformed(unread(value)) as Extract<Field<never>, { state: 'malformed' }>;
+    return { status: 'Malformed', kind: written.kind, text: written.text };
+  } catch (e) {
+    if (!(e instanceof RecordBuildError)) throw e;
+    // ponytail: only a JSON record of an entry point that is not typed yet gets here (a number such as 1e300,
+    // which no typed record can hold). Its text is then its RFC 8785 form. Goes with the JSON entry points (P5.8).
+    const kind: MalformedKind = value === null ? 'null' : typeof value === 'number' ? 'number' : typeof value === 'boolean' ? 'boolean' : typeof value === 'string' ? 'text' : 'structure';
+    return { status: 'Malformed', kind, text: canonicalJson(value) };
+  }
 }

@@ -174,21 +174,25 @@ describe('S5 criteria: contract §3.4 values', () => {
   });
 
   it.each([
-    ['null', null],
-    ['a number', 7],
-    ['a boolean', true],
-    ['an object', { value: 'Affirmed' }],
-    ['an array', ['Affirmed']],
-    ['an undeclared code', 'Confirmed'],
-    ['a differently cased code', 'affirmed'],
-    ['a padded code', 'Affirmed '],
-    ['an empty string', ''],
-  ])('%s: both Unknown{Invalid, FieldMalformed:assertion}, the value shown verbatim', (_n, assertion) => {
+    // Card P3.12 [PSC B3, B5]: each of the five kinds of malformed value, with its kind and text (R-REC-2).
+    ['null', null, 'null', 'null'],
+    ['a number', 7, 'number', '7'],
+    ['a number with a fraction', 0.5, 'number', '0.5'],
+    ['a boolean', true, 'boolean', 'true'],
+    ['an object', { value: 'Affirmed' }, 'structure', "Tuple{value:'Affirmed'}"],
+    ['an array', ['Affirmed'], 'structure', "{'Affirmed'}"],
+    ['an undeclared code', 'Maybe', 'text', 'Maybe'],
+    ['a differently cased code', 'affirmed', 'text', 'affirmed'],
+    ['a padded code', 'Affirmed ', 'text', 'Affirmed '],
+    ['an empty string', '', 'text', ''],
+    // Past the ceiling of the number module the text is the number's exact text, not a rounded one.
+    ['a number past the ceiling of the number module', 1e300, 'number', '1e300'],
+  ])('%s: both Unknown{Invalid, FieldMalformed:assertion}, with its kind and text', (_n, assertion, kind, text) => {
     const r = one(assertion as JsonValue);
     if (r.outcome !== 'Evaluated') throw new Error('not evaluated');
     expect(r.establishes.result).toEqual(INVALID);
     expect(r.refutes.result).toEqual(INVALID);
-    expect(r.refutes.trace[0]).toEqual({ form: 'field', source: `${REF}/eq/0`, path: 'c.assertion', read: { status: 'Malformed', value: assertion } });
+    expect(r.refutes.trace[0]).toEqual({ form: 'field', source: `${REF}/eq/0`, path: 'c.assertion', read: { status: 'Malformed', kind, text } });
   });
 
   it('each criterion reads its own compiled literal: swapped criteria swap the values', () => {

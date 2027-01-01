@@ -4,7 +4,8 @@
  * classification (§3.3), no possible classes, materiality or evidence result (S6).
  */
 import type { CompiledPackage } from '../compile/types';
-import type { Defect, JsonValue, KeyStatus, NodeRef, RecordKey, S1Cause } from '../s1/types';
+import type { ReadChoice } from '../s1/payload';
+import type { Defect, KeyStatus, NodeRef, RecordKey, S1Cause } from '../s1/types';
 import type { Disposition, KeySelection, PossibleSelection, SelectionResult, SelectionStatus, UnresolvedBy } from '../s4/types';
 
 export interface CriteriaInput {
@@ -35,8 +36,8 @@ export type CriterionStep =
       /** JSON Pointer of the authored operand. */
       readonly source: string;
       readonly path: string;
-      /** What the payload holds: a declared enum code, nothing, or a malformed value (verbatim). */
-      readonly read: { readonly status: 'Present'; readonly value: string } | { readonly status: 'Absent' } | { readonly status: 'Malformed'; readonly value: JsonValue };
+      /** What the record holds: a declared enum code, nothing, or a malformed value, with its kind and its text (R-REC-2). */
+      readonly read: ReadChoice;
     }
   | { readonly form: 'enum'; readonly source: string; readonly value: string }
   | { readonly form: 'eq'; readonly source: string; readonly result: CriterionValue };
