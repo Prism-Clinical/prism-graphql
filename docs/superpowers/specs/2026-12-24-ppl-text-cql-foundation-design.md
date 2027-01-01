@@ -16,7 +16,7 @@ To change the text, edit the part, then run `python3 docs/superpowers/tools/spli
 | [4.1 Where it is today](2026-12-24-ppl-text-cql-foundation-design/4.1-where-it-is-today.md) |  |
 | [4.2 Typed records](2026-12-24-ppl-text-cql-foundation-design/4.2-typed-records.md) | R-REC-1, R-REC-2, R-REC-3, R-REC-5, R-REC-4 |
 | [4.3 Identity](2026-12-24-ppl-text-cql-foundation-design/4.3-identity.md) | R-ID-1, R-ID-2, R-ID-3, R-ID-4, R-ID-5, R-ID-6 |
-| [4.4 Case files](2026-12-24-ppl-text-cql-foundation-design/4.4-case-files.md) | R-CASE-1, R-CASE-2, R-CASE-3, R-CASE-4, R-CASE-5, R-CASE-6, R-CASE-7, R-CASE-8, R-CASE-9, R-CASE-10, R-CASE-12 |
+| [4.4 Case files](2026-12-24-ppl-text-cql-foundation-design/4.4-case-files.md) | R-CASE-1, R-CASE-2, R-CASE-3, R-CASE-4, R-CASE-5, R-CASE-6, R-CASE-7, R-CASE-8, R-CASE-9, R-CASE-10, R-CASE-12, R-CASE-11 |
 | [4.5 Edges](2026-12-24-ppl-text-cql-foundation-design/4.5-edges.md) | R-EDGE-1, R-EDGE-2, R-EDGE-3, R-EDGE-4 |
 | [4.6 Keeping it out](2026-12-24-ppl-text-cql-foundation-design/4.6-keeping-it-out.md) | R-GUARD-1, R-GUARD-2 |
 | [5. The language](2026-12-24-ppl-text-cql-foundation-design/5-the-language.md) |  |

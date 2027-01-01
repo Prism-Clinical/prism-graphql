@@ -79,3 +79,4 @@ Added on 2026-12-31, after the phase 1 review. The owner approved the rules belo
 
 A JSON program that breaks one of these rules cannot be converted as it stands; it is reported, not changed silently. None of the 18 JSON programs found in the library and the plan documents has a repeated list entry or a blank text, and none of the 16 program files on this branch has a character that R-LANG-7 refuses (Verified 2026-12-31).
 
+Added on 2027-01-01: section 11 now carries the decisions on C1 to C5, C7 and C9, with who decided each (11.1), and says who writes a care plan and who checks what it means (11.2). R-CASE-11 is written into 4.4 (C6, the owner's choice of one case file). C8 is still open. Card P7.2 waited for this.
