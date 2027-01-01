@@ -9,7 +9,7 @@ import { idHash } from '../identity/encode';
 import { compareNumbers, readNumber } from '../number';
 import { builtKind, malformed, modelOf, readStructure, RecordBuildError, type BuiltKind } from '../record/build';
 import type { OwnField } from '../record/models';
-import type { AnyRecord, EvidenceRecord, Field, MalformedKind, PartialDate, Quantity, Reaction, RecordDate, Retraction, UnreadValue, Unrecognized } from '../record/types';
+import type { AnyRecord, EvidenceRecord, Field, MalformedKind, PartialDate, Quantity, Reaction, RecordCode, RecordDate, Retraction, UnreadValue, Unrecognized } from '../record/types';
 import type { JsonValue, KeyResolution, NodeRef, UndeclaredField } from './types';
 
 type JsonObject = { readonly [key: string]: JsonValue };
@@ -426,6 +426,19 @@ function ownInput(field: Field<unknown>, own: OwnField, where: string): Held | u
 }
 
 /**
+ * A list of one is exactly the `concept` object of a record with one code, so its digest is what it was.
+ * Two or more are the list, in the order sent (card P3.11a). None is chosen and none is sorted.
+ */
+const oneCode = (concept: Field<readonly RecordCode[]>): Field<unknown> =>
+  concept.state === 'present' && concept.value.length === 1 ? { state: 'present', value: concept.value[0] } : concept;
+
+/** The codes of a typed record as stage S2 will read them, before the record is in the engine (card P3.11d). */
+export function codesOf(concept: Field<readonly RecordCode[]>): Read<readonly ReadCode[]> {
+  const value = plain(oneCode(concept), 'concept');
+  return readCodes(value === undefined ? {} : { concept: value });
+}
+
+/**
  * What S1 reads of a typed record: the old digest input (exactly the JSON record that arrived before records
  * were typed, but that its numbers are exact), and `observed` for the digest when it is not absent.
  */
@@ -435,9 +448,7 @@ export function oldRecord(given: AnyRecord): { readonly old: Payload; readonly o
   const where = `The record ${key.source}:${key.localId}:${revision}`;
   // The record's own fields, by the row the builder read them by.
   const own = modelOf(given.recordType.state === 'present' ? given.recordType.value : null).fields;
-  // A list of one is exactly the `concept` object of a record with one code, so its digest is what it was.
-  // Two or more are the list, in the order sent (card P3.11a). None is chosen and none is sorted.
-  const one: Field<unknown> = concept.state === 'present' && concept.value.length === 1 ? { state: 'present', value: concept.value[0] } : concept;
+  const one = oneCode(concept);
   // `concept` keeps its place among the members, so the old form of a record reads in the order it was stated.
   const stated: { [name: string]: Held } = {};
   for (const [name, field] of Object.entries({ ...fields, concept: one } as { [name: string]: Field<unknown> })) {

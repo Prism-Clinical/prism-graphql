@@ -279,6 +279,7 @@ export {
   type BuiltKind,
 } from './record/build';
 export type * from './record/types';
+export { asksOf, AsksConfigurationError, mayAnswer, type Ask } from './asks';
 export { RECORD_MODELS, type OwnField, type RecordModel, type StatusWords } from './record/models';
 export { reduceRecommendation as experimentalReduceRecommendation, RecommendationReducerConfigurationError } from './recommendation';
 export type { ComponentDecision, RecommendationDisposition, RecommendationReducerInput, RecommendationReduction, UnresolvedComponent } from './recommendation';

@@ -64,18 +64,21 @@ function readable(given: ReadCode): { readonly code: Code | null; readonly findi
   return { code: ok ? { system: system.value, code: value.value } : null, findings };
 }
 
+/** What the codes of one record say, whichever record it is. */
+type Judged<N = NodeCandidacy> = N extends NodeCandidacy ? Omit<N, 'kind' | 'node'> : never;
+
 /**
- * Contract §2.3 for one record. One code is judged as it always was. For several (card P3.11a) the first line
+ * Contract §2.3 for the codes of one record. One code is judged as it always was. For several (card P3.11a) the first line
  * that applies: a readable code in the expansion puts the record in the domain; else a readable code in a
  * covered system puts it out; else it is unresolved, with every cause found. The codes of one record describe
  * one fact, so an answer from a covered system is an answer about it. Comparison is exact, on system and code,
  * and the result names the first such code in the order sent. A code that cannot be read, or whose system is
- * not covered, never changes the first two lines: it is reported in `otherCodes`.
+ * not covered, never changes the first two lines: it is reported in `otherCodes`. `src/asks.ts` asks it too, for a
+ * record that is not in the engine yet (card P3.11d).
  */
-function classify(node: NodeRef, payload: Payload, e: ValueSetExpansion): NodeCandidacy {
-  const concept = readCodes(payload);
-  if (concept.state === 'absent') return { kind: 'node', node, candidacy: 'Unresolved', findings: [{ cause: 'Missing', reason: 'FieldAbsent:concept' }] };
-  if (concept.state === 'malformed') return { kind: 'node', node, candidacy: 'Unresolved', findings: [{ cause: 'Invalid', reason: 'CodeMalformed' }] };
+export function judgeCodes(concept: Read<readonly ReadCode[]>, e: ValueSetExpansion): Judged {
+  if (concept.state === 'absent') return { candidacy: 'Unresolved', findings: [{ cause: 'Missing', reason: 'FieldAbsent:concept' }] };
+  if (concept.state === 'malformed') return { candidacy: 'Unresolved', findings: [{ cause: 'Invalid', reason: 'CodeMalformed' }] };
   const findings: S2Finding[] = [];
   const add = (found: readonly S2Finding[]) => found.forEach((f) => findings.some((x) => x.cause === f.cause && x.reason === f.reason) || findings.push(f));
   let listed: Code | null = null;
@@ -92,9 +95,9 @@ function classify(node: NodeRef, payload: Payload, e: ValueSetExpansion): NodeCa
   }
   // One code: today's result, with no member added. Several: what the other codes could not say goes with it.
   const other = findings.length > 0 ? { otherCodes: findings } : {};
-  if (listed) return { kind: 'node', node, candidacy: 'InDomain', reason: 'CodeInExpansion', code: listed, ...other };
-  if (unlisted) return { kind: 'node', node, candidacy: 'OutOfDomain', reason: 'CodeNotInExpansion', code: unlisted, ...other };
-  return { kind: 'node', node, candidacy: 'Unresolved', findings };
+  if (listed) return { candidacy: 'InDomain', reason: 'CodeInExpansion', code: listed, ...other };
+  if (unlisted) return { candidacy: 'OutOfDomain', reason: 'CodeNotInExpansion', code: unlisted, ...other };
+  return { candidacy: 'Unresolved', findings };
 }
 
 export function identifyCandidates(input: S2Input): S2Result {
@@ -107,7 +110,7 @@ export function identifyCandidates(input: S2Input): S2Result {
     else if (k.status === 'UnresolvedRevision') possible = k.possibleCurrent;
     // Retracted / NoRecord: no current revision, and no negative conclusion either.
 
-    const possibilities = possible.map((p): PossibleCandidacy => (p.kind === 'node' ? classify(p.node, payloadOf(k, p.node), input.expansion) : { kind: p.kind }));
+    const possibilities = possible.map((p): PossibleCandidacy => (p.kind === 'node' ? ({ kind: 'node', node: p.node, ...judgeCodes(readCodes(payloadOf(k, p.node)), input.expansion) }) : { kind: p.kind }));
     const causes = new Set<AnyCause>(k.causes);
     for (const p of possibilities) if (p.kind === 'node' && p.candidacy === 'Unresolved') p.findings.forEach((f) => causes.add(f.cause));
     return {
