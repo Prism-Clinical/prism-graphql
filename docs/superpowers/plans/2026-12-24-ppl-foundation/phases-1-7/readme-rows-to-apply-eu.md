@@ -13,3 +13,4 @@ Only the coordinator edits the README table. These are the rows it needs for usi
 | P6.7l | Limits on a reading | P6.7k | R | locked |
 | P6.7m | A care plan may name an Epic record type | P3.1e, P6.7g, P6.7h, P6.7i, P6.7j, P6.7l, P6.8 | R | locked |
 | P7.1 | As now | As now, and P6.7m | | locked |
+

@@ -26,6 +26,7 @@ The current specs, each a list of parts:
 | DATES | `2026-12-31-ppl-partial-dates-design.md` (one file) | R-PDATE |
 | EPIC | `2026-12-31-ppl-epic-full-records-design.md` (one file) | R-EPIC |
 | EUSE | `2027-01-01-ppl-epic-use-design.md` (one file) | R-EUSE |
+| PREG | `2027-01-01-ppl-epic-pregnancy-design.md` (one file) | R-PREG |
 
 ## Split documents
 

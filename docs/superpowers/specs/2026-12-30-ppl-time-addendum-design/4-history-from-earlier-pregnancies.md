@@ -23,3 +23,5 @@ R-HIST-4 applies only where the author writes `earlier`. It does not decide the 
 
 **What this rests on outside PPL.** The service that calls PPL must give each pregnancy its own episode, with a start date. Whether care after the birth belongs to the same episode decides whether a postpartum plan can see the pregnancy's records with `episode same`. This design assumes it does. *(Judgement; question 2 in section 10.)* The start date must not be later than the day the pregnancy began. If a service sent the date of the first prenatal visit, a culture from week 6 would count as history.
 
+**Added 2027-01-01.** Epic's records do not name their episode. For them, and for GBS:81, a care plan describes the timeframe itself and writes `during earlier` ([PREG](../2027-01-01-ppl-epic-pregnancy-design.md), approved by the owner). The rules above are unchanged, for sources whose records do name one.
+
