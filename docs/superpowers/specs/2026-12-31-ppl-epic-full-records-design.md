@@ -126,7 +126,7 @@ Later: medication orders, whose drug code is in a second Epic record that must b
 - **R-EPIC-12** `source` is one name for each Epic server. The local ID is Epic's type and ID, such as `Condition/abc`. The revision is the version of R-EPIC-6. The subject must be the patient who was asked for; otherwise the record is a rejected item.
 - **R-EPIC-13** The patient is Epic's patient ID. If two Prism patients carry the same one, nothing is read and the caller is told.
 - **R-EPIC-14** `storedAt` comes from the store. `observed`, `recorded` and `storedAt` never stand in for each other.
-- **R-EPIC-15** A date is read by the time module, from Epic's own text. A year (`2019`) or a year and month (`2026-12`) is passed on exactly as sent and is never filled out to a full date. What it means is the [partial dates design](https://github.com/Prism-Clinical/prism-graphql/blob/docs/ppl-partial-dates/docs/superpowers/specs/2026-12-31-ppl-partial-dates-design.md) (R-PDATE-1 to 3), also proposed. If that is not approved, both stay unreadable, as card P3.0a says today.
+- **R-EPIC-15** A date is read by the time module, from Epic's own text. A year (`2019`) or a year and month (`2026-12`) is passed on exactly as sent and is never filled out to a full date. What it means is the [partial dates design](2026-12-31-ppl-partial-dates-design.md) (R-PDATE-1 to 3), approved on 2027-01-01 (cards P3.0c and P6.7f).
 - **R-EPIC-16** An onset sent another way is not a date. An age or a period is kept as an unreadable structure, and a sentence as unreadable text. No date is worked out from it. None of the 63 problems had one.
 - **R-EPIC-17** Epic's status words are kept as Epic's. The model does not turn "confirmed" into "yes"; the care plan says what establishes a fact.
 - **R-EPIC-18** The people named on a record stay in the stored text. They are not matched to a Prism provider, and no author's permission is invented.
@@ -162,7 +162,7 @@ Later: medication orders, whose drug code is in a second Epic record that must b
 |---|---|
 | Numbers never rounded; limit of 28 digits; shown as reported | Kept (R-EPIC-3, 4) |
 | Unreadable lists or objects kept, and the provider settles them | Kept, and used for values with a sign or no unit code (R-EPIC-22) |
-| A year or month passed on as sent (partial dates draft) | Fits (R-EPIC-15). No conflict |
+| A year or month passed on as sent (partial dates) | Fits (R-EPIC-15). No conflict |
 | Three times kept apart | Kept. Section 5 supplies the missing first-stored time |
 | The Epic reader is one of four contained modules | Kept. The store and the reply reader sit beside it in the service |
 | A record needs a readable revision (R-REC-5) | Kept, but Prism works it out, because Epic sends none |
