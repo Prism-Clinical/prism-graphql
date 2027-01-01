@@ -13,12 +13,13 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { descriptorDigest, same as sameKey } from '../../assessment';
-import type { CompiledDeclaration, CompiledProgram, ExplicitAssertionContract } from '../../compile/types';
+import type { AssessmentDescriptor, CompiledDeclaration, CompiledPackage, CompiledProgram, ExplicitAssertionContract } from '../../compile/types';
 import { contractDigest, contractDigestProjection, needIdentity, type NeedIdentityInput } from '../../identity';
 import { compileText, compileTextPreview } from '../../index';
+import type { ValueSetExpansion } from '../../s2/types';
 import { parseProgram } from '../../text/parse';
 
-type Verdict = 'same' | 'different';
+type Verdict = 'same' | 'different' | 'none';
 type Query = Extract<CompiledDeclaration<ExplicitAssertionContract>, { kind: 'EvidenceQuery' }>;
 type Context = Pick<NeedIdentityInput, 'subject' | 'contextEpisode' | 'contextEncounter'>;
 interface Identities {
@@ -134,6 +135,9 @@ const row = (rule: Verdict, need: Verdict, question: Verdict) => (what: string, 
 const allSame = row('same', 'same', 'same');
 /** A change of the rule always changes the question's key too, because the key holds the rule's digest. */
 const ruleDiffers = row('different', 'different', 'same');
+/** The same two for a pair that asks the provider nothing, so there is no question to compare. */
+const allSameNoQuestion = row('same', 'same', 'none');
+const ruleDiffersNoQuestion = row('different', 'different', 'none');
 const needDiffers = row('same', 'different', 'same');
 const questionDiffers = row('same', 'same', 'different');
 
@@ -158,27 +162,33 @@ const TABLE: readonly Row[] = [
   // ---- Order that has no meaning
   allSame('sources in another order', edit(["'s1', 's2'", "'s2', 's1'"])),
   allSame('kinds in another order', edit(["'ClinicianDocumented', 'PatientReport'", "'PatientReport', 'ClinicianDocumented'"])),
-  allSame('codes in another order', change(TWO_CODES, ["'item-x' from \"CS\", 'item-y' from \"Other CS\"", "'item-y' from \"Other CS\", 'item-x' from \"CS\""]), { base: TWO_CODES }),
+  allSameNoQuestion('codes in another order', change(TWO_CODES, ["'item-x' from \"CS\", 'item-y' from \"Other CS\"", "'item-y' from \"Other CS\", 'item-x' from \"CS\""]), { base: TWO_CODES }),
   allSame('covered code systems in another order', edit(['covers "CS", "Other CS"', 'covers "Other CS", "CS"'])),
   allSame('answers in another order', edit(["answers 'Affirmed', 'Denied'", "answers 'Denied', 'Affirmed'"])),
   // ---- The rule
   ruleDiffers('another source', edit(["'s1', 's2'", "'s1', 's3'"])),
   ruleDiffers('one source more', edit(["'s1', 's2'", "'s1', 's2', 's3'"])),
   ruleDiffers('one source less', edit(["'s1', 's2'", "'s1'"])),
-  ruleDiffers('two sources written as one', edit(["'s1', 's2'", "'s1,s2'"])),
+  ruleDiffers('two sources written as one with a comma', edit(["'s1', 's2'", "'s1,s2'"])),
+  ruleDiffers('two sources written as one', edit(["'s1', 's2'", "'s1s2'"])),
   ruleDiffers('a source in other letters', edit(["'s1'", "'S1'"])),
   ruleDiffers('a space in a source', edit(["'s1'", "'s1 '"])),
   ruleDiffers('an accent as one character or as two', edit(["'s1'", "'s\u00e9'"]), { base: edit(["'s1'", "'se\u0301'"]) }),
   ruleDiffers('the ID of the value set', edit(['demo-vs/item-x', 'demo-vs/item-z'])),
   ruleDiffers('the version of the value set', edit(["'demo-vs/item-x' version '1'", "'demo-vs/item-x' version '2'"])),
-  ruleDiffers('one code more', change(TWO_CODES, ["{ 'item-x'", "{ 'item-w' from \"CS\", 'item-x'"]), { base: TWO_CODES }),
-  ruleDiffers('one code less', change(TWO_CODES, [", 'item-y' from \"Other CS\"", '']), { base: TWO_CODES }),
-  ruleDiffers('no codes', change(TWO_CODES, ["{ 'item-x' from \"CS\", 'item-y' from \"Other CS\" }", 'none']), { base: TWO_CODES }),
+  ruleDiffersNoQuestion('one code more', change(TWO_CODES, ["{ 'item-x'", "{ 'item-w' from \"CS\", 'item-x'"]), { base: TWO_CODES }),
+  ruleDiffersNoQuestion('one code less', change(TWO_CODES, [", 'item-y' from \"Other CS\"", '']), { base: TWO_CODES }),
+  ruleDiffersNoQuestion('no codes', change(TWO_CODES, ["{ 'item-x' from \"CS\", 'item-y' from \"Other CS\" }", 'none']), { base: TWO_CODES }),
   ruleDiffers('a code from the other code system', edit(["'item-x' from \"CS\"", "'item-x' from \"Other CS\""])),
+  ruleDiffersNoQuestion('the code systems of two codes, exchanged', change(TWO_CODES, ["'item-x' from \"CS\", 'item-y' from \"Other CS\"", "'item-x' from \"Other CS\", 'item-y' from \"CS\""]), { base: TWO_CODES }),
+  ruleDiffers('a letter that moves from the code system to the code', edit(["'other-cs'", "'demo-c'"], ["'item-x' from \"CS\"", "'sitem-x' from \"Other CS\""]), { base: edit(["'other-cs'", "'demo-c'"]) }),
+  ruleDiffers('a code in other letters', edit(["'item-x' from", "'Item-x' from"])),
+  ruleDiffers('a space after a code', edit(["'item-x' from", "'item-x ' from"])),
+  ruleDiffers('an accent in a code as one character or as two', edit(["'item-x' from", "'\u00e9' from"]), { base: edit(["'item-x' from", "'e\u0301' from"]) }),
   ruleDiffers('the ID of a code system', edit(["'demo-cs'", "'demo-cs-2'"])),
   ruleDiffers('one covered code system less', edit([', "Other CS" codes', ' codes'])),
   ruleDiffers('one kind less', edit(["'ClinicianDocumented', 'PatientReport'", "'ClinicianDocumented'"])),
-  ruleDiffers('the other kind', change(TWO_CODES, ["'ClinicianDocumented', 'PatientReport'", "'PatientReport'"]), { base: change(TWO_CODES, ["'ClinicianDocumented', 'PatientReport'", "'ClinicianDocumented'"]) }),
+  ruleDiffersNoQuestion('the other kind', change(TWO_CODES, ["'ClinicianDocumented', 'PatientReport'", "'PatientReport'"]), { base: change(TWO_CODES, ["'ClinicianDocumented', 'PatientReport'", "'ClinicianDocumented'"]) }),
   ruleDiffers('records of any encounter', edit(['encounter same', 'encounter any'])),
   ruleDiffers('what establishes', edit(["established when assertion = 'Affirmed'", "established when assertion = 'Indeterminate'"])),
   ruleDiffers('what refutes', edit(["refuted when assertion = 'Denied'", "refuted when assertion = 'Indeterminate'"])),
@@ -188,6 +198,8 @@ const TABLE: readonly Row[] = [
   needDiffers('another name for the item', edit(['"Item"', '"Item 2"']), { item: 'Item 2' }),
   needDiffers('a dot that moves from the library to the item', edit(['"pkg.a"', '"pkg"'], ['"Item"', '"a.Item"']), { item: 'a.Item' }),
   needDiffers('another patient', BASE, { context: { subject: 'P2' } }),
+  needDiffers('a patient in other letters', BASE, { context: { subject: 'p1' } }),
+  needDiffers('a space after the patient', BASE, { context: { subject: 'P1 ' } }),
   needDiffers('another episode', BASE, { context: { contextEpisode: { known: 'E2' } } }),
   needDiffers('another encounter', BASE, { context: { contextEncounter: { known: 'N2' } } }),
   needDiffers('episode and encounter exchanged', BASE, { context: { contextEpisode: { known: 'N1' }, contextEncounter: { known: 'E1' } } }),
@@ -195,6 +207,8 @@ const TABLE: readonly Row[] = [
   // ---- What the provider is asked
   questionDiffers('another wording', edit(['Does the patient have the item?', 'Is the item present?'])),
   questionDiffers('a space in the wording', edit(['have the item?', 'have  the item?'])),
+  questionDiffers('the wording in other letters', edit(['Does the patient', 'does the patient'])),
+  questionDiffers('an accent in the wording as one character or as two', edit(['the item?', 'caf\u00e9?']), { base: edit(['the item?', 'cafe\u0301?']) }),
   questionDiffers('no question', edit(["  ask clinician 'Does the patient have the item?' answers 'Affirmed', 'Denied'\n", ''])),
 ];
 
@@ -202,7 +216,7 @@ describe('P4.2a the table of evidence rules and questions', () => {
   it.each(TABLE.map((r) => [`${r.what}: rule ${r.rule}, need ${r.need}, question ${r.question}`, r] as const))('%s', (_name, r) => {
     const a = identities(r.base ?? BASE).get('Item')!;
     const b = identities(r.source ?? BASE, { ...CONTEXT, ...r.context }).get(r.item ?? 'Item')!;
-    const verdict = (x: unknown, y: unknown): Verdict => (sameKey(x, y) ? 'same' : 'different');
+    const verdict = (x: unknown, y: unknown): Verdict => (x === null && y === null ? 'none' : sameKey(x, y) ? 'same' : 'different');
     expect({ rule: verdict(a.rule, b.rule), need: verdict(a.need, b.need), question: verdict(a.question, b.question) }).toEqual({ rule: r.rule, need: r.need, question: r.question });
   });
 
@@ -232,6 +246,31 @@ function leaves(value: unknown, path = ''): [string, unknown][] {
   return [[path, `${String(value)} changed`]];
 }
 
+/**
+ * Every member of the compiled types, and whether an identity holds it. The types make these lists complete: a new
+ * member, also an optional one, does not typecheck until it is put here. Then it needs a pair in the table as well.
+ */
+const PROGRAM: Record<keyof CompiledPackage, 'inside' | 'outside'> = {
+  languageVersion: 'inside',
+  capabilityProfileVersion: 'inside',
+  valueSets: 'inside', // only the one that the rule names
+  packageId: 'outside', // it is in the key of the need
+  libraryVersion: 'outside',
+  applicabilityId: 'outside',
+  declarations: 'outside',
+  references: 'outside',
+  dependencyEdges: 'outside',
+  holes: 'outside',
+  kind: 'outside',
+  experimental: 'outside',
+};
+const DECLARATION: Record<keyof Query, 'inside' | 'outside'> = { kind: 'inside', subject: 'inside', output: 'inside', contract: 'inside', id: 'outside', assessment: 'outside', cites: 'outside', location: 'outside' };
+const CONTRACT: Record<keyof ExplicitAssertionContract, 'inside' | 'outside'> = { kind: 'inside', recordType: 'inside', sources: 'inside', valueSet: 'inside', authorityRule: 'inside', admissible: 'inside', establishes: 'inside', refutes: 'inside', location: 'outside' };
+const ADMISSIBLE: Record<keyof ExplicitAssertionContract['admissible'], 'inside'> = { episode: 'inside', encounter: 'inside', assertionKinds: 'inside' };
+const CRITERION: Record<keyof ExplicitAssertionContract['establishes'], 'inside' | 'outside'> = { field: 'inside', enumType: 'inside', value: 'inside', location: 'outside' };
+const EXPANSION: Record<keyof ValueSetExpansion, 'inside'> = { id: 'inside', expansion: 'inside', coveredSystems: 'inside' };
+const QUESTION: Record<keyof AssessmentDescriptor, 'inside' | 'outside'> = { prompt: 'inside', answerType: 'inside', answers: 'inside', location: 'outside' };
+
 describe('P4.2a every field of what is compiled is in an identity or is listed as outside it', () => {
   const r = compileText(edit(["'Affirmed', 'Denied'\n", "'Affirmed', 'Denied'\n  cites \"Source\"\n"]), 'x.ppl');
   if (r.outcome !== 'Compiled') throw new Error(r.diagnostics.map((d) => `${d.span.start.line} ${d.message}`).join('\n'));
@@ -248,6 +287,20 @@ describe('P4.2a every field of what is compiled is in an identity or is listed a
     expect([...inside].filter((path) => outside.has(path))).toEqual([]);
     return { inside: [...inside].sort(), outside: [...outside].sort() };
   }
+
+  it('the lists above agree with what the compiler makes', () => {
+    const all = (members: object) => Object.keys(members).sort();
+    expect(Object.keys(r.package).sort()).toEqual(all(PROGRAM));
+    expect(Object.keys(query).sort()).toEqual(all(DECLARATION));
+    expect(Object.keys(query.contract).sort()).toEqual(all(CONTRACT));
+    expect(Object.keys(query.contract.admissible).sort()).toEqual(all(ADMISSIBLE));
+    expect(Object.keys(query.contract.establishes).sort()).toEqual(all(CRITERION));
+    expect(Object.keys(expansion).sort()).toEqual(all(EXPANSION));
+    expect(Object.keys(query.assessment!).sort()).toEqual(all(QUESTION));
+    // Each member listed as outside can change, and the digest of the rule stays the same.
+    const before = ruleOf(r.package, query);
+    for (const [name, where] of Object.entries(PROGRAM)) if (where === 'outside') expect([name, ruleOf({ ...r.package, [name]: 'changed' }, query)]).toEqual([name, before]);
+  });
 
   it('of the rule', () => {
     const { contract, ...declaration } = query;
@@ -344,6 +397,11 @@ describe('P4.2a the programs of this library', () => {
 
   it.each(NOT_COMPILED)('%s does not compile yet. When it does, take it off the list', (file) => {
     expect(() => identities(readFileSync(join(PROGRAMS, file), 'utf8'))).toThrow();
+  });
+
+  it('only these four have no complete evidence item, so they say nothing below', () => {
+    const empty = programs.filter(([, source]) => identities(source).size === 0).map(([file]) => file);
+    expect(empty).toEqual(['gerd-preview.ppl', 'gerd-progressive-dysphagia.ppl', 'r1-gerd-education-sketch.ppl', 'r1-uti-education-sketch.ppl']);
   });
 
   it.each(programs)('%s keeps its identities when only its writing changes', (_file, source) => {
