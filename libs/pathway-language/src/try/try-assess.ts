@@ -37,8 +37,10 @@ import {
   experimentalCompile,
   experimentalConvertAcceptedAssessment,
   experimentalExecuteFromRawRecords,
+  experimentalExecuteFromRecords,
   experimentalNextAssessmentInput,
   experimentalQueryNeed,
+  experimentalQueryNeedFromRecords,
   experimentalReevaluateAssessmentTransition,
   experimentalValidateAssessmentResponse,
   QueryNeedConfigurationError,
@@ -324,8 +326,10 @@ function request(argv: readonly string[], cwd: string): Out {
   // The engine, on the selected query only. The context encounter is copied once; that copy produces
   // the key and, for an episode-only key, the request's origin (R7 §3.5).
   const captured = { ...input, contextEncounter: strict(input.contextEncounter, 'contextEncounter', fail) } as RawExecutionInput;
-  const execution = experimentalExecuteFromRawRecords(pkg, captured);
-  const need = experimentalQueryNeed({ ...captured, package: pkg, query: queryId });
+  // A case is given to the engine as the typed records it holds (cards P5.7a, P5.7b). TEMPORARY P5.8: the JSON scenario.
+  const typed = start === null ? null : patientInput(start)!;
+  const execution = typed === null ? experimentalExecuteFromRawRecords(pkg, captured) : experimentalExecuteFromRecords({ ...typed, package: pkg });
+  const need = typed === null ? experimentalQueryNeed({ ...captured, package: pkg, query: queryId }) : experimentalQueryNeedFromRecords({ ...typed, package: pkg, query: queryId });
   const decl = pkg.declarations.find((d) => d.id === queryId) as { assessment?: { prompt: string; answers: Record<string, { enum: string }> } } | undefined;
 
   let reason: string | null = null;
