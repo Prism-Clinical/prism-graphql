@@ -30,6 +30,7 @@ import {
 import { descriptorDigest } from '../assessment';
 import { assessmentRequestRecord } from '../try/try-assess';
 import { run as runCli, scenarioInput } from '../try/try-ppl';
+import { oldForm } from '../s1/payload';
 
 type J = { [k: string]: any };
 const ROOT = join(__dirname, '..', '..');
@@ -126,13 +127,15 @@ const harness = (id: string) => ({ id: `cov-assess-${id}`, appliesTo: { snapshot
 const next = (id: string) => ({ id, coverage: [...CHART.coverage.map((c: J) => ({ ...c, id: `cov-chart-${id}`, appliesTo: { snapshot: id } })), harness(id)], failures: [], rejectedItems: [] });
 const transition = (pkg: CompiledPackage, requests: J[], accepted: unknown[], parent: Content = ROOT_CONTENT, registry: J[] = ROOT_REGISTRY, id = 'snap-2') =>
   experimentalNextAssessmentInput({ package: pkg, parent, requests, registry, accepted, next: next(id) } as never) as unknown as J;
-const childOf = (t: J): Content => ({ revisions: t.revisions, retractions: t.retractions, snapshot: t.snapshot });
+/** The child as JSON content: typed answer records in their old form (card P3.15). */
+const childOf = (t: J): Content => oldForm({ revisions: t.revisions, retractions: t.retractions, snapshot: t.snapshot }) as Content;
 const reeval = (pkg: CompiledPackage, query: string, t: unknown, ctx: J, over: J = {}) =>
   experimentalReevaluateAssessmentTransition({ package: pkg, query, transition: t, subject: 'P1', contextEpisode: { known: 'E1' }, contextEncounter: ctx, ...over } as never) as unknown as J;
 const need = (pkg: CompiledPackage, query: string, content: Content, ctx: J) => experimentalQueryNeed({ ...input(content, ctx), package: pkg, query } as never) as unknown as J;
 const ev = (n: J) => n.queryEvidence.evidence as J;
 const refs = (ids: J[]) => ids.map((n) => `${n.revision.source}/${n.revision.localId}@${n.revision.revision}`);
-const deep = (v: unknown) => JSON.stringify(v);
+/** Typed records are read in their old form (card P3.15). */
+const deep = (v: unknown) => JSON.stringify(oldForm(v));
 
 /** One accepted episode-only answer (origin = validation = ctx) and its transition. */
 function eoLoop(ctx: J, pkg: CompiledPackage = EO, query = Q) {
@@ -323,7 +326,7 @@ describe('R8b B4 step 12a: D-R7-5(a)', () => {
     expect(validate(EO, requests, N2, submission(r1))).toStrictEqual(REJECTED);
     const a2 = validate(EO, requests, N2, submission(r2, 'resp-2'));
     expect([a2.outcome, a2.originEncounter, a2.payloadDigest]).toStrictEqual(['accepted', N2, PAYLOAD_EO_2]);
-    const rec = experimentalConvertAcceptedAssessment({ package: EO, query: Q, accepted: a2 }) as J;
+    const rec = oldForm(experimentalConvertAcceptedAssessment({ package: EO, query: Q, accepted: a2 })) as J;
     expect([rec.key.localId, rec.encounter, rec.provenance]).toStrictEqual([LOCAL_2, 'N2', { acquisition: 'req-2', sourceRecordRef: 'resp-2' }]);
   });
   it('L6: same-encounter controls unchanged (no originEncounter; N2 and unknown not current)', () => {
@@ -345,7 +348,7 @@ describe('R8b B5: the record encounter is the origin', () => {
   });
   it('B5-2: an unknown origin omits the member; every other member and its order unchanged', () => {
     const { accepted } = eoLoop(UNK);
-    const rec = experimentalConvertAcceptedAssessment({ package: EO, query: Q, accepted }) as J;
+    const rec = oldForm(experimentalConvertAcceptedAssessment({ package: EO, query: Q, accepted })) as J;
     expect('encounter' in rec).toBe(false);
     const { encounter: _e, ...expected } = CONTROL_RECORD;
     expect(deep(rec)).toBe(deep(expected));
@@ -362,10 +365,10 @@ describe('R8b B5: the record encounter is the origin', () => {
 describe('R8b B6: request equality including the origin; record encounters', () => {
   it('B6-1 and B6-2: the child appends the converted record; the entry lists the acceptance', () => {
     const k = eoLoop(N1);
-    expect(k.t.revisions).toStrictEqual([CONTROL_RECORD]);
+    expect(oldForm(k.t.revisions)).toStrictEqual([CONTROL_RECORD]);
     expect(k.t.entry.accepted).toStrictEqual([{ requestId: 'req-1', responseId: 'resp-1', payloadDigest: PAYLOAD_EO_1 }]);
     const u = eoLoop(UNK);
-    expect('encounter' in u.t.revisions[0]).toBe(false);
+    expect('encounter' in (oldForm(u.t.revisions) as J[])[0]!).toBe(false);
   });
   it('L8(vi)a/b: an acceptance whose request record differs (origin or shape) is refused', () => {
     const { req, accepted } = eoLoop(N1);
@@ -406,7 +409,7 @@ describe('R8b B6: request equality including the origin; record encounters', () 
     const aa = validate(MIX, [ra, rb], N1, submission(ra, 'resp-a'));
     const ab = validate(MIX, [ra, rb], N1, submission(rb, 'resp-b'));
     const t = transition(MIX, [ra, rb], [ab, aa]);
-    expect(t.revisions.map((r: J) => [r.provenance.acquisition, r.encounter])).toEqual([['req-a', 'N1'], ['req-b', 'N1']]);
+    expect((oldForm(t.revisions) as J[]).map((r: J) => [r.provenance.acquisition, r.encounter])).toEqual([['req-a', 'N1'], ['req-b', 'N1']]);
     expect(t.entry.accepted.map((a: J) => a.requestId)).toEqual(['req-a', 'req-b']);
     expect(reeval(MIX, Q, t, N1).responses.map((r: J) => r.requestId)).toEqual(['req-a']);
     expect(reeval(MIX, QE, t, N1).responses.map((r: J) => r.requestId)).toEqual(['req-b']);

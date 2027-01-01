@@ -13,9 +13,11 @@
  */
 import { createHash } from 'node:crypto';
 import { AssessmentValidationConfigurationError, boundAcceptance } from './assessment';
-import { compiledKind, detach } from './compile/compile';
+import { compiledKind } from './compile/compile';
 import type { CompiledDeclaration, CompiledPackage, ExplicitAssertionContract } from './compile/types';
 import { readFields } from './identity';
+import { absent, buildRecord, present } from './record/build';
+import type { EvidenceRecord } from './record/types';
 import { canonicalJson } from './s1/payload';
 
 /** A harness defect: never evidence, never patient uncertainty. */
@@ -33,7 +35,10 @@ export interface AssessmentConversionInput {
   readonly accepted: unknown;
 }
 
-/** B2b §3. A DemoAssessment revision; field order as published. Detached and deep-frozen. */
+/**
+ * B2b §3. A DemoAssessment revision as it is in snapshot content and in every digest: the old form of the typed
+ * record that the conversion returns (`snapshotContent` of it). Field order as published.
+ */
 export interface AssessmentEvidenceRecord {
   readonly key: { readonly source: typeof RESPONSE_SOURCE; readonly localId: string };
   readonly revision: '1';
@@ -64,7 +69,7 @@ export const responseRecordLocalId = (requestId: string, responseId: string) =>
  * this exact package object and query, the very object B4 returned); then the record, from the
  * verified acceptance and the owning compiled query only.
  */
-export function convertAcceptedAssessment(input: AssessmentConversionInput): AssessmentEvidenceRecord {
+export function convertAcceptedAssessment(input: AssessmentConversionInput): EvidenceRecord {
   const fail = (m: string, cause?: unknown): never => {
     throw new AssessmentConversionConfigurationError(m, cause === undefined ? undefined : { cause });
   };
@@ -96,17 +101,23 @@ export function convertAcceptedAssessment(input: AssessmentConversionInput): Ass
   // Never the validation or any later context: the key's encounter, else the bound acceptance's origin.
   const origin = 'encounter' in needKey ? { known: needKey.encounter } : accepted.originEncounter;
   if (!origin) return fail(`${queryId}: an episode-only acceptance without its origin encounter`);
-  return detach({
+  // A typed record (card P3.14). It has no date: when the answer was given is not a field of the record (B2b §3).
+  return buildRecord({
     key: { source: RESPONSE_SOURCE, localId: responseRecordLocalId(requestId, responseId) },
     revision: '1',
-    recordType: query.contract.recordType,
-    subject: needKey.subject,
-    episode: needKey.episode,
-    ...('known' in origin ? { encounter: origin.known } : {}),
-    concept: { system: concept!.system, code: concept!.code },
-    assertion: accepted.reportedAssertion,
-    assertionKind: 'ClinicianDocumented',
-    author: { actor: accepted.actorId, permissions: [] },
-    provenance: { acquisition: requestId, sourceRecordRef: responseId },
-  } as AssessmentEvidenceRecord);
+    recordType: present(query.contract.recordType),
+    subject: present(needKey.subject),
+    supersedes: absent,
+    episode: present(needKey.episode),
+    encounter: 'known' in origin ? present(origin.known) : absent,
+    concept: present([{ system: present(concept!.system), code: present(concept!.code) }]),
+    assertion: present(accepted.reportedAssertion),
+    assertionKind: present('ClinicianDocumented'),
+    author: present({ actor: present(accepted.actorId), permissions: present([]) }),
+    provenance: present({ acquisition: present(requestId), sourceRecordRef: present(responseId) }),
+    observed: absent,
+    recorded: absent,
+    storedAt: absent,
+    unrecognized: [],
+  });
 }

@@ -18,6 +18,7 @@ import {
   type CompiledPackage,
 } from '../index';
 import { gerd, uti } from './support/programs';
+import { oldForm } from '../s1/payload';
 
 const TEXT = { G: gerd, H: uti };
 type P = 'G' | 'H';
@@ -32,7 +33,8 @@ const PKG = { G: compiled('G'), H: compiled('H') };
 const sorted = (v: unknown): string =>
   Array.isArray(v) ? `[${v.map(sorted).join(',')}]` : v !== null && typeof v === 'object' ? `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${sorted((v as Record<string, unknown>)[k])}`).join(',')}}` : JSON.stringify(v);
 const sha = (v: unknown) => createHash('sha256').update(sorted(v), 'utf8').digest('hex');
-const json = <T>(v: T): T => JSON.parse(JSON.stringify(v));
+/** Typed records are read in their old form (card P3.15). */
+const json = <T>(v: T): T => JSON.parse(JSON.stringify(oldForm(v)));
 
 // ---------- B2a/B2b values
 

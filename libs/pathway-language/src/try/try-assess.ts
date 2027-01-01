@@ -44,6 +44,7 @@ import {
 } from '../index';
 import { descriptorDigest, SNAPSHOT_CONTENT_SCHEME, strict, structuredDigest, type Obj } from '../assessment';
 import { responseRecordLocalId } from '../assessment-record';
+import { oldForm } from '../s1/payload';
 import { checkStatements, HARNESS_ATTESTOR } from '../assessment-snapshot';
 import { InputError, scenarioInput } from './try-ppl';
 
@@ -328,7 +329,8 @@ function respond(argv: readonly string[], cwd: string): Out {
   // Accepted. The harness's answer-channel statements, one per (recordType, subject) cell of the
   // child's s-assess records; B6 relies on them only after its answer-channel check (B2b-P4).
   const query = result.needKey.query.id;
-  const record = experimentalConvertAcceptedAssessment({ package: pkg, query, accepted: result });
+  // The trial keeps its state as JSON files, so it reads and writes the old form of the typed answer record (TEMPORARY P5.8).
+  const record = oldForm(experimentalConvertAcceptedAssessment({ package: pkg, query, accepted: result }));
   const cells = new Map<string, { recordType: unknown; subject: unknown }>();
   for (const r of [...(input.revisions as unknown[]), record]) {
     if (isObject(r) && isObject(r.key) && r.key.source === RESPONSE_SOURCE) cells.set(JSON.stringify([r.recordType, r.subject]), { recordType: r.recordType, subject: r.subject });
@@ -354,7 +356,7 @@ function respond(argv: readonly string[], cwd: string): Out {
     }
   };
   try {
-    create(childPath, json(scenarioFile(`Snapshot ${nextId}: ${headId} plus accepted response ${result.responseId} to ${result.requestId}.`, (parentFile as Json).context as Json, transition)));
+    create(childPath, json(scenarioFile(`Snapshot ${nextId}: ${headId} plus accepted response ${result.responseId} to ${result.requestId}.`, (parentFile as Json).context as Json, oldForm(transition) as typeof transition)));
     create(tmp, json(transition.registry));
     renameSync(tmp, f.registry);
   } catch (e) {

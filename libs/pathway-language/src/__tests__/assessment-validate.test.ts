@@ -602,13 +602,10 @@ describe('strict capture of fingerprinted content and trusted state (B4 review F
       hide(snap.coverage[0]!, Symbol('hidden'), 'x');
       return input('G', { snapshot: snap });
     }, /snapshot\/coverage\/0: NotPlainData/],
-    // Card P3.14: a value made by the record builder is not plain data. Copied, it would be misread as a JSON record.
-    ['typed coverage statement', () => {
-      const snap = snapshot('snap-1');
-      (snap.coverage as unknown[])[0] = BUILT;
-      return input('G', { snapshot: snap });
-    }, /snapshot\/coverage\/0: NotPlainData/],
-    ['typed value in the revision list', () => withRecord(BUILT), /revisions\/0: NotPlainData/],
+    // Cards P3.14 and P3.15: a typed record or statement is content where its kind belongs, and is never copied
+    // (a copy would be misread as a JSON record). Anywhere else it is not plain data.
+    ['typed statement in the revision list', () => withRecord(BUILT), /revisions\/0: a built CoverageStatement, not an EvidenceRecord/],
+    ['typed statement in the trusted requests', () => input('G', { requests: [BUILT, request('H')] }), /requests\/0: NotPlainData/],
     ['symbol key on the snapshot', () => input('G', { snapshot: hide(snapshot('snap-1'), Symbol('hidden'), 'x') }), /snapshot: NotPlainData/],
     ['symbol key on a trusted request', () => input('G', { requests: [hide(request('G'), Symbol('hidden'), 'x'), request('H')] }), /requests\/0: NotPlainData/],
     ['extra member on the request list', () => input('G', { requests: hide([request('G'), request('H')], 'extra', 'x') }), /requests\/extra: NotPlainData/],

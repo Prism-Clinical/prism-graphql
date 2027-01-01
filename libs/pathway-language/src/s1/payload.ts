@@ -326,11 +326,13 @@ function observedInput(observed: EvidenceRecord['observed'], where: string): Jso
  * bits do not hold exactly (card P4.4).
  */
 export function oldRecord(given: EvidenceRecord): { readonly old: JsonObject; readonly observed: JsonValue | undefined } {
-  const { key, revision, concept, observed, recorded: _recorded, storedAt: _storedAt, unrecognized, ...fields } = given;
+  const { key, revision, observed, recorded: _recorded, storedAt: _storedAt, unrecognized, ...fields } = given;
+  const { concept } = given;
   const where = `The record ${key.source}:${key.localId}:${revision}`;
   // A list of one is exactly the `concept` object of a record with one code, so its digest is what it was.
   // Two or more are the list, in the order sent (card P3.11a). None is chosen and none is sorted.
   const one: Field<unknown> = concept.state === 'present' && concept.value.length === 1 ? { state: 'present', value: concept.value[0] } : concept;
+  // `concept` keeps its place among the members, so the old form of a record reads in the order it was stated.
   const old = withUnrecognized({ key: { ...key }, revision, ...members({ ...fields, concept: one }, where) }, unrecognized, where);
   return { old, observed: observedInput(observed, where) };
 }
@@ -364,6 +366,67 @@ export function oldStatement(given: Statement): ReceivedStatement {
   const where = `The statement ${id}`;
   const applies: Field<unknown> = appliesTo.state === 'present' ? { state: 'present', value: { snapshot: appliesTo } } : appliesTo;
   return withUnrecognized({ id, ...members({ appliesTo: applies, ...(fields as { [name: string]: Field<unknown> }) }, where) }, unrecognized, where);
+}
+
+// ---------- The content of a snapshot (card P3.15)
+
+export const TYPED_CONTENT_SCHEME = 'ppl-typed-content/0';
+
+/** A stated stored-at time as it goes into snapshot content. A malformed one is wrapped, as `observed` is. */
+const storedInput = (storedAt: Field<string>, where: string): JsonValue | undefined =>
+  storedAt.state === 'absent' ? undefined : storedAt.state === 'malformed' ? { malformed: plain(storedAt, `${where}.storedAt`) as JsonValue } : storedAt.value;
+
+/** `old` itself when no date is stated; otherwise `old` beside each stated date, under the date's own name. */
+function dated(old: JsonObject, dates: { readonly [name: string]: JsonValue | undefined }): JsonObject {
+  const stated = Object.entries(dates).filter(([, value]) => value !== undefined) as [string, JsonValue][];
+  return stated.length === 0 ? old : { scheme: TYPED_CONTENT_SCHEME, content: old, ...Object.fromEntries(stated) };
+}
+
+/**
+ * What a typed value is in the content digest of a snapshot (card P3.15). This is the one place that says so.
+ *
+ * A snapshot is a saved copy of what a care plan saw, and nothing in it is dropped (B2b-P7). So the content of a
+ * record is its old digest input and each of its three dates that is stated: `observed`, `recorded` and
+ * `storedAt`, each under its own name, so that no date is taken for another. A retraction has its stored-at
+ * time. A value with no date stated is exactly its old form, so its digest is what it was before dates.
+ *
+ * This is not the identity of a record: that uses the observed date alone (card P3.10), so the same record
+ * with another stored-at time is still the same record in a new snapshot. It does mean that a snapshot sent
+ * again under its ID with another date is other content, and is refused. A service saves the dates with the
+ * snapshot and sends them back as saved; a re-import or a migration makes a new snapshot.
+ *
+ * A value that is not typed is its own content, as it always was (TEMPORARY P5.8).
+ */
+export function snapshotContent(given: unknown): JsonValue {
+  const kind = builtKind(given);
+  if (kind === 'EvidenceRecord') {
+    const record = given as EvidenceRecord;
+    const where = `The record ${record.key.source}:${record.key.localId}:${record.revision}`;
+    const { old, observed } = oldRecord(record);
+    return dated(old, { observed, recorded: observedInput(record.recorded, where), storedAt: storedInput(record.storedAt, where) });
+  }
+  if (kind === 'Retraction') {
+    const retraction = given as Retraction;
+    return dated(oldRetraction(retraction), { storedAt: storedInput(retraction.storedAt, `The retraction ${retraction.key.source}:${retraction.id}`) });
+  }
+  if (kind === 'CoverageStatement' || kind === 'AcquisitionFailure' || kind === 'RejectedItem') return oldStatement(given as Parameters<typeof oldStatement>[0]);
+  return given as JsonValue;
+}
+
+/** The old form of a value of snapshot content, without its dates: what the assessment checks read of a record. */
+export function contentRecord(content: JsonValue): JsonValue {
+  return isObject(content) && content['scheme'] === TYPED_CONTENT_SCHEME && isObject(content['content']) ? content['content'] : content;
+}
+
+/**
+ * A value with every typed item in it replaced by its old form, without its dates. What the JSON trial runner
+ * writes to its files and what tests compare (TEMPORARY P5.8). Never a digest input: that is `snapshotContent`.
+ */
+export function oldForm(v: unknown): unknown {
+  if (builtKind(v) !== null) return contentRecord(snapshotContent(v));
+  if (Array.isArray(v)) return v.map(oldForm);
+  if (v !== null && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, oldForm(x)]));
+  return v;
 }
 
 // ---------- What the later stages read of a retained record (card P3.11): a field in its three states.

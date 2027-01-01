@@ -27,6 +27,9 @@ import {
   type CompiledPackage,
 } from '../index';
 import { demo, gerd, uti } from './support/programs';
+import { absent, buildCoverage, buildRecord, builtKind, present } from '../record/build';
+import { oldForm } from '../s1/payload';
+import { isRefused, readMoment } from '../time';
 
 const ROOT = join(__dirname, '../..');
 type P = 'G' | 'H';
@@ -41,7 +44,8 @@ const PKG = { G: compiled(source('G')), H: compiled(source('H')) };
 const sorted = (v: unknown): string =>
   Array.isArray(v) ? `[${v.map(sorted).join(',')}]` : v !== null && typeof v === 'object' ? `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${sorted((v as Record<string, unknown>)[k])}`).join(',')}}` : JSON.stringify(v);
 const sha = (v: unknown) => createHash('sha256').update(sorted(v), 'utf8').digest('hex');
-const json = <T>(v: T): T => JSON.parse(JSON.stringify(v));
+/** Typed records are read in their old form (card P3.15). */
+const json = <T>(v: T): T => JSON.parse(JSON.stringify(oldForm(v)));
 
 // ---------- B2a/B2b values
 
@@ -143,7 +147,7 @@ describe('before/after for both programs (W0–W2)', () => {
     const ev = (r.after.execution.outputs['q.demo'] as unknown as { evidence: { supportingEvidenceIds: unknown[]; provenance: { ref: unknown; occurrences: unknown[] }[] } }).evidence;
     expect(json(ev.supportingEvidenceIds)).toStrictEqual([{ revision: resp!.record }]);
     expect(json(ev.provenance)).toStrictEqual([{ ref: { revision: resp!.record }, occurrences: [resp!.provenance] }]);
-    const rec = (t.revisions as { key: { source: string; localId: string }; provenance: unknown }[]).find((x) => x.key.localId === resp!.record.localId);
+    const rec = (json(t.revisions) as unknown as { key: { source: string; localId: string }; provenance: unknown }[]).find((x) => x.key.localId === resp!.record.localId);
     expect(json(rec!.provenance)).toStrictEqual({ acquisition: 'req-g-1', sourceRecordRef: 'resp-g-1' });
     expect(json(r.after.need.queryEvidence.evidence)).toStrictEqual(json(ev));
   });
@@ -335,5 +339,101 @@ describe('R4: a complete Recommendation no longer blocks normal reevaluation', (
 
   it('the package binding still holds: a transition built for the plain package is not reevaluated under the Recommendation package', () => {
     rejects(() => run('G', transition('G', 'affirmed'), {}, withRec()), /another package object/);
+  });
+});
+
+// ---------- Typed records in snapshot content (cards P3.14 and P3.15)
+
+describe('typed records in the assessment loop (cards P3.14, P3.15)', () => {
+  const at = (text: string) => {
+    const m = readMoment(text);
+    if (isRefused(m)) throw new Error(m.refused);
+    return m;
+  };
+  const S1 = '2026-12-21T09:30:00.000Z';
+  const S2 = '2026-12-22T10:00:00.000Z';
+  /** `chartRecord('r1', 'Indeterminate')` as a typed record, with a stored-at time when one is given. */
+  const typedChart = (storedAt?: string) =>
+    buildRecord({
+      key: { source: 's1', localId: 'r1' }, revision: '1', recordType: present(T), subject: present('P1'), supersedes: absent, episode: present('E1'), encounter: present('N1'),
+      concept: present([{ system: present('demo-cs'), code: present('item-x') }]), assertion: present('Indeterminate'), assertionKind: present('ClinicianDocumented'),
+      author: present({ actor: present('u1'), permissions: present([]) }), provenance: present({ acquisition: present('a0'), sourceRecordRef: present('s1:r1:1') }),
+      observed: absent, recorded: absent, storedAt: storedAt === undefined ? absent : present(at(storedAt)), unrecognized: [],
+    });
+  const typedCoverage = (s: ReturnType<typeof chart>) =>
+    buildCoverage({ id: s.id, appliesTo: present(s.appliesTo.snapshot), recordType: present(s.recordType), subject: present(s.subject), sources: present(s.sources), status: present(s.status as 'Complete'), attestedBy: present(s.attestedBy), unrecognized: [] });
+  const typedStatements = (id: string) => ({ id, coverage: [chart(id), harness(id)].map(typedCoverage), failures: [], rejectedItems: [] });
+  const old = chartRecord('r1', 'Indeterminate');
+  /** What the content digest holds for the record, written out here by hand: the old form beside the stated date, under its own name. */
+  const stored = (storedAt: string) => ({ scheme: 'ppl-typed-content/0', content: old, storedAt });
+  const registered = (revisions: unknown[]) => [{ snapshotId: 'snap-1', contentDigest: digestOf(content('snap-1', revisions)), parent: null, accepted: [] }];
+  const ask = (revisions: unknown[], registry: unknown[], snapshot: unknown = typedStatements('snap-1')) =>
+    validate({
+      package: PKG.G, subject: 'P1', contextEpisode: E1, contextEncounter: N1, revisions, retractions: [], snapshot, requests: [request('G')], registry,
+      actor: { actorId: ACTOR, grants: [{ action: 'respond-assessment', subject: 'P1' }] },
+      submission: { envelope: 'ppl-assessment-response/0', requestId: 'req-g-1', responseId: 'resp-g-1', binding: { needKey: needKey('G'), descriptorDigest: request('G').descriptorDigest, originSnapshot: 'snap-1' }, answer: 'affirmed' },
+    } as never);
+
+  it('a typed record with no date is exactly the content it was as JSON: the registered digest is unchanged', () => {
+    expect(ask([typedChart()], registered([old]))).toMatchObject({ outcome: 'accepted' });
+    expect(ask([old], registered([old]), statements('snap-1'))).toMatchObject({ outcome: 'accepted' });
+  });
+
+  it('a stated stored-at time is part of the content, under its own name', () => {
+    expect(ask([typedChart(S1)], registered([stored(S1)]))).toMatchObject({ outcome: 'accepted' });
+    // The digest of the dateless content no longer fits, and neither does another date.
+    expect(() => ask([typedChart(S1)], registered([old]))).toThrow(/content differs from the content registered under that ID/);
+  });
+
+  it('the same snapshot ID sent again with another stored-at time, or without it, is refused, and the message says what to do', () => {
+    const registry = registered([stored(S1)]);
+    for (const again of [typedChart(S2), typedChart()]) {
+      expect(() => ask([again], registry)).toThrow(/snapshot "snap-1" content differs .* stored-at dates of a typed record are part of the content: a snapshot sent again states them exactly as saved/);
+    }
+  });
+
+  it('a built value of the wrong kind is refused where it stands; trusted state stays plain data', () => {
+    expect(() => ask([typedCoverage(chart('snap-1'))], registered([old]))).toThrow(/revisions\/0: a built CoverageStatement, not an EvidenceRecord/);
+    expect(() => ask([old], registered([old]), { ...statements('snap-1'), failures: [typedChart()] })).toThrow(/snapshot\/failures\/0: a built EvidenceRecord, not an AcquisitionFailure/);
+    expect(() => ask([old], [typedChart()])).toThrow(/registry\/0: NotPlainData/);
+  });
+
+  /** The whole loop over typed content: accepted, appended as a typed record, evaluated. */
+  const typedLoop = (storedAt: string) => {
+    const registry = registered([stored(storedAt)]);
+    const parent = { revisions: [typedChart(storedAt)], retractions: [], snapshot: typedStatements('snap-1') };
+    const accepted = ask(parent.revisions, registry);
+    if (accepted.outcome !== 'accepted') throw new Error(JSON.stringify(accepted));
+    return nextInput({ package: PKG.G, parent, requests: [request('G')], registry, accepted: [accepted], next: typedStatements('snap-2') } as never);
+  };
+
+  it('the answer is appended as a typed record; the child digest is the old forms, the dates and nothing else', () => {
+    const t = typedLoop(S1);
+    expect(t.revisions.map(builtKind)).toStrictEqual(['EvidenceRecord', 'EvidenceRecord']);
+    expect(t.revisions[0]).toBe(t.revisions[0]);
+    const answer = json(t.revisions[1]);
+    expect(answer).toMatchObject({ key: ref('G').revision && { source: 's-assess', localId: ref('G').revision.localId }, assertion: 'Affirmed', provenance: { acquisition: 'req-g-1', sourceRecordRef: 'resp-g-1' } });
+    expect(json(t.contentDigest)).toStrictEqual(digestOf(content('snap-2', [stored(S1), answer])));
+    const r = run('G', t);
+    expect(json({ ...(r.after.execution.outputs['q.demo'] as { evidence: Record<string, unknown> }).evidence, provenance: undefined })).toMatchObject({ status: 'Known', value: true });
+    expect(json(r.after.need.need)).toStrictEqual({ kind: 'none' });
+  });
+
+  it('a new snapshot under its own ID, with the same record stored at another time, still carries the saved answer', () => {
+    // Record identity uses the observed date alone (card P3.10), so a re-import that changes only stored-at
+    // makes other snapshot content but the same records, and the provider's answer counts as before.
+    const t = typedLoop(S1);
+    const answer = t.revisions[1];
+    const evaluate = (id: string, storedAt: string) => {
+      const input = { subject: 'P1', contextEpisode: E1, contextEncounter: N1, revisions: [typedChart(storedAt), answer], retractions: [], snapshot: typedStatements(id) };
+      return json({ outputs: execute(PKG.G, input as never).outputs, need: queryNeed({ ...input, package: PKG.G, query: 'q.demo' } as never).need });
+    };
+    const saved = evaluate('snap-2', S1);
+    const reimported = evaluate('snap-9', S2);
+    expect(reimported).toStrictEqual(saved);
+    expect((saved.outputs as Record<string, { evidence: unknown }>)['q.demo']!.evidence).toMatchObject({ status: 'Known', value: true, supportingEvidenceIds: [ref('G')] });
+    expect(saved.need).toStrictEqual({ kind: 'none' });
+    // The two snapshots are still different content.
+    expect(digestOf(content('snap-9', [stored(S2)]))).not.toStrictEqual(digestOf(content('snap-9', [stored(S1)])));
   });
 });

@@ -10,12 +10,14 @@
  * not a historical "Need satisfied" event (lifecycle, fulfilled-by and program materiality: not here).
  */
 import { sameEncounterContext, strict } from './assessment';
+import type { AssessmentEvidenceRecord } from './assessment-record';
 import { verifiedTransition, type SnapshotContent } from './assessment-snapshot';
 import { compiledKind, detach } from './compile/compile';
 import type { CompiledPackage } from './compile/types';
 import { executeFromRawRecords, type RawExecutionInput, type RawExecutionResult } from './execute/raw';
 import { contractDigest, contractDigestProjection, readFields, type ContractDigest } from './identity';
 import { queryNeed, type QueryNeedResult } from './need';
+import { contentRecord, snapshotContent } from './s1/payload';
 import type { JsonValue } from './s1/types';
 import type { EncounterBinding } from './s3/types';
 
@@ -131,13 +133,10 @@ export function reevaluateAssessmentTransition(input: AssessmentReevaluationInpu
     context: { subject, contextEpisode, contextEncounter },
     parent: t.parent.snapshot.id,
     child: child.snapshot.id,
-    responses: responses.map(({ requestId, responseId, record }) => ({
-      requestId,
-      responseId,
-      record: { source: record.key.source, localId: record.key.localId, revision: record.revision },
-      reportedAssertion: record.assertion,
-      provenance: record.provenance,
-    })),
+    responses: responses.map(({ requestId, responseId, record }) => {
+      const old = contentRecord(snapshotContent(record)) as unknown as AssessmentEvidenceRecord;
+      return { requestId, responseId, record: { source: old.key.source, localId: old.key.localId, revision: old.revision }, reportedAssertion: old.assertion, provenance: old.provenance };
+    }),
     before,
     after,
     notClaimed: ['NeedSatisfaction', 'Lifecycle', 'FulfilledBy', 'ProgramMateriality'],

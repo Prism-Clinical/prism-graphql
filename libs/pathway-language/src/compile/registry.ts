@@ -4,12 +4,16 @@
  * compiler and the text compiler; `compile.ts` re-exports `compiledKind` and `detach`.
  */
 
+import { builtKind } from '../record/build';
+
 /**
  * A detached, deep-frozen copy of a JSON-like value. Every key becomes an own data property via
  * defineProperty, so user-chosen names such as `__proto__` or `constructor` survive enumeration and
  * serialization, and later edits to the source can never reach a compiled package.
  */
 export function detach<T>(v: T): T {
+  // A built record or statement is frozen already, and a copy of one is no longer one (card P3.15).
+  if (builtKind(v) !== null) return v;
   if (Array.isArray(v)) return Object.freeze(v.map(detach)) as unknown as T;
   if (v !== null && typeof v === 'object') {
     const out = {};

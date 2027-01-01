@@ -12,20 +12,22 @@
  * copied, never rebuilt; new records come only from B5 conversion of genuine B4 acceptances. Nothing
  * is persisted, evaluated or reevaluated here (B7).
  */
-import { convertAcceptedAssessment, AssessmentConversionConfigurationError, RESPONSE_SOURCE, responseRecordLocalId, type AssessmentEvidenceRecord } from './assessment-record';
+import { convertAcceptedAssessment, AssessmentConversionConfigurationError, RESPONSE_SOURCE, responseRecordLocalId } from './assessment-record';
 import {
   boundQuery,
   byCodeUnits,
   checkRegistry,
+  contentDigestOf,
+  DATES_NOTE,
   list,
   members,
   nonEmpty,
   pairKey,
   parseRequests,
   same,
-  SNAPSHOT_CONTENT_SCHEME,
   strict,
-  structuredDigest,
+  strictRegistered,
+  strictSnapshot,
   type AcceptanceEntry,
   type AcceptedAssessment,
   type AssessmentRequest,
@@ -37,6 +39,8 @@ import {
 import { compiledKind, detach } from './compile/compile';
 import type { CompiledPackage } from './compile/types';
 import { readFields } from './identity';
+import type { EvidenceRecord } from './record/types';
+import { contentRecord, snapshotContent } from './s1/payload';
 import type { JsonValue } from './s1/types';
 
 /** A harness defect: never an outcome, never patient uncertainty. Nothing is produced. */
@@ -91,7 +95,7 @@ export interface TransitionResponse {
   readonly needKey: AcceptedAssessment['needKey'];
   /** The request's origin, present iff `needKey` has no `encounter` (R7 §3.5, B6 row). */
   readonly originEncounter?: AcceptedAssessment['originEncounter'];
-  readonly record: AssessmentEvidenceRecord;
+  readonly record: EvidenceRecord;
 }
 /** INTERNAL (for B7): what B6 verified for an output it returned. Deep-frozen; private. */
 export interface VerifiedTransition {
@@ -177,7 +181,8 @@ const cell = (recordType: JsonValue | undefined, subject: JsonValue | undefined)
 export function checkStatements(next: Obj, id: string, fail: (m: string) => never): Set<string> {
   const cells = new Set<string>();
   for (const name of STATEMENT_LISTS) {
-    for (const [i, s] of list(next[name], `/${name}`, (p, problem) => fail(`next${p}: ${problem}`)).entries()) {
+    for (const [i, given] of list(next[name], `/${name}`, (p, problem) => fail(`next${p}: ${problem}`)).entries()) {
+      const s = snapshotContent(given);
       const at = `next/${name}/${i}`;
       if (!isObj(s) || typeof s.id !== 'string') fail(`${at}: a statement must be an object with a string id`);
       const st = s as Obj;
@@ -228,22 +233,25 @@ export function nextAssessmentInput(input: NextAssessmentInputInput): NextAssess
 
   // Parent: content must equal what its ID was registered with; history stays linear.
   const pBad: Bad = (p, problem) => fail(`parent${p}: ${problem}`);
-  const parent = members(strict(f.get('parent'), 'parent', fail), '', ['revisions', 'retractions', 'snapshot'], pBad);
+  const parent = members(strictRegistered(f.get('parent'), 'parent', fail) as JsonValue, '', ['revisions', 'retractions', 'snapshot'], pBad);
   const ps = members(parent.snapshot, '/snapshot', ['id', ...STATEMENT_LISTS], pBad);
   const parentId = nonEmpty(ps.id!, '/snapshot/id', pBad);
   const revisions = list(parent.revisions, '/revisions', pBad);
   const retractions = list(parent.retractions, '/retractions', pBad);
-  const digestOf = (rev: readonly JsonValue[], s: Obj, what: string) =>
-    structuredDigest({ scheme: SNAPSHOT_CONTENT_SCHEME, revisions: rev, retractions, coverage: s.coverage!, failures: s.failures!, rejectedItems: s.rejectedItems! } as unknown as { scheme: string } & Obj, what, fail);
+  // Typed items are read through their content (card P3.15): the old form, without the dates.
+  const old = (x: unknown) => contentRecord(snapshotContent(x));
+  const inherited = revisions.map(old).filter(sAssess);
+  const lists = (s: Obj, what: string) => Object.fromEntries(STATEMENT_LISTS.map((l) => [l, list(s[l], `/${l}`, (p, problem) => fail(`${what}${p}: ${problem}`))])) as { [K in (typeof STATEMENT_LISTS)[number]]: readonly JsonValue[] };
+  const digestOf = (rev: readonly unknown[], s: Obj, what: string, where: string) => contentDigestOf({ revisions: rev, retractions, ...lists(s, where) }, what, fail);
   const parentEntry = registry.entries.get(parentId);
   if (!parentEntry) fail(`parent snapshot ${JSON.stringify(parentId)} is not registered`);
-  if (!same(parentEntry!.contentDigest, digestOf(revisions, ps, 'parent content'))) fail(`parent snapshot ${JSON.stringify(parentId)} content differs from the content registered under that ID`);
+  if (!same(parentEntry!.contentDigest, digestOf(revisions, ps, 'parent content', 'parent/snapshot'))) fail(`parent snapshot ${JSON.stringify(parentId)} content differs from the content registered under that ID${DATES_NOTE}`);
   const child = [...registry.entries.values()].find((e) => e.parent === parentId);
   if (child) fail(`parent snapshot ${JSON.stringify(parentId)} already has child ${JSON.stringify(child.snapshotId)}; history is linear`);
 
   // New ID and statements.
   const nBad: Bad = (p, problem) => fail(`next${p}: ${problem}`);
-  const next = members(strict(f.get('next'), 'next', fail), '', ['id', ...STATEMENT_LISTS], nBad);
+  const next = members(strictSnapshot(f.get('next'), 'next', fail) as JsonValue, '', ['id', ...STATEMENT_LISTS], nBad);
   const nextId = nonEmpty(next.id!, '/id', nBad);
   if (registry.entries.has(nextId)) fail(`next snapshot ID ${JSON.stringify(nextId)} is already registered`);
   const harnessCells = checkStatements(next, nextId, fail);
@@ -251,7 +259,7 @@ export function nextAssessmentInput(input: NextAssessmentInputInput): NextAssess
   // Batch: every member genuine for this package object and its own query (B5), then the B2b-P6 rules.
   const batch = readBatch(f.get('accepted'), fail);
   if (batch.length === 0) fail('accepted: the batch must not be empty');
-  const converted: { a: AcceptedAssessment; record: AssessmentEvidenceRecord }[] = batch.map((value, i) => {
+  const converted: { a: AcceptedAssessment; record: EvidenceRecord }[] = batch.map((value, i) => {
     // The query comes from the private binding (no property of `value` is read); B5 then verifies package and query ownership.
     try {
       const record = convertAcceptedAssessment({ package: pkg, query: boundQuery(value) ?? '', accepted: value });
@@ -263,7 +271,7 @@ export function nextAssessmentInput(input: NextAssessmentInputInput): NextAssess
   });
   const pairs = new Set<string>();
   const byRequest = new Set<string>();
-  const parentKeys = new Set(revisions.filter(sAssess).map((r) => ((r as Obj).key as Obj).localId));
+  const parentKeys = new Set(inherited.map((r) => ((r as Obj).key as Obj).localId));
   for (const { a, record } of converted) {
     const label = `(${a.requestId}, ${a.responseId})`;
     const r = requests.get(a.requestId);
@@ -284,17 +292,17 @@ export function nextAssessmentInput(input: NextAssessmentInputInput): NextAssess
   // Answer channel (B2b-P7). Inherited: parent records against the ancestor ledger, never re-derived.
   const ancestors: AcceptanceEntry[] = [];
   for (let e: SnapshotRegistryEntry | undefined = parentEntry; e; e = e.parent === null ? undefined : registry.entries.get(e.parent)) ancestors.push(...e.accepted);
-  matchChannel(revisions.filter(sAssess), ancestors, requests, `parent ${parentId}`, fail);
+  matchChannel(inherited, ancestors, requests, `parent ${parentId}`, fail);
   const order = (x: { a: AcceptedAssessment }, y: { a: AcceptedAssessment }) => byCodeUnits(x.a.requestId, y.a.requestId) || byCodeUnits(x.a.responseId, y.a.responseId);
   const added = [...converted].sort(order);
   const accepted: AcceptanceEntry[] = added.map(({ a }) => ({ requestId: a.requestId, responseId: a.responseId, payloadDigest: a.payloadDigest }));
-  const newRecords = added.map(({ record }) => record as unknown as JsonValue);
-  matchChannel(newRecords, accepted, requests, `new snapshot ${nextId}`, fail);
+  const newRecords = added.map(({ record }) => record);
+  matchChannel(newRecords.map(old), accepted, requests, `new snapshot ${nextId}`, fail);
 
   // B2b-P4: the harness states the answer channel on every snapshot. Only now, after the answer-channel
   // check, may its Complete statements stand: every (recordType, subject) cell of an s-assess record
   // in the child must be covered. Chart coverage stays optional.
-  for (const r of [...revisions.filter(sAssess), ...newRecords] as Obj[]) {
+  for (const r of [...inherited, ...newRecords.map(old)] as Obj[]) {
     if (!harnessCells.has(cell(r.recordType, r.subject))) {
       fail(`next: no ${HARNESS_ATTESTOR} Complete coverage for answer-channel cell (${JSON.stringify(r.recordType)}, ${JSON.stringify(r.subject)})`);
     }
@@ -302,7 +310,7 @@ export function nextAssessmentInput(input: NextAssessmentInputInput): NextAssess
 
   // Child content and entry. The digest also rejects -0 and anything else not representable.
   const childRevisions = [...revisions, ...newRecords];
-  const contentDigest = digestOf(childRevisions, next, 'next snapshot content');
+  const contentDigest = digestOf(childRevisions, next, 'next snapshot content', 'next');
   const entry: SnapshotRegistryEntry = { snapshotId: nextId, contentDigest, parent: parentId, accepted };
   // The extended registry must itself satisfy B2b-P7 (defect guard; the checks above imply it).
   checkRegistry([...registryCopy, entry] as unknown as JsonValue, requests, fail);

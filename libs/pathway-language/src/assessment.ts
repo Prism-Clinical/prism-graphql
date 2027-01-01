@@ -21,7 +21,7 @@ import { contractDigest, contractDigestProjection, readFields, type ContractDige
 import { queryNeed } from './need';
 import { checkContext } from './s3/encounter';
 import type { EncounterBinding } from './s3/types';
-import { canonicalJson, jsonValueProblem, MAX_JSON_DEPTH } from './s1/payload';
+import { canonicalJson, jsonValueProblem, MAX_JSON_DEPTH, snapshotContent } from './s1/payload';
 import type { JsonValue } from './s1/types';
 
 /**
@@ -211,7 +211,7 @@ const malformed: Bad = (path, problem) => {
 /**
  * A plain JSON copy of an untrusted host value, reading each own key list and property descriptor
  * exactly once (so a proxy or getter cannot answer differently later) and invoking no accessor.
- * Not plain data → `NotPlainData` at its pointer: a value made by the record builder (until card P3.15), functions, `undefined`, symbols and symbol keys, bigints,
+ * Not plain data → `NotPlainData` at its pointer: a value made by the record builder, functions, `undefined`, symbols and symbol keys, bigints,
  * non-finite numbers, lone surrogates (values or member names), accessors, non-enumerable members,
  * sparse or extended arrays, non-plain prototypes, cycles, nesting beyond MAX_JSON_DEPTH, and any
  * value whose inspection throws. `bad` decides what a violation is: `malformed` for the submission,
@@ -222,8 +222,9 @@ function copyJson(v: unknown, path: string, ancestors: Set<object>, bad: Bad = m
   if (typeof v === 'string') return jsonValueProblem(v, path) ? bad(path, 'NotPlainData') : v;
   if (typeof v === 'number') return Number.isFinite(v) ? v : bad(path, 'NotPlainData');
   if (typeof v !== 'object') return bad(path, 'NotPlainData');
-  // TEMPORARY P3.15. A value made by the record builder would be copied as plain data and then misread as a JSON
-  // record, so it is refused where it stands. The assessment functions read typed records from card P3.15 on.
+  // A value made by the record builder would be copied as plain data and then misread as a JSON record, so it is
+  // refused where it stands. Typed records, retractions and statements are taken only as the items of snapshot
+  // content, by `strictContent` (card P3.15).
   if (builtKind(v) !== null) return bad(path, 'NotPlainData');
   // Same depth rule as jsonValueProblem: a container with more than MAX_JSON_DEPTH ancestors.
   if (ancestors.has(v) || ancestors.size > MAX_JSON_DEPTH) return bad(path, 'NotPlainData');
@@ -344,6 +345,96 @@ export function boundAcceptance(value: unknown, pkg: object, query: string): Acc
  */
 export function strict(v: unknown, name: string, fail: (m: string) => never): JsonValue {
   return copyJson(v, '', new Set(), (path, problem) => fail(`${name}${path}: ${problem}; ${name} must be plain JSON, with nothing dropped or rewritten`));
+}
+
+/** Added to the message when content differs. Only a digest is registered, so the value that differs cannot be named. */
+export const DATES_NOTE = '. The observed, recorded and stored-at dates of a typed record are part of the content: a snapshot sent again states them exactly as saved, and a change to any of them is a new snapshot';
+const CONTENT_KINDS = { revisions: 'EvidenceRecord', retractions: 'Retraction', coverage: 'CoverageStatement', failures: 'AcquisitionFailure', rejectedItems: 'RejectedItem' } as const;
+export type ContentList = keyof typeof CONTENT_KINDS;
+
+/**
+ * One list of snapshot content (card P3.15). A value made by the record builder is kept as it is, because a copy
+ * of it would no longer be built; it must be of the list's kind. Its content is `snapshotContent`. Anything
+ * else is a strict plain-data copy, as before (TEMPORARY P5.8), and is its own content. The list is read once.
+ * What comes back is the list to pass on; a value that is no list comes back as its strict copy, and the
+ * caller's own check reports it.
+ */
+export function strictContent(v: unknown, list: ContentList, name: string, fail: (m: string) => never): unknown {
+  // The elements by descriptor, read once. Null when the list is not a plain array of data elements: the strict
+  // copy of the whole list then reports what is wrong, with the message it always had.
+  const elements = ((): unknown[] | null => {
+    try {
+      if (!Array.isArray(v) || Object.getPrototypeOf(v) !== Array.prototype) return null;
+      const keys = Reflect.ownKeys(v);
+      const length = Object.getOwnPropertyDescriptor(v, 'length')!.value as number;
+      if (keys.length !== length + 1) return null;
+      const out: unknown[] = [];
+      for (let i = 0; i < length; i += 1) {
+        const d = Object.getOwnPropertyDescriptor(v, String(i));
+        if (!d || !('value' in d) || !d.enumerable) return null;
+        out.push(d.value);
+      }
+      return out;
+    } catch {
+      return null;
+    }
+  })();
+  if (elements === null || !elements.some((x) => builtKind(x) !== null)) return strict(elements ?? v, name, fail);
+  return elements.map((x, i) => {
+    const kind = builtKind(x);
+    if (kind === null) return strict(x, `${name}/${i}`, fail);
+    if (kind !== CONTENT_KINDS[list]) fail(`${name}/${i}: a built ${kind}, not an ${CONTENT_KINDS[list]}`);
+    return x;
+  });
+}
+
+/** The members of a plain object by descriptor, read once. Null when it is not a plain object of data members. */
+function readOnce(v: unknown): { [k: string]: unknown } | null {
+  try {
+    if (v === null || typeof v !== 'object' || Array.isArray(v) || ![Object.prototype, null].includes(Object.getPrototypeOf(v))) return null;
+    const out: { [k: string]: unknown } = {};
+    for (const k of Reflect.ownKeys(v)) {
+      const d = typeof k === 'string' ? Object.getOwnPropertyDescriptor(v, k) : undefined;
+      if (!d || !('value' in d) || !d.enumerable) return null;
+      Object.defineProperty(out, k as string, { value: d.value, enumerable: true });
+    }
+    return out;
+  } catch {
+    return null;
+  }
+}
+
+/** Registered content as B6 takes it (`revisions`, `retractions`, `snapshot`), read once. Typed items are kept (card P3.15). */
+export function strictRegistered(v: unknown, name: string, fail: (m: string) => never): unknown {
+  const read = readOnce(v);
+  if (read === null) return strict(v, name, fail);
+  const take: { readonly [k: string]: (x: unknown) => unknown } = {
+    revisions: (x) => strictContent(x, 'revisions', `${name}/revisions`, fail),
+    retractions: (x) => strictContent(x, 'retractions', `${name}/retractions`, fail),
+    snapshot: (x) => strictSnapshot(x, `${name}/snapshot`, fail),
+  };
+  const out: { [k: string]: unknown } = {};
+  for (const [k, x] of Object.entries(read)) Object.defineProperty(out, k, { value: Object.hasOwn(take, k) ? take[k]!(x) : strict(x, `${name}/${k}`, fail), enumerable: true });
+  return out;
+}
+
+/** The three statement lists of a snapshot, with its ID, read once. Typed statements are kept (card P3.15). */
+export function strictSnapshot(v: unknown, name: string, fail: (m: string) => never): unknown {
+  const read = readOnce(v);
+  const lists = ['coverage', 'failures', 'rejectedItems'] as const;
+  const typed = read !== null && lists.some((l) => Array.isArray(read[l]) && Object.getPrototypeOf(read[l]) === Array.prototype && (read[l] as unknown[]).some((x) => builtKind(x) !== null));
+  // No typed statement: the strict copy, exactly as before. The checks that follow read the copy.
+  if (!typed) return strict(read ?? v, name, fail);
+  const rest = Object.fromEntries(Object.entries(read!).filter(([k]) => !(lists as readonly string[]).includes(k)));
+  const out: { [k: string]: unknown } = { ...(strict(rest, name, fail) as Obj) };
+  for (const l of lists) if (Object.hasOwn(read!, l)) out[l] = strictContent(read![l], l, `${name}/${l}`, fail);
+  return out;
+}
+
+/** The content digest of a snapshot (B2b-P7), over `snapshotContent` of every item (card P3.15). Shared with B6. */
+export function contentDigestOf(c: { readonly revisions: readonly unknown[]; readonly retractions: readonly unknown[]; readonly coverage: readonly unknown[]; readonly failures: readonly unknown[]; readonly rejectedItems: readonly unknown[] }, what: string, fail: (m: string) => never): StructuredDigest {
+  const of = (items: readonly unknown[]) => items.map(snapshotContent);
+  return structuredDigest({ scheme: SNAPSHOT_CONTENT_SCHEME, revisions: of(c.revisions), retractions: of(c.retractions), coverage: of(c.coverage), failures: of(c.failures), rejectedItems: of(c.rejectedItems) }, what, fail);
 }
 
 /** INTERNAL, shared with B6. */
@@ -493,7 +584,7 @@ export function validateAssessmentResponse(input: AssessmentValidationInput): As
   // copies. Contexts and subject are not snapshot content: they keep the evaluator's own capture and
   // query-bound checks (B2a F2: a context defect is discovered at step 12).
   const run = captureInput(
-    { subject: f.get('subject'), revisions: strict(f.get('revisions'), 'revisions', fail), retractions: strict(f.get('retractions'), 'retractions', fail), contextEncounter: f.get('contextEncounter'), contextEpisode: f.get('contextEpisode'), snapshot: strict(f.get('snapshot'), 'snapshot', fail) } as unknown as RawExecutionInput,
+    { subject: f.get('subject'), revisions: strictContent(f.get('revisions'), 'revisions', 'revisions', fail), retractions: strictContent(f.get('retractions'), 'retractions', 'retractions', fail), contextEncounter: f.get('contextEncounter'), contextEpisode: f.get('contextEpisode'), snapshot: strictSnapshot(f.get('snapshot'), 'snapshot', fail) } as unknown as RawExecutionInput,
     fail,
   );
 
@@ -511,11 +602,10 @@ export function validateAssessmentResponse(input: AssessmentValidationInput): As
   });
 
   // Snapshot-content binding (B2b-P7): the current content must equal what its ID was registered with.
-  const content = { scheme: SNAPSHOT_CONTENT_SCHEME, revisions: run.revisions, retractions: run.retractions, coverage: run.snapshot.coverage, failures: run.snapshot.failures, rejectedItems: run.snapshot.rejectedItems } as unknown as { scheme: string } & Obj;
-  const contentDigest = structuredDigest(content, 'snapshot content', fail);
+  const contentDigest = contentDigestOf({ revisions: run.revisions, retractions: run.retractions, ...run.snapshot }, 'snapshot content', fail);
   const registered = registry.entries.get(run.snapshot.id);
   if (!registered) fail(`snapshot ${JSON.stringify(run.snapshot.id)} is not registered`);
-  if (!same(registered!.contentDigest, contentDigest)) fail(`snapshot ${JSON.stringify(run.snapshot.id)} content differs from the content registered under that ID`);
+  if (!same(registered!.contentDigest, contentDigest)) fail(`snapshot ${JSON.stringify(run.snapshot.id)} content differs from the content registered under that ID${DATES_NOTE}`);
 
   // 2. Structure.
   let env: Envelope;

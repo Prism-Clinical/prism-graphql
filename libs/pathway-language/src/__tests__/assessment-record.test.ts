@@ -12,12 +12,18 @@ import {
   AssessmentConversionConfigurationError,
   AssessmentValidationConfigurationError,
   compileText,
-  experimentalConvertAcceptedAssessment as convert,
+  experimentalConvertAcceptedAssessment as convertTyped,
   experimentalValidateAssessmentResponse as validate,
   type AssessmentValidationInput,
   type CompiledPackage,
 } from '../index';
 import { gerd, uti } from './support/programs';
+import type { AssessmentEvidenceRecord } from '../assessment-record';
+import { builtKind } from '../record/build';
+import { contentRecord, snapshotContent } from '../s1/payload';
+
+/** The conversion returns a typed record (card P3.14). These tests read its old form: what is in snapshot content and in every digest. */
+const convert = (input: Parameters<typeof convertTyped>[0]) => contentRecord(snapshotContent(convertTyped(input))) as unknown as AssessmentEvidenceRecord;
 
 const TEXT = { G: gerd, H: uti };
 type P = 'G' | 'H';
@@ -210,14 +216,15 @@ describe('immutability and caller data', () => {
     const a = accept('H', 'denied');
     const before = JSON.stringify(a);
     const input = { package: PKG.H, query: 'q.demo', accepted: a };
-    const r = convert(input);
+    const r = convertTyped(input);
+    expect(builtKind(r)).toBe('EvidenceRecord');
     const deepFrozen = (v: unknown): boolean => v === null || typeof v !== 'object' || (Object.isFrozen(v) && Object.values(v).every(deepFrozen));
     expect(deepFrozen(r)).toBe(true);
     expect(JSON.stringify(a)).toBe(before);
     expect(Object.isFrozen(input)).toBe(false);
-    expect(r.author.permissions).not.toBe(convert(input).author.permissions);
+    expect(r).not.toBe(convertTyped(input));
     expect(() => {
-      (r as { assertion: string }).assertion = 'Affirmed';
+      (r as unknown as { assertion: string }).assertion = 'Affirmed';
     }).toThrow(TypeError);
   });
 });

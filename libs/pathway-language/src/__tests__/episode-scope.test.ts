@@ -35,6 +35,7 @@ import {
   type CompiledPackage,
   type JsonValue,
 } from '../index';
+import { oldForm } from '../s1/payload';
 
 type J = { [k: string]: any };
 const ROOT = join(__dirname, '..', '..');
@@ -304,11 +305,11 @@ describe('R8a case 159: gerd-eo digest and 159b as an ordinary evaluation', () =
     const submission = { envelope: 'ppl-assessment-response/0', requestId: 'req-1', responseId: 'resp-1', binding: { needKey: requests[0]!.needKey, descriptorDigest: requests[0]!.descriptorDigest, originSnapshot: 'snap-1' }, answer: 'affirmed' };
     const accepted = experimentalValidateAssessmentResponse({ ...base, contextEncounter: { known: 'N1' }, package: companion, requests, registry, actor: read(join(ROOT, 'try', 'assess', 'actor.json')), submission } as never) as J;
     if (accepted.outcome !== 'accepted') throw new Error(JSON.stringify(accepted));
-    const record = experimentalConvertAcceptedAssessment({ package: companion, query: Q, accepted } as never) as J;
+    const record = oldForm(experimentalConvertAcceptedAssessment({ package: companion, query: Q, accepted } as never)) as J;
     const chart = read(join(ROOT, 'try', 'assess', 'chart-snap-2.json'));
     const harness = { id: 'cov-assess-snap-2', appliesTo: { snapshot: 'snap-2' }, recordType: record.recordType, subject: 'P1', sources: ['s-assess'], status: 'Complete', attestedBy: 'assessment-harness@1' };
     const t = experimentalNextAssessmentInput({ package: companion, parent: { revisions: base.revisions, retractions: base.retractions, snapshot: base.snapshot }, requests, registry, accepted: [accepted], next: { id: 'snap-2', coverage: [...chart.coverage, harness], failures: [], rejectedItems: [] } } as never) as J;
-    loop = { base, requests, registry, accepted, child: { revisions: t.revisions, retractions: t.retractions, snapshot: t.snapshot } };
+    loop = { base, requests, registry, accepted, child: oldForm({ revisions: t.revisions, retractions: t.retractions, snapshot: t.snapshot }) as never };
   });
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
   const evaluate = (pkg: CompiledPackage, enc: J) => experimentalQueryNeed({ package: pkg, query: Q, subject: 'P1', ...loop.child, contextEpisode: { known: 'E1' }, contextEncounter: enc } as never);
@@ -452,7 +453,7 @@ describe('R8a case 159: gerd-eo digest and 159b as an ordinary evaluation', () =
       attempt(step);
       const got = validate(companion, loop.requests);
       expect(got).toMatchObject({ outcome: 'accepted' });
-      const record = experimentalConvertAcceptedAssessment({ package: companion, query: Q, accepted: got } as never) as J;
+      const record = oldForm(experimentalConvertAcceptedAssessment({ package: companion, query: Q, accepted: got } as never)) as J;
       expect([record.episode, record.encounter]).toEqual(['E1', 'N1']);
     });
   });
