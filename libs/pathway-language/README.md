@@ -7,7 +7,7 @@ This page is short on purpose. It says what the package is and where each subjec
 The package holds two things:
 
 - **The engine that runs today** (`src/compile/`, `src/s1/` to `src/s7/`, `src/execute/` and the files beside them). The guide describes this engine. The commands run text programs (`*.ppl`) on cases (`*.pplcase`) only.
-- **The text language** (`src/text/`, `src/case/`): programs written as PPL text (`*.ppl`) and cases written as text (`*.pplcase`), compiled for the same engine. It is described in [The text language](#the-text-language) below. Its rules are in the [foundation spec](../../docs/superpowers/specs/2026-12-24-ppl-text-cql-foundation-design.md) and its build cards are in the [plan](../../docs/superpowers/plans/2026-12-24-ppl-foundation/README.md). Text replaces JSON; the JSON form is still read until card P5.8 removes it.
+- **The text language** (`src/text/`, `src/case/`): programs written as PPL text (`*.ppl`) and cases written as text (`*.pplcase`), compiled for the same engine. It is described in [The text language](#the-text-language) below. Its rules are in the [foundation spec](../../docs/superpowers/specs/2026-12-24-ppl-text-cql-foundation-design.md) and its build cards are in the [plan](../../docs/superpowers/plans/2026-12-24-ppl-foundation/README.md).
 
 Sessions working here: read [`CLAUDE.md`](CLAUDE.md) first.
 

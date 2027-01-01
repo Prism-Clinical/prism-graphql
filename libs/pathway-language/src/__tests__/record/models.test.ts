@@ -60,7 +60,7 @@ describe('the table', () => {
     expect(RECORD_MODELS.find((m) => m.name === 'epic/Measurement')!.kinds).toEqual(['Measured']);
     expect(RECORD_MODELS.find((m) => m.name === 'epic/ProblemListEntry')!.fields).toBe(RECORD_MODELS.find((m) => m.name === 'epic/VisitDiagnosis')!.fields);
   });
-  it('the catalogue of the two compilers is the demo row, with the values it always had', () => {
+  it('the catalogue of the compiler is the demo row, with the values it always had', () => {
     expect(RECORD_TYPE).toBe('demo-model/DemoAssessment@0.1');
     expect([...ENUMS]).toEqual([
       ['AssertionValue', ['Affirmed', 'Denied', 'Indeterminate']],

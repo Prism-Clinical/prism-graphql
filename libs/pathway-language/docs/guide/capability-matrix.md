@@ -36,5 +36,5 @@ This is the authoritative implementation-status table. **Implemented** means imp
 | Production service integration | Not supported | No consumer outside this package ([M1](../../../../docs/superpowers/records/pathway-language/merge-readiness/artifacts/M1.md)) |
 | Clinical review and approval | Not supported | `finalization: "NotSupported"`. No clinical question in the GERD or UTI material has been adjudicated |
 | Human usability validation | Prepared; awaiting a human participant | [C3](../../../../docs/superpowers/records/pathway-language/provider-assessment-loop/artifacts/C3.md) is `awaiting-human-review` |
-| Textual syntax, visual editor, serialized IR | Not supported | JSON source only. No stable IR, manifest, signing or persistence |
+| Visual editor, serialized IR | Not supported | Programs are PPL text. No stable IR, manifest, signing or persistence |
 

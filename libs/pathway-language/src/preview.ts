@@ -33,7 +33,7 @@ export interface PreviewQueryInput extends Omit<QuerySelectionInput, 'package' |
 /** A criterion replaced by an authoring hole: incomplete authoring, never patient data. */
 export interface CriterionMarker {
   readonly criterion: CriterionName;
-  /** JSON Pointer of the `hole` member in the package source. */
+  /** Where the undecided item is used, as `file:line:column`. */
   readonly source: string;
   readonly result: { readonly value: 'Marker'; readonly hole: string };
   readonly because: 'AuthoringHole';

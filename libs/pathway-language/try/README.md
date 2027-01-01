@@ -151,7 +151,7 @@ Copy a file before editing it, or reset it afterwards with `git checkout -- try/
 - **Some S1 history causes.** The S1 fork-fallback limitation (EA-083/EA-092) still applies, so these causes are for inspection only.
 
 **Language limits:**
-- Only the first compiler subset exists. A program has one applicability predicate, `explicit-assertion-v0` evidence queries, `evidenceValue`, `all`, and Findings.
+- A program has one applicability condition, `explicit-assertion` version `0` evidence rules, conditions with `and`, `or` and `not`, findings, and `education` recommendations.
 - There is one fictional record model, `demo-model/DemoAssessment@0.1`, and one correction-authority rule.
 - There is no clock or recency, and no other policy.
 

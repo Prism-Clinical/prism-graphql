@@ -33,7 +33,7 @@ export type CriterionValue = { readonly value: 'True' | 'False' } | { readonly v
 export type CriterionStep =
   | {
       readonly form: 'field';
-      /** JSON Pointer of the authored operand. */
+      /** Where the operand is written. */
       readonly source: string;
       readonly path: string;
       /** What the record holds: a declared enum code, nothing, or a malformed value, with its kind and its text (R-REC-2). */
@@ -44,7 +44,7 @@ export type CriterionStep =
 
 export interface CriterionResult {
   readonly criterion: CriterionName;
-  /** JSON Pointer of the criterion in the package source. */
+  /** Where the criterion is written, as `file:line:column`. */
   readonly source: string;
   readonly result: CriterionValue;
   readonly trace: readonly CriterionStep[];

@@ -9,7 +9,6 @@
   - wrong operand and hole types;
   - missing applicability; missing or blank `explains`;
   - unknown properties, forms and kinds;
-  - unknown and misplaced `ctx.` references, with no shape cascade;
   - non-hole urgency; overlapping and unsupported disjointness;
   - two-node and self cycles;
   - transitive marker propagation; attribute-only holes;
@@ -40,7 +39,7 @@
   | Pending disjointness dropped | 5 |
   - (review of 3ecd664) editing the source after normal and preview compilation, deep-frozen results that throw on mutation, the identifiers `__proto__`, `constructor`, `toString` and `hasOwnProperty` through compilation and serialization, and the `c.assertion`-only restriction. These tests fail against the 3ecd664 compiler.
 
-  Targeted mutation checks found no surviving mutation. Each of these breaks at least one test: urgency marking the status, no transitive marking, the wrong cycle pointer, holes compiling normally, no cross-enum check, no overlap check, and a misplaced `ctx.` being accepted.
+  Targeted mutation checks found no surviving mutation. Each of these breaks at least one test: urgency marking the status, no transitive marking, the wrong place for a cycle, holes compiling normally, no cross-enum check and no overlap check.
 - **`src/__tests__/execute.test.ts`** has 44 independent I2 tests over programs compiled in the test, all with **supplied** query results. These are isolated tests, not end-to-end runs. They cover:
   - projection of Known true, Known false and Unresolved;
   - ID and cause deduplication and ordering;

@@ -81,7 +81,7 @@ export type NoEffect = { readonly undecidedNoEffect?: readonly string[] };
 
 export type ProgramOutput = QueryOutput | ((DecisionOutput | FindingOutput | RecommendationOutput | RecommendationPreviewOutput) & NoEffect);
 
-/** One evaluated sub-expression, tied to its authored JSON Pointer. */
+/** One evaluated sub-expression, tied to the place where it is written. */
 export interface TraceStep {
   readonly source: string;
   readonly form: 'ref' | 'evidenceValue' | 'all' | 'any' | 'not' | 'hole';
